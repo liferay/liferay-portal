@@ -6015,6 +6015,14 @@
 		"issueKey": "LPD-82354"
 	},
 	{
+		"classNames": [
+			"NavItem"
+		],
+		"from": "fromLayouts(HttpServletRequest paramName, List<Layout> paramName, Map<String, Object> paramName)",
+		"hasMessage": true,
+		"issueKey": "LPD-83957"
+	},
+	{
 		"from": "regex:(?<varName>\\w*?FileEntryType)\\.getDDMStructures\\(\\)",
 		"issueKey": "LPD-84010",
 		"newImports": [
