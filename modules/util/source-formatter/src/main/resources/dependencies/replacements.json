@@ -2575,6 +2575,11 @@
 		]
 	},
 	{
+		"from": "regex:(?<call>\\w+\\(\\s*)SafeConsumer\\.ignore\\(\\s*(?<lambda>\\w+ -> \\{(?:(?!SafeConsumer\\.ignore)[\\s\\S])*?\\n\\t*\\})\\)\\);",
+		"issueKey": "LPD-27965",
+		"to": "${call}${lambda});"
+	},
+	{
 		"classNames": [
 			"BaseJSPDynamicInclude"
 		],
