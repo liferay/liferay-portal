@@ -1,0 +1,47 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.upgrade;
+
+import org.osgi.service.component.annotations.Reference;
+
+/**
+ * @author Paulo Pereira
+ */
+public class LPD_101848 {
+
+	public void method(
+			long userId, long groupId, String name,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		AssetTagLocalServiceUtil.addTag(123, groupId, name, serviceContext);
+		AssetTagLocalServiceUtil.addTag(null, userId, groupId, name, serviceContext);
+		_assetTagLocalService.addTag(null, userId, groupId, name, serviceContext);
+		_assetTagLocalServiceWrapper.addTag(null, userId, groupId, name, serviceContext);
+	}
+
+	public void method(long groupId, String name, ServiceContext serviceContext)
+		throws PortalException {
+
+		AssetTagServiceUtil.addTag(123, name, serviceContext);
+		AssetTagServiceUtil.addTag(null, groupId, name, serviceContext);
+		_assetTagService.addTag(null, groupId, name, serviceContext);
+		_assetTagServiceWrapper.addTag(null, groupId, name, serviceContext);
+	}
+
+	@Reference
+	private AssetTagLocalService _assetTagLocalService;
+
+	@Reference
+	private AssetTagLocalServiceWrapper _assetTagLocalServiceWrapper;
+
+	@Reference
+	private AssetTagService _assetTagService;
+
+	@Reference
+	private AssetTagServiceWrapper _assetTagServiceWrapper;
+
+}
