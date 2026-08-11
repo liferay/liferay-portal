@@ -6441,6 +6441,26 @@
 	},
 	{
 		"classNames": [
+			"AssetTagLocalService",
+			"AssetTagLocalServiceUtil",
+			"AssetTagLocalServiceWrapper"
+		],
+		"from": "addTag(long paramName, long paramName, String paramName, ServiceContext paramName)",
+		"issueKey": "LPD-101848",
+		"to": "addTag(null, param#0#, param#1#, param#2#, param#3#)"
+	},
+	{
+		"classNames": [
+			"AssetTagService",
+			"AssetTagServiceUtil",
+			"AssetTagServiceWrapper"
+		],
+		"from": "addTag(long paramName, String paramName, ServiceContext paramName)",
+		"issueKey": "LPD-101848",
+		"to": "addTag(null, param#0#, param#1#, param#2#)"
+	},
+	{
+		"classNames": [
 			"CommerceOrderHttpHelper"
 		],
 		"from": "getCommerceCartPortletURL(HttpServletRequest paramName)",
