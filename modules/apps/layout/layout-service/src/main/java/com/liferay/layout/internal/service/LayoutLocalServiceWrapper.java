@@ -1944,7 +1944,7 @@ public class LayoutLocalServiceWrapper
 			long masterLayoutPlid = _sourceLayout.getMasterLayoutPlid();
 
 			if (masterLayoutPlid <= 0) {
-				return null;
+				return _getSourceMasterLayoutPageTemplateEntryScopeERC();
 			}
 
 			LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
@@ -1952,7 +1952,7 @@ public class LayoutLocalServiceWrapper
 					fetchLayoutPageTemplateEntryByPlid(masterLayoutPlid);
 
 			if (masterLayoutPageTemplateEntry == null) {
-				return null;
+				return _getSourceMasterLayoutPageTemplateEntryScopeERC();
 			}
 
 			Group group = _groupLocalService.fetchGroup(
@@ -1962,6 +1962,27 @@ public class LayoutLocalServiceWrapper
 				(group.getGroupId() == _targetLayout.getGroupId())) {
 
 				return null;
+			}
+
+			return group.getExternalReferenceCode();
+		}
+
+		private String _getSourceMasterLayoutPageTemplateEntryScopeERC() {
+			String masterLayoutPageTemplateEntryScopeERC =
+				_sourceLayout.getMasterLayoutPageTemplateEntryScopeERC();
+
+			if (Validator.isNotNull(masterLayoutPageTemplateEntryScopeERC) ||
+				Validator.isNull(
+					_sourceLayout.getMasterLayoutPageTemplateEntryERC())) {
+
+				return masterLayoutPageTemplateEntryScopeERC;
+			}
+
+			Group group = _groupLocalService.fetchGroup(
+				_sourceLayout.getGroupId());
+
+			if ((group == null) || !group.isDepot()) {
+				return masterLayoutPageTemplateEntryScopeERC;
 			}
 
 			return group.getExternalReferenceCode();

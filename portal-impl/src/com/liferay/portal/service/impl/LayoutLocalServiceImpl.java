@@ -939,6 +939,15 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 
 		sourceUnicodeProperties.putAll(typeSettingsUnicodeProperties);
 
+		String masterLayoutPageTemplateEntryScopeERC = null;
+
+		if ((groupId == sourceLayout.getGroupId()) &&
+			(sourceLayout.getMasterLayoutPlid() > 0)) {
+
+			masterLayoutPageTemplateEntryScopeERC =
+				sourceLayout.getMasterLayoutPageTemplateEntryScopeERC();
+		}
+
 		Layout targetLayout = layoutLocalService.addLayout(
 			null, userId, groupId, privateLayout,
 			sourceLayout.getParentLayoutId(), sourceLayout.getClassNameId(),
@@ -946,8 +955,8 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 			sourceLayout.getDescriptionMap(), sourceLayout.getKeywordsMap(),
 			sourceLayout.getRobotsMap(), sourceLayout.getType(),
 			sourceUnicodeProperties.toString(), hidden, system, new HashMap<>(),
-			sourceLayout.getMasterLayoutPageTemplateEntryERC(), null,
-			serviceContext);
+			sourceLayout.getMasterLayoutPageTemplateEntryERC(),
+			masterLayoutPageTemplateEntryScopeERC, serviceContext);
 
 		if (copyPermissions) {
 			_resourceLocalService.deleteResource(
@@ -957,6 +966,23 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 			_resourceLocalService.copyModelResources(
 				sourceLayout.getCompanyId(), Layout.class.getName(),
 				sourceLayout.getPlid(), targetLayout.getPlid());
+		}
+
+		if (Validator.isNull(masterLayoutPageTemplateEntryScopeERC) &&
+			Validator.isNotNull(
+				sourceLayout.getMasterLayoutPageTemplateEntryScopeERC())) {
+
+			Layout draftLayout = targetLayout.fetchDraftLayout();
+
+			if (draftLayout != null) {
+				draftLayout.setMasterLayoutPageTemplateEntryScopeERC(
+					sourceLayout.getMasterLayoutPageTemplateEntryScopeERC());
+
+				layoutLocalService.updateLayout(draftLayout);
+			}
+
+			targetLayout.setMasterLayoutPageTemplateEntryScopeERC(
+				sourceLayout.getMasterLayoutPageTemplateEntryScopeERC());
 		}
 
 		UnicodeProperties targetUnicodeProperties =
