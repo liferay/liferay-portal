@@ -20,11 +20,12 @@ import com.liferay.layout.model.LayoutClassedModelUsage;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.model.LayoutPageTemplateStructure;
-import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocalService;
+import com.liferay.layout.page.template.test.util.LayoutPageTemplateTestUtil;
 import com.liferay.layout.provider.LayoutStructureProvider;
 import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
+import com.liferay.layout.test.util.DesignLibraryTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.layout.util.constants.LayoutDataItemTypeConstants;
 import com.liferay.petra.string.StringPool;
@@ -59,6 +60,7 @@ import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.rule.Sync;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
@@ -72,6 +74,7 @@ import com.liferay.portal.kernel.util.ScopeUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -218,28 +221,13 @@ public class CopyLayoutMVCActionCommandTest {
 			2, journalArticle.getResourcePrimKey(), layout.getPlid());
 	}
 
+	@FeatureFlag("LPD-57283")
 	@Test
-	@TestInfo("LPS-131982")
+	@TestInfo({"LPD-108823", "LPS-131982"})
 	public void testCopyLayoutWithMasterLayout() throws Exception {
-		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
-			_layoutPageTemplateEntryLocalService.addLayoutPageTemplateEntry(
-				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, null,
-				RandomTestUtil.randomString(),
-				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT, 0,
-				WorkflowConstants.STATUS_APPROVED,
-				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+		_testCopyLayoutWithMasterLayout();
 
-		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntryERC(
-			_group.getGroupId(), _layout.isPrivateLayout(),
-			_layout.getLayoutId(),
-			masterLayoutPageTemplateEntry.getExternalReferenceCode());
-
-		Layout layout = _copyLayout(
-			false, _group.getGroupId(), Collections.emptyMap());
-
-		Assert.assertEquals(
-			masterLayoutPageTemplateEntry.getPlid(),
-			layout.getMasterLayoutPlid());
+		_testCopyLayoutWithDesignLibraryMasterLayout();
 	}
 
 	@Test
@@ -448,6 +436,18 @@ public class CopyLayoutMVCActionCommandTest {
 			layoutClassedModelUsages.size());
 	}
 
+	private void _assertMasterLayout(
+		Layout layout, String masterLayoutPageTemplateEntryERC,
+		String masterLayoutPageTemplateEntryScopeERC, long masterLayoutPlid) {
+
+		LayoutTestUtil.assertMasterLayout(
+			layout, masterLayoutPageTemplateEntryERC,
+			masterLayoutPageTemplateEntryScopeERC, masterLayoutPlid);
+		LayoutTestUtil.assertMasterLayout(
+			layout.fetchDraftLayout(), masterLayoutPageTemplateEntryERC,
+			masterLayoutPageTemplateEntryScopeERC, masterLayoutPlid);
+	}
+
 	private void _assertViewResourcePermission(
 			long plid, long roleId, boolean permission)
 		throws Exception {
@@ -653,6 +653,81 @@ public class CopyLayoutMVCActionCommandTest {
 		return layout;
 	}
 
+	private void _testCopyLayoutWithDesignLibraryMasterLayout()
+		throws Exception {
+
+		FeatureFlagTestUtil.invokeFeatureFlagListeners(
+			_group.getCompanyId(), true, "LPD-57283");
+
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group.getGroupId(), true);
+
+		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
+			_group.getGroupId(), _layout.isPrivateLayout(),
+			_layout.getLayoutId(),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode());
+
+		Layout layout = _copyLayout(
+			false, _group.getGroupId(), Collections.emptyMap());
+
+		_assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(),
+			masterLayoutPageTemplateEntry.getPlid());
+
+		_layoutLocalService.deleteLayout(layout);
+
+		DesignLibraryTestUtil.disconnectDesignLibraryGroup(
+			designLibraryGroup, _group.getGroupId());
+
+		layout = _copyLayout(
+			false, _group.getGroupId(), Collections.emptyMap());
+
+		_assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(), 0);
+
+		_layoutLocalService.deleteLayout(layout);
+
+		layout = _copyLayout(
+			false, TestPropsValues.getGroupId(), Collections.emptyMap());
+
+		_assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(), 0);
+
+		_layoutLocalService.deleteLayout(layout);
+	}
+
+	private void _testCopyLayoutWithMasterLayout() throws Exception {
+		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				_group.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		_layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
+			_group.getGroupId(), _layout.isPrivateLayout(),
+			_layout.getLayoutId(),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(), null);
+
+		Layout layout = _copyLayout(
+			false, _group.getGroupId(), Collections.emptyMap());
+
+		_assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			StringPool.BLANK, masterLayoutPageTemplateEntry.getPlid());
+
+		_layoutLocalService.deleteLayout(layout);
+	}
+
 	private static final String _NAME = StringUtil.toLowerCase(
 		RandomTestUtil.randomString());
 
@@ -683,10 +758,6 @@ public class CopyLayoutMVCActionCommandTest {
 
 	@Inject
 	private LayoutLocalService _layoutLocalService;
-
-	@Inject
-	private LayoutPageTemplateEntryLocalService
-		_layoutPageTemplateEntryLocalService;
 
 	@Inject
 	private LayoutPageTemplateStructureLocalService

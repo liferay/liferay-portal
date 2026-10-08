@@ -10,7 +10,11 @@ import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.fragment.constants.FragmentPortletKeys;
 import com.liferay.layout.admin.kernel.model.LayoutTypePortletConstants;
+import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
+import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
+import com.liferay.layout.page.template.test.util.LayoutPageTemplateTestUtil;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
+import com.liferay.layout.test.util.DesignLibraryTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
@@ -40,6 +44,7 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
@@ -53,6 +58,8 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -224,6 +231,48 @@ public class LayoutServiceTest {
 		}
 	}
 
+	@FeatureFlag("LPD-57283")
+	@Test
+	@TestInfo("LPD-108823")
+	public void testCopyLayoutToAnotherSiteWithDesignLibraryMasterLayout()
+		throws Exception {
+
+		FeatureFlagTestUtil.invokeFeatureFlagListeners(
+			_group.getCompanyId(), true, "LPD-57283");
+
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group.getGroupId(), true);
+
+		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		LayoutTestUtil.assertMasterLayout(
+			_copyLayout(
+				TestPropsValues.getGroupId(),
+				LayoutTestUtil.updateMasterLayoutPageTemplateEntryERC(
+					LayoutTestUtil.addTypeContentLayout(_group),
+					masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+					designLibraryGroup.getExternalReferenceCode())),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(), 0);
+
+		Layout layout = _copyLayout(
+			TestPropsValues.getGroupId(),
+			LayoutTestUtil.updateMasterLayoutPageTemplateEntryERC(
+				LayoutTestUtil.addTypePortletLayout(_group),
+				masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+				designLibraryGroup.getExternalReferenceCode()));
+
+		Assert.assertNull(layout.fetchDraftLayout());
+
+		LayoutTestUtil.assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(), 0);
+	}
+
 	@Test(expected = PrincipalException.class)
 	public void testCopyLayoutWithoutPermissions() throws Exception {
 		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
@@ -243,16 +292,7 @@ public class LayoutServiceTest {
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				user)) {
 
-			ServiceContext serviceContext =
-				ServiceContextTestUtil.getServiceContext(
-					_group, TestPropsValues.getUserId());
-
-			serviceContext.setRequest(new MockHttpServletRequest());
-
-			_layoutService.copyLayout(
-				_group.getGroupId(), layout.isPrivateLayout(),
-				RandomTestUtil.randomLocaleStringMap(), false, false, false,
-				layout.getPlid(), serviceContext);
+			_copyLayout(_group.getGroupId(), layout);
 		}
 	}
 
@@ -705,6 +745,19 @@ public class LayoutServiceTest {
 			StringUtil.split(
 				layoutTypeSettingsUnicodeProperties.getProperty(
 					"column-" + columnIndex)));
+	}
+
+	private Layout _copyLayout(long groupId, Layout layout) throws Exception {
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				groupId, TestPropsValues.getUserId());
+
+		serviceContext.setRequest(new MockHttpServletRequest());
+
+		return _layoutService.copyLayout(
+			groupId, layout.isPrivateLayout(),
+			RandomTestUtil.randomLocaleStringMap(), false, false, false,
+			layout.getPlid(), serviceContext);
 	}
 
 	private void _publishLayouts(Layout... layouts) throws Exception {

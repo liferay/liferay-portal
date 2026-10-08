@@ -8,8 +8,10 @@ package com.liferay.layout.admin.web.internal.portlet.action.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
+import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.test.util.LayoutPageTemplateTestUtil;
 import com.liferay.layout.test.util.DesignLibraryTestUtil;
+import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -71,48 +73,15 @@ public class AddContentLayoutMVCActionCommandTest {
 
 	@FeatureFlag("LPD-57283")
 	@Test
-	@TestInfo("LPD-105567")
-	public void testAddContentLayoutFromDesignLibrary() throws Exception {
+	@TestInfo({"LPD-105567", "LPD-108823"})
+	public void testAddContentLayout() throws Exception {
 		FeatureFlagTestUtil.invokeFeatureFlagListeners(
 			_group.getCompanyId(), true, "LPD-57283");
 
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			_addLayoutPageTemplateEntry(
-				DesignLibraryTestUtil.addDesignLibraryGroup(
-					_group.getGroupId(), false));
-
-		Exception exception = Assert.assertThrows(
-			PortletException.class,
-			() -> _mvcActionCommand.processAction(
-				_getMockLiferayPortletActionRequest(layoutPageTemplateEntry),
-				new MockLiferayPortletActionResponse()));
-
-		Assert.assertTrue(
-			exception.getCause() instanceof
-				PrincipalException.MustHavePermission);
-
-		Assert.assertNull(
-			_layoutLocalService.fetchFirstLayout(
-				_group.getGroupId(), false,
-				LayoutConstants.DEFAULT_PARENT_LAYOUT_ID));
-
-		LayoutPageTemplateEntry connectedLayoutPageTemplateEntry =
-			_addLayoutPageTemplateEntry(
-				DesignLibraryTestUtil.addDesignLibraryGroup(
-					_group.getGroupId(), true));
-
-		_mvcActionCommand.processAction(
-			_getMockLiferayPortletActionRequest(
-				connectedLayoutPageTemplateEntry),
-			new MockLiferayPortletActionResponse());
-
-		Layout layout = _layoutLocalService.fetchFirstLayout(
-			_group.getGroupId(), false,
-			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID);
-
-		Assert.assertEquals(
-			connectedLayoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
-			layout.getClassPK());
+		_testAddContentLayout();
+		_testAddContentLayoutWithDeletedDesignLibraryMasterLayout();
+		_testAddContentLayoutWithDisconnectedDesignLibraryMasterLayout();
+		_testAddContentLayoutWithUnconnectedDesignLibraryGroup();
 	}
 
 	private LayoutPageTemplateEntry _addLayoutPageTemplateEntry(Group group)
@@ -123,8 +92,20 @@ public class AddContentLayoutMVCActionCommandTest {
 			WorkflowConstants.STATUS_APPROVED);
 	}
 
+	private void _assertMasterLayout(
+		Layout layout, String masterLayoutPageTemplateEntryERC,
+		String masterLayoutPageTemplateEntryScopeERC, long masterLayoutPlid) {
+
+		LayoutTestUtil.assertMasterLayout(
+			layout, masterLayoutPageTemplateEntryERC,
+			masterLayoutPageTemplateEntryScopeERC, masterLayoutPlid);
+		LayoutTestUtil.assertMasterLayout(
+			layout.fetchDraftLayout(), masterLayoutPageTemplateEntryERC,
+			masterLayoutPageTemplateEntryScopeERC, masterLayoutPlid);
+	}
+
 	private MockLiferayPortletActionRequest _getMockLiferayPortletActionRequest(
-			LayoutPageTemplateEntry layoutPageTemplateEntry)
+			Group group, LayoutPageTemplateEntry layoutPageTemplateEntry)
 		throws Exception {
 
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
@@ -132,9 +113,9 @@ public class AddContentLayoutMVCActionCommandTest {
 
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.THEME_DISPLAY,
-			_getThemeDisplay(mockLiferayPortletActionRequest));
+			_getThemeDisplay(group, mockLiferayPortletActionRequest));
 		mockLiferayPortletActionRequest.setParameter(
-			"groupId", String.valueOf(_group.getGroupId()));
+			"groupId", String.valueOf(group.getGroupId()));
 		mockLiferayPortletActionRequest.setParameter(
 			"layoutPageTemplateEntryId",
 			String.valueOf(
@@ -151,6 +132,7 @@ public class AddContentLayoutMVCActionCommandTest {
 	}
 
 	private ThemeDisplay _getThemeDisplay(
+			Group group,
 			MockLiferayPortletActionRequest mockLiferayPortletActionRequest)
 		throws Exception {
 
@@ -158,7 +140,7 @@ public class AddContentLayoutMVCActionCommandTest {
 
 		themeDisplay.setCompany(_company);
 
-		Locale locale = _portal.getSiteDefaultLocale(_group.getGroupId());
+		Locale locale = _portal.getSiteDefaultLocale(group.getGroupId());
 
 		themeDisplay.setLanguageId(LocaleUtil.toLanguageId(locale));
 		themeDisplay.setLocale(locale);
@@ -167,11 +149,159 @@ public class AddContentLayoutMVCActionCommandTest {
 			PermissionThreadLocal.getPermissionChecker());
 		themeDisplay.setRequest(
 			mockLiferayPortletActionRequest.getHttpServletRequest());
-		themeDisplay.setScopeGroupId(_group.getGroupId());
-		themeDisplay.setSiteGroupId(_group.getGroupId());
+		themeDisplay.setScopeGroupId(group.getGroupId());
+		themeDisplay.setSiteGroupId(group.getGroupId());
 		themeDisplay.setUser(TestPropsValues.getUser());
 
 		return themeDisplay;
+	}
+
+	private void _testAddContentLayout() throws Exception {
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group.getGroupId(), true);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_addLayoutPageTemplateEntry(designLibraryGroup);
+
+		Layout layoutPageTemplateEntryLayout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
+			layoutPageTemplateEntryLayout.getGroupId(),
+			layoutPageTemplateEntryLayout.isPrivateLayout(),
+			layoutPageTemplateEntryLayout.getLayoutId(),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(), null);
+
+		_mvcActionCommand.processAction(
+			_getMockLiferayPortletActionRequest(
+				_group, layoutPageTemplateEntry),
+			new MockLiferayPortletActionResponse());
+
+		Layout layout = _layoutLocalService.fetchFirstLayout(
+			_group.getGroupId(), false,
+			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID);
+
+		Assert.assertEquals(
+			layoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
+			layout.getClassPK());
+
+		_assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(),
+			masterLayoutPageTemplateEntry.getPlid());
+	}
+
+	private void _testAddContentLayoutWithDeletedDesignLibraryMasterLayout()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			group.getGroupId(), true);
+
+		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.BASIC,
+				masterLayoutPageTemplateEntry.getPlid(),
+				WorkflowConstants.STATUS_APPROVED);
+
+		_layoutPageTemplateEntryLocalService.deleteLayoutPageTemplateEntry(
+			masterLayoutPageTemplateEntry);
+
+		_mvcActionCommand.processAction(
+			_getMockLiferayPortletActionRequest(group, layoutPageTemplateEntry),
+			new MockLiferayPortletActionResponse());
+
+		Layout layout = _layoutLocalService.fetchFirstLayout(
+			group.getGroupId(), false,
+			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID);
+
+		_assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(), 0);
+	}
+
+	private void _testAddContentLayoutWithDisconnectedDesignLibraryMasterLayout()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			group.getGroupId(), true);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_addLayoutPageTemplateEntry(group);
+
+		Layout layoutPageTemplateEntryLayout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
+			layoutPageTemplateEntryLayout.getGroupId(),
+			layoutPageTemplateEntryLayout.isPrivateLayout(),
+			layoutPageTemplateEntryLayout.getLayoutId(),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode());
+
+		DesignLibraryTestUtil.disconnectDesignLibraryGroup(
+			designLibraryGroup, group.getGroupId());
+
+		_mvcActionCommand.processAction(
+			_getMockLiferayPortletActionRequest(group, layoutPageTemplateEntry),
+			new MockLiferayPortletActionResponse());
+
+		Layout layout = _layoutLocalService.fetchFirstLayout(
+			group.getGroupId(), false,
+			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID);
+
+		_assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(), 0);
+	}
+
+	private void _testAddContentLayoutWithUnconnectedDesignLibraryGroup()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_addLayoutPageTemplateEntry(
+				DesignLibraryTestUtil.addDesignLibraryGroup(
+					group.getGroupId(), false));
+
+		Exception exception = Assert.assertThrows(
+			PortletException.class,
+			() -> _mvcActionCommand.processAction(
+				_getMockLiferayPortletActionRequest(
+					group, layoutPageTemplateEntry),
+				new MockLiferayPortletActionResponse()));
+
+		Assert.assertNull(
+			_layoutLocalService.fetchFirstLayout(
+				group.getGroupId(), false,
+				LayoutConstants.DEFAULT_PARENT_LAYOUT_ID));
+
+		Assert.assertTrue(
+			exception.getCause() instanceof
+				PrincipalException.MustHavePermission);
 	}
 
 	private Company _company;
@@ -184,6 +314,10 @@ public class AddContentLayoutMVCActionCommandTest {
 
 	@Inject
 	private LayoutLocalService _layoutLocalService;
+
+	@Inject
+	private LayoutPageTemplateEntryLocalService
+		_layoutPageTemplateEntryLocalService;
 
 	@Inject(filter = "mvc.command.name=/layout_admin/add_content_layout")
 	private MVCActionCommand _mvcActionCommand;
