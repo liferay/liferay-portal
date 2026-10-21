@@ -59,6 +59,7 @@ import java.io.PrintWriter;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -221,32 +222,47 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 
 			String componentId = externalReferenceCode;
 
-			boolean hasTokens = _hasTokens(
-				externalReferenceCode, httpServletRequest);
+			String fdsAPIURL = _fdsRenderer.getFDSAPIURL(
+				externalReferenceCode, httpServletRequest, false, null);
 
-			JSONObject apiURLTokenMappingsJSONObject =
-				_getAPIURLTokenMappingsJSONObject(
-					(String)_fragmentEntryConfigurationParser.getFieldValue(
-						configurationJSONObject, editableValuesJSONObject,
-						fragmentRendererContext.getLocale(),
-						"apiURLTokenMappings"));
+			boolean tokensPresent = _hasTokens(fdsAPIURL);
+
+			JSONObject apiURLTokenMappingsJSONObject = _getJSONObject(
+				(String)_fragmentEntryConfigurationParser.getFieldValue(
+					configurationJSONObject, editableValuesJSONObject,
+					fragmentRendererContext.getLocale(),
+					"apiURLTokenMappings"));
+
+			String autoResolvedFDSAPIURL = _fdsRenderer.getFDSAPIURL(
+				externalReferenceCode, httpServletRequest, true, null);
 
 			JSONObject tokenResolutionsJSONObject =
 				_getTokenResolutionsJSONObject(
-					apiURLTokenMappingsJSONObject, externalReferenceCode,
-					httpServletRequest);
+					fdsAPIURL, apiURLTokenMappingsJSONObject,
+					autoResolvedFDSAPIURL, httpServletRequest);
 
-			Set<String> unresolvedTokenNames = _getUnresolvedTokenNames(
-				externalReferenceCode, httpServletRequest,
-				tokenResolutionsJSONObject);
+			JSONObject selectionFilterTokenResolutionsJSONObject =
+				_getSelectionFilterTokenResolutionsJSONObject(
+					externalReferenceCode, httpServletRequest,
+					_getJSONObject(
+						(String)_fragmentEntryConfigurationParser.getFieldValue(
+							configurationJSONObject, editableValuesJSONObject,
+							fragmentRendererContext.getLocale(),
+							"selectionFilterAPIURLTokenMappings")));
+
+			Set<String> unresolvedTokenNames = _getTokenNames(
+				_fdsRenderer.getFDSAPIURL(
+					externalReferenceCode, httpServletRequest, true,
+					tokenResolutionsJSONObject));
 
 			boolean resolved = unresolvedTokenNames.isEmpty();
 
 			if (fragmentRendererContext.isEditMode()) {
-				if (hasTokens) {
+				if (tokensPresent) {
 					_writeAutoResolvedTokenNames(
-						externalReferenceCode, fragmentRendererContext,
-						httpServletRequest);
+						_getAutoResolvedTokenNames(
+							fdsAPIURL, autoResolvedFDSAPIURL),
+						fragmentRendererContext);
 				}
 
 				componentId = StringBundler.concat(
@@ -257,7 +273,7 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 					componentId, fragmentEntryLink, httpServletRequest,
 					printWriter);
 
-				if (hasTokens && !resolved) {
+				if (tokensPresent && !resolved) {
 					Set<String> unresolvedContextTokenNames =
 						_getUnresolvedContextTokenNames(
 							apiURLTokenMappingsJSONObject, httpServletRequest,
@@ -293,11 +309,22 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 						"namespace",
 						fragmentRendererContext.getFragmentElementId()
 					).put(
+						"selectionFilterTokenResolutions",
+						() -> {
+							if (JSONUtil.isEmpty(
+									selectionFilterTokenResolutionsJSONObject)) {
+
+								return null;
+							}
+
+							return selectionFilterTokenResolutionsJSONObject;
+						}
+					).put(
 						"style", "fluid"
 					).put(
 						"tokenResolutions",
 						() -> {
-							if (hasTokens) {
+							if (tokensPresent) {
 								return tokenResolutionsJSONObject;
 							}
 
@@ -320,38 +347,12 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 		}
 	}
 
-	private JSONObject _getAPIURLTokenMappingsJSONObject(String value) {
-		if (Validator.isNull(value)) {
-			return _jsonFactory.createJSONObject();
-		}
-
-		try {
-			return _jsonFactory.createJSONObject(value);
-		}
-		catch (JSONException jsonException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"Unable to create JSON object from: " + value,
-					jsonException);
-			}
-		}
-
-		return _jsonFactory.createJSONObject();
-	}
-
 	private Set<String> _getAutoResolvedTokenNames(
-		String externalReferenceCode, HttpServletRequest httpServletRequest) {
+		String apiURL, String autoResolvedAPIURL) {
 
-		Set<String> tokenNames = _getTokenNames(
-			externalReferenceCode, httpServletRequest);
+		Set<String> tokenNames = _getTokenNames(apiURL);
 
-		Matcher matcher = _pattern.matcher(
-			_fdsRenderer.getFDSAPIURL(
-				externalReferenceCode, httpServletRequest, true, null));
-
-		while (matcher.find()) {
-			tokenNames.remove(matcher.group(1));
-		}
+		tokenNames.removeAll(_getTokenNames(autoResolvedAPIURL));
 
 		return tokenNames;
 	}
@@ -448,14 +449,76 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 		}
 	}
 
-	private Set<String> _getTokenNames(
-		String externalReferenceCode, HttpServletRequest httpServletRequest) {
+	private JSONObject _getJSONObject(String value) {
+		if (Validator.isNull(value)) {
+			return _jsonFactory.createJSONObject();
+		}
 
+		try {
+			return _jsonFactory.createJSONObject(value);
+		}
+		catch (JSONException jsonException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					"Unable to create JSON object from: " + value,
+					jsonException);
+			}
+		}
+
+		return _jsonFactory.createJSONObject();
+	}
+
+	private JSONObject _getSelectionFilterTokenResolutionsJSONObject(
+		String externalReferenceCode, HttpServletRequest httpServletRequest,
+		JSONObject selectionFilterAPIURLTokenMappingsJSONObject) {
+
+		JSONObject selectionFilterTokenResolutionsJSONObject =
+			_jsonFactory.createJSONObject();
+
+		Map<String, String> autoResolvedSelectionFilterFDSAPIURLs = null;
+		Map<String, String> selectionFilterFDSAPIURLs =
+			_fdsRenderer.getSelectionFilterFDSAPIURLs(
+				externalReferenceCode, httpServletRequest, false, null);
+
+		for (Map.Entry<String, String> entry :
+				selectionFilterFDSAPIURLs.entrySet()) {
+
+			String value = entry.getValue();
+
+			if (!_hasTokens(value)) {
+				continue;
+			}
+
+			if (autoResolvedSelectionFilterFDSAPIURLs == null) {
+				autoResolvedSelectionFilterFDSAPIURLs =
+					_fdsRenderer.getSelectionFilterFDSAPIURLs(
+						externalReferenceCode, httpServletRequest, true, null);
+			}
+
+			String key = entry.getKey();
+
+			JSONObject apiURLTokenMappingsJSONObject =
+				selectionFilterAPIURLTokenMappingsJSONObject.getJSONObject(key);
+
+			if (apiURLTokenMappingsJSONObject == null) {
+				apiURLTokenMappingsJSONObject = _jsonFactory.createJSONObject();
+			}
+
+			selectionFilterTokenResolutionsJSONObject.put(
+				key,
+				_getTokenResolutionsJSONObject(
+					value, apiURLTokenMappingsJSONObject,
+					autoResolvedSelectionFilterFDSAPIURLs.get(key),
+					httpServletRequest));
+		}
+
+		return selectionFilterTokenResolutionsJSONObject;
+	}
+
+	private Set<String> _getTokenNames(String apiURL) {
 		Set<String> tokenNames = new HashSet<>();
 
-		Matcher matcher = _pattern.matcher(
-			_fdsRenderer.getFDSAPIURL(
-				externalReferenceCode, httpServletRequest, false, null));
+		Matcher matcher = _pattern.matcher(apiURL);
 
 		while (matcher.find()) {
 			tokenNames.add(matcher.group(1));
@@ -465,17 +528,15 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 	}
 
 	private JSONObject _getTokenResolutionsJSONObject(
-		JSONObject apiURLTokenMappingsJSONObject, String externalReferenceCode,
-		HttpServletRequest httpServletRequest) {
+		String apiURL, JSONObject apiURLTokenMappingsJSONObject,
+		String autoResolvedAPIURL, HttpServletRequest httpServletRequest) {
 
 		JSONObject tokenResolutionsJSONObject = _jsonFactory.createJSONObject();
 
 		Set<String> autoResolvedTokenNames = _getAutoResolvedTokenNames(
-			externalReferenceCode, httpServletRequest);
-		Set<String> tokenNames = _getTokenNames(
-			externalReferenceCode, httpServletRequest);
+			apiURL, autoResolvedAPIURL);
 
-		for (String tokenName : tokenNames) {
+		for (String tokenName : _getTokenNames(apiURL)) {
 			String tokenValue = _getTokenValue(
 				apiURLTokenMappingsJSONObject, httpServletRequest, tokenName);
 
@@ -597,24 +658,6 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 		return unresolvedContextTokenNames;
 	}
 
-	private Set<String> _getUnresolvedTokenNames(
-		String externalReferenceCode, HttpServletRequest httpServletRequest,
-		JSONObject tokenResolutionsJSONObject) {
-
-		Set<String> unresolvedTokenNames = new HashSet<>();
-
-		Matcher matcher = _pattern.matcher(
-			_fdsRenderer.getFDSAPIURL(
-				externalReferenceCode, httpServletRequest, true,
-				tokenResolutionsJSONObject));
-
-		while (matcher.find()) {
-			unresolvedTokenNames.add(matcher.group(1));
-		}
-
-		return unresolvedTokenNames;
-	}
-
 	private boolean _hasManualMapping(
 		JSONObject apiURLTokenMappingsJSONObject, String tokenName) {
 
@@ -633,28 +676,22 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 			mappingJSONObject.getString("mappingMode"), "autoResolved");
 	}
 
-	private boolean _hasTokens(
-		String externalReferenceCode, HttpServletRequest httpServletRequest) {
-
-		Matcher matcher = _pattern.matcher(
-			_fdsRenderer.getFDSAPIURL(
-				externalReferenceCode, httpServletRequest, false, null));
+	private boolean _hasTokens(String apiURL) {
+		Matcher matcher = _pattern.matcher(apiURL);
 
 		return matcher.find();
 	}
 
 	private void _writeAutoResolvedTokenNames(
-		String externalReferenceCode,
-		FragmentRendererContext fragmentRendererContext,
-		HttpServletRequest httpServletRequest) {
+		Set<String> autoResolvedTokenNames,
+		FragmentRendererContext fragmentRendererContext) {
 
 		JSONObject configurationValuesJSONObject =
 			_getConfigurationValuesJSONObject(fragmentRendererContext);
 
 		try {
 			JSONArray jsonArray = JSONUtil.toJSONArray(
-				_getAutoResolvedTokenNames(
-					externalReferenceCode, httpServletRequest),
+				autoResolvedTokenNames,
 				autoResolvedTokenName -> autoResolvedTokenName);
 
 			configurationValuesJSONObject.put(
