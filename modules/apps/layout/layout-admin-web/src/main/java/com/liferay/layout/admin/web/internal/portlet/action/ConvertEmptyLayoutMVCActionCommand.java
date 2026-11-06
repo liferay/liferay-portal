@@ -9,7 +9,9 @@ import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.layout.admin.web.internal.handler.LayoutExceptionRequestHandlerUtil;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
+import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
+import com.liferay.layout.page.template.util.LayoutPageTemplateEntryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
@@ -68,6 +70,7 @@ public class ConvertEmptyLayoutMVCActionCommand
 			long layoutPageTemplateEntryId = ParamUtil.getLong(
 				actionRequest, "layoutPageTemplateEntryId");
 			String masterLayoutPageTemplateEntryERC = null;
+			String masterLayoutPageTemplateEntryScopeERC = null;
 			long masterLayoutPlid = ParamUtil.getLong(
 				actionRequest, "masterLayoutPlid");
 			ServiceContext serviceContext = ServiceContextFactory.getInstance(
@@ -86,6 +89,25 @@ public class ConvertEmptyLayoutMVCActionCommand
 				masterLayoutPageTemplateEntryERC =
 					layoutPageTemplateEntryLayout.
 						getMasterLayoutPageTemplateEntryERC();
+
+				LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+					_layoutPageTemplateEntryLocalService.
+						fetchLayoutPageTemplateEntryByPlid(
+							layoutPageTemplateEntryLayout.
+								getMasterLayoutPlid());
+
+				if (masterLayoutPageTemplateEntry != null) {
+					masterLayoutPageTemplateEntryScopeERC =
+						LayoutPageTemplateEntryUtil.getScopeERC(
+							LayoutPageTemplateEntryUtil.fetchDesignLibraryGroup(
+								layout.getGroupId(),
+								masterLayoutPageTemplateEntry));
+				}
+				else {
+					masterLayoutPageTemplateEntryScopeERC =
+						layoutPageTemplateEntryLayout.
+							getMasterLayoutPageTemplateEntryScopeERC();
+				}
 
 				if (layoutPageTemplateEntry.getType() ==
 						LayoutPageTemplateEntryTypeConstants.WIDGET_PAGE) {
@@ -123,6 +145,12 @@ public class ConvertEmptyLayoutMVCActionCommand
 					masterLayoutPageTemplateEntryERC =
 						masterLayoutPageTemplateEntry.
 							getExternalReferenceCode();
+
+					masterLayoutPageTemplateEntryScopeERC =
+						LayoutPageTemplateEntryUtil.getScopeERC(
+							LayoutPageTemplateEntryUtil.fetchDesignLibraryGroup(
+								layout.getGroupId(),
+								masterLayoutPageTemplateEntry));
 				}
 			}
 
@@ -132,8 +160,8 @@ public class ConvertEmptyLayoutMVCActionCommand
 					LocaleUtil.getSiteDefault(),
 					ParamUtil.getString(actionRequest, "name")
 				).build(),
-				type, classNameId, classPK, masterLayoutPageTemplateEntryERC, null,
-				serviceContext);
+				type, classNameId, classPK, masterLayoutPageTemplateEntryERC,
+				masterLayoutPageTemplateEntryScopeERC, serviceContext);
 
 			JSONPortletResponseUtil.writeJSON(
 				actionRequest, actionResponse,
@@ -195,6 +223,10 @@ public class ConvertEmptyLayoutMVCActionCommand
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;
+
+	@Reference
+	private LayoutPageTemplateEntryLocalService
+		_layoutPageTemplateEntryLocalService;
 
 	@Reference
 	private LayoutPageTemplateEntryService _layoutPageTemplateEntryService;

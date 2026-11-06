@@ -11,6 +11,7 @@ import com.liferay.layout.admin.web.internal.handler.LayoutExceptionRequestHandl
 import com.liferay.layout.admin.web.internal.security.permission.resource.LayoutPageTemplateEntryPermission;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
+import com.liferay.layout.page.template.util.LayoutPageTemplateEntryUtil;
 import com.liferay.layout.set.prototype.helper.LayoutSetPrototypeHelper;
 import com.liferay.portal.kernel.change.tracking.CTTransactionException;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -136,6 +137,7 @@ public class AddContentLayoutMVCActionCommand
 				}
 
 				String masterLayoutPageTemplateEntryERC = null;
+				String masterLayoutPageTemplateEntryScopeERC = null;
 
 				if (layoutPageTemplateEntry != null) {
 					Layout layoutPageTemplateEntryLayout =
@@ -146,6 +148,21 @@ public class AddContentLayoutMVCActionCommand
 						masterLayoutPageTemplateEntryERC =
 							layoutPageTemplateEntryLayout.
 								getMasterLayoutPageTemplateEntryERC();
+
+						LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+							_layoutPageTemplateEntryLocalService.
+								fetchLayoutPageTemplateEntryByPlid(
+									layoutPageTemplateEntryLayout.
+										getMasterLayoutPlid());
+
+						if (masterLayoutPageTemplateEntry != null) {
+							masterLayoutPageTemplateEntryScopeERC =
+								LayoutPageTemplateEntryUtil.getScopeERC(
+									LayoutPageTemplateEntryUtil.
+										fetchDesignLibraryGroup(
+											groupId,
+											masterLayoutPageTemplateEntry));
+						}
 					}
 				}
 
@@ -156,8 +173,8 @@ public class AddContentLayoutMVCActionCommand
 					new HashMap<>(), new HashMap<>(), new HashMap<>(),
 					LayoutConstants.TYPE_CONTENT,
 					typeSettingsUnicodeProperties.toString(), false, false,
-					new HashMap<>(), masterLayoutPageTemplateEntryERC, null,
-					serviceContext);
+					new HashMap<>(), masterLayoutPageTemplateEntryERC,
+					masterLayoutPageTemplateEntryScopeERC, serviceContext);
 			}
 
 			String redirectURL = getRedirectURL(
