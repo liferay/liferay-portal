@@ -33,8 +33,6 @@ import com.liferay.dynamic.data.mapping.validator.DDMFormValidationException.Mus
 import com.liferay.dynamic.data.mapping.validator.DDMFormValidationException.MustSetValidType;
 import com.liferay.dynamic.data.mapping.validator.DDMFormValidationException.MustSetValidValidationExpression;
 import com.liferay.dynamic.data.mapping.validator.DDMFormValidationException.MustSetValidVisibilityExpression;
-import com.liferay.portal.bean.BeanPropertiesImpl;
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.SetUtil;
@@ -65,12 +63,8 @@ public class DDMFormValidatorTest {
 
 	@Before
 	public void setUp() {
-		_setUpBeanPropertiesUtil();
 		_setUpDDMFormFieldTypeServicesRegistry();
 		_setUpDDMFormValidator();
-
-		ReflectionTestUtil.setFieldValue(
-			_ddmFormValidatorImpl, "_beanProperties", new BeanPropertiesImpl());
 	}
 
 	@Test(expected = MustSetValidCharactersForFieldType.class)
@@ -592,12 +586,6 @@ public class DDMFormValidatorTest {
 		ddmFormField.setFieldReference(fieldReference);
 
 		return ddmFormField;
-	}
-
-	private void _setUpBeanPropertiesUtil() {
-		BeanPropertiesUtil beanPropertiesUtil = new BeanPropertiesUtil();
-
-		beanPropertiesUtil.setBeanProperties(new BeanPropertiesImpl());
 	}
 
 	private void _setUpDDMFormFieldTypeServicesRegistry() {

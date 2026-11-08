@@ -38,7 +38,6 @@ import com.liferay.dynamic.data.mapping.validator.DDMFormValidationException.Mus
 import com.liferay.dynamic.data.mapping.validator.DDMFormValidator;
 import com.liferay.dynamic.data.mapping.validator.internal.util.DDMFormRuleValidatorUtil;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.bean.BeanProperties;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -53,6 +52,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -414,12 +414,14 @@ public class DDMFormValidatorImpl implements DDMFormValidator {
 				ddmFormAvailableLocales, ddmFormDefaultLocale);
 
 			_validateOptionalDDMFormFieldLocalizedProperty(
-				ddmFormField, "label", allowInvalidAvailableLocalesForProperty,
-				ddmFormAvailableLocales, ddmFormDefaultLocale);
+				allowInvalidAvailableLocalesForProperty,
+				ddmFormAvailableLocales, ddmFormDefaultLocale, ddmFormField,
+				DDMFormField::getLabel, "label");
 
 			_validateOptionalDDMFormFieldLocalizedProperty(
-				ddmFormField, "tip", allowInvalidAvailableLocalesForProperty,
-				ddmFormAvailableLocales, ddmFormDefaultLocale);
+				allowInvalidAvailableLocalesForProperty,
+				ddmFormAvailableLocales, ddmFormDefaultLocale, ddmFormField,
+				DDMFormField::getTip, "tip");
 
 			validateDDMFormFieldValidationExpression(
 				ddmFormField, ddmFormAvailableLocales);
@@ -446,14 +448,14 @@ public class DDMFormValidatorImpl implements DDMFormValidator {
 	}
 
 	private void _validateOptionalDDMFormFieldLocalizedProperty(
-			DDMFormField ddmFormField, String propertyName,
 			boolean allowInvalidAvailableLocalesForProperty,
-			Set<Locale> ddmFormAvailableLocales, Locale ddmFormDefaultLocale)
+			Set<Locale> ddmFormAvailableLocales, Locale ddmFormDefaultLocale,
+			DDMFormField ddmFormField,
+			Function<DDMFormField, LocalizedValue> function,
+			String propertyName)
 		throws DDMFormValidationException {
 
-		LocalizedValue propertyValue =
-			(LocalizedValue)_beanProperties.getObject(
-				ddmFormField, propertyName);
+		LocalizedValue propertyValue = function.apply(ddmFormField);
 
 		if ((propertyValue == null) ||
 			MapUtil.isEmpty(propertyValue.getValues())) {
@@ -489,9 +491,6 @@ public class DDMFormValidatorImpl implements DDMFormValidator {
 		"([^\\p{Punct}|\\p{Space}$]|_)+");
 	private static final Pattern _ddmFormFieldTypePattern = Pattern.compile(
 		"([^\\p{Punct}|\\p{Space}$]|[-_])+");
-
-	@Reference
-	private BeanProperties _beanProperties;
 
 	@Reference
 	private DDMExpressionFactory _ddmExpressionFactory;
