@@ -5391,9 +5391,11 @@ public class PortalImpl implements Portal {
 			userName = auditedModel.getUserName();
 		}
 		else {
-			userId = BeanPropertiesUtil.getLongSilent(baseModel, "userId");
-			userName = BeanPropertiesUtil.getStringSilent(
-				baseModel, "userName");
+			Map<String, Object> modelAttributes =
+				baseModel.getModelAttributes();
+
+			userId = GetterUtil.getLong(modelAttributes.get("userId"));
+			userName = GetterUtil.getString(modelAttributes.get("userName"));
 		}
 
 		if (userId == 0) {
