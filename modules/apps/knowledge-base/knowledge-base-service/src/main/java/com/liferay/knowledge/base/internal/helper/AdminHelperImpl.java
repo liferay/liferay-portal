@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -80,12 +81,12 @@ public class AdminHelperImpl implements AdminHelper {
 	@Override
 	public String getKBArticleDiff(
 			long resourcePrimKey, int sourceVersion, int targetVersion,
-			String param)
+			Function<KBArticle, String> kbArticleToStringFunction)
 		throws Exception {
 
 		return KBArticleDiffUtil.getKBArticleDiff(
 			version -> _kbArticleService.getKBArticle(resourcePrimKey, version),
-			sourceVersion, targetVersion, param, _diffHtml);
+			sourceVersion, targetVersion, kbArticleToStringFunction, _diffHtml);
 	}
 
 	@Override

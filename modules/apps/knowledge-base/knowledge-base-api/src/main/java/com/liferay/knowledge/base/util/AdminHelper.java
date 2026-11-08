@@ -6,6 +6,9 @@
 package com.liferay.knowledge.base.util;
 
 import com.liferay.diff.DiffVersionsInfo;
+import com.liferay.knowledge.base.model.KBArticle;
+
+import java.util.function.Function;
 
 /**
  * @author Lance Ji
@@ -20,7 +23,7 @@ public interface AdminHelper {
 
 	public String getKBArticleDiff(
 			long resourcePrimKey, int sourceVersion, int targetVersion,
-			String param)
+			Function<KBArticle, String> kbArticleToStringFunction)
 		throws Exception;
 
 	public String[] unescapeSections(String sections);

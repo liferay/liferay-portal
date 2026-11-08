@@ -11,11 +11,11 @@ import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.io.unsync.UnsyncStringReader;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Map;
+import java.util.function.Function;
 
 import net.htmlparser.jericho.Attribute;
 import net.htmlparser.jericho.Attributes;
@@ -31,7 +31,8 @@ public class KBArticleDiffUtil {
 	public static String getKBArticleDiff(
 			UnsafeFunction<Integer, KBArticle, Exception>
 				versionToKBArticleUnsafeFunction,
-			int sourceVersion, int targetVersion, String param,
+			int sourceVersion, int targetVersion,
+			Function<KBArticle, String> kbArticleToStringFunction,
 			DiffHtml diffHtml)
 		throws Exception {
 
@@ -43,7 +44,7 @@ public class KBArticleDiffUtil {
 			KBArticle kbArticle = versionToKBArticleUnsafeFunction.apply(
 				targetVersion);
 
-			return BeanPropertiesUtil.getString(kbArticle, param);
+			return kbArticleToStringFunction.apply(kbArticle);
 		}
 
 		KBArticle sourceKBArticle = versionToKBArticleUnsafeFunction.apply(
@@ -51,10 +52,8 @@ public class KBArticleDiffUtil {
 		KBArticle targetKBArticle = versionToKBArticleUnsafeFunction.apply(
 			targetVersion);
 
-		String sourceHtml = BeanPropertiesUtil.getString(
-			sourceKBArticle, param);
-		String targetHtml = BeanPropertiesUtil.getString(
-			targetKBArticle, param);
+		String sourceHtml = kbArticleToStringFunction.apply(sourceKBArticle);
+		String targetHtml = kbArticleToStringFunction.apply(targetKBArticle);
 
 		String diff = diffHtml.diff(
 			new UnsyncStringReader(sourceHtml),

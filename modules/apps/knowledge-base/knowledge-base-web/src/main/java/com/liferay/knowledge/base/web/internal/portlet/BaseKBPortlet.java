@@ -16,6 +16,7 @@ import com.liferay.knowledge.base.exception.KBArticleTitleException;
 import com.liferay.knowledge.base.exception.KBCommentContentException;
 import com.liferay.knowledge.base.exception.NoSuchArticleException;
 import com.liferay.knowledge.base.exception.NoSuchCommentException;
+import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.knowledge.base.service.KBArticleService;
 import com.liferay.knowledge.base.service.KBCommentLocalService;
 import com.liferay.knowledge.base.service.KBCommentService;
@@ -140,7 +141,8 @@ public abstract class BaseKBPortlet extends MVCPortlet {
 
 					String diffHtmlResults = adminHelper.getKBArticleDiff(
 						resourcePrimKey, GetterUtil.getInteger(sourceVersion),
-						GetterUtil.getInteger(targetVersion), "content");
+						GetterUtil.getInteger(targetVersion),
+						KBArticle::getContent);
 
 					if (Validator.isNotNull(diffHtmlResults)) {
 						sb.append("<div class=\"taglib-diff-html\">");
@@ -247,7 +249,7 @@ public abstract class BaseKBPortlet extends MVCPortlet {
 		try {
 			diffHtmlResults = adminHelper.getKBArticleDiff(
 				resourcePrimKey, GetterUtil.getInteger(sourceVersion),
-				GetterUtil.getInteger(targetVersion), "content");
+				GetterUtil.getInteger(targetVersion), KBArticle::getContent);
 		}
 		catch (Exception exception) {
 			throw new PortletException(exception);
