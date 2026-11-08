@@ -10,10 +10,9 @@ import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormFieldOptions;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
-import com.liferay.portal.bean.BeanPropertiesImpl;
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+import com.liferay.util.SerializableUtil;
 
 import java.util.List;
 import java.util.Locale;
@@ -21,7 +20,6 @@ import java.util.Map;
 import java.util.Set;
 
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -35,12 +33,6 @@ public class DDMFormDeepCopyTest extends BaseDDMTestCase {
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
-
-	@Before
-	@Override
-	public void setUp() {
-		setUpBeanPropertiesUtil();
-	}
 
 	@Test
 	public void testNestedFields() throws Exception {
@@ -62,7 +54,7 @@ public class DDMFormDeepCopyTest extends BaseDDMTestCase {
 
 		contactDDMFormField.addNestedDDMFormField(addressDDMFormField);
 
-		DDMForm copyDDMForm = BeanPropertiesUtil.deepCopyProperties(ddmForm);
+		DDMForm copyDDMForm = (DDMForm)SerializableUtil.clone(ddmForm);
 
 		List<DDMFormField> copyDDMFormFields = copyDDMForm.getDDMFormFields();
 
@@ -150,7 +142,7 @@ public class DDMFormDeepCopyTest extends BaseDDMTestCase {
 
 		nameDDMFormField.setDDMFormFieldOptions(ddmFormFieldOptions);
 
-		DDMForm copyDDMForm = BeanPropertiesUtil.deepCopyProperties(ddmForm);
+		DDMForm copyDDMForm = (DDMForm)SerializableUtil.clone(ddmForm);
 
 		List<DDMFormField> copyDDMFormFields = copyDDMForm.getDDMFormFields();
 
@@ -214,7 +206,7 @@ public class DDMFormDeepCopyTest extends BaseDDMTestCase {
 		ddmForm.addDDMFormField(nameDDMFormField);
 		ddmForm.addDDMFormField(phoneDDMFormField);
 
-		DDMForm copyDDMForm = BeanPropertiesUtil.deepCopyProperties(ddmForm);
+		DDMForm copyDDMForm = (DDMForm)SerializableUtil.clone(ddmForm);
 
 		List<DDMFormField> copyDDMFormFields = copyDDMForm.getDDMFormFields();
 
@@ -236,19 +228,13 @@ public class DDMFormDeepCopyTest extends BaseDDMTestCase {
 	public void testWithoutFields() throws Exception {
 		DDMForm ddmForm = createDDMForm();
 
-		DDMForm copyDDMForm = BeanPropertiesUtil.deepCopyProperties(ddmForm);
+		DDMForm copyDDMForm = (DDMForm)SerializableUtil.clone(ddmForm);
 
 		Set<Locale> availableLocales = copyDDMForm.getAvailableLocales();
 
 		Assert.assertFalse(
 			availableLocales.toString(), availableLocales.isEmpty());
 		Assert.assertEquals(availableLocales.toArray()[0], LocaleUtil.US);
-	}
-
-	protected void setUpBeanPropertiesUtil() {
-		BeanPropertiesUtil beanPropertiesUtil = new BeanPropertiesUtil();
-
-		beanPropertiesUtil.setBeanProperties(new BeanPropertiesImpl());
 	}
 
 }
