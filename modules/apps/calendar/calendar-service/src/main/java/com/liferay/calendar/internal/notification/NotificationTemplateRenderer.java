@@ -9,7 +9,6 @@ import com.liferay.calendar.model.CalendarNotificationTemplate;
 import com.liferay.calendar.notification.NotificationField;
 import com.liferay.calendar.notification.NotificationTemplateContext;
 import com.liferay.calendar.notification.NotificationUtil;
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -33,17 +32,23 @@ public class NotificationTemplateRenderer {
 			NotificationField notificationField, int mode)
 		throws Exception {
 
-		CalendarNotificationTemplate calendarNotificationTemplate =
-			notificationTemplateContext.getCalendarNotificationTemplate();
-
-		String defaultTemplate = NotificationUtil.getDefaultTemplate(
+		String notificationTemplate = NotificationUtil.getDefaultTemplate(
 			notificationTemplateContext.getNotificationType(),
 			notificationTemplateContext.getNotificationTemplateType(),
 			notificationField);
 
-		String notificationTemplate = BeanPropertiesUtil.getString(
-			calendarNotificationTemplate, notificationField.toString(),
-			defaultTemplate);
+		CalendarNotificationTemplate calendarNotificationTemplate =
+			notificationTemplateContext.getCalendarNotificationTemplate();
+
+		if (calendarNotificationTemplate != null) {
+			if (notificationField == NotificationField.BODY) {
+				notificationTemplate = calendarNotificationTemplate.getBody();
+			}
+			else {
+				notificationTemplate =
+					calendarNotificationTemplate.getSubject();
+			}
+		}
 
 		return _replaceTokens(
 			notificationTemplate, notificationTemplateContext, mode);
