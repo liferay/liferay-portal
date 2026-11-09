@@ -318,7 +318,11 @@ public class SecretResolverTest {
 		Assert.assertNotNull(KeyReferenceUtil.parseKeyReference(storedValue));
 
 		Assert.assertEquals(
-			value, _secretResolver.resolve(companyId, storedValue));
+			value,
+			_secretResolver.resolve(
+				companyId,
+				SecretContextFactory.fromPortalPreferences(companyId, key),
+				storedValue));
 	}
 
 	private void _testStoreGroupTypeSettings(String key) throws Exception {
@@ -402,7 +406,7 @@ public class SecretResolverTest {
 
 			Assert.assertEquals(
 				StringBundler.concat(
-					"preference/company/", companyId, StringPool.SLASH,
+					"preference/portal/", companyId, StringPool.SLASH,
 					GooglePlacesWebKeys.GOOGLE_PLACES_API_KEY,
 					" was stored in plaintext because no secret provider is ",
 					"configured for company ", companyId),
