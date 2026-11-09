@@ -44,6 +44,12 @@ public class SecretContextFactory {
 			key, Collections.unmodifiableMap(properties));
 	}
 
+	public static PortalPreferencesSecretContext fromPortalPreferences(
+		long companyId, String key) {
+
+		return new PortalPreferencesSecretContext(companyId, key);
+	}
+
 	public static SettingsSecretContext fromSettings(
 		String key, SettingsLocator settingsLocator) {
 
