@@ -6,12 +6,16 @@
 package com.liferay.frontend.theme.contributor.extender.internal.osgi.util.tracker;
 
 import com.liferay.frontend.theme.contributor.extender.internal.BundleWebResources;
+import com.liferay.frontend.theme.contributor.extender.internal.servlet.taglib.ThemeContributorTopHeadDynamicInclude;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.servlet.PortalWebResourceConstants;
 import com.liferay.portal.kernel.servlet.PortalWebResources;
+import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.servlet.ServletContext;
 
@@ -19,7 +23,6 @@ import java.net.URL;
 
 import java.util.AbstractMap;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Dictionary;
 import java.util.Enumeration;
 import java.util.List;
@@ -33,6 +36,7 @@ import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
 import org.osgi.util.tracker.ServiceTracker;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
@@ -42,10 +46,10 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 @Component(service = {})
 public class ThemeContributorExtender
 	implements ServiceTrackerCustomizer
-		<ServletContext, Collection<ServiceRegistration<?>>> {
+		<ServletContext, ServiceRegistration<?>> {
 
 	@Override
-	public Collection<ServiceRegistration<?>> addingService(
+	public ServiceRegistration<?> addingService(
 		ServiceReference<ServletContext> serviceReference) {
 
 		Bundle bundle = serviceReference.getBundle();
@@ -66,9 +70,6 @@ public class ThemeContributorExtender
 			return null;
 		}
 
-		Collection<ServiceRegistration<?>> serviceRegistrations =
-			new ArrayList<>();
-
 		ServletContext servletContext = _bundleContext.getService(
 			serviceReference);
 		Dictionary<String, Integer> properties = MapUtil.singletonDictionary(
@@ -76,39 +77,36 @@ public class ThemeContributorExtender
 			GetterUtil.getInteger(
 				headers.get("Liferay-Theme-Contributor-Weight")));
 
-		serviceRegistrations.add(
+		ServiceRegistration<?> serviceRegistration =
 			_bundleContext.registerService(
 				PortalWebResources.class.getName(),
 				new ThemeContributorPortalWebResources(bundle, servletContext),
-				properties));
+				properties);
 
-		serviceRegistrations.add(
-			_bundleContext.registerService(
-				BundleWebResources.class,
-				new BundleWebResources(
-					servletContext.getContextPath(), entry.getKey(),
-					entry.getValue()),
-				properties));
+		_themeContributorTopHeadDynamicInclude.addBundleWebResources(
+			serviceRegistration.getReference(),
+			new BundleWebResources(
+				servletContext.getContextPath(), entry.getKey(),
+				entry.getValue()));
 
-		return serviceRegistrations;
+		return serviceRegistration;
 	}
 
 	@Override
 	public void modifiedService(
 		ServiceReference<ServletContext> serviceReference,
-		Collection<ServiceRegistration<?>> serviceRegistrations) {
+		ServiceRegistration<?> serviceRegistration) {
 	}
 
 	@Override
 	public void removedService(
 		ServiceReference<ServletContext> serviceReference,
-		Collection<ServiceRegistration<?>> serviceRegistrations) {
+		ServiceRegistration<?> serviceRegistration) {
 
-		for (ServiceRegistration<?> serviceRegistration :
-				serviceRegistrations) {
+		_themeContributorTopHeadDynamicInclude.removeBundleWebResources(
+			serviceRegistration.getReference());
 
-			serviceRegistration.unregister();
-		}
+		serviceRegistration.unregister();
 
 		_bundleContext.ungetService(serviceReference);
 	}
@@ -119,20 +117,31 @@ public class ThemeContributorExtender
 
 		_bundleContext = bundleContext;
 
-		_serviceTracker = new ServiceTracker<>(
-			bundleContext,
-			bundleContext.createFilter(
-				StringBundler.concat(
-					"(&(objectClass=", ServletContext.class.getName(),
-					")(osgi.web.symbolicname=*))")),
-			this);
+		_themeContributorTopHeadDynamicInclude =
+			new ThemeContributorTopHeadDynamicInclude(_portal);
 
-		_serviceTracker.open();
+		_activationScope.add(
+			bundleContext.registerService(
+				DynamicInclude.class, _themeContributorTopHeadDynamicInclude,
+				MapUtil.singletonDictionary(
+					"dynamic.include.key",
+					"/html/common/themes/top_head.jsp#post")));
+
+		ServiceTracker<?, ?> serviceTracker = _activationScope.add(
+			new ServiceTracker<>(
+				bundleContext,
+				bundleContext.createFilter(
+					StringBundler.concat(
+						"(&(objectClass=", ServletContext.class.getName(),
+						")(osgi.web.symbolicname=*))")),
+				this));
+
+		serviceTracker.open();
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceTracker.close();
+		_activationScope.close();
 	}
 
 	private Map.Entry<List<String>, List<String>> _scanBundleWebResources(
@@ -186,9 +195,14 @@ public class ThemeContributorExtender
 			cssResourcePaths, jsResourcePaths);
 	}
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private BundleContext _bundleContext;
-	private ServiceTracker<ServletContext, Collection<ServiceRegistration<?>>>
-		_serviceTracker;
+
+	@Reference
+	private Portal _portal;
+
+	private ThemeContributorTopHeadDynamicInclude
+		_themeContributorTopHeadDynamicInclude;
 
 	private static class ThemeContributorPortalWebResources
 		implements PortalWebResources {

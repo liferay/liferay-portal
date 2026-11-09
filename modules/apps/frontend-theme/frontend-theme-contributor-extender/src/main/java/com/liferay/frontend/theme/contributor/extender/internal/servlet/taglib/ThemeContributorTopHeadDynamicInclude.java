@@ -6,7 +6,6 @@
 package com.liferay.frontend.theme.contributor.extender.internal.servlet.taglib;
 
 import com.liferay.frontend.theme.contributor.extender.internal.BundleWebResources;
-import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.content.security.policy.ContentSecurityPolicyNonceProviderUtil;
@@ -24,27 +23,33 @@ import java.io.IOException;
 import java.io.PrintWriter;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
-import java.util.TreeSet;
+import java.util.Map;
+import java.util.TreeMap;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
-import org.osgi.service.component.annotations.Activate;
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Reference;
-import org.osgi.util.tracker.ServiceTracker;
-import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
  * @author Carlos Sierra Andrés
  */
-@Component(
-	property = "dynamic.include.key=/html/common/themes/top_head.jsp#post",
-	service = DynamicInclude.class
-)
 public class ThemeContributorTopHeadDynamicInclude implements DynamicInclude {
+
+	public ThemeContributorTopHeadDynamicInclude(Portal portal) {
+		_portal = portal;
+
+		_comboContextPath = portal.getPathContext() + "/combo";
+	}
+
+	public void addBundleWebResources(
+		ServiceReference<?> serviceReference,
+		BundleWebResources bundleWebResources) {
+
+		synchronized (_bundleWebResourcesMap) {
+			_bundleWebResourcesMap.put(serviceReference, bundleWebResources);
+
+			_resourceURLsBag = null;
+		}
+	}
 
 	@Override
 	public void include(
@@ -102,58 +107,12 @@ public class ThemeContributorTopHeadDynamicInclude implements DynamicInclude {
 		}
 	}
 
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_bundleContext = bundleContext;
+	public void removeBundleWebResources(ServiceReference<?> serviceReference) {
+		synchronized (_bundleWebResourcesMap) {
+			_bundleWebResourcesMap.remove(serviceReference);
 
-		_comboContextPath = _portal.getPathContext() + "/combo";
-
-		_serviceTracker = ServiceTrackerFactory.open(
-			bundleContext, BundleWebResources.class,
-			new ServiceTrackerCustomizer
-				<BundleWebResources, BundleWebResources>() {
-
-				@Override
-				public BundleWebResources addingService(
-					ServiceReference<BundleWebResources> serviceReference) {
-
-					synchronized (_bundleWebResourcesServiceReferences) {
-						_bundleWebResourcesServiceReferences.add(
-							serviceReference);
-
-						_resourceURLsBag = null;
-					}
-
-					return bundleContext.getService(serviceReference);
-				}
-
-				@Override
-				public void modifiedService(
-					ServiceReference<BundleWebResources> serviceReference,
-					BundleWebResources bundleWebResources) {
-				}
-
-				@Override
-				public void removedService(
-					ServiceReference<BundleWebResources> serviceReference,
-					BundleWebResources bundleWebResources) {
-
-					synchronized (_bundleWebResourcesServiceReferences) {
-						_bundleWebResourcesServiceReferences.remove(
-							serviceReference);
-
-						_resourceURLsBag = null;
-					}
-
-					bundleContext.ungetService(serviceReference);
-				}
-
-			});
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTracker.close();
+			_resourceURLsBag = null;
+		}
 	}
 
 	private ResourceURLsBag _getResourceURLsBag() {
@@ -163,7 +122,7 @@ public class ThemeContributorTopHeadDynamicInclude implements DynamicInclude {
 			return resourceURLsBag;
 		}
 
-		synchronized (_bundleWebResourcesServiceReferences) {
+		synchronized (_bundleWebResourcesMap) {
 			if (_resourceURLsBag != null) {
 				return _resourceURLsBag;
 			}
@@ -178,33 +137,22 @@ public class ThemeContributorTopHeadDynamicInclude implements DynamicInclude {
 		List<String> cssResourceURLs = new ArrayList<>();
 		List<String> jsResourceURLs = new ArrayList<>();
 
-		for (ServiceReference<BundleWebResources>
-				bundleWebResourcesServiceReference :
-					_bundleWebResourcesServiceReferences) {
+		for (BundleWebResources bundleWebResources :
+				_bundleWebResourcesMap.values()) {
 
-			BundleWebResources bundleWebResources = _bundleContext.getService(
-				bundleWebResourcesServiceReference);
+			String servletContextPath =
+				bundleWebResources.getServletContextPath();
 
-			try {
-				String servletContextPath =
-					bundleWebResources.getServletContextPath();
+			for (String cssResourcePath :
+					bundleWebResources.getCssResourcePaths()) {
 
-				for (String cssResourcePath :
-						bundleWebResources.getCssResourcePaths()) {
-
-					cssResourceURLs.add(
-						servletContextPath.concat(cssResourcePath));
-				}
-
-				for (String jsResourcePath :
-						bundleWebResources.getJsResourcePaths()) {
-
-					jsResourceURLs.add(
-						servletContextPath.concat(jsResourcePath));
-				}
+				cssResourceURLs.add(servletContextPath.concat(cssResourcePath));
 			}
-			finally {
-				_bundleContext.ungetService(bundleWebResourcesServiceReference);
+
+			for (String jsResourcePath :
+					bundleWebResources.getJsResourcePaths()) {
+
+				jsResourceURLs.add(servletContextPath.concat(jsResourcePath));
 			}
 		}
 
@@ -293,17 +241,11 @@ public class ThemeContributorTopHeadDynamicInclude implements DynamicInclude {
 		}
 	}
 
-	private BundleContext _bundleContext;
-	private final Collection<ServiceReference<BundleWebResources>>
-		_bundleWebResourcesServiceReferences = new TreeSet<>();
-	private String _comboContextPath;
-
-	@Reference
-	private Portal _portal;
-
+	private final Map<ServiceReference<?>, BundleWebResources>
+		_bundleWebResourcesMap = new TreeMap<>();
+	private final String _comboContextPath;
+	private final Portal _portal;
 	private volatile ResourceURLsBag _resourceURLsBag;
-	private ServiceTracker<BundleWebResources, BundleWebResources>
-		_serviceTracker;
 
 	private static class ResourceURLsBag {
 
