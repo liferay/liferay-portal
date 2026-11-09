@@ -53,6 +53,7 @@ import com.liferay.portal.security.key.secret.exception.SecretException;
 import com.liferay.portal.security.key.spi.profile.KeyManagerProfile;
 import com.liferay.portal.security.key.spi.profile.KeyManagerProfileRegistry;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -79,6 +80,33 @@ public class SecretResolverImpl implements SecretResolver {
 	public static String getKey(long companyId, String keyReferenceString) {
 		return StringBundler.concat(
 			companyId, StringPool.POUND, keyReferenceString);
+	}
+
+	@Override
+	public void delete(
+		long companyId, SecretContext secretContext, String value) {
+
+		if (!KeyReferenceUtil.isKeyReference(value)) {
+			return;
+		}
+
+		try {
+			KeyReference keyReference = _getKeyReference(value);
+
+			SequencedMap<String, Long> secretIdentifiers =
+				_getSecretIdentifiers(secretContext);
+
+			Map.Entry<String, Long> entry = secretIdentifiers.firstEntry();
+
+			_secretManager.deleteSecret(
+				_getScopeCompanyId(
+					companyId, keyReference.getIdentifier(), "delete",
+					Collections.singletonMap(entry.getKey(), entry.getValue())),
+				keyReference);
+		}
+		catch (PortalException portalException) {
+			ReflectionUtil.throwException(portalException);
+		}
 	}
 
 	@Override
