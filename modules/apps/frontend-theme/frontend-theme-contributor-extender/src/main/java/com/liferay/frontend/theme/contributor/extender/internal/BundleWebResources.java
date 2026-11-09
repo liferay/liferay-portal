@@ -10,12 +10,31 @@ import java.util.Collection;
 /**
  * @author Carlos Sierra Andrés
  */
-public interface BundleWebResources {
+public class BundleWebResources {
 
-	public Collection<String> getCssResourcePaths();
+	public BundleWebResources(
+		String servletContextPath, Collection<String> cssResourcePaths,
+		Collection<String> jsResourcePaths) {
 
-	public Collection<String> getJsResourcePaths();
+		_servletContextPath = servletContextPath;
+		_cssResourcePaths = cssResourcePaths;
+		_jsResourcePaths = jsResourcePaths;
+	}
 
-	public String getServletContextPath();
+	public Collection<String> getCssResourcePaths() {
+		return _cssResourcePaths;
+	}
+
+	public Collection<String> getJsResourcePaths() {
+		return _jsResourcePaths;
+	}
+
+	public String getServletContextPath() {
+		return _servletContextPath;
+	}
+
+	private final Collection<String> _cssResourcePaths;
+	private final Collection<String> _jsResourcePaths;
+	private final String _servletContextPath;
 
 }

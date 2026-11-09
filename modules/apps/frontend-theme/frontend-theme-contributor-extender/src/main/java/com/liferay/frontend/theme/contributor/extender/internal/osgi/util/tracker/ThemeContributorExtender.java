@@ -6,7 +6,6 @@
 package com.liferay.frontend.theme.contributor.extender.internal.osgi.util.tracker;
 
 import com.liferay.frontend.theme.contributor.extender.internal.BundleWebResources;
-import com.liferay.frontend.theme.contributor.extender.internal.BundleWebResourcesImpl;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.servlet.PortalWebResourceConstants;
@@ -86,7 +85,7 @@ public class ThemeContributorExtender
 		serviceRegistrations.add(
 			_bundleContext.registerService(
 				BundleWebResources.class,
-				new BundleWebResourcesImpl(
+				new BundleWebResources(
 					servletContext.getContextPath(), entry.getKey(),
 					entry.getValue()),
 				properties));
