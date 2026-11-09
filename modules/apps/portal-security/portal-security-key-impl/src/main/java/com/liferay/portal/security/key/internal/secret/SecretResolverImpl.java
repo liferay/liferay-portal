@@ -43,6 +43,7 @@ import com.liferay.portal.security.key.KeyReference;
 import com.liferay.portal.security.key.KeyReferenceUtil;
 import com.liferay.portal.security.key.internal.profile.configuration.KeyManagerConfiguration;
 import com.liferay.portal.security.key.secret.ConfigurationSecretContext;
+import com.liferay.portal.security.key.secret.PortalPreferencesSecretContext;
 import com.liferay.portal.security.key.secret.Secret;
 import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretManager;
@@ -347,6 +348,17 @@ public class SecretResolverImpl implements SecretResolver {
 					ExtendedObjectClassDefinition.Scope.COMPANY.
 						getPropertyKey(),
 					CompanyConstants.SYSTEM));
+		}
+		else if (secretContext instanceof
+					PortalPreferencesSecretContext
+						portalPreferencesSecretContext) {
+
+			secretIdentifiers.put(
+				StringBundler.concat(
+					"preference/portal/",
+					portalPreferencesSecretContext.getCompanyId(),
+					StringPool.SLASH, secretContext.getKey()),
+				portalPreferencesSecretContext.getCompanyId());
 		}
 		else if (secretContext instanceof
 					SettingsSecretContext settingsSecretContext) {
