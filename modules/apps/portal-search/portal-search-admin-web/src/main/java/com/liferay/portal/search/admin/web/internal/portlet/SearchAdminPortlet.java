@@ -7,6 +7,7 @@ package com.liferay.portal.search.admin.web.internal.portlet;
 
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.module.service.Snapshot;
@@ -38,7 +39,6 @@ import jakarta.portlet.RenderResponse;
 
 import java.io.IOException;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -148,16 +148,24 @@ public class SearchAdminPortlet extends MVCPortlet {
 			Map<String, List<String>> indexReindexerClassNamesMap =
 				new TreeMap<>();
 
+			long companyId = _portal.getCompanyId(renderRequest);
+
 			for (String category : _serviceTrackerMap.keySet()) {
-				List<String> categoryClassNames = new ArrayList<>();
+				List<String> categoryClassNames = TransformUtil.transform(
+					_serviceTrackerMap.getService(category),
+					indexReindexer -> {
+						if (!indexReindexer.isEnabled(companyId)) {
+							return null;
+						}
 
-				for (IndexReindexer indexReindexer :
-						_serviceTrackerMap.getService(category)) {
+						Class<? extends IndexReindexer> clazz =
+							indexReindexer.getClass();
 
-					Class<? extends IndexReindexer> clazz =
-						indexReindexer.getClass();
+						return clazz.getName();
+					});
 
-					categoryClassNames.add(clazz.getName());
+				if (categoryClassNames.isEmpty()) {
+					continue;
 				}
 
 				Collections.sort(categoryClassNames);
