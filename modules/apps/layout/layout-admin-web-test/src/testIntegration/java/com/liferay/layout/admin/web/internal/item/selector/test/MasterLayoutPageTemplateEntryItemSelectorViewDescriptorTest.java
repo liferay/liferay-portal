@@ -6,6 +6,8 @@
 package com.liferay.layout.admin.web.internal.item.selector.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.frontend.taglib.clay.servlet.taglib.VerticalCard;
+import com.liferay.item.selector.ItemSelectorViewDescriptor;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
@@ -19,6 +21,7 @@ import com.liferay.portal.kernel.module.util.BundleUtil;
 import com.liferay.portal.kernel.service.LayoutPrototypeLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletURL;
 import com.liferay.portal.kernel.test.portlet.MockLiferayResourceRequest;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -84,6 +87,30 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptorTest {
 	}
 
 	@Test
+	@TestInfo("LPD-108824")
+	public void testGetItemDescriptor() throws Exception {
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group.getGroupId(), true);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_addDefaultMasterLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId());
+
+		ItemSelectorViewDescriptor.ItemDescriptor itemDescriptor =
+			ReflectionTestUtil.invoke(
+				_getMasterLayoutPageTemplateEntryItemSelectorViewDescriptor(
+					designLibraryGroup, _group.getGroupId()),
+				"getItemDescriptor",
+				new Class<?>[] {LayoutPageTemplateEntry.class},
+				layoutPageTemplateEntry);
+
+		VerticalCard verticalCard = itemDescriptor.getVerticalCard(
+			new MockLiferayPortletRenderRequest(), null);
+
+		Assert.assertEquals("check-circle", verticalCard.getStickerIcon());
+	}
+
+	@Test
 	@TestInfo("LPD-109972")
 	public void testGetSearchContainer() throws Exception {
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
@@ -93,6 +120,8 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptorTest {
 				WorkflowConstants.STATUS_APPROVED);
 
 		_testGetSearchContainer(layoutPageTemplateEntry);
+
+		_testGetSearchContainerWithDesignLibraryDefaultMasterLayout();
 		_testGetSearchContainerWithLayoutPrototypeGroup(
 			layoutPageTemplateEntry);
 	}
@@ -113,6 +142,31 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptorTest {
 				_getMasterLayoutPageTemplateEntryItemSelectorViewDescriptor(
 					_group, _group.getGroupId()),
 				"isShowBreadcrumb", new Class<?>[0]));
+	}
+
+	private LayoutPageTemplateEntry _addDefaultMasterLayoutPageTemplateEntry(
+			long groupId)
+		throws Exception {
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				groupId, LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		return _layoutPageTemplateEntryLocalService.
+			updateLayoutPageTemplateEntry(
+				layoutPageTemplateEntry.getLayoutPageTemplateEntryId(), true);
+	}
+
+	private List<String> _getDefaultMasterLayoutPageTemplateEntryNames(
+			Group group, long refererGroupId)
+		throws Exception {
+
+		return TransformUtil.transform(
+			ListUtil.filter(
+				_getMasterLayoutPageTemplateEntries(group, refererGroupId),
+				LayoutPageTemplateEntry::isDefaultTemplate),
+			LayoutPageTemplateEntry::getName);
 	}
 
 	private List<LayoutPageTemplateEntry> _getMasterLayoutPageTemplateEntries(
@@ -207,6 +261,28 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptorTest {
 				disconnectedDesignLibraryGroup));
 	}
 
+	private void _testGetSearchContainerWithDesignLibraryDefaultMasterLayout()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		Assert.assertEquals(
+			Arrays.asList("Blank"),
+			_getDefaultMasterLayoutPageTemplateEntryNames(
+				group, group.getGroupId()));
+
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			group.getGroupId(), true);
+
+		_addDefaultMasterLayoutPageTemplateEntry(
+			designLibraryGroup.getGroupId());
+
+		Assert.assertEquals(
+			Collections.emptyList(),
+			_getDefaultMasterLayoutPageTemplateEntryNames(
+				group, group.getGroupId()));
+	}
+
 	private void _testGetSearchContainerWithLayoutPrototypeGroup(
 			LayoutPageTemplateEntry layoutPageTemplateEntry)
 		throws Exception {
@@ -226,12 +302,8 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptorTest {
 
 		Assert.assertEquals(
 			Arrays.asList(layoutPageTemplateEntry.getName()),
-			TransformUtil.transform(
-				ListUtil.filter(
-					_getMasterLayoutPageTemplateEntries(
-						layoutPrototype.getGroup(), 0),
-					LayoutPageTemplateEntry::isDefaultTemplate),
-				LayoutPageTemplateEntry::getName));
+			_getDefaultMasterLayoutPageTemplateEntryNames(
+				layoutPrototype.getGroup(), 0));
 	}
 
 	@DeleteAfterTestRun
