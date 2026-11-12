@@ -15539,6 +15539,7 @@ cluster.link.bind.addr["cluster-link-udp"]=127.0.0.1</echo>
 		</if>
 
 		<local name="create.bare.mysql.sql.file" />
+		<local name="import.database.stdin.enabled" />
 
 		<if>
 			<or>
@@ -15702,6 +15703,32 @@ cluster.link.bind.addr["cluster-link-udp"]=127.0.0.1</echo>
 					</elseif>
 					<elseif>
 						<and>
+							<contains string="${data.archive.type}" substring="partition-large" />
+							<equals arg1="${database.partition.enabled}" arg2="true" />
+							<equals arg1="${database.type}" arg2="mysql" />
+						</and>
+						<then>
+							<is-less-than arg1="${database.version}" arg2="8.0" property.name="mysql.upgrade" />
+
+							<echo file="${import.database.sh.file.path}">
+								<![CDATA[
+									#!/bin/bash
+
+									mysql --password=${database.password} --user=${database.username}
+
+									if [[ ${mysql.upgrade} == "true" ]]
+									then
+										mysql_upgrade --force --password=${database.password} --user=${database.username}
+									fi
+								]]>
+							</echo>
+
+							<property name="import.database.src.path" value="${liferay.home}/${database.type}.sql" />
+							<property name="import.database.stdin.enabled" value="true" />
+						</then>
+					</elseif>
+					<elseif>
+						<and>
 							<equals arg1="${database.partition.enabled}" arg2="true" />
 							<equals arg1="${database.type}" arg2="mysql" />
 						</and>
@@ -15853,11 +15880,32 @@ cluster.link.bind.addr["cluster-link-udp"]=127.0.0.1</echo>
 				<execute>
 					<![CDATA[
 						docker cp ${import.database.sh.file.path} ${database.host}:/tmp/import-database.sh
-						docker cp ${import.database.src.path} ${database.host}:${docker.database.dest.path}
-
-						docker exec ${database.host} /bin/bash /tmp/import-database.sh
 					]]>
 				</execute>
+
+				<if>
+					<isset property="import.database.stdin.enabled" />
+					<then>
+						<exec executable="docker" failonerror="true" input="${import.database.src.path}">
+							<arg value="exec" />
+							<arg value="--interactive" />
+							<arg value="${database.host}" />
+							<arg value="/bin/bash" />
+							<arg value="/tmp/import-database.sh" />
+						</exec>
+
+						<delete file="${import.database.src.path}" />
+					</then>
+					<else>
+						<execute>
+							<![CDATA[
+								docker cp ${import.database.src.path} ${database.host}:${docker.database.dest.path}
+
+								docker exec ${database.host} /bin/bash /tmp/import-database.sh
+							]]>
+						</execute>
+					</else>
+				</if>
 			</then>
 			<else>
 				<if>
