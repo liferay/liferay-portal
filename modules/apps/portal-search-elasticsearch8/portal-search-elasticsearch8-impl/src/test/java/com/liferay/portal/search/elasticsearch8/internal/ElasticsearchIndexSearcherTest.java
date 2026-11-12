@@ -70,6 +70,13 @@ public class ElasticsearchIndexSearcherTest {
 	}
 
 	@Test
+	public void testFacetSampleSize() {
+		_assertFacetSampleSize(1000, 1000);
+		_assertFacetSampleSize(11000, 50000);
+		_assertFacetSampleSize(null, null);
+	}
+
+	@Test
 	public void testSearchContextAttributes() throws SearchException {
 		SearchContext searchContext = new SearchContext();
 
@@ -154,6 +161,31 @@ public class ElasticsearchIndexSearcherTest {
 	@Test
 	public void testTrackTotalHitsLimitZero() {
 		_assertTrackTotalHitsLimit(0, 0);
+	}
+
+	private void _assertFacetSampleSize(
+		Integer expectedFacetSampleSize, Integer facetSampleSize) {
+
+		Mockito.when(
+			_elasticsearchConfigurationWrapper.trackTotalHitsLimit()
+		).thenReturn(
+			11000
+		);
+
+		SearchContext searchContext = new SearchContext();
+
+		SearchRequest searchRequest = _searchRequestBuilderFactory.builder(
+			searchContext
+		).facetSampleSize(
+			facetSampleSize
+		).build();
+
+		SearchSearchRequest searchSearchRequest =
+			_elasticsearchIndexSearcher.createSearchSearchRequest(
+				searchRequest, searchContext, Mockito.mock(Query.class));
+
+		Assert.assertEquals(
+			expectedFacetSampleSize, searchSearchRequest.getFacetSampleSize());
 	}
 
 	private void _assertSearchPastLastPage(

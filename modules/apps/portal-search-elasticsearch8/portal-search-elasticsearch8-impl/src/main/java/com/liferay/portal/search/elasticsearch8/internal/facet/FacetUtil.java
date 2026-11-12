@@ -12,6 +12,8 @@ import com.liferay.portal.kernel.search.facet.Facet;
  */
 public class FacetUtil {
 
+	public static final String SAMPLER_AGGREGATION_NAME = "_liferaySampler";
+
 	public static String getAggregationName(Facet facet) {
 		if (facet instanceof com.liferay.portal.search.facet.Facet) {
 			com.liferay.portal.search.facet.Facet osgiFacet =
