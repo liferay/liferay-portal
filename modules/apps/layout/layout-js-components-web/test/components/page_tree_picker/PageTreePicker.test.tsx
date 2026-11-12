@@ -369,7 +369,9 @@ describe('PageTreePicker', () => {
 
 		await renderPageTreePicker({childrenByParentId});
 
-		expect(await screen.findByTitle('/c')).toHaveTextContent('Contact');
+		expect(
+			await screen.findByRole('treeitem', {name: /Contact/})
+		).toHaveAttribute('title', '/c');
 
 		expect(screen.getByTitle('Restricted Page')).toBeInTheDocument();
 	});
