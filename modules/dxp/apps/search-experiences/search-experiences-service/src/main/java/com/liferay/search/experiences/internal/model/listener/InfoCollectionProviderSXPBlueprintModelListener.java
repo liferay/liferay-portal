@@ -46,6 +46,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.InfrastructureUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.asset.AssetSubtypeIdentifier;
@@ -125,7 +126,7 @@ public class InfoCollectionProviderSXPBlueprintModelListener
 		Map<Long, ServiceRegistration<?>> serviceRegistrations =
 			_serviceRegistrations.get(sxpBlueprint.getCompanyId());
 
-		if (serviceRegistrations == null) {
+		if (MapUtil.isEmpty(serviceRegistrations)) {
 			return;
 		}
 
@@ -316,7 +317,7 @@ public class InfoCollectionProviderSXPBlueprintModelListener
 		Map<Long, ServiceRegistration<?>> serviceRegistrations =
 			_serviceRegistrations.remove(companyId);
 
-		if (serviceRegistrations == null) {
+		if (MapUtil.isEmpty(serviceRegistrations)) {
 			return;
 		}
 
