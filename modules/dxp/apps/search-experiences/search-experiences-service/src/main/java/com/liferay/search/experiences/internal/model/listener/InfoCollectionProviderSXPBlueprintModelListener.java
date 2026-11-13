@@ -240,6 +240,12 @@ public class InfoCollectionProviderSXPBlueprintModelListener
 		return assetSubtypeIdentifier.getClassName();
 	}
 
+	private String _getUpdateSQL(String columnName, String tableName) {
+		return StringBundler.concat(
+			"update ", tableName, " set ", columnName, " = replace(replace(",
+			columnName, ", ?, ?), ?, ?) where ", columnName, " like ?");
+	}
+
 	private boolean _isCollectionProvider(SXPBlueprint sxpBlueprint) {
 		if (!JSONUtil.isJSONObject(sxpBlueprint.getConfigurationJSON())) {
 			return false;
@@ -271,37 +277,25 @@ public class InfoCollectionProviderSXPBlueprintModelListener
 			AssetEntrySXPBlueprintInfoCollectionProvider.class.getName();
 		String sxpBlueprintClassName = SXPBlueprint.class.getName();
 
+		String assetEntryFromKey = SXPBlueprintInfoCollectionProvider.getKey(
+			assetEntryClassName, fromCompanyId, StringPool.BLANK);
+		String assetEntryToKey = SXPBlueprintInfoCollectionProvider.getKey(
+			assetEntryClassName, toCompanyId, StringPool.BLANK);
+		String sxpBlueprintFromKey = SXPBlueprintInfoCollectionProvider.getKey(
+			sxpBlueprintClassName, fromCompanyId, StringPool.BLANK);
+		String sxpBlueprintToKey = SXPBlueprintInfoCollectionProvider.getKey(
+			sxpBlueprintClassName, toCompanyId, StringPool.BLANK);
+
 		for (Map.Entry<String, String> entry : _columnNames.entrySet()) {
 			try (PreparedStatement preparedStatement =
 					connection.prepareStatement(
 						SQLTransformer.transform(
-							StringBundler.concat(
-								"update ",
-								PropsValues.
-									DATABASE_PARTITION_SCHEMA_NAME_PREFIX,
-								toCompanyId, StringPool.PERIOD, entry.getKey(),
-								" set ", entry.getValue(),
-								" = replace(replace(", entry.getValue(),
-								", ?, ?), ?, ?) where ", entry.getValue(),
-								" like ?")))) {
+							_getUpdateSQL(entry.getValue(), entry.getKey())))) {
 
-				preparedStatement.setString(
-					1,
-					SXPBlueprintInfoCollectionProvider.getKey(
-						assetEntryClassName, fromCompanyId, StringPool.BLANK));
-				preparedStatement.setString(
-					2,
-					SXPBlueprintInfoCollectionProvider.getKey(
-						assetEntryClassName, toCompanyId, StringPool.BLANK));
-				preparedStatement.setString(
-					3,
-					SXPBlueprintInfoCollectionProvider.getKey(
-						sxpBlueprintClassName, fromCompanyId,
-						StringPool.BLANK));
-				preparedStatement.setString(
-					4,
-					SXPBlueprintInfoCollectionProvider.getKey(
-						sxpBlueprintClassName, toCompanyId, StringPool.BLANK));
+				preparedStatement.setString(1, assetEntryFromKey);
+				preparedStatement.setString(2, assetEntryToKey);
+				preparedStatement.setString(3, sxpBlueprintFromKey);
+				preparedStatement.setString(4, sxpBlueprintToKey);
 				preparedStatement.setString(
 					5, StringBundler.concat("%_", fromCompanyId, "_%"));
 
