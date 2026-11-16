@@ -10,21 +10,63 @@ import classNames from 'classnames';
 import React from 'react';
 
 import MultiSelectMessage from '../../common/components/MultiSelectMessage';
+import {AI_ASSISTANT_CONTAINER_ID} from '../config/constants/aiAssistant';
 import {config} from '../config/index';
 import {useActiveItemIds, useActiveItemType} from '../contexts/ControlsContext';
 import {useDispatch, useSelector} from '../contexts/StoreContext';
 import {ItemConfiguration} from '../js-index';
 import selectItemConfigurationOpen from '../selectors/selectItemConfigurationOpen';
 import switchSidebarPanel from '../thunks/switchSidebarPanel';
+import useAIAssistantOpen from './ai_assistant/useAIAssistantOpen';
 
 export default function ItemConfigurationSidebar() {
+	const [activeItemId] = useActiveItemIds();
+	const aiAssistantOpen = useAIAssistantOpen();
+
+	const itemConfigurationOpen = useSelector(selectItemConfigurationOpen);
+
+	return (
+		<ReactPortal className="cadmin">
+			<div
+				aria-label={Liferay.Language.get('configuration-panel')}
+				className={classNames(
+					'flex-column page-editor__item-configuration-sidebar',
+					{
+						'page-editor__item-configuration-sidebar--open':
+							itemConfigurationOpen,
+					}
+				)}
+				tabIndex={activeItemId || aiAssistantOpen ? undefined : 0}
+			>
+				<AIAssistantContainer open={aiAssistantOpen} />
+
+				{!aiAssistantOpen && <ItemConfigurationPanel />}
+			</div>
+		</ReactPortal>
+	);
+}
+
+function AIAssistantContainer({open}: {open: boolean}) {
+	return (
+		<div
+			className={classNames(
+				'flex-column flex-grow-1 page-editor__ai-assistant',
+				{
+					'd-flex': open,
+					'd-none': !open,
+				}
+			)}
+			id={AI_ASSISTANT_CONTAINER_ID}
+		/>
+	);
+}
+
+function ItemConfigurationPanel() {
 	const activeItemIds = useActiveItemIds();
 	const activeItemType = useActiveItemType();
 	const dispatch = useDispatch();
 
 	const [activeItemId] = activeItemIds;
-
-	const itemConfigurationOpen = useSelector(selectItemConfigurationOpen);
 
 	const ItemConfigurationSidebarContent = () => {
 		if (activeItemIds.length > 1) {
@@ -55,45 +97,33 @@ export default function ItemConfigurationSidebar() {
 	};
 
 	return (
-		<ReactPortal className="cadmin">
-			<div
-				aria-label={Liferay.Language.get('configuration-panel')}
-				className={classNames(
-					'flex-column page-editor__item-configuration-sidebar',
-					{
-						'page-editor__item-configuration-sidebar--open':
-							itemConfigurationOpen,
-					}
-				)}
-				tabIndex={activeItemId ? undefined : 0}
-			>
-				<div className="d-flex d-md-none justify-content-end mr-2 mt-3">
-					<ClayButtonWithIcon
-						aria-label={Liferay.Language.get('close')}
-						borderless
-						displayType="unstyled"
-						monospaced
-						onClick={() => {
-							dispatch(
-								switchSidebarPanel({
-									itemConfigurationOpen: false,
-								})
-							);
+		<>
+			<div className="d-flex d-md-none justify-content-end mr-2 mt-3">
+				<ClayButtonWithIcon
+					aria-label={Liferay.Language.get('close')}
+					borderless
+					displayType="unstyled"
+					monospaced
+					onClick={() => {
+						dispatch(
+							switchSidebarPanel({
+								itemConfigurationOpen: false,
+							})
+						);
 
-							document
-								.getElementById(
-									'page-editor__toolbar__configuration-button'
-								)
-								?.focus();
-						}}
-						size="sm"
-						symbol="times"
-						title={Liferay.Language.get('close')}
-					/>
-				</div>
-
-				<ItemConfigurationSidebarContent />
+						document
+							.getElementById(
+								'page-editor__toolbar__configuration-button'
+							)
+							?.focus();
+					}}
+					size="sm"
+					symbol="times"
+					title={Liferay.Language.get('close')}
+				/>
 			</div>
-		</ReactPortal>
+
+			<ItemConfigurationSidebarContent />
+		</>
 	);
 }

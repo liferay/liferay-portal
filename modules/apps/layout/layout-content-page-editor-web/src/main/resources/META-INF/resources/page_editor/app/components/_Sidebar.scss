@@ -43,6 +43,10 @@ html#{$cadmin-selector} .cadmin .page-editor__item-configuration-sidebar {
 		transform: translateX(0);
 		visibility: visible;
 	}
+
+	.page-editor__ai-assistant {
+		min-height: 0;
+	}
 }
 
 html#{$cadmin-selector}
