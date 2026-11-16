@@ -12,11 +12,16 @@ import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
+import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManager;
 import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.NoSuchUserException;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.messaging.MessageBus;
 import com.liferay.portal.kernel.model.Group;
@@ -42,6 +47,7 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import java.io.Serializable;
 
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -145,23 +151,60 @@ public class LaunchSetScheduledPublishMessageListenerTest {
 
 		_updateStatus(WorkflowConstants.STATUS_SCHEDULED);
 
-		_receiveWithError(RandomTestUtil.randomLong());
+		long userId = RandomTestUtil.randomLong();
+
+		String message = "No User exists with the primary key " + userId;
+
+		_receiveWithError(NoSuchUserException.class, message, null, userId);
 
 		_assertBackgroundTasks(2, BackgroundTaskConstants.STATUS_FAILED);
+		_assertLaunchSetError(0, message);
 		_assertStatus(WorkflowConstants.STATUS_DRAFT);
 
 		// Scheduled launch set with a publish error
 
-		_addLaunchEntryObjectEntry(
-			RandomTestUtil.randomString(), RandomTestUtil.randomInt(),
+		String className = RandomTestUtil.randomString();
+
+		ObjectEntry launchEntryObjectEntry = _addLaunchEntryObjectEntry(
+			className, RandomTestUtil.randomInt(),
 			RandomTestUtil.randomString());
 
 		_updateStatus(WorkflowConstants.STATUS_SCHEDULED);
 
-		_receiveWithError(TestPropsValues.getUserId());
+		_receiveWithError(
+			PortalException.class,
+			"Unable to publish 1 launch entries of launch set " +
+				_launchSetObjectEntry.getObjectEntryId(),
+			launchEntryObjectEntry, TestPropsValues.getUserId());
 
 		_assertBackgroundTasks(3, BackgroundTaskConstants.STATUS_FAILED);
+		_assertLaunchSetError(
+			launchEntryObjectEntry.getObjectEntryId(),
+			"No launch entry manager exists for " + className);
 		_assertStatus(WorkflowConstants.STATUS_DRAFT);
+
+		// Scheduled launch set with errors from a previous publish
+
+		_objectEntryLocalService.deleteObjectEntry(launchEntryObjectEntry);
+
+		_updateStatus(WorkflowConstants.STATUS_SCHEDULED);
+
+		_receive(_launchSetObjectEntry.getObjectEntryId());
+
+		_assertBackgroundTasks(4, BackgroundTaskConstants.STATUS_SUCCESSFUL);
+		_assertStatus(WorkflowConstants.STATUS_APPROVED);
+
+		Assert.assertEquals(
+			Collections.emptyList(), _getLaunchSetErrorObjectEntries());
+
+		ObjectEntry launchSetObjectEntry =
+			_objectEntryLocalService.getObjectEntry(
+				_launchSetObjectEntry.getObjectEntryId());
+
+		Assert.assertEquals(
+			0,
+			MapUtil.getLong(
+				launchSetObjectEntry.getValues(), "publishErrorsCount"));
 	}
 
 	private ObjectEntry _addLaunchEntryObjectEntry(
@@ -217,6 +260,39 @@ public class LaunchSetScheduledPublishMessageListenerTest {
 			backgroundTasks.toString(), expectedCount, backgroundTasks.size());
 	}
 
+	private void _assertLaunchSetError(
+			long expectedLaunchEntryId, String expectedMessage)
+		throws Exception {
+
+		ObjectEntry launchSetObjectEntry =
+			_objectEntryLocalService.getObjectEntry(
+				_launchSetObjectEntry.getObjectEntryId());
+
+		Assert.assertEquals(
+			1,
+			MapUtil.getLong(
+				launchSetObjectEntry.getValues(), "publishErrorsCount"));
+
+		List<ObjectEntry> launchSetErrorObjectEntries =
+			_getLaunchSetErrorObjectEntries();
+
+		Assert.assertEquals(
+			launchSetErrorObjectEntries.toString(), 1,
+			launchSetErrorObjectEntries.size());
+
+		ObjectEntry launchSetErrorObjectEntry = launchSetErrorObjectEntries.get(
+			0);
+
+		Map<String, Serializable> values =
+			launchSetErrorObjectEntry.getValues();
+
+		Assert.assertEquals(
+			expectedLaunchEntryId, MapUtil.getLong(values, "launchEntryId"));
+		Assert.assertEquals(
+			expectedMessage, MapUtil.getString(values, "message"));
+		Assert.assertEquals("error", MapUtil.getString(values, "severity"));
+	}
+
 	private void _assertStatus(int expectedStatus) throws Exception {
 		ObjectEntry launchSetObjectEntry =
 			_objectEntryLocalService.getObjectEntry(
@@ -234,6 +310,21 @@ public class LaunchSetScheduledPublishMessageListenerTest {
 			backgroundTask -> Objects.equals(
 				backgroundTask.getName(),
 				String.valueOf(_launchSetObjectEntry.getObjectEntryId())));
+	}
+
+	private List<ObjectEntry> _getLaunchSetErrorObjectEntries()
+		throws Exception {
+
+		ObjectRelationship objectRelationship =
+			_objectRelationshipLocalService.getObjectRelationship(
+				_launchSetObjectEntry.getObjectDefinitionId(),
+				"launchSetToLaunchSetErrors");
+
+		return _objectEntryLocalService.getRelatedObjectEntries(
+			_launchSetObjectEntry.getGroupId(),
+			objectRelationship.getObjectRelationshipId(), null, false,
+			_launchSetObjectEntry.getObjectEntryId(), true, null,
+			QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 	}
 
 	private String _getPublishedTitle() throws Exception {
@@ -284,24 +375,64 @@ public class LaunchSetScheduledPublishMessageListenerTest {
 		}
 	}
 
-	private void _receiveWithError(long userId) throws Exception {
+	private void _receiveWithError(
+			Class<?> exceptionClass, String exceptionMessage,
+			ObjectEntry launchEntryObjectEntry, long userId)
+		throws Exception {
+
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
 				"com.liferay.launch.internal.background.task." +
 					"LaunchSetPublishBackgroundTaskExecutor",
-				LoggerTestUtil.ERROR)) {
+				LoggerTestUtil.WARN)) {
 
 			_receive(_launchSetObjectEntry.getObjectEntryId(), userId);
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			LogEntry logEntry = logEntries.get(0);
+			if (launchEntryObjectEntry != null) {
+				LogEntry logEntry = logEntries.get(0);
+
+				Assert.assertEquals(
+					"Unable to publish launch entry " +
+						launchEntryObjectEntry.getObjectEntryId(),
+					logEntry.getMessage());
+				Assert.assertEquals("WARN", logEntry.getPriority());
+
+				Throwable throwable = logEntry.getThrowable();
+
+				Assert.assertSame(PortalException.class, throwable.getClass());
+
+				String className = MapUtil.getString(
+					launchEntryObjectEntry.getValues(), "className");
+
+				Assert.assertEquals(
+					"No launch entry manager exists for " + className,
+					throwable.getMessage());
+			}
+
+			LogEntry logEntry = logEntries.get(logEntries.size() - 1);
 
 			Assert.assertEquals(
 				"Unable to publish launch set " +
 					_launchSetObjectEntry.getObjectEntryId(),
 				logEntry.getMessage());
+			Assert.assertEquals("ERROR", logEntry.getPriority());
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+			Throwable throwable = logEntry.getThrowable();
+
+			Assert.assertSame(exceptionClass, throwable.getClass());
+			Assert.assertEquals(exceptionMessage, throwable.getMessage());
+			Assert.assertArrayEquals(
+				new Throwable[0], throwable.getSuppressed());
+
+			int expectedCount = 1;
+
+			if (launchEntryObjectEntry != null) {
+				expectedCount = 2;
+			}
+
+			Assert.assertEquals(
+				logEntries.toString(), expectedCount, logEntries.size());
 		}
 	}
 
@@ -366,5 +497,8 @@ public class LaunchSetScheduledPublishMessageListenerTest {
 
 	@Inject
 	private ObjectEntryLocalService _objectEntryLocalService;
+
+	@Inject
+	private ObjectRelationshipLocalService _objectRelationshipLocalService;
 
 }
