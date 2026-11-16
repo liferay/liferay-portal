@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -32,6 +33,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -52,6 +54,21 @@ public class LayoutPageTemplatesAdminDisplayContext {
 			WebKeys.THEME_DISPLAY);
 
 		_updatePortletDisplay();
+	}
+
+	public Map<String, Object> getAIAssistantProps() {
+		return HashMapBuilder.<String, Object>put(
+			"portletNamespace", _liferayPortletResponse.getNamespace()
+		).put(
+			"siteExternalReferenceCode",
+			() -> {
+				Group scopeGroup = _themeDisplay.getScopeGroup();
+
+				return scopeGroup.getExternalReferenceCode();
+			}
+		).put(
+			"tabs1", getTabs1()
+		).build();
 	}
 
 	public List<NavigationItem> getNavigationItems() {

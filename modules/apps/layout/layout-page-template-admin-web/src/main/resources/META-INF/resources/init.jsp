@@ -108,7 +108,7 @@ page import="java.util.Objects" %>
 <portlet:defineObjects />
 
 <%
-LayoutPageTemplatesAdminDisplayContext layoutPageTemplatesAdminDisplayContext = new LayoutPageTemplatesAdminDisplayContext(liferayPortletRequest, liferayPortletResponse);
+LayoutPageTemplatesAdminDisplayContext layoutPageTemplatesAdminDisplayContext = (LayoutPageTemplatesAdminDisplayContext)request.getAttribute(LayoutPageTemplateAdminWebKeys.LAYOUT_PAGE_TEMPLATES_ADMIN_DISPLAY_CONTEXT);
 %>
 
 <%@ include file="/init-ext.jsp" %>

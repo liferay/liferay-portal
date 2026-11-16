@@ -15,6 +15,7 @@ import com.liferay.layout.page.template.admin.web.internal.configuration.LayoutP
 import com.liferay.layout.page.template.admin.web.internal.constants.LayoutPageTemplateAdminWebKeys;
 import com.liferay.layout.page.template.admin.web.internal.display.context.AssetDisplayPageUsagesDisplayContext;
 import com.liferay.layout.page.template.admin.web.internal.display.context.DisplayPageDisplayContext;
+import com.liferay.layout.page.template.admin.web.internal.display.context.LayoutPageTemplatesAdminDisplayContext;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -164,6 +165,12 @@ public class LayoutPageTemplatesPortlet extends MVCPortlet {
 				_layoutPageTemplateAdminWebConfiguration);
 			renderRequest.setAttribute(
 				LayoutPageTemplateAdminWebKeys.ITEM_SELECTOR, _itemSelector);
+			renderRequest.setAttribute(
+				LayoutPageTemplateAdminWebKeys.
+					LAYOUT_PAGE_TEMPLATES_ADMIN_DISPLAY_CONTEXT,
+				new LayoutPageTemplatesAdminDisplayContext(
+					_portal.getLiferayPortletRequest(renderRequest),
+					_portal.getLiferayPortletResponse(renderResponse)));
 
 			if ((scopeGroup != null) && scopeGroup.isCompany()) {
 				renderResponse.setTitle(

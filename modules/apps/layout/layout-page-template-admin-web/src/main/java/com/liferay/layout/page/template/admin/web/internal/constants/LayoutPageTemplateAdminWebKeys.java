@@ -24,4 +24,7 @@ public class LayoutPageTemplateAdminWebKeys {
 	public static final String LAYOUT_PAGE_TEMPLATE_ENTRIES =
 		"LAYOUT_PAGE_TEMPLATE_ENTRIES";
 
+	public static final String LAYOUT_PAGE_TEMPLATES_ADMIN_DISPLAY_CONTEXT =
+		"LAYOUT_PAGE_TEMPLATES_ADMIN_DISPLAY_CONTEXT";
+
 }
