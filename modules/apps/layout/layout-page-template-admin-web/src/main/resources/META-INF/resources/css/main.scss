@@ -1,5 +1,16 @@
 @import 'atlas-variables';
 
+.dropdown-item.generate-with-ai {
+	color: $purple;
+
+	&.focus,
+	&:focus-visible,
+	&:hover {
+		background-color: $purple-l5;
+		color: $purple;
+	}
+}
+
 .design-library-master-layout,
 .design-library-page-template-set {
 	.card-type-asset-icon {

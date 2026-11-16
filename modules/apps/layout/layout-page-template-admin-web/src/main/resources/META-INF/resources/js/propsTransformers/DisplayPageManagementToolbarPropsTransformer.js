@@ -10,6 +10,7 @@ import {
 import {openSelectionModal} from 'frontend-js-components-web';
 import {getCheckedCheckboxes, setFormValues} from 'frontend-js-web';
 
+import {generateWithAI} from '../ai_assistant/aiAssistant';
 import openDeletePageTemplateModal from '../commands/openDeletePageTemplateModal';
 
 export default function propsTransformer({portletNamespace, ...otherProps}) {
@@ -112,8 +113,11 @@ export default function propsTransformer({portletNamespace, ...otherProps}) {
 		});
 	};
 
+	const {creationMenu} = otherProps;
+
 	return {
 		...otherProps,
+		creationMenu: creationMenu && {...creationMenu, closeOnClick: true},
 		onActionButtonClick(event, {item}) {
 			const data = item?.data;
 
@@ -145,6 +149,9 @@ export default function propsTransformer({portletNamespace, ...otherProps}) {
 						portletNamespace,
 					},
 				});
+			}
+			else if (data?.action === 'generateDisplayPageTemplateWithAI') {
+				generateWithAI(data);
 			}
 		},
 	};
