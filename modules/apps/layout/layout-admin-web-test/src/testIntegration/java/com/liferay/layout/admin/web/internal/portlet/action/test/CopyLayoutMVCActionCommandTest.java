@@ -234,10 +234,8 @@ public class CopyLayoutMVCActionCommandTest {
 			_layout.getLayoutId(),
 			masterLayoutPageTemplateEntry.getExternalReferenceCode());
 
-		_processAction(false, Collections.emptyMap());
-
-		Layout layout = _layoutLocalService.fetchLayoutByFriendlyURL(
-			_layout.getGroupId(), _layout.isPrivateLayout(), "/" + _NAME);
+		Layout layout = _copyLayout(
+			false, _group.getGroupId(), Collections.emptyMap());
 
 		Assert.assertEquals(
 			masterLayoutPageTemplateEntry.getPlid(),
@@ -300,10 +298,8 @@ public class CopyLayoutMVCActionCommandTest {
 		int count = _segmentsExperienceLocalService.getSegmentsExperiencesCount(
 			_layout.getGroupId(), _layout.getPlid());
 
-		_processAction(false, Collections.emptyMap());
-
-		Layout layout = _layoutLocalService.fetchLayoutByFriendlyURL(
-			_group.getGroupId(), _layout.isPrivateLayout(), "/" + _NAME);
+		Layout layout = _copyLayout(
+			false, _group.getGroupId(), Collections.emptyMap());
 
 		Layout draftLayout = layout.fetchDraftLayout();
 
@@ -324,7 +320,8 @@ public class CopyLayoutMVCActionCommandTest {
 
 			Exception exception = Assert.assertThrows(
 				PortletException.class,
-				() -> _processAction(false, Collections.emptyMap(), user));
+				() -> _processAction(
+					false, _group.getGroupId(), Collections.emptyMap(), user));
 
 			Assert.assertTrue(
 				exception.getCause() instanceof PrincipalException);
@@ -469,6 +466,17 @@ public class CopyLayoutMVCActionCommandTest {
 		}
 	}
 
+	private Layout _copyLayout(
+			boolean copyPermissions, long groupId, Map<String, String> map)
+		throws Exception {
+
+		_processAction(
+			copyPermissions, groupId, map, TestPropsValues.getUser());
+
+		return _layoutLocalService.fetchLayoutByFriendlyURL(
+			groupId, _layout.isPrivateLayout(), "/" + _NAME);
+	}
+
 	private FragmentEntry _getFragmentEntry() throws Exception {
 		if (_fragmentEntry != null) {
 			return _fragmentEntry;
@@ -514,7 +522,8 @@ public class CopyLayoutMVCActionCommandTest {
 	}
 
 	private void _processAction(
-			boolean copyPermissions, Map<String, String> map)
+			boolean copyPermissions, long groupId, Map<String, String> map,
+			User user)
 		throws Exception {
 
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
@@ -528,36 +537,7 @@ public class CopyLayoutMVCActionCommandTest {
 		mockLiferayPortletActionRequest.addParameter(
 			"copyPermissions", String.valueOf(copyPermissions));
 		mockLiferayPortletActionRequest.addParameter(
-			"groupId", String.valueOf(_group.getGroupId()));
-		mockLiferayPortletActionRequest.addParameter(
-			"privateLayout", String.valueOf(_layout.isPrivateLayout()));
-		mockLiferayPortletActionRequest.addParameter("name", _NAME);
-		mockLiferayPortletActionRequest.addParameter(
-			"sourcePlid", String.valueOf(_layout.getPlid()));
-		mockLiferayPortletActionRequest.setAttribute(
-			WebKeys.THEME_DISPLAY, _getThemeDisplay(TestPropsValues.getUser()));
-
-		_mvcActionCommand.processAction(
-			mockLiferayPortletActionRequest,
-			new MockLiferayPortletActionResponse());
-	}
-
-	private void _processAction(
-			boolean copyPermissions, Map<String, String> map, User user)
-		throws Exception {
-
-		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
-			new MockLiferayPortletActionRequest();
-
-		for (Map.Entry<String, String> entry : map.entrySet()) {
-			mockLiferayPortletActionRequest.addParameter(
-				entry.getKey(), entry.getValue());
-		}
-
-		mockLiferayPortletActionRequest.addParameter(
-			"copyPermissions", String.valueOf(copyPermissions));
-		mockLiferayPortletActionRequest.addParameter(
-			"groupId", String.valueOf(_group.getGroupId()));
+			"groupId", String.valueOf(groupId));
 		mockLiferayPortletActionRequest.addParameter(
 			"privateLayout", String.valueOf(_layout.isPrivateLayout()));
 		mockLiferayPortletActionRequest.addParameter("name", _NAME);
@@ -584,10 +564,7 @@ public class CopyLayoutMVCActionCommandTest {
 			boolean copyPermissions, Map<String, String> map)
 		throws Exception {
 
-		_processAction(copyPermissions, map);
-
-		Layout layout = _layoutLocalService.fetchLayoutByFriendlyURL(
-			_layout.getGroupId(), _layout.isPrivateLayout(), "/" + _NAME);
+		Layout layout = _copyLayout(copyPermissions, _group.getGroupId(), map);
 
 		Assert.assertNotNull(layout);
 
