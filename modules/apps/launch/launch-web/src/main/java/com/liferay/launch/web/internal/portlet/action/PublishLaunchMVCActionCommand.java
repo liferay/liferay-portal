@@ -42,15 +42,15 @@ public class PublishLaunchMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
 		long launchSetId = ParamUtil.getLong(actionRequest, "launchSetId");
 
 		try {
 			_objectEntryService.checkModelResourcePermission(
 				_objectEntryLocalService.getObjectEntry(launchSetId),
 				ActionKeys.UPDATE);
+
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
 
 			_launchSetPublisher.publish(launchSetId, themeDisplay.getUserId());
 		}
