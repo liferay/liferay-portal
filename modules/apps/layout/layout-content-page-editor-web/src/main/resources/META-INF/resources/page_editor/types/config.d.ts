@@ -192,6 +192,7 @@ export interface Config {
 	isPrivateLayoutsEnabled: boolean;
 	launchSetId: number;
 	layoutConversionWarningMessages: string[] | null;
+	layoutExternalReferenceCode: string;
 	layoutItemSelectorURL: String;
 	layoutName: string;
 	layoutType: LayoutType;
@@ -241,6 +242,7 @@ export interface Config {
 	sidebarPanelsMap: Record<string, SidebarPanel>;
 
 	singleSegmentsExperienceMode: boolean;
+	siteExternalReferenceCode: string;
 	siteNavigationMenuItemSelectorURL: string;
 	styleBookEnabled: boolean;
 	styleBookEntryERC: string;

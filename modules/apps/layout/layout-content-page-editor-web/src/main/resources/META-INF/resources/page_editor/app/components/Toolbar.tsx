@@ -44,6 +44,7 @@ import EditModeSelector from './EditModeSelector';
 import PublishButton from './PublishButton';
 import ToggleConfigurationSidebarButton from './ToggleConfigurationSidebarButton';
 import ViewportSizeSelector from './ViewportSizeSelector';
+import AIAssistantButton from './ai_assistant/AIAssistantButton';
 
 const IN_LAUNCH = false;
 
@@ -242,6 +243,13 @@ function ToolbarBody({className}: {className?: string}) {
 				<li className="nav-item">
 					<NetworkStatusBar {...network} />
 				</li>
+
+				{Liferay.FeatureFlags['LPD-62272'] &&
+					Liferay.FeatureFlags['LPD-94002'] && (
+						<li className="nav-item">
+							<AIAssistantButton />
+						</li>
+					)}
 
 				<li className="d-lg-flex d-none nav-item">
 					<Undo />
