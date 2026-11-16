@@ -472,6 +472,7 @@
 		<column localized="true" name="label" type="String" />
 		<column name="localized" type="boolean" />
 		<column name="name" type="String" />
+		<column name="priority" type="int" />
 		<column name="readOnly" type="String" />
 		<column name="readOnlyConditionExpression" type="String" />
 		<column name="relationshipType" type="String" />
@@ -842,6 +843,7 @@
 		<column name="edge" type="boolean" />
 		<column localized="true" name="label" type="String" />
 		<column name="name" type="String" />
+		<column name="priority" type="int" />
 		<column name="reverse" type="boolean" />
 		<column name="system" type="boolean" />
 		<column name="type" type="String" />
