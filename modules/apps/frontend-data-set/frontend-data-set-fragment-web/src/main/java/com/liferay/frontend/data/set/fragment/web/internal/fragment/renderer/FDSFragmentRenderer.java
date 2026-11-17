@@ -189,8 +189,6 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 					externalReferenceCode, httpServletRequest, true,
 					tokenResolutionsJSONObject));
 
-			boolean resolved = unresolvedTokenNames.isEmpty();
-
 			boolean tokensPresent = _hasTokens(fdsAPIURL);
 
 			String componentId = externalReferenceCode;
@@ -214,7 +212,7 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 					componentId, fragmentEntryLink, httpServletRequest,
 					printWriter);
 
-				if (tokensPresent && !resolved) {
+				if (tokensPresent && !unresolvedTokenNames.isEmpty()) {
 					Set<String> unresolvedContextTokenNames =
 						_getUnresolvedContextTokenNames(
 							apiURLTokenMappingsJSONObject, httpServletRequest,
@@ -242,7 +240,7 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 				}
 			}
 
-			if (resolved) {
+			if (unresolvedTokenNames.isEmpty()) {
 				JSONObject selectionFilterTokenResolutionsJSONObject =
 					_getSelectionFilterTokenResolutionsJSONObject(
 						externalReferenceCode, httpServletRequest,
