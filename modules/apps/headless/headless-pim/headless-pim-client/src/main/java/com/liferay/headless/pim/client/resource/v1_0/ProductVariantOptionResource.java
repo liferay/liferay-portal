@@ -136,6 +136,12 @@ public interface ProductVariantOptionResource {
 			return this;
 		}
 
+		public Builder timeout(int timeout) {
+			_timeout = timeout;
+
+			return this;
+		}
+
 		private Builder() {
 		}
 
@@ -148,6 +154,7 @@ public interface ProductVariantOptionResource {
 		private Map<String, String> _parameters = new LinkedHashMap<>();
 		private int _port = 8080;
 		private String _scheme = "http";
+		private int _timeout;
 
 	}
 
@@ -245,13 +252,15 @@ public interface ProductVariantOptionResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
 				httpInvoker.parameter(entry.getKey(), entry.getValue());
 			}
 
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+			httpInvoker.timeout(_builder._timeout);
 
 			if (className != null) {
 				httpInvoker.parameter("className", String.valueOf(className));
@@ -301,4 +310,4 @@ public interface ProductVariantOptionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1345091613
+// LIFERAY-REST-BUILDER-HASH:-1360485737

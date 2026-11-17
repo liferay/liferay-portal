@@ -1232,4 +1232,4 @@ public abstract class BaseProductVariantOptionResourceTestCase {
 		_productVariantOptionResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-729808762
+// LIFERAY-REST-BUILDER-HASH:629866904
