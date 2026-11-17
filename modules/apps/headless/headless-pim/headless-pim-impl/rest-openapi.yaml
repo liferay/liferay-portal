@@ -54,6 +54,32 @@ components:
                 -   className
                 -   externalReferenceCode
             type: object
+        ProductVariantOption:
+            properties:
+                label:
+                    readOnly: true
+                    type: string
+                name:
+                    readOnly: true
+                    type: string
+                productVariantOptionValues:
+                    items:
+                        $ref: "#/components/schemas/ProductVariantOptionValue"
+                    readOnly: true
+                    type: array
+                value:
+                    readOnly: true
+                    type: string
+            type: object
+        ProductVariantOptionValue:
+            properties:
+                key:
+                    readOnly: true
+                    type: string
+                label:
+                    readOnly: true
+                    type: string
+            type: object
         Status:
             properties:
                 code:
@@ -205,3 +231,49 @@ paths:
                         application/xml: {}
             tags:
                 -   Link
+    "/scopes/{scopeKey}/product-variant-options":
+        get:
+            operationId: getScopeScopeKeyProductVariantOptionsPage
+            parameters:
+                -   in: path
+                    name: scopeKey
+                    required: true
+                    schema:
+                        type: string
+                -   in: query
+                    name: className
+                    required: true
+                    schema:
+                        type: string
+                -   in: query
+                    name: externalReferenceCode
+                    required: true
+                    schema:
+                        type: string
+                -   in: query
+                    name: page
+                    schema:
+                        type: integer
+                -   in: query
+                    name: pageSize
+                    schema:
+                        type: integer
+                -   in: query
+                    name: search
+                    schema:
+                        type: string
+            responses:
+                200:
+                    content:
+                        application/json:
+                            schema:
+                                items:
+                                    $ref: "#/components/schemas/ProductVariantOption"
+                                type: array
+                        application/xml:
+                            schema:
+                                items:
+                                    $ref: "#/components/schemas/ProductVariantOption"
+                                type: array
+            tags:
+                -   ProductVariantOption
