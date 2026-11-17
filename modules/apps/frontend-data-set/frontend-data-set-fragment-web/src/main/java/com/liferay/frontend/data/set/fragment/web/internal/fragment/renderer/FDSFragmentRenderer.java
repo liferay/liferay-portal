@@ -194,13 +194,6 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 			String componentId = externalReferenceCode;
 
 			if (fragmentRendererContext.isEditMode()) {
-				if (tokensPresent) {
-					_writeAutoResolvedTokenNames(
-						_getAutoResolvedTokenNames(
-							fdsAPIURL, autoResolvedFDSAPIURL),
-						fragmentRendererContext);
-				}
-
 				FragmentEntryLink fragmentEntryLink =
 					fragmentRendererContext.getFragmentEntryLink();
 
@@ -212,31 +205,38 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 					componentId, fragmentEntryLink, httpServletRequest,
 					printWriter);
 
-				if (tokensPresent && !unresolvedTokenNames.isEmpty()) {
-					Set<String> unresolvedContextTokenNames =
-						_getUnresolvedContextTokenNames(
-							apiURLTokenMappingsJSONObject, httpServletRequest,
-							unresolvedTokenNames);
+				if (tokensPresent) {
+					_writeAutoResolvedTokenNames(
+						_getAutoResolvedTokenNames(
+							fdsAPIURL, autoResolvedFDSAPIURL),
+						fragmentRendererContext);
 
-					_reactRenderer.renderReact(
-						new ComponentDescriptor(
-							"{UnresolvedDataSetPreview} from " +
-								"frontend-data-set-fragment-web",
-							componentId, null, true),
-						HashMapBuilder.<String, Object>put(
-							"apiURL",
-							_fdsRenderer.getFDSAPIURL(
-								externalReferenceCode, httpServletRequest, true,
-								tokenResolutionsJSONObject)
-						).put(
-							"hasUnmappedTokens",
-							unresolvedTokenNames.size() >
-								unresolvedContextTokenNames.size()
-						).put(
-							"hasUnresolvedContextTokens",
-							!unresolvedContextTokenNames.isEmpty()
-						).build(),
-						httpServletRequest, printWriter);
+					if (!unresolvedTokenNames.isEmpty()) {
+						Set<String> unresolvedContextTokenNames =
+							_getUnresolvedContextTokenNames(
+								apiURLTokenMappingsJSONObject,
+								httpServletRequest, unresolvedTokenNames);
+
+						_reactRenderer.renderReact(
+							new ComponentDescriptor(
+								"{UnresolvedDataSetPreview} from " +
+									"frontend-data-set-fragment-web",
+								componentId, null, true),
+							HashMapBuilder.<String, Object>put(
+								"apiURL",
+								_fdsRenderer.getFDSAPIURL(
+									externalReferenceCode, httpServletRequest,
+									true, tokenResolutionsJSONObject)
+							).put(
+								"hasUnmappedTokens",
+								unresolvedTokenNames.size() >
+									unresolvedContextTokenNames.size()
+							).put(
+								"hasUnresolvedContextTokens",
+								!unresolvedContextTokenNames.isEmpty()
+							).build(),
+							httpServletRequest, printWriter);
+					}
 				}
 			}
 
