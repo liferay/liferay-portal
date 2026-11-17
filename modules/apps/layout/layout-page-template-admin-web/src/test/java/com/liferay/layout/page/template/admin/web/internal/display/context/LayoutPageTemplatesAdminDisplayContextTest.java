@@ -33,6 +33,7 @@ import com.liferay.staging.StagingGroupHelperUtil;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -67,6 +68,43 @@ public class LayoutPageTemplatesAdminDisplayContextTest {
 		_designLibraryUtilMockedStatic.close();
 		_portletURLBuilderMockedStatic.close();
 		_stagingGroupHelperUtilMockedStatic.close();
+	}
+
+	@Test
+	@TestInfo("LPD-116061")
+	public void testGetAIAssistantProps() {
+		_setUpGroup(false);
+
+		String portletNamespace = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_liferayPortletResponse.getNamespace()
+		).thenReturn(
+			portletNamespace
+		);
+
+		String siteExternalReferenceCode = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_group.getExternalReferenceCode()
+		).thenReturn(
+			siteExternalReferenceCode
+		);
+
+		LayoutPageTemplatesAdminDisplayContext
+			layoutPageTemplatesAdminDisplayContext =
+				new LayoutPageTemplatesAdminDisplayContext(
+					_liferayPortletRequest, _liferayPortletResponse);
+
+		Map<String, Object> aiAssistantProps =
+			layoutPageTemplatesAdminDisplayContext.getAIAssistantProps();
+
+		Assert.assertEquals(
+			portletNamespace, aiAssistantProps.get("portletNamespace"));
+		Assert.assertEquals(
+			siteExternalReferenceCode,
+			aiAssistantProps.get("siteExternalReferenceCode"));
+		Assert.assertEquals("master-layouts", aiAssistantProps.get("tabs1"));
 	}
 
 	@Test
