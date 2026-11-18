@@ -9,7 +9,7 @@ import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {sub} from 'shared/util/lang';
 import {useModal} from '@clayui/modal';
-import {useParams} from 'react-router-dom';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 export enum Frequency {
 	Daily = 'daily',
@@ -40,7 +40,7 @@ const EmailReports: React.FC<IEmailReportsProps> = ({
 	className,
 	sitesSynced = false,
 }) => {
-	const {groupId} = useParams();
+	const {groupId} = usePageConfig();
 	const [report, setReport] = useState<Report | null>(null);
 
 	const emailReportsModal = useModal();

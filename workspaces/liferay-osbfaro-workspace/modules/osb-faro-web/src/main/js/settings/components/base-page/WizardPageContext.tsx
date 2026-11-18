@@ -3,8 +3,7 @@ import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {DataSource} from 'shared/util/records';
 import {fetch} from 'shared/api/data-source';
-import {useParams} from 'react-router-dom';
-import {useQueryParams} from 'shared/hooks/useQueryParams';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 interface IWizardPageContext {
 	dataSource: DataSource | null;
@@ -55,8 +54,11 @@ async function fetchDataSource({
 export const useWizardPage = () => useContext(WizardPageContext);
 
 export const WizardPageProvider = ({children}: {children: React.ReactNode}) => {
-	const {groupId = ''} = useParams<{groupId: string}>();
-	const {dataSourceId} = useQueryParams();
+	const {
+		groupId = '',
+		params: {dataSourceId},
+	} = usePageConfig();
+
 	const [dataSource, setDataSource] = useState<DataSource | null>(null);
 	const [loading, setLoading] = useState(false);
 

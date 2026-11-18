@@ -9,8 +9,8 @@ import {RangeKeyTimeRanges} from 'shared/util/constants';
 import {sub} from 'shared/util/lang';
 import {toLocale} from 'shared/util/numbers';
 import {useModal} from '@clayui/modal';
-import {useParams} from 'react-router-dom';
 import {useUnsafeQueryRangeSelectors} from 'shared/hooks/useUnsafeQueryRangeSelectors';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 export interface IDownloadReport {
 	assetId?: string;
@@ -41,6 +41,8 @@ const DownloadCSVReport: React.FC<IDownloadReport> = ({
 	type,
 	typeLang,
 }) => {
+	const {channelId, groupId} = usePageConfig();
+
 	const generateURL = useDownloadCSV({
 		assetId,
 		assetType,
@@ -49,7 +51,6 @@ const DownloadCSVReport: React.FC<IDownloadReport> = ({
 	});
 	const {observer, onOpenChange, open} = useModal();
 	const rangeSelectors = useUnsafeQueryRangeSelectors();
-	const {channelId, groupId} = useParams();
 
 	return (
 		<div className="download-report">

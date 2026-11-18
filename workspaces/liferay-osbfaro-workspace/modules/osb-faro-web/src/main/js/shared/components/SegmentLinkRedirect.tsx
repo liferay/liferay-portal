@@ -2,8 +2,8 @@ import * as API from 'shared/api';
 import ErrorPage from 'shared/pages/ErrorPage';
 import Loading from 'shared/components/Loading';
 import React, {useEffect, useState} from 'react';
-import {Routes, toRoute} from 'shared/util/router';
-import {useNavigate, useParams} from 'react-router-dom';
+import {usePageConfig} from 'shared/context/pageConfig';
+import {setUriQueryValues} from 'shared/util/url';
 
 interface ISegmentLinkRedirectProps {
 	children: React.ReactNode;
@@ -12,28 +12,22 @@ interface ISegmentLinkRedirectProps {
 /**
  * Segment links that leave out the channel still resolve: the segment is
  * fetched to learn its channel, and the URL is replaced with the one that
- * names it. A segment without a channel has no page to land on.
+ * names it unless that channel is already the selected one. A segment
+ * without a channel has no page to land on.
  */
 const SegmentLinkRedirect: React.FC<ISegmentLinkRedirectProps> = ({
 	children,
 }) => {
 	const {
-		'*': subpath,
-		channelId,
+		channelId: selectedChannelId,
 		groupId = '',
-		id = '',
-	} = useParams<{
-		'*': string;
-		'channelId'?: string;
-		'groupId': string;
-		'id': string;
-	}>();
-
-	const navigate = useNavigate();
+		params: {channelId, id = ''},
+	} = usePageConfig();
 
 	const [error, setError] = useState(false);
+	const [selectedChannel, setSelectedChannel] = useState(false);
 
-	const redirect = !channelId && !subpath;
+	const redirect = !channelId;
 
 	useEffect(() => {
 		if (!redirect) {
@@ -55,13 +49,14 @@ const SegmentLinkRedirect: React.FC<ISegmentLinkRedirectProps> = ({
 					return;
 				}
 
-				navigate(
-					toRoute(Routes.CONTACTS_SEGMENT, {
-						channelId: segment.channelId,
-						groupId,
-						id: segment.id,
-					}),
-					{replace: true}
+				if (segment.channelId === selectedChannelId) {
+					setSelectedChannel(true);
+
+					return;
+				}
+
+				window.location.replace(
+					setUriQueryValues({channelId: segment.channelId})
 				);
 			})
 			.catch(() => {
@@ -73,9 +68,9 @@ const SegmentLinkRedirect: React.FC<ISegmentLinkRedirectProps> = ({
 		return () => {
 			ignore = true;
 		};
-	}, [groupId, id, navigate, redirect]);
+	}, [groupId, id, redirect, selectedChannelId]);
 
-	if (!redirect) {
+	if (!redirect || selectedChannel) {
 		return <>{children}</>;
 	}
 

@@ -26,7 +26,6 @@ import {ReviewSyncedDataFragment} from './ReviewSyncedDataFragment';
 import {sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
 import {useDisconnectDataSource} from '../data-source/utils';
-import {useParams} from 'react-router-dom';
 import {useRequest} from 'shared/hooks/useRequest';
 import {usePageConfig} from 'shared/context/pageConfig';
 
@@ -39,11 +38,17 @@ interface ILiferayeOverviewProps {
 const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 	dataSource: initialDataSource,
 }) => {
-	const {currentUser, ldpEnabled} = usePageConfig();
+	const config = usePageConfig();
 
 	const [dataSource, setDataSource] = useState(initialDataSource);
 	const [, setLoading] = useState(false);
-	const {groupId = '', id = ''} = useParams<{groupId: string; id: string}>();
+	const {
+		currentUser,
+		groupId = '',
+		ldpEnabled,
+		params: {id = ''},
+	} = config;
+
 	const isAdmin = currentUser.isAdmin();
 	const [token, setToken] = useState('');
 	const isPollingRef = useRef(false);
@@ -197,11 +202,14 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 	return (
 		<BasePage
 			breadcrumbItems={[
-				breadcrumbs.getDataSources({groupId}),
-				breadcrumbs.getDataSourceName({
-					active: true,
-					label: dataSource.name || '',
-				}),
+				breadcrumbs.getDataSources(config),
+				breadcrumbs.getDataSourceName(
+					{
+						active: true,
+						label: dataSource.name || '',
+					},
+					config
+				),
 			]}
 			documentTitle={Liferay.Language.get('configure-data-source')}
 		>

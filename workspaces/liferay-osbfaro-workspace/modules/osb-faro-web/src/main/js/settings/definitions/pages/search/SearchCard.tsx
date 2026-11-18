@@ -12,9 +12,7 @@ import ConfirmationModal from 'shared/components/ConfirmationModal';
 import React, {useRef} from 'react';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {withHistory} from 'shared/hoc';
 import {FieldArray, FormikTouched, FormikValues} from 'formik';
-import {Routes, toRoute} from 'shared/util/router';
 import {sequence} from 'shared/util/promise';
 import {useModal} from '@clayui/modal';
 import {useMutation, useQuery} from '@apollo/client';
@@ -24,12 +22,7 @@ import {usePageConfig} from 'shared/context/pageConfig';
 const QUERY_STRING_SIZE_LIMIT = 512;
 const SEARCH_QUERY_STRINGS_KEY = 'search-query-strings';
 
-interface ISearchCardProps {
-	groupId: string;
-	history: {
-		push: (path: string) => void;
-	};
-}
+interface ISearchCardProps {}
 
 const renderAddButton = (
 	authorized: boolean,
@@ -60,8 +53,9 @@ const renderAddButton = (
 const removeSpecialCharacters = (originalValue: string): string =>
 	originalValue.split('=')[0].replace(/[^\w\s]/gi, '');
 
-export const SearchCard: React.FC<ISearchCardProps> = ({groupId, history}) => {
-	const {currentUser} = usePageConfig();
+export const SearchCard: React.FC<ISearchCardProps> = () => {
+	const {currentUser, definitionsURL} = usePageConfig();
+
 	const exitModal = useModal();
 	const {
 		data: searchQueryStringsData,
@@ -106,7 +100,7 @@ export const SearchCard: React.FC<ISearchCardProps> = ({groupId, history}) => {
 					),
 				});
 
-				history.push(toRoute(Routes.SETTINGS_DEFINITIONS, {groupId}));
+				Liferay.Util.navigate(definitionsURL);
 			})
 			.catch(() => {
 				currentForm.setSubmitting(false);
@@ -121,7 +115,7 @@ export const SearchCard: React.FC<ISearchCardProps> = ({groupId, history}) => {
 	const handleCancel = (touchedFields: FormikTouched<FormikValues>): void => {
 		Object.keys(touchedFields).length > 0
 			? exitModal.onOpenChange(true)
-			: history.push(toRoute(Routes.SETTINGS_DEFINITIONS, {groupId}));
+			: Liferay.Util.navigate(definitionsURL);
 	};
 
 	const handleBlur = (
@@ -318,9 +312,7 @@ export const SearchCard: React.FC<ISearchCardProps> = ({groupId, history}) => {
 					observer={exitModal.observer}
 					onClose={() => exitModal.onOpenChange(false)}
 					onSubmit={() => {
-						history.push(
-							toRoute(Routes.SETTINGS_DEFINITIONS, {groupId})
-						);
+						Liferay.Util.navigate(definitionsURL);
 					}}
 					submitButtonDisplay="warning"
 					submitMessage={Liferay.Language.get('exit')}
@@ -332,4 +324,4 @@ export const SearchCard: React.FC<ISearchCardProps> = ({groupId, history}) => {
 	);
 };
 
-export default withHistory(SearchCard);
+export default SearchCard;

@@ -83,7 +83,9 @@ const ProfileCard: React.FC<IProfileCardProps> = ({
 	resetPage,
 	timeZoneId,
 }) => {
-	const {ldpEnabled} = usePageConfig();
+	const config = usePageConfig();
+
+	const {ldpEnabled} = config;
 
 	const {hasSelectedPoint, onPointSelect, selectedPoint} = useSelectedPoint();
 	const [searchValue, setSearchValue] = useState<string>('');
@@ -138,7 +140,7 @@ const ProfileCard: React.FC<IProfileCardProps> = ({
 	const sessionsMappedResults = mapListResultsToProps(
 		sessionsResponse,
 		({eventsByUserSessions: {totalPageGroupsMetric, userSessions}}) => ({
-			items: formatSessions(userSessions, {
+			items: formatSessions(config, userSessions, {
 				channelId,
 				groupId,
 				rangeSelectors,

@@ -21,10 +21,9 @@ import {
 	RECOMMENDATION_UPDATE_MUTATION,
 } from '../../queries/RecommendationMutation';
 import {Router} from 'shared/types';
-import {Routes, toRoute} from 'shared/util/router';
 import {sub} from 'shared/util/lang';
 import {useMutation} from '@apollo/client';
-import {withHistory} from 'shared/hoc';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 const STEPS: {component: React.ComponentType<any>; title: string}[] = [
 	{
@@ -47,9 +46,6 @@ const STEPS: {component: React.ComponentType<any>; title: string}[] = [
 
 interface IRecommendationStepCardProps {
 	cancelHref: string;
-	history: {
-		push: (value: string) => void;
-	};
 	job?: Job;
 	jobType?: JobTypes;
 	router: Router;
@@ -57,11 +53,12 @@ interface IRecommendationStepCardProps {
 
 const RecommendationStepCard: React.FC<IRecommendationStepCardProps> = ({
 	cancelHref,
-	history,
 	job,
 	jobType,
 	router,
 }) => {
+	const {recommendationsURL} = usePageConfig();
+
 	const {
 		params: {groupId},
 	} = router;
@@ -165,11 +162,7 @@ const RecommendationStepCard: React.FC<IRecommendationStepCardProps> = ({
 						) as string,
 					});
 
-					history.push(
-						toRoute(Routes.SETTINGS_RECOMMENDATIONS, {
-							groupId,
-						})
-					);
+					Liferay.Util.navigate(recommendationsURL);
 				}
 			)
 			.catch(() => {
@@ -314,4 +307,4 @@ const RecommendationStepCard: React.FC<IRecommendationStepCardProps> = ({
 	);
 };
 
-export default withHistory(RecommendationStepCard);
+export default RecommendationStepCard;

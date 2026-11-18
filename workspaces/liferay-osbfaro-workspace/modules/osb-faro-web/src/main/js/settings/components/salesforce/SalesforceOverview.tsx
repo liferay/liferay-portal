@@ -25,7 +25,6 @@ import {getDataSourceDisplayObject} from 'shared/util/data-sources';
 import {sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
 import {useDisconnectDataSource} from '../data-source/utils';
-import {useParams} from 'react-router-dom';
 import {useRequest} from 'shared/hooks/useRequest';
 import {withSelectionProvider} from 'shared/context/selection';
 import {usePageConfig} from 'shared/context/pageConfig';
@@ -37,15 +36,17 @@ interface ISalesforceOverviewProps {
 const SalesforceOverview: React.FC<ISalesforceOverviewProps> = ({
 	dataSource: initialDataSource,
 }) => {
-	const {currentUser, ldpEnabled} = usePageConfig();
+	const config = usePageConfig();
 
 	const [loading, setLoading] = useState(false);
 	const [dataSource, setDataSource] = useState(initialDataSource);
 
-	const {groupId = '', id = ''} = useParams<{
-		groupId: string;
-		id: string;
-	}>();
+	const {
+		currentUser,
+		groupId = '',
+		ldpEnabled,
+		params: {id = ''},
+	} = config;
 
 	type Alert = {
 		displayType: DisplayType;
@@ -148,11 +149,14 @@ const SalesforceOverview: React.FC<ISalesforceOverviewProps> = ({
 	return (
 		<BasePage
 			breadcrumbItems={[
-				breadcrumbs.getDataSources({groupId}),
-				breadcrumbs.getDataSourceName({
-					active: true,
-					label: dataSource.name ?? '',
-				}),
+				breadcrumbs.getDataSources(config),
+				breadcrumbs.getDataSourceName(
+					{
+						active: true,
+						label: dataSource.name ?? '',
+					},
+					config
+				),
 			]}
 			documentTitle={Liferay.Language.get('configure-data-source')}
 		>
