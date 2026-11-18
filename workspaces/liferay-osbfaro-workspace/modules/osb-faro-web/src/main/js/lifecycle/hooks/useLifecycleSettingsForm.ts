@@ -16,12 +16,11 @@ import {
 	isAtStageLimit,
 } from 'lifecycle/utils/lifecycleValidation';
 import {ILifecycleDetail} from 'shared/api/lifecycle';
-import {Routes, toRoute} from 'shared/util/router';
 import {moveItem} from 'shared/util/array';
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {useHistoryAdapter} from 'shared/hooks/useHistoryAdapter';
-import {useLocation, useParams} from 'react-router-dom';
 import {useRequest} from 'shared/hooks/useRequest';
+import {usePageConfig} from 'shared/context/pageConfig';
+import {setUriQueryValues} from 'shared/util/url';
 
 const LIFECYCLE_NAME_LOOKUP_PAGE_SIZE = 100;
 
@@ -73,11 +72,13 @@ export const useLifecycleSettingsForm = ({
 	name: string;
 	stageConfigs: () => IStageConfig[];
 }) => {
-	const history = useHistoryAdapter();
-
-	const {channelId, groupId, lifecycleId, sourceLifecycleId} = useParams();
-
-	const {state} = useLocation();
+	const {
+		channelId,
+		groupId,
+		lifecycleURL,
+		lifecyclesURL,
+		params: {backLifecycleId, lifecycleId, sourceLifecycleId},
+	} = usePageConfig();
 
 	const [stageConfigs, setStageConfigs] =
 		useState<IStageConfig[]>(initialStageConfigs);
@@ -139,22 +140,22 @@ export const useLifecycleSettingsForm = ({
 		}
 	}, [catalogError]);
 
-	const backLifecycleId =
-		lifecycleId ?? sourceLifecycleId ?? state?.lifecycleId;
+	const dashboardLifecycleId =
+		lifecycleId ?? sourceLifecycleId ?? backLifecycleId;
 
-	const backURL = toRoute(
-		backLifecycleId ? Routes.LIFECYCLE_DASHBOARD : Routes.LIFECYCLE,
-		{channelId, groupId, lifecycleId: backLifecycleId}
+	const backURL = setUriQueryValues(
+		{lifecycleId: dashboardLifecycleId},
+		dashboardLifecycleId ? lifecycleURL : lifecyclesURL
 	);
 
 	useEffect(() => {
 		if (redirect?.replace) {
-			history.replace(redirect.url);
+			window.location.replace(redirect.url);
 		}
 		else if (redirect) {
-			history.push(redirect.url);
+			Liferay.Util.navigate(redirect.url);
 		}
-	}, [history, redirect]);
+	}, [redirect]);
 
 	const changeLifecycleName = (name: string) => {
 		setLifecycleName(name);
