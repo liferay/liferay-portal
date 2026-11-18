@@ -934,41 +934,29 @@ public class FragmentEntryLocalServiceImpl
 			FragmentEntry targetFragmentEntry)
 		throws PortalException {
 
-		if (sourceFragmentEntry.getPreviewFileEntryId() != 0) {
-			FileEntry fileEntry = _dlAppLocalService.getFileEntry(
-				sourceFragmentEntry.getPreviewFileEntryId());
-
-			Repository repository =
-				_portletFileRepository.fetchPortletRepository(
-					groupId, FragmentPortletKeys.FRAGMENT);
-
-			if (repository == null) {
-				ServiceContext addPortletRepositoryServiceContext =
-					new ServiceContext();
-
-				addPortletRepositoryServiceContext.setAddGroupPermissions(true);
-				addPortletRepositoryServiceContext.setAddGuestPermissions(true);
-
-				repository = _portletFileRepository.addPortletRepository(
-					groupId, FragmentPortletKeys.FRAGMENT,
-					addPortletRepositoryServiceContext);
-			}
-
-			String fileName =
-				targetFragmentEntry.getFragmentEntryId() + "_preview." +
-					fileEntry.getExtension();
-
-			fileEntry = _portletFileRepository.addPortletFileEntry(
-				null, groupId, userId, FragmentEntry.class.getName(),
-				targetFragmentEntry.getFragmentEntryId(),
-				FragmentPortletKeys.FRAGMENT, repository.getDlFolderId(),
-				fileEntry.getContentStream(), fileName, fileEntry.getMimeType(),
-				false);
-
-			updateFragmentEntry(
-				targetFragmentEntry.getFragmentEntryId(),
-				fileEntry.getFileEntryId());
+		if (sourceFragmentEntry.getPreviewFileEntryId() == 0) {
+			return;
 		}
+
+		FileEntry fileEntry = _dlAppLocalService.getFileEntry(
+			sourceFragmentEntry.getPreviewFileEntryId());
+
+		Repository repository = _getRepository(groupId);
+
+		String fileName =
+			targetFragmentEntry.getFragmentEntryId() + "_preview." +
+				fileEntry.getExtension();
+
+		fileEntry = _portletFileRepository.addPortletFileEntry(
+			null, groupId, userId, FragmentEntry.class.getName(),
+			targetFragmentEntry.getFragmentEntryId(),
+			FragmentPortletKeys.FRAGMENT, repository.getDlFolderId(),
+			fileEntry.getContentStream(), fileName, fileEntry.getMimeType(),
+			false);
+
+		updateFragmentEntry(
+			targetFragmentEntry.getFragmentEntryId(),
+			fileEntry.getFileEntryId());
 	}
 
 	private void _copyFragmentEntryResources(
@@ -1250,7 +1238,7 @@ public class FragmentEntryLocalServiceImpl
 		return folder.getFolderId();
 	}
 
-	private Repository _getRepository(long groupId) throws Exception {
+	private Repository _getRepository(long groupId) throws PortalException {
 		Repository repository = _portletFileRepository.fetchPortletRepository(
 			groupId, FragmentPortletKeys.FRAGMENT);
 
