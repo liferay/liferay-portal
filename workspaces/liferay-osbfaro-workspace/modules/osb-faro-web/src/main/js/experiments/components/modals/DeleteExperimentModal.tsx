@@ -4,10 +4,8 @@ import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {EXPERIMENT_DELETE_MUTATION} from 'experiments/queries/ExperimentMutation';
 import {Observer} from '@clayui/modal/lib/types';
-import {Routes, toRoute} from 'shared/util/router';
-import {useParams} from 'react-router-dom';
-import {useHistoryAdapter} from 'shared/hooks/useHistoryAdapter';
 import {useMutation} from '@apollo/client';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 interface IDeleteExperimentModalProps {
 	experimentId: string;
@@ -20,11 +18,8 @@ const DeleteExperimentModal = ({
 	observer,
 	onClose,
 }: IDeleteExperimentModalProps) => {
-	const {channelId, groupId} = useParams<{
-		channelId: string;
-		groupId: string;
-	}>();
-	const history = useHistoryAdapter();
+	const {testsURL} = usePageConfig();
+
 	const [mutate] = useMutation(EXPERIMENT_DELETE_MUTATION);
 
 	const onSubmit = () =>
@@ -40,7 +35,7 @@ const DeleteExperimentModal = ({
 			message: Liferay.Language.get('the-test-has-been-deleted'),
 		});
 
-		history.push(toRoute(Routes.TESTS, {channelId, groupId}));
+		Liferay.Util.navigate(testsURL);
 	};
 
 	return (

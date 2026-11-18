@@ -29,17 +29,17 @@ import {
 import {getPluralMessage} from 'shared/util/lang';
 import {mapListResultsToProps} from 'shared/util/mappers';
 import {NameCell} from 'shared/components/table/cell-components';
-import {Routes, toRoute} from 'shared/util/router';
 import {Sizes} from 'shared/util/constants';
 import {useMutation, useQuery} from '@apollo/client';
 import {useModal} from '@clayui/modal';
-import {useParams} from 'react-router-dom';
 import {useQueryPagination} from 'shared/hooks/useQueryPagination';
 import {useQueryRangeSelectors} from 'shared/hooks/useQueryRangeSelectors';
 import {
 	useSelectionContext,
 	withSelectionProvider,
 } from 'shared/context/selection';
+import {usePageConfig} from 'shared/context/pageConfig';
+import {setUriQueryValues} from 'shared/util/url';
 
 interface EventAnalysisListCardProps {
 	onItemsChange: () => void;
@@ -48,16 +48,14 @@ interface EventAnalysisListCardProps {
 const EventAnalysisListCard: React.FC<EventAnalysisListCardProps> = ({
 	onItemsChange,
 }) => {
+	const {channelId = '', editEventAnalysisURL} = usePageConfig();
+
 	const {selectedItems, selectionDispatch} = useSelectionContext();
 
 	const {delta, orderIOMap, page, query} = useQueryPagination({
 		initialOrderIOMap: createOrderIOMap(NAME),
 	});
 
-	const {channelId = '', groupId = ''} = useParams<{
-		channelId: string;
-		groupId: string;
-	}>();
 	const rangeSelectors = useQueryRangeSelectors();
 
 	const paginationVariables = getGraphQLVariablesFromPagination({
@@ -224,11 +222,10 @@ const EventAnalysisListCard: React.FC<EventAnalysisListCardProps> = ({
 							cellRenderer: NameCell,
 							cellRendererProps: {
 								routeFn: ({data: {id}}: {data: {id: string}}) =>
-									toRoute(Routes.EVENT_ANALYSIS_EDIT, {
-										channelId,
-										groupId,
-										id,
-									}),
+									setUriQueryValues(
+										{id},
+										editEventAnalysisURL
+									),
 							},
 							className: 'table-cell-expand',
 							label: Liferay.Language.get('name'),
