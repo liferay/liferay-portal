@@ -2,7 +2,6 @@ import mockStore from 'test/mock-store';
 import React from 'react';
 import {MockedProvider, MockedResponse} from '@apollo/client/testing';
 import {ChannelContext} from 'shared/context/channel';
-import {InitialEntry, MemoryRouter, Route, Routes} from 'react-router-dom';
 import {mockChannelContext} from 'test/mock-channel-context';
 import {Provider} from 'react-redux';
 import {
@@ -20,8 +19,6 @@ export interface IRenderOptions extends RenderOptions {
 	addTypename?: boolean;
 	apolloMocks?: ReadonlyArray<MockedResponse>;
 	channel?: ChannelContextValue;
-	path?: string;
-	route?: InitialEntry;
 	store?: Store<unknown>;
 	storeData?: unknown;
 }
@@ -32,8 +29,6 @@ export function render(
 		addTypename,
 		apolloMocks = [],
 		channel = mockChannelContext() as unknown as ChannelContextValue,
-		path,
-		route = '/',
 		store: storeOption,
 		storeData,
 		wrapper: InnerWrapper = React.Fragment,
@@ -45,22 +40,9 @@ export function render(
 	const Wrapper = ({children}: {children: React.ReactNode}) => (
 		<Provider store={store}>
 			<MockedProvider addTypename={addTypename} mocks={apolloMocks}>
-				<MemoryRouter initialEntries={[route]}>
-					<ChannelContext.Provider value={channel}>
-						{path ? (
-							<Routes>
-								<Route
-									element={
-										<InnerWrapper>{children}</InnerWrapper>
-									}
-									path={path}
-								/>
-							</Routes>
-						) : (
-							<InnerWrapper>{children}</InnerWrapper>
-						)}
-					</ChannelContext.Provider>
-				</MemoryRouter>
+				<ChannelContext.Provider value={channel}>
+					<InnerWrapper>{children}</InnerWrapper>
+				</ChannelContext.Provider>
 			</MockedProvider>
 		</Provider>
 	);

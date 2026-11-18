@@ -1,40 +1,24 @@
 import React from 'react';
 import {createStore} from 'redux';
+import {mockChannel} from 'test/data';
 import {mockStoreData} from 'test/mock-store';
 import {render, screen} from 'test/render';
-import {useLocation, useParams} from 'react-router-dom';
+import {useChannelContext} from 'shared/context/channel';
 import {useSelector} from 'react-redux';
 
 describe('render', () => {
 	it('should render the wrapper inside the app providers', () => {
 		render(<span />, {
-			route: '/workspace/23',
 			wrapper: ({children}) => (
 				<>
-					{useLocation().pathname}
+					{useChannelContext().selectedChannel?.name}
 
 					{children}
 				</>
 			),
 		});
 
-		expect(screen.getByText('/workspace/23')).toBeInTheDocument();
-	});
-
-	it('should let the wrapper read the params of the matched path', () => {
-		render(<span />, {
-			path: '/workspace/:groupId',
-			route: '/workspace/23',
-			wrapper: ({children}) => (
-				<>
-					{useParams().groupId}
-
-					{children}
-				</>
-			),
-		});
-
-		expect(screen.getByText('23')).toBeInTheDocument();
+		expect(screen.getByText(mockChannel().name)).toBeInTheDocument();
 	});
 
 	it('should use the store over the store data', () => {
