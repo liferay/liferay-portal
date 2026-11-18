@@ -63,7 +63,6 @@ import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
-import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.search.Indexable;
@@ -911,7 +910,7 @@ public class FragmentEntryLocalServiceImpl
 				fragmentEntry.getUserId());
 
 			FileEntry existingFileEntry =
-				PortletFileRepositoryUtil.fetchPortletFileEntry(
+				_portletFileRepository.fetchPortletFileEntry(
 					fragmentEntry.getGroupId(), folderId, fileName);
 
 			if (existingFileEntry != null) {
@@ -920,7 +919,7 @@ public class FragmentEntryLocalServiceImpl
 
 			FileEntry fileEntry = entry.getValue();
 
-			PortletFileRepositoryUtil.addPortletFileEntry(
+			_portletFileRepository.addPortletFileEntry(
 				null, serviceContext.getScopeGroupId(),
 				serviceContext.getUserId(), FragmentCollection.class.getName(),
 				targetFragmentCollection.getFragmentCollectionId(),
@@ -940,7 +939,7 @@ public class FragmentEntryLocalServiceImpl
 				sourceFragmentEntry.getPreviewFileEntryId());
 
 			Repository repository =
-				PortletFileRepositoryUtil.fetchPortletRepository(
+				_portletFileRepository.fetchPortletRepository(
 					groupId, FragmentPortletKeys.FRAGMENT);
 
 			if (repository == null) {
@@ -950,7 +949,7 @@ public class FragmentEntryLocalServiceImpl
 				addPortletRepositoryServiceContext.setAddGroupPermissions(true);
 				addPortletRepositoryServiceContext.setAddGuestPermissions(true);
 
-				repository = PortletFileRepositoryUtil.addPortletRepository(
+				repository = _portletFileRepository.addPortletRepository(
 					groupId, FragmentPortletKeys.FRAGMENT,
 					addPortletRepositoryServiceContext);
 			}
@@ -959,7 +958,7 @@ public class FragmentEntryLocalServiceImpl
 				targetFragmentEntry.getFragmentEntryId() + "_preview." +
 					fileEntry.getExtension();
 
-			fileEntry = PortletFileRepositoryUtil.addPortletFileEntry(
+			fileEntry = _portletFileRepository.addPortletFileEntry(
 				null, groupId, userId, FragmentEntry.class.getName(),
 				targetFragmentEntry.getFragmentEntryId(),
 				FragmentPortletKeys.FRAGMENT, repository.getDlFolderId(),
@@ -1240,7 +1239,7 @@ public class FragmentEntryLocalServiceImpl
 			parentFolderPath = folderPath.substring(0, index);
 		}
 
-		Folder folder = PortletFileRepositoryUtil.addPortletFolder(
+		Folder folder = _portletFileRepository.addPortletFolder(
 			userId, repositoryId,
 			_getOrCreateFolderId(
 				folderIdMap, parentFolderPath, repositoryId, userId),
@@ -1252,9 +1251,8 @@ public class FragmentEntryLocalServiceImpl
 	}
 
 	private Repository _getRepository(long groupId) throws Exception {
-		Repository repository =
-			PortletFileRepositoryUtil.fetchPortletRepository(
-				groupId, FragmentPortletKeys.FRAGMENT);
+		Repository repository = _portletFileRepository.fetchPortletRepository(
+			groupId, FragmentPortletKeys.FRAGMENT);
 
 		if (repository == null) {
 			ServiceContext serviceContext = new ServiceContext();
@@ -1262,7 +1260,7 @@ public class FragmentEntryLocalServiceImpl
 			serviceContext.setAddGroupPermissions(true);
 			serviceContext.setAddGuestPermissions(true);
 
-			repository = PortletFileRepositoryUtil.addPortletRepository(
+			repository = _portletFileRepository.addPortletRepository(
 				groupId, FragmentPortletKeys.FRAGMENT, serviceContext);
 		}
 
