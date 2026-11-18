@@ -2,24 +2,27 @@ import BasePage from 'settings/components/base-page/BasePage';
 import BlockListCard from '../components/BlockListCard';
 import React from 'react';
 import {getDefinitions} from 'shared/util/breadcrumbs';
-import {Routes, toRoute} from 'shared/util/router';
 import {usePageConfig} from 'shared/context/pageConfig';
+import {setUriQueryValues} from 'shared/util/url';
 
 interface IBlockListProps {
 	groupId: string;
 }
 
 const BlockList: React.FC<IBlockListProps> = ({groupId, ...otherProps}) => {
-	const {ldpEnabled} = usePageConfig();
+	const config = usePageConfig();
+
+	const {eventDefinitionsURL, ldpEnabled} = config;
 
 	return (
 		<BasePage
 			breadcrumbItems={[
-				getDefinitions({groupId}),
+				getDefinitions(config),
 				{
-					href: toRoute(Routes.SETTINGS_DEFINITIONS_EVENTS_CUSTOM, {
-						groupId,
-					}),
+					href: setUriQueryValues(
+						{tab: 'custom'},
+						eventDefinitionsURL
+					),
 					label: Liferay.Language.get('events'),
 				},
 				{active: true, label: Liferay.Language.get('block-list')},

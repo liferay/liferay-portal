@@ -15,15 +15,12 @@ import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {autoCancel, hasRequest} from 'shared/util/request-decorator';
 import {compose} from 'redux';
-import {connect} from 'react-redux';
 import {fromJS, List, Map} from 'immutable';
-import {getSubscriptionName} from 'shared/hooks/useSubscriptionName';
-import {isLDPPlan} from 'shared/util/subscriptions';
 import {hasChanges} from 'shared/util/react';
 import {mapValues, noop, values} from 'lodash';
 import {PropTypes} from 'prop-types';
-import {Routes, toRoute} from 'shared/util/router';
 import {sub} from 'shared/util/lang';
+import withPageConfig from 'shared/hoc/WithPageConfig';
 
 /**
  * Return number of unmapped fields, where unmapped is considered
@@ -112,7 +109,6 @@ export class DataTransformation extends React.Component {
 			mappingSuggestions: PropTypes.object,
 			sourceFields: PropTypes.object
 		}),
-		ldpEnabled: PropTypes.bool,
 		name: PropTypes.string,
 		navigationWarning: PropTypes.bool,
 		onPrevious: PropTypes.func,
@@ -458,7 +454,7 @@ export class DataTransformation extends React.Component {
 								sourceFields={sourceFields}
 								sourceTitle={sourceTitle}
 								suggestionsTitle={
-									this.props.ldpEnabled
+									this.props.pageConfig.ldpEnabled
 										? Liferay.Language.get(
 												'liferay-data-platform-field'
 											)
@@ -495,7 +491,6 @@ export class DataTransformation extends React.Component {
 			props: {
 				cancelHref,
 				className,
-				groupId,
 				onPrevious,
 				submitMessage,
 				submitting,
@@ -515,7 +510,7 @@ export class DataTransformation extends React.Component {
 								Liferay.Language.get(
 									'all-fields-have-been-mapped-automatically-to-the-best-possible-match'
 								),
-								this.props.ldpEnabled
+								this.props.pageConfig.ldpEnabled
 									? Liferay.Language.get(
 											'please-confirm-the-data-mapping-below-and-make-any-changes-if-necessary.-you-may-only-map-one-source-data-field-to-a-single-liferay-data-platform-field'
 										)
@@ -533,7 +528,7 @@ export class DataTransformation extends React.Component {
 					<FormNavigation
 						cancelHref={
 							cancelHref ||
-							toRoute(Routes.SETTINGS_DATA_SOURCE_LIST, {groupId})
+							this.props.pageConfig.dataSourcesURL
 						}
 						enableNext={valid}
 						onNextStep={this.handleSubmit}
@@ -550,8 +545,6 @@ export class DataTransformation extends React.Component {
 }
 
 export default compose(
-	connect((state, {groupId}) => ({
-		ldpEnabled: isLDPPlan(getSubscriptionName(state, groupId))
-	})),
+	withPageConfig,
 	hasRequest
 )(DataTransformation);

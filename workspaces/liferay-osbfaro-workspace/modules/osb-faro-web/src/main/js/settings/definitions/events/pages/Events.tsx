@@ -4,17 +4,15 @@ import TabsCard from '../components/TabsCard';
 import {getDefinitions} from 'shared/util/breadcrumbs';
 import {usePageConfig} from 'shared/context/pageConfig';
 
-interface IEventsProps {
-	groupId: string;
-}
+const Events: React.FC = () => {
+	const config = usePageConfig();
 
-const Events: React.FC<IEventsProps> = ({groupId}) => {
-	const {ldpEnabled} = usePageConfig();
+	const {ldpEnabled} = config;
 
 	return (
 		<BasePage
 			breadcrumbItems={[
-				getDefinitions({groupId}),
+				getDefinitions(config),
 				{active: true, label: Liferay.Language.get('events')},
 			]}
 			pageDescription={
@@ -28,7 +26,7 @@ const Events: React.FC<IEventsProps> = ({groupId}) => {
 			}
 			pageTitle={Liferay.Language.get('events')}
 		>
-			<TabsCard groupId={groupId} />
+			<TabsCard />
 		</BasePage>
 	);
 };

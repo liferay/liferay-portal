@@ -37,12 +37,10 @@ import {
 } from 'shared/context/selection';
 import {usePageConfig} from 'shared/context/pageConfig';
 
-interface IEventListProps {
-	groupId: string;
-}
+interface IEventListProps {}
 
-const EventList: React.FC<IEventListProps> = ({groupId}) => {
-	const {currentUser} = usePageConfig();
+const EventList: React.FC<IEventListProps> = () => {
+	const config = usePageConfig();
 
 	const {selectedItems, selectionDispatch} = useSelectionContext();
 
@@ -105,6 +103,8 @@ const EventList: React.FC<IEventListProps> = ({groupId}) => {
 			}
 		},
 	});
+
+	const {currentUser} = config;
 
 	const hideModal = useModal();
 
@@ -191,7 +191,7 @@ const EventList: React.FC<IEventListProps> = ({groupId}) => {
 		<>
 			<CrossPageSelect
 				columns={[
-					eventListColumns.getName({groupId}),
+					eventListColumns.getName(config),
 					eventListColumns.displayName,
 					eventListColumns.description,
 					eventListColumns.hidden,

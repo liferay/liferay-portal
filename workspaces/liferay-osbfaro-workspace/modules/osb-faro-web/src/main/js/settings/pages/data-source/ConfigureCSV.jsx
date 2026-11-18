@@ -11,13 +11,14 @@ import Sheet from 'shared/components/Sheet';
 import TextTruncate from 'shared/components/TextTruncate';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {withAdminPermission} from 'shared/hoc';
+import {compose, withAdminPermission} from 'shared/hoc';
 import {DataSource} from 'shared/util/records';
 import {hasChanges} from 'shared/util/react';
 import {PropTypes} from 'prop-types';
-import {Routes, toRoute} from 'shared/util/router';
 import {sub} from 'shared/util/lang';
 import {UNAUTHORIZED_ACCESS} from 'shared/util/request';
+import {setUriQueryValues} from 'shared/util/url';
+import withPageConfig from 'shared/hoc/WithPageConfig';
 
 class ConfigureCSV extends React.Component {
 	static propTypes = {
@@ -27,7 +28,6 @@ class ConfigureCSV extends React.Component {
 			PropTypes.number
 		]),
 		groupId: PropTypes.string.isRequired,
-		history: PropTypes.object.isRequired,
 		id: PropTypes.string,
 		name: PropTypes.string
 	};
@@ -59,7 +59,7 @@ class ConfigureCSV extends React.Component {
 	@autobind
 	handleCreateCSVSource(fieldMappings) {
 		const {
-			props: {fileVersionId, groupId, history, id},
+			props: {fileVersionId, groupId, id},
 			state: {name}
 		} = this;
 
@@ -82,11 +82,8 @@ class ConfigureCSV extends React.Component {
 
 		request(data)
 			.then(response => {
-				history.push(
-					toRoute(Routes.SETTINGS_DATA_SOURCE, {
-						groupId,
-						id: response.id
-					})
+				Liferay.Util.navigate(
+					setUriQueryValues({id: response.id}, this.props.pageConfig.dataSourceURL)
 				);
 			})
 			.catch(err => {
@@ -114,10 +111,7 @@ class ConfigureCSV extends React.Component {
 			? [
 					breadcrumbs.getEntityName({
 						active: false,
-						href: toRoute(Routes.SETTINGS_DATA_SOURCE, {
-							groupId,
-							id
-						}),
+						href: setUriQueryValues({id}, this.props.pageConfig.dataSourceURL),
 						label: name
 					})
 			  ]
@@ -126,7 +120,7 @@ class ConfigureCSV extends React.Component {
 		return (
 			<BasePage
 				breadcrumbItems={[
-					breadcrumbs.getDataSources({groupId}),
+					breadcrumbs.getDataSources(this.props.pageConfig),
 					...breadcrumbItems,
 					{
 						active: true,
@@ -141,10 +135,7 @@ class ConfigureCSV extends React.Component {
 					<DataTransformation
 						cancelHref={
 							id
-								? toRoute(Routes.SETTINGS_DATA_SOURCE, {
-										groupId,
-										id
-								  })
+								? setUriQueryValues({id}, this.props.pageConfig.dataSourceURL)
 								: ''
 						}
 						fileVersionId={fileVersionId}
@@ -180,6 +171,7 @@ class ConfigureCSV extends React.Component {
 
 export {ConfigureCSV as ConfigureCSVTesting};
 
-export {ConfigureCSV};
+const ConfigureCSVWithPageConfig = withPageConfig(ConfigureCSV);
+export {ConfigureCSVWithPageConfig as ConfigureCSV};
 
-export default withAdminPermission(ConfigureCSV);
+export default compose(withAdminPermission, withPageConfig)(ConfigureCSV);

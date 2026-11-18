@@ -14,16 +14,12 @@ import React from 'react';
 import Sheet from 'shared/components/Sheet';
 import {autoCancel, hasRequest} from 'shared/util/request-decorator';
 import {compose} from 'redux';
-import {connect} from 'react-redux';
 import {DataSource, User} from 'shared/util/records';
 import {FieldContexts} from 'shared/util/constants';
-import {getSubscriptionName} from 'shared/hooks/useSubscriptionName';
 import {hasChanges} from 'shared/util/react';
-import {isLDPPlan} from 'shared/util/subscriptions';
 import {List, Map} from 'immutable';
 import {noop} from 'lodash';
 import {PropTypes} from 'prop-types';
-import {Routes, toRoute} from 'shared/util/router';
 import {sequence} from 'shared/util/promise';
 import {
 	toPromise,
@@ -32,6 +28,8 @@ import {
 } from 'shared/components/form';
 import {validateUniqueName} from 'shared/util/data-sources';
 import {withCurrentUser} from 'shared/hoc';
+import {setUriQueryValues} from 'shared/util/url';
+import withPageConfig from 'shared/hoc/WithPageConfig';
 
 @hasRequest
 export class CSV extends React.Component {
@@ -39,8 +37,7 @@ export class CSV extends React.Component {
 		currentUser: PropTypes.instanceOf(User).isRequired,
 		dataSource: PropTypes.instanceOf(DataSource).isRequired,
 		groupId: PropTypes.string.isRequired,
-		id: PropTypes.string,
-		ldpEnabled: PropTypes.bool
+		id: PropTypes.string
 	};
 
 	state = {
@@ -198,7 +195,7 @@ export class CSV extends React.Component {
 		return (
 			<BasePage
 				breadcrumbItems={[
-					breadcrumbs.getDataSources({groupId}),
+					breadcrumbs.getDataSources(this.props.pageConfig),
 					breadcrumbs.getEntityName({
 						label: name
 					})
@@ -229,13 +226,7 @@ export class CSV extends React.Component {
 										button
 										className='button-root'
 										displayType='primary'
-										href={toRoute(
-											Routes.SETTINGS_DATA_SOURCE_EDIT,
-											{
-												groupId,
-												id
-											}
-										)}
+										href={setUriQueryValues({id}, this.props.pageConfig.editDataSourceURL)}
 									>
 										{Liferay.Language.get('edit-csv')}
 									</ClayLink>
@@ -244,13 +235,7 @@ export class CSV extends React.Component {
 										button
 										className='button-root'
 										displayType='primary'
-										href={toRoute(
-											Routes.SETTINGS_DATA_SOURCE_DELETE,
-											{
-												groupId,
-												id
-											}
-										)}
+										href={setUriQueryValues({id}, this.props.pageConfig.deleteDataSourceURL)}
 									>
 										{Liferay.Language.get(
 											'delete-data-source'
@@ -293,7 +278,7 @@ export class CSV extends React.Component {
 							sourceFields={sourceFields}
 							sourceTitle={Liferay.Language.get('csv-field')}
 							suggestionsTitle={
-								this.props.ldpEnabled
+								this.props.pageConfig.ldpEnabled
 									? Liferay.Language.get(
 											'liferay-data-platform-field'
 										)
@@ -324,9 +309,4 @@ export class CSV extends React.Component {
 	}
 }
 
-export default compose(
-	connect((state, {groupId}) => ({
-		ldpEnabled: isLDPPlan(getSubscriptionName(state, groupId))
-	})),
-	withCurrentUser
-)(CSV);
+export default compose(withCurrentUser, withPageConfig)(CSV);

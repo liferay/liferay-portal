@@ -3,30 +3,25 @@ import Card from 'shared/components/Card';
 import ClayLink from '@clayui/link';
 import ClayList from '@clayui/list';
 import React from 'react';
-import {DEVELOPER_MODE, ACCOUNTS} from 'shared/util/constants';
-import {Routes, toRoute} from 'shared/util/router';
+import {DEVELOPER_MODE} from 'shared/util/constants';
 import {ENABLE_BLOCKLIST_KEYWORDS} from 'shared/util/feature-flags';
+import {Config} from 'shared/util/config';
 import {usePageConfig} from 'shared/context/pageConfig';
-
-interface IOverviewProps {
-	groupId: string;
-}
 
 type ListItem = {
 	header: string;
 	items: {
 		description: string;
-		route: string;
-		routeParams?: object;
 		title: string;
+		url: string;
 	}[];
 };
 
 // TODO: LRAC-4511 Remove developer only mode and add devItems back into items
 
 const items = (
-	devMode: boolean = false,
-	ldpEnabled: boolean = false
+	config: Config,
+	devMode: boolean = false
 ): (ListItem | null)[] => [
 	{
 		header: Liferay.Language.get('people'),
@@ -35,8 +30,8 @@ const items = (
 				description: Liferay.Language.get(
 					'view-and-manage-the-data-model-of-your-individuals.-this-data-is-mapped-from-your-dxp,-salesforce,-or-csv-datasources'
 				),
-				route: Routes.SETTINGS_DEFINITIONS_INDIVIDUAL_ATTRIBUTES,
 				title: Liferay.Language.get('individuals'),
+				url: config.individualAttributesURL,
 			},
 			...(devMode
 				? [
@@ -44,9 +39,8 @@ const items = (
 							description: Liferay.Language.get(
 								'view-and-manage-the-data-model-of-your-accounts.-this-data-is-automatically-mapped-from-a-salesforce-datasource'
 							),
-							route: Routes.CONTACTS_LIST_ENTITY,
-							routeParams: {type: ACCOUNTS},
 							title: Liferay.Language.get('accounts'),
+							url: config.accountsURL,
 						},
 					]
 				: []),
@@ -58,15 +52,15 @@ const items = (
 			...(devMode
 				? [
 						{
-							description: ldpEnabled
+							description: config.ldpEnabled
 								? Liferay.Language.get(
 										'view-and-manage-the-tracked-behaviors-in-liferay-data-platform.-you-will-also-find-instructions-for-tagging-non-liferay-assets-to-track-them-in-liferay-data-platform'
 									)
 								: Liferay.Language.get(
 										'view-and-manage-the-tracked-behaviors-in-analytics-cloud.-you-will-also-find-instructions-for-tagging-non-liferay-assets-to-track-them-in-analytics-cloud'
 									),
-							route: Routes.SETTINGS_DEFINITIONS_BEHAVIORS,
 							title: Liferay.Language.get('behaviors'),
+							url: config.behaviorsURL,
 						},
 					]
 				: []),
@@ -74,22 +68,22 @@ const items = (
 				description: Liferay.Language.get(
 					'view-and-manage-your-default-events-custom-events-and-event-attributes'
 				),
-				route: Routes.SETTINGS_DEFINITIONS_EVENTS_DEFAULT,
 				title: Liferay.Language.get('events'),
+				url: config.eventDefinitionsURL,
 			},
 			{
 				description: Liferay.Language.get(
 					'view-and-manage-the-data-model-of-your-event-attributes.-event-attributes-provide-additional-context-to-your-events'
 				),
-				route: Routes.SETTINGS_DEFINITIONS_EVENT_ATTRIBUTES_GLOBAL,
 				title: Liferay.Language.get('event-attributes'),
+				url: config.eventAttributesURL,
 			},
 			{
 				description: Liferay.Language.get(
 					'define-the-search-query-parameters-specific-to-your-properties'
 				),
-				route: Routes.SETTINGS_DEFINITIONS_SEARCH,
 				title: Liferay.Language.get('search'),
+				url: config.definitionsSearchURL,
 			},
 		],
 	},
@@ -102,16 +96,16 @@ const items = (
 						description: Liferay.Language.get(
 							'view-and-manage-the-blocked-keywords-for-interest-analysis.-blocked-keywords-will-affect-content-recommendations-feature-available-in-liferay-dxp'
 						),
-						route: Routes.SETTINGS_DEFINITIONS_INTEREST_TOPICS,
 						title: Liferay.Language.get('interests'),
+						url: config.interestTopicsURL,
 					},
 				],
 			}
 		: null,
 ];
 
-export const Overview: React.FC<IOverviewProps> = ({groupId}) => {
-	const {ldpEnabled} = usePageConfig();
+export const Overview: React.FC = () => {
+	const config = usePageConfig();
 
 	return (
 		<BasePage
@@ -125,7 +119,7 @@ export const Overview: React.FC<IOverviewProps> = ({groupId}) => {
 				<div className="col-xl-8">
 					<Card>
 						<ClayList>
-							{items(DEVELOPER_MODE, ldpEnabled)
+							{items(config, DEVELOPER_MODE)
 								.filter((item): item is ListItem =>
 									Boolean(item)
 								)
@@ -140,23 +134,12 @@ export const Overview: React.FC<IOverviewProps> = ({groupId}) => {
 										{items
 											.filter(Boolean)
 											.map(
-												({
-													description,
-													route,
-													routeParams = {},
-													title,
-												}) => (
+												({description, title, url}) => (
 													<ClayList.Item key={title}>
 														<ClayList.ItemTitle>
 															<ClayLink
 																decoration="none"
-																href={toRoute(
-																	route,
-																	{
-																		groupId,
-																		...routeParams,
-																	}
-																)}
+																href={url}
 															>
 																{title}
 															</ClayLink>

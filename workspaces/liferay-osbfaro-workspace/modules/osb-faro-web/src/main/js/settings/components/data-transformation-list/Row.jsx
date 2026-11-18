@@ -11,14 +11,12 @@ import getCN from 'classnames';
 import MountedModal from 'shared/components/MountedModal';
 import React from 'react';
 import {autoCancel, hasRequest} from 'shared/util/request-decorator';
-import {connect} from 'react-redux';
-import {getSubscriptionName} from 'shared/hooks/useSubscriptionName';
 import {hasChanges} from 'shared/util/react';
-import {isLDPPlan} from 'shared/util/subscriptions';
 import {map, uniqBy} from 'lodash';
 import {Map} from 'immutable';
 import {PropTypes} from 'prop-types';
 import {sub} from 'shared/util/lang';
+import withPageConfig from 'shared/hoc/WithPageConfig';
 
 const FIELD_PREVIEW_COUNT = 10;
 
@@ -41,7 +39,6 @@ export class DataTransformationListRow extends React.Component {
 		index: PropTypes.number,
 		initialSearchedSuggestions: PropTypes.array,
 		isDuplicateTargetField: PropTypes.bool,
-		ldpEnabled: PropTypes.bool,
 		mappingSuggestions: PropTypes.object,
 		onChange: PropTypes.func,
 		onRemove: PropTypes.func,
@@ -215,7 +212,7 @@ export class DataTransformationListRow extends React.Component {
 		) {
 			arr = arr.concat([
 				{
-					name: this.props.ldpEnabled
+					name: this.props.pageConfig.ldpEnabled
 						? Liferay.Language.get(
 								'liferay-data-platform-fields'
 							)
@@ -241,7 +238,7 @@ export class DataTransformationListRow extends React.Component {
 		const unmatched = !sourceName || !suggestionName;
 
 		if (isDuplicateTargetField) {
-			return this.props.ldpEnabled
+			return this.props.pageConfig.ldpEnabled
 				? Liferay.Language.get(
 						'only-one-field-per-source-can-be-mapped-to-the-same-liferay-data-platform-field'
 					)
@@ -367,7 +364,7 @@ export class DataTransformationListRow extends React.Component {
 						onSearchInput={this.handleMappingSearch}
 						onSearchSelect={this.handleMappingSelect}
 						placeholder={
-							this.props.ldpEnabled
+							this.props.pageConfig.ldpEnabled
 								? Liferay.Language.get(
 										'select-liferay-data-platform-field'
 									)
@@ -481,6 +478,4 @@ export class DataTransformationListRow extends React.Component {
 	}
 }
 
-export default connect((state, {groupId}) => ({
-	ldpEnabled: isLDPPlan(getSubscriptionName(state, groupId))
-}))(DataTransformationListRow);
+export default withPageConfig(DataTransformationListRow);
