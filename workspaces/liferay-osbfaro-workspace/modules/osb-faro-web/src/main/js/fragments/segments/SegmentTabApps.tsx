@@ -1,6 +1,7 @@
 import BundleRouter from 'route-middleware/BundleRouter';
 import PageApp, {IPageAppProps} from '../PageApp';
 import React, {lazy} from 'react';
+import SegmentLinkRedirect from 'shared/components/SegmentLinkRedirect';
 import SegmentProfile from 'segment/pages/SegmentProfile';
 import {Segment} from 'shared/util/records';
 
@@ -56,7 +57,9 @@ function createSegmentTabApp<
 ): React.FC<IPageAppProps<Params>> {
 	return (props) => (
 		<PageApp {...props}>
-			<SegmentProfile renderContent={renderContent} />
+			<SegmentLinkRedirect>
+				<SegmentProfile renderContent={renderContent} />
+			</SegmentLinkRedirect>
 		</PageApp>
 	);
 }
