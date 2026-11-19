@@ -13,6 +13,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -52,6 +53,28 @@ public class CTRemoteServiceTest {
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
 			RandomTestUtil.randomString(), RandomTestUtil.randomString());
 		_user = UserTestUtil.addUser();
+	}
+
+	@Test
+	public void testDeleteCTRemote() throws Exception {
+		_ctRemote.setUserId(_user.getUserId());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user))) {
+
+			_ctRemoteService.deleteCTRemote(_ctRemote);
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			Assert.assertNotNull(
+				_ctRemoteLocalService.fetchCTRemote(_ctRemote.getCtRemoteId()));
+		}
+
+		_ctRemoteService.deleteCTRemote(_ctRemote);
+
+		Assert.assertNull(
+			_ctRemoteLocalService.fetchCTRemote(_ctRemote.getCtRemoteId()));
 	}
 
 	@Test
