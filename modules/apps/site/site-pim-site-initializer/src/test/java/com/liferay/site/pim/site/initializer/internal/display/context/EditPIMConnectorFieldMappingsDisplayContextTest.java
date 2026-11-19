@@ -281,18 +281,18 @@ public class EditPIMConnectorFieldMappingsDisplayContextTest {
 
 		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 
+		jsonArray = jsonObject.getJSONArray("objectFields");
+
+		JSONObject objectFieldJSONObject = jsonArray.getJSONObject(0);
+
+		Assert.assertEquals("SKU", objectFieldJSONObject.getString("label"));
+		Assert.assertEquals("sku", objectFieldJSONObject.getString("name"));
+
+		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
+
 		jsonArray = jsonObject.getJSONArray("repeatableGroups");
 
 		Assert.assertEquals(jsonArray.toString(), 0, jsonArray.length());
-
-		jsonArray = jsonObject.getJSONArray("objectFields");
-
-		jsonObject = jsonArray.getJSONObject(0);
-
-		Assert.assertEquals("SKU", jsonObject.getString("label"));
-		Assert.assertEquals("sku", jsonObject.getString("name"));
-
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 
 		_objectRelationshipLocalServiceUtilMockedStatic.when(
 			() ->
