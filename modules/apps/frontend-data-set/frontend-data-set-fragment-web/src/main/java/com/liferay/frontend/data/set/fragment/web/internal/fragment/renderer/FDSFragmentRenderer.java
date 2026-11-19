@@ -243,16 +243,6 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 			}
 
 			if (unresolvedTokenNames.isEmpty()) {
-				JSONObject selectionFilterTokenResolutionsJSONObject =
-					_getSelectionFilterTokenResolutionsJSONObject(
-						externalReferenceCode, httpServletRequest,
-						_getJSONObject(
-							_fragmentEntryConfigurationParser.getFieldValue(
-								configurationJSONObject,
-								editableValuesJSONObject,
-								fragmentRendererContext.getLocale(),
-								"selectionFilterAPIURLTokenMappings")));
-
 				printWriter.write("<div>");
 
 				_fdsRenderer.render(
@@ -261,15 +251,14 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 						fragmentRendererContext.getFragmentElementId()
 					).put(
 						"selectionFilterTokenResolutions",
-						() -> {
-							if (JSONUtil.isEmpty(
-									selectionFilterTokenResolutionsJSONObject)) {
-
-								return null;
-							}
-
-							return selectionFilterTokenResolutionsJSONObject;
-						}
+						() -> _getSelectionFilterTokenResolutionsJSONObject(
+							externalReferenceCode, httpServletRequest,
+							_getJSONObject(
+								_fragmentEntryConfigurationParser.getFieldValue(
+									configurationJSONObject,
+									editableValuesJSONObject,
+									fragmentRendererContext.getLocale(),
+									"selectionFilterAPIURLTokenMappings")))
 					).put(
 						"style", "fluid"
 					).put(
@@ -535,6 +524,10 @@ public class FDSFragmentRenderer implements FragmentRenderer {
 					value, apiURLTokenMappingsJSONObject,
 					autoResolvedSelectionFilterFDSAPIURLs.get(key),
 					httpServletRequest));
+		}
+
+		if (JSONUtil.isEmpty(selectionFilterTokenResolutionsJSONObject)) {
+			return null;
 		}
 
 		return selectionFilterTokenResolutionsJSONObject;
