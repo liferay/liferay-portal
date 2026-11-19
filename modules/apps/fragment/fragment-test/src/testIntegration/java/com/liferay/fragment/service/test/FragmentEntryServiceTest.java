@@ -128,271 +128,25 @@ public class FragmentEntryServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPD-115706")
 	public void testAddFragmentEntry() throws Exception {
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
 				_group.getGroupId(), TestPropsValues.getUserId());
 
-		String name = RandomTestUtil.randomString();
-
-		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
-			null, _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(),
-			StringUtil.randomString(), name, RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(), RandomTestUtil.randomString(), false,
-			"{fieldSets: []}", null, 0, false, false,
-			FragmentConstants.TYPE_SECTION, null,
-			WorkflowConstants.STATUS_APPROVED, serviceContext);
-
-		Assert.assertEquals(name, fragmentEntry.getName());
-	}
-
-	@Test(expected = FragmentEntryNameException.class)
-	public void testAddFragmentEntryUsingEmptyName() throws Exception {
-		_fragmentEntryService.addFragmentEntry(
-			null, _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(), StringPool.BLANK,
-			StringPool.BLANK, StringPool.BLANK, StringPool.BLANK,
-			StringPool.BLANK, false, StringPool.BLANK, null, 0, false, false,
-			FragmentConstants.TYPE_COMPONENT, null,
-			WorkflowConstants.STATUS_APPROVED,
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId()));
-	}
-
-	@Test(expected = FragmentEntryConfigurationException.class)
-	public void testAddFragmentEntryUsingInvalidConfiguration()
-		throws Exception {
-
-		_fragmentEntryService.addFragmentEntry(
-			null, _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString(), RandomTestUtil.randomString(), null,
-			"<div></div>", null, false,
-			_read("configuration-invalid-missing-field-sets.json"), null, 0,
-			false, false, FragmentConstants.TYPE_SECTION, null,
-			WorkflowConstants.STATUS_APPROVED,
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId()));
-	}
-
-	@Test
-	public void testAddFragmentEntryUsingMixedHTML() throws Exception {
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId());
-
-		String html = "<div>Text Inside</div> Text Outside";
-
-		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
-			null, _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString(), RandomTestUtil.randomString(), null,
-			html, null, false, StringPool.BLANK, null, 0, false, false,
-			FragmentConstants.TYPE_COMPONENT, null,
-			WorkflowConstants.STATUS_APPROVED, serviceContext);
-
-		Assert.assertEquals(html, fragmentEntry.getHtml());
-	}
-
-	@Test(expected = FragmentEntryContentException.class)
-	public void testAddFragmentEntryUsingNullHTML() throws Exception {
-		_fragmentEntryService.addFragmentEntry(
-			null, _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString(), RandomTestUtil.randomString(), null,
-			null, null, false, StringPool.BLANK, null, 0, false, false,
-			FragmentConstants.TYPE_COMPONENT, null,
-			WorkflowConstants.STATUS_APPROVED,
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId()));
-	}
-
-	@Test(expected = FragmentEntryNameException.class)
-	public void testAddFragmentEntryUsingNullName() throws Exception {
-		_fragmentEntryService.addFragmentEntry(
-			null, _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString(), null, null, StringPool.BLANK, null,
-			false, StringPool.BLANK, null, 0, false, false,
-			FragmentConstants.TYPE_COMPONENT, null,
-			WorkflowConstants.STATUS_APPROVED,
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId()));
-	}
-
-	@Test
-	public void testAddFragmentEntryUsingPlaintextHTML() throws Exception {
-		_fragmentEntryService.addFragmentEntry(
-			null, _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString(), RandomTestUtil.randomString(), null,
-			"Text only fragment", null, false, StringPool.BLANK, null, 0, false,
-			false, FragmentConstants.TYPE_COMPONENT, null,
-			WorkflowConstants.STATUS_APPROVED,
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId()));
-	}
-
-	@Test
-	public void testAddFragmentEntryUsingValidConfiguration() throws Exception {
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId());
-
-		String configuration = _read("configuration-valid-complete.json");
-
-		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
-			null, _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString(), RandomTestUtil.randomString(), null,
-			"<div></div>", null, false, configuration, null, 0, false, false,
-			FragmentConstants.TYPE_SECTION, null,
-			WorkflowConstants.STATUS_APPROVED, serviceContext);
-
-		Assert.assertEquals(configuration, fragmentEntry.getConfiguration());
-	}
-
-	@Test
-	public void testAddFragmentEntryWithFragmentEntryKey() throws Exception {
-		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
-			null, _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(), "FRAGMENTENTRYKEY",
-			RandomTestUtil.randomString(), null, "<div></div>", null, false,
-			"{fieldSets: []}", null, 0, false, false,
-			FragmentConstants.TYPE_SECTION, null,
-			WorkflowConstants.STATUS_APPROVED,
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId()));
-
-		Assert.assertEquals(
-			"fragmententrykey", fragmentEntry.getFragmentEntryKey());
-		Assert.assertEquals(
-			WorkflowConstants.STATUS_APPROVED, fragmentEntry.getStatus());
-	}
-
-	@Test
-	public void testAddFragmentEntryWithFragmentEntryKeyAndType()
-		throws Exception {
-
-		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
-			null, _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(), "FRAGMENTENTRYKEY",
-			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
-			null, false, "{fieldSets: []}", null, 0, false, false,
-			FragmentConstants.TYPE_COMPONENT, null,
-			WorkflowConstants.STATUS_APPROVED,
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId()));
-
-		Assert.assertEquals(
-			"fragmententrykey", fragmentEntry.getFragmentEntryKey());
-		Assert.assertEquals(
-			FragmentConstants.TYPE_COMPONENT, fragmentEntry.getType());
-	}
-
-	@Test
-	public void testAddFragmentEntryWithHTML() throws Exception {
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId());
-
-		String html = "<div>Valid HTML</div>";
-
-		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
-			null, _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(), StringPool.BLANK,
-			RandomTestUtil.randomString(), null, html, null, false,
-			StringPool.BLANK, null, 0, false, false,
-			FragmentConstants.TYPE_COMPONENT, null,
-			WorkflowConstants.STATUS_APPROVED, serviceContext);
-
-		Assert.assertEquals(html, fragmentEntry.getHtml());
-	}
-
-	@Test
-	@TestInfo("LPD-115706")
-	public void testAddFragmentEntryWithPreviewFileEntryFromDifferentGroup()
-		throws Exception {
-
-		FileEntry previewFileEntry = FragmentTestUtil.addPreviewFileEntry(
-			TestPropsValues.getGroupId());
-
-		Assert.assertThrows(
-			FragmentEntryPreviewFileEntryIdException.class,
-			() -> _fragmentEntryService.addFragmentEntry(
-				null, _group.getGroupId(),
-				_fragmentCollection.getFragmentCollectionId(), StringPool.BLANK,
-				RandomTestUtil.randomString(), StringPool.BLANK,
-				"<div>Fragment</div>", StringPool.BLANK, false,
-				StringPool.BLANK, null, previewFileEntry.getFileEntryId(),
-				false, false, FragmentConstants.TYPE_COMPONENT, null,
-				WorkflowConstants.STATUS_APPROVED,
-				ServiceContextTestUtil.getServiceContext(
-					_group.getGroupId(), TestPropsValues.getUserId())));
-	}
-
-	@Test
-	public void testAddFragmentEntryWithType() throws Exception {
-		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
-			null, _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(), StringPool.BLANK,
-			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
-			null, false, StringPool.BLANK, null, 0, false, false,
-			FragmentConstants.TYPE_COMPONENT, null,
-			WorkflowConstants.STATUS_APPROVED,
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId()));
-
-		Assert.assertEquals(
-			FragmentConstants.TYPE_COMPONENT, fragmentEntry.getType());
-	}
-
-	@Test
-	public void testAddFragmentEntryWithTypeAndHTML() throws Exception {
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId());
-
-		String html = "<div>Valid HTML</div>";
-
-		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
-			null, _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(), StringPool.BLANK,
-			RandomTestUtil.randomString(), null, html, null, false,
-			StringPool.BLANK, null, 0, false, false,
-			FragmentConstants.TYPE_COMPONENT, null,
-			WorkflowConstants.STATUS_APPROVED, serviceContext);
-
-		Assert.assertEquals(html, fragmentEntry.getHtml());
-		Assert.assertEquals(
-			FragmentConstants.TYPE_COMPONENT, fragmentEntry.getType());
-	}
-
-	@Test
-	public void testAddFragmentEntryWithoutAddPermission() throws Exception {
-		try {
-			UserTestUtil.setUser(
-				UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER));
-
-			_fragmentEntryService.addFragmentEntry(
-				RandomTestUtil.randomString(), _group.getGroupId(),
-				_fragmentCollection.getFragmentCollectionId(),
-				"FRAGMENTENTRYKEYONE", "Fragment Entry One",
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				RandomTestUtil.randomString(), false, "{fieldSets: []}", null,
-				0, false, false, FragmentConstants.TYPE_COMPONENT, null,
-				WorkflowConstants.STATUS_APPROVED,
-				ServiceContextTestUtil.getServiceContext(
-					_group.getGroupId(), TestPropsValues.getUserId()));
-
-			Assert.fail();
-		}
-		catch (PrincipalException principalException) {
-		}
-		finally {
-			UserTestUtil.setUser(TestPropsValues.getUser());
-		}
+		_testAddFragmentEntry(serviceContext);
+		_testAddFragmentEntryUsingEmptyName(serviceContext);
+		_testAddFragmentEntryUsingInvalidConfiguration(serviceContext);
+		_testAddFragmentEntryUsingMixedHTML(serviceContext);
+		_testAddFragmentEntryUsingNullHTML(serviceContext);
+		_testAddFragmentEntryUsingNullName(serviceContext);
+		_testAddFragmentEntryUsingPlaintextHTML(serviceContext);
+		_testAddFragmentEntryUsingValidConfiguration(serviceContext);
+		_testAddFragmentEntryWithFragmentEntryKey(serviceContext);
+		_testAddFragmentEntryWithPreviewFileEntryFromDifferentGroup(
+			serviceContext);
+		_testAddFragmentEntryWithTypeAndHTML(serviceContext);
+		_testAddFragmentEntryWithoutAddPermission(serviceContext);
 	}
 
 	@Test
@@ -2212,6 +1966,213 @@ public class FragmentEntryServiceTest {
 	private String _read(String fileName) throws Exception {
 		return new String(
 			FileUtil.getBytes(getClass(), "dependencies/" + fileName));
+	}
+
+	private void _testAddFragmentEntry(ServiceContext serviceContext)
+		throws Exception {
+
+		String name = RandomTestUtil.randomString();
+
+		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
+			null, _group.getGroupId(),
+			_fragmentCollection.getFragmentCollectionId(),
+			StringUtil.randomString(), name, RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(), false,
+			"{fieldSets: []}", null, 0, false, false,
+			FragmentConstants.TYPE_SECTION, null,
+			WorkflowConstants.STATUS_APPROVED, serviceContext);
+
+		Assert.assertEquals(name, fragmentEntry.getName());
+	}
+
+	private void _testAddFragmentEntryUsingEmptyName(
+		ServiceContext serviceContext) {
+
+		Assert.assertThrows(
+			FragmentEntryNameException.class,
+			() -> _fragmentEntryService.addFragmentEntry(
+				null, _group.getGroupId(),
+				_fragmentCollection.getFragmentCollectionId(), StringPool.BLANK,
+				StringPool.BLANK, StringPool.BLANK, StringPool.BLANK,
+				StringPool.BLANK, false, StringPool.BLANK, null, 0, false,
+				false, FragmentConstants.TYPE_COMPONENT, null,
+				WorkflowConstants.STATUS_APPROVED, serviceContext));
+	}
+
+	private void _testAddFragmentEntryUsingInvalidConfiguration(
+			ServiceContext serviceContext)
+		throws Exception {
+
+		String configuration = _read(
+			"configuration-invalid-missing-field-sets.json");
+
+		Assert.assertThrows(
+			FragmentEntryConfigurationException.class,
+			() -> _fragmentEntryService.addFragmentEntry(
+				null, _group.getGroupId(),
+				_fragmentCollection.getFragmentCollectionId(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				null, "<div></div>", null, false, configuration, null, 0, false,
+				false, FragmentConstants.TYPE_SECTION, null,
+				WorkflowConstants.STATUS_APPROVED, serviceContext));
+	}
+
+	private void _testAddFragmentEntryUsingMixedHTML(
+			ServiceContext serviceContext)
+		throws Exception {
+
+		String html = "<div>Text Inside</div> Text Outside";
+
+		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
+			null, _group.getGroupId(),
+			_fragmentCollection.getFragmentCollectionId(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(), null,
+			html, null, false, StringPool.BLANK, null, 0, false, false,
+			FragmentConstants.TYPE_COMPONENT, null,
+			WorkflowConstants.STATUS_APPROVED, serviceContext);
+
+		Assert.assertEquals(html, fragmentEntry.getHtml());
+	}
+
+	private void _testAddFragmentEntryUsingNullHTML(
+		ServiceContext serviceContext) {
+
+		Assert.assertThrows(
+			FragmentEntryContentException.class,
+			() -> _fragmentEntryService.addFragmentEntry(
+				null, _group.getGroupId(),
+				_fragmentCollection.getFragmentCollectionId(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				null, null, null, false, StringPool.BLANK, null, 0, false,
+				false, FragmentConstants.TYPE_COMPONENT, null,
+				WorkflowConstants.STATUS_APPROVED, serviceContext));
+	}
+
+	private void _testAddFragmentEntryUsingNullName(
+		ServiceContext serviceContext) {
+
+		Assert.assertThrows(
+			FragmentEntryNameException.class,
+			() -> _fragmentEntryService.addFragmentEntry(
+				null, _group.getGroupId(),
+				_fragmentCollection.getFragmentCollectionId(),
+				RandomTestUtil.randomString(), null, null, StringPool.BLANK,
+				null, false, StringPool.BLANK, null, 0, false, false,
+				FragmentConstants.TYPE_COMPONENT, null,
+				WorkflowConstants.STATUS_APPROVED, serviceContext));
+	}
+
+	private void _testAddFragmentEntryUsingPlaintextHTML(
+			ServiceContext serviceContext)
+		throws Exception {
+
+		_fragmentEntryService.addFragmentEntry(
+			null, _group.getGroupId(),
+			_fragmentCollection.getFragmentCollectionId(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(), null,
+			"Text only fragment", null, false, StringPool.BLANK, null, 0, false,
+			false, FragmentConstants.TYPE_COMPONENT, null,
+			WorkflowConstants.STATUS_APPROVED, serviceContext);
+	}
+
+	private void _testAddFragmentEntryUsingValidConfiguration(
+			ServiceContext serviceContext)
+		throws Exception {
+
+		String configuration = _read("configuration-valid-complete.json");
+
+		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
+			null, _group.getGroupId(),
+			_fragmentCollection.getFragmentCollectionId(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(), null,
+			"<div></div>", null, false, configuration, null, 0, false, false,
+			FragmentConstants.TYPE_SECTION, null,
+			WorkflowConstants.STATUS_APPROVED, serviceContext);
+
+		Assert.assertEquals(configuration, fragmentEntry.getConfiguration());
+	}
+
+	private void _testAddFragmentEntryWithFragmentEntryKey(
+			ServiceContext serviceContext)
+		throws Exception {
+
+		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
+			null, _group.getGroupId(),
+			_fragmentCollection.getFragmentCollectionId(), "FRAGMENTENTRYKEY",
+			RandomTestUtil.randomString(), null, RandomTestUtil.randomString(),
+			null, false, "{fieldSets: []}", null, 0, false, false,
+			FragmentConstants.TYPE_COMPONENT, null,
+			WorkflowConstants.STATUS_APPROVED, serviceContext);
+
+		Assert.assertEquals(
+			"fragmententrykey", fragmentEntry.getFragmentEntryKey());
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_APPROVED, fragmentEntry.getStatus());
+		Assert.assertEquals(
+			FragmentConstants.TYPE_COMPONENT, fragmentEntry.getType());
+	}
+
+	private void _testAddFragmentEntryWithPreviewFileEntryFromDifferentGroup(
+			ServiceContext serviceContext)
+		throws Exception {
+
+		FileEntry previewFileEntry = FragmentTestUtil.addPreviewFileEntry(
+			TestPropsValues.getGroupId());
+
+		Assert.assertThrows(
+			FragmentEntryPreviewFileEntryIdException.class,
+			() -> _fragmentEntryService.addFragmentEntry(
+				null, _group.getGroupId(),
+				_fragmentCollection.getFragmentCollectionId(), StringPool.BLANK,
+				RandomTestUtil.randomString(), StringPool.BLANK,
+				"<div>Fragment</div>", StringPool.BLANK, false,
+				StringPool.BLANK, null, previewFileEntry.getFileEntryId(),
+				false, false, FragmentConstants.TYPE_COMPONENT, null,
+				WorkflowConstants.STATUS_APPROVED, serviceContext));
+	}
+
+	private void _testAddFragmentEntryWithTypeAndHTML(
+			ServiceContext serviceContext)
+		throws Exception {
+
+		String html = "<div>Valid HTML</div>";
+
+		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
+			null, _group.getGroupId(),
+			_fragmentCollection.getFragmentCollectionId(), StringPool.BLANK,
+			RandomTestUtil.randomString(), null, html, null, false,
+			StringPool.BLANK, null, 0, false, false,
+			FragmentConstants.TYPE_COMPONENT, null,
+			WorkflowConstants.STATUS_APPROVED, serviceContext);
+
+		Assert.assertEquals(html, fragmentEntry.getHtml());
+		Assert.assertEquals(
+			FragmentConstants.TYPE_COMPONENT, fragmentEntry.getType());
+	}
+
+	private void _testAddFragmentEntryWithoutAddPermission(
+			ServiceContext serviceContext)
+		throws Exception {
+
+		try {
+			UserTestUtil.setUser(
+				UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER));
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _fragmentEntryService.addFragmentEntry(
+					RandomTestUtil.randomString(), _group.getGroupId(),
+					_fragmentCollection.getFragmentCollectionId(),
+					"FRAGMENTENTRYKEYONE", "Fragment Entry One",
+					RandomTestUtil.randomString(),
+					RandomTestUtil.randomString(),
+					RandomTestUtil.randomString(), false, "{fieldSets: []}",
+					null, 0, false, false, FragmentConstants.TYPE_COMPONENT,
+					null, WorkflowConstants.STATUS_APPROVED, serviceContext));
+		}
+		finally {
+			UserTestUtil.setUser(TestPropsValues.getUser());
+		}
 	}
 
 	private void _testUpdatePreviewFileEntryId(FragmentEntry fragmentEntry)
