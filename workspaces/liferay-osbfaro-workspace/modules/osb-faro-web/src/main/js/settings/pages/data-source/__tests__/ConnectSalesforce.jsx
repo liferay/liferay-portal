@@ -1,7 +1,7 @@
 import ConnectSalesforce from '../ConnectSalesforce';
 import React from 'react';
 import {cleanup, render, screen} from '@testing-library/react';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('settings/components/base-page/WizardPage', () => ({
 	__esModule: true,
@@ -14,16 +14,8 @@ jest.mock('settings/components/base-page/WizardPage', () => ({
 	)
 }));
 
-jest.mock('shared/hooks/useLDPEnabled', () => ({
-	useLDPEnabled: jest.fn()
-}));
-
 describe('ConnectSalesforce', () => {
 	afterEach(cleanup);
-
-	beforeEach(() => {
-		useLDPEnabled.mockReturnValue(false);
-	});
 
 	it.each`
 		ldpEnabled | description
@@ -32,9 +24,11 @@ describe('ConnectSalesforce', () => {
 	`(
 		'describes the sync step for the plan when ldpEnabled is $ldpEnabled',
 		({description, ldpEnabled}) => {
-			useLDPEnabled.mockReturnValue(ldpEnabled);
-
-			render(<ConnectSalesforce />);
+			render(
+				<WorkspacePage ldpEnabled={ldpEnabled}>
+					<ConnectSalesforce />
+				</WorkspacePage>
+			);
 
 			expect(screen.getByText(description)).toBeInTheDocument();
 		}

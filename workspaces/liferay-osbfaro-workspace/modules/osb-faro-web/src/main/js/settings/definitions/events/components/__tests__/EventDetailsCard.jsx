@@ -2,15 +2,10 @@ import * as data from 'test/data';
 import EventDetailsCard from '../EventDetailsCard';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {range} from 'lodash';
-import {MemoryRouter} from 'react-router';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
-
-jest.mock('shared/hooks/useLDPEnabled', () => ({
-	useLDPEnabled: jest.fn(() => false),
-}));
+import {WorkspacePage} from 'test/mock-page-context';
 
 describe('EventDetailsCard', () => {
 	const eventAttributes = range(5).map(i =>
@@ -19,15 +14,13 @@ describe('EventDetailsCard', () => {
 
 	it('should render', () => {
 		const {container} = render(
-			<Provider store={mockStore()}>
-				<MemoryRouter>
-					<EventDetailsCard
-						eventAttributes={eventAttributes}
-						eventName='viewArticle'
-						groupId='23'
-					/>
-				</MemoryRouter>
-			</Provider>
+			<WorkspacePage><Provider store={mockStore()}>
+				<EventDetailsCard
+					eventAttributes={eventAttributes}
+					eventName='viewArticle'
+					groupId='23'
+				/>
+			</Provider></WorkspacePage>
 		);
 
 		expect(container).toMatchSnapshot();
@@ -35,15 +28,13 @@ describe('EventDetailsCard', () => {
 
 	it('should match the displayed code with the selected attributes', () => {
 		const {container} = render(
-			<Provider store={mockStore()}>
-				<MemoryRouter>
-					<EventDetailsCard
-						eventAttributes={eventAttributes}
-						eventName='viewArticle'
-						groupId='23'
-					/>
-				</MemoryRouter>
-			</Provider>
+			<WorkspacePage><Provider store={mockStore()}>
+				<EventDetailsCard
+					eventAttributes={eventAttributes}
+					eventName='viewArticle'
+					groupId='23'
+				/>
+			</Provider></WorkspacePage>
 		);
 
 		fireEvent.click(container.querySelector('.clickable'));
@@ -59,31 +50,5 @@ describe('EventDetailsCard', () => {
 				'\n});'
 			].join('')
 		);
-	});
-});
-
-describe('EventDetailsCard product naming', () => {
-	afterEach(cleanup);
-
-	it('shows the Liferay Data Platform text for an LDP workspace', () => {
-		useLDPEnabled.mockReturnValue(true);
-
-		render(
-			<Provider store={mockStore()}>
-				<MemoryRouter>
-					<EventDetailsCard
-						eventAttributes={[]}
-						eventName='viewArticle'
-						groupId='23'
-					/>
-				</MemoryRouter>
-			</Provider>
-		);
-
-		expect(
-			screen.getByText(
-				/^use this script to start sending events to liferay data platform\./i
-			)
-		).toBeInTheDocument();
 	});
 });

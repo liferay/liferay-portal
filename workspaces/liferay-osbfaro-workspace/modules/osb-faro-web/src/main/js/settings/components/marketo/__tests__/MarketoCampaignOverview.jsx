@@ -4,49 +4,30 @@ import React from 'react';
 import MarketoCampaignOverview from '../MarketoCampaignOverview';
 import {cleanup, render, screen} from '@testing-library/react';
 import {DataSource} from 'shared/util/records';
-import {MemoryRouter, Route, Routes} from 'react-router-dom';
 import {MockedProvider} from '@apollo/client/testing';
 import {Provider} from 'react-redux';
 import {useRequest} from 'shared/hooks/useRequest';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
-
-jest.mock('shared/hooks/useLDPEnabled', () => ({
-	useLDPEnabled: jest.fn()
-}));
+import {WorkspacePage} from 'test/mock-page-context';
+import {mockCurrentUser} from 'test/mock-page-context';
 
 jest.mock('shared/hooks/useRequest', () => ({
 	useRequest: jest.fn()
 }));
 
-jest.mock('shared/hooks/useCurrentUser', () => ({
-	useCurrentUser: () => ({isAdmin: () => true})
-}));
+beforeEach(() => mockCurrentUser());
 
-const WrappedComponent = props => (
+const WrappedComponent = ({ldpEnabled, ...props}) => (
 	<Provider store={mockStore()}>
-		<MemoryRouter
-			initialEntries={['/workspace/23/settings/data-source/test']}
-		>
-			<Routes>
-				<Route
-					element={
-						<MockedProvider addTypename={false}>
-							<MarketoCampaignOverview {...props} />
-						</MockedProvider>
-					}
-					path='/workspace/:groupId/settings/data-source/:id'
-				/>
-			</Routes>
-		</MemoryRouter>
+		<WorkspacePage ldpEnabled={ldpEnabled} params={{id: 'test'}}>
+			<MockedProvider addTypename={false}>
+				<MarketoCampaignOverview {...props} />
+			</MockedProvider>
+		</WorkspacePage>
 	</Provider>
 );
 
 describe('MarketoCampaignOverview', () => {
-	beforeEach(() => {
-		useLDPEnabled.mockReturnValue(false);
-	});
-
 	afterEach(cleanup);
 
 	it('should render the connected data source with the synced leads and companies count', async () => {
@@ -115,11 +96,11 @@ describe('MarketoCampaignOverview', () => {
 	});
 
 	it('names Liferay Data Platform in the authentication message for an LDP workspace', () => {
-		useLDPEnabled.mockReturnValue(true);
 		useRequest.mockReturnValue({data: 10, loading: false});
 
 		render(
 			<WrappedComponent
+				ldpEnabled
 				dataSource={data.getImmutableMock(
 					DataSource,
 					data.mockMarketoCampaignDataSource
@@ -135,11 +116,11 @@ describe('MarketoCampaignOverview', () => {
 	});
 
 	it('shows the Liferay Data Platform reconnection instructions for an LDP workspace', () => {
-		useLDPEnabled.mockReturnValue(true);
 		useRequest.mockReturnValue({data: 10, loading: false});
 
 		render(
 			<WrappedComponent
+				ldpEnabled
 				dataSource={data.getImmutableMock(
 					DataSource,
 					data.mockMarketoCampaignDataSource,

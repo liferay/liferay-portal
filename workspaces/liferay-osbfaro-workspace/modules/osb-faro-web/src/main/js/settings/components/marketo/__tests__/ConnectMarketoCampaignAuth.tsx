@@ -1,8 +1,3 @@
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useParams: () => ({groupId: '23'}),
-}));
-
 jest.mock('shared/api/data-source', () => ({
 	createMarketoCampaign: jest.fn(),
 	updateMarketoCampaign: jest.fn(),
@@ -12,6 +7,7 @@ import {Alert} from 'shared/types';
 import {ConnectMarketoCampaignAuth} from '../ConnectMarketoCampaignAuth';
 import {createMarketoCampaign} from 'shared/api/data-source';
 import {fireEvent, render, waitFor} from '@testing-library/react';
+import {WorkspacePage} from 'test/mock-page-context';
 import {addAlert} from 'shared/util/alerts';
 
 jest.mock('shared/util/alerts');
@@ -48,7 +44,8 @@ describe('ConnectMarketoCampaignAuth', () => {
 		rejectWithStatus(401);
 
 		const {container} = render(
-			<ConnectMarketoCampaignAuth onSubmit={jest.fn()} />
+			<ConnectMarketoCampaignAuth onSubmit={jest.fn()} />,
+			{wrapper: WorkspacePage}
 		);
 
 		fillAndSubmit(container);
@@ -69,7 +66,8 @@ describe('ConnectMarketoCampaignAuth', () => {
 		rejectWithStatus(403);
 
 		const {container} = render(
-			<ConnectMarketoCampaignAuth onSubmit={jest.fn()} />
+			<ConnectMarketoCampaignAuth onSubmit={jest.fn()} />,
+			{wrapper: WorkspacePage}
 		);
 
 		fillAndSubmit(container);
@@ -88,7 +86,8 @@ describe('ConnectMarketoCampaignAuth', () => {
 		rejectWithStatus(500);
 
 		const {container} = render(
-			<ConnectMarketoCampaignAuth onSubmit={jest.fn()} />
+			<ConnectMarketoCampaignAuth onSubmit={jest.fn()} />,
+			{wrapper: WorkspacePage}
 		);
 
 		fillAndSubmit(container);

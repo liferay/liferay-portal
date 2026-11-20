@@ -3,17 +3,20 @@ import Interests from '../Interests';
 import React from 'react';
 import {mockPreferenceReq, mockTimeRangeReq} from 'test/graphql-data';
 import {render, screen} from 'test/render';
-import {Routes} from 'shared/util/router';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const renderInterests = (options) =>
-	render(<Interests router={{params: {groupId: '23'}, query: {}}} />, {
-		apolloMocks: [mockTimeRangeReq(), mockPreferenceReq()],
-		path: `${Routes.SITES_INTERESTS}/*`,
-		route: '/workspace/23/sites/interests',
-		store: configureStore(),
-		...options,
-	});
+	render(
+		<WorkspacePage friendlyURL="/site-interests">
+			<Interests router={{params: {groupId: '23'}, query: {}}} />
+		</WorkspacePage>,
+		{
+			apolloMocks: [mockTimeRangeReq(), mockPreferenceReq()],
+			store: configureStore(),
+			...options,
+		}
+	);
 
 describe('Sites Dashboard Interests', () => {
 	it('render', async () => {

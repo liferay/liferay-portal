@@ -3,23 +3,13 @@ import BasePage from 'shared/components/base-page';
 import React from 'react';
 import {cleanup, fireEvent, render, screen, within} from 'test/render';
 import {ILifecycleDetail} from 'shared/api/lifecycle';
-import {useCurrentUser} from 'shared/hooks/useCurrentUser';
+import {mockCurrentUser, WorkspacePage} from 'test/mock-page-context';
 import {useRequest} from 'shared/hooks/useRequest';
 
 jest.mock('shared/hooks/useRequest', () => ({
 	useRequest: jest.fn(),
 }));
 
-jest.mock('shared/hooks/useCurrentUser', () => ({
-	useCurrentUser: jest.fn(),
-}));
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useParams: () => ({channelId: '123', groupId: '23'}),
-}));
-
-const mockedUseCurrentUser = useCurrentUser as jest.Mock;
 const mockedUseRequest = useRequest as jest.Mock;
 
 const LIFECYCLE: ILifecycleDetail = {
@@ -96,7 +86,12 @@ const Panel = (
 
 const renderPanel = (
 	props: Partial<React.ComponentProps<typeof LifecycleDetailsPanel>> = {}
-) => render(<Panel {...props} />);
+) =>
+	render(
+		<WorkspacePage channelId="123" groupId="23">
+			<Panel {...props} />
+		</WorkspacePage>
+	);
 
 const openStagesTab = () =>
 	fireEvent.click(screen.getByRole('tab', {name: /^stages$/i}));
@@ -105,7 +100,7 @@ describe('LifecycleDetailsPanel', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
 
-		mockedUseCurrentUser.mockReturnValue({isAdmin: () => true});
+		mockCurrentUser();
 
 		mockLifecycle(LIFECYCLE);
 	});

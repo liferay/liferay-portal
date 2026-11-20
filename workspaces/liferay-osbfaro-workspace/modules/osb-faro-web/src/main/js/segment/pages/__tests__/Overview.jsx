@@ -4,6 +4,7 @@ import React from 'react';
 import {render} from 'test/render';
 import {Segment} from 'shared/util/records';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const segment = new Segment(
 	data.mockSegment(0, {
@@ -40,7 +41,9 @@ jest.mock('shared/hooks/useTimeZone', () => ({
 describe('SegmentOverview', () => {
 	it('should render', async () => {
 		const {container} = render(
-			<Overview groupId='23' segment={segment} />
+			<WorkspacePage params={{id: '0'}}>
+				<Overview groupId='23' segment={segment} />
+			</WorkspacePage>
 		);
 
 		await waitForLoadingToBeRemoved(container).then(() => {
@@ -50,10 +53,12 @@ describe('SegmentOverview', () => {
 
 	it('should render the composition counts as processing while the membership is processing', async () => {
 		const {container} = render(
-			<Overview
-				groupId='23'
-				segment={segment.set('lastMembershipUpdateDate', null)}
-			/>
+			<WorkspacePage params={{id: '0'}}>
+				<Overview
+					groupId='23'
+					segment={segment.set('lastMembershipUpdateDate', null)}
+				/>
+			</WorkspacePage>
 		);
 
 		await waitForLoadingToBeRemoved(container);

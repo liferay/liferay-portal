@@ -1,15 +1,10 @@
 import DataSourceQuery from 'shared/queries/DataSourceQuery';
 import React from 'react';
 import {DataSourceTypes, OrderByDirections} from 'shared/util/constants';
-import {MemoryRouter} from 'react-router-dom';
 import {MockedProvider, MockedResponse} from '@apollo/client/testing';
 import {render} from '@testing-library/react';
 import {ReviewSyncedDataStep} from '../ReviewSyncedDataStep';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
-
-jest.mock('shared/hooks/useLDPEnabled', () => ({
-	useLDPEnabled: jest.fn(),
-}));
+import {WorkspacePage} from 'test/mock-page-context';
 
 const defaultMock = {
 	request: {
@@ -40,18 +35,12 @@ const Wrapper = ({
 	children: React.ReactNode;
 	mocks?: MockedResponse[];
 }) => (
-	<MemoryRouter>
-		<MockedProvider addTypename={false} mocks={mocks}>
-			{children}
-		</MockedProvider>
-	</MemoryRouter>
+	<MockedProvider addTypename={false} mocks={mocks}>
+		<WorkspacePage>{children}</WorkspacePage>
+	</MockedProvider>
 );
 
 describe('ReviewSyncedDataStep', () => {
-	beforeEach(() => {
-		(useLDPEnabled as jest.Mock).mockReturnValue(false);
-	});
-
 	it('should render', () => {
 		const {container} = render(
 			<Wrapper>

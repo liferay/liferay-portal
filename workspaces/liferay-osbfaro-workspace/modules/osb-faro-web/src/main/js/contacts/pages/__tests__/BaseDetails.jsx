@@ -4,27 +4,25 @@ import mockStore from 'test/mock-store';
 import React from 'react';
 import {cleanup, render} from '@testing-library/react';
 import {Provider} from 'react-redux';
-import {MemoryRouter} from 'react-router';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const DefaultComponent = props => (
-	<MemoryRouter>
-		<Provider store={mockStore()}>
-			<BaseDetails
-				dataSourceFn={() => Promise.resolve(data.mockAccountDetails())}
-				groupId='23'
-				id='test'
-				{...props}
-			/>
-		</Provider>
-	</MemoryRouter>
+	<Provider store={mockStore()}>
+		<BaseDetails
+			dataSourceFn={() => Promise.resolve(data.mockAccountDetails())}
+			groupId='23'
+			id='test'
+			{...props}
+		/>
+	</Provider>
 );
 
 describe('BaseDetails', () => {
 	afterEach(cleanup);
 
 	it('should render', async () => {
-		const {container} = render(<DefaultComponent />);
+		const {container} = render(<WorkspacePage><DefaultComponent /></WorkspacePage>);
 
 		jest.runAllTimers();
 
@@ -34,14 +32,14 @@ describe('BaseDetails', () => {
 	});
 
 	it('should render w/o loading', () => {
-		const {container} = render(<DefaultComponent />);
+		const {container} = render(<WorkspacePage><DefaultComponent /></WorkspacePage>);
 
-		expect(container.querySelector('.loading-animation')).toBeTruthy();
+		expect(container.querySelector('.loading-animation')).toBeInTheDocument();
 	});
 
 	it('should render w/ ErrorDisplay', async () => {
 		const {container, getByText} = render(
-			<DefaultComponent dataSourceFn={() => Promise.reject({})} />
+			<WorkspacePage><DefaultComponent dataSourceFn={() => Promise.reject({})} /></WorkspacePage>
 		);
 
 		jest.runAllTimers();

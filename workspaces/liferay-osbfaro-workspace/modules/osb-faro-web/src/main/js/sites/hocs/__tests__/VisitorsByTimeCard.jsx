@@ -7,6 +7,7 @@ import VisitorsByTimeCard, {
 import {mockPreferenceReq, mockTimeRangeReq} from 'test/graphql-data';
 import {render} from 'test/render';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const MOCK_CONTEXT = {
 	rangeKey: {defaultValue: '30'},
@@ -29,13 +30,16 @@ const BasePageContext = ({children}) => (
 
 describe('VisitorsByTimeCard', () => {
 	it('render', async () => {
-		const {container} = render(<VisitorsByTimeCard />, {
-			addTypename: false,
-			apolloMocks: [mockTimeRangeReq(), mockPreferenceReq()],
-			path: '/workspace/:groupId/:channelId/*',
-			route: '/workspace/2000/123',
-			wrapper: BasePageContext
-		});
+		const {container} = render(
+			<WorkspacePage channelId="123" groupId="2000">
+				<VisitorsByTimeCard />
+			</WorkspacePage>,
+			{
+				addTypename: false,
+				apolloMocks: [mockTimeRangeReq(), mockPreferenceReq()],
+				wrapper: BasePageContext
+			}
+		);
 
 		await waitForLoadingToBeRemoved(container);
 

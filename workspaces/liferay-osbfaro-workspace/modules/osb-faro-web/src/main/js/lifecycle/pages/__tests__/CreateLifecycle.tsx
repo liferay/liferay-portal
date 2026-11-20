@@ -10,10 +10,9 @@ import {
 } from 'lifecycle/utils/stageConfiguration';
 import {LIFECYCLE_STAGE_DEFAULT_MAX_DAYS} from 'lifecycle/utils/constants';
 import {fireEvent, render, screen, waitFor, within} from 'test/render';
-import {InitialEntry} from 'react-router-dom';
 import {addAlert} from 'shared/util/alerts';
 import {CATALOG_FIELDS_MAX_PAGE_SIZE} from 'shared/api/catalog';
-import {Routes, toRoute} from 'shared/util/router';
+import {mockCurrentUser, WorkspacePage} from 'test/mock-page-context';
 import {useLifecycleAccountData} from 'lifecycle/hooks/useLifecycleAccountData';
 import {useRequest} from 'shared/hooks/useRequest';
 import {useUnsavedChangesPrompt} from 'shared/hooks/useUnsavedChangesPrompt';
@@ -28,7 +27,8 @@ jest.mock('lifecycle/hooks/useLifecycleAccountData', () => ({
 }));
 
 jest.mock('shared/util/alerts', () => ({
-	addAlert: jest.fn(),
+	...jest.requireActual('shared/util/alerts'),
+	addAlert: jest.fn((alert) => alert),
 }));
 
 jest.mock('lifecycle/utils/stageConfiguration', () => ({
@@ -58,42 +58,45 @@ const buildStage = (configured: boolean): IStageConfig => ({
 
 const mockedCreateStageConfig = createStageConfig as jest.Mock;
 
-const mockPush = jest.fn();
-
-const mockReplace = jest.fn();
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useParams: () => ({channelId: '123', groupId: '23'}),
-}));
-
 jest.mock('shared/hooks/useUnsavedChangesPrompt', () => ({
 	useUnsavedChangesPrompt: jest.fn(),
 }));
 
-jest.mock('shared/hooks/useCurrentUser', () => ({
-	useCurrentUser: () => ({isAdmin: () => true, name: 'Anneta Smith'}),
-}));
+beforeEach(() => mockCurrentUser({name: 'Anneta Smith'}));
 
 jest.mock('shared/hooks/useTimeZone', () => ({
 	useTimeZone: () => ({timeZoneId: 'UTC'}),
 }));
 
-jest.mock('shared/hooks/useHistoryAdapter', () => ({
-	useHistoryAdapter: () => ({push: mockPush, replace: mockReplace}),
-}));
-
 const mockedUseRequest = useRequest as jest.Mock;
 
-const renderPage = (route: InitialEntry = '/workspace/23/123/lifecycle/new') =>
-	render(<CreateLifecycle />, {route});
+const renderPage = (params: {[name: string]: string} = {}) =>
+	render(
+		<WorkspacePage channelId="123" groupId="23" params={params}>
+			<CreateLifecycle />
+		</WorkspacePage>
+	);
 
-const lifecycleURL = toRoute(Routes.LIFECYCLE, {
-	channelId: '123',
-	groupId: '23',
-});
+const originalLocation = window.location;
+
+const navigate = Liferay.Util.navigate as jest.Mock;
+const replace = jest.fn();
 
 describe('CreateLifecycle', () => {
+	beforeAll(() => {
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: {...originalLocation, replace},
+		});
+	});
+
+	afterAll(() => {
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: originalLocation,
+		});
+	});
+
 	beforeEach(() => {
 		jest.clearAllMocks();
 
@@ -267,25 +270,18 @@ describe('CreateLifecycle', () => {
 
 		expect(screen.getByRole('link', {name: /cancel/i})).toHaveAttribute(
 			'href',
-			lifecycleURL
+			'/lifecycles'
 		);
 		expect(screen.getByRole('link', {name: /back/i})).toHaveAttribute(
 			'href',
-			lifecycleURL
+			'/lifecycles'
 		);
 	});
 
 	it('links cancel and back to the dashboard it was opened from', () => {
-		renderPage({
-			pathname: '/workspace/23/123/lifecycle/new',
-			state: {lifecycleId: '7'},
-		});
+		renderPage({backLifecycleId: '7'});
 
-		const dashboardURL = toRoute(Routes.LIFECYCLE_DASHBOARD, {
-			channelId: '123',
-			groupId: '23',
-			lifecycleId: '7',
-		});
+		const dashboardURL = '/lifecycle?lifecycleId=7';
 
 		expect(screen.getByRole('link', {name: /cancel/i})).toHaveAttribute(
 			'href',
@@ -516,10 +512,13 @@ describe('CreateLifecycle', () => {
 
 		fireEvent.click(screen.getByRole('button', {name: /remove.stage 1/i}));
 
-		expect(mockedPrompt).toHaveBeenLastCalledWith(false, expect.anything());
+		expect(mockedPrompt).toHaveBeenLastCalledWith(
+			false,
+			expect.any(String)
+		);
 		expect(screen.getByRole('link', {name: /cancel/i})).toHaveAttribute(
 			'href',
-			lifecycleURL
+			'/lifecycles'
 		);
 	});
 
@@ -528,19 +527,25 @@ describe('CreateLifecycle', () => {
 
 		renderPage();
 
-		expect(mockedPrompt).toHaveBeenLastCalledWith(false, expect.anything());
+		expect(mockedPrompt).toHaveBeenLastCalledWith(
+			false,
+			expect.any(String)
+		);
 
 		fireEvent.change(screen.getByLabelText(/^name/i), {
 			target: {value: 'My Lifecycle'},
 		});
 
-		expect(mockedPrompt).toHaveBeenLastCalledWith(true, expect.anything());
+		expect(mockedPrompt).toHaveBeenLastCalledWith(true, expect.any(String));
 
 		fireEvent.change(screen.getByLabelText(/^name/i), {
 			target: {value: ''},
 		});
 
-		expect(mockedPrompt).toHaveBeenLastCalledWith(false, expect.anything());
+		expect(mockedPrompt).toHaveBeenLastCalledWith(
+			false,
+			expect.any(String)
+		);
 	});
 
 	it('renders a loading state while the catalog is loading', () => {
@@ -685,16 +690,12 @@ describe('CreateLifecycle', () => {
 		clickCreate();
 
 		await waitFor(() =>
-			expect(mockReplace).toHaveBeenCalledWith(
-				toRoute(Routes.LIFECYCLE_DASHBOARD, {
-					channelId: '123',
-					groupId: '23',
-					lifecycleId: 'lifecycle-erc-42',
-				})
+			expect(replace).toHaveBeenCalledWith(
+				'/lifecycle?lifecycleId=lifecycle-erc-42'
 			)
 		);
 
-		expect(mockPush).not.toHaveBeenCalled();
+		expect(navigate).not.toHaveBeenCalled();
 		expect(addAlert).toHaveBeenCalledWith(
 			expect.objectContaining({
 				alertType: Alert.Types.Success,
@@ -703,7 +704,7 @@ describe('CreateLifecycle', () => {
 		);
 		expect(useUnsavedChangesPrompt).toHaveBeenLastCalledWith(
 			false,
-			expect.anything()
+			expect.any(String)
 		);
 	});
 
@@ -729,8 +730,8 @@ describe('CreateLifecycle', () => {
 			)
 		);
 
-		expect(mockPush).not.toHaveBeenCalled();
-		expect(mockReplace).not.toHaveBeenCalled();
+		expect(navigate).not.toHaveBeenCalled();
+		expect(replace).not.toHaveBeenCalled();
 		expect(
 			screen.getByRole('group', {name: /configuration summary/i})
 		).toHaveTextContent(/my lifecycle/i);

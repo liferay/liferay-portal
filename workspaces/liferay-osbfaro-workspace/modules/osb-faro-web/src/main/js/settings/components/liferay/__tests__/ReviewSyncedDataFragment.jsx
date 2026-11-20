@@ -1,18 +1,10 @@
 import React from 'react';
 import {cleanup, render, screen} from '@testing-library/react';
 import {ReviewSyncedDataFragment} from '../ReviewSyncedDataFragment';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
-
-jest.mock('shared/hooks/useLDPEnabled', () => ({
-	useLDPEnabled: jest.fn()
-}));
+import {WorkspacePage} from 'test/mock-page-context';
 
 describe('ReviewSyncedDataFragment', () => {
 	afterEach(cleanup);
-
-	beforeEach(() => {
-		useLDPEnabled.mockReturnValue(false);
-	});
 
 	it.each`
 		ldpEnabled | productName
@@ -21,9 +13,11 @@ describe('ReviewSyncedDataFragment', () => {
 	`(
 		'points to the $productName instance settings when ldpEnabled is $ldpEnabled',
 		({ldpEnabled, productName}) => {
-			useLDPEnabled.mockReturnValue(ldpEnabled);
-
-			render(<ReviewSyncedDataFragment contactsSelected sitesSelected />);
+			render(
+				<WorkspacePage ldpEnabled={ldpEnabled}>
+					<ReviewSyncedDataFragment contactsSelected sitesSelected />
+				</WorkspacePage>
+			);
 
 			expect(
 				screen.getByText(

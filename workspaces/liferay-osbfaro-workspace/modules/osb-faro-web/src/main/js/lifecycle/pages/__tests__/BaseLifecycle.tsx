@@ -1,25 +1,13 @@
 import * as API from 'shared/api';
 import BaseLifecycle from '../BaseLifecycle';
-import mockStore from 'test/mock-store';
 import React from 'react';
 import URLConstants from 'shared/util/url-constants';
-import {ChannelContext} from 'shared/context/channel';
-import {
-	cleanup,
-	fireEvent,
-	render,
-	screen,
-	waitFor,
-	within,
-} from '@testing-library/react';
-import {mockChannelContext} from 'test/mock-channel-context';
-import {Provider} from 'react-redux';
+import {cleanup, fireEvent, render, screen, waitFor, within} from 'test/render';
+import {mockCurrentUser, WorkspacePage} from 'test/mock-page-context';
 import {useDataSources} from 'shared/context/dataSources';
 import {useRequest} from 'shared/hooks/useRequest';
-import {setBodyWidth} from 'test/body-width';
-import {WorkspacePage} from 'test/mock-page-context';
-import {mockCurrentUser} from 'test/mock-page-context';
 import {UserRoleNames} from 'shared/util/constants';
+import {setBodyWidth} from 'test/body-width';
 
 jest.mock('shared/hooks/useRequest', () => ({
 	useRequest: jest.fn(),
@@ -186,13 +174,9 @@ const useRequestImpl =
 	};
 
 const Page = ({params}: {params: {[name: string]: string}}) => (
-	<Provider store={mockStore()}>
-		<ChannelContext.Provider value={mockChannelContext() as any}>
-			<WorkspacePage channelId="123" groupId="23" params={params}>
-				<BaseLifecycle />
-			</WorkspacePage>
-		</ChannelContext.Provider>
-	</Provider>
+	<WorkspacePage channelId="123" groupId="23" params={params}>
+		<BaseLifecycle />
+	</WorkspacePage>
 );
 
 const renderPage = (

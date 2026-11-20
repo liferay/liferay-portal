@@ -1,7 +1,9 @@
 import React from 'react';
 import {Dashboard} from '../index';
+import {mockCurrentUser, WorkspacePage} from 'test/mock-page-context';
 import {render, screen} from 'test/render';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {Router} from 'shared/types';
+import {UserRoleNames} from 'shared/util/constants';
 
 jest.mock('shared/components/download-report/DownloadCSVReport', () => ({
 	__esModule: true,
@@ -14,16 +16,6 @@ jest.mock('shared/components/download-report/DownloadPDFReport', () => ({
 }));
 
 jest.mock('shared/components/Loading', () => ({
-	__esModule: true,
-	default: () => null,
-}));
-
-jest.mock('shared/components/RouteNotFound', () => ({
-	__esModule: true,
-	default: () => null,
-}));
-
-jest.mock('route-middleware/BundleRouter', () => ({
 	__esModule: true,
 	default: () => null,
 }));
@@ -63,8 +55,6 @@ jest.mock('shared/components/SegmentDropdown', () => ({
 }));
 
 jest.mock('shared/context/channel', () => ({
-	__esModule: true,
-	...jest.requireActual('shared/context/channel'),
 	useChannelContext: () => ({selectedChannel: {name: 'test channel'}}),
 }));
 
@@ -72,21 +62,10 @@ jest.mock('shared/context/dataSources', () => ({
 	useDataSources: () => ({empty: false, error: false, loading: false}),
 }));
 
-jest.mock('shared/hooks/useCurrentUser', () => ({
-	useCurrentUser: () => ({isAdmin: () => false}),
-}));
-
-jest.mock('shared/hooks/useLDPEnabled', () => ({
-	useLDPEnabled: jest.fn(),
-}));
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useParams: () => ({channelId: '456', groupId: '789'}),
-}));
+beforeEach(() => mockCurrentUser({roleName: UserRoleNames.Member}));
 
 describe('Dashboard', () => {
-	const router = {
+	const router: Router = {
 		params: {
 			channelId: '456',
 			groupId: '789',
@@ -95,27 +74,36 @@ describe('Dashboard', () => {
 	};
 
 	it('shows the account filter for LDP workspaces', () => {
-		(useLDPEnabled as jest.Mock).mockReturnValue(true);
-
-		render(<Dashboard router={router as any} />);
+		render(
+			<WorkspacePage channelId="456" groupId="789" ldpEnabled>
+				<Dashboard renderContent={() => null} router={router} />
+			</WorkspacePage>
+		);
 
 		expect(screen.getByTestId('filter-by-account')).toBeInTheDocument();
 	});
 
 	it('hides the account filter for non-LDP workspaces', () => {
-		(useLDPEnabled as jest.Mock).mockReturnValue(false);
-
-		render(<Dashboard router={router as any} />);
+		render(
+			<WorkspacePage channelId="456" groupId="789" ldpEnabled={false}>
+				<Dashboard renderContent={() => null} router={router} />
+			</WorkspacePage>
+		);
 
 		expect(screen.queryByTestId('filter-by-account')).toBeNull();
 	});
 
-	it('seeds the account filter from the accountId/accountName URL query params', () => {
-		(useLDPEnabled as jest.Mock).mockReturnValue(true);
-
-		render(<Dashboard router={router as any} />, {
-			route: '/?accountId=100&accountName=Account+100',
-		});
+	it('seeds the account filter from the accountId/accountName page params', () => {
+		render(
+			<WorkspacePage
+				channelId="456"
+				groupId="789"
+				ldpEnabled
+				params={{accountId: '100', accountName: 'Account 100'}}
+			>
+				<Dashboard renderContent={() => null} router={router} />
+			</WorkspacePage>
+		);
 
 		expect(screen.getByTestId('filter-by-account')).toHaveAttribute(
 			'data-initial-account-id',
@@ -128,27 +116,36 @@ describe('Dashboard', () => {
 	});
 
 	it('shows the segment filter for LDP workspaces', () => {
-		(useLDPEnabled as jest.Mock).mockReturnValue(true);
-
-		render(<Dashboard router={router as any} />);
+		render(
+			<WorkspacePage channelId="456" groupId="789" ldpEnabled>
+				<Dashboard renderContent={() => null} router={router} />
+			</WorkspacePage>
+		);
 
 		expect(screen.getByTestId('filter-by-segment')).toBeInTheDocument();
 	});
 
 	it('hides the segment filter for non-LDP workspaces', () => {
-		(useLDPEnabled as jest.Mock).mockReturnValue(false);
-
-		render(<Dashboard router={router as any} />);
+		render(
+			<WorkspacePage channelId="456" groupId="789" ldpEnabled={false}>
+				<Dashboard renderContent={() => null} router={router} />
+			</WorkspacePage>
+		);
 
 		expect(screen.queryByTestId('filter-by-segment')).toBeNull();
 	});
 
-	it('seeds the segment filter from the segmentId/segmentName URL query params', () => {
-		(useLDPEnabled as jest.Mock).mockReturnValue(true);
-
-		render(<Dashboard router={router as any} />, {
-			route: '/?segmentId=100&segmentName=Segment+100',
-		});
+	it('seeds the segment filter from the segmentId/segmentName page params', () => {
+		render(
+			<WorkspacePage
+				channelId="456"
+				groupId="789"
+				ldpEnabled
+				params={{segmentId: '100', segmentName: 'Segment 100'}}
+			>
+				<Dashboard renderContent={() => null} router={router} />
+			</WorkspacePage>
+		);
 
 		expect(screen.getByTestId('filter-by-segment')).toHaveAttribute(
 			'data-initial-segment-id',

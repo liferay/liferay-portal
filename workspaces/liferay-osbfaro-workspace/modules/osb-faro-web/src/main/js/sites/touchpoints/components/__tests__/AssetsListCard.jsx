@@ -2,6 +2,7 @@ import AssetsListCard from '../AssetsListCard';
 import BasePage from 'shared/components/base-page';
 import React from 'react';
 import {render} from 'test/render';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const items = [
 	{
@@ -90,9 +91,14 @@ describe('AssetsListCard', () => {
 	);
 
 	const renderCard = props =>
-		render(<AssetsListCard {...props} rangeSelectors={{rangeKey: '30'}} />, {
-			wrapper: BasePageContext
-		});
+		render(
+			<WorkspacePage>
+				<AssetsListCard {...props} rangeSelectors={{rangeKey: '30'}} />
+			</WorkspacePage>,
+			{
+				wrapper: BasePageContext
+			}
+		);
 
 	it('should render component', () => {
 		const {container} = renderCard();

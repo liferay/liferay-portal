@@ -2,18 +2,10 @@ import React from 'react';
 import UnableDeletePropertyModal from '../UnableDeletePropertyModal';
 import {cleanup, fireEvent, screen} from '@testing-library/react';
 import {renderModal} from 'test/render-modal';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
-
-jest.mock('shared/hooks/useLDPEnabled', () => ({
-	useLDPEnabled: jest.fn(),
-}));
+import {WorkspacePage} from 'test/mock-page-context';
 
 describe('UnableDeletePropertyModal', () => {
 	afterEach(cleanup);
-
-	beforeEach(() => {
-		useLDPEnabled.mockReturnValue(false);
-	});
 
 	it('renders the title, the documentation link and the danger status', async () => {
 		await renderModal(observer => (
@@ -49,10 +41,13 @@ describe('UnableDeletePropertyModal', () => {
 	])(
 		'names the instance settings of the product when ldpEnabled is %s',
 		async (ldpEnabled, text) => {
-			useLDPEnabled.mockReturnValue(ldpEnabled);
-
 			await renderModal(observer => (
-				<UnableDeletePropertyModal observer={observer} onClose={jest.fn()} />
+				<WorkspacePage ldpEnabled={ldpEnabled}>
+					<UnableDeletePropertyModal
+						observer={observer}
+						onClose={jest.fn()}
+					/>
+				</WorkspacePage>
 			));
 
 			expect(screen.getByText(text)).toBeInTheDocument();

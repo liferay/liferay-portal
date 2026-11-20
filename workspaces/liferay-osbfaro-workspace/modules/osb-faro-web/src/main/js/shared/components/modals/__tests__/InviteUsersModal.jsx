@@ -3,18 +3,10 @@ import React from 'react';
 import {cleanup, fireEvent, screen} from '@testing-library/react';
 import {noop} from 'lodash';
 import {renderModal} from 'test/render-modal';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
-
-jest.mock('shared/hooks/useLDPEnabled', () => ({
-	useLDPEnabled: jest.fn(),
-}));
+import {WorkspacePage} from 'test/mock-page-context';
 
 describe('InviteUsersModal', () => {
 	afterEach(cleanup);
-
-	beforeEach(() => {
-		useLDPEnabled.mockReturnValue(false);
-	});
 
 	it('should render', async () => {
 		await renderModal(observer => (
@@ -49,10 +41,10 @@ describe('InviteUsersModal', () => {
 	});
 
 	it('asks to invite people to Liferay Data Platform in an LDP workspace', async () => {
-		useLDPEnabled.mockReturnValue(true);
-
 		await renderModal(observer => (
-			<InviteUsersModal observer={observer} onClose={noop} />
+			<WorkspacePage ldpEnabled>
+				<InviteUsersModal observer={observer} onClose={noop} />
+			</WorkspacePage>
 		));
 
 		expect(

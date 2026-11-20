@@ -5,15 +5,11 @@ jest.mock(
 			`WorkspacesErrorDisplay ${errorType} ${ldpEnabled}`
 );
 
-jest.mock('shared/hooks/useLDPEnabled', () => ({
-	useLDPEnabled: jest.fn(),
-}));
-
 import ProjectStateDisplay from '../ProjectStateDisplay';
 import React from 'react';
 import {ProjectStates} from 'shared/util/constants';
 import {render, screen} from '@testing-library/react';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {WorkspacePage} from 'test/mock-page-context';
 
 describe('ProjectStateDisplay', () => {
 	it.each`
@@ -23,11 +19,11 @@ describe('ProjectStateDisplay', () => {
 	`(
 		'passes the project plan through to the $state screen',
 		({ldpEnabled, state}) => {
-			useLDPEnabled.mockReturnValue(ldpEnabled);
-
-			render(<ProjectStateDisplay project={{groupId: '23', state}} />);
-
-			expect(useLDPEnabled).toHaveBeenCalledWith({groupId: '23'});
+			render(
+				<WorkspacePage ldpEnabled={ldpEnabled}>
+					<ProjectStateDisplay project={{groupId: '23', state}} />
+				</WorkspacePage>
+			);
 
 			expect(
 				screen.getByText(`WorkspacesErrorDisplay ${state} ${ldpEnabled}`)

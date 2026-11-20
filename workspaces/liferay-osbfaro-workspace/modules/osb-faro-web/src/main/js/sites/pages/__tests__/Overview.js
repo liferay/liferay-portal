@@ -2,7 +2,7 @@ import BasePage from 'shared/components/base-page';
 import Overview from '../Overview';
 import React from 'react';
 import {cleanup, fireEvent, render} from 'test/render';
-import {Routes} from 'shared/util/router';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const MOCK_CONTEXT = {
 	rangeKey: {defaultValue: '30'},
@@ -23,20 +23,12 @@ const BasePageContext = ({children}) => (
 	</BasePage.Context.Provider>
 );
 
-const renderOverview = (path = Routes.SITES) =>
+const renderOverview = () =>
 	render(
-		<Overview
-			channelName="Test Channel"
-			router={{
-				params: {
-					channelId: '123123',
-					groupId: '23',
-				},
-			}}
-		/>,
+		<WorkspacePage channelId="123123">
+			<Overview channelName="Test Channel" />
+		</WorkspacePage>,
 		{
-			path,
-			route: '/workspace/23/123123/sites',
 			wrapper: BasePageContext,
 		}
 	);
@@ -71,7 +63,7 @@ describe('Sites Dashboard Overview', () => {
 
 	it('render', () => {
 		const {container, getAllByText, getByLabelText, getByText} =
-			renderOverview(`${Routes.SITES}/*`);
+			renderOverview();
 
 		fireEvent.click(getByText(/^all visitors$/i));
 

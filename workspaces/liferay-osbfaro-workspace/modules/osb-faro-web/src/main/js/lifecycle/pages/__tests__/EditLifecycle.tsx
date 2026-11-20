@@ -5,7 +5,7 @@ import {Alert} from 'shared/types';
 import {ILifecycleStage} from 'shared/api/lifecycle';
 import {fireEvent, render, screen, waitFor} from 'test/render';
 import {addAlert} from 'shared/util/alerts';
-import {Routes, toRoute} from 'shared/util/router';
+import {mockCurrentUser, WorkspacePage} from 'test/mock-page-context';
 import {useLifecycleAccountData} from 'lifecycle/hooks/useLifecycleAccountData';
 import {useRequest} from 'shared/hooks/useRequest';
 import {useUnsavedChangesPrompt} from 'shared/hooks/useUnsavedChangesPrompt';
@@ -19,19 +19,11 @@ jest.mock('lifecycle/hooks/useLifecycleAccountData', () => ({
 	useLifecycleAccountData: jest.fn(),
 }));
 
-jest.mock('shared/hooks/useCurrentUser', () => ({
-	useCurrentUser: () => ({isAdmin: () => true}),
-}));
+beforeEach(() => mockCurrentUser());
 
 jest.mock('shared/util/alerts', () => ({
-	addAlert: jest.fn(),
-}));
-
-const mockPush = jest.fn();
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useParams: () => ({channelId: '123', groupId: '23', lifecycleId: 'erc-9'}),
+	...jest.requireActual('shared/util/alerts'),
+	addAlert: jest.fn((alert) => alert),
 }));
 
 jest.mock('shared/hooks/useUnsavedChangesPrompt', () => ({
@@ -40,10 +32,6 @@ jest.mock('shared/hooks/useUnsavedChangesPrompt', () => ({
 
 jest.mock('shared/hooks/useTimeZone', () => ({
 	useTimeZone: () => ({timeZoneId: 'UTC'}),
-}));
-
-jest.mock('shared/hooks/useHistoryAdapter', () => ({
-	useHistoryAdapter: () => ({push: mockPush}),
 }));
 
 const mockedUseRequest = useRequest as jest.Mock;
@@ -88,13 +76,38 @@ const mockLifecycleRequest = (lifecycleRequest: object) =>
 			: lifecycleRequest
 	);
 
-const lifecycleURL = toRoute(Routes.LIFECYCLE_DASHBOARD, {
-	channelId: '123',
-	groupId: '23',
-	lifecycleId: 'erc-9',
-});
+const renderPage = () =>
+	render(
+		<WorkspacePage
+			channelId="123"
+			groupId="23"
+			params={{lifecycleId: 'erc-9'}}
+		>
+			<EditLifecycle />
+		</WorkspacePage>
+	);
+
+const lifecycleURL = '/lifecycle?lifecycleId=erc-9';
+
+const originalLocation = window.location;
+
+const navigate = Liferay.Util.navigate as jest.Mock;
 
 describe('EditLifecycle', () => {
+	beforeAll(() => {
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: {...originalLocation, replace: jest.fn()},
+		});
+	});
+
+	afterAll(() => {
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: originalLocation,
+		});
+	});
+
 	beforeEach(() => {
 		jest.clearAllMocks();
 
@@ -123,7 +136,7 @@ describe('EditLifecycle', () => {
 				status: AccountDataStatus.NoAccountData,
 			});
 
-			render(<EditLifecycle />);
+			renderPage();
 
 			expect(
 				screen.getByText(/no account data available/i)
@@ -144,7 +157,7 @@ describe('EditLifecycle', () => {
 				status: AccountDataStatus.Error,
 			});
 
-			render(<EditLifecycle />);
+			renderPage();
 
 			fireEvent.click(screen.getByRole('button', {name: /reload/i}));
 
@@ -156,7 +169,7 @@ describe('EditLifecycle', () => {
 	});
 
 	it('opens on the configuration summary with the edit toolbar', () => {
-		render(<EditLifecycle />);
+		renderPage();
 
 		expect(
 			screen.getByRole('heading', {level: 1, name: /edit lifecycle/i})
@@ -173,7 +186,7 @@ describe('EditLifecycle', () => {
 	});
 
 	it('lists one chip per stage, in display order and labelled by name', () => {
-		render(<EditLifecycle />);
+		renderPage();
 
 		const chips = screen.getAllByRole('group', {
 			name: /^(aware|qualified|pipeline)$/i,
@@ -186,7 +199,7 @@ describe('EditLifecycle', () => {
 	});
 
 	it('shows the selected stage and keeps edits when switching items', () => {
-		render(<EditLifecycle />);
+		renderPage();
 
 		fireEvent.change(screen.getByLabelText(/^name/i), {
 			target: {value: 'Renamed Hub'},
@@ -207,7 +220,7 @@ describe('EditLifecycle', () => {
 	});
 
 	it('summarizes the saved lifecycle with its author and modified date', () => {
-		render(<EditLifecycle />);
+		renderPage();
 
 		expect(screen.getByLabelText(/^description/i)).toHaveValue(
 			'Lifecycle for qualified accounts'
@@ -224,7 +237,7 @@ describe('EditLifecycle', () => {
 	});
 
 	it('saves the edited description and stage name', async () => {
-		render(<EditLifecycle />);
+		renderPage();
 
 		fireEvent.change(screen.getByLabelText(/^description/i), {
 			target: {value: 'Renamed description'},
@@ -253,7 +266,7 @@ describe('EditLifecycle', () => {
 	});
 
 	it('moves the selection to the next stage when the selected one is removed', () => {
-		render(<EditLifecycle />);
+		renderPage();
 
 		fireEvent.click(screen.getByRole('group', {name: /^qualified$/i}));
 
@@ -271,7 +284,7 @@ describe('EditLifecycle', () => {
 	});
 
 	it('moves the selection to the previous stage when the last one is removed', () => {
-		render(<EditLifecycle />);
+		renderPage();
 
 		fireEvent.click(screen.getByRole('group', {name: /^pipeline$/i}));
 
@@ -283,7 +296,7 @@ describe('EditLifecycle', () => {
 	});
 
 	it('counts the stages left after removing one', () => {
-		render(<EditLifecycle />);
+		renderPage();
 
 		fireEvent.click(screen.getByRole('button', {name: /remove.aware/i}));
 
@@ -293,7 +306,7 @@ describe('EditLifecycle', () => {
 	});
 
 	it('saves removed and reordered stages numbered in their new order', async () => {
-		render(<EditLifecycle />);
+		renderPage();
 
 		fireEvent.click(screen.getByRole('button', {name: /remove.aware/i}));
 
@@ -331,7 +344,7 @@ describe('EditLifecycle', () => {
 	});
 
 	it('adds a stage at the end and selects it', () => {
-		render(<EditLifecycle />);
+		renderPage();
 
 		fireEvent.click(screen.getByRole('button', {name: /add.stage/i}));
 
@@ -344,7 +357,7 @@ describe('EditLifecycle', () => {
 	it('leaves directly without changes, even after switching items', () => {
 		const mockedPrompt = useUnsavedChangesPrompt as jest.Mock;
 
-		render(<EditLifecycle />);
+		renderPage();
 
 		fireEvent.click(screen.getByRole('group', {name: /^qualified$/i}));
 
@@ -352,13 +365,16 @@ describe('EditLifecycle', () => {
 			screen.getByRole('group', {name: /configuration summary/i})
 		);
 
-		expect(mockedPrompt).toHaveBeenLastCalledWith(false, expect.anything());
+		expect(mockedPrompt).toHaveBeenLastCalledWith(
+			false,
+			expect.any(String)
+		);
 	});
 
 	it('warns about unsaved changes after editing a stage', () => {
 		const mockedPrompt = useUnsavedChangesPrompt as jest.Mock;
 
-		render(<EditLifecycle />);
+		renderPage();
 
 		fireEvent.click(screen.getByRole('group', {name: /^qualified$/i}));
 
@@ -366,13 +382,13 @@ describe('EditLifecycle', () => {
 			target: {value: 'Changed'},
 		});
 
-		expect(mockedPrompt).toHaveBeenLastCalledWith(true, expect.anything());
+		expect(mockedPrompt).toHaveBeenLastCalledWith(true, expect.any(String));
 	});
 
 	it('warns about unsaved changes after reordering the stages', () => {
 		const mockedPrompt = useUnsavedChangesPrompt as jest.Mock;
 
-		render(<EditLifecycle />);
+		renderPage();
 
 		const handle = screen.getByRole('button', {name: /drag.aware/i});
 
@@ -382,11 +398,11 @@ describe('EditLifecycle', () => {
 		fireEvent.keyDown(handle, {key: 'ArrowDown'});
 		fireEvent.keyDown(handle, {key: 'Enter'});
 
-		expect(mockedPrompt).toHaveBeenLastCalledWith(true, expect.anything());
+		expect(mockedPrompt).toHaveBeenLastCalledWith(true, expect.any(String));
 	});
 
 	it('blocks Save when the last stage is removed', () => {
-		render(<EditLifecycle />);
+		renderPage();
 
 		['aware', 'qualified', 'pipeline'].forEach((name) =>
 			fireEvent.click(
@@ -407,7 +423,7 @@ describe('EditLifecycle', () => {
 			new Error('failed')
 		);
 
-		render(<EditLifecycle />);
+		renderPage();
 
 		fireEvent.click(screen.getByRole('button', {name: /save lifecycle/i}));
 
@@ -417,7 +433,7 @@ describe('EditLifecycle', () => {
 			)
 		);
 
-		expect(mockPush).not.toHaveBeenCalled();
+		expect(navigate).not.toHaveBeenCalled();
 	});
 
 	it('tells the user to reload when someone else changed the lifecycle', async () => {
@@ -425,7 +441,7 @@ describe('EditLifecycle', () => {
 			Object.assign(new Error('Request error'), {status: 409})
 		);
 
-		render(<EditLifecycle />);
+		renderPage();
 
 		fireEvent.click(screen.getByRole('button', {name: /save lifecycle/i}));
 
@@ -438,13 +454,13 @@ describe('EditLifecycle', () => {
 			)
 		);
 
-		expect(mockPush).not.toHaveBeenCalled();
+		expect(navigate).not.toHaveBeenCalled();
 	});
 
 	it('renders a loading state while the lifecycle is loading', () => {
 		mockedUseRequest.mockReturnValue({data: undefined, loading: true});
 
-		render(<EditLifecycle />);
+		renderPage();
 
 		expect(screen.queryByText(/edit lifecycle/i)).toBeNull();
 	});
@@ -452,7 +468,7 @@ describe('EditLifecycle', () => {
 	it('shows the dashboard not found state when the lifecycle is missing', () => {
 		mockLifecycleRequest({data: null, error: true, loading: false});
 
-		render(<EditLifecycle />);
+		renderPage();
 
 		expect(screen.queryByText(/edit lifecycle/i)).toBeNull();
 		expect(
@@ -460,14 +476,11 @@ describe('EditLifecycle', () => {
 		).toBeInTheDocument();
 		expect(
 			screen.getByRole('link', {name: /go to lifecycles/i})
-		).toHaveAttribute(
-			'href',
-			toRoute(Routes.LIFECYCLE, {channelId: '123', groupId: '23'})
-		);
+		).toHaveAttribute('href', '/lifecycles');
 	});
 
 	it('saves the loaded version by its id, alerts success, and navigates to the dashboard', async () => {
-		render(<EditLifecycle />);
+		renderPage();
 
 		fireEvent.click(screen.getByRole('button', {name: /save lifecycle/i}));
 
@@ -500,7 +513,7 @@ describe('EditLifecycle', () => {
 		expect(payload.stages[0]).not.toHaveProperty('stageType');
 
 		await waitFor(() =>
-			expect(mockPush).toHaveBeenCalledWith(lifecycleURL)
+			expect(navigate).toHaveBeenCalledWith(lifecycleURL)
 		);
 
 		expect(API.lifecycle.fetchLifecyclesPage).toHaveBeenCalledWith(
@@ -534,7 +547,7 @@ describe('EditLifecycle', () => {
 			],
 		});
 
-		render(<EditLifecycle />);
+		renderPage();
 
 		fireEvent.click(screen.getByRole('button', {name: /save lifecycle/i}));
 

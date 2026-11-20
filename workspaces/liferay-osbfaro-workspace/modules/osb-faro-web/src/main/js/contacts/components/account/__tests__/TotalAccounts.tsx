@@ -4,11 +4,7 @@ import {AccountMetricType} from 'contacts/pages/account/utils/types';
 import {render} from '@testing-library/react';
 import {TrendClassification} from 'segment/types';
 import {useRequest} from 'shared/hooks/useRequest';
-
-jest.mock('react-router', () => ({
-	...jest.requireActual('react-router'),
-	useParams: () => ({channelId: '456'}),
-}));
+import {WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('shared/hooks/useRequest', () => ({
 	...jest.requireActual('shared/hooks/useRequest'),
@@ -50,7 +46,11 @@ describe('TotalAccounts', () => {
 	it('should render', () => {
 		mockMetrics();
 
-		const {container} = render(<TotalAccounts groupId="123" />);
+		const {container} = render(
+			<WorkspacePage channelId="456">
+				<TotalAccounts groupId="123" />
+			</WorkspacePage>
+		);
 
 		expect(container).toMatchSnapshot();
 	});
@@ -59,7 +59,9 @@ describe('TotalAccounts', () => {
 		mockMetrics();
 
 		const {getAllByText, queryByText} = render(
-			<TotalAccounts groupId="123" />
+			<WorkspacePage channelId="456">
+				<TotalAccounts groupId="123" />
+			</WorkspacePage>
 		);
 
 		expect(getAllByText(/vs\. Previous 90 Days/)).toHaveLength(2);
@@ -71,7 +73,11 @@ describe('TotalAccounts', () => {
 	it("should load with empty values when there's no data", () => {
 		(useRequest as jest.Mock).mockReturnValue({});
 
-		const {container} = render(<TotalAccounts groupId="123" />);
+		const {container} = render(
+			<WorkspacePage channelId="456">
+				<TotalAccounts groupId="123" />
+			</WorkspacePage>
+		);
 
 		expect(container).toMatchSnapshot();
 	});
@@ -79,11 +85,18 @@ describe('TotalAccounts', () => {
 	it('should ask for the metrics of the campaign selected', () => {
 		mockMetrics();
 
-		render(<TotalAccounts campaignId="7" groupId="123" />);
+		render(
+			<WorkspacePage channelId="456">
+				<TotalAccounts campaignId="7" groupId="123" />
+			</WorkspacePage>
+		);
 
 		expect(useRequest).toHaveBeenCalledWith(
 			expect.objectContaining({
-				variables: expect.objectContaining({campaignId: '7'}),
+				variables: expect.objectContaining({
+					campaignId: '7',
+					channelId: '456',
+				}),
 			})
 		);
 	});

@@ -2,21 +2,16 @@ import React from 'react';
 import TypeTrendCard from '../TypeTrendCard';
 import {mockIndividualMetricsReq} from 'test/graphql-data';
 import {render, screen} from 'test/render';
-
-jest.mock('shared/hooks/useLDPEnabled', () => ({
-	useLDPEnabled: jest.fn(() => false),
-}));
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useParams: () => ({
-		channelId: '123123',
-	}),
-}));
+import {WorkspacePage} from 'test/mock-page-context';
 
 describe('TypeTrendCard', () => {
 	it('should show the total, known and anonymous individuals of the channel', async () => {
-		render(<TypeTrendCard />, {apolloMocks: [mockIndividualMetricsReq()]});
+		render(
+			<WorkspacePage channelId='123123'>
+				<TypeTrendCard />
+			</WorkspacePage>,
+			{apolloMocks: [mockIndividualMetricsReq()]}
+		);
 
 		expect(await screen.findByText(/^total individuals$/i)).toBeInTheDocument();
 		expect(screen.getByText(/^known$/i)).toBeInTheDocument();

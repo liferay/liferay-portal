@@ -209,7 +209,7 @@ exports[`AddWorkspaceForm should render 1`] = `
               >
                 e.g. 
                 <span>
-                  http://localhost:3000
+                  http://localhost:3000/web
                 </span>
                 <strong>
                   /workspace-name

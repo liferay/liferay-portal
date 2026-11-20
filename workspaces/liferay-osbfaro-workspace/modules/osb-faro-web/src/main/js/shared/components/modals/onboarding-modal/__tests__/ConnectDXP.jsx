@@ -1,14 +1,14 @@
 import * as API from 'shared/api';
 import ConnectDXP from '../ConnectDXP';
 import DataSourceQuery from 'shared/queries/DataSourceQuery';
-import mockStore, {mockStoreDataLDP} from 'test/mock-store';
+import mockStore from 'test/mock-store';
 import React from 'react';
 import {ChannelContext} from 'shared/context/channel';
 import {cleanup, render, screen} from '@testing-library/react';
 import {DataSourceTypes, OrderByDirections} from 'shared/util/constants';
-import {MemoryRouter} from 'react-router-dom';
 import {MockedProvider} from '@apollo/client/testing';
 import {Provider} from 'react-redux';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const mockGroupId = '23';
 
@@ -37,11 +37,11 @@ const dataSourceMock = {
 const Wrapper = ({
 	channelDispatch = jest.fn(),
 	children,
+	ldpEnabled,
 	mocks = [],
-	store = mockStore(),
 }) => (
-	<Provider store={store}>
-		<MemoryRouter>
+	<Provider store={mockStore()}>
+		<WorkspacePage ldpEnabled={ldpEnabled}>
 			<MockedProvider addTypename={false} mocks={mocks}>
 				<ChannelContext.Provider
 					value={{channelDispatch, selectedChannel: {id: '123'}}}
@@ -49,7 +49,7 @@ const Wrapper = ({
 					{children}
 				</ChannelContext.Provider>
 			</MockedProvider>
-		</MemoryRouter>
+		</WorkspacePage>
 	</Provider>
 );
 
@@ -107,7 +107,7 @@ describe('ConnectDXP', () => {
 
 	it('names Liferay Data Platform in the connected heading for an LDP workspace', () => {
 		render(
-			<Wrapper store={mockStore(mockStoreDataLDP)}>
+			<Wrapper ldpEnabled>
 				<ConnectDXP
 					dxpConnected
 					groupId={mockGroupId}
@@ -126,7 +126,7 @@ describe('ConnectDXP', () => {
 
 	it('names Liferay Data Platform in the connection help for an LDP workspace', async () => {
 		render(
-			<Wrapper store={mockStore(mockStoreDataLDP)}>
+			<Wrapper ldpEnabled>
 				<ConnectDXP
 					dxpConnected={false}
 					groupId={mockGroupId}

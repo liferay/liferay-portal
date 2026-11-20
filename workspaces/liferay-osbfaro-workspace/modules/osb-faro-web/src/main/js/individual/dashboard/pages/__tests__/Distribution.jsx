@@ -5,13 +5,7 @@ import {cleanup, render} from 'test/render';
 import {IndividualsDistribution} from '../Distribution';
 import {mockEmptyState, mockSuccessState} from 'test/__mocks__/mock-objects';
 import {User} from 'shared/util/records';
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useParams: () => ({
-		groupId: '123'
-	})
-}));
+import {WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('shared/context/dataSources', () => ({
 	...jest.requireActual('shared/context/dataSources'),
@@ -29,7 +23,11 @@ describe('Individuals Dashboard Distribution', () => {
 	it('renders', () => {
 		useDataSources.mockReturnValue(mockSuccessState);
 
-		const {container} = render(<IndividualsDistribution {...defaultProps} />);
+		const {container} = render(
+			<WorkspacePage groupId='123'>
+				<IndividualsDistribution {...defaultProps} />
+			</WorkspacePage>
+		);
 
 		expect(
 			container.querySelector('.individuals-dashboard-distribution-root')
@@ -39,7 +37,11 @@ describe('Individuals Dashboard Distribution', () => {
 	it('renders with data source empty state', () => {
 		useDataSources.mockReturnValue(mockEmptyState);
 
-		const {getByText} = render(<IndividualsDistribution {...defaultProps} />);
+		const {getByText} = render(
+			<WorkspacePage groupId='123'>
+				<IndividualsDistribution {...defaultProps} />
+			</WorkspacePage>
+		);
 
 		expect(getByText(/^no data sources are connected$/i)).toBeInTheDocument();
 	});

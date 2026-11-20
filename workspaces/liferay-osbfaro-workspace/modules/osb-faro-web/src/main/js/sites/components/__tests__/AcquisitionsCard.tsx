@@ -9,6 +9,7 @@ import {
 } from 'test/graphql-data';
 import {render} from 'test/render';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const MOCK_CONTEXT = {
 	filters: {},
@@ -32,10 +33,12 @@ const BasePageContext = ({children}: {children: React.ReactNode}) => (
 describe('AcquisitionsCard', () => {
 	it('renders', async () => {
 		const {container} = render(
-			<AcquisitionsCard
-				compositionBagName={CompositionTypes.Acquisitions}
-				label="card label"
-			/>,
+			<WorkspacePage>
+				<AcquisitionsCard
+					compositionBagName={CompositionTypes.Acquisitions}
+					label="card label"
+				/>
+			</WorkspacePage>,
 			{
 				addTypename: false,
 				apolloMocks: [

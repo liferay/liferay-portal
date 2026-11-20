@@ -2,21 +2,17 @@ import React from 'react';
 import Welcome from '../Welcome';
 import {cleanup, fireEvent, render} from '@testing-library/react';
 import {noop} from 'lodash';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
-
-jest.mock('shared/hooks/useLDPEnabled', () => ({
-	useLDPEnabled: jest.fn(),
-}));
+import {WorkspacePage} from 'test/mock-page-context';
 
 describe('Welcome', () => {
 	afterEach(cleanup);
 
-	beforeEach(() => {
-		useLDPEnabled.mockReturnValue(false);
-	});
-
 	it('should render', () => {
-		const {container} = render(<Welcome onClose={noop} onNext={noop} />);
+		const {container} = render(
+			<WorkspacePage>
+				<Welcome onClose={noop} onNext={noop} />
+			</WorkspacePage>
+		);
 
 		expect(container).toMatchSnapshot();
 	});
@@ -24,7 +20,11 @@ describe('Welcome', () => {
 	it('should call onNext when "Next" is clicked', () => {
 		const spy = jest.fn();
 
-		const {queryByText} = render(<Welcome onClose={noop} onNext={spy} />);
+		const {queryByText} = render(
+			<WorkspacePage>
+				<Welcome onClose={noop} onNext={spy} />
+			</WorkspacePage>
+		);
 
 		expect(spy).not.toBeCalled();
 
@@ -34,16 +34,16 @@ describe('Welcome', () => {
 	});
 
 	it('names Liferay Data Platform in the upgrade message for an LDP workspace', () => {
-		useLDPEnabled.mockReturnValue(true);
-
-		const {queryByText} = render(<Welcome groupId='23' onNext={noop} />);
+		const {queryByText} = render(
+			<WorkspacePage ldpEnabled>
+				<Welcome onNext={noop} />
+			</WorkspacePage>
+		);
 
 		expect(
 			queryByText(
 				/^we have upgraded your liferay data platform workspace to include properties\.$/i
 			)
 		).toBeTruthy();
-
-		expect(useLDPEnabled).toHaveBeenCalledWith({groupId: '23'});
 	});
 });

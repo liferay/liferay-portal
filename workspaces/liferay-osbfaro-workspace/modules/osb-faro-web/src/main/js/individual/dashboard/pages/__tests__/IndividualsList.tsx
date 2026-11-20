@@ -9,14 +9,7 @@ import {Map, Set} from 'immutable';
 import {RangeKeyTimeRanges} from 'shared/util/constants';
 import {fireEvent, render} from 'test/render';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useParams: () => ({
-		channelId: '123',
-		groupId: '23',
-	}),
-}));
+import {WorkspacePage} from 'test/mock-page-context';
 
 const {useStatefulPagination: actualUseStatefulPagination} = jest.requireActual(
 	'shared/hooks/useStatefulPagination'
@@ -90,7 +83,11 @@ describe('Individuals List', () => {
 			})
 		);
 
-		const {getByText} = render(<IndividualsList />);
+		const {getByText} = render(
+			<WorkspacePage channelId="123" groupId="23">
+				<IndividualsList />
+			</WorkspacePage>
+		);
 
 		await waitForLoadingToBeRemoved(document.body);
 
@@ -105,7 +102,11 @@ describe('Individuals List', () => {
 			Promise.resolve({items: [], total: 0})
 		);
 
-		render(<IndividualsList />);
+		render(
+			<WorkspacePage channelId="123" groupId="23">
+				<IndividualsList />
+			</WorkspacePage>
+		);
 
 		await waitForLoadingToBeRemoved(document.body);
 
@@ -126,7 +127,11 @@ describe('Individuals List', () => {
 			Promise.resolve({items: [], total: 0})
 		);
 
-		const {getByText} = render(<IndividualsList />);
+		const {getByText} = render(
+			<WorkspacePage channelId="123" groupId="23">
+				<IndividualsList />
+			</WorkspacePage>
+		);
 
 		await waitForLoadingToBeRemoved(document.body);
 
@@ -150,7 +155,11 @@ describe('Individuals List', () => {
 			Promise.resolve({items: [], total: 0})
 		);
 
-		render(<IndividualsList campaignId="7" />);
+		render(
+			<WorkspacePage channelId="123" groupId="23">
+				<IndividualsList campaignId="7" />
+			</WorkspacePage>
+		);
 
 		await waitForLoadingToBeRemoved(document.body);
 
@@ -167,7 +176,9 @@ describe('Individuals List', () => {
 		);
 
 		const {getByText, queryByText} = render(
-			<IndividualsList campaignId="7" onClearFilters={jest.fn()} />
+			<WorkspacePage channelId="123" groupId="23">
+				<IndividualsList campaignId="7" onClearFilters={jest.fn()} />
+			</WorkspacePage>
 		);
 
 		await waitForLoadingToBeRemoved(document.body);
@@ -178,7 +189,7 @@ describe('Individuals List', () => {
 		).toBeInTheDocument();
 		expect(getByText(/^clear filters$/i)).toBeInTheDocument();
 		expect(
-			queryByText('No Individuals Synced from Data Sources')
+			queryByText('No Individuals Have Been Synced from Data Sources')
 		).toBeNull();
 	});
 
@@ -191,7 +202,12 @@ describe('Individuals List', () => {
 		);
 
 		const {getByText} = render(
-			<IndividualsList campaignId="7" onClearFilters={onClearFilters} />
+			<WorkspacePage channelId="123" groupId="23">
+				<IndividualsList
+					campaignId="7"
+					onClearFilters={onClearFilters}
+				/>
+			</WorkspacePage>
 		);
 
 		await waitForLoadingToBeRemoved(document.body);
@@ -208,7 +224,11 @@ describe('Individuals List', () => {
 			Promise.resolve({items: [], total: 0})
 		);
 
-		render(<IndividualsList />);
+		render(
+			<WorkspacePage channelId="123" groupId="23">
+				<IndividualsList />
+			</WorkspacePage>
+		);
 
 		await waitForLoadingToBeRemoved(document.body);
 
@@ -243,7 +263,11 @@ describe('Individuals List', () => {
 			resetPage: jest.fn(),
 		});
 
-		render(<IndividualsList />);
+		render(
+			<WorkspacePage channelId="123" groupId="23">
+				<IndividualsList />
+			</WorkspacePage>
+		);
 
 		await waitForLoadingToBeRemoved(document.body);
 
@@ -275,7 +299,11 @@ describe('Individuals List', () => {
 			resetPage: jest.fn(),
 		});
 
-		render(<IndividualsList />);
+		render(
+			<WorkspacePage channelId="123" groupId="23">
+				<IndividualsList />
+			</WorkspacePage>
+		);
 
 		await waitForLoadingToBeRemoved(document.body);
 
@@ -307,7 +335,11 @@ describe('Individuals List', () => {
 			resetPage: jest.fn(),
 		});
 
-		render(<IndividualsList />);
+		render(
+			<WorkspacePage channelId="123" groupId="23">
+				<IndividualsList />
+			</WorkspacePage>
+		);
 
 		await waitForLoadingToBeRemoved(document.body);
 
@@ -323,7 +355,11 @@ describe('Individuals List', () => {
 			Promise.resolve({items: [], total: 0})
 		);
 
-		render(<IndividualsList />);
+		render(
+			<WorkspacePage channelId="123" groupId="23">
+				<IndividualsList />
+			</WorkspacePage>
+		);
 
 		await waitForLoadingToBeRemoved(document.body);
 

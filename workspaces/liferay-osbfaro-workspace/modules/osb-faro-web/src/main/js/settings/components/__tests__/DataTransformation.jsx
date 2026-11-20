@@ -1,16 +1,15 @@
 import * as API from 'shared/api';
-import mockStore, {mockStoreData} from 'test/mock-store';
+import mockStore from 'test/mock-store';
 import React from 'react';
 import {DataTransformation, processFieldMappings} from '../DataTransformation';
-import {fromJS, Map} from 'immutable';
+import {fromJS} from 'immutable';
 import {InMemoryCache} from '@apollo/client';
-import {MemoryRouter, Route, Routes as RouterRoutes} from 'react-router-dom';
 import {MockedProvider} from '@apollo/client/testing';
 import {mockFieldMapping, mockMapping} from 'test/data';
 import {Provider} from 'react-redux';
 import {render, screen} from '@testing-library/react';
-import {SubscriptionNames} from 'shared/util/subscriptions';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {mockPageConfig, WorkspacePage} from 'test/mock-page-context';
 
 const defaultProps = {
 	groupId: '23',
@@ -18,29 +17,24 @@ const defaultProps = {
 	onSubmit: jest.fn()
 };
 
-const WrappedComponent = ({store = mockStore(), ...props}) => (
-	<Provider store={store}>
-		<MemoryRouter
-			initialEntries={['/workspace/23/settings/data-source/123']}
-		>
-			<RouterRoutes>
-				<Route
-					element={
-						<MockedProvider
-							cache={
-								new InMemoryCache({
-									addTypename: false,
-									freezeResults: false
-								})
-							}
-						>
-							<DataTransformation {...defaultProps} {...props} />
-						</MockedProvider>
-					}
-					path='/workspace/:groupId/settings/data-source/:id/*'
+const WrappedComponent = ({ldpEnabled, ...props}) => (
+	<Provider store={mockStore()}>
+		<WorkspacePage ldpEnabled={ldpEnabled} params={{id: '123'}}>
+			<MockedProvider
+				cache={
+					new InMemoryCache({
+						addTypename: false,
+						freezeResults: false
+					})
+				}
+			>
+				<DataTransformation
+					{...defaultProps}
+					pageConfig={mockPageConfig({ldpEnabled})}
+					{...props}
 				/>
-			</RouterRoutes>
-		</MemoryRouter>
+			</MockedProvider>
+		</WorkspacePage>
 	</Provider>
 );
 
@@ -122,17 +116,7 @@ describe('DataTransformation', () => {
 			Promise.resolve([mockMapping('No default match')])
 		);
 
-		render(
-			<WrappedComponent
-				ldpEnabled
-				store={mockStore(
-					mockStoreData.setIn(
-						['projects', '23', 'data', 'faroSubscription'],
-						Map({name: SubscriptionNames.LiferayDataPlatform})
-					)
-				)}
-			/>
-		);
+		render(<WrappedComponent ldpEnabled />);
 
 		await waitForLoadingToBeRemoved(document.body);
 

@@ -6,26 +6,24 @@ import {
 	mockIndividualInterestsReq
 } from 'test/graphql-data';
 import {omit} from 'lodash';
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useParams: () => ({
-		channelId: '456',
-		groupId: '123'
-	})
-}));
+import {WorkspacePage} from 'test/mock-page-context';
 
 describe('InterestsCard', () => {
 	afterEach(cleanup);
 
 	it('renders', async () => {
-		const {findByText} = render(<InterestsCard />, {
-			apolloMocks: [
-				mockIndividualInterestsReq(variables =>
-					omit(variables, 'keywords')
-				)
-			]
-		});
+		const {findByText} = render(
+			<WorkspacePage channelId='456' groupId='123'>
+				<InterestsCard />
+			</WorkspacePage>,
+			{
+				apolloMocks: [
+					mockIndividualInterestsReq(variables =>
+						omit(variables, 'keywords')
+					)
+				]
+			}
+		);
 
 		await act(async () => {
 			await jest.advanceTimersByTimeAsync(0);
@@ -37,19 +35,24 @@ describe('InterestsCard', () => {
 	});
 
 	it('renders with empty data', async () => {
-		const {findByText} = render(<InterestsCard />, {
-			apolloMocks: [
-				mockIndividualInterestsReq(
-					variables => omit(variables, 'keywords'),
-					{
-						data: mockCompositionBag({
-							compositionBagName: 'individualInterests',
-							compositions: []
-						})
-					}
-				)
-			]
-		});
+		const {findByText} = render(
+			<WorkspacePage channelId='456' groupId='123'>
+				<InterestsCard />
+			</WorkspacePage>,
+			{
+				apolloMocks: [
+					mockIndividualInterestsReq(
+						variables => omit(variables, 'keywords'),
+						{
+							data: mockCompositionBag({
+								compositionBagName: 'individualInterests',
+								compositions: []
+							})
+						}
+					)
+				]
+			}
+		);
 
 		await act(async () => {
 			await jest.advanceTimersByTimeAsync(0);

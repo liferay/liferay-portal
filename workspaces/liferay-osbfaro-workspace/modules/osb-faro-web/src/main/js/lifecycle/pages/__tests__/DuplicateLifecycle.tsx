@@ -5,7 +5,7 @@ import {Alert} from 'shared/types';
 import {fireEvent, render, screen, waitFor} from 'test/render';
 import {ILifecycleStage} from 'shared/api/lifecycle';
 import {addAlert} from 'shared/util/alerts';
-import {Routes, toRoute} from 'shared/util/router';
+import {mockCurrentUser, WorkspacePage} from 'test/mock-page-context';
 import {useLifecycleAccountData} from 'lifecycle/hooks/useLifecycleAccountData';
 import {useRequest} from 'shared/hooks/useRequest';
 import {useUnsavedChangesPrompt} from 'shared/hooks/useUnsavedChangesPrompt';
@@ -19,25 +19,11 @@ jest.mock('lifecycle/hooks/useLifecycleAccountData', () => ({
 	useLifecycleAccountData: jest.fn(),
 }));
 
-jest.mock('shared/hooks/useCurrentUser', () => ({
-	useCurrentUser: () => ({isAdmin: () => true, name: 'Anneta Smith'}),
-}));
+beforeEach(() => mockCurrentUser({name: 'Anneta Smith'}));
 
 jest.mock('shared/util/alerts', () => ({
-	addAlert: jest.fn(),
-}));
-
-const mockPush = jest.fn();
-
-const mockReplace = jest.fn();
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useParams: () => ({
-		channelId: '123',
-		groupId: '23',
-		sourceLifecycleId: 'erc-9',
-	}),
+	...jest.requireActual('shared/util/alerts'),
+	addAlert: jest.fn((alert) => alert),
 }));
 
 jest.mock('shared/hooks/useUnsavedChangesPrompt', () => ({
@@ -46,10 +32,6 @@ jest.mock('shared/hooks/useUnsavedChangesPrompt', () => ({
 
 jest.mock('shared/hooks/useTimeZone', () => ({
 	useTimeZone: () => ({timeZoneId: 'UTC'}),
-}));
-
-jest.mock('shared/hooks/useHistoryAdapter', () => ({
-	useHistoryAdapter: () => ({push: mockPush, replace: mockReplace}),
 }));
 
 const mockedUseRequest = useRequest as jest.Mock;
@@ -107,18 +89,41 @@ const mockRequests = (props: any) => {
 	return {data: lifecycle, error: false, loading: false};
 };
 
-const renderPage = () => render(<DuplicateLifecycle />);
+const renderPage = () =>
+	render(
+		<WorkspacePage
+			channelId="123"
+			groupId="23"
+			params={{sourceLifecycleId: 'erc-9'}}
+		>
+			<DuplicateLifecycle />
+		</WorkspacePage>
+	);
 
 const clickCreate = () =>
 	fireEvent.click(screen.getByRole('button', {name: /create lifecycle/i}));
 
-const sourceURL = toRoute(Routes.LIFECYCLE_DASHBOARD, {
-	channelId: '123',
-	groupId: '23',
-	lifecycleId: 'erc-9',
-});
+const sourceURL = '/lifecycle?lifecycleId=erc-9';
+
+const originalLocation = window.location;
+
+const replace = jest.fn();
 
 describe('DuplicateLifecycle', () => {
+	beforeAll(() => {
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: {...originalLocation, replace},
+		});
+	});
+
+	afterAll(() => {
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: originalLocation,
+		});
+	});
+
 	beforeEach(() => {
 		jest.clearAllMocks();
 
@@ -254,13 +259,16 @@ describe('DuplicateLifecycle', () => {
 
 		renderPage();
 
-		expect(mockedPrompt).toHaveBeenLastCalledWith(false, expect.anything());
+		expect(mockedPrompt).toHaveBeenLastCalledWith(
+			false,
+			expect.any(String)
+		);
 
 		fireEvent.change(screen.getByLabelText(/^name/i), {
 			target: {value: 'Renamed Hub'},
 		});
 
-		expect(mockedPrompt).toHaveBeenLastCalledWith(true, expect.anything());
+		expect(mockedPrompt).toHaveBeenLastCalledWith(true, expect.any(String));
 		expect(API.lifecycle.createLifecycle).not.toHaveBeenCalled();
 	});
 
@@ -333,12 +341,8 @@ describe('DuplicateLifecycle', () => {
 		clickCreate();
 
 		await waitFor(() =>
-			expect(mockReplace).toHaveBeenCalledWith(
-				toRoute(Routes.LIFECYCLE_DASHBOARD, {
-					channelId: '123',
-					groupId: '23',
-					lifecycleId: 'erc-10',
-				})
+			expect(replace).toHaveBeenCalledWith(
+				'/lifecycle?lifecycleId=erc-10'
 			)
 		);
 
@@ -370,7 +374,7 @@ describe('DuplicateLifecycle', () => {
 			)
 		);
 
-		expect(mockReplace).not.toHaveBeenCalled();
+		expect(replace).not.toHaveBeenCalled();
 		expect(screen.getByLabelText(/^name/i)).toHaveValue(
 			'Growth and Retention Hub (1)'
 		);

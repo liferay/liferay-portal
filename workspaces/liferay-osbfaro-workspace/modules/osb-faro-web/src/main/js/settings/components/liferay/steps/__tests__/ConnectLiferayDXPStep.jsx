@@ -1,8 +1,7 @@
 import React from 'react';
 import {cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {ConnectLiferayDXPStep} from '../ConnectLiferayDXPStep';
-import {MemoryRouter} from 'react-router-dom';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('shared/api/data-source', () => ({
 	...jest.requireActual('shared/api/data-source'),
@@ -25,27 +24,19 @@ jest.mock('shared/components/modals/DisconnectDataSourceModal', () => ({
 	default: ({message}) => <div>{message}</div>
 }));
 
-jest.mock('shared/hooks/useLDPEnabled', () => ({
-	useLDPEnabled: jest.fn()
-}));
-
-const renderStep = () =>
+const renderStep = (ldpEnabled) =>
 	render(
-		<MemoryRouter>
+		<WorkspacePage ldpEnabled={ldpEnabled}>
 			<ConnectLiferayDXPStep
 				addAlert={jest.fn()}
 				groupId='23'
 				onNext={jest.fn()}
 			/>
-		</MemoryRouter>
+		</WorkspacePage>
 	);
 
 describe('ConnectLiferayDXPStep', () => {
 	afterEach(cleanup);
-
-	beforeEach(() => {
-		useLDPEnabled.mockReturnValue(false);
-	});
 
 	it.each`
 		ldpEnabled | message
@@ -54,9 +45,7 @@ describe('ConnectLiferayDXPStep', () => {
 	`(
 		'names the workspace product in the disconnect confirmation when ldpEnabled is $ldpEnabled',
 		({ldpEnabled, message}) => {
-			useLDPEnabled.mockReturnValue(ldpEnabled);
-
-			renderStep();
+			renderStep(ldpEnabled);
 
 			fireEvent.click(screen.getByText(/^disconnect data source$/i));
 

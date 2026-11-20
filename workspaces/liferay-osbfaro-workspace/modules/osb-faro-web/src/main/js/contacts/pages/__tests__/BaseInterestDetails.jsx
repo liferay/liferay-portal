@@ -4,10 +4,9 @@ import mockDate from 'test/mock-date';
 import React from 'react';
 import {Account, Segment} from 'shared/util/records';
 import {ACCOUNTS, SEGMENTS} from 'shared/util/constants';
-import {Routes} from 'shared/util/router';
 import {render} from '@testing-library/react';
-import {MemoryRouter} from 'react-router';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 describe('BaseInterestDetails', () => {
 	beforeAll(() => mockDate());
@@ -16,20 +15,17 @@ describe('BaseInterestDetails', () => {
 
 	it('should render', async () => {
 		const {container, getByText} = render(
-			<MemoryRouter>
-				<BaseInterestDetails
-					channelId='123'
-					entity={new Segment(data.mockSegment())}
-					groupId='23'
-					id='test'
-					interestDetailsRoute={
-						Routes.CONTACTS_SEGMENT_INTEREST_DETAILS
-					}
-					interestId='1'
-					tabId='individuals'
-					type={SEGMENTS}
-				/>
-			</MemoryRouter>
+			<WorkspacePage><BaseInterestDetails
+				channelId='123'
+				entity={new Segment(data.mockSegment())}
+				groupId='23'
+				id='test'
+				interestDetailsURL='/segment-interest'
+				interestId='1'
+				interestsURL='/segment-interests'
+				tabId='individuals'
+				type={SEGMENTS}
+			/></WorkspacePage>
 		);
 
 		jest.runAllTimers();
@@ -39,84 +35,111 @@ describe('BaseInterestDetails', () => {
 		expect(getByText(/^back to interests$/i)).toBeInTheDocument();
 	});
 
+	it('should link the back button and the tabs to the interest pages', () => {
+		const {getByRole} = render(
+			<WorkspacePage><BaseInterestDetails
+				channelId='123'
+				entity={new Segment(data.mockSegment())}
+				groupId='23'
+				id='test'
+				interestDetailsURL='/segment-interest'
+				interestId='1'
+				interestsURL='/segment-interests'
+				tabId='individuals'
+				type={SEGMENTS}
+			/></WorkspacePage>
+		);
+
+		expect(getByRole('link', {name: 'Back to Interests'})).toHaveAttribute(
+			'href',
+			'/segment-interests?id=test'
+		);
+		expect(getByRole('link', {name: 'Active Pages'})).toHaveAttribute(
+			'href',
+			'/segment-interest?active=true&id=test&interestId=1&tabId=pages'
+		);
+		expect(getByRole('link', {name: 'Inactive Pages'})).toHaveAttribute(
+			'href',
+			'/segment-interest?active=false&id=test&interestId=1&tabId=pages'
+		);
+		expect(getByRole('link', {name: 'Individuals'})).toHaveAttribute(
+			'href',
+			'/segment-interest?id=test&interestId=1&tabId=individuals'
+		);
+	});
+
 	it('should render an individuals list tab', () => {
-		const {getByRole, getByText} = render(
-			<MemoryRouter>
-				<BaseInterestDetails
-					entity={new Account(data.mockAccount())}
-					groupId='23'
-					id='test'
-					interestDetailsRoute={
-						Routes.CONTACTS_ACCOUNT_INTEREST_DETAILS
-					}
-					interestId='1'
-					tabId='individuals'
-					type={ACCOUNTS}
-				/>
-			</MemoryRouter>
+		const {getByText} = render(
+			<WorkspacePage><BaseInterestDetails
+				entity={new Account(data.mockAccount())}
+				groupId='23'
+				id='test'
+				interestDetailsFriendlyURL='/account-interest'
+				interestId='1'
+				interestsFriendlyURL='/account-interests'
+				tabId='individuals'
+				type={ACCOUNTS}
+			/></WorkspacePage>
 		);
 
 		jest.runAllTimers();
+
+		const individualsGrandparentElement =
+			getByText(/^individuals$/i).parentElement?.parentElement;
 
 		expect(getByText(/^individuals$/i)).toBeInTheDocument();
 
-		expect(
-			getByRole('link', {name: /^individuals$/i})
-		).toHaveAttribute('aria-current', 'page');
+		expect(individualsGrandparentElement).toHaveClass('active');
 	});
 
 	it('should render an active pages list tab', () => {
-		const {getByRole, getByText} = render(
-			<MemoryRouter>
-				<BaseInterestDetails
-					active='true'
-					entity={new Account(data.mockAccount())}
-					groupId='23'
-					id='test'
-					interestDetailsRoute={
-						Routes.CONTACTS_ACCOUNT_INTEREST_DETAILS
-					}
-					interestId='1'
-					tabId='pages'
-					type={ACCOUNTS}
-				/>
-			</MemoryRouter>
+		const {getByText} = render(
+			<WorkspacePage><BaseInterestDetails
+				active='true'
+				entity={new Account(data.mockAccount())}
+				groupId='23'
+				id='test'
+				interestDetailsFriendlyURL='/account-interest'
+				interestId='1'
+				interestsFriendlyURL='/account-interests'
+				tabId='pages'
+				type={ACCOUNTS}
+			/></WorkspacePage>
 		);
 
 		jest.runAllTimers();
+
+		const activePagesGrandparentElement =
+			getByText(/^active pages$/i).parentElement?.parentElement;
 
 		expect(getByText(/^active pages$/i)).toBeInTheDocument();
 
-		expect(
-			getByRole('link', {name: /^active pages$/i})
-		).toHaveAttribute('aria-current', 'page');
+		expect(activePagesGrandparentElement).toHaveClass('active');
 	});
 
 	it('should render a pages list tab of inactive pages', () => {
-		const {getByRole, getByText} = render(
-			<MemoryRouter>
-				<BaseInterestDetails
-					active='false'
-					entity={new Account(data.mockAccount())}
-					groupId='23'
-					id='test'
-					interestDetailsRoute={
-						Routes.CONTACTS_ACCOUNT_INTEREST_DETAILS
-					}
-					interestId='1'
-					tabId='pages'
-					type={ACCOUNTS}
-				/>
-			</MemoryRouter>
+		const {getByText} = render(
+			<WorkspacePage><BaseInterestDetails
+				active='false'
+				entity={new Account(data.mockAccount())}
+				groupId='23'
+				id='test'
+				interestDetailsFriendlyURL='/account-interest'
+				interestId='1'
+				interestsFriendlyURL='/account-interests'
+				tabId='pages'
+				type={ACCOUNTS}
+			/></WorkspacePage>
 		);
 
 		jest.runAllTimers();
 
+		const InactivePagesGrandparentElement =
+			getByText(/^inactive pages$/i).parentElement?.parentElement;
+
 		expect(getByText(/^inactive pages$/i)).toBeInTheDocument();
 
-		expect(
-			getByRole('link', {name: /^inactive pages$/i})
-		).toHaveAttribute('aria-current', 'page');
+		expect(InactivePagesGrandparentElement).toHaveClass('active');
 	});
 });
 
@@ -127,20 +150,17 @@ describe('BaseInterestDetails date', () => {
 
 	it('renders the individuals list title as of the previous day', () => {
 		const {container} = render(
-			<MemoryRouter>
-				<BaseInterestDetails
-					channelId='123'
-					entity={new Segment(data.mockSegment())}
-					groupId='23'
-					id='test'
-					interestDetailsRoute={
-						Routes.CONTACTS_SEGMENT_INTEREST_DETAILS
-					}
-					interestId='Liferay'
-					tabId='individuals'
-					type={SEGMENTS}
-				/>
-			</MemoryRouter>
+			<WorkspacePage><BaseInterestDetails
+				channelId='123'
+				entity={new Segment(data.mockSegment())}
+				groupId='23'
+				id='test'
+				interestDetailsURL='/segment-interest'
+				interestId='Liferay'
+				interestsURL='/segment-interests'
+				tabId='individuals'
+				type={SEGMENTS}
+			/></WorkspacePage>
 		);
 
 		expect(container.querySelector('.list-title')).toHaveTextContent(

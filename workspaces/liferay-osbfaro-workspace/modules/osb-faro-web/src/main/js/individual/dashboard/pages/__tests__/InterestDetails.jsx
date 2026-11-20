@@ -6,8 +6,8 @@ import {
 	mockTimeRangeReq,
 	mockTouchpointsReq
 } from 'test/graphql-data';
-import {Routes} from 'shared/util/router';
 import {waitForLoading} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const mockItems = [
 	{
@@ -43,36 +43,43 @@ describe('Individuals Dashboard Individuals Interest Details', () => {
 	afterEach(cleanup);
 
 	it('renders', async () => {
-		const {getByText} = render(
-			<InterestDetails
-				router={{
-					params: {
-						channelId: '321321',
-						groupId: '23',
-						interestId: 'test'
-					},
-					query: {
-						delta: '2',
-						page: '1',
-						rangeEnd: null,
-						rangeKey: '30',
-						rangeStart: null
-					}
-				}}
-			/>,
+		const {getByRole} = render(
+			<WorkspacePage
+				channelId='321321'
+				groupId='23'
+				params={{interestId: 'test'}}
+			>
+				<InterestDetails
+					router={{
+						params: {
+							channelId: '321321',
+							groupId: '23',
+							interestId: 'test'
+						},
+						query: {
+							delta: '2',
+							page: '1',
+							rangeEnd: null,
+							rangeKey: '30',
+							rangeStart: null
+						}
+					}}
+				/>
+			</WorkspacePage>,
 			{
 				apolloMocks: [
 					mockPreferenceReq(),
 					mockTouchpointsReq(mockItems, {size: 2}),
 					mockTimeRangeReq()
-				],
-				path: `${Routes.CONTACTS_INDIVIDUALS_INTEREST_DETAILS}/*`,
-				route: '/workspace/23/321321/contacts/individuals/interests/test'
+				]
 			}
 		);
 
 		await waitForLoading(document.body);
 
-		expect(getByText(/^back to interests$/i)).toBeInTheDocument();
+		expect(getByRole('link', {name: /^back to interests$/i})).toHaveAttribute(
+			'href',
+			'/individuals-interests?rangeKey=30'
+		);
 	});
 });

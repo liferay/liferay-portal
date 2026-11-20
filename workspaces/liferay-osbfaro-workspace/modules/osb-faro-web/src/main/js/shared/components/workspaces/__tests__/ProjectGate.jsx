@@ -24,11 +24,14 @@ import React from 'react';
 import {Provider} from 'react-redux';
 import {ProjectStates} from 'shared/util/constants';
 import {render, screen} from '@testing-library/react';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const renderGate = (groupId) =>
 	render(
 		<Provider store={mockStore()}>
-			<ProjectGate groupId={groupId}>{'workspace page'}</ProjectGate>
+			<WorkspacePage>
+				<ProjectGate groupId={groupId}>{'workspace page'}</ProjectGate>
+			</WorkspacePage>
 		</Provider>
 	);
 

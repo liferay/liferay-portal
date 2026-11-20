@@ -3,28 +3,20 @@ import AddWorkspaceForm from '../AddWorkspaceForm';
 import mockStore from 'test/mock-store';
 import React from 'react';
 import {BasePageContext} from '../BasePage';
-import {MemoryRouter} from 'react-router-dom';
 import {Project, User} from 'shared/util/records';
 import {Provider} from 'react-redux';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
-
-jest.mock('react-router-dom', () => ({
-	...jest.requireActual('react-router-dom'),
-	useBlocker: () => ({state: 'unblocked'}),
-}));
 
 const mockUser = new User(data.mockUser());
 
 const DefaultComponent = props => (
 	<Provider store={mockStore()}>
 		<BasePageContext.Provider value={{currentUser: mockUser}}>
-			<MemoryRouter>
-				<AddWorkspaceForm
-					onSubmit={jest.fn()}
-					project={new Project(data.mockProject())}
-					{...props}
-				/>
-			</MemoryRouter>
+			<AddWorkspaceForm
+				onSubmit={jest.fn()}
+				project={new Project(data.mockProject())}
+				{...props}
+			/>
 		</BasePageContext.Provider>
 	</Provider>
 );

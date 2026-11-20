@@ -2,28 +2,35 @@ import Interests from '../Interests';
 import React from 'react';
 import {mockIndividualInterestsReq} from 'test/graphql-data';
 import {render} from 'test/render';
-import {Routes} from 'shared/util/router';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 describe('Interests', () => {
 	it('renders', async () => {
-		const {getByText} = render(<Interests />, {
-			apolloMocks: [
-				mockIndividualInterestsReq(defaultVars => ({
-					...defaultVars,
-					id: undefined,
-					keywords: '',
-					size: 2
-				}))
-			],
-			path: `${Routes.CONTACTS_INDIVIDUALS_INTERESTS}/*`,
-			route: '/workspace/123/456/contacts/individuals/interests'
-		});
+		const {getByRole, getByText} = render(
+			<WorkspacePage channelId='456' groupId='123'>
+				<Interests />
+			</WorkspacePage>,
+			{
+				apolloMocks: [
+					mockIndividualInterestsReq(defaultVars => ({
+						...defaultVars,
+						id: undefined,
+						keywords: '',
+						size: 2
+					}))
+				]
+			}
+		);
 
 		await waitForLoadingToBeRemoved(document.body);
 
 		jest.runAllTimers();
 
 		expect(getByText(/^interest topics$/i)).toBeInTheDocument();
+		expect(getByRole('link', {name: 'mesh'})).toHaveAttribute(
+			'href',
+			'/individuals-interest?interestId=mesh'
+		);
 	});
 });

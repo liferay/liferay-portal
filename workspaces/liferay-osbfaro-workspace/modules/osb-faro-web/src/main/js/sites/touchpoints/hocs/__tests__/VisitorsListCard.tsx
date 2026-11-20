@@ -1,6 +1,7 @@
 import VisitorsListCard from '../VisitorsListCard';
 import React from 'react';
 import {fireEvent, render} from 'test/render';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const MOCK_ROUTER = {
 	params: {
@@ -13,7 +14,9 @@ const MOCK_ROUTER = {
 describe('VisitorsListCard', () => {
 	it('shows an Accounts tab active by default and switches to the Known Individuals tab on click', () => {
 		const {getByTestId, getByText} = render(
-			<VisitorsListCard router={MOCK_ROUTER} />
+			<WorkspacePage>
+				<VisitorsListCard router={MOCK_ROUTER} />
+			</WorkspacePage>
 		);
 
 		expect(getByText(/^accounts$/i)).toBeInTheDocument();

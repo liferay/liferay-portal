@@ -5,9 +5,9 @@ import React from 'react';
 import {Dashboard} from '../index';
 import {mockEmptyState, mockSuccessState} from 'test/__mocks__/mock-objects';
 import {cleanup, render} from 'test/render';
-import {Routes} from 'shared/util/router';
 import {User} from 'shared/util/records';
 import {UserRoleNames} from 'shared/util/constants';
+import {WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('../Overview', () => () => null);
 
@@ -41,10 +41,14 @@ const BasePageContext = ({children}) => (
 
 const renderDashboard = options =>
 	render(
-		<Dashboard currentUser={MEMBER_USER} router={MOCK_CONTEXT.router} />,
+		<WorkspacePage channelId="123" groupId="2000">
+			<Dashboard
+				currentUser={MEMBER_USER}
+				renderContent={() => null}
+				router={MOCK_CONTEXT.router}
+			/>
+		</WorkspacePage>,
 		{
-			path: `${Routes.SITES}/*`,
-			route: '/workspace/2000/123/sites',
 			wrapper: BasePageContext,
 			...options
 		}
@@ -54,15 +58,7 @@ describe('Sites Dashboard Index', () => {
 	afterEach(cleanup);
 	useDataSources.mockReturnValue(mockSuccessState);
 
-	beforeAll(() => {
-		delete window.location;
-	});
-
 	it('renders w/ "No Sites Are Connected" as title', () => {
-		window.location = {
-			pathname: '/workspace/2000/123/sites'
-		};
-
 		const CHANNEL_CONTEXT_MOCK = {
 			channelDispatch: () => {},
 			channels: [],
@@ -79,9 +75,6 @@ describe('Sites Dashboard Index', () => {
 
 describe('sites with no Data Source', () => {
 	it('should render EmptyState', () => {
-		window.location = {
-			pathname: '/workspace/2000/123/sites'
-		};
 		useDataSources.mockReturnValue(mockEmptyState);
 
 		const {getByText} = renderDashboard();

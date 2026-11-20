@@ -6,6 +6,7 @@ import {render, screen} from 'test/render';
 import {Segment} from 'shared/util/records';
 import {SegmentTypes} from 'shared/util/constants';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const defaultProps = {
 	channelId: '123',
@@ -25,7 +26,9 @@ jest.mock('segment/components/Growth', () => {
 
 describe('Membership', () => {
 	const WrappedComponent = props => (
-		<Membership {...defaultProps} {...props} />
+		<WorkspacePage>
+			<Membership {...defaultProps} {...props} />
+		</WorkspacePage>
 	);
 
 	it('should render', async () => {
@@ -71,7 +74,9 @@ describe('Membership', () => {
 
 describe('MembershipChart', () => {
 	const WrappedComponent = props => (
-		<MembershipChart {...defaultProps} {...props} />
+		<WorkspacePage>
+			<MembershipChart {...defaultProps} {...props} />
+		</WorkspacePage>
 	);
 
 	it('should render', async () => {

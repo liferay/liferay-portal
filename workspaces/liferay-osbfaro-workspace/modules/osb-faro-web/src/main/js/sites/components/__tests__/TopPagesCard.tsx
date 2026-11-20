@@ -9,6 +9,7 @@ import {
 import {RangeKeyTimeRanges} from 'shared/util/constants';
 import {render} from 'test/render';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
+import {WorkspacePage} from 'test/mock-page-context';
 
 const MOCK_CONTEXT = {
 	filters: {},
@@ -32,13 +33,15 @@ const BasePageContext = ({children}: {children: React.ReactNode}) => (
 describe('TopPagesCard', () => {
 	it('renders', async () => {
 		const {container} = render(
-			<TopPagesCard
-				footer={{
-					href: 'link-to-the-next-page',
-					label: 'view pages',
-				}}
-				label="card label"
-			/>,
+			<WorkspacePage>
+				<TopPagesCard
+					footer={{
+						href: 'link-to-the-next-page',
+						label: 'view pages',
+					}}
+					label="card label"
+				/>
+			</WorkspacePage>,
 			{
 				addTypename: false,
 				apolloMocks: [
