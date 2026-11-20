@@ -12,7 +12,6 @@ import com.liferay.friendly.url.taglib.internal.servlet.ServletContextUtil;
 import com.liferay.friendly.url.taglib.util.InfoItemObjectProviderUtil;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -27,6 +26,7 @@ import com.liferay.portal.kernel.util.LocalizationUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.service.PersistedModelLocalServiceRegistryUtil;
+import com.liferay.taglib.util.BeanGetterUtil;
 import com.liferay.taglib.util.IncludeTag;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -236,8 +236,7 @@ public class InputTag extends IncludeTag {
 				return layout.getFriendlyURL();
 			}
 
-			String urlTitle = BeanPropertiesUtil.getString(
-				_getModel(), "urlTitle");
+			String urlTitle = BeanGetterUtil.getString(_getModel(), "urlTitle");
 
 			if (Validator.isNull(urlTitle)) {
 				return StringPool.BLANK;
@@ -247,7 +246,7 @@ public class InputTag extends IncludeTag {
 				return urlTitle;
 			}
 
-			String languageId = BeanPropertiesUtil.getString(
+			String languageId = BeanGetterUtil.getString(
 				_getModel(), "defaultLanguageId");
 
 			if (languageId == null) {
