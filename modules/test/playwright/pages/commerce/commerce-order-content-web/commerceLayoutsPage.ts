@@ -6,6 +6,7 @@
 import {FrameLocator, Locator, Page, expect} from '@playwright/test';
 
 import {liferayConfig} from '../../../liferay.config';
+import {openProductMenu} from '../../../utils/productMenu';
 
 export class CommerceLayoutsPage {
 	readonly accountSelectorButton: (name: string) => Locator;
@@ -168,7 +169,7 @@ export class CommerceLayoutsPage {
 				page.getByRole('button', {
 					exact: true,
 					expanded: true,
-					name: 'Close Product Menu',
+					name: 'Unpin Product Menu',
 				})
 			);
 		this.configureMenuItem = page.getByRole('menuitem', {
@@ -295,11 +296,13 @@ export class CommerceLayoutsPage {
 				name: 'Open Product Menu',
 			})
 			.or(
-				page.getByRole('button', {
-					exact: true,
-					expanded: false,
-					name: 'Open Product Menu',
-				})
+				page
+					.getByRole('button', {
+						exact: true,
+						expanded: false,
+						name: 'Pin Product Menu',
+					})
+					.and(page.locator('[data-qa-id="sideNavigationToggler"]'))
 			);
 		this.orderActionsButton = (orderActionName: string) =>
 			page.getByRole('button', {exact: true, name: orderActionName});
@@ -605,7 +608,7 @@ export class CommerceLayoutsPage {
 			await this.designMenuItem.click();
 		}
 		else if (await this.openProductMenuButton.isVisible()) {
-			await this.openProductMenuButton.click();
+			await openProductMenu(this.page);
 
 			const promise = new Promise(() => {
 				if (this.pageTemplatesMenuItem.isHidden()) {
@@ -664,7 +667,7 @@ export class CommerceLayoutsPage {
 				await this.siteBuilderMenuItem.click();
 			}
 			else if (await this.openProductMenuButton.isVisible()) {
-				await this.openProductMenuButton.click();
+				await openProductMenu(this.page);
 
 				if (await this.pagesMenuItem.isHidden()) {
 					await this.siteBuilderMenuItem.click();

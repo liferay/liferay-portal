@@ -6,23 +6,18 @@
 import {Locator, Page, expect} from '@playwright/test';
 
 import {clickAndExpectToBeVisible} from '../../utils/clickAndExpectToBeVisible';
+import {closeProductMenu} from '../../utils/productMenu';
 import {waitForAlert} from '../../utils/waitForAlert';
 import {waitForPageToBeLoaded} from '../../utils/waitForPageToBeLoaded';
 import {GlobalMenuPage} from '../product-navigation-applications-menu/GlobalMenuPage';
 
 export class SystemSettingsPage {
 	private readonly globalMenuPage: GlobalMenuPage;
-	readonly closeProductMenuButton: Locator;
 	readonly page: Page;
 	readonly saveButton: Locator;
 
 	constructor(page: Page) {
 		this.page = page;
-		this.closeProductMenuButton = page.getByRole('button', {
-			exact: true,
-			expanded: true,
-			name: 'Close Product Menu',
-		});
 		this.globalMenuPage = new GlobalMenuPage(page);
 		this.saveButton = page
 			.getByRole('button', {name: 'Save'})
@@ -49,9 +44,7 @@ export class SystemSettingsPage {
 		await this.globalMenuPage.goToHome();
 		await this.globalMenuPage.goToControlPanel('System Settings');
 
-		if (await this.closeProductMenuButton.isVisible()) {
-			await this.closeProductMenuButton.click();
-		}
+		await closeProductMenu(this.page);
 
 		await this.page
 			.getByRole('link', {
