@@ -5,13 +5,13 @@
 
 package com.liferay.taglib.ui;
 
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.dao.search.ResultRow;
 import com.liferay.portal.kernel.dao.search.SearchEntry;
 import com.liferay.portal.kernel.servlet.ServletContextPool;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.taglib.search.StatusSearchEntry;
+import com.liferay.taglib.util.BeanGetterUtil;
 
 import jakarta.portlet.PortletURL;
 
@@ -41,15 +41,15 @@ public class SearchContainerColumnStatusTag<R>
 
 			if ((_status == -1) && (resultRow.getObject() != null)) {
 				if (Validator.isNull(_property)) {
-					_status = (Integer)BeanPropertiesUtil.getObject(
+					_status = (Integer)BeanGetterUtil.getObject(
 						resultRow.getObject(), "status");
-					_statusByUserId = (Long)BeanPropertiesUtil.getObject(
+					_statusByUserId = (Long)BeanGetterUtil.getObject(
 						resultRow.getObject(), "statusByUserId");
-					_statusDate = (Date)BeanPropertiesUtil.getObject(
+					_statusDate = (Date)BeanGetterUtil.getObject(
 						resultRow.getObject(), "statusDate");
 				}
 				else {
-					_status = (Integer)BeanPropertiesUtil.getObject(
+					_status = (Integer)BeanGetterUtil.getObject(
 						resultRow.getObject(), _property);
 				}
 			}

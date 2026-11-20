@@ -5,11 +5,11 @@
 
 package com.liferay.taglib.ui;
 
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.dao.search.ResultRow;
 import com.liferay.portal.kernel.dao.search.SearchEntry;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.taglib.search.DateSearchEntry;
+import com.liferay.taglib.util.BeanGetterUtil;
 
 import jakarta.portlet.PortletURL;
 
@@ -35,7 +35,7 @@ public class SearchContainerColumnDateTag<R> extends SearchContainerColumnTag {
 			ResultRow resultRow = searchContainerRowTag.getRow();
 
 			if (Validator.isNotNull(_property)) {
-				_value = (Date)BeanPropertiesUtil.getObject(
+				_value = (Date)BeanGetterUtil.getObject(
 					resultRow.getObject(), _property);
 			}
 

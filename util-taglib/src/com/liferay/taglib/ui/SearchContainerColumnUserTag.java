@@ -5,7 +5,6 @@
 
 package com.liferay.taglib.ui;
 
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.dao.search.ResultRow;
 import com.liferay.portal.kernel.dao.search.SearchEntry;
 import com.liferay.portal.kernel.servlet.ServletContextPool;
@@ -13,6 +12,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.taglib.search.UserSearchEntry;
+import com.liferay.taglib.util.BeanGetterUtil;
 
 import jakarta.portlet.PortletURL;
 
@@ -42,12 +42,12 @@ public class SearchContainerColumnUserTag<R> extends SearchContainerColumnTag {
 			if ((_userId == 0) && (resultRow.getObject() != null)) {
 				if (Validator.isNull(_property)) {
 					_userId = GetterUtil.getLong(
-						BeanPropertiesUtil.getObjectSilent(
+						BeanGetterUtil.getObjectSilent(
 							resultRow.getObject(), "userId"));
 				}
 				else {
 					_userId = GetterUtil.getLong(
-						BeanPropertiesUtil.getObjectSilent(
+						BeanGetterUtil.getObjectSilent(
 							resultRow.getObject(), _property));
 				}
 			}
