@@ -11,7 +11,7 @@ import {
 } from '../hocs/mappers/individual-metrics-query';
 import {RangeKeyTimeRanges} from 'shared/util/constants';
 import {ReportContainer} from 'shared/components/download-report/DownloadPDFReport';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {usePageConfig} from 'shared/context/pageConfig';
 import {useParams} from 'react-router-dom';
 import {withError, withLoading} from 'shared/hoc';
 
@@ -25,9 +25,9 @@ const TypeTrendWithData = compose<any>(
 )(TypeTrend);
 
 const TypeTrendCard: React.FC<React.HTMLAttributes<HTMLElement>> = () => {
-	const {channelId, groupId = ''} = useParams();
+	const {channelId} = useParams();
 
-	const ldpEnabled = useLDPEnabled({groupId});
+	const {ldpEnabled} = usePageConfig();
 
 	return (
 		<Card

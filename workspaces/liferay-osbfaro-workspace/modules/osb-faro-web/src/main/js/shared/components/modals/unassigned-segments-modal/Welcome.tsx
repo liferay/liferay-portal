@@ -2,15 +2,15 @@ import ClayButton from '@clayui/button';
 import ClayModal from '@clayui/modal';
 import propertyBuildingsURL from '../../../../../images/backgrounds/ac_property_buildings.svg?url';
 import React from 'react';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 interface IWelcomeProps {
 	groupId?: string;
 	onNext: (increment?: number) => void;
 }
 
-const Welcome: React.FC<IWelcomeProps> = ({groupId = '', onNext}) => {
-	const ldpEnabled = useLDPEnabled({groupId});
+const Welcome: React.FC<IWelcomeProps> = ({onNext}) => {
+	const {ldpEnabled} = usePageConfig();
 
 	return (
 		<div className="pt-4">

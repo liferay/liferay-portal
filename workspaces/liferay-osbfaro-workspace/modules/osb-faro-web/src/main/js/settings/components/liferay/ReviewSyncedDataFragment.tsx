@@ -6,8 +6,7 @@ import React from 'react';
 import {sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
 import {toLocale} from 'shared/util/numbers';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
-import {useParams} from 'react-router-dom';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 const DATA_SOURCE_STATUSES = {
 	CONFIGURED: {
@@ -35,9 +34,7 @@ const ReviewSyncedDataFragment: React.FC<IReviewSyncedDataFragmentProps> = ({
 	contactsSelected,
 	sitesSelected,
 }) => {
-	const {groupId = ''} = useParams();
-
-	const ldpEnabled = useLDPEnabled({groupId});
+	const {ldpEnabled} = usePageConfig();
 
 	const getLabelProps = (selected: boolean) =>
 		selected

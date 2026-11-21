@@ -5,16 +5,13 @@ import React from 'react';
 import type {Observer} from '@clayui/modal/lib/types';
 import URLConstants from 'shared/util/url-constants';
 import {sub} from 'shared/util/lang';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
-import {useParams} from 'react-router-dom';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 const UnableDeletePropertyModal: React.FC<{
 	observer: Observer;
 	onClose: () => void;
 }> = ({observer, onClose}) => {
-	const {groupId = ''} = useParams();
-
-	const ldpEnabled = useLDPEnabled({groupId});
+	const {ldpEnabled} = usePageConfig();
 
 	return (
 		<ClayModal observer={observer} status="danger">

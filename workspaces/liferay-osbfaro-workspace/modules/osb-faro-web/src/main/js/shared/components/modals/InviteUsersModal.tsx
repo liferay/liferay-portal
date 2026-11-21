@@ -4,8 +4,7 @@ import Input from 'shared/components/Input';
 import InputList from 'shared/components/InputList';
 import React, {useState} from 'react';
 import type {Observer} from '@clayui/modal/lib/types';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
-import {useParams} from 'react-router-dom';
+import {usePageConfig} from 'shared/context/pageConfig';
 import {validateEmail} from 'shared/util/email-validators';
 
 interface IInviteUsersModalProps {
@@ -22,9 +21,7 @@ const InviteUsersModal: React.FC<IInviteUsersModalProps> = ({
 	onSubmit,
 	...otherProps
 }) => {
-	const {groupId = ''} = useParams();
-
-	const ldpEnabled = useLDPEnabled({groupId});
+	const {ldpEnabled} = usePageConfig();
 
 	const [emails, setEmails] = useState<string[]>([]);
 	const [inputValue, setInputValue] = useState('');

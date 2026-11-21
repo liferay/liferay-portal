@@ -27,7 +27,7 @@ import {sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
 import {useCurrentUser} from 'shared/hooks/useCurrentUser';
 import {useDisconnectDataSource} from '../data-source/utils';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {usePageConfig} from 'shared/context/pageConfig';
 import {useParams} from 'react-router-dom';
 import {useRequest} from 'shared/hooks/useRequest';
 
@@ -44,7 +44,7 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 	const [, setLoading] = useState(false);
 	const {groupId = '', id = ''} = useParams<{groupId: string; id: string}>();
 	const currentUser = useCurrentUser();
-	const ldpEnabled = useLDPEnabled({groupId});
+	const {ldpEnabled} = usePageConfig();
 	const isAdmin = currentUser.isAdmin();
 	const [token, setToken] = useState('');
 	const isPollingRef = useRef(false);

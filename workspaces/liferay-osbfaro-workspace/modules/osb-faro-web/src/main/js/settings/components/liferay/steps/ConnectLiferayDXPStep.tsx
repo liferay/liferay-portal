@@ -12,7 +12,7 @@ import {sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
 import {updateSearchParams} from 'settings/components/base-page/utis';
 import {useHistoryAdapter} from 'shared/hooks/useHistoryAdapter';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {usePageConfig} from 'shared/context/pageConfig';
 import {useModal} from '@clayui/modal';
 import {useQueryParams} from 'shared/hooks/useQueryParams';
 import {useWizardPage} from '../../base-page/WizardPageContext';
@@ -28,7 +28,7 @@ const ConnectLiferayDXPStep = ({
 	onNext,
 }: IConnectLiferayDXPStepProps) => {
 	const {dataSource, refetchDataSource} = useWizardPage();
-	const ldpEnabled = useLDPEnabled({groupId});
+	const {ldpEnabled} = usePageConfig();
 	const modal = useModal();
 	const {dataSourceId} = useQueryParams();
 	const history = useHistoryAdapter();

@@ -31,8 +31,8 @@ import {sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
 import {useInterval} from 'shared/hooks/useInterval';
 import {useLazyQuery} from '@apollo/client';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
 import {withHistory} from 'shared/hoc';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 const TIMEOUT_INTERVAL = 5000;
 
@@ -98,9 +98,10 @@ const ConnectDXP: React.FC<IConnectDXPWrapperProps & IConnectDXPProps> = ({
 	onNext,
 	onboarding,
 }) => {
+	const {ldpEnabled} = usePageConfig();
+
 	const {channelDispatch} = useChannelContext();
 	const [token, setToken] = useState<string>('');
-	const ldpEnabled = useLDPEnabled({groupId});
 
 	const [getDataSources, {data}] = useLazyQuery<DataSourceData>(
 		DataSourceQuery,

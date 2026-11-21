@@ -7,7 +7,7 @@ import OnboardingModal from 'shared/components/modals/onboarding-modal';
 import React from 'react';
 import {compose} from 'redux';
 import {User} from 'shared/util/records';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {usePageConfig} from 'shared/context/pageConfig';
 import {useModal} from '@clayui/modal';
 import {withRequest} from 'shared/hoc';
 
@@ -29,7 +29,7 @@ const NoPropertiesAvailable: React.FC<INoPropertiesAvailableProps> = ({
 }) => {
 	const onboardingModal = useModal();
 
-	const ldpEnabled = useLDPEnabled({groupId});
+	const {ldpEnabled} = usePageConfig();
 
 	const admin = currentUser.isAdmin();
 

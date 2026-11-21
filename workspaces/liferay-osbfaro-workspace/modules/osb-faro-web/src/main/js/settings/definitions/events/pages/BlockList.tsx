@@ -3,14 +3,14 @@ import BlockListCard from '../components/BlockListCard';
 import React from 'react';
 import {getDefinitions} from 'shared/util/breadcrumbs';
 import {Routes, toRoute} from 'shared/util/router';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 interface IBlockListProps {
 	groupId: string;
 }
 
 const BlockList: React.FC<IBlockListProps> = ({groupId, ...otherProps}) => {
-	const ldpEnabled = useLDPEnabled({groupId});
+	const {ldpEnabled} = usePageConfig();
 
 	return (
 		<BasePage

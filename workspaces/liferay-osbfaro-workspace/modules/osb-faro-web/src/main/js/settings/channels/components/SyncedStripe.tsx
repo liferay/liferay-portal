@@ -1,8 +1,7 @@
 import getCN from 'classnames';
 import React from 'react';
 import {sub} from 'shared/util/lang';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
-import {useParams} from 'react-router-dom';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 interface ISyncedStripeProps {
 	sitesSyncedCount: number;
@@ -20,9 +19,7 @@ export function getTitle(sitesSyncedCount: number): string | any[] {
 }
 
 const SyncedStripe: React.FC<ISyncedStripeProps> = ({sitesSyncedCount}) => {
-	const {groupId = ''} = useParams();
-
-	const ldpEnabled = useLDPEnabled({groupId});
+	const {ldpEnabled} = usePageConfig();
 
 	return (
 		<div

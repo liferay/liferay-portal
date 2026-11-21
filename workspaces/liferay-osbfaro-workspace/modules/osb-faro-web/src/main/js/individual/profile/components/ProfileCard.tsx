@@ -34,7 +34,7 @@ import {Interval, RangeSelectors} from 'shared/types';
 import {isHourlyRangeKey} from 'shared/util/time';
 import {mapListResultsToProps} from 'shared/util/mappers';
 import {SessionEntityTypes, Sizes} from 'shared/util/constants';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {usePageConfig} from 'shared/context/pageConfig';
 import {useQuery} from '@apollo/client';
 import {useSelectedPoint} from 'shared/hooks/useSelectedPoint';
 import {withEmpty} from 'cerebro-shared/hocs/utils';
@@ -83,10 +83,10 @@ const ProfileCard: React.FC<IProfileCardProps> = ({
 	resetPage,
 	timeZoneId,
 }) => {
+	const {ldpEnabled} = usePageConfig();
+
 	const {hasSelectedPoint, onPointSelect, selectedPoint} = useSelectedPoint();
 	const [searchValue, setSearchValue] = useState<string>('');
-
-	const ldpEnabled = useLDPEnabled({groupId});
 
 	const activityResponse = useQuery<EventMetricsData, EventMetricsVariables>(
 		EventMetricQuery,

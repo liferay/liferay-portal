@@ -3,7 +3,7 @@ import React from 'react';
 import SuccessDisplay from 'shared/components/workspaces/SuccessDisplay';
 import WorkspacesErrorDisplay from 'shared/components/workspaces/ErrorDisplay';
 import {ProjectStates} from 'shared/util/constants';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 interface IProjectStateDisplayProps {
 	children?: React.ReactNode;
@@ -22,7 +22,7 @@ const ProjectStateDisplay: React.FC<IProjectStateDisplayProps> = ({
 }) => {
 	const {friendlyURL, groupId, state} = project;
 
-	const ldpEnabled = useLDPEnabled({groupId});
+	const {ldpEnabled} = usePageConfig();
 
 	if (state === ProjectStates.Ready || state === ProjectStates.Scheduled) {
 		return <>{children}</>;

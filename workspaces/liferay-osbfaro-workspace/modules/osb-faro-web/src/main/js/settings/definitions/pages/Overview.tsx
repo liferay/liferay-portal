@@ -6,7 +6,7 @@ import React from 'react';
 import {DEVELOPER_MODE, ACCOUNTS} from 'shared/util/constants';
 import {Routes, toRoute} from 'shared/util/router';
 import {ENABLE_BLOCKLIST_KEYWORDS} from 'shared/util/feature-flags';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 interface IOverviewProps {
 	groupId: string;
@@ -111,7 +111,7 @@ const items = (
 ];
 
 export const Overview: React.FC<IOverviewProps> = ({groupId}) => {
-	const ldpEnabled = useLDPEnabled({groupId});
+	const {ldpEnabled} = usePageConfig();
 
 	return (
 		<BasePage

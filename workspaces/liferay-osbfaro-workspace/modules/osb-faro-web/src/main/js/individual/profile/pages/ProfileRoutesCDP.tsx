@@ -14,7 +14,7 @@ import {CSVType} from 'shared/components/download-report/utils';
 import {getMatchedRoute, Routes} from 'shared/util/router';
 import {Route, Routes as RouterRoutes} from 'react-router-dom';
 import {useDataSources} from 'shared/context/dataSources';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {usePageConfig} from 'shared/context/pageConfig';
 import {useRequest} from 'shared/hooks/useRequest';
 
 const AssociatedSegments = lazy(
@@ -90,9 +90,9 @@ export const IndividualProfileRoutesCDP = ({
 	id,
 	individual,
 }: IIndividualProfileRoutesCDPProps) => {
-	const dataSourceStates = useDataSources();
+	const {ldpEnabled} = usePageConfig();
 
-	const ldpEnabled = useLDPEnabled({groupId});
+	const dataSourceStates = useDataSources();
 
 	const {selectedChannel} = useContext(ChannelContext);
 

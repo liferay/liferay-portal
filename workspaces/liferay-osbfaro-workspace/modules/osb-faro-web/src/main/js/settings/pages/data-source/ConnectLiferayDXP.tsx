@@ -6,8 +6,7 @@ import {AssignIndividualsDataToPropertiesStep} from 'settings/components/salesfo
 import {ConnectLiferayDXPStep} from 'settings/components/liferay/steps/ConnectLiferayDXPStep';
 import {ReviewSyncedDataStep} from 'settings/components/liferay/steps/ReviewSyncedDataStep';
 import {updateLiferay} from 'shared/api/data-source';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
-import {useParams} from 'react-router-dom';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 const getSteps = (ldpEnabled: boolean): Step[] => [
 	{
@@ -68,9 +67,7 @@ const getSteps = (ldpEnabled: boolean): Step[] => [
 ];
 
 const ConnectSalesforce = () => {
-	const {groupId = ''} = useParams();
-
-	const ldpEnabled = useLDPEnabled({groupId});
+	const {ldpEnabled} = usePageConfig();
 
 	return <WizardPage steps={getSteps(ldpEnabled)} />;
 };

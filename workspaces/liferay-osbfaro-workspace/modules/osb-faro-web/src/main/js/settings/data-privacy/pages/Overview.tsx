@@ -25,7 +25,7 @@ import {Option, Picker} from '@clayui/core';
 import {Routes, toRoute} from 'shared/util/router';
 import {sub} from 'shared/util/lang';
 import {useCurrentUser} from 'shared/hooks/useCurrentUser';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
+import {usePageConfig} from 'shared/context/pageConfig';
 import {useModal} from '@clayui/modal';
 import {useMutation, useQuery} from '@apollo/client';
 
@@ -82,7 +82,7 @@ export const Overview: React.FC<IOverviewProps> = ({groupId}) => {
 
 	const currentUser = useCurrentUser();
 
-	const ldpEnabled = useLDPEnabled({groupId});
+	const {ldpEnabled} = usePageConfig();
 
 	const requestLogModal = useModal();
 	const retentionModal = useModal();

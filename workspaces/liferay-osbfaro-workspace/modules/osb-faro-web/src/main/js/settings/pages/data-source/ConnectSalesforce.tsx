@@ -7,8 +7,7 @@ import {ConnectSalesforceStep} from 'settings/components/salesforce/steps/Connec
 import {sub} from 'shared/util/lang';
 import {SyncSalesforceDataStep} from 'settings/components/salesforce/steps/SyncSalesforceDataStep';
 import {updateSalesforce} from 'shared/api/data-source';
-import {useLDPEnabled} from 'shared/hooks/useLDPEnabled';
-import {useParams} from 'react-router-dom';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 const getSteps = (ldpEnabled: boolean): Step[] => [
 	{
@@ -84,9 +83,7 @@ const getSteps = (ldpEnabled: boolean): Step[] => [
 ];
 
 const ConnectSalesforce = () => {
-	const {groupId = ''} = useParams();
-
-	const ldpEnabled = useLDPEnabled({groupId});
+	const {ldpEnabled} = usePageConfig();
 
 	return <WizardPage steps={getSteps(ldpEnabled)} />;
 };
