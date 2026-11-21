@@ -8370,7 +8370,7 @@ ${docker.start.error}</fail>
 				<elseif>
 					<contains string="${data.archive.type}" substring="partition-large" />
 					<then>
-						<var name="database.docker.database.options.new" value="${database.docker.database.options} --character-set-server=utf8mb4 --disable-log-bin --innodb-doublewrite=0 --innodb_buffer_pool_size=4G --innodb_flush_log_at_trx_commit=0 --innodb_log_buffer_size=256M --innodb_log_file_size=1G --innodb_write_io_threads=16" />
+						<var name="database.docker.database.options.new" value="${database.docker.database.options} --character-set-server=utf8mb4 --disable-log-bin --innodb-doublewrite=0 --innodb_buffer_pool_size=4G --innodb_flush_log_at_trx_commit=0 --innodb_log_buffer_size=256M --innodb_log_file_size=256M --innodb_write_io_threads=16" />
 					</then>
 				</elseif>
 				<else>
