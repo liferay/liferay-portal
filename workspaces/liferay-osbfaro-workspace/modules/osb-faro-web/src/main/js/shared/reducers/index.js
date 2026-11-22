@@ -1,5 +1,4 @@
 import accounts from './accounts';
-import currentUser from './current-user';
 import dataSources from './data-sources';
 import distributions from './distributions';
 import individuals from './individuals';
@@ -19,7 +18,6 @@ export default composeReducers(
 	store,
 	combineReducers({
 		accounts,
-		currentUser,
 		dataSources,
 		distributions,
 		individuals,

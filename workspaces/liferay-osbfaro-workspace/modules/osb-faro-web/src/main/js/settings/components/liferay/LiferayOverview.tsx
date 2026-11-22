@@ -25,11 +25,10 @@ import {getDataSourceDisplayObject} from 'shared/util/data-sources';
 import {ReviewSyncedDataFragment} from './ReviewSyncedDataFragment';
 import {sub} from 'shared/util/lang';
 import {Text} from '@clayui/core';
-import {useCurrentUser} from 'shared/hooks/useCurrentUser';
 import {useDisconnectDataSource} from '../data-source/utils';
-import {usePageConfig} from 'shared/context/pageConfig';
 import {useParams} from 'react-router-dom';
 import {useRequest} from 'shared/hooks/useRequest';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 const TIMEOUT_INTERVAL = 5000;
 
@@ -40,11 +39,11 @@ interface ILiferayeOverviewProps {
 const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 	dataSource: initialDataSource,
 }) => {
+	const {currentUser, ldpEnabled} = usePageConfig();
+
 	const [dataSource, setDataSource] = useState(initialDataSource);
 	const [, setLoading] = useState(false);
 	const {groupId = '', id = ''} = useParams<{groupId: string; id: string}>();
-	const currentUser = useCurrentUser();
-	const {ldpEnabled} = usePageConfig();
 	const isAdmin = currentUser.isAdmin();
 	const [token, setToken] = useState('');
 	const isPollingRef = useRef(false);

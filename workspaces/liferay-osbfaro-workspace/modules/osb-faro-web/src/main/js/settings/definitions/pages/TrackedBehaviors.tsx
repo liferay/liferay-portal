@@ -2,7 +2,6 @@ import BasePage from 'settings/components/base-page/BasePage';
 import React from 'react';
 import TrackedBehaviorsList from '../hocs/TrackedBehaviorsList';
 import {getDefinitions} from 'shared/util/breadcrumbs';
-import {useCurrentUser} from 'shared/hooks/useCurrentUser';
 import {usePageConfig} from 'shared/context/pageConfig';
 
 interface ITrackedBehaviorsProps {
@@ -12,9 +11,7 @@ interface ITrackedBehaviorsProps {
 export const TrackedBehaviors: React.FC<ITrackedBehaviorsProps> = ({
 	groupId,
 }) => {
-	const currentUser = useCurrentUser();
-
-	const {ldpEnabled} = usePageConfig();
+	const {currentUser, ldpEnabled} = usePageConfig();
 
 	return (
 		<BasePage

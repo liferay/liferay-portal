@@ -16,10 +16,10 @@ import {withHistory} from 'shared/hoc';
 import {FieldArray, FormikTouched, FormikValues} from 'formik';
 import {Routes, toRoute} from 'shared/util/router';
 import {sequence} from 'shared/util/promise';
-import {useCurrentUser} from 'shared/hooks/useCurrentUser';
 import {useModal} from '@clayui/modal';
 import {useMutation, useQuery} from '@apollo/client';
 import {WrapSafeResults} from 'shared/hoc/util';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 const QUERY_STRING_SIZE_LIMIT = 512;
 const SEARCH_QUERY_STRINGS_KEY = 'search-query-strings';
@@ -61,7 +61,7 @@ const removeSpecialCharacters = (originalValue: string): string =>
 	originalValue.split('=')[0].replace(/[^\w\s]/gi, '');
 
 export const SearchCard: React.FC<ISearchCardProps> = ({groupId, history}) => {
-	const currentUser = useCurrentUser();
+	const {currentUser} = usePageConfig();
 	const exitModal = useModal();
 	const {
 		data: searchQueryStringsData,
