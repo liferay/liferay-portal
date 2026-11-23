@@ -6,7 +6,7 @@
 import Button from '@clayui/button';
 import {Provider} from '@clayui/provider';
 import {ClayPortal} from '@clayui/shared';
-import {cleanup, render, waitFor} from '@testing-library/react';
+import {act, cleanup, render, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React, {useRef, useState} from 'react';
 
@@ -105,6 +105,60 @@ function NestedExample({
 				{children}
 			</SidePanel>
 		</div>
+	);
+}
+
+function FloatingExample({
+	backdrop = false,
+	closeOnEscape,
+	defaultFloating = false,
+	defaultOpen = false,
+	onOpenChange,
+}: {
+	backdrop?: boolean;
+	closeOnEscape?: boolean;
+	defaultFloating?: boolean;
+	defaultOpen?: boolean;
+	onOpenChange?: (open: boolean) => void;
+}) {
+	const [open, setOpen] = useState(defaultOpen);
+	const [floating, setFloating] = useState(defaultFloating);
+
+	const containerRef = useRef(null);
+	const triggerRef = useRef<HTMLButtonElement>(null);
+
+	return (
+		<Provider reducedMotion="never" spritemap="icons.svg">
+			<Button onClick={() => setOpen(!open)} ref={triggerRef}>
+				Toggle open
+			</Button>
+
+			<Button onClick={() => setFloating(!floating)}>
+				Toggle floating
+			</Button>
+
+			<Button>Outside</Button>
+
+			<div ref={containerRef}>
+				<SidePanel
+					as="aside"
+					backdrop={backdrop}
+					closeOnEscape={closeOnEscape}
+					containerRef={containerRef}
+					floating={floating}
+					onOpenChange={(open) => {
+						setOpen(open);
+						onOpenChange?.(open);
+					}}
+					open={open}
+					triggerRef={triggerRef}
+				>
+					<SidePanel.Body>
+						<Button>Inside</Button>
+					</SidePanel.Body>
+				</SidePanel>
+			</div>
+		</Provider>
 	);
 }
 
@@ -293,5 +347,191 @@ describe('SidePanel incremental interactions', () => {
 		expect(document.querySelector('.sidebar')).toHaveClass(
 			'c-slideout-show'
 		);
+	});
+});
+
+describe('floating SidePanel', () => {
+	let clientWidthSpy: jest.SpyInstance;
+
+	const setup = (
+		props: React.ComponentProps<typeof FloatingExample> = {}
+	) => {
+		const {getByRole, getByText} = render(<FloatingExample {...props} />);
+		const panel = getByRole('complementary');
+		const slideout = panel.parentElement as HTMLElement;
+
+		return {
+			container: slideout.parentElement as HTMLElement,
+			floatingToggle: getByText('Toggle floating'),
+			inside: getByText('Inside'),
+			openToggle: getByText('Toggle open'),
+			outside: getByText('Outside'),
+			panel,
+			slideout,
+		};
+	};
+
+	beforeEach(() => {
+		jest.useFakeTimers();
+
+		clientWidthSpy = jest
+			.spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+			.mockReturnValue(1024);
+	});
+
+	afterEach(() => {
+		clientWidthSpy.mockRestore();
+
+		jest.useRealTimers();
+	});
+
+	it('opens and closes floating without pushing the container, and returns focus on close', () => {
+		const {container, inside, openToggle, outside, panel, slideout} = setup(
+			{
+				defaultFloating: true,
+			}
+		);
+
+		outside.focus();
+
+		act(() => openToggle.click());
+
+		act(() => jest.advanceTimersByTime(140));
+
+		expect(panel).toHaveClass('c-slideout-show');
+		expect(slideout).not.toHaveClass('c-slideout-push');
+		expect(container).not.toHaveClass('c-slideout-push-end');
+		expect(outside).toHaveFocus();
+
+		inside.focus();
+
+		act(() => openToggle.click());
+
+		expect(outside).toHaveFocus();
+		expect(panel).toHaveAttribute('inert');
+
+		act(() => jest.advanceTimersByTime(140));
+
+		expect(slideout).not.toHaveClass('c-slideout-shown');
+	});
+
+	it('mounts open floating without a push or transition on the container', () => {
+		const {container, panel} = setup({
+			defaultFloating: true,
+			defaultOpen: true,
+		});
+
+		expect(panel).toHaveClass('c-slideout-show');
+		expect(container).not.toHaveClass('c-slideout-push-end');
+		expect(container).not.toHaveClass('c-slideout-transition');
+	});
+
+	it.each([true, false])(
+		'keeps the same shown panel when switching presentation while open (floating at start: %s)',
+		(floatingAtStart) => {
+			const {container, floatingToggle, panel, slideout} = setup({
+				defaultFloating: floatingAtStart,
+				defaultOpen: true,
+			});
+
+			act(() => jest.advanceTimersByTime(70));
+
+			act(() => floatingToggle.click());
+
+			act(() => jest.advanceTimersByTime(10));
+
+			act(() => floatingToggle.click());
+
+			act(() => jest.advanceTimersByTime(10));
+
+			act(() => floatingToggle.click());
+
+			act(() => jest.advanceTimersByTime(500));
+
+			expect(document.querySelector('aside')).toBe(panel);
+			expect(panel).toHaveClass('c-slideout-show');
+			expect(slideout.classList.contains('c-slideout-push')).toBe(
+				floatingAtStart
+			);
+			expect(container.classList.contains('c-slideout-push-end')).toBe(
+				floatingAtStart
+			);
+			expect(container).not.toHaveClass('c-slideout-transition');
+		}
+	);
+
+	it.each([true, false])(
+		'stays open on ESC with closeOnEscape false (floating: %s)',
+		(floatingAtMount) => {
+			const onOpenChange = jest.fn();
+
+			const {panel} = setup({
+				closeOnEscape: false,
+				defaultFloating: floatingAtMount,
+				defaultOpen: true,
+				onOpenChange,
+			});
+
+			act(() => {
+				document.dispatchEvent(
+					new KeyboardEvent('keydown', {bubbles: true, key: 'Escape'})
+				);
+			});
+
+			expect(onOpenChange).not.toHaveBeenCalled();
+			expect(panel).not.toHaveAttribute('inert');
+		}
+	);
+
+	it.each([
+		[
+			'floating to pushed',
+			true,
+			'floatingToggle',
+			'outside',
+			'floatingToggle',
+		],
+		['pushed to floating', false, 'floatingToggle', 'outside', 'outside'],
+	] as const)(
+		'moves focus on close by the presentation at close after switching from %s',
+		(_, floatingAtOpen, atOpen, beforeClose, expected) => {
+			const elements = setup({defaultFloating: floatingAtOpen});
+
+			elements[atOpen].focus();
+
+			act(() => elements.openToggle.click());
+
+			act(() => jest.advanceTimersByTime(140));
+
+			expect(elements.container).not.toHaveClass('c-slideout-transition');
+
+			act(() => elements.floatingToggle.click());
+
+			act(() => jest.advanceTimersByTime(140));
+
+			expect(elements.slideout).toHaveClass('c-slideout-shown');
+
+			elements[beforeClose].focus();
+
+			act(() => elements.openToggle.click());
+
+			expect(elements[expected]).toHaveFocus();
+		}
+	);
+
+	it.each([
+		['on a mobile device', {}, 767],
+		['with a backdrop', {backdrop: true}, 1024],
+	])('is not floating %s', (_, props, width) => {
+		clientWidthSpy.mockReturnValue(width);
+
+		const {container, slideout} = setup({
+			...props,
+			defaultFloating: true,
+			defaultOpen: true,
+		});
+
+		expect(slideout).toHaveClass('c-slideout-push');
+		expect(container).toHaveClass('c-slideout-push-end');
 	});
 });
