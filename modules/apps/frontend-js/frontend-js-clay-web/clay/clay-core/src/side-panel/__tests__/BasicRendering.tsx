@@ -4,14 +4,14 @@
  */
 
 import {Provider} from '@clayui/provider';
-import {cleanup, render} from '@testing-library/react';
+import {cleanup, render, screen} from '@testing-library/react';
 import React, {useRef} from 'react';
 
 import '@testing-library/jest-dom';
 
 import {SidePanel} from '../SidePanel';
 
-function SidePanelExample(props: any) {
+function SidePanelExample({closeButtonVisibility, ...props}: any) {
 	const ref = useRef(null);
 
 	return (
@@ -19,6 +19,7 @@ function SidePanelExample(props: any) {
 			<div ref={ref}>
 				<SidePanel containerRef={ref} id="sidepanel" {...props}>
 					<SidePanel.Header
+						closeButtonVisibility={closeButtonVisibility}
 						messages={{
 							closeAriaLabel: 'Close the Title side panel.',
 						}}
@@ -76,6 +77,30 @@ describe('SidePanel basic rendering', () => {
 		const sidebar = document.getElementById('sidepanel')!;
 
 		expect(sidebar).toHaveStyle({width: '280px'});
+	});
+
+	it('sets the visibility of the close button of the header', () => {
+		const {rerender} = render(<SidePanelExample defaultOpen />);
+
+		expect(
+			screen.getByLabelText('Close the Title side panel.')
+		).not.toHaveClass('sr-only');
+
+		rerender(
+			<SidePanelExample closeButtonVisibility="keyboard" defaultOpen />
+		);
+
+		expect(
+			screen.getByLabelText('Close the Title side panel.')
+		).toHaveClass('sr-only', 'sr-only-focusable');
+
+		rerender(
+			<SidePanelExample closeButtonVisibility="hidden" defaultOpen />
+		);
+
+		expect(
+			screen.queryByLabelText('Close the Title side panel.')
+		).not.toBeInTheDocument();
 	});
 
 	describe('Focus trap rendering', () => {
