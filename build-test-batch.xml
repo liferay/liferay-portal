@@ -7178,6 +7178,10 @@ information. Make sure to commit in all format-javadoc results.
 		<run-functional-test app.server.type="tomcat" database.type="mariadb" database.version="11.8" test.portal.log.assert="true" />
 	</target>
 
+	<target name="functional-smoke-tomcat101-mariadb123">
+		<run-functional-test app.server.type="tomcat" database.type="mariadb" database.version="12.3" test.portal.log.assert="true" />
+	</target>
+
 	<target name="functional-smoke-tomcat101-mysql">
 		<run-functional-test app.server.type="tomcat" database.type="mysql" test.portal.log.assert="true" />
 	</target>
@@ -7880,6 +7884,10 @@ information. Make sure to commit in all format-javadoc results.
 
 	<target name="functional-tomcat101-mariadb118">
 		<run-functional-test app.server.type="tomcat" database.type="mariadb" database.version="11.8" />
+	</target>
+
+	<target name="functional-tomcat101-mariadb123">
+		<run-functional-test app.server.type="tomcat" database.type="mariadb" database.version="12.3" />
 	</target>
 
 	<target name="functional-tomcat101-mysql">
