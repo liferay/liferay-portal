@@ -105,6 +105,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Redundant Contains on Race Receivers](validations/branch/redundant-contains-race-receivers.md) (static)
 
+1. [Useless Volatile](validations/branch/useless-volatile.md) (static)
+
 1. [Workspace Source Format](validations/workspaces/source-format.md)
 
 1. [Go Source Format](validations/portal/go-source-format.md)
