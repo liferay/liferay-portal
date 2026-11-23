@@ -28,6 +28,14 @@ type Props = {
 	closeButtonProps?: React.ButtonHTMLAttributes<HTMLButtonElement>;
 
 	/**
+	 * Sets when the close button is visible. `keyboard` keeps it hidden until
+	 * it receives keyboard focus, and `hidden` leaves it out, for example when
+	 * the content of the Header already holds a control that closes the Side
+	 * Panel.
+	 */
+	closeButtonVisibility?: 'hidden' | 'keyboard' | 'visible';
+
+	/**
 	 * Messages for the Side Panel Header.
 	 */
 	messages?: Messages;
@@ -54,6 +62,7 @@ export function Header({
 	children,
 	className,
 	closeButtonProps,
+	closeButtonVisibility = 'visible',
 	messages = {
 		backAriaLabel: 'Go back.',
 		closeAriaLabel: 'Close the side panel.',
@@ -88,26 +97,32 @@ export function Header({
 
 				<div className="autofit-col autofit-col-expand">{children}</div>
 
-				<div className="autofit-col">
-					<button
-						aria-label={messages.closeAriaLabel}
-						{...closeButtonProps}
-						className={classnames(
-							'close',
-							closeButtonProps?.className
-						)}
-						onClick={(event) => {
-							closeButtonProps?.onClick?.(event);
+				{closeButtonVisibility !== 'hidden' && (
+					<div className="autofit-col">
+						<button
+							aria-label={messages.closeAriaLabel}
+							{...closeButtonProps}
+							className={classnames(
+								'close',
+								{
+									'sr-only sr-only-focusable':
+										closeButtonVisibility === 'keyboard',
+								},
+								closeButtonProps?.className
+							)}
+							onClick={(event) => {
+								closeButtonProps?.onClick?.(event);
 
-							if (!event.defaultPrevented) {
-								onOpenChange(false);
-							}
-						}}
-						type="button"
-					>
-						<Icon symbol="times" />
-					</button>
-				</div>
+								if (!event.defaultPrevented) {
+									onOpenChange(false);
+								}
+							}}
+							type="button"
+						>
+							<Icon symbol="times" />
+						</button>
+					</div>
+				)}
 			</div>
 		</div>
 	);

@@ -34,7 +34,12 @@ export type Props = {
 
 type Panel = {
 	component: React.ReactNode;
-	headerProps?: {className?: string; messages?: Messages; sticky?: boolean};
+	headerProps?: {
+		className?: string;
+		closeButtonVisibility?: 'hidden' | 'keyboard' | 'visible';
+		messages?: Messages;
+		sticky?: boolean;
+	};
 	parentKey?: string;
 	title: string;
 };
