@@ -9,6 +9,7 @@
 /// c-slideout-shown: {Map | Null}, // Pass parameters to `clay-css` mixin
 /// c-slideout-tbar-shown: {Map | Null}, // Pass parameters to `clay-css` mixin
 /// c-slideout-tbar-shown-sidebar: {Map | Null}, // Pass parameters to `clay-css` mixin
+/// floating: {Map | Null}, // Pass parameters to `clay-slideout-variant` mixin
 /// sidebar: {Map | Null}, // Pass parameters to `clay-css` mixin
 /// sidebar-c-slideout-show: {Map | Null}, // Pass parameters to `clay-css` mixin
 /// sidebar-c-slideout-transition: {Map | Null}, // Pass parameters to `clay-css` mixin
@@ -38,6 +39,14 @@
 			@if ($_c-slideout-push-end) {
 				&.c-slideout-push-end {
 					@include clay-css($_c-slideout-push-end);
+				}
+			}
+
+			$_floating: map-get($map, floating);
+
+			@if ($_floating) {
+				&:not(.c-slideout-push) {
+					@include clay-slideout-variant($_floating);
 				}
 			}
 

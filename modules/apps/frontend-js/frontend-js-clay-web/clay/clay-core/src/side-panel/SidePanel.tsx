@@ -244,7 +244,7 @@ export function SidePanel({
 					'c-slideout-transition-out'
 				);
 			},
-			prefersReducedMotion ? 0 : open ? 300 : 200
+			prefersReducedMotion ? 0 : 140
 		);
 
 		return () => clearTimeout(timer);
@@ -370,7 +370,7 @@ export function SidePanel({
 					onExited={() => {
 						setShown(false);
 					}}
-					timeout={prefersReducedMotion ? 0 : open ? 300 : 200}
+					timeout={prefersReducedMotion ? 0 : 140}
 				>
 					<As
 						{...otherProps}

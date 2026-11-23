@@ -19,7 +19,7 @@ $cadmin-c-slideout-transition-in: () !default;
 $cadmin-c-slideout-transition-in: map-merge(
 	(
 		overflow: hidden,
-		transition: var(--cadmin-c-slideout-transition-in, all 0.3s ease-in-out),
+		transition: var(--cadmin-c-slideout-transition-in, all 0.14s ease-out),
 	),
 	$cadmin-c-slideout-transition-in
 );
@@ -28,7 +28,7 @@ $cadmin-c-slideout-transition-out: () !default;
 $cadmin-c-slideout-transition-out: map-merge(
 	(
 		overflow: hidden,
-		transition: var(--cadmin-c-slideout-transition-out, all 0.2s ease-in),
+		transition: var(--cadmin-c-slideout-transition-out, all 0.14s ease-out),
 	),
 	$cadmin-c-slideout-transition-out
 );
@@ -121,6 +121,18 @@ $cadmin-c-slideout: map-deep-merge(
 		overflow: hidden,
 		z-index: $cadmin-zindex-c-slideout,
 
+		floating: (
+			overflow: visible,
+
+			sidebar: (
+				opacity: 0,
+			),
+
+			sidebar-c-slideout-show: (
+				opacity: 1,
+			),
+		),
+
 		c-slideout-shown: (
 			overflow: visible,
 		),
@@ -161,6 +173,7 @@ $cadmin-c-slideout: map-deep-merge(
 		sidebar-c-slideout-transition: (
 			display: flex,
 			flex-direction: column,
+			overflow: auto,
 
 			c-horizontal-resizer: (
 				display: none,
@@ -275,6 +288,16 @@ $cadmin-c-slideout-start: map-deep-merge(
 		left: 0px,
 		top: 0px,
 
+		floating: (
+			media-breakpoint-up: (
+				md: (
+					sidebar: (
+						left: -56px,
+					),
+				),
+			),
+		),
+
 		c-slideout-tbar-shown-sidebar: (
 			left: calc(#{$cadmin-c-slideout-sidebar-width} * -1),
 		),
@@ -340,6 +363,16 @@ $cadmin-c-slideout-end: map-deep-merge(
 		bottom: 0px,
 		right: 0px,
 		top: 0px,
+
+		floating: (
+			media-breakpoint-up: (
+				md: (
+					sidebar: (
+						right: -56px,
+					),
+				),
+			),
+		),
 
 		c-slideout-tbar-shown-sidebar: (
 			right: calc(#{$cadmin-c-slideout-sidebar-width} * -1),

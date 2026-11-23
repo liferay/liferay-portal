@@ -16,7 +16,7 @@ $c-slideout-transition-in: () !default;
 $c-slideout-transition-in: map-merge(
 	(
 		overflow: hidden,
-		transition: all 0.3s ease-in-out,
+		transition: all 0.14s ease-out,
 	),
 	$c-slideout-transition-in
 );
@@ -25,7 +25,7 @@ $c-slideout-transition-out: () !default;
 $c-slideout-transition-out: map-merge(
 	(
 		overflow: hidden,
-		transition: all 0.2s ease-in,
+		transition: all 0.14s ease-out,
 	),
 	$c-slideout-transition-out
 );
@@ -118,6 +118,18 @@ $c-slideout: map-deep-merge(
 		overflow: hidden,
 		z-index: $zindex-c-slideout,
 
+		floating: (
+			overflow: visible,
+
+			sidebar: (
+				opacity: 0,
+			),
+
+			sidebar-c-slideout-show: (
+				opacity: 1,
+			),
+		),
+
 		c-slideout-shown: (
 			overflow: visible,
 		),
@@ -158,6 +170,7 @@ $c-slideout: map-deep-merge(
 		sidebar-c-slideout-transition: (
 			display: flex,
 			flex-direction: column,
+			overflow: auto,
 
 			c-horizontal-resizer: (
 				display: none,
@@ -272,6 +285,16 @@ $c-slideout-start: map-deep-merge(
 		left: 0rem,
 		top: 0rem,
 
+		floating: (
+			media-breakpoint-up: (
+				md: (
+					sidebar: (
+						left: -56px,
+					),
+				),
+			),
+		),
+
 		c-slideout-tbar-shown-sidebar: (
 			left: calc(#{$c-slideout-sidebar-width} * -1),
 		),
@@ -336,6 +359,16 @@ $c-slideout-end: map-deep-merge(
 		bottom: 0rem,
 		right: 0rem,
 		top: 0rem,
+
+		floating: (
+			media-breakpoint-up: (
+				md: (
+					sidebar: (
+						right: -56px,
+					),
+				),
+			),
+		),
 
 		c-slideout-tbar-shown-sidebar: (
 			right: calc(#{$c-slideout-sidebar-width} * -1),
