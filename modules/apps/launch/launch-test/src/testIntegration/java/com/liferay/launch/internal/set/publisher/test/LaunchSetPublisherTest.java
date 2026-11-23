@@ -151,6 +151,7 @@ public class LaunchSetPublisherTest {
 	public void testPublish() throws Throwable {
 		_testPublishWithConcurrentlyPublishedLaunchSet();
 		_testPublishWithDeletedLaunchSet();
+		_testPublishWithFailedLaunchSet();
 		_testPublishWithLaunchEntries();
 		_testPublishWithLaunchEntryErrorMessages();
 		_testPublishWithLaunchEntryObjectEntry();
@@ -946,6 +947,81 @@ public class LaunchSetPublisherTest {
 
 			Assert.assertEquals(message, backgroundTask.getStatusMessage());
 		}
+	}
+
+	private void _testPublishWithFailedLaunchSet() throws Throwable {
+		ObjectEntry launchSetObjectEntry = _addLaunchSetObjectEntry();
+
+		long launchSetId = launchSetObjectEntry.getObjectEntryId();
+
+		String className = RandomTestUtil.randomString();
+
+		ObjectEntry launchEntryObjectEntry = _addLaunchEntryObjectEntry(
+			launchSetId, className, RandomTestUtil.randomInt(),
+			RandomTestUtil.randomString());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				_BACKGROUND_TASK_EXECUTOR_CLASS_NAME, LoggerTestUtil.WARN)) {
+
+			TransactionInvokerUtil.invoke(
+				_transactionConfig,
+				() -> {
+					for (int i = 0; i < 2; i++) {
+						_backgroundTaskManager.addBackgroundTask(
+							TestPropsValues.getUserId(),
+							BackgroundTaskConstants.GROUP_ID_DEFAULT,
+							String.valueOf(launchSetId),
+							_BACKGROUND_TASK_EXECUTOR_CLASS_NAME,
+							HashMapBuilder.<String, Serializable>put(
+								"launchSetId", launchSetId
+							).build(),
+							_serviceContext);
+					}
+
+					return null;
+				});
+
+			Map<String, LogEntry> logEntriesMap = _getLogEntriesMap(
+				3, logCapture);
+
+			_assertLogEntry(
+				PortalException.class,
+				"Unable to publish 1 launch entries of launch set " +
+					launchSetId,
+				logEntriesMap, "Unable to publish launch set " + launchSetId,
+				"ERROR");
+			_assertLogEntry(
+				PortalException.class,
+				"No launch entry manager exists for " + className,
+				logEntriesMap,
+				"Unable to publish launch entry " +
+					launchEntryObjectEntry.getObjectEntryId(),
+				"WARN");
+
+			String message = StringBundler.concat(
+				"Launch set ", launchSetId,
+				" failed to publish after its background task was queued");
+
+			LogEntry logEntry = logEntriesMap.get(message);
+
+			Assert.assertNotNull(logEntriesMap.toString(), logEntry);
+			Assert.assertEquals("ERROR", logEntry.getPriority());
+			Assert.assertNull(logEntry.getThrowable());
+
+			_assertBackgroundTaskStatuses(
+				launchSetId, BackgroundTaskConstants.STATUS_FAILED,
+				BackgroundTaskConstants.STATUS_FAILED);
+
+			List<BackgroundTask> backgroundTasks = ListUtil.sort(
+				_getBackgroundTasks(launchSetId),
+				Comparator.comparingLong(BackgroundTask::getBackgroundTaskId));
+
+			BackgroundTask backgroundTask = backgroundTasks.get(1);
+
+			Assert.assertEquals(message, backgroundTask.getStatusMessage());
+		}
+
+		_assertPublishErrorsCount(1, launchSetId);
 	}
 
 	private void _testPublishWithLaunchEntries() throws Exception {
