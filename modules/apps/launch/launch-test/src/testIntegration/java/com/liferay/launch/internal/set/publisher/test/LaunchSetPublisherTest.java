@@ -386,9 +386,9 @@ public class LaunchSetPublisherTest {
 			new Date(System.currentTimeMillis() + Time.DAY),
 			publishingLaunchSetId, TestPropsValues.getUserId());
 
-		String publishingMessage = RandomTestUtil.randomString();
 		AtomicReference<PortalException> portalExceptionAtomicReference =
 			new AtomicReference<>();
+		String publishingMessage = RandomTestUtil.randomString();
 
 		ServiceRegistration<LaunchEntryManager> serviceRegistration =
 			_registerLaunchEntryManager(
@@ -577,7 +577,6 @@ public class LaunchSetPublisherTest {
 
 		LogEntry logEntry = logEntriesMap.get(message);
 
-		Assert.assertNotNull(logEntriesMap.toString(), logEntry);
 		Assert.assertEquals(priority, logEntry.getPriority());
 
 		Throwable throwable = logEntry.getThrowable();
@@ -986,25 +985,25 @@ public class LaunchSetPublisherTest {
 
 			_assertLogEntry(
 				PortalException.class,
-				"Unable to publish 1 launch entries of launch set " +
-					launchSetId,
-				logEntriesMap, "Unable to publish launch set " + launchSetId,
-				"ERROR");
-			_assertLogEntry(
-				PortalException.class,
 				"No launch entry manager exists for " + className,
 				logEntriesMap,
 				"Unable to publish launch entry " +
 					launchEntryObjectEntry.getObjectEntryId(),
 				"WARN");
+			_assertLogEntry(
+				PortalException.class,
+				"Unable to publish 1 launch entries of launch set " +
+					launchSetId,
+				logEntriesMap, "Unable to publish launch set " + launchSetId,
+				"ERROR");
 
 			String message = StringBundler.concat(
-				"Launch set ", launchSetId,
-				" failed to publish after its background task was queued");
+				"Unable to publish launch set ", launchSetId,
+				" because another publish failed after its background task ",
+				"was queued");
 
 			LogEntry logEntry = logEntriesMap.get(message);
 
-			Assert.assertNotNull(logEntriesMap.toString(), logEntry);
 			Assert.assertEquals("ERROR", logEntry.getPriority());
 			Assert.assertNull(logEntry.getThrowable());
 
