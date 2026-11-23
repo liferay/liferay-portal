@@ -100,6 +100,14 @@ The `<SidePanel.Title />` must always be used as a direct child of Header. It au
 </SidePanel.Header>
 ```
 
+Set the `closeButtonVisibility` property to `keyboard` to keep the close button hidden until it receives keyboard focus, or to `hidden` to leave it out, for example when the content of the Header already holds a control that closes the SidePanel. With `hidden`, make sure the user can still close the SidePanel some other way.
+
+```jsx
+<SidePanel.Header closeButtonVisibility="hidden">
+	<SidePanel.Title>Title</SidePanel.Title>
+</SidePanel.Header>
+```
+
 ### Body and Footer
 
 The `<SidePanel.Body />` and `<SidePanel.Footer />` components are flexible containers that can render any content. However, you should follow design system guidelines and recommendations to ensure consistent layout and behavior across the application.
