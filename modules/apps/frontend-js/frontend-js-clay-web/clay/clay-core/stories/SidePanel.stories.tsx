@@ -264,7 +264,7 @@ PositionAbsolute.args = {
 	footerSticky: false,
 	headerSticky: false,
 };
-export function PositionFixed() {
+export function PositionFixed(args: any) {
 	const [open, setOpen] = useState(true);
 	const [openStart, setOpenStart] = useState(false);
 	const sidePanelId = useId();
@@ -305,6 +305,7 @@ export function PositionFixed() {
 					containerRef={ref}
 					data-testid="sidePanel"
 					direction="left"
+					floating={args.floating}
 					id={sidePanelStartId}
 					onOpenChange={setOpenStart}
 					open={openStart}
@@ -353,6 +354,7 @@ export function PositionFixed() {
 
 				<SidePanel
 					containerRef={ref}
+					floating={args.floating}
 					id={sidePanelId}
 					onOpenChange={setOpen}
 					open={open}
@@ -382,6 +384,10 @@ export function PositionFixed() {
 		</div>
 	);
 }
+
+PositionFixed.args = {
+	floating: false,
+};
 export function FluidWidth() {
 	const [open, setOpen] = useState(true);
 	const sidePanelId = useId();
