@@ -9,8 +9,6 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.configuration.admin.display.ConfigurationScreen;
 import com.liferay.frontend.taglib.form.navigator.FormNavigatorEntry;
 import com.liferay.frontend.taglib.form.navigator.constants.FormNavigatorConstants;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -23,6 +21,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.FeatureFlag;
+import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -64,14 +63,6 @@ public class LegacyEditSiteSettingsConfigurationScreenWrapperTest {
 		_bundleContext = bundle.getBundleContext();
 
 		_group = GroupTestUtil.addGroup();
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			_bundleContext, ConfigurationScreen.class, null,
-			(serviceReference, emitter) -> {
-				ConfigurationScreen configurationScreen =
-					_bundleContext.getService(serviceReference);
-
-				emitter.emit(configurationScreen.getKey());
-			});
 	}
 
 	@After
@@ -79,8 +70,6 @@ public class LegacyEditSiteSettingsConfigurationScreenWrapperTest {
 		if (_serviceRegistration != null) {
 			_serviceRegistration.unregister();
 		}
-
-		_serviceTrackerMap.close();
 	}
 
 	@FeatureFlag("LPD-115523")
@@ -126,10 +115,7 @@ public class LegacyEditSiteSettingsConfigurationScreenWrapperTest {
 		ServiceContextThreadLocal.pushServiceContext(serviceContext);
 
 		try {
-			ConfigurationScreen configurationScreen =
-				_serviceTrackerMap.getService("site-configuration-other");
-
-			return configurationScreen.isVisible();
+			return _configurationScreen.isVisible();
 		}
 		finally {
 			ServiceContextThreadLocal.popServiceContext();
@@ -180,10 +166,14 @@ public class LegacyEditSiteSettingsConfigurationScreenWrapperTest {
 
 	private BundleContext _bundleContext;
 
+	@Inject(
+		filter = "component.name=com.liferay.site.admin.web.internal.configuration.admin.display.LegacyEditSiteSettingsConfigurationScreenWrapper"
+	)
+	private ConfigurationScreen _configurationScreen;
+
 	@DeleteAfterTestRun
 	private Group _group;
 
 	private ServiceRegistration<FormNavigatorEntry> _serviceRegistration;
-	private ServiceTrackerMap<String, ConfigurationScreen> _serviceTrackerMap;
 
 }

@@ -7,8 +7,6 @@ package com.liferay.site.admin.web.internal.configuration.admin.display.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.configuration.admin.display.ConfigurationScreen;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -24,17 +22,11 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import java.util.Dictionary;
 
-import org.junit.After;
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-
-import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
-import org.osgi.framework.FrameworkUtil;
 
 /**
  * @author Jonathan McCann
@@ -50,36 +42,12 @@ public class DetailsSiteSettingsConfigurationScreenWrapperTest {
 			new LiferayIntegrationTestRule(),
 			PermissionCheckerMethodTestRule.INSTANCE);
 
-	@Before
-	public void setUp() {
-		Bundle bundle = FrameworkUtil.getBundle(
-			DetailsSiteSettingsConfigurationScreenWrapperTest.class);
-
-		BundleContext bundleContext = bundle.getBundleContext();
-
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, ConfigurationScreen.class, null,
-			(serviceReference, emitter) -> {
-				ConfigurationScreen configurationScreen =
-					bundleContext.getService(serviceReference);
-
-				emitter.emit(configurationScreen.getKey());
-			});
-	}
-
-	@After
-	public void tearDown() {
-		_serviceTrackerMap.close();
-	}
-
 	@Test
 	public void testExportImportProperties() throws Exception {
-		ConfigurationScreen configurationScreen = _serviceTrackerMap.getService(
-			"site-configuration-details");
 		Group sourceGroup = GroupTestUtil.addGroup();
 
 		Dictionary<String, Object> properties =
-			configurationScreen.exportProperties(sourceGroup.getGroupId());
+			_configurationScreen.exportProperties(sourceGroup.getGroupId());
 
 		Assert.assertEquals(
 			Boolean.FALSE,
@@ -88,7 +56,7 @@ public class DetailsSiteSettingsConfigurationScreenWrapperTest {
 
 		Group targetGroup = GroupTestUtil.addGroup();
 
-		configurationScreen.importProperties(
+		_configurationScreen.importProperties(
 			properties, targetGroup.getGroupId());
 
 		targetGroup = _groupLocalService.getGroup(targetGroup.getGroupId());
@@ -106,14 +74,14 @@ public class DetailsSiteSettingsConfigurationScreenWrapperTest {
 		_groupLocalService.updateGroup(
 			sourceGroup.getGroupId(), typeSettingsUnicodeProperties.toString());
 
-		properties = configurationScreen.exportProperties(
+		properties = _configurationScreen.exportProperties(
 			sourceGroup.getGroupId());
 
 		Assert.assertEquals(
 			Boolean.TRUE,
 			properties.get(GroupConstants.TYPE_SETTINGS_KEY_MAINTENANCE_MODE));
 
-		configurationScreen.importProperties(
+		_configurationScreen.importProperties(
 			properties, targetGroup.getGroupId());
 
 		targetGroup = _groupLocalService.getGroup(targetGroup.getGroupId());
@@ -124,7 +92,7 @@ public class DetailsSiteSettingsConfigurationScreenWrapperTest {
 		Group companyGroup = _groupLocalService.getCompanyGroup(
 			TestPropsValues.getCompanyId());
 
-		configurationScreen.importProperties(
+		_configurationScreen.importProperties(
 			properties, companyGroup.getGroupId());
 
 		companyGroup = _groupLocalService.getGroup(companyGroup.getGroupId());
@@ -132,7 +100,7 @@ public class DetailsSiteSettingsConfigurationScreenWrapperTest {
 		Assert.assertTrue(companyGroup.isActive());
 		Assert.assertFalse(companyGroup.isMaintenanceMode());
 
-		properties = configurationScreen.exportProperties(
+		properties = _configurationScreen.exportProperties(
 			companyGroup.getGroupId());
 
 		Assert.assertTrue(properties.isEmpty());
@@ -143,12 +111,10 @@ public class DetailsSiteSettingsConfigurationScreenWrapperTest {
 	public void testExportPropertiesWhenFeatureFlagIsDisabled()
 		throws Exception {
 
-		ConfigurationScreen configurationScreen = _serviceTrackerMap.getService(
-			"site-configuration-details");
 		Group group = GroupTestUtil.addGroup();
 
 		Dictionary<String, Object> properties =
-			configurationScreen.exportProperties(group.getGroupId());
+			_configurationScreen.exportProperties(group.getGroupId());
 
 		Assert.assertTrue(properties.isEmpty());
 	}
@@ -158,11 +124,9 @@ public class DetailsSiteSettingsConfigurationScreenWrapperTest {
 	public void testImportPropertiesWhenFeatureFlagIsDisabled()
 		throws Exception {
 
-		ConfigurationScreen configurationScreen = _serviceTrackerMap.getService(
-			"site-configuration-details");
 		Group group = GroupTestUtil.addGroup();
 
-		configurationScreen.importProperties(
+		_configurationScreen.importProperties(
 			HashMapDictionaryBuilder.<String, Object>put(
 				GroupConstants.TYPE_SETTINGS_KEY_MAINTENANCE_MODE, true
 			).build(),
@@ -173,9 +137,12 @@ public class DetailsSiteSettingsConfigurationScreenWrapperTest {
 		Assert.assertFalse(group.isMaintenanceMode());
 	}
 
+	@Inject(
+		filter = "component.name=com.liferay.site.admin.web.internal.configuration.admin.display.DetailsSiteSettingsConfigurationScreenWrapper"
+	)
+	private ConfigurationScreen _configurationScreen;
+
 	@Inject
 	private GroupLocalService _groupLocalService;
-
-	private ServiceTrackerMap<String, ConfigurationScreen> _serviceTrackerMap;
 
 }
