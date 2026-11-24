@@ -87,17 +87,6 @@ import org.osgi.service.component.annotations.Reference;
 public class XMLWorkflowModelParser implements WorkflowModelParser {
 
 	@Override
-	public Definition parse(InputStream inputStream) throws WorkflowException {
-		try {
-			return parse(StringUtil.read(inputStream));
-		}
-		catch (Exception exception) {
-			throw new WorkflowDefinitionFileException(
-				"Unable to parse definition", exception);
-		}
-	}
-
-	@Override
 	public Definition parse(long companyId, InputStream inputStream)
 		throws WorkflowException {
 
