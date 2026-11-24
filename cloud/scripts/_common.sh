@@ -150,7 +150,7 @@ function set_up {
 
 	echo "Liferay platform setup complete."
 
-	_install_liferay_platform_chart "${cloud}" "${cluster_name}" "${configuration_json_file}"
+	_install_liferay_platform_base_config_chart "${cloud}" "${cluster_name}" "${configuration_json_file}"
 }
 
 function tear_down {
@@ -174,7 +174,7 @@ function tear_down {
 	then
 		_connect_to_cluster "${cluster_name}" "${cluster_terraform_stack}"
 
-		_uninstall_liferay_platform_chart
+		_uninstall_liferay_platform_base_config_chart
 
 		_delete_persistent_volumes
 	else
@@ -309,33 +309,33 @@ function _init_terraform {
 	run_terraform "${cloud}" "${terraform_stack}" init "${init_args[@]}"
 }
 
-function _install_liferay_platform_chart {
+function _install_liferay_platform_base_config_chart {
 	local cloud="${1}"
 	local cluster_name="${2}"
 	local configuration_json_file="${3}"
 
-	local platform_repo_url
+	local platform_base_config_repo_url
 
-	platform_repo_url=$(jq --raw-output '"oci://\(.artifacts.charts."liferay-platform".registry // error("artifacts.charts.liferay-platform.registry is missing"))/liferay-platform"' "${configuration_json_file}")
+	platform_base_config_repo_url=$(jq --raw-output '"oci://\(.artifacts.charts."liferay-platform-base-config".registry // error("artifacts.charts.liferay-platform-base-config.registry is missing"))/liferay-platform-base-config"' "${configuration_json_file}")
 
-	local platform_target_revision
+	local platform_base_config_target_revision
 
-	platform_target_revision=$(jq --raw-output '.artifacts.charts."liferay-platform".version // error("artifacts.charts.liferay-platform.version is missing")' "${configuration_json_file}")
+	platform_base_config_target_revision=$(jq --raw-output '.artifacts.charts."liferay-platform-base-config".version // error("artifacts.charts.liferay-platform-base-config.version is missing")' "${configuration_json_file}")
 
-	local platform_values
+	local platform_base_config_values
 
-	platform_values=$(run_terraform "${cloud}" "platform" output -json | jq --arg cluster_name "${cluster_name}" --from-file "${SCRIPTS_DIR}/_${cloud}_platform_values.jq" --slurpfile configuration "${configuration_json_file}")
+	platform_base_config_values=$(run_terraform "${cloud}" "platform" output -json | jq --arg cluster_name "${cluster_name}" --from-file "${SCRIPTS_DIR}/_${cloud}_platform_values.jq" --slurpfile configuration "${configuration_json_file}")
 
 	echo "Applying the Liferay platform root application."
 
 	helm \
 		upgrade \
-		liferay-platform \
-		"${platform_repo_url}" \
+		liferay-platform-base-config \
+		"${platform_base_config_repo_url}" \
 		--install \
 		--namespace argocd-system \
-		--values <(echo "${platform_values}") \
-		--version "${platform_target_revision}"
+		--values <(echo "${platform_base_config_values}") \
+		--version "${platform_base_config_target_revision}"
 }
 
 function _terminate_argocd_operations {
@@ -365,7 +365,7 @@ function _terminate_argocd_operations {
 	done
 }
 
-function _uninstall_liferay_platform_chart {
+function _uninstall_liferay_platform_base_config_chart {
 	if [[ -z $(kubectl get customresourcedefinitions applications.argoproj.io --ignore-not-found --output name) ]]
 	then
 		echo "Argo CD is not installed. Skipping the Liferay platform root application uninstall."
@@ -377,7 +377,7 @@ function _uninstall_liferay_platform_chart {
 
 	helm \
 		uninstall \
-		liferay-platform \
+		liferay-platform-base-config \
 		--ignore-not-found \
 		--namespace argocd-system
 
@@ -386,7 +386,7 @@ function _uninstall_liferay_platform_chart {
 
 	timeout=$(($(date +%s) + timeout_minutes * 60))
 
-	while [[ -n $(kubectl get applications.argoproj.io liferay-platform --ignore-not-found --namespace argocd-system --output name) ]]
+	while [[ -n $(kubectl get applications.argoproj.io liferay-platform-root-app --ignore-not-found --namespace argocd-system --output name) ]]
 	do
 		if [ $(date +%s) -ge ${timeout} ]
 		then

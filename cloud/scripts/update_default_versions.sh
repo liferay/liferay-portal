@@ -309,7 +309,7 @@ function _update_default_chart_version {
 
 	version=$(yq '.version' "${helm_chart_yaml}")
 
-	if [[ ${helm_chart_name} == aws ]] || [[ ${helm_chart_name} == aws-infrastructure-provider ]] || [[ ${helm_chart_name} == aws-marketplace ]] || [[ ${helm_chart_name} == azure ]] || [[ ${helm_chart_name} == azure-infrastructure-provider ]] || [[ ${helm_chart_name} == gcp ]] || [[ ${helm_chart_name} == gcp-infrastructure-provider ]] || [[ ${helm_chart_name} == infrastructure ]] || [[ ${helm_chart_name} == platform ]]
+	if [[ ${helm_chart_name} == aws ]] || [[ ${helm_chart_name} == aws-infrastructure-provider ]] || [[ ${helm_chart_name} == aws-marketplace ]] || [[ ${helm_chart_name} == azure ]] || [[ ${helm_chart_name} == azure-infrastructure-provider ]] || [[ ${helm_chart_name} == gcp ]] || [[ ${helm_chart_name} == gcp-infrastructure-provider ]] || [[ ${helm_chart_name} == infrastructure ]] || [[ ${helm_chart_name} == platform-base-config ]]
 	then
 		_update_artifact "${chart_name}" "charts" "${version}"
 	elif [[ ${helm_chart_name} == client-extension ]]
@@ -329,7 +329,7 @@ function _update_default_chart_version {
 	then
 		_update_artifact "${chart_name}" "charts" "${version}"
 
-		_update_platform_target_revision "${version}"
+		_update_platform_base_config_target_revision "${version}"
 	fi
 }
 
@@ -358,6 +358,19 @@ function _update_operator_image_version {
 	_update_artifact "liferay-dxp-operator" "images" "${version}"
 }
 
+function _update_platform_base_config_target_revision {
+	local version=${1}
+
+	local platform_base_config_values_yaml="${ROOT_CLOUD_DIR}/helm/platform-base-config/values.yaml"
+
+	record_chart_file_update \
+		"${platform_base_config_values_yaml}" \
+		sed \
+			--expression "s/^\(    targetRevision: \).*/\1${version}/" \
+			--in-place \
+			"${platform_base_config_values_yaml}"
+}
+
 function _update_platform_components_target_revision {
 	local chart_repository_name=${1}
 	local version=${2}
@@ -370,19 +383,6 @@ function _update_platform_components_target_revision {
 			--expression "\|repoURL: .*/${chart_repository_name}\$|,/targetRevision: / s/\(targetRevision: \).*/\1${version}/" \
 			--in-place \
 			"${platform_components_values_yaml}"
-}
-
-function _update_platform_target_revision {
-	local version=${1}
-
-	local platform_values_yaml="${ROOT_CLOUD_DIR}/helm/platform/values.yaml"
-
-	record_chart_file_update \
-		"${platform_values_yaml}" \
-		sed \
-			--expression "s/^\(    targetRevision: \).*/\1${version}/" \
-			--in-place \
-			"${platform_values_yaml}"
 }
 
 function _write_json_file {

@@ -73,7 +73,7 @@ jobs:
                     -   infrastructure
                     -   observability
                     -   observability-paas
-                    -   platform
+                    -   platform-base-config
                     -   platform-components
 on:
     workflow_call:

@@ -4,9 +4,9 @@ metadata:
     finalizers:
         -   resources-finalizer.argocd.argoproj.io
     labels:
-        app.kubernetes.io/name: liferay-platform
+        app.kubernetes.io/name: liferay-platform-root-app
         liferay.com/project: liferay-cloud-native
-    name: liferay-platform
+    name: liferay-platform-root-app
     namespace: {{ .Release.Namespace }}
 spec:
     destination:

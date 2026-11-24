@@ -33,7 +33,7 @@ function main {
 		infrastructure
 		observability
 		observability-paas
-		platform
+		platform-base-config
 		platform-components
 	)
 
