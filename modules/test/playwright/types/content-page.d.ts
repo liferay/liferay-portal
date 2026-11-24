@@ -138,6 +138,7 @@ type PageElement = {
 		size?: number;
 		widgetInstance?: {
 			widgetConfig?: Record<string, any>;
+			widgetInstanceId?: string;
 			widgetName: string;
 		};
 		widgetInstances?: Array<{

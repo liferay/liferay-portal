@@ -6,14 +6,19 @@
 import {expect, mergeTests} from '@playwright/test';
 
 import {apiHelpersTest} from '../../../fixtures/apiHelpersTest';
+import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {pageViewModePagesTest} from '../../../fixtures/pageViewModePagesTest';
 import getRandomString from '../../../utils/getRandomString';
 import {waitForAlert} from '../../../utils/waitForAlert';
+import getPageDefinition from '../../layout-content-page-editor-web/main/utils/getPageDefinition';
 
 const test = mergeTests(
 	apiHelpersTest,
+	featureFlagsTest({
+		'LPS-178052': {enabled: true},
+	}),
 	isolatedSiteTest,
 	loginTest(),
 	pageViewModePagesTest
@@ -155,5 +160,82 @@ test(
 		);
 
 		await expect(viewIframe).toHaveAttribute('src', /^javascript%3a/);
+	}
+);
+
+test(
+	'Verifying IFrame widget view and proxy view with stored Basic configuration values',
+	{
+		tag: '@LPD-116200',
+	},
+	async ({apiHelpers, browser, site}) => {
+
+		// Add a content page with an IFrame widget that has stored Basic
+		// authentication values
+
+		const password = getRandomString();
+		const userName = getRandomString();
+
+		const layout = await apiHelpers.headlessDelivery.createSitePage({
+			pageDefinition: getPageDefinition([
+				{
+					definition: {
+						widgetInstance: {
+							widgetConfig: {
+								auth: 'true',
+								authType: 'basic',
+								basicPassword: password,
+								basicUserName: userName,
+								src: '/',
+							},
+							widgetInstanceId: 'iframe',
+							widgetName:
+								'com_liferay_iframe_web_portlet_IFramePortlet',
+						},
+					},
+					id: getRandomString(),
+					type: 'Widget',
+				},
+			]),
+			siteId: site.id,
+			title: getRandomString(),
+		});
+
+		const url = `/web${site.friendlyUrlPath}${layout.friendlyUrlPath}`;
+
+		// Check the page as a guest
+
+		const guestContext = await browser.newContext({
+			storageState: {cookies: [], origins: []},
+		});
+
+		try {
+			const response = await guestContext.request.get(url);
+
+			expect(response.ok()).toBe(true);
+
+			const responseText = await response.text();
+
+			expect(responseText).not.toContain(password);
+			expect(responseText).not.toContain(userName);
+
+			// Check the proxy view
+
+			const portletId =
+				'com_liferay_iframe_web_portlet_IFramePortlet_INSTANCE_iframe';
+
+			const proxyResponse = await guestContext.request.get(
+				`${url}?p_p_id=${portletId}&p_p_lifecycle=0&_${portletId}_mvcPath=%2Fproxy.jsp`
+			);
+
+			const proxyResponseText = await proxyResponse.text();
+
+			expect(proxyResponseText).toContain('name="fm"');
+			expect(proxyResponseText).not.toContain(password);
+			expect(proxyResponseText).not.toContain(userName);
+		}
+		finally {
+			await guestContext.close();
+		}
 	}
 );
