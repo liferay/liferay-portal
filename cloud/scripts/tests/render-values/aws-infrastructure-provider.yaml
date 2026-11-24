@@ -9,6 +9,7 @@ deploymentContext:
     crossplaneIamPath: /crossplane/liferay-example/
     crossplaneIamRoleArn: arn:aws:iam::000000000000:role/liferay-example-crossplane-iam
     deploymentName: liferay-example
+    efsFileSystemId: fs-00000000000000000
     oidcIssuerUrl: https://oidc.eks.us-east-1.amazonaws.com/id/00000000000000000000000000000000
     partition: aws
     region: us-east-1

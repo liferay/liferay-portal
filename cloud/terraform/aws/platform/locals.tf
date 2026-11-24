@@ -26,6 +26,7 @@ locals {
 		crossplaneIamPath=local.crossplane_iam_path
 		crossplaneIamRoleArn=aws_iam_role.crossplane_iam.arn
 		deploymentName=var.deployment_name
+		efsFileSystemId=data.aws_efs_file_system.marketplace.id
 		oidcIssuerUrl=data.aws_eks_cluster.eks.identity[0].oidc[0].issuer
 		partition=local.partition
 		region=var.region

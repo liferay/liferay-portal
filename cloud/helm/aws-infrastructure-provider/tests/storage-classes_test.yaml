@@ -1,0 +1,38 @@
+release:
+    name: my-release
+    namespace: crossplane-system
+set:
+    deploymentContext:
+        efsFileSystemId: fs-0123456789abcdef0
+suite: Storage Classes
+templates:
+    -   templates/storage-classes.yaml
+tests:
+    -   asserts:
+            -   equal:
+                    path: parameters.fileSystemId
+                    value: fs-0123456789abcdef0
+        documentSelector:
+            path: metadata.name
+            value: efs-sc
+        it: Backs the EFS storage class with the marketplace file system
+    -   asserts:
+            -   equal:
+                    path: metadata.annotations["argocd.argoproj.io/sync-options"]
+                    value: Delete=false
+        it: Keeps the storage classes when Argo CD deletes the application, so teardown can still delete the volumes
+    -   asserts:
+            -   equal:
+                    path: metadata.annotations["storageclass.kubernetes.io/is-default-class"]
+                    value: "true"
+        documentSelector:
+            path: metadata.name
+            value: gp3
+        it: Makes gp3 the default storage class
+    -   asserts:
+            -   failedTemplate:
+                    errorMessage: The value "deploymentContext.efsFileSystemId" is required
+        it: Requires the marketplace file system
+        set:
+            deploymentContext:
+                efsFileSystemId: ""

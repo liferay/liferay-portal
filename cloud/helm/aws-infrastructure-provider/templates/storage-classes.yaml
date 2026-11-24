@@ -1,0 +1,35 @@
+allowVolumeExpansion: true
+allowedTopologies:
+    -   matchLabelExpressions:
+            -   key: eks.amazonaws.com/compute-type
+                values:
+                    -   auto
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+    annotations:
+        argocd.argoproj.io/sync-options: Delete=false
+        storageclass.kubernetes.io/is-default-class: "true"
+    name: gp3
+parameters:
+    encrypted: "true"
+    type: gp3
+provisioner: ebs.csi.eks.amazonaws.com
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+    annotations:
+        argocd.argoproj.io/sync-options: Delete=false
+    name: efs-sc
+parameters:
+    basePath: /dynamic
+    directoryPerms: "755"
+    ensureUniqueDirectory: "false"
+    fileSystemId: {{ required "The value \"deploymentContext.efsFileSystemId\" is required" .Values.deploymentContext.efsFileSystemId | quote }}
+    provisioningMode: efs-ap
+provisioner: efs.csi.aws.com
+reclaimPolicy: Delete
+volumeBindingMode: Immediate

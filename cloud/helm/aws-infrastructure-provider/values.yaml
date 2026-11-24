@@ -9,6 +9,7 @@ deploymentContext:
     crossplaneIamPath: ""
     crossplaneIamRoleArn: ""
     deploymentName: ""
+    efsFileSystemId: ""
     oidcIssuerUrl: ""
     partition: ""
     region: ""
