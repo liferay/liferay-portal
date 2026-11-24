@@ -1,6 +1,6 @@
 import React from 'react';
 import TypeTrend, {TrendItem} from '../TypeTrend';
-import {cleanup, render, screen} from '@testing-library/react';
+import {cleanup, render, screen} from 'test/render';
 
 describe('TypeTrend', () => {
 	afterEach(cleanup);
