@@ -1,0 +1,71 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"additionalProperties": false,
+	"properties": {
+		"argo-cd": {
+			"description": "Values for the upstream Argo CD chart.",
+			"type": "object"
+		},
+		"argocd": {
+			"additionalProperties": false,
+			"description": "Argo CD settings that this chart renders into argocd-cm and argocd-rbac-cm.",
+			"properties": {
+				"adminLoginEnabled": {
+					"description": "Allows the built-in admin user to log in.",
+					"type": "boolean"
+				},
+				"sso": {
+					"additionalProperties": false,
+					"properties": {
+						"enabled": {
+							"description": "Configures the SAML connector, which reads the customer-idp-saml credential, and the Liferay RBAC policy.",
+							"type": "boolean"
+						}
+					},
+					"type": "object"
+				},
+				"url": {
+					"description": "External URL of Argo CD. Empty when Argo CD is not exposed.",
+					"type": "string"
+				}
+			},
+			"type": "object"
+		},
+		"external-secrets": {
+			"description": "Values for the upstream External Secrets chart.",
+			"type": "object"
+		},
+		"global": {
+			"type": "object"
+		},
+		"networkPolicy": {
+			"additionalProperties": false,
+			"properties": {
+				"apiServerSources": {
+					"description": "NetworkPolicy peers the Kubernetes API server connects from, allowed to reach the External Secrets webhook.",
+					"items": {
+						"type": "object"
+					},
+					"minItems": 1,
+					"type": "array"
+				}
+			},
+			"required": [
+				"apiServerSources"
+			],
+			"type": "object"
+		},
+		"observability": {
+			"additionalProperties": false,
+			"properties": {
+				"namespace": {
+					"description": "Namespace whose scrapers may reach the metrics ports.",
+					"minLength": 1,
+					"type": "string"
+				}
+			},
+			"type": "object"
+		}
+	},
+	"type": "object"
+}

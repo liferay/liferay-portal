@@ -1,0 +1,111 @@
+release:
+    name: liferay-platform-base-operators
+    namespace: argocd-system
+set:
+    networkPolicy:
+        apiServerSources:
+            -   ipBlock:
+                    cidr: 10.0.0.0/28
+suite: Argo CD NetworkPolicies
+templates:
+    -   templates/networkpolicy-argocd.yaml
+tests:
+    -   asserts:
+            -   lengthEqual:
+                    count: 2
+                    path: spec.ingress
+            -   equal:
+                    path: spec.ingress[1].from[0].namespaceSelector.matchLabels["kubernetes.io/metadata.name"]
+                    value: observability
+        documentSelector:
+            path: metadata.name
+            value: argocd-server-ingress
+        it: Adds the metrics rule after the component rule
+    -   asserts:
+            -   lengthEqual:
+                    count: 3
+                    path: spec.ingress[0].from
+        documentSelector:
+            path: metadata.name
+            value: argocd-redis-ingress
+        it: Admits exactly the controller, repo server and server to redis
+    -   asserts:
+            -   lengthEqual:
+                    count: 4
+                    path: spec.ingress[0].from
+            -   equal:
+                    path: spec.podSelector.matchLabels["app.kubernetes.io/instance"]
+                    value: liferay-platform-base-operators
+        documentSelector:
+            path: metadata.name
+            value: argocd-repo-server-ingress
+        it: Admits exactly the four Argo CD callers to the repo server
+    -   asserts:
+            -   equal:
+                    path: spec.ingress[0].from[0].podSelector.matchLabels
+                    value:
+                        app.kubernetes.io/managed-by: envoy-gateway
+                        app.kubernetes.io/name: envoy
+                        gateway.envoyproxy.io/owning-gateway-namespace: argocd-system
+        documentSelector:
+            path: metadata.name
+            value: argocd-server-ingress
+        it: Admits only the Envoy proxies of the Argo CD gateway to the server
+    -   asserts:
+            -   equal:
+                    path: spec.ingress[0].from[0].podSelector.matchLabels["app.kubernetes.io/name"]
+                    value: argocd-server
+        documentSelector:
+            path: metadata.name
+            value: argocd-dex-server-ingress
+        it: Admits only the server to Dex
+    -   asserts:
+            -   equal:
+                    path: spec.ingress
+                    value:
+                        -   from:
+                                -   namespaceSelector:
+                                        matchLabels:
+                                            kubernetes.io/metadata.name: monitoring
+                            ports:
+                                -   port: metrics
+        documentSelector:
+            path: metadata.name
+            value: argocd-notifications-controller-ingress
+        it: Admits the observability namespace to the metrics port
+        set:
+            observability.namespace: monitoring
+    -   asserts:
+            -   equal:
+                    path: spec.podSelector
+                    value: {}
+            -   notExists:
+                    path: spec.ingress
+        documentSelector:
+            path: metadata.name
+            value: default-deny-ingress
+        it: Denies all other ingress in the namespace
+    -   asserts:
+            -   lengthEqual:
+                    count: 1
+                    path: spec.ingress
+        documentSelector:
+            path: metadata.name
+            value: argocd-redis-ingress
+        it: Never adds a metrics rule to redis, which exposes no metrics port
+    -   asserts:
+            -   notExists:
+                    path: spec.ingress[0].from
+        documentSelector:
+            path: metadata.name
+            value: argocd-gateway-proxy-ingress
+        it: Opens the gateway proxy listener ports to every client
+    -   asserts:
+            -   hasDocuments:
+                    count: 9
+            -   isKind:
+                    of: NetworkPolicy
+            -   equal:
+                    path: metadata.namespace
+                    value: argocd-system
+        it: Renders nine NetworkPolicies in the release namespace

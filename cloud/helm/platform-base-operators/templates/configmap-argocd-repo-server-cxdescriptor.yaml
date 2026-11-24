@@ -1,0 +1,14 @@
+apiVersion: v1
+data:
+    cxdescriptor.sh: |-
+        {{- .Files.Get "cxdescriptor/cxdescriptor.sh" | nindent 8 }}
+    install.sh: |-
+        {{- .Files.Get "cxdescriptor/install.sh" | nindent 8 }}
+    plugin.yaml: |-
+        {{- .Files.Get "cxdescriptor/plugin.yaml" | nindent 8 }}
+kind: ConfigMap
+metadata:
+    labels:
+        {{- include "liferay-platform-base-operators.labels" . | nindent 8 }}
+    name: argocd-repo-server-cxdescriptor
+    namespace: {{ .Release.Namespace }}

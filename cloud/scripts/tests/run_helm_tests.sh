@@ -34,6 +34,7 @@ function main {
 		observability
 		observability-paas
 		platform-base-config
+		platform-base-operators
 		platform-components
 	)
 

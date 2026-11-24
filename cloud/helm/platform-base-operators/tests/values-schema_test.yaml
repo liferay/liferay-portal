@@ -1,0 +1,44 @@
+release:
+    name: liferay-platform-base-operators
+    namespace: argocd-system
+set:
+    networkPolicy:
+        apiServerSources:
+            -   ipBlock:
+                    cidr: 10.0.0.0/28
+suite: Values Schema
+templates:
+    -   templates/configmap-argocd-cm.yaml
+tests:
+    -   asserts:
+            -   isKind:
+                    of: ConfigMap
+        it: Accepts the values the bootstrap derives
+        set:
+            argocd:
+                adminLoginEnabled: false
+                sso:
+                    enabled: true
+                url: https://argocd.example.com
+            external-secrets:
+                serviceAccount:
+                    annotations:
+                        eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/external-secrets
+    -   asserts:
+            -   failedTemplate:
+                    errorPattern: enabled
+        it: Rejects an unknown Argo CD setting
+        set:
+            argocd.enabled: true
+    -   asserts:
+            -   failedTemplate:
+                    errorPattern: provider
+        it: Rejects an unknown top-level value
+        set:
+            provider: aws
+    -   asserts:
+            -   failedTemplate:
+                    errorPattern: apiServerSources
+        it: Requires the API server sources
+        set:
+            networkPolicy.apiServerSources: null

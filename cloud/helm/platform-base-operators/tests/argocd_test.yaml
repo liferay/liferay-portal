@@ -1,0 +1,147 @@
+release:
+    name: liferay-platform-base-operators
+    namespace: argocd-system
+set:
+    networkPolicy:
+        apiServerSources:
+            -   ipBlock:
+                    cidr: 10.0.0.0/28
+suite: Argo CD
+templates:
+    -   charts/argo-cd/templates/argocd-configs/argocd-cmd-params-cm.yaml
+    -   charts/argo-cd/templates/argocd-repo-server/deployment.yaml
+    -   templates/configmap-argocd-cm.yaml
+    -   templates/configmap-argocd-rbac-cm.yaml
+    -   templates/configmap-argocd-repo-server-cxdescriptor.yaml
+tests:
+    -   asserts:
+            -   matchRegex:
+                    path: data["resource.exclusions"]
+                    pattern: (?s)Endpoints.*Lease.*PolicyReport.*ProviderConfigUsage.*ManagedResourceDefinition
+        it: Appends the Crossplane kinds to the upstream resource exclusions
+        template: templates/configmap-argocd-cm.yaml
+    -   asserts:
+            -   equal:
+                    path: data["admin.enabled"]
+                    value: "false"
+            -   equal:
+                    path: data.url
+                    value: https://argocd.liferay.test
+        it: Applies the admin login and URL settings
+        set:
+            argocd:
+                adminLoginEnabled: false
+                url: https://argocd.liferay.test
+        template: templates/configmap-argocd-cm.yaml
+    -   asserts:
+            -   matchRegex:
+                    path: data["dex.config"]
+                    pattern: "type: saml"
+        it: Configures the SAML connector when SSO is enabled
+        set:
+            argocd.sso.enabled: true
+        template: templates/configmap-argocd-cm.yaml
+    -   asserts:
+            -   equal:
+                    path: data["resource.customizations.ignoreDifferences.all"]
+                    value: |-
+                        managedFieldsManagers:
+                            -   admissionsenforcer
+                            -   apiextensions.crossplane.io/composite
+                            -   crossplane
+                            -   kube-controller-manager
+        it: Ignores the field managers that change resources outside Argo CD
+        template: templates/configmap-argocd-cm.yaml
+    -   asserts:
+            -   equal:
+                    path: data["policy.default"]
+                    value: role:liferay-guest
+            -   matchRegex:
+                    path: data["policy.csv"]
+                    pattern: g, customer-idp:liferay-argocd-role-admin, role:liferay-admin
+        it: Installs the Liferay RBAC policy when SSO is enabled
+        set:
+            argocd.sso.enabled: true
+        template: templates/configmap-argocd-rbac-cm.yaml
+    -   asserts:
+            -   contains:
+                    content:
+                        name: HELM_PLUGINS
+                        value: /helm-plugins
+                    path: spec.template.spec.containers[0].env
+            -   equal:
+                    path: spec.template.spec.initContainers[1].command
+                    value:
+                        -   /busybox/sh
+                        -   /cxdescriptor/install.sh
+            -   equal:
+                    path: spec.template.spec.initContainers[2].securityContext.runAsUser
+                    value: 65532
+            -   contains:
+                    content:
+                        name: cxdescriptor-docker-config
+                        secret:
+                            items:
+                                -   key: .dockerconfigjson
+                                    path: config.json
+                            optional: true
+                            secretName: argocd-cxdescriptor-registry-credentials
+                    path: spec.template.spec.volumes
+        it: Installs the cxdescriptor Helm plugin in the repo server
+        template: charts/argo-cd/templates/argocd-repo-server/deployment.yaml
+    -   asserts:
+            -   equal:
+                    path: data["admin.enabled"]
+                    value: "true"
+            -   equal:
+                    path: data["application.instanceLabelKey"]
+                    value: argocd.argoproj.io/instance
+            -   exists:
+                    path: data["resource.customizations.ignoreResourceUpdates.all"]
+            -   notExists:
+                    path: data.url
+        it: Keeps the upstream defaults and leaves the admin login enabled
+        template: templates/configmap-argocd-cm.yaml
+    -   asserts:
+            -   notExists:
+                    path: data
+        it: Leaves the RBAC policy to the Argo CD defaults
+        template: templates/configmap-argocd-rbac-cm.yaml
+    -   asserts:
+            -   notExists:
+                    path: data["dex.config"]
+        it: Omits the SAML connector by default
+        template: templates/configmap-argocd-cm.yaml
+    -   asserts:
+            -   equal:
+                    path: data["helm.valuesFileSchemes"]
+                    value: cxdescriptor, http, https
+            -   matchRegex:
+                    path: data["resource.customizations.health.argoproj.io_Application"]
+                    pattern: obj.status.health
+            -   matchRegex:
+                    path: data["resource.customizations.health.cx.liferay.com_ClientExtension"]
+                    pattern: obj.status.conditions
+            -   matchRegex:
+                    path: data["resource.customizations.health.liferay.com_LiferayInfrastructure"]
+                    pattern: obj.status.conditions
+        it: Registers the cxdescriptor scheme and the Liferay health checks
+        template: templates/configmap-argocd-cm.yaml
+    -   asserts:
+            -   matchRegex:
+                    path: data["plugin.yaml"]
+                    pattern: "(?s)protocols:\\s*-\\s+cxdescriptor"
+            -   matchRegex:
+                    path: data["cxdescriptor.sh"]
+                    pattern: "^#!/bin/bash"
+            -   matchRegex:
+                    path: data["install.sh"]
+                    pattern: /helm-plugins/cxdescriptor/bin
+        it: Ships the cxdescriptor plugin files
+        template: templates/configmap-argocd-repo-server-cxdescriptor.yaml
+    -   asserts:
+            -   matchRegex:
+                    path: data["resource.customizations.ignoreDifferences.liferay.com_LiferayInfrastructure"]
+                    pattern: liferay-backup-restore
+        it: Tolerates the restore workflow by its field manager
+        template: templates/configmap-argocd-cm.yaml

@@ -1,0 +1,239 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    labels:
+        {{- include "liferay-platform-base-operators.labels" . | nindent 8 }}
+    name: argocd-application-controller-ingress
+    namespace: {{ .Release.Namespace }}
+spec:
+    ingress:
+        -   from:
+                -   namespaceSelector:
+                        matchLabels:
+                            kubernetes.io/metadata.name: {{ .Values.observability.namespace }}
+            ports:
+                -   port: metrics
+    podSelector:
+        matchLabels:
+            app.kubernetes.io/instance: {{ .Release.Name }}
+            app.kubernetes.io/name: argocd-application-controller
+    policyTypes:
+        -   Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    labels:
+        {{- include "liferay-platform-base-operators.labels" . | nindent 8 }}
+    name: argocd-applicationset-controller-ingress
+    namespace: {{ .Release.Namespace }}
+spec:
+    ingress:
+        -   from:
+                -   namespaceSelector:
+                        matchLabels:
+                            kubernetes.io/metadata.name: {{ .Values.observability.namespace }}
+            ports:
+                -   port: metrics
+    podSelector:
+        matchLabels:
+            app.kubernetes.io/instance: {{ .Release.Name }}
+            app.kubernetes.io/name: argocd-applicationset-controller
+    policyTypes:
+        -   Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    labels:
+        {{- include "liferay-platform-base-operators.labels" . | nindent 8 }}
+    name: argocd-dex-server-ingress
+    namespace: {{ .Release.Namespace }}
+spec:
+    ingress:
+        -   from:
+                -   podSelector:
+                        matchLabels:
+                            app.kubernetes.io/instance: {{ .Release.Name }}
+                            app.kubernetes.io/name: argocd-server
+            ports:
+                -   port: grpc
+                -   port: http
+        -   from:
+                -   namespaceSelector:
+                        matchLabels:
+                            kubernetes.io/metadata.name: {{ .Values.observability.namespace }}
+            ports:
+                -   port: metrics
+    podSelector:
+        matchLabels:
+            app.kubernetes.io/instance: {{ .Release.Name }}
+            app.kubernetes.io/name: argocd-dex-server
+    policyTypes:
+        -   Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    labels:
+        {{- include "liferay-platform-base-operators.labels" . | nindent 8 }}
+    name: argocd-gateway-proxy-ingress
+    namespace: {{ .Release.Namespace }}
+spec:
+    ingress:
+        -   ports:
+                -   port: 10080
+                    protocol: TCP
+                -   port: 10443
+                    protocol: TCP
+                -   port: 10443
+                    protocol: UDP
+        -   from:
+                -   namespaceSelector:
+                        matchLabels:
+                            kubernetes.io/metadata.name: {{ .Values.observability.namespace }}
+            ports:
+                -   port: metrics
+    podSelector:
+        matchLabels:
+            app.kubernetes.io/managed-by: envoy-gateway
+            app.kubernetes.io/name: envoy
+            gateway.envoyproxy.io/owning-gateway-namespace: {{ .Release.Namespace }}
+    policyTypes:
+        -   Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    labels:
+        {{- include "liferay-platform-base-operators.labels" . | nindent 8 }}
+    name: argocd-notifications-controller-ingress
+    namespace: {{ .Release.Namespace }}
+spec:
+    ingress:
+        -   from:
+                -   namespaceSelector:
+                        matchLabels:
+                            kubernetes.io/metadata.name: {{ .Values.observability.namespace }}
+            ports:
+                -   port: metrics
+    podSelector:
+        matchLabels:
+            app.kubernetes.io/instance: {{ .Release.Name }}
+            app.kubernetes.io/name: argocd-notifications-controller
+    policyTypes:
+        -   Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    labels:
+        {{- include "liferay-platform-base-operators.labels" . | nindent 8 }}
+    name: argocd-redis-ingress
+    namespace: {{ .Release.Namespace }}
+spec:
+    ingress:
+        -   from:
+                -   podSelector:
+                        matchLabels:
+                            app.kubernetes.io/instance: {{ .Release.Name }}
+                            app.kubernetes.io/name: argocd-application-controller
+                -   podSelector:
+                        matchLabels:
+                            app.kubernetes.io/instance: {{ .Release.Name }}
+                            app.kubernetes.io/name: argocd-repo-server
+                -   podSelector:
+                        matchLabels:
+                            app.kubernetes.io/instance: {{ .Release.Name }}
+                            app.kubernetes.io/name: argocd-server
+            ports:
+                -   port: redis
+    podSelector:
+        matchLabels:
+            app.kubernetes.io/instance: {{ .Release.Name }}
+            app.kubernetes.io/name: argocd-redis
+    policyTypes:
+        -   Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    labels:
+        {{- include "liferay-platform-base-operators.labels" . | nindent 8 }}
+    name: argocd-repo-server-ingress
+    namespace: {{ .Release.Namespace }}
+spec:
+    ingress:
+        -   from:
+                -   podSelector:
+                        matchLabels:
+                            app.kubernetes.io/instance: {{ .Release.Name }}
+                            app.kubernetes.io/name: argocd-application-controller
+                -   podSelector:
+                        matchLabels:
+                            app.kubernetes.io/instance: {{ .Release.Name }}
+                            app.kubernetes.io/name: argocd-applicationset-controller
+                -   podSelector:
+                        matchLabels:
+                            app.kubernetes.io/instance: {{ .Release.Name }}
+                            app.kubernetes.io/name: argocd-notifications-controller
+                -   podSelector:
+                        matchLabels:
+                            app.kubernetes.io/instance: {{ .Release.Name }}
+                            app.kubernetes.io/name: argocd-server
+            ports:
+                -   port: repo-server
+        -   from:
+                -   namespaceSelector:
+                        matchLabels:
+                            kubernetes.io/metadata.name: {{ .Values.observability.namespace }}
+            ports:
+                -   port: metrics
+    podSelector:
+        matchLabels:
+            app.kubernetes.io/instance: {{ .Release.Name }}
+            app.kubernetes.io/name: argocd-repo-server
+    policyTypes:
+        -   Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    labels:
+        {{- include "liferay-platform-base-operators.labels" . | nindent 8 }}
+    name: argocd-server-ingress
+    namespace: {{ .Release.Namespace }}
+spec:
+    ingress:
+        -   from:
+                -   podSelector:
+                        matchLabels:
+                            app.kubernetes.io/managed-by: envoy-gateway
+                            app.kubernetes.io/name: envoy
+                            gateway.envoyproxy.io/owning-gateway-namespace: {{ .Release.Namespace }}
+            ports:
+                -   port: server
+        -   from:
+                -   namespaceSelector:
+                        matchLabels:
+                            kubernetes.io/metadata.name: {{ .Values.observability.namespace }}
+            ports:
+                -   port: metrics
+    podSelector:
+        matchLabels:
+            app.kubernetes.io/instance: {{ .Release.Name }}
+            app.kubernetes.io/name: argocd-server
+    policyTypes:
+        -   Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    labels:
+        {{- include "liferay-platform-base-operators.labels" . | nindent 8 }}
+    name: default-deny-ingress
+    namespace: {{ .Release.Namespace }}
+spec:
+    podSelector: {}
+    policyTypes:
+        -   Ingress

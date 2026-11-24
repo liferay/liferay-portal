@@ -1,0 +1,72 @@
+{{- $upstreamConfig := index .Values "argo-cd" "configs" "cm" -}}
+{{- $upstreamDefaults := pick $upstreamConfig
+    "application.instanceLabelKey"
+    "resource.customizations.ignoreResourceUpdates.ConfigMap"
+    "resource.customizations.ignoreResourceUpdates.Endpoints"
+    "resource.customizations.ignoreResourceUpdates.all"
+    "resource.customizations.ignoreResourceUpdates.apps_ReplicaSet"
+    "resource.customizations.ignoreResourceUpdates.argoproj.io_Application"
+    "resource.customizations.ignoreResourceUpdates.argoproj.io_Rollout"
+    "resource.customizations.ignoreResourceUpdates.autoscaling_HorizontalPodAutoscaler"
+    "resource.customizations.ignoreResourceUpdates.discovery.k8s.io_EndpointSlice"
+    "timeout.hard.reconciliation"
+    "timeout.reconciliation"
+    "timeout.reconciliation.jitter"
+-}}
+apiVersion: v1
+data:
+    {{- toYaml $upstreamDefaults | nindent 4 }}
+    admin.enabled: {{ .Values.argocd.adminLoginEnabled | quote }}
+    {{- if .Values.argocd.sso.enabled }}
+    dex.config: |-
+        connectors:
+            -   config:
+                    caData: $customer-idp-saml:caData
+                    emailAttr: email
+                    entityIssuer: $customer-idp-saml:entityIssuer
+                    groupsAttr: groups
+                    redirectURI: $customer-idp-saml:redirectURI
+                    ssoURL: $customer-idp-saml:ssoURL
+                    usernameAttr: name
+                id: customer-idp
+                name: SAML
+                type: saml
+    {{- end }}
+    helm.valuesFileSchemes: cxdescriptor, http, https
+    kustomize.buildOptions: --enable-helm
+    resource.customizations.health.argoproj.io_Application: |-
+        {{- .Files.Get "argocd/health/argoproj.io_Application.lua" | nindent 8 }}
+    resource.customizations.health.cx.liferay.com_ClientExtension: |-
+        {{- .Files.Get "argocd/health/cx.liferay.com_ClientExtension.lua" | nindent 8 }}
+    resource.customizations.health.liferay.com_LiferayInfrastructure: |-
+        {{- .Files.Get "argocd/health/liferay.com_LiferayInfrastructure.lua" | nindent 8 }}
+    resource.customizations.ignoreDifferences.all: |-
+        managedFieldsManagers:
+            -   admissionsenforcer
+            -   apiextensions.crossplane.io/composite
+            -   crossplane
+            -   kube-controller-manager
+    resource.customizations.ignoreDifferences.liferay.com_LiferayInfrastructure: |-
+        managedFieldsManagers:
+            -   liferay-backup-restore
+    resource.exclusions: |-
+        {{- index $upstreamConfig "resource.exclusions" | trim | nindent 8 }}
+        -   apiGroups:
+                -   "*"
+            kinds:
+                -   ProviderConfigUsage
+        -   apiGroups:
+                -   apiextensions.crossplane.io
+            kinds:
+                -   ManagedResourceDefinition
+    {{- with .Values.argocd.url }}
+    url: {{ . | quote }}
+    {{- end }}
+kind: ConfigMap
+metadata:
+    labels:
+        {{- include "liferay-platform-base-operators.labels" . | nindent 8 }}
+        app.kubernetes.io/name: argocd-cm
+        app.kubernetes.io/part-of: argocd
+    name: argocd-cm
+    namespace: {{ .Release.Namespace }}

@@ -1,0 +1,15 @@
+apiVersion: v2
+appVersion: latest
+dependencies:
+    -   name: argo-cd
+        repository: https://argoproj.github.io/argo-helm
+        version: 10.1.3
+    -   name: external-secrets
+        repository: https://charts.external-secrets.io
+        version: 2.14.0
+description:
+    Liferay is an all-in-one DXP, LCAP, and Commerce platform. This chart installs Argo CD and External Secrets, which the bootstrap needs before the Liferay platform root application.
+icon: https://www-cdn.liferay.com/documents/d/guest/liferay-logo
+name: liferay-platform-base-operators
+type: application
+version: 0.1.0

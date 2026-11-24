@@ -1,0 +1,15 @@
+apiVersion: v1
+{{- if .Values.argocd.sso.enabled }}
+data:
+    policy.csv: |-
+        {{- .Files.Get "argocd/policy.csv" | nindent 8 }}
+    policy.default: role:liferay-guest
+{{- end }}
+kind: ConfigMap
+metadata:
+    labels:
+        {{- include "liferay-platform-base-operators.labels" . | nindent 8 }}
+        app.kubernetes.io/name: argocd-rbac-cm
+        app.kubernetes.io/part-of: argocd
+    name: argocd-rbac-cm
+    namespace: {{ .Release.Namespace }}
