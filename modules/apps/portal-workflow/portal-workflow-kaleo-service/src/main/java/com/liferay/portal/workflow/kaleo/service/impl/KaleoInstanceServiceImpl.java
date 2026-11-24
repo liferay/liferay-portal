@@ -5,22 +5,31 @@
 
 package com.liferay.portal.workflow.kaleo.service.impl;
 
+import com.liferay.asset.kernel.model.AssetRenderer;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.kernel.workflow.WorkflowHandler;
+import com.liferay.portal.kernel.workflow.WorkflowHandlerRegistryUtil;
 import com.liferay.portal.workflow.constants.WorkflowActionKeys;
 import com.liferay.portal.workflow.constants.WorkflowDefinitionConstants;
 import com.liferay.portal.workflow.kaleo.model.KaleoDefinition;
 import com.liferay.portal.workflow.kaleo.model.KaleoInstance;
+import com.liferay.portal.workflow.kaleo.runtime.util.WorkflowContextUtil;
 import com.liferay.portal.workflow.kaleo.service.base.KaleoInstanceServiceBaseImpl;
 import com.liferay.portal.workflow.kaleo.service.persistence.KaleoDefinitionPersistence;
 
 import java.io.Serializable;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -46,6 +55,8 @@ public class KaleoInstanceServiceImpl extends KaleoInstanceServiceBaseImpl {
 			ServiceContext serviceContext, boolean waitForCompletion)
 		throws PortalException {
 
+		PermissionChecker permissionChecker = getPermissionChecker();
+
 		KaleoDefinition kaleoDefinition = _kaleoDefinitionPersistence.findByC_N(
 			serviceContext.getCompanyId(), kaleoDefinitionName);
 
@@ -54,16 +65,50 @@ public class KaleoInstanceServiceImpl extends KaleoInstanceServiceBaseImpl {
 				WorkflowDefinitionConstants.SCOPE_AI)) {
 
 			_portletResourcePermission.check(
-				getPermissionChecker(), kaleoDefinition.getGroupId(),
+				permissionChecker, kaleoDefinition.getGroupId(),
 				ActionKeys.ADD_INSTANCE);
 			_portletResourcePermission.check(
-				getPermissionChecker(), serviceContext.getScopeGroupId(),
+				permissionChecker, serviceContext.getScopeGroupId(),
 				ActionKeys.ADD_INSTANCE);
 		}
 		else {
 			_portletResourcePermission.check(
-				getPermissionChecker(), serviceContext.getScopeGroupId(),
+				permissionChecker, serviceContext.getScopeGroupId(),
 				WorkflowActionKeys.START_WORKFLOW_INSTANCE);
+		}
+
+		String className = GetterUtil.getString(
+			workflowContext.get(WorkflowConstants.CONTEXT_ENTRY_CLASS_NAME));
+
+		WorkflowHandler<?> workflowHandler =
+			WorkflowHandlerRegistryUtil.getWorkflowHandler(className);
+
+		if ((workflowHandler != null) && !permissionChecker.isOmniadmin()) {
+			long classPK = GetterUtil.getLong(
+				workflowContext.get(WorkflowConstants.CONTEXT_ENTRY_CLASS_PK));
+
+			AssetRenderer<?> assetRenderer = workflowHandler.getAssetRenderer(
+				classPK);
+
+			if ((assetRenderer == null) ||
+				!assetRenderer.hasEditPermission(permissionChecker)) {
+
+				throw new PrincipalException.MustHavePermission(
+					permissionChecker, className, classPK, ActionKeys.UPDATE);
+			}
+
+			if (assetRenderer.getGroupId() !=
+					serviceContext.getScopeGroupId()) {
+
+				throw new PrincipalException(
+					StringBundler.concat(
+						className, " with primary key ", classPK,
+						" is not in group ", serviceContext.getScopeGroupId()));
+			}
+
+			workflowContext.put(
+				WorkflowConstants.CONTEXT_USER_ID,
+				String.valueOf(permissionChecker.getUserId()));
 		}
 
 		return kaleoInstanceLocalService.addKaleoInstance(
@@ -102,9 +147,38 @@ public class KaleoInstanceServiceImpl extends KaleoInstanceServiceBaseImpl {
 		_kaleoInstanceModelResourcePermission.check(
 			getPermissionChecker(), kaleoInstanceId, ActionKeys.UPDATE);
 
+		if (workflowContext == null) {
+			workflowContext = new HashMap<>();
+		}
+
+		KaleoInstance kaleoInstance = kaleoInstancePersistence.findByPrimaryKey(
+			kaleoInstanceId);
+
+		Map<String, Serializable> storedWorkflowContext =
+			WorkflowContextUtil.convert(kaleoInstance.getWorkflowContext());
+
+		for (String key : _READ_ONLY_WORKFLOW_CONTEXT_KEYS) {
+			Serializable value = storedWorkflowContext.get(key);
+
+			if (value != null) {
+				workflowContext.putIfAbsent(key, value);
+			}
+
+			if (!Objects.equals(workflowContext.get(key), value)) {
+				throw new PrincipalException(
+					"Unable to update workflow context key " + key);
+			}
+		}
+
 		return kaleoInstanceLocalService.updateKaleoInstance(
 			kaleoInstanceId, workflowContext);
 	}
+
+	private static final String[] _READ_ONLY_WORKFLOW_CONTEXT_KEYS = {
+		WorkflowConstants.CONTEXT_ENTRY_CLASS_NAME,
+		WorkflowConstants.CONTEXT_ENTRY_CLASS_PK,
+		WorkflowConstants.CONTEXT_USER_ID
+	};
 
 	@Reference
 	private KaleoDefinitionPersistence _kaleoDefinitionPersistence;
