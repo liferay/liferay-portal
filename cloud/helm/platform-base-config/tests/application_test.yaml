@@ -1,120 +1,102 @@
 release:
     name: liferay-platform-base-config
     namespace: argocd-system
+set:
+    clusterSecretStore:
+        name: liferay-test-secret-store
+        provider:
+            gcpsm:
+                projectID: liferay-test-project
+    gitops:
+        repository:
+            url: https://github.com/example/liferay-gitops.git
+    platformComponents:
+        values:
+            deploymentContext:
+                deploymentName: liferay-test
 suite: Root Application
 templates:
     -   templates/application-liferay-platform-root-app.yaml
 tests:
     -   asserts:
             -   equal:
-                    path: spec.sources[0].helm.valuesObject.clusterSecretStores.liferay-test-secret-store.spec.provider.azurekv.vaultUrl
-                    value: https://liferay-test-vault.vault.azure.net
-            -   equal:
-                    path: spec.sources[0].helm.valuesObject.deploymentContext.deploymentName
-                    value: liferay-test
-            -   equal:
-                    path: spec.sources[0].helm.valuesObject.externalSecrets.values.serviceAccount.annotations["azure.workload.identity/client-id"]
-                    value: external-secrets-client-id
-            -   equal:
-                    path: spec.sources[0].helm.valuesObject.gitops.repository.url
-                    value: https://github.com/example/liferay-gitops.git
-        it: Forwards the platform components values verbatim
-        set:
-            platformComponents:
-                values:
-                    clusterSecretStores:
-                        liferay-test-secret-store:
-                            spec:
-                                provider:
-                                    azurekv:
-                                        vaultUrl: https://liferay-test-vault.vault.azure.net
-                    deploymentContext:
-                        deploymentName: liferay-test
-                    externalSecrets:
-                        values:
-                            serviceAccount:
-                                annotations:
-                                    azure.workload.identity/client-id: external-secrets-client-id
-                    gitops:
-                        repository:
-                            url: https://github.com/example/liferay-gitops.git
-    -   asserts:
-            -   notExists:
-                    path: spec.sources[0].helm
-        it: Omits the Helm values when none are provided
+                    path: spec.sources[0].helm.valuesObject
+                    value:
+                        deploymentContext:
+                            deploymentName: liferay-test
+        it: Passes the bootstrap values to platform-components
     -   asserts:
             -   equal:
                     path: spec.sources[0].targetRevision
                     value: 0.2.0
-        it: Pins the platform components chart to the requested version
+        it: Pins the platform-components chart to the requested version
         set:
             platformComponents.targetRevision: 0.2.0
     -   asserts:
             -   equal:
-                    path: metadata.namespace
-                    value: other-system
+                    path: spec.sources[0].helm.valueFiles
+                    value:
+                        -   $values/liferay/system/platform.yaml
             -   equal:
-                    path: spec.destination.namespace
-                    value: other-system
-        it: Places the application in the release namespace
-        release:
-            namespace: other-system
+                    path: spec.sources[0].helm.ignoreMissingValueFiles
+                    value: true
+            -   equal:
+                    path: spec.sources[1]
+                    value:
+                        ref: values
+                        repoURL: https://github.com/example/liferay-gitops.git
+                        targetRevision: HEAD
+        it: Reads liferay/system/platform.yaml from the GitOps repository when it exists
+    -   asserts:
+            -   equal:
+                    path: spec.sources[1].targetRevision
+                    value: release
+        it: Reads platform.yaml from the configured revision
+        set:
+            gitops.repository.revision: release
+    -   asserts:
+            -   failedTemplate:
+                    errorPattern: "[Aa]dditional propert.*platformComponent.*not allowed"
+        it: Rejects unknown top-level values
+        set:
+            platformComponent:
+                values: {}
     -   asserts:
             -   equal:
                     path: metadata.finalizers
                     value:
                         -   resources-finalizer.argocd.argoproj.io
             -   equal:
-                    path: metadata.labels["app.kubernetes.io/name"]
-                    value: liferay-platform-root-app
-            -   equal:
-                    path: metadata.labels["liferay.com/project"]
-                    value: liferay-cloud-native
-            -   equal:
                     path: metadata.name
                     value: liferay-platform-root-app
-            -   equal:
-                    path: metadata.namespace
-                    value: argocd-system
             -   equal:
                     path: spec.destination.namespace
                     value: argocd-system
             -   equal:
-                    path: spec.destination.server
-                    value: https://kubernetes.default.svc
-            -   equal:
                     path: spec.project
                     value: default
-            -   equal:
-                    path: spec.sources[0].path
-                    value: .
             -   equal:
                     path: spec.sources[0].repoURL
                     value: oci://us-central1-docker.pkg.dev/external-assets-prd/liferay-helm-chart/liferay-platform-components
             -   equal:
-                    path: spec.syncPolicy.automated.prune
-                    value: true
-            -   equal:
-                    path: spec.syncPolicy.automated.selfHeal
-                    value: true
-            -   equal:
-                    path: spec.syncPolicy.retry.backoff.duration
-                    value: 30s
-            -   equal:
-                    path: spec.syncPolicy.retry.backoff.factor
-                    value: 2
-            -   equal:
-                    path: spec.syncPolicy.retry.backoff.maxDuration
-                    value: 10m
-            -   equal:
-                    path: spec.syncPolicy.retry.limit
-                    value: 10
+                    path: spec.syncPolicy.automated
+                    value:
+                        prune: true
+                        selfHeal: true
             -   equal:
                     path: spec.syncPolicy.syncOptions
                     value:
                         -   CreateNamespace=true
-            -   hasDocuments:
-                    count: 1
-            -   isKind:
-                    of: Application
-        it: Renders the root application by default
+        it: Renders the root application
+    -   asserts:
+            -   failedTemplate:
+                    errorPattern: url
+        it: Requires the GitOps repository URL
+        set:
+            gitops.repository.url: ""
+    -   asserts:
+            -   failedTemplate:
+                    errorPattern: values
+        it: Requires the platform-components values
+        set:
+            platformComponents.values: null

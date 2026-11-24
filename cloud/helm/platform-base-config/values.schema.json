@@ -1,0 +1,145 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"additionalProperties": false,
+	"properties": {
+		"argocd": {
+			"additionalProperties": false,
+			"properties": {
+				"sso": {
+					"additionalProperties": false,
+					"properties": {
+						"credentialsSecretKey": {
+							"description": "Cloud store key holding the SAML settings of the Argo CD single sign on. Leave empty to disable it.",
+							"type": "string"
+						}
+					},
+					"type": "object"
+				}
+			},
+			"type": "object"
+		},
+		"clusterSecretStore": {
+			"additionalProperties": false,
+			"description": "ESO cluster store every Liferay credential is read from.",
+			"properties": {
+				"name": {
+					"description": "Store name.",
+					"minLength": 1,
+					"type": "string"
+				},
+				"provider": {
+					"description": "ESO provider block of the store.",
+					"minProperties": 1,
+					"type": "object"
+				}
+			},
+			"required": [
+				"name",
+				"provider"
+			],
+			"type": "object"
+		},
+		"gitops": {
+			"additionalProperties": false,
+			"properties": {
+				"repository": {
+					"additionalProperties": false,
+					"description": "GitOps repository Argo CD reads, including liferay/system/platform.yaml.",
+					"properties": {
+						"credentialsSecretName": {
+							"description": "Name of the credential in the cloud store.",
+							"type": "string"
+						},
+						"githubAppIdProperty": {
+							"description": "Property holding the GitHub App ID.",
+							"type": "string"
+						},
+						"githubAppInstallationIdProperty": {
+							"description": "Property holding the GitHub App installation ID.",
+							"type": "string"
+						},
+						"githubAppPrivateKeyProperty": {
+							"description": "Property holding the GitHub App private key.",
+							"type": "string"
+						},
+						"method": {
+							"description": "How Argo CD authenticates to the repository.",
+							"enum": [
+								"github_app",
+								"https",
+								"ssh"
+							],
+							"type": "string"
+						},
+						"revision": {
+							"description": "Branch, tag or commit to read liferay/system/platform.yaml from.",
+							"minLength": 1,
+							"type": "string"
+						},
+						"sshPrivateKeyProperty": {
+							"description": "Property holding the SSH private key.",
+							"type": "string"
+						},
+						"tokenProperty": {
+							"description": "Property holding the HTTPS access token.",
+							"type": "string"
+						},
+						"url": {
+							"description": "GitOps repository URL.",
+							"minLength": 1,
+							"type": "string"
+						},
+						"usernameProperty": {
+							"description": "Property holding the HTTPS user name.",
+							"type": "string"
+						}
+					},
+					"required": [
+						"credentialsSecretName",
+						"method",
+						"revision",
+						"url"
+					],
+					"type": "object"
+				}
+			},
+			"required": [
+				"repository"
+			],
+			"type": "object"
+		},
+		"platformComponents": {
+			"additionalProperties": false,
+			"description": "The platform-components chart the root application installs.",
+			"properties": {
+				"repoURL": {
+					"description": "OCI repository of the platform-components chart.",
+					"minLength": 1,
+					"type": "string"
+				},
+				"targetRevision": {
+					"description": "Version of the platform-components chart.",
+					"minLength": 1,
+					"type": "string"
+				},
+				"values": {
+					"description": "Values the bootstrap sets on the platform-components chart. They take precedence over liferay/system/platform.yaml, and the platform-components chart validates them.",
+					"minProperties": 1,
+					"type": "object"
+				}
+			},
+			"required": [
+				"repoURL",
+				"targetRevision",
+				"values"
+			],
+			"type": "object"
+		}
+	},
+	"required": [
+		"clusterSecretStore",
+		"gitops",
+		"platformComponents"
+	],
+	"type": "object"
+}

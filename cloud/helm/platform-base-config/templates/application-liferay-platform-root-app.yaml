@@ -4,8 +4,8 @@ metadata:
     finalizers:
         -   resources-finalizer.argocd.argoproj.io
     labels:
+        {{- include "liferay-platform-base-config.labels" . | nindent 8 }}
         app.kubernetes.io/name: liferay-platform-root-app
-        liferay.com/project: liferay-cloud-native
     name: liferay-platform-root-app
     namespace: {{ .Release.Namespace }}
 spec:
@@ -14,14 +14,18 @@ spec:
         server: https://kubernetes.default.svc
     project: default
     sources:
-        -   {{- with .Values.platformComponents.values }}
-            helm:
+        -   helm:
+                ignoreMissingValueFiles: true
+                valueFiles:
+                    -   $values/liferay/system/platform.yaml
                 valuesObject:
-                    {{- toYaml . | nindent 20 }}
-            {{- end }}
+                    {{- toYaml .Values.platformComponents.values | nindent 20 }}
             path: .
             repoURL: {{ .Values.platformComponents.repoURL }}
             targetRevision: {{ .Values.platformComponents.targetRevision | quote }}
+        -   ref: values
+            repoURL: {{ .Values.gitops.repository.url }}
+            targetRevision: {{ .Values.gitops.repository.revision | quote }}
     syncPolicy:
         automated:
             prune: true

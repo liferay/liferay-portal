@@ -1,0 +1,12 @@
+clusterSecretStore:
+    name: liferay-test-secret-store
+    provider:
+        gcpsm:
+            projectID: liferay-test-project
+gitops:
+    repository:
+        url: https://github.com/example/liferay-gitops.git
+platformComponents:
+    values:
+        deploymentContext:
+            deploymentName: liferay-test

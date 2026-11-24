@@ -1,7 +1,7 @@
 apiVersion: v2
 appVersion: latest
 description:
-    Liferay is an all-in-one DXP, LCAP, and Commerce platform. This chart delivers the ArgoCD root application that manages the Liferay platform components.
+    Liferay is an all-in-one DXP, LCAP, and Commerce platform. This chart creates the cluster secret store, the Argo CD repository and SSO secrets, and the root application of the Liferay platform.
 icon: https://www-cdn.liferay.com/documents/d/guest/liferay-logo
 name: liferay-platform-base-config
 type: application

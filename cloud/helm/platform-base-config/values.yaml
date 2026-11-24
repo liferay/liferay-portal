@@ -1,3 +1,21 @@
+argocd:
+    sso:
+        credentialsSecretKey: ""
+clusterSecretStore:
+    name: ""
+    provider: {}
+gitops:
+    repository:
+        credentialsSecretName: liferay-credentials-gitops
+        githubAppIdProperty: github_app_id
+        githubAppInstallationIdProperty: github_app_installation_id
+        githubAppPrivateKeyProperty: github_app_private_key
+        method: https
+        revision: HEAD
+        sshPrivateKeyProperty: git_ssh_private_key
+        tokenProperty: git_access_token
+        url: ""
+        usernameProperty: git_machine_user_id
 platformComponents:
     repoURL: oci://us-central1-docker.pkg.dev/external-assets-prd/liferay-helm-chart/liferay-platform-components
     targetRevision: 0.4.0
