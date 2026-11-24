@@ -32,7 +32,6 @@ import com.liferay.portal.kernel.search.IndexSearcher;
 import com.liferay.portal.kernel.search.IndexWriter;
 import com.liferay.portal.kernel.search.SearchEngine;
 import com.liferay.portal.kernel.search.SearchException;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -68,8 +67,8 @@ import jakarta.json.JsonValue;
 
 import java.io.IOException;
 
-import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -327,8 +326,7 @@ public class ElasticsearchSearchEngine
 	@Activate
 	protected void activate() {
 		_indexFactory = new IndexFactory(
-			_companyIndexHelper, _companyLocalService,
-			_elasticsearchConfigurationWrapper,
+			_companyIndexHelper, _elasticsearchConfigurationWrapper,
 			_elasticsearchConnectionManager);
 
 		_elasticsearchConfigurationWrapper.register(this);
@@ -517,7 +515,7 @@ public class ElasticsearchSearchEngine
 	}
 
 	private Collection<Long> _getIndexedCompanyIds() {
-		Collection<Long> companyIds = new ArrayList<>();
+		Collection<Long> companyIds = new HashSet<>();
 
 		String firstIndexName = _indexNameBuilder.getIndexName(
 			CompanyConstants.SYSTEM);
@@ -531,7 +529,8 @@ public class ElasticsearchSearchEngine
 
 		for (String indexName : getIndexIndexResponse.getIndexNames()) {
 			long companyId = GetterUtil.getLong(
-				StringUtil.removeSubstring(indexName, prefix));
+				StringUtil.extractLeadingDigits(
+					StringUtil.removeSubstring(indexName, prefix)));
 
 			if (companyId == 0) {
 				continue;
@@ -672,9 +671,6 @@ public class ElasticsearchSearchEngine
 
 	@Reference
 	private CompanyIndexHelper _companyIndexHelper;
-
-	@Reference
-	private CompanyLocalService _companyLocalService;
 
 	@Reference
 	private ElasticsearchConfigurationWrapper

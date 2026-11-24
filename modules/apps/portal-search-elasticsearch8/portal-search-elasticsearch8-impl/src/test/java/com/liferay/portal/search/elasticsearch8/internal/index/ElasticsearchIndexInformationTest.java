@@ -76,7 +76,7 @@ public class ElasticsearchIndexInformationTest {
 	}
 
 	@After
-	public void tearDown() {
+	public void tearDown() throws Exception {
 		_indexFactoryFixture.deleteIndices();
 
 		_indexFactoryFixture.tearDown();

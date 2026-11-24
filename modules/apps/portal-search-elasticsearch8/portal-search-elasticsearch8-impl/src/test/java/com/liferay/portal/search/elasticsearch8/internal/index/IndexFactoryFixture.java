@@ -67,7 +67,7 @@ public class IndexFactoryFixture {
 			RandomTestUtil.randomLong(), elasticsearchClient.indices());
 	}
 
-	public void deleteIndices() {
+	public void deleteIndices() throws Exception {
 		IndexFactory indexFactory = getIndexFactory();
 
 		ElasticsearchClient elasticsearchClient =
@@ -116,8 +116,7 @@ public class IndexFactoryFixture {
 		}
 
 		_indexFactory = new IndexFactory(
-			getCompanyIndexHelper(), Mockito.mock(CompanyLocalService.class),
-			createElasticsearchConfigurationWrapper(),
+			getCompanyIndexHelper(), createElasticsearchConfigurationWrapper(),
 			_elasticsearchConnectionManager);
 
 		return _indexFactory;

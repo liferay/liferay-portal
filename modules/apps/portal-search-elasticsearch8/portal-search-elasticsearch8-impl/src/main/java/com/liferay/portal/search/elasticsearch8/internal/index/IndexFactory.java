@@ -11,16 +11,14 @@ import co.elastic.clients.elasticsearch.indices.ElasticsearchIndicesClient;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.CompanyConstants;
-import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.elasticsearch8.internal.configuration.ElasticsearchConfigurationObserver;
 import com.liferay.portal.search.elasticsearch8.internal.configuration.ElasticsearchConfigurationWrapper;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchConnectionManager;
 import com.liferay.portal.search.elasticsearch8.internal.index.util.IndexFactoryCompanyIdRegistryUtil;
 
 import java.io.Closeable;
+import java.io.IOException;
 
 /**
  * @author Michael C. Han
@@ -30,12 +28,10 @@ public class IndexFactory
 
 	public IndexFactory(
 		CompanyIndexHelper companyIndexHelper,
-		CompanyLocalService companyLocalService,
 		ElasticsearchConfigurationWrapper elasticsearchConfigurationWrapper,
 		ElasticsearchConnectionManager elasticsearchConnectionManager) {
 
 		_companyIndexHelper = companyIndexHelper;
-		_companyLocalService = companyLocalService;
 		_elasticsearchConfigurationWrapper = elasticsearchConfigurationWrapper;
 		_elasticsearchConnectionManager = elasticsearchConnectionManager;
 
@@ -58,21 +54,14 @@ public class IndexFactory
 	}
 
 	public boolean deleteIndex(
-		long companyId, ElasticsearchIndicesClient elasticsearchIndicesClient) {
+			long companyId,
+			ElasticsearchIndicesClient elasticsearchIndicesClient)
+		throws IOException {
 
-		String indexName = _companyIndexHelper.getIndexName(companyId);
+		String indexName = _companyIndexHelper.fetchIndexName(
+			companyId, elasticsearchIndicesClient);
 
-		Company company = _companyLocalService.fetchCompany(companyId);
-
-		if ((company != null) &&
-			!Validator.isBlank(company.getIndexNameCurrent())) {
-
-			indexName = company.getIndexNameCurrent();
-		}
-
-		if (!_companyIndexHelper.hasIndex(
-				elasticsearchIndicesClient, indexName)) {
-
+		if (indexName == null) {
 			return false;
 		}
 
@@ -151,7 +140,6 @@ public class IndexFactory
 	private static final Log _log = LogFactoryUtil.getLog(IndexFactory.class);
 
 	private final CompanyIndexHelper _companyIndexHelper;
-	private final CompanyLocalService _companyLocalService;
 	private final ElasticsearchConfigurationWrapper
 		_elasticsearchConfigurationWrapper;
 	private final ElasticsearchConnectionManager

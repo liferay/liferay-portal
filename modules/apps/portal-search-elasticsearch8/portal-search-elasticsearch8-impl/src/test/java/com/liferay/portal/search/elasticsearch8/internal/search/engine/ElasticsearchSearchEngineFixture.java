@@ -9,7 +9,6 @@ import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.search.SearchEngine;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConfiguration;
@@ -224,8 +223,8 @@ public class ElasticsearchSearchEngineFixture implements SearchEngineFixture {
 			SystemBundleUtil.getBundleContext());
 
 		_indexFactory = new IndexFactory(
-			_companyIndexHelper, Mockito.mock(CompanyLocalService.class),
-			elasticsearchConfigurationWrapper, elasticsearchConnectionManager);
+			_companyIndexHelper, elasticsearchConfigurationWrapper,
+			elasticsearchConnectionManager);
 
 		return _indexFactory;
 	}

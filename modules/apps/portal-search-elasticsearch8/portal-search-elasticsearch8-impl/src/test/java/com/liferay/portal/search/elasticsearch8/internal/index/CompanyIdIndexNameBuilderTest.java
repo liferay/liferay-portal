@@ -14,7 +14,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -213,8 +212,7 @@ public class CompanyIdIndexNameBuilderTest {
 			SystemBundleUtil.getBundleContext());
 
 		_indexFactory = new IndexFactory(
-			_companyIndexHelper, Mockito.mock(CompanyLocalService.class),
-			createElasticsearchConfigurationWrapper(),
+			_companyIndexHelper, createElasticsearchConfigurationWrapper(),
 			createElasticsearchConnectionManager());
 
 		ElasticsearchClient elasticsearchClient =
