@@ -10,15 +10,19 @@ import com.liferay.object.exception.NoSuchObjectRelationshipException;
 import com.liferay.object.exception.ObjectRelationshipReverseException;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectRelationship;
+import com.liferay.object.model.ObjectRelationshipTable;
 import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
 import com.liferay.object.service.ObjectRelationshipLocalServiceUtil;
 import com.liferay.object.system.JaxRsApplicationDescriptor;
 import com.liferay.object.system.SystemObjectDefinitionManager;
 import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
+import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.SetUtil;
@@ -37,6 +41,24 @@ public class ObjectRelationshipUtil {
 
 	public static Set<String> getDefaultObjectRelationshipTypes() {
 		return _defaultObjectRelationshipTypes;
+	}
+
+	public static int getMaxPriority(long objectDefinitionId1) {
+		List<Integer> priorities = ObjectRelationshipLocalServiceUtil.dslQuery(
+			DSLQueryFactoryUtil.select(
+				DSLFunctionFactoryUtil.max(
+					ObjectRelationshipTable.INSTANCE.priority
+				).as(
+					"maxPriority"
+				)
+			).from(
+				ObjectRelationshipTable.INSTANCE
+			).where(
+				ObjectRelationshipTable.INSTANCE.objectDefinitionId1.eq(
+					objectDefinitionId1)
+			));
+
+		return GetterUtil.getInteger(priorities.get(0));
 	}
 
 	public static String getNotificationTermNamePrefix(
