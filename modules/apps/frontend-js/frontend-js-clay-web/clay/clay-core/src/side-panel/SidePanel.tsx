@@ -267,6 +267,12 @@ export function SidePanel({
 		return () => clearTimeout(timer);
 	}, [isContentPushed]);
 
+	const shouldPushContentRef = useRef(shouldPushContent);
+
+	useLayoutEffect(() => {
+		shouldPushContentRef.current = shouldPushContent;
+	}, [shouldPushContent]);
+
 	useEffect(() => {
 		if (open) {
 
@@ -279,7 +285,23 @@ export function SidePanel({
 				null;
 
 			return () => {
+				const slideout = slideoutRef.current;
+
+				if (!slideout || shouldPushContentRef.current) {
+					element?.focus();
+
+					return;
+				}
+
+				if (!slideout.contains(document.activeElement)) {
+					return;
+				}
+
 				element?.focus();
+
+				if (slideout.contains(document.activeElement)) {
+					triggerRef?.current?.focus();
+				}
 			};
 		}
 	}, [open]);
@@ -376,7 +398,7 @@ export function SidePanel({
 					onEntered={(_, isAppearing) => {
 						setShown(true);
 
-						if (!isAppearing) {
+						if (!isAppearing && shouldPushContent) {
 
 							// Move focus to sidepanel when opening but not if
 							// opened on first load.
