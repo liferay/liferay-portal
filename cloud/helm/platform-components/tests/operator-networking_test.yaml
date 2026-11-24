@@ -359,7 +359,7 @@ tests:
                     hostname: argocd.liferay.test
     -   asserts:
             -   failedTemplate:
-                    errorPattern: The value "clusterSecretStores" must define one store
+                    errorPattern: The value "clusterSecretStoreName" is required
         it: Rejects TLS without a cluster secret store name
         set:
             argocd:
@@ -405,8 +405,7 @@ tests:
                     tls:
                         externalSecretKey: liferay-certificates-workflows
                         secretName: workflows-certificate
-            clusterSecretStores:
-                liferay-test-secret-store: {}
+            clusterSecretStoreName: liferay-test-secret-store
     -   asserts:
             -   hasDocuments:
                     count: 10
@@ -504,8 +503,7 @@ tests:
                     hostname: argocd.liferay.test
                     tls:
                         externalSecretKey: liferay-certificates-argocd
-            clusterSecretStores:
-                liferay-secret-store: {}
+            clusterSecretStoreName: liferay-secret-store
     -   asserts:
             -   hasDocuments:
                     count: 7
@@ -540,8 +538,7 @@ tests:
                     hostname: workflows.liferay.test
                     tls:
                         externalSecretKey: liferay-certificates-workflows
-            clusterSecretStores:
-                liferay-test-secret-store: {}
+            clusterSecretStoreName: liferay-test-secret-store
     -   asserts:
             -   hasDocuments:
                     count: 7
@@ -620,8 +617,7 @@ tests:
                     hostname: argocd.liferay.test
                     tls:
                         externalSecretKey: liferay-certificates-argocd
-            clusterSecretStores:
-                liferay-test-secret-store: {}
+            clusterSecretStoreName: liferay-test-secret-store
             deploymentContext:
                 deploymentName: liferay-test
     -   asserts:

@@ -2,8 +2,7 @@ release:
     name: my-release
     namespace: argocd-system
 set:
-    clusterSecretStores:
-        liferay-test-secret-store: {}
+    clusterSecretStoreName: liferay-test-secret-store
     gitops.repository.url: https://git.example.com/gitops.git
 suite: ApplicationSets and AppProjects
 templates:
@@ -420,7 +419,7 @@ tests:
                     path: spec.destinations
                 template: templates/appproject-operator.yaml
             -   lengthEqual:
-                    count: 9
+                    count: 8
                     path: spec.destinations
                 template: templates/appproject-operator.yaml
         it: Permits KEDA's extra destination namespace
@@ -482,7 +481,6 @@ tests:
             dxpOperator.enabled: false
             eckOperator.enabled: false
             envoyGateway.enabled: false
-            externalSecrets.enabled: false
             infrastructure.enabled: false
             infrastructureProvider.enabled: false
             keda.enabled: false
@@ -643,7 +641,7 @@ tests:
                     path: spec.destinations
                 template: templates/appproject-operator.yaml
             -   lengthEqual:
-                    count: 9
+                    count: 8
                     path: spec.destinations
                 template: templates/appproject-operator.yaml
             -   equal:
@@ -663,8 +661,6 @@ tests:
                         -   oci://docker.io/envoyproxy/gateway-helm/**
                         -   oci://docker.io/envoyproxy/gateway-crds-helm
                         -   oci://docker.io/envoyproxy/gateway-crds-helm/**
-                        -   https://charts.external-secrets.io
-                        -   https://charts.external-secrets.io/**
                         -   https://kedacore.github.io/charts
                         -   https://kedacore.github.io/charts/**
                 template: templates/appproject-operator.yaml

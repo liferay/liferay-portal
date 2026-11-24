@@ -7,12 +7,7 @@ argocd:
     gateway:
         enabled: true
         hostname: argocd.liferay.render
-clusterSecretStores:
-    liferay-render-secret-store:
-        spec:
-            provider:
-                azurekv:
-                    vaultUrl: https://liferay-render.vault.azure.net
+clusterSecretStoreName: liferay-render-secret-store
 deploymentContext:
     deploymentName: liferay-render
 gitops:

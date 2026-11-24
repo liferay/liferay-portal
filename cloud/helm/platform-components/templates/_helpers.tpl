@@ -23,16 +23,7 @@ targetRevision: {{ .targetRevision | quote }}
 {{- end -}}
 
 {{- define "liferay-platform.clusterSecretStoreName" -}}
-{{- $clusterSecretStoreNames := list -}}
-{{- range $name, $clusterSecretStore := .Values.clusterSecretStores -}}
-{{- if or $clusterSecretStore.default (eq (len $.Values.clusterSecretStores) 1) -}}
-{{- $clusterSecretStoreNames = append $clusterSecretStoreNames $name -}}
-{{- end -}}
-{{- end -}}
-{{- if ne (len $clusterSecretStoreNames) 1 -}}
-{{- fail "The value \"clusterSecretStores\" must define one store, or mark exactly one store with \"default: true\"" -}}
-{{- end -}}
-{{- first $clusterSecretStoreNames -}}
+{{- required "The value \"clusterSecretStoreName\" is required" .Values.clusterSecretStoreName -}}
 {{- end -}}
 
 {{- define "liferay-platform.crossplaneDeploymentRuntimeConfigAnnotations" -}}
@@ -89,9 +80,6 @@ eckOperator:
         pod-security.kubernetes.io/enforce: restricted
 envoyGateway:
     name: envoy-gateway
-externalSecrets:
-    chart: external-secrets
-    name: external-secrets
 keda:
     chart: keda
     extraDestinationNamespaces:

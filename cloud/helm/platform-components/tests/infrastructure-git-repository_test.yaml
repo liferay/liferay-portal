@@ -2,8 +2,7 @@ release:
     name: my-release
     namespace: argocd-system
 set:
-    clusterSecretStores:
-        liferay-test-secret-store: {}
+    clusterSecretStoreName: liferay-test-secret-store
     gitops.repository.url: https://git.example.com/gitops.git
 suite: Infrastructure Git Repository
 templates:
@@ -135,7 +134,7 @@ tests:
                         value: https://github.com/example/liferay-gitops.git
                     path: spec.sources[0].helm.parameters
                 template: templates/application-observability.yaml
-            -   documentIndex: 1
+            -   documentIndex: 0
                 equal:
                     path: metadata.name
                     value: git-repo-infrastructure-credentials

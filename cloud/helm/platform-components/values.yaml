@@ -91,9 +91,6 @@ argocd:
         tls:
             externalSecretKey: ""
             secretName: ""
-    sso:
-        credentialsSecretKey: ""
-        enabled: false
 clientExtensions:
     repoURL: oci://us-central1-docker.pkg.dev/external-assets-prd/liferay-helm-chart/liferay-client-extension
     targetRevision: 0.2.0
@@ -107,7 +104,7 @@ clusterBootstrap:
         requests:
             cpu: 1m
             memory: 8Mi
-clusterSecretStores: {}
+clusterSecretStoreName: ""
 crossplane:
     clusterProviderConfig:
         enabled: true
@@ -273,33 +270,6 @@ envoyGateway:
             replicas: 2
         podDisruptionBudget:
             maxUnavailable: 1
-externalSecrets:
-    enabled: true
-    namespace: external-secrets-system
-    repoURL: https://charts.external-secrets.io
-    targetRevision: 2.14.0
-    values:
-        certController:
-            resources:
-                limits:
-                    memory: 512Mi
-                requests:
-                    cpu: 15m
-                    memory: 128Mi
-        installCRDs: true
-        resources:
-            limits:
-                memory: 512Mi
-            requests:
-                cpu: 15m
-                memory: 128Mi
-        webhook:
-            resources:
-                limits:
-                    memory: 256Mi
-                requests:
-                    cpu: 15m
-                    memory: 128Mi
 gateway:
     className: liferay-gateway-class
     envoyProxy:
@@ -335,18 +305,8 @@ gitops:
         projects: liferay/projects/*
         system: liferay/system
     repository:
-        credentialsSecretName: liferay-credentials-gitops
-        githubAppIdProperty: github_app_id
-        githubAppInstallationIdProperty: github_app_installation_id
-        githubAppPrivateKeyProperty: github_app_private_key
-        internalSecretName: git-repo-gitops-credentials
-        method: https
-        registerCredentials: true
         revision: HEAD
-        sshPrivateKeyProperty: git_ssh_private_key
-        tokenProperty: git_access_token
         url: ""
-        usernameProperty: git_machine_user_id
 infrastructure:
     enabled: true
     parameters: []
