@@ -37,10 +37,6 @@
 				"registry": "us-central1-docker.pkg.dev/external-assets-prd/liferay-helm-chart",
 				"version": "0.3.0"
 			},
-			"liferay-platform-base-config": {
-				"registry": "us-central1-docker.pkg.dev/external-assets-prd/liferay-helm-chart",
-				"version": "0.4.0"
-			},
 			"liferay-platform-components": {
 				"registry": "us-central1-docker.pkg.dev/external-assets-prd/liferay-helm-chart",
 				"version": "0.4.0"

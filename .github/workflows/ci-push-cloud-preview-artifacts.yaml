@@ -68,8 +68,6 @@ jobs:
                         working_directory: ./cloud/helm/gcp-infrastructure-provider
                     -   chart_name: liferay-infrastructure
                         working_directory: ./cloud/helm/infrastructure
-                    -   chart_name: liferay-platform-base-config
-                        working_directory: ./cloud/helm/platform-base-config
                     -   chart_name: liferay-platform-components
                         working_directory: ./cloud/helm/platform-components
                     -   chart_name: observability
