@@ -95,72 +95,24 @@ public class XMLWorkflowModelParser implements WorkflowModelParser {
 		}
 
 		try {
-			Document document = SAXReaderUtil.read(
-				WorkflowDefinitionContentUtil.toXML(
-					StringUtil.read(inputStream)),
-				_validate);
+			return _parse(companyId, StringUtil.read(inputStream));
+		}
+		catch (Exception exception) {
+			throw new WorkflowDefinitionFileException(
+				"Unable to parse definition", exception);
+		}
+	}
 
-			for (Element element :
-					TransformUtil.transform(
-						document.selectNodes("//*[local-name()='role']"),
-						node -> (Element)node)) {
+	@Override
+	public Definition parse(long companyId, String content)
+		throws WorkflowException {
 
-				if (Validator.isNotNull(
-						element.elementTextTrim(
-							"role-external-reference-code"))) {
+		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPD-49856")) {
+			return parse(content);
+		}
 
-					continue;
-				}
-
-				long roleId = GetterUtil.getLong(
-					element.elementTextTrim("role-id"));
-
-				Role role = _roleLocalService.fetchRole(roleId);
-
-				if ((role == null) || (role.getCompanyId() != companyId)) {
-					continue;
-				}
-
-				element.clearContent();
-
-				_addTextElement(
-					element, "role-external-reference-code",
-					role.getExternalReferenceCode());
-				_addTextElement(element, "role-type", role.getTypeLabel());
-
-				_addTextElement(element, "role-id", String.valueOf(roleId));
-			}
-
-			for (Element element :
-					TransformUtil.transform(
-						document.selectNodes("//*[local-name()='user']"),
-						node -> (Element)node)) {
-
-				if (Validator.isNotNull(
-						element.elementTextTrim(
-							"user-external-reference-code"))) {
-
-					continue;
-				}
-
-				long userId = GetterUtil.getLong(
-					element.elementTextTrim("user-id"));
-
-				User user = _userLocalService.fetchUser(userId);
-
-				if ((user == null) || (user.getCompanyId() != companyId)) {
-					continue;
-				}
-
-				element.clearContent();
-
-				_addTextElement(
-					element, "user-external-reference-code",
-					user.getExternalReferenceCode());
-				_addTextElement(element, "user-id", String.valueOf(userId));
-			}
-
-			return _parse(document);
+		try {
+			return _parse(companyId, content);
 		}
 		catch (Exception exception) {
 			throw new WorkflowDefinitionFileException(
@@ -325,6 +277,71 @@ public class XMLWorkflowModelParser implements WorkflowModelParser {
 			serviceElements, stateElements, taskElements);
 
 		return definition;
+	}
+
+	private Definition _parse(long companyId, String content) throws Exception {
+		Document document = SAXReaderUtil.read(
+			WorkflowDefinitionContentUtil.toXML(content), _validate);
+
+		for (Element element :
+				TransformUtil.transform(
+					document.selectNodes("//*[local-name()='role']"),
+					node -> (Element)node)) {
+
+			if (Validator.isNotNull(
+					element.elementTextTrim("role-external-reference-code"))) {
+
+				continue;
+			}
+
+			long roleId = GetterUtil.getLong(
+				element.elementTextTrim("role-id"));
+
+			Role role = _roleLocalService.fetchRole(roleId);
+
+			if ((role == null) || (role.getCompanyId() != companyId)) {
+				continue;
+			}
+
+			element.clearContent();
+
+			_addTextElement(
+				element, "role-external-reference-code",
+				role.getExternalReferenceCode());
+			_addTextElement(element, "role-type", role.getTypeLabel());
+
+			_addTextElement(element, "role-id", String.valueOf(roleId));
+		}
+
+		for (Element element :
+				TransformUtil.transform(
+					document.selectNodes("//*[local-name()='user']"),
+					node -> (Element)node)) {
+
+			if (Validator.isNotNull(
+					element.elementTextTrim("user-external-reference-code"))) {
+
+				continue;
+			}
+
+			long userId = GetterUtil.getLong(
+				element.elementTextTrim("user-id"));
+
+			User user = _userLocalService.fetchUser(userId);
+
+			if ((user == null) || (user.getCompanyId() != companyId)) {
+				continue;
+			}
+
+			element.clearContent();
+
+			_addTextElement(
+				element, "user-external-reference-code",
+				user.getExternalReferenceCode());
+			_addTextElement(element, "user-id", String.valueOf(userId));
+		}
+
+		return _parse(document);
 	}
 
 	private AIDecision _parseAIDecision(Element aiDecisionElement)

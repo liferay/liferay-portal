@@ -35,6 +35,12 @@ public interface WorkflowModelParser {
 		throw new UnsupportedOperationException();
 	}
 
+	public default Definition parse(long companyId, String content)
+		throws WorkflowException {
+
+		throw new UnsupportedOperationException();
+	}
+
 	public Definition parse(String content) throws WorkflowException;
 
 	public default void setValidate(boolean validate) {

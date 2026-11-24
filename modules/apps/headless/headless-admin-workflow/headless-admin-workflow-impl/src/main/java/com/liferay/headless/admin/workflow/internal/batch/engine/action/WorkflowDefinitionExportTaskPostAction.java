@@ -10,7 +10,6 @@ import com.liferay.batch.engine.action.ExportTaskPostAction;
 import com.liferay.batch.engine.model.BatchEngineExportTask;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.headless.admin.workflow.dto.v1_0.WorkflowDefinition;
-import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -57,8 +56,7 @@ public class WorkflowDefinitionExportTaskPostAction
 			_workflowModelParser.setValidate(false);
 
 			Definition definition = _workflowModelParser.parse(
-				batchEngineExportTask.getCompanyId(),
-				new UnsyncByteArrayInputStream(content.getBytes()));
+				batchEngineExportTask.getCompanyId(), content);
 
 			workflowDefinition.setContent(
 				() -> WorkflowDefinitionContentUtil.toJSON(
