@@ -106,7 +106,6 @@ public class IFrameConfigurationAction extends DefaultConfigurationAction {
 			}
 		}
 
-		_store(companyId, "basicPassword", portletPreferences, portletRequest);
 		_store(companyId, "formPassword", portletPreferences, portletRequest);
 	}
 

@@ -106,24 +106,16 @@ public class IFramePortlet extends MVCPortlet {
 		IFramePortletInstanceConfiguration iFramePortletInstanceConfiguration =
 			iFrameDisplayContext.getIFramePortletInstanceConfiguration();
 
-		String src = ParamUtil.getString(
-			renderRequest, "src", iFramePortletInstanceConfiguration.src());
-
 		if (!iFramePortletInstanceConfiguration.auth()) {
-			return src;
+			return ParamUtil.getString(
+				renderRequest, "src", iFramePortletInstanceConfiguration.src());
 		}
 
-		String authType = iFrameDisplayContext.getAuthType();
-
-		if (authType.equals("form")) {
-			src = PortletURLBuilder.createRenderURL(
-				renderResponse
-			).setMVCPath(
-				"/proxy.jsp"
-			).buildString();
-		}
-
-		return src;
+		return PortletURLBuilder.createRenderURL(
+			renderResponse
+		).setMVCPath(
+			"/proxy.jsp"
+		).buildString();
 	}
 
 	private static final String _ALIAS = "iframe";

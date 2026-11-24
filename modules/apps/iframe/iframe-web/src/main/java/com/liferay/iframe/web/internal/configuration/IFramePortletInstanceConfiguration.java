@@ -29,15 +29,6 @@ public interface IFramePortletInstanceConfiguration {
 	@Meta.AD(deflt = "false", name = "authenticate", required = false)
 	public boolean auth();
 
-	@Meta.AD(deflt = "basic", name = "authentication-type", required = false)
-	public String authType();
-
-	@Meta.AD(name = "password", required = false, type = Meta.Type.Password)
-	public String basicPassword();
-
-	@Meta.AD(name = "user-name", required = false)
-	public String basicUserName();
-
 	@Meta.AD(deflt = "0", name = "border", required = false)
 	public String border();
 

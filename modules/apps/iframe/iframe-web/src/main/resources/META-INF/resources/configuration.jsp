@@ -84,51 +84,38 @@ sb.append("\n");
 					</c:choose>
 				</clay:alert>
 
-				<aui:select label="authentication-type" name="preferences--authType--" value="<%= iFrameDisplayContext.getAuthType() %>">
-					<aui:option label="basic[authentication]" value="basic" />
-					<aui:option label="form" />
+				<aui:select name="preferences--formMethod--" value="<%= iFrameDisplayContext.getFormMethod() %>">
+					<aui:option label="get" />
+					<aui:option label="post[http-method]" value="post" />
 				</aui:select>
 
-				<div id="<portlet:namespace />formAuthOptions">
-					<aui:select name="preferences--formMethod--" value="<%= iFrameDisplayContext.getFormMethod() %>">
-						<aui:option label="get" />
-						<aui:option label="post[http-method]" value="post" />
-					</aui:select>
+				<aui:field-wrapper label="user-name">
+					<table class="lfr-table">
+						<tr>
+							<td>
+								<aui:input cssClass="lfr-input-text-container" label="field-name" name="preferences--userNameField--" type="text" value="<%= iFramePortletInstanceConfiguration.userNameField() %>" />
+							</td>
+							<td>
+								<aui:input cssClass="lfr-input-text-container" label="value" name="preferences--formUserName--" type="text" value="<%= iFramePortletInstanceConfiguration.formUserName() %>" />
+							</td>
+						</tr>
+					</table>
+				</aui:field-wrapper>
 
-					<aui:field-wrapper label="user-name">
-						<table class="lfr-table">
-							<tr>
-								<td>
-									<aui:input cssClass="lfr-input-text-container" label="field-name" name="preferences--userNameField--" type="text" value="<%= iFramePortletInstanceConfiguration.userNameField() %>" />
-								</td>
-								<td>
-									<aui:input cssClass="lfr-input-text-container" label="value" name="preferences--formUserName--" type="text" value="<%= iFramePortletInstanceConfiguration.formUserName() %>" />
-								</td>
-							</tr>
-						</table>
-					</aui:field-wrapper>
+				<aui:field-wrapper label="password">
+					<table class="lfr-table">
+						<tr>
+							<td>
+								<aui:input cssClass="lfr-input-text-container" label="field-name" name="preferences--passwordField--" type="text" value="<%= iFramePortletInstanceConfiguration.passwordField() %>" />
+							</td>
+							<td>
+								<aui:input cssClass="lfr-input-text-container" label="value" name="preferences--formPassword--" type="text" value="<%= iFramePortletInstanceConfiguration.formPassword() %>" />
+							</td>
+						</tr>
+					</table>
 
-					<aui:field-wrapper label="password">
-						<table class="lfr-table">
-							<tr>
-								<td>
-									<aui:input cssClass="lfr-input-text-container" label="field-name" name="preferences--passwordField--" type="text" value="<%= iFramePortletInstanceConfiguration.passwordField() %>" />
-								</td>
-								<td>
-									<aui:input cssClass="lfr-input-text-container" label="value" name="preferences--formPassword--" type="text" value="<%= iFramePortletInstanceConfiguration.formPassword() %>" />
-								</td>
-							</tr>
-						</table>
-
-						<aui:input cssClass="lfr-input-text-container" name="preferences--hiddenVariables--" type="text" value="<%= iFrameDisplayContext.getHiddenVariables() %>" />
-					</aui:field-wrapper>
-				</div>
-
-				<div id="<portlet:namespace />basicAuthOptions">
-					<aui:input cssClass="lfr-input-text-container" label="user-name" name="preferences--basicUserName--" type="text" value="<%= iFramePortletInstanceConfiguration.basicUserName() %>" />
-
-					<aui:input cssClass="lfr-input-text-container" label="password" name="preferences--basicPassword--" type="text" value="<%= iFramePortletInstanceConfiguration.basicPassword() %>" />
-				</div>
+					<aui:input cssClass="lfr-input-text-container" name="preferences--hiddenVariables--" type="text" value="<%= iFrameDisplayContext.getHiddenVariables() %>" />
+				</aui:field-wrapper>
 			</div>
 		</liferay-frontend:fieldset>
 
@@ -169,15 +156,5 @@ sb.append("\n");
 		'<portlet:namespace />resizeAutomatically',
 		'<portlet:namespace />displaySettings',
 		true
-	);
-	Liferay.Util.toggleSelectBox(
-		'<portlet:namespace />authType',
-		'form',
-		'<portlet:namespace />formAuthOptions'
-	);
-	Liferay.Util.toggleSelectBox(
-		'<portlet:namespace />authType',
-		'basic',
-		'<portlet:namespace />basicAuthOptions'
 	);
 </aui:script>

@@ -47,28 +47,6 @@ public class IFrameDisplayContext {
 				IFramePortletInstanceConfiguration.class, _themeDisplay);
 	}
 
-	public String getAuthType() {
-		if (_authType != null) {
-			return _authType;
-		}
-
-		_authType = _iFramePortletInstanceConfiguration.authType();
-
-		return _authType;
-	}
-
-	public String getBasicPassword() {
-		if (_basicPassword != null) {
-			return _basicPassword;
-		}
-
-		_basicPassword = SecretResolverUtil.resolve(
-			_themeDisplay.getCompanyId(),
-			_iFramePortletInstanceConfiguration.basicPassword());
-
-		return _basicPassword;
-	}
-
 	public String getFormMethod() {
 		if (_formMethod != null) {
 			return _formMethod;
@@ -208,14 +186,7 @@ public class IFrameDisplayContext {
 			return _password;
 		}
 
-		String authType = getAuthType();
-
-		if (authType.equals("basic")) {
-			_password = _iFramePortletInstanceConfiguration.basicPassword();
-		}
-		else {
-			_password = _iFramePortletInstanceConfiguration.formPassword();
-		}
+		_password = _iFramePortletInstanceConfiguration.formPassword();
 
 		if (Validator.isNull(_password)) {
 			return StringPool.BLANK;
@@ -251,14 +222,7 @@ public class IFrameDisplayContext {
 			return _userName;
 		}
 
-		String authType = getAuthType();
-
-		if (authType.equals("basic")) {
-			_userName = _iFramePortletInstanceConfiguration.basicUserName();
-		}
-		else {
-			_userName = _iFramePortletInstanceConfiguration.formUserName();
-		}
+		_userName = _iFramePortletInstanceConfiguration.formUserName();
 
 		if (Validator.isNull(_userName)) {
 			return StringPool.BLANK;
@@ -288,8 +252,6 @@ public class IFrameDisplayContext {
 
 	private static final String _IFRAME_PREFIX = "iframe_";
 
-	private String _authType;
-	private String _basicPassword;
 	private String _formMethod;
 	private String _height;
 	private String _hiddenVariables;
