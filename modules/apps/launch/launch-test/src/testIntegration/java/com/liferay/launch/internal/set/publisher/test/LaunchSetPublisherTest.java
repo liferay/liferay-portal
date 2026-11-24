@@ -28,8 +28,11 @@ import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManager;
 import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.scheduler.SchedulerEngineHelper;
 import com.liferay.portal.kernel.scheduler.SchedulerException;
@@ -76,6 +79,7 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import java.io.Serializable;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
@@ -160,6 +164,7 @@ public class LaunchSetPublisherTest {
 		_testPublishWithLaunchSetBeingPublished();
 		_testPublishWithPublishedLaunchSet();
 		_testPublishWithUnscheduledLaunchSet();
+		_testPublishWithUnstorableLaunchSetErrors();
 		_testPublishWithUserWithoutUpdatePermission();
 	}
 
@@ -1481,6 +1486,122 @@ public class LaunchSetPublisherTest {
 
 			Assert.assertEquals(message, backgroundTask.getStatusMessage());
 		}
+
+		launchSetObjectEntry = _objectEntryLocalService.getObjectEntry(
+			launchSetId);
+
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_DRAFT, launchSetObjectEntry.getStatus());
+	}
+
+	private void _testPublishWithUnstorableLaunchSetErrors() throws Exception {
+		ObjectEntry launchSetObjectEntry = _addLaunchSetObjectEntry();
+
+		long launchSetId = launchSetObjectEntry.getObjectEntryId();
+
+		String className = RandomTestUtil.randomString();
+
+		ObjectEntry launchEntryObjectEntry = _addLaunchEntryObjectEntry(
+			launchSetId, className, RandomTestUtil.randomInt(),
+			RandomTestUtil.randomString());
+
+		ObjectDefinition launchSetErrorObjectDefinition =
+			_objectDefinitionLocalService.getObjectDefinition(
+				TestPropsValues.getCompanyId(), "LaunchSetError");
+
+		String modelListenerExceptionMessage = RandomTestUtil.randomString();
+
+		Bundle bundle = FrameworkUtil.getBundle(LaunchSetPublisherTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
+		ServiceRegistration<ModelListener<ObjectEntry>>
+			modelListenerServiceRegistration =
+				(ServiceRegistration)bundleContext.registerService(
+					ModelListener.class,
+					new BaseModelListener<ObjectEntry>() {
+
+						@Override
+						public Class<?> getModelClass() {
+							return ObjectEntry.class;
+						}
+
+						@Override
+						public void onBeforeCreate(ObjectEntry objectEntry)
+							throws ModelListenerException {
+
+							if (objectEntry.getObjectDefinitionId() ==
+									launchSetErrorObjectDefinition.
+										getObjectDefinitionId()) {
+
+								throw new ModelListenerException(
+									modelListenerExceptionMessage);
+							}
+						}
+
+					},
+					null);
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				_BACKGROUND_TASK_EXECUTOR_CLASS_NAME, LoggerTestUtil.WARN)) {
+
+			_launchSetPublisher.publish(
+				launchSetId, TestPropsValues.getUserId());
+
+			Map<String, LogEntry> logEntriesMap = _getLogEntriesMap(
+				2, logCapture);
+
+			_assertLogEntry(
+				PortalException.class,
+				"No launch entry manager exists for " + className,
+				logEntriesMap,
+				"Unable to publish launch entry " +
+					launchEntryObjectEntry.getObjectEntryId(),
+				"WARN");
+
+			LogEntry logEntry = logEntriesMap.get(
+				"Unable to publish launch set " + launchSetId);
+
+			Assert.assertEquals("ERROR", logEntry.getPriority());
+
+			Throwable throwable = logEntry.getThrowable();
+
+			Assert.assertSame(PortalException.class, throwable.getClass());
+			Assert.assertEquals(
+				"Unable to publish 1 launch entries of launch set " +
+					launchSetId,
+				throwable.getMessage());
+
+			Throwable[] suppressedThrowables = throwable.getSuppressed();
+
+			Assert.assertEquals(
+				Arrays.toString(suppressedThrowables), 1,
+				suppressedThrowables.length);
+
+			Throwable suppressedThrowable = suppressedThrowables[0];
+
+			Assert.assertSame(
+				ModelListenerException.class, suppressedThrowable.getClass());
+			Assert.assertEquals(
+				modelListenerExceptionMessage,
+				suppressedThrowable.getMessage());
+		}
+		finally {
+			modelListenerServiceRegistration.unregister();
+		}
+
+		_assertBackgroundTaskStatuses(
+			launchSetId, BackgroundTaskConstants.STATUS_FAILED);
+
+		List<BackgroundTask> backgroundTasks = _getBackgroundTasks(launchSetId);
+
+		BackgroundTask backgroundTask = backgroundTasks.get(0);
+
+		Assert.assertEquals(
+			"Unable to publish 1 launch entries of launch set " + launchSetId,
+			backgroundTask.getStatusMessage());
+
+		_assertPublishErrorsCount(0, launchSetId);
 
 		launchSetObjectEntry = _objectEntryLocalService.getObjectEntry(
 			launchSetId);
