@@ -129,6 +129,12 @@ export type Props = {
 	'externalSidePanelRef'?: React.RefObject<HTMLDivElement>;
 
 	/**
+	 * Flag to show the open SidePanel over the content instead of pushing its
+	 * container. It has no effect on mobile devices or when `backdrop` is set.
+	 */
+	'floating'?: boolean;
+
+	/**
 	 * Property to determine whether the panel behaves in a fluid manner.
 	 */
 	'fluid'?: boolean;
@@ -177,6 +183,7 @@ export function SidePanel({
 	direction = 'right',
 	displayType = 'light',
 	externalSidePanelRef,
+	floating = false,
 	fluid = false,
 	fullHeight = false,
 	'id': externalId,
@@ -198,6 +205,8 @@ export function SidePanel({
 	const sidePanelObservedMaxWidth = useObservedMaxWidth(sidePanelRef);
 	const {prefersReducedMotion} = useProvider();
 
+	const shouldPushContent = !floating || isMobile || backdrop;
+
 	const closeOnEscape = isMobile || backdrop || externalCloseOnEscape;
 	const isResizable = fluid && !isMobile;
 
@@ -210,6 +219,8 @@ export function SidePanel({
 		value: externalOpen,
 	});
 
+	const isContentPushed = !!open && shouldPushContent;
+
 	const pushClassName =
 		direction === 'left' ? 'c-slideout-push-start' : 'c-slideout-push-end';
 
@@ -217,7 +228,7 @@ export function SidePanel({
 
 		// Ensures SidePanel is open when initial state is open.
 
-		if (open) {
+		if (isContentPushed) {
 			containerRef.current?.classList.add(pushClassName);
 		}
 	}, []);
@@ -225,16 +236,22 @@ export function SidePanel({
 	const isFirstRender = useIsFirstRender();
 
 	useLayoutEffect(() => {
-		if (isFirstRender && !open) {
+		if (isFirstRender && !isContentPushed) {
 			return;
 		}
 
 		const container = containerRef.current;
 
 		container?.classList.add('c-slideout-transition');
-		container?.classList.toggle('c-slideout-transition-in', !!open);
-		container?.classList.toggle('c-slideout-transition-out', !open);
-		container?.classList.toggle(pushClassName, !!open);
+		container?.classList.toggle(
+			'c-slideout-transition-in',
+			isContentPushed
+		);
+		container?.classList.toggle(
+			'c-slideout-transition-out',
+			!isContentPushed
+		);
+		container?.classList.toggle(pushClassName, isContentPushed);
 
 		const timer = setTimeout(
 			() => {
@@ -248,7 +265,7 @@ export function SidePanel({
 		);
 
 		return () => clearTimeout(timer);
-	}, [open]);
+	}, [isContentPushed]);
 
 	useEffect(() => {
 		if (open) {
