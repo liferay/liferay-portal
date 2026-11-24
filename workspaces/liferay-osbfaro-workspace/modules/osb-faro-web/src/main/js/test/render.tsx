@@ -2,7 +2,7 @@ import mockStore from 'test/mock-store';
 import React from 'react';
 import {MockedProvider, MockedResponse} from '@apollo/client/testing';
 import {ChannelContext} from 'shared/context/channel';
-import {MemoryRouter, Route, Routes} from 'react-router-dom';
+import {InitialEntry, MemoryRouter, Route, Routes} from 'react-router-dom';
 import {mockChannelContext} from 'test/mock-channel-context';
 import {Provider} from 'react-redux';
 import {
@@ -19,7 +19,7 @@ export interface IRenderOptions extends RenderOptions {
 	apolloMocks?: ReadonlyArray<MockedResponse>;
 	channel?: React.ContextType<typeof ChannelContext>;
 	path?: string;
-	route?: string;
+	route?: InitialEntry;
 	store?: Store;
 	storeData?: unknown;
 }
