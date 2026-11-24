@@ -71,6 +71,12 @@ sb.append("\n");
 
 			<div id="<portlet:namespace />authenticationOptions">
 				<clay:alert
+					displayType="warning"
+				>
+					<liferay-ui:message key="anyone-who-can-view-this-widget-including-guest-users-can-see-these-credentials.-use-tokens-instead-of-fixed-credentials" />
+				</clay:alert>
+
+				<clay:alert
 					displayType="info"
 					id='<%= liferayPortletResponse.getNamespace() + "currentLoginMsg" %>'
 				>
