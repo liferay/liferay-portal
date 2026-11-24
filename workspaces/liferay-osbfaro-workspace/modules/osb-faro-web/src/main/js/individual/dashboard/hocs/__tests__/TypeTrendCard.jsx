@@ -1,8 +1,7 @@
 import React from 'react';
 import TypeTrendCard from '../TypeTrendCard';
-import {MockedProvider} from '@apollo/client/testing';
 import {mockIndividualMetricsReq} from 'test/graphql-data';
-import {render, screen} from '@testing-library/react';
+import {render, screen} from 'test/render';
 
 jest.mock('shared/hooks/useLDPEnabled', () => ({
 	useLDPEnabled: jest.fn(() => false),
@@ -17,11 +16,7 @@ jest.mock('react-router-dom', () => ({
 
 describe('TypeTrendCard', () => {
 	it('should show the total, known and anonymous individuals of the channel', async () => {
-		render(
-			<MockedProvider mocks={[mockIndividualMetricsReq()]}>
-				<TypeTrendCard />
-			</MockedProvider>
-		);
+		render(<TypeTrendCard />, {apolloMocks: [mockIndividualMetricsReq()]});
 
 		expect(await screen.findByText(/^total individuals$/i)).toBeInTheDocument();
 		expect(screen.getByText(/^known$/i)).toBeInTheDocument();
