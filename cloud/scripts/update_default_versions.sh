@@ -31,7 +31,6 @@ function main {
 		"${ROOT_CLOUD_DIR}/scripts/teardown_aws.sh"
 		"${ROOT_CLOUD_DIR}/terraform/aws/eks"
 		"${ROOT_CLOUD_DIR}/terraform/aws/platform"
-		"${ROOT_CLOUD_DIR}/terraform/modules/argocd"
 	)
 
 	_check_bootstrap "aws" "${aws_bootstrap_sources[@]}"
@@ -46,7 +45,6 @@ function main {
 		"${ROOT_CLOUD_DIR}/scripts/teardown_azure.sh"
 		"${ROOT_CLOUD_DIR}/terraform/azure/aks"
 		"${ROOT_CLOUD_DIR}/terraform/azure/platform"
-		"${ROOT_CLOUD_DIR}/terraform/modules/argocd"
 	)
 
 	_check_bootstrap "azure" "${azure_bootstrap_sources[@]}"
@@ -61,7 +59,6 @@ function main {
 		"${ROOT_CLOUD_DIR}/scripts/teardown_gcp.sh"
 		"${ROOT_CLOUD_DIR}/terraform/gcp/gke"
 		"${ROOT_CLOUD_DIR}/terraform/gcp/platform"
-		"${ROOT_CLOUD_DIR}/terraform/modules/argocd"
 	)
 
 	_check_bootstrap "gcp" "${gcp_bootstrap_sources[@]}"

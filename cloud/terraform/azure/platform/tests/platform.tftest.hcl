@@ -16,10 +16,6 @@ mock_provider "azurerm" {
 		}
 	}
 }
-mock_provider "kubernetes" {}
-override_module {
-	target=module.argocd
-}
 override_resource {
 	override_during=plan
 	target=azurerm_monitor_data_collection_endpoint.main[0]
@@ -41,36 +37,6 @@ override_resource {
 	target=azurerm_monitor_workspace.main[0]
 	values={
 		id="/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/liferay-test/providers/Microsoft.Monitor/accounts/liferay-test-amw"
-	}
-}
-run "should_align_the_karpenter_node_pool_with_the_system_machine_type" {
-	assert {
-		condition=one([for requirement in kubernetes_manifest.karpenter_node_pool.manifest.spec.template.spec.requirements : requirement.values if requirement.key == "karpenter.azure.com/sku-name"]) == ["Standard_D16s_v3"]
-		error_message="The Karpenter node pool must use the specified machine type"
-	}
-	assert {
-		condition=kubernetes_manifest.karpenter_node_pool.manifest.spec.weight > 0
-		error_message="The Karpenter node pool must have high priority"
-	}
-	assert {
-		condition=try(kubernetes_manifest.karpenter_node_pool.manifest.spec.disruption.consolidateAfter, "") != ""
-		error_message="The Karpenter node pool must set a consolidateAfter"
-	}
-	assert {
-		condition=kubernetes_manifest.karpenter_node_pool.manifest.spec.template.spec.nodeClassRef.name == kubernetes_manifest.karpenter_node_class.manifest.metadata.name
-		error_message="The Karpenter node pool must reference the node class this module declares"
-	}
-	command=plan
-	override_data {
-		target=data.azurerm_kubernetes_cluster.aks
-		values={
-			agent_pool_profile=[
-				{
-					name="system"
-					vm_size="Standard_D16s_v3"
-				},
-			]
-		}
 	}
 }
 run "should_assemble_the_deployment_context" {
@@ -454,6 +420,24 @@ run "should_omit_the_keda_identity_when_observability_is_disabled" {
 		}
 	}
 }
+run "should_publish_the_system_machine_type_for_the_karpenter_node_pool" {
+	assert {
+		condition=output.system_node_pool_vm_size == "Standard_D16s_v3"
+		error_message="The platform stack must publish the system pool's machine type, which the bootstrap gives the Karpenter node pool"
+	}
+	command=plan
+	override_data {
+		target=data.azurerm_kubernetes_cluster.aks
+		values={
+			agent_pool_profile=[
+				{
+					name="system"
+					vm_size="Standard_D16s_v3"
+				},
+			]
+		}
+	}
+}
 run "should_reject_a_cluster_secret_store_with_both_branches" {
 	command=plan
 	expect_failures=[
@@ -586,7 +570,6 @@ run "should_wire_the_platform_identities" {
 	command=apply
 }
 variables {
-	argocd_helm_chart_version="10.1.3"
 	cluster_secret_store={
 		key_vault={
 			name="liferay-test-vault"

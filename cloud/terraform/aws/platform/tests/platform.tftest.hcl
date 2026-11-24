@@ -15,8 +15,6 @@ mock_provider "aws" {
 		}
 	}
 }
-mock_provider "helm" {}
-mock_provider "kubernetes" {}
 override_data {
 	target=data.aws_caller_identity.current
 	values={
@@ -73,9 +71,6 @@ override_data {
 	values={
 		cidr_block="10.0.1.0/24"
 	}
-}
-override_module {
-	target=module.argocd
 }
 run "should_assemble_the_deployment_context" {
 	assert {
@@ -423,7 +418,6 @@ run "should_publish_the_marketplace_volume_handle" {
 	command=apply
 }
 variables {
-	argocd_helm_chart_version="10.1.3"
 	deployment_name="liferay-test"
 	region="us-east-1"
 }

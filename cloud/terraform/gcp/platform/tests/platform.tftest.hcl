@@ -5,8 +5,6 @@ mock_provider "google" {
 		}
 	}
 }
-mock_provider "helm" {}
-mock_provider "kubernetes" {}
 mock_provider "random" {}
 override_data {
 	target=data.google_compute_zones.available
@@ -189,7 +187,6 @@ run "should_publish_the_marketplace_filestore_share" {
 	command=plan
 }
 variables {
-	argocd_helm_chart_version="10.1.3"
 	deployment_name="liferay-test"
 	project_id="liferay-test-project"
 	region="us-central1"

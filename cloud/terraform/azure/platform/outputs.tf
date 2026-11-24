@@ -28,3 +28,6 @@ output "prometheus_workspace_endpoint" {
 output "prometheus_workspace_id" {
 	value=try(azurerm_monitor_workspace.main[0].id, "")
 }
+output "system_node_pool_vm_size" {
+	value=local.system_node_pool_vm_size
+}

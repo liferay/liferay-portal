@@ -14,7 +14,6 @@ function main {
 		azure/platform
 		gcp/gke
 		gcp/platform
-		modules/argocd
 	)
 
 	if [[ -n ${requested_module} ]]

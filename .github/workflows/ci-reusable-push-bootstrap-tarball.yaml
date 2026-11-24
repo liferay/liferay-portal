@@ -18,7 +18,6 @@ jobs:
                     sparse-checkout: |
                         cloud/scripts
                         cloud/terraform/${{inputs.provider}}
-                        cloud/terraform/modules
             -   id: auth
                 name: Authenticate to Google Cloud
                 uses: google-github-actions/auth@v3
@@ -97,7 +96,6 @@ jobs:
                                 cloud/terraform/aws/eks/.terraform.lock.hcl
                                 cloud/terraform/aws/platform/*
                                 cloud/terraform/aws/platform/.terraform.lock.hcl
-                                cloud/terraform/modules/argocd/*
                             )
                         elif [[ "${provider}" == "azure" ]]
                         then
@@ -113,7 +111,6 @@ jobs:
                                 cloud/terraform/azure/aks/.terraform.lock.hcl
                                 cloud/terraform/azure/platform/*
                                 cloud/terraform/azure/platform/.terraform.lock.hcl
-                                cloud/terraform/modules/argocd/*
                             )
                         elif [[ "${provider}" == "gcp" ]]
                         then
@@ -129,7 +126,6 @@ jobs:
                                 cloud/terraform/gcp/gke/.terraform.lock.hcl
                                 cloud/terraform/gcp/platform/*
                                 cloud/terraform/gcp/platform/.terraform.lock.hcl
-                                cloud/terraform/modules/argocd/*
                             )
                         fi
 
