@@ -165,6 +165,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Activation Scope](validations/branch/activation-scope.md) (static)
 
+1. [String Bytes Reader](validations/branch/string-bytes-reader.md) (static)
+
 1. [Full Portal Build](validations/portal/full-portal-build.md)
 
 1. [Per-Module Compile](validations/portal/per-module-compile.md)
