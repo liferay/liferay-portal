@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.search.IndexSearcher;
 import com.liferay.portal.kernel.search.IndexWriter;
 import com.liferay.portal.kernel.search.SearchEngine;
 import com.liferay.portal.kernel.search.SearchException;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -56,10 +55,11 @@ import jakarta.json.JsonValue;
 
 import java.io.IOException;
 
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import org.opensearch.client.json.JsonData;
 import org.opensearch.client.opensearch.OpenSearchClient;
@@ -321,8 +321,8 @@ public class OpenSearchSearchEngine
 	@Activate
 	protected void activate() {
 		_indexFactory = new IndexFactory(
-			_companyIndexHelper, _companyLocalService,
-			_openSearchConfigurationWrapper, _openSearchConnectionManager);
+			_companyIndexHelper, _openSearchConfigurationWrapper,
+			_openSearchConnectionManager);
 		_checkNodeVersions();
 
 		_openSearchConfigurationWrapper.register(this);
@@ -478,7 +478,7 @@ public class OpenSearchSearchEngine
 	}
 
 	private long[] _getIndexedCompanyIds() {
-		List<Long> companyIds = new ArrayList<>();
+		Set<Long> companyIds = new HashSet<>();
 
 		String firstIndexName = _indexNameBuilder.getIndexName(
 			CompanyConstants.SYSTEM);
@@ -492,7 +492,8 @@ public class OpenSearchSearchEngine
 
 		for (String indexName : getIndexIndexResponse.getIndexNames()) {
 			long companyId = GetterUtil.getLong(
-				StringUtil.removeSubstring(indexName, prefix));
+				StringUtil.extractLeadingDigits(
+					StringUtil.removeSubstring(indexName, prefix)));
 
 			if (companyId == 0) {
 				continue;
@@ -631,9 +632,6 @@ public class OpenSearchSearchEngine
 
 	@Reference
 	private CompanyIndexHelper _companyIndexHelper;
-
-	@Reference
-	private CompanyLocalService _companyLocalService;
 
 	private IndexFactory _indexFactory;
 

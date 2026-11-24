@@ -53,7 +53,7 @@ public class IndexFactoryFixture {
 			RandomTestUtil.randomLong(), openSearchClient.indices());
 	}
 
-	public void deleteIndices() {
+	public void deleteIndices() throws Exception {
 		IndexFactory indexFactory = getIndexFactory();
 
 		OpenSearchClient openSearchClient =
@@ -102,8 +102,7 @@ public class IndexFactoryFixture {
 		}
 
 		_indexFactory = new IndexFactory(
-			getCompanyIndexHelper(), Mockito.mock(CompanyLocalService.class),
-			createOpenSearchConfigurationWrapper(),
+			getCompanyIndexHelper(), createOpenSearchConfigurationWrapper(),
 			_openSearchConnectionManager);
 
 		return _indexFactory;

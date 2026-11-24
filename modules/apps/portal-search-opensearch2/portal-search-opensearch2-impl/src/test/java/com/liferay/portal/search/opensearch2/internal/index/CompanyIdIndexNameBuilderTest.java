@@ -183,8 +183,8 @@ public class CompanyIdIndexNameBuilderTest extends BaseOpenSearchTestCase {
 			SystemBundleUtil.getBundleContext());
 
 		_indexFactory = new IndexFactory(
-			_companyIndexHelper, Mockito.mock(CompanyLocalService.class),
-			openSearchConfigurationWrapper, openSearchConnectionManager);
+			_companyIndexHelper, openSearchConfigurationWrapper,
+			openSearchConnectionManager);
 
 		OpenSearchClient openSearchClient =
 			openSearchConnectionManager.getOpenSearchClient();

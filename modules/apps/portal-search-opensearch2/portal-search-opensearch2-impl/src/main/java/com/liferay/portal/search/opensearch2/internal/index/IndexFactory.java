@@ -8,16 +8,14 @@ package com.liferay.portal.search.opensearch2.internal.index;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.CompanyConstants;
-import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationObserver;
 import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationWrapper;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManager;
 import com.liferay.portal.search.opensearch2.internal.index.util.IndexFactoryCompanyIdRegistryUtil;
 
 import java.io.Closeable;
+import java.io.IOException;
 
 import org.opensearch.client.opensearch.OpenSearchClient;
 import org.opensearch.client.opensearch.indices.OpenSearchIndicesClient;
@@ -31,12 +29,10 @@ public class IndexFactory
 
 	public IndexFactory(
 		CompanyIndexHelper companyIndexHelper,
-		CompanyLocalService companyLocalService,
 		OpenSearchConfigurationWrapper openSearchConfigurationWrapper,
 		OpenSearchConnectionManager openSearchConnectionManager) {
 
 		_companyIndexHelper = companyIndexHelper;
-		_companyLocalService = companyLocalService;
 		_openSearchConfigurationWrapper = openSearchConfigurationWrapper;
 		_openSearchConnectionManager = openSearchConnectionManager;
 
@@ -59,19 +55,13 @@ public class IndexFactory
 	}
 
 	public boolean deleteIndex(
-		long companyId, OpenSearchIndicesClient openSearchIndicesClient) {
+			long companyId, OpenSearchIndicesClient openSearchIndicesClient)
+		throws IOException {
 
-		String indexName = _companyIndexHelper.getIndexName(companyId);
+		String indexName = _companyIndexHelper.fetchIndexName(
+			companyId, openSearchIndicesClient);
 
-		Company company = _companyLocalService.fetchCompany(companyId);
-
-		if ((company != null) &&
-			!Validator.isBlank(company.getIndexNameCurrent())) {
-
-			indexName = company.getIndexNameCurrent();
-		}
-
-		if (!_companyIndexHelper.hasIndex(indexName, openSearchIndicesClient)) {
+		if (indexName == null) {
 			return false;
 		}
 
@@ -148,7 +138,6 @@ public class IndexFactory
 	private static final Log _log = LogFactoryUtil.getLog(IndexFactory.class);
 
 	private final CompanyIndexHelper _companyIndexHelper;
-	private final CompanyLocalService _companyLocalService;
 	private final OpenSearchConfigurationWrapper
 		_openSearchConfigurationWrapper;
 	private final OpenSearchConnectionManager _openSearchConnectionManager;

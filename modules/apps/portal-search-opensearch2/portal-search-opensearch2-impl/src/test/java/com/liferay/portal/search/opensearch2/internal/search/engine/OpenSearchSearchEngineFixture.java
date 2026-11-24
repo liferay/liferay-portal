@@ -158,8 +158,8 @@ public class OpenSearchSearchEngineFixture implements SearchEngineFixture {
 		OpenSearchConfigurationWrapper openSearchConfigurationWrapper) {
 
 		return new IndexFactory(
-			companyIndexHelper, Mockito.mock(CompanyLocalService.class),
-			openSearchConfigurationWrapper, _openSearchConnectionManager);
+			companyIndexHelper, openSearchConfigurationWrapper,
+			_openSearchConnectionManager);
 	}
 
 	private IndexNameBuilder _createIndexNameBuilder(
