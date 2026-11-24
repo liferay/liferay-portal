@@ -1,0 +1,28 @@
+release:
+    name: liferay-platform-node-pools
+    namespace: argocd-system
+suite: Node Pool
+templates:
+    -   templates/nodepool.yaml
+tests:
+    -   asserts:
+            -   contains:
+                    content:
+                        key: karpenter.azure.com/sku-name
+                        operator: In
+                        values:
+                            -   Standard_D16s_v3
+                    path: spec.template.spec.requirements
+            -   equal:
+                    path: spec.template.spec.nodeClassRef.name
+                    value: general-purpose
+        documentSelector:
+            path: kind
+            value: NodePool
+        it: Aligns the node pool with the system machine type
+        set:
+            systemNodePoolVMSize: Standard_D16s_v3
+    -   asserts:
+            -   failedTemplate:
+                    errorMessage: The value "systemNodePoolVMSize" is required
+        it: Requires the system machine type

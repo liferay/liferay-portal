@@ -1,0 +1,17 @@
+release:
+    name: liferay-platform-node-pools
+    namespace: argocd-system
+suite: Node Pool
+templates:
+    -   templates/nodepool.yaml
+tests:
+    -   asserts:
+            -   isKind:
+                    of: NodePool
+            -   equal:
+                    path: spec.template.spec.nodeClassRef
+                    value:
+                        group: eks.amazonaws.com
+                        kind: NodeClass
+                        name: default
+        it: Uses the EKS Auto Mode node class

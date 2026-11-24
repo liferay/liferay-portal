@@ -1,0 +1,45 @@
+apiVersion: karpenter.azure.com/v1beta1
+kind: AKSNodeClass
+metadata:
+    labels:
+        liferay.com/project: liferay-cloud-native
+    name: general-purpose
+spec:
+    imageFamily: Ubuntu
+    osDiskSizeGB: 128
+---
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+    labels:
+        liferay.com/project: liferay-cloud-native
+    name: general-purpose
+spec:
+    disruption:
+        consolidateAfter: 1m
+        consolidationPolicy: WhenEmptyOrUnderutilized
+    template:
+        spec:
+            expireAfter: Never
+            nodeClassRef:
+                group: karpenter.azure.com
+                kind: AKSNodeClass
+                name: general-purpose
+            requirements:
+                -   key: karpenter.azure.com/sku-name
+                    operator: In
+                    values:
+                        -   {{ required "The value \"systemNodePoolVMSize\" is required" .Values.systemNodePoolVMSize }}
+                -   key: karpenter.sh/capacity-type
+                    operator: In
+                    values:
+                        -   on-demand
+                -   key: kubernetes.io/arch
+                    operator: In
+                    values:
+                        -   amd64
+                -   key: kubernetes.io/os
+                    operator: In
+                    values:
+                        -   linux
+    weight: 100
