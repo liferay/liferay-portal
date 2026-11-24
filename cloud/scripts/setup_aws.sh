@@ -16,7 +16,7 @@ function main {
 		exit 1
 	fi
 
-	check_utils aws helm jq terraform
+	check_utils aws helm jq kubectl terraform
 
 	validate_config_json "${1}"
 

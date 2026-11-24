@@ -20,10 +20,13 @@ function main {
 	_run_test _test_aws_selects_liferay_chart_from_marketplace
 	_run_test _test_azure_enables_keda_with_identity
 	_run_test _test_azure_enables_observability_with_workspace
-	_run_test _test_customer_values_override_platform_values
+	_run_test _test_derives_argocd_access_from_the_configuration
+	_run_test _test_derives_the_gitops_repository_from_the_configuration
+	_run_test _test_derives_the_operator_and_node_pool_values_from_the_outputs
 	_run_test _test_gcp_admits_api_server_and_konnectivity_agent
 	_run_test _test_gcp_enables_keda_with_namespace
 	_run_test _test_gcp_enables_observability_from_configuration
+	_run_test _test_ignores_customer_platform_components_values
 	_run_test _test_names_the_cluster_secret_store_after_the_deployment
 
 	echo ""
@@ -38,13 +41,17 @@ function main {
 }
 
 function _assert {
-	local platform_values="${1}"
+	_assert_bootstrap_values "${1}" ".platformBaseConfig.platformComponents.values | ${2}"
+}
+
+function _assert_bootstrap_values {
+	local bootstrap_values="${1}"
 	local filter="${2}"
 
-	if ! jq --exit-status ".platformComponents.values | ${filter}" <<< "${platform_values}" > /dev/null
+	if ! jq --exit-status "${filter}" <<< "${bootstrap_values}" > /dev/null
 	then
 		echo "Assertion failed: ${filter}" >&2
-		echo "${platform_values}" >&2
+		echo "${bootstrap_values}" >&2
 
 		return 1
 	fi
@@ -70,7 +77,8 @@ function _get_azure_outputs {
 		'{
 			cluster_secret_store_provider: {value: {azurekv: {vaultUrl: "https://liferay-test.vault.azure.net"}}},
 			deployment_context: {value: {deploymentName: "liferay-test", region: "eastus2", resourceGroupName: "liferay-test", subscriptionId: "subscription-id", tenantId: "tenant-id"}},
-			external_secrets_client_id: {value: "external-secrets-client-id"}
+			external_secrets_client_id: {value: "external-secrets-client-id"},
+			system_node_pool_vm_size: {value: "Standard_D16s_v3"}
 		} + $extra_outputs'
 }
 
@@ -95,7 +103,7 @@ function _render {
 
 	jq \
 		--arg cluster_name "liferay-test-cluster" \
-		--argjson configuration "$(jq --slurp '[.[0] * .[1]]' "${SCRIPTS_DIR}/config.json.defaults" <(echo "${configuration}"))" \
+		--argjson configuration "$(jq --slurp '[.[0] * {deployment_name: "liferay-test", gitops: {repository: {url: "https://github.com/example/liferay-gitops.git"}}} * .[1]]' "${SCRIPTS_DIR}/config.json.defaults" <(echo "${configuration}"))" \
 		--from-file "${SCRIPTS_DIR}/_${cloud}_platform_values.jq" \
 		<<< "${outputs}"
 }
@@ -163,8 +171,39 @@ function _test_azure_enables_observability_with_workspace {
 	_assert "$(_render "azure" "$(_get_azure_outputs '{"prometheus_workspace_endpoint": {"value": "workspace-endpoint"}, "prometheus_workspace_id": {"value": "workspace-id"}}')")" '.observability.enabled and any(.observability.parameters[]; .name == "alloy.enabled" and .value == "true") and any(.observability.parameters[]; .name == "grafana-alloy.namespaceOverride" and .value == "observability") and any(.liferay.parameters[]; .name == "liferay-default.autoscaling.keda.prometheusTriggerMetadata.serverAddress" and .value == "workspace-endpoint")'
 }
 
-function _test_customer_values_override_platform_values {
-	_assert "$(_render "aws" "$(_get_aws_outputs)" '{"platformComponents": {"values": {"networkPolicy": {"apiServerSources": [{"ipBlock": {"cidr": "192.0.2.0/24"}}]}}}}')" '.networkPolicy.apiServerSources == [{ipBlock: {cidr: "192.0.2.0/24"}}]'
+function _test_derives_argocd_access_from_the_configuration {
+	local bootstrap_values
+
+	bootstrap_values=$(_render "gcp" "$(_get_gcp_outputs)")
+
+	_assert_bootstrap_values "${bootstrap_values}" '.platformBaseOperators.argocd == {adminLoginEnabled: true, sso: {enabled: false}}' &&
+	_assert_bootstrap_values "${bootstrap_values}" '.platformBaseConfig.argocd.sso.credentialsSecretKey == ""' &&
+	_assert "${bootstrap_values}" '.argocd.gateway | has("enabled") or has("hostname") | not' &&
+	bootstrap_values=$(_render "gcp" "$(_get_gcp_outputs)" '{"argocd": {"admin_login_enabled": false, "hostname": "argocd.example.com", "sso_credentials_secret_key": "liferay-credentials-argocd-sso", "tls_external_secret_key": "liferay-certificates-argocd"}}') &&
+	_assert_bootstrap_values "${bootstrap_values}" '.platformBaseOperators.argocd == {adminLoginEnabled: false, sso: {enabled: true}, url: "https://argocd.example.com"}' &&
+	_assert_bootstrap_values "${bootstrap_values}" '.platformBaseConfig.argocd.sso.credentialsSecretKey == "liferay-credentials-argocd-sso"' &&
+	_assert "${bootstrap_values}" '.argocd.gateway | .enabled and .hostname == "argocd.example.com" and .tls.externalSecretKey == "liferay-certificates-argocd" and (.envoyProxy.serviceAnnotations | length > 0)' &&
+	_assert_bootstrap_values "$(_render "gcp" "$(_get_gcp_outputs)" '{"argocd": {"hostname": "argocd.example.com"}}')" '.platformBaseOperators.argocd.url == "http://argocd.example.com"'
+}
+
+function _test_derives_the_gitops_repository_from_the_configuration {
+	local bootstrap_values
+
+	bootstrap_values=$(_render "aws" "$(_get_aws_outputs)" '{"gitops": {"repository": {"credentials_secret_name": "liferay-credentials-repo", "method": "ssh", "revision": "main", "url": "git@github.com:example/liferay-gitops.git"}}}')
+
+	_assert_bootstrap_values "${bootstrap_values}" '.platformBaseConfig.gitops.repository == {credentialsSecretName: "liferay-credentials-repo", method: "ssh", revision: "main", url: "git@github.com:example/liferay-gitops.git"}' &&
+	_assert "${bootstrap_values}" '.gitops.repository == {revision: "main", url: "git@github.com:example/liferay-gitops.git"}' &&
+	_assert_bootstrap_values "$(_render "aws" "$(_get_aws_outputs)")" '.platformBaseConfig.gitops.repository == {url: "https://github.com/example/liferay-gitops.git"}'
+}
+
+function _test_derives_the_operator_and_node_pool_values_from_the_outputs {
+	_assert_bootstrap_values "$(_render "aws" "$(_get_aws_outputs)")" '.platformNodePools == {} and (.platformBaseOperators | ."external-secrets".serviceAccount.annotations."eks.amazonaws.com/role-arn" == "arn:aws:iam::111111111111:role/liferay-test-external-secrets" and .networkPolicy.apiServerSources == [{ipBlock: {cidr: "10.0.1.0/24"}}, {ipBlock: {cidr: "10.0.2.0/24"}}])' &&
+	_assert_bootstrap_values "$(_render "azure" "$(_get_azure_outputs)")" '.platformNodePools == {systemNodePoolVMSize: "Standard_D16s_v3"} and (.platformBaseOperators | ."external-secrets".serviceAccount.annotations."azure.workload.identity/client-id" == "external-secrets-client-id")' &&
+	_assert_bootstrap_values "$(_render "gcp" "$(_get_gcp_outputs)" '{"terraform": {"platform": {"observability_config": {"enabled": true}}}}')" '.platformNodePools == {} and (.platformBaseOperators | has("external-secrets") | not)' &&
+	_assert_bootstrap_values "$(_render "aws" "$(_get_aws_outputs)")" '.platformBaseConfig | (has("platformBaseOperators") | not) and (has("platformNodePools") | not) and (.platformComponents.values | has("externalSecrets") | not)' &&
+	_assert_bootstrap_values "$(_render "azure" "$(_get_azure_outputs)" '{"setup": {"database": {"engine": "mysql"}}}')" '.platformBaseConfig.platformComponents.values.database.engine == "mysql"' &&
+	_assert_bootstrap_values "$(_render "gcp" "$(_get_gcp_outputs)" '{"setup": {"database": {"engine": "mysql"}}}')" '.platformBaseConfig.platformComponents.values.database.engine == "mysql"' &&
+	_assert_bootstrap_values "$(_render "gcp" "$(_get_gcp_outputs)")" 'has("platform") | not'
 }
 
 function _test_gcp_admits_api_server_and_konnectivity_agent {
@@ -181,10 +220,14 @@ function _test_gcp_enables_observability_from_configuration {
 	_assert "$(_render "gcp" "$(_get_gcp_outputs)" '{"terraform": {"platform": {"observability_config": {"enabled": true}}}}')" '.observability.enabled and any(.observability.parameters[]; .name == "gcp.clusterName" and .value == "liferay-test-cluster")'
 }
 
+function _test_ignores_customer_platform_components_values {
+	_assert "$(_render "aws" "$(_get_aws_outputs)" '{"platformComponents": {"values": {"networkPolicy": {"apiServerSources": [{"ipBlock": {"cidr": "192.0.2.0/24"}}]}}}}')" '.networkPolicy.apiServerSources == [{ipBlock: {cidr: "10.0.1.0/24"}}, {ipBlock: {cidr: "10.0.2.0/24"}}]'
+}
+
 function _test_names_the_cluster_secret_store_after_the_deployment {
-	_assert "$(_render "aws" "$(_get_aws_outputs)")" '.clusterSecretStores == {"liferay-test-secret-store": {spec: {provider: {aws: {region: "us-east-1", service: "SecretsManager"}}}}}' &&
-	_assert "$(_render "azure" "$(_get_azure_outputs)")" '.clusterSecretStores == {"liferay-test-secret-store": {spec: {provider: {azurekv: {vaultUrl: "https://liferay-test.vault.azure.net"}}}}}' &&
-	_assert "$(_render "gcp" "$(_get_gcp_outputs)")" '.clusterSecretStores == {"liferay-test-secret-store": {spec: {provider: {gcpsm: {projectID: "liferay-test-project"}}}}}'
+	_assert_bootstrap_values "$(_render "aws" "$(_get_aws_outputs)")" '.platformBaseConfig.clusterSecretStore == {name: "liferay-test-secret-store", provider: {aws: {region: "us-east-1", service: "SecretsManager"}}} and .platformBaseConfig.platformComponents.values.clusterSecretStoreName == "liferay-test-secret-store"' &&
+	_assert_bootstrap_values "$(_render "azure" "$(_get_azure_outputs)")" '.platformBaseConfig.clusterSecretStore == {name: "liferay-test-secret-store", provider: {azurekv: {vaultUrl: "https://liferay-test.vault.azure.net"}}}' &&
+	_assert_bootstrap_values "$(_render "gcp" "$(_get_gcp_outputs)")" '.platformBaseConfig.clusterSecretStore == {name: "liferay-test-secret-store", provider: {gcpsm: {projectID: "liferay-test-project"}}}'
 }
 
 main "${@}"

@@ -1,21 +1,17 @@
 {
 	"account_id": "your-aws-account-id",
 	"deployment_name": "liferay-aws-test",
+	"gitops": {
+		"repository": {
+			"url": "https://github.com/example/liferay-gitops.git"
+		}
+	},
 	"marketplace": false,
 	"options": {
 		"auto_approve": false,
 		"parallelism": 10,
 		"provider": "aws",
 		"version": "5.0.0"
-	},
-	"platformComponents": {
-		"values": {
-			"gitops": {
-				"repository": {
-					"url": "https://github.com/example/liferay-gitops.git"
-				}
-			}
-		}
 	},
 	"region": "us-east-1",
 	"setup": {

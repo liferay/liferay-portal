@@ -16,6 +16,9 @@ jobs:
                     filter: tree:0
                     show-progress: false
                     sparse-checkout: |
+                        cloud/helm/${{inputs.provider}}-platform-node-pools
+                        cloud/helm/platform-base-config
+                        cloud/helm/platform-base-operators
                         cloud/scripts
                         cloud/terraform/${{inputs.provider}}
             -   id: auth
@@ -85,6 +88,9 @@ jobs:
                         if [[ "${provider}" == "aws" ]]
                         then
                             files=(
+                                cloud/helm/aws-platform-node-pools
+                                cloud/helm/platform-base-config
+                                cloud/helm/platform-base-operators
                                 cloud/scripts/_aws_common.sh
                                 cloud/scripts/_aws_platform_values.jq
                                 cloud/scripts/_common.sh
@@ -100,6 +106,9 @@ jobs:
                         elif [[ "${provider}" == "azure" ]]
                         then
                             files=(
+                                cloud/helm/azure-platform-node-pools
+                                cloud/helm/platform-base-config
+                                cloud/helm/platform-base-operators
                                 cloud/scripts/_azure_common.sh
                                 cloud/scripts/_azure_platform_values.jq
                                 cloud/scripts/_common.sh
@@ -115,6 +124,8 @@ jobs:
                         elif [[ "${provider}" == "gcp" ]]
                         then
                             files=(
+                                cloud/helm/platform-base-config
+                                cloud/helm/platform-base-operators
                                 cloud/scripts/_common.sh
                                 cloud/scripts/_gcp_common.sh
                                 cloud/scripts/_gcp_platform_values.jq

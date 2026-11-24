@@ -1,19 +1,15 @@
 {
 	"deployment_name": "liferay-azure-test",
+	"gitops": {
+		"repository": {
+			"url": "https://github.com/example/liferay-gitops.git"
+		}
+	},
 	"options": {
 		"auto_approve": false,
 		"parallelism": 10,
 		"provider": "azure",
 		"version": "0.4.0"
-	},
-	"platformComponents": {
-		"values": {
-			"gitops": {
-				"repository": {
-					"url": "https://github.com/example/liferay-gitops.git"
-				}
-			}
-		}
 	},
 	"region": "eastus2",
 	"setup": {

@@ -1,19 +1,15 @@
 {
 	"deployment_name": "liferay-gcp-test",
+	"gitops": {
+		"repository": {
+			"url": "https://github.com/example/liferay-gitops.git"
+		}
+	},
 	"options": {
 		"auto_approve": false,
 		"parallelism": 10,
 		"provider": "gcp",
 		"version": "4.0.0"
-	},
-	"platformComponents": {
-		"values": {
-			"gitops": {
-				"repository": {
-					"url": "https://github.com/example/liferay-gitops.git"
-				}
-			}
-		}
 	},
 	"project_id": "your-gcp-project-id",
 	"region": "us-central1",

@@ -16,6 +16,7 @@ function main {
 
 	for script in "${scripts_dir}/setup_aws.sh" "${scripts_dir}/setup_azure.sh" "${scripts_dir}/setup_gcp.sh"
 	do
+		_run_test "${script}" _test_aborts_with_config_missing_gitops_repository_url
 		_run_test "${script}" _test_aborts_with_config_missing_required_key
 	done
 
@@ -173,13 +174,32 @@ function _test_aborts_with_config_missing_account_id {
 	return 1
 }
 
+function _test_aborts_with_config_missing_gitops_repository_url {
+	local config_json
+	local exit_code
+	local output
+	local result
+
+	config_json=$(jq --null-input '{account_id: "111111111111", deployment_name: "liferay-test", project_id: "project", region: "us-east-1", subscription_id: "subscription", tenant_id: "tenant"}')
+	result=$(_run_setup_test "${1}" "${config_json}")
+	exit_code=$(echo "${result}" | head -n 1)
+	output=$(echo "${result}" | tail -n +2)
+
+	if [ ${exit_code} -ne 0 ] && [[ ${output} == *'must contain a key named "gitops.repository.url"'* ]]
+	then
+		return 0
+	fi
+
+	return 1
+}
+
 function _test_aborts_with_config_missing_required_key {
 	local config_json
 	local exit_code
 	local output
 	local result
 
-	config_json=$(jq --null-input '{account_id: "111111111111", deployment_name: "liferay-test", project_id: "project", subscription_id: "subscription", tenant_id: "tenant"}')
+	config_json=$(jq --null-input '{account_id: "111111111111", deployment_name: "liferay-test", gitops: {repository: {url: "https://github.com/example/liferay-gitops.git"}}, project_id: "project", subscription_id: "subscription", tenant_id: "tenant"}')
 	result=$(_run_setup_test "${1}" "${config_json}")
 	exit_code=$(echo "${result}" | head -n 1)
 	output=$(echo "${result}" | tail -n +2)
@@ -269,7 +289,7 @@ function _test_aborts_with_tfstate_missing_bucket_name {
 	local output
 	local result
 
-	config_json=$(jq --null-input '{account_id: "111111111111", deployment_name: "liferay-test", project_id: "project", region: "us-east-1", tfstate: {}}')
+	config_json=$(jq --null-input '{account_id: "111111111111", deployment_name: "liferay-test", gitops: {repository: {url: "https://github.com/example/liferay-gitops.git"}}, project_id: "project", region: "us-east-1", tfstate: {}}')
 	result=$(_run_setup_test "${1}" "${config_json}")
 	exit_code=$(echo "${result}" | head -n 1)
 	output=$(echo "${result}" | tail -n +2)

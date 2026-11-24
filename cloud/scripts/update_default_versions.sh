@@ -22,6 +22,9 @@ function main {
 	fi
 
 	local aws_bootstrap_sources=(
+		"${ROOT_CLOUD_DIR}/helm/aws-platform-node-pools"
+		"${ROOT_CLOUD_DIR}/helm/platform-base-config"
+		"${ROOT_CLOUD_DIR}/helm/platform-base-operators"
 		"${ROOT_CLOUD_DIR}/scripts/_aws_common.sh"
 		"${ROOT_CLOUD_DIR}/scripts/_aws_platform_values.jq"
 		"${ROOT_CLOUD_DIR}/scripts/_common.sh"
@@ -36,6 +39,9 @@ function main {
 	_check_bootstrap "aws" "${aws_bootstrap_sources[@]}"
 
 	local azure_bootstrap_sources=(
+		"${ROOT_CLOUD_DIR}/helm/azure-platform-node-pools"
+		"${ROOT_CLOUD_DIR}/helm/platform-base-config"
+		"${ROOT_CLOUD_DIR}/helm/platform-base-operators"
 		"${ROOT_CLOUD_DIR}/scripts/_azure_common.sh"
 		"${ROOT_CLOUD_DIR}/scripts/_azure_platform_values.jq"
 		"${ROOT_CLOUD_DIR}/scripts/_common.sh"
@@ -50,6 +56,8 @@ function main {
 	_check_bootstrap "azure" "${azure_bootstrap_sources[@]}"
 
 	local gcp_bootstrap_sources=(
+		"${ROOT_CLOUD_DIR}/helm/platform-base-config"
+		"${ROOT_CLOUD_DIR}/helm/platform-base-operators"
 		"${ROOT_CLOUD_DIR}/scripts/_common.sh"
 		"${ROOT_CLOUD_DIR}/scripts/_gcp_common.sh"
 		"${ROOT_CLOUD_DIR}/scripts/_gcp_platform_values.jq"

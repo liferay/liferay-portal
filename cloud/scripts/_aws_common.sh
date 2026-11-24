@@ -86,6 +86,7 @@ function validate_config_json {
 	local required_keys=(
 		".account_id"
 		".deployment_name"
+		".gitops.repository.url"
 		".region"
 	)
 

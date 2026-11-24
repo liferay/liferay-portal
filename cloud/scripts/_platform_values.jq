@@ -1,5 +1,9 @@
-def artifact_values($configuration; $infrastructure_provider_chart_name; $liferay_chart_name):
-	$configuration.artifacts as $artifacts
+def bootstrap_values($configuration; $infrastructure_provider_chart_name; $liferay_chart_name):
+	.platformBaseConfig.platformComponents.values.networkPolicy.apiServerSources as $api_server_sources
+	| ($configuration.argocd // {}) as $argocd
+	| $configuration.artifacts as $artifacts
+	| "\($configuration.deployment_name)-secret-store" as $cluster_secret_store_name
+	| $configuration.gitops.repository as $repository
 	| def field($type; $name; $key):
 		$artifacts[$type][$name][$key] // error("artifacts.\($type).\($name).\($key) is missing");
 	def chart($name):
@@ -13,26 +17,99 @@ def artifact_values($configuration; $infrastructure_provider_chart_name; $lifera
 			tag: field("images"; $name; "version")
 		};
 	{
-		platformComponents: (chart("liferay-platform-components") + {
-			values: {
-				dxpOperator: (chart("liferay-dxp-operator") + {
-					values: {
-						image: image("liferay-dxp-operator")
+		platformBaseConfig: (
+			(.platformBaseConfig // {})
+			* {
+				argocd: {
+					sso: {
+						credentialsSecretKey: ($argocd.sso_credentials_secret_key // "")
 					}
-				}),
-				infrastructure: chart("liferay-infrastructure"),
-				infrastructureProvider: chart($infrastructure_provider_chart_name),
-				liferay: chart($liferay_chart_name),
-				observability: chart("observability")
-			}
-		})
-	};
-
-def platform_values($configuration; $infrastructure_provider_chart_name; $liferay_chart_name):
-	.
-	* artifact_values($configuration; $infrastructure_provider_chart_name; $liferay_chart_name)
-	* {
-		platformComponents: {
-			values: ($configuration.platformComponents.values // {})
-		}
+				},
+				clusterSecretStore: {
+					name: $cluster_secret_store_name
+				},
+				gitops: {
+					repository: (
+						{
+							credentialsSecretName: $repository.credentials_secret_name,
+							method: $repository.method,
+							revision: $repository.revision,
+							url: $repository.url
+						}
+						| with_entries(select(.value != null)))
+				},
+				platformComponents: (
+					chart("liferay-platform-components")
+					+ {
+						values: (
+							{
+								argocd: (
+									if $argocd.hostname == null then
+										{}
+									else
+										{
+											gateway: (
+												{
+													enabled: true,
+													hostname: $argocd.hostname
+												}
+												+ (
+													if $argocd.tls_external_secret_key == null then
+														{}
+													else
+														{
+															tls: {
+																externalSecretKey: $argocd.tls_external_secret_key
+															}
+														}
+													end))
+										}
+									end),
+								clusterSecretStoreName: $cluster_secret_store_name,
+								dxpOperator: (
+									chart("liferay-dxp-operator")
+									+ {
+										values: {
+											image: image("liferay-dxp-operator")
+										}
+									}),
+								gitops: {
+									repository: (
+										{
+											revision: $repository.revision,
+											url: $repository.url
+										}
+										| with_entries(select(.value != null)))
+								},
+								infrastructure: chart("liferay-infrastructure"),
+								infrastructureProvider: chart($infrastructure_provider_chart_name),
+								liferay: chart($liferay_chart_name),
+								observability: chart("observability")
+							}
+							| with_entries(select(.value != {})))
+					})
+			}),
+		platformBaseOperators: (
+			(.platformBaseOperators // {})
+			* {
+				argocd: (
+					{
+						adminLoginEnabled: (if $argocd.admin_login_enabled == null then true else $argocd.admin_login_enabled end),
+						sso: {
+							enabled: (($argocd.sso_credentials_secret_key // "") != "")
+						}
+					}
+					+ (
+						if $argocd.hostname == null then
+							{}
+						else
+							{
+								url: "\(if $argocd.tls_external_secret_key == null then "http" else "https" end)://\($argocd.hostname)"
+							}
+						end)),
+				networkPolicy: {
+					apiServerSources: $api_server_sources
+				}
+			}),
+		platformNodePools: (.platformNodePools // {})
 	};
