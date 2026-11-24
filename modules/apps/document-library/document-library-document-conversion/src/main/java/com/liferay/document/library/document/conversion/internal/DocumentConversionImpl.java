@@ -430,8 +430,8 @@ public class DocumentConversionImpl implements DocumentConversion {
 	private CompanyLocalService _companyLocalService;
 
 	private DocumentConverter _documentConverter;
-	private volatile ExecutorService _executorService;
-	private volatile OpenOfficeConfiguration _openOfficeConfiguration;
+	private ExecutorService _executorService;
+	private OpenOfficeConfiguration _openOfficeConfiguration;
 	private OpenOfficeConnection _openOfficeConnection;
 
 	@Reference

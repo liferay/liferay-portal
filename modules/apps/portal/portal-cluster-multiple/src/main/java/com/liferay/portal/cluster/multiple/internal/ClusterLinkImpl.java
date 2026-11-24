@@ -244,7 +244,7 @@ public class ClusterLinkImpl implements ClusterLink {
 		ClusterLinkImpl.class);
 
 	private int _channelCount;
-	private volatile ClusterChannelFactory _clusterChannelFactory;
+	private ClusterChannelFactory _clusterChannelFactory;
 	private List<ClusterChannel> _clusterChannels;
 	private List<ClusterReceiver> _clusterReceivers;
 	private ExecutorService _executorService;

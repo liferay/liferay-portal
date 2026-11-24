@@ -48,7 +48,7 @@ public class UploadGenerationsMVCActionCommand extends BaseMVCActionCommand {
 			actionRequest, actionResponse);
 	}
 
-	private volatile AICreatorOpenAIUploadFileEntryHandler
+	private AICreatorOpenAIUploadFileEntryHandler
 		_aiCreatorOpenAIFileEntryHandler;
 
 	@Reference(target = "(upload.response.handler.system.default=true)")

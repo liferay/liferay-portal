@@ -93,19 +93,15 @@ public class CommerceMessagingConfigurator {
 			Destination.class, destination, dictionary);
 	}
 
-	private volatile ServiceRegistration<Destination>
-		_basePriceListServiceRegistration;
+	private ServiceRegistration<Destination> _basePriceListServiceRegistration;
 
 	@Reference
 	private DestinationFactory _destinationFactory;
 
-	private volatile ServiceRegistration<Destination>
-		_orderStatusServiceRegistration;
-	private volatile ServiceRegistration<Destination>
-		_paymentStatusServiceRegistration;
-	private volatile ServiceRegistration<Destination>
-		_shipmentStatusServiceRegistration;
-	private volatile ServiceRegistration<Destination>
+	private ServiceRegistration<Destination> _orderStatusServiceRegistration;
+	private ServiceRegistration<Destination> _paymentStatusServiceRegistration;
+	private ServiceRegistration<Destination> _shipmentStatusServiceRegistration;
+	private ServiceRegistration<Destination>
 		_subscriptionStatusServiceRegistration;
 
 }

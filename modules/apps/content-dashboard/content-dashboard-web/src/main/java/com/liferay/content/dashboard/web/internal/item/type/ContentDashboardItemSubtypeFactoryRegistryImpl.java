@@ -54,7 +54,7 @@ public class ContentDashboardItemSubtypeFactoryRegistryImpl
 		_serviceTrackerMap.close();
 	}
 
-	private volatile ServiceTrackerMap
-		<String, ContentDashboardItemSubtypeFactory> _serviceTrackerMap;
+	private ServiceTrackerMap<String, ContentDashboardItemSubtypeFactory>
+		_serviceTrackerMap;
 
 }

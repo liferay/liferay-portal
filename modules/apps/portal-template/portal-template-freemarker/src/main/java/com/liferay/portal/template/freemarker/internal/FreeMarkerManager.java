@@ -645,8 +645,7 @@ public class FreeMarkerManager extends BaseTemplateManager {
 	private volatile FreeMarkerEngineConfiguration
 		_freeMarkerEngineConfiguration;
 	private FreeMarkerTemplateResourceCache _freeMarkerTemplateResourceCache;
-	private volatile FreeMarkerTemplateResourceLoader
-		_freeMarkerTemplateResourceLoader;
+	private FreeMarkerTemplateResourceLoader _freeMarkerTemplateResourceLoader;
 	private volatile NoticeableExecutorService _noticeableExecutorService;
 
 	@Reference

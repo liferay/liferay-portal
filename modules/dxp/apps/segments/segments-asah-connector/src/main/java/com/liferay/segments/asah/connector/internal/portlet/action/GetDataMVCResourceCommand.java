@@ -501,8 +501,7 @@ public class GetDataMVCResourceCommand extends BaseMVCResourceCommand {
 	@Reference
 	private SegmentsExperienceService _segmentsExperienceService;
 
-	private volatile SegmentsExperimentConfiguration
-		_segmentsExperimentConfiguration;
+	private SegmentsExperimentConfiguration _segmentsExperimentConfiguration;
 
 	@Reference
 	private SegmentsExperimentRelService _segmentsExperimentRelService;

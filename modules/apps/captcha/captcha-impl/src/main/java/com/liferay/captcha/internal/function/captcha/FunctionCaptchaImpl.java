@@ -252,8 +252,7 @@ public class FunctionCaptchaImpl extends SimpleCaptchaImpl {
 	@Reference
 	private CompanyLocalService _companyLocalService;
 
-	private volatile FunctionCaptchaImplConfiguration
-		_functionCaptchaImplConfiguration;
+	private FunctionCaptchaImplConfiguration _functionCaptchaImplConfiguration;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

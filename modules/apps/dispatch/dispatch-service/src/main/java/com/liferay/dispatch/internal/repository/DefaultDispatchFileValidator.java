@@ -62,6 +62,6 @@ public class DefaultDispatchFileValidator extends BaseDispatchFileValidator {
 			DispatchConfiguration.class, properties);
 	}
 
-	private volatile DispatchConfiguration _dispatchConfiguration;
+	private DispatchConfiguration _dispatchConfiguration;
 
 }

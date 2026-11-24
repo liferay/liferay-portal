@@ -88,7 +88,7 @@ public class AddDefaultJournalStructuresPortalInstanceLifecycleListener
 	@Reference
 	private GroupLocalService _groupLocalService;
 
-	private volatile JournalServiceConfiguration _journalServiceConfiguration;
+	private JournalServiceConfiguration _journalServiceConfiguration;
 	private long _lastModifiedTime;
 
 	@Reference(target = ModuleServiceLifecycle.PORTAL_INITIALIZED)

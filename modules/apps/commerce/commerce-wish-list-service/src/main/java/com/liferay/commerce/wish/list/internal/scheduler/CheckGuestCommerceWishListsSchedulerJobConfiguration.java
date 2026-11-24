@@ -60,8 +60,7 @@ public class CheckGuestCommerceWishListsSchedulerJobConfiguration
 			_commerceWishListConfiguration.checkInterval(), TimeUnit.MINUTE);
 	}
 
-	private volatile CommerceWishListConfiguration
-		_commerceWishListConfiguration;
+	private CommerceWishListConfiguration _commerceWishListConfiguration;
 
 	@Reference
 	private CommerceWishListLocalService _commerceWishListLocalService;

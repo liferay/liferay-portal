@@ -99,7 +99,7 @@ public class EditAssetCategoryCPAttachmentFileEntryMVCRenderCommand
 	@Reference
 	private ActionHelper _actionHelper;
 
-	private volatile AttachmentsConfiguration _attachmentsConfiguration;
+	private AttachmentsConfiguration _attachmentsConfiguration;
 
 	@Reference
 	private ItemSelector _itemSelector;

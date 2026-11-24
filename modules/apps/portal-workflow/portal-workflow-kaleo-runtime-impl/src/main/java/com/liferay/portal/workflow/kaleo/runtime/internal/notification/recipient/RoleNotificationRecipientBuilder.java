@@ -325,8 +325,7 @@ public class RoleNotificationRecipientBuilder
 		return false;
 	}
 
-	private volatile ServiceTrackerList<GroupAwareRoleValidator>
-		_serviceTrackerList;
+	private ServiceTrackerList<GroupAwareRoleValidator> _serviceTrackerList;
 	private volatile WorkflowDefinitionConfiguration
 		_workflowDefinitionConfiguration;
 

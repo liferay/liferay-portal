@@ -101,7 +101,7 @@ public class SearchResultPermissionFilterFactoryImpl
 
 	private volatile DefaultSearchResultPermissionFilterConfiguration
 		_defaultSearchResultPermissionFilterConfiguration;
-	private volatile ServiceTrackerMap
+	private ServiceTrackerMap
 		<String, ModelResourcePermission<? extends ClassedModel>>
 			_serviceTrackerMap;
 

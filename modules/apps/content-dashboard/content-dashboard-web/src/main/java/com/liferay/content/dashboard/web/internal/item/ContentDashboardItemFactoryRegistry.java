@@ -81,7 +81,7 @@ public class ContentDashboardItemFactoryRegistry {
 	@Reference
 	private InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
 
-	private volatile ServiceTrackerMap<String, ContentDashboardItemFactory<?>>
+	private ServiceTrackerMap<String, ContentDashboardItemFactory<?>>
 		_serviceTrackerMap;
 
 	private class ContentDashboardItemFactoryServiceTrackerCustomizer

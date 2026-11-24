@@ -179,6 +179,6 @@ public class SoapExtender {
 	@Reference
 	private SoapDescriptorBuilder _soapDescriptorBuilder;
 
-	private volatile SoapExtenderConfiguration _soapExtenderConfiguration;
+	private SoapExtenderConfiguration _soapExtenderConfiguration;
 
 }

@@ -688,8 +688,7 @@ public class AssetPublisherWebHelper {
 	@Reference
 	private PortletPreferencesLocalService _portletPreferencesLocalService;
 
-	private volatile ServiceTrackerList<AssetEntryQueryProcessor>
-		_serviceTrackerList;
+	private ServiceTrackerList<AssetEntryQueryProcessor> _serviceTrackerList;
 
 	@Reference
 	private SubscriptionLocalService _subscriptionLocalService;

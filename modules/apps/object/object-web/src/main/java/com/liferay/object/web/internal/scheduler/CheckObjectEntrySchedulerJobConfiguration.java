@@ -85,8 +85,7 @@ public class CheckObjectEntrySchedulerJobConfiguration
 	@Reference
 	private ObjectEntryLocalService _objectEntryLocalService;
 
-	private volatile ObjectEntryScheduleConfiguration
-		_objectEntryScheduleConfiguration;
+	private ObjectEntryScheduleConfiguration _objectEntryScheduleConfiguration;
 
 	@Reference
 	private ObjectEntryVersionLocalService _objectEntryVersionLocalService;

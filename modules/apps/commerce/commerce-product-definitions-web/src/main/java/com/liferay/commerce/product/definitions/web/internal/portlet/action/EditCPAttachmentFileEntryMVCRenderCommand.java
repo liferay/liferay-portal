@@ -101,7 +101,7 @@ public class EditCPAttachmentFileEntryMVCRenderCommand
 	@Reference
 	private ActionHelper _actionHelper;
 
-	private volatile AttachmentsConfiguration _attachmentsConfiguration;
+	private AttachmentsConfiguration _attachmentsConfiguration;
 
 	@Reference
 	private CommerceOptionTypeRegistry _commerceOptionTypeRegistry;

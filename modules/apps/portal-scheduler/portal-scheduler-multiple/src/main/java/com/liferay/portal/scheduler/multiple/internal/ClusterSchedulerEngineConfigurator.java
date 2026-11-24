@@ -75,7 +75,7 @@ public class ClusterSchedulerEngineConfigurator {
 	@Reference(target = "(scheduler.engine.proxy=false)")
 	private SchedulerEngine _schedulerEngine;
 
-	private volatile ServiceRegistration<SchedulerEngine>
+	private ServiceRegistration<SchedulerEngine>
 		_schedulerEngineServiceRegistration;
 	private ServiceRegistration<IdentifiableOSGiService> _serviceRegistration;
 

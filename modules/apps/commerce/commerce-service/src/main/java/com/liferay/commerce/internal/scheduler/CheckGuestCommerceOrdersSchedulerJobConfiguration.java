@@ -61,7 +61,7 @@ public class CheckGuestCommerceOrdersSchedulerJobConfiguration
 			_commerceOrderConfiguration.checkInterval(), TimeUnit.MINUTE);
 	}
 
-	private volatile CommerceOrderConfiguration _commerceOrderConfiguration;
+	private CommerceOrderConfiguration _commerceOrderConfiguration;
 
 	@Reference
 	private CommerceOrderLocalService _commerceOrderLocalService;

@@ -86,7 +86,7 @@ public class UploadTempAssetCategoryAttachmentMVCActionCommand
 	private final AssetCategoryAttachmentsUploadResponseHandler
 		_assetCategoryAttachmentsUploadResponseHandler =
 			new AssetCategoryAttachmentsUploadResponseHandler();
-	private volatile AttachmentsConfiguration _attachmentsConfiguration;
+	private AttachmentsConfiguration _attachmentsConfiguration;
 
 	@Reference
 	private File _file;

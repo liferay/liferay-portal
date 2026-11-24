@@ -57,7 +57,7 @@ public class SiteNavigationMenuItemTypeRegistryImpl
 		_serviceTrackerMap.close();
 	}
 
-	private volatile ServiceTrackerMap<String, SiteNavigationMenuItemType>
+	private ServiceTrackerMap<String, SiteNavigationMenuItemType>
 		_serviceTrackerMap;
 
 }

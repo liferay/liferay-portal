@@ -68,7 +68,7 @@ public class AMMessagingConfigurator {
 		}
 	}
 
-	private volatile AMConfiguration _amConfiguration;
+	private AMConfiguration _amConfiguration;
 
 	@Reference
 	private DestinationFactory _destinationFactory;

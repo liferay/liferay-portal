@@ -87,7 +87,7 @@ public class ProductNavigationProductMenuTopHeadDynamicInclude
 	@Reference
 	private AbsolutePortalURLBuilderFactory _absolutePortalURLBuilderFactory;
 
-	private volatile Bundle _bundle;
+	private Bundle _bundle;
 
 	@Reference
 	private ProductNavigationProductMenuHelper

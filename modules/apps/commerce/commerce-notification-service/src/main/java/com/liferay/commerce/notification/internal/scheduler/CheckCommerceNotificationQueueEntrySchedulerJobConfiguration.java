@@ -69,7 +69,7 @@ public class CheckCommerceNotificationQueueEntrySchedulerJobConfiguration
 			TimeUnit.MINUTE);
 	}
 
-	private volatile CommerceNotificationQueueEntryConfiguration
+	private CommerceNotificationQueueEntryConfiguration
 		_commerceNotificationQueueEntryConfiguration;
 
 	@Reference

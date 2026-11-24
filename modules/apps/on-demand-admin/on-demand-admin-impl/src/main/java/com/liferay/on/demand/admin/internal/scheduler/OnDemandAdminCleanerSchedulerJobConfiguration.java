@@ -57,7 +57,7 @@ public class OnDemandAdminCleanerSchedulerJobConfiguration
 			_onDemandAdminConfiguration.cleanUpInterval(), TimeUnit.HOUR);
 	}
 
-	private volatile OnDemandAdminConfiguration _onDemandAdminConfiguration;
+	private OnDemandAdminConfiguration _onDemandAdminConfiguration;
 
 	@Reference
 	private OnDemandAdminManager _onDemandAdminManager;

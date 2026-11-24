@@ -213,7 +213,7 @@ public class SearchAdminPortlet extends MVCPortlet {
 	@Reference
 	private Portal _portal;
 
-	private volatile ReindexConfiguration _reindexConfiguration;
+	private ReindexConfiguration _reindexConfiguration;
 
 	@Reference
 	private SearchCapabilities _searchCapabilities;

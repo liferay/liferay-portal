@@ -896,8 +896,7 @@ public class EmailNotificationType extends BaseNotificationType {
 	@Reference
 	private RoleLocalService _roleLocalService;
 
-	private volatile ServiceTrackerList<TemplateContextContributor>
-		_serviceTrackerList;
+	private ServiceTrackerList<TemplateContextContributor> _serviceTrackerList;
 
 	@Reference
 	private SubscriptionLocalService _subscriptionLocalService;

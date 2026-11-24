@@ -194,7 +194,7 @@ public class SVG4EverybodyTopHeadDynamicInclude extends BaseDynamicInclude {
 	@Reference
 	private AbsolutePortalURLBuilderFactory _absolutePortalURLBuilderFactory;
 
-	private volatile BundleContext _bundleContext;
+	private BundleContext _bundleContext;
 
 	@Reference
 	private CETManager _cetManager;

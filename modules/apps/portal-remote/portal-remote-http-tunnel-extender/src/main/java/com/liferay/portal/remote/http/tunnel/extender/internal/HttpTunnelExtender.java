@@ -203,8 +203,7 @@ public class HttpTunnelExtender
 	}
 
 	private BundleTracker<?> _bundleTracker;
-	private volatile HttpTunnelExtenderConfiguration
-		_httpTunnelExtenderConfiguration;
+	private HttpTunnelExtenderConfiguration _httpTunnelExtenderConfiguration;
 
 	private final class ServiceRegistrations {
 

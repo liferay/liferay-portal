@@ -446,7 +446,7 @@ public class LayoutLockManagerImpl implements LayoutLockManager {
 	private LayoutPageTemplateEntryLocalService
 		_layoutPageTemplateEntryLocalService;
 
-	private volatile long _lockExpirationTime;
+	private long _lockExpirationTime;
 
 	@Reference
 	private LockLocalService _lockLocalService;

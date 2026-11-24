@@ -81,7 +81,7 @@ public class CTCollectionHistoryProviderRegistryImpl
 	private ClassNameLocalService _classNameLocalService;
 
 	private CTCollectionHistoryProvider<?> _defaultctCollectionHistoryProvider;
-	private volatile ServiceTrackerMap<String, CTCollectionHistoryProvider<?>>
+	private ServiceTrackerMap<String, CTCollectionHistoryProvider<?>>
 		_serviceTrackerMap;
 
 }

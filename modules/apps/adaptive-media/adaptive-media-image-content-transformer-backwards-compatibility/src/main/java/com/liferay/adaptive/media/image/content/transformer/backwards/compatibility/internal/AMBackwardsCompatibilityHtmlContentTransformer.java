@@ -299,7 +299,7 @@ public class AMBackwardsCompatibilityHtmlContentTransformer
 			"(?:\\?.*$)?)|((?:/?[^\\s]*)/documents/(d)/(.*)/" +
 				"([_A-Za-z0-9-]+)?(?:\\?.*$)?)");
 
-	private volatile AMBackwardsCompatibilityHtmlContentTransformerConfiguration
+	private AMBackwardsCompatibilityHtmlContentTransformerConfiguration
 		_amBackwardsCompatibilityHtmlContentTransformerConfiguration;
 
 	@Reference

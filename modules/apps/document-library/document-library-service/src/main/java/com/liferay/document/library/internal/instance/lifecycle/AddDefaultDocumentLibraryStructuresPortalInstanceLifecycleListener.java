@@ -121,7 +121,7 @@ public class AddDefaultDocumentLibraryStructuresPortalInstanceLifecycleListener
 	@Reference
 	private DDMStructureLocalService _ddmStructureLocalService;
 
-	private volatile DLConfiguration _dlConfiguration;
+	private DLConfiguration _dlConfiguration;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

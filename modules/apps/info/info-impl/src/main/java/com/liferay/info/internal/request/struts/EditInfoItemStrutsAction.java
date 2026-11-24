@@ -1001,7 +1001,7 @@ public class EditInfoItemStrutsAction implements StrutsAction {
 	@Reference
 	private InfoItemServiceRegistry _infoItemServiceRegistry;
 
-	private volatile InfoRequestFieldValuesProviderHelper
+	private InfoRequestFieldValuesProviderHelper
 		_infoRequestFieldValuesProviderHelper;
 
 	@Reference

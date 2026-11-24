@@ -81,7 +81,7 @@ public class UploadCSDiagramSettingImageMVCActionCommand
 	private static final Log _log = LogFactoryUtil.getLog(
 		UploadCSDiagramSettingImageMVCActionCommand.class);
 
-	private volatile CSDiagramSettingImageConfiguration
+	private CSDiagramSettingImageConfiguration
 		_csDiagramSettingImageConfiguration;
 	private final CSDiagramSettingImageUploadFileEntryHandler
 		_csDiagramSettingImageUploadFileEntryHandler =

@@ -63,7 +63,7 @@ public class CheckFileEntrySchedulerJobConfiguration
 	@Reference
 	private CompanyLocalService _companyLocalService;
 
-	private volatile DLConfiguration _dlConfiguration;
+	private DLConfiguration _dlConfiguration;
 
 	@Reference
 	private DLFileEntryLocalService _dlFileEntryLocalService;

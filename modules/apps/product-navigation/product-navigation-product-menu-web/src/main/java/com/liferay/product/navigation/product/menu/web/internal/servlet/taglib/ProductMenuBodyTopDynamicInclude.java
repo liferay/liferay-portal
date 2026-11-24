@@ -74,7 +74,7 @@ public class ProductMenuBodyTopDynamicInclude extends BaseDynamicInclude {
 		_bundleContext = bundleContext;
 	}
 
-	private volatile BundleContext _bundleContext;
+	private BundleContext _bundleContext;
 
 	@Reference
 	private ProductNavigationProductMenuHelper

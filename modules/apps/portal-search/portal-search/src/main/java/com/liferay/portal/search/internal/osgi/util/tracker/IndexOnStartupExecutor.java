@@ -168,7 +168,7 @@ public class IndexOnStartupExecutor
 	@Reference
 	private IndexWriterHelper _indexWriterHelper;
 
-	private volatile ReindexConfiguration _reindexConfiguration;
+	private ReindexConfiguration _reindexConfiguration;
 	private ServiceTrackerMap
 		<String, ServiceRegistration<PortalInstanceLifecycleListener>>
 			_serviceTrackerMap;

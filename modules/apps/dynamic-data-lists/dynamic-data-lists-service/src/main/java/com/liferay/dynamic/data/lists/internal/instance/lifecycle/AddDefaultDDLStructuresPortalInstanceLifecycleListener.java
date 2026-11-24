@@ -80,7 +80,7 @@ public class AddDefaultDDLStructuresPortalInstanceLifecycleListener
 			DDLServiceConfiguration.class, properties);
 	}
 
-	private volatile DDLServiceConfiguration _ddlServiceConfiguration;
+	private DDLServiceConfiguration _ddlServiceConfiguration;
 
 	@Reference
 	private DefaultDDMStructureHelper _defaultDDMStructureHelper;

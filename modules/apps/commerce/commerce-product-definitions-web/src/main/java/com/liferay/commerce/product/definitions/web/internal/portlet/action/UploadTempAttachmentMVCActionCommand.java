@@ -80,7 +80,7 @@ public class UploadTempAttachmentMVCActionCommand extends BaseMVCActionCommand {
 	private static final Log _log = LogFactoryUtil.getLog(
 		UploadTempAttachmentMVCActionCommand.class);
 
-	private volatile AttachmentsConfiguration _attachmentsConfiguration;
+	private AttachmentsConfiguration _attachmentsConfiguration;
 	private final AttachmentsUploadResponseHandler
 		_attachmentsUploadResponseHandler =
 			new AttachmentsUploadResponseHandler();

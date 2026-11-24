@@ -676,7 +676,7 @@ public class DynamicRegistrationServiceContainerRequestFilter
 	@Reference
 	private Portal _portal;
 
-	private volatile PortalCache<String, RateLimitBucket> _portalCache;
+	private PortalCache<String, RateLimitBucket> _portalCache;
 	private final Object _rateLimitLock = new Object();
 
 	@Reference

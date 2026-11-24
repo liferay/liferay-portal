@@ -539,7 +539,7 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 		ClusterExecutorImpl.class);
 
 	private ClusterChannel _clusterChannel;
-	private volatile ClusterChannelFactory _clusterChannelFactory;
+	private ClusterChannelFactory _clusterChannelFactory;
 	private final Map<Address, ClusterNodeStatus> _clusterNodeStatuses =
 		new ConcurrentHashMap<>();
 	private ExecutorService _executorService;

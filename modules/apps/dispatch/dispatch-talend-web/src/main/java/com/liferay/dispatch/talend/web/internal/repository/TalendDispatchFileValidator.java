@@ -63,6 +63,6 @@ public class TalendDispatchFileValidator extends BaseDispatchFileValidator {
 			DispatchTalendConfiguration.class, properties);
 	}
 
-	private volatile DispatchTalendConfiguration _dispatchTalendConfiguration;
+	private DispatchTalendConfiguration _dispatchTalendConfiguration;
 
 }

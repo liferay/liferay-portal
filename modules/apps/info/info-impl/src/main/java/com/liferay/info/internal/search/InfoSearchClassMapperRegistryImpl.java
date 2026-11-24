@@ -78,7 +78,7 @@ public class InfoSearchClassMapperRegistryImpl
 		_serviceTrackerMap.close();
 	}
 
-	private volatile ServiceTrackerMap<String, InfoSearchClassMapper<?>>
+	private ServiceTrackerMap<String, InfoSearchClassMapper<?>>
 		_serviceTrackerMap;
 
 }

@@ -167,7 +167,7 @@ public class CheckRedirectNotFoundEntriesSchedulerJobConfiguration
 	@Reference
 	private IndexWriterHelper _indexWriterHelper;
 
-	private volatile RedirectConfiguration _redirectConfiguration;
+	private RedirectConfiguration _redirectConfiguration;
 
 	@Reference
 	private RedirectNotFoundEntryLocalService

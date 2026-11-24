@@ -80,7 +80,7 @@ public class UploadCommerceMediaDefaultImageMVCActionCommand
 	private static final Log _log = LogFactoryUtil.getLog(
 		UploadCommerceMediaDefaultImageMVCActionCommand.class);
 
-	private volatile AttachmentsConfiguration _attachmentsConfiguration;
+	private AttachmentsConfiguration _attachmentsConfiguration;
 	private final AttachmentsUploadResponseHandler
 		_attachmentsUploadResponseHandler =
 			new AttachmentsUploadResponseHandler();

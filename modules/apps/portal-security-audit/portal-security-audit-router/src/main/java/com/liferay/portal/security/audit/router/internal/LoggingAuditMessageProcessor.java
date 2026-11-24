@@ -119,9 +119,8 @@ public class LoggingAuditMessageProcessor implements AuditMessageProcessor {
 	private static final Log _log = LogFactoryUtil.getLog(
 		LoggingAuditMessageProcessor.class);
 
-	private volatile LoggingAuditMessageProcessorConfiguration
+	private LoggingAuditMessageProcessorConfiguration
 		_loggingAuditMessageProcessorConfiguration;
-	private volatile ServiceTrackerMap<String, LogMessageFormatter>
-		_serviceTrackerMap;
+	private ServiceTrackerMap<String, LogMessageFormatter> _serviceTrackerMap;
 
 }

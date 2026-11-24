@@ -83,6 +83,6 @@ public class ProductNavigationControlMenuTopHeadDynamicInclude
 	@Reference
 	private AbsolutePortalURLBuilderFactory _absolutePortalURLBuilderFactory;
 
-	private volatile Bundle _bundle;
+	private Bundle _bundle;
 
 }

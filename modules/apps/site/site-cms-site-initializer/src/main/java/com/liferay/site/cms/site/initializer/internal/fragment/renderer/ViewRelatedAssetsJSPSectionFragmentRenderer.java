@@ -69,7 +69,7 @@ public class ViewRelatedAssetsJSPSectionFragmentRenderer
 	@Reference
 	private DepotEntryLocalService _depotEntryLocalService;
 
-	private volatile DLConfiguration _dlConfiguration;
+	private DLConfiguration _dlConfiguration;
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
