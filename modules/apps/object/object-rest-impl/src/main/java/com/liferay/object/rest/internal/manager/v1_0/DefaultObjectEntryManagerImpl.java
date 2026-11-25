@@ -3975,7 +3975,8 @@ public class DefaultObjectEntryManagerImpl
 			_objectFieldLocalService.getCustomObjectFields(objectDefinitionId);
 
 		for (ObjectField objectField : objectFields) {
-			if (!ObjectFieldUtil.isReadOnly(
+			if (ObjectFieldUtil.isImmutable(objectField) ||
+				!ObjectFieldUtil.isReadOnly(
 					ddmExpressionFactory, objectField, properties)) {
 
 				continue;

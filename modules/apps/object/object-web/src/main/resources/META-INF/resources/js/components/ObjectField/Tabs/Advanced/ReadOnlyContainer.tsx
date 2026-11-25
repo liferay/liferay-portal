@@ -31,13 +31,7 @@ export function ReadOnlyContainer({
 	values,
 }: ReadOnlyContainerProps) {
 	const setReadOnly = (value: ReadOnlyFieldValue) => {
-		setValues({
-			readOnly: value,
-			required:
-				value === 'true' || value === 'conditional'
-					? false
-					: requiredField,
-		});
+		setValues({readOnly: value});
 	};
 
 	return (
@@ -75,7 +69,7 @@ export function ReadOnlyContainer({
 						/>
 
 						<ClayRadio
-							disabled={disabled}
+							disabled={disabled || requiredField}
 							label={Liferay.Language.get('conditional')}
 							onClick={() => setReadOnly('conditional')}
 							value="conditional"

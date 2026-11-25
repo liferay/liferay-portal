@@ -42,6 +42,8 @@ import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
+import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
@@ -56,6 +58,8 @@ import java.text.SimpleDateFormat;
 
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -297,6 +301,18 @@ public class ObjectFieldUtil {
 		return JSONUtil.putAll(_metadataObjectFieldNames.toArray());
 	}
 
+	public static boolean isImmutable(ObjectField objectField) {
+		if (objectField.hasInsertValues() && objectField.isRequired() &&
+			Objects.equals(
+				objectField.getReadOnly(),
+				ObjectFieldConstants.READ_ONLY_TRUE)) {
+
+			return true;
+		}
+
+		return false;
+	}
+
 	public static boolean isMetadata(String objectFieldName) {
 		return _metadataObjectFieldNames.contains(objectFieldName);
 	}
@@ -305,6 +321,10 @@ public class ObjectFieldUtil {
 			DDMExpressionFactory ddmExpressionFactory, ObjectEntry objectEntry,
 			ObjectField objectField, long userId)
 		throws PortalException {
+
+		if ((objectEntry == null) && isImmutable(objectField)) {
+			return false;
+		}
 
 		if (!Objects.equals(
 				objectField.getReadOnly(),
@@ -376,6 +396,51 @@ public class ObjectFieldUtil {
 		}
 
 		return objectFieldsMap;
+	}
+
+	public static void validateImmutableObjectFields(
+			Map<String, ? extends Object> existingValues,
+			List<ObjectField> objectFields,
+			Map<String, ? extends Object> values)
+		throws PortalException {
+
+		for (ObjectField objectField : objectFields) {
+			if (!isImmutable(objectField)) {
+				continue;
+			}
+
+			Object existingValue = existingValues.get(objectField.getName());
+			Object value = values.get(objectField.getName());
+
+			if (Validator.isNotNull(existingValue) &&
+				Validator.isNotNull(value)) {
+
+				_validateNewValue(existingValue, objectField, value);
+			}
+
+			if (!objectField.isLocalized()) {
+				continue;
+			}
+
+			_validateImmutableLocalizedValues(
+				(Map<String, ?>)existingValues.get(
+					objectField.getI18nObjectFieldName()),
+				(Map<String, ?>)values.get(
+					objectField.getI18nObjectFieldName()),
+				objectField);
+		}
+	}
+
+	public static void validateReadOnlyObjectFields(
+			DDMExpressionFactory ddmExpressionFactory,
+			List<ObjectField> objectFields, Map<String, Object> values)
+		throws PortalException {
+
+		validateReadOnlyObjectFields(
+			ddmExpressionFactory, new HashMap<>(),
+			ListUtil.filter(
+				objectFields, objectField -> !isImmutable(objectField)),
+			values);
 	}
 
 	public static void validateReadOnlyObjectFields(
@@ -485,6 +550,51 @@ public class ObjectFieldUtil {
 		return GetterUtil.getLong(jsonObject.get("id"));
 	}
 
+	private static Date _getValueDate(Object value) {
+		if (value instanceof Date) {
+			return (Date)value;
+		}
+
+		DateFormat dateFormat = new SimpleDateFormat(
+			getDateTimePattern((String)value));
+
+		try {
+			return dateFormat.parse((String)value);
+		}
+		catch (ParseException parseException) {
+			throw new RuntimeException(parseException);
+		}
+	}
+
+	private static void _validateImmutableLocalizedValues(
+			Map<String, ?> existingLocalizedValues,
+			Map<String, ?> localizedValues, ObjectField objectField)
+		throws PortalException {
+
+		if (MapUtil.isEmpty(existingLocalizedValues) ||
+			(localizedValues == null)) {
+
+			return;
+		}
+
+		Set<String> languageIds = new HashSet<>(
+			existingLocalizedValues.keySet());
+
+		languageIds.addAll(localizedValues.keySet());
+
+		for (String languageId : languageIds) {
+			Object existingValue = existingLocalizedValues.get(languageId);
+			Object value = localizedValues.get(languageId);
+
+			if (Validator.isNull(existingValue) != Validator.isNull(value)) {
+				throw new ObjectFieldReadOnlyException(
+					"Object field " + objectField.getName() + " is read only");
+			}
+
+			_validateNewValue(existingValue, objectField, value);
+		}
+	}
+
 	private static void _validateNewValue(
 			Object existingValue, ObjectField objectField, Object value)
 		throws PortalException {
@@ -545,17 +655,15 @@ public class ObjectFieldUtil {
 
 			if (objectField.compareBusinessType(
 					ObjectFieldConstants.BUSINESS_TYPE_PICKLIST) &&
-				Objects.equals(
-					JSONFactoryUtil.createJSONObject(
-						JSONFactoryUtil.looseSerializeDeep(value)
-					).get(
-						"key"
-					),
-					existingValue)) {
+				!(value instanceof String)) {
 
-				return;
+				JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
+					JSONFactoryUtil.looseSerializeDeep(value));
+
+				value = jsonObject.get("key");
 			}
-			else if (Objects.equals(existingValue, value)) {
+
+			if (Objects.equals(existingValue, value)) {
 				return;
 			}
 		}
@@ -581,18 +689,8 @@ public class ObjectFieldUtil {
 
 			Date existingValueDate = new Date(timestamp.getTime());
 
-			DateFormat dateFormat = new SimpleDateFormat(
-				getDateTimePattern((String)value));
-
-			try {
-				Date valueDate = dateFormat.parse((String)value);
-
-				if (DateUtil.equals(existingValueDate, valueDate)) {
-					return;
-				}
-			}
-			catch (ParseException parseException) {
-				throw new RuntimeException(parseException);
+			if (DateUtil.equals(existingValueDate, _getValueDate(value))) {
+				return;
 			}
 		}
 		else {

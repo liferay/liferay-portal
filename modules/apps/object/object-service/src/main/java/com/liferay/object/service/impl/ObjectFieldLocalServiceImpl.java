@@ -860,15 +860,14 @@ public class ObjectFieldLocalServiceImpl
 						"Syntax error in: " + readOnlyConditionExpression),
 					"readOnlyConditionExpression", readOnlyConditionExpression);
 			}
-		}
 
-		if (required &&
-			!Objects.equals(readOnly, ObjectFieldConstants.READ_ONLY_FALSE)) {
-
-			_handleException(
-				new ObjectFieldReadOnlyException(
-					"Required object field cannot be read only"),
-				"readOnly", readOnly);
+			if (required) {
+				_handleException(
+					new ObjectFieldReadOnlyException(
+						"Required object field cannot be conditionally read " +
+							"only"),
+					"readOnly", readOnly);
+			}
 		}
 	}
 
