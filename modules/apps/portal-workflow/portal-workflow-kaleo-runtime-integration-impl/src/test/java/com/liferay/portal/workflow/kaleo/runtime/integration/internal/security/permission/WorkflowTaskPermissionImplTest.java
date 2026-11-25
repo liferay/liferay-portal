@@ -26,6 +26,7 @@ import com.liferay.portal.security.permission.SimplePermissionChecker;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.workflow.kaleo.service.KaleoTaskInstanceTokenLocalService;
 import com.liferay.portal.workflow.security.permission.WorkflowTaskPermission;
+import com.liferay.portal.workflow.security.permission.WorkflowTaskPermissionContributor;
 
 import java.io.Serializable;
 
@@ -36,6 +37,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
+import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -63,6 +65,20 @@ public class WorkflowTaskPermissionImplTest {
 		_setUpGroupLocalService();
 		_setUpKaleoTaskInstanceTokenLocalService();
 		_setUpWorkflowHandlerRegistryUtil();
+
+		WorkflowTaskPermissionImpl workflowTaskPermissionImpl =
+			(WorkflowTaskPermissionImpl)_workflowTaskPermissionChecker;
+
+		workflowTaskPermissionImpl.activate(
+			SystemBundleUtil.getBundleContext());
+	}
+
+	@After
+	public void tearDown() {
+		WorkflowTaskPermissionImpl workflowTaskPermissionImpl =
+			(WorkflowTaskPermissionImpl)_workflowTaskPermissionChecker;
+
+		workflowTaskPermissionImpl.deactivate();
 	}
 
 	@Test
@@ -153,6 +169,30 @@ public class WorkflowTaskPermissionImplTest {
 					RandomTestUtil.randomLong()),
 				_mockWorkflowTask(User.class.getName(), assigneeUserId),
 				assigneeUserId));
+	}
+
+	@Test
+	public void testNotAssigneeHasPermissionGrantedByWorkflowTaskPermissionContributor() {
+		WorkflowTask workflowTask = _mockWorkflowTask();
+
+		BundleContext bundleContext = SystemBundleUtil.getBundleContext();
+
+		bundleContext.registerService(
+			WorkflowTaskPermissionContributor.class,
+			(permissionChecker, curWorkflowTask, groupId) ->
+				curWorkflowTask == workflowTask,
+			null);
+
+		PermissionChecker permissionChecker =
+			_mockContentReviewerPermissionChecker(RandomTestUtil.randomLong());
+
+		Assert.assertFalse(
+			_workflowTaskPermissionChecker.contains(
+				permissionChecker, _mockWorkflowTask(),
+				RandomTestUtil.randomLong()));
+		Assert.assertTrue(
+			_workflowTaskPermissionChecker.contains(
+				permissionChecker, workflowTask, RandomTestUtil.randomLong()));
 	}
 
 	@Test
