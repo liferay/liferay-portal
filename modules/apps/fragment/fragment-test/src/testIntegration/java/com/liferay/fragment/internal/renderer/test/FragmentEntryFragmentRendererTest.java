@@ -560,6 +560,64 @@ public class FragmentEntryFragmentRendererTest {
 	}
 
 	@Test
+	@TestInfo("LPD-117360")
+	public void testNoncacheableFragmentEntryLinkWithMappedImageAltFieldId()
+		throws Exception {
+
+		FragmentEntry fragmentEntry = _getFragmentEntry(true);
+
+		FragmentEntryLink fragmentEntryLink =
+			_fragmentEntryLinkLocalService.addFragmentEntryLink(
+				null, TestPropsValues.getUserId(), _group.getGroupId(), null,
+				fragmentEntry.getExternalReferenceCode(),
+				ScopeUtil.getItemScopeExternalReferenceCode(
+					fragmentEntry.getGroupId(), _group.getGroupId()),
+				_defaultSegmentsExperienceId, _layout.getPlid(),
+				fragmentEntry.getCss(), fragmentEntry.getHtml(),
+				fragmentEntry.getJs(), fragmentEntry.getConfiguration(), null,
+				StringPool.BLANK, 0, null, fragmentEntry.getType(),
+				_serviceContext);
+
+		DefaultFragmentRendererContext defaultFragmentRendererContext =
+			new DefaultFragmentRendererContext(fragmentEntryLink);
+
+		defaultFragmentRendererContext.setLocale(_locale);
+
+		JSONObject editableValueJSONObject = JSONUtil.put(
+			"classNameId", _portal.getClassNameId(FileEntry.class.getName())
+		).put(
+			"classPK", RandomTestUtil.randomLong()
+		).put(
+			"fieldId", "fileURL"
+		);
+
+		fragmentEntryLink.setEditableValues(
+			JSONUtil.put(
+				FragmentEntryProcessorConstants.
+					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
+				JSONUtil.put("image-square", editableValueJSONObject)
+			).toString());
+
+		Assert.assertTrue(
+			_isFragmentEntryLinkCacheable(
+				fragmentEntryLink, defaultFragmentRendererContext));
+
+		editableValueJSONObject.put(
+			"config", JSONUtil.put("altFieldId", "title"));
+
+		fragmentEntryLink.setEditableValues(
+			JSONUtil.put(
+				FragmentEntryProcessorConstants.
+					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
+				JSONUtil.put("image-square", editableValueJSONObject)
+			).toString());
+
+		Assert.assertFalse(
+			_isFragmentEntryLinkCacheable(
+				fragmentEntryLink, defaultFragmentRendererContext));
+	}
+
+	@Test
 	@TestInfo("LPD-114360")
 	public void testRenderWithFragmentCacheHostsAllowed() throws Exception {
 		FragmentCollection fragmentCollection =

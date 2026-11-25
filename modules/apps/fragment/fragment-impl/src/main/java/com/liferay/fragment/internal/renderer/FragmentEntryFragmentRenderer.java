@@ -9,6 +9,8 @@ import com.liferay.fragment.cache.FragmentEntryLinkCache;
 import com.liferay.fragment.configuration.FragmentCacheConfiguration;
 import com.liferay.fragment.configuration.FragmentJavaScriptConfiguration;
 import com.liferay.fragment.contributor.FragmentCollectionContributorRegistry;
+import com.liferay.fragment.entry.processor.constants.FragmentEntryProcessorConstants;
+import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.helper.FragmentEntryLinkHelper;
 import com.liferay.fragment.input.template.parser.FragmentEntryInputTemplateNodeContextHelper;
 import com.liferay.fragment.input.template.parser.InputTemplateNode;
@@ -164,6 +166,44 @@ public class FragmentEntryFragmentRenderer implements FragmentRenderer {
 		return fragmentEntryLink;
 	}
 
+	private boolean _hasMappedImageWithAltFieldId(
+		FragmentEntryLink fragmentEntryLink) {
+
+		JSONObject editableValuesJSONObject =
+			fragmentEntryLink.getEditableValuesJSONObject();
+
+		JSONObject editableFragmentEntryProcessorJSONObject =
+			editableValuesJSONObject.getJSONObject(
+				FragmentEntryProcessorConstants.
+					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR);
+
+		if (editableFragmentEntryProcessorJSONObject == null) {
+			return false;
+		}
+
+		for (String key : editableFragmentEntryProcessorJSONObject.keySet()) {
+			JSONObject editableValueJSONObject =
+				editableFragmentEntryProcessorJSONObject.getJSONObject(key);
+
+			if (editableValueJSONObject == null) {
+				continue;
+			}
+
+			JSONObject configJSONObject = editableValueJSONObject.getJSONObject(
+				"config");
+
+			if ((configJSONObject != null) &&
+				Validator.isNotNull(configJSONObject.getString("altFieldId")) &&
+				_fragmentEntryProcessorHelper.isMapped(
+					editableValueJSONObject)) {
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private boolean _isCacheable(
 		FragmentEntryLink fragmentEntryLink,
 		FragmentRendererContext fragmentRendererContext) {
@@ -173,7 +213,8 @@ public class FragmentEntryFragmentRenderer implements FragmentRenderer {
 			!fragmentRendererContext.isViewMode() ||
 			(fragmentRendererContext.getPreviewClassPK() > 0) ||
 			!fragmentRendererContext.isUseCachedContent() ||
-			(LaunchSetThreadLocal.getLaunchSetId() > 0)) {
+			(LaunchSetThreadLocal.getLaunchSetId() > 0) ||
+			_hasMappedImageWithAltFieldId(fragmentEntryLink)) {
 
 			return false;
 		}
@@ -625,6 +666,9 @@ public class FragmentEntryFragmentRenderer implements FragmentRenderer {
 
 	@Reference
 	private FragmentEntryLinkHelper _fragmentEntryLinkHelper;
+
+	@Reference
+	private FragmentEntryProcessorHelper _fragmentEntryProcessorHelper;
 
 	@Reference
 	private FragmentEntryProcessorRegistry _fragmentEntryProcessorRegistry;
