@@ -259,6 +259,87 @@ test('can add image to repeated Rich Text field', async ({
 	).toBeVisible();
 });
 
+test(
+	'can replace a guest upload and delete the previous temporary file',
+	{tag: '@LPD-117729'},
+	async ({
+		apiHelpers,
+		formBuilderPage,
+		formBuilderSidePanelPage,
+		page,
+		site,
+	}) => {
+
+		// Publish a form with an Upload field open to guest users
+
+		await formBuilderPage.goToNew(site.friendlyUrlPath);
+
+		await expect(formBuilderPage.newFormHeading).toBeVisible();
+
+		await formBuilderPage.fillFormTitle('Form' + getRandomInt());
+
+		await formBuilderSidePanelPage.addFieldByDoubleClick('Upload');
+
+		await formBuilderSidePanelPage.allowGuestUsersToggle.check();
+
+		await formBuilderPage.clickPublishFormButton();
+
+		const formSubmissionURL = await formBuilderPage.getFormSubmissionURL();
+
+		// Upload a file as guest, then replace it
+
+		await performLogout(page);
+
+		await page.goto(formSubmissionURL, {waitUntil: 'networkidle'});
+
+		const uploadFile = async (name: string) => {
+			const fileChooserPromise = page.waitForEvent('filechooser');
+			const responsePromise = page.waitForResponse((response) =>
+				response.url().includes('upload_file_entry')
+			);
+
+			await page.getByText('Select').click();
+
+			const fileChooser = await fileChooserPromise;
+
+			await fileChooser.setFiles({
+				buffer: Buffer.from(name),
+				mimeType: 'text/plain',
+				name,
+			});
+
+			const response = await responsePromise;
+
+			const {file} = await response.json();
+
+			await expect(page.getByLabel('Upload')).toHaveValue(name);
+
+			return file;
+		};
+
+		const oldFile = await uploadFile('old.txt');
+
+		const newFile = await uploadFile('new.txt');
+
+		await performLogin(page, 'test');
+
+		// Check that only the replaced temporary file was deleted
+
+		const getDocumentStatus = async (fileEntryId: number) => {
+			const response = await apiHelpers.getResponse(
+				`${apiHelpers.baseUrl}headless-delivery/v1.0/documents/${fileEntryId}`,
+				false
+			);
+
+			return response.status();
+		};
+
+		expect(await getDocumentStatus(newFile.fileEntryId)).toBe(200);
+
+		expect(await getDocumentStatus(oldFile.fileEntryId)).toBe(404);
+	}
+);
+
 test('can submit txt file as guest user in a mapped form', async ({
 	apiHelpers,
 	formBuilderPage,

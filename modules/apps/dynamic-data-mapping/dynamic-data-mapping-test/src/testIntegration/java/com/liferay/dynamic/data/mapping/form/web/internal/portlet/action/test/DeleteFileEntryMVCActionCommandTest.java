@@ -100,7 +100,8 @@ public class DeleteFileEntryMVCActionCommandTest {
 			new MockHttpServletRequest();
 
 		mockHttpServletRequest.addParameter(
-			"oldFileEntryId", String.valueOf(fileEntry.getFileEntryId()));
+			"groupId", String.valueOf(fileEntry.getGroupId()));
+		mockHttpServletRequest.addParameter("uuid", fileEntry.getUuid());
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
