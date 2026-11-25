@@ -6,6 +6,7 @@
 package com.liferay.site.cms.site.initializer.internal.upgrade.registry;
 
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
+import com.liferay.fragment.service.FragmentEntryLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocalService;
 import com.liferay.object.constants.ObjectDefinitionConstants;
@@ -38,6 +39,7 @@ import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_5.CMSSpaceAdm
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_6.CMSPlanningAndTasksPagesUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_7.CMSCommentRatingsUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_8.CMSPermissionsPageUpgradeProcess;
+import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_9.CMSPageBarBackURLUpgradeProcess;
 import com.liferay.site.navigation.service.SiteNavigationMenuItemLocalService;
 import com.liferay.site.navigation.service.SiteNavigationMenuLocalService;
 
@@ -136,6 +138,12 @@ public class SiteCMSSiteInitializerUpgradeStepRegistrator
 				_layoutPageTemplateStructureLocalService,
 				_resourcePermissionLocalService, _roleLocalService,
 				_segmentsExperienceLocalService, _userLocalService));
+
+		registry.register(
+			"3.0.8", "3.0.9",
+			new CMSPageBarBackURLUpgradeProcess(
+				_companyLocalService, _fragmentEntryLinkLocalService,
+				_fragmentEntryLocalService, _groupLocalService));
 	}
 
 	@Reference
@@ -151,6 +159,9 @@ public class SiteCMSSiteInitializerUpgradeStepRegistrator
 
 	@Reference
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
+
+	@Reference
+	private FragmentEntryLocalService _fragmentEntryLocalService;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
