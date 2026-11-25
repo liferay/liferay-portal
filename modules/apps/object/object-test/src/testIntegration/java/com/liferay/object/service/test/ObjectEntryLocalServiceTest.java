@@ -7456,6 +7456,7 @@ public class ObjectEntryLocalServiceTest {
 		GroupTestUtil.deleteGroup(irrelevantGroup);
 	}
 
+	@FeatureFlag("LPD-116183")
 	@Test
 	public void testGetValuesListCountWithObjectDefinitionTree()
 		throws Exception {
@@ -7474,6 +7475,11 @@ public class ObjectEntryLocalServiceTest {
 				_objectDefinitionLocalService.getObjectDefinition(
 					TestPropsValues.getCompanyId(), "C_A");
 
+			objectDefinitionA = _updateEnableObjectEntryDraft(
+				objectDefinitionA);
+			objectDefinitionA = _updateEnableObjectEntryVersioning(
+				objectDefinitionA);
+
 			TreeTestUtil.createObjectEntryTree(
 				"1", _objectDefinitionLocalService, _objectEntryLocalService,
 				_objectFieldLocalService, _objectRelationshipLocalService,
@@ -7482,6 +7488,28 @@ public class ObjectEntryLocalServiceTest {
 			ObjectDefinition objectDefinitionAA =
 				_objectDefinitionLocalService.getObjectDefinition(
 					TestPropsValues.getCompanyId(), "C_AA");
+
+			ObjectEntry objectEntryAA1 =
+				_objectEntryLocalService.getObjectEntry(
+					"AA1", ObjectDefinitionConstants.GROUP_ID_DEFAULT,
+					objectDefinitionAA.getObjectDefinitionId());
+
+			ServiceContext serviceContext =
+				ServiceContextTestUtil.getServiceContext();
+
+			serviceContext.setWorkflowAction(
+				WorkflowConstants.ACTION_SAVE_DRAFT);
+
+			_objectEntryLocalService.partialUpdateObjectEntry(
+				TestPropsValues.getUserId(), objectEntryAA1.getObjectEntryId(),
+				objectEntryAA1.getObjectEntryFolderId(), Collections.emptyMap(),
+				serviceContext);
+
+			_assertObjectEntryStatus(
+				WorkflowConstants.STATUS_DRAFT, objectEntryAA1);
+			Assert.assertNotNull(
+				_objectEntryLocalService.fetchObjectEntryByHeadObjectEntryId(
+					objectEntryAA1.getObjectEntryId()));
 
 			ObjectEntry objectEntryAA2 = _addObjectEntry(
 				objectDefinitionAA, Collections.emptyMap(),
@@ -9388,7 +9416,9 @@ public class ObjectEntryLocalServiceTest {
 			objectValidationRule);
 	}
 
-	@FeatureFlag("LPD-72278")
+	@FeatureFlags(
+		featureFlags = {@FeatureFlag("LPD-116183"), @FeatureFlag("LPD-72278")}
+	)
 	@Test
 	@TestInfo("LPD-53245")
 	public void testUpdateObjectEntry() throws Exception {
@@ -9781,6 +9811,7 @@ public class ObjectEntryLocalServiceTest {
 		_testUpdateObjectEntryExternalReferenceCode();
 		_testUpdateObjectEntryObjectStateTransitions();
 		_testUpdateObjectEntryWithDraftObjectEntry();
+		_testUpdateObjectEntryWithHierarchy();
 		_testUpdateObjectEntryWithObjectRelationship();
 	}
 
@@ -14580,6 +14611,119 @@ public class ObjectEntryLocalServiceTest {
 
 		_objectEntryLocalService.deleteObjectEntry(
 			headObjectEntry.getObjectEntryId());
+	}
+
+	private void _testUpdateObjectEntryWithHierarchy() throws Exception {
+		ObjectDefinition objectDefinitionA =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				true, false, true,
+				Collections.singletonList(
+					ObjectFieldUtil.createObjectField(
+						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
+						ObjectFieldConstants.DB_TYPE_STRING,
+						RandomTestUtil.randomString(),
+						"a" + RandomTestUtil.randomString())),
+				ObjectDefinitionConstants.SCOPE_COMPANY);
+		ObjectDefinition objectDefinitionAA =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				false, false, false,
+				Collections.singletonList(
+					new AttachmentObjectFieldBuilder(
+					).labelMap(
+						RandomTestUtil.randomLocaleStringMap()
+					).name(
+						"attachment"
+					).objectFieldSettings(
+						Arrays.asList(
+							new ObjectFieldSettingBuilder(
+							).name(
+								ObjectFieldSettingConstants.
+									NAME_ACCEPTED_FILE_EXTENSIONS
+							).value(
+								"txt"
+							).build(),
+							new ObjectFieldSettingBuilder(
+							).name(
+								ObjectFieldSettingConstants.NAME_FILE_SOURCE
+							).value(
+								ObjectFieldSettingConstants.
+									VALUE_USER_COMPUTER_TO_DOCS_AND_MEDIA
+							).build(),
+							new ObjectFieldSettingBuilder(
+							).name(
+								ObjectFieldSettingConstants.NAME_MAX_FILE_SIZE
+							).value(
+								"100"
+							).build())
+					).build()),
+				ObjectDefinitionConstants.SCOPE_COMPANY);
+
+		TreeTestUtil.bind(
+			_objectRelationshipLocalService,
+			Collections.singletonList(
+				ObjectRelationshipTestUtil.addObjectRelationship(
+					_objectRelationshipLocalService, objectDefinitionA,
+					objectDefinitionAA,
+					ObjectRelationshipConstants.DELETION_TYPE_CASCADE,
+					"objectRelationship1")));
+
+		ObjectEntry objectEntryAA = _addObjectEntry(
+			0, objectDefinitionAA.getObjectDefinitionId(),
+			HashMapBuilder.<String, Serializable>put(
+				"attachment",
+				() -> {
+					DLFileEntry dlFileEntry = _addDLFileEntry();
+
+					return dlFileEntry.getFileEntryId();
+				}
+			).put(
+				"r_objectRelationship1_" +
+					objectDefinitionA.getPKObjectFieldName(),
+				() -> {
+					ObjectEntry objectEntryA = _addObjectEntry(
+						0, objectDefinitionA.getObjectDefinitionId(),
+						Collections.emptyMap());
+
+					return objectEntryA.getObjectEntryId();
+				}
+			).build());
+
+		long fileEntryId = _testDLFileEntryModelListener.getLastFileEntryId();
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext();
+
+		serviceContext.setWorkflowAction(WorkflowConstants.ACTION_SAVE_DRAFT);
+
+		_objectEntryLocalService.partialUpdateObjectEntry(
+			TestPropsValues.getUserId(), objectEntryAA.getObjectEntryId(),
+			objectEntryAA.getObjectEntryFolderId(), Collections.emptyMap(),
+			serviceContext);
+
+		_assertObjectEntryStatus(WorkflowConstants.STATUS_DRAFT, objectEntryAA);
+
+		_objectEntryLocalService.partialUpdateObjectEntry(
+			TestPropsValues.getUserId(), objectEntryAA.getObjectEntryId(),
+			objectEntryAA.getObjectEntryFolderId(),
+			HashMapBuilder.<String, Serializable>put(
+				"attachment",
+				() -> {
+					DLFileEntry dlFileEntry = _addDLFileEntry();
+
+					return dlFileEntry.getFileEntryId();
+				}
+			).build(),
+			ServiceContextTestUtil.getServiceContext());
+
+		Assert.assertNotNull(
+			_dlFileEntryLocalService.fetchDLFileEntry(fileEntryId));
+
+		TreeTestUtil.deleteObjectDefinitionHierarchy(
+			_objectDefinitionLocalService,
+			new String[] {
+				objectDefinitionA.getName(), objectDefinitionAA.getName()
+			},
+			_objectEntryLocalService, _objectRelationshipLocalService);
 	}
 
 	private void _testUpdateObjectEntryWithObjectRelationship()
