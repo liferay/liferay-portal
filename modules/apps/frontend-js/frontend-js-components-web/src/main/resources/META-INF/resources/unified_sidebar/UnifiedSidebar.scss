@@ -24,14 +24,9 @@ html#{$cadmin-selector} {
 		background-image: clay-icon(search, #a2a2b9);
 	}
 
-	// Outrank the cadmin rules, which add a shadow, stop the body from
-	// scrolling, pad the rows more and keep the hidden close button at its
-	// full size when the sidebar renders inside a .cadmin host.
-
 	.c-slideout .sidebar.unified-sidebar.sidebar-light {
 		background-color: $cadmin-light-l1;
 		border-right: 1px solid $cadmin-c-divider-color;
-		box-shadow: none;
 		overflow: hidden;
 
 		&:focus {
@@ -83,6 +78,10 @@ html#{$cadmin-selector} {
 				}
 			}
 		}
+	}
+
+	.c-slideout-push .sidebar.unified-sidebar.sidebar-light {
+		box-shadow: none;
 	}
 
 	// Consumers change the width by setting --unified-sidebar-width on any
