@@ -3280,29 +3280,49 @@ public class ObjectDefinitionLocalServiceTest {
 	public void testDeleteObjectDefinitionWithPreventObjectRelationship()
 		throws Exception {
 
+		// Immutable object field
+
 		ObjectDefinition objectDefinition1 =
 			ObjectDefinitionTestUtil.publishObjectDefinition();
 		ObjectDefinition objectDefinition2 =
 			ObjectDefinitionTestUtil.publishObjectDefinition();
 
-		ObjectRelationship objectRelationship =
-			ObjectRelationshipTestUtil.addObjectRelationship(
-				_objectRelationshipLocalService, objectDefinition1,
-				objectDefinition2,
+		ObjectRelationship objectRelationship1 =
+			_objectRelationshipLocalService.addObjectRelationship(
+				null, TestPropsValues.getUserId(),
+				objectDefinition1.getObjectDefinitionId(),
+				objectDefinition2.getObjectDefinitionId(), 0,
 				ObjectRelationshipConstants.DELETION_TYPE_PREVENT,
-				StringUtil.randomId(),
-				ObjectRelationshipConstants.TYPE_MANY_TO_MANY);
+				Collections.emptyMap(), false,
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+				StringUtil.randomId(), false,
+				ObjectRelationshipConstants.TYPE_ONE_TO_MANY,
+				new ObjectFieldBuilder(
+				).labelMap(
+					LocalizedMapUtil.getLocalizedMap(
+						RandomTestUtil.randomString())
+				).readOnly(
+					ObjectFieldConstants.READ_ONLY_TRUE
+				).required(
+					true
+				).build());
+
+		ObjectField objectField = _objectFieldLocalService.getObjectField(
+			objectRelationship1.getObjectFieldId2());
 
 		ObjectEntry objectEntry1 = ObjectEntryTestUtil.addObjectEntry(
-			0, objectDefinition1.getObjectDefinitionId(),
-			Collections.emptyMap());
-		ObjectEntry objectEntry2 = ObjectEntryTestUtil.addObjectEntry(
 			0, objectDefinition2.getObjectDefinitionId(),
-			Collections.emptyMap());
+			HashMapBuilder.<String, Serializable>put(
+				objectField.getName(),
+				() -> {
+					ObjectEntry parentObjectEntry =
+						ObjectEntryTestUtil.addObjectEntry(
+							0, objectDefinition1.getObjectDefinitionId(),
+							Collections.emptyMap());
 
-		ObjectRelationshipTestUtil.relateObjectEntries(
-			objectEntry1.getObjectEntryId(), objectEntry2.getObjectEntryId(),
-			objectRelationship, TestPropsValues.getUserId());
+					return parentObjectEntry.getObjectEntryId();
+				}
+			).build());
 
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition1);
 
@@ -3310,17 +3330,56 @@ public class ObjectDefinitionLocalServiceTest {
 			_objectDefinitionLocalService.fetchObjectDefinition(
 				objectDefinition1.getObjectDefinitionId()));
 		Assert.assertNotNull(
-			_objectDefinitionLocalService.fetchObjectDefinition(
-				objectDefinition2.getObjectDefinitionId()));
-		Assert.assertNull(
 			_objectEntryLocalService.fetchObjectEntry(
 				objectEntry1.getObjectEntryId()));
+
+		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition2);
+
+		// Many to many relationship
+
+		ObjectDefinition objectDefinition3 =
+			ObjectDefinitionTestUtil.publishObjectDefinition();
+		ObjectDefinition objectDefinition4 =
+			ObjectDefinitionTestUtil.publishObjectDefinition();
+
+		ObjectRelationship objectRelationship2 =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, objectDefinition3,
+				objectDefinition4,
+				ObjectRelationshipConstants.DELETION_TYPE_PREVENT,
+				StringUtil.randomId(),
+				ObjectRelationshipConstants.TYPE_MANY_TO_MANY);
+
+		ObjectEntry objectEntry2 = ObjectEntryTestUtil.addObjectEntry(
+			0, objectDefinition3.getObjectDefinitionId(),
+			Collections.emptyMap());
+		ObjectEntry objectEntry3 = ObjectEntryTestUtil.addObjectEntry(
+			0, objectDefinition4.getObjectDefinitionId(),
+			Collections.emptyMap());
+
+		ObjectRelationshipTestUtil.relateObjectEntries(
+			objectEntry2.getObjectEntryId(), objectEntry3.getObjectEntryId(),
+			objectRelationship2, TestPropsValues.getUserId());
+
+		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition3);
+
+		Assert.assertNull(
+			_objectDefinitionLocalService.fetchObjectDefinition(
+				objectDefinition3.getObjectDefinitionId()));
 		Assert.assertNotNull(
+			_objectDefinitionLocalService.fetchObjectDefinition(
+				objectDefinition4.getObjectDefinitionId()));
+		Assert.assertNull(
 			_objectEntryLocalService.fetchObjectEntry(
 				objectEntry2.getObjectEntryId()));
+		Assert.assertNotNull(
+			_objectEntryLocalService.fetchObjectEntry(
+				objectEntry3.getObjectEntryId()));
 		Assert.assertNull(
 			_objectRelationshipLocalService.fetchObjectRelationship(
-				objectRelationship.getObjectRelationshipId()));
+				objectRelationship2.getObjectRelationshipId()));
+
+		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition4);
 	}
 
 	@Test

@@ -3684,6 +3684,14 @@ public class ObjectFieldLocalServiceTest {
 		long objectDefinitionId, String readOnly,
 		String readOnlyConditionExpression) {
 
+		return _getReadOnlyTextObjectField(
+			objectDefinitionId, readOnly, readOnlyConditionExpression, false);
+	}
+
+	private ObjectField _getReadOnlyTextObjectField(
+		long objectDefinitionId, String readOnly,
+		String readOnlyConditionExpression, boolean required) {
+
 		return new TextObjectFieldBuilder(
 		).labelMap(
 			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString())
@@ -3695,6 +3703,8 @@ public class ObjectFieldLocalServiceTest {
 			readOnly
 		).readOnlyConditionExpression(
 			readOnlyConditionExpression
+		).required(
+			required
 		).build();
 	}
 
@@ -3741,6 +3751,15 @@ public class ObjectFieldLocalServiceTest {
 					_getReadOnlyTextObjectField(
 						0, ObjectFieldConstants.READ_ONLY_CONDITIONAL,
 						invalidDDMScript))));
+
+		AssertUtils.assertFailure(
+			ObjectFieldReadOnlyException.class,
+			"Required object field cannot be conditionally read only",
+			() -> ObjectDefinitionTestUtil.addCustomObjectDefinition(
+				Arrays.asList(
+					_getReadOnlyTextObjectField(
+						0, ObjectFieldConstants.READ_ONLY_CONDITIONAL,
+						"isEmpty(able)", true))));
 
 		String invalidReadOnly = RandomTestUtil.randomString();
 
@@ -3799,6 +3818,15 @@ public class ObjectFieldLocalServiceTest {
 				_getReadOnlyTextObjectField(
 					objectDefinition1.getObjectDefinitionId(),
 					ObjectFieldConstants.READ_ONLY_TRUE, null)));
+
+		objectField = _addCustomObjectField(
+			_getReadOnlyTextObjectField(
+				objectDefinition1.getObjectDefinitionId(),
+				ObjectFieldConstants.READ_ONLY_TRUE, null, true));
+
+		_assertReadOnlyTrue(objectField);
+		Assert.assertTrue(objectField.isRequired());
+
 		_assertReadOnlyTrue(
 			_addReadOnlyFormulaObjectField(
 				objectDefinition1.getObjectDefinitionId(),

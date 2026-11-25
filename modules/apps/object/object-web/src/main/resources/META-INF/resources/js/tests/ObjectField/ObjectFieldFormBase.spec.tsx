@@ -103,6 +103,46 @@ describe('Formula field business type', () => {
 	});
 });
 
+describe('Mandatory toggle', () => {
+	it('is disabled when readOnly is "conditional"', async () => {
+		render(
+			<ObjectFieldFormBase
+				{...objectFieldFormBaseDefaultProps}
+				objectField={{
+					businessType: 'Text' as ObjectFieldBusinessTypeName,
+					readOnly: 'conditional',
+				}}
+				objectRelationshipId={undefined}
+			/>
+		);
+
+		const mandatoryToggle = await screen.findByRole('switch', {
+			name: 'mandatory',
+		});
+
+		expect(mandatoryToggle).toBeDisabled();
+	});
+
+	it('is enabled when readOnly is "true"', async () => {
+		render(
+			<ObjectFieldFormBase
+				{...objectFieldFormBaseDefaultProps}
+				objectField={{
+					businessType: 'Text' as ObjectFieldBusinessTypeName,
+					readOnly: 'true',
+				}}
+				objectRelationshipId={undefined}
+			/>
+		);
+
+		const mandatoryToggle = await screen.findByRole('switch', {
+			name: 'mandatory',
+		});
+
+		expect(mandatoryToggle).toBeEnabled();
+	});
+});
+
 describe('Object field description', () => {
 	const metadataObjectFieldNames = [
 		'createDate',

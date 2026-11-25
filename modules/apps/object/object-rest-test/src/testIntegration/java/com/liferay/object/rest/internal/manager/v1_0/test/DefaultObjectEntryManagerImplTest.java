@@ -61,6 +61,7 @@ import com.liferay.object.constants.ObjectActionTriggerConstants;
 import com.liferay.object.constants.ObjectDefinitionConstants;
 import com.liferay.object.constants.ObjectDefinitionSettingConstants;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
+import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.constants.ObjectFieldSettingConstants;
 import com.liferay.object.constants.ObjectFieldValidationConstants;
 import com.liferay.object.constants.ObjectFilterConstants;
@@ -9644,26 +9645,100 @@ public class DefaultObjectEntryManagerImplTest
 				}
 			});
 
+		// Immutable object field
+
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				Arrays.asList(
+					new TextObjectFieldBuilder(
+					).labelMap(
+						LocalizedMapUtil.getLocalizedMap(
+							RandomTestUtil.randomString())
+					).name(
+						"immutableTextObjectFieldName"
+					).readOnly(
+						ObjectFieldConstants.READ_ONLY_TRUE
+					).required(
+						true
+					).build(),
+					new TextObjectFieldBuilder(
+					).labelMap(
+						LocalizedMapUtil.getLocalizedMap(
+							RandomTestUtil.randomString())
+					).name(
+						"textObjectFieldName"
+					).build()));
+
+		objectDefinition.setEnableObjectEntryVersioning(true);
+
+		objectDefinition = objectDefinitionLocalService.updateObjectDefinition(
+			objectDefinition);
+
+		String immutableTextValue = RandomTestUtil.randomString();
+		String textValue = RandomTestUtil.randomString();
+
+		ObjectEntry objectEntry2 = _defaultObjectEntryManager.addObjectEntry(
+			_simpleDTOConverterContext, objectDefinition,
+			new ObjectEntry() {
+				{
+					externalReferenceCode = RandomTestUtil.randomString();
+					properties = HashMapBuilder.<String, Object>put(
+						"immutableTextObjectFieldName", immutableTextValue
+					).put(
+						"textObjectFieldName", textValue
+					).build();
+				}
+			},
+			null);
+
+		_defaultObjectEntryManager.updateObjectEntry(
+			TestPropsValues.getCompanyId(),
+			_createDTOConverterContext(adminUser),
+			objectEntry2.getExternalReferenceCode(), objectDefinition,
+			new ObjectEntry() {
+				{
+					properties = HashMapBuilder.<String, Object>put(
+						"immutableTextObjectFieldName", immutableTextValue
+					).put(
+						"textObjectFieldName", RandomTestUtil.randomString()
+					).build();
+				}
+			},
+			null);
+
+		ObjectEntry restoredObjectEntry =
+			_defaultObjectEntryManager.restoreObjectEntryByVersion(
+				dtoConverterContext, objectEntry2.getExternalReferenceCode(),
+				objectDefinition, null, 1);
+
+		Map<String, Object> properties = restoredObjectEntry.getProperties();
+
+		Assert.assertEquals(
+			immutableTextValue, properties.get("immutableTextObjectFieldName"));
+		Assert.assertEquals(textValue, properties.get("textObjectFieldName"));
+
+		objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
+
 		// Site scope
 
-		ObjectEntry objectEntry2 = _addObjectEntry(
+		ObjectEntry objectEntry3 = _addObjectEntry(
 			_objectDefinition4,
 			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
 			_group.getGroupKey(), 1);
 
-		_updateObjectEntryVersion(_objectDefinition4, objectEntry2, 2);
+		_updateObjectEntryVersion(_objectDefinition4, objectEntry3, 2);
 
 		assertEquals(
 			_defaultObjectEntryManager.restoreObjectEntryByVersion(
-				dtoConverterContext, objectEntry2.getExternalReferenceCode(),
+				dtoConverterContext, objectEntry3.getExternalReferenceCode(),
 				_objectDefinition4, _group.getGroupKey(), 1),
 			new ObjectEntry() {
 				{
 					setExternalReferenceCode(
-						objectEntry2::getExternalReferenceCode);
-					setKeywords(objectEntry2::getKeywords);
-					setProperties(objectEntry2::getProperties);
-					setScopeKey(objectEntry2::getScopeKey);
+						objectEntry3::getExternalReferenceCode);
+					setKeywords(objectEntry3::getKeywords);
+					setProperties(objectEntry3::getProperties);
+					setScopeKey(objectEntry3::getScopeKey);
 					setSystemProperties(
 						() -> new SystemProperties() {
 							{
