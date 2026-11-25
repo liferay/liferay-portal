@@ -2352,6 +2352,9 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 					KBArticleTable.INSTANCE.reviewDate.gt(reviewDateGT)
 				).and(
 					KBArticleTable.INSTANCE.reviewDate.lte(reviewDateLTE)
+				).and(
+					KBArticleTable.INSTANCE.status.neq(
+						WorkflowConstants.STATUS_IN_TRASH)
 				)
 			));
 	}
