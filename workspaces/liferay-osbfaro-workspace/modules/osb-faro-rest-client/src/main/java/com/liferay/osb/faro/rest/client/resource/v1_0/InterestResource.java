@@ -136,6 +136,12 @@ public interface InterestResource {
 			return this;
 		}
 
+		public Builder timeout(int timeout) {
+			_timeout = timeout;
+
+			return this;
+		}
+
 		private Builder() {
 		}
 
@@ -148,6 +154,7 @@ public interface InterestResource {
 		private Map<String, String> _parameters = new LinkedHashMap<>();
 		private int _port = 8080;
 		private String _scheme = "http";
+		private int _timeout;
 
 	}
 
@@ -247,6 +254,8 @@ public interface InterestResource {
 				httpInvoker.parameter(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.timeout(_builder._timeout);
+
 			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (individualId != null) {
@@ -297,4 +306,4 @@ public interface InterestResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:128612064
+// LIFERAY-REST-BUILDER-HASH:-537297674
