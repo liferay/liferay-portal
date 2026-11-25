@@ -4,13 +4,7 @@ The **Commit message wording** precondition in [SKILL.md](SKILL.md) follows thes
 
 ## Check
 
-Read the message of every commit the branch itself adds, title and body, leaving out merges and the commits a merge brings in:
-
-```bash
-git log --first-parent --format="commit %h%n%B" --no-merges --no-show-signature --reverse "$(git merge-base HEAD "${BASE_REF}")..HEAD"
-```
-
-When the command fails, warn the developer that the commit messages went unchecked, and continue.
+[set_up_branch.sh](set_up_branch.sh) prints the message of every commit the branch itself adds, title and body, leaving out merges and the commits a merge brings in. When it prints `Unable to read the commit messages`, warn the developer that the commit messages went unchecked, and continue.
 
 Read each message as a whole, since a neutral title can carry a body that is not. A message is flagged when any part of it describes:
 
