@@ -556,48 +556,7 @@ public class LayoutLocalServiceTest {
 	@Test
 	@TestInfo("LPD-108822")
 	public void testUpdateMasterLayoutPageTemplateEntry() throws Exception {
-		FeatureFlagTestUtil.invokeFeatureFlagListeners(
-			_group.getCompanyId(), true, "LPD-57283");
-
-		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
-			_group.getGroupId(), false);
-
-		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
-			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-				designLibraryGroup.getGroupId(),
-				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
-				WorkflowConstants.STATUS_APPROVED);
-
-		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
-
-		layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
-			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
-			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
-			designLibraryGroup.getExternalReferenceCode());
-
-		Assert.assertEquals(
-			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
-			layout.getMasterLayoutPageTemplateEntryERC());
-		Assert.assertEquals(
-			designLibraryGroup.getExternalReferenceCode(),
-			layout.getMasterLayoutPageTemplateEntryScopeERC());
-		Assert.assertEquals(0, layout.getMasterLayoutPlid());
-
-		DepotEntry depotEntry = _depotEntryLocalService.getGroupDepotEntry(
-			designLibraryGroup.getGroupId());
-
-		_depotEntryGroupRelLocalService.addDepotEntryGroupRel(
-			depotEntry.getDepotEntryId(), _group.getGroupId());
-
-		Assert.assertEquals(
-			masterLayoutPageTemplateEntry.getPlid(),
-			layout.getMasterLayoutPlid());
-	}
-
-	@Test
-	public void testUpdateMasterLayoutPageTemplateEntryWithInvalidMasterLayoutPageTemplateEntryERC()
-		throws Exception {
-
+		_testUpdateMasterLayoutPageTemplateEntry();
 		_testUpdateMasterLayoutPageTemplateEntryWithInvalidMasterLayoutPageTemplateEntryERC();
 	}
 
@@ -1737,6 +1696,41 @@ public class LayoutLocalServiceTest {
 			StringPool.SLASH +
 				FriendlyURLNormalizerUtil.normalizeWithEncoding(name),
 			friendlyURLMap.get(LocaleUtil.US));
+	}
+
+	private void _testUpdateMasterLayoutPageTemplateEntry() throws Exception {
+		FeatureFlagTestUtil.invokeFeatureFlagListeners(
+			_group.getCompanyId(), true, "LPD-57283");
+
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group.getGroupId(), false);
+
+		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				designLibraryGroup.getGroupId(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		layout = _layoutLocalService.updateMasterLayoutPageTemplateEntry(
+			layout.getGroupId(), layout.isPrivateLayout(), layout.getLayoutId(),
+			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode());
+
+		LayoutTestUtil.assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(), 0);
+
+		DepotEntry depotEntry = _depotEntryLocalService.getGroupDepotEntry(
+			designLibraryGroup.getGroupId());
+
+		_depotEntryGroupRelLocalService.addDepotEntryGroupRel(
+			depotEntry.getDepotEntryId(), _group.getGroupId());
+
+		Assert.assertEquals(
+			masterLayoutPageTemplateEntry.getPlid(),
+			layout.getMasterLayoutPlid());
 	}
 
 	private void _testUpdateMasterLayoutPageTemplateEntryWithInvalidMasterLayoutPageTemplateEntryERC()

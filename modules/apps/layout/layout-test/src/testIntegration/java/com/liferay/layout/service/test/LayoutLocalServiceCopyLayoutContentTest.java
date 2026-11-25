@@ -1121,14 +1121,16 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 
 		layout = _layoutLocalService.copyLayoutContent(draftLayout, layout);
 
-		_assertMasterLayout(
-			designLibraryGroup, layout, masterLayoutPageTemplateEntry,
+		LayoutTestUtil.assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(),
 			masterLayoutPageTemplateEntry.getPlid());
 
 		layout = _layoutLocalService.copyLayoutContent(draftLayout, layout);
 
-		_assertMasterLayout(
-			designLibraryGroup, layout, masterLayoutPageTemplateEntry,
+		LayoutTestUtil.assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(),
 			masterLayoutPageTemplateEntry.getPlid());
 
 		_layoutLocalService.updateMasterLayoutPageTemplateEntry(
@@ -1142,8 +1144,9 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 
 		layout = _layoutLocalService.copyLayoutContent(draftLayout, layout);
 
-		_assertMasterLayout(
-			designLibraryGroup, layout, masterLayoutPageTemplateEntry, 0);
+		LayoutTestUtil.assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
+			designLibraryGroup.getExternalReferenceCode(), 0);
 	}
 
 	@Test
@@ -2038,20 +2041,6 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 		Assert.assertEquals(
 			content,
 			_getLayoutContent(_layoutLocalService.getLayout(plid), locale));
-	}
-
-	private void _assertMasterLayout(
-		Group group, Layout layout,
-		LayoutPageTemplateEntry masterLayoutPageTemplateEntry,
-		long masterLayoutPlid) {
-
-		Assert.assertEquals(
-			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
-			layout.getMasterLayoutPageTemplateEntryERC());
-		Assert.assertEquals(
-			group.getExternalReferenceCode(),
-			layout.getMasterLayoutPageTemplateEntryScopeERC());
-		Assert.assertEquals(masterLayoutPlid, layout.getMasterLayoutPlid());
 	}
 
 	private void _assertPortletPreferences(long count, String portletId) {

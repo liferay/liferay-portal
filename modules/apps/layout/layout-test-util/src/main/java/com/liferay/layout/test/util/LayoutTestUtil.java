@@ -53,6 +53,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import org.junit.Assert;
+
 /**
  * @author Manuel de la Peña
  * @author Máté Thurzó
@@ -638,6 +640,19 @@ public class LayoutTestUtil {
 			layout.getPlid(), parentLayoutPlid);
 
 		return LayoutLocalServiceUtil.fetchLayout(layout.getPlid());
+	}
+
+	public static void assertMasterLayout(
+		Layout layout, String masterLayoutPageTemplateEntryERC,
+		String masterLayoutPageTemplateEntryScopeERC, long masterLayoutPlid) {
+
+		Assert.assertEquals(
+			masterLayoutPageTemplateEntryERC,
+			layout.getMasterLayoutPageTemplateEntryERC());
+		Assert.assertEquals(
+			masterLayoutPageTemplateEntryScopeERC,
+			layout.getMasterLayoutPageTemplateEntryScopeERC());
+		Assert.assertEquals(masterLayoutPlid, layout.getMasterLayoutPlid());
 	}
 
 	public static String getLayoutTemplateId(Layout layout) {

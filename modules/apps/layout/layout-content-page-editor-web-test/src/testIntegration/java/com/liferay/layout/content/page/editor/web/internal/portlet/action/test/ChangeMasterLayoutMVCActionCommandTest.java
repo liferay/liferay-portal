@@ -125,15 +125,10 @@ public class ChangeMasterLayoutMVCActionCommandTest {
 
 		layout = _layoutLocalService.getLayout(layout.getPlid());
 
-		Assert.assertEquals(
-			masterLayoutPageTemplateEntry.getExternalReferenceCode(),
-			layout.getMasterLayoutPageTemplateEntryERC());
-		Assert.assertEquals(
+		LayoutTestUtil.assertMasterLayout(
+			layout, masterLayoutPageTemplateEntry.getExternalReferenceCode(),
 			masterLayoutPageTemplateEntryScopeERC,
-			layout.getMasterLayoutPageTemplateEntryScopeERC());
-		Assert.assertEquals(
-			masterLayoutPageTemplateEntry.getPlid(),
-			layout.getMasterLayoutPlid());
+			masterLayoutPageTemplateEntry.getPlid());
 	}
 
 	@Inject
