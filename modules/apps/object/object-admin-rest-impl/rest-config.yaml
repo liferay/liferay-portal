@@ -6,7 +6,7 @@ application:
     name: Liferay.Object.Admin.REST
 author: Javier Gamarra
 clientDir: ../object-admin-rest-client/src/main/java
-compatibilityVersion: 17
+compatibilityVersion: 18
 forcePredictableOperationId: true
 generateClientJS: true
 javaEEPackage: jakarta

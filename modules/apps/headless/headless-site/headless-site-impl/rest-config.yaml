@@ -6,7 +6,7 @@ application:
     name: Liferay.Headless.Site
 author: Rubén Pulido
 clientDir: ../headless-site-client/src/main/java
-compatibilityVersion: 17
+compatibilityVersion: 18
 forcePredictableOperationId: true
 generateBatch: true
 generateGraphQL: false

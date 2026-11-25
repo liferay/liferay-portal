@@ -6,7 +6,7 @@ application:
     name: Liferay.Headless.Admin.Fragment
 author: Rubén Pulido
 clientDir: ../headless-admin-fragment-client/src/main/java
-compatibilityVersion: 17
+compatibilityVersion: 18
 forcePredictableOperationId: true
 generateBatch: true
 generateGraphQL: false

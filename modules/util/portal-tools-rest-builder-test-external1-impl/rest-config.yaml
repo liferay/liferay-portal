@@ -1,7 +1,7 @@
 apiDir: ../portal-tools-rest-builder-test-external1-api/src/main/java
 apiPackagePath: com.liferay.portal.tools.rest.builder.test.external1
 author: Rubén Pulido
-compatibilityVersion: 16
+compatibilityVersion: 18
 forcePredictableOperationId: true
 generateGraphQL: false
 generateOpenAPI: false

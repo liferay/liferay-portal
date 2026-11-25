@@ -6,7 +6,7 @@ application:
     name: Liferay.Headless.Commerce.Admin.Catalog
 author: Zoltán Takács
 clientDir: ../headless-commerce-admin-catalog-client/src/main/java
-compatibilityVersion: 17
+compatibilityVersion: 18
 forcePredictableOperationId: true
 forcePredictableSchemaPropertyName: false
 generatePermissions: true

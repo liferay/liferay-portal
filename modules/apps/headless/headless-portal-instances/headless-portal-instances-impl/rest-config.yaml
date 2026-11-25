@@ -6,7 +6,7 @@ application:
     name: Liferay.Headless.Portal.Instances
 author: Alberto Chaparro
 clientDir: ../headless-portal-instances-client/src/main/java
-compatibilityVersion: 17
+compatibilityVersion: 18
 forcePredictableOperationId: true
 generateBatch: true
 generateGraphQL: false

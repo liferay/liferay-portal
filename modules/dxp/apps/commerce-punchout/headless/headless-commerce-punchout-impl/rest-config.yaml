@@ -5,7 +5,7 @@ application:
     className: HeadlessCommercePunchOutApplication
     name: Liferay.Headless.Commerce.PunchOut
 author: Jaclyn Ong
-compatibilityVersion: 17
+compatibilityVersion: 18
 forcePredictableSchemaPropertyName: false
 generateGraphQL: false
 javaEEPackage: jakarta
