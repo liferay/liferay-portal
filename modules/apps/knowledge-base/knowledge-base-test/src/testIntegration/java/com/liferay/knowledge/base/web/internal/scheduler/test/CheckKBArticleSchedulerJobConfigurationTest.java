@@ -291,27 +291,8 @@ public class CheckKBArticleSchedulerJobConfigurationTest {
 
 	@Test
 	public void testReviewKBArticle() throws Exception {
-		User user = _addUser();
-
-		KBArticle kbArticle = _addKBArticle(
-			null, new Date(System.currentTimeMillis() + (Time.MINUTE * 10)),
-			_getServiceContext(user));
-
-		_kbArticleLocalService.checkKBArticles(_group.getCompanyId());
-
-		Assert.assertEquals(
-			0,
-			_userNotificationEventLocalService.getUserNotificationEventsCount(
-				user.getUserId()));
-
-		kbArticle.setReviewDate(new Date());
-
-		kbArticle = _kbArticleLocalService.updateKBArticle(kbArticle);
-
-		_kbArticleLocalService.checkKBArticles(_group.getCompanyId());
-
-		_assertUserNotificationEvent(
-			kbArticle, "A knowledge base article needs review.", user);
+		_testReviewKBArticle();
+		_testReviewKBArticleWhenKBArticleIsInTrash();
 	}
 
 	@Test
@@ -582,6 +563,67 @@ public class CheckKBArticleSchedulerJobConfigurationTest {
 
 		_assertStatus(approvedKBArticle, WorkflowConstants.STATUS_IN_TRASH);
 		_assertStatus(draftKBArticle, WorkflowConstants.STATUS_IN_TRASH);
+	}
+
+	private void _testReviewKBArticle() throws Exception {
+		User user = _addUser();
+
+		KBArticle kbArticle = _addKBArticle(
+			null, new Date(System.currentTimeMillis() + (Time.MINUTE * 10)),
+			_getServiceContext(user));
+
+		_kbArticleLocalService.checkKBArticles(_group.getCompanyId());
+
+		Assert.assertEquals(
+			0,
+			_userNotificationEventLocalService.getUserNotificationEventsCount(
+				user.getUserId()));
+
+		kbArticle.setReviewDate(new Date());
+
+		kbArticle = _kbArticleLocalService.updateKBArticle(kbArticle);
+
+		_kbArticleLocalService.checkKBArticles(_group.getCompanyId());
+
+		_assertUserNotificationEvent(
+			kbArticle, "A knowledge base article needs review.", user);
+	}
+
+	private void _testReviewKBArticleWhenKBArticleIsInTrash() throws Exception {
+		User user1 = _addUser();
+
+		KBArticle kbArticle1 = _addKBArticle(
+			null, new Date(System.currentTimeMillis() + (Time.MINUTE * 10)),
+			_getServiceContext(user1));
+
+		User user2 = _addUser();
+
+		KBArticle kbArticle2 = _addKBArticle(
+			null, new Date(System.currentTimeMillis() + (Time.MINUTE * 10)),
+			_getServiceContext(user2));
+
+		Date reviewDate = new Date();
+
+		kbArticle1.setReviewDate(reviewDate);
+
+		kbArticle1 = _kbArticleLocalService.updateKBArticle(kbArticle1);
+
+		kbArticle2.setReviewDate(reviewDate);
+
+		kbArticle2 = _kbArticleLocalService.updateKBArticle(kbArticle2);
+
+		_kbArticleLocalService.moveKBArticleToTrash(
+			user1.getUserId(), kbArticle1.getResourcePrimKey());
+
+		_kbArticleLocalService.checkKBArticles(_group.getCompanyId());
+
+		Assert.assertEquals(
+			0,
+			_userNotificationEventLocalService.getUserNotificationEventsCount(
+				user1.getUserId()));
+
+		_assertUserNotificationEvent(
+			kbArticle2, "A knowledge base article needs review.", user2);
 	}
 
 	private KBArticle _updateExpirationDate(KBArticle kbArticle) {
