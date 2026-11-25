@@ -26,9 +26,12 @@ import java.util.Objects;
 public class SelectMasterLayoutVerticalCard implements VerticalCard {
 
 	public SelectMasterLayoutVerticalCard(
+		LayoutPageTemplateEntry defaultMasterLayoutPageTemplateEntry,
 		long groupId, LayoutPageTemplateEntry layoutPageTemplateEntry,
 		RenderRequest renderRequest) {
 
+		_defaultMasterLayoutPageTemplateEntry =
+			defaultMasterLayoutPageTemplateEntry;
 		_groupId = groupId;
 		_layoutPageTemplateEntry = layoutPageTemplateEntry;
 		_renderRequest = renderRequest;
@@ -117,9 +120,11 @@ public class SelectMasterLayoutVerticalCard implements VerticalCard {
 			return _layoutPageTemplateEntry.isDefaultTemplate();
 		}
 
-		return false;
+		return Objects.equals(
+			_defaultMasterLayoutPageTemplateEntry, _layoutPageTemplateEntry);
 	}
 
+	private final LayoutPageTemplateEntry _defaultMasterLayoutPageTemplateEntry;
 	private final Group _designLibraryGroup;
 	private final long _groupId;
 	private final LayoutPageTemplateEntry _layoutPageTemplateEntry;

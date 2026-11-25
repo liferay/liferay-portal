@@ -13,6 +13,7 @@ import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeCon
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServiceUtil;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryServiceUtil;
+import com.liferay.layout.page.template.util.LayoutPageTemplateEntryUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -75,6 +76,11 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptor
 			_designLibraryGroupIds = new long[0];
 			_groupId = group.getGroupId();
 		}
+
+		_defaultMasterLayoutPageTemplateEntry =
+			LayoutPageTemplateEntryUtil.
+				fetchDefaultMasterLayoutPageTemplateEntry(
+					_designLibraryGroupIds, _groupId);
 	}
 
 	@Override
@@ -97,7 +103,8 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptor
 		LayoutPageTemplateEntry layoutPageTemplateEntry) {
 
 		return new MasterLayoutPageTemplateEntryItemDescriptor(
-			_groupId, layoutPageTemplateEntry, _themeDisplay.getLocale());
+			_defaultMasterLayoutPageTemplateEntry, _groupId,
+			layoutPageTemplateEntry, _themeDisplay.getLocale());
 	}
 
 	@Override
@@ -150,14 +157,7 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptor
 		layoutPageTemplateEntry.setName(
 			LanguageUtil.get(_httpServletRequest, "blank"));
 
-		LayoutPageTemplateEntry defaultLayoutPageTemplateEntry =
-			LayoutPageTemplateEntryServiceUtil.
-				fetchDefaultLayoutPageTemplateEntry(
-					_groupId,
-					LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
-					WorkflowConstants.STATUS_APPROVED);
-
-		if (defaultLayoutPageTemplateEntry == null) {
+		if (_defaultMasterLayoutPageTemplateEntry == null) {
 			layoutPageTemplateEntry.setDefaultTemplate(true);
 		}
 
@@ -192,6 +192,7 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptor
 		return false;
 	}
 
+	private final LayoutPageTemplateEntry _defaultMasterLayoutPageTemplateEntry;
 	private final long[] _designLibraryGroupIds;
 	private final long _groupId;
 	private final HttpServletRequest _httpServletRequest;

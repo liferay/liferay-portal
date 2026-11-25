@@ -26,9 +26,12 @@ public class MasterLayoutPageTemplateEntryItemDescriptor
 	implements ItemSelectorViewDescriptor.ItemDescriptor {
 
 	public MasterLayoutPageTemplateEntryItemDescriptor(
+		LayoutPageTemplateEntry defaultMasterLayoutPageTemplateEntry,
 		long groupId, LayoutPageTemplateEntry layoutPageTemplateEntry,
 		Locale locale) {
 
+		_defaultMasterLayoutPageTemplateEntry =
+			defaultMasterLayoutPageTemplateEntry;
 		_groupId = groupId;
 		_layoutPageTemplateEntry = layoutPageTemplateEntry;
 		_locale = locale;
@@ -82,9 +85,11 @@ public class MasterLayoutPageTemplateEntryItemDescriptor
 		RenderRequest renderRequest, RowChecker rowChecker) {
 
 		return new SelectMasterLayoutVerticalCard(
-			_groupId, _layoutPageTemplateEntry, renderRequest);
+			_defaultMasterLayoutPageTemplateEntry, _groupId,
+			_layoutPageTemplateEntry, renderRequest);
 	}
 
+	private final LayoutPageTemplateEntry _defaultMasterLayoutPageTemplateEntry;
 	private final long _groupId;
 	private final LayoutPageTemplateEntry _layoutPageTemplateEntry;
 	private final Locale _locale;
