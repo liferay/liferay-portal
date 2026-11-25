@@ -13,6 +13,12 @@ override_data {
 		account_id="123456789012"
 	}
 }
+override_data {
+	target=data.aws_partition.current
+	values={
+		partition="aws"
+	}
+}
 override_module {
 	outputs={
 		cluster_addons={}
@@ -39,6 +45,15 @@ run "setup_database_engine" {
 		target=[
 			terraform_data.database_engine,
 		]
+	}
+}
+run "should_fail_database_changed" {
+	command=plan
+	expect_failures=[
+		terraform_data.database_engine,
+	]
+	variables {
+		database_engine="mysql"
 	}
 }
 run "should_not_accept_empty_database_engine" {
