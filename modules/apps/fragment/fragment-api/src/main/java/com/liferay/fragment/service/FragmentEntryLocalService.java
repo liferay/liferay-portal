@@ -514,4 +514,4 @@ public interface FragmentEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1402831277
+// LIFERAY-SERVICE-BUILDER-HASH:98122487
