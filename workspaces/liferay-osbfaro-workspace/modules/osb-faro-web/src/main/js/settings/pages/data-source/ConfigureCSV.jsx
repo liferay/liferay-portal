@@ -11,7 +11,7 @@ import Sheet from 'shared/components/Sheet';
 import TextTruncate from 'shared/components/TextTruncate';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {compose, withAdminPermission} from 'shared/hoc';
+import {compose} from 'shared/hoc';
 import {DataSource} from 'shared/util/records';
 import {hasChanges} from 'shared/util/react';
 import {PropTypes} from 'prop-types';
@@ -174,4 +174,6 @@ export {ConfigureCSV as ConfigureCSVTesting};
 const ConfigureCSVWithPageConfig = withPageConfig(ConfigureCSV);
 export {ConfigureCSVWithPageConfig as ConfigureCSV};
 
-export default compose(withAdminPermission, withPageConfig)(ConfigureCSV);
+export default compose(
+	withPageConfig
+)(ConfigureCSV);

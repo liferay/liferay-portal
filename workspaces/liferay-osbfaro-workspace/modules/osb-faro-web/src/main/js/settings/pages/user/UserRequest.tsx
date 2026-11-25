@@ -6,7 +6,6 @@ import React, {useState} from 'react';
 import RequestActionsRenderer from 'settings/components/user-list/RequestActionsRenderer';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {withAdminPermission} from 'shared/hoc';
 import {createOrderIOMap, EMAIL_ADDRESS, NAME} from 'shared/util/pagination';
 import {sub} from 'shared/util/lang';
 import {useModal} from '@clayui/modal';
@@ -196,4 +195,4 @@ const UserRequest: React.FC<IUserRequestProps> = ({
 	);
 };
 
-export default withAdminPermission(UserRequest);
+export default UserRequest;

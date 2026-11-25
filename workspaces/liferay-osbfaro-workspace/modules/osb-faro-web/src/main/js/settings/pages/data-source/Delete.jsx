@@ -9,7 +9,6 @@ import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {
 	compose,
-	withAdminPermission,
 	withDataSource,
 	withRequest,
 	withSheet
@@ -141,7 +140,6 @@ export class Delete extends React.Component {
 }
 
 export default compose(
-	withAdminPermission,
 	withDataSource,
 	connect(null, {deleteDataSource}),
 	withPageConfig
