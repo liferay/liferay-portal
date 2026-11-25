@@ -5579,6 +5579,32 @@ public class ObjectEntryLocalServiceTest {
 			_objectEntryLocalService.fetchObjectEntry(
 				draftObjectEntry2.getObjectEntryId()));
 
+		// Delete object entry with latest approved object entry
+
+		ObjectEntry objectEntry7 = _addObjectEntry(
+			0, objectDefinition.getObjectDefinitionId(),
+			Collections.emptyMap());
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext();
+
+		serviceContext.setWorkflowAction(WorkflowConstants.ACTION_SAVE_DRAFT);
+
+		_objectEntryLocalService.updateObjectEntry(
+			TestPropsValues.getUserId(), objectEntry7.getObjectEntryId(),
+			objectEntry7.getObjectEntryFolderId(), Collections.emptyMap(),
+			serviceContext);
+
+		ObjectEntry latestApprovedObjectEntry =
+			_objectEntryLocalService.fetchObjectEntryByHeadObjectEntryId(
+				objectEntry7.getObjectEntryId());
+
+		_objectEntryLocalService.deleteObjectEntry(objectEntry7);
+
+		Assert.assertNull(
+			_objectEntryLocalService.fetchObjectEntry(
+				latestApprovedObjectEntry.getObjectEntryId()));
+
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
 	}
 
