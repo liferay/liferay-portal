@@ -6,13 +6,18 @@
 package com.liferay.fragment.entry.processor.editable.internal.parser;
 
 import com.liferay.document.library.helper.DLURLHelper;
+import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.fragment.entry.processor.editable.parser.EditableElementParser;
 import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.exception.FragmentEntryContentException;
+import com.liferay.info.exception.NoSuchInfoItemException;
 import com.liferay.info.field.InfoFieldValue;
+import com.liferay.info.item.ClassPKInfoItemIdentifier;
+import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
+import com.liferay.info.item.provider.InfoItemObjectProvider;
 import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.info.type.WebImage;
 import com.liferay.layout.responsive.ViewportSize;
@@ -296,14 +301,6 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 	}
 
 	private String _getAltFieldValue(String altFieldId, long fileEntryId) {
-		InfoItemFieldValuesProvider<FileEntry> infoItemFieldValuesProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFieldValuesProvider.class, FileEntry.class.getName());
-
-		if (infoItemFieldValuesProvider == null) {
-			return StringPool.BLANK;
-		}
-
 		FileEntry fileEntry = null;
 
 		try {
@@ -317,18 +314,30 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 			return StringPool.BLANK;
 		}
 
-		InfoFieldValue<Object> infoFieldValue =
-			infoItemFieldValuesProvider.getInfoFieldValue(
-				fileEntry, altFieldId);
+		Object model = fileEntry.getModel();
 
-		if (infoFieldValue == null) {
-			return null;
+		if (model instanceof DLFileEntry) {
+			DLFileEntry dlFileEntry = (DLFileEntry)model;
+
+			String className = dlFileEntry.getClassName();
+
+			if (Validator.isNotNull(className) &&
+				(dlFileEntry.getClassPK() > 0)) {
+
+				InfoItemFieldValuesProvider<Object>
+					infoItemFieldValuesProvider =
+						_infoItemServiceRegistry.getFirstInfoItemService(
+							InfoItemFieldValuesProvider.class, className);
+
+				if (infoItemFieldValuesProvider != null) {
+					return _getInfoFieldValue(
+						altFieldId, className, dlFileEntry.getClassPK());
+				}
+			}
 		}
 
-		return StringUtil.trim(
-			GetterUtil.getString(
-				infoFieldValue.getValue(
-					LocaleThreadLocal.getThemeDisplayLocale())));
+		return _getInfoFieldValue(
+			altFieldId, FileEntry.class.getName(), fileEntryId);
 	}
 
 	private String _getImagePreviewURL(long fileEntryId) {
@@ -367,6 +376,53 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 		}
 
 		return StringPool.BLANK;
+	}
+
+	private String _getInfoFieldValue(
+		String altFieldId, String className, long classPK) {
+
+		InfoItemFieldValuesProvider<Object> infoItemFieldValuesProvider =
+			_infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemFieldValuesProvider.class, className);
+
+		InfoItemIdentifier infoItemIdentifier = new ClassPKInfoItemIdentifier(
+			classPK);
+
+		InfoItemObjectProvider<Object> infoItemObjectProvider =
+			_infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemObjectProvider.class, className,
+				infoItemIdentifier.getInfoItemServiceFilter());
+
+		if ((infoItemFieldValuesProvider == null) ||
+			(infoItemObjectProvider == null)) {
+
+			return StringPool.BLANK;
+		}
+
+		Object infoItem = null;
+
+		try {
+			infoItem = infoItemObjectProvider.getInfoItem(infoItemIdentifier);
+		}
+		catch (NoSuchInfoItemException noSuchInfoItemException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchInfoItemException);
+			}
+
+			return StringPool.BLANK;
+		}
+
+		InfoFieldValue<Object> infoFieldValue =
+			infoItemFieldValuesProvider.getInfoFieldValue(infoItem, altFieldId);
+
+		if (infoFieldValue == null) {
+			return null;
+		}
+
+		return StringUtil.trim(
+			GetterUtil.getString(
+				infoFieldValue.getValue(
+					LocaleThreadLocal.getThemeDisplayLocale())));
 	}
 
 	private void _setImageConfiguration(

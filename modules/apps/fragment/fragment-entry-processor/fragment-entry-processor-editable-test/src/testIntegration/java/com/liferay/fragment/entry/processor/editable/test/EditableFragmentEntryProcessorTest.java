@@ -19,6 +19,7 @@ import com.liferay.document.library.kernel.model.DLFileEntryMetadata;
 import com.liferay.document.library.kernel.model.DLFileEntryType;
 import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
 import com.liferay.dynamic.data.mapping.constants.DDMStructureConstants;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
@@ -2077,15 +2078,6 @@ public class EditableFragmentEntryProcessorTest {
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		_assertImageAlt(
-			description,
-			_getImageEditableValues(
-				RandomTestUtil.randomString(), "description", fileEntry));
-		_assertImageAlt(
-			fileEntry.getTitle(),
-			_getImageEditableValues(
-				RandomTestUtil.randomString(), "title", fileEntry));
-		_assertImageAlt(
-			fileEntry.getTitle(),
 			JSONUtil.put(
 				FragmentEntryProcessorConstants.
 					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
@@ -2100,16 +2092,20 @@ public class EditableFragmentEntryProcessorTest {
 					).put(
 						"fieldId", "fileURL"
 					))
-			).toString());
+			).toString(),
+			fileEntry.getTitle());
+		_assertImageAlt(
+			_getImageEditableValues(
+				RandomTestUtil.randomString(), "description", fileEntry),
+			description);
+		_assertImageAlt(
+			_getImageEditableValues(
+				RandomTestUtil.randomString(), "title", fileEntry),
+			fileEntry.getTitle());
 
 		String alt = RandomTestUtil.randomString();
 
 		_assertImageAlt(
-			alt,
-			_getImageEditableValues(
-				alt, RandomTestUtil.randomString(), fileEntry));
-		_assertImageAlt(
-			alt,
 			JSONUtil.put(
 				FragmentEntryProcessorConstants.
 					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
@@ -2125,16 +2121,21 @@ public class EditableFragmentEntryProcessorTest {
 					).put(
 						"en_US", "https://" + RandomTestUtil.randomString()
 					))
-			).toString());
+			).toString(),
+			alt);
+		_assertImageAlt(
+			_getImageEditableValues(
+				alt, RandomTestUtil.randomString(), fileEntry),
+			alt);
 
 		_assertImageAlt(
-			StringPool.BLANK,
 			_getImageEditableValues(
 				RandomTestUtil.randomString(), "description",
 				_addImageFileEntry(
 					StringPool.BLANK, RandomTestUtil.randomString(),
 					ServiceContextTestUtil.getServiceContext(
-						_group.getGroupId()))));
+						_group.getGroupId()))),
+			StringPool.BLANK);
 
 		DDMStructure ddmStructure = DDMStructureTestUtil.addStructure(
 			_group.getGroupId(), DLFileEntryMetadata.class.getName(),
@@ -2198,9 +2199,58 @@ public class EditableFragmentEntryProcessorTest {
 				StringPool.BLANK, RandomTestUtil.randomString(),
 				serviceContext));
 
-		_assertImageAlt(usText, editableValues, LocaleUtil.GERMANY);
-		_assertImageAlt(spainText, editableValues, LocaleUtil.SPAIN);
-		_assertImageAlt(usText, editableValues, LocaleUtil.US);
+		_assertImageAlt(editableValues, usText, LocaleUtil.GERMANY);
+		_assertImageAlt(editableValues, spainText, LocaleUtil.SPAIN);
+		_assertImageAlt(editableValues, usText, LocaleUtil.US);
+
+		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
+			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+			Collections.emptyMap(), DepotConstants.TYPE_SPACE,
+			ServiceContextTestUtil.getServiceContext());
+
+		ObjectDefinition objectDefinition =
+			_objectDefinitionLocalService.
+				getObjectDefinitionByExternalReferenceCode(
+					"L_CMS_BASIC_DOCUMENT", TestPropsValues.getCompanyId());
+
+		String spainTitle = RandomTestUtil.randomString();
+		String usTitle = RandomTestUtil.randomString();
+
+		ObjectEntry objectEntry = _objectEntryLocalService.addObjectEntry(
+			depotEntry.getGroupId(), TestPropsValues.getUserId(),
+			objectDefinition.getObjectDefinitionId(),
+			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
+			null,
+			HashMapBuilder.<String, Serializable>put(
+				"file",
+				() -> {
+					FileEntry cmsFileEntry = _addImageFileEntry(
+						StringPool.BLANK, RandomTestUtil.randomString(),
+						ServiceContextTestUtil.getServiceContext(
+							_group.getGroupId()));
+
+					return cmsFileEntry.getFileEntryId();
+				}
+			).put(
+				"title_i18n",
+				HashMapBuilder.put(
+					"en_US", usTitle
+				).put(
+					"es_ES", spainTitle
+				).build()
+			).build(),
+			ServiceContextTestUtil.getServiceContext());
+
+		Map<String, Serializable> values = objectEntry.getValues();
+
+		editableValues = _getImageEditableValues(
+			RandomTestUtil.randomString(), "ObjectField_title",
+			_dlAppLocalService.getFileEntry(
+				GetterUtil.getLong(values.get("file"))));
+
+		_assertImageAlt(editableValues, spainTitle, LocaleUtil.SPAIN);
+		_assertImageAlt(editableValues, usTitle, LocaleUtil.GERMANY);
+		_assertImageAlt(editableValues, usTitle, LocaleUtil.US);
 	}
 
 	@Test
@@ -2887,14 +2937,14 @@ public class EditableFragmentEntryProcessorTest {
 		}
 	}
 
-	private void _assertImageAlt(String expectedAlt, String editableValues)
+	private void _assertImageAlt(String editableValues, String expectedAlt)
 		throws Exception {
 
-		_assertImageAlt(expectedAlt, editableValues, LocaleUtil.US);
+		_assertImageAlt(editableValues, expectedAlt, LocaleUtil.US);
 	}
 
 	private void _assertImageAlt(
-			String expectedAlt, String editableValues, Locale locale)
+			String editableValues, String expectedAlt, Locale locale)
 		throws Exception {
 
 		Locale themeDisplayLocale = LocaleThreadLocal.getThemeDisplayLocale();
@@ -3296,6 +3346,9 @@ public class EditableFragmentEntryProcessorTest {
 
 	@Inject
 	private DepotEntryLocalService _depotEntryLocalService;
+
+	@Inject
+	private DLAppLocalService _dlAppLocalService;
 
 	@Inject
 	private DLFileEntryTypeLocalService _dlFileEntryTypeLocalService;
