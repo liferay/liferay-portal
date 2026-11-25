@@ -15,12 +15,19 @@ import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.document.library.helper.DLURLHelper;
+import com.liferay.document.library.kernel.model.DLFileEntryMetadata;
+import com.liferay.document.library.kernel.model.DLFileEntryType;
+import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
 import com.liferay.dynamic.data.mapping.constants.DDMStructureConstants;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeRequest;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeResponse;
+import com.liferay.dynamic.data.mapping.kernel.DDMFormFieldValue;
+import com.liferay.dynamic.data.mapping.kernel.DDMFormValues;
+import com.liferay.dynamic.data.mapping.kernel.LocalizedValue;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
@@ -29,6 +36,7 @@ import com.liferay.dynamic.data.mapping.storage.StorageType;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestHelper;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMTemplateTestUtil;
+import com.liferay.dynamic.data.mapping.util.DDMBeanTranslator;
 import com.liferay.dynamic.data.mapping.util.DDMFormValuesToFieldsConverter;
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.constants.FragmentEntryLinkConstants;
@@ -119,6 +127,7 @@ import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
@@ -2057,6 +2066,144 @@ public class EditableFragmentEntryProcessorTest {
 	}
 
 	@Test
+	@TestInfo("LPD-117360")
+	public void testFragmentEntryProcessorEditableWithImageAltFieldId()
+		throws Exception {
+
+		String description = RandomTestUtil.randomString();
+
+		FileEntry fileEntry = _addImageFileEntry(
+			description, RandomTestUtil.randomString(),
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		_assertImageAlt(
+			description,
+			_getImageEditableValues(
+				RandomTestUtil.randomString(), "description", fileEntry));
+		_assertImageAlt(
+			fileEntry.getTitle(),
+			_getImageEditableValues(
+				RandomTestUtil.randomString(), "title", fileEntry));
+		_assertImageAlt(
+			fileEntry.getTitle(),
+			JSONUtil.put(
+				FragmentEntryProcessorConstants.
+					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
+				JSONUtil.put(
+					"image-square",
+					JSONUtil.put(
+						"classNameId", _portal.getClassNameId(FileEntry.class)
+					).put(
+						"classPK", fileEntry.getFileEntryId()
+					).put(
+						"config", JSONUtil.put("altFieldId", "title")
+					).put(
+						"fieldId", "fileURL"
+					))
+			).toString());
+
+		String alt = RandomTestUtil.randomString();
+
+		_assertImageAlt(
+			alt,
+			_getImageEditableValues(
+				alt, RandomTestUtil.randomString(), fileEntry));
+		_assertImageAlt(
+			alt,
+			JSONUtil.put(
+				FragmentEntryProcessorConstants.
+					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
+				JSONUtil.put(
+					"image-square",
+					JSONUtil.put(
+						"config",
+						JSONUtil.put(
+							"alt", JSONUtil.put("en_US", alt)
+						).put(
+							"altFieldId", "title"
+						)
+					).put(
+						"en_US", "https://" + RandomTestUtil.randomString()
+					))
+			).toString());
+
+		_assertImageAlt(
+			StringPool.BLANK,
+			_getImageEditableValues(
+				RandomTestUtil.randomString(), "description",
+				_addImageFileEntry(
+					StringPool.BLANK, RandomTestUtil.randomString(),
+					ServiceContextTestUtil.getServiceContext(
+						_group.getGroupId()))));
+
+		DDMStructure ddmStructure = DDMStructureTestUtil.addStructure(
+			_group.getGroupId(), DLFileEntryMetadata.class.getName(),
+			DDMStructureTestUtil.getSampleDDMForm(
+				"text", "string", "text", false, "text",
+				new Locale[] {LocaleUtil.SPAIN, LocaleUtil.US}, LocaleUtil.US));
+
+		DLFileEntryType dlFileEntryType =
+			_dlFileEntryTypeLocalService.addFileEntryType(
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
+				ddmStructure.getStructureId(), null,
+				Collections.singletonMap(
+					LocaleUtil.US, RandomTestUtil.randomString()),
+				Collections.singletonMap(
+					LocaleUtil.US, RandomTestUtil.randomString()),
+				DLFileEntryTypeConstants.FILE_ENTRY_TYPE_SCOPE_DEFAULT,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		_dlFileEntryTypeLocalService.addDDMStructureLinks(
+			dlFileEntryType.getFileEntryTypeId(),
+			SetUtil.fromArray(ddmStructure.getStructureId()));
+
+		DDMFormValues ddmFormValues = new DDMFormValues(
+			_ddmBeanTranslator.translate(ddmStructure.getDDMForm()));
+
+		ddmFormValues.addAvailableLocale(LocaleUtil.SPAIN);
+		ddmFormValues.addAvailableLocale(LocaleUtil.US);
+		ddmFormValues.setDefaultLocale(LocaleUtil.US);
+
+		DDMFormFieldValue ddmFormFieldValue = new DDMFormFieldValue();
+
+		ddmFormFieldValue.setName("text");
+
+		LocalizedValue localizedValue = new LocalizedValue(LocaleUtil.US);
+
+		String spainText = RandomTestUtil.randomString();
+
+		localizedValue.addString(LocaleUtil.SPAIN, spainText);
+
+		String usText = RandomTestUtil.randomString();
+
+		localizedValue.addString(LocaleUtil.US, usText);
+
+		ddmFormFieldValue.setValue(localizedValue);
+
+		ddmFormValues.addDDMFormFieldValue(ddmFormFieldValue);
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+
+		serviceContext.setAttribute(
+			DDMFormValues.class.getName() + StringPool.POUND +
+				ddmStructure.getStructureId(),
+			ddmFormValues);
+		serviceContext.setAttribute(
+			"fileEntryTypeId", dlFileEntryType.getFileEntryTypeId());
+
+		String editableValues = _getImageEditableValues(
+			RandomTestUtil.randomString(), "DDMStructure_text",
+			_addImageFileEntry(
+				StringPool.BLANK, RandomTestUtil.randomString(),
+				serviceContext));
+
+		_assertImageAlt(usText, editableValues, LocaleUtil.GERMANY);
+		_assertImageAlt(spainText, editableValues, LocaleUtil.SPAIN);
+		_assertImageAlt(usText, editableValues, LocaleUtil.US);
+	}
+
+	@Test
 	@TestInfo("LPS-124056")
 	public void testFragmentEntryProcessorEditableWithImageLazyLoading()
 		throws Exception {
@@ -2445,8 +2592,15 @@ public class EditableFragmentEntryProcessorTest {
 	private FileEntry _addImageFileEntry(String externalReferenceCode)
 		throws Exception {
 
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+		return _addImageFileEntry(
+			StringPool.BLANK, externalReferenceCode,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+	}
+
+	private FileEntry _addImageFileEntry(
+			String description, String externalReferenceCode,
+			ServiceContext serviceContext)
+		throws Exception {
 
 		byte[] bytes = FileUtil.getBytes(
 			EditableFragmentEntryProcessorTest.class,
@@ -2463,7 +2617,7 @@ public class EditableFragmentEntryProcessorTest {
 			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
 			RandomTestUtil.randomString(), ContentTypes.IMAGE_JPEG,
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-			StringPool.BLANK, StringPool.BLANK, inputStream, bytes.length, null,
+			description, StringPool.BLANK, inputStream, bytes.length, null,
 			null, null, serviceContext);
 	}
 
@@ -2733,6 +2887,34 @@ public class EditableFragmentEntryProcessorTest {
 		}
 	}
 
+	private void _assertImageAlt(String expectedAlt, String editableValues)
+		throws Exception {
+
+		_assertImageAlt(expectedAlt, editableValues, LocaleUtil.US);
+	}
+
+	private void _assertImageAlt(
+			String expectedAlt, String editableValues, Locale locale)
+		throws Exception {
+
+		Locale themeDisplayLocale = LocaleThreadLocal.getThemeDisplayLocale();
+
+		LocaleThreadLocal.setThemeDisplayLocale(locale);
+
+		try {
+			Element element = _getElement(
+				"data-lfr-editable-id", "image-square", editableValues,
+				"fragment_entry_image.html", locale,
+				FragmentEntryLinkConstants.VIEW);
+
+			Assert.assertTrue(element.hasAttr("alt"));
+			Assert.assertEquals(expectedAlt, element.attr("alt"));
+		}
+		finally {
+			LocaleThreadLocal.setThemeDisplayLocale(themeDisplayLocale);
+		}
+	}
+
 	private DDMForm _deserialize(String content) {
 		DDMFormDeserializerDeserializeRequest.Builder builder =
 			DDMFormDeserializerDeserializeRequest.Builder.newBuilder(content);
@@ -2887,6 +3069,32 @@ public class EditableFragmentEntryProcessorTest {
 		return new DefaultFragmentEntryProcessorContext(
 			_layout.getCompanyId(), mockHttpServletRequest,
 			new MockHttpServletResponse(), locale, mode, _layout.getGroupId());
+	}
+
+	private String _getImageEditableValues(
+		String alt, String altFieldId, FileEntry fileEntry) {
+
+		return JSONUtil.put(
+			FragmentEntryProcessorConstants.
+				KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
+			JSONUtil.put(
+				"image-square",
+				JSONUtil.put(
+					"config",
+					JSONUtil.put(
+						"alt", JSONUtil.put("en_US", alt)
+					).put(
+						"altFieldId", altFieldId
+					)
+				).put(
+					"en_US",
+					JSONUtil.put(
+						"fileEntryId", fileEntry.getFileEntryId()
+					).put(
+						"url", RandomTestUtil.randomString()
+					)
+				))
+		).toString();
 	}
 
 	private String _getJournalArticleEditableFieldValues(
@@ -3081,10 +3289,16 @@ public class EditableFragmentEntryProcessorTest {
 	private DataDefinitionResource.Factory _dataDefinitionResourceFactory;
 
 	@Inject
+	private DDMBeanTranslator _ddmBeanTranslator;
+
+	@Inject
 	private DDMFormValuesToFieldsConverter _ddmFormValuesToFieldsConverter;
 
 	@Inject
 	private DepotEntryLocalService _depotEntryLocalService;
+
+	@Inject
+	private DLFileEntryTypeLocalService _dlFileEntryTypeLocalService;
 
 	@Inject
 	private DLURLHelper _dlURLHelper;

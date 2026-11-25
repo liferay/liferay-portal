@@ -10,11 +10,15 @@ import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.fragment.entry.processor.editable.parser.EditableElementParser;
 import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.exception.FragmentEntryContentException;
+import com.liferay.info.field.InfoFieldValue;
+import com.liferay.info.item.InfoItemServiceRegistry;
+import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
 import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.info.type.WebImage;
 import com.liferay.layout.responsive.ViewportSize;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -226,7 +230,18 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 			alt = altJSONObject.getString(languageId);
 		}
 
-		if (Validator.isNotNull(alt)) {
+		String altFieldId = configJSONObject.getString("altFieldId");
+
+		String altFieldValue = null;
+
+		if (Validator.isNotNull(altFieldId) && (fileEntryId > 0)) {
+			altFieldValue = _getAltFieldValue(altFieldId, fileEntryId);
+		}
+
+		if (altFieldValue != null) {
+			replaceableElement.attr("alt", altFieldValue);
+		}
+		else if (Validator.isNotNull(alt)) {
 			replaceableElement.attr(
 				"alt", StringUtil.trim(HtmlUtil.unescape(alt)));
 		}
@@ -278,6 +293,42 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 		}
 
 		super.validate(element);
+	}
+
+	private String _getAltFieldValue(String altFieldId, long fileEntryId) {
+		InfoItemFieldValuesProvider<FileEntry> infoItemFieldValuesProvider =
+			_infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemFieldValuesProvider.class, FileEntry.class.getName());
+
+		if (infoItemFieldValuesProvider == null) {
+			return StringPool.BLANK;
+		}
+
+		FileEntry fileEntry = null;
+
+		try {
+			fileEntry = _dlAppLocalService.getFileEntry(fileEntryId);
+		}
+		catch (PortalException portalException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(portalException);
+			}
+
+			return StringPool.BLANK;
+		}
+
+		InfoFieldValue<Object> infoFieldValue =
+			infoItemFieldValuesProvider.getInfoFieldValue(
+				fileEntry, altFieldId);
+
+		if (infoFieldValue == null) {
+			return null;
+		}
+
+		return StringUtil.trim(
+			GetterUtil.getString(
+				infoFieldValue.getValue(
+					LocaleThreadLocal.getThemeDisplayLocale())));
 	}
 
 	private String _getImagePreviewURL(long fileEntryId) {
@@ -352,6 +403,9 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 
 	@Reference
 	private FragmentEntryProcessorHelper _fragmentEntryProcessorHelper;
+
+	@Reference
+	private InfoItemServiceRegistry _infoItemServiceRegistry;
 
 	@Reference
 	private JSONFactory _jsonFactory;
