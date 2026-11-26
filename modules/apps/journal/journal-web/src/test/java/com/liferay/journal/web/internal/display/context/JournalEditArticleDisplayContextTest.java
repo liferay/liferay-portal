@@ -5,16 +5,24 @@
 
 package com.liferay.journal.web.internal.display.context;
 
+import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
+import com.liferay.dynamic.data.mapping.model.LocalizedValue;
+import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalServiceUtil;
+import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.model.JournalFolder;
+import com.liferay.journal.service.JournalArticleLocalServiceUtil;
 import com.liferay.journal.service.JournalArticleServiceUtil;
 import com.liferay.journal.service.JournalFolderLocalService;
 import com.liferay.journal.service.JournalFolderLocalServiceUtil;
 import com.liferay.journal.web.internal.configuration.JournalWebConfiguration;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.module.service.Snapshot;
@@ -30,6 +38,7 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
@@ -70,6 +79,10 @@ public class JournalEditArticleDisplayContextTest {
 			"false"
 		);
 
+		JSONFactoryUtil jsonFactoryUtil = new JSONFactoryUtil();
+
+		jsonFactoryUtil.setJSONFactory(new JSONFactoryImpl());
+
 		LanguageUtil languageUtil = new LanguageUtil();
 
 		languageUtil.setLanguage(_language);
@@ -82,6 +95,7 @@ public class JournalEditArticleDisplayContextTest {
 	@After
 	public void tearDown() {
 		_ddmStructureLocalServiceUtilMockedStatic.close();
+		_journalArticleLocalServiceUtilMockedStatic.close();
 		_journalArticleServiceUtilMockedStatic.close();
 	}
 
@@ -112,6 +126,20 @@ public class JournalEditArticleDisplayContextTest {
 		).get(
 			_httpServletRequest, "home"
 		);
+	}
+
+	@Test
+	public void testGetDDMFormValues() throws PortalException {
+		_testGetDDMFormValues(LocaleUtil.JAPAN, false, "[\"\"]");
+		_testGetDDMFormValues(LocaleUtil.JAPAN, false, "[]");
+		_testGetDDMFormValues(
+			LocaleUtil.JAPAN, false,
+			"{\"description\": \"\", \"title\": \"\", \"url\": \"\"}");
+		_testGetDDMFormValues(LocaleUtil.JAPAN, false, "{}");
+		_testGetDDMFormValues(LocaleUtil.JAPAN, false, StringPool.BLANK);
+		_testGetDDMFormValues(
+			LocaleUtil.JAPAN, true, RandomTestUtil.randomString());
+		_testGetDDMFormValues(LocaleUtil.US, true, StringPool.BLANK);
 	}
 
 	@Test
@@ -412,6 +440,129 @@ public class JournalEditArticleDisplayContextTest {
 		);
 	}
 
+	private void _assertKept(
+		DDMFormFieldValue ddmFormFieldValue, boolean kept) {
+
+		Value value = ddmFormFieldValue.getValue();
+
+		Set<Locale> availableLocales = value.getAvailableLocales();
+
+		Assert.assertEquals(kept, availableLocales.contains(LocaleUtil.US));
+	}
+
+	private DDMFormFieldValue _createDDMFormFieldValue(String value) {
+		DDMFormFieldValue ddmFormFieldValue = new DDMFormFieldValue();
+
+		ddmFormFieldValue.setName(RandomTestUtil.randomString());
+
+		LocalizedValue localizedValue = new LocalizedValue(LocaleUtil.US);
+
+		localizedValue.addString(LocaleUtil.US, value);
+
+		ddmFormFieldValue.setValue(localizedValue);
+
+		return ddmFormFieldValue;
+	}
+
+	private void _testGetDDMFormValues(
+			Locale defaultArticleLocale, boolean kept, String value)
+		throws PortalException {
+
+		long ddmStructureId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_httpServletRequest.getParameter("ddmStructureId")
+		).thenReturn(
+			String.valueOf(ddmStructureId)
+		);
+
+		DDMStructure ddmStructure = Mockito.mock(DDMStructure.class);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			ddmStructure.getGroupId()
+		).thenReturn(
+			groupId
+		);
+
+		Mockito.when(
+			ddmStructure.getStructureId()
+		).thenReturn(
+			ddmStructureId
+		);
+
+		Mockito.when(
+			DDMStructureLocalServiceUtil.fetchStructure(ddmStructureId)
+		).thenReturn(
+			ddmStructure
+		);
+
+		Mockito.when(
+			_httpServletRequest.getParameterNames()
+		).thenReturn(
+			Collections.emptyEnumeration()
+		);
+
+		Mockito.when(
+			_journalArticle.isNew()
+		).thenReturn(
+			true
+		);
+
+		JournalArticle journalArticle = Mockito.mock(JournalArticle.class);
+
+		DDMFormValues ddmFormValues = new DDMFormValues(new DDMForm());
+
+		DDMFormFieldValue ddmFormFieldValue = _createDDMFormFieldValue(value);
+		DDMFormFieldValue nestedDDMFormFieldValue = _createDDMFormFieldValue(
+			value);
+
+		ddmFormFieldValue.addNestedDDMFormFieldValue(nestedDDMFormFieldValue);
+
+		ddmFormValues.addDDMFormFieldValue(ddmFormFieldValue);
+		ddmFormValues.setDefaultLocale(LocaleUtil.US);
+
+		Mockito.when(
+			journalArticle.getDDMFormValues()
+		).thenReturn(
+			ddmFormValues
+		);
+
+		Mockito.when(
+			JournalArticleLocalServiceUtil.getArticle(
+				groupId, DDMStructure.class.getName(), ddmStructureId)
+		).thenReturn(
+			journalArticle
+		);
+
+		String defaultArticleLanguageId = LocaleUtil.toLanguageId(
+			defaultArticleLocale);
+
+		Mockito.when(
+			_httpServletRequest.getParameter("defaultLanguageId")
+		).thenReturn(
+			defaultArticleLanguageId
+		);
+
+		Mockito.when(
+			_language.isAvailableLocale(0, defaultArticleLanguageId)
+		).thenReturn(
+			true
+		);
+
+		JournalEditArticleDisplayContext journalEditArticleDisplayContext =
+			new JournalEditArticleDisplayContext(
+				_httpServletRequest, _liferayPortletResponse, _journalArticle,
+				null, null, null);
+
+		Assert.assertSame(
+			ddmFormValues, journalEditArticleDisplayContext.getDDMFormValues());
+
+		_assertKept(ddmFormFieldValue, kept);
+		_assertKept(nestedDDMFormFieldValue, kept);
+	}
+
 	private void _testGetDefaultArticleLanguageIdFromArticle()
 		throws PortalException {
 
@@ -640,6 +791,9 @@ public class JournalEditArticleDisplayContextTest {
 		HttpServletRequest.class);
 	private final JournalArticle _journalArticle = Mockito.mock(
 		JournalArticle.class);
+	private final MockedStatic<JournalArticleLocalServiceUtil>
+		_journalArticleLocalServiceUtilMockedStatic = Mockito.mockStatic(
+			JournalArticleLocalServiceUtil.class);
 	private final MockedStatic<JournalArticleServiceUtil>
 		_journalArticleServiceUtilMockedStatic = Mockito.mockStatic(
 			JournalArticleServiceUtil.class);
