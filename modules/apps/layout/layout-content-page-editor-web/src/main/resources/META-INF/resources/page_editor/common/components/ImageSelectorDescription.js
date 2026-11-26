@@ -15,6 +15,7 @@ import CurrentLanguageFlag from './CurrentLanguageFlag';
 export function ImageSelectorDescription({
 	imageDescription,
 	onImageDescriptionChanged,
+	showLabel = true,
 }) {
 	const [imageDescriptionInputElement, setImageDescriptionInputElement] =
 		useState();
@@ -30,7 +31,10 @@ export function ImageSelectorDescription({
 
 	return (
 		<ClayForm.Group>
-			<label htmlFor={imageDescriptionInputId}>
+			<label
+				className={showLabel ? null : 'sr-only'}
+				htmlFor={imageDescriptionInputId}
+			>
 				<span>{Liferay.Language.get('image-description')}</span>
 
 				<PopoverTooltip
@@ -73,4 +77,5 @@ export function ImageSelectorDescription({
 ImageSelectorDescription.propTypes = {
 	imageDescription: PropTypes.string.isRequired,
 	onImageDescriptionChanged: PropTypes.func.isRequired,
+	showLabel: PropTypes.bool,
 };

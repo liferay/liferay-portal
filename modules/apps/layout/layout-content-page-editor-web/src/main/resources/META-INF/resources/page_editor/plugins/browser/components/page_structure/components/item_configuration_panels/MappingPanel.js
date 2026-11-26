@@ -16,6 +16,7 @@ import {
 import selectEditableValue from '../../../../../../app/selectors/selectEditableValue';
 import updateEditableValues from '../../../../../../app/thunks/updateEditableValues';
 import isMapped from '../../../../../../app/utils/editable_value/isMapped';
+import removeAltFieldId from '../../../../../../app/utils/editable_value/removeAltFieldId';
 import MappingSelector from '../../../../../../common/components/MappingSelector';
 import {getEditableItemPropTypes} from '../../../../../../prop_types/index';
 import DateEditableFormatInput from './DateEditableFormatInput';
@@ -60,6 +61,10 @@ export function MappingPanel({item}) {
 				alt: '',
 				imageTitle: '',
 			};
+		}
+
+		if (type === EDITABLE_TYPES.image) {
+			nextEditableConfig = removeAltFieldId(nextEditableConfig);
 		}
 
 		const nextEditableValues = {

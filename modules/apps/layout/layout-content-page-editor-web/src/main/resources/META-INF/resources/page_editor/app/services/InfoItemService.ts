@@ -88,6 +88,12 @@ function getAvailableTemplates({
 	});
 }
 
+function getImageDescriptionFields(body: Record<string, number | string>) {
+	return serviceFetch<MappingFields>(config.getImageDescriptionFieldsURL, {
+		body,
+	});
+}
+
 function getInfoItemActionErrorMessage({
 	classNameId,
 	fieldId,
@@ -188,6 +194,7 @@ export default {
 	getAvailableListRenderers,
 	getAvailableStructureMappingFields,
 	getAvailableTemplates,
+	getImageDescriptionFields,
 	getInfoItemActionErrorMessage,
 	getInfoItemFieldValue,
 	getInfoItemRelationships,

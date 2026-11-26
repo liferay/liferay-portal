@@ -38,6 +38,7 @@ export type FieldType =
 
 export type MappingField = {
 	attributes?: MappingFieldAttributes;
+	default?: boolean;
 	externalKey: string;
 	key: string;
 	label: string;

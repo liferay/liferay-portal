@@ -8,6 +8,7 @@ import {navigate} from 'frontend-js-web';
 import PropTypes from 'prop-types';
 import {useContext, useEffect, useRef} from 'react';
 
+import {EDITABLE_TYPES} from '../../config/constants/editableTypes';
 import {CollectionItemContext} from '../../contexts/CollectionItemContext';
 import {
 	useEditableProcessorClickPosition,
@@ -21,6 +22,7 @@ import {
 } from '../../contexts/StoreContext';
 import selectLanguageId from '../../selectors/selectLanguageId';
 import updateEditableValues from '../../thunks/updateEditableValues';
+import removeAltFieldId from '../../utils/editable_value/removeAltFieldId';
 
 export default function FragmentContentProcessor({
 	editables,
@@ -115,10 +117,14 @@ export default function FragmentContentProcessor({
 					return Promise.resolve();
 				}
 
-				const editableConfig = {
+				let editableConfig = {
 					...(editableValue.config || {}),
 					...config,
 				};
+
+				if (editable.type === EDITABLE_TYPES.image) {
+					editableConfig = removeAltFieldId(editableConfig);
+				}
 
 				return dispatch(
 					updateEditableValues({

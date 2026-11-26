@@ -180,6 +180,7 @@ export interface Config {
 	getFragmentEntryInputURL: string;
 	getIframeContentCssURL: string;
 	getIframeContentURL: string;
+	getImageDescriptionFieldsURL: string;
 	getInfoItemActionErrorMessageURL: string;
 	getInfoItemFieldValueURL: string;
 	getInfoItemOneToManyRelationshipsURL: string;

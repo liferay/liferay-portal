@@ -91,6 +91,32 @@ describe('ImageProcessor', () => {
 			expect(element.getAttribute('src')).toBe('sandro-cv-photo.png');
 		});
 
+		it('sets the manual alt text', () => {
+			const element = document.createElement('img');
+
+			ImageProcessor.render(
+				element,
+				'image.png',
+				{alt: {en_US: 'Manual alt'}},
+				'en_US'
+			);
+			expect(element.alt).toBe('Manual alt');
+		});
+
+		it('keeps the alt text rendered by the server when the description comes from an image field', () => {
+			const element = document.createElement('img');
+
+			element.alt = 'Field alt';
+
+			ImageProcessor.render(
+				element,
+				'image.png',
+				{alt: {}, altFieldId: 'FileEntry_description'},
+				'en_US'
+			);
+			expect(element.alt).toBe('Field alt');
+		});
+
 		it('looks for a child image if the editable element is not an image', () => {
 			const element = document.createElement('div');
 			const image = document.createElement('img');

@@ -66,10 +66,12 @@ function render(element, value, editableConfig = {}, languageId) {
 	}
 
 	if (image) {
-		image.alt =
-			getEditableLocalizedValue(editableConfig.alt, languageId) ||
-			value?.alt ||
-			'';
+		if (!editableConfig.altFieldId) {
+			image.alt =
+				getEditableLocalizedValue(editableConfig.alt, languageId) ||
+				value?.alt ||
+				'';
+		}
 
 		const link = getEditableLinkValue(editableConfig, languageId);
 
