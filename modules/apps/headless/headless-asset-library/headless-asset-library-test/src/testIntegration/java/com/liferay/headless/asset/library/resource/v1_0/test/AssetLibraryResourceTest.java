@@ -10,6 +10,12 @@ import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.depot.service.DepotEntryPinLocalService;
+import com.liferay.exportimport.kernel.configuration.ExportImportConfigurationSettingsMapFactoryUtil;
+import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfigurationConstants;
+import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
+import com.liferay.exportimport.kernel.lar.UserIdStrategy;
+import com.liferay.exportimport.kernel.service.ExportImportConfigurationLocalService;
+import com.liferay.exportimport.kernel.service.ExportImportLocalService;
 import com.liferay.headless.asset.library.client.dto.v1_0.AssetLibrary;
 import com.liferay.headless.asset.library.client.dto.v1_0.MimeTypeLimit;
 import com.liferay.headless.asset.library.client.dto.v1_0.Settings;
@@ -34,12 +40,14 @@ import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.randomizerbumpers.SiteFriendlyURLKeywordRandomizerBumper;
+import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -47,20 +55,31 @@ import com.liferay.portal.kernel.util.PrefsPropsUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.odata.entity.EntityField;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
+import com.liferay.portal.test.rule.FeatureFlag;
+import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
+import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+import com.liferay.staging.StagingGroupHelper;
+
+import java.io.File;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
 import org.junit.Assert;
+import org.junit.ClassRule;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -69,6 +88,13 @@ import org.junit.runner.RunWith;
  */
 @RunWith(Arquillian.class)
 public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
+
+	@ClassRule
+	@Rule
+	public static final AggregateTestRule aggregateTestRule =
+		new AggregateTestRule(
+			new LiferayIntegrationTestRule(),
+			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Override
 	@Test
@@ -198,9 +224,10 @@ public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
 		_testPatchAssetLibraryWithoutUpdatePermission();
 	}
 
+	@FeatureFlags(featureFlags = @FeatureFlag("LPD-57655"))
 	@Override
 	@Test
-	@TestInfo({"LPD-92654", "LPD-108842"})
+	@TestInfo({"LPD-92654", "LPD-108842", "LPD-108950"})
 	public void testPostAssetLibrary() throws Exception {
 		super.testPostAssetLibrary();
 
@@ -219,6 +246,10 @@ public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
 		_testPostAssetLibraryWithExternalReferenceCode();
 		_testPostAssetLibraryWithMissingTrashEntriesMaxAge();
 		_testPostAssetLibraryWithNoSettings();
+		_testPostAssetLibraryWithSelectedAssetLibrariesOnExport();
+		_testPostAssetLibraryWithSelectedAssetLibrariesOnExportWithDateRange();
+		_testPostAssetLibraryWithSelectedAssetLibrariesOnExportWithUnmatchedDateRange();
+		_testPostAssetLibraryWithSelectedAssetLibrariesOnImport();
 
 		AssetLibrary randomAssetLibrary = randomAssetLibrary();
 
@@ -567,6 +598,38 @@ public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
 			expectedUseCustomLanguages, settings.getUseCustomLanguages());
 	}
 
+	private File _exportLayoutsAsFile(
+			Date endDate, Date startDate, String... groupExternalReferenceCodes)
+		throws Exception {
+
+		Group companyGroup = _stagingGroupHelper.fetchCompanyGroup(
+			TestPropsValues.getCompanyId());
+
+		return _exportImportLocalService.exportLayoutsAsFile(
+			_exportImportConfigurationLocalService.
+				addDraftExportImportConfiguration(
+					TestPropsValues.getUserId(),
+					ExportImportConfigurationConstants.TYPE_EXPORT_LAYOUT,
+					HashMapBuilder.putAll(
+						ExportImportConfigurationSettingsMapFactoryUtil.
+							buildExportLayoutSettingsMap(
+								TestPropsValues.getUser(),
+								companyGroup.getGroupId(), false, new long[0],
+								HashMapBuilder.put(
+									PortletDataHandlerKeys.
+										GROUP_EXTERNAL_REFERENCE_CODES,
+									groupExternalReferenceCodes
+								).put(
+									PortletDataHandlerKeys.PORTLET_DATA,
+									new String[] {Boolean.TRUE.toString()}
+								).build())
+					).put(
+						"endDate", () -> endDate
+					).put(
+						"startDate", () -> startDate
+					).build()));
+	}
+
 	private String[] _getAvailableLanguageIds(Locale... locales) {
 		return TransformUtil.transformToArray(
 			ListUtil.fromArray(locales),
@@ -611,6 +674,39 @@ public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
 		).locale(
 			LocaleUtil.getDefault()
 		).build();
+	}
+
+	private void _importAssetLibraries(
+			File larFile, String... groupExternalReferenceCodes)
+		throws Exception {
+
+		Group companyGroup = _stagingGroupHelper.fetchCompanyGroup(
+			TestPropsValues.getCompanyId());
+
+		_exportImportLocalService.importLayouts(
+			_exportImportConfigurationLocalService.
+				addDraftExportImportConfiguration(
+					TestPropsValues.getUserId(),
+					ExportImportConfigurationConstants.TYPE_IMPORT_LAYOUT,
+					ExportImportConfigurationSettingsMapFactoryUtil.
+						buildImportLayoutSettingsMap(
+							TestPropsValues.getUser(),
+							companyGroup.getGroupId(), false, new long[0],
+							HashMapBuilder.put(
+								PortletDataHandlerKeys.
+									GROUP_EXTERNAL_REFERENCE_CODES,
+								groupExternalReferenceCodes
+							).put(
+								PortletDataHandlerKeys.PORTLET_DATA,
+								new String[] {Boolean.TRUE.toString()}
+							).put(
+								PortletDataHandlerKeys.PORTLET_DATA_ALL,
+								new String[] {Boolean.TRUE.toString()}
+							).put(
+								PortletDataHandlerKeys.USER_ID_STRATEGY,
+								new String[] {UserIdStrategy.CURRENT_USER_ID}
+							).build())),
+			larFile);
 	}
 
 	private AssetLibrary _postAssetLibraryWithSettings(
@@ -1087,6 +1183,16 @@ public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
 
 		Assert.assertEquals(
 			"/" + randomAssetLibrary.getName(), assetLibrary.getFriendlyURL());
+
+		randomAssetLibrary = randomAssetLibrary();
+
+		randomAssetLibrary.setFriendlyURL(_randomFriendlyURL());
+		randomAssetLibrary.setType(AssetLibrary.Type.ASSET_LIBRARY);
+
+		assetLibrary = testPostAssetLibrary_addAssetLibrary(randomAssetLibrary);
+
+		Assert.assertEquals(
+			randomAssetLibrary.getFriendlyURL(), assetLibrary.getFriendlyURL());
 	}
 
 	private void _testPostAssetLibraryWithDuplicateExternalReferenceCode()
@@ -1187,6 +1293,153 @@ public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
 		assertValid(postedAssetLibraryNoSettings);
 	}
 
+	private void _testPostAssetLibraryWithSelectedAssetLibrariesOnExport()
+		throws Exception {
+
+		AssetLibrary assetLibrary1 = testPostAssetLibrary_addAssetLibrary(
+			randomAssetLibrary());
+
+		String externalReferenceCode1 =
+			assetLibrary1.getExternalReferenceCode();
+
+		File larFile = _exportLayoutsAsFile(null, null, externalReferenceCode1);
+
+		assetLibraryResource.deleteAssetLibrary(externalReferenceCode1);
+
+		AssetLibrary assetLibrary2 = testPostAssetLibrary_addAssetLibrary(
+			randomAssetLibrary());
+
+		String externalReferenceCode2 =
+			assetLibrary2.getExternalReferenceCode();
+
+		assetLibraryResource.deleteAssetLibrary(externalReferenceCode2);
+
+		_importAssetLibraries(
+			larFile, externalReferenceCode1, externalReferenceCode2);
+
+		AssetLibrary assetLibrary3 = assetLibraryResource.getAssetLibrary(
+			externalReferenceCode1);
+
+		Assert.assertEquals(assetLibrary1.getName(), assetLibrary3.getName());
+		Assert.assertEquals(assetLibrary1.getType(), assetLibrary3.getType());
+
+		Assert.assertNull(
+			_groupLocalService.fetchGroupByExternalReferenceCode(
+				externalReferenceCode2, TestPropsValues.getCompanyId()));
+	}
+
+	private void _testPostAssetLibraryWithSelectedAssetLibrariesOnExportWithDateRange()
+		throws Exception {
+
+		Date date = new Date();
+
+		AssetLibrary assetLibrary1 = testPostAssetLibrary_addAssetLibrary(
+			randomAssetLibrary());
+
+		String externalReferenceCode1 =
+			assetLibrary1.getExternalReferenceCode();
+
+		_updateModifiedDate(
+			externalReferenceCode1, new Date(date.getTime() - (4 * Time.DAY)));
+
+		AssetLibrary assetLibrary2 = testPostAssetLibrary_addAssetLibrary(
+			randomAssetLibrary());
+
+		String externalReferenceCode2 =
+			assetLibrary2.getExternalReferenceCode();
+
+		_updateModifiedDate(
+			externalReferenceCode2, new Date(date.getTime() - (2 * Time.DAY)));
+
+		AssetLibrary assetLibrary3 = testPostAssetLibrary_addAssetLibrary(
+			randomAssetLibrary());
+
+		String externalReferenceCode3 =
+			assetLibrary3.getExternalReferenceCode();
+
+		File larFile = _exportLayoutsAsFile(
+			new Date(date.getTime() - Time.DAY),
+			new Date(date.getTime() - (3 * Time.DAY)), externalReferenceCode1,
+			externalReferenceCode2, externalReferenceCode3);
+
+		assetLibraryResource.deleteAssetLibrary(externalReferenceCode1);
+		assetLibraryResource.deleteAssetLibrary(externalReferenceCode2);
+		assetLibraryResource.deleteAssetLibrary(externalReferenceCode3);
+
+		_importAssetLibraries(
+			larFile, externalReferenceCode1, externalReferenceCode2,
+			externalReferenceCode3);
+
+		Assert.assertNull(
+			_groupLocalService.fetchGroupByExternalReferenceCode(
+				externalReferenceCode1, TestPropsValues.getCompanyId()));
+		Assert.assertNotNull(
+			_groupLocalService.fetchGroupByExternalReferenceCode(
+				externalReferenceCode2, TestPropsValues.getCompanyId()));
+		Assert.assertNull(
+			_groupLocalService.fetchGroupByExternalReferenceCode(
+				externalReferenceCode3, TestPropsValues.getCompanyId()));
+	}
+
+	private void _testPostAssetLibraryWithSelectedAssetLibrariesOnExportWithUnmatchedDateRange()
+		throws Exception {
+
+		Date date = new Date();
+
+		AssetLibrary assetLibrary = testPostAssetLibrary_addAssetLibrary(
+			randomAssetLibrary());
+
+		String externalReferenceCode = assetLibrary.getExternalReferenceCode();
+
+		File larFile = _exportLayoutsAsFile(
+			new Date(date.getTime() - Time.DAY),
+			new Date(date.getTime() - (2 * Time.DAY)), externalReferenceCode);
+
+		assetLibraryResource.deleteAssetLibrary(externalReferenceCode);
+
+		_importAssetLibraries(larFile, externalReferenceCode);
+
+		Assert.assertNull(
+			_groupLocalService.fetchGroupByExternalReferenceCode(
+				externalReferenceCode, TestPropsValues.getCompanyId()));
+	}
+
+	private void _testPostAssetLibraryWithSelectedAssetLibrariesOnImport()
+		throws Exception {
+
+		AssetLibrary assetLibrary1 = testPostAssetLibrary_addAssetLibrary(
+			randomAssetLibrary());
+		AssetLibrary assetLibrary2 = testPostAssetLibrary_addAssetLibrary(
+			randomAssetLibrary());
+
+		String externalReferenceCode1 =
+			assetLibrary1.getExternalReferenceCode();
+		String externalReferenceCode2 =
+			assetLibrary2.getExternalReferenceCode();
+
+		File larFile = _exportLayoutsAsFile(
+			null, null, externalReferenceCode1, externalReferenceCode2);
+
+		assetLibraryResource.deleteAssetLibrary(externalReferenceCode1);
+		assetLibraryResource.deleteAssetLibrary(externalReferenceCode2);
+
+		_importAssetLibraries(larFile, externalReferenceCode1);
+
+		Assert.assertNotNull(
+			_groupLocalService.fetchGroupByExternalReferenceCode(
+				externalReferenceCode1, TestPropsValues.getCompanyId()));
+		Assert.assertNull(
+			_groupLocalService.fetchGroupByExternalReferenceCode(
+				externalReferenceCode2, TestPropsValues.getCompanyId()));
+
+		_importAssetLibraries(
+			larFile, externalReferenceCode1, externalReferenceCode2);
+
+		Assert.assertNotNull(
+			_groupLocalService.fetchGroupByExternalReferenceCode(
+				externalReferenceCode2, TestPropsValues.getCompanyId()));
+	}
+
 	private void _testPutAssetLibrary(MimeTypeLimit[] mimeTypeLimits)
 		throws Exception {
 
@@ -1266,11 +1519,33 @@ public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
 			useCustomLanguages);
 	}
 
+	private void _updateModifiedDate(
+			String externalReferenceCode, Date modifiedDate)
+		throws Exception {
+
+		Group group = _groupLocalService.getGroupByExternalReferenceCode(
+			externalReferenceCode, TestPropsValues.getCompanyId());
+
+		DepotEntry depotEntry = _depotEntryLocalService.getGroupDepotEntry(
+			group.getGroupId());
+
+		depotEntry.setModifiedDate(modifiedDate);
+
+		_depotEntryLocalService.updateDepotEntry(depotEntry);
+	}
+
 	@Inject
 	private DepotEntryLocalService _depotEntryLocalService;
 
 	@Inject
 	private DepotEntryPinLocalService _depotEntryPinLocalService;
+
+	@Inject
+	private ExportImportConfigurationLocalService
+		_exportImportConfigurationLocalService;
+
+	@Inject
+	private ExportImportLocalService _exportImportLocalService;
 
 	@Inject
 	private GroupLocalService _groupLocalService;
@@ -1283,6 +1558,9 @@ public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
 
 	@Inject
 	private RoleLocalService _roleLocalService;
+
+	@Inject
+	private StagingGroupHelper _stagingGroupHelper;
 
 	@DeleteAfterTestRun
 	private User _user;
