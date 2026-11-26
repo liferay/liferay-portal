@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.List;
@@ -211,7 +212,7 @@ public class JiraTicketResolverUtilTest {
 	@Test
 	public void testResolveTicketsDedupesDuplicateTickets() throws Exception {
 		List<String> resolvedTickets = JiraTicketResolverUtil.resolveTickets(
-			_patcherConfiguration, "LPD-1,LPD-1");
+			RandomTestUtil.randomLong(), _patcherConfiguration, "LPD-1,LPD-1");
 
 		Assert.assertEquals("LPD-1", resolvedTickets.get(0));
 
@@ -224,7 +225,7 @@ public class JiraTicketResolverUtilTest {
 		throws Exception {
 
 		List<String> resolvedTickets = JiraTicketResolverUtil.resolveTickets(
-			_patcherConfiguration, "LPD-1,LPS-2");
+			RandomTestUtil.randomLong(), _patcherConfiguration, "LPD-1,LPS-2");
 
 		Assert.assertEquals("LPD-1", resolvedTickets.get(0));
 		Assert.assertEquals("LPS-2", resolvedTickets.get(1));
@@ -237,7 +238,8 @@ public class JiraTicketResolverUtilTest {
 	public void testResolveTicketsResolvesLPEToSingleLPD() throws Exception {
 		_jiraUtilMockedStatic.when(
 			() -> JiraUtil.getIssueJSONObject(
-				Mockito.any(PatcherConfiguration.class), Mockito.eq("LPE-123"))
+				Mockito.anyLong(), Mockito.any(PatcherConfiguration.class),
+				Mockito.eq("LPE-123"))
 		).thenReturn(
 			_createIssueJSONObject(
 				_createIssueLinksJSONArray(
@@ -246,7 +248,7 @@ public class JiraTicketResolverUtilTest {
 		);
 
 		List<String> resolvedTickets = JiraTicketResolverUtil.resolveTickets(
-			_patcherConfiguration, "LPE-123");
+			RandomTestUtil.randomLong(), _patcherConfiguration, "LPE-123");
 
 		Assert.assertEquals("LPD-500", resolvedTickets.get(0));
 
@@ -260,7 +262,8 @@ public class JiraTicketResolverUtilTest {
 
 		_jiraUtilMockedStatic.when(
 			() -> JiraUtil.getIssueJSONObject(
-				Mockito.any(PatcherConfiguration.class), Mockito.eq("LPE-1"))
+				Mockito.anyLong(), Mockito.any(PatcherConfiguration.class),
+				Mockito.eq("LPE-1"))
 		).thenReturn(
 			_createIssueJSONObject(
 				_createIssueLinksJSONArray(
@@ -272,7 +275,7 @@ public class JiraTicketResolverUtilTest {
 
 		try {
 			JiraTicketResolverUtil.resolveTickets(
-				_patcherConfiguration, "LPE-1");
+				RandomTestUtil.randomLong(), _patcherConfiguration, "LPE-1");
 
 			Assert.fail();
 		}
@@ -289,14 +292,15 @@ public class JiraTicketResolverUtilTest {
 
 		_jiraUtilMockedStatic.when(
 			() -> JiraUtil.getIssueJSONObject(
-				Mockito.any(PatcherConfiguration.class), Mockito.eq("LPE-404"))
+				Mockito.anyLong(), Mockito.any(PatcherConfiguration.class),
+				Mockito.eq("LPE-404"))
 		).thenReturn(
 			_createIssueJSONObject(JSONFactoryUtil.createJSONArray())
 		);
 
 		try {
 			JiraTicketResolverUtil.resolveTickets(
-				_patcherConfiguration, "LPE-404");
+				RandomTestUtil.randomLong(), _patcherConfiguration, "LPE-404");
 
 			Assert.fail();
 		}
@@ -310,7 +314,8 @@ public class JiraTicketResolverUtilTest {
 	@Test
 	public void testResolveTicketsTrimsAndSkipsBlanks() throws Exception {
 		List<String> resolvedTickets = JiraTicketResolverUtil.resolveTickets(
-			_patcherConfiguration, " LPD-1 , , LPD-2 ,");
+			RandomTestUtil.randomLong(), _patcherConfiguration,
+			" LPD-1 , , LPD-2 ,");
 
 		Assert.assertEquals("LPD-1", resolvedTickets.get(0));
 		Assert.assertEquals("LPD-2", resolvedTickets.get(1));
