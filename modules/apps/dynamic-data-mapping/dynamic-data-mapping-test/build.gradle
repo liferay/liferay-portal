@@ -48,6 +48,7 @@ dependencies {
 	testIntegrationImplementation project(":apps:dynamic-data-mapping:dynamic-data-mapping-item-selector-api")
 	testIntegrationImplementation project(":apps:export-import:export-import-test-util")
 	testIntegrationImplementation project(":apps:fragment:fragment-api")
+	testIntegrationImplementation project(":apps:google-places:google-places-api")
 	testIntegrationImplementation project(":apps:item-selector:item-selector-api")
 	testIntegrationImplementation project(":apps:journal:journal-article-dynamic-data-mapping-form-field-type-api")
 	testIntegrationImplementation project(":apps:journal:journal-test-util")
