@@ -107,6 +107,15 @@ default value is false.
 >
 
 <!--
+The record value specifies if the model is the record in every composite model
+name that it is part of. The other model names of such a composite model name
+only label the record. The default value is false.
+-->
+<!ATTLIST model-resource
+	record CDATA #IMPLIED
+>
+
+<!--
 The composite-model-name element groups multiple model names together, which
 generates a dash separated list of model names.
 -->

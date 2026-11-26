@@ -145,6 +145,24 @@ public class ResourceActionsImpl implements ResourceActions {
 	}
 
 	@Override
+	public String getCompositeModelRecordName(String compositeModelName) {
+		if (!compositeModelName.contains(_COMPOSITE_MODEL_NAME_SEPARATOR)) {
+			return null;
+		}
+
+		for (String modelName :
+				StringUtil.split(
+					compositeModelName, _COMPOSITE_MODEL_NAME_SEPARATOR)) {
+
+			if (_recordModelResources.contains(modelName)) {
+				return modelName;
+			}
+		}
+
+		return null;
+	}
+
+	@Override
 	public List<String> getModelNames() {
 		List<String> modelNames = new ArrayList<>();
 
@@ -689,6 +707,8 @@ public class ResourceActionsImpl implements ResourceActions {
 			_modelResourceWeights.remove(modelName);
 
 			_portalModelResources.remove(modelName);
+
+			_recordModelResources.remove(modelName);
 		}
 	}
 
@@ -1140,6 +1160,12 @@ public class ResourceActionsImpl implements ResourceActions {
 				_portalModelResources.add(modelName);
 			}
 
+			if (GetterUtil.getBoolean(
+					modelResourceElement.attributeValue("record"))) {
+
+				_recordModelResources.add(modelName);
+			}
+
 			Element portletRefElement = modelResourceElement.element(
 				"portlet-ref");
 
@@ -1397,6 +1423,8 @@ public class ResourceActionsImpl implements ResourceActions {
 		ConcurrentHashMap.newKeySet();
 	private final Map<String, String> _portletRootModelResources =
 		new ConcurrentHashMap<>();
+	private final Set<String> _recordModelResources =
+		ConcurrentHashMap.newKeySet();
 	private final Map<String, ResourceActionsBag> _resourceActionsBags =
 		new ConcurrentHashMap<>();
 	private final Map<String, Set<String>> _resourceReferences =

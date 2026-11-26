@@ -36,6 +36,8 @@ public interface ResourceActions {
 
 	public String getCompositeModelNameSeparator();
 
+	public String getCompositeModelRecordName(String compositeModelName);
+
 	public List<String> getModelNames();
 
 	public List<String> getModelPortletResources(String name);

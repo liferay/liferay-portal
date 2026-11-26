@@ -44,6 +44,12 @@ public class ResourceActionsUtil {
 		return _resourceActions.getCompositeModelNameSeparator();
 	}
 
+	public static String getCompositeModelRecordName(
+		String compositeModelName) {
+
+		return _resourceActions.getCompositeModelRecordName(compositeModelName);
+	}
+
 	public static List<String> getModelNames() {
 		return _resourceActions.getModelNames();
 	}
