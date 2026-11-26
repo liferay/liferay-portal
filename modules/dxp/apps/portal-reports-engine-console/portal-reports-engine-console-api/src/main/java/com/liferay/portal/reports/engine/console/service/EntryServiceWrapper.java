@@ -69,6 +69,14 @@ public class EntryServiceWrapper
 	}
 
 	@Override
+	public java.io.InputStream getAttachmentAsStream(
+			long entryId, String fileName)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _entryService.getAttachmentAsStream(entryId, fileName);
+	}
+
+	@Override
 	public java.util.List<com.liferay.portal.reports.engine.console.model.Entry>
 			getEntries(
 				long groupId, String definitionName, String userName,
@@ -136,4 +144,4 @@ public class EntryServiceWrapper
 	private EntryService _entryService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1906634436
+// LIFERAY-SERVICE-BUILDER-HASH:1074887092

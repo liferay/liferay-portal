@@ -17,6 +17,8 @@ import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.reports.engine.console.model.Entry;
 
+import java.io.InputStream;
+
 import java.util.Date;
 import java.util.List;
 
@@ -68,6 +70,10 @@ public interface EntryService extends BaseService {
 	public Entry deleteEntry(long entryId) throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public InputStream getAttachmentAsStream(long entryId, String fileName)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Entry> getEntries(
 			long groupId, String definitionName, String userName,
 			Date createDateGT, Date createDateLT, boolean andSearch, int start,
@@ -95,4 +101,4 @@ public interface EntryService extends BaseService {
 	public void unscheduleEntry(long entryId) throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2036320863
+// LIFERAY-SERVICE-BUILDER-HASH:147812284

@@ -204,6 +204,46 @@ public class EntryServiceHttp {
 		}
 	}
 
+	public static java.io.InputStream getAttachmentAsStream(
+			HttpPrincipal httpPrincipal, long entryId, String fileName)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		try {
+			MethodKey methodKey = new MethodKey(
+				EntryServiceUtil.class, "getAttachmentAsStream",
+				_getAttachmentAsStreamParameterTypes4);
+
+			MethodHandler methodHandler = new MethodHandler(
+				methodKey, entryId, fileName);
+
+			Object returnObj = null;
+
+			try {
+				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
+			}
+			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
+				throw new com.liferay.portal.kernel.exception.SystemException(
+					exception);
+			}
+
+			return (java.io.InputStream)returnObj;
+		}
+		catch (com.liferay.portal.kernel.exception.SystemException
+					systemException) {
+
+			_log.error(systemException, systemException);
+
+			throw systemException;
+		}
+	}
+
 	public static java.util.List
 		<com.liferay.portal.reports.engine.console.model.Entry> getEntries(
 				HttpPrincipal httpPrincipal, long groupId,
@@ -218,7 +258,7 @@ public class EntryServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				EntryServiceUtil.class, "getEntries",
-				_getEntriesParameterTypes4);
+				_getEntriesParameterTypes5);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, groupId, definitionName, userName, createDateGT,
@@ -263,7 +303,7 @@ public class EntryServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				EntryServiceUtil.class, "getEntriesCount",
-				_getEntriesCountParameterTypes5);
+				_getEntriesCountParameterTypes6);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, groupId, definitionName, userName, createDateGT,
@@ -305,7 +345,7 @@ public class EntryServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				EntryServiceUtil.class, "sendEmails",
-				_sendEmailsParameterTypes6);
+				_sendEmailsParameterTypes7);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, entryId, fileName, emailAddresses, notification);
@@ -341,7 +381,7 @@ public class EntryServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				EntryServiceUtil.class, "unscheduleEntry",
-				_unscheduleEntryParameterTypes7);
+				_unscheduleEntryParameterTypes8);
 
 			MethodHandler methodHandler = new MethodHandler(methodKey, entryId);
 
@@ -384,21 +424,23 @@ public class EntryServiceHttp {
 	private static final Class<?>[] _deleteEntryParameterTypes3 = new Class[] {
 		long.class
 	};
-	private static final Class<?>[] _getEntriesParameterTypes4 = new Class[] {
+	private static final Class<?>[] _getAttachmentAsStreamParameterTypes4 =
+		new Class[] {long.class, String.class};
+	private static final Class<?>[] _getEntriesParameterTypes5 = new Class[] {
 		long.class, String.class, String.class, java.util.Date.class,
 		java.util.Date.class, boolean.class, int.class, int.class,
 		com.liferay.portal.kernel.util.OrderByComparator.class
 	};
-	private static final Class<?>[] _getEntriesCountParameterTypes5 =
+	private static final Class<?>[] _getEntriesCountParameterTypes6 =
 		new Class[] {
 			long.class, String.class, String.class, java.util.Date.class,
 			java.util.Date.class, boolean.class
 		};
-	private static final Class<?>[] _sendEmailsParameterTypes6 = new Class[] {
+	private static final Class<?>[] _sendEmailsParameterTypes7 = new Class[] {
 		long.class, String.class, String[].class, boolean.class
 	};
-	private static final Class<?>[] _unscheduleEntryParameterTypes7 =
+	private static final Class<?>[] _unscheduleEntryParameterTypes8 =
 		new Class[] {long.class};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1737396720
+// LIFERAY-SERVICE-BUILDER-HASH:-2001141712

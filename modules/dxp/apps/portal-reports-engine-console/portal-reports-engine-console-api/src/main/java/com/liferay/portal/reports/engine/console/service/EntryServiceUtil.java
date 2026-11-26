@@ -10,6 +10,8 @@ import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.reports.engine.console.model.Entry;
 
+import java.io.InputStream;
+
 import java.util.List;
 
 /**
@@ -68,6 +70,13 @@ public class EntryServiceUtil {
 		return getService().deleteEntry(entryId);
 	}
 
+	public static InputStream getAttachmentAsStream(
+			long entryId, String fileName)
+		throws PortalException {
+
+		return getService().getAttachmentAsStream(entryId, fileName);
+	}
+
 	public static List<Entry> getEntries(
 			long groupId, String definitionName, String userName,
 			java.util.Date createDateGT, java.util.Date createDateLT,
@@ -121,4 +130,4 @@ public class EntryServiceUtil {
 		new Snapshot<>(EntryServiceUtil.class, EntryService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:942232845
+// LIFERAY-SERVICE-BUILDER-HASH:194181524
