@@ -2,6 +2,7 @@ import * as API from 'shared/api';
 import * as data from 'test/data';
 import mockStore from 'test/mock-store';
 import React from 'react';
+import {addAlert} from 'shared/util/alerts';
 import {cleanup, render} from '@testing-library/react';
 import {DataSource} from 'shared/util/records';
 import {Delete as DataSourceDelete} from '../Delete';
@@ -9,6 +10,10 @@ import {fromJS} from 'immutable';
 import {MemoryRouter, Route, Routes as RouterRoutes} from 'react-router-dom';
 import {MockedProvider} from '@apollo/client/testing';
 import {Provider} from 'react-redux';
+
+jest.mock('shared/util/alerts', () => ({
+	addAlert: jest.fn()
+}));
 
 const defaultProps = {
 	addAlert: jest.fn(),
@@ -78,4 +83,29 @@ describe('DataSourceDelete', () => {
 
 		expect(container).toMatchSnapshot();
 	});
+
+	it.each`
+		ldpEnabled | productName
+		${false}   | ${'Analytics Cloud'}
+		${true}    | ${'Liferay Data Platform'}
+	`(
+		'names $productName in the removal alert when ldpEnabled is $ldpEnabled',
+		async ({ldpEnabled, productName}) => {
+			addAlert.mockClear();
+
+			const deleteComponent = new DataSourceDelete({
+				...defaultProps,
+				deleteDataSource: jest.fn(() => Promise.resolve()),
+				ldpEnabled
+			});
+
+			await deleteComponent.deleteDataSource();
+
+			expect(addAlert).toHaveBeenCalledWith(
+				expect.objectContaining({
+					message: `Liferay1 is currently being removed from ${productName}.`
+				})
+			);
+		}
+	);
 });
