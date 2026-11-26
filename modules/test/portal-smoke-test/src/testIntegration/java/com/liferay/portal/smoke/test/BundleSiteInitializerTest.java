@@ -136,6 +136,7 @@ import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectFolderLocalService;
 import com.liferay.petra.io.StreamUtil;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -194,6 +195,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropsUtil;
@@ -634,6 +636,55 @@ public class BundleSiteInitializerTest {
 		finally {
 			PrincipalThreadLocal.setName(name);
 
+			FileUtil.deltree(tempDir);
+		}
+	}
+
+	@Test
+	public void testInitializeWithSystemVocabularyAfterDefaultLocaleChange()
+		throws Exception {
+
+		File tempDir = FileUtil.createTempFolder();
+
+		try {
+			File taxonomyVocabulariesDir = new File(
+				tempDir, "site-initializer/taxonomy-vocabularies/group");
+
+			taxonomyVocabulariesDir.mkdirs();
+
+			FileUtil.write(
+				new File(
+					taxonomyVocabulariesDir,
+					RandomTestUtil.randomString() + ".json"),
+				JSONUtil.put(
+					"externalReferenceCode", "TESTSYSTEMVOCABULARY"
+				).put(
+					"name", "Test System Vocabulary"
+				).put(
+					"system", true
+				).toString());
+
+			SiteInitializer siteInitializer = _siteInitializerFactory.create(
+				new File(tempDir, "site-initializer"), null);
+
+			siteInitializer.initialize(_group.getGroupId());
+
+			try (SafeCloseable safeCloseable =
+					LocaleThreadLocal.setDefaultLocaleWithSafeCloseable(
+						LocaleUtil.SPAIN)) {
+
+				siteInitializer.initialize(_group.getGroupId());
+			}
+
+			AssetVocabulary assetVocabulary =
+				_assetVocabularyLocalService.fetchGroupVocabulary(
+					_group.getGroupId(), "Test System Vocabulary");
+
+			Assert.assertEquals(
+				"TESTSYSTEMVOCABULARY",
+				assetVocabulary.getExternalReferenceCode());
+		}
+		finally {
 			FileUtil.deltree(tempDir);
 		}
 	}
