@@ -1502,6 +1502,11 @@ components:
             description:
                 A fragment image.
             properties:
+                descriptionFieldKey:
+                    # @review
+                    description:
+                        The key of the field of the image's document that provides the fragment image's description. When set and the image is a Documents and Media file, the description is resolved from that field at render time.
+                    type: string
                 description_i18n:
                     additionalProperties:
                         type: string
