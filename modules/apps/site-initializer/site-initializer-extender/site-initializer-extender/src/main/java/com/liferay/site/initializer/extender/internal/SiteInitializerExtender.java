@@ -12,6 +12,7 @@ import com.liferay.account.service.AccountGroupRelService;
 import com.liferay.account.service.AccountRoleLocalService;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
+import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.asset.link.service.AssetLinkLocalService;
 import com.liferay.asset.list.service.AssetListEntryLocalService;
 import com.liferay.batch.engine.language.LanguageKeyResolver;
@@ -148,18 +149,19 @@ public class SiteInitializerExtender
 				_accountResourceFactory, _accountRoleLocalService,
 				_accountRoleResourceFactory, _assetCategoryLocalService,
 				_assetEntryLocalService, _assetLinkLocalService,
-				_assetListEntryLocalService, _blogPostingResourceFactory,
-				_cetManager, _clientExtensionEntryLocalService,
-				_companyLocalService, _configurationProvider,
-				_dataDefinitionResourceFactory, _ddmStructureLocalService,
-				_ddmTemplateLocalService, _defaultDDMStructureHelper,
-				_dependencyManager, _depotEntryGroupRelLocalService,
-				_depotEntryLocalService, _dlFileEntryLocalService,
-				_dlFileEntryTypeLocalService, _dlFolderLocalService,
-				_dlURLHelper, _documentFolderResourceFactory,
-				_documentResourceFactory, _expandoValueLocalService,
-				_fragmentEntryLinkLocalService, _fragmentsImporter,
-				_groupLocalService, _journalArticleLocalService, _jsonFactory,
+				_assetListEntryLocalService, _assetVocabularyLocalService,
+				_blogPostingResourceFactory, _cetManager,
+				_clientExtensionEntryLocalService, _companyLocalService,
+				_configurationProvider, _dataDefinitionResourceFactory,
+				_ddmStructureLocalService, _ddmTemplateLocalService,
+				_defaultDDMStructureHelper, _dependencyManager,
+				_depotEntryGroupRelLocalService, _depotEntryLocalService,
+				_dlFileEntryLocalService, _dlFileEntryTypeLocalService,
+				_dlFolderLocalService, _dlURLHelper,
+				_documentFolderResourceFactory, _documentResourceFactory,
+				_expandoValueLocalService, _fragmentEntryLinkLocalService,
+				_fragmentsImporter, _groupLocalService,
+				_journalArticleLocalService, _jsonFactory,
 				_keywordResourceFactory, _knowledgeBaseArticleResourceFactory,
 				_knowledgeBaseFolderResourceFactory, _languageKeyResolver,
 				_layoutLocalService, _layoutPageTemplateEntryLocalService,
@@ -272,18 +274,19 @@ public class SiteInitializerExtender
 				_accountResourceFactory, _accountRoleLocalService,
 				_accountRoleResourceFactory, _assetCategoryLocalService,
 				_assetEntryLocalService, _assetLinkLocalService,
-				_assetListEntryLocalService, _blogPostingResourceFactory,
-				_cetManager, _clientExtensionEntryLocalService,
-				_companyLocalService, _configurationProvider,
-				_dataDefinitionResourceFactory, _ddmStructureLocalService,
-				_ddmTemplateLocalService, _defaultDDMStructureHelper,
-				_dependencyManager, _depotEntryGroupRelLocalService,
-				_depotEntryLocalService, _dlFileEntryLocalService,
-				_dlFileEntryTypeLocalService, _dlFolderLocalService,
-				_dlURLHelper, _documentFolderResourceFactory,
-				_documentResourceFactory, _expandoValueLocalService,
-				_fragmentEntryLinkLocalService, _fragmentsImporter,
-				_groupLocalService, _journalArticleLocalService, _jsonFactory,
+				_assetListEntryLocalService, _assetVocabularyLocalService,
+				_blogPostingResourceFactory, _cetManager,
+				_clientExtensionEntryLocalService, _companyLocalService,
+				_configurationProvider, _dataDefinitionResourceFactory,
+				_ddmStructureLocalService, _ddmTemplateLocalService,
+				_defaultDDMStructureHelper, _dependencyManager,
+				_depotEntryGroupRelLocalService, _depotEntryLocalService,
+				_dlFileEntryLocalService, _dlFileEntryTypeLocalService,
+				_dlFolderLocalService, _dlURLHelper,
+				_documentFolderResourceFactory, _documentResourceFactory,
+				_expandoValueLocalService, _fragmentEntryLinkLocalService,
+				_fragmentsImporter, _groupLocalService,
+				_journalArticleLocalService, _jsonFactory,
 				_keywordResourceFactory, _knowledgeBaseArticleResourceFactory,
 				_knowledgeBaseFolderResourceFactory, _languageKeyResolver,
 				_layoutLocalService, _layoutPageTemplateEntryLocalService,
@@ -365,6 +368,9 @@ public class SiteInitializerExtender
 
 	@Reference
 	private AssetListEntryLocalService _assetListEntryLocalService;
+
+	@Reference
+	private AssetVocabularyLocalService _assetVocabularyLocalService;
 
 	@Reference
 	private BlogPostingResource.Factory _blogPostingResourceFactory;
