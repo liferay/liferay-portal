@@ -137,7 +137,9 @@ public class PermissionServiceImpl extends PermissionServiceBaseImpl {
 		if (ResourceActionsUtil.isRootModelResource(name)) {
 			groupId = GetterUtil.getLong(primKey);
 		}
-		else if (Objects.equals(name, primKey)) {
+		else if (Objects.equals(name, primKey) ||
+				 ResourceActionsUtil.isPortalModelResource(name)) {
+
 			groupId = 0;
 		}
 		else {
