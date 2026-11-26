@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.reports.engine.console.model.Entry;
 import com.liferay.portal.reports.engine.console.status.ReportStatus;
 
+import java.io.InputStream;
 import java.io.Serializable;
 
 import java.util.Date;
@@ -216,6 +217,10 @@ public interface EntryLocalService
 	public ActionableDynamicQuery getActionableDynamicQuery();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public InputStream getAttachmentAsStream(long companyId, String fileName)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public String[] getAttachmentsFileNames(Entry entry);
 
 	/**
@@ -297,4 +302,4 @@ public interface EntryLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1385983608
+// LIFERAY-SERVICE-BUILDER-HASH:2120580088

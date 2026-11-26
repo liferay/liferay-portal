@@ -262,6 +262,14 @@ public class EntryLocalServiceWrapper
 	}
 
 	@Override
+	public java.io.InputStream getAttachmentAsStream(
+			long companyId, String fileName)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _entryLocalService.getAttachmentAsStream(companyId, fileName);
+	}
+
+	@Override
 	public String[] getAttachmentsFileNames(
 		com.liferay.portal.reports.engine.console.model.Entry entry) {
 
@@ -410,4 +418,4 @@ public class EntryLocalServiceWrapper
 	private EntryLocalService _entryLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-675549174
+// LIFERAY-SERVICE-BUILDER-HASH:-510556821

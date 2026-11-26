@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.reports.engine.console.model.Entry;
 
+import java.io.InputStream;
 import java.io.Serializable;
 
 import java.util.List;
@@ -233,6 +234,13 @@ public class EntryLocalServiceUtil {
 		return getService().getActionableDynamicQuery();
 	}
 
+	public static InputStream getAttachmentAsStream(
+			long companyId, String fileName)
+		throws PortalException {
+
+		return getService().getAttachmentAsStream(companyId, fileName);
+	}
+
 	public static String[] getAttachmentsFileNames(Entry entry) {
 		return getService().getAttachmentsFileNames(entry);
 	}
@@ -349,4 +357,4 @@ public class EntryLocalServiceUtil {
 		new Snapshot<>(EntryLocalServiceUtil.class, EntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2038581598
+// LIFERAY-SERVICE-BUILDER-HASH:1253277509
