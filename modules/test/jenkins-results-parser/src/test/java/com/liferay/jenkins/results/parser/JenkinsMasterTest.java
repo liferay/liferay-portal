@@ -10,10 +10,12 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.io.StringReader;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.TreeMap;
 import java.util.concurrent.TimeoutException;
 
 import org.json.JSONArray;
@@ -22,6 +24,7 @@ import org.json.JSONObject;
 
 import org.junit.After;
 import org.junit.Assert;
+import org.junit.Assume;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -435,6 +438,20 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 	}
 
 	@Test
+	public void testGetRemoteURL() throws Exception {
+		Map<String, String> remoteURLs = _getMasterURLs("jenkins.remote.url");
+
+		for (Map.Entry<String, String> entry : remoteURLs.entrySet()) {
+			JenkinsMaster jenkinsMaster =
+				JenkinsMasterTestUtil.getJenkinsMaster(
+					entry.getKey(), entry.getValue(),
+					RandomTestUtil.randomString());
+
+			Assert.assertEquals(entry.getValue(), jenkinsMaster.getRemoteURL());
+		}
+	}
+
+	@Test
 	public void testGetRunningBuilds() {
 		JenkinsMaster jenkinsMaster = JenkinsMasterTestUtil.getJenkinsMaster(
 			"test-9-2", "http://test-9-2");
@@ -480,6 +497,36 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 		Assert.assertTrue(
 			offlineRunningBuild.isJenkinsSlaveOfflineUnexpectedly());
 		Assert.assertTrue(offlineRunningBuild.isJenkinsSlaveBeingRemoved());
+	}
+
+	@Test
+	public void testGetURL() {
+		_testGetURL("http://release-1/1", "http://release-1/1/");
+		_testGetURL("http://test-9-1", "http://test-9-1");
+		_testGetURL("http://test-9-1", "http://test-9-1/");
+	}
+
+	@Test
+	public void testGetURLBuildProperties() throws Exception {
+		Map<String, String> localURLs = _getMasterURLs("jenkins.local.url");
+
+		for (Map.Entry<String, String> entry : localURLs.entrySet()) {
+			String value = entry.getValue();
+
+			JenkinsMaster jenkinsMaster =
+				JenkinsMasterTestUtil.getJenkinsMaster(entry.getKey(), value);
+
+			String jenkinsMasterURL = jenkinsMaster.getURL();
+
+			Assert.assertEquals(value.replaceFirst("/$", ""), jenkinsMasterURL);
+
+			String apiURL = jenkinsMasterURL + "/api/json";
+
+			String apiURLWithoutScheme = apiURL.substring(
+				apiURL.indexOf("://") + 3);
+
+			Assert.assertFalse(apiURLWithoutScheme.contains("//"));
+		}
 	}
 
 	@Test
@@ -563,7 +610,7 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 			taskJSONObject.getString("url"), queueItem.getTaskURL());
 
 		Assert.assertEquals(
-			_jenkinsMaster.getURL() + queueItemJSONObject.getString("url"),
+			"http://test-9-1/" + queueItemJSONObject.getString("url"),
 			queueItem.getURL());
 		Assert.assertEquals(
 			queueItemJSONObject.getString("why"), queueItem.getWhy());
@@ -756,6 +803,47 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 		return argumentCaptor.getValue();
 	}
 
+	private Map<String, String> _getMasterURLs(String propertyNamePrefix)
+		throws Exception {
+
+		Map<String, String> masterURLs = new TreeMap<>();
+
+		Properties properties = new Properties();
+
+		properties.putAll(_getProperties("commands/build-aws.properties"));
+		properties.putAll(_getProperties("commands/build-shared.properties"));
+
+		for (String propertyName : properties.stringPropertyNames()) {
+			if (!propertyName.startsWith(propertyNamePrefix + "[")) {
+				continue;
+			}
+
+			masterURLs.put(
+				propertyName.substring(
+					propertyNamePrefix.length() + 1, propertyName.length() - 1),
+				properties.getProperty(propertyName));
+		}
+
+		Assert.assertFalse(masterURLs.isEmpty());
+
+		return masterURLs;
+	}
+
+	private Properties _getProperties(String filePath) throws Exception {
+		Properties properties = new Properties();
+
+		File file = new File(
+			JenkinsResultsParserUtil.getJenkinsRepositoryDir(), filePath);
+
+		Assume.assumeTrue(
+			JenkinsResultsParserUtil.getCanonicalPath(file) + " does not exist",
+			file.exists());
+
+		properties.load(new StringReader(read(file)));
+
+		return properties;
+	}
+
 	private long _getQueueId() {
 		return Math.abs(RandomTestUtil.randomLong() % 1000000) + 1;
 	}
@@ -916,6 +1004,32 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 		Assert.assertEquals(cancelled, queueItem.isCancelled());
 		Assert.assertEquals(executableURL, queueItem.getExecutableURL());
 		Assert.assertEquals(queueId, queueItem.getId());
+	}
+
+	private void _testGetURL(String expectedURL, String masterURL) {
+		JenkinsMaster jenkinsMaster = JenkinsMasterTestUtil.getJenkinsMaster(
+			RandomTestUtil.randomString(), masterURL);
+
+		Assert.assertEquals(expectedURL, jenkinsMaster.getURL());
+
+		String queueItemPath = JenkinsResultsParserUtil.combine(
+			"queue/item/", String.valueOf(_getQueueId()), "/");
+
+		JenkinsMaster.QueueItem queueItem = new JenkinsMaster.QueueItem(
+			jenkinsMaster,
+			new JSONObject(
+			).put(
+				"url", queueItemPath
+			));
+
+		Assert.assertEquals(
+			JenkinsResultsParserUtil.combine(expectedURL, "/", queueItemPath),
+			queueItem.getURL());
+
+		queueItem = new JenkinsMaster.QueueItem(
+			jenkinsMaster, new JSONObject());
+
+		Assert.assertNull(queueItem.getURL());
 	}
 
 	private void _testIsWhitelisted(boolean expected, String masterName) {
