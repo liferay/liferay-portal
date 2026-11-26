@@ -3923,6 +3923,8 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 	public Group updateFriendlyURL(long groupId, String friendlyURL)
 		throws PortalException {
 
+		groupPersistence.flush();
+
 		Group group = groupPersistence.findByPrimaryKey(groupId);
 
 		if (group.isUser()) {
