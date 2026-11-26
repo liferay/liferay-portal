@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.opensearch2.internal.index.constants.IndexMappingsConstants;
@@ -140,6 +141,15 @@ public class MappingsHelper {
 
 			IndexMappingRecord indexMappingRecord = indexMappingRecords.get(
 				indexName);
+
+			if ((indexMappingRecord == null) &&
+				(indexMappingRecords.size() == 1)) {
+
+				List<IndexMappingRecord> indexMappingRecordsList =
+					ListUtil.fromMapValues(indexMappingRecords);
+
+				indexMappingRecord = indexMappingRecordsList.get(0);
+			}
 
 			return JsonpUtil.toString(indexMappingRecord.mappings());
 		}
