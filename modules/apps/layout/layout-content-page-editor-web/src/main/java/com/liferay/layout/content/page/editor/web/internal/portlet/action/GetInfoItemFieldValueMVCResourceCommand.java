@@ -85,20 +85,8 @@ public class GetInfoItemFieldValueMVCResourceCommand
 		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		String languageId = ParamUtil.getString(
-			resourceRequest, "languageId", themeDisplay.getLanguageId());
-
-		FragmentEntryProcessorContext fragmentEntryProcessorContext =
-			new DefaultFragmentEntryProcessorContext(
-				themeDisplay.getCompanyId(),
-				_portal.getHttpServletRequest(resourceRequest),
-				_portal.getHttpServletResponse(resourceResponse),
-				LocaleUtil.fromLanguageId(languageId),
-				FragmentEntryLinkConstants.EDIT,
-				themeDisplay.getScopeGroupId());
-
-		Object value = _fragmentEntryProcessorHelper.getFieldValue(
-			jsonObject, new HashMap<>(), fragmentEntryProcessorContext);
+		Object value = _getFieldValue(
+			jsonObject, resourceRequest, resourceResponse, themeDisplay);
 
 		jsonObject.put("fieldValue", value);
 
@@ -112,6 +100,27 @@ public class GetInfoItemFieldValueMVCResourceCommand
 
 		JSONPortletResponseUtil.writeJSON(
 			resourceRequest, resourceResponse, jsonObject);
+	}
+
+	private Object _getFieldValue(
+			JSONObject jsonObject, ResourceRequest resourceRequest,
+			ResourceResponse resourceResponse, ThemeDisplay themeDisplay)
+		throws Exception {
+
+		String languageId = ParamUtil.getString(
+			resourceRequest, "languageId", themeDisplay.getLanguageId());
+
+		FragmentEntryProcessorContext fragmentEntryProcessorContext =
+			new DefaultFragmentEntryProcessorContext(
+				themeDisplay.getCompanyId(),
+				_portal.getHttpServletRequest(resourceRequest),
+				_portal.getHttpServletResponse(resourceResponse),
+				LocaleUtil.fromLanguageId(languageId),
+				FragmentEntryLinkConstants.EDIT,
+				themeDisplay.getScopeGroupId());
+
+		return _fragmentEntryProcessorHelper.getFieldValue(
+			jsonObject, new HashMap<>(), fragmentEntryProcessorContext);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
