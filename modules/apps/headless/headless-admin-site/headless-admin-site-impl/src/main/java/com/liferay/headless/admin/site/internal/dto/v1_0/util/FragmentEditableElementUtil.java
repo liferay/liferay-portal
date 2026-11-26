@@ -731,6 +731,18 @@ public class FragmentEditableElementUtil {
 							() -> LocalizedValueUtil.toJSONObject(
 								fragmentImage.getDescription_i18n())
 						).put(
+							"altFieldId",
+							() -> {
+								if (Validator.isNull(
+										fragmentImage.
+											getDescriptionFieldKey())) {
+
+									return null;
+								}
+
+								return fragmentImage.getDescriptionFieldKey();
+							}
+						).put(
 							"imageConfiguration",
 							() -> _getImageConfigurationJSONObject(
 								fragmentImage)
@@ -1125,6 +1137,7 @@ public class FragmentEditableElementUtil {
 		if ((fragmentImageValue == null) &&
 			((configJSONObject == null) ||
 			 (!configJSONObject.has("alt") &&
+			  Validator.isNull(configJSONObject.getString("altFieldId")) &&
 			  !configJSONObject.has("imageConfiguration") &&
 			  !configJSONObject.has("lazyLoading")))) {
 
@@ -1146,6 +1159,17 @@ public class FragmentEditableElementUtil {
 
 				return LocalizedValueUtil.toLocalizedValues(
 					altJSONObject, key -> altJSONObject.getString(key));
+			});
+
+		fragmentImage.setDescriptionFieldKey(
+			() -> {
+				String altFieldId = configJSONObject.getString("altFieldId");
+
+				if (Validator.isNull(altFieldId)) {
+					return null;
+				}
+
+				return altFieldId;
 			});
 
 		JSONObject imageConfigurationJSONObject =

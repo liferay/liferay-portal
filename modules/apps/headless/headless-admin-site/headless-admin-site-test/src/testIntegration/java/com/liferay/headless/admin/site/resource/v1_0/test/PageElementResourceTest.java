@@ -4800,6 +4800,7 @@ public class PageElementResourceTest extends BasePageElementResourceTestCase {
 				HTMLFragmentValue.Type.INLINE, "element-html"),
 			FragmentEditableElementTestUtil.getImageFragmentEditableElement(
 				FragmentEditableElementTestUtil.getFragmentImage(
+					null,
 					HashMapBuilder.put(
 						LocaleUtil.toBCP47LanguageId(
 							LocaleUtil.getMostRelevantLocale()),
@@ -4816,6 +4817,7 @@ public class PageElementResourceTest extends BasePageElementResourceTestCase {
 				"element-image1"),
 			FragmentEditableElementTestUtil.getImageFragmentEditableElement(
 				FragmentEditableElementTestUtil.getFragmentImage(
+					"description",
 					HashMapBuilder.put(
 						LocaleUtil.toBCP47LanguageId(
 							LocaleUtil.getMostRelevantLocale()),
@@ -4839,6 +4841,7 @@ public class PageElementResourceTest extends BasePageElementResourceTestCase {
 				"element-image2"),
 			FragmentEditableElementTestUtil.getImageFragmentEditableElement(
 				FragmentEditableElementTestUtil.getFragmentImage(
+					null,
 					HashMapBuilder.put(
 						LocaleUtil.toBCP47LanguageId(
 							LocaleUtil.getMostRelevantLocale()),
@@ -4936,6 +4939,7 @@ public class PageElementResourceTest extends BasePageElementResourceTestCase {
 				HTMLFragmentValue.Type.MAPPED, "element-html"),
 			FragmentEditableElementTestUtil.getImageFragmentEditableElement(
 				FragmentEditableElementTestUtil.getFragmentImage(
+					"title",
 					HashMapBuilder.put(
 						LocaleUtil.toBCP47LanguageId(
 							LocaleUtil.getMostRelevantLocale()),
@@ -4954,6 +4958,7 @@ public class PageElementResourceTest extends BasePageElementResourceTestCase {
 				"element-image1"),
 			FragmentEditableElementTestUtil.getImageFragmentEditableElement(
 				FragmentEditableElementTestUtil.getFragmentImage(
+					"DDMStructure_text",
 					HashMapBuilder.put(
 						LocaleUtil.toBCP47LanguageId(
 							LocaleUtil.getMostRelevantLocale()),
@@ -4975,6 +4980,7 @@ public class PageElementResourceTest extends BasePageElementResourceTestCase {
 				"element-image2"),
 			FragmentEditableElementTestUtil.getImageFragmentEditableElement(
 				FragmentEditableElementTestUtil.getFragmentImage(
+					null,
 					HashMapBuilder.put(
 						LocaleUtil.toBCP47LanguageId(
 							LocaleUtil.getMostRelevantLocale()),
@@ -5059,6 +5065,7 @@ public class PageElementResourceTest extends BasePageElementResourceTestCase {
 				HTMLFragmentValue.Type.MAPPED, "element-html"),
 			FragmentEditableElementTestUtil.getImageFragmentEditableElement(
 				FragmentEditableElementTestUtil.getFragmentImage(
+					null,
 					HashMapBuilder.put(
 						LocaleUtil.toBCP47LanguageId(
 							LocaleUtil.getMostRelevantLocale()),
@@ -5155,6 +5162,7 @@ public class PageElementResourceTest extends BasePageElementResourceTestCase {
 					FragmentEditableElementTestUtil.
 						getImageFragmentEditableElement(
 							FragmentEditableElementTestUtil.getFragmentImage(
+								null,
 								HashMapBuilder.put(
 									LocaleUtil.toBCP47LanguageId(
 										LocaleUtil.getMostRelevantLocale()),
@@ -5170,6 +5178,7 @@ public class PageElementResourceTest extends BasePageElementResourceTestCase {
 					FragmentEditableElementTestUtil.
 						getImageFragmentEditableElement(
 							FragmentEditableElementTestUtil.getFragmentImage(
+								null,
 								HashMapBuilder.put(
 									LocaleUtil.toBCP47LanguageId(
 										LocaleUtil.getMostRelevantLocale()),

@@ -142,12 +142,13 @@ public class FragmentEditableElementTestUtil {
 	}
 
 	public static FragmentImage getFragmentImage(
-		Map<String, String> descriptionMap,
+		String descriptionFieldKey, Map<String, String> descriptionMap,
 		FragmentImageValue fragmentImageValue, Boolean lazyLoading,
 		Map<String, String> resolutionMap) {
 
 		FragmentImage fragmentImage = new FragmentImage();
 
+		fragmentImage.setDescriptionFieldKey(() -> descriptionFieldKey);
 		fragmentImage.setDescription_i18n(() -> descriptionMap);
 		fragmentImage.setFragmentImageValue(() -> fragmentImageValue);
 		fragmentImage.setFragmentImageViewports(
