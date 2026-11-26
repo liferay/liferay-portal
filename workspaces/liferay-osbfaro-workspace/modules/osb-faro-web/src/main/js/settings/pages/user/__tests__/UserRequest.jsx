@@ -11,7 +11,7 @@ import {WorkspacePage} from 'test/mock-page-context';
 const DefaultComponent = props => (
 	<Provider store={mockStore()}>
 		<WorkspacePage friendlyURL='/access-requests'>
-			<MockedProvider freezeResults={false}>
+			<MockedProvider>
 				<UserRequest {...props} onSetUserRequest={noop} />
 			</MockedProvider>
 		</WorkspacePage>

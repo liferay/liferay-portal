@@ -9,7 +9,7 @@ import {render} from '@testing-library/react';
 
 const WrappedComponent = props => (
 	<Provider store={mockStore()}>
-		<MockedProvider freezeResults={false}>
+		<MockedProvider>
 			<DndProvider backend={HTML5Backend}>
 				<EventAnalysisBuilder {...props} />
 			</DndProvider>

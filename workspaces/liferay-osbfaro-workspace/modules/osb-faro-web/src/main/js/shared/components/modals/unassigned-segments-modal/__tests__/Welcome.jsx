@@ -8,7 +8,7 @@ describe('Welcome', () => {
 	it('should render', () => {
 		const {container} = render(
 			<WorkspacePage>
-				<Welcome onClose={noop} onNext={noop} />
+				<Welcome onNext={noop} />
 			</WorkspacePage>
 		);
 
@@ -20,7 +20,7 @@ describe('Welcome', () => {
 
 		const {queryByText} = render(
 			<WorkspacePage>
-				<Welcome onClose={noop} onNext={spy} />
+				<Welcome onNext={spy} />
 			</WorkspacePage>
 		);
 

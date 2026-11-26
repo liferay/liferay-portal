@@ -15,7 +15,7 @@ describe('TimeZoneAlert', () => {
 	it('should render', () => {
 		const {container} = render(
 			<Provider store={mockStore()}>
-				<TimeZoneAlert groupId='23' onClose={jest.fn()} />
+				<TimeZoneAlert onClose={jest.fn()} />
 			</Provider>
 		);
 		expect(container).toMatchSnapshot();

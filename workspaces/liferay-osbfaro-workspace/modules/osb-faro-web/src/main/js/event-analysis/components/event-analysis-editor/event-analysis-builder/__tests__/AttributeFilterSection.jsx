@@ -10,7 +10,7 @@ import {fireEvent, render, screen} from '@testing-library/react';
 
 const WrappedComponent = ({eventId, ...attributes}) => (
 	<Provider store={mockStore()}>
-		<MockedProvider freezeResults={false}>
+		<MockedProvider>
 			<DndProvider backend={HTML5Backend}>
 				<AttributesContext.Provider
 					value={{

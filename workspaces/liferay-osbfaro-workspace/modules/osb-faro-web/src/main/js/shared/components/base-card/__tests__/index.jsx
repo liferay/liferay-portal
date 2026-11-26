@@ -8,7 +8,7 @@ import {WorkspacePage} from 'test/mock-page-context';
 
 const Wrapper = ({children}) => (
 	<Provider store={mockStore()}>
-		<MockedProvider addTypename={false} freezeResults={false}>
+		<MockedProvider addTypename={false}>
 			{children}
 		</MockedProvider>
 	</Provider>
