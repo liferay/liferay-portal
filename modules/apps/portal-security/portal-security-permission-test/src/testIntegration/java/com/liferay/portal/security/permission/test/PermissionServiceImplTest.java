@@ -74,6 +74,8 @@ public class PermissionServiceImplTest {
 					"service.ranking", Integer.MAX_VALUE
 				).build());
 
+		String compositeModelName = RandomTestUtil.randomString();
+		String portalModelName = RandomTestUtil.randomString();
 		String portletName = RandomTestUtil.randomString();
 		String rootModelName = RandomTestUtil.randomString();
 
@@ -84,8 +86,21 @@ public class PermissionServiceImplTest {
 				ResourceActions.class.getClassLoader(),
 				new Class<?>[] {ResourceActions.class},
 				(proxy, method, args) -> {
+					if (Objects.equals(
+							method.getName(), "getCompositeModelRecordName") &&
+						Objects.equals(args[0], compositeModelName)) {
+
+						return _CLASS_NAME;
+					}
+
 					if (Objects.equals(method.getName(), "getPortletNames")) {
 						return Arrays.asList(portletName);
+					}
+
+					if (Objects.equals(
+							method.getName(), "isPortalModelResource")) {
+
+						return Objects.equals(args[0], portalModelName);
 					}
 
 					if (Objects.equals(
@@ -127,6 +142,14 @@ public class PermissionServiceImplTest {
 
 			Assert.assertTrue(calledCheckBaseModel[0]);
 
+			calledCheckBaseModel[0] = false;
+
+			_permissionService.checkPermission(
+				RandomTestUtil.randomLong(), compositeModelName,
+				RandomTestUtil.randomLong());
+
+			Assert.assertTrue(calledCheckBaseModel[0]);
+
 			long siteGroupId = RandomTestUtil.randomLong();
 
 			_permissionService.checkPermission(
@@ -144,6 +167,14 @@ public class PermissionServiceImplTest {
 
 			_permissionService.checkPermission(
 				RandomTestUtil.randomLong(), portletName, portletName);
+
+			Assert.assertEquals(0, groupId[0]);
+
+			groupId[0] = RandomTestUtil.randomLong();
+
+			_permissionService.checkPermission(
+				RandomTestUtil.randomLong(), portalModelName,
+				RandomTestUtil.randomLong());
 
 			Assert.assertEquals(0, groupId[0]);
 		}
