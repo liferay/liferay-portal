@@ -78,16 +78,16 @@ public class DepotEntryModelListenerTest {
 				getAssetVocabularyGroupRelsByVocabularyIdAndDepotEntryType(
 					assetVocabulary.getVocabularyId(), depotEntryType);
 
-		Assert.assertEquals(
-			assetVocabularyGroupRels.toString(), 1,
-			assetVocabularyGroupRels.size());
-
 		AssetVocabularyGroupRel assetVocabularyGroupRel =
 			assetVocabularyGroupRels.get(0);
 
 		Assert.assertEquals(
 			GroupConstants.ANY_PARENT_GROUP_ID,
 			assetVocabularyGroupRel.getGroupId());
+
+		Assert.assertEquals(
+			assetVocabularyGroupRels.toString(), 1,
+			assetVocabularyGroupRels.size());
 
 		DepotEntry depotEntry1 = _depotEntryLocalService.addDepotEntry(
 			Collections.singletonMap(
@@ -113,10 +113,6 @@ public class DepotEntryModelListenerTest {
 				getAssetVocabularyGroupRelsByVocabularyIdAndDepotEntryType(
 					assetVocabulary.getVocabularyId(), depotEntryType);
 
-		Assert.assertEquals(
-			assetVocabularyGroupRels.toString(), 2,
-			assetVocabularyGroupRels.size());
-
 		assetVocabularyGroupRel = assetVocabularyGroupRels.get(0);
 
 		Assert.assertEquals(
@@ -127,6 +123,10 @@ public class DepotEntryModelListenerTest {
 		Assert.assertEquals(
 			depotEntry2.getGroupId(), assetVocabularyGroupRel.getGroupId());
 
+		Assert.assertEquals(
+			assetVocabularyGroupRels.toString(), 2,
+			assetVocabularyGroupRels.size());
+
 		_depotEntryLocalService.deleteDepotEntry(depotEntry1);
 
 		assetVocabularyGroupRels =
@@ -134,14 +134,14 @@ public class DepotEntryModelListenerTest {
 				getAssetVocabularyGroupRelsByVocabularyIdAndDepotEntryType(
 					assetVocabulary.getVocabularyId(), depotEntryType);
 
-		Assert.assertEquals(
-			assetVocabularyGroupRels.toString(), 1,
-			assetVocabularyGroupRels.size());
-
 		assetVocabularyGroupRel = assetVocabularyGroupRels.get(0);
 
 		Assert.assertEquals(
 			depotEntry2.getGroupId(), assetVocabularyGroupRel.getGroupId());
+
+		Assert.assertEquals(
+			assetVocabularyGroupRels.toString(), 1,
+			assetVocabularyGroupRels.size());
 
 		_depotEntryLocalService.deleteDepotEntry(depotEntry2);
 
@@ -150,15 +150,15 @@ public class DepotEntryModelListenerTest {
 				getAssetVocabularyGroupRelsByVocabularyIdAndDepotEntryType(
 					assetVocabulary.getVocabularyId(), depotEntryType);
 
-		Assert.assertEquals(
-			assetVocabularyGroupRels.toString(), 1,
-			assetVocabularyGroupRels.size());
-
 		assetVocabularyGroupRel = assetVocabularyGroupRels.get(0);
 
 		Assert.assertEquals(
 			GroupConstants.ANY_PARENT_GROUP_ID,
 			assetVocabularyGroupRel.getGroupId());
+
+		Assert.assertEquals(
+			assetVocabularyGroupRels.toString(), 1,
+			assetVocabularyGroupRels.size());
 
 		assetVocabularyGroupRels =
 			_assetVocabularyGroupRelLocalService.

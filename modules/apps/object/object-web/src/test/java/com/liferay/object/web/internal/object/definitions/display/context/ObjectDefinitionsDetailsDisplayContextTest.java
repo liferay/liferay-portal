@@ -128,12 +128,12 @@ public class ObjectDefinitionsDetailsDisplayContextTest {
 		JSONArray jsonArray =
 			objectDefinitionsDetailsDisplayContext.getScopeJSONArray(_SCOPE);
 
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
-
 		JSONObject jsonObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals(
 			_getLabel(_ROOT_PANEL_CATEGORY_KEY), jsonObject.getString("label"));
+
+		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 
 		Map<String, String> panelCategoryLabels = new HashMap<>();
 		JSONArray itemsJSONArray = jsonObject.getJSONArray("items");
@@ -147,13 +147,14 @@ public class ObjectDefinitionsDetailsDisplayContextTest {
 		}
 
 		Assert.assertEquals(
-			panelCategoryLabels.toString(), 2, panelCategoryLabels.size());
-		Assert.assertEquals(
 			_getLabel(_OTHER_PANEL_CATEGORY_KEY),
 			panelCategoryLabels.get(_OTHER_PANEL_CATEGORY_KEY));
 		Assert.assertEquals(
 			_getLabel(_PANEL_CATEGORY_KEY),
 			panelCategoryLabels.get(_PANEL_CATEGORY_KEY));
+
+		Assert.assertEquals(
+			panelCategoryLabels.toString(), 2, panelCategoryLabels.size());
 	}
 
 	private static String _getLabel(String panelCategoryKey) {

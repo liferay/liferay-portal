@@ -472,8 +472,9 @@ public class ReflectionUtilTest {
 	public void testGetInterfaces() {
 		Class<?>[] interfaces = ReflectionUtil.getInterfaces(new TestClass());
 
-		Assert.assertEquals(Arrays.toString(interfaces), 1, interfaces.length);
 		Assert.assertSame(TestInterface.class, interfaces[0]);
+
+		Assert.assertEquals(Arrays.toString(interfaces), 1, interfaces.length);
 
 		AtomicReference<ClassNotFoundException> atomicReference =
 			new AtomicReference<>();

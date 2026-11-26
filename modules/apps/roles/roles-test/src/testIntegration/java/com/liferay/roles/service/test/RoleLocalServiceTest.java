@@ -579,8 +579,9 @@ public class RoleLocalServiceTest {
 
 		Role teamRole = team.getRole();
 
-		Assert.assertEquals(roles.toString(), 1, roles.size());
 		Assert.assertEquals(teamRole, roles.get(0));
+
+		Assert.assertEquals(roles.toString(), 1, roles.size());
 
 		_teamLocalService.deleteUserTeam(_user.getUserId(), team.getTeamId());
 
@@ -595,16 +596,18 @@ public class RoleLocalServiceTest {
 		roles = _roleLocalService.getUserTeamRoles(
 			_user.getUserId(), _group.getGroupId());
 
-		Assert.assertEquals(roles.toString(), 1, roles.size());
 		Assert.assertEquals(teamRole, roles.get(0));
+
+		Assert.assertEquals(roles.toString(), 1, roles.size());
 
 		_teamLocalService.addUserTeam(_user.getUserId(), team.getTeamId());
 
 		roles = _roleLocalService.getUserTeamRoles(
 			_user.getUserId(), _group.getGroupId());
 
-		Assert.assertEquals(roles.toString(), 1, roles.size());
 		Assert.assertEquals(teamRole, roles.get(0));
+
+		Assert.assertEquals(roles.toString(), 1, roles.size());
 	}
 
 	@Test

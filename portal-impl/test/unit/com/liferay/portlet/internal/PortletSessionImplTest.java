@@ -155,10 +155,12 @@ public class PortletSessionImplTest {
 
 		Map<String, Object> attributeMap = portletSessionImpl.getAttributeMap();
 
-		Assert.assertEquals(attributeMap.toString(), 3, attributeMap.size());
 		Assert.assertSame(_value1, attributeMap.get(_KEY_1));
 		Assert.assertSame(_value2, attributeMap.get(_KEY_2));
 		Assert.assertSame(_value3, attributeMap.get(_KEY_3));
+
+		Assert.assertEquals(attributeMap.toString(), 3, attributeMap.size());
+
 		Assert.assertEquals(
 			attributeMap,
 			portletSessionImpl.getAttributeMap(PortletSession.PORTLET_SCOPE));
@@ -166,7 +168,6 @@ public class PortletSessionImplTest {
 		attributeMap = portletSessionImpl.getAttributeMap(
 			PortletSession.APPLICATION_SCOPE);
 
-		Assert.assertEquals(attributeMap.toString(), 5, attributeMap.size());
 		Assert.assertSame(
 			_value1, attributeMap.get(scopePrefix.concat(_KEY_1)));
 		Assert.assertSame(
@@ -175,6 +176,8 @@ public class PortletSessionImplTest {
 			_value3, attributeMap.get(scopePrefix.concat(_KEY_3)));
 		Assert.assertSame(_value4, attributeMap.get(_KEY_4));
 		Assert.assertSame(_value5, attributeMap.get(_KEY_5));
+
+		Assert.assertEquals(attributeMap.toString(), 5, attributeMap.size());
 	}
 
 	@Test

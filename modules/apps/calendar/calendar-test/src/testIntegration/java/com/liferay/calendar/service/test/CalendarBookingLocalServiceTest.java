@@ -969,13 +969,13 @@ public class CalendarBookingLocalServiceTest {
 			firstCalendarBookingInstance.getStartTime() + 2, new ArrayList<>(),
 			instances);
 
-		Assert.assertEquals(instances.toString(), 1, instances.size());
-
 		CalendarBooking instance = instances.get(0);
 
 		Assert.assertEquals(
 			secondCalendarBookingInstance.getStartTime(),
 			instance.getStartTime());
+
+		Assert.assertEquals(instances.toString(), 1, instances.size());
 	}
 
 	@Test
@@ -1391,13 +1391,13 @@ public class CalendarBookingLocalServiceTest {
 				invitedCalendar.getCalendarId(),
 				new int[] {WorkflowConstants.STATUS_PENDING});
 
-		Assert.assertEquals(
-			childCalendarBookings.toString(), 1, childCalendarBookings.size());
-
 		CalendarBooking childCalendarBooking = childCalendarBookings.get(0);
 
 		Assert.assertEquals(
 			calendarBooking.getTitle(), childCalendarBooking.getTitle());
+
+		Assert.assertEquals(
+			childCalendarBookings.toString(), 1, childCalendarBookings.size());
 	}
 
 	@Test
@@ -2112,9 +2112,6 @@ public class CalendarBookingLocalServiceTest {
 		liveCalendarBookings = _calendarBookingLocalService.getCalendarBookings(
 			liveCalendar.getCalendarId(), -1, -1, QueryUtil.ALL_POS);
 
-		Assert.assertEquals(
-			liveCalendarBookings.toString(), 1, liveCalendarBookings.size());
-
 		CalendarBooking liveCalendarBooking = liveCalendarBookings.get(0);
 
 		List<CalendarBooking> liveChildCalendarBookings =
@@ -2123,6 +2120,9 @@ public class CalendarBookingLocalServiceTest {
 		Assert.assertEquals(
 			liveChildCalendarBookings.toString(), 1,
 			liveChildCalendarBookings.size());
+
+		Assert.assertEquals(
+			liveCalendarBookings.toString(), 1, liveCalendarBookings.size());
 
 		childCalendarBookings =
 			stagingCalendarBooking.getChildCalendarBookings();
@@ -2699,8 +2699,6 @@ public class CalendarBookingLocalServiceTest {
 				calendarBooking.getTitle(LocaleUtil.getSiteDefault()),
 				StringPool.QUOTE));
 
-		Assert.assertEquals(mailMessages.toString(), 1, mailMessages.size());
-
 		MailMessage mailMessage = mailMessages.get(0);
 
 		Assert.assertEquals(
@@ -2710,13 +2708,13 @@ public class CalendarBookingLocalServiceTest {
 				StringPool.GREATER_THAN),
 			mailMessage.getFirstHeaderValue("To"));
 
+		Assert.assertEquals(mailMessages.toString(), 1, mailMessages.size());
+
 		mailMessages = MailServiceTestUtil.getMailMessages(
 			"To",
 			StringBundler.concat(
 				_user.getFullName(), StringPool.SPACE, StringPool.LESS_THAN,
 				_user.getEmailAddress(), StringPool.GREATER_THAN));
-
-		Assert.assertEquals(mailMessages.toString(), 1, mailMessages.size());
 
 		mailMessage = mailMessages.get(0);
 
@@ -2727,6 +2725,8 @@ public class CalendarBookingLocalServiceTest {
 				StringBundler.concat(
 					"<strong>", deniedCalendar.getName(_user.getLanguageId()),
 					"</strong> has declined this invitation.")));
+
+		Assert.assertEquals(mailMessages.toString(), 1, mailMessages.size());
 	}
 
 	@Test
@@ -3298,11 +3298,11 @@ public class CalendarBookingLocalServiceTest {
 			_calendarBookingLocalService.getCalendarBookings(
 				liveCalendar.getCalendarId(), -1, -1, QueryUtil.ALL_POS);
 
+		CalendarBooking invitedCalendarBooking = invitedCalendarBookings.get(0);
+
 		Assert.assertEquals(
 			invitedCalendarBookings.toString(), 1,
 			invitedCalendarBookings.size());
-
-		CalendarBooking invitedCalendarBooking = invitedCalendarBookings.get(0);
 
 		ServiceContext serviceContext = createServiceContext();
 
@@ -3501,10 +3501,10 @@ public class CalendarBookingLocalServiceTest {
 		List<java.util.Calendar> exceptionJCalendars =
 			recurrence.getExceptionJCalendars();
 
+		assertSameDay(exceptionJCalendar, exceptionJCalendars.get(0));
+
 		Assert.assertEquals(
 			exceptionJCalendars.toString(), 1, exceptionJCalendars.size());
-
-		assertSameDay(exceptionJCalendar, exceptionJCalendars.get(0));
 	}
 
 	protected void assertRepeatsUntil(

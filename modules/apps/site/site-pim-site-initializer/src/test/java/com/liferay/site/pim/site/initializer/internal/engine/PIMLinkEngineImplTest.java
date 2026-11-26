@@ -216,9 +216,6 @@ public class PIMLinkEngineImplTest {
 		List<PIMLinkRelatedEntry> pimLinkRelatedEntries =
 			_pimLinkEngineImpl.getPIMLinkRelatedEntries(null, objectEntry1);
 
-		Assert.assertEquals(
-			pimLinkRelatedEntries.toString(), 3, pimLinkRelatedEntries.size());
-
 		PIMLinkRelatedEntry pimLinkRelatedEntry = pimLinkRelatedEntries.get(0);
 
 		Assert.assertEquals(objectEntry1, pimLinkRelatedEntry.getObjectEntry());
@@ -233,6 +230,9 @@ public class PIMLinkEngineImplTest {
 
 		Assert.assertEquals(objectEntry3, pimLinkRelatedEntry.getObjectEntry());
 		Assert.assertFalse(pimLinkRelatedEntry.isPrimary());
+
+		Assert.assertEquals(
+			pimLinkRelatedEntries.toString(), 3, pimLinkRelatedEntries.size());
 
 		ObjectEntry objectEntry4 = _mockObjectEntry("CLUSTER-2", "PRODUCT-4");
 

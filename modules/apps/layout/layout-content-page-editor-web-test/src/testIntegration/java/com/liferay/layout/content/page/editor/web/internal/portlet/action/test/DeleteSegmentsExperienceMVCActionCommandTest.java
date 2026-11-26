@@ -118,9 +118,6 @@ public class DeleteSegmentsExperienceMVCActionCommandTest {
 					draftLayout.getGroupId(), segmentsExperienceId,
 					draftLayout.getPlid());
 
-		Assert.assertEquals(
-			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
-
 		FragmentEntryLink fragmentEntryLink = fragmentEntryLinks.get(0);
 
 		JSONObject editableValuesJSONObject =
@@ -150,6 +147,9 @@ public class DeleteSegmentsExperienceMVCActionCommandTest {
 			segmentsExperiencePortletPreferences.toString(), 1,
 			segmentsExperiencePortletPreferences.size());
 
+		Assert.assertEquals(
+			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
+
 		MockActionRequest mockActionRequest =
 			ContentLayoutTestUtil.getMockLiferayPortletActionRequest(
 				_companyLocalService.getCompany(TestPropsValues.getCompanyId()),
@@ -175,9 +175,6 @@ public class DeleteSegmentsExperienceMVCActionCommandTest {
 					draftLayout.getGroupId(), segmentsExperienceId,
 					draftLayout.getPlid());
 
-		Assert.assertEquals(
-			fragmentEntryLinks.toString(), 0, fragmentEntryLinks.size());
-
 		segmentsExperiencePortletPreferences =
 			_portletPreferencesLocalService.getPortletPreferencesByPortletId(
 				segmentsExperiencePortletId);
@@ -185,6 +182,9 @@ public class DeleteSegmentsExperienceMVCActionCommandTest {
 		Assert.assertEquals(
 			segmentsExperiencePortletPreferences.toString(), 0,
 			segmentsExperiencePortletPreferences.size());
+
+		Assert.assertEquals(
+			fragmentEntryLinks.toString(), 0, fragmentEntryLinks.size());
 	}
 
 	private String _addJournalContentPortletToLayout(Layout layout)

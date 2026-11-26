@@ -195,10 +195,6 @@ public class SpaceDepotEntryBreadcrumbEntryContributorTest {
 			BreadcrumbEntryContributorUtil.contribute(
 				originalBreadcrumbEntries, mockHttpServletRequest);
 
-		Assert.assertEquals(
-			breadcrumbEntries.toString(), originalBreadcrumbEntries.size() + 1,
-			breadcrumbEntries.size());
-
 		_assertSpaceDepotEntryBreadcrumbEntry(
 			breadcrumbEntries.get(0), depotEntry, mockHttpServletRequest);
 
@@ -208,6 +204,10 @@ public class SpaceDepotEntryBreadcrumbEntryContributorTest {
 
 		_assertBreadcrumbEntryNotBrowsable(
 			breadcrumbEntries.get(breadcrumbEntries.size() - 1));
+
+		Assert.assertEquals(
+			breadcrumbEntries.toString(), originalBreadcrumbEntries.size() + 1,
+			breadcrumbEntries.size());
 	}
 
 	private void _testContributeBreadcrumbEntriesWithSpaceDepotEntry()
@@ -222,9 +222,6 @@ public class SpaceDepotEntryBreadcrumbEntryContributorTest {
 			BreadcrumbEntryContributorUtil.contribute(
 				Collections.emptyList(), mockHttpServletRequest);
 
-		Assert.assertEquals(
-			breadcrumbEntries.toString(), 2, breadcrumbEntries.size());
-
 		_assertSpaceDepotEntryBreadcrumbEntry(
 			breadcrumbEntries.get(0), depotEntry, mockHttpServletRequest);
 
@@ -237,6 +234,9 @@ public class SpaceDepotEntryBreadcrumbEntryContributorTest {
 
 		_assertBreadcrumbEntryNotBrowsable(
 			breadcrumbEntries.get(breadcrumbEntries.size() - 1));
+
+		Assert.assertEquals(
+			breadcrumbEntries.toString(), 2, breadcrumbEntries.size());
 	}
 
 	@Inject

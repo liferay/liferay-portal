@@ -80,30 +80,30 @@ public class DDMFormAdminActionDropdownItemsProviderTest {
 		List<DropdownItem> dropdownItems = _getDropdownGroupItems(
 			actionDropdownItems, 0);
 
-		Assert.assertEquals(dropdownItems.toString(), 3, dropdownItems.size());
-
 		_assertActionDropdownItemEdit(dropdownItems.get(0));
 		_assertActionDropdownItemViewEntries(dropdownItems.get(1));
 		_assertActionDropdownItemShare(dropdownItems.get(2));
 
-		dropdownItems = _getDropdownGroupItems(actionDropdownItems, 1);
+		Assert.assertEquals(dropdownItems.toString(), 3, dropdownItems.size());
 
-		Assert.assertEquals(dropdownItems.toString(), 2, dropdownItems.size());
+		dropdownItems = _getDropdownGroupItems(actionDropdownItems, 1);
 
 		_assertActionDropdownItemDuplicate(dropdownItems.get(0));
 		_assertActionDropdownItemExport(dropdownItems.get(1));
 
-		dropdownItems = _getDropdownGroupItems(actionDropdownItems, 2);
+		Assert.assertEquals(dropdownItems.toString(), 2, dropdownItems.size());
 
-		Assert.assertEquals(dropdownItems.toString(), 1, dropdownItems.size());
+		dropdownItems = _getDropdownGroupItems(actionDropdownItems, 2);
 
 		_assertActionDropdownItemPermissions(dropdownItems.get(0));
 
-		dropdownItems = _getDropdownGroupItems(actionDropdownItems, 3);
-
 		Assert.assertEquals(dropdownItems.toString(), 1, dropdownItems.size());
 
+		dropdownItems = _getDropdownGroupItems(actionDropdownItems, 3);
+
 		_assertActionDropdownItemDelete(dropdownItems.get(0));
+
+		Assert.assertEquals(dropdownItems.toString(), 1, dropdownItems.size());
 	}
 
 	@Test

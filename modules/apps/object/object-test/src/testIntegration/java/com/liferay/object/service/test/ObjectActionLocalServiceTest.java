@@ -418,10 +418,6 @@ public class ObjectActionLocalServiceTest {
 				NotificationConstants.TYPE_EMAIL,
 				NotificationQueueEntryConstants.STATUS_SENT);
 
-		Assert.assertEquals(
-			notificationQueueEntries.toString(), 4,
-			notificationQueueEntries.size());
-
 		NotificationQueueEntry notificationQueueEntry =
 			notificationQueueEntries.get(3);
 
@@ -451,6 +447,10 @@ public class ObjectActionLocalServiceTest {
 			notificationQueueEntries.get(2));
 		_notificationQueueEntryLocalService.deleteNotificationQueueEntry(
 			notificationQueueEntries.get(3));
+
+		Assert.assertEquals(
+			notificationQueueEntries.toString(), 4,
+			notificationQueueEntries.size());
 
 		_objectActionLocalService.deleteObjectAction(objectAction1);
 		_objectActionLocalService.deleteObjectAction(objectAction2);
@@ -1969,8 +1969,6 @@ public class ObjectActionLocalServiceTest {
 			_objectActionLocalService.getObjectActions(
 				objectDefinition.getObjectDefinitionId());
 
-		Assert.assertEquals(objectActions.size(), 3, objectActions.size());
-
 		_assertObjectAction(
 			true, "SubscriptionAdded",
 			"L_SUBSCRIPTION_ADDED_NOTIFICATION_TEMPLATE", objectActions.get(0));
@@ -1985,6 +1983,8 @@ public class ObjectActionLocalServiceTest {
 
 		_objectActionLocalService.deleteObjectAction(objectActions.get(2));
 
+		Assert.assertEquals(objectActions.size(), 3, objectActions.size());
+
 		objectDefinition.setEnableObjectEntrySubscription(false);
 
 		objectDefinition = _objectDefinitionLocalService.updateObjectDefinition(
@@ -1996,10 +1996,10 @@ public class ObjectActionLocalServiceTest {
 		objectActions = _objectActionLocalService.getObjectActions(
 			objectDefinition.getObjectDefinitionId());
 
-		Assert.assertEquals(objectActions.size(), 2, objectActions.size());
-
 		_assertObjectAction(false, "SubscriptionAdded", objectActions.get(0));
 		_assertObjectAction(false, "SubscriptionExpired", objectActions.get(1));
+
+		Assert.assertEquals(objectActions.size(), 2, objectActions.size());
 
 		objectDefinition.setEnableObjectEntrySubscription(true);
 
@@ -2012,11 +2012,11 @@ public class ObjectActionLocalServiceTest {
 		objectActions = _objectActionLocalService.getObjectActions(
 			objectDefinition.getObjectDefinitionId());
 
-		Assert.assertEquals(objectActions.size(), 3, objectActions.size());
-
 		_assertObjectAction(true, "SubscriptionAdded", objectActions.get(0));
 		_assertObjectAction(true, "SubscriptionExpired", objectActions.get(1));
 		_assertObjectAction(true, "SubscriptionUpdated", objectActions.get(2));
+
+		Assert.assertEquals(objectActions.size(), 3, objectActions.size());
 
 		_objectDefinitionLocalService.deleteObjectDefinition(
 			objectDefinition.getObjectDefinitionId());
@@ -2622,13 +2622,13 @@ public class ObjectActionLocalServiceTest {
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
 			LogEntry logEntry = logEntries.get(0);
 
 			Assert.assertEquals(
 				"Object entry ID " + objectEntry.getObjectEntryId(),
 				logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 
 			_objectDefinitionLocalService.deleteObjectDefinition(
 				objectDefinition);
@@ -4094,10 +4094,6 @@ public class ObjectActionLocalServiceTest {
 				NotificationConstants.TYPE_EMAIL,
 				NotificationQueueEntryConstants.STATUS_SENT);
 
-		Assert.assertEquals(
-			notificationQueueEntries.toString(), 1,
-			notificationQueueEntries.size());
-
 		NotificationQueueEntry notificationQueueEntry =
 			notificationQueueEntries.get(0);
 
@@ -4106,6 +4102,10 @@ public class ObjectActionLocalServiceTest {
 
 		_notificationQueueEntryLocalService.deleteNotificationQueueEntry(
 			notificationQueueEntry);
+
+		Assert.assertEquals(
+			notificationQueueEntries.toString(), 1,
+			notificationQueueEntries.size());
 	}
 
 	private void _assertObjectAction(

@@ -62,14 +62,14 @@ public class PIMConnectorChannelFieldFDSActionProviderTest {
 					RandomTestUtil.randomLong(), false, Collections.emptyList(),
 					Collections.emptyList(), RandomTestUtil.randomBoolean()));
 
-		Assert.assertEquals(dropdownItems.toString(), 2, dropdownItems.size());
-
 		DropdownItem dropdownItem = dropdownItems.get(0);
 
 		Assert.assertEquals(_HREF, dropdownItem.get("href"));
 		Assert.assertEquals("pencil", dropdownItem.get("icon"));
 		Assert.assertEquals("edit", dropdownItem.get("label"));
 		Assert.assertEquals("edit", _getDataValue(dropdownItem, "id"));
+
+		Assert.assertEquals(dropdownItems.toString(), 2, dropdownItems.size());
 
 		dropdownItems =
 			_pimConnectorChannelFieldFDSActionProvider.getDropdownItems(
@@ -79,8 +79,6 @@ public class PIMConnectorChannelFieldFDSActionProviderTest {
 					LocaleUtil.US, _API_URL_MAPPING_RULE,
 					RandomTestUtil.randomLong(), false, Collections.emptyList(),
 					Collections.emptyList(), RandomTestUtil.randomBoolean()));
-
-		Assert.assertEquals(dropdownItems.toString(), 2, dropdownItems.size());
 
 		dropdownItem = dropdownItems.get(1);
 
@@ -95,6 +93,8 @@ public class PIMConnectorChannelFieldFDSActionProviderTest {
 		Assert.assertEquals(
 			_API_URL_MAPPING_RULE,
 			_getDataValue(dropdownItem, "mappingRuleAPIURL"));
+
+		Assert.assertEquals(dropdownItems.toString(), 2, dropdownItems.size());
 	}
 
 	private Object _getDataValue(DropdownItem dropdownItem, String key) {

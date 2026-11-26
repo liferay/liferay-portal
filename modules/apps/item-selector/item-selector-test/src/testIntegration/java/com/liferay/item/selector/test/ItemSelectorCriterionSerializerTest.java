@@ -89,16 +89,16 @@ public class ItemSelectorCriterionSerializerTest {
 					deserializedItemSelectorCriterion.
 						getDesiredItemSelectorReturnTypes();
 
-			Assert.assertEquals(
-				deserializedDesiredItemSelectorReturnTypes.toString(), 1,
-				deserializedDesiredItemSelectorReturnTypes.size());
-
 			ItemSelectorReturnType deserializedItemSelectorReturnType =
 				deserializedDesiredItemSelectorReturnTypes.get(0);
 
 			Class<? extends ItemSelectorReturnType>
 				deserializedItemSelectorReturnTypeClass =
 					deserializedItemSelectorReturnType.getClass();
+
+			Assert.assertEquals(
+				deserializedDesiredItemSelectorReturnTypes.toString(), 1,
+				deserializedDesiredItemSelectorReturnTypes.size());
 
 			Class<TestItemSelectorReturnType>
 				expectedItemSelectorReturnTypeClass =

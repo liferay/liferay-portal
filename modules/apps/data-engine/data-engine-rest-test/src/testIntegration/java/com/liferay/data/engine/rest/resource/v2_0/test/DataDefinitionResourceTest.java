@@ -652,13 +652,13 @@ public class DataDefinitionResourceTest
 		DataDefinitionField[] dataDefinitionFields =
 			dataDefinition.getDataDefinitionFields();
 
-		Assert.assertEquals(
-			Arrays.toString(dataDefinitionFields), 1,
-			dataDefinitionFields.length);
-
 		DataDefinitionField dataDefinitionField = dataDefinitionFields[0];
 
 		Assert.assertNull(dataDefinitionField.getDefaultValue());
+
+		Assert.assertEquals(
+			Arrays.toString(dataDefinitionFields), 1,
+			dataDefinitionFields.length);
 
 		dataDefinition =
 			dataDefinitionResource.postSiteDataDefinitionByContentType(
@@ -1055,25 +1055,21 @@ public class DataDefinitionResourceTest
 		List<String> dataLayoutColumnFieldNames2 =
 			_getDataLayoutColumnFieldNames(dataLayout2);
 
-		Assert.assertEquals(
-			dataLayoutColumnFieldNames2.toString(),
-			dataLayoutColumnFieldNames1.size(),
-			dataLayoutColumnFieldNames2.size());
-
 		for (int i = 0; i < dataLayoutColumnFieldNames1.size(); i++) {
 			Assert.assertEquals(
 				"CopyOf" + dataLayoutColumnFieldNames1.get(i),
 				dataLayoutColumnFieldNames2.get(i));
 		}
+
+		Assert.assertEquals(
+			dataLayoutColumnFieldNames2.toString(),
+			dataLayoutColumnFieldNames1.size(),
+			dataLayoutColumnFieldNames2.size());
 	}
 
 	private void _testCopiedDataDefinitionFields(
 		DataDefinitionField[] dataDefinitionFields1,
 		DataDefinitionField[] dataDefinitionFields2) {
-
-		Assert.assertEquals(
-			Arrays.toString(dataDefinitionFields2),
-			dataDefinitionFields1.length, dataDefinitionFields2.length);
 
 		for (int i = 0; i < dataDefinitionFields1.length; i++) {
 			Assert.assertEquals(
@@ -1108,6 +1104,10 @@ public class DataDefinitionResourceTest
 				dataDefinitionFields1[i].getNestedDataDefinitionFields(),
 				dataDefinitionFields2[i].getNestedDataDefinitionFields());
 		}
+
+		Assert.assertEquals(
+			Arrays.toString(dataDefinitionFields2),
+			dataDefinitionFields1.length, dataDefinitionFields2.length);
 	}
 
 	private void _testGetSiteDataDefinitionsPage(

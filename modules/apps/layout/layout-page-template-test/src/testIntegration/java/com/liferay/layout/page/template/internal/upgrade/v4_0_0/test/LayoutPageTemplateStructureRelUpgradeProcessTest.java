@@ -257,13 +257,13 @@ public class LayoutPageTemplateStructureRelUpgradeProcessTest {
 			collectionStyledLayoutStructureItems =
 				layoutStructure.getCollectionStyledLayoutStructureItems();
 
-		Assert.assertEquals(
-			collectionStyledLayoutStructureItems.toString(), 1,
-			collectionStyledLayoutStructureItems.size());
-
 		CollectionStyledLayoutStructureItem
 			collectionStyledLayoutStructureItem =
 				collectionStyledLayoutStructureItems.get(0);
+
+		Assert.assertEquals(
+			collectionStyledLayoutStructureItems.toString(), 1,
+			collectionStyledLayoutStructureItems.size());
 
 		LayoutPageTemplateStructure layoutPageTemplateStructure =
 			_layoutPageTemplateStructureLocalService.

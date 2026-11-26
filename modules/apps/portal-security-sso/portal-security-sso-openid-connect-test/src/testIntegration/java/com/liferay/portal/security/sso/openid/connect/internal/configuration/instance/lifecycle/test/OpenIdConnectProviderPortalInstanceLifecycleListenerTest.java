@@ -351,9 +351,10 @@ public class OpenIdConnectProviderPortalInstanceLifecycleListenerTest {
 
 			List<String> messages = logCapture.getMessages();
 
-			Assert.assertEquals(messages.toString(), 1, messages.size());
 			Assert.assertEquals(
 				"Unable to update OAuth client entry", messages.get(0));
+
+			Assert.assertEquals(messages.toString(), 1, messages.size());
 		}
 
 		_managedServiceFactory.deleted(pid);
@@ -508,9 +509,10 @@ public class OpenIdConnectProviderPortalInstanceLifecycleListenerTest {
 
 			List<String> messages = logCapture.getMessages();
 
-			Assert.assertEquals(messages.toString(), 1, messages.size());
 			Assert.assertEquals(
 				"Unable to update OAuth client entry", messages.get(0));
+
+			Assert.assertEquals(messages.toString(), 1, messages.size());
 		}
 
 		_managedServiceFactory.deleted(pid);

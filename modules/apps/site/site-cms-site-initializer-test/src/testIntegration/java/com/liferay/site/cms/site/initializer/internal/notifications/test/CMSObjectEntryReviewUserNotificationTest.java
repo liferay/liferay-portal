@@ -249,12 +249,12 @@ public class CMSObjectEntryReviewUserNotificationTest {
 		List<UserNotificationEvent> userNotificationEvents =
 			_getUserNotificationEvents(objectEntry, _user);
 
+		UserNotificationEvent userNotificationEvent =
+			userNotificationEvents.get(0);
+
 		Assert.assertEquals(
 			userNotificationEvents.toString(), 1,
 			userNotificationEvents.size());
-
-		UserNotificationEvent userNotificationEvent =
-			userNotificationEvents.get(0);
 
 		ServiceContext serviceContext = new ServiceContext();
 

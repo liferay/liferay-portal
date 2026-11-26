@@ -137,10 +137,6 @@ public class UpdateOAuthClientPRLocalMetadataMVCActionCommandTest {
 			_oAuthClientPRLocalMetadataLocalService.
 				getCompanyOAuthClientPRLocalMetadata(_user.getCompanyId());
 
-		Assert.assertEquals(
-			oAuthClientPRLocalMetadatas.toString(), count + 1,
-			oAuthClientPRLocalMetadatas.size());
-
 		OAuthClientPRLocalMetadata oAuthClientPRLocalMetadata =
 			oAuthClientPRLocalMetadatas.get(0);
 
@@ -150,6 +146,10 @@ public class UpdateOAuthClientPRLocalMetadataMVCActionCommandTest {
 
 		long oAuthClientPRLocalMetadataId =
 			oAuthClientPRLocalMetadata.getOAuthClientPRLocalMetadataId();
+
+		Assert.assertEquals(
+			oAuthClientPRLocalMetadatas.toString(), count + 1,
+			oAuthClientPRLocalMetadatas.size());
 
 		String authorizationServer2 =
 			Http.HTTPS_WITH_SLASH + RandomTestUtil.randomString() + ".com";

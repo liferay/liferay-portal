@@ -189,7 +189,6 @@ public class ObjectEntryResourceObjectFieldTest
 
 		JSONArray itemsJSONArray = jsonObject.getJSONArray("items");
 
-		Assert.assertEquals(2, itemsJSONArray.length());
 		Assert.assertEquals(
 			AccountRoleConstants.REQUIRED_ROLE_NAME_ACCOUNT_MANAGER,
 			JSONUtil.getValue(
@@ -200,6 +199,8 @@ public class ObjectEntryResourceObjectFieldTest
 			JSONUtil.getValue(
 				itemsJSONArray.getJSONObject(1), "JSONObject/assignee",
 				"Object/name"));
+
+		Assert.assertEquals(2, itemsJSONArray.length());
 
 		jsonObject = HTTPTestUtil.invokeToJSONObject(
 			null,
@@ -212,7 +213,6 @@ public class ObjectEntryResourceObjectFieldTest
 
 		itemsJSONArray = jsonObject.getJSONArray("items");
 
-		Assert.assertEquals(2, itemsJSONArray.length());
 		Assert.assertEquals(
 			"Regular Role",
 			JSONUtil.getValue(
@@ -223,6 +223,8 @@ public class ObjectEntryResourceObjectFieldTest
 			JSONUtil.getValue(
 				itemsJSONArray.getJSONObject(1), "JSONObject/assignee",
 				"Object/name"));
+
+		Assert.assertEquals(2, itemsJSONArray.length());
 
 		jsonObject = HTTPTestUtil.invokeToJSONObject(
 			null,

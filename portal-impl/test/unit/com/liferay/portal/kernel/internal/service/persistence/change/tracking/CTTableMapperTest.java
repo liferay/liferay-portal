@@ -1092,11 +1092,11 @@ public class CTTableMapperTest {
 		lefts = _ctTableMapper.getLeftBaseModels(
 			rightPrimaryKey, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
-		Assert.assertEquals(lefts.toString(), 1, lefts.size());
-
 		Left left1 = lefts.get(0);
 
 		Assert.assertEquals(leftPrimaryKey1, left1.getPrimaryKeyObj());
+
+		Assert.assertEquals(lefts.toString(), 1, lefts.size());
 
 		rightToLeftPortalCache.remove(rightPrimaryKey);
 
@@ -1128,11 +1128,11 @@ public class CTTableMapperTest {
 				rightPrimaryKey, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 		}
 
-		Assert.assertEquals(lefts.toString(), 1, lefts.size());
-
 		left1 = lefts.get(0);
 
 		Assert.assertEquals(leftPrimaryKey1, left1.getPrimaryKeyObj());
+
+		Assert.assertEquals(lefts.toString(), 1, lefts.size());
 
 		// Get 2 results, unsorted
 
@@ -1149,13 +1149,13 @@ public class CTTableMapperTest {
 				rightPrimaryKey, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 		}
 
-		Assert.assertEquals(lefts.toString(), 2, lefts.size());
-
 		left1 = lefts.get(0);
 		Left left2 = lefts.get(1);
 
 		Assert.assertEquals(leftPrimaryKey1, left1.getPrimaryKeyObj());
 		Assert.assertEquals(leftPrimaryKey2, left2.getPrimaryKeyObj());
+
+		Assert.assertEquals(lefts.toString(), 2, lefts.size());
 
 		// Get 2 results, sorted
 
@@ -1181,13 +1181,13 @@ public class CTTableMapperTest {
 				});
 		}
 
-		Assert.assertEquals(lefts.toString(), 2, lefts.size());
-
 		left1 = lefts.get(0);
 		left2 = lefts.get(1);
 
 		Assert.assertEquals(leftPrimaryKey2, left1.getPrimaryKeyObj());
 		Assert.assertEquals(leftPrimaryKey1, left2.getPrimaryKeyObj());
+
+		Assert.assertEquals(lefts.toString(), 2, lefts.size());
 
 		// Get 3 results, paginated
 
@@ -1205,11 +1205,11 @@ public class CTTableMapperTest {
 				rightPrimaryKey, 1, 2, null);
 		}
 
-		Assert.assertEquals(lefts.toString(), 1, lefts.size());
-
 		Left left3 = lefts.get(0);
 
 		Assert.assertEquals(leftPrimaryKey2, left3.getPrimaryKeyObj());
+
+		Assert.assertEquals(lefts.toString(), 1, lefts.size());
 
 		// No such model exception
 
@@ -1482,11 +1482,11 @@ public class CTTableMapperTest {
 		rights = _ctTableMapper.getRightBaseModels(
 			leftPrimaryKey, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
-		Assert.assertEquals(rights.toString(), 1, rights.size());
-
 		Right right1 = rights.get(0);
 
 		Assert.assertEquals(rightPrimaryKey1, right1.getPrimaryKeyObj());
+
+		Assert.assertEquals(rights.toString(), 1, rights.size());
 
 		leftToRightPortalCache.remove(leftPrimaryKey);
 
@@ -1518,11 +1518,11 @@ public class CTTableMapperTest {
 				leftPrimaryKey, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 		}
 
-		Assert.assertEquals(rights.toString(), 1, rights.size());
-
 		right1 = rights.get(0);
 
 		Assert.assertEquals(rightPrimaryKey1, right1.getPrimaryKeyObj());
+
+		Assert.assertEquals(rights.toString(), 1, rights.size());
 
 		// Get 2 results, unsorted
 
@@ -1540,13 +1540,13 @@ public class CTTableMapperTest {
 				leftPrimaryKey, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 		}
 
-		Assert.assertEquals(rights.toString(), 2, rights.size());
-
 		right1 = rights.get(0);
 		Right right2 = rights.get(1);
 
 		Assert.assertEquals(rightPrimaryKey1, right1.getPrimaryKeyObj());
 		Assert.assertEquals(rightPrimaryKey2, right2.getPrimaryKeyObj());
+
+		Assert.assertEquals(rights.toString(), 2, rights.size());
 
 		// Get 2 results, sorted
 
@@ -1572,13 +1572,13 @@ public class CTTableMapperTest {
 				});
 		}
 
-		Assert.assertEquals(rights.toString(), 2, rights.size());
-
 		right1 = rights.get(0);
 		right2 = rights.get(1);
 
 		Assert.assertEquals(rightPrimaryKey2, right1.getPrimaryKeyObj());
 		Assert.assertEquals(rightPrimaryKey1, right2.getPrimaryKeyObj());
+
+		Assert.assertEquals(rights.toString(), 2, rights.size());
 
 		// Get 3 results, paginated
 
@@ -1597,11 +1597,11 @@ public class CTTableMapperTest {
 				leftPrimaryKey, 1, 2, null);
 		}
 
-		Assert.assertEquals(rights.toString(), 1, rights.size());
-
 		Right right3 = rights.get(0);
 
 		Assert.assertEquals(rightPrimaryKey2, right3.getPrimaryKeyObj());
+
+		Assert.assertEquals(rights.toString(), 1, rights.size());
 
 		// No such model exception
 
@@ -2207,13 +2207,13 @@ public class CTTableMapperTest {
 
 		@Override
 		public int update(Object... params) {
-			Assert.assertEquals(Arrays.toString(params), 5, params.length);
-
 			Assert.assertSame(Long.class, params[0].getClass());
 			Assert.assertSame(Long.class, params[1].getClass());
 			Assert.assertSame(Long.class, params[2].getClass());
 			Assert.assertSame(Long.class, params[3].getClass());
 			Assert.assertSame(Boolean.class, params[4].getClass());
+
+			Assert.assertEquals(Arrays.toString(params), 5, params.length);
 
 			if (_databaseError) {
 				throw new RuntimeException("Database error");
@@ -2251,8 +2251,6 @@ public class CTTableMapperTest {
 
 		@Override
 		public int update(Object... params) {
-			Assert.assertEquals(Arrays.toString(params), 3, params.length);
-
 			Assert.assertSame(Long.class, params[0].getClass());
 			Assert.assertSame(Long.class, params[1].getClass());
 			Assert.assertSame(Long.class, params[2].getClass());
@@ -2269,6 +2267,8 @@ public class CTTableMapperTest {
 			}
 
 			_put(leftPrimaryKey, rightPrimaryKey, 0L, null);
+
+			Assert.assertEquals(Arrays.toString(params), 3, params.length);
 
 			return 1;
 		}
@@ -2291,11 +2291,11 @@ public class CTTableMapperTest {
 
 		@Override
 		public List<Integer> execute(Object... params) {
-			Assert.assertEquals(Arrays.toString(params), 6, params.length);
-
 			Assert.assertSame(Long.class, params[0].getClass());
 			Assert.assertSame(Long.class, params[1].getClass());
 			Assert.assertSame(Long.class, params[2].getClass());
+
+			Assert.assertEquals(Arrays.toString(params), 6, params.length);
 
 			if (_databaseError) {
 				throw new RuntimeException("Database error");
@@ -2357,10 +2357,10 @@ public class CTTableMapperTest {
 
 		@Override
 		public List<Integer> execute(Object... params) {
-			Assert.assertEquals(Arrays.toString(params), 2, params.length);
-
 			Assert.assertSame(Long.class, params[0].getClass());
 			Assert.assertSame(Long.class, params[1].getClass());
+
+			Assert.assertEquals(Arrays.toString(params), 2, params.length);
 
 			if (_databaseError) {
 				throw new RuntimeException("Database error");
@@ -2407,11 +2407,11 @@ public class CTTableMapperTest {
 
 		@Override
 		public int update(Object... params) {
-			Assert.assertEquals(Arrays.toString(params), 1, params.length);
-
 			Assert.assertSame(Long.class, params[0].getClass());
 
 			Long leftPrimaryKey = (Long)params[0];
+
+			Assert.assertEquals(Arrays.toString(params), 1, params.length);
 
 			Set<MappingKey> mappingKeys = _mappingStore.keySet();
 
@@ -2440,11 +2440,11 @@ public class CTTableMapperTest {
 
 		@Override
 		public int update(Object... params) {
-			Assert.assertEquals(Arrays.toString(params), 1, params.length);
-
 			Assert.assertSame(Long.class, params[0].getClass());
 
 			Long rightPrimaryKey = (Long)params[0];
+
+			Assert.assertEquals(Arrays.toString(params), 1, params.length);
 
 			Set<MappingKey> mappingKeys = _mappingStore.keySet();
 
@@ -2472,8 +2472,6 @@ public class CTTableMapperTest {
 
 		@Override
 		public int update(Object... params) {
-			Assert.assertEquals(Arrays.toString(params), 2, params.length);
-
 			Assert.assertSame(Long.class, params[0].getClass());
 			Assert.assertSame(Long.class, params[1].getClass());
 
@@ -2485,6 +2483,8 @@ public class CTTableMapperTest {
 
 				return 1;
 			}
+
+			Assert.assertEquals(Arrays.toString(params), 2, params.length);
 
 			return 0;
 		}
@@ -2505,12 +2505,12 @@ public class CTTableMapperTest {
 
 		@Override
 		public List<Long> execute(Object... params) {
-			Assert.assertEquals(Arrays.toString(params), 4, params.length);
-
 			Assert.assertSame(Long.class, params[0].getClass());
 			Assert.assertSame(Long.class, params[1].getClass());
 			Assert.assertSame(Long.class, params[2].getClass());
 			Assert.assertSame(Long.class, params[3].getClass());
+
+			Assert.assertEquals(Arrays.toString(params), 4, params.length);
 
 			if (_databaseError) {
 				throw new RuntimeException("Database error");
@@ -2573,12 +2573,12 @@ public class CTTableMapperTest {
 
 		@Override
 		public List<Long> execute(Object... params) {
-			Assert.assertEquals(Arrays.toString(params), 4, params.length);
-
 			Assert.assertSame(Long.class, params[0].getClass());
 			Assert.assertSame(Long.class, params[1].getClass());
 			Assert.assertSame(Long.class, params[2].getClass());
 			Assert.assertSame(Long.class, params[3].getClass());
+
+			Assert.assertEquals(Arrays.toString(params), 4, params.length);
 
 			if (_databaseError) {
 				throw new RuntimeException("Database error");
@@ -2641,11 +2641,11 @@ public class CTTableMapperTest {
 
 		@Override
 		public List<Long> execute(Object... params) {
-			Assert.assertEquals(Arrays.toString(params), 1, params.length);
-
 			Assert.assertSame(Long.class, params[0].getClass());
 
 			Long rightPrimaryKey = (Long)params[0];
+
+			Assert.assertEquals(Arrays.toString(params), 1, params.length);
 
 			List<Long> leftPrimaryKeysList = new ArrayList<>();
 
@@ -2785,11 +2785,11 @@ public class CTTableMapperTest {
 
 		@Override
 		public List<Long> execute(Object... params) {
-			Assert.assertEquals(Arrays.toString(params), 1, params.length);
-
 			Assert.assertSame(Long.class, params[0].getClass());
 
 			Long leftPrimaryKey = (Long)params[0];
+
+			Assert.assertEquals(Arrays.toString(params), 1, params.length);
 
 			List<Long> rightPrimaryKeysList = new ArrayList<>();
 
@@ -2823,8 +2823,6 @@ public class CTTableMapperTest {
 
 		@Override
 		public int update(Object... params) {
-			Assert.assertEquals(Arrays.toString(params), 4, params.length);
-
 			Assert.assertSame(Boolean.class, params[0].getClass());
 			Assert.assertSame(Long.class, params[1].getClass());
 			Assert.assertSame(Long.class, params[2].getClass());
@@ -2848,6 +2846,8 @@ public class CTTableMapperTest {
 					return 1;
 				}
 			}
+
+			Assert.assertEquals(Arrays.toString(params), 4, params.length);
 
 			return 0;
 		}

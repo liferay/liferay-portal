@@ -60,9 +60,9 @@ public class FIPSFederationTokenAuditTest extends BaseTokenEndpointTestCase {
 
 				messages = _getFederationTokenRejectedMessages(logCapture);
 
-				Assert.assertEquals(messages.toString(), 1, messages.size());
-
 				String message = messages.get(0);
+
+				Assert.assertEquals(messages.toString(), 1, messages.size());
 
 				FIPSApplicationState fipsApplicationState =
 					FIPSApplicationStateMachineUtil.getFIPSApplicationState();

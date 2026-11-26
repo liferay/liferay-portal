@@ -43,9 +43,10 @@ public class SystemObjectEntry1to1ObjectRelationshipElementsParserImplTest {
 			_systemObjectEntry1to1ObjectRelationshipElementsParserImpl.parse(
 				_objectRelationship, properties);
 
+		Assert.assertEquals(properties, systemObjectEntryMaps.get(0));
+
 		Assert.assertEquals(
 			systemObjectEntryMaps.toString(), 1, systemObjectEntryMaps.size());
-		Assert.assertEquals(properties, systemObjectEntryMaps.get(0));
 	}
 
 	private final ObjectRelationship _objectRelationship = Mockito.mock(

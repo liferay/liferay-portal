@@ -1132,8 +1132,6 @@ public class ObjectDefinitionResourceTest
 
 		ObjectAction[] objectActions = postObjectDefinition.getObjectActions();
 
-		Assert.assertEquals(objectActions.toString(), 3, objectActions.length);
-
 		ObjectAction objectAction2 = objectActions[0];
 
 		Assert.assertTrue(objectAction2.getActive());
@@ -1145,6 +1143,8 @@ public class ObjectDefinitionResourceTest
 		ObjectAction objectAction4 = objectActions[2];
 
 		Assert.assertTrue(objectAction4.getActive());
+
+		Assert.assertEquals(objectActions.toString(), 3, objectActions.length);
 
 		postObjectDefinition.setEnableObjectEntrySubscription(false);
 
@@ -1811,10 +1811,6 @@ public class ObjectDefinitionResourceTest
 		ObjectRelationship[] objectRelationships =
 			putObjectDefinition.getObjectRelationships();
 
-		Assert.assertEquals(
-			Arrays.toString(objectRelationships), 1,
-			objectRelationships.length);
-
 		ObjectRelationship objectRelationship = objectRelationships[0];
 
 		Assert.assertEquals(
@@ -1831,6 +1827,10 @@ public class ObjectDefinitionResourceTest
 		Assert.assertEquals(
 			"TESTOBJECTDEFINITION2",
 			objectRelationship.getObjectDefinitionExternalReferenceCode2());
+
+		Assert.assertEquals(
+			Arrays.toString(objectRelationships), 1,
+			objectRelationships.length);
 
 		Assert.assertEquals(
 			"titleObjectFieldName",
@@ -2254,11 +2254,6 @@ public class ObjectDefinitionResourceTest
 			ObjectFieldSetting[] actualObjectFieldSettings =
 				objectField.getObjectFieldSettings();
 
-			Assert.assertEquals(
-				Arrays.toString(actualObjectFieldSettings),
-				expectedObjectFieldSettings.length,
-				actualObjectFieldSettings.length);
-
 			for (int i = 0; i < expectedObjectFieldSettings.length; i++) {
 				ObjectFieldSetting actualObjectFieldSetting =
 					actualObjectFieldSettings[i];
@@ -2272,6 +2267,11 @@ public class ObjectDefinitionResourceTest
 					expectedObjectFieldSetting.getValue(),
 					actualObjectFieldSetting.getValue());
 			}
+
+			Assert.assertEquals(
+				Arrays.toString(actualObjectFieldSettings),
+				expectedObjectFieldSettings.length,
+				actualObjectFieldSettings.length);
 		}
 		else {
 			Assert.assertEquals(expectedValue, function.apply(objectField));
@@ -3043,9 +3043,10 @@ public class ObjectDefinitionResourceTest
 			getObjectDefinition.getObjectFields(),
 			objectField -> !objectField.getSystem());
 
+		Assert.assertFalse(objectFields[1].getRequired());
+
 		Assert.assertEquals(
 			Arrays.toString(objectFields), 2, objectFields.length);
-		Assert.assertFalse(objectFields[1].getRequired());
 
 		objectDefinitionResource.patchObjectDefinition(
 			objectDefinition.getId(),
@@ -3070,9 +3071,10 @@ public class ObjectDefinitionResourceTest
 			getObjectDefinition.getObjectFields(),
 			objectField -> !objectField.getSystem());
 
+		Assert.assertTrue(objectFields[0].getRequired());
+
 		Assert.assertEquals(
 			Arrays.toString(objectFields), 1, objectFields.length);
-		Assert.assertTrue(objectFields[0].getRequired());
 	}
 
 	private void _testPatchObjectDefinitionWithPermissions() throws Exception {
@@ -4307,13 +4309,13 @@ public class ObjectDefinitionResourceTest
 
 		ObjectView[] objectViews = objectDefinition.getObjectViews();
 
-		Assert.assertEquals(
-			Arrays.toString(objectViews), 1, objectViews.length);
-
 		String objectViewExternalReferenceCode =
 			objectViews[0].getExternalReferenceCode();
 
 		Assert.assertNotNull(objectViewExternalReferenceCode);
+
+		Assert.assertEquals(
+			Arrays.toString(objectViews), 1, objectViews.length);
 
 		// Reimport without the object view
 

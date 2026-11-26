@@ -529,11 +529,11 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 		List<JenkinsMaster.QueueItem> queueItems =
 			_jenkinsMaster.readQueueItems(1, 1, 7000);
 
-		Assert.assertEquals(queueItems.toString(), 5, queueItems.size());
-
 		JenkinsMaster.QueueItem blockedQueueItem = queueItems.get(0);
 
 		Assert.assertTrue(blockedQueueItem.isBlocked());
+
+		Assert.assertEquals(queueItems.toString(), 5, queueItems.size());
 
 		for (JenkinsMaster.QueueItem queueItem : queueItems.subList(1, 5)) {
 			Assert.assertFalse(queueItem.isBlocked());
@@ -579,8 +579,6 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 
 		verifyURLReaderRead(false, 2, 1, 7000);
 
-		Assert.assertEquals(queueItems.toString(), 1, queueItems.size());
-
 		JenkinsMaster.QueueItem queueItem = queueItems.get(0);
 
 		Assert.assertEquals(
@@ -589,6 +587,8 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 			queueItemJSONObject.getLong("inQueueSince"),
 			queueItem.getInQueueSince());
 		Assert.assertSame(_jenkinsMaster, queueItem.getJenkinsMaster());
+
+		Assert.assertEquals(queueItems.toString(), 1, queueItems.size());
 
 		JSONObject taskJSONObject = queueItemJSONObject.getJSONObject("task");
 

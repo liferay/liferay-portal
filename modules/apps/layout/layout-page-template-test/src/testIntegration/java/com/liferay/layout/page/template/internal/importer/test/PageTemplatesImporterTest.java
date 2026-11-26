@@ -200,10 +200,6 @@ public class PageTemplatesImporterTest {
 					TestPropsValues.getUserId(), _group.getGroupId(), 0, file,
 					LayoutsImportStrategy.DO_NOT_OVERWRITE, true);
 
-			Assert.assertEquals(
-				layoutsImporterResultEntries.toString(), 1,
-				layoutsImporterResultEntries.size());
-
 			LayoutsImporterResultEntry layoutsImporterResultEntry =
 				layoutsImporterResultEntries.get(0);
 
@@ -213,6 +209,10 @@ public class PageTemplatesImporterTest {
 			Assert.assertEquals(
 				LayoutsImporterResultEntry.Status.IMPORTED,
 				layoutsImporterResultEntry.getStatus());
+
+			Assert.assertEquals(
+				layoutsImporterResultEntries.toString(), 1,
+				layoutsImporterResultEntries.size());
 
 			for (LayoutPageTemplateEntry layoutPageTemplateEntry :
 					_layoutPageTemplateEntryLocalService.
@@ -227,10 +227,6 @@ public class PageTemplatesImporterTest {
 				TestPropsValues.getUserId(), _group.getGroupId(), 0, file,
 				LayoutsImportStrategy.DO_NOT_OVERWRITE, true);
 
-			Assert.assertEquals(
-				layoutsImporterResultEntries.toString(), 1,
-				layoutsImporterResultEntries.size());
-
 			layoutsImporterResultEntry = layoutsImporterResultEntries.get(0);
 
 			Assert.assertEquals(
@@ -239,6 +235,10 @@ public class PageTemplatesImporterTest {
 			Assert.assertEquals(
 				LayoutsImporterResultEntry.Status.IMPORTED,
 				layoutsImporterResultEntry.getStatus());
+
+			Assert.assertEquals(
+				layoutsImporterResultEntries.toString(), 1,
+				layoutsImporterResultEntries.size());
 		}
 		finally {
 			ServiceContextThreadLocal.popServiceContext();
@@ -543,12 +543,12 @@ public class PageTemplatesImporterTest {
 				layoutPageTemplateEntry.getCompanyId(), _testPortletName,
 				ResourceConstants.SCOPE_INDIVIDUAL, resourcePrimKey);
 
-		Assert.assertEquals(
-			resourcePermissions.toString(), 1, resourcePermissions.size());
-
 		ResourcePermission resourcePermission = resourcePermissions.get(0);
 
 		Assert.assertEquals(role.getRoleId(), resourcePermission.getRoleId());
+
+		Assert.assertEquals(
+			resourcePermissions.toString(), 1, resourcePermissions.size());
 
 		ResourceAction resourceAction = null;
 
@@ -1271,10 +1271,6 @@ public class PageTemplatesImporterTest {
 		List<String> childrenItemIds =
 			fragmentStyledLayoutStructureItem.getChildrenItemIds();
 
-		Assert.assertEquals(
-			childrenItemIds.toString(), dropZoneIds.length,
-			childrenItemIds.size());
-
 		for (int i = 0; i < childrenItemIds.size(); i++) {
 			String itemId = childrenItemIds.get(i);
 
@@ -1299,6 +1295,10 @@ public class PageTemplatesImporterTest {
 				dropZoneId,
 				fragmentDropZoneLayoutStructureItem.getFragmentDropZoneId());
 		}
+
+		Assert.assertEquals(
+			childrenItemIds.toString(), dropZoneIds.length,
+			childrenItemIds.size());
 
 		for (String itemId : childrenItemIds) {
 			LayoutStructureItem layoutStructureItem =

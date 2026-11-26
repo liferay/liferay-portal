@@ -219,8 +219,9 @@ public class ClusterCacheReplicationTest implements Serializable {
 
 		userGroups = _tomcatNode2.syncExecute(getUserGroupsClusterExecutable);
 
-		Assert.assertEquals(userGroups.toString(), 1, userGroups.size());
 		Assert.assertEquals(userGroup1, userGroups.get(0));
+
+		Assert.assertEquals(userGroups.toString(), 1, userGroups.size());
 
 		// Add user group 2 on node 1
 
@@ -241,9 +242,10 @@ public class ClusterCacheReplicationTest implements Serializable {
 
 		userGroups = _tomcatNode2.syncExecute(getUserGroupsClusterExecutable);
 
-		Assert.assertEquals(userGroups.toString(), 2, userGroups.size());
 		Assert.assertEquals(userGroup1, userGroups.get(0));
 		Assert.assertEquals(userGroup2, userGroups.get(1));
+
+		Assert.assertEquals(userGroups.toString(), 2, userGroups.size());
 
 		// Remove user group 1 and user group 2 on node 2
 

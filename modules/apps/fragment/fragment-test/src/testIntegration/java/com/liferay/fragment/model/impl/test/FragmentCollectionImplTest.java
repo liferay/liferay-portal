@@ -88,8 +88,6 @@ public class FragmentCollectionImplTest {
 		Map<String, FileEntry> resourcesMap =
 			_fragmentCollection.getResourcesMap();
 
-		Assert.assertEquals(resourcesMap.toString(), 1, resourcesMap.size());
-
 		FileEntry fileEntry = resourcesMap.get("liferay.png");
 
 		_dlAppService.updateFileEntry(
@@ -97,6 +95,8 @@ public class FragmentCollectionImplTest {
 			null, DLVersionNumberIncrease.NONE, (byte[])null, null, null, null,
 			ServiceContextTestUtil.getServiceContext(
 				_group.getGroupId(), TestPropsValues.getUserId()));
+
+		Assert.assertEquals(resourcesMap.toString(), 1, resourcesMap.size());
 
 		resourcesMap = _fragmentCollection.getResourcesMap();
 

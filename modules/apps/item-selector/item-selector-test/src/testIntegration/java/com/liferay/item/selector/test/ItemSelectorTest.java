@@ -72,9 +72,6 @@ public class ItemSelectorTest {
 							URLItemSelectorReturnType.class.getName()
 						).toString())));
 
-		Assert.assertEquals(
-			itemSelectorCriteria.toString(), 1, itemSelectorCriteria.size());
-
 		ItemSelectorCriterion itemSelectorCriterion = itemSelectorCriteria.get(
 			0);
 
@@ -84,12 +81,16 @@ public class ItemSelectorTest {
 		List<ItemSelectorReturnType> desiredItemSelectorReturnTypes =
 			itemSelectorCriterion.getDesiredItemSelectorReturnTypes();
 
-		Assert.assertEquals(
-			desiredItemSelectorReturnTypes.toString(), 1,
-			desiredItemSelectorReturnTypes.size());
 		Assert.assertTrue(
 			desiredItemSelectorReturnTypes.get(0) instanceof
 				URLItemSelectorReturnType);
+
+		Assert.assertEquals(
+			desiredItemSelectorReturnTypes.toString(), 1,
+			desiredItemSelectorReturnTypes.size());
+
+		Assert.assertEquals(
+			itemSelectorCriteria.toString(), 1, itemSelectorCriteria.size());
 	}
 
 	@Test
@@ -114,9 +115,6 @@ public class ItemSelectorTest {
 							DownloadURLItemSelectorReturnType.class.getName()
 						).toString())));
 
-		Assert.assertEquals(
-			itemSelectorCriteria.toString(), 2, itemSelectorCriteria.size());
-
 		ItemSelectorCriterion fileItemSelectorCriterion =
 			itemSelectorCriteria.get(0);
 
@@ -126,12 +124,13 @@ public class ItemSelectorTest {
 		List<ItemSelectorReturnType> desiredItemSelectorReturnTypes =
 			fileItemSelectorCriterion.getDesiredItemSelectorReturnTypes();
 
-		Assert.assertEquals(
-			desiredItemSelectorReturnTypes.toString(), 1,
-			desiredItemSelectorReturnTypes.size());
 		Assert.assertTrue(
 			desiredItemSelectorReturnTypes.get(0) instanceof
 				URLItemSelectorReturnType);
+
+		Assert.assertEquals(
+			desiredItemSelectorReturnTypes.toString(), 1,
+			desiredItemSelectorReturnTypes.size());
 
 		ItemSelectorCriterion audioItemSelectorCriterion =
 			itemSelectorCriteria.get(1);
@@ -142,12 +141,16 @@ public class ItemSelectorTest {
 		desiredItemSelectorReturnTypes =
 			audioItemSelectorCriterion.getDesiredItemSelectorReturnTypes();
 
-		Assert.assertEquals(
-			desiredItemSelectorReturnTypes.toString(), 1,
-			desiredItemSelectorReturnTypes.size());
 		Assert.assertTrue(
 			desiredItemSelectorReturnTypes.get(0) instanceof
 				DownloadURLItemSelectorReturnType);
+
+		Assert.assertEquals(
+			desiredItemSelectorReturnTypes.toString(), 1,
+			desiredItemSelectorReturnTypes.size());
+
+		Assert.assertEquals(
+			itemSelectorCriteria.toString(), 2, itemSelectorCriteria.size());
 	}
 
 	@Test

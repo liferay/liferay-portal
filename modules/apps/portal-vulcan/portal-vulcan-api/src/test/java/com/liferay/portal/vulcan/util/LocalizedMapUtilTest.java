@@ -45,9 +45,10 @@ public class LocalizedMapUtilTest {
 				LocaleUtil.US, "hello"
 			).build());
 
-		Assert.assertEquals(i18nMap.toString(), 2, i18nMap.size());
 		Assert.assertEquals("hello", i18nMap.get("en-US"));
 		Assert.assertEquals("bonjour", i18nMap.get("fr-FR"));
+
+		Assert.assertEquals(i18nMap.toString(), 2, i18nMap.size());
 
 		i18nMap = LocalizedMapUtil.getI18nMap(
 			false,
@@ -75,9 +76,10 @@ public class LocalizedMapUtilTest {
 				"hu_HU", "szia"
 			).build());
 
-		Assert.assertEquals(i18nMap.toString(), 2, i18nMap.size());
 		Assert.assertEquals("hello", i18nMap.get("en_US"));
 		Assert.assertEquals("bonjour", i18nMap.get("fr_FR"));
+
+		Assert.assertEquals(i18nMap.toString(), 2, i18nMap.size());
 	}
 
 	@Test
@@ -88,13 +90,15 @@ public class LocalizedMapUtilTest {
 			).build(),
 			null, "Brasil");
 
-		Assert.assertEquals(map.toString(), 1, map.size());
 		Assert.assertEquals("Brazil", map.get("en_US"));
+
+		Assert.assertEquals(map.toString(), 1, map.size());
 
 		map = LocalizedMapUtil.mergeI18nMap(null, "pt_BR", "Brasil");
 
-		Assert.assertEquals(map.toString(), 1, map.size());
 		Assert.assertEquals("Brasil", map.get("pt_BR"));
+
+		Assert.assertEquals(map.toString(), 1, map.size());
 
 		map = LocalizedMapUtil.mergeI18nMap(
 			HashMapBuilder.put(
@@ -102,9 +106,10 @@ public class LocalizedMapUtilTest {
 			).build(),
 			"en_US", "Brazil");
 
-		Assert.assertEquals(map.toString(), 2, map.size());
 		Assert.assertEquals("Brazil", map.get("en_US"));
 		Assert.assertEquals("Brasil", map.get("pt_BR"));
+
+		Assert.assertEquals(map.toString(), 2, map.size());
 
 		map = LocalizedMapUtil.mergeI18nMap(
 			HashMapBuilder.put(
@@ -112,8 +117,9 @@ public class LocalizedMapUtilTest {
 			).build(),
 			"en_US", null);
 
-		Assert.assertEquals(map.toString(), 0, map.size());
 		Assert.assertNull(map.get("en_US"));
+
+		Assert.assertEquals(map.toString(), 0, map.size());
 	}
 
 	@Test
@@ -124,8 +130,9 @@ public class LocalizedMapUtilTest {
 		Map<Locale, String> map = LocalizedMapUtil.mergeLocalizedMap(
 			null, new AbstractMap.SimpleEntry<>(LocaleUtil.US, "hello"));
 
-		Assert.assertEquals(map.toString(), 1, map.size());
 		Assert.assertEquals("hello", map.get(LocaleUtil.US));
+
+		Assert.assertEquals(map.toString(), 1, map.size());
 
 		// Null entry
 
@@ -135,8 +142,9 @@ public class LocalizedMapUtilTest {
 			).build(),
 			null);
 
-		Assert.assertEquals(map.toString(), 1, map.size());
 		Assert.assertEquals("hello", map.get(LocaleUtil.US));
+
+		Assert.assertEquals(map.toString(), 1, map.size());
 
 		// Entry hello null
 
@@ -146,8 +154,9 @@ public class LocalizedMapUtilTest {
 			).build(),
 			new AbstractMap.SimpleEntry<>(LocaleUtil.US, null));
 
-		Assert.assertEquals(map.toString(), 0, map.size());
 		Assert.assertNull(map.get(LocaleUtil.US));
+
+		Assert.assertEquals(map.toString(), 0, map.size());
 
 		// Merge map
 
@@ -157,9 +166,10 @@ public class LocalizedMapUtilTest {
 			).build(),
 			new AbstractMap.SimpleEntry<>(LocaleUtil.FRANCE, "bonjour"));
 
-		Assert.assertEquals(map.toString(), 2, map.size());
 		Assert.assertEquals("bonjour", map.get(LocaleUtil.FRANCE));
 		Assert.assertEquals("hello", map.get(LocaleUtil.US));
+
+		Assert.assertEquals(map.toString(), 2, map.size());
 	}
 
 	@Test

@@ -205,10 +205,6 @@ public class PIMConnectorChannelFieldFDSDataProviderTest {
 				_mockFDSKeywords(StringPool.BLANK), _mockFDSPagination(0, 20),
 				_httpServletRequest, null);
 
-		Assert.assertEquals(
-			pimConnectorChannelFieldDisplays.toString(), 2,
-			pimConnectorChannelFieldDisplays.size());
-
 		PIMConnectorChannelFieldDisplay pimConnectorChannelFieldDisplay =
 			pimConnectorChannelFieldDisplays.get(0);
 
@@ -219,6 +215,10 @@ public class PIMConnectorChannelFieldFDSDataProviderTest {
 			pimConnectorChannelFieldDisplay.getFieldMappingIds());
 		Assert.assertFalse(pimConnectorChannelFieldDisplay.isMapped());
 		Assert.assertTrue(pimConnectorChannelFieldDisplay.isRequired());
+
+		Assert.assertEquals(
+			pimConnectorChannelFieldDisplays.toString(), 2,
+			pimConnectorChannelFieldDisplays.size());
 
 		_mockPIMConnectorFieldMappingObjectEntries(
 			_mockPIMConnectorFieldMappingObjectEntry(
@@ -380,15 +380,15 @@ public class PIMConnectorChannelFieldFDSDataProviderTest {
 				_mockFDSKeywords("sku"), _mockFDSPagination(0, 20),
 				_httpServletRequest, null);
 
-		Assert.assertEquals(
-			pimConnectorChannelFieldDisplays.toString(), 1,
-			pimConnectorChannelFieldDisplays.size());
-
 		pimConnectorChannelFieldDisplay = pimConnectorChannelFieldDisplays.get(
 			0);
 
 		Assert.assertEquals(
 			"SKU", pimConnectorChannelFieldDisplay.getChannelField());
+
+		Assert.assertEquals(
+			pimConnectorChannelFieldDisplays.toString(), 1,
+			pimConnectorChannelFieldDisplays.size());
 
 		Sort sort = Mockito.mock(Sort.class);
 
@@ -481,15 +481,15 @@ public class PIMConnectorChannelFieldFDSDataProviderTest {
 				_mockFDSKeywords(StringPool.BLANK), _mockFDSPagination(0, 20),
 				_httpServletRequest, null);
 
-		Assert.assertEquals(
-			pimConnectorChannelFieldDisplays.toString(), 1,
-			pimConnectorChannelFieldDisplays.size());
-
 		pimConnectorChannelFieldDisplay = pimConnectorChannelFieldDisplays.get(
 			0);
 
 		Assert.assertEquals(
 			"Tags[]", pimConnectorChannelFieldDisplay.getChannelField());
+
+		Assert.assertEquals(
+			pimConnectorChannelFieldDisplays.toString(), 1,
+			pimConnectorChannelFieldDisplays.size());
 	}
 
 	@Test

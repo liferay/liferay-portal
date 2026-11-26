@@ -169,14 +169,14 @@ public class PublishLayoutMVCActionCommandTest {
 		List<String> childrenItemIds =
 			dropZoneFragmentStyledLayoutStructureItem.getChildrenItemIds();
 
-		Assert.assertEquals(
-			childrenItemIds.toString(), 1, childrenItemIds.size());
-
 		FragmentDropZoneLayoutStructureItem
 			fragmentDropZoneLayoutStructureItem =
 				(FragmentDropZoneLayoutStructureItem)
 					layoutStructure.getLayoutStructureItem(
 						childrenItemIds.get(0));
+
+		Assert.assertEquals(
+			childrenItemIds.toString(), 1, childrenItemIds.size());
 
 		JournalArticle journalArticle = JournalTestUtil.addArticle(
 			_group.getGroupId(), 0);

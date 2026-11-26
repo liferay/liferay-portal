@@ -42,12 +42,12 @@ public class ObjectEntry1to1ObjectRelationshipElementsParserImplTest {
 					"externalReferenceCode", externalReferenceCode
 				).build());
 
-		Assert.assertEquals(objectEntries.toString(), 1, objectEntries.size());
-
 		ObjectEntry objectEntry = objectEntries.get(0);
 
 		Assert.assertEquals(
 			externalReferenceCode, objectEntry.getExternalReferenceCode());
+
+		Assert.assertEquals(objectEntries.toString(), 1, objectEntries.size());
 	}
 
 	private final ObjectEntry1to1ObjectRelationshipElementsParserImpl

@@ -1010,15 +1010,15 @@ public class MasterPageResourceTest extends BaseMasterPageResourceTestCase {
 		PageExperience[] pageExperiences =
 			contentPageSpecification.getPageExperiences();
 
-		Assert.assertEquals(
-			Arrays.toString(pageExperiences), 1, pageExperiences.length);
-
 		PageExperience pageExperience = pageExperiences[0];
 
 		PageElement[] pageElements = pageExperience.getPageElements();
 
 		Assert.assertEquals(
 			Arrays.toString(pageElements), count, pageElements.length);
+
+		Assert.assertEquals(
+			Arrays.toString(pageExperiences), 1, pageExperiences.length);
 	}
 
 	private void _assertPageElements(
@@ -1044,15 +1044,15 @@ public class MasterPageResourceTest extends BaseMasterPageResourceTestCase {
 		int expectedPublishedLayoutPageElementsCount,
 		PageSpecification[] pageSpecifications) {
 
-		Assert.assertEquals(
-			Arrays.toString(pageSpecifications), 2, pageSpecifications.length);
-
 		_assertContentPageSpecificationPageElements(
 			(ContentPageSpecification)pageSpecifications[0],
 			expectedPublishedLayoutPageElementsCount);
 		_assertContentPageSpecificationPageElements(
 			(ContentPageSpecification)pageSpecifications[1],
 			expectedDraftLayoutPageElementsCount);
+
+		Assert.assertEquals(
+			Arrays.toString(pageSpecifications), 2, pageSpecifications.length);
 	}
 
 	private void _assertPageSpecifications(
@@ -1780,10 +1780,6 @@ public class MasterPageResourceTest extends BaseMasterPageResourceTestCase {
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertEquals(
-				logEntries.toString(), missingFragmentEntryLinkIds.length,
-				logEntries.size());
-
 			for (int i = 0; i < missingFragmentEntryLinkIds.length; i++) {
 				LogEntry logEntry = logEntries.get(i);
 
@@ -1792,6 +1788,10 @@ public class MasterPageResourceTest extends BaseMasterPageResourceTestCase {
 						missingFragmentEntryLinkIds[i],
 					logEntry.getMessage());
 			}
+
+			Assert.assertEquals(
+				logEntries.toString(), missingFragmentEntryLinkIds.length,
+				logEntries.size());
 		}
 	}
 

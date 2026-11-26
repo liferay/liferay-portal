@@ -522,12 +522,12 @@ public class LayoutServiceContextHelperTest {
 
 			Cookie[] cookies = currentHttpServletRequest.getCookies();
 
-			Assert.assertEquals(Arrays.toString(cookies), 1, cookies.length);
-
 			Cookie currentCookie = cookies[0];
 
 			Assert.assertEquals(cookie.getName(), currentCookie.getName());
 			Assert.assertEquals(cookieValue, currentCookie.getValue());
+
+			Assert.assertEquals(Arrays.toString(cookies), 1, cookies.length);
 
 			Assert.assertEquals(
 				headerValue1,

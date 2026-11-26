@@ -4608,9 +4608,6 @@ public class ObjectDefinitionLocalServiceTest {
 			objectDefinition.getDescriptionMap(), friendlyURLSeparator,
 			objectDefinition, Collections.emptyList());
 
-		Assert.assertEquals(
-			clusterRequests.toString(), 1, clusterRequests.size());
-
 		ClusterRequest clusterRequest = clusterRequests.get(0);
 
 		Assert.assertTrue(clusterRequest.isMulticast());
@@ -4636,6 +4633,9 @@ public class ObjectDefinitionLocalServiceTest {
 			objectDefinition.getFriendlyURLSeparator(),
 			deployedObjectDefinition.getFriendlyURLSeparator());
 
+		Assert.assertEquals(
+			clusterRequests.toString(), 1, clusterRequests.size());
+
 		clusterRequests.clear();
 
 		objectDefinition.setPanelCategoryKey("site_administration.content");
@@ -4645,9 +4645,6 @@ public class ObjectDefinitionLocalServiceTest {
 			objectDefinition.getDescriptionMap(),
 			objectDefinition.getFriendlyURLSeparator(), objectDefinition,
 			Collections.emptyList());
-
-		Assert.assertEquals(
-			clusterRequests.toString(), 1, clusterRequests.size());
 
 		clusterRequest = clusterRequests.get(0);
 
@@ -4666,6 +4663,9 @@ public class ObjectDefinitionLocalServiceTest {
 		Assert.assertEquals(
 			"site_administration.content",
 			deployedObjectDefinition.getPanelCategoryKey());
+
+		Assert.assertEquals(
+			clusterRequests.toString(), 1, clusterRequests.size());
 
 		ReflectionTestUtil.setFieldValue(
 			clusterExecutorSnapshot, "_serviceSupplier", serviceSupplier);

@@ -192,8 +192,9 @@ public class AccountUserRetrieverTest {
 
 		List<User> users = baseModelSearchResult.getBaseModels();
 
-		Assert.assertEquals(users.toString(), 4, users.size());
 		Assert.assertEquals(expectedUsers.get(0), users.get(0));
+
+		Assert.assertEquals(users.toString(), 4, users.size());
 
 		// Test paginated search has a partial list, but full count
 
@@ -203,8 +204,9 @@ public class AccountUserRetrieverTest {
 
 		users = baseModelSearchResult.getBaseModels();
 
-		Assert.assertEquals(users.toString(), 2, users.size());
 		Assert.assertEquals(expectedUsers.get(1), users.get(0));
+
+		Assert.assertEquals(users.toString(), 2, users.size());
 
 		// Test reversed sorting
 
@@ -214,8 +216,9 @@ public class AccountUserRetrieverTest {
 
 		users = baseModelSearchResult.getBaseModels();
 
-		Assert.assertEquals(users.toString(), 4, users.size());
 		Assert.assertEquals(expectedUsers.get(3), users.get(0));
+
+		Assert.assertEquals(users.toString(), 4, users.size());
 
 		// Test sort by non-keyword-mapped non-sortable field name
 
@@ -226,8 +229,9 @@ public class AccountUserRetrieverTest {
 
 		users = baseModelSearchResult.getBaseModels();
 
-		Assert.assertEquals(users.toString(), 4, users.size());
 		Assert.assertEquals(expectedUsers.get(3), users.get(0));
+
+		Assert.assertEquals(users.toString(), 4, users.size());
 
 		// Test sort by non-keyword-mapped sortable field name
 
@@ -238,8 +242,9 @@ public class AccountUserRetrieverTest {
 
 		users = baseModelSearchResult.getBaseModels();
 
-		Assert.assertEquals(users.toString(), 4, users.size());
 		Assert.assertEquals(expectedUsers.get(3), users.get(0));
+
+		Assert.assertEquals(users.toString(), 4, users.size());
 	}
 
 	@Test

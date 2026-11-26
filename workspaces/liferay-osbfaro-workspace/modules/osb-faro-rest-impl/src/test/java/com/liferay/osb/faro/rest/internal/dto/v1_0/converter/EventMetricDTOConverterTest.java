@@ -139,10 +139,6 @@ public class EventMetricDTOConverterTest {
 		HistogramBucket[] histogramBuckets =
 			totalEventsMetric.getHistogramBuckets();
 
-		Assert.assertEquals(
-			Arrays.toString(histogramBuckets), bucketKeys.length,
-			histogramBuckets.length);
-
 		HistogramBucket histogramBucket = histogramBuckets[0];
 
 		Assert.assertEquals(bucketKeys[0], histogramBucket.getKey());
@@ -152,6 +148,10 @@ public class EventMetricDTOConverterTest {
 
 		Assert.assertEquals(bucketKeys[1], histogramBucket.getKey());
 		Assert.assertEquals(bucketValues[1], histogramBucket.getValue());
+
+		Assert.assertEquals(
+			Arrays.toString(histogramBuckets), bucketKeys.length,
+			histogramBuckets.length);
 
 		Metric totalSessionsMetric = eventMetric.getTotalSessions();
 

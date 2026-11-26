@@ -81,8 +81,6 @@ public class GetWorkspaceGroupChannelUserSessionsPageResponseTest {
 		List<GetWorkspaceGroupChannelUserSessionsPageResponse.UserSession>
 			userSessions = userSessionBag.getUserSessions();
 
-		Assert.assertEquals(userSessions.toString(), 1, userSessions.size());
-
 		GetWorkspaceGroupChannelUserSessionsPageResponse.UserSession
 			userSession = userSessions.get(0);
 
@@ -105,6 +103,8 @@ public class GetWorkspaceGroupChannelUserSessionsPageResponseTest {
 		Assert.assertEquals(events.toString(), 1, events.size());
 
 		Assert.assertEquals(individualId, userSession.getIndividualId());
+
+		Assert.assertEquals(userSessions.toString(), 1, userSessions.size());
 	}
 
 }

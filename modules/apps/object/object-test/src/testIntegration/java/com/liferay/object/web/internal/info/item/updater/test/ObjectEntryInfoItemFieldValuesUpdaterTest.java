@@ -771,13 +771,13 @@ public class ObjectEntryInfoItemFieldValuesUpdaterTest
 				0, childObjectDefinition.getObjectDefinitionId(),
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 
-		Assert.assertEquals(objectEntries.toString(), 1, objectEntries.size());
-
 		ObjectEntry childObjectEntry = objectEntries.get(0);
 
 		Assert.assertEquals(
 			childTextValue,
 			MapUtil.getString(childObjectEntry.getValues(), "text"));
+
+		Assert.assertEquals(objectEntries.toString(), 1, objectEntries.size());
 
 		objectRelationship =
 			_objectRelationshipLocalService.updateObjectRelationship(
@@ -918,16 +918,16 @@ public class ObjectEntryInfoItemFieldValuesUpdaterTest
 				objectEntry2.getObjectEntryId(), true, false, null,
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 
-		Assert.assertEquals(
-			objectEntries.toString(), objectEntryIds.length,
-			objectEntries.size());
-
 		for (int i = 0; i < objectEntryIds.length; i++) {
 			ObjectEntry objectEntry = objectEntries.get(i);
 
 			Assert.assertEquals(
 				objectEntryIds[i], objectEntry.getObjectEntryId());
 		}
+
+		Assert.assertEquals(
+			objectEntries.toString(), objectEntryIds.length,
+			objectEntries.size());
 	}
 
 	private List<ObjectEntry> _getCMSBasicDocumentObjectEntries(
@@ -1142,10 +1142,6 @@ public class ObjectEntryInfoItemFieldValuesUpdaterTest
 				objectEntryLocalService.getObjectEntriesCount(
 					cmsBasicDocumentObjectDefinition.getObjectDefinitionId()));
 
-			Assert.assertEquals(
-				cmsBasicDocumentObjectEntries.toString(), 1,
-				cmsBasicDocumentObjectEntries.size());
-
 			ObjectEntry cmsBasicDocumentObjectEntry =
 				cmsBasicDocumentObjectEntries.get(0);
 
@@ -1189,6 +1185,10 @@ public class ObjectEntryInfoItemFieldValuesUpdaterTest
 					Assert.assertEquals(0, objectEntryFoldersCount);
 				}
 			}
+
+			Assert.assertEquals(
+				cmsBasicDocumentObjectEntries.toString(), 1,
+				cmsBasicDocumentObjectEntries.size());
 
 			_updateFromInfoItemFieldValues(
 				InfoItemFieldValues.builder(
@@ -1404,14 +1404,14 @@ public class ObjectEntryInfoItemFieldValuesUpdaterTest
 					childObjectEntry.getObjectEntryId(), true, false, null,
 					QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 
-			Assert.assertEquals(
-				objectEntries.toString(), 1, objectEntries.size());
-
 			ObjectEntry objectEntry = objectEntries.get(0);
 
 			Assert.assertEquals(
 				relatedObjectEntry.getObjectEntryId(),
 				objectEntry.getObjectEntryId());
+
+			Assert.assertEquals(
+				objectEntries.toString(), 1, objectEntries.size());
 		}
 		else {
 			com.liferay.object.rest.dto.v1_0.ObjectEntry dtoObjectEntry =

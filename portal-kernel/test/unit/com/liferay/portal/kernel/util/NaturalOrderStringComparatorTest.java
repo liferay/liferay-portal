@@ -134,12 +134,12 @@ public class NaturalOrderStringComparatorTest {
 			array,
 			new NaturalOrderStringComparator(true, caseSensitive, collator));
 
-		Assert.assertEquals(
-			Arrays.toString(sortedArray), array.length, sortedArray.length);
-
 		for (int i = 0; i < array.length; i++) {
 			Assert.assertEquals(sortedArray[i], array[i]);
 		}
+
+		Assert.assertEquals(
+			Arrays.toString(sortedArray), array.length, sortedArray.length);
 
 		Arrays.sort(
 			array,

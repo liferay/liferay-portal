@@ -90,8 +90,6 @@ public class UserSessionDTOConverterTest {
 
 		Event[] events = userSession.getEvents();
 
-		Assert.assertEquals(Arrays.toString(events), 1, events.length);
-
 		Event event = events[0];
 
 		Assert.assertEquals(assetTitle, event.getAssetTitle());
@@ -99,6 +97,8 @@ public class UserSessionDTOConverterTest {
 		Assert.assertEquals(eventDate, event.getEventDate());
 		Assert.assertEquals(individualId, event.getIndividualId());
 		Assert.assertEquals(name, event.getName());
+
+		Assert.assertEquals(Arrays.toString(events), 1, events.length);
 
 		Assert.assertEquals(individualId, userSession.getIndividualId());
 	}

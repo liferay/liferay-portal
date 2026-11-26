@@ -215,15 +215,15 @@ public class IndexUpdaterUtilTest {
 				List<LogEntry> logEntries =
 					duplicateUniqueFinderRowsCleanerLogCapture.getLogEntries();
 
-				Assert.assertEquals(
-					logEntries.toString(), 1, logEntries.size());
-
 				LogEntry logEntry = logEntries.get(0);
 
 				Assert.assertEquals(
 					"Unable to delete duplicate records in table TestTable " +
 						"because it does not have a primary key",
 					logEntry.getMessage());
+
+				Assert.assertEquals(
+					logEntries.toString(), 1, logEntries.size());
 
 				logEntries = indexUpdaterUtilLogCapture.getLogEntries();
 
@@ -281,9 +281,6 @@ public class IndexUpdaterUtilTest {
 				List<LogEntry> logEntries =
 					duplicateUniqueFinderRowsCleanerLogCapture.getLogEntries();
 
-				Assert.assertEquals(
-					logEntries.toString(), 1, logEntries.size());
-
 				LogEntry logEntry = logEntries.get(0);
 
 				Assert.assertTrue(
@@ -292,10 +289,10 @@ public class IndexUpdaterUtilTest {
 						"Deleted row from table TestTable due to duplicate " +
 							"values in finder columns column3, column4"));
 
-				logEntries = indexUpdaterUtilLogCapture.getLogEntries();
-
 				Assert.assertEquals(
 					logEntries.toString(), 1, logEntries.size());
+
+				logEntries = indexUpdaterUtilLogCapture.getLogEntries();
 
 				logEntry = logEntries.get(0);
 
@@ -303,6 +300,9 @@ public class IndexUpdaterUtilTest {
 					"Deleted duplicate records from table TestTable before " +
 						"retrying unique index creation",
 					logEntry.getMessage());
+
+				Assert.assertEquals(
+					logEntries.toString(), 1, logEntries.size());
 			}
 
 			try (Connection connection = DataAccess.getConnection();

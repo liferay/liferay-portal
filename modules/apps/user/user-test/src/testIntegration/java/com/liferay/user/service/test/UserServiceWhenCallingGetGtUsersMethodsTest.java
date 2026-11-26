@@ -112,9 +112,10 @@ public class UserServiceWhenCallingGetGtUsersMethodsTest {
 		List<User> users = unsafeFunction.apply(0L);
 
 		Assert.assertFalse(users.isEmpty());
-		Assert.assertEquals(users.toString(), size, users.size());
 
 		User lastUser = users.get(users.size() - 1);
+
+		Assert.assertEquals(users.toString(), size, users.size());
 
 		users = unsafeFunction.apply(lastUser.getUserId());
 

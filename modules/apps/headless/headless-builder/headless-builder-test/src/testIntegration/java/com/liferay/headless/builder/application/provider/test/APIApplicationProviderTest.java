@@ -120,17 +120,15 @@ public class APIApplicationProviderTest extends BaseTestCase {
 
 		List<APIApplication.Schema> schemas = apiApplication.getSchemas();
 
-		Assert.assertEquals(schemas.toString(), 1, schemas.size());
-
 		APIApplication.Schema schema = schemas.get(0);
 
 		Assert.assertEquals("description", schema.getDescription());
 		Assert.assertNotNull(schema.getExternalReferenceCode());
 		Assert.assertEquals("name", schema.getName());
 
-		List<APIApplication.Endpoint> endpoints = apiApplication.getEndpoints();
+		Assert.assertEquals(schemas.toString(), 1, schemas.size());
 
-		Assert.assertEquals(endpoints.toString(), 1, endpoints.size());
+		List<APIApplication.Endpoint> endpoints = apiApplication.getEndpoints();
 
 		APIApplication.Endpoint endpoint = endpoints.get(0);
 
@@ -145,9 +143,9 @@ public class APIApplicationProviderTest extends BaseTestCase {
 		Assert.assertEquals(
 			APIApplication.Endpoint.Scope.COMPANY, endpoint.getScope());
 
-		List<APIApplication.Property> properties = schema.getProperties();
+		Assert.assertEquals(endpoints.toString(), 1, endpoints.size());
 
-		Assert.assertEquals(properties.toString(), 1, properties.size());
+		List<APIApplication.Property> properties = schema.getProperties();
 
 		APIApplication.Property property = properties.get(0);
 
@@ -155,6 +153,8 @@ public class APIApplicationProviderTest extends BaseTestCase {
 		Assert.assertEquals("name", property.getName());
 		Assert.assertEquals(
 			APIApplication.Property.Type.PICKLIST, property.getType());
+
+		Assert.assertEquals(properties.toString(), 1, properties.size());
 
 		HTTPTestUtil.invokeToJSONObject(
 			JSONUtil.put(

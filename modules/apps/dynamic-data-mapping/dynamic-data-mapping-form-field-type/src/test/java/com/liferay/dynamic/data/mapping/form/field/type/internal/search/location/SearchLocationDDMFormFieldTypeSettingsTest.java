@@ -104,20 +104,21 @@ public class SearchLocationDDMFormFieldTypeSettingsTest
 
 		List<DDMFormRule> ddmFormRules = ddmForm.getDDMFormRules();
 
-		Assert.assertEquals(ddmFormRules.toString(), 2, ddmFormRules.size());
-
 		DDMFormRule ddmFormRule = ddmFormRules.get(0);
 
 		Assert.assertEquals("TRUE", ddmFormRule.getCondition());
 
 		List<String> actions = ddmFormRule.getActions();
 
-		Assert.assertEquals(actions.toString(), 9, actions.size());
 		Assert.assertEquals(
 			"setVisible('fieldReference', hasGooglePlacesAPIKey())",
 			actions.get(0));
 		Assert.assertEquals(
 			"setVisible('label', hasGooglePlacesAPIKey())", actions.get(1));
+
+		Assert.assertEquals(actions.toString(), 9, actions.size());
+
+		Assert.assertEquals(ddmFormRules.toString(), 2, ddmFormRules.size());
 
 		StringBundler sb = new StringBundler(5);
 
@@ -154,8 +155,9 @@ public class SearchLocationDDMFormFieldTypeSettingsTest
 
 		actions = ddmFormRule.getActions();
 
-		Assert.assertEquals(actions.toString(), 1, actions.size());
 		Assert.assertEquals("jumpPage(0, 2)", actions.get(0));
+
+		Assert.assertEquals(actions.toString(), 1, actions.size());
 	}
 
 	@Test

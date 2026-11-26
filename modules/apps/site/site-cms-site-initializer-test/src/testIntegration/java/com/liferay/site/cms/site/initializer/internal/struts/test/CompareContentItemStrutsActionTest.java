@@ -331,12 +331,12 @@ public class CompareContentItemStrutsActionTest {
 		List<FormStyledLayoutStructureItem> formStyledLayoutStructureItems =
 			layoutStructure.getFormStyledLayoutStructureItems();
 
+		FormStyledLayoutStructureItem formStyledLayoutStructureItem =
+			formStyledLayoutStructureItems.get(0);
+
 		Assert.assertEquals(
 			formStyledLayoutStructureItems.toString(), 1,
 			formStyledLayoutStructureItems.size());
-
-		FormStyledLayoutStructureItem formStyledLayoutStructureItem =
-			formStyledLayoutStructureItems.get(0);
 
 		ObjectDefinition objectDefinition =
 			_objectDefinitionLocalService.getObjectDefinition(

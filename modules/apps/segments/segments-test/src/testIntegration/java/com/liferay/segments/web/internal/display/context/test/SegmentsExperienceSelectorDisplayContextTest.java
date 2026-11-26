@@ -129,8 +129,6 @@ public class SegmentsExperienceSelectorDisplayContextTest {
 		JSONArray actualSegmentsExperiencesJSONArray =
 			(JSONArray)actualData.get("segmentsExperiences");
 
-		Assert.assertEquals(1, actualSegmentsExperiencesJSONArray.length());
-
 		JSONObject actualSegmentsExperienceJSONObject =
 			actualSegmentsExperiencesJSONArray.getJSONObject(0);
 
@@ -154,6 +152,8 @@ public class SegmentsExperienceSelectorDisplayContextTest {
 			expectedDefaultSegmentsExperience.getName(LocaleUtil.ENGLISH),
 			actualSegmentsExperienceJSONObject.getString(
 				"segmentsExperienceName"));
+
+		Assert.assertEquals(1, actualSegmentsExperiencesJSONArray.length());
 
 		JSONObject actualSelectedSegmentsExperienceJSONObject =
 			(JSONObject)actualData.get("selectedSegmentsExperience");
@@ -246,8 +246,6 @@ public class SegmentsExperienceSelectorDisplayContextTest {
 		JSONArray actualSegmentsExperiencesJSONArray =
 			(JSONArray)actualData.get("segmentsExperiences");
 
-		Assert.assertEquals(2, actualSegmentsExperiencesJSONArray.length());
-
 		JSONObject actualSegmentsExperienceJSONObject =
 			actualSegmentsExperiencesJSONArray.getJSONObject(1);
 
@@ -270,6 +268,8 @@ public class SegmentsExperienceSelectorDisplayContextTest {
 			expectedSegmentsExperience.getName(LocaleUtil.ENGLISH),
 			actualSegmentsExperienceJSONObject.getString(
 				"segmentsExperienceName"));
+
+		Assert.assertEquals(2, actualSegmentsExperiencesJSONArray.length());
 
 		JSONObject actualSelectedSegmentsExperienceJSONObject =
 			(JSONObject)actualData.get("selectedSegmentsExperience");

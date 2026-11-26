@@ -137,19 +137,19 @@ public class TableReferenceInfoFactoryTest {
 		Map<Table<?>, List<TableJoinHolder>> childTableJoinHoldersMap =
 			tableReferenceInfo.getChildTableJoinHoldersMap();
 
-		Assert.assertEquals(
-			childTableJoinHoldersMap.toString(), 1,
-			childTableJoinHoldersMap.size());
-
 		List<TableJoinHolder> childJoinHolders = childTableJoinHoldersMap.get(
 			ReferenceExampleTable.INSTANCE);
-
-		Assert.assertEquals(
-			childJoinHolders.toString(), 1, childJoinHolders.size());
 
 		TableJoinHolder childJoinHolder = childJoinHolders.get(0);
 
 		Assert.assertSame(childJoinFunction, childJoinHolder.getJoinFunction());
+
+		Assert.assertEquals(
+			childJoinHolders.toString(), 1, childJoinHolders.size());
+
+		Assert.assertEquals(
+			childTableJoinHoldersMap.toString(), 1,
+			childTableJoinHoldersMap.size());
 
 		Map<Table<?>, List<TableJoinHolder>> parentTableJoinHoldersMap =
 			tableReferenceInfo.getParentTableJoinHoldersMap();
@@ -395,15 +395,8 @@ public class TableReferenceInfoFactoryTest {
 		Map<Table<?>, List<TableJoinHolder>> childTableJoinHoldersMap =
 			tableReferenceInfo.getChildTableJoinHoldersMap();
 
-		Assert.assertEquals(
-			childTableJoinHoldersMap.toString(), 1,
-			childTableJoinHoldersMap.size());
-
 		List<TableJoinHolder> childTableJoinHolders =
 			childTableJoinHoldersMap.get(ReferenceExampleTable.INSTANCE);
-
-		Assert.assertEquals(
-			childTableJoinHolders.toString(), 1, childTableJoinHolders.size());
 
 		TableJoinHolder childJoinHolder = childTableJoinHolders.get(0);
 
@@ -417,19 +410,18 @@ public class TableReferenceInfoFactoryTest {
 			ReferenceExampleTable.INSTANCE.referenceExampleIdColumn,
 			childJoinHolder.getChildPKColumn());
 
+		Assert.assertEquals(
+			childTableJoinHolders.toString(), 1, childTableJoinHolders.size());
+
+		Assert.assertEquals(
+			childTableJoinHoldersMap.toString(), 1,
+			childTableJoinHoldersMap.size());
+
 		Map<Table<?>, List<TableJoinHolder>> parentTableJoinHoldersMap =
 			tableReferenceInfo.getParentTableJoinHoldersMap();
 
-		Assert.assertEquals(
-			parentTableJoinHoldersMap.toString(), 2,
-			parentTableJoinHoldersMap.size());
-
 		List<TableJoinHolder> parentTableJoinHolders =
 			parentTableJoinHoldersMap.get(MainExampleTable.INSTANCE);
-
-		Assert.assertEquals(
-			parentTableJoinHolders.toString(), 1,
-			parentTableJoinHolders.size());
 
 		TableJoinHolder parentJoinHolder = parentTableJoinHolders.get(0);
 
@@ -444,12 +436,12 @@ public class TableReferenceInfoFactoryTest {
 			ReferenceExampleTable.INSTANCE.referenceExampleIdColumn,
 			parentJoinHolder.getChildPKColumn());
 
-		parentTableJoinHolders = parentTableJoinHoldersMap.get(
-			ReferenceExampleTable.INSTANCE);
-
 		Assert.assertEquals(
 			parentTableJoinHolders.toString(), 1,
 			parentTableJoinHolders.size());
+
+		parentTableJoinHolders = parentTableJoinHoldersMap.get(
+			ReferenceExampleTable.INSTANCE);
 
 		childJoinHolder = parentTableJoinHolders.get(0);
 
@@ -462,6 +454,14 @@ public class TableReferenceInfoFactoryTest {
 		Assert.assertSame(
 			ReferenceExampleTable.INSTANCE.referenceExampleIdColumn,
 			childJoinHolder.getChildPKColumn());
+
+		Assert.assertEquals(
+			parentTableJoinHolders.toString(), 1,
+			parentTableJoinHolders.size());
+
+		Assert.assertEquals(
+			parentTableJoinHoldersMap.toString(), 2,
+			parentTableJoinHoldersMap.size());
 
 		Assert.assertEquals(
 			ReferenceExampleTable.CLASS_NAME_ID,
@@ -870,15 +870,15 @@ public class TableReferenceInfoFactoryTest {
 
 		Assert.assertNotNull(tableJoinHolders);
 
-		Assert.assertEquals(
-			tableJoinHolders.toString(), 1, tableJoinHolders.size());
-
 		TableJoinHolder tableJoinHolder = tableJoinHolders.get(0);
 
 		WhereStep whereStep = tableJoinHolder.getMissingRequirementWhereStep();
 
 		DSLQuery dslQuery = whereStep.where(
 			tableJoinHolder.getMissingRequirementWherePredicate());
+
+		Assert.assertEquals(
+			tableJoinHolders.toString(), 1, tableJoinHolders.size());
 
 		DefaultASTNodeListener expectedDefaultASTNodeListener =
 			new DefaultASTNodeListener();

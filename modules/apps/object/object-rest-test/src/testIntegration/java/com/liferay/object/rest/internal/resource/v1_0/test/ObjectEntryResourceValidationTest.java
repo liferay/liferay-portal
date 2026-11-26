@@ -399,9 +399,10 @@ public class ObjectEntryResourceValidationTest
 			validationErrors = validationResponse.getValidationErrors();
 
 			Assert.assertEquals(
-				Arrays.toString(validationErrors), 1, validationErrors.length);
-			Assert.assertEquals(
 				errorMessage1, validationErrors[0].getErrorMessage());
+
+			Assert.assertEquals(
+				Arrays.toString(validationErrors), 1, validationErrors.length);
 
 			ObjectField objectField2 =
 				objectFieldLocalService.addCustomObjectField(

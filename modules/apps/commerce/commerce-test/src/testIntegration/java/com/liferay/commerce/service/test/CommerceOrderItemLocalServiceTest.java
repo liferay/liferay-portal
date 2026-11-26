@@ -230,14 +230,14 @@ public class CommerceOrderItemLocalServiceTest {
 		List<CommerceOrderItem> commerceOrderItems =
 			commerceOrder.getCommerceOrderItems();
 
-		Assert.assertEquals(
-			commerceOrderItems.toString(), 1, commerceOrderItems.size());
-
 		CommerceOrderItem actualCommerceOrderItem = commerceOrderItems.get(0);
 
 		Assert.assertEquals(
 			commerceOrderItem.getCommerceOrderItemId(),
 			actualCommerceOrderItem.getCommerceOrderItemId());
+
+		Assert.assertEquals(
+			commerceOrderItems.toString(), 1, commerceOrderItems.size());
 	}
 
 	@Test
@@ -717,15 +717,15 @@ public class CommerceOrderItemLocalServiceTest {
 
 			commerceOrderItems = commerceOrder.getCommerceOrderItems();
 
-			Assert.assertEquals(
-				options1[i] + options2[i], 1, commerceOrderItems.size());
-
 			CommerceOrderItem commerceOrderItem = commerceOrderItems.get(0);
 
 			Assert.assertTrue(
 				options1[i] + options2[i],
 				BigDecimalUtil.eq(
 					BigDecimal.valueOf(2), commerceOrderItem.getQuantity()));
+
+			Assert.assertEquals(
+				options1[i] + options2[i], 1, commerceOrderItems.size());
 
 			_commerceOrderItemLocalService.addOrUpdateCommerceOrderItem(
 				_user.getUserId(), commerceOrder.getCommerceOrderId(),
@@ -1437,12 +1437,12 @@ public class CommerceOrderItemLocalServiceTest {
 		commerceOrderItems = commerceOrder.getCommerceOrderItems();
 
 		Assert.assertEquals(
-			commerceOrderItems.size(), 3, commerceOrderItems.size());
-
-		Assert.assertEquals(
 			originalQuantity1, commerceOrderItem1.getQuantity());
 		Assert.assertEquals(
 			originalQuantity2, commerceOrderItem2.getQuantity());
+
+		Assert.assertEquals(
+			commerceOrderItems.size(), 3, commerceOrderItems.size());
 
 		Assert.assertTrue(
 			BigDecimalUtil.eq(
@@ -1454,12 +1454,12 @@ public class CommerceOrderItemLocalServiceTest {
 		commerceOrderItems = commerceOrder.getCommerceOrderItems();
 
 		Assert.assertEquals(
-			commerceOrderItems.size(), 2, commerceOrderItems.size());
-
-		Assert.assertEquals(
 			originalQuantity1, commerceOrderItem1.getQuantity());
 		Assert.assertEquals(
 			originalQuantity2, commerceOrderItem2.getQuantity());
+
+		Assert.assertEquals(
+			commerceOrderItems.size(), 2, commerceOrderItems.size());
 	}
 
 	@Test(expected = ProductBundleException.class)

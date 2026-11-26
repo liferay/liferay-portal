@@ -148,8 +148,6 @@ public class LaunchSetPublisherTest {
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
 			LogEntry logEntry = logEntries.get(0);
 
 			Throwable throwable = logEntry.getThrowable();
@@ -161,6 +159,8 @@ public class LaunchSetPublisherTest {
 				throwable.getMessage());
 
 			Assert.assertEquals(message, logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 
 			_assertBackgroundTaskStatuses(
 				deletedLaunchSetId, BackgroundTaskConstants.STATUS_FAILED);
@@ -227,9 +227,9 @@ public class LaunchSetPublisherTest {
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
 			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 
 			String message =
 				"Launch set " + publishedLaunchSetId + " was already published";
@@ -285,9 +285,9 @@ public class LaunchSetPublisherTest {
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
 			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 
 			String message =
 				"Launch set " + unscheduledLaunchSetId +
@@ -362,8 +362,6 @@ public class LaunchSetPublisherTest {
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
 			LogEntry logEntry = logEntries.get(0);
 
 			Throwable throwable = logEntry.getThrowable();
@@ -371,6 +369,8 @@ public class LaunchSetPublisherTest {
 			Assert.assertEquals(
 				"No launch entry manager exists for " + unknownClassName,
 				throwable.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 
 		_assertBackgroundTaskStatuses(
@@ -607,16 +607,16 @@ public class LaunchSetPublisherTest {
 			_getBackgroundTasks(launchSetId),
 			Comparator.comparingLong(BackgroundTask::getBackgroundTaskId));
 
-		Assert.assertEquals(
-			backgroundTasks.toString(), expectedStatuses.length,
-			backgroundTasks.size());
-
 		for (int i = 0; i < expectedStatuses.length; i++) {
 			BackgroundTask backgroundTask = backgroundTasks.get(i);
 
 			Assert.assertEquals(
 				expectedStatuses[i], backgroundTask.getStatus());
 		}
+
+		Assert.assertEquals(
+			backgroundTasks.toString(), expectedStatuses.length,
+			backgroundTasks.size());
 	}
 
 	private void _assertPublishFails(long launchSetId, String messageSuffix) {

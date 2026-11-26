@@ -152,14 +152,14 @@ public class FeatureFlagListenerTest {
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
 			LogEntry logEntry = logEntries.get(0);
 
 			String message = logEntry.getMessage();
 
 			Assert.assertTrue(
 				message.contains("No feature flag keys specified for "));
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 	}
 
@@ -270,12 +270,12 @@ public class FeatureFlagListenerTest {
 		}
 
 		public void assertInvocations(String... expectedStrings) {
-			Assert.assertEquals(
-				_strings.toString(), expectedStrings.length, _strings.size());
-
 			for (int i = 0; i < expectedStrings.length; i++) {
 				Assert.assertEquals(expectedStrings[i], _strings.get(i));
 			}
+
+			Assert.assertEquals(
+				_strings.toString(), expectedStrings.length, _strings.size());
 
 			_strings.clear();
 		}

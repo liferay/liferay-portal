@@ -126,7 +126,6 @@ public class AnalyticsSiteSettingsConfigurationScreenWrapperTest {
 		Dictionary<String, Object> properties =
 			configurationScreen.exportProperties(sourceGroup.getGroupId());
 
-		Assert.assertEquals(properties.toString(), 6, properties.size());
 		Assert.assertEquals(analyticsScript, properties.get(analyticsKey));
 		Assert.assertEquals(
 			googleAnalytics4CustomConfiguration,
@@ -141,6 +140,8 @@ public class AnalyticsSiteSettingsConfigurationScreenWrapperTest {
 			properties.get("googleAnalyticsCustomConfiguration"));
 		Assert.assertEquals(
 			googleAnalyticsId, properties.get("googleAnalyticsId"));
+
+		Assert.assertEquals(properties.toString(), 6, properties.size());
 
 		Group targetGroup = GroupTestUtil.addGroup();
 

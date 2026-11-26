@@ -199,9 +199,6 @@ public class SearchResultUtilDLFileEntryTest
 		List<RelatedSearchResult<FileEntry>> relatedSearchResults =
 			searchResult.getFileEntryRelatedSearchResults();
 
-		Assert.assertEquals(
-			relatedSearchResults.toString(), 1, relatedSearchResults.size());
-
 		RelatedSearchResult<FileEntry> relatedSearchResult =
 			relatedSearchResults.get(0);
 
@@ -214,6 +211,9 @@ public class SearchResultUtilDLFileEntryTest
 		Assert.assertSame(summary, relatedSearchResultSummary);
 		Assert.assertEquals(content, relatedSearchResultSummary.getContent());
 		Assert.assertEquals(title, relatedSearchResultSummary.getTitle());
+
+		Assert.assertEquals(
+			relatedSearchResults.toString(), 1, relatedSearchResults.size());
 
 		assertEmptyCommentRelatedSearchResults(searchResult);
 		assertEmptyVersions(searchResult);
@@ -304,9 +304,9 @@ public class SearchResultUtilDLFileEntryTest
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
 			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 
 			long entryClassPK = GetterUtil.getLong(
 				document.get(Field.ENTRY_CLASS_PK));

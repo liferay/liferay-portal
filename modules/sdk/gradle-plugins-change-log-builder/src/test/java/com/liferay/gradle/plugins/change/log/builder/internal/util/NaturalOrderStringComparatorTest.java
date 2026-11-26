@@ -50,12 +50,12 @@ public class NaturalOrderStringComparatorTest {
 		Arrays.sort(
 			array, new NaturalOrderStringComparator(true, caseSensitive));
 
-		Assert.assertEquals(
-			Arrays.toString(sortedArray), array.length, sortedArray.length);
-
 		for (int i = 0; i < array.length; i++) {
 			Assert.assertEquals(array[i], sortedArray[i]);
 		}
+
+		Assert.assertEquals(
+			Arrays.toString(sortedArray), array.length, sortedArray.length);
 
 		Arrays.sort(
 			array, new NaturalOrderStringComparator(false, caseSensitive));

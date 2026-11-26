@@ -149,10 +149,10 @@ public class UnmarkItemsForDeletionMVCActionCommandTest {
 
 		layoutStructure.updateRowColumnsLayoutStructureItem(rowItemId, 1);
 
+		Assert.assertEquals(originalChildrenItemIds[0], childrenItemIds.get(0));
+
 		Assert.assertEquals(
 			childrenItemIds.toString(), 1, childrenItemIds.size());
-
-		Assert.assertEquals(originalChildrenItemIds[0], childrenItemIds.get(0));
 
 		JSONObject unmarkItemsForDeletionJSONObject = ReflectionTestUtil.invoke(
 			_mvcActionCommand, "_unmarkItemsForDeletion",

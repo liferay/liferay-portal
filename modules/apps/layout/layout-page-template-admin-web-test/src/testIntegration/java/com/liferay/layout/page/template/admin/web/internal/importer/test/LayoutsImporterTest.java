@@ -739,9 +739,6 @@ public class LayoutsImporterTest {
 				importedLayoutPageTemplateEntry.getGroupId(),
 				importedLayoutPageTemplateEntry.getPlid());
 
-		Assert.assertEquals(
-			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
-
 		FragmentEntryLink importedFragmentEntryLink = fragmentEntryLinks.get(0);
 
 		JSONObject importedEditableValuesJSONObject =
@@ -760,6 +757,9 @@ public class LayoutsImporterTest {
 					importedLayoutPageTemplateEntry.getPlid(),
 					importedPortletId),
 				role.getRoleId(), ActionKeys.VIEW));
+
+		Assert.assertEquals(
+			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
 	}
 
 	@Test
@@ -801,10 +801,6 @@ public class LayoutsImporterTest {
 				file, LayoutsImportStrategy.DO_NOT_OVERWRITE, 0,
 				_serviceContext2);
 
-		Assert.assertEquals(
-			layoutsImporterResultEntries.toString(), 1,
-			layoutsImporterResultEntries.size());
-
 		LayoutsImporterResultEntry layoutsImporterResultEntry =
 			layoutsImporterResultEntries.get(0);
 
@@ -818,6 +814,10 @@ public class LayoutsImporterTest {
 					" was ignored because it does not exist."
 			},
 			layoutsImporterResultEntry.getWarningMessages());
+
+		Assert.assertEquals(
+			layoutsImporterResultEntries.toString(), 1,
+			layoutsImporterResultEntries.size());
 
 		LayoutPageTemplateEntry curLayoutPageTemplateEntry =
 			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(
@@ -993,9 +993,6 @@ public class LayoutsImporterTest {
 					segmentsExperience.getSegmentsExperienceId(),
 					draftLayout.getPlid());
 
-		Assert.assertEquals(
-			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
-
 		FragmentEntryLink fragmentEntryLink = fragmentEntryLinks.get(0);
 
 		Assert.assertEquals(
@@ -1007,6 +1004,9 @@ public class LayoutsImporterTest {
 			LayoutPageTemplateAdminWebPortletKeys.
 				LAYOUT_PAGE_TEMPLATE_ADMIN_WEB_NONINSTANCEABLE_TEST_PORTLET,
 			jsonObject.getString("portletId"));
+
+		Assert.assertEquals(
+			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
 
 		ServiceContextThreadLocal.pushServiceContext(_serviceContext1);
 
@@ -1565,8 +1565,6 @@ public class LayoutsImporterTest {
 				!StringUtil.equals(
 					infoField.getName(), "externalReferenceCode"));
 
-		Assert.assertEquals(infoFields.toString(), 1, infoFields.size());
-
 		InfoField<?> infoField = infoFields.get(0);
 
 		ContentLayoutTestUtil.addFormToPublishedLayout(
@@ -1577,13 +1575,12 @@ public class LayoutsImporterTest {
 			_layoutLocalService.getLayout(layoutPageTemplateEntry.getPlid()),
 			_layoutStructureProvider, infoField);
 
+		Assert.assertEquals(infoFields.toString(), 1, infoFields.size());
+
 		List<FragmentEntryLink> fragmentEntryLinks =
 			_fragmentEntryLinkLocalService.getFragmentEntryLinksByPlid(
 				layoutPageTemplateEntry.getGroupId(),
 				layoutPageTemplateEntry.getPlid());
-
-		Assert.assertEquals(
-			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
 
 		FragmentEntryLink fragmentEntryLink = fragmentEntryLinks.get(0);
 
@@ -1596,6 +1593,9 @@ public class LayoutsImporterTest {
 					JSONUtil.put("inputFieldId", infoField.getUniqueId())),
 				_jsonFactory.createJSONObject(
 					fragmentEntryLink.getEditableValues())));
+
+		Assert.assertEquals(
+			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
 
 		LayoutPageTemplateStructure layoutPageTemplateStructure =
 			_layoutPageTemplateStructureLocalService.
@@ -1858,9 +1858,6 @@ public class LayoutsImporterTest {
 				layoutPageTemplateEntry.getGroupId(),
 				layoutPageTemplateEntry.getPlid());
 
-		Assert.assertEquals(
-			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
-
 		FragmentEntryLink curFragmentEntryLink = fragmentEntryLinks.get(0);
 
 		Assert.assertTrue(
@@ -1870,6 +1867,9 @@ public class LayoutsImporterTest {
 					fragmentEntryLink.getEditableValues()),
 				_jsonFactory.createJSONObject(
 					curFragmentEntryLink.getEditableValues())));
+
+		Assert.assertEquals(
+			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
 
 		LayoutPageTemplateStructure layoutPageTemplateStructure =
 			_layoutPageTemplateStructureLocalService.
@@ -1914,9 +1914,6 @@ public class LayoutsImporterTest {
 				layoutPageTemplateEntry.getGroupId(),
 				layoutPageTemplateEntry.getPlid());
 
-		Assert.assertEquals(
-			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
-
 		FragmentEntryLink fragmentEntryLink = fragmentEntryLinks.get(0);
 
 		Assert.assertEquals(
@@ -1941,6 +1938,9 @@ public class LayoutsImporterTest {
 				editableValuesJSONObject,
 				_jsonFactory.createJSONObject(
 					fragmentEntryLink.getEditableValues())));
+
+		Assert.assertEquals(
+			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
 	}
 
 	private void _assertLayoutPageTemplateEntry(

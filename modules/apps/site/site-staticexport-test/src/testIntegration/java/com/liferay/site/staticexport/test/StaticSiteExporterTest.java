@@ -789,10 +789,6 @@ public class StaticSiteExporterTest {
 		List<StaticSiteExportEntry> staticSiteExportEntries =
 			staticSiteExport.getStaticSiteExportEntries();
 
-		Assert.assertEquals(
-			staticSiteExportEntries.toString(), 1,
-			staticSiteExportEntries.size());
-
 		LayoutStaticSiteExportEntry layoutStaticSiteExportEntry =
 			(LayoutStaticSiteExportEntry)staticSiteExportEntries.get(0);
 
@@ -807,6 +803,10 @@ public class StaticSiteExporterTest {
 		Assert.assertThat(
 			layoutStaticSiteExportEntry.getHTML(),
 			CoreMatchers.containsString(layout.getName(LocaleUtil.US)));
+
+		Assert.assertEquals(
+			staticSiteExportEntries.toString(), 1,
+			staticSiteExportEntries.size());
 
 		List<StaticSiteExportResource> staticSiteExportResources =
 			staticSiteExport.getStaticSiteExportResources();

@@ -52,14 +52,14 @@ public class IndividualSegmentMembershipChangeMetricUtilTest {
 			individualsMetric.getHistogramBuckets();
 
 		Assert.assertEquals(
-			Arrays.toString(histogramBuckets), 3, histogramBuckets.length);
-
-		Assert.assertEquals(
 			"2026-09-14T00:00:00Z", histogramBuckets[0].getKey());
 		Assert.assertEquals(Double.valueOf(15), histogramBuckets[0].getValue());
 		Assert.assertEquals(
 			"2026-09-16T00:00:00Z", histogramBuckets[2].getKey());
 		Assert.assertEquals(Double.valueOf(13), histogramBuckets[2].getValue());
+
+		Assert.assertEquals(
+			Arrays.toString(histogramBuckets), 3, histogramBuckets.length);
 
 		individualSegmentMembershipChangeMetric =
 			IndividualSegmentMembershipChangeMetricUtil.

@@ -256,8 +256,6 @@ public class CommerceOrderSplitTest {
 
 		List<CPInstance> cpInstances = cpDefinition.getCPInstances();
 
-		Assert.assertEquals(cpInstances.toString(), 1, cpInstances.size());
-
 		CPInstance cpInstance3 = cpInstances.get(0);
 
 		CommercePriceList commercePriceList =
@@ -275,6 +273,8 @@ public class CommerceOrderSplitTest {
 
 		_createAndCheckoutCommerceOrder(
 			_accountEntry, ListUtil.fromArray(cpInstance3), _user);
+
+		Assert.assertEquals(cpInstances.toString(), 1, cpInstances.size());
 
 		List<CommerceOrder> commerceOrders =
 			_commerceOrderLocalService.getCommerceOrders(
@@ -733,9 +733,6 @@ public class CommerceOrderSplitTest {
 				commerceOrderItem.getCommerceOrderItemId(), QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS);
 
-		Assert.assertEquals(
-			commerceOrderItems.toString(), 1, commerceOrderItems.size());
-
 		commerceOrderItem = commerceOrderItems.get(0);
 
 		List<CommerceShipmentItem> commerceShipmentItems =
@@ -750,6 +747,9 @@ public class CommerceOrderSplitTest {
 			commerceShipmentItem.getCommerceShipmentId());
 
 		Assert.assertEquals(trackingURL, commerceShipment.getTrackingURL());
+
+		Assert.assertEquals(
+			commerceOrderItems.toString(), 1, commerceOrderItems.size());
 	}
 
 	private AccountEntry _addAccountEntry() throws Exception {

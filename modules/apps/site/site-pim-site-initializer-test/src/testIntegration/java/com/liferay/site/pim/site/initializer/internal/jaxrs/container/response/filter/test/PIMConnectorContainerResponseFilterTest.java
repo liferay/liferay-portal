@@ -171,8 +171,6 @@ public class PIMConnectorContainerResponseFilterTest {
 
 		JSONArray jsonArray = jsonObject.getJSONArray("items");
 
-		Assert.assertEquals(1, jsonArray.length());
-
 		jsonObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals(
@@ -183,14 +181,16 @@ public class PIMConnectorContainerResponseFilterTest {
 			null, _objectEntryPath + "/pimConnectorToPIMConnectorFieldMappings",
 			Http.Method.GET);
 
-		jsonArray = jsonObject.getJSONArray("items");
+		Assert.assertEquals(1, jsonArray.length());
 
-		Assert.assertEquals(4, jsonArray.length());
+		jsonArray = jsonObject.getJSONArray("items");
 
 		jsonObject = jsonArray.getJSONObject(0);
 
 		Assert.assertFalse(jsonObject.has("lastExecutionStatus"));
 		Assert.assertFalse(jsonObject.has("mappingStatus"));
+
+		Assert.assertEquals(4, jsonArray.length());
 	}
 
 	private ObjectEntry _addPIMConnectorFieldMappingObjectEntry(

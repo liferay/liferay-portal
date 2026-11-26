@@ -44,14 +44,14 @@ public class ClamdAntivirusScannerTest {
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
 			LogEntry logEntry = logEntries.get(0);
 
 			Assert.assertEquals(
 				"Set the ClamAV hostname because a blank hostname connects " +
 					"to the loopback address",
 				logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 
 			logEntries.clear();
 

@@ -168,10 +168,6 @@ public class ObjectDefinitionsActionsDisplayContextTest {
 					"items"));
 		}
 
-		Assert.assertEquals(
-			objectActionCodeEditorElementsItems.toString(), 4,
-			objectActionCodeEditorElementsItems.size());
-
 		List<Map<String, String>> fields =
 			objectActionCodeEditorElementsItems.get("fields");
 
@@ -180,6 +176,10 @@ public class ObjectDefinitionsActionsDisplayContextTest {
 
 		List<Map<String, String>> functions =
 			objectActionCodeEditorElementsItems.get("functions");
+
+		Assert.assertEquals(
+			objectActionCodeEditorElementsItems.toString(), 4,
+			objectActionCodeEditorElementsItems.size());
 
 		ObjectCodeEditorUtil.DDMExpressionFunction[] ddmExpressionFunctions =
 			ObjectCodeEditorUtil.DDMExpressionFunction.values();

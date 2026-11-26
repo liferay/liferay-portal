@@ -212,9 +212,6 @@ public class ElasticsearchSearchEngineAdapterIndexRequestTest {
 		List<AnalyzeIndexResponse.DetailsTokenFilter> detailsTokenFilters =
 			analyzeIndexResponse.getDetailsTokenFilters();
 
-		Assert.assertEquals(
-			detailsTokenFilters.toString(), 1, detailsTokenFilters.size());
-
 		AnalyzeIndexResponse.DetailsTokenFilter detailsTokenFilter =
 			detailsTokenFilters.get(0);
 
@@ -224,6 +221,9 @@ public class ElasticsearchSearchEngineAdapterIndexRequestTest {
 		_assertAnalysisIndexResponseTokens(
 			detailsTokenFilter.getAnalysisIndexResponseTokens(),
 			"THE 2 QUICK BROWN-FOXES JUMPED OVER THE LAZY DOG'S BONE.");
+
+		Assert.assertEquals(
+			detailsTokenFilters.toString(), 1, detailsTokenFilters.size());
 	}
 
 	@Test
@@ -417,8 +417,9 @@ public class ElasticsearchSearchEngineAdapterIndexRequestTest {
 
 		String[] indexNames = getIndexIndexResponse.getIndexNames();
 
-		Assert.assertEquals(Arrays.toString(indexNames), 1, indexNames.length);
 		Assert.assertEquals(_INDEX_NAME, indexNames[0]);
+
+		Assert.assertEquals(Arrays.toString(indexNames), 1, indexNames.length);
 
 		Map<String, String> indexMappings =
 			getIndexIndexResponse.getIndexMappings();

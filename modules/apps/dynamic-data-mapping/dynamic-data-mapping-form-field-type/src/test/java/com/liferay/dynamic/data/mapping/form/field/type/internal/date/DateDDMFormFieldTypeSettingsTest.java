@@ -97,8 +97,6 @@ public class DateDDMFormFieldTypeSettingsTest
 
 		List<DDMFormRule> ddmFormRules = ddmForm.getDDMFormRules();
 
-		Assert.assertEquals(ddmFormRules.toString(), 2, ddmFormRules.size());
-
 		DDMFormRule ddmFormRule0 = ddmFormRules.get(0);
 
 		Assert.assertEquals(
@@ -107,19 +105,18 @@ public class DateDDMFormFieldTypeSettingsTest
 
 		List<String> actions = ddmFormRule0.getActions();
 
-		Assert.assertEquals(actions.toString(), 1, actions.size());
 		Assert.assertEquals(
 			"setValue('required', isRequiredObjectField(getValue(" +
 				"'objectFieldName')))",
 			actions.get(0));
+
+		Assert.assertEquals(actions.toString(), 1, actions.size());
 
 		DDMFormRule ddmFormRule1 = ddmFormRules.get(1);
 
 		Assert.assertEquals("TRUE", ddmFormRule1.getCondition());
 
 		actions = ddmFormRule1.getActions();
-
-		Assert.assertEquals(actions.toString(), 3, actions.size());
 
 		Assert.assertEquals(
 			"setEnabled('required', not(hasObjectField(" +
@@ -129,6 +126,10 @@ public class DateDDMFormFieldTypeSettingsTest
 		Assert.assertEquals(
 			"setVisible('requiredErrorMessage', getValue('required'))",
 			actions.get(2));
+
+		Assert.assertEquals(actions.toString(), 3, actions.size());
+
+		Assert.assertEquals(ddmFormRules.toString(), 2, ddmFormRules.size());
 	}
 
 	@Test

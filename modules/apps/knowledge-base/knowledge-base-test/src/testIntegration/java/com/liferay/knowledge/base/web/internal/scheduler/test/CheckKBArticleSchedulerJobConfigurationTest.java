@@ -392,10 +392,6 @@ public class CheckKBArticleSchedulerJobConfigurationTest {
 			UserNotificationEventTestUtil.getUserNotificationEvents(
 				user.getUserId());
 
-		Assert.assertEquals(
-			userNotificationEvents.toString(), 1,
-			userNotificationEvents.size());
-
 		UserNotificationEvent userNotificationEvent =
 			userNotificationEvents.get(0);
 
@@ -411,6 +407,10 @@ public class CheckKBArticleSchedulerJobConfigurationTest {
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		Assert.assertEquals(title, userNotificationFeedEntry.getTitle());
+
+		Assert.assertEquals(
+			userNotificationEvents.toString(), 1,
+			userNotificationEvents.size());
 	}
 
 	private int _getExpiredKBArticlesCount(List<KBArticle> kbArticles)
@@ -539,14 +539,14 @@ public class CheckKBArticleSchedulerJobConfigurationTest {
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
 			LogEntry logEntry = logEntries.get(0);
 
 			Assert.assertEquals(
 				"Unable to expire knowledge base article " +
 					failingKBArticle.getKbArticleId(),
 				logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 		finally {
 			serviceRegistration.unregister();

@@ -782,14 +782,14 @@ public class LiferayCommercePIMConnectorTest {
 
 		JSONArray jsonArray = jsonObject.getJSONArray("log");
 
-		Assert.assertEquals(jsonArray.toString(), 2, jsonArray.length());
-
 		JSONObject logJSONObject = jsonArray.getJSONObject(1);
 
 		JSONObject responseJSONObject = logJSONObject.getJSONObject("response");
 
 		Assert.assertEquals(
 			"<html>Login</html>", responseJSONObject.getString("body"));
+
+		Assert.assertEquals(jsonArray.toString(), 2, jsonArray.length());
 
 		_mockHttp(Collections.emptyMap());
 
@@ -1067,13 +1067,11 @@ public class LiferayCommercePIMConnectorTest {
 
 		JSONArray jsonArray = jsonObject.getJSONArray("productOptions");
 
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
-
 		JSONObject productOptionJSONObject = jsonArray.getJSONObject(0);
 
-		jsonArray = productOptionJSONObject.getJSONArray("productOptionValues");
-
 		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
+
+		jsonArray = productOptionJSONObject.getJSONArray("productOptionValues");
 
 		JSONObject productOptionValueJSONObject = jsonArray.getJSONObject(0);
 
@@ -1085,16 +1083,18 @@ public class LiferayCommercePIMConnectorTest {
 
 		Assert.assertEquals("Extra Large", nameJSONObject.getString("en_US"));
 
+		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
+
 		JSONObject skuJSONObject = _getSkuJSONObject(0, jsonObject);
 
 		jsonArray = skuJSONObject.getJSONArray("skuOptions");
-
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 
 		JSONObject skuOptionJSONObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals(
 			"extraLarge", skuOptionJSONObject.getString("value"));
+
+		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 	}
 
 	private void _testExecuteWithPicklistProductSpecification()
@@ -1158,13 +1158,13 @@ public class LiferayCommercePIMConnectorTest {
 
 		JSONArray jsonArray = jsonObject.getJSONArray("productSpecifications");
 
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
-
 		jsonObject = jsonArray.getJSONObject(0);
 
 		JSONObject valueJSONObject = jsonObject.getJSONObject("value");
 
 		Assert.assertEquals("Small", valueJSONObject.getString("en_US"));
+
+		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 	}
 
 	private void _testExecuteWithProductOptions() throws Exception {
@@ -1190,8 +1190,6 @@ public class LiferayCommercePIMConnectorTest {
 
 		JSONArray jsonArray = jsonObject.getJSONArray("productOptions");
 
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
-
 		JSONObject productOptionJSONObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals(
@@ -1208,9 +1206,9 @@ public class LiferayCommercePIMConnectorTest {
 
 		Assert.assertEquals("Color", nameJSONObject.getString("en_US"));
 
-		jsonArray = productOptionJSONObject.getJSONArray("productOptionValues");
+		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 
-		Assert.assertEquals(jsonArray.toString(), 2, jsonArray.length());
+		jsonArray = productOptionJSONObject.getJSONArray("productOptionValues");
 
 		JSONObject productOptionValueJSONObject = jsonArray.getJSONObject(0);
 
@@ -1223,18 +1221,20 @@ public class LiferayCommercePIMConnectorTest {
 		Assert.assertEquals(
 			"blue", productOptionValueJSONObject.getString("key"));
 
+		Assert.assertEquals(jsonArray.toString(), 2, jsonArray.length());
+
 		jsonArray = _getSkuJSONObject(
 			0, jsonObject
 		).getJSONArray(
 			"skuOptions"
 		);
 
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
-
 		JSONObject skuOptionJSONObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals("color", skuOptionJSONObject.getString("key"));
 		Assert.assertEquals("red", skuOptionJSONObject.getString("value"));
+
+		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 	}
 
 	private void _testExecuteWithProductSpecifications() throws Exception {
@@ -1261,8 +1261,6 @@ public class LiferayCommercePIMConnectorTest {
 
 		JSONArray jsonArray = jsonObject.getJSONArray("productSpecifications");
 
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
-
 		JSONObject productSpecificationJSONObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals(
@@ -1275,6 +1273,8 @@ public class LiferayCommercePIMConnectorTest {
 			productSpecificationJSONObject.getJSONObject("label");
 
 		Assert.assertEquals("Color", labelJSONObject.getString("en_US"));
+
+		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 	}
 
 	private void _testExecuteWithTrailingSlashURL() throws Exception {

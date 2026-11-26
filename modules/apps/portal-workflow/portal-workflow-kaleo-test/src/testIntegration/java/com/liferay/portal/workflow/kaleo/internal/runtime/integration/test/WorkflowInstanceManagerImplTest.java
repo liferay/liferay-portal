@@ -100,9 +100,6 @@ public class WorkflowInstanceManagerImplTest
 				BlogsEntry.class.getName(), blogsEntry.getEntryId(), true,
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
-		Assert.assertEquals(
-			workflowInstances.toString(), 1, workflowInstances.size());
-
 		WorkflowInstance workflowInstance = workflowInstances.get(0);
 
 		Assert.assertEquals(
@@ -115,6 +112,9 @@ public class WorkflowInstanceManagerImplTest
 						add(WorkflowLog.INSTANCE_FAIL);
 					}
 				}));
+
+		Assert.assertEquals(
+			workflowInstances.toString(), 1, workflowInstances.size());
 
 		workflowDefinitionLinkLocalService.updateWorkflowDefinitionLink(
 			TestPropsValues.getUserId(), TestPropsValues.getCompanyId(), 0,
@@ -396,14 +396,14 @@ public class WorkflowInstanceManagerImplTest
 			List<WorkflowInstance> workflowInstances =
 				workflowModelSearchResult.getWorkflowModels();
 
-			Assert.assertEquals(
-				workflowInstances.toString(), 1, workflowInstances.size());
-
 			WorkflowInstance workflowInstance = workflowInstances.get(0);
 
 			workflowInstanceManager.updateActive(
 				TestPropsValues.getUserId(), TestPropsValues.getCompanyId(),
 				workflowInstance.getWorkflowInstanceId(), false);
+
+			Assert.assertEquals(
+				workflowInstances.toString(), 1, workflowInstances.size());
 
 			workflowModelSearchResult =
 				workflowInstanceManager.searchWorkflowInstances(

@@ -133,8 +133,9 @@ public class BaseModelHintsImplTest {
 		Map<String, String> defaultHints =
 			_testBaseModelHintsImpl.getDefaultHints(_MODEL);
 
-		Assert.assertEquals(defaultHints.toString(), 1, defaultHints.size());
 		Assert.assertEquals("210", defaultHints.get("display-width"));
+
+		Assert.assertEquals(defaultHints.toString(), 1, defaultHints.size());
 	}
 
 	@Test
@@ -176,9 +177,9 @@ public class BaseModelHintsImplTest {
 	public void testGetModels() {
 		List<String> models = _testBaseModelHintsImpl.getModels();
 
-		Assert.assertEquals(models.toString(), 1, models.size());
-
 		Assert.assertEquals(_MODEL, models.get(0));
+
+		Assert.assertEquals(models.toString(), 1, models.size());
 	}
 
 	@Test
@@ -202,9 +203,6 @@ public class BaseModelHintsImplTest {
 		List<Tuple> sanitizeTuples = _testBaseModelHintsImpl.getSanitizeTuples(
 			_MODEL);
 
-		Assert.assertEquals(
-			sanitizeTuples.toString(), 2, sanitizeTuples.size());
-
 		Tuple sanitizeFieldTuple = sanitizeTuples.get(0);
 
 		Assert.assertEquals("sanitizeField", sanitizeFieldTuple.getObject(0));
@@ -216,6 +214,9 @@ public class BaseModelHintsImplTest {
 		Assert.assertEquals("combinedField", combinedFieldTuple.getObject(0));
 		Assert.assertEquals("text/plain", combinedFieldTuple.getObject(1));
 		Assert.assertEquals("ALL", combinedFieldTuple.getObject(2));
+
+		Assert.assertEquals(
+			sanitizeTuples.toString(), 2, sanitizeTuples.size());
 	}
 
 	@Test
@@ -246,8 +247,6 @@ public class BaseModelHintsImplTest {
 		validators = _testBaseModelHintsImpl.getValidators(
 			_MODEL, "validatorField");
 
-		Assert.assertEquals(validators.toString(), 2, validators.size());
-
 		Tuple emailValidator = validators.get(0);
 
 		Assert.assertEquals("validatorField", emailValidator.getObject(0));
@@ -258,15 +257,17 @@ public class BaseModelHintsImplTest {
 		Assert.assertEquals("validatorField", requiredValidator.getObject(0));
 		Assert.assertEquals("required", requiredValidator.getObject(1));
 
+		Assert.assertEquals(validators.toString(), 2, validators.size());
+
 		validators = _testBaseModelHintsImpl.getValidators(
 			_MODEL, "combinedField");
-
-		Assert.assertEquals(validators.toString(), 1, validators.size());
 
 		requiredValidator = validators.get(0);
 
 		Assert.assertEquals("combinedField", requiredValidator.getObject(0));
 		Assert.assertEquals("required", requiredValidator.getObject(1));
+
+		Assert.assertEquals(validators.toString(), 1, validators.size());
 	}
 
 	@Test

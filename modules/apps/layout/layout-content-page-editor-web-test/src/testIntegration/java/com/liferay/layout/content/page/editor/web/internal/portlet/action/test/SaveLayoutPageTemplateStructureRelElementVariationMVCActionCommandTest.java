@@ -98,13 +98,13 @@ public class
 					getLayoutPageTemplateStructureRelElementVariations(
 						layout.getPlid());
 
-		Assert.assertEquals(
-			layoutPageTemplateStructureRelElementVariations.toString(), 1,
-			layoutPageTemplateStructureRelElementVariations.size());
-
 		LayoutPageTemplateStructureRelElementVariation
 			layoutPageTemplateStructureRelElementVariation =
 				layoutPageTemplateStructureRelElementVariations.get(0);
+
+		Assert.assertEquals(
+			layoutPageTemplateStructureRelElementVariations.toString(), 1,
+			layoutPageTemplateStructureRelElementVariations.size());
 
 		_assertAudienceEntryERCs(
 			Arrays.asList(audienceEntryERC1, audienceEntryERC2),
@@ -160,12 +160,12 @@ public class
 				getLayoutPageTemplateStructureRelElementVariations(
 					layout.getPlid());
 
+		layoutPageTemplateStructureRelElementVariation =
+			layoutPageTemplateStructureRelElementVariations.get(0);
+
 		Assert.assertEquals(
 			layoutPageTemplateStructureRelElementVariations.toString(), 1,
 			layoutPageTemplateStructureRelElementVariations.size());
-
-		layoutPageTemplateStructureRelElementVariation =
-			layoutPageTemplateStructureRelElementVariations.get(0);
 
 		_assertAudienceEntryERCs(
 			Collections.singletonList(updatedAudienceEntryERC),

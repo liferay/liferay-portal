@@ -310,9 +310,9 @@ public class
 		List<FileEntry> fileEntries = _dlAppService.getFileEntries(
 			_group.getGroupId(), folder.getFolderId());
 
-		Assert.assertEquals(fileEntries.toString(), 1, fileEntries.size());
-
 		FileEntry fileEntry2 = fileEntries.get(0);
+
+		Assert.assertEquals(fileEntries.toString(), 1, fileEntries.size());
 
 		String className = DLFileEntryConstants.getClassName();
 
@@ -364,9 +364,9 @@ public class
 		List<FileEntry> fileEntries = _dlAppService.getFileEntries(
 			_group.getGroupId(), folder.getFolderId());
 
-		Assert.assertEquals(fileEntries.toString(), 1, fileEntries.size());
-
 		FileEntry fileEntry = fileEntries.get(0);
+
+		Assert.assertEquals(fileEntries.toString(), 1, fileEntries.size());
 
 		String className = DLFileEntryConstants.getClassName();
 

@@ -139,9 +139,9 @@ public class DataCleanupUtilTest {
 
 		List<DataCleanup> dataCleanups = dataCleanupsSupplier.get();
 
-		Assert.assertEquals(dataCleanups.toString(), 1, dataCleanups.size());
-
 		Assert.assertEquals(dataCleanup, dataCleanups.get(0));
+
+		Assert.assertEquals(dataCleanups.toString(), 1, dataCleanups.size());
 
 		DataCleanupUtil.unregisterDataCleanup(dataCleanup);
 

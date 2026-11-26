@@ -101,10 +101,6 @@ public class CommerceDeliverySubscriptionsTest {
 					_user.getUserId(), QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 					null);
 
-		Assert.assertEquals(
-			commerceSubscriptionEntries.toString(), 1,
-			commerceSubscriptionEntries.size());
-
 		CommerceSubscriptionEntry commerceSubscriptionEntry =
 			commerceSubscriptionEntries.get(0);
 
@@ -175,6 +171,10 @@ public class CommerceDeliverySubscriptionsTest {
 		Assert.assertEquals(
 			CommerceSubscriptionEntryConstants.SUBSCRIPTION_STATUS_CANCELLED,
 			commerceSubscriptionEntry.getDeliverySubscriptionStatus());
+
+		Assert.assertEquals(
+			commerceSubscriptionEntries.toString(), 1,
+			commerceSubscriptionEntries.size());
 	}
 
 	@Test
@@ -198,10 +198,6 @@ public class CommerceDeliverySubscriptionsTest {
 					_user.getUserId(), QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 					null);
 
-		Assert.assertEquals(
-			commerceSubscriptionEntries.toString(), 1,
-			commerceSubscriptionEntries.size());
-
 		CommerceSubscriptionEntry commerceSubscriptionEntry =
 			commerceSubscriptionEntries.get(0);
 
@@ -210,6 +206,10 @@ public class CommerceDeliverySubscriptionsTest {
 				commerceSubscriptionEntry.getCommerceSubscriptionEntryId());
 
 		Assert.assertTrue(activateRecurringDelivery);
+
+		Assert.assertEquals(
+			commerceSubscriptionEntries.toString(), 1,
+			commerceSubscriptionEntries.size());
 
 		// Set subscription entry to be renewable
 

@@ -132,10 +132,6 @@ public class MentionsUserNotificationHandlerTest {
 			UserNotificationEventTestUtil.getUserNotificationEvents(
 				user.getUserId());
 
-		Assert.assertEquals(
-			userNotificationEvents.toString(), 1,
-			userNotificationEvents.size());
-
 		UserNotificationEvent userNotificationEvent =
 			userNotificationEvents.get(0);
 
@@ -144,6 +140,10 @@ public class MentionsUserNotificationHandlerTest {
 
 		Assert.assertFalse(payloadJSONObject.has("discussionClassName"));
 		Assert.assertFalse(payloadJSONObject.has("discussionClassPK"));
+
+		Assert.assertEquals(
+			userNotificationEvents.toString(), 1,
+			userNotificationEvents.size());
 
 		UserTestUtil.setUser(user);
 

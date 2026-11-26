@@ -88,8 +88,6 @@ public class SolrIndexSearcherLogExceptionsOnlyTest
 	private void _assertLogCapture(LogCapture logCapture) {
 		List<LogEntry> logEntries = logCapture.getLogEntries();
 
-		Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
 		LogEntry logEntry = logEntries.get(0);
 
 		Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
@@ -100,6 +98,8 @@ public class SolrIndexSearcherLogExceptionsOnlyTest
 			HttpSolrClient.RemoteSolrException.class, throwable.getClass());
 
 		String message = logEntry.getMessage();
+
+		Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 
 		String expectedPrefix = "Error from server at";
 

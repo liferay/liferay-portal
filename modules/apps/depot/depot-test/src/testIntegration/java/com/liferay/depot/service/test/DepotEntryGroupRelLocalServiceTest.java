@@ -479,9 +479,6 @@ public class DepotEntryGroupRelLocalServiceTest {
 			_depotEntryGroupRelLocalService.getDepotEntryGroupRels(
 				_group1.getGroupId(), DepotConstants.TYPE_ASSET_LIBRARY, 0, 20);
 
-		Assert.assertEquals(
-			depotEntryGroupRels1.toString(), 1, depotEntryGroupRels1.size());
-
 		DepotEntryGroupRel depotEntryGroupRel1 = depotEntryGroupRels1.get(0);
 
 		Assert.assertEquals(
@@ -490,12 +487,12 @@ public class DepotEntryGroupRelLocalServiceTest {
 		Assert.assertEquals(
 			_group1.getGroupId(), depotEntryGroupRel1.getToGroupId());
 
+		Assert.assertEquals(
+			depotEntryGroupRels1.toString(), 1, depotEntryGroupRels1.size());
+
 		List<DepotEntryGroupRel> depotEntryGroupRels2 =
 			_depotEntryGroupRelLocalService.getDepotEntryGroupRels(
 				_group1.getGroupId(), DepotConstants.TYPE_SPACE, 0, 20);
-
-		Assert.assertEquals(
-			depotEntryGroupRels2.toString(), 1, depotEntryGroupRels2.size());
 
 		DepotEntryGroupRel depotEntryGroupRel2 = depotEntryGroupRels2.get(0);
 
@@ -504,6 +501,9 @@ public class DepotEntryGroupRelLocalServiceTest {
 			depotEntryGroupRel2.getDepotEntryId());
 		Assert.assertEquals(
 			_group1.getGroupId(), depotEntryGroupRel2.getToGroupId());
+
+		Assert.assertEquals(
+			depotEntryGroupRels2.toString(), 1, depotEntryGroupRels2.size());
 
 		Set<DepotEntryGroupRel> expectedDepotEntryGroupRels = new HashSet<>();
 
@@ -561,10 +561,11 @@ public class DepotEntryGroupRelLocalServiceTest {
 				_group1.getGroupId(), 0, searchableDepotEntryGroupRelsCount);
 
 		Assert.assertEquals(
+			depotEntryGroupRel, searchableDepotEntryGroupRels.get(0));
+
+		Assert.assertEquals(
 			searchableDepotEntryGroupRels.toString(), 1,
 			searchableDepotEntryGroupRels.size());
-		Assert.assertEquals(
-			depotEntryGroupRel, searchableDepotEntryGroupRels.get(0));
 	}
 
 	@Test

@@ -54,9 +54,6 @@ public class AccountDTOConverterTest {
 
 		CalculatedField[] calculatedFields = account.getCalculatedFields();
 
-		Assert.assertEquals(
-			Arrays.toString(calculatedFields), 1, calculatedFields.length);
-
 		CalculatedField calculatedField = calculatedFields[0];
 
 		Assert.assertEquals(
@@ -69,6 +66,9 @@ public class AccountDTOConverterTest {
 			calculatedField.getNamespace());
 		Assert.assertEquals(
 			engineClientCalculatedField.getValue(), calculatedField.getValue());
+
+		Assert.assertEquals(
+			Arrays.toString(calculatedFields), 1, calculatedFields.length);
 
 		Assert.assertEquals(firstActivityDate, account.getFirstActivityDate());
 		Assert.assertEquals(id, account.getId());

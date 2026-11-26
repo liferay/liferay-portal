@@ -68,9 +68,9 @@ public class CalendarResourceTest extends BaseCalendarResourceTestCase {
 
 		List<Calendar> calendars = (List<Calendar>)calendarsPage.getItems();
 
-		Assert.assertEquals(calendars.toString(), 1, calendars.size());
-
 		assertEquals(_getDefaultCalendar(), calendars.get(0));
+
+		Assert.assertEquals(calendars.toString(), 1, calendars.size());
 
 		_registerCustomCalendar();
 

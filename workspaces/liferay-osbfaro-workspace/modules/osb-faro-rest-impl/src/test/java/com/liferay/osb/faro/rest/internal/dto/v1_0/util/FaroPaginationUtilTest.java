@@ -72,21 +72,21 @@ public class FaroPaginationUtilTest {
 		List<OrderByField> orderByFields = FaroPaginationUtil.toOrderByFields(
 			sorts);
 
-		Assert.assertEquals(orderByFields.toString(), 2, orderByFields.size());
-
 		_assertOrderByField(
 			fieldName1, OrderByField.OrderBy.desc, orderByFields.get(0), false);
 		_assertOrderByField(
 			fieldName2, OrderByField.OrderBy.asc, orderByFields.get(1), false);
 
-		orderByFields = FaroPaginationUtil.toOrderByFields(sorts, true);
-
 		Assert.assertEquals(orderByFields.toString(), 2, orderByFields.size());
+
+		orderByFields = FaroPaginationUtil.toOrderByFields(sorts, true);
 
 		_assertOrderByField(
 			fieldName1, OrderByField.OrderBy.desc, orderByFields.get(0), true);
 		_assertOrderByField(
 			fieldName2, OrderByField.OrderBy.asc, orderByFields.get(1), true);
+
+		Assert.assertEquals(orderByFields.toString(), 2, orderByFields.size());
 	}
 
 	@Test

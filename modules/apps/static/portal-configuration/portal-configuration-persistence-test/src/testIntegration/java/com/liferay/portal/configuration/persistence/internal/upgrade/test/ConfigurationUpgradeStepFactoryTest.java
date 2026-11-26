@@ -184,12 +184,12 @@ public class ConfigurationUpgradeStepFactoryTest {
 				"should exist"),
 			configurations);
 
-		Assert.assertEquals(
-			configurations.toString(), 1, configurations.length);
-
 		Configuration configuration = configurations[0];
 
 		String existentPid = configuration.getPid();
+
+		Assert.assertEquals(
+			configurations.toString(), 1, configurations.length);
 
 		String nonexistentPid = null;
 

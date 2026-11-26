@@ -66,15 +66,17 @@ public class X509SupportTest {
 		List<String> commonNames = X509Support.getCommonNames(
 			new X500Principal("CN=leaf,CN=root,O=Liferay"));
 
-		Assert.assertEquals(commonNames.toString(), 2, commonNames.size());
 		Assert.assertEquals("leaf", commonNames.get(0));
 		Assert.assertEquals("root", commonNames.get(1));
+
+		Assert.assertEquals(commonNames.toString(), 2, commonNames.size());
 
 		commonNames = X509Support.getCommonNames(
 			new X500Principal("C=US+CN=leaf"));
 
-		Assert.assertEquals(commonNames.toString(), 1, commonNames.size());
 		Assert.assertEquals("leaf", commonNames.get(0));
+
+		Assert.assertEquals(commonNames.toString(), 1, commonNames.size());
 	}
 
 	@Test

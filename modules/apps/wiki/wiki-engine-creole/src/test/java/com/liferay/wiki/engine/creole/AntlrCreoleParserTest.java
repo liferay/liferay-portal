@@ -213,8 +213,6 @@ public class AntlrCreoleParserTest {
 
 		List<ASTNode> astNodes = paragraphNode.getChildASTNodes();
 
-		Assert.assertEquals(astNodes.toString(), 10, astNodes.size());
-
 		for (int i = 0; i < astNodes.size(); i++) {
 			ASTNode astNode = astNodes.get(i);
 
@@ -231,6 +229,8 @@ public class AntlrCreoleParserTest {
 			Assert.assertEquals(
 				"Simple P" + i, unformattedTextNode.getContent());
 		}
+
+		Assert.assertEquals(astNodes.toString(), 10, astNodes.size());
 	}
 
 	@Test
@@ -332,7 +332,6 @@ public class AntlrCreoleParserTest {
 		CollectionNode collectionNode = imageNode.getAltNode();
 
 		Assert.assertNotNull(collectionNode);
-		Assert.assertEquals(1, collectionNode.size());
 
 		List<ASTNode> astNodes = collectionNode.getASTNodes();
 
@@ -344,6 +343,8 @@ public class AntlrCreoleParserTest {
 
 		Assert.assertEquals(
 			"alternative text", unformattedTextNode.getContent());
+
+		Assert.assertEquals(1, collectionNode.size());
 	}
 
 	@Test
@@ -388,7 +389,6 @@ public class AntlrCreoleParserTest {
 		CollectionNode collectionNode = linkNode.getAltCollectionNode();
 
 		Assert.assertNotNull(collectionNode);
-		Assert.assertEquals(1, collectionNode.size());
 
 		List<ASTNode> astNodes = collectionNode.getASTNodes();
 
@@ -402,6 +402,8 @@ public class AntlrCreoleParserTest {
 
 		Assert.assertEquals(
 			"alternative text", unformattedTextNode.getContent());
+
+		Assert.assertEquals(1, collectionNode.size());
 	}
 
 	@Test
@@ -450,12 +452,13 @@ public class AntlrCreoleParserTest {
 			CollectionNode collectionNode = linkNode.getAltCollectionNode();
 
 			Assert.assertNotNull(collectionNode);
-			Assert.assertEquals(1, collectionNode.size());
 
 			List<ASTNode> collectionNodeASTNodes = collectionNode.getASTNodes();
 
 			UnformattedTextNode unformattedTextNode =
 				(UnformattedTextNode)collectionNodeASTNodes.get(0);
+
+			Assert.assertEquals(1, collectionNode.size());
 
 			collectionNode =
 				(CollectionNode)unformattedTextNode.getChildASTNode(0);
@@ -639,8 +642,9 @@ public class AntlrCreoleParserTest {
 		CollectionNode collectionNode =
 			(CollectionNode)lineNode.getChildASTNode(1);
 
-		Assert.assertEquals(1, collectionNode.size());
 		Assert.assertTrue(collectionNode.get(0) instanceof ForcedEndOfLineNode);
+
+		Assert.assertEquals(1, collectionNode.size());
 
 		collectionNode = (CollectionNode)lineNode.getChildASTNode(2);
 
@@ -665,13 +669,11 @@ public class AntlrCreoleParserTest {
 
 		List<ASTNode> astNodes = wikiPageNode.getChildASTNodes();
 
-		Assert.assertEquals(astNodes.toString(), 1, astNodes.size());
-
 		ParagraphNode paragraphNode = (ParagraphNode)astNodes.get(0);
 
-		astNodes = paragraphNode.getChildASTNodes();
-
 		Assert.assertEquals(astNodes.toString(), 1, astNodes.size());
+
+		astNodes = paragraphNode.getChildASTNodes();
 
 		LineNode lineNode = (LineNode)paragraphNode.getChildASTNode(0);
 
@@ -698,6 +700,8 @@ public class AntlrCreoleParserTest {
 		unformattedTextNode = (UnformattedTextNode)collectionNode.get(0);
 
 		Assert.assertEquals("italic", unformattedTextNode.getContent());
+
+		Assert.assertEquals(astNodes.toString(), 1, astNodes.size());
 	}
 
 	@Test
@@ -713,8 +717,6 @@ public class AntlrCreoleParserTest {
 
 		CollectionNode collectionNode =
 			(CollectionNode)tableNode.getChildASTNode(0);
-
-		Assert.assertEquals(4, collectionNode.size());
 
 		for (int i = 0; i < 4; ++i) {
 			TableHeaderNode tableHeaderNode =
@@ -735,12 +737,12 @@ public class AntlrCreoleParserTest {
 				"H" + (i + 1), unformattedTextNode.getContent());
 		}
 
+		Assert.assertEquals(4, collectionNode.size());
+
 		int count = 1;
 
 		for (int row = 1; row < 4; ++row) {
 			collectionNode = (CollectionNode)tableNode.getChildASTNode(row);
-
-			Assert.assertEquals(4, collectionNode.size());
 
 			for (int column = 0; column < 4; ++column) {
 				TableDataNode tableDataNode = (TableDataNode)collectionNode.get(
@@ -761,6 +763,8 @@ public class AntlrCreoleParserTest {
 				Assert.assertEquals(
 					"C" + count++, unformattedTextNode.getContent());
 			}
+
+			Assert.assertEquals(4, collectionNode.size());
 		}
 	}
 
@@ -778,8 +782,6 @@ public class AntlrCreoleParserTest {
 		CollectionNode collectionNode =
 			(CollectionNode)tableNode.getChildASTNode(0);
 
-		Assert.assertEquals(1, collectionNode.size());
-
 		TableHeaderNode tableHeaderNode = (TableHeaderNode)collectionNode.get(
 			0);
 
@@ -796,11 +798,11 @@ public class AntlrCreoleParserTest {
 
 		Assert.assertEquals("H1", unformattedTextNode.getContent());
 
+		Assert.assertEquals(1, collectionNode.size());
+
 		List<ASTNode> astNodes = tableNode.getChildASTNodes();
 
 		collectionNode = (CollectionNode)astNodes.get(1);
-
-		Assert.assertEquals(1, collectionNode.size());
 
 		TableDataNode tableDataNode = (TableDataNode)collectionNode.get(0);
 
@@ -816,6 +818,8 @@ public class AntlrCreoleParserTest {
 			(UnformattedTextNode)unformattedTextNode.getChildASTNode(0);
 
 		Assert.assertEquals("C1.1", unformattedTextNode.getContent());
+
+		Assert.assertEquals(1, collectionNode.size());
 	}
 
 	@Test

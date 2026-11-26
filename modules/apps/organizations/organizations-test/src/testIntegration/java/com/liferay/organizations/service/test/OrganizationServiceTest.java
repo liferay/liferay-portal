@@ -319,11 +319,11 @@ public class OrganizationServiceTest {
 			_organizationService.getGtOrganizations(
 				0, TestPropsValues.getCompanyId(), parentOrganizationId, size);
 
-		Assert.assertEquals(
-			organizations.toString(), size, organizations.size());
-
 		Organization lastOrganization = organizations.get(
 			organizations.size() - 1);
+
+		Assert.assertEquals(
+			organizations.toString(), size, organizations.size());
 
 		organizations = _organizationService.getGtOrganizations(
 			lastOrganization.getOrganizationId(),

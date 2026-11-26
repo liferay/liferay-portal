@@ -104,12 +104,12 @@ public class LocaleUtilTest {
 
 			LocaleUtil.fromLanguageId("en");
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
 			LogEntry logEntry = logEntries.get(0);
 
 			Assert.assertEquals(
 				"en is not a valid language id", logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 
 			logEntries.clear();
 

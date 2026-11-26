@@ -102,13 +102,13 @@ public class OpenSearchSearchEngineAdapterLoggingTest
 	private void _assertLogCapture(LogCapture logCapture) {
 		List<LogEntry> logEntries = logCapture.getLogEntries();
 
-		Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
 		LogEntry logEntry = logEntries.get(0);
 
 		Assert.assertEquals(LoggerTestUtil.DEBUG, logEntry.getPriority());
 
 		String message = logEntry.getMessage();
+
+		Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 
 		String expectedMessage = "The search engine processed";
 

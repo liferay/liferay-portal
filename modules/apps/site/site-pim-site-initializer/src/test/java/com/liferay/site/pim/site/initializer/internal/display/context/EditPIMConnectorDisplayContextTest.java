@@ -209,10 +209,6 @@ public class EditPIMConnectorDisplayContextTest {
 		JSONArray pimConnectorsJSONArray = (JSONArray)reactData.get(
 			"pimConnectors");
 
-		Assert.assertEquals(
-			pimConnectorsJSONArray.toString(), 1,
-			pimConnectorsJSONArray.length());
-
 		JSONObject pimConnectorJSONObject =
 			pimConnectorsJSONArray.getJSONObject(0);
 
@@ -220,6 +216,10 @@ public class EditPIMConnectorDisplayContextTest {
 			"liferay-commerce", pimConnectorJSONObject.getString("key"));
 		Assert.assertEquals(
 			"Liferay Commerce", pimConnectorJSONObject.getString("name"));
+
+		Assert.assertEquals(
+			pimConnectorsJSONArray.toString(), 1,
+			pimConnectorsJSONArray.length());
 
 		ObjectEntry objectEntry = Mockito.mock(ObjectEntry.class);
 
@@ -494,9 +494,6 @@ public class EditPIMConnectorDisplayContextTest {
 			JSONArray fieldsJSONArray = configurationJSONObject.getJSONArray(
 				"fields");
 
-			Assert.assertEquals(
-				fieldsJSONArray.toString(), 4, fieldsJSONArray.length());
-
 			JSONObject fieldJSONObject = fieldsJSONArray.getJSONObject(2);
 
 			Assert.assertEquals(
@@ -511,6 +508,9 @@ public class EditPIMConnectorDisplayContextTest {
 			fieldJSONObject = fieldsJSONArray.getJSONObject(3);
 
 			Assert.assertEquals("url", fieldJSONObject.getString("name"));
+
+			Assert.assertEquals(
+				fieldsJSONArray.toString(), 4, fieldsJSONArray.length());
 
 			JSONObject configurationValuesJSONObject =
 				(JSONObject)reactData.get("configuration");

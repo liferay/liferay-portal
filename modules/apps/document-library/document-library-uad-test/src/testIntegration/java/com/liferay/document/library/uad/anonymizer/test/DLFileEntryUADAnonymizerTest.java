@@ -128,16 +128,16 @@ public class DLFileEntryUADAnonymizerTest
 			List<AssetLink> assetLinks = _assetLinkLocalService.getDirectLinks(
 				mbMessageAssetEntry.getEntryId());
 
-			Assert.assertEquals(
-				"There should be an asset link for the newly created " +
-					"MBMessage.",
-				1, assetLinks.size());
-
 			AssetLink assetLink = assetLinks.get(0);
 
 			Assert.assertEquals(
 				"The AssetLink should be associated with the DLFileEntry",
 				assetLink.getEntryId2(), dlFileEntryAssetEntry.getEntryId());
+
+			Assert.assertEquals(
+				"There should be an asset link for the newly created " +
+					"MBMessage.",
+				1, assetLinks.size());
 
 			_uadAnonymizer.delete(dlFileEntry);
 

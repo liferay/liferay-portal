@@ -119,7 +119,6 @@ public class CategorizationSiteSettingsConfigurationScreenWrapperTest {
 		Dictionary<String, Object> properties =
 			configurationScreen.exportProperties(sourceGroup.getGroupId());
 
-		Assert.assertEquals(properties.toString(), 2, properties.size());
 		Assert.assertEquals(
 			SetUtil.fromArray(
 				HashMapBuilder.<String, Object>put(
@@ -139,6 +138,8 @@ public class CategorizationSiteSettingsConfigurationScreenWrapperTest {
 			SetUtil.fromArray(sourceAssetTagNames),
 			SetUtil.fromCollection(
 				(List<String>)properties.get("assetTagNames")));
+
+		Assert.assertEquals(properties.toString(), 2, properties.size());
 
 		Group targetGroup = GroupTestUtil.addGroup();
 

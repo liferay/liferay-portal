@@ -128,12 +128,12 @@ public class InterestResourceTest extends BaseInterestResourceTestCase {
 
 		List<OrderByField> orderByFields = (List<OrderByField>)objects[9];
 
-		Assert.assertEquals(orderByFields.toString(), 1, orderByFields.size());
-
 		OrderByField orderByField = orderByFields.get(0);
 
 		Assert.assertEquals(expectedFieldName, orderByField.getFieldName());
 		Assert.assertEquals(expectedOrderBy, orderByField.getOrderBy());
+
+		Assert.assertEquals(orderByFields.toString(), 1, orderByFields.size());
 	}
 
 	private Object[] _getWorkspaceGroupChannelInterestsPage(

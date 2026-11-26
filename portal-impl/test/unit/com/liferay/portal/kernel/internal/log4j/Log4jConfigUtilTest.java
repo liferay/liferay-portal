@@ -221,13 +221,13 @@ public class Log4jConfigUtilTest {
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
 			LogEntry logEntry = logEntries.get(0);
 
 			Throwable throwable = logEntry.getThrowable();
 
 			Assert.assertSame(NullPointerException.class, throwable.getClass());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 
 			String xmlContent = _generateXMLConfigurationContent(
 				StringUtil.randomString(), _PRIORITY_INFO);
@@ -237,23 +237,23 @@ public class Log4jConfigUtilTest {
 
 			Log4jConfigUtil.configureLog4J(xmlContent);
 
-			Assert.assertEquals(logEntries.toString(), 2, logEntries.size());
-
 			logEntry = logEntries.get(1);
 
 			Assert.assertEquals(
 				"<Configuration> strict attribute requires true",
 				logEntry.getMessage());
 
+			Assert.assertEquals(logEntries.toString(), 2, logEntries.size());
+
 			Log4jConfigUtil.configureLog4J(
 				_generateLog4j1XMLConfigurationContent());
-
-			Assert.assertEquals(logEntries.toString(), 3, logEntries.size());
 
 			logEntry = logEntries.get(2);
 
 			Assert.assertEquals(
 				"Log4J 2 <Configuration> is required", logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 3, logEntries.size());
 		}
 	}
 

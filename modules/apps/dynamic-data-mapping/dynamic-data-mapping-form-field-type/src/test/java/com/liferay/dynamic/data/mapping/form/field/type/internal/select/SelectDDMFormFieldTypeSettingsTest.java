@@ -109,8 +109,6 @@ public class SelectDDMFormFieldTypeSettingsTest
 
 		List<DDMFormRule> ddmFormRules = ddmForm.getDDMFormRules();
 
-		Assert.assertEquals(ddmFormRules.toString(), 4, ddmFormRules.size());
-
 		DDMFormRule ddmFormRule0 = ddmFormRules.get(0);
 
 		Assert.assertEquals(
@@ -119,8 +117,6 @@ public class SelectDDMFormFieldTypeSettingsTest
 
 		List<String> actions = ddmFormRule0.getActions();
 
-		Assert.assertEquals(actions.toString(), 1, actions.size());
-
 		Assert.assertEquals(
 			StringBundler.concat(
 				"call('getDataProviderInstanceOutputParameters', '",
@@ -128,13 +124,14 @@ public class SelectDDMFormFieldTypeSettingsTest
 				"ddmDataProviderInstanceOutput=outputParameterNames')"),
 			actions.get(0));
 
+		Assert.assertEquals(actions.toString(), 1, actions.size());
+
 		DDMFormRule ddmFormRule1 = ddmFormRules.get(1);
 
 		Assert.assertEquals("TRUE", ddmFormRule1.getCondition());
 
 		actions = ddmFormRule1.getActions();
 
-		Assert.assertEquals(actions.toString(), 13, actions.size());
 		Assert.assertEquals(
 			"setEnabled('required', not(hasObjectField(getValue(" +
 				"'objectFieldName'))))",
@@ -186,6 +183,8 @@ public class SelectDDMFormFieldTypeSettingsTest
 			"setVisible('requiredErrorMessage', getValue('required'))",
 			actions.get(12));
 
+		Assert.assertEquals(actions.toString(), 13, actions.size());
+
 		DDMFormRule ddmFormRule3 = ddmFormRules.get(2);
 
 		Assert.assertEquals(
@@ -194,11 +193,12 @@ public class SelectDDMFormFieldTypeSettingsTest
 
 		actions = ddmFormRule3.getActions();
 
-		Assert.assertEquals(actions.toString(), 2, actions.size());
 		Assert.assertEquals(
 			"setValue('ddmDataProviderInstanceId', '')", actions.get(0));
 		Assert.assertEquals(
 			"setValue('ddmDataProviderInstanceOutput', '')", actions.get(1));
+
+		Assert.assertEquals(actions.toString(), 2, actions.size());
 
 		DDMFormRule ddmFormRule4 = ddmFormRules.get(3);
 
@@ -208,7 +208,6 @@ public class SelectDDMFormFieldTypeSettingsTest
 
 		actions = ddmFormRule4.getActions();
 
-		Assert.assertEquals(actions.toString(), 2, actions.size());
 		Assert.assertEquals(
 			"setValue('options', getListTypeEntries(getValue('" +
 				"objectFieldName')))",
@@ -217,6 +216,10 @@ public class SelectDDMFormFieldTypeSettingsTest
 			"setValue('required', isRequiredObjectField(getValue('" +
 				"objectFieldName')))",
 			actions.get(1));
+
+		Assert.assertEquals(actions.toString(), 2, actions.size());
+
+		Assert.assertEquals(ddmFormRules.toString(), 4, ddmFormRules.size());
 	}
 
 	@Test

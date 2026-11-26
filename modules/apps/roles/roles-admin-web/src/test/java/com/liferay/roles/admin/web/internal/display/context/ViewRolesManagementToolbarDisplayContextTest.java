@@ -102,9 +102,6 @@ public class ViewRolesManagementToolbarDisplayContextTest {
 				viewRolesManagementToolbarDisplayContext.
 					getFilterItemsDropdownItems();
 
-			Assert.assertEquals(
-				dropdownItems.toString(), 1, dropdownItems.size());
-
 			DropdownItem dropdownItem = dropdownItems.get(0);
 
 			Assert.assertEquals("filter-by-subtype", dropdownItem.get("label"));
@@ -112,13 +109,16 @@ public class ViewRolesManagementToolbarDisplayContextTest {
 			List<DropdownItem> subtypeDropdownItems = _getSubtypeDropdownItems(
 				dropdownItem);
 
+			_assertDropdownItem(true, subtypeDropdownItems.get(0), "all");
+			_assertDropdownItem(false, subtypeDropdownItems.get(1), "space");
+			_assertDropdownItem(false, subtypeDropdownItems.get(2), "project");
+
 			Assert.assertEquals(
 				subtypeDropdownItems.toString(), 3,
 				subtypeDropdownItems.size());
 
-			_assertDropdownItem(true, subtypeDropdownItems.get(0), "all");
-			_assertDropdownItem(false, subtypeDropdownItems.get(1), "space");
-			_assertDropdownItem(false, subtypeDropdownItems.get(2), "project");
+			Assert.assertEquals(
+				dropdownItems.toString(), 1, dropdownItems.size());
 
 			Mockito.when(
 				_httpServletRequest.getParameter("subtype")
@@ -175,8 +175,6 @@ public class ViewRolesManagementToolbarDisplayContextTest {
 			labelItems =
 				viewRolesManagementToolbarDisplayContext.getFilterLabelItems();
 
-			Assert.assertEquals(labelItems.toString(), 1, labelItems.size());
-
 			LabelItem labelItem = labelItems.get(0);
 
 			Assert.assertEquals(Boolean.TRUE, labelItem.get("closeable"));
@@ -187,6 +185,8 @@ public class ViewRolesManagementToolbarDisplayContextTest {
 
 			Assert.assertTrue(
 				data.toString(), data.containsKey("removeLabelURL"));
+
+			Assert.assertEquals(labelItems.toString(), 1, labelItems.size());
 		}
 	}
 

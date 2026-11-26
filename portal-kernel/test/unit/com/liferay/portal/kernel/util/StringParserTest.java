@@ -126,9 +126,10 @@ public class StringParserTest {
 
 		stringParser.parse("/123/abc/", params);
 
-		Assert.assertEquals(params.toString(), 2, params.size());
 		Assert.assertEquals("123", params.get("nodeId"));
 		Assert.assertEquals("abc", params.get("title"));
+
+		Assert.assertEquals(params.toString(), 2, params.size());
 
 		stringParser = StringParser.create("{mvcPathName}");
 
@@ -136,8 +137,9 @@ public class StringParserTest {
 
 		stringParser.parse("test-path", params);
 
-		Assert.assertEquals(params.toString(), 1, params.size());
 		Assert.assertEquals("test-path", params.get("mvcPathName"));
+
+		Assert.assertEquals(params.toString(), 1, params.size());
 
 		stringParser = StringParser.create("/maximized");
 
@@ -154,10 +156,11 @@ public class StringParserTest {
 
 		stringParser.parse("/123/abc/xyz", params);
 
-		Assert.assertEquals(params.toString(), 3, params.size());
 		Assert.assertEquals("123", params.get("userIdAndInstanceId"));
 		Assert.assertEquals("abc", params.get("type"));
 		Assert.assertEquals("xyz", params.get("urlTitle"));
+
+		Assert.assertEquals(params.toString(), 3, params.size());
 
 		stringParser = StringParser.create(
 			"/{userIdAndInstanceId}/{type}/{urlTitle:(?!id/)[^/]+}");

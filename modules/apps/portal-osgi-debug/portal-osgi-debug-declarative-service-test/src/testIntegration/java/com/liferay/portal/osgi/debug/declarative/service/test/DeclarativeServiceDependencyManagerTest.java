@@ -102,8 +102,6 @@ public class DeclarativeServiceDependencyManagerTest {
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertEquals(logEntries.toString(), 2, logEntries.size());
-
 			LogEntry logEntry = logEntries.get(0);
 
 			Assert.assertEquals(
@@ -118,6 +116,8 @@ public class DeclarativeServiceDependencyManagerTest {
 					"components",
 				logEntry.getMessage());
 			Assert.assertEquals(LoggerTestUtil.INFO, logEntry.getPriority());
+
+			Assert.assertEquals(logEntries.toString(), 2, logEntries.size());
 		}
 	}
 
@@ -135,8 +135,6 @@ public class DeclarativeServiceDependencyManagerTest {
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertEquals(logEntries.toString(), 2, logEntries.size());
-
 			LogEntry logEntry = logEntries.get(0);
 
 			String message = logEntry.getMessage();
@@ -144,6 +142,8 @@ public class DeclarativeServiceDependencyManagerTest {
 			message = message.replaceAll("\\s", "");
 			message = message.replaceAll("\\n", "");
 			message = message.replaceAll("_", "");
+
+			Assert.assertEquals(logEntries.toString(), 2, logEntries.size());
 
 			String s = StringBundler.concat(
 				"name: ", DeclarativeServiceTestComponent.class.getName(),

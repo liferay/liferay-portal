@@ -101,9 +101,10 @@ public class StyleBookEntryProviderUtilTest {
 				_group.getCompanyId(), _group.getGroupId(), null, themeId, 0, 1,
 				StyleBookEntryNameComparator.getInstance(true));
 
+		Assert.assertEquals(styleBookEntry1, styleBookEntries.get(0));
+
 		Assert.assertEquals(
 			styleBookEntries.toString(), 1, styleBookEntries.size());
-		Assert.assertEquals(styleBookEntry1, styleBookEntries.get(0));
 
 		Assert.assertEquals(
 			1,
@@ -114,9 +115,10 @@ public class StyleBookEntryProviderUtilTest {
 			_group.getCompanyId(), _group.getGroupId(), "Beta", themeId, 0, 10,
 			StyleBookEntryNameComparator.getInstance(true));
 
+		Assert.assertEquals(styleBookEntry2, styleBookEntries.get(0));
+
 		Assert.assertEquals(
 			styleBookEntries.toString(), 1, styleBookEntries.size());
-		Assert.assertEquals(styleBookEntry2, styleBookEntries.get(0));
 	}
 
 	@FeatureFlag("LPD-57283")

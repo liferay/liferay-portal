@@ -1451,13 +1451,13 @@ public class UserLocalServiceTest {
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 				(OrderByComparator<User>)null);
 
-			Assert.assertEquals(users.toString(), 1, users.size());
-
 			User user = users.get(0);
 
 			Assert.assertEquals(
 				UserConstants.TYPE_DEFAULT_SERVICE_ACCOUNT, user.getType());
 			Assert.assertTrue(user.isServiceAccountUser());
+
+			Assert.assertEquals(users.toString(), 1, users.size());
 
 			PermissionThreadLocal.setPermissionChecker(
 				PermissionCheckerFactoryUtil.create(UserTestUtil.addUser()));
@@ -1488,22 +1488,22 @@ public class UserLocalServiceTest {
 			WorkflowConstants.STATUS_APPROVED, null, QueryUtil.ALL_POS,
 			QueryUtil.ALL_POS, (OrderByComparator<User>)null);
 
-		Assert.assertEquals(users.toString(), 1, users.size());
-
 		User user2 = users.get(0);
 
 		Assert.assertEquals(user1.getUserId(), user2.getUserId());
+
+		Assert.assertEquals(users.toString(), 1, users.size());
 
 		users = _userLocalService.search(
 			TestPropsValues.getCompanyId(), user1.getFullName(),
 			WorkflowConstants.STATUS_APPROVED, null, QueryUtil.ALL_POS,
 			QueryUtil.ALL_POS, (OrderByComparator<User>)null);
 
-		Assert.assertEquals(users.toString(), 1, users.size());
-
 		user2 = users.get(0);
 
 		Assert.assertEquals(user1.getUserId(), user2.getUserId());
+
+		Assert.assertEquals(users.toString(), 1, users.size());
 
 		users = _userLocalService.search(
 			TestPropsValues.getCompanyId(),
@@ -1511,11 +1511,11 @@ public class UserLocalServiceTest {
 			WorkflowConstants.STATUS_APPROVED, null, QueryUtil.ALL_POS,
 			QueryUtil.ALL_POS, (OrderByComparator<User>)null);
 
-		Assert.assertEquals(users.toString(), 1, users.size());
-
 		user2 = users.get(0);
 
 		Assert.assertEquals(user1.getUserId(), user2.getUserId());
+
+		Assert.assertEquals(users.toString(), 1, users.size());
 	}
 
 	@Test

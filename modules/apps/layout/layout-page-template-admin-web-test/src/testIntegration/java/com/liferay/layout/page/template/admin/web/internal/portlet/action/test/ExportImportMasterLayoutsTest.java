@@ -143,10 +143,6 @@ public class ExportImportMasterLayoutsTest {
 
 		Assert.assertNotNull(layoutsImporterResultEntries);
 
-		Assert.assertEquals(
-			layoutsImporterResultEntries.toString(), 1,
-			layoutsImporterResultEntries.size());
-
 		LayoutsImporterResultEntry layoutPageTemplateImportEntry =
 			layoutsImporterResultEntries.get(0);
 
@@ -180,6 +176,10 @@ public class ExportImportMasterLayoutsTest {
 		Assert.assertEquals(
 			layoutPageTemplateEntry1.getType(),
 			layoutPageTemplateEntry2.getType());
+
+		Assert.assertEquals(
+			layoutsImporterResultEntries.toString(), 1,
+			layoutsImporterResultEntries.size());
 
 		LayoutPageTemplateStructure layoutPageTemplateStructure1 =
 			_layoutPageTemplateStructureLocalService.

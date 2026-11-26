@@ -425,12 +425,12 @@ public class CMSDefaultValueUtilTest {
 		JSONArray jsonArray = JSONFactoryUtil.createJSONArray(
 			MapUtil.getString(values, "defaultValues"));
 
-		Assert.assertEquals(1, jsonArray.length());
-
 		JSONObject jsonObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals(name, jsonObject.getString("name"));
 		Assert.assertEquals(value, jsonObject.getString("value"));
+
+		Assert.assertEquals(1, jsonArray.length());
 	}
 
 	private void _assertInheritedDefaultValue(

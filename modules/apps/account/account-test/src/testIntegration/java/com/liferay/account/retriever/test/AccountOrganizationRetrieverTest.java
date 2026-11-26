@@ -157,8 +157,9 @@ public class AccountOrganizationRetrieverTest {
 		List<Organization> organizations =
 			baseModelSearchResult.getBaseModels();
 
-		Assert.assertEquals(organizations.toString(), 2, organizations.size());
 		Assert.assertEquals(_organizations.get(1), organizations.get(0));
+
+		Assert.assertEquals(organizations.toString(), 2, organizations.size());
 
 		// Test reversed sorting
 

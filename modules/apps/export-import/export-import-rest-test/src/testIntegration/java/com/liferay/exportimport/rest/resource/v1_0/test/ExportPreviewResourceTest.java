@@ -532,9 +532,9 @@ public class ExportPreviewResourceTest
 				groupId, objectDefinition.getObjectDefinitionId(),
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 
-		Assert.assertEquals(objectEntries.toString(), 2, objectEntries.size());
-
 		_objectEntryLocalService.deleteObjectEntry(objectEntries.get(0));
+
+		Assert.assertEquals(objectEntries.toString(), 2, objectEntries.size());
 
 		PortletDataHandler portletDataHandler = _getPortletDataHandler(
 			unsafeSupplier.get(),
@@ -633,23 +633,25 @@ public class ExportPreviewResourceTest
 			exportPreview, ExportImportConstants.SECTION_KEY_CONTENT);
 
 		Assert.assertEquals(
+			"PORTLET_DATA_" + portletId, portletDataHandlers[0].getName());
+
+		Assert.assertEquals(
 			Arrays.toString(portletDataHandlers), 1,
 			portletDataHandlers.length);
-		Assert.assertEquals(
-			"PORTLET_DATA_" + portletId, portletDataHandlers[0].getName());
 
 		portletDataHandlers = _getPortletDataHandlers(
 			exportPreview, ExportImportConstants.SECTION_KEY_CONFIGURATION);
 
-		Assert.assertEquals(
-			Arrays.toString(portletDataHandlers), 1,
-			portletDataHandlers.length);
 		Assert.assertEquals(
 			"PORTLET_CONFIGURATION_" + portletId,
 			portletDataHandlers[0].getName());
 		Assert.assertTrue(
 			ArrayUtil.isNotEmpty(
 				portletDataHandlers[0].getPortletDataHandlerControls()));
+
+		Assert.assertEquals(
+			Arrays.toString(portletDataHandlers), 1,
+			portletDataHandlers.length);
 	}
 
 	@TestInfo("LPD-105790")

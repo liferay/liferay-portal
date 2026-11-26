@@ -63,8 +63,9 @@ public class DBInParametersUtilTest {
 
 		DBInParametersUtil.forEach(values, batches::add);
 
-		Assert.assertEquals(batches.toString(), 1, batches.size());
 		Assert.assertSame(values, batches.get(0));
+
+		Assert.assertEquals(batches.toString(), 1, batches.size());
 
 		batches.clear();
 
@@ -101,8 +102,9 @@ public class DBInParametersUtilTest {
 
 		DBInParametersUtil.forEach(values, batches::add);
 
-		Assert.assertEquals(batches.toString(), 1, batches.size());
 		Assert.assertSame(values, batches.get(0));
+
+		Assert.assertEquals(batches.toString(), 1, batches.size());
 
 		batches.clear();
 
@@ -133,8 +135,9 @@ public class DBInParametersUtilTest {
 
 		DBInParametersUtil.forEach(values, 2, batches::add);
 
-		Assert.assertEquals(batches.toString(), 1, batches.size());
 		Assert.assertSame(values, batches.get(0));
+
+		Assert.assertEquals(batches.toString(), 1, batches.size());
 
 		batches.clear();
 
@@ -152,15 +155,17 @@ public class DBInParametersUtilTest {
 
 		DBInParametersUtil.forEach(values, 0, batches::add);
 
-		Assert.assertEquals(batches.toString(), 1, batches.size());
 		Assert.assertSame(values, batches.get(0));
+
+		Assert.assertEquals(batches.toString(), 1, batches.size());
 
 		batches.clear();
 
 		DBInParametersUtil.forEach(values, -1, batches::add);
 
-		Assert.assertEquals(batches.toString(), 1, batches.size());
 		Assert.assertSame(values, batches.get(0));
+
+		Assert.assertEquals(batches.toString(), 1, batches.size());
 	}
 
 	@Test
@@ -205,8 +210,9 @@ public class DBInParametersUtilTest {
 
 		DBInParametersUtil.forEach(values, batches::add);
 
-		Assert.assertEquals(batches.toString(), 1, batches.size());
 		Assert.assertSame(values, batches.get(0));
+
+		Assert.assertEquals(batches.toString(), 1, batches.size());
 	}
 
 	private int _dbInMaxParameters = 3;

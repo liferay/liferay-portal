@@ -87,12 +87,12 @@ public class ProvisioningClientImplTest {
 			_provisioningClientImpl.getOSBAccountEntries(
 				RandomTestUtil.randomString(), new String[0]);
 
-		Assert.assertEquals(
-			osbAccountEntries.toString(), 1, osbAccountEntries.size());
-
 		OSBAccountEntry osbAccountEntry = osbAccountEntries.get(0);
 
 		Assert.assertEquals("Mock Project", osbAccountEntry.getName());
+
+		Assert.assertEquals(
+			osbAccountEntries.toString(), 1, osbAccountEntries.size());
 
 		ReflectionTestUtil.setFieldValue(
 			FaroPropsValues.class, "FARO_MOCK_OSB_ACCOUNT_ENTRY", null);

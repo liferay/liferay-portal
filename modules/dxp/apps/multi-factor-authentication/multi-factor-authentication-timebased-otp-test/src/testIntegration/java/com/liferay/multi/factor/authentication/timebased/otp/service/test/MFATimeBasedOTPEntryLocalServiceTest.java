@@ -216,9 +216,6 @@ public class MFATimeBasedOTPEntryLocalServiceTest {
 
 				List<LogEntry> logEntries = logCapture.getLogEntries();
 
-				Assert.assertEquals(
-					logEntries.toString(), 1, logEntries.size());
-
 				LogEntry logEntry = logEntries.get(0);
 
 				Assert.assertEquals(
@@ -226,6 +223,9 @@ public class MFATimeBasedOTPEntryLocalServiceTest {
 				Assert.assertEquals(
 					LoggerTestUtil.WARN, logEntry.getPriority());
 				Assert.assertSame(secretException, logEntry.getThrowable());
+
+				Assert.assertEquals(
+					logEntries.toString(), 1, logEntries.size());
 			}
 
 			Assert.assertNull(

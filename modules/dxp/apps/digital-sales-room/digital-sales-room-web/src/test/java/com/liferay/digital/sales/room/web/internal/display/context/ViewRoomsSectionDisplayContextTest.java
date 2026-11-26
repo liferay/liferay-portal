@@ -331,10 +331,6 @@ public class ViewRoomsSectionDisplayContextTest {
 		List<FDSActionDropdownItem> fdsActionDropdownItems =
 			viewRoomsSectionDisplayContext.getFDSActionDropdownItems();
 
-		Assert.assertEquals(
-			fdsActionDropdownItems.toString(), 7,
-			fdsActionDropdownItems.size());
-
 		_assertFDSActionDropdownItem(
 			StringBundler.concat(
 				DSRConstants.DSR_FRIENDLY_URL, "/view_room?siteId=",
@@ -366,6 +362,10 @@ public class ViewRoomsSectionDisplayContextTest {
 			"#", "trash", "delete", "Delete", "delete", "delete", null,
 			fdsActionDropdownItems.get(6));
 
+		Assert.assertEquals(
+			fdsActionDropdownItems.toString(), 7,
+			fdsActionDropdownItems.size());
+
 		ObjectEntryService objectEntryService = Mockito.mock(
 			ObjectEntryService.class);
 
@@ -383,13 +383,13 @@ public class ViewRoomsSectionDisplayContextTest {
 		fdsActionDropdownItems =
 			viewRoomsSectionDisplayContext.getFDSActionDropdownItems();
 
-		Assert.assertEquals(
-			fdsActionDropdownItems.toString(), 8,
-			fdsActionDropdownItems.size());
-
 		_assertFDSActionDropdownItem(
 			"#", "copy", "duplicate", "Duplicate", null, "update", null,
 			fdsActionDropdownItems.get(2));
+
+		Assert.assertEquals(
+			fdsActionDropdownItems.toString(), 8,
+			fdsActionDropdownItems.size());
 	}
 
 	@Test
@@ -490,8 +490,6 @@ public class ViewRoomsSectionDisplayContextTest {
 		List<DropdownItem> dropdownItems = (List<DropdownItem>)creationMenu.get(
 			"primaryItems");
 
-		Assert.assertEquals(dropdownItems.toString(), 1, dropdownItems.size());
-
 		DropdownItem dropdownItem = dropdownItems.get(0);
 
 		Assert.assertEquals("forms", dropdownItem.get("icon"));
@@ -509,6 +507,8 @@ public class ViewRoomsSectionDisplayContextTest {
 		Assert.assertEquals(
 			_objectDefinition.getLabel(LocaleUtil.ENGLISH),
 			dropdownItemData.get("title"));
+
+		Assert.assertEquals(dropdownItems.toString(), 1, dropdownItems.size());
 	}
 
 	private void _testGetCreationMenuWhenLicenseIsExpired() throws Exception {

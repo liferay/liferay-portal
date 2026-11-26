@@ -310,12 +310,12 @@ public class LayoutClassedModelUsageCTUpgradeProcessTest
 					getLayoutClassedModelUsages(
 						_journalArticleClassNameId, classPK);
 
+			_layoutClassedModelUsageLocalService.deleteLayoutClassedModelUsage(
+				layoutClassedModelUsages.get(0));
+
 			Assert.assertEquals(
 				layoutClassedModelUsages.toString(), 1,
 				layoutClassedModelUsages.size());
-
-			_layoutClassedModelUsageLocalService.deleteLayoutClassedModelUsage(
-				layoutClassedModelUsages.get(0));
 
 			layoutClassedModelUsages =
 				_layoutClassedModelUsageLocalService.

@@ -124,9 +124,6 @@ public class ObjectEntryResourceCategorizationTest
 
 		JSONArray itemsJSONArray = pageJSONObject.getJSONArray("items");
 
-		Assert.assertEquals(
-			itemsJSONArray.toString(), 4, itemsJSONArray.length());
-
 		for (int i = 0; i < itemsJSONArray.length(); i++) {
 			JSONObject itemJSONObject = itemsJSONArray.getJSONObject(i);
 
@@ -143,6 +140,9 @@ public class ObjectEntryResourceCategorizationTest
 				String.valueOf(jsonObject.getJSONArray("keywords")),
 				String.valueOf(keywordsJSONArray));
 		}
+
+		Assert.assertEquals(
+			itemsJSONArray.toString(), 4, itemsJSONArray.length());
 	}
 
 	@Test

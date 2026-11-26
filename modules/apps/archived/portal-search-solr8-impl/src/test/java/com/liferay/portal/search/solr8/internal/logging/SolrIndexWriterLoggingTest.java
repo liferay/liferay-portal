@@ -79,13 +79,13 @@ public class SolrIndexWriterLoggingTest extends BaseIndexingTestCase {
 	private void _assertLogCapture(LogCapture logCapture) {
 		List<LogEntry> logEntries = logCapture.getLogEntries();
 
-		Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
 		LogEntry logEntry = logEntries.get(0);
 
 		Assert.assertEquals(LoggerTestUtil.INFO, logEntry.getPriority());
 
 		String message = logEntry.getMessage();
+
+		Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 
 		String expectedPrefix = "{elapsedTime=";
 

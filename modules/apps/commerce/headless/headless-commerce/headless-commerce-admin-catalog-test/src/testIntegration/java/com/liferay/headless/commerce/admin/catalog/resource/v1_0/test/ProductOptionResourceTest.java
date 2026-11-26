@@ -419,9 +419,6 @@ public class ProductOptionResourceTest
 					WorkflowConstants.STATUS_DRAFT, QueryUtil.ALL_POS,
 					QueryUtil.ALL_POS);
 
-			Assert.assertEquals(
-				cpDefinitions.toString(), 1, cpDefinitions.size());
-
 			CPDefinition cpDefinition2 = cpDefinitions.get(0);
 
 			_cpDefinitions.add(cpDefinition2);
@@ -431,6 +428,9 @@ public class ProductOptionResourceTest
 				_cpDefinitionOptionRelLocalService.
 					getCPDefinitionOptionRelsCount(
 						cpDefinition2.getCPDefinitionId()));
+
+			Assert.assertEquals(
+				cpDefinitions.toString(), 1, cpDefinitions.size());
 
 			CPOption cpOption2 = CPTestUtil.addCPOption(
 				commerceCatalog.getGroupId(), true);

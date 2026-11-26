@@ -248,8 +248,6 @@ public class EditPIMConnectorFieldMappingsDisplayContextTest {
 
 		JSONArray jsonArray = (JSONArray)reactData.get("fieldMappings");
 
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
-
 		JSONObject jsonObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals(1, jsonObject.getLong("id"));
@@ -266,22 +264,24 @@ public class EditPIMConnectorFieldMappingsDisplayContextTest {
 		Assert.assertTrue(jsonObject.getBoolean("urlEncode"));
 		Assert.assertTrue(jsonObject.getBoolean("useFirstNonemptySource"));
 
-		jsonArray = (JSONArray)reactData.get("objectDefinitions");
-
 		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
+
+		jsonArray = (JSONArray)reactData.get("objectDefinitions");
 
 		jsonObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals("PIM Basic Product", jsonObject.getString("label"));
 
-		jsonArray = jsonObject.getJSONArray("objectFields");
-
 		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
+
+		jsonArray = jsonObject.getJSONArray("objectFields");
 
 		jsonObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals("SKU", jsonObject.getString("label"));
 		Assert.assertEquals("sku", jsonObject.getString("name"));
+
+		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 
 		_objectRelationshipLocalServiceUtilMockedStatic.when(
 			() ->
@@ -317,12 +317,12 @@ public class EditPIMConnectorFieldMappingsDisplayContextTest {
 
 		jsonArray = (JSONArray)reactData.get("fieldMappings");
 
-		Assert.assertEquals(jsonArray.toString(), 0, jsonArray.length());
-
 		jsonObject = (JSONObject)reactData.get("mappingRule");
 
 		Assert.assertEquals(0, jsonObject.getLong("id"));
 		Assert.assertFalse(jsonObject.getBoolean("stripHTMLTags"));
+
+		Assert.assertEquals(jsonArray.toString(), 0, jsonArray.length());
 
 		PIMConnector pimConnector = Mockito.mock(PIMConnector.class);
 
