@@ -26,6 +26,27 @@ public class FragmentImage implements Cloneable, Serializable {
 		return FragmentImageSerDes.toDTO(json);
 	}
 
+	public String getDescriptionFieldKey() {
+		return descriptionFieldKey;
+	}
+
+	public void setDescriptionFieldKey(String descriptionFieldKey) {
+		this.descriptionFieldKey = descriptionFieldKey;
+	}
+
+	public void setDescriptionFieldKey(
+		UnsafeSupplier<String, Exception> descriptionFieldKeyUnsafeSupplier) {
+
+		try {
+			descriptionFieldKey = descriptionFieldKeyUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected String descriptionFieldKey;
+
 	public Map<String, String> getDescription_i18n() {
 		return description_i18n;
 	}
@@ -147,4 +168,4 @@ public class FragmentImage implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:306779133
+// LIFERAY-REST-BUILDER-HASH:277998091

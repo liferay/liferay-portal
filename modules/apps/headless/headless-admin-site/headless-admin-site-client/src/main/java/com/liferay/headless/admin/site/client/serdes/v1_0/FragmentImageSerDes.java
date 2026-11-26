@@ -48,6 +48,20 @@ public class FragmentImageSerDes {
 
 		sb.append("{");
 
+		if (fragmentImage.getDescriptionFieldKey() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"descriptionFieldKey\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(fragmentImage.getDescriptionFieldKey()));
+
+			sb.append("\"");
+		}
+
 		if (fragmentImage.getDescription_i18n() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -123,6 +137,15 @@ public class FragmentImageSerDes {
 
 		Map<String, String> map = new TreeMap<>();
 
+		if (fragmentImage.getDescriptionFieldKey() == null) {
+			map.put("descriptionFieldKey", null);
+		}
+		else {
+			map.put(
+				"descriptionFieldKey",
+				String.valueOf(fragmentImage.getDescriptionFieldKey()));
+		}
+
 		if (fragmentImage.getDescription_i18n() == null) {
 			map.put("description_i18n", null);
 		}
@@ -176,7 +199,10 @@ public class FragmentImageSerDes {
 
 		@Override
 		protected boolean parseMaps(String jsonParserFieldName) {
-			if (Objects.equals(jsonParserFieldName, "description_i18n")) {
+			if (Objects.equals(jsonParserFieldName, "descriptionFieldKey")) {
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "description_i18n")) {
 				return true;
 			}
 			else if (Objects.equals(
@@ -201,7 +227,13 @@ public class FragmentImageSerDes {
 			FragmentImage fragmentImage, String jsonParserFieldName,
 			Object jsonParserFieldValue) {
 
-			if (Objects.equals(jsonParserFieldName, "description_i18n")) {
+			if (Objects.equals(jsonParserFieldName, "descriptionFieldKey")) {
+				if (jsonParserFieldValue != null) {
+					fragmentImage.setDescriptionFieldKey(
+						(String)jsonParserFieldValue);
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "description_i18n")) {
 				if (jsonParserFieldValue != null) {
 					fragmentImage.setDescription_i18n(
 						(Map<String, String>)jsonParserFieldValue);
@@ -330,4 +362,4 @@ public class FragmentImageSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:2032464196
+// LIFERAY-REST-BUILDER-HASH:1741916973

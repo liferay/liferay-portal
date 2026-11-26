@@ -53,6 +53,51 @@ public class FragmentImage implements Serializable {
 	}
 
 	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "The key of the field of the image's document that provides the fragment image's description. When set and the image is a Documents and Media file, the description is resolved from that field at render time."
+	)
+	public String getDescriptionFieldKey() {
+		if (_descriptionFieldKeySupplier != null) {
+			descriptionFieldKey = _descriptionFieldKeySupplier.get();
+
+			_descriptionFieldKeySupplier = null;
+		}
+
+		return descriptionFieldKey;
+	}
+
+	public void setDescriptionFieldKey(String descriptionFieldKey) {
+		this.descriptionFieldKey = descriptionFieldKey;
+
+		_descriptionFieldKeySupplier = null;
+	}
+
+	@JsonIgnore
+	public void setDescriptionFieldKey(
+		UnsafeSupplier<String, Exception> descriptionFieldKeyUnsafeSupplier) {
+
+		_descriptionFieldKeySupplier = () -> {
+			try {
+				return descriptionFieldKeyUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "The key of the field of the image's document that provides the fragment image's description. When set and the image is a Documents and Media file, the description is resolved from that field at render time."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected String descriptionFieldKey;
+
+	@JsonIgnore
+	private Supplier<String> _descriptionFieldKeySupplier;
+
+	@io.swagger.v3.oas.annotations.media.Schema(
 		description = "The localized fragment image's descriptions."
 	)
 	@Valid
@@ -259,6 +304,22 @@ public class FragmentImage implements Serializable {
 
 		sb.append("{");
 
+		String descriptionFieldKey = getDescriptionFieldKey();
+
+		if (descriptionFieldKey != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"descriptionFieldKey\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(descriptionFieldKey));
+
+			sb.append("\"");
+		}
+
 		Map<String, String> description_i18n = getDescription_i18n();
 
 		if (description_i18n != null) {
@@ -440,4 +501,4 @@ public class FragmentImage implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1954432791
+// LIFERAY-REST-BUILDER-HASH:636939463
