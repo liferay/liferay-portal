@@ -71,7 +71,7 @@
 			</guest-unsupported>
 		</permissions>
 	</model-resource>
-	<model-resource>
+	<model-resource record="true">
 		<model-name>com.liferay.dynamic.data.mapping.model.DDMStructure</model-name>
 		<portlet-ref>
 			<portlet-name>com_liferay_dynamic_data_mapping_web_portlet_DDMPortlet</portlet-name>
@@ -91,7 +91,7 @@
 			</guest-unsupported>
 		</permissions>
 	</model-resource>
-	<model-resource>
+	<model-resource record="true">
 		<model-name>com.liferay.dynamic.data.mapping.model.DDMTemplate</model-name>
 		<portlet-ref>
 			<portlet-name>com_liferay_dynamic_data_mapping_web_portlet_DDMPortlet</portlet-name>
