@@ -13,6 +13,10 @@ import com.liferay.exportimport.kernel.lar.PortletDataHandlerBoolean;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerControl;
 import com.liferay.exportimport.portlet.data.handler.provider.PortletDataHandlerProvider;
 import com.liferay.exportimport.test.util.vulcan.batch.engine.TestExportImportVulcanBatchEngineTaskItemDelegate;
+import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.rest.dto.v1_0.ObjectEntry;
+import com.liferay.object.service.ObjectDefinitionLocalService;
+import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
@@ -76,7 +80,9 @@ public class BatchEnginePortletDataHandlerRegistrarTest {
 		new LiferayIntegrationTestRule();
 
 	@Test
-	@TestInfo({"LPD-56301", "LPD-65119", "LPD-68124", "LPD-80308"})
+	@TestInfo(
+		{"LPD-56301", "LPD-65119", "LPD-68124", "LPD-80308", "LPD-117586"}
+	)
 	public void testBatchEnginePortletDataHandlerRegistration()
 		throws Exception {
 
@@ -313,6 +319,8 @@ public class BatchEnginePortletDataHandlerRegistrarTest {
 				portletDataHandler -> portletDataHandler instanceof
 					DefaultConfigurationPortletDataHandler);
 		}
+
+		_testBatchEnginePortletDataHandlerRegistrationExcludedObjectDefinitions();
 	}
 
 	@Test
@@ -460,6 +468,37 @@ public class BatchEnginePortletDataHandlerRegistrarTest {
 			_getPortletDataHandler(companyId, portletId, unsafeFunction));
 	}
 
+	private void _assertRegisteredPortletDataHandlersCount(
+			int expectedCount, String className, String key)
+		throws Exception {
+
+		String portletId = RandomTestUtil.randomString();
+
+		try (SafeCloseable safeCloseable1 = _registerServiceWithSafeCloseable(
+				Portlet.class,
+				new GenericPortlet() {
+				},
+				MapUtil.singletonDictionary("jakarta.portlet.name", portletId));
+			SafeCloseable safeCloseable2 = _registerServiceWithSafeCloseable(
+				VulcanBatchEngineTaskItemDelegate.class,
+				new TestExportImportVulcanBatchEngineTaskItemDelegate(
+					className, null, key, RandomTestUtil.randomString(),
+					portletId),
+				HashMapDictionaryBuilder.put(
+					"batch.engine.task.item.delegate", "true"
+				).put(
+					"batch.engine.task.item.delegate.class.name", className
+				).put(
+					"export.import.vulcan.batch.engine.task.item.delegate",
+					"true"
+				).build())) {
+
+			Assert.assertEquals(
+				expectedCount,
+				_getRegisteredPortletDataHandlersCount(portletId));
+		}
+	}
+
 	private PortletDataHandler _getPortletDataHandler(
 			long companyId, String portletId,
 			UnsafeFunction<PortletDataHandler, Boolean, Exception>
@@ -584,6 +623,34 @@ public class BatchEnginePortletDataHandlerRegistrarTest {
 			serviceRegistration.unregister();
 		};
 	}
+
+	private void _testBatchEnginePortletDataHandlerRegistrationExcludedObjectDefinitions()
+		throws Exception {
+
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.publishObjectDefinition();
+
+		try {
+			Assert.assertEquals(
+				1,
+				_getRegisteredPortletDataHandlersCount(
+					objectDefinition.getPortletId()));
+		}
+		finally {
+			_objectDefinitionLocalService.deleteObjectDefinition(
+				objectDefinition);
+		}
+
+		_assertRegisteredPortletDataHandlersCount(
+			0, ObjectEntry.class.getName(), "L_REMOTE_IMPORT_PROCESS");
+		_assertRegisteredPortletDataHandlersCount(
+			0, ObjectEntry.class.getName(), "L_REMOTE_INSTANCE");
+		_assertRegisteredPortletDataHandlersCount(
+			1, RandomTestUtil.randomString(), "L_REMOTE_INSTANCE");
+	}
+
+	@Inject
+	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
 	@Inject
 	private PortletDataHandlerProvider _portletDataHandlerProvider;
