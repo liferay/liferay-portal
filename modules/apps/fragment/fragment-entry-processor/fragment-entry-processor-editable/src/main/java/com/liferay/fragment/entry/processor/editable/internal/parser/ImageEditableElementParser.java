@@ -6,15 +6,14 @@
 package com.liferay.fragment.entry.processor.editable.internal.parser;
 
 import com.liferay.document.library.helper.DLURLHelper;
-import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.fragment.entry.processor.editable.parser.EditableElementParser;
 import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.exception.FragmentEntryContentException;
 import com.liferay.info.exception.NoSuchInfoItemException;
 import com.liferay.info.field.InfoFieldValue;
-import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemIdentifier;
+import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
 import com.liferay.info.item.provider.InfoItemObjectProvider;
@@ -23,7 +22,6 @@ import com.liferay.info.type.WebImage;
 import com.liferay.layout.responsive.ViewportSize;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -236,11 +234,13 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 		}
 
 		String altFieldId = configJSONObject.getString("altFieldId");
-
 		String altFieldValue = null;
 
 		if (Validator.isNotNull(altFieldId) && (fileEntryId > 0)) {
-			altFieldValue = _getAltFieldValue(altFieldId, fileEntryId);
+			altFieldValue = _getInfoFieldValue(
+				altFieldId,
+				_fragmentEntryProcessorHelper.getImageFieldsInfoItemReference(
+					fileEntryId));
 		}
 
 		if (altFieldValue != null) {
@@ -300,46 +300,6 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 		super.validate(element);
 	}
 
-	private String _getAltFieldValue(String altFieldId, long fileEntryId) {
-		FileEntry fileEntry = null;
-
-		try {
-			fileEntry = _dlAppLocalService.getFileEntry(fileEntryId);
-		}
-		catch (PortalException portalException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(portalException);
-			}
-
-			return StringPool.BLANK;
-		}
-
-		Object model = fileEntry.getModel();
-
-		if (model instanceof DLFileEntry) {
-			DLFileEntry dlFileEntry = (DLFileEntry)model;
-
-			String className = dlFileEntry.getClassName();
-
-			if (Validator.isNotNull(className) &&
-				(dlFileEntry.getClassPK() > 0)) {
-
-				InfoItemFieldValuesProvider<Object>
-					infoItemFieldValuesProvider =
-						_infoItemServiceRegistry.getFirstInfoItemService(
-							InfoItemFieldValuesProvider.class, className);
-
-				if (infoItemFieldValuesProvider != null) {
-					return _getInfoFieldValue(
-						altFieldId, className, dlFileEntry.getClassPK());
-				}
-			}
-		}
-
-		return _getInfoFieldValue(
-			altFieldId, FileEntry.class.getName(), fileEntryId);
-	}
-
 	private String _getImagePreviewURL(long fileEntryId) {
 		ServiceContext serviceContext =
 			ServiceContextThreadLocal.getServiceContext();
@@ -379,18 +339,19 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 	}
 
 	private String _getInfoFieldValue(
-		String altFieldId, String className, long classPK) {
+		String fieldName, InfoItemReference infoItemReference) {
 
 		InfoItemFieldValuesProvider<Object> infoItemFieldValuesProvider =
 			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFieldValuesProvider.class, className);
+				InfoItemFieldValuesProvider.class,
+				infoItemReference.getClassName());
 
-		InfoItemIdentifier infoItemIdentifier = new ClassPKInfoItemIdentifier(
-			classPK);
+		InfoItemIdentifier infoItemIdentifier =
+			infoItemReference.getInfoItemIdentifier();
 
 		InfoItemObjectProvider<Object> infoItemObjectProvider =
 			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemObjectProvider.class, className,
+				InfoItemObjectProvider.class, infoItemReference.getClassName(),
 				infoItemIdentifier.getInfoItemServiceFilter());
 
 		if ((infoItemFieldValuesProvider == null) ||
@@ -413,7 +374,7 @@ public class ImageEditableElementParser extends BaseEditableElementParser {
 		}
 
 		InfoFieldValue<Object> infoFieldValue =
-			infoItemFieldValuesProvider.getInfoFieldValue(infoItem, altFieldId);
+			infoItemFieldValuesProvider.getInfoFieldValue(infoItem, fieldName);
 
 		if (infoFieldValue == null) {
 			return null;

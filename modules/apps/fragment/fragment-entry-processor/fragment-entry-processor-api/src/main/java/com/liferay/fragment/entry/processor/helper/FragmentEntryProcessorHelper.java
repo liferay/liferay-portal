@@ -54,6 +54,8 @@ public interface FragmentEntryProcessorHelper {
 
 	public long getFileEntryId(WebImage webImage);
 
+	public InfoItemReference getImageFieldsInfoItemReference(long fileEntryId);
+
 	public InfoItemFieldMapped getInfoItemFieldMapped(
 		JSONObject editableValueJSONObject,
 		FragmentEntryProcessorContext fragmentEntryProcessorContext);

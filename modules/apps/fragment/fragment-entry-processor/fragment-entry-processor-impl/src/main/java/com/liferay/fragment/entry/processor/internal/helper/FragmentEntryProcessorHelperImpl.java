@@ -5,6 +5,8 @@
 
 package com.liferay.fragment.entry.processor.internal.helper;
 
+import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.fragment.constants.FragmentEntryLinkConstants;
 import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.entry.processor.helper.InfoItemFieldMapped;
@@ -330,6 +332,32 @@ public class FragmentEntryProcessorHelperImpl
 	@Override
 	public long getFileEntryId(WebImage webImage) {
 		return _getFileEntryId(0, webImage.getInfoItemReference());
+	}
+
+	@Override
+	public InfoItemReference getImageFieldsInfoItemReference(long fileEntryId) {
+		DLFileEntry dlFileEntry = _dlFileEntryLocalService.fetchDLFileEntry(
+			fileEntryId);
+
+		if ((dlFileEntry == null) ||
+			Validator.isNull(dlFileEntry.getClassName()) ||
+			(dlFileEntry.getClassPK() <= 0)) {
+
+			return new InfoItemReference(
+				FileEntry.class.getName(), fileEntryId);
+		}
+
+		InfoItemFieldValuesProvider<Object> infoItemFieldValuesProvider =
+			_infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemFieldValuesProvider.class, dlFileEntry.getClassName());
+
+		if (infoItemFieldValuesProvider == null) {
+			return new InfoItemReference(
+				FileEntry.class.getName(), fileEntryId);
+		}
+
+		return new InfoItemReference(
+			dlFileEntry.getClassName(), dlFileEntry.getClassPK());
 	}
 
 	@Override
@@ -1216,6 +1244,9 @@ public class FragmentEntryProcessorHelperImpl
 	private static final Map<Locale, String> _defaultPatterns = new HashMap<>();
 	private static final Map<Locale, String> _shortTimeStylePatterns =
 		new HashMap<>();
+
+	@Reference
+	private DLFileEntryLocalService _dlFileEntryLocalService;
 
 	@Reference
 	private InfoItemServiceRegistry _infoItemServiceRegistry;

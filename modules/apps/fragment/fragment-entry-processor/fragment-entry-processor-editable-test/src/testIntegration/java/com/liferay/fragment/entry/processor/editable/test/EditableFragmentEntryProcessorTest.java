@@ -2199,9 +2199,19 @@ public class EditableFragmentEntryProcessorTest {
 				StringPool.BLANK, RandomTestUtil.randomString(),
 				serviceContext));
 
-		_assertImageAlt(editableValues, usText, LocaleUtil.GERMANY);
 		_assertImageAlt(editableValues, spainText, LocaleUtil.SPAIN);
+		_assertImageAlt(editableValues, usText, LocaleUtil.GERMANY);
 		_assertImageAlt(editableValues, usText, LocaleUtil.US);
+
+		_assertImageAlt(
+			_getImageEditableValues(
+				alt, "DDMStructure_text",
+				_addImageFileEntry(
+					RandomTestUtil.randomString(),
+					RandomTestUtil.randomString(),
+					ServiceContextTestUtil.getServiceContext(
+						_group.getGroupId()))),
+			alt, LocaleUtil.US);
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
 			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
