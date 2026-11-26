@@ -14,12 +14,15 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
+import com.liferay.portal.kernel.settings.PortletInstanceSettingsLocator;
+import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.KeyValuePair;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import jakarta.portlet.PortletRequest;
@@ -192,8 +195,22 @@ public class IFrameDisplayContext {
 			return StringPool.BLANK;
 		}
 
+		PortletDisplay portletDisplay = _themeDisplay.getPortletDisplay();
+
+		String portletId = portletDisplay.getPortletResource();
+
+		if (Validator.isNull(portletId)) {
+			portletId = portletDisplay.getId();
+		}
+
 		_password = SecretResolverUtil.resolve(
-			_themeDisplay.getCompanyId(), _password);
+			_themeDisplay.getCompanyId(),
+			SecretContext.fromSettings(
+				"formPassword",
+				new PortletInstanceSettingsLocator(
+					_themeDisplay.getLayout(), portletId,
+					IFramePortletInstanceConfiguration.class.getName())),
+			_password);
 
 		String passwordField =
 			_iFramePortletInstanceConfiguration.passwordField();

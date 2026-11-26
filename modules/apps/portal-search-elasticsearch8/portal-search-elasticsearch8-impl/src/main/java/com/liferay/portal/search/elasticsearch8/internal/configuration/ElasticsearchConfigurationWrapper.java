@@ -7,7 +7,9 @@ package com.liferay.portal.search.elasticsearch8.internal.configuration;
 
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.settings.SystemSettingsLocator;
 import com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConfiguration;
+import com.liferay.portal.security.key.secret.SecretContext;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.util.Comparator;
@@ -156,7 +158,12 @@ public class ElasticsearchConfigurationWrapper
 
 	public String password() {
 		return _secretResolver.resolve(
-			CompanyConstants.SYSTEM, _elasticsearchConfiguration.password());
+			CompanyConstants.SYSTEM,
+			SecretContext.fromSettings(
+				"password",
+				new SystemSettingsLocator(
+					ElasticsearchConfiguration.class.getName())),
+			_elasticsearchConfiguration.password());
 	}
 
 	public boolean productionModeEnabled() {
@@ -170,6 +177,10 @@ public class ElasticsearchConfigurationWrapper
 	public String proxyPassword() {
 		return _secretResolver.resolve(
 			CompanyConstants.SYSTEM,
+			SecretContext.fromSettings(
+				"proxyPassword",
+				new SystemSettingsLocator(
+					ElasticsearchConfiguration.class.getName())),
 			_elasticsearchConfiguration.proxyPassword());
 	}
 
@@ -235,6 +246,10 @@ public class ElasticsearchConfigurationWrapper
 	public String truststorePassword() {
 		return _secretResolver.resolve(
 			CompanyConstants.SYSTEM,
+			SecretContext.fromSettings(
+				"truststorePassword",
+				new SystemSettingsLocator(
+					ElasticsearchConfiguration.class.getName())),
 			_elasticsearchConfiguration.truststorePassword());
 	}
 
