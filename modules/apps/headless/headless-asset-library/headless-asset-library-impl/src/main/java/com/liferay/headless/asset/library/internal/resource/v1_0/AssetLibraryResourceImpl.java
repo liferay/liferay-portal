@@ -6,6 +6,7 @@
 package com.liferay.headless.asset.library.internal.resource.v1_0;
 
 import com.liferay.depot.constants.DepotActionKeys;
+import com.liferay.depot.constants.DepotPortletKeys;
 import com.liferay.depot.model.DepotAppCustomization;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.model.DepotEntryPin;
@@ -16,6 +17,9 @@ import com.liferay.depot.service.DepotEntryService;
 import com.liferay.document.library.configuration.DLSizeLimitConfigurationProvider;
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.expando.kernel.model.ExpandoColumnConstants;
+import com.liferay.exportimport.kernel.lar.PortletDataContext;
+import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
+import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
 import com.liferay.headless.asset.library.dto.v1_0.AssetLibrary;
 import com.liferay.headless.asset.library.dto.v1_0.MimeTypeLimit;
 import com.liferay.headless.asset.library.dto.v1_0.Settings;
@@ -27,6 +31,8 @@ import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.DuplicateGroupExternalReferenceCodeException;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
+import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.Field;
@@ -39,8 +45,10 @@ import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
@@ -61,6 +69,8 @@ import com.liferay.sharing.constants.SharingConfigurationConstants;
 
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.core.MultivaluedMap;
+
+import java.io.Serializable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -83,9 +93,32 @@ import org.osgi.service.component.annotations.ServiceScope;
  */
 @Component(
 	properties = "OSGI-INF/liferay/rest/v1_0/asset-library.properties",
+	property = "export.import.vulcan.batch.engine.task.item.delegate=true",
 	scope = ServiceScope.PROTOTYPE, service = AssetLibraryResource.class
 )
-public class AssetLibraryResourceImpl extends BaseAssetLibraryResourceImpl {
+public class AssetLibraryResourceImpl
+	extends BaseAssetLibraryResourceImpl
+	implements ExportImportVulcanBatchEngineTaskItemDelegate<AssetLibrary> {
+
+	@Override
+	public void create(
+			Collection<AssetLibrary> assetLibraries,
+			Map<String, Serializable> parameters)
+		throws Exception {
+
+		super.create(
+			_getSelectedAssetLibraries(assetLibraries, parameters), parameters);
+	}
+
+	@Override
+	public void delete(
+			Collection<AssetLibrary> assetLibraries,
+			Map<String, Serializable> parameters)
+		throws Exception {
+
+		super.delete(
+			_getSelectedAssetLibraries(assetLibraries, parameters), parameters);
+	}
 
 	@Override
 	public void deleteAssetLibrary(String assetLibraryExternalReferenceCode)
@@ -139,6 +172,76 @@ public class AssetLibraryResourceImpl extends BaseAssetLibraryResourceImpl {
 	@Override
 	public EntityModel getEntityModel(MultivaluedMap multivaluedMap) {
 		return _assetLibraryEntityModel;
+	}
+
+	@Override
+	public ExportImportDescriptor<? extends BaseModel<?>>
+		getExportImportDescriptor() {
+
+		return new ExportImportDescriptor<DepotEntry>() {
+
+			@Override
+			public String getKey() {
+				return AssetLibraryResourceImpl.class.getName();
+			}
+
+			@Override
+			public String getLabelLanguageKey() {
+				return "spaces";
+			}
+
+			@Override
+			public Class<DepotEntry> getModelClass() {
+				return DepotEntry.class;
+			}
+
+			@Override
+			public Map<String, Serializable> getParameters(
+				PortletDataContext portletDataContext) {
+
+				String[] groupExternalReferenceCodes =
+					_getGroupExternalReferenceCodes(portletDataContext);
+
+				return HashMapBuilder.<String, Serializable>put(
+					"endDate", portletDataContext.getEndDate()
+				).put(
+					"externalReferenceCodes", groupExternalReferenceCodes
+				).put(
+					"selectedExternalReferenceCodes",
+					groupExternalReferenceCodes
+				).put(
+					"startDate", portletDataContext.getStartDate()
+				).build();
+			}
+
+			@Override
+			public String getPortletId() {
+				return DepotPortletKeys.DEPOT_SETTINGS;
+			}
+
+			@Override
+			public Scope getScope() {
+				return Scope.COMPANY;
+			}
+
+			@Override
+			public boolean isActive(PortletDataContext portletDataContext) {
+				if (!FeatureFlagManagerUtil.isEnabled(
+						portletDataContext.getCompanyId(), "LPD-57655")) {
+
+					return false;
+				}
+
+				return ArrayUtil.isNotEmpty(
+					_getGroupExternalReferenceCodes(portletDataContext));
+			}
+
+			@Override
+			public boolean isHidden() {
+				return true;
+			}
+
+		};
 	}
 
 	@Override
@@ -219,6 +322,54 @@ public class AssetLibraryResourceImpl extends BaseAssetLibraryResourceImpl {
 			contextUser.getUserId(), depotEntry.getDepotEntryId());
 
 		return _toAssetLibrary(depotEntry);
+	}
+
+	@Override
+	public Page<AssetLibrary> read(
+			Filter filter, Pagination pagination, Sort[] sorts,
+			Map<String, Serializable> parameters, String search)
+		throws Exception {
+
+		String[] externalReferenceCodes = (String[])parameters.get(
+			"externalReferenceCodes");
+
+		if (externalReferenceCodes == null) {
+			return super.read(filter, pagination, sorts, parameters, search);
+		}
+
+		Date endDate = (Date)parameters.get("endDate");
+		Date startDate = (Date)parameters.get("startDate");
+
+		List<AssetLibrary> assetLibraries = unsafeTransformToList(
+			externalReferenceCodes,
+			externalReferenceCode -> {
+				Group group =
+					_groupLocalService.fetchGroupByExternalReferenceCode(
+						externalReferenceCode, contextCompany.getCompanyId());
+
+				if ((group == null) || !group.isDepot()) {
+					return null;
+				}
+
+				DepotEntry depotEntry = _depotEntryService.getGroupDepotEntry(
+					group.getGroupId());
+
+				Date modifiedDate = depotEntry.getModifiedDate();
+
+				if (((endDate != null) && modifiedDate.after(endDate)) ||
+					((startDate != null) && modifiedDate.before(startDate))) {
+
+					return null;
+				}
+
+				return _toAssetLibrary(depotEntry);
+			});
+
+		return Page.of(
+			ListUtil.subList(
+				assetLibraries, pagination.getStartPosition(),
+				pagination.getEndPosition()),
+			pagination, assetLibraries.size());
 	}
 
 	@Override
@@ -502,6 +653,20 @@ public class AssetLibraryResourceImpl extends BaseAssetLibraryResourceImpl {
 		return _depotEntryService.getDepotEntry(assetLibraryId);
 	}
 
+	private String[] _getGroupExternalReferenceCodes(
+		PortletDataContext portletDataContext) {
+
+		Map<String, String[]> parameterMap =
+			portletDataContext.getParameterMap();
+
+		if (parameterMap == null) {
+			return new String[0];
+		}
+
+		return parameterMap.get(
+			PortletDataHandlerKeys.GROUP_EXTERNAL_REFERENCE_CODES);
+	}
+
 	private long _getGroupIdByExternalReferenceCode(
 			String externalReferenceCode)
 		throws Exception {
@@ -524,6 +689,35 @@ public class AssetLibraryResourceImpl extends BaseAssetLibraryResourceImpl {
 		}
 
 		return localizedMap;
+	}
+
+	private Collection<AssetLibrary> _getSelectedAssetLibraries(
+		Collection<AssetLibrary> assetLibraries,
+		Map<String, Serializable> parameters) {
+
+		if (parameters == null) {
+			return assetLibraries;
+		}
+
+		String[] selectedExternalReferenceCodes = (String[])parameters.get(
+			"selectedExternalReferenceCodes");
+
+		if (selectedExternalReferenceCodes == null) {
+			return assetLibraries;
+		}
+
+		return transform(
+			assetLibraries,
+			assetLibrary -> {
+				if (!ArrayUtil.contains(
+						selectedExternalReferenceCodes,
+						assetLibrary.getExternalReferenceCode())) {
+
+					return null;
+				}
+
+				return assetLibrary;
+			});
 	}
 
 	private ServiceContext _getServiceContext() throws Exception {

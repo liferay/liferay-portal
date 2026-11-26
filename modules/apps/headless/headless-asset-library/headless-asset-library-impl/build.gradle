@@ -10,6 +10,7 @@ dependencies {
 	compileOnly group: "org.osgi", name: "org.osgi.service.component.annotations", version: "1.4.0"
 	compileOnly project(":apps:depot:depot-api")
 	compileOnly project(":apps:document-library:document-library-api")
+	compileOnly project(":apps:export-import:export-import-api")
 	compileOnly project(":apps:headless:headless-asset-library:headless-asset-library-api")
 	compileOnly project(":apps:map:map-api")
 	compileOnly project(":apps:portal-odata:portal-odata-api")
