@@ -9,6 +9,7 @@ import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.mapping.DynamicTemplate;
 import co.elastic.clients.elasticsearch._types.mapping.Property;
 import co.elastic.clients.elasticsearch._types.mapping.TypeMapping;
+import co.elastic.clients.elasticsearch.indices.DeleteIndexRequest;
 import co.elastic.clients.elasticsearch.indices.ElasticsearchIndicesClient;
 import co.elastic.clients.elasticsearch.indices.GetIndexResponse;
 import co.elastic.clients.elasticsearch.indices.GetMappingRequest;
@@ -576,6 +577,93 @@ public class IndexFactoryTest {
 		_assertIndexSettings(1, 1);
 
 		assertType("additionalKeyword", "keyword");
+	}
+
+	@FeatureFlag("LPD-7822")
+	@Test
+	public void testInitializeIndexAfterIndexExistsAsAlias() throws Exception {
+		ElasticsearchClient elasticsearchClient =
+			_elasticsearchFixture.getElasticsearchClient();
+
+		ElasticsearchIndicesClient elasticsearchIndicesClient =
+			elasticsearchClient.indices();
+
+		String indexName = _indexFactoryFixture.getIndexName() + "-next";
+
+		CompanyIndexHelper companyIndexHelper =
+			_indexFactoryFixture.getCompanyIndexHelper();
+
+		companyIndexHelper.createIndex(
+			RandomTestUtil.randomLong(), elasticsearchIndicesClient, indexName);
+
+		try {
+			elasticsearchIndicesClient.updateAliases(
+				UpdateAliasesRequest.of(
+					updateAliasesRequest -> updateAliasesRequest.actions(
+						Action.of(
+							action -> action.add(
+								addAction -> addAction.alias(
+									_indexFactoryFixture.getIndexName()
+								).index(
+									indexName
+								))))));
+
+			_serviceRegistrations.add(
+				_bundleContext.registerService(
+					CompanyIndexMappingsContributor.class,
+					new CompanyIndexMappingsContributor() {
+
+						@Override
+						public String contributeMappings() {
+							return _getAdditionalTypeMappings();
+						}
+
+					},
+					null));
+
+			initializeIndex();
+
+			GetMappingResponse getMappingResponse =
+				elasticsearchIndicesClient.getMapping(
+					GetMappingRequest.of(
+						getMappingRequest -> getMappingRequest.index(
+							indexName)));
+
+			Map<String, IndexMappingRecord> result =
+				getMappingResponse.result();
+
+			IndexMappingRecord indexMappingRecord = result.get(indexName);
+
+			TypeMapping typeMapping = indexMappingRecord.mappings();
+
+			List<NamedValue<DynamicTemplate>> dynamicTemplatesList =
+				typeMapping.dynamicTemplates();
+
+			NamedValue<DynamicTemplate> firstDynamicTemplateNamedValue =
+				dynamicTemplatesList.get(0);
+
+			Assert.assertEquals(
+				"template_additional_mapping",
+				firstDynamicTemplateNamedValue.name());
+
+			NamedValue<DynamicTemplate> lastDynamicTemplateNamedValue =
+				dynamicTemplatesList.get(dynamicTemplatesList.size() - 1);
+
+			Assert.assertEquals(
+				"template_", lastDynamicTemplateNamedValue.name());
+
+			FieldMappingAssert.assertType(
+				elasticsearchIndicesClient, "keyword", "additionalKeyword",
+				indexName);
+			FieldMappingAssert.assertType(
+				elasticsearchIndicesClient, "text", "additionalText",
+				indexName);
+		}
+		finally {
+			elasticsearchIndicesClient.delete(
+				DeleteIndexRequest.of(
+					deleteIndexRequest -> deleteIndexRequest.index(indexName)));
+		}
 	}
 
 	@Test

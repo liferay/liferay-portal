@@ -51,6 +51,7 @@ import org.opensearch.client.opensearch.OpenSearchClient;
 import org.opensearch.client.opensearch._types.mapping.DynamicTemplate;
 import org.opensearch.client.opensearch._types.mapping.Property;
 import org.opensearch.client.opensearch._types.mapping.TypeMapping;
+import org.opensearch.client.opensearch.indices.DeleteIndexRequest;
 import org.opensearch.client.opensearch.indices.GetIndexResponse;
 import org.opensearch.client.opensearch.indices.GetMappingRequest;
 import org.opensearch.client.opensearch.indices.GetMappingResponse;
@@ -566,6 +567,91 @@ public class IndexFactoryTest extends BaseOpenSearchTestCase {
 		_assertIndexSettings(1, 1);
 
 		assertType("additionalKeyword", "keyword");
+	}
+
+	@FeatureFlag("LPD-7822")
+	@Test
+	public void testInitializeIndexAfterIndexExistsAsAlias() throws Exception {
+		OpenSearchClient openSearchClient =
+			openSearchConnectionManager.getOpenSearchClient();
+
+		OpenSearchIndicesClient openSearchIndicesClient =
+			openSearchClient.indices();
+
+		String indexName = _indexFactoryFixture.getIndexName() + "-next";
+
+		CompanyIndexHelper companyIndexHelper =
+			_indexFactoryFixture.getCompanyIndexHelper();
+
+		companyIndexHelper.createIndex(
+			RandomTestUtil.randomLong(), indexName, openSearchIndicesClient);
+
+		try {
+			openSearchIndicesClient.updateAliases(
+				UpdateAliasesRequest.of(
+					updateAliasesRequest -> updateAliasesRequest.actions(
+						Action.of(
+							action -> action.add(
+								addAction -> addAction.alias(
+									_indexFactoryFixture.getIndexName()
+								).index(
+									indexName
+								))))));
+
+			_serviceRegistrations.add(
+				_bundleContext.registerService(
+					CompanyIndexMappingsContributor.class,
+					new CompanyIndexMappingsContributor() {
+
+						@Override
+						public String contributeMappings() {
+							return _getAdditionalTypeMappings();
+						}
+
+					},
+					null));
+
+			initializeIndex();
+
+			GetMappingResponse getMappingResponse =
+				openSearchIndicesClient.getMapping(
+					GetMappingRequest.of(
+						getMappingRequest -> getMappingRequest.index(
+							indexName)));
+
+			Map<String, IndexMappingRecord> result =
+				getMappingResponse.result();
+
+			IndexMappingRecord indexMappingRecord = result.get(indexName);
+
+			TypeMapping typeMapping = indexMappingRecord.mappings();
+
+			List<Map<String, DynamicTemplate>> dynamicTemplatesList =
+				typeMapping.dynamicTemplates();
+
+			Map<String, DynamicTemplate> firstDynamicTemplateMap =
+				dynamicTemplatesList.get(0);
+
+			Assert.assertTrue(
+				firstDynamicTemplateMap.containsKey(
+					"template_additional_mapping"));
+
+			Map<String, DynamicTemplate> lastDynamicTemplateMap =
+				dynamicTemplatesList.get(dynamicTemplatesList.size() - 1);
+
+			Assert.assertTrue(lastDynamicTemplateMap.containsKey("template_"));
+
+			FieldMappingAssert.assertType(
+				"keyword", "additionalKeyword", indexName,
+				openSearchIndicesClient);
+			FieldMappingAssert.assertType(
+				"text", "additionalText", indexName, openSearchIndicesClient);
+		}
+		finally {
+			openSearchIndicesClient.delete(
+				DeleteIndexRequest.of(
+					deleteIndexRequest -> deleteIndexRequest.index(indexName)));
+		}
 	}
 
 	@Test
