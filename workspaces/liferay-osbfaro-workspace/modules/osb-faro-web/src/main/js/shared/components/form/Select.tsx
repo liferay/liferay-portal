@@ -69,6 +69,7 @@ const FormSelect: React.FC<IFormSelectProps> = ({
 			<Select
 				{...otherProps}
 				{...field}
+				aria-invalid={touched && error ? true : undefined}
 				id={name}
 				name={name}
 				onChange={handleChange}
