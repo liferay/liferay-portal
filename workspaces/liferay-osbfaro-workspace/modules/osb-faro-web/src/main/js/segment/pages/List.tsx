@@ -459,10 +459,6 @@ export const List: React.FC<IListProps> = ({channelId, groupId, history}) => {
 									alignmentPosition={Align.BottomRight}
 									trigger={
 										<ClayButton
-											aria-label={
-												pageActionsLabel &&
-												Liferay.Language.get('menu')
-											}
 											className="button-root p-2 rounded-lg"
 											disabled={error || loading}
 											displayType="primary"
