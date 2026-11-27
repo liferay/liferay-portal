@@ -28,7 +28,11 @@ const UtmParametersTable: React.FC<IUtmParametersTableProps> = ({rows}) => (
 
 				return (
 					<ClayTable.Row key={name}>
-						<ClayTable.Cell className="text-dark" headingCell>
+						<ClayTable.Cell
+							className="text-dark"
+							headingCell
+							scope="row"
+						>
 							{name}
 						</ClayTable.Cell>
 
