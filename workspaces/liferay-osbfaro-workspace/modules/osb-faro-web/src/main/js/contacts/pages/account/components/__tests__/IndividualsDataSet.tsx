@@ -1,6 +1,6 @@
 import IndividualsDataSet, {getVisitorType} from '../IndividualsDataSet';
 import React from 'react';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {warmFrontendDataSet} from 'test/warm-frontend-data-set';
 import {WorkspacePage} from 'test/mock-page-context';
 
@@ -36,8 +36,6 @@ describe('IndividualsDataSet', () => {
 		jest.clearAllMocks();
 		lastFDSProps = undefined;
 	});
-
-	afterEach(cleanup);
 
 	it('should render the FrontendDataSet with the dataset id', () => {
 		renderDataSet();

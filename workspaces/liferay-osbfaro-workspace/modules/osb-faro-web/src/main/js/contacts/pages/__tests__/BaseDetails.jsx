@@ -2,7 +2,7 @@ import * as data from 'test/data';
 import BaseDetails from '../BaseDetails';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {cleanup, render} from '@testing-library/react';
+import {render} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
 import {WorkspacePage} from 'test/mock-page-context';
@@ -19,8 +19,6 @@ const DefaultComponent = props => (
 );
 
 describe('BaseDetails', () => {
-	afterEach(cleanup);
-
 	it('should render', async () => {
 		const {container} = render(<WorkspacePage><DefaultComponent /></WorkspacePage>);
 

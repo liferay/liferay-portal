@@ -1,11 +1,9 @@
 import AddDataSource from '../AddDataSource';
 import React from 'react';
-import {cleanup, render} from '@testing-library/react';
+import {render} from '@testing-library/react';
 import {WorkspacePage} from 'test/mock-page-context';
 
 describe('DistributionCard AddDataSource', () => {
-	afterEach(cleanup);
-
 	it('renders', () => {
 		const {getByRole, getByText} = render(<WorkspacePage><AddDataSource groupId='123' /></WorkspacePage>);
 

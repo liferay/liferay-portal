@@ -1,6 +1,6 @@
 import AccountInfo from '../AccountInfo';
 import React from 'react';
-import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import {WorkspacePage} from 'test/mock-page-context';
 
 const AccountPage = ({children}: {children: React.ReactNode}) => (
@@ -31,8 +31,6 @@ const mockAccount = {
 };
 
 describe('AccountInfo', () => {
-	afterEach(cleanup);
-
 	describe('rendering', () => {
 		it('should render the card title', () => {
 			renderAccountInfo(<AccountInfo account={mockAccount} />);

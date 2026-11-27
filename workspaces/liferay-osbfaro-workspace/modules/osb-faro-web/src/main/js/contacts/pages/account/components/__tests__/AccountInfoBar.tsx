@@ -1,6 +1,6 @@
 import AccountInfoBar from '../AccountInfoBar';
 import React from 'react';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {useLifecycleSelection} from 'shared/hooks/useLifecycleSelection';
 import {WorkspacePage} from 'test/mock-page-context';
 
@@ -49,8 +49,6 @@ const renderAccountInfoBar = (ui: React.ReactElement) =>
 	render(ui, {wrapper: AccountPage});
 
 describe('AccountInfoBar', () => {
-	afterEach(cleanup);
-
 	beforeEach(() => {
 		mockedUseLifecycleSelection.mockReturnValue(lifecycleSelection);
 	});

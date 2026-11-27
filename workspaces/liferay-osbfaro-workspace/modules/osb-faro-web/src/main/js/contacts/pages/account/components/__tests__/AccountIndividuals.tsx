@@ -1,6 +1,6 @@
 import AccountIndividuals from '../AccountIndividuals';
 import React from 'react';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('@liferay/frontend-data-set-web', () => ({
@@ -53,8 +53,6 @@ describe('AccountIndividuals', () => {
 
 		mockLocation();
 	});
-
-	afterEach(cleanup);
 
 	afterAll(() => {
 		Object.defineProperty(window, 'location', {

@@ -1,6 +1,6 @@
 import MostEngagedIndividuals from '../MostEngagedIndividuals';
 import React from 'react';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('@liferay/frontend-data-set-web', () => ({
@@ -45,8 +45,6 @@ const renderMostEngagedIndividuals = (
 	);
 
 describe('MostEngagedIndividuals', () => {
-	afterEach(cleanup);
-
 	afterAll(() => {
 		Object.defineProperty(window, 'location', {
 			configurable: true,
