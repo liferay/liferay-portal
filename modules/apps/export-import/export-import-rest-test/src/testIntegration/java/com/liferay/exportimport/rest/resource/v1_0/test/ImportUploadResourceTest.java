@@ -148,7 +148,7 @@ public class ImportUploadResourceTest extends BaseImportUploadResourceTestCase {
 
 		_testPostSiteImportUploadWhenFileIsEmpty();
 		_testPostSiteImportUploadWhenFileIsTooLarge();
-		_testPostSiteImportUploadWhenUserLacksPermission();
+		_testPostSiteImportUploadWhenUserPermissionIsMissing();
 	}
 
 	@Override
@@ -465,7 +465,7 @@ public class ImportUploadResourceTest extends BaseImportUploadResourceTestCase {
 		}
 	}
 
-	private void _testPostSiteImportUploadWhenUserLacksPermission()
+	private void _testPostSiteImportUploadWhenUserPermissionIsMissing()
 		throws Exception {
 
 		assertHttpResponseStatusCode(
