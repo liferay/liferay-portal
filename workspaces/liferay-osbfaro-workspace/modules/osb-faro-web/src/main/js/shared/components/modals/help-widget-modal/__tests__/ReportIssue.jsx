@@ -5,13 +5,10 @@ import ReportIssue from '../ReportIssue';
 import {InMemoryCache} from '@apollo/client';
 import {MockedProvider} from '@apollo/client/testing';
 import {Provider} from 'react-redux';
-import {cleanup} from '@testing-library/react';
 import {renderModal} from 'test/render-modal';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
 
 describe('ReportIssue', () => {
-	afterEach(cleanup);
-
 	it('should render', async () => {
 		const {getByText} = await renderModal(observer => (
 			<Provider store={mockStore()}>

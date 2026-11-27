@@ -2,7 +2,7 @@ import * as pedantic from 'test/pedantic';
 import mockStore from 'test/mock-store';
 import React from 'react';
 import TimeZoneSelectionModal from '../TimeZoneSelectionModal';
-import {cleanup, fireEvent, screen} from '@testing-library/react';
+import {fireEvent, screen} from '@testing-library/react';
 import {fromJS} from 'immutable';
 import {InMemoryCache} from '@apollo/client';
 import {MockedProvider} from '@apollo/client/testing';
@@ -65,7 +65,6 @@ describe('TimeZoneSelectionModal', () => {
 
 	afterEach(() => {
 		pedantic.enable();
-		cleanup();
 	});
 
 	it('should render', async () => {

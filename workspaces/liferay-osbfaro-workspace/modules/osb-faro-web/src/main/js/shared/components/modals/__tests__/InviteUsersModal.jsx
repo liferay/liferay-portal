@@ -1,13 +1,11 @@
 import InviteUsersModal from '../InviteUsersModal';
 import React from 'react';
-import {cleanup, fireEvent, screen} from '@testing-library/react';
+import {fireEvent, screen} from '@testing-library/react';
 import {noop} from 'lodash';
 import {renderModal} from 'test/render-modal';
 import {WorkspacePage} from 'test/mock-page-context';
 
 describe('InviteUsersModal', () => {
-	afterEach(cleanup);
-
 	it('should render', async () => {
 		await renderModal(observer => (
 			<InviteUsersModal observer={observer} onClose={noop} />

@@ -1,7 +1,7 @@
 import BatchActionModal from '../BatchActionModal';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {cleanup, fireEvent, screen} from '@testing-library/react';
+import {fireEvent, screen} from '@testing-library/react';
 import {MockedProvider} from '@apollo/client/testing';
 import {Provider} from 'react-redux';
 import {renderModal} from 'test/render-modal';
@@ -30,8 +30,6 @@ const DefaultComponent = ({observer, ...props}) => (
 );
 
 describe('BatchActionModal', () => {
-	afterEach(cleanup);
-
 	it('should render', async () => {
 		await renderModal(observer => <DefaultComponent observer={observer} />);
 

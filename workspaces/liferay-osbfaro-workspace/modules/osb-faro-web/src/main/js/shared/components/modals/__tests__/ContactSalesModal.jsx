@@ -1,6 +1,6 @@
 import ContactSalesModal from '../ContactSalesModal';
 import React from 'react';
-import {cleanup, fireEvent, screen} from '@testing-library/react';
+import {fireEvent, screen} from '@testing-library/react';
 import {noop} from 'lodash';
 import {renderModal} from 'test/render-modal';
 
@@ -9,8 +9,6 @@ const DefaultComponent = ({observer, ...props}) => (
 );
 
 describe('ContactSalesModal', () => {
-	afterEach(cleanup);
-
 	it('should render', async () => {
 		await renderModal(observer => <DefaultComponent observer={observer} />);
 

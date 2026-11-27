@@ -2,13 +2,7 @@ import * as pedantic from 'test/pedantic';
 import AddChannelModal from '../AddChannelModal';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {
-	act,
-	cleanup,
-	fireEvent,
-	screen,
-	waitFor
-} from '@testing-library/react';
+import {act, fireEvent, screen, waitFor} from '@testing-library/react';
 import {InMemoryCache} from '@apollo/client';
 import {MockedProvider} from '@apollo/client/testing';
 import {Provider} from 'react-redux';
@@ -42,7 +36,6 @@ describe('AddChannelModal', () => {
 
 	afterEach(() => {
 		pedantic.enable();
-		cleanup();
 	});
 
 	it('renders', async () => {
