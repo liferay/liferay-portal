@@ -134,6 +134,44 @@ public class ReleaseGraphManagerTest {
 	}
 
 	@Test
+	public void testGetUpgradeInfos() {
+		UpgradeInfo upgradeInfo1 = _createUpgradeInfo("0.0.0", "1.0.0");
+		UpgradeInfo upgradeInfo2 = _createUpgradeInfo("1.0.0", "2.0.0");
+		UpgradeInfo upgradeInfo3 = _createUpgradeInfo("2.0.0", "3.0.0");
+
+		ReleaseGraphManager releaseGraphManager = new ReleaseGraphManager(
+			Arrays.asList(upgradeInfo1, upgradeInfo2, upgradeInfo3));
+
+		Assert.assertEquals(
+			Arrays.asList(upgradeInfo2, upgradeInfo3),
+			releaseGraphManager.getUpgradeInfos("1.0.0"));
+
+		List<UpgradeInfo> upgradeInfos = releaseGraphManager.getUpgradeInfos(
+			"3.0.0");
+
+		Assert.assertTrue(upgradeInfos.isEmpty());
+	}
+
+	@Test
+	public void testGetUpgradeInfosWithMultipleEndNodes() {
+		ReleaseGraphManager releaseGraphManager = new ReleaseGraphManager(
+			Arrays.asList(
+				_createUpgradeInfo("1.0.0", "2.0.0"),
+				_createUpgradeInfo("1.0.0", "3.0.0")));
+
+		try {
+			releaseGraphManager.getUpgradeInfos("1.0.0");
+
+			Assert.fail();
+		}
+		catch (IllegalStateException illegalStateException) {
+			Assert.assertEquals(
+				"There are 2 possible end nodes for 1.0.0",
+				illegalStateException.getMessage());
+		}
+	}
+
+	@Test
 	public void testGetUpgradePath() {
 		UpgradeInfo upgradeInfo1 = _createUpgradeInfo("0.0.0", "0.1.0");
 		UpgradeInfo upgradeInfo2 = _createUpgradeInfo("0.1.0", "0.2.0");
