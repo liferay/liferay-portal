@@ -336,6 +336,7 @@ const HTMLBarChart: React.FC<IHTMLBarChartProps> = ({
 
 			{hasItems(items) && showControls && (
 				<button
+					aria-expanded={!!expanded}
 					className={`${CLASSNAME}-button`}
 					data-index={index}
 					onClick={handleClickToggleList}
