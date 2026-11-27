@@ -9,6 +9,7 @@ import userEvent from '@testing-library/user-event';
 import {openToast} from 'frontend-js-components-web';
 import React from 'react';
 
+import CMSDefaultValueService from '../../../../../src/main/resources/META-INF/resources/js/common/services/CMSDefaultValueService';
 import FolderService from '../../../../../src/main/resources/META-INF/resources/js/common/services/FolderService';
 import EditFolderDefaultValues from '../../../../../src/main/resources/META-INF/resources/js/main_view/folders/default_values/EditFolderDefaultValues';
 import {mockNavigate} from '../../../__mocks__/frontend-js-web';
@@ -26,10 +27,15 @@ const mockFolder = {
 };
 
 describe('EditFolderDefaultValues', () => {
+	let addOrUpdateObjectEntrySpy: jest.SpyInstance;
 	let getFolderSpy: jest.SpyInstance;
 	let updateFolderSpy: jest.SpyInstance;
 
 	beforeEach(() => {
+		addOrUpdateObjectEntrySpy = jest
+			.spyOn(CMSDefaultValueService, 'addOrUpdateObjectEntry')
+			.mockResolvedValue({data: {} as any, error: null});
+
 		getFolderSpy = jest
 			.spyOn(FolderService, 'getFolder')
 			.mockResolvedValue(mockFolder);
@@ -43,6 +49,7 @@ describe('EditFolderDefaultValues', () => {
 	});
 
 	afterEach(() => {
+		addOrUpdateObjectEntrySpy.mockRestore();
 		getFolderSpy.mockRestore();
 		updateFolderSpy.mockRestore();
 	});
@@ -228,6 +235,7 @@ describe('EditFolderDefaultValues', () => {
 			});
 		});
 
+		expect(addOrUpdateObjectEntrySpy).not.toHaveBeenCalled();
 		expect(mockNavigate).toHaveBeenCalledWith('/back');
 		expect(openToast).toHaveBeenCalledWith(
 			expect.objectContaining({
@@ -235,6 +243,51 @@ describe('EditFolderDefaultValues', () => {
 				type: 'success',
 			})
 		);
+	});
+
+	it('saves the changed default values after the folder', async () => {
+		await renderComponent(false, 'default-values');
+
+		await userEvent.type(screen.getByLabelText('title'), '!');
+
+		await userEvent.click(screen.getByRole('button', {name: 'save'}));
+
+		await waitFor(() => {
+			expect(addOrUpdateObjectEntrySpy).toHaveBeenCalledWith({
+				classExternalReferenceCode: 'folderERC',
+				className: 'com.liferay.object.model.ObjectEntryFolder',
+				defaultValues: [
+					{name: 'title', type: 'Text', value: {en_US: 'Title!'}},
+				],
+				externalReferenceCode: 'defaultValuesERC',
+				groupId: 20121,
+			});
+		});
+
+		expect(updateFolderSpy).toHaveBeenCalled();
+		expect(mockNavigate).toHaveBeenCalledWith('/back');
+	});
+
+	it('stays on the page when the default values cannot be saved', async () => {
+		addOrUpdateObjectEntrySpy.mockResolvedValue({
+			data: null,
+			error: 'Save failed!',
+		});
+
+		await renderComponent(false, 'default-values');
+
+		await userEvent.type(screen.getByLabelText('title'), '!');
+
+		await userEvent.click(screen.getByRole('button', {name: 'save'}));
+
+		await waitFor(() => {
+			expect(openToast).toHaveBeenCalledWith({
+				message: 'Save failed!',
+				type: 'danger',
+			});
+		});
+
+		expect(mockNavigate).not.toHaveBeenCalled();
 	});
 
 	it('shows an error message if the update fails', async () => {
