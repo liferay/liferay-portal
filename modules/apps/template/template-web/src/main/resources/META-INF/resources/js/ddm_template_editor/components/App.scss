@@ -49,7 +49,7 @@ $toolbarHeight: 6.875rem;
 		&-buttons {
 			align-items: center;
 			background-color: $light;
-			border-left: 1px solid $gray-300;
+			border-left: 1px solid var(--c-divider-color, $gray-300);
 			display: flex;
 			flex-direction: column;
 			height: 100%;
@@ -73,7 +73,7 @@ $toolbarHeight: 6.875rem;
 
 		&-content {
 			background-color: $white;
-			border-left: 1px solid $gray-300;
+			border-left: 1px solid var(--c-divider-color, $gray-300);
 			height: calc(
 				100vh -
 					(

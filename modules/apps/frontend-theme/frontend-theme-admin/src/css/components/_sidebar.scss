@@ -1,4 +1,9 @@
 .info-panel {
+	.sidebar {
+		border-left: 1px solid $c-divider-color;
+		box-shadow: none;
+	}
+
 	.sidebar > .sidenav-close {
 		float: right;
 		margin: 16px 16px 0 8px;
@@ -58,7 +63,7 @@
 	}
 
 	.navbar-collapse {
-		border-bottom: 1px solid $gray-400;
+		border-bottom: 1px solid $c-divider-color;
 	}
 
 	.navigation-bar-light,

@@ -82,11 +82,7 @@ html#{$cadmin-selector} {
 
 		.product-menu {
 			background-color: $product-menu-body-bg;
-			border-right: 0.05rem solid $cadmin-secondary-l0;
-
-			@media (max-resolution: 1dppx) {
-				border-right-color: $cadmin-secondary-l2;
-			}
+			border-right: 1px solid $cadmin-c-divider-color;
 
 			a {
 				color: $product-menu-nav-link-color;

@@ -98,7 +98,7 @@ $productMenuWidth: var(--product-menu-width, 320px);
 					}
 
 					> .tbar-item:first-child {
-						border-bottom: solid thin #e7e7ed;
+						border-bottom: 1px solid var(--c-divider-color, #e7e7ed);
 						width: 100%;
 					}
 

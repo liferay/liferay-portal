@@ -4,7 +4,7 @@ html#{$cadmin-selector} {
 	.cadmin {
 		&.lfr-analytics-reports-panel {
 			.sidebar {
-				border-left: 1px solid $cadmin-gray-300;
+				border-left: 1px solid $cadmin-c-divider-color;
 				box-shadow: none;
 			}
 

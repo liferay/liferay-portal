@@ -1,10 +1,6 @@
 .sidebar-container {
 	background-color: $light-l1;
-	border-right: 0.05rem solid $secondary-l0;
-
-	@media (max-resolution: 1dppx) {
-		border-right-color: $secondary-l2;
-	}
+	border-right: 1px solid $c-divider-color;
 
 	.lfr-layout-structure-item-sidebar & {
 		position: fixed;
@@ -14,23 +10,15 @@
 .cms-sidebar-nav {
 	@include media-breakpoint-up(md) {
 		background-color: $gray-100;
-		border-right: 0.05rem solid $secondary-l0;
+		border-right: 1px solid $c-divider-color;
 		max-width: var(--sidebar-layout-width, 280px);
 		min-height: var(--sidebar-layout-height);
 		min-width: var(--sidebar-layout-width, 280px);
 		scroll-behavior: smooth;
-
-		@media (max-resolution: 1dppx) {
-			border-right-color: $secondary-l2;
-		}
 	}
 }
 
 .fds .sidebar-light {
-	border-left: 0.05rem solid $secondary-l0;
+	border-left: 1px solid $c-divider-color;
 	box-shadow: none;
-
-	@media (max-resolution: 1dppx) {
-		border-left-color: $secondary-l2;
-	}
 }

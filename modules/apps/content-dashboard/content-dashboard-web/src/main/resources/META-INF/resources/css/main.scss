@@ -89,7 +89,7 @@ html#{$cadmin-selector} {
 
 		.content-dashboard.sidebar {
 			& {
-				border-left: 1px solid $cadmin-gray-300;
+				border-left: 1px solid $cadmin-c-divider-color;
 				bottom: 0;
 				box-shadow: none;
 				height: auto;
@@ -153,7 +153,7 @@ html#{$cadmin-selector} {
 
 				.sidebar-section {
 					.nav {
-						border-bottom: 1px solid $cadmin-gray-300;
+						border-bottom: 1px solid $cadmin-c-divider-color;
 					}
 				}
 			}

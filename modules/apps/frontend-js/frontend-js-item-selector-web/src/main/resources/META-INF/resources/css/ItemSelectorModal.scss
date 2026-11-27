@@ -13,7 +13,7 @@
 
 .item-selector-modal-sidebar {
 	background: var(--light-l1);
-	border-right: 1px solid var(--gray-300);
+	border-right: 1px solid var(--c-divider-color, var(--gray-300));
 	flex-shrink: 0;
 	overflow-y: auto;
 	padding-top: 0.5rem;

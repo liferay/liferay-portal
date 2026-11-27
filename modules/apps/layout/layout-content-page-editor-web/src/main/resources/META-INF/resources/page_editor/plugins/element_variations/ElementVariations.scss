@@ -29,7 +29,7 @@ $element-variations-sidebar-width: 320px;
 }
 
 .c-slideout .element-variations__sidebar {
-	border-right: 0.5px solid $secondary;
+	border-right: 1px solid var(--c-divider-color, $secondary);
 
 	.alert .close {
 		color: inherit;

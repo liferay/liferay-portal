@@ -42,7 +42,7 @@ html#{$cadmin-selector} {
 			@include side-navigation-shimmer;
 
 			background-color: $cadmin-light-l1;
-			border-right: 0.5px solid $cadmin-secondary-l0;
+			border-right: 1px solid $cadmin-c-divider-color;
 			box-shadow: none;
 
 			.side-navigation-skeleton {

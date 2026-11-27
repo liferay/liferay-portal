@@ -2,14 +2,14 @@
 
 .lfr-objects__model-builder-right-sidebar-definition-node {
 	&-content {
-		border-bottom: 1px solid $gray-200;
+		border-bottom: 1px solid var(--c-divider-color, $gray-200);
 		overflow-x: hidden;
 		padding: 1rem 1rem 0;
 	}
 
 	&-title {
 		align-items: center;
-		border-bottom: 1px solid $gray-200;
+		border-bottom: 1px solid var(--c-divider-color, $gray-200);
 		color: $gray-900;
 		display: flex;
 		font-size: 16px;

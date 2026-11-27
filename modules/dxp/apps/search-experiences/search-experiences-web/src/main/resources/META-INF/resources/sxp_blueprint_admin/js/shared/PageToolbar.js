@@ -326,7 +326,7 @@ export default function PageToolbar({
 
 						{!!children && (
 							<ClayToolbar.Item>
-								<div className="bg-secondary tbar-divider" />
+								<div className="tbar-divider" />
 							</ClayToolbar.Item>
 						)}
 

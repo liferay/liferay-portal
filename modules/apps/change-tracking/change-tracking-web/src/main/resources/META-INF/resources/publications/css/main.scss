@@ -573,7 +573,7 @@ table.publications-render-view {
 		height: 100%;
 
 		.sidebar-body {
-			border-color: $gray-300;
+			border-color: var(--c-divider-color, $gray-300);
 			border-style: solid;
 			border-width: 0 0 0.0625rem;
 			flex-grow: 1;

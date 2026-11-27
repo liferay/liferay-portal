@@ -3,7 +3,7 @@
 .lfr-objects__model-builder-right-sidebar-object-definition-node {
 	&-details {
 		align-items: center;
-		border-bottom: 1px solid $gray-200;
+		border-bottom: 1px solid var(--c-divider-color, $gray-200);
 		display: flex;
 		height: 4rem;
 		justify-content: space-between;
@@ -37,7 +37,7 @@
 	}
 
 	&-content {
-		border-bottom: 1px solid $gray-200;
+		border-bottom: 1px solid var(--c-divider-color, $gray-200);
 		padding: 1rem 1rem 0;
 	}
 }

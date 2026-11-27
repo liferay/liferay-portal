@@ -371,7 +371,7 @@ $section-header-bg: #cce6f7;
 	}
 
 	.toolbar {
-		border-bottom: 1px solid $border-color;
+		border-bottom: 1px solid var(--c-divider-color, $border-color);
 		margin-left: 12px;
 		min-height: 31px;
 		width: 98%;

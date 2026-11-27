@@ -159,7 +159,7 @@ $cadmin-tbar-inline-xl-down: map-deep-merge(
 $cadmin-component-tbar: () !default;
 $cadmin-component-tbar: map-deep-merge(
 	(
-		border-color: $cadmin-gray-300,
+		border-color: $cadmin-c-divider-color,
 		border-style: solid,
 		border-width: 0px 0px 1px 0px,
 		color: $cadmin-gray-600,

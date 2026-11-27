@@ -30,7 +30,7 @@ $zIndexContent: 0;
 html#{$cadmin-selector} .cadmin .page-editor__item-configuration-sidebar {
 	@include sidebar;
 	background: $cadmin-white;
-	border-left: 1px solid $cadmin-secondary-l3;
+	border-left: 1px solid $cadmin-c-divider-color;
 	right: 0;
 	transition:
 		transform ease $defaultTransitionDuration,
@@ -54,7 +54,7 @@ html#{$cadmin-selector}
 	.cadmin
 	.page-editor__item-configuration-sidebar {
 	&--open {
-		border-left: 1px solid $cadmin-secondary-l3;
+		border-left: 1px solid $cadmin-c-divider-color;
 		overflow: unset;
 		width: $defaultSidebarContentWidth;
 	}
@@ -173,7 +173,7 @@ html#{$cadmin-selector} .cadmin .page-editor__sidebar {
 
 	&__content {
 		background-color: $cadmin-white;
-		border-right: 1px solid $cadmin-secondary-l3;
+		border-right: 1px solid $cadmin-c-divider-color;
 		display: flex;
 		flex-direction: column;
 		height: calc(

@@ -1,8 +1,4 @@
 .sidebar-layout .fds .management-bar-wrapper {
-	border-bottom-color: $secondary-l0;
-	border-bottom-width: 0.05rem;
-
-	@media (max-resolution: 1dppx) {
-		border-bottom-color: $secondary-l2;
-	}
+	border-bottom-color: $c-divider-color;
+	border-bottom-width: 1px;
 }

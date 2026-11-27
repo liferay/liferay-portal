@@ -1,6 +1,6 @@
 .cms-control-menu {
-	border-bottom-width: 0.05rem;
-	border-color: $secondary-l0;
+	border-bottom-width: 1px;
+	border-color: $c-divider-color;
 
 	h1.tbar-section {
 		display: -webkit-box;
@@ -14,10 +14,6 @@
 			padding-left: 0.25rem;
 			padding-right: 0.25rem;
 		}
-	}
-
-	@media (max-resolution: 1dppx) {
-		border-color: $secondary-l2;
 	}
 }
 

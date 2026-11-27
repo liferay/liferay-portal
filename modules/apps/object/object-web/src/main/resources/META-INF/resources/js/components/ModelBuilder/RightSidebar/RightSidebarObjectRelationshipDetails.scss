@@ -20,7 +20,7 @@
 
 		&-container {
 			align-items: center;
-			border-bottom: 1px solid $gray-200;
+			border-bottom: 1px solid var(--c-divider-color, $gray-200);
 			display: flex;
 			height: 4rem;
 			justify-content: space-between;

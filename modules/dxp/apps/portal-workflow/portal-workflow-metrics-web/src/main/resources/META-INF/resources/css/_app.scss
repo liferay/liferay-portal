@@ -180,7 +180,7 @@
 
 .step-of-bar {
 	align-items: center;
-	border-bottom: 1px solid $gray-300;
+	border-bottom: 1px solid var(--c-divider-color, $gray-300);
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: space-between;
