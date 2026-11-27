@@ -5,19 +5,24 @@
 
 package com.liferay.source.formatter.dependencies;
 
+import java.io.File;
+import java.io.Reader;
+
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.LogRecord;
+
+import junit.framework.TestCase;
 
 import org.junit.Assert;
 
 /**
  * @author Alan Huang
  */
-public class SizeAssertionOrderTest extends BaseTestCase {
+public class SizeAssertionOrderTest extends TestCase {
 
-	public void method1() throws Exception {
-		List<String> names = _getNames();
-
+	public void method1(List<String> names) throws Exception {
 		Assert.assertEquals(names.toString(), 1, names.size());
 
 		String name = names.get(0);
@@ -27,35 +32,26 @@ public class SizeAssertionOrderTest extends BaseTestCase {
 		Assert.assertEquals("alpha", name);
 	}
 
-	public void method2() throws Exception {
-		AccountLifecycleStage[] accountLifecycleStages =
-			_getAccountLifecycleStages();
+	public void method2(File[] files, boolean indexed) throws Exception {
+		Assert.assertEquals(files.toString(), 2, files.length);
 
-		Assert.assertEquals(
-			accountLifecycleStages.toString(), 2,
-			accountLifecycleStages.length);
+		File file = files[0];
 
-		AccountLifecycleStage accountLifecycleStage = accountLifecycleStages[0];
+		Assert.assertEquals("alpha", file.getName());
 
-		Assert.assertEquals("alpha", accountLifecycleStage.getName());
+		_assertFile(files[1], "beta");
 
-		_assertAccountLifecycleStage(accountLifecycleStages[1], "beta");
-
-		Assert.assertTrue(_isIndexed());
+		Assert.assertTrue(indexed);
 	}
 
-	public void method3() throws Exception {
-		Map<String, Object> actions = _getActions();
-
+	public void method3(Map<String, Object> actions) throws Exception {
 		Assert.assertEquals(actions.toString(), 2, actions.size());
 		Assert.assertTrue(actions.containsKey("delete"));
 		Assert.assertTrue(actions.containsKey("get"));
 	}
 
-	public void method4() throws Exception {
-		String[] expectedValues = _getExpectedValues();
-
-		List<String> values = _getValues();
+	public void method4(String[] expectedValues, List<String> values)
+		throws Exception {
 
 		Assert.assertEquals(
 			values.toString(), expectedValues.length, values.size());
@@ -65,40 +61,32 @@ public class SizeAssertionOrderTest extends BaseTestCase {
 		Assert.assertEquals(expectedValues[0], value);
 	}
 
-	public void method5() throws Exception {
-		List<CPDVirtualSettingFileEntry> cpdVirtualSettingFileEntries =
-			_getCPDVirtualSettingFileEntries();
+	public void method5(File expectedFile, List<File> files) throws Exception {
+		Assert.assertEquals(files.toString(), 1, files.size());
 
-		Assert.assertEquals(
-			cpdVirtualSettingFileEntries.toString(), 1,
-			cpdVirtualSettingFileEntries.size());
+		File file = files.get(0);
 
-		CPDVirtualSettingFileEntry cpdVirtualSettingFileEntry =
-			cpdVirtualSettingFileEntries.get(0);
-
-		Assert.assertEquals(
-			_fileEntry.getFileEntryId(),
-			cpdVirtualSettingFileEntry.getFileEntryId());
+		Assert.assertEquals(expectedFile.getName(), file.getName());
 	}
 
-	public void method6() throws Exception {
-		List<Filter> filters = _getFilters(null);
+	public void method6(List<String> allFilters, List<String> assigneeFilters)
+		throws Exception {
+
+		List<String> filters = allFilters;
 
 		Assert.assertEquals(filters.toString(), 2, filters.size());
 
-		_assertFilter("assignee", filters.get(0));
-		_assertFilter("state", filters.get(1));
+		Assert.assertEquals("assignee", filters.get(0));
+		Assert.assertEquals("state", filters.get(1));
 
-		filters = _getFilters(_assetEntry);
+		filters = assigneeFilters;
 
 		Assert.assertEquals(filters.toString(), 1, filters.size());
 
-		_assertFilter("assignee", filters.get(0));
+		Assert.assertEquals("assignee", filters.get(0));
 	}
 
-	public void method7() throws Exception {
-		String[] includeAndOverrides = _getIncludeAndOverrides();
-
+	public void method7(String[] includeAndOverrides) throws Exception {
 		Assert.assertEquals(
 			"a.properties",
 			includeAndOverrides[includeAndOverrides.length - 2]);
@@ -107,55 +95,42 @@ public class SizeAssertionOrderTest extends BaseTestCase {
 			includeAndOverrides[includeAndOverrides.length - 1]);
 	}
 
-	public void method8() throws Exception {
-		List<Item> items = _getItems();
+	public void method8(List<File> files, boolean indexed) throws Exception {
+		Assert.assertEquals(files.toString(), 2, files.size());
 
-		Assert.assertEquals(items.toString(), 2, items.size());
+		File file = files.get(0);
 
-		Item item = items.get(0);
+		Assert.assertEquals("alpha", file.getName());
 
-		Assert.assertEquals("alpha", item.getName());
+		_assertFile(files.get(1), "beta");
 
-		_assertItem(items.get(1), "beta");
-
-		Assert.assertTrue(_isIndexed());
+		Assert.assertTrue(indexed);
 	}
 
-	public void method9() throws Exception {
-		JSONArray mappingTypesJSONArray = _getMappingTypesJSONArray();
+	public void method9(List<String[]> mappingTypes) throws Exception {
+		Assert.assertEquals(mappingTypes.toString(), 1, mappingTypes.size());
 
-		Assert.assertEquals(
-			mappingTypesJSONArray.toString(), 1,
-			mappingTypesJSONArray.length());
+		String[] subtypes = mappingTypes.get(0);
 
-		JSONObject mappingTypeJSONObject = mappingTypesJSONArray.getJSONObject(
-			0);
+		Assert.assertEquals(subtypes.toString(), 1, subtypes.length);
 
-		Assert.assertEquals("id", mappingTypeJSONObject.getString("id"));
+		String subtype = subtypes[0];
 
-		JSONArray subtypesJSONArray = mappingTypeJSONObject.getJSONArray(
-			"subtypes");
-
-		Assert.assertEquals(
-			subtypesJSONArray.toString(), 1, subtypesJSONArray.length());
-
-		JSONObject subtypeJSONObject = subtypesJSONArray.getJSONObject(0);
-
-		Assert.assertEquals("label", subtypeJSONObject.getString("label"));
+		Assert.assertEquals("label", subtype);
 	}
 
-	public void method10() throws Exception {
-		List<DropdownItem> primaryDropdownItems = _getPrimaryDropdownItems();
+	public void method10(
+			boolean featureFlagEnabled, List<String> primaryDropdownItems)
+		throws Exception {
 
-		if (_featureFlagEnabled) {
+		if (featureFlagEnabled) {
 			Assert.assertEquals(
 				primaryDropdownItems.toString(), 2,
 				primaryDropdownItems.size());
 
-			DropdownItem primaryDropdownItem = primaryDropdownItems.get(1);
+			String primaryDropdownItem = primaryDropdownItems.get(1);
 
-			Assert.assertEquals(
-				Boolean.TRUE, primaryDropdownItem.get("deprecated"));
+			Assert.assertEquals("deprecated", primaryDropdownItem);
 		}
 		else {
 			Assert.assertEquals(
@@ -164,50 +139,40 @@ public class SizeAssertionOrderTest extends BaseTestCase {
 		}
 	}
 
-	public void method11() throws Exception {
-		List<Role> roles = _getRoles();
+	public void method11(List<String> roles) throws Exception {
+		String role = roles.get(0);
 
-		Role role = roles.get(0);
-
-		Assert.assertEquals("Administrator", role.getName());
+		Assert.assertEquals("Administrator", role);
 
 		Assert.assertEquals(roles.toString(), 1, roles.size());
 	}
 
-	public void method12() throws Exception {
-		List<Tag> tags = _getTags();
-
+	public void method12(List<String> tags) throws Exception {
 		Assert.assertEquals(tags.toString(), 1, tags.size());
 
-		Tag tag = tags.get(0);
+		String tag = tags.get(0);
 
-		Assert.assertEquals("alpha", tag.getName());
+		Assert.assertEquals("alpha", tag);
 
 		if (tags.contains(tag) && !tags.isEmpty()) {
-			_deleteTag(tag);
+			Assert.assertNotNull(tag);
 		}
 	}
 
-	public void method13() throws Exception {
-		List<LogEntry> logEntries = _getLogEntries();
+	public void method13(List<LogRecord> logRecords) throws Exception {
+		LogRecord logRecord = logRecords.get(0);
 
-		LogEntry logEntry = logEntries.get(0);
+		Throwable throwable = logRecord.getThrown();
 
-		Throwable throwable = logEntry.getThrowable();
+		Assert.assertEquals("No file entry exists", throwable.getMessage());
 
-		Assert.assertEquals(
-			StringBundler.concat(
-				"No FileEntry exists with the key {fileEntryId=", _fileEntryId,
-				"}"),
-			throwable.getMessage());
+		Assert.assertEquals(logRecords.toString(), 1, logRecords.size());
 
-		Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
-		Assert.assertSame(NoSuchFileEntryException.class, throwable.getClass());
+		Assert.assertSame(IllegalArgumentException.class, throwable.getClass());
 	}
 
-	public void method14() throws Exception {
-		List<String> values = _getValues();
+	public void method14(List<String> expectedValues, List<String> values)
+		throws Exception {
 
 		Assert.assertEquals(values.toString(), 1, values.size());
 
@@ -215,13 +180,13 @@ public class SizeAssertionOrderTest extends BaseTestCase {
 
 		Assert.assertEquals("alpha", value);
 
-		Assert.assertEquals(_expectedValues, values);
+		Assert.assertEquals(expectedValues, values);
 	}
 
-	public void method15() throws Exception {
+	public void method15(Reader reader) throws Exception {
 		char[] buffer = new char[8];
 
-		int read = _read(buffer);
+		int read = reader.read(buffer);
 
 		Assert.assertEquals(buffer.length, read);
 
@@ -230,49 +195,51 @@ public class SizeAssertionOrderTest extends BaseTestCase {
 		}
 	}
 
-	public void method16() throws Exception {
-		Role role = _addRole();
+	public void method16(String guestRole, List<String> roles)
+		throws Exception {
 
-		Assert.assertEquals("Guest", role.getName());
+		String role = guestRole;
 
-		List<Role> roles = _getRoles();
+		Assert.assertEquals("Guest", role);
 
 		role = roles.get(0);
 
 		Assert.assertEquals(roles.toString(), 1, roles.size());
 
-		Assert.assertEquals("Administrator", role.getName());
+		Assert.assertEquals("Administrator", role);
 	}
 
-	public void method17() throws Exception {
-		List<Item> items = _getItems();
+	public void method17(List<String> items, Runnable registerItemRunnable)
+		throws Exception {
 
 		Assert.assertEquals(items.toString(), 0, items.size());
 
-		_registerItem();
+		registerItemRunnable.run();
 
-		Item item = items.get(0);
+		String item = items.get(0);
 
-		Assert.assertEquals("alpha", item.getName());
+		Assert.assertEquals("alpha", item);
 	}
 
-	public void method18() throws Exception {
-		Map<String, String> headers = _response.getHeaders();
+	public void method18(Map<String, String> map) throws Exception {
+		Map<String, String> headers = Collections.unmodifiableMap(map);
 
 		Assert.assertEquals(headers.toString(), 1, headers.size());
 		Assert.assertEquals("alpha", headers.get("name1"));
 
-		_response.setHeader("name2", "beta");
+		map.put("name2", "beta");
 
 		Assert.assertEquals("beta", headers.get("name2"));
 	}
 
-	protected Item method19() throws Exception {
-		List<Item> items = _getItems();
-
+	protected String method19(List<String> items) throws Exception {
 		Assert.assertEquals(items.toString(), 1, items.size());
 
 		return items.get(0);
+	}
+
+	private void _assertFile(File file, String name) {
+		Assert.assertEquals(name, file.getName());
 	}
 
 }
