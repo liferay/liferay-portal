@@ -10,7 +10,7 @@ import EventCountPill from 'shared/components/EventCountPill';
 import getCN from 'classnames';
 import Loading from 'shared/components/Loading';
 import moment from 'moment';
-import React, {FC, useState} from 'react';
+import React, {FC, useId, useState} from 'react';
 import RowMain from 'shared/components/RowMain';
 import TextTruncate from './TextTruncate';
 import {capitalize} from 'lodash';
@@ -182,53 +182,62 @@ const ExternalLink: FC<{url: string}> = ({url}) => (
 );
 
 /**
- * One titled table of the expanded row's payload. The property column carries
- * the heading role so a screen reader announces which attribute a value belongs
- * to, the same way the visible bold treatment does.
+ * One titled table of the expanded row's payload. The table takes its name from
+ * the title, so a screen reader announces which table it enters. The property
+ * column carries the heading role so a screen reader announces which attribute a
+ * value belongs to, the same way the visible bold treatment does.
  */
-const PayloadTable: FC<{table: IPayloadTable}> = ({table: {rows, title}}) => (
-	<div className="payload-table">
-		<div className="payload-table-title text-uppercase">
-			<Text size={2} weight="semi-bold">
-				{title}
-			</Text>
-		</div>
+const PayloadTable: FC<{table: IPayloadTable}> = ({table: {rows, title}}) => {
+	const titleId = useId();
 
-		<ClayTable className="table-sm" striped={false}>
-			<ClayTable.Head>
-				<ClayTable.Row>
-					<ClayTable.Cell headingCell>
-						{Liferay.Language.get('property')}
-					</ClayTable.Cell>
+	return (
+		<div className="payload-table">
+			<div className="payload-table-title text-uppercase" id={titleId}>
+				<Text size={2} weight="semi-bold">
+					{title}
+				</Text>
+			</div>
 
-					<ClayTable.Cell headingCell>
-						{Liferay.Language.get('value')}
-					</ClayTable.Cell>
-				</ClayTable.Row>
-			</ClayTable.Head>
-
-			<ClayTable.Body>
-				{rows.map(({href, property, value}) => (
-					<ClayTable.Row key={property}>
-						<ClayTable.Cell className="text-dark" headingCell>
-							{property}
+			<ClayTable
+				aria-labelledby={titleId}
+				className="table-sm"
+				striped={false}
+			>
+				<ClayTable.Head>
+					<ClayTable.Row>
+						<ClayTable.Cell headingCell>
+							{Liferay.Language.get('property')}
 						</ClayTable.Cell>
 
-						<ClayTable.Cell>
-							{href ? (
-								<ClayLink className="text-dark" href={href}>
-									{value}
-								</ClayLink>
-							) : (
-								<DataValue value={value} />
-							)}
+						<ClayTable.Cell headingCell>
+							{Liferay.Language.get('value')}
 						</ClayTable.Cell>
 					</ClayTable.Row>
-				))}
-			</ClayTable.Body>
-		</ClayTable>
-	</div>
-);
+				</ClayTable.Head>
+
+				<ClayTable.Body>
+					{rows.map(({href, property, value}) => (
+						<ClayTable.Row key={property}>
+							<ClayTable.Cell className="text-dark" headingCell>
+								{property}
+							</ClayTable.Cell>
+
+							<ClayTable.Cell>
+								{href ? (
+									<ClayLink className="text-dark" href={href}>
+										{value}
+									</ClayLink>
+								) : (
+									<DataValue value={value} />
+								)}
+							</ClayTable.Cell>
+						</ClayTable.Row>
+					))}
+				</ClayTable.Body>
+			</ClayTable>
+		</div>
+	);
+};
 
 /**
  * The payload as the API returned it, with a button that copies exactly what is
