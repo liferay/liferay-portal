@@ -67,14 +67,14 @@ public class FragmentAIAssistantProductNavigationControlMenuEntry
 		if (!Objects.equals(
 				FragmentPortletKeys.FRAGMENT,
 				portletDisplay.getPortletName()) ||
-			Validator.isNotNull(
-				ParamUtil.getString(
-					httpServletRequest,
-					portletDisplay.getNamespace() + "mvcRenderCommandName")) ||
 			!FragmentPermission.contains(
 				themeDisplay.getPermissionChecker(),
 				themeDisplay.getScopeGroupId(),
-				FragmentActionKeys.MANAGE_FRAGMENT_ENTRIES)) {
+				FragmentActionKeys.MANAGE_FRAGMENT_ENTRIES) ||
+			Validator.isNotNull(
+				ParamUtil.getString(
+					httpServletRequest,
+					portletDisplay.getNamespace() + "mvcRenderCommandName"))) {
 
 			return false;
 		}
