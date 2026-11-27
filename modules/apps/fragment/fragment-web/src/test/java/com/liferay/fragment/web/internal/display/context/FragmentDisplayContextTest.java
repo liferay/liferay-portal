@@ -392,8 +392,6 @@ public class FragmentDisplayContextTest {
 	}
 
 	private void _testGetFragmentCollectionFromDifferentGroup() {
-		long fragmentCollectionId = RandomTestUtil.randomLong();
-
 		FragmentCollection fragmentCollection = Mockito.mock(
 			FragmentCollection.class);
 
@@ -402,6 +400,8 @@ public class FragmentDisplayContextTest {
 		).thenReturn(
 			RandomTestUtil.randomLong()
 		);
+
+		long fragmentCollectionId = RandomTestUtil.randomLong();
 
 		Mockito.when(
 			_httpServletRequest.getParameter("fragmentCollectionId")
@@ -443,17 +443,18 @@ public class FragmentDisplayContextTest {
 	}
 
 	private void _testGetFragmentCollectionFromSameGroup() {
-		long fragmentCollectionId = RandomTestUtil.randomLong();
-		long groupId = RandomTestUtil.randomLong();
-
 		FragmentCollection fragmentCollection = Mockito.mock(
 			FragmentCollection.class);
+
+		long groupId = RandomTestUtil.randomLong();
 
 		Mockito.when(
 			fragmentCollection.getGroupId()
 		).thenReturn(
 			groupId
 		);
+
+		long fragmentCollectionId = RandomTestUtil.randomLong();
 
 		Mockito.when(
 			_httpServletRequest.getParameter("fragmentCollectionId")
@@ -496,8 +497,6 @@ public class FragmentDisplayContextTest {
 	}
 
 	private void _testGetFragmentCollectionFromSystemGroup() {
-		long fragmentCollectionId = RandomTestUtil.randomLong();
-
 		FragmentCollection fragmentCollection = Mockito.mock(
 			FragmentCollection.class);
 
@@ -506,6 +505,8 @@ public class FragmentDisplayContextTest {
 		).thenReturn(
 			CompanyConstants.SYSTEM
 		);
+
+		long fragmentCollectionId = RandomTestUtil.randomLong();
 
 		Mockito.when(
 			_httpServletRequest.getParameter("fragmentCollectionId")
