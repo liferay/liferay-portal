@@ -1,6 +1,6 @@
 import ConnectSalesforce from '../ConnectSalesforce';
 import React from 'react';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('settings/components/base-page/WizardPage', () => ({
@@ -15,8 +15,6 @@ jest.mock('settings/components/base-page/WizardPage', () => ({
 }));
 
 describe('ConnectSalesforce', () => {
-	afterEach(cleanup);
-
 	it.each`
 		ldpEnabled | description
 		${false}   | ${/^select which salesforce data you would like to sync to analytics cloud\.$/i}

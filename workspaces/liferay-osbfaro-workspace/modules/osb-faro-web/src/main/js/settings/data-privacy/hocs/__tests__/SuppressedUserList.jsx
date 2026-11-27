@@ -1,7 +1,7 @@
 import mockStore from 'test/mock-store';
 import React from 'react';
 import SuppressedUserList from '../SuppressedUserList';
-import {cleanup, render} from '@testing-library/react';
+import {render} from '@testing-library/react';
 import {GDPRRequestStatuses} from 'shared/util/constants';
 import {InMemoryCache} from '@apollo/client';
 import {MockedProvider} from '@apollo/client/testing';
@@ -55,8 +55,6 @@ const WrappedComponent = props => (
 );
 
 describe('Suppressed User List', () => {
-	afterEach(cleanup);
-
 	it('should render', async () => {
 		const {container} = render(<WrappedComponent />);
 

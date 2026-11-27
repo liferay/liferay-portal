@@ -1,5 +1,5 @@
 import React from 'react';
-import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import {ConnectLiferayDXPStep} from '../ConnectLiferayDXPStep';
 import {WorkspacePage} from 'test/mock-page-context';
 
@@ -36,8 +36,6 @@ const renderStep = (ldpEnabled) =>
 	);
 
 describe('ConnectLiferayDXPStep', () => {
-	afterEach(cleanup);
-
 	it.each`
 		ldpEnabled | message
 		${false}   | ${/^this action will stop syncing data from your liferay dxp instance to this analytics cloud workspace\./i}

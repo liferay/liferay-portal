@@ -1,13 +1,7 @@
 import mockStore from 'test/mock-store';
 import React from 'react';
 import SearchCard from '../SearchCard';
-import {
-	cleanup,
-	fireEvent,
-	render,
-	screen,
-	waitFor
-} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {InMemoryCache} from '@apollo/client';
 import {MockedProvider} from '@apollo/client/testing';
 import {mockSearchStringListReq} from 'test/graphql-data';
@@ -36,8 +30,6 @@ const WrappedComponent = props => (
 );
 
 describe('SearchCard', () => {
-	afterEach(cleanup);
-
 	it('should render', async () => {
 		mockCurrentUser();
 

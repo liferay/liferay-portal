@@ -3,7 +3,7 @@ import * as data from 'test/data';
 import InterestTopics from '../InterestTopics';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {cleanup, render} from '@testing-library/react';
+import {render} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
 import {WorkspacePage} from 'test/mock-page-context';
@@ -21,8 +21,6 @@ const Wrapper = ({children, params = {}, store = mockStore()}) => (
 );
 
 describe('InterestTopics', () => {
-	afterEach(cleanup);
-
 	it('should render', async () => {
 		API.blockedKeywords.search.mockReturnValue(
 			Promise.resolve({items: [data.mockBlockedKeyword(1)], total: 1})

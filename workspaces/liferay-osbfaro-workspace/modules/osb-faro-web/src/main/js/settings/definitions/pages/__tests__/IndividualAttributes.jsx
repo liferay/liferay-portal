@@ -3,7 +3,7 @@ import * as data from 'test/data';
 import IndividualAttributes from '../IndividualAttributes';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
 import {WorkspacePage} from 'test/mock-page-context';
@@ -37,8 +37,6 @@ describe('IndividualAttributes', () => {
 	afterAll(() => {
 		global.Date = OriginalDate;
 	});
-
-	afterEach(cleanup);
 
 	it('should render', async () => {
 		const {container} = render(<DefaultComponent />);

@@ -5,7 +5,7 @@ import mockStore from 'test/mock-store';
 import React from 'react';
 import UserList from '../UserList';
 import {ClayIconSpriteContext} from '@clayui/icon';
-import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
 import {WorkspacePage} from 'test/mock-page-context';
@@ -66,7 +66,6 @@ describe('ChannelUserList', () => {
 
 	afterEach(() => {
 		pedantic.enable();
-		cleanup();
 	});
 
 	it('should render', async () => {

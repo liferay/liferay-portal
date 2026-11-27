@@ -3,7 +3,7 @@ import * as data from 'test/data';
 import ChannelList from '../ChannelList';
 import mockStore, {mockStoreData} from 'test/mock-store';
 import React from 'react';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {TimeZone} from 'shared/util/records';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
@@ -24,8 +24,6 @@ const Wrapper = ({children, ldpEnabled, store = mockStore()}) => (
 );
 
 describe('Channels List', () => {
-	afterEach(cleanup);
-
 	it('should list the properties of the workspace', async () => {
 		API.channels.search.mockReturnValue(
 			Promise.resolve(data.mockChannels())
@@ -118,8 +116,6 @@ describe('Channels List', () => {
 });
 
 describe('ChannelList', () => {
-	afterEach(cleanup);
-
 	it('renders the date added in the workspace time zone', async () => {
 		API.channels.search.mockReturnValue(
 			Promise.resolve({

@@ -1,7 +1,7 @@
 import * as data from 'test/data';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {cleanup, render} from '@testing-library/react';
+import {render} from '@testing-library/react';
 import {Project, User} from 'shared/util/records';
 import {Provider} from 'react-redux';
 import {Workspace} from '../Workspace';
@@ -28,8 +28,6 @@ const DefaultComponent = props => (
 );
 
 describe('Workspace Settting', () => {
-	afterEach(cleanup);
-
 	it('should render', () => {
 		mockCurrentUser();
 

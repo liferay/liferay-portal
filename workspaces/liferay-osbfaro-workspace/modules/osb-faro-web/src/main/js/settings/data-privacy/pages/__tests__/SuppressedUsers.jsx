@@ -1,6 +1,6 @@
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {cleanup, render} from '@testing-library/react';
+import {render} from '@testing-library/react';
 import {MockedProvider} from '@apollo/client/testing';
 import {mockSuppressedUsersListReq} from 'test/graphql-data';
 import {Provider} from 'react-redux';
@@ -27,8 +27,6 @@ const mockItems = [
 ];
 
 describe('SuppressedUsers', () => {
-	afterEach(cleanup);
-
 	it('should render', async () => {
 		const mocks = [
 			mockSuppressedUsersListReq(mockItems, {

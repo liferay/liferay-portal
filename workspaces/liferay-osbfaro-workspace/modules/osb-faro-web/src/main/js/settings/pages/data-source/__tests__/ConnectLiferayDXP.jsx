@@ -1,6 +1,6 @@
 import ConnectLiferayDXP from '../ConnectLiferayDXP';
 import React from 'react';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {WorkspacePage} from 'test/mock-page-context';
 
 jest.mock('settings/components/base-page/WizardPage', () => ({
@@ -15,8 +15,6 @@ jest.mock('settings/components/base-page/WizardPage', () => ({
 }));
 
 describe('ConnectLiferayDXP', () => {
-	afterEach(cleanup);
-
 	it.each`
 		ldpEnabled | description
 		${false}   | ${/^connect your dxp instance to analytics cloud to start tracking users visits and interactions within your sites\.$/i}

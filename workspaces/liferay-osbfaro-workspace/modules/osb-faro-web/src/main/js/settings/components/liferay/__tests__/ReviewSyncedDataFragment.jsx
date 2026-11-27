@@ -1,11 +1,9 @@
 import React from 'react';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {ReviewSyncedDataFragment} from '../ReviewSyncedDataFragment';
 import {WorkspacePage} from 'test/mock-page-context';
 
 describe('ReviewSyncedDataFragment', () => {
-	afterEach(cleanup);
-
 	it.each`
 		ldpEnabled | productName
 		${false}   | ${'analytics cloud'}

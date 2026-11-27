@@ -2,7 +2,7 @@ import * as data from 'test/data';
 import mockStore from 'test/mock-store';
 import React from 'react';
 import MarketoCampaignOverview from '../MarketoCampaignOverview';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {DataSource} from 'shared/util/records';
 import {MockedProvider} from '@apollo/client/testing';
 import {Provider} from 'react-redux';
@@ -28,8 +28,6 @@ const WrappedComponent = ({ldpEnabled, ...props}) => (
 );
 
 describe('MarketoCampaignOverview', () => {
-	afterEach(cleanup);
-
 	it('should render the connected data source with the synced leads and companies count', async () => {
 		useRequest.mockReturnValue({
 			data: 10,

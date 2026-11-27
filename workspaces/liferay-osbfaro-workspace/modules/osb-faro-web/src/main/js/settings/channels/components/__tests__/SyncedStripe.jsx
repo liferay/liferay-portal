@@ -1,11 +1,9 @@
 import React from 'react';
 import SyncedStripe, {getTitle} from '../SyncedStripe';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {WorkspacePage} from 'test/mock-page-context';
 
 describe('SyncedStripe', () => {
-	afterEach(cleanup);
-
 	it('should render', () => {
 		const {container} = render(
 			<WorkspacePage>

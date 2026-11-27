@@ -1,7 +1,7 @@
 import BundleRouter from 'route-middleware/BundleRouter';
 import mockStore from 'test/mock-store';
 import React, {lazy} from 'react';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {User as UserRoutes} from '../index';
 import {WorkspacePage} from 'test/mock-page-context';
@@ -41,8 +41,6 @@ const DefaultComponent = props => (
 );
 
 describe('UserRoutes', () => {
-	afterEach(cleanup);
-
 	it('should render', () => {
 		mockCurrentUser();
 
