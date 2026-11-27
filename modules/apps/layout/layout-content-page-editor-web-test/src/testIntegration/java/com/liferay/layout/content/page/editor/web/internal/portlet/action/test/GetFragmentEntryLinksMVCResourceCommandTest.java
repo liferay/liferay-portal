@@ -9,11 +9,15 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
+import com.liferay.journal.constants.JournalFolderConstants;
+import com.liferay.journal.model.JournalArticle;
+import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
+import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -21,11 +25,14 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.portlet.MockLiferayResourceRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayResourceResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -34,6 +41,7 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
@@ -84,6 +92,7 @@ public class GetFragmentEntryLinksMVCResourceCommandTest {
 	}
 
 	@Test
+	@TestInfo("LPD-117790")
 	public void testGetFragmentEntryLinks() throws Exception {
 		_testGetFragmentEntryLinksWithInvalidFragmentEntryLinkId();
 		_testGetFragmentEntryLinksWithLayoutFragmentEntryLink();
@@ -92,6 +101,7 @@ public class GetFragmentEntryLinksMVCResourceCommandTest {
 		_testGetFragmentEntryLinksWithOtherGroupFragmentEntryLink();
 		_testGetFragmentEntryLinksWithOtherLayoutFragmentEntryLink();
 		_testGetFragmentEntryLinksWithOtherMasterLayoutFragmentEntryLink();
+		_testGetFragmentEntryLinksWithoutViewPermission();
 	}
 
 	private FragmentEntryLink _addFragmentEntryLink(Layout layout)
@@ -114,7 +124,9 @@ public class GetFragmentEntryLinksMVCResourceCommandTest {
 	}
 
 	private MockLiferayResourceRequest _getMockLiferayResourceRequest(
-			Layout layout, Long... fragmentEntryLinkIds)
+			Layout layout,
+			UnsafeFunction<Long, JSONObject, Exception> unsafeFunction,
+			Long... fragmentEntryLinkIds)
 		throws Exception {
 
 		MockLiferayResourceRequest mockLiferayResourceRequest =
@@ -129,8 +141,7 @@ public class GetFragmentEntryLinksMVCResourceCommandTest {
 			"data",
 			JSONUtil.toJSONArray(
 				fragmentEntryLinkIds,
-				fragmentEntryLinkId -> JSONUtil.put(
-					"fragmentEntryLinkId", fragmentEntryLinkId)
+				fragmentEntryLinkId -> unsafeFunction.apply(fragmentEntryLinkId)
 			).toString());
 		mockLiferayResourceRequest.setParameter(
 			"segmentsExperienceId",
@@ -145,11 +156,25 @@ public class GetFragmentEntryLinksMVCResourceCommandTest {
 			Layout layout, Long... fragmentEntryLinkIds)
 		throws Exception {
 
+		return _serveResource(
+			layout,
+			fragmentEntryLinkId -> JSONUtil.put(
+				"fragmentEntryLinkId", fragmentEntryLinkId),
+			fragmentEntryLinkIds);
+	}
+
+	private JSONArray _serveResource(
+			Layout layout,
+			UnsafeFunction<Long, JSONObject, Exception> unsafeFunction,
+			Long... fragmentEntryLinkIds)
+		throws Exception {
+
 		MockLiferayResourceResponse mockLiferayResourceResponse =
 			new MockLiferayResourceResponse();
 
 		_mvcResourceCommand.serveResource(
-			_getMockLiferayResourceRequest(layout, fragmentEntryLinkIds),
+			_getMockLiferayResourceRequest(
+				layout, unsafeFunction, fragmentEntryLinkIds),
 			mockLiferayResourceResponse);
 
 		ByteArrayOutputStream byteArrayOutputStream =
@@ -323,6 +348,49 @@ public class GetFragmentEntryLinksMVCResourceCommandTest {
 		JSONObject jsonObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals(0, jsonObject.length());
+
+		Assert.assertEquals(1, jsonArray.length());
+	}
+
+	private void _testGetFragmentEntryLinksWithoutViewPermission()
+		throws Exception {
+
+		_serviceContext.setAddGroupPermissions(false);
+		_serviceContext.setAddGuestPermissions(false);
+
+		JournalArticle journalArticle = JournalTestUtil.addArticle(
+			_group.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID, _serviceContext);
+
+		FragmentEntryLink fragmentEntryLink = _addFragmentEntryLink(
+			_draftLayout);
+
+		JSONArray jsonArray = null;
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER))) {
+
+			jsonArray = _serveResource(
+				_draftLayout,
+				fragmentEntryLinkId -> JSONUtil.put(
+					"fragmentEntryLinkId", fragmentEntryLinkId
+				).put(
+					"itemClassName", JournalArticle.class.getName()
+				).put(
+					"itemClassPK", journalArticle.getResourcePrimKey()
+				),
+				fragmentEntryLink.getFragmentEntryLinkId());
+		}
+
+		JSONObject jsonObject = jsonArray.getJSONObject(0);
+
+		Assert.assertEquals(
+			fragmentEntryLink.getFragmentEntryLinkId(),
+			jsonObject.getLong("fragmentEntryLinkId"));
+
+		String content = jsonObject.getString("content");
+
+		Assert.assertFalse(content.contains(journalArticle.getTitle()));
 
 		Assert.assertEquals(1, jsonArray.length());
 	}
