@@ -470,6 +470,91 @@ public class ObjectEntryPersistenceImpl
 	}
 
 	private CollectionPersistenceFinder<ObjectEntry, NoSuchObjectEntryException>
+		_collectionPersistenceFinderByRootObjectEntryId;
+
+	/**
+	 * Returns an ordered range of all the object entries where rootObjectEntryId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>ObjectEntryModelImpl</code>.
+	 * </p>
+	 *
+	 * @param rootObjectEntryId the root object entry ID
+	 * @param start the lower bound of the range of object entries
+	 * @param end the upper bound of the range of object entries (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching object entries
+	 */
+	@Override
+	public List<ObjectEntry> findByRootObjectEntryId(
+		long rootObjectEntryId, int start, int end,
+		OrderByComparator<ObjectEntry> orderByComparator,
+		boolean useFinderCache) {
+
+		return _collectionPersistenceFinderByRootObjectEntryId.find(
+			finderCache, new Object[] {rootObjectEntryId}, start, end,
+			orderByComparator, useFinderCache);
+	}
+
+	/**
+	 * Returns the first object entry in the ordered set where rootObjectEntryId = &#63;.
+	 *
+	 * @param rootObjectEntryId the root object entry ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching object entry
+	 * @throws NoSuchObjectEntryException if a matching object entry could not be found
+	 */
+	@Override
+	public ObjectEntry findByRootObjectEntryId_First(
+			long rootObjectEntryId,
+			OrderByComparator<ObjectEntry> orderByComparator)
+		throws NoSuchObjectEntryException {
+
+		return _collectionPersistenceFinderByRootObjectEntryId.findFirst(
+			finderCache, new Object[] {rootObjectEntryId}, orderByComparator);
+	}
+
+	/**
+	 * Returns the first object entry in the ordered set where rootObjectEntryId = &#63;.
+	 *
+	 * @param rootObjectEntryId the root object entry ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching object entry, or <code>null</code> if a matching object entry could not be found
+	 */
+	@Override
+	public ObjectEntry fetchByRootObjectEntryId_First(
+		long rootObjectEntryId,
+		OrderByComparator<ObjectEntry> orderByComparator) {
+
+		return _collectionPersistenceFinderByRootObjectEntryId.fetchFirst(
+			finderCache, new Object[] {rootObjectEntryId}, orderByComparator);
+	}
+
+	/**
+	 * Removes all the object entries where rootObjectEntryId = &#63; from the database.
+	 *
+	 * @param rootObjectEntryId the root object entry ID
+	 */
+	@Override
+	public void removeByRootObjectEntryId(long rootObjectEntryId) {
+		_collectionPersistenceFinderByRootObjectEntryId.remove(
+			finderCache, new Object[] {rootObjectEntryId});
+	}
+
+	/**
+	 * Returns the number of object entries where rootObjectEntryId = &#63;.
+	 *
+	 * @param rootObjectEntryId the root object entry ID
+	 * @return the number of matching object entries
+	 */
+	@Override
+	public int countByRootObjectEntryId(long rootObjectEntryId) {
+		return _collectionPersistenceFinderByRootObjectEntryId.count(
+			finderCache, new Object[] {rootObjectEntryId});
+	}
+
+	private CollectionPersistenceFinder<ObjectEntry, NoSuchObjectEntryException>
 		_collectionPersistenceFinderByG_ODI;
 
 	/**
@@ -2140,6 +2225,37 @@ public class ObjectEntryPersistenceImpl
 					FinderColumn.Type.LONG, "=", true, true,
 					ObjectEntry::getObjectDefinitionId));
 
+		_collectionPersistenceFinderByRootObjectEntryId =
+			new CollectionPersistenceFinder<>(
+				this,
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
+					"findByRootObjectEntryId",
+					new String[] {
+						Long.class.getName(), Integer.class.getName(),
+						Integer.class.getName(),
+						OrderByComparator.class.getName()
+					},
+					new String[] {"rootObjectEntryId"}, true),
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
+					"findByRootObjectEntryId",
+					new String[] {Long.class.getName()},
+					new String[] {"rootObjectEntryId"}, true),
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
+					"countByRootObjectEntryId",
+					new String[] {Long.class.getName()},
+					new String[] {"rootObjectEntryId"}, false),
+				_SQL_SELECT_OBJECTENTRY_WHERE, _SQL_COUNT_OBJECTENTRY_WHERE,
+				ObjectEntryModelImpl.ORDER_BY_JPQL, _ENTITY_ALIAS_PREFIX,
+				"objectEntry.objectEntryId = objectEntry.headObjectEntryId",
+				"objectEntry.objectEntryId = objectEntry.headObjectEntryId",
+				null,
+				new FinderColumn<>(
+					"objectEntry.", "rootObjectEntryId", FinderColumn.Type.LONG,
+					"=", true, true, ObjectEntry::getRootObjectEntryId));
+
 		_collectionPersistenceFinderByG_ODI = new CollectionPersistenceFinder<>(
 			this,
 			new FinderPath(
@@ -2591,4 +2707,4 @@ public class ObjectEntryPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1983313623
+// LIFERAY-SERVICE-BUILDER-HASH:-1181134125

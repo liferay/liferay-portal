@@ -32,6 +32,7 @@ create unique index IX_11E61545 on ObjectEntry (objectDefinitionId, groupId, com
 create index IX_622DB416 on ObjectEntry (objectDefinitionId, groupId, status);
 create index IX_A388E5A0 on ObjectEntry (objectDefinitionId, status);
 create index IX_68B7FB2 on ObjectEntry (objectDefinitionId, userId, createDate);
+create index IX_34B9D9E3 on ObjectEntry (rootObjectEntryId);
 create index IX_F4C7E3D on ObjectEntry (status, rootObjectEntryId);
 create index IX_BD205C3B on ObjectEntry (uuid_[$COLUMN_LENGTH:75$]);
 

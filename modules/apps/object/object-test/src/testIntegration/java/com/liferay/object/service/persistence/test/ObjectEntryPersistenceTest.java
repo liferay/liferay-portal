@@ -281,6 +281,13 @@ public class ObjectEntryPersistenceTest {
 	}
 
 	@Test
+	public void testCountByRootObjectEntryId() throws Exception {
+		_persistence.countByRootObjectEntryId(RandomTestUtil.nextLong());
+
+		_persistence.countByRootObjectEntryId(0L);
+	}
+
+	@Test
 	public void testCountByG_ODI() throws Exception {
 		_persistence.countByG_ODI(
 			RandomTestUtil.nextLong(), RandomTestUtil.nextLong());
@@ -776,4 +783,4 @@ public class ObjectEntryPersistenceTest {
 	private ClassLoader _dynamicQueryClassLoader;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:144527579
+// LIFERAY-SERVICE-BUILDER-HASH:-2137316445

@@ -197,6 +197,9 @@ public class ObjectEntryModelArgumentsResolver implements ArgumentsResolver {
 		_whereColumnBitmasks.put("ObjectDefinitionId", whereColumnBitmask);
 
 		_whereBiPredicates.put("ObjectDefinitionId", whereBiPredicate);
+		_whereColumnBitmasks.put("RootObjectEntryId", whereColumnBitmask);
+
+		_whereBiPredicates.put("RootObjectEntryId", whereBiPredicate);
 		_whereColumnBitmasks.put("G_ODI", whereColumnBitmask);
 
 		_whereBiPredicates.put("G_ODI", whereBiPredicate);
@@ -227,4 +230,4 @@ public class ObjectEntryModelArgumentsResolver implements ArgumentsResolver {
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-251659159
+// LIFERAY-SERVICE-BUILDER-HASH:19671722
