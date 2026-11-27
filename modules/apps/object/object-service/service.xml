@@ -285,6 +285,9 @@
 		<finder name="ObjectDefinitionId" return-type="Collection" where="objectEntryId = headObjectEntryId">
 			<finder-column name="objectDefinitionId" />
 		</finder>
+		<finder name="RootObjectEntryId" return-type="Collection" where="objectEntryId = headObjectEntryId">
+			<finder-column name="rootObjectEntryId" />
+		</finder>
 		<finder name="G_ODI" return-type="Collection" where="objectEntryId = headObjectEntryId">
 			<finder-column name="groupId" />
 			<finder-column name="objectDefinitionId" />
