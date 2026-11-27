@@ -268,6 +268,12 @@ export class DeleteDataSource extends React.Component {
 								</div>
 
 								<Form.Input
+									aria-label={sub(
+										Liferay.Language.get(
+											'copy-the-following-x'
+										),
+										[sub(deletePhrase, [name])]
+									)}
 									data-testid='confirmation-input'
 									name='delete'
 									validate={validateInputMessage(

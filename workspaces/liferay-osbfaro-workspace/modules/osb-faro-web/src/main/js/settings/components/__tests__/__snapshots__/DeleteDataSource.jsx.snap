@@ -69,6 +69,7 @@ exports[`DeleteDataSource should render 1`] = `
           class=""
         >
           <input
+            aria-label="Copy the following: Remove Liferay1"
             class="input-root form-control"
             data-testid="confirmation-input"
             id="delete"
