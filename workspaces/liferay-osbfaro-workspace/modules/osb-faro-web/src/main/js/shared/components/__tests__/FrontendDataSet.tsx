@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-	cleanup,
-	render,
-	renderHook,
-	screen,
-	waitFor,
-} from '@testing-library/react';
+import {render, renderHook, screen, waitFor} from '@testing-library/react';
 import {columns, FrontendDataSet, useSnapshots} from '../FrontendDataSet';
 import {EConfigInURLBehavior} from '@liferay/frontend-data-set-web';
 import {warmFrontendDataSet} from 'test/warm-frontend-data-set';
@@ -32,8 +26,6 @@ const mockFetch = (items: unknown[]) => {
 };
 
 afterEach(() => {
-	cleanup();
-
 	lastProps = undefined;
 });
 

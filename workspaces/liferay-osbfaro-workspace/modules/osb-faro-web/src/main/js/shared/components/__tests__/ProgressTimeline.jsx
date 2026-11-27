@@ -1,10 +1,8 @@
 import ProgressTimeline from '../ProgressTimeline';
 import React from 'react';
-import {cleanup, render} from '@testing-library/react';
+import {render} from '@testing-library/react';
 
 describe('ProgressTimeline', () => {
-	afterEach(cleanup);
-
 	it('should render', () => {
 		const {container} = render(
 			<ProgressTimeline

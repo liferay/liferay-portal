@@ -1,6 +1,6 @@
 import NavigationWarning from '../NavigationWarning';
 import React from 'react';
-import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {act, fireEvent, render, screen} from '@testing-library/react';
 
 const dispatchBeforeUnload = () => {
 	const event = new Event('beforeunload', {cancelable: true});
@@ -33,8 +33,6 @@ const navigateWithSenna = (path) => {
 
 describe('NavigationWarning', () => {
 	afterEach(() => {
-		cleanup();
-
 		jest.clearAllMocks();
 	});
 

@@ -1,12 +1,10 @@
 import Pagination from '../Pagination';
 import React from 'react';
-import {cleanup, render} from '@testing-library/react';
+import {render} from '@testing-library/react';
 
 const DefaultComponent = Pagination;
 
 describe('Pagination', () => {
-	afterEach(cleanup);
-
 	it('should render', () => {
 		const {container} = render(
 			<DefaultComponent href='' page={1} total={1} />

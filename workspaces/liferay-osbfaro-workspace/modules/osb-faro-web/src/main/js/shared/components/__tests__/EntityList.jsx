@@ -1,6 +1,6 @@
 import EntityList from '../EntityList';
 import React from 'react';
-import {cleanup, render} from '@testing-library/react';
+import {render} from '@testing-library/react';
 import {mockIndividual, mockSegment} from 'test/data';
 import {WorkspacePage} from 'test/mock-page-context';
 
@@ -15,8 +15,6 @@ const segments = [mockSegment(1, {segmentType: 'BATCH'})];
 const WrappedComponent = EntityList;
 
 describe('EntityList', () => {
-	afterEach(cleanup);
-
 	it('should render', () => {
 		const {container} = render(
 			<WorkspacePage><WrappedComponent items={items} /></WorkspacePage>
