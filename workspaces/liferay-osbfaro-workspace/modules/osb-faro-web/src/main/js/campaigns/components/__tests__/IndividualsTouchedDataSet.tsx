@@ -1,6 +1,6 @@
 import IndividualsTouchedDataSet from '../IndividualsTouchedDataSet';
 import React from 'react';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {warmFrontendDataSet} from 'test/warm-frontend-data-set';
 import {WorkspacePage} from 'test/mock-page-context';
 
@@ -37,8 +37,6 @@ describe('IndividualsTouchedDataSet', () => {
 	beforeEach(() => {
 		lastFDSProps = undefined;
 	});
-
-	afterEach(cleanup);
 
 	it('should render the FrontendDataSet with id "campaign-individuals-dataset"', () => {
 		renderDataSet();

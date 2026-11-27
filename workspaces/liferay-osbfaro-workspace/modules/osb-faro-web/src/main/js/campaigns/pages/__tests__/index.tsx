@@ -3,7 +3,7 @@ import Campaigns from '../index';
 import mockStore from 'test/mock-store';
 import React from 'react';
 import {ChannelContext} from 'shared/context/channel';
-import {cleanup, render, waitFor} from '@testing-library/react';
+import {render, waitFor} from '@testing-library/react';
 import {mockChannelContext} from 'test/mock-channel-context';
 import {Provider} from 'react-redux';
 import {useDataSources} from 'shared/context/dataSources';
@@ -101,8 +101,6 @@ describe('Campaigns', () => {
 		mockCurrentUser();
 		mockedUseDataSources.mockReturnValue({empty: false, loading: false});
 	});
-
-	afterEach(cleanup);
 
 	it('should render the page title', () => {
 		const {getByRole} = renderCampaigns();
