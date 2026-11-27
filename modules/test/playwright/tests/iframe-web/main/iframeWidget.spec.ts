@@ -239,3 +239,101 @@ test(
 		}
 	}
 );
+
+test(
+	'Verifying IFrame proxy view renders form authentication fields only with authentication',
+	{
+		tag: '@LPD-116200',
+	},
+	async ({apiHelpers, browser, site}) => {
+
+		// Add a content page with two IFrame widgets that have form
+		// authentication fields
+
+		const password = getRandomString();
+		const passwordField = getRandomString();
+		const userName = getRandomString();
+		const userNameField = getRandomString();
+
+		const layout = await apiHelpers.headlessDelivery.createSitePage({
+			pageDefinition: getPageDefinition([
+				{
+					definition: {
+						widgetInstance: {
+							widgetConfig: {
+								auth: 'true',
+								passwordField,
+								src: '/',
+								userNameField,
+							},
+							widgetInstanceId: 'iframeWithAuth',
+							widgetName:
+								'com_liferay_iframe_web_portlet_IFramePortlet',
+						},
+					},
+					id: getRandomString(),
+					type: 'Widget',
+				},
+				{
+					definition: {
+						widgetInstance: {
+							widgetConfig: {
+								auth: 'false',
+								formPassword: password,
+								formUserName: userName,
+								passwordField,
+								src: '/',
+								userNameField,
+							},
+							widgetInstanceId: 'iframeWithoutAuth',
+							widgetName:
+								'com_liferay_iframe_web_portlet_IFramePortlet',
+						},
+					},
+					id: getRandomString(),
+					type: 'Widget',
+				},
+			]),
+			siteId: site.id,
+			title: getRandomString(),
+		});
+
+		const url = `/web${site.friendlyUrlPath}${layout.friendlyUrlPath}`;
+
+		// Check the proxy views as a guest
+
+		const guestContext = await browser.newContext({
+			storageState: {cookies: [], origins: []},
+		});
+
+		try {
+			const authPortletId =
+				'com_liferay_iframe_web_portlet_IFramePortlet_INSTANCE_iframeWithAuth';
+
+			const authResponse = await guestContext.request.get(
+				`${url}?p_p_id=${authPortletId}&p_p_lifecycle=0&_${authPortletId}_mvcPath=%2Fproxy.jsp`
+			);
+
+			const authResponseText = await authResponse.text();
+
+			expect(authResponseText).toContain(`name="${passwordField}"`);
+			expect(authResponseText).toContain(`name="${userNameField}"`);
+
+			const noAuthPortletId =
+				'com_liferay_iframe_web_portlet_IFramePortlet_INSTANCE_iframeWithoutAuth';
+
+			const noAuthResponse = await guestContext.request.get(
+				`${url}?p_p_id=${noAuthPortletId}&p_p_lifecycle=0&_${noAuthPortletId}_mvcPath=%2Fproxy.jsp`
+			);
+
+			const noAuthResponseText = await noAuthResponse.text();
+
+			expect(noAuthResponseText).toContain('name="fm"');
+			expect(noAuthResponseText).not.toContain(password);
+			expect(noAuthResponseText).not.toContain(userName);
+		}
+		finally {
+			await guestContext.close();
+		}
+	}
+);
