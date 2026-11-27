@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom';
 import 'jest-canvas-mock';
 import 'jest-extended/all';
+import {cleanup} from '@testing-library/react';
 import {TextDecoder, TextEncoder} from 'util';
 import {mockCurrentUser} from './mock-page-context';
 
@@ -12,6 +13,10 @@ import {mockCurrentUser} from './mock-page-context';
 
 console.error = jest.fn(); // eslint-disable-line no-console
 console.warn = jest.fn(); // eslint-disable-line no-console
+
+// Testing Library's auto cleanup misses files when runners skip isolation.
+
+afterEach(cleanup);
 
 jest.mock('shared/api');
 jest.mock('shared/components/DocumentTitle');
