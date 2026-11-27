@@ -22,6 +22,7 @@ import com.liferay.info.item.provider.InfoItemDetailsProvider;
 import com.liferay.info.item.provider.InfoItemObjectProvider;
 import com.liferay.layout.content.page.editor.constants.ContentPageEditorPortletKeys;
 import com.liferay.layout.content.page.editor.web.internal.manager.FragmentEntryLinkManager;
+import com.liferay.layout.content.page.editor.web.internal.util.InfoItemPermissionUtil;
 import com.liferay.layout.content.page.editor.web.internal.util.layout.structure.LayoutStructureUtil;
 import com.liferay.layout.display.page.LayoutDisplayPageProvider;
 import com.liferay.layout.display.page.LayoutDisplayPageProviderRegistry;
@@ -188,7 +189,16 @@ public class GetFragmentEntryLinksMVCResourceCommand
 					InfoItemObjectProvider.class, itemClassName,
 					infoItemIdentifier.getInfoItemServiceFilter());
 
-			if (infoItemObjectProvider != null) {
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)httpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY);
+
+			if ((infoItemObjectProvider != null) &&
+				InfoItemPermissionUtil.hasViewPermission(
+					new InfoItemReference(itemClassName, infoItemIdentifier),
+					_infoItemServiceRegistry,
+					themeDisplay.getPermissionChecker())) {
+
 				Object infoItemObject = infoItemObjectProvider.getInfoItem(
 					infoItemIdentifier);
 

@@ -9,6 +9,7 @@ import com.liferay.info.exception.NoSuchInfoItemException;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.ERCInfoItemIdentifier;
 import com.liferay.info.item.InfoItemIdentifier;
+import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemObjectProvider;
 import com.liferay.info.item.renderer.InfoItemRenderer;
@@ -16,6 +17,7 @@ import com.liferay.info.item.renderer.InfoItemRendererRegistry;
 import com.liferay.info.item.renderer.InfoItemTemplatedRenderer;
 import com.liferay.info.item.renderer.template.InfoItemRendererTemplate;
 import com.liferay.layout.content.page.editor.constants.ContentPageEditorPortletKeys;
+import com.liferay.layout.content.page.editor.web.internal.util.InfoItemPermissionUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -24,6 +26,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -69,6 +72,7 @@ public class GetAvailableTemplatesMVCResourceCommand
 
 		Object infoItemObject = _getInfoItemObject(
 			className, classPK, externalReferenceCode,
+			themeDisplay.getPermissionChecker(),
 			ParamUtil.getString(
 				resourceRequest, "scopeExternalReferenceCode", null));
 
@@ -141,8 +145,10 @@ public class GetAvailableTemplatesMVCResourceCommand
 	}
 
 	private Object _getInfoItemObject(
-		String className, long classPK, String externalReferenceCode,
-		String scopeExternalReferenceCode) {
+			String className, long classPK, String externalReferenceCode,
+			PermissionChecker permissionChecker,
+			String scopeExternalReferenceCode)
+		throws Exception {
 
 		InfoItemIdentifier infoItemIdentifier = null;
 
@@ -154,6 +160,13 @@ public class GetAvailableTemplatesMVCResourceCommand
 				externalReferenceCode, scopeExternalReferenceCode);
 		}
 		else {
+			return null;
+		}
+
+		if (!InfoItemPermissionUtil.hasViewPermission(
+				new InfoItemReference(className, infoItemIdentifier),
+				_infoItemServiceRegistry, permissionChecker)) {
+
 			return null;
 		}
 
