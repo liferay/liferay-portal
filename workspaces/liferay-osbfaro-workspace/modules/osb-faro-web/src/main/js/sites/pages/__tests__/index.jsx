@@ -4,7 +4,7 @@ import BasePage from 'shared/components/base-page';
 import React from 'react';
 import {Dashboard} from '../index';
 import {mockEmptyState, mockSuccessState} from 'test/__mocks__/mock-objects';
-import {cleanup, render} from 'test/render';
+import {render} from 'test/render';
 import {User} from 'shared/util/records';
 import {UserRoleNames} from 'shared/util/constants';
 import {WorkspacePage} from 'test/mock-page-context';
@@ -55,7 +55,6 @@ const renderDashboard = options =>
 	);
 
 describe('Sites Dashboard Index', () => {
-	afterEach(cleanup);
 	useDataSources.mockReturnValue(mockSuccessState);
 
 	it('renders w/ "No Sites Are Connected" as title', () => {
