@@ -508,7 +508,7 @@ if (ParamUtil.getBoolean(request, "showHeader", true)) {
 
 											alertElement.insertAdjacentHTML(
 												'afterbegin',
-												"<span class='alert-indicator'><svg class='lexicon-icon lexicon-icon-exclamation-full' focusable='false' role='presentation'><use xlink:href='/o/admin-theme/images/clay/icons.svg#exclamation-full'/></svg> <strong class='lead'>Error:</strong></span>"
+												"<span class='alert-indicator'><svg class='lexicon-icon lexicon-icon-times-circle-full' focusable='false' role='presentation'><use xlink:href='/o/admin-theme/images/clay/icons.svg#times-circle-full'/></svg> <strong class='lead'>Error:</strong></span>"
 											);
 
 											alertElement.insertAdjacentText(
