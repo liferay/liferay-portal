@@ -230,10 +230,10 @@ public class FragmentDisplayContextTest {
 	}
 
 	private void _testGetAIAssistantPropsWithoutBasicFragmentCollection() {
-		long companyGroupId = RandomTestUtil.randomLong();
-
 		FragmentCollection fragmentCollection = Mockito.mock(
 			FragmentCollection.class);
+
+		long companyGroupId = RandomTestUtil.randomLong();
 
 		Mockito.when(
 			fragmentCollection.getGroupId()
