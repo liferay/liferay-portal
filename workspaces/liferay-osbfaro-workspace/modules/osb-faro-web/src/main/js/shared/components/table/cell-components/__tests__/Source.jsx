@@ -1,11 +1,9 @@
 import React from 'react';
 import SourceCell from '../Source';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {WorkspacePage} from 'test/mock-page-context';
 
 describe('SourceCell', () => {
-	afterEach(cleanup);
-
 	it('should render', () => {
 		const {container} = render(
 			<WorkspacePage><SourceCell

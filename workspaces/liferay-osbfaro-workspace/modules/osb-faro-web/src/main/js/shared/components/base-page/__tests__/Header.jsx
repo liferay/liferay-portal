@@ -1,7 +1,7 @@
 import Header from '../Header';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {WorkspacePage} from 'test/mock-page-context';
 import {Provider} from 'react-redux';
 
@@ -12,8 +12,6 @@ const WrappedComponent = props => (
 );
 
 describe('BasePage.Header', () => {
-	afterEach(cleanup);
-
 	it('renders Header', () => {
 		const {container} = render(
 			<WorkspacePage><WrappedComponent>{'Test Test'}</WrappedComponent></WorkspacePage>

@@ -1,13 +1,11 @@
 import EmptyState, {CardEmpty} from '../EmptyState';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {WorkspacePage} from 'test/mock-page-context';
 
 describe('Workspace Empty State', () => {
-	afterEach(cleanup);
-
 	it('should render', () => {
 		const {container} = render(
 			<WorkspacePage><Provider store={mockStore()}>

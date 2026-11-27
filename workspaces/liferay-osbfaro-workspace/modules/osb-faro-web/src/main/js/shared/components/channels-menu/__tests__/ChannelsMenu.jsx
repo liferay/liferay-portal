@@ -1,7 +1,13 @@
 import ChannelsMenu, {ChannelsMenu as UnconnectedChannelsMenu, isValidChannel} from '../index';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+	within
+} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {WorkspacePage} from 'test/mock-page-context';
 
@@ -19,8 +25,6 @@ const mockMenuItems = () => [
 ];
 
 describe('ChannelsMenu', () => {
-	afterEach(cleanup);
-
 	it('should render the first item as label', () => {
 		const {container} = render(
 			<WorkspacePage><Provider store={mockStore()}>

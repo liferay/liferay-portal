@@ -1,15 +1,13 @@
 import mockStore from 'test/mock-store';
 import React from 'react';
 import {BasePage} from '../index';
-import {cleanup, render} from '@testing-library/react';
+import {render} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {WorkspacePage} from 'test/mock-page-context';
 
 jest.unmock('shared/components/DocumentTitle');
 
 describe('BasePage', () => {
-	afterEach(cleanup);
-
 	it('renders BasePage', () => {
 		const {container} = render(
 			<WorkspacePage><Provider store={mockStore()}>
