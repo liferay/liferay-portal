@@ -9,6 +9,7 @@ import com.liferay.asset.list.model.AssetListEntryAudienceEntryRel;
 import com.liferay.asset.list.model.AssetListEntrySegmentsEntryRel;
 import com.liferay.asset.list.service.AssetListEntryAudienceEntryRelLocalService;
 import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalService;
+import com.liferay.asset.list.service.AssetListEntryService;
 import com.liferay.audiences.model.AudiencesEntry;
 import com.liferay.audiences.service.AudiencesEntryLocalService;
 import com.liferay.layout.content.page.editor.constants.ContentPageEditorPortletKeys;
@@ -116,7 +117,10 @@ public class GetCollectionVariationsMVCResourceCommand
 
 		long assetListEntryId = ParamUtil.getLong(resourceRequest, "classPK");
 
-		if (assetListEntryId <= 0) {
+		if ((assetListEntryId <= 0) ||
+			(_assetListEntryService.fetchAssetListEntry(assetListEntryId) ==
+				null)) {
+
 			return _jsonFactory.createJSONArray();
 		}
 
@@ -178,6 +182,9 @@ public class GetCollectionVariationsMVCResourceCommand
 	@Reference
 	private AssetListEntrySegmentsEntryRelLocalService
 		_assetListEntrySegmentsEntryRelLocalService;
+
+	@Reference
+	private AssetListEntryService _assetListEntryService;
 
 	@Reference
 	private AudiencesEntryLocalService _audiencesEntryLocalService;
