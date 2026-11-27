@@ -256,7 +256,18 @@ public class SizeAssertionOrderTest extends BaseTestCase {
 		Assert.assertEquals("alpha", item.getName());
 	}
 
-	protected Item method18() throws Exception {
+	public void method18() throws Exception {
+		Map<String, String> headers = _response.getHeaders();
+
+		Assert.assertEquals(headers.toString(), 1, headers.size());
+		Assert.assertEquals("alpha", headers.get("name1"));
+
+		_response.setHeader("name2", "beta");
+
+		Assert.assertEquals("beta", headers.get("name2"));
+	}
+
+	protected Item method19() throws Exception {
 		List<Item> items = _getItems();
 
 		Assert.assertEquals(items.toString(), 1, items.size());

@@ -113,6 +113,13 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 				return -1;
 			}
 
+			if (afterAssertion && !usesElements &&
+				(childDetailAST.getType() != TokenTypes.SEMI) &&
+				!_isAssertion(childDetailAST)) {
+
+				break;
+			}
+
 			if (!usesElements) {
 				childDetailAST = childDetailAST.getNextSibling();
 
