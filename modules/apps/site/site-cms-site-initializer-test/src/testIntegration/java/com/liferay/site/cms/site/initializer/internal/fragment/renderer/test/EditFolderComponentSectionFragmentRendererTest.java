@@ -18,6 +18,7 @@ import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.rest.filter.factory.FilterFactory;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -31,6 +32,7 @@ import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUti
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -102,6 +104,24 @@ public class EditFolderComponentSectionFragmentRendererTest {
 
 		_objectEntryFolder = _addObjectEntryFolder(
 			_group, _parentObjectEntryFolder.getObjectEntryFolderId());
+	}
+
+	@Test
+	public void testGetComponentName() throws Exception {
+		Assert.assertEquals(
+			"EditFolderDefaultValues",
+			ReflectionTestUtil.invoke(
+				_fragmentRenderer, "getComponentName", new Class<?>[0]));
+
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					false, "LPD-112761")) {
+
+			Assert.assertEquals(
+				"EditFolder",
+				ReflectionTestUtil.invoke(
+					_fragmentRenderer, "getComponentName", new Class<?>[0]));
+		}
 	}
 
 	@Test
