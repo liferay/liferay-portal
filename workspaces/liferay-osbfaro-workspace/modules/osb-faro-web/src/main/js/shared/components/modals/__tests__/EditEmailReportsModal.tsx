@@ -1,7 +1,7 @@
 import EditEmailReportsModal from '../EditEmailReportsModal';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {act, fireEvent, render, waitFor} from '@testing-library/react';
+import {fireEvent, render, waitFor} from '@testing-library/react';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {Frequency} from 'settings/channels/components/EmailReports';
@@ -127,9 +127,7 @@ describe('EditEmailReportsModal', () => {
 
 		fireEvent.click(saveBtn!);
 
-		act(() => {
-			jest.advanceTimersByTime(0);
-		});
+		jest.advanceTimersByTime(0);
 
 		await waitFor(() => expect(addAlert).toHaveBeenCalled());
 	});
@@ -163,9 +161,7 @@ describe('EditEmailReportsModal', () => {
 
 		fireEvent.click(saveBtn!);
 
-		act(() => {
-			jest.advanceTimersByTime(0);
-		});
+		jest.advanceTimersByTime(0);
 
 		await waitFor(() => expect(addAlert).toHaveBeenCalled());
 	});
@@ -199,9 +195,7 @@ describe('EditEmailReportsModal', () => {
 
 		fireEvent.click(saveBtn!);
 
-		act(() => {
-			jest.advanceTimersByTime(0);
-		});
+		jest.advanceTimersByTime(0);
 
 		await waitFor(() => expect(addAlert).toHaveBeenCalled());
 	});
