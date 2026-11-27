@@ -31,6 +31,7 @@ const MarketoCampaignEntities: React.FC<IMarketoCampaignEntitiesProps> = ({
 				<ClayList.Item flex>
 					<ClayList.ItemField>
 						<ClayCheckbox
+							aria-label={Liferay.Language.get('individuals')}
 							checked={enabledIndividuals}
 							disabled={disabled}
 							onChange={onIndividualsChange}

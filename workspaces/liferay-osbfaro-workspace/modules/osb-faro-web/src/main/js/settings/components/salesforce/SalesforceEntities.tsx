@@ -34,6 +34,7 @@ const SalesforceEntities: React.FC<ISalesforceEntitiesProps> = ({
 			<ClayList.Item flex>
 				<ClayList.ItemField>
 					<ClayCheckbox
+						aria-label={Liferay.Language.get('accounts')}
 						checked={enabledAccounts}
 						disabled={disabled}
 						onChange={onAccountsChange}
@@ -74,6 +75,7 @@ const SalesforceEntities: React.FC<ISalesforceEntitiesProps> = ({
 			<ClayList.Item flex>
 				<ClayList.ItemField>
 					<ClayCheckbox
+						aria-label={Liferay.Language.get('individuals')}
 						checked={enabledIndividuals}
 						disabled={disabled}
 						onChange={onIndividualsChange}
@@ -113,7 +115,12 @@ const SalesforceEntities: React.FC<ISalesforceEntitiesProps> = ({
 
 			<ClayList.Item flex>
 				<ClayList.ItemField>
-					<ClayCheckbox checked disabled readOnly />
+					<ClayCheckbox
+						aria-label={Liferay.Language.get('campaigns')}
+						checked
+						disabled
+						readOnly
+					/>
 				</ClayList.ItemField>
 
 				<ClayList.ItemField>

@@ -1278,6 +1278,7 @@ exports[`MarketoCampaignOverview should render the connected data source with th
                           >
                             <label>
                               <input
+                                aria-label="Individuals"
                                 class="custom-control-input"
                                 type="checkbox"
                               />
@@ -2249,6 +2250,7 @@ exports[`MarketoCampaignOverview should render the reconnect view when the data 
                           >
                             <label>
                               <input
+                                aria-label="Individuals"
                                 class="custom-control-input"
                                 disabled=""
                                 type="checkbox"

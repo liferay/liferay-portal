@@ -1958,6 +1958,7 @@ exports[`View should render a Salesforce data-source page 1`] = `
                           >
                             <label>
                               <input
+                                aria-label="Accounts"
                                 class="custom-control-input"
                                 type="checkbox"
                               />
@@ -2013,6 +2014,7 @@ exports[`View should render a Salesforce data-source page 1`] = `
                           >
                             <label>
                               <input
+                                aria-label="Individuals"
                                 class="custom-control-input"
                                 type="checkbox"
                               />
@@ -2068,6 +2070,7 @@ exports[`View should render a Salesforce data-source page 1`] = `
                           >
                             <label>
                               <input
+                                aria-label="Campaigns"
                                 checked=""
                                 class="custom-control-input"
                                 disabled=""
