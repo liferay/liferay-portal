@@ -14,6 +14,12 @@ import com.liferay.fragment.service.FragmentCollectionLocalService;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.fragment.service.FragmentEntryLocalService;
 import com.liferay.headless.delivery.dto.v1_0.Fragment;
+import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.portal.kernel.test.TestInfo;
+import java.util.Collections;
 import com.liferay.headless.delivery.dto.v1_0.FragmentField;
 import com.liferay.headless.delivery.dto.v1_0.FragmentFieldBackgroundImage;
 import com.liferay.headless.delivery.dto.v1_0.FragmentFieldHTML;
@@ -330,6 +336,43 @@ public class PageDefinitionDTOConverterTest {
 	}
 
 	@Test
+	@TestInfo("LPD-117361")
+	public void testToPageDefinitionFragmentFieldImageAltFieldId()
+		throws Exception {
+
+		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".jpg", ContentTypes.IMAGE_JPEG,
+			RandomTestUtil.randomString(), null, null, null,
+			RandomTestUtil.randomBytes(), null, null, null, _serviceContext);
+
+		FragmentField fragmentField = _getFragmentField(
+			"editable_values_fragment_field_image_alt_field_id.json",
+			"my-image",
+			"<lfr-editable id=\"my-image\" type=\"image\"><img/>" +
+				"</lfr-editable>",
+			HashMapBuilder.put(
+				"FILE_ENTRY_ID", String.valueOf(fileEntry.getFileEntryId())
+			).build());
+
+		FragmentFieldImage fragmentFieldImage =
+			(FragmentFieldImage)fragmentField.getValue();
+
+		FragmentImage fragmentImage = fragmentFieldImage.getFragmentImage();
+
+		FragmentInlineValue descriptionFragmentInlineValue =
+			(FragmentInlineValue)fragmentImage.getDescription();
+
+		Map<String, String> descriptionI18nMap =
+			descriptionFragmentInlineValue.getValue_i18n();
+
+		Assert.assertEquals(fileEntry.getTitle(), descriptionI18nMap.get("en_US"));
+		Assert.assertEquals(
+			"Mi descripción de ejemplo", descriptionI18nMap.get("es_ES"));
+	}
+
+	@Test
 	public void testToPageDefinitionFragmentFieldImageDataEditable()
 		throws Exception {
 
@@ -581,6 +624,16 @@ public class PageDefinitionDTOConverterTest {
 			String editableValuesFileName, String fragmentFieldId, String html)
 		throws Exception {
 
+		return _getFragmentField(
+			editableValuesFileName, fragmentFieldId, html,
+			Collections.emptyMap());
+	}
+
+	private FragmentField _getFragmentField(
+			String editableValuesFileName, String fragmentFieldId, String html,
+			Map<String, String> valuesMap)
+		throws Exception {
+
 		String fragmentName = RandomTestUtil.randomString();
 
 		String fragmentEntryKey = "my-fragment-entry-key";
@@ -588,7 +641,7 @@ public class PageDefinitionDTOConverterTest {
 		PageFragmentInstanceDefinition pageFragmentInstanceDefinition =
 			_getPageFragmentInstanceDefinition(
 				StringPool.BLANK, editableValuesFileName, fragmentEntryKey,
-				fragmentName, html);
+				fragmentName, html, valuesMap);
 
 		Fragment fragment = pageFragmentInstanceDefinition.getFragment();
 
@@ -653,6 +706,17 @@ public class PageDefinitionDTOConverterTest {
 			String fragmentEntryKey, String fragmentName, String html)
 		throws Exception {
 
+		return _getPageFragmentInstanceDefinition(
+			configuration, editableValuesFileName, fragmentEntryKey,
+			fragmentName, html, Collections.emptyMap());
+	}
+
+	private PageFragmentInstanceDefinition _getPageFragmentInstanceDefinition(
+			String configuration, String editableValuesFileName,
+			String fragmentEntryKey, String fragmentName, String html,
+			Map<String, String> valuesMap)
+		throws Exception {
+
 		Layout layout = _layoutLocalService.fetchLayout(
 			_layoutPageTemplateEntry.getPlid());
 
@@ -675,7 +739,10 @@ public class PageDefinitionDTOConverterTest {
 					fetchDefaultSegmentsExperienceId(
 						_layoutPageTemplateEntry.getPlid()),
 				layout.getPlid(), StringPool.BLANK, html, StringPool.BLANK,
-				configuration, _read(editableValuesFileName), StringPool.BLANK,
+				configuration,
+				StringUtil.replace(
+					_read(editableValuesFileName), "${", "}", valuesMap),
+				StringPool.BLANK,
 				0, null, fragmentEntry.getType(), _serviceContext);
 
 		PageDefinition pageDefinition = _getPageDefinition(
@@ -837,6 +904,9 @@ public class PageDefinitionDTOConverterTest {
 	}
 
 	private BundleContext _bundleContext;
+
+	@Inject
+	private DLAppLocalService _dlAppLocalService;
 
 	@Inject
 	private DTOConverterRegistry _dtoConverterRegistry;

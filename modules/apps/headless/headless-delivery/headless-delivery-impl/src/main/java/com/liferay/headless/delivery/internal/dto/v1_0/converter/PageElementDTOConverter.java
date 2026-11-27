@@ -6,6 +6,7 @@
 package com.liferay.headless.delivery.internal.dto.v1_0.converter;
 
 import com.liferay.fragment.contributor.FragmentCollectionContributorRegistry;
+import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.processor.PortletRegistry;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.fragment.service.FragmentEntryLocalService;
@@ -154,9 +155,9 @@ public class PageElementDTOConverter
 				_fragmentCollectionContributorRegistry,
 				_fragmentEntryConfigurationParser,
 				_fragmentEntryLinkLocalService, _fragmentEntryLocalService,
-				_groupLocalService, _infoItemServiceRegistry, _jsonFactory,
-				_layoutService, _portal, _portletLocalService,
-				_portletPermissionsExporter,
+				_fragmentEntryProcessorHelper, _groupLocalService,
+				_infoItemServiceRegistry, _jsonFactory, _layoutService, _portal,
+				_portletLocalService, _portletPermissionsExporter,
 				_portletPreferencesPortletConfigurationExporter,
 				_portletRegistry));
 		_layoutStructureItemMappers.put(
@@ -241,6 +242,9 @@ public class PageElementDTOConverter
 
 	@Reference
 	private FragmentEntryLocalService _fragmentEntryLocalService;
+
+	@Reference
+	private FragmentEntryProcessorHelper _fragmentEntryProcessorHelper;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

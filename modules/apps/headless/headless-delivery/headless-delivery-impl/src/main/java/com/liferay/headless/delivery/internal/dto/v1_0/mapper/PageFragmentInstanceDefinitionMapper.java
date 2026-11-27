@@ -8,6 +8,7 @@ package com.liferay.headless.delivery.internal.dto.v1_0.mapper;
 import com.liferay.fragment.contributor.FragmentCollectionContributorRegistry;
 import com.liferay.fragment.entry.processor.constants.FragmentEntryProcessorConstants;
 import com.liferay.fragment.entry.processor.editable.element.constants.ActionEditableElementConstants;
+import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.entry.processor.util.EditableFragmentEntryProcessorUtil;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.model.FragmentEntryLink;
@@ -95,6 +96,7 @@ public class PageFragmentInstanceDefinitionMapper {
 		FragmentEntryConfigurationParser fragmentEntryConfigurationParser,
 		FragmentEntryLinkLocalService fragmentEntryLinkLocalService,
 		FragmentEntryLocalService fragmentEntryLocalService,
+		FragmentEntryProcessorHelper fragmentEntryProcessorHelper,
 		GroupLocalService groupLocalService,
 		InfoItemServiceRegistry infoItemServiceRegistry,
 		JSONFactory jsonFactory, Portal portal, PortletRegistry portletRegistry,
@@ -105,6 +107,7 @@ public class PageFragmentInstanceDefinitionMapper {
 		_fragmentEntryConfigurationParser = fragmentEntryConfigurationParser;
 		_fragmentEntryLinkLocalService = fragmentEntryLinkLocalService;
 		_fragmentEntryLocalService = fragmentEntryLocalService;
+		_fragmentEntryProcessorHelper = fragmentEntryProcessorHelper;
 		_groupLocalService = groupLocalService;
 		_infoItemServiceRegistry = infoItemServiceRegistry;
 		_jsonFactory = jsonFactory;
@@ -418,6 +421,43 @@ public class PageFragmentInstanceDefinitionMapper {
 		}
 
 		return value;
+	}
+
+	private Map<String, String> _getImageFieldValues(
+		String altFieldId, JSONObject jsonObject) {
+
+		Map<String, String> imageFieldValues = new HashMap<>();
+
+		if (Validator.isNull(altFieldId)) {
+			return imageFieldValues;
+		}
+
+		Map<String, JSONObject> localizedJSONObjects =
+			_toLocalizedValueJSONObjects(jsonObject);
+
+		for (Map.Entry<String, JSONObject> entry :
+				localizedJSONObjects.entrySet()) {
+
+			long fileEntryId = _fragmentEntryProcessorHelper.getFileEntryId(
+				0, entry.getValue());
+
+			if (fileEntryId <= 0) {
+				continue;
+			}
+
+			String imageFieldValue =
+				_fragmentEntryProcessorHelper.getImageFieldValue(
+					altFieldId, fileEntryId,
+					LocaleUtil.fromLanguageId(entry.getKey()));
+
+			if (imageFieldValue == null) {
+				continue;
+			}
+
+			imageFieldValues.put(entry.getKey(), imageFieldValue);
+		}
+
+		return imageFieldValues;
 	}
 
 	private Function<Object, String> _getImageURLTransformerFunction() {
@@ -734,30 +774,37 @@ public class PageFragmentInstanceDefinitionMapper {
 
 		String alt = configJSONObject.getString("alt");
 
-		if (Validator.isNull(alt)) {
+		Map<String, String> imageFieldValues = _getImageFieldValues(
+			configJSONObject.getString("altFieldId"), jsonObject);
+
+		if (Validator.isNull(alt) && imageFieldValues.isEmpty()) {
 			return null;
 		}
+
+		if (!JSONUtil.isJSONObject(alt) && imageFieldValues.isEmpty()) {
+			return new FragmentInlineValue() {
+				{
+					setValue(() -> alt);
+				}
+			};
+		}
+
+		Map<String, String> localizedValues = new HashMap<>();
 
 		if (JSONUtil.isJSONObject(alt)) {
 			JSONObject localizedJSONObject = configJSONObject.getJSONObject(
 				"alt");
 
-			Map<String, String> localizedValues = new HashMap<>();
-
 			for (String key : localizedJSONObject.keySet()) {
 				localizedValues.put(key, localizedJSONObject.getString(key));
 			}
-
-			return new FragmentInlineValue() {
-				{
-					setValue_i18n(() -> localizedValues);
-				}
-			};
 		}
+
+		localizedValues.putAll(imageFieldValues);
 
 		return new FragmentInlineValue() {
 			{
-				setValue(() -> alt);
+				setValue_i18n(() -> localizedValues);
 			}
 		};
 	}
@@ -1399,6 +1446,7 @@ public class PageFragmentInstanceDefinitionMapper {
 		_fragmentEntryConfigurationParser;
 	private final FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
 	private final FragmentEntryLocalService _fragmentEntryLocalService;
+	private final FragmentEntryProcessorHelper _fragmentEntryProcessorHelper;
 	private final GroupLocalService _groupLocalService;
 	private final InfoItemServiceRegistry _infoItemServiceRegistry;
 	private final JSONFactory _jsonFactory;

@@ -6,6 +6,7 @@
 package com.liferay.headless.delivery.internal.dto.v1_0.mapper;
 
 import com.liferay.fragment.contributor.FragmentCollectionContributorRegistry;
+import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.processor.PortletRegistry;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
@@ -42,6 +43,7 @@ public class FragmentLayoutStructureItemMapper
 		FragmentEntryConfigurationParser fragmentEntryConfigurationParser,
 		FragmentEntryLinkLocalService fragmentEntryLinkLocalService,
 		FragmentEntryLocalService fragmentEntryLocalService,
+		FragmentEntryProcessorHelper fragmentEntryProcessorHelper,
 		GroupLocalService groupLocalService,
 		InfoItemServiceRegistry infoItemServiceRegistry,
 		JSONFactory jsonFactory, LayoutService layoutService, Portal portal,
@@ -65,8 +67,9 @@ public class FragmentLayoutStructureItemMapper
 				fragmentCollectionContributorRegistry,
 				fragmentEntryConfigurationParser,
 				_fragmentEntryLinkLocalService, fragmentEntryLocalService,
-				groupLocalService, infoItemServiceRegistry, _jsonFactory,
-				portal, portletRegistry, _widgetInstanceMapper);
+				fragmentEntryProcessorHelper, groupLocalService,
+				infoItemServiceRegistry, _jsonFactory, portal, portletRegistry,
+				_widgetInstanceMapper);
 	}
 
 	@Override
