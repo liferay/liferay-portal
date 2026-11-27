@@ -6,7 +6,7 @@
 import {act, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import fetch from 'jest-fetch-mock';
-import React, {useContext} from 'react';
+import React, {useContext, useEffect} from 'react';
 
 import '@testing-library/jest-dom';
 
@@ -283,6 +283,42 @@ describe('FrontendDataSet', () => {
 
 		expect(screen.queryByText('stale-refresh')).not.toBeInTheDocument();
 		expect(screen.getByText('newer')).toBeInTheDocument();
+	});
+
+	it('offers Select All while a view has more selectable items than the data set', async () => {
+		fetch.mockResponse(itemsResponse(['Blue', 'Red']));
+
+		function NestedRowsProbe({itemData}: {itemData: {name: string}}) {
+			const {updateTotalSelectableItems} = useContext(
+				FrontendDataSetContext
+			);
+
+			useEffect(() => {
+				updateTotalSelectableItems(5);
+			}, [updateTotalSelectableItems]);
+
+			return <span>{itemData.name}</span>;
+		}
+
+		render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				bulkActions={[{data: {id: 'delete'}, label: 'Delete'}]}
+				customDataRenderers={{default: NestedRowsProbe}}
+				id={id}
+				selectionType="multiple"
+				showSelectAll
+				views={VIEWS}
+			/>
+		);
+
+		await screen.findByText('Red');
+
+		await userEvent.click(screen.getByTitle('select-all-x-on-the-page'));
+
+		expect(
+			screen.getByRole('button', {name: 'select-all'})
+		).toBeInTheDocument();
 	});
 
 	it('says what the selection checkbox does in its title', async () => {
