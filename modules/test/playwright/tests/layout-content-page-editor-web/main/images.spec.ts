@@ -4,13 +4,17 @@
  */
 
 import {Page, expect, mergeTests} from '@playwright/test';
+import {createReadStream} from 'fs';
+import path from 'path';
 
 import {apiHelpersTest} from '../../../fixtures/apiHelpersTest';
 import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
+import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {pageEditorPagesTest} from '../../../fixtures/pageEditorPagesTest';
 import {pageManagementSiteTest} from '../../../fixtures/pageManagementSiteTest';
 import getRandomString from '../../../utils/getRandomString';
+import getCollectionDefinition from './utils/getCollectionDefinition';
 import getFragmentDefinition from './utils/getFragmentDefinition';
 import getPageDefinition from './utils/getPageDefinition';
 
@@ -19,6 +23,7 @@ const test = mergeTests(
 	featureFlagsTest({
 		'LPS-178052': {enabled: true},
 	}),
+	isolatedSiteTest,
 	loginTest(),
 	pageEditorPagesTest,
 	pageManagementSiteTest
@@ -275,5 +280,164 @@ test(
 		await expect(
 			page.getByLabel('Configuration Panel').getByText('355px')
 		).not.toBeVisible();
+	}
+);
+
+test(
+	'Render the image description from a field',
+	{tag: '@LPD-117619'},
+	async ({apiHelpers, page, pageEditorPage, site}) => {
+
+		// Add two documents, a collection with them and a page with a direct
+		// image, a mapped image and a collection display
+
+		const documents = [];
+
+		for (let i = 0; i < 2; i++) {
+			documents.push({
+				description: getRandomString(),
+				title: getRandomString(),
+			});
+
+			await apiHelpers.headlessDelivery.postDocument(
+				site.id,
+				createReadStream(
+					path.join(
+						__dirname,
+						'/dependencies/file_upload_image_1.jpg'
+					)
+				),
+				documents[i]
+			);
+		}
+
+		const [directDocument, mappedDocument] = documents;
+
+		const dlFileEntryClassName =
+			await apiHelpers.jsonWebServicesClassName.fetchClassName(
+				'com.liferay.document.library.kernel.model.DLFileEntry'
+			);
+
+		const assetListEntry =
+			await apiHelpers.jsonWebServicesAssetListEntry.addDynamicAssetListEntry(
+				{
+					groupId: site.id,
+					title: getRandomString(),
+					typeSettings: `anyAssetType=${dlFileEntryClassName.classNameId}`,
+				}
+			);
+
+		const collectionImageId = getRandomString();
+		const directImageId = getRandomString();
+		const mappedImageId = getRandomString();
+
+		const layout = await apiHelpers.headlessDelivery.createSitePage({
+			pageDefinition: getPageDefinition([
+				getFragmentDefinition({
+					id: directImageId,
+					key: 'BASIC_COMPONENT-image',
+				}),
+				getFragmentDefinition({
+					id: mappedImageId,
+					key: 'BASIC_COMPONENT-image',
+				}),
+				getCollectionDefinition({
+					classPK: Number(assetListEntry.assetListEntryId),
+					id: getRandomString(),
+					pageElements: [
+						getFragmentDefinition({
+							id: collectionImageId,
+							key: 'BASIC_COMPONENT-image',
+						}),
+					],
+				}),
+			]),
+			siteId: site.id,
+			title: getRandomString(),
+		});
+
+		await pageEditorPage.goto(layout, site.friendlyUrlPath);
+
+		const imageDescriptionSelect = page.getByRole('combobox', {
+			name: 'Image Description',
+		});
+
+		await test.step('Use the description of the document of a direct image', async () => {
+			await pageEditorPage.selectDirectImage(
+				directDocument.title,
+				directImageId
+			);
+
+			await imageDescriptionSelect.selectOption('field');
+
+			await expect(
+				page.getByRole('combobox', {name: 'Field'})
+			).toHaveValue('FileEntry_description');
+
+			await pageEditorPage.waitForChangesSaved();
+		});
+
+		await test.step('Use the description of the document of a mapped image', async () => {
+			await pageEditorPage.selectEditable(mappedImageId, 'image-square');
+
+			await page.getByLabel('Source Selection').selectOption('Mapping');
+
+			await pageEditorPage.setMappingConfiguration({
+				mapping: {
+					entity: 'Documents and Media',
+					entry: mappedDocument.title,
+					entryLocator: page
+						.frameLocator('iframe[title="Select"]')
+						.getByText(mappedDocument.title, {exact: false}),
+					field: 'File URL',
+				},
+			});
+
+			await expect(
+				imageDescriptionSelect.getByRole('option', {name: 'Manual'})
+			).not.toBeAttached();
+
+			await imageDescriptionSelect.selectOption('FileEntry_description');
+
+			await pageEditorPage.waitForChangesSaved();
+		});
+
+		await test.step('Use the title of each document of a collection', async () => {
+			await pageEditorPage.selectEditable(
+				collectionImageId,
+				'image-square'
+			);
+
+			await page.getByLabel('Source Selection').selectOption('Mapping');
+
+			await page
+				.getByRole('combobox', {exact: true, name: 'Field'})
+				.selectOption({label: 'File URL'});
+
+			await pageEditorPage.waitForChangesSaved();
+
+			await imageDescriptionSelect.selectOption('FileEntry_title');
+
+			await pageEditorPage.waitForChangesSaved();
+		});
+
+		await pageEditorPage.publishPage();
+
+		// Check that each published image renders its own description
+
+		await page.goto(`/web${site.friendlyUrlPath}${layout.friendlyUrlPath}`);
+
+		for (const alt of [
+			directDocument.description,
+			mappedDocument.description,
+			directDocument.title,
+			mappedDocument.title,
+		]) {
+			await expect(
+				page.locator(
+					`[data-lfr-editable-id="image-square"][alt="${alt}"]`
+				)
+			).toBeVisible();
+		}
 	}
 );
