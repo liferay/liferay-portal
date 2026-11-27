@@ -14,7 +14,8 @@ export function normalizeDLItem(item: DLFile): CMSFile {
 			file: {
 				link: {href: item.embedded.contentUrl ?? ''},
 				mimeType: item.embedded.encodingFormat ?? '',
-				thumbnailURL: item.embedded.contentUrl ?? '',
+				thumbnailURL:
+					item.embedded.adaptedImages?.[0]?.contentUrl ?? '',
 			},
 			id: item.embedded.id,
 			title,
@@ -23,11 +24,15 @@ export function normalizeDLItem(item: DLFile): CMSFile {
 	};
 }
 
-export function normalizeExtensions(allowedExtensions: string) {
-	const cleanExtensions = allowedExtensions
+export function parseExtensions(allowedExtensions: string): string[] {
+	return allowedExtensions
 		.split(',')
 		.map((item) => item.trim().replace(/^\./, ''))
 		.filter(Boolean);
+}
+
+export function normalizeExtensions(allowedExtensions: string) {
+	const cleanExtensions = parseExtensions(allowedExtensions);
 
 	if (cleanExtensions.length < 1) {
 		return '';

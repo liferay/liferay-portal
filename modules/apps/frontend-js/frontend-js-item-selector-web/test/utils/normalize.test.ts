@@ -6,27 +6,46 @@
 import {
 	normalizeDLItem,
 	normalizeExtensions,
+	parseExtensions,
 } from '../../src/main/resources/META-INF/resources/utils/normalize';
 
 describe('normalizeDLItem', () => {
 	it('maps a DL item to the CMS file shape', () => {
 		const result = normalizeDLItem({
 			embedded: {
+				adaptedImages: [{contentUrl: 'http://example.com/thumb.jpg'}],
+				contentUrl: 'http://example.com/image.jpg',
+				encodingFormat: 'image/jpeg',
+				id: 1,
+				title: 'My Image',
+			},
+			title: 'My Image',
+		});
+
+		expect(result.embedded.id).toBe(1);
+		expect(result.embedded.title).toBe('My Image');
+		expect(result.embedded.file?.mimeType).toBe('image/jpeg');
+		expect(result.embedded.file?.link?.href).toBe(
+			'http://example.com/image.jpg'
+		);
+		expect(result.embedded.file?.thumbnailURL).toBe(
+			'http://example.com/thumb.jpg'
+		);
+	});
+
+	it('uses an empty thumbnailURL for non-image files that have no adapted images', () => {
+		const result = normalizeDLItem({
+			embedded: {
 				contentUrl: 'http://example.com/video.mp4',
 				encodingFormat: 'video/mp4',
-				id: 1,
+				id: 2,
 				title: 'My Video',
 			},
 			title: 'My Video',
 		});
 
-		expect(result.embedded.id).toBe(1);
-		expect(result.embedded.title).toBe('My Video');
-		expect(result.embedded.file?.mimeType).toBe('video/mp4');
+		expect(result.embedded.file?.thumbnailURL).toBe('');
 		expect(result.embedded.file?.link?.href).toBe(
-			'http://example.com/video.mp4'
-		);
-		expect(result.embedded.file?.thumbnailURL).toBe(
 			'http://example.com/video.mp4'
 		);
 	});
@@ -45,6 +64,16 @@ describe('normalizeDLItem', () => {
 		});
 
 		expect(withNameOnly.title).toBe('file.pdf');
+	});
+});
+
+describe('parseExtensions', () => {
+	it('splits on comma and strips leading dots', () => {
+		expect(parseExtensions('.jpg, .png')).toEqual(['jpg', 'png']);
+	});
+
+	it('filters out empty entries', () => {
+		expect(parseExtensions(' , , ')).toEqual([]);
 	});
 });
 

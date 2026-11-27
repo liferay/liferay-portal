@@ -67,6 +67,7 @@ export interface CMSFile {
 
 export interface DLFile {
 	embedded: {
+		adaptedImages?: Array<{contentUrl: string}>;
 		contentUrl?: string;
 		encodingFormat?: string;
 		id: number;

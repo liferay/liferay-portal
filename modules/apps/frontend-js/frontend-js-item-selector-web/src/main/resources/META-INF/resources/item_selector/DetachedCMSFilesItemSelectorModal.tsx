@@ -32,7 +32,7 @@ import {
 	getLastBreadcrumbFolders,
 	setLastBreadcrumbFolders,
 } from './lastBreadcrumbFoldersMemory';
-import {TDetachedItemSelectorModal} from './types';
+import {AnyFileItem, TDetachedItemSelectorModal} from './types';
 
 import '../css/DetachedCMSFilesItemSelectorModal.scss';
 
@@ -54,7 +54,7 @@ function isFolder(item?: {entryClassName: string}): boolean {
 	);
 }
 
-function getFolderLabel(item: any): string {
+function getFolderLabel(item: Partial<AnyFileItem>): string {
 	return item?.embedded?.title ?? item?.embedded?.name ?? item?.title ?? '';
 }
 

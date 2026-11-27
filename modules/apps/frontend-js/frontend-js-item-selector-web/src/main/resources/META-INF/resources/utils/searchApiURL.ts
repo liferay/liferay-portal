@@ -36,11 +36,7 @@ export function buildSpacesApiURL({
 	return url.toString();
 }
 
-export function buildDLApiURL(
-	extensions: string[],
-	siteId: number,
-	_folderId: number | null
-): string {
+export function buildDLApiURL(extensions: string[], siteId: number): string {
 	const url = new URL('/o/search/v1.0/search', location.origin);
 
 	const predicates = [`(scopeGroupId eq ${siteId})`, '(status eq 0)'];
@@ -55,7 +51,7 @@ export function buildDLApiURL(
 		emptySearch: 'true',
 		entryClassNames: DL_FILE_ENTRY_CLASS_NAME,
 		filter: predicates.join(' and '),
-		nestedFields: 'embedded',
+		nestedFields: 'adaptedImages,embedded',
 	}).toString();
 
 	return url.toString();
