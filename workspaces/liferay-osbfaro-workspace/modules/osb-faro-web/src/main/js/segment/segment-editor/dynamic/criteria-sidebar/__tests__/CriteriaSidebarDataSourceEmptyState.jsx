@@ -1,6 +1,6 @@
 import CriteriaSidebarDataSourceEmptyState from '../CriteriaSidebarDataSourceEmptyState';
 import React from 'react';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {mockCurrentUser, WorkspacePage} from 'test/mock-page-context';
 import {UserRoleNames} from 'shared/util/constants';
 
@@ -14,8 +14,6 @@ const EmptyState = () => (
 );
 
 describe('CriteriaSidebarDataSourceEmptyState', () => {
-	afterEach(cleanup);
-
 	it('should offer an administrator to connect a data source', () => {
 		mockCurrentUser();
 

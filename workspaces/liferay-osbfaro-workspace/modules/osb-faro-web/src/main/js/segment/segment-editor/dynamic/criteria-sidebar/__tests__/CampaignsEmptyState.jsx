@@ -1,6 +1,6 @@
 import CampaignsEmptyState from '../CampaignsEmptyState';
 import React from 'react';
-import {cleanup, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import {useDataSources} from 'shared/context/dataSources';
 import {WorkspacePage} from 'test/mock-page-context';
 
@@ -8,8 +8,6 @@ jest.mock('shared/context/dataSources', () => ({useDataSources: jest.fn()}));
 
 
 describe('CampaignsEmptyState', () => {
-	afterEach(cleanup);
-
 	beforeEach(() => {
 		useDataSources.mockReturnValue({empty: false, loading: false});
 	});

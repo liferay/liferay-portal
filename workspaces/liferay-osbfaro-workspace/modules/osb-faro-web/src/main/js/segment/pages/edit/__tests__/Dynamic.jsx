@@ -1,6 +1,6 @@
 import DynamicSegmentEdit from '../Dynamic';
 import React from 'react';
-import {cleanup, render} from 'test/render';
+import {render} from 'test/render';
 import {List} from 'immutable';
 import {WorkspacePage} from 'test/mock-page-context';
 
@@ -30,8 +30,6 @@ const renderEdit = ({params = {}, segment} = {}) =>
 	);
 
 describe('DynamicSegmentEdit', () => {
-	afterEach(cleanup);
-
 	it("should use an existing segment's type", () => {
 		const {getByTestId} = renderEdit({
 			segment: {segmentType: 'REAL_TIME'}
