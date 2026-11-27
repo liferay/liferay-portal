@@ -4,7 +4,7 @@ import mockStore from 'test/mock-store';
 import React from 'react';
 import Workspaces, {routingFn} from '../Workspaces';
 import {ApolloProvider} from '@apollo/client';
-import {cleanup, render} from '@testing-library/react';
+import {render} from '@testing-library/react';
 import {Map} from 'immutable';
 import {noop} from 'lodash';
 import {Project} from 'shared/util/records';
@@ -59,8 +59,6 @@ jest.mock('shared/hooks/useIncidentAlert', () => ({
 }));
 
 describe('Workspaces', () => {
-	afterEach(cleanup);
-
 	const client = {
 		clearStore: noop
 	};

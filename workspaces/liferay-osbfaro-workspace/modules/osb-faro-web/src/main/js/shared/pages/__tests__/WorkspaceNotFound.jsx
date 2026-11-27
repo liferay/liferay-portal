@@ -1,7 +1,7 @@
 import mockStore from 'test/mock-store';
 import React from 'react';
 import WorkspaceNotFound from '../WorkspaceNotFound';
-import {cleanup, render} from '@testing-library/react';
+import {render} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {WorkspacePage} from 'test/mock-page-context';
 
@@ -14,8 +14,6 @@ const renderWithProvider = (props, pageConfig) => (
 );
 
 describe('WorkspaceNotFound', () => {
-	afterEach(cleanup);
-
 	it('should render', () => {
 		const {container} = render(renderWithProvider());
 

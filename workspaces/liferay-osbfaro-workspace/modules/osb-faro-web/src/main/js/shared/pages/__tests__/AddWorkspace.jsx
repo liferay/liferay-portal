@@ -2,7 +2,7 @@ import * as data from 'test/data';
 import mockStore from 'test/mock-store';
 import React from 'react';
 import {AddWorkspace, routingFn} from '../AddWorkspace';
-import {cleanup, render} from '@testing-library/react';
+import {render} from '@testing-library/react';
 import {fromJS} from 'immutable';
 import {Project} from 'shared/util/records';
 import {Provider} from 'react-redux';
@@ -19,7 +19,6 @@ const mockUnconfiguredProject = new Project(
 jest.mock('shared/components/workspaces/AddWorkspaceForm', () => () => null);
 
 describe('AddWorkspace', () => {
-	afterEach(cleanup);
 	it('should render', () => {
 		const {getByText} = render(
 			<WorkspacePage><Provider store={mockStore()}>
