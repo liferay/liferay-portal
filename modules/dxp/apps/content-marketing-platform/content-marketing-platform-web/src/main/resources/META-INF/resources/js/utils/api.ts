@@ -162,6 +162,21 @@ export async function getTasksByParentTaskIds({
 	);
 }
 
+export async function getTasksCount(apiURL: string) {
+	const url = new URL(
+		Liferay.ThemeDisplay.getPortalURL() +
+			Liferay.ThemeDisplay.getPathContext() +
+			apiURL
+	);
+
+	url.searchParams.delete('nestedFields');
+	url.searchParams.set('pageSize', '1');
+
+	const {data} = await ApiHelper.get<{totalCount: number}>(url.toString());
+
+	return data?.totalCount;
+}
+
 export async function getUserAccount(id: string) {
 	return ApiHelper.get(`/o/headless-admin-user/v1.0/user-accounts/${id}`)
 		.then((response) => {
