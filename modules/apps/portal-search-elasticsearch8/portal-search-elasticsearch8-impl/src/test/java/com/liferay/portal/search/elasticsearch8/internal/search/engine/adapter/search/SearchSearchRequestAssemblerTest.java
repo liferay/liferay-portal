@@ -10,6 +10,8 @@ import co.elastic.clients.elasticsearch._types.query_dsl.MatchPhraseQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch.core.SearchRequest;
 import co.elastic.clients.elasticsearch.core.search.Highlight;
+import co.elastic.clients.elasticsearch.core.search.SourceConfig;
+import co.elastic.clients.elasticsearch.core.search.SourceFilter;
 
 import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -39,6 +41,99 @@ public class SearchSearchRequestAssemblerTest {
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@Test
+	public void testFetchSource() {
+
+		// Fetch source false
+
+		SearchSearchRequest searchSearchRequest = _createSearchSearchRequest();
+
+		searchSearchRequest.setFetchSource(false);
+
+		_assertFetchSourceFalse(_assemble(searchSearchRequest));
+
+		// Fetch source false with excludes and includes
+
+		searchSearchRequest = _createSearchSearchRequest();
+
+		searchSearchRequest.setFetchSource(false);
+		searchSearchRequest.setFetchSourceExcludes(
+			new String[] {RandomTestUtil.randomString()});
+		searchSearchRequest.setFetchSourceIncludes(
+			new String[] {RandomTestUtil.randomString()});
+
+		_assertFetchSourceFalse(_assemble(searchSearchRequest));
+
+		// Fetch source true
+
+		searchSearchRequest = _createSearchSearchRequest();
+
+		searchSearchRequest.setFetchSource(true);
+
+		_assertSourceFilter(
+			Collections.emptyList(), Collections.emptyList(),
+			_assemble(searchSearchRequest));
+
+		// Fetch source true with excludes and includes
+
+		searchSearchRequest = _createSearchSearchRequest();
+
+		searchSearchRequest.setFetchSource(true);
+
+		String fetchSourceExclude = RandomTestUtil.randomString();
+
+		searchSearchRequest.setFetchSourceExcludes(
+			new String[] {fetchSourceExclude});
+
+		String fetchSourceInclude = RandomTestUtil.randomString();
+
+		searchSearchRequest.setFetchSourceIncludes(
+			new String[] {fetchSourceInclude});
+
+		_assertSourceFilter(
+			Collections.singletonList(fetchSourceExclude),
+			Collections.singletonList(fetchSourceInclude),
+			_assemble(searchSearchRequest));
+
+		// Fetch source unset
+
+		_assertFetchSourceFalse(_assemble(_createSearchSearchRequest()));
+
+		// Fetch source unset with empty excludes and includes
+
+		searchSearchRequest = _createSearchSearchRequest();
+
+		searchSearchRequest.setFetchSourceExcludes(new String[0]);
+		searchSearchRequest.setFetchSourceIncludes(new String[0]);
+
+		_assertSourceFilter(
+			Collections.emptyList(), Collections.emptyList(),
+			_assemble(searchSearchRequest));
+
+		// Fetch source unset with excludes only
+
+		searchSearchRequest = _createSearchSearchRequest();
+
+		searchSearchRequest.setFetchSourceExcludes(
+			new String[] {fetchSourceExclude});
+
+		_assertSourceFilter(
+			Collections.singletonList(fetchSourceExclude),
+			Collections.emptyList(), _assemble(searchSearchRequest));
+
+		// Fetch source unset with includes only
+
+		searchSearchRequest = _createSearchSearchRequest();
+
+		searchSearchRequest.setFetchSourceIncludes(
+			new String[] {fetchSourceInclude});
+
+		_assertSourceFilter(
+			Collections.emptyList(),
+			Collections.singletonList(fetchSourceInclude),
+			_assemble(searchSearchRequest));
+	}
 
 	@Test
 	public void testHighlightEnabledCarriesHighlightQuery() {
@@ -92,6 +187,13 @@ public class SearchSearchRequestAssemblerTest {
 		return searchRequestBuilder.build();
 	}
 
+	private void _assertFetchSourceFalse(SearchRequest searchRequest) {
+		SourceConfig sourceConfig = searchRequest.source();
+
+		Assert.assertEquals(SourceConfig.Kind.Fetch, sourceConfig._kind());
+		Assert.assertFalse(sourceConfig.fetch());
+	}
+
 	private void _assertHighlightQuery(SearchRequest searchRequest) {
 		Query query = searchRequest.query();
 
@@ -112,6 +214,20 @@ public class SearchSearchRequestAssemblerTest {
 		Assert.assertTrue(
 			String.valueOf(highlightQuery),
 			_countMatchQueries(highlightQuery) > 0);
+	}
+
+	private void _assertSourceFilter(
+		List<String> expectedExcludes, List<String> expectedIncludes,
+		SearchRequest searchRequest) {
+
+		SourceConfig sourceConfig = searchRequest.source();
+
+		Assert.assertEquals(SourceConfig.Kind.Filter, sourceConfig._kind());
+
+		SourceFilter sourceFilter = sourceConfig.filter();
+
+		Assert.assertEquals(expectedExcludes, sourceFilter.excludes());
+		Assert.assertEquals(expectedIncludes, sourceFilter.includes());
 	}
 
 	private int _countMatchQueries(Query query) {
