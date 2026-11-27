@@ -54,6 +54,7 @@ const GenerateTokenCard: React.FC<IGenerateTokenCardProps> = ({
 							{Liferay.Language.get('expiration-date')}
 						</label>
 						<Select
+							id="picker"
 							onChange={({
 								target: {value},
 							}: React.ChangeEvent<HTMLSelectElement>) => {
