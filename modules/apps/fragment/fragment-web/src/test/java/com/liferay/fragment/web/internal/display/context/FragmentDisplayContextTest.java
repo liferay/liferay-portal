@@ -156,6 +156,16 @@ public class FragmentDisplayContextTest {
 			configurationJSONSchemaJSON
 		);
 
+		Group group = Mockito.mock(Group.class);
+
+		String siteExternalReferenceCode = RandomTestUtil.randomString();
+
+		Mockito.when(
+			group.getExternalReferenceCode()
+		).thenReturn(
+			siteExternalReferenceCode
+		);
+
 		long fragmentCollectionId = RandomTestUtil.randomLong();
 
 		Mockito.when(
@@ -172,20 +182,10 @@ public class FragmentDisplayContextTest {
 			fragmentPortletNamespace
 		);
 
-		Group scopeGroup = Mockito.mock(Group.class);
-
-		String siteExternalReferenceCode = RandomTestUtil.randomString();
-
-		Mockito.when(
-			scopeGroup.getExternalReferenceCode()
-		).thenReturn(
-			siteExternalReferenceCode
-		);
-
 		Mockito.when(
 			_themeDisplay.getScopeGroup()
 		).thenReturn(
-			scopeGroup
+			group
 		);
 
 		Mockito.when(
