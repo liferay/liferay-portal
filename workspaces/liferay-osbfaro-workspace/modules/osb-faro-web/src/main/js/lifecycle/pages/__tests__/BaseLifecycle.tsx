@@ -2,7 +2,7 @@ import * as API from 'shared/api';
 import BaseLifecycle from '../BaseLifecycle';
 import React from 'react';
 import URLConstants from 'shared/util/url-constants';
-import {cleanup, fireEvent, render, screen, waitFor, within} from 'test/render';
+import {fireEvent, render, screen, waitFor, within} from 'test/render';
 import {mockCurrentUser, WorkspacePage} from 'test/mock-page-context';
 import {useDataSources} from 'shared/context/dataSources';
 import {useRequest} from 'shared/hooks/useRequest';
@@ -223,8 +223,6 @@ describe('BaseLifecycle', () => {
 		mockedUseDataSources.mockReturnValue({empty: false, loading: false});
 		mockedUseRequest.mockImplementation(useRequestImpl({totalCount: 5}));
 	});
-
-	afterEach(cleanup);
 
 	it('resets the filters and loads the current version when switching lifecycles', () => {
 		const {rerender} = renderPage();

@@ -4,15 +4,7 @@ import LifecycleSwitchPanel, {
 } from '../LifecycleSwitchPanel';
 import BasePage from 'shared/components/base-page';
 import React, {useState} from 'react';
-import {
-	act,
-	cleanup,
-	fireEvent,
-	render,
-	screen,
-	waitFor,
-	within,
-} from 'test/render';
+import {act, fireEvent, render, screen, waitFor, within} from 'test/render';
 import {ILifecycleDetail} from 'shared/api/lifecycle';
 import {mockCurrentUser, WorkspacePage} from 'test/mock-page-context';
 import {useRequest} from 'shared/hooks/useRequest';
@@ -160,8 +152,6 @@ describe('LifecycleSwitchPanel', () => {
 
 		mockLifecyclesPage(LIFECYCLES);
 	});
-
-	afterEach(cleanup);
 
 	it('lists every lifecycle linking to its dashboard by external reference code', () => {
 		renderPanel();
