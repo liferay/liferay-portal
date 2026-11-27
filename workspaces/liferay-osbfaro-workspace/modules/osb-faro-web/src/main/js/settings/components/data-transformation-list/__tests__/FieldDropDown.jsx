@@ -1,7 +1,7 @@
 import FieldDropDown from '../FieldDropDown';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {act, render} from '@testing-library/react';
+import {render} from '@testing-library/react';
 import {Map} from 'immutable';
 import {MockedProvider} from '@apollo/client/testing';
 import {Provider} from 'react-redux';
@@ -30,9 +30,7 @@ describe('FieldDropDown', () => {
 			</DefaultWrapper>
 		);
 
-		act(() => {
-			jest.advanceTimersByTime(250);
-		});
+		jest.advanceTimersByTime(250);
 
 		expect(container).toMatchSnapshot();
 	});
@@ -44,9 +42,7 @@ describe('FieldDropDown', () => {
 			</DefaultWrapper>
 		);
 
-		act(() => {
-			jest.advanceTimersByTime(250);
-		});
+		jest.advanceTimersByTime(250);
 
 		expect(getByText('FOO BAR')).toBeInTheDocument();
 	});
@@ -60,9 +56,7 @@ describe('FieldDropDown', () => {
 			</DefaultWrapper>
 		);
 
-		act(() => {
-			jest.advanceTimersByTime(250);
-		});
+		jest.advanceTimersByTime(250);
 
 		expect(getByText('foo')).toBeInTheDocument();
 		expect(getByText('450')).toBeInTheDocument();
