@@ -160,6 +160,7 @@ export default class CustomNumberInput extends React.Component<ICustomNumberInpu
 							shrink
 						>
 							<Input
+								aria-invalid={(!valid && touched) || undefined}
 								data-testid="number-input"
 								onBlur={this.handleBlur}
 								onChange={this.handleValueChange}

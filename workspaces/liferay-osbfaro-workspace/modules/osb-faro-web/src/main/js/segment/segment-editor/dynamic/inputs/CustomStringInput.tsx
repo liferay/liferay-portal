@@ -138,6 +138,7 @@ export default class CustomStringInput extends React.Component<ICustomStringInpu
 		const showError = !valid && touched;
 
 		const sharedInputProps = {
+			'aria-invalid': showError || undefined,
 			className: getCN(className, {
 				'has-error': showError,
 			}),

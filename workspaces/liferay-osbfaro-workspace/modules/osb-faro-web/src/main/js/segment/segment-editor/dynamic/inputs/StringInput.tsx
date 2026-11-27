@@ -87,6 +87,7 @@ export default class StringInput extends React.Component<IStringInputProps> {
 						<Form.GroupItem>
 							{options.length === 0 ? (
 								<AutocompleteInput
+									aria-invalid={showError || undefined}
 									className={getCN(className, {
 										'has-error': showError,
 									})}

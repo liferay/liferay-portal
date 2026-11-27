@@ -45,6 +45,9 @@ const BetweenNumberInput: React.FC<IBetweenNumberInputProps> = ({
 				shrink
 			>
 				<Input
+					aria-invalid={
+						(!inputsValid.start && inputsTouched.start) || undefined
+					}
 					className="number-input"
 					data-testid="between-number-start-input"
 					onBlur={() => {
@@ -82,6 +85,9 @@ const BetweenNumberInput: React.FC<IBetweenNumberInputProps> = ({
 				shrink
 			>
 				<Input
+					aria-invalid={
+						(!inputsValid.end && inputsTouched.end) || undefined
+					}
 					className="number-input"
 					data-testid="between-number-end-input"
 					onBlur={() => {

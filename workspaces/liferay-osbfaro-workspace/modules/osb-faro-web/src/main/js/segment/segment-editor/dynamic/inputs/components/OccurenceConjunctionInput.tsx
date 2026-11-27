@@ -62,6 +62,7 @@ const OccurenceConjunctionInput: React.FC<IOccurenceConjunctionInputProps> = ({
 			shrink
 		>
 			<Input
+				aria-invalid={(!valid && touched) || undefined}
 				className="number-input"
 				data-testid="occurence-count-input"
 				min="0"

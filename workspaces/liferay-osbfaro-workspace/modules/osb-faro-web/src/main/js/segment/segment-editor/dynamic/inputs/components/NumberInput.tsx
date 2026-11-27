@@ -49,6 +49,7 @@ const NumberInput: React.FC<INumberInputProps> = ({
 		>
 			<Input
 				{...otherProps}
+				aria-invalid={(!valid && touched) || undefined}
 				className={getCN('number-input', className)}
 				data-testid="number-input"
 				onBlur={() => {

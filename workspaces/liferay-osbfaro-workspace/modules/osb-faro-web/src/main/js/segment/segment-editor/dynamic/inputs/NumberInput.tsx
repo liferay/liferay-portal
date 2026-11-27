@@ -71,6 +71,7 @@ export default class NumberInput extends React.Component<INumberInputProps> {
 							shrink
 						>
 							<Input
+								aria-invalid={(!valid && touched) || undefined}
 								data-testid="number-input"
 								onBlur={this.handleBlur}
 								onChange={this.handleChange}
