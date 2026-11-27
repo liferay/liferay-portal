@@ -11,6 +11,7 @@ import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.list.constants.AssetListEntryTypeConstants;
 import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.service.AssetListEntryLocalService;
+import com.liferay.asset.list.service.AssetListEntryService;
 import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.blogs.service.BlogsEntryLocalService;
 import com.liferay.blogs.test.util.BlogsTestUtil;
@@ -48,14 +49,22 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.servlet.HttpMethods;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.rule.Sync;
@@ -611,6 +620,69 @@ public class GetCollectionFieldMVCResourceCommandTest {
 	}
 
 	@Test
+	@TestInfo("LPD-117790")
+	public void testGetCollectionFieldWithoutViewPermission() throws Exception {
+		_addBlogsEntry();
+
+		AssetListEntry assetListEntry =
+			_assetListEntryLocalService.addDynamicAssetListEntry(
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
+				RandomTestUtil.randomString(), _getTypeSettings(),
+				_serviceContext);
+
+		_removeResourcePermission(
+			assetListEntry, RoleConstants.GUEST, RoleConstants.SITE_MEMBER);
+
+		Assert.assertNotNull(
+			_getCollectionFieldsJSONObject(
+				0, false, false, _getHttpServletRequest(),
+				LocaleUtil.toLanguageId(LocaleUtil.US),
+				JSONUtil.put(
+					"classNameId",
+					String.valueOf(
+						_portal.getClassNameId(AssetListEntry.class.getName()))
+				).put(
+					"classPK",
+					String.valueOf(assetListEntry.getAssetListEntryId())
+				).put(
+					"itemType", BlogsEntry.class.getName()
+				).put(
+					"type", InfoListItemSelectorReturnType.class.getName()
+				).toString(),
+				StringPool.BLANK, StringPool.BLANK, 1, 20, 0, "regular",
+				_segmentsExperienceLocalService.
+					fetchDefaultSegmentsExperienceId(_layout.getPlid()),
+				StringPool.BLANK));
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER))) {
+
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() -> _getCollectionFieldsJSONObject(
+					0, false, false, _getHttpServletRequest(),
+					LocaleUtil.toLanguageId(LocaleUtil.US),
+					JSONUtil.put(
+						"classNameId",
+						String.valueOf(
+							_portal.getClassNameId(
+								AssetListEntry.class.getName()))
+					).put(
+						"classPK",
+						String.valueOf(assetListEntry.getAssetListEntryId())
+					).put(
+						"itemType", BlogsEntry.class.getName()
+					).put(
+						"type", InfoListItemSelectorReturnType.class.getName()
+					).toString(),
+					StringPool.BLANK, StringPool.BLANK, 1, 20, 0, "regular",
+					_segmentsExperienceLocalService.
+						fetchDefaultSegmentsExperienceId(_layout.getPlid()),
+					StringPool.BLANK));
+		}
+	}
+
+	@Test
 	@TestInfo("LPD-61012")
 	public void testGetInfoFieldWithERCInfoItemIdentifier() throws Exception {
 		MockObject mockObject = new MockObject(
@@ -765,11 +837,30 @@ public class GetCollectionFieldMVCResourceCommandTest {
 			clazz.getResourceAsStream("dependencies/" + fileName));
 	}
 
+	private void _removeResourcePermission(
+			AssetListEntry assetListEntry, String... roleNames)
+		throws Exception {
+
+		for (String roleName : roleNames) {
+			Role role = _roleLocalService.getRole(
+				_group.getCompanyId(), roleName);
+
+			_resourcePermissionLocalService.removeResourcePermission(
+				_group.getCompanyId(), AssetListEntry.class.getName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(assetListEntry.getAssetListEntryId()),
+				role.getRoleId(), ActionKeys.VIEW);
+		}
+	}
+
 	@Inject
 	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Inject
 	private AssetListEntryLocalService _assetListEntryLocalService;
+
+	@Inject
+	private AssetListEntryService _assetListEntryService;
 
 	@Inject
 	private BlogsEntryLocalService _blogsEntryLocalService;
@@ -802,6 +893,12 @@ public class GetCollectionFieldMVCResourceCommandTest {
 
 	@Inject
 	private Portal _portal;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
 
 	@Inject
 	private SegmentsEntryLocalService _segmentsEntryLocalService;
