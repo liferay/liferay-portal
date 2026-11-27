@@ -27,6 +27,8 @@ exports[`WorkspacesBasePage should render 1`] = `
       </a>
       <div>
         <button
+          aria-expanded="false"
+          aria-haspopup="true"
           class="user-menu button-root btn btn-unstyled trigger"
           type="button"
         >

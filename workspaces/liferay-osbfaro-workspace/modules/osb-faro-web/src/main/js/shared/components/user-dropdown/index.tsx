@@ -65,6 +65,8 @@ const userDropDown: React.FC<IUserDropdownProps> = ({
 		<>
 			<ContainerElement className={className}>
 				<Label
+					aria-expanded={active}
+					aria-haspopup="true"
 					onClick={handleActive}
 					ref={triggerElementRef}
 					showCaret={showCaret}
