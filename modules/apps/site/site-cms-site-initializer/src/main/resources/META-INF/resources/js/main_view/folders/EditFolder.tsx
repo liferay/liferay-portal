@@ -19,17 +19,77 @@ import SpaceService from '../../common/services/SpaceService';
 import {Space} from '../../common/types/Space';
 import {getFormattedLabel} from '../../common/utils/getFormattedText';
 
+export type FolderData = Pick<TFolder, 'description' | 'title'> & {
+	space: Pick<Space, 'name' | 'settings'>;
+};
+
+interface EditFolderGeneralFormProps {
+	description: string;
+	name: string;
+	nameErrorMessage?: string;
+	onDescriptionChange: (description: string) => void;
+	onNameChange: (name: string) => void;
+	space: FolderData['space'];
+}
+
 interface EditFolderProps {
 	backURL: string;
 	folderId: string;
 }
 
-const EditFolder: React.FC<EditFolderProps> = ({backURL, folderId}) => {
-	const [folderData, setFolderData] = useState<
-		Pick<TFolder, 'description' | 'title'> & {
-			space: Pick<Space, 'name' | 'settings'>;
-		}
-	>({
+export function EditFolderGeneralForm({
+	description,
+	name,
+	nameErrorMessage,
+	onDescriptionChange,
+	onNameChange,
+	space,
+}: EditFolderGeneralFormProps) {
+	const folderSpaceInputId = `${uuidv4()}folderSpace`;
+
+	return (
+		<>
+			<h3 className="font-weight-semi-bold mb-4 text-6">
+				{Liferay.Language.get('basic-info')}
+			</h3>
+
+			<FieldText
+				errorMessage={nameErrorMessage}
+				label={Liferay.Language.get('name')}
+				name="folderName"
+				onChange={(event) => onNameChange(event.target.value)}
+				required
+				value={name}
+			/>
+
+			<FieldBase
+				id={folderSpaceInputId}
+				label={Liferay.Language.get('space')}
+				required
+			>
+				<SpaceInput
+					aria-readonly
+					id={folderSpaceInputId}
+					readOnly
+					spaceLogoColor={space.settings?.logoColor}
+					spaceName={space.name}
+					value={space.name}
+				/>
+			</FieldBase>
+
+			<FieldText
+				component="textarea"
+				label={Liferay.Language.get('description')}
+				name="folderDescription"
+				onChange={(event) => onDescriptionChange(event.target.value)}
+				value={description}
+			/>
+		</>
+	);
+}
+
+export function useFolderData(folderId: string) {
+	const [folderData, setFolderData] = useState<FolderData>({
 		description: '',
 		space: {
 			name: 'Default',
@@ -40,8 +100,6 @@ const EditFolder: React.FC<EditFolderProps> = ({backURL, folderId}) => {
 		title: '',
 	});
 	const [isLoading, setIsLoading] = useState<boolean>(true);
-
-	const folderSpaceInputId = `${uuidv4()}folderSpace`;
 
 	useEffect(() => {
 		const fetchFolderData = async () => {
@@ -67,11 +125,17 @@ const EditFolder: React.FC<EditFolderProps> = ({backURL, folderId}) => {
 		fetchFolderData();
 	}, [folderId]);
 
+	return {folderData, isLoading};
+}
+
+const EditFolder: React.FC<EditFolderProps> = ({backURL, folderId}) => {
+	const {folderData, isLoading} = useFolderData(folderId);
+
 	const {
 		errors,
-		handleChange,
 		handleSubmit,
 		isSubmitting,
+		setFieldValue,
 		setValues,
 		values,
 	} = useFormik({
@@ -190,42 +254,17 @@ const EditFolder: React.FC<EditFolderProps> = ({backURL, folderId}) => {
 
 			<div className="container-fluid container-fluid-max-md mt-4">
 				<ClayForm id="formEditFolder" onSubmit={handleSubmit}>
-					<h3 className="font-weight-semi-bold mb-4 text-6">
-						{Liferay.Language.get('basic-info')}
-					</h3>
-
-					<FieldText
-						errorMessage={errors.folderName}
-						label={Liferay.Language.get('name')}
-						name="folderName"
-						onChange={handleChange}
-						required
-						value={values.folderName}
-					/>
-
-					<FieldBase
-						id={folderSpaceInputId}
-						label={Liferay.Language.get('space')}
-						required
-					>
-						<SpaceInput
-							aria-readonly
-							id={folderSpaceInputId}
-							readOnly
-							spaceLogoColor={
-								values.folderSpace.settings?.logoColor
-							}
-							spaceName={values.folderSpace.name}
-							value={values.folderSpace.name}
-						/>
-					</FieldBase>
-
-					<FieldText
-						component="textarea"
-						label={Liferay.Language.get('description')}
-						name="folderDescription"
-						onChange={handleChange}
-						value={values.folderDescription}
+					<EditFolderGeneralForm
+						description={values.folderDescription}
+						name={values.folderName}
+						nameErrorMessage={errors.folderName}
+						onDescriptionChange={(description) =>
+							setFieldValue('folderDescription', description)
+						}
+						onNameChange={(name) =>
+							setFieldValue('folderName', name)
+						}
+						space={values.folderSpace}
 					/>
 				</ClayForm>
 			</div>

@@ -1,0 +1,25 @@
+@import '_atlas-custom-properties-variables';
+
+$toolbar-height: 3.5rem;
+
+@media (min-width: 768px) {
+	.edit-folder-vertical-nav {
+		min-height: calc(100vh - #{$toolbar-height});
+
+		> .cms-sidebar-aside,
+		> .cms-sidebar-nav {
+			height: calc(100vh - #{$toolbar-height});
+			overflow-y: auto;
+			position: sticky;
+			top: $toolbar-height;
+		}
+
+		> .cms-sidebar-aside {
+			background-color: $white;
+			border-left: 1px solid $gray-300;
+			max-width: var(--sidebar-layout-width, 280px);
+			min-width: var(--sidebar-layout-width, 280px);
+			padding: 1.5rem;
+		}
+	}
+}

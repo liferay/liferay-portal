@@ -18,8 +18,22 @@ type VerticalNavItem = Item & {
 	onClick: () => void;
 };
 
-export default function VerticalNavLayout({items}: {items: Item[]}) {
-	const [active, setActive] = useState<string>(items[0].id);
+export default function VerticalNavLayout({
+	active: activeProp,
+	aside,
+	items,
+	onActiveChange,
+	rowClassName = 'min-vh-100',
+}: {
+	active?: string;
+	aside?: React.ReactNode;
+	items: Item[];
+	onActiveChange?: (id: string) => void;
+	rowClassName?: string;
+}) {
+	const [activeState, setActiveState] = useState<string>(items[0].id);
+
+	const active = activeProp ?? activeState;
 
 	const verticalNavItems: VerticalNavItem[] = useMemo(
 		() =>
@@ -27,10 +41,12 @@ export default function VerticalNavLayout({items}: {items: Item[]}) {
 				...item,
 				active: active === item.id,
 				onClick: () => {
-					setActive(item.id);
+					setActiveState(item.id);
+
+					onActiveChange?.(item.id);
 				},
 			})),
-		[active, items]
+		[active, items, onActiveChange]
 	);
 
 	const activeComponent = useMemo(() => {
@@ -41,7 +57,7 @@ export default function VerticalNavLayout({items}: {items: Item[]}) {
 
 	return (
 		<ClayLayout.ContainerFluid size={false}>
-			<ClayLayout.Row className="min-vh-100">
+			<ClayLayout.Row className={rowClassName}>
 				<ClayLayout.Col
 					className="cms-sidebar-nav sidebar-layout"
 					md="auto"
@@ -58,6 +74,16 @@ export default function VerticalNavLayout({items}: {items: Item[]}) {
 				<ClayLayout.Col className="col-md" sm={12}>
 					{activeComponent}
 				</ClayLayout.Col>
+
+				{aside && (
+					<ClayLayout.Col
+						className="cms-sidebar-aside"
+						md="auto"
+						sm={12}
+					>
+						{aside}
+					</ClayLayout.Col>
+				)}
 			</ClayLayout.Row>
 		</ClayLayout.ContainerFluid>
 	);
