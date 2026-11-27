@@ -5,7 +5,7 @@ import EventAnalysisCreate from '../Create';
 import mockStore from 'test/mock-store';
 import React from 'react';
 import {ApolloProvider} from '@apollo/client';
-import {cleanup, fireEvent, render, waitFor} from '@testing-library/react';
+import {fireEvent, render, waitFor} from '@testing-library/react';
 import {DISPLAY_NAME} from 'shared/util/pagination';
 import {DndProvider} from 'react-dnd';
 import {HTML5Backend} from 'react-dnd-html5-backend';
@@ -64,8 +64,6 @@ const WrappedComponent = () => (
 );
 
 describe('Event Analysis Create', () => {
-	afterEach(cleanup);
-
 	it('should render', async () => {
 		const {container, getByLabelText} = render(<WrappedComponent />);
 
