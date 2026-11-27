@@ -30,6 +30,7 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -206,12 +207,18 @@ public class EditFolderComponentSectionFragmentRenderer
 
 				sourceJSONObject.put(
 					"editFolderURL",
-					StringBundler.concat(
-						themeDisplay.getPathFriendlyURLPublic(),
-						GroupConstants.CMS_FRIENDLY_URL, "/e/edit-folder/",
-						PortalUtil.getClassNameId(ObjectEntryFolder.class), "/",
-						sourceObjectEntryFolder.getObjectEntryFolderId(),
-						"?navigation=default-values")
+					HttpComponentsUtil.addParameter(
+						StringBundler.concat(
+							themeDisplay.getPathFriendlyURLPublic(),
+							GroupConstants.CMS_FRIENDLY_URL, "/e/edit-folder/",
+							PortalUtil.getClassNameId(ObjectEntryFolder.class),
+							"/",
+							sourceObjectEntryFolder.getObjectEntryFolderId(),
+							"?navigation=default-values"),
+						"redirect",
+						HttpComponentsUtil.setParameter(
+							themeDisplay.getURLCurrent(), "navigation",
+							"default-values"))
 				).put(
 					"name",
 					sourceObjectEntryFolder.getLabel(themeDisplay.getLocale())
