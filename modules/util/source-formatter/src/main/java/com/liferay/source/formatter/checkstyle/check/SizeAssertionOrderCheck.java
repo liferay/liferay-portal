@@ -99,6 +99,10 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 				continue;
 			}
 
+			if (afterAssertion && _isReassigned(childDetailAST, variableName)) {
+				break;
+			}
+
 			boolean usesElements = _usesElements(
 				childDetailAST, variableName, elementVariableNames);
 
@@ -189,6 +193,10 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 		DetailAST nextSiblingDetailAST = detailAST.getNextSibling();
 
 		while (nextSiblingDetailAST != null) {
+			if (_isReassigned(nextSiblingDetailAST, variableName)) {
+				return false;
+			}
+
 			if (_isAssertion(nextSiblingDetailAST)) {
 				nextSiblingDetailAST = nextSiblingDetailAST.getNextSibling();
 
@@ -234,6 +242,16 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 		if (methodName.equals("contains") || methodName.equals("length") ||
 			methodName.equals("size") || methodName.equals("toString") ||
 			methodName.startsWith("get") || methodName.startsWith("is")) {
+
+			return true;
+		}
+
+		return false;
+	}
+
+	private boolean _isReassigned(DetailAST detailAST, String variableName) {
+		if ((detailAST.getType() == TokenTypes.EXPR) &&
+			variableName.equals(_getAssignedVariableName(detailAST))) {
 
 			return true;
 		}

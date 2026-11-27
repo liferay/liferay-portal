@@ -9,15 +9,13 @@ import java.util.List;
 import java.util.Map;
 
 import org.junit.Assert;
-import org.junit.Test;
 
 /**
  * @author Alan Huang
  */
-public class SizeAssertionOrderTest {
+public class SizeAssertionOrderTest extends BaseTestCase {
 
-	@Test
-	public void testAddName() throws Exception {
+	public void method1() throws Exception {
 		List<String> names = _getNames();
 
 		Assert.assertEquals(names.toString(), 1, names.size());
@@ -29,8 +27,7 @@ public class SizeAssertionOrderTest {
 		Assert.assertEquals("alpha", name);
 	}
 
-	@Test
-	public void testGetAccountLifecycleStages() throws Exception {
+	public void method2() throws Exception {
 		AccountLifecycleStage[] accountLifecycleStages =
 			_getAccountLifecycleStages();
 
@@ -47,8 +44,7 @@ public class SizeAssertionOrderTest {
 		Assert.assertTrue(_isIndexed());
 	}
 
-	@Test
-	public void testGetActions() throws Exception {
+	public void method3() throws Exception {
 		Map<String, Object> actions = _getActions();
 
 		Assert.assertEquals(actions.toString(), 2, actions.size());
@@ -56,8 +52,7 @@ public class SizeAssertionOrderTest {
 		Assert.assertTrue(actions.containsKey("get"));
 	}
 
-	@Test
-	public void testGetExpectedValues() throws Exception {
+	public void method4() throws Exception {
 		String[] expectedValues = _getExpectedValues();
 
 		List<String> values = _getValues();
@@ -70,8 +65,7 @@ public class SizeAssertionOrderTest {
 		Assert.assertEquals(expectedValues[0], value);
 	}
 
-	@Test
-	public void testGetFileEntries() throws Exception {
+	public void method5() throws Exception {
 		List<CPDVirtualSettingFileEntry> cpdVirtualSettingFileEntries =
 			_getCPDVirtualSettingFileEntries();
 
@@ -87,21 +81,22 @@ public class SizeAssertionOrderTest {
 			cpdVirtualSettingFileEntry.getFileEntryId());
 	}
 
-	@Test
-	public void testGetGroup() throws Exception {
-		Group group = _getGroup();
+	public void method6() throws Exception {
+		List<Filter> filters = _getFilters(null);
 
-		Assert.assertEquals("Guest", group.getName());
+		Assert.assertEquals(filters.toString(), 2, filters.size());
 
-		UnicodeProperties typeSettingsUnicodeProperties =
-			group.getTypeSettingsProperties();
+		_assertFilter("assignee", filters.get(0));
+		_assertFilter("state", filters.get(1));
 
-		Assert.assertEquals(
-			"true", typeSettingsUnicodeProperties.getProperty("inherit"));
+		filters = _getFilters(_assetEntry);
+
+		Assert.assertEquals(filters.toString(), 1, filters.size());
+
+		_assertFilter("assignee", filters.get(0));
 	}
 
-	@Test
-	public void testGetIncludeAndOverrides() throws Exception {
+	public void method7() throws Exception {
 		String[] includeAndOverrides = _getIncludeAndOverrides();
 
 		Assert.assertEquals(
@@ -112,8 +107,7 @@ public class SizeAssertionOrderTest {
 			includeAndOverrides[includeAndOverrides.length - 1]);
 	}
 
-	@Test
-	public void testGetItems() throws Exception {
+	public void method8() throws Exception {
 		List<Item> items = _getItems();
 
 		Assert.assertEquals(items.toString(), 2, items.size());
@@ -127,20 +121,7 @@ public class SizeAssertionOrderTest {
 		Assert.assertTrue(_isIndexed());
 	}
 
-	@Test
-	public void testGetLogEntries() throws Exception {
-		List<LogEntry> logEntries = _getLogEntries();
-
-		Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
-		LogEntry logEntry = logEntries.get(0);
-
-		Assert.assertTrue(
-			logEntry.getThrowable() instanceof PrincipalException);
-	}
-
-	@Test
-	public void testGetMappingTypes() throws Exception {
+	public void method9() throws Exception {
 		JSONArray mappingTypesJSONArray = _getMappingTypesJSONArray();
 
 		Assert.assertEquals(
@@ -163,37 +144,7 @@ public class SizeAssertionOrderTest {
 		Assert.assertEquals("label", subtypeJSONObject.getString("label"));
 	}
 
-	@Test
-	public void testGetMessages() throws Exception {
-		List<Message> messages = _getMessages();
-
-		Assert.assertEquals(messages.toString(), 1, messages.size());
-
-		Message message = messages.get(0);
-
-		Assert.assertEquals("alpha", message.getText());
-
-		messages = _getMessages();
-
-		Assert.assertTrue(messages.toString(), messages.isEmpty());
-	}
-
-	@Test
-	public void testGetNames() throws Exception {
-		List<String> names = _getNames();
-
-		Assert.assertEquals(names.toString(), 2, names.size());
-
-		String name = names.get(0);
-
-		Assert.assertNotNull(name);
-		Assert.assertEquals("alpha", name);
-
-		_deleteNames();
-	}
-
-	@Test
-	public void testGetPrimaryDropdownItems() throws Exception {
+	public void method10() throws Exception {
 		List<DropdownItem> primaryDropdownItems = _getPrimaryDropdownItems();
 
 		if (_featureFlagEnabled) {
@@ -213,8 +164,7 @@ public class SizeAssertionOrderTest {
 		}
 	}
 
-	@Test
-	public void testGetRoles() throws Exception {
+	public void method11() throws Exception {
 		List<Role> roles = _getRoles();
 
 		Role role = roles.get(0);
@@ -224,8 +174,7 @@ public class SizeAssertionOrderTest {
 		Assert.assertEquals(roles.toString(), 1, roles.size());
 	}
 
-	@Test
-	public void testGetTags() throws Exception {
+	public void method12() throws Exception {
 		List<Tag> tags = _getTags();
 
 		Assert.assertEquals(tags.toString(), 1, tags.size());
@@ -239,8 +188,7 @@ public class SizeAssertionOrderTest {
 		}
 	}
 
-	@Test
-	public void testGetThrowable() throws Exception {
+	public void method13() throws Exception {
 		List<LogEntry> logEntries = _getLogEntries();
 
 		LogEntry logEntry = logEntries.get(0);
@@ -258,21 +206,7 @@ public class SizeAssertionOrderTest {
 		Assert.assertSame(NoSuchFileEntryException.class, throwable.getClass());
 	}
 
-	@Test
-	public void testGetUsersByName() throws Exception {
-		List<User> users = _getUsers();
-
-		User user1 = users.get(0);
-
-		Assert.assertEquals("alpha", user1.getScreenName());
-
-		User user2 = users.get(1);
-
-		Assert.assertEquals("beta", user2.getScreenName());
-	}
-
-	@Test
-	public void testGetValues() throws Exception {
+	public void method14() throws Exception {
 		List<String> values = _getValues();
 
 		Assert.assertEquals(values.toString(), 1, values.size());
@@ -284,8 +218,7 @@ public class SizeAssertionOrderTest {
 		Assert.assertEquals(_expectedValues, values);
 	}
 
-	@Test
-	public void testReadBuffer() throws Exception {
+	public void method15() throws Exception {
 		char[] buffer = new char[8];
 
 		int read = _read(buffer);
@@ -297,8 +230,7 @@ public class SizeAssertionOrderTest {
 		}
 	}
 
-	@Test
-	public void testReassignRole() throws Exception {
+	public void method16() throws Exception {
 		Role role = _addRole();
 
 		Assert.assertEquals("Guest", role.getName());
@@ -312,8 +244,7 @@ public class SizeAssertionOrderTest {
 		Assert.assertEquals("Administrator", role.getName());
 	}
 
-	@Test
-	public void testRegisterItem() throws Exception {
+	public void method17() throws Exception {
 		List<Item> items = _getItems();
 
 		Assert.assertEquals(items.toString(), 0, items.size());
@@ -325,7 +256,7 @@ public class SizeAssertionOrderTest {
 		Assert.assertEquals("alpha", item.getName());
 	}
 
-	protected Item getItem() throws Exception {
+	protected Item method18() throws Exception {
 		List<Item> items = _getItems();
 
 		Assert.assertEquals(items.toString(), 1, items.size());
