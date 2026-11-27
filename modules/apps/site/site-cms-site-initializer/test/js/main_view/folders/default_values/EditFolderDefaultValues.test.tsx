@@ -1,0 +1,285 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+import '@testing-library/jest-dom';
+import {render, screen, waitFor, within} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {openToast} from 'frontend-js-components-web';
+import React from 'react';
+
+import FolderService from '../../../../../src/main/resources/META-INF/resources/js/common/services/FolderService';
+import EditFolderDefaultValues from '../../../../../src/main/resources/META-INF/resources/js/main_view/folders/default_values/EditFolderDefaultValues';
+import {mockNavigate} from '../../../__mocks__/frontend-js-web';
+
+jest.mock('frontend-js-components-web', () => ({
+	...((jest.requireActual('frontend-js-components-web') ?? {}) as any),
+	openToast: jest.fn(),
+}));
+
+const mockFolder = {
+	description: 'Folder description',
+	id: 123,
+	scopeKey: 'Default',
+	title: 'My Folder',
+};
+
+describe('EditFolderDefaultValues', () => {
+	let getFolderSpy: jest.SpyInstance;
+	let updateFolderSpy: jest.SpyInstance;
+
+	beforeEach(() => {
+		getFolderSpy = jest
+			.spyOn(FolderService, 'getFolder')
+			.mockResolvedValue(mockFolder);
+
+		updateFolderSpy = jest
+			.spyOn(FolderService, 'updateFolder')
+			.mockResolvedValue({data: mockFolder, error: null});
+
+		mockNavigate.mockClear();
+		(openToast as jest.Mock).mockClear();
+	});
+
+	afterEach(() => {
+		getFolderSpy.mockRestore();
+		updateFolderSpy.mockRestore();
+	});
+
+	const renderComponent = async (
+		skipFirstRender = false,
+		navigation = ''
+	) => {
+		const renderResult = render(
+			<EditFolderDefaultValues
+				backURL="/back"
+				defaultValues={{
+					externalReferenceCode: 'defaultValuesERC',
+					folderExternalReferenceCode: 'folderERC',
+					groupId: 20121,
+					inheritedItems: [],
+					items: [
+						{
+							name: 'title',
+							type: 'Text',
+							value: {en_US: 'Title'},
+						},
+					],
+				}}
+				folderId={String(mockFolder.id)}
+				navigation={navigation}
+			/>
+		);
+
+		if (!skipFirstRender) {
+			await waitFor(() =>
+				expect(
+					screen.getByRole('heading', {name: 'edit-x'})
+				).toBeInTheDocument()
+			);
+		}
+
+		return renderResult;
+	};
+
+	it('renders the loading state and then the form with fetched data', async () => {
+		await renderComponent(true);
+
+		expect(screen.getByRole('heading', {name: ''})).toBeInTheDocument();
+		expect(
+			screen
+				.getByRole('heading', {name: ''})
+				.querySelector('.loading-animation')
+		).toBeInTheDocument();
+
+		await waitFor(() => {
+			expect(getFolderSpy).toHaveBeenCalledWith(String(mockFolder.id));
+		});
+
+		expect(
+			await screen.findByRole('heading', {name: 'edit-x'})
+		).toBeInTheDocument();
+
+		const nameInput = await screen.findByLabelText(/name/i);
+		expect(nameInput).toHaveValue(mockFolder.title);
+
+		expect(screen.getByLabelText('description')).toHaveValue(
+			mockFolder.description
+		);
+
+		const combobox = screen.getByRole('textbox', {name: /space/i});
+		await waitFor(() => {
+			expect(combobox).toHaveValue(mockFolder.scopeKey);
+		});
+		expect(combobox).toHaveAttribute('aria-readonly', 'true');
+	});
+
+	it('lists the unsaved changes', async () => {
+		await renderComponent();
+
+		expect(screen.getByText('unsaved-changes')).toBeInTheDocument();
+		expect(screen.getByText('nothing-changed-yet')).toBeInTheDocument();
+
+		const nameInput = await screen.findByLabelText(/name/i);
+
+		await userEvent.type(nameInput, ' 2');
+
+		expect(screen.getByText('x-colon-value-changed')).toBeInTheDocument();
+		expect(
+			screen.queryByText('nothing-changed-yet')
+		).not.toBeInTheDocument();
+
+		await userEvent.clear(nameInput);
+		await userEvent.type(nameInput, mockFolder.title);
+
+		expect(screen.getByText('nothing-changed-yet')).toBeInTheDocument();
+	});
+
+	it('keeps the general values when switching navigation', async () => {
+		await renderComponent();
+
+		const nameInput = await screen.findByLabelText(/name/i);
+
+		await userEvent.type(nameInput, ' 2');
+
+		await userEvent.click(
+			within(screen.getByTestId('cms-vertical-nav')).getByText(
+				'default-values'
+			)
+		);
+
+		expect(screen.queryByLabelText(/name/i)).not.toBeInTheDocument();
+		expect(
+			screen.getByRole('heading', {name: 'default-values'})
+		).toBeInTheDocument();
+
+		await userEvent.click(
+			within(screen.getByTestId('cms-vertical-nav')).getByText('general')
+		);
+
+		expect(await screen.findByLabelText(/name/i)).toHaveValue(
+			`${mockFolder.title} 2`
+		);
+	});
+
+	it('opens the navigation given in the props', async () => {
+		await renderComponent(false, 'default-values');
+
+		expect(
+			screen.getByRole('heading', {name: 'default-values'})
+		).toBeInTheDocument();
+		expect(screen.queryByLabelText(/name/i)).not.toBeInTheDocument();
+	});
+
+	it('opens the general navigation when the name is missing on save', async () => {
+		await renderComponent();
+
+		await userEvent.clear(await screen.findByLabelText(/name/i));
+
+		await userEvent.click(
+			within(screen.getByTestId('cms-vertical-nav')).getByText(
+				'default-values'
+			)
+		);
+
+		await userEvent.click(screen.getByRole('button', {name: 'save'}));
+
+		expect(
+			await screen.findByText('this-field-is-required')
+		).toBeInTheDocument();
+		expect(updateFolderSpy).not.toHaveBeenCalled();
+	});
+
+	it('navigates back when the back button is clicked', async () => {
+		await renderComponent();
+
+		await userEvent.click(screen.getByRole('button', {name: 'back'}));
+
+		expect(mockNavigate).toHaveBeenCalledWith('/back');
+	});
+
+	it('submits the form with updated values and shows a success message', async () => {
+		await renderComponent();
+
+		await waitFor(() =>
+			expect(
+				screen.getByRole('heading', {name: 'edit-x'})
+			).toBeInTheDocument()
+		);
+
+		const nameInput = await screen.findByLabelText(/name/i);
+		const descriptionInput = screen.getByLabelText('description');
+
+		await userEvent.clear(nameInput);
+		await userEvent.type(nameInput, 'Updated Folder Name');
+
+		await userEvent.clear(descriptionInput);
+		await userEvent.type(descriptionInput, 'Updated Description');
+
+		await userEvent.click(screen.getByRole('button', {name: 'save'}));
+
+		await waitFor(() => {
+			expect(updateFolderSpy).toHaveBeenCalledWith({
+				description: 'Updated Description',
+				id: 123,
+				label: 'Updated Folder Name',
+				title: 'Updated Folder Name',
+			});
+		});
+
+		expect(mockNavigate).toHaveBeenCalledWith('/back');
+		expect(openToast).toHaveBeenCalledWith(
+			expect.objectContaining({
+				message: 'x-was-updated-successfully',
+				type: 'success',
+			})
+		);
+	});
+
+	it('shows an error message if the update fails', async () => {
+		updateFolderSpy.mockResolvedValue({error: 'Update failed!'});
+
+		await renderComponent();
+
+		await waitFor(() =>
+			expect(
+				screen.getByRole('heading', {name: 'edit-x'})
+			).toBeInTheDocument()
+		);
+
+		await userEvent.click(screen.getByRole('button', {name: 'save'}));
+
+		await waitFor(() => {
+			expect(updateFolderSpy).toHaveBeenCalled();
+		});
+
+		expect(mockNavigate).not.toHaveBeenCalled();
+		expect(openToast).toHaveBeenCalledWith({
+			message: 'Update failed!',
+			type: 'danger',
+		});
+	});
+
+	it('shows a validation error if the name is empty', async () => {
+		await renderComponent();
+
+		await waitFor(() =>
+			expect(
+				screen.getByRole('heading', {name: 'edit-x'})
+			).toBeInTheDocument()
+		);
+
+		const nameInput = await screen.findByLabelText(/name/i);
+
+		await userEvent.clear(nameInput);
+
+		await userEvent.click(screen.getByRole('button', {name: 'save'}));
+
+		expect(
+			await screen.findByText('this-field-is-required')
+		).toBeInTheDocument();
+		expect(updateFolderSpy).not.toHaveBeenCalled();
+		expect(mockNavigate).not.toHaveBeenCalled();
+	});
+});

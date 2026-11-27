@@ -49,4 +49,31 @@ describe('VerticalNavLayout', () => {
 			screen.getByRole('heading', {name: 'Banana Section'})
 		).toBeInTheDocument();
 	});
+
+	it('renders the active item and the aside given in the props', async () => {
+		const onActiveChange = jest.fn();
+
+		render(
+			<VerticalNavLayout
+				active="banana"
+				aside={<h2>Aside</h2>}
+				items={verticalNavItems}
+				onActiveChange={onActiveChange}
+			/>
+		);
+
+		expect(
+			screen.getByRole('heading', {name: 'Aside'})
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole('heading', {name: 'Banana Section'})
+		).toBeInTheDocument();
+
+		await userEvent.click(screen.getByText('Apple'));
+
+		expect(onActiveChange).toHaveBeenCalledWith('apple');
+		expect(
+			screen.getByRole('heading', {name: 'Banana Section'})
+		).toBeInTheDocument();
+	});
 });
