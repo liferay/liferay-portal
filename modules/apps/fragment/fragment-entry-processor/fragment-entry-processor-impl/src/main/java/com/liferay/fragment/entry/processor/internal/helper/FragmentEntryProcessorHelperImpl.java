@@ -65,6 +65,7 @@ import com.liferay.portal.kernel.util.KeyValuePair;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ScopeUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -296,6 +297,56 @@ public class FragmentEntryProcessorHelperImpl
 	@Override
 	public long getFileEntryId(WebImage webImage) {
 		return _getFileEntryId(0, webImage.getInfoItemReference());
+	}
+
+	@Override
+	public String getImageFieldValue(
+		String fieldKey, long fileEntryId, Locale locale) {
+
+		InfoItemReference infoItemReference = getImageFieldsInfoItemReference(
+			fileEntryId);
+
+		InfoItemFieldValuesProvider<Object> infoItemFieldValuesProvider =
+			_infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemFieldValuesProvider.class,
+				infoItemReference.getClassName());
+
+		InfoItemIdentifier infoItemIdentifier =
+			infoItemReference.getInfoItemIdentifier();
+
+		InfoItemObjectProvider<Object> infoItemObjectProvider =
+			_infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemObjectProvider.class, infoItemReference.getClassName(),
+				infoItemIdentifier.getInfoItemServiceFilter());
+
+		if ((infoItemFieldValuesProvider == null) ||
+			(infoItemObjectProvider == null)) {
+
+			return StringPool.BLANK;
+		}
+
+		Object infoItem = null;
+
+		try {
+			infoItem = infoItemObjectProvider.getInfoItem(infoItemIdentifier);
+		}
+		catch (NoSuchInfoItemException noSuchInfoItemException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchInfoItemException);
+			}
+
+			return StringPool.BLANK;
+		}
+
+		InfoFieldValue<Object> infoFieldValue =
+			infoItemFieldValuesProvider.getInfoFieldValue(infoItem, fieldKey);
+
+		if (infoFieldValue == null) {
+			return null;
+		}
+
+		return StringUtil.trim(
+			GetterUtil.getString(infoFieldValue.getValue(locale)));
 	}
 
 	@Override
