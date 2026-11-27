@@ -93,6 +93,7 @@ const AssignSegments: React.FC<IAssignSegmentsProps> = ({groupId, onClose}) => {
 	}) => (
 		<td>
 			<Picker
+				aria-label={Liferay.Language.get('select-property')}
 				data-testid={`select-${id}`}
 				items={options}
 				onSelectionChange={(selectedValue) =>
