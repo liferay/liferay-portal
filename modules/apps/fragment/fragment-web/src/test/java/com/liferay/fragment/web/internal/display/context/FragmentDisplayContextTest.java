@@ -410,12 +410,6 @@ public class FragmentDisplayContextTest {
 		);
 
 		Mockito.when(
-			_httpServletRequest.getParameter("fragmentCollectionKey")
-		).thenReturn(
-			RandomTestUtil.randomString()
-		);
-
-		Mockito.when(
 			_themeDisplay.getScopeGroupId()
 		).thenReturn(
 			RandomTestUtil.randomLong()
@@ -463,12 +457,6 @@ public class FragmentDisplayContextTest {
 		);
 
 		Mockito.when(
-			_httpServletRequest.getParameter("fragmentCollectionKey")
-		).thenReturn(
-			RandomTestUtil.randomString()
-		);
-
-		Mockito.when(
 			_themeDisplay.getScopeGroupId()
 		).thenReturn(
 			groupId
@@ -512,12 +500,6 @@ public class FragmentDisplayContextTest {
 			_httpServletRequest.getParameter("fragmentCollectionId")
 		).thenReturn(
 			String.valueOf(fragmentCollectionId)
-		);
-
-		Mockito.when(
-			_httpServletRequest.getParameter("fragmentCollectionKey")
-		).thenReturn(
-			RandomTestUtil.randomString()
 		);
 
 		Mockito.when(
