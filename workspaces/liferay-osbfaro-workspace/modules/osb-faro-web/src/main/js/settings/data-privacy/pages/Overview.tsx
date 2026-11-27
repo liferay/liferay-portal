@@ -152,6 +152,9 @@ export const Overview: React.FC<IOverviewProps> = ({groupId}) => {
 
 										<div className="col-lg-auto align-self-center">
 											<Picker
+												aria-label={Liferay.Language.get(
+													'retention-period'
+												)}
 												data-testid="data-retention-period-select-input"
 												disabled={
 													!currentUser.isAdmin()

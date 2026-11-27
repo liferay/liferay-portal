@@ -344,6 +344,7 @@ exports[`Data Privacy Overview should render 1`] = `
                             aria-controls="clay-id-2"
                             aria-expanded="true"
                             aria-haspopup="listbox"
+                            aria-label="Retention Period"
                             aria-owns="clay-id-2"
                             class="form-control form-control-select form-control-select-secondary show"
                             data-testid="data-retention-period-select-input"
