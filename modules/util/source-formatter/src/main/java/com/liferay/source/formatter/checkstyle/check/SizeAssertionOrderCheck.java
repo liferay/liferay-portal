@@ -106,39 +106,32 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 			boolean usesElements = _usesElements(
 				childDetailAST, variableName, elementVariableNames);
 
-			if (afterAssertion && (lastLineNumber == -1) &&
-				(childDetailAST.getType() != TokenTypes.SEMI) &&
-				!usesElements) {
+			if (usesElements) {
+				if (afterAssertion) {
+					if (childDetailAST.getType() == TokenTypes.LITERAL_RETURN) {
+						return -1;
+					}
 
-				return -1;
+					lastLineNumber = getEndLineNumber(childDetailAST);
+				}
+
+				String elementVariableName = _getAssignedVariableName(
+					childDetailAST);
+
+				if (elementVariableName != null) {
+					elementVariableNames.add(elementVariableName);
+				}
 			}
+			else if (afterAssertion &&
+					 (childDetailAST.getType() != TokenTypes.SEMI)) {
 
-			if (afterAssertion && !usesElements &&
-				(childDetailAST.getType() != TokenTypes.SEMI) &&
-				!_isAssertion(childDetailAST)) {
-
-				break;
-			}
-
-			if (!usesElements) {
-				childDetailAST = childDetailAST.getNextSibling();
-
-				continue;
-			}
-
-			if (afterAssertion) {
-				if (childDetailAST.getType() == TokenTypes.LITERAL_RETURN) {
+				if (lastLineNumber == -1) {
 					return -1;
 				}
 
-				lastLineNumber = getEndLineNumber(childDetailAST);
-			}
-
-			String elementVariableName = _getAssignedVariableName(
-				childDetailAST);
-
-			if (elementVariableName != null) {
-				elementVariableNames.add(elementVariableName);
+				if (!_isAssertion(childDetailAST)) {
+					break;
+				}
 			}
 
 			childDetailAST = childDetailAST.getNextSibling();
