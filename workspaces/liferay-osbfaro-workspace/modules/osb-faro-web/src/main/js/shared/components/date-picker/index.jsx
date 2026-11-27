@@ -224,6 +224,7 @@ export default class DatePicker extends React.Component {
 				<div className='controls'>
 					<div className='month-toggle-wrapper'>
 						<DatePickerSelect
+							aria-label={Liferay.Language.get('month')}
 							onChange={this.handleMonthSelect}
 							options={getMonthNames().map((month, index) => ({
 								label: month,
@@ -233,6 +234,7 @@ export default class DatePicker extends React.Component {
 						/>
 
 						<DatePickerSelect
+							aria-label={Liferay.Language.get('year')}
 							onChange={this.handleYearSelect}
 							options={range(
 								endYear || currentYear + 5,
