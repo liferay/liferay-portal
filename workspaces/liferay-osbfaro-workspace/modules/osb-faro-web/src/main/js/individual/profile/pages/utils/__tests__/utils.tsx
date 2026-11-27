@@ -1,12 +1,10 @@
 import {buildHeaderSubtitle} from '../utils';
-import {cleanup, render} from '@testing-library/react';
+import {render} from '@testing-library/react';
 import {mockPageConfig} from 'test/mock-page-context';
 
 const config = mockPageConfig();
 
 describe('buildHeaderSubtitle', () => {
-	afterEach(cleanup);
-
 	it('links the account name to its account page when an account id exists', () => {
 		const individual = {
 			accountName: 'Acme Corporation',

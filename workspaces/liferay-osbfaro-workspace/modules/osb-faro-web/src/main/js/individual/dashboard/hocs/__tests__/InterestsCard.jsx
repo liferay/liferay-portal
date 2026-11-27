@@ -1,6 +1,6 @@
 import InterestsCard from '../InterestsCard';
 import React from 'react';
-import {act, cleanup, render} from 'test/render';
+import {act, render} from 'test/render';
 import {
 	mockCompositionBag,
 	mockIndividualInterestsReq
@@ -9,8 +9,6 @@ import {omit} from 'lodash';
 import {WorkspacePage} from 'test/mock-page-context';
 
 describe('InterestsCard', () => {
-	afterEach(cleanup);
-
 	it('renders', async () => {
 		const {findByText} = render(
 			<WorkspacePage channelId='456' groupId='123'>

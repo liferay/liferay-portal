@@ -1,7 +1,7 @@
 import Dashboard, {OVERVIEW_TAB_ID} from '../index';
 import DataSourcesProvider from 'shared/context/dataSources';
 import React from 'react';
-import {cleanup, render} from 'test/render';
+import {render} from 'test/render';
 import {WorkspacePage} from 'test/mock-page-context';
 
 const navigationItems = [
@@ -12,8 +12,6 @@ const navigationItems = [
 ];
 
 describe('Individuals Dashboard', () => {
-	afterEach(cleanup);
-
 	it('renders', () => {
 		const {container} = render(
 			<WorkspacePage
