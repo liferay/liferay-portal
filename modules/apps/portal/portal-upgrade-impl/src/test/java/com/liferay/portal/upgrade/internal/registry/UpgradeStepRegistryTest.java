@@ -6,7 +6,6 @@
 package com.liferay.portal.upgrade.internal.registry;
 
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.upgrade.DummyUpgradeStep;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.upgrade.UpgradeStep;
@@ -51,13 +50,13 @@ public class UpgradeStepRegistryTest {
 		UpgradeInfo upgradeInfo = upgradeInfos.get(0);
 
 		Assert.assertEquals("0.0.0", upgradeInfo.getFromSchemaVersionString());
+		Assert.assertFalse(upgradeInfo.isInitialization());
 		Assert.assertEquals("1.0.0", upgradeInfo.getToSchemaVersionString());
 		Assert.assertEquals(
 			Arrays.asList(
 				testUpgradeStep, testUpgradeStep, testUpgradeStep,
 				testUpgradeStep),
-			ReflectionTestUtil.getFieldValue(
-				upgradeInfo.getUpgradeStep(), "arg$1"));
+			upgradeInfo.getUpgradeSteps());
 
 		Assert.assertEquals(upgradeInfos.toString(), 1, upgradeInfos.size());
 	}
@@ -125,9 +124,13 @@ public class UpgradeStepRegistryTest {
 		UpgradeInfo upgradeInfo = upgradeInfos.get(0);
 
 		Assert.assertEquals("0.0.0", upgradeInfo.getFromSchemaVersionString());
+		Assert.assertTrue(upgradeInfo.isInitialization());
 		Assert.assertEquals("1.0.0", upgradeInfo.getToSchemaVersionString());
-		Assert.assertTrue(
-			upgradeInfo.getUpgradeStep() instanceof DummyUpgradeStep);
+
+		List<UpgradeStep> upgradeSteps = upgradeInfo.getUpgradeSteps();
+
+		Assert.assertTrue(upgradeSteps.get(0) instanceof DummyUpgradeStep);
+		Assert.assertEquals(upgradeSteps.toString(), 1, upgradeSteps.size());
 
 		Assert.assertEquals(upgradeInfos.toString(), 1, upgradeInfos.size());
 	}
@@ -146,9 +149,13 @@ public class UpgradeStepRegistryTest {
 		UpgradeInfo upgradeInfo = upgradeInfos.get(0);
 
 		Assert.assertEquals("0.0.0", upgradeInfo.getFromSchemaVersionString());
+		Assert.assertTrue(upgradeInfo.isInitialization());
 		Assert.assertEquals("2.0.0", upgradeInfo.getToSchemaVersionString());
-		Assert.assertTrue(
-			upgradeInfo.getUpgradeStep() instanceof DummyUpgradeStep);
+
+		List<UpgradeStep> upgradeSteps = upgradeInfo.getUpgradeSteps();
+
+		Assert.assertTrue(upgradeSteps.get(0) instanceof DummyUpgradeStep);
+		Assert.assertEquals(upgradeSteps.toString(), 1, upgradeSteps.size());
 
 		Assert.assertEquals(upgradeInfos.toString(), 2, upgradeInfos.size());
 	}
@@ -238,9 +245,7 @@ public class UpgradeStepRegistryTest {
 		Assert.assertEquals("0.0.0", upgradeInfo.getFromSchemaVersionString());
 		Assert.assertEquals("1.0.0", upgradeInfo.getToSchemaVersionString());
 		Assert.assertEquals(
-			Arrays.asList(sortedUpgradeSteps),
-			ReflectionTestUtil.getFieldValue(
-				upgradeInfo.getUpgradeStep(), "arg$1"));
+			Arrays.asList(sortedUpgradeSteps), upgradeInfo.getUpgradeSteps());
 
 		Assert.assertEquals(upgradeInfos.toString(), 1, upgradeInfos.size());
 	}
