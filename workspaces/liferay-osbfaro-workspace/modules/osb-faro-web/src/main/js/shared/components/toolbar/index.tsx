@@ -48,6 +48,7 @@ const Toolbar: React.FC<IToolbarProps> = ({className, groupId}) => {
 		<BaseToolbar className={className}>
 			<BaseToolbar.Item>
 				<ClayButton
+					aria-expanded={!collapsed}
 					aria-label={Liferay.Language.get('menu')}
 					borderless
 					data-tooltip-align="bottom"
