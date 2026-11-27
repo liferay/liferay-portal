@@ -13,11 +13,11 @@ export function getDefaultValueKey({
 	listTypeDefinitionERC,
 	name,
 	type,
-}: DefaultValue): string {
+}: Pick<DefaultValue, 'listTypeDefinitionERC' | 'name' | 'type'>): string {
 	return `${listTypeDefinitionERC ?? ''}#${name}#${type}`;
 }
 
-function normalizeValue(value: unknown): unknown {
+export function normalizeValue(value: unknown): unknown {
 	if (Array.isArray(value)) {
 		return value.length ? value : undefined;
 	}

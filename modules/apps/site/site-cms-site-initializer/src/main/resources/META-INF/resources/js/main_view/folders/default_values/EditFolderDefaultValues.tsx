@@ -17,16 +17,19 @@ import {
 	required,
 	validate,
 } from '../../../common/components/forms/validations';
+import CMSDefaultValueService from '../../../common/services/CMSDefaultValueService';
 import FolderService from '../../../common/services/FolderService';
 import {getFormattedLabel} from '../../../common/utils/getFormattedText';
 import {EditFolderGeneralForm, useFolderData} from '../EditFolder';
+import DefaultValuesForm from './components/DefaultValuesForm';
 import UnsavedChanges from './components/UnsavedChanges';
 import {
 	DefaultValuesProps,
 	EditFolderNavigation,
 	EditFolderValues,
 } from './types/EditFolder';
-import getUnsavedChanges from './utils/getUnsavedChanges';
+import getLocales from './utils/getLocales';
+import getUnsavedChanges, {normalizeValue} from './utils/getUnsavedChanges';
 
 interface EditFolderDefaultValuesProps {
 	backURL: string;
@@ -55,6 +58,13 @@ const EditFolderDefaultValues: React.FC<EditFolderDefaultValuesProps> = ({
 	const [values, setValues] = useState<EditFolderValues>(initialValues);
 
 	const {folderData, isLoading} = useFolderData(folderId);
+
+	const {defaultLanguageId, locales} = useMemo(
+		() => getLocales(folderData.space.settings),
+		[folderData.space.settings]
+	);
+
+	const [languageId, setLanguageId] = useState<string>();
 
 	const unsavedChanges = useMemo(
 		() => getUnsavedChanges(initialValues, values),
@@ -87,12 +97,35 @@ const EditFolderDefaultValues: React.FC<EditFolderDefaultValuesProps> = ({
 
 		setIsSubmitting(true);
 
-		const {error} = await FolderService.updateFolder({
+		let {error} = await FolderService.updateFolder({
 			description: values.description,
 			id: parseInt(folderId, 10),
 			label: values.name,
 			title: values.name,
 		});
+
+		if (
+			!error &&
+			defaultValues &&
+			unsavedChanges.some(
+				(unsavedChange) => unsavedChange.navigation === 'default-values'
+			)
+		) {
+			({error} = await CMSDefaultValueService.addOrUpdateObjectEntry({
+				classExternalReferenceCode:
+					defaultValues.folderExternalReferenceCode,
+				className: 'com.liferay.object.model.ObjectEntryFolder',
+				defaultValues: values.defaultValues.flatMap((defaultValue) => {
+					const value = normalizeValue(defaultValue.value);
+
+					return value === undefined
+						? []
+						: [{...defaultValue, value}];
+				}),
+				externalReferenceCode: defaultValues.externalReferenceCode,
+				groupId: defaultValues.groupId,
+			}));
+		}
 
 		setIsSubmitting(false);
 
@@ -211,10 +244,24 @@ const EditFolderDefaultValues: React.FC<EditFolderDefaultValuesProps> = ({
 					},
 					{
 						component: (
-							<div className="container-fluid container-fluid-max-md py-4">
-								<h3 className="font-weight-semi-bold mb-4 text-6">
-									{Liferay.Language.get('default-values')}
-								</h3>
+							<div className="container-fluid container-fluid-max-md edit-folder-default-values-content py-4">
+								<DefaultValuesForm
+									defaultLanguageId={defaultLanguageId}
+									folderName={folderData.title}
+									inheritedItems={
+										defaultValues?.inheritedItems ?? []
+									}
+									items={values.defaultValues}
+									languageId={languageId ?? defaultLanguageId}
+									locales={locales}
+									onItemsChange={(items) =>
+										setValues({
+											...values,
+											defaultValues: items,
+										})
+									}
+									onLanguageIdChange={setLanguageId}
+								/>
 							</div>
 						),
 						id: 'default-values',
