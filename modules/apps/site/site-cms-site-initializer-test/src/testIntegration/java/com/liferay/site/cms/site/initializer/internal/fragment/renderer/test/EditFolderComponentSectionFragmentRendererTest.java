@@ -41,6 +41,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
@@ -256,7 +257,9 @@ public class EditFolderComponentSectionFragmentRendererTest {
 				GroupConstants.CMS_FRIENDLY_URL, "/e/edit-folder/",
 				_portal.getClassNameId(ObjectEntryFolder.class), "/",
 				_parentObjectEntryFolder.getObjectEntryFolderId(),
-				"?navigation=default-values"),
+				"?navigation=default-values&redirect=",
+				URLCodec.encodeURL(
+					_URL_CURRENT + "&navigation=default-values")),
 			sourceJSONObject.getString("editFolderURL"));
 		Assert.assertEquals(
 			_parentObjectEntryFolder.getExternalReferenceCode(),
@@ -330,6 +333,7 @@ public class EditFolderComponentSectionFragmentRendererTest {
 			_portal.getPathFriendlyURLPublic());
 		themeDisplay.setPermissionChecker(
 			PermissionCheckerFactoryUtil.create(user));
+		themeDisplay.setURLCurrent(_URL_CURRENT);
 		themeDisplay.setUser(user);
 
 		mockHttpServletRequest.setAttribute(
@@ -342,6 +346,9 @@ public class EditFolderComponentSectionFragmentRendererTest {
 			},
 			null, mockHttpServletRequest);
 	}
+
+	private static final String _URL_CURRENT =
+		"/web/cms/e/edit-folder/1/2?redirect=/web/cms";
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
