@@ -11,8 +11,8 @@ import com.liferay.fragment.processor.DefaultFragmentEntryProcessorContext;
 import com.liferay.fragment.processor.FragmentEntryProcessorContext;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.info.item.provider.InfoItemPermissionProvider;
 import com.liferay.layout.content.page.editor.constants.ContentPageEditorPortletKeys;
+import com.liferay.layout.content.page.editor.web.internal.util.InfoItemPermissionUtil;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
-import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -117,16 +116,11 @@ public class GetInfoItemFieldValueMVCResourceCommand
 			ThemeDisplay themeDisplay)
 		throws Exception {
 
-		String className = _portal.getClassName(classNameId);
-
-		InfoItemPermissionProvider<?> infoItemPermissionProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemPermissionProvider.class, className);
-
-		if ((infoItemPermissionProvider != null) &&
-			!infoItemPermissionProvider.hasPermission(
-				themeDisplay.getPermissionChecker(),
-				new InfoItemReference(className, classPK), ActionKeys.VIEW)) {
+		if (!InfoItemPermissionUtil.hasViewPermission(
+				new InfoItemReference(
+					_portal.getClassName(classNameId), classPK),
+				_infoItemServiceRegistry,
+				themeDisplay.getPermissionChecker())) {
 
 			return _language.get(
 				themeDisplay.getLocale(), "restricted-content");
