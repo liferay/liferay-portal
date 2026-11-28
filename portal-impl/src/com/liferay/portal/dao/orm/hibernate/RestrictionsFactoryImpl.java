@@ -5,6 +5,7 @@
 
 package com.liferay.portal.dao.orm.hibernate;
 
+import com.liferay.portal.kernel.dao.db.DBInParametersUtil;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.orm.Conjunction;
 import com.liferay.portal.kernel.dao.orm.Criterion;
@@ -14,7 +15,6 @@ import com.liferay.portal.kernel.dao.orm.Type;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -87,24 +87,15 @@ public class RestrictionsFactoryImpl implements RestrictionsFactory {
 
 	@Override
 	public Criterion in(String propertyName, Collection<?> values) {
-		int size = values.size();
-
-		if (size > DBManagerUtil.getDBInMaxParameters()) {
+		if (values.size() > DBManagerUtil.getDBInMaxParameters()) {
 			Disjunction disjunction = disjunction();
-			int end = DBManagerUtil.getDBInMaxParameters();
-			List<?> list = ListUtil.fromCollection(values);
-			int start = 0;
 
-			while (start < size) {
-				List<?> subList = ListUtil.subList(list, start, end);
-
-				disjunction.add(
+			DBInParametersUtil.forEach(
+				values,
+				valuesBatch -> disjunction.add(
 					new CriterionImpl(
-						CriterionType.IN, propertyName, subList.toArray()));
-
-				end += DBManagerUtil.getDBInMaxParameters();
-				start += DBManagerUtil.getDBInMaxParameters();
-			}
+						CriterionType.IN, propertyName,
+						valuesBatch.toArray())));
 
 			return disjunction;
 		}
