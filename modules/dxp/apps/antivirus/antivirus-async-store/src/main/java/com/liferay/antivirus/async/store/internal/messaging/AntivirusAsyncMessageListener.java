@@ -10,7 +10,7 @@ import com.liferay.antivirus.async.store.constants.AntivirusAsyncConstants;
 import com.liferay.antivirus.async.store.constants.AntivirusAsyncDestinationNames;
 import com.liferay.antivirus.async.store.constants.AntivirusAsyncPortletKeys;
 import com.liferay.antivirus.async.store.internal.event.AntivirusAsyncEventListenerManager;
-import com.liferay.antivirus.async.store.retry.AntivirusAsyncRetryScheduler;
+import com.liferay.antivirus.async.store.internal.retry.AntivirusAsyncRetrySchedulerImpl;
 import com.liferay.antivirus.async.store.util.AntivirusAsyncUtil;
 import com.liferay.document.library.kernel.antivirus.AntivirusScanner;
 import com.liferay.document.library.kernel.antivirus.AntivirusScannerException;
@@ -96,6 +96,8 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 
 				_antivirusAsyncEventListenerManager.onMissing(message);
 
+				_antivirusAsyncRetrySchedulerImpl.unschedule(message);
+
 				return;
 			}
 
@@ -113,6 +115,8 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 				}
 
 				_antivirusAsyncEventListenerManager.onSuccess(message);
+
+				_antivirusAsyncRetrySchedulerImpl.unschedule(message);
 			}
 			catch (AntivirusScannerException antivirusScannerException) {
 				int type = antivirusScannerException.getType();
@@ -249,12 +253,16 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 					_antivirusAsyncEventListenerManager.onVirusFound(
 						message, antivirusVirusFoundException,
 						antivirusVirusFoundException.getVirusName());
+
+					_antivirusAsyncRetrySchedulerImpl.unschedule(message);
 				}
 				else if (type ==
 							AntivirusScannerException.SIZE_LIMIT_EXCEEDED) {
 
 					_antivirusAsyncEventListenerManager.onSizeExceeded(
 						message, antivirusScannerException);
+
+					_antivirusAsyncRetrySchedulerImpl.unschedule(message);
 				}
 				else {
 					throw antivirusScannerException;
@@ -264,6 +272,8 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 		catch (Exception exception) {
 			_antivirusAsyncEventListenerManager.onProcessingError(
 				message, exception);
+
+			_antivirusAsyncRetrySchedulerImpl.schedule(message);
 		}
 	}
 
@@ -274,6 +284,11 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 		AntivirusAsyncConfiguration antivirusAsyncConfiguration =
 			ConfigurableUtil.createConfigurable(
 				AntivirusAsyncConfiguration.class, properties);
+
+		_antivirusAsyncRetrySchedulerImpl =
+			new AntivirusAsyncRetrySchedulerImpl(
+				bundleContext, this::receive,
+				antivirusAsyncConfiguration.retryCronExpression());
 
 		DestinationConfiguration destinationConfiguration =
 			DestinationConfiguration.createSerialDestinationConfiguration(
@@ -302,9 +317,7 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 							"overflowing: ", message.getValues()));
 				}
 
-				message.put("overflow", true);
-
-				_antivirusAsyncRetryScheduler.schedule(message);
+				_antivirusAsyncRetrySchedulerImpl.scheduleOverflow(message);
 			});
 
 		Destination destination = _destinationFactory.createDestination(
@@ -321,6 +334,8 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 		if (_destinationServiceRegistration != null) {
 			_destinationServiceRegistration.unregister();
 		}
+
+		_antivirusAsyncRetrySchedulerImpl.close();
 	}
 
 	private long _getRepositoryId(
@@ -356,8 +371,7 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 	private AntivirusAsyncEventListenerManager
 		_antivirusAsyncEventListenerManager;
 
-	@Reference
-	private AntivirusAsyncRetryScheduler _antivirusAsyncRetryScheduler;
+	private AntivirusAsyncRetrySchedulerImpl _antivirusAsyncRetrySchedulerImpl;
 
 	@Reference
 	private AntivirusScanner _antivirusScanner;

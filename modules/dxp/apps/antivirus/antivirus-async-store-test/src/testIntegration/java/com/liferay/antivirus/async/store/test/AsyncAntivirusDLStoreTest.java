@@ -10,7 +10,6 @@ import com.liferay.antivirus.async.store.constants.AntivirusAsyncDestinationName
 import com.liferay.antivirus.async.store.event.AntivirusAsyncEvent;
 import com.liferay.antivirus.async.store.event.AntivirusAsyncEventListener;
 import com.liferay.antivirus.async.store.jmx.AntivirusAsyncStatisticsManagerMBean;
-import com.liferay.antivirus.async.store.retry.AntivirusAsyncRetryScheduler;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.document.library.kernel.antivirus.AntivirusScanner;
 import com.liferay.document.library.kernel.antivirus.AntivirusScannerException;
@@ -33,6 +32,7 @@ import com.liferay.portal.kernel.messaging.Destination;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.messaging.MessageBus;
 import com.liferay.portal.kernel.messaging.MessageBusUtil;
+import com.liferay.portal.kernel.messaging.MessageListener;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.scheduler.SchedulerJobConfiguration;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
@@ -49,7 +49,6 @@ import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
-import com.liferay.portal.kernel.util.ProxyFactory;
 import com.liferay.portal.kernel.util.SystemProperties;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -177,8 +176,6 @@ public class AsyncAntivirusDLStoreTest {
 
 	@Test
 	public void testEventProcessingError() throws Exception {
-		AtomicBoolean calledSchedule = new AtomicBoolean();
-
 		AtomicBoolean firedEventPrepare = new AtomicBoolean();
 		AtomicBoolean firedEventProcessingError = new AtomicBoolean();
 
@@ -195,21 +192,6 @@ public class AsyncAntivirusDLStoreTest {
 			MapUtil.singletonDictionary(Constants.SERVICE_RANKING, -100));
 
 		_registerService(
-			AntivirusAsyncRetryScheduler.class,
-			new AntivirusAsyncRetryScheduler() {
-
-				@Override
-				public void schedule(Message message) {
-					calledSchedule.set(true);
-				}
-
-				@Override
-				public void unschedule(Message message) {
-				}
-
-			},
-			MapUtil.singletonDictionary(Constants.SERVICE_RANKING, 100));
-		_registerService(
 			AntivirusScanner.class,
 			new MockAntivirusScanner(
 				() -> {
@@ -225,7 +207,12 @@ public class AsyncAntivirusDLStoreTest {
 
 				DLTestUtil.addDLFileEntry(dlFolder.getFolderId());
 
-				Assert.assertTrue(calledSchedule.get());
+				Map<String, Message> messages =
+					ReflectionTestUtil.getFieldValue(
+						_getAntivirusAsyncRetryScheduler(), "_messages");
+
+				Assert.assertEquals(messages.toString(), 1, messages.size());
+
 				Assert.assertTrue(firedEventPrepare.get());
 				Assert.assertTrue(firedEventProcessingError.get());
 			});
@@ -446,15 +433,9 @@ public class AsyncAntivirusDLStoreTest {
 
 				Assert.assertEquals(count, firedEventPrepare.get());
 
-				AntivirusAsyncRetryScheduler antivirusAsyncRetryScheduler =
-					_getService(
-						AntivirusAsyncRetryScheduler.class.getName(),
-						"com.liferay.antivirus.async.store.internal.retry." +
-							"AntivirusAsyncRetrySchedulerImpl");
-
 				Map<String, Message> messages =
 					ReflectionTestUtil.getFieldValue(
-						antivirusAsyncRetryScheduler, "_messages");
+						_getAntivirusAsyncRetryScheduler(), "_messages");
 
 				Assert.assertFalse(messages.isEmpty());
 
@@ -532,11 +513,8 @@ public class AsyncAntivirusDLStoreTest {
 
 				DLTestUtil.addDLFileEntry(dlFolder.getFolderId());
 
-				AntivirusAsyncRetryScheduler antivirusAsyncRetryScheduler =
-					_getService(
-						AntivirusAsyncRetryScheduler.class.getName(),
-						"com.liferay.antivirus.async.store.internal.retry." +
-							"AntivirusAsyncRetrySchedulerImpl");
+				Object antivirusAsyncRetryScheduler =
+					_getAntivirusAsyncRetryScheduler();
 
 				Map<String, Message> messages =
 					ReflectionTestUtil.getFieldValue(
@@ -626,10 +604,6 @@ public class AsyncAntivirusDLStoreTest {
 					firedEventVirusFound::incrementAndGet
 				).build()),
 			MapUtil.singletonDictionary(Constants.SERVICE_RANKING, -100));
-		_registerService(
-			AntivirusAsyncRetryScheduler.class,
-			ProxyFactory.newDummyInstance(AntivirusAsyncRetryScheduler.class),
-			MapUtil.singletonDictionary(Constants.SERVICE_RANKING, 100));
 		_registerService(
 			AntivirusScanner.class,
 			new MockAntivirusScanner(
@@ -737,6 +711,16 @@ public class AsyncAntivirusDLStoreTest {
 		};
 	}
 
+	private Object _getAntivirusAsyncRetryScheduler() throws Exception {
+		MessageListener messageListener = _getService(
+			MessageListener.class.getName(),
+			"com.liferay.antivirus.async.store.internal.messaging." +
+				"AntivirusAsyncMessageListener");
+
+		return ReflectionTestUtil.getFieldValue(
+			messageListener, "_antivirusAsyncRetrySchedulerImpl");
+	}
+
 	private <T> T _getService(String className, String componentName)
 		throws Exception {
 
@@ -835,11 +819,6 @@ public class AsyncAntivirusDLStoreTest {
 					).build()),
 				MapUtil.singletonDictionary(Constants.SERVICE_RANKING, -100));
 			SafeCloseable closeable2 = _registerService(
-				AntivirusAsyncRetryScheduler.class,
-				ProxyFactory.newDummyInstance(
-					AntivirusAsyncRetryScheduler.class),
-				MapUtil.singletonDictionary(Constants.SERVICE_RANKING, 100));
-			SafeCloseable closeable3 = _registerService(
 				AntivirusScanner.class,
 				new MockAntivirusScanner(
 					() -> {
