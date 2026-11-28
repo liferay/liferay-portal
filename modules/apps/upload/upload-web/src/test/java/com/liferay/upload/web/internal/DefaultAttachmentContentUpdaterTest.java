@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.ArrayList;
@@ -33,7 +34,7 @@ import org.mockito.Mockito;
 /**
  * @author Mikel Lorza
  */
-public class HTMLImageAttachmentElementHandlerTest {
+public class DefaultAttachmentContentUpdaterTest {
 
 	@ClassRule
 	@Rule
@@ -43,9 +44,9 @@ public class HTMLImageAttachmentElementHandlerTest {
 	@Before
 	public void setUp() {
 		ReflectionTestUtil.setFieldValue(
-			_htmlImageAttachmentElementHandler, "_dlAppService", _dlAppService);
+			_defaultAttachmentContentUpdater, "_dlAppService", _dlAppService);
 		ReflectionTestUtil.setFieldValue(
-			_htmlImageAttachmentElementHandler, "_portletFileRepository",
+			_defaultAttachmentContentUpdater, "_portletFileRepository",
 			_portletFileRepository);
 
 		Mockito.when(
@@ -63,7 +64,7 @@ public class HTMLImageAttachmentElementHandlerTest {
 	}
 
 	@Test
-	public void testReplaceAttachmentElements() throws Exception {
+	public void testUpdateContent() throws Exception {
 		Mockito.when(
 			_dlAppService.getFileEntry(Mockito.anyLong())
 		).thenAnswer(
@@ -71,15 +72,13 @@ public class HTMLImageAttachmentElementHandlerTest {
 				invocationOnMock.getArgument(0, Long.class))
 		);
 
-		_testReplaceAttachmentElementsWithHyphenatedAttribute();
-		_testReplaceAttachmentElementsWithMultipleImages();
-		_testReplaceAttachmentElementsWithRepeatedImage();
+		_testUpdateContentWithHyphenatedAttribute();
+		_testUpdateContentWithMultipleImages();
+		_testUpdateContentWithRepeatedImage();
 	}
 
 	@Test
-	public void testReplaceAttachmentElementsSavesEachFileEntryOnce()
-		throws Exception {
-
+	public void testUpdateContentSavesEachFileEntryOnce() throws Exception {
 		Mockito.when(
 			_dlAppService.getFileEntry(Mockito.anyLong())
 		).thenReturn(
@@ -88,17 +87,17 @@ public class HTMLImageAttachmentElementHandlerTest {
 
 		List<FileEntry> savedFileEntries = new ArrayList<>();
 
-		String content =
-			_htmlImageAttachmentElementHandler.replaceAttachmentElements(
-				StringBundler.concat(
-					"<img alt=\"a\" ", EditorConstants.ATTRIBUTE_DATA_IMAGE_ID,
-					"=\"7\" /><img alt=\"b\" ",
-					EditorConstants.ATTRIBUTE_DATA_IMAGE_ID, "=\"7\" />"),
-				fileEntry -> {
-					savedFileEntries.add(fileEntry);
+		String content = _defaultAttachmentContentUpdater.updateContent(
+			StringBundler.concat(
+				"<img alt=\"a\" ", EditorConstants.ATTRIBUTE_DATA_IMAGE_ID,
+				"=\"7\" /><img alt=\"b\" ",
+				EditorConstants.ATTRIBUTE_DATA_IMAGE_ID, "=\"7\" />"),
+			ContentTypes.TEXT_HTML,
+			fileEntry -> {
+				savedFileEntries.add(fileEntry);
 
-					return fileEntry;
-				});
+				return fileEntry;
+			});
 
 		Assert.assertEquals(
 			savedFileEntries.toString(), 1, savedFileEntries.size());
@@ -108,8 +107,8 @@ public class HTMLImageAttachmentElementHandlerTest {
 
 		savedFileEntries.clear();
 
-		_htmlImageAttachmentElementHandler.replaceAttachmentElements(
-			_getContent(7) + _getContent(7),
+		_defaultAttachmentContentUpdater.updateContent(
+			_getContent(7) + _getContent(7), ContentTypes.TEXT_HTML,
 			fileEntry -> {
 				savedFileEntries.add(fileEntry);
 
@@ -122,9 +121,7 @@ public class HTMLImageAttachmentElementHandlerTest {
 
 	@Test
 	@TestInfo("LPD-107148")
-	public void testReplaceAttachmentElementsWhenFileEntryNotViewable()
-		throws Exception {
-
+	public void testUpdateContentWhenFileEntryNotViewable() throws Exception {
 		Mockito.when(
 			_dlAppService.getFileEntry(Mockito.anyLong())
 		).thenThrow(
@@ -132,9 +129,9 @@ public class HTMLImageAttachmentElementHandlerTest {
 		);
 
 		try {
-			_htmlImageAttachmentElementHandler.replaceAttachmentElements(
+			_defaultAttachmentContentUpdater.updateContent(
 				_getContent(RandomTestUtil.randomLong()),
-				fileEntry -> fileEntry);
+				ContentTypes.TEXT_HTML, fileEntry -> fileEntry);
 
 			Assert.fail();
 		}
@@ -145,9 +142,7 @@ public class HTMLImageAttachmentElementHandlerTest {
 
 	@Test
 	@TestInfo("LPD-107148")
-	public void testReplaceAttachmentElementsWhenFileEntryViewable()
-		throws Exception {
-
+	public void testUpdateContentWhenFileEntryViewable() throws Exception {
 		FileEntry fileEntry = Mockito.mock(FileEntry.class);
 
 		Mockito.when(
@@ -156,8 +151,8 @@ public class HTMLImageAttachmentElementHandlerTest {
 			fileEntry
 		);
 
-		_htmlImageAttachmentElementHandler.replaceAttachmentElements(
-			_getContent(RandomTestUtil.randomLong()),
+		_defaultAttachmentContentUpdater.updateContent(
+			_getContent(RandomTestUtil.randomLong()), ContentTypes.TEXT_HTML,
 			resolvedFileEntry -> {
 				Assert.assertEquals(fileEntry, resolvedFileEntry);
 
@@ -182,47 +177,44 @@ public class HTMLImageAttachmentElementHandlerTest {
 			fileEntryId, "\" />");
 	}
 
-	private void _testReplaceAttachmentElementsWithHyphenatedAttribute()
-		throws Exception {
-
+	private void _testUpdateContentWithHyphenatedAttribute() throws Exception {
 		Assert.assertEquals(
 			"<img aria-label=\"a\" src=\"/final/1004\" data-fileentryid=" +
 				"\"1004\" />",
-			_htmlImageAttachmentElementHandler.replaceAttachmentElements(
+			_defaultAttachmentContentUpdater.updateContent(
 				"<img aria-label=\"a\" data-image-id=\"4\" src=\"/temp/4\" />",
+				ContentTypes.TEXT_HTML,
 				tempFileEntry -> _createFileEntry(
 					tempFileEntry.getFileEntryId() + 1000)));
 	}
 
-	private void _testReplaceAttachmentElementsWithMultipleImages()
-		throws Exception {
-
+	private void _testUpdateContentWithMultipleImages() throws Exception {
 		Assert.assertEquals(
 			StringBundler.concat(
 				"<p>a</p><img alt=\"b\" src=\"/final/1001\" data-fileentryid=",
 				"\"1001\" /><p>c &amp; d</p><img src=\"/final/1002\" ",
 				"data-fileentryid=\"1002\" /><img src=\"/e.png\" />"),
-			_htmlImageAttachmentElementHandler.replaceAttachmentElements(
+			_defaultAttachmentContentUpdater.updateContent(
 				StringBundler.concat(
 					"<p>a</p><img alt=\"b\" data-image-id=\"1\" ",
 					"src=\"/temp/1\" /><p>c &amp; d</p><img ",
 					"data-image-id=\"2\" src=\"/temp/2\"/><img src=\"/e.png\" ",
 					"/>"),
+				ContentTypes.TEXT_HTML,
 				tempFileEntry -> _createFileEntry(
 					tempFileEntry.getFileEntryId() + 1000)));
 	}
 
-	private void _testReplaceAttachmentElementsWithRepeatedImage()
-		throws Exception {
-
+	private void _testUpdateContentWithRepeatedImage() throws Exception {
 		List<Long> tempFileEntryIds = new ArrayList<>();
 
 		Assert.assertEquals(
 			"<img src=\"/final/1003\" data-fileentryid=\"1003\" /><p>a</p>" +
 				"<img src=\"/final/1003\" data-fileentryid=\"1003\" />",
-			_htmlImageAttachmentElementHandler.replaceAttachmentElements(
+			_defaultAttachmentContentUpdater.updateContent(
 				"<img data-image-id=\"3\" src=\"/temp/3\" /><p>a</p><img " +
 					"data-image-id=\"3\" src=\"/temp/3\" />",
+				ContentTypes.TEXT_HTML,
 				tempFileEntry -> {
 					tempFileEntryIds.add(tempFileEntry.getFileEntryId());
 
@@ -234,10 +226,10 @@ public class HTMLImageAttachmentElementHandlerTest {
 			tempFileEntryIds.toString(), 1, tempFileEntryIds.size());
 	}
 
+	private final DefaultAttachmentContentUpdater
+		_defaultAttachmentContentUpdater =
+			new DefaultAttachmentContentUpdater();
 	private final DLAppService _dlAppService = Mockito.mock(DLAppService.class);
-	private final HTMLImageAttachmentElementHandler
-		_htmlImageAttachmentElementHandler =
-			new HTMLImageAttachmentElementHandler();
 	private final PortletFileRepository _portletFileRepository = Mockito.mock(
 		PortletFileRepository.class);
 

@@ -5,19 +5,23 @@
 
 package com.liferay.upload.web.internal;
 
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
+import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.petra.function.UnsafeFunction;
+import com.liferay.petra.string.CharPool;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.editor.constants.EditorConstants;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.upload.AttachmentContentUpdater;
-import com.liferay.upload.AttachmentElementHandler;
 
-import org.osgi.framework.BundleContext;
-import org.osgi.service.component.annotations.Activate;
+import java.util.HashMap;
+import java.util.Map;
+
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alejandro Tardín
@@ -39,27 +43,96 @@ public class DefaultAttachmentContentUpdater
 				"Unsupported content type: " + contentType);
 		}
 
-		for (AttachmentElementHandler attachmentElementHandler :
-				_serviceTrackerList) {
+		return _replaceAttachmentElements(content, saveTempFileUnsafeFunction);
+	}
 
-			content = attachmentElementHandler.replaceAttachmentElements(
-				content, saveTempFileUnsafeFunction);
+	private long _getFileEntryId(String content, int index) {
+		int beginIndex = index + _ATTRIBUTE_DATA_IMAGE_ID_PREFIX.length();
+
+		return GetterUtil.getLong(
+			content.substring(
+				beginIndex, content.indexOf(CharPool.QUOTE, beginIndex)));
+	}
+
+	private boolean _isImgTag(
+		String content, int startIndex, int index, int endIndex) {
+
+		if ((endIndex == 0) ||
+			(content.lastIndexOf(CharPool.GREATER_THAN, index) > startIndex) ||
+			!content.startsWith("<img", startIndex) ||
+			(content.charAt(startIndex + 4) > CharPool.SPACE) ||
+			(content.charAt(index - 1) > CharPool.SPACE) ||
+			(content.charAt(endIndex - 2) != CharPool.FORWARD_SLASH)) {
+
+			return false;
 		}
 
-		return content;
+		return true;
 	}
 
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext, AttachmentElementHandler.class);
+	private String _replaceAttachmentElements(
+			String content,
+			UnsafeFunction<FileEntry, FileEntry, PortalException>
+				saveTempFileUnsafeFunction)
+		throws PortalException {
+
+		int index = content.indexOf(_ATTRIBUTE_DATA_IMAGE_ID_PREFIX);
+
+		if (index == -1) {
+			return content;
+		}
+
+		StringBundler sb = new StringBundler();
+
+		Map<Long, FileEntry> fileEntries = new HashMap<>();
+		int lastIndex = 0;
+
+		while (index != -1) {
+			int startIndex = content.lastIndexOf(CharPool.LESS_THAN, index);
+			int endIndex = content.indexOf(CharPool.GREATER_THAN, index) + 1;
+
+			if (!_isImgTag(content, startIndex, index, endIndex)) {
+				index = content.indexOf(
+					_ATTRIBUTE_DATA_IMAGE_ID_PREFIX, index + 1);
+
+				continue;
+			}
+
+			String imgTag = content.substring(startIndex, endIndex);
+
+			long fileEntryId = _getFileEntryId(content, index);
+
+			FileEntry fileEntry = fileEntries.get(fileEntryId);
+
+			if (fileEntry == null) {
+				fileEntry = saveTempFileUnsafeFunction.apply(
+					_dlAppService.getFileEntry(fileEntryId));
+
+				fileEntries.put(fileEntryId, fileEntry);
+			}
+
+			sb.append(content.substring(lastIndex, startIndex));
+			sb.append(
+				HTMLImageAttachmentElementReplacerUtil.replace(
+					imgTag, fileEntry, _portletFileRepository));
+
+			lastIndex = endIndex;
+
+			index = content.indexOf(_ATTRIBUTE_DATA_IMAGE_ID_PREFIX, endIndex);
+		}
+
+		sb.append(content.substring(lastIndex));
+
+		return sb.toString();
 	}
 
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerList.close();
-	}
+	private static final String _ATTRIBUTE_DATA_IMAGE_ID_PREFIX =
+		EditorConstants.ATTRIBUTE_DATA_IMAGE_ID + "=\"";
 
-	private ServiceTrackerList<AttachmentElementHandler> _serviceTrackerList;
+	@Reference
+	private DLAppService _dlAppService;
+
+	@Reference
+	private PortletFileRepository _portletFileRepository;
 
 }
