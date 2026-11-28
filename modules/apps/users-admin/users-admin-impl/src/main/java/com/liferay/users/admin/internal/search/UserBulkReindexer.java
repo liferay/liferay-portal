@@ -5,6 +5,7 @@
 
 package com.liferay.users.admin.internal.search;
 
+import com.liferay.portal.kernel.dao.db.DBInParametersUtil;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
@@ -14,11 +15,9 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.search.spi.reindexer.BulkReindexer;
 
 import java.util.Collection;
-import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -34,29 +33,12 @@ public class UserBulkReindexer implements BulkReindexer {
 
 	@Override
 	public void reindex(long companyId, Collection<Long> classPKs) {
-		int size = classPKs.size();
-
-		int maxParameters = Math.min(
-			DBManagerUtil.getDBInMaxParameters(),
-			DBManagerUtil.getDBMaxParameters());
-
-		if (size <= maxParameters) {
-			_reindex(companyId, classPKs);
-
-			return;
-		}
-
-		List<Long> classPKsList = ListUtil.fromCollection(classPKs);
-
-		int start = 0;
-		int end = maxParameters;
-
-		while (start < size) {
-			_reindex(companyId, ListUtil.subList(classPKsList, start, end));
-
-			end += maxParameters;
-			start += maxParameters;
-		}
+		DBInParametersUtil.forEach(
+			classPKs,
+			Math.min(
+				DBManagerUtil.getDBInMaxParameters(),
+				DBManagerUtil.getDBMaxParameters()),
+			classPKsBatch -> _reindex(companyId, classPKsBatch));
 	}
 
 	@Reference(
