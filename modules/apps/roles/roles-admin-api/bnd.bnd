@@ -3,7 +3,6 @@ Bundle-SymbolicName: com.liferay.roles.admin.api
 Bundle-Version: 9.0.0
 Export-Package:\
 	com.liferay.roles.admin.constants,\
-	com.liferay.roles.admin.group.type.contributor,\
 	com.liferay.roles.admin.panel.category.role.type.mapper,\
 	com.liferay.roles.admin.role.type.contributor,\
 	com.liferay.roles.admin.role.type.contributor.provider,\
