@@ -925,6 +925,10 @@
 			<category name="Performance" />
 			<description name="Checks that we do not concatenate more than 3 String objects." />
 		</check>
+		<check name="JavaPanelAppPortletIdCheck">
+			<category name="Miscellaneous" />
+			<description name="Removes `getPortletId` overrides of panel apps that return the name of the portlet that `getPortlet` returns." />
+		</check>
 		<check name="JavaProviderTypeAnnotationCheck">
 			<category name="Bug Prevention" />
 			<description name="Performs several checks on classes with `@ProviderType` annotation." />

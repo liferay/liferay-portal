@@ -1160,6 +1160,14 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testPanelAppPortletId() throws Exception {
+		test("PanelAppPortletId1.testjava");
+		test("PanelAppPortletId2.testjava");
+		test("PanelAppPortletId3.testjava");
+		test("PanelAppPortletId4.testjava");
+	}
+
+	@Test
 	public void testPatternMatchingForSwitch() throws Exception {
 		test(
 			SourceProcessorTestParameters.create(
