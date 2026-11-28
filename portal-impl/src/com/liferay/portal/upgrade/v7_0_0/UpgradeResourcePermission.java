@@ -7,12 +7,12 @@ package com.liferay.portal.upgrade.v7_0_0;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.dao.orm.common.SQLTransformer;
+import com.liferay.portal.kernel.dao.db.DBInParametersUtil;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.db.DBType;
 import com.liferay.portal.kernel.model.PortletConstants;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LoggingTimer;
 
 import java.sql.PreparedStatement;
@@ -141,21 +141,18 @@ public class UpgradeResourcePermission extends UpgradeProcess {
 			return;
 		}
 
-		int splitSize = _getPrimKeysSplitSize(primKeys.size());
+		DBInParametersUtil.forEach(
+			primKeys, _getPrimKeysSplitSize(primKeys.size()),
+			primKeysBatch -> {
+				String inClause = _createInClause(primKeysBatch);
 
-		for (int i = 0; i < primKeys.size(); i += splitSize) {
-			List<String> primKeysBatch = ListUtil.subList(
-				primKeys, i, i + splitSize);
-
-			String inClause = _createInClause(primKeysBatch);
-
-			_updatePrimKeyIds(
-				StringBundler.concat(
-					"update ResourcePermission set primKeyId = 0 where name = ",
-					"? and (primKey like '%_LAYOUT_%' or primKey ", inClause,
-					")"),
-				name, primKeysBatch);
-		}
+				_updatePrimKeyIds(
+					StringBundler.concat(
+						"update ResourcePermission set primKeyId = 0 where ",
+						"name = ? and (primKey like '%_LAYOUT_%' or primKey ",
+						inClause, ")"),
+					name, primKeysBatch);
+			});
 
 		runSQL(
 			StringBundler.concat(

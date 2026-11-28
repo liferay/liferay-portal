@@ -8,6 +8,7 @@ package com.liferay.portal.upgrade.v7_0_0;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.db.DB;
+import com.liferay.portal.kernel.dao.db.DBInParametersUtil;
 import com.liferay.portal.kernel.dao.db.DBInspector;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.db.DBType;
@@ -152,22 +153,15 @@ public class UpgradeKernelPackage extends UpgradeProcess {
 					}
 				}
 
-				int start = 0;
-				int end = DBManagerUtil.getDBInMaxParameters();
-
-				while (start < primaryKeys.size()) {
-					runSQL(
+				DBInParametersUtil.forEach(
+					primaryKeys,
+					primaryKeysBatch -> runSQL(
 						StringBundler.concat(
 							"delete from ", tableName, " where ",
 							primaryKeyColumnNames[0], " in (",
 							String.join(
-								StringPool.COMMA_AND_SPACE,
-								ListUtil.subList(primaryKeys, start, end)),
-							StringPool.CLOSE_PARENTHESIS));
-
-					end += DBManagerUtil.getDBInMaxParameters();
-					start += DBManagerUtil.getDBInMaxParameters();
-				}
+								StringPool.COMMA_AND_SPACE, primaryKeysBatch),
+							StringPool.CLOSE_PARENTHESIS)));
 			}
 			finally {
 				addIndexes(
