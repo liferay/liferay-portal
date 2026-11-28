@@ -32,6 +32,36 @@ public class UnsafeSupplierJsonSerializer
 				return;
 			}
 
+			if (value instanceof Boolean booleanValue) {
+				jsonGenerator.writeBoolean(booleanValue);
+
+				return;
+			}
+
+			if (value instanceof Double doubleValue) {
+				jsonGenerator.writeNumber(doubleValue);
+
+				return;
+			}
+
+			if (value instanceof Integer integerValue) {
+				jsonGenerator.writeNumber(integerValue);
+
+				return;
+			}
+
+			if (value instanceof Long longValue) {
+				jsonGenerator.writeNumber(longValue);
+
+				return;
+			}
+
+			if (value instanceof String string) {
+				jsonGenerator.writeString(string);
+
+				return;
+			}
+
 			JsonSerializer<Object> jsonSerializer =
 				serializerProvider.findValueSerializer(value.getClass(), null);
 
