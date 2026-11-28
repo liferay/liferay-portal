@@ -5,12 +5,21 @@
 
 package com.liferay.portal.spring.hibernate;
 
+import java.sql.Connection;
+import java.sql.SQLException;
+
+import javax.sql.DataSource;
+
 import org.hibernate.FlushMode;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
+import org.hibernate.SessionBuilder;
 import org.hibernate.context.spi.CurrentSessionContext;
+import org.hibernate.engine.jdbc.connections.spi.ConnectionProvider;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
+import org.hibernate.service.spi.ServiceRegistryImplementor;
 
+import org.springframework.jdbc.datasource.ConnectionHolder;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
@@ -22,6 +31,14 @@ public class PortalCurrentSessionContext implements CurrentSessionContext {
 		SessionFactoryImplementor sessionFactoryImplementor) {
 
 		_sessionFactoryImplementor = sessionFactoryImplementor;
+
+		ServiceRegistryImplementor serviceRegistryImplementor =
+			sessionFactoryImplementor.getServiceRegistry();
+
+		ConnectionProvider connectionProvider =
+			serviceRegistryImplementor.getService(ConnectionProvider.class);
+
+		_dataSource = connectionProvider.unwrap(DataSource.class);
 	}
 
 	@Override
@@ -62,7 +79,7 @@ public class PortalCurrentSessionContext implements CurrentSessionContext {
 		}
 
 		if (TransactionSynchronizationManager.isSynchronizationActive()) {
-			Session session = _sessionFactoryImplementor.openSession();
+			Session session = _openSession();
 
 			if (TransactionSynchronizationManager.
 					isCurrentTransactionReadOnly()) {
@@ -88,6 +105,46 @@ public class PortalCurrentSessionContext implements CurrentSessionContext {
 			"Unable to get current session for current thread");
 	}
 
+	private Connection _getConnection() {
+		ConnectionHolder connectionHolder =
+			(ConnectionHolder)TransactionSynchronizationManager.getResource(
+				_dataSource);
+
+		if (connectionHolder != null) {
+			return connectionHolder.getConnection();
+		}
+
+		try {
+			connectionHolder = new ConnectionHolder(
+				_dataSource.getConnection());
+		}
+		catch (SQLException sqlException) {
+			throw new HibernateException(sqlException);
+		}
+
+		TransactionSynchronizationManager.registerSynchronization(
+			new ConnectionSynchronization(connectionHolder, _dataSource));
+
+		TransactionSynchronizationManager.bindResource(
+			_dataSource, connectionHolder);
+
+		return connectionHolder.getConnection();
+	}
+
+	private Session _openSession() {
+		if (TransactionSynchronizationManager.isActualTransactionActive()) {
+			return _sessionFactoryImplementor.openSession();
+		}
+
+		SessionBuilder<?> sessionBuilder =
+			_sessionFactoryImplementor.withOptions();
+
+		sessionBuilder = sessionBuilder.connection(_getConnection());
+
+		return sessionBuilder.openSession();
+	}
+
+	private final DataSource _dataSource;
 	private final SessionFactoryImplementor _sessionFactoryImplementor;
 
 }
