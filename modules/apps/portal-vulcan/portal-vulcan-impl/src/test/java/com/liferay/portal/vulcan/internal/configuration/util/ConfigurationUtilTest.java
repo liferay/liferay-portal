@@ -90,11 +90,11 @@ public class ConfigurationUtilTest {
 
 		Assert.assertTrue(_isRESTEnabled(companyId, path, systemConfiguration));
 
-		ConfigurationUtil.clearRESTEnabledCache(RandomTestUtil.randomString());
+		ConfigurationUtil.clearCache(RandomTestUtil.randomString());
 
 		Assert.assertTrue(_isRESTEnabled(companyId, path, systemConfiguration));
 
-		ConfigurationUtil.clearRESTEnabledCache(path);
+		ConfigurationUtil.clearCache(path);
 
 		Assert.assertFalse(
 			_isRESTEnabled(companyId, path, systemConfiguration));

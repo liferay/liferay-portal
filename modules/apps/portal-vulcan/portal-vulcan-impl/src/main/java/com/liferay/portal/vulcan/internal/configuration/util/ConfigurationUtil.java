@@ -18,8 +18,8 @@ import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.vulcan.internal.configuration.VulcanCompanyConfiguration;
 import com.liferay.portal.vulcan.internal.configuration.VulcanConfiguration;
 
+import java.util.Collections;
 import java.util.Dictionary;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -33,7 +33,8 @@ import org.osgi.service.cm.ConfigurationAdmin;
  */
 public class ConfigurationUtil {
 
-	public static void clearRESTEnabledCache(String path) {
+	public static void clearCache(String path) {
+		_excludedOperationIdsMaps.remove(path);
 		_restEnabledMaps.remove(path);
 	}
 
@@ -60,22 +61,22 @@ public class ConfigurationUtil {
 		long companyId, ConfigurationAdmin configurationAdmin, String path) {
 
 		try {
-			String filterString = String.format(
-				"(&(path=%s)(|(service.factoryPid=%s)" +
-					"(&(service.factoryPid=%s)(%s=%d))))",
-				path, VulcanConfiguration.class.getName(),
-				VulcanCompanyConfiguration.class.getName(),
-				ExtendedObjectClassDefinition.Scope.COMPANY.getPropertyKey(),
+			Map<Long, Set<String>> excludedOperationIdsMap =
+				_excludedOperationIdsMaps.computeIfAbsent(
+					path,
+					excludedOperationIdsPath -> new ConcurrentHashMap<>());
+
+			Set<String> excludedOperationIds = excludedOperationIdsMap.get(
 				companyId);
 
-			Configuration[] configurations =
-				configurationAdmin.listConfigurations(filterString);
+			if (excludedOperationIds == null) {
+				excludedOperationIds = _getExcludedOperationIds(
+					companyId, configurationAdmin, path);
 
-			Configuration configuration = fetchConfiguration(configurations);
-
-			if (configuration != null) {
-				return _getExcludedOperationIds(configuration);
+				excludedOperationIdsMap.put(companyId, excludedOperationIds);
 			}
+
+			return excludedOperationIds;
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {
@@ -83,7 +84,7 @@ public class ConfigurationUtil {
 			}
 		}
 
-		return new HashSet<>();
+		return Collections.emptySet();
 	}
 
 	public static boolean isRESTEnabled(
@@ -121,7 +122,30 @@ public class ConfigurationUtil {
 		String excludedOperationIds = GetterUtil.getString(
 			properties.get("excludedOperationIds"));
 
-		return SetUtil.fromArray(excludedOperationIds.split(","));
+		return Collections.unmodifiableSet(
+			SetUtil.fromArray(excludedOperationIds.split(",")));
+	}
+
+	private static Set<String> _getExcludedOperationIds(
+			long companyId, ConfigurationAdmin configurationAdmin, String path)
+		throws Exception {
+
+		String filterString = String.format(
+			"(&(path=%s)(|(service.factoryPid=%s)" +
+				"(&(service.factoryPid=%s)(%s=%d))))",
+			path, VulcanConfiguration.class.getName(),
+			VulcanCompanyConfiguration.class.getName(),
+			ExtendedObjectClassDefinition.Scope.COMPANY.getPropertyKey(),
+			companyId);
+
+		Configuration configuration = fetchConfiguration(
+			configurationAdmin.listConfigurations(filterString));
+
+		if (configuration == null) {
+			return Collections.emptySet();
+		}
+
+		return _getExcludedOperationIds(configuration);
 	}
 
 	private static boolean _isCompanyFactoryPid(String factoryPid) {
@@ -193,6 +217,8 @@ public class ConfigurationUtil {
 	private static final Log _log = LogFactoryUtil.getLog(
 		ConfigurationUtil.class);
 
+	private static final Map<String, Map<Long, Set<String>>>
+		_excludedOperationIdsMaps = new ConcurrentHashMap<>();
 	private static final Map<String, Map<Long, Boolean>> _restEnabledMaps =
 		new ConcurrentHashMap<>();
 

@@ -35,7 +35,7 @@ public class VulcanConfigurationManagedServiceFactory
 		String path = _paths.remove(pid);
 
 		if (path != null) {
-			ConfigurationUtil.clearRESTEnabledCache(path);
+			ConfigurationUtil.clearCache(path);
 		}
 	}
 
@@ -52,10 +52,10 @@ public class VulcanConfigurationManagedServiceFactory
 		String oldPath = _paths.put(pid, path);
 
 		if ((oldPath != null) && !oldPath.equals(path)) {
-			ConfigurationUtil.clearRESTEnabledCache(oldPath);
+			ConfigurationUtil.clearCache(oldPath);
 		}
 
-		ConfigurationUtil.clearRESTEnabledCache(path);
+		ConfigurationUtil.clearCache(path);
 	}
 
 	private final Map<String, String> _paths = new ConcurrentHashMap<>();
