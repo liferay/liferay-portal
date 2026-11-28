@@ -140,9 +140,6 @@ definition {
 		else if (${widgetName} == "JS Components Sample") {
 			var portletId = "com_liferay_frontend_js_components_sample_web_portlet_FrontendJSComponentsSampleWebPortlet";
 		}
-		else if (${widgetName} == "JS Walkthrough Sample") {
-			var portletId = "com_liferay_frontend_js_walkthrough_sample_web_internal_portlet_FrontendJSWalkthroughSampleWebPortlet";
-		}
 		else if (${widgetName} == "Knowledge Base Article") {
 			var portletId = "com_liferay_knowledge_base_web_portlet_ArticlePortlet";
 		}
