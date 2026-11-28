@@ -10,8 +10,6 @@ import com.liferay.site.navigation.model.SiteNavigationMenuItem;
 import com.liferay.site.navigation.type.SiteNavigationMenuItemType;
 import com.liferay.site.navigation.type.SiteNavigationMenuItemTypeRegistry;
 
-import java.util.List;
-
 /**
  * @author Lourdes Fernández Besada
  */
@@ -35,16 +33,6 @@ public class SiteNavigationMenuItemTypeRegistryUtil {
 
 		return siteNavigationMenuItemTypeRegistry.getSiteNavigationMenuItemType(
 			type);
-	}
-
-	public static List<SiteNavigationMenuItemType>
-		getSiteNavigationMenuItemTypes() {
-
-		SiteNavigationMenuItemTypeRegistry siteNavigationMenuItemTypeRegistry =
-			_siteNavigationMenuItemTypeRegistrySnapshot.get();
-
-		return siteNavigationMenuItemTypeRegistry.
-			getSiteNavigationMenuItemTypes();
 	}
 
 	private static final Snapshot<SiteNavigationMenuItemTypeRegistry>
