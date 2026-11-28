@@ -31,6 +31,8 @@ import com.liferay.journal.util.JournalContent;
 import com.liferay.journal.web.internal.info.item.JournalArticleInfoItemFields;
 import com.liferay.layout.display.page.constants.LayoutDisplayPageWebKeys;
 import com.liferay.layout.page.template.info.item.provider.DisplayPageInfoItemFieldSetProvider;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.User;
@@ -55,8 +57,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -119,6 +124,18 @@ public class JournalArticleInfoItemFieldValuesProvider
 		catch (Exception exception) {
 			throw new RuntimeException(exception);
 		}
+	}
+
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_infoDisplayRequestAttributesContributors =
+			ServiceTrackerListFactory.open(
+				bundleContext, InfoDisplayRequestAttributesContributor.class);
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_infoDisplayRequestAttributesContributors.close();
 	}
 
 	private List<InfoFieldValue<Object>> _getDDMStructureInfoFieldValues(
@@ -421,8 +438,7 @@ public class JournalArticleInfoItemFieldValuesProvider
 	@Reference
 	private ExpandoInfoItemFieldSetProvider _expandoInfoItemFieldSetProvider;
 
-	@Reference
-	private volatile List<InfoDisplayRequestAttributesContributor>
+	private ServiceTrackerList<InfoDisplayRequestAttributesContributor>
 		_infoDisplayRequestAttributesContributors;
 
 	@Reference

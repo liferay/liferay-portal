@@ -15,6 +15,8 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServ
 import com.liferay.layout.type.controller.BaseLayoutTypeControllerImpl;
 import com.liferay.layout.type.controller.display.page.internal.constants.DisplayPageLayoutTypeControllerWebKeys;
 import com.liferay.layout.type.controller.display.page.internal.display.context.DisplayPageLayoutTypeControllerDisplayContext;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.petra.io.unsync.UnsyncStringWriter;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.NoSuchLayoutException;
@@ -52,9 +54,10 @@ import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.util.List;
-
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -302,6 +305,13 @@ public class DisplayPageLayoutTypeController
 		return true;
 	}
 
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_infoDisplayRequestAttributesContributors =
+			ServiceTrackerListFactory.open(
+				bundleContext, InfoDisplayRequestAttributesContributor.class);
+	}
+
 	@Override
 	protected void addAttributes(HttpServletRequest httpServletRequest) {
 		for (InfoDisplayRequestAttributesContributor
@@ -320,6 +330,11 @@ public class DisplayPageLayoutTypeController
 
 		return new PipingServletResponse(
 			httpServletResponse, unsyncStringWriter);
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_infoDisplayRequestAttributesContributors.close();
 	}
 
 	@Override
@@ -435,8 +450,7 @@ public class DisplayPageLayoutTypeController
 	private static final Log _log = LogFactoryUtil.getLog(
 		DisplayPageLayoutTypeController.class);
 
-	@Reference
-	private volatile List<InfoDisplayRequestAttributesContributor>
+	private ServiceTrackerList<InfoDisplayRequestAttributesContributor>
 		_infoDisplayRequestAttributesContributors;
 
 	@Reference
