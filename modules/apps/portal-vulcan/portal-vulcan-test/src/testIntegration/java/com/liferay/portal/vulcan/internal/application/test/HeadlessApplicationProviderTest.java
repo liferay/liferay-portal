@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.feature.flag.FeatureFlagManager;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
@@ -23,6 +24,7 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.vulcan.application.HeadlessApplicationProvider;
 import com.liferay.portal.vulcan.internal.test.util.FeatureFlagManagerTestUtil;
+import com.liferay.portal.vulcan.internal.test.util.URLConnectionUtil;
 
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -31,8 +33,11 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Application;
 import jakarta.ws.rs.core.MediaType;
 
+import java.net.HttpURLConnection;
+
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Dictionary;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -231,6 +236,65 @@ public class HeadlessApplicationProviderTest {
 	@After
 	public void tearDown() {
 		_serviceRegistrations.forEach(ServiceRegistration::unregister);
+	}
+
+	@Test
+	public void testExcludedOperationIds() throws Exception {
+		Assert.assertEquals(200, _getResponseCode());
+
+		String pid = ConfigurationTestUtil.createFactoryConfiguration(
+			"com.liferay.portal.vulcan.internal.configuration." +
+				"VulcanConfiguration",
+			_getSystemProperties("getTestsPage"));
+
+		try {
+			Assert.assertEquals(409, _getResponseCode());
+
+			ConfigurationTestUtil.saveConfiguration(
+				pid, _getSystemProperties("getOpenAPI"));
+
+			Assert.assertEquals(200, _getResponseCode());
+
+			ConfigurationTestUtil.saveConfiguration(
+				pid, _getSystemProperties("getTestsPage"));
+
+			Assert.assertEquals(409, _getResponseCode());
+		}
+		finally {
+			ConfigurationTestUtil.deleteFactoryConfiguration(
+				pid,
+				"com.liferay.portal.vulcan.internal.configuration." +
+					"VulcanConfiguration");
+		}
+
+		Assert.assertEquals(200, _getResponseCode());
+
+		pid = ConfigurationTestUtil.createFactoryConfiguration(
+			"com.liferay.portal.vulcan.internal.configuration." +
+				"VulcanCompanyConfiguration",
+			_getCompanyProperties("getTestsPage"));
+
+		try {
+			Assert.assertEquals(409, _getResponseCode());
+
+			ConfigurationTestUtil.saveConfiguration(
+				pid, _getCompanyProperties("getOpenAPI"));
+
+			Assert.assertEquals(200, _getResponseCode());
+
+			ConfigurationTestUtil.saveConfiguration(
+				pid, _getCompanyProperties("getTestsPage"));
+
+			Assert.assertEquals(409, _getResponseCode());
+		}
+		finally {
+			ConfigurationTestUtil.deleteFactoryConfiguration(
+				pid,
+				"com.liferay.portal.vulcan.internal.configuration." +
+					"VulcanCompanyConfiguration");
+		}
+
+		Assert.assertEquals(200, _getResponseCode());
 	}
 
 	@Test
@@ -517,6 +581,20 @@ public class HeadlessApplicationProviderTest {
 		return null;
 	}
 
+	private Dictionary<String, Object> _getCompanyProperties(
+			String excludedOperationIds)
+		throws Exception {
+
+		return HashMapDictionaryBuilder.<String, Object>put(
+			ExtendedObjectClassDefinition.Scope.COMPANY.getPropertyKey(),
+			TestPropsValues.getCompanyId()
+		).put(
+			"excludedOperationIds", excludedOperationIds
+		).put(
+			"path", "/test-vulcan-application"
+		).build();
+	}
+
 	private HeadlessApplicationProvider.OpenAPIDocument _getOpenAPIDocument(
 		HeadlessApplicationProvider.Application application, String version) {
 
@@ -543,6 +621,26 @@ public class HeadlessApplicationProviderTest {
 		}
 
 		return null;
+	}
+
+	private int _getResponseCode() throws Exception {
+		HttpURLConnection httpURLConnection =
+			(HttpURLConnection)URLConnectionUtil.createURLConnection(
+				StringBundler.concat(
+					"http://localhost:", PortalUtil.getPortalServerPort(false),
+					"/o/test-vulcan-application/v1.0/tests"));
+
+		return httpURLConnection.getResponseCode();
+	}
+
+	private Dictionary<String, Object> _getSystemProperties(
+		String excludedOperationIds) {
+
+		return HashMapDictionaryBuilder.<String, Object>put(
+			"excludedOperationIds", excludedOperationIds
+		).put(
+			"path", "/test-vulcan-application"
+		).build();
 	}
 
 	private static final String _FEATURE_FLAG_KEY = "APPLICATION-123";
