@@ -59,11 +59,15 @@ public interface PanelApp extends PanelEntry {
 	public Portlet getPortlet();
 
 	/**
-	 * Returns the portlet's ID associated with the application.
+	 * Returns the ID of the portlet associated with the application.
 	 *
-	 * @return the portlet's ID associated with the application
+	 * @return the ID of the portlet returned by {@link #getPortlet()}
 	 */
-	public String getPortletId();
+	public default String getPortletId() {
+		Portlet portlet = getPortlet();
+
+		return portlet.getPortletId();
+	}
 
 	/**
 	 * Returns the URL used to render a portlet based on the servlet request
