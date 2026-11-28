@@ -295,7 +295,6 @@ export default [
 	'frontend-js-web',
 	'frontend-taglib-clay',
 	'frontend-taglib-clay-sample-web',
-	'frontend-taglib-clay-test-alert-toast-sample-web',
 	'frontend-theme-classic-style-guide-sample-web',
 	'headless-discovery-web',
 	'invitation-invite-members-web',

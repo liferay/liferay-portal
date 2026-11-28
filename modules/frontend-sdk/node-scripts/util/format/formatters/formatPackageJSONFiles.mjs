@@ -289,7 +289,6 @@ const ALLOWED_NAMED_SCOPE_EXCEPTIONS = [
 	'frontend-taglib-chart',
 	'frontend-taglib-clay',
 	'frontend-taglib-clay-sample-web',
-	'frontend-taglib-clay-test-alert-toast-sample-web',
 	'frontend-theme-classic-style-guide-sample-web',
 	'frontend-theme-font-awesome-web',
 	'headless-discovery-web',
