@@ -25,6 +25,7 @@ import com.liferay.headless.admin.taxonomy.client.dto.v1_0.TaxonomyCategory;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.cache.CacheRegistryUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -47,6 +48,9 @@ import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
@@ -55,6 +59,7 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portal.vulcan.scope.Scope;
 import com.liferay.portlet.asset.util.AssetVocabularySettingsHelper;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -84,6 +89,61 @@ public class ObjectEntryResourceCategorizationTest
 		new AggregateTestRule(
 			new LiferayIntegrationTestRule(),
 			PermissionCheckerMethodTestRule.INSTANCE);
+
+	@Test
+	public void testGetObjectEntriesWithKeywords() throws Exception {
+		ObjectDefinition objectDefinition = getObjectDefinition1();
+
+		for (int i = 0; i < 4; i++) {
+			String randomString1 = RandomTestUtil.randomString(
+				UniqueStringRandomizerBumper.INSTANCE);
+			String randomString2 = RandomTestUtil.randomString(
+				UniqueStringRandomizerBumper.INSTANCE);
+
+			HTTPTestUtil.invokeToJSONObject(
+				JSONUtil.put(
+					OBJECT_FIELD_NAME_1, RandomTestUtil.randomString()
+				).put(
+					"keywords",
+					JSONUtil.putAll(
+						"tag1" + StringUtil.toLowerCase(randomString1),
+						"tag2" + StringUtil.toLowerCase(randomString2))
+				).toString(),
+				objectDefinition.getRESTContextPath(), Http.Method.POST);
+		}
+
+		List<String> assetTagSQLs1 = _getAssetTagSQLs(objectDefinition, 2);
+		List<String> assetTagSQLs2 = _getAssetTagSQLs(objectDefinition, 4);
+
+		Assert.assertEquals(
+			assetTagSQLs2.toString(), assetTagSQLs1.size(),
+			assetTagSQLs2.size());
+
+		JSONObject pageJSONObject = HTTPTestUtil.invokeToJSONObject(
+			null, objectDefinition.getRESTContextPath(), Http.Method.GET);
+
+		JSONArray itemsJSONArray = pageJSONObject.getJSONArray("items");
+
+		Assert.assertEquals(
+			itemsJSONArray.toString(), 4, itemsJSONArray.length());
+
+		for (int i = 0; i < itemsJSONArray.length(); i++) {
+			JSONObject itemJSONObject = itemsJSONArray.getJSONObject(i);
+
+			JSONArray keywordsJSONArray = itemJSONObject.getJSONArray(
+				"keywords");
+
+			Assert.assertEquals(
+				keywordsJSONArray.toString(), 2, keywordsJSONArray.length());
+
+			JSONObject jsonObject = getObjectEntryJSONObject(
+				objectDefinition, itemJSONObject.getString("id"));
+
+			Assert.assertEquals(
+				String.valueOf(jsonObject.getJSONArray("keywords")),
+				String.valueOf(keywordsJSONArray));
+		}
+	}
 
 	@Test
 	public void testGetObjectEntriesWithKeywordsAndTaxonomyCategories()
@@ -628,6 +688,36 @@ public class ObjectEntryResourceCategorizationTest
 		}
 
 		return assetCounts;
+	}
+
+	private List<String> _getAssetTagSQLs(
+			ObjectDefinition objectDefinition, int pageSize)
+		throws Exception {
+
+		List<String> assetTagSQLs = new ArrayList<>();
+
+		CacheRegistryUtil.clear();
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"org.hibernate.SQL", LoggerTestUtil.DEBUG)) {
+
+			HTTPTestUtil.invokeToJSONObject(
+				null,
+				objectDefinition.getRESTContextPath() + "?pageSize=" + pageSize,
+				Http.Method.GET);
+
+			for (LogEntry logEntry : logCapture.getLogEntries()) {
+				String message = logEntry.getMessage();
+
+				if (!message.contains("from AssetTag ")) {
+					continue;
+				}
+
+				assetTagSQLs.add(message);
+			}
+		}
+
+		return assetTagSQLs;
 	}
 
 	private TaxonomyCategory _postTaxonomyCategoryTaxonomyCategory(
