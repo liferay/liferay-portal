@@ -566,9 +566,7 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		_calendarModelResourcePermission.check(
-			getPermissionChecker(), calendarId,
-			CalendarActionKeys.MANAGE_BOOKINGS);
+		_checkManageBookingsPermission(calendarBookingId, calendarId);
 
 		return calendarBookingLocalService.updateCalendarBooking(
 			getUserId(), calendarBookingId, calendarId, childCalendarIds,
@@ -587,9 +585,7 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		_calendarModelResourcePermission.check(
-			getPermissionChecker(), calendarId,
-			CalendarActionKeys.MANAGE_BOOKINGS);
+		_checkManageBookingsPermission(calendarBookingId, calendarId);
 
 		return calendarBookingLocalService.updateCalendarBooking(
 			getUserId(), calendarBookingId, calendarId, titleMap,
@@ -608,9 +604,7 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 			String secondReminderType, ServiceContext serviceContext)
 		throws PortalException {
 
-		_calendarModelResourcePermission.check(
-			getPermissionChecker(), calendarId,
-			CalendarActionKeys.MANAGE_BOOKINGS);
+		_checkManageBookingsPermission(calendarBookingId, calendarId);
 
 		return calendarBookingLocalService.updateCalendarBookingInstance(
 			getUserId(), calendarBookingId, instanceIndex, calendarId,
@@ -630,9 +624,7 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		_calendarModelResourcePermission.check(
-			getPermissionChecker(), calendarId,
-			CalendarActionKeys.MANAGE_BOOKINGS);
+		_checkManageBookingsPermission(calendarBookingId, calendarId);
 
 		return calendarBookingLocalService.updateCalendarBookingInstance(
 			getUserId(), calendarBookingId, instanceIndex, calendarId,
@@ -687,9 +679,7 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 			String secondReminderType, ServiceContext serviceContext)
 		throws PortalException {
 
-		_calendarModelResourcePermission.check(
-			getPermissionChecker(), calendarId,
-			CalendarActionKeys.MANAGE_BOOKINGS);
+		_checkManageBookingsPermission(calendarBookingId, calendarId);
 
 		return calendarBookingLocalService.updateCalendarBookingInstance(
 			getUserId(), calendarBookingId, instanceIndex, calendarId, titleMap,
@@ -771,15 +761,29 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 			String secondReminderType, ServiceContext serviceContext)
 		throws PortalException {
 
-		_calendarModelResourcePermission.check(
-			getPermissionChecker(), calendarId,
-			CalendarActionKeys.MANAGE_BOOKINGS);
+		_checkManageBookingsPermission(calendarBookingId, calendarId);
 
 		return calendarBookingLocalService.updateRecurringCalendarBooking(
 			getUserId(), calendarBookingId, calendarId, childCalendarIds,
 			titleMap, descriptionMap, location, startTime, endTime, allDay,
 			firstReminder, firstReminderType, secondReminder,
 			secondReminderType, serviceContext);
+	}
+
+	private void _checkManageBookingsPermission(
+			long calendarBookingId, long calendarId)
+		throws PortalException {
+
+		CalendarBooking calendarBooking =
+			calendarBookingPersistence.findByPrimaryKey(calendarBookingId);
+
+		_calendarModelResourcePermission.check(
+			getPermissionChecker(), calendarBooking.getCalendarId(),
+			CalendarActionKeys.MANAGE_BOOKINGS);
+
+		_calendarModelResourcePermission.check(
+			getPermissionChecker(), calendarId,
+			CalendarActionKeys.MANAGE_BOOKINGS);
 	}
 
 	private String _exportToRSS(
