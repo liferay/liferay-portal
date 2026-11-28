@@ -7,6 +7,8 @@ package com.liferay.site.cms.site.initializer.internal.frontend.data.set;
 
 import com.liferay.frontend.data.set.SystemFDSEntry;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.site.cms.site.initializer.contributor.CMSSectionTypeContributor;
@@ -15,12 +17,10 @@ import com.liferay.site.cms.site.initializer.internal.display.context.SectionDis
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.List;
-
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
-import org.osgi.service.component.annotations.ReferencePolicyOption;
+import org.osgi.service.component.annotations.Deactivate;
 
 /**
  * @author Daniel Sanz
@@ -131,11 +131,18 @@ public class ViewAllSectionSystemFDSEntry implements SystemFDSEntry {
 		return "All Section";
 	}
 
-	@Reference(
-		cardinality = ReferenceCardinality.MULTIPLE,
-		policyOption = ReferencePolicyOption.GREEDY
-	)
-	private volatile List<CMSSectionTypeContributor>
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_cmsSectionTypeContributors = ServiceTrackerListFactory.open(
+			bundleContext, CMSSectionTypeContributor.class);
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_cmsSectionTypeContributors.close();
+	}
+
+	private ServiceTrackerList<CMSSectionTypeContributor>
 		_cmsSectionTypeContributors;
 
 }

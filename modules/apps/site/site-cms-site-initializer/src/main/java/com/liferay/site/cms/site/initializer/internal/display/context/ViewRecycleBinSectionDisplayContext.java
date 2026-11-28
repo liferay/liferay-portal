@@ -14,6 +14,7 @@ import com.liferay.headless.asset.library.resource.v1_0.AssetLibraryResource;
 import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringUtil;
@@ -55,7 +56,8 @@ public class ViewRecycleBinSectionDisplayContext
 
 	public ViewRecycleBinSectionDisplayContext(
 		AssetLibraryResource.Factory assetLibraryResourceFactory,
-		List<CMSSectionTypeContributor> cmsSectionTypeContributors,
+		ServiceTrackerList<CMSSectionTypeContributor>
+			cmsSectionTypeContributors,
 		DepotEntryLocalService depotEntryLocalService, long groupId,
 		GroupLocalService groupLocalService,
 		HttpServletRequest httpServletRequest, Language language,
@@ -277,7 +279,8 @@ public class ViewRecycleBinSectionDisplayContext
 		ViewRecycleBinSectionDisplayContext.class);
 
 	private final AssetLibraryResource.Factory _assetLibraryResourceFactory;
-	private final List<CMSSectionTypeContributor> _cmsSectionTypeContributors;
+	private final ServiceTrackerList<CMSSectionTypeContributor>
+		_cmsSectionTypeContributors;
 	private final long _groupId;
 	private final ObjectEntryFolderLocalService _objectEntryFolderLocalService;
 	private final SearchResultResource.Factory _searchResultResourceFactory;

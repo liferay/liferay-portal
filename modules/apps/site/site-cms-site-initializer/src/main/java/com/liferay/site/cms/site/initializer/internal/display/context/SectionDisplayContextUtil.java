@@ -23,6 +23,7 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.object.service.ObjectEntryFolderLocalServiceUtil;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
@@ -345,7 +346,8 @@ public class SectionDisplayContextUtil {
 	}
 
 	public static String getCMSSectionFilterString(
-		List<CMSSectionTypeContributor> cmsSectionTypeContributors) {
+		ServiceTrackerList<CMSSectionTypeContributor>
+			cmsSectionTypeContributors) {
 
 		StringBundler sb = new StringBundler();
 

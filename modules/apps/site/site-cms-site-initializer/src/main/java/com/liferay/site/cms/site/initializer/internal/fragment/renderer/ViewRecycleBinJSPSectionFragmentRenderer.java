@@ -10,6 +10,8 @@ import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.headless.asset.library.resource.v1_0.AssetLibraryResource;
 import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Portal;
@@ -21,12 +23,11 @@ import com.liferay.trash.TrashHelper;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.List;
-
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
-import org.osgi.service.component.annotations.ReferencePolicyOption;
 
 /**
  * @author Pedro Leite
@@ -39,6 +40,17 @@ public class ViewRecycleBinJSPSectionFragmentRenderer
 	@Override
 	public String getLabelKey() {
 		return "recycle-bin";
+	}
+
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_cmsSectionTypeContributors = ServiceTrackerListFactory.open(
+			bundleContext, CMSSectionTypeContributor.class);
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_cmsSectionTypeContributors.close();
 	}
 
 	@Override
@@ -67,11 +79,7 @@ public class ViewRecycleBinJSPSectionFragmentRenderer
 	@Reference
 	private AssetLibraryResource.Factory _assetLibraryResourceFactory;
 
-	@Reference(
-		cardinality = ReferenceCardinality.MULTIPLE,
-		policyOption = ReferencePolicyOption.GREEDY
-	)
-	private volatile List<CMSSectionTypeContributor>
+	private ServiceTrackerList<CMSSectionTypeContributor>
 		_cmsSectionTypeContributors;
 
 	@Reference
