@@ -153,7 +153,11 @@ public class UriInfoUtil {
 
 			@Override
 			public MultivaluedMap<String, String> getQueryParameters() {
-				return uriInfo.getQueryParameters();
+				if (_queryParameters == null) {
+					_queryParameters = uriInfo.getQueryParameters();
+				}
+
+				return _queryParameters;
 			}
 
 			@Override
@@ -182,6 +186,8 @@ public class UriInfoUtil {
 			public URI resolve(URI uri) {
 				return uriInfo.resolve(uri);
 			}
+
+			private MultivaluedMap<String, String> _queryParameters;
 
 		};
 	}
@@ -266,7 +272,11 @@ public class UriInfoUtil {
 
 			@Override
 			public MultivaluedMap<String, String> getQueryParameters() {
-				return _uriInfo.getQueryParameters();
+				if (_queryParameters == null) {
+					_queryParameters = _uriInfo.getQueryParameters();
+				}
+
+				return _queryParameters;
 			}
 
 			@Override
@@ -297,6 +307,7 @@ public class UriInfoUtil {
 			}
 
 			private final String _applicationPath = applicationPath;
+			private MultivaluedMap<String, String> _queryParameters;
 			private final UriInfo _uriInfo = uriInfo;
 
 		};
