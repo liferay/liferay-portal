@@ -36,6 +36,7 @@ import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.configuration.Configuration;
 import com.liferay.portal.kernel.configuration.Filter;
 import com.liferay.portal.kernel.dao.db.DB;
+import com.liferay.portal.kernel.dao.db.DBInParametersUtil;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.db.DBType;
 import com.liferay.portal.kernel.dao.orm.Dialect;
@@ -104,7 +105,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -1607,28 +1607,10 @@ public class BasePersistenceImpl
 			return map;
 		}
 
-		if ((databaseInMaxParameters > 0) &&
-			(uncachedPrimaryKeys.size() > databaseInMaxParameters)) {
-
-			Iterator<Serializable> iterator = uncachedPrimaryKeys.iterator();
-
-			while (iterator.hasNext()) {
-				Set<Serializable> page = new HashSet<>();
-
-				for (int i = 0;
-					 (i < databaseInMaxParameters) && iterator.hasNext(); i++) {
-
-					page.add(iterator.next());
-				}
-
-				map.putAll(fetchByPrimaryKeys(page));
-			}
-
-			return map;
-		}
-
-		_fetchByPrimaryKeys(
-			ctPersistenceHelper, entityCache, map, uncachedPrimaryKeys);
+		DBInParametersUtil.forEach(
+			uncachedPrimaryKeys, databaseInMaxParameters,
+			primaryKeysBatch -> _fetchByPrimaryKeys(
+				ctPersistenceHelper, entityCache, map, primaryKeysBatch));
 
 		return map;
 	}
