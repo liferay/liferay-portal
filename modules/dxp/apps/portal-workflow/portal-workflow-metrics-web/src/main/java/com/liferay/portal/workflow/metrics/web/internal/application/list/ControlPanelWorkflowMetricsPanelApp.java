@@ -49,11 +49,6 @@ public class ControlPanelWorkflowMetricsPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return WorkflowPortletKeys.WORKFLOW_METRICS;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

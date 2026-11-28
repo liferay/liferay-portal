@@ -38,11 +38,6 @@ public class LockedItemsPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return LockedItemsPortletKeys.LOCKED_ITEMS;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

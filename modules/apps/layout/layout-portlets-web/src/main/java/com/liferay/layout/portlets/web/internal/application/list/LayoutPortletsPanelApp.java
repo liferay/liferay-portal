@@ -31,11 +31,6 @@ public class LayoutPortletsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return LayoutsPortletsPortletKeys.LAYOUT_PORTLETS;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + LayoutsPortletsPortletKeys.LAYOUT_PORTLETS + ")"
 	)

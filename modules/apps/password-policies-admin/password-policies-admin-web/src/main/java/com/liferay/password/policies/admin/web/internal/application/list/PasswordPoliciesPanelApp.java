@@ -36,11 +36,6 @@ public class PasswordPoliciesPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return PasswordPoliciesAdminPortletKeys.PASSWORD_POLICIES_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + PasswordPoliciesAdminPortletKeys.PASSWORD_POLICIES_ADMIN + ")"
 	)

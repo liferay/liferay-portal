@@ -44,11 +44,6 @@ public class CPSpecificationOptionsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return CPPortletKeys.CP_SPECIFICATION_OPTIONS;
-	}
-
 	@Reference
 	private Language _language;
 

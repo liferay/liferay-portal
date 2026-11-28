@@ -43,11 +43,6 @@ public class MarketplacePurchasedPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return MarketplaceStorePortletKeys.MARKETPLACE_PURCHASED;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

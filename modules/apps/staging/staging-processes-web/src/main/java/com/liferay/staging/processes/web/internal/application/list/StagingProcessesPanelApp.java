@@ -47,11 +47,6 @@ public class StagingProcessesPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return StagingProcessesPortletKeys.STAGING_PROCESSES;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

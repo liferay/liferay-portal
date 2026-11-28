@@ -44,11 +44,6 @@ public class ControlPanelWorkflowInstancePanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return WorkflowPortletKeys.CONTROL_PANEL_WORKFLOW_INSTANCE;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + WorkflowPortletKeys.CONTROL_PANEL_WORKFLOW_INSTANCE + ")"
 	)

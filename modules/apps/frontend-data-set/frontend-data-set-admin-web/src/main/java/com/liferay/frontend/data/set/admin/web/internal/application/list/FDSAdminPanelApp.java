@@ -36,11 +36,6 @@ public class FDSAdminPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return FDSAdminPortletKeys.FDS_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + FDSAdminPortletKeys.FDS_ADMIN + ")"
 	)

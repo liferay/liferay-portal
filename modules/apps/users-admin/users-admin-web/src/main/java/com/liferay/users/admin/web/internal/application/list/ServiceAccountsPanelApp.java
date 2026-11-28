@@ -36,11 +36,6 @@ public class ServiceAccountsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return UsersAdminPortletKeys.SERVICE_ACCOUNTS;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + UsersAdminPortletKeys.SERVICE_ACCOUNTS + ")"
 	)

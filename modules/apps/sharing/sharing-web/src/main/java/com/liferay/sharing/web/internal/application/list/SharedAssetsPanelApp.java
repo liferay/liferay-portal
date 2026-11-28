@@ -38,11 +38,6 @@ public class SharedAssetsPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return SharingPortletKeys.SHARED_ASSETS;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

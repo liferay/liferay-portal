@@ -49,11 +49,6 @@ public class LaunchPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return LaunchPortletKeys.LAUNCH;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

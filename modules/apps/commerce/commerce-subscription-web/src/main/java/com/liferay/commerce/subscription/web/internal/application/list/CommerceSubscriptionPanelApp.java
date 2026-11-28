@@ -37,11 +37,6 @@ public class CommerceSubscriptionPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return CPPortletKeys.COMMERCE_SUBSCRIPTION_ENTRY;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + CPPortletKeys.COMMERCE_SUBSCRIPTION_ENTRY + ")"
 	)

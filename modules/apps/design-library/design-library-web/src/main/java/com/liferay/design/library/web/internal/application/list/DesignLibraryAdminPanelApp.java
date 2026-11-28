@@ -49,11 +49,6 @@ public class DesignLibraryAdminPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return DesignLibraryAdminPortletKeys.DESIGN_LIBRARY_ADMIN;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

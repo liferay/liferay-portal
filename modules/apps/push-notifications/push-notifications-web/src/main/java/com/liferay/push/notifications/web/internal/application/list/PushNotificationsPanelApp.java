@@ -75,11 +75,6 @@ public class PushNotificationsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return PushNotificationsPortletKeys.PUSH_NOTIFICATIONS;
-	}
-
 	@Reference
 	private Language _language;
 

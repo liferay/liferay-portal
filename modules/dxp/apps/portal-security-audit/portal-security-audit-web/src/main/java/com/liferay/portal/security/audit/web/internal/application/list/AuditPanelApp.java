@@ -36,11 +36,6 @@ public class AuditPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return AuditPortletKeys.AUDIT;
-	}
-
 	@Reference(target = "(jakarta.portlet.name=" + AuditPortletKeys.AUDIT + ")")
 	private Portlet _portlet;
 

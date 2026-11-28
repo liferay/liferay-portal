@@ -34,11 +34,6 @@ public class MarketplaceFragmentsPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return MarketplacePortletKeys.FRAGMENTS;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group) {
 		return false;
 	}

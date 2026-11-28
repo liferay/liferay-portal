@@ -31,11 +31,6 @@ public class AdminPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return KBPortletKeys.KNOWLEDGE_BASE_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + KBPortletKeys.KNOWLEDGE_BASE_ADMIN + ")"
 	)

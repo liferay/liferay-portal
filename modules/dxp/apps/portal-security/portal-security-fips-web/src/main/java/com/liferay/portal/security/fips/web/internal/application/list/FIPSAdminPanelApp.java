@@ -37,11 +37,6 @@ public class FIPSAdminPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return FIPSPortletKeys.FIPS_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + FIPSPortletKeys.FIPS_ADMIN + ")"
 	)

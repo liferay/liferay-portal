@@ -37,11 +37,6 @@ public class DigitalSignaturePanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return DigitalSignaturePortletKeys.DIGITAL_SIGNATURE;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

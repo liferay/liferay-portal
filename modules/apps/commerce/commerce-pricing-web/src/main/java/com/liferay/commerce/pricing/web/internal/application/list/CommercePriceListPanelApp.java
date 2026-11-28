@@ -47,11 +47,6 @@ public class CommercePriceListPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return CommercePricingPortletKeys.COMMERCE_PRICE_LIST;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

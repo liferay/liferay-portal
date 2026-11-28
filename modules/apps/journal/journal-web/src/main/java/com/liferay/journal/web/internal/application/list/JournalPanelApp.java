@@ -36,11 +36,6 @@ public class JournalPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return JournalPortletKeys.JOURNAL;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + JournalPortletKeys.JOURNAL + ")"
 	)

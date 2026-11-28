@@ -36,11 +36,6 @@ public class UserGroupsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return UserGroupsAdminPortletKeys.USER_GROUPS_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + UserGroupsAdminPortletKeys.USER_GROUPS_ADMIN + ")"
 	)

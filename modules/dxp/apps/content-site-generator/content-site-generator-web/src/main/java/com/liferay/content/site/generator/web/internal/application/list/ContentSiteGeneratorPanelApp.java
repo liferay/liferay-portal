@@ -41,11 +41,6 @@ public class ContentSiteGeneratorPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return ContentSiteGeneratorPortletKeys.CONTENT_SITE_GENERATOR;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

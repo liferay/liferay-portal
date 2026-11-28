@@ -36,11 +36,6 @@ public class SitesPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return SiteAdminPortletKeys.SITE_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + SiteAdminPortletKeys.SITE_ADMIN + ")"
 	)

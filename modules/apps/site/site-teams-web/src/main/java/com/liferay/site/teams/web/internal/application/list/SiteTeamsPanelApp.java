@@ -31,11 +31,6 @@ public class SiteTeamsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return SiteTeamsPortletKeys.SITE_TEAMS;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + SiteTeamsPortletKeys.SITE_TEAMS + ")"
 	)

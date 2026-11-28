@@ -36,11 +36,6 @@ public class MBAdminPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return MBPortletKeys.MESSAGE_BOARDS_ADMIN;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

@@ -44,11 +44,6 @@ public class ContentDashboardAdminPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return ContentDashboardPortletKeys.CONTENT_DASHBOARD_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + ContentDashboardPortletKeys.CONTENT_DASHBOARD_ADMIN + ")"
 	)

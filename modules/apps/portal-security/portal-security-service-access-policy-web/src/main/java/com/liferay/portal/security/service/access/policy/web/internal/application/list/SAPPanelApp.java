@@ -36,11 +36,6 @@ public class SAPPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return SAPPortletKeys.SERVICE_ACCESS_POLICY;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + SAPPortletKeys.SERVICE_ACCESS_POLICY + ")"
 	)

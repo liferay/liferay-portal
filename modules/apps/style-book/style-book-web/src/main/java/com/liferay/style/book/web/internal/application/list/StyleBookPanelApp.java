@@ -35,11 +35,6 @@ public class StyleBookPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return StyleBookPortletKeys.STYLE_BOOK;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

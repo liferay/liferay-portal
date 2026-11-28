@@ -96,11 +96,6 @@ public class DispatchPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return DispatchPortletKeys.DISPATCH;
-	}
-
 	private static final String _KEY = "dispatch";
 
 	@Reference

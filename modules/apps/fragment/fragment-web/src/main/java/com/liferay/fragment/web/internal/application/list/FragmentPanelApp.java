@@ -36,11 +36,6 @@ public class FragmentPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return FragmentPortletKeys.FRAGMENT;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

@@ -40,11 +40,6 @@ public class TrashPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return TrashPortletKeys.TRASH;
-	}
-
 	@Reference(target = "(jakarta.portlet.name=" + TrashPortletKeys.TRASH + ")")
 	private Portlet _portlet;
 

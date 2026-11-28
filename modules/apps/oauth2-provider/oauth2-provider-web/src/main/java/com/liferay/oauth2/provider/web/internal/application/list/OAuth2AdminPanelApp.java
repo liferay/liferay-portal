@@ -36,11 +36,6 @@ public class OAuth2AdminPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return OAuth2ProviderPortletKeys.OAUTH2_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + OAuth2ProviderPortletKeys.OAUTH2_ADMIN + ")"
 	)

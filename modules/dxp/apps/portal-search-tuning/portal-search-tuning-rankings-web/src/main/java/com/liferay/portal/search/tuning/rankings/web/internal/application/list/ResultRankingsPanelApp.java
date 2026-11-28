@@ -51,11 +51,6 @@ public class ResultRankingsPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return ResultRankingsPortletKeys.RESULT_RANKINGS;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

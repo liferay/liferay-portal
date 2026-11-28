@@ -41,11 +41,6 @@ public class HeadlessBuilderPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return HeadlessBuilderPortletKeys.HEADLESS_BUILDER;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

@@ -36,11 +36,6 @@ public class CommerceShipmentPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return CommercePortletKeys.COMMERCE_SHIPMENT;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + CommercePortletKeys.COMMERCE_SHIPMENT + ")"
 	)

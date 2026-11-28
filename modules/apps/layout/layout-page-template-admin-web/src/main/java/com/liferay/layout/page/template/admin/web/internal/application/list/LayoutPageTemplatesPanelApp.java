@@ -66,11 +66,6 @@ public class LayoutPageTemplatesPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return LayoutPageTemplateAdminPortletKeys.LAYOUT_PAGE_TEMPLATES;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

@@ -36,11 +36,6 @@ public class AssetTagsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return AssetTagsAdminPortletKeys.ASSET_TAGS_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + AssetTagsAdminPortletKeys.ASSET_TAGS_ADMIN + ")"
 	)

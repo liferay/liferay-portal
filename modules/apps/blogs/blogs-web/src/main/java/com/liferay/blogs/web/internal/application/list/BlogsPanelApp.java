@@ -36,11 +36,6 @@ public class BlogsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return BlogsPortletKeys.BLOGS_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + BlogsPortletKeys.BLOGS_ADMIN + ")"
 	)

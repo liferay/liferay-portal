@@ -31,11 +31,6 @@ public class SiteAdministrationWorkflowPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return WorkflowPortletKeys.SITE_ADMINISTRATION_WORKFLOW;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + WorkflowPortletKeys.SITE_ADMINISTRATION_WORKFLOW + ")"
 	)

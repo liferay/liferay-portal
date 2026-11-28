@@ -35,11 +35,6 @@ public class KaleoDesignerPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return KaleoDesignerPortletKeys.KALEO_DESIGNER;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

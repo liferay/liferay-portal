@@ -36,11 +36,6 @@ public class COREntryPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return COREntryPortletKeys.COR_ENTRY;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + COREntryPortletKeys.COR_ENTRY + ")"
 	)

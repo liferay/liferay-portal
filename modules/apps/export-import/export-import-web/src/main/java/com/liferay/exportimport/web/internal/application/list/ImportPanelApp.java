@@ -40,11 +40,6 @@ public class ImportPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return ExportImportPortletKeys.IMPORT;
-	}
-
-	@Override
 	public PortletURL getPortletURL(HttpServletRequest httpServletRequest)
 		throws PortalException {
 

@@ -53,11 +53,6 @@ public class DepotAdminPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return DepotPortletKeys.DEPOT_ADMIN;
-	}
-
-	@Override
 	public PortletURL getPortletURL(HttpServletRequest httpServletRequest) {
 		return _portal.getControlPanelPortletURL(
 			httpServletRequest, getGroup(httpServletRequest), getPortletId(), 0,

@@ -36,11 +36,6 @@ public class CommerceAvalaraPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return CommerceAvalaraPortletKeys.COMMERCE_AVALARA;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + CommerceAvalaraPortletKeys.COMMERCE_AVALARA + ")"
 	)

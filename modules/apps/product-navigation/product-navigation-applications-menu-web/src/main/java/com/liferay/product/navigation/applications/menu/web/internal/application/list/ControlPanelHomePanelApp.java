@@ -44,11 +44,6 @@ public class ControlPanelHomePanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return ProductNavigationApplicationsMenuPortletKeys.CONTROL_PANEL_HOME;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + ProductNavigationApplicationsMenuPortletKeys.CONTROL_PANEL_HOME + ")"
 	)

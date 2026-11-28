@@ -42,11 +42,6 @@ public class CompanyImportPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return PortletKeys.COMPANY_IMPORT;
-	}
-
-	@Override
 	protected Group getGroup(HttpServletRequest httpServletRequest) {
 		return _stagingGroupHelper.fetchCompanyGroup(
 			_portal.getCompanyId(httpServletRequest));

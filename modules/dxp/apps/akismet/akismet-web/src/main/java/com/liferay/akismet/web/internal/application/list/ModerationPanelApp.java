@@ -29,11 +29,6 @@ public class ModerationPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return ModerationPortletKeys.MODERATION;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + ModerationPortletKeys.MODERATION + ")"
 	)

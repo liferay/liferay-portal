@@ -40,11 +40,6 @@ public class CommerceReturnPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return CommercePortletKeys.COMMERCE_RETURN;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

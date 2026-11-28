@@ -52,12 +52,6 @@ public class DevicePreviewPanelApp extends BaseJSPPanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return ProductNavigationSimulationPortletKeys.
-			PRODUCT_NAVIGATION_SIMULATION;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

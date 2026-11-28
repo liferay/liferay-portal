@@ -43,11 +43,6 @@ public class ObjectDefinitionsPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return ObjectPortletKeys.OBJECT_DEFINITIONS;
-	}
-
-	@Override
 	protected Group getGroup(HttpServletRequest httpServletRequest) {
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(

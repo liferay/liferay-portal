@@ -89,11 +89,6 @@ public class RolesPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return RolesAdminPortletKeys.ROLES_ADMIN;
-	}
-
 	@Reference
 	private Language _language;
 

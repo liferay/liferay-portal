@@ -32,11 +32,6 @@ public class MySubscriptionPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return MySubscriptionsPortletKeys.MY_SUBSCRIPTIONS;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + MySubscriptionsPortletKeys.MY_SUBSCRIPTIONS + ")"
 	)

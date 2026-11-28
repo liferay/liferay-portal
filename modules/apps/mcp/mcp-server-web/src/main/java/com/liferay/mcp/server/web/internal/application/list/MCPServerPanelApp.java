@@ -45,11 +45,6 @@ public class MCPServerPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return MCPServerPortletKeys.MCP_SERVER;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

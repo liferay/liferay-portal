@@ -61,11 +61,6 @@ public class SegmentsSimulationPanelApp extends BaseJSPPanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return SegmentsPortletKeys.SEGMENTS_SIMULATION;
-	}
-
-	@Override
 	public boolean include(
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse)

@@ -36,11 +36,6 @@ public class PLOPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return PLOPortletKeys.PORTAL_LANGUAGE_OVERRIDE;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + PLOPortletKeys.PORTAL_LANGUAGE_OVERRIDE + ")"
 	)

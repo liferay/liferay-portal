@@ -42,11 +42,6 @@ public class ListTypeDefinitionsPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return ObjectPortletKeys.LIST_TYPE_DEFINITIONS;
-	}
-
-	@Override
 	protected Group getGroup(HttpServletRequest httpServletRequest) {
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(

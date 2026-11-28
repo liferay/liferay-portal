@@ -35,11 +35,6 @@ public class DepotSettingsPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return DepotPortletKeys.DEPOT_SETTINGS;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

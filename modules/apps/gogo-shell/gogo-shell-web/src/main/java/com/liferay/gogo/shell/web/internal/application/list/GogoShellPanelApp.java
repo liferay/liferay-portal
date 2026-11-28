@@ -36,11 +36,6 @@ public class GogoShellPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return GogoShellPortletKeys.GOGO_SHELL;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + GogoShellPortletKeys.GOGO_SHELL + ")"
 	)

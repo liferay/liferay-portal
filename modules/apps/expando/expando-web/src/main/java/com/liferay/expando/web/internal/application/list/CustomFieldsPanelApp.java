@@ -36,11 +36,6 @@ public class CustomFieldsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return ExpandoPortletKeys.EXPANDO;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + ExpandoPortletKeys.EXPANDO + ")"
 	)

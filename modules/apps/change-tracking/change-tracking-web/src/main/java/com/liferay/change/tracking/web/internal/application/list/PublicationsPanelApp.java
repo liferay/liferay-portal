@@ -103,11 +103,6 @@ public class PublicationsPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return CTPortletKeys.PUBLICATIONS;
-	}
-
-	@Override
 	public PortletURL getPortletURL(HttpServletRequest httpServletRequest)
 		throws PortalException {
 

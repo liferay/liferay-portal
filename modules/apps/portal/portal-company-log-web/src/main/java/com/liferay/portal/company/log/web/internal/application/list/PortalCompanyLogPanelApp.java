@@ -39,11 +39,6 @@ public class PortalCompanyLogPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return PortalCompanyLogPortletKeys.PORTAL_COMPANY_LOG;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

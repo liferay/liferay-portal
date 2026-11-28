@@ -41,11 +41,6 @@ public class AudiencesPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return AudiencesPortletKeys.AUDIENCES;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

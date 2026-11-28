@@ -35,11 +35,6 @@ public class DDMDataProviderPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return DDMPortletKeys.DYNAMIC_DATA_MAPPING_DATA_PROVIDER;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

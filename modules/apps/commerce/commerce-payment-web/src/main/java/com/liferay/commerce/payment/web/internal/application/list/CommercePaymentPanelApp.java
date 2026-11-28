@@ -36,11 +36,6 @@ public class CommercePaymentPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return CommercePortletKeys.COMMERCE_PAYMENT;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + CommercePortletKeys.COMMERCE_PAYMENT + ")"
 	)

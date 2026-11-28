@@ -36,11 +36,6 @@ public class AccountEntriesAdminPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return AccountPortletKeys.ACCOUNT_ENTRIES_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + AccountPortletKeys.ACCOUNT_ENTRIES_ADMIN + ")"
 	)

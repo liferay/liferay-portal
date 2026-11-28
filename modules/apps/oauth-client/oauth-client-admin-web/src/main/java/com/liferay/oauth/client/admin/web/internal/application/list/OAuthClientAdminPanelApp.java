@@ -95,11 +95,6 @@ public class OAuthClientAdminPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return OAuthClientAdminPortletKeys.OAUTH_CLIENT_ADMIN;
-	}
-
 	@Reference
 	private Language _language;
 

@@ -31,11 +31,6 @@ public class BookmarksPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return BookmarksPortletKeys.BOOKMARKS_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + BookmarksPortletKeys.BOOKMARKS_ADMIN + ")"
 	)

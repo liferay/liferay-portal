@@ -31,11 +31,6 @@ public class MyOrganizationsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return UsersAdminPortletKeys.MY_ORGANIZATIONS;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + UsersAdminPortletKeys.MY_ORGANIZATIONS + ")"
 	)

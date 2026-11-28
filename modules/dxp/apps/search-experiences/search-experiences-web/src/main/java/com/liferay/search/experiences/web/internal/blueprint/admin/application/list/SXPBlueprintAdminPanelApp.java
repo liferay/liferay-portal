@@ -92,11 +92,6 @@ public class SXPBlueprintAdminPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return SXPPortletKeys.SXP_BLUEPRINT_ADMIN;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

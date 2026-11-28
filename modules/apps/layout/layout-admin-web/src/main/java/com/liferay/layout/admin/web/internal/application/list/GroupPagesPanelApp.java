@@ -46,11 +46,6 @@ public class GroupPagesPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return LayoutAdminPortletKeys.GROUP_PAGES;
-	}
-
-	@Override
 	public PortletURL getPortletURL(HttpServletRequest httpServletRequest)
 		throws PortalException {
 

@@ -108,11 +108,6 @@ public class SamlAdminPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return SamlPortletKeys.SAML_ADMIN;
-	}
-
 	private PanelAppNavigationItem _getPanelAppNavigationItem(
 			HttpServletRequest httpServletRequest, String tabs1,
 			ThemeDisplay themeDisplay)

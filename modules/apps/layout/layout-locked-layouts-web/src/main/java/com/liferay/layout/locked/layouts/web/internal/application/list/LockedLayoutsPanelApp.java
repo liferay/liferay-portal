@@ -37,11 +37,6 @@ public class LockedLayoutsPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return LockedLayoutsPortletKeys.LOCKED_LAYOUTS_PORTLET;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

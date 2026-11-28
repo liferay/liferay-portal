@@ -31,11 +31,6 @@ public class OAuth2ConnectedApplicationsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return OAuth2ProviderPortletKeys.OAUTH2_CONNECTED_APPLICATIONS;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + OAuth2ProviderPortletKeys.OAUTH2_CONNECTED_APPLICATIONS + ")"
 	)

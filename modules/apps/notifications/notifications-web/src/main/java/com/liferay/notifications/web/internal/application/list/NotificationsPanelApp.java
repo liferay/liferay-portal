@@ -47,11 +47,6 @@ public class NotificationsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return NotificationsPortletKeys.NOTIFICATIONS;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + NotificationsPortletKeys.NOTIFICATIONS + ")"
 	)

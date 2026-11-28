@@ -36,11 +36,6 @@ public class CountriesManagementAdminPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return AddressPortletKeys.COUNTRIES_MANAGEMENT_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + AddressPortletKeys.COUNTRIES_MANAGEMENT_ADMIN + ")"
 	)

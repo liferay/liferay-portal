@@ -36,11 +36,6 @@ public class CommerceInventoryWarehousePanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return CPPortletKeys.COMMERCE_INVENTORY_WAREHOUSE;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + CPPortletKeys.COMMERCE_INVENTORY_WAREHOUSE + ")"
 	)

@@ -36,11 +36,6 @@ public class CommerceMeasurementUnitPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return CPPortletKeys.CP_MEASUREMENT_UNIT;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + CPPortletKeys.CP_MEASUREMENT_UNIT + ")"
 	)

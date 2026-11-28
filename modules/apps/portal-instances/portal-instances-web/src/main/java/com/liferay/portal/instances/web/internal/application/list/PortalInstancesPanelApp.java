@@ -36,11 +36,6 @@ public class PortalInstancesPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return PortalInstancesPortletKeys.PORTAL_INSTANCES;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + PortalInstancesPortletKeys.PORTAL_INSTANCES + ")"
 	)

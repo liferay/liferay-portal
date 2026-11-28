@@ -40,11 +40,6 @@ public class AssetListPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return AssetListPortletKeys.ASSET_LIST;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

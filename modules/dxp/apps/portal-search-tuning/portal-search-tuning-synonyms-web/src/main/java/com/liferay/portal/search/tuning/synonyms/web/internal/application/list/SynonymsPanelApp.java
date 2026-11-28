@@ -51,11 +51,6 @@ public class SynonymsPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return SynonymsPortletKeys.SYNONYMS;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

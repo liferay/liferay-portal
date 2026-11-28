@@ -34,11 +34,6 @@ public class MarketplaceGeneralPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return MarketplacePortletKeys.GENERAL;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group) {
 		return false;
 	}

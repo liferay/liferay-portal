@@ -35,11 +35,6 @@ public class SegmentsPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return SegmentsPortletKeys.SEGMENTS;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

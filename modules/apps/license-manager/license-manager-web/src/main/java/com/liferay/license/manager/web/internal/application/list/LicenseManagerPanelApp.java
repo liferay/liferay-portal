@@ -36,11 +36,6 @@ public class LicenseManagerPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return LicenseManagerPortletKeys.LICENSE_MANAGER;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + LicenseManagerPortletKeys.LICENSE_MANAGER + ")"
 	)

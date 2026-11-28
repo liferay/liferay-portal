@@ -83,11 +83,6 @@ public class PluginsAdminPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return PluginsAdminPortletKeys.PLUGINS_ADMIN;
-	}
-
 	@Reference
 	private Language _language;
 

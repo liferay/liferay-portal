@@ -37,11 +37,6 @@ public class CommercePricingClassPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return CommercePricingPortletKeys.COMMERCE_PRICING_CLASSES;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + CommercePricingPortletKeys.COMMERCE_PRICING_CLASSES + ")"
 	)

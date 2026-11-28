@@ -36,11 +36,6 @@ public class WikiPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return WikiPortletKeys.WIKI_ADMIN;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

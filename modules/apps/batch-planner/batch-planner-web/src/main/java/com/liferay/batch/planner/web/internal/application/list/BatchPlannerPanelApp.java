@@ -81,11 +81,6 @@ public class BatchPlannerPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return BatchPlannerPortletKeys.BATCH_PLANNER;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

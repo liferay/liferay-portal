@@ -36,11 +36,6 @@ public class CommerceHealthCheckPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return CommercePortletKeys.COMMERCE_HEALTH_CHECK;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + CommercePortletKeys.COMMERCE_HEALTH_CHECK + ")"
 	)

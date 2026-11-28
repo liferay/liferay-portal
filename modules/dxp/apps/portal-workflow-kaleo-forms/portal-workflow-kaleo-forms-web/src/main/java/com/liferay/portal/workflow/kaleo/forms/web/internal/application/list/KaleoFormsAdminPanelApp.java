@@ -36,11 +36,6 @@ public class KaleoFormsAdminPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return KaleoFormsPortletKeys.KALEO_FORMS_ADMIN;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

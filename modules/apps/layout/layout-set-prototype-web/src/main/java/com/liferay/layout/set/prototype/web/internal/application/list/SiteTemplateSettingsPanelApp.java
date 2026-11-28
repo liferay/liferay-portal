@@ -31,11 +31,6 @@ public class SiteTemplateSettingsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return LayoutSetPrototypePortletKeys.SITE_TEMPLATE_SETTINGS;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + LayoutSetPrototypePortletKeys.SITE_TEMPLATE_SETTINGS + ")"
 	)

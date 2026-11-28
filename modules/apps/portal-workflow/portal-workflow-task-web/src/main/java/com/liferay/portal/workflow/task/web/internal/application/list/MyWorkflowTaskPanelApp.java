@@ -31,11 +31,6 @@ public class MyWorkflowTaskPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return PortletKeys.MY_WORKFLOW_TASK;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + PortletKeys.MY_WORKFLOW_TASK + ")"
 	)

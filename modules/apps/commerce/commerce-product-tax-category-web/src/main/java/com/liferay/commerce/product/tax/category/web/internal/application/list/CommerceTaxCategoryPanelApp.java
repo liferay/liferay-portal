@@ -36,11 +36,6 @@ public class CommerceTaxCategoryPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return CPPortletKeys.CP_TAX_CATEGORY;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + CPPortletKeys.CP_TAX_CATEGORY + ")"
 	)

@@ -40,11 +40,6 @@ public class SiteInitializerPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return SiteInitializerExtenderPortletKeys.SITE_INITIALIZER;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

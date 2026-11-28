@@ -31,11 +31,6 @@ public class ApplicationsMenuTestPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return ApplicationsMenuTestPortletKeys.APPLICATIONS_MENU_TEST_PORTLET;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + ApplicationsMenuTestPortletKeys.APPLICATIONS_MENU_TEST_PORTLET + ")"
 	)

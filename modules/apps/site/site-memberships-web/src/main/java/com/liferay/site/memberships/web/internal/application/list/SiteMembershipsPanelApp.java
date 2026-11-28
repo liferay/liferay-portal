@@ -31,11 +31,6 @@ public class SiteMembershipsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return SiteMembershipsPortletKeys.SITE_MEMBERSHIPS_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + SiteMembershipsPortletKeys.SITE_MEMBERSHIPS_ADMIN + ")"
 	)

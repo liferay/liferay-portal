@@ -44,11 +44,6 @@ public class CommerceHomePanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return ProductNavigationApplicationsMenuPortletKeys.COMMERCE_HOME;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + ProductNavigationApplicationsMenuPortletKeys.COMMERCE_HOME + ")"
 	)

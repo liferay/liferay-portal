@@ -40,11 +40,6 @@ public class NotificationQueueEntriesPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return NotificationPortletKeys.NOTIFICATION_QUEUE_ENTRIES;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

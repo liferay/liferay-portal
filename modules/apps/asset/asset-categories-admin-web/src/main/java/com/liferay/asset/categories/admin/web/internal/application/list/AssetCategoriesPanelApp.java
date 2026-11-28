@@ -36,11 +36,6 @@ public class AssetCategoriesPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return AssetCategoriesAdminPortletKeys.ASSET_CATEGORIES_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + AssetCategoriesAdminPortletKeys.ASSET_CATEGORIES_ADMIN + ")"
 	)

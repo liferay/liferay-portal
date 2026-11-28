@@ -31,11 +31,6 @@ public class TranslationPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return TranslationPortletKeys.TRANSLATION;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + TranslationPortletKeys.TRANSLATION + ")"
 	)

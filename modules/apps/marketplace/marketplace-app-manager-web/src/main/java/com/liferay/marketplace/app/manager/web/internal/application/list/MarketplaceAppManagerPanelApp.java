@@ -42,11 +42,6 @@ public class MarketplaceAppManagerPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return MarketplaceAppManagerPortletKeys.MARKETPLACE_APP_MANAGER;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

@@ -31,11 +31,6 @@ public class UserWorkflowPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return WorkflowPortletKeys.USER_WORKFLOW;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + WorkflowPortletKeys.USER_WORKFLOW + ")"
 	)

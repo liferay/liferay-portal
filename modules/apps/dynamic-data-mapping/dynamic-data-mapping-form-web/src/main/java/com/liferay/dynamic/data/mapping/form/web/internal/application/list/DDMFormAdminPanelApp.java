@@ -31,11 +31,6 @@ public class DDMFormAdminPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM_ADMIN + ")"
 	)

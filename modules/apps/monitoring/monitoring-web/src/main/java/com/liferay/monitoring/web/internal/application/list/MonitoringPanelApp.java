@@ -36,11 +36,6 @@ public class MonitoringPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return MonitoringPortletKeys.MONITORING;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + MonitoringPortletKeys.MONITORING + ")"
 	)

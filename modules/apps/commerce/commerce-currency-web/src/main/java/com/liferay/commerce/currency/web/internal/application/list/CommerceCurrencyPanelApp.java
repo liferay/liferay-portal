@@ -36,11 +36,6 @@ public class CommerceCurrencyPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return CommerceCurrencyPortletKeys.COMMERCE_CURRENCY;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + CommerceCurrencyPortletKeys.COMMERCE_CURRENCY + ")"
 	)

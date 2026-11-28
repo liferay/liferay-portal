@@ -86,11 +86,6 @@ public class ControlPanelWorkflowPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return WorkflowPortletKeys.CONTROL_PANEL_WORKFLOW;
-	}
-
-	@Override
 	public PortletURL getPortletURL(HttpServletRequest httpServletRequest) {
 		return _portal.getControlPanelPortletURL(
 			httpServletRequest, getGroup(httpServletRequest), getPortletId(), 0,

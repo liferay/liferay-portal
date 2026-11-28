@@ -31,11 +31,6 @@ public class SiteSettingsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return ConfigurationAdminPortletKeys.SITE_SETTINGS;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + ConfigurationAdminPortletKeys.SITE_SETTINGS + ")"
 	)

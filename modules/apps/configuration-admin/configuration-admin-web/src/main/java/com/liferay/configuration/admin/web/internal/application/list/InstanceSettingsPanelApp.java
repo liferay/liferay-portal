@@ -35,11 +35,6 @@ public class InstanceSettingsPanelApp extends BaseSettingsPanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return ConfigurationAdminPortletKeys.INSTANCE_SETTINGS;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + ConfigurationAdminPortletKeys.INSTANCE_SETTINGS + ")"
 	)

@@ -36,11 +36,6 @@ public class DDLPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return DDLPortletKeys.DYNAMIC_DATA_LISTS;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

@@ -36,11 +36,6 @@ public class CommerceTermEntryPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return CommerceTermEntryPortletKeys.COMMERCE_TERM_ENTRY;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + CommerceTermEntryPortletKeys.COMMERCE_TERM_ENTRY + ")"
 	)

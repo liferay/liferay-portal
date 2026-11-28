@@ -37,11 +37,6 @@ public class CPDefinitionsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return CPPortletKeys.CP_DEFINITIONS;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + CPPortletKeys.CP_DEFINITIONS + ")"
 	)

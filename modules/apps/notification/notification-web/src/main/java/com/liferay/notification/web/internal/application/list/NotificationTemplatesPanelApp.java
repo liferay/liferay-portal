@@ -40,11 +40,6 @@ public class NotificationTemplatesPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return NotificationPortletKeys.NOTIFICATION_TEMPLATES;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group)
 		throws PortalException {
 

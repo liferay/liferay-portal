@@ -34,11 +34,6 @@ public class MarketplacePaymentMethodsPanelApp extends BasePanelApp {
 	}
 
 	@Override
-	public String getPortletId() {
-		return MarketplacePortletKeys.PAYMENT_METHODS;
-	}
-
-	@Override
 	public boolean isShow(PermissionChecker permissionChecker, Group group) {
 		return false;
 	}

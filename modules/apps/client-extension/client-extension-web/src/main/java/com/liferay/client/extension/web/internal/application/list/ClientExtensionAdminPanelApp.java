@@ -44,11 +44,6 @@ public class ClientExtensionAdminPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return ClientExtensionAdminPortletKeys.CLIENT_EXTENSION_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + ClientExtensionAdminPortletKeys.CLIENT_EXTENSION_ADMIN + ")"
 	)

@@ -36,11 +36,6 @@ public class AMPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return AMPortletKeys.ADAPTIVE_MEDIA;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + AMPortletKeys.ADAPTIVE_MEDIA + ")"
 	)

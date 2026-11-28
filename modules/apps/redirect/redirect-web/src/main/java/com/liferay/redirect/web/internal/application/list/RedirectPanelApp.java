@@ -31,11 +31,6 @@ public class RedirectPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return RedirectPortletKeys.REDIRECT;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + RedirectPortletKeys.REDIRECT + ")"
 	)

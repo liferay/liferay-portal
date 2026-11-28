@@ -71,11 +71,6 @@ public class ServerAdminPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return PortletKeys.SERVER_ADMIN;
-	}
-
 	private static final String[] _TABS1_NAMES = {
 		"resources", "log-levels", "properties", "database-migration",
 		"document-migration", "external-services", "friendly-urls", "script",

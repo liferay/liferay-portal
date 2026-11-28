@@ -37,11 +37,6 @@ public class CommerceCatalogPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return CPPortletKeys.COMMERCE_CATALOGS;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + CPPortletKeys.COMMERCE_CATALOGS + ")"
 	)

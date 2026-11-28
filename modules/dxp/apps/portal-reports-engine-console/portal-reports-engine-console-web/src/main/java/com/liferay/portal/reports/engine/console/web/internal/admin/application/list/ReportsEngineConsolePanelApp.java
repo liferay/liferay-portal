@@ -32,11 +32,6 @@ public class ReportsEngineConsolePanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return ReportsEngineConsolePortletKeys.REPORTS_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + ReportsEngineConsolePortletKeys.REPORTS_ADMIN + ")"
 	)

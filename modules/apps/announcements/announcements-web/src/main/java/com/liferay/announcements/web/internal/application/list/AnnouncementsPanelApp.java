@@ -82,11 +82,6 @@ public class AnnouncementsPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return AnnouncementsPortletKeys.ANNOUNCEMENTS_ADMIN;
-	}
-
 	@Reference
 	private Language _language;
 

@@ -36,11 +36,6 @@ public class OnDemandAdminPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return OnDemandAdminPortletKeys.ON_DEMAND_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + OnDemandAdminPortletKeys.ON_DEMAND_ADMIN + ")"
 	)

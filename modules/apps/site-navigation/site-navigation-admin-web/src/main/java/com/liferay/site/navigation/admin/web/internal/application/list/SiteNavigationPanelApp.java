@@ -36,11 +36,6 @@ public class SiteNavigationPanelApp extends BasePanelApp {
 		return _portlet;
 	}
 
-	@Override
-	public String getPortletId() {
-		return SiteNavigationAdminPortletKeys.SITE_NAVIGATION_ADMIN;
-	}
-
 	@Reference(
 		target = "(jakarta.portlet.name=" + SiteNavigationAdminPortletKeys.SITE_NAVIGATION_ADMIN + ")"
 	)
