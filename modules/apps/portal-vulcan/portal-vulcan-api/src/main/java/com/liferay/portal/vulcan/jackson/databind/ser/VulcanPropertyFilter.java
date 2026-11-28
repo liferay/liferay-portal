@@ -16,6 +16,7 @@ import com.fasterxml.jackson.databind.ser.std.MapProperty;
 
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.CharPool;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -68,6 +69,12 @@ public class VulcanPropertyFilter
 		}
 		else {
 			_restrictFieldNames = restrictFieldNames;
+
+			for (String restrictFieldName : restrictFieldNames) {
+				_restrictFieldNameLastSegments.add(
+					restrictFieldName.substring(
+						restrictFieldName.lastIndexOf(CharPool.PERIOD) + 1));
+			}
 		}
 	}
 
@@ -135,7 +142,15 @@ public class VulcanPropertyFilter
 			JsonGenerator jsonGenerator, PropertyWriter propertyWriter)
 		throws Exception {
 
-		List<String> paths = _toPaths(jsonGenerator, propertyWriter.getName());
+		String name = propertyWriter.getName();
+
+		if (_fieldNames.isEmpty() && (name.indexOf(CharPool.PERIOD) == -1) &&
+			!_restrictFieldNameLastSegments.contains(name)) {
+
+			return _hasUnsafeSupplierValue(propertyWriter);
+		}
+
+		List<String> paths = _toPaths(jsonGenerator, name);
 
 		String firstPath = paths.get(0);
 
@@ -188,6 +203,7 @@ public class VulcanPropertyFilter
 	}
 
 	private final Set<String> _fieldNames;
+	private final Set<String> _restrictFieldNameLastSegments = new HashSet<>();
 	private final Set<String> _restrictFieldNames;
 
 }
