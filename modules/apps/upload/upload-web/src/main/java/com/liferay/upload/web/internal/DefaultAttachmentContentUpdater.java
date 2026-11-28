@@ -55,7 +55,7 @@ public class DefaultAttachmentContentUpdater
 	}
 
 	private boolean _isImgTag(
-		String content, int startIndex, int index, int endIndex) {
+		String content, int endIndex, int index, int startIndex) {
 
 		if ((endIndex == 0) ||
 			(content.lastIndexOf(CharPool.GREATER_THAN, index) > startIndex) ||
@@ -91,7 +91,7 @@ public class DefaultAttachmentContentUpdater
 			int startIndex = content.lastIndexOf(CharPool.LESS_THAN, index);
 			int endIndex = content.indexOf(CharPool.GREATER_THAN, index) + 1;
 
-			if (!_isImgTag(content, startIndex, index, endIndex)) {
+			if (!_isImgTag(content, endIndex, index, startIndex)) {
 				index = content.indexOf(
 					_ATTRIBUTE_DATA_IMAGE_ID_PREFIX, index + 1);
 
