@@ -8,15 +8,18 @@ package com.liferay.design.library.web.internal.resource.type;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.design.library.resource.type.DesignLibraryResourceTypeContributor;
 import com.liferay.design.library.resource.type.DesignLibraryResourceTypeContributorRegistry;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
-import org.osgi.service.component.annotations.ReferencePolicyOption;
+import org.osgi.service.component.annotations.Deactivate;
 
 /**
  * @author Lourdes Fernández Besada
@@ -51,11 +54,19 @@ public class DesignLibraryResourceTypeContributorRegistryImpl
 		return designLibraryResourceTypeContributors;
 	}
 
-	@Reference(
-		cardinality = ReferenceCardinality.MULTIPLE,
-		policyOption = ReferencePolicyOption.GREEDY
-	)
-	private volatile List<DesignLibraryResourceTypeContributor>
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_designLibraryResourceTypeContributors = ServiceTrackerListFactory.open(
+			bundleContext, DesignLibraryResourceTypeContributor.class,
+			Comparator.naturalOrder());
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_designLibraryResourceTypeContributors.close();
+	}
+
+	private ServiceTrackerList<DesignLibraryResourceTypeContributor>
 		_designLibraryResourceTypeContributors;
 
 }

@@ -7,12 +7,15 @@ package com.liferay.design.library.web.internal.resource.type;
 
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.design.library.resource.type.DesignLibraryResourceTypeContributor;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 
 import org.junit.Assert;
@@ -56,6 +59,40 @@ public class DesignLibraryResourceTypeContributorRegistryImplTest {
 		return designLibraryResourceTypeContributor;
 	}
 
+	private ServiceTrackerList<DesignLibraryResourceTypeContributor>
+		_createServiceTrackerList(
+			List<DesignLibraryResourceTypeContributor>
+				designLibraryResourceTypeContributors) {
+
+		return new ServiceTrackerList<DesignLibraryResourceTypeContributor>() {
+
+			@Override
+			public void close() {
+			}
+
+			@Override
+			public Iterator<DesignLibraryResourceTypeContributor> iterator() {
+				return designLibraryResourceTypeContributors.iterator();
+			}
+
+			@Override
+			public int size() {
+				return designLibraryResourceTypeContributors.size();
+			}
+
+			@Override
+			public <E> E[] toArray(E[] array) {
+				return designLibraryResourceTypeContributors.toArray(array);
+			}
+
+			@Override
+			public List<DesignLibraryResourceTypeContributor> toList() {
+				return new ArrayList<>(designLibraryResourceTypeContributors);
+			}
+
+		};
+	}
+
 	private List<DesignLibraryResourceTypeContributor>
 		_getDesignLibraryResourceTypeContributors(
 			DesignLibraryResourceTypeContributor...
@@ -68,7 +105,8 @@ public class DesignLibraryResourceTypeContributorRegistryImplTest {
 		ReflectionTestUtil.setFieldValue(
 			designLibraryResourceTypeContributorRegistryImpl,
 			"_designLibraryResourceTypeContributors",
-			Arrays.asList(designLibraryResourceTypeContributors));
+			_createServiceTrackerList(
+				Arrays.asList(designLibraryResourceTypeContributors)));
 
 		return designLibraryResourceTypeContributorRegistryImpl.
 			getDesignLibraryResourceTypeContributors(
