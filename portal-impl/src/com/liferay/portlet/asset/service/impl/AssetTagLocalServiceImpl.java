@@ -44,6 +44,8 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.persistence.UserPersistence;
+import com.liferay.portal.kernel.service.persistence.impl.TableMapper;
+import com.liferay.portal.kernel.service.persistence.impl.TableMapperFactory;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -59,7 +61,11 @@ import java.io.Serializable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Provides the local service for accessing, adding, checking, deleting,
@@ -294,6 +300,49 @@ public class AssetTagLocalServiceImpl extends AssetTagLocalServiceBaseImpl {
 	@Override
 	public List<AssetTag> getEntryTags(long entryId) {
 		return assetEntryPersistence.getAssetTags(entryId);
+	}
+
+	/**
+	 * Returns the asset tags of the asset entries.
+	 *
+	 * @param  entryIds the primary keys of the asset entries
+	 * @return the asset tags of the asset entries that have asset tags
+	 */
+	@Override
+	public Map<Long, List<AssetTag>> getEntryTags(long[] entryIds) {
+		Map<Long, List<AssetTag>> entryTagsMap = new HashMap<>();
+
+		TableMapper<AssetEntry, AssetTag> tableMapper =
+			TableMapperFactory.getTableMapper(
+				"AssetEntries_AssetTags", "companyId", "entryId", "tagId",
+				assetEntryPersistence, assetTagPersistence);
+
+		Map<Long, long[]> tagIdsMap = tableMapper.getRightPrimaryKeys(entryIds);
+
+		Set<Serializable> tagIds = new HashSet<>();
+
+		for (long[] entryTagIds : tagIdsMap.values()) {
+			for (long tagId : entryTagIds) {
+				tagIds.add(tagId);
+			}
+		}
+
+		Map<Serializable, AssetTag> tags =
+			assetTagPersistence.fetchByPrimaryKeys(tagIds);
+
+		for (Map.Entry<Long, long[]> entry : tagIdsMap.entrySet()) {
+			long[] entryTagIds = entry.getValue();
+
+			if (entryTagIds.length == 0) {
+				continue;
+			}
+
+			entryTagsMap.put(
+				entry.getKey(),
+				TransformUtil.transformToList(entryTagIds, tags::get));
+		}
+
+		return entryTagsMap;
 	}
 
 	/**
