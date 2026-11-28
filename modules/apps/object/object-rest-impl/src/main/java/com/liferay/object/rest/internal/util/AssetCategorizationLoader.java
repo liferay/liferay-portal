@@ -81,7 +81,10 @@ public class AssetCategorizationLoader {
 			return Collections.emptyList();
 		}
 
-		return _assetTagLocalService.getEntryTags(assetEntry.getEntryId());
+		Map<Long, List<AssetTag>> assetTagsMap = _getAssetTagsMap();
+
+		return assetTagsMap.getOrDefault(
+			assetEntry.getEntryId(), Collections.emptyList());
 	}
 
 	public AssetVocabulary getAssetVocabulary(long vocabularyId)
@@ -155,6 +158,16 @@ public class AssetCategorizationLoader {
 		return _assetEntriesMap.get(objectEntryId);
 	}
 
+	private Map<Long, List<AssetTag>> _getAssetTagsMap() {
+		if (_assetTagsMap == null) {
+			_assetTagsMap = _assetTagLocalService.getEntryTags(
+				TransformUtil.transformToLongArray(
+					_assetEntriesMap.values(), AssetEntry::getEntryId));
+		}
+
+		return _assetTagsMap;
+	}
+
 	private Map<Serializable, AssetVocabulary> _getAssetVocabulariesMap() {
 		if ((_assetVocabulariesMap != null) || (_assetCategoriesMap == null)) {
 			return _assetVocabulariesMap;
@@ -202,6 +215,7 @@ public class AssetCategorizationLoader {
 		_assetEntryAssetCategoryRelLocalService;
 	private final AssetEntryLocalService _assetEntryLocalService;
 	private final AssetTagLocalService _assetTagLocalService;
+	private Map<Long, List<AssetTag>> _assetTagsMap;
 	private Map<Serializable, AssetVocabulary> _assetVocabulariesMap;
 	private final AssetVocabularyLocalService _assetVocabularyLocalService;
 	private final long _classNameId;
