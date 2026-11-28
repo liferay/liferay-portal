@@ -1303,8 +1303,6 @@ com/liferay/commerce/internal/configuration/definition/CommerceOrderConfiguratio
 com/liferay/commerce/internal/configuration/definition/CommerceOrderConfigurationPidMapping.getConfigurationPid()Ljava/lang/String;:SAFE
 com/liferay/commerce/internal/configuration/definition/CommerceOrderFieldsConfigurationPidMapping.getConfigurationBeanClass()Ljava/lang/Class;:SAFE
 com/liferay/commerce/internal/configuration/definition/CommerceOrderFieldsConfigurationPidMapping.getConfigurationPid()Ljava/lang/String;:SAFE
-com/liferay/commerce/internal/configuration/definition/CommerceShippingGroupServiceConfigurationPidMapping.getConfigurationBeanClass()Ljava/lang/Class;:SAFE
-com/liferay/commerce/internal/configuration/definition/CommerceShippingGroupServiceConfigurationPidMapping.getConfigurationPid()Ljava/lang/String;:SAFE
 com/liferay/commerce/internal/context/CommerceContextFactoryImpl.create(JJJJJ)Lcom/liferay/commerce/context/CommerceContext;:SAFE
 com/liferay/commerce/internal/context/CommerceContextFactoryImpl.create(Ljavax/servlet/http/HttpServletRequest;)Lcom/liferay/commerce/context/CommerceContext;:SAFE
 com/liferay/commerce/internal/instance/lifecycle/CommerceServicePortalInstanceLifecycleListener.lambda$activate$0([Ljava/lang/String;)Ljava/lang/String;:0
