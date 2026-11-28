@@ -6,7 +6,7 @@ import {BasePageContext} from '../BasePage';
 import {MemoryRouter} from 'react-router-dom';
 import {Project, User} from 'shared/util/records';
 import {Provider} from 'react-redux';
-import {render} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 
 jest.mock('react-router-dom', () => ({
 	...jest.requireActual('react-router-dom'),
@@ -62,5 +62,36 @@ describe('AddWorkspaceForm', () => {
 		);
 
 		expect(getByTestId('friendly-url-input')).toBeDisabled();
+	});
+
+	it('stops asking about unsaved changes while the changes are being saved', async () => {
+		jest.clearAllMocks();
+
+		render(
+			<DefaultComponent
+				editing
+				onSubmit={jest.fn(() => new Promise(() => {}))}
+			/>
+		);
+
+		fireEvent.change(screen.getByLabelText(/^workspace name/i), {
+			target: {value: 'Renamed Workspace'}
+		});
+
+		await waitFor(() =>
+			expect(Liferay.on).toHaveBeenCalledWith(
+				'beforeNavigate',
+				expect.any(Function)
+			)
+		);
+
+		fireEvent.click(screen.getByRole('button', {name: /^save$/i}));
+
+		await waitFor(() =>
+			expect(Liferay.detach).toHaveBeenCalledWith(
+				'beforeNavigate',
+				expect.any(Function)
+			)
+		);
 	});
 });
