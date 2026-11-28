@@ -7,9 +7,10 @@ package com.liferay.portal.vulcan.internal.jaxrs.context.resolver;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.MapperFeature;
-import com.fasterxml.jackson.databind.util.ISO8601DateFormat;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationModule;
+
+import com.liferay.portal.vulcan.jackson.databind.VulcanISO8601DateFormat;
 
 import jakarta.ws.rs.ext.ContextResolver;
 import jakarta.ws.rs.ext.Provider;
@@ -31,7 +32,7 @@ public class XmlMapperContextResolver implements ContextResolver<XmlMapper> {
 			{
 				configure(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY, true);
 				registerModule(new JakartaXmlBindAnnotationModule());
-				setDateFormat(new ISO8601DateFormat());
+				setDateFormat(new VulcanISO8601DateFormat());
 				setDefaultUseWrapper(false);
 				setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
 			}

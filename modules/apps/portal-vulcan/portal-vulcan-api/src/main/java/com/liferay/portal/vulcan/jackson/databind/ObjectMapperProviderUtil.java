@@ -15,7 +15,6 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.ser.impl.SimpleBeanPropertyFilter;
 import com.fasterxml.jackson.databind.ser.impl.SimpleFilterProvider;
-import com.fasterxml.jackson.databind.util.ISO8601DateFormat;
 
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -106,7 +105,7 @@ public class ObjectMapperProviderUtil {
 								new UnsafeSupplierJsonSerializer());
 						}
 					});
-				setDateFormat(new ISO8601DateFormat());
+				setDateFormat(new VulcanISO8601DateFormat());
 				setFilterProvider(
 					new SimpleFilterProvider() {
 						{
