@@ -11,14 +11,16 @@ import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.db.DBType;
 import com.liferay.portal.kernel.model.PortletConstants;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LoggingTimer;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -75,26 +77,18 @@ public class UpgradeResourcePermission extends UpgradeProcess {
 						}
 					}
 
-					String[][] primKeysArray = null;
-
-					if (!primKeys.isEmpty()) {
-						primKeysArray = (String[][])ArrayUtil.split(
-							primKeys.toArray(new String[0]),
-							_getPrimKeysSplitSize(primKeys.size()));
-					}
-
-					_updatePrimKeyIdsByName(name, primKeysArray);
+					_updatePrimKeyIdsByName(name, primKeys);
 				}
 			}
 		}
 	}
 
-	private String _createInClause(String[] primKeys) {
-		StringBundler sb = new StringBundler(primKeys.length + 1);
+	private String _createInClause(Collection<String> primKeys) {
+		StringBundler sb = new StringBundler(primKeys.size() + 1);
 
 		sb.append("in (?");
 
-		for (int i = 1; i < primKeys.length; i++) {
+		for (int i = 1; i < primKeys.size(); i++) {
 			sb.append(", ?");
 		}
 
@@ -111,7 +105,8 @@ public class UpgradeResourcePermission extends UpgradeProcess {
 		return primKeysCount;
 	}
 
-	private void _updatePrimKeyIds(String sql, String name, String[] primKeys)
+	private void _updatePrimKeyIds(
+			String sql, String name, Collection<String> primKeys)
 		throws Exception {
 
 		try (PreparedStatement preparedStatement = connection.prepareStatement(
@@ -119,42 +114,47 @@ public class UpgradeResourcePermission extends UpgradeProcess {
 
 			preparedStatement.setString(1, name);
 
-			for (int i = 0; i < primKeys.length; i++) {
-				String primKey = primKeys[i];
+			int index = 2;
 
-				preparedStatement.setString(i + 2, primKey);
+			for (String primKey : primKeys) {
+				preparedStatement.setString(index++, primKey);
 			}
 
 			preparedStatement.executeUpdate();
 		}
 	}
 
-	private void _updatePrimKeyIdsByName(String name, String[][] primKeysArray)
+	private void _updatePrimKeyIdsByName(String name, List<String> primKeys)
 		throws Exception {
 
-		if (ArrayUtil.isEmpty(primKeysArray)) {
+		if (primKeys.isEmpty()) {
 			_updatePrimKeyIds(
 				"update ResourcePermission set primKeyId = CAST_LONG(" +
 					"primKey) where name = ? and primKey not like '%_LAYOUT_%'",
-				name, new String[0]);
+				name, Collections.emptyList());
 
 			_updatePrimKeyIds(
 				"update ResourcePermission set primKeyId = 0 where name = ? " +
 					"and primKey like '%_LAYOUT_%'",
-				name, new String[0]);
+				name, Collections.emptyList());
 
 			return;
 		}
 
-		for (String[] primKeys : primKeysArray) {
-			String inClause = _createInClause(primKeys);
+		int splitSize = _getPrimKeysSplitSize(primKeys.size());
+
+		for (int i = 0; i < primKeys.size(); i += splitSize) {
+			List<String> primKeysBatch = ListUtil.subList(
+				primKeys, i, i + splitSize);
+
+			String inClause = _createInClause(primKeysBatch);
 
 			_updatePrimKeyIds(
 				StringBundler.concat(
 					"update ResourcePermission set primKeyId = 0 where name = ",
 					"? and (primKey like '%_LAYOUT_%' or primKey ", inClause,
 					")"),
-				name, primKeys);
+				name, primKeysBatch);
 		}
 
 		runSQL(
