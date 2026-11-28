@@ -85,7 +85,7 @@ public class PageBarActionsDisplayContext {
 
 	public String getSettingsURL() throws PortalException {
 		Layout layout = LayoutLocalServiceUtil.fetchLayoutByFriendlyURL(
-			_themeDisplay.getScopeGroupId(), false, "/settings");
+			_themeDisplay.getScopeGroupId(), false, "/data-sources");
 
 		if (layout == null) {
 			return null;
