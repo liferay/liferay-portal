@@ -185,7 +185,9 @@ const AddWorkspaceForm: React.FC<IAddWorkspaceFormProps> = ({
 						setFieldValue,
 					}) => (
 						<Form.Form onSubmit={handleSubmit}>
-							<NavigationWarning when={!!project && dirty} />
+							<NavigationWarning
+								when={!!project && dirty && !isSubmitting}
+							/>
 
 							<Sheet.Header>
 								<Sheet.Subtitle>
