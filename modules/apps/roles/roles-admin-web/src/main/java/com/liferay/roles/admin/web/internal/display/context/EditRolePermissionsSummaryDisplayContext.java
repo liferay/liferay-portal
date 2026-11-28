@@ -37,7 +37,7 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.model.impl.ResourceImpl;
 import com.liferay.portal.security.permission.converter.PermissionConverter;
-import com.liferay.roles.admin.web.internal.group.type.contributor.util.GroupTypeContributorUtil;
+import com.liferay.roles.admin.web.internal.util.GroupTypeUtil;
 import com.liferay.taglib.search.ResultRow;
 
 import jakarta.portlet.PortletURL;
@@ -266,7 +266,7 @@ public class EditRolePermissionsSummaryDisplayContext {
 			if (_roleDisplayContext.isAllowGroupScope()) {
 				groups = GroupLocalServiceUtil.search(
 					_themeDisplay.getCompanyId(),
-					GroupTypeContributorUtil.getClassNameIds(), null, null,
+					GroupTypeUtil.getClassNameIds(), null, null,
 					LinkedHashMapBuilder.<String, Object>put(
 						"rolePermissions",
 						new RolePermissions(
