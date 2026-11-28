@@ -372,7 +372,8 @@ public class BasePersistenceImpl
 			FinderPath finderPath = new FinderPath(
 				FinderPath.encodeDSLQueryCacheName(tableNames), "dslQuery",
 				ArrayUtil.append(
-					sb.getStrings(), _getAliasTypes(select.getExpressions())),
+					ArrayUtil.subset(sb.getStrings(), 0, sb.index()),
+					_getAliasTypes(select.getExpressions())),
 				new String[0], projectionType == ProjectionType.MODELS);
 
 			Object[] arguments = _getArguments(defaultASTNodeListener);

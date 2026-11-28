@@ -36,6 +36,7 @@ import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.model.impl.ContactImpl;
 import com.liferay.portal.model.impl.LayoutImpl;
 import com.liferay.portal.service.persistence.impl.ContactPersistenceImpl;
@@ -89,7 +90,8 @@ public class CTCacheTest {
 
 		FinderPath finderPath = new FinderPath(
 			FinderPath.encodeDSLQueryCacheName(new String[] {"Layout"}),
-			"dslQuery", sb.getStrings(), new String[0], true);
+			"dslQuery", ArrayUtil.subset(sb.getStrings(), 0, sb.index()),
+			new String[0], true);
 
 		BasePersistence<?> basePersistence =
 			_layoutLocalService.getBasePersistence();
@@ -396,7 +398,8 @@ public class CTCacheTest {
 
 		FinderPath finderPath = new FinderPath(
 			FinderPath.encodeDSLQueryCacheName(new String[] {"Contact_"}),
-			"dslQuery", sb.getStrings(), new String[0], true);
+			"dslQuery", ArrayUtil.subset(sb.getStrings(), 0, sb.index()),
+			new String[0], true);
 
 		BasePersistence<?> basePersistence =
 			_contactLocalService.getBasePersistence();
