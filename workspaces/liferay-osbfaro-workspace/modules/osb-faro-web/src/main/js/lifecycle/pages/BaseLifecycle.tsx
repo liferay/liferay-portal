@@ -18,7 +18,7 @@ import LifecyclesPage from 'lifecycle/components/LifecyclesPage';
 import TrailingNinetyDayRange from 'shared/components/TrailingNinetyDayRange';
 import Loading from 'shared/components/Loading';
 import OverviewSection from '../components/OverviewSection';
-import React, {useContext, useEffect, useRef, useState} from 'react';
+import React, {useContext, useRef, useState} from 'react';
 import SegmentDropdown from 'shared/components/SegmentDropdown';
 import {ChannelContext} from 'shared/context/channel';
 import {ClayButtonWithIcon} from '@clayui/button';
@@ -152,7 +152,6 @@ const BaseLifecycle = () => {
 		currentUser,
 		editLifecycleURL,
 		groupId,
-		lifecycleURL,
 		params: {lifecycleId: lifecycleIdParam},
 	} = config;
 	const {selectedChannel} = useContext(ChannelContext);
@@ -191,14 +190,6 @@ const BaseLifecycle = () => {
 		skipRequest: !lifecycleId,
 		variables: {groupId: groupId!, lifecycleId: lifecycleId!},
 	});
-
-	useEffect(() => {
-		if (!lifecycleIdParam && lifecycleId) {
-			window.location.replace(
-				setUriQueryValues({lifecycleId}, lifecycleURL)
-			);
-		}
-	}, [lifecycleId, lifecycleIdParam]);
 
 	const switchButtonRef = useRef<HTMLButtonElement>(null);
 
