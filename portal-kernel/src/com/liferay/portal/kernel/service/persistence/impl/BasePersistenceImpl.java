@@ -1454,6 +1454,80 @@ public class BasePersistenceImpl
 	}
 
 	@SuppressWarnings("unchecked")
+	private void _fetchByPrimaryKeys(
+		CTPersistenceHelper ctPersistenceHelper, EntityCache entityCache,
+		Map<Serializable, T> map,
+		Collection<Serializable> uncachedPrimaryKeys) {
+
+		StringBundler sb = new StringBundler(
+			(2 * uncachedPrimaryKeys.size()) + 5);
+
+		sb.append(getSelectSQL());
+		sb.append(" WHERE ");
+		sb.append(_entityAliasPrefix);
+		sb.append(getPKFieldName());
+		sb.append(" IN (");
+
+		if (_modelPKType == ModelPKType.STRING) {
+			for (int i = 0; i < uncachedPrimaryKeys.size(); i++) {
+				sb.append("?");
+
+				sb.append(",");
+			}
+		}
+		else {
+			for (Serializable primaryKey : uncachedPrimaryKeys) {
+				sb.append((long)primaryKey);
+
+				sb.append(",");
+			}
+		}
+
+		sb.setIndex(sb.index() - 1);
+
+		sb.append(")");
+
+		String sql = sb.toString();
+
+		Session session = null;
+
+		try {
+			session = openSession();
+
+			Query query = session.createQuery(sql);
+
+			if (_modelPKType == ModelPKType.STRING) {
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				for (Serializable primaryKey : uncachedPrimaryKeys) {
+					queryPos.add(primaryKey);
+				}
+			}
+
+			for (T model : (List<T>)query.list()) {
+				map.put(model.getPrimaryKeyObj(), model);
+
+				cacheResult(model);
+
+				uncachedPrimaryKeys.remove(model.getPrimaryKeyObj());
+			}
+
+			if (ctPersistenceHelper == null) {
+				for (Serializable primaryKey : uncachedPrimaryKeys) {
+					entityCache.putResult(
+						_modelImplClass, primaryKey, nullModel);
+				}
+			}
+		}
+		catch (Exception exception) {
+			throw processException(exception);
+		}
+		finally {
+			closeSession(session);
+		}
+	}
+
+	@SuppressWarnings("unchecked")
 	private Map<Serializable, T> _fetchByPrimaryKeys(
 		Set<Serializable> primaryKeys,
 		CTPersistenceHelper ctPersistenceHelper) {
@@ -1553,72 +1627,8 @@ public class BasePersistenceImpl
 			return map;
 		}
 
-		StringBundler sb = new StringBundler(
-			(2 * uncachedPrimaryKeys.size()) + 5);
-
-		sb.append(getSelectSQL());
-		sb.append(" WHERE ");
-		sb.append(_entityAliasPrefix);
-		sb.append(getPKFieldName());
-		sb.append(" IN (");
-
-		if (_modelPKType == ModelPKType.STRING) {
-			for (int i = 0; i < uncachedPrimaryKeys.size(); i++) {
-				sb.append("?");
-
-				sb.append(",");
-			}
-		}
-		else {
-			for (Serializable primaryKey : uncachedPrimaryKeys) {
-				sb.append((long)primaryKey);
-
-				sb.append(",");
-			}
-		}
-
-		sb.setIndex(sb.index() - 1);
-
-		sb.append(")");
-
-		String sql = sb.toString();
-
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			Query query = session.createQuery(sql);
-
-			if (_modelPKType == ModelPKType.STRING) {
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				for (Serializable primaryKey : uncachedPrimaryKeys) {
-					queryPos.add(primaryKey);
-				}
-			}
-
-			for (T model : (List<T>)query.list()) {
-				map.put(model.getPrimaryKeyObj(), model);
-
-				cacheResult(model);
-
-				uncachedPrimaryKeys.remove(model.getPrimaryKeyObj());
-			}
-
-			if (ctPersistenceHelper == null) {
-				for (Serializable primaryKey : uncachedPrimaryKeys) {
-					entityCache.putResult(
-						_modelImplClass, primaryKey, nullModel);
-				}
-			}
-		}
-		catch (Exception exception) {
-			throw processException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
+		_fetchByPrimaryKeys(
+			ctPersistenceHelper, entityCache, map, uncachedPrimaryKeys);
 
 		return map;
 	}
