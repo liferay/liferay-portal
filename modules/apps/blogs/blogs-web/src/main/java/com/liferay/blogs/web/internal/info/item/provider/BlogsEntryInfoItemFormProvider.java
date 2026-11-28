@@ -84,8 +84,7 @@ public class BlogsEntryInfoItemFormProvider
 		).infoFieldSetEntry(
 			BlogsEntryInfoItemFields.authorProfileImageInfoField
 		).labelInfoLocalizedValue(
-			InfoLocalizedValue.localize(
-				"com.liferay.journal.lang", "basic-information")
+			InfoLocalizedValue.localize(getClass(), "basic-information")
 		).name(
 			"basic-information"
 		).build();
