@@ -636,4 +636,4 @@ public interface KBArticleLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-949003460
+// LIFERAY-SERVICE-BUILDER-HASH:620928353
