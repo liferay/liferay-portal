@@ -10,6 +10,7 @@ import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.security.permission.contributor.DepotRolePermission;
 import com.liferay.depot.security.permission.contributor.DepotRolePermissionsContributor;
 import com.liferay.depot.util.DepotRoleUtil;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -97,7 +98,7 @@ public class DepotDesignLibraryRolesUtil {
 
 	public static void setUpResourcePermissions(
 			long companyId,
-			List<DepotRolePermissionsContributor>
+			ServiceTrackerList<DepotRolePermissionsContributor>
 				depotRolePermissionsContributors,
 			ResourcePermissionLocalService resourcePermissionLocalService,
 			RoleLocalService roleLocalService)

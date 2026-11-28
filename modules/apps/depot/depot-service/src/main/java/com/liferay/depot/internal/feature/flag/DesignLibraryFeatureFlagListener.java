@@ -7,6 +7,8 @@ package com.liferay.depot.internal.feature.flag;
 
 import com.liferay.depot.internal.roles.DepotDesignLibraryRolesUtil;
 import com.liferay.depot.security.permission.contributor.DepotRolePermissionsContributor;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -19,13 +21,11 @@ import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 
-import java.util.List;
-
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
-import org.osgi.service.component.annotations.ReferencePolicy;
-import org.osgi.service.component.annotations.ReferencePolicyOption;
 
 /**
  * @author Gabriel Prates
@@ -60,15 +60,21 @@ public class DesignLibraryFeatureFlagListener implements FeatureFlagListener {
 		}
 	}
 
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_depotRolePermissionsContributors = ServiceTrackerListFactory.open(
+			bundleContext, DepotRolePermissionsContributor.class);
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_depotRolePermissionsContributors.close();
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		DesignLibraryFeatureFlagListener.class);
 
-	@Reference(
-		cardinality = ReferenceCardinality.MULTIPLE,
-		policy = ReferencePolicy.DYNAMIC,
-		policyOption = ReferencePolicyOption.GREEDY
-	)
-	private volatile List<DepotRolePermissionsContributor>
+	private ServiceTrackerList<DepotRolePermissionsContributor>
 		_depotRolePermissionsContributors;
 
 	@Reference

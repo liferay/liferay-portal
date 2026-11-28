@@ -10,6 +10,8 @@ import com.liferay.depot.internal.roles.DepotDesignLibraryRolesUtil;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.security.permission.contributor.DepotRolePermissionsContributor;
 import com.liferay.depot.util.DepotRoleUtil;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.portal.instance.lifecycle.BasePortalInstanceLifecycleListener;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -30,11 +32,11 @@ import com.liferay.portal.kernel.service.UserLocalService;
 
 import java.util.List;
 
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
-import org.osgi.service.component.annotations.ReferencePolicy;
-import org.osgi.service.component.annotations.ReferencePolicyOption;
 
 /**
  * @author Cristina González
@@ -118,6 +120,17 @@ public class DepotRolesPortalInstanceLifecycleListener
 		}
 	}
 
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_depotRolePermissionsContributors = ServiceTrackerListFactory.open(
+			bundleContext, DepotRolePermissionsContributor.class);
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_depotRolePermissionsContributors.close();
+	}
+
 	private Role _getOrCreateRole(long companyId, String name)
 		throws PortalException {
 
@@ -149,12 +162,7 @@ public class DepotRolesPortalInstanceLifecycleListener
 	private static final String _ASSET_TAGS_RESOURCE_NAME =
 		"com.liferay.asset.tags";
 
-	@Reference(
-		cardinality = ReferenceCardinality.MULTIPLE,
-		policy = ReferencePolicy.DYNAMIC,
-		policyOption = ReferencePolicyOption.GREEDY
-	)
-	private volatile List<DepotRolePermissionsContributor>
+	private ServiceTrackerList<DepotRolePermissionsContributor>
 		_depotRolePermissionsContributors;
 
 	@Reference
