@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 import java.io.Serializable;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Provides the local service utility for AssetTag. This utility wraps
@@ -518,6 +519,16 @@ public class AssetTagLocalServiceUtil {
 		return getService().getEntryTags(entryId);
 	}
 
+	/**
+	 * Returns the asset tags of the asset entries.
+	 *
+	 * @param entryIds the primary keys of the asset entries
+	 * @return the asset tags of the asset entries that have asset tags
+	 */
+	public static Map<Long, List<AssetTag>> getEntryTags(long[] entryIds) {
+		return getService().getEntryTags(entryIds);
+	}
+
 	public static com.liferay.portal.kernel.dao.orm.ExportActionableDynamicQuery
 		getExportActionableDynamicQuery(
 			com.liferay.exportimport.kernel.lar.PortletDataContext
@@ -840,4 +851,4 @@ public class AssetTagLocalServiceUtil {
 	private static volatile AssetTagLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1272512246
+// LIFERAY-SERVICE-BUILDER-HASH:-841138382
