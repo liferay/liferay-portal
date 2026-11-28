@@ -181,6 +181,7 @@ import com.liferay.portal.dao.jdbc.postgresql.PostgreSQLJDBCUtil;
 import com.liferay.portal.kernel.comment.Comment;
 import com.liferay.portal.kernel.comment.CommentManager;
 import com.liferay.portal.kernel.comment.DiscussionPermission;
+import com.liferay.portal.kernel.dao.db.DBInParametersUtil;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.db.DBType;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
@@ -7418,18 +7419,6 @@ public class ObjectEntryLocalServiceImpl
 				null, null),
 			extensionSelectExpressions);
 
-		Long[] primaryKeys = ListUtil.toArray(
-			objectEntries, ObjectEntry.OBJECT_ENTRY_ID_ACCESSOR);
-
-		Long[][] primaryKeysBatches = {primaryKeys};
-
-		int dbInMaxParameters = DBManagerUtil.getDBInMaxParameters();
-
-		if (primaryKeys.length > dbInMaxParameters) {
-			primaryKeysBatches = (Long[][])ArrayUtil.split(
-				primaryKeys, dbInMaxParameters);
-		}
-
 		DynamicObjectDefinitionLocalizationTable
 			dynamicObjectDefinitionLocalizationTable =
 				DynamicObjectDefinitionLocalizationTableFactory.create(
@@ -7438,37 +7427,40 @@ public class ObjectEntryLocalServiceImpl
 		Map<Long, List<Object[]>> localizedRowsMap = new HashMap<>();
 		Map<Long, Map<String, Serializable>> valuesMap = new HashMap<>();
 
-		for (Long[] primaryKeysBatch : primaryKeysBatches) {
-			List<Object[]> rows = _list(
-				DSLQueryFactoryUtil.select(
-					selectExpressions
-				).from(
-					dynamicObjectDefinitionTable
-				).leftJoinOn(
-					extensionDynamicObjectDefinitionTable,
-					_getExtensionLeftJoinPredicate(
-						dynamicObjectDefinitionTable,
-						extensionDynamicObjectDefinitionTable)
-				).where(
-					primaryKeyColumn.in(primaryKeysBatch)
-				),
-				objectFieldBag, selectExpressions, true);
+		DBInParametersUtil.forEach(
+			ListUtil.toArray(
+				objectEntries, ObjectEntry.OBJECT_ENTRY_ID_ACCESSOR),
+			primaryKeysBatch -> {
+				List<Object[]> rows = _list(
+					DSLQueryFactoryUtil.select(
+						selectExpressions
+					).from(
+						dynamicObjectDefinitionTable
+					).leftJoinOn(
+						extensionDynamicObjectDefinitionTable,
+						_getExtensionLeftJoinPredicate(
+							dynamicObjectDefinitionTable,
+							extensionDynamicObjectDefinitionTable)
+					).where(
+						primaryKeyColumn.in(primaryKeysBatch)
+					),
+					objectFieldBag, selectExpressions, true);
 
-			for (Object[] row : rows) {
-				valuesMap.put(
-					(Long)row[0],
-					_getValues(objectFieldBag, row, selectExpressions));
-			}
+				for (Object[] row : rows) {
+					valuesMap.put(
+						(Long)row[0],
+						_getValues(objectFieldBag, row, selectExpressions));
+				}
 
-			if (dynamicObjectDefinitionLocalizationTable == null) {
-				continue;
-			}
+				if (dynamicObjectDefinitionLocalizationTable == null) {
+					return;
+				}
 
-			localizedRowsMap.putAll(
-				_getLocalizedRowsMap(
-					dynamicObjectDefinitionLocalizationTable, objectFieldBag,
-					primaryKeysBatch));
-		}
+				localizedRowsMap.putAll(
+					_getLocalizedRowsMap(
+						dynamicObjectDefinitionLocalizationTable,
+						objectFieldBag, primaryKeysBatch));
+			});
 
 		for (ObjectEntry objectEntry : objectEntries) {
 			Map<String, Serializable> values = valuesMap.get(
