@@ -9,6 +9,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.cache.PortalCache;
 import com.liferay.portal.kernel.cache.PortalCacheHelperUtil;
 import com.liferay.portal.kernel.cache.PortalCacheManagerNames;
+import com.liferay.portal.kernel.dao.db.DBInParametersUtil;
 import com.liferay.portal.kernel.dao.jdbc.MappingSqlQuery;
 import com.liferay.portal.kernel.dao.jdbc.MappingSqlQueryFactoryUtil;
 import com.liferay.portal.kernel.dao.jdbc.ParamSetter;
@@ -35,7 +36,11 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 import javax.sql.DataSource;
 
@@ -333,6 +338,13 @@ public class TableMapperImpl<L extends BaseModel<L>, R extends BaseModel<R>>
 	}
 
 	@Override
+	public Map<Long, long[]> getLeftPrimaryKeys(long[] rightPrimaryKeys) {
+		return getPrimaryKeys(
+			rightToLeftPortalCache, leftBasePersistence.getDataSource(),
+			getLeftPrimaryKeysInSQL, rightPrimaryKeys);
+	}
+
+	@Override
 	public TableMapper<R, L> getReverseTableMapper() {
 		return reverseTableMapper;
 	}
@@ -352,6 +364,13 @@ public class TableMapperImpl<L extends BaseModel<L>, R extends BaseModel<R>>
 		return getPrimaryKeys(
 			leftToRightPortalCache, getRightPrimaryKeysSqlQuery, leftPrimaryKey,
 			true);
+	}
+
+	@Override
+	public Map<Long, long[]> getRightPrimaryKeys(long[] leftPrimaryKeys) {
+		return getPrimaryKeys(
+			leftToRightPortalCache, leftBasePersistence.getDataSource(),
+			getRightPrimaryKeysInSQL, leftPrimaryKeys);
 	}
 
 	@Override
@@ -475,6 +494,97 @@ public class TableMapperImpl<L extends BaseModel<L>, R extends BaseModel<R>>
 		}
 
 		return ListUtil.subList(slaveBaseModels, start, end);
+	}
+
+	protected static Map<Long, long[]> getPrimaryKeys(
+		DataSource dataSource, String inSQL, Set<Long> masterPrimaryKeys) {
+
+		Map<Long, List<Long>> slavePrimaryKeysMap = new HashMap<>();
+
+		DBInParametersUtil.forEach(
+			masterPrimaryKeys,
+			masterPrimaryKeysBatch -> {
+				StringBundler sb = new StringBundler();
+
+				sb.append(inSQL);
+
+				for (Long masterPrimaryKey : masterPrimaryKeysBatch) {
+					sb.append(masterPrimaryKey);
+					sb.append(", ");
+				}
+
+				sb.setIndex(sb.index() - 1);
+
+				sb.append(")");
+
+				MappingSqlQuery<Map.Entry<Long, Long>> mappingSqlQuery =
+					MappingSqlQueryFactoryUtil.getMappingSqlQuery(
+						dataSource, sb.toString(),
+						resultSet -> Map.entry(
+							resultSet.getLong(1), resultSet.getLong(2)));
+
+				try {
+					for (Map.Entry<Long, Long> entry :
+							mappingSqlQuery.execute()) {
+
+						List<Long> slavePrimaryKeys =
+							slavePrimaryKeysMap.computeIfAbsent(
+								entry.getKey(),
+								masterPrimaryKey -> new ArrayList<>());
+
+						slavePrimaryKeys.add(entry.getValue());
+					}
+				}
+				catch (Exception exception) {
+					throw new SystemException(exception);
+				}
+			});
+
+		Map<Long, long[]> primaryKeysMap = new HashMap<>();
+
+		for (Long masterPrimaryKey : masterPrimaryKeys) {
+			long[] primaryKeys = ArrayUtil.toLongArray(
+				slavePrimaryKeysMap.getOrDefault(
+					masterPrimaryKey, Collections.emptyList()));
+
+			Arrays.sort(primaryKeys);
+
+			primaryKeysMap.put(masterPrimaryKey, primaryKeys);
+		}
+
+		return primaryKeysMap;
+	}
+
+	protected static Map<Long, long[]> getPrimaryKeys(
+		PortalCache<Long, long[]> portalCache, DataSource dataSource,
+		String inSQL, long[] masterPrimaryKeys) {
+
+		Map<Long, long[]> primaryKeysMap = new HashMap<>();
+
+		Set<Long> missedMasterPrimaryKeys = new TreeSet<>();
+
+		for (long masterPrimaryKey : masterPrimaryKeys) {
+			long[] primaryKeys = portalCache.get(masterPrimaryKey);
+
+			if (primaryKeys == null) {
+				missedMasterPrimaryKeys.add(masterPrimaryKey);
+			}
+			else {
+				primaryKeysMap.put(masterPrimaryKey, primaryKeys);
+			}
+		}
+
+		Map<Long, long[]> missedPrimaryKeysMap = getPrimaryKeys(
+			dataSource, inSQL, missedMasterPrimaryKeys);
+
+		for (Map.Entry<Long, long[]> entry : missedPrimaryKeysMap.entrySet()) {
+			PortalCacheHelperUtil.putWithoutReplicator(
+				portalCache, entry.getKey(), entry.getValue());
+
+			primaryKeysMap.put(entry.getKey(), entry.getValue());
+		}
+
+		return primaryKeysMap;
 	}
 
 	protected static long[] getPrimaryKeys(
@@ -607,6 +717,13 @@ public class TableMapperImpl<L extends BaseModel<L>, R extends BaseModel<R>>
 					leftColumnName, " = ?"),
 				RowMapper.PRIMARY_KEY, ParamSetter.BIGINT);
 
+		getLeftPrimaryKeysInSQL = StringBundler.concat(
+			"SELECT ", rightColumnName, ", ", leftColumnName, " FROM ",
+			tableName, " WHERE ", rightColumnName, " IN (");
+		getRightPrimaryKeysInSQL = StringBundler.concat(
+			"SELECT ", leftColumnName, ", ", rightColumnName, " FROM ",
+			tableName, " WHERE ", leftColumnName, " IN (");
+
 		reverseTableMapper = new ReverseTableMapper<>(this);
 	}
 
@@ -616,7 +733,9 @@ public class TableMapperImpl<L extends BaseModel<L>, R extends BaseModel<R>>
 	protected SqlUpdate deleteLeftPrimaryKeyTableMappingsSqlUpdate;
 	protected SqlUpdate deleteRightPrimaryKeyTableMappingsSqlUpdate;
 	protected SqlUpdate deleteTableMappingSqlUpdate;
+	protected String getLeftPrimaryKeysInSQL;
 	protected MappingSqlQuery<Long> getLeftPrimaryKeysSqlQuery;
+	protected String getRightPrimaryKeysInSQL;
 	protected MappingSqlQuery<Long> getRightPrimaryKeysSqlQuery;
 	protected final BasePersistence<L> leftBasePersistence;
 	protected final String leftColumnName;

@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.service.persistence.impl.TableMapper;
 import com.liferay.portal.kernel.util.OrderByComparator;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author Shuyang Zhou
@@ -106,6 +107,11 @@ public class ReverseTableMapper<L extends BaseModel<L>, R extends BaseModel<R>>
 	}
 
 	@Override
+	public Map<Long, long[]> getLeftPrimaryKeys(long[] rightPrimaryKeys) {
+		return _tableMapper.getRightPrimaryKeys(rightPrimaryKeys);
+	}
+
+	@Override
 	public TableMapper<R, L> getReverseTableMapper() {
 		return _tableMapper;
 	}
@@ -122,6 +128,11 @@ public class ReverseTableMapper<L extends BaseModel<L>, R extends BaseModel<R>>
 	@Override
 	public long[] getRightPrimaryKeys(long leftPrimaryKey) {
 		return _tableMapper.getLeftPrimaryKeys(leftPrimaryKey);
+	}
+
+	@Override
+	public Map<Long, long[]> getRightPrimaryKeys(long[] leftPrimaryKeys) {
+		return _tableMapper.getLeftPrimaryKeys(leftPrimaryKeys);
 	}
 
 	@Override

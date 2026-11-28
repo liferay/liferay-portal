@@ -9,6 +9,7 @@ import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.util.OrderByComparator;
 
 import java.util.List;
+import java.util.Map;
 
 import org.osgi.annotation.versioning.ProviderType;
 
@@ -51,6 +52,8 @@ public interface TableMapper<L extends BaseModel<L>, R extends BaseModel<R>> {
 
 	public long[] getLeftPrimaryKeys(long rightPrimaryKey);
 
+	public Map<Long, long[]> getLeftPrimaryKeys(long[] rightPrimaryKeys);
+
 	public TableMapper<R, L> getReverseTableMapper();
 
 	public List<R> getRightBaseModels(
@@ -58,6 +61,8 @@ public interface TableMapper<L extends BaseModel<L>, R extends BaseModel<R>> {
 		OrderByComparator<R> orderByComparator);
 
 	public long[] getRightPrimaryKeys(long leftPrimaryKey);
+
+	public Map<Long, long[]> getRightPrimaryKeys(long[] leftPrimaryKeys);
 
 	public boolean matches(String leftColumnName, String rightColumnName);
 

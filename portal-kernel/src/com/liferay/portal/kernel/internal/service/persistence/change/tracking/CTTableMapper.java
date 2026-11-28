@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.internal.service.persistence.change.tracking;
 
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.dao.db.DB;
@@ -27,11 +28,14 @@ import com.liferay.portal.kernel.service.persistence.BasePersistence;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portal.kernel.util.SetUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import javax.sql.DataSource;
 
@@ -274,6 +278,22 @@ public class CTTableMapper<L extends BaseModel<L>, R extends BaseModel<R>>
 	}
 
 	@Override
+	public Map<Long, long[]> getLeftPrimaryKeys(long[] rightPrimaryKeys) {
+		long ctCollectionId = CTCollectionThreadLocal.getCTCollectionId();
+
+		if (ctCollectionId == 0) {
+			return super.getLeftPrimaryKeys(rightPrimaryKeys);
+		}
+
+		return getPrimaryKeys(
+			leftBasePersistence.getDataSource(),
+			StringUtil.replace(
+				_getCTLeftPrimaryKeysInSQL, CharPool.QUESTION,
+				String.valueOf(ctCollectionId)),
+			SetUtil.fromArray(rightPrimaryKeys));
+	}
+
+	@Override
 	public List<R> getRightBaseModels(
 		long leftPrimaryKey, int start, int end,
 		OrderByComparator<R> orderByComparator) {
@@ -300,6 +320,22 @@ public class CTTableMapper<L extends BaseModel<L>, R extends BaseModel<R>>
 
 		return _getPrimaryKeys(
 			_getCTRightPrimaryKeysSqlQuery, leftPrimaryKey, ctCollectionId);
+	}
+
+	@Override
+	public Map<Long, long[]> getRightPrimaryKeys(long[] leftPrimaryKeys) {
+		long ctCollectionId = CTCollectionThreadLocal.getCTCollectionId();
+
+		if (ctCollectionId == 0) {
+			return super.getRightPrimaryKeys(leftPrimaryKeys);
+		}
+
+		return getPrimaryKeys(
+			leftBasePersistence.getDataSource(),
+			StringUtil.replace(
+				_getCTRightPrimaryKeysInSQL, CharPool.QUESTION,
+				String.valueOf(ctCollectionId)),
+			SetUtil.fromArray(leftPrimaryKeys));
 	}
 
 	@Override
@@ -359,6 +395,15 @@ public class CTTableMapper<L extends BaseModel<L>, R extends BaseModel<R>>
 					leftColumnName, " = ? AND ctCollectionId = 0"),
 				RowMapper.PRIMARY_KEY, ParamSetter.BIGINT);
 
+		getLeftPrimaryKeysInSQL = StringBundler.concat(
+			"SELECT ", rightColumnName, ", ", leftColumnName, " FROM ",
+			tableName, " WHERE ctCollectionId = 0 AND ", rightColumnName,
+			" IN (");
+		getRightPrimaryKeysInSQL = StringBundler.concat(
+			"SELECT ", leftColumnName, ", ", rightColumnName, " FROM ",
+			tableName, " WHERE ctCollectionId = 0 AND ", leftColumnName,
+			" IN (");
+
 		reverseTableMapper = new ReverseTableMapper<>(this);
 
 		_addCTTableMappingSqlUpdate = SqlUpdateFactoryUtil.getSqlUpdate(
@@ -402,6 +447,15 @@ public class CTTableMapper<L extends BaseModel<L>, R extends BaseModel<R>>
 					"ctChangeType = ", db.getTemplateTrue(), "))"),
 				RowMapper.PRIMARY_KEY, ParamSetter.BIGINT, ParamSetter.BIGINT,
 				ParamSetter.BIGINT, ParamSetter.BIGINT);
+		_getCTLeftPrimaryKeysInSQL = StringBundler.concat(
+			"SELECT DISTINCT t1.", rightColumnName, ", t1.", leftColumnName,
+			" FROM ", tableName, " t1 WHERE ((t1.", leftColumnName,
+			" NOT IN (SELECT t2.", leftColumnName, " FROM ", tableName,
+			" t2 WHERE t2.", rightColumnName, " = t1.", rightColumnName,
+			" AND t2.ctCollectionId = ? AND t2.ctChangeType = ",
+			db.getTemplateFalse(), ") AND t1.ctCollectionId = 0) OR ",
+			"(t1.ctCollectionId = ? AND t1.ctChangeType = ",
+			db.getTemplateTrue(), ")) AND t1.", rightColumnName, " IN (");
 		_getCTRightPrimaryKeysSqlQuery =
 			MappingSqlQueryFactoryUtil.getMappingSqlQuery(
 				dataSource,
@@ -415,6 +469,15 @@ public class CTTableMapper<L extends BaseModel<L>, R extends BaseModel<R>>
 					"ctChangeType = ", db.getTemplateTrue(), "))"),
 				RowMapper.PRIMARY_KEY, ParamSetter.BIGINT, ParamSetter.BIGINT,
 				ParamSetter.BIGINT, ParamSetter.BIGINT);
+		_getCTRightPrimaryKeysInSQL = StringBundler.concat(
+			"SELECT DISTINCT t1.", leftColumnName, ", t1.", rightColumnName,
+			" FROM ", tableName, " t1 WHERE ((t1.", rightColumnName,
+			" NOT IN (SELECT t2.", rightColumnName, " FROM ", tableName,
+			" t2 WHERE t2.", leftColumnName, " = t1.", leftColumnName,
+			" AND t2.ctCollectionId = ? AND t2.ctChangeType = ",
+			db.getTemplateFalse(), ") AND t1.ctCollectionId = 0) OR ",
+			"(t1.ctCollectionId = ? AND t1.ctChangeType = ",
+			db.getTemplateTrue(), ")) AND t1.", leftColumnName, " IN (");
 
 		_updateCTTableMappingSqlUpdate = SqlUpdateFactoryUtil.getSqlUpdate(
 			dataSource,
@@ -678,7 +741,9 @@ public class CTTableMapper<L extends BaseModel<L>, R extends BaseModel<R>>
 
 	private SqlUpdate _addCTTableMappingSqlUpdate;
 	private MappingSqlQuery<Integer> _containsCTTableMappingSQL;
+	private String _getCTLeftPrimaryKeysInSQL;
 	private MappingSqlQuery<Long> _getCTLeftPrimaryKeysSqlQuery;
+	private String _getCTRightPrimaryKeysInSQL;
 	private MappingSqlQuery<Long> _getCTRightPrimaryKeysSqlQuery;
 	private SqlUpdate _updateCTTableMappingSqlUpdate;
 
