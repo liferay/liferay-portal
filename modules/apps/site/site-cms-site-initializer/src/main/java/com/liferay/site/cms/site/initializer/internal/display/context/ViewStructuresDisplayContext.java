@@ -13,6 +13,7 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.object.constants.ObjectFolderConstants;
 import com.liferay.object.constants.ObjectPortletKeys;
 import com.liferay.object.model.ObjectDefinition;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -48,7 +49,7 @@ import java.util.Map;
 public class ViewStructuresDisplayContext {
 
 	public ViewStructuresDisplayContext(
-		List<CMSStructureObjectFolderContributor>
+		ServiceTrackerList<CMSStructureObjectFolderContributor>
 			cmsStructureObjectFolderContributors,
 		HttpServletRequest httpServletRequest) {
 
@@ -332,7 +333,7 @@ public class ViewStructuresDisplayContext {
 		return layout.getName(_themeDisplay.getLocale(), true);
 	}
 
-	private final List<CMSStructureObjectFolderContributor>
+	private final ServiceTrackerList<CMSStructureObjectFolderContributor>
 		_cmsStructureObjectFolderContributors;
 	private final HttpServletRequest _httpServletRequest;
 	private final ThemeDisplay _themeDisplay;

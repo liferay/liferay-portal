@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.site.cms.site.initializer.contributor.CMSStructureObjectFolderContributor;
+import com.liferay.site.cms.site.initializer.internal.util.ServiceTrackerListTestUtil;
 
 import java.util.List;
 
@@ -83,7 +84,8 @@ public class StructureBuilderDisplayContextTest {
 
 		StructureBuilderDisplayContext structureBuilderDisplayContext =
 			new StructureBuilderDisplayContext(
-				List.of(_cmsStructureObjectFolderContributor),
+				ServiceTrackerListTestUtil.create(
+					List.of(_cmsStructureObjectFolderContributor)),
 				mockHttpServletRequest, null, _objectDefinitionResourceFactory,
 				null);
 

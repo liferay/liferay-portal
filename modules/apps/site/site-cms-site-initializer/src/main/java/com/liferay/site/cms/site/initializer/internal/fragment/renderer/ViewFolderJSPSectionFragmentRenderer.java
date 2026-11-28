@@ -11,6 +11,8 @@ import com.liferay.document.library.configuration.DLConfiguration;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -22,15 +24,15 @@ import com.liferay.trash.TrashHelper;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.List;
+import java.util.Comparator;
 import java.util.Map;
 
+import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
-import org.osgi.service.component.annotations.ReferencePolicyOption;
 
 /**
  * @author Marco Galluzzi
@@ -48,10 +50,19 @@ public class ViewFolderJSPSectionFragmentRenderer
 	}
 
 	@Activate
-	@Modified
-	protected void activate(Map<String, Object> properties) {
-		_dlConfiguration = ConfigurableUtil.createConfigurable(
-			DLConfiguration.class, properties);
+	protected void activate(
+		BundleContext bundleContext, Map<String, Object> properties) {
+
+		_cmsStructureObjectFolderContributors = ServiceTrackerListFactory.open(
+			bundleContext, CMSStructureObjectFolderContributor.class,
+			Comparator.naturalOrder());
+
+		modified(properties);
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_cmsStructureObjectFolderContributors.close();
 	}
 
 	@Override
@@ -72,11 +83,13 @@ public class ViewFolderJSPSectionFragmentRenderer
 		return "view-folder";
 	}
 
-	@Reference(
-		cardinality = ReferenceCardinality.MULTIPLE,
-		policyOption = ReferencePolicyOption.GREEDY
-	)
-	private volatile List<CMSStructureObjectFolderContributor>
+	@Modified
+	protected void modified(Map<String, Object> properties) {
+		_dlConfiguration = ConfigurableUtil.createConfigurable(
+			DLConfiguration.class, properties);
+	}
+
+	private ServiceTrackerList<CMSStructureObjectFolderContributor>
 		_cmsStructureObjectFolderContributors;
 
 	@Reference

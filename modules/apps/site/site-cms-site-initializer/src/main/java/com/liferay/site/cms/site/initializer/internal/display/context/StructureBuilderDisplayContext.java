@@ -19,6 +19,7 @@ import com.liferay.object.exception.NoSuchObjectDefinitionException;
 import com.liferay.object.field.business.type.ObjectFieldBusinessType;
 import com.liferay.object.field.business.type.ObjectFieldBusinessTypeRegistry;
 import com.liferay.object.service.ObjectRelationshipLocalServiceUtil;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -61,7 +62,7 @@ import java.util.Objects;
 public class StructureBuilderDisplayContext {
 
 	public StructureBuilderDisplayContext(
-		List<CMSStructureObjectFolderContributor>
+		ServiceTrackerList<CMSStructureObjectFolderContributor>
 			cmsStructureObjectFolderContributors,
 		HttpServletRequest httpServletRequest, JSONFactory jsonFactory,
 		ObjectDefinitionResource.Factory objectDefinitionResourceFactory,
@@ -483,7 +484,7 @@ public class StructureBuilderDisplayContext {
 	private static final Log _log = LogFactoryUtil.getLog(
 		StructureBuilderDisplayContext.class);
 
-	private final List<CMSStructureObjectFolderContributor>
+	private final ServiceTrackerList<CMSStructureObjectFolderContributor>
 		_cmsStructureObjectFolderContributors;
 	private final HttpServletRequest _httpServletRequest;
 	private final JSONFactory _jsonFactory;

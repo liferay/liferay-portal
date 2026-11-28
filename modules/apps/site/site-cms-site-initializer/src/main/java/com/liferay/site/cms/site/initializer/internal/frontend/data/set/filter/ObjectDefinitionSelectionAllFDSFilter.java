@@ -8,17 +8,17 @@ package com.liferay.site.cms.site.initializer.internal.frontend.data.set.filter;
 import com.liferay.frontend.data.set.filter.FDSFilter;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
 import com.liferay.object.constants.ObjectFolderConstants;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.site.cms.site.initializer.contributor.CMSStructureObjectFolderContributor;
 import com.liferay.site.cms.site.initializer.internal.constants.CMSSiteInitializerFDSNames;
 
-import java.util.List;
-
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
-import org.osgi.service.component.annotations.ReferencePolicyOption;
+import org.osgi.service.component.annotations.Deactivate;
 
 /**
  * @author Roberto Díaz
@@ -34,6 +34,17 @@ import org.osgi.service.component.annotations.ReferencePolicyOption;
 )
 public class ObjectDefinitionSelectionAllFDSFilter
 	extends BaseObjectDefinitionSelectionFDSFilter {
+
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_cmsStructureObjectFolderContributors = ServiceTrackerListFactory.open(
+			bundleContext, CMSStructureObjectFolderContributor.class);
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_cmsStructureObjectFolderContributors.close();
+	}
 
 	@Override
 	protected String[] getExcludedObjectDefinitionExternalReferenceCodes() {
@@ -52,17 +63,13 @@ public class ObjectDefinitionSelectionAllFDSFilter
 				ObjectFolderConstants.EXTERNAL_REFERENCE_CODE_FILE_TYPES
 			},
 			TransformUtil.transformToArray(
-				_cmsStructureObjectFolderContributors,
+				_cmsStructureObjectFolderContributors.toList(),
 				CMSStructureObjectFolderContributor::
 					getObjectFolderExternalReferenceCode,
 				String.class));
 	}
 
-	@Reference(
-		cardinality = ReferenceCardinality.MULTIPLE,
-		policyOption = ReferencePolicyOption.GREEDY
-	)
-	private volatile List<CMSStructureObjectFolderContributor>
+	private ServiceTrackerList<CMSStructureObjectFolderContributor>
 		_cmsStructureObjectFolderContributors;
 
 }

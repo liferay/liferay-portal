@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.site.cms.site.initializer.contributor.CMSStructureObjectFolderContributor;
+import com.liferay.site.cms.site.initializer.internal.util.ServiceTrackerListTestUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,7 +51,8 @@ public class ObjectDefinitionSelectionAllFDSFilterTest {
 
 		ReflectionTestUtil.setFieldValue(
 			_objectDefinitionSelectionAllFDSFilter,
-			"_cmsStructureObjectFolderContributors", new ArrayList<>());
+			"_cmsStructureObjectFolderContributors",
+			ServiceTrackerListTestUtil.create(new ArrayList<>()));
 		ReflectionTestUtil.setFieldValue(
 			_objectDefinitionSelectionAllFDSFilter, "language", _language);
 		ReflectionTestUtil.setFieldValue(
@@ -111,7 +113,8 @@ public class ObjectDefinitionSelectionAllFDSFilterTest {
 		ReflectionTestUtil.setFieldValue(
 			_objectDefinitionSelectionAllFDSFilter,
 			"_cmsStructureObjectFolderContributors",
-			List.of(cmsStructureObjectFolderContributor));
+			ServiceTrackerListTestUtil.create(
+				List.of(cmsStructureObjectFolderContributor)));
 
 		_objectDefinitionSelectionAllFDSFilter.getSelectionFDSFilterItems(
 			_locale);

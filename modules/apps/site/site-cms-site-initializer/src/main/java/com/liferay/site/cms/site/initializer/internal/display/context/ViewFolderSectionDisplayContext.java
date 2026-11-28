@@ -15,6 +15,7 @@ import com.liferay.object.constants.ObjectFolderConstants;
 import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -55,7 +56,7 @@ import java.util.Objects;
 public class ViewFolderSectionDisplayContext extends BaseSectionDisplayContext {
 
 	public ViewFolderSectionDisplayContext(
-		List<CMSStructureObjectFolderContributor>
+		ServiceTrackerList<CMSStructureObjectFolderContributor>
 			cmsStructureObjectFolderContributors,
 		DepotEntryLocalService depotEntryLocalService,
 		ModelResourcePermission<DepotEntry> depotEntryModelResourcePermission,
@@ -535,7 +536,7 @@ public class ViewFolderSectionDisplayContext extends BaseSectionDisplayContext {
 	private static final Log _log = LogFactoryUtil.getLog(
 		ViewFolderSectionDisplayContext.class);
 
-	private final List<CMSStructureObjectFolderContributor>
+	private final ServiceTrackerList<CMSStructureObjectFolderContributor>
 		_cmsStructureObjectFolderContributors;
 	private final ModelResourcePermission<DepotEntry>
 		_depotEntryModelResourcePermission;

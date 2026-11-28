@@ -8,6 +8,8 @@ package com.liferay.site.cms.site.initializer.internal.frontend.data.set.action;
 import com.liferay.frontend.data.set.FDSEntryItemImportPolicy;
 import com.liferay.frontend.data.set.action.FDSCreationMenu;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.site.cms.site.initializer.contributor.CMSStructureObjectFolderContributor;
 import com.liferay.site.cms.site.initializer.internal.constants.CMSSiteInitializerFDSNames;
 import com.liferay.site.cms.site.initializer.internal.display.context.SectionDisplayContextUtil;
@@ -15,12 +17,10 @@ import com.liferay.site.cms.site.initializer.internal.util.ActionUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.List;
-
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
-import org.osgi.service.component.annotations.ReferencePolicyOption;
+import org.osgi.service.component.annotations.Deactivate;
 
 /**
  * @author Daniel Sanz
@@ -44,11 +44,18 @@ public class ViewAllSectionFDSCreationMenu implements FDSCreationMenu {
 		return FDSEntryItemImportPolicy.GROUP_PROXY;
 	}
 
-	@Reference(
-		cardinality = ReferenceCardinality.MULTIPLE,
-		policyOption = ReferencePolicyOption.GREEDY
-	)
-	private volatile List<CMSStructureObjectFolderContributor>
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_cmsStructureObjectFolderContributors = ServiceTrackerListFactory.open(
+			bundleContext, CMSStructureObjectFolderContributor.class);
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_cmsStructureObjectFolderContributors.close();
+	}
+
+	private ServiceTrackerList<CMSStructureObjectFolderContributor>
 		_cmsStructureObjectFolderContributors;
 
 }

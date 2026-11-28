@@ -7,6 +7,7 @@ package com.liferay.site.cms.site.initializer.internal.display.context;
 
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+import com.liferay.site.cms.site.initializer.internal.util.ServiceTrackerListTestUtil;
 
 import java.util.Collections;
 
@@ -41,6 +42,7 @@ public class ViewStructuresDisplayContextTest {
 
 	private final ViewStructuresDisplayContext _viewStructuresDisplayContext =
 		new ViewStructuresDisplayContext(
-			Collections.emptyList(), new MockHttpServletRequest());
+			ServiceTrackerListTestUtil.create(Collections.emptyList()),
+			new MockHttpServletRequest());
 
 }

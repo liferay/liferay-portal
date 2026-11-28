@@ -106,7 +106,8 @@ public class ActionUtilTest {
 	public void testGetStructureObjectFolderCustomDropdownItems() {
 		List<DropdownItem> dropdownItems =
 			ActionUtil.getStructureObjectFolderCustomDropdownItems(
-				List.of(), _mockHttpServletRequest);
+				ServiceTrackerListTestUtil.create(List.of()),
+				_mockHttpServletRequest);
 
 		Assert.assertTrue(dropdownItems.toString(), dropdownItems.isEmpty());
 
@@ -115,7 +116,8 @@ public class ActionUtilTest {
 				CMSStructureObjectFolderContributor.class);
 
 		dropdownItems = ActionUtil.getStructureObjectFolderCustomDropdownItems(
-			List.of(cmsStructureObjectFolderContributor),
+			ServiceTrackerListTestUtil.create(
+				List.of(cmsStructureObjectFolderContributor)),
 			_mockHttpServletRequest);
 
 		Assert.assertTrue(dropdownItems.toString(), dropdownItems.isEmpty());
@@ -131,7 +133,8 @@ public class ActionUtilTest {
 		);
 
 		dropdownItems = ActionUtil.getStructureObjectFolderCustomDropdownItems(
-			List.of(cmsStructureObjectFolderContributor),
+			ServiceTrackerListTestUtil.create(
+				List.of(cmsStructureObjectFolderContributor)),
 			_mockHttpServletRequest);
 
 		Assert.assertTrue(dropdownItems.toString(), dropdownItems.isEmpty());
@@ -178,7 +181,8 @@ public class ActionUtilTest {
 
 			dropdownItems =
 				ActionUtil.getStructureObjectFolderCustomDropdownItems(
-					List.of(cmsStructureObjectFolderContributor),
+					ServiceTrackerListTestUtil.create(
+						List.of(cmsStructureObjectFolderContributor)),
 					_mockHttpServletRequest);
 
 			Assert.assertEquals(

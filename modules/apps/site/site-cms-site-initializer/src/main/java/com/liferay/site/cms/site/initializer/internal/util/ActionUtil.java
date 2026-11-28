@@ -602,7 +602,7 @@ public class ActionUtil {
 	}
 
 	public static List<DropdownItem> getAllSectionCreationMenuDropdownItems(
-		List<CMSStructureObjectFolderContributor>
+		ServiceTrackerList<CMSStructureObjectFolderContributor>
 			cmsStructureObjectFolderContributors,
 		HttpServletRequest httpServletRequest) {
 
@@ -1203,7 +1203,7 @@ public class ActionUtil {
 
 	public static List<DropdownItem>
 		getStructureObjectFolderCustomDropdownItems(
-			List<CMSStructureObjectFolderContributor>
+			ServiceTrackerList<CMSStructureObjectFolderContributor>
 				cmsStructureObjectFolderContributors,
 			HttpServletRequest httpServletRequest) {
 

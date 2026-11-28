@@ -9,6 +9,8 @@ import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
 import com.liferay.object.admin.rest.resource.v1_0.ObjectDefinitionResource;
 import com.liferay.object.field.business.type.ObjectFieldBusinessTypeRegistry;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
+import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.site.cms.site.initializer.contributor.CMSStructureObjectFolderContributor;
@@ -18,13 +20,14 @@ import com.liferay.taglib.ui.SuccessTag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.util.List;
+import java.util.Comparator;
 import java.util.Map;
 
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
-import org.osgi.service.component.annotations.ReferencePolicyOption;
 
 /**
  * @author Sandro Chinea
@@ -66,6 +69,18 @@ public class StructureBuilderComponentSectionFragmentRenderer
 		}
 	}
 
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_cmsStructureObjectFolderContributors = ServiceTrackerListFactory.open(
+			bundleContext, CMSStructureObjectFolderContributor.class,
+			Comparator.naturalOrder());
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_cmsStructureObjectFolderContributors.close();
+	}
+
 	@Override
 	protected String getComponentName() {
 		return "StructureBuilder";
@@ -86,11 +101,7 @@ public class StructureBuilderComponentSectionFragmentRenderer
 		return structureBuilderDisplayContext.getProps();
 	}
 
-	@Reference(
-		cardinality = ReferenceCardinality.MULTIPLE,
-		policyOption = ReferencePolicyOption.GREEDY
-	)
-	private volatile List<CMSStructureObjectFolderContributor>
+	private ServiceTrackerList<CMSStructureObjectFolderContributor>
 		_cmsStructureObjectFolderContributors;
 
 	@Reference
