@@ -314,6 +314,7 @@ JavaModuleUniqueVerifyProcessCheck | [Bug Prevention](bug_prevention_checks.md#b
 JavaNewProblemInstantiationParametersCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Finds cases where `new Problem` can be simplified. |
 [JavaOSGiReferenceCheck](check/java_osgi_reference_check.md#javaosgireferencecheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Performs several checks on classes with `@Component` annotation. |
 [JavaPackagePathCheck](check/java_package_path_check.md#javapackagepathcheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Checks that the package name matches the file location. |
+[JavaPanelAppPortletIdCheck](check/java_panel_app_portlet_id_check.md#javapanelappportletidcheck) | [Miscellaneous](miscellaneous_checks.md#miscellaneous-checks) | .java | Removes `getPortletId` overrides of panel apps that return the name of the portlet that `getPortlet` returns. |
 [JavaProcessCallableCheck](check/java_process_callable_check.md#javaprocesscallablecheck) | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Checks that a class implementing `ProcessCallable` assigns a `serialVersionUID`. |
 JavaProviderTypeAnnotationCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Performs several checks on classes with `@ProviderType` annotation. |
 JavaRedundantConstructorCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Finds unnecessary empty constructor. |
