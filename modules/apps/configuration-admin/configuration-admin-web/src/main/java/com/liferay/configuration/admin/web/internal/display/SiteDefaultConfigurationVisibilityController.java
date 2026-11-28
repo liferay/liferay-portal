@@ -27,7 +27,6 @@ import org.osgi.service.component.annotations.Component;
 		"configuration.pid=com.liferay.journal.configuration.JournalGroupServiceConfiguration",
 		"configuration.pid=com.liferay.knowledge.base.configuration.KBGroupServiceConfiguration",
 		"configuration.pid=com.liferay.sharing.internal.configuration.SharingGroupConfiguration",
-		"configuration.pid=com.liferay.social.activity.configuration.SocialActivityGroupServiceConfiguration",
 		"configuration.pid=com.liferay.wiki.configuration.WikiGroupServiceConfiguration"
 	},
 	service = ConfigurationVisibilityController.class
