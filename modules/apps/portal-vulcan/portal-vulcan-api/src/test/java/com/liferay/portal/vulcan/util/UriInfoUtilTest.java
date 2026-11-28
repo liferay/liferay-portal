@@ -15,12 +15,20 @@ import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import jakarta.servlet.http.HttpServletRequest;
+
+import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.UriBuilder;
 import jakarta.ws.rs.core.UriInfo;
 
 import java.net.URI;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 import org.apache.cxf.jaxrs.impl.UriBuilderImpl;
+import org.apache.cxf.jaxrs.impl.UriInfoImpl;
+import org.apache.cxf.message.Message;
+import org.apache.cxf.message.MessageImpl;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -248,6 +256,37 @@ public class UriInfoUtilTest {
 			_uriBuilder.build());
 	}
 
+	@Test
+	public void testGetVulcanUriInfoGetQueryParameters() {
+		AtomicInteger count = new AtomicInteger();
+
+		UriInfo uriInfo = _getUriInfo(count);
+
+		_assertQueryParameters(
+			count,
+			UriInfoUtil.getVulcanUriInfo((HttpServletRequest)null, uriInfo));
+
+		count.set(0);
+
+		_assertQueryParameters(
+			count,
+			UriInfoUtil.getVulcanUriInfo(
+				RandomTestUtil.randomString(), uriInfo));
+	}
+
+	private void _assertQueryParameters(AtomicInteger count, UriInfo uriInfo) {
+		MultivaluedMap<String, String> queryParameters =
+			uriInfo.getQueryParameters();
+
+		Assert.assertEquals("id,name", queryParameters.getFirst("fields"));
+		Assert.assertEquals(
+			"actions", queryParameters.getFirst("restrictFields"));
+
+		Assert.assertSame(queryParameters, uriInfo.getQueryParameters());
+
+		Assert.assertEquals(1, count.get());
+	}
+
 	private void _assertUriBuilder(
 			int buildTimes, String path, int replacePathTimes, int schemeTimes,
 			UriBuilder uriBuilder, UriInfo uriInfo, String uriString)
@@ -278,6 +317,26 @@ public class UriInfoUtilTest {
 		Assert.assertEquals(new URI(uriString), uriBuilder.build());
 
 		Mockito.clearInvocations(uriBuilder, uriInfo);
+	}
+
+	private UriInfo _getUriInfo(AtomicInteger count) {
+		Message message = new MessageImpl();
+
+		message.put(
+			Message.QUERY_STRING, "fields=id%2Cname&restrictFields=actions");
+
+		return new UriInfoImpl(message) {
+
+			@Override
+			public MultivaluedMap<String, String> getQueryParameters(
+				boolean decode) {
+
+				count.incrementAndGet();
+
+				return super.getQueryParameters(decode);
+			}
+
+		};
 	}
 
 	private void _setPathContext(String path, String pathContext) {
