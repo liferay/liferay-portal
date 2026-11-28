@@ -7,6 +7,7 @@ package com.liferay.portal.vulcan.internal.configuration.util;
 
 import com.liferay.configuration.admin.util.ConfigurationFilterStringUtil;
 import com.liferay.configuration.admin.util.ConfigurationPidUtil;
+import com.liferay.petra.string.StringUtil;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -123,7 +124,7 @@ public class ConfigurationUtil {
 			properties.get("excludedOperationIds"));
 
 		return Collections.unmodifiableSet(
-			SetUtil.fromArray(excludedOperationIds.split(",")));
+			SetUtil.fromList(StringUtil.split(excludedOperationIds)));
 	}
 
 	private static Set<String> _getExcludedOperationIds(

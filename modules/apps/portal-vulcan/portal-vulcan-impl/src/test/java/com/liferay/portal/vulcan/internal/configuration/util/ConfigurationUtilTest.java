@@ -5,6 +5,7 @@
 
 package com.liferay.portal.vulcan.internal.configuration.util;
 
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
@@ -49,6 +50,12 @@ public class ConfigurationUtilTest {
 		Assert.assertEquals(
 			Collections.singleton("getSystem"),
 			_getExcludedOperationIds(systemConfiguration));
+
+		Assert.assertEquals(
+			Collections.emptySet(),
+			_getExcludedOperationIds(
+				_createConfiguration(
+					StringPool.BLANK, VulcanConfiguration.class)));
 
 		long companyId = RandomTestUtil.randomLong();
 		String path = RandomTestUtil.randomString();
