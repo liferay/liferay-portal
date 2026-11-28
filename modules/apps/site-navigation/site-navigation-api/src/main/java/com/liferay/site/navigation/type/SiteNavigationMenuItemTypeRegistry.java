@@ -22,6 +22,4 @@ public interface SiteNavigationMenuItemTypeRegistry {
 
 	public List<SiteNavigationMenuItemType> getSiteNavigationMenuItemTypes();
 
-	public String[] getTypes();
-
 }

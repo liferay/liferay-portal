@@ -13,7 +13,6 @@ import com.liferay.site.navigation.type.SiteNavigationMenuItemTypeRegistry;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -44,13 +43,6 @@ public class SiteNavigationMenuItemTypeRegistryImpl
 	@Override
 	public List<SiteNavigationMenuItemType> getSiteNavigationMenuItemTypes() {
 		return new ArrayList<>(_serviceTrackerMap.values());
-	}
-
-	@Override
-	public String[] getTypes() {
-		Set<String> types = _serviceTrackerMap.keySet();
-
-		return types.toArray(new String[0]);
 	}
 
 	@Activate

@@ -47,13 +47,6 @@ public class SiteNavigationMenuItemTypeRegistryUtil {
 			getSiteNavigationMenuItemTypes();
 	}
 
-	public static String[] getTypes() {
-		SiteNavigationMenuItemTypeRegistry siteNavigationMenuItemTypeRegistry =
-			_siteNavigationMenuItemTypeRegistrySnapshot.get();
-
-		return siteNavigationMenuItemTypeRegistry.getTypes();
-	}
-
 	private static final Snapshot<SiteNavigationMenuItemTypeRegistry>
 		_siteNavigationMenuItemTypeRegistrySnapshot = new Snapshot<>(
 			SiteNavigationMenuItemTypeRegistryUtil.class,
