@@ -1,0 +1,229 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.cdn.internal.layout;
+
+import com.liferay.cdn.configuration.CDNConfiguration;
+import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderTestUtil;
+import com.liferay.cdn.provider.CDNProvider;
+import com.liferay.cdn.provider.CDNProviderRegistry;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
+import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.servlet.HttpMethods;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.test.rule.LiferayUnitTestRule;
+
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.ClassRule;
+import org.junit.Rule;
+import org.junit.Test;
+
+import org.mockito.Mockito;
+
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+
+/**
+ * @author Gianmarco Brunialti Masera
+ */
+public class CDNLayoutResponseHeaderContributorTest {
+
+	@ClassRule
+	@Rule
+	public static final LiferayUnitTestRule liferayUnitTestRule =
+		LiferayUnitTestRule.INSTANCE;
+
+	@Before
+	public void setUp() throws Exception {
+		Mockito.when(
+			_cdnConfiguration.namespace()
+		).thenReturn(
+			_NAMESPACE
+		);
+
+		Mockito.when(
+			_cdnConfiguration.emitCacheTags()
+		).thenReturn(
+			true
+		);
+
+		Mockito.when(
+			_cdnProvider.getCacheTagHeaderName()
+		).thenReturn(
+			_CACHE_TAG_HEADER_NAME
+		);
+
+		Mockito.when(
+			_cdnProvider.getCacheTagHeaderSeparator()
+		).thenReturn(
+			" "
+		);
+
+		Mockito.when(
+			_cdnProviderRegistry.fetchCDNProvider(_COMPANY_ID)
+		).thenReturn(
+			_cdnProvider
+		);
+
+		Mockito.when(
+			_configurationProvider.getCompanyConfiguration(
+				CDNConfiguration.class, _COMPANY_ID)
+		).thenReturn(
+			_cdnConfiguration
+		);
+
+		Mockito.when(
+			_layout.getCompanyId()
+		).thenReturn(
+			_COMPANY_ID
+		);
+
+		Mockito.when(
+			_layout.getGroupId()
+		).thenReturn(
+			_GROUP_ID
+		);
+
+		Mockito.when(
+			_layout.getPlid()
+		).thenReturn(
+			_PLID
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			_cdnLayoutResponseHeaderContributor, "_infoItemServiceRegistry",
+			CDNCacheTagBuilderTestUtil.mockInfoItemServiceRegistry());
+		ReflectionTestUtil.setFieldValue(
+			_cdnLayoutResponseHeaderContributor,
+			"_infoSearchClassMapperRegistry",
+			CDNCacheTagBuilderTestUtil.mockInfoSearchClassMapperRegistry());
+		ReflectionTestUtil.setFieldValue(
+			_cdnLayoutResponseHeaderContributor, "_cdnProviderRegistry",
+			_cdnProviderRegistry);
+		ReflectionTestUtil.setFieldValue(
+			_cdnLayoutResponseHeaderContributor, "_configurationProvider",
+			_configurationProvider);
+	}
+
+	@Test
+	@TestInfo("LPD-115489")
+	public void testContribute() throws Exception {
+		String cacheTags = StringBundler.concat(
+			_NAMESPACE, "company", _COMPANY_ID, " ", _NAMESPACE, "group",
+			_GROUP_ID, " ", _NAMESPACE, "layout", _PLID);
+
+		Assert.assertEquals(cacheTags, _contribute(HttpMethods.GET, false));
+
+		long masterLayoutPlid = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_layout.getMasterLayoutPlid()
+		).thenReturn(
+			masterLayoutPlid
+		);
+
+		Assert.assertEquals(
+			StringBundler.concat(
+				cacheTags, " ", _NAMESPACE, "layout", masterLayoutPlid),
+			_contribute(HttpMethods.GET, false));
+
+		Assert.assertNull(_contribute(HttpMethods.GET, true));
+		Assert.assertNull(_contribute(HttpMethods.POST, false));
+
+		Mockito.when(
+			_cdnConfiguration.emitCacheTags()
+		).thenReturn(
+			false
+		);
+
+		Assert.assertNull(_contribute(HttpMethods.GET, false));
+
+		Mockito.when(
+			_cdnProviderRegistry.fetchCDNProvider(_COMPANY_ID)
+		).thenReturn(
+			null
+		);
+
+		Assert.assertNull(_contribute(HttpMethods.GET, false));
+	}
+
+	@Test
+	@TestInfo("LPD-115489")
+	public void testContributeWithPrivateOrDraftLayout() throws Exception {
+		Mockito.when(
+			_layout.isPrivateLayout()
+		).thenReturn(
+			true
+		);
+
+		Assert.assertNull(_contribute(HttpMethods.GET, false));
+
+		Mockito.when(
+			_layout.isDraftLayout()
+		).thenReturn(
+			true
+		);
+
+		Mockito.when(
+			_layout.isPrivateLayout()
+		).thenReturn(
+			false
+		);
+
+		Assert.assertNull(_contribute(HttpMethods.GET, false));
+	}
+
+	private String _contribute(String method, boolean signedIn)
+		throws Exception {
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest(method, RandomTestUtil.randomString());
+
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		themeDisplay.setSignedIn(signedIn);
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		MockHttpServletResponse mockHttpServletResponse =
+			new MockHttpServletResponse();
+
+		_cdnLayoutResponseHeaderContributor.contribute(
+			mockHttpServletRequest, mockHttpServletResponse, _layout);
+
+		return mockHttpServletResponse.getHeader(_CACHE_TAG_HEADER_NAME);
+	}
+
+	private static final String _CACHE_TAG_HEADER_NAME =
+		RandomTestUtil.randomString();
+
+	private static final long _COMPANY_ID = RandomTestUtil.randomLong();
+
+	private static final long _GROUP_ID = RandomTestUtil.randomLong();
+
+	private static final String _NAMESPACE = RandomTestUtil.randomString();
+
+	private static final long _PLID = RandomTestUtil.randomLong();
+
+	private final CDNConfiguration _cdnConfiguration = Mockito.mock(
+		CDNConfiguration.class);
+	private final CDNLayoutResponseHeaderContributor
+		_cdnLayoutResponseHeaderContributor =
+			new CDNLayoutResponseHeaderContributor();
+	private final CDNProvider _cdnProvider = Mockito.mock(CDNProvider.class);
+	private final CDNProviderRegistry _cdnProviderRegistry = Mockito.mock(
+		CDNProviderRegistry.class);
+	private final ConfigurationProvider _configurationProvider = Mockito.mock(
+		ConfigurationProvider.class);
+	private final Layout _layout = Mockito.mock(Layout.class);
+
+}

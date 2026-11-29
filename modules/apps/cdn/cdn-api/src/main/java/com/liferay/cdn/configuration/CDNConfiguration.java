@@ -34,6 +34,12 @@ public interface CDNConfiguration {
 	)
 	public long coalesceWindow();
 
+	@Meta.AD(
+		deflt = "false", description = "cdn-emit-cache-tags-help",
+		name = "emit-cache-tags", required = false
+	)
+	public boolean emitCacheTags();
+
 	@Meta.AD(deflt = "false", name = "enabled", required = false)
 	public boolean enabled();
 
