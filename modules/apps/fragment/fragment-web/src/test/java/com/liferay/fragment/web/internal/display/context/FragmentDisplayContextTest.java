@@ -132,12 +132,13 @@ public class FragmentDisplayContextTest {
 		FragmentCollection fragmentCollection = Mockito.mock(
 			FragmentCollection.class);
 
-		String fragmentSetExternalReferenceCode = RandomTestUtil.randomString();
+		String fragmentCollectionExternalReferenceCode =
+			RandomTestUtil.randomString();
 
 		Mockito.when(
 			fragmentCollection.getExternalReferenceCode()
 		).thenReturn(
-			fragmentSetExternalReferenceCode
+			fragmentCollectionExternalReferenceCode
 		);
 
 		long groupId = RandomTestUtil.randomLong();
@@ -158,12 +159,12 @@ public class FragmentDisplayContextTest {
 
 		Group group = Mockito.mock(Group.class);
 
-		String siteExternalReferenceCode = RandomTestUtil.randomString();
+		String groupExternalReferenceCode = RandomTestUtil.randomString();
 
 		Mockito.when(
 			group.getExternalReferenceCode()
 		).thenReturn(
-			siteExternalReferenceCode
+			groupExternalReferenceCode
 		);
 
 		long fragmentCollectionId = RandomTestUtil.randomLong();
@@ -174,12 +175,12 @@ public class FragmentDisplayContextTest {
 			String.valueOf(fragmentCollectionId)
 		);
 
-		String fragmentPortletNamespace = RandomTestUtil.randomString();
+		String namespace = RandomTestUtil.randomString();
 
 		Mockito.when(
 			_renderResponse.getNamespace()
 		).thenReturn(
-			fragmentPortletNamespace
+			namespace
 		);
 
 		Mockito.when(
@@ -218,13 +219,12 @@ public class FragmentDisplayContextTest {
 				configurationJSONSchemaJSON,
 				aiAssistantProps.get("configurationSchema"));
 			Assert.assertEquals(
-				fragmentPortletNamespace,
-				aiAssistantProps.get("fragmentPortletNamespace"));
+				namespace, aiAssistantProps.get("fragmentPortletNamespace"));
 			Assert.assertEquals(
-				fragmentSetExternalReferenceCode,
+				fragmentCollectionExternalReferenceCode,
 				aiAssistantProps.get("fragmentSetExternalReferenceCode"));
 			Assert.assertEquals(
-				siteExternalReferenceCode,
+				groupExternalReferenceCode,
 				aiAssistantProps.get("siteExternalReferenceCode"));
 		}
 	}
