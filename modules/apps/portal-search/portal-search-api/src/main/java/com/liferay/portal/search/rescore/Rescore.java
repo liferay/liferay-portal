@@ -32,13 +32,12 @@ public class Rescore {
 		return _windowSize;
 	}
 
-	public static class Builder implements RescoreBuilder {
+	public static class Builder {
 
 		public Builder(Query query) {
 			_query = query;
 		}
 
-		@Override
 		public Rescore build() {
 			return new Rescore(this);
 		}
@@ -48,36 +47,31 @@ public class Rescore {
 		 *             RescoreBuilderFactory#builder(Query)}
 		 */
 		@Deprecated
-		@Override
-		public RescoreBuilder query(Query query) {
+		public Builder query(Query query) {
 			_query = query;
 
 			return this;
 		}
 
-		@Override
-		public RescoreBuilder queryWeight(Float queryWeight) {
+		public Builder queryWeight(Float queryWeight) {
 			_queryWeight = queryWeight;
 
 			return this;
 		}
 
-		@Override
-		public RescoreBuilder rescoreQueryWeight(Float rescoreQueryWeight) {
+		public Builder rescoreQueryWeight(Float rescoreQueryWeight) {
 			_rescoreQueryWeight = rescoreQueryWeight;
 
 			return this;
 		}
 
-		@Override
-		public RescoreBuilder scoreMode(ScoreMode scoreMode) {
+		public Builder scoreMode(ScoreMode scoreMode) {
 			_scoreMode = scoreMode;
 
 			return this;
 		}
 
-		@Override
-		public RescoreBuilder windowSize(Integer windowSize) {
+		public Builder windowSize(Integer windowSize) {
 			_windowSize = windowSize;
 
 			return this;

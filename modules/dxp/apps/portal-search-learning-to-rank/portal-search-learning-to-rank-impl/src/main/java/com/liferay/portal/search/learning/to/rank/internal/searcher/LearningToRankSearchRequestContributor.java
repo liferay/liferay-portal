@@ -11,7 +11,6 @@ import com.liferay.portal.search.learning.to.rank.configuration.LearningToRankCo
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.query.Query;
 import com.liferay.portal.search.rescore.Rescore;
-import com.liferay.portal.search.rescore.RescoreBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
@@ -65,9 +64,6 @@ public class LearningToRankSearchRequestContributor
 	}
 
 	@Reference
-	protected RescoreBuilderFactory rescoreBuilderFactory;
-
-	@Reference
 	protected SearchRequestBuilderFactory searchRequestBuilderFactory;
 
 	private Query _getRescoreQuery(String model, String keywords) {
@@ -84,7 +80,7 @@ public class LearningToRankSearchRequestContributor
 
 	private List<Rescore> _getRescores(SearchRequest searchRequest) {
 		return Arrays.asList(
-			rescoreBuilderFactory.builder(
+			new Rescore.Builder(
 				_getRescoreQuery(_model, searchRequest.getQueryString())
 			).windowSize(
 				1000

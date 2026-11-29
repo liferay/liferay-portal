@@ -31,7 +31,6 @@ import com.liferay.portal.search.collapse.Collapse;
 import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.rescore.Rescore;
-import com.liferay.portal.search.rescore.RescoreBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchResponse;
@@ -460,7 +459,7 @@ public class SearchRequestBuilderTest {
 	}
 
 	private Rescore _buildRescore(String fieldName, String value) {
-		return _rescoreBuilderFactory.builder(
+		return new Rescore.Builder(
 			QueriesUtil.match(fieldName, value)
 		).windowSize(
 			100
@@ -492,9 +491,6 @@ public class SearchRequestBuilderTest {
 
 	@Inject
 	private Portal _portal;
-
-	@Inject
-	private RescoreBuilderFactory _rescoreBuilderFactory;
 
 	@Inject
 	private SearchEngine _searchEngine;

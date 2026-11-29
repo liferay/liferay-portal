@@ -13,8 +13,6 @@ import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.filter.ComplexQueryPartBuilder;
 import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.rescore.Rescore.ScoreMode;
-import com.liferay.portal.search.rescore.RescoreBuilder;
-import com.liferay.portal.search.rescore.RescoreBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.search.experiences.blueprint.exception.InvalidQueryEntryException;
 import com.liferay.search.experiences.internal.blueprint.condition.SXPConditionEvaluator;
@@ -41,12 +39,10 @@ public class QuerySXPSearchRequestBodyContributor
 
 	public QuerySXPSearchRequestBodyContributor(
 		ComplexQueryPartBuilderFactory complexQueryPartBuilderFactory,
-		QueryConverter queryConverter,
-		RescoreBuilderFactory rescoreBuilderFactory) {
+		QueryConverter queryConverter) {
 
 		_complexQueryPartBuilderFactory = complexQueryPartBuilderFactory;
 		_queryConverter = queryConverter;
-		_rescoreBuilderFactory = rescoreBuilderFactory;
 	}
 
 	@Override
@@ -217,16 +213,17 @@ public class QuerySXPSearchRequestBodyContributor
 	private com.liferay.portal.search.rescore.Rescore _toRescore(
 		Rescore rescore) {
 
-		RescoreBuilder rescoreBuilder = _rescoreBuilderFactory.builder(
-			_queryConverter.toQuery((JSONObject)rescore.getQuery()));
+		com.liferay.portal.search.rescore.Rescore.Builder builder =
+			new com.liferay.portal.search.rescore.Rescore.Builder(
+				_queryConverter.toQuery((JSONObject)rescore.getQuery()));
 
 		if (rescore.getScoreMode() != null) {
-			rescoreBuilder.scoreMode(
+			builder.scoreMode(
 				ScoreMode.valueOf(
 					StringUtil.toUpperCase(rescore.getScoreMode())));
 		}
 
-		return rescoreBuilder.queryWeight(
+		return builder.queryWeight(
 			GetterUtil.getFloat(rescore.getQueryWeight())
 		).rescoreQueryWeight(
 			GetterUtil.getFloat(rescore.getRescoreQueryWeight())
@@ -238,6 +235,5 @@ public class QuerySXPSearchRequestBodyContributor
 	private final ComplexQueryPartBuilderFactory
 		_complexQueryPartBuilderFactory;
 	private final QueryConverter _queryConverter;
-	private final RescoreBuilderFactory _rescoreBuilderFactory;
 
 }

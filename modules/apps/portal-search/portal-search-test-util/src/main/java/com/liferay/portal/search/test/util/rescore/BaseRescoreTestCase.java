@@ -131,7 +131,7 @@ public abstract class BaseRescoreTestCase extends BaseIndexingTestCase {
 	}
 
 	protected Rescore buildRescore(String fieldName, String value) {
-		return rescoreBuilderFactory.builder(
+		return new Rescore.Builder(
 			QueriesUtil.match(fieldName, value)
 		).windowSize(
 			100

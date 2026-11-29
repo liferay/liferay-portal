@@ -22,7 +22,6 @@ import com.liferay.portal.search.aggregation.Aggregations;
 import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.highlight.FieldConfigBuilderFactory;
 import com.liferay.portal.search.highlight.HighlightBuilderFactory;
-import com.liferay.portal.search.rescore.RescoreBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.significance.SignificanceHeuristics;
 import com.liferay.portal.search.sort.Sorts;
@@ -124,8 +123,7 @@ public class SXPBlueprintSearchRequestEnhancerImpl
 				_complexQueryPartBuilderFactory),
 			new HighlightSXPSearchRequestBodyContributor(highlightConverter),
 			new QuerySXPSearchRequestBodyContributor(
-				_complexQueryPartBuilderFactory, queryConverter,
-				_rescoreBuilderFactory),
+				_complexQueryPartBuilderFactory, queryConverter),
 			new SuggestSXPSearchRequestBodyContributor(),
 			new SortSXPSearchRequestBodyContributor(sortConverter));
 	}
@@ -535,9 +533,6 @@ public class SXPBlueprintSearchRequestEnhancerImpl
 
 	@Reference
 	private JSONFactory _jsonFactory;
-
-	@Reference
-	private RescoreBuilderFactory _rescoreBuilderFactory;
 
 	@Reference
 	private SignificanceHeuristics _significanceHeuristics;
