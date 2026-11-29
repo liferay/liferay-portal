@@ -14,10 +14,10 @@ import com.liferay.asset.test.util.AssetTestUtil;
 import com.liferay.bulk.selection.BulkSelection;
 import com.liferay.bulk.selection.BulkSelectionAction;
 import com.liferay.bulk.selection.BulkSelectionFactory;
-import com.liferay.document.library.helper.DLAssetHelper;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.document.library.util.DLAssetUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
@@ -125,7 +125,7 @@ public class EditCategoriesBulkSelectionActionTest {
 
 		AssetEntry assetEntry = _assetEntryLocalService.getEntry(
 			DLFileEntry.class.getName(),
-			_dlAssetHelper.getAssetClassPK(
+			DLAssetUtil.getAssetClassPK(
 				fileEntry, fileEntry.getLatestFileVersion()));
 
 		long[] actualAssetCategoryIds = assetEntry.getCategoryIds();
@@ -180,9 +180,6 @@ public class EditCategoriesBulkSelectionActionTest {
 
 	@Inject
 	private DLAppLocalService _dlAppLocalService;
-
-	@Inject
-	private DLAssetHelper _dlAssetHelper;
 
 	@DeleteAfterTestRun
 	private Group _group;

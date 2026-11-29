@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.document.library.internal.helper;
+package com.liferay.document.library.util;
 
-import com.liferay.document.library.helper.DLAssetHelper;
 import com.liferay.document.library.kernel.model.DLFileEntryConstants;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
@@ -22,7 +21,7 @@ import org.mockito.Mockito;
 /**
  * @author Adolfo Pérez
  */
-public class DLAssetHelperTest {
+public class DLAssetUtilTest {
 
 	@ClassRule
 	@Rule
@@ -46,8 +45,7 @@ public class DLAssetHelperTest {
 		);
 
 		Assert.assertEquals(
-			fileEntryId,
-			_dlAssetHelper.getAssetClassPK(_fileEntry, _fileVersion));
+			fileEntryId, DLAssetUtil.getAssetClassPK(_fileEntry, _fileVersion));
 	}
 
 	@Test
@@ -67,8 +65,7 @@ public class DLAssetHelperTest {
 		);
 
 		Assert.assertEquals(
-			fileEntryId,
-			_dlAssetHelper.getAssetClassPK(_fileEntry, _fileVersion));
+			fileEntryId, DLAssetUtil.getAssetClassPK(_fileEntry, _fileVersion));
 	}
 
 	@Test
@@ -94,8 +91,7 @@ public class DLAssetHelperTest {
 		);
 
 		Assert.assertEquals(
-			fileEntryId,
-			_dlAssetHelper.getAssetClassPK(_fileEntry, _fileVersion));
+			fileEntryId, DLAssetUtil.getAssetClassPK(_fileEntry, _fileVersion));
 	}
 
 	@Test
@@ -109,16 +105,14 @@ public class DLAssetHelperTest {
 		);
 
 		Assert.assertEquals(
-			fileEntryId, _dlAssetHelper.getAssetClassPK(_fileEntry, null));
+			fileEntryId, DLAssetUtil.getAssetClassPK(_fileEntry, null));
 	}
 
 	@Test
 	public void testClassPKIsZeroIfNullFileEntry() {
-		Assert.assertEquals(
-			0, _dlAssetHelper.getAssetClassPK(null, _fileVersion));
+		Assert.assertEquals(0, DLAssetUtil.getAssetClassPK(null, _fileVersion));
 	}
 
-	private final DLAssetHelper _dlAssetHelper = new DLAssetHelperImpl();
 	private final FileEntry _fileEntry = Mockito.mock(FileEntry.class);
 	private final FileVersion _fileVersion = Mockito.mock(FileVersion.class);
 

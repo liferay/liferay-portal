@@ -15,7 +15,7 @@ boolean hideActions = GetterUtil.getBoolean(request.getAttribute("info_panel_fil
 DLPortletInstanceSettings dlPortletInstanceSettings = dlRequestHelper.getDLPortletInstanceSettings();
 DLViewFileVersionDisplayContext dlViewFileVersionDisplayContext = dlDisplayContextProvider.getDLViewFileVersionDisplayContext(request, response, fileVersion);
 
-long assetClassPK = DLAssetHelperUtil.getAssetClassPK(fileEntry, fileVersion);
+long assetClassPK = DLAssetUtil.getAssetClassPK(fileEntry, fileVersion);
 %>
 
 <div class="sidebar-header">

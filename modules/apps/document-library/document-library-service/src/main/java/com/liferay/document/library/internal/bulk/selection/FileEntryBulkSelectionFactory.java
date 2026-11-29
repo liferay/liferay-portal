@@ -9,7 +9,6 @@ import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.bulk.selection.BulkSelection;
 import com.liferay.bulk.selection.BulkSelectionFactory;
 import com.liferay.bulk.selection.EmptyBulkSelection;
-import com.liferay.document.library.helper.DLAssetHelper;
 import com.liferay.document.library.internal.bulk.selection.util.BulkSelectionFactoryUtil;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.portal.kernel.repository.RepositoryProvider;
@@ -39,7 +38,7 @@ public class FileEntryBulkSelectionFactory
 				BulkSelectionFactoryUtil.getRepositoryId(parameterMap),
 				BulkSelectionFactoryUtil.getFolderId(parameterMap),
 				parameterMap, _repositoryProvider, _dlAppService,
-				_assetEntryLocalService, _dlAssetHelper);
+				_assetEntryLocalService);
 		}
 
 		if (!parameterMap.containsKey("rowIdsFileEntry")) {
@@ -63,12 +62,11 @@ public class FileEntryBulkSelectionFactory
 		if (fileEntryIds.length == 1) {
 			return new SingleFileEntryBulkSelection(
 				fileEntryIds[0], parameterMap, _dlAppService,
-				_assetEntryLocalService, _dlAssetHelper);
+				_assetEntryLocalService);
 		}
 
 		return new MultipleFileEntryBulkSelection(
-			fileEntryIds, parameterMap, _dlAppService, _assetEntryLocalService,
-			_dlAssetHelper);
+			fileEntryIds, parameterMap, _dlAppService, _assetEntryLocalService);
 	}
 
 	@Reference
@@ -76,9 +74,6 @@ public class FileEntryBulkSelectionFactory
 
 	@Reference
 	private DLAppService _dlAppService;
-
-	@Reference
-	private DLAssetHelper _dlAssetHelper;
 
 	@Reference
 	private RepositoryProvider _repositoryProvider;

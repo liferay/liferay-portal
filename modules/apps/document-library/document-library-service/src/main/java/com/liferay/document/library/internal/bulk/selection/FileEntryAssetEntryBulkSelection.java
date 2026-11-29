@@ -9,8 +9,8 @@ import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.bulk.selection.BulkSelection;
 import com.liferay.bulk.selection.BulkSelectionFactory;
-import com.liferay.document.library.helper.DLAssetHelper;
 import com.liferay.document.library.kernel.model.DLFileEntryConstants;
+import com.liferay.document.library.util.DLAssetUtil;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -28,12 +28,10 @@ public class FileEntryAssetEntryBulkSelection
 
 	public FileEntryAssetEntryBulkSelection(
 		BulkSelection<FileEntry> fileEntryBulkSelection,
-		AssetEntryLocalService assetEntryLocalService,
-		DLAssetHelper dlAssetHelper) {
+		AssetEntryLocalService assetEntryLocalService) {
 
 		_fileEntryBulkSelection = fileEntryBulkSelection;
 		_assetEntryLocalService = assetEntryLocalService;
-		_dlAssetHelper = dlAssetHelper;
 	}
 
 	@Override
@@ -76,7 +74,7 @@ public class FileEntryAssetEntryBulkSelection
 		try {
 			return _assetEntryLocalService.getEntry(
 				DLFileEntryConstants.getClassName(),
-				_dlAssetHelper.getAssetClassPK(
+				DLAssetUtil.getAssetClassPK(
 					fileEntry, fileEntry.getLatestFileVersion()));
 		}
 		catch (PortalException portalException) {
@@ -85,7 +83,6 @@ public class FileEntryAssetEntryBulkSelection
 	}
 
 	private final AssetEntryLocalService _assetEntryLocalService;
-	private final DLAssetHelper _dlAssetHelper;
 	private final BulkSelection<FileEntry> _fileEntryBulkSelection;
 
 }

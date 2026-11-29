@@ -69,7 +69,7 @@ if (fileEntryTypeId >= 0) {
 DLVersionNumberIncrease dlVersionNumberIncrease = DLVersionNumberIncrease.valueOf(request.getParameter("versionIncrease"), DLVersionNumberIncrease.AUTOMATIC);
 boolean updateVersionDetails = ParamUtil.getBoolean(request, "updateVersionDetails");
 
-long assetClassPK = DLAssetHelperUtil.getAssetClassPK(fileEntry, fileVersion);
+long assetClassPK = DLAssetUtil.getAssetClassPK(fileEntry, fileVersion);
 
 boolean checkedOut = false;
 boolean pending = false;

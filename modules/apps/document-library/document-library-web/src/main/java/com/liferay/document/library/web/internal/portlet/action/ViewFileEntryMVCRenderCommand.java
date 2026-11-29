@@ -11,11 +11,11 @@ import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.util.LinkedAssetEntryIdsUtil;
 import com.liferay.document.library.constants.DLPortletKeys;
 import com.liferay.document.library.display.context.DLDisplayContextProvider;
-import com.liferay.document.library.helper.DLAssetHelper;
 import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
 import com.liferay.document.library.kernel.exception.NoSuchFileVersionException;
 import com.liferay.document.library.kernel.model.DLFileEntryConstants;
 import com.liferay.document.library.repository.authorization.capability.AuthorizationCapability;
+import com.liferay.document.library.util.DLAssetUtil;
 import com.liferay.document.library.web.internal.display.context.DLAdminDisplayContext;
 import com.liferay.document.library.web.internal.display.context.DLAdminDisplayContextProvider;
 import com.liferay.document.library.web.internal.display.context.DLViewFileEntryDisplayContext;
@@ -159,7 +159,7 @@ public class ViewFileEntryMVCRenderCommand
 
 		AssetEntry layoutAssetEntry = _assetEntryLocalService.fetchEntry(
 			DLFileEntryConstants.getClassName(),
-			_dlAssetHelper.getAssetClassPK(
+			DLAssetUtil.getAssetClassPK(
 				dlViewFileEntryDisplayContext.getFileEntry(),
 				dlViewFileEntryDisplayContext.getFileVersion()));
 
@@ -181,9 +181,6 @@ public class ViewFileEntryMVCRenderCommand
 
 	@Reference
 	private DLAdminDisplayContextProvider _dlAdminDisplayContextProvider;
-
-	@Reference
-	private DLAssetHelper _dlAssetHelper;
 
 	@Reference
 	private DLDisplayContextProvider _dlDisplayContextProvider;
