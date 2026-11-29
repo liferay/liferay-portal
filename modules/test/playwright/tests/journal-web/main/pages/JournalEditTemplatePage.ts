@@ -109,9 +109,19 @@ export class JournalEditTemplatePage {
 
 	async saveTemplate() {
 		await expect(async () => {
-			await this.saveButton.click();
+			await Promise.all([
+				this.page.waitForRequest(
+					(request) =>
+						request.method() === 'POST' &&
+						/\/journal\/(add|update)_ddm_template/.test(
+							decodeURIComponent(request.url())
+						),
+					{timeout: 2000}
+				),
+				this.saveButton.click(),
+			]);
+		}).toPass({timeout: 15000});
 
-			await waitForAlert(this.page);
-		}).toPass({timeout: 5000});
+		await waitForAlert(this.page);
 	}
 }
