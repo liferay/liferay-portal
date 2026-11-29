@@ -5,6 +5,7 @@
 
 package com.liferay.calendar.internal.search.spi.model.result.contributor;
 
+import com.liferay.calendar.internal.util.SummaryUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
@@ -13,7 +14,6 @@ import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.spi.model.result.contributor.ModelSummaryContributor;
-import com.liferay.portal.search.summary.SummaryHelper;
 
 import java.util.Locale;
 
@@ -23,10 +23,7 @@ import java.util.Locale;
 public class CalendarBookingModelSummaryContributor
 	implements ModelSummaryContributor {
 
-	public CalendarBookingModelSummaryContributor(
-		SummaryHelper summaryHelper, HtmlParser htmlParser) {
-
-		_summaryHelper = summaryHelper;
+	public CalendarBookingModelSummaryContributor(HtmlParser htmlParser) {
 		_htmlParser = htmlParser;
 	}
 
@@ -34,8 +31,7 @@ public class CalendarBookingModelSummaryContributor
 	public Summary getSummary(
 		Document document, Locale locale, String snippet) {
 
-		Locale snippetLocale = _summaryHelper.getSnippetLocale(
-			document, locale);
+		Locale snippetLocale = SummaryUtil.getSnippetLocale(document, locale);
 
 		Locale defaultLocale = LocaleUtil.fromLanguageId(
 			document.get("defaultLanguageId"));
@@ -81,6 +77,5 @@ public class CalendarBookingModelSummaryContributor
 	}
 
 	private final HtmlParser _htmlParser;
-	private final SummaryHelper _summaryHelper;
 
 }

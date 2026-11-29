@@ -3,25 +3,20 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.portal.search.internal.summary;
+package com.liferay.calendar.internal.util;
 
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.search.summary.SummaryHelper;
 
 import java.util.Locale;
-
-import org.osgi.service.component.annotations.Component;
 
 /**
  * @author Michael C. Han
  */
-@Component(service = SummaryHelper.class)
-public class SummaryHelperImpl implements SummaryHelper {
+public class SummaryUtil {
 
-	@Override
-	public Locale getSnippetLocale(Document document, Locale locale) {
+	public static Locale getSnippetLocale(Document document, Locale locale) {
 		String prefix = Field.SNIPPET + StringPool.UNDERLINE;
 
 		String localizedAssetCategoryTitlesName =
