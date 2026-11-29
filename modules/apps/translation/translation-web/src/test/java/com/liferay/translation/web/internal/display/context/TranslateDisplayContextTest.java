@@ -26,7 +26,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.language.LanguageImpl;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.util.PortalImpl;
-import com.liferay.translation.info.field.TranslationInfoFieldChecker;
 import com.liferay.translation.service.TranslationEntryLocalServiceUtil;
 
 import java.util.ArrayList;
@@ -131,8 +130,7 @@ public class TranslateDisplayContextTest {
 				Mockito.mock(InfoItemFieldValues.class),
 				LanguageUtil.getLanguageId(LocaleUtil.ENGLISH),
 				Mockito.mock(InfoItemFieldValues.class),
-				LanguageUtil.getLanguageId(LocaleUtil.SPAIN),
-				Mockito.mock(TranslationInfoFieldChecker.class));
+				LanguageUtil.getLanguageId(LocaleUtil.SPAIN));
 
 		Assert.assertNotNull(translateDisplayContext);
 

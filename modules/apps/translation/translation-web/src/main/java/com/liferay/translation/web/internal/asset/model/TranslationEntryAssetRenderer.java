@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.translation.info.field.TranslationInfoFieldChecker;
 import com.liferay.translation.manager.TranslationManager;
 import com.liferay.translation.model.TranslationEntry;
 import com.liferay.translation.snapshot.TranslationSnapshot;
@@ -51,13 +50,11 @@ public class TranslationEntryAssetRenderer
 		InfoItemServiceRegistry infoItemServiceRegistry,
 		ServletContext servletContext, TranslationEntry translationEntry,
 		TranslationManager translationManager,
-		TranslationInfoFieldChecker translationInfoFieldChecker,
 		TranslationSnapshotProvider translationSnapshotProvider) {
 
 		_infoItemServiceRegistry = infoItemServiceRegistry;
 		_translationEntry = translationEntry;
 		_translationManager = translationManager;
-		_translationInfoFieldChecker = translationInfoFieldChecker;
 		_translationSnapshotProvider = translationSnapshotProvider;
 
 		setServletContext(servletContext);
@@ -166,7 +163,7 @@ public class TranslationEntryAssetRenderer
 					infoItemObjectProvider.getInfoItem(
 						new ClassPKInfoItemIdentifier(
 							_translationEntry.getClassPK()))),
-				_translationInfoFieldChecker, translationSnapshot));
+				translationSnapshot));
 
 		return super.include(httpServletRequest, httpServletResponse, template);
 	}
@@ -220,7 +217,6 @@ public class TranslationEntryAssetRenderer
 
 	private final InfoItemServiceRegistry _infoItemServiceRegistry;
 	private final TranslationEntry _translationEntry;
-	private final TranslationInfoFieldChecker _translationInfoFieldChecker;
 	private final TranslationManager _translationManager;
 	private final TranslationSnapshotProvider _translationSnapshotProvider;
 

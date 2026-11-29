@@ -33,7 +33,6 @@ import com.liferay.segments.service.SegmentsExperienceLocalService;
 import com.liferay.translation.constants.TranslationActionKeys;
 import com.liferay.translation.constants.TranslationConstants;
 import com.liferay.translation.constants.TranslationPortletKeys;
-import com.liferay.translation.info.field.TranslationInfoFieldChecker;
 import com.liferay.translation.info.item.provider.InfoItemLanguagesProvider;
 import com.liferay.translation.model.TranslationEntry;
 import com.liferay.translation.service.TranslationEntryLocalService;
@@ -164,7 +163,7 @@ public class TranslateMVCRenderCommand implements MVCRenderCommand {
 					_getTargetInfoItemFieldValues(
 						className, classPK, sourceInfoItemFieldValues,
 						targetLanguageId),
-					targetLanguageId, _translationInfoFieldChecker));
+					targetLanguageId));
 
 			return "/translate.jsp";
 		}
@@ -230,8 +229,7 @@ public class TranslateMVCRenderCommand implements MVCRenderCommand {
 				translationRequestHelper.getModelClassPK(), null,
 				_portal.getLiferayPortletRequest(renderRequest),
 				_portal.getLiferayPortletResponse(renderResponse), null,
-				segmentsExperienceId, null, null, null, null,
-				_translationInfoFieldChecker));
+				segmentsExperienceId, null, null, null, null));
 
 		return "/translate.jsp";
 	}
@@ -325,9 +323,6 @@ public class TranslateMVCRenderCommand implements MVCRenderCommand {
 
 	@Reference
 	private TranslationEntryLocalService _translationEntryLocalService;
-
-	@Reference
-	private TranslationInfoFieldChecker _translationInfoFieldChecker;
 
 	private Translator _translator;
 

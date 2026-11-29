@@ -51,9 +51,9 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.service.SegmentsExperienceServiceUtil;
 import com.liferay.translation.constants.TranslationPortletKeys;
-import com.liferay.translation.info.field.TranslationInfoFieldChecker;
 import com.liferay.translation.model.TranslationEntry;
 import com.liferay.translation.service.TranslationEntryLocalServiceUtil;
+import com.liferay.translation.util.TranslationInfoFieldCheckerUtil;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
@@ -83,8 +83,8 @@ public class TranslateDisplayContext {
 		LiferayPortletResponse liferayPortletResponse, Object object,
 		long segmentsExperienceId,
 		InfoItemFieldValues sourceInfoItemFieldValues, String sourceLanguageId,
-		InfoItemFieldValues targetInfoItemFieldValues, String targetLanguageId,
-		TranslationInfoFieldChecker translationInfoFieldChecker) {
+		InfoItemFieldValues targetInfoItemFieldValues,
+		String targetLanguageId) {
 
 		_availableSourceLanguageIds = availableSourceLanguageIds;
 		_availableTargetLanguageIds = availableTargetLanguageIds;
@@ -99,7 +99,6 @@ public class TranslateDisplayContext {
 		_sourceLanguageId = sourceLanguageId;
 		_targetInfoItemFieldValues = targetInfoItemFieldValues;
 		_targetLanguageId = targetLanguageId;
-		_translationInfoFieldChecker = translationInfoFieldChecker;
 
 		_httpServletRequest = PortalUtil.getHttpServletRequest(
 			liferayPortletRequest);
@@ -290,7 +289,7 @@ public class TranslateDisplayContext {
 		if (infoFieldSetEntry instanceof InfoField) {
 			InfoField infoField = (InfoField)infoFieldSetEntry;
 
-			if (_translationInfoFieldChecker.isTranslatable(infoField)) {
+			if (TranslationInfoFieldCheckerUtil.isTranslatable(infoField)) {
 				return Arrays.asList(infoField);
 			}
 		}
@@ -299,7 +298,7 @@ public class TranslateDisplayContext {
 
 			return ListUtil.filter(
 				infoFieldSet.getAllInfoFields(),
-				_translationInfoFieldChecker::isTranslatable);
+				TranslationInfoFieldCheckerUtil::isTranslatable);
 		}
 
 		return Collections.emptyList();
@@ -611,6 +610,5 @@ public class TranslateDisplayContext {
 	private final Locale _targetLocale;
 	private final ThemeDisplay _themeDisplay;
 	private TranslationEntry _translationEntry;
-	private final TranslationInfoFieldChecker _translationInfoFieldChecker;
 
 }

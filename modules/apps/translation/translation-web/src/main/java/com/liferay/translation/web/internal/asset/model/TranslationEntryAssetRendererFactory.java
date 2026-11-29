@@ -11,7 +11,6 @@ import com.liferay.asset.kernel.model.BaseAssetRendererFactory;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.translation.constants.TranslationPortletKeys;
-import com.liferay.translation.info.field.TranslationInfoFieldChecker;
 import com.liferay.translation.manager.TranslationManager;
 import com.liferay.translation.model.TranslationEntry;
 import com.liferay.translation.service.TranslationEntryLocalService;
@@ -48,8 +47,7 @@ public class TranslationEntryAssetRendererFactory
 		if (translationEntry != null) {
 			return new TranslationEntryAssetRenderer(
 				_infoItemServiceRegistry, _servletContext, translationEntry,
-				_translationManager, _translationInfoFieldChecker,
-				_translationSnapshotProvider);
+				_translationManager, _translationSnapshotProvider);
 		}
 
 		return null;
@@ -73,9 +71,6 @@ public class TranslationEntryAssetRendererFactory
 
 	@Reference
 	private TranslationEntryLocalService _translationEntryLocalService;
-
-	@Reference
-	private TranslationInfoFieldChecker _translationInfoFieldChecker;
 
 	@Reference
 	private TranslationManager _translationManager;

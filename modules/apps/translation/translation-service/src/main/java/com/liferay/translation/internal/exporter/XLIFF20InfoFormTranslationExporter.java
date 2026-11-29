@@ -20,10 +20,10 @@ import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import com.liferay.translation.exporter.TranslationInfoItemFieldValuesExporter;
-import com.liferay.translation.info.field.TranslationInfoFieldChecker;
 import com.liferay.translation.internal.configuration.TranslationCompanyConfigurationUtil;
 import com.liferay.translation.internal.util.XLIFFExporterUtil;
 import com.liferay.translation.internal.util.XLIFFInlineCodeUtil;
+import com.liferay.translation.util.TranslationInfoFieldCheckerUtil;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -47,7 +47,6 @@ import net.sf.okapi.lib.xliff2.core.Unit;
 import net.sf.okapi.lib.xliff2.writer.XLIFFWriter;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alejandro Tardín
@@ -210,7 +209,7 @@ public class XLIFF20InfoFormTranslationExporter
 
 			InfoField infoField = infoFieldValue.getInfoField();
 
-			if (!_translationInfoFieldChecker.isTranslatable(infoField)) {
+			if (!TranslationInfoFieldCheckerUtil.isTranslatable(infoField)) {
 				continue;
 			}
 
@@ -307,8 +306,5 @@ public class XLIFF20InfoFormTranslationExporter
 
 		return false;
 	}
-
-	@Reference
-	private TranslationInfoFieldChecker _translationInfoFieldChecker;
 
 }

@@ -27,8 +27,8 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.translation.info.field.TranslationInfoFieldChecker;
 import com.liferay.translation.snapshot.TranslationSnapshot;
+import com.liferay.translation.util.TranslationInfoFieldCheckerUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -45,12 +45,10 @@ public class ViewTranslationDisplayContext {
 
 	public ViewTranslationDisplayContext(
 		HttpServletRequest httpServletRequest, InfoForm infoForm,
-		TranslationInfoFieldChecker translationInfoFieldChecker,
 		TranslationSnapshot translationSnapshot) {
 
 		_httpServletRequest = httpServletRequest;
 		_infoForm = infoForm;
-		_translationInfoFieldChecker = translationInfoFieldChecker;
 		_translationSnapshot = translationSnapshot;
 	}
 
@@ -89,7 +87,7 @@ public class ViewTranslationDisplayContext {
 		if (infoFieldSetEntry instanceof InfoField) {
 			InfoField infoField = (InfoField)infoFieldSetEntry;
 
-			if (_translationInfoFieldChecker.isTranslatable(infoField)) {
+			if (TranslationInfoFieldCheckerUtil.isTranslatable(infoField)) {
 				return Arrays.asList(infoField);
 			}
 		}
@@ -98,7 +96,7 @@ public class ViewTranslationDisplayContext {
 
 			return ListUtil.filter(
 				infoFieldSet.getAllInfoFields(),
-				_translationInfoFieldChecker::isTranslatable);
+				TranslationInfoFieldCheckerUtil::isTranslatable);
 		}
 
 		return Collections.emptyList();
@@ -163,7 +161,6 @@ public class ViewTranslationDisplayContext {
 
 	private final HttpServletRequest _httpServletRequest;
 	private final InfoForm _infoForm;
-	private final TranslationInfoFieldChecker _translationInfoFieldChecker;
 	private final TranslationSnapshot _translationSnapshot;
 
 }
