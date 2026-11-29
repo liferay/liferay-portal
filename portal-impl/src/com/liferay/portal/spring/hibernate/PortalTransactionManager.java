@@ -87,7 +87,7 @@ public class PortalTransactionManager
 				sessionHolder.isSynchronizedWithTransaction()) {
 
 				portalSavepointManager.setSession(
-					_openSession(connectionHolder));
+					_openSession(portalSavepointManager));
 
 				sessionHolder = portalSavepointManager.getSessionHolder();
 			}
@@ -226,6 +226,13 @@ public class PortalTransactionManager
 
 		LogicalConnectionImplementor logicalConnectionImplementor =
 			jdbcCoordinator.getLogicalConnection();
+
+		Connection scopeConnection =
+			portalSavepointManager.getScopeConnection();
+
+		if (scopeConnection != null) {
+			_restoreAutoCommit(scopeConnection);
+		}
 
 		if (portalSavepointManager.isConnectionModified() &&
 			logicalConnectionImplementor.isPhysicallyConnected()) {
@@ -442,19 +449,46 @@ public class PortalTransactionManager
 		return false;
 	}
 
-	private Session _openSession(ConnectionHolder connectionHolder) {
+	private Session _openSession(
+		PortalSavepointManager portalSavepointManager) {
+
+		ConnectionHolder connectionHolder =
+			portalSavepointManager.getConnectionHolder();
+
 		if ((connectionHolder == null) ||
 			InfrastructureUtil.isReadWriteDataSource()) {
 
 			return _sessionFactory.openSession();
 		}
 
+		Connection connection = connectionHolder.getConnection();
+
+		portalSavepointManager.setScopeConnection(connection);
+
 		SessionBuilder<?> sessionBuilder = _sessionFactory.withOptions();
 
-		sessionBuilder = sessionBuilder.connection(
-			connectionHolder.getConnection());
+		sessionBuilder = sessionBuilder.connection(connection);
 
 		return sessionBuilder.openSession();
+	}
+
+	private void _restoreAutoCommit(Connection connection) {
+		try {
+			if (connection.getAutoCommit()) {
+				return;
+			}
+
+			connection.rollback();
+
+			connection.setAutoCommit(true);
+		}
+		catch (SQLException sqlException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					"Unable to restore autocommit of JDBC connection",
+					sqlException);
+			}
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -502,6 +536,10 @@ public class PortalTransactionManager
 
 		public Integer getPreviousIsolationLevel() {
 			return _previousIsolationLevel;
+		}
+
+		public Connection getScopeConnection() {
+			return _scopeConnection;
 		}
 
 		public SessionHolder getSessionHolder() {
@@ -575,6 +613,10 @@ public class PortalTransactionManager
 			_readOnly = readOnly;
 		}
 
+		public void setScopeConnection(Connection scopeConnection) {
+			_scopeConnection = scopeConnection;
+		}
+
 		public void setSession(Session session) {
 			_sessionHolder = new SessionHolder(session);
 			_newSessionHolder = true;
@@ -593,6 +635,7 @@ public class PortalTransactionManager
 		private boolean _newSessionHolder;
 		private Integer _previousIsolationLevel;
 		private boolean _readOnly;
+		private Connection _scopeConnection;
 		private SessionHolder _sessionHolder;
 
 	}
