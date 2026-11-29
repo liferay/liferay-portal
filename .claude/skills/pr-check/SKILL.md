@@ -127,6 +127,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Service Registration](validations/branch/service-registration.md) (static)
 
+1. [OSGi Commands Marker](validations/branch/osgi-commands-marker.md) (static)
+
 1. [Transaction Usage](validations/branch/transaction-usage.md) (static)
 
 1. [Persistence Session Usage](validations/branch/persistence-session-usage.md) (static)
