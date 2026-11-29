@@ -6,7 +6,6 @@ Export-Package:\
 	com.liferay.portal.workflow.kaleo.runtime.action,\
 	com.liferay.portal.workflow.kaleo.runtime.action.executor,\
 	com.liferay.portal.workflow.kaleo.runtime.assignment,\
-	com.liferay.portal.workflow.kaleo.runtime.calendar,\
 	com.liferay.portal.workflow.kaleo.runtime.condition,\
 	com.liferay.portal.workflow.kaleo.runtime.constants,\
 	com.liferay.portal.workflow.kaleo.runtime.form,\
