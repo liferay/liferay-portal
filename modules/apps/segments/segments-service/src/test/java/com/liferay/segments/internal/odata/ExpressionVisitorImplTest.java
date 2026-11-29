@@ -23,7 +23,6 @@ import com.liferay.portal.odata.filter.expression.ListExpression;
 import com.liferay.portal.odata.filter.expression.LiteralExpression;
 import com.liferay.portal.odata.filter.expression.MethodExpression;
 import com.liferay.portal.odata.filter.expression.UnaryExpression;
-import com.liferay.portal.odata.internal.filter.expression.LiteralExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.MemberExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.PrimitivePropertyExpressionImpl;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -153,7 +152,7 @@ public class ExpressionVisitorImplTest {
 					new PrimitivePropertyExpressionImpl(
 						"fieldInsideComplexField"))),
 			BinaryExpression.Operation.EQ,
-			new LiteralExpressionImpl(
+			new LiteralExpression(
 				"complexFieldValue1", LiteralExpression.Type.STRING));
 
 		JSONObject jsonObject = (JSONObject)binaryExpression.accept(
@@ -314,7 +313,7 @@ public class ExpressionVisitorImplTest {
 	public void testVisitDurationLiteralExpression() throws Exception {
 		Duration duration =
 			(Duration)_expressionVisitorImpl.visitLiteralExpression(
-				new LiteralExpressionImpl(
+				new LiteralExpression(
 					"duration'PT24H'", LiteralExpression.Type.DURATION));
 
 		Assert.assertEquals("PT24H", duration.toString());

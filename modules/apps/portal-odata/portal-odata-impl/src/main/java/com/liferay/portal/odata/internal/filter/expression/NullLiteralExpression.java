@@ -5,10 +5,12 @@
 
 package com.liferay.portal.odata.internal.filter.expression;
 
+import com.liferay.portal.odata.filter.expression.LiteralExpression;
+
 /**
  * @author Cristina González
  */
-public class NullLiteralExpression extends LiteralExpressionImpl {
+public class NullLiteralExpression extends LiteralExpression {
 
 	public NullLiteralExpression() {
 		super(null, null);
