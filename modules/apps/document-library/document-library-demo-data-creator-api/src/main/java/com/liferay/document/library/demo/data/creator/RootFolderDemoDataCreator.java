@@ -11,11 +11,13 @@ import com.liferay.portal.kernel.repository.model.Folder;
 /**
  * @author Alejandro Hernández
  */
-public interface RootFolderDemoDataCreator extends BaseFolderDemoDataCreator {
+public interface RootFolderDemoDataCreator {
 
 	public Folder create(long userId, long groupId) throws PortalException;
 
 	public Folder create(long userId, long groupId, String name)
 		throws PortalException;
+
+	public void delete() throws PortalException;
 
 }

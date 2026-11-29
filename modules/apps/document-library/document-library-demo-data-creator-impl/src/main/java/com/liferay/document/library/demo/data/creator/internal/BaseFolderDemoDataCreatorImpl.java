@@ -5,7 +5,6 @@
 
 package com.liferay.document.library.demo.data.creator.internal;
 
-import com.liferay.document.library.demo.data.creator.BaseFolderDemoDataCreator;
 import com.liferay.document.library.kernel.exception.NoSuchFolderException;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.petra.string.StringPool;
@@ -23,10 +22,8 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Alejandro Hernández
  */
-public abstract class BaseFolderDemoDataCreatorImpl
-	implements BaseFolderDemoDataCreator {
+public abstract class BaseFolderDemoDataCreatorImpl {
 
-	@Override
 	public void delete() throws PortalException {
 		for (long folderId : _folderIds) {
 			try {
