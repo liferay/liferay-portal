@@ -18,7 +18,7 @@ import com.liferay.exportimport.kernel.lar.PortletDataHandlerBoolean;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.kernel.lar.StagedModelType;
 import com.liferay.exportimport.kernel.staging.Staging;
-import com.liferay.exportimport.portlet.data.handler.helper.PortletDataHandlerHelper;
+import com.liferay.exportimport.portlet.data.handler.util.PortletDataHandlerUtil;
 import com.liferay.exportimport.staged.model.repository.StagedModelRepository;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.ExportActionableDynamicQuery;
@@ -88,7 +88,7 @@ public class BookmarksAdminPortletDataHandler extends BasePortletDataHandler {
 
 	@Override
 	public boolean validateSchemaVersion(String schemaVersion) {
-		return _portletDataHandlerHelper.validateSchemaVersion(
+		return PortletDataHandlerUtil.validateSchemaVersion(
 			schemaVersion, getSchemaVersion());
 	}
 
@@ -245,9 +245,6 @@ public class BookmarksAdminPortletDataHandler extends BasePortletDataHandler {
 
 	@Reference(target = ModuleServiceLifecycle.PORTAL_INITIALIZED)
 	private ModuleServiceLifecycle _moduleServiceLifecycle;
-
-	@Reference
-	private PortletDataHandlerHelper _portletDataHandlerHelper;
 
 	@Reference
 	private Staging _staging;

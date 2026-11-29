@@ -11,7 +11,7 @@ import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataHandler;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.kernel.lar.StagedModelType;
-import com.liferay.exportimport.portlet.data.handler.helper.PortletDataHandlerHelper;
+import com.liferay.exportimport.portlet.data.handler.util.PortletDataHandlerUtil;
 import com.liferay.exportimport.staged.model.repository.StagedModelRepository;
 import com.liferay.exportimport.test.util.internal.exportimport.staged.model.repository.DummyFolderStagedModelRepository;
 import com.liferay.exportimport.test.util.internal.exportimport.staged.model.repository.DummyStagedModelRepository;
@@ -46,7 +46,7 @@ public class DummyFolderWithMissingDummyPortletDataHandler
 
 	@Override
 	public boolean validateSchemaVersion(String schemaVersion) {
-		return _portletDataHandlerHelper.validateSchemaVersion(
+		return PortletDataHandlerUtil.validateSchemaVersion(
 			schemaVersion, getSchemaVersion());
 	}
 
@@ -162,8 +162,5 @@ public class DummyFolderWithMissingDummyPortletDataHandler
 		target = "(model.class.name=com.liferay.exportimport.test.util.model.Dummy)"
 	)
 	private StagedModelRepository<Dummy> _dummyStagedModelRepository;
-
-	@Reference
-	private PortletDataHandlerHelper _portletDataHandlerHelper;
 
 }
