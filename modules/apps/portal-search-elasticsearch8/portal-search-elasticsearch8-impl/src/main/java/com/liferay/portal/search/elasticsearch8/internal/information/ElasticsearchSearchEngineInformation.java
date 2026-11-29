@@ -13,6 +13,7 @@ import co.elastic.clients.json.JsonpDeserializer;
 import co.elastic.clients.transport.ElasticsearchTransport;
 import co.elastic.clients.transport.endpoints.SimpleEndpoint;
 
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
@@ -35,7 +36,6 @@ import com.liferay.portal.search.engine.adapter.cluster.HealthClusterResponse;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonValue;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Dictionary;
@@ -343,12 +343,15 @@ public class ElasticsearchSearchEngineInformation
 	private List<NodeInformation> _getNodeInformations(
 		JsonObject jsonObject, Set<String> labels) {
 
-		List<NodeInformation> nodeInformationList = new ArrayList<>();
-
 		JsonObject nodesJsonObject = jsonObject.getJsonObject("nodes");
 
-		if (nodesJsonObject != null) {
-			for (String nodeId : nodesJsonObject.keySet()) {
+		if (nodesJsonObject == null) {
+			return Collections.emptyList();
+		}
+
+		return TransformUtil.transform(
+			nodesJsonObject.keySet(),
+			nodeId -> {
 				JsonObject nodeJsonObject = nodesJsonObject.getJsonObject(
 					nodeId);
 
@@ -359,14 +362,10 @@ public class ElasticsearchSearchEngineInformation
 					labels.add("deprecated");
 				}
 
-				nodeInformationList.add(
-					new NodeInformation(
-						nodeJsonObject.getString("name", StringPool.BLANK),
-						version.toString()));
-			}
-		}
-
-		return nodeInformationList;
+				return new NodeInformation(
+					nodeJsonObject.getString("name", StringPool.BLANK),
+					version.toString());
+			});
 	}
 
 	private JsonObject _getNodesInfoJsonObject(
