@@ -8,8 +8,6 @@ package com.liferay.search.experiences.internal.blueprint.search.request.body.co
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.search.collapse.InnerHitBuilder;
-import com.liferay.portal.search.collapse.InnerHitBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.search.experiences.internal.blueprint.parameter.SXPParameterData;
 import com.liferay.search.experiences.internal.blueprint.sort.SortConverter;
@@ -28,10 +26,8 @@ public class AdvancedSXPSearchRequestBodyContributor
 	implements SXPSearchRequestBodyContributor {
 
 	public AdvancedSXPSearchRequestBodyContributor(
-		InnerHitBuilderFactory innerHitBuilderFactory,
 		SortConverter sortConverter) {
 
-		_innerHitBuilderFactory = innerHitBuilderFactory;
 		_sortConverter = sortConverter;
 	}
 
@@ -139,34 +135,34 @@ public class AdvancedSXPSearchRequestBodyContributor
 	private com.liferay.portal.search.collapse.InnerHit _translateInnerHit(
 		InnerHit innerHit) {
 
-		InnerHitBuilder innerHitBuilder = _innerHitBuilderFactory.builder();
+		com.liferay.portal.search.collapse.InnerHit.Builder builder =
+			new com.liferay.portal.search.collapse.InnerHit.Builder();
 
 		if (innerHit.getInnerCollapse() != null) {
 			InnerCollapse innerCollapse = innerHit.getInnerCollapse();
 
-			innerHitBuilder.innerCollapse(
+			builder.innerCollapse(
 				new com.liferay.portal.search.collapse.InnerCollapse(
 					innerCollapse.getField()));
 		}
 
 		if (!Validator.isBlank(innerHit.getName())) {
-			innerHitBuilder.name(innerHit.getName());
+			builder.name(innerHit.getName());
 		}
 
 		if (innerHit.getSize() != null) {
-			innerHitBuilder.size(innerHit.getSize());
+			builder.size(innerHit.getSize());
 		}
 
 		if (innerHit.getSorts() != null) {
 			for (Object object : innerHit.getSorts()) {
-				innerHitBuilder.addSort(_sortConverter.convert(object));
+				builder.addSort(_sortConverter.convert(object));
 			}
 		}
 
-		return innerHitBuilder.build();
+		return builder.build();
 	}
 
-	private final InnerHitBuilderFactory _innerHitBuilderFactory;
 	private final SortConverter _sortConverter;
 
 }

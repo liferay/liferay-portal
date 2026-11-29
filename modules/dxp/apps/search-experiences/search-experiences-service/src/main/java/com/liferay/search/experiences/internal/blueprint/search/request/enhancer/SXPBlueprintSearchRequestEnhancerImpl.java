@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.aggregation.Aggregations;
-import com.liferay.portal.search.collapse.InnerHitBuilderFactory;
 import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.highlight.FieldConfigBuilderFactory;
 import com.liferay.portal.search.highlight.HighlightBuilderFactory;
@@ -117,8 +116,7 @@ public class SXPBlueprintSearchRequestEnhancerImpl
 			queryConverter, scriptConverter, _sorts);
 
 		_sxpSearchRequestBodyContributors = Arrays.asList(
-			new AdvancedSXPSearchRequestBodyContributor(
-				_innerHitBuilderFactory, sortConverter),
+			new AdvancedSXPSearchRequestBodyContributor(sortConverter),
 			new AggsSXPSearchRequestBodyContributor(
 				_aggregations, highlightConverter, queryConverter,
 				scriptConverter, _significanceHeuristics, _sorts),
@@ -534,9 +532,6 @@ public class SXPBlueprintSearchRequestEnhancerImpl
 
 	@Reference
 	private HighlightBuilderFactory _highlightBuilderFactory;
-
-	@Reference
-	private InnerHitBuilderFactory _innerHitBuilderFactory;
 
 	@Reference
 	private JSONFactory _jsonFactory;

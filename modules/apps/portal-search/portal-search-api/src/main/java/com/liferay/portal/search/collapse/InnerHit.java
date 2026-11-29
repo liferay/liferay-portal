@@ -31,36 +31,31 @@ public class InnerHit {
 		return _sorts;
 	}
 
-	public static class Builder implements InnerHitBuilder {
+	public static class Builder {
 
-		@Override
-		public InnerHitBuilder addSort(Sort sort) {
+		public Builder addSort(Sort sort) {
 			_sorts.add(sort);
 
 			return this;
 		}
 
-		@Override
 		public InnerHit build() {
 			return new InnerHit(this);
 		}
 
-		@Override
-		public InnerHitBuilder innerCollapse(InnerCollapse innerCollapse) {
+		public Builder innerCollapse(InnerCollapse innerCollapse) {
 			_innerCollapse = innerCollapse;
 
 			return this;
 		}
 
-		@Override
-		public InnerHitBuilder name(String name) {
+		public Builder name(String name) {
 			_name = name;
 
 			return this;
 		}
 
-		@Override
-		public InnerHitBuilder size(Integer size) {
+		public Builder size(Integer size) {
 			_size = size;
 
 			return this;

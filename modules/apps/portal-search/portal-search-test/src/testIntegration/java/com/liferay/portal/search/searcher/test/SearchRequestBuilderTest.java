@@ -28,7 +28,6 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.search.collapse.Collapse;
-import com.liferay.portal.search.collapse.InnerHitBuilderFactory;
 import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.rescore.Rescore;
@@ -483,9 +482,6 @@ public class SearchRequestBuilderTest {
 
 	@DeleteAfterTestRun
 	private List<Group> _groups;
-
-	@Inject
-	private InnerHitBuilderFactory _innerHitBuilderFactory;
 
 	@Inject
 	private JournalArticleLocalService _journalArticleLocalService;
