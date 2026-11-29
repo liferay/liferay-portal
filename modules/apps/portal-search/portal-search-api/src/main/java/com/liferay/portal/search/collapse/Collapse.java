@@ -25,29 +25,25 @@ public class Collapse {
 		return _maxConcurrentGroupRequests;
 	}
 
-	public static class Builder implements CollapseBuilder {
+	public static class Builder {
 
-		@Override
-		public CollapseBuilder addInnerHit(InnerHit innerHit) {
+		public Builder addInnerHit(InnerHit innerHit) {
 			_innerHits.add(innerHit);
 
 			return this;
 		}
 
-		@Override
 		public Collapse build() {
 			return new Collapse(this);
 		}
 
-		@Override
-		public CollapseBuilder field(String field) {
+		public Builder field(String field) {
 			_field = field;
 
 			return this;
 		}
 
-		@Override
-		public CollapseBuilder maxConcurrentGroupRequests(
+		public Builder maxConcurrentGroupRequests(
 			Integer maxConcurrentGroupRequests) {
 
 			_maxConcurrentGroupRequests = maxConcurrentGroupRequests;

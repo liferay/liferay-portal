@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.aggregation.Aggregations;
-import com.liferay.portal.search.collapse.CollapseBuilderFactory;
 import com.liferay.portal.search.collapse.InnerHitBuilderFactory;
 import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.highlight.FieldConfigBuilderFactory;
@@ -119,8 +118,7 @@ public class SXPBlueprintSearchRequestEnhancerImpl
 
 		_sxpSearchRequestBodyContributors = Arrays.asList(
 			new AdvancedSXPSearchRequestBodyContributor(
-				_collapseBuilderFactory, _innerHitBuilderFactory,
-				sortConverter),
+				_innerHitBuilderFactory, sortConverter),
 			new AggsSXPSearchRequestBodyContributor(
 				_aggregations, highlightConverter, queryConverter,
 				scriptConverter, _significanceHeuristics, _sorts),
@@ -524,9 +522,6 @@ public class SXPBlueprintSearchRequestEnhancerImpl
 
 	@Reference
 	private Aggregations _aggregations;
-
-	@Reference
-	private CollapseBuilderFactory _collapseBuilderFactory;
 
 	@Reference
 	private ComplexQueryPartBuilderFactory _complexQueryPartBuilderFactory;

@@ -8,9 +8,7 @@ package com.liferay.search.experiences.internal.blueprint.search.request.enhance
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.QueryConfig;
 import com.liferay.portal.kernel.search.SearchContext;
-import com.liferay.portal.search.collapse.CollapseBuilderFactory;
 import com.liferay.portal.search.collapse.InnerHitBuilderFactory;
-import com.liferay.portal.search.internal.collapse.CollapseBuilderFactoryImpl;
 import com.liferay.portal.search.internal.collapse.InnerHitBuilderFactoryImpl;
 import com.liferay.portal.search.internal.searcher.SearchRequestBuilderFactoryImpl;
 import com.liferay.portal.search.internal.sort.SortsImpl;
@@ -50,8 +48,7 @@ public class AdvancedSXPSearchRequestBodyContributorTest {
 	public void setUp() throws Exception {
 		_advancedSXPSearchRequestBodyContributor =
 			new AdvancedSXPSearchRequestBodyContributor(
-				_collapseBuilderFactory, _innerHitBuilderFactory,
-				_sortConverter);
+				_innerHitBuilderFactory, _sortConverter);
 	}
 
 	@Test
@@ -141,8 +138,6 @@ public class AdvancedSXPSearchRequestBodyContributorTest {
 
 	private AdvancedSXPSearchRequestBodyContributor
 		_advancedSXPSearchRequestBodyContributor;
-	private final CollapseBuilderFactory _collapseBuilderFactory =
-		new CollapseBuilderFactoryImpl();
 	private final InnerHitBuilderFactory _innerHitBuilderFactory =
 		new InnerHitBuilderFactoryImpl();
 	private final SearchRequestBuilderFactory _searchRequestBuilderFactory =

@@ -8,8 +8,6 @@ package com.liferay.search.experiences.internal.blueprint.search.request.body.co
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.search.collapse.CollapseBuilder;
-import com.liferay.portal.search.collapse.CollapseBuilderFactory;
 import com.liferay.portal.search.collapse.InnerHitBuilder;
 import com.liferay.portal.search.collapse.InnerHitBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
@@ -30,11 +28,9 @@ public class AdvancedSXPSearchRequestBodyContributor
 	implements SXPSearchRequestBodyContributor {
 
 	public AdvancedSXPSearchRequestBodyContributor(
-		CollapseBuilderFactory collapseBuilderFactory,
 		InnerHitBuilderFactory innerHitBuilderFactory,
 		SortConverter sortConverter) {
 
-		_collapseBuilderFactory = collapseBuilderFactory;
 		_innerHitBuilderFactory = innerHitBuilderFactory;
 		_sortConverter = sortConverter;
 	}
@@ -71,22 +67,23 @@ public class AdvancedSXPSearchRequestBodyContributor
 			return;
 		}
 
-		CollapseBuilder collapseBuilder = _collapseBuilderFactory.builder();
+		com.liferay.portal.search.collapse.Collapse.Builder builder =
+			new com.liferay.portal.search.collapse.Collapse.Builder();
 
-		collapseBuilder.field(collapse.getField());
+		builder.field(collapse.getField());
 
 		if (ArrayUtil.isNotEmpty(collapse.getInnerHits())) {
 			for (InnerHit innerHit : collapse.getInnerHits()) {
-				collapseBuilder.addInnerHit(_translateInnerHit(innerHit));
+				builder.addInnerHit(_translateInnerHit(innerHit));
 			}
 		}
 
 		if (collapse.getMaxConcurrentGroupRequests() != null) {
-			collapseBuilder.maxConcurrentGroupRequests(
+			builder.maxConcurrentGroupRequests(
 				collapse.getMaxConcurrentGroupRequests());
 		}
 
-		searchRequestBuilder.collapse(collapseBuilder.build());
+		searchRequestBuilder.collapse(builder.build());
 	}
 
 	private void _setFields(
@@ -169,7 +166,6 @@ public class AdvancedSXPSearchRequestBodyContributor
 		return innerHitBuilder.build();
 	}
 
-	private final CollapseBuilderFactory _collapseBuilderFactory;
 	private final InnerHitBuilderFactory _innerHitBuilderFactory;
 	private final SortConverter _sortConverter;
 

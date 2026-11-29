@@ -27,7 +27,7 @@ import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.search.collapse.CollapseBuilderFactory;
+import com.liferay.portal.search.collapse.Collapse;
 import com.liferay.portal.search.collapse.InnerHitBuilderFactory;
 import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.query.QueriesUtil;
@@ -250,7 +250,7 @@ public class SearchRequestBuilderTest {
 		SearchRequestBuilder searchRequestBuilder =
 			_searchRequestBuilderFactory.builder(
 			).collapse(
-				_collapseBuilderFactory.builder(
+				new Collapse.Builder(
 				).field(
 					"localized_title_en_US_sortable.keyword_lowercase"
 				).build()
@@ -472,9 +472,6 @@ public class SearchRequestBuilderTest {
 	private boolean _isElasticsearch() {
 		return Objects.equals(_searchEngine.getVendor(), "Elasticsearch");
 	}
-
-	@Inject
-	private CollapseBuilderFactory _collapseBuilderFactory;
 
 	@Inject
 	private ComplexQueryPartBuilderFactory _complexQueryPartBuilderFactory;
