@@ -5,23 +5,22 @@
 
 package com.liferay.commerce.term.internal.entry.type;
 
+import com.liferay.commerce.term.constants.CommerceTermEntryConstants;
 import com.liferay.commerce.term.entry.type.CommerceTermEntryType;
 import com.liferay.commerce.term.entry.type.CommerceTermEntryTypeRegistry;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alessio Antonio Rendina
@@ -32,11 +31,10 @@ public class CommerceTermEntryTypeRegistryImpl
 
 	@Override
 	public CommerceTermEntryType getCommerceTermEntryType(String key) {
-		ServiceTrackerCustomizerFactory.ServiceWrapper<CommerceTermEntryType>
-			commerceTermEntryTypeServiceWrapper = _serviceTrackerMap.getService(
-				key);
+		CommerceTermEntryType commerceTermEntryType =
+			_commerceTermEntryTypes.get(key);
 
-		if (commerceTermEntryTypeServiceWrapper == null) {
+		if (commerceTermEntryType == null) {
 			if (_log.isDebugEnabled()) {
 				_log.debug(
 					"No commerce term entry type registered with key " + key);
@@ -45,49 +43,33 @@ public class CommerceTermEntryTypeRegistryImpl
 			return null;
 		}
 
-		return commerceTermEntryTypeServiceWrapper.getService();
+		return commerceTermEntryType;
 	}
 
 	@Override
 	public List<CommerceTermEntryType> getCommerceTermEntryTypes() {
-		List<CommerceTermEntryType> commerceTermEntryTypes = new ArrayList<>();
-
-		List
-			<ServiceTrackerCustomizerFactory.ServiceWrapper
-				<CommerceTermEntryType>> commerceTermEntryTypeServiceWrappers =
-					ListUtil.fromCollection(_serviceTrackerMap.values());
-
-		for (ServiceTrackerCustomizerFactory.ServiceWrapper
-				<CommerceTermEntryType> commerceTermEntryTypeServiceWrapper :
-					commerceTermEntryTypeServiceWrappers) {
-
-			commerceTermEntryTypes.add(
-				commerceTermEntryTypeServiceWrapper.getService());
-		}
-
-		return Collections.unmodifiableList(commerceTermEntryTypes);
+		return Collections.unmodifiableList(
+			ListUtil.fromCollection(_commerceTermEntryTypes.values()));
 	}
 
 	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, CommerceTermEntryType.class,
-			"commerce.term.entry.type.key",
-			ServiceTrackerCustomizerFactory.
-				<CommerceTermEntryType>serviceWrapper(bundleContext));
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerMap.close();
+	protected void activate() {
+		_commerceTermEntryTypes =
+			LinkedHashMapBuilder.<String, CommerceTermEntryType>put(
+				CommerceTermEntryConstants.TYPE_PAYMENT_TERMS,
+				new PaymentTermsCommerceTermEntryType(_language)
+			).put(
+				CommerceTermEntryConstants.TYPE_DELIVERY_TERMS,
+				new DeliveryTermsCommerceTermEntryType(_language)
+			).build();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CommerceTermEntryTypeRegistryImpl.class);
 
-	private ServiceTrackerMap
-		<String,
-		 ServiceTrackerCustomizerFactory.ServiceWrapper<CommerceTermEntryType>>
-			_serviceTrackerMap;
+	private Map<String, CommerceTermEntryType> _commerceTermEntryTypes;
+
+	@Reference
+	private Language _language;
 
 }

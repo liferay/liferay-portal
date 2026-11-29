@@ -13,18 +13,15 @@ import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Alessio Antonio Rendina
  */
-@Component(
-	property = "commerce.term.entry.type.key=" + CommerceTermEntryConstants.TYPE_DELIVERY_TERMS,
-	service = CommerceTermEntryType.class
-)
 public class DeliveryTermsCommerceTermEntryType
 	implements CommerceTermEntryType {
+
+	public DeliveryTermsCommerceTermEntryType(Language language) {
+		_language = language;
+	}
 
 	@Override
 	public String getKey() {
@@ -40,7 +37,6 @@ public class DeliveryTermsCommerceTermEntryType
 			resourceBundle, CommerceTermEntryConstants.TYPE_DELIVERY_TERMS);
 	}
 
-	@Reference
-	private Language _language;
+	private final Language _language;
 
 }
