@@ -22,7 +22,6 @@ import com.liferay.portal.odata.filter.expression.ListExpression;
 import com.liferay.portal.odata.filter.expression.LiteralExpression;
 import com.liferay.portal.odata.filter.expression.MethodExpression;
 import com.liferay.portal.odata.filter.expression.UnaryExpression;
-import com.liferay.portal.odata.internal.filter.expression.BinaryExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.ComplexPropertyExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.LiteralExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.MemberExpressionImpl;
@@ -147,7 +146,7 @@ public class ExpressionVisitorImplTest {
 	public void testVisitBinaryExpressionOperationWithComplexEntityField()
 		throws Exception {
 
-		BinaryExpression binaryExpression = new BinaryExpressionImpl(
+		BinaryExpression binaryExpression = new BinaryExpression(
 			new MemberExpressionImpl(
 				new ComplexPropertyExpressionImpl(
 					"complexField",
