@@ -10,24 +10,22 @@ import com.liferay.info.field.type.OptionInfoFieldType;
 import com.liferay.info.field.type.SelectInfoFieldType;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONArray;
+import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.template.info.field.transformer.TemplateNodeTransformer;
 
 import java.util.List;
 import java.util.Map;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Lourdes Fernández Besada
  */
-@Component(
-	property = "info.field.type.class.name=com.liferay.info.field.type.SelectInfoFieldType",
-	service = TemplateNodeTransformer.class
-)
 public class SelectInfoFieldTypeTemplateNodeTransformer
 	extends BaseSelectInfoFieldTypeTemplateNodeTransformer {
+
+	public SelectInfoFieldTypeTemplateNodeTransformer(JSONFactory jsonFactory) {
+		super(jsonFactory);
+	}
 
 	@Override
 	protected Map<String, String> getAttributes() {

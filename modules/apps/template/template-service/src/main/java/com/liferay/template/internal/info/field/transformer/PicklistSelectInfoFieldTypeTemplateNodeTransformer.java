@@ -6,21 +6,21 @@
 package com.liferay.template.internal.info.field.transformer;
 
 import com.liferay.portal.kernel.json.JSONArray;
-import com.liferay.template.info.field.transformer.TemplateNodeTransformer;
+import com.liferay.portal.kernel.json.JSONFactory;
 
 import java.util.Map;
-
-import org.osgi.service.component.annotations.Component;
 
 /**
  * @author Lourdes Fernández Besada
  */
-@Component(
-	property = "info.field.type.class.name=com.liferay.info.field.type.PicklistSelectInfoFieldType",
-	service = TemplateNodeTransformer.class
-)
 public class PicklistSelectInfoFieldTypeTemplateNodeTransformer
 	extends SelectInfoFieldTypeTemplateNodeTransformer {
+
+	public PicklistSelectInfoFieldTypeTemplateNodeTransformer(
+		JSONFactory jsonFactory) {
+
+		super(jsonFactory);
+	}
 
 	@Override
 	protected String getData(

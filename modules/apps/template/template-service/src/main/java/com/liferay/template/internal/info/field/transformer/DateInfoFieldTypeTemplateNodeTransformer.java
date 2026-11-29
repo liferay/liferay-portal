@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.template.info.field.transformer.BaseTemplateNodeTransformer;
-import com.liferay.template.info.field.transformer.TemplateNodeTransformer;
 
 import java.text.DateFormat;
 import java.text.ParseException;
@@ -33,15 +32,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Lourdes Fernández Besada
  */
-@Component(
-	property = "info.field.type.class.name=com.liferay.info.field.type.DateInfoFieldType",
-	service = TemplateNodeTransformer.class
-)
 public class DateInfoFieldTypeTemplateNodeTransformer
 	extends BaseTemplateNodeTransformer {
 

@@ -22,13 +22,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Lourdes Fernández Besada
  */
 public abstract class BaseSelectInfoFieldTypeTemplateNodeTransformer
 	extends BaseTemplateNodeTransformer {
+
+	public BaseSelectInfoFieldTypeTemplateNodeTransformer(
+		JSONFactory jsonFactory) {
+
+		this.jsonFactory = jsonFactory;
+	}
 
 	@Override
 	public TemplateNode transform(
@@ -113,7 +117,6 @@ public abstract class BaseSelectInfoFieldTypeTemplateNodeTransformer
 		return selectedOptionValuesJSONArray;
 	}
 
-	@Reference
-	protected JSONFactory jsonFactory;
+	protected final JSONFactory jsonFactory;
 
 }

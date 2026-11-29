@@ -14,17 +14,10 @@ import com.liferay.portal.kernel.templateparser.TemplateNode;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.template.info.field.transformer.BaseRepeatableFieldTemplateNodeTransformer;
-import com.liferay.template.info.field.transformer.TemplateNodeTransformer;
-
-import org.osgi.service.component.annotations.Component;
 
 /**
  * @author Lourdes Fernández Besada
  */
-@Component(
-	property = "info.field.type.class.name=com.liferay.info.field.type.CategoriesInfoFieldType",
-	service = TemplateNodeTransformer.class
-)
 public class CategoriesInfoFieldTypeTemplateNodeTransformer
 	extends BaseRepeatableFieldTemplateNodeTransformer<KeyLocalizedLabelPair> {
 

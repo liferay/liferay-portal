@@ -12,19 +12,12 @@ import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.portal.kernel.templateparser.TemplateNode;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.template.info.field.transformer.BaseRepeatableFieldTemplateNodeTransformer;
-import com.liferay.template.info.field.transformer.TemplateNodeTransformer;
 
 import java.util.Collections;
-
-import org.osgi.service.component.annotations.Component;
 
 /**
  * @author Lourdes Fernández Besada
  */
-@Component(
-	property = "info.field.type.class.name=com.liferay.info.field.type.TagsInfoFieldType",
-	service = TemplateNodeTransformer.class
-)
 public class DefaultRepeatableFieldTemplateNodeTransformer
 	extends BaseRepeatableFieldTemplateNodeTransformer<Object> {
 
