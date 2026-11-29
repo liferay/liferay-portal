@@ -257,8 +257,6 @@ public class
 	@Test
 	@TestInfo("LPS-182788")
 	public void testCopyFileShouldCopyRatingsEntries() throws Exception {
-		_testCopyFileShouldCopyRatingsEntriesParentGroup();
-
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(group.getGroupId());
 
@@ -306,6 +304,48 @@ public class
 
 		Assert.assertEquals(
 			ratingsEntries2.toString(), 1, ratingsEntries2.size());
+	}
+
+	@Test
+	public void testCopyFileShouldCopyRatingsEntriesParentGroup()
+		throws Exception {
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(group.getGroupId());
+
+		FileEntry fileEntry1 = dlAppService.addFileEntry(
+			RandomTestUtil.randomString(), group.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString(), ContentTypes.TEXT_PLAIN,
+			RandomTestUtil.randomString(), StringPool.BLANK, StringPool.BLANK,
+			StringPool.BLANK, BaseDLAppTestCase.CONTENT.getBytes(), null, null,
+			null, serviceContext);
+
+		String className = DLFileEntryConstants.getClassName();
+
+		_ratingsEntryLocalService.updateEntry(
+			TestPropsValues.getUserId(), className, fileEntry1.getFileEntryId(),
+			0.4D, serviceContext);
+
+		FileEntry fileEntry2 = dlAppService.copyFileEntry(
+			fileEntry1.getFileEntryId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			_childGroup.getGroupId(),
+			DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_BASIC_DOCUMENT,
+			new long[] {group.getGroupId()},
+			ServiceContextTestUtil.getServiceContext(_childGroup.getGroupId()));
+
+		RatingsEntry ratingsEntry = _ratingsEntryLocalService.getEntry(
+			TestPropsValues.getUserId(), className,
+			fileEntry2.getFileEntryId());
+
+		Assert.assertEquals(0.4D, ratingsEntry.getScore(), 0);
+
+		RatingsStats ratingsStats = _ratingsStatsLocalService.getStats(
+			className, fileEntry2.getFileEntryId());
+
+		Assert.assertEquals(0.4D, ratingsStats.getAverageScore(), 0);
+		Assert.assertEquals(1, ratingsStats.getTotalEntries());
 	}
 
 	@Test
@@ -639,47 +679,6 @@ public class
 			ArrayUtil.isEmpty(
 				_assetTagLocalService.getTagNames(
 					className, fileEntry.getFileEntryId())));
-	}
-
-	private void _testCopyFileShouldCopyRatingsEntriesParentGroup()
-		throws Exception {
-
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(group.getGroupId());
-
-		FileEntry fileEntry1 = dlAppService.addFileEntry(
-			RandomTestUtil.randomString(), group.getGroupId(),
-			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
-			RandomTestUtil.randomString(), ContentTypes.TEXT_PLAIN,
-			RandomTestUtil.randomString(), StringPool.BLANK, StringPool.BLANK,
-			StringPool.BLANK, BaseDLAppTestCase.CONTENT.getBytes(), null, null,
-			null, serviceContext);
-
-		String className = DLFileEntryConstants.getClassName();
-
-		_ratingsEntryLocalService.updateEntry(
-			TestPropsValues.getUserId(), className, fileEntry1.getFileEntryId(),
-			0.4D, serviceContext);
-
-		FileEntry fileEntry2 = dlAppService.copyFileEntry(
-			fileEntry1.getFileEntryId(),
-			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
-			_childGroup.getGroupId(),
-			DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_BASIC_DOCUMENT,
-			new long[] {group.getGroupId()},
-			ServiceContextTestUtil.getServiceContext(_childGroup.getGroupId()));
-
-		RatingsEntry ratingsEntry = _ratingsEntryLocalService.getEntry(
-			TestPropsValues.getUserId(), className,
-			fileEntry2.getFileEntryId());
-
-		Assert.assertEquals(0.4D, ratingsEntry.getScore(), 0);
-
-		RatingsStats ratingsStats = _ratingsStatsLocalService.getStats(
-			className, fileEntry2.getFileEntryId());
-
-		Assert.assertEquals(0.4D, ratingsStats.getAverageScore(), 0);
-		Assert.assertEquals(1, ratingsStats.getTotalEntries());
 	}
 
 	private AssetCategory _assetCategory;
