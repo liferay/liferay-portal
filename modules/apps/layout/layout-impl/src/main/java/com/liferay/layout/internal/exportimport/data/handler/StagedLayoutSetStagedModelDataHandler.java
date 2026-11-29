@@ -24,10 +24,10 @@ import com.liferay.exportimport.kernel.lar.StagedModelType;
 import com.liferay.exportimport.kernel.staging.LayoutStagingUtil;
 import com.liferay.exportimport.kernel.staging.MergeLayoutPrototypesThreadLocal;
 import com.liferay.exportimport.kernel.staging.Staging;
-import com.liferay.exportimport.lar.ThemeExporter;
 import com.liferay.exportimport.lar.ThemeImporter;
 import com.liferay.exportimport.staged.model.repository.StagedModelRepository;
 import com.liferay.layout.internal.exportimport.staged.model.repository.StagedLayoutSetStagedModelRepositoryUtil;
+import com.liferay.layout.internal.util.ThemeExporterUtil;
 import com.liferay.layout.set.model.adapter.StagedLayoutSet;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -679,7 +679,8 @@ public class StagedLayoutSetStagedModelDataHandler
 
 		if (layoutSetBranch != null) {
 			try {
-				_themeExporter.exportTheme(portletDataContext, layoutSetBranch);
+				ThemeExporterUtil.exportTheme(
+					portletDataContext, layoutSetBranch);
 			}
 			catch (Exception exception) {
 				if (_log.isWarnEnabled()) {
@@ -692,7 +693,7 @@ public class StagedLayoutSetStagedModelDataHandler
 		}
 		else {
 			try {
-				_themeExporter.exportTheme(portletDataContext, layoutSet);
+				ThemeExporterUtil.exportTheme(portletDataContext, layoutSet);
 			}
 			catch (Exception exception) {
 				if (_log.isWarnEnabled()) {
@@ -1197,9 +1198,6 @@ public class StagedLayoutSetStagedModelDataHandler
 
 	@Reference
 	private Staging _staging;
-
-	@Reference
-	private ThemeExporter _themeExporter;
 
 	@Reference
 	private ThemeImporter _themeImporter;

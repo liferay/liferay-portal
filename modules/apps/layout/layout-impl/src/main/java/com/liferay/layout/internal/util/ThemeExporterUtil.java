@@ -3,11 +3,10 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.exportimport.internal.lar;
+package com.liferay.layout.internal.util;
 
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
-import com.liferay.exportimport.lar.ThemeExporter;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.LayoutSet;
@@ -18,16 +17,12 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.model.adapter.util.ModelAdapterUtil;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Máté Thurzó
  */
-@Component(service = ThemeExporter.class)
-public class ThemeExporterImpl implements ThemeExporter {
+public class ThemeExporterUtil {
 
-	@Override
-	public void exportTheme(
+	public static void exportTheme(
 			PortletDataContext portletDataContext, LayoutSet layoutSet)
 		throws Exception {
 
@@ -70,8 +65,7 @@ public class ThemeExporterImpl implements ThemeExporter {
 			layoutSet.getColorSchemeId(), layoutSet.getCss());
 	}
 
-	@Override
-	public void exportTheme(
+	public static void exportTheme(
 			PortletDataContext portletDataContext,
 			LayoutSetBranch layoutSetBranch)
 		throws Exception {
@@ -105,7 +99,7 @@ public class ThemeExporterImpl implements ThemeExporter {
 			layoutSetBranch.getColorSchemeId(), layoutSetBranch.getCss());
 	}
 
-	private void _exportThemeSettings(
+	private static void _exportThemeSettings(
 			PortletDataContext portletDataContext, String themeId,
 			String colorSchemeId, String css)
 		throws Exception {
@@ -124,6 +118,6 @@ public class ThemeExporterImpl implements ThemeExporter {
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
-		ThemeExporterImpl.class);
+		ThemeExporterUtil.class);
 
 }
