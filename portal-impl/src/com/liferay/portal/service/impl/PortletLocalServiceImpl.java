@@ -8,8 +8,6 @@ package com.liferay.portal.service.impl;
 import com.liferay.admin.kernel.util.PortalMyAccountApplicationType;
 import com.liferay.expando.kernel.model.CustomAttributesDisplay;
 import com.liferay.exportimport.kernel.staging.LayoutStagingUtil;
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
@@ -139,7 +137,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.Filter;
 import org.osgi.framework.ServiceReference;
 import org.osgi.util.tracker.ServiceTracker;
@@ -156,7 +153,6 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 public class PortletLocalServiceImpl extends PortletLocalServiceBaseImpl {
 
 	@Override
-	@SuppressWarnings("unchecked")
 	public void afterPropertiesSet() {
 		super.afterPropertiesSet();
 
@@ -169,19 +165,11 @@ public class PortletLocalServiceImpl extends PortletLocalServiceBaseImpl {
 		Filter filter = SystemBundleUtil.createFilter(
 			"(objectClass=" + FriendlyURLMapper.class.getName() + ")");
 
-		BundleContext bundleContext = SystemBundleUtil.getBundleContext();
-
 		_serviceTracker = new ServiceTracker<>(
-			bundleContext, filter,
+			SystemBundleUtil.getBundleContext(), filter,
 			new FriendlyURLMapperServiceTrackerCustomizer());
 
 		_serviceTracker.open();
-
-		_serviceTrackerList =
-			(ServiceTrackerList<Consumer<Long>>)
-				(ServiceTrackerList<?>)ServiceTrackerListFactory.open(
-					bundleContext, Consumer.class,
-					"(portlets.map.clear.consumer=true)");
 	}
 
 	@Override
@@ -264,10 +252,6 @@ public class PortletLocalServiceImpl extends PortletLocalServiceBaseImpl {
 	@Transactional(enabled = false)
 	public void clearPortletsMap() {
 		_portletsMaps.clear();
-
-		for (Consumer<Long> consumer : _serviceTrackerList) {
-			consumer.accept(null);
-		}
 	}
 
 	@CTAware
@@ -396,8 +380,6 @@ public class PortletLocalServiceImpl extends PortletLocalServiceBaseImpl {
 
 	@Override
 	public void destroy() {
-		_serviceTrackerList.close();
-
 		_serviceTracker.close();
 
 		PortalCacheHelperUtil.removePortalCache(
@@ -1195,10 +1177,6 @@ public class PortletLocalServiceImpl extends PortletLocalServiceBaseImpl {
 	@Transactional(enabled = false)
 	public void removeCompanyPortletsPool(long companyId) {
 		_portletsMaps.remove(companyId);
-
-		for (Consumer<Long> consumer : _serviceTrackerList) {
-			consumer.accept(companyId);
-		}
 	}
 
 	@Override
@@ -2982,7 +2960,6 @@ public class PortletLocalServiceImpl extends PortletLocalServiceBaseImpl {
 	private RolePersistence _rolePersistence;
 
 	private ServiceTracker<FriendlyURLMapper, String[]> _serviceTracker;
-	private ServiceTrackerList<Consumer<Long>> _serviceTrackerList;
 
 	private static class ShardedPortletsMap
 		extends ConcurrentHashMap<String, Portlet> {
