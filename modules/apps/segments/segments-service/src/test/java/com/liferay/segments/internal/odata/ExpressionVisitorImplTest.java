@@ -23,8 +23,8 @@ import com.liferay.portal.odata.filter.expression.ListExpression;
 import com.liferay.portal.odata.filter.expression.LiteralExpression;
 import com.liferay.portal.odata.filter.expression.MemberExpression;
 import com.liferay.portal.odata.filter.expression.MethodExpression;
+import com.liferay.portal.odata.filter.expression.PrimitivePropertyExpression;
 import com.liferay.portal.odata.filter.expression.UnaryExpression;
-import com.liferay.portal.odata.internal.filter.expression.PrimitivePropertyExpressionImpl;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.text.ParsePosition;
@@ -149,7 +149,7 @@ public class ExpressionVisitorImplTest {
 			new MemberExpression(
 				new ComplexPropertyExpression(
 					"complexField",
-					new PrimitivePropertyExpressionImpl(
+					new PrimitivePropertyExpression(
 						"fieldInsideComplexField"))),
 			BinaryExpression.Operation.EQ,
 			new LiteralExpression(

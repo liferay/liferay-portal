@@ -20,7 +20,6 @@ import com.liferay.portal.odata.filter.expression.PrimitivePropertyExpression;
 import com.liferay.portal.odata.filter.expression.PropertyExpression;
 import com.liferay.portal.odata.filter.expression.UnaryExpression;
 import com.liferay.portal.odata.filter.expression.factory.ExpressionFactory;
-import com.liferay.portal.odata.internal.filter.expression.PrimitivePropertyExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.UnaryExpressionImpl;
 
 import java.util.List;
@@ -113,7 +112,7 @@ public class ExpressionFactoryImpl implements ExpressionFactory {
 	public PrimitivePropertyExpression createPrimitivePropertyExpression(
 		String name) {
 
-		return new PrimitivePropertyExpressionImpl(name);
+		return new PrimitivePropertyExpression(name);
 	}
 
 	@Override
