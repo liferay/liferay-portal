@@ -5,6 +5,9 @@
 
 package com.liferay.portal.odata.filter.expression;
 
+import com.liferay.petra.string.StringBundler;
+
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -13,7 +16,32 @@ import java.util.List;
  * @author Cristina González
  * @review
  */
-public interface ListExpression extends Expression {
+public class ListExpression implements Expression {
+
+	public ListExpression(
+		Expression leftOperationExpression, Operation operation,
+		List<Expression> rightOperationExpressions) {
+
+		_leftOperationExpression = leftOperationExpression;
+		_operation = operation;
+		_rightOperationExpressions = rightOperationExpressions;
+	}
+
+	@Override
+	public <T> T accept(ExpressionVisitor<T> expressionVisitor)
+		throws ExpressionVisitException {
+
+		List<T> visitedRightOperationExpressions = new ArrayList<>();
+
+		for (Expression rightOperationExpression : _rightOperationExpressions) {
+			visitedRightOperationExpressions.add(
+				rightOperationExpression.accept(expressionVisitor));
+		}
+
+		return expressionVisitor.visitListExpressionOperation(
+			_operation, _leftOperationExpression.accept(expressionVisitor),
+			visitedRightOperationExpressions);
+	}
 
 	/**
 	 * Returns an {@link Expression} subtree of the left operation.
@@ -21,7 +49,9 @@ public interface ListExpression extends Expression {
 	 * @return Expression sub tree of the left operation
 	 * @review
 	 */
-	public Expression getLeftOperationExpression();
+	public Expression getLeftOperationExpression() {
+		return _leftOperationExpression;
+	}
 
 	/**
 	 * Returns the list expression's operation.
@@ -29,7 +59,9 @@ public interface ListExpression extends Expression {
 	 * @return the operation of the list Expression
 	 * @review
 	 */
-	public Operation getOperation();
+	public Operation getOperation() {
+		return _operation;
+	}
 
 	/**
 	 * Returns a list of the right {@link Expression} operations.
@@ -37,12 +69,25 @@ public interface ListExpression extends Expression {
 	 * @return the expression list
 	 * @review
 	 */
-	public List<Expression> getRightOperationExpressions();
+	public List<Expression> getRightOperationExpressions() {
+		return _rightOperationExpressions;
+	}
+
+	@Override
+	public String toString() {
+		return StringBundler.concat(
+			"{", _leftOperationExpression, " ", _operation.name(), " ",
+			_rightOperationExpressions, '}');
+	}
 
 	public static enum Operation {
 
 		IN
 
 	}
+
+	private final Expression _leftOperationExpression;
+	private final Operation _operation;
+	private final List<Expression> _rightOperationExpressions;
 
 }
