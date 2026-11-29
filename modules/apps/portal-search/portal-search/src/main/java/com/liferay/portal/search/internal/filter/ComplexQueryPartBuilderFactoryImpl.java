@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.internal.filter;
 
+import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.filter.ComplexQueryPartBuilder;
 import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 
@@ -19,7 +20,7 @@ public class ComplexQueryPartBuilderFactoryImpl
 
 	@Override
 	public ComplexQueryPartBuilder builder() {
-		return new ComplexQueryPartImpl.Builder();
+		return new ComplexQueryPart.Builder();
 	}
 
 }
