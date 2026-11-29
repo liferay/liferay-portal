@@ -31,7 +31,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.search.constants.SearchContextAttributes;
-import com.liferay.portal.search.context.SearchContextFactory;
 import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
@@ -44,6 +43,7 @@ import com.liferay.portal.search.web.internal.facet.util.SearchFacetRegistryUtil
 import com.liferay.portal.search.web.internal.portlet.SearchPortletSearchResultPreferences;
 import com.liferay.portal.search.web.internal.search.request.SearchRequestImpl;
 import com.liferay.portal.search.web.internal.search.request.SearchResponseImpl;
+import com.liferay.portal.search.web.internal.util.SearchContextFactoryUtil;
 import com.liferay.portal.search.web.search.request.SearchSettings;
 
 import jakarta.portlet.PortletException;
@@ -71,7 +71,6 @@ public class SearchDisplayContext {
 			IndexSearchPropsValues indexSearchPropsValues,
 			PortletURLFactory portletURLFactory,
 			SummaryBuilderFactory summaryBuilderFactory,
-			SearchContextFactory searchContextFactory,
 			SearchRequestBuilderFactory searchRequestBuilderFactory,
 			JSONFactory jsonFactory)
 		throws PortletException {
@@ -81,7 +80,6 @@ public class SearchDisplayContext {
 		_indexSearchPropsValues = indexSearchPropsValues;
 		_portletURLFactory = portletURLFactory;
 		_summaryBuilderFactory = summaryBuilderFactory;
-		_searchContextFactory = searchContextFactory;
 
 		ThemeDisplaySupplier themeDisplaySupplier =
 			new PortletRequestThemeDisplaySupplier(renderRequest);
@@ -127,7 +125,7 @@ public class SearchDisplayContext {
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		SearchContext searchContext = searchContextFactory.getSearchContext(
+		SearchContext searchContext = SearchContextFactoryUtil.getSearchContext(
 			assetCategoryIds, assetTagNames, themeDisplay.getCompanyId(),
 			ParamUtil.getString(httpServletRequest, "keywords"),
 			themeDisplay.getLayout(), themeDisplay.getLocale(),
@@ -695,7 +693,6 @@ public class SearchDisplayContext {
 	private String _searchConfiguration;
 	private final SearchContainer<Document> _searchContainer;
 	private final SearchContext _searchContext;
-	private final SearchContextFactory _searchContextFactory;
 	private final SearchResultPreferences _searchResultPreferences;
 	private String _searchScopePreferenceString;
 	private final SummaryBuilderFactory _summaryBuilderFactory;

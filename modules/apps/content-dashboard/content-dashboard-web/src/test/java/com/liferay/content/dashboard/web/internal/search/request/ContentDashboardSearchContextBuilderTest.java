@@ -32,7 +32,6 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.search.context.SearchContextFactory;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -67,7 +66,6 @@ public class ContentDashboardSearchContextBuilderTest {
 		_setUpCompanyLocalServiceUtil();
 		_setUpDLFileEntryTypeLocalServiceUtil();
 		_setUpPortal();
-		_setUpSearchContextFactory();
 	}
 
 	@Test
@@ -505,24 +503,10 @@ public class ContentDashboardSearchContextBuilderTest {
 		portalUtil.setPortal(_portal);
 	}
 
-	private void _setUpSearchContextFactory() {
-		Mockito.doReturn(
-			new SearchContext()
-		).when(
-			_searchContextFactory
-		).getSearchContext(
-			Mockito.any(), Mockito.any(), Mockito.anyLong(), Mockito.any(),
-			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyLong(),
-			Mockito.any(), Mockito.anyLong()
-		);
-	}
-
 	private final CompanyLocalService _companyLocalService = Mockito.mock(
 		CompanyLocalService.class);
 	private final DLFileEntryTypeLocalService _dlFileEntryTypeLocalService =
 		Mockito.mock(DLFileEntryTypeLocalService.class);
 	private final Portal _portal = Mockito.mock(Portal.class);
-	private final SearchContextFactory _searchContextFactory = Mockito.mock(
-		SearchContextFactory.class);
 
 }

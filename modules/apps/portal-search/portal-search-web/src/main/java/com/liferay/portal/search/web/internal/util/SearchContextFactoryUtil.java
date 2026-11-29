@@ -3,13 +3,12 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.portal.search.internal.context;
+package com.liferay.portal.search.web.internal.util;
 
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.search.QueryConfig;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.search.context.SearchContextFactory;
 
 import java.io.Serializable;
 
@@ -19,16 +18,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TimeZone;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Bryan Engler
  */
-@Component(service = SearchContextFactory.class)
-public class SearchContextFactoryImpl implements SearchContextFactory {
+public class SearchContextFactoryUtil {
 
-	@Override
-	public SearchContext getSearchContext(
+	public static SearchContext getSearchContext(
 		long[] assetCategoryIds, String[] assetTagNames, long companyId,
 		String keywords, Layout layout, Locale locale,
 		Map<String, String[]> parameters, long scopeGroupId, TimeZone timeZone,
