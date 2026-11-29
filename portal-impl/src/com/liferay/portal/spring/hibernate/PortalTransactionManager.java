@@ -7,6 +7,7 @@ package com.liferay.portal.spring.hibernate;
 
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.InfrastructureUtil;
 
 import jakarta.persistence.PersistenceException;
 
@@ -442,7 +443,9 @@ public class PortalTransactionManager
 	}
 
 	private Session _openSession(ConnectionHolder connectionHolder) {
-		if (connectionHolder == null) {
+		if ((connectionHolder == null) ||
+			InfrastructureUtil.isReadWriteDataSource()) {
+
 			return _sessionFactory.openSession();
 		}
 
