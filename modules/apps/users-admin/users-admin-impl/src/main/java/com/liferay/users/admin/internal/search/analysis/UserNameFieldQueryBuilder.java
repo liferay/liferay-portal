@@ -12,8 +12,8 @@ import com.liferay.portal.kernel.search.MatchQuery;
 import com.liferay.portal.kernel.search.Query;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.analysis.FieldQueryBuilder;
-import com.liferay.portal.search.analysis.KeywordTokenizer;
 import com.liferay.portal.search.engine.SearchEngineInformation;
+import com.liferay.portal.search.util.KeywordTokenizerUtil;
 
 import java.util.List;
 import java.util.Objects;
@@ -33,7 +33,7 @@ public class UserNameFieldQueryBuilder implements FieldQueryBuilder {
 	public Query build(String field, String keywords) {
 		BooleanQuery booleanQuery = new BooleanQuery();
 
-		List<String> tokens = _keywordTokenizer.tokenize(keywords);
+		List<String> tokens = KeywordTokenizerUtil.tokenize(keywords);
 
 		for (String token : tokens) {
 			token = StringUtil.removeChar(token, CharPool.PERCENT);
@@ -60,9 +60,6 @@ public class UserNameFieldQueryBuilder implements FieldQueryBuilder {
 
 		return matchQuery;
 	}
-
-	@Reference
-	private KeywordTokenizer _keywordTokenizer;
 
 	@Reference
 	private SearchEngineInformation _searchEngineInformation;

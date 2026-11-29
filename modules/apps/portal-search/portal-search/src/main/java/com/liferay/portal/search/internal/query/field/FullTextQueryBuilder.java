@@ -8,11 +8,11 @@ package com.liferay.portal.search.internal.query.field;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.search.analysis.KeywordTokenizer;
 import com.liferay.portal.search.internal.analysis.IndexAnalyzerUtil;
 import com.liferay.portal.search.query.BooleanQuery;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.query.Query;
+import com.liferay.portal.search.util.KeywordTokenizerUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,14 +22,10 @@ import java.util.List;
  */
 public class FullTextQueryBuilder {
 
-	public FullTextQueryBuilder(KeywordTokenizer keywordTokenizer) {
-		_keywordTokenizer = keywordTokenizer;
-	}
-
 	public Query build(String field, String keywords) {
 		BooleanQuery booleanQuery = QueriesUtil.booleanQuery();
 
-		List<String> tokens = _keywordTokenizer.tokenize(keywords);
+		List<String> tokens = KeywordTokenizerUtil.tokenize(keywords);
 
 		List<String> phrases = new ArrayList<>(tokens.size());
 		List<String> words = new ArrayList<>(tokens.size());
@@ -158,7 +154,6 @@ public class FullTextQueryBuilder {
 
 	private boolean _autocomplete;
 	private float _exactMatchBoost;
-	private final KeywordTokenizer _keywordTokenizer;
 	private Integer _maxExpansions;
 	private Integer _proximitySlop;
 

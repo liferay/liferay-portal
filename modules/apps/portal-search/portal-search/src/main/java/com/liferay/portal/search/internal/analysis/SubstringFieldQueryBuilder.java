@@ -14,12 +14,11 @@ import com.liferay.portal.kernel.search.QueryTerm;
 import com.liferay.portal.kernel.search.WildcardQuery;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.analysis.FieldQueryBuilder;
-import com.liferay.portal.search.analysis.KeywordTokenizer;
+import com.liferay.portal.search.util.KeywordTokenizerUtil;
 
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author André de Oliveira
@@ -32,7 +31,7 @@ public class SubstringFieldQueryBuilder implements FieldQueryBuilder {
 	public Query build(String field, String keywords) {
 		BooleanQuery booleanQuery = new BooleanQuery();
 
-		List<String> tokens = keywordTokenizer.tokenize(keywords);
+		List<String> tokens = KeywordTokenizerUtil.tokenize(keywords);
 
 		for (String token : tokens) {
 			booleanQuery.add(
@@ -41,9 +40,6 @@ public class SubstringFieldQueryBuilder implements FieldQueryBuilder {
 
 		return booleanQuery;
 	}
-
-	@Reference
-	protected KeywordTokenizer keywordTokenizer;
 
 	private Query _createQuery(String field, String value) {
 		if (StringUtil.startsWith(value, CharPool.QUOTE)) {

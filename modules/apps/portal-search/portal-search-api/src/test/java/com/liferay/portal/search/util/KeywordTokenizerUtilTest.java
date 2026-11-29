@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.portal.search.internal.analysis;
+package com.liferay.portal.search.util;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -19,7 +19,7 @@ import org.junit.Test;
 /**
  * @author Michael C. Han
  */
-public class SimpleKeywordTokenizerTest {
+public class KeywordTokenizerUtilTest {
 
 	@ClassRule
 	@Rule
@@ -44,13 +44,6 @@ public class SimpleKeywordTokenizerTest {
 	}
 
 	@Test
-	public void testRequiresTokenization() {
-		Assert.assertTrue(requiresTokenization("This is a simple test"));
-		Assert.assertTrue(requiresTokenization("This \"is a simple\" test"));
-		Assert.assertFalse(requiresTokenization("\"is a simple\""));
-	}
-
-	@Test
 	public void testTokenize() {
 		_assertTokenize(
 			"This is a simple token test",
@@ -59,7 +52,7 @@ public class SimpleKeywordTokenizerTest {
 
 	@Test(expected = NullPointerException.class)
 	public void testTokenizeNull() {
-		simpleKeywordTokenizer.tokenize(null);
+		KeywordTokenizerUtil.tokenize(null);
 	}
 
 	@Test
@@ -104,15 +97,8 @@ public class SimpleKeywordTokenizerTest {
 			"[\"   This is   \", a, \"   token test   \"]");
 	}
 
-	protected boolean requiresTokenization(String string) {
-		return simpleKeywordTokenizer.requiresTokenization(string);
-	}
-
-	protected final SimpleKeywordTokenizer simpleKeywordTokenizer =
-		new SimpleKeywordTokenizer();
-
 	private void _assertTokenize(String string, String expected) {
-		List<String> tokens = simpleKeywordTokenizer.tokenize(string);
+		List<String> tokens = KeywordTokenizerUtil.tokenize(string);
 
 		Assert.assertEquals(expected, tokens.toString());
 	}

@@ -10,10 +10,9 @@ import com.liferay.portal.kernel.search.BooleanQuery;
 import com.liferay.portal.kernel.search.MatchQuery;
 import com.liferay.portal.kernel.search.Query;
 import com.liferay.portal.search.analysis.FieldQueryBuilder;
-import com.liferay.portal.search.analysis.KeywordTokenizer;
+import com.liferay.portal.search.util.KeywordTokenizerUtil;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Pedro Victor Silvestre
@@ -28,15 +27,12 @@ public class ScimClientIdFieldQueryBuilder implements FieldQueryBuilder {
 	public Query build(String field, String keywords) {
 		BooleanQuery booleanQuery = new BooleanQuery();
 
-		for (String token : keywordTokenizer.tokenize(keywords)) {
+		for (String token : KeywordTokenizerUtil.tokenize(keywords)) {
 			booleanQuery.add(
 				new MatchQuery(field, token), BooleanClauseOccur.SHOULD);
 		}
 
 		return booleanQuery;
 	}
-
-	@Reference
-	protected KeywordTokenizer keywordTokenizer;
 
 }

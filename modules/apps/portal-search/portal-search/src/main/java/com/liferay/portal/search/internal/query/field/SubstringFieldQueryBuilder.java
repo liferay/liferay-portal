@@ -8,16 +8,15 @@ package com.liferay.portal.search.internal.query.field;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.search.analysis.KeywordTokenizer;
 import com.liferay.portal.search.query.BooleanQuery;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.query.Query;
 import com.liferay.portal.search.query.field.FieldQueryBuilder;
+import com.liferay.portal.search.util.KeywordTokenizerUtil;
 
 import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author André de Oliveira
@@ -32,7 +31,7 @@ public class SubstringFieldQueryBuilder implements FieldQueryBuilder {
 	public Query build(String field, String keywords) {
 		BooleanQuery booleanQuery = QueriesUtil.booleanQuery();
 
-		List<String> tokens = keywordTokenizer.tokenize(keywords);
+		List<String> tokens = KeywordTokenizerUtil.tokenize(keywords);
 
 		for (String token : tokens) {
 			booleanQuery.addShouldQueryClauses(createQuery(field, token));
@@ -58,8 +57,5 @@ public class SubstringFieldQueryBuilder implements FieldQueryBuilder {
 
 		return QueriesUtil.wildcard(field, value);
 	}
-
-	@Reference
-	protected KeywordTokenizer keywordTokenizer;
 
 }

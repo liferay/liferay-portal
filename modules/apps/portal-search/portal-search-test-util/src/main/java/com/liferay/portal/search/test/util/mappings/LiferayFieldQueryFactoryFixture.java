@@ -7,7 +7,6 @@ package com.liferay.portal.search.test.util.mappings;
 
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
-import com.liferay.portal.search.internal.analysis.SimpleKeywordTokenizer;
 import com.liferay.portal.search.internal.query.field.AssetTagNamesFieldQueryBuilderFactory;
 import com.liferay.portal.search.internal.query.field.DescriptionFieldQueryBuilder;
 import com.liferay.portal.search.internal.query.field.FieldQueryBuilderFactoryImpl;
@@ -28,15 +27,9 @@ import org.osgi.framework.BundleContext;
 public class LiferayFieldQueryFactoryFixture {
 
 	public LiferayFieldQueryFactoryFixture() {
-		SimpleKeywordTokenizer simpleKeywordTokenizer =
-			new SimpleKeywordTokenizer();
-
-		_descriptionFieldQueryBuilder = createDescriptionFieldQueryBuilder(
-			simpleKeywordTokenizer);
-		_substringFieldQueryBuilder = createSubstringFieldQueryBuilder(
-			simpleKeywordTokenizer);
-		_titleFieldQueryBuilder = createTitleFieldQueryBuilder(
-			simpleKeywordTokenizer);
+		_descriptionFieldQueryBuilder = createDescriptionFieldQueryBuilder();
+		_substringFieldQueryBuilder = createSubstringFieldQueryBuilder();
+		_titleFieldQueryBuilder = createTitleFieldQueryBuilder();
 
 		FieldQueryBuilderFactoryImpl fieldQueryBuilderFactoryImpl =
 			new FieldQueryBuilderFactoryImpl() {
@@ -80,35 +73,19 @@ public class LiferayFieldQueryFactoryFixture {
 	}
 
 	protected static DescriptionFieldQueryBuilder
-		createDescriptionFieldQueryBuilder(
-			SimpleKeywordTokenizer simpleKeywordTokenizer) {
+		createDescriptionFieldQueryBuilder() {
 
-		return new DescriptionFieldQueryBuilder() {
-			{
-				keywordTokenizer = simpleKeywordTokenizer;
-			}
-		};
+		return new DescriptionFieldQueryBuilder();
 	}
 
 	protected static SubstringFieldQueryBuilder
-		createSubstringFieldQueryBuilder(
-			SimpleKeywordTokenizer simpleKeywordTokenizer) {
+		createSubstringFieldQueryBuilder() {
 
-		return new SubstringFieldQueryBuilder() {
-			{
-				keywordTokenizer = simpleKeywordTokenizer;
-			}
-		};
+		return new SubstringFieldQueryBuilder();
 	}
 
-	protected static TitleFieldQueryBuilder createTitleFieldQueryBuilder(
-		SimpleKeywordTokenizer simpleKeywordTokenizer) {
-
-		return new TitleFieldQueryBuilder() {
-			{
-				keywordTokenizer = simpleKeywordTokenizer;
-			}
-		};
+	protected static TitleFieldQueryBuilder createTitleFieldQueryBuilder() {
+		return new TitleFieldQueryBuilder();
 	}
 
 	private final DescriptionFieldQueryBuilder _descriptionFieldQueryBuilder;
