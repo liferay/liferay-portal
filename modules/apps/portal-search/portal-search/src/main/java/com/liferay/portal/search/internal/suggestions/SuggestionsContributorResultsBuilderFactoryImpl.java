@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.internal.suggestions;
 
+import com.liferay.portal.search.suggestions.SuggestionsContributorResults;
 import com.liferay.portal.search.suggestions.SuggestionsContributorResultsBuilder;
 import com.liferay.portal.search.suggestions.SuggestionsContributorResultsBuilderFactory;
 
@@ -19,7 +20,7 @@ public class SuggestionsContributorResultsBuilderFactoryImpl
 
 	@Override
 	public SuggestionsContributorResultsBuilder builder() {
-		return new SuggestionsContributorResultsImpl.Builder();
+		return new SuggestionsContributorResults.Builder();
 	}
 
 }

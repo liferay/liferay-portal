@@ -5,21 +5,86 @@
 
 package com.liferay.portal.search.suggestions;
 
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.osgi.annotation.versioning.ProviderType;
 
 /**
  * @author Petteri Karttunen
  */
-@ProviderType
-public interface SuggestionsContributorResults {
+public class SuggestionsContributorResults {
 
-	public Map<String, Object> getAttributes();
+	public Map<String, Object> getAttributes() {
+		if (_attributes == null) {
+			return Collections.emptyMap();
+		}
 
-	public String getDisplayGroupName();
+		return _attributes;
+	}
 
-	public List<Suggestion> getSuggestions();
+	public String getDisplayGroupName() {
+		return _displayGroupName;
+	}
+
+	public List<Suggestion> getSuggestions() {
+		if (_suggestions == null) {
+			return Collections.emptyList();
+		}
+
+		return _suggestions;
+	}
+
+	public static class Builder
+		implements SuggestionsContributorResultsBuilder {
+
+		public Builder attribute(String name, Object value) {
+			if (_attributes == null) {
+				_attributes = new HashMap<>();
+			}
+
+			_attributes.put(name, value);
+
+			return this;
+		}
+
+		@Override
+		public SuggestionsContributorResults build() {
+			return new SuggestionsContributorResults(this);
+		}
+
+		@Override
+		public SuggestionsContributorResultsBuilder displayGroupName(
+			String displayGroupName) {
+
+			_displayGroupName = displayGroupName;
+
+			return this;
+		}
+
+		@Override
+		public SuggestionsContributorResultsBuilder suggestions(
+			List<Suggestion> suggestions) {
+
+			_suggestions = suggestions;
+
+			return this;
+		}
+
+		private Map<String, Object> _attributes;
+		private String _displayGroupName;
+		private List<Suggestion> _suggestions;
+
+	}
+
+	private SuggestionsContributorResults(Builder builder) {
+		_attributes = builder._attributes;
+		_displayGroupName = builder._displayGroupName;
+		_suggestions = builder._suggestions;
+	}
+
+	private final Map<String, Object> _attributes;
+	private final String _displayGroupName;
+	private final List<Suggestion> _suggestions;
 
 }
