@@ -5,13 +5,30 @@
 
 package com.liferay.portal.odata.filter.expression;
 
+import com.liferay.petra.string.StringBundler;
+
 /**
  * Models a collection {@code PropertyExpression}.
  *
  * @author Rubén Pulido
  * @review
  */
-public interface CollectionPropertyExpression extends PropertyExpression {
+public class CollectionPropertyExpression implements PropertyExpression {
+
+	public CollectionPropertyExpression(
+		LambdaFunctionExpression lambdaFunctionExpression,
+		PropertyExpression propertyExpression) {
+
+		_lambdaFunctionExpression = lambdaFunctionExpression;
+		_propertyExpression = propertyExpression;
+	}
+
+	@Override
+	public <T> T accept(ExpressionVisitor<T> expressionVisitor)
+		throws ExpressionVisitException {
+
+		return expressionVisitor.visitCollectionPropertyExpression(this);
+	}
 
 	/**
 	 * Gets the lambda function expression.
@@ -19,7 +36,14 @@ public interface CollectionPropertyExpression extends PropertyExpression {
 	 * @return the lambda function expression
 	 * @review
 	 */
-	public LambdaFunctionExpression getLambdaFunctionExpression();
+	public LambdaFunctionExpression getLambdaFunctionExpression() {
+		return _lambdaFunctionExpression;
+	}
+
+	@Override
+	public String getName() {
+		return _propertyExpression.getName();
+	}
 
 	/**
 	 * Gets the property expression.
@@ -27,6 +51,18 @@ public interface CollectionPropertyExpression extends PropertyExpression {
 	 * @return the property expression
 	 * @review
 	 */
-	public PropertyExpression getPropertyExpression();
+	public PropertyExpression getPropertyExpression() {
+		return _propertyExpression;
+	}
+
+	@Override
+	public String toString() {
+		String string = _propertyExpression.toString();
+
+		return StringBundler.concat(string, "/", _lambdaFunctionExpression);
+	}
+
+	private final LambdaFunctionExpression _lambdaFunctionExpression;
+	private final PropertyExpression _propertyExpression;
 
 }

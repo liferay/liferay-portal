@@ -20,7 +20,6 @@ import com.liferay.portal.odata.filter.expression.PrimitivePropertyExpression;
 import com.liferay.portal.odata.filter.expression.PropertyExpression;
 import com.liferay.portal.odata.filter.expression.UnaryExpression;
 import com.liferay.portal.odata.filter.expression.factory.ExpressionFactory;
-import com.liferay.portal.odata.internal.filter.expression.CollectionPropertyExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.ComplexPropertyExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.LambdaFunctionExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.LambdaVariableExpressionImpl;
@@ -57,7 +56,7 @@ public class ExpressionFactoryImpl implements ExpressionFactory {
 		LambdaFunctionExpression lambdaFunctionExpression,
 		PropertyExpression propertyExpression) {
 
-		return new CollectionPropertyExpressionImpl(
+		return new CollectionPropertyExpression(
 			lambdaFunctionExpression, propertyExpression);
 	}
 
