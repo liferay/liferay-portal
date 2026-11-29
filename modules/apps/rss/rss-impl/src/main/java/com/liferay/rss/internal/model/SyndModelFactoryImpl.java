@@ -37,7 +37,7 @@ public class SyndModelFactoryImpl implements SyndModelFactory {
 
 	@Override
 	public SyndFeed createSyndFeed() {
-		return new SyndFeedImpl();
+		return new SyndFeed();
 	}
 
 	@Override
