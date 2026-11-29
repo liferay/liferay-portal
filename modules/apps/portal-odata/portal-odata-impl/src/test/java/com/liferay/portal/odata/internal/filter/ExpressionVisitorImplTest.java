@@ -34,8 +34,6 @@ import com.liferay.portal.odata.filter.expression.MethodExpression;
 import com.liferay.portal.odata.filter.expression.UnaryExpression;
 import com.liferay.portal.odata.filter.expression.factory.ExpressionFactory;
 import com.liferay.portal.odata.internal.filter.expression.factory.ExpressionFactoryImpl;
-import com.liferay.portal.search.internal.query.NestedFieldQueryHelperImpl;
-import com.liferay.portal.search.query.NestedFieldQueryHelper;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.text.ParseException;
@@ -558,8 +556,7 @@ public class ExpressionVisitorImplTest {
 					return collectionEntityField.getName();
 				}
 
-			},
-			nestedFieldQueryHelper);
+			});
 
 		QueryFilter queryFilter =
 			(QueryFilter)expressionVisitorImpl.visitLambdaFunctionExpression(
@@ -668,8 +665,7 @@ public class ExpressionVisitorImplTest {
 					return entityField1.getName();
 				}
 
-			},
-			nestedFieldQueryHelper);
+			});
 
 		MemberExpression memberExpression =
 			_expressionFactory.createMemberExpression(
@@ -737,8 +733,7 @@ public class ExpressionVisitorImplTest {
 			"yyyyMMddHHmmss");
 
 		ExpressionVisitorImpl expressionVisitorImpl = new ExpressionVisitorImpl(
-			simpleDateFormat, LocaleUtil.getDefault(), _entityModel,
-			nestedFieldQueryHelper);
+			simpleDateFormat, LocaleUtil.getDefault(), _entityModel);
 
 		Date actualDate = simpleDateFormat.parse(
 			(String)expressionVisitorImpl.visitMethodExpression(
@@ -866,9 +861,6 @@ public class ExpressionVisitorImplTest {
 			queryBooleanClause.getBooleanClauseOccur());
 	}
 
-	protected static final NestedFieldQueryHelper nestedFieldQueryHelper =
-		new NestedFieldQueryHelperImpl();
-
 	private static final EntityModel _entityModel = new EntityModel() {
 
 		@Override
@@ -908,6 +900,6 @@ public class ExpressionVisitorImplTest {
 	private static final ExpressionVisitorImpl _expressionVisitorImpl =
 		new ExpressionVisitorImpl(
 			new SimpleDateFormat("yyyyMMddHHmmss"), LocaleUtil.getDefault(),
-			_entityModel, nestedFieldQueryHelper);
+			_entityModel);
 
 }

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.portal.search.internal.query;
+package com.liferay.portal.odata.internal.filter.util;
 
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.search.BooleanClauseOccur;
@@ -12,20 +12,17 @@ import com.liferay.portal.kernel.search.NestedQuery;
 import com.liferay.portal.kernel.search.Query;
 import com.liferay.portal.kernel.search.TermQuery;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.search.query.NestedFieldQueryHelper;
 
 import java.util.function.Function;
-
-import org.osgi.service.component.annotations.Component;
 
 /**
  * @author Bryan Engler
  */
-@Component(service = NestedFieldQueryHelper.class)
-public class NestedFieldQueryHelperImpl implements NestedFieldQueryHelper {
+public class NestedFieldQueryUtil {
 
-	@Override
-	public Query getQuery(String field, Function<String, Query> queryFunction) {
+	public static Query getQuery(
+		String field, Function<String, Query> queryFunction) {
+
 		if (field.startsWith("nestedFieldArray.") &&
 			field.contains(StringPool.POUND)) {
 

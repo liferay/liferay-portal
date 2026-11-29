@@ -33,7 +33,6 @@ import com.liferay.portal.odata.filter.expression.MethodExpression;
 import com.liferay.portal.odata.filter.expression.NavigationPropertyExpression;
 import com.liferay.portal.odata.filter.expression.factory.ExpressionFactory;
 import com.liferay.portal.odata.internal.filter.expression.factory.ExpressionFactoryImpl;
-import com.liferay.portal.search.internal.query.NestedFieldQueryHelperImpl;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.text.ParseException;
@@ -170,11 +169,7 @@ public class ExpressionConvertImplTest {
 					Collections.emptyList(), MethodExpression.Type.NOW));
 
 		ExpressionConvertImpl expressionConvertImpl =
-			new ExpressionConvertImpl() {
-				{
-					nestedFieldQueryHelper = new NestedFieldQueryHelperImpl();
-				}
-			};
+			new ExpressionConvertImpl();
 
 		QueryFilter queryFilter = (QueryFilter)expressionConvertImpl.convert(
 			binaryExpression, LocaleUtil.getDefault(), _entityModel);
@@ -293,11 +288,7 @@ public class ExpressionConvertImplTest {
 		new ExpressionFactoryImpl();
 
 	private final ExpressionConvertImpl _expressionConvertImpl =
-		new ExpressionConvertImpl() {
-			{
-				nestedFieldQueryHelper = new NestedFieldQueryHelperImpl();
-			}
-		};
+		new ExpressionConvertImpl();
 	private final SimpleDateFormat _simpleDateFormat = new SimpleDateFormat(
 		"yyyyMMddHHmmss");
 

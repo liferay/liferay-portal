@@ -39,7 +39,7 @@ import com.liferay.portal.odata.filter.expression.MethodExpression;
 import com.liferay.portal.odata.filter.expression.PrimitivePropertyExpression;
 import com.liferay.portal.odata.filter.expression.PropertyExpression;
 import com.liferay.portal.odata.filter.expression.UnaryExpression;
-import com.liferay.portal.search.query.NestedFieldQueryHelper;
+import com.liferay.portal.odata.internal.filter.util.NestedFieldQueryUtil;
 
 import java.text.Format;
 import java.text.ParseException;
@@ -58,13 +58,11 @@ import java.util.Objects;
 public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 
 	public ExpressionVisitorImpl(
-		Format format, Locale locale, EntityModel entityModel,
-		NestedFieldQueryHelper nestedFieldQueryHelper) {
+		Format format, Locale locale, EntityModel entityModel) {
 
 		_format = format;
 		_locale = locale;
 		_entityModel = entityModel;
-		_nestedFieldQueryHelper = nestedFieldQueryHelper;
 	}
 
 	@Override
@@ -123,8 +121,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 				_getLambdaEntityModel(
 					lambdaFunctionExpression.getVariableName(),
 					(CollectionEntityField)entityFieldsMap.get(
-						collectionPropertyExpression.getName())),
-				_nestedFieldQueryHelper));
+						collectionPropertyExpression.getName()))));
 	}
 
 	@Override
@@ -302,7 +299,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 			entityField.getFilterableValue(fieldValue));
 
 		return new QueryFilter(
-			_nestedFieldQueryHelper.getQuery(
+			NestedFieldQueryUtil.getQuery(
 				entityField.getFilterableName(locale),
 				fieldName -> new WildcardQuery(fieldName, "*" + value + "*")));
 	}
@@ -339,7 +336,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 		}
 
 		return new QueryFilter(
-			_nestedFieldQueryHelper.getQuery(
+			NestedFieldQueryUtil.getQuery(
 				entityField.getFilterableName(locale),
 				fieldName -> new TermQuery(
 					fieldName, entityField.getFilterableValue(fieldValue))));
@@ -360,7 +357,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 			Objects.equals(entityField.getType(), EntityField.Type.STRING)) {
 
 			return new QueryFilter(
-				_nestedFieldQueryHelper.getQuery(
+				NestedFieldQueryUtil.getQuery(
 					entityField.getFilterableName(locale),
 					fieldName -> new TermRangeQuery(
 						fieldName, entityField.getFilterableValue(fieldValue),
@@ -387,7 +384,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 			Objects.equals(entityField.getType(), EntityField.Type.STRING)) {
 
 			return new QueryFilter(
-				_nestedFieldQueryHelper.getQuery(
+				NestedFieldQueryUtil.getQuery(
 					entityField.getFilterableName(locale),
 					fieldName -> new TermRangeQuery(
 						fieldName, entityField.getFilterableValue(fieldValue),
@@ -406,7 +403,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 
 		for (Object fieldValue : fieldValues) {
 			booleanQuery.add(
-				_nestedFieldQueryHelper.getQuery(
+				NestedFieldQueryUtil.getQuery(
 					entityField.getFilterableName(locale),
 					fieldName -> new TermQuery(
 						fieldName, entityField.getFilterableValue(fieldValue))),
@@ -431,7 +428,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 			Objects.equals(entityField.getType(), EntityField.Type.STRING)) {
 
 			return new QueryFilter(
-				_nestedFieldQueryHelper.getQuery(
+				NestedFieldQueryUtil.getQuery(
 					entityField.getFilterableName(locale),
 					fieldName -> new TermRangeQuery(
 						fieldName, null,
@@ -459,7 +456,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 			Objects.equals(entityField.getType(), EntityField.Type.STRING)) {
 
 			return new QueryFilter(
-				_nestedFieldQueryHelper.getQuery(
+				NestedFieldQueryUtil.getQuery(
 					entityField.getFilterableName(locale),
 					fieldName -> new TermRangeQuery(
 						fieldName, null,
@@ -502,7 +499,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 
 		booleanFilter.add(
 			new QueryFilter(
-				_nestedFieldQueryHelper.getQuery(
+				NestedFieldQueryUtil.getQuery(
 					entityField.getFilterableName(locale),
 					fieldName -> new TermQuery(
 						fieldName,
@@ -530,7 +527,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 		}
 
 		return new QueryFilter(
-			_nestedFieldQueryHelper.getQuery(
+			NestedFieldQueryUtil.getQuery(
 				entityField.getFilterableName(locale),
 				fieldName -> new WildcardQuery(fieldName, "*")));
 	}
@@ -573,7 +570,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 			entityField.getFilterableValue(fieldValue));
 
 		return new QueryFilter(
-			_nestedFieldQueryHelper.getQuery(
+			NestedFieldQueryUtil.getQuery(
 				entityField.getFilterableName(locale),
 				fieldName -> new WildcardQuery(fieldName, value + "*")));
 	}
@@ -581,7 +578,6 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Object> {
 	private final EntityModel _entityModel;
 	private final Format _format;
 	private final Locale _locale;
-	private final NestedFieldQueryHelper _nestedFieldQueryHelper;
 	private final Date _now = new Date();
 
 }
