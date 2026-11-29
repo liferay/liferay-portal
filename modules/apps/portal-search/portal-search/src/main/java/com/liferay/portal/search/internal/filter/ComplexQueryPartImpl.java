@@ -14,23 +14,6 @@ import com.liferay.portal.search.query.Query;
  */
 public class ComplexQueryPartImpl implements ComplexQueryPart {
 
-	public ComplexQueryPartImpl() {
-	}
-
-	public ComplexQueryPartImpl(ComplexQueryPartImpl complexQueryPartImpl) {
-		_additive = complexQueryPartImpl._additive;
-		_boost = complexQueryPartImpl._boost;
-		_disabled = complexQueryPartImpl._disabled;
-		_field = complexQueryPartImpl._field;
-		_rootClause = complexQueryPartImpl._rootClause;
-		_name = complexQueryPartImpl._name;
-		_occur = complexQueryPartImpl._occur;
-		_parent = complexQueryPartImpl._parent;
-		_query = complexQueryPartImpl._query;
-		_type = complexQueryPartImpl._type;
-		_value = complexQueryPartImpl._value;
-	}
-
 	@Override
 	public Float getBoost() {
 		return _boost;
@@ -90,101 +73,124 @@ public class ComplexQueryPartImpl implements ComplexQueryPart {
 
 		@Override
 		public ComplexQueryPartBuilder additive(boolean additive) {
-			_complexQueryPartImpl._additive = additive;
+			_additive = additive;
 
 			return this;
 		}
 
 		@Override
 		public ComplexQueryPartBuilder boost(Float boost) {
-			_complexQueryPartImpl._boost = boost;
+			_boost = boost;
 
 			return this;
 		}
 
 		@Override
 		public ComplexQueryPart build() {
-			return new ComplexQueryPartImpl(_complexQueryPartImpl);
+			return new ComplexQueryPartImpl(this);
 		}
 
 		@Override
 		public ComplexQueryPartBuilder disabled(boolean disabled) {
-			_complexQueryPartImpl._disabled = disabled;
+			_disabled = disabled;
 
 			return this;
 		}
 
 		@Override
 		public Builder field(String field) {
-			_complexQueryPartImpl._field = field;
+			_field = field;
 
 			return this;
 		}
 
 		@Override
 		public ComplexQueryPartBuilder name(String name) {
-			_complexQueryPartImpl._name = name;
+			_name = name;
 
 			return this;
 		}
 
 		@Override
 		public ComplexQueryPartBuilder occur(String occur) {
-			_complexQueryPartImpl._occur = occur;
+			_occur = occur;
 
 			return this;
 		}
 
 		@Override
 		public ComplexQueryPartBuilder parent(String parent) {
-			_complexQueryPartImpl._parent = parent;
+			_parent = parent;
 
 			return this;
 		}
 
 		@Override
 		public ComplexQueryPartBuilder query(Query query) {
-			_complexQueryPartImpl._query = query;
+			_query = query;
 
 			return this;
 		}
 
 		@Override
 		public Builder rootClause(boolean rootClause) {
-			_complexQueryPartImpl._rootClause = rootClause;
+			_rootClause = rootClause;
 
 			return this;
 		}
 
 		@Override
 		public Builder type(String type) {
-			_complexQueryPartImpl._type = type;
+			_type = type;
 
 			return this;
 		}
 
 		@Override
 		public Builder value(String value) {
-			_complexQueryPartImpl._value = value;
+			_value = value;
 
 			return this;
 		}
 
-		private final ComplexQueryPartImpl _complexQueryPartImpl =
-			new ComplexQueryPartImpl();
+		private boolean _additive;
+		private Float _boost;
+		private boolean _disabled;
+		private String _field;
+		private String _name;
+		private String _occur;
+		private String _parent;
+		private Query _query;
+		private boolean _rootClause;
+		private String _type;
+		private String _value;
 
 	}
 
-	private boolean _additive;
-	private Float _boost;
-	private boolean _disabled;
-	private String _field;
-	private String _name;
-	private String _occur;
-	private String _parent;
-	private Query _query;
-	private boolean _rootClause;
-	private String _type;
-	private String _value;
+	private ComplexQueryPartImpl(Builder builder) {
+		_additive = builder._additive;
+		_boost = builder._boost;
+		_disabled = builder._disabled;
+		_field = builder._field;
+		_name = builder._name;
+		_occur = builder._occur;
+		_parent = builder._parent;
+		_query = builder._query;
+		_rootClause = builder._rootClause;
+		_type = builder._type;
+		_value = builder._value;
+	}
+
+	private final boolean _additive;
+	private final Float _boost;
+	private final boolean _disabled;
+	private final String _field;
+	private final String _name;
+	private final String _occur;
+	private final String _parent;
+	private final Query _query;
+	private final boolean _rootClause;
+	private final String _type;
+	private final String _value;
 
 }
