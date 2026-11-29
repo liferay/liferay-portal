@@ -11,15 +11,15 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 
 import java.util.Map;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Jeyvison Nascimento
  * @author Leonardo Barros
  */
-@Component(property = "data.storage.type=json", service = DataStorage.class)
 public class JSONDataStorage implements DataStorage {
+
+	public JSONDataStorage(DataStorage dataStorage) {
+		_dataStorage = dataStorage;
+	}
 
 	@Override
 	public long delete(long dataStorageId) throws Exception {
@@ -61,7 +61,6 @@ public class JSONDataStorage implements DataStorage {
 	private static final Log _log = LogFactoryUtil.getLog(
 		JSONDataStorage.class);
 
-	@Reference(target = "(data.storage.type=default)")
-	private DataStorage _dataStorage;
+	private final DataStorage _dataStorage;
 
 }

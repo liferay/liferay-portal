@@ -19,17 +19,22 @@ import com.liferay.portal.kernel.exception.PortalException;
 
 import java.util.Map;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Preston Crary
  */
-@Component(
-	property = {"data.storage.type=default", "service.ranking:Integer=100"},
-	service = DataStorage.class
-)
 public class DefaultDataStorage implements DataStorage {
+
+	public DefaultDataStorage(
+		CounterLocalService counterLocalService,
+		DDLRecordSetLocalService ddlRecordSetLocalService,
+		DDMFieldLocalService ddmFieldLocalService,
+		DDMStructureLocalService ddmStructureLocalService) {
+
+		_counterLocalService = counterLocalService;
+		_ddlRecordSetLocalService = ddlRecordSetLocalService;
+		_ddmFieldLocalService = ddmFieldLocalService;
+		_ddmStructureLocalService = ddmStructureLocalService;
+	}
 
 	@Override
 	public long delete(long dataStorageId) {
@@ -75,16 +80,9 @@ public class DefaultDataStorage implements DataStorage {
 		return primaryKey;
 	}
 
-	@Reference
-	private CounterLocalService _counterLocalService;
-
-	@Reference
-	private DDLRecordSetLocalService _ddlRecordSetLocalService;
-
-	@Reference
-	private DDMFieldLocalService _ddmFieldLocalService;
-
-	@Reference
-	private DDMStructureLocalService _ddmStructureLocalService;
+	private final CounterLocalService _counterLocalService;
+	private final DDLRecordSetLocalService _ddlRecordSetLocalService;
+	private final DDMFieldLocalService _ddmFieldLocalService;
+	private final DDMStructureLocalService _ddmStructureLocalService;
 
 }
