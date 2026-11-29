@@ -32,7 +32,7 @@ public class SyndModelFactoryImpl implements SyndModelFactory {
 
 	@Override
 	public SyndEntry createSyndEntry() {
-		return new SyndEntryImpl();
+		return new SyndEntry();
 	}
 
 	@Override
