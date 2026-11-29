@@ -22,7 +22,7 @@ import com.liferay.layout.seo.model.LayoutSEOEntryCustomMetaTag;
 import com.liferay.layout.seo.open.graph.OpenGraphConfiguration;
 import com.liferay.layout.seo.service.LayoutSEOEntryLocalService;
 import com.liferay.layout.seo.service.LayoutSEOSiteLocalService;
-import com.liferay.layout.seo.template.LayoutSEOTemplateProcessor;
+import com.liferay.layout.seo.util.LayoutSEOTemplateProcessorUtil;
 import com.liferay.layout.seo.web.internal.configuration.LayoutSEODynamicRenderingConfiguration;
 import com.liferay.layout.seo.web.internal.util.OpenGraphImageProvider;
 import com.liferay.layout.seo.web.internal.util.TitleProviderUtil;
@@ -326,7 +326,7 @@ public class OpenGraphTopHeadDynamicInclude extends BaseDynamicInclude {
 		_openGraphImageProvider = new OpenGraphImageProvider(
 			_ddmFieldLocalService, _ddmStructureLocalService,
 			_dlAppLocalService, _dlFileEntryMetadataLocalService, _dlurlHelper,
-			_layoutSEOSiteLocalService, _layoutSEOTemplateProcessor, _portal);
+			_layoutSEOSiteLocalService, _portal);
 	}
 
 	private String _addLinkTag(
@@ -426,7 +426,7 @@ public class OpenGraphTopHeadDynamicInclude extends BaseDynamicInclude {
 			return null;
 		}
 
-		return _layoutSEOTemplateProcessor.processTemplate(
+		return LayoutSEOTemplateProcessorUtil.processTemplate(
 			template, infoItemFieldValues, locale);
 	}
 
@@ -485,9 +485,6 @@ public class OpenGraphTopHeadDynamicInclude extends BaseDynamicInclude {
 
 	@Reference
 	private LayoutSEOSiteLocalService _layoutSEOSiteLocalService;
-
-	@Reference
-	private LayoutSEOTemplateProcessor _layoutSEOTemplateProcessor;
 
 	@Reference
 	private OpenGraphConfiguration _openGraphConfiguration;

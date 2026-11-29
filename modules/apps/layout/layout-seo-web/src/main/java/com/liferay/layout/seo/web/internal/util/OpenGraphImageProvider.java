@@ -17,7 +17,7 @@ import com.liferay.info.type.WebImage;
 import com.liferay.layout.seo.model.LayoutSEOEntry;
 import com.liferay.layout.seo.model.LayoutSEOSite;
 import com.liferay.layout.seo.service.LayoutSEOSiteLocalService;
-import com.liferay.layout.seo.template.LayoutSEOTemplateProcessor;
+import com.liferay.layout.seo.util.LayoutSEOTemplateProcessorUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -43,13 +43,11 @@ public class OpenGraphImageProvider {
 		DLAppLocalService dlAppLocalService,
 		DLFileEntryMetadataLocalService dlFileEntryMetadataLocalService,
 		DLURLHelper dlurlHelper,
-		LayoutSEOSiteLocalService layoutSEOSiteLocalService,
-		LayoutSEOTemplateProcessor layoutSEOTemplateProcessor, Portal portal) {
+		LayoutSEOSiteLocalService layoutSEOSiteLocalService, Portal portal) {
 
 		_dlAppLocalService = dlAppLocalService;
 		_dlurlHelper = dlurlHelper;
 		_layoutSEOSiteLocalService = layoutSEOSiteLocalService;
-		_layoutSEOTemplateProcessor = layoutSEOTemplateProcessor;
 
 		_fileEntryMetadataOpenGraphTagsProvider =
 			new FileEntryMetadataOpenGraphTagsProvider(
@@ -184,7 +182,7 @@ public class OpenGraphImageProvider {
 			return null;
 		}
 
-		return _layoutSEOTemplateProcessor.processTemplate(
+		return LayoutSEOTemplateProcessorUtil.processTemplate(
 			imageAltMappingFieldKey, infoItemFieldValues, locale);
 	}
 
@@ -329,6 +327,5 @@ public class OpenGraphImageProvider {
 	private final FileEntryMetadataOpenGraphTagsProvider
 		_fileEntryMetadataOpenGraphTagsProvider;
 	private final LayoutSEOSiteLocalService _layoutSEOSiteLocalService;
-	private final LayoutSEOTemplateProcessor _layoutSEOTemplateProcessor;
 
 }
