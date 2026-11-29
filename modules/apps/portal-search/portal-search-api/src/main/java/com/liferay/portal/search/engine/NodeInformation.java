@@ -5,16 +5,57 @@
 
 package com.liferay.portal.search.engine;
 
-import org.osgi.annotation.versioning.ProviderType;
-
 /**
  * @author Bryan Engler
  */
-@ProviderType
-public interface NodeInformation {
+public class NodeInformation {
 
-	public String getName();
+	public String getName() {
+		return _name;
+	}
 
-	public String getVersion();
+	public String getVersion() {
+		return _version;
+	}
+
+	public static class Builder implements NodeInformationBuilder {
+
+		@Override
+		public NodeInformation build() {
+			return new NodeInformation(_nodeInformation);
+		}
+
+		@Override
+		public void name(String name) {
+			_nodeInformation._setName(name);
+		}
+
+		@Override
+		public void version(String version) {
+			_nodeInformation._setVersion(version);
+		}
+
+		private final NodeInformation _nodeInformation = new NodeInformation();
+
+	}
+
+	protected NodeInformation(NodeInformation nodeInformation) {
+		_name = nodeInformation._name;
+		_version = nodeInformation._version;
+	}
+
+	private NodeInformation() {
+	}
+
+	private void _setName(String name) {
+		_name = name;
+	}
+
+	private void _setVersion(String version) {
+		_version = version;
+	}
+
+	private String _name;
+	private String _version;
 
 }

@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.internal.engine;
 
+import com.liferay.portal.search.engine.NodeInformation;
 import com.liferay.portal.search.engine.NodeInformationBuilder;
 import com.liferay.portal.search.engine.NodeInformationBuilderFactory;
 
@@ -19,7 +20,7 @@ public class NodeInformationBuilderFactoryImpl
 
 	@Override
 	public NodeInformationBuilder getNodeInformationBuilder() {
-		return new NodeInformationImpl.Builder();
+		return new NodeInformation.Builder();
 	}
 
 }
