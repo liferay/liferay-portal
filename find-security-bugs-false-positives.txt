@@ -1309,8 +1309,6 @@ com/liferay/commerce/internal/instance/lifecycle/CommerceServicePortalInstanceLi
 com/liferay/commerce/internal/instance/lifecycle/CommerceServicePortalInstanceLifecycleListener.map(Ljava/lang/String;)Ljava/util/Set;:0
 com/liferay/commerce/internal/inventory/CPDefinitionInventoryEngineImpl.getKey()Ljava/lang/String;:SAFE
 com/liferay/commerce/internal/inventory/CPDefinitionInventoryEngineImpl.getLabel(Ljava/util/Locale;)Ljava/lang/String;:SAFE
-com/liferay/commerce/internal/inventory/CPDefinitionOptionValueRelCommerceInventoryCheckerImpl.filterByAvailability(Ljava/util/List;)Ljava/util/List;:0,SAFE
-com/liferay/commerce/internal/inventory/CPInstanceOptionValueRelCommerceInventoryCheckerImpl.filterByAvailability(Ljava/util/List;)Ljava/util/List;:0,SAFE
 com/liferay/commerce/internal/notification/type/OrderAwaitingShipmentCommerceNotificationTypeImpl.getClassName(Ljava/lang/Object;)Ljava/lang/String;:SAFE
 com/liferay/commerce/internal/notification/type/OrderAwaitingShipmentCommerceNotificationTypeImpl.getKey()Ljava/lang/String;:SAFE
 com/liferay/commerce/internal/notification/type/OrderAwaitingShipmentCommerceNotificationTypeImpl.getLabel(Ljava/util/Locale;)Ljava/lang/String;:SAFE
