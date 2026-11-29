@@ -6,23 +6,16 @@
 package com.liferay.portal.search.internal.collapse;
 
 import com.liferay.portal.search.collapse.Collapse;
+import com.liferay.portal.search.collapse.CollapseBuilder;
 import com.liferay.portal.search.collapse.InnerHit;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * @author Petteri Karttunen
  */
 public class CollapseImpl implements Collapse {
-
-	public CollapseImpl(
-		String field, List<InnerHit> innerHits,
-		Integer maxConcurrentGroupRequests) {
-
-		_field = field;
-		_innerHits = innerHits;
-		_maxConcurrentGroupRequests = maxConcurrentGroupRequests;
-	}
 
 	@Override
 	public String getField() {
@@ -37,6 +30,48 @@ public class CollapseImpl implements Collapse {
 	@Override
 	public Integer getMaxConcurrentGroupRequests() {
 		return _maxConcurrentGroupRequests;
+	}
+
+	protected static class Builder implements CollapseBuilder {
+
+		@Override
+		public CollapseBuilder addInnerHit(InnerHit innerHit) {
+			_innerHits.add(innerHit);
+
+			return this;
+		}
+
+		@Override
+		public Collapse build() {
+			return new CollapseImpl(this);
+		}
+
+		@Override
+		public CollapseBuilder field(String field) {
+			_field = field;
+
+			return this;
+		}
+
+		@Override
+		public CollapseBuilder maxConcurrentGroupRequests(
+			Integer maxConcurrentGroupRequests) {
+
+			_maxConcurrentGroupRequests = maxConcurrentGroupRequests;
+
+			return this;
+		}
+
+		private String _field;
+		private final List<InnerHit> _innerHits = new ArrayList<>();
+		private Integer _maxConcurrentGroupRequests;
+
+	}
+
+	private CollapseImpl(Builder builder) {
+		_field = builder._field;
+		_innerHits = builder._innerHits;
+		_maxConcurrentGroupRequests = builder._maxConcurrentGroupRequests;
 	}
 
 	private final String _field;

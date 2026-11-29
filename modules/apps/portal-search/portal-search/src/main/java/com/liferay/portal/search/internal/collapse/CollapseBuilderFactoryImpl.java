@@ -18,7 +18,7 @@ public class CollapseBuilderFactoryImpl implements CollapseBuilderFactory {
 
 	@Override
 	public CollapseBuilder builder() {
-		return new CollapseBuilderImpl();
+		return new CollapseImpl.Builder();
 	}
 
 }
