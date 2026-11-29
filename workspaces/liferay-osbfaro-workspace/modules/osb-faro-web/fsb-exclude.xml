@@ -20,14 +20,4 @@
 		<Class name="com.liferay.osb.faro.web.internal.servlet.filter.FaroFilter" />
 		<Method name="processFilter" />
 	</Match>
-	<Match>
-		<Bug pattern="URLCONNECTION_SSRF_FD" />
-		<Class name="com.liferay.osb.faro.web.internal.util.PhotoURLHelper" />
-		<Method name="getPhotoURL" />
-	</Match>
-	<Match>
-		<Bug pattern="URLCONNECTION_SSRF_FD" />
-		<Class name="com.liferay.osb.faro.web.internal.util.PhotoURLHelper" />
-		<Method name="getPhotoURL" />
-	</Match>
 </FindBugsFilter>
