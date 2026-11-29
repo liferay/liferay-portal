@@ -17,8 +17,6 @@ import com.liferay.asset.list.constants.AssetListConstants;
 import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.service.AssetListEntryLocalService;
 import com.liferay.asset.list.service.AssetListEntryLocalServiceUtil;
-import com.liferay.asset.test.util.asset.renderer.factory.TestAssetRendererFactory;
-import com.liferay.asset.util.AssetRendererFactoryClassProvider;
 import com.liferay.depot.util.SiteConnectedGroupGroupProviderUtil;
 import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.item.selector.ItemSelector;
@@ -77,7 +75,6 @@ import org.junit.Test;
 import org.mockito.AdditionalMatchers;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
-import org.mockito.stubbing.Answer;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
@@ -781,19 +778,7 @@ public class EditAssetListDisplayContextTest {
 	private EditAssetListDisplayContext _getEditAssetListDisplayContext(
 		UnicodeProperties unicodeProperties) {
 
-		AssetRendererFactoryClassProvider assetRendererFactoryClassProvider =
-			Mockito.mock(AssetRendererFactoryClassProvider.class);
-
-		Mockito.when(
-			assetRendererFactoryClassProvider.getClass(
-				Mockito.any(AssetRendererFactory.class))
-		).thenAnswer(
-			(Answer<Class<? extends AssetRendererFactory<?>>>)
-				invocationOnMock -> TestAssetRendererFactory.class
-		);
-
 		return new EditAssetListDisplayContext(
-			assetRendererFactoryClassProvider,
 			Mockito.mock(InfoSearchClassMapperRegistry.class),
 			Mockito.mock(ItemSelector.class),
 			Mockito.mock(ObjectDefinitionLocalService.class), _portletRequest,

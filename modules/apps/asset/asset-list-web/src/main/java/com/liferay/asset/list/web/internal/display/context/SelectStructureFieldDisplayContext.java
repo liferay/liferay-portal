@@ -10,7 +10,7 @@ import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.model.ClassType;
 import com.liferay.asset.kernel.model.ClassTypeField;
 import com.liferay.asset.kernel.model.ClassTypeReader;
-import com.liferay.asset.util.AssetRendererFactoryClassProvider;
+import com.liferay.asset.util.AssetRendererFactoryClassProviderUtil;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.SelectOption;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -35,10 +35,8 @@ import java.util.Objects;
 public class SelectStructureFieldDisplayContext {
 
 	public SelectStructureFieldDisplayContext(
-		AssetRendererFactoryClassProvider assetRendererFactoryClassProvider,
 		RenderRequest renderRequest, RenderResponse renderResponse) {
 
-		_assetRendererFactoryClassProvider = assetRendererFactoryClassProvider;
 		_renderRequest = renderRequest;
 		_renderResponse = renderResponse;
 
@@ -55,7 +53,7 @@ public class SelectStructureFieldDisplayContext {
 						getAssetRendererFactoryByClassName(_getClassName());
 
 				Class<? extends AssetRendererFactory<?>> clazz =
-					_assetRendererFactoryClassProvider.getClass(
+					AssetRendererFactoryClassProviderUtil.getClass(
 						assetRendererFactory);
 
 				String className = clazz.getName();
@@ -178,8 +176,6 @@ public class SelectStructureFieldDisplayContext {
 		return _ddmStructureFieldValue;
 	}
 
-	private final AssetRendererFactoryClassProvider
-		_assetRendererFactoryClassProvider;
 	private String _className;
 	private Long _classTypeId;
 	private String _ddmStructureFieldName;

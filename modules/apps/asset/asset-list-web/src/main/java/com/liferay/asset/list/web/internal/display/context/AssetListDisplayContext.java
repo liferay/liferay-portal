@@ -23,7 +23,7 @@ import com.liferay.asset.list.web.internal.security.permission.resource.AssetLis
 import com.liferay.asset.list.web.internal.security.permission.resource.AssetListPermission;
 import com.liferay.asset.list.web.internal.servlet.taglib.util.AssetListEntryActionDropdownItemsProvider;
 import com.liferay.asset.list.web.internal.util.AudienceVariationUtil;
-import com.liferay.asset.util.AssetRendererFactoryClassProvider;
+import com.liferay.asset.util.AssetRendererFactoryClassProviderUtil;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItem;
@@ -76,10 +76,8 @@ import java.util.Objects;
 public class AssetListDisplayContext {
 
 	public AssetListDisplayContext(
-		AssetRendererFactoryClassProvider assetRendererFactoryClassProvider,
 		RenderRequest renderRequest, RenderResponse renderResponse) {
 
-		_assetRendererFactoryClassProvider = assetRendererFactoryClassProvider;
 		_renderRequest = renderRequest;
 		_renderResponse = renderResponse;
 
@@ -349,7 +347,8 @@ public class AssetListDisplayContext {
 
 	public String getClassName(AssetRendererFactory<?> assetRendererFactory) {
 		Class<? extends AssetRendererFactory<?>> clazz =
-			_assetRendererFactoryClassProvider.getClass(assetRendererFactory);
+			AssetRendererFactoryClassProviderUtil.getClass(
+				assetRendererFactory);
 
 		String className = clazz.getName();
 
@@ -604,8 +603,6 @@ public class AssetListDisplayContext {
 	private AssetListEntry _assetListEntry;
 	private Long _assetListEntryId;
 	private Integer _assetListEntryType;
-	private final AssetRendererFactoryClassProvider
-		_assetRendererFactoryClassProvider;
 	private String _audienceEntryERC;
 	private String _displayStyle;
 	private final HttpServletRequest _httpServletRequest;

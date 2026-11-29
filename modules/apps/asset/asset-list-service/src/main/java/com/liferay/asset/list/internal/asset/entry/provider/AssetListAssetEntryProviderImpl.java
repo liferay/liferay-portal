@@ -31,7 +31,7 @@ import com.liferay.asset.list.service.AssetListEntryAudienceEntryRelLocalService
 import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalService;
 import com.liferay.asset.list.util.comparator.AssetListEntrySegmentsEntryRelPriorityComparator;
 import com.liferay.asset.util.AssetHelper;
-import com.liferay.asset.util.AssetRendererFactoryClassProvider;
+import com.liferay.asset.util.AssetRendererFactoryClassProviderUtil;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
@@ -611,7 +611,8 @@ public class AssetListAssetEntryProviderImpl
 		}
 
 		Class<? extends AssetRendererFactory> clazz =
-			_assetRendererFactoryClassProvider.getClass(assetRendererFactory);
+			AssetRendererFactoryClassProviderUtil.getClass(
+				assetRendererFactory);
 
 		boolean anyAssetType = GetterUtil.getBoolean(
 			unicodeProperties.getProperty(
@@ -1154,10 +1155,6 @@ public class AssetListAssetEntryProviderImpl
 	@Reference
 	private AssetListEntrySegmentsEntryRelLocalService
 		_assetListEntrySegmentsEntryRelLocalService;
-
-	@Reference
-	private AssetRendererFactoryClassProvider
-		_assetRendererFactoryClassProvider;
 
 	@Reference
 	private AssetTagLocalService _assetTagLocalService;

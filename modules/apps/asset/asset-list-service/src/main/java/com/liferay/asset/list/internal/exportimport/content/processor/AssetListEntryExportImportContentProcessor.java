@@ -11,7 +11,7 @@ import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.list.constants.AssetListConstants;
 import com.liferay.asset.list.internal.util.AssetListFiltersUpgradeUtil;
-import com.liferay.asset.util.AssetRendererFactoryClassProvider;
+import com.liferay.asset.util.AssetRendererFactoryClassProviderUtil;
 import com.liferay.document.library.kernel.model.DLFileEntryType;
 import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
@@ -112,7 +112,7 @@ public class AssetListEntryExportImportContentProcessor
 				assetRendererFactories) {
 
 			Class<? extends AssetRendererFactory<?>> clazz =
-				_assetRendererFactoryClassProvider.getClass(
+				AssetRendererFactoryClassProviderUtil.getClass(
 					assetRendererFactory);
 
 			long[] classTypeIds = GetterUtil.getLongValues(
@@ -280,7 +280,7 @@ public class AssetListEntryExportImportContentProcessor
 		for (AssetRendererFactory<?> assetRendererFactory :
 				assetRendererFactories) {
 
-			Class<?> clazz = _assetRendererFactoryClassProvider.getClass(
+			Class<?> clazz = AssetRendererFactoryClassProviderUtil.getClass(
 				assetRendererFactory);
 
 			long anyClassType = GetterUtil.getLong(
@@ -503,10 +503,6 @@ public class AssetListEntryExportImportContentProcessor
 
 	@Reference
 	private AssetCategoryLocalService _assetCategoryLocalService;
-
-	@Reference
-	private AssetRendererFactoryClassProvider
-		_assetRendererFactoryClassProvider;
 
 	@Reference
 	private DDMStructureLocalService _ddmStructureLocalService;

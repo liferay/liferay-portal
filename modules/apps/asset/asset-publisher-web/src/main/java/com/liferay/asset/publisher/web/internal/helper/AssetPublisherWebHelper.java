@@ -18,7 +18,7 @@ import com.liferay.asset.publisher.web.internal.configuration.AssetPublisherPort
 import com.liferay.asset.publisher.web.internal.configuration.AssetPublisherSelectionStyleConfigurationUtil;
 import com.liferay.asset.publisher.web.internal.constants.AssetPublisherSelectionStyleConstants;
 import com.liferay.asset.util.AssetEntryQueryProcessor;
-import com.liferay.asset.util.AssetRendererFactoryClassProvider;
+import com.liferay.asset.util.AssetRendererFactoryClassProviderUtil;
 import com.liferay.dynamic.data.mapping.util.DDMIndexer;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
@@ -210,7 +210,8 @@ public class AssetPublisherWebHelper {
 
 	public String getClassName(AssetRendererFactory<?> assetRendererFactory) {
 		Class<? extends AssetRendererFactory> clazz =
-			_assetRendererFactoryClassProvider.getClass(assetRendererFactory);
+			AssetRendererFactoryClassProviderUtil.getClass(
+				assetRendererFactory);
 
 		String className = clazz.getName();
 
@@ -659,10 +660,6 @@ public class AssetPublisherWebHelper {
 	private final DCLSingleton<AssetPublisherPortletInstanceConfiguration>
 		_assetPublisherPortletInstanceConfigurationDCLSingleton =
 			new DCLSingleton<>();
-
-	@Reference
-	private AssetRendererFactoryClassProvider
-		_assetRendererFactoryClassProvider;
 
 	@Reference
 	private AssetTagLocalService _assetTagLocalService;

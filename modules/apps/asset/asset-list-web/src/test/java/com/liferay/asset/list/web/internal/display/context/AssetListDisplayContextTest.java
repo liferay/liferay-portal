@@ -9,7 +9,6 @@ import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.service.AssetListEntryAudienceEntryRelLocalServiceUtil;
 import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalServiceUtil;
-import com.liferay.asset.util.AssetRendererFactoryClassProvider;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactory;
@@ -69,7 +68,6 @@ public class AssetListDisplayContextTest {
 
 		AssetListDisplayContext assetListDisplayContext =
 			new AssetListDisplayContext(
-				_assetRendererFactoryClassProvider,
 				Mockito.mock(RenderRequest.class),
 				Mockito.mock(RenderResponse.class));
 
@@ -180,11 +178,8 @@ public class AssetListDisplayContextTest {
 
 	@Test
 	public void testGetClassName() throws Exception {
-		_setUpAssetRendererFactoryClassProvider();
-
 		AssetListDisplayContext assetListDisplayContext =
 			new AssetListDisplayContext(
-				_assetRendererFactoryClassProvider,
 				Mockito.mock(RenderRequest.class),
 				Mockito.mock(RenderResponse.class));
 
@@ -194,16 +189,6 @@ public class AssetListDisplayContextTest {
 		Assert.assertEquals(
 			clazz.getSimpleName(),
 			assetListDisplayContext.getClassName(_assetRendererFactory));
-	}
-
-	private void _setUpAssetRendererFactoryClassProvider() {
-		Mockito.doReturn(
-			_assetRendererFactory.getClass()
-		).when(
-			_assetRendererFactoryClassProvider
-		).getClass(
-			_assetRendererFactory
-		);
 	}
 
 	private HttpServletRequest _setUpPortalGetHttpServletRequest() {
@@ -242,9 +227,6 @@ public class AssetListDisplayContextTest {
 
 	private final AssetRendererFactory<?> _assetRendererFactory = Mockito.mock(
 		AssetRendererFactory.class);
-	private final AssetRendererFactoryClassProvider
-		_assetRendererFactoryClassProvider = Mockito.mock(
-			AssetRendererFactoryClassProvider.class);
 	private final Portal _portal = Mockito.mock(Portal.class);
 
 }
