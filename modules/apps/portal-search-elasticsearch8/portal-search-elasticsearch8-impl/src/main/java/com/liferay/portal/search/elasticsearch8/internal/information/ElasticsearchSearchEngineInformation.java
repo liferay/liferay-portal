@@ -354,6 +354,40 @@ public class ElasticsearchSearchEngineInformation
 		}
 	}
 
+	private List<NodeInformation> _getNodeInformations(
+		JsonObject jsonObject, Set<String> labels) {
+
+		List<NodeInformation> nodeInformationList = new ArrayList<>();
+
+		JsonObject nodesJsonObject = jsonObject.getJsonObject("nodes");
+
+		if (nodesJsonObject != null) {
+			for (String nodeId : nodesJsonObject.keySet()) {
+				JsonObject nodeJsonObject = nodesJsonObject.getJsonObject(
+					nodeId);
+
+				NodeInformationBuilder nodeInformationBuilder =
+					nodeInformationBuilderFactory.getNodeInformationBuilder();
+
+				nodeInformationBuilder.name(
+					nodeJsonObject.getString("name", StringPool.BLANK));
+
+				Version version = Version.parseVersion(
+					nodeJsonObject.getString("version", StringPool.BLANK));
+
+				nodeInformationBuilder.version(version.toString());
+
+				if (version.getMajor() == 7) {
+					labels.add("deprecated");
+				}
+
+				nodeInformationList.add(nodeInformationBuilder.build());
+			}
+		}
+
+		return nodeInformationList;
+	}
+
 	private JsonObject _getNodesInfoJsonObject(
 			ElasticsearchClient elasticsearchClient)
 		throws Exception {
@@ -403,40 +437,11 @@ public class ElasticsearchSearchEngineInformation
 			ElasticsearchClient elasticsearchClient)
 		throws Exception {
 
-		List<NodeInformation> nodeInformationList = new ArrayList<>();
-
 		JsonObject jsonObject = _getNodesInfoJsonObject(elasticsearchClient);
 
 		builder.clusterName(
 			jsonObject.getString("cluster_name", StringPool.BLANK));
-
-		JsonObject nodesJsonObject = jsonObject.getJsonObject("nodes");
-
-		if (nodesJsonObject != null) {
-			for (String nodeId : nodesJsonObject.keySet()) {
-				JsonObject nodeJsonObject = nodesJsonObject.getJsonObject(
-					nodeId);
-
-				NodeInformationBuilder nodeInformationBuilder =
-					nodeInformationBuilderFactory.getNodeInformationBuilder();
-
-				nodeInformationBuilder.name(
-					nodeJsonObject.getString("name", StringPool.BLANK));
-
-				Version version = Version.parseVersion(
-					nodeJsonObject.getString("version", StringPool.BLANK));
-
-				nodeInformationBuilder.version(version.toString());
-
-				if (version.getMajor() == 7) {
-					labels.add("deprecated");
-				}
-
-				nodeInformationList.add(nodeInformationBuilder.build());
-			}
-		}
-
-		builder.nodeInformationList(nodeInformationList);
+		builder.nodeInformationList(_getNodeInformations(jsonObject, labels));
 	}
 
 	private void _setHealthInformation(

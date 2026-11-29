@@ -307,6 +307,31 @@ public class OpenSearchSearchEngineInformation
 		}
 	}
 
+	private List<NodeInformation> _getNodeInformations(JsonObject jsonObject) {
+		List<NodeInformation> nodeInformationList = new ArrayList<>();
+
+		JsonObject nodesJsonObject = jsonObject.getJsonObject("nodes");
+
+		if (nodesJsonObject != null) {
+			for (String nodeId : nodesJsonObject.keySet()) {
+				JsonObject nodeJsonObject = nodesJsonObject.getJsonObject(
+					nodeId);
+
+				NodeInformationBuilder nodeInformationBuilder =
+					nodeInformationBuilderFactory.getNodeInformationBuilder();
+
+				nodeInformationBuilder.name(
+					nodeJsonObject.getString("name", StringPool.BLANK));
+				nodeInformationBuilder.version(
+					nodeJsonObject.getString("version", StringPool.BLANK));
+
+				nodeInformationList.add(nodeInformationBuilder.build());
+			}
+		}
+
+		return nodeInformationList;
+	}
+
 	private JsonObject _getNodesInfoJsonObject(
 			OpenSearchClient openSearchClient)
 		throws Exception {
@@ -331,8 +356,6 @@ public class OpenSearchSearchEngineInformation
 			OpenSearchClient openSearchClient)
 		throws Exception {
 
-		List<NodeInformation> nodeInformationList = new ArrayList<>();
-
 		JsonObject jsonObject = _getNodesInfoJsonObject(openSearchClient);
 
 		String clusterName = jsonObject.getString(
@@ -340,26 +363,7 @@ public class OpenSearchSearchEngineInformation
 
 		builder.clusterName(clusterName);
 
-		JsonObject nodesJsonObject = jsonObject.getJsonObject("nodes");
-
-		if (nodesJsonObject != null) {
-			for (String nodeId : nodesJsonObject.keySet()) {
-				JsonObject nodeJsonObject = nodesJsonObject.getJsonObject(
-					nodeId);
-
-				NodeInformationBuilder nodeInformationBuilder =
-					nodeInformationBuilderFactory.getNodeInformationBuilder();
-
-				nodeInformationBuilder.name(
-					nodeJsonObject.getString("name", StringPool.BLANK));
-				nodeInformationBuilder.version(
-					nodeJsonObject.getString("version", StringPool.BLANK));
-
-				nodeInformationList.add(nodeInformationBuilder.build());
-			}
-		}
-
-		builder.nodeInformationList(nodeInformationList);
+		builder.nodeInformationList(_getNodeInformations(jsonObject));
 	}
 
 	private void _setHealthInformation(
