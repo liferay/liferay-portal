@@ -23,7 +23,7 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.search.document.Document;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
+import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchResponse;
@@ -165,9 +165,6 @@ public abstract class BasePIMConnector implements PIMConnector {
 		return objectEntriesMap;
 	}
 
-	@Reference
-	protected ComplexQueryPartBuilderFactory complexQueryPartBuilderFactory;
-
 	@Reference(
 		target = "(filter.factory.key=" + ObjectDefinitionConstants.STORAGE_TYPE_DEFAULT + ")"
 	)
@@ -274,14 +271,14 @@ public abstract class BasePIMConnector implements PIMConnector {
 		SearchResponse searchResponse = searcher.search(
 			searchRequestBuilderFactory.builder(
 			).addComplexQueryPart(
-				complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).occur(
 					"filter"
 				).query(
 					QueriesUtil.term("cms_section", "products")
 				).build()
 			).addComplexQueryPart(
-				complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).occur(
 					"filter"
 				).query(
@@ -290,7 +287,7 @@ public abstract class BasePIMConnector implements PIMConnector {
 						Long.MAX_VALUE)
 				).build()
 			).addComplexQueryPart(
-				complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).occur(
 					"filter"
 				).query(

@@ -9,7 +9,6 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.filter.ComplexQueryPart;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.query.IdsQuery;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.query.Query;
@@ -45,9 +44,6 @@ public class RankingSearchRequestHelper {
 	}
 
 	@Reference
-	protected ComplexQueryPartBuilderFactory complexQueryPartBuilderFactory;
-
-	@Reference
 	protected RankingHelper rankingHelper;
 
 	private ComplexQueryPart _getHiddenDocumentIdsQueryPart(Ranking ranking) {
@@ -57,7 +53,7 @@ public class RankingSearchRequestHelper {
 			return null;
 		}
 
-		return complexQueryPartBuilderFactory.builder(
+		return new ComplexQueryPart.Builder(
 		).additive(
 			true
 		).query(
@@ -95,7 +91,7 @@ public class RankingSearchRequestHelper {
 	}
 
 	private ComplexQueryPart _getPinIdsQueryPart(Query query) {
-		return complexQueryPartBuilderFactory.builder(
+		return new ComplexQueryPart.Builder(
 		).additive(
 			true
 		).query(

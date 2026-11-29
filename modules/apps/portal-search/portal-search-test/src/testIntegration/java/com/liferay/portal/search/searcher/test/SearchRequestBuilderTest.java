@@ -28,7 +28,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.search.collapse.Collapse;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
+import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.rescore.Rescore;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
@@ -129,7 +129,7 @@ public class SearchRequestBuilderTest {
 		searchRequestBuilder.postFilterQuery(
 			null
 		).addPostFilterQueryPart(
-			_complexQueryPartBuilderFactory.builder(
+			new ComplexQueryPart.Builder(
 			).occur(
 				"filter"
 			).query(
@@ -144,7 +144,7 @@ public class SearchRequestBuilderTest {
 		searchRequestBuilder.postFilterQuery(
 			null
 		).addPostFilterQueryPart(
-			_complexQueryPartBuilderFactory.builder(
+			new ComplexQueryPart.Builder(
 			).occur(
 				"filter"
 			).query(
@@ -173,7 +173,7 @@ public class SearchRequestBuilderTest {
 			).queryString(
 				queryString
 			).addPostFilterQueryPart(
-				_complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).occur(
 					"should"
 				).query(
@@ -184,7 +184,7 @@ public class SearchRequestBuilderTest {
 		_assertSearch("[alpha delta]", "userName", searchRequestBuilder);
 
 		searchRequestBuilder.addPostFilterQueryPart(
-			_complexQueryPartBuilderFactory.builder(
+			new ComplexQueryPart.Builder(
 			).occur(
 				"should"
 			).query(
@@ -469,9 +469,6 @@ public class SearchRequestBuilderTest {
 	private boolean _isElasticsearch() {
 		return Objects.equals(_searchEngine.getVendor(), "Elasticsearch");
 	}
-
-	@Inject
-	private ComplexQueryPartBuilderFactory _complexQueryPartBuilderFactory;
 
 	@Inject
 	private DDMStructureLocalService _ddmStructureLocalService;

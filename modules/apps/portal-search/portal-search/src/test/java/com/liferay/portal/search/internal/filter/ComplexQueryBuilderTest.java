@@ -7,7 +7,6 @@ package com.liferay.portal.search.internal.filter;
 
 import com.liferay.portal.search.filter.ComplexQueryBuilder;
 import com.liferay.portal.search.filter.ComplexQueryPart;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.query.BooleanQuery;
 import com.liferay.portal.search.query.DateRangeTermQuery;
 import com.liferay.portal.search.query.FuzzyQuery;
@@ -114,7 +113,7 @@ public class ComplexQueryBuilderTest {
 
 				{
 					add(
-						_complexQueryPartBuilderFactory.builder(
+						new ComplexQueryPart.Builder(
 						).boost(
 							Float.valueOf(1.0F)
 						).disabled(
@@ -144,9 +143,5 @@ public class ComplexQueryBuilderTest {
 
 		return queries.get(0);
 	}
-
-	private final ComplexQueryPartBuilderFactory
-		_complexQueryPartBuilderFactory =
-			new ComplexQueryPartBuilderFactoryImpl();
 
 }

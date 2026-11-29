@@ -27,7 +27,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.search.document.Document;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
+import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.geolocation.GeoLocationPoint;
 import com.liferay.portal.search.hits.SearchHit;
 import com.liferay.portal.search.hits.SearchHits;
@@ -138,7 +138,7 @@ public class ObjectEntryIndexerIndexedFieldsTest {
 			).entryClassNames(
 				_objectDefinition.getClassName()
 			).addComplexQueryPart(
-				_complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).query(
 					QueriesUtil.term(
 						"objectDefinitionExternalReferenceCode",
@@ -229,7 +229,7 @@ public class ObjectEntryIndexerIndexedFieldsTest {
 			).entryClassNames(
 				_objectDefinition.getClassName()
 			).addComplexQueryPart(
-				_complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).query(
 					QueriesUtil.term(
 						Field.ENTRY_CLASS_PK, String.valueOf(objectEntryId))
@@ -253,9 +253,6 @@ public class ObjectEntryIndexerIndexedFieldsTest {
 
 		return document.getString(Field.DISPLAY_DATE);
 	}
-
-	@Inject
-	private ComplexQueryPartBuilderFactory _complexQueryPartBuilderFactory;
 
 	@DeleteAfterTestRun
 	private ObjectDefinition _objectDefinition;

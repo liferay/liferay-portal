@@ -7,7 +7,7 @@ package com.liferay.portal.search.web.internal.custom.filter.portlet.shared.sear
 
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
+import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.web.internal.custom.filter.constants.CustomFilterPortletKeys;
 import com.liferay.portal.search.web.internal.custom.filter.portlet.CustomFilterPortletPreferences;
@@ -17,7 +17,6 @@ import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchCo
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchSettings;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author André de Oliveira
@@ -42,7 +41,7 @@ public class CustomFilterPortletSharedSearchContributor
 				customFilterPortletPreferences.getFederatedSearchKey());
 
 		searchRequestBuilder.addComplexQueryPart(
-			_complexQueryPartBuilderFactory.builder(
+			new ComplexQueryPart.Builder(
 			).boost(
 				_getBoost(customFilterPortletPreferences)
 			).disabled(
@@ -103,8 +102,5 @@ public class CustomFilterPortletSharedSearchContributor
 
 		return null;
 	}
-
-	@Reference
-	private ComplexQueryPartBuilderFactory _complexQueryPartBuilderFactory;
 
 }

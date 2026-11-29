@@ -28,15 +28,13 @@ public class RankingGetSearchResultsBuilderTest
 	@Before
 	public void setUp() throws Exception {
 		_rankingGetSearchResultsBuilder = new RankingGetSearchResultsBuilder(
-			complexQueryPartBuilderFactory, dlAppLocalService,
-			fastDateFormatFactory, groupLocalService, resourceActions,
-			resourceRequest, resourceResponse, searcher,
+			dlAppLocalService, fastDateFormatFactory, groupLocalService,
+			resourceActions, resourceRequest, resourceResponse, searcher,
 			searchRequestBuilderFactory);
 	}
 
 	@Test
 	public void testBuild() throws Exception {
-		setUpComplexQueryPartBuilderFactory(setUpComplexQueryPartBuilder());
 		setUpDLAppLocalService();
 		setUpGroupLocalServiceFetchGroup();
 		setUpFastDateFormatFactory();

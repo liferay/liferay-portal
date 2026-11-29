@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.aggregation.Aggregations;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.highlight.FieldConfigBuilderFactory;
 import com.liferay.portal.search.highlight.HighlightBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
@@ -119,11 +118,9 @@ public class SXPBlueprintSearchRequestEnhancerImpl
 			new AggsSXPSearchRequestBodyContributor(
 				_aggregations, highlightConverter, queryConverter,
 				scriptConverter, _significanceHeuristics, _sorts),
-			new GeneralSXPSearchRequestBodyContributor(
-				_complexQueryPartBuilderFactory),
+			new GeneralSXPSearchRequestBodyContributor(),
 			new HighlightSXPSearchRequestBodyContributor(highlightConverter),
-			new QuerySXPSearchRequestBodyContributor(
-				_complexQueryPartBuilderFactory, queryConverter),
+			new QuerySXPSearchRequestBodyContributor(queryConverter),
 			new SuggestSXPSearchRequestBodyContributor(),
 			new SortSXPSearchRequestBodyContributor(sortConverter));
 	}
@@ -518,9 +515,6 @@ public class SXPBlueprintSearchRequestEnhancerImpl
 
 	@Reference
 	private Aggregations _aggregations;
-
-	@Reference
-	private ComplexQueryPartBuilderFactory _complexQueryPartBuilderFactory;
 
 	@Reference
 	private DTOConverterRegistry _dtoConverterRegistry;

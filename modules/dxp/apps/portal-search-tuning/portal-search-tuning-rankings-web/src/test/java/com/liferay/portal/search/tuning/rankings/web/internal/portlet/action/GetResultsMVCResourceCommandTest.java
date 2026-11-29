@@ -35,9 +35,6 @@ public class GetResultsMVCResourceCommandTest
 		_getResultsMVCResourceCommand = new GetResultsMVCResourceCommand();
 
 		ReflectionTestUtil.setFieldValue(
-			_getResultsMVCResourceCommand, "complexQueryPartBuilderFactory",
-			complexQueryPartBuilderFactory);
-		ReflectionTestUtil.setFieldValue(
 			_getResultsMVCResourceCommand, "dlAppLocalService",
 			dlAppLocalService);
 		ReflectionTestUtil.setFieldValue(
@@ -124,7 +121,6 @@ public class GetResultsMVCResourceCommandTest
 
 	private void _setUpServeResources() throws Exception {
 		setUpDLAppLocalService();
-		setUpComplexQueryPartBuilderFactory(setUpComplexQueryPartBuilder());
 		setUpFastDateFormatFactory();
 		setUpRankingIndexReader();
 		setUpResourceRequest();

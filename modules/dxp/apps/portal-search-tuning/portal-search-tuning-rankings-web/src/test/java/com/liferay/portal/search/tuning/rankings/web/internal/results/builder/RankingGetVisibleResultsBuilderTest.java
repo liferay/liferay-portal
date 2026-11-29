@@ -35,16 +35,14 @@ public class RankingGetVisibleResultsBuilderTest
 		_setUpRankingSearchRequestHelper();
 
 		_rankingGetVisibleResultsBuilder = new RankingGetVisibleResultsBuilder(
-			complexQueryPartBuilderFactory, dlAppLocalService,
-			fastDateFormatFactory, groupLocalService, rankingIndexName,
-			rankingIndexReader, _rankingSearchRequestHelper, resourceActions,
-			resourceRequest, resourceResponse, searcher,
+			dlAppLocalService, fastDateFormatFactory, groupLocalService,
+			rankingIndexName, rankingIndexReader, _rankingSearchRequestHelper,
+			resourceActions, resourceRequest, resourceResponse, searcher,
 			searchRequestBuilderFactory);
 	}
 
 	@Test
 	public void testBuild() throws Exception {
-		setUpComplexQueryPartBuilderFactory(setUpComplexQueryPartBuilder());
 		setUpDLAppLocalService();
 		setUpFastDateFormatFactory();
 		setUpPortalUtil();

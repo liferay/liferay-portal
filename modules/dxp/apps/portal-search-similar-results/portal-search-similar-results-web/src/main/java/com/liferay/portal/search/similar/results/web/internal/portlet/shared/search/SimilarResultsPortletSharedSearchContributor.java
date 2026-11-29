@@ -23,7 +23,6 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.filter.ComplexQueryPart;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.model.uid.UIDFactory;
 import com.liferay.portal.search.query.MoreLikeThisQuery;
 import com.liferay.portal.search.query.QueriesUtil;
@@ -209,7 +208,7 @@ public class SimilarResultsPortletSharedSearchContributor
 	}
 
 	private ComplexQueryPart _getComplexQueryPart(Query query) {
-		return _complexQueryPartBuilderFactory.builder(
+		return new ComplexQueryPart.Builder(
 		).query(
 			query
 		).build();
@@ -299,9 +298,6 @@ public class SimilarResultsPortletSharedSearchContributor
 
 	@Reference
 	private BlogsEntryLocalService _blogsEntryLocalService;
-
-	@Reference
-	private ComplexQueryPartBuilderFactory _complexQueryPartBuilderFactory;
 
 	@Reference
 	private DLFileEntryLocalService _dlFileEntryLocalService;

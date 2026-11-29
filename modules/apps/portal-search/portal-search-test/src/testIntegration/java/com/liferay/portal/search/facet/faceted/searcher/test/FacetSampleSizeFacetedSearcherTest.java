@@ -32,7 +32,7 @@ import com.liferay.portal.search.facet.Facet;
 import com.liferay.portal.search.facet.nested.NestedFacetSearchContributor;
 import com.liferay.portal.search.facet.tag.AssetTagNamesFacetFactory;
 import com.liferay.portal.search.facet.type.AssetEntriesFacetFactory;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
+import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.legacy.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
@@ -139,7 +139,7 @@ public class FacetSampleSizeFacetedSearcherTest
 			facet, _DOCUMENTS_COUNT - 2, searchContext);
 
 		searchRequestBuilder.addComplexQueryPart(
-			_complexQueryPartBuilderFactory.builder(
+			new ComplexQueryPart.Builder(
 			).field(
 				Field.ASSET_TAG_NAMES + ".raw"
 			).occur(
@@ -375,9 +375,6 @@ public class FacetSampleSizeFacetedSearcherTest
 
 	@Inject
 	private AssetTagNamesFacetFactory _assetTagNamesFacetFactory;
-
-	@Inject
-	private ComplexQueryPartBuilderFactory _complexQueryPartBuilderFactory;
 
 	private Group _group;
 	private String _keyword;

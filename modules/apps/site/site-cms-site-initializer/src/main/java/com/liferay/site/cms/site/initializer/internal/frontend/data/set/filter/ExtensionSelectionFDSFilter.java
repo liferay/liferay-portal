@@ -20,7 +20,7 @@ import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.search.aggregation.Aggregations;
 import com.liferay.portal.search.aggregation.bucket.Bucket;
 import com.liferay.portal.search.aggregation.bucket.TermsAggregationResult;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
+import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchResponse;
@@ -98,7 +98,7 @@ public class ExtensionSelectionFDSFilter extends BaseSelectionFDSFilter {
 			).addAggregation(
 				_aggregations.terms("extensions", "extension")
 			).addComplexQueryPart(
-				_complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).query(
 					QueriesUtil.matchAll()
 				).build()
@@ -130,9 +130,6 @@ public class ExtensionSelectionFDSFilter extends BaseSelectionFDSFilter {
 
 	@Reference
 	private Aggregations _aggregations;
-
-	@Reference
-	private ComplexQueryPartBuilderFactory _complexQueryPartBuilderFactory;
 
 	@Reference
 	private DepotEntryLocalService _depotEntryLocalService;

@@ -15,8 +15,7 @@ import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
 import com.liferay.portal.search.engine.adapter.index.GetFieldMappingIndexRequest;
 import com.liferay.portal.search.engine.adapter.index.GetFieldMappingIndexResponse;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
-import com.liferay.portal.search.internal.filter.ComplexQueryPartBuilderFactoryImpl;
+import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.query.BooleanQuery;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.query.Query;
@@ -200,7 +199,7 @@ public abstract class BaseNestedFieldsTestCase extends BaseIndexingTestCase {
 		SearchRequestBuilder searchRequestBuilder, Query query) {
 
 		searchRequestBuilder.addComplexQueryPart(
-			_complexQueryPartBuilderFactory.builder(
+			new ComplexQueryPart.Builder(
 			).query(
 				query
 			).build());
@@ -316,9 +315,5 @@ public abstract class BaseNestedFieldsTestCase extends BaseIndexingTestCase {
 
 		return booleanQuery;
 	}
-
-	private final ComplexQueryPartBuilderFactory
-		_complexQueryPartBuilderFactory =
-			new ComplexQueryPartBuilderFactoryImpl();
 
 }

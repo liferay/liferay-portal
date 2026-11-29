@@ -30,7 +30,7 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
+import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.geolocation.GeoBuilders;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
@@ -108,7 +108,7 @@ public class JournalArticleExpandoGeolocationSearchTest {
 
 		assertSearch(
 			searchRequestBuilder -> searchRequestBuilder.addComplexQueryPart(
-				complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).occur(
 					"filter"
 				).query(
@@ -123,7 +123,7 @@ public class JournalArticleExpandoGeolocationSearchTest {
 			"[Software Engineer]");
 		assertSearch(
 			searchRequestBuilder -> searchRequestBuilder.addComplexQueryPart(
-				complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).occur(
 					"filter"
 				).query(
@@ -315,9 +315,6 @@ public class JournalArticleExpandoGeolocationSearchTest {
 
 	@Inject
 	protected ClassNameLocalService classNameLocalService;
-
-	@Inject
-	protected ComplexQueryPartBuilderFactory complexQueryPartBuilderFactory;
 
 	@Inject
 	protected ExpandoColumnLocalService expandoColumnLocalService;

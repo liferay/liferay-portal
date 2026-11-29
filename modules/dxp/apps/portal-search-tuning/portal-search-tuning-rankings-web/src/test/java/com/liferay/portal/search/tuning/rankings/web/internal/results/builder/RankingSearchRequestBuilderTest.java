@@ -28,14 +28,11 @@ public class RankingSearchRequestBuilderTest
 	@Before
 	public void setUp() throws Exception {
 		_rankingSearchRequestBuilder = new RankingSearchRequestBuilder(
-			complexQueryPartBuilderFactory, groupLocalService,
-			searchRequestBuilderFactory);
+			groupLocalService, searchRequestBuilderFactory);
 	}
 
 	@Test
 	public void testBuild() throws Exception {
-		setUpComplexQueryPartBuilderFactory(setUpComplexQueryPartBuilder());
-
 		SearchRequestBuilder searchRequestBuilder = setUpSearchRequestBuilder();
 
 		setUpSearchRequestBuilderFactory(searchRequestBuilder);

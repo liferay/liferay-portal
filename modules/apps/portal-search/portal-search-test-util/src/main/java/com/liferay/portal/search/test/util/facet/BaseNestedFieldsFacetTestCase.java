@@ -8,10 +8,9 @@ package com.liferay.portal.search.test.util.facet;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.facet.Facet;
 import com.liferay.portal.search.facet.nested.NestedFacetFactory;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
+import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.internal.facet.NestedFacetImpl;
 import com.liferay.portal.search.internal.facet.nested.NestedFacetFactoryImpl;
-import com.liferay.portal.search.internal.filter.ComplexQueryPartBuilderFactoryImpl;
 import com.liferay.portal.search.query.BooleanQuery;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.test.util.indexing.DocumentCreationHelpers;
@@ -58,7 +57,7 @@ public abstract class BaseNestedFieldsFacetTestCase
 					QueriesUtil.term(getFilterFieldName(), getField()));
 
 				searchRequestBuilder.addComplexQueryPart(
-					_complexQueryPartBuilderFactory.builder(
+					new ComplexQueryPart.Builder(
 					).query(
 						QueriesUtil.nested(getPath(), booleanQuery)
 					).build());
@@ -98,9 +97,5 @@ public abstract class BaseNestedFieldsFacetTestCase
 
 	protected NestedFacetFactory nestedFacetFactory =
 		new NestedFacetFactoryImpl();
-
-	private final ComplexQueryPartBuilderFactory
-		_complexQueryPartBuilderFactory =
-			new ComplexQueryPartBuilderFactoryImpl();
 
 }

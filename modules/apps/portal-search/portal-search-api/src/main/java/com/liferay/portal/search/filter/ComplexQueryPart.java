@@ -56,84 +56,72 @@ public class ComplexQueryPart {
 		return _rootClause;
 	}
 
-	public static class Builder implements ComplexQueryPartBuilder {
+	public static class Builder {
 
-		@Override
-		public ComplexQueryPartBuilder additive(boolean additive) {
+		public Builder additive(boolean additive) {
 			_additive = additive;
 
 			return this;
 		}
 
-		@Override
-		public ComplexQueryPartBuilder boost(Float boost) {
+		public Builder boost(Float boost) {
 			_boost = boost;
 
 			return this;
 		}
 
-		@Override
 		public ComplexQueryPart build() {
 			return new ComplexQueryPart(this);
 		}
 
-		@Override
-		public ComplexQueryPartBuilder disabled(boolean disabled) {
+		public Builder disabled(boolean disabled) {
 			_disabled = disabled;
 
 			return this;
 		}
 
-		@Override
 		public Builder field(String field) {
 			_field = field;
 
 			return this;
 		}
 
-		@Override
-		public ComplexQueryPartBuilder name(String name) {
+		public Builder name(String name) {
 			_name = name;
 
 			return this;
 		}
 
-		@Override
-		public ComplexQueryPartBuilder occur(String occur) {
+		public Builder occur(String occur) {
 			_occur = occur;
 
 			return this;
 		}
 
-		@Override
-		public ComplexQueryPartBuilder parent(String parent) {
+		public Builder parent(String parent) {
 			_parent = parent;
 
 			return this;
 		}
 
-		@Override
-		public ComplexQueryPartBuilder query(Query query) {
+		public Builder query(Query query) {
 			_query = query;
 
 			return this;
 		}
 
-		@Override
 		public Builder rootClause(boolean rootClause) {
 			_rootClause = rootClause;
 
 			return this;
 		}
 
-		@Override
 		public Builder type(String type) {
 			_type = type;
 
 			return this;
 		}
 
-		@Override
 		public Builder value(String value) {
 			_value = value;
 

@@ -6,7 +6,6 @@
 package com.liferay.portal.search.tuning.rankings.web.internal.searcher.helper;
 
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilder;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.tuning.rankings.index.Ranking;
 import com.liferay.portal.search.tuning.rankings.web.internal.BaseRankingsWebTestCase;
@@ -35,17 +34,11 @@ public class RankingSearchRequestHelperTest extends BaseRankingsWebTestCase {
 	@Before
 	public void setUp() throws Exception {
 		ReflectionTestUtil.setFieldValue(
-			_rankingSearchRequestHelper, "complexQueryPartBuilderFactory",
-			complexQueryPartBuilderFactory);
-		ReflectionTestUtil.setFieldValue(
 			_rankingSearchRequestHelper, "rankingHelper", rankingHelper);
 	}
 
 	@Test
 	public void testContribute() {
-		setUpComplexQueryPartBuilderFactory(
-			Mockito.mock(ComplexQueryPartBuilder.class));
-
 		SearchRequestBuilder searchRequestBuilder = Mockito.mock(
 			SearchRequestBuilder.class);
 

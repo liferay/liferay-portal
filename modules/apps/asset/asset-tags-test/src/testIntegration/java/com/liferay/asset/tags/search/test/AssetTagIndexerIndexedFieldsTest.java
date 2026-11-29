@@ -30,7 +30,6 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.filter.ComplexQueryPart;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.model.uid.UIDFactory;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.query.Query;
@@ -262,7 +261,7 @@ public class AssetTagIndexerIndexedFieldsTest {
 	}
 
 	private ComplexQueryPart _getComplexQueryPart(Query query) {
-		return _complexQueryPartBuilderFactory.builder(
+		return new ComplexQueryPart.Builder(
 		).query(
 			query
 		).build();
@@ -302,9 +301,6 @@ public class AssetTagIndexerIndexedFieldsTest {
 
 	@DeleteAfterTestRun
 	private List<AssetTag> _assetTags;
-
-	@Inject
-	private ComplexQueryPartBuilderFactory _complexQueryPartBuilderFactory;
 
 	@DeleteAfterTestRun
 	private final List<DepotEntry> _depotEntries = new ArrayList<>();

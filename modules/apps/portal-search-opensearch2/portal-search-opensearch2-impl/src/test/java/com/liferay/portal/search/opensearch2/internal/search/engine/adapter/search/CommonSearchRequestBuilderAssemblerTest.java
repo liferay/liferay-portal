@@ -10,8 +10,7 @@ import com.liferay.portal.kernel.search.BooleanQuery;
 import com.liferay.portal.kernel.search.MatchQuery;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
-import com.liferay.portal.search.internal.filter.ComplexQueryPartBuilderFactoryImpl;
+import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.opensearch2.internal.OpenSearchTestRule;
 import com.liferay.portal.search.opensearch2.internal.connection.IndexName;
 import com.liferay.portal.search.opensearch2.internal.index.LiferayIndexFixture;
@@ -541,7 +540,7 @@ public class CommonSearchRequestBuilderAssemblerTest {
 
 		searchSearchRequest.addComplexQueryParts(
 			Arrays.asList(
-				_complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).occur(
 					occur
 				).query(
@@ -554,7 +553,7 @@ public class CommonSearchRequestBuilderAssemblerTest {
 
 		searchSearchRequest.addComplexQueryParts(
 			Arrays.asList(
-				_complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).additive(
 					true
 				).occur(
@@ -569,7 +568,7 @@ public class CommonSearchRequestBuilderAssemblerTest {
 
 		searchSearchRequest.addComplexQueryParts(
 			Arrays.asList(
-				_complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).additive(
 					true
 				).occur(
@@ -586,7 +585,7 @@ public class CommonSearchRequestBuilderAssemblerTest {
 
 		searchSearchRequest.addComplexQueryParts(
 			Arrays.asList(
-				_complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).name(
 					name
 				).occur(
@@ -601,7 +600,7 @@ public class CommonSearchRequestBuilderAssemblerTest {
 
 		searchSearchRequest.addComplexQueryParts(
 			Arrays.asList(
-				_complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).occur(
 					occur
 				).query(
@@ -617,7 +616,7 @@ public class CommonSearchRequestBuilderAssemblerTest {
 
 		searchSearchRequest.addComplexQueryParts(
 			Arrays.asList(
-				_complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).occur(
 					occur
 				).parent(
@@ -666,9 +665,6 @@ public class CommonSearchRequestBuilderAssemblerTest {
 		_indexDocument("JournalArticle", "alpha 1");
 	}
 
-	private final ComplexQueryPartBuilderFactory
-		_complexQueryPartBuilderFactory =
-			new ComplexQueryPartBuilderFactoryImpl();
 	private IndexName _indexName;
 	private LiferayIndexFixture _liferayIndexFixture;
 

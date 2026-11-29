@@ -6,7 +6,6 @@
 package com.liferay.search.experiences.internal.blueprint.search.request.enhancer.body.contributor;
 
 import com.liferay.portal.kernel.search.SearchContext;
-import com.liferay.portal.search.internal.filter.ComplexQueryPartBuilderFactoryImpl;
 import com.liferay.portal.search.internal.searcher.SearchRequestBuilderFactoryImpl;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
@@ -88,8 +87,7 @@ public class GeneralSXPSearchRequestBodyContributorTest {
 
 		GeneralSXPSearchRequestBodyContributor
 			generalSXPSearchRequestBodyContributor =
-				new GeneralSXPSearchRequestBodyContributor(
-					new ComplexQueryPartBuilderFactoryImpl());
+				new GeneralSXPSearchRequestBodyContributor();
 
 		SearchRequestBuilder searchRequestBuilder = _setUpSearchRequestBuilder(
 			searchContextConsumer);

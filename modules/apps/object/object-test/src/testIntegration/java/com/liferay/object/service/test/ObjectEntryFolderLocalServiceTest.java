@@ -65,7 +65,7 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.search.document.Document;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
+import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.hits.SearchHit;
 import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.query.QueriesUtil;
@@ -883,7 +883,7 @@ public class ObjectEntryFolderLocalServiceTest {
 				searchContext -> searchContext.setAttribute(
 					Field.STATUS, WorkflowConstants.STATUS_ANY)
 			).addComplexQueryPart(
-				_complexQueryPartBuilderFactory.builder(
+				new ComplexQueryPart.Builder(
 				).query(
 					QueriesUtil.term(
 						Field.ENTRY_CLASS_PK, String.valueOf(classPK))
@@ -1271,9 +1271,6 @@ public class ObjectEntryFolderLocalServiceTest {
 
 	@Inject
 	private AssetVocabularyLocalService _assetVocabularyLocalService;
-
-	@Inject
-	private ComplexQueryPartBuilderFactory _complexQueryPartBuilderFactory;
 
 	@DeleteAfterTestRun
 	private DepotEntry _depotEntry;

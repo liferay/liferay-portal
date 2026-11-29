@@ -6,6 +6,7 @@
 package com.liferay.portal.search.test.util.query;
 
 import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
@@ -103,7 +104,7 @@ public abstract class BaseMatchAllQueryTestCase extends BaseIndexingTestCase {
 
 	protected void addMatchAllQuery(SearchRequestBuilder searchRequestBuilder) {
 		searchRequestBuilder.addComplexQueryPart(
-			complexQueryPartBuilderFactory.builder(
+			new ComplexQueryPart.Builder(
 			).query(
 				QueriesUtil.matchAll()
 			).build());

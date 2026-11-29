@@ -38,9 +38,6 @@ import com.liferay.portal.search.engine.adapter.index.IndicesExistsIndexRequest;
 import com.liferay.portal.search.engine.adapter.index.IndicesExistsIndexResponse;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
-import com.liferay.portal.search.filter.ComplexQueryPart;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilder;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
@@ -105,86 +102,6 @@ public abstract class BaseRankingsWebTestCase {
 		frameworkUtilMockedStatic.close();
 
 		searchResultInterpreterServiceRegistration.unregister();
-	}
-
-	public ComplexQueryPartBuilderFactory complexQueryPartBuilderFactory =
-		Mockito.mock(ComplexQueryPartBuilderFactory.class);
-
-	protected ComplexQueryPartBuilder setUpComplexQueryPartBuilder() {
-		ComplexQueryPartBuilder complexQueryPartBuilder = Mockito.mock(
-			ComplexQueryPartBuilder.class);
-
-		Mockito.doReturn(
-			complexQueryPartBuilder
-		).when(
-			complexQueryPartBuilder
-		).additive(
-			Mockito.anyBoolean()
-		);
-
-		Mockito.doReturn(
-			complexQueryPartBuilder
-		).when(
-			complexQueryPartBuilder
-		).query(
-			Mockito.any()
-		);
-
-		Mockito.doReturn(
-			complexQueryPartBuilder
-		).when(
-			complexQueryPartBuilder
-		).occur(
-			Mockito.anyString()
-		);
-
-		Mockito.doReturn(
-			Mockito.mock(ComplexQueryPart.class)
-		).when(
-			complexQueryPartBuilder
-		).build();
-
-		return complexQueryPartBuilder;
-	}
-
-	protected void setUpComplexQueryPartBuilderFactory(
-		ComplexQueryPartBuilder complexQueryPartBuilder) {
-
-		Mockito.doReturn(
-			complexQueryPartBuilder
-		).when(
-			complexQueryPartBuilder
-		).additive(
-			Mockito.anyBoolean()
-		);
-
-		Mockito.doReturn(
-			complexQueryPartBuilder
-		).when(
-			complexQueryPartBuilder
-		).query(
-			Mockito.any()
-		);
-
-		Mockito.doReturn(
-			complexQueryPartBuilder
-		).when(
-			complexQueryPartBuilder
-		).occur(
-			Mockito.anyString()
-		);
-
-		Mockito.doReturn(
-			Mockito.mock(ComplexQueryPart.class)
-		).when(
-			complexQueryPartBuilder
-		).build();
-
-		Mockito.doReturn(
-			complexQueryPartBuilder
-		).when(
-			complexQueryPartBuilderFactory
-		).builder();
 	}
 
 	protected void setUpDLAppLocalService() throws PortalException {

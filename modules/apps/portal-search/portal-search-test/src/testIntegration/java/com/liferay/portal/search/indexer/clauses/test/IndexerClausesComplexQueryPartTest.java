@@ -40,7 +40,6 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.search.filter.ComplexQueryPart;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.query.MatchQuery;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.query.Query;
@@ -297,7 +296,7 @@ public class IndexerClausesComplexQueryPartTest {
 	}
 
 	protected ComplexQueryPart getComplexQueryPart(Query query) {
-		return _complexQueryPartBuilderFactory.builder(
+		return new ComplexQueryPart.Builder(
 		).occur(
 			"must"
 		).query(
@@ -325,7 +324,7 @@ public class IndexerClausesComplexQueryPartTest {
 		String occur, Query query) {
 
 		return searchRequestBuilder -> searchRequestBuilder.addComplexQueryPart(
-			_complexQueryPartBuilderFactory.builder(
+			new ComplexQueryPart.Builder(
 			).occur(
 				occur
 			).query(
@@ -337,7 +336,7 @@ public class IndexerClausesComplexQueryPartTest {
 		String occur, Query query) {
 
 		return searchRequestBuilder -> searchRequestBuilder.addComplexQueryPart(
-			_complexQueryPartBuilderFactory.builder(
+			new ComplexQueryPart.Builder(
 			).additive(
 				true
 			).occur(
@@ -400,10 +399,6 @@ public class IndexerClausesComplexQueryPartTest {
 	private List<BlogsEntry> _blogsEntries;
 
 	private BlogsEntrySearchFixture _blogsEntrySearchFixture;
-
-	@Inject
-	private ComplexQueryPartBuilderFactory _complexQueryPartBuilderFactory;
-
 	private Consumer<SearchRequestBuilder> _consumer;
 
 	@Inject

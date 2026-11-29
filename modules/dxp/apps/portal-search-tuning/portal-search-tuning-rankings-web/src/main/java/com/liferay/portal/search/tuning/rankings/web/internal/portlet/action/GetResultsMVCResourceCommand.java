@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.util.FastDateFormatFactory;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.portal.search.tuning.rankings.helper.RankingHelper;
@@ -136,9 +135,8 @@ public class GetResultsMVCResourceCommand implements MVCResourceCommand {
 
 		RankingGetSearchResultsBuilder rankingGetSearchResultsBuilder =
 			new RankingGetSearchResultsBuilder(
-				complexQueryPartBuilderFactory, dlAppLocalService,
-				fastDateFormatFactory, groupLocalService, resourceActions,
-				resourceRequest, resourceResponse, searcher,
+				dlAppLocalService, fastDateFormatFactory, groupLocalService,
+				resourceActions, resourceRequest, resourceResponse, searcher,
 				searchRequestBuilderFactory);
 
 		RankingMVCResourceRequest rankingMVCResourceRequest =
@@ -160,8 +158,7 @@ public class GetResultsMVCResourceCommand implements MVCResourceCommand {
 
 		RankingGetVisibleResultsBuilder rankingGetVisibleResultsBuilder =
 			new RankingGetVisibleResultsBuilder(
-				complexQueryPartBuilderFactory, dlAppLocalService,
-				fastDateFormatFactory, groupLocalService,
+				dlAppLocalService, fastDateFormatFactory, groupLocalService,
 				getRankingIndexName(resourceRequest), rankingIndexReader,
 				rankingSearchRequestHelper, resourceActions, resourceRequest,
 				resourceResponse, searcher, searchRequestBuilderFactory);
@@ -202,9 +199,6 @@ public class GetResultsMVCResourceCommand implements MVCResourceCommand {
 			throw new RuntimeException(ioException);
 		}
 	}
-
-	@Reference
-	protected ComplexQueryPartBuilderFactory complexQueryPartBuilderFactory;
 
 	@Reference
 	protected DLAppLocalService dlAppLocalService;

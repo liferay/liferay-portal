@@ -29,9 +29,6 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.search.document.Document;
-import com.liferay.portal.search.filter.ComplexQueryPart;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilder;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
@@ -79,18 +76,6 @@ public class BasePIMConnectorTest {
 	@Before
 	public void setUp() throws Exception {
 		Mockito.when(
-			_complexQueryPartBuilder.build()
-		).thenReturn(
-			Mockito.mock(ComplexQueryPart.class)
-		);
-
-		Mockito.when(
-			_complexQueryPartBuilderFactory.builder()
-		).thenReturn(
-			_complexQueryPartBuilder
-		);
-
-		Mockito.when(
 			_filterFactory.create(Mockito.anyString(), Mockito.any())
 		).thenReturn(
 			Mockito.mock(Predicate.class)
@@ -117,9 +102,6 @@ public class BasePIMConnectorTest {
 			_objectRelationship
 		);
 
-		ReflectionTestUtil.setFieldValue(
-			_pimConnector, "complexQueryPartBuilderFactory",
-			_complexQueryPartBuilderFactory);
 		ReflectionTestUtil.setFieldValue(
 			_pimConnector, "filterFactory", _filterFactory);
 		ReflectionTestUtil.setFieldValue(_pimConnector, "language", _language);
@@ -685,11 +667,6 @@ public class BasePIMConnectorTest {
 
 	private static final int _SEARCH_SIZE = 1000;
 
-	private final ComplexQueryPartBuilder _complexQueryPartBuilder =
-		Mockito.mock(ComplexQueryPartBuilder.class, Mockito.RETURNS_SELF);
-	private final ComplexQueryPartBuilderFactory
-		_complexQueryPartBuilderFactory = Mockito.mock(
-			ComplexQueryPartBuilderFactory.class);
 	private final FilterFactory<Predicate> _filterFactory = Mockito.mock(
 		FilterFactory.class);
 	private final Language _language = Mockito.mock(Language.class);

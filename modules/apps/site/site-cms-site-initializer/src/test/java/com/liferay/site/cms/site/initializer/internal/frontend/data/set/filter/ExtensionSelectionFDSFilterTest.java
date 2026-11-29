@@ -17,8 +17,6 @@ import com.liferay.portal.search.aggregation.Aggregations;
 import com.liferay.portal.search.aggregation.bucket.Bucket;
 import com.liferay.portal.search.aggregation.bucket.TermsAggregation;
 import com.liferay.portal.search.aggregation.bucket.TermsAggregationResult;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilder;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchResponse;
@@ -57,9 +55,6 @@ public class ExtensionSelectionFDSFilterTest {
 		ReflectionTestUtil.setFieldValue(
 			_extensionSelectionFDSFilter, "_aggregations", _aggregations);
 		ReflectionTestUtil.setFieldValue(
-			_extensionSelectionFDSFilter, "_complexQueryPartBuilderFactory",
-			_complexQueryPartBuilderFactory);
-		ReflectionTestUtil.setFieldValue(
 			_extensionSelectionFDSFilter, "_depotEntryLocalService",
 			_depotEntryLocalService);
 		ReflectionTestUtil.setFieldValue(
@@ -75,12 +70,6 @@ public class ExtensionSelectionFDSFilterTest {
 			_aggregations.terms(Mockito.anyString(), Mockito.anyString())
 		).thenReturn(
 			Mockito.mock(TermsAggregation.class)
-		);
-
-		Mockito.when(
-			_complexQueryPartBuilderFactory.builder()
-		).thenReturn(
-			Mockito.mock(ComplexQueryPartBuilder.class, Mockito.RETURNS_SELF)
 		);
 
 		Mockito.when(
@@ -250,9 +239,6 @@ public class ExtensionSelectionFDSFilterTest {
 
 	@Mock
 	private Aggregations _aggregations;
-
-	@Mock
-	private ComplexQueryPartBuilderFactory _complexQueryPartBuilderFactory;
 
 	@Mock
 	private DepotEntryLocalService _depotEntryLocalService;

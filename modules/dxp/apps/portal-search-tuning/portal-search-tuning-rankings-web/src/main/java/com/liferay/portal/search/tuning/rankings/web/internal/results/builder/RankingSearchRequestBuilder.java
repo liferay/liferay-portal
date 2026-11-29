@@ -11,7 +11,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.constants.SearchContextAttributes;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
+import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.query.IdsQuery;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.query.Query;
@@ -25,11 +25,9 @@ import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
 public class RankingSearchRequestBuilder {
 
 	public RankingSearchRequestBuilder(
-		ComplexQueryPartBuilderFactory complexQueryPartBuilderFactory,
 		GroupLocalService groupLocalService,
 		SearchRequestBuilderFactory searchRequestBuilderFactory) {
 
-		_complexQueryPartBuilderFactory = complexQueryPartBuilderFactory;
 		_groupLocalService = groupLocalService;
 		_searchRequestBuilderFactory = searchRequestBuilderFactory;
 	}
@@ -43,7 +41,7 @@ public class RankingSearchRequestBuilder {
 	public SearchRequestBuilder build() {
 		return _searchRequestBuilderFactory.builder(
 		).addComplexQueryPart(
-			_complexQueryPartBuilderFactory.builder(
+			new ComplexQueryPart.Builder(
 			).additive(
 				true
 			).query(
@@ -148,8 +146,6 @@ public class RankingSearchRequestBuilder {
 
 	private boolean _adminSearch;
 	private long _companyId;
-	private final ComplexQueryPartBuilderFactory
-		_complexQueryPartBuilderFactory;
 	private int _from;
 	private String _groupExternalReferenceCode;
 	private final GroupLocalService _groupLocalService;

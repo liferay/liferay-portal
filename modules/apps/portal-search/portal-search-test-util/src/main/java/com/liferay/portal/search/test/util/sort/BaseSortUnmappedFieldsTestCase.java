@@ -7,8 +7,7 @@ package com.liferay.portal.search.test.util.sort;
 
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.search.document.DocumentBuilder;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
-import com.liferay.portal.search.internal.filter.ComplexQueryPartBuilderFactoryImpl;
+import com.liferay.portal.search.filter.ComplexQueryPart;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.test.util.DocumentsAssert;
@@ -188,14 +187,10 @@ public abstract class BaseSortUnmappedFieldsTestCase
 		String fieldName, String term) {
 
 		return searchRequestBuilder -> searchRequestBuilder.addComplexQueryPart(
-			complexQueryPartBuilderFactory.builder(
+			new ComplexQueryPart.Builder(
 			).query(
 				QueriesUtil.term(fieldName, term)
 			).build());
 	}
-
-	protected final ComplexQueryPartBuilderFactory
-		complexQueryPartBuilderFactory =
-			new ComplexQueryPartBuilderFactoryImpl();
 
 }

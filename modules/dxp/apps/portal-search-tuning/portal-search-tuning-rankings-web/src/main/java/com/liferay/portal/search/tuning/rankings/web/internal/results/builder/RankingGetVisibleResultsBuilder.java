@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.FastDateFormatFactory;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.document.Document;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
@@ -39,7 +38,6 @@ import jakarta.portlet.ResourceResponse;
 public class RankingGetVisibleResultsBuilder {
 
 	public RankingGetVisibleResultsBuilder(
-		ComplexQueryPartBuilderFactory complexQueryPartBuilderFactory,
 		DLAppLocalService dlAppLocalService,
 		FastDateFormatFactory fastDateFormatFactory,
 		GroupLocalService groupLocalService, RankingIndexName rankingIndexName,
@@ -49,7 +47,6 @@ public class RankingGetVisibleResultsBuilder {
 		ResourceResponse resourceResponse, Searcher searcher,
 		SearchRequestBuilderFactory searchRequestBuilderFactory) {
 
-		_complexQueryPartBuilderFactory = complexQueryPartBuilderFactory;
 		_dlAppLocalService = dlAppLocalService;
 		_fastDateFormatFactory = fastDateFormatFactory;
 		_groupLocalService = groupLocalService;
@@ -144,8 +141,7 @@ public class RankingGetVisibleResultsBuilder {
 
 		RankingSearchRequestBuilder rankingSearchRequestBuilder =
 			new RankingSearchRequestBuilder(
-				_complexQueryPartBuilderFactory, _groupLocalService,
-				_searchRequestBuilderFactory);
+				_groupLocalService, _searchRequestBuilderFactory);
 
 		SearchRequestBuilder searchRequestBuilder =
 			rankingSearchRequestBuilder.adminSearch(
@@ -204,8 +200,6 @@ public class RankingGetVisibleResultsBuilder {
 		RankingGetVisibleResultsBuilder.class.getName());
 
 	private long _companyId;
-	private final ComplexQueryPartBuilderFactory
-		_complexQueryPartBuilderFactory;
 	private final DLAppLocalService _dlAppLocalService;
 	private final FastDateFormatFactory _fastDateFormatFactory;
 	private int _from;

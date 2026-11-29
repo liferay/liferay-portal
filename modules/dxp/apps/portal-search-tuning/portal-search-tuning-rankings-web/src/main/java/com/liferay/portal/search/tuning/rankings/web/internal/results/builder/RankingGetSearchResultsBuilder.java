@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.security.permission.ResourceActions;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.FastDateFormatFactory;
 import com.liferay.portal.search.document.Document;
-import com.liferay.portal.search.filter.ComplexQueryPartBuilderFactory;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchResponse;
@@ -31,7 +30,6 @@ import jakarta.portlet.ResourceResponse;
 public class RankingGetSearchResultsBuilder {
 
 	public RankingGetSearchResultsBuilder(
-		ComplexQueryPartBuilderFactory complexQueryPartBuilderFactory,
 		DLAppLocalService dlAppLocalService,
 		FastDateFormatFactory fastDateFormatFactory,
 		GroupLocalService groupLocalService, ResourceActions resourceActions,
@@ -39,7 +37,6 @@ public class RankingGetSearchResultsBuilder {
 		Searcher searcher,
 		SearchRequestBuilderFactory searchRequestBuilderFactory) {
 
-		_complexQueryPartBuilderFactory = complexQueryPartBuilderFactory;
 		_dlAppLocalService = dlAppLocalService;
 		_fastDateFormatFactory = fastDateFormatFactory;
 		_groupLocalService = groupLocalService;
@@ -91,8 +88,7 @@ public class RankingGetSearchResultsBuilder {
 	protected SearchRequest buildSearchRequest() {
 		RankingSearchRequestBuilder rankingSearchRequestBuilder =
 			new RankingSearchRequestBuilder(
-				_complexQueryPartBuilderFactory, _groupLocalService,
-				_searchRequestBuilderFactory);
+				_groupLocalService, _searchRequestBuilderFactory);
 
 		return rankingSearchRequestBuilder.adminSearch(
 			true
@@ -135,8 +131,6 @@ public class RankingGetSearchResultsBuilder {
 		RankingGetSearchResultsBuilder.class.getName());
 
 	private long _companyId;
-	private final ComplexQueryPartBuilderFactory
-		_complexQueryPartBuilderFactory;
 	private final DLAppLocalService _dlAppLocalService;
 	private final FastDateFormatFactory _fastDateFormatFactory;
 	private int _from;
