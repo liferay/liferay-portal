@@ -5,20 +5,70 @@
 
 package com.liferay.portal.search.collapse;
 
+import java.util.ArrayList;
 import java.util.List;
-
-import org.osgi.annotation.versioning.ProviderType;
 
 /**
  * @author Petteri Karttunen
  */
-@ProviderType
-public interface Collapse {
+public class Collapse {
 
-	public String getField();
+	public String getField() {
+		return _field;
+	}
 
-	public List<InnerHit> getInnerHits();
+	public List<InnerHit> getInnerHits() {
+		return _innerHits;
+	}
 
-	public Integer getMaxConcurrentGroupRequests();
+	public Integer getMaxConcurrentGroupRequests() {
+		return _maxConcurrentGroupRequests;
+	}
+
+	public static class Builder implements CollapseBuilder {
+
+		@Override
+		public CollapseBuilder addInnerHit(InnerHit innerHit) {
+			_innerHits.add(innerHit);
+
+			return this;
+		}
+
+		@Override
+		public Collapse build() {
+			return new Collapse(this);
+		}
+
+		@Override
+		public CollapseBuilder field(String field) {
+			_field = field;
+
+			return this;
+		}
+
+		@Override
+		public CollapseBuilder maxConcurrentGroupRequests(
+			Integer maxConcurrentGroupRequests) {
+
+			_maxConcurrentGroupRequests = maxConcurrentGroupRequests;
+
+			return this;
+		}
+
+		private String _field;
+		private final List<InnerHit> _innerHits = new ArrayList<>();
+		private Integer _maxConcurrentGroupRequests;
+
+	}
+
+	private Collapse(Builder builder) {
+		_field = builder._field;
+		_innerHits = builder._innerHits;
+		_maxConcurrentGroupRequests = builder._maxConcurrentGroupRequests;
+	}
+
+	private final String _field;
+	private final List<InnerHit> _innerHits;
+	private final Integer _maxConcurrentGroupRequests;
 
 }

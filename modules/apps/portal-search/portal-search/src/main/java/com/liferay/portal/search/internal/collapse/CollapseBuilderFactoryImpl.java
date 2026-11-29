@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.internal.collapse;
 
+import com.liferay.portal.search.collapse.Collapse;
 import com.liferay.portal.search.collapse.CollapseBuilder;
 import com.liferay.portal.search.collapse.CollapseBuilderFactory;
 
@@ -18,7 +19,7 @@ public class CollapseBuilderFactoryImpl implements CollapseBuilderFactory {
 
 	@Override
 	public CollapseBuilder builder() {
-		return new CollapseImpl.Builder();
+		return new Collapse.Builder();
 	}
 
 }
