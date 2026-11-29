@@ -8,6 +8,7 @@ package com.liferay.dynamic.data.mapping.form.field.type.internal.document.libra
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.dynamic.data.mapping.constants.DDMActionKeys;
 import com.liferay.dynamic.data.mapping.constants.DDMFormConstants;
 import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTemplateContextContributor;
@@ -16,15 +17,12 @@ import com.liferay.dynamic.data.mapping.form.item.selector.DDMUserPersonalFolder
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.render.DDMFormFieldRenderingContext;
-import com.liferay.dynamic.data.mapping.security.permission.DDMPermissionChecker;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceLocalService;
 import com.liferay.dynamic.data.mapping.util.DDMFormUtil;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.item.selector.ItemSelectorCriterion;
 import com.liferay.item.selector.criteria.FileEntryItemSelectorReturnType;
 import com.liferay.item.selector.criteria.file.criterion.FileItemSelectorCriterion;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONException;
@@ -43,6 +41,7 @@ import com.liferay.portal.kernel.portlet.url.builder.ResourceURLBuilder;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
@@ -71,10 +70,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
 
-import org.osgi.framework.BundleContext;
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -169,12 +165,6 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 		).build();
 	}
 
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, DDMPermissionChecker.class, "jakarta.portlet.name");
-	}
-
 	protected boolean containsPermission(
 		DDMFormFieldRenderingContext ddmFormFieldRenderingContext,
 		String portletId) {
@@ -184,10 +174,7 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 		}
 
 		try {
-			DDMPermissionChecker ddmPermissionChecker =
-				_serviceTrackerMap.getService(portletId);
-
-			if (ddmPermissionChecker == null) {
+			if (!portletId.equals(DDMPortletKeys.DYNAMIC_DATA_MAPPING_FORM)) {
 				if (_log.isWarnEnabled()) {
 					_log.warn(
 						"No dynamic data mapping permission checker found " +
@@ -197,8 +184,7 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 				return true;
 			}
 
-			return ddmPermissionChecker.containsPermission(
-				ddmFormFieldRenderingContext);
+			return _containsPermission(ddmFormFieldRenderingContext);
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {
@@ -207,11 +193,6 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 
 			return false;
 		}
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerMap.close();
 	}
 
 	protected ResourceBundle getResourceBundle(Locale locale) {
@@ -226,6 +207,23 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 
 		return (ThemeDisplay)httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
+	}
+
+	private boolean _containsPermission(
+			DDMFormFieldRenderingContext ddmFormFieldRenderingContext)
+		throws Exception {
+
+		HttpServletRequest httpServletRequest =
+			ddmFormFieldRenderingContext.getHttpServletRequest();
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		return _ddmFormInstanceModelResourcePermission.contains(
+			themeDisplay.getPermissionChecker(),
+			ddmFormFieldRenderingContext.getDDMFormInstanceId(),
+			DDMActionKeys.ADD_FORM_INSTANCE_RECORD);
 	}
 
 	private Folder _createDDMFormFolder(
@@ -769,6 +767,12 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 	@Reference
 	private DDMFormInstanceLocalService _ddmFormInstanceLocalService;
 
+	@Reference(
+		target = "(model.class.name=com.liferay.dynamic.data.mapping.model.DDMFormInstance)"
+	)
+	private ModelResourcePermission<DDMFormInstance>
+		_ddmFormInstanceModelResourcePermission;
+
 	@Reference
 	private DLAppLocalService _dlAppLocalService;
 
@@ -792,8 +796,5 @@ public class DocumentLibraryDDMFormFieldTemplateContextContributor
 
 	@Reference
 	private PortletFileRepository _portletFileRepository;
-
-	private volatile ServiceTrackerMap<String, DDMPermissionChecker>
-		_serviceTrackerMap;
 
 }
