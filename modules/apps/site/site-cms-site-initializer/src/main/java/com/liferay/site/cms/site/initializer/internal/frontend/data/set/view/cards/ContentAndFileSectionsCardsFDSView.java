@@ -8,10 +8,7 @@ package com.liferay.site.cms.site.initializer.internal.frontend.data.set.view.ca
 import com.liferay.frontend.data.set.view.FDSView;
 import com.liferay.frontend.data.set.view.cards.BaseCardsFDSView;
 import com.liferay.frontend.data.set.view.cards.FDSCardSchema;
-import com.liferay.frontend.data.set.view.cards.FDSCardSchemaBuilder;
-import com.liferay.frontend.data.set.view.cards.FDSCardSchemaBuilderFactory;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.site.cms.site.initializer.internal.constants.CMSSiteInitializerFDSNames;
 import com.liferay.site.cms.site.initializer.internal.util.FDSViewUtil;
@@ -47,17 +44,8 @@ public class ContentAndFileSectionsCardsFDSView extends BaseCardsFDSView {
 
 	@Override
 	public FDSCardSchema getFDSCardSchema(Locale locale) {
-		FDSCardSchemaBuilderFactory fdsCardSchemaBuilderFactory =
-			_fdsCardSchemaBuilderFactorySnapshot.get();
-
-		if (fdsCardSchemaBuilderFactory == null) {
-			return null;
-		}
-
-		FDSCardSchemaBuilder fdsCardSchemaBuilder =
-			fdsCardSchemaBuilderFactory.create();
-
-		return fdsCardSchemaBuilder.add(
+		return new FDSCardSchema.Builder(
+		).add(
 			"embedded.status.label",
 			HashMapBuilder.put(
 				"approved", "success"
@@ -91,10 +79,5 @@ public class ContentAndFileSectionsCardsFDSView extends BaseCardsFDSView {
 	public boolean isDefault(String fdsName) {
 		return FDSViewUtil.isDefault(fdsName, getName());
 	}
-
-	private static final Snapshot<FDSCardSchemaBuilderFactory>
-		_fdsCardSchemaBuilderFactorySnapshot = new Snapshot<>(
-			ContentAndFileSectionsCardsFDSView.class,
-			FDSCardSchemaBuilderFactory.class);
 
 }

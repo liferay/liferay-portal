@@ -36,7 +36,6 @@ import com.liferay.frontend.data.set.view.FDSView;
 import com.liferay.frontend.data.set.view.FDSViewContextContributor;
 import com.liferay.frontend.data.set.view.cards.BaseCardsFDSView;
 import com.liferay.frontend.data.set.view.cards.FDSCardSchema;
-import com.liferay.frontend.data.set.view.cards.FDSCardSchemaBuilder;
 import com.liferay.frontend.data.set.view.list.BaseListFDSView;
 import com.liferay.frontend.data.set.view.table.BaseTableFDSView;
 import com.liferay.frontend.data.set.view.table.FDSTableSchema;
@@ -1478,10 +1477,8 @@ public class SystemFDSSerializerTest extends BaseFDSSerializerTestCase {
 
 			@Override
 			public FDSCardSchema getFDSCardSchema(Locale locale) {
-				FDSCardSchemaBuilder fdsCardSchemaBuilder =
-					new FDSCardSchema.Builder();
-
-				return fdsCardSchemaBuilder.add(
+				return new FDSCardSchema.Builder(
+				).add(
 					DISPLAY_TYPE_KEYS[0], DISPLAY_TYPE_VALUES[0]
 				).add(
 					DISPLAY_TYPE_KEYS[1],

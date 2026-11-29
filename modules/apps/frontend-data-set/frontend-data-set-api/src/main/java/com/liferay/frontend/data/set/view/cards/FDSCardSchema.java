@@ -24,19 +24,15 @@ public class FDSCardSchema {
 		_fdsCardSchemaLabelFields = fdsCardSchemaLabelFieldsList;
 	}
 
-	public static class Builder implements FDSCardSchemaBuilder {
+	public static class Builder {
 
-		@Override
-		public FDSCardSchemaBuilder add(
-			FDSCardSchemaLabelField fdsCardSchemaLabelField) {
-
+		public Builder add(FDSCardSchemaLabelField fdsCardSchemaLabelField) {
 			_fdsCardSchemaLabelFields.add(fdsCardSchemaLabelField);
 
 			return this;
 		}
 
-		@Override
-		public FDSCardSchemaBuilder add(
+		public Builder add(
 			String displayTypeKey, Map<String, String> displayTypeValues,
 			String value) {
 
@@ -52,8 +48,7 @@ public class FDSCardSchema {
 			return this;
 		}
 
-		@Override
-		public FDSCardSchemaBuilder add(String displayType, String value) {
+		public Builder add(String displayType, String value) {
 			FDSCardSchemaLabelField fdsCardSchemaLabelField =
 				new FDSCardSchemaLabelField();
 
@@ -65,7 +60,6 @@ public class FDSCardSchema {
 			return this;
 		}
 
-		@Override
 		public FDSCardSchema build() {
 			_fdsCardSchema.setFDSCardSchemaLabelFieldsList(
 				_fdsCardSchemaLabelFields);

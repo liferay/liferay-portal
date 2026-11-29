@@ -9,12 +9,10 @@ import com.liferay.content.site.generator.web.internal.constants.ContentSiteGene
 import com.liferay.frontend.data.set.view.FDSView;
 import com.liferay.frontend.data.set.view.cards.BaseCardsFDSView;
 import com.liferay.frontend.data.set.view.cards.FDSCardSchema;
-import com.liferay.frontend.data.set.view.cards.FDSCardSchemaBuilderFactory;
 
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Mylena Monte
@@ -32,7 +30,7 @@ public class ContentSiteGeneratorCardsFDSView extends BaseCardsFDSView {
 
 	@Override
 	public FDSCardSchema getFDSCardSchema(Locale locale) {
-		return _fdsCardSchemaBuilderFactory.create(
+		return new FDSCardSchema.Builder(
 		).build();
 	}
 
@@ -40,8 +38,5 @@ public class ContentSiteGeneratorCardsFDSView extends BaseCardsFDSView {
 	public String getTitle() {
 		return "title";
 	}
-
-	@Reference
-	private FDSCardSchemaBuilderFactory _fdsCardSchemaBuilderFactory;
 
 }
