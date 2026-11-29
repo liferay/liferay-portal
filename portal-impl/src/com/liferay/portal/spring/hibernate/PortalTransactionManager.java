@@ -21,6 +21,7 @@ import javax.sql.DataSource;
 import org.hibernate.FlushMode;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
+import org.hibernate.SessionBuilder;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.TransactionException;
@@ -85,7 +86,7 @@ public class PortalTransactionManager
 				sessionHolder.isSynchronizedWithTransaction()) {
 
 				portalSavepointManager.setSession(
-					_sessionFactory.openSession());
+					_openSession(connectionHolder));
 
 				sessionHolder = portalSavepointManager.getSessionHolder();
 			}
@@ -438,6 +439,19 @@ public class PortalTransactionManager
 		}
 
 		return false;
+	}
+
+	private Session _openSession(ConnectionHolder connectionHolder) {
+		if (connectionHolder == null) {
+			return _sessionFactory.openSession();
+		}
+
+		SessionBuilder<?> sessionBuilder = _sessionFactory.withOptions();
+
+		sessionBuilder = sessionBuilder.connection(
+			connectionHolder.getConnection());
+
+		return sessionBuilder.openSession();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
