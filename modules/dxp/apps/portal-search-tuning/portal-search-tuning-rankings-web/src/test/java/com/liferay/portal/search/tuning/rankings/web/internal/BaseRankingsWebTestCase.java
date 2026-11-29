@@ -51,7 +51,7 @@ import com.liferay.portal.search.tuning.rankings.helper.RankingHelper;
 import com.liferay.portal.search.tuning.rankings.index.name.RankingIndexName;
 import com.liferay.portal.search.tuning.rankings.index.name.RankingIndexNameBuilder;
 import com.liferay.portal.search.tuning.rankings.web.internal.helper.RankingHelperImpl;
-import com.liferay.portal.search.web.interpreter.SearchResultInterpreterProvider;
+import com.liferay.portal.search.web.interpreter.SearchResultInterpreter;
 
 import jakarta.portlet.ActionResponse;
 import jakarta.portlet.MimeResponse;
@@ -95,17 +95,16 @@ public abstract class BaseRankingsWebTestCase {
 			bundleContext.getBundle()
 		);
 
-		searchResultInterpreterProviderServiceRegistration =
+		searchResultInterpreterServiceRegistration =
 			bundleContext.registerService(
-				SearchResultInterpreterProvider.class,
-				searchResultInterpreterProvider, null);
+				SearchResultInterpreter.class, searchResultInterpreter, null);
 	}
 
 	@AfterClass
 	public static void tearDownClass() {
 		frameworkUtilMockedStatic.close();
 
-		searchResultInterpreterProviderServiceRegistration.unregister();
+		searchResultInterpreterServiceRegistration.unregister();
 	}
 
 	public ComplexQueryPartBuilderFactory complexQueryPartBuilderFactory =
@@ -768,11 +767,10 @@ public abstract class BaseRankingsWebTestCase {
 
 	protected static final MockedStatic<FrameworkUtil>
 		frameworkUtilMockedStatic = Mockito.mockStatic(FrameworkUtil.class);
-	protected static final SearchResultInterpreterProvider
-		searchResultInterpreterProvider = Mockito.mock(
-			SearchResultInterpreterProvider.class);
-	protected static ServiceRegistration<SearchResultInterpreterProvider>
-		searchResultInterpreterProviderServiceRegistration;
+	protected static final SearchResultInterpreter searchResultInterpreter =
+		Mockito.mock(SearchResultInterpreter.class);
+	protected static ServiceRegistration<SearchResultInterpreter>
+		searchResultInterpreterServiceRegistration;
 
 	protected DLAppLocalService dlAppLocalService = Mockito.mock(
 		DLAppLocalService.class);

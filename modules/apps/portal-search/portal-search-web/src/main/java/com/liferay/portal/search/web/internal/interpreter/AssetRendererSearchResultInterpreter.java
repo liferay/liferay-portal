@@ -31,9 +31,12 @@ import jakarta.portlet.WindowState;
 
 import java.util.Locale;
 
+import org.osgi.service.component.annotations.Component;
+
 /**
  * @author Wade Cao
  */
+@Component(service = SearchResultInterpreter.class)
 public class AssetRendererSearchResultInterpreter
 	implements SearchResultInterpreter {
 

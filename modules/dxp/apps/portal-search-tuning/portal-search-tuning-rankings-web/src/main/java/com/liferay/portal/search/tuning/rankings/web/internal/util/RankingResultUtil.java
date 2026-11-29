@@ -21,9 +21,7 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.document.DocumentBuilderFactory;
-import com.liferay.portal.search.tuning.rankings.web.internal.constants.ResultRankingsPortletKeys;
 import com.liferay.portal.search.web.interpreter.SearchResultInterpreter;
-import com.liferay.portal.search.web.interpreter.SearchResultInterpreterProvider;
 
 import jakarta.portlet.PortletMode;
 import jakarta.portlet.PortletURL;
@@ -47,7 +45,7 @@ public class RankingResultUtil {
 		).build();
 
 		SearchResultInterpreter searchResultInterpreter =
-			_getSearchResultInterpreter();
+			_searchResultInterpreterSnapshot.get();
 
 		try {
 			return searchResultInterpreter.getAssetRenderer(document);
@@ -71,7 +69,7 @@ public class RankingResultUtil {
 		ResourceResponse resourceResponse, boolean viewInContext) {
 
 		SearchResultInterpreter searchResultInterpreter =
-			_getSearchResultInterpreter();
+			_searchResultInterpreterSnapshot.get();
 
 		PortletURL viewContentURL = resourceResponse.createRenderURL();
 		String currentURL = PortalUtil.getCurrentURL(resourceRequest);
@@ -146,7 +144,7 @@ public class RankingResultUtil {
 
 	public static boolean isAssetDeleted(Document document) {
 		SearchResultInterpreter searchResultInterpreter =
-			_getSearchResultInterpreter();
+			_searchResultInterpreterSnapshot.get();
 
 		try {
 			return searchResultInterpreter.isAssetDeleted(document);
@@ -166,19 +164,11 @@ public class RankingResultUtil {
 		}
 	}
 
-	private static SearchResultInterpreter _getSearchResultInterpreter() {
-		SearchResultInterpreterProvider searchResultInterpreterProvider =
-			_searchResultInterpreterProviderSnapshot.get();
-
-		return searchResultInterpreterProvider.getSearchResultInterpreter(
-			ResultRankingsPortletKeys.RESULT_RANKINGS);
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		RankingResultUtil.class);
 
-	private static final Snapshot<SearchResultInterpreterProvider>
-		_searchResultInterpreterProviderSnapshot = new Snapshot<>(
-			RankingResultUtil.class, SearchResultInterpreterProvider.class);
+	private static final Snapshot<SearchResultInterpreter>
+		_searchResultInterpreterSnapshot = new Snapshot<>(
+			RankingResultUtil.class, SearchResultInterpreter.class);
 
 }

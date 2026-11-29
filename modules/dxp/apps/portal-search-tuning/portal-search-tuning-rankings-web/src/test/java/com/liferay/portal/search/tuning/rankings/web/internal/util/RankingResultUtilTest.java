@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.tuning.rankings.web.internal.BaseRankingsWebTestCase;
-import com.liferay.portal.search.web.interpreter.SearchResultInterpreter;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.portlet.PortletRequest;
@@ -39,9 +38,6 @@ public class RankingResultUtilTest extends BaseRankingsWebTestCase {
 
 	@Test
 	public void testGetAssetRenderer() {
-		SearchResultInterpreter searchResultInterpreter = Mockito.mock(
-			SearchResultInterpreter.class);
-
 		AssetRenderer<?> assetRenderer = Mockito.mock(AssetRenderer.class);
 
 		Mockito.doReturn(
@@ -50,14 +46,6 @@ public class RankingResultUtilTest extends BaseRankingsWebTestCase {
 			searchResultInterpreter
 		).getAssetRenderer(
 			Mockito.any()
-		);
-
-		Mockito.doReturn(
-			searchResultInterpreter
-		).when(
-			searchResultInterpreterProvider
-		).getSearchResultInterpreter(
-			Mockito.anyString()
 		);
 
 		Assert.assertEquals(
@@ -73,8 +61,7 @@ public class RankingResultUtilTest extends BaseRankingsWebTestCase {
 		ResourceRequest resourceRequest = _setUpResourceRequest("223");
 		ResourceResponse resourceResponse = _setUpResourceResponse(portletURL);
 
-		SearchResultInterpreter searchResultInterpreter =
-			_setUpGetRankingResultViewURLMocks();
+		_setUpGetRankingResultViewURLMocks();
 
 		Mockito.doReturn(
 			"444"
@@ -97,8 +84,7 @@ public class RankingResultUtilTest extends BaseRankingsWebTestCase {
 		ResourceRequest resourceRequest = _setUpResourceRequest("223");
 		ResourceResponse resourceResponse = _setUpResourceResponse(portletURL);
 
-		SearchResultInterpreter searchResultInterpreter =
-			_setUpGetRankingResultViewURLMocks();
+		_setUpGetRankingResultViewURLMocks();
 
 		Mockito.doThrow(
 			Exception.class
@@ -148,9 +134,7 @@ public class RankingResultUtilTest extends BaseRankingsWebTestCase {
 		return document;
 	}
 
-	private SearchResultInterpreter _setUpGetRankingResultViewURLMocks()
-		throws Exception {
-
+	private void _setUpGetRankingResultViewURLMocks() throws Exception {
 		_setUpPortalGetCurrentURL("myurl");
 		_setUpPortalStripURLAnchor();
 
@@ -158,8 +142,6 @@ public class RankingResultUtilTest extends BaseRankingsWebTestCase {
 
 		AssetEntry assetEntry = _setUpAssetEntry(
 			Mockito.mock(AssetEntry.class));
-		SearchResultInterpreter searchResultInterpreter = Mockito.mock(
-			SearchResultInterpreter.class);
 
 		Mockito.doReturn(
 			assetEntry
@@ -176,16 +158,6 @@ public class RankingResultUtilTest extends BaseRankingsWebTestCase {
 		).getAssetURLViewInContext(
 			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyString()
 		);
-
-		Mockito.doReturn(
-			searchResultInterpreter
-		).when(
-			searchResultInterpreterProvider
-		).getSearchResultInterpreter(
-			Mockito.anyString()
-		);
-
-		return searchResultInterpreter;
 	}
 
 	private void _setUpPortalGetCurrentURL(String currentURL) {
