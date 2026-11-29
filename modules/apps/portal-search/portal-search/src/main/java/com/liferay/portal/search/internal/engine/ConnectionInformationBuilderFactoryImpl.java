@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.internal.engine;
 
+import com.liferay.portal.search.engine.ConnectionInformation;
 import com.liferay.portal.search.engine.ConnectionInformationBuilder;
 import com.liferay.portal.search.engine.ConnectionInformationBuilderFactory;
 
@@ -19,7 +20,7 @@ public class ConnectionInformationBuilderFactoryImpl
 
 	@Override
 	public ConnectionInformationBuilder getConnectionInformationBuilder() {
-		return new ConnectionInformationImpl.Builder();
+		return new ConnectionInformation.Builder();
 	}
 
 }
