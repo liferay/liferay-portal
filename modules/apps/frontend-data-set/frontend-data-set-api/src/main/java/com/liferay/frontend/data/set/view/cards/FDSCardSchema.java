@@ -18,12 +18,6 @@ public class FDSCardSchema {
 		return _fdsCardSchemaLabelFields;
 	}
 
-	public void setFDSCardSchemaLabelFieldsList(
-		List<FDSCardSchemaLabelField> fdsCardSchemaLabelFieldsList) {
-
-		_fdsCardSchemaLabelFields = fdsCardSchemaLabelFieldsList;
-	}
-
 	public static class Builder {
 
 		public Builder add(FDSCardSchemaLabelField fdsCardSchemaLabelField) {
@@ -61,18 +55,18 @@ public class FDSCardSchema {
 		}
 
 		public FDSCardSchema build() {
-			_fdsCardSchema.setFDSCardSchemaLabelFieldsList(
-				_fdsCardSchemaLabelFields);
-
-			return _fdsCardSchema;
+			return new FDSCardSchema(this);
 		}
 
-		private final FDSCardSchema _fdsCardSchema = new FDSCardSchema();
 		private final List<FDSCardSchemaLabelField> _fdsCardSchemaLabelFields =
 			new ArrayList<>();
 
 	}
 
-	private List<FDSCardSchemaLabelField> _fdsCardSchemaLabelFields;
+	private FDSCardSchema(Builder builder) {
+		_fdsCardSchemaLabelFields = builder._fdsCardSchemaLabelFields;
+	}
+
+	private final List<FDSCardSchemaLabelField> _fdsCardSchemaLabelFields;
 
 }
