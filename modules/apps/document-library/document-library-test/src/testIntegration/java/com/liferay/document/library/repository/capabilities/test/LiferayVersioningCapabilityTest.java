@@ -14,7 +14,6 @@ import com.liferay.document.library.kernel.service.DLAppServiceUtil;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalServiceUtil;
 import com.liferay.document.library.kernel.util.comparator.FileVersionVersionComparator;
 import com.liferay.document.library.test.util.DLAppTestUtil;
-import com.liferay.document.library.versioning.VersionPurger;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
@@ -58,11 +57,6 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-
-import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.framework.ServiceRegistration;
 
 /**
  * @author Alejandro Tardín
@@ -288,45 +282,6 @@ public class LiferayVersioningCapabilityTest {
 					2,
 					fileEntry.getFileVersionsCount(
 						WorkflowConstants.STATUS_ANY));
-			});
-	}
-
-	@Test
-	public void testNotifiesAboutEachFileVersionDeletion() throws Exception {
-		_withMaximumNumberOfVersionsConfigured(
-			2,
-			() -> {
-				ServiceContext serviceContext =
-					ServiceContextTestUtil.getServiceContext(
-						_group.getGroupId());
-
-				FileEntry fileEntry = _addRandomFileEntry(serviceContext);
-
-				List<FileVersion> deletedFileVersions = new ArrayList<>();
-
-				Bundle bundle = FrameworkUtil.getBundle(
-					LiferayVersioningCapabilityTest.class);
-
-				BundleContext bundleContext = bundle.getBundleContext();
-
-				ServiceRegistration<VersionPurger.VersionPurgedListener>
-					capabilityServiceRegistration =
-						bundleContext.registerService(
-							VersionPurger.VersionPurgedListener.class,
-							deletedFileVersions::add, null);
-
-				try {
-					for (int i = 0; i < 10; i++) {
-						_generateNewVersion(fileEntry, serviceContext);
-					}
-
-					Assert.assertEquals(
-						deletedFileVersions.toString(), 9,
-						deletedFileVersions.size());
-				}
-				finally {
-					capabilityServiceRegistration.unregister();
-				}
 			});
 	}
 

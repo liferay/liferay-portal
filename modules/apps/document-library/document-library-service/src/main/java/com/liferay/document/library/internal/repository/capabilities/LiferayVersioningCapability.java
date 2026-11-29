@@ -8,8 +8,6 @@ package com.liferay.document.library.internal.repository.capabilities;
 import com.liferay.document.library.kernel.model.DLVersionNumberIncrease;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.versioning.VersionPurger;
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.repository.LocalRepository;
 import com.liferay.portal.kernel.repository.Repository;
@@ -28,10 +26,7 @@ import java.io.InputStream;
 import java.util.Date;
 import java.util.concurrent.Callable;
 
-import org.osgi.framework.BundleContext;
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.component.annotations.ReferencePolicy;
 import org.osgi.service.component.annotations.ReferencePolicyOption;
@@ -164,17 +159,6 @@ public class LiferayVersioningCapability
 		};
 	}
 
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_versionPurgedListeners = ServiceTrackerListFactory.open(
-			bundleContext, VersionPurger.VersionPurgedListener.class);
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_versionPurgedListeners.close();
-	}
-
 	private FileEntry _purgeVersions(FileEntry fileEntry) {
 		if ((_versionPurger == null) || fileEntry.isCheckedOut()) {
 			return fileEntry;
@@ -184,12 +168,6 @@ public class LiferayVersioningCapability
 			(Callable<Void>)() -> {
 				for (FileVersion fileVersion :
 						_versionPurger.getToPurgeFileVersions(fileEntry)) {
-
-					for (VersionPurger.VersionPurgedListener
-							versionPurgedListener : _versionPurgedListeners) {
-
-						versionPurgedListener.versionPurged(fileVersion);
-					}
 
 					_dlAppLocalService.deleteFileVersion(
 						fileVersion.getFileVersionId());
@@ -203,9 +181,6 @@ public class LiferayVersioningCapability
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;
-
-	private ServiceTrackerList<VersionPurger.VersionPurgedListener>
-		_versionPurgedListeners;
 
 	@Reference(
 		policy = ReferencePolicy.DYNAMIC,

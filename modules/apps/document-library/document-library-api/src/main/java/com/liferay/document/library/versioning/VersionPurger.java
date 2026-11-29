@@ -17,10 +17,4 @@ public interface VersionPurger {
 
 	public Collection<FileVersion> getToPurgeFileVersions(FileEntry fileEntry);
 
-	public interface VersionPurgedListener {
-
-		public void versionPurged(FileVersion fileVersion);
-
-	}
-
 }
