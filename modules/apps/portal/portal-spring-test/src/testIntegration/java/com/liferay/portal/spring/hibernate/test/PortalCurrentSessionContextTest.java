@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.InfrastructureUtil;
 import com.liferay.portal.lock.service.persistence.LockPersistence;
+import com.liferay.portal.spring.hibernate.PortalTransactionManager;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -29,11 +30,18 @@ import java.util.concurrent.Callable;
 
 import javax.sql.DataSource;
 
+import org.hibernate.SessionFactory;
+
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.TransactionSystemException;
+import org.springframework.transaction.support.DefaultTransactionStatus;
 
 /**
  * @author Shuyang Zhou
@@ -45,6 +53,111 @@ public class PortalCurrentSessionContextTest {
 	@Rule
 	public static final LiferayIntegrationTestRule liferayIntegrationTestRule =
 		new LiferayIntegrationTestRule();
+
+	@Test
+	public void testCurrentSessionWithFailedCommit() throws Throwable {
+		long classNameId = _counterLocalService.increment();
+
+		TransactionInvokerUtil.invoke(
+			_supportsTransactionConfig,
+			() -> {
+				Connection scopeConnection = _getConnection(
+					_classNamePersistence.getCurrentSession());
+
+				DataSource dataSource = InfrastructureUtil.getDataSource();
+				TransactionSystemException transactionSystemException1 =
+					new TransactionSystemException(
+						RandomTestUtil.randomString());
+
+				PortalTransactionManager portalTransactionManager =
+					new PortalTransactionManager(
+						dataSource,
+						(SessionFactory)
+							InfrastructureUtil.getSessionFactory()) {
+
+						@Override
+						protected void doCommit(
+							DefaultTransactionStatus defaultTransactionStatus) {
+
+							throw transactionSystemException1;
+						}
+
+					};
+
+				TransactionStatus transactionStatus =
+					portalTransactionManager.getTransaction(
+						TransactionDefinition.withDefaults());
+
+				Assert.assertSame(
+					scopeConnection,
+					CurrentConnectionUtil.getConnection(dataSource));
+				Assert.assertFalse(scopeConnection.getAutoCommit());
+
+				ClassName className = _classNamePersistence.create(classNameId);
+
+				className.setValue(RandomTestUtil.randomString());
+
+				className = _classNamePersistence.update(className);
+
+				_classNamePersistence.flush();
+
+				try {
+					portalTransactionManager.commit(transactionStatus);
+
+					Assert.fail();
+				}
+				catch (TransactionSystemException transactionSystemException2) {
+					Assert.assertSame(
+						transactionSystemException1,
+						transactionSystemException2);
+				}
+
+				_classNamePersistence.clearCache(className);
+
+				Assert.assertTrue(scopeConnection.getAutoCommit());
+				Assert.assertEquals(
+					0, _getClassNamesCount(classNameId, scopeConnection));
+
+				return null;
+			});
+	}
+
+	@Test
+	public void testCurrentSessionWithReadWriteDataSource() throws Throwable {
+		TransactionInvokerUtil.invoke(
+			_supportsTransactionConfig,
+			() -> {
+				Connection scopeConnection = _getConnection(
+					_classNamePersistence.getCurrentSession());
+
+				DataSource dataSource = InfrastructureUtil.getDataSource();
+				boolean readWriteDataSource =
+					InfrastructureUtil.isReadWriteDataSource();
+
+				InfrastructureUtil.setReadWriteDataSource(true);
+
+				try {
+					Connection transactionConnection =
+						_invokeRequiredTransaction(
+							() -> CurrentConnectionUtil.getConnection(
+								dataSource));
+
+					Assert.assertNotNull(transactionConnection);
+					Assert.assertNotSame(
+						scopeConnection, transactionConnection);
+				}
+				finally {
+					InfrastructureUtil.setReadWriteDataSource(
+						readWriteDataSource);
+				}
+
+				Assert.assertSame(
+					scopeConnection,
+					CurrentConnectionUtil.getConnection(dataSource));
+
+				return null;
+			});
+	}
 
 	@Test
 	public void testCurrentSessionWithoutActualTransaction() throws Throwable {
