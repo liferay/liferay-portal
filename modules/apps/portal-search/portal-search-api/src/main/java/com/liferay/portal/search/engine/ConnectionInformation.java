@@ -39,43 +39,48 @@ public class ConnectionInformation {
 		return _nodeInformationList;
 	}
 
-	public static class Builder implements ConnectionInformationBuilder {
+	public static class Builder {
 
-		@Override
 		public ConnectionInformation build() {
 			return new ConnectionInformation(this);
 		}
 
-		@Override
-		public void clusterName(String clusterName) {
+		public Builder clusterName(String clusterName) {
 			_clusterName = clusterName;
+
+			return this;
 		}
 
-		@Override
-		public void connectionId(String connectionId) {
+		public Builder connectionId(String connectionId) {
 			_connectionId = connectionId;
+
+			return this;
 		}
 
-		@Override
-		public void error(String error) {
+		public Builder error(String error) {
 			_error = error;
+
+			return this;
 		}
 
-		@Override
-		public void health(String health) {
+		public Builder health(String health) {
 			_health = health;
+
+			return this;
 		}
 
-		@Override
-		public void labels(Set<String> labels) {
+		public Builder labels(Set<String> labels) {
 			_labels = labels;
+
+			return this;
 		}
 
-		@Override
-		public void nodeInformationList(
+		public Builder nodeInformationList(
 			List<NodeInformation> nodeInformationList) {
 
 			_nodeInformationList = nodeInformationList;
+
+			return this;
 		}
 
 		private String _clusterName;

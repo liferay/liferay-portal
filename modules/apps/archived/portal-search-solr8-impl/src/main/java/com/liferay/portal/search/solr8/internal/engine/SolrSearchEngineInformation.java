@@ -11,8 +11,6 @@ import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.search.engine.ConnectionInformation;
-import com.liferay.portal.search.engine.ConnectionInformationBuilder;
-import com.liferay.portal.search.engine.ConnectionInformationBuilderFactory;
 import com.liferay.portal.search.engine.NodeInformation;
 import com.liferay.portal.search.engine.NodeInformationBuilder;
 import com.liferay.portal.search.engine.NodeInformationBuilderFactory;
@@ -55,11 +53,10 @@ public class SolrSearchEngineInformation implements SearchEngineInformation {
 		List<ConnectionInformation> connectionInformationList =
 			new ArrayList<>();
 
-		ConnectionInformationBuilder connectionInformationBuilder =
-			connectionInformationBuilderFactory.
-				getConnectionInformationBuilder();
+		ConnectionInformation.Builder builder =
+			new ConnectionInformation.Builder();
 
-		connectionInformationBuilder.connectionId(_defaultCollection);
+		builder.connectionId(_defaultCollection);
 
 		try {
 			List<NodeInformation> nodeInformationList = new ArrayList<>();
@@ -72,16 +69,15 @@ public class SolrSearchEngineInformation implements SearchEngineInformation {
 
 			nodeInformationList.add(nodeInformationBuilder.build());
 
-			connectionInformationBuilder.nodeInformationList(
-				nodeInformationList);
+			builder.nodeInformationList(nodeInformationList);
 		}
 		catch (Exception exception) {
-			connectionInformationBuilder.error(exception.toString());
+			builder.error(exception.toString());
 
 			_log.error("Unable to get node information", exception);
 		}
 
-		connectionInformationList.add(connectionInformationBuilder.build());
+		connectionInformationList.add(builder.build());
 
 		return connectionInformationList;
 	}
@@ -146,10 +142,6 @@ public class SolrSearchEngineInformation implements SearchEngineInformation {
 
 		return (String)luceneNamedList.get("solr-spec-version");
 	}
-
-	@Reference
-	protected ConnectionInformationBuilderFactory
-		connectionInformationBuilderFactory;
 
 	@Reference
 	protected NodeInformationBuilderFactory nodeInformationBuilderFactory;

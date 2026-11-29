@@ -26,8 +26,6 @@ import com.liferay.portal.search.elasticsearch8.internal.connection.Elasticsearc
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchConnectionManager;
 import com.liferay.portal.search.elasticsearch8.internal.connection.constants.ConnectionConstants;
 import com.liferay.portal.search.engine.ConnectionInformation;
-import com.liferay.portal.search.engine.ConnectionInformationBuilder;
-import com.liferay.portal.search.engine.ConnectionInformationBuilderFactory;
 import com.liferay.portal.search.engine.NodeInformation;
 import com.liferay.portal.search.engine.NodeInformationBuilder;
 import com.liferay.portal.search.engine.NodeInformationBuilderFactory;
@@ -185,10 +183,6 @@ public class ElasticsearchSearchEngineInformation
 	protected ConfigurationAdmin configurationAdmin;
 
 	@Reference
-	protected ConnectionInformationBuilderFactory
-		connectionInformationBuilderFactory;
-
-	@Reference
 	protected ElasticsearchConfigurationWrapper
 		elasticsearchConfigurationWrapper;
 
@@ -244,17 +238,16 @@ public class ElasticsearchSearchEngineInformation
 			return;
 		}
 
-		ConnectionInformationBuilder connectionInformationBuilder =
-			connectionInformationBuilderFactory.
-				getConnectionInformationBuilder();
+		ConnectionInformation.Builder builder =
+			new ConnectionInformation.Builder();
 
 		try {
 			_setClusterAndNodeInformation(
-				connectionInformationBuilder, labels,
+				builder, labels,
 				elasticsearchConnection.getElasticsearchClient());
 		}
 		catch (Exception exception) {
-			connectionInformationBuilder.error(exception.toString());
+			builder.error(exception.toString());
 
 			if (_log.isWarnEnabled()) {
 				_log.warn("Unable to get node information", exception);
@@ -263,7 +256,7 @@ public class ElasticsearchSearchEngineInformation
 
 		String connectionId = elasticsearchConnection.getConnectionId();
 
-		connectionInformationBuilder.connectionId(connectionId);
+		builder.connectionId(connectionId);
 
 		if (connectionId.equals(ConnectionConstants.SIDECAR_CONNECTION_ID)) {
 			labels.add("not-supported");
@@ -271,11 +264,10 @@ public class ElasticsearchSearchEngineInformation
 
 		try {
 			_setHealthInformation(
-				connectionInformationBuilder,
-				elasticsearchConnection.getConnectionId());
+				builder, elasticsearchConnection.getConnectionId());
 		}
 		catch (RuntimeException runtimeException) {
-			connectionInformationBuilder.health("unknown");
+			builder.health("unknown");
 
 			if (_log.isWarnEnabled()) {
 				_log.warn("Unable to get health information", runtimeException);
@@ -283,10 +275,10 @@ public class ElasticsearchSearchEngineInformation
 		}
 
 		if (!labels.isEmpty()) {
-			connectionInformationBuilder.labels(labels);
+			builder.labels(labels);
 		}
 
-		connectionInformationList.add(connectionInformationBuilder.build());
+		connectionInformationList.add(builder.build());
 	}
 
 	private void _addMainConnection(
@@ -317,16 +309,13 @@ public class ElasticsearchSearchEngineInformation
 				return StringPool.BLANK;
 			}
 
-			ConnectionInformationBuilder connectionInformationBuilder =
-				connectionInformationBuilderFactory.
-					getConnectionInformationBuilder();
+			ConnectionInformation.Builder builder =
+				new ConnectionInformation.Builder();
 
 			_setClusterAndNodeInformation(
-				connectionInformationBuilder, new LinkedHashSet<>(),
-				elasticsearchClient);
+				builder, new LinkedHashSet<>(), elasticsearchClient);
 
-			ConnectionInformation connectionInformation =
-				connectionInformationBuilder.build();
+			ConnectionInformation connectionInformation = builder.build();
 
 			String clusterName = connectionInformation.getClusterName();
 
@@ -410,15 +399,15 @@ public class ElasticsearchSearchEngineInformation
 	}
 
 	private void _setClusterAndNodeInformation(
-			ConnectionInformationBuilder connectionInformationBuilder,
-			Set<String> labels, ElasticsearchClient elasticsearchClient)
+			ConnectionInformation.Builder builder, Set<String> labels,
+			ElasticsearchClient elasticsearchClient)
 		throws Exception {
 
 		List<NodeInformation> nodeInformationList = new ArrayList<>();
 
 		JsonObject jsonObject = _getNodesInfoJsonObject(elasticsearchClient);
 
-		connectionInformationBuilder.clusterName(
+		builder.clusterName(
 			jsonObject.getString("cluster_name", StringPool.BLANK));
 
 		JsonObject nodesJsonObject = jsonObject.getJsonObject("nodes");
@@ -447,12 +436,11 @@ public class ElasticsearchSearchEngineInformation
 			}
 		}
 
-		connectionInformationBuilder.nodeInformationList(nodeInformationList);
+		builder.nodeInformationList(nodeInformationList);
 	}
 
 	private void _setHealthInformation(
-		ConnectionInformationBuilder connectionInformationBuilder,
-		String connectionId) {
+		ConnectionInformation.Builder builder, String connectionId) {
 
 		HealthClusterRequest healthClusterRequest = new HealthClusterRequest();
 
@@ -462,7 +450,7 @@ public class ElasticsearchSearchEngineInformation
 		HealthClusterResponse healthClusterResponse =
 			searchEngineAdapter.execute(healthClusterRequest);
 
-		connectionInformationBuilder.health(
+		builder.health(
 			String.valueOf(healthClusterResponse.getClusterHealthStatus()));
 	}
 
