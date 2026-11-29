@@ -6,7 +6,6 @@
 package com.liferay.portal.tools.db.migration.importer;
 
 import com.liferay.petra.reflect.ReflectionUtil;
-import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.dao.jdbc.postgresql.PostgreSQLJDBCUtil;
@@ -528,8 +527,15 @@ public class DBCopyTablesProcess {
 			columnName -> !sourceColumnNamesSet.contains(columnName));
 
 		String selectSQL = StringBundler.concat(
-			"select ", StringUtil.merge(sourceColumnNames), " from ",
-			sourceTableName);
+			"select ",
+			StringUtil.merge(
+				ListUtil.toList(
+					sourceColumnNames,
+					sourceColumnName -> _getQuotedName(
+						sourceColumnName, _sourceIdentifierQuoteString)),
+				", "),
+			" from ",
+			_getQuotedName(sourceTableName, _sourceIdentifierQuoteString));
 		String insertSQL = StringBundler.concat(
 			"insert into ", _getQuotedName(targetTableName), " (",
 			StringUtil.merge(
@@ -1215,10 +1221,16 @@ public class DBCopyTablesProcess {
 	}
 
 	private String _getQuotedName(String name) {
+		return _getQuotedName(name, StringPool.QUOTE);
+	}
+
+	private String _getQuotedName(String name, String identifierQuoteString) {
 		return StringBundler.concat(
-			StringPool.QUOTE,
-			StringUtil.replace(name, CharPool.QUOTE, StringPool.DOUBLE_QUOTE),
-			StringPool.QUOTE);
+			identifierQuoteString,
+			StringUtil.replace(
+				name, identifierQuoteString,
+				identifierQuoteString + identifierQuoteString),
+			identifierQuoteString);
 	}
 
 	private String _getSanitizedString(String value) {
@@ -1302,6 +1314,9 @@ public class DBCopyTablesProcess {
 
 		try (Connection connection = _sourceDataSource.getConnection()) {
 			DatabaseMetaData databaseMetaData = connection.getMetaData();
+
+			_sourceIdentifierQuoteString =
+				databaseMetaData.getIdentifierQuoteString();
 
 			String databaseProductName =
 				databaseMetaData.getDatabaseProductName();
@@ -1470,6 +1485,7 @@ public class DBCopyTablesProcess {
 		new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 	private final Map<String, Integer> _sourceColumnsType = new HashMap<>();
 	private final DataSource _sourceDataSource;
+	private String _sourceIdentifierQuoteString;
 	private final Map<String, List<String>> _targetColumnNamesMap =
 		new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 	private final Map<String, Integer> _targetColumnsType = new HashMap<>();
