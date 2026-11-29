@@ -21,7 +21,7 @@ import com.liferay.exportimport.kernel.exception.LayoutImportException;
 import com.liferay.exportimport.kernel.lar.ExportImportDateUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportHelper;
 import com.liferay.exportimport.kernel.lar.ExportImportPathUtil;
-import com.liferay.exportimport.kernel.lar.ExportImportProcessCallbackRegistry;
+import com.liferay.exportimport.kernel.lar.ExportImportProcessCallbackUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.ManifestSummary;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
@@ -704,7 +704,7 @@ public class PortletExportControllerImpl implements PortletExportController {
 			DateRange adjustedDateRange = new DateRange(
 				portletLastPublishDate, portletDataContext.getEndDate());
 
-			_exportImportProcessCallbackRegistry.registerCallback(
+			ExportImportProcessCallbackUtil.registerCallback(
 				portletDataContext.getExportImportProcessId(),
 				new UpdatePortletLastPublishDateCallable(
 					adjustedDateRange, portletDataContext.getEndDate(),
@@ -1419,10 +1419,6 @@ public class PortletExportControllerImpl implements PortletExportController {
 	@Reference
 	private ExportImportPortletPreferencesProcessorHelper
 		_exportImportPortletPreferencesProcessorHelper;
-
-	@Reference
-	private ExportImportProcessCallbackRegistry
-		_exportImportProcessCallbackRegistry;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

@@ -3,15 +3,14 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.exportimport.test;
+package com.liferay.exportimport.kernel.lar.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.exportimport.kernel.lar.ExportImportProcessCallbackRegistry;
+import com.liferay.exportimport.kernel.lar.ExportImportProcessCallbackUtil;
 import com.liferay.exportimport.kernel.lifecycle.ExportImportLifecycleManagerUtil;
 import com.liferay.exportimport.kernel.lifecycle.constants.ExportImportLifecycleConstants;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
-import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.util.concurrent.Callable;
@@ -30,7 +29,7 @@ import org.junit.runner.RunWith;
  * @author Daniel Kocsis
  */
 @RunWith(Arquillian.class)
-public class ExportImportProcessCallbackRegistryTest {
+public class ExportImportProcessCallbackUtilTest {
 
 	@ClassRule
 	@Rule
@@ -59,8 +58,7 @@ public class ExportImportProcessCallbackRegistryTest {
 
 		thread2.start();
 
-		_exportImportProcessCallbackRegistry.registerCallback(
-			_processId, callable);
+		ExportImportProcessCallbackUtil.registerCallback(_processId, callable);
 
 		Assert.assertFalse(callable.hasBeenCalled.get());
 
@@ -95,8 +93,7 @@ public class ExportImportProcessCallbackRegistryTest {
 		MockExportImportProcessCallable callable1 =
 			new MockExportImportProcessCallable();
 
-		_exportImportProcessCallbackRegistry.registerCallback(
-			_processId, callable1);
+		ExportImportProcessCallbackUtil.registerCallback(_processId, callable1);
 
 		CountDownLatch countDownLatch = new CountDownLatch(1);
 
@@ -140,7 +137,7 @@ public class ExportImportProcessCallbackRegistryTest {
 
 		Thread registrationThread = new Thread(
 			() -> {
-				_exportImportProcessCallbackRegistry.registerCallback(
+				ExportImportProcessCallbackUtil.registerCallback(
 					_processId, callable);
 
 				registeredLatch.countDown();
@@ -174,8 +171,7 @@ public class ExportImportProcessCallbackRegistryTest {
 		MockExportImportProcessCallable callable1 =
 			new MockExportImportProcessCallable();
 
-		_exportImportProcessCallbackRegistry.registerCallback(
-			_processId, callable1);
+		ExportImportProcessCallbackUtil.registerCallback(_processId, callable1);
 
 		CountDownLatch countDownLatch = new CountDownLatch(1);
 
@@ -200,8 +196,7 @@ public class ExportImportProcessCallbackRegistryTest {
 		MockExportImportProcessCallable callable =
 			new MockExportImportProcessCallable();
 
-		_exportImportProcessCallbackRegistry.registerCallback(
-			_processId, callable);
+		ExportImportProcessCallbackUtil.registerCallback(_processId, callable);
 
 		String nestedProcessId = RandomTestUtil.randomString();
 
@@ -210,7 +205,7 @@ public class ExportImportProcessCallbackRegistryTest {
 		MockExportImportProcessCallable callableNested =
 			new MockExportImportProcessCallable();
 
-		_exportImportProcessCallbackRegistry.registerCallback(
+		ExportImportProcessCallbackUtil.registerCallback(
 			nestedProcessId, callableNested);
 
 		Assert.assertFalse(callableNested.hasBeenCalled.get());
@@ -235,11 +230,9 @@ public class ExportImportProcessCallbackRegistryTest {
 		MockExportImportProcessCallable callable2 =
 			new MockExportImportProcessCallable();
 
-		_exportImportProcessCallbackRegistry.registerCallback(
-			_processId, callable1);
+		ExportImportProcessCallbackUtil.registerCallback(_processId, callable1);
 
-		_exportImportProcessCallbackRegistry.registerCallback(
-			_processId, callable2);
+		ExportImportProcessCallbackUtil.registerCallback(_processId, callable2);
 
 		Assert.assertFalse(callable1.hasBeenCalled.get());
 		Assert.assertFalse(callable2.hasBeenCalled.get());
@@ -257,15 +250,14 @@ public class ExportImportProcessCallbackRegistryTest {
 		MockExportImportProcessCallable callable =
 			new MockExportImportProcessCallable();
 
-		_exportImportProcessCallbackRegistry.registerCallback(
-			_processId, callable);
+		ExportImportProcessCallbackUtil.registerCallback(_processId, callable);
 
 		startProcess(_processId);
 
 		MockExportImportProcessCallable callableNested =
 			new MockExportImportProcessCallable();
 
-		_exportImportProcessCallbackRegistry.registerCallback(
+		ExportImportProcessCallbackUtil.registerCallback(
 			_processId, callableNested);
 
 		Assert.assertFalse(callableNested.hasBeenCalled.get());
@@ -298,7 +290,7 @@ public class ExportImportProcessCallbackRegistryTest {
 			MockExportImportProcessCallable callable =
 				new MockExportImportProcessCallable();
 
-			_exportImportProcessCallbackRegistry.registerCallback(
+			ExportImportProcessCallbackUtil.registerCallback(
 				processId, callable);
 
 			Assert.assertFalse(callable.hasBeenCalled.get());
@@ -330,10 +322,6 @@ public class ExportImportProcessCallbackRegistryTest {
 				PROCESS_FLAG_LAYOUT_STAGING_IN_PROCESS,
 			processId);
 	}
-
-	@Inject
-	private ExportImportProcessCallbackRegistry
-		_exportImportProcessCallbackRegistry;
 
 	private String _processId;
 

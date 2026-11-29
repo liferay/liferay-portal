@@ -14,7 +14,7 @@ import com.liferay.exportimport.content.processor.ExportImportContentProcessor;
 import com.liferay.exportimport.kernel.exception.ExportImportContentProcessorException;
 import com.liferay.exportimport.kernel.exception.ExportImportContentValidationException;
 import com.liferay.exportimport.kernel.lar.ExportImportPathUtil;
-import com.liferay.exportimport.kernel.lar.ExportImportProcessCallbackRegistry;
+import com.liferay.exportimport.kernel.lar.ExportImportProcessCallbackUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
@@ -229,7 +229,7 @@ public class DLReferencesExportImportContentProcessor
 						ExportImportReportEntryConstants.TYPE_EMPTY, null, null,
 						FileEntry.class.getName());
 
-				_exportImportProcessCallbackRegistry.registerCallback(
+				ExportImportProcessCallbackUtil.registerCallback(
 					portletDataContext.getExportImportProcessId(),
 					() -> {
 						FileEntry afterImportFileEntry =
@@ -656,10 +656,6 @@ public class DLReferencesExportImportContentProcessor
 
 	@Reference
 	private DLURLHelper _dlURLHelper;
-
-	@Reference
-	private ExportImportProcessCallbackRegistry
-		_exportImportProcessCallbackRegistry;
 
 	@Reference
 	private ExportImportReportEntryLocalService

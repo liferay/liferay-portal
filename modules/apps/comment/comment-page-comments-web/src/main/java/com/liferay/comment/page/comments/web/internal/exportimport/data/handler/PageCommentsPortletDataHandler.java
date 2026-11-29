@@ -8,7 +8,7 @@ package com.liferay.comment.page.comments.web.internal.exportimport.data.handler
 import com.liferay.comment.page.comments.web.internal.constants.PageCommentsPortletKeys;
 import com.liferay.exportimport.kernel.lar.BasePortletDataHandler;
 import com.liferay.exportimport.kernel.lar.DataLevel;
-import com.liferay.exportimport.kernel.lar.ExportImportProcessCallbackRegistry;
+import com.liferay.exportimport.kernel.lar.ExportImportProcessCallbackUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataHandler;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerBoolean;
@@ -151,7 +151,7 @@ public class PageCommentsPortletDataHandler extends BasePortletDataHandler {
 		PortletDataContext portletDataContext, String portletId,
 		PortletPreferences portletPreferences, String data) {
 
-		_exportImportProcessCallbackRegistry.registerCallback(
+		ExportImportProcessCallbackUtil.registerCallback(
 			portletDataContext.getExportImportProcessId(),
 			new ImportCommentsCallable(_commentManager, portletDataContext));
 
@@ -180,10 +180,6 @@ public class PageCommentsPortletDataHandler extends BasePortletDataHandler {
 
 	@Reference
 	private CommentManager _commentManager;
-
-	@Reference
-	private ExportImportProcessCallbackRegistry
-		_exportImportProcessCallbackRegistry;
 
 	private static class ImportCommentsCallable implements Callable<Void> {
 

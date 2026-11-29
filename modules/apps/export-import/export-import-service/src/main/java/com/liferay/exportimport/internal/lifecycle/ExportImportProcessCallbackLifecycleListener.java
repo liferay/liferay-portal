@@ -5,7 +5,7 @@
 
 package com.liferay.exportimport.internal.lifecycle;
 
-import com.liferay.exportimport.internal.lar.ExportImportProcessCallbackUtil;
+import com.liferay.exportimport.kernel.lar.ExportImportProcessCallbackUtil;
 import com.liferay.exportimport.kernel.lifecycle.ExportImportLifecycleEvent;
 import com.liferay.exportimport.kernel.lifecycle.ExportImportLifecycleListener;
 import com.liferay.exportimport.kernel.lifecycle.ProcessAwareExportImportLifecycleListener;

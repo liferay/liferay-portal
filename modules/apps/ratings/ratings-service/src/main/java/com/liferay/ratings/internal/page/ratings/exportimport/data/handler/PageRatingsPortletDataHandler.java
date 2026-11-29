@@ -8,7 +8,7 @@ package com.liferay.ratings.internal.page.ratings.exportimport.data.handler;
 import com.liferay.exportimport.kernel.lar.BasePortletDataHandler;
 import com.liferay.exportimport.kernel.lar.DataLevel;
 import com.liferay.exportimport.kernel.lar.ExportImportHelper;
-import com.liferay.exportimport.kernel.lar.ExportImportProcessCallbackRegistry;
+import com.liferay.exportimport.kernel.lar.ExportImportProcessCallbackUtil;
 import com.liferay.exportimport.kernel.lar.ManifestSummary;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataContextFactory;
@@ -109,7 +109,7 @@ public class PageRatingsPortletDataHandler extends BasePortletDataHandler {
 			_portletDataContextFactory.clonePortletDataContext(
 				portletDataContext);
 
-		_exportImportProcessCallbackRegistry.registerCallback(
+		ExportImportProcessCallbackUtil.registerCallback(
 			portletDataContext.getExportImportProcessId(),
 			new ImportRatingsCallable(clonedPortletDataContext));
 
@@ -240,10 +240,6 @@ public class PageRatingsPortletDataHandler extends BasePortletDataHandler {
 
 	@Reference
 	private ExportImportHelper _exportImportHelper;
-
-	@Reference
-	private ExportImportProcessCallbackRegistry
-		_exportImportProcessCallbackRegistry;
 
 	@Reference
 	private PortletDataContextFactory _portletDataContextFactory;

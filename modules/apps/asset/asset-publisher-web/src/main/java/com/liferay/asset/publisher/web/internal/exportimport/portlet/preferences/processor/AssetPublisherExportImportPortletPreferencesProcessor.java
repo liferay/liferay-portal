@@ -30,7 +30,7 @@ import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.util.DDMIndexer;
-import com.liferay.exportimport.kernel.lar.ExportImportProcessCallbackRegistry;
+import com.liferay.exportimport.kernel.lar.ExportImportProcessCallbackUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataException;
@@ -233,7 +233,7 @@ public class AssetPublisherExportImportPortletPreferencesProcessor
 				return;
 			}
 
-			exportImportProcessCallbackRegistry.registerCallback(
+			ExportImportProcessCallbackUtil.registerCallback(
 				String.valueOf(
 					ExportImportThreadLocal.getExportImportConfigurationId()),
 				() -> {
@@ -564,10 +564,6 @@ public class AssetPublisherExportImportPortletPreferencesProcessor
 	@Reference
 	protected ExportImportPortletPreferencesProcessorHelper
 		exportImportPortletPreferencesProcessorHelper;
-
-	@Reference
-	protected ExportImportProcessCallbackRegistry
-		exportImportProcessCallbackRegistry;
 
 	@Reference
 	protected GroupLocalService groupLocalService;
