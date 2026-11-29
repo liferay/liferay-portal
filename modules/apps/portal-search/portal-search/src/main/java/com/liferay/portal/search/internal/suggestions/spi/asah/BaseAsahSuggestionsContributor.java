@@ -191,7 +191,6 @@ public abstract class BaseAsahSuggestionsContributor {
 		}
 
 		return new SuggestionsContributorResults.Builder(
-		).displayGroupName(
 			suggestionsContributorConfiguration.getDisplayGroupName()
 		).suggestions(
 			getSuggestions(jsonArray, searchContext)

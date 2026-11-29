@@ -37,6 +37,10 @@ public class SuggestionsContributorResults {
 
 	public static class Builder {
 
+		public Builder(String displayGroupName) {
+			_displayGroupName = displayGroupName;
+		}
+
 		public Builder attribute(String name, Object value) {
 			if (_attributes == null) {
 				_attributes = new HashMap<>();
@@ -51,12 +55,6 @@ public class SuggestionsContributorResults {
 			return new SuggestionsContributorResults(this);
 		}
 
-		public Builder displayGroupName(String displayGroupName) {
-			_displayGroupName = displayGroupName;
-
-			return this;
-		}
-
 		public Builder suggestions(List<Suggestion> suggestions) {
 			_suggestions = suggestions;
 
@@ -64,7 +62,7 @@ public class SuggestionsContributorResults {
 		}
 
 		private Map<String, Object> _attributes;
-		private String _displayGroupName;
+		private final String _displayGroupName;
 		private List<Suggestion> _suggestions;
 
 	}

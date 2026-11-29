@@ -107,7 +107,6 @@ public class SXPBlueprintSuggestionsContributor
 		}
 
 		return new SuggestionsContributorResults.Builder(
-		).displayGroupName(
 			suggestionsContributorConfiguration.getDisplayGroupName()
 		).suggestions(
 			_getSuggestions(

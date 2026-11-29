@@ -285,7 +285,6 @@ public class BasicSuggestionsContributor implements SuggestionsContributor {
 		SearchContext searchContext, List<SearchHit> searchHits) {
 
 		return new SuggestionsContributorResults.Builder(
-		).displayGroupName(
 			displayGroupName
 		).suggestions(
 			TransformUtil.transform(
