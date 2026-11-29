@@ -42,17 +42,6 @@ public class Rescore {
 			return new Rescore(this);
 		}
 
-		/**
-		 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
-		 *             RescoreBuilderFactory#builder(Query)}
-		 */
-		@Deprecated
-		public Builder query(Query query) {
-			_query = query;
-
-			return this;
-		}
-
 		public Builder queryWeight(Float queryWeight) {
 			_queryWeight = queryWeight;
 
@@ -77,7 +66,7 @@ public class Rescore {
 			return this;
 		}
 
-		private Query _query;
+		private final Query _query;
 		private Float _queryWeight;
 		private Float _rescoreQueryWeight;
 		private ScoreMode _scoreMode;
