@@ -127,9 +127,9 @@ import com.liferay.wiki.service.base.WikiPageLocalServiceBaseImpl;
 import com.liferay.wiki.service.persistence.WikiNodePersistence;
 import com.liferay.wiki.service.persistence.WikiPageResourcePersistence;
 import com.liferay.wiki.social.WikiActivityKeys;
+import com.liferay.wiki.util.WikiPageTitleValidatorUtil;
 import com.liferay.wiki.util.comparator.PageCreateDateComparator;
 import com.liferay.wiki.util.comparator.PageVersionComparator;
-import com.liferay.wiki.validator.WikiPageTitleValidator;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
@@ -1736,7 +1736,7 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 		newTitle = StringUtil.replace(
 			newTitle, CharPool.NO_BREAK_SPACE, CharPool.SPACE);
 
-		_wikiPageTitleValidator.validate(newTitle);
+		WikiPageTitleValidatorUtil.validate(newTitle);
 
 		if (StringUtil.equalsIgnoreCase(title, newTitle)) {
 			throw new DuplicatePageException(newTitle);
@@ -3364,7 +3364,7 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 			throw new DuplicatePageException("{nodeId=" + nodeId + "}");
 		}
 
-		_wikiPageTitleValidator.validate(title);
+		WikiPageTitleValidatorUtil.validate(title);
 
 		_validate(nodeId, content, format);
 	}
@@ -3480,9 +3480,6 @@ public class WikiPageLocalServiceImpl extends WikiPageLocalServiceBaseImpl {
 
 	@Reference
 	private WikiPageResourcePersistence _wikiPageResourcePersistence;
-
-	@Reference
-	private WikiPageTitleValidator _wikiPageTitleValidator;
 
 	@Reference
 	private WorkflowInstanceLinkLocalService _workflowInstanceLinkLocalService;

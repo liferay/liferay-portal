@@ -54,7 +54,7 @@ import com.liferay.wiki.internal.translator.MediaWikiToCreoleTranslator;
 import com.liferay.wiki.model.WikiNode;
 import com.liferay.wiki.model.WikiPage;
 import com.liferay.wiki.service.WikiPageLocalService;
-import com.liferay.wiki.validator.WikiPageTitleValidator;
+import com.liferay.wiki.util.WikiPageTitleValidatorUtil;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -81,8 +81,7 @@ public class MediaWikiImporter {
 		ConfigurationProvider configurationProvider,
 		PortletFileRepository portletFileRepository,
 		UserLocalService userLocalService,
-		WikiPageLocalService wikiPageLocalService,
-		WikiPageTitleValidator wikiPageTitleValidator) {
+		WikiPageLocalService wikiPageLocalService) {
 
 		_assetTagLocalService = assetTagLocalService;
 		_companyLocalService = companyLocalService;
@@ -90,7 +89,6 @@ public class MediaWikiImporter {
 		_portletFileRepository = portletFileRepository;
 		_userLocalService = userLocalService;
 		_wikiPageLocalService = wikiPageLocalService;
-		_wikiPageTitleValidator = wikiPageTitleValidator;
 	}
 
 	public void importPages(
@@ -290,7 +288,7 @@ public class MediaWikiImporter {
 			return;
 		}
 
-		frontPageTitle = _wikiPageTitleValidator.normalize(frontPageTitle);
+		frontPageTitle = WikiPageTitleValidatorUtil.normalize(frontPageTitle);
 
 		WikiGroupServiceConfiguration wikiGroupServiceConfiguration =
 			_configurationProvider.getConfiguration(
@@ -492,7 +490,7 @@ public class MediaWikiImporter {
 				continue;
 			}
 
-			title = _wikiPageTitleValidator.normalize(title);
+			title = WikiPageTitleValidatorUtil.normalize(title);
 
 			percentage = Math.min(
 				10 + ((i * (maxPercentage - percentage)) / pageElements.size()),
@@ -618,7 +616,7 @@ public class MediaWikiImporter {
 		if (matcher.find()) {
 			redirectTitle = matcher.group(1);
 
-			redirectTitle = _wikiPageTitleValidator.normalize(redirectTitle);
+			redirectTitle = WikiPageTitleValidatorUtil.normalize(redirectTitle);
 
 			redirectTitle += " (disambiguation)";
 		}
@@ -634,7 +632,7 @@ public class MediaWikiImporter {
 		if (matcher.find()) {
 			redirectTitle = matcher.group(1);
 
-			redirectTitle = _wikiPageTitleValidator.normalize(redirectTitle);
+			redirectTitle = WikiPageTitleValidatorUtil.normalize(redirectTitle);
 		}
 
 		return redirectTitle;
@@ -815,6 +813,5 @@ public class MediaWikiImporter {
 		new MediaWikiToCreoleTranslator();
 	private final UserLocalService _userLocalService;
 	private final WikiPageLocalService _wikiPageLocalService;
-	private final WikiPageTitleValidator _wikiPageTitleValidator;
 
 }

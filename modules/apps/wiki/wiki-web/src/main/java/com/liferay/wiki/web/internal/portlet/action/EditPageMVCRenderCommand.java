@@ -31,7 +31,6 @@ import com.liferay.wiki.exception.PageTitleException;
 import com.liferay.wiki.model.WikiNode;
 import com.liferay.wiki.model.WikiPage;
 import com.liferay.wiki.service.WikiPageService;
-import com.liferay.wiki.validator.WikiPageTitleValidator;
 import com.liferay.wiki.web.internal.display.context.helper.WikiRequestHelper;
 
 import jakarta.portlet.PortletException;
@@ -64,9 +63,6 @@ public class EditPageMVCRenderCommand implements MVCRenderCommand {
 		try {
 			renderRequest.setAttribute(
 				WikiWebKeys.WIKI_ENGINE_RENDERER, _wikiEngineRenderer);
-
-			renderRequest.setAttribute(
-				WikiWebKeys.WIKI_PAGE_TITLE_VALIDATOR, _wikiPageTitleValidator);
 
 			renderRequest.setAttribute(
 				WikiWebKeys.WIKI_NODE, ActionUtil.getNode(renderRequest));
@@ -195,8 +191,5 @@ public class EditPageMVCRenderCommand implements MVCRenderCommand {
 
 	@Reference
 	private WikiPageService _wikiPageService;
-
-	@Reference
-	private WikiPageTitleValidator _wikiPageTitleValidator;
 
 }

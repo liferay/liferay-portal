@@ -59,7 +59,6 @@ import com.liferay.wiki.model.WikiPageDisplay;
 import com.liferay.wiki.service.WikiPageLocalService;
 import com.liferay.wiki.service.base.WikiNodeLocalServiceBaseImpl;
 import com.liferay.wiki.service.persistence.WikiPagePersistence;
-import com.liferay.wiki.validator.WikiPageTitleValidator;
 
 import java.io.InputStream;
 
@@ -502,8 +501,7 @@ public class WikiNodeLocalServiceImpl extends WikiNodeLocalServiceBaseImpl {
 	protected void activate() {
 		_mediaWikiImporter = new MediaWikiImporter(
 			_assetTagLocalService, _companyLocalService, _configurationProvider,
-			_portletFileRepository, _userLocalService, _wikiPageLocalService,
-			_wikiPageTitleValidator);
+			_portletFileRepository, _userLocalService, _wikiPageLocalService);
 
 		_portalCache = _multiVMPool.getPortalCache(
 			WikiPageDisplay.class.getName());
@@ -654,8 +652,5 @@ public class WikiNodeLocalServiceImpl extends WikiNodeLocalServiceBaseImpl {
 
 	@Reference
 	private WikiPagePersistence _wikiPagePersistence;
-
-	@Reference
-	private WikiPageTitleValidator _wikiPageTitleValidator;
 
 }

@@ -3,28 +3,23 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.wiki.internal.validator;
+package com.liferay.wiki.util;
 
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.wiki.exception.PageTitleException;
 import com.liferay.wiki.model.WikiPage;
-import com.liferay.wiki.validator.WikiPageTitleValidator;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Roberto Díaz
  */
-@Component(service = WikiPageTitleValidator.class)
-public class DefaultWikiPageTitleValidator implements WikiPageTitleValidator {
+public class WikiPageTitleValidatorUtil {
 
-	@Override
-	public String normalize(String title) {
+	public static String normalize(String title) {
 		Matcher matcher = _pageTitleRemovePattern.matcher(title);
 
 		title = matcher.replaceAll(StringPool.BLANK);
@@ -32,8 +27,7 @@ public class DefaultWikiPageTitleValidator implements WikiPageTitleValidator {
 		return StringUtil.shorten(title, 255);
 	}
 
-	@Override
-	public void validate(String title) throws PageTitleException {
+	public static void validate(String title) throws PageTitleException {
 		int titleMaxLength = ModelHintsUtil.getMaxLength(
 			WikiPage.class.getName(), "title");
 
