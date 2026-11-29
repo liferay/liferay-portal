@@ -6,5 +6,6 @@ Export-Package:\
 	com.liferay.cdn.cache.tag.contributor,\
 	com.liferay.cdn.cache.tag.provider,\
 	com.liferay.cdn.configuration,\
+	com.liferay.cdn.constants,\
 	com.liferay.cdn.manager,\
 	com.liferay.cdn.provider
