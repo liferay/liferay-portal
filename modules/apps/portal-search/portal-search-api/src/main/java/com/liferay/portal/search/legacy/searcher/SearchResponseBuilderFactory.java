@@ -12,9 +12,7 @@ import org.osgi.annotation.versioning.ProviderType;
 
 /**
  * Creates a search response builder for building a search response from a
- * legacy search context. This is for backward compatibility only; new code
- * should use {@link
- * com.liferay.portal.search.searcher.SearchResponseBuilderFactory}.
+ * legacy search context. This is for backward compatibility only.
  *
  * @author André de Oliveira
  */
