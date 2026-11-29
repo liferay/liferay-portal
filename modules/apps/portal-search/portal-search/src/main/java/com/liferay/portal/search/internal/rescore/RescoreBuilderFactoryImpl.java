@@ -6,6 +6,7 @@
 package com.liferay.portal.search.internal.rescore;
 
 import com.liferay.portal.search.query.Query;
+import com.liferay.portal.search.rescore.Rescore;
 import com.liferay.portal.search.rescore.RescoreBuilder;
 import com.liferay.portal.search.rescore.RescoreBuilderFactory;
 
@@ -19,7 +20,7 @@ public class RescoreBuilderFactoryImpl implements RescoreBuilderFactory {
 
 	@Override
 	public RescoreBuilder builder(Query query) {
-		return new RescoreImpl.Builder(query);
+		return new Rescore.Builder(query);
 	}
 
 	/**
@@ -29,7 +30,7 @@ public class RescoreBuilderFactoryImpl implements RescoreBuilderFactory {
 	@Deprecated
 	@Override
 	public RescoreBuilder getRescoreBuilder() {
-		return new RescoreImpl.Builder(null);
+		return new Rescore.Builder(null);
 	}
 
 }
