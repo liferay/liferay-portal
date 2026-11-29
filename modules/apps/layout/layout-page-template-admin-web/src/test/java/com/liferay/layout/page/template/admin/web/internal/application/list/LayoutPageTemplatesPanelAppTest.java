@@ -5,6 +5,7 @@
 
 package com.liferay.layout.page.template.admin.web.internal.application.list;
 
+import com.liferay.layout.page.template.admin.constants.LayoutPageTemplateAdminPortletKeys;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateConstants;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
@@ -64,6 +65,12 @@ public class LayoutPageTemplatesPanelAppTest {
 		Portlet portlet = Mockito.mock(Portlet.class);
 
 		Mockito.when(
+			portlet.getPortletId()
+		).thenReturn(
+			LayoutPageTemplateAdminPortletKeys.LAYOUT_PAGE_TEMPLATES
+		);
+
+		Mockito.when(
 			portlet.isActive()
 		).thenReturn(
 			true
@@ -75,6 +82,9 @@ public class LayoutPageTemplatesPanelAppTest {
 		).thenReturn(
 			portlet
 		);
+
+		ReflectionTestUtil.setFieldValue(
+			layoutPageTemplatesPanelApp, "_portlet", portlet);
 
 		ReflectionTestUtil.setFieldValue(
 			layoutPageTemplatesPanelApp, "_portletLocalService",

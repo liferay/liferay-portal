@@ -45,15 +45,17 @@ public class ResultRankingsPanelAppTest {
 	}
 
 	@Test
-	public void testGetPortletId() {
-		Assert.assertEquals(
-			ResultRankingsPortletKeys.RESULT_RANKINGS,
-			_resultRankingsPanelApp.getPortletId());
-	}
-
-	@Test
 	public void testIsShow() throws Exception {
 		Portlet portlet = Mockito.mock(Portlet.class);
+
+		Mockito.doReturn(
+			ResultRankingsPortletKeys.RESULT_RANKINGS
+		).when(
+			portlet
+		).getPortletId();
+
+		ReflectionTestUtil.setFieldValue(
+			_resultRankingsPanelApp, "_portlet", portlet);
 
 		Mockito.doReturn(
 			false

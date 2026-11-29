@@ -6,6 +6,7 @@
 package com.liferay.portal.workflow.web.internal.application.list;
 
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Portal;
@@ -70,8 +71,18 @@ public class ControlPanelWorkflowPanelAppTest {
 		ControlPanelWorkflowPanelApp controlPanelWorkflowPanelApp =
 			new ControlPanelWorkflowPanelApp();
 
+		Portlet portlet = Mockito.mock(Portlet.class);
+
+		Mockito.when(
+			portlet.getPortletId()
+		).thenReturn(
+			WorkflowPortletKeys.CONTROL_PANEL_WORKFLOW
+		);
+
 		ReflectionTestUtil.setFieldValue(
 			controlPanelWorkflowPanelApp, "_portal", portal);
+		ReflectionTestUtil.setFieldValue(
+			controlPanelWorkflowPanelApp, "_portlet", portlet);
 
 		Assert.assertSame(
 			portletURL,

@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.search.engine.SearchEngineInformation;
+import com.liferay.portal.search.tuning.synonyms.web.internal.constants.SynonymsPortletKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import org.junit.Assert;
@@ -45,6 +46,15 @@ public class SynonymsPanelAppTest {
 	@Test
 	public void testIsShow() throws Exception {
 		Portlet portlet = Mockito.mock(Portlet.class);
+
+		Mockito.doReturn(
+			SynonymsPortletKeys.SYNONYMS
+		).when(
+			portlet
+		).getPortletId();
+
+		ReflectionTestUtil.setFieldValue(
+			_synonymsPanelApp, "_portlet", portlet);
 
 		Mockito.doReturn(
 			false
