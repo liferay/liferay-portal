@@ -70,7 +70,7 @@ import org.osgi.service.component.annotations.Reference;
 @CTAware
 @Transactional(
 	isolation = Isolation.PORTAL, propagation = Propagation.SUPPORTS,
-	rollbackFor = Exception.class
+	readOnly = true, rollbackFor = Exception.class
 )
 public class DefaultKaleoSignaler
 	extends BaseKaleoBean implements AopService, KaleoSignaler {
