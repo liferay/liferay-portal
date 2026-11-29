@@ -14,5 +14,5 @@ Export-Package:\
 	com.liferay.wiki.service,\
 	com.liferay.wiki.service.persistence,\
 	com.liferay.wiki.social,\
-	com.liferay.wiki.util.comparator,\
-	com.liferay.wiki.validator
+	com.liferay.wiki.util,\
+	com.liferay.wiki.util.comparator
