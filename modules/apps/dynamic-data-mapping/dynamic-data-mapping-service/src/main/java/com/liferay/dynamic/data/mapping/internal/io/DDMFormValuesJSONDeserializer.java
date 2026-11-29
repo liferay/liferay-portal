@@ -5,7 +5,6 @@
 
 package com.liferay.dynamic.data.mapping.internal.io;
 
-import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldValueJSONDeserializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeRequest;
 import com.liferay.dynamic.data.mapping.io.DDMFormValuesDeserializerDeserializeResponse;
@@ -16,8 +15,6 @@ import com.liferay.dynamic.data.mapping.model.UnlocalizedValue;
 import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -34,10 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import org.osgi.framework.BundleContext;
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -90,18 +84,6 @@ public class DDMFormValuesJSONDeserializer
 		return builder.build();
 	}
 
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, DDMFormFieldValueJSONDeserializer.class,
-			"ddm.form.field.type.name");
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerMap.close();
-	}
-
 	protected Set<Locale> getAvailableLocales(JSONArray jsonArray) {
 		Set<Locale> availableLocales = new HashSet<>();
 
@@ -131,24 +113,6 @@ public class DDMFormValuesJSONDeserializer
 		}
 
 		return ddmFormFieldValues;
-	}
-
-	protected Value getValue(DDMFormField ddmFormField, JSONObject jsonObject) {
-		DDMFormFieldValueJSONDeserializer ddmFormFieldValueJSONDeserializer =
-			_getDDMFormFieldValueJSONDeserializer(ddmFormField);
-
-		if (ddmFormFieldValueJSONDeserializer != null) {
-			return ddmFormFieldValueJSONDeserializer.deserialize(
-				ddmFormField, String.valueOf(jsonObject.get("value")));
-		}
-
-		JSONObject valueJSONObject = jsonObject.getJSONObject("value");
-
-		if (isLocalized(valueJSONObject)) {
-			return _getLocalizedValue(valueJSONObject);
-		}
-
-		return new UnlocalizedValue(jsonObject.getString("value"));
 	}
 
 	protected boolean isLocalized(JSONObject jsonObject) {
@@ -214,16 +178,6 @@ public class DDMFormValuesJSONDeserializer
 		return ddmFormFieldValue;
 	}
 
-	private DDMFormFieldValueJSONDeserializer
-		_getDDMFormFieldValueJSONDeserializer(DDMFormField ddmFormField) {
-
-		if (ddmFormField == null) {
-			return null;
-		}
-
-		return _serviceTrackerMap.getService(ddmFormField.getType());
-	}
-
 	private LocalizedValue _getLocalizedValue(JSONObject jsonObject) {
 		LocalizedValue localizedValue = new LocalizedValue();
 
@@ -242,6 +196,16 @@ public class DDMFormValuesJSONDeserializer
 		}
 
 		return localizedValue;
+	}
+
+	private Value _getValue(JSONObject jsonObject) {
+		JSONObject valueJSONObject = jsonObject.getJSONObject("value");
+
+		if (isLocalized(valueJSONObject)) {
+			return _getLocalizedValue(valueJSONObject);
+		}
+
+		return new UnlocalizedValue(jsonObject.getString("value"));
 	}
 
 	private boolean _isInvalidLocale(String languageId) {
@@ -283,7 +247,7 @@ public class DDMFormValuesJSONDeserializer
 			return;
 		}
 
-		ddmFormFieldValue.setValue(getValue(ddmFormField, jsonObject));
+		ddmFormFieldValue.setValue(_getValue(jsonObject));
 	}
 
 	private void _setDDMFormValuesAvailableLocales(
@@ -330,8 +294,5 @@ public class DDMFormValuesJSONDeserializer
 
 	@Reference
 	private Language _language;
-
-	private ServiceTrackerMap<String, DDMFormFieldValueJSONDeserializer>
-		_serviceTrackerMap;
 
 }

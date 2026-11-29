@@ -601,9 +601,6 @@ public abstract class BaseDDMTestCase {
 	protected void setUpDDMFormValuesJSONDeserializer() {
 		ReflectionTestUtil.setFieldValue(
 			ddmFormValuesJSONDeserializer, "_jsonFactory", jsonFactory);
-		ReflectionTestUtil.setFieldValue(
-			ddmFormValuesJSONDeserializer, "_serviceTrackerMap",
-			ProxyFactory.newDummyInstance(ServiceTrackerMap.class));
 	}
 
 	protected void setUpDDMFormValuesJSONSerializer() {
