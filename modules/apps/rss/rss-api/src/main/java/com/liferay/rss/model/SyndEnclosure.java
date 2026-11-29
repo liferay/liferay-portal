@@ -8,18 +8,34 @@ package com.liferay.rss.model;
 /**
  * @author Shuyang Zhou
  */
-public interface SyndEnclosure {
+public class SyndEnclosure {
 
-	public long getLength();
+	public long getLength() {
+		return _length;
+	}
 
-	public String getType();
+	public String getType() {
+		return _type;
+	}
 
-	public String getUrl();
+	public String getUrl() {
+		return _url;
+	}
 
-	public void setLength(long length);
+	public void setLength(long length) {
+		_length = length;
+	}
 
-	public void setType(String type);
+	public void setType(String type) {
+		_type = type;
+	}
 
-	public void setUrl(String url);
+	public void setUrl(String url) {
+		_url = url;
+	}
+
+	private long _length;
+	private String _type;
+	private String _url;
 
 }

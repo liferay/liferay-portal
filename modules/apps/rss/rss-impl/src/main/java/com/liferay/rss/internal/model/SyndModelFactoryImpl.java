@@ -27,7 +27,7 @@ public class SyndModelFactoryImpl implements SyndModelFactory {
 
 	@Override
 	public SyndEnclosure createSyndEnclosure() {
-		return new SyndEnclosureImpl();
+		return new SyndEnclosure();
 	}
 
 	@Override
