@@ -6,22 +6,16 @@
 package com.liferay.portal.search.internal.suggestions;
 
 import com.liferay.portal.search.suggestions.Suggestion;
+import com.liferay.portal.search.suggestions.SuggestionBuilder;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
  * @author Petteri Karttunen
  */
 public class SuggestionImpl implements Suggestion {
-
-	public SuggestionImpl(
-		Map<String, Object> attributes, float score, String text) {
-
-		_attributes = attributes;
-		_score = score;
-		_text = text;
-	}
 
 	@Override
 	public Object getAttribute(String name) {
@@ -49,6 +43,58 @@ public class SuggestionImpl implements Suggestion {
 	@Override
 	public String getText() {
 		return _text;
+	}
+
+	protected static class Builder implements SuggestionBuilder {
+
+		public Builder() {
+		}
+
+		public Builder(Suggestion suggestion) {
+			_attributes = suggestion.getAttributes();
+			_score = suggestion.getScore();
+			_text = suggestion.getText();
+		}
+
+		public Builder attribute(String name, Object value) {
+			if (_attributes == null) {
+				_attributes = new HashMap<>();
+			}
+
+			_attributes.put(name, value);
+
+			return this;
+		}
+
+		@Override
+		public Suggestion build() {
+			return new SuggestionImpl(this);
+		}
+
+		@Override
+		public Builder score(float score) {
+			_score = score;
+
+			return this;
+		}
+
+		@Override
+		public Builder text(String text) {
+			_text = text;
+
+			return this;
+		}
+
+		private Map<String, Object> _attributes;
+		private float _score;
+		private String _text;
+
+	}
+
+	private SuggestionImpl(Builder builder) {
+		_attributes = builder._attributes;
+		_score = builder._score;
+		_text = builder._text;
 	}
 
 	private final Map<String, Object> _attributes;
