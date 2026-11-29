@@ -26,8 +26,8 @@ import com.liferay.portal.workflow.kaleo.model.KaleoInstanceToken;
 import com.liferay.portal.workflow.kaleo.model.KaleoTaskInstanceToken;
 import com.liferay.portal.workflow.kaleo.model.KaleoTimer;
 import com.liferay.portal.workflow.kaleo.model.KaleoTimerInstanceToken;
-import com.liferay.portal.workflow.kaleo.runtime.calendar.DueDateCalculator;
 import com.liferay.portal.workflow.kaleo.runtime.constants.KaleoRuntimeDestinationNames;
+import com.liferay.portal.workflow.kaleo.runtime.util.DueDateCalculatorUtil;
 import com.liferay.portal.workflow.kaleo.runtime.util.SchedulerUtil;
 import com.liferay.portal.workflow.kaleo.runtime.util.WorkflowContextUtil;
 import com.liferay.portal.workflow.kaleo.service.base.KaleoTimerInstanceTokenLocalServiceBaseImpl;
@@ -274,7 +274,8 @@ public class KaleoTimerInstanceTokenLocalServiceImpl
 			kaleoTimer.getDuration(),
 			DurationScale.parse(kaleoTimer.getScale()));
 
-		Date dueDate = _dueDateCalculator.getDueDate(new Date(), delayDuration);
+		Date dueDate = DueDateCalculatorUtil.getDueDate(
+			new Date(), delayDuration);
 
 		int interval = 0;
 		TimeUnit timeUnit = TimeUnit.SECOND;
@@ -310,9 +311,6 @@ public class KaleoTimerInstanceTokenLocalServiceImpl
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		KaleoTimerInstanceTokenLocalServiceImpl.class);
-
-	@Reference
-	private DueDateCalculator _dueDateCalculator;
 
 	@Reference
 	private KaleoInstanceTokenPersistence _kaleoInstanceTokenPersistence;

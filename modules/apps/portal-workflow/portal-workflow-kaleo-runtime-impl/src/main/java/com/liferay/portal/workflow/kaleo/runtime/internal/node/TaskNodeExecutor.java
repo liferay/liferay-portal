@@ -21,10 +21,10 @@ import com.liferay.portal.workflow.kaleo.model.KaleoTimer;
 import com.liferay.portal.workflow.kaleo.model.KaleoTransition;
 import com.liferay.portal.workflow.kaleo.runtime.ExecutionContext;
 import com.liferay.portal.workflow.kaleo.runtime.assignment.AggregateKaleoTaskAssignmentSelector;
-import com.liferay.portal.workflow.kaleo.runtime.calendar.DueDateCalculator;
 import com.liferay.portal.workflow.kaleo.runtime.graph.PathElement;
 import com.liferay.portal.workflow.kaleo.runtime.node.BaseNodeExecutor;
 import com.liferay.portal.workflow.kaleo.runtime.node.NodeExecutor;
+import com.liferay.portal.workflow.kaleo.runtime.util.DueDateCalculatorUtil;
 import com.liferay.portal.workflow.kaleo.service.KaleoLogLocalService;
 import com.liferay.portal.workflow.kaleo.service.KaleoTaskAssignmentInstanceLocalService;
 import com.liferay.portal.workflow.kaleo.service.KaleoTaskInstanceTokenLocalService;
@@ -153,7 +153,7 @@ public class TaskNodeExecutor extends BaseNodeExecutor {
 				DurationScale.parse(kaleoTimer.getScale()));
 
 			sortedDueDates.add(
-				_dueDateCalculator.getDueDate(new Date(), delayDuration));
+				DueDateCalculatorUtil.getDueDate(new Date(), delayDuration));
 		}
 
 		return sortedDueDates.first();
@@ -189,9 +189,6 @@ public class TaskNodeExecutor extends BaseNodeExecutor {
 	@Reference
 	private AggregateKaleoTaskAssignmentSelector
 		_aggregateKaleoTaskAssignmentSelector;
-
-	@Reference
-	private DueDateCalculator _dueDateCalculator;
 
 	@Reference
 	private KaleoLogLocalService _kaleoLogLocalService;

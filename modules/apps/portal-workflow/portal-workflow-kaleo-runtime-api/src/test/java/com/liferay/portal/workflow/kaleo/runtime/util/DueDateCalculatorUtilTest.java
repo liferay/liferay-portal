@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.portal.workflow.kaleo.runtime.internal.calendar;
+package com.liferay.portal.workflow.kaleo.runtime.util;
 
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -26,7 +26,7 @@ import org.junit.runners.Parameterized;
  * @author Feliphe Marinho
  */
 @RunWith(Parameterized.class)
-public class DefaultDueDateCalculatorTest {
+public class DueDateCalculatorUtilTest {
 
 	@ClassRule
 	@Rule
@@ -58,7 +58,7 @@ public class DefaultDueDateCalculatorTest {
 		DelayDuration delayDuration = new DelayDuration(
 			duration, durationScale);
 
-		Date dueDate = _defaultDueDateCalculator.getDueDate(
+		Date dueDate = DueDateCalculatorUtil.getDueDate(
 			startDate, delayDuration);
 
 		Calendar expectedCalendar = CalendarFactoryUtil.getCalendar(
@@ -80,8 +80,5 @@ public class DefaultDueDateCalculatorTest {
 
 	@Parameterized.Parameter(3)
 	public int expectedDuration;
-
-	private final DefaultDueDateCalculator _defaultDueDateCalculator =
-		new DefaultDueDateCalculator();
 
 }

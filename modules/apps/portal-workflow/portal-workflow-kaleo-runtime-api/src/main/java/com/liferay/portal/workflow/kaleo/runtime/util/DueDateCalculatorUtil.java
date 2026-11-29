@@ -3,26 +3,21 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.portal.workflow.kaleo.runtime.internal.calendar;
+package com.liferay.portal.workflow.kaleo.runtime.util;
 
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.workflow.kaleo.definition.DelayDuration;
 import com.liferay.portal.workflow.kaleo.definition.DurationScale;
-import com.liferay.portal.workflow.kaleo.runtime.calendar.DueDateCalculator;
 
 import java.util.Calendar;
 import java.util.Date;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Michael C. Han
  */
-@Component(service = DueDateCalculator.class)
-public class DefaultDueDateCalculator implements DueDateCalculator {
+public final class DueDateCalculatorUtil {
 
-	@Override
-	public Date getDueDate(Date startDate, DelayDuration delayDuration) {
+	public static Date getDueDate(Date startDate, DelayDuration delayDuration) {
 		Calendar cal = CalendarFactoryUtil.getCalendar();
 
 		cal.setTime(startDate);
