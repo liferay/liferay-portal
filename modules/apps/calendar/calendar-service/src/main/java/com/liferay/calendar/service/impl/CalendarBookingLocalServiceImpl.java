@@ -28,7 +28,6 @@ import com.liferay.calendar.model.Calendar;
 import com.liferay.calendar.model.CalendarBooking;
 import com.liferay.calendar.model.CalendarResource;
 import com.liferay.calendar.notification.NotificationRecipient;
-import com.liferay.calendar.notification.NotificationSender;
 import com.liferay.calendar.notification.NotificationTemplateContext;
 import com.liferay.calendar.notification.NotificationTemplateType;
 import com.liferay.calendar.notification.NotificationType;
@@ -1643,7 +1642,7 @@ public class CalendarBookingLocalServiceImpl
 
 	@Activate
 	protected void activate() {
-		_notificationSender = new EmailNotificationSender(_localization);
+		_emailNotificationSender = new EmailNotificationSender(_localization);
 	}
 
 	@Reference
@@ -2348,7 +2347,7 @@ public class CalendarBookingLocalServiceImpl
 		throws Exception {
 
 		if (notificationType == NotificationType.EMAIL) {
-			_notificationSender.sendNotification(
+			_emailNotificationSender.sendNotification(
 				fromAddress, fromName, notificationRecipient,
 				notificationTemplateContext);
 		}
@@ -2744,6 +2743,8 @@ public class CalendarBookingLocalServiceImpl
 	@Reference
 	private CompanyLocalService _companyLocalService;
 
+	private EmailNotificationSender _emailNotificationSender;
+
 	@Reference
 	private GroupLocalService _groupLocalService;
 
@@ -2752,8 +2753,6 @@ public class CalendarBookingLocalServiceImpl
 
 	@Reference
 	private Localization _localization;
-
-	private NotificationSender _notificationSender;
 
 	@Reference
 	private RatingsStatsLocalService _ratingsStatsLocalService;

@@ -10,7 +10,6 @@ import com.liferay.calendar.model.CalendarBooking;
 import com.liferay.calendar.model.CalendarNotificationTemplate;
 import com.liferay.calendar.notification.NotificationField;
 import com.liferay.calendar.notification.NotificationRecipient;
-import com.liferay.calendar.notification.NotificationSender;
 import com.liferay.calendar.notification.NotificationSenderException;
 import com.liferay.calendar.notification.NotificationTemplateContext;
 import com.liferay.calendar.notification.NotificationUtil;
@@ -24,13 +23,12 @@ import com.liferay.portal.kernel.util.SubscriptionSender;
 /**
  * @author Eduardo Lundgren
  */
-public class EmailNotificationSender implements NotificationSender {
+public class EmailNotificationSender {
 
 	public EmailNotificationSender(Localization localization) {
 		_localization = localization;
 	}
 
-	@Override
 	public void sendNotification(
 			String fromAddress, String fromName,
 			NotificationRecipient notificationRecipient,
