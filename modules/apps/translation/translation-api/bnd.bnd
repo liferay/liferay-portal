@@ -6,7 +6,6 @@ Export-Package:\
 	com.liferay.translation.exception,\
 	com.liferay.translation.exporter,\
 	com.liferay.translation.importer,\
-	com.liferay.translation.info.field,\
 	com.liferay.translation.info.item.provider,\
 	com.liferay.translation.manager,\
 	com.liferay.translation.model,\
@@ -15,4 +14,5 @@ Export-Package:\
 	com.liferay.translation.service.persistence,\
 	com.liferay.translation.snapshot,\
 	com.liferay.translation.translator,\
-	com.liferay.translation.url.provider
+	com.liferay.translation.url.provider,\
+	com.liferay.translation.util
