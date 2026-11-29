@@ -1,9 +1,8 @@
 Bundle-Name: Liferay Headless Commerce Punch Out API
 Bundle-SymbolicName: com.liferay.headless.commerce.punchout.api
-Bundle-Version: 14.0.9
+Bundle-Version: 15.0.0
 Export-Package:\
 	com.liferay.headless.commerce.punchout.dto.v1_0,\
-	com.liferay.headless.commerce.punchout.helper,\
 	com.liferay.headless.commerce.punchout.resource.v1_0
 Import-Package:\
 	com.liferay.account.model;version="[5.6.0,9999.0.0)",\
