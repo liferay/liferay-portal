@@ -12,8 +12,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.search.engine.ConnectionInformation;
 import com.liferay.portal.search.engine.NodeInformation;
-import com.liferay.portal.search.engine.NodeInformationBuilder;
-import com.liferay.portal.search.engine.NodeInformationBuilderFactory;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.solr8.configuration.SolrConfiguration;
 import com.liferay.portal.search.solr8.internal.connection.SolrClientManager;
@@ -59,13 +57,8 @@ public class SolrSearchEngineInformation implements SearchEngineInformation {
 		try {
 			List<NodeInformation> nodeInformationList = new ArrayList<>();
 
-			NodeInformationBuilder nodeInformationBuilder =
-				nodeInformationBuilderFactory.getNodeInformationBuilder();
-
-			nodeInformationBuilder.name(_defaultCollection);
-			nodeInformationBuilder.version(getVersion());
-
-			nodeInformationList.add(nodeInformationBuilder.build());
+			nodeInformationList.add(
+				new NodeInformation(_defaultCollection, getVersion()));
 
 			builder.nodeInformationList(nodeInformationList);
 		}
@@ -140,9 +133,6 @@ public class SolrSearchEngineInformation implements SearchEngineInformation {
 
 		return (String)luceneNamedList.get("solr-spec-version");
 	}
-
-	@Reference
-	protected NodeInformationBuilderFactory nodeInformationBuilderFactory;
 
 	@Reference
 	protected SolrClientManager solrClientManager;

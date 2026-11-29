@@ -10,6 +10,11 @@ package com.liferay.portal.search.engine;
  */
 public class NodeInformation {
 
+	public NodeInformation(String name, String version) {
+		_name = name;
+		_version = version;
+	}
+
 	public String getName() {
 		return _name;
 	}
@@ -18,44 +23,7 @@ public class NodeInformation {
 		return _version;
 	}
 
-	public static class Builder implements NodeInformationBuilder {
-
-		@Override
-		public NodeInformation build() {
-			return new NodeInformation(_nodeInformation);
-		}
-
-		@Override
-		public void name(String name) {
-			_nodeInformation._setName(name);
-		}
-
-		@Override
-		public void version(String version) {
-			_nodeInformation._setVersion(version);
-		}
-
-		private final NodeInformation _nodeInformation = new NodeInformation();
-
-	}
-
-	protected NodeInformation(NodeInformation nodeInformation) {
-		_name = nodeInformation._name;
-		_version = nodeInformation._version;
-	}
-
-	private NodeInformation() {
-	}
-
-	private void _setName(String name) {
-		_name = name;
-	}
-
-	private void _setVersion(String version) {
-		_version = version;
-	}
-
-	private String _name;
-	private String _version;
+	private final String _name;
+	private final String _version;
 
 }

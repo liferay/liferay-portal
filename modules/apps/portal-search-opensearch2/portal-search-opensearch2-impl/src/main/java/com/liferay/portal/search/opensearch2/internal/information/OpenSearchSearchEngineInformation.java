@@ -14,8 +14,6 @@ import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.engine.ConnectionInformation;
 import com.liferay.portal.search.engine.NodeInformation;
-import com.liferay.portal.search.engine.NodeInformationBuilder;
-import com.liferay.portal.search.engine.NodeInformationBuilderFactory;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
 import com.liferay.portal.search.engine.adapter.cluster.HealthClusterRequest;
@@ -151,9 +149,6 @@ public class OpenSearchSearchEngineInformation
 
 	@Reference
 	protected ConfigurationAdmin configurationAdmin;
-
-	@Reference
-	protected NodeInformationBuilderFactory nodeInformationBuilderFactory;
 
 	@Reference
 	protected OpenSearchConfigurationWrapper openSearchConfigurationWrapper;
@@ -309,15 +304,10 @@ public class OpenSearchSearchEngineInformation
 				JsonObject nodeJsonObject = nodesJsonObject.getJsonObject(
 					nodeId);
 
-				NodeInformationBuilder nodeInformationBuilder =
-					nodeInformationBuilderFactory.getNodeInformationBuilder();
-
-				nodeInformationBuilder.name(
-					nodeJsonObject.getString("name", StringPool.BLANK));
-				nodeInformationBuilder.version(
-					nodeJsonObject.getString("version", StringPool.BLANK));
-
-				nodeInformationList.add(nodeInformationBuilder.build());
+				nodeInformationList.add(
+					new NodeInformation(
+						nodeJsonObject.getString("name", StringPool.BLANK),
+						nodeJsonObject.getString("version", StringPool.BLANK)));
 			}
 		}
 

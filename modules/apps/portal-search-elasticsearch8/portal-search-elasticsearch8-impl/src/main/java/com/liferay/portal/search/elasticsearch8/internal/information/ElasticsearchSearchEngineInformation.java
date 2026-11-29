@@ -27,8 +27,6 @@ import com.liferay.portal.search.elasticsearch8.internal.connection.Elasticsearc
 import com.liferay.portal.search.elasticsearch8.internal.connection.constants.ConnectionConstants;
 import com.liferay.portal.search.engine.ConnectionInformation;
 import com.liferay.portal.search.engine.NodeInformation;
-import com.liferay.portal.search.engine.NodeInformationBuilder;
-import com.liferay.portal.search.engine.NodeInformationBuilderFactory;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
 import com.liferay.portal.search.engine.adapter.cluster.HealthClusterRequest;
@@ -188,9 +186,6 @@ public class ElasticsearchSearchEngineInformation
 
 	@Reference
 	protected ElasticsearchConnectionManager elasticsearchConnectionManager;
-
-	@Reference
-	protected NodeInformationBuilderFactory nodeInformationBuilderFactory;
 
 	@Reference
 	protected SearchEngineAdapter searchEngineAdapter;
@@ -357,22 +352,17 @@ public class ElasticsearchSearchEngineInformation
 				JsonObject nodeJsonObject = nodesJsonObject.getJsonObject(
 					nodeId);
 
-				NodeInformationBuilder nodeInformationBuilder =
-					nodeInformationBuilderFactory.getNodeInformationBuilder();
-
-				nodeInformationBuilder.name(
-					nodeJsonObject.getString("name", StringPool.BLANK));
-
 				Version version = Version.parseVersion(
 					nodeJsonObject.getString("version", StringPool.BLANK));
-
-				nodeInformationBuilder.version(version.toString());
 
 				if (version.getMajor() == 7) {
 					labels.add("deprecated");
 				}
 
-				nodeInformationList.add(nodeInformationBuilder.build());
+				nodeInformationList.add(
+					new NodeInformation(
+						nodeJsonObject.getString("name", StringPool.BLANK),
+						version.toString()));
 			}
 		}
 

@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.search.elasticsearch8.internal.configuration.ElasticsearchConfigurationWrapper;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchConnectionFixture;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchConnectionManager;
-import com.liferay.portal.search.internal.engine.NodeInformationBuilderFactoryImpl;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import org.junit.AfterClass;
@@ -66,10 +65,6 @@ public class ElasticsearchSearchEngineInformationTest {
 		ReflectionTestUtil.setFieldValue(
 			_elasticsearchSearchEngineInformation,
 			"elasticsearchConnectionManager", elasticsearchConnectionManager);
-		ReflectionTestUtil.setFieldValue(
-			_elasticsearchSearchEngineInformation,
-			"nodeInformationBuilderFactory",
-			new NodeInformationBuilderFactoryImpl());
 	}
 
 	@Test
