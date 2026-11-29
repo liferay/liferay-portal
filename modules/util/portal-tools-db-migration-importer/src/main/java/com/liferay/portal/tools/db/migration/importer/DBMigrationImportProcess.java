@@ -37,6 +37,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -71,11 +72,11 @@ public class DBMigrationImportProcess {
 			_targetJDBCURL, _targetPassword, _targetUser);
 	}
 
-	public String getDataSourceInfos() {
+	public String getDataSourceInfos() throws Exception {
 		StringBundler sb = new StringBundler(_dataSourceInfos.size() * 2);
 
-		for (String dataSourceInfo : _dataSourceInfos) {
-			sb.append(dataSourceInfo);
+		for (Callable<String> dataSourceInfoCallable : _dataSourceInfos) {
+			sb.append(dataSourceInfoCallable.call());
 			sb.append(StringPool.NEW_LINE);
 		}
 
@@ -152,7 +153,7 @@ public class DBMigrationImportProcess {
 
 						_dataSourceInfos.add(
 							0,
-							_getDataSourceInfo(
+							() -> _getDataSourceInfo(
 								dbCopyTablesProcess, null, _sourceDataSource,
 								_targetDataSource));
 					}
@@ -187,7 +188,7 @@ public class DBMigrationImportProcess {
 							_dbCopyTablesProcesses.add(dbCopyTablesProcess);
 
 							_dataSourceInfos.add(
-								_getDataSourceInfo(
+								() -> _getDataSourceInfo(
 									dbCopyTablesProcess, partitionName,
 									sourceDataSource, targetDataSource));
 						}
@@ -488,8 +489,8 @@ public class DBMigrationImportProcess {
 	private static final int _COMPANY_BATCH_SIZE = 5;
 
 	private final List<String> _asyncSQLs = new ArrayList<>();
-	private final List<String> _dataSourceInfos = Collections.synchronizedList(
-		new ArrayList<>());
+	private final List<Callable<String>> _dataSourceInfos =
+		Collections.synchronizedList(new ArrayList<>());
 	private final List<DBCopyTablesProcess> _dbCopyTablesProcesses =
 		Collections.synchronizedList(new ArrayList<>());
 	private final ExecutorService _executorService =

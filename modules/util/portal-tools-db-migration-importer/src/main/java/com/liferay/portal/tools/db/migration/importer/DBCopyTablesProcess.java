@@ -349,6 +349,13 @@ public class DBCopyTablesProcess {
 								" because index ",
 								matchingIndexMetadata.getIndexName(),
 								" already exists on the same columns"));
+
+						_customColumnInfos.add(
+							StringBundler.concat(
+								"custom index ", tableName, ".", indexName,
+								": was not migrated because nonunique index ",
+								matchingIndexMetadata.getIndexName(),
+								" already exists on the same columns"));
 					}
 
 					continue;
@@ -366,6 +373,12 @@ public class DBCopyTablesProcess {
 							"Unable to create index ", indexName, " on table ",
 							tableName, _partitionMessage,
 							" because one of its columns is an expression"));
+
+					_customColumnInfos.add(
+						StringBundler.concat(
+							"custom index ", tableName, ".", indexName,
+							": was not migrated because one of its columns is ",
+							"an expression"));
 
 					continue;
 				}
@@ -387,6 +400,11 @@ public class DBCopyTablesProcess {
 							"than ", _POSTGRESQL_NAME_MAX_LENGTH,
 							" bytes or a relation with the same name already ",
 							"exists"));
+
+					_customColumnInfos.add(
+						StringBundler.concat(
+							"custom index ", tableName, ".", indexName,
+							": was renamed to ", targetIndexName));
 				}
 
 				List<String> indexColumnSQLs = new ArrayList<>();
@@ -437,6 +455,12 @@ public class DBCopyTablesProcess {
 							tableName, _partitionMessage, ": ",
 							sqlException.getMessage()));
 
+					_customColumnInfos.add(
+						StringBundler.concat(
+							"custom index ", tableName, ".", indexName,
+							": was not migrated because ",
+							_getFirstLine(sqlException)));
+
 					continue;
 				}
 
@@ -448,6 +472,14 @@ public class DBCopyTablesProcess {
 							"index ", indexName, " on table ", tableName,
 							_partitionMessage, " as a ", uniqueSQL,
 							"btree index on (", indexColumnsSQL, ")"));
+
+					_customColumnInfos.add(
+						StringBundler.concat(
+							"custom index ", tableName, ".", indexName, ": ",
+							(indexType == null) ? "" :
+								"source " + indexType + ", ",
+							"was created as ", uniqueSQL, "btree on (",
+							indexColumnsSQL, ")"));
 				}
 
 				targetIndexMetadatas.add(indexMetadata);
@@ -502,6 +534,12 @@ public class DBCopyTablesProcess {
 							"Unable to add primary key to table ",
 							customTableName, _partitionMessage, ": ",
 							sqlException.getMessage()));
+
+					_customColumnInfos.add(
+						StringBundler.concat(
+							"custom table ", customTableName,
+							": primary key was not migrated because ",
+							_getFirstLine(sqlException)));
 				}
 			}
 		}
@@ -933,6 +971,22 @@ public class DBCopyTablesProcess {
 			"custom column ", resultSet.getString("TABLE_NAME"), ".",
 			columnName, ": source ", resultSet.getString("TYPE_NAME"),
 			", created as ", columnType);
+	}
+
+	private String _getFirstLine(SQLException sqlException) {
+		String message = sqlException.getMessage();
+
+		if (message == null) {
+			return String.valueOf(sqlException);
+		}
+
+		int index = message.indexOf(CharPool.NEW_LINE);
+
+		if (index == -1) {
+			return message;
+		}
+
+		return message.substring(0, index);
 	}
 
 	private List<IndexMetadata> _getIndexMetadatas(Connection connection)
