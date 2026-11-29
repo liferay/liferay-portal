@@ -7,7 +7,7 @@ package com.liferay.oauth2.provider.scope.internal;
 
 import com.liferay.oauth2.provider.model.OAuth2ScopeGrant;
 import com.liferay.oauth2.provider.scope.ScopeChecker;
-import com.liferay.oauth2.provider.scope.liferay.ScopeContext;
+import com.liferay.oauth2.provider.scope.liferay.util.ScopeContextUtil;
 import com.liferay.oauth2.provider.service.OAuth2ScopeGrantLocalService;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.util.Validator;
@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Carlos Sierra Andrés
@@ -108,20 +107,15 @@ public class ThreadLocalScopeChecker implements ScopeChecker {
 			_oAuth2ScopeGrantLocalServiceSnapshot.get();
 
 		return oAuth2ScopeGrantLocalService.getOAuth2ScopeGrants(
-			_threadLocalScopeContext.getCompanyId(),
-			_threadLocalScopeContext.getApplicationName(),
-			_threadLocalScopeContext.getBundleSymbolicName(),
-			_threadLocalScopeContext.getAccessToken());
+			ScopeContextUtil.getCompanyId(),
+			ScopeContextUtil.getApplicationName(),
+			ScopeContextUtil.getBundleSymbolicName(),
+			ScopeContextUtil.getAccessToken());
 	}
 
 	private static final Snapshot<OAuth2ScopeGrantLocalService>
 		_oAuth2ScopeGrantLocalServiceSnapshot = new Snapshot<>(
 			ThreadLocalScopeChecker.class, OAuth2ScopeGrantLocalService.class,
 			null, true);
-
-	@Reference(
-		target = "(component.name=com.liferay.oauth2.provider.scope.internal.liferay.ThreadLocalScopeContext)"
-	)
-	private ScopeContext _threadLocalScopeContext;
 
 }

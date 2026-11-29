@@ -10,8 +10,8 @@ import com.liferay.oauth2.provider.model.OAuth2Application;
 import com.liferay.oauth2.provider.model.OAuth2Authorization;
 import com.liferay.oauth2.provider.rest.spi.bearer.token.provider.BearerTokenProvider;
 import com.liferay.oauth2.provider.rest.spi.bearer.token.provider.BearerTokenProviderAccessor;
-import com.liferay.oauth2.provider.scope.liferay.ScopeContext;
 import com.liferay.oauth2.provider.scope.liferay.constants.OAuth2ProviderScopeLiferayConstants;
+import com.liferay.oauth2.provider.scope.liferay.util.ScopeContextUtil;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationScopeAliasesLocalService;
 import com.liferay.oauth2.provider.service.OAuth2AuthorizationLocalService;
@@ -104,7 +104,7 @@ public class OAuth2RESTAuthVerifier implements AuthVerifier {
 				return authVerifierResult;
 			}
 
-			_scopeContext.setAccessToken(accessToken.getTokenKey());
+			ScopeContextUtil.setAccessToken(accessToken.getTokenKey());
 
 			Map<String, Object> settings = authVerifierResult.getSettings();
 
@@ -226,8 +226,5 @@ public class OAuth2RESTAuthVerifier implements AuthVerifier {
 
 	@Reference
 	private OAuth2AuthorizationLocalService _oAuth2AuthorizationLocalService;
-
-	@Reference
-	private ScopeContext _scopeContext;
 
 }

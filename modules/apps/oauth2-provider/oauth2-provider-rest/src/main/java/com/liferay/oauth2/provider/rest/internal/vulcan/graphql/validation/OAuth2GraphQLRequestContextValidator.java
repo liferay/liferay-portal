@@ -10,7 +10,7 @@ import com.liferay.oauth2.provider.rest.internal.scope.logic.HttpMethodScopeLogi
 import com.liferay.oauth2.provider.rest.internal.scope.logic.ScopeLogic;
 import com.liferay.oauth2.provider.scope.ScopeChecker;
 import com.liferay.oauth2.provider.scope.liferay.OAuth2ProviderScopeLiferayAccessControlContext;
-import com.liferay.oauth2.provider.scope.liferay.ScopeContext;
+import com.liferay.oauth2.provider.scope.liferay.util.ScopeContextUtil;
 import com.liferay.portal.kernel.security.access.control.AccessControlUtil;
 import com.liferay.portal.kernel.security.access.control.AccessControlled;
 import com.liferay.portal.kernel.security.auth.AccessControlContext;
@@ -39,8 +39,6 @@ import org.osgi.framework.ServiceReference;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferencePolicy;
-import org.osgi.service.component.annotations.ReferencePolicyOption;
 
 /**
  * @author Carlos Correa
@@ -105,11 +103,11 @@ public class OAuth2GraphQLRequestContextValidator
 			throw new ForbiddenException();
 		}
 
-		_scopeContext.setApplicationName(
+		ScopeContextUtil.setApplicationName(
 			graphQLRequestContext.getApplicationName());
-		_scopeContext.setBundle(
+		ScopeContextUtil.setBundle(
 			FrameworkUtil.getBundle(graphQLRequestContext.getResourceClass()));
-		_scopeContext.setCompanyId(graphQLRequestContext.getCompanyId());
+		ScopeContextUtil.setCompanyId(graphQLRequestContext.getCompanyId());
 
 		try {
 			if (!scopeLogic.check(
@@ -124,9 +122,9 @@ public class OAuth2GraphQLRequestContextValidator
 			throw new ForbiddenException(exception);
 		}
 		finally {
-			_scopeContext.setApplicationName(null);
-			_scopeContext.setBundle(null);
-			_scopeContext.setCompanyId(0L);
+			ScopeContextUtil.setApplicationName(null);
+			ScopeContextUtil.setBundle(null);
+			ScopeContextUtil.setCompanyId(0);
 		}
 	}
 
@@ -231,12 +229,6 @@ public class OAuth2GraphQLRequestContextValidator
 
 	@Reference
 	private ScopeChecker _scopeChecker;
-
-	@Reference(
-		policy = ReferencePolicy.DYNAMIC,
-		policyOption = ReferencePolicyOption.GREEDY
-	)
-	private volatile ScopeContext _scopeContext;
 
 	private final Map<String, ScopeLogic> _scopeLogics = new HashMap<>();
 

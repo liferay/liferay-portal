@@ -8,7 +8,7 @@ package com.liferay.oauth2.provider.scope.internal.jaxrs.feature;
 import com.liferay.oauth2.provider.scope.internal.constants.OAuth2ProviderScopeConstants;
 import com.liferay.oauth2.provider.scope.internal.jaxrs.container.request.filter.BaseContextContainerRequestFilter;
 import com.liferay.oauth2.provider.scope.liferay.OAuth2ProviderScopeLiferayAccessControlContext;
-import com.liferay.oauth2.provider.scope.liferay.ScopeContext;
+import com.liferay.oauth2.provider.scope.liferay.util.ScopeContextUtil;
 import com.liferay.oauth2.provider.scope.spi.application.descriptor.ApplicationDescriptor;
 import com.liferay.oauth2.provider.scope.spi.scope.descriptor.ScopeDescriptor;
 import com.liferay.osgi.util.ServiceTrackerFactory;
@@ -92,16 +92,16 @@ public class LiferayOAuth2OSGiFeature implements Feature {
 				public void filter(
 					ContainerRequestContext containerRequestContext) {
 
-					_scopeContext.setApplicationName(osgiJaxRsName);
-					_scopeContext.setBundle(_bundle);
-					_scopeContext.setCompanyId(getCompanyId());
+					ScopeContextUtil.setApplicationName(osgiJaxRsName);
+					ScopeContextUtil.setBundle(_bundle);
+					ScopeContextUtil.setCompanyId(getCompanyId());
 				}
 
 			},
 			Priorities.AUTHORIZATION - 10);
 
 		featureContext.register(
-			(ContainerResponseFilter)(a, b) -> _scopeContext.clear(),
+			(ContainerResponseFilter)(a, b) -> ScopeContextUtil.clear(),
 			Priorities.AUTHORIZATION - 9);
 
 		String oauth2ServiceAccessPolicyName = MapUtil.getString(
@@ -226,13 +226,6 @@ public class LiferayOAuth2OSGiFeature implements Feature {
 	private volatile ScopeDescriptor _defaultScopeDescriptor;
 
 	private String _oauth2ServiceAccessPolicyName;
-
-	@Reference(
-		policy = ReferencePolicy.DYNAMIC,
-		policyOption = ReferencePolicyOption.GREEDY
-	)
-	private volatile ScopeContext _scopeContext;
-
 	private final Collection<ServiceRegistration<?>> _serviceRegistrations =
 		new ArrayList<>();
 	private final Collection<ServiceTracker<?, ?>> _serviceTrackers =
