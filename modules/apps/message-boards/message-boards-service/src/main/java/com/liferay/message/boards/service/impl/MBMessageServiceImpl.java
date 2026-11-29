@@ -59,7 +59,6 @@ import com.liferay.rss.model.SyndContent;
 import com.liferay.rss.model.SyndEntry;
 import com.liferay.rss.model.SyndFeed;
 import com.liferay.rss.model.SyndLink;
-import com.liferay.rss.model.SyndModelFactory;
 import com.liferay.rss.util.RSSUtil;
 
 import java.io.File;
@@ -1038,7 +1037,7 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 		String displayStyle, String feedURL, String entryURL,
 		List<MBMessage> messages, ThemeDisplay themeDisplay) {
 
-		SyndFeed syndFeed = _syndModelFactory.createSyndFeed();
+		SyndFeed syndFeed = new SyndFeed();
 
 		syndFeed.setDescription(description);
 
@@ -1047,7 +1046,7 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 		syndFeed.setEntries(syndEntries);
 
 		for (MBMessage message : messages) {
-			SyndEntry syndEntry = _syndModelFactory.createSyndEntry();
+			SyndEntry syndEntry = new SyndEntry();
 
 			if (message.isAnonymous()) {
 				syndEntry.setAuthor(
@@ -1057,7 +1056,7 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 				syndEntry.setAuthor(_portal.getUserName(message));
 			}
 
-			SyndContent syndContent = _syndModelFactory.createSyndContent();
+			SyndContent syndContent = new SyndContent();
 
 			syndContent.setType(RSSUtil.ENTRY_TYPE_DEFAULT);
 
@@ -1103,7 +1102,7 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 		syndFeed.setLinks(syndLinks);
 
-		SyndLink selfSyndLink = _syndModelFactory.createSyndLink();
+		SyndLink selfSyndLink = new SyndLink();
 
 		syndLinks.add(selfSyndLink);
 
@@ -1163,8 +1162,5 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 
 	@Reference
 	private RSSExporter _rssExporter;
-
-	@Reference
-	private SyndModelFactory _syndModelFactory;
 
 }

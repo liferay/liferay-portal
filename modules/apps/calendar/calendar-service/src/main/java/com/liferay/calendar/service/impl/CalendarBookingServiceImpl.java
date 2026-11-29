@@ -39,7 +39,6 @@ import com.liferay.rss.model.SyndContent;
 import com.liferay.rss.model.SyndEntry;
 import com.liferay.rss.model.SyndFeed;
 import com.liferay.rss.model.SyndLink;
-import com.liferay.rss.model.SyndModelFactory;
 import com.liferay.rss.util.RSSUtil;
 
 import java.io.IOException;
@@ -791,7 +790,7 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 		String displayStyle, String feedURL,
 		List<CalendarBooking> calendarBookings, ThemeDisplay themeDisplay) {
 
-		SyndFeed syndFeed = _syndModelFactory.createSyndFeed();
+		SyndFeed syndFeed = new SyndFeed();
 
 		syndFeed.setDescription(description);
 
@@ -802,11 +801,11 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 		Locale locale = themeDisplay.getLocale();
 
 		for (CalendarBooking calendarBooking : calendarBookings) {
-			SyndEntry syndEntry = _syndModelFactory.createSyndEntry();
+			SyndEntry syndEntry = new SyndEntry();
 
 			syndEntry.setAuthor(_portal.getUserName(calendarBooking));
 
-			SyndContent syndContent = _syndModelFactory.createSyndContent();
+			SyndContent syndContent = new SyndContent();
 
 			syndContent.setType(RSSUtil.ENTRY_TYPE_DEFAULT);
 			syndContent.setValue(
@@ -832,7 +831,7 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 
 		syndFeed.setLinks(syndLinks);
 
-		SyndLink syndLink = _syndModelFactory.createSyndLink();
+		SyndLink syndLink = new SyndLink();
 
 		syndLinks.add(syndLink);
 
@@ -1007,8 +1006,5 @@ public class CalendarBookingServiceImpl extends CalendarBookingServiceBaseImpl {
 
 	@Reference
 	private RSSExporter _rssExporter;
-
-	@Reference
-	private SyndModelFactory _syndModelFactory;
 
 }

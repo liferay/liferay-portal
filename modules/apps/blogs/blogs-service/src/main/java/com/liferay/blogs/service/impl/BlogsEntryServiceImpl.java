@@ -43,7 +43,6 @@ import com.liferay.rss.model.SyndContent;
 import com.liferay.rss.model.SyndEntry;
 import com.liferay.rss.model.SyndFeed;
 import com.liferay.rss.model.SyndLink;
-import com.liferay.rss.model.SyndModelFactory;
 import com.liferay.rss.util.RSSUtil;
 
 import java.io.InputStream;
@@ -686,7 +685,7 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 		String displayStyle, String feedURL, String entryURL,
 		List<BlogsEntry> blogsEntries, ThemeDisplay themeDisplay) {
 
-		SyndFeed syndFeed = _syndModelFactory.createSyndFeed();
+		SyndFeed syndFeed = new SyndFeed();
 
 		syndFeed.setDescription(description);
 
@@ -695,11 +694,11 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 		syndFeed.setEntries(syndEntries);
 
 		for (BlogsEntry entry : blogsEntries) {
-			SyndEntry syndEntry = _syndModelFactory.createSyndEntry();
+			SyndEntry syndEntry = new SyndEntry();
 
 			syndEntry.setAuthor(_portal.getUserName(entry));
 
-			SyndContent syndContent = _syndModelFactory.createSyndContent();
+			SyndContent syndContent = new SyndContent();
 
 			syndContent.setType(RSSUtil.ENTRY_TYPE_DEFAULT);
 
@@ -761,7 +760,7 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 		syndFeed.setLinks(syndLinks);
 
-		SyndLink selfSyndLink = _syndModelFactory.createSyndLink();
+		SyndLink selfSyndLink = new SyndLink();
 
 		syndLinks.add(selfSyndLink);
 
@@ -813,8 +812,5 @@ public class BlogsEntryServiceImpl extends BlogsEntryServiceBaseImpl {
 
 	@Reference
 	private RSSExporter _rssExporter;
-
-	@Reference
-	private SyndModelFactory _syndModelFactory;
 
 }

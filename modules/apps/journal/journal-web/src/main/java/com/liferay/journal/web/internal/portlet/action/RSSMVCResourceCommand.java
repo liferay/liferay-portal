@@ -67,7 +67,6 @@ import com.liferay.rss.model.SyndEnclosure;
 import com.liferay.rss.model.SyndEntry;
 import com.liferay.rss.model.SyndFeed;
 import com.liferay.rss.model.SyndLink;
-import com.liferay.rss.model.SyndModelFactory;
 import com.liferay.rss.util.RSSUtil;
 
 import jakarta.portlet.PortletRequest;
@@ -146,7 +145,7 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 			JournalFeed feed, String languageId, ThemeDisplay themeDisplay)
 		throws Exception {
 
-		SyndFeed syndFeed = _syndModelFactory.createSyndFeed();
+		SyndFeed syndFeed = new SyndFeed();
 
 		syndFeed.setDescription(feed.getDescription());
 
@@ -167,11 +166,11 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 		}
 
 		for (JournalArticle article : articles) {
-			SyndEntry syndEntry = _syndModelFactory.createSyndEntry();
+			SyndEntry syndEntry = new SyndEntry();
 
 			syndEntry.setAuthor(_portal.getUserName(article));
 
-			SyndContent syndContent = _syndModelFactory.createSyndContent();
+			SyndContent syndContent = new SyndContent();
 
 			syndContent.setType(RSSUtil.ENTRY_TYPE_DEFAULT);
 
@@ -215,7 +214,7 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 		feedURL.setParameter("feedId", String.valueOf(feed.getFeedId()));
 		feedURL.setResourceID("/journal/rss");
 
-		SyndLink selfSyndLink = _syndModelFactory.createSyndLink();
+		SyndLink selfSyndLink = new SyndLink();
 
 		selfSyndLink.setHref(feedURL.toString());
 
@@ -239,7 +238,7 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 			return syndEnclosures;
 		}
 
-		SyndEnclosure syndEnclosure = _syndModelFactory.createSyndEnclosure();
+		SyndEnclosure syndEnclosure = new SyndEnclosure();
 
 		syndEnclosure.setLength(fileEntry.getSize());
 		syndEnclosure.setType(fileEntry.getMimeType());
@@ -259,7 +258,7 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 			return syndLinks;
 		}
 
-		SyndLink syndLink = _syndModelFactory.createSyndLink();
+		SyndLink syndLink = new SyndLink();
 
 		syndLink.setHref(portalURL + url);
 		syndLink.setLength(fileEntry.getSize());
@@ -394,7 +393,7 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 			return syndEnclosures;
 		}
 
-		SyndEnclosure syndEnclosure = _syndModelFactory.createSyndEnclosure();
+		SyndEnclosure syndEnclosure = new SyndEnclosure();
 
 		syndEnclosure.setLength((Long)imageProperties[1]);
 		syndEnclosure.setType(
@@ -416,7 +415,7 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 			return syndLinks;
 		}
 
-		SyndLink syndLink = _syndModelFactory.createSyndLink();
+		SyndLink syndLink = new SyndLink();
 
 		syndLink.setHref(portalURL + url);
 		syndLink.setLength((Long)imageProperties[1]);
@@ -731,8 +730,5 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 
 	@Reference
 	private RSSExporter _rssExporter;
-
-	@Reference
-	private SyndModelFactory _syndModelFactory;
 
 }

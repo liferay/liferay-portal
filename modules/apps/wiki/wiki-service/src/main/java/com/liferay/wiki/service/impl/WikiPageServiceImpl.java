@@ -35,7 +35,6 @@ import com.liferay.rss.model.SyndContent;
 import com.liferay.rss.model.SyndEntry;
 import com.liferay.rss.model.SyndFeed;
 import com.liferay.rss.model.SyndLink;
-import com.liferay.rss.model.SyndModelFactory;
 import com.liferay.rss.util.RSSUtil;
 import com.liferay.subscription.service.SubscriptionLocalService;
 import com.liferay.wiki.configuration.WikiGroupServiceConfiguration;
@@ -902,7 +901,7 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 			Locale locale)
 		throws PortalException {
 
-		SyndFeed syndFeed = _syndModelFactory.createSyndFeed();
+		SyndFeed syndFeed = new SyndFeed();
 
 		syndFeed.setDescription(description);
 
@@ -915,11 +914,11 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 		StringBundler sb = new StringBundler(6);
 
 		for (WikiPage page : pages) {
-			SyndEntry syndEntry = _syndModelFactory.createSyndEntry();
+			SyndEntry syndEntry = new SyndEntry();
 
 			syndEntry.setAuthor(_portal.getUserName(page));
 
-			SyndContent syndContent = _syndModelFactory.createSyndContent();
+			SyndContent syndContent = new SyndContent();
 
 			syndContent.setType(RSSUtil.ENTRY_TYPE_DEFAULT);
 
@@ -1028,7 +1027,7 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 		syndFeed.setLinks(syndLinks);
 
-		SyndLink syndLinkSelf = _syndModelFactory.createSyndLink();
+		SyndLink syndLinkSelf = new SyndLink();
 
 		syndLinks.add(syndLinkSelf);
 
@@ -1083,9 +1082,6 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 
 	@Reference
 	private SubscriptionLocalService _subscriptionLocalService;
-
-	@Reference
-	private SyndModelFactory _syndModelFactory;
 
 	@Reference
 	private WikiEngineRenderer _wikiEngineRenderer;

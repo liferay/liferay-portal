@@ -68,7 +68,6 @@ import com.liferay.rss.model.SyndContent;
 import com.liferay.rss.model.SyndEntry;
 import com.liferay.rss.model.SyndFeed;
 import com.liferay.rss.model.SyndLink;
-import com.liferay.rss.model.SyndModelFactory;
 import com.liferay.rss.util.RSSUtil;
 import com.liferay.segments.SegmentsEntryRetriever;
 import com.liferay.segments.context.RequestContextMapper;
@@ -341,9 +340,6 @@ public class AssetPublisherPortlet extends MVCPortlet {
 	@Reference
 	protected SegmentsEntryRetriever segmentsEntryRetriever;
 
-	@Reference
-	protected SyndModelFactory syndModelFactory;
-
 	private String _exportToRSS(
 			PortletRequest portletRequest, PortletResponse portletResponse,
 			String name, String format, double version, String displayStyle,
@@ -353,7 +349,7 @@ public class AssetPublisherPortlet extends MVCPortlet {
 		ThemeDisplay themeDisplay = (ThemeDisplay)portletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		SyndFeed syndFeed = syndModelFactory.createSyndFeed();
+		SyndFeed syndFeed = new SyndFeed();
 
 		syndFeed.setDescription(name);
 
@@ -362,11 +358,11 @@ public class AssetPublisherPortlet extends MVCPortlet {
 		syndFeed.setEntries(syndEntries);
 
 		for (AssetEntry assetEntry : assetEntries) {
-			SyndEntry syndEntry = syndModelFactory.createSyndEntry();
+			SyndEntry syndEntry = new SyndEntry();
 
 			syndEntry.setAuthor(portal.getUserName(assetEntry));
 
-			SyndContent syndContent = syndModelFactory.createSyndContent();
+			SyndContent syndContent = new SyndContent();
 
 			syndContent.setType(RSSUtil.ENTRY_TYPE_DEFAULT);
 
@@ -404,7 +400,7 @@ public class AssetPublisherPortlet extends MVCPortlet {
 
 		syndFeed.setLinks(syndLinks);
 
-		SyndLink selfSyndLink = syndModelFactory.createSyndLink();
+		SyndLink selfSyndLink = new SyndLink();
 
 		syndLinks.add(selfSyndLink);
 
@@ -414,7 +410,7 @@ public class AssetPublisherPortlet extends MVCPortlet {
 
 		selfSyndLink.setRel("self");
 
-		SyndLink alternateSyndLink = syndModelFactory.createSyndLink();
+		SyndLink alternateSyndLink = new SyndLink();
 
 		syndLinks.add(alternateSyndLink);
 
