@@ -6,9 +6,13 @@
 package com.liferay.portal.spring.hibernate.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.counter.kernel.service.CounterLocalService;
+import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.dao.jdbc.CurrentConnectionUtil;
 import com.liferay.portal.kernel.dao.orm.Session;
+import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.service.persistence.ClassNamePersistence;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
@@ -18,8 +22,9 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 
-import java.util.Map;
 import java.util.concurrent.Callable;
 
 import javax.sql.DataSource;
@@ -43,47 +48,110 @@ public class PortalCurrentSessionContextTest {
 
 	@Test
 	public void testCurrentSessionWithoutActualTransaction() throws Throwable {
+		long classNameId = _counterLocalService.increment();
 		DataSource dataSource = InfrastructureUtil.getDataSource();
 
-		TransactionInvokerUtil.invoke(
+		Connection connection = TransactionInvokerUtil.invoke(
 			_supportsTransactionConfig,
 			() -> {
 				Assert.assertNull(
 					CurrentConnectionUtil.getConnection(dataSource));
 
-				Connection connection = _getConnection(
+				Connection scopeConnection = _getConnection(
 					_classNamePersistence.getCurrentSession());
 
 				Assert.assertSame(
-					connection,
+					scopeConnection,
 					CurrentConnectionUtil.getConnection(dataSource));
 				Assert.assertSame(
-					connection,
+					scopeConnection,
 					_getConnection(_lockPersistence.getCurrentSession()));
 
-				Map.Entry<Connection, Boolean> entry =
+				Assert.assertTrue(scopeConnection.getAutoCommit());
+
+				Exception exception1 = new Exception();
+
+				try {
 					_invokeRequiredTransaction(
 						() -> {
-							Connection currentConnection =
+							Connection transactionConnection =
 								CurrentConnectionUtil.getConnection(dataSource);
 
-							return Map.entry(
-								currentConnection,
-								currentConnection.getAutoCommit());
+							Assert.assertSame(
+								scopeConnection, transactionConnection);
+							Assert.assertFalse(
+								transactionConnection.getAutoCommit());
+
+							ClassName className = _classNamePersistence.create(
+								classNameId);
+
+							className.setValue(RandomTestUtil.randomString());
+
+							_classNamePersistence.update(className);
+
+							_classNamePersistence.flush();
+
+							Assert.assertEquals(
+								1,
+								_getClassNamesCount(
+									classNameId, transactionConnection));
+
+							throw exception1;
 						});
 
-				Assert.assertSame(connection, entry.getKey());
-				Assert.assertFalse(entry.getValue());
+					Assert.fail();
+				}
+				catch (Exception exception2) {
+					Assert.assertSame(exception1, exception2);
+				}
 
-				Assert.assertTrue(connection.getAutoCommit());
+				Assert.assertTrue(scopeConnection.getAutoCommit());
+				Assert.assertEquals(
+					0, _getClassNamesCount(classNameId, scopeConnection));
+
+				Assert.assertFalse(
+					_invokeRequiredTransaction(
+						() -> {
+							Connection transactionConnection =
+								CurrentConnectionUtil.getConnection(dataSource);
+
+							Assert.assertSame(
+								scopeConnection, transactionConnection);
+
+							return transactionConnection.getAutoCommit();
+						}));
+
+				Assert.assertTrue(scopeConnection.getAutoCommit());
 				Assert.assertSame(
-					connection,
+					scopeConnection,
 					CurrentConnectionUtil.getConnection(dataSource));
+				Assert.assertFalse(scopeConnection.isClosed());
 
-				return null;
+				return scopeConnection;
 			});
 
+		Assert.assertTrue(connection.isClosed());
+
 		Assert.assertNull(CurrentConnectionUtil.getConnection(dataSource));
+	}
+
+	private long _getClassNamesCount(long classNameId, Connection connection)
+		throws Exception {
+
+		try (PreparedStatement preparedStatement = connection.prepareStatement(
+				"select count(*) as count from ClassName_ where classNameId " +
+					"= ?")) {
+
+			preparedStatement.setLong(1, classNameId);
+
+			try (ResultSet resultSet = preparedStatement.executeQuery()) {
+				if (resultSet.next()) {
+					return resultSet.getLong("count");
+				}
+			}
+		}
+
+		return 0;
 	}
 
 	private Connection _getConnection(Session session) {
@@ -93,9 +161,7 @@ public class PortalCurrentSessionContextTest {
 		return hibernateSession.doReturningWork(connection -> connection);
 	}
 
-	private <T> T _invokeRequiredTransaction(Callable<T> callable)
-		throws Exception {
-
+	private <T> T _invokeRequiredTransaction(Callable<T> callable) {
 		try {
 			return TransactionInvokerUtil.invoke(
 				TransactionConfig.Factory.create(
@@ -103,7 +169,7 @@ public class PortalCurrentSessionContextTest {
 				callable);
 		}
 		catch (Throwable throwable) {
-			throw new Exception(throwable);
+			return ReflectionUtil.throwException(throwable);
 		}
 	}
 
@@ -113,6 +179,9 @@ public class PortalCurrentSessionContextTest {
 
 	@Inject
 	private ClassNamePersistence _classNamePersistence;
+
+	@Inject
+	private CounterLocalService _counterLocalService;
 
 	@Inject
 	private LockPersistence _lockPersistence;
