@@ -5,15 +5,10 @@
 
 package com.liferay.portal.search.web.internal.interpreter;
 
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.search.web.interpreter.SearchResultInterpreter;
 import com.liferay.portal.search.web.interpreter.SearchResultInterpreterProvider;
 
-import org.osgi.framework.BundleContext;
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 
 /**
  * @author Wade Cao
@@ -26,32 +21,11 @@ public class SearchResultInterpreterProviderImpl
 	public SearchResultInterpreter getSearchResultInterpreter(
 		String portletName) {
 
-		SearchResultInterpreter searchResultInterpreter =
-			_serviceTrackerMap.getService(portletName);
-
-		if (searchResultInterpreter == null) {
-			return _assetRendererSearchResultInterpreter;
-		}
-
-		return searchResultInterpreter;
-	}
-
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, SearchResultInterpreter.class,
-			"jakarta.portlet.name");
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerMap.close();
+		return _assetRendererSearchResultInterpreter;
 	}
 
 	private final AssetRendererSearchResultInterpreter
 		_assetRendererSearchResultInterpreter =
 			new AssetRendererSearchResultInterpreter();
-	private ServiceTrackerMap<String, SearchResultInterpreter>
-		_serviceTrackerMap;
 
 }
