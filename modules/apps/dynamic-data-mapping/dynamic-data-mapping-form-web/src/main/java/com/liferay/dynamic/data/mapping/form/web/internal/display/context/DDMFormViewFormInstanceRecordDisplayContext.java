@@ -24,7 +24,7 @@ import com.liferay.dynamic.data.mapping.model.LocalizedValue;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordService;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceVersionLocalService;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
-import com.liferay.dynamic.data.mapping.util.DDMFormValuesMerger;
+import com.liferay.dynamic.data.mapping.util.DDMFormValuesMergerUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -53,8 +53,7 @@ public class DDMFormViewFormInstanceRecordDisplayContext {
 		DDMFormInstanceRecordService ddmFormInstanceRecordService,
 		DDMFormInstanceVersionLocalService ddmFormInstanceVersionLocalService,
 		DDMFormRenderer ddmFormRenderer,
-		DDMFormValuesFactory ddmFormValuesFactory,
-		DDMFormValuesMerger ddmFormValuesMerger) {
+		DDMFormValuesFactory ddmFormValuesFactory) {
 
 		_httpServletResponse = httpServletResponse;
 		_ddmFormInstanceRecordService = ddmFormInstanceRecordService;
@@ -62,7 +61,6 @@ public class DDMFormViewFormInstanceRecordDisplayContext {
 			ddmFormInstanceVersionLocalService;
 		_ddmFormRenderer = ddmFormRenderer;
 		_ddmFormValuesFactory = ddmFormValuesFactory;
-		_ddmFormValuesMerger = ddmFormValuesMerger;
 
 		_ddmFormAdminRequestHelper = new DDMFormAdminRequestHelper(
 			httpServletRequest);
@@ -221,7 +219,7 @@ public class DDMFormViewFormInstanceRecordDisplayContext {
 			DDMFormValues ddmFormValues)
 		throws Exception {
 
-		DDMFormValues mergedDDMFormValues = _ddmFormValuesMerger.merge(
+		DDMFormValues mergedDDMFormValues = DDMFormValuesMergerUtil.merge(
 			ddmFormValues,
 			_ddmFormValuesFactory.create(renderRequest, ddmForm));
 
@@ -268,7 +266,6 @@ public class DDMFormViewFormInstanceRecordDisplayContext {
 		_ddmFormInstanceVersionLocalService;
 	private final DDMFormRenderer _ddmFormRenderer;
 	private final DDMFormValuesFactory _ddmFormValuesFactory;
-	private final DDMFormValuesMerger _ddmFormValuesMerger;
 	private final HttpServletResponse _httpServletResponse;
 
 }

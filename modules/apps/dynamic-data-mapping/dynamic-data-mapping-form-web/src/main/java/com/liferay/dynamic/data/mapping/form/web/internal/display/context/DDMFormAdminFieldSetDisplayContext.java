@@ -34,7 +34,6 @@ import com.liferay.dynamic.data.mapping.service.DDMStructureService;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.storage.DDMStorageAdapterRegistry;
 import com.liferay.dynamic.data.mapping.util.DDMFormLayoutFactory;
-import com.liferay.dynamic.data.mapping.util.DDMFormValuesMerger;
 import com.liferay.dynamic.data.mapping.util.comparator.StructureCreateDateComparator;
 import com.liferay.dynamic.data.mapping.util.comparator.StructureModifiedDateComparator;
 import com.liferay.dynamic.data.mapping.util.comparator.StructureNameComparator;
@@ -98,7 +97,6 @@ public class DDMFormAdminFieldSetDisplayContext
 		DDMFormRenderer ddmFormRenderer,
 		DDMFormTemplateContextFactory ddmFormTemplateContextFactory,
 		DDMFormValuesFactory ddmFormValuesFactory,
-		DDMFormValuesMerger ddmFormValuesMerger,
 		DDMFormWebConfiguration ddmFormWebConfiguration,
 		DDMStorageAdapterRegistry ddmStorageAdapterRegistry,
 		DDMStructureLocalService ddmStructureLocalService,
@@ -115,7 +113,7 @@ public class DDMFormAdminFieldSetDisplayContext
 			ddmFormInstanceRecordService, ddmFormInstanceRecordWriterRegistry,
 			ddmFormInstanceService, ddmFormInstanceVersionLocalService,
 			ddmFormRenderer, ddmFormTemplateContextFactory,
-			ddmFormValuesFactory, ddmFormValuesMerger, ddmFormWebConfiguration,
+			ddmFormValuesFactory, ddmFormWebConfiguration,
 			ddmStorageAdapterRegistry, ddmStructureLocalService,
 			ddmStructureService, jsonFactory, npmResolver,
 			objectDefinitionLocalService, portal);

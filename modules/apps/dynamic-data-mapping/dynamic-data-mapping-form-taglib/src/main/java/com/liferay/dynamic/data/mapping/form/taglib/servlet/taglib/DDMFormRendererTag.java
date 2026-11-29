@@ -24,7 +24,7 @@ import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordLocalServic
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordVersionLocalServiceUtil;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceVersionLocalServiceUtil;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
-import com.liferay.dynamic.data.mapping.util.DDMFormValuesMerger;
+import com.liferay.dynamic.data.mapping.util.DDMFormValuesMergerUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -424,10 +424,7 @@ public class DDMFormRendererTag extends BaseDDMFormRendererTag {
 							getDdmFormInstanceRecordVersionId());
 
 				if (ddmFormInstanceRecordVersion != null) {
-					DDMFormValuesMerger ddmFormValuesMerger =
-						_ddmFormValuesMergerSnapshot.get();
-
-					ddmFormValues = ddmFormValuesMerger.merge(
+					ddmFormValues = DDMFormValuesMergerUtil.merge(
 						ddmFormInstanceRecordVersion.getDDMFormValues(),
 						ddmFormValues);
 				}
@@ -439,10 +436,7 @@ public class DDMFormRendererTag extends BaseDDMFormRendererTag {
 							getDdmFormInstanceRecordId());
 
 				if (ddmFormInstanceRecord != null) {
-					DDMFormValuesMerger ddmFormValuesMerger =
-						_ddmFormValuesMergerSnapshot.get();
-
-					ddmFormValues = ddmFormValuesMerger.merge(
+					ddmFormValues = DDMFormValuesMergerUtil.merge(
 						ddmFormInstanceRecord.getDDMFormValues(),
 						ddmFormValues);
 				}
@@ -501,8 +495,5 @@ public class DDMFormRendererTag extends BaseDDMFormRendererTag {
 	private static final Snapshot<DDMFormValuesFactory>
 		_ddmFormValuesFactorySnapshot = new Snapshot<>(
 			DDMFormRendererTag.class, DDMFormValuesFactory.class);
-	private static final Snapshot<DDMFormValuesMerger>
-		_ddmFormValuesMergerSnapshot = new Snapshot<>(
-			DDMFormRendererTag.class, DDMFormValuesMerger.class);
 
 }

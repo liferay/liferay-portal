@@ -55,7 +55,6 @@ import com.liferay.dynamic.data.mapping.storage.DDMStorageAdapter;
 import com.liferay.dynamic.data.mapping.storage.DDMStorageAdapterRegistry;
 import com.liferay.dynamic.data.mapping.util.DDMFormFactory;
 import com.liferay.dynamic.data.mapping.util.DDMFormLayoutFactory;
-import com.liferay.dynamic.data.mapping.util.DDMFormValuesMerger;
 import com.liferay.dynamic.data.mapping.util.comparator.DDMFormInstanceModifiedDateComparator;
 import com.liferay.dynamic.data.mapping.util.comparator.DDMFormInstanceNameComparator;
 import com.liferay.frontend.js.loader.modules.extender.npm.NPMResolver;
@@ -156,7 +155,6 @@ public class DDMFormAdminDisplayContext {
 		DDMFormRenderer ddmFormRenderer,
 		DDMFormTemplateContextFactory ddmFormTemplateContextFactory,
 		DDMFormValuesFactory ddmFormValuesFactory,
-		DDMFormValuesMerger ddmFormValuesMerger,
 		DDMFormWebConfiguration ddmFormWebConfiguration,
 		DDMStorageAdapterRegistry ddmStorageAdapterRegistry,
 		DDMStructureLocalService ddmStructureLocalService,
@@ -180,7 +178,6 @@ public class DDMFormAdminDisplayContext {
 			ddmFormInstanceVersionLocalService;
 		_ddmFormTemplateContextFactory = ddmFormTemplateContextFactory;
 		_ddmFormValuesFactory = ddmFormValuesFactory;
-		_ddmFormValuesMerger = ddmFormValuesMerger;
 		_ddmFormWebConfiguration = ddmFormWebConfiguration;
 		_ddmStorageAdapterRegistry = ddmStorageAdapterRegistry;
 		_ddmStructureLocalService = ddmStructureLocalService;
@@ -504,7 +501,7 @@ public class DDMFormAdminDisplayContext {
 			ddmFormAdminRequestHelper.getRequest(),
 			PortalUtil.getHttpServletResponse(renderResponse),
 			_ddmFormInstanceRecordService, _ddmFormInstanceVersionLocalService,
-			ddmFormRenderer, _ddmFormValuesFactory, _ddmFormValuesMerger);
+			ddmFormRenderer, _ddmFormValuesFactory);
 	}
 
 	public DDMFormViewFormInstanceRecordsDisplayContext
@@ -1795,7 +1792,6 @@ public class DDMFormAdminDisplayContext {
 		_ddmFormInstanceVersionLocalService;
 	private final DDMFormTemplateContextFactory _ddmFormTemplateContextFactory;
 	private final DDMFormValuesFactory _ddmFormValuesFactory;
-	private final DDMFormValuesMerger _ddmFormValuesMerger;
 	private final DDMFormWebConfiguration _ddmFormWebConfiguration;
 	private final DDMStorageAdapterRegistry _ddmStorageAdapterRegistry;
 	private DDMStructure _ddmStructure;

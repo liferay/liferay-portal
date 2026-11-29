@@ -30,7 +30,6 @@ import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMStructureService;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.storage.DDMStorageAdapterRegistry;
-import com.liferay.dynamic.data.mapping.util.DDMFormValuesMerger;
 import com.liferay.frontend.js.loader.modules.extender.npm.NPMResolver;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -160,10 +159,10 @@ public class DDMFormAdminPortlet extends MVCPortlet {
 					_ddmFormInstanceService,
 					_ddmFormInstanceVersionLocalService, _ddmFormRenderer,
 					_ddmFormTemplateContextFactory, _ddmFormValuesFactory,
-					_ddmFormValuesMerger, _ddmFormWebConfiguration,
-					_ddmStorageAdapterRegistry, _ddmStructureLocalService,
-					_ddmStructureService, _jsonFactory, _npmResolver,
-					_objectDefinitionLocalService, _portal));
+					_ddmFormWebConfiguration, _ddmStorageAdapterRegistry,
+					_ddmStructureLocalService, _ddmStructureService,
+					_jsonFactory, _npmResolver, _objectDefinitionLocalService,
+					_portal));
 
 			CTTimelineUtil.setClassName(renderRequest, DDMStructure.class);
 		}
@@ -183,10 +182,10 @@ public class DDMFormAdminPortlet extends MVCPortlet {
 					_ddmFormInstanceService,
 					_ddmFormInstanceVersionLocalService, _ddmFormRenderer,
 					_ddmFormTemplateContextFactory, _ddmFormValuesFactory,
-					_ddmFormValuesMerger, _ddmFormWebConfiguration,
-					_ddmStorageAdapterRegistry, _ddmStructureLocalService,
-					_ddmStructureService, _jsonFactory, _npmResolver,
-					_objectDefinitionLocalService, _portal));
+					_ddmFormWebConfiguration, _ddmStorageAdapterRegistry,
+					_ddmStructureLocalService, _ddmStructureService,
+					_jsonFactory, _npmResolver, _objectDefinitionLocalService,
+					_portal));
 
 			CTTimelineUtil.setClassName(renderRequest, DDMFormInstance.class);
 		}
@@ -242,9 +241,6 @@ public class DDMFormAdminPortlet extends MVCPortlet {
 
 	@Reference
 	private DDMFormValuesFactory _ddmFormValuesFactory;
-
-	@Reference
-	private DDMFormValuesMerger _ddmFormValuesMerger;
 
 	private volatile DDMFormWebConfiguration _ddmFormWebConfiguration;
 

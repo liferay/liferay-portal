@@ -17,7 +17,6 @@ import com.liferay.dynamic.data.mapping.model.DDMStructureVersion;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordService;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceVersionLocalService;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
-import com.liferay.dynamic.data.mapping.util.DDMFormValuesMerger;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -61,7 +60,7 @@ public class DDMFormViewFormInstanceRecordDisplayContextTest {
 		_setUpDDMFormInstanceRecordService();
 		_setUpDDMFormInstanceVersionLocalService();
 		_setUpDDMFormRenderer();
-		_setUpDDMFormValuesMerger();
+		_setUpDDMFormValuesFactory();
 		_setUpHttpServletRequest();
 		_setUpLanguageUtil();
 		_setUpPortalUtil();
@@ -76,8 +75,7 @@ public class DDMFormViewFormInstanceRecordDisplayContextTest {
 					Mockito.mock(HttpServletResponse.class),
 					_ddmFormInstanceRecordService,
 					_ddmFormInstanceVersionLocalService, _ddmFormRenderer,
-					Mockito.mock(DDMFormValuesFactory.class),
-					_ddmFormValuesMerger);
+					_ddmFormValuesFactory);
 
 		ddmFormViewFormInstanceRecordDisplayContext.getDDMFormContext(
 			_renderRequest);
@@ -118,8 +116,7 @@ public class DDMFormViewFormInstanceRecordDisplayContextTest {
 					Mockito.mock(HttpServletResponse.class),
 					_ddmFormInstanceRecordService,
 					_ddmFormInstanceVersionLocalService, _ddmFormRenderer,
-					Mockito.mock(DDMFormValuesFactory.class),
-					_ddmFormValuesMerger);
+					_ddmFormValuesFactory);
 
 		ddmFormViewFormInstanceRecordDisplayContext.getDDMFormContext(
 			_renderRequest);
@@ -262,19 +259,20 @@ public class DDMFormViewFormInstanceRecordDisplayContextTest {
 		);
 	}
 
-	private void _setUpDDMFormValuesMerger() {
-		DDMFormValues mergedDDMFormValues = Mockito.mock(DDMFormValues.class);
+	private void _setUpDDMFormValuesFactory() {
+		DDMFormValues ddmFormValues = Mockito.mock(DDMFormValues.class);
 
 		Mockito.when(
-			mergedDDMFormValues.getDefaultLocale()
+			ddmFormValues.getDefaultLocale()
 		).thenReturn(
 			LocaleUtil.US
 		);
 
 		Mockito.when(
-			_ddmFormValuesMerger.merge(Mockito.any(), Mockito.any())
+			_ddmFormValuesFactory.create(
+				Mockito.any(RenderRequest.class), Mockito.any())
 		).thenReturn(
-			mergedDDMFormValues
+			ddmFormValues
 		);
 	}
 
@@ -324,8 +322,8 @@ public class DDMFormViewFormInstanceRecordDisplayContextTest {
 			DDMFormInstanceVersionLocalService.class);
 	private final DDMFormRenderer _ddmFormRenderer = Mockito.mock(
 		DDMFormRenderer.class);
-	private final DDMFormValuesMerger _ddmFormValuesMerger = Mockito.mock(
-		DDMFormValuesMerger.class);
+	private final DDMFormValuesFactory _ddmFormValuesFactory = Mockito.mock(
+		DDMFormValuesFactory.class);
 	private final HttpServletRequest _httpServletRequest = Mockito.mock(
 		HttpServletRequest.class);
 	private final RenderRequest _renderRequest = Mockito.mock(

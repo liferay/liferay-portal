@@ -29,7 +29,6 @@ import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.storage.DDMStorageAdapterRegistry;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormValuesTestUtil;
-import com.liferay.dynamic.data.mapping.util.DDMFormValuesMerger;
 import com.liferay.frontend.js.loader.modules.extender.npm.NPMResolver;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -370,7 +369,6 @@ public class DDMFormAdminDisplayContextTest {
 			Mockito.mock(DDMFormRenderer.class),
 			Mockito.mock(DDMFormTemplateContextFactory.class),
 			Mockito.mock(DDMFormValuesFactory.class),
-			Mockito.mock(DDMFormValuesMerger.class),
 			Mockito.mock(DDMFormWebConfiguration.class),
 			Mockito.mock(DDMStorageAdapterRegistry.class),
 			Mockito.mock(DDMStructureLocalService.class),

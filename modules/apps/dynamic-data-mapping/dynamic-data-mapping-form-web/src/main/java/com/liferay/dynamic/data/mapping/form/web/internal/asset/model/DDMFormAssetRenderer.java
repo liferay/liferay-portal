@@ -19,7 +19,6 @@ import com.liferay.dynamic.data.mapping.model.DDMFormInstanceRecordVersion;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceRecordService;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceVersionLocalService;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
-import com.liferay.dynamic.data.mapping.util.DDMFormValuesMerger;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -59,8 +58,7 @@ public class DDMFormAssetRenderer
 		DDMFormInstanceRecordVersion ddmFormInstanceRecordVersion,
 		DDMFormInstanceVersionLocalService ddmFormInstanceVersionLocalService,
 		DDMFormRenderer ddmFormRenderer,
-		DDMFormValuesFactory ddmFormValuesFactory,
-		DDMFormValuesMerger ddmFormValuesMerger, Portal portal) {
+		DDMFormValuesFactory ddmFormValuesFactory, Portal portal) {
 
 		_ddmFormInstanceRecord = ddmFormInstanceRecord;
 		_ddmFormInstanceRecordModelResourcePermission =
@@ -71,7 +69,6 @@ public class DDMFormAssetRenderer
 			ddmFormInstanceVersionLocalService;
 		_ddmFormRenderer = ddmFormRenderer;
 		_ddmFormValuesFactory = ddmFormValuesFactory;
-		_ddmFormValuesMerger = ddmFormValuesMerger;
 		_portal = portal;
 
 		DDMFormInstance ddmFormInstance = null;
@@ -272,7 +269,7 @@ public class DDMFormAssetRenderer
 					httpServletRequest, httpServletResponse,
 					_ddmFormInstanceRecordService,
 					_ddmFormInstanceVersionLocalService, _ddmFormRenderer,
-					_ddmFormValuesFactory, _ddmFormValuesMerger);
+					_ddmFormValuesFactory);
 
 		httpServletRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
@@ -294,7 +291,6 @@ public class DDMFormAssetRenderer
 		_ddmFormInstanceVersionLocalService;
 	private final DDMFormRenderer _ddmFormRenderer;
 	private final DDMFormValuesFactory _ddmFormValuesFactory;
-	private final DDMFormValuesMerger _ddmFormValuesMerger;
 	private final Portal _portal;
 
 }

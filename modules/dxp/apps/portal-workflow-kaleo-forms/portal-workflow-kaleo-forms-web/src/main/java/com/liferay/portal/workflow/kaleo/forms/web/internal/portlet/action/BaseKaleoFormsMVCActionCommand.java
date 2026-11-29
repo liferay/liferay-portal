@@ -20,7 +20,7 @@ import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.storage.Fields;
 import com.liferay.dynamic.data.mapping.util.DDM;
-import com.liferay.dynamic.data.mapping.util.DDMFormValuesMerger;
+import com.liferay.dynamic.data.mapping.util.DDMFormValuesMergerUtil;
 import com.liferay.dynamic.data.mapping.util.FieldsToDDMFormValuesConverter;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
@@ -172,7 +172,7 @@ public abstract class BaseKaleoFormsMVCActionCommand
 					ddmFormValues.getDDMFormFieldValues(),
 					reviewFormDDMFormValues.getDDMFormFieldValues()));
 
-			ddmFormValues = ddmFormValuesMerger.merge(
+			ddmFormValues = DDMFormValuesMergerUtil.merge(
 				ddmFormValues, ddlRecordDDMFormValues);
 
 			ddlRecord = ddlRecordLocalService.updateRecord(
@@ -198,9 +198,6 @@ public abstract class BaseKaleoFormsMVCActionCommand
 
 	@Reference
 	protected DDM ddm;
-
-	@Reference
-	protected DDMFormValuesMerger ddmFormValuesMerger;
 
 	@Reference
 	protected FieldsToDDMFormValuesConverter fieldsToDDMFormValuesConverter;

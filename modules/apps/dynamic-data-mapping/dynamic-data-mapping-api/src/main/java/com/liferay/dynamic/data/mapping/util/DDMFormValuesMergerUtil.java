@@ -3,28 +3,23 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.dynamic.data.mapping.internal.util;
+package com.liferay.dynamic.data.mapping.util;
 
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
-import com.liferay.dynamic.data.mapping.util.DDMFormValuesMerger;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Inácio Nery
  */
-@Component(service = DDMFormValuesMerger.class)
-public class DDMFormValuesMergerImpl implements DDMFormValuesMerger {
+public class DDMFormValuesMergerUtil {
 
-	@Override
-	public DDMFormValues merge(
+	public static DDMFormValues merge(
 		DDMForm ddmForm, DDMFormValues newDDMFormValues,
 		DDMFormValues existingDDMFormValues) {
 
@@ -48,14 +43,13 @@ public class DDMFormValuesMergerImpl implements DDMFormValuesMerger {
 		return existingDDMFormValues;
 	}
 
-	@Override
-	public DDMFormValues merge(
+	public static DDMFormValues merge(
 		DDMFormValues newDDMFormValues, DDMFormValues existingDDMFormValues) {
 
 		return merge(null, newDDMFormValues, existingDDMFormValues);
 	}
 
-	private DDMFormFieldValue _getDDMFormFieldValueByName(
+	private static DDMFormFieldValue _getDDMFormFieldValueByName(
 		List<DDMFormFieldValue> ddmFormFieldValues, String name) {
 
 		for (DDMFormFieldValue ddmFormFieldValue : ddmFormFieldValues) {
@@ -67,7 +61,7 @@ public class DDMFormValuesMergerImpl implements DDMFormValuesMerger {
 		return null;
 	}
 
-	private List<DDMFormFieldValue> _mergeDDMFormFieldValues(
+	private static List<DDMFormFieldValue> _mergeDDMFormFieldValues(
 		DDMForm ddmForm, List<DDMFormFieldValue> newDDMFormFieldValues,
 		List<DDMFormFieldValue> existingDDMFormFieldValues) {
 
@@ -110,7 +104,7 @@ public class DDMFormValuesMergerImpl implements DDMFormValuesMerger {
 		return mergedDDMFormFieldValues;
 	}
 
-	private void _mergeValue(Value newValue, Value existingValue) {
+	private static void _mergeValue(Value newValue, Value existingValue) {
 		if ((newValue == null) || (existingValue == null)) {
 			return;
 		}
