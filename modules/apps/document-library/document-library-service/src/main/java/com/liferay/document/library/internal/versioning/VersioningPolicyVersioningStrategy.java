@@ -8,19 +8,21 @@ package com.liferay.document.library.internal.versioning;
 import com.liferay.document.library.configuration.DLConfiguration;
 import com.liferay.document.library.kernel.model.DLFileVersion;
 import com.liferay.document.library.kernel.model.DLVersionNumberIncrease;
+import com.liferay.document.library.kernel.service.DLFileEntryMetadataLocalService;
+import com.liferay.document.library.kernel.service.DLFileVersionLocalService;
 import com.liferay.document.library.kernel.versioning.VersioningStrategy;
 import com.liferay.document.library.versioning.VersioningPolicy;
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
+import com.liferay.dynamic.data.mapping.storage.DDMStorageEngineManager;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Modified;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Adolfo Pérez
@@ -35,7 +37,7 @@ public class VersioningPolicyVersioningStrategy implements VersioningStrategy {
 	public DLVersionNumberIncrease computeDLVersionNumberIncrease(
 		DLFileVersion previousDLFileVersion, DLFileVersion nextDLFileVersion) {
 
-		for (VersioningPolicy versioningPolicy : _serviceTrackerList) {
+		for (VersioningPolicy versioningPolicy : _versioningPolicies) {
 			DLVersionNumberIncrease dlVersionNumberIncrease =
 				versioningPolicy.computeDLVersionNumberIncrease(
 					previousDLFileVersion, nextDLFileVersion);
@@ -54,18 +56,13 @@ public class VersioningPolicyVersioningStrategy implements VersioningStrategy {
 	}
 
 	@Activate
-	protected void activate(
-		BundleContext bundleContext, Map<String, Object> properties) {
-
-		_serviceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext, VersioningPolicy.class);
+	protected void activate(Map<String, Object> properties) {
+		_versioningPolicies = Arrays.asList(
+			new ContentVersioningPolicy(_dlFileVersionLocalService),
+			new MetadataVersioningPolicy(
+				_ddmStorageEngineManager, _dlFileEntryMetadataLocalService));
 
 		modified(properties);
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerList.close();
 	}
 
 	@Modified
@@ -74,7 +71,17 @@ public class VersioningPolicyVersioningStrategy implements VersioningStrategy {
 			DLConfiguration.class, properties);
 	}
 
+	@Reference
+	private DDMStorageEngineManager _ddmStorageEngineManager;
+
 	private volatile DLConfiguration _dlConfiguration;
-	private volatile ServiceTrackerList<VersioningPolicy> _serviceTrackerList;
+
+	@Reference
+	private DLFileEntryMetadataLocalService _dlFileEntryMetadataLocalService;
+
+	@Reference
+	private DLFileVersionLocalService _dlFileVersionLocalService;
+
+	private List<VersioningPolicy> _versioningPolicies;
 
 }

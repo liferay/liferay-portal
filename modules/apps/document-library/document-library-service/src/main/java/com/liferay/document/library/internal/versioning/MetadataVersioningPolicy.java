@@ -25,14 +25,18 @@ import java.io.Serializable;
 import java.util.Map;
 import java.util.Objects;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Adolfo Pérez
  */
-@Component(service = VersioningPolicy.class)
 public class MetadataVersioningPolicy implements VersioningPolicy {
+
+	public MetadataVersioningPolicy(
+		DDMStorageEngineManager ddmStorageEngineManager,
+		DLFileEntryMetadataLocalService dlFileEntryMetadataLocalService) {
+
+		_ddmStorageEngineManager = ddmStorageEngineManager;
+		_dlFileEntryMetadataLocalService = dlFileEntryMetadataLocalService;
+	}
 
 	@Override
 	public DLVersionNumberIncrease computeDLVersionNumberIncrease(
@@ -124,10 +128,8 @@ public class MetadataVersioningPolicy implements VersioningPolicy {
 	private static final Log _log = LogFactoryUtil.getLog(
 		MetadataVersioningPolicy.class);
 
-	@Reference
-	private DDMStorageEngineManager _ddmStorageEngineManager;
-
-	@Reference
-	private DLFileEntryMetadataLocalService _dlFileEntryMetadataLocalService;
+	private final DDMStorageEngineManager _ddmStorageEngineManager;
+	private final DLFileEntryMetadataLocalService
+		_dlFileEntryMetadataLocalService;
 
 }

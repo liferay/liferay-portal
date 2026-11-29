@@ -21,16 +21,16 @@ import com.liferay.portal.kernel.util.Validator;
 import java.io.IOException;
 import java.io.InputStream;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Adolfo Pérez
  */
-@Component(
-	property = "service.ranking:Integer=100", service = VersioningPolicy.class
-)
 public class ContentVersioningPolicy implements VersioningPolicy {
+
+	public ContentVersioningPolicy(
+		DLFileVersionLocalService dlFileVersionLocalService) {
+
+		_dlFileVersionLocalService = dlFileVersionLocalService;
+	}
 
 	@Override
 	public DLVersionNumberIncrease computeDLVersionNumberIncrease(
@@ -91,7 +91,6 @@ public class ContentVersioningPolicy implements VersioningPolicy {
 	private static final Log _log = LogFactoryUtil.getLog(
 		ContentVersioningPolicy.class);
 
-	@Reference
-	private DLFileVersionLocalService _dlFileVersionLocalService;
+	private final DLFileVersionLocalService _dlFileVersionLocalService;
 
 }

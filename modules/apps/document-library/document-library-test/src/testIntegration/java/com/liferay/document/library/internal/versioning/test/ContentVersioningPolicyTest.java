@@ -7,15 +7,20 @@ package com.liferay.document.library.internal.versioning.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.document.library.kernel.model.DLVersionNumberIncrease;
+import com.liferay.document.library.kernel.versioning.VersioningStrategy;
 import com.liferay.document.library.versioning.VersioningPolicy;
 import com.liferay.portal.kernel.security.RandomUtil;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portlet.documentlibrary.model.impl.DLFileVersionImpl;
 
+import java.util.List;
+
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -32,9 +37,13 @@ public class ContentVersioningPolicyTest {
 	public static final AggregateTestRule aggregateTestRule =
 		new LiferayIntegrationTestRule();
 
-	@Test
-	public void testComponentIsAvailable() {
-		Assert.assertNotNull(_versioningPolicy);
+	@Before
+	public void setUp() {
+		List<VersioningPolicy> versioningPolicies =
+			ReflectionTestUtil.getFieldValue(
+				_versioningStrategy, "_versioningPolicies");
+
+		_versioningPolicy = versioningPolicies.get(0);
 	}
 
 	@Test(expected = NullPointerException.class)
@@ -126,9 +135,11 @@ public class ContentVersioningPolicyTest {
 		Assert.assertNull(dlVersionNumberIncrease);
 	}
 
-	@Inject(
-		filter = "component.name=com.liferay.document.library.internal.versioning.ContentVersioningPolicy"
-	)
 	private VersioningPolicy _versioningPolicy;
+
+	@Inject(
+		filter = "component.name=com.liferay.document.library.internal.versioning.VersioningPolicyVersioningStrategy"
+	)
+	private VersioningStrategy _versioningStrategy;
 
 }
