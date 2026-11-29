@@ -1,6 +1,6 @@
 Bundle-Name: Liferay Layout SEO API
 Bundle-SymbolicName: com.liferay.layout.seo.api
-Bundle-Version: 13.0.1
+Bundle-Version: 14.0.0
 Export-Package:\
 	com.liferay.layout.seo.canonical.url,\
 	com.liferay.layout.seo.contributor,\
@@ -10,4 +10,4 @@ Export-Package:\
 	com.liferay.layout.seo.provider,\
 	com.liferay.layout.seo.service,\
 	com.liferay.layout.seo.service.persistence,\
-	com.liferay.layout.seo.template
+	com.liferay.layout.seo.util
