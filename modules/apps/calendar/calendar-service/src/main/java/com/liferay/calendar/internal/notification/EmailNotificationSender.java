@@ -21,16 +21,14 @@ import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.SubscriptionSender;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Eduardo Lundgren
  */
-@Component(
-	property = "notification.type=email", service = NotificationSender.class
-)
 public class EmailNotificationSender implements NotificationSender {
+
+	public EmailNotificationSender(Localization localization) {
+		_localization = localization;
+	}
 
 	@Override
 	public void sendNotification(
@@ -160,7 +158,6 @@ public class EmailNotificationSender implements NotificationSender {
 		}
 	}
 
-	@Reference
-	private Localization _localization;
+	private final Localization _localization;
 
 }
