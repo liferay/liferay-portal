@@ -18,7 +18,7 @@ import com.liferay.fragment.processor.FragmentEntryProcessorContext;
 import com.liferay.fragment.processor.FragmentEntryProcessorRegistry;
 import com.liferay.fragment.processor.FragmentEntryValidator;
 import com.liferay.fragment.processor.util.FragmentEntryHtmlParserUtil;
-import com.liferay.fragment.renderer.FragmentPortletRenderer;
+import com.liferay.fragment.renderer.util.FragmentPortletRendererUtil;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceComparator;
@@ -616,7 +616,7 @@ public class FragmentEntryProcessorRegistryImpl
 
 		String encodedPortletId = PortletIdCodec.encode(portletId, instanceId);
 
-		String html = _fragmentPortletRenderer.renderPortlet(
+		String html = FragmentPortletRendererUtil.renderPortlet(
 			fragmentEntryLink, httpServletRequest,
 			fragmentEntryProcessorContext.getHttpServletResponse(), portletId,
 			instanceId,
@@ -687,9 +687,6 @@ public class FragmentEntryProcessorRegistryImpl
 		_fragmentEntryAutocompleteContributors;
 	private ServiceTrackerList<FragmentEntryProcessor> _fragmentEntryProcessors;
 	private ServiceTrackerList<FragmentEntryValidator> _fragmentEntryValidators;
-
-	@Reference
-	private FragmentPortletRenderer _fragmentPortletRenderer;
 
 	@Reference
 	private JSONFactory _jsonFactory;

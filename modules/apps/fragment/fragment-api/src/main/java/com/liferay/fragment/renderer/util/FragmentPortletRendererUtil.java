@@ -3,11 +3,10 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.fragment.internal.renderer;
+package com.liferay.fragment.renderer.util;
 
 import com.liferay.fragment.exception.FragmentEntryContentException;
 import com.liferay.fragment.model.FragmentEntryLink;
-import com.liferay.fragment.renderer.FragmentPortletRenderer;
 import com.liferay.petra.io.unsync.UnsyncStringWriter;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -24,16 +23,12 @@ import com.liferay.taglib.portletext.RuntimeTag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Pavel Savinov
  */
-@Component(service = FragmentPortletRenderer.class)
-public class FragmentPortletRendererImpl implements FragmentPortletRenderer {
+public class FragmentPortletRendererUtil {
 
-	@Override
-	public String renderPortlet(
+	public static String renderPortlet(
 			FragmentEntryLink fragmentEntryLink,
 			HttpServletRequest httpServletRequest,
 			HttpServletResponse httpServletResponse, String portletName,
@@ -60,7 +55,7 @@ public class FragmentPortletRendererImpl implements FragmentPortletRenderer {
 		return unsyncStringWriter.toString();
 	}
 
-	private boolean _isInheritedFromMaster(
+	private static boolean _isInheritedFromMaster(
 		FragmentEntryLink fragmentEntryLink,
 		HttpServletRequest httpServletRequest) {
 
@@ -98,6 +93,6 @@ public class FragmentPortletRendererImpl implements FragmentPortletRenderer {
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
-		FragmentPortletRendererImpl.class);
+		FragmentPortletRendererUtil.class);
 
 }

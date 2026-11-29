@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.fragment.internal.renderer.test;
+package com.liferay.fragment.renderer.util.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.fragment.model.FragmentEntryLink;
-import com.liferay.fragment.renderer.FragmentPortletRenderer;
+import com.liferay.fragment.renderer.util.FragmentPortletRendererUtil;
 import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.journal.constants.JournalContentPortletKeys;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
@@ -54,7 +54,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
  * @author Anupam Shrivastava
  */
 @RunWith(Arquillian.class)
-public class FragmentPortletRendererTest {
+public class FragmentPortletRendererUtilTest {
 
 	@ClassRule
 	@Rule
@@ -149,11 +149,10 @@ public class FragmentPortletRendererTest {
 			"ORIGINAL_HTTP_SERVLET_REQUEST", mockHttpServletRequest);
 
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
-				"com.liferay.fragment.internal.renderer." +
-					"FragmentPortletRendererImpl",
+				FragmentPortletRendererUtil.class.getName(),
 				LoggerTestUtil.WARN)) {
 
-			_fragmentPortletRenderer.renderPortlet(
+			FragmentPortletRendererUtil.renderPortlet(
 				fragmentEntryLink, mockHttpServletRequest,
 				new MockHttpServletResponse(),
 				editableValuesJSONObject.getString("portletId"),
@@ -195,9 +194,6 @@ public class FragmentPortletRendererTest {
 
 	@Inject
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
-
-	@Inject
-	private FragmentPortletRenderer _fragmentPortletRenderer;
 
 	private Group _group;
 

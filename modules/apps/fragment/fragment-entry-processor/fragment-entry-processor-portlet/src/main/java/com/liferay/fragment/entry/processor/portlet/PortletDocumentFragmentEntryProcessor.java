@@ -9,7 +9,7 @@ import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.processor.DocumentFragmentEntryProcessor;
 import com.liferay.fragment.processor.FragmentEntryProcessorContext;
 import com.liferay.fragment.processor.PortletRegistry;
-import com.liferay.fragment.renderer.FragmentPortletRenderer;
+import com.liferay.fragment.renderer.util.FragmentPortletRendererUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -110,7 +110,7 @@ public class PortletDocumentFragmentEntryProcessor
 			String defaultPreferences = portlet.getDefaultPreferences();
 
 			if (fragmentEntryProcessorContext.isPreviewMode()) {
-				portletHTML = _fragmentPortletRenderer.renderPortlet(
+				portletHTML = FragmentPortletRendererUtil.renderPortlet(
 					fragmentEntryLink,
 					fragmentEntryProcessorContext.getHttpServletRequest(),
 					fragmentEntryProcessorContext.getHttpServletResponse(),
@@ -136,7 +136,7 @@ public class PortletDocumentFragmentEntryProcessor
 						stagingAdvicesThreadLocalEnabled);
 				}
 
-				portletHTML = _fragmentPortletRenderer.renderPortlet(
+				portletHTML = FragmentPortletRendererUtil.renderPortlet(
 					fragmentEntryLink,
 					fragmentEntryProcessorContext.getHttpServletRequest(),
 					fragmentEntryProcessorContext.getHttpServletResponse(),
@@ -308,9 +308,6 @@ public class PortletDocumentFragmentEntryProcessor
 	private static final String _MARKER_PREFIX = StringUtil.randomString(16);
 
 	private static final AtomicLong _counter = new AtomicLong();
-
-	@Reference
-	private FragmentPortletRenderer _fragmentPortletRenderer;
 
 	@Reference
 	private PortletLocalService _portletLocalService;
