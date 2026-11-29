@@ -6257,7 +6257,7 @@ public class JournalArticleLocalServiceImpl
 
 				script = _getScript(ddmStructure.getStructureId());
 
-				cacheable = _isCacheable();
+				cacheable = false;
 			}
 
 			content = _journalTransformer.transform(
@@ -7860,10 +7860,6 @@ public class JournalArticleLocalServiceImpl
 		return folderName;
 	}
 
-	private String _getLanguage() {
-		return TemplateConstants.LANG_TYPE_FTL;
-	}
-
 	private Map<Locale, String> _getLocalizedBodyMap(
 		String emailType,
 		JournalGroupServiceConfiguration journalGroupServiceConfiguration) {
@@ -8091,7 +8087,7 @@ public class JournalArticleLocalServiceImpl
 
 		Map<String, TemplateVariableGroup> templateVariableGroups =
 			templateHandler.getTemplateVariableGroups(
-				ddmStructureId, _getLanguage(),
+				ddmStructureId, TemplateConstants.LANG_TYPE_FTL,
 				LocaleUtil.getMostRelevantLocale());
 
 		TemplateVariableGroup templateVariableGroup =
@@ -8119,8 +8115,8 @@ public class JournalArticleLocalServiceImpl
 				continue;
 			}
 
-			String code =
-				templateVariableDefinition.generateCode(_getLanguage())[0];
+			String code = templateVariableDefinition.generateCode(
+				TemplateConstants.LANG_TYPE_FTL)[0];
 
 			sb.append("<dt class=\"text-capitalize\">");
 			sb.append(HtmlUtil.escape(templateVariableDefinition.getLabel()));
@@ -8224,10 +8220,6 @@ public class JournalArticleLocalServiceImpl
 				return false;
 			},
 			urlTitle);
-	}
-
-	private boolean _isCacheable() {
-		return false;
 	}
 
 	private boolean _isEmpty(
