@@ -5,6 +5,7 @@
 
 package com.liferay.portal.osgi.debug.upgrade.internal.osgi.commands;
 
+import com.liferay.osgi.util.osgi.commands.OSGiCommands;
 import com.liferay.portal.kernel.upgrade.ReleaseManager;
 import com.liferay.portal.osgi.debug.upgrade.internal.PendingUpgradeUtil;
 
@@ -16,9 +17,9 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(
 	property = {"osgi.command.function=pending", "osgi.command.scope=upgrade"},
-	service = PendingUpgradeOSGiCommands.class
+	service = OSGiCommands.class
 )
-public class PendingUpgradeOSGiCommands {
+public class UpgradeOSGiCommands implements OSGiCommands {
 
 	public void pending() {
 		System.out.println(PendingUpgradeUtil.scan(_releaseManager));
