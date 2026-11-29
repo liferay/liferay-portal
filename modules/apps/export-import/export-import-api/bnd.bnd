@@ -9,7 +9,6 @@ Export-Package:\
 	com.liferay.exportimport.controller,\
 	com.liferay.exportimport.data.handler.base,\
 	com.liferay.exportimport.lar,\
-	com.liferay.exportimport.portlet.data.handler.helper,\
 	com.liferay.exportimport.portlet.data.handler.provider,\
 	com.liferay.exportimport.portlet.data.handler.util,\
 	com.liferay.exportimport.portlet.element.handler,\
