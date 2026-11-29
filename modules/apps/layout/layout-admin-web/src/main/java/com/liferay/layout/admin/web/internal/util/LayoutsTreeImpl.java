@@ -14,7 +14,7 @@ import com.liferay.layout.admin.web.internal.helper.LayoutActionsHelper;
 import com.liferay.layout.security.permission.resource.LayoutContentModelResourcePermission;
 import com.liferay.layout.set.prototype.helper.LayoutSetPrototypeHelper;
 import com.liferay.layout.util.LayoutsTree;
-import com.liferay.layout.util.template.LayoutConverterRegistry;
+import com.liferay.layout.util.template.LayoutConverter;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -95,7 +95,7 @@ public class LayoutsTreeImpl implements LayoutsTree {
 			":Pagination");
 
 		LayoutActionsHelper layoutActionsHelper = new LayoutActionsHelper(
-			_layoutConverterRegistry, _portletRegistry, themeDisplay,
+			_layoutConverter, _portletRegistry, themeDisplay,
 			_translationPermission);
 
 		String paginationJSON = SessionClicks.get(
@@ -580,7 +580,7 @@ public class LayoutsTreeImpl implements LayoutsTree {
 		_layoutContentModelResourcePermission;
 
 	@Reference
-	private LayoutConverterRegistry _layoutConverterRegistry;
+	private LayoutConverter _layoutConverter;
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;

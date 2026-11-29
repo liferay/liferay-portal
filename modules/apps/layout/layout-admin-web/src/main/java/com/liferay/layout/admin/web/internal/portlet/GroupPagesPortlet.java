@@ -30,7 +30,7 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.seo.provider.LayoutSetSEORobotsProvider;
 import com.liferay.layout.set.prototype.helper.LayoutSetPrototypeHelper;
-import com.liferay.layout.util.template.LayoutConverterRegistry;
+import com.liferay.layout.util.template.LayoutConverter;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -219,8 +219,8 @@ public class GroupPagesPortlet extends MVCPortlet {
 
 				LayoutActionsHelper layoutActionsHelper =
 					new LayoutActionsHelper(
-						_layoutConverterRegistry, _portletRegistry,
-						themeDisplay, _translationPermission);
+						_layoutConverter, _portletRegistry, themeDisplay,
+						_translationPermission);
 
 				LayoutsAdminDisplayContext layoutsAdminDisplayContext =
 					new LayoutsAdminDisplayContext(
@@ -326,7 +326,7 @@ public class GroupPagesPortlet extends MVCPortlet {
 	private LaunchSetPermission _launchSetPermission;
 
 	@Reference
-	private LayoutConverterRegistry _layoutConverterRegistry;
+	private LayoutConverter _layoutConverter;
 
 	@Reference
 	private LayoutPageTemplateEntryLocalService

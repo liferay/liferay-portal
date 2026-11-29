@@ -17,7 +17,7 @@ import com.liferay.layout.admin.web.internal.handler.LayoutExceptionRequestHandl
 import com.liferay.layout.admin.web.internal.helper.LayoutActionsHelper;
 import com.liferay.layout.seo.provider.LayoutSetSEORobotsProvider;
 import com.liferay.layout.set.prototype.helper.LayoutSetPrototypeHelper;
-import com.liferay.layout.util.template.LayoutConverterRegistry;
+import com.liferay.layout.util.template.LayoutConverter;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -90,7 +90,7 @@ public class MoveLayoutMVCActionCommand extends BaseAddLayoutMVCActionCommand {
 			}
 
 			LayoutActionsHelper layoutActionsHelper = new LayoutActionsHelper(
-				_layoutConverterRegistry, _portletRegistry, themeDisplay,
+				_layoutConverter, _portletRegistry, themeDisplay,
 				_translationPermission);
 
 			LiferayPortletRequest liferayPortletRequest =
@@ -147,7 +147,7 @@ public class MoveLayoutMVCActionCommand extends BaseAddLayoutMVCActionCommand {
 	private LaunchSetPermission _launchSetPermission;
 
 	@Reference
-	private LayoutConverterRegistry _layoutConverterRegistry;
+	private LayoutConverter _layoutConverter;
 
 	@Reference
 	private LayoutService _layoutService;

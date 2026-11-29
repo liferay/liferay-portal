@@ -44,7 +44,7 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(
 	configurationPid = "com.liferay.layout.internal.configuration.LayoutConverterConfiguration",
-	property = "layout.template.id=default", service = LayoutConverter.class
+	service = LayoutConverter.class
 )
 public class DefaultLayoutConverter implements LayoutConverter {
 

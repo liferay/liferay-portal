@@ -14,7 +14,6 @@ import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructureItemUtil;
 import com.liferay.layout.util.template.LayoutConversionResult;
 import com.liferay.layout.util.template.LayoutConverter;
-import com.liferay.layout.util.template.LayoutConverterRegistry;
 import com.liferay.layout.util.template.LayoutData;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -22,7 +21,6 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
-import com.liferay.portal.kernel.model.LayoutTypePortlet;
 import com.liferay.portal.kernel.model.LayoutTypePortletConstants;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.User;
@@ -667,12 +665,8 @@ public class LayoutConverterTest {
 
 		layout = _layoutLocalService.fetchLayout(layout.getPlid());
 
-		LayoutConverter layoutConverter =
-			_layoutConverterRegistry.getLayoutConverter(
-				_getLayoutTemplateId(layout));
-
-		LayoutConversionResult layoutConversionResult = layoutConverter.convert(
-			layout, LocaleUtil.getSiteDefault());
+		LayoutConversionResult layoutConversionResult =
+			_layoutConverter.convert(layout, LocaleUtil.getSiteDefault());
 
 		String[] conversionWarningMessages =
 			layoutConversionResult.getConversionWarningMessages();
@@ -708,12 +702,8 @@ public class LayoutConverterTest {
 				"custom-template-id"
 			).buildString());
 
-		LayoutConverter layoutConverter =
-			_layoutConverterRegistry.getLayoutConverter(
-				_getLayoutTemplateId(layout));
-
-		LayoutConversionResult layoutConversionResult = layoutConverter.convert(
-			layout, LocaleUtil.getSiteDefault());
+		LayoutConversionResult layoutConversionResult =
+			_layoutConverter.convert(layout, LocaleUtil.getSiteDefault());
 
 		String[] conversionWarningMessages =
 			layoutConversionResult.getConversionWarningMessages();
@@ -734,11 +724,7 @@ public class LayoutConverterTest {
 		Layout layout = LayoutTestUtil.addTypePortletLayout(
 			_group.getGroupId());
 
-		LayoutConverter layoutConverter =
-			_layoutConverterRegistry.getLayoutConverter(
-				_getLayoutTemplateId(layout));
-
-		Assert.assertTrue(layoutConverter.isConvertible(layout));
+		Assert.assertTrue(_layoutConverter.isConvertible(layout));
 	}
 
 	@Test
@@ -749,11 +735,7 @@ public class LayoutConverterTest {
 				LayoutConstants.CUSTOMIZABLE_LAYOUT, Boolean.TRUE.toString()
 			).buildString());
 
-		LayoutConverter layoutConverter =
-			_layoutConverterRegistry.getLayoutConverter(
-				_getLayoutTemplateId(layout));
-
-		Assert.assertTrue(layoutConverter.isConvertible(layout));
+		Assert.assertTrue(_layoutConverter.isConvertible(layout));
 	}
 
 	@Test
@@ -767,11 +749,7 @@ public class LayoutConverterTest {
 				StringUtil.randomString()
 			).buildString());
 
-		LayoutConverter layoutConverter =
-			_layoutConverterRegistry.getLayoutConverter(
-				_getLayoutTemplateId(layout));
-
-		Assert.assertTrue(layoutConverter.isConvertible(layout));
+		Assert.assertTrue(_layoutConverter.isConvertible(layout));
 	}
 
 	private LayoutStructure _convertToReadableItemIds(
@@ -840,13 +818,6 @@ public class LayoutConverterTest {
 					layoutStructure.getMainLayoutStructureItem())));
 
 		return newLayoutStructure;
-	}
-
-	private String _getLayoutTemplateId(Layout layout) {
-		LayoutTypePortlet layoutTypePortlet =
-			(LayoutTypePortlet)layout.getLayoutType();
-
-		return layoutTypePortlet.getLayoutTemplateId();
 	}
 
 	private String _getReadableItemId(
@@ -990,12 +961,8 @@ public class LayoutConverterTest {
 			encodedPortletIdsMaps.add(encodedPortletIdsMap);
 		}
 
-		LayoutConverter layoutConverter =
-			_layoutConverterRegistry.getLayoutConverter(
-				_getLayoutTemplateId(layout));
-
-		LayoutConversionResult layoutConversionResult = layoutConverter.convert(
-			layout, LocaleUtil.getSiteDefault());
+		LayoutConversionResult layoutConversionResult =
+			_layoutConverter.convert(layout, LocaleUtil.getSiteDefault());
 
 		LayoutData layoutData = layoutConversionResult.getLayoutData();
 
@@ -1087,12 +1054,8 @@ public class LayoutConverterTest {
 				LayoutTypePortletConstants.LAYOUT_TEMPLATE_ID, layoutTemplateId
 			).buildString());
 
-		LayoutConverter layoutConverter =
-			_layoutConverterRegistry.getLayoutConverter(
-				_getLayoutTemplateId(layout));
-
-		LayoutConversionResult layoutConversionResult = layoutConverter.convert(
-			layout, LocaleUtil.getSiteDefault());
+		LayoutConversionResult layoutConversionResult =
+			_layoutConverter.convert(layout, LocaleUtil.getSiteDefault());
 
 		LayoutData layoutData = layoutConversionResult.getLayoutData();
 
@@ -1266,7 +1229,7 @@ public class LayoutConverterTest {
 	private Group _group;
 
 	@Inject
-	private LayoutConverterRegistry _layoutConverterRegistry;
+	private LayoutConverter _layoutConverter;
 
 	@Inject
 	private LayoutLocalService _layoutLocalService;

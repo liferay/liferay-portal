@@ -16,7 +16,7 @@ import com.liferay.layout.admin.web.internal.display.context.MillerColumnsDispla
 import com.liferay.layout.admin.web.internal.helper.LayoutActionsHelper;
 import com.liferay.layout.seo.provider.LayoutSetSEORobotsProvider;
 import com.liferay.layout.set.prototype.helper.LayoutSetPrototypeHelper;
-import com.liferay.layout.util.template.LayoutConverterRegistry;
+import com.liferay.layout.util.template.LayoutConverter;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
@@ -57,7 +57,7 @@ public class GetLayoutChildrenMVCActionCommand extends BaseMVCActionCommand {
 			WebKeys.THEME_DISPLAY);
 
 		LayoutActionsHelper layoutActionsHelper = new LayoutActionsHelper(
-			_layoutConverterRegistry, _portletRegistry, themeDisplay,
+			_layoutConverter, _portletRegistry, themeDisplay,
 			_translationPermission);
 
 		LayoutsAdminDisplayContext layoutsAdminDisplayContext =
@@ -101,7 +101,7 @@ public class GetLayoutChildrenMVCActionCommand extends BaseMVCActionCommand {
 	private LaunchSetPermission _launchSetPermission;
 
 	@Reference
-	private LayoutConverterRegistry _layoutConverterRegistry;
+	private LayoutConverter _layoutConverter;
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;

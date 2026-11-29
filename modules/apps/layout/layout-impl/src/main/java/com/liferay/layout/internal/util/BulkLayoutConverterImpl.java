@@ -12,7 +12,6 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocal
 import com.liferay.layout.util.BulkLayoutConverter;
 import com.liferay.layout.util.template.LayoutConversionResult;
 import com.liferay.layout.util.template.LayoutConverter;
-import com.liferay.layout.util.template.LayoutConverterRegistry;
 import com.liferay.layout.util.template.LayoutData;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -117,9 +116,18 @@ public class BulkLayoutConverterImpl implements BulkLayoutConverter {
 				"Layout with PLID " + layout.getPlid() + " is not convertible");
 		}
 
-		LayoutConverter layoutConverter = _getLayoutConversionResult(layout);
+		UnicodeProperties typeSettingsUnicodeProperties =
+			layout.getTypeSettingsProperties();
 
-		if (!layoutConverter.isConvertible(layout)) {
+		if (Validator.isNull(
+				typeSettingsUnicodeProperties.getProperty(
+					LayoutTypePortletConstants.LAYOUT_TEMPLATE_ID))) {
+
+			throw new LayoutConvertException(
+				"Layout template ID cannot be null");
+		}
+
+		if (!_layoutConverter.isConvertible(layout)) {
 			throw new LayoutConvertException(
 				"Layout with PLID " + layout.getPlid() + " is not convertible");
 		}
@@ -146,7 +154,7 @@ public class BulkLayoutConverterImpl implements BulkLayoutConverter {
 				layout, serviceContext);
 
 			LayoutConversionResult layoutConversionResult =
-				layoutConverter.convert(draftLayout, locale);
+				_layoutConverter.convert(draftLayout, locale);
 
 			_addOrUpdateLayoutPageTemplateStructure(
 				draftLayout, layoutConversionResult.getLayoutData(),
@@ -197,16 +205,10 @@ public class BulkLayoutConverterImpl implements BulkLayoutConverter {
 						typeSettingsUnicodeProperties.getProperty(
 							LayoutTypePortletConstants.LAYOUT_TEMPLATE_ID);
 
-					if (layoutTemplateId != null) {
-						LayoutConverter layoutConverter =
-							_layoutConverterRegistry.getLayoutConverter(
-								layoutTemplateId);
+					if ((layoutTemplateId != null) &&
+						_layoutConverter.isConvertible(layout)) {
 
-						if ((layoutConverter != null) &&
-							layoutConverter.isConvertible(layout)) {
-
-							convertibleLayoutPlids.add(layout.getPlid());
-						}
+						convertibleLayoutPlids.add(layout.getPlid());
 					}
 				});
 		}
@@ -307,23 +309,6 @@ public class BulkLayoutConverterImpl implements BulkLayoutConverter {
 		return defaultPortletDecorator.getPortletDecoratorId();
 	}
 
-	private LayoutConverter _getLayoutConversionResult(Layout layout)
-		throws Exception {
-
-		UnicodeProperties typeSettingsUnicodeProperties =
-			layout.getTypeSettingsProperties();
-
-		String layoutTemplateId = typeSettingsUnicodeProperties.getProperty(
-			LayoutTypePortletConstants.LAYOUT_TEMPLATE_ID);
-
-		if (Validator.isNull(layoutTemplateId)) {
-			throw new LayoutConvertException(
-				"Layout template ID cannot be null");
-		}
-
-		return _layoutConverterRegistry.getLayoutConverter(layoutTemplateId);
-	}
-
 	private Layout _getOrCreateDraftLayout(
 			Layout layout, ServiceContext serviceContext)
 		throws Exception {
@@ -414,7 +399,7 @@ public class BulkLayoutConverterImpl implements BulkLayoutConverter {
 	private ClassNameLocalService _classNameLocalService;
 
 	@Reference
-	private LayoutConverterRegistry _layoutConverterRegistry;
+	private LayoutConverter _layoutConverter;
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;

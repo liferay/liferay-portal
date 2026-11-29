@@ -9,7 +9,6 @@ import com.liferay.exportimport.kernel.staging.StagingUtil;
 import com.liferay.fragment.processor.PortletRegistry;
 import com.liferay.layout.admin.web.internal.util.OrphanPortletsUtil;
 import com.liferay.layout.util.template.LayoutConverter;
-import com.liferay.layout.util.template.LayoutConverterRegistry;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
@@ -41,11 +40,11 @@ import java.util.Set;
 public class LayoutActionsHelper {
 
 	public LayoutActionsHelper(
-		LayoutConverterRegistry layoutConverterRegistry,
-		PortletRegistry portletRegistry, ThemeDisplay themeDisplay,
+		LayoutConverter layoutConverter, PortletRegistry portletRegistry,
+		ThemeDisplay themeDisplay,
 		TranslationPermission translationPermission) {
 
-		_layoutConverterRegistry = layoutConverterRegistry;
+		_layoutConverter = layoutConverter;
 		_portletRegistry = portletRegistry;
 		_themeDisplay = themeDisplay;
 		_translationPermission = translationPermission;
@@ -97,19 +96,7 @@ public class LayoutActionsHelper {
 			return false;
 		}
 
-		LayoutTypePortlet layoutTypePortlet = (LayoutTypePortlet)layoutType;
-
-		LayoutConverter layoutConverter =
-			_layoutConverterRegistry.getLayoutConverter(
-				layoutTypePortlet.getLayoutTemplateId());
-
-		if ((layoutConverter == null) ||
-			!layoutConverter.isConvertible(layout)) {
-
-			return false;
-		}
-
-		return true;
+		return _layoutConverter.isConvertible(layout);
 	}
 
 	public boolean isShowCopyLayoutAction(Layout layout, Group selGroup)
@@ -322,7 +309,7 @@ public class LayoutActionsHelper {
 	private static final Log _log = LogFactoryUtil.getLog(
 		LayoutActionsHelper.class);
 
-	private final LayoutConverterRegistry _layoutConverterRegistry;
+	private final LayoutConverter _layoutConverter;
 	private final PortletRegistry _portletRegistry;
 	private final ThemeDisplay _themeDisplay;
 	private final TranslationPermission _translationPermission;
