@@ -5,6 +5,7 @@
 
 package com.liferay.frontend.data.set.internal.view.cards;
 
+import com.liferay.frontend.data.set.view.cards.FDSCardSchema;
 import com.liferay.frontend.data.set.view.cards.FDSCardSchemaBuilder;
 import com.liferay.frontend.data.set.view.cards.FDSCardSchemaBuilderFactory;
 
@@ -19,7 +20,7 @@ public class FDSCardSchemaBuilderFactoryImpl
 
 	@Override
 	public FDSCardSchemaBuilder create() {
-		return new FDSCardSchemaBuilderImpl();
+		return new FDSCardSchema.Builder();
 	}
 
 }
