@@ -177,9 +177,11 @@ public class DBCopyTablesProcessTest {
 				"charColumn VARCHAR(75), longColumn VARCHAR(700), testColumn " +
 					"VARCHAR(75), textColumn VARCHAR(75))");
 
+		String longIndexName = "IX_" + RandomTestUtil.randomString(61);
+
 		_sourceDB.runSQL(
 			new String[] {
-				"create index IX_" + RandomTestUtil.randomString(61) +
+				"create index " + longIndexName +
 					" on TestTable (textColumn, charColumn)",
 				"create index IX_TEST1 on TestTable (id, testColumn)",
 				"create index IX_TEST2 on TestTable (longColumn)",
@@ -201,6 +203,17 @@ public class DBCopyTablesProcessTest {
 			"CREATE UNIQUE INDEX ix_test4 ON testtable USING btree " +
 				"(testcolumn, id)",
 			"CREATE UNIQUE INDEX testtable_pkey ON testtable USING btree (id)");
+		List<String> expectedCustomIndexInfos = ListUtil.fromArray(
+			StringBundler.concat(
+				"custom index testtable.",
+				StringUtil.toLowerCase(longIndexName),
+				": was renamed to ix_906fecd9"),
+			"custom index testtable.ix_test2: was created as btree on " +
+				"(left(\"longcolumn\", 676))",
+			"custom index testtable.ix_test3: was not migrated because",
+			"custom index testtable.ix_test5: was not migrated because " +
+				"nonunique index ix_test5 already exists on the same columns",
+			"custom index testtable.testtable: was renamed to ix_e1d669e2");
 		List<String> expectedMessages = ListUtil.fromArray(
 			"created index ix_test2 on table testtable in the default schema " +
 				"as a btree index on (left(\"longcolumn\", 676))",
@@ -219,12 +232,19 @@ public class DBCopyTablesProcessTest {
 				_sourceDB.runSQL(
 					"create index IX_TEST6 on TestTable ((upper(testColumn)))");
 
+				expectedCustomIndexInfos.add(
+					"custom index testtable.ix_test6: was not migrated " +
+						"because one of its columns is an expression");
 				expectedMessages.add(
 					"unable to create index ix_test6 on table testtable in " +
 						"the default schema because one of its columns is an " +
 							"expression");
 			}
 
+			expectedCustomIndexInfos.add(
+				"custom index testtable.ix_test7: source fulltext, was " +
+					"created as btree on (\"charcolumn\", " +
+						"left(\"longcolumn\", 676))");
 			expectedIndexDefinitions.add(
 				"CREATE INDEX ix_test7 ON testtable USING btree (charcolumn, " +
 					"\"left\"((longcolumn)::text, 676))");
@@ -241,6 +261,12 @@ public class DBCopyTablesProcessTest {
 						"indextype is ctxsys.context"
 				});
 
+			expectedCustomIndexInfos.add(
+				"custom index testtable.ix_test6: was not migrated because " +
+					"one of its columns is an expression");
+			expectedCustomIndexInfos.add(
+				"custom index testtable.ix_test7: source ctxsys.context, was " +
+					"created as btree on (\"textcolumn\")");
 			expectedIndexDefinitions.add(
 				"CREATE INDEX ix_test7 ON testtable USING btree (textcolumn)");
 			expectedMessages.add(
@@ -256,6 +282,9 @@ public class DBCopyTablesProcessTest {
 				"create unique index IX_TEST7 on TestTable (textColumn) " +
 					"where textColumn is not null");
 
+			expectedCustomIndexInfos.add(
+				"custom index testtable.ix_test7: source filtered, was " +
+					"created as btree on (\"textcolumn\")");
 			expectedIndexDefinitions.add(
 				"CREATE INDEX ix_test7 ON testtable USING btree (textcolumn)");
 			expectedMessages.add(
@@ -313,6 +342,31 @@ public class DBCopyTablesProcessTest {
 						}
 
 						return StringUtil.toLowerCase(message);
+					})));
+
+		Assert.assertEquals(
+			ListUtil.sort(expectedCustomIndexInfos),
+			ListUtil.sort(
+				TransformUtil.transform(
+					dbCopyTablesProcess.getCustomTableAndColumnInfos(),
+					customTableAndColumnInfo -> {
+						customTableAndColumnInfo = StringUtil.toLowerCase(
+							customTableAndColumnInfo);
+
+						if (!customTableAndColumnInfo.startsWith(
+								"custom index ")) {
+
+							return null;
+						}
+
+						int index = customTableAndColumnInfo.indexOf(
+							" error: ");
+
+						if (index == -1) {
+							return customTableAndColumnInfo;
+						}
+
+						return customTableAndColumnInfo.substring(0, index);
 					})));
 
 		try (Connection connection = _targetDataSource.getConnection();
