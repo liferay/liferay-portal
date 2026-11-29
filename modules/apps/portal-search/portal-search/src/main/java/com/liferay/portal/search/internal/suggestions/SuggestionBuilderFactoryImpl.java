@@ -19,12 +19,12 @@ public class SuggestionBuilderFactoryImpl implements SuggestionBuilderFactory {
 
 	@Override
 	public SuggestionBuilder builder() {
-		return new SuggestionImpl.Builder();
+		return new Suggestion.Builder();
 	}
 
 	@Override
 	public SuggestionBuilder builder(Suggestion suggestion) {
-		return new SuggestionImpl.Builder(suggestion);
+		return new Suggestion.Builder(suggestion);
 	}
 
 }
