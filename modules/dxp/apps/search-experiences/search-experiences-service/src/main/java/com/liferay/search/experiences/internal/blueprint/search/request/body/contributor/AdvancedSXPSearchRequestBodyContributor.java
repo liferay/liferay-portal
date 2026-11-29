@@ -64,9 +64,8 @@ public class AdvancedSXPSearchRequestBodyContributor
 		}
 
 		com.liferay.portal.search.collapse.Collapse.Builder builder =
-			new com.liferay.portal.search.collapse.Collapse.Builder();
-
-		builder.field(collapse.getField());
+			new com.liferay.portal.search.collapse.Collapse.Builder(
+				collapse.getField());
 
 		if (ArrayUtil.isNotEmpty(collapse.getInnerHits())) {
 			for (InnerHit innerHit : collapse.getInnerHits()) {

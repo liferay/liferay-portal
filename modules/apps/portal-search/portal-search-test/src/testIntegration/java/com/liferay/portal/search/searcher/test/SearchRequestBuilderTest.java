@@ -250,7 +250,6 @@ public class SearchRequestBuilderTest {
 			_searchRequestBuilderFactory.builder(
 			).collapse(
 				new Collapse.Builder(
-				).field(
 					"localized_title_en_US_sortable.keyword_lowercase"
 				).build()
 			).companyId(

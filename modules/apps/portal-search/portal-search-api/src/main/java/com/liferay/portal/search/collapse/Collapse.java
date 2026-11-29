@@ -27,6 +27,10 @@ public class Collapse {
 
 	public static class Builder {
 
+		public Builder(String field) {
+			_field = field;
+		}
+
 		public Builder addInnerHit(InnerHit innerHit) {
 			_innerHits.add(innerHit);
 
@@ -37,12 +41,6 @@ public class Collapse {
 			return new Collapse(this);
 		}
 
-		public Builder field(String field) {
-			_field = field;
-
-			return this;
-		}
-
 		public Builder maxConcurrentGroupRequests(
 			Integer maxConcurrentGroupRequests) {
 
@@ -51,7 +49,7 @@ public class Collapse {
 			return this;
 		}
 
-		private String _field;
+		private final String _field;
 		private final List<InnerHit> _innerHits = new ArrayList<>();
 		private Integer _maxConcurrentGroupRequests;
 
