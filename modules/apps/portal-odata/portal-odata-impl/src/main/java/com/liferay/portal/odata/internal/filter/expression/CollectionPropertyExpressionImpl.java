@@ -19,11 +19,11 @@ public class CollectionPropertyExpressionImpl
 	implements CollectionPropertyExpression {
 
 	public CollectionPropertyExpressionImpl(
-		PropertyExpression propertyExpression,
-		LambdaFunctionExpression lambdaFunctionExpression) {
+		LambdaFunctionExpression lambdaFunctionExpression,
+		PropertyExpression propertyExpression) {
 
-		_propertyExpression = propertyExpression;
 		_lambdaFunctionExpression = lambdaFunctionExpression;
+		_propertyExpression = propertyExpression;
 	}
 
 	@Override

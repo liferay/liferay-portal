@@ -59,7 +59,7 @@ public class ExpressionFactoryImpl implements ExpressionFactory {
 		PropertyExpression propertyExpression) {
 
 		return new CollectionPropertyExpressionImpl(
-			propertyExpression, lambdaFunctionExpression);
+			lambdaFunctionExpression, propertyExpression);
 	}
 
 	@Override
