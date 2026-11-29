@@ -20,7 +20,6 @@ import com.liferay.portal.odata.filter.expression.PrimitivePropertyExpression;
 import com.liferay.portal.odata.filter.expression.PropertyExpression;
 import com.liferay.portal.odata.filter.expression.UnaryExpression;
 import com.liferay.portal.odata.filter.expression.factory.ExpressionFactory;
-import com.liferay.portal.odata.internal.filter.expression.LambdaVariableExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.ListExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.LiteralExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.MemberExpressionImpl;
@@ -77,7 +76,7 @@ public class ExpressionFactoryImpl implements ExpressionFactory {
 	public LambdaVariableExpression createLambdaVariableExpression(
 		String variable) {
 
-		return new LambdaVariableExpressionImpl(variable);
+		return new LambdaVariableExpression(variable);
 	}
 
 	@Override
