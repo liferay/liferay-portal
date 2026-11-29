@@ -23,7 +23,6 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.rest.dto.v1_0.SuggestionsContributorConfiguration;
 import com.liferay.portal.search.suggestions.Suggestion;
-import com.liferay.portal.search.suggestions.SuggestionBuilderFactory;
 import com.liferay.portal.search.suggestions.SuggestionsContributorResults;
 import com.liferay.portal.search.suggestions.SuggestionsContributorResultsBuilderFactory;
 
@@ -143,13 +142,10 @@ public abstract class BaseAsahSuggestionsContributor {
 			}
 
 			suggestions.add(
-				suggestionBuilderFactory.builder(
+				new Suggestion.Builder(
+					1.0F, text
 				).attribute(
 					"assetURL", getAssetURL(destinationBaseURL, itemJSONObject)
-				).score(
-					1.0F
-				).text(
-					text
 				).build());
 		}
 
@@ -212,9 +208,6 @@ public abstract class BaseAsahSuggestionsContributor {
 
 	@Reference
 	protected AnalyticsSettingsManager analyticsSettingsManager;
-
-	@Reference
-	protected SuggestionBuilderFactory suggestionBuilderFactory;
 
 	@Reference
 	protected SuggestionsContributorResultsBuilderFactory

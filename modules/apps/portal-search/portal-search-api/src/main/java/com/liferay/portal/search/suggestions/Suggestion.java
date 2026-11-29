@@ -38,15 +38,11 @@ public class Suggestion {
 		return _text;
 	}
 
-	public static class Builder implements SuggestionBuilder {
+	public static class Builder {
 
-		public Builder() {
-		}
-
-		public Builder(Suggestion suggestion) {
-			_attributes = suggestion.getAttributes();
-			_score = suggestion.getScore();
-			_text = suggestion.getText();
+		public Builder(float score, String text) {
+			_score = score;
+			_text = text;
 		}
 
 		public Builder attribute(String name, Object value) {
@@ -59,28 +55,13 @@ public class Suggestion {
 			return this;
 		}
 
-		@Override
 		public Suggestion build() {
 			return new Suggestion(this);
 		}
 
-		@Override
-		public Builder score(float score) {
-			_score = score;
-
-			return this;
-		}
-
-		@Override
-		public Builder text(String text) {
-			_text = text;
-
-			return this;
-		}
-
 		private Map<String, Object> _attributes;
-		private float _score;
-		private String _text;
+		private final float _score;
+		private final String _text;
 
 	}
 

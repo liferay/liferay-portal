@@ -38,8 +38,6 @@ import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.portal.search.spi.suggestions.SuggestionsContributor;
 import com.liferay.portal.search.suggestions.Suggestion;
-import com.liferay.portal.search.suggestions.SuggestionBuilder;
-import com.liferay.portal.search.suggestions.SuggestionBuilderFactory;
 import com.liferay.portal.search.suggestions.SuggestionsContributorResults;
 import com.liferay.portal.search.suggestions.SuggestionsContributorResultsBuilderFactory;
 
@@ -149,6 +147,40 @@ public class SXPBlueprintSuggestionsContributor
 		}
 	}
 
+	private String _getAssetURL(
+			AssetRenderer<?> assetRenderer,
+			AssetRendererFactory<?> assetRendererFactory, Document document,
+			LiferayPortletRequest liferayPortletRequest,
+			LiferayPortletResponse liferayPortletResponse)
+		throws Exception {
+
+		String assetClassName = document.getString(Field.ENTRY_CLASS_NAME);
+		long assetClassPK = document.getLong(Field.ENTRY_CLASS_PK);
+
+		long classNameId = GetterUtil.getLong(
+			document.getValue(Field.CLASS_NAME_ID));
+		long classPK = GetterUtil.getLong(document.getValue(Field.CLASS_PK));
+
+		if ((classNameId > 0) && (classPK > 0)) {
+			ClassName className = _classNameLocalService.getClassName(
+				classNameId);
+
+			AssetRendererFactory<?> classNameAssetRendererFactory =
+				AssetRendererFactoryRegistryUtil.
+					getAssetRendererFactoryByClassName(
+						className.getClassName());
+
+			if (classNameAssetRendererFactory != null) {
+				assetClassName = className.getClassName();
+				assetClassPK = classPK;
+			}
+		}
+
+		return _assetURLViewProvider.getAssetURLView(
+			assetRenderer, assetRendererFactory, assetClassName, assetClassPK,
+			liferayPortletRequest, liferayPortletResponse);
+	}
+
 	private int _getCharacterThreshold(Map<String, Object> attributes) {
 		if (attributes == null) {
 			return _CHARACTER_THRESHOLD;
@@ -236,37 +268,84 @@ public class SXPBlueprintSuggestionsContributor
 		SearchContext searchContext, SearchHit searchHit, String text,
 		boolean useAssetTitle) {
 
-		SuggestionBuilder suggestionBuilder = _suggestionBuilderFactory.builder(
-		).score(
-			searchHit.getScore()
-		).text(
-			text
-		);
-
 		Document document = searchHit.getDocument();
 
+		Suggestion.Builder builder = _getSuggestionBuilder(
+			document, includeAssetSearchSummary, includeAssetURL,
+			liferayPortletRequest, liferayPortletResponse,
+			searchContext.getLocale(), searchHit.getScore(), text,
+			useAssetTitle);
+
 		if (ListUtil.isNotEmpty(fieldNames)) {
-			suggestionBuilder.attribute(
+			builder.attribute(
 				"fields",
 				_getFieldValues(
 					document, fieldNames, searchContext.getLocale()));
 		}
 
+		return builder.build();
+	}
+
+	private Suggestion.Builder _getSuggestionBuilder(
+		Document document, boolean includeAssetSearchSummary,
+		boolean includeAssetURL, LiferayPortletRequest liferayPortletRequest,
+		LiferayPortletResponse liferayPortletResponse, Locale locale,
+		float score, String text, boolean useAssetTitle) {
+
 		if (!includeAssetSearchSummary && !includeAssetURL && !useAssetTitle) {
-			return suggestionBuilder.build();
+			return new Suggestion.Builder(score, text);
 		}
 
+		String assetSearchSummary = null;
+		String assetURL = null;
+
 		try {
-			_setAssetFields(
-				document, includeAssetSearchSummary, includeAssetURL,
-				liferayPortletRequest, liferayPortletResponse,
-				searchContext.getLocale(), suggestionBuilder, useAssetTitle);
+			AssetRendererFactory<?> assetRendererFactory =
+				AssetRendererFactoryRegistryUtil.
+					getAssetRendererFactoryByClassName(
+						document.getString(Field.ENTRY_CLASS_NAME));
+
+			if (assetRendererFactory == null) {
+				return new Suggestion.Builder(score, text);
+			}
+
+			AssetRenderer<?> assetRenderer = _getAssetRenderer(
+				assetRendererFactory, document.getLong(Field.ENTRY_CLASS_PK));
+
+			if (assetRenderer == null) {
+				return new Suggestion.Builder(score, text);
+			}
+
+			if (includeAssetSearchSummary) {
+				assetSearchSummary = assetRenderer.getSummary(
+					liferayPortletRequest, liferayPortletResponse);
+			}
+
+			if (includeAssetURL) {
+				assetURL = _getAssetURL(
+					assetRenderer, assetRendererFactory, document,
+					liferayPortletRequest, liferayPortletResponse);
+			}
+
+			if (useAssetTitle) {
+				text = assetRenderer.getTitle(locale);
+			}
 		}
 		catch (Exception exception) {
 			_log.error(exception);
 		}
 
-		return suggestionBuilder.build();
+		Suggestion.Builder builder = new Suggestion.Builder(score, text);
+
+		if (assetSearchSummary != null) {
+			builder.attribute("assetSearchSummary", assetSearchSummary);
+		}
+
+		if (assetURL != null) {
+			builder.attribute("assetURL", assetURL);
+		}
+
+		return builder;
 	}
 
 	private List<Suggestion> _getSuggestions(
@@ -345,77 +424,6 @@ public class SXPBlueprintSuggestionsContributor
 			fieldName, "${language_id}", LocaleUtil.toLanguageId(locale));
 	}
 
-	private void _setAssetFields(
-			Document document, boolean includeAssetSearchSummary,
-			boolean includeAssetURL,
-			LiferayPortletRequest liferayPortletRequest,
-			LiferayPortletResponse liferayPortletResponse, Locale locale,
-			SuggestionBuilder suggestionBuilder, boolean useAssetTitle)
-		throws Exception {
-
-		String entryClassName = document.getString(Field.ENTRY_CLASS_NAME);
-
-		AssetRendererFactory<?> assetRendererFactory =
-			AssetRendererFactoryRegistryUtil.getAssetRendererFactoryByClassName(
-				entryClassName);
-
-		if (assetRendererFactory == null) {
-			return;
-		}
-
-		long entryClassPK = document.getLong(Field.ENTRY_CLASS_PK);
-
-		AssetRenderer<?> assetRenderer = _getAssetRenderer(
-			assetRendererFactory, entryClassPK);
-
-		if (assetRenderer == null) {
-			return;
-		}
-
-		if (includeAssetSearchSummary) {
-			suggestionBuilder.attribute(
-				"assetSearchSummary",
-				assetRenderer.getSummary(
-					liferayPortletRequest, liferayPortletResponse));
-		}
-
-		if (includeAssetURL) {
-			String assetClassName = entryClassName;
-			long assetClassPK = entryClassPK;
-
-			long classNameId = GetterUtil.getLong(
-				document.getValue(Field.CLASS_NAME_ID));
-			long classPK = GetterUtil.getLong(
-				document.getValue(Field.CLASS_PK));
-
-			if ((classNameId > 0) && (classPK > 0)) {
-				ClassName className = _classNameLocalService.getClassName(
-					classNameId);
-
-				AssetRendererFactory<?> classNameAssetRendererFactory =
-					AssetRendererFactoryRegistryUtil.
-						getAssetRendererFactoryByClassName(
-							className.getClassName());
-
-				if (classNameAssetRendererFactory != null) {
-					assetClassName = className.getClassName();
-					assetClassPK = classPK;
-				}
-			}
-
-			suggestionBuilder.attribute(
-				"assetURL",
-				_assetURLViewProvider.getAssetURLView(
-					assetRenderer, assetRendererFactory, assetClassName,
-					assetClassPK, liferayPortletRequest,
-					liferayPortletResponse));
-		}
-
-		if (useAssetTitle) {
-			suggestionBuilder.text(assetRenderer.getTitle(locale));
-		}
-	}
-
 	private void _setSearchExperiencesSearchContextAttributes(
 		Map<String, Object> attributes, SearchContext sourceSearchContext,
 		SearchContext targetSearchContext) {
@@ -462,9 +470,6 @@ public class SXPBlueprintSuggestionsContributor
 
 	@Reference
 	private Searcher _searcher;
-
-	@Reference
-	private SuggestionBuilderFactory _suggestionBuilderFactory;
 
 	@Reference
 	private SuggestionsContributorResultsBuilderFactory

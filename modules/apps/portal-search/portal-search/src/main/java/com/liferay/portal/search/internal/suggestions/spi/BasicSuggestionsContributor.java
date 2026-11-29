@@ -38,8 +38,6 @@ import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.portal.search.spi.suggestions.SuggestionsContributor;
 import com.liferay.portal.search.suggestions.Suggestion;
-import com.liferay.portal.search.suggestions.SuggestionBuilder;
-import com.liferay.portal.search.suggestions.SuggestionBuilderFactory;
 import com.liferay.portal.search.suggestions.SuggestionsContributorResults;
 import com.liferay.portal.search.suggestions.SuggestionsContributorResultsBuilderFactory;
 
@@ -164,16 +162,8 @@ public class BasicSuggestionsContributor implements SuggestionsContributor {
 
 		String entryClassName = document.getString(Field.ENTRY_CLASS_NAME);
 
-		SuggestionBuilder suggestionBuilder = _suggestionBuilderFactory.builder(
-		).attribute(
-			"fields",
-			HashMapBuilder.<String, Object>put(
-				Field.ENTRY_CLASS_NAME, entryClassName
-			).build()
-		).score(
-			searchHit.getScore()
-		);
-
+		String assetSearchSummary = null;
+		String assetURL = null;
 		String text = null;
 
 		try {
@@ -191,10 +181,8 @@ public class BasicSuggestionsContributor implements SuggestionsContributor {
 				assetRendererFactory.getAssetRenderer(entryClassPK);
 
 			if (assetRenderer != null) {
-				suggestionBuilder.attribute(
-					"assetSearchSummary",
-					assetRenderer.getSummary(
-						liferayPortletRequest, liferayPortletResponse));
+				assetSearchSummary = assetRenderer.getSummary(
+					liferayPortletRequest, liferayPortletResponse);
 
 				String assetClassName = entryClassName;
 				long assetClassPK = entryClassPK;
@@ -219,12 +207,10 @@ public class BasicSuggestionsContributor implements SuggestionsContributor {
 					}
 				}
 
-				suggestionBuilder.attribute(
-					"assetURL",
-					_assetURLViewProvider.getAssetURLView(
-						assetRenderer, assetRendererFactory, assetClassName,
-						assetClassPK, liferayPortletRequest,
-						liferayPortletResponse));
+				assetURL = _assetURLViewProvider.getAssetURLView(
+					assetRenderer, assetRendererFactory, assetClassName,
+					assetClassPK, liferayPortletRequest,
+					liferayPortletResponse);
 
 				text = assetRenderer.getTitle(locale);
 			}
@@ -237,9 +223,24 @@ public class BasicSuggestionsContributor implements SuggestionsContributor {
 			text = _getText(searchHit.getDocument(), locale);
 		}
 
-		return suggestionBuilder.text(
-			text
-		).build();
+		Suggestion.Builder builder = new Suggestion.Builder(
+			searchHit.getScore(), text
+		).attribute(
+			"fields",
+			HashMapBuilder.<String, Object>put(
+				Field.ENTRY_CLASS_NAME, entryClassName
+			).build()
+		);
+
+		if (assetSearchSummary != null) {
+			builder.attribute("assetSearchSummary", assetSearchSummary);
+		}
+
+		if (assetURL != null) {
+			builder.attribute("assetURL", assetURL);
+		}
+
+		return builder.build();
 	}
 
 	private String _getText(Document document, Locale locale) {
@@ -312,9 +313,6 @@ public class BasicSuggestionsContributor implements SuggestionsContributor {
 
 	@Reference
 	private Searcher _searcher;
-
-	@Reference
-	private SuggestionBuilderFactory _suggestionBuilderFactory;
 
 	@Reference
 	private SuggestionsContributorResultsBuilderFactory
