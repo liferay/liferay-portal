@@ -19,7 +19,7 @@ public class RescoreBuilderFactoryImpl implements RescoreBuilderFactory {
 
 	@Override
 	public RescoreBuilder builder(Query query) {
-		return new RescoreBuilderImpl(query);
+		return new RescoreImpl.Builder(query);
 	}
 
 	/**
@@ -29,7 +29,7 @@ public class RescoreBuilderFactoryImpl implements RescoreBuilderFactory {
 	@Deprecated
 	@Override
 	public RescoreBuilder getRescoreBuilder() {
-		return new RescoreBuilderImpl(null);
+		return new RescoreImpl.Builder(null);
 	}
 
 }
