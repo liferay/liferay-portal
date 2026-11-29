@@ -42,7 +42,7 @@ public class SyndModelFactoryImpl implements SyndModelFactory {
 
 	@Override
 	public SyndLink createSyndLink() {
-		return new SyndLinkImpl();
+		return new SyndLink();
 	}
 
 }
