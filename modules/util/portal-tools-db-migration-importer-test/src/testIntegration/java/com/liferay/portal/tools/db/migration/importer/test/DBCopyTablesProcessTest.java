@@ -770,21 +770,36 @@ public class DBCopyTablesProcessTest {
 	public void testRunWithReservedWords() throws Exception {
 		_sourceTableName = _normalizeName("verbose");
 
-		_sourceDB.runSQL("create table verbose (id INTEGER, freeze INTEGER)");
-		_sourceDB.runSQL("insert into verbose (id, freeze) values (1, 2)");
+		try (Connection connection = DataAccess.getConnection()) {
+			DatabaseMetaData databaseMetaData = connection.getMetaData();
+
+			String identifierQuoteString =
+				databaseMetaData.getIdentifierQuoteString();
+
+			_sourceDB.runSQL(
+				StringBundler.concat(
+					"create table verbose (id INTEGER, freeze INTEGER, ",
+					identifierQuoteString, "order", identifierQuoteString,
+					" INTEGER)"));
+			_sourceDB.runSQL(
+				StringBundler.concat(
+					"insert into verbose (id, freeze, ", identifierQuoteString,
+					"order", identifierQuoteString, ") values (1, 2, 3)"));
+		}
 
 		_runDBCopyTablesProcess();
 
 		try (Connection connection = _targetDataSource.getConnection();
 
 			PreparedStatement preparedStatement = connection.prepareStatement(
-				"select \"id\", \"freeze\" from \"verbose\"");
+				"select \"id\", \"freeze\", \"order\" from \"verbose\"");
 
 			ResultSet resultSet = preparedStatement.executeQuery()) {
 
 			Assert.assertTrue(resultSet.next());
 			Assert.assertEquals(2, resultSet.getInt("freeze"));
 			Assert.assertEquals(1, resultSet.getInt("id"));
+			Assert.assertEquals(3, resultSet.getInt("order"));
 			Assert.assertFalse(resultSet.next());
 		}
 	}
