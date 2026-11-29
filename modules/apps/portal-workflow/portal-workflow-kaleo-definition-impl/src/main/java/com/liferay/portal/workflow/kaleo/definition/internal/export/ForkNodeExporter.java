@@ -7,18 +7,12 @@ package com.liferay.portal.workflow.kaleo.definition.internal.export;
 
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.workflow.kaleo.definition.Node;
-import com.liferay.portal.workflow.kaleo.definition.NodeType;
 import com.liferay.portal.workflow.kaleo.definition.export.NodeExporter;
 
 /**
  * @author Michael C. Han
  */
 public class ForkNodeExporter extends BaseNodeExporter implements NodeExporter {
-
-	@Override
-	public NodeType getNodeType() {
-		return NodeType.FORK;
-	}
 
 	@Override
 	protected Element createNodeElement(Element element, String namespace) {

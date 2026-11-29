@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.workflow.kaleo.definition.Node;
-import com.liferay.portal.workflow.kaleo.definition.NodeType;
 import com.liferay.portal.workflow.kaleo.definition.Task;
 import com.liferay.portal.workflow.kaleo.definition.TaskForm;
 import com.liferay.portal.workflow.kaleo.definition.TaskFormReference;
@@ -21,11 +20,6 @@ import java.util.Set;
  * @author Michael C. Han
  */
 public class TaskNodeExporter extends BaseNodeExporter implements NodeExporter {
-
-	@Override
-	public NodeType getNodeType() {
-		return NodeType.TASK;
-	}
 
 	@Override
 	protected Element createNodeElement(Element element, String namespace) {

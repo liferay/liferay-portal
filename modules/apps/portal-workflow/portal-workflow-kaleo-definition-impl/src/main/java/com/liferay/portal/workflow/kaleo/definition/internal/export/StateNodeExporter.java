@@ -7,7 +7,6 @@ package com.liferay.portal.workflow.kaleo.definition.internal.export;
 
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.workflow.kaleo.definition.Node;
-import com.liferay.portal.workflow.kaleo.definition.NodeType;
 import com.liferay.portal.workflow.kaleo.definition.State;
 import com.liferay.portal.workflow.kaleo.definition.export.NodeExporter;
 
@@ -16,11 +15,6 @@ import com.liferay.portal.workflow.kaleo.definition.export.NodeExporter;
  */
 public class StateNodeExporter
 	extends BaseNodeExporter implements NodeExporter {
-
-	@Override
-	public NodeType getNodeType() {
-		return NodeType.STATE;
-	}
 
 	@Override
 	protected Element createNodeElement(Element element, String namespace) {

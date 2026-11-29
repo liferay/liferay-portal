@@ -8,7 +8,6 @@ package com.liferay.portal.workflow.kaleo.definition.internal.export;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.workflow.kaleo.definition.Condition;
 import com.liferay.portal.workflow.kaleo.definition.Node;
-import com.liferay.portal.workflow.kaleo.definition.NodeType;
 import com.liferay.portal.workflow.kaleo.definition.ScriptLanguage;
 import com.liferay.portal.workflow.kaleo.definition.export.NodeExporter;
 
@@ -17,11 +16,6 @@ import com.liferay.portal.workflow.kaleo.definition.export.NodeExporter;
  */
 public class ConditionNodeExporter
 	extends BaseNodeExporter implements NodeExporter {
-
-	@Override
-	public NodeType getNodeType() {
-		return NodeType.CONDITION;
-	}
 
 	@Override
 	protected Element createNodeElement(Element element, String namespace) {
