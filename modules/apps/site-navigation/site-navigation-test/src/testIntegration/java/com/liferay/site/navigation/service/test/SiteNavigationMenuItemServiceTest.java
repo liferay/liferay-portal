@@ -320,11 +320,11 @@ public class SiteNavigationMenuItemServiceTest {
 			_siteNavigationMenuItemService.getSiteNavigationMenuItems(
 				_siteNavigationMenu.getSiteNavigationMenuId());
 
+		Assert.assertTrue(
+			siteNavigationMenuItems.contains(siteNavigationMenuItem));
 		Assert.assertFalse(
 			siteNavigationMenuItems.contains(
 				typeExceptionSiteNavigationMenuItem));
-		Assert.assertTrue(
-			siteNavigationMenuItems.contains(siteNavigationMenuItem));
 
 		serviceRegistration.unregister();
 	}
