@@ -8,7 +8,6 @@ package com.liferay.dynamic.data.mapping.internal.info.item.provider;
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
-import com.liferay.dynamic.data.mapping.info.field.converter.DDMFormFieldInfoFieldConverter;
 import com.liferay.dynamic.data.mapping.info.item.provider.DDMFormValuesInfoFieldValuesProvider;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormFieldOptions;
@@ -18,6 +17,7 @@ import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.storage.constants.FieldConstants;
+import com.liferay.dynamic.data.mapping.util.DDMFormFieldInfoFieldConverterUtil;
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
@@ -103,7 +103,7 @@ public class DDMFormValuesInfoFieldValuesProviderImpl
 
 				infoFieldValues.add(
 					new InfoFieldValue<>(
-						_ddmFormFieldInfoFieldConverter.convert(
+						DDMFormFieldInfoFieldConverterUtil.convert(
 							ddmFormFieldValue.getDDMFormField()),
 						InfoLocalizedValue.builder(
 						).defaultLocale(
@@ -400,9 +400,6 @@ public class DDMFormValuesInfoFieldValuesProviderImpl
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DDMFormValuesInfoFieldValuesProviderImpl.class);
-
-	@Reference
-	private DDMFormFieldInfoFieldConverter _ddmFormFieldInfoFieldConverter;
 
 	@Reference
 	private DLAppService _dlAppService;

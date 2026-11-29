@@ -6,17 +6,14 @@
 package com.liferay.dynamic.data.mapping.internal.info.item.provider;
 
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
-import com.liferay.dynamic.data.mapping.info.field.converter.DDMFormFieldInfoFieldConverter;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
 import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
-import com.liferay.info.field.InfoField;
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.portal.kernel.model.GroupedModel;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -26,7 +23,6 @@ import java.util.Collections;
 import java.util.List;
 
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -43,22 +39,9 @@ public class DDMFormValuesInfoFieldValuesProviderImplTest {
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
 
-	@Before
-	public void setUp() {
-		ReflectionTestUtil.setFieldValue(
-			_ddmFormValuesInfoFieldValuesProviderImpl,
-			"_ddmFormFieldInfoFieldConverter", _ddmFormFieldInfoFieldConverter);
-	}
-
 	@Test
 	public void testGetInfoFieldValues() {
 		DDMFormField ddmFormField = Mockito.mock(DDMFormField.class);
-
-		Mockito.when(
-			_ddmFormFieldInfoFieldConverter.convert(ddmFormField)
-		).thenReturn(
-			Mockito.mock(InfoField.class)
-		);
 
 		Value value = new LocalizedValue(LocaleUtil.US);
 
@@ -120,9 +103,6 @@ public class DDMFormValuesInfoFieldValuesProviderImplTest {
 		return ddmFormValues;
 	}
 
-	private final DDMFormFieldInfoFieldConverter
-		_ddmFormFieldInfoFieldConverter = Mockito.mock(
-			DDMFormFieldInfoFieldConverter.class);
 	private final DDMFormValuesInfoFieldValuesProviderImpl
 		_ddmFormValuesInfoFieldValuesProviderImpl =
 			new DDMFormValuesInfoFieldValuesProviderImpl();

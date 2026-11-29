@@ -3,10 +3,9 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.dynamic.data.mapping.web.internal.info.field.converter;
+package com.liferay.dynamic.data.mapping.util;
 
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
-import com.liferay.dynamic.data.mapping.info.field.converter.DDMFormFieldInfoFieldConverter;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormFieldOptions;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
@@ -33,17 +32,12 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import java.util.List;
 import java.util.Objects;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Alejandro Tardín
  */
-@Component(service = DDMFormFieldInfoFieldConverter.class)
-public class DDMFormFieldInfoFieldConverterImpl
-	implements DDMFormFieldInfoFieldConverter {
+public class DDMFormFieldInfoFieldConverterUtil {
 
-	@Override
-	public InfoField convert(DDMFormField ddmFormField) {
+	public static InfoField convert(DDMFormField ddmFormField) {
 		InfoFieldType infoFieldType = _getInfoFieldType(ddmFormField);
 		LocalizedValue label = ddmFormField.getLabel();
 
@@ -77,7 +71,7 @@ public class DDMFormFieldInfoFieldConverterImpl
 		return finalStep.build();
 	}
 
-	private InfoField.FinalStep _addAttributes(
+	private static InfoField.FinalStep _addAttributes(
 		DDMFormField ddmFormField, InfoField.FinalStep finalStep) {
 
 		if (Objects.equals(
@@ -130,7 +124,7 @@ public class DDMFormFieldInfoFieldConverterImpl
 		return finalStep;
 	}
 
-	private InfoFieldType _getInfoFieldType(DDMFormField ddmFormField) {
+	private static InfoFieldType _getInfoFieldType(DDMFormField ddmFormField) {
 		String ddmFormFieldType = ddmFormField.getType();
 
 		if (Objects.equals(
@@ -192,7 +186,7 @@ public class DDMFormFieldInfoFieldConverterImpl
 		return TextInfoFieldType.INSTANCE;
 	}
 
-	private List<OptionInfoFieldType> _getOptionInfoFieldTypes(
+	private static List<OptionInfoFieldType> _getOptionInfoFieldTypes(
 		DDMFormField ddmFormField) {
 
 		DDMFormFieldOptions ddmFormFieldOptions =
@@ -210,7 +204,7 @@ public class DDMFormFieldInfoFieldConverterImpl
 			});
 	}
 
-	private boolean _isInfoFieldEditable(InfoFieldType infoFieldType) {
+	private static boolean _isInfoFieldEditable(InfoFieldType infoFieldType) {
 		if (Objects.equals(infoFieldType, BooleanInfoFieldType.INSTANCE) ||
 			Objects.equals(infoFieldType, SelectInfoFieldType.INSTANCE) ||
 			Objects.equals(infoFieldType, DateInfoFieldType.INSTANCE) ||

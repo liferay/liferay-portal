@@ -6,11 +6,11 @@
 package com.liferay.dynamic.data.mapping.web.internal.info.item.provider;
 
 import com.liferay.dynamic.data.mapping.exception.NoSuchStructureException;
-import com.liferay.dynamic.data.mapping.info.field.converter.DDMFormFieldInfoFieldConverter;
 import com.liferay.dynamic.data.mapping.info.item.provider.DDMStructureInfoItemFieldSetProvider;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
+import com.liferay.dynamic.data.mapping.util.DDMFormFieldInfoFieldConverterUtil;
 import com.liferay.dynamic.data.mapping.web.internal.info.item.provider.constants.InfoItemConstants;
 import com.liferay.info.field.InfoFieldSet;
 import com.liferay.info.localized.InfoLocalizedValue;
@@ -72,7 +72,7 @@ public class DDMStructureInfoItemFieldSetProviderImpl
 						}
 
 						unsafeConsumer.accept(
-							_ddmFormFieldInfoFieldConverter.convert(
+							DDMFormFieldInfoFieldConverterUtil.convert(
 								ddmFormField));
 					}
 				}
@@ -90,9 +90,6 @@ public class DDMStructureInfoItemFieldSetProviderImpl
 				"Caught unexpected exception", portalException);
 		}
 	}
-
-	@Reference
-	private DDMFormFieldInfoFieldConverter _ddmFormFieldInfoFieldConverter;
 
 	@Reference
 	private DDMStructureLocalService _ddmStructureLocalService;

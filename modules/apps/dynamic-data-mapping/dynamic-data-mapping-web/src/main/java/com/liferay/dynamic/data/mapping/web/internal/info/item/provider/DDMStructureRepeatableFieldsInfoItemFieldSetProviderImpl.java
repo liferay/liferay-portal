@@ -6,12 +6,12 @@
 package com.liferay.dynamic.data.mapping.web.internal.info.item.provider;
 
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
-import com.liferay.dynamic.data.mapping.info.field.converter.DDMFormFieldInfoFieldConverter;
 import com.liferay.dynamic.data.mapping.info.item.provider.DDMStructureRepeatableFieldsInfoItemFieldSetProvider;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
+import com.liferay.dynamic.data.mapping.util.DDMFormFieldInfoFieldConverterUtil;
 import com.liferay.dynamic.data.mapping.web.internal.info.item.provider.constants.InfoItemConstants;
 import com.liferay.info.field.InfoFieldSet;
 import com.liferay.info.field.InfoFieldSetEntry;
@@ -117,14 +117,11 @@ public class DDMStructureRepeatableFieldsInfoItemFieldSetProviderImpl
 					ddmFormField.getType())) {
 
 			return Collections.singletonList(
-				_ddmFormFieldInfoFieldConverter.convert(ddmFormField));
+				DDMFormFieldInfoFieldConverterUtil.convert(ddmFormField));
 		}
 
 		return Collections.emptyList();
 	}
-
-	@Reference
-	private DDMFormFieldInfoFieldConverter _ddmFormFieldInfoFieldConverter;
 
 	@Reference
 	private DDMStructureLocalService _ddmStructureLocalService;
