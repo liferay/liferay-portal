@@ -7,8 +7,10 @@ package com.liferay.portal.search.internal.suggestions;
 
 import com.liferay.portal.search.suggestions.Suggestion;
 import com.liferay.portal.search.suggestions.SuggestionsContributorResults;
+import com.liferay.portal.search.suggestions.SuggestionsContributorResultsBuilder;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -17,15 +19,6 @@ import java.util.Map;
  */
 public class SuggestionsContributorResultsImpl
 	implements SuggestionsContributorResults {
-
-	public SuggestionsContributorResultsImpl(
-		Map<String, Object> attributes, String displayGroupName,
-		List<Suggestion> suggestions) {
-
-		_attributes = attributes;
-		_displayGroupName = displayGroupName;
-		_suggestions = suggestions;
-	}
 
 	@Override
 	public Map<String, Object> getAttributes() {
@@ -48,6 +41,54 @@ public class SuggestionsContributorResultsImpl
 		}
 
 		return _suggestions;
+	}
+
+	protected static class Builder
+		implements SuggestionsContributorResultsBuilder {
+
+		public Builder attribute(String name, Object value) {
+			if (_attributes == null) {
+				_attributes = new HashMap<>();
+			}
+
+			_attributes.put(name, value);
+
+			return this;
+		}
+
+		@Override
+		public SuggestionsContributorResults build() {
+			return new SuggestionsContributorResultsImpl(this);
+		}
+
+		@Override
+		public SuggestionsContributorResultsBuilder displayGroupName(
+			String displayGroupName) {
+
+			_displayGroupName = displayGroupName;
+
+			return this;
+		}
+
+		@Override
+		public SuggestionsContributorResultsBuilder suggestions(
+			List<Suggestion> suggestions) {
+
+			_suggestions = suggestions;
+
+			return this;
+		}
+
+		private Map<String, Object> _attributes;
+		private String _displayGroupName;
+		private List<Suggestion> _suggestions;
+
+	}
+
+	private SuggestionsContributorResultsImpl(Builder builder) {
+		_attributes = builder._attributes;
+		_displayGroupName = builder._displayGroupName;
+		_suggestions = builder._suggestions;
 	}
 
 	private final Map<String, Object> _attributes;

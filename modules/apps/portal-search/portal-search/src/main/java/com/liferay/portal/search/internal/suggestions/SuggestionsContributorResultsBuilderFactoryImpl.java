@@ -19,7 +19,7 @@ public class SuggestionsContributorResultsBuilderFactoryImpl
 
 	@Override
 	public SuggestionsContributorResultsBuilder builder() {
-		return new SuggestionsContributorResultsBuilderImpl();
+		return new SuggestionsContributorResultsImpl.Builder();
 	}
 
 }
