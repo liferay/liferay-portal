@@ -17,18 +17,18 @@ import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.Map;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Alessio Antonio Rendina
  */
-@Component(
-	property = "commerce.inventory.audit.type.key=" + CommerceInventoryConstants.AUDIT_TYPE_INCREASE_QUANTITY,
-	service = CommerceInventoryAuditType.class
-)
 public class IncreaseQuantityCommerceInventoryAuditTypeImpl
 	implements CommerceInventoryAuditType {
+
+	public IncreaseQuantityCommerceInventoryAuditTypeImpl(
+		Language language, UserLocalService userLocalService) {
+
+		_language = language;
+		_userLocalService = userLocalService;
+	}
 
 	@Override
 	public String formatLog(long userId, String context, Locale locale)
@@ -55,10 +55,7 @@ public class IncreaseQuantityCommerceInventoryAuditTypeImpl
 		return CommerceInventoryConstants.AUDIT_TYPE_INCREASE_QUANTITY;
 	}
 
-	@Reference
-	private Language _language;
-
-	@Reference
-	private UserLocalService _userLocalService;
+	private final Language _language;
+	private final UserLocalService _userLocalService;
 
 }

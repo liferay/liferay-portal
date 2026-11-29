@@ -20,18 +20,20 @@ import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.Map;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Luca Pellizzon
  */
-@Component(
-	property = "commerce.inventory.audit.type.key=" + CommerceInventoryConstants.AUDIT_TYPE_RESTOCK_QUANTITY,
-	service = CommerceInventoryAuditType.class
-)
 public class RestockQuantityCommerceInventoryAuditTypeImpl
 	implements CommerceInventoryAuditType {
+
+	public RestockQuantityCommerceInventoryAuditTypeImpl(
+		JSONFactory jsonFactory, Language language,
+		UserLocalService userLocalService) {
+
+		_jsonFactory = jsonFactory;
+		_language = language;
+		_userLocalService = userLocalService;
+	}
 
 	@Override
 	public String formatLog(long userId, String context, Locale locale)
@@ -71,13 +73,8 @@ public class RestockQuantityCommerceInventoryAuditTypeImpl
 		return CommerceInventoryConstants.AUDIT_TYPE_RESTOCK_QUANTITY;
 	}
 
-	@Reference
-	private JSONFactory _jsonFactory;
-
-	@Reference
-	private Language _language;
-
-	@Reference
-	private UserLocalService _userLocalService;
+	private final JSONFactory _jsonFactory;
+	private final Language _language;
+	private final UserLocalService _userLocalService;
 
 }

@@ -18,19 +18,19 @@ import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.Map;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Alessio Antonio Rendina
  * @author Luca Pellizzon
  */
-@Component(
-	property = "commerce.inventory.audit.type.key=" + CommerceInventoryConstants.AUDIT_TYPE_BOOKED_QUANTITY,
-	service = CommerceInventoryAuditType.class
-)
 public class BookedQuantityCommerceInventoryAuditTypeImpl
 	implements CommerceInventoryAuditType {
+
+	public BookedQuantityCommerceInventoryAuditTypeImpl(
+		JSONFactory jsonFactory, Language language) {
+
+		_jsonFactory = jsonFactory;
+		_language = language;
+	}
 
 	@Override
 	public String formatLog(long userId, String context, Locale locale)
@@ -68,10 +68,7 @@ public class BookedQuantityCommerceInventoryAuditTypeImpl
 		return CommerceInventoryConstants.AUDIT_TYPE_BOOKED_QUANTITY;
 	}
 
-	@Reference
-	private JSONFactory _jsonFactory;
-
-	@Reference
-	private Language _language;
+	private final JSONFactory _jsonFactory;
+	private final Language _language;
 
 }

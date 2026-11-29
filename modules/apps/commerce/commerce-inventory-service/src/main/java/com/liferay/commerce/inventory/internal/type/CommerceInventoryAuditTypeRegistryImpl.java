@@ -5,24 +5,24 @@
 
 package com.liferay.commerce.inventory.internal.type;
 
+import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
 import com.liferay.commerce.inventory.type.CommerceInventoryAuditType;
 import com.liferay.commerce.inventory.type.CommerceInventoryAuditTypeRegistry;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
-import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.json.JSONFactory;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alessio Antonio Rendina
@@ -35,11 +35,10 @@ public class CommerceInventoryAuditTypeRegistryImpl
 	public CommerceInventoryAuditType getCommerceInventoryAuditType(
 		String key) {
 
-		ServiceWrapper<CommerceInventoryAuditType>
-			commerceChannelTypeServiceWrapper = _serviceTrackerMap.getService(
-				key);
+		CommerceInventoryAuditType commerceInventoryAuditType =
+			_commerceInventoryAuditTypes.get(key);
 
-		if (commerceChannelTypeServiceWrapper == null) {
+		if (commerceInventoryAuditType == null) {
 			if (_log.isDebugEnabled()) {
 				_log.debug(
 					"No CommerceInventoryAuditType registered with key " + key);
@@ -48,40 +47,74 @@ public class CommerceInventoryAuditTypeRegistryImpl
 			return null;
 		}
 
-		return commerceChannelTypeServiceWrapper.getService();
+		return commerceInventoryAuditType;
 	}
 
 	@Override
 	public List<CommerceInventoryAuditType> getCommerceInventoryAuditTypes() {
-		List<ServiceWrapper<CommerceInventoryAuditType>>
-			commerceInventoryAuditTypeServiceWrappers = ListUtil.fromCollection(
-				_serviceTrackerMap.values());
-
 		return Collections.unmodifiableList(
-			TransformUtil.transform(
-				commerceInventoryAuditTypeServiceWrappers,
-				commerceInventoryAuditTypeServiceWrapper ->
-					commerceInventoryAuditTypeServiceWrapper.getService()));
+			ListUtil.fromCollection(_commerceInventoryAuditTypes.values()));
 	}
 
 	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, CommerceInventoryAuditType.class,
-			"commerce.inventory.audit.type.key",
-			ServiceTrackerCustomizerFactory.
-				<CommerceInventoryAuditType>serviceWrapper(bundleContext));
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerMap.close();
+	protected void activate() {
+		_commerceInventoryAuditTypes =
+			HashMapBuilder.<String, CommerceInventoryAuditType>put(
+				CommerceInventoryConstants.AUDIT_TYPE_BOOKED_QUANTITY,
+				new BookedQuantityCommerceInventoryAuditTypeImpl(
+					_jsonFactory, _language)
+			).put(
+				CommerceInventoryConstants.AUDIT_TYPE_CANCEL_BOOKED_QUANTITY,
+				new CancelBookedQuantityCommerceInventoryAuditTypeImpl(
+					_jsonFactory, _language, _userLocalService)
+			).put(
+				CommerceInventoryConstants.AUDIT_TYPE_CONSUME_QUANTITY,
+				new ConsumeQuantityCommerceInventoryAuditTypeImpl(
+					_jsonFactory, _language, _userLocalService)
+			).put(
+				CommerceInventoryConstants.AUDIT_TYPE_DELETE_BOOKED_QUANTITY,
+				new DeleteBookedQuantityCommerceInventoryAuditTypeImpl(
+					_jsonFactory, _language, _userLocalService)
+			).put(
+				CommerceInventoryConstants.AUDIT_TYPE_INCREASE_QUANTITY,
+				new IncreaseQuantityCommerceInventoryAuditTypeImpl(
+					_language, _userLocalService)
+			).put(
+				CommerceInventoryConstants.AUDIT_TYPE_MOVE_QUANTITY,
+				new MoveQuantityCommerceInventoryAuditTypeImpl(
+					_jsonFactory, _language, _userLocalService)
+			).put(
+				CommerceInventoryConstants.AUDIT_TYPE_RESTOCK_QUANTITY,
+				new RestockQuantityCommerceInventoryAuditTypeImpl(
+					_jsonFactory, _language, _userLocalService)
+			).put(
+				CommerceInventoryConstants.AUDIT_TYPE_RESTORE_QUANTITY,
+				new RestoreQuantityCommerceInventoryAuditTypeImpl(
+					_jsonFactory, _language, _userLocalService)
+			).put(
+				CommerceInventoryConstants.AUDIT_TYPE_UPDATE_BOOKED_QUANTITY,
+				new UpdateBookedQuantityCommerceInventoryAuditTypeImpl(
+					_jsonFactory, _language, _userLocalService)
+			).put(
+				CommerceInventoryConstants.AUDIT_TYPE_UPDATE_WAREHOUSE_ITEM,
+				new UpdateWarehouseItemCommerceInventoryAuditTypeImpl(
+					_jsonFactory, _language, _userLocalService)
+			).build();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CommerceInventoryAuditTypeRegistryImpl.class);
 
-	private ServiceTrackerMap
-		<String, ServiceWrapper<CommerceInventoryAuditType>> _serviceTrackerMap;
+	private Map<String, CommerceInventoryAuditType>
+		_commerceInventoryAuditTypes;
+
+	@Reference
+	private JSONFactory _jsonFactory;
+
+	@Reference
+	private Language _language;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }
