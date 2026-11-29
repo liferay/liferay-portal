@@ -12,7 +12,18 @@ package com.liferay.portal.odata.filter.expression;
  * @author Cristina González
  * @review
  */
-public interface MemberExpression extends Expression {
+public class MemberExpression implements Expression {
+
+	public MemberExpression(Expression expression) {
+		_expression = expression;
+	}
+
+	@Override
+	public <T> T accept(ExpressionVisitor<T> expressionVisitor)
+		throws ExpressionVisitException {
+
+		return expressionVisitor.visitMemberExpression(this);
+	}
 
 	/**
 	 * Returns the expression which forms this {@code MemberExpression}.
@@ -20,9 +31,15 @@ public interface MemberExpression extends Expression {
 	 * @return the expression.
 	 * @review
 	 */
-	public default Expression getExpression() {
-		throw new UnsupportedOperationException(
-			"Unsupported method getExpression");
+	public Expression getExpression() {
+		return _expression;
 	}
+
+	@Override
+	public String toString() {
+		return _expression.toString();
+	}
+
+	private final Expression _expression;
 
 }

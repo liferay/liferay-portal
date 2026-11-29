@@ -21,9 +21,9 @@ import com.liferay.portal.odata.filter.expression.BinaryExpression;
 import com.liferay.portal.odata.filter.expression.ComplexPropertyExpression;
 import com.liferay.portal.odata.filter.expression.ListExpression;
 import com.liferay.portal.odata.filter.expression.LiteralExpression;
+import com.liferay.portal.odata.filter.expression.MemberExpression;
 import com.liferay.portal.odata.filter.expression.MethodExpression;
 import com.liferay.portal.odata.filter.expression.UnaryExpression;
-import com.liferay.portal.odata.internal.filter.expression.MemberExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.PrimitivePropertyExpressionImpl;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
@@ -146,7 +146,7 @@ public class ExpressionVisitorImplTest {
 		throws Exception {
 
 		BinaryExpression binaryExpression = new BinaryExpression(
-			new MemberExpressionImpl(
+			new MemberExpression(
 				new ComplexPropertyExpression(
 					"complexField",
 					new PrimitivePropertyExpressionImpl(
