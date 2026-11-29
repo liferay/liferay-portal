@@ -18,15 +18,9 @@ import com.liferay.portal.search.engine.adapter.cluster.UpdateSettingsClusterReq
 import com.liferay.portal.search.engine.adapter.cluster.UpdateSettingsClusterResponse;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManager;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Dylan Rebelak
  */
-@Component(
-	property = "search.engine.impl=OpenSearch",
-	service = ClusterRequestExecutor.class
-)
 public class OpenSearchClusterRequestExecutor
 	implements ClusterRequestExecutor {
 
