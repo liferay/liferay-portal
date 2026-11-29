@@ -370,4 +370,4 @@ public interface PortletLocalService
 	public void visitPortlets(long companyId, Consumer<Portlet> consumer);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1937540125
+// LIFERAY-SERVICE-BUILDER-HASH:-899864865
