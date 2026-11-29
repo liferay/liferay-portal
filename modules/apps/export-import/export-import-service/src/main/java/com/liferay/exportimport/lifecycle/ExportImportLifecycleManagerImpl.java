@@ -6,7 +6,6 @@
 package com.liferay.exportimport.lifecycle;
 
 import com.liferay.exportimport.kernel.lifecycle.ExportImportLifecycleEvent;
-import com.liferay.exportimport.kernel.lifecycle.ExportImportLifecycleEventFactory;
 import com.liferay.exportimport.kernel.lifecycle.ExportImportLifecycleManager;
 import com.liferay.portal.kernel.messaging.DestinationNames;
 import com.liferay.portal.kernel.messaging.Message;
@@ -29,9 +28,8 @@ public class ExportImportLifecycleManagerImpl
 		int code, int processFlag, String processId,
 		Serializable... arguments) {
 
-		ExportImportLifecycleEvent exportImportLifecycleEvent =
-			_exportImportLifecycleEventFactory.create(
-				code, processFlag, processId, arguments);
+		ExportImportLifecycleEvent exportImportLifecycleEvent = _create(
+			code, processFlag, processId, arguments);
 
 		fireExportImportLifecycleEvent(exportImportLifecycleEvent);
 	}
@@ -51,9 +49,20 @@ public class ExportImportLifecycleManagerImpl
 			message.clone());
 	}
 
-	@Reference
-	private ExportImportLifecycleEventFactory
-		_exportImportLifecycleEventFactory;
+	private ExportImportLifecycleEvent _create(
+		int code, int processFlag, String processId,
+		Serializable... attributes) {
+
+		ExportImportLifecycleEvent exportImportLifecycleEvent =
+			new ExportImportLifecycleEventImpl();
+
+		exportImportLifecycleEvent.setAttributes(attributes);
+		exportImportLifecycleEvent.setCode(code);
+		exportImportLifecycleEvent.setProcessFlag(processFlag);
+		exportImportLifecycleEvent.setProcessId(processId);
+
+		return exportImportLifecycleEvent;
+	}
 
 	@Reference
 	private MessageBus _messageBus;
