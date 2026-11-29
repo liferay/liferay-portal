@@ -5,18 +5,13 @@
 
 package com.liferay.portal.reports.engine.console.jasper.internal.exporter;
 
-import com.liferay.portal.reports.engine.ReportFormatExporter;
-
 import net.sf.jasperreports.engine.JRExporter;
 import net.sf.jasperreports.engine.export.JRXlsExporter;
-
-import org.osgi.service.component.annotations.Component;
 
 /**
  * @author Michael C. Han
  * @author Brian Wing Shun Chan
  */
-@Component(property = "reportFormat=xls", service = ReportFormatExporter.class)
 public class XlsReportFormatExporter extends BaseReportFormatExporter {
 
 	@Override

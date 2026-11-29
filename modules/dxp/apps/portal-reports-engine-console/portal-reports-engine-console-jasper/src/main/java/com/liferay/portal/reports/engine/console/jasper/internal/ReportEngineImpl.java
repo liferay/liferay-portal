@@ -5,11 +5,8 @@
 
 package com.liferay.portal.reports.engine.console.jasper.internal;
 
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StackTraceUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.reports.engine.ReportDataSourceType;
@@ -24,6 +21,13 @@ import com.liferay.portal.reports.engine.console.jasper.internal.compiler.Cached
 import com.liferay.portal.reports.engine.console.jasper.internal.compiler.DefaultReportCompiler;
 import com.liferay.portal.reports.engine.console.jasper.internal.compiler.ReportCompiler;
 import com.liferay.portal.reports.engine.console.jasper.internal.configuration.JasperReportCompilerConfiguration;
+import com.liferay.portal.reports.engine.console.jasper.internal.exporter.CsvReportFormatExporter;
+import com.liferay.portal.reports.engine.console.jasper.internal.exporter.HtmlReportFormatExporter;
+import com.liferay.portal.reports.engine.console.jasper.internal.exporter.PdfReportFormatExporter;
+import com.liferay.portal.reports.engine.console.jasper.internal.exporter.RtfReportFormatExporter;
+import com.liferay.portal.reports.engine.console.jasper.internal.exporter.TxtReportFormatExporter;
+import com.liferay.portal.reports.engine.console.jasper.internal.exporter.XlsReportFormatExporter;
+import com.liferay.portal.reports.engine.console.jasper.internal.exporter.XmlReportFormatExporter;
 import com.liferay.portal.reports.engine.console.jasper.internal.fill.manager.CsvReportFillManager;
 import com.liferay.portal.reports.engine.console.jasper.internal.fill.manager.EmptyReportFillManager;
 import com.liferay.portal.reports.engine.console.jasper.internal.fill.manager.JdbcReportFillManager;
@@ -44,10 +48,8 @@ import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.JasperReportsContext;
 import net.sf.jasperreports.engine.SimpleJasperReportsContext;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Modified;
 
 /**
@@ -105,13 +107,7 @@ public class ReportEngineImpl implements ReportEngine {
 				jasperReport, _jasperReportsContext, reportRequest);
 
 			ReportFormatExporter reportFormatExporter =
-				_serviceTrackerMap.getService(reportRequest.getReportFormat());
-
-			if (reportFormatExporter == null) {
-				throw new IllegalArgumentException(
-					"No report format exporter found for " +
-						reportRequest.getReportFormat());
-			}
+				_reportFormatExporters.get(reportRequest.getReportFormat());
 
 			reportFormatExporter.format(
 				jasperPrint, reportRequest, resultContainer);
@@ -138,9 +134,7 @@ public class ReportEngineImpl implements ReportEngine {
 	}
 
 	@Activate
-	protected void activate(
-		BundleContext bundleContext, Map<String, Object> properties) {
-
+	protected void activate(Map<String, Object> properties) {
 		_reportFillManagers.put(
 			ReportDataSourceType.CSV, new CsvReportFillManager());
 		_reportFillManagers.put(
@@ -154,21 +148,22 @@ public class ReportEngineImpl implements ReportEngine {
 		_reportFillManagers.put(
 			ReportDataSourceType.XML, new XmlReportFillManager());
 
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, ReportFormatExporter.class, null,
-			(serviceReference, emitter) -> {
-				String reportFormatString = GetterUtil.getString(
-					serviceReference.getProperty("reportFormat"));
-
-				emitter.emit(ReportFormat.parse(reportFormatString));
-			});
+		_reportFormatExporters.put(
+			ReportFormat.CSV, new CsvReportFormatExporter());
+		_reportFormatExporters.put(
+			ReportFormat.HTML, new HtmlReportFormatExporter());
+		_reportFormatExporters.put(
+			ReportFormat.PDF, new PdfReportFormatExporter());
+		_reportFormatExporters.put(
+			ReportFormat.RTF, new RtfReportFormatExporter());
+		_reportFormatExporters.put(
+			ReportFormat.TXT, new TxtReportFormatExporter());
+		_reportFormatExporters.put(
+			ReportFormat.XLS, new XlsReportFormatExporter());
+		_reportFormatExporters.put(
+			ReportFormat.XML, new XmlReportFormatExporter());
 
 		_updateReportCompiler(properties);
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerMap.close();
 	}
 
 	@Modified
@@ -205,7 +200,7 @@ public class ReportEngineImpl implements ReportEngine {
 	private volatile ReportCompiler _reportCompiler;
 	private final EnumMap<ReportDataSourceType, ReportFillManager>
 		_reportFillManagers = new EnumMap<>(ReportDataSourceType.class);
-	private ServiceTrackerMap<ReportFormat, ReportFormatExporter>
-		_serviceTrackerMap;
+	private final EnumMap<ReportFormat, ReportFormatExporter>
+		_reportFormatExporters = new EnumMap<>(ReportFormat.class);
 
 }
