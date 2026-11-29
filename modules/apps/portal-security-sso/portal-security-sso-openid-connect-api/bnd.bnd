@@ -4,5 +4,4 @@ Bundle-Version: 14.0.0
 Export-Package:\
 	com.liferay.portal.security.sso.openid.connect,\
 	com.liferay.portal.security.sso.openid.connect.configuration,\
-	com.liferay.portal.security.sso.openid.connect.constants,\
-	com.liferay.portal.security.sso.openid.connect.provider
+	com.liferay.portal.security.sso.openid.connect.constants
