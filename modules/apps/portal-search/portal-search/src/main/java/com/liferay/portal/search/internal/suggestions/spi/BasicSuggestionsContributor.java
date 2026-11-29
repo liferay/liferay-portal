@@ -39,7 +39,6 @@ import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.portal.search.spi.suggestions.SuggestionsContributor;
 import com.liferay.portal.search.suggestions.Suggestion;
 import com.liferay.portal.search.suggestions.SuggestionsContributorResults;
-import com.liferay.portal.search.suggestions.SuggestionsContributorResultsBuilderFactory;
 
 import java.util.List;
 import java.util.Locale;
@@ -285,7 +284,7 @@ public class BasicSuggestionsContributor implements SuggestionsContributor {
 		LiferayPortletResponse liferayPortletResponse,
 		SearchContext searchContext, List<SearchHit> searchHits) {
 
-		return _suggestionsContributorResultsBuilderFactory.builder(
+		return new SuggestionsContributorResults.Builder(
 		).displayGroupName(
 			displayGroupName
 		).suggestions(
@@ -313,9 +312,5 @@ public class BasicSuggestionsContributor implements SuggestionsContributor {
 
 	@Reference
 	private Searcher _searcher;
-
-	@Reference
-	private SuggestionsContributorResultsBuilderFactory
-		_suggestionsContributorResultsBuilderFactory;
 
 }

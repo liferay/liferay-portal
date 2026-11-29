@@ -24,7 +24,6 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.rest.dto.v1_0.SuggestionsContributorConfiguration;
 import com.liferay.portal.search.suggestions.Suggestion;
 import com.liferay.portal.search.suggestions.SuggestionsContributorResults;
-import com.liferay.portal.search.suggestions.SuggestionsContributorResultsBuilderFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -191,7 +190,7 @@ public abstract class BaseAsahSuggestionsContributor {
 			return null;
 		}
 
-		return suggestionsContributorResultsBuilderFactory.builder(
+		return new SuggestionsContributorResults.Builder(
 		).displayGroupName(
 			suggestionsContributorConfiguration.getDisplayGroupName()
 		).suggestions(
@@ -208,10 +207,6 @@ public abstract class BaseAsahSuggestionsContributor {
 
 	@Reference
 	protected AnalyticsSettingsManager analyticsSettingsManager;
-
-	@Reference
-	protected SuggestionsContributorResultsBuilderFactory
-		suggestionsContributorResultsBuilderFactory;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		BaseAsahSuggestionsContributor.class);

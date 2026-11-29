@@ -35,8 +35,7 @@ public class SuggestionsContributorResults {
 		return _suggestions;
 	}
 
-	public static class Builder
-		implements SuggestionsContributorResultsBuilder {
+	public static class Builder {
 
 		public Builder attribute(String name, Object value) {
 			if (_attributes == null) {
@@ -48,24 +47,17 @@ public class SuggestionsContributorResults {
 			return this;
 		}
 
-		@Override
 		public SuggestionsContributorResults build() {
 			return new SuggestionsContributorResults(this);
 		}
 
-		@Override
-		public SuggestionsContributorResultsBuilder displayGroupName(
-			String displayGroupName) {
-
+		public Builder displayGroupName(String displayGroupName) {
 			_displayGroupName = displayGroupName;
 
 			return this;
 		}
 
-		@Override
-		public SuggestionsContributorResultsBuilder suggestions(
-			List<Suggestion> suggestions) {
-
+		public Builder suggestions(List<Suggestion> suggestions) {
 			_suggestions = suggestions;
 
 			return this;

@@ -39,7 +39,6 @@ import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.portal.search.spi.suggestions.SuggestionsContributor;
 import com.liferay.portal.search.suggestions.Suggestion;
 import com.liferay.portal.search.suggestions.SuggestionsContributorResults;
-import com.liferay.portal.search.suggestions.SuggestionsContributorResultsBuilderFactory;
 
 import java.io.Serializable;
 
@@ -107,7 +106,7 @@ public class SXPBlueprintSuggestionsContributor
 			return null;
 		}
 
-		return _suggestionsContributorResultsBuilderFactory.builder(
+		return new SuggestionsContributorResults.Builder(
 		).displayGroupName(
 			suggestionsContributorConfiguration.getDisplayGroupName()
 		).suggestions(
@@ -470,9 +469,5 @@ public class SXPBlueprintSuggestionsContributor
 
 	@Reference
 	private Searcher _searcher;
-
-	@Reference
-	private SuggestionsContributorResultsBuilderFactory
-		_suggestionsContributorResultsBuilderFactory;
 
 }

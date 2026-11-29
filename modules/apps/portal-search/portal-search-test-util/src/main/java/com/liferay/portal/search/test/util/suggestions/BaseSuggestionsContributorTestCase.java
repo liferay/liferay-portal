@@ -27,7 +27,6 @@ import com.liferay.portal.search.constants.SearchContextAttributes;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.hits.SearchHit;
 import com.liferay.portal.search.hits.SearchHits;
-import com.liferay.portal.search.internal.suggestions.SuggestionsContributorResultsBuilderFactoryImpl;
 import com.liferay.portal.search.rest.dto.v1_0.SuggestionsContributorConfiguration;
 import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
@@ -469,10 +468,6 @@ public abstract class BaseSuggestionsContributorTestCase {
 		ReflectionTestUtil.setFieldValue(
 			_suggestionsContributor, "_searchRequestBuilderFactory",
 			_searchRequestBuilderFactory);
-		ReflectionTestUtil.setFieldValue(
-			_suggestionsContributor,
-			"_suggestionsContributorResultsBuilderFactory",
-			new SuggestionsContributorResultsBuilderFactoryImpl());
 	}
 
 	private void _setUpSuggestionsContributorConfiguration() {
