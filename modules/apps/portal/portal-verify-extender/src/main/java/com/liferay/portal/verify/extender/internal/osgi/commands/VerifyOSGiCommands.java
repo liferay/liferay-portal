@@ -12,6 +12,7 @@ import com.liferay.osgi.service.tracker.collections.EagerServiceTrackerCustomize
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.osgi.util.osgi.commands.OSGiCommands;
 import com.liferay.petra.concurrent.DCLSingleton;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -62,7 +63,7 @@ import org.osgi.service.component.annotations.Reference;
 	},
 	service = {}
 )
-public class VerifyProcessTrackerOSGiCommands {
+public class VerifyOSGiCommands implements OSGiCommands {
 
 	@Descriptor(
 		"List latest execution result for a module's verify process by symbolic name"
@@ -288,8 +289,7 @@ public class VerifyProcessTrackerOSGiCommands {
 
 		_activationScope.add(
 			bundleContext.registerService(
-				VerifyProcessTrackerOSGiCommands.class, this,
-				osgiCommandProperties));
+				OSGiCommands.class, this, osgiCommandProperties));
 	}
 
 	@Deactivate
@@ -420,7 +420,7 @@ public class VerifyProcessTrackerOSGiCommands {
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
-		VerifyProcessTrackerOSGiCommands.class);
+		VerifyOSGiCommands.class);
 
 	private final ActivationScope _activationScope = new ActivationScope();
 	private BundleContext _bundleContext;

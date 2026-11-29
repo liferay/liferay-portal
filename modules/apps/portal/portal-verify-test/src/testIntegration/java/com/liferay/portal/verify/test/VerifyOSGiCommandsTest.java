@@ -39,7 +39,7 @@ import org.osgi.framework.ServiceRegistration;
  * @author Alberto Chaparro
  */
 @RunWith(Arquillian.class)
-public class VerifyProcessTrackerOSGiCommandsTest {
+public class VerifyOSGiCommandsTest {
 
 	@ClassRule
 	@Rule
@@ -48,8 +48,7 @@ public class VerifyProcessTrackerOSGiCommandsTest {
 
 	@BeforeClass
 	public static void setUpClass() {
-		Bundle bundle = FrameworkUtil.getBundle(
-			VerifyProcessTrackerOSGiCommandsTest.class);
+		Bundle bundle = FrameworkUtil.getBundle(VerifyOSGiCommandsTest.class);
 
 		_bundleContext = bundle.getBundleContext();
 
@@ -91,7 +90,7 @@ public class VerifyProcessTrackerOSGiCommandsTest {
 	public void testRegisterFailedVerifyProcess() {
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
 				"com.liferay.portal.verify.extender.internal.osgi.commands." +
-					"VerifyProcessTrackerOSGiCommands",
+					"VerifyOSGiCommands",
 				LoggerTestUtil.OFF)) {
 
 			_forceFailure = true;
