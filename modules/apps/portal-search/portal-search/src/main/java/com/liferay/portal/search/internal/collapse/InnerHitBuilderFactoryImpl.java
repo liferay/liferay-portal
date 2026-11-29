@@ -18,7 +18,7 @@ public class InnerHitBuilderFactoryImpl implements InnerHitBuilderFactory {
 
 	@Override
 	public InnerHitBuilder builder() {
-		return new InnerHitBuilderImpl();
+		return new InnerHitImpl.Builder();
 	}
 
 }

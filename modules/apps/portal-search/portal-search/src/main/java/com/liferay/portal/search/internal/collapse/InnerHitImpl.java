@@ -7,24 +7,16 @@ package com.liferay.portal.search.internal.collapse;
 
 import com.liferay.portal.search.collapse.InnerCollapse;
 import com.liferay.portal.search.collapse.InnerHit;
+import com.liferay.portal.search.collapse.InnerHitBuilder;
 import com.liferay.portal.search.sort.Sort;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * @author Petteri Karttunen
  */
 public class InnerHitImpl implements InnerHit {
-
-	public InnerHitImpl(
-		InnerCollapse innerCollapse, String name, Integer size,
-		List<Sort> sorts) {
-
-		_innerCollapse = innerCollapse;
-		_name = name;
-		_size = size;
-		_sorts = sorts;
-	}
 
 	@Override
 	public InnerCollapse getInnerCollapse() {
@@ -44,6 +36,55 @@ public class InnerHitImpl implements InnerHit {
 	@Override
 	public List<Sort> getSorts() {
 		return _sorts;
+	}
+
+	protected static class Builder implements InnerHitBuilder {
+
+		@Override
+		public InnerHitBuilder addSort(Sort sort) {
+			_sorts.add(sort);
+
+			return this;
+		}
+
+		@Override
+		public InnerHit build() {
+			return new InnerHitImpl(this);
+		}
+
+		@Override
+		public InnerHitBuilder innerCollapse(InnerCollapse innerCollapse) {
+			_innerCollapse = innerCollapse;
+
+			return this;
+		}
+
+		@Override
+		public InnerHitBuilder name(String name) {
+			_name = name;
+
+			return this;
+		}
+
+		@Override
+		public InnerHitBuilder size(Integer size) {
+			_size = size;
+
+			return this;
+		}
+
+		private InnerCollapse _innerCollapse;
+		private String _name;
+		private Integer _size;
+		private final List<Sort> _sorts = new ArrayList<>();
+
+	}
+
+	private InnerHitImpl(Builder builder) {
+		_innerCollapse = builder._innerCollapse;
+		_name = builder._name;
+		_size = builder._size;
+		_sorts = builder._sorts;
 	}
 
 	private final InnerCollapse _innerCollapse;
