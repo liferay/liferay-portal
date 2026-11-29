@@ -644,7 +644,7 @@ definition {
 		SelectFrame(value1 = "relative=top");
 
 		if (IsElementPresent(locator1 = "IFrame#MODAL_BODY")) {
-			Click(locator1 = "KaleoFormsAdmin#CLOSE_BUTTON");
+			Click(locator1 = "KaleoFormsAdmin#MODAL_CLOSE_BUTTON");
 		}
 
 		WaitForLiferayEvent.initializeLiferayEventLog();
