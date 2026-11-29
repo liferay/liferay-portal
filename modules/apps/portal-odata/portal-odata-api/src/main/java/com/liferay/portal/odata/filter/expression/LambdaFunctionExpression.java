@@ -5,13 +5,31 @@
 
 package com.liferay.portal.odata.filter.expression;
 
+import com.liferay.petra.string.StringBundler;
+
 /**
  * Represents a lambda function expression in the expression tree
  *
  * @author Rubén Pulido
  * @review
  */
-public interface LambdaFunctionExpression extends Expression {
+public class LambdaFunctionExpression implements Expression {
+
+	public LambdaFunctionExpression(
+		Type type, String variableName, Expression expression) {
+
+		_type = type;
+		_variableName = variableName;
+		_expression = expression;
+	}
+
+	@Override
+	public <T> T accept(ExpressionVisitor<T> expressionVisitor)
+		throws ExpressionVisitException {
+
+		return expressionVisitor.visitLambdaFunctionExpression(
+			_type, _variableName, _expression);
+	}
 
 	/**
 	 * Returns the child expression
@@ -19,7 +37,9 @@ public interface LambdaFunctionExpression extends Expression {
 	 * @return The child expression
 	 * @review
 	 */
-	public Expression getExpression();
+	public Expression getExpression() {
+		return _expression;
+	}
 
 	/**
 	 * Returns the type of the lambda function expression
@@ -27,18 +47,32 @@ public interface LambdaFunctionExpression extends Expression {
 	 * @return The type
 	 * @review
 	 */
-	public Type getType();
+	public Type getType() {
+		return _type;
+	}
 
 	/**
 	 * @return The name of the lambda variable
 	 * @review
 	 */
-	public String getVariableName();
+	public String getVariableName() {
+		return _variableName;
+	}
+
+	@Override
+	public String toString() {
+		return StringBundler.concat(
+			_type, "(", _variableName, " -> ", _expression, ")");
+	}
 
 	public static enum Type {
 
 		ANY
 
 	}
+
+	private final Expression _expression;
+	private final Type _type;
+	private final String _variableName;
 
 }
