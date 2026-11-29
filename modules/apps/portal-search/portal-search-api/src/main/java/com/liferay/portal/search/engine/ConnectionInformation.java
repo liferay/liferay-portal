@@ -41,18 +41,16 @@ public class ConnectionInformation {
 
 	public static class Builder {
 
+		public Builder(String connectionId) {
+			_connectionId = connectionId;
+		}
+
 		public ConnectionInformation build() {
 			return new ConnectionInformation(this);
 		}
 
 		public Builder clusterName(String clusterName) {
 			_clusterName = clusterName;
-
-			return this;
-		}
-
-		public Builder connectionId(String connectionId) {
-			_connectionId = connectionId;
 
 			return this;
 		}
@@ -84,7 +82,7 @@ public class ConnectionInformation {
 		}
 
 		private String _clusterName;
-		private String _connectionId;
+		private final String _connectionId;
 		private String _error;
 		private String _health;
 		private Set<String> _labels = new HashSet<>();

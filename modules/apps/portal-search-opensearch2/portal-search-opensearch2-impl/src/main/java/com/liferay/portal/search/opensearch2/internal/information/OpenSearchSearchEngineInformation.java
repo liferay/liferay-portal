@@ -205,7 +205,8 @@ public class OpenSearchSearchEngineInformation
 		}
 
 		ConnectionInformation.Builder builder =
-			new ConnectionInformation.Builder();
+			new ConnectionInformation.Builder(
+				openSearchConnection.getConnectionId());
 
 		try {
 			_setClusterAndNodeInformation(
@@ -218,8 +219,6 @@ public class OpenSearchSearchEngineInformation
 				_log.warn("Unable to get node information", exception);
 			}
 		}
-
-		builder.connectionId(openSearchConnection.getConnectionId());
 
 		try {
 			_setHealthInformation(
@@ -263,22 +262,15 @@ public class OpenSearchSearchEngineInformation
 				return StringPool.BLANK;
 			}
 
-			ConnectionInformation.Builder builder =
-				new ConnectionInformation.Builder();
+			JsonObject jsonObject = _getNodesInfoJsonObject(openSearchClient);
 
-			_setClusterAndNodeInformation(builder, openSearchClient);
-
-			ConnectionInformation connectionInformation = builder.build();
-
-			String clusterName = connectionInformation.getClusterName();
-
-			List<NodeInformation> nodeInformations =
-				connectionInformation.getNodeInformationList();
+			List<NodeInformation> nodeInformations = _getNodeInformations(
+				jsonObject);
 
 			StringBundler sb = new StringBundler(
 				(nodeInformations.size() * 6) + 4);
 
-			sb.append(clusterName);
+			sb.append(jsonObject.getString("cluster_name", StringPool.BLANK));
 			sb.append(StringPool.COLON);
 			sb.append(StringPool.SPACE);
 			sb.append(StringPool.OPEN_BRACKET);

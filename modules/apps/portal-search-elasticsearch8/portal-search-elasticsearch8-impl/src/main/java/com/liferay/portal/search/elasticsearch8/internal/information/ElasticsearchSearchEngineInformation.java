@@ -238,8 +238,10 @@ public class ElasticsearchSearchEngineInformation
 			return;
 		}
 
+		String connectionId = elasticsearchConnection.getConnectionId();
+
 		ConnectionInformation.Builder builder =
-			new ConnectionInformation.Builder();
+			new ConnectionInformation.Builder(connectionId);
 
 		try {
 			_setClusterAndNodeInformation(
@@ -253,10 +255,6 @@ public class ElasticsearchSearchEngineInformation
 				_log.warn("Unable to get node information", exception);
 			}
 		}
-
-		String connectionId = elasticsearchConnection.getConnectionId();
-
-		builder.connectionId(connectionId);
 
 		if (connectionId.equals(ConnectionConstants.SIDECAR_CONNECTION_ID)) {
 			labels.add("not-supported");
@@ -309,23 +307,16 @@ public class ElasticsearchSearchEngineInformation
 				return StringPool.BLANK;
 			}
 
-			ConnectionInformation.Builder builder =
-				new ConnectionInformation.Builder();
+			JsonObject jsonObject = _getNodesInfoJsonObject(
+				elasticsearchClient);
 
-			_setClusterAndNodeInformation(
-				builder, new LinkedHashSet<>(), elasticsearchClient);
-
-			ConnectionInformation connectionInformation = builder.build();
-
-			String clusterName = connectionInformation.getClusterName();
-
-			List<NodeInformation> nodeInformations =
-				connectionInformation.getNodeInformationList();
+			List<NodeInformation> nodeInformations = _getNodeInformations(
+				jsonObject, new LinkedHashSet<>());
 
 			StringBundler sb = new StringBundler(
 				(nodeInformations.size() * 6) + 4);
 
-			sb.append(clusterName);
+			sb.append(jsonObject.getString("cluster_name", StringPool.BLANK));
 			sb.append(StringPool.COLON);
 			sb.append(StringPool.SPACE);
 			sb.append(StringPool.OPEN_BRACKET);

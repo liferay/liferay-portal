@@ -54,9 +54,7 @@ public class SolrSearchEngineInformation implements SearchEngineInformation {
 			new ArrayList<>();
 
 		ConnectionInformation.Builder builder =
-			new ConnectionInformation.Builder();
-
-		builder.connectionId(_defaultCollection);
+			new ConnectionInformation.Builder(_defaultCollection);
 
 		try {
 			List<NodeInformation> nodeInformationList = new ArrayList<>();
