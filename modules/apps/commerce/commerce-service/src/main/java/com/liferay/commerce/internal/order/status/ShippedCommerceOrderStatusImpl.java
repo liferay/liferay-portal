@@ -6,13 +6,13 @@
 package com.liferay.commerce.internal.order.status;
 
 import com.liferay.commerce.constants.CommerceOrderConstants;
-import com.liferay.commerce.helper.CommerceShippingHelper;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.order.engine.CommerceOrderEngine;
 import com.liferay.commerce.order.status.CommerceOrderStatus;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceOrderService;
+import com.liferay.commerce.util.CommerceShippingUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
@@ -47,7 +47,7 @@ public class ShippedCommerceOrderStatusImpl implements CommerceOrderStatus {
 
 		commerceOrder.setOrderStatus(KEY);
 
-		if (!_commerceShippingHelper.isShippable(commerceOrder)) {
+		if (!CommerceShippingUtil.isShippable(commerceOrder)) {
 			commerceOrder = _commerceOrderEngine.transitionCommerceOrder(
 				commerceOrder, CommerceOrderConstants.ORDER_STATUS_COMPLETED,
 				userId, secure);
@@ -137,7 +137,7 @@ public class ShippedCommerceOrderStatusImpl implements CommerceOrderStatus {
 	public boolean isValidForOrder(CommerceOrder commerceOrder)
 		throws PortalException {
 
-		return _commerceShippingHelper.isShippable(commerceOrder);
+		return CommerceShippingUtil.isShippable(commerceOrder);
 	}
 
 	@Reference
@@ -151,9 +151,6 @@ public class ShippedCommerceOrderStatusImpl implements CommerceOrderStatus {
 		policyOption = ReferencePolicyOption.GREEDY
 	)
 	private volatile CommerceOrderService _commerceOrderService;
-
-	@Reference
-	private CommerceShippingHelper _commerceShippingHelper;
 
 	@Reference
 	private Language _language;

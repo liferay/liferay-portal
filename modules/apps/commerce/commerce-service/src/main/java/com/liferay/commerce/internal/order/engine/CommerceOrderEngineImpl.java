@@ -26,7 +26,6 @@ import com.liferay.commerce.exception.CommerceOrderShippingAddressException;
 import com.liferay.commerce.exception.CommerceOrderShippingMethodException;
 import com.liferay.commerce.exception.CommerceOrderStatusException;
 import com.liferay.commerce.exception.CommerceOrderValidatorException;
-import com.liferay.commerce.helper.CommerceShippingHelper;
 import com.liferay.commerce.internal.order.status.CompletedCommerceOrderStatusImpl;
 import com.liferay.commerce.internal.order.status.PartiallyShippedCommerceOrderStatusImpl;
 import com.liferay.commerce.internal.order.status.ShippedCommerceOrderStatusImpl;
@@ -52,6 +51,7 @@ import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceShipmentLocalService;
 import com.liferay.commerce.service.CommerceShippingMethodLocalService;
 import com.liferay.commerce.subscription.CommerceSubscriptionEntryHelperUtil;
+import com.liferay.commerce.util.CommerceShippingUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
@@ -197,7 +197,7 @@ public class CommerceOrderEngineImpl implements CommerceOrderEngine {
 		}
 
 		for (CommerceOrderStatus commerceOrderStatus : commerceOrderStatuses) {
-			if ((_commerceShippingHelper.isShippable(commerceOrder) ||
+			if ((CommerceShippingUtil.isShippable(commerceOrder) ||
 				 !commerceOrderStatus.isValidForOrder(commerceOrder) ||
 				 (commerceOrderStatus.getPriority() <=
 					 currentCommerceOrderStatus.getPriority())) &&
@@ -762,8 +762,8 @@ public class CommerceOrderEngineImpl implements CommerceOrderEngine {
 				commerceOrder.getGroupId(), true);
 
 		if ((commerceShippingMethod == null) && (count > 0) &&
-			_commerceShippingHelper.isShippable(commerceOrder) &&
-			!_commerceShippingHelper.isFreeShipping(commerceOrder)) {
+			CommerceShippingUtil.isShippable(commerceOrder) &&
+			!CommerceShippingUtil.isFreeShipping(commerceOrder)) {
 
 			throw new CommerceOrderShippingMethodException();
 		}
@@ -819,9 +819,6 @@ public class CommerceOrderEngineImpl implements CommerceOrderEngine {
 
 	@Reference
 	private CommerceShipmentLocalService _commerceShipmentLocalService;
-
-	@Reference
-	private CommerceShippingHelper _commerceShippingHelper;
 
 	@Reference
 	private CommerceShippingMethodLocalService
