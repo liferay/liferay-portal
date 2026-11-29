@@ -20,7 +20,6 @@ import com.liferay.portal.odata.filter.expression.PrimitivePropertyExpression;
 import com.liferay.portal.odata.filter.expression.PropertyExpression;
 import com.liferay.portal.odata.filter.expression.UnaryExpression;
 import com.liferay.portal.odata.filter.expression.factory.ExpressionFactory;
-import com.liferay.portal.odata.internal.filter.expression.MethodExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.NavigationPropertyExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.PrimitivePropertyExpressionImpl;
 import com.liferay.portal.odata.internal.filter.expression.UnaryExpressionImpl;
@@ -101,7 +100,7 @@ public class ExpressionFactoryImpl implements ExpressionFactory {
 	public MethodExpression createMethodExpression(
 		List<Expression> expressions, MethodExpression.Type type) {
 
-		return new MethodExpressionImpl(expressions, type);
+		return new MethodExpression(expressions, type);
 	}
 
 	@Override
