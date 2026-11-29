@@ -104,12 +104,6 @@ public abstract class BaseExpandoTestCase extends BaseIndexingTestCase {
 		assertSearch("text", 1);
 	}
 
-	protected static DescriptionFieldQueryBuilder
-		createDescriptionFieldQueryBuilder() {
-
-		return new DescriptionFieldQueryBuilder();
-	}
-
 	protected static ExpandoFieldQueryBuilderFactory
 		createExpandoFieldQueryBuilderFactory() {
 
@@ -127,7 +121,7 @@ public abstract class BaseExpandoTestCase extends BaseIndexingTestCase {
 
 		ReflectionTestUtil.setFieldValue(
 			_fieldQueryFactoryImpl, "_descriptionFieldQueryBuilder",
-			createDescriptionFieldQueryBuilder());
+			new DescriptionFieldQueryBuilder());
 
 		ReflectionTestUtil.invoke(
 			_fieldQueryFactoryImpl, "activate",

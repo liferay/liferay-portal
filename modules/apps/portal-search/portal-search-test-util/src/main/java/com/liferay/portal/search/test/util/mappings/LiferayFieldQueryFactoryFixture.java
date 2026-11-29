@@ -27,10 +27,6 @@ import org.osgi.framework.BundleContext;
 public class LiferayFieldQueryFactoryFixture {
 
 	public LiferayFieldQueryFactoryFixture() {
-		_descriptionFieldQueryBuilder = createDescriptionFieldQueryBuilder();
-		_substringFieldQueryBuilder = createSubstringFieldQueryBuilder();
-		_titleFieldQueryBuilder = createTitleFieldQueryBuilder();
-
 		FieldQueryBuilderFactoryImpl fieldQueryBuilderFactoryImpl =
 			new FieldQueryBuilderFactoryImpl() {
 				{
@@ -72,26 +68,13 @@ public class LiferayFieldQueryFactoryFixture {
 		return _fieldQueryFactory;
 	}
 
-	protected static DescriptionFieldQueryBuilder
-		createDescriptionFieldQueryBuilder() {
-
-		return new DescriptionFieldQueryBuilder();
-	}
-
-	protected static SubstringFieldQueryBuilder
-		createSubstringFieldQueryBuilder() {
-
-		return new SubstringFieldQueryBuilder();
-	}
-
-	protected static TitleFieldQueryBuilder createTitleFieldQueryBuilder() {
-		return new TitleFieldQueryBuilder();
-	}
-
-	private final DescriptionFieldQueryBuilder _descriptionFieldQueryBuilder;
+	private final DescriptionFieldQueryBuilder _descriptionFieldQueryBuilder =
+		new DescriptionFieldQueryBuilder();
 	private final FieldQueryFactory _fieldQueryFactory =
 		new FieldQueryFactoryImpl();
-	private final SubstringFieldQueryBuilder _substringFieldQueryBuilder;
-	private final TitleFieldQueryBuilder _titleFieldQueryBuilder;
+	private final SubstringFieldQueryBuilder _substringFieldQueryBuilder =
+		new SubstringFieldQueryBuilder();
+	private final TitleFieldQueryBuilder _titleFieldQueryBuilder =
+		new TitleFieldQueryBuilder();
 
 }
