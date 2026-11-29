@@ -5,7 +5,7 @@
 
 package com.liferay.site.admin.web.internal.portlet.action;
 
-import com.liferay.layout.admin.kernel.visibility.LayoutVisibilityManager;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Portal;
@@ -41,15 +41,12 @@ public class AddGroupMVCRenderCommand implements MVCRenderCommand {
 		renderRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT,
 			new AddGroupDisplayContext(
-				!_layoutVisibilityManager.isPrivateLayoutsEnabled(
-					themeDisplay.getCompanyId()),
+				!FeatureFlagManagerUtil.isEnabled(
+					themeDisplay.getCompanyId(), "LPD-38869"),
 				_portal.getHttpServletRequest(renderRequest), renderResponse));
 
 		return "/add_group.jsp";
 	}
-
-	@Reference
-	private LayoutVisibilityManager _layoutVisibilityManager;
 
 	@Reference
 	private Portal _portal;

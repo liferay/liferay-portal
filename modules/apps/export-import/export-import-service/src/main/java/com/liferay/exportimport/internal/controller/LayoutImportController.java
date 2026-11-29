@@ -41,12 +41,12 @@ import com.liferay.exportimport.portlet.data.handler.provider.PortletDataHandler
 import com.liferay.exportimport.portlet.element.handler.PortletElementHandler;
 import com.liferay.exportimport.portlet.element.handler.PortletElementHandlerFactory;
 import com.liferay.exportimport.report.service.ExportImportReportEntryLocalService;
-import com.liferay.layout.admin.kernel.visibility.LayoutVisibilityManager;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.LayoutPrototypeException;
 import com.liferay.portal.kernel.exception.LocaleException;
 import com.liferay.portal.kernel.exception.NoSuchLayoutSetPrototypeException;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
@@ -884,8 +884,8 @@ public class LayoutImportController implements ImportController {
 				headerElement.attributeValue("type-uuid"));
 
 			if (headerElement.attribute("theme-id") != null) {
-				if (!_layoutVisibilityManager.isPrivateLayoutsEnabled(
-						group.getCompanyId())) {
+				if (!FeatureFlagManagerUtil.isEnabled(
+						group.getCompanyId(), "LPD-38869")) {
 
 					_updateLayoutSetTheme(
 						group.getGroupId(), headerElement, false);
@@ -1132,9 +1132,6 @@ public class LayoutImportController implements ImportController {
 
 	@Reference
 	private LayoutSetPrototypeLocalService _layoutSetPrototypeLocalService;
-
-	@Reference
-	private LayoutVisibilityManager _layoutVisibilityManager;
 
 	@Reference
 	private PermissionImporter _permissionImporter;
