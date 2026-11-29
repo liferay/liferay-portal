@@ -5,9 +5,6 @@
 
 package com.liferay.portal.workflow.kaleo.definition.internal.export;
 
-import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -29,11 +26,11 @@ import com.liferay.portal.workflow.kaleo.definition.export.builder.DefinitionBui
 import java.io.IOException;
 
 import java.util.Collection;
+import java.util.EnumMap;
+import java.util.Map;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -70,22 +67,10 @@ public class XMLDefinitionExporter implements DefinitionExporter {
 	}
 
 	@Activate
-	protected void activate(BundleContext bundleContext) {
+	protected void activate() {
 		_namespace = "urn:liferay.com:liferay-workflow_" + _version;
 		_schemaVersion = StringUtil.replace(
 			_version, CharPool.PERIOD, CharPool.UNDERLINE);
-
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, NodeExporter.class, null,
-			ServiceReferenceMapperFactory.create(
-				bundleContext,
-				(nodeExporter, emitter) -> emitter.emit(
-					nodeExporter.getNodeType())));
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerMap.close();
 	}
 
 	private String _export(Definition definition)
@@ -129,7 +114,7 @@ public class XMLDefinitionExporter implements DefinitionExporter {
 			Collection<Node> nodes = definition.getNodes();
 
 			for (Node node : nodes) {
-				NodeExporter nodeExporter = _serviceTrackerMap.getService(
+				NodeExporter nodeExporter = _nodeExporters.get(
 					node.getNodeType());
 
 				nodeExporter.exportNode(
@@ -144,12 +129,24 @@ public class XMLDefinitionExporter implements DefinitionExporter {
 		}
 	}
 
+	private static final Map<NodeType, NodeExporter> _nodeExporters;
+
+	static {
+		_nodeExporters = new EnumMap<>(NodeType.class);
+
+		_nodeExporters.put(NodeType.CONDITION, new ConditionNodeExporter());
+		_nodeExporters.put(NodeType.FORK, new ForkNodeExporter());
+		_nodeExporters.put(NodeType.JOIN, new JoinNodeExporter());
+		_nodeExporters.put(NodeType.JOIN_XOR, new JoinXorNodeExporter());
+		_nodeExporters.put(NodeType.STATE, new StateNodeExporter());
+		_nodeExporters.put(NodeType.TASK, new TaskNodeExporter());
+	}
+
 	@Reference
 	private DefinitionBuilder _definitionBuilder;
 
 	private String _namespace;
 	private String _schemaVersion;
-	private ServiceTrackerMap<NodeType, NodeExporter> _serviceTrackerMap;
 	private String _version = ReleaseInfo.getVersion();
 
 }

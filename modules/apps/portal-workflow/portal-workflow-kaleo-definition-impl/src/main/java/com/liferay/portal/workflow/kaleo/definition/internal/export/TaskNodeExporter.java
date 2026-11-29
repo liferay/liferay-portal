@@ -17,12 +17,9 @@ import com.liferay.portal.workflow.kaleo.definition.export.NodeExporter;
 
 import java.util.Set;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Michael C. Han
  */
-@Component(service = NodeExporter.class)
 public class TaskNodeExporter extends BaseNodeExporter implements NodeExporter {
 
 	@Override
