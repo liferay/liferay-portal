@@ -30,7 +30,6 @@ import com.liferay.headless.commerce.punchout.dto.v1_0.Group;
 import com.liferay.headless.commerce.punchout.dto.v1_0.PunchOutSession;
 import com.liferay.headless.commerce.punchout.dto.v1_0.User;
 import com.liferay.headless.commerce.punchout.helper.PunchOutContext;
-import com.liferay.headless.commerce.punchout.helper.PunchOutSessionContributor;
 import com.liferay.headless.commerce.punchout.resource.v1_0.PunchOutSessionResource;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -51,6 +50,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Base64;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -64,6 +64,7 @@ import java.math.BigDecimal;
 import java.net.URLEncoder;
 
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 
@@ -203,8 +204,7 @@ public class PunchOutSessionResourceImpl
 				businessAccountEntry.getAccountEntryId(),
 				cart.getCurrencyCode(), buyerLiferayUser.getEmailAddress(),
 				commerceOrderUuid,
-				_punchOutSessionContributor.getPunchOutSessionAttributes(
-					punchOutContext));
+				_getPunchOutSessionAttributes(punchOutContext));
 
 		cart.setChannelId(commerceChannel::getCommerceChannelId);
 
@@ -376,6 +376,20 @@ public class PunchOutSessionResourceImpl
 		return null;
 	}
 
+	private HashMap<String, Object> _getPunchOutSessionAttributes(
+		PunchOutContext punchOutContext) {
+
+		return HashMapBuilder.<String, Object>put(
+			PunchOutConstants.PUNCH_OUT_RETURN_URL_ATTRIBUTE_NAME,
+			() -> {
+				PunchOutSession punchOutSession =
+					punchOutContext.getPunchOutSession();
+
+				return punchOutSession.getPunchOutReturnURL();
+			}
+		).build();
+	}
+
 	private String _getPunchOutStartURL(long commerceChannelGroupId) {
 		PunchOutConfiguration punchOutConfiguration = _getPunchOutConfiguration(
 			commerceChannelGroupId);
@@ -538,9 +552,6 @@ public class PunchOutSessionResourceImpl
 
 	@Reference
 	private PunchOutAccessTokenProvider _punchOutAccessTokenProvider;
-
-	@Reference
-	private PunchOutSessionContributor _punchOutSessionContributor;
 
 	@Reference
 	private RoleLocalService _roleLocalService;
