@@ -7,11 +7,7 @@ package com.liferay.layout.internal.template.util;
 
 import com.liferay.layout.util.template.LayoutConverter;
 import com.liferay.layout.util.template.LayoutConverterRegistry;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 
-import org.osgi.framework.BundleContext;
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -23,25 +19,10 @@ public class LayoutConverterRegistryImpl implements LayoutConverterRegistry {
 
 	@Override
 	public LayoutConverter getLayoutConverter(String layoutTemplateId) {
-		LayoutConverter layoutConverter = _serviceTrackerMap.getService(
-			layoutTemplateId);
-
-		if (layoutConverter == null) {
-			layoutConverter = _defaultLayoutConverter;
-		}
-
-		return layoutConverter;
-	}
-
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, LayoutConverter.class, "layout.template.id");
+		return _defaultLayoutConverter;
 	}
 
 	@Reference(target = "(layout.template.id=default)")
 	private LayoutConverter _defaultLayoutConverter;
-
-	private ServiceTrackerMap<String, LayoutConverter> _serviceTrackerMap;
 
 }
