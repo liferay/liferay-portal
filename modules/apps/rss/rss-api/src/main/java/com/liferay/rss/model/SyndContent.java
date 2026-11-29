@@ -8,14 +8,25 @@ package com.liferay.rss.model;
 /**
  * @author Shuyang Zhou
  */
-public interface SyndContent {
+public class SyndContent {
 
-	public String getType();
+	public String getType() {
+		return _type;
+	}
 
-	public String getValue();
+	public String getValue() {
+		return _value;
+	}
 
-	public void setType(String type);
+	public void setType(String type) {
+		_type = type;
+	}
 
-	public void setValue(String value);
+	public void setValue(String value) {
+		_value = value;
+	}
+
+	private String _type;
+	private String _value;
 
 }

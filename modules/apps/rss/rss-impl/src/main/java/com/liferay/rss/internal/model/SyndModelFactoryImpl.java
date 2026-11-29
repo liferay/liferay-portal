@@ -22,7 +22,7 @@ public class SyndModelFactoryImpl implements SyndModelFactory {
 
 	@Override
 	public SyndContent createSyndContent() {
-		return new SyndContentImpl();
+		return new SyndContent();
 	}
 
 	@Override
