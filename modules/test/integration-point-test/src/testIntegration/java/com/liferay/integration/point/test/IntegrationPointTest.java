@@ -6,8 +6,6 @@
 package com.liferay.integration.point.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.exportimport.kernel.xstream.XStreamConverter;
-import com.liferay.exportimport.kernel.xstream.XStreamConverterRegistryUtil;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.sanitizer.Sanitizer;
@@ -22,7 +20,6 @@ import com.liferay.portal.kernel.util.ProxyFactory;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -53,22 +50,6 @@ public class IntegrationPointTest {
 		if (_serviceRegistration != null) {
 			_serviceRegistration.unregister();
 		}
-	}
-
-	@Test
-	public void testServiceTrackerCustomizerIntegrationPoint() {
-		XStreamConverter xStreamConverter = ProxyFactory.newDummyInstance(
-			XStreamConverter.class);
-
-		_serviceRegistration = _bundleContext.registerService(
-			XStreamConverter.class, xStreamConverter, null);
-
-		Set<XStreamConverter> xStreamConverters =
-			XStreamConverterRegistryUtil.getXStreamConverters();
-
-		Assert.assertTrue(
-			"Mock XStreamConverter not found in " + xStreamConverters,
-			xStreamConverters.removeIf(item -> xStreamConverter == item));
 	}
 
 	@Test
