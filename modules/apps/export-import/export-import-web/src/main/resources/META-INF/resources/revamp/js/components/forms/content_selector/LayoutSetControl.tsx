@@ -13,13 +13,13 @@ import {
 import {sub} from 'frontend-js-web';
 import React, {useId, useState} from 'react';
 
-import {DateFilter} from '../../../types/exportImportProcess';
 import {
 	LayoutSetSelection,
 	LayoutSetVisibility,
 	PortletDataHandlerSelection,
 	isAllLayoutsSelected,
 } from '../../../utils/contentSelection';
+import {toDateModifiedRange} from '../../../utils/toDateModifiedRange';
 import {PageTreeModalConfiguration} from '../../PageTreeModal';
 import SectionTags from './SectionTags';
 
@@ -31,24 +31,6 @@ interface Props {
 	onChange: (value: PortletDataHandlerSelection | undefined) => void;
 	pageTreeModalConfiguration: PageTreeModalConfiguration;
 	portletDataHandlerSelection: PortletDataHandlerSelection | undefined;
-}
-
-function toDateModifiedRange(
-	dateFilter: DateFilter | undefined
-): DateModifiedRange | undefined {
-	if (dateFilter?.type === 'DateRange') {
-		return {endDate: dateFilter.endDate, startDate: dateFilter.startDate};
-	}
-
-	if (dateFilter?.type === 'LastHours') {
-		return {
-			startDate: new Date(
-				Date.now() - dateFilter.hours * 60 * 60 * 1000
-			).toISOString(),
-		};
-	}
-
-	return undefined;
 }
 
 function SelectPagesButton({
