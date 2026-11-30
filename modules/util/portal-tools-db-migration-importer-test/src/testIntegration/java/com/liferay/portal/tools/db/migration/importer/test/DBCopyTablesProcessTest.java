@@ -191,6 +191,17 @@ public class DBCopyTablesProcessTest {
 				"create unique index IX_TEST5 on TestTable (charColumn, id)"
 			});
 
+		List<String> expectedCustomIndexInfos = ListUtil.fromArray(
+			StringBundler.concat(
+				"custom index testtable.",
+				StringUtil.toLowerCase(longIndexName),
+				": was renamed to ix_906fecd9"),
+			"custom index testtable.ix_test2: was created as btree on " +
+				"(left(\"longcolumn\", 676))",
+			"custom index testtable.ix_test3: was not migrated because",
+			"custom index testtable.ix_test5: was not migrated because " +
+				"nonunique index ix_test5 already exists on the same columns",
+			"custom index testtable.testtable: was renamed to ix_e1d669e2");
 		List<String> expectedIndexDefinitions = ListUtil.fromArray(
 			"CREATE INDEX ix_906fecd9 ON testtable USING btree (textcolumn, " +
 				"charcolumn)",
@@ -203,17 +214,6 @@ public class DBCopyTablesProcessTest {
 			"CREATE UNIQUE INDEX ix_test4 ON testtable USING btree " +
 				"(testcolumn, id)",
 			"CREATE UNIQUE INDEX testtable_pkey ON testtable USING btree (id)");
-		List<String> expectedCustomIndexInfos = ListUtil.fromArray(
-			StringBundler.concat(
-				"custom index testtable.",
-				StringUtil.toLowerCase(longIndexName),
-				": was renamed to ix_906fecd9"),
-			"custom index testtable.ix_test2: was created as btree on " +
-				"(left(\"longcolumn\", 676))",
-			"custom index testtable.ix_test3: was not migrated because",
-			"custom index testtable.ix_test5: was not migrated because " +
-				"nonunique index ix_test5 already exists on the same columns",
-			"custom index testtable.testtable: was renamed to ix_e1d669e2");
 		List<String> expectedMessages = ListUtil.fromArray(
 			"created index ix_test2 on table testtable in the default schema " +
 				"as a btree index on (left(\"longcolumn\", 676))",
