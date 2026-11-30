@@ -132,6 +132,8 @@ public class MonitorFactoryTest
 
 		monitorProperties.setProperty("monitor[a].parameter[cadence]", "3600");
 		monitorProperties.setProperty(
+			"monitor[a].parameter[cohort.name]", RandomTestUtil.randomString());
+		monitorProperties.setProperty(
 			"monitor[a].parameter[report.name]", RandomTestUtil.randomString());
 		monitorProperties.setProperty(
 			"monitor[a].parameter[url]",

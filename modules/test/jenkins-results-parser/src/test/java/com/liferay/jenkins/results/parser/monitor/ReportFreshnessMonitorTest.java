@@ -303,11 +303,11 @@ public class ReportFreshnessMonitorTest
 						"Unable to look up the latest \"generate-reports\" ",
 						"build in cohort ", _COHORT_NAME, ": "))));
 
+		testEquals(MonitorResult.Status.WARN, monitorResult.getStatus());
+
 		Map<String, String> metrics = monitorResult.getMetrics();
 
 		testEquals("7200", metrics.get("output.age.seconds"));
-
-		testEquals(MonitorResult.Status.WARN, monitorResult.getStatus());
 	}
 
 	@Test
@@ -391,6 +391,27 @@ public class ReportFreshnessMonitorTest
 		testEquals(
 			String.valueOf(generatedTimestamp),
 			metrics.get("generated.timestamp"));
+	}
+
+	@Test
+	public void testExecuteNoJenkinsMasters() throws Exception {
+		mockURLReaders();
+
+		_setStaleReportData();
+
+		Properties monitorProperties = _newMonitorProperties();
+
+		String cohortName = RandomTestUtil.randomString();
+
+		monitorProperties.setProperty(
+			"monitor[a].parameter[cohort.name]", cohortName);
+
+		MonitorResult monitorResult = _execute(monitorProperties);
+
+		testEquals(
+			_getStaleMessage("Unable to find a master in cohort " + cohortName),
+			monitorResult.getMessage());
+		testEquals(MonitorResult.Status.WARN, monitorResult.getStatus());
 	}
 
 	@Test
@@ -618,18 +639,10 @@ public class ReportFreshnessMonitorTest
 		_testReportFreshnessMonitorMissingProperty(
 			"monitor[a].parameter[cadence]");
 		_testReportFreshnessMonitorMissingProperty(
+			"monitor[a].parameter[cohort.name]");
+		_testReportFreshnessMonitorMissingProperty(
 			"monitor[a].parameter[report.name]");
 		_testReportFreshnessMonitorMissingProperty("monitor[a].parameter[url]");
-	}
-
-	@Test
-	public void testReportFreshnessMonitorCohortName() throws Exception {
-		mockURLReaders();
-
-		_setStaleReportData();
-
-		_testReportFreshnessMonitorCohortName("");
-		_testReportFreshnessMonitorCohortName(null);
 	}
 
 	@Test
@@ -832,24 +845,6 @@ public class ReportFreshnessMonitorTest
 			JenkinsResultsParserUtil.combine(
 				"No \"generate-reports\" build in cohort ", _COHORT_NAME,
 				" ran it among the newest 100 on each master"));
-	}
-
-	private void _testReportFreshnessMonitorCohortName(String cohortName) {
-		Properties monitorProperties = _newMonitorProperties();
-
-		if (cohortName == null) {
-			monitorProperties.remove("monitor[a].parameter[cohort.name]");
-		}
-		else {
-			monitorProperties.setProperty(
-				"monitor[a].parameter[cohort.name]", cohortName);
-		}
-
-		MonitorResult monitorResult = _execute(monitorProperties);
-
-		testEquals(
-			_getStaleMessage("Unable to find a master in cohort test-1"),
-			monitorResult.getMessage());
 	}
 
 	private void _testReportFreshnessMonitorInvalidProperty(
