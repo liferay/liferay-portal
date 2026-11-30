@@ -25,6 +25,7 @@
 		"@clayui/tabs": "^3.167.0",
 		"@clayui/tooltip": "^3.167.0",
 		"@liferay/frontend-data-set-web": "*",
+		"@liferay/layout-js-components-web": "*",
 		"classnames": "2.3.1",
 		"frontend-js-components-web": "*",
 		"frontend-js-web": "*",

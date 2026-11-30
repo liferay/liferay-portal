@@ -333,6 +333,7 @@ const Table = ({
 	onDrop,
 	onRowClick,
 	query,
+	showHeader,
 }: {
 	actions?: Array<IAction>;
 	fields: Array<IField>;
@@ -341,6 +342,7 @@ const Table = ({
 	onDrop: Function;
 	onRowClick?: TOnRowClick;
 	query: string;
+	showHeader: boolean;
 }) => {
 	const [, dropRef] = useDrop({
 		accept: ROW_DRAGGABLE,
@@ -351,23 +353,25 @@ const Table = ({
 
 	return (
 		<ClayTable className="orderable-table" ref={dropRef}>
-			<ClayTable.Head>
-				<ClayTable.Row>
-					<ClayTable.Cell className="drag-handle-cell" />
+			{showHeader && (
+				<ClayTable.Head>
+					<ClayTable.Row>
+						<ClayTable.Cell className="drag-handle-cell" />
 
-					{fields.map((field) => (
-						<ClayTable.Cell
-							className={`cell-${field.name}`}
-							headingCell
-							key={field.name}
-						>
-							{field.label}
-						</ClayTable.Cell>
-					))}
+						{fields.map((field) => (
+							<ClayTable.Cell
+								className={`cell-${field.name}`}
+								headingCell
+								key={field.name}
+							>
+								{field.label}
+							</ClayTable.Cell>
+						))}
 
-					{actions && <ClayTable.Cell className="actions-cell" />}
-				</ClayTable.Row>
-			</ClayTable.Head>
+						{actions && <ClayTable.Cell className="actions-cell" />}
+					</ClayTable.Row>
+				</ClayTable.Head>
+			)}
 
 			<ClayTable.Body>
 				{items.map((item, index) => (
@@ -402,6 +406,8 @@ interface IOrderableTableProps {
 	noItemsTitle: string;
 	onOrderChange: (args: {order: string}) => void;
 	onRowClick?: TOnRowClick;
+	showHeader?: boolean;
+	showSearch?: boolean;
 	title?: string;
 }
 
@@ -443,6 +449,8 @@ const OrderableTable = ({
 	noItemsTitle,
 	onOrderChange,
 	onRowClick,
+	showHeader = true,
+	showSearch = true,
 	title,
 }: IOrderableTableProps) => {
 	const [items, setItems] = useState(initialItems);
@@ -469,45 +477,53 @@ const OrderableTable = ({
 			)}
 
 			<ClayLayout.SheetSection>
-				<ManagementToolbar.Container>
-					<ManagementToolbar.ItemList expand>
-						<ManagementToolbar.Item className="nav-item-expand">
-							<Search onSearch={setQuery} query={query} />
-						</ManagementToolbar.Item>
+				{(showSearch || !!creationMenuItems?.length) && (
+					<ManagementToolbar.Container>
+						<ManagementToolbar.ItemList expand>
+							{showSearch && (
+								<ManagementToolbar.Item className="nav-item-expand">
+									<Search onSearch={setQuery} query={query} />
+								</ManagementToolbar.Item>
+							)}
 
-						{creationMenuItems?.length && (
-							<ManagementToolbar.Item>
-								{creationMenuItems.length > 1 ? (
-									<ClayDropDownWithItems
-										items={creationMenuItems}
-										trigger={
-											<ClayButtonWithIcon
-												aria-label={creationMenuLabel}
-												className="nav-btn nav-btn-monospaced"
-												symbol="plus"
-												title={creationMenuLabel}
-											/>
-										}
-									/>
-								) : (
-									<ClayButtonWithIcon
-										aria-label={
-											creationMenuItems[0].label ??
-											creationMenuLabel
-										}
-										className="nav-btn nav-btn-monospaced"
-										onClick={creationMenuItems[0].onClick}
-										symbol="plus"
-										title={
-											creationMenuItems[0].label ??
-											creationMenuLabel
-										}
-									/>
-								)}
-							</ManagementToolbar.Item>
-						)}
-					</ManagementToolbar.ItemList>
-				</ManagementToolbar.Container>
+							{creationMenuItems?.length && (
+								<ManagementToolbar.Item>
+									{creationMenuItems.length > 1 ? (
+										<ClayDropDownWithItems
+											items={creationMenuItems}
+											trigger={
+												<ClayButtonWithIcon
+													aria-label={
+														creationMenuLabel
+													}
+													className="nav-btn nav-btn-monospaced"
+													symbol="plus"
+													title={creationMenuLabel}
+												/>
+											}
+										/>
+									) : (
+										<ClayButtonWithIcon
+											aria-label={
+												creationMenuItems[0].label ??
+												creationMenuLabel
+											}
+											className="nav-btn nav-btn-monospaced"
+											onClick={
+												creationMenuItems[0].onClick
+											}
+											symbol="plus"
+											title={
+												creationMenuItems[0].label ??
+												creationMenuLabel
+											}
+										/>
+									)}
+								</ManagementToolbar.Item>
+							)}
+						</ManagementToolbar.ItemList>
+					</ManagementToolbar.Container>
+				)}
 
 				{items.length ? (
 
@@ -552,6 +568,7 @@ const OrderableTable = ({
 							}}
 							onRowClick={onRowClick}
 							query={query}
+							showHeader={showHeader}
 						/>
 					</DndProvider>
 				) : query ? (
