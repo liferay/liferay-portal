@@ -310,99 +310,9 @@ public class WorkflowTaskResourceTest extends BaseWorkflowTaskResourceTestCase {
 	@Override
 	@Test
 	public void testGetWorkflowTask() throws Exception {
-		WorkflowTask workflowTask1 = testGetWorkflowTask_addWorkflowTask();
-		WorkflowTask workflowTask2 = testGetWorkflowTask_addWorkflowTask();
+		super.testGetWorkflowTask();
 
-		long time = (System.currentTimeMillis() / Time.SECOND) * Time.SECOND;
-
-		WorkflowMetricsSLATaskResult workflowMetricsSLATaskResult1 =
-			new WorkflowMetricsSLATaskResult(
-				true, new Date(time - Time.HOUR), RandomTestUtil.randomLong());
-		WorkflowMetricsSLATaskResult workflowMetricsSLATaskResult2 =
-			new WorkflowMetricsSLATaskResult(
-				false, new Date(time + Time.HOUR), RandomTestUtil.randomLong());
-
-		Bundle bundle = FrameworkUtil.getBundle(WorkflowTaskResourceTest.class);
-
-		BundleContext bundleContext = bundle.getBundleContext();
-
-		ServiceRegistration<WorkflowMetricsSLATaskResultProvider>
-			serviceRegistration = bundleContext.registerService(
-				WorkflowMetricsSLATaskResultProvider.class,
-				workflowTaskId -> {
-					if (workflowTaskId == workflowTask1.getId()) {
-						return Arrays.asList(
-							workflowMetricsSLATaskResult1,
-							workflowMetricsSLATaskResult2);
-					}
-
-					return Collections.emptyList();
-				},
-				MapUtil.singletonDictionary(
-					"service.ranking", Integer.MAX_VALUE));
-
-		try {
-			WorkflowTask getWorkflowTask = workflowTaskResource.getWorkflowTask(
-				workflowTask1.getId());
-
-			assertEquals(workflowTask1, getWorkflowTask);
-			assertValid(getWorkflowTask);
-			Assert.assertNull(getWorkflowTask.getSlaResults());
-
-			WorkflowTaskResource slaResultsWorkflowTaskResource =
-				WorkflowTaskResource.builder(
-				).authentication(
-					"test@liferay.com", PropsValues.DEFAULT_ADMIN_PASSWORD
-				).endpoint(
-					testCompany.getVirtualHostname(),
-					PortalUtil.getPortalServerPort(false), "http"
-				).locale(
-					LocaleUtil.getDefault()
-				).parameter(
-					"nestedFields", "slaResults"
-				).build();
-
-			getWorkflowTask = slaResultsWorkflowTaskResource.getWorkflowTask(
-				workflowTask1.getId());
-
-			SLAResult[] slaResults = getWorkflowTask.getSlaResults();
-
-			Assert.assertEquals(
-				Arrays.toString(slaResults), 2, slaResults.length);
-
-			SLAResult slaResult = slaResults[0];
-
-			Assert.assertTrue(slaResult.getBreached());
-			Assert.assertEquals(
-				workflowMetricsSLATaskResult1.getOverdueDate(),
-				slaResult.getDateOverdue());
-			Assert.assertEquals(
-				Long.valueOf(
-					workflowMetricsSLATaskResult1.getSLADefinitionId()),
-				slaResult.getId());
-
-			slaResult = slaResults[1];
-
-			Assert.assertFalse(slaResult.getBreached());
-			Assert.assertEquals(
-				workflowMetricsSLATaskResult2.getOverdueDate(),
-				slaResult.getDateOverdue());
-			Assert.assertEquals(
-				Long.valueOf(
-					workflowMetricsSLATaskResult2.getSLADefinitionId()),
-				slaResult.getId());
-
-			getWorkflowTask = slaResultsWorkflowTaskResource.getWorkflowTask(
-				workflowTask2.getId());
-
-			slaResults = getWorkflowTask.getSlaResults();
-
-			Assert.assertEquals(
-				Arrays.toString(slaResults), 0, slaResults.length);
-		}
-		finally {
-			serviceRegistration.unregister();
-		}
+		_testGetWorkflowTaskWithSLAResults();
 	}
 
 	@Override
@@ -1405,6 +1315,103 @@ public class WorkflowTaskResourceTest extends BaseWorkflowTaskResourceTestCase {
 			Pagination.of(1, totalCount));
 
 		assertEquals(_workflowTasks, (List<WorkflowTask>)page3.getItems());
+	}
+
+	private void _testGetWorkflowTaskWithSLAResults() throws Exception {
+		WorkflowTask workflowTask1 = testGetWorkflowTask_addWorkflowTask();
+
+		long time = (System.currentTimeMillis() / Time.SECOND) * Time.SECOND;
+
+		WorkflowMetricsSLATaskResult workflowMetricsSLATaskResult1 =
+			new WorkflowMetricsSLATaskResult(
+				true, new Date(time - Time.HOUR), RandomTestUtil.randomLong());
+		WorkflowMetricsSLATaskResult workflowMetricsSLATaskResult2 =
+			new WorkflowMetricsSLATaskResult(
+				false, new Date(time + Time.HOUR), RandomTestUtil.randomLong());
+
+		Bundle bundle = FrameworkUtil.getBundle(WorkflowTaskResourceTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
+		ServiceRegistration<WorkflowMetricsSLATaskResultProvider>
+			serviceRegistration = bundleContext.registerService(
+				WorkflowMetricsSLATaskResultProvider.class,
+				workflowTaskId -> {
+					if (workflowTaskId == workflowTask1.getId()) {
+						return Arrays.asList(
+							workflowMetricsSLATaskResult1,
+							workflowMetricsSLATaskResult2);
+					}
+
+					return Collections.emptyList();
+				},
+				MapUtil.singletonDictionary(
+					"service.ranking", Integer.MAX_VALUE));
+
+		try {
+			WorkflowTask getWorkflowTask = workflowTaskResource.getWorkflowTask(
+				workflowTask1.getId());
+
+			assertEquals(workflowTask1, getWorkflowTask);
+			assertValid(getWorkflowTask);
+			Assert.assertNull(getWorkflowTask.getSlaResults());
+
+			WorkflowTaskResource slaResultsWorkflowTaskResource =
+				WorkflowTaskResource.builder(
+				).authentication(
+					"test@liferay.com", PropsValues.DEFAULT_ADMIN_PASSWORD
+				).endpoint(
+					testCompany.getVirtualHostname(),
+					PortalUtil.getPortalServerPort(false), "http"
+				).locale(
+					LocaleUtil.getDefault()
+				).parameter(
+					"nestedFields", "slaResults"
+				).build();
+
+			getWorkflowTask = slaResultsWorkflowTaskResource.getWorkflowTask(
+				workflowTask1.getId());
+
+			SLAResult[] slaResults = getWorkflowTask.getSlaResults();
+
+			Assert.assertEquals(
+				Arrays.toString(slaResults), 2, slaResults.length);
+
+			SLAResult slaResult = slaResults[0];
+
+			Assert.assertTrue(slaResult.getBreached());
+			Assert.assertEquals(
+				workflowMetricsSLATaskResult1.getOverdueDate(),
+				slaResult.getDateOverdue());
+			Assert.assertEquals(
+				Long.valueOf(
+					workflowMetricsSLATaskResult1.getSLADefinitionId()),
+				slaResult.getId());
+
+			slaResult = slaResults[1];
+
+			Assert.assertFalse(slaResult.getBreached());
+			Assert.assertEquals(
+				workflowMetricsSLATaskResult2.getOverdueDate(),
+				slaResult.getDateOverdue());
+			Assert.assertEquals(
+				Long.valueOf(
+					workflowMetricsSLATaskResult2.getSLADefinitionId()),
+				slaResult.getId());
+
+			WorkflowTask workflowTask2 = testGetWorkflowTask_addWorkflowTask();
+
+			getWorkflowTask = slaResultsWorkflowTaskResource.getWorkflowTask(
+				workflowTask2.getId());
+
+			slaResults = getWorkflowTask.getSlaResults();
+
+			Assert.assertEquals(
+				Arrays.toString(slaResults), 0, slaResults.length);
+		}
+		finally {
+			serviceRegistration.unregister();
+		}
 	}
 
 	private static WorkflowDefinition _workflowDefinition;

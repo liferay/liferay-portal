@@ -100,13 +100,13 @@ public class WorkflowMetricsSLATaskResultProviderImplTest
 					workflowMetricsSLATaskResults.get(1);
 
 				Assert.assertFalse(workflowMetricsSLATaskResult.isBreached());
+				Assert.assertTrue(
+					overdueDate.before(
+						workflowMetricsSLATaskResult.getOverdueDate()));
 				Assert.assertEquals(
 					workflowMetricsSLADefinition1.
 						getWorkflowMetricsSLADefinitionId(),
 					workflowMetricsSLATaskResult.getSLADefinitionId());
-				Assert.assertTrue(
-					overdueDate.before(
-						workflowMetricsSLATaskResult.getOverdueDate()));
 
 				return null;
 			});
@@ -137,9 +137,7 @@ public class WorkflowMetricsSLATaskResultProviderImplTest
 			kaleoTaskInstanceTokens.get(0);
 
 		completeKaleoTaskInstanceToken(kaleoInstance);
-
 		completeKaleoInstanceToken(kaleoInstance);
-
 		completeKaleoInstance(kaleoInstance);
 
 		UnsafeRunnable<Exception> jobExecutorUnsafeRunnable =

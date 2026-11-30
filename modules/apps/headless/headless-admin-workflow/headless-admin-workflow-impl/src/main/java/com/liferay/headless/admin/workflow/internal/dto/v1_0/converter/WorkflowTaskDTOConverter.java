@@ -116,7 +116,7 @@ public class WorkflowTaskDTOConverter
 		}
 	}
 
-	private SLAResult[] _toSLAResults(long workflowTaskId) {
+	private SLAResult[] _toSLAResults(long taskId) {
 		WorkflowMetricsSLATaskResultProvider
 			workflowMetricsSLATaskResultProvider =
 				_workflowMetricsSLATaskResultProviderSnapshot.get();
@@ -127,7 +127,7 @@ public class WorkflowTaskDTOConverter
 
 		return TransformUtil.transformToArray(
 			workflowMetricsSLATaskResultProvider.
-				getWorkflowMetricsSLATaskResults(workflowTaskId),
+				getWorkflowMetricsSLATaskResults(taskId),
 			workflowMetricsSLATaskResult -> new SLAResult() {
 				{
 					setBreached(workflowMetricsSLATaskResult::isBreached);

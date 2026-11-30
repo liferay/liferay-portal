@@ -32,6 +32,7 @@ import com.liferay.portal.workflow.metrics.sla.task.WorkflowMetricsSLATaskResult
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 
 import java.util.Collections;
@@ -99,7 +100,6 @@ public class WorkflowMetricsSLATaskResultProviderImpl
 			QueriesUtil.term("instanceId", instanceId), termsQuery);
 
 		searchSearchRequest.setQuery(booleanQuery);
-
 		searchSearchRequest.setSelectedFieldNames(
 			"overdueDate", "slaDefinitionId");
 		searchSearchRequest.setSize(slaDefinitionIds.length);
@@ -115,12 +115,12 @@ public class WorkflowMetricsSLATaskResultProviderImpl
 			LocalDateTime overdueLocalDateTime = LocalDateTime.parse(
 				document.getString("overdueDate"), _dateTimeFormatter);
 
+			ZonedDateTime overdueZonedDateTime = overdueLocalDateTime.atZone(
+				ZoneId.systemDefault());
+
 			overdueDates.put(
 				document.getString("slaDefinitionId"),
-				Date.from(
-					overdueLocalDateTime.atZone(
-						ZoneId.systemDefault()
-					).toInstant()));
+				Date.from(overdueZonedDateTime.toInstant()));
 		}
 
 		return overdueDates;
@@ -179,7 +179,6 @@ public class WorkflowMetricsSLATaskResultProviderImpl
 			QueriesUtil.term("status", WorkflowMetricsSLAStatus.NEW.name()));
 
 		searchSearchRequest.setQuery(booleanQuery);
-
 		searchSearchRequest.setSelectedFieldNames(
 			"breached", "slaDefinitionId");
 		searchSearchRequest.setSize(workflowMetricsSLADefinitions.size());
