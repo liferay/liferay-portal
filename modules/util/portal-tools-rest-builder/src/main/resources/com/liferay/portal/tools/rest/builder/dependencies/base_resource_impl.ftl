@@ -1107,6 +1107,8 @@ public abstract class Base${schemaName}ResourceImpl
 
 												return ${schemaVarName};
 											}
+
+											throw exception;
 										}
 									<#else>
 
@@ -1135,6 +1137,8 @@ public abstract class Base${schemaName}ResourceImpl
 										</#if>
 
 										}
+
+										throw exception;
 									}
 									</#if>
 							}
