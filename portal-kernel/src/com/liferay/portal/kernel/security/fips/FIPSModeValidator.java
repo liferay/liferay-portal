@@ -163,6 +163,30 @@ public class FIPSModeValidator {
 		}
 	}
 
+	public static void validateJWSAlgorithm(String algorithm, byte[] key) {
+		if (!PropsValues.FIPS_ENABLED) {
+			return;
+		}
+
+		if ((algorithm == null) ||
+			!_allowedJWSHMACAlgorithmKeyLengths.containsKey(algorithm)) {
+
+			throw new SecurityException(
+				"JWS algorithm \"" + algorithm +
+					"\" with a symmetric key is not allowed in FIPS mode");
+		}
+
+		int keyLength = _allowedJWSHMACAlgorithmKeyLengths.get(algorithm);
+
+		if ((key == null) || (key.length < keyLength)) {
+			throw new SecurityException(
+				StringBundler.concat(
+					"JWS algorithm \"", algorithm,
+					"\" with a key shorter than ", keyLength,
+					" bytes is not allowed in FIPS mode"));
+		}
+	}
+
 	public static void validateKey(String algorithm, int keySize) {
 		if (!PropsValues.FIPS_ENABLED) {
 			return;
@@ -729,6 +753,9 @@ public class FIPSModeValidator {
 	private static final Set<String> _allowedJWSAlgorithms = Set.of(
 		"ES256", "ES384", "ES512", "EdDSA", "PS256", "PS384", "PS512", "RS256",
 		"RS384", "RS512");
+	private static final Map<String, Integer>
+		_allowedJWSHMACAlgorithmKeyLengths = Map.of(
+			"HS256", 32, "HS384", 48, "HS512", 64);
 	private static final Map<String, List<String>> _allowedProviderNames =
 		Map.of(
 			"AmazonCorrettoCryptoProvider",

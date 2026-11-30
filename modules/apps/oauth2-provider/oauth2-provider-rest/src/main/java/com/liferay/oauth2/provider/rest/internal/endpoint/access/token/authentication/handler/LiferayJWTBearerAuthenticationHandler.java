@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.security.fips.FIPSAuditUtil;
 import com.liferay.portal.kernel.security.fips.FIPSModeValidator;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -35,6 +36,8 @@ import org.apache.cxf.jaxrs.utils.HttpUtils;
 import org.apache.cxf.jaxrs.utils.JAXRSUtils;
 import org.apache.cxf.message.Message;
 import org.apache.cxf.rs.security.jose.common.JoseConstants;
+import org.apache.cxf.rs.security.jose.common.JoseUtils;
+import org.apache.cxf.rs.security.jose.jwa.SignatureAlgorithm;
 import org.apache.cxf.rs.security.jose.jwk.JsonWebKey;
 import org.apache.cxf.rs.security.jose.jwk.JsonWebKeys;
 import org.apache.cxf.rs.security.jose.jwk.JwkUtils;
@@ -139,25 +142,10 @@ public class LiferayJWTBearerAuthenticationHandler
 					"No client was found for the JWT subject");
 			}
 
-			String algorithm = GetterUtil.getString(
-				jwtToken.getJwsHeader(JoseConstants.HEADER_ALGORITHM), null);
-
-			try {
-				FIPSModeValidator.validateJWSAlgorithm(algorithm);
-			}
-			catch (SecurityException securityException) {
-				FIPSAuditUtil.write(
-					FIPSAuditEventFactory.createFederationTokenRejected(
-						OAuth2HttpRequestUtil.getRequestURI(), algorithm,
-						GetterUtil.getString(
-							jwtToken.getClaim(JwtConstants.CLAIM_ISSUER), null),
-						"JWT"));
-
-				throw securityException;
-			}
-
 			String tokenEndpointAuthMethod =
 				client.getTokenEndpointAuthMethod();
+
+			byte[] key = null;
 
 			if (tokenEndpointAuthMethod.equals("client_secret_jwt")) {
 				String clientSecret = client.getClientSecret();
@@ -181,7 +169,41 @@ public class LiferayJWTBearerAuthenticationHandler
 					clientSecret = new String(encoder.encode(bytes), "UTF-8");
 				}
 
-				return new HmacJwsSignatureVerifier(clientSecret);
+				key = JoseUtils.decode(clientSecret);
+			}
+
+			String algorithm = GetterUtil.getString(
+				jwtToken.getJwsHeader(JoseConstants.HEADER_ALGORITHM), null);
+
+			try {
+				if (key == null) {
+					FIPSModeValidator.validateJWSAlgorithm(algorithm);
+				}
+				else {
+					FIPSModeValidator.validateJWSAlgorithm(algorithm, key);
+				}
+			}
+			catch (SecurityException securityException) {
+				FIPSAuditUtil.write(
+					FIPSAuditEventFactory.createFederationTokenRejected(
+						OAuth2HttpRequestUtil.getRequestURI(), algorithm,
+						GetterUtil.getString(
+							jwtToken.getClaim(JwtConstants.CLAIM_ISSUER), null),
+						"JWT"));
+
+				throw securityException;
+			}
+
+			if (key != null) {
+				SignatureAlgorithm signatureAlgorithm =
+					SignatureAlgorithm.HS256;
+
+				if (PropsValues.FIPS_ENABLED) {
+					signatureAlgorithm = SignatureAlgorithm.getAlgorithm(
+						algorithm);
+				}
+
+				return new HmacJwsSignatureVerifier(key, signatureAlgorithm);
 			}
 
 			if (tokenEndpointAuthMethod.equals("private_key_jwt")) {
