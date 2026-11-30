@@ -269,10 +269,6 @@ public interface AssetEntryAssetCategoryRelLocalService
 			long assetEntryId, int start, int end,
 			OrderByComparator<AssetEntryAssetCategoryRel> orderByComparator);
 
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Map<Long, List<AssetEntryAssetCategoryRel>>
-		getAssetEntryAssetCategoryRelsByAssetEntryIds(long[] assetEntryIds);
-
 	/**
 	 * Returns the number of asset entry asset category rels.
 	 *
@@ -291,6 +287,10 @@ public interface AssetEntryAssetCategoryRelLocalService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getAssetEntryAssetCategoryRelsCountByClassNameId(
 		long assetCategoryId, long classNameId);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public Map<Long, List<AssetEntryAssetCategoryRel>>
+		getAssetEntryAssetCategoryRelsMapByAssetEntryIds(long[] assetEntryIds);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public IndexableActionableDynamicQuery getIndexableActionableDynamicQuery();
@@ -340,4 +340,4 @@ public interface AssetEntryAssetCategoryRelLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:177603434
+// LIFERAY-SERVICE-BUILDER-HASH:209426766

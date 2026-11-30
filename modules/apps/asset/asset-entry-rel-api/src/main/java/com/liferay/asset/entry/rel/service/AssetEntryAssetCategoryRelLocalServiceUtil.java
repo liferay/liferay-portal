@@ -322,13 +322,6 @@ public class AssetEntryAssetCategoryRelLocalServiceUtil {
 			assetEntryId, start, end, orderByComparator);
 	}
 
-	public static Map<Long, List<AssetEntryAssetCategoryRel>>
-		getAssetEntryAssetCategoryRelsByAssetEntryIds(long[] assetEntryIds) {
-
-		return getService().getAssetEntryAssetCategoryRelsByAssetEntryIds(
-			assetEntryIds);
-	}
-
 	/**
 	 * Returns the number of asset entry asset category rels.
 	 *
@@ -355,6 +348,13 @@ public class AssetEntryAssetCategoryRelLocalServiceUtil {
 
 		return getService().getAssetEntryAssetCategoryRelsCountByClassNameId(
 			assetCategoryId, classNameId);
+	}
+
+	public static Map<Long, List<AssetEntryAssetCategoryRel>>
+		getAssetEntryAssetCategoryRelsMapByAssetEntryIds(long[] assetEntryIds) {
+
+		return getService().getAssetEntryAssetCategoryRelsMapByAssetEntryIds(
+			assetEntryIds);
 	}
 
 	public static
@@ -409,4 +409,4 @@ public class AssetEntryAssetCategoryRelLocalServiceUtil {
 			AssetEntryAssetCategoryRelLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1713924075
+// LIFERAY-SERVICE-BUILDER-HASH:1779895567
