@@ -282,6 +282,8 @@ definition {
 
 		Button.clickDone();
 
+		SelectFrame.selectFrameTop();
+
 		Alert.viewSuccessMessage();
 	}
 
