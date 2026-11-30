@@ -1318,6 +1318,12 @@ public abstract class BaseBuild implements Build {
 			return _testReportJSONObject;
 		}
 
+		if (_cachedDownstreamBuildReport != null) {
+			_testReportJSONObject = _getCachedTestReportJSONObject();
+
+			return _testReportJSONObject;
+		}
+
 		String result = getResult();
 
 		if (result == null) {
@@ -3229,8 +3235,15 @@ public abstract class BaseBuild implements Build {
 			readyToArchive = false;
 		}
 		else if (!(this instanceof TopLevelBuild)) {
-			JSONObject buildJSONObject = JenkinsAPIUtil.getAPIJSONObject(
-				getBuildURL(), "duration");
+			JSONObject buildJSONObject = null;
+
+			if (_cachedDownstreamBuildReport != null) {
+				buildJSONObject = getBuildJSONObject();
+			}
+			else {
+				buildJSONObject = JenkinsAPIUtil.getAPIJSONObject(
+					getBuildURL(), "duration");
+			}
 
 			if (buildJSONObject != null) {
 				long duration = buildJSONObject.optLong("duration", 0L);
@@ -3395,6 +3408,17 @@ public abstract class BaseBuild implements Build {
 			"timestamp", timestamp
 		).put(
 			"url", getBuildURL()
+		);
+	}
+
+	private JSONObject _getCachedTestReportJSONObject() {
+		return new JSONObject(
+		).put(
+			"failCount", _cachedDownstreamBuildReport.getFailCount()
+		).put(
+			"passCount", _cachedDownstreamBuildReport.getPassCount()
+		).put(
+			"skipCount", _cachedDownstreamBuildReport.getSkipCount()
 		);
 	}
 
