@@ -278,7 +278,7 @@ public class AssetTagLocalServiceTest {
 	}
 
 	@Test
-	public void testGetEntryTags() throws Exception {
+	public void testGetEntryTagsMap() throws Exception {
 		AssetEntry assetEntry1 = AssetTestUtil.addAssetEntry(
 			_group.getGroupId());
 		AssetEntry assetEntry2 = AssetTestUtil.addAssetEntry(
@@ -326,7 +326,7 @@ public class AssetTagLocalServiceTest {
 			Collections.singletonList(assetTag2),
 			entryTagsMap.get(assetEntry2.getEntryId()));
 
-		_assertEntryTags(entryIds, entryTagsMap);
+		_assertEntryTagsMap(entryIds, entryTagsMap);
 
 		_assetTagLocalService.addAssetEntryAssetTag(
 			assetEntry3.getEntryId(), assetTag1);
@@ -337,7 +337,7 @@ public class AssetTagLocalServiceTest {
 			Collections.singletonList(assetTag1),
 			entryTagsMap.get(assetEntry3.getEntryId()));
 
-		_assertEntryTags(entryIds, entryTagsMap);
+		_assertEntryTagsMap(entryIds, entryTagsMap);
 
 		_ctCollection = _ctCollectionLocalService.addCTCollection(
 			null, TestPropsValues.getCompanyId(), TestPropsValues.getUserId(),
@@ -361,7 +361,7 @@ public class AssetTagLocalServiceTest {
 				Arrays.asList(assetTag2, assetTag3),
 				entryTagsMap.get(assetEntry2.getEntryId()));
 
-			_assertEntryTags(entryIds, entryTagsMap);
+			_assertEntryTagsMap(entryIds, entryTagsMap);
 		}
 
 		entryTagsMap = _assetTagLocalService.getEntryTagsMap(entryIds);
@@ -373,7 +373,7 @@ public class AssetTagLocalServiceTest {
 			Collections.singletonList(assetTag2),
 			entryTagsMap.get(assetEntry2.getEntryId()));
 
-		_assertEntryTags(entryIds, entryTagsMap);
+		_assertEntryTagsMap(entryIds, entryTagsMap);
 
 		Assert.assertEquals(
 			Collections.emptyMap(),
@@ -580,7 +580,7 @@ public class AssetTagLocalServiceTest {
 			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID, _serviceContext);
 	}
 
-	private void _assertEntryTags(
+	private void _assertEntryTagsMap(
 		long[] entryIds, Map<Long, List<AssetTag>> entryTagsMap) {
 
 		for (long entryId : entryIds) {

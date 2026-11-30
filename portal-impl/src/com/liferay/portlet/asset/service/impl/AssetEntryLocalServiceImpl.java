@@ -246,15 +246,15 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 			return Collections.emptyMap();
 		}
 
-		Map<Long, AssetEntry> assetEntries = new HashMap<>();
+		Map<Long, AssetEntry> assetEntriesMap = new HashMap<>();
 
 		for (AssetEntry assetEntry :
 				assetEntryPersistence.findByC_C(classNameId, classPKs)) {
 
-			assetEntries.put(assetEntry.getClassPK(), assetEntry);
+			assetEntriesMap.put(assetEntry.getClassPK(), assetEntry);
 		}
 
-		return assetEntries;
+		return assetEntriesMap;
 	}
 
 	@Override

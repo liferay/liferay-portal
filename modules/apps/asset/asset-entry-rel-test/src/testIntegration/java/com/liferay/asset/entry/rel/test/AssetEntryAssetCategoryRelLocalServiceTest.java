@@ -283,7 +283,40 @@ public class AssetEntryAssetCategoryRelLocalServiceTest {
 	}
 
 	@Test
-	public void testGetAssetEntryAssetCategoryRelsByAssetEntryIds() {
+	public void testGetAssetEntryAssetCategoryRelsCount() {
+		long assetEntryId = RandomTestUtil.randomLong();
+
+		_addAssetEntryAssetCategoryRel(
+			assetEntryId, RandomTestUtil.randomLong());
+
+		_addAssetEntryAssetCategoryRel(
+			assetEntryId, RandomTestUtil.randomLong());
+
+		Assert.assertEquals(
+			2,
+			_assetEntryAssetCategoryRelLocalService.
+				getAssetEntryAssetCategoryRelsCount(assetEntryId));
+	}
+
+	@Test
+	public void testGetAssetEntryAssetCategoryRelsCountByClassNameId() {
+		AssetEntry assetEntry = AssetTestUtil.addAssetEntry(
+			_group.getGroupId(), null, FriendlyURLEntry.class.getName());
+		long assetCategoryId = RandomTestUtil.randomLong();
+
+		_addAssetEntryAssetCategoryRel(
+			assetEntry.getEntryId(), assetCategoryId);
+
+		Assert.assertEquals(
+			_initialAssetEntryAssetCategoryRelsCount + 1,
+			_assetEntryAssetCategoryRelLocalService.
+				getAssetEntryAssetCategoryRelsCountByClassNameId(
+					assetCategoryId,
+					_portal.getClassNameId(FriendlyURLEntry.class)));
+	}
+
+	@Test
+	public void testGetAssetEntryAssetCategoryRelsMapByAssetEntryIds() {
 		long assetEntryId1 = RandomTestUtil.randomLong();
 
 		long[] assetCategoryIds = {
@@ -342,39 +375,6 @@ public class AssetEntryAssetCategoryRelLocalServiceTest {
 			Collections.emptyMap(),
 			_assetEntryAssetCategoryRelLocalService.
 				getAssetEntryAssetCategoryRelsMapByAssetEntryIds(new long[0]));
-	}
-
-	@Test
-	public void testGetAssetEntryAssetCategoryRelsCount() {
-		long assetEntryId = RandomTestUtil.randomLong();
-
-		_addAssetEntryAssetCategoryRel(
-			assetEntryId, RandomTestUtil.randomLong());
-
-		_addAssetEntryAssetCategoryRel(
-			assetEntryId, RandomTestUtil.randomLong());
-
-		Assert.assertEquals(
-			2,
-			_assetEntryAssetCategoryRelLocalService.
-				getAssetEntryAssetCategoryRelsCount(assetEntryId));
-	}
-
-	@Test
-	public void testGetAssetEntryAssetCategoryRelsCountByClassNameId() {
-		AssetEntry assetEntry = AssetTestUtil.addAssetEntry(
-			_group.getGroupId(), null, FriendlyURLEntry.class.getName());
-		long assetCategoryId = RandomTestUtil.randomLong();
-
-		_addAssetEntryAssetCategoryRel(
-			assetEntry.getEntryId(), assetCategoryId);
-
-		Assert.assertEquals(
-			_initialAssetEntryAssetCategoryRelsCount + 1,
-			_assetEntryAssetCategoryRelLocalService.
-				getAssetEntryAssetCategoryRelsCountByClassNameId(
-					assetCategoryId,
-					_portal.getClassNameId(FriendlyURLEntry.class)));
 	}
 
 	private AssetEntryAssetCategoryRel _addAssetEntryAssetCategoryRel(

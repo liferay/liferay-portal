@@ -327,7 +327,7 @@ public class AssetTagLocalServiceImpl extends AssetTagLocalServiceBaseImpl {
 			}
 		}
 
-		Map<Serializable, AssetTag> tags =
+		Map<Serializable, AssetTag> tagsMap =
 			assetTagPersistence.fetchByPrimaryKeys(tagIds);
 
 		for (Map.Entry<Long, long[]> entry : tagIdsMap.entrySet()) {
@@ -339,7 +339,7 @@ public class AssetTagLocalServiceImpl extends AssetTagLocalServiceBaseImpl {
 
 			entryTagsMap.put(
 				entry.getKey(),
-				TransformUtil.transformToList(entryTagIds, tags::get));
+				TransformUtil.transformToList(entryTagIds, tagsMap::get));
 		}
 
 		return entryTagsMap;

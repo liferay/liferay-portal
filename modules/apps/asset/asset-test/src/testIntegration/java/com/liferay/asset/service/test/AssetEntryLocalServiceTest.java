@@ -103,7 +103,7 @@ public class AssetEntryLocalServiceTest {
 	}
 
 	@Test
-	public void testFetchEntries() throws Exception {
+	public void testFetchEntriesMap() throws Exception {
 		String className = RandomTestUtil.randomString();
 
 		AssetEntry assetEntry1 = AssetTestUtil.addAssetEntry(
