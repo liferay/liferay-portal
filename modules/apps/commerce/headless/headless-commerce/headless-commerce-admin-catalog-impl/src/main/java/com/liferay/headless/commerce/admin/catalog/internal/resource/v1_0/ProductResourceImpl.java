@@ -291,6 +291,8 @@ public class ProductResourceImpl
 
 							return product;
 						}
+
+						throw exception;
 					}
 				}
 				else if (product.getExternalReferenceCode() != null) {

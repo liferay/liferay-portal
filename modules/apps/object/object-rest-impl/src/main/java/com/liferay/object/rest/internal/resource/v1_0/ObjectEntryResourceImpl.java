@@ -239,6 +239,8 @@ public class ObjectEntryResourceImpl
 
 								return objectEntry;
 							}
+
+							throw exception;
 						}
 					}
 					else if (objectEntry.getExternalReferenceCode() != null) {
