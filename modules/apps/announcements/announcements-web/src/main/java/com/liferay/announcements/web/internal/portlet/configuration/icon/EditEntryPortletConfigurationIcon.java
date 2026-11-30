@@ -16,10 +16,10 @@ import com.liferay.portal.kernel.portlet.configuration.icon.BasePortletConfigura
 import com.liferay.portal.kernel.portlet.configuration.icon.PortletConfigurationIcon;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portlet.announcements.service.permission.AnnouncementsEntryPermission;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
@@ -95,7 +95,7 @@ public class EditEntryPortletConfigurationIcon
 				(ThemeDisplay)portletRequest.getAttribute(
 					WebKeys.THEME_DISPLAY);
 
-			return AnnouncementsEntryPermission.contains(
+			return _announcementsEntryModelResourcePermission.contains(
 				themeDisplay.getPermissionChecker(),
 				ActionUtil.getEntry(portletRequest), ActionKeys.UPDATE);
 		}
@@ -106,6 +106,12 @@ public class EditEntryPortletConfigurationIcon
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		EditEntryPortletConfigurationIcon.class);
+
+	@Reference(
+		target = "(model.class.name=com.liferay.announcements.kernel.model.AnnouncementsEntry)"
+	)
+	private ModelResourcePermission<AnnouncementsEntry>
+		_announcementsEntryModelResourcePermission;
 
 	@Reference
 	private Language _language;
