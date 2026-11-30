@@ -19,6 +19,7 @@ import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.sql.dsl.expression.Predicate;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.interval.IntervalActionProcessor;
@@ -37,9 +38,11 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MapUtil;
+import com.liferay.portal.kernel.util.Time;
 
 import java.io.Serializable;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -81,6 +84,12 @@ public class CheckRemoteImportProcessesSchedulerJobConfiguration
 
 		Map<String, Serializable> values = objectEntry.getValues();
 
+		int retryDelayMinutes = MapUtil.getInteger(values, "retryDelayMinutes");
+
+		if (_isSkipCheckRemoteImportProcess(objectEntry, retryDelayMinutes)) {
+			return false;
+		}
+
 		ObjectEntry remoteInstanceObjectEntry =
 			_objectEntryLocalService.getObjectEntry(
 				MapUtil.getLong(
@@ -88,24 +97,34 @@ public class CheckRemoteImportProcessesSchedulerJobConfiguration
 					RemoteInstanceConstants.
 						OBJECT_FIELD_NAME_REMOTE_INSTANCE_ID));
 
-		JSONObject importProcessJSONObject =
-			RemoteImportHttpUtil.fetchImportProcessJSONObject(
-				objectEntry.getCompanyId(),
-				MapUtil.getLong(values, "remoteImportProcessId"),
-				remoteInstanceObjectEntry.getValues());
+		JSONObject importProcessJSONObject = null;
+
+		try {
+			importProcessJSONObject =
+				RemoteImportHttpUtil.fetchImportProcessJSONObject(
+					objectEntry.getCompanyId(),
+					MapUtil.getLong(values, "remoteImportProcessId"),
+					remoteInstanceObjectEntry.getValues());
+		}
+		catch (Exception exception) {
+			return _handleException(exception, objectEntry, retryDelayMinutes);
+		}
 
 		if (importProcessJSONObject == null) {
-			_updateObjectEntry(
-				objectEntry,
-				HashMapBuilder.<String, Serializable>put(
-					"errorMessage",
-					_language.get(
-						_getLocale(objectEntry.getUserId()),
-						"the-remote-import-was-deleted-from-the-remote-" +
-							"instance")
-				).put(
-					"importStatus", BackgroundTaskConstants.STATUS_FAILED
-				).build());
+			RemoteImportUserNotificationUtil.sendUserNotificationEvent(
+				_updateObjectEntry(
+					objectEntry,
+					HashMapBuilder.<String, Serializable>put(
+						"errorMessage",
+						_language.get(
+							_getLocale(objectEntry.getUserId()),
+							"the-remote-import-was-deleted-from-the-remote-" +
+								"instance")
+					).put(
+						"importStatus", BackgroundTaskConstants.STATUS_FAILED
+					).put(
+						"retryDelayMinutes", 0
+					).build()));
 
 			return true;
 		}
@@ -115,19 +134,30 @@ public class CheckRemoteImportProcessesSchedulerJobConfiguration
 
 		int status = statusJSONObject.getInt("code");
 
-		if (!ArrayUtil.contains(
+		if (ArrayUtil.contains(
 				RemoteInstanceConstants.STATUSES_COMPLETED, status)) {
 
-			return false;
+			RemoteImportUserNotificationUtil.sendUserNotificationEvent(
+				_updateObjectEntry(
+					objectEntry,
+					HashMapBuilder.<String, Serializable>put(
+						"importStatus", status
+					).put(
+						"retryDelayMinutes", 0
+					).build()));
+
+			return true;
 		}
 
-		_updateObjectEntry(
-			objectEntry,
-			HashMapBuilder.<String, Serializable>put(
-				"importStatus", status
-			).build());
+		if (retryDelayMinutes > 0) {
+			_updateObjectEntry(
+				objectEntry,
+				HashMapBuilder.<String, Serializable>put(
+					"retryDelayMinutes", 0
+				).build());
+		}
 
-		return true;
+		return false;
 	}
 
 	private void _checkRemoteImportProcesses(long companyId) throws Exception {
@@ -212,17 +242,78 @@ public class CheckRemoteImportProcessesSchedulerJobConfiguration
 		return user.getLocale();
 	}
 
-	private void _updateObjectEntry(
+	private boolean _handleException(
+			Exception exception, ObjectEntry objectEntry, int retryDelayMinutes)
+		throws Exception {
+
+		int nextRetryDelayMinutes = Math.max(retryDelayMinutes * 2, 1);
+
+		if ((retryDelayMinutes == 0) ||
+			(nextRetryDelayMinutes > _RETRY_DELAY_MINUTES_MAX)) {
+
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Unable to check remote import process ",
+						objectEntry.getObjectEntryId(), ": ",
+						exception.getMessage()));
+			}
+		}
+
+		if (nextRetryDelayMinutes > _RETRY_DELAY_MINUTES_MAX) {
+			RemoteImportUserNotificationUtil.sendUserNotificationEvent(
+				_updateObjectEntry(
+					objectEntry,
+					HashMapBuilder.<String, Serializable>put(
+						"errorMessage", exception.getMessage()
+					).put(
+						"importStatus", BackgroundTaskConstants.STATUS_CANCELLED
+					).put(
+						"retryDelayMinutes", 0
+					).build()));
+
+			return true;
+		}
+
+		_updateObjectEntry(
+			objectEntry,
+			HashMapBuilder.<String, Serializable>put(
+				"retryDelayMinutes", nextRetryDelayMinutes
+			).build());
+
+		return false;
+	}
+
+	private boolean _isSkipCheckRemoteImportProcess(
+		ObjectEntry objectEntry, int retryDelayMinutes) {
+
+		if (retryDelayMinutes == 0) {
+			return false;
+		}
+
+		Date modifiedDate = objectEntry.getModifiedDate();
+
+		long retryTime =
+			modifiedDate.getTime() + (retryDelayMinutes * Time.MINUTE);
+
+		if (retryTime > System.currentTimeMillis()) {
+			return true;
+		}
+
+		return false;
+	}
+
+	private ObjectEntry _updateObjectEntry(
 			ObjectEntry objectEntry, Map<String, Serializable> values)
 		throws Exception {
 
-		RemoteImportUserNotificationUtil.sendUserNotificationEvent(
-			_objectEntryLocalService.partialUpdateObjectEntry(
-				objectEntry.getUserId(), objectEntry.getObjectEntryId(),
-				ObjectEntryFolderConstants.
-					PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
-				values, new ServiceContext()));
+		return _objectEntryLocalService.partialUpdateObjectEntry(
+			objectEntry.getUserId(), objectEntry.getObjectEntryId(),
+			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
+			values, new ServiceContext());
 	}
+
+	private static final int _RETRY_DELAY_MINUTES_MAX = 60;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CheckRemoteImportProcessesSchedulerJobConfiguration.class);
