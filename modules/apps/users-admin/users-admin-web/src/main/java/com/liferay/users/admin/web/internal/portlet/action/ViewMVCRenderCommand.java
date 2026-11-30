@@ -8,6 +8,7 @@ package com.liferay.users.admin.web.internal.portlet.action;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.users.admin.constants.UsersAdminManagementToolbarKeys;
 import com.liferay.users.admin.constants.UsersAdminPortletKeys;
 import com.liferay.users.admin.user.action.contributor.UserActionContributor;
@@ -17,10 +18,13 @@ import com.liferay.users.admin.web.internal.users.admin.management.toolbar.Filte
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
+import java.util.Objects;
+
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Pei-Jung Lan
@@ -28,6 +32,7 @@ import org.osgi.service.component.annotations.Deactivate;
 @Component(
 	property = {
 		"jakarta.portlet.name=" + UsersAdminPortletKeys.MY_ORGANIZATIONS,
+		"jakarta.portlet.name=" + UsersAdminPortletKeys.SERVICE_ACCOUNTS,
 		"jakarta.portlet.name=" + UsersAdminPortletKeys.USERS_ADMIN,
 		"mvc.command.name=/", "mvc.command.name=/users_admin/view"
 	},
@@ -42,7 +47,7 @@ public class ViewMVCRenderCommand implements MVCRenderCommand {
 		renderRequest.setAttribute(
 			UsersAdminWebKeys.MANAGEMENT_TOOLBAR_FILTER_CONTRIBUTORS,
 			FilterContributorRegistryUtil.getFilterContributors(
-				UsersAdminManagementToolbarKeys.VIEW_FLAT_USERS));
+				_getManagementToolbarKey(renderRequest)));
 		renderRequest.setAttribute(
 			UsersAdminWebKeys.USER_ACTION_CONTRIBUTORS,
 			_serviceTrackerList.toArray(new UserActionContributor[0]));
@@ -60,6 +65,20 @@ public class ViewMVCRenderCommand implements MVCRenderCommand {
 	protected void deactivate() {
 		_serviceTrackerList.close();
 	}
+
+	private String _getManagementToolbarKey(RenderRequest renderRequest) {
+		if (Objects.equals(
+				_portal.getPortletId(renderRequest),
+				UsersAdminPortletKeys.SERVICE_ACCOUNTS)) {
+
+			return UsersAdminManagementToolbarKeys.VIEW_SERVICE_ACCOUNTS;
+		}
+
+		return UsersAdminManagementToolbarKeys.VIEW_FLAT_USERS;
+	}
+
+	@Reference
+	private Portal _portal;
 
 	private ServiceTrackerList<UserActionContributor> _serviceTrackerList;
 
