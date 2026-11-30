@@ -32,9 +32,13 @@ const AppShell: React.FC<IAppShellProps> = ({children, groupId}) => {
 
 	// The chatbot is provisioned per workspace, so it follows the route.
 
+	const workspace = project?.friendlyURL
+		? project.friendlyURL.substring(1)
+		: groupId;
+
 	useEffect(() => {
-		syncAIHubChatbot(groupId);
-	}, [groupId]);
+		syncAIHubChatbot(workspace);
+	}, [workspace]);
 
 	// The stored cookie decides whether Pendo may start. `trackingConsent` is
 	// not read here: it only re-runs the effect once the banner stores a

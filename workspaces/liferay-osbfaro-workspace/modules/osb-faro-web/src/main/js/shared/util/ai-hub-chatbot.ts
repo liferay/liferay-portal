@@ -9,9 +9,9 @@ interface Chatbot {
 	aiHubURL: string;
 	externalReferenceCode: string;
 
-	// The `:groupId` segment of `/workspace/:groupId/...`: a project's friendly
-	// URL when it has one, its group id otherwise. A chatbot that names no
-	// workspace answers on every one of them.
+	// A project's friendly URL without its leading slash when it has one, its
+	// group id otherwise. A chatbot that names no workspace answers on every
+	// one of them.
 
 	workspace?: string;
 }
@@ -155,8 +155,8 @@ function unmount() {
 }
 
 /**
- * Mounts or removes the widget to match `workspace`, the `:groupId` the router
- * matched, which is `undefined` outside a workspace.
+ * Mounts or removes the widget to match `workspace`, which is `undefined`
+ * outside a workspace.
  */
 export function syncAIHubChatbot(workspace?: string) {
 	const chatbot =
