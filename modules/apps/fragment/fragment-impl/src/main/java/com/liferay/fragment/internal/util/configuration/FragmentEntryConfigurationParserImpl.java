@@ -43,6 +43,7 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -983,18 +984,8 @@ public class FragmentEntryConfigurationParserImpl
 			return true;
 		}
 
-		for (int i = 0; i < validValuesJSONArray.length(); i++) {
-			JSONObject validValueJSONObject =
-				validValuesJSONArray.getJSONObject(i);
-
-			if (Objects.equals(
-					value, validValueJSONObject.getString("value"))) {
-
-				return true;
-			}
-		}
-
-		return false;
+		return ArrayUtil.contains(
+			JSONUtil.toStringArray(validValuesJSONArray, "value"), value);
 	}
 
 	private void _translateConfigurationField(
