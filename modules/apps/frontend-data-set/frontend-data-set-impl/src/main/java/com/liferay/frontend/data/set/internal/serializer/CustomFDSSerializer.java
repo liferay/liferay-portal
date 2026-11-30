@@ -547,9 +547,8 @@ public class CustomFDSSerializer
 	public JSONArray serializeSnapshots(
 		String fdsName, HttpServletRequest httpServletRequest) {
 
-		return serializeSnapshots(
-			fdsName, httpServletRequest, _objectDefinitionLocalService,
-			_objectEntryManagerRegistry);
+		return _systemFDSSerializer.serializeSnapshots(
+			fdsName, httpServletRequest);
 	}
 
 	@Override
@@ -636,8 +635,8 @@ public class CustomFDSSerializer
 	public JSONObject serializeUserConfiguration(
 		String fdsName, HttpServletRequest httpServletRequest) {
 
-		return serializeUserConfiguration(
-			fdsName, httpServletRequest, _objectDefinitionLocalService);
+		return _systemFDSSerializer.serializeUserConfiguration(
+			fdsName, httpServletRequest);
 	}
 
 	@Override
