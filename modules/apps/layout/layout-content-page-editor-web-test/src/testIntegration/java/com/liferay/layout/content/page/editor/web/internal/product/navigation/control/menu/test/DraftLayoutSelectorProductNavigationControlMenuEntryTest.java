@@ -18,6 +18,9 @@ import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.portal.kernel.json.JSONArray;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
@@ -54,10 +57,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.Serializable;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -91,7 +90,7 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntryTest {
 
 	@Test
 	@TestInfo("LPD-116938")
-	public void testGetDraftLayoutMaps() throws Exception {
+	public void testGetDraftLayoutsJSONArray() throws Exception {
 		String backURL = RandomTestUtil.randomString();
 
 		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
@@ -114,11 +113,11 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntryTest {
 		Layout launchSetDraftLayout = LayoutTestUtil.addLaunchSetDraftLayout(
 			launchSetObjectEntry.getObjectEntryId(), layout);
 
-		_testGetDraftLayoutMaps(
-			Arrays.asList(
-				_getExpectedDraftLayoutMap(
+		_testGetDraftLayoutsJSONArray(
+			JSONUtil.putAll(
+				_getExpectedDraftLayoutJSONObject(
 					false, false, draftLayoutEditURL, draftLayoutLabel, 0),
-				_getExpectedDraftLayoutMap(
+				_getExpectedDraftLayoutJSONObject(
 					true, false, null, launchSetName,
 					launchSetDraftLayout.getLaunchSetId())),
 			_getMockHttpServletRequest(
@@ -128,22 +127,22 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntryTest {
 		String launchSetDraftLayoutEditURL = _getEditURL(
 			backURL, launchSetDraftLayout, redirect);
 
-		_testGetDraftLayoutMaps(
-			Arrays.asList(
-				_getExpectedDraftLayoutMap(
+		_testGetDraftLayoutsJSONArray(
+			JSONUtil.putAll(
+				_getExpectedDraftLayoutJSONObject(
 					true, false, null, draftLayoutLabel, 0),
-				_getExpectedDraftLayoutMap(
+				_getExpectedDraftLayoutJSONObject(
 					false, false, launchSetDraftLayoutEditURL, launchSetName,
 					launchSetDraftLayout.getLaunchSetId())),
 			_getMockHttpServletRequest(
 				backURL, draftLayout, Constants.EDIT, redirect,
 				TestPropsValues.getUser()));
 
-		_testGetDraftLayoutMaps(
-			Arrays.asList(
-				_getExpectedDraftLayoutMap(
+		_testGetDraftLayoutsJSONArray(
+			JSONUtil.putAll(
+				_getExpectedDraftLayoutJSONObject(
 					true, false, null, draftLayoutLabel, 0),
-				_getExpectedDraftLayoutMap(
+				_getExpectedDraftLayoutJSONObject(
 					false, true, null,
 					LanguageUtil.get(
 						LocaleUtil.getDefault(), "restricted-launch"),
@@ -280,11 +279,11 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntryTest {
 			editURL, "p_l_mode", Constants.EDIT);
 	}
 
-	private Map<String, Object> _getExpectedDraftLayoutMap(
+	private JSONObject _getExpectedDraftLayoutJSONObject(
 		boolean active, boolean disabled, String href, String label,
 		long launchSetId) {
 
-		return HashMapBuilder.<String, Object>put(
+		return JSONUtil.put(
 			"active", active
 		).put(
 			"disabled", disabled
@@ -294,7 +293,7 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntryTest {
 			"label", label
 		).put(
 			"launchSetId", launchSetId
-		).build();
+		);
 	}
 
 	private MockHttpServletRequest _getMockHttpServletRequest(
@@ -342,15 +341,17 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntryTest {
 		return mockHttpServletRequest;
 	}
 
-	private void _testGetDraftLayoutMaps(
-		List<Map<String, Object>> expectedDraftLayoutMaps,
+	private void _testGetDraftLayoutsJSONArray(
+		JSONArray expectedDraftLayoutsJSONArray,
 		HttpServletRequest httpServletRequest) {
 
-		List<Map<String, Object>> draftLayoutMaps = ReflectionTestUtil.invoke(
-			_productNavigationControlMenuEntry, "_getDraftLayoutMaps",
+		JSONArray draftLayoutsJSONArray = ReflectionTestUtil.invoke(
+			_productNavigationControlMenuEntry, "_getDraftLayoutsJSONArray",
 			new Class<?>[] {HttpServletRequest.class}, httpServletRequest);
 
-		Assert.assertEquals(expectedDraftLayoutMaps, draftLayoutMaps);
+		Assert.assertEquals(
+			expectedDraftLayoutsJSONArray.toString(),
+			draftLayoutsJSONArray.toString());
 	}
 
 	private void _testIsRelevant(
