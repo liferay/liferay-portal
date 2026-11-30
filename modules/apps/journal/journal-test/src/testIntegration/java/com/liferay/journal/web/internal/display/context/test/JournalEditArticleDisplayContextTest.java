@@ -497,6 +497,7 @@ public class JournalEditArticleDisplayContextTest {
 		themeDisplay.setPermissionChecker(
 			PermissionCheckerFactoryUtil.create(_user));
 		themeDisplay.setScopeGroupId(_group1.getGroupId());
+		themeDisplay.setSiteGroupId(_group1.getGroupId());
 		themeDisplay.setUser(_user);
 
 		mockLiferayPortletRenderRequest.setAttribute(
