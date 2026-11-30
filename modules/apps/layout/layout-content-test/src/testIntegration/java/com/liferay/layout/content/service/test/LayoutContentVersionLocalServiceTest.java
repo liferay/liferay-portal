@@ -431,6 +431,39 @@ public class LayoutContentVersionLocalServiceTest {
 		}
 	}
 
+	private void _assertFailedLayoutContentVersionPreviews(
+			LayoutContentVersion layoutContentVersion,
+			Set<SegmentsExperience> segmentsExperiences)
+		throws Exception {
+
+		for (SegmentsExperience segmentsExperience : segmentsExperiences) {
+			for (Locale locale :
+					new Locale[] {LocaleUtil.SPAIN, LocaleUtil.US}) {
+
+				LayoutContentVersionPreview layoutContentVersionPreview =
+					_layoutContentVersionPreviewLocalService.
+						fetchLayoutContentVersionPreview(
+							layoutContentVersion.getLayoutContentVersionId(),
+							LocaleUtil.toLanguageId(locale),
+							segmentsExperience.getExternalReferenceCode());
+
+				Assert.assertEquals(
+					LayoutContentVersionPreviewConstants.STATUS_FAILED,
+					layoutContentVersionPreview.getStatus());
+			}
+		}
+
+		List<LayoutContentVersionPreview> layoutContentVersionPreviews =
+			_layoutContentVersionPreviewLocalService.
+				getLayoutContentVersionPreviews(
+					layoutContentVersion.getLayoutContentVersionId());
+
+		Assert.assertEquals(
+			layoutContentVersionPreviews.toString(),
+			segmentsExperiences.size() * 2,
+			layoutContentVersionPreviews.size());
+	}
+
 	private void _assertLayoutContentVersionPreviews(
 			String css, LayoutContentVersion layoutContentVersion,
 			Map<SegmentsExperience, JSONObject>
@@ -507,39 +540,6 @@ public class LayoutContentVersionLocalServiceTest {
 			portalExceptionClass, runnable);
 
 		Assert.assertEquals(expectedMessage, portalException.getMessage());
-	}
-
-	private void _assertFailedLayoutContentVersionPreviews(
-			LayoutContentVersion layoutContentVersion,
-			Set<SegmentsExperience> segmentsExperiences)
-		throws Exception {
-
-		for (SegmentsExperience segmentsExperience : segmentsExperiences) {
-			for (Locale locale :
-					new Locale[] {LocaleUtil.SPAIN, LocaleUtil.US}) {
-
-				LayoutContentVersionPreview layoutContentVersionPreview =
-					_layoutContentVersionPreviewLocalService.
-						fetchLayoutContentVersionPreview(
-							layoutContentVersion.getLayoutContentVersionId(),
-							LocaleUtil.toLanguageId(locale),
-							segmentsExperience.getExternalReferenceCode());
-
-				Assert.assertEquals(
-					LayoutContentVersionPreviewConstants.STATUS_FAILED,
-					layoutContentVersionPreview.getStatus());
-			}
-		}
-
-		List<LayoutContentVersionPreview> layoutContentVersionPreviews =
-			_layoutContentVersionPreviewLocalService.
-				getLayoutContentVersionPreviews(
-					layoutContentVersion.getLayoutContentVersionId());
-
-		Assert.assertEquals(
-			layoutContentVersionPreviews.toString(),
-			segmentsExperiences.size() * 2,
-			layoutContentVersionPreviews.size());
 	}
 
 	private String _getContainerCSS(String backgroundColor, String itemId) {
