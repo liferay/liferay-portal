@@ -189,7 +189,8 @@ public class AssetEntryAssetCategoryRelLocalServiceImpl
 
 	@Override
 	public Map<Long, List<AssetEntryAssetCategoryRel>>
-		getAssetEntryAssetCategoryRelsByAssetEntryIds(long[] assetEntryIds) {
+		getAssetEntryAssetCategoryRelsMapByAssetEntryIds(
+			long[] assetEntryIds) {
 
 		if (assetEntryIds.length == 0) {
 			return Collections.emptyMap();
