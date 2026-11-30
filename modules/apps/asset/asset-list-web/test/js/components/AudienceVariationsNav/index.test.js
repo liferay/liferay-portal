@@ -1,0 +1,150 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+import {act, render, screen} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import React from 'react';
+
+import '@testing-library/jest-dom';
+
+import AudienceVariationsNav from '../../../../src/main/resources/META-INF/resources/js/components/AudienceVariationsNav/index';
+
+const DEFAULT_PROPS = {
+	addVariationURL: 'addVariationURL',
+	assetListEntryValid: true,
+	audiences: [{label: 'Audience 1', value: 'audience-1'}],
+	createAudienceURL: 'createAudienceURL',
+	defaultVariation: {
+		active: true,
+		editAssetListEntryURL: 'editAssetListEntryURL',
+		id: 'default',
+		name: 'Anyone',
+	},
+	deprecatedVariations: [],
+	portletNamespace: '_portletNamespace_',
+	updateVariationsPriorityURL: 'updateVariationsPriorityURL',
+	variations: [],
+};
+
+const DEPRECATED_VARIATIONS = [{label: 'Segment 1', value: '1'}];
+
+const advanceTimers = () =>
+	act(() => {
+		jest.advanceTimersByTime(200);
+	});
+
+const renderAudienceVariationsNav = (props) =>
+	render(<AudienceVariationsNav {...DEFAULT_PROPS} {...props} />);
+
+describe('AudienceVariationsNav', () => {
+	beforeEach(() => {
+		jest.useFakeTimers();
+	});
+
+	afterEach(() => {
+		jest.useRealTimers();
+	});
+
+	it('opens the add variation modal from the add button without deprecated variations', async () => {
+		const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
+
+		renderAudienceVariationsNav();
+
+		advanceTimers();
+
+		expect(screen.queryByText('hidden-variations')).not.toBeInTheDocument();
+
+		await user.click(screen.getByText('add-personalized-variation'));
+
+		advanceTimers();
+
+		expect(screen.getByText('new-x')).toBeInTheDocument();
+		expect(
+			screen.queryByText('manage-deprecated-personalized-variations')
+		).not.toBeInTheDocument();
+	});
+
+	it('does not open the hidden variations modal without available audiences', () => {
+		renderAudienceVariationsNav({
+			audiences: [],
+			deprecatedVariations: DEPRECATED_VARIATIONS,
+		});
+
+		advanceTimers();
+
+		expect(screen.queryByText('hidden-variations')).not.toBeInTheDocument();
+	});
+
+	it('closes the hidden variations modal with not now and shows the add variation dropdown', async () => {
+		const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
+
+		renderAudienceVariationsNav({
+			deprecatedVariations: DEPRECATED_VARIATIONS,
+			variations: [
+				{
+					active: false,
+					editAssetListEntryURL: 'editAssetListEntryURL',
+					id: 'audience-2',
+					name: 'Audience 2',
+				},
+			],
+		});
+
+		advanceTimers();
+
+		expect(screen.getByText('assign-audiences')).toBeInTheDocument();
+		expect(screen.getByText('hidden-variations')).toBeInTheDocument();
+
+		await user.click(screen.getByText('not-now'));
+
+		advanceTimers();
+
+		expect(screen.queryByText('hidden-variations')).not.toBeInTheDocument();
+		expect(
+			screen.queryByText('manage-deprecated-personalized-variation')
+		).not.toBeInTheDocument();
+
+		await user.click(screen.getByTitle('create-variation'));
+
+		expect(screen.getByText('new-x')).toBeInTheDocument();
+
+		await user.click(
+			screen.getByText('manage-deprecated-personalized-variations')
+		);
+
+		advanceTimers();
+
+		expect(
+			screen.getByText('manage-deprecated-personalized-variation')
+		).toBeInTheDocument();
+	});
+
+	it('opens the manage deprecated variations modal with assign audiences', async () => {
+		const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
+
+		renderAudienceVariationsNav({
+			deprecatedVariations: DEPRECATED_VARIATIONS,
+		});
+
+		advanceTimers();
+
+		await user.click(screen.getByText('assign-audiences'));
+
+		advanceTimers();
+
+		expect(
+			screen.getByText('deprecated-personalized-variation')
+		).toBeInTheDocument();
+		expect(screen.queryByText('hidden-variations')).not.toBeInTheDocument();
+		expect(
+			screen.getByText('manage-deprecated-personalized-variation')
+		).toBeInTheDocument();
+		expect(screen.getByText('new-audience').closest('a')).toHaveAttribute(
+			'href',
+			'createAudienceURL'
+		);
+		expect(screen.getByText('replace-segment')).toBeDisabled();
+	});
+});
