@@ -88,10 +88,7 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Daniel Sanz
  */
-@Component(
-	property = "frontend.data.set.serializer.type=" + FDSSerializer.TYPE_SYSTEM,
-	service = FDSSerializer.class
-)
+@Component(service = FDSSerializer.class)
 public class SystemFDSSerializer implements FDSSerializer {
 
 	@Override
