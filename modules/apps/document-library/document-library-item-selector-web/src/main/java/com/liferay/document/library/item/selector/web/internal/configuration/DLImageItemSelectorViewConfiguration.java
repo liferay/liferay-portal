@@ -26,7 +26,7 @@ public interface DLImageItemSelectorViewConfiguration {
 	 * extensions
 	 */
 	@Meta.AD(
-		deflt = ".bmp|.gif|.jpeg|.jpg|.png|.svg|.tiff",
+		deflt = ".bmp|.gif|.jpeg|.jpg|.png|.svg|.tiff|.webp",
 		name = "valid-extensions", required = false
 	)
 	public String[] validExtensions();
