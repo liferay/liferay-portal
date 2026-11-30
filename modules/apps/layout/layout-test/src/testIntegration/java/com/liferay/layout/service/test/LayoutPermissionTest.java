@@ -101,11 +101,11 @@ public class LayoutPermissionTest {
 		_assertMustHavePermission(
 			layout,
 			() -> _layoutPermission.check(
-				permissionChecker, layout, false, ActionKeys.VIEW));
+				permissionChecker, layout, ActionKeys.VIEW));
 		_assertMustHavePermission(
 			layout,
 			() -> _layoutPermission.check(
-				permissionChecker, layout, ActionKeys.VIEW));
+				permissionChecker, layout, false, ActionKeys.VIEW));
 		_assertMustHavePermission(
 			layout,
 			() -> _layoutPermission.check(
