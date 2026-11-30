@@ -6,13 +6,15 @@
 package com.liferay.announcements.web.internal.security.permission.resource;
 
 import com.liferay.announcements.kernel.model.AnnouncementsEntry;
+import com.liferay.announcements.kernel.service.AnnouncementsEntryLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
-import com.liferay.portlet.announcements.service.permission.AnnouncementsEntryPermission;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Tina Tian
@@ -30,7 +32,11 @@ public class AnnouncementsEntryModelResourcePermission
 			String actionId)
 		throws PortalException {
 
-		AnnouncementsEntryPermission.check(permissionChecker, entry, actionId);
+		if (!contains(permissionChecker, entry, actionId)) {
+			throw new PrincipalException.MustHavePermission(
+				permissionChecker, AnnouncementsEntry.class.getName(),
+				entry.getEntryId(), actionId);
+		}
 	}
 
 	@Override
@@ -38,8 +44,11 @@ public class AnnouncementsEntryModelResourcePermission
 			PermissionChecker permissionChecker, long entryId, String actionId)
 		throws PortalException {
 
-		AnnouncementsEntryPermission.check(
-			permissionChecker, entryId, actionId);
+		if (!contains(permissionChecker, entryId, actionId)) {
+			throw new PrincipalException.MustHavePermission(
+				permissionChecker, AnnouncementsEntry.class.getName(), entryId,
+				actionId);
+		}
 	}
 
 	@Override
@@ -48,8 +57,16 @@ public class AnnouncementsEntryModelResourcePermission
 			String actionId)
 		throws PortalException {
 
-		return AnnouncementsEntryPermission.contains(
-			permissionChecker, entry, actionId);
+		if (permissionChecker.hasOwnerPermission(
+				entry.getCompanyId(), AnnouncementsEntry.class.getName(),
+				entry.getEntryId(), entry.getUserId(), actionId)) {
+
+			return true;
+		}
+
+		return permissionChecker.hasPermission(
+			entry.getGroupId(), AnnouncementsEntry.class.getName(),
+			entry.getEntryId(), actionId);
 	}
 
 	@Override
@@ -57,8 +74,9 @@ public class AnnouncementsEntryModelResourcePermission
 			PermissionChecker permissionChecker, long entryId, String actionId)
 		throws PortalException {
 
-		return AnnouncementsEntryPermission.contains(
-			permissionChecker, entryId, actionId);
+		return contains(
+			permissionChecker,
+			_announcementsEntryLocalService.getEntry(entryId), actionId);
 	}
 
 	@Override
@@ -70,5 +88,8 @@ public class AnnouncementsEntryModelResourcePermission
 	public PortletResourcePermission getPortletResourcePermission() {
 		return null;
 	}
+
+	@Reference
+	private AnnouncementsEntryLocalService _announcementsEntryLocalService;
 
 }

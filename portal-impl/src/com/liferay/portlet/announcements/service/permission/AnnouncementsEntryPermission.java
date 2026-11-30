@@ -6,12 +6,13 @@
 package com.liferay.portlet.announcements.service.permission;
 
 import com.liferay.announcements.kernel.model.AnnouncementsEntry;
-import com.liferay.announcements.kernel.service.AnnouncementsEntryLocalServiceUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.impl.VirtualLayout;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
 
@@ -25,11 +26,12 @@ public class AnnouncementsEntryPermission {
 			String actionId)
 		throws PortalException {
 
-		if (!contains(permissionChecker, entry, actionId)) {
-			throw new PrincipalException.MustHavePermission(
-				permissionChecker, AnnouncementsEntry.class.getName(),
-				entry.getEntryId(), actionId);
-		}
+		ModelResourcePermission<AnnouncementsEntry>
+			announcementsEntryModelResourcePermission =
+				_announcementsEntryModelResourcePermissionSnapshot.get();
+
+		announcementsEntryModelResourcePermission.check(
+			permissionChecker, entry, actionId);
 	}
 
 	public static void check(
@@ -48,11 +50,12 @@ public class AnnouncementsEntryPermission {
 			PermissionChecker permissionChecker, long entryId, String actionId)
 		throws PortalException {
 
-		if (!contains(permissionChecker, entryId, actionId)) {
-			throw new PrincipalException.MustHavePermission(
-				permissionChecker, AnnouncementsEntry.class.getName(), entryId,
-				actionId);
-		}
+		ModelResourcePermission<AnnouncementsEntry>
+			announcementsEntryModelResourcePermission =
+				_announcementsEntryModelResourcePermissionSnapshot.get();
+
+		announcementsEntryModelResourcePermission.check(
+			permissionChecker, entryId, actionId);
 	}
 
 	public static void check(
@@ -72,16 +75,12 @@ public class AnnouncementsEntryPermission {
 			String actionId)
 		throws PortalException {
 
-		if (permissionChecker.hasOwnerPermission(
-				entry.getCompanyId(), AnnouncementsEntry.class.getName(),
-				entry.getEntryId(), entry.getUserId(), actionId)) {
+		ModelResourcePermission<AnnouncementsEntry>
+			announcementsEntryModelResourcePermission =
+				_announcementsEntryModelResourcePermissionSnapshot.get();
 
-			return true;
-		}
-
-		return permissionChecker.hasPermission(
-			entry.getGroupId(), AnnouncementsEntry.class.getName(),
-			entry.getEntryId(), actionId);
+		return announcementsEntryModelResourcePermission.contains(
+			permissionChecker, entry, actionId);
 	}
 
 	public static boolean contains(
@@ -105,9 +104,12 @@ public class AnnouncementsEntryPermission {
 			PermissionChecker permissionChecker, long entryId, String actionId)
 		throws PortalException {
 
-		return contains(
-			permissionChecker,
-			AnnouncementsEntryLocalServiceUtil.getEntry(entryId), actionId);
+		ModelResourcePermission<AnnouncementsEntry>
+			announcementsEntryModelResourcePermission =
+				_announcementsEntryModelResourcePermissionSnapshot.get();
+
+		return announcementsEntryModelResourcePermission.contains(
+			permissionChecker, entryId, actionId);
 	}
 
 	public static boolean contains(
@@ -118,5 +120,11 @@ public class AnnouncementsEntryPermission {
 			permissionChecker, LayoutLocalServiceUtil.fetchLayout(plid), name,
 			actionId);
 	}
+
+	private static final Snapshot<ModelResourcePermission<AnnouncementsEntry>>
+		_announcementsEntryModelResourcePermissionSnapshot = new Snapshot<>(
+			AnnouncementsEntryPermission.class,
+			Snapshot.cast(ModelResourcePermission.class),
+			"(model.class.name=" + AnnouncementsEntry.class.getName() + ")");
 
 }
