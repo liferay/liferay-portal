@@ -87,10 +87,10 @@ public class DXPCloudClientTestrayImporterTest
 			JenkinsResultsParserUtil.combine(
 				"<testsuites><testsuite name=\"", testSuiteName,
 				"\"><testcase classname=\"", testSuiteName, "\" name=\"",
-				RandomTestUtil.randomString(), "\"/>", "<testcase classname=\"",
+				RandomTestUtil.randomString(), "\"/><testcase classname=\"",
 				testSuiteName, "\" name=\"", RandomTestUtil.randomString(),
-				"\"><failure ", "message=\"", failureMessage, "\"/>",
-				"</testcase></testsuite></testsuites>"));
+				"\"><failure message=\"", failureMessage,
+				"\"/></testcase></testsuite></testsuites>"));
 
 		JenkinsResultsParserUtil.write(
 			new File(projectDir, "playwright-report/data/failure.png"),

@@ -491,25 +491,24 @@ public class TestrayResultsXMLClientTestrayImporterTest
 	private String _toResultsXML(Map<String, String> testSuiteProperties) {
 		StringBuilder sb = new StringBuilder();
 
-		sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<testsuite>\n");
-		sb.append("  <properties>\n");
+		sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+		sb.append("<testsuite><properties>");
 
 		for (Map.Entry<String, String> entry : testSuiteProperties.entrySet()) {
-			sb.append("    <property name=\"");
+			sb.append("<property name=\"");
 			sb.append(entry.getKey());
 			sb.append("\" value=\"");
 			sb.append(entry.getValue());
-			sb.append("\"/>\n");
+			sb.append("\"/>");
 		}
 
-		sb.append("  </properties>\n  <testcase>\n    <metrics>\n");
-		sb.append("      <metric name=\"");
+		sb.append("</properties><testcase><metrics><metric name=\"");
 		sb.append(RandomTestUtil.randomString());
 		sb.append("\" unit=\"");
 		sb.append(RandomTestUtil.randomString());
 		sb.append("\" value=\"");
 		sb.append(RandomTestUtil.randomInt());
-		sb.append("\"/>\n    </metrics>\n  </testcase>\n</testsuite>\n");
+		sb.append("\"/></metrics></testcase></testsuite>");
 
 		return sb.toString();
 	}

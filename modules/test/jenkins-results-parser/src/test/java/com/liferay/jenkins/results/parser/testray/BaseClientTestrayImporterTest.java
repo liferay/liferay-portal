@@ -595,7 +595,6 @@ public class BaseClientTestrayImporterTest
 		}
 
 		TestrayServer testrayServer = Mockito.mock(TestrayServer.class);
-
 		TestrayProject testrayProject = Mockito.mock(TestrayProject.class);
 
 		_testrayFactoryMockedStatic.when(
