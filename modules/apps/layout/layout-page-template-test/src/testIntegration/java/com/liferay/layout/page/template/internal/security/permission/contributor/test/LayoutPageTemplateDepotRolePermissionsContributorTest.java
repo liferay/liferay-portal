@@ -76,7 +76,7 @@ public class LayoutPageTemplateDepotRolePermissionsContributorTest {
 
 	@FeatureFlags(featureFlags = @FeatureFlag("LPD-57283"))
 	@Test
-	@TestInfo({"LPD-104558", "LPD-107080"})
+	@TestInfo({"LPD-104558", "LPD-107080", "LPD-108815"})
 	public void testGetDepotRolePermissions() throws Exception {
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
 			RandomTestUtil.randomLocaleStringMap(),
@@ -199,6 +199,71 @@ public class LayoutPageTemplateDepotRolePermissionsContributorTest {
 		}
 	}
 
+	private void _assertManageMasterLayouts(
+			Group group, ServiceContext serviceContext, String roleName)
+		throws Exception {
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry;
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addGroupUser(group, roleName))) {
+
+			layoutPageTemplateEntry =
+				_layoutPageTemplateEntryService.addLayoutPageTemplateEntry(
+					null, group.getGroupId(),
+					LayoutPageTemplateConstants.
+						PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT,
+					null, RandomTestUtil.randomString(),
+					LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT, 0,
+					WorkflowConstants.STATUS_APPROVED, serviceContext);
+		}
+
+		String primKey = String.valueOf(
+			layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
+
+		Role role = _roleLocalService.getDefaultGroupRole(group.getGroupId());
+
+		RoleTestUtil.removeResourcePermission(
+			role.getName(), LayoutPageTemplateEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL, primKey, ActionKeys.VIEW);
+
+		RoleTestUtil.removeResourcePermission(
+			RoleConstants.GUEST, LayoutPageTemplateEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL, primKey, ActionKeys.VIEW);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addGroupUser(group, roleName))) {
+
+			Assert.assertNotNull(
+				_layoutPageTemplateEntryService.fetchLayoutPageTemplateEntry(
+					layoutPageTemplateEntry.getLayoutPageTemplateEntryId()));
+
+			LayoutPageTemplateStructure layoutPageTemplateStructure =
+				_layoutPageTemplateStructureService.
+					updateLayoutPageTemplateStructureData(
+						group.getGroupId(), layoutPageTemplateEntry.getPlid(),
+						SegmentsExperienceConstants.ID_DEFAULT, _DATA);
+
+			Assert.assertEquals(
+				_DATA,
+				layoutPageTemplateStructure.getData(
+					SegmentsExperienceConstants.ID_DEFAULT));
+
+			String layoutPageTemplateEntryName = RandomTestUtil.randomString();
+
+			layoutPageTemplateEntry =
+				_layoutPageTemplateEntryService.updateLayoutPageTemplateEntry(
+					layoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
+					layoutPageTemplateEntryName);
+
+			Assert.assertEquals(
+				layoutPageTemplateEntryName, layoutPageTemplateEntry.getName());
+
+			_layoutPageTemplateEntryService.deleteLayoutPageTemplateEntry(
+				layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
+		}
+	}
+
 	private void _testGetDepotRolePermissionsWithDesignLibraryMember(
 			Group group)
 		throws Exception {
@@ -274,6 +339,15 @@ public class LayoutPageTemplateDepotRolePermissionsContributorTest {
 				group, serviceContext,
 				DepotRolesConstants.DESIGN_LIBRARY_CONTENT_REVIEWER);
 			_assertManageLayoutPageTemplates(
+				group, serviceContext,
+				DepotRolesConstants.DESIGN_LIBRARY_OWNER);
+			_assertManageMasterLayouts(
+				group, serviceContext,
+				DepotRolesConstants.DESIGN_LIBRARY_ADMINISTRATOR);
+			_assertManageMasterLayouts(
+				group, serviceContext,
+				DepotRolesConstants.DESIGN_LIBRARY_CONTENT_REVIEWER);
+			_assertManageMasterLayouts(
 				group, serviceContext,
 				DepotRolesConstants.DESIGN_LIBRARY_OWNER);
 		}
