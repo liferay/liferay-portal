@@ -151,7 +151,7 @@ public class AssetCategorizationLoader {
 
 	private AssetEntry _getAssetEntry(long objectEntryId) {
 		if (_assetEntriesMap == null) {
-			_assetEntriesMap = _assetEntryLocalService.fetchEntries(
+			_assetEntriesMap = _assetEntryLocalService.fetchEntriesMap(
 				_classNameId, _objectEntryIds);
 		}
 

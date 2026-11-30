@@ -239,7 +239,7 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 	}
 
 	@Override
-	public Map<Long, AssetEntry> fetchEntries(
+	public Map<Long, AssetEntry> fetchEntriesMap(
 		long classNameId, long[] classPKs) {
 
 		if (classPKs.length == 0) {

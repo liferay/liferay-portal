@@ -128,8 +128,8 @@ public class AssetEntryLocalServiceTest {
 				RandomTestUtil.randomLong()
 			};
 
-			Map<Long, AssetEntry> assetEntries =
-				_assetEntryLocalService.fetchEntries(classNameId, classPKs);
+			Map<Long, AssetEntry> assetEntriesMap =
+				_assetEntryLocalService.fetchEntriesMap(classNameId, classPKs);
 
 			Assert.assertEquals(
 				HashMapBuilder.put(
@@ -137,17 +137,18 @@ public class AssetEntryLocalServiceTest {
 				).put(
 					assetEntry2.getClassPK(), assetEntry2
 				).build(),
-				assetEntries);
+				assetEntriesMap);
 
 			for (long classPK : classPKs) {
 				Assert.assertEquals(
 					_assetEntryLocalService.fetchEntry(classNameId, classPK),
-					assetEntries.get(classPK));
+					assetEntriesMap.get(classPK));
 			}
 
 			Assert.assertEquals(
 				Collections.emptyMap(),
-				_assetEntryLocalService.fetchEntries(classNameId, new long[0]));
+				_assetEntryLocalService.fetchEntriesMap(
+					classNameId, new long[0]));
 		}
 		finally {
 			_assetEntryLocalService.deleteAssetEntry(assetEntry1);
