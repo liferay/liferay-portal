@@ -184,7 +184,7 @@ public class MailServiceTestUtil {
 
 				}));
 
-		_sendBlacklistAutoCloseable = _emptySendBlacklist();
+		_sendBlacklistAutoCloseable = _getSendBlacklistAutoClosable();
 
 		_smtpServer = new SmtpServer();
 
@@ -245,7 +245,7 @@ public class MailServiceTestUtil {
 		}
 	}
 
-	private static AutoCloseable _emptySendBlacklist() throws Exception {
+	private static AutoCloseable _getSendBlacklistAutoClosable() throws Exception {
 		BundleContext bundleContext = SystemBundleUtil.getBundleContext();
 
 		ServiceReference<?>[] serviceReferences =
