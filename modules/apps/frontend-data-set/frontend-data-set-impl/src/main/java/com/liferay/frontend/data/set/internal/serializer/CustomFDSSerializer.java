@@ -14,7 +14,6 @@ import com.liferay.frontend.data.set.FDSEntryItemImportPolicy;
 import com.liferay.frontend.data.set.action.util.FDSActionUtil;
 import com.liferay.frontend.data.set.constants.FDSEntityFieldTypes;
 import com.liferay.frontend.data.set.filter.FDSFilter;
-import com.liferay.frontend.data.set.filter.FDSFilterRegistry;
 import com.liferay.frontend.data.set.internal.url.FDSAPIURLBuilder;
 import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
 import com.liferay.frontend.data.set.model.FDSSortItem;
@@ -931,9 +930,6 @@ public class CustomFDSSerializer
 
 	@Reference
 	protected CETManager cetManager;
-
-	@Reference
-	protected FDSFilterRegistry fdsFilterRegistry;
 
 	private JSONObject _getDateOrDateTimeJSONObject(
 		boolean dateTime, Object object) {
