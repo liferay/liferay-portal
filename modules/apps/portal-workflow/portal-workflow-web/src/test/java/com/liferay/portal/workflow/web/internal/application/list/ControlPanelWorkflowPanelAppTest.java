@@ -71,6 +71,9 @@ public class ControlPanelWorkflowPanelAppTest {
 		ControlPanelWorkflowPanelApp controlPanelWorkflowPanelApp =
 			new ControlPanelWorkflowPanelApp();
 
+		ReflectionTestUtil.setFieldValue(
+			controlPanelWorkflowPanelApp, "_portal", portal);
+
 		Portlet portlet = Mockito.mock(Portlet.class);
 
 		Mockito.when(
@@ -79,8 +82,6 @@ public class ControlPanelWorkflowPanelAppTest {
 			WorkflowPortletKeys.CONTROL_PANEL_WORKFLOW
 		);
 
-		ReflectionTestUtil.setFieldValue(
-			controlPanelWorkflowPanelApp, "_portal", portal);
 		ReflectionTestUtil.setFieldValue(
 			controlPanelWorkflowPanelApp, "_portlet", portlet);
 
