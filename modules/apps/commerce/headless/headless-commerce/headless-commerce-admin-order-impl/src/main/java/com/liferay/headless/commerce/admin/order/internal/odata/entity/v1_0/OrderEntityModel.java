@@ -33,6 +33,14 @@ public class OrderEntityModel implements EntityModel {
 				locale -> Field.getSortableFieldName(Field.CREATE_DATE),
 				locale -> Field.CREATE_DATE),
 			new DateTimeEntityField(
+				"dateCreated",
+				locale -> Field.getSortableFieldName(Field.CREATE_DATE),
+				locale -> Field.CREATE_DATE),
+			new DateTimeEntityField(
+				"dateModified",
+				locale -> Field.getSortableFieldName(Field.MODIFIED_DATE),
+				locale -> Field.MODIFIED_DATE),
+			new DateTimeEntityField(
 				"modifiedDate",
 				locale -> Field.getSortableFieldName(Field.MODIFIED_DATE),
 				locale -> Field.MODIFIED_DATE),
@@ -47,6 +55,10 @@ public class OrderEntityModel implements EntityModel {
 			new IntegerEntityField("paymentStatus", locale -> "paymentStatus"),
 			new StringEntityField(
 				"creatorEmailAddress", locale -> "orderCreatorEmailAddress"),
+			new StringEntityField(
+				"externalReferenceCode",
+				locale -> Field.getSortableFieldName("externalReferenceCode"),
+				locale -> "externalReferenceCode"),
 			new StringEntityField(
 				"orderTypeExternalReferenceCode",
 				locale -> "commerceOrderTypeExternalReferenceCode"));
