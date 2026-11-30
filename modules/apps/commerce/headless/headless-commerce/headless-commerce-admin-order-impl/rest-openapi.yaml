@@ -743,6 +743,12 @@ components:
                     format: date-time
                     readOnly: true
                     type: string
+                creator:
+                    allOf:
+                        -   $ref: "#/components/schemas/Creator"
+                    description:
+                        This is the user who created the order. It is read only and embedded through the `creator` nested field.
+                    readOnly: true
                 creatorEmailAddress:
                     description:
                         Email address of the user who created the order. Indexed for search.
@@ -773,6 +779,20 @@ components:
                     example:
                         customField: customValue
                     type: object
+                dateCreated:
+                    description:
+                        This is the creation timestamp of the order in ISO 8601 (UTC). It is read only and set when the order is first persisted. The OData query parameter can filter and sort by it.
+                    example: 2017-07-21T19:30:00Z
+                    format: date-time
+                    readOnly: true
+                    type: string
+                dateModified:
+                    description:
+                        This is the last modification timestamp of the order in ISO 8601 (UTC). It is read only and updated on each save. The OData query parameter can filter and sort by it.
+                    example: 2017-07-21T19:30:00Z
+                    format: date-time
+                    readOnly: true
+                    type: string
                 deliveryTermDescription:
                     description:
                         Localized description of the bound delivery term, resolved against the request locale. Read-only.
