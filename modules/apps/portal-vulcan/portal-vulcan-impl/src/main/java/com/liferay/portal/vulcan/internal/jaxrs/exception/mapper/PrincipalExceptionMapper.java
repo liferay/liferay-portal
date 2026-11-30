@@ -73,13 +73,10 @@ public class PrincipalExceptionMapper
 
 	private boolean _hasViewPermission(PrincipalException principalException) {
 		if (!(principalException instanceof
-				PrincipalException.MustHavePermission)) {
+				PrincipalException.MustHavePermission mustHavePermission)) {
 
 			return true;
 		}
-
-		PrincipalException.MustHavePermission mustHavePermission =
-			(PrincipalException.MustHavePermission)principalException;
 
 		if (Arrays.equals(
 				mustHavePermission.actionId, new String[] {ActionKeys.VIEW})) {
