@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.pricing.internal.type;
 
+import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.pricing.constants.CommercePriceModifierConstants;
 import com.liferay.commerce.pricing.model.CommercePriceModifier;
 import com.liferay.commerce.pricing.type.CommercePriceModifierType;
@@ -35,7 +36,7 @@ public class ReplaceCommercePriceModifierTypeImpl
 
 	@Override
 	public BigDecimal evaluate(
-			BigDecimal originalPrice,
+			CommerceCurrency commerceCurrency, BigDecimal originalPrice,
 			CommercePriceModifier commercePriceModifier)
 		throws PortalException {
 

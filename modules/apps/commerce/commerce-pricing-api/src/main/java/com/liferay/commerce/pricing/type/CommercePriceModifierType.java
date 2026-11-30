@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.pricing.type;
 
+import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.pricing.model.CommercePriceModifier;
 import com.liferay.portal.kernel.exception.PortalException;
 
@@ -18,7 +19,7 @@ import java.util.Locale;
 public interface CommercePriceModifierType {
 
 	public BigDecimal evaluate(
-			BigDecimal commercePrice,
+			CommerceCurrency commerceCurrency, BigDecimal commercePrice,
 			CommercePriceModifier commercePriceModifier)
 		throws PortalException;
 

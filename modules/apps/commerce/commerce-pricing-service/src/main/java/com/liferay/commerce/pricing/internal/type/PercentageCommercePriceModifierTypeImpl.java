@@ -6,8 +6,6 @@
 package com.liferay.commerce.pricing.internal.type;
 
 import com.liferay.commerce.currency.model.CommerceCurrency;
-import com.liferay.commerce.price.list.model.CommercePriceList;
-import com.liferay.commerce.price.list.service.CommercePriceListLocalService;
 import com.liferay.commerce.pricing.constants.CommercePriceModifierConstants;
 import com.liferay.commerce.pricing.model.CommercePriceModifier;
 import com.liferay.commerce.pricing.type.CommercePriceModifierType;
@@ -40,18 +38,11 @@ public class PercentageCommercePriceModifierTypeImpl
 
 	@Override
 	public BigDecimal evaluate(
-			BigDecimal originalPrice,
+			CommerceCurrency commerceCurrency, BigDecimal originalPrice,
 			CommercePriceModifier commercePriceModifier)
 		throws PortalException {
 
 		BigDecimal modifierAmount = commercePriceModifier.getModifierAmount();
-
-		CommercePriceList commercePriceList =
-			_commercePriceListLocalService.getCommercePriceList(
-				commercePriceModifier.getCommercePriceListId());
-
-		CommerceCurrency commerceCurrency =
-			commercePriceList.getCommerceCurrency();
 
 		RoundingMode roundingMode = RoundingMode.valueOf(
 			commerceCurrency.getRoundingMode());
@@ -77,9 +68,6 @@ public class PercentageCommercePriceModifierTypeImpl
 
 		return _language.get(resourceBundle, "percentage");
 	}
-
-	@Reference
-	private CommercePriceListLocalService _commercePriceListLocalService;
 
 	@Reference
 	private Language _language;

@@ -745,6 +745,9 @@ public class CommercePriceListLocalServiceImpl
 					continue;
 				}
 
+				CommerceCurrency commerceCurrency =
+					commercePriceList.getCommerceCurrency();
+
 				for (CommercePriceModifier commercePriceModifier :
 						_commercePriceModifierLocalService.
 							getQualifiedCommercePriceModifiers(
@@ -757,7 +760,7 @@ public class CommercePriceListLocalServiceImpl
 								commercePriceModifier.getModifierType());
 
 					BigDecimal actualPrice = commercePriceModifierType.evaluate(
-						originalPrice, commercePriceModifier);
+						commerceCurrency, originalPrice, commercePriceModifier);
 
 					if (!BigDecimalUtil.lt(actualPrice, lowestPrice)) {
 						continue;

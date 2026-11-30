@@ -81,7 +81,7 @@ public class CommercePriceModifierHelperImpl
 							commercePriceModifier.getModifierType());
 
 				BigDecimal actualPrice = commercePriceModifierType.evaluate(
-					originalPrice, commercePriceModifier);
+					priceListCurrency, originalPrice, commercePriceModifier);
 
 				if (CommercePriceModifierConstants.MODIFIER_TYPE_REPLACE.equals(
 						commercePriceModifierType.getKey()) &&
