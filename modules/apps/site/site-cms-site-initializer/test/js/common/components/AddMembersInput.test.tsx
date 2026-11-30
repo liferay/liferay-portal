@@ -234,6 +234,20 @@ describe('AddMembersInput', () => {
 		});
 	});
 
+	it('clears the input when a user is selected', async () => {
+		await renderComponent();
+
+		const input = screen.getByPlaceholderText('enter-name-or-email');
+
+		await userEvent.type(input, 'John');
+
+		await userEvent.click(
+			await screen.findByRole('option', {name: /John Doe \(john.doe\)/})
+		);
+
+		expect(input).toHaveValue('');
+	});
+
 	it('calls "onAutocompleteItemSelected" callback when a group is selected', async () => {
 		const onAutocompleteItemSelected = jest.fn();
 

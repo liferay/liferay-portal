@@ -13,6 +13,8 @@ import {
 } from 'frontend-js-components-web';
 import React, {useMemo, useState} from 'react';
 
+import {UserAccount, UserGroup} from '../types/UserAccount';
+
 interface AdminUserAccount {
 	emailAddress: string;
 	externalReferenceCode: string;
@@ -92,13 +94,19 @@ export default function AddMembersInput({
 		userGroupsAPIURL,
 	]);
 
+	const selectMember = async (member: UserAccount | UserGroup) => {
+		await onAutocompleteItemSelected(member);
+
+		setValue('');
+	};
+
 	const renderUserAccountItem = (item: AdminUserAccount) => {
 		return (
 			<ItemSelector.Item
 				className="align-items-center d-flex text-truncate"
 				key={item.id}
 				onClick={() => {
-					onAutocompleteItemSelected({
+					selectMember({
 						emailAddress: item.emailAddress,
 						externalReferenceCode: item.externalReferenceCode,
 						id: String(item.id),
@@ -135,7 +143,7 @@ export default function AddMembersInput({
 				className="align-items-center d-flex text-truncate"
 				key={item.id}
 				onClick={() => {
-					onAutocompleteItemSelected({
+					selectMember({
 						externalReferenceCode: item.externalReferenceCode,
 						id: String(item.id),
 						name: item.name,
