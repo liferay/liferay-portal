@@ -212,6 +212,7 @@ const applicationData2 = {
 
 testFeatureFlagsDisabled(
 	'Can see all available object definitions on schema creation',
+	{tag: ['@LPD-109945']},
 	async ({apiHelpers, applicationPage, headlessBuilderPage}) => {
 		const objectDefinitions = [];
 
@@ -278,14 +279,14 @@ testFeatureFlagsDisabled(
 		await applicationPage.addSchemaButton.click();
 		await applicationPage.schemaObjectDefinitionSelector.click();
 
-		objectDefinitions.forEach((objectDefinition) => {
-			expect(
+		for (const objectDefinition of objectDefinitions) {
+			await expect(
 				applicationPage.page.getByRole('menuitem', {
 					exact: true,
 					name: objectDefinition.name,
 				})
 			).toBeVisible();
-		});
+		}
 	}
 );
 

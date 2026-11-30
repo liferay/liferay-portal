@@ -39,69 +39,6 @@ definition {
 	}
 
 	@priority = 5
-	test AllObjectDefinitionsAreAvailableInTheObjectMenu {
-		task ("Given multiple custom object definitions created and published") {
-			var i = 0;
-
-			while (${i} != 21) {
-				ObjectDefinitionAPI.createAndPublishObjectDefinition(
-					en_US_label = "Student${i}",
-					en_US_plural_label = "Student${i}s",
-					name = "Student${i}",
-					requiredStringFieldName = "name");
-
-				var i = ${i} + 1;
-			}
-		}
-
-		task ("And Given 20+ custom object definitions entities available in Objects") {
-			ObjectAdmin.openObjectAdmin();
-		}
-
-		task ("And Given one of object definitions not on 1st page") {
-			Click(locator1 = "DigitalSignatureListView#DIGITAL_SIGNATURE_NAVIGATE_NEXT");
-
-			while ((IsElementPresent(locator1 = "DigitalSignatureListView#DIGITAL_SIGNATURE_NAVIGATE_NEXT")) && (maxIterations = "20")) {
-				Click(locator1 = "DigitalSignatureListView#DIGITAL_SIGNATURE_NAVIGATE_NEXT");
-			}
-
-			WaitForElementPresent(locator1 = "Pagination#ACTIVE_PAGE");
-
-			var text = selenium.getAttribute("//ul[contains(@class,'pagination')]/li[contains(@class,'page-item') and contains(@class,'active')]/a[contains(@class,'page-link')]@aria-label");
-
-			var pageNumber = StringUtil.extractLast(${text}, ", ");
-
-			echo(${pageNumber});
-
-			var match = StringUtil.matches(1, ${pageNumber});
-
-			if (${match} == "true") {
-				fail("Pagination did not move past the 1st page.");
-			}
-		}
-
-		task ("And Given I go to the Schemas tab of API Application edition") {
-			APIBuilderUI.switchToRelatedEntryInEditApplication(
-				entity = "Schemas",
-				title = "My-app");
-		}
-
-		task ("And Given I click Add New Schema") {
-			Click(locator1 = "APIBuilder#ADD_NEW_SCHEMA");
-		}
-
-		task ("When I click Object field") {
-			Click(locator1 = "APIBuilder#SELECT_AN_OBJECT_DEFINITION");
-		}
-
-		task ("Then all modifiable object definition entities from Objects are listed including the one placed on 2nd page of Objects") {
-			AssertElementPresent(
-				index = 13,
-				locator1 = "ObjectAdmin#KEBAB_MENU_OPTION_BY_INDEX");
-		}
-	}
-
-	@priority = 5
 	test CanCreateMultipleSchemasInApplication {
 		task ("And Given a Schema created in the API Application") {
 			SchemaAPI.createAPISchema(
