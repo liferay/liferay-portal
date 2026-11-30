@@ -159,6 +159,11 @@ public class SearchResultsPortletSharedSearchContributor
 			searchResultsPortletInstanceConfiguration.
 				limitResultCountAccuracy()) {
 
+			searchContext.setAttribute(
+				SearchContextAttributes.
+					ATTRIBUTE_KEY_LIMIT_RESULT_COUNT_ACCURACY,
+				Boolean.TRUE);
+
 			searchRequestBuilder.facetSampleSize(
 				resultCountAccuracyLimit
 			).trackTotalHitsLimit(

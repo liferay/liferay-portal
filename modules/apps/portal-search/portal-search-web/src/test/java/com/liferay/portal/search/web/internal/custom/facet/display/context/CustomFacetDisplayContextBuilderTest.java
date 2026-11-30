@@ -81,6 +81,10 @@ public class CustomFacetDisplayContextBuilderTest
 			facet
 		).frequenciesVisible(
 			true
+		).frequencyThreshold(
+			frequencyThreshold
+		).maxTerms(
+			maxTerms
 		).order(
 			order
 		).parameterValue(
@@ -389,6 +393,97 @@ public class CustomFacetDisplayContextBuilderTest
 		Assert.assertTrue(customFacetDisplayContext.isRenderNothing());
 	}
 
+	@Test
+	public void testLimitResultCountAccuracyWithCustomDateRange()
+		throws Exception {
+
+		setUpLimitResultCountAccuracy(facet);
+
+		String from = "2018-01-01";
+		String to = "2018-01-31";
+
+		_mockTermCollectorFrequency(
+			_mockTermCollector(
+				DateRangeFactoryUtil.getRangeString(
+					from, to, TimeZoneUtil.GMT)),
+			RandomTestUtil.randomInt());
+
+		_mockTermCollectorFrequency(
+			_mockTermCollector("[20180515225959 TO 20180515235959]"),
+			RandomTestUtil.randomInt());
+
+		CustomFacetDisplayContextBuilder customFacetDisplayContextBuilder =
+			_createCustomFacetDisplayContextBuilder(
+				_AGGREGATION_TYPE_DATE_RANGE);
+
+		_mockFacetConfiguration("past-hour=[20180515225959 TO 20180515235959]");
+
+		CustomFacetDisplayContext customFacetDisplayContext =
+			customFacetDisplayContextBuilder.frequenciesVisible(
+				true
+			).fromParameterValue(
+				from
+			).toParameterValue(
+				to
+			).build();
+
+		List<BucketDisplayContext> bucketDisplayContexts =
+			customFacetDisplayContext.getBucketDisplayContexts();
+
+		BucketDisplayContext bucketDisplayContext = bucketDisplayContexts.get(
+			0);
+
+		Assert.assertEquals(0, bucketDisplayContext.getFrequency());
+		Assert.assertFalse(bucketDisplayContext.isFrequencyVisible());
+
+		bucketDisplayContext =
+			customFacetDisplayContext.getCustomRangeBucketDisplayContext();
+
+		Assert.assertEquals(0, bucketDisplayContext.getFrequency());
+		Assert.assertFalse(bucketDisplayContext.isFrequencyVisible());
+	}
+
+	@Test
+	public void testLimitResultCountAccuracyWithDateRange() throws Exception {
+		setUpLimitResultCountAccuracy(facet);
+
+		int[] frequencies = {4, 3, 3, 1};
+		String[] terms = {
+			"[20180515225959 TO 20180515235959]",
+			"[20180508235959 TO 20180508235959]",
+			"[20180508235959 TO 20180415235959]",
+			"[20180508235959 TO 20180514235959]"
+		};
+
+		_testOrderByDateRange(
+			new int[] {0, 0, 0, 0},
+			new String[] {
+				"past-hour", "past-week", "past-month", "past-24-hours"
+			},
+			frequencies, "count:asc", terms);
+
+		_testOrderByDateRange(
+			new int[] {0, 0, 0, 0},
+			new String[] {
+				"past-hour", "past-week", "past-month", "past-24-hours"
+			},
+			frequencies, "count:desc", terms);
+
+		_testOrderByDateRange(
+			new int[] {0, 0, 0, 0},
+			new String[] {
+				"past-hour", "past-week", "past-month", "past-24-hours"
+			},
+			frequencies, "rangesConfiguration", terms);
+
+		frequencyThreshold = 3;
+
+		_testOrderByDateRange(
+			new int[] {0, 0, 0},
+			new String[] {"past-hour", "past-week", "past-month"}, frequencies,
+			"count:desc", terms);
+	}
+
 	@Override
 	@Test
 	public void testOneTerm() throws Exception {
@@ -566,6 +661,8 @@ public class CustomFacetDisplayContextBuilderTest
 
 		customFacetDisplayContextBuilder.facet(
 			facet
+		).frequencyThreshold(
+			frequencyThreshold
 		).order(
 			"count:desc"
 		);

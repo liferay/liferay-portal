@@ -16,8 +16,10 @@ import com.liferay.portal.search.web.internal.facet.display.context.builder.Asse
 import com.liferay.portal.search.web.internal.type.facet.configuration.TypeFacetPortletInstanceConfiguration;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.util.List;
 import java.util.Locale;
 
+import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -43,6 +45,48 @@ public class AssetEntriesSearchFacetDisplayContextTest
 	@Override
 	@Test
 	public void testEmptySearchResultsWithPreviousSelection() throws Exception {
+	}
+
+	@Override
+	@Test
+	public void testLimitResultCountAccuracy() throws Exception {
+		setUpLimitResultCountAccuracy(facet);
+
+		String[] classNames = {"bravo", "alpha", "charlie"};
+		int[] frequencies = {2, 3, 4};
+
+		testOrderBy(
+			new int[] {0, 0, 0}, new String[] {"alpha", "bravo", "charlie"},
+			frequencies, "count:asc", classNames);
+
+		testOrderBy(
+			new int[] {0, 0, 0}, new String[] {"alpha", "bravo", "charlie"},
+			frequencies, "count:desc", classNames);
+
+		testOrderBy(
+			new int[] {0, 0, 0}, new String[] {"alpha", "bravo", "charlie"},
+			frequencies, "key:asc", classNames);
+
+		testOrderBy(
+			new int[] {0, 0, 0}, new String[] {"alpha", "bravo", "charlie"},
+			frequencies, "key:desc", classNames);
+
+		frequencyThreshold = 3;
+
+		testOrderBy(
+			new int[] {0, 0}, new String[] {"alpha", "charlie"}, frequencies,
+			"count:desc", classNames);
+
+		FacetDisplayContext facetDisplayContext = _createFacetDisplayContext(
+			classNames, "count:desc");
+
+		List<BucketDisplayContext> bucketDisplayContexts =
+			facetDisplayContext.getBucketDisplayContexts();
+
+		BucketDisplayContext bucketDisplayContext = bucketDisplayContexts.get(
+			0);
+
+		Assert.assertFalse(bucketDisplayContext.isFrequencyVisible());
 	}
 
 	@Override
@@ -147,7 +191,8 @@ public class AssetEntriesSearchFacetDisplayContextTest
 		assetEntriesSearchFacetDisplayContextBuilder.setFacet(facet);
 		assetEntriesSearchFacetDisplayContextBuilder.setFrequenciesVisible(
 			true);
-		assetEntriesSearchFacetDisplayContextBuilder.setFrequencyThreshold(0);
+		assetEntriesSearchFacetDisplayContextBuilder.setFrequencyThreshold(
+			frequencyThreshold);
 		assetEntriesSearchFacetDisplayContextBuilder.setLocale(LocaleUtil.US);
 		assetEntriesSearchFacetDisplayContextBuilder.setOrder(order);
 		assetEntriesSearchFacetDisplayContextBuilder.setParameterName(

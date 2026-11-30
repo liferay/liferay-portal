@@ -21,7 +21,9 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.search.web.internal.facet.display.context.BucketDisplayContext;
 import com.liferay.portal.search.web.internal.facet.display.context.UserSearchFacetDisplayContext;
 import com.liferay.portal.search.web.internal.user.facet.configuration.UserFacetPortletInstanceConfiguration;
+import com.liferay.portal.search.web.internal.util.BucketDisplayContextUtil;
 import com.liferay.portal.search.web.internal.util.DisplayContextUtil;
+import com.liferay.portal.search.web.internal.util.LimitResultCountAccuracyUtil;
 import com.liferay.portal.search.web.internal.util.comparator.BucketDisplayContextComparatorFactoryUtil;
 
 import jakarta.portlet.RenderRequest;
@@ -62,8 +64,15 @@ public class UserSearchFacetDisplayContextBuilder {
 		UserSearchFacetDisplayContext userSearchFacetDisplayContext =
 			new UserSearchFacetDisplayContext();
 
+		List<BucketDisplayContext> bucketDisplayContexts =
+			_buildBucketDisplayContexts(termCollectors);
+
+		if (LimitResultCountAccuracyUtil.isLimitResultCountAccuracy(_facet)) {
+			BucketDisplayContextUtil.hideFrequencies(bucketDisplayContexts);
+		}
+
 		userSearchFacetDisplayContext.setBucketDisplayContexts(
-			_buildBucketDisplayContexts(termCollectors));
+			bucketDisplayContexts);
 		userSearchFacetDisplayContext.setDisplayStyleGroupId(
 			getDisplayStyleGroupId());
 		userSearchFacetDisplayContext.setNothingSelected(nothingSelected);
@@ -218,10 +227,14 @@ public class UserSearchFacetDisplayContextBuilder {
 			bucketDisplayContexts.add(buildBucketDisplayContext(termCollector));
 		}
 
-		if (_order != null) {
+		String order = BucketDisplayContextUtil.fetchOrder(
+			LimitResultCountAccuracyUtil.isLimitResultCountAccuracy(_facet),
+			_order);
+
+		if (order != null) {
 			bucketDisplayContexts.sort(
 				BucketDisplayContextComparatorFactoryUtil.
-					getBucketDisplayContextComparator(_order));
+					getBucketDisplayContextComparator(order));
 		}
 
 		return bucketDisplayContexts;

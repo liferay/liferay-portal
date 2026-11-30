@@ -9,10 +9,13 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.module.service.Snapshot;
+import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.search.constants.SearchContextAttributes;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.internal.legacy.searcher.SearchRequestBuilderImpl;
 import com.liferay.portal.search.internal.searcher.SearchRequestBuilderFactoryImpl;
@@ -26,6 +29,8 @@ import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.portlet.PortletPreferences;
+
+import java.util.function.Function;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -94,6 +99,45 @@ public class SearchResultsPortletSharedSearchContributorTest {
 	public void testContributeFacetSampleSizeWithMultipleWidgets() {
 		_testContributeFacetSampleSizeWithMultipleWidgets(false, true);
 		_testContributeFacetSampleSizeWithMultipleWidgets(true, false);
+	}
+
+	@FeatureFlag("LPD-98858")
+	@Test
+	public void testContributeLimitResultCountAccuracyWithFederatedSearch() {
+		SearchRequestBuilder searchRequestBuilder =
+			_createSearchRequestBuilder();
+
+		PortletSharedSearchSettings portletSharedSearchSettings =
+			_createPortletSharedSearchSettings(
+				null, null, searchRequestBuilder);
+
+		String federatedSearchKey = RandomTestUtil.randomString();
+		PortletPreferences portletPreferences = Mockito.mock(
+			PortletPreferences.class);
+
+		Mockito.doReturn(
+			federatedSearchKey
+		).when(
+			portletPreferences
+		).getValue(
+			SearchResultsPortletPreferences.PREFERENCE_KEY_FEDERATED_SEARCH_KEY,
+			StringPool.BLANK
+		);
+
+		Mockito.doReturn(
+			portletPreferences
+		).when(
+			portletSharedSearchSettings
+		).getPortletPreferences();
+
+		_contribute(
+			true, RandomTestUtil.randomInt(), portletSharedSearchSettings);
+
+		Assert.assertFalse(_isLimitResultCountAccuracy(searchRequestBuilder));
+		Assert.assertTrue(
+			_isLimitResultCountAccuracy(
+				searchRequestBuilder.getFederatedSearchRequestBuilder(
+					federatedSearchKey)));
 	}
 
 	@FeatureFlag("LPD-64988")
@@ -373,6 +417,18 @@ public class SearchResultsPortletSharedSearchContributorTest {
 			new SearchRequestBuilderFactoryImpl());
 	}
 
+	private boolean _isLimitResultCountAccuracy(
+		SearchRequestBuilder searchRequestBuilder) {
+
+		SearchContext searchContext = searchRequestBuilder.withSearchContextGet(
+			Function.identity());
+
+		return GetterUtil.getBoolean(
+			searchContext.getAttribute(
+				SearchContextAttributes.
+					ATTRIBUTE_KEY_LIMIT_RESULT_COUNT_ACCURACY));
+	}
+
 	private void _testContribute(
 		int expectedPaginationDelta, String paginationDeltaParameterValue) {
 
@@ -469,16 +525,23 @@ public class SearchResultsPortletSharedSearchContributorTest {
 		Integer expectedTrackTotalHitsLimit, boolean limitResultCountAccuracy,
 		int maximumSearchDepth) {
 
+		SearchRequestBuilder searchRequestBuilder =
+			_createSearchRequestBuilder();
+
 		SearchRequest searchRequest = _buildSearchRequest(
 			limitResultCountAccuracy, maximumSearchDepth,
 			_createPortletSharedSearchSettings(
-				null, null, _createSearchRequestBuilder()));
+				null, null, searchRequestBuilder));
 
 		Assert.assertEquals(
 			expectedTrackTotalHitsLimit, searchRequest.getFacetSampleSize());
 		Assert.assertEquals(
 			expectedTrackTotalHitsLimit,
 			searchRequest.getTrackTotalHitsLimit());
+
+		Assert.assertEquals(
+			expectedTrackTotalHitsLimit != null,
+			_isLimitResultCountAccuracy(searchRequestBuilder));
 	}
 
 	private void _testContributeTrackTotalHitsLimitWithMultipleWidgets(

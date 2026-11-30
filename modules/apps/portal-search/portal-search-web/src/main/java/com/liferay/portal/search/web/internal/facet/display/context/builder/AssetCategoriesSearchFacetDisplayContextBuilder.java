@@ -23,6 +23,8 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Tuple;
 import com.liferay.portal.search.web.internal.facet.display.context.AssetCategoriesSearchFacetDisplayContext;
 import com.liferay.portal.search.web.internal.facet.display.context.BucketDisplayContext;
+import com.liferay.portal.search.web.internal.util.BucketDisplayContextUtil;
+import com.liferay.portal.search.web.internal.util.LimitResultCountAccuracyUtil;
 import com.liferay.portal.search.web.internal.util.comparator.BucketDisplayContextComparatorFactoryUtil;
 
 import jakarta.portlet.RenderRequest;
@@ -60,6 +62,10 @@ public class AssetCategoriesSearchFacetDisplayContextBuilder
 
 		List<BucketDisplayContext> bucketDisplayContexts =
 			_getBucketDisplayContexts();
+
+		if (LimitResultCountAccuracyUtil.isLimitResultCountAccuracy(_facet)) {
+			BucketDisplayContextUtil.hideFrequencies(bucketDisplayContexts);
+		}
 
 		assetCategoriesSearchFacetDisplayContext.setBucketDisplayContexts(
 			bucketDisplayContexts);
@@ -377,6 +383,10 @@ public class AssetCategoriesSearchFacetDisplayContextBuilder
 		List<BucketDisplayContext> bucketDisplayContexts = new ArrayList<>(
 			_buckets.size());
 
+		String order = BucketDisplayContextUtil.fetchOrder(
+			LimitResultCountAccuracyUtil.isLimitResultCountAccuracy(_facet),
+			_order);
+
 		for (int i = 0, j = 0; i < _buckets.size(); i++, j++) {
 			if ((_maxTerms > 0) && (j >= _maxTerms)) {
 				break;
@@ -404,13 +414,13 @@ public class AssetCategoriesSearchFacetDisplayContextBuilder
 
 			bucketDisplayContexts.add(bucketDisplayContext);
 
-			if (_order == null) {
+			if (order == null) {
 				continue;
 			}
 
 			bucketDisplayContexts.sort(
 				BucketDisplayContextComparatorFactoryUtil.
-					getBucketDisplayContextComparator(_order));
+					getBucketDisplayContextComparator(order));
 		}
 
 		return bucketDisplayContexts;
@@ -441,6 +451,10 @@ public class AssetCategoriesSearchFacetDisplayContextBuilder
 		Map<String, List<BucketDisplayContext>> bucketDisplayContextsMap,
 		Set<String> groupVocabularyExternalReferenceCodes,
 		Set<Long> vocabularyIds) {
+
+		String order = BucketDisplayContextUtil.fetchOrder(
+			LimitResultCountAccuracyUtil.isLimitResultCountAccuracy(_facet),
+			_order);
 
 		for (BucketDisplayContext bucketDisplayContext :
 				bucketDisplayContexts) {
@@ -485,10 +499,10 @@ public class AssetCategoriesSearchFacetDisplayContextBuilder
 
 			curBucketDisplayContexts.add(bucketDisplayContext);
 
-			if (_order != null) {
+			if (order != null) {
 				curBucketDisplayContexts.sort(
 					BucketDisplayContextComparatorFactoryUtil.
-						getBucketDisplayContextComparator(_order));
+						getBucketDisplayContextComparator(order));
 			}
 
 			bucketDisplayContextsMap.put(title, curBucketDisplayContexts);

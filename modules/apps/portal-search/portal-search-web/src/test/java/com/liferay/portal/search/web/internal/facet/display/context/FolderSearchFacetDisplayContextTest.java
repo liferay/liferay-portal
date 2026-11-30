@@ -66,10 +66,11 @@ public class FolderSearchFacetDisplayContextTest
 		folderSearchFacetDisplayContextBuilder.setFolderTitleLookup(
 			_folderTitleLookup);
 		folderSearchFacetDisplayContextBuilder.setFrequenciesVisible(true);
-		folderSearchFacetDisplayContextBuilder.setFrequencyThreshold(0);
+		folderSearchFacetDisplayContextBuilder.setFrequencyThreshold(
+			frequencyThreshold);
 		folderSearchFacetDisplayContextBuilder.setLocale(
 			LocaleUtil.getDefault());
-		folderSearchFacetDisplayContextBuilder.setMaxTerms(0);
+		folderSearchFacetDisplayContextBuilder.setMaxTerms(maxTerms);
 		folderSearchFacetDisplayContextBuilder.setOrder(order);
 		folderSearchFacetDisplayContextBuilder.setParameterName(
 			facet.getFieldId());

@@ -27,8 +27,10 @@ import com.liferay.portal.search.web.internal.facet.display.context.BucketDispla
 import com.liferay.portal.search.web.internal.modified.facet.configuration.ModifiedFacetPortletInstanceConfiguration;
 import com.liferay.portal.search.web.internal.modified.facet.display.context.ModifiedFacetCalendarDisplayContext;
 import com.liferay.portal.search.web.internal.modified.facet.display.context.ModifiedFacetDisplayContext;
+import com.liferay.portal.search.web.internal.util.BucketDisplayContextUtil;
 import com.liferay.portal.search.web.internal.util.DateRangeFactoryUtil;
 import com.liferay.portal.search.web.internal.util.DisplayContextUtil;
+import com.liferay.portal.search.web.internal.util.LimitResultCountAccuracyUtil;
 import com.liferay.portal.search.web.internal.util.comparator.BucketDisplayContextComparatorFactoryUtil;
 
 import jakarta.portlet.RenderRequest;
@@ -233,7 +235,10 @@ public class ModifiedFacetDisplayContextBuilder implements Serializable {
 			bucketDisplayContexts.add(_buildBucketDisplayContext(label, range));
 		}
 
-		if (!_order.equals("rangesConfiguration")) {
+		if (LimitResultCountAccuracyUtil.isLimitResultCountAccuracy(_facet)) {
+			BucketDisplayContextUtil.hideFrequencies(bucketDisplayContexts);
+		}
+		else if (!_order.equals("rangesConfiguration")) {
 			bucketDisplayContexts.sort(
 				BucketDisplayContextComparatorFactoryUtil.
 					getBucketDisplayContextComparator(_order));
@@ -275,6 +280,10 @@ public class ModifiedFacetDisplayContextBuilder implements Serializable {
 			getFrequency(_getCustomRangeTermCollector(selected)));
 		bucketDisplayContext.setFrequencyVisible(_frequenciesVisible);
 		bucketDisplayContext.setSelected(selected);
+
+		if (LimitResultCountAccuracyUtil.isLimitResultCountAccuracy(_facet)) {
+			BucketDisplayContextUtil.hideFrequency(bucketDisplayContext);
+		}
 
 		return bucketDisplayContext;
 	}

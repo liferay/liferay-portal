@@ -10,6 +10,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
+import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.facet.Facet;
 import com.liferay.portal.kernel.search.facet.collector.FacetCollector;
 import com.liferay.portal.kernel.search.facet.collector.TermCollector;
@@ -19,6 +20,7 @@ import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.search.constants.SearchContextAttributes;
 import com.liferay.portal.search.web.internal.facet.display.context.BucketDisplayContext;
 import com.liferay.portal.search.web.internal.facet.display.context.FacetDisplayContext;
 
@@ -165,6 +167,73 @@ public abstract class BaseFacetDisplayContextTestCase {
 			() -> GroupLocalServiceUtil.fetchGroupByExternalReferenceCode(
 				group.getExternalReferenceCode(), 0L),
 			Mockito.times(1));
+	}
+
+	@Test
+	public void testLimitResultCountAccuracy() throws Exception {
+		setUpLimitResultCountAccuracy(facet);
+
+		String term = createTerm();
+
+		setUpAsset(term);
+
+		String filterValue = getFilterValue(term);
+
+		FacetDisplayContext facetDisplayContext = createFacetDisplayContext(
+			filterValue);
+
+		List<BucketDisplayContext> bucketDisplayContexts =
+			facetDisplayContext.getBucketDisplayContexts();
+
+		BucketDisplayContext bucketDisplayContext = bucketDisplayContexts.get(
+			0);
+
+		Assert.assertFalse(bucketDisplayContext.isFrequencyVisible());
+
+		setUpTermCollectors(
+			facetCollector,
+			Collections.singletonList(
+				createTermCollector(filterValue, RandomTestUtil.randomInt())));
+
+		facetDisplayContext = createFacetDisplayContext(
+			getFacetDisplayContextParameterValue());
+
+		bucketDisplayContexts = facetDisplayContext.getBucketDisplayContexts();
+
+		bucketDisplayContext = bucketDisplayContexts.get(0);
+
+		Assert.assertEquals(0, bucketDisplayContext.getFrequency());
+		Assert.assertFalse(bucketDisplayContext.isFrequencyVisible());
+
+		int[] frequencies = {6, 5, 5, 4};
+		String[] terms = {"Burro", "Caballo", "Árbol", "Abeja"};
+
+		testOrderBy(
+			new int[] {0, 0, 0, 0},
+			new String[] {"Abeja", "Árbol", "Burro", "Caballo"}, frequencies,
+			"count:asc", terms);
+
+		testOrderBy(
+			new int[] {0, 0, 0, 0},
+			new String[] {"Abeja", "Árbol", "Burro", "Caballo"}, frequencies,
+			"count:desc", terms);
+
+		testOrderBy(
+			new int[] {0, 0, 0, 0},
+			new String[] {"Abeja", "Árbol", "Burro", "Caballo"}, frequencies,
+			"key:asc", terms);
+
+		testOrderBy(
+			new int[] {0, 0, 0, 0},
+			new String[] {"Abeja", "Árbol", "Burro", "Caballo"}, frequencies,
+			"key:desc", terms);
+
+		frequencyThreshold = 5;
+		maxTerms = 2;
+
+		testOrderBy(
+			new int[] {0, 0}, new String[] {"Burro", "Caballo"}, frequencies,
+			"count:desc", terms);
 	}
 
 	@Test
@@ -496,6 +565,20 @@ public abstract class BaseFacetDisplayContextTestCase {
 		);
 	}
 
+	protected void setUpLimitResultCountAccuracy(Facet facet) {
+		SearchContext searchContext = new SearchContext();
+
+		searchContext.setAttribute(
+			SearchContextAttributes.ATTRIBUTE_KEY_LIMIT_RESULT_COUNT_ACCURACY,
+			Boolean.TRUE);
+
+		Mockito.when(
+			facet.getSearchContext()
+		).thenReturn(
+			searchContext
+		);
+	}
+
 	protected abstract void setUpPortletDisplayStyleGroupExternalReferenceCode(
 		String externalReferenceCode);
 
@@ -532,6 +615,8 @@ public abstract class BaseFacetDisplayContextTestCase {
 	protected final Facet facet = Mockito.mock(Facet.class);
 	protected final FacetCollector facetCollector = Mockito.mock(
 		FacetCollector.class);
+	protected int frequencyThreshold;
+	protected int maxTerms;
 
 	private void _assertDisplayContext(Group group) throws Exception {
 		FacetDisplayContext facetDisplayContext = getFacetDisplayContext(group);

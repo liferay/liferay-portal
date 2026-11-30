@@ -62,9 +62,10 @@ public class UserSearchFacetDisplayContextTest
 
 		userSearchFacetDisplayContextBuilder.setFacet(facet);
 		userSearchFacetDisplayContextBuilder.setFrequenciesVisible(true);
-		userSearchFacetDisplayContextBuilder.setFrequencyThreshold(0);
+		userSearchFacetDisplayContextBuilder.setFrequencyThreshold(
+			frequencyThreshold);
 		userSearchFacetDisplayContextBuilder.setLocale(LocaleUtil.getDefault());
-		userSearchFacetDisplayContextBuilder.setMaxTerms(0);
+		userSearchFacetDisplayContextBuilder.setMaxTerms(maxTerms);
 		userSearchFacetDisplayContextBuilder.setOrder(order);
 		userSearchFacetDisplayContextBuilder.setParamValue(parameterValue);
 		userSearchFacetDisplayContextBuilder.setUserLocalService(
