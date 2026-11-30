@@ -206,16 +206,16 @@ public class SLAKaleoTaskInstanceTokenReindexerTest
 					(Class<?>)ModelDocumentContributor.class,
 				(ModelDocumentContributor<KaleoTaskInstanceToken>)
 					(document, kaleoTaskInstanceToken) -> {
-						reindexesCounts.merge(
-							kaleoTaskInstanceToken.
-								getKaleoTaskInstanceTokenId(),
-							1, Integer::sum);
-
 						document.addKeyword(
 							"breachedSLADefinitionIds",
 							_getBreachedSLADefinitionIds(
 								kaleoTaskInstanceToken.
 									getKaleoTaskInstanceTokenId()));
+
+						reindexesCounts.merge(
+							kaleoTaskInstanceToken.
+								getKaleoTaskInstanceTokenId(),
+							1, Integer::sum);
 					},
 				MapUtil.singletonDictionary(
 					"indexer.class.name",
