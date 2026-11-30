@@ -20,6 +20,7 @@
 			"enableObjectEntryDraft": true,
 			"enableObjectEntryHistory": true,
 			"enableObjectEntrySchedule": true,
+			"enableObjectEntrySubscription": true,
 			"enableObjectEntryVersioning": true,
 			"externalReferenceCode": "L_CMS_BASIC_DOCUMENT",
 			"label": {
@@ -328,6 +329,7 @@
 			"enableObjectEntryDraft": true,
 			"enableObjectEntryHistory": true,
 			"enableObjectEntrySchedule": true,
+			"enableObjectEntrySubscription": true,
 			"enableObjectEntryVersioning": true,
 			"externalReferenceCode": "L_CMS_BASIC_WEB_CONTENT",
 			"label": {
@@ -626,6 +628,7 @@
 			"enableObjectEntryDraft": true,
 			"enableObjectEntryHistory": true,
 			"enableObjectEntrySchedule": true,
+			"enableObjectEntrySubscription": true,
 			"enableObjectEntryVersioning": true,
 			"externalReferenceCode": "L_CMS_BLOG",
 			"label": {
@@ -1586,6 +1589,7 @@
 			"enableObjectEntryDraft": true,
 			"enableObjectEntryHistory": true,
 			"enableObjectEntrySchedule": true,
+			"enableObjectEntrySubscription": true,
 			"enableObjectEntryVersioning": true,
 			"externalReferenceCode": "L_CMS_EXTERNAL_VIDEO",
 			"label": {
