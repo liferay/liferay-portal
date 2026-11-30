@@ -36,6 +36,8 @@ export async function goToObjectEntity({
 				.getByRole('menuitem', {name: siteScope})
 				.click({timeout: 2000});
 
+			await openProductMenu(page);
+
 			await page
 				.getByRole('menuitem', {name: pluralName})
 				.click({timeout: 2000});
