@@ -143,6 +143,9 @@ if (Liferay.FeatureFlags['LPD-62272']) {
 		sections: [
 			'nodeInformation',
 			'aiHubAgentDefinition',
+			...(isAIHubInstance() && Liferay.FeatureFlags['LPD-115774']
+				? ['variables']
+				: []),
 			'connectionTimeout',
 		],
 		showDeleteButton: true,

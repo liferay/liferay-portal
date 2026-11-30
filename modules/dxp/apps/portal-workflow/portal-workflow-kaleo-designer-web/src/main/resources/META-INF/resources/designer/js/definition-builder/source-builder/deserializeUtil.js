@@ -146,6 +146,16 @@ DeserializeUtil.prototype = {
 					data.agentDefinitionExternalReferenceCode =
 						node['agent-definition-external-reference-code'] || '';
 
+					data.inputVariables = parseJSON(
+						node['input-variables'],
+						[]
+					);
+
+					data.outputVariables = parseJSON(
+						node['output-variables'],
+						[]
+					);
+
 					data.timeout = node.timeout || '';
 				}
 

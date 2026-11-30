@@ -778,6 +778,24 @@ function serializeDefinition(xmlNamespace, metadata, nodes, transitions) {
 				)
 			);
 
+			if (item.data.inputVariables?.length) {
+				buffer.push(
+					XMLUtil.create(
+						'input-variables',
+						cdata(jsonStringify(item.data.inputVariables))
+					)
+				);
+			}
+
+			if (item.data.outputVariables?.length) {
+				buffer.push(
+					XMLUtil.create(
+						'output-variables',
+						cdata(jsonStringify(item.data.outputVariables))
+					)
+				);
+			}
+
 			if (item.data.timeout) {
 				buffer.push(
 					createTagWithEscapedContent('timeout', item.data.timeout)
