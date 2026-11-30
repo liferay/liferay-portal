@@ -13,12 +13,15 @@ import com.liferay.expando.kernel.service.ExpandoTableLocalService;
 import com.liferay.expando.kernel.service.ExpandoValueLocalService;
 import com.liferay.expando.test.util.ExpandoTestUtil;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.cache.test.util.TestPortalCacheListener;
 import com.liferay.portal.kernel.cache.PortalCache;
 import com.liferay.portal.kernel.cache.PortalCacheHelperUtil;
 import com.liferay.portal.kernel.cache.PortalCacheManagerNames;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -32,16 +35,21 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.odata.normalizer.Normalizer;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+import com.liferay.segments.constants.SegmentsEntryConstants;
 import com.liferay.segments.context.Context;
 import com.liferay.segments.criteria.Criteria;
 import com.liferay.segments.criteria.CriteriaSerializer;
 import com.liferay.segments.criteria.contributor.SegmentsCriteriaContributor;
 import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.provider.SegmentsEntryProviderRegistry;
+import com.liferay.segments.service.SegmentsEntryLocalService;
 import com.liferay.segments.test.util.SegmentsTestUtil;
 
 import java.io.Serializable;
@@ -138,6 +146,59 @@ public class SegmentsEntryProviderRegistryTest {
 		testPortalCacheListener.assertActionsCount(0);
 	}
 
+	@FeatureFlag(enable = false, value = "LPD-78863")
+	@Test
+	public void testGetSegmentsEntryIdsWithAudiencesEntryERCs()
+		throws Exception {
+
+		String audiencesEntryERC1 = StringUtil.toLowerCase(
+			RandomTestUtil.randomString());
+
+		SegmentsEntry segmentsEntry1 = _addAudienceSegmentsEntry(
+			audiencesEntryERC1);
+
+		String audiencesEntryERC2 = RandomTestUtil.randomString();
+
+		SegmentsEntry segmentsEntry2 = _addAudienceSegmentsEntry(
+			audiencesEntryERC1 + StringPool.COMMA + audiencesEntryERC2);
+
+		long[] segmentsEntryIds = _getSegmentsEntryIds(
+			audiencesEntryERC1, audiencesEntryERC2);
+
+		Assert.assertTrue(
+			ArrayUtil.contains(
+				segmentsEntryIds, segmentsEntry1.getSegmentsEntryId()));
+		Assert.assertFalse(
+			ArrayUtil.contains(
+				segmentsEntryIds, segmentsEntry2.getSegmentsEntryId()));
+
+		Assert.assertFalse(
+			ArrayUtil.contains(
+				_getSegmentsEntryIds(RandomTestUtil.randomString()),
+				segmentsEntry1.getSegmentsEntryId()));
+		Assert.assertFalse(
+			ArrayUtil.contains(
+				_getSegmentsEntryIds(
+					StringUtil.toUpperCase(audiencesEntryERC1)),
+				segmentsEntry1.getSegmentsEntryId()));
+	}
+
+	@FeatureFlag("LPD-78863")
+	@Test
+	public void testGetSegmentsEntryIdsWithAudiencesEntryERCsWithFeatureFlagEnabled()
+		throws Exception {
+
+		String audiencesEntryERC = RandomTestUtil.randomString();
+
+		SegmentsEntry segmentsEntry = _addAudienceSegmentsEntry(
+			audiencesEntryERC);
+
+		Assert.assertFalse(
+			ArrayUtil.contains(
+				_getSegmentsEntryIds(audiencesEntryERC),
+				segmentsEntry.getSegmentsEntryId()));
+	}
+
 	@Test
 	@TestInfo("LPD-86253")
 	public void testGetSegmentsEntryIdsWithCustomFieldAfterUpdateValue()
@@ -194,6 +255,22 @@ public class SegmentsEntryProviderRegistryTest {
 					new Context())));
 	}
 
+	private SegmentsEntry _addAudienceSegmentsEntry(String audiencesEntryERC)
+		throws Exception {
+
+		Group companyGroup = _groupLocalService.getCompanyGroup(
+			TestPropsValues.getCompanyId());
+
+		return _segmentsEntryLocalService.addSegmentsEntry(
+			audiencesEntryERC, RandomTestUtil.randomString(),
+			RandomTestUtil.randomLocaleStringMap(),
+			RandomTestUtil.randomLocaleStringMap(), true, null,
+			SegmentsEntryConstants.SOURCE_AUDIENCE,
+			SegmentsEntryConstants.TYPE_DEFAULT,
+			ServiceContextTestUtil.getServiceContext(
+				companyGroup.getGroupId()));
+	}
+
 	private SegmentsEntry _addSegmentsEntry(String firstName) throws Exception {
 		Criteria criteria = new Criteria();
 
@@ -205,6 +282,24 @@ public class SegmentsEntryProviderRegistryTest {
 			_group.getGroupId(), CriteriaSerializer.serialize(criteria));
 	}
 
+	private long[] _getSegmentsEntryIds(String... audiencesEntryERCs)
+		throws Exception {
+
+		Context context = new Context();
+		String cookieValue = URLCodec.encodeURL(
+			JSONUtil.putAll(
+				(Object[])audiencesEntryERCs
+			).toString());
+
+		context.put(
+			Context.COOKIES,
+			new String[] {"com.liferay.frontend.js.audiences=" + cookieValue});
+
+		return _segmentsEntryProviderRegistry.getSegmentsEntryIds(
+			_group.getGroupId(), User.class.getName(),
+			TestPropsValues.getUserId(), context);
+	}
+
 	@Inject
 	private ExpandoTableLocalService _expandoTableLocalService;
 
@@ -213,6 +308,12 @@ public class SegmentsEntryProviderRegistryTest {
 
 	@DeleteAfterTestRun
 	private Group _group;
+
+	@Inject
+	private GroupLocalService _groupLocalService;
+
+	@Inject
+	private SegmentsEntryLocalService _segmentsEntryLocalService;
 
 	@Inject
 	private SegmentsEntryProviderRegistry _segmentsEntryProviderRegistry;
