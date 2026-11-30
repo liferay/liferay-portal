@@ -7,7 +7,8 @@ import ClayButton, {ClayButtonWithIcon} from '@clayui/button';
 import {ClayInput, ClaySelectWithOption} from '@clayui/form';
 import ClayToolbar from '@clayui/toolbar';
 import Cropper from 'cropperjs';
-import {fetch} from 'frontend-js-web';
+import {openToast} from 'frontend-js-components-web';
+import {fetch, sub} from 'frontend-js-web';
 import PropTypes from 'prop-types';
 import React, {useEffect, useRef, useState} from 'react';
 
@@ -82,6 +83,20 @@ function ImageEditor({
 		const canvas = ref.current?.cropper?.getCroppedCanvas();
 
 		canvas.toBlob((blob) => {
+			if (mimeType === 'image/webp' && blob.type !== mimeType) {
+				openToast({
+					message: sub(
+						Liferay.Language.get(
+							'this-browser-is-unable-to-save-images-in-x-format'
+						),
+						'WebP'
+					),
+					type: 'danger',
+				});
+
+				return;
+			}
+
 			const formData = new FormData();
 
 			formData.append('fileEntryId', imageId);
