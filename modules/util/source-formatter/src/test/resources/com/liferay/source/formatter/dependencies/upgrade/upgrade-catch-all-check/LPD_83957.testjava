@@ -12,10 +12,17 @@ public class LPD_83957 {
 
 	public void method(
 		HttpServletRequest httpServletRequest, List<Layout> layouts,
-		Map<String, Object> contextObjects) {
+		ThemeDisplay themeDisplay, Map<String, Object> contextObjects) {
 
 		NavItem.fromLayouts(httpServletRequest, layouts, contextObjects);
 		NavItem.fromLayouts(null, layouts, contextObjects);
+
+		NavItem.fromLayouts(
+			httpServletRequest, layouts, themeDisplay, contextObjects);
+		NavItem.fromLayouts(null, layouts, themeDisplay, contextObjects);
+
+		NavItem.fromLayouts(httpServletRequest, themeDisplay, contextObjects);
+		NavItem.fromLayouts(null, themeDisplay, contextObjects);
 	}
 
 }

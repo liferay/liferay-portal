@@ -6023,6 +6023,22 @@
 		"issueKey": "LPD-83957"
 	},
 	{
+		"classNames": [
+			"NavItem"
+		],
+		"from": "fromLayouts(HttpServletRequest paramName, List<Layout> paramName, ThemeDisplay paramName, Map<String, Object> paramName)",
+		"issueKey": "LPD-83957",
+		"to": "fromLayouts(param#0#, param#1#, param#2#)"
+	},
+	{
+		"classNames": [
+			"NavItem"
+		],
+		"from": "fromLayouts(HttpServletRequest paramName, ThemeDisplay paramName, Map<String, Object> paramName)",
+		"issueKey": "LPD-83957",
+		"to": "fromLayouts(param#0#, param#1#.getLayouts(), param#1#)"
+	},
+	{
 		"from": "regex:(?<varName>\\w*?FileEntryType)\\.getDDMStructures\\(\\)",
 		"issueKey": "LPD-84010",
 		"newImports": [
