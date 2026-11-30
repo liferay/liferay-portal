@@ -74,6 +74,17 @@ export const listWithTwoVariations = {
 	assetListEntryValid: true,
 };
 
+export const listWithTwoVariationsAndOneDeprecated = {
+	...listWithTwoVariations,
+	assetListEntrySegmentsEntryRels: [
+		listWithTwoVariations.assetListEntrySegmentsEntryRels[0],
+		{
+			...listWithTwoVariations.assetListEntrySegmentsEntryRels[1],
+			deprecated: true,
+		},
+	],
+};
+
 export const listWithFourVariationsAndNoMoreSegmentsEntries = {
 	...emptyStateNoSegments,
 	...emptyStateOneAvailableSegments,

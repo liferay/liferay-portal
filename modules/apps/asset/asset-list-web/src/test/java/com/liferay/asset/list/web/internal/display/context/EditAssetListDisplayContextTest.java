@@ -48,8 +48,10 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.segments.configuration.provider.SegmentsConfigurationProvider;
+import com.liferay.segments.constants.SegmentsEntryConstants;
 import com.liferay.staging.StagingGroupHelper;
 import com.liferay.staging.StagingGroupHelperUtil;
 
@@ -755,6 +757,34 @@ public class EditAssetListDisplayContextTest {
 				Collections.emptyList(),
 				editAssetListDisplayContext.getVocabularyIds());
 		}
+	}
+
+	@FeatureFlag("LPD-78863")
+	@Test
+	public void testIsSegmentsEntryDeprecated() {
+		EditAssetListDisplayContext editAssetListDisplayContext =
+			_getEditAssetListDisplayContext(new UnicodeProperties());
+
+		Assert.assertTrue(
+			editAssetListDisplayContext.isSegmentsEntryDeprecated(
+				RandomTestUtil.randomLong()));
+		Assert.assertFalse(
+			editAssetListDisplayContext.isSegmentsEntryDeprecated(
+				SegmentsEntryConstants.ID_DEFAULT));
+	}
+
+	@FeatureFlag(enable = false, value = "LPD-78863")
+	@Test
+	public void testIsSegmentsEntryDeprecatedWhenFeatureFlagIsDisabled() {
+		EditAssetListDisplayContext editAssetListDisplayContext =
+			_getEditAssetListDisplayContext(new UnicodeProperties());
+
+		Assert.assertFalse(
+			editAssetListDisplayContext.isSegmentsEntryDeprecated(
+				RandomTestUtil.randomLong()));
+		Assert.assertFalse(
+			editAssetListDisplayContext.isSegmentsEntryDeprecated(
+				SegmentsEntryConstants.ID_DEFAULT));
 	}
 
 	private AssetCategory _getAssetCategory(long categoryId, String title) {

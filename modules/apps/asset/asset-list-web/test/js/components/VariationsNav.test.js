@@ -17,6 +17,7 @@ import {
 	emptyStateOneAvailableSegmentsWithEntryValid,
 	listWithFourVariationsAndNoMoreSegmentsEntries,
 	listWithTwoVariations,
+	listWithTwoVariationsAndOneDeprecated,
 } from '../mocks/variationsNavProps';
 
 const _getComponent = (props) => {
@@ -212,6 +213,23 @@ describe('VariationsNav With segments', () => {
 			undefined,
 			'delete-asset-list-entry-url-1'
 		);
+	});
+
+	it('shows a deprecated label only for deprecated variations', () => {
+		const {getAllByRole} = render(
+			_getComponent(listWithTwoVariationsAndOneDeprecated)
+		);
+
+		const nodes = getAllByRole('listitem');
+
+		expect(nodes[0]).not.toHaveTextContent('deprecated');
+		expect(nodes[1]).toHaveTextContent('deprecated');
+	});
+
+	it('shows a variations nav list without deprecated labels', () => {
+		const {queryByText} = render(_getComponent(listWithTwoVariations));
+
+		expect(queryByText('deprecated')).not.toBeInTheDocument();
 	});
 
 	it('shows a variations nav list with a non deletable default item', () => {
