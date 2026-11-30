@@ -6,6 +6,7 @@
 export {default as CustomDataSets} from './CustomDataSets';
 export {default as ManageUserViews} from './ManageUserViews';
 export {default as SystemDataSets} from './SystemDataSets';
+export {default as OrderableTable} from './components/OrderableTable';
 export {default as DataSet} from './data_set/DataSet';
 export {default as getDataSetResourceURL} from './utils/getDataSetResourceURL';
 
