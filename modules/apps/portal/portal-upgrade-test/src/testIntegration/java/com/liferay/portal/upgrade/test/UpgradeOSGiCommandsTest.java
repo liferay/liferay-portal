@@ -7,6 +7,7 @@ package com.liferay.portal.upgrade.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.db.DB;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.db.DBType;
@@ -460,6 +461,44 @@ public class UpgradeOSGiCommandsTest {
 			RandomTestUtil.randomString());
 
 		Assert.assertEquals(expectedMessage, message);
+	}
+
+	@Test
+	public void testExecuteWithoutUpgradePath() throws Exception {
+		Bundle bundle = FrameworkUtil.getBundle(UpgradeOSGiCommandsTest.class);
+
+		String bundleSymbolicName = bundle.getSymbolicName();
+
+		Release release = _releaseLocalService.addRelease(
+			bundleSymbolicName, "1.0.0");
+
+		try {
+			_registerDescribedUpgradeStepRegistrator(
+				bundle, new TestUpgradeProcess());
+
+			String toVersionString = RandomTestUtil.randomString();
+
+			String message = ReflectionTestUtil.invoke(
+				_upgradeOSGiCommands, "execute",
+				new Class<?>[] {String.class, String.class}, bundleSymbolicName,
+				toVersionString);
+
+			Assert.assertEquals(
+				StringBundler.concat(
+					"There is no upgrade path for ", bundleSymbolicName,
+					" from 1.0.0 to ", toVersionString),
+				message);
+
+			Release persistedRelease = _releaseLocalService.fetchRelease(
+				bundleSymbolicName);
+
+			Assert.assertEquals(
+				release.getModifiedDate(), persistedRelease.getModifiedDate());
+			Assert.assertEquals("1.0.0", persistedRelease.getSchemaVersion());
+		}
+		finally {
+			_releaseLocalService.deleteRelease(release);
+		}
 	}
 
 	@Test

@@ -145,13 +145,23 @@ public class UpgradeOSGiCommands implements OSGiCommands {
 		ReleaseGraphManager releaseGraphManager = new ReleaseGraphManager(
 			upgradeInfos);
 
+		String schemaVersionString = ReleaseManagerUtil.getSchemaVersionString(
+			_releaseLocalService.fetchRelease(bundleSymbolicName));
+
+		List<UpgradeInfo> pathUpgradeInfos =
+			releaseGraphManager.getUpgradeInfos(
+				schemaVersionString, toVersionString);
+
+		if (pathUpgradeInfos.isEmpty()) {
+			return StringBundler.concat(
+				"There is no upgrade path for ", bundleSymbolicName, " from ",
+				schemaVersionString, " to ", toVersionString);
+		}
+
 		TeeLoggingUtil.runWithTeeLogging(
 			() -> _upgradeExecutor.executeUpgradeInfos(
 				BundleUtil.getBundle(_bundleContext, bundleSymbolicName),
-				releaseGraphManager.getUpgradeInfos(
-					ReleaseManagerUtil.getSchemaVersionString(
-						_releaseLocalService.fetchRelease(bundleSymbolicName)),
-					toVersionString)));
+				pathUpgradeInfos));
 
 		return null;
 	}
