@@ -6,15 +6,15 @@
 package com.liferay.segments.internal.odata.matcher;
 
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.odata.entity.EntityModel;
-import com.liferay.portal.odata.filter.ExpressionConvert;
 import com.liferay.portal.odata.filter.Filter;
 import com.liferay.portal.odata.filter.FilterParser;
 import com.liferay.portal.odata.filter.FilterParserProvider;
 import com.liferay.portal.odata.filter.InvalidFilterException;
+import com.liferay.portal.odata.filter.expression.Expression;
 import com.liferay.segments.context.Context;
 import com.liferay.segments.internal.odata.entity.ContextEntityModel;
+import com.liferay.segments.internal.odata.filter.expression.PredicateExpressionVisitorImpl;
 import com.liferay.segments.odata.matcher.ODataMatcher;
 
 import java.util.function.Predicate;
@@ -54,8 +54,10 @@ public class ContextODataMatcher implements ODataMatcher<Context> {
 		Filter filter = new Filter(filterParser.parse(filterString));
 
 		try {
-			return _expressionConvert.convert(
-				filter.getExpression(), LocaleUtil.getDefault(), _entityModel);
+			Expression expression = filter.getExpression();
+
+			return (Predicate<Context>)expression.accept(
+				new PredicateExpressionVisitorImpl<>(_entityModel));
 		}
 		catch (Exception exception) {
 			throw new InvalidFilterException(
@@ -65,9 +67,6 @@ public class ContextODataMatcher implements ODataMatcher<Context> {
 
 	@Reference(target = "(entity.model.name=" + ContextEntityModel.NAME + ")")
 	private EntityModel _entityModel;
-
-	@Reference(target = "(result.class.name=java.util.function.Predicate)")
-	private ExpressionConvert<Predicate<Context>> _expressionConvert;
 
 	@Reference
 	private FilterParserProvider _filterParserProvider;
