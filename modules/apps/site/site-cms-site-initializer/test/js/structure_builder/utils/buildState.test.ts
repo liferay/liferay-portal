@@ -326,6 +326,7 @@ describe('buildState', () => {
 			enableObjectEntryDraft: true,
 			enableObjectEntryHistory: true,
 			enableObjectEntrySchedule: true,
+			enableObjectEntrySubscription: true,
 			enableObjectEntryVersioning: true,
 			externalReferenceCode: 'ca7f96e2-3436-4aa4-9626-265d006bea87',
 			label: {
@@ -383,6 +384,7 @@ describe('buildState', () => {
 			enableObjectEntryDraft: true,
 			enableObjectEntryHistory: true,
 			enableObjectEntrySchedule: true,
+			enableObjectEntrySubscription: true,
 			enableObjectEntryVersioning: true,
 			externalReferenceCode: 'related-structure-erc',
 			label: {en_US: 'Structure'},

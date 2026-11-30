@@ -66,6 +66,7 @@ export default function buildObjectDefinition({
 		enableObjectEntryDraft: true,
 		enableObjectEntryHistory: true,
 		enableObjectEntrySchedule: true,
+		enableObjectEntrySubscription: true,
 		enableObjectEntryVersioning: true,
 		externalReferenceCode: erc,
 		label,

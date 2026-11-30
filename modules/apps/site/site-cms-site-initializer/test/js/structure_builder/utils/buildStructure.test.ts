@@ -245,6 +245,7 @@ function createObjectDefinition(
 		enableObjectEntryDraft: true,
 		enableObjectEntryHistory: true,
 		enableObjectEntrySchedule: true,
+		enableObjectEntrySubscription: true,
 		enableObjectEntryVersioning: true,
 		externalReferenceCode: 'TEST_ERC',
 		label: {en_US: 'Test'},
