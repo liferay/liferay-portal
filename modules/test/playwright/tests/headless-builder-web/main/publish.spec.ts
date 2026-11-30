@@ -51,7 +51,13 @@ test.describe('Headless Builder - API Application', () => {
 	test(
 		'Can get updated title in response after publish',
 		{tag: '@LPD-109945'},
-		async ({apiHelpers, applicationPage, page}) => {
+		async ({
+			apiHelpers,
+			applicationPage,
+			headlessBuilderPage,
+			page,
+			uiElementsPage,
+		}) => {
 			await expect(applicationPage.applicationTitleTextBox).toHaveValue(
 				application.title
 			);
@@ -61,6 +67,25 @@ test.describe('Headless Builder - API Application', () => {
 			await expect(
 				applicationPage.applicationDescriptionTextBox
 			).toHaveValue(application.description);
+
+			// Save a new title without publishing
+
+			const savedTitle = `${application.title} ${getRandomString()}`;
+
+			await applicationPage.applicationTitleTextBox.fill(savedTitle);
+			await uiElementsPage.saveButton.click();
+
+			await expect(
+				page.getByText('API application changes were saved.')
+			).toBeVisible();
+
+			await headlessBuilderPage.goto();
+
+			await expect(
+				headlessBuilderPage.getApplicationRow(savedTitle)
+			).toContainText('Unpublished');
+
+			await headlessBuilderPage.openApplicationAndEdit(savedTitle);
 
 			await applicationPage.applicationTitleTextBox.fill(
 				`${application.title} 1`
@@ -101,6 +126,15 @@ test.describe('Headless Builder - API Application', () => {
 			await expect(uiElementsPage.saveButton).toBeVisible();
 			await expect(applicationPage.publishButton).toBeVisible();
 
+			// Cancel without changes
+
+			await uiElementsPage.cancelButton.click();
+
+			await expect(
+				headlessBuilderPage.getApplicationRow(application.title)
+			).toBeVisible();
+
+			await headlessBuilderPage.openApplicationAndEdit(application.title);
 			await applicationPage.publishButton.click();
 
 			await expect(
@@ -130,6 +164,43 @@ test.describe('Headless Builder - API Application', () => {
 			await expect(
 				page.getByRole('link', {name: newTitle})
 			).toBeVisible();
+		}
+	);
+
+	test(
+		'Can cancel the changes of an API application',
+		{tag: '@LPD-109945'},
+		async ({
+			applicationPage,
+			headlessBuilderPage,
+			page,
+			uiElementsPage,
+		}) => {
+			await expect(applicationPage.applicationTitleTextBox).toHaveValue(
+				application.title
+			);
+
+			const canceledTitle = `${application.title} ${getRandomString()}`;
+
+			await applicationPage.applicationTitleTextBox.fill(canceledTitle);
+			await uiElementsPage.cancelButton.click();
+
+			await expect(
+				page
+					.getByRole('dialog')
+					.getByText(
+						'Are you sure you want to continue without saving?'
+					)
+			).toBeVisible();
+
+			await applicationPage.continueWithoutSavingButton.click();
+
+			await expect(
+				page.getByRole('link', {exact: true, name: application.title})
+			).toBeVisible();
+			await expect(
+				headlessBuilderPage.getApplicationRow(canceledTitle)
+			).toHaveCount(0);
 		}
 	);
 });
