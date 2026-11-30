@@ -2638,10 +2638,29 @@ public abstract class BaseTopLevelBuild
 				return BuildFactory.newBuild(buildURL, null, this);
 			}
 
+			String batchName = matcher.group("batchName");
+
+			JSONObject buildReportJSONObject = new JSONObject(
+				buildReportContent);
+
+			JSONObject producerBuildReportJSONObject =
+				buildReportJSONObject.optJSONObject("producer_build_report");
+
+			if (producerBuildReportJSONObject != null) {
+				buildReportJSONObject = producerBuildReportJSONObject;
+
+				JSONObject buildParametersJSONObject =
+					buildReportJSONObject.optJSONObject("buildParameters");
+
+				if (buildParametersJSONObject != null) {
+					batchName = buildParametersJSONObject.optString(
+						"JOB_VARIANT", batchName);
+				}
+			}
+
 			DownstreamBuildReport cachedDownstreamBuildReport =
 				BuildReportFactory.newDownstreamBuildReport(
-					matcher.group("batchName"),
-					new JSONObject(buildReportContent), null);
+					batchName, buildReportJSONObject, null);
 
 			if (cachedDownstreamBuildReport != null) {
 				cachedDownstreamBuildReport.setS3ObjectPath(s3ObjectPath);
