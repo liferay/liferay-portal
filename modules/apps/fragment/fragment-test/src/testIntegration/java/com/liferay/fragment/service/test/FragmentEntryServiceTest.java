@@ -199,58 +199,8 @@ public class FragmentEntryServiceTest {
 	public void testDeleteFragmentEntryByExternalReferenceCode()
 		throws Exception {
 
-		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
-			RandomTestUtil.randomString(), _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(),
-			"FRAGMENTENTRYKEYONE", "Fragment Entry One",
-			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(), false, "{fieldSets: []}", null, 0,
-			false, false, FragmentConstants.TYPE_COMPONENT, null,
-			WorkflowConstants.STATUS_APPROVED,
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId()));
-
-		_fragmentEntryService.deleteFragmentEntry(
-			fragmentEntry.getExternalReferenceCode(),
-			fragmentEntry.getGroupId());
-
-		Assert.assertNull(
-			_fragmentEntryLocalService.fetchFragmentEntry(
-				fragmentEntry.getFragmentEntryId()));
-	}
-
-	@Test
-	public void testDeleteFragmentEntryByExternalReferenceCodeWithoutDeletePermission()
-		throws Exception {
-
-		FragmentEntry fragmentEntry =
-			_fragmentEntryLocalService.addFragmentEntry(
-				RandomTestUtil.randomString(), TestPropsValues.getUserId(),
-				_group.getGroupId(),
-				_fragmentCollection.getFragmentCollectionId(),
-				"FRAGMENTENTRYKEYONE", "Fragment Entry One",
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				RandomTestUtil.randomString(), false, "{fieldSets: []}", null,
-				0, false, false, FragmentConstants.TYPE_COMPONENT, null,
-				WorkflowConstants.STATUS_APPROVED,
-				ServiceContextTestUtil.getServiceContext(
-					_group.getGroupId(), TestPropsValues.getUserId()));
-
-		try {
-			UserTestUtil.setUser(
-				UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER));
-
-			_fragmentEntryService.deleteFragmentEntry(
-				fragmentEntry.getExternalReferenceCode(),
-				fragmentEntry.getGroupId());
-
-			Assert.fail();
-		}
-		catch (PrincipalException principalException) {
-		}
-		finally {
-			UserTestUtil.setUser(TestPropsValues.getUser());
-		}
+		_testDeleteFragmentEntryByExternalReferenceCode();
+		_testDeleteFragmentEntryByExternalReferenceCodeWithoutDeletePermission();
 	}
 
 	@Test
@@ -2178,6 +2128,60 @@ public class FragmentEntryServiceTest {
 				serviceContext);
 
 		_assertCopiedFragment(fragmentEntry, copyFragmentEntry);
+	}
+
+	private void _testDeleteFragmentEntryByExternalReferenceCode()
+		throws Exception {
+
+		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
+			RandomTestUtil.randomString(), _group.getGroupId(),
+			_fragmentCollection.getFragmentCollectionId(),
+			"FRAGMENTENTRYKEYONE", "Fragment Entry One",
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), false, "{fieldSets: []}", null, 0,
+			false, false, FragmentConstants.TYPE_COMPONENT, null,
+			WorkflowConstants.STATUS_APPROVED,
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId()));
+
+		_fragmentEntryService.deleteFragmentEntry(
+			fragmentEntry.getExternalReferenceCode(),
+			fragmentEntry.getGroupId());
+
+		Assert.assertNull(
+			_fragmentEntryLocalService.fetchFragmentEntry(
+				fragmentEntry.getFragmentEntryId()));
+	}
+
+	private void _testDeleteFragmentEntryByExternalReferenceCodeWithoutDeletePermission()
+		throws Exception {
+
+		FragmentEntry fragmentEntry =
+			_fragmentEntryLocalService.addFragmentEntry(
+				RandomTestUtil.randomString(), TestPropsValues.getUserId(),
+				_group.getGroupId(),
+				_fragmentCollection.getFragmentCollectionId(),
+				"FRAGMENTENTRYKEYONE", "Fragment Entry One",
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), false, "{fieldSets: []}", null,
+				0, false, false, FragmentConstants.TYPE_COMPONENT, null,
+				WorkflowConstants.STATUS_APPROVED,
+				ServiceContextTestUtil.getServiceContext(
+					_group.getGroupId(), TestPropsValues.getUserId()));
+
+		try {
+			UserTestUtil.setUser(
+				UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER));
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() -> _fragmentEntryService.deleteFragmentEntry(
+					fragmentEntry.getExternalReferenceCode(),
+					fragmentEntry.getGroupId()));
+		}
+		finally {
+			UserTestUtil.setUser(TestPropsValues.getUser());
+		}
 	}
 
 	private void _testUpdatePreviewFileEntryId(FragmentEntry fragmentEntry)
