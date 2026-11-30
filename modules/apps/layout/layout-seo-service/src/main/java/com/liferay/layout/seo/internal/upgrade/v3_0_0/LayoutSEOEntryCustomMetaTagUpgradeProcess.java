@@ -7,6 +7,7 @@ package com.liferay.layout.seo.internal.upgrade.v3_0_0;
 
 import com.liferay.change.tracking.constants.CTConstants;
 import com.liferay.change.tracking.model.CTCollection;
+import com.liferay.change.tracking.model.CTEntry;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.change.tracking.service.CTEntryLocalService;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
@@ -88,7 +89,10 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 				StringBundler.concat(
 					"select ctCollectionId, layoutSEOEntryId, groupId, ",
 					"companyId, DDMStorageId from LayoutSEOEntry where ",
-					"DDMStorageId > 0 or ctCollectionId > 0 order by ",
+					"(DDMStorageId > 0 and exists (select 1 from ",
+					"DDMStorageLink where DDMStorageLink.classPK = ",
+					"LayoutSEOEntry.DDMStorageId)) or (ctCollectionId > 0 and ",
+					"(DDMStorageId is null or DDMStorageId = 0)) order by ",
 					"ctCollectionId"));
 			PreparedStatement preparedStatement2 =
 				AutoBatchPreparedStatementUtil.concurrentAutoBatch(
@@ -217,6 +221,14 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 				_ctCollectionLocalService.getCTCollection(entry.getKey());
 
 			for (long layoutSEOEntryCustomMetaTagId : entry.getValue()) {
+				CTEntry ctEntry = _ctEntryLocalService.fetchCTEntry(
+					ctCollection.getCtCollectionId(), classNameId,
+					layoutSEOEntryCustomMetaTagId);
+
+				if (ctEntry != null) {
+					continue;
+				}
+
 				LayoutSEOEntryCustomMetaTag layoutSEOEntryCustomMetaTag =
 					new LayoutSEOEntryCustomMetaTagImpl();
 
@@ -339,9 +351,13 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 	}
 
 	private void _deleteLayoutSEOEntryCustomMetaTags() throws Exception {
-		String layoutSEOEntryIdsSQL =
-			"select layoutSEOEntryId from LayoutSEOEntry where DDMStorageId " +
-				"> 0";
+		String pendingLayoutSEOEntrySQL = StringBundler.concat(
+			"exists (select 1 from LayoutSEOEntry inner join DDMStorageLink ",
+			"on DDMStorageLink.classPK = LayoutSEOEntry.DDMStorageId where ",
+			"LayoutSEOEntry.ctCollectionId = ",
+			"LayoutSEOEntryCustomMetaTag.ctCollectionId and ",
+			"LayoutSEOEntry.layoutSEOEntryId = ",
+			"LayoutSEOEntryCustomMetaTag.layoutSEOEntryId)");
 
 		runSQL(
 			StringBundler.concat(
@@ -349,13 +365,12 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 				_classNameLocalService.getClassNameId(
 					LayoutSEOEntryCustomMetaTag.class),
 				" and modelClassPK in (select layoutSEOEntryCustomMetaTagId ",
-				"from LayoutSEOEntryCustomMetaTag where layoutSEOEntryId in (",
-				layoutSEOEntryIdsSQL, "))"));
+				"from LayoutSEOEntryCustomMetaTag where ",
+				pendingLayoutSEOEntrySQL, ")"));
 
 		runSQL(
-			StringBundler.concat(
-				"delete from LayoutSEOEntryCustomMetaTag where ",
-				"layoutSEOEntryId in (", layoutSEOEntryIdsSQL, ")"));
+			"delete from LayoutSEOEntryCustomMetaTag where " +
+				pendingLayoutSEOEntrySQL);
 	}
 
 	private List<Map.Entry<String, String>> _getCustomMetaTags(
