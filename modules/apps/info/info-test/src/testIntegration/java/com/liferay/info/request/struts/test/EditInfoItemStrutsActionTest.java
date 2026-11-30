@@ -74,6 +74,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.servlet.PipingServletResponse;
 import com.liferay.portal.kernel.servlet.SessionErrors;
+import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -672,6 +673,23 @@ public class EditInfoItemStrutsActionTest {
 		finally {
 			serviceRegistration.unregister();
 		}
+	}
+
+	@Test
+	public void testExecuteWithNotificationText() throws Exception {
+		UploadPortletRequest uploadPortletRequest = _getUploadPortletRequest(
+			HashMapBuilder.<String, List<String>>put(
+				"notificationText",
+				Collections.singletonList("<b>notificationText</b>")
+			).build());
+
+		_execute(uploadPortletRequest);
+
+		Assert.assertNull(SessionErrors.get(uploadPortletRequest, _formItemId));
+		Assert.assertEquals(
+			"&lt;b&gt;notificationText&lt;/b&gt;",
+			SessionMessages.get(
+				uploadPortletRequest, "form_requestProcessedSuccess"));
 	}
 
 	@Test
@@ -1503,49 +1521,16 @@ public class EditInfoItemStrutsActionTest {
 	private Object _execute(Map<String, List<String>> regularParameters)
 		throws Exception {
 
-		MockMultipartHttpServletRequest mockMultipartHttpServletRequest =
-			new MockMultipartHttpServletRequest();
+		UploadPortletRequest uploadPortletRequest = _getUploadPortletRequest(
+			regularParameters);
 
-		mockMultipartHttpServletRequest.addHeader(
-			HttpHeaders.REFERER,
-			"http://localhost:" + PortalUtil.getPortalServerPort(false) +
-				"/error");
-		mockMultipartHttpServletRequest.setContentType(
-			"multipart/form-data;boundary=" + System.currentTimeMillis());
+		_execute(uploadPortletRequest);
 
-		UploadPortletRequest uploadPortletRequest =
-			UploadTestUtil.createUploadPortletRequest(
-				UploadTestUtil.createUploadServletRequest(
-					mockMultipartHttpServletRequest, null,
-					HashMapBuilder.<String, List<String>>put(
-						"classNameId", Collections.singletonList(_classNameId)
-					).put(
-						"formItemId", Collections.singletonList(_formItemId)
-					).put(
-						"groupId",
-						Collections.singletonList(
-							String.valueOf(_group.getGroupId()))
-					).put(
-						"myBoolean",
-						Collections.singletonList(Boolean.TRUE.toString())
-					).put(
-						"p_l_id",
-						Collections.singletonList(
-							String.valueOf(_layout.getPlid()))
-					).put(
-						"p_l_mode", Collections.singletonList(Constants.VIEW)
-					).put(
-						"plid",
-						Collections.singletonList(
-							String.valueOf(_layout.getPlid()))
-					).put(
-						"segmentsExperienceId",
-						Collections.singletonList(
-							String.valueOf(_defaultSegmentsExperienceId))
-					).putAll(
-						regularParameters
-					).build()),
-				null, RandomTestUtil.randomString());
+		return SessionErrors.get(uploadPortletRequest, _formItemId);
+	}
+
+	private void _execute(UploadPortletRequest uploadPortletRequest)
+		throws Exception {
 
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();
@@ -1556,8 +1541,6 @@ public class EditInfoItemStrutsActionTest {
 			uploadPortletRequest,
 			new PipingServletResponse(
 				mockHttpServletResponse, new UnsyncStringWriter()));
-
-		return SessionErrors.get(uploadPortletRequest, _formItemId);
 	}
 
 	private MockMultipartHttpServletRequest _getMultipartHttpServletRequest(
@@ -1580,6 +1563,52 @@ public class EditInfoItemStrutsActionTest {
 		mockMultipartHttpServletRequest.setSession(mockHttpSession);
 
 		return mockMultipartHttpServletRequest;
+	}
+
+	private UploadPortletRequest _getUploadPortletRequest(
+			Map<String, List<String>> regularParameters)
+		throws Exception {
+
+		MockMultipartHttpServletRequest mockMultipartHttpServletRequest =
+			new MockMultipartHttpServletRequest();
+
+		mockMultipartHttpServletRequest.addHeader(
+			HttpHeaders.REFERER,
+			"http://localhost:" + PortalUtil.getPortalServerPort(false) +
+				"/error");
+		mockMultipartHttpServletRequest.setContentType(
+			"multipart/form-data;boundary=" + System.currentTimeMillis());
+
+		return UploadTestUtil.createUploadPortletRequest(
+			UploadTestUtil.createUploadServletRequest(
+				mockMultipartHttpServletRequest, null,
+				HashMapBuilder.<String, List<String>>put(
+					"classNameId", Collections.singletonList(_classNameId)
+				).put(
+					"formItemId", Collections.singletonList(_formItemId)
+				).put(
+					"groupId",
+					Collections.singletonList(
+						String.valueOf(_group.getGroupId()))
+				).put(
+					"myBoolean",
+					Collections.singletonList(Boolean.TRUE.toString())
+				).put(
+					"p_l_id",
+					Collections.singletonList(String.valueOf(_layout.getPlid()))
+				).put(
+					"p_l_mode", Collections.singletonList(Constants.VIEW)
+				).put(
+					"plid",
+					Collections.singletonList(String.valueOf(_layout.getPlid()))
+				).put(
+					"segmentsExperienceId",
+					Collections.singletonList(
+						String.valueOf(_defaultSegmentsExperienceId))
+				).putAll(
+					regularParameters
+				).build()),
+			null, RandomTestUtil.randomString());
 	}
 
 	private UploadPortletRequest _getUploadPortletRequest(
