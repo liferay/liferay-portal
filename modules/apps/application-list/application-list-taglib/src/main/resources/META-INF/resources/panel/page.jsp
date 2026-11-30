@@ -94,7 +94,7 @@ PanelCategoryHelper panelCategoryHelper = new PanelCategoryHelper(panelAppRegist
 												<span class="d-flex scope-name">
 													<c:choose>
 														<c:when test="<%= curScopeGroup.isLayout() %>">
-															<%= curScopeGroup.getDescriptiveName(locale) %> (<liferay-ui:message key="scope" />)
+															<%= HtmlUtil.escape(curScopeGroup.getDescriptiveName(locale)) %> (<liferay-ui:message key="scope" />)
 
 															<div class="c-pl-2">
 																<liferay-frontend:feature-indicator
