@@ -16,6 +16,8 @@ import com.liferay.object.service.ObjectActionLocalService;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectFolderLocalService;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.ResourceActions;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -28,6 +30,7 @@ import com.liferay.portal.upgrade.test.util.UpgradeTestUtil;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 
 import java.util.Collections;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -74,6 +77,12 @@ public class CMSObjectEntrySubscriptionUpgradeProcessTest {
 
 		Assert.assertFalse(objectDefinition.isEnableObjectEntrySubscription());
 
+		List<String> modelResourceActions =
+			_resourceActions.getModelResourceActions(
+				objectDefinition.getClassName());
+
+		Assert.assertFalse(modelResourceActions.contains(ActionKeys.SUBSCRIBE));
+
 		UpgradeProcess upgradeProcess = UpgradeTestUtil.getUpgradeStep(
 			_upgradeStepRegistrator,
 			"com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_10." +
@@ -85,6 +94,18 @@ public class CMSObjectEntrySubscriptionUpgradeProcessTest {
 			objectDefinition.getObjectDefinitionId());
 
 		Assert.assertTrue(objectDefinition.isEnableObjectEntrySubscription());
+
+		modelResourceActions = _resourceActions.getModelResourceActions(
+			objectDefinition.getClassName());
+
+		Assert.assertTrue(modelResourceActions.contains(ActionKeys.SUBSCRIBE));
+
+		List<String> modelResourceOwnerDefaultActions =
+			_resourceActions.getModelResourceOwnerDefaultActions(
+				objectDefinition.getClassName());
+
+		Assert.assertTrue(
+			modelResourceOwnerDefaultActions.contains(ActionKeys.SUBSCRIBE));
 
 		_testUpgrade(objectDefinition, "SubscriptionAdded");
 		_testUpgrade(objectDefinition, "SubscriptionExpired");
@@ -106,6 +127,9 @@ public class CMSObjectEntrySubscriptionUpgradeProcessTest {
 
 	@Inject
 	private ObjectFolderLocalService _objectFolderLocalService;
+
+	@Inject
+	private ResourceActions _resourceActions;
 
 	@Inject(
 		filter = "component.name=com.liferay.site.cms.site.initializer.internal.upgrade.registry.SiteCMSSiteInitializerUpgradeStepRegistrator"

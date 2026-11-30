@@ -20,6 +20,7 @@ import com.liferay.object.service.ObjectFolderLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.portal.kernel.json.JSONFactory;
+import com.liferay.portal.kernel.security.permission.ResourceActions;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -153,7 +154,8 @@ public class SiteCMSSiteInitializerUpgradeStepRegistrator
 			"3.0.9", "3.0.10",
 			new CMSObjectEntrySubscriptionUpgradeProcess(
 				_companyLocalService, _objectActionLocalService,
-				_objectDefinitionLocalService, _objectFolderLocalService));
+				_objectDefinitionLocalService, _objectFolderLocalService,
+				_resourceActions));
 
 		registry.register(
 			"3.0.10", "3.0.11",
@@ -220,6 +222,9 @@ public class SiteCMSSiteInitializerUpgradeStepRegistrator
 
 	@Reference
 	private ResourceActionLocalService _resourceActionLocalService;
+
+	@Reference
+	private ResourceActions _resourceActions;
 
 	@Reference
 	private ResourcePermissionLocalService _resourcePermissionLocalService;

@@ -11,8 +11,11 @@ import com.liferay.object.model.ObjectFolder;
 import com.liferay.object.service.ObjectActionLocalService;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectFolderLocalService;
+import com.liferay.portal.kernel.security.permission.ResourceActions;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.xml.SAXReaderUtil;
 
 /**
  * @author Mikel Lorza
@@ -23,12 +26,14 @@ public class CMSObjectEntrySubscriptionUpgradeProcess extends UpgradeProcess {
 		CompanyLocalService companyLocalService,
 		ObjectActionLocalService objectActionLocalService,
 		ObjectDefinitionLocalService objectDefinitionLocalService,
-		ObjectFolderLocalService objectFolderLocalService) {
+		ObjectFolderLocalService objectFolderLocalService,
+		ResourceActions resourceActions) {
 
 		_companyLocalService = companyLocalService;
 		_objectActionLocalService = objectActionLocalService;
 		_objectDefinitionLocalService = objectDefinitionLocalService;
 		_objectFolderLocalService = objectFolderLocalService;
+		_resourceActions = resourceActions;
 	}
 
 	@Override
@@ -57,6 +62,10 @@ public class CMSObjectEntrySubscriptionUpgradeProcess extends UpgradeProcess {
 			return;
 		}
 
+		String xml = StringUtil.read(
+			CMSObjectEntrySubscriptionUpgradeProcess.class,
+			"dependencies/resource-actions.xml.tpl");
+
 		for (ObjectDefinition objectDefinition :
 				_objectDefinitionLocalService.getObjectFolderObjectDefinitions(
 					objectFolder.getObjectFolderId())) {
@@ -75,6 +84,16 @@ public class CMSObjectEntrySubscriptionUpgradeProcess extends UpgradeProcess {
 
 			_objectActionLocalService.addOrUpdateSubscriptionObjectActions(
 				objectDefinition);
+
+			_resourceActions.populateModelResources(
+				SAXReaderUtil.read(
+					StringUtil.replace(
+						xml,
+						new String[] {"[$MODEL_NAME$]", "[$PORTLET_NAME$]"},
+						new String[] {
+							objectDefinition.getClassName(),
+							objectDefinition.getPortletId()
+						})));
 		}
 	}
 
@@ -82,5 +101,6 @@ public class CMSObjectEntrySubscriptionUpgradeProcess extends UpgradeProcess {
 	private final ObjectActionLocalService _objectActionLocalService;
 	private final ObjectDefinitionLocalService _objectDefinitionLocalService;
 	private final ObjectFolderLocalService _objectFolderLocalService;
+	private final ResourceActions _resourceActions;
 
 }
