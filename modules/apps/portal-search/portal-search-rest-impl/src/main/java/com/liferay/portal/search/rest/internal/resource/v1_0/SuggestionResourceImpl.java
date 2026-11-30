@@ -15,8 +15,13 @@ import com.liferay.portal.kernel.portlet.LiferayRenderRequest;
 import com.liferay.portal.kernel.portlet.PortletConfigFactoryUtil;
 import com.liferay.portal.kernel.portlet.PortletInstanceFactoryUtil;
 import com.liferay.portal.kernel.search.SearchContext;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.LayoutService;
 import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
@@ -99,7 +104,13 @@ public class SuggestionResourceImpl extends BaseSuggestionResourceImpl {
 			}
 		}
 
-		Layout layout = _layoutLocalService.getLayout(plid);
+		if (_layoutLocalService.fetchLayout(plid) == null) {
+			throw new PrincipalException.MustHavePermission(
+				PermissionThreadLocal.getPermissionChecker(),
+				Layout.class.getName(), plid, ActionKeys.VIEW);
+		}
+
+		Layout layout = _layoutService.getLayout(plid);
 
 		if (Validator.isNotNull(destinationFriendlyURL)) {
 			if (!StringUtil.startsWith(
@@ -271,16 +282,33 @@ public class SuggestionResourceImpl extends BaseSuggestionResourceImpl {
 		return themeDisplay;
 	}
 
-	private Layout _fetchLayoutByFriendlyURL(long groupId, String friendlyURL) {
+	private Layout _fetchLayoutByFriendlyURL(long groupId, String friendlyURL)
+		throws Exception {
+
 		Layout layout = _layoutLocalService.fetchLayoutByFriendlyURL(
 			groupId, false, friendlyURL);
 
-		if (layout != null) {
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		if ((layout != null) &&
+			_layoutModelResourcePermission.contains(
+				permissionChecker, layout, ActionKeys.VIEW)) {
+
 			return layout;
 		}
 
-		return _layoutLocalService.fetchLayoutByFriendlyURL(
+		layout = _layoutLocalService.fetchLayoutByFriendlyURL(
 			groupId, true, friendlyURL);
+
+		if ((layout != null) &&
+			_layoutModelResourcePermission.contains(
+				permissionChecker, layout, ActionKeys.VIEW)) {
+
+			return layout;
+		}
+
+		return null;
 	}
 
 	@Reference
@@ -291,6 +319,14 @@ public class SuggestionResourceImpl extends BaseSuggestionResourceImpl {
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.portal.kernel.model.Layout)"
+	)
+	private ModelResourcePermission<Layout> _layoutModelResourcePermission;
+
+	@Reference
+	private LayoutService _layoutService;
 
 	@Reference
 	private Portal _portal;
