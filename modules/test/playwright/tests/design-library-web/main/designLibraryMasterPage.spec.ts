@@ -10,6 +10,7 @@ import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {pageEditorPagesTest} from '../../../fixtures/pageEditorPagesTest';
 import getRandomString from '../../../utils/getRandomString';
+import {waitForAlert} from '../../../utils/waitForAlert';
 import getFragmentDefinition from '../../layout-content-page-editor-web/main/utils/getFragmentDefinition';
 import getPageDefinition from '../../layout-content-page-editor-web/main/utils/getPageDefinition';
 import {designLibrariesPageTest} from './fixtures/designLibrariesPageTest';
@@ -294,5 +295,187 @@ test(
 
 		await expect(heading).toBeHidden();
 		await expect(page.locator('.component-paragraph')).toBeVisible();
+	}
+);
+
+test(
+	'Can add, edit, mark as default, rename, and open the permissions of a library master',
+	{tag: ['@LPD-108814', '@LPD-108817']},
+	async ({apiHelpers, designLibrariesPage, page, pageEditorPage}) => {
+
+		// Add a master page from the New menu
+
+		const designLibrary =
+			await apiHelpers.headlessAssetLibrary.createDesignLibrary();
+
+		await designLibrariesPage.goToDesignLibrary(designLibrary.name);
+
+		await designLibrariesPage.clickNewMenuItem('New Master Page');
+
+		const masterPageName = getRandomString();
+
+		const modal = page.getByRole('dialog');
+
+		await modal.getByLabel('Name').fill(masterPageName);
+
+		await modal.getByRole('button', {exact: true, name: 'Save'}).click();
+
+		// Edit the master page and go back to the design library
+
+		await pageEditorPage.addFragment('Basic Components', 'Heading');
+
+		await pageEditorPage.publishPage();
+
+		await page.waitForURL(/view_resources_design_library/);
+
+		await designLibrariesPage.clickRowActionsMenuItem(
+			masterPageName,
+			'Edit'
+		);
+
+		await page
+			.locator('.control-menu-nav-item')
+			.getByTitle(`Go to ${designLibrary.name}`)
+			.click();
+
+		const masterPageLink = page.getByRole('link', {
+			exact: true,
+			name: masterPageName,
+		});
+
+		await expect(masterPageLink).toBeVisible();
+
+		// Mark the master page as default, then unmark it
+
+		await designLibrariesPage.clickRowActionsMenuItem(
+			masterPageName,
+			'Mark as Default'
+		);
+
+		await waitForAlert(page);
+
+		await designLibrariesPage.clickRowActionsMenuItem(
+			masterPageName,
+			'Unmark as Default'
+		);
+
+		await waitForAlert(page);
+
+		// Rename the master page
+
+		await designLibrariesPage.clickRowActionsMenuItem(
+			masterPageName,
+			'Rename'
+		);
+
+		const newMasterPageName = getRandomString();
+
+		await modal.getByLabel('Name').fill(newMasterPageName);
+
+		await modal.getByRole('button', {exact: true, name: 'Save'}).click();
+
+		await expect(masterPageLink).toBeHidden();
+
+		await expect(
+			page.getByRole('link', {exact: true, name: newMasterPageName})
+		).toBeVisible();
+
+		// Open the permissions of the master page
+
+		await designLibrariesPage.clickRowActionsMenuItem(
+			newMasterPageName,
+			'Permissions'
+		);
+
+		await expect(
+			page
+				.frameLocator('iframe[title="Permissions"]')
+				.locator('#guest_ACTION_VIEW')
+		).toBeVisible();
+	}
+);
+
+test(
+	'Can delete a library master only when no page template uses it',
+	{tag: ['@LPD-108816', '@LPD-108817']},
+	async ({apiHelpers, designLibrariesPage, page}) => {
+
+		// Add a master page and a page template that uses it
+
+		const designLibrary =
+			await apiHelpers.headlessAssetLibrary.createDesignLibrary();
+
+		const masterPageName = getRandomString();
+
+		const masterPage =
+			await apiHelpers.jsonWebServicesLayoutPageTemplateEntry.addLayoutPageTemplateEntry(
+				{
+					groupId: String(designLibrary.siteId),
+					name: masterPageName,
+					type: 'master-layout',
+				}
+			);
+
+		const layoutPageTemplateCollection =
+			await apiHelpers.jsonWebServicesLayoutPageTemplateCollection.addLayoutPageTemplateCollection(
+				{
+					groupId: String(designLibrary.siteId),
+					name: getRandomString(),
+				}
+			);
+
+		const layoutPageTemplateEntry =
+			await apiHelpers.jsonWebServicesLayoutPageTemplateEntry.addLayoutPageTemplateEntry(
+				{
+					groupId: String(designLibrary.siteId),
+					layoutPageTemplateCollectionId:
+						layoutPageTemplateCollection.layoutPageTemplateCollectionId,
+					masterLayoutPlid: String(masterPage.plid),
+					name: getRandomString(),
+				}
+			);
+
+		// Check the master page in use cannot be deleted
+
+		await designLibrariesPage.goToDesignLibrary(designLibrary.name);
+
+		await designLibrariesPage.clickRowActionsMenuItem(
+			masterPageName,
+			'Delete'
+		);
+
+		await waitForAlert(
+			page,
+			'Error:You cannot delete master pages that are used by a page, a page template, or a display page template.',
+			{type: 'danger'}
+		);
+
+		const masterPageLink = page.getByRole('link', {
+			exact: true,
+			name: masterPageName,
+		});
+
+		await expect(masterPageLink).toBeVisible();
+
+		// Delete the page template and then the master page
+
+		await apiHelpers.jsonWebServicesLayoutPageTemplateEntry.deleteLayoutPageTemplateEntry(
+			{
+				layoutPageTemplateEntryId: String(
+					layoutPageTemplateEntry.layoutPageTemplateEntryId
+				),
+			}
+		);
+
+		await page.reload();
+
+		await designLibrariesPage.clickRowActionsMenuItem(
+			masterPageName,
+			'Delete'
+		);
+
+		await waitForAlert(page);
+
+		await expect(masterPageLink).toBeHidden();
 	}
 );
