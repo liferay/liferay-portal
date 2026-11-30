@@ -53,7 +53,7 @@ public class AssetCategorizationLoader {
 	}
 
 	public List<AssetCategory> getAssetCategories(long objectEntryId) {
-		if (_getCompanyCategoriesCount() == 0) {
+		if (_getCompanyAssetCategoriesCount() == 0) {
 			return Collections.emptyList();
 		}
 
@@ -71,7 +71,7 @@ public class AssetCategorizationLoader {
 	}
 
 	public List<AssetTag> getAssetTags(long objectEntryId) {
-		if (_getCompanyTagsCount() == 0) {
+		if (_getCompanyAssetTagsCount() == 0) {
 			return Collections.emptyList();
 		}
 
@@ -189,23 +189,23 @@ public class AssetCategorizationLoader {
 		return _assetVocabulariesMap;
 	}
 
-	private int _getCompanyCategoriesCount() {
-		if (_companyCategoriesCount == null) {
-			_companyCategoriesCount =
+	private int _getCompanyAssetCategoriesCount() {
+		if (_companyAssetCategoriesCount == null) {
+			_companyAssetCategoriesCount =
 				_assetCategoryLocalService.getCompanyCategoriesCount(
 					_companyId);
 		}
 
-		return _companyCategoriesCount;
+		return _companyAssetCategoriesCount;
 	}
 
-	private int _getCompanyTagsCount() {
-		if (_companyTagsCount == null) {
-			_companyTagsCount = _assetTagLocalService.getCompanyTagsCount(
+	private int _getCompanyAssetTagsCount() {
+		if (_companyAssetTagsCount == null) {
+			_companyAssetTagsCount = _assetTagLocalService.getCompanyTagsCount(
 				_companyId);
 		}
 
-		return _companyTagsCount;
+		return _companyAssetTagsCount;
 	}
 
 	private Map<Long, List<AssetCategory>> _assetCategoriesMap;
@@ -219,9 +219,9 @@ public class AssetCategorizationLoader {
 	private Map<Serializable, AssetVocabulary> _assetVocabulariesMap;
 	private final AssetVocabularyLocalService _assetVocabularyLocalService;
 	private final long _classNameId;
-	private Integer _companyCategoriesCount;
+	private Integer _companyAssetCategoriesCount;
+	private Integer _companyAssetTagsCount;
 	private final long _companyId;
-	private Integer _companyTagsCount;
 	private final long[] _objectEntryIds;
 
 }
