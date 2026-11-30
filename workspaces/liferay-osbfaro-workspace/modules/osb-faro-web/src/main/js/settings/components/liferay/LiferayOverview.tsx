@@ -4,7 +4,7 @@ import ClayAlert, {DisplayType} from '@clayui/alert';
 import ClayButton from '@clayui/button';
 import ClayIcon from 'shared/components/Icon';
 import ClayLink from '@clayui/link';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import URLConstants from 'shared/util/url-constants';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
@@ -45,8 +45,9 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 	const {groupId = '', id = ''} = useParams<{groupId: string; id: string}>();
 	const currentUser = useCurrentUser();
 	const ldpEnabled = useLDPEnabled({groupId});
-	const isAdmin = currentUser?.isAdmin();
+	const isAdmin = currentUser.isAdmin();
 	const [token, setToken] = useState('');
+	const isPollingRef = useRef(false);
 
 	const {display, label} = getDataSourceDisplayObject(dataSource);
 
@@ -129,34 +130,63 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 		setAlert(alert);
 	}, [ldpEnabled, dataSource, dataSourceActive, isAdmin]);
 
-	let _tokenRequest:
-		| ReturnType<typeof setTimeout>
-		| Promise<string | void>
-		| undefined;
+	let _tokenRequest: ReturnType<typeof setTimeout> | undefined;
 
-	const getNextToken = async (prevToken?: string) => {
-		const nextToken = await fetchToken(groupId, id);
+	const getNextToken = async (prevToken?: string, hasFailed = false) => {
+		try {
+			const nextToken = await fetchToken(groupId, id);
 
-		if (!prevToken || prevToken === nextToken) {
+			if (!isPollingRef.current) {
+				return;
+			}
+
+			if (!prevToken) {
+				setToken(nextToken);
+			}
+
+			if (!prevToken || prevToken === nextToken) {
+				_tokenRequest = setTimeout(
+					() => getNextToken(nextToken),
+					TIMEOUT_INTERVAL
+				);
+			}
+			else {
+				handleUpdateDataSource();
+			}
+		}
+		catch (error) {
+			if (!isPollingRef.current) {
+				return;
+			}
+
+			if (!prevToken && !hasFailed) {
+				addAlert({
+					alertType: Alert.Types.Error,
+					message: Liferay.Language.get(
+						'there-was-an-error-processing-your-request.-try-again.-if-the-problem-persists,-please-contact-support'
+					),
+					timeout: false,
+				});
+			}
+
 			_tokenRequest = setTimeout(
-				() => getNextToken(nextToken),
+				() => getNextToken(prevToken, true),
 				TIMEOUT_INTERVAL
 			);
 		}
-		else {
-			handleUpdateDataSource();
-		}
-
-		return nextToken;
 	};
 
 	useEffect(() => {
 		if (!dataSourceActive && isAdmin) {
-			_tokenRequest = getNextToken().then(setToken);
+			isPollingRef.current = true;
+
+			getNextToken();
 		}
 
 		return () => {
-			clearTimeout(_tokenRequest as ReturnType<typeof setTimeout>);
+			isPollingRef.current = false;
+
+			clearTimeout(_tokenRequest);
 		};
 	}, [dataSourceActive, isAdmin]);
 
