@@ -10,6 +10,11 @@ import {
 } from '@testing-library/react';
 import {sub} from 'shared/util/lang';
 import {UNAUTHORIZED_ACCESS} from 'shared/util/request';
+import {addAlert} from 'shared/util/alerts';
+
+jest.mock('shared/util/alerts');
+
+afterEach(() => addAlert.mockClear());
 
 jest.mock('shared/components/DeleteConfirmationModal', () => ({
 	children,
@@ -39,7 +44,6 @@ jest.mock('shared/components/DeleteConfirmationModal', () => ({
 const renderDeletePropertyModal = (props) =>
 	render(
 		<DeletePropertyModal
-			addAlert={jest.fn()}
 			name="Acme"
 			observer={{}}
 			onClose={jest.fn()}
@@ -82,10 +86,7 @@ describe('DeletePropertyModal', () => {
 	});
 
 	it('shows the unauthorized alert when the request is not allowed', async () => {
-		const addAlert = jest.fn();
-
 		await renderDeletePropertyModal({
-			addAlert,
 			onSubmit: () => Promise.reject(new Error(UNAUTHORIZED_ACCESS)),
 		});
 
@@ -103,10 +104,7 @@ describe('DeletePropertyModal', () => {
 	});
 
 	it('shows the generic error alert when the request fails', async () => {
-		const addAlert = jest.fn();
-
 		await renderDeletePropertyModal({
-			addAlert,
 			onSubmit: () => Promise.reject(new Error('boom')),
 		});
 

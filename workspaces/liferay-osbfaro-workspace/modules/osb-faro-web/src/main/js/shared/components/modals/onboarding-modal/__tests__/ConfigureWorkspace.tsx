@@ -10,8 +10,7 @@ import {updateProject} from 'shared/actions/projects';
 import {useCurrentUser} from 'shared/hooks/useCurrentUser';
 import {useRequest} from 'shared/hooks/useRequest';
 
-jest.mock('shared/actions/alerts', () => ({
-	actionTypes: {},
+jest.mock('shared/util/alerts', () => ({
 	addAlert: jest.fn(),
 }));
 

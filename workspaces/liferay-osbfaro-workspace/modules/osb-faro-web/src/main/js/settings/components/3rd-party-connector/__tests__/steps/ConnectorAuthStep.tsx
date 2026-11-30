@@ -63,7 +63,6 @@ describe('ConnectorAuthStep', () => {
 	it('renders ConnectorAuth without a dataSource when the wizard has none', () => {
 		render(
 			<ConnectorAuthStep
-				addAlert={jest.fn() as any}
 				config={buildConfig()}
 				groupId="23"
 				onNext={jest.fn()}
@@ -82,7 +81,6 @@ describe('ConnectorAuthStep', () => {
 
 		render(
 			<ConnectorAuthStep
-				addAlert={jest.fn() as any}
 				config={buildConfig()}
 				groupId="23"
 				onNext={onNext}
@@ -109,7 +107,6 @@ describe('ConnectorAuthStep', () => {
 
 		render(
 			<ConnectorAuthStep
-				addAlert={jest.fn() as any}
 				config={buildConfig()}
 				groupId="23"
 				onNext={onNext}
@@ -125,7 +122,6 @@ describe('ConnectorAuthStep', () => {
 	it('navigates to the data source list when canceling', () => {
 		render(
 			<ConnectorAuthStep
-				addAlert={jest.fn() as any}
 				config={buildConfig()}
 				groupId="23"
 				onNext={jest.fn()}

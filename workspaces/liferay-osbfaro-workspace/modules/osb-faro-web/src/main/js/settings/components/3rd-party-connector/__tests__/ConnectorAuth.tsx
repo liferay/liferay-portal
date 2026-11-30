@@ -47,12 +47,7 @@ describe('ConnectorAuth', () => {
 		const config = buildConfig();
 
 		render(
-			<ConnectorAuth
-				addAlert={jest.fn() as any}
-				config={config}
-				groupId="23"
-				onSubmit={jest.fn()}
-			/>
+			<ConnectorAuth config={config} groupId="23" onSubmit={jest.fn()} />
 		);
 
 		await waitFor(() =>
@@ -67,12 +62,7 @@ describe('ConnectorAuth', () => {
 		const config = buildConfig();
 
 		const {getByText} = render(
-			<ConnectorAuth
-				addAlert={jest.fn() as any}
-				config={config}
-				groupId="23"
-				onSubmit={jest.fn()}
-			/>
+			<ConnectorAuth config={config} groupId="23" onSubmit={jest.fn()} />
 		);
 
 		await waitFor(() => expect(generateConnectorToken).toHaveBeenCalled());
@@ -86,12 +76,7 @@ describe('ConnectorAuth', () => {
 		const onSubmit = jest.fn();
 
 		const {container} = render(
-			<ConnectorAuth
-				addAlert={jest.fn() as any}
-				config={config}
-				groupId="23"
-				onSubmit={onSubmit}
-			/>
+			<ConnectorAuth config={config} groupId="23" onSubmit={onSubmit} />
 		);
 
 		await waitFor(() => expect(generateConnectorToken).toHaveBeenCalled());

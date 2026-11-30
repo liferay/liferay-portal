@@ -2,6 +2,11 @@ import React from 'react';
 import {disconnect} from 'shared/api/data-source';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {useDisconnectDataSource} from '../utils';
+import {addAlert} from 'shared/util/alerts';
+
+jest.mock('shared/util/alerts');
+
+afterEach(() => (addAlert as jest.Mock).mockClear());
 
 jest.mock('shared/api/data-source', () => ({
 	disconnect: jest.fn(() => Promise.resolve({})),
@@ -16,11 +21,8 @@ const runDisconnectFlow = async ({
 	beforeSubmit,
 	onSubmit = () => Promise.resolve(),
 }: RunFlowOptions = {}) => {
-	const addAlert = jest.fn();
-
 	const Capture: React.FC = () => {
 		const {disconnectModal, handleDisconnect} = useDisconnectDataSource({
-			addAlert,
 			beforeSubmit,
 			groupId: '23',
 			id: 'ds-1',
@@ -119,7 +121,6 @@ describe('useDisconnectDataSource', () => {
 	it('does not render the modal until the disconnect is requested', () => {
 		const Capture: React.FC = () => {
 			const {disconnectModal} = useDisconnectDataSource({
-				addAlert: jest.fn(),
 				groupId: '23',
 				id: 'ds-1',
 				onSubmit: jest.fn(),

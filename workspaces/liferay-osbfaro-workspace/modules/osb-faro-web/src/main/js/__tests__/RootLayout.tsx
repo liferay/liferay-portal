@@ -13,8 +13,6 @@ jest.mock('react-redux', () => ({
 	useSelector: () => undefined,
 }));
 
-jest.mock('shared/components/AlertFeed', () => () => null);
-
 jest.mock('shared/hooks/useCurrentUser', () => ({
 	useFetchCurrentUser: () => ({data: undefined, loading: false}),
 }));

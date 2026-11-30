@@ -10,9 +10,8 @@ import {MemoryRouter} from 'react-router-dom';
 import {Provider} from 'react-redux';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
 
-jest.mock('shared/actions/alerts', () => ({
-	actionTypes: {},
-	addAlert: jest.fn(() => ({meta: {}, payload: {}, type: 'addAlert'}))
+jest.mock('shared/util/alerts', () => ({
+	addAlert: jest.fn(),
 }));
 
 // Mock NameCell to avoid potential complex dependencies or meta property issues

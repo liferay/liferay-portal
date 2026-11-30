@@ -21,7 +21,6 @@ describe('ConnectSalesforceAuth', () => {
 		render(
 			<MemoryRouter>
 				<ConnectSalesforceAuth
-					addAlert={jest.fn()}
 					dataSource={
 						new DataSource({
 							credentials: Map({

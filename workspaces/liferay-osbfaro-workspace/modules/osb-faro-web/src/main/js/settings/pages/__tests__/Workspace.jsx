@@ -1,7 +1,6 @@
 import * as data from 'test/data';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {addAlert} from 'shared/actions/alerts';
 import {cleanup, render} from '@testing-library/react';
 import {MemoryRouter, Route, Routes as RouterRoutes} from 'react-router-dom';
 import {Project, User} from 'shared/util/records';
@@ -14,9 +13,8 @@ jest.mock('react-router-dom', () => ({
 	useBlocker: () => ({state: 'unblocked'}),
 }));
 
-jest.mock('shared/actions/alerts', () => ({
-	actionTypes: {},
-	addAlert: jest.fn(() => ({meta: {}, payload: {}, type: 'addAlert'}))
+jest.mock('shared/util/alerts', () => ({
+	addAlert: jest.fn(),
 }));
 
 jest.mock('shared/hooks/useCurrentUser', () => ({
@@ -24,7 +22,6 @@ jest.mock('shared/hooks/useCurrentUser', () => ({
 }));
 
 const defaultProps = {
-	addAlert,
 	emailAddressDomains: ['liferay.com'],
 	groupId: '23',
 	project: new Project(data.mockProject())

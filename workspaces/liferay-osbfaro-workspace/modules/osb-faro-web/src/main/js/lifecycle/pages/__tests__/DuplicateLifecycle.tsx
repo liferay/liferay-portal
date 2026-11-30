@@ -6,6 +6,7 @@ import {Alert} from 'shared/types';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {ILifecycleStage} from 'shared/api/lifecycle';
 import {MemoryRouter} from 'react-router-dom';
+import {addAlert} from 'shared/util/alerts';
 import {Provider} from 'react-redux';
 import {Routes, toRoute} from 'shared/util/router';
 import {useLifecycleAccountData} from 'lifecycle/hooks/useLifecycleAccountData';
@@ -17,13 +18,6 @@ jest.mock('shared/hooks/useRequest', () => ({
 	useRequest: jest.fn(),
 }));
 
-const mockDispatch = jest.fn();
-
-jest.mock('react-redux', () => ({
-	...jest.requireActual('react-redux'),
-	useDispatch: () => mockDispatch,
-}));
-
 jest.mock('lifecycle/hooks/useLifecycleAccountData', () => ({
 	useLifecycleAccountData: jest.fn(),
 }));
@@ -32,9 +26,8 @@ jest.mock('shared/hooks/useCurrentUser', () => ({
 	useCurrentUser: () => ({isAdmin: () => true, name: 'Anneta Smith'}),
 }));
 
-jest.mock('shared/actions/alerts', () => ({
-	...jest.requireActual('shared/actions/alerts'),
-	addAlert: jest.fn((alert) => alert),
+jest.mock('shared/util/alerts', () => ({
+	addAlert: jest.fn(),
 }));
 
 const mockPush = jest.fn();
@@ -359,7 +352,7 @@ describe('DuplicateLifecycle', () => {
 			)
 		);
 
-		expect(mockDispatch).toHaveBeenCalledWith(
+		expect(addAlert).toHaveBeenCalledWith(
 			expect.objectContaining({
 				alertType: Alert.Types.Success,
 				message: expect.stringMatching(
@@ -379,7 +372,7 @@ describe('DuplicateLifecycle', () => {
 		clickCreate();
 
 		await waitFor(() =>
-			expect(mockDispatch).toHaveBeenCalledWith(
+			expect(addAlert).toHaveBeenCalledWith(
 				expect.objectContaining({
 					alertType: Alert.Types.Error,
 					message: expect.stringMatching(/creation process failed/i),

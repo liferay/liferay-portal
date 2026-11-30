@@ -3,6 +3,11 @@ import React from 'react';
 import {Alert} from 'shared/types';
 import {cleanup, fireEvent, screen, waitFor} from '@testing-library/react';
 import {renderModal} from 'test/render-modal';
+import {addAlert} from 'shared/util/alerts';
+
+jest.mock('shared/util/alerts');
+
+afterEach(() => addAlert.mockClear());
 
 const EVENTS = [
 	{displayName: 'First', hidden: false, id: '1'},
@@ -12,7 +17,6 @@ const EVENTS = [
 const renderHideEvents = (props) =>
 	renderModal((observer) => (
 		<HideEventsModal
-			addAlert={jest.fn()}
 			eventName={({displayName}) => displayName}
 			events={EVENTS}
 			hideEvents={jest.fn(() => Promise.resolve())}
@@ -36,10 +40,9 @@ describe('HideEventsModal', () => {
 	});
 
 	it('hides every event and shows a success alert', async () => {
-		const addAlert = jest.fn();
 		const hideEvents = jest.fn(() => Promise.resolve());
 
-		await renderHideEvents({addAlert, hideEvents});
+		await renderHideEvents({hideEvents});
 
 		fireEvent.click(screen.getByRole('button', {name: /^hide$/i}));
 
@@ -53,11 +56,9 @@ describe('HideEventsModal', () => {
 	});
 
 	it('names the event in the success alert when only one is visible', async () => {
-		const addAlert = jest.fn();
 		const singleEventHiddenMessage = jest.fn((name) => `${name} hidden`);
 
 		await renderHideEvents({
-			addAlert,
 			events: [
 				{displayName: 'Already', hidden: true, id: '1'},
 				{displayName: 'Second', hidden: false, id: '2'},
@@ -76,10 +77,9 @@ describe('HideEventsModal', () => {
 	});
 
 	it('does not use the single event message when several are visible', async () => {
-		const addAlert = jest.fn();
 		const singleEventHiddenMessage = jest.fn();
 
-		await renderHideEvents({addAlert, singleEventHiddenMessage});
+		await renderHideEvents({singleEventHiddenMessage});
 
 		fireEvent.click(screen.getByRole('button', {name: /^hide$/i}));
 
@@ -89,10 +89,7 @@ describe('HideEventsModal', () => {
 	});
 
 	it('shows an error alert that stays when hiding fails', async () => {
-		const addAlert = jest.fn();
-
 		await renderHideEvents({
-			addAlert,
 			hideEvents: jest.fn(() => Promise.reject(new Error('failed'))),
 		});
 

@@ -9,7 +9,7 @@ import {
 	waitFor,
 	within,
 } from '@testing-library/react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {ILifecycle} from 'shared/api/lifecycle';
 import {MemoryRouter, useLocation} from 'react-router-dom';
@@ -18,9 +18,8 @@ import {Routes, toRoute} from 'shared/util/router';
 import {useCurrentUser} from 'shared/hooks/useCurrentUser';
 import {useLifecycleActions} from '../useLifecycleActions';
 
-jest.mock('shared/actions/alerts', () => ({
-	...jest.requireActual('shared/actions/alerts'),
-	addAlert: jest.fn((payload) => ({payload, type: 'ADD_ALERT'})),
+jest.mock('shared/util/alerts', () => ({
+	addAlert: jest.fn(),
 }));
 
 jest.mock('shared/hooks/useCurrentUser', () => ({

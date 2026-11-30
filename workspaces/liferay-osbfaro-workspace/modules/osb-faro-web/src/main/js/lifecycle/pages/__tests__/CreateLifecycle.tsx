@@ -18,6 +18,7 @@ import {
 	within,
 } from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
+import {addAlert} from 'shared/util/alerts';
 import {Provider} from 'react-redux';
 import {CATALOG_FIELDS_MAX_PAGE_SIZE} from 'shared/api/catalog';
 import {Routes, toRoute} from 'shared/util/router';
@@ -30,20 +31,12 @@ jest.mock('shared/hooks/useRequest', () => ({
 	useRequest: jest.fn(),
 }));
 
-const mockDispatch = jest.fn();
-
-jest.mock('react-redux', () => ({
-	...jest.requireActual('react-redux'),
-	useDispatch: () => mockDispatch,
-}));
-
 jest.mock('lifecycle/hooks/useLifecycleAccountData', () => ({
 	useLifecycleAccountData: jest.fn(),
 }));
 
-jest.mock('shared/actions/alerts', () => ({
-	...jest.requireActual('shared/actions/alerts'),
-	addAlert: jest.fn((alert) => alert),
+jest.mock('shared/util/alerts', () => ({
+	addAlert: jest.fn(),
 }));
 
 jest.mock('lifecycle/utils/stageConfiguration', () => ({
@@ -629,7 +622,7 @@ describe('CreateLifecycle', () => {
 			screen.getByText(/an unexpected error occurred/i)
 		).toBeInTheDocument();
 		expect(screen.queryByText(/lifecycle conditions/i)).toBeNull();
-		expect(mockDispatch).toHaveBeenCalled();
+		expect(addAlert).toHaveBeenCalled();
 
 		fireEvent.click(screen.getByRole('button', {name: /reload/i}));
 
@@ -731,7 +724,7 @@ describe('CreateLifecycle', () => {
 		);
 
 		expect(mockPush).not.toHaveBeenCalled();
-		expect(mockDispatch).toHaveBeenCalledWith(
+		expect(addAlert).toHaveBeenCalledWith(
 			expect.objectContaining({
 				alertType: Alert.Types.Success,
 				message: expect.stringMatching(/my lifecycle.+created/i),
@@ -757,7 +750,7 @@ describe('CreateLifecycle', () => {
 		clickCreate();
 
 		await waitFor(() =>
-			expect(mockDispatch).toHaveBeenCalledWith(
+			expect(addAlert).toHaveBeenCalledWith(
 				expect.objectContaining({
 					alertType: Alert.Types.Error,
 					message: expect.stringMatching(/creation process failed/i),
@@ -908,7 +901,7 @@ describe('CreateLifecycle', () => {
 			await screen.findByText(/this lifecycle name is currently in use/i)
 		).toBeInTheDocument();
 		expect(screen.getByText(/enter a unique name/i)).toBeInTheDocument();
-		expect(mockDispatch).not.toHaveBeenCalledWith(
+		expect(addAlert).not.toHaveBeenCalledWith(
 			expect.objectContaining({alertType: Alert.Types.Error})
 		);
 	});
