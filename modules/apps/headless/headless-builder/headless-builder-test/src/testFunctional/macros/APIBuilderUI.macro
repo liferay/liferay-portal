@@ -389,27 +389,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro filterByStatus(labelName = null) {
-		Variables.assertDefined(parameterList = ${labelName});
-
-		Click.pauseClickAt(locator1 = "Dropdown#FILTER");
-
-		Click.pauseClickAt(locator1 = "APIBuilder#STATUS_IN_FILTER");
-
-		Check.checkNotVisible(
-			locator1 = "Radio#ANY",
-			radioLabel = ${labelName});
-
-		if (isSet(exclude)) {
-			Check.checkToggleSwitch(locator1 = "APIBuilder#EXCLUDE_TOGGLE");
-		}
-
-		Click(
-			key_text = "Add Filter",
-			locator1 = "Button#ANY");
-	}
-
-	@summary = "Default summary"
 	macro goToEditAPIApplicationPage(key_title = null) {
 		ApplicationsMenu.gotoPortlet(
 			category = "Object",
