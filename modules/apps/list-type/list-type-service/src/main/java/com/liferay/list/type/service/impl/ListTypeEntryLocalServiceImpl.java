@@ -15,9 +15,12 @@ import com.liferay.list.type.exception.ListTypeEntrySystemException;
 import com.liferay.list.type.internal.entry.util.ListTypeEntryUtil;
 import com.liferay.list.type.model.ListTypeDefinition;
 import com.liferay.list.type.model.ListTypeEntry;
+import com.liferay.list.type.model.ListTypeEntryTable;
 import com.liferay.list.type.service.base.ListTypeEntryLocalServiceBaseImpl;
 import com.liferay.list.type.service.persistence.ListTypeDefinitionPersistence;
 import com.liferay.object.definition.util.ObjectDefinitionUtil;
+import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -27,6 +30,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -280,10 +284,29 @@ public class ListTypeEntryLocalServiceImpl
 		listTypeEntry.setListTypeDefinitionId(listTypeDefinitionId);
 		listTypeEntry.setKey(key);
 		listTypeEntry.setNameMap(nameMap);
+		listTypeEntry.setPriority(_getNextPriority(listTypeDefinitionId));
 		listTypeEntry.setSystem(system);
 		listTypeEntry.setStatus(status);
 
 		return listTypeEntryPersistence.update(listTypeEntry);
+	}
+
+	private int _getNextPriority(long listTypeDefinitionId) {
+		List<Integer> results = listTypeEntryPersistence.dslQuery(
+			DSLQueryFactoryUtil.select(
+				DSLFunctionFactoryUtil.max(
+					ListTypeEntryTable.INSTANCE.priority
+				).as(
+					"maxPriority"
+				)
+			).from(
+				ListTypeEntryTable.INSTANCE
+			).where(
+				ListTypeEntryTable.INSTANCE.listTypeDefinitionId.eq(
+					listTypeDefinitionId)
+			));
+
+		return GetterUtil.getInteger(results.get(0)) + 1000;
 	}
 
 	private void _validateExternalReferenceCode(
