@@ -131,6 +131,8 @@ public abstract class BulkAction implements Cloneable, Serializable {
 
 		ADD_OBJECT_TO_PROJECT_BULK_SELECTION_ACTION(
 			"AddObjectToProjectBulkSelectionAction"),
+		APPLY_DEFAULT_VALUES_OBJECT_BULK_SELECTION_ACTION(
+			"ApplyDefaultValuesObjectBulkSelectionAction"),
 		ASSIGN_STRUCTURE_DEFAULT_WORKFLOW_BULK_SELECTION_ACTION(
 			"AssignStructureDefaultWorkflowBulkSelectionAction"),
 		ASSIGN_TO_OBJECT_BULK_SELECTION_ACTION(
@@ -197,4 +199,4 @@ public abstract class BulkAction implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:2012469309
+// LIFERAY-REST-BUILDER-HASH:1771176345

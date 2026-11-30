@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.util.ISO8601DateFormat;
 
 import com.liferay.bulk.rest.client.dto.v1_0.AddObjectToProjectBulkSelectionAction;
+import com.liferay.bulk.rest.client.dto.v1_0.ApplyDefaultValuesObjectBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.AssignStructureDefaultWorkflowBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.AssignToObjectBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.BulkAction;
@@ -324,6 +325,40 @@ public abstract class BaseBulkActionResourceTestCase {
 
 				if (((AddObjectToProjectBulkSelectionAction)bulkAction).
 						getProjectScopeKeys() == null) {
+
+					valid = false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("overrideAll", additionalAssertFieldName)) {
+				if (!(bulkAction instanceof
+						ApplyDefaultValuesObjectBulkSelectionAction)) {
+
+					continue;
+				}
+
+				if (((ApplyDefaultValuesObjectBulkSelectionAction)bulkAction).
+						getOverrideAll() == null) {
+
+					valid = false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals(
+					"previousDefaultValues", additionalAssertFieldName)) {
+
+				if (!(bulkAction instanceof
+						ApplyDefaultValuesObjectBulkSelectionAction)) {
+
+					continue;
+				}
+
+				if (((ApplyDefaultValuesObjectBulkSelectionAction)bulkAction).
+						getPreviousDefaultValues() == null) {
 
 					valid = false;
 				}
@@ -1035,6 +1070,50 @@ public abstract class BaseBulkActionResourceTestCase {
 							getProjectScopeKeys(),
 						((AddObjectToProjectBulkSelectionAction)bulkAction2).
 							getProjectScopeKeys())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("overrideAll", additionalAssertFieldName)) {
+				if (!(bulkAction1 instanceof
+						ApplyDefaultValuesObjectBulkSelectionAction) ||
+					!(bulkAction2 instanceof
+						ApplyDefaultValuesObjectBulkSelectionAction)) {
+
+					continue;
+				}
+
+				if (!Objects.deepEquals(
+						((ApplyDefaultValuesObjectBulkSelectionAction)
+							bulkAction1).getOverrideAll(),
+						((ApplyDefaultValuesObjectBulkSelectionAction)
+							bulkAction2).getOverrideAll())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals(
+					"previousDefaultValues", additionalAssertFieldName)) {
+
+				if (!(bulkAction1 instanceof
+						ApplyDefaultValuesObjectBulkSelectionAction) ||
+					!(bulkAction2 instanceof
+						ApplyDefaultValuesObjectBulkSelectionAction)) {
+
+					continue;
+				}
+
+				if (!Objects.deepEquals(
+						((ApplyDefaultValuesObjectBulkSelectionAction)
+							bulkAction1).getPreviousDefaultValues(),
+						((ApplyDefaultValuesObjectBulkSelectionAction)
+							bulkAction2).getPreviousDefaultValues())) {
 
 					return false;
 				}
@@ -1930,6 +2009,20 @@ public abstract class BaseBulkActionResourceTestCase {
 				return bulkAction;
 			},
 			() -> {
+				ApplyDefaultValuesObjectBulkSelectionAction bulkAction =
+					new ApplyDefaultValuesObjectBulkSelectionAction();
+
+				bulkAction.setOverrideAll(RandomTestUtil.randomBoolean());
+				bulkAction.setPreviousDefaultValues(
+					StringUtil.toLowerCase(RandomTestUtil.randomString()));
+
+				bulkAction.setType(
+					BulkAction.Type.create(
+						"ApplyDefaultValuesObjectBulkSelectionAction"));
+
+				return bulkAction;
+			},
+			() -> {
 				AssignStructureDefaultWorkflowBulkSelectionAction bulkAction =
 					new AssignStructureDefaultWorkflowBulkSelectionAction();
 
@@ -2412,4 +2505,4 @@ public abstract class BaseBulkActionResourceTestCase {
 		_bulkActionResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-301142966
+// LIFERAY-REST-BUILDER-HASH:-1316282830
