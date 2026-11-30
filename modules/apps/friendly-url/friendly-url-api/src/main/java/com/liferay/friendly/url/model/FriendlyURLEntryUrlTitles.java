@@ -14,9 +14,9 @@ import java.util.Map;
 /**
  * @author Shuyang Zhou
  */
-public class FriendlyURLEntryTitles {
+public class FriendlyURLEntryUrlTitles {
 
-	public FriendlyURLEntryTitles(
+	public FriendlyURLEntryUrlTitles(
 		String defaultLanguageId, Map<String, String> languageIdToUrlTitleMap) {
 
 		_defaultLanguageId = defaultLanguageId;

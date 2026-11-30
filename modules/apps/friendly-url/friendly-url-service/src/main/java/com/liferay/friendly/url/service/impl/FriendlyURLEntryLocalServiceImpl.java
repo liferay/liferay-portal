@@ -20,7 +20,7 @@ import com.liferay.friendly.url.exception.NoSuchFriendlyURLEntryLocalizationExce
 import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.model.FriendlyURLEntryLocalization;
 import com.liferay.friendly.url.model.FriendlyURLEntryMapping;
-import com.liferay.friendly.url.model.FriendlyURLEntryTitles;
+import com.liferay.friendly.url.model.FriendlyURLEntryUrlTitles;
 import com.liferay.friendly.url.service.base.FriendlyURLEntryLocalServiceBaseImpl;
 import com.liferay.friendly.url.service.persistence.FriendlyURLEntryMappingPersistence;
 import com.liferay.friendly.url.util.comparator.FriendlyURLEntryCreateDateComparator;
@@ -447,8 +447,8 @@ public class FriendlyURLEntryLocalServiceImpl
 	}
 
 	@Override
-	public Map<Long, FriendlyURLEntryTitles> getMainFriendlyURLEntryTitlesMap(
-		long classNameId, long[] classPKs) {
+	public Map<Long, FriendlyURLEntryUrlTitles>
+		getMainFriendlyURLEntryUrlTitlesMap(long classNameId, long[] classPKs) {
 
 		if (classPKs.length == 0) {
 			return Collections.emptyMap();
@@ -479,7 +479,7 @@ public class FriendlyURLEntryLocalServiceImpl
 			return Collections.emptyMap();
 		}
 
-		Map<Long, FriendlyURLEntryTitles> mainFriendlyURLEntryTitlesMap =
+		Map<Long, FriendlyURLEntryUrlTitles> mainFriendlyURLEntryUrlTitlesMap =
 			new HashMap<>();
 
 		Set<Serializable> friendlyURLEntryIds = friendlyURLEntries.keySet();
@@ -514,16 +514,16 @@ public class FriendlyURLEntryLocalServiceImpl
 				continue;
 			}
 
-			mainFriendlyURLEntryTitlesMap.put(
+			mainFriendlyURLEntryUrlTitlesMap.put(
 				friendlyURLEntryMapping.getClassPK(),
-				new FriendlyURLEntryTitles(
+				new FriendlyURLEntryUrlTitles(
 					friendlyURLEntry.getDefaultLanguageId(),
 					languageIdToUrlTitleMaps.getOrDefault(
 						friendlyURLEntry.getFriendlyURLEntryId(),
 						Collections.emptyMap())));
 		}
 
-		return mainFriendlyURLEntryTitlesMap;
+		return mainFriendlyURLEntryUrlTitlesMap;
 	}
 
 	@Override
