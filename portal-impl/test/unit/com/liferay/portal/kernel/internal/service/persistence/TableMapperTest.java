@@ -1070,7 +1070,7 @@ public class TableMapperTest {
 	@Test
 	public void testGetLeftBaseModels() {
 
-		// Get 0 result
+		// Get 0 results
 
 		long rightPrimaryKey = 1;
 
@@ -1192,7 +1192,7 @@ public class TableMapperTest {
 	@Test
 	public void testGetLeftPrimaryKeys() {
 
-		// Get 0 result
+		// Get 0 results
 
 		long rightPrimaryKey = 1;
 
@@ -1256,7 +1256,7 @@ public class TableMapperTest {
 	@Test
 	public void testGetLeftPrimaryKeysMap() {
 
-		// Get 0 result
+		// Get 0 results
 
 		Assert.assertEquals(
 			Collections.emptyMap(),
@@ -1417,7 +1417,7 @@ public class TableMapperTest {
 	@Test
 	public void testGetRightBaseModels() {
 
-		// Get 0 result
+		// Get 0 results
 
 		long leftPrimaryKey = 1;
 
@@ -1540,7 +1540,7 @@ public class TableMapperTest {
 	@Test
 	public void testGetRightPrimaryKeys() {
 
-		// Get 0 result
+		// Get 0 results
 
 		long leftPrimaryKey = 1;
 
@@ -1604,7 +1604,7 @@ public class TableMapperTest {
 	@Test
 	public void testGetRightPrimaryKeysMap() {
 
-		// Get 0 result
+		// Get 0 results
 
 		Assert.assertEquals(
 			Collections.emptyMap(),

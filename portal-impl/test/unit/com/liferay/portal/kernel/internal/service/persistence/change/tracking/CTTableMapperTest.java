@@ -1068,7 +1068,7 @@ public class CTTableMapperTest {
 	@Test
 	public void testGetLeftBaseModels() {
 
-		// Get 0 result (production)
+		// Get 0 results (production)
 
 		long rightPrimaryKey = 1;
 
@@ -1102,7 +1102,7 @@ public class CTTableMapperTest {
 
 		_remove(leftPrimaryKey1, rightPrimaryKey, 0L);
 
-		// Get 0 result
+		// Get 0 results
 
 		long ctCollectionId = 5;
 
@@ -1238,7 +1238,7 @@ public class CTTableMapperTest {
 	@Test
 	public void testGetLeftPrimaryKeys() {
 
-		// Get 0 result (production)
+		// Get 0 results (production)
 
 		long rightPrimaryKey = 1;
 
@@ -1276,7 +1276,7 @@ public class CTTableMapperTest {
 		_remove(leftPrimaryKey1, rightPrimaryKey, 0L);
 		_remove(leftPrimaryKey2, rightPrimaryKey, 0L);
 
-		// Get 0 result
+		// Get 0 results
 
 		long ctCollectionId = 5;
 
@@ -1339,7 +1339,7 @@ public class CTTableMapperTest {
 	@Test
 	public void testGetLeftPrimaryKeysMap() {
 
-		// Get 0 result (production)
+		// Get 0 results (production)
 
 		Assert.assertEquals(
 			Collections.emptyMap(),
@@ -1458,7 +1458,7 @@ public class CTTableMapperTest {
 	@Test
 	public void testGetRightBaseModels() {
 
-		// Get 0 result (production)
+		// Get 0 results (production)
 
 		long leftPrimaryKey = 1;
 
@@ -1492,7 +1492,7 @@ public class CTTableMapperTest {
 
 		_remove(leftPrimaryKey, rightPrimaryKey1, 0L);
 
-		// Get 0 result
+		// Get 0 results
 
 		long ctCollectionId = 5;
 
@@ -1630,7 +1630,7 @@ public class CTTableMapperTest {
 	@Test
 	public void testGetRightPrimaryKeys() {
 
-		// Get 0 result (production)
+		// Get 0 results (production)
 
 		long leftPrimaryKey = 1;
 
@@ -1668,7 +1668,7 @@ public class CTTableMapperTest {
 		_remove(leftPrimaryKey, rightPrimaryKey1, 0L);
 		_remove(leftPrimaryKey, rightPrimaryKey2, 0L);
 
-		// Get 0 result
+		// Get 0 results
 
 		long ctCollectionId = 5;
 
@@ -1731,7 +1731,7 @@ public class CTTableMapperTest {
 	@Test
 	public void testGetRightPrimaryKeysMap() {
 
-		// Get 0 result (production)
+		// Get 0 results (production)
 
 		Assert.assertEquals(
 			Collections.emptyMap(),
