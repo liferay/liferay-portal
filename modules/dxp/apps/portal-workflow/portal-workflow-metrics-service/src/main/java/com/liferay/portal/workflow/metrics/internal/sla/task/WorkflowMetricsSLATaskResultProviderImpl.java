@@ -75,7 +75,7 @@ public class WorkflowMetricsSLATaskResultProviderImpl
 
 	private Map<String, Date> _getOverdueDates(
 		long companyId, String indexName, long instanceId,
-		List<String> slaDefinitionIds) {
+		String[] slaDefinitionIds) {
 
 		Map<String, Date> overdueDates = new HashMap<>();
 
@@ -89,7 +89,7 @@ public class WorkflowMetricsSLATaskResultProviderImpl
 
 		TermsQuery termsQuery = QueriesUtil.terms("slaDefinitionId");
 
-		termsQuery.addValues(slaDefinitionIds.toArray(new String[0]));
+		termsQuery.addValues(slaDefinitionIds);
 
 		booleanQuery.addFilterQueryClauses(
 			QueriesUtil.term("active", true),
@@ -102,7 +102,7 @@ public class WorkflowMetricsSLATaskResultProviderImpl
 
 		searchSearchRequest.setSelectedFieldNames(
 			"overdueDate", "slaDefinitionId");
-		searchSearchRequest.setSize(slaDefinitionIds.size());
+		searchSearchRequest.setSize(slaDefinitionIds.length);
 
 		SearchSearchResponse searchSearchResponse =
 			_searchEngineAdapter.execute(searchSearchRequest);
@@ -198,13 +198,14 @@ public class WorkflowMetricsSLATaskResultProviderImpl
 		Map<String, Date> overdueDates = _getOverdueDates(
 			kaleoTaskInstanceToken.getCompanyId(), indexName,
 			kaleoTaskInstanceToken.getKaleoInstanceId(),
-			TransformUtil.transform(
+			TransformUtil.transformToArray(
 				searchHitsList,
 				searchHit -> {
 					Document document = searchHit.getDocument();
 
 					return document.getString("slaDefinitionId");
-				}));
+				},
+				String.class));
 
 		List<WorkflowMetricsSLATaskResult> workflowMetricsSLATaskResults =
 			TransformUtil.transform(
