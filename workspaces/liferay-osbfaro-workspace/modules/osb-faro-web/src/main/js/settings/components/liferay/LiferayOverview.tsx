@@ -45,6 +45,7 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 	const {groupId = '', id = ''} = useParams<{groupId: string; id: string}>();
 	const currentUser = useCurrentUser();
 	const ldpEnabled = useLDPEnabled({groupId});
+	const isAdmin = currentUser?.isAdmin();
 	const [token, setToken] = useState('');
 
 	const {display, label} = getDataSourceDisplayObject(dataSource);
@@ -109,9 +110,13 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 			alert.displayType = 'warning';
 
 			alert.message = sub(
-				Liferay.Language.get(
-					'the-data-source-is-disconnected.-data-is-no-longer-being-synced-from-x,-but-you-can-reconnect-to-resume-syncing'
-				),
+				isAdmin
+					? Liferay.Language.get(
+							'the-data-source-is-disconnected.-data-is-no-longer-being-synced-from-x,-but-you-can-reconnect-to-resume-syncing'
+						)
+					: Liferay.Language.get(
+							'the-data-source-is-disconnected.-data-is-no-longer-being-synced-from-x'
+						),
 				[Liferay.Language.get('liferay-dxp')]
 			) as string;
 		}
@@ -122,7 +127,7 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 		}
 
 		setAlert(alert);
-	}, [ldpEnabled, dataSource, dataSourceActive]);
+	}, [ldpEnabled, dataSource, dataSourceActive, isAdmin]);
 
 	let _tokenRequest:
 		| ReturnType<typeof setTimeout>
@@ -146,14 +151,14 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 	};
 
 	useEffect(() => {
-		if (!dataSourceActive) {
+		if (!dataSourceActive && isAdmin) {
 			_tokenRequest = getNextToken().then(setToken);
 		}
 
 		return () => {
 			clearTimeout(_tokenRequest as ReturnType<typeof setTimeout>);
 		};
-	}, [dataSourceActive]);
+	}, [dataSourceActive, isAdmin]);
 
 	const {data: channelsMetric} = useRequest({
 		dataSourceFn: fetchChannelsMetric,
@@ -174,7 +179,7 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 			<DataSourceEditableTitle
 				dataSource={dataSource}
 				displayType={display}
-				editable={currentUser?.isAdmin()}
+				editable={isAdmin}
 				groupId={groupId}
 				label={label}
 				onUpdateName={async (name: string) => {
@@ -196,7 +201,15 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 						</ClayAlert>
 					)}
 
-					{!dataSourceActive && (
+					{!dataSourceActive && !isAdmin && (
+						<ClayAlert displayType="info">
+							{Liferay.Language.get(
+								'contact-a-workspace-administrator-to-get-the-token-and-reconnect-this-data-source'
+							)}
+						</ClayAlert>
+					)}
+
+					{!dataSourceActive && isAdmin && (
 						<>
 							<div className="mb-4">
 								<Text color="secondary" size={4}>
@@ -278,7 +291,7 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 					</ClayInput.Group>
 				</div>
 
-				{currentUser.isAdmin() && dataSourceActive && (
+				{isAdmin && dataSourceActive && (
 					<ClayButton
 						aria-label={Liferay.Language.get(
 							'disconnect-data-source'
