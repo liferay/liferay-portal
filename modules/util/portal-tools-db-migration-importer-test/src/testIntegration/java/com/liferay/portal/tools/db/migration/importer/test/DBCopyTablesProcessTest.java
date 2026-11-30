@@ -781,6 +781,7 @@ public class DBCopyTablesProcessTest {
 					"create table verbose (id INTEGER, freeze INTEGER, ",
 					identifierQuoteString, "order", identifierQuoteString,
 					" INTEGER)"));
+
 			_sourceDB.runSQL(
 				StringBundler.concat(
 					"insert into verbose (id, freeze, ", identifierQuoteString,
@@ -811,9 +812,11 @@ public class DBCopyTablesProcessTest {
 
 		_sourceDB.runSQL(
 			"create table TestTable (id INTEGER, testColumn VARCHAR(75))");
+
 		_sourceDB.runSQL(
 			"create index TestTable_Text on TestTable (testColumn) indextype " +
 				"is ctxsys.context");
+
 		_sourceDB.runSQL(
 			"create materialized view log on TestTable with rowid");
 
