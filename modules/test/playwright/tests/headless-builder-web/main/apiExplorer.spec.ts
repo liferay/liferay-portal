@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {mergeTests} from '@playwright/test';
+import {expect, mergeTests} from '@playwright/test';
 
 import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
 import {headlessDiscoveryPagesTest} from '../../../fixtures/headlessDiscoveryWebPagesTest';
@@ -127,33 +127,78 @@ test('can see get endpoint path with erc parameter', async ({
 	});
 });
 
-test('can see get endpoint path with id parameter', async ({
-	apiExplorerPage,
-	apiHelpers,
-}) => {
-	const application = await apiHelpers.objectEntry.postObjectEntry(
-		applicationData,
-		'headless-builder/applications'
-	);
+test(
+	'can see get endpoint path with id parameter',
+	{tag: '@LPD-109945'},
+	async ({apiExplorerPage, apiHelpers, page}) => {
+		const application = await apiHelpers.objectEntry.postObjectEntry(
+			applicationData,
+			'headless-builder/applications'
+		);
 
-	apiHelpers.data.push({id: application.id, type: 'apiApplication'});
+		apiHelpers.data.push({id: application.id, type: 'apiApplication'});
 
-	await apiHelpers.objectEntry.postObjectEntry(
-		singleElementIdEndpointData,
-		'headless-builder/endpoints'
-	);
+		await apiHelpers.objectEntry.postObjectEntry(
+			singleElementIdEndpointData,
+			'headless-builder/endpoints'
+		);
 
-	await apiExplorerPage.goToApplication(`c/${applicationData.baseURL}`);
+		// Add a schema and an endpoint that returns it
 
-	await apiExplorerPage.expectEndpointWithParameters(
-		singleElementIdEndpointData.path,
-		['id']
-	);
+		await apiHelpers.objectEntry.postObjectEntry(
+			{
+				description: 'Added API Application Schema',
+				externalReferenceCode: 'added-api-application-schema',
+				mainObjectDefinitionERC: 'L_API_APPLICATION',
+				name: 'Added API Application Schema',
+				r_apiApplicationToAPISchemas_l_apiApplicationId: application.id,
+			},
+			'headless-builder/schemas'
+		);
 
-	await apiExplorerPage.getEndpointLocator(singleElementIdEndpointData.path, {
-		hasText: '{id}',
-	});
-});
+		const collectionEndpointPath = '/added-schema-endpoint';
+
+		await apiHelpers.objectEntry.postObjectEntry(
+			{
+				description: 'Test Added Schema API Endpoint',
+				externalReferenceCode: 'added-schema-endpoint',
+				httpMethod: 'get',
+				name: 'Added Schema API Endpoint',
+				path: collectionEndpointPath,
+				r_apiApplicationToAPIEndpoints_l_apiApplicationERC:
+					'basic-application',
+				r_responseAPISchemaToAPIEndpoints_l_apiSchemaERC:
+					'added-api-application-schema',
+				retrieveType: 'collection',
+				scope: 'company',
+			},
+			'headless-builder/endpoints'
+		);
+
+		await apiExplorerPage.goToApplication(`c/${applicationData.baseURL}`);
+
+		await expect(
+			apiExplorerPage.getEndpointLocator(collectionEndpointPath)
+		).toBeVisible();
+		await expect(
+			page.getByText('Failed to load API definition')
+		).toBeHidden();
+
+		await apiExplorerPage.expectEndpointWithParameters(
+			singleElementIdEndpointData.path,
+			['id']
+		);
+
+		await expect(
+			apiExplorerPage.getEndpointLocator(
+				singleElementIdEndpointData.path,
+				{
+					hasText: '{id}',
+				}
+			)
+		).toBeVisible();
+	}
+);
 
 test('cannot see filter and sort parameters for singleElement endpoints', async ({
 	apiExplorerPage,
