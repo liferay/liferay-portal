@@ -11,6 +11,7 @@ import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
+import com.liferay.bulk.rest.client.dto.v1_0.ApplyDefaultValuesObjectBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.AssignStructureDefaultWorkflowBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.AssignToObjectBulkSelectionAction;
 import com.liferay.bulk.rest.client.dto.v1_0.BulkAction;
@@ -170,6 +171,7 @@ public class BulkActionResourceTest extends BaseBulkActionResourceTestCase {
 	@Override
 	@Test
 	public void testPostBulkAction() throws Exception {
+		_testPostBulkActionWithTypeApplyDefaultValues();
 		_testPostBulkActionWithTypeAssignStructureDefaultWorkflow();
 		_testPostBulkActionWithTypeAssignTo();
 		_testPostBulkActionWithTypeCopy();
@@ -749,6 +751,39 @@ public class BulkActionResourceTest extends BaseBulkActionResourceTestCase {
 			"ASSET", 1L);
 
 		Assert.assertEquals(items.toString(), 2, items.size());
+	}
+
+	private void _testPostBulkActionWithTypeApplyDefaultValues()
+		throws Exception {
+
+		ApplyDefaultValuesObjectBulkSelectionAction
+			applyDefaultValuesObjectBulkSelectionAction =
+				new ApplyDefaultValuesObjectBulkSelectionAction();
+
+		applyDefaultValuesObjectBulkSelectionAction.setBulkActionItems(
+			_toBulkActionItems(
+				_cmsBasicWebContentObjectDefinition,
+				ObjectEntryFolderTestUtil.addObjectEntryFolder(
+					_depotEntry1.getGroupId())));
+		applyDefaultValuesObjectBulkSelectionAction.setOverrideAll(false);
+		applyDefaultValuesObjectBulkSelectionAction.setPreviousDefaultValues(
+			"[]");
+		applyDefaultValuesObjectBulkSelectionAction.setType(
+			BulkAction.Type.APPLY_DEFAULT_VALUES_OBJECT_BULK_SELECTION_ACTION);
+
+		BulkActionTask bulkActionTask = bulkActionResource.postBulkAction(
+			null, null, null, null, null, null, null, null,
+			applyDefaultValuesObjectBulkSelectionAction);
+
+		_waitForFinish(GetterUtil.getLong(bulkActionTask.getId()));
+
+		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
+			bulkActionTask.getId());
+
+		Map<String, Serializable> values = objectEntry.getValues();
+
+		Assert.assertEquals(
+			0, GetterUtil.getInteger(values.get("numberOfItems")));
 	}
 
 	private void _testPostBulkActionWithTypeAssignStructureDefaultWorkflow()
