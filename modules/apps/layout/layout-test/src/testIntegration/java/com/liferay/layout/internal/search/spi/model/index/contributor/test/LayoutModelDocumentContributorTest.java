@@ -516,10 +516,9 @@ public class LayoutModelDocumentContributorTest {
 	public void testReindexPublishedLayoutWithRequest() throws Exception {
 		String portletId = _addJournalContentPortletToDraftLayout();
 
-		String content = RandomTestUtil.randomString();
-
 		DDMFormField ddmFormField = _createDDMFormField(
 			DDMFormFieldTypeConstants.TEXT);
+		String content = RandomTestUtil.randomString();
 
 		JournalArticle journalArticle = JournalTestUtil.addJournalArticle(
 			_dataDefinitionResourceFactory, ddmFormField,
