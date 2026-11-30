@@ -43,40 +43,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro createAPISchema(mainObjectDefinitionERC = null, name = null, virtualHost = null, apiApplicationERC = null) {
-		Variables.assertDefined(parameterList = "${mainObjectDefinitionERC},${name},${apiApplicationERC}");
-
-		if (!(isSet(schemaERC))) {
-			var schemaERC = ${name};
-		}
-
-		var curl = SchemaAPI._curlAPISchema(virtualHost = ${virtualHost});
-		var body = '''
-			-d {
-				"externalReferenceCode": "${schemaERC}",
-				"mainObjectDefinitionERC": "${mainObjectDefinitionERC}",
-				"name": "${name}",
-				"r_apiApplicationToAPISchemas_l_apiApplicationERC": "${apiApplicationERC}"
-			}
-		''';
-
-		var curl = StringUtil.add(${curl}, " \ ${body}", "");
-
-		var response = JSONCurlUtil.post(${curl});
-
-		return ${response};
-	}
-
-	@summary = "Default summary"
-	macro getAPISchemas(virtualHost = null) {
-		var curl = SchemaAPI._curlAPISchema(virtualHost = ${virtualHost});
-
-		var response = JSONCurlUtil.get(${curl});
-
-		return ${response};
-	}
-
-	@summary = "Default summary"
 	macro relateRequestSchemaToEndpointByErc(requestSchemaErc = null, endpointErc = null) {
 		Variables.assertDefined(parameterList = "${endpointErc},${requestSchemaErc}");
 
@@ -94,23 +60,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro relateRequestSchemaToEndpointByIds(requestSchemaId = null, endpointId = null) {
-		Variables.assertDefined(parameterList = "${requestSchemaId},${endpointId}");
-
-		var curl = SchemaAPI._curlAPISchema(
-			endpointId = ${endpointId},
-			requestSchemaId = ${requestSchemaId});
-
-		var response = JSONCurlUtil.put(${curl});
-
-		var schemaId = JSONUtil.getWithJSONPath(${response}, "$.r_requestAPISchemaToAPIEndpoints_l_apiSchemaId");
-
-		TestUtils.assertEquals(
-			actual = ${schemaId},
-			expected = ${requestSchemaId});
-	}
-
-	@summary = "Default summary"
 	macro relateResponseSchemaToEndpointByErc(responseSchemaErc = null, endpointErc = null) {
 		Variables.assertDefined(parameterList = "${endpointErc},${responseSchemaErc}");
 
@@ -125,23 +74,6 @@ definition {
 		TestUtils.assertEquals(
 			actual = ${schemaErc},
 			expected = ${responseSchemaErc});
-	}
-
-	@summary = "Default summary"
-	macro relateResponseSchemaToEndpointByIds(responseSchemaId = null, endpointId = null) {
-		Variables.assertDefined(parameterList = "${responseSchemaId},${endpointId}");
-
-		var curl = SchemaAPI._curlAPISchema(
-			endpointId = ${endpointId},
-			responseSchemaId = ${responseSchemaId});
-
-		var response = JSONCurlUtil.put(${curl});
-
-		var schemaId = JSONUtil.getWithJSONPath(${response}, "$.r_responseAPISchemaToAPIEndpoints_l_apiSchemaId");
-
-		TestUtils.assertEquals(
-			actual = ${schemaId},
-			expected = ${responseSchemaId});
 	}
 
 }

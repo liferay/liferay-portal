@@ -164,31 +164,4 @@ definition {
 		return ${response};
 	}
 
-	@summary = "Default summary"
-	macro setUpGlobalAPIApplicationId() {
-		var response = ApplicationAPI.getAPIApplications();
-
-		var applicationId = JSONUtil.getWithJSONPath(${response}, "$.items[0].id");
-
-		static var staticApplicationId = ${applicationId};
-
-		return ${staticApplicationId};
-	}
-
-	@summary = "Default summary"
-	macro updateAPIApplication(parameter = null, aPIApplicationId = null, parameterValue = null) {
-		Variables.assertDefined(parameterList = "${aPIApplicationId},${parameter},${parameterValue}");
-
-		var curl = ApplicationAPI._curlAPIApplication(aPIApplicationId = ${aPIApplicationId});
-		var body = '''
-			-d {"${parameter}": "${parameterValue}"}
-		''';
-
-		var curl = StringUtil.add(${curl}, " \ ${body}", "");
-
-		var response = JSONCurlUtil.patch(${curl});
-
-		return ${response};
-	}
-
 }

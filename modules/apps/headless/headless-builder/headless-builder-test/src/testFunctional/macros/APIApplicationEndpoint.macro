@@ -35,21 +35,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro assertCorrectItemInResponse(baseURL = null, expectedValue = null, jsonObject = null, path = null) {
-		Variables.assertDefined(parameterList = "${baseURL},${path},${jsonObject},${expectedValue}");
-
-		var response = APIApplicationEndpoint.getEndpoint(
-			baseURL = ${baseURL},
-			path = ${path});
-
-		var actualValue = JSONUtil.getWithJSONPath(${response}, "$.items..${jsonObject}");
-
-		TestUtils.assertEquals(
-			actual = ${actualValue},
-			expected = ${expectedValue});
-	}
-
-	@summary = "Default summary"
 	macro getEndpoint(baseURL = null, filter = null, path = null, portalURL = null) {
 		Variables.assertDefined(parameterList = "${baseURL},${path}");
 
