@@ -109,6 +109,10 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 			Map<Long, List<Long>> productionLayoutSEOEntryCustomMetaTagIdsMap =
 				new HashMap<>();
 
+			_loadProductionLayoutSEOEntryCustomMetaTags(
+				productionCustomMetaTagsMap,
+				productionLayoutSEOEntryCustomMetaTagIdsMap);
+
 			while (resultSet.next()) {
 				long companyId = resultSet.getLong("companyId");
 				long ctCollectionId = resultSet.getLong("ctCollectionId");
@@ -454,6 +458,48 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 			0);
 
 		return Objects.equals(childDDMFormFieldValue.getName(), "property");
+	}
+
+	private void _loadProductionLayoutSEOEntryCustomMetaTags(
+			Map<Long, List<Map.Entry<String, String>>>
+				productionCustomMetaTagsMap,
+			Map<Long, List<Long>> productionLayoutSEOEntryCustomMetaTagIdsMap)
+		throws Exception {
+
+		try (PreparedStatement preparedStatement = connection.prepareStatement(
+				StringBundler.concat(
+					"select layoutSEOEntryCustomMetaTagId, layoutSEOEntryId, ",
+					"property, content from LayoutSEOEntryCustomMetaTag where ",
+					"ctCollectionId = ? order by ",
+					"layoutSEOEntryCustomMetaTagId"))) {
+
+			preparedStatement.setLong(
+				1, CTConstants.CT_COLLECTION_ID_PRODUCTION);
+
+			try (ResultSet resultSet = preparedStatement.executeQuery()) {
+				while (resultSet.next()) {
+					long layoutSEOEntryId = resultSet.getLong(
+						"layoutSEOEntryId");
+
+					List<Map.Entry<String, String>> customMetaTags =
+						productionCustomMetaTagsMap.computeIfAbsent(
+							layoutSEOEntryId, key -> new ArrayList<>());
+
+					customMetaTags.add(
+						new AbstractMap.SimpleImmutableEntry<>(
+							resultSet.getString("property"),
+							resultSet.getString("content")));
+
+					List<Long> layoutSEOEntryCustomMetaTagIds =
+						productionLayoutSEOEntryCustomMetaTagIdsMap.
+							computeIfAbsent(
+								layoutSEOEntryId, key -> new ArrayList<>());
+
+					layoutSEOEntryCustomMetaTagIds.add(
+						resultSet.getLong("layoutSEOEntryCustomMetaTagId"));
+				}
+			}
+		}
 	}
 
 	private final ClassNameLocalService _classNameLocalService;
