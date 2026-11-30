@@ -112,7 +112,7 @@ public class PrincipalExceptionMapper
 				_log.debug(portalException);
 			}
 
-			return true;
+			return false;
 		}
 	}
 
