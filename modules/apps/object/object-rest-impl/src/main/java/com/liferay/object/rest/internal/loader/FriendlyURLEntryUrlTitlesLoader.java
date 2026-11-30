@@ -5,7 +5,7 @@
 
 package com.liferay.object.rest.internal.loader;
 
-import com.liferay.friendly.url.model.FriendlyURLEntryTitles;
+import com.liferay.friendly.url.model.FriendlyURLEntryUrlTitles;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.portal.kernel.util.LocaleUtil;
 
@@ -15,9 +15,9 @@ import java.util.Map;
 /**
  * @author Shuyang Zhou
  */
-public class FriendlyURLEntryTitlesLoader {
+public class FriendlyURLEntryUrlTitlesLoader {
 
-	public FriendlyURLEntryTitlesLoader(
+	public FriendlyURLEntryUrlTitlesLoader(
 		long classNameId,
 		FriendlyURLEntryLocalService friendlyURLEntryLocalService,
 		long[] objectEntryIds) {
@@ -28,43 +28,44 @@ public class FriendlyURLEntryTitlesLoader {
 	}
 
 	public String getURLTitle(long objectEntryId, Locale locale) {
-		FriendlyURLEntryTitles friendlyURLEntryTitles =
-			_getFriendlyURLEntryTitles(objectEntryId);
+		FriendlyURLEntryUrlTitles friendlyURLEntryUrlTitles =
+			_getFriendlyURLEntryUrlTitles(objectEntryId);
 
-		if (friendlyURLEntryTitles == null) {
+		if (friendlyURLEntryUrlTitles == null) {
 			return null;
 		}
 
-		return friendlyURLEntryTitles.getUrlTitle(
+		return friendlyURLEntryUrlTitles.getUrlTitle(
 			LocaleUtil.toLanguageId(locale));
 	}
 
 	public Map<String, String> getURLTitleMap(long objectEntryId) {
-		FriendlyURLEntryTitles friendlyURLEntryTitles =
-			_getFriendlyURLEntryTitles(objectEntryId);
+		FriendlyURLEntryUrlTitles friendlyURLEntryUrlTitles =
+			_getFriendlyURLEntryUrlTitles(objectEntryId);
 
-		if (friendlyURLEntryTitles == null) {
+		if (friendlyURLEntryUrlTitles == null) {
 			return null;
 		}
 
-		return friendlyURLEntryTitles.getLanguageIdToUrlTitleMap();
+		return friendlyURLEntryUrlTitles.getLanguageIdToUrlTitleMap();
 	}
 
-	private FriendlyURLEntryTitles _getFriendlyURLEntryTitles(
+	private FriendlyURLEntryUrlTitles _getFriendlyURLEntryUrlTitles(
 		long objectEntryId) {
 
-		if (_friendlyURLEntryTitlesMap == null) {
-			_friendlyURLEntryTitlesMap =
-				_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitlesMap(
-					_classNameId, _objectEntryIds);
+		if (_friendlyURLEntryUrlTitlesMap == null) {
+			_friendlyURLEntryUrlTitlesMap =
+				_friendlyURLEntryLocalService.
+					getMainFriendlyURLEntryUrlTitlesMap(
+						_classNameId, _objectEntryIds);
 		}
 
-		return _friendlyURLEntryTitlesMap.get(objectEntryId);
+		return _friendlyURLEntryUrlTitlesMap.get(objectEntryId);
 	}
 
 	private final long _classNameId;
 	private final FriendlyURLEntryLocalService _friendlyURLEntryLocalService;
-	private Map<Long, FriendlyURLEntryTitles> _friendlyURLEntryTitlesMap;
+	private Map<Long, FriendlyURLEntryUrlTitles> _friendlyURLEntryUrlTitlesMap;
 	private final long[] _objectEntryIds;
 
 }

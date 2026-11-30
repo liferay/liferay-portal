@@ -64,7 +64,7 @@ import com.liferay.object.rest.dto.v1_0.SystemProperties;
 import com.liferay.object.rest.filter.factory.FilterFactory;
 import com.liferay.object.rest.filter.parser.ObjectDefinitionFilterParser;
 import com.liferay.object.rest.internal.loader.AssetCategorizationLoader;
-import com.liferay.object.rest.internal.loader.FriendlyURLEntryTitlesLoader;
+import com.liferay.object.rest.internal.loader.FriendlyURLEntryUrlTitlesLoader;
 import com.liferay.object.rest.internal.loader.UsersLoader;
 import com.liferay.object.rest.internal.resource.v1_0.ObjectEntryRelatedObjectsResourceImpl;
 import com.liferay.object.rest.internal.resource.v1_0.ObjectEntryResourceImpl;
@@ -2638,8 +2638,8 @@ public class DefaultObjectEntryManagerImpl
 				_assetVocabularyLocalService, classNameId,
 				objectDefinition.getCompanyId(), objectEntryIds));
 		dtoConverterContext.setAttribute(
-			"friendlyURLEntryTitlesLoader",
-			new FriendlyURLEntryTitlesLoader(
+			"friendlyURLEntryUrlTitlesLoader",
+			new FriendlyURLEntryUrlTitlesLoader(
 				classNameId, _friendlyURLEntryLocalService, objectEntryIds));
 
 		dtoConverterContext.setAttribute(
@@ -2659,7 +2659,8 @@ public class DefaultObjectEntryManagerImpl
 		}
 		finally {
 			dtoConverterContext.removeAttribute("assetCategorizationLoader");
-			dtoConverterContext.removeAttribute("friendlyURLEntryTitlesLoader");
+			dtoConverterContext.removeAttribute(
+				"friendlyURLEntryUrlTitlesLoader");
 			dtoConverterContext.removeAttribute("usersLoader");
 		}
 	}

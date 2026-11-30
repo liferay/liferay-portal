@@ -22,7 +22,7 @@ import com.liferay.friendly.url.exception.FriendlyURLLengthException;
 import com.liferay.friendly.url.exception.FriendlyURLLocalizationUrlTitleException;
 import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.model.FriendlyURLEntryLocalization;
-import com.liferay.friendly.url.model.FriendlyURLEntryTitles;
+import com.liferay.friendly.url.model.FriendlyURLEntryUrlTitles;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.friendly.url.service.persistence.FriendlyURLEntryLocalizationPersistence;
 import com.liferay.friendly.url.service.persistence.FriendlyURLEntryMappingPersistence;
@@ -556,12 +556,12 @@ public class FriendlyURLEntryLocalServiceTest {
 	}
 
 	@Test
-	public void testGetMainFriendlyURLEntryTitlesMap() throws Exception {
-		_testGetMainFriendlyURLEntryTitlesMap();
+	public void testGetMainFriendlyURLEntryUrlTitlesMap() throws Exception {
+		_testGetMainFriendlyURLEntryUrlTitlesMap();
 	}
 
 	@Test
-	public void testGetMainFriendlyURLEntryTitlesMapWithCTCollection()
+	public void testGetMainFriendlyURLEntryUrlTitlesMapWithCTCollection()
 		throws Exception {
 
 		long classNameId = _classNameLocalService.getClassNameId(User.class);
@@ -594,26 +594,28 @@ public class FriendlyURLEntryLocalServiceTest {
 			_friendlyURLEntryLocalService.updateFriendlyURLEntry(
 				friendlyURLEntry);
 
-			Map<Long, FriendlyURLEntryTitles> friendlyURLEntryTitlesMap =
-				_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitlesMap(
-					classNameId, new long[] {classPK});
+			Map<Long, FriendlyURLEntryUrlTitles> friendlyURLEntryUrlTitlesMap =
+				_friendlyURLEntryLocalService.
+					getMainFriendlyURLEntryUrlTitlesMap(
+						classNameId, new long[] {classPK});
 
-			FriendlyURLEntryTitles friendlyURLEntryTitles =
-				friendlyURLEntryTitlesMap.get(classPK);
+			FriendlyURLEntryUrlTitles friendlyURLEntryUrlTitles =
+				friendlyURLEntryUrlTitlesMap.get(classPK);
 
 			Assert.assertEquals(
-				"url-title-es", friendlyURLEntryTitles.getUrlTitle("pt_BR"));
+				"url-title-es", friendlyURLEntryUrlTitles.getUrlTitle("pt_BR"));
 		}
 
-		Map<Long, FriendlyURLEntryTitles> friendlyURLEntryTitlesMap =
-			_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitlesMap(
+		Map<Long, FriendlyURLEntryUrlTitles> friendlyURLEntryUrlTitlesMap =
+			_friendlyURLEntryLocalService.getMainFriendlyURLEntryUrlTitlesMap(
 				classNameId, new long[] {classPK});
 
 		Assert.assertEquals(
-			Collections.singleton(classPK), friendlyURLEntryTitlesMap.keySet());
+			Collections.singleton(classPK),
+			friendlyURLEntryUrlTitlesMap.keySet());
 
-		FriendlyURLEntryTitles friendlyURLEntryTitles =
-			friendlyURLEntryTitlesMap.get(classPK);
+		FriendlyURLEntryUrlTitles friendlyURLEntryUrlTitles =
+			friendlyURLEntryUrlTitlesMap.get(classPK);
 
 		Assert.assertEquals(
 			HashMapBuilder.put(
@@ -621,16 +623,16 @@ public class FriendlyURLEntryLocalServiceTest {
 			).put(
 				"es_ES", "url-title-es"
 			).build(),
-			friendlyURLEntryTitles.getLanguageIdToUrlTitleMap());
+			friendlyURLEntryUrlTitles.getLanguageIdToUrlTitleMap());
 		Assert.assertEquals(
-			"url-title-en", friendlyURLEntryTitles.getUrlTitle("pt_BR"));
+			"url-title-en", friendlyURLEntryUrlTitles.getUrlTitle("pt_BR"));
 
-		_assertFriendlyURLEntryTitles(
-			classNameId, classPK, friendlyURLEntryTitles);
+		_assertFriendlyURLEntryUrlTitles(
+			classNameId, classPK, friendlyURLEntryUrlTitles);
 	}
 
 	@Test
-	public void testGetMainFriendlyURLEntryTitlesMapWithDatabaseInMaxParameters()
+	public void testGetMainFriendlyURLEntryUrlTitlesMapWithDatabaseInMaxParameters()
 		throws Exception {
 
 		int friendlyURLEntryDatabaseInMaxParameters =
@@ -646,7 +648,7 @@ public class FriendlyURLEntryLocalServiceTest {
 				2);
 
 		try {
-			_testGetMainFriendlyURLEntryTitlesMap();
+			_testGetMainFriendlyURLEntryUrlTitlesMap();
 		}
 		finally {
 			ReflectionTestUtil.getAndSetFieldValue(
@@ -663,7 +665,7 @@ public class FriendlyURLEntryLocalServiceTest {
 	}
 
 	@Test
-	public void testGetMainFriendlyURLEntryTitlesMapWithFinderCache()
+	public void testGetMainFriendlyURLEntryUrlTitlesMapWithFinderCache()
 		throws Exception {
 
 		long classNameId = _classNameLocalService.getClassNameId(User.class);
@@ -688,19 +690,19 @@ public class FriendlyURLEntryLocalServiceTest {
 
 		long[] classPKs = {classPK1, classPK2, classPK3};
 
-		Map<Long, FriendlyURLEntryTitles> friendlyURLEntryTitlesMap =
-			_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitlesMap(
+		Map<Long, FriendlyURLEntryUrlTitles> friendlyURLEntryUrlTitlesMap =
+			_friendlyURLEntryLocalService.getMainFriendlyURLEntryUrlTitlesMap(
 				classNameId, classPKs);
 
 		Assert.assertEquals(
 			SetUtil.fromArray(new long[] {classPK1, classPK2}),
-			friendlyURLEntryTitlesMap.keySet());
+			friendlyURLEntryUrlTitlesMap.keySet());
 
-		FriendlyURLEntryTitles friendlyURLEntryTitles =
-			friendlyURLEntryTitlesMap.get(classPK1);
+		FriendlyURLEntryUrlTitles friendlyURLEntryUrlTitles =
+			friendlyURLEntryUrlTitlesMap.get(classPK1);
 
 		Assert.assertEquals(
-			"url-title-1-en", friendlyURLEntryTitles.getUrlTitle("en_US"));
+			"url-title-1-en", friendlyURLEntryUrlTitles.getUrlTitle("en_US"));
 
 		_friendlyURLEntryLocalService.updateFriendlyURLEntryLocalization(
 			friendlyURLEntry, "en_US", "url-title-3-en");
@@ -714,36 +716,36 @@ public class FriendlyURLEntryLocalServiceTest {
 			Collections.singletonMap("en_US", "url-title-5-en"),
 			serviceContext);
 
-		friendlyURLEntryTitlesMap =
-			_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitlesMap(
+		friendlyURLEntryUrlTitlesMap =
+			_friendlyURLEntryLocalService.getMainFriendlyURLEntryUrlTitlesMap(
 				classNameId, classPKs);
 
 		Assert.assertEquals(
-			SetUtil.fromArray(classPKs), friendlyURLEntryTitlesMap.keySet());
+			SetUtil.fromArray(classPKs), friendlyURLEntryUrlTitlesMap.keySet());
 
-		friendlyURLEntryTitles = friendlyURLEntryTitlesMap.get(classPK1);
-
-		Assert.assertEquals(
-			"url-title-3-en", friendlyURLEntryTitles.getUrlTitle("en_US"));
-
-		_assertFriendlyURLEntryTitles(
-			classNameId, classPK1, friendlyURLEntryTitles);
-
-		friendlyURLEntryTitles = friendlyURLEntryTitlesMap.get(classPK2);
+		friendlyURLEntryUrlTitles = friendlyURLEntryUrlTitlesMap.get(classPK1);
 
 		Assert.assertEquals(
-			"url-title-4-en", friendlyURLEntryTitles.getUrlTitle("en_US"));
+			"url-title-3-en", friendlyURLEntryUrlTitles.getUrlTitle("en_US"));
 
-		_assertFriendlyURLEntryTitles(
-			classNameId, classPK2, friendlyURLEntryTitles);
+		_assertFriendlyURLEntryUrlTitles(
+			classNameId, classPK1, friendlyURLEntryUrlTitles);
 
-		friendlyURLEntryTitles = friendlyURLEntryTitlesMap.get(classPK3);
+		friendlyURLEntryUrlTitles = friendlyURLEntryUrlTitlesMap.get(classPK2);
 
 		Assert.assertEquals(
-			"url-title-5-en", friendlyURLEntryTitles.getUrlTitle("en_US"));
+			"url-title-4-en", friendlyURLEntryUrlTitles.getUrlTitle("en_US"));
 
-		_assertFriendlyURLEntryTitles(
-			classNameId, classPK3, friendlyURLEntryTitles);
+		_assertFriendlyURLEntryUrlTitles(
+			classNameId, classPK2, friendlyURLEntryUrlTitles);
+
+		friendlyURLEntryUrlTitles = friendlyURLEntryUrlTitlesMap.get(classPK3);
+
+		Assert.assertEquals(
+			"url-title-5-en", friendlyURLEntryUrlTitles.getUrlTitle("en_US"));
+
+		_assertFriendlyURLEntryUrlTitles(
+			classNameId, classPK3, friendlyURLEntryUrlTitles);
 	}
 
 	@Test
@@ -1148,9 +1150,9 @@ public class FriendlyURLEntryLocalServiceTest {
 			});
 	}
 
-	private void _assertFriendlyURLEntryTitles(
+	private void _assertFriendlyURLEntryUrlTitles(
 		long classNameId, long classPK,
-		FriendlyURLEntryTitles friendlyURLEntryTitles) {
+		FriendlyURLEntryUrlTitles friendlyURLEntryUrlTitles) {
 
 		FriendlyURLEntry friendlyURLEntry =
 			_friendlyURLEntryLocalService.fetchMainFriendlyURLEntry(
@@ -1158,14 +1160,14 @@ public class FriendlyURLEntryLocalServiceTest {
 
 		Assert.assertEquals(
 			friendlyURLEntry.getLanguageIdToUrlTitleMap(),
-			friendlyURLEntryTitles.getLanguageIdToUrlTitleMap());
+			friendlyURLEntryUrlTitles.getLanguageIdToUrlTitleMap());
 
 		for (String languageId :
 				new String[] {"en_US", "es_ES", "pt_BR", "zh_CN"}) {
 
 			Assert.assertEquals(
 				friendlyURLEntry.getUrlTitle(languageId),
-				friendlyURLEntryTitles.getUrlTitle(languageId));
+				friendlyURLEntryUrlTitles.getUrlTitle(languageId));
 		}
 	}
 
@@ -1181,7 +1183,7 @@ public class FriendlyURLEntryLocalServiceTest {
 			_group.getGroupId(), _user.getUserId());
 	}
 
-	private void _testGetMainFriendlyURLEntryTitlesMap() throws Exception {
+	private void _testGetMainFriendlyURLEntryUrlTitlesMap() throws Exception {
 		long classNameId1 = _classNameLocalService.getClassNameId(User.class);
 		long classPK1 = RandomTestUtil.randomLong();
 
@@ -1228,20 +1230,21 @@ public class FriendlyURLEntryLocalServiceTest {
 		_friendlyURLEntryPersistence.clearCache();
 
 		try {
-			Map<Long, FriendlyURLEntryTitles> friendlyURLEntryTitlesMap =
-				_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitlesMap(
-					classNameId1,
-					new long[] {
-						classPK1, classPK2, classPK3,
-						RandomTestUtil.randomLong()
-					});
+			Map<Long, FriendlyURLEntryUrlTitles> friendlyURLEntryUrlTitlesMap =
+				_friendlyURLEntryLocalService.
+					getMainFriendlyURLEntryUrlTitlesMap(
+						classNameId1,
+						new long[] {
+							classPK1, classPK2, classPK3,
+							RandomTestUtil.randomLong()
+						});
 
 			Assert.assertEquals(
 				SetUtil.fromArray(new long[] {classPK1, classPK2, classPK3}),
-				friendlyURLEntryTitlesMap.keySet());
+				friendlyURLEntryUrlTitlesMap.keySet());
 
-			FriendlyURLEntryTitles friendlyURLEntryTitles =
-				friendlyURLEntryTitlesMap.get(classPK1);
+			FriendlyURLEntryUrlTitles friendlyURLEntryUrlTitles =
+				friendlyURLEntryUrlTitlesMap.get(classPK1);
 
 			Assert.assertEquals(
 				HashMapBuilder.put(
@@ -1249,44 +1252,50 @@ public class FriendlyURLEntryLocalServiceTest {
 				).put(
 					"es_ES", "url-title-1-es"
 				).build(),
-				friendlyURLEntryTitles.getLanguageIdToUrlTitleMap());
+				friendlyURLEntryUrlTitles.getLanguageIdToUrlTitleMap());
 			Assert.assertEquals(
-				"url-title-1-es", friendlyURLEntryTitles.getUrlTitle("pt_BR"));
+				"url-title-1-es",
+				friendlyURLEntryUrlTitles.getUrlTitle("pt_BR"));
 
-			_assertFriendlyURLEntryTitles(
-				classNameId1, classPK1, friendlyURLEntryTitles);
+			_assertFriendlyURLEntryUrlTitles(
+				classNameId1, classPK1, friendlyURLEntryUrlTitles);
 
-			_assertFriendlyURLEntryTitles(
+			_assertFriendlyURLEntryUrlTitles(
 				classNameId1, classPK2,
-				friendlyURLEntryTitlesMap.get(classPK2));
+				friendlyURLEntryUrlTitlesMap.get(classPK2));
 
-			friendlyURLEntryTitles = friendlyURLEntryTitlesMap.get(classPK3);
+			friendlyURLEntryUrlTitles = friendlyURLEntryUrlTitlesMap.get(
+				classPK3);
 
 			Assert.assertEquals(
 				Collections.emptyMap(),
-				friendlyURLEntryTitles.getLanguageIdToUrlTitleMap());
+				friendlyURLEntryUrlTitles.getLanguageIdToUrlTitleMap());
 			Assert.assertEquals(
-				StringPool.BLANK, friendlyURLEntryTitles.getUrlTitle("en_US"));
+				StringPool.BLANK,
+				friendlyURLEntryUrlTitles.getUrlTitle("en_US"));
 
-			_assertFriendlyURLEntryTitles(
-				classNameId1, classPK3, friendlyURLEntryTitles);
+			_assertFriendlyURLEntryUrlTitles(
+				classNameId1, classPK3, friendlyURLEntryUrlTitles);
 
-			friendlyURLEntryTitlesMap =
-				_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitlesMap(
-					classNameId2, new long[] {classPK1, classPK2, classPK3});
+			friendlyURLEntryUrlTitlesMap =
+				_friendlyURLEntryLocalService.
+					getMainFriendlyURLEntryUrlTitlesMap(
+						classNameId2,
+						new long[] {classPK1, classPK2, classPK3});
 
 			Assert.assertEquals(
 				Collections.singleton(classPK1),
-				friendlyURLEntryTitlesMap.keySet());
+				friendlyURLEntryUrlTitlesMap.keySet());
 
-			friendlyURLEntryTitles = friendlyURLEntryTitlesMap.get(classPK1);
+			friendlyURLEntryUrlTitles = friendlyURLEntryUrlTitlesMap.get(
+				classPK1);
 
 			Assert.assertEquals(
 				Collections.singletonMap("en_US", "url-title-4-en"),
-				friendlyURLEntryTitles.getLanguageIdToUrlTitleMap());
+				friendlyURLEntryUrlTitles.getLanguageIdToUrlTitleMap());
 
-			_assertFriendlyURLEntryTitles(
-				classNameId2, classPK1, friendlyURLEntryTitles);
+			_assertFriendlyURLEntryUrlTitles(
+				classNameId2, classPK1, friendlyURLEntryUrlTitles);
 		}
 		finally {
 			_friendlyURLEntryLocalService.deleteGroupFriendlyURLEntries(

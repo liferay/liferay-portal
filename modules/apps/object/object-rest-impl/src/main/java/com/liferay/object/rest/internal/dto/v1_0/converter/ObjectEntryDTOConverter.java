@@ -44,7 +44,7 @@ import com.liferay.object.rest.dto.v1_0.util.CreatorUtil;
 import com.liferay.object.rest.dto.v1_0.util.ListEntryUtil;
 import com.liferay.object.rest.internal.dto.v1_0.util.TaxonomyCategoryBriefUtil;
 import com.liferay.object.rest.internal.loader.AssetCategorizationLoader;
-import com.liferay.object.rest.internal.loader.FriendlyURLEntryTitlesLoader;
+import com.liferay.object.rest.internal.loader.FriendlyURLEntryUrlTitlesLoader;
 import com.liferay.object.rest.internal.loader.UsersLoader;
 import com.liferay.object.scope.ObjectScopeProvider;
 import com.liferay.object.scope.ObjectScopeProviderRegistry;
@@ -1034,16 +1034,16 @@ public class ObjectEntryDTOConverter
 		DTOConverterContext dtoConverterContext,
 		com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry) {
 
-		FriendlyURLEntryTitlesLoader friendlyURLEntryTitlesLoader =
-			(FriendlyURLEntryTitlesLoader)dtoConverterContext.getAttribute(
-				"friendlyURLEntryTitlesLoader");
+		FriendlyURLEntryUrlTitlesLoader friendlyURLEntryUrlTitlesLoader =
+			(FriendlyURLEntryUrlTitlesLoader)dtoConverterContext.getAttribute(
+				"friendlyURLEntryUrlTitlesLoader");
 
-		if (friendlyURLEntryTitlesLoader == null) {
+		if (friendlyURLEntryUrlTitlesLoader == null) {
 			return serviceBuilderObjectEntry.getURLTitle(
 				dtoConverterContext.getLocale());
 		}
 
-		return friendlyURLEntryTitlesLoader.getURLTitle(
+		return friendlyURLEntryUrlTitlesLoader.getURLTitle(
 			serviceBuilderObjectEntry.getObjectEntryId(),
 			dtoConverterContext.getLocale());
 	}
@@ -1052,15 +1052,15 @@ public class ObjectEntryDTOConverter
 		DTOConverterContext dtoConverterContext,
 		com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry) {
 
-		FriendlyURLEntryTitlesLoader friendlyURLEntryTitlesLoader =
-			(FriendlyURLEntryTitlesLoader)dtoConverterContext.getAttribute(
-				"friendlyURLEntryTitlesLoader");
+		FriendlyURLEntryUrlTitlesLoader friendlyURLEntryUrlTitlesLoader =
+			(FriendlyURLEntryUrlTitlesLoader)dtoConverterContext.getAttribute(
+				"friendlyURLEntryUrlTitlesLoader");
 
-		if (friendlyURLEntryTitlesLoader == null) {
+		if (friendlyURLEntryUrlTitlesLoader == null) {
 			return serviceBuilderObjectEntry.getURLTitleMap();
 		}
 
-		return friendlyURLEntryTitlesLoader.getURLTitleMap(
+		return friendlyURLEntryUrlTitlesLoader.getURLTitleMap(
 			serviceBuilderObjectEntry.getObjectEntryId());
 	}
 
