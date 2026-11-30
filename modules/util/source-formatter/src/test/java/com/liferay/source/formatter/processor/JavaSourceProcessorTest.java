@@ -1398,66 +1398,66 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 					"line \"42\", where its elements are last used",
 				36
 			).addExpectedMessage(
-				"Move the size assertion of \"values\" at line \"56\" after " +
-					"line \"61\", where its elements are last used",
-				56
+				"Move the size assertion of \"values\" at line \"54\" after " +
+					"line \"59\", where its elements are last used",
+				54
 			).addExpectedMessage(
-				"Move the size assertion of \"files\" at line \"65\" after " +
-					"line \"69\", where its elements are last used",
-				65
+				"Move the size assertion of \"files\" at line \"63\" after " +
+					"line \"67\", where its elements are last used",
+				63
 			).addExpectedMessage(
-				"Move the size assertion of \"filters\" at line \"77\" after " +
-					"line \"80\", where its elements are last used",
-				77
+				"Move the size assertion of \"filters\" at line \"73\" after " +
+					"line \"76\", where its elements are last used",
+				73
 			).addExpectedMessage(
-				"Move the size assertion of \"filters\" at line \"84\" after " +
-					"line \"86\", where its elements are last used",
-				84
+				"Move the size assertion of \"filters\" at line \"80\" after " +
+					"line \"82\", where its elements are last used",
+				80
 			).addExpectedMessage(
-				"Move the size assertion of \"files\" at line \"99\" after " +
-					"line \"105\", where its elements are last used",
-				99
+				"Move the size assertion of \"files\" at line \"95\" after " +
+					"line \"101\", where its elements are last used",
+				95
 			).addExpectedMessage(
-				"Move the size assertion of \"mappingTypes\" at line \"111\" " +
-					"after line \"119\", where its elements are last used",
+				"Move the size assertion of \"mappingTypes\" at line \"107\" " +
+					"after line \"115\", where its elements are last used",
+				107
+			).addExpectedMessage(
+				"Move the size assertion of \"subtypes\" at line \"111\" " +
+					"after line \"115\", where its elements are last used",
 				111
 			).addExpectedMessage(
-				"Move the size assertion of \"subtypes\" at line \"115\" " +
-					"after line \"119\", where its elements are last used",
-				115
-			).addExpectedMessage(
 				"Move the size assertion of \"primaryDropdownItems\" at line " +
-					"\"127\" after line \"133\", where its elements are last " +
+					"\"122\" after line \"128\", where its elements are last " +
 						"used",
-				127
+				122
 			).addExpectedMessage(
-				"Move the size assertion of \"tags\" at line \"151\" after " +
-					"line \"159\", where its elements are last used",
-				151
+				"Move the size assertion of \"tags\" at line \"146\" after " +
+					"line \"154\", where its elements are last used",
+				146
 			).addExpectedMessage(
-				"Move the size assertion of \"logRecords\" at line \"169\" " +
-					"after line \"171\", where its elements are last used",
-				169
+				"Move the size assertion of \"logRecords\" at line \"164\" " +
+					"after line \"166\", where its elements are last used",
+				164
 			).addExpectedMessage(
-				"Move the size assertion of \"values\" at line \"177\" after " +
-					"line \"181\", where its elements are last used",
-				177
+				"Move the size assertion of \"values\" at line \"170\" after " +
+					"line \"174\", where its elements are last used",
+				170
 			).addExpectedMessage(
-				"Move the size assertion of \"roles\" at line \"207\" after " +
-					"line \"209\", where its elements are last used",
-				207
+				"Move the size assertion of \"roles\" at line \"198\" after " +
+					"line \"200\", where its elements are last used",
+				198
 			).addExpectedMessage(
-				"Move the size assertion of \"headers\" at line \"227\" " +
+				"Move the size assertion of \"headers\" at line \"216\" " +
+					"after line \"217\", where its elements are last used",
+				216
+			).addExpectedMessage(
+				"Move the size assertion of \"filters\" at line \"225\" " +
 					"after line \"228\", where its elements are last used",
-				227
+				225
 			).addExpectedMessage(
-				"Move the size assertion of \"filters\" at line \"236\" " +
-					"after line \"239\", where its elements are last used",
-				236
-			).addExpectedMessage(
-				"Move the size assertion of \"filters\" at line \"243\" " +
-					"after line \"245\", where its elements are last used",
-				243
+				"Move the size assertion of \"filters\" at line \"232\" " +
+					"after line \"234\", where its elements are last used",
+				232
 			));
 	}
 

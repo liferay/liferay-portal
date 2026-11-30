@@ -22,7 +22,7 @@ import org.junit.Assert;
  */
 public class SizeAssertionOrderTest extends TestCase {
 
-	public void method1(List<String> names) throws Exception {
+	public void method1(List<String> names) {
 		Assert.assertEquals(names.toString(), 1, names.size());
 
 		String name = names.get(0);
@@ -32,7 +32,7 @@ public class SizeAssertionOrderTest extends TestCase {
 		Assert.assertEquals("alpha", name);
 	}
 
-	public void method2(File[] files, boolean indexed) throws Exception {
+	public void method2(File[] files, boolean indexed) {
 		Assert.assertEquals(files.toString(), 2, files.length);
 
 		File file = files[0];
@@ -44,15 +44,13 @@ public class SizeAssertionOrderTest extends TestCase {
 		Assert.assertTrue(indexed);
 	}
 
-	public void method3(Map<String, Object> actions) throws Exception {
+	public void method3(Map<String, Object> actions) {
 		Assert.assertEquals(actions.toString(), 2, actions.size());
 		Assert.assertTrue(actions.containsKey("delete"));
 		Assert.assertTrue(actions.containsKey("get"));
 	}
 
-	public void method4(String[] expectedValues, List<String> values)
-		throws Exception {
-
+	public void method4(String[] expectedValues, List<String> values) {
 		Assert.assertEquals(
 			values.toString(), expectedValues.length, values.size());
 
@@ -61,7 +59,7 @@ public class SizeAssertionOrderTest extends TestCase {
 		Assert.assertEquals(expectedValues[0], value);
 	}
 
-	public void method5(File expectedFile, List<File> files) throws Exception {
+	public void method5(File expectedFile, List<File> files) {
 		Assert.assertEquals(files.toString(), 1, files.size());
 
 		File file = files.get(0);
@@ -69,9 +67,7 @@ public class SizeAssertionOrderTest extends TestCase {
 		Assert.assertEquals(expectedFile.getName(), file.getName());
 	}
 
-	public void method6(List<String> allFilters, List<String> assigneeFilters)
-		throws Exception {
-
+	public void method6(List<String> allFilters, List<String> assigneeFilters) {
 		List<String> filters = allFilters;
 
 		Assert.assertEquals(filters.toString(), 2, filters.size());
@@ -86,7 +82,7 @@ public class SizeAssertionOrderTest extends TestCase {
 		Assert.assertEquals("assignee", filters.get(0));
 	}
 
-	public void method7(String[] includeAndOverrides) throws Exception {
+	public void method7(String[] includeAndOverrides) {
 		Assert.assertEquals(
 			"a.properties",
 			includeAndOverrides[includeAndOverrides.length - 2]);
@@ -95,7 +91,7 @@ public class SizeAssertionOrderTest extends TestCase {
 			includeAndOverrides[includeAndOverrides.length - 1]);
 	}
 
-	public void method8(List<File> files, boolean indexed) throws Exception {
+	public void method8(List<File> files, boolean indexed) {
 		Assert.assertEquals(files.toString(), 2, files.size());
 
 		File file = files.get(0);
@@ -107,7 +103,7 @@ public class SizeAssertionOrderTest extends TestCase {
 		Assert.assertTrue(indexed);
 	}
 
-	public void method9(List<String[]> mappingTypes) throws Exception {
+	public void method9(List<String[]> mappingTypes) {
 		Assert.assertEquals(mappingTypes.toString(), 1, mappingTypes.size());
 
 		String[] subtypes = mappingTypes.get(0);
@@ -120,8 +116,7 @@ public class SizeAssertionOrderTest extends TestCase {
 	}
 
 	public void method10(
-			boolean featureFlagEnabled, List<String> primaryDropdownItems)
-		throws Exception {
+		boolean featureFlagEnabled, List<String> primaryDropdownItems) {
 
 		if (featureFlagEnabled) {
 			Assert.assertEquals(
@@ -139,7 +134,7 @@ public class SizeAssertionOrderTest extends TestCase {
 		}
 	}
 
-	public void method11(List<String> roles) throws Exception {
+	public void method11(List<String> roles) {
 		String role = roles.get(0);
 
 		Assert.assertEquals("Administrator", role);
@@ -147,7 +142,7 @@ public class SizeAssertionOrderTest extends TestCase {
 		Assert.assertEquals(roles.toString(), 1, roles.size());
 	}
 
-	public void method12(List<String> tags) throws Exception {
+	public void method12(List<String> tags) {
 		Assert.assertEquals(tags.toString(), 1, tags.size());
 
 		String tag = tags.get(0);
@@ -159,7 +154,7 @@ public class SizeAssertionOrderTest extends TestCase {
 		}
 	}
 
-	public void method13(List<LogRecord> logRecords) throws Exception {
+	public void method13(List<LogRecord> logRecords) {
 		LogRecord logRecord = logRecords.get(0);
 
 		Throwable throwable = logRecord.getThrown();
@@ -171,9 +166,7 @@ public class SizeAssertionOrderTest extends TestCase {
 		Assert.assertSame(IllegalArgumentException.class, throwable.getClass());
 	}
 
-	public void method14(List<String> expectedValues, List<String> values)
-		throws Exception {
-
+	public void method14(List<String> expectedValues, List<String> values) {
 		Assert.assertEquals(values.toString(), 1, values.size());
 
 		String value = values.get(0);
@@ -195,9 +188,7 @@ public class SizeAssertionOrderTest extends TestCase {
 		}
 	}
 
-	public void method16(String guestRole, List<String> roles)
-		throws Exception {
-
+	public void method16(String guestRole, List<String> roles) {
 		String role = guestRole;
 
 		Assert.assertEquals("Guest", role);
@@ -209,9 +200,7 @@ public class SizeAssertionOrderTest extends TestCase {
 		Assert.assertEquals("Administrator", role);
 	}
 
-	public void method17(List<String> items, Runnable registerItemRunnable)
-		throws Exception {
-
+	public void method17(List<String> items, Runnable registerItemRunnable) {
 		Assert.assertEquals(items.toString(), 0, items.size());
 
 		registerItemRunnable.run();
@@ -221,7 +210,7 @@ public class SizeAssertionOrderTest extends TestCase {
 		Assert.assertEquals("alpha", item);
 	}
 
-	public void method18(Map<String, String> map) throws Exception {
+	public void method18(Map<String, String> map) {
 		Map<String, String> headers = Collections.unmodifiableMap(map);
 
 		Assert.assertEquals(headers.toString(), 1, headers.size());
@@ -232,7 +221,7 @@ public class SizeAssertionOrderTest extends TestCase {
 		Assert.assertEquals("beta", headers.get("name2"));
 	}
 
-	public void method19(List<String> filters) throws Exception {
+	public void method19(List<String> filters) {
 		Assert.assertEquals(filters.toString(), 2, filters.size());
 
 		Assert.assertEquals("assignee", filters.get(0));
@@ -245,7 +234,7 @@ public class SizeAssertionOrderTest extends TestCase {
 		Assert.assertEquals("priority", filters.get(2));
 	}
 
-	protected String method20(List<String> items) throws Exception {
+	protected String method20(List<String> items) {
 		Assert.assertEquals(items.toString(), 1, items.size());
 
 		return items.get(0);
