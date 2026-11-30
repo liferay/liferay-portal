@@ -8,6 +8,7 @@ package com.liferay.document.library.webserver.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.model.DLVersionNumberIncrease;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.test.util.BaseWebServerTestCase;
 import com.liferay.petra.string.StringBundler;
@@ -191,6 +192,43 @@ public class FileEntryWebServerTest extends BaseWebServerTestCase {
 				HttpServletResponse.SC_UNAUTHORIZED,
 				mockHttpServletResponse.getStatus());
 		}
+	}
+
+	@Test
+	@TestInfo("LPS-145630")
+	public void testServiceWithUpdatedFileEntry() throws Exception {
+		FileEntry fileEntry = _addFileEntry(RandomTestUtil.randomString());
+
+		String url = StringBundler.concat(
+			StringPool.SLASH, fileEntry.getGroupId(), StringPool.SLASH,
+			fileEntry.getFolderId(), StringPool.SLASH, fileEntry.getFileName(),
+			StringPool.SLASH, fileEntry.getUuid());
+
+		MockHttpServletResponse mockHttpServletResponse = service(
+			Method.GET, url, Collections.emptyMap(), Collections.emptyMap(),
+			TestPropsValues.getUser(), null);
+
+		Assert.assertEquals(
+			HttpServletResponse.SC_OK, mockHttpServletResponse.getStatus());
+
+		byte[] bytes = RandomTestUtil.randomBytes();
+		String fileName = RandomTestUtil.randomString();
+
+		_dlAppLocalService.updateFileEntry(
+			TestPropsValues.getUserId(), fileEntry.getFileEntryId(), fileName,
+			ContentTypes.APPLICATION_OCTET_STREAM, fileName, StringPool.BLANK,
+			StringPool.BLANK, StringPool.BLANK, DLVersionNumberIncrease.MAJOR,
+			bytes, null, null, null,
+			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+
+		mockHttpServletResponse = service(
+			Method.GET, url, Collections.emptyMap(), Collections.emptyMap(),
+			TestPropsValues.getUser(), null);
+
+		Assert.assertEquals(
+			HttpServletResponse.SC_OK, mockHttpServletResponse.getStatus());
+		Assert.assertArrayEquals(
+			bytes, mockHttpServletResponse.getContentAsByteArray());
 	}
 
 	private void _addDownloadResourcePermission(Role guestRole)
