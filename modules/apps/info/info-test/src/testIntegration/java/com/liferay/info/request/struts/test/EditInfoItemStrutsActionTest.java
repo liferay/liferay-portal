@@ -480,8 +480,6 @@ public class EditInfoItemStrutsActionTest {
 				0, _objectDefinition.getObjectDefinitionId(), QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS);
 
-		Assert.assertEquals(objectEntries.toString(), 1, objectEntries.size());
-
 		ObjectEntry objectEntry = objectEntries.get(0);
 
 		Map<String, Serializable> values = objectEntry.getValues();
@@ -495,6 +493,8 @@ public class EditInfoItemStrutsActionTest {
 				"longitude", 2.17
 			).build(),
 			(Map<String, Serializable>)values.get("myLocation"));
+
+		Assert.assertEquals(objectEntries.toString(), 1, objectEntries.size());
 	}
 
 	@Test
