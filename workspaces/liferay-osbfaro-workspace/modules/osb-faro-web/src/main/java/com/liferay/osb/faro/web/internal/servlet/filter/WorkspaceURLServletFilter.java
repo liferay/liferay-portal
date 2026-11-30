@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.servlet.BaseFilter;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.Filter;
@@ -94,7 +95,11 @@ public class WorkspaceURLServletFilter extends BaseFilter {
 			path = path.substring(0, path.length() - 1);
 		}
 
-		String url = _getWorkspaceURL(path);
+		String url = _getURL(path, "/web/guest", _guestRules);
+
+		if (url == null) {
+			url = _getWorkspaceURL(path);
+		}
 
 		String queryString = httpServletRequest.getQueryString();
 
@@ -107,6 +112,37 @@ public class WorkspaceURLServletFilter extends BaseFilter {
 		}
 
 		return url + StringPool.QUESTION + queryString;
+	}
+
+	private String _getURL(String path, String prefix, Rule[] rules) {
+		for (Rule rule : rules) {
+			Pattern pattern = rule.getPattern();
+
+			Matcher matcher = pattern.matcher(path);
+
+			if (!matcher.matches()) {
+				continue;
+			}
+
+			String url = prefix + rule.getPage();
+
+			String[] parameterNames = rule.getParameterNames();
+
+			for (int i = 0; i < parameterNames.length; i++) {
+				String value = matcher.group(i + 1);
+
+				if (value == null) {
+					continue;
+				}
+
+				url = HttpComponentsUtil.addParameter(
+					url, parameterNames[i], URLCodec.decodeURL(value));
+			}
+
+			return url;
+		}
+
+		return null;
 	}
 
 	private String _getWorkspaceURL(String path) {
@@ -136,6 +172,12 @@ public class WorkspaceURLServletFilter extends BaseFilter {
 	private static final Log _log = LogFactoryUtil.getLog(
 		WorkspaceURLServletFilter.class);
 
+	private static final Rule[] _guestRules = {
+		new Rule("/select-account", "/add"),
+		new Rule("/add-workspace", "/add/trial"),
+		new Rule("/select-account", "/select-account"),
+		new Rule("/add-workspace", "/([^/]+)/add", "corpProjectUuid")
+	};
 	private static final Pattern _workspacePattern = Pattern.compile(
 		"/([^/]+)(?:/(\\d+))?(/.*)?");
 
@@ -144,5 +186,32 @@ public class WorkspaceURLServletFilter extends BaseFilter {
 
 	@Reference
 	private Portal _portal;
+
+	private static class Rule {
+
+		public String getPage() {
+			return _page;
+		}
+
+		public String[] getParameterNames() {
+			return _parameterNames;
+		}
+
+		public Pattern getPattern() {
+			return _pattern;
+		}
+
+		private Rule(String page, String regex, String... parameterNames) {
+			_page = page;
+			_parameterNames = parameterNames;
+
+			_pattern = Pattern.compile(regex);
+		}
+
+		private final String _page;
+		private final String[] _parameterNames;
+		private final Pattern _pattern;
+
+	}
 
 }
