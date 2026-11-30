@@ -10,6 +10,7 @@ import java.util.List;
 
 import org.json.JSONObject;
 
+import org.junit.Assert;
 import org.junit.Test;
 
 import org.mockito.Mockito;
@@ -49,6 +50,31 @@ public class BaseTestClassReportTest
 	}
 
 	@Test
+	public void testGetStatus() {
+		_testGetStatus("FAILED", "REGRESSION", "SKIPPED");
+		_testGetStatus("FAILED", "SKIPPED", "FAILED");
+		_testGetStatus("PASSED");
+		_testGetStatus("PASSED", "FIXED", "SKIPPED");
+		_testGetStatus("PASSED", "SKIPPED", "PASSED");
+		_testGetStatus("SKIPPED", "SKIPPED");
+
+		String status = RandomTestUtil.randomString();
+
+		DefaultTestClassReport defaultTestClassReport =
+			_getDefaultTestClassReport("SKIPPED", status);
+
+		try {
+			defaultTestClassReport.getStatus();
+
+			Assert.fail();
+		}
+		catch (RuntimeException runtimeException) {
+			testEquals(
+				"Invalid status " + status, runtimeException.getMessage());
+		}
+	}
+
+	@Test
 	public void testGetTestTaskName() {
 		DefaultTestClassReport defaultTestClassReport =
 			new DefaultTestClassReport(null, RandomTestUtil.randomString());
@@ -66,6 +92,40 @@ public class BaseTestClassReportTest
 			_getDefaultTestReport(RandomTestUtil.randomString()));
 
 		testEquals(testTaskName, defaultTestClassReport.getTestTaskName());
+	}
+
+	@Test
+	public void testIsSkipped() {
+		DefaultTestClassReport defaultTestClassReport =
+			_getDefaultTestClassReport("SKIPPED");
+
+		Assert.assertTrue(defaultTestClassReport.isSkipped());
+
+		defaultTestClassReport = _getDefaultTestClassReport(
+			"PASSED", "SKIPPED");
+
+		Assert.assertFalse(defaultTestClassReport.isSkipped());
+	}
+
+	private DefaultTestClassReport _getDefaultTestClassReport(
+		String... statuses) {
+
+		DefaultTestClassReport defaultTestClassReport =
+			new DefaultTestClassReport(null, RandomTestUtil.randomString());
+
+		for (String status : statuses) {
+			defaultTestClassReport.addTestReport(
+				new DefaultTestReport(
+					null,
+					new JSONObject(
+					).put(
+						"name", RandomTestUtil.randomString()
+					).put(
+						"status", status
+					)));
+		}
+
+		return defaultTestClassReport;
 	}
 
 	private DefaultTestReport _getDefaultTestReport(String testTaskName) {
@@ -123,6 +183,13 @@ public class BaseTestClassReportTest
 
 		testEquals(
 			overheadDuration, defaultTestClassReport.getOverheadDuration());
+	}
+
+	private void _testGetStatus(String status, String... testReportStatuses) {
+		DefaultTestClassReport defaultTestClassReport =
+			_getDefaultTestClassReport(testReportStatuses);
+
+		testEquals(status, defaultTestClassReport.getStatus());
 	}
 
 }
