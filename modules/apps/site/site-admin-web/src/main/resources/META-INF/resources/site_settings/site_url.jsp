@@ -64,7 +64,7 @@ if (publicVirtualHostnames.isEmpty()) {
 		}
 		%>
 
-		<liferay-ui:message arguments="<%= new Object[] {ResourceActionsUtil.getModelResource(locale, duplicateClassName), name} %>" key="please-enter-a-unique-friendly-url.-x-and-x-has-the-same-friendly-url" translateArguments="<%= false %>" />
+		<liferay-ui:message arguments="<%= new Object[] {ResourceActionsUtil.getModelResource(locale, duplicateClassName), HtmlUtil.escape(name)} %>" key="please-enter-a-unique-friendly-url.-x-and-x-has-the-same-friendly-url" translateArguments="<%= false %>" />
 	</c:if>
 
 	<c:if test="<%= gfurle.getType() == GroupFriendlyURLException.ENDS_WITH_DASH %>">
