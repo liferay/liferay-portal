@@ -193,6 +193,23 @@ public class WorkspaceURLServletFilter extends BaseFilter {
 	private static final Pattern _workspacePattern = Pattern.compile(
 		"/([^/]+)(?:/(\\d+))?(/.*)?");
 	private static final Rule[] _workspaceRules = {
+		new Rule("/assets", "/assets(?:/[^/]+)?"),
+		new Rule(
+			"/asset-accounts",
+			"/assets/([^/]+)/([^/]+)/accounts/([^/]+)(?:/([^/]+))?" +
+				"(?:/([^/]+))?",
+			"assetType", "assetId", "touchpoint", "title", "type"),
+		new Rule(
+			"/asset-known-individuals",
+			"/assets/([^/]+)/([^/]+)/known-individuals/([^/]+)(?:/([^/]+))?" +
+				"(?:/([^/]+))?",
+			"assetType", "assetId", "touchpoint", "title", "type"),
+		new Rule(
+			"/asset",
+			"/assets/([^/]+)/([^/]+)/[^/]+/([^/]+)(?:/([^/]+))?(?:/([^/]+))?",
+			"assetType", "assetId", "touchpoint", "title", "type"),
+		new Rule("/campaigns", "/campaigns"),
+		new Rule("/campaign", "/campaigns/([^/]+)", "id"),
 		new Rule("/accounts", "/contacts(?:/accounts)?"),
 		new Rule(
 			"/account-activities", "/contacts/accounts/([^/]+)/activities",
@@ -240,7 +257,37 @@ public class WorkspaceURLServletFilter extends BaseFilter {
 		new Rule(
 			"/segment-membership", "/contacts/segments/([^/]+)/membership",
 			"id"),
-		new Rule("/segment", "/contacts/segments/([^/]+)(?:/.*)?", "id")
+		new Rule("/segment", "/contacts/segments/([^/]+)(?:/.*)?", "id"),
+		new Rule("/events", "/event-analysis"),
+		new Rule("/edit-event-analysis", "/event-analysis/create"),
+		new Rule("/edit-event-analysis", "/event-analysis/([^/]+)", "id"),
+		new Rule("/lifecycles", "/lifecycle"),
+		new Rule("/edit-lifecycle", "/lifecycle/new"),
+		new Rule(
+			"/edit-lifecycle", "/lifecycle/([^/]+)/duplicate",
+			"sourceLifecycleId"),
+		new Rule("/edit-lifecycle", "/lifecycle/([^/]+)/edit", "lifecycleId"),
+		new Rule("/lifecycle", "/lifecycle/([^/]+)", "lifecycleId"),
+		new Rule("/sites", "/sites"),
+		new Rule("/site-interests", "/sites/interests"),
+		new Rule("/site-interest", "/sites/interests/([^/]+)", "interestId"),
+		new Rule("/pages", "/sites/pages"),
+		new Rule(
+			"/page-accounts", "/sites/pages/accounts/([^/]+)(?:/([^/]+))?",
+			"touchpoint", "title"),
+		new Rule(
+			"/page-known-individuals",
+			"/sites/pages/known-individuals/([^/]+)(?:/([^/]+))?", "touchpoint",
+			"title"),
+		new Rule(
+			"/page-path", "/sites/pages/path/([^/]+)(?:/([^/]+))?",
+			"touchpoint", "title"),
+		new Rule(
+			"/page-overview", "/sites/pages/[^/]+/([^/]+)(?:/([^/]+))?",
+			"touchpoint", "title"),
+		new Rule("/search-terms", "/sites/search-terms"),
+		new Rule("/tests", "/tests"),
+		new Rule("/test", "/tests/overview/([^/]+)", "id")
 	};
 
 	@Reference
