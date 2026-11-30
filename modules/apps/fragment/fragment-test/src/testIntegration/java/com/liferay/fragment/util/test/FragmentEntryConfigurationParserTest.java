@@ -218,8 +218,8 @@ public class FragmentEntryConfigurationParserTest {
 	}
 
 	@Test
-	@TestInfo("LPD-97996")
-	public void testGetFieldValueURLConfiguration() throws Exception {
+	@TestInfo({"LPD-77079", "LPD-97996", "LPD-118292"})
+	public void testGetFieldValue() throws Exception {
 		_testGetFieldValueURLConfiguration(
 			StringPool.POUND,
 			JSONUtil.put(
@@ -247,11 +247,6 @@ public class FragmentEntryConfigurationParserTest {
 
 		_testGetFieldValueURLConfiguration(null, RandomTestUtil.randomString());
 		_testGetFieldValueURLConfiguration(null, StringPool.BLANK);
-	}
-
-	@Test
-	@TestInfo("LPD-77079")
-	public void testGetFieldValueWithLocalizableFields() {
 		_testGetFieldValueWithLocalizableField(
 			"checkbox", Boolean.FALSE, Boolean.TRUE);
 		_testGetFieldValueWithLocalizableField(
@@ -260,47 +255,8 @@ public class FragmentEntryConfigurationParserTest {
 		_testGetFieldValueWithLocalizableField(
 			"text", RandomTestUtil.randomString(),
 			RandomTestUtil.randomString());
-	}
-
-	@Test
-	@TestInfo("LPD-118292")
-	public void testGetFieldValueWithSelectField() {
-		String name = RandomTestUtil.randomString();
-
-		JSONObject configurationJSONObject = JSONUtil.put(
-			"fieldSets",
-			JSONUtil.put(
-				JSONUtil.put(
-					"fields",
-					JSONUtil.put(
-						JSONUtil.put(
-							"defaultValue", "span"
-						).put(
-							"name", name
-						).put(
-							"type", "select"
-						).put(
-							"typeOptions",
-							JSONUtil.put(
-								"validValues",
-								JSONUtil.putAll(
-									JSONUtil.put("value", "div"),
-									JSONUtil.put("value", "span")))
-						)))));
-
-		Assert.assertEquals(
-			"div",
-			_fragmentEntryConfigurationParser.getFieldValue(
-				configurationJSONObject,
-				_getEditableValuesJSONObject(name, "div"), LocaleUtil.US,
-				name));
-		Assert.assertEquals(
-			"span",
-			_fragmentEntryConfigurationParser.getFieldValue(
-				configurationJSONObject,
-				_getEditableValuesJSONObject(
-					name, "<" + RandomTestUtil.randomString() + ">"),
-				LocaleUtil.US, name));
+		_testGetFieldValueWithLocalizableSelectField();
+		_testGetFieldValueWithSelectField();
 	}
 
 	@Test
@@ -445,6 +401,107 @@ public class FragmentEntryConfigurationParserTest {
 
 		Assert.assertEquals(expectedEnglishValue, englishValue);
 		Assert.assertEquals(expectedSpanishValue, spanishValue);
+	}
+
+	private void _testGetFieldValueWithLocalizableSelectField() {
+		String name = RandomTestUtil.randomString();
+
+		JSONObject configurationJSONObject = JSONUtil.put(
+			"fieldSets",
+			JSONUtil.put(
+				JSONUtil.put(
+					"fields",
+					JSONUtil.put(
+						JSONUtil.put(
+							"defaultValue", "span"
+						).put(
+							"localizable", true
+						).put(
+							"name", name
+						).put(
+							"type", "select"
+						).put(
+							"typeOptions",
+							JSONUtil.put(
+								"validValues",
+								JSONUtil.putAll(
+									JSONUtil.put("value", "div"),
+									JSONUtil.put("value", "span")))
+						)))));
+
+		JSONObject editableValuesJSONObject = JSONUtil.put(
+			FragmentEntryProcessorConstants.
+				KEY_FREEMARKER_FRAGMENT_ENTRY_PROCESSOR,
+			JSONUtil.put(
+				name,
+				JSONUtil.put(
+					LocaleUtil.toLanguageId(LocaleUtil.SPAIN),
+					RandomTestUtil.randomString()
+				).put(
+					LocaleUtil.toLanguageId(LocaleUtil.US), "div"
+				)));
+
+		Assert.assertEquals(
+			"span",
+			_fragmentEntryConfigurationParser.getFieldValue(
+				configurationJSONObject, editableValuesJSONObject,
+				LocaleUtil.SPAIN, name));
+		Assert.assertEquals(
+			"div",
+			_fragmentEntryConfigurationParser.getFieldValue(
+				configurationJSONObject, editableValuesJSONObject,
+				LocaleUtil.US, name));
+
+		JSONObject valueJSONObject =
+			(JSONObject)_fragmentEntryConfigurationParser.getFieldValue(
+				configurationJSONObject, editableValuesJSONObject, name);
+
+		Assert.assertEquals(
+			"span",
+			valueJSONObject.getString(
+				LocaleUtil.toLanguageId(LocaleUtil.SPAIN)));
+		Assert.assertEquals(
+			"div",
+			valueJSONObject.getString(LocaleUtil.toLanguageId(LocaleUtil.US)));
+	}
+
+	private void _testGetFieldValueWithSelectField() {
+		String name = RandomTestUtil.randomString();
+
+		JSONObject configurationJSONObject = JSONUtil.put(
+			"fieldSets",
+			JSONUtil.put(
+				JSONUtil.put(
+					"fields",
+					JSONUtil.put(
+						JSONUtil.put(
+							"defaultValue", "span"
+						).put(
+							"name", name
+						).put(
+							"type", "select"
+						).put(
+							"typeOptions",
+							JSONUtil.put(
+								"validValues",
+								JSONUtil.putAll(
+									JSONUtil.put("value", "div"),
+									JSONUtil.put("value", "span")))
+						)))));
+
+		Assert.assertEquals(
+			"div",
+			_fragmentEntryConfigurationParser.getFieldValue(
+				configurationJSONObject,
+				_getEditableValuesJSONObject(name, "div"), LocaleUtil.US,
+				name));
+		Assert.assertEquals(
+			"span",
+			_fragmentEntryConfigurationParser.getFieldValue(
+				configurationJSONObject,
+				_getEditableValuesJSONObject(
+					name, "<" + RandomTestUtil.randomString() + ">"),
+				LocaleUtil.US, name));
 	}
 
 	private void _testTranslateConfiguration(String language) throws Exception {
