@@ -5,6 +5,7 @@
 
 package com.liferay.layout.content.service.impl;
 
+import com.liferay.layout.content.constants.LayoutContentVersionPreviewConstants;
 import com.liferay.layout.content.exception.DuplicateLayoutContentVersionExternalReferenceCodeException;
 import com.liferay.layout.content.exception.LayoutContentVersionExternalReferenceCodeException;
 import com.liferay.layout.content.exception.LayoutContentVersionNameException;
@@ -370,6 +371,7 @@ public class LayoutContentVersionLocalServiceImpl
 				_language.getAvailableLocales(layout.getGroupId())) {
 
 			String html = null;
+			int status = LayoutContentVersionPreviewConstants.STATUS_COMPLETED;
 
 			try {
 				html = _addCommonStylesCSS(
@@ -392,6 +394,7 @@ public class LayoutContentVersionLocalServiceImpl
 				}
 
 				html = _getPreviewErrorHTML(locale);
+				status = LayoutContentVersionPreviewConstants.STATUS_FAILED;
 			}
 
 			try {
@@ -400,7 +403,7 @@ public class LayoutContentVersionLocalServiceImpl
 						userId,
 						layoutContentVersion.getLayoutContentVersionId(), html,
 						LocaleUtil.toLanguageId(locale),
-						segmentsExperience.getExternalReferenceCode());
+						segmentsExperience.getExternalReferenceCode(), status);
 			}
 			catch (Exception exception) {
 				if (_log.isWarnEnabled()) {

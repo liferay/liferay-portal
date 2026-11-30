@@ -40,7 +40,7 @@ public class LayoutContentVersionPreviewLocalServiceImpl
 	@Override
 	public LayoutContentVersionPreview addLayoutContentVersionPreview(
 			long userId, long layoutContentVersionId, String html,
-			String languageId, String segmentsExperienceERC)
+			String languageId, String segmentsExperienceERC, int status)
 		throws PortalException {
 
 		LayoutContentVersion layoutContentVersion =
@@ -73,6 +73,7 @@ public class LayoutContentVersionPreviewLocalServiceImpl
 		layoutContentVersionPreview.setLanguageId(languageId);
 		layoutContentVersionPreview.setSegmentsExperienceERC(
 			segmentsExperienceERC);
+		layoutContentVersionPreview.setStatus(status);
 
 		return layoutContentVersionPreviewPersistence.update(
 			layoutContentVersionPreview);
