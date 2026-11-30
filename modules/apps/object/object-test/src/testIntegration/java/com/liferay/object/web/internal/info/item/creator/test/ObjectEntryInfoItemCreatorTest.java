@@ -14,6 +14,7 @@ import com.liferay.info.field.type.RelationshipInfoFieldType;
 import com.liferay.info.field.type.TextInfoFieldType;
 import com.liferay.info.item.InfoItemFieldValues;
 import com.liferay.info.item.creator.InfoItemCreator;
+import com.liferay.object.constants.ObjectActionKeys;
 import com.liferay.object.constants.ObjectRelationshipConstants;
 import com.liferay.object.field.builder.TextObjectFieldBuilder;
 import com.liferay.object.info.item.util.ObjectEntryInfoItemUtil;
@@ -34,12 +35,19 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.OrganizationConstants;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.test.AssertUtils;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.OrganizationTestUtil;
@@ -104,22 +112,48 @@ public class ObjectEntryInfoItemCreatorTest
 			objectRelationship,
 			String.valueOf(objectEntry2.getObjectEntryId()));
 
-		InfoItemCreator<ObjectEntry> infoItemCreator =
-			infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemCreator.class, objectDefinition2.getClassName());
-
 		ObjectEntry relatedObjectEntry = ObjectEntryTestUtil.addObjectEntry(
 			0, _objectDefinition.getObjectDefinitionId(),
 			HashMapBuilder.<String, Serializable>put(
 				"name", RandomTestUtil.randomString()
 			).build());
 
-		objectEntry2 = infoItemCreator.createFromInfoItemFieldValues(
-			0,
-			_getInfoItemFieldValues(
+		Role role = _roleLocalService.getRole(
+			TestPropsValues.getCompanyId(), RoleConstants.USER);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(), objectDefinition2.getResourceName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()), role.getRoleId(),
+			new String[] {ObjectActionKeys.ADD_OBJECT_ENTRY});
+
+		_user = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			_assertCreateFromInfoItemFieldValuesFails(
 				objectRelationship,
-				String.valueOf(relatedObjectEntry.getObjectEntryId())),
-			WorkflowConstants.STATUS_APPROVED);
+				String.valueOf(relatedObjectEntry.getObjectEntryId()));
+
+			_resourcePermissionLocalService.setResourcePermissions(
+				TestPropsValues.getCompanyId(),
+				_objectDefinition.getClassName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(relatedObjectEntry.getObjectEntryId()),
+				role.getRoleId(), new String[] {ActionKeys.VIEW});
+
+			InfoItemCreator<ObjectEntry> infoItemCreator =
+				infoItemServiceRegistry.getFirstInfoItemService(
+					InfoItemCreator.class, objectDefinition2.getClassName());
+
+			objectEntry2 = infoItemCreator.createFromInfoItemFieldValues(
+				0,
+				_getInfoItemFieldValues(
+					objectRelationship,
+					String.valueOf(relatedObjectEntry.getObjectEntryId())),
+				WorkflowConstants.STATUS_APPROVED);
+		}
 
 		List<ObjectEntry> objectEntries =
 			objectEntryLocalService.getManyToManyObjectEntries(
@@ -428,5 +462,14 @@ public class ObjectEntryInfoItemCreatorTest
 
 	@Inject
 	private OrganizationLocalService _organizationLocalService;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
+
+	@DeleteAfterTestRun
+	private User _user;
 
 }
