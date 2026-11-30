@@ -833,6 +833,8 @@ public abstract class BasePaymentResourceImpl
 
 							return payment;
 						}
+
+						throw exception;
 					}
 				}
 				else if (payment.getExternalReferenceCode() != null) {
@@ -1531,4 +1533,4 @@ public abstract class BasePaymentResourceImpl
 		LogFactoryUtil.getLog(BasePaymentResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:489538578
+// LIFERAY-REST-BUILDER-HASH:1728329383

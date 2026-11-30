@@ -1087,6 +1087,8 @@ public abstract class BaseDocumentMetadataSetResourceImpl
 								return documentMetadataSet;
 							}
 						}
+
+						throw exception;
 					}
 				}
 				else if (assetLibraryId != null) {
@@ -1784,4 +1786,4 @@ public abstract class BaseDocumentMetadataSetResourceImpl
 		LogFactoryUtil.getLog(BaseDocumentMetadataSetResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1569613167
+// LIFERAY-REST-BUILDER-HASH:94171413

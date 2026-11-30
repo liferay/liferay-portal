@@ -849,6 +849,8 @@ public abstract class BaseMeasurementUnitResourceImpl
 
 							return measurementUnit;
 						}
+
+						throw exception;
 					}
 				}
 				else if (measurementUnit.getExternalReferenceCode() != null) {
@@ -1552,4 +1554,4 @@ public abstract class BaseMeasurementUnitResourceImpl
 		LogFactoryUtil.getLog(BaseMeasurementUnitResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-782258969
+// LIFERAY-REST-BUILDER-HASH:1434303794

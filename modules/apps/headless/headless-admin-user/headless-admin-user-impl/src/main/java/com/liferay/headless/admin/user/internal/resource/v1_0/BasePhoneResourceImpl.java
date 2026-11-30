@@ -756,6 +756,8 @@ public abstract class BasePhoneResourceImpl
 
 						return phone;
 					}
+
+					throw exception;
 				}
 			}
 			else if (phone.getExternalReferenceCode() != null) {
@@ -1473,4 +1475,4 @@ public abstract class BasePhoneResourceImpl
 		LogFactoryUtil.getLog(BasePhoneResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1046969964
+// LIFERAY-REST-BUILDER-HASH:-612451691

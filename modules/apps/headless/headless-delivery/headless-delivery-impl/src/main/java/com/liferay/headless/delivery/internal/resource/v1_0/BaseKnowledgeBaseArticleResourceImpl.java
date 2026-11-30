@@ -2069,6 +2069,8 @@ public abstract class BaseKnowledgeBaseArticleResourceImpl
 								return knowledgeBaseArticle;
 							}
 						}
+
+						throw exception;
 					}
 				}
 				else if (siteId != null) {
@@ -2993,4 +2995,4 @@ public abstract class BaseKnowledgeBaseArticleResourceImpl
 		LogFactoryUtil.getLog(BaseKnowledgeBaseArticleResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:466084233
+// LIFERAY-REST-BUILDER-HASH:-1232326609

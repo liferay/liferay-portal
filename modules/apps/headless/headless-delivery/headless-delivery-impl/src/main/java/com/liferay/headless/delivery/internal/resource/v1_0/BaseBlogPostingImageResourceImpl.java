@@ -640,6 +640,8 @@ public abstract class BaseBlogPostingImageResourceImpl
 								return blogPostingImage;
 							}
 						}
+
+						throw exception;
 					}
 				}
 				else if (siteId != null) {
@@ -1333,4 +1335,4 @@ public abstract class BaseBlogPostingImageResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1082195344
+// LIFERAY-REST-BUILDER-HASH:1590482614

@@ -783,6 +783,8 @@ public abstract class BaseReplenishmentItemResourceImpl
 
 							return replenishmentItem;
 						}
+
+						throw exception;
 					}
 				}
 				else if (replenishmentItem.getExternalReferenceCode() != null) {
@@ -1498,4 +1500,4 @@ public abstract class BaseReplenishmentItemResourceImpl
 		LogFactoryUtil.getLog(BaseReplenishmentItemResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1427238680
+// LIFERAY-REST-BUILDER-HASH:631768111

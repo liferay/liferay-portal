@@ -1527,6 +1527,8 @@ public abstract class BaseBlogPostingResourceImpl
 								return blogPosting;
 							}
 						}
+
+						throw exception;
 					}
 				}
 				else if (siteId != null) {
@@ -2412,4 +2414,4 @@ public abstract class BaseBlogPostingResourceImpl
 		LogFactoryUtil.getLog(BaseBlogPostingResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1978770769
+// LIFERAY-REST-BUILDER-HASH:1617433673

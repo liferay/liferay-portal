@@ -1134,6 +1134,8 @@ public abstract class BaseAttachmentResourceImpl
 
 							return attachment;
 						}
+
+						throw exception;
 					}
 				}
 				else if (attachment.getExternalReferenceCode() != null) {
@@ -1804,4 +1806,4 @@ public abstract class BaseAttachmentResourceImpl
 		LogFactoryUtil.getLog(BaseAttachmentResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-644208589
+// LIFERAY-REST-BUILDER-HASH:2050966980

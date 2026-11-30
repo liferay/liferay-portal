@@ -779,6 +779,8 @@ public abstract class BasePriceListResourceImpl
 
 							return priceList;
 						}
+
+						throw exception;
 					}
 				}
 				else if (priceList.getExternalReferenceCode() != null) {
@@ -1480,4 +1482,4 @@ public abstract class BasePriceListResourceImpl
 		LogFactoryUtil.getLog(BasePriceListResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-256589764
+// LIFERAY-REST-BUILDER-HASH:183189923

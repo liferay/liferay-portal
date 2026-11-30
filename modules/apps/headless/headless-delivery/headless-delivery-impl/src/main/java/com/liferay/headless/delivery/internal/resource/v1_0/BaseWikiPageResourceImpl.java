@@ -1070,6 +1070,8 @@ public abstract class BaseWikiPageResourceImpl
 								return wikiPage;
 							}
 						}
+
+						throw exception;
 					}
 				}
 				else if (siteId != null) {
@@ -1954,4 +1956,4 @@ public abstract class BaseWikiPageResourceImpl
 		LogFactoryUtil.getLog(BaseWikiPageResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:711436739
+// LIFERAY-REST-BUILDER-HASH:1609242601

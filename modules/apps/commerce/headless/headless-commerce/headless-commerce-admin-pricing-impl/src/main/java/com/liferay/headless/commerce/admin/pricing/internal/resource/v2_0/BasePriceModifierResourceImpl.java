@@ -715,6 +715,8 @@ public abstract class BasePriceModifierResourceImpl
 
 							return priceModifier;
 						}
+
+						throw exception;
 					}
 				}
 				else if (priceModifier.getExternalReferenceCode() != null) {
@@ -1418,4 +1420,4 @@ public abstract class BasePriceModifierResourceImpl
 		LogFactoryUtil.getLog(BasePriceModifierResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:628561991
+// LIFERAY-REST-BUILDER-HASH:648995140

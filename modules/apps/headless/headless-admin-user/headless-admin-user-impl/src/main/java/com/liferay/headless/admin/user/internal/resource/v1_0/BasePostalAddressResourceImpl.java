@@ -1255,6 +1255,8 @@ public abstract class BasePostalAddressResourceImpl
 
 							return postalAddress;
 						}
+
+						throw exception;
 					}
 				}
 				else if (postalAddress.getExternalReferenceCode() != null) {
@@ -1990,4 +1992,4 @@ public abstract class BasePostalAddressResourceImpl
 		LogFactoryUtil.getLog(BasePostalAddressResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:110670538
+// LIFERAY-REST-BUILDER-HASH:-747814587

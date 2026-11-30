@@ -645,6 +645,8 @@ public abstract class BaseDiscountResourceImpl
 
 							return discount;
 						}
+
+						throw exception;
 					}
 				}
 				else if (discount.getExternalReferenceCode() != null) {
@@ -1345,4 +1347,4 @@ public abstract class BaseDiscountResourceImpl
 		LogFactoryUtil.getLog(BaseDiscountResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-96846438
+// LIFERAY-REST-BUILDER-HASH:-1119159675

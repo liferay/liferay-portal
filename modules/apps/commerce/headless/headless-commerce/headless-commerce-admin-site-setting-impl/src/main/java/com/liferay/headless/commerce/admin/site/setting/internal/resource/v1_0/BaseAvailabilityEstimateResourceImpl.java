@@ -1108,6 +1108,8 @@ public abstract class BaseAvailabilityEstimateResourceImpl
 
 							return availabilityEstimate;
 						}
+
+						throw exception;
 					}
 				}
 				else if (availabilityEstimate.getExternalReferenceCode() !=
@@ -1992,4 +1994,4 @@ public abstract class BaseAvailabilityEstimateResourceImpl
 		LogFactoryUtil.getLog(BaseAvailabilityEstimateResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-928847879
+// LIFERAY-REST-BUILDER-HASH:132487206

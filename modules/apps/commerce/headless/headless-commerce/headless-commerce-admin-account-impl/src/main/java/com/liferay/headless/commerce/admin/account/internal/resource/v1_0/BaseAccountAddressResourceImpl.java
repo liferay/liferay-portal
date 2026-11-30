@@ -867,6 +867,8 @@ public abstract class BaseAccountAddressResourceImpl
 
 							return accountAddress;
 						}
+
+						throw exception;
 					}
 				}
 				else if (accountAddress.getExternalReferenceCode() != null) {
@@ -1577,4 +1579,4 @@ public abstract class BaseAccountAddressResourceImpl
 		LogFactoryUtil.getLog(BaseAccountAddressResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1252040856
+// LIFERAY-REST-BUILDER-HASH:960267177

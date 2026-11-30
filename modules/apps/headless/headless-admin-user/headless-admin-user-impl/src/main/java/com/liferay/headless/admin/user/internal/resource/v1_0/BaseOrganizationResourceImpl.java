@@ -1813,6 +1813,8 @@ public abstract class BaseOrganizationResourceImpl
 
 							return organization;
 						}
+
+						throw exception;
 					}
 				}
 				else if (organization.getExternalReferenceCode() != null) {
@@ -2542,4 +2544,4 @@ public abstract class BaseOrganizationResourceImpl
 		LogFactoryUtil.getLog(BaseOrganizationResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1587457894
+// LIFERAY-REST-BUILDER-HASH:-1659320745

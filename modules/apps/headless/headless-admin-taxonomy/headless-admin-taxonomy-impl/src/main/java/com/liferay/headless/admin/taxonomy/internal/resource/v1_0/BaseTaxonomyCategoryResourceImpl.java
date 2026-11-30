@@ -2552,6 +2552,8 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 								return taxonomyCategory;
 							}
 						}
+
+						throw exception;
 					}
 				}
 				else if (assetLibraryId != null) {
@@ -3476,4 +3478,4 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 		LogFactoryUtil.getLog(BaseTaxonomyCategoryResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:832264732
+// LIFERAY-REST-BUILDER-HASH:1587214274

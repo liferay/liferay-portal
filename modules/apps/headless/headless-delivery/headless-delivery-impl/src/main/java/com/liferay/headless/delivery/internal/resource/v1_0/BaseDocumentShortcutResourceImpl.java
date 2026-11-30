@@ -1054,6 +1054,8 @@ public abstract class BaseDocumentShortcutResourceImpl
 								return documentShortcut;
 							}
 						}
+
+						throw exception;
 					}
 				}
 				else if (siteId != null) {
@@ -1781,4 +1783,4 @@ public abstract class BaseDocumentShortcutResourceImpl
 		LogFactoryUtil.getLog(BaseDocumentShortcutResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1024375720
+// LIFERAY-REST-BUILDER-HASH:-980584322

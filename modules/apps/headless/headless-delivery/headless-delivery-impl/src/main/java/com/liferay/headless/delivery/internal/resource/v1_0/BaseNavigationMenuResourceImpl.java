@@ -1148,6 +1148,8 @@ public abstract class BaseNavigationMenuResourceImpl
 								return navigationMenu;
 							}
 						}
+
+						throw exception;
 					}
 				}
 				else if (siteId != null) {
@@ -2026,4 +2028,4 @@ public abstract class BaseNavigationMenuResourceImpl
 		LogFactoryUtil.getLog(BaseNavigationMenuResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1504147039
+// LIFERAY-REST-BUILDER-HASH:-1988575867

@@ -1356,6 +1356,8 @@ public abstract class BaseRoleResourceImpl
 
 						return role;
 					}
+
+					throw exception;
 				}
 			}
 			else if (role.getExternalReferenceCode() != null) {
@@ -2053,4 +2055,4 @@ public abstract class BaseRoleResourceImpl
 		LogFactoryUtil.getLog(BaseRoleResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1125346432
+// LIFERAY-REST-BUILDER-HASH:-1890581801

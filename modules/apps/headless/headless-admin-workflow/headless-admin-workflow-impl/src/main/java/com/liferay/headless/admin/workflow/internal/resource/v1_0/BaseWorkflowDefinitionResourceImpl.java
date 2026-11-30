@@ -823,6 +823,8 @@ public abstract class BaseWorkflowDefinitionResourceImpl
 
 							return workflowDefinition;
 						}
+
+						throw exception;
 					}
 				}
 				else if (workflowDefinition.getExternalReferenceCode() !=
@@ -1536,4 +1538,4 @@ public abstract class BaseWorkflowDefinitionResourceImpl
 		LogFactoryUtil.getLog(BaseWorkflowDefinitionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1642474423
+// LIFERAY-REST-BUILDER-HASH:22931484

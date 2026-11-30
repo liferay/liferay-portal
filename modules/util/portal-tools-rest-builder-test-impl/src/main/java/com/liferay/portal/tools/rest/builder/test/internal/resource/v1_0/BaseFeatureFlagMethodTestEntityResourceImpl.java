@@ -891,6 +891,8 @@ public abstract class BaseFeatureFlagMethodTestEntityResourceImpl
 									return featureFlagMethodTestEntity;
 								}
 							}
+
+							throw exception;
 						}
 					}
 					else if (siteId != null) {
@@ -1663,4 +1665,4 @@ public abstract class BaseFeatureFlagMethodTestEntityResourceImpl
 			BaseFeatureFlagMethodTestEntityResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:2051309017
+// LIFERAY-REST-BUILDER-HASH:878670975

@@ -2334,6 +2334,8 @@ public abstract class BaseDocumentResourceImpl
 								return document;
 							}
 						}
+
+						throw exception;
 					}
 				}
 				else if (assetLibraryId != null) {
@@ -3331,4 +3333,4 @@ public abstract class BaseDocumentResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2130900625
+// LIFERAY-REST-BUILDER-HASH:1600954005

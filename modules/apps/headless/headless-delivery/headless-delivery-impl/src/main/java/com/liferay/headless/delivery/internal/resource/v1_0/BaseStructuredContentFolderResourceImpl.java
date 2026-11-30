@@ -2168,6 +2168,8 @@ public abstract class BaseStructuredContentFolderResourceImpl
 										return structuredContentFolder;
 									}
 								}
+
+								throw exception;
 							}
 						}
 						else if (assetLibraryId != null) {
@@ -3098,4 +3100,4 @@ public abstract class BaseStructuredContentFolderResourceImpl
 		LogFactoryUtil.getLog(BaseStructuredContentFolderResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1446341523
+// LIFERAY-REST-BUILDER-HASH:2107465657

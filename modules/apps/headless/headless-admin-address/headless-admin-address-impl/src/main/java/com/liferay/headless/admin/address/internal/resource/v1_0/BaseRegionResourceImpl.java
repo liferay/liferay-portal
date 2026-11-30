@@ -1010,6 +1010,8 @@ public abstract class BaseRegionResourceImpl
 
 							return region;
 						}
+
+						throw exception;
 					}
 				}
 				else if (region.getExternalReferenceCode() != null) {
@@ -1737,4 +1739,4 @@ public abstract class BaseRegionResourceImpl
 		LogFactoryUtil.getLog(BaseRegionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2129302681
+// LIFERAY-REST-BUILDER-HASH:1803434758

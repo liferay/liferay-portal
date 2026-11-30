@@ -1010,6 +1010,8 @@ public abstract class BaseOrderResourceImpl
 
 						return order;
 					}
+
+					throw exception;
 				}
 			}
 			else if (order.getExternalReferenceCode() != null) {
@@ -1704,4 +1706,4 @@ public abstract class BaseOrderResourceImpl
 		LogFactoryUtil.getLog(BaseOrderResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:407901904
+// LIFERAY-REST-BUILDER-HASH:265451513

@@ -756,6 +756,8 @@ public abstract class BaseWebUrlResourceImpl
 
 							return webUrl;
 						}
+
+						throw exception;
 					}
 				}
 				else if (webUrl.getExternalReferenceCode() != null) {
@@ -1474,4 +1476,4 @@ public abstract class BaseWebUrlResourceImpl
 		LogFactoryUtil.getLog(BaseWebUrlResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:2096118235
+// LIFERAY-REST-BUILDER-HASH:841748118

@@ -726,6 +726,8 @@ public abstract class BaseTermResourceImpl
 
 						return term;
 					}
+
+					throw exception;
 				}
 			}
 			else if (term.getExternalReferenceCode() != null) {
@@ -1418,4 +1420,4 @@ public abstract class BaseTermResourceImpl
 		LogFactoryUtil.getLog(BaseTermResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1825993753
+// LIFERAY-REST-BUILDER-HASH:898049366

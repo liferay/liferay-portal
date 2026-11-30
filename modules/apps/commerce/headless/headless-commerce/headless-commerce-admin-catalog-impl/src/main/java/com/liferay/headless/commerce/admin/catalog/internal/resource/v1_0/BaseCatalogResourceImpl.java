@@ -1061,6 +1061,8 @@ public abstract class BaseCatalogResourceImpl
 
 							return catalog;
 						}
+
+						throw exception;
 					}
 				}
 				else if (catalog.getExternalReferenceCode() != null) {
@@ -1928,4 +1930,4 @@ public abstract class BaseCatalogResourceImpl
 		LogFactoryUtil.getLog(BaseCatalogResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1148467355
+// LIFERAY-REST-BUILDER-HASH:-966164026

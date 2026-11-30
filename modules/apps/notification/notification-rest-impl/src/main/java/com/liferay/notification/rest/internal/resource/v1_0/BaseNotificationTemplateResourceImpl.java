@@ -869,6 +869,8 @@ public abstract class BaseNotificationTemplateResourceImpl
 
 							return notificationTemplate;
 						}
+
+						throw exception;
 					}
 				}
 				else if (notificationTemplate.getExternalReferenceCode() !=
@@ -1591,4 +1593,4 @@ public abstract class BaseNotificationTemplateResourceImpl
 		LogFactoryUtil.getLog(BaseNotificationTemplateResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:739757238
+// LIFERAY-REST-BUILDER-HASH:348513457

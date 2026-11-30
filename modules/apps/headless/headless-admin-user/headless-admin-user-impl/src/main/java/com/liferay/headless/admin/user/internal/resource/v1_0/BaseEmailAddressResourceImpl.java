@@ -769,6 +769,8 @@ public abstract class BaseEmailAddressResourceImpl
 
 							return emailAddress;
 						}
+
+						throw exception;
 					}
 				}
 				else if (emailAddress.getExternalReferenceCode() != null) {
@@ -1494,4 +1496,4 @@ public abstract class BaseEmailAddressResourceImpl
 		LogFactoryUtil.getLog(BaseEmailAddressResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:877567031
+// LIFERAY-REST-BUILDER-HASH:998655230

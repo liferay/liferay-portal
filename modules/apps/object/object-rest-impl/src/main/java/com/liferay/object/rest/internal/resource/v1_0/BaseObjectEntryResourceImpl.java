@@ -2842,6 +2842,8 @@ public abstract class BaseObjectEntryResourceImpl
 
 							return objectEntry;
 						}
+
+						throw exception;
 					}
 				}
 				else if (objectEntry.getExternalReferenceCode() != null) {
@@ -3737,4 +3739,4 @@ public abstract class BaseObjectEntryResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-863618370
+// LIFERAY-REST-BUILDER-HASH:806851429

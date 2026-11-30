@@ -1184,6 +1184,8 @@ public abstract class BaseChannelResourceImpl
 
 							return channel;
 						}
+
+						throw exception;
 					}
 				}
 				else if (channel.getExternalReferenceCode() != null) {
@@ -2056,4 +2058,4 @@ public abstract class BaseChannelResourceImpl
 		LogFactoryUtil.getLog(BaseChannelResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1632590674
+// LIFERAY-REST-BUILDER-HASH:1545221385

@@ -836,6 +836,8 @@ public abstract class BaseCartItemResourceImpl
 
 							return cartItem;
 						}
+
+						throw exception;
 					}
 				}
 				else if (cartItem.getExternalReferenceCode() != null) {
@@ -1542,4 +1544,4 @@ public abstract class BaseCartItemResourceImpl
 		LogFactoryUtil.getLog(BaseCartItemResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1910616005
+// LIFERAY-REST-BUILDER-HASH:481669344

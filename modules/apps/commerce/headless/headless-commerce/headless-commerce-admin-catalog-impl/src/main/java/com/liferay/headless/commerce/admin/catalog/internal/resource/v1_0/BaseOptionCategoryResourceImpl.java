@@ -713,6 +713,8 @@ public abstract class BaseOptionCategoryResourceImpl
 
 							return optionCategory;
 						}
+
+						throw exception;
 					}
 				}
 				else if (optionCategory.getExternalReferenceCode() != null) {
@@ -1419,4 +1421,4 @@ public abstract class BaseOptionCategoryResourceImpl
 		LogFactoryUtil.getLog(BaseOptionCategoryResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1704557525
+// LIFERAY-REST-BUILDER-HASH:-1512095590

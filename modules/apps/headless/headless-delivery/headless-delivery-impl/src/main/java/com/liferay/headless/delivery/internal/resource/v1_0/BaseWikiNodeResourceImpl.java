@@ -1139,6 +1139,8 @@ public abstract class BaseWikiNodeResourceImpl
 								return wikiNode;
 							}
 						}
+
+						throw exception;
 					}
 				}
 				else if (siteId != null) {
@@ -2014,4 +2016,4 @@ public abstract class BaseWikiNodeResourceImpl
 		LogFactoryUtil.getLog(BaseWikiNodeResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1661262949
+// LIFERAY-REST-BUILDER-HASH:-1450709695

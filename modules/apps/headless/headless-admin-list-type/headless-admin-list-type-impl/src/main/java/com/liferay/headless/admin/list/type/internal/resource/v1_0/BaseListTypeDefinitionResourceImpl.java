@@ -742,6 +742,8 @@ public abstract class BaseListTypeDefinitionResourceImpl
 
 							return listTypeDefinition;
 						}
+
+						throw exception;
 					}
 				}
 				else if (listTypeDefinition.getExternalReferenceCode() !=
@@ -1457,4 +1459,4 @@ public abstract class BaseListTypeDefinitionResourceImpl
 		LogFactoryUtil.getLog(BaseListTypeDefinitionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-179148897
+// LIFERAY-REST-BUILDER-HASH:1374682576

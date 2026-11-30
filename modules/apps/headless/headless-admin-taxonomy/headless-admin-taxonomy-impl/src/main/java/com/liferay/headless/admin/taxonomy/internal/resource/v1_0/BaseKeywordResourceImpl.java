@@ -1711,6 +1711,8 @@ public abstract class BaseKeywordResourceImpl
 								return keyword;
 							}
 						}
+
+						throw exception;
 					}
 				}
 				else if (assetLibraryId != null) {
@@ -2600,4 +2602,4 @@ public abstract class BaseKeywordResourceImpl
 		LogFactoryUtil.getLog(BaseKeywordResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1781719100
+// LIFERAY-REST-BUILDER-HASH:-435397282

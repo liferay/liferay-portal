@@ -942,6 +942,8 @@ public abstract class BaseShipmentResourceImpl
 
 							return shipment;
 						}
+
+						throw exception;
 					}
 				}
 				else if (shipment.getExternalReferenceCode() != null) {
@@ -1642,4 +1644,4 @@ public abstract class BaseShipmentResourceImpl
 		LogFactoryUtil.getLog(BaseShipmentResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-887142007
+// LIFERAY-REST-BUILDER-HASH:-1658579926

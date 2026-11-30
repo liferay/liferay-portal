@@ -1044,6 +1044,8 @@ public abstract class BaseSkuResourceImpl
 
 						return sku;
 					}
+
+					throw exception;
 				}
 			}
 			else if (sku.getExternalReferenceCode() != null) {
@@ -1736,4 +1738,4 @@ public abstract class BaseSkuResourceImpl
 		LogFactoryUtil.getLog(BaseSkuResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-287438147
+// LIFERAY-REST-BUILDER-HASH:1799587506

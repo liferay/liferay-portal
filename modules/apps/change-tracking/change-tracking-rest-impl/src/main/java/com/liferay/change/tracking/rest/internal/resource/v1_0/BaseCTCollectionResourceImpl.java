@@ -910,6 +910,8 @@ public abstract class BaseCTCollectionResourceImpl
 
 							return ctCollection;
 						}
+
+						throw exception;
 					}
 				}
 				else if (ctCollection.getExternalReferenceCode() != null) {
@@ -1619,4 +1621,4 @@ public abstract class BaseCTCollectionResourceImpl
 		LogFactoryUtil.getLog(BaseCTCollectionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:219497494
+// LIFERAY-REST-BUILDER-HASH:472847983
