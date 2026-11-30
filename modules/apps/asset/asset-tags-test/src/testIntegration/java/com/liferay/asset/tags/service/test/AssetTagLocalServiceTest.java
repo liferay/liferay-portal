@@ -305,39 +305,40 @@ public class AssetTagLocalServiceTest {
 		_assetTagLocalService.addAssetEntryAssetTag(
 			assetEntry2.getEntryId(), assetTag2);
 
-		long[] entryIds = {
+		long[] assetEntryIds = {
 			assetEntry1.getEntryId(), assetEntry2.getEntryId(),
 			assetEntry3.getEntryId(), RandomTestUtil.randomLong()
 		};
 
-		Map<Long, List<AssetTag>> entryTagsMap =
-			_assetTagLocalService.getEntryTagsMap(entryIds);
+		Map<Long, List<AssetTag>> assetEntryTagsMap =
+			_assetTagLocalService.getEntryTagsMap(assetEntryIds);
 
 		Assert.assertEquals(
 			SetUtil.fromArray(
 				new long[] {
 					assetEntry1.getEntryId(), assetEntry2.getEntryId()
 				}),
-			entryTagsMap.keySet());
+			assetEntryTagsMap.keySet());
 		Assert.assertEquals(
 			Arrays.asList(assetTag1, assetTag2, assetTag3),
-			entryTagsMap.get(assetEntry1.getEntryId()));
+			assetEntryTagsMap.get(assetEntry1.getEntryId()));
 		Assert.assertEquals(
 			Collections.singletonList(assetTag2),
-			entryTagsMap.get(assetEntry2.getEntryId()));
+			assetEntryTagsMap.get(assetEntry2.getEntryId()));
 
-		_assertEntryTagsMap(entryIds, entryTagsMap);
+		_assertEntryTagsMap(assetEntryIds, assetEntryTagsMap);
 
 		_assetTagLocalService.addAssetEntryAssetTag(
 			assetEntry3.getEntryId(), assetTag1);
 
-		entryTagsMap = _assetTagLocalService.getEntryTagsMap(entryIds);
+		assetEntryTagsMap = _assetTagLocalService.getEntryTagsMap(
+			assetEntryIds);
 
 		Assert.assertEquals(
 			Collections.singletonList(assetTag1),
-			entryTagsMap.get(assetEntry3.getEntryId()));
+			assetEntryTagsMap.get(assetEntry3.getEntryId()));
 
-		_assertEntryTagsMap(entryIds, entryTagsMap);
+		_assertEntryTagsMap(assetEntryIds, assetEntryTagsMap);
 
 		_ctCollection = _ctCollectionLocalService.addCTCollection(
 			null, TestPropsValues.getCompanyId(), TestPropsValues.getUserId(),
@@ -352,28 +353,30 @@ public class AssetTagLocalServiceTest {
 			_assetTagLocalService.addAssetEntryAssetTag(
 				assetEntry2.getEntryId(), assetTag3);
 
-			entryTagsMap = _assetTagLocalService.getEntryTagsMap(entryIds);
+			assetEntryTagsMap = _assetTagLocalService.getEntryTagsMap(
+				assetEntryIds);
 
 			Assert.assertEquals(
 				Arrays.asList(assetTag1, assetTag3),
-				entryTagsMap.get(assetEntry1.getEntryId()));
+				assetEntryTagsMap.get(assetEntry1.getEntryId()));
 			Assert.assertEquals(
 				Arrays.asList(assetTag2, assetTag3),
-				entryTagsMap.get(assetEntry2.getEntryId()));
+				assetEntryTagsMap.get(assetEntry2.getEntryId()));
 
-			_assertEntryTagsMap(entryIds, entryTagsMap);
+			_assertEntryTagsMap(assetEntryIds, assetEntryTagsMap);
 		}
 
-		entryTagsMap = _assetTagLocalService.getEntryTagsMap(entryIds);
+		assetEntryTagsMap = _assetTagLocalService.getEntryTagsMap(
+			assetEntryIds);
 
 		Assert.assertEquals(
 			Arrays.asList(assetTag1, assetTag2, assetTag3),
-			entryTagsMap.get(assetEntry1.getEntryId()));
+			assetEntryTagsMap.get(assetEntry1.getEntryId()));
 		Assert.assertEquals(
 			Collections.singletonList(assetTag2),
-			entryTagsMap.get(assetEntry2.getEntryId()));
+			assetEntryTagsMap.get(assetEntry2.getEntryId()));
 
-		_assertEntryTagsMap(entryIds, entryTagsMap);
+		_assertEntryTagsMap(assetEntryIds, assetEntryTagsMap);
 
 		Assert.assertEquals(
 			Collections.emptyMap(),
@@ -581,12 +584,13 @@ public class AssetTagLocalServiceTest {
 	}
 
 	private void _assertEntryTagsMap(
-		long[] entryIds, Map<Long, List<AssetTag>> entryTagsMap) {
+		long[] assetEntryIds, Map<Long, List<AssetTag>> assetEntryTagsMap) {
 
-		for (long entryId : entryIds) {
+		for (long assetEntryId : assetEntryIds) {
 			Assert.assertEquals(
-				_assetTagLocalService.getEntryTags(entryId),
-				entryTagsMap.getOrDefault(entryId, Collections.emptyList()));
+				_assetTagLocalService.getEntryTags(assetEntryId),
+				assetEntryTagsMap.getOrDefault(
+					assetEntryId, Collections.emptyList()));
 		}
 	}
 

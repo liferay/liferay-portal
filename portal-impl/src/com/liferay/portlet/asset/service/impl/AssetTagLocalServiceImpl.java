@@ -310,39 +310,41 @@ public class AssetTagLocalServiceImpl extends AssetTagLocalServiceBaseImpl {
 	 */
 	@Override
 	public Map<Long, List<AssetTag>> getEntryTagsMap(long[] entryIds) {
-		Map<Long, List<AssetTag>> entryTagsMap = new HashMap<>();
+		Map<Long, List<AssetTag>> assetEntryTagsMap = new HashMap<>();
 
 		TableMapper<AssetEntry, AssetTag> tableMapper =
 			TableMapperFactory.getTableMapper(
 				"AssetEntries_AssetTags", "companyId", "entryId", "tagId",
 				assetEntryPersistence, assetTagPersistence);
 
-		Map<Long, long[]> tagIdsMap = tableMapper.getRightPrimaryKeys(entryIds);
+		Map<Long, long[]> assetEntryTagIdsMap =
+			tableMapper.getRightPrimaryKeys(entryIds);
 
-		Set<Serializable> tagIds = new HashSet<>();
+		Set<Serializable> assetTagIds = new HashSet<>();
 
-		for (long[] entryTagIds : tagIdsMap.values()) {
-			for (long tagId : entryTagIds) {
-				tagIds.add(tagId);
+		for (long[] assetEntryTagIds : assetEntryTagIdsMap.values()) {
+			for (long assetTagId : assetEntryTagIds) {
+				assetTagIds.add(assetTagId);
 			}
 		}
 
-		Map<Serializable, AssetTag> tagsMap =
-			assetTagPersistence.fetchByPrimaryKeys(tagIds);
+		Map<Serializable, AssetTag> assetTagsMap =
+			assetTagPersistence.fetchByPrimaryKeys(assetTagIds);
 
-		for (Map.Entry<Long, long[]> entry : tagIdsMap.entrySet()) {
-			long[] entryTagIds = entry.getValue();
+		for (Map.Entry<Long, long[]> entry : assetEntryTagIdsMap.entrySet()) {
+			long[] assetEntryTagIds = entry.getValue();
 
-			if (entryTagIds.length == 0) {
+			if (assetEntryTagIds.length == 0) {
 				continue;
 			}
 
-			entryTagsMap.put(
+			assetEntryTagsMap.put(
 				entry.getKey(),
-				TransformUtil.transformToList(entryTagIds, tagsMap::get));
+				TransformUtil.transformToList(
+					assetEntryTagIds, assetTagsMap::get));
 		}
 
-		return entryTagsMap;
+		return assetEntryTagsMap;
 	}
 
 	/**
