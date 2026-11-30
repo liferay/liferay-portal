@@ -60,8 +60,6 @@ import com.liferay.segments.service.SegmentsExperienceLocalService;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.io.InputStream;
-
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -290,20 +288,6 @@ public class LayoutContentVersionLocalServiceImpl
 		return layoutContentVersionPersistence.update(layoutContentVersion);
 	}
 
-	private static String _read(String name) {
-		try (InputStream inputStream =
-				LayoutContentVersionLocalServiceImpl.class.getResourceAsStream(
-					"dependencies/" + name)) {
-
-			return StringUtil.read(inputStream);
-		}
-		catch (Exception exception) {
-			_log.error("Unable to read template " + name, exception);
-		}
-
-		return StringPool.BLANK;
-	}
-
 	private String _addCommonStylesCSS(String css, String html) {
 		if (Validator.isNull(css)) {
 			return html;
@@ -370,7 +354,7 @@ public class LayoutContentVersionLocalServiceImpl
 		for (Locale locale :
 				_language.getAvailableLocales(layout.getGroupId())) {
 
-			String html = null;
+			String html = StringPool.BLANK;
 			int status = LayoutContentVersionPreviewConstants.STATUS_COMPLETED;
 
 			try {
@@ -393,7 +377,6 @@ public class LayoutContentVersionLocalServiceImpl
 						exception);
 				}
 
-				html = _getPreviewErrorHTML(locale);
 				status = LayoutContentVersionPreviewConstants.STATUS_FAILED;
 			}
 
@@ -430,18 +413,6 @@ public class LayoutContentVersionLocalServiceImpl
 		}
 
 		return layoutContentVersion.getVersion() + 1;
-	}
-
-	private String _getPreviewErrorHTML(Locale locale) {
-		return StringUtil.replace(
-			_PREVIEW_ERROR_HTML, new String[] {"[$MESSAGE$]", "[$TITLE$]"},
-			new String[] {
-				_language.get(
-					locale,
-					"this-preview-is-not-available.-an-error-occurred-while-" +
-						"generating-the-preview-when-this-version-was-created"),
-				_language.get(locale, "error")
-			});
 	}
 
 	private void _initThemeDisplay(
@@ -547,14 +518,8 @@ public class LayoutContentVersionLocalServiceImpl
 		}
 	}
 
-	private static final String _PREVIEW_ERROR_HTML;
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		LayoutContentVersionLocalServiceImpl.class);
-
-	static {
-		_PREVIEW_ERROR_HTML = _read("preview_error.html");
-	}
 
 	@Reference
 	private Language _language;
