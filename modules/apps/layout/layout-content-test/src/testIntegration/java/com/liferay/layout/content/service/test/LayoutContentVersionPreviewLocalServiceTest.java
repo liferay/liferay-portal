@@ -6,6 +6,7 @@
 package com.liferay.layout.content.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.layout.content.constants.LayoutContentVersionPreviewConstants;
 import com.liferay.layout.content.exception.DuplicateLayoutContentVersionPreviewException;
 import com.liferay.layout.content.model.LayoutContentVersion;
 import com.liferay.layout.content.model.LayoutContentVersionPreview;
@@ -82,7 +83,8 @@ public class LayoutContentVersionPreviewLocalServiceTest {
 				addLayoutContentVersionPreview(
 					user.getUserId(),
 					_layoutContentVersion.getLayoutContentVersionId(), html,
-					languageId, segmentsExperienceERC);
+					languageId, segmentsExperienceERC,
+					LayoutContentVersionPreviewConstants.STATUS_COMPLETED);
 
 		Assert.assertEquals(
 			_layoutContentVersion.getGroupId(),
@@ -113,7 +115,9 @@ public class LayoutContentVersionPreviewLocalServiceTest {
 							TestPropsValues.getUserId(),
 							_layoutContentVersion.getLayoutContentVersionId(),
 							RandomTestUtil.randomString(), languageId,
-							segmentsExperienceERC));
+							segmentsExperienceERC,
+							LayoutContentVersionPreviewConstants.
+								STATUS_COMPLETED));
 
 		Assert.assertEquals(
 			StringBundler.concat(
@@ -169,7 +173,8 @@ public class LayoutContentVersionPreviewLocalServiceTest {
 		_layoutContentVersionPreviewLocalService.addLayoutContentVersionPreview(
 			TestPropsValues.getUserId(),
 			_layoutContentVersion.getLayoutContentVersionId(), html, languageId,
-			segmentsExperienceERC);
+			segmentsExperienceERC,
+			LayoutContentVersionPreviewConstants.STATUS_COMPLETED);
 
 		LayoutContentVersionPreview layoutContentVersionPreview =
 			_layoutContentVersionPreviewLocalService.
@@ -252,7 +257,8 @@ public class LayoutContentVersionPreviewLocalServiceTest {
 					TestPropsValues.getUserId(),
 					_layoutContentVersion.getLayoutContentVersionId(),
 					RandomTestUtil.randomString(),
-					RandomTestUtil.randomString(), segmentsExperienceERC);
+					RandomTestUtil.randomString(), segmentsExperienceERC,
+					LayoutContentVersionPreviewConstants.STATUS_COMPLETED);
 		}
 	}
 
@@ -266,7 +272,8 @@ public class LayoutContentVersionPreviewLocalServiceTest {
 					TestPropsValues.getUserId(),
 					_layoutContentVersion.getLayoutContentVersionId(),
 					RandomTestUtil.randomString(), languageId,
-					segmentsExperienceERC);
+					segmentsExperienceERC,
+					LayoutContentVersionPreviewConstants.STATUS_COMPLETED);
 		}
 	}
 

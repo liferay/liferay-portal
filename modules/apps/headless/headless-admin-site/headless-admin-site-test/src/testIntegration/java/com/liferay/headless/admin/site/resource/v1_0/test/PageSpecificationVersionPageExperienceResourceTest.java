@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.headless.admin.site.client.dto.v1_0.PageSpecificationVersionPageExperience;
 import com.liferay.headless.admin.site.dto.v1_0.ContentPageSpecification;
 import com.liferay.headless.admin.site.dto.v1_0.PageExperience;
+import com.liferay.layout.content.constants.LayoutContentVersionPreviewConstants;
 import com.liferay.layout.content.model.LayoutContentVersion;
 import com.liferay.layout.content.provider.LayoutContentVersionDataProvider;
 import com.liferay.layout.content.service.LayoutContentVersionLocalService;
@@ -170,7 +171,8 @@ public class PageSpecificationVersionPageExperienceResourceTest
 				addLayoutContentVersionPreview(
 					TestPropsValues.getUserId(), layoutContentVersionId,
 					RandomTestUtil.randomString(),
-					LocaleUtil.toLanguageId(locale), segmentsExperienceERC);
+					LocaleUtil.toLanguageId(locale), segmentsExperienceERC,
+					LayoutContentVersionPreviewConstants.STATUS_COMPLETED);
 		}
 
 		Map<String, List<String>> segmentsExperienceERCsLanguageIds =
