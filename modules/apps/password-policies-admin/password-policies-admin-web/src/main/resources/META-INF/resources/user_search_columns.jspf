@@ -26,17 +26,16 @@
 
 			<%
 			PasswordPolicy curPasswordPolicy = PasswordPolicyLocalServiceUtil.getPasswordPolicy(passwordPolicyRel.getPasswordPolicyId());
+
+			String helpMessage = HtmlUtil.stripHtml(LanguageUtil.format(request, "this-user-is-already-assigned-to-password-policy-x", new Object[] {StringPool.BLANK, curPasswordPolicy.getName()}, false));
 			%>
 
-			<portlet:renderURL var="assignMembersURL">
-				<portlet:param name="mvcPath" value="/edit_password_policy_assignments.jsp" />
-				<portlet:param name="tabs1" value="<%= tabs1 %>" />
-				<portlet:param name="tabs2" value="users" />
-				<portlet:param name="redirect" value="<%= currentURL %>" />
-				<portlet:param name="passwordPolicyId" value="<%= String.valueOf(curPasswordPolicy.getPasswordPolicyId()) %>" />
-			</portlet:renderURL>
-
-			<liferay-ui:icon-help message='<%= LanguageUtil.format(request, "this-user-is-already-assigned-to-password-policy-x", new Object[] {assignMembersURL, curPasswordPolicy.getName()}, false) %>' />
+			<clay:icon
+				aria-label="<%= helpMessage %>"
+				cssClass="lfr-portal-tooltip ml-1"
+				symbol="question-circle-full"
+				title="<%= helpMessage %>"
+			/>
 		</c:if>
 	</liferay-util:buffer>
 

@@ -8,7 +8,6 @@
 <%@ include file="/init.jsp" %>
 
 <%
-String tabs1 = ParamUtil.getString(request, "tabs1");
 String tabs2 = ParamUtil.getString(request, "tabs2", "users");
 
 long passwordPolicyId = ParamUtil.getLong(request, "passwordPolicyId");
