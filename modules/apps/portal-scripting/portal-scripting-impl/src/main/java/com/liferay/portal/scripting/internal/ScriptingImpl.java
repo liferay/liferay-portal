@@ -5,7 +5,6 @@
 
 package com.liferay.portal.scripting.internal;
 
-import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.io.unsync.UnsyncStringReader;
@@ -109,11 +108,7 @@ public class ScriptingImpl implements Scripting {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, ScriptingExecutor.class, null,
-			ServiceReferenceMapperFactory.create(
-				bundleContext,
-				(scriptingExecutor, emitter) -> emitter.emit(
-					scriptingExecutor.getLanguage())));
+			bundleContext, ScriptingExecutor.class, "scripting.language");
 	}
 
 	@Deactivate
