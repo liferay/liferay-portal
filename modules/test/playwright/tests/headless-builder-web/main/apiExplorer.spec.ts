@@ -49,7 +49,7 @@ const singleElementIdEndpointData = {
 };
 
 test(
-	'can see filter and sort parameters for collection endpoints',
+	'Can see company and site scoped collection endpoints with filter and sort parameters',
 	{tag: '@LPD-109945'},
 	async ({apiExplorerPage, apiHelpers}) => {
 		const collectionEndpointApplication =
@@ -101,7 +101,7 @@ test(
 	}
 );
 
-test('can see get endpoint path with erc parameter', async ({
+test('Can see get endpoint path with erc parameter', async ({
 	apiExplorerPage,
 	apiHelpers,
 }) => {
@@ -145,7 +145,7 @@ test('can see get endpoint path with erc parameter', async ({
 });
 
 test(
-	'can see get endpoint path with id parameter',
+	'Can see get endpoint path with id parameter after adding a schema to a published application',
 	{tag: '@LPD-109945'},
 	async ({apiExplorerPage, apiHelpers, page}) => {
 		const application = await apiHelpers.objectEntry.postObjectEntry(
@@ -217,7 +217,7 @@ test(
 	}
 );
 
-test('cannot see filter and sort parameters for singleElement endpoints', async ({
+test('Cannot see filter and sort parameters for singleElement endpoints', async ({
 	apiExplorerPage,
 	apiHelpers,
 }) => {

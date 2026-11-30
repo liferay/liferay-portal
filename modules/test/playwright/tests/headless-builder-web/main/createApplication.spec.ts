@@ -17,7 +17,7 @@ const test = mergeTests(
 );
 
 test(
-	'cannot create an API application with an existing base URL or title',
+	'Can validate the creation form, reject an existing base URL or title and create an API application',
 	{tag: ['@LPD-106934', '@LPD-109945']},
 	async ({apiHelpers, headlessBuilderPage, page}) => {
 		const application = await apiHelpers.objectEntry.postObjectEntry(

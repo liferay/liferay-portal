@@ -20,7 +20,7 @@ const test = mergeTests(
 );
 
 test(
-	'can list API applications, sort them and filter them by status',
+	'Can list API applications and sort, search and filter them',
 	{tag: ['@LPD-106934', '@LPD-109945']},
 	async ({apiHelpers, headlessBuilderPage, page}) => {
 		const applications = [];
@@ -242,7 +242,7 @@ test(
 );
 
 test(
-	'can delete an API application',
+	'Can delete an API application',
 	{tag: '@LPD-109945'},
 	async ({apiHelpers, headlessBuilderPage, page}) => {
 		const application = await apiHelpers.objectEntry.postObjectEntry(

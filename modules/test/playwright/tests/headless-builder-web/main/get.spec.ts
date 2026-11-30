@@ -42,7 +42,7 @@ const applicationData = {
 	title: 'Basic application',
 };
 
-test('can associate and disassociate schema', async ({
+test('Can associate, change and disassociate the schema of an endpoint', async ({
 	apiHelpers,
 	applicationPage,
 	headlessBuilderPage,
@@ -125,7 +125,7 @@ test('can associate and disassociate schema', async ({
 });
 
 test(
-	'can see available path parameter properties of a singleElement endpoint',
+	'Can see available path parameter properties of a singleElement endpoint',
 	{tag: '@LPD-109945'},
 	async ({apiHelpers, applicationPage, headlessBuilderPage, page}) => {
 		const objectDefinition =
@@ -178,7 +178,7 @@ test(
 	}
 );
 
-test('can see path parameter property with map details', async ({
+test('Can see path parameter property with map details', async ({
 	apiHelpers,
 	applicationPage,
 	headlessBuilderPage,
@@ -236,7 +236,7 @@ test('can see path parameter property with map details', async ({
 	).toBeVisible();
 });
 
-test('can see schema unique fields as path parameter properties', async ({
+test('Can see schema unique fields as path parameter properties', async ({
 	apiHelpers,
 	applicationPage,
 	headlessBuilderPage,
@@ -280,7 +280,7 @@ test('can see schema unique fields as path parameter properties', async ({
 });
 
 test(
-	'can list site scoped endpoint',
+	'Can create, list and open a site scoped endpoint',
 	{tag: '@LPD-109945'},
 	async ({apiHelpers, applicationPage, headlessBuilderPage, page}) => {
 		const objectDefinitionAPIClient =
@@ -396,7 +396,7 @@ test(
 );
 
 test(
-	'can create an endpoint with a valid path',
+	'Can validate, cancel and create an endpoint in the creation modal',
 	{tag: ['@LPD-106934', '@LPD-109945']},
 	async ({apiHelpers, applicationPage, headlessBuilderPage, page}) => {
 		const application = await apiHelpers.objectEntry.postObjectEntry(
@@ -525,7 +525,7 @@ test(
 );
 
 test(
-	'can update the path and description of an endpoint',
+	'Can update the path and description of an endpoint',
 	{tag: '@LPD-109945'},
 	async ({apiHelpers, applicationPage, headlessBuilderPage, page}) => {
 		const description = getRandomString();
@@ -605,7 +605,7 @@ test(
 );
 
 test(
-	'can save a filter and a sort in the endpoint configuration',
+	'Can save a filter and a sort and reset the sort in the endpoint configuration',
 	{tag: ['@LPD-109889', '@LPD-109945']},
 	async ({apiHelpers, applicationPage, headlessBuilderPage, page}) => {
 		const endpointExternalReferenceCode = getRandomString();

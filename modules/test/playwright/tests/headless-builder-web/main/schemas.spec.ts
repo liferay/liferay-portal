@@ -293,7 +293,7 @@ testFeatureFlagsDisabled(
 );
 
 testFeatureFlagsDisabled(
-	'Can see allowed object definitions on schema creation',
+	'Can see the creation fields and allowed object definitions on schema creation',
 	{tag: ['@LPD-109945']},
 	async ({apiHelpers, applicationPage, headlessBuilderPage}) => {
 		const objectDefinitionAPIClient =
@@ -554,7 +554,7 @@ testFeatureFlagsDisabled(
 );
 
 testFeatureFlagsEnabled(
-	'Check related objects enablement with feature flag',
+	'Check related objects enablement and property management with feature flag',
 	{tag: ['@LPD-109945']},
 	async ({apiHelpers, applicationPage, headlessBuilderPage, schemaPage}) => {
 		const objectDefinitionAPIClient =

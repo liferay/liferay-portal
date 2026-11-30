@@ -72,7 +72,7 @@ const studentSubjectsApplicationData = {
 	title: 'Student-Subject manager',
 };
 
-test('can create post endpoint and can not disassociate request api schema', async ({
+test('Can create post endpoint and can not disassociate request api schema', async ({
 	apiHelpers,
 	applicationPage,
 	headlessBuilderPage,
@@ -106,7 +106,7 @@ test('can create post endpoint and can not disassociate request api schema', asy
 	).toBeVisible();
 });
 
-test('can create post endpoint and can not edit http method', async ({
+test('Can create post endpoint and can not edit http method', async ({
 	apiHelpers,
 	applicationPage,
 	headlessBuilderPage,
@@ -132,7 +132,7 @@ test('can create post endpoint and can not edit http method', async ({
 	await expect(isDisabled).toBeTruthy();
 });
 
-test('can create post endpoint with different request and response schema', async ({
+test('Can create post endpoint with different request and response schema', async ({
 	apiExplorerPage,
 	apiHelpers,
 	applicationPage,
@@ -325,7 +325,7 @@ test('can create post endpoint with different request and response schema', asyn
 	await expect(apiExplorerPage.getEndpointLocator('/student')).toBeVisible();
 });
 
-test('can create post method endpoint with company scope', async ({
+test('Can create post method endpoint with company scope', async ({
 	apiExplorerPage,
 	apiHelpers,
 	applicationPage,

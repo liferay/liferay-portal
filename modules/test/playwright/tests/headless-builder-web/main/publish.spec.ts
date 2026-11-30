@@ -49,7 +49,7 @@ test.describe('Headless Builder - API Application', () => {
 	});
 
 	test(
-		'Can get updated title in response after publish',
+		'Can save and publish the edited title of an API application',
 		{tag: '@LPD-109945'},
 		async ({
 			apiHelpers,
@@ -114,7 +114,7 @@ test.describe('Headless Builder - API Application', () => {
 	);
 
 	test(
-		'Can see cancel and publish buttons enabled after publish application',
+		'Can see the available buttons, cancel and republish an API application with a new title',
 		{tag: '@LPD-109945'},
 		async ({
 			applicationPage,
