@@ -7,6 +7,7 @@ package com.liferay.exportimport.internal.data.handler;
 
 import com.liferay.batch.engine.constants.BatchEngineImportTaskConstants;
 import com.liferay.batch.engine.constants.CreateStrategy;
+import com.liferay.batch.engine.constants.DeleteStrategy;
 import com.liferay.changeset.model.ChangesetEntry;
 import com.liferay.changeset.service.ChangesetEntryLocalService;
 import com.liferay.exportimport.kernel.lar.ExportImportDateUtil;
@@ -62,6 +63,9 @@ public class BatchEnginePortletDataHandlerUtil {
 		Map<String, Serializable> deleteParameters =
 			HashMapBuilder.<String, Serializable>putAll(
 				exportImportDescriptor.getParameters(portletDataContext)
+			).put(
+				"deleteStrategy",
+				DeleteStrategy.DELETE_IF_EXISTS.getDBOperation()
 			).build();
 
 		Group group = groupLocalService.fetchGroup(
