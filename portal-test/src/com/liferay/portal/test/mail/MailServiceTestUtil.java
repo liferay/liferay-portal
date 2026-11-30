@@ -245,7 +245,30 @@ public class MailServiceTestUtil {
 		}
 	}
 
-	private static AutoCloseable _getSendBlacklistAutoClosable() throws Exception {
+	private static int _getFreePort() throws Exception {
+		try (ServerSocketChannel serverSocketChannel =
+				SocketUtil.createServerSocketChannel(
+					InetAddress.getLocalHost(), _START_PORT,
+					new SocketUtil.ServerSocketConfigurator() {
+
+						@Override
+						public void configure(ServerSocket serverSocket)
+							throws SocketException {
+
+							serverSocket.setReuseAddress(true);
+						}
+
+					})) {
+
+			ServerSocket serverSocket = serverSocketChannel.socket();
+
+			return serverSocket.getLocalPort();
+		}
+	}
+
+	private static AutoCloseable _getSendBlacklistAutoClosable()
+		throws Exception {
+
 		BundleContext bundleContext = SystemBundleUtil.getBundleContext();
 
 		ServiceReference<?>[] serviceReferences =
@@ -282,27 +305,6 @@ public class MailServiceTestUtil {
 
 			bundleContext.ungetService(serviceReference);
 		};
-	}
-
-	private static int _getFreePort() throws Exception {
-		try (ServerSocketChannel serverSocketChannel =
-				SocketUtil.createServerSocketChannel(
-					InetAddress.getLocalHost(), _START_PORT,
-					new SocketUtil.ServerSocketConfigurator() {
-
-						@Override
-						public void configure(ServerSocket serverSocket)
-							throws SocketException {
-
-							serverSocket.setReuseAddress(true);
-						}
-
-					})) {
-
-			ServerSocket serverSocket = serverSocketChannel.socket();
-
-			return serverSocket.getLocalPort();
-		}
 	}
 
 	private static List<MailMessage> _wrapMailMessages(
