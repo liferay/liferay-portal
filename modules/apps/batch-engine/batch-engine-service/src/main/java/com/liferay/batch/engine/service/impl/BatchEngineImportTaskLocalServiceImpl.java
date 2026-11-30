@@ -10,6 +10,7 @@ import com.liferay.batch.engine.BatchEngineTaskItemDelegate;
 import com.liferay.batch.engine.BatchEngineTaskItemDelegateRegistry;
 import com.liferay.batch.engine.BatchEngineTaskItemDelegateRegistry.BatchEngineTaskItemDelegateSafeCloseable;
 import com.liferay.batch.engine.ItemClassRegistry;
+import com.liferay.batch.engine.constants.DeleteStrategy;
 import com.liferay.batch.engine.exception.BatchEngineImportTaskParametersException;
 import com.liferay.batch.engine.internal.sanitizer.BatchEngineTaskContentSanitizer;
 import com.liferay.batch.engine.internal.util.PasswordFieldUtil;
@@ -103,6 +104,8 @@ public class BatchEngineImportTaskLocalServiceImpl
 		throws PortalException {
 
 		if ((parameters != null) && !parameters.isEmpty()) {
+			_validateDeleteStrategy(
+				(String)parameters.getOrDefault("deleteStrategy", null));
 			_validateDelimiter(
 				(String)parameters.getOrDefault("delimiter", null));
 			_validateEnclosingCharacter(
@@ -313,6 +316,23 @@ public class BatchEngineImportTaskLocalServiceImpl
 		}
 
 		return _updateBatchEngineImportTask(batchEngineImportTask, blob);
+	}
+
+	private void _validateDeleteStrategy(String deleteStrategyString)
+		throws BatchEngineImportTaskParametersException {
+
+		if (Validator.isNull(deleteStrategyString)) {
+			return;
+		}
+
+		for (DeleteStrategy deleteStrategy : DeleteStrategy.values()) {
+			if (deleteStrategyString.equals(deleteStrategy.getDBOperation())) {
+				return;
+			}
+		}
+
+		throw new BatchEngineImportTaskParametersException(
+			"Illegal delete strategy " + deleteStrategyString);
 	}
 
 	private void _validateDelimiter(String delimiter)
