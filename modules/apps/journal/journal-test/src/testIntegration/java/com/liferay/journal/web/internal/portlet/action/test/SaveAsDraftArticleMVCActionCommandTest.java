@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletActionResponse;
@@ -140,6 +141,8 @@ public class SaveAsDraftArticleMVCActionCommandTest {
 
 		Assert.assertTrue(
 			previewURL.contains(String.valueOf(journalArticle.getVersion())));
+
+		_assertHideDefaultSuccessMessage(mockLiferayPortletActionRequest);
 	}
 
 	@Test
@@ -174,6 +177,18 @@ public class SaveAsDraftArticleMVCActionCommandTest {
 			1,
 			JournalArticleLocalServiceUtil.getArticlesCount(
 				_group.getGroupId(), journalArticle.getArticleId()));
+
+		_assertHideDefaultSuccessMessage(mockLiferayPortletActionRequest);
+	}
+
+	private void _assertHideDefaultSuccessMessage(
+		MockLiferayPortletActionRequest mockLiferayPortletActionRequest) {
+
+		Assert.assertNotNull(
+			SessionMessages.get(
+				mockLiferayPortletActionRequest,
+				_portal.getPortletId(mockLiferayPortletActionRequest) +
+					SessionMessages.KEY_SUFFIX_HIDE_DEFAULT_SUCCESS_MESSAGE));
 	}
 
 	private MockMultipartHttpServletRequest
