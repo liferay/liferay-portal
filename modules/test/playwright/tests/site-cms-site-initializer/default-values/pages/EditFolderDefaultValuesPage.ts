@@ -9,6 +9,7 @@ import {AssetsPage} from '../../main/pages/AssetsPage';
 import {FolderPage} from '../../main/pages/FolderPage';
 
 export class EditFolderDefaultValuesPage {
+	readonly applyModal: Locator;
 	readonly assetsPage: AssetsPage;
 	readonly backButton: Locator;
 	readonly contentDescriptionEditor: Locator;
@@ -24,6 +25,7 @@ export class EditFolderDefaultValuesPage {
 	readonly verticalNav: Locator;
 
 	constructor(page: Page) {
+		this.applyModal = page.getByRole('dialog');
 		this.assetsPage = new AssetsPage(page);
 		this.backButton = page.getByRole('button', {exact: true, name: 'Back'});
 		this.contentDescriptionEditor = page.getByRole('textbox', {
@@ -54,6 +56,30 @@ export class EditFolderDefaultValuesPage {
 
 	editFolderHeading(folderTitle: string) {
 		return this.page.getByRole('heading', {name: `Edit ${folderTitle}`});
+	}
+
+	async applyToItems({overrideAll}: {overrideAll: boolean}) {
+		await expect(async () => {
+			await this.page
+				.getByRole('button', {exact: true, name: 'More Options'})
+				.click({timeout: 2000});
+
+			await this.page
+				.getByRole('menuitem', {name: 'Save and Apply to Items'})
+				.click({timeout: 2000});
+
+			await this.applyModal.waitFor({timeout: 2000});
+		}).toPass({timeout: 10000});
+
+		if (overrideAll) {
+			await this.applyModal
+				.getByLabel('All Values, Including Overridden Ones')
+				.check();
+		}
+
+		await this.applyModal
+			.getByRole('button', {exact: true, name: 'Apply'})
+			.click();
 	}
 
 	async goto(

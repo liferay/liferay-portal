@@ -15,6 +15,8 @@ import {waitForAlert} from '../../../utils/waitForAlert';
 import {structureBuilderPagesTest} from '../structure-builder/fixtures/structureBuilderPagesTest';
 import {editFolderDefaultValuesPagesTest} from './fixtures/editFolderDefaultValuesPagesTest';
 
+const BASIC_WEB_CONTENT_APPLICATION_NAME = 'cms/basic-web-contents';
+
 const SPANISH = {label: 'es-ES', name: 'español (España)'};
 
 const test = mergeTests(
@@ -54,6 +56,79 @@ async function addFolder({
 
 	return folder;
 }
+
+test(
+	'Apply the default values of a folder to the entries inside',
+	{tag: '@LPD-117082'},
+	async ({apiHelpers, editFolderDefaultValuesPage, page}) => {
+		const folder = await addFolder({
+			apiHelpers,
+			defaultValues: [
+				{name: 'title', type: 'Text', value: {en_US: 'Default title'}},
+			],
+		});
+
+		const objectEntries = await Promise.all(
+			['Default title', 'Custom title'].map((title) =>
+				apiHelpers.objectEntry.postObjectEntry(
+					{
+						objectEntryFolderExternalReferenceCode:
+							folder.externalReferenceCode,
+						title,
+					},
+					BASIC_WEB_CONTENT_APPLICATION_NAME,
+					'Default'
+				)
+			)
+		);
+
+		const {titleInput} = editFolderDefaultValuesPage;
+
+		for (const {overrideAll, title, titles} of [
+			{
+				overrideAll: false,
+				title: 'New title',
+				titles: ['New title', 'Custom title'],
+			},
+			{
+				overrideAll: true,
+				title: 'Newest title',
+				titles: ['Newest title', 'Newest title'],
+			},
+		]) {
+			await test.step(`Apply ${title} to ${overrideAll ? 'all the values' : 'the matching values'}`, async () => {
+				await editFolderDefaultValuesPage.goto(folder.title);
+
+				await editFolderDefaultValuesPage.gotoDefaultValues();
+
+				await titleInput.fill(title);
+
+				await editFolderDefaultValuesPage.applyToItems({overrideAll});
+
+				await waitForAlert(
+					page,
+					`Success:${folder.title} was updated successfully.`
+				);
+
+				await expect(async () => {
+					const objectEntryTitles = await Promise.all(
+						objectEntries.map(async ({id}) => {
+							const {title: objectEntryTitle} =
+								await apiHelpers.objectEntry.getObjectEntryById(
+									BASIC_WEB_CONTENT_APPLICATION_NAME,
+									String(id)
+								);
+
+							return objectEntryTitle;
+						})
+					);
+
+					expect(objectEntryTitles).toEqual(titles);
+				}).toPass({timeout: 60000});
+			});
+		}
+	}
+);
 
 test(
 	'Apply the default values of the folders to new entries',
