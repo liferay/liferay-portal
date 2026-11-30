@@ -123,7 +123,7 @@ public class FlagsEntryServiceTest {
 			Assert.assertArrayEquals(
 				new String[] {ActionKeys.VIEW}, mustHavePermission.actionId);
 			Assert.assertEquals(
-				layout.getLayoutId(), mustHavePermission.resourceId);
+				layout.getPlid(), mustHavePermission.resourceId);
 			Assert.assertEquals(
 				Layout.class.getName(), mustHavePermission.resourceName);
 		}
