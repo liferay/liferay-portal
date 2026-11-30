@@ -84,6 +84,12 @@ public class PortalCurrentSessionContextTest {
 
 					};
 
+				TransactionStatus transactionStatus =
+					portalTransactionManager.getTransaction(
+						TransactionDefinition.withDefaults());
+
+				Assert.assertTrue(transactionStatus.isNewTransaction());
+
 				Assert.assertSame(
 					scopeConnection,
 					CurrentConnectionUtil.getConnection(dataSource));
@@ -98,10 +104,6 @@ public class PortalCurrentSessionContextTest {
 				_classNamePersistence.flush();
 
 				try {
-					TransactionStatus transactionStatus =
-						portalTransactionManager.getTransaction(
-							TransactionDefinition.withDefaults());
-
 					portalTransactionManager.commit(transactionStatus);
 
 					Assert.fail();
