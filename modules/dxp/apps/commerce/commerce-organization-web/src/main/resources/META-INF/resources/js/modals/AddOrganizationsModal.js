@@ -10,7 +10,7 @@ import ClayModal from '@clayui/modal';
 import ClayMultiSelect from '@clayui/multi-select';
 import classNames from 'classnames';
 import {openToast} from 'frontend-js-components-web';
-import {sub} from 'frontend-js-web';
+import {escapeHTML, sub} from 'frontend-js-web';
 import React, {useContext, useState} from 'react';
 
 import ChartContext from '../ChartContext';
@@ -67,14 +67,14 @@ export default function AddOrganizationModal({
 									Liferay.Language.get(
 										'1-organization-was-added-to-x'
 									),
-									parentData.name
+									escapeHTML(parentData.name)
 								)
 							: sub(
 									Liferay.Language.get(
 										'x-organizations-were-added-to-x'
 									),
 									newOrganizationsDetails.length,
-									parentData.name
+									escapeHTML(parentData.name)
 								);
 
 					openToast({

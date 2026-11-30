@@ -10,7 +10,7 @@ import ClayModal from '@clayui/modal';
 import ClayMultiSelect from '@clayui/multi-select';
 import classNames from 'classnames';
 import {openToast} from 'frontend-js-components-web';
-import {sub} from 'frontend-js-web';
+import {escapeHTML, sub} from 'frontend-js-web';
 import React, {useContext, useEffect, useState} from 'react';
 
 import ChartContext from '../ChartContext';
@@ -62,12 +62,12 @@ export default function InviteUserModal({closeModal, observer, parentData}) {
 					users.length === 1
 						? sub(
 								Liferay.Language.get('1-user-was-added-to-x'),
-								parentData.name
+								escapeHTML(parentData.name)
 							)
 						: sub(
 								Liferay.Language.get('x-users-were-added-to-x'),
 								users.length,
-								parentData.name
+								escapeHTML(parentData.name)
 							);
 
 				openToast({

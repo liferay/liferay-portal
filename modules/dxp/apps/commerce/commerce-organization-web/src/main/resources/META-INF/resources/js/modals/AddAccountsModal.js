@@ -10,7 +10,7 @@ import ClayModal from '@clayui/modal';
 import ClayMultiSelect from '@clayui/multi-select';
 import classNames from 'classnames';
 import {openToast} from 'frontend-js-components-web';
-import {fetch, sub} from 'frontend-js-web';
+import {escapeHTML, fetch, sub} from 'frontend-js-web';
 import React, {useContext, useMemo, useState} from 'react';
 
 import ChartContext from '../ChartContext';
@@ -19,7 +19,7 @@ import {MODEL_TYPE_MAP} from '../utils/constants';
 
 function showNotFoundError(name) {
 	openToast({
-		message: sub(Liferay.Language.get('x-not-found'), name),
+		message: sub(Liferay.Language.get('x-not-found'), escapeHTML(name)),
 		type: 'danger',
 	});
 }
@@ -80,7 +80,7 @@ export default function AddOrganizationModal({
 					openToast({
 						message: sub(
 							Liferay.Language.get('1-account-was-added-to-x'),
-							parentData.name
+							escapeHTML(parentData.name)
 						),
 						type: 'success',
 					});
@@ -142,14 +142,14 @@ export default function AddOrganizationModal({
 									Liferay.Language.get(
 										'1-account-was-added-to-x'
 									),
-									parentData.name
+									escapeHTML(parentData.name)
 								)
 							: sub(
 									Liferay.Language.get(
 										'x-accounts-were-added-to-x'
 									),
 									nodeChildren.length,
-									parentData.name
+									escapeHTML(parentData.name)
 								);
 
 					openToast({

@@ -5,7 +5,7 @@
 
 import * as d3 from 'd3';
 import {openConfirmModal, openToast} from 'frontend-js-components-web';
-import {sub} from 'frontend-js-web';
+import {escapeHTML, sub} from 'frontend-js-web';
 
 import {getAccount} from './data/accounts';
 import {getOrganization} from './data/organizations';
@@ -554,7 +554,7 @@ class D3OrganizationChart {
 						openToast({
 							message: sub(
 								Liferay.Language.get('x-could-not-be-moved'),
-								node.data.name
+								escapeHTML(node.data.name)
 							),
 							type: 'danger',
 						});
