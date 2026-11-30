@@ -169,35 +169,28 @@ public class ModelSearchConfiguratorServiceTrackerCustomizer
 			_bundleContext,
 			(Class<DocumentContributor<?>>)(Class<?>)DocumentContributor.class,
 			"(!(indexer.class.name=*))");
-
-		_queryConfigContributors = ServiceTrackerListFactory.open(
-			_bundleContext, QueryConfigContributor.class,
-			"(!(indexer.class.name=*))");
-
-		_searchContextContributors = ServiceTrackerListFactory.open(
-			_bundleContext, SearchContextContributor.class,
-			"(!(indexer.class.name=*))");
-
 		_keywordQueryContributorMap =
 			ServiceTrackerMapFactory.openMultiValueMap(
 				_bundleContext, KeywordQueryContributor.class,
 				"indexer.class.name");
-
 		_modelDocumentContributorMap =
 			ServiceTrackerMapFactory.openMultiValueMap(
 				_bundleContext,
 				(Class<ModelDocumentContributor<?>>)
 					(Class<?>)ModelDocumentContributor.class,
 				"indexer.class.name");
-
 		_queryConfigContributorMap = ServiceTrackerMapFactory.openMultiValueMap(
 			_bundleContext, QueryConfigContributor.class, "indexer.class.name");
-
+		_queryConfigContributors = ServiceTrackerListFactory.open(
+			_bundleContext, QueryConfigContributor.class,
+			"(!(indexer.class.name=*))");
 		_searchContextContributorMap =
 			ServiceTrackerMapFactory.openMultiValueMap(
 				_bundleContext, SearchContextContributor.class,
 				"indexer.class.name");
-
+		_searchContextContributors = ServiceTrackerListFactory.open(
+			_bundleContext, SearchContextContributor.class,
+			"(!(indexer.class.name=*))");
 		_serviceTracker = ServiceTrackerFactory.open(
 			bundleContext,
 			(Class<ModelSearchConfigurator<T>>)
@@ -209,20 +202,17 @@ public class ModelSearchConfiguratorServiceTrackerCustomizer
 	protected void deactivate() {
 		_bundleContext = null;
 
-		_serviceTracker.close();
-
+		_documentContributors.close();
 		_keywordQueryContributorMap.close();
 		_modelDocumentContributorMap.close();
 		_queryConfigContributorMap.close();
-		_searchContextContributorMap.close();
-
-		_documentContributors.close();
 		_queryConfigContributors.close();
+		_searchContextContributorMap.close();
 		_searchContextContributors.close();
-
 		_serviceRegistrationHolders.forEach(
 			(key, serviceRegistrationHolder) ->
 				serviceRegistrationHolder.close());
+		_serviceTracker.close();
 	}
 
 	@Reference
