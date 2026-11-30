@@ -713,10 +713,7 @@ public class FragmentEntryInputTemplateNodeContextHelperImpl
 
 		Group group = _groupLocalService.fetchGroup(groupId);
 
-		if ((group != null) &&
-			(group.getCompanyId() == themeDisplay.getCompanyId()) &&
-			!group.isControlPanel()) {
-
+		if ((group != null) && !group.isControlPanel()) {
 			googleMapsAPIKey = GetterUtil.getString(
 				group.getTypeSettingsProperty("googleMapsAPIKey"),
 				googleMapsAPIKey);
