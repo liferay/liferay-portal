@@ -32,115 +32,107 @@ export function RemoteInstances() {
 
 	if (view === View.FORM) {
 		return (
-			<RemoteInstanceForm
-				onBack={() => setView(View.LIST)}
-				remoteInstance={remoteInstance}
-			/>
+			<div className="container-fluid container-fluid-max-xl container-view">
+				<RemoteInstanceForm
+					onBack={() => setView(View.LIST)}
+					remoteInstance={remoteInstance}
+				/>
+			</div>
 		);
 	}
 
 	return (
-		<div className="sheet sheet-lg">
-			<h2 className="sheet-title">
-				{Liferay.Language.get('remote-environments')}
-			</h2>
-
-			<FrontendDataSet
-				apiURL={REMOTE_INSTANCES_API_URL}
-				creationMenu={{
-					primaryItems: [
-						{
-							label: Liferay.Language.get(
-								'add-remote-environment'
-							),
-							onClick: () => openForm(null),
-						},
-					],
-				}}
-				customDataRenderers={{
-					portRenderer: ({value}: {value: number}) => value || '',
-				}}
-				emptyState={{
-					title: Liferay.Language.get(
-						'no-remote-environments-have-been-added'
-					),
-				}}
-				id="remoteInstances"
-				itemsActions={[
+		<FrontendDataSet
+			apiURL={REMOTE_INSTANCES_API_URL}
+			creationMenu={{
+				primaryItems: [
 					{
-						data: {id: 'edit', permissionKey: 'update'},
-						icon: 'pencil',
-						label: Liferay.Language.get('edit'),
-						onClick: ({itemData}: {itemData: RemoteInstance}) =>
-							openForm(itemData),
+						label: Liferay.Language.get('add-remote-environment'),
+						onClick: () => openForm(null),
 					},
-					{
-						data: {
-							confirmationMessage: Liferay.Language.get(
-								'are-you-sure-you-want-to-delete-this'
-							),
-							id: 'delete',
-							permissionKey: 'delete',
-							status: 'warning',
-						},
-						icon: 'trash',
-						label: Liferay.Language.get('delete'),
-
-						onClick: async ({
-							itemData,
-							loadData,
-						}: {
-							itemData: RemoteInstance;
-							loadData: () => void;
-						}) => {
-							const {error} = await deleteRemoteInstance(
-								itemData.id
-							);
-
-							if (error !== null) {
-								Liferay.Util.openToast({
-									message: escapeHTML(error),
-									type: 'danger',
-								});
-
-								return;
-							}
-
-							loadData();
-						},
+				],
+			}}
+			customDataRenderers={{
+				portRenderer: ({value}: {value: number}) => value || '',
+			}}
+			emptyState={{
+				title: Liferay.Language.get(
+					'no-remote-environments-have-been-added'
+				),
+			}}
+			id="remoteInstances"
+			itemsActions={[
+				{
+					data: {id: 'edit', permissionKey: 'update'},
+					icon: 'pencil',
+					label: Liferay.Language.get('edit'),
+					onClick: ({itemData}: {itemData: RemoteInstance}) =>
+						openForm(itemData),
+				},
+				{
+					data: {
+						confirmationMessage: Liferay.Language.get(
+							'are-you-sure-you-want-to-delete-this'
+						),
+						id: 'delete',
+						permissionKey: 'delete',
+						status: 'warning',
 					},
-				]}
-				style="fluid"
-				views={[
-					{
-						contentRenderer: 'table',
-						label: Liferay.Language.get('table'),
-						name: 'table',
-						schema: {
-							fields: [
-								{
-									actionId: 'edit',
-									contentRenderer: 'actionLink',
-									expand: true,
-									fieldName: 'name',
-									label: Liferay.Language.get('name'),
-								},
-								{
-									expand: true,
-									fieldName: 'hostname',
-									label: Liferay.Language.get('hostname'),
-								},
-								{
-									contentRenderer: 'portRenderer',
-									fieldName: 'port',
-									label: Liferay.Language.get('port'),
-								},
-							],
-						},
-						thumbnail: 'table',
+					icon: 'trash',
+					label: Liferay.Language.get('delete'),
+
+					onClick: async ({
+						itemData,
+						loadData,
+					}: {
+						itemData: RemoteInstance;
+						loadData: () => void;
+					}) => {
+						const {error} = await deleteRemoteInstance(itemData.id);
+
+						if (error !== null) {
+							Liferay.Util.openToast({
+								message: escapeHTML(error),
+								type: 'danger',
+							});
+
+							return;
+						}
+
+						loadData();
 					},
-				]}
-			/>
-		</div>
+				},
+			]}
+			style="fluid"
+			views={[
+				{
+					contentRenderer: 'table',
+					label: Liferay.Language.get('table'),
+					name: 'table',
+					schema: {
+						fields: [
+							{
+								actionId: 'edit',
+								contentRenderer: 'actionLink',
+								expand: true,
+								fieldName: 'name',
+								label: Liferay.Language.get('name'),
+							},
+							{
+								expand: true,
+								fieldName: 'hostname',
+								label: Liferay.Language.get('hostname'),
+							},
+							{
+								contentRenderer: 'portRenderer',
+								fieldName: 'port',
+								label: Liferay.Language.get('port'),
+							},
+						],
+					},
+					thumbnail: 'table',
+				},
+			]}
+		/>
 	);
 }
