@@ -5,8 +5,8 @@
 
 package com.liferay.journal.internal.util;
 
-import com.liferay.diff.DiffHtml;
 import com.liferay.diff.exception.CompareVersionsException;
+import com.liferay.diff.util.DiffHtmlUtil;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.constants.JournalPortletKeys;
 import com.liferay.journal.model.JournalArticle;
@@ -120,7 +120,7 @@ public class JournalHelperImpl implements JournalHelper {
 				targetArticle, null, Constants.VIEW, languageId, 1,
 				portletRequestModel, themeDisplay);
 
-		String diff = _diffHtml.diff(
+		String diff = DiffHtmlUtil.diff(
 			new UnsyncStringReader(sourceArticleDisplay.getContent()),
 			new UnsyncStringReader(targetArticleDisplay.getContent()));
 
@@ -361,9 +361,6 @@ public class JournalHelperImpl implements JournalHelper {
 		"data-latitude (-?\\d+(?:\\.\\d+)?)");
 	private static final Pattern _longitudePattern = Pattern.compile(
 		"data-longitude (-?\\d+(?:\\.\\d+)?)");
-
-	@Reference
-	private DiffHtml _diffHtml;
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;

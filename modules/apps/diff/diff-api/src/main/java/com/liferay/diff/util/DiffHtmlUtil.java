@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.diff.internal;
+package com.liferay.diff.util;
 
-import com.liferay.diff.DiffHtml;
 import com.liferay.petra.io.unsync.UnsyncStringWriter;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.lang.ThreadContextClassLoaderUtil;
@@ -25,8 +24,6 @@ import javax.xml.transform.sax.SAXTransformerFactory;
 import javax.xml.transform.sax.TransformerHandler;
 import javax.xml.transform.stream.StreamResult;
 
-import org.osgi.service.component.annotations.Component;
-
 import org.outerj.daisy.diff.helper.NekoHtmlParser;
 import org.outerj.daisy.diff.html.HTMLDiffer;
 import org.outerj.daisy.diff.html.HtmlSaxDiffOutput;
@@ -43,11 +40,9 @@ import org.xml.sax.helpers.XMLFilterImpl;
 /**
  * @author Julio Camarero
  */
-@Component(service = DiffHtml.class)
-public class DiffHtmlImpl implements DiffHtml {
+public class DiffHtmlUtil {
 
-	@Override
-	public String diff(Reader source, Reader target) throws Exception {
+	public static String diff(Reader source, Reader target) throws Exception {
 		if (source == null) {
 			throw new NullPointerException("Source is null");
 		}
@@ -59,7 +54,7 @@ public class DiffHtmlImpl implements DiffHtml {
 		UnsyncStringWriter unsyncStringWriter = new UnsyncStringWriter();
 
 		try (SafeCloseable safeCloseable = ThreadContextClassLoaderUtil.swap(
-				DiffHtmlImpl.class.getClassLoader())) {
+				DiffHtmlUtil.class.getClassLoader())) {
 
 			SAXTransformerFactory saxTransformerFactory =
 				(SAXTransformerFactory)
@@ -123,8 +118,7 @@ public class DiffHtmlImpl implements DiffHtml {
 		}
 	}
 
-	@Override
-	public String replaceStyles(String html) {
+	public static String replaceStyles(String html) {
 		return StringUtil.replace(
 			html,
 			new String[] {

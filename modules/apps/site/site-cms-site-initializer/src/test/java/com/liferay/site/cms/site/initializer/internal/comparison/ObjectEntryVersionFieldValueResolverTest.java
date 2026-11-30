@@ -5,7 +5,6 @@
 
 package com.liferay.site.cms.site.initializer.internal.comparison;
 
-import com.liferay.diff.DiffHtml;
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
@@ -30,6 +29,8 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
+import com.liferay.portal.kernel.security.xml.SecureXMLFactoryProvider;
+import com.liferay.portal.kernel.security.xml.SecureXMLFactoryProviderUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -39,14 +40,15 @@ import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.util.FastDateFormatFactoryImpl;
 
-import java.io.BufferedReader;
-import java.io.Reader;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.transform.TransformerFactory;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -55,6 +57,8 @@ import org.junit.Rule;
 import org.junit.Test;
 
 import org.mockito.Mockito;
+
+import org.xml.sax.XMLReader;
 
 /**
  * @author Jürgen Kappler
@@ -84,12 +88,39 @@ public class ObjectEntryVersionFieldValueResolverTest {
 
 		languageUtil.setLanguage(_language);
 
+		SecureXMLFactoryProviderUtil secureXMLFactoryProviderUtil =
+			new SecureXMLFactoryProviderUtil();
+
+		secureXMLFactoryProviderUtil.setSecureXMLFactoryProvider(
+			new SecureXMLFactoryProvider() {
+
+				@Override
+				public DocumentBuilderFactory newDocumentBuilderFactory() {
+					return DocumentBuilderFactory.newInstance();
+				}
+
+				@Override
+				public TransformerFactory newTransformerFactory() {
+					return TransformerFactory.newInstance();
+				}
+
+				@Override
+				public XMLInputFactory newXMLInputFactory() {
+					return XMLInputFactory.newInstance();
+				}
+
+				@Override
+				public XMLReader newXMLReader() {
+					return null;
+				}
+
+			});
+
 		_objectEntryVersionFieldValueResolver =
 			new ObjectEntryVersionFieldValueResolver(
-				_diffHtml, _dlAppLocalService, _dlFileEntryLocalService,
-				_dlURLHelper, _language, _listTypeEntryLocalService,
-				_objectEntryLocalService, _objectEntryVersionService,
-				_objectRelationshipLocalService);
+				_dlAppLocalService, _dlFileEntryLocalService, _dlURLHelper,
+				_language, _listTypeEntryLocalService, _objectEntryLocalService,
+				_objectEntryVersionService, _objectRelationshipLocalService);
 	}
 
 	@Test
@@ -208,12 +239,6 @@ public class ObjectEntryVersionFieldValueResolverTest {
 		);
 
 		return objectField;
-	}
-
-	private String _read(Reader reader) throws Exception {
-		BufferedReader bufferedReader = new BufferedReader(reader);
-
-		return bufferedReader.readLine();
 	}
 
 	private void _setUpAttachment(
@@ -451,16 +476,14 @@ public class ObjectEntryVersionFieldValueResolverTest {
 	}
 
 	private void _testToDiffHtmlWithTextObjectField() throws Exception {
-		Mockito.when(
-			_diffHtml.diff(Mockito.any(Reader.class), Mockito.any(Reader.class))
-		).thenAnswer(
-			invocation -> StringBundler.concat(
-				_read(invocation.getArgument(0)), "|",
-				_read(invocation.getArgument(1)))
-		);
-
 		Assert.assertEquals(
-			"old|new",
+			StringBundler.concat(
+				"<span class=\"diff-html-removed\" id=\"removed-diff-0\" ",
+				"previous=\"first-diff\" changeId=\"removed-diff-0\" ",
+				"next=\"added-diff-0\">old</span>",
+				"<span class=\"diff-html-added\" id=\"added-diff-0\" ",
+				"previous=\"removed-diff-0\" changeId=\"added-diff-0\" ",
+				"next=\"last-diff\">new</span>"),
 			_objectEntryVersionFieldValueResolver.toDiffHtml(
 				"new",
 				_mockObjectField(ObjectFieldConstants.BUSINESS_TYPE_TEXT),
@@ -908,7 +931,6 @@ public class ObjectEntryVersionFieldValueResolverTest {
 
 	private static final String _LANGUAGE_ID = "en_US";
 
-	private final DiffHtml _diffHtml = Mockito.mock(DiffHtml.class);
 	private final DLAppLocalService _dlAppLocalService = Mockito.mock(
 		DLAppLocalService.class);
 	private final DLFileEntryLocalService _dlFileEntryLocalService =

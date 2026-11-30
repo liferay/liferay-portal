@@ -20,7 +20,7 @@ import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.asset.link.constants.AssetLinkConstants;
 import com.liferay.asset.link.model.AssetLink;
 import com.liferay.asset.link.service.AssetLinkLocalService;
-import com.liferay.diff.DiffHtml;
+import com.liferay.diff.util.DiffHtmlUtil;
 import com.liferay.document.library.helper.DLFileEntryJSONHelper;
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
@@ -7708,7 +7708,7 @@ public class JournalArticleLocalServiceImpl
 				previousApprovedArticle.getVersion(), article.getVersion(),
 				LocaleUtil.toLanguageId(locale), null, null);
 
-			return _diffHtml.replaceStyles(articleDiffs);
+			return DiffHtmlUtil.replaceStyles(articleDiffs);
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {
@@ -8570,9 +8570,6 @@ public class JournalArticleLocalServiceImpl
 
 	@Reference
 	private DDMStructureVersionLocalService _ddmStructureVersionLocalService;
-
-	@Reference
-	private DiffHtml _diffHtml;
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;

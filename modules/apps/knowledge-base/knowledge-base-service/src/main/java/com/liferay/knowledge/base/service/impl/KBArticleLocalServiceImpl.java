@@ -10,7 +10,6 @@ import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.link.constants.AssetLinkConstants;
 import com.liferay.asset.link.model.AssetLink;
 import com.liferay.asset.link.service.AssetLinkLocalService;
-import com.liferay.diff.DiffHtml;
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.exception.NoSuchFileEntryException;
 import com.liferay.expando.kernel.model.ExpandoBridge;
@@ -2210,7 +2209,7 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 				version -> getKBArticle(
 					kbArticle.getResourcePrimKey(), version),
 				kbArticle.getVersion() - 1, kbArticle.getVersion(),
-				kbArticleAttributeGetterFunction, _diffHtml);
+				kbArticleAttributeGetterFunction);
 		}
 		catch (Exception exception) {
 			_log.error(exception);
@@ -3133,9 +3132,6 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 	private ConfigurationProvider _configurationProvider;
 
 	private final Map<Long, Date> _dates = new ConcurrentHashMap<>();
-
-	@Reference
-	private DiffHtml _diffHtml;
 
 	@Reference
 	private DLURLHelper _dlURLHelper;

@@ -5,7 +5,6 @@
 
 package com.liferay.site.cms.site.initializer.internal.servlet;
 
-import com.liferay.diff.DiffHtml;
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
@@ -68,10 +67,9 @@ public class CompareObjectEntryVersionsCMSServlet extends BaseCMSServlet {
 	protected void activate() {
 		_objectEntryVersionFieldValueResolver =
 			new ObjectEntryVersionFieldValueResolver(
-				_diffHtml, _dlAppLocalService, _dlFileEntryLocalService,
-				_dlURLHelper, _language, _listTypeEntryLocalService,
-				_objectEntryLocalService, _objectEntryVersionService,
-				_objectRelationshipLocalService);
+				_dlAppLocalService, _dlFileEntryLocalService, _dlURLHelper,
+				_language, _listTypeEntryLocalService, _objectEntryLocalService,
+				_objectEntryVersionService, _objectRelationshipLocalService);
 	}
 
 	@Override
@@ -228,9 +226,6 @@ public class CompareObjectEntryVersionsCMSServlet extends BaseCMSServlet {
 			ObjectFieldConstants.BUSINESS_TYPE_BOOLEAN,
 			ObjectFieldConstants.BUSINESS_TYPE_PHONE_NUMBER,
 			ObjectFieldConstants.BUSINESS_TYPE_RICH_TEXT);
-
-	@Reference
-	private DiffHtml _diffHtml;
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;

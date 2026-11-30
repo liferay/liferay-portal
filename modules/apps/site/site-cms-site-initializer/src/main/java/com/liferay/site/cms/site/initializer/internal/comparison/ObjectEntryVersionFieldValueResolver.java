@@ -5,7 +5,7 @@
 
 package com.liferay.site.cms.site.initializer.internal.comparison;
 
-import com.liferay.diff.DiffHtml;
+import com.liferay.diff.util.DiffHtmlUtil;
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
@@ -65,7 +65,7 @@ import java.util.TimeZone;
 public class ObjectEntryVersionFieldValueResolver {
 
 	public ObjectEntryVersionFieldValueResolver(
-		DiffHtml diffHtml, DLAppLocalService dlAppLocalService,
+		DLAppLocalService dlAppLocalService,
 		DLFileEntryLocalService dlFileEntryLocalService,
 		DLURLHelper dlURLHelper, Language language,
 		ListTypeEntryLocalService listTypeEntryLocalService,
@@ -73,7 +73,6 @@ public class ObjectEntryVersionFieldValueResolver {
 		ObjectEntryVersionService objectEntryVersionService,
 		ObjectRelationshipLocalService objectRelationshipLocalService) {
 
-		_diffHtml = diffHtml;
 		_dlAppLocalService = dlAppLocalService;
 		_dlFileEntryLocalService = dlFileEntryLocalService;
 		_dlURLHelper = dlURLHelper;
@@ -178,7 +177,7 @@ public class ObjectEntryVersionFieldValueResolver {
 			return sb.toString();
 		}
 
-		return _diffHtml.diff(
+		return DiffHtmlUtil.diff(
 			new StringReader(removedDisplayValue),
 			new StringReader(addedDisplayValue));
 	}
@@ -503,7 +502,6 @@ public class ObjectEntryVersionFieldValueResolver {
 			ObjectFieldConstants.BUSINESS_TYPE_PRECISION_DECIMAL,
 			ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP);
 
-	private final DiffHtml _diffHtml;
 	private final DLAppLocalService _dlAppLocalService;
 	private final DLFileEntryLocalService _dlFileEntryLocalService;
 	private final DLURLHelper _dlURLHelper;

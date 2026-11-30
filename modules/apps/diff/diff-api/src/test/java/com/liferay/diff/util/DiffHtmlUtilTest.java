@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.diff.internal;
+package com.liferay.diff.util;
 
-import com.liferay.diff.DiffHtml;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.security.xml.SecureXMLFactoryProvider;
 import com.liferay.portal.kernel.security.xml.SecureXMLFactoryProviderUtil;
@@ -28,7 +27,7 @@ import org.mockito.Mockito;
 /**
  * @author Adolfo Pérez
  */
-public class DiffHtmlTest {
+public class DiffHtmlUtilTest {
 
 	@ClassRule
 	@Rule
@@ -53,7 +52,7 @@ public class DiffHtmlTest {
 		String source = StringUtil.randomString();
 		String target = StringUtil.randomString();
 
-		String diff = _diffHtml.diff(
+		String diff = DiffHtmlUtil.diff(
 			new StringReader(source), new StringReader(target));
 
 		Assert.assertFalse(diff.startsWith("<?xml"));
@@ -64,7 +63,7 @@ public class DiffHtmlTest {
 		String source = StringUtil.randomString();
 		String target = StringUtil.randomString();
 
-		String diff = _diffHtml.diff(
+		String diff = DiffHtmlUtil.diff(
 			new StringReader(source), new StringReader(target));
 
 		Assert.assertNotEquals(source, diff);
@@ -75,7 +74,7 @@ public class DiffHtmlTest {
 	public void testDiffWhereSourceAndTargetAreEmpty() throws Exception {
 		Assert.assertEquals(
 			StringPool.BLANK,
-			_diffHtml.diff(
+			DiffHtmlUtil.diff(
 				new StringReader(StringPool.BLANK),
 				new StringReader(StringPool.BLANK)));
 	}
@@ -86,30 +85,28 @@ public class DiffHtmlTest {
 
 		Assert.assertEquals(
 			content,
-			_diffHtml.diff(
+			DiffHtmlUtil.diff(
 				new StringReader(content), new StringReader(content)));
 	}
 
 	@Test(expected = NullPointerException.class)
 	public void testDiffWhereSourceAndTargetAreNull() throws Exception {
-		_diffHtml.diff(null, null);
+		DiffHtmlUtil.diff(null, null);
 	}
 
 	@Test(expected = NullPointerException.class)
 	public void testDiffWhereSourceIsNull() throws Exception {
-		_diffHtml.diff(null, new StringReader(StringUtil.randomString()));
+		DiffHtmlUtil.diff(null, new StringReader(StringUtil.randomString()));
 	}
 
 	@Test(expected = NullPointerException.class)
 	public void testDiffWhereTargetIsNull() throws Exception {
-		_diffHtml.diff(new StringReader(StringUtil.randomString()), null);
+		DiffHtmlUtil.diff(new StringReader(StringUtil.randomString()), null);
 	}
 
 	private static final SecureXMLFactoryProvider _secureXMLFactoryProvider =
 		Mockito.mock(SecureXMLFactoryProvider.class);
 	private static final TransformerFactory _transformerFactory =
 		TransformerFactory.newInstance();
-
-	private final DiffHtml _diffHtml = new DiffHtmlImpl();
 
 }

@@ -19,7 +19,7 @@ import com.liferay.change.tracking.web.internal.configuration.CTConfiguration;
 import com.liferay.change.tracking.web.internal.display.BasePersistenceRegistry;
 import com.liferay.change.tracking.web.internal.display.DisplayContextImpl;
 import com.liferay.change.tracking.web.internal.util.PublicationsPortletURLUtil;
-import com.liferay.diff.DiffHtml;
+import com.liferay.diff.util.DiffHtmlUtil;
 import com.liferay.knowledge.base.model.KBArticleModel;
 import com.liferay.petra.io.unsync.UnsyncStringReader;
 import com.liferay.petra.io.unsync.UnsyncStringWriter;
@@ -697,7 +697,7 @@ public class GetEntryRenderDataMVCResourceCommand
 				"unifiedPreview",
 				CTPreviewURLUtil.addUnifiedPreviewCTCollectionId(
 					themeDisplay.getCompanyId(),
-					_diffHtml.diff(
+					DiffHtmlUtil.diff(
 						new UnsyncStringReader(leftPreview),
 						new UnsyncStringReader(rightPreview)),
 					leftCTCollectionId, rightCTCollectionId));
@@ -747,7 +747,7 @@ public class GetEntryRenderDataMVCResourceCommand
 					languageId,
 					CTPreviewURLUtil.addUnifiedPreviewCTCollectionId(
 						themeDisplay.getCompanyId(),
-						_diffHtml.diff(
+						DiffHtmlUtil.diff(
 							new UnsyncStringReader(leftLocalizedPreview),
 							new UnsyncStringReader(rightLocalizedPreview)),
 						leftCTCollectionId, rightCTCollectionId));
@@ -777,7 +777,7 @@ public class GetEntryRenderDataMVCResourceCommand
 
 				unifiedLocalizedRenderJSONObject.put(
 					languageId,
-					_diffHtml.diff(
+					DiffHtmlUtil.diff(
 						new UnsyncStringReader(leftLocalizedRender),
 						new UnsyncStringReader(rightLocalizedRender)));
 			}
@@ -789,7 +789,7 @@ public class GetEntryRenderDataMVCResourceCommand
 		if ((leftRender != null) && (rightRender != null)) {
 			jsonObject.put(
 				"unifiedRender",
-				_diffHtml.diff(
+				DiffHtmlUtil.diff(
 					new UnsyncStringReader(leftRender),
 					new UnsyncStringReader(rightRender)));
 		}
@@ -1706,9 +1706,6 @@ public class GetEntryRenderDataMVCResourceCommand
 
 	@Reference
 	private CTEntryLocalService _ctEntryLocalService;
-
-	@Reference
-	private DiffHtml _diffHtml;
 
 	@Reference
 	private JSONFactory _jsonFactory;

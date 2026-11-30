@@ -16,7 +16,7 @@ import com.liferay.change.tracking.spi.display.CTDisplayRenderer;
 import com.liferay.change.tracking.spi.display.CTDisplayRendererRegistry;
 import com.liferay.change.tracking.util.CTPreviewURLUtil;
 import com.liferay.change.tracking.web.internal.display.DisplayContextImpl;
-import com.liferay.diff.DiffHtml;
+import com.liferay.diff.util.DiffHtmlUtil;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.petra.io.unsync.UnsyncStringReader;
 import com.liferay.petra.lang.SafeCloseable;
@@ -201,7 +201,7 @@ public class GetLayoutContentChangesMVCResourceCommand
 
 						return CTPreviewURLUtil.addUnifiedPreviewCTCollectionId(
 							ctCollection.getCompanyId(),
-							_diffHtml.diff(
+							DiffHtmlUtil.diff(
 								new UnsyncStringReader(
 									_getProductionPreview(
 										ctCollection, ctDisplayRenderer,
@@ -464,9 +464,6 @@ public class GetLayoutContentChangesMVCResourceCommand
 
 	@Reference
 	private CTEntryLocalService _ctEntryLocalService;
-
-	@Reference
-	private DiffHtml _diffHtml;
 
 	@Reference
 	private JSONFactory _jsonFactory;

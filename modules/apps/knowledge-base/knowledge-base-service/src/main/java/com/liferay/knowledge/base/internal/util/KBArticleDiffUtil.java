@@ -5,7 +5,7 @@
 
 package com.liferay.knowledge.base.internal.util;
 
-import com.liferay.diff.DiffHtml;
+import com.liferay.diff.util.DiffHtmlUtil;
 import com.liferay.knowledge.base.constants.KBArticleConstants;
 import com.liferay.knowledge.base.model.KBArticle;
 import com.liferay.petra.function.UnsafeFunction;
@@ -32,8 +32,7 @@ public class KBArticleDiffUtil {
 			UnsafeFunction<Integer, KBArticle, Exception>
 				versionToKBArticleUnsafeFunction,
 			int sourceVersion, int targetVersion,
-			Function<KBArticle, String> kbArticleAttributeGetterFunction,
-			DiffHtml diffHtml)
+			Function<KBArticle, String> kbArticleAttributeGetterFunction)
 		throws Exception {
 
 		if (sourceVersion < KBArticleConstants.DEFAULT_VERSION) {
@@ -57,7 +56,7 @@ public class KBArticleDiffUtil {
 		String targetHtml = kbArticleAttributeGetterFunction.apply(
 			targetKBArticle);
 
-		String diff = diffHtml.diff(
+		String diff = DiffHtmlUtil.diff(
 			new UnsyncStringReader(sourceHtml),
 			new UnsyncStringReader(targetHtml));
 

@@ -6,7 +6,7 @@
 package com.liferay.journal.subscriptions.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.diff.DiffHtml;
+import com.liferay.diff.util.DiffHtmlUtil;
 import com.liferay.journal.constants.JournalArticleConstants;
 import com.liferay.journal.constants.JournalConstants;
 import com.liferay.journal.constants.JournalPortletKeys;
@@ -330,7 +330,7 @@ public class JournalSubscriptionLocalizedContentTest
 			journalArticle = _journalArticleLocalService.getLatestArticle(
 				journalArticle.getResourcePrimKey());
 
-			journalArticleDiffs = _diffHtml.replaceStyles(
+			journalArticleDiffs = DiffHtmlUtil.replaceStyles(
 				_journalHelper.diffHtml(
 					journalArticle.getGroupId(), journalArticle.getArticleId(),
 					previousJournalArticleVersion, journalArticle.getVersion(),
@@ -490,9 +490,6 @@ public class JournalSubscriptionLocalizedContentTest
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
-
-	@Inject
-	private DiffHtml _diffHtml;
 
 	@Inject
 	private GroupLocalService _groupLocalService;
