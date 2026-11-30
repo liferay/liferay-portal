@@ -248,7 +248,7 @@ public class SystemFDSSerializerTest {
 	@DeleteAfterTestRun
 	private ObjectEntry _dataSetUserConfigurationObjectEntry;
 
-	@Inject(filter = "frontend.data.set.serializer.type=system")
+	@Inject
 	private FDSSerializer _fdsSerializer;
 
 	@DeleteAfterTestRun
