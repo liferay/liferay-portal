@@ -3,13 +3,19 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {act, render, screen} from '@testing-library/react';
+import {act, fireEvent, render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import {fetch} from 'frontend-js-web';
 import React from 'react';
 
 import '@testing-library/jest-dom';
 
 import AudienceVariationsNav from '../../../../src/main/resources/META-INF/resources/js/components/AudienceVariationsNav/index';
+
+jest.mock('frontend-js-web', () => ({
+	...jest.requireActual('frontend-js-web'),
+	fetch: jest.fn(),
+}));
 
 const DEFAULT_PROPS = {
 	addVariationURL: 'addVariationURL',
@@ -23,6 +29,7 @@ const DEFAULT_PROPS = {
 		name: 'Anyone',
 	},
 	deprecatedVariations: [],
+	getAvailableAudiencesURL: 'getAvailableAudiencesURL',
 	portletNamespace: '_portletNamespace_',
 	updateVariationsPriorityURL: 'updateVariationsPriorityURL',
 	variations: [],
@@ -146,5 +153,39 @@ describe('AudienceVariationsNav', () => {
 			'createAudienceURL'
 		);
 		expect(screen.getByText('replace-segment')).toBeDisabled();
+	});
+
+	it('refreshes the available audiences when the window regains focus', async () => {
+		fetch.mockResolvedValue({
+			json: () =>
+				Promise.resolve([
+					{label: 'Audience 1', value: 'audience-1'},
+					{label: 'Audience 2', value: 'audience-2'},
+				]),
+		});
+
+		const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
+
+		renderAudienceVariationsNav({
+			deprecatedVariations: DEPRECATED_VARIATIONS,
+		});
+
+		advanceTimers();
+
+		await user.click(screen.getByText('assign-audiences'));
+
+		advanceTimers();
+
+		await act(async () => {
+			fireEvent.focus(window);
+		});
+
+		expect(fetch).toHaveBeenCalledWith('getAvailableAudiencesURL');
+
+		await user.click(screen.getByLabelText('audience'));
+
+		expect(
+			screen.getByRole('option', {name: 'Audience 2'})
+		).toBeInTheDocument();
 	});
 });
