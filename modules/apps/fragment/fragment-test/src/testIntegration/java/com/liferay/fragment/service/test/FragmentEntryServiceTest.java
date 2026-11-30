@@ -176,7 +176,6 @@ public class FragmentEntryServiceTest {
 		Assert.assertNull(
 			_fragmentEntryLocalService.fetchFragmentEntry(
 				fragmentEntry1.getFragmentEntryId()));
-
 		Assert.assertNull(
 			_fragmentEntryLocalService.fetchFragmentEntry(
 				fragmentEntry2.getFragmentEntryId()));
@@ -235,6 +234,12 @@ public class FragmentEntryServiceTest {
 		_testGetFragmentCompositionsAndFragmentEntriesCountWithAnyStatus();
 		_testGetFragmentCompositionsAndFragmentEntriesCountWithApprovedStatus();
 		_testGetFragmentCompositionsAndFragmentEntriesCountWithName();
+	}
+
+	@Test
+	public void testGetFragmentEntries() throws Exception {
+		_testGetFragmentEntriesOrderByCreateDateComparator();
+		_testGetFragmentEntriesOrderByNameComparator();
 	}
 
 	@Test
@@ -298,6 +303,12 @@ public class FragmentEntryServiceTest {
 		Assert.assertEquals(
 			fragmentEntries.toString(), fragmentEntry.getName(),
 			lastFragmentEntry.getName());
+	}
+
+	@Test
+	public void testGetFragmentEntriesByName() throws Exception {
+		_testGetFragmentEntriesByNameOrderByCreateDateComparator();
+		_testGetFragmentEntriesByNameOrderByNameComparator();
 	}
 
 	@Test
@@ -379,359 +390,16 @@ public class FragmentEntryServiceTest {
 	}
 
 	@Test
-	public void testGetFragmentEntriesByNameOrderByCreateDateComparator()
-		throws Exception {
-
-		LocalDateTime localDateTime = LocalDateTime.now();
-
-		FragmentEntry fragmentEntry = FragmentEntryTestUtil.addFragmentEntry(
-			_fragmentCollection.getFragmentCollectionId(), "AC Fragment Entry",
-			Timestamp.valueOf(localDateTime));
-
-		localDateTime = localDateTime.plus(1, ChronoUnit.SECONDS);
-
-		FragmentEntryTestUtil.addFragmentEntry(
-			_fragmentCollection.getFragmentCollectionId(), "AA Fragment",
-			Timestamp.valueOf(localDateTime));
-
-		localDateTime = localDateTime.plus(1, ChronoUnit.SECONDS);
-
-		FragmentEntryTestUtil.addFragmentEntry(
-			_fragmentCollection.getFragmentCollectionId(), "AB Fragment Entry",
-			Timestamp.valueOf(localDateTime));
-
-		FragmentEntryCreateDateComparator fragmentEntryCreateDateComparatorAsc =
-			FragmentEntryCreateDateComparator.getInstance(true);
-
-		List<FragmentEntry> fragmentEntries =
-			_fragmentEntryService.getFragmentEntriesByName(
-				_group.getGroupId(),
-				_fragmentCollection.getFragmentCollectionId(), "Entry",
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-				fragmentEntryCreateDateComparatorAsc);
-
-		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			firstFragmentEntry.getName());
-
-		FragmentEntryCreateDateComparator
-			fragmentEntryCreateDateComparatorDesc =
-				FragmentEntryCreateDateComparator.getInstance(false);
-
-		fragmentEntries = _fragmentEntryService.getFragmentEntriesByName(
-			_group.getGroupId(), _fragmentCollection.getFragmentCollectionId(),
-			"Entry", QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-			fragmentEntryCreateDateComparatorDesc);
-
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			lastFragmentEntry.getName());
-	}
-
-	@Test
-	public void testGetFragmentEntriesByNameOrderByNameComparator()
-		throws Exception {
-
-		FragmentEntry fragmentEntry = FragmentEntryTestUtil.addFragmentEntry(
-			_fragmentCollection.getFragmentCollectionId(), "AB Fragment Entry");
-
-		FragmentEntryTestUtil.addFragmentEntry(
-			_fragmentCollection.getFragmentCollectionId(), "AA Fragment");
-
-		FragmentEntryTestUtil.addFragmentEntry(
-			_fragmentCollection.getFragmentCollectionId(), "AC Fragment Entry");
-
-		FragmentEntryNameComparator fragmentEntryNameComparatorAsc =
-			FragmentEntryNameComparator.getInstance(true);
-
-		List<FragmentEntry> fragmentEntries =
-			_fragmentEntryService.getFragmentEntriesByName(
-				_group.getGroupId(),
-				_fragmentCollection.getFragmentCollectionId(), "Entry",
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-				fragmentEntryNameComparatorAsc);
-
-		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			firstFragmentEntry.getName());
-
-		FragmentEntryNameComparator fragmentEntryNameComparatorDesc =
-			FragmentEntryNameComparator.getInstance(false);
-
-		fragmentEntries = _fragmentEntryService.getFragmentEntriesByName(
-			_group.getGroupId(), _fragmentCollection.getFragmentCollectionId(),
-			"Entry", QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-			fragmentEntryNameComparatorDesc);
-
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			lastFragmentEntry.getName());
-	}
-
-	@Test
-	public void testGetFragmentEntriesByStatusOrderByCreateDateComparator()
-		throws Exception {
-
-		LocalDateTime localDateTime = LocalDateTime.now();
-
-		FragmentEntryTestUtil.addFragmentEntryByStatus(
-			_fragmentCollection.getFragmentCollectionId(), "AC Fragment Entry",
-			WorkflowConstants.STATUS_DRAFT, Timestamp.valueOf(localDateTime));
-
-		localDateTime = localDateTime.plus(1, ChronoUnit.SECONDS);
-
-		FragmentEntry fragmentEntry =
-			FragmentEntryTestUtil.addFragmentEntryByStatus(
-				_fragmentCollection.getFragmentCollectionId(),
-				"AB Fragment Entry", WorkflowConstants.STATUS_APPROVED,
-				Timestamp.valueOf(localDateTime));
-
-		localDateTime = localDateTime.plus(1, ChronoUnit.SECONDS);
-
-		FragmentEntryTestUtil.addFragmentEntryByStatus(
-			_fragmentCollection.getFragmentCollectionId(), "AA Fragment Entry",
-			WorkflowConstants.STATUS_APPROVED,
-			Timestamp.valueOf(localDateTime));
-
-		FragmentEntryCreateDateComparator fragmentEntryCreateDateComparatorAsc =
-			FragmentEntryCreateDateComparator.getInstance(true);
-
-		List<FragmentEntry> fragmentEntries =
-			_fragmentEntryService.getFragmentEntriesByStatus(
-				_group.getGroupId(),
-				_fragmentCollection.getFragmentCollectionId(),
-				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS, fragmentEntryCreateDateComparatorAsc);
-
-		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			firstFragmentEntry.getName());
-
-		FragmentEntryCreateDateComparator
-			fragmentEntryCreateDateComparatorDesc =
-				FragmentEntryCreateDateComparator.getInstance(false);
-
-		fragmentEntries = _fragmentEntryService.getFragmentEntriesByStatus(
-			_group.getGroupId(), _fragmentCollection.getFragmentCollectionId(),
-			WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
-			QueryUtil.ALL_POS, fragmentEntryCreateDateComparatorDesc);
-
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			lastFragmentEntry.getName());
-	}
-
-	@Test
-	public void testGetFragmentEntriesByStatusOrderByNameComparator()
-		throws Exception {
-
-		FragmentEntryTestUtil.addFragmentEntryByStatus(
-			_fragmentCollection.getFragmentCollectionId(), "AC Fragment Entry",
-			WorkflowConstants.STATUS_DRAFT);
-
-		FragmentEntry fragmentEntry =
-			FragmentEntryTestUtil.addFragmentEntryByStatus(
-				_fragmentCollection.getFragmentCollectionId(),
-				"AB Fragment Entry", WorkflowConstants.STATUS_APPROVED);
-
-		FragmentEntryTestUtil.addFragmentEntryByStatus(
-			_fragmentCollection.getFragmentCollectionId(), "AA Fragment",
-			WorkflowConstants.STATUS_APPROVED);
-
-		FragmentEntryNameComparator fragmentEntryNameComparatorAsc =
-			FragmentEntryNameComparator.getInstance(true);
-
-		List<FragmentEntry> fragmentEntries =
-			_fragmentEntryService.getFragmentEntriesByStatus(
-				_group.getGroupId(),
-				_fragmentCollection.getFragmentCollectionId(),
-				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS, fragmentEntryNameComparatorAsc);
-
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			lastFragmentEntry.getName());
-
-		FragmentEntryNameComparator fragmentEntryNameComparatorDesc =
-			FragmentEntryNameComparator.getInstance(false);
-
-		fragmentEntries = _fragmentEntryService.getFragmentEntriesByStatus(
-			_group.getGroupId(), _fragmentCollection.getFragmentCollectionId(),
-			WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
-			QueryUtil.ALL_POS, fragmentEntryNameComparatorDesc);
-
-		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			firstFragmentEntry.getName());
+	public void testGetFragmentEntriesByStatus() throws Exception {
+		_testGetFragmentEntriesByStatusOrderByCreateDateComparator();
+		_testGetFragmentEntriesByStatusOrderByNameComparator();
 	}
 
 	@Test
 	public void testGetFragmentEntriesByType() throws Exception {
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId());
-
-		List<FragmentEntry> originalFragmentEntries =
-			_fragmentEntryService.getFragmentEntriesByTypeAndStatus(
-				_group.getGroupId(),
-				_fragmentCollection.getFragmentCollectionId(),
-				FragmentConstants.TYPE_COMPONENT,
-				WorkflowConstants.STATUS_APPROVED);
-
-		_fragmentEntryService.addFragmentEntry(
-			null, _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(),
-			"FRAGMENTENTRYKEYONE", "Fragment Entry One",
-			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(), false, "{fieldSets: []}", null, 0,
-			false, false, FragmentConstants.TYPE_COMPONENT, null,
-			WorkflowConstants.STATUS_APPROVED, serviceContext);
-
-		_fragmentEntryService.addFragmentEntry(
-			null, _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(),
-			"FRAGMENTENTRYKEYTWO", "Fragment Entry Two",
-			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(), false, "{fieldSets: []}", null, 0,
-			false, false, FragmentConstants.TYPE_SECTION, null,
-			WorkflowConstants.STATUS_APPROVED, serviceContext);
-
-		List<FragmentEntry> actualFragmentEntries =
-			_fragmentEntryService.getFragmentEntriesByTypeAndStatus(
-				_group.getGroupId(),
-				_fragmentCollection.getFragmentCollectionId(),
-				FragmentConstants.TYPE_COMPONENT,
-				WorkflowConstants.STATUS_APPROVED);
-
-		Assert.assertEquals(
-			actualFragmentEntries.toString(),
-			originalFragmentEntries.size() + 1, actualFragmentEntries.size());
-	}
-
-	@Test
-	public void testGetFragmentEntriesByTypeOrderByCreateDateComparator()
-		throws Exception {
-
-		LocalDateTime localDateTime = LocalDateTime.now();
-
-		FragmentEntryTestUtil.addFragmentEntryByType(
-			_fragmentCollection.getFragmentCollectionId(), "AC Fragment Entry",
-			FragmentConstants.TYPE_SECTION, Timestamp.valueOf(localDateTime));
-
-		localDateTime = localDateTime.plus(1, ChronoUnit.SECONDS);
-
-		FragmentEntry fragmentEntry =
-			FragmentEntryTestUtil.addFragmentEntryByType(
-				_fragmentCollection.getFragmentCollectionId(),
-				"AB Fragment Entry", FragmentConstants.TYPE_COMPONENT,
-				Timestamp.valueOf(localDateTime));
-
-		localDateTime = localDateTime.plus(1, ChronoUnit.SECONDS);
-
-		FragmentEntryTestUtil.addFragmentEntryByType(
-			_fragmentCollection.getFragmentCollectionId(), "AA Fragment Entry",
-			FragmentConstants.TYPE_COMPONENT, Timestamp.valueOf(localDateTime));
-
-		FragmentEntryCreateDateComparator fragmentEntryCreateDateComparatorAsc =
-			FragmentEntryCreateDateComparator.getInstance(true);
-
-		List<FragmentEntry> fragmentEntries =
-			_fragmentEntryService.getFragmentEntriesByType(
-				_group.getGroupId(),
-				_fragmentCollection.getFragmentCollectionId(),
-				FragmentConstants.TYPE_COMPONENT, QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS, fragmentEntryCreateDateComparatorAsc);
-
-		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			firstFragmentEntry.getName());
-
-		FragmentEntryCreateDateComparator
-			fragmentEntryCreateDateComparatorDesc =
-				FragmentEntryCreateDateComparator.getInstance(false);
-
-		fragmentEntries = _fragmentEntryService.getFragmentEntriesByType(
-			_group.getGroupId(), _fragmentCollection.getFragmentCollectionId(),
-			FragmentConstants.TYPE_COMPONENT, QueryUtil.ALL_POS,
-			QueryUtil.ALL_POS, fragmentEntryCreateDateComparatorDesc);
-
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			lastFragmentEntry.getName());
-	}
-
-	@Test
-	public void testGetFragmentEntriesByTypeOrderByNameComparator()
-		throws Exception {
-
-		FragmentEntryTestUtil.addFragmentEntryByType(
-			_fragmentCollection.getFragmentCollectionId(), "AC Fragment Entry",
-			FragmentConstants.TYPE_SECTION);
-
-		FragmentEntry fragmentEntry =
-			FragmentEntryTestUtil.addFragmentEntryByType(
-				_fragmentCollection.getFragmentCollectionId(),
-				"AB Fragment Entry", FragmentConstants.TYPE_COMPONENT);
-
-		FragmentEntryTestUtil.addFragmentEntryByType(
-			_fragmentCollection.getFragmentCollectionId(), "AA Fragment Entry",
-			FragmentConstants.TYPE_COMPONENT);
-
-		FragmentEntryNameComparator fragmentEntryNameComparatorAsc =
-			FragmentEntryNameComparator.getInstance(true);
-
-		List<FragmentEntry> fragmentEntries =
-			_fragmentEntryService.getFragmentEntriesByType(
-				_group.getGroupId(),
-				_fragmentCollection.getFragmentCollectionId(),
-				FragmentConstants.TYPE_COMPONENT, QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS, fragmentEntryNameComparatorAsc);
-
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			lastFragmentEntry.getName());
-
-		FragmentEntryNameComparator fragmentEntryNameComparatorDesc =
-			FragmentEntryNameComparator.getInstance(false);
-
-		fragmentEntries = _fragmentEntryService.getFragmentEntriesByType(
-			_group.getGroupId(), _fragmentCollection.getFragmentCollectionId(),
-			FragmentConstants.TYPE_COMPONENT, QueryUtil.ALL_POS,
-			QueryUtil.ALL_POS, fragmentEntryNameComparatorDesc);
-
-		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			firstFragmentEntry.getName());
+		_testGetFragmentEntriesByType();
+		_testGetFragmentEntriesByTypeOrderByCreateDateComparator();
+		_testGetFragmentEntriesByTypeOrderByNameComparator();
 	}
 
 	@Test
@@ -884,95 +552,6 @@ public class FragmentEntryServiceTest {
 		Assert.assertEquals(
 			originalFragmentCollectionsCount + 1,
 			actualFragmentCollectionsCount);
-	}
-
-	@Test
-	public void testGetFragmentEntriesOrderByCreateDateComparator()
-		throws Exception {
-
-		LocalDateTime localDateTime = LocalDateTime.now();
-
-		FragmentEntry fragmentEntry = FragmentEntryTestUtil.addFragmentEntry(
-			_fragmentCollection.getFragmentCollectionId(), "AB Fragment Entry",
-			Timestamp.valueOf(localDateTime));
-
-		localDateTime = localDateTime.plus(1, ChronoUnit.SECONDS);
-
-		FragmentEntryTestUtil.addFragmentEntry(
-			_fragmentCollection.getFragmentCollectionId(), "AA Fragment Entry",
-			Timestamp.valueOf(localDateTime));
-
-		FragmentEntryCreateDateComparator fragmentEntryCreateDateComparatorAsc =
-			FragmentEntryCreateDateComparator.getInstance(true);
-
-		List<FragmentEntry> fragmentEntries =
-			_fragmentEntryService.getFragmentEntries(
-				_group.getGroupId(),
-				_fragmentCollection.getFragmentCollectionId(),
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-				fragmentEntryCreateDateComparatorAsc);
-
-		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			firstFragmentEntry.getName());
-
-		FragmentEntryCreateDateComparator
-			fragmentEntryCreateDateComparatorDesc =
-				FragmentEntryCreateDateComparator.getInstance(false);
-
-		fragmentEntries = _fragmentEntryService.getFragmentEntries(
-			_group.getGroupId(), _fragmentCollection.getFragmentCollectionId(),
-			QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-			fragmentEntryCreateDateComparatorDesc);
-
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			lastFragmentEntry.getName());
-	}
-
-	@Test
-	public void testGetFragmentEntriesOrderByNameComparator() throws Exception {
-		FragmentEntry fragmentEntry = FragmentEntryTestUtil.addFragmentEntry(
-			_fragmentCollection.getFragmentCollectionId(), "AB Fragment Entry");
-
-		FragmentEntryTestUtil.addFragmentEntry(
-			_fragmentCollection.getFragmentCollectionId(), "AA Fragment Entry");
-
-		FragmentEntryNameComparator fragmentEntryNameComparatorAsc =
-			FragmentEntryNameComparator.getInstance(true);
-
-		List<FragmentEntry> fragmentEntries =
-			_fragmentEntryService.getFragmentEntries(
-				_group.getGroupId(),
-				_fragmentCollection.getFragmentCollectionId(),
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-				fragmentEntryNameComparatorAsc);
-
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			lastFragmentEntry.getName());
-
-		FragmentEntryNameComparator fragmentEntryNameComparatorDesc =
-			FragmentEntryNameComparator.getInstance(false);
-
-		fragmentEntries = _fragmentEntryService.getFragmentEntries(
-			_group.getGroupId(), _fragmentCollection.getFragmentCollectionId(),
-			QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-			fragmentEntryNameComparatorDesc);
-
-		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
-
-		Assert.assertEquals(
-			fragmentEntries.toString(), fragmentEntry.getName(),
-			firstFragmentEntry.getName());
 	}
 
 	@Test
@@ -1237,20 +816,14 @@ public class FragmentEntryServiceTest {
 
 		Assert.assertEquals(
 			fragmentEntry.getGroupId(), copyFragmentEntry.getGroupId());
-
 		Assert.assertEquals(
 			fragmentEntry.getName() + " (Copy)", copyFragmentEntry.getName());
-
 		Assert.assertEquals(fragmentEntry.getCss(), copyFragmentEntry.getCss());
-
 		Assert.assertEquals(
 			fragmentEntry.getHtml(), copyFragmentEntry.getHtml());
-
 		Assert.assertEquals(fragmentEntry.getJs(), copyFragmentEntry.getJs());
-
 		Assert.assertEquals(
 			fragmentEntry.getStatus(), copyFragmentEntry.getStatus());
-
 		Assert.assertEquals(
 			fragmentEntry.getType(), copyFragmentEntry.getType());
 	}
@@ -2218,6 +1791,469 @@ public class FragmentEntryServiceTest {
 		Assert.assertEquals(
 			fragmentCompositionsAndFragmentEntries,
 			upperCaseFragmentCompositionsAndFragmentEntries);
+	}
+
+	private void _testGetFragmentEntriesByNameOrderByCreateDateComparator()
+		throws Exception {
+
+		FragmentCollection fragmentCollection =
+			FragmentTestUtil.addFragmentCollection(_group.getGroupId());
+
+		LocalDateTime localDateTime = LocalDateTime.now();
+
+		FragmentEntry fragmentEntry = FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(), "AC Fragment Entry",
+			Timestamp.valueOf(localDateTime));
+
+		localDateTime = localDateTime.plus(1, ChronoUnit.SECONDS);
+
+		FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(), "AA Fragment",
+			Timestamp.valueOf(localDateTime));
+
+		localDateTime = localDateTime.plus(1, ChronoUnit.SECONDS);
+
+		FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(), "AB Fragment Entry",
+			Timestamp.valueOf(localDateTime));
+
+		FragmentEntryCreateDateComparator fragmentEntryCreateDateComparatorAsc =
+			FragmentEntryCreateDateComparator.getInstance(true);
+
+		List<FragmentEntry> fragmentEntries =
+			_fragmentEntryService.getFragmentEntriesByName(
+				_group.getGroupId(),
+				fragmentCollection.getFragmentCollectionId(), "Entry",
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+				fragmentEntryCreateDateComparatorAsc);
+
+		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			firstFragmentEntry.getName());
+
+		FragmentEntryCreateDateComparator
+			fragmentEntryCreateDateComparatorDesc =
+				FragmentEntryCreateDateComparator.getInstance(false);
+
+		fragmentEntries = _fragmentEntryService.getFragmentEntriesByName(
+			_group.getGroupId(), fragmentCollection.getFragmentCollectionId(),
+			"Entry", QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+			fragmentEntryCreateDateComparatorDesc);
+
+		FragmentEntry lastFragmentEntry = fragmentEntries.get(
+			fragmentEntries.size() - 1);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			lastFragmentEntry.getName());
+	}
+
+	private void _testGetFragmentEntriesByNameOrderByNameComparator()
+		throws Exception {
+
+		FragmentCollection fragmentCollection =
+			FragmentTestUtil.addFragmentCollection(_group.getGroupId());
+
+		FragmentEntry fragmentEntry = FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(), "AB Fragment Entry");
+
+		FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(), "AA Fragment");
+
+		FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(), "AC Fragment Entry");
+
+		FragmentEntryNameComparator fragmentEntryNameComparatorAsc =
+			FragmentEntryNameComparator.getInstance(true);
+
+		List<FragmentEntry> fragmentEntries =
+			_fragmentEntryService.getFragmentEntriesByName(
+				_group.getGroupId(),
+				fragmentCollection.getFragmentCollectionId(), "Entry",
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+				fragmentEntryNameComparatorAsc);
+
+		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			firstFragmentEntry.getName());
+
+		FragmentEntryNameComparator fragmentEntryNameComparatorDesc =
+			FragmentEntryNameComparator.getInstance(false);
+
+		fragmentEntries = _fragmentEntryService.getFragmentEntriesByName(
+			_group.getGroupId(), fragmentCollection.getFragmentCollectionId(),
+			"Entry", QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+			fragmentEntryNameComparatorDesc);
+
+		FragmentEntry lastFragmentEntry = fragmentEntries.get(
+			fragmentEntries.size() - 1);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			lastFragmentEntry.getName());
+	}
+
+	private void _testGetFragmentEntriesByStatusOrderByCreateDateComparator()
+		throws Exception {
+
+		FragmentCollection fragmentCollection =
+			FragmentTestUtil.addFragmentCollection(_group.getGroupId());
+
+		LocalDateTime localDateTime = LocalDateTime.now();
+
+		FragmentEntryTestUtil.addFragmentEntryByStatus(
+			fragmentCollection.getFragmentCollectionId(), "AC Fragment Entry",
+			WorkflowConstants.STATUS_DRAFT, Timestamp.valueOf(localDateTime));
+
+		localDateTime = localDateTime.plus(1, ChronoUnit.SECONDS);
+
+		FragmentEntry fragmentEntry =
+			FragmentEntryTestUtil.addFragmentEntryByStatus(
+				fragmentCollection.getFragmentCollectionId(),
+				"AB Fragment Entry", WorkflowConstants.STATUS_APPROVED,
+				Timestamp.valueOf(localDateTime));
+
+		localDateTime = localDateTime.plus(1, ChronoUnit.SECONDS);
+
+		FragmentEntryTestUtil.addFragmentEntryByStatus(
+			fragmentCollection.getFragmentCollectionId(), "AA Fragment Entry",
+			WorkflowConstants.STATUS_APPROVED,
+			Timestamp.valueOf(localDateTime));
+
+		FragmentEntryCreateDateComparator fragmentEntryCreateDateComparatorAsc =
+			FragmentEntryCreateDateComparator.getInstance(true);
+
+		List<FragmentEntry> fragmentEntries =
+			_fragmentEntryService.getFragmentEntriesByStatus(
+				_group.getGroupId(),
+				fragmentCollection.getFragmentCollectionId(),
+				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, fragmentEntryCreateDateComparatorAsc);
+
+		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			firstFragmentEntry.getName());
+
+		FragmentEntryCreateDateComparator
+			fragmentEntryCreateDateComparatorDesc =
+				FragmentEntryCreateDateComparator.getInstance(false);
+
+		fragmentEntries = _fragmentEntryService.getFragmentEntriesByStatus(
+			_group.getGroupId(), fragmentCollection.getFragmentCollectionId(),
+			WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
+			QueryUtil.ALL_POS, fragmentEntryCreateDateComparatorDesc);
+
+		FragmentEntry lastFragmentEntry = fragmentEntries.get(
+			fragmentEntries.size() - 1);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			lastFragmentEntry.getName());
+	}
+
+	private void _testGetFragmentEntriesByStatusOrderByNameComparator()
+		throws Exception {
+
+		FragmentCollection fragmentCollection =
+			FragmentTestUtil.addFragmentCollection(_group.getGroupId());
+
+		FragmentEntryTestUtil.addFragmentEntryByStatus(
+			fragmentCollection.getFragmentCollectionId(), "AC Fragment Entry",
+			WorkflowConstants.STATUS_DRAFT);
+
+		FragmentEntry fragmentEntry =
+			FragmentEntryTestUtil.addFragmentEntryByStatus(
+				fragmentCollection.getFragmentCollectionId(),
+				"AB Fragment Entry", WorkflowConstants.STATUS_APPROVED);
+
+		FragmentEntryTestUtil.addFragmentEntryByStatus(
+			fragmentCollection.getFragmentCollectionId(), "AA Fragment",
+			WorkflowConstants.STATUS_APPROVED);
+
+		FragmentEntryNameComparator fragmentEntryNameComparatorAsc =
+			FragmentEntryNameComparator.getInstance(true);
+
+		List<FragmentEntry> fragmentEntries =
+			_fragmentEntryService.getFragmentEntriesByStatus(
+				_group.getGroupId(),
+				fragmentCollection.getFragmentCollectionId(),
+				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, fragmentEntryNameComparatorAsc);
+
+		FragmentEntry lastFragmentEntry = fragmentEntries.get(
+			fragmentEntries.size() - 1);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			lastFragmentEntry.getName());
+
+		FragmentEntryNameComparator fragmentEntryNameComparatorDesc =
+			FragmentEntryNameComparator.getInstance(false);
+
+		fragmentEntries = _fragmentEntryService.getFragmentEntriesByStatus(
+			_group.getGroupId(), fragmentCollection.getFragmentCollectionId(),
+			WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
+			QueryUtil.ALL_POS, fragmentEntryNameComparatorDesc);
+
+		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			firstFragmentEntry.getName());
+	}
+
+	private void _testGetFragmentEntriesByType() throws Exception {
+		FragmentCollection fragmentCollection =
+			FragmentTestUtil.addFragmentCollection(_group.getGroupId());
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId());
+
+		List<FragmentEntry> originalFragmentEntries =
+			_fragmentEntryService.getFragmentEntriesByTypeAndStatus(
+				_group.getGroupId(),
+				fragmentCollection.getFragmentCollectionId(),
+				FragmentConstants.TYPE_COMPONENT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		_fragmentEntryService.addFragmentEntry(
+			null, _group.getGroupId(),
+			fragmentCollection.getFragmentCollectionId(), "FRAGMENTENTRYKEYONE",
+			"Fragment Entry One", RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(), false,
+			"{fieldSets: []}", null, 0, false, false,
+			FragmentConstants.TYPE_COMPONENT, null,
+			WorkflowConstants.STATUS_APPROVED, serviceContext);
+
+		_fragmentEntryService.addFragmentEntry(
+			null, _group.getGroupId(),
+			fragmentCollection.getFragmentCollectionId(), "FRAGMENTENTRYKEYTWO",
+			"Fragment Entry Two", RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(), false,
+			"{fieldSets: []}", null, 0, false, false,
+			FragmentConstants.TYPE_SECTION, null,
+			WorkflowConstants.STATUS_APPROVED, serviceContext);
+
+		List<FragmentEntry> actualFragmentEntries =
+			_fragmentEntryService.getFragmentEntriesByTypeAndStatus(
+				_group.getGroupId(),
+				fragmentCollection.getFragmentCollectionId(),
+				FragmentConstants.TYPE_COMPONENT,
+				WorkflowConstants.STATUS_APPROVED);
+
+		Assert.assertEquals(
+			actualFragmentEntries.toString(),
+			originalFragmentEntries.size() + 1, actualFragmentEntries.size());
+	}
+
+	private void _testGetFragmentEntriesByTypeOrderByCreateDateComparator()
+		throws Exception {
+
+		FragmentCollection fragmentCollection =
+			FragmentTestUtil.addFragmentCollection(_group.getGroupId());
+
+		LocalDateTime localDateTime = LocalDateTime.now();
+
+		FragmentEntryTestUtil.addFragmentEntryByType(
+			fragmentCollection.getFragmentCollectionId(), "AC Fragment Entry",
+			FragmentConstants.TYPE_SECTION, Timestamp.valueOf(localDateTime));
+
+		localDateTime = localDateTime.plus(1, ChronoUnit.SECONDS);
+
+		FragmentEntry fragmentEntry =
+			FragmentEntryTestUtil.addFragmentEntryByType(
+				fragmentCollection.getFragmentCollectionId(),
+				"AB Fragment Entry", FragmentConstants.TYPE_COMPONENT,
+				Timestamp.valueOf(localDateTime));
+
+		localDateTime = localDateTime.plus(1, ChronoUnit.SECONDS);
+
+		FragmentEntryTestUtil.addFragmentEntryByType(
+			fragmentCollection.getFragmentCollectionId(), "AA Fragment Entry",
+			FragmentConstants.TYPE_COMPONENT, Timestamp.valueOf(localDateTime));
+
+		FragmentEntryCreateDateComparator fragmentEntryCreateDateComparatorAsc =
+			FragmentEntryCreateDateComparator.getInstance(true);
+
+		List<FragmentEntry> fragmentEntries =
+			_fragmentEntryService.getFragmentEntriesByType(
+				_group.getGroupId(),
+				fragmentCollection.getFragmentCollectionId(),
+				FragmentConstants.TYPE_COMPONENT, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, fragmentEntryCreateDateComparatorAsc);
+
+		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			firstFragmentEntry.getName());
+
+		FragmentEntryCreateDateComparator
+			fragmentEntryCreateDateComparatorDesc =
+				FragmentEntryCreateDateComparator.getInstance(false);
+
+		fragmentEntries = _fragmentEntryService.getFragmentEntriesByType(
+			_group.getGroupId(), fragmentCollection.getFragmentCollectionId(),
+			FragmentConstants.TYPE_COMPONENT, QueryUtil.ALL_POS,
+			QueryUtil.ALL_POS, fragmentEntryCreateDateComparatorDesc);
+
+		FragmentEntry lastFragmentEntry = fragmentEntries.get(
+			fragmentEntries.size() - 1);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			lastFragmentEntry.getName());
+	}
+
+	private void _testGetFragmentEntriesByTypeOrderByNameComparator()
+		throws Exception {
+
+		FragmentCollection fragmentCollection =
+			FragmentTestUtil.addFragmentCollection(_group.getGroupId());
+
+		FragmentEntryTestUtil.addFragmentEntryByType(
+			fragmentCollection.getFragmentCollectionId(), "AC Fragment Entry",
+			FragmentConstants.TYPE_SECTION);
+
+		FragmentEntry fragmentEntry =
+			FragmentEntryTestUtil.addFragmentEntryByType(
+				fragmentCollection.getFragmentCollectionId(),
+				"AB Fragment Entry", FragmentConstants.TYPE_COMPONENT);
+
+		FragmentEntryTestUtil.addFragmentEntryByType(
+			fragmentCollection.getFragmentCollectionId(), "AA Fragment Entry",
+			FragmentConstants.TYPE_COMPONENT);
+
+		FragmentEntryNameComparator fragmentEntryNameComparatorAsc =
+			FragmentEntryNameComparator.getInstance(true);
+
+		List<FragmentEntry> fragmentEntries =
+			_fragmentEntryService.getFragmentEntriesByType(
+				_group.getGroupId(),
+				fragmentCollection.getFragmentCollectionId(),
+				FragmentConstants.TYPE_COMPONENT, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, fragmentEntryNameComparatorAsc);
+
+		FragmentEntry lastFragmentEntry = fragmentEntries.get(
+			fragmentEntries.size() - 1);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			lastFragmentEntry.getName());
+
+		FragmentEntryNameComparator fragmentEntryNameComparatorDesc =
+			FragmentEntryNameComparator.getInstance(false);
+
+		fragmentEntries = _fragmentEntryService.getFragmentEntriesByType(
+			_group.getGroupId(), fragmentCollection.getFragmentCollectionId(),
+			FragmentConstants.TYPE_COMPONENT, QueryUtil.ALL_POS,
+			QueryUtil.ALL_POS, fragmentEntryNameComparatorDesc);
+
+		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			firstFragmentEntry.getName());
+	}
+
+	private void _testGetFragmentEntriesOrderByCreateDateComparator()
+		throws Exception {
+
+		FragmentCollection fragmentCollection =
+			FragmentTestUtil.addFragmentCollection(_group.getGroupId());
+
+		LocalDateTime localDateTime = LocalDateTime.now();
+
+		FragmentEntry fragmentEntry = FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(), "AB Fragment Entry",
+			Timestamp.valueOf(localDateTime));
+
+		localDateTime = localDateTime.plus(1, ChronoUnit.SECONDS);
+
+		FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(), "AA Fragment Entry",
+			Timestamp.valueOf(localDateTime));
+
+		FragmentEntryCreateDateComparator fragmentEntryCreateDateComparatorAsc =
+			FragmentEntryCreateDateComparator.getInstance(true);
+
+		List<FragmentEntry> fragmentEntries =
+			_fragmentEntryService.getFragmentEntries(
+				_group.getGroupId(),
+				fragmentCollection.getFragmentCollectionId(), QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, fragmentEntryCreateDateComparatorAsc);
+
+		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			firstFragmentEntry.getName());
+
+		FragmentEntryCreateDateComparator
+			fragmentEntryCreateDateComparatorDesc =
+				FragmentEntryCreateDateComparator.getInstance(false);
+
+		fragmentEntries = _fragmentEntryService.getFragmentEntries(
+			_group.getGroupId(), fragmentCollection.getFragmentCollectionId(),
+			QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+			fragmentEntryCreateDateComparatorDesc);
+
+		FragmentEntry lastFragmentEntry = fragmentEntries.get(
+			fragmentEntries.size() - 1);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			lastFragmentEntry.getName());
+	}
+
+	private void _testGetFragmentEntriesOrderByNameComparator()
+		throws Exception {
+
+		FragmentCollection fragmentCollection =
+			FragmentTestUtil.addFragmentCollection(_group.getGroupId());
+
+		FragmentEntry fragmentEntry = FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(), "AB Fragment Entry");
+
+		FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(), "AA Fragment Entry");
+
+		FragmentEntryNameComparator fragmentEntryNameComparatorAsc =
+			FragmentEntryNameComparator.getInstance(true);
+
+		List<FragmentEntry> fragmentEntries =
+			_fragmentEntryService.getFragmentEntries(
+				_group.getGroupId(),
+				fragmentCollection.getFragmentCollectionId(), QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, fragmentEntryNameComparatorAsc);
+
+		FragmentEntry lastFragmentEntry = fragmentEntries.get(
+			fragmentEntries.size() - 1);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			lastFragmentEntry.getName());
+
+		FragmentEntryNameComparator fragmentEntryNameComparatorDesc =
+			FragmentEntryNameComparator.getInstance(false);
+
+		fragmentEntries = _fragmentEntryService.getFragmentEntries(
+			_group.getGroupId(), fragmentCollection.getFragmentCollectionId(),
+			QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+			fragmentEntryNameComparatorDesc);
+
+		FragmentEntry firstFragmentEntry = fragmentEntries.get(0);
+
+		Assert.assertEquals(
+			fragmentEntries.toString(), fragmentEntry.getName(),
+			firstFragmentEntry.getName());
 	}
 
 	private void _testUpdatePreviewFileEntryId(FragmentEntry fragmentEntry)
