@@ -151,9 +151,7 @@ public abstract class BaseSegmentsEntryProvider
 		long groupId, String className, long classPK, Context context,
 		long[] filterSegmentsEntryIds, long[] segmentsEntryIds) {
 
-		if (!FeatureFlagManagerUtil.isEnabled(
-				CompanyConstants.SYSTEM, "LPD-78863")) {
-
+		if (!isEnabled()) {
 			return new long[0];
 		}
 
@@ -265,6 +263,11 @@ public abstract class BaseSegmentsEntryProvider
 	}
 
 	protected abstract String getSource();
+
+	protected boolean isEnabled() {
+		return FeatureFlagManagerUtil.isEnabled(
+			CompanyConstants.SYSTEM, "LPD-78863");
+	}
 
 	protected boolean isMember(
 		String className, long classPK, Context context,

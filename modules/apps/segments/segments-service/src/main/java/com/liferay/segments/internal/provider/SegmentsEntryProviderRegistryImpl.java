@@ -174,16 +174,20 @@ public class SegmentsEntryProviderRegistryImpl
 			return String.valueOf(classPK);
 		}
 
+		String audiencesCookie = null;
 		String jSessionId = null;
 
 		String[] cookies = (String[])context.get(Context.COOKIES);
 
 		if (cookies != null) {
 			for (String cookie : cookies) {
-				if (StringUtil.startsWith(cookie, "JSESSIONID")) {
-					jSessionId = cookie;
+				if (StringUtil.startsWith(
+						cookie, "com.liferay.frontend.js.audiences=")) {
 
-					break;
+					audiencesCookie = cookie;
+				}
+				else if (StringUtil.startsWith(cookie, "JSESSIONID")) {
+					jSessionId = cookie;
 				}
 			}
 		}
@@ -200,7 +204,7 @@ public class SegmentsEntryProviderRegistryImpl
 
 		return String.valueOf(
 			Objects.hash(
-				classPK,
+				classPK, GetterUtil.get(audiencesCookie, StringPool.BLANK),
 				GetterUtil.get(context.get(Context.BROWSER), StringPool.BLANK),
 				GetterUtil.get(context.get(Context.HOSTNAME), StringPool.BLANK),
 				GetterUtil.get(
