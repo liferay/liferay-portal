@@ -303,6 +303,51 @@ export default function createSitePageDataSource({
 		);
 	}
 
+	async function fetchVisibleChildren(
+		parentItem: PageTreePickerItem<SitePage | null>,
+		page: number
+	): Promise<Omit<ChildrenScan, 'nextPage'>> {
+		const {items: sitePages, totalCount} = await fetchPage(
+			getChildrenURL(parentItem, page)
+		);
+
+		sitePages.forEach((sitePage) => registerSitePage(sitePage));
+
+		const childItems = await toItems(sitePages);
+
+		return {
+			complete: page * pageSize >= totalCount,
+			items: childItems.filter(
+				(childItem) => !childItem.disabled || childItem.hasChildren
+			),
+		};
+	}
+
+	async function fillChildrenScan(
+		parentItem: PageTreePickerItem<SitePage | null>,
+		childrenScan: ChildrenScan,
+		itemsCount: number
+	): Promise<ChildrenScan> {
+		if (childrenScan.complete || childrenScan.items.length >= itemsCount) {
+			return childrenScan;
+		}
+
+		const {complete, items} = await fetchVisibleChildren(
+			parentItem,
+			childrenScan.nextPage
+		);
+
+		return fillChildrenScan(
+			parentItem,
+			{
+				complete,
+				items: [...childrenScan.items, ...items],
+				nextPage: childrenScan.nextPage + 1,
+			},
+			itemsCount
+		);
+	}
+
 	async function getAncestorSitePages(
 		sitePage: SitePage
 	): Promise<SitePage[]> {
@@ -422,31 +467,9 @@ export default function createSitePageDataSource({
 		const childrenScanPromise = (
 			childrenScanPromises.get(parentItem.id) ??
 			Promise.resolve({complete: false, items: [], nextPage: 1})
-		).then(async (childrenScan) => {
-			let {complete, items, nextPage} = childrenScan;
-
-			while (!complete && items.length < itemsCount) {
-				const {items: sitePages, totalCount} = await fetchPage(
-					getChildrenURL(parentItem, nextPage)
-				);
-
-				sitePages.forEach((sitePage) => registerSitePage(sitePage));
-
-				const childItems = await toItems(sitePages);
-
-				complete = nextPage * pageSize >= totalCount;
-				items = [
-					...items,
-					...childItems.filter(
-						(childItem) =>
-							!childItem.disabled || childItem.hasChildren
-					),
-				];
-				nextPage++;
-			}
-
-			return {complete, items, nextPage};
-		});
+		).then((childrenScan) =>
+			fillChildrenScan(parentItem, childrenScan, itemsCount)
+		);
 
 		childrenScanPromises.set(parentItem.id, childrenScanPromise);
 
