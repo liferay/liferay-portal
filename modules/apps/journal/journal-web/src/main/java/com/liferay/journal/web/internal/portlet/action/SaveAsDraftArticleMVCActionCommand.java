@@ -53,6 +53,8 @@ public class SaveAsDraftArticleMVCActionCommand extends BaseMVCActionCommand {
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
+		hideDefaultSuccessMessage(actionRequest);
+
 		try {
 			JournalArticle article = _processAction(actionRequest);
 
