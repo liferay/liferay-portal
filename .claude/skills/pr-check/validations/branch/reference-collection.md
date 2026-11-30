@@ -1,6 +1,6 @@
 # Reference Collection
 
-Flags an `@Reference` annotation that a branch adds to a `List`, `Collection`, or `Set` field in module code. Declarative Services fills such a field with every matching service when the component activates, and a component with a static greedy reference restarts whenever one of those services comes or goes. The fix is a `ServiceTrackerList` that `ServiceTrackerListFactory.open` opens in the `@Activate` method and the `@Deactivate` method closes, which starts tracking the services on first use and follows them without restarting the component.
+Flags an `@Reference` annotation that a branch adds to a `List`, `Collection`, or `Set` field in module code. Declarative Services fills such a field with every matching service when the component activates, and a component with a static greedy reference restarts whenever one of those services comes or goes. The fix is a `ServiceTrackerList` that the `@Activate` method opens with `ServiceTrackerListFactory.open` and the `@Deactivate` method closes, which starts tracking the services on first use and follows them without restarting the component.
 
 ## Source Formatter Candidate
 
@@ -14,7 +14,7 @@ This validation stands in for a Source Formatter check. Source Formatter catches
 
 ## Command
 
-This check is static and needs no build. It reads each changed Java file under `src/main/java` in `modules` that the branch keeps, drops comments and string literals, and reports each `@Reference` annotation, with or without attributes, that annotates a field of type `Collection`, `List`, `NavigableSet`, `Set`, or `SortedSet` with any modifiers other than `static`, when the branch adds a line of the annotation or of the field. A `Map` field is not reported. The **Match** leaves out `DynamicGreedyFieldReplaceComponent.java` under `modules/test/scr-reference-dynamic-greedy-test-impl`, which tests how Declarative Services replaces such a field. Each finding prints as `<path>:<line>: uses @Reference on a collection field`.
+This check is static and needs no build. It reads each changed Java file under `src/main/java` in `modules` that the branch keeps, drops comments and string literals, and reports each `@Reference` annotation, with or without attributes, that annotates a field that is not `static` and whose type is `Collection`, `List`, `NavigableSet`, `Set`, or `SortedSet`, when the branch adds a line of the annotation or of the field. A `Map` field is not reported. The **Match** leaves out `DynamicGreedyFieldReplaceComponent.java` under `modules/test/scr-reference-dynamic-greedy-test-impl`, which tests how Declarative Services replaces such a field. Each finding prints as `<path>:<line>: uses @Reference on a collection field`.
 
 ```bash
 ADDED='
@@ -199,10 +199,10 @@ Use `while read` rather than a `for` over an unquoted substitution, so a path ho
 
 An empty `${FINDINGS}` means that the branch adds no `@Reference` collection field to module code, and the validation passes.
 
-Otherwise, read the code that each line names. A line is not a finding when the code tests how Declarative Services fills or replaces such a field, which belongs in `reference.collection.excludes` instead. Every other line is a finding, and the validation fails. Report the message below to the developer with one row for each finding and return it as the failure note.
+Otherwise, read the code that each line names. A line is not a finding when the code tests how Declarative Services fills or replaces such a field, which belongs in the exclusions of the **Match** instead. Every other line is a finding, and the validation fails. Report the message below to the developer with one row for each finding and return it as the failure note.
 
 ```markdown
-**A component uses `@Reference` on a collection field.** Replace the field with a `ServiceTrackerList` that `ServiceTrackerListFactory.open` opens in the `@Activate` method and the `@Deactivate` method closes. A `ServiceTrackerList` without a comparator returns the services by descending service ranking, so pass `Comparator.naturalOrder()` where the code relies on the ascending order of the Declarative Services list. For additional questions, use #t-core-infrastructure on Slack.
+**A component uses `@Reference` on a collection field.** Replace the field with a `ServiceTrackerList` that the `@Activate` method opens with `ServiceTrackerListFactory.open` and the `@Deactivate` method closes. A `ServiceTrackerList` without a comparator returns the services by descending service ranking, so pass `Comparator.naturalOrder()` where the code relies on the ascending order of the Declarative Services list. For additional questions, use #t-core-infrastructure on Slack.
 
 | File | Line | Fix |
 | --- | --- | --- |
