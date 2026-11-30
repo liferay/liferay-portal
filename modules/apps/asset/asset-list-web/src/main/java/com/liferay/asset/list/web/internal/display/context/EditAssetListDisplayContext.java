@@ -72,7 +72,6 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.OrderByComparatorFactoryUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropertiesParamUtil;
@@ -274,9 +273,6 @@ public class EditAssetListDisplayContext {
 	public Map<String, Object> getAudienceVariationsData()
 		throws PortalException {
 
-		List<AssetListEntryAudienceEntryRel> assetListEntryAudienceEntryRels =
-			_getAssetListEntryAudienceEntryRels();
-
 		return HashMapBuilder.<String, Object>put(
 			"addVariationURL",
 			() -> PortletURLBuilder.create(
@@ -294,7 +290,8 @@ public class EditAssetListDisplayContext {
 		).put(
 			"assetListEntryValid", _isAssetListEntryValid()
 		).put(
-			"audiences", () -> _getAudiences(assetListEntryAudienceEntryRels)
+			"audiences",
+			() -> AudienceVariationUtil.getAudiences(getAssetListEntry())
 		).put(
 			"defaultVariation",
 			() -> JSONUtil.put(
@@ -322,7 +319,7 @@ public class EditAssetListDisplayContext {
 		).put(
 			"variations",
 			_getAssetListEntryAudienceEntryRelJSONArray(
-				assetListEntryAudienceEntryRels)
+				_getAssetListEntryAudienceEntryRels())
 		).build();
 	}
 
@@ -1365,53 +1362,6 @@ public class EditAssetListDisplayContext {
 					"label", assetTagName
 				).put(
 					"value", assetTagName
-				).build();
-			});
-	}
-
-	private List<Map<String, Object>> _getAudiences(
-			List<AssetListEntryAudienceEntryRel>
-				assetListEntryAudienceEntryRels)
-		throws PortalException {
-
-		AssetListEntry assetListEntry = getAssetListEntry();
-
-		Group group = GroupLocalServiceUtil.getGroup(
-			assetListEntry.getGroupId());
-
-		if (group.isStagingGroup()) {
-			group = group.getLiveGroup();
-		}
-
-		String groupERC = group.getExternalReferenceCode();
-
-		List<String> audienceEntryERCs = TransformUtil.transform(
-			assetListEntryAudienceEntryRels,
-			AssetListEntryAudienceEntryRel::getAudienceEntryERC);
-
-		return TransformUtil.transform(
-			AudiencesEntryLocalServiceUtil.getAudiencesEntries(
-				_themeDisplay.getCompanyId(), QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS,
-				OrderByComparatorFactoryUtil.create(
-					"AudiencesEntry", "name", true)),
-			audiencesEntry -> {
-				if (audienceEntryERCs.contains(
-						audiencesEntry.getExternalReferenceCode())) {
-
-					return null;
-				}
-
-				List<String> groupERCs = audiencesEntry.getGroupERCs();
-
-				if (!groupERCs.isEmpty() && !groupERCs.contains(groupERC)) {
-					return null;
-				}
-
-				return HashMapBuilder.<String, Object>put(
-					"label", audiencesEntry.getName()
-				).put(
-					"value", audiencesEntry.getExternalReferenceCode()
 				).build();
 			});
 	}
