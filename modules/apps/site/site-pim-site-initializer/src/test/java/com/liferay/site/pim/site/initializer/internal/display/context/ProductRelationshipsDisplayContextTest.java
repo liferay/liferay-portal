@@ -201,10 +201,9 @@ public class ProductRelationshipsDisplayContextTest {
 				searchAPIURL.contains(
 					URLCodec.encodeURL(
 						StringBundler.concat(
-							"cmsSection eq 'products' and classNameId ne ",
-							objectEntryFolderClassNameId,
-							" and groupIds/any(g:g eq ",
-							objectEntry.getGroupId(),
+							"classNameId ne ", objectEntryFolderClassNameId,
+							" and cmsSection eq 'products' and ",
+							"groupIds/any(g:g eq ", objectEntry.getGroupId(),
 							") and not (entryClassPK in (",
 							objectEntry.getObjectEntryId()))));
 			Assert.assertTrue(
