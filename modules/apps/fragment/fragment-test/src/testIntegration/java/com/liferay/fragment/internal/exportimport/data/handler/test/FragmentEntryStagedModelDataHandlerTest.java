@@ -405,14 +405,13 @@ public class FragmentEntryStagedModelDataHandlerTest
 		FragmentEntry importedFragmentEntry =
 			(FragmentEntry)importedStagedModel;
 
-		Assert.assertNotNull(importedStagedModel);
-
 		Assert.assertNotEquals(
 			fragmentEntryLink.getCss(), importedFragmentEntry.getCss());
 		Assert.assertNotEquals(
 			fragmentEntryLink.getHtml(), importedFragmentEntry.getHtml());
 		Assert.assertNotEquals(
 			fragmentEntryLink.getJs(), importedFragmentEntry.getJs());
+
 		validateImportedStagedModel(stagedModel, importedStagedModel);
 	}
 
