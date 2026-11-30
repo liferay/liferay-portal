@@ -293,6 +293,30 @@ public class HeadlessBuilderResourceTest extends BaseTestCase {
 					"responseAPISchemaToAPIEndpoints");
 				_assertEndpoint("headless-builder/sorts");
 
+				JSONObject apiSchemaJSONObject =
+					HTTPTestUtil.invokeToJSONObject(
+						JSONUtil.put(
+							"mainObjectDefinitionERC", "L_API_APPLICATION"
+						).put(
+							"name", RandomTestUtil.randomString()
+						).put(
+							"r_apiApplicationToAPISchemas_l_apiApplicationId",
+							apiApplicationJSONObject.getLong("id")
+						).toString(),
+						"headless-builder/schemas", Http.Method.POST);
+
+				Assert.assertEquals(
+					"BAD_REQUEST", apiSchemaJSONObject.get("status"));
+
+				JSONAssert.assertEquals(
+					JSONUtil.put(
+						"totalCount", 0
+					).toString(),
+					HTTPTestUtil.invokeToJSONObject(
+						null, "headless-builder/schemas", Http.Method.GET
+					).toString(),
+					JSONCompareMode.LENIENT);
+
 				try (LogCapture logCapture =
 						LoggerTestUtil.configureLog4JLogger(
 							"portal_web.docroot.errors.code_jsp",
@@ -348,6 +372,25 @@ public class HeadlessBuilderResourceTest extends BaseTestCase {
 						null, "headless-builder/applications", Http.Method.GET
 					).toString(),
 					JSONCompareMode.LENIENT);
+
+				JSONObject companyAPIApplicationJSONObject =
+					HTTPTestUtil.invokeToJSONObject(
+						null,
+						"headless-builder/applications" +
+							"/by-external-reference-code/" +
+								_API_APPLICATION_ERC_1,
+						Http.Method.GET);
+
+				assertSuccessfulJSONObject(
+					JSONUtil.put(
+						"mainObjectDefinitionERC", "L_API_APPLICATION"
+					).put(
+						"name", RandomTestUtil.randomString()
+					).put(
+						"r_apiApplicationToAPISchemas_l_apiApplicationId",
+						companyAPIApplicationJSONObject.getLong("id")
+					).toString(),
+					"headless-builder/schemas", Http.Method.POST);
 
 				assertSuccessfulJSONObject(
 					null,
