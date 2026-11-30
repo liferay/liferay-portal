@@ -113,7 +113,7 @@ public class AssetCategorizationLoader {
 		Map<Long, List<AssetEntryAssetCategoryRel>>
 			assetEntryAssetCategoryRelsMap =
 				_assetEntryAssetCategoryRelLocalService.
-					getAssetEntryAssetCategoryRelsByAssetEntryIds(
+					getAssetEntryAssetCategoryRelsMapByAssetEntryIds(
 						TransformUtil.transformToLongArray(
 							_assetEntriesMap.values(), AssetEntry::getEntryId));
 

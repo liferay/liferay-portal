@@ -306,7 +306,7 @@ public class AssetEntryAssetCategoryRelLocalServiceTest {
 		Map<Long, List<AssetEntryAssetCategoryRel>>
 			assetEntryAssetCategoryRelsMap =
 				_assetEntryAssetCategoryRelLocalService.
-					getAssetEntryAssetCategoryRelsByAssetEntryIds(
+					getAssetEntryAssetCategoryRelsMapByAssetEntryIds(
 						assetEntryIds);
 
 		Assert.assertEquals(
@@ -341,7 +341,7 @@ public class AssetEntryAssetCategoryRelLocalServiceTest {
 		Assert.assertEquals(
 			Collections.emptyMap(),
 			_assetEntryAssetCategoryRelLocalService.
-				getAssetEntryAssetCategoryRelsByAssetEntryIds(new long[0]));
+				getAssetEntryAssetCategoryRelsMapByAssetEntryIds(new long[0]));
 	}
 
 	@Test
