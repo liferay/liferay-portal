@@ -96,13 +96,13 @@ public class GetWorkspaceGroupChannelUserSessionsPageResponseTest {
 		List<GetWorkspaceGroupChannelEventsPageResponse.Event> events =
 			userSession.getEvents();
 
-		Assert.assertEquals(events.toString(), 1, events.size());
-
 		GetWorkspaceGroupChannelEventsPageResponse.Event event = events.get(0);
 
 		Assert.assertEquals(
 			Date.from(Instant.parse("2026-10-20T06:41:03Z")),
 			event.getEventDate());
+
+		Assert.assertEquals(events.toString(), 1, events.size());
 
 		Assert.assertEquals(individualId, userSession.getIndividualId());
 	}

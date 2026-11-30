@@ -77,8 +77,6 @@ public class IndividualDTOConverterTest {
 
 		Account[] accounts = individual.getAccounts();
 
-		Assert.assertEquals(Arrays.toString(accounts), 1, accounts.length);
-
 		Account account = accounts[0];
 
 		Assert.assertEquals(
@@ -98,6 +96,8 @@ public class IndividualDTOConverterTest {
 		Assert.assertEquals(
 			Integer.valueOf((int)engineClientAccount.getNumberOfEmployees()),
 			account.getNumberOfEmployees());
+
+		Assert.assertEquals(Arrays.toString(accounts), 1, accounts.length);
 	}
 
 	private void _testToDTOWithDemographics() {
