@@ -9,6 +9,7 @@ import React from 'react';
 
 import {useSelectMultipleItems} from '../contexts/ControlsContext';
 import {useSelector} from '../contexts/StoreContext';
+import {isLaunchSetDraft} from '../utils/isLaunchSetDraft';
 import {onDiscardDraft} from './DiscardDraftButton';
 import {useDisabledRedo, useDisabledUndo} from './undo/Undo';
 import {useHistoryItems, useOnHistoryItemClick} from './undo/UndoHistory';
@@ -74,13 +75,22 @@ export default function ToolbarActionsDropdown({discardDraftFormRef}) {
 						onClick: onToggleSidebars,
 						symbolLeft: 'view',
 					},
-					{type: 'divider'},
-					{
-						disabled: disabledDiscardDraft,
-						label: Liferay.Language.get('discard-draft'),
-						onClick: (event) =>
-							onDiscardDraft(event, discardDraftFormRef.current),
-					},
+					...(!isLaunchSetDraft()
+						? [
+								{type: 'divider'},
+								{
+									disabled: disabledDiscardDraft,
+									label: Liferay.Language.get(
+										'discard-draft'
+									),
+									onClick: (event) =>
+										onDiscardDraft(
+											event,
+											discardDraftFormRef.current
+										),
+								},
+							]
+						: []),
 				]}
 				trigger={
 					<ClayButtonWithIcon

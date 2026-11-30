@@ -267,15 +267,17 @@ function ToolbarBody({className}: {className?: string}) {
 					</ul>
 				</li>
 
-				<li className="d-lg-flex d-none nav-item">
-					<form
-						action={config.discardDraftURL}
-						method="POST"
-						ref={discardDraftFormRef}
-					>
-						<DiscardDraftButton />
-					</form>
-				</li>
+				{!isLaunchSetDraft() && (
+					<li className="d-lg-flex d-none nav-item">
+						<form
+							action={config.discardDraftURL}
+							method="POST"
+							ref={discardDraftFormRef}
+						>
+							<DiscardDraftButton />
+						</form>
+					</li>
+				)}
 
 				<li className="d-lg-none nav-item">
 					<ToolbarActionsDropdown
