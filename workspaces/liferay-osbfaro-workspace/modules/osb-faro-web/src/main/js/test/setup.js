@@ -34,6 +34,7 @@ global.AUI = () => ({
 });
 
 global.Liferay = {
+	destroyComponent: jest.fn(),
 	FeatureFlags: {},
 	Language: {
 		available: {
@@ -45,10 +46,18 @@ global.Liferay = {
 		get: lang,
 	},
 	Util: {
+		escapeHTML: (string) =>
+			string
+				.replace(/&/g, '&amp;')
+				.replace(/</g, '&lt;')
+				.replace(/>/g, '&gt;')
+				.replace(/"/g, '&quot;')
+				.replace(/'/g, '&#039;'),
 		fetch: () =>
 			Promise.resolve({
 				json: () => Promise.resolve({items: []}),
 			}),
+		openToast: jest.fn(),
 	},
 };
 
