@@ -77,8 +77,6 @@ public class DataSourceResourceTest extends BaseDataSourceResourceTestCase {
 
 		List<OrderByField> orderByFields = (List<OrderByField>)objects[8];
 
-		Assert.assertEquals(orderByFields.toString(), 1, orderByFields.size());
-
 		OrderByField orderByField = orderByFields.get(0);
 
 		Assert.assertEquals("name", orderByField.getFieldName());
@@ -91,6 +89,8 @@ public class DataSourceResourceTest extends BaseDataSourceResourceTestCase {
 		Assert.assertNull(objects[4]);
 		Assert.assertNull(objects[5]);
 		Assert.assertNull(objects[8]);
+
+		Assert.assertEquals(orderByFields.toString(), 1, orderByFields.size());
 	}
 
 	@Ignore
