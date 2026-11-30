@@ -1,0 +1,18 @@
+[#--
+	Place in the item of a Collection Display. The itemSelector configuration
+	field exposes the current item as itemObject, the "Field Names" configuration
+	names the fields that fill the attributes, and whatever is dropped in the drop
+	zone becomes the tooltip. The drop zone is always rendered because the page
+	editor pairs each drop zone with an item of the page structure.
+--]
+
+[#assign
+	values = (itemObject.getValues())!{}
+
+	latitude = values[configuration.latitudeField]!0
+	longitude = values[configuration.longitudeField]!0
+/]
+
+<map-item data-layout-mode="${layoutMode}" id="${(itemObject.getObjectEntryId()?c)!}" latitude="${latitude?is_number?then(latitude?c, latitude)}" longitude="${longitude?is_number?then(longitude?c, longitude)}" name="${htmlUtil.escapeAttribute(values[configuration.nameField]!)}" tier-key="${htmlUtil.escapeAttribute(values[configuration.tierField]!)}">
+	<lfr-drop-zone data-lfr-drop-zone-id="tooltip"></lfr-drop-zone>
+</map-item>
