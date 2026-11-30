@@ -6,6 +6,7 @@
 package com.liferay.layout.content.internal.upgrade.registry;
 
 import com.liferay.layout.content.internal.upgrade.v1_1_0.util.LayoutContentVersionPreviewTable;
+import com.liferay.layout.content.internal.upgrade.v1_2_0.LayoutContentVersionPreviewStatusUpgradeProcess;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
 
 import org.osgi.service.component.annotations.Component;
@@ -21,6 +22,10 @@ public class LayoutContentServiceUpgradeStepRegistrator
 	public void register(Registry registry) {
 		registry.register(
 			"1.0.0", "1.1.0", LayoutContentVersionPreviewTable.create());
+
+		registry.register(
+			"1.1.0", "1.2.0",
+			new LayoutContentVersionPreviewStatusUpgradeProcess());
 	}
 
 }
