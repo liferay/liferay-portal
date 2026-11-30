@@ -57,10 +57,7 @@ public class ServletContextUtil {
 	}
 
 	private static final Snapshot<FDSSerializer> _fdsSerializerSnapshot =
-		new Snapshot<>(
-			ServletContextUtil.class, FDSSerializer.class,
-			"(frontend.data.set.serializer.type=" + FDSSerializer.TYPE_SYSTEM +
-				")");
+		new Snapshot<>(ServletContextUtil.class, FDSSerializer.class);
 	private static final Snapshot<Portal> _portalSnapshot = new Snapshot<>(
 		ServletContextUtil.class, Portal.class);
 	private static final Snapshot<ServletContext> _servletContextSnapshot =
