@@ -134,6 +134,8 @@ public class ListTypeEntryPersistenceTest {
 
 		newListTypeEntry.setName(RandomTestUtil.randomString());
 
+		newListTypeEntry.setPriority(RandomTestUtil.nextInt());
+
 		newListTypeEntry.setSystem(RandomTestUtil.randomBoolean());
 
 		newListTypeEntry.setType(RandomTestUtil.randomString());
@@ -179,6 +181,9 @@ public class ListTypeEntryPersistenceTest {
 			existingListTypeEntry.getKey(), newListTypeEntry.getKey());
 		Assert.assertEquals(
 			existingListTypeEntry.getName(), newListTypeEntry.getName());
+		Assert.assertEquals(
+			existingListTypeEntry.getPriority(),
+			newListTypeEntry.getPriority());
 		Assert.assertEquals(
 			existingListTypeEntry.isSystem(), newListTypeEntry.isSystem());
 		Assert.assertEquals(
@@ -274,7 +279,8 @@ public class ListTypeEntryPersistenceTest {
 			"externalReferenceCode", true, "listTypeEntryId", true, "companyId",
 			true, "userId", true, "userName", true, "createDate", true,
 			"modifiedDate", true, "listTypeDefinitionId", true, "key", true,
-			"name", true, "system", true, "type", true, "status", true);
+			"name", true, "priority", true, "system", true, "type", true,
+			"status", true);
 	}
 
 	@Test
@@ -594,6 +600,8 @@ public class ListTypeEntryPersistenceTest {
 
 		listTypeEntry.setName(RandomTestUtil.randomString());
 
+		listTypeEntry.setPriority(RandomTestUtil.nextInt());
+
 		listTypeEntry.setSystem(RandomTestUtil.randomBoolean());
 
 		listTypeEntry.setType(RandomTestUtil.randomString());
@@ -611,4 +619,4 @@ public class ListTypeEntryPersistenceTest {
 	private ClassLoader _dynamicQueryClassLoader;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1407382026
+// LIFERAY-SERVICE-BUILDER-HASH:92062365

@@ -46,6 +46,7 @@ public class ListTypeEntryWrapper
 		attributes.put("listTypeDefinitionId", getListTypeDefinitionId());
 		attributes.put("key", getKey());
 		attributes.put("name", getName());
+		attributes.put("priority", getPriority());
 		attributes.put("system", isSystem());
 		attributes.put("type", getType());
 		attributes.put("status", getStatus());
@@ -127,6 +128,12 @@ public class ListTypeEntryWrapper
 
 		if (name != null) {
 			setName(name);
+		}
+
+		Integer priority = (Integer)attributes.get("priority");
+
+		if (priority != null) {
+			setPriority(priority);
 		}
 
 		Boolean system = (Boolean)attributes.get("system");
@@ -327,6 +334,16 @@ public class ListTypeEntryWrapper
 	@Override
 	public long getPrimaryKey() {
 		return model.getPrimaryKey();
+	}
+
+	/**
+	 * Returns the priority of this list type entry.
+	 *
+	 * @return the priority of this list type entry
+	 */
+	@Override
+	public int getPriority() {
+		return model.getPriority();
 	}
 
 	/**
@@ -583,6 +600,16 @@ public class ListTypeEntryWrapper
 	}
 
 	/**
+	 * Sets the priority of this list type entry.
+	 *
+	 * @param priority the priority of this list type entry
+	 */
+	@Override
+	public void setPriority(int priority) {
+		model.setPriority(priority);
+	}
+
+	/**
 	 * Sets the status of this list type entry.
 	 *
 	 * @param status the status of this list type entry
@@ -668,4 +695,4 @@ public class ListTypeEntryWrapper
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1876646272
+// LIFERAY-SERVICE-BUILDER-HASH:-975793888

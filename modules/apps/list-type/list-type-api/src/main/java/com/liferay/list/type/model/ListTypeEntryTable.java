@@ -52,6 +52,8 @@ public class ListTypeEntryTable extends BaseTable<ListTypeEntryTable> {
 		"key_", String.class, Types.VARCHAR, Column.FLAG_DEFAULT);
 	public final Column<ListTypeEntryTable, String> name = createColumn(
 		"name", String.class, Types.VARCHAR, Column.FLAG_DEFAULT);
+	public final Column<ListTypeEntryTable, Integer> priority = createColumn(
+		"priority", Integer.class, Types.INTEGER, Column.FLAG_DEFAULT);
 	public final Column<ListTypeEntryTable, Boolean> system = createColumn(
 		"system_", Boolean.class, Types.BOOLEAN, Column.FLAG_DEFAULT);
 	public final Column<ListTypeEntryTable, String> type = createColumn(
@@ -64,4 +66,4 @@ public class ListTypeEntryTable extends BaseTable<ListTypeEntryTable> {
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-202937825
+// LIFERAY-SERVICE-BUILDER-HASH:196697906

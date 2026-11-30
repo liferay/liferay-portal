@@ -77,8 +77,9 @@ public class ListTypeEntryModelImpl
 		{"userId", Types.BIGINT}, {"userName", Types.VARCHAR},
 		{"createDate", Types.TIMESTAMP}, {"modifiedDate", Types.TIMESTAMP},
 		{"listTypeDefinitionId", Types.BIGINT}, {"key_", Types.VARCHAR},
-		{"name", Types.VARCHAR}, {"system_", Types.BOOLEAN},
-		{"type_", Types.VARCHAR}, {"status", Types.INTEGER}
+		{"name", Types.VARCHAR}, {"priority", Types.INTEGER},
+		{"system_", Types.BOOLEAN}, {"type_", Types.VARCHAR},
+		{"status", Types.INTEGER}
 	};
 
 	public static final Map<String, Integer> TABLE_COLUMNS_MAP =
@@ -97,23 +98,24 @@ public class ListTypeEntryModelImpl
 		TABLE_COLUMNS_MAP.put("listTypeDefinitionId", Types.BIGINT);
 		TABLE_COLUMNS_MAP.put("key_", Types.VARCHAR);
 		TABLE_COLUMNS_MAP.put("name", Types.VARCHAR);
+		TABLE_COLUMNS_MAP.put("priority", Types.INTEGER);
 		TABLE_COLUMNS_MAP.put("system_", Types.BOOLEAN);
 		TABLE_COLUMNS_MAP.put("type_", Types.VARCHAR);
 		TABLE_COLUMNS_MAP.put("status", Types.INTEGER);
 	}
 
 	public static final String TABLE_SQL_CREATE =
-		"create table ListTypeEntry (mvccVersion LONG default 0 not null,uuid_ VARCHAR(75) null,externalReferenceCode VARCHAR(75) null,listTypeEntryId LONG not null primary key,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,listTypeDefinitionId LONG,key_ VARCHAR(75) null,name STRING null,system_ BOOLEAN,type_ VARCHAR(75) null,status INTEGER)";
+		"create table ListTypeEntry (mvccVersion LONG default 0 not null,uuid_ VARCHAR(75) null,externalReferenceCode VARCHAR(75) null,listTypeEntryId LONG not null primary key,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,listTypeDefinitionId LONG,key_ VARCHAR(75) null,name STRING null,priority INTEGER,system_ BOOLEAN,type_ VARCHAR(75) null,status INTEGER)";
 
 	public static final String TABLE_SQL_DROP = "drop table ListTypeEntry";
 
 	public static final String ENTITY_ALIAS = "listTypeEntry";
 
 	public static final String ORDER_BY_JPQL =
-		" ORDER BY listTypeEntry.listTypeEntryId ASC";
+		" ORDER BY listTypeEntry.priority ASC, listTypeEntry.listTypeEntryId ASC";
 
 	public static final String ORDER_BY_SQL =
-		" ORDER BY ListTypeEntry.listTypeEntryId ASC";
+		" ORDER BY ListTypeEntry.priority ASC, ListTypeEntry.listTypeEntryId ASC";
 
 	public static final String DATA_SOURCE = "liferayDataSource";
 
@@ -162,7 +164,14 @@ public class ListTypeEntryModelImpl
 	 *		#getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long LISTTYPEENTRYID_COLUMN_BITMASK = 64L;
+	public static final long PRIORITY_COLUMN_BITMASK = 64L;
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *		#getColumnBitmask(String)}
+	 */
+	@Deprecated
+	public static final long LISTTYPEENTRYID_COLUMN_BITMASK = 128L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), with no direct replacement
@@ -295,6 +304,8 @@ public class ListTypeEntryModelImpl
 				"listTypeDefinitionId", ListTypeEntry::getListTypeDefinitionId);
 			attributeGetterFunctions.put("key", ListTypeEntry::getKey);
 			attributeGetterFunctions.put("name", ListTypeEntry::getName);
+			attributeGetterFunctions.put(
+				"priority", ListTypeEntry::getPriority);
 			attributeGetterFunctions.put("system", ListTypeEntry::getSystem);
 			attributeGetterFunctions.put("type", ListTypeEntry::getType);
 			attributeGetterFunctions.put("status", ListTypeEntry::getStatus);
@@ -355,6 +366,9 @@ public class ListTypeEntryModelImpl
 			attributeSetterBiConsumers.put(
 				"name",
 				(BiConsumer<ListTypeEntry, String>)ListTypeEntry::setName);
+			attributeSetterBiConsumers.put(
+				"priority",
+				(BiConsumer<ListTypeEntry, Integer>)ListTypeEntry::setPriority);
 			attributeSetterBiConsumers.put(
 				"system",
 				(BiConsumer<ListTypeEntry, Boolean>)ListTypeEntry::setSystem);
@@ -743,6 +757,21 @@ public class ListTypeEntryModelImpl
 
 	@JSON
 	@Override
+	public int getPriority() {
+		return _priority;
+	}
+
+	@Override
+	public void setPriority(int priority) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
+		_priority = priority;
+	}
+
+	@JSON
+	@Override
 	public boolean getSystem() {
 		return _system;
 	}
@@ -937,6 +966,7 @@ public class ListTypeEntryModelImpl
 		listTypeEntryImpl.setListTypeDefinitionId(getListTypeDefinitionId());
 		listTypeEntryImpl.setKey(getKey());
 		listTypeEntryImpl.setName(getName());
+		listTypeEntryImpl.setPriority(getPriority());
 		listTypeEntryImpl.setSystem(isSystem());
 		listTypeEntryImpl.setType(getType());
 		listTypeEntryImpl.setStatus(getStatus());
@@ -971,6 +1001,8 @@ public class ListTypeEntryModelImpl
 			this.<Long>getColumnOriginalValue("listTypeDefinitionId"));
 		listTypeEntryImpl.setKey(this.<String>getColumnOriginalValue("key_"));
 		listTypeEntryImpl.setName(this.<String>getColumnOriginalValue("name"));
+		listTypeEntryImpl.setPriority(
+			this.<Integer>getColumnOriginalValue("priority"));
 		listTypeEntryImpl.setSystem(
 			this.<Boolean>getColumnOriginalValue("system_"));
 		listTypeEntryImpl.setType(this.<String>getColumnOriginalValue("type_"));
@@ -982,17 +1014,37 @@ public class ListTypeEntryModelImpl
 
 	@Override
 	public int compareTo(ListTypeEntry listTypeEntry) {
-		long primaryKey = listTypeEntry.getPrimaryKey();
+		int value = 0;
 
-		if (getPrimaryKey() < primaryKey) {
-			return -1;
+		if (getPriority() < listTypeEntry.getPriority()) {
+			value = -1;
 		}
-		else if (getPrimaryKey() > primaryKey) {
-			return 1;
+		else if (getPriority() > listTypeEntry.getPriority()) {
+			value = 1;
 		}
 		else {
-			return 0;
+			value = 0;
 		}
+
+		if (value != 0) {
+			return value;
+		}
+
+		if (getListTypeEntryId() < listTypeEntry.getListTypeEntryId()) {
+			value = -1;
+		}
+		else if (getListTypeEntryId() > listTypeEntry.getListTypeEntryId()) {
+			value = 1;
+		}
+		else {
+			value = 0;
+		}
+
+		if (value != 0) {
+			return value;
+		}
+
+		return 0;
 	}
 
 	@Override
@@ -1127,6 +1179,8 @@ public class ListTypeEntryModelImpl
 			listTypeEntryCacheModel.name = null;
 		}
 
+		listTypeEntryCacheModel.priority = getPriority();
+
 		listTypeEntryCacheModel.system = isSystem();
 
 		listTypeEntryCacheModel.type = getType();
@@ -1214,6 +1268,7 @@ public class ListTypeEntryModelImpl
 	private String _key;
 	private String _name;
 	private String _nameCurrentLanguageId;
+	private int _priority;
 	private boolean _system;
 	private String _type;
 	private int _status;
@@ -1262,6 +1317,7 @@ public class ListTypeEntryModelImpl
 			"listTypeDefinitionId", _listTypeDefinitionId);
 		_columnOriginalValues.put("key_", _key);
 		_columnOriginalValues.put("name", _name);
+		_columnOriginalValues.put("priority", _priority);
 		_columnOriginalValues.put("system_", _system);
 		_columnOriginalValues.put("type_", _type);
 		_columnOriginalValues.put("status", _status);
@@ -1315,11 +1371,13 @@ public class ListTypeEntryModelImpl
 
 		columnBitmasks.put("name", 2048L);
 
-		columnBitmasks.put("system_", 4096L);
+		columnBitmasks.put("priority", 4096L);
 
-		columnBitmasks.put("type_", 8192L);
+		columnBitmasks.put("system_", 8192L);
 
-		columnBitmasks.put("status", 16384L);
+		columnBitmasks.put("type_", 16384L);
+
+		columnBitmasks.put("status", 32768L);
 
 		_columnBitmasks = Collections.unmodifiableMap(columnBitmasks);
 	}
@@ -1328,4 +1386,4 @@ public class ListTypeEntryModelImpl
 	private ListTypeEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1241359099
+// LIFERAY-SERVICE-BUILDER-HASH:904732065

@@ -346,6 +346,20 @@ public interface ListTypeEntryModel
 	public void setNameMap(Map<Locale, String> nameMap, Locale defaultLocale);
 
 	/**
+	 * Returns the priority of this list type entry.
+	 *
+	 * @return the priority of this list type entry
+	 */
+	public int getPriority();
+
+	/**
+	 * Sets the priority of this list type entry.
+	 *
+	 * @param priority the priority of this list type entry
+	 */
+	public void setPriority(int priority);
+
+	/**
 	 * Returns the system of this list type entry.
 	 *
 	 * @return the system of this list type entry
@@ -416,4 +430,4 @@ public interface ListTypeEntryModel
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1901955218
+// LIFERAY-SERVICE-BUILDER-HASH:-987569111

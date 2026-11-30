@@ -68,7 +68,7 @@ public class ListTypeEntryCacheModel
 
 	@Override
 	public String toString() {
-		StringBundler sb = new StringBundler(31);
+		StringBundler sb = new StringBundler(33);
 
 		sb.append("{mvccVersion=");
 		sb.append(mvccVersion);
@@ -94,6 +94,8 @@ public class ListTypeEntryCacheModel
 		sb.append(key);
 		sb.append(", name=");
 		sb.append(name);
+		sb.append(", priority=");
+		sb.append(priority);
 		sb.append(", system=");
 		sb.append(system);
 		sb.append(", type=");
@@ -166,6 +168,7 @@ public class ListTypeEntryCacheModel
 			listTypeEntryImpl.setName(name);
 		}
 
+		listTypeEntryImpl.setPriority(priority);
 		listTypeEntryImpl.setSystem(system);
 
 		if (type == null) {
@@ -200,6 +203,8 @@ public class ListTypeEntryCacheModel
 		listTypeDefinitionId = objectInput.readLong();
 		key = objectInput.readUTF();
 		name = objectInput.readUTF();
+
+		priority = objectInput.readInt();
 
 		system = objectInput.readBoolean();
 		type = objectInput.readUTF();
@@ -257,6 +262,8 @@ public class ListTypeEntryCacheModel
 			objectOutput.writeUTF(name);
 		}
 
+		objectOutput.writeInt(priority);
+
 		objectOutput.writeBoolean(system);
 
 		if (type == null) {
@@ -281,9 +288,10 @@ public class ListTypeEntryCacheModel
 	public long listTypeDefinitionId;
 	public String key;
 	public String name;
+	public int priority;
 	public boolean system;
 	public String type;
 	public int status;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1927264547
+// LIFERAY-SERVICE-BUILDER-HASH:1216533048

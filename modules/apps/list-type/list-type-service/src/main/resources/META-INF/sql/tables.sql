@@ -26,6 +26,7 @@ create table ListTypeEntry (
 	listTypeDefinitionId LONG,
 	key_ VARCHAR(75) null,
 	name STRING null,
+	priority INTEGER,
 	system_ BOOLEAN,
 	type_ VARCHAR(75) null,
 	status INTEGER
