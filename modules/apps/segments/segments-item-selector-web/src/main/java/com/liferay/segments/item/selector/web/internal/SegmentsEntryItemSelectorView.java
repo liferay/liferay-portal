@@ -8,7 +8,9 @@ package com.liferay.segments.item.selector.web.internal;
 import com.liferay.item.selector.ItemSelectorReturnType;
 import com.liferay.item.selector.ItemSelectorView;
 import com.liferay.item.selector.ItemSelectorViewDescriptorRenderer;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.segments.item.selector.SegmentsEntryItemSelectorCriterion;
@@ -19,6 +21,8 @@ import com.liferay.segments.service.SegmentsEntryLocalService;
 import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderRequest;
 
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
@@ -77,6 +81,16 @@ public class SegmentsEntryItemSelectorView
 				httpServletRequest, portletURL, renderRequest,
 				segmentsEntryItemSelectorCriterion, _segmentsEntryLocalService);
 
+		if (FeatureFlagManagerUtil.isEnabled(
+				CompanyConstants.SYSTEM, "LPD-78863")) {
+
+			RequestDispatcher requestDispatcher =
+				_servletContext.getRequestDispatcher(
+					"/deprecation_warning.jsp");
+
+			requestDispatcher.include(servletRequest, servletResponse);
+		}
+
 		_itemSelectorViewDescriptorRenderer.renderHTML(
 			httpServletRequest, servletResponse,
 			segmentsEntryItemSelectorCriterion, portletURL,
@@ -102,5 +116,10 @@ public class SegmentsEntryItemSelectorView
 
 	@Reference
 	private SegmentsEntryLocalService _segmentsEntryLocalService;
+
+	@Reference(
+		target = "(osgi.web.symbolicname=com.liferay.segments.item.selector.web)"
+	)
+	private ServletContext _servletContext;
 
 }
