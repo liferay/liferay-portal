@@ -102,10 +102,10 @@ public abstract class ClientDataRequestImpl
 
 		List<Part> parts = new ArrayList<>();
 
+		Portlet portlet = getPortlet();
+
 		Map<String, FileItem[]> multipartParameterMap =
 			uploadRequest.getMultipartParameterMap();
-
-		Portlet portlet = getPortlet();
 
 		for (Map.Entry<String, FileItem[]> entry :
 				multipartParameterMap.entrySet()) {
