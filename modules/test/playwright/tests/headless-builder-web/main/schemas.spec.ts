@@ -13,6 +13,7 @@ import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
 import {headlessDiscoveryPagesTest} from '../../../fixtures/headlessDiscoveryWebPagesTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {uiElementsPageTest} from '../../../fixtures/uiElementsTest';
+import dragAndDropElement from '../../../utils/dragAndDropElement';
 import getRandomString from '../../../utils/getRandomString';
 import {waitForLoading} from '../../osb-faro-web/main/utils/loading';
 import {headlessBuilderPagesTest} from './fixtures/headlessBuilderPagesTest';
@@ -649,6 +650,41 @@ testFeatureFlagsEnabled(
 			schemaPage.page.getByLabel('Delete objectField Property')
 		).toBeAttached();
 
+		// Add a second property, search for the first one and remove the second
+
+		const idProperty = schemaPage.page.getByLabel('Add ID Property');
+
+		await idProperty.click();
+
+		const deleteIdPropertyButton =
+			schemaPage.page.getByLabel('Delete id Property');
+
+		await expect(deleteIdPropertyButton).toBeAttached();
+		await expect(idProperty.getByText('ID', {exact: true})).toHaveClass(
+			/disabled/
+		);
+
+		await schemaPage.page
+			.locator('.schema-properties-card-body')
+			.getByPlaceholder('Search')
+			.fill('objectField');
+
+		await expect(deleteIdPropertyButton).toHaveCount(0);
+		await expect(
+			schemaPage.page.getByLabel('Delete objectField Property')
+		).toBeAttached();
+
+		await schemaPage.page.getByRole('button', {name: 'Clear All'}).click();
+		await schemaPage.page
+			.locator('.treeview-item-label', {hasText: /^id$/})
+			.hover();
+		await deleteIdPropertyButton.click();
+
+		await expect(deleteIdPropertyButton).toHaveCount(0);
+		await expect(idProperty.getByText('ID', {exact: true})).not.toHaveClass(
+			/disabled/
+		);
+
 		await schemaPage.page
 			.getByRole('button', {name: 'View Related Objects'})
 			.click();
@@ -772,6 +808,62 @@ testFeatureFlagsEnabled(
 			await property.waitFor({state: 'attached'});
 			await expect(property).not.toHaveClass(/disabled/);
 		}
+
+		// Check that the same property of the main object stays enabled
+
+		await schemaPage.page.locator('.sidebar').getByLabel('Back').click();
+
+		await expect(
+			schemaPage.page
+				.getByLabel('Add External Reference Code Property')
+				.getByText('External Reference Code')
+		).not.toHaveClass(/disabled/);
+	}
+);
+
+testFeatureFlagsEnabled(
+	'Can rearrange the schema properties',
+	{tag: ['@LPD-109945']},
+	async ({
+		apiHelpers,
+		applicationPage,
+		headlessBuilderPage,
+		page,
+		schemaPage,
+	}) => {
+		const application = await apiHelpers.objectEntry.postObjectEntry(
+			{...applicationData1, applicationStatus: 'unpublished'},
+			'headless-builder/applications'
+		);
+
+		apiHelpers.data.push({id: application.id, type: 'apiApplication'});
+
+		await headlessBuilderPage.openApplicationAndEdit(application.title);
+		await applicationPage.goToSchemasTab();
+		await schemaPage.goTo(
+			applicationData1.apiApplicationToAPISchemas[0].name
+		);
+		await schemaPage.goToPropertiesTab();
+		await page.getByLabel('Add Title Property').click();
+		await page.getByLabel('Add Base URL Property').click();
+
+		const propertyLabels = page.locator('.treeview-item-label');
+
+		await expect(propertyLabels).toHaveText(['baseURL', 'title']);
+
+		const titleProperty = page.locator('.treeview-link', {
+			hasText: 'title',
+		});
+
+		const titlePropertyBoundingBox = await titleProperty.boundingBox();
+
+		await dragAndDropElement({
+			dragTarget: page.locator('.treeview-link', {hasText: 'baseURL'}),
+			dropTarget: titleProperty,
+			offset: {y: titlePropertyBoundingBox!.height - 2},
+		});
+
+		await expect(propertyLabels).toHaveText(['title', 'baseURL']);
 	}
 );
 
@@ -823,6 +915,23 @@ testFeatureFlagsEnabled(
 		await headlessBuilderPage.openApplicationAndEdit(application.title);
 		await applicationPage.goToSchemasTab();
 		await schemaPage.goTo(
+			applicationData1.apiApplicationToAPISchemas[0].name
+		);
+
+		// Cancel the changes
+
+		await expect(schemaPage.nameInput).toHaveValue(
+			applicationData1.apiApplicationToAPISchemas[0].name
+		);
+
+		await schemaPage.fillName(getRandomString());
+		await uiElementsPage.cancelButton.click();
+		await applicationPage.continueWithoutSavingButton.click();
+		await schemaPage.goTo(
+			applicationData1.apiApplicationToAPISchemas[0].name
+		);
+
+		await expect(schemaPage.nameInput).toHaveValue(
 			applicationData1.apiApplicationToAPISchemas[0].name
 		);
 
