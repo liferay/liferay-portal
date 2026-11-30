@@ -39,6 +39,10 @@ describe('AI Hub node gating on a client DXP instance', () => {
 		delete Liferay.PropsValues.ENTERPRISE_PRODUCT_AI_HUB_ENABLED;
 	});
 
+	it('hides the variables of the AI Hub Agent node, which only the AI Hub reads', () => {
+		expect(contents['ai-hub-agent'].sections).not.toContain('variables');
+	});
+
 	it('offers the AI Hub Agent node, whose executor the portal deploys', () => {
 		expect(colTypesField).toContain('ai-hub-agent');
 		expect(contents).toHaveProperty('ai-hub-agent');

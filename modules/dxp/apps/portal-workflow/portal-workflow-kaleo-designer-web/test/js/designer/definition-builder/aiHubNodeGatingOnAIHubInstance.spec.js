@@ -47,4 +47,8 @@ describe('AI Hub node gating on an AI Hub instance', () => {
 			expect(nodeTypes).toHaveProperty(nodeType);
 		});
 	});
+
+	it('offers the variables of the AI Hub Agent node', () => {
+		expect(contents['ai-hub-agent'].sections).toContain('variables');
+	});
 });
