@@ -9,6 +9,12 @@ templates:
 tests:
     -   asserts:
             -   notFailedTemplate: {}
+        it: Accepts an empty ClusterSecretStore name when the chart is disabled
+        set:
+            clusterSecretStoreName: ""
+            enabled: false
+    -   asserts:
+            -   notFailedTemplate: {}
         it: Accepts any key the LiferayInfrastructure schema defines in a pass through object
         set:
             database:

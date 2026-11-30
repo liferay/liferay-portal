@@ -1,6 +1,13 @@
 {
 	"$schema": "http://json-schema.org/draft-07/schema#",
 	"additionalProperties": false,
+	"if": {
+		"properties": {
+			"enabled": {
+				"const": true
+			}
+		}
+	},
 	"properties": {
 		"backup": {
 			"additionalProperties": false,
@@ -111,8 +118,7 @@
 			"type": "object"
 		},
 		"clusterSecretStoreName": {
-			"description": "ClusterSecretStore the ExternalSecrets read from.",
-			"minLength": 1,
+			"description": "ClusterSecretStore the ExternalSecrets read from. Required when the chart is enabled.",
 			"type": "string"
 		},
 		"cmk": {
@@ -914,6 +920,13 @@
 				}
 			},
 			"type": "object"
+		}
+	},
+	"then": {
+		"properties": {
+			"clusterSecretStoreName": {
+				"minLength": 1
+			}
 		}
 	},
 	"type": "object"
