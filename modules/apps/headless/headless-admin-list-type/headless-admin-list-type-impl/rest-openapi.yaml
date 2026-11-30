@@ -82,6 +82,9 @@ components:
                     additionalProperties:
                         type: string
                     type: object
+                priority:
+                    format: int32
+                    type: integer
                 status:
                     $ref: "#/components/schemas/Status"
                     readOnly: true
