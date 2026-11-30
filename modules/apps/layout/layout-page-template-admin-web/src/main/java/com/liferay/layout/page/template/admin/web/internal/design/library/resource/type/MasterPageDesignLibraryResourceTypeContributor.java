@@ -156,10 +156,7 @@ public class MasterPageDesignLibraryResourceTypeContributor
 				"password-policies", "permissions",
 				LanguageUtil.get(httpServletRequest, "permissions"), null,
 				"permissions", "modal-permissions"),
-			new FDSActionDropdownItem(
-				"{actions.delete.href}", "trash", "delete",
-				LanguageUtil.get(httpServletRequest, "delete"), "delete",
-				"delete", "async"));
+			_getDeleteFDSActionDropdownItem(httpServletRequest));
 	}
 
 	@Override
@@ -231,6 +228,24 @@ public class MasterPageDesignLibraryResourceTypeContributor
 		copyMenuFDSActionDropdownItem.setType("contextual");
 
 		return copyMenuFDSActionDropdownItem;
+	}
+
+	private FDSActionDropdownItem _getDeleteFDSActionDropdownItem(
+		HttpServletRequest httpServletRequest) {
+
+		FDSActionDropdownItem deleteFDSActionDropdownItem =
+			new FDSActionDropdownItem(
+				"{actions.delete.href}", "trash", "delete",
+				LanguageUtil.get(httpServletRequest, "delete"), "delete",
+				"delete", "async");
+
+		deleteFDSActionDropdownItem.setErrorMessage(
+			LanguageUtil.get(
+				httpServletRequest,
+				"you-cannot-delete-master-pages-that-are-used-by-a-page,-a-" +
+					"page-template,-or-a-display-page-template"));
+
+		return deleteFDSActionDropdownItem;
 	}
 
 	private FDSActionDropdownItem _getRenameFDSActionDropdownItem(
