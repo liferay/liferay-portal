@@ -173,167 +173,12 @@ public class FragmentEntryStagedModelDataHandlerTest
 	}
 
 	@Test
+	@TestInfo({"LPS-129852", "LPS-167932"})
 	public void testUpdateFragmentEntryWithFragmentEntryLink()
 		throws Exception {
 
-		Map<String, List<StagedModel>> dependentStagedModelsMap =
-			addDependentStagedModelsMap(stagingGroup);
-
-		StagedModel stagedModel = addStagedModel(
-			stagingGroup, dependentStagedModelsMap);
-
-		FragmentEntry fragmentEntry = (FragmentEntry)stagedModel;
-
-		FragmentEntryLink fragmentEntryLink =
-			_fragmentEntryLinkLocalService.addFragmentEntryLink(
-				null, TestPropsValues.getUserId(), stagingGroup.getGroupId(),
-				null, fragmentEntry.getExternalReferenceCode(), null,
-				_segmentsExperienceLocalService.
-					fetchDefaultSegmentsExperienceId(_layout.getPlid()),
-				stagingGroup.getDefaultPublicPlid(), fragmentEntry.getCss(),
-				fragmentEntry.getHtml(), fragmentEntry.getJs(),
-				fragmentEntry.getConfiguration(), StringPool.BLANK,
-				StringPool.BLANK, 0, StringPool.BLANK, fragmentEntry.getType(),
-				ServiceContextTestUtil.getServiceContext(
-					stagingGroup.getGroupId(), TestPropsValues.getUserId()));
-
-		stagedModel = _fragmentEntryLocalService.updateFragmentEntry(
-			TestPropsValues.getUserId(), fragmentEntry.getFragmentEntryId(),
-			fragmentEntry.getFragmentCollectionId(), fragmentEntry.getName(),
-			"css", "html", "js", false, "{fieldSets: []}", StringPool.BLANK,
-			fragmentEntry.getPreviewFileEntryId(), false,
-			fragmentEntry.getTypeOptions(), WorkflowConstants.STATUS_APPROVED);
-
-		_exportImportStagedModel(stagedModel);
-
-		StagedModel importedStagedModel = getStagedModel(
-			stagedModel.getUuid(), liveGroup);
-
-		FragmentEntry importedFragmentEntry =
-			(FragmentEntry)importedStagedModel;
-
-		Assert.assertNotNull(importedStagedModel);
-
-		Assert.assertNotEquals(
-			fragmentEntryLink.getCss(), importedFragmentEntry.getCss());
-		Assert.assertNotEquals(
-			fragmentEntryLink.getHtml(), importedFragmentEntry.getHtml());
-		Assert.assertNotEquals(
-			fragmentEntryLink.getJs(), importedFragmentEntry.getJs());
-		validateImportedStagedModel(stagedModel, importedStagedModel);
-	}
-
-	@Test
-	@TestInfo({"LPS-129852", "LPS-167932"})
-	public void testUpdateFragmentEntryWithFragmentEntryLinkAddingDropZone()
-		throws Exception {
-
-		FragmentEntry fragmentEntry = _addFragmentEntry(
-			StringPool.BLANK, stagingGroup, "<div class=\"fragment_1\"></div>");
-
-		Layout draftLayout = _layout.fetchDraftLayout();
-
-		long segmentsExperienceId =
-			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
-				draftLayout.getPlid());
-
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(
-				stagingGroup.getGroupId(), TestPropsValues.getUserId());
-
-		String itemId = ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
-			_fragmentEntryLinkLocalService.addFragmentEntryLink(
-				null, TestPropsValues.getUserId(), stagingGroup.getGroupId(),
-				null, fragmentEntry.getExternalReferenceCode(), null,
-				segmentsExperienceId, draftLayout.getPlid(),
-				fragmentEntry.getCss(), fragmentEntry.getHtml(),
-				fragmentEntry.getJs(), fragmentEntry.getConfiguration(),
-				StringPool.BLANK, StringPool.BLANK, 0, StringPool.BLANK,
-				fragmentEntry.getType(), serviceContext),
-			draftLayout, null, 0, segmentsExperienceId);
-
-		String dropZoneId1 = RandomTestUtil.randomString();
-		String dropZoneId2 = RandomTestUtil.randomString();
-
-		fragmentEntry = _updateFragmentEntryWithPropagation(
-			fragmentEntry,
-			StringBundler.concat(
-				"<div class=\"fragment_1\"><h1> Drop Zone 1 </h1>",
-				"<lfr-drop-zone data-lfr-drop-zone-id=\"", dropZoneId1,
-				"\"></lfr-drop-zone><h1> Drop Zone 2 </h1>",
-				"<lfr-drop-zone data-lfr-drop-zone-id=\"", dropZoneId2,
-				"\"></lfr-drop-zone></div>"));
-
-		Locale locale = _portal.getSiteDefaultLocale(stagingGroup);
-
-		FragmentStyledLayoutStructureItem fragmentStyledLayoutStructureItem =
-			_addHeadingFragmentEntryLinks(
-				itemId, draftLayout, locale, segmentsExperienceId,
-				serviceContext, dropZoneId1 + "HeadingContent",
-				dropZoneId2 + "HeadingContent");
-
-		ContentLayoutTestUtil.publishLayout(draftLayout, _layout);
-
-		FragmentEntryLink originalFragmentEntryLink =
-			_fragmentEntryLinkLocalService.fetchFragmentEntryLink(
-				fragmentStyledLayoutStructureItem.getFragmentEntryLinkId());
-
-		FragmentEntryLink publishedFragmentEntryLink =
-			FragmentEntryLinkTestUtil.getFragmentEntryLink(
-				stagingGroup.getGroupId(),
-				originalFragmentEntryLink.getExternalReferenceCode(),
-				_layout.getPlid());
-
-		Company company = _companyLocalService.getCompany(
-			stagingGroup.getCompanyId());
-
-		_assertHTML(
-			_getFragmentEntryLinkRenderHTML(
-				company, publishedFragmentEntryLink, stagingGroup, _layout,
-				locale),
-			"<h1> Drop Zone 1 </h1>", dropZoneId1 + "HeadingContent",
-			"<h1> Drop Zone 2 </h1>", dropZoneId2 + "HeadingContent");
-
-		_exportImportStagedModel(fragmentEntry);
-
-		FragmentEntry liveFragmentEntry =
-			_fragmentEntryLocalService.fetchFragmentEntryByUuidAndGroupId(
-				fragmentEntry.getUuid(), liveGroup.getGroupId());
-
-		Assert.assertEquals(
-			fragmentEntry.getHtml(), liveFragmentEntry.getHtml());
-
-		String addedDropZoneId = RandomTestUtil.randomString();
-
-		_updateFragmentEntryWithPropagation(
-			fragmentEntry,
-			StringBundler.concat(
-				"<div class=\"fragment_1\"><h1> Drop Zone 1 </h1>",
-				"<lfr-drop-zone data-lfr-drop-zone-id=\"", dropZoneId1,
-				"\"></lfr-drop-zone><h1> Added Drop Zone </h1>",
-				"<lfr-drop-zone data-lfr-drop-zone-id=\"", addedDropZoneId,
-				"\"></lfr-drop-zone><h1> Drop Zone 2 </h1>",
-				"<lfr-drop-zone data-lfr-drop-zone-id=\"", dropZoneId2,
-				"\"></lfr-drop-zone></div>"));
-
-		_assertHTML(
-			_getFragmentEntryLinkRenderHTML(
-				company,
-				_fragmentEntryLinkLocalService.getFragmentEntryLink(
-					publishedFragmentEntryLink.getFragmentEntryLinkId()),
-				stagingGroup, _layout, locale),
-			"<h1> Drop Zone 1 </h1>", dropZoneId1 + "HeadingContent",
-			"<h1> Added Drop Zone </h1>", "<h1> Drop Zone 2 </h1>",
-			dropZoneId2 + "HeadingContent");
-
-		_exportImportStagedModel(fragmentEntry);
-
-		liveFragmentEntry =
-			_fragmentEntryLocalService.fetchFragmentEntryByUuidAndGroupId(
-				fragmentEntry.getUuid(), liveGroup.getGroupId());
-
-		Assert.assertEquals(
-			fragmentEntry.getHtml(), liveFragmentEntry.getHtml());
+		_testUpdateFragmentEntryWithFragmentEntryLink();
+		_testUpdateFragmentEntryWithFragmentEntryLinkAddingDropZone();
 	}
 
 	@Override
@@ -519,6 +364,167 @@ public class FragmentEntryStagedModelDataHandlerTest
 	private String _read(String fileName) throws Exception {
 		return new String(
 			FileUtil.getBytes(getClass(), "dependencies/" + fileName));
+	}
+
+	private void _testUpdateFragmentEntryWithFragmentEntryLink()
+		throws Exception {
+
+		Map<String, List<StagedModel>> dependentStagedModelsMap =
+			addDependentStagedModelsMap(stagingGroup);
+
+		StagedModel stagedModel = addStagedModel(
+			stagingGroup, dependentStagedModelsMap);
+
+		FragmentEntry fragmentEntry = (FragmentEntry)stagedModel;
+
+		FragmentEntryLink fragmentEntryLink =
+			_fragmentEntryLinkLocalService.addFragmentEntryLink(
+				null, TestPropsValues.getUserId(), stagingGroup.getGroupId(),
+				null, fragmentEntry.getExternalReferenceCode(), null,
+				_segmentsExperienceLocalService.
+					fetchDefaultSegmentsExperienceId(_layout.getPlid()),
+				stagingGroup.getDefaultPublicPlid(), fragmentEntry.getCss(),
+				fragmentEntry.getHtml(), fragmentEntry.getJs(),
+				fragmentEntry.getConfiguration(), StringPool.BLANK,
+				StringPool.BLANK, 0, StringPool.BLANK, fragmentEntry.getType(),
+				ServiceContextTestUtil.getServiceContext(
+					stagingGroup.getGroupId(), TestPropsValues.getUserId()));
+
+		stagedModel = _fragmentEntryLocalService.updateFragmentEntry(
+			TestPropsValues.getUserId(), fragmentEntry.getFragmentEntryId(),
+			fragmentEntry.getFragmentCollectionId(), fragmentEntry.getName(),
+			"css", "html", "js", false, "{fieldSets: []}", StringPool.BLANK,
+			fragmentEntry.getPreviewFileEntryId(), false,
+			fragmentEntry.getTypeOptions(), WorkflowConstants.STATUS_APPROVED);
+
+		_exportImportStagedModel(stagedModel);
+
+		StagedModel importedStagedModel = getStagedModel(
+			stagedModel.getUuid(), liveGroup);
+
+		FragmentEntry importedFragmentEntry =
+			(FragmentEntry)importedStagedModel;
+
+		Assert.assertNotNull(importedStagedModel);
+
+		Assert.assertNotEquals(
+			fragmentEntryLink.getCss(), importedFragmentEntry.getCss());
+		Assert.assertNotEquals(
+			fragmentEntryLink.getHtml(), importedFragmentEntry.getHtml());
+		Assert.assertNotEquals(
+			fragmentEntryLink.getJs(), importedFragmentEntry.getJs());
+		validateImportedStagedModel(stagedModel, importedStagedModel);
+	}
+
+	private void _testUpdateFragmentEntryWithFragmentEntryLinkAddingDropZone()
+		throws Exception {
+
+		FragmentEntry fragmentEntry = _addFragmentEntry(
+			StringPool.BLANK, stagingGroup, "<div class=\"fragment_1\"></div>");
+
+		Layout draftLayout = _layout.fetchDraftLayout();
+
+		long segmentsExperienceId =
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				draftLayout.getPlid());
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				stagingGroup.getGroupId(), TestPropsValues.getUserId());
+
+		String itemId = ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+			_fragmentEntryLinkLocalService.addFragmentEntryLink(
+				null, TestPropsValues.getUserId(), stagingGroup.getGroupId(),
+				null, fragmentEntry.getExternalReferenceCode(), null,
+				segmentsExperienceId, draftLayout.getPlid(),
+				fragmentEntry.getCss(), fragmentEntry.getHtml(),
+				fragmentEntry.getJs(), fragmentEntry.getConfiguration(),
+				StringPool.BLANK, StringPool.BLANK, 0, StringPool.BLANK,
+				fragmentEntry.getType(), serviceContext),
+			draftLayout, null, 0, segmentsExperienceId);
+
+		String dropZoneId1 = RandomTestUtil.randomString();
+		String dropZoneId2 = RandomTestUtil.randomString();
+
+		fragmentEntry = _updateFragmentEntryWithPropagation(
+			fragmentEntry,
+			StringBundler.concat(
+				"<div class=\"fragment_1\"><h1> Drop Zone 1 </h1>",
+				"<lfr-drop-zone data-lfr-drop-zone-id=\"", dropZoneId1,
+				"\"></lfr-drop-zone><h1> Drop Zone 2 </h1>",
+				"<lfr-drop-zone data-lfr-drop-zone-id=\"", dropZoneId2,
+				"\"></lfr-drop-zone></div>"));
+
+		Locale locale = _portal.getSiteDefaultLocale(stagingGroup);
+
+		FragmentStyledLayoutStructureItem fragmentStyledLayoutStructureItem =
+			_addHeadingFragmentEntryLinks(
+				itemId, draftLayout, locale, segmentsExperienceId,
+				serviceContext, dropZoneId1 + "HeadingContent",
+				dropZoneId2 + "HeadingContent");
+
+		ContentLayoutTestUtil.publishLayout(draftLayout, _layout);
+
+		FragmentEntryLink originalFragmentEntryLink =
+			_fragmentEntryLinkLocalService.fetchFragmentEntryLink(
+				fragmentStyledLayoutStructureItem.getFragmentEntryLinkId());
+
+		FragmentEntryLink publishedFragmentEntryLink =
+			FragmentEntryLinkTestUtil.getFragmentEntryLink(
+				stagingGroup.getGroupId(),
+				originalFragmentEntryLink.getExternalReferenceCode(),
+				_layout.getPlid());
+
+		Company company = _companyLocalService.getCompany(
+			stagingGroup.getCompanyId());
+
+		_assertHTML(
+			_getFragmentEntryLinkRenderHTML(
+				company, publishedFragmentEntryLink, stagingGroup, _layout,
+				locale),
+			"<h1> Drop Zone 1 </h1>", dropZoneId1 + "HeadingContent",
+			"<h1> Drop Zone 2 </h1>", dropZoneId2 + "HeadingContent");
+
+		_exportImportStagedModel(fragmentEntry);
+
+		FragmentEntry liveFragmentEntry =
+			_fragmentEntryLocalService.fetchFragmentEntryByUuidAndGroupId(
+				fragmentEntry.getUuid(), liveGroup.getGroupId());
+
+		Assert.assertEquals(
+			fragmentEntry.getHtml(), liveFragmentEntry.getHtml());
+
+		String addedDropZoneId = RandomTestUtil.randomString();
+
+		_updateFragmentEntryWithPropagation(
+			fragmentEntry,
+			StringBundler.concat(
+				"<div class=\"fragment_1\"><h1> Drop Zone 1 </h1>",
+				"<lfr-drop-zone data-lfr-drop-zone-id=\"", dropZoneId1,
+				"\"></lfr-drop-zone><h1> Added Drop Zone </h1>",
+				"<lfr-drop-zone data-lfr-drop-zone-id=\"", addedDropZoneId,
+				"\"></lfr-drop-zone><h1> Drop Zone 2 </h1>",
+				"<lfr-drop-zone data-lfr-drop-zone-id=\"", dropZoneId2,
+				"\"></lfr-drop-zone></div>"));
+
+		_assertHTML(
+			_getFragmentEntryLinkRenderHTML(
+				company,
+				_fragmentEntryLinkLocalService.getFragmentEntryLink(
+					publishedFragmentEntryLink.getFragmentEntryLinkId()),
+				stagingGroup, _layout, locale),
+			"<h1> Drop Zone 1 </h1>", dropZoneId1 + "HeadingContent",
+			"<h1> Added Drop Zone </h1>", "<h1> Drop Zone 2 </h1>",
+			dropZoneId2 + "HeadingContent");
+
+		_exportImportStagedModel(fragmentEntry);
+
+		liveFragmentEntry =
+			_fragmentEntryLocalService.fetchFragmentEntryByUuidAndGroupId(
+				fragmentEntry.getUuid(), liveGroup.getGroupId());
+
+		Assert.assertEquals(
+			fragmentEntry.getHtml(), liveFragmentEntry.getHtml());
 	}
 
 	private FragmentEntry _updateFragmentEntryWithPropagation(
