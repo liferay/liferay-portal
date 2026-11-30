@@ -13752,12 +13752,12 @@ public class DefaultObjectEntryManagerImplTest
 
 		_testCopyObjectEntryWithObjectRelationship(
 			childObjectDefinition, groupId, objectEntryFolder,
-			parentObjectDefinition, 2,
-			ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
-		_testCopyObjectEntryWithObjectRelationship(
-			childObjectDefinition, groupId, objectEntryFolder,
 			parentObjectDefinition, 1,
 			ObjectRelationshipConstants.TYPE_ONE_TO_ONE);
+		_testCopyObjectEntryWithObjectRelationship(
+			childObjectDefinition, groupId, objectEntryFolder,
+			parentObjectDefinition, 2,
+			ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
 
 		objectDefinitionLocalService.deleteObjectDefinition(
 			childObjectDefinition.getObjectDefinitionId());
