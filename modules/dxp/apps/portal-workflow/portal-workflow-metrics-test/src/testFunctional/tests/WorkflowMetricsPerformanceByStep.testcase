@@ -395,7 +395,7 @@ definition {
 		ApplicationsMenu.gotoPortlet(
 			category = "Flujo de trabajo",
 			panel = "Aplicaciones",
-			portlet = "Métricas");
+			portlet = "Métricas de flujo de trabajo");
 
 		Click(
 			key_workflowProcessName = "Aprobador único",

@@ -151,9 +151,9 @@ definition {
 			saveButton = "Save");
 
 		ApplicationsMenu.gotoPortlet(
-			category = "Fluxo de trabalho",
+			category = "Fluxo de Trabalho",
 			panel = "Aplicativos",
-			portlet = "Métricas");
+			portlet = "Métricas do fluxo de trabalho");
 
 		Click(
 			key_workflowProcessName = "Aprovador Único",
