@@ -160,7 +160,7 @@ public class AssetCategorizationLoader {
 
 	private Map<Long, List<AssetTag>> _getAssetTagsMap() {
 		if (_assetTagsMap == null) {
-			_assetTagsMap = _assetTagLocalService.getEntryTags(
+			_assetTagsMap = _assetTagLocalService.getEntryTagsMap(
 				TransformUtil.transformToLongArray(
 					_assetEntriesMap.values(), AssetEntry::getEntryId));
 		}
