@@ -11,7 +11,7 @@ import ClayPopover, {ALIGN_POSITIONS} from '@clayui/popover';
 import {ClayTooltipProvider} from '@clayui/tooltip';
 import classNames from 'classnames';
 import {sub} from 'frontend-js-web';
-import React, {useState} from 'react';
+import React, {ReactNode, useState} from 'react';
 
 import useId from '../hooks/useId';
 import LearnMessage, {
@@ -53,6 +53,7 @@ type featureIndicatorProps = (
 	className?: string;
 	dark?: boolean;
 	iconOnly?: boolean;
+	popoverText?: ReactNode;
 	tooltipAlign?: (typeof ALIGN_POSITIONS)[number];
 };
 
@@ -65,6 +66,7 @@ export default function FeatureIndicator({
 	iconOnly,
 	interactive,
 	learnResourceContext,
+	popoverText,
 	tooltipAlign = 'top',
 	type = 'beta',
 }: featureIndicatorProps) {
@@ -77,7 +79,7 @@ export default function FeatureIndicator({
 	let learnMessageResourceKey = 'beta-features';
 	let linkMessage;
 	let linkUrl;
-	let popoverText = Liferay.Language.get('this-feature-is-in-testing');
+	let defaultPopoverText = Liferay.Language.get('this-feature-is-in-testing');
 	let popoverTitle = Liferay.Language.get('beta-feature');
 	let symbol = 'test';
 	let tooltipTitle = Liferay.Language.get('open-beta-definition');
@@ -86,7 +88,7 @@ export default function FeatureIndicator({
 		displayType = 'warning';
 		label = Liferay.Language.get('deprecated');
 		learnMessageResourceKey = 'deprecated-features';
-		popoverText = Liferay.Language.get('this-feature-is-deprecated');
+		defaultPopoverText = Liferay.Language.get('this-feature-is-deprecated');
 		popoverTitle = Liferay.Language.get('deprecated-feature');
 		symbol = 'warning-full';
 		tooltipTitle = Liferay.Language.get('open-deprecated-definition');
@@ -97,7 +99,7 @@ export default function FeatureIndicator({
 		label = Liferay.Language.get('enterprise');
 		linkMessage = Liferay.Language.get('get-enterprise-details');
 		linkUrl = ENTERPRISE_URL;
-		popoverText = Liferay.Language.get(
+		defaultPopoverText = Liferay.Language.get(
 			'this-feature-is-only-available-on-the-enterprise-subscription'
 		);
 		popoverTitle = Liferay.Language.get('get-more-with-enterprise');
@@ -109,7 +111,7 @@ export default function FeatureIndicator({
 		displayType = 'info';
 		label = Liferay.Language.get('maintenance');
 		learnMessageResourceKey = 'maintenance-mode';
-		popoverText = Liferay.Language.get(
+		defaultPopoverText = Liferay.Language.get(
 			'this-feature-is-in-maintenance-mode'
 		);
 		popoverTitle = Liferay.Language.get('maintenance-mode');
@@ -120,7 +122,7 @@ export default function FeatureIndicator({
 	if (type === 'private-beta') {
 		displayType = 'info';
 		label = Liferay.Language.get('private-beta');
-		popoverText = Liferay.Language.get(
+		defaultPopoverText = Liferay.Language.get(
 			'this-feature-is-in-private-testing'
 		);
 		popoverTitle = Liferay.Language.get('private-beta-feature');
@@ -174,7 +176,7 @@ export default function FeatureIndicator({
 							</ClayButton>
 						}
 					>
-						{popoverText + ' '}
+						{popoverText ?? defaultPopoverText}{' '}
 
 						{linkMessage && linkUrl ? (
 							<ClayLink
