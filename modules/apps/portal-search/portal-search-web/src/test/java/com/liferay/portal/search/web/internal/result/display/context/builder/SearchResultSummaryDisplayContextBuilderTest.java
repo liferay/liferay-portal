@@ -10,7 +10,6 @@ import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.util.AssetRendererFactoryLookup;
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.Company;
@@ -30,6 +29,7 @@ import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceTrackerListTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.FastDateFormatFactory;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
@@ -47,8 +47,6 @@ import jakarta.portlet.PortletURL;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Collections;
-import java.util.Iterator;
-import java.util.List;
 import java.util.Locale;
 
 import org.junit.After;
@@ -514,37 +512,8 @@ public class SearchResultSummaryDisplayContextBuilderTest {
 		searchResultSummaryDisplayContextBuilder.setResourceActions(
 			Mockito.mock(ResourceActions.class));
 		searchResultSummaryDisplayContextBuilder.setSearchResultContributors(
-			new ServiceTrackerList<SearchResultContributor>() {
-
-				@Override
-				public void close() {
-				}
-
-				@Override
-				public Iterator<SearchResultContributor> iterator() {
-					return _searchResultContributors.iterator();
-				}
-
-				@Override
-				public int size() {
-					return _searchResultContributors.size();
-				}
-
-				@Override
-				public <E> E[] toArray(E[] array) {
-					return _searchResultContributors.toArray(array);
-				}
-
-				@Override
-				public List<SearchResultContributor> toList() {
-					return _searchResultContributors;
-				}
-
-				private final List<SearchResultContributor>
-					_searchResultContributors = Collections.singletonList(
-						_searchResultContributor);
-
-			});
+			ServiceTrackerListTestUtil.create(
+				Collections.singletonList(_searchResultContributor)));
 		searchResultSummaryDisplayContextBuilder.setSearchResultPreferences(
 			Mockito.mock(SearchResultPreferences.class));
 		searchResultSummaryDisplayContextBuilder.setSummaryBuilderFactory(
