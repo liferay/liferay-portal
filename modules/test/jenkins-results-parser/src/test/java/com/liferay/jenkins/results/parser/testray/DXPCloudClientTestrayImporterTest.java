@@ -263,7 +263,11 @@ public class DXPCloudClientTestrayImporterTest
 		JenkinsResultsParserUtil.write(
 			new File(testDir, "console.txt"), RandomTestUtil.randomString());
 		JenkinsResultsParserUtil.write(
-			new File(testDir, "index.html"), RandomTestUtil.randomString());
+			new File(testDir, "index.html"),
+			"<img src=\"screenshots/after1.jpg\"/>");
+		JenkinsResultsParserUtil.write(
+			new File(testDir, "screenshots/after1.jpg"),
+			RandomTestUtil.randomString());
 		JenkinsResultsParserUtil.write(
 			new File(testDir, "summary.html"), RandomTestUtil.randomString());
 
@@ -321,7 +325,28 @@ public class DXPCloudClientTestrayImporterTest
 
 		testEquals(poshiLog, read(testDir, "poshi-log.txt"));
 
-		testEquals(5, _keys.size());
+		testEquals(6, _keys.size());
+
+		Pattern screenshotKeyPattern = Pattern.compile(
+			JenkinsResultsParserUtil.combine(
+				"gcp/\\d{4}-\\d{2}/dxp-cloud/",
+				String.valueOf(_testrayBuild.getId()), "/",
+				Pattern.quote(testDir.getName()),
+				"/screenshots/after1\\.jpg\\.gz"));
+
+		int screenshotKeysCount = 0;
+
+		for (String key : _keys) {
+			Matcher matcher = screenshotKeyPattern.matcher(key);
+
+			if (!matcher.matches()) {
+				continue;
+			}
+
+			screenshotKeysCount++;
+		}
+
+		testEquals(1, screenshotKeysCount);
 	}
 
 	@Rule
