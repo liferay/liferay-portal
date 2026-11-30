@@ -1,7 +1,0 @@
-Bundle-Name: Liferay Portal Security Service Access Quota API
-Bundle-SymbolicName: com.liferay.portal.security.service.access.quota.api
-Bundle-Version: 4.0.16
-Export-Package:\
-	com.liferay.portal.security.service.access.quota.configuration,\
-	com.liferay.portal.security.service.access.quota.metric,\
-	com.liferay.portal.security.service.access.quota.persistence
