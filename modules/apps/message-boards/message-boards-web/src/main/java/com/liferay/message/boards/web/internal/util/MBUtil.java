@@ -244,7 +244,8 @@ public class MBUtil {
 
 			if (value == priorityValue) {
 				String priorityName = priorityArray[0];
-				String priorityImage = priorityArray[1];
+				String priorityImage = HtmlUtil.escapeAttribute(
+					priorityArray[1]);
 
 				return new String[] {priorityName, priorityImage};
 			}
