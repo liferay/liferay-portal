@@ -362,10 +362,10 @@ public class ObjectDDMStorageAdapterTest {
 
 		_testSave(0, _group.getGroupId(), user.getUserId(), user.getUserId());
 		_testSave(
-			0, _repository.getRepositoryId(), ddmFormDefaultUser.getUserId(),
+			0, _repository.getRepositoryId(), TestPropsValues.getUserId(),
 			user.getUserId());
 		_testSave(
-			0, _repository.getRepositoryId(), TestPropsValues.getUserId(),
+			0, _repository.getRepositoryId(), ddmFormDefaultUser.getUserId(),
 			user.getUserId());
 	}
 
