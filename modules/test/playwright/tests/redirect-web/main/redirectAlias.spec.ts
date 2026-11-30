@@ -10,6 +10,7 @@ import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {redirectPagesTest} from '../../../fixtures/redirectPagesTest';
 import {liferayConfig} from '../../../liferay.config';
+import getRandomString from '../../../utils/getRandomString';
 
 export const test = mergeTests(
 	apiHelpersTest,
@@ -456,4 +457,35 @@ test('Ensure warning messages are displayed when staging is enabled', async ({
 			'Redirect functionality may not work as expected in the staging environment.'
 		)
 	).toBeVisible();
+});
+
+test('Ensure the source URL is shown as text in the redirect list', async ({
+	apiHelpers,
+	page,
+	redirectPage,
+	site,
+}) => {
+	const destinationPage = await apiHelpers.jsonWebServicesLayout.addLayout({
+		groupId: site.id,
+		title: 'Destination Page',
+	});
+
+	const randomString = getRandomString();
+
+	await redirectPage.goto(site.friendlyUrlPath);
+
+	await redirectPage.addRedirect(
+		`<b>${randomString}</b>`,
+		`${liferayConfig.environment.baseUrl}/web/${site.name}${destinationPage.friendlyURL}`,
+		false
+	);
+
+	await redirectPage.goto(site.friendlyUrlPath);
+
+	const row = page.getByRole('row', {name: randomString});
+
+	await expect.soft(row).toContainText(`<b>${randomString}</b>`);
+	await expect.soft(row.locator('b', {hasText: randomString})).toHaveCount(0);
+
+	await redirectPage.deleteRedirect(randomString);
 });
