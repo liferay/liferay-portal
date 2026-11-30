@@ -37,6 +37,8 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.search.Document;
+import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.search.geolocation.GeoLocationPoint;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -54,6 +56,7 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.text.SimpleDateFormat;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.Dictionary;
@@ -239,6 +242,12 @@ public class DDMIndexerImplTest {
 			).build(),
 			"ddmFieldArray.ddmFieldValueKeyword_en_US", document,
 			StringPool.BLANK);
+	}
+
+	@Test
+	public void testFormWithGeolocationField() {
+		_testFormWithGeolocationField(false);
+		_testFormWithGeolocationField(true);
 	}
 
 	@Test
@@ -517,6 +526,25 @@ public class DDMIndexerImplTest {
 			DDMForm.class.getName());
 	}
 
+	private GeoLocationPoint _getGeoLocationPoint(
+		String fieldName, Collection<Field> fields) {
+
+		for (Field field : fields) {
+			if (fieldName.equals(field.getName())) {
+				return field.getGeoLocationPoint();
+			}
+
+			GeoLocationPoint geoLocationPoint = _getGeoLocationPoint(
+				fieldName, field.getFields());
+
+			if (geoLocationPoint != null) {
+				return geoLocationPoint;
+			}
+		}
+
+		return null;
+	}
+
 	private Map<String, String> _getSortableValues(Map<String, String> map) {
 		Map<String, String> sortableValues = new HashMap<>();
 
@@ -609,6 +637,72 @@ public class DDMIndexerImplTest {
 						DDMFormValuesTestUtil.createLocalizedValue(
 							fieldValue, LocaleUtil.US))),
 				LocaleUtil.US));
+	}
+
+	private void _testFormWithGeolocationField(
+		boolean enableLegacyDDMIndexFields) {
+
+		DDMIndexer ddmIndexer = _createDDMIndexer(enableLegacyDDMIndexFields);
+
+		ReflectionTestUtil.setFieldValue(
+			ddmIndexer, "_jsonFactory", new JSONFactoryImpl());
+
+		Document document = _createDocument();
+
+		DDMForm ddmForm = DDMStructureTestUtil.getSampleDDMForm(
+			_FIELD_NAME, "geolocation", "keyword", false,
+			DDMFormFieldTypeConstants.GEOLOCATION, new Locale[] {LocaleUtil.US},
+			LocaleUtil.US);
+
+		DDMStructure ddmStructure = _createDDMStructure(ddmForm);
+
+		double latitude = RandomTestUtil.randomDouble();
+		double longitude = RandomTestUtil.randomDouble();
+
+		ddmIndexer.addAttributes(
+			document, ddmStructure,
+			_createDDMFormValues(
+				ddmForm,
+				DDMFormValuesTestUtil.createDDMFormFieldValue(
+					_FIELD_NAME,
+					DDMFormValuesTestUtil.createLocalizedValue(
+						JSONUtil.put(
+							"lat", latitude
+						).put(
+							"lng", longitude
+						).toString(),
+						LocaleUtil.US))));
+
+		String fieldName = "ddmFieldValueKeyword_en_US_geolocation";
+
+		if (enableLegacyDDMIndexFields) {
+			fieldName = StringBundler.concat(
+				"ddm__keyword__", ddmStructure.getStructureId(), "__",
+				_FIELD_NAME, "_en_US_geolocation");
+		}
+
+		Map<String, Field> fields = document.getFields();
+
+		GeoLocationPoint geoLocationPoint = _getGeoLocationPoint(
+			fieldName, fields.values());
+
+		Assert.assertEquals(latitude, geoLocationPoint.getLatitude(), 0.0001);
+		Assert.assertEquals(longitude, geoLocationPoint.getLongitude(), 0.0001);
+
+		document = _createDocument();
+
+		ddmIndexer.addAttributes(
+			document, ddmStructure,
+			_createDDMFormValues(
+				ddmForm,
+				DDMFormValuesTestUtil.createDDMFormFieldValue(
+					_FIELD_NAME,
+					DDMFormValuesTestUtil.createLocalizedValue(
+						StringPool.BLANK, LocaleUtil.US))));
+
+		fields = document.getFields();
+
+		Assert.assertNull(_getGeoLocationPoint(fieldName, fields.values()));
 	}
 
 	private void _testFormWithRepeatableField(String indexType) {
