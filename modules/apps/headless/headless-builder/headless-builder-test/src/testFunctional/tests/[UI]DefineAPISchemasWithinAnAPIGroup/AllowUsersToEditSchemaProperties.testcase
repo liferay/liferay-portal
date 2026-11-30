@@ -58,27 +58,6 @@ definition {
 		}
 	}
 
-	@priority = 4
-	test CanAddPropertiesFromSidebarToList {
-		task ("When adding the 'name' field from University section of Properties sidebar to 'Drop properties' box") {
-			APIBuilderUI.goToEditRelatedEntryInEditApplication(
-				entity = "Schemas",
-				name = "University",
-				tabEntity = "Properties",
-				title = "My-app");
-
-			Click(
-				key_text = "name",
-				locator1 = "APIBuilder#PROPERTY_CONTAINER");
-		}
-
-		task ("Then 'name' field is placed in Properties") {
-			AssertElementPresent(
-				key_commentValue = "name",
-				locator1 = "PublicationsChanges#COMMENT_VALUE");
-		}
-	}
-
 	@priority = 3
 	test CanRearrangeOrderOfPropertiesOnTheList {
 		task ("And Given 'name' field placed in Properties") {
@@ -201,75 +180,6 @@ definition {
 		}
 	}
 
-	@priority = 4
-	test DroppedIntoPropertiesListRelatedObjectFieldIsDisabledInPropertiesSidebar {
-		task ("And Given fields of APISort object definition present through View Related Objects'") {
-			APIBuilderUI.goToEditRelatedEntryInEditApplication(
-				entity = "Schemas",
-				name = "University",
-				tabEntity = "Properties",
-				title = "My-app");
-
-			APIBuilderUI.gotoRelatedObjectsProperties(relatedObjectName = "API Sort");
-		}
-
-		task ("When adding 'External Reference Code' of APISort to 'Drop properties' box") {
-			Click(
-				key_text = "External Reference Code",
-				locator1 = "APIBuilder#PROPERTY_CONTAINER");
-		}
-
-		task ("Then 'External Reference Code' is placed in Properties") {
-			AssertElementPresent(
-				key_commentValue = "externalReferenceCode",
-				locator1 = "PublicationsChanges#COMMENT_VALUE");
-		}
-	}
-
-	@priority = 4
-	test FieldsOfRelatedObjectsAreAccessibleFromPropertiesSidebar {
-		task ("When clicking 'View Related Objects' option in Properties sidebar") {
-			APIBuilderUI.goToEditRelatedEntryInEditApplication(
-				entity = "Schemas",
-				name = "University",
-				tabEntity = "Properties",
-				title = "My-app");
-
-			APIBuilderUI.gotoRelatedObjectsProperties(relatedObjectName = "API Sort");
-		}
-
-		task ("Then all fields of APISort object definition are present") {
-			var fieldNameList = "Author,Create Date,External Reference Code,ID,Modified Date,Status,OData Sort";
-
-			for (var fieldName : list ${fieldNameList}) {
-				AssertElementPresent(
-					key_button = ${fieldName},
-					locator1 = "CommerceWidget#PRODUCT_PUBLISHER_FILTER_ADD_SELECT_BUTTON");
-			}
-		}
-	}
-
-	@priority = 5
-	test ObjectFieldsArePresentInPropertiesSidebar {
-		task ("When going to Properties section in Schemas > University") {
-			APIBuilderUI.goToEditRelatedEntryInEditApplication(
-				entity = "Schemas",
-				name = "University",
-				tabEntity = "Properties",
-				title = "My-app");
-		}
-
-		task ("Then University fields are present in Properties sidebar") {
-			var fieldNameList = "Author,Create Date,External Reference Code,ID,Modified Date,Status,name";
-
-			for (var fieldName : list ${fieldNameList}) {
-				AssertElementPresent(
-					key_button = ${fieldName},
-					locator1 = "CommerceWidget#PRODUCT_PUBLISHER_FILTER_ADD_SELECT_BUTTON");
-			}
-		}
-	}
-
 	@priority = 3
 	test PropertiesRemovedFromListAreEnabledInPropertiesSidebar {
 		task ("And Given 'name', 'External Reference Code', 'Create Date', 'ID' fields placed in Properties") {
@@ -307,23 +217,6 @@ definition {
 		AssertElementNotPresent(
 			key_text = "createDate",
 			locator1 = "APIBuilder#DISABLED_PROPERTY_CONTAINER");
-	}
-
-	@priority = 5
-	test PropertiesSidebarIsPresentForSchema {
-		task ("When going to Properties section in Schemas > University") {
-			APIBuilderUI.goToEditRelatedEntryInEditApplication(
-				entity = "Schemas",
-				name = "University",
-				tabEntity = "Properties",
-				title = "My-app");
-		}
-
-		task ("Then Properties sidebar present") {
-			WaitForElementPresent(
-				key_header = "Properties",
-				locator1 = "ProcessBuilderKaleoDesignerReact#SIDEBAR_HEADER");
-		}
 	}
 
 	@priority = 4

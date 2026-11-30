@@ -63,53 +63,6 @@ definition {
 		}
 	}
 
-	@priority = 3
-	test CanSeeDescriptionOfDescriptionField {
-		task ("When I click Add New Schema") {
-			Click(locator1 = "APIBuilder#ADD_NEW_SCHEMA");
-		}
-
-		task ("Then a text 'Add a short description that describes this schema' visible in the Description field") {
-			AssertElementPresent(
-				key_value = "schema",
-				locator1 = "APIBuilder#DESCRIPTION");
-		}
-	}
-
-	@priority = 3
-	test CanSeeDescriptionOfNameField {
-		task ("When I click Add New Schema") {
-			Click(locator1 = "APIBuilder#ADD_NEW_SCHEMA");
-		}
-
-		task ("Then a text 'testSchema_2' visible in the Name field") {
-			AssertElementPresent(
-				locator1 = "TextInput#NAME",
-				value1 = "testSchema_2");
-		}
-	}
-
-	@priority = 3
-	test SchemaFieldsAreVisibleInCreationModal {
-		task ("When I click Add New Schema") {
-			Click(locator1 = "APIBuilder#ADD_NEW_SCHEMA");
-		}
-
-		task ("Then Name, Description, Object fields are visible") {
-			AssertElementPresent(
-				fieldLabel = "Name",
-				locator1 = "FormViewBuilder#FIELD_LABEL");
-
-			AssertElementPresent(
-				fieldLabel = "Description",
-				locator1 = "FormViewBuilder#FIELD_LABEL");
-
-			AssertElementPresent(
-				fieldLabel = "Object",
-				locator1 = "FormViewBuilder#FIELD_LABEL");
-		}
-	}
-
 	@priority = 5
 	test SchemaIsNotCreatedAfterClickingCancel {
 		task ("And Given I fill in valid Name and Object fields") {

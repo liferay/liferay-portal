@@ -72,33 +72,4 @@ definition {
 		}
 	}
 
-	@priority = 4
-	test CanEditSchemaNameAndDescriptionInPublishedAPIApplication {
-		task ("When I publish changed name and description") {
-			APIBuilderUI.updateSchemaNameAndDescription(
-				entity = "Schemas",
-				name = "testSchema",
-				publish = "true",
-				schemaDescription = "Description edited",
-				schemaName = "testSchema edited",
-				tabEntity = "Info",
-				title = "My-app1");
-		}
-
-		task ("Then I can see success alert message about API schema changes were published") {
-			Alert.viewSuccessMessage();
-		}
-
-		task ("And Then I can see updated name and description in Info tab") {
-			AssertElementPresent(
-				locator1 = "TextInput#NAME",
-				value1 = "testSchema edited");
-
-			AssertElementPresent(
-				key_fieldId = "Description",
-				locator1 = "TextArea#ANY_ID",
-				value1 = "Description edited");
-		}
-	}
-
 }
