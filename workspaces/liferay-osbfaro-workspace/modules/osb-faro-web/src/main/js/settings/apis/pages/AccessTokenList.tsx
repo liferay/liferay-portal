@@ -61,13 +61,18 @@ const connector = connect((store: RootState, {groupId}: {groupId: string}) => ({
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
-const TokenList: React.FC<
-	{
-		groupId: string;
-		refetch: () => Promise<any>;
-		tokens: AccessToken[];
-	} & PropsFromRedux
-> = ({groupId, refetch, timeZoneId, tokens}) => {
+interface ITokenListProps extends PropsFromRedux {
+	groupId: string;
+	refetch: () => Promise<any>;
+	tokens: AccessToken[];
+}
+
+const TokenList: React.FC<ITokenListProps> = ({
+	groupId,
+	refetch,
+	timeZoneId,
+	tokens,
+}) => {
 	const [loading, setLoading] = useState(false);
 	const [tokenToRevoke, setTokenToRevoke] = useState('');
 

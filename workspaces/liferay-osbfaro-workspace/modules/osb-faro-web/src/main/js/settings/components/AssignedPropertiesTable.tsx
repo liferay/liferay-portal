@@ -353,15 +353,13 @@ const AssignedPropertiesTable = ({
 	);
 };
 
-const ToggleRenderer = ({
-	data,
-	disabled,
-	onChange,
-}: {
+interface IToggleRendererProps {
 	data: IChannel;
 	disabled: boolean;
 	onChange: (channel: IChannel) => void;
-}) => {
+}
+
+const ToggleRenderer = ({data, disabled, onChange}: IToggleRendererProps) => {
 	const [state, setState] = useState(data.enabled);
 
 	const modal = useModal();
