@@ -409,7 +409,9 @@ public class DefaultObjectEntryManagerImpl
 		objectEntry.setExternalReferenceCode(() -> null);
 		objectEntry.setId(() -> null);
 
-		_removeReadOnlyProperties(objectDefinition, objectEntry);
+		_removeReadOnlyProperties(
+			objectDefinition.getObjectDefinitionId(),
+			objectEntry.getProperties());
 
 		ServiceContext serviceContext = _createServiceContext(
 			dtoConverterContext, objectDefinition, objectEntry,
@@ -1416,15 +1418,42 @@ public class DefaultObjectEntryManagerImpl
 			dtoConverterContext, externalReferenceCode, objectDefinition,
 			scopeKey, version);
 
-		_removeReadOnlyProperties(objectDefinition, objectEntry);
+		_removeReadOnlyProperties(
+			objectDefinition.getObjectDefinitionId(),
+			objectEntry.getProperties());
 
-		return updateObjectEntry(
+		ObjectEntryVersion objectEntryVersion =
+			_objectEntryVersionService.getObjectEntryVersion(
+				objectEntry.getId(), version);
+
+		if (FeatureFlagManagerUtil.isEnabled(
+				objectDefinition.getCompanyId(), "LPD-116183") &&
+			objectDefinition.isRootNode()) {
+
+			ObjectEntry contentObjectEntry = ObjectEntry.unsafeToDTO(
+				objectEntryVersion.getContent());
+
+			Map<String, Object> properties = contentObjectEntry.getProperties();
+
+			MapUtil.merge(
+				_getNestedObjectEntriesProperties(
+					objectDefinition.getObjectDefinitionId(),
+					(Map<String, Object>)properties.get("properties")),
+				objectEntry.getProperties());
+		}
+
+		updateObjectEntry(
+			dtoConverterContext, objectDefinition, objectEntry.getId(),
+			objectEntry);
+
+		com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry =
+			_objectEntryService.getObjectEntry(objectEntry.getId());
+
+		return _toObjectEntry(
 			_getObjectEntryVersionDTOConverterContext(
-				dtoConverterContext, objectDefinition,
-				_objectEntryVersionService.getObjectEntryVersion(
-					objectEntry.getId(), version),
-				_objectEntryService.getObjectEntry(objectEntry.getId())),
-			objectDefinition, objectEntry.getId(), objectEntry);
+				dtoConverterContext, objectDefinition, objectEntryVersion,
+				serviceBuilderObjectEntry),
+			objectDefinition, serviceBuilderObjectEntry, null);
 	}
 
 	@Override
@@ -2624,6 +2653,59 @@ public class DefaultObjectEntryManagerImpl
 			});
 	}
 
+	private Map<String, Object> _getNestedObjectEntriesProperties(
+		long objectDefinitionId, Map<String, Object> properties) {
+
+		Map<String, Object> nestedObjectEntriesProperties = new HashMap<>();
+
+		for (ObjectRelationship objectRelationship :
+				_objectRelationshipLocalService.getObjectRelationships(
+					objectDefinitionId, true)) {
+
+			Object value = properties.get(objectRelationship.getName());
+
+			if (!(value instanceof Object[])) {
+				continue;
+			}
+
+			nestedObjectEntriesProperties.put(
+				objectRelationship.getName(),
+				TransformUtil.transformToList(
+					(Object[])value,
+					nestedObjectEntryProperties ->
+						_getNestedObjectEntryProperties(
+							(Map<String, Object>)nestedObjectEntryProperties,
+							objectRelationship.getObjectDefinitionId2())));
+		}
+
+		return nestedObjectEntriesProperties;
+	}
+
+	private Map<String, Object> _getNestedObjectEntryProperties(
+		Map<String, Object> nestedObjectEntryProperties,
+		long objectDefinitionId) {
+
+		Map<String, Object> properties =
+			(Map<String, Object>)nestedObjectEntryProperties.get("properties");
+
+		for (ObjectRelationship objectRelationship :
+				_objectRelationshipLocalService.getObjectRelationships(
+					objectDefinitionId, false)) {
+
+			properties.remove(objectRelationship.getName());
+		}
+
+		_removeReadOnlyProperties(objectDefinitionId, properties);
+
+		properties.put(
+			"externalReferenceCode",
+			nestedObjectEntryProperties.get("externalReferenceCode"));
+		properties.putAll(
+			_getNestedObjectEntriesProperties(objectDefinitionId, properties));
+
+		return properties;
+	}
+
 	private String _getNewValue(
 			long groupId, ObjectDefinition objectDefinition,
 			ObjectField objectField, String value)
@@ -3803,19 +3885,14 @@ public class DefaultObjectEntryManagerImpl
 	}
 
 	private void _removeReadOnlyProperties(
-			ObjectDefinition objectDefinition, ObjectEntry objectEntry)
-		throws Exception {
-
-		Map<String, Object> properties = objectEntry.getProperties();
+		long objectDefinitionId, Map<String, Object> properties) {
 
 		List<ObjectField> objectFields =
-			_objectFieldLocalService.getCustomObjectFields(
-				objectDefinition.getObjectDefinitionId());
+			_objectFieldLocalService.getCustomObjectFields(objectDefinitionId);
 
 		for (ObjectField objectField : objectFields) {
 			if (!ObjectFieldUtil.isReadOnly(
-					ddmExpressionFactory, objectField,
-					objectEntry.getProperties())) {
+					ddmExpressionFactory, objectField, properties)) {
 
 				continue;
 			}
