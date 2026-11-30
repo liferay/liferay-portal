@@ -21,9 +21,6 @@ import java.util.List;
  */
 public interface FDSSerializer {
 
-	public boolean isAvailable(
-		String fdsName, HttpServletRequest httpServletRequest);
-
 	public default String serializeAPIURL(
 		String fdsName, HttpServletRequest httpServletRequest) {
 

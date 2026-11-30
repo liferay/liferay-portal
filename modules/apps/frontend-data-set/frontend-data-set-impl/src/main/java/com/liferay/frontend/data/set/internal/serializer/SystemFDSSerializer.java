@@ -92,19 +92,6 @@ import org.osgi.service.component.annotations.Reference;
 public class SystemFDSSerializer implements FDSSerializer {
 
 	@Override
-	public boolean isAvailable(
-		String fdsName, HttpServletRequest httpServletRequest) {
-
-		if ((fdsViewRegistry.getFDSViews(fdsName) != null) ||
-			(systemFDSEntryRegistry.getSystemFDSEntry(fdsName) != null)) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	@Override
 	public String serializeAPIURL(
 		String fdsName, HttpServletRequest httpServletRequest,
 		boolean interpolate, JSONObject tokenResolutionsJSONObject) {

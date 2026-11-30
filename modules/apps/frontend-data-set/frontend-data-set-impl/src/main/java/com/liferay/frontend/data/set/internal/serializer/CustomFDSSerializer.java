@@ -107,7 +107,6 @@ public class CustomFDSSerializer implements FDSSerializer {
 		_systemFDSSerializer = systemFDSSerializer;
 	}
 
-	@Override
 	public boolean isAvailable(
 		String fdsName, HttpServletRequest httpServletRequest) {
 

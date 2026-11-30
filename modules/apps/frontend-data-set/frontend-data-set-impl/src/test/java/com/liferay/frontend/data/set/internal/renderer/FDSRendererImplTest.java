@@ -78,12 +78,6 @@ public class FDSRendererImplTest {
 			_systemFDSEntryRegistry);
 
 		Mockito.when(
-			_fdsSerializer.isAvailable(_FDS_NAME, _httpServletRequest)
-		).thenReturn(
-			true
-		);
-
-		Mockito.when(
 			_httpServletRequest.getAttribute(WebKeys.THEME_DISPLAY)
 		).thenReturn(
 			Mockito.mock(ThemeDisplay.class)
