@@ -30,6 +30,7 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
@@ -95,6 +96,8 @@ public class ListTypeEntryLocalServiceTest {
 
 		Assert.assertEquals(_listTypeEntry.getUuid(), externalReferenceCode);
 
+		Assert.assertEquals(1000, _listTypeEntry.getPriority());
+
 		AssertUtils.assertFailure(
 			DuplicateListTypeEntryException.class, "Duplicate key able",
 			() -> _testAddListTypeEntry(
@@ -142,13 +145,13 @@ public class ListTypeEntryLocalServiceTest {
 			_listTypeDefinition.getListTypeDefinitionId());
 
 		_assertListTypeEntry(
-			"externalReferenceCode", "baker", "Baker", listTypeEntry);
+			"externalReferenceCode", "baker", "Baker", 2000, listTypeEntry);
 
 		listTypeEntry = _addListTypeEntry(
 			_systemListTypeDefinition.getListTypeDefinitionId());
 
 		_assertListTypeEntry(
-			"externalReferenceCode", "baker", "Baker", listTypeEntry);
+			"externalReferenceCode", "baker", "Baker", 2000, listTypeEntry);
 	}
 
 	@Test
@@ -188,6 +191,37 @@ public class ListTypeEntryLocalServiceTest {
 					_listTypeDefinition.getListTypeDefinitionId());
 
 		Assert.assertNull(listTypeEntry);
+	}
+
+	@Test
+	public void testGetListTypeEntries() throws Exception {
+		ListTypeEntry listTypeEntry = _addListTypeEntry(
+			_listTypeDefinition.getListTypeDefinitionId());
+
+		Assert.assertEquals(
+			Arrays.asList(_listTypeEntry, listTypeEntry),
+			_listTypeEntryLocalService.getListTypeEntries(
+				_listTypeDefinition.getListTypeDefinitionId()));
+
+		listTypeEntry.setPriority(500);
+
+		listTypeEntry = _listTypeEntryLocalService.updateListTypeEntry(
+			listTypeEntry);
+
+		Assert.assertEquals(
+			Arrays.asList(listTypeEntry, _listTypeEntry),
+			_listTypeEntryLocalService.getListTypeEntries(
+				_listTypeDefinition.getListTypeDefinitionId()));
+
+		listTypeEntry.setPriority(1000);
+
+		listTypeEntry = _listTypeEntryLocalService.updateListTypeEntry(
+			listTypeEntry);
+
+		Assert.assertEquals(
+			Arrays.asList(_listTypeEntry, listTypeEntry),
+			_listTypeEntryLocalService.getListTypeEntries(
+				_listTypeDefinition.getListTypeDefinitionId()));
 	}
 
 	@Test
@@ -279,7 +313,7 @@ public class ListTypeEntryLocalServiceTest {
 		String name = RandomTestUtil.randomString();
 
 		_assertListTypeEntry(
-			externalReferenceCode, "baker", name,
+			externalReferenceCode, "baker", name, 2000,
 			_listTypeEntryLocalService.updateListTypeEntry(
 				externalReferenceCode, listTypeEntry.getListTypeEntryId(),
 				Collections.singletonMap(LocaleUtil.US, name)));
@@ -296,7 +330,8 @@ public class ListTypeEntryLocalServiceTest {
 
 	private void _assertListTypeEntry(
 			String expectedExternalReferenceCode, String expectedKey,
-			String expectedName, ListTypeEntry listTypeEntry)
+			String expectedName, int expectedPriority,
+			ListTypeEntry listTypeEntry)
 		throws Exception {
 
 		Assert.assertEquals(
@@ -306,6 +341,7 @@ public class ListTypeEntryLocalServiceTest {
 		Assert.assertEquals(
 			Collections.singletonMap(LocaleUtil.US, expectedName),
 			listTypeEntry.getNameMap());
+		Assert.assertEquals(expectedPriority, listTypeEntry.getPriority());
 
 		_listTypeEntryLocalService.deleteListTypeEntry(listTypeEntry);
 	}
