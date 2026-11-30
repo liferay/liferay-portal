@@ -9,6 +9,7 @@ import com.liferay.list.type.internal.upgrade.v1_3_0.ListTypeDefinitionUpgradePr
 import com.liferay.list.type.internal.upgrade.v1_3_2.ListTypeDefinitionStaleUserIdUpgradeProcess;
 import com.liferay.list.type.internal.upgrade.v1_3_2.ListTypeEntryStaleUserIdUpgradeProcess;
 import com.liferay.list.type.internal.upgrade.v1_4_0.ListTypeEntryUpgradeProcess;
+import com.liferay.list.type.internal.upgrade.v1_7_0.ListTypeEntryPriorityUpgradeProcess;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.ListTypeConstants;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -93,6 +94,9 @@ public class ListTypeServiceUpgradeStepRegistrator
 				"ListTypeDefinition", "status INTEGER"),
 			UpgradeProcessFactory.runSQL(
 				"update ListTypeDefinition set status = 0"));
+
+		registry.register(
+			"1.6.0", "1.7.0", new ListTypeEntryPriorityUpgradeProcess());
 	}
 
 	@Reference
