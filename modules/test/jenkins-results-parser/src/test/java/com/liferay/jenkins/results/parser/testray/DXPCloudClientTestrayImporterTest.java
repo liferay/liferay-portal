@@ -441,12 +441,6 @@ public class DXPCloudClientTestrayImporterTest
 
 		TestrayCloudBucket testrayCloudBucket = Mockito.mock(
 			TestrayCloudBucket.class);
-		TestrayServer testrayServer = Mockito.mock(TestrayServer.class);
-
-		TestrayProductVersion testrayProductVersion =
-			_testrayBuild.getTestrayProductVersion();
-		TestrayProject testrayProject = _testrayBuild.getTestrayProject();
-		TestrayRoutine testrayRoutine = _testrayBuild.getTestrayRoutine();
 
 		Mockito.doAnswer(
 			invocation -> {
@@ -478,6 +472,10 @@ public class DXPCloudClientTestrayImporterTest
 			Mockito.anyString(), Mockito.any(File.class)
 		);
 
+		TestrayProductVersion testrayProductVersion =
+			_testrayBuild.getTestrayProductVersion();
+		TestrayProject testrayProject = _testrayBuild.getTestrayProject();
+
 		Mockito.doReturn(
 			testrayProductVersion
 		).when(
@@ -485,6 +483,8 @@ public class DXPCloudClientTestrayImporterTest
 		).createTestrayProductVersion(
 			Mockito.anyString()
 		);
+
+		TestrayRoutine testrayRoutine = _testrayBuild.getTestrayRoutine();
 
 		Mockito.doReturn(
 			testrayRoutine
@@ -502,6 +502,8 @@ public class DXPCloudClientTestrayImporterTest
 			Mockito.any(TestrayProductVersion.class), Mockito.anyString(),
 			Mockito.any(Date.class), Mockito.isNull(), Mockito.anyString()
 		);
+
+		TestrayServer testrayServer = Mockito.mock(TestrayServer.class);
 
 		Mockito.doReturn(
 			testrayProject
