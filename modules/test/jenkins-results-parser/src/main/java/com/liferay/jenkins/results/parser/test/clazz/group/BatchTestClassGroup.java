@@ -1487,6 +1487,13 @@ public abstract class BatchTestClassGroup extends BaseTestClassGroup {
 					continue;
 				}
 
+				downstreamBuildReport.setS3ObjectPath(
+					JenkinsResultsParserUtil.combine(
+						JenkinsResultsParserUtil.getBuildProperty(
+							"cloud.ci.s3.bucket.build.reports.path"),
+						"/", _getRelativeBuildReportsPath(workspaces.get(0)),
+						"/", getBatchName(), "/", buildReportFileName));
+
 				List<DownstreamBuildReport> cachedDownstreamBuildReports =
 					_cachedDownstreamBuildReportsMap.computeIfAbsent(
 						downstreamBuildReport.getAxisName(),

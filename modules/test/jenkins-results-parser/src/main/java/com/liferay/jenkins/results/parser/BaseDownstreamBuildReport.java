@@ -88,6 +88,11 @@ public abstract class BaseDownstreamBuildReport
 	}
 
 	@Override
+	public String getS3ObjectPath() {
+		return _s3ObjectPath;
+	}
+
+	@Override
 	public int getSkipCount() {
 		JSONObject buildReportJSONObject = getBuildReportJSONObject();
 
@@ -245,6 +250,11 @@ public abstract class BaseDownstreamBuildReport
 		}
 
 		_buildReportJSONObject.put("axisName", axisName);
+	}
+
+	@Override
+	public void setS3ObjectPath(String s3ObjectPath) {
+		_s3ObjectPath = s3ObjectPath;
 	}
 
 	protected BaseDownstreamBuildReport(DownstreamBuild downstreamBuild) {
@@ -419,6 +429,7 @@ public abstract class BaseDownstreamBuildReport
 	private final boolean _buildCached;
 	private final JSONObject _buildReportJSONObject;
 	private Map<String, List<TestClassReport>> _groupedTestClassReportsMap;
+	private String _s3ObjectPath;
 	private Map<String, TestClassReport> _testClassReportsMap;
 	private List<TestReport> _testReports;
 	private final TopLevelBuildReport _topLevelBuildReport;
