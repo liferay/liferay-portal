@@ -63,7 +63,7 @@ public class DeleteRemoteImportProcessObjectActionExecutorTest {
 			RemoteImportProcessTestUtil.addRemoteImportProcessObjectEntry(
 				_exportBackgroundTask,
 				BackgroundTaskConstants.STATUS_SUCCESSFUL,
-				_remoteInstanceObjectEntry);
+				_remoteInstanceObjectEntry, TestPropsValues.getUserId());
 
 		objectEntry1.setExpirationDate(
 			new Date(System.currentTimeMillis() - Time.MINUTE));
@@ -74,7 +74,7 @@ public class DeleteRemoteImportProcessObjectActionExecutorTest {
 			RemoteImportProcessTestUtil.addRemoteImportProcessObjectEntry(
 				_exportBackgroundTask,
 				BackgroundTaskConstants.STATUS_SUCCESSFUL,
-				_remoteInstanceObjectEntry);
+				_remoteInstanceObjectEntry, TestPropsValues.getUserId());
 
 		_objectEntryLocalService.checkObjectEntries(
 			TestPropsValues.getCompanyId());

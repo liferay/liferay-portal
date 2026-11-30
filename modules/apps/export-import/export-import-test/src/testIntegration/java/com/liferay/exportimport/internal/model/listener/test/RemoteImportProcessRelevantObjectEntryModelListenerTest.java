@@ -78,7 +78,8 @@ public class RemoteImportProcessRelevantObjectEntryModelListenerTest {
 		throws Exception {
 
 		return RemoteImportProcessTestUtil.addRemoteImportProcessObjectEntry(
-			_exportBackgroundTask, importStatus, _remoteInstanceObjectEntry);
+			_exportBackgroundTask, importStatus, _remoteInstanceObjectEntry,
+			TestPropsValues.getUserId());
 	}
 
 	private void _testOnBeforeUpdateWithCompletedImportStatus()

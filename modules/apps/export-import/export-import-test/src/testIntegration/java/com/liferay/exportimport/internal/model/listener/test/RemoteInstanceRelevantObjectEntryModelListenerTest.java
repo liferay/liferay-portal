@@ -78,7 +78,7 @@ public class RemoteInstanceRelevantObjectEntryModelListenerTest {
 			RemoteImportProcessTestUtil.addRemoteImportProcessObjectEntry(
 				_exportBackgroundTask,
 				BackgroundTaskConstants.STATUS_IN_PROGRESS,
-				_remoteInstanceObjectEntry);
+				_remoteInstanceObjectEntry, TestPropsValues.getUserId());
 
 		_testOnBeforeRemoveWithRemoteImportProcessInProgress();
 		_testOnBeforeRemoveWithoutRemoteImportProcessInProgress();
