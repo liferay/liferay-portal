@@ -89,7 +89,7 @@ ViewTranslationDisplayContext viewTranslationDisplayContext = (ViewTranslationDi
 			<%
 			for (InfoField<TextInfoFieldType> infoField : infoFields) {
 				boolean html = viewTranslationDisplayContext.isHTMLInfoFieldType(infoField);
-				String label = viewTranslationDisplayContext.getInfoFieldLabel(infoField);
+				String label = HtmlUtil.escape(viewTranslationDisplayContext.getInfoFieldLabel(infoField));
 
 				boolean multiline = html || viewTranslationDisplayContext.getBooleanValue(infoField, TextInfoFieldType.MULTILINE);
 
