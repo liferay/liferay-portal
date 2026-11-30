@@ -263,6 +263,47 @@ public class FragmentEntryConfigurationParserTest {
 	}
 
 	@Test
+	@TestInfo("LPD-118292")
+	public void testGetFieldValueWithSelectField() {
+		String name = RandomTestUtil.randomString();
+
+		JSONObject configurationJSONObject = JSONUtil.put(
+			"fieldSets",
+			JSONUtil.put(
+				JSONUtil.put(
+					"fields",
+					JSONUtil.put(
+						JSONUtil.put(
+							"defaultValue", "span"
+						).put(
+							"name", name
+						).put(
+							"type", "select"
+						).put(
+							"typeOptions",
+							JSONUtil.put(
+								"validValues",
+								JSONUtil.putAll(
+									JSONUtil.put("value", "div"),
+									JSONUtil.put("value", "span")))
+						)))));
+
+		Assert.assertEquals(
+			"div",
+			_fragmentEntryConfigurationParser.getFieldValue(
+				configurationJSONObject,
+				_getEditableValuesJSONObject(name, "div"), LocaleUtil.US,
+				name));
+		Assert.assertEquals(
+			"span",
+			_fragmentEntryConfigurationParser.getFieldValue(
+				configurationJSONObject,
+				_getEditableValuesJSONObject(
+					name, "<" + RandomTestUtil.randomString() + ">"),
+				LocaleUtil.US, name));
+	}
+
+	@Test
 	public void testTranslateConfigurationEn() throws Exception {
 		_testTranslateConfiguration("en");
 	}
@@ -292,6 +333,13 @@ public class FragmentEntryConfigurationParserTest {
 		ServiceContextThreadLocal.pushServiceContext(serviceContext);
 
 		return serviceContext;
+	}
+
+	private JSONObject _getEditableValuesJSONObject(String name, String value) {
+		return JSONUtil.put(
+			FragmentEntryProcessorConstants.
+				KEY_FREEMARKER_FRAGMENT_ENTRY_PROCESSOR,
+			JSONUtil.put(name, value));
 	}
 
 	private ResourceBundle _getResourceBundle(String language) {
