@@ -225,7 +225,7 @@
 
 <tr>
 	<td>BUTTON_CLOSE_MODAL</td>
-	<td>//button[contains (@class,'close')]</td>
+	<td>//div[contains(@class,'modal-content')]//button[contains(@class,'close')]</td>
 	<td></td>
 </tr>
 <tr>
