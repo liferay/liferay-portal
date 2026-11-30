@@ -16,6 +16,7 @@ import {performUserSwitch, userData} from '../../../utils/performLogin';
 import getBasicWebContentStructureId from '../../../utils/structured-content/getBasicWebContentStructureId';
 import {changeXliffModelId, translateXliff} from '../../../utils/xliff';
 import {journalPagesTest} from '../../journal-web/main/fixtures/journalPagesTest';
+import getDataStructureDefinition from '../../journal-web/main/utils/getDataStructureDefinition';
 import {translationPagesTest} from './fixtures/translationPagesTest';
 import {WebContentTranslationPage} from './pages/WebContentTranslationPage';
 import {
@@ -599,5 +600,84 @@ test(
 			'fr-FR',
 			revisedFrench
 		);
+	}
+);
+
+test(
+	'The review preview shows structure field labels as text',
+	{tag: '@LPD-118223'},
+	async ({
+		apiHelpers,
+		page,
+		site,
+		webContentTranslationPage,
+		workflowPage,
+		workflowTasksPage,
+	}) => {
+		const label = getRandomString();
+
+		const markedUpLabel = `<b>${label}</b>`;
+
+		const title = getRandomString();
+
+		const entry = `Translation of ${title} to es-ES`;
+
+		// Add a web content whose structure field has a marked up label
+
+		const dataDefinition = getDataStructureDefinition({
+			defaultLanguageId: 'en_US',
+			fields: [{name: 'Text'}],
+			name: getRandomString(),
+		});
+
+		dataDefinition.dataDefinitionFields[0].label = {en_US: markedUpLabel};
+
+		const structure = await apiHelpers.dataEngine.createStructure(
+			site.id,
+			dataDefinition
+		);
+
+		await apiHelpers.headlessDelivery.postStructuredContent({
+			contentFields: [{contentFieldValue: {data: 'Text'}, name: 'Text'}],
+			contentStructureId: Number(structure.id),
+			datePublished: null,
+			siteId: site.id,
+			title,
+		});
+
+		await enableTranslationWorkflow(site, workflowPage);
+
+		// Submit a Spanish translation for review
+
+		await webContentTranslationPage.open(site, title);
+
+		await webContentTranslationPage.changeTargetLocale('es-ES');
+
+		await webContentTranslationPage.translateFields({title: SPANISH.title});
+
+		await webContentTranslationPage.fillCustomField('Text', 'Texto');
+
+		await webContentTranslationPage.submitForWorkflow();
+
+		// Open the review task
+
+		await workflowTasksPage.goToAssignedToMyRoles(site.friendlyUrlPath);
+
+		await workflowTasksPage.assignToMe(entry);
+
+		await workflowTasksPage.goto(site.friendlyUrlPath);
+
+		await page
+			.getByRole('link', {exact: true, name: entry})
+			.first()
+			.click();
+
+		// The field label shows as text in the preview
+
+		await expect
+			.soft(page.locator('label', {hasText: markedUpLabel}))
+			.toHaveCount(2);
+
+		await expect.soft(page.locator('b', {hasText: label})).toHaveCount(0);
 	}
 );
