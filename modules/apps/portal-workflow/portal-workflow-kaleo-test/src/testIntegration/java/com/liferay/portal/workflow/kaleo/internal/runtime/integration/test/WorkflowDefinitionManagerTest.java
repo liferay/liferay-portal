@@ -332,6 +332,74 @@ public class WorkflowDefinitionManagerTest extends BaseWorkflowManagerTestCase {
 	}
 
 	@Test
+	public void testDeployWorkflowDefinitionWithAIHubAgentNode()
+		throws Exception {
+
+		InputStream inputStream = getResourceInputStream(
+			"ai-hub-agent-node-workflow-definition.json");
+
+		WorkflowDefinition workflowDefinition =
+			_workflowDefinitionManager.deployWorkflowDefinition(
+				FileUtil.getBytes(inputStream), TestPropsValues.getCompanyId(),
+				RandomTestUtil.randomString(),
+				"AI Hub Agent Node Workflow Definition",
+				RandomTestUtil.randomString(), TestPropsValues.getUserId());
+
+		List<WorkflowNode> workflowNodes =
+			workflowDefinition.getWorkflowNodes();
+
+		WorkflowNode workflowNode = workflowNodes.get(0);
+
+		Assert.assertEquals(
+			WorkflowNode.Type.AI_HUB_AGENT, workflowNode.getType());
+
+		_assertEquals(
+			List.of(
+				_createWorkflowNodeSetting(
+					"agentDefinitionExternalReferenceCode",
+					"L_GENERATE_CONTENT"),
+				_createWorkflowNodeSetting(
+					"inputVariables",
+					JSONUtil.putAll(
+						JSONUtil.put(
+							"name", "count"
+						).put(
+							"type", "string"
+						).put(
+							"value", "1"
+						),
+						JSONUtil.put(
+							"name", "gaps"
+						).put(
+							"source",
+							JSONUtil.put(
+								"path", "gaps"
+							).put(
+								"variable", "analysisResult"
+							)
+						).put(
+							"type", "string"
+						),
+						JSONUtil.put(
+							"name", "projectId"
+						).put(
+							"type", "string"
+						)
+					).toString()),
+				_createWorkflowNodeSetting(
+					"outputVariables",
+					JSONUtil.put(
+						JSONUtil.put(
+							"name", "output"
+						).put(
+							"type", "string"
+						)
+					).toString()),
+				_createWorkflowNodeSetting("timeout", "60000")),
+			workflowNode.getWorkflowNodeSettings());
+	}
+
+	@Test
 	public void testDeployWorkflowDefinitionWithAskAHumanNode()
 		throws Exception {
 
