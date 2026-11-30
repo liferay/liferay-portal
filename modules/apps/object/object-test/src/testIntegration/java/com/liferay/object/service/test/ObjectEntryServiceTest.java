@@ -1272,6 +1272,46 @@ public class ObjectEntryServiceTest {
 		_accountEntryLocalService.deleteAccountEntry(accountEntry);
 	}
 
+	@FeatureFlag("LPD-72278")
+	@Test
+	@TestInfo("LPD-116825")
+	public void testGetObjectEntryWithDraftObjectEntry() throws Exception {
+		_objectDefinition.setEnableObjectEntryDraft(true);
+		_objectDefinition.setEnableObjectEntryVersioning(true);
+
+		_objectDefinition =
+			_objectDefinitionLocalService.updateObjectDefinition(
+				_objectDefinition);
+
+		ObjectEntry headObjectEntry = _addObjectEntry(_adminUser);
+
+		ObjectEntry draftObjectEntry =
+			_objectEntryLocalService.addDraftObjectEntry(
+				_adminUser.getUserId(), headObjectEntry.getObjectEntryId(),
+				RandomTestUtil.randomInt(), Collections.emptyMap(),
+				ServiceContextTestUtil.getServiceContext());
+
+		_setResourcePermissions(
+			_objectDefinition.getClassName(), ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()), RoleConstants.USER,
+			new String[] {ActionKeys.VIEW});
+
+		AssertUtils.assertFailure(
+			PrincipalException.MustHavePermission.class,
+			StringBundler.concat(
+				"User ", _user.getUserId(), " must have ", ActionKeys.VIEW,
+				" permission for ", _objectDefinition.getClassName(),
+				StringPool.SPACE, headObjectEntry.getObjectEntryId()),
+			() -> _testGetObjectEntry(draftObjectEntry, _user));
+
+		_setResourcePermissions(
+			_objectDefinition.getClassName(), ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()), RoleConstants.USER,
+			new String[] {ActionKeys.UPDATE, ActionKeys.VIEW});
+
+		_testGetObjectEntry(draftObjectEntry, _user);
+	}
+
 	@Test
 	public void testGetOrAddEmptyObjectEntry() throws Exception {
 
