@@ -367,7 +367,8 @@ public class PageDefinitionDTOConverterTest {
 		Map<String, String> descriptionI18nMap =
 			descriptionFragmentInlineValue.getValue_i18n();
 
-		Assert.assertEquals(fileEntry.getTitle(), descriptionI18nMap.get("en_US"));
+		Assert.assertEquals(
+			fileEntry.getTitle(), descriptionI18nMap.get("en_US"));
 		Assert.assertEquals(
 			"Mi descripción de ejemplo", descriptionI18nMap.get("es_ES"));
 	}
@@ -742,8 +743,8 @@ public class PageDefinitionDTOConverterTest {
 				configuration,
 				StringUtil.replace(
 					_read(editableValuesFileName), "${", "}", valuesMap),
-				StringPool.BLANK,
-				0, null, fragmentEntry.getType(), _serviceContext);
+				StringPool.BLANK, 0, null, fragmentEntry.getType(),
+				_serviceContext);
 
 		PageDefinition pageDefinition = _getPageDefinition(
 			layout,
