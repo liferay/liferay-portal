@@ -45,30 +45,6 @@ definition {
 		}
 	}
 
-	@priority = 3
-	test CanShowAvailableButtonsAfterUnpublish {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		task ("And Given I unpublish the API application") {
-			APIBuilderUI.changePublicationStatus(
-				key_title = "App-test",
-				unpublish = "true");
-		}
-
-		task ("When I edit the API application") {
-			APIBuilderUI.goToEditAPIApplicationPage(key_title = "App-test");
-		}
-
-		task ("Then I can see Cancel, Save and Publish buttons are present") {
-			AssertElementPresent(locator1 = "Button#CANCEL");
-
-			AssertElementPresent(locator1 = "Button#SAVE");
-
-			AssertElementPresent(locator1 = "APIBuilder#PUBLISH_BUTTON");
-		}
-	}
-
 	@priority = 4
 	test CanUnpublishThroughAPI {
 		property test.liferay.virtual.instance = "false";

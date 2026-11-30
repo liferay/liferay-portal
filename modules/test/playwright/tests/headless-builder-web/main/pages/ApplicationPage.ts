@@ -8,7 +8,9 @@ import {Locator, Page} from '@playwright/test';
 export class ApplicationPage {
 	readonly addEndpointButton: Locator;
 	readonly addSchemaButton: Locator;
+	readonly applicationDescriptionTextBox: Locator;
 	readonly applicationTitleTextBox: Locator;
+	readonly applicationURLTextBox: Locator;
 	readonly createButton: Locator;
 	readonly endpointConfigurationSchemaSelector: Locator;
 	readonly endpointPathTextBox: Locator;
@@ -22,9 +24,13 @@ export class ApplicationPage {
 	constructor(page: Page) {
 		this.addEndpointButton = page.getByLabel('Add API Endpoint');
 		this.addSchemaButton = page.getByLabel('Add New Schema');
+		this.applicationDescriptionTextBox = page.getByPlaceholder(
+			'Add a short description that describes this API.'
+		);
 		this.applicationTitleTextBox = page.getByRole('textbox', {
 			name: 'Enter title.',
 		});
+		this.applicationURLTextBox = page.locator('#modalURLField');
 		this.createButton = page.getByRole('button', {name: 'Create'});
 		this.endpointConfigurationSchemaSelector = page.getByLabel(
 			'Response Body Schema',

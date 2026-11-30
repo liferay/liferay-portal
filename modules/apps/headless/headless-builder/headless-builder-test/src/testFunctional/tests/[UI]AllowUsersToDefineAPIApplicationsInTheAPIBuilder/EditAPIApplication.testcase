@@ -30,30 +30,6 @@ definition {
 		}
 	}
 
-	@priority = 3
-	test CanNavigateToAppDetailsForm {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		task ("When from dropdown menu I click Edit option") {
-			APIBuilderUI.goToEditAPIApplicationPage(key_title = "App-test");
-		}
-
-		task ("Then a form with editable app details: title, URL, description is visible") {
-			AssertTextEquals(
-				locator1 = "APIBuilder#ENTER_TITLE",
-				value1 = "App-test");
-
-			AssertTextEquals(
-				locator1 = "APIBuilder#AUTOMATED_URL",
-				value1 = "app-test");
-
-			AssertElementPresent(
-				key_value = "API",
-				locator1 = "APIBuilder#DESCRIPTION");
-		}
-	}
-
 	@priority = 4
 	test CannotStoreModifiedValuesWithoutSaving {
 		property test.liferay.virtual.instance = "false";

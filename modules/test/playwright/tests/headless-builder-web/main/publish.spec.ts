@@ -48,57 +48,102 @@ test.describe('Headless Builder - API Application', () => {
 		await headlessBuilderPage.openApplicationAndEdit(application.title);
 	});
 
-	test('Can get updated title in response after publish', async ({
-		apiHelpers,
-		applicationPage,
-		page,
-	}) => {
-		await applicationPage.applicationTitleTextBox.fill(
-			`${application.title} 1`
-		);
-		await applicationPage.publishButton.click();
+	test(
+		'Can get updated title in response after publish',
+		{tag: '@LPD-109945'},
+		async ({apiHelpers, applicationPage, page}) => {
+			await expect(applicationPage.applicationTitleTextBox).toHaveValue(
+				application.title
+			);
+			await expect(applicationPage.applicationURLTextBox).toHaveValue(
+				application.baseURL
+			);
+			await expect(
+				applicationPage.applicationDescriptionTextBox
+			).toHaveValue(application.description);
 
-		await expect(
-			page.getByText('API application was published')
-		).toBeVisible();
-		await expect(
-			page.getByText('API application was published')
-		).not.toBeVisible();
+			await applicationPage.applicationTitleTextBox.fill(
+				`${application.title} 1`
+			);
+			await applicationPage.publishButton.click();
 
-		const updatedApp =
-			await apiHelpers.objectEntry.getObjectEntryByExternalReferenceCode({
-				applicationName: 'headless-builder/applications',
-				externalReferenceCode: application.externalReferenceCode,
-			});
+			await expect(
+				page.getByText('API application was published')
+			).toBeVisible();
+			await expect(
+				page.getByText('API application was published')
+			).not.toBeVisible();
 
-		expect(updatedApp.applicationStatus.key).toEqual('published');
-		expect(updatedApp.title).toEqual(`${application.title} 1`);
-	});
+			const updatedApp =
+				await apiHelpers.objectEntry.getObjectEntryByExternalReferenceCode(
+					{
+						applicationName: 'headless-builder/applications',
+						externalReferenceCode:
+							application.externalReferenceCode,
+					}
+				);
 
-	test('Can see cancel and publish buttons enabled after publish application', async ({
-		applicationPage,
-		page,
-		uiElementsPage,
-	}) => {
-		await applicationPage.publishButton.click();
+			expect(updatedApp.applicationStatus.key).toEqual('published');
+			expect(updatedApp.title).toEqual(`${application.title} 1`);
+		}
+	);
 
-		await expect(
-			page.getByText('API application was published')
-		).toBeVisible();
-		await expect(
-			page.getByText('API application was published')
-		).not.toBeVisible();
+	test(
+		'Can see cancel and publish buttons enabled after publish application',
+		{tag: '@LPD-109945'},
+		async ({
+			applicationPage,
+			headlessBuilderPage,
+			page,
+			uiElementsPage,
+		}) => {
+			await expect(uiElementsPage.cancelButton).toBeVisible();
+			await expect(uiElementsPage.saveButton).toBeVisible();
+			await expect(applicationPage.publishButton).toBeVisible();
 
-		await expect(uiElementsPage.cancelButton).toBeEnabled();
+			await applicationPage.publishButton.click();
 
-		await expect(applicationPage.publishButton).toBeEnabled();
-	});
+			await expect(
+				page.getByText('API application was published')
+			).toBeVisible();
+			await expect(
+				page.getByText('API application was published')
+			).not.toBeVisible();
+
+			await expect(uiElementsPage.cancelButton).toBeEnabled();
+
+			await expect(applicationPage.publishButton).toBeEnabled();
+
+			// Republish with a new title
+
+			const newTitle = `${application.title} ${getRandomString()}`;
+
+			await applicationPage.applicationTitleTextBox.fill(newTitle);
+			await applicationPage.publishButton.click();
+
+			await expect(
+				page.getByText('API application was published')
+			).toBeVisible();
+
+			await headlessBuilderPage.goto();
+
+			await expect(
+				page.getByRole('link', {name: newTitle})
+			).toBeVisible();
+		}
+	);
 });
 
 test(
 	'Can get unpublished status in response after unpublish',
-	{tag: '@LPD-106934'},
-	async ({apiHelpers, headlessBuilderPage, page}) => {
+	{tag: ['@LPD-106934', '@LPD-109945']},
+	async ({
+		apiHelpers,
+		applicationPage,
+		headlessBuilderPage,
+		page,
+		uiElementsPage,
+	}) => {
 		const application = await apiHelpers.objectEntry.postObjectEntry(
 			{
 				applicationStatus: 'published',
@@ -133,6 +178,36 @@ test(
 			expect(updatedApplication.applicationStatus.key).toBe(
 				'unpublished'
 			);
+		}).toPass({timeout: 15000});
+
+		// Check the buttons of the unpublished application
+
+		await headlessBuilderPage.openApplicationAndEdit(application.title);
+
+		await expect(uiElementsPage.cancelButton).toBeVisible();
+		await expect(uiElementsPage.saveButton).toBeVisible();
+		await expect(applicationPage.publishButton).toBeVisible();
+
+		// Publish again through the publication status action
+
+		await headlessBuilderPage.goto();
+		await headlessBuilderPage.openApplicationActions(application.title);
+
+		await page
+			.getByRole('menuitem', {name: 'Change Publication Status'})
+			.click();
+
+		await expect(async () => {
+			const updatedApplication =
+				await apiHelpers.objectEntry.getObjectEntryByExternalReferenceCode(
+					{
+						applicationName: 'headless-builder/applications',
+						externalReferenceCode:
+							application.externalReferenceCode,
+					}
+				);
+
+			expect(updatedApplication.applicationStatus.key).toBe('published');
 		}).toPass({timeout: 15000});
 	}
 );

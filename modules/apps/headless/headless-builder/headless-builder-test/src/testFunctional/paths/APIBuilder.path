@@ -41,11 +41,6 @@
 	<td></td>
 </tr>
 <tr>
-	<td>AUTOMATED_URL</td>
-	<td>//input[(@placeholder='Automated URL')]</td>
-	<td></td>
-</tr>
-<tr>
 	<td>CHANGE_PUBLICATION_STATUS_BUTTON</td>
 	<td>//button[@class='dropdown-item' and contains(text(),'Change Publication Status')]</td>
 	<td></td>
