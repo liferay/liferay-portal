@@ -99,6 +99,10 @@ export interface IBulkActionType {
 	AddObjectToProjectBulkSelectionAction: {
 		projectScopeKeys?: string[];
 	};
+	ApplyDefaultValuesObjectBulkSelectionAction: {
+		overrideAll?: boolean;
+		previousDefaultValues?: string;
+	};
 	AssignStructureDefaultWorkflowBulkSelectionAction: {
 		workflow?: string;
 	};
@@ -168,6 +172,7 @@ export interface IBulkActionType {
 
 export interface IBulkActionTaskType {
 	AddObjectToProjectBulkSelectionAction: string;
+	ApplyDefaultValuesObjectBulkSelectionAction: string;
 	AssignStructureDefaultWorkflowBulkSelectionAction: string;
 	AssignToObjectBulkSelectionAction: string;
 	CopyObjectBulkSelectionAction: string;

@@ -11,6 +11,8 @@ import {IBulkActionTaskType} from '../../../common/types/BulkActionTask';
 
 export const BULK_ACTION_ADD_OBJECT_TO_PROJECT =
 	'AddObjectToProjectBulkSelectionAction';
+export const BULK_ACTION_APPLY_DEFAULT_VALUES =
+	'ApplyDefaultValuesObjectBulkSelectionAction';
 export const BULK_ACTION_ASSIGN_DEFAULT_WORKFLOW =
 	'AssignStructureDefaultWorkflowBulkSelectionAction';
 export const BULK_ACTION_ASSIGN_TO = 'AssignToObjectBulkSelectionAction';
@@ -47,6 +49,9 @@ export const LABELS_BULK_ACTIONS: {[key in keyof IBulkActionTaskType]: string} =
 	{
 		[BULK_ACTION_ADD_OBJECT_TO_PROJECT]: Liferay.Language.get(
 			'add-assets-to-project'
+		),
+		[BULK_ACTION_APPLY_DEFAULT_VALUES]: Liferay.Language.get(
+			'apply-default-values'
 		),
 		[BULK_ACTION_ASSIGN_DEFAULT_WORKFLOW]:
 			Liferay.Language.get('assign-workflow'),

@@ -11,6 +11,7 @@ import {
 } from '../../../common/types/BulkActionTask';
 import {
 	BULK_ACTION_ADD_OBJECT_TO_PROJECT,
+	BULK_ACTION_APPLY_DEFAULT_VALUES,
 	BULK_ACTION_ASSIGN_DEFAULT_WORKFLOW,
 	BULK_ACTION_ASSIGN_TO,
 	BULK_ACTION_CATEGORIES,
@@ -68,6 +69,7 @@ const BULK_ACTION_MESSAGES: BulkActionMessage = {
 			singular: Liferay.Language.get('x-was-successfully-added-to-x'),
 		},
 	},
+	[BULK_ACTION_APPLY_DEFAULT_VALUES]: {},
 	[BULK_ACTION_ASSIGN_DEFAULT_WORKFLOW]: {
 		info: {
 			all: Liferay.Language.get(

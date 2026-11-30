@@ -26,3 +26,11 @@ export function getDefaultValueFields(): DefaultValueField[] {
 		},
 	];
 }
+
+export function getDefaultValueFieldLabel(name: string): string {
+	const defaultValueField = getDefaultValueFields().find(
+		(field) => field.name === name
+	);
+
+	return defaultValueField?.label ?? name;
+}
