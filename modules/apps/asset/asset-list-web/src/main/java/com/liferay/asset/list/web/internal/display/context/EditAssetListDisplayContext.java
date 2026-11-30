@@ -33,6 +33,7 @@ import com.liferay.asset.tags.item.selector.AssetTagsItemSelectorCriterion;
 import com.liferay.asset.tags.item.selector.AssetTagsItemSelectorReturnType;
 import com.liferay.asset.util.AssetRendererFactoryClassProviderUtil;
 import com.liferay.asset.util.comparator.AssetRendererFactoryTypeNameComparator;
+import com.liferay.audiences.constants.AudiencesPortletKeys;
 import com.liferay.audiences.model.AudiencesEntry;
 import com.liferay.audiences.service.AudiencesEntryLocalServiceUtil;
 import com.liferay.depot.constants.DepotConstants;
@@ -293,6 +294,13 @@ public class EditAssetListDisplayContext {
 			"audiences",
 			() -> AudienceVariationUtil.getAudiences(getAssetListEntry())
 		).put(
+			"createAudienceURL",
+			() -> PortletURLBuilder.create(
+				PortalUtil.getControlPanelPortletURL(
+					_httpServletRequest, AudiencesPortletKeys.AUDIENCES,
+					PortletRequest.RENDER_PHASE)
+			).buildString()
+		).put(
 			"defaultVariation",
 			() -> JSONUtil.put(
 				"active", Validator.isNull(getAudienceEntryERC())
@@ -306,6 +314,8 @@ public class EditAssetListDisplayContext {
 				SegmentsEntryConstants.getDefaultSegmentsEntryName(
 					_themeDisplay.getLocale())
 			)
+		).put(
+			"deprecatedVariations", () -> _getDeprecatedVariations()
 		).put(
 			"updateVariationsPriorityURL",
 			() -> PortletURLBuilder.create(
@@ -1468,6 +1478,27 @@ public class EditAssetListDisplayContext {
 			"segmentsEntryId",
 			assetListEntrySegmentsEntryRel.getSegmentsEntryId()
 		).buildString();
+	}
+
+	private List<Map<String, Object>> _getDeprecatedVariations() {
+		return TransformUtil.transform(
+			getAssetListEntrySegmentsEntryRels(),
+			assetListEntrySegmentsEntryRel -> {
+				long segmentsEntryId =
+					assetListEntrySegmentsEntryRel.getSegmentsEntryId();
+
+				if (segmentsEntryId == SegmentsEntryConstants.ID_DEFAULT) {
+					return null;
+				}
+
+				return HashMapBuilder.<String, Object>put(
+					"label",
+					getSegmentsEntryName(
+						segmentsEntryId, _themeDisplay.getLocale())
+				).put(
+					"value", String.valueOf(segmentsEntryId)
+				).build();
+			});
 	}
 
 	private String _getEditAssetListEntryAudienceVariationURL(
