@@ -117,6 +117,56 @@ public class LayoutPageTemplateDepotRolePermissionsContributorTest {
 		}
 	}
 
+	private LayoutPageTemplateEntry _addMasterLayoutPageTemplateEntry(
+			Group group, User ownerUser, ServiceContext serviceContext)
+		throws Exception {
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				ownerUser)) {
+
+			return _layoutPageTemplateEntryService.addLayoutPageTemplateEntry(
+				null, group.getGroupId(),
+				LayoutPageTemplateConstants.
+					PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT,
+				null, RandomTestUtil.randomString(),
+				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT, 0,
+				WorkflowConstants.STATUS_APPROVED, serviceContext);
+		}
+	}
+
+	private void _assertManageLayoutPageTemplateEntry(
+			Group group, LayoutPageTemplateEntry layoutPageTemplateEntry)
+		throws Exception {
+
+		Assert.assertNotNull(
+			_layoutPageTemplateEntryService.fetchLayoutPageTemplateEntry(
+				layoutPageTemplateEntry.getLayoutPageTemplateEntryId()));
+
+		LayoutPageTemplateStructure layoutPageTemplateStructure =
+			_layoutPageTemplateStructureService.
+				updateLayoutPageTemplateStructureData(
+					group.getGroupId(), layoutPageTemplateEntry.getPlid(),
+					SegmentsExperienceConstants.ID_DEFAULT, _DATA);
+
+		Assert.assertEquals(
+			_DATA,
+			layoutPageTemplateStructure.getData(
+				SegmentsExperienceConstants.ID_DEFAULT));
+
+		String layoutPageTemplateEntryName = RandomTestUtil.randomString();
+
+		layoutPageTemplateEntry =
+			_layoutPageTemplateEntryService.updateLayoutPageTemplateEntry(
+				layoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
+				layoutPageTemplateEntryName);
+
+		Assert.assertEquals(
+			layoutPageTemplateEntryName, layoutPageTemplateEntry.getName());
+
+		_layoutPageTemplateEntryService.deleteLayoutPageTemplateEntry(
+			layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
+	}
+
 	private void _assertManageLayoutPageTemplates(
 			Group group, ServiceContext serviceContext, String roleName)
 		throws Exception {
@@ -141,21 +191,6 @@ public class LayoutPageTemplateDepotRolePermissionsContributorTest {
 					fetchLayoutPageTemplateCollection(
 						layoutPageTemplateCollectionId));
 
-			Assert.assertNotNull(
-				_layoutPageTemplateEntryService.fetchLayoutPageTemplateEntry(
-					layoutPageTemplateEntry.getLayoutPageTemplateEntryId()));
-
-			LayoutPageTemplateStructure layoutPageTemplateStructure =
-				_layoutPageTemplateStructureService.
-					updateLayoutPageTemplateStructureData(
-						group.getGroupId(), layoutPageTemplateEntry.getPlid(),
-						SegmentsExperienceConstants.ID_DEFAULT, _DATA);
-
-			Assert.assertEquals(
-				_DATA,
-				layoutPageTemplateStructure.getData(
-					SegmentsExperienceConstants.ID_DEFAULT));
-
 			String layoutPageTemplateCollectionName =
 				RandomTestUtil.randomString();
 
@@ -169,18 +204,8 @@ public class LayoutPageTemplateDepotRolePermissionsContributorTest {
 				layoutPageTemplateCollectionName,
 				layoutPageTemplateCollection.getName());
 
-			String layoutPageTemplateEntryName = RandomTestUtil.randomString();
-
-			layoutPageTemplateEntry =
-				_layoutPageTemplateEntryService.updateLayoutPageTemplateEntry(
-					layoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
-					layoutPageTemplateEntryName);
-
-			Assert.assertEquals(
-				layoutPageTemplateEntryName, layoutPageTemplateEntry.getName());
-
-			_layoutPageTemplateEntryService.deleteLayoutPageTemplateEntry(
-				layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
+			_assertManageLayoutPageTemplateEntry(
+				group, layoutPageTemplateEntry);
 
 			_layoutPageTemplateCollectionService.
 				deleteLayoutPageTemplateCollection(
@@ -192,53 +217,20 @@ public class LayoutPageTemplateDepotRolePermissionsContributorTest {
 			Group group, ServiceContext serviceContext, String roleName)
 		throws Exception {
 
-		LayoutPageTemplateEntry layoutPageTemplateEntry;
+		User ownerUser = UserTestUtil.addGroupUser(group, roleName);
 
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				UserTestUtil.addGroupUser(group, roleName))) {
-
-			layoutPageTemplateEntry =
-				_layoutPageTemplateEntryService.addLayoutPageTemplateEntry(
-					null, group.getGroupId(),
-					LayoutPageTemplateConstants.
-						PARENT_LAYOUT_PAGE_TEMPLATE_COLLECTION_ID_DEFAULT,
-					null, RandomTestUtil.randomString(),
-					LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT, 0,
-					WorkflowConstants.STATUS_APPROVED, serviceContext);
-		}
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_addMasterLayoutPageTemplateEntry(group, ownerUser, serviceContext);
 
 		_removeViewPermissions(group, layoutPageTemplateEntry);
 
+		User nonownerUser = UserTestUtil.addGroupUser(group, roleName);
+
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				UserTestUtil.addGroupUser(group, roleName))) {
+				nonownerUser)) {
 
-			Assert.assertNotNull(
-				_layoutPageTemplateEntryService.fetchLayoutPageTemplateEntry(
-					layoutPageTemplateEntry.getLayoutPageTemplateEntryId()));
-
-			LayoutPageTemplateStructure layoutPageTemplateStructure =
-				_layoutPageTemplateStructureService.
-					updateLayoutPageTemplateStructureData(
-						group.getGroupId(), layoutPageTemplateEntry.getPlid(),
-						SegmentsExperienceConstants.ID_DEFAULT, _DATA);
-
-			Assert.assertEquals(
-				_DATA,
-				layoutPageTemplateStructure.getData(
-					SegmentsExperienceConstants.ID_DEFAULT));
-
-			String layoutPageTemplateEntryName = RandomTestUtil.randomString();
-
-			layoutPageTemplateEntry =
-				_layoutPageTemplateEntryService.updateLayoutPageTemplateEntry(
-					layoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
-					layoutPageTemplateEntryName);
-
-			Assert.assertEquals(
-				layoutPageTemplateEntryName, layoutPageTemplateEntry.getName());
-
-			_layoutPageTemplateEntryService.deleteLayoutPageTemplateEntry(
-				layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
+			_assertManageLayoutPageTemplateEntry(
+				group, layoutPageTemplateEntry);
 		}
 	}
 
