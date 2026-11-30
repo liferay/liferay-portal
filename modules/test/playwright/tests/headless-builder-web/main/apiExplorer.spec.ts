@@ -48,41 +48,58 @@ const singleElementIdEndpointData = {
 	scope: 'company',
 };
 
-test('can see filter and sort parameters for collection endpoints', async ({
-	apiExplorerPage,
-	apiHelpers,
-}) => {
-	const collectionEndpointApplication =
-		await apiHelpers.objectEntry.postObjectEntry(
-			{
-				...applicationData,
-				apiApplicationToAPIEndpoints: [
-					{
-						description: 'Test collection API Endpoint',
-						externalReferenceCode: 'basic-collection-endpoint',
-						httpMethod: 'get',
-						name: 'Basic collection API Endpoint',
-						path: '/collection-endpoint',
-						retrieveType: 'collection',
-						scope: 'company',
-					},
-				],
-			},
-			'headless-builder/applications'
+test(
+	'can see filter and sort parameters for collection endpoints',
+	{tag: '@LPD-109945'},
+	async ({apiExplorerPage, apiHelpers}) => {
+		const collectionEndpointApplication =
+			await apiHelpers.objectEntry.postObjectEntry(
+				{
+					...applicationData,
+					apiApplicationToAPIEndpoints: [
+						{
+							description: 'Test collection API Endpoint',
+							externalReferenceCode: 'basic-collection-endpoint',
+							httpMethod: 'get',
+							name: 'Basic collection API Endpoint',
+							path: '/collection-endpoint',
+							retrieveType: 'collection',
+							scope: 'company',
+						},
+						{
+							description: 'Test site collection API Endpoint',
+							externalReferenceCode:
+								'basic-site-collection-endpoint',
+							httpMethod: 'get',
+							name: 'Basic site collection API Endpoint',
+							path: '/site-collection-endpoint',
+							retrieveType: 'collection',
+							scope: 'site',
+						},
+					],
+				},
+				'headless-builder/applications'
+			);
+
+		apiHelpers.data.push({
+			id: collectionEndpointApplication.id,
+			type: 'apiApplication',
+		});
+
+		await apiExplorerPage.goToApplication(`c/${applicationData.baseURL}`);
+
+		await expect(
+			apiExplorerPage.getEndpointLocator(
+				'/scopes/{scopeKey}/site-collection-endpoint'
+			)
+		).toBeVisible();
+
+		await apiExplorerPage.expectEndpointWithParameters(
+			'/collection-endpoint',
+			['filter', 'sort']
 		);
-
-	apiHelpers.data.push({
-		id: collectionEndpointApplication.id,
-		type: 'apiApplication',
-	});
-
-	await apiExplorerPage.goToApplication(`c/${applicationData.baseURL}`);
-
-	await apiExplorerPage.expectEndpointWithParameters('/collection-endpoint', [
-		'filter',
-		'sort',
-	]);
-});
+	}
+);
 
 test('can see get endpoint path with erc parameter', async ({
 	apiExplorerPage,
