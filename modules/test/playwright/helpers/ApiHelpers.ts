@@ -81,6 +81,7 @@ import {JSONWebServicesMBApiHelper} from './json-web-services/JSONWebServicesMBA
 import {JSONWebServicesOSBAsahApiHelper} from './json-web-services/JSONWebServicesOSBAsahApiHelper';
 import {JSONWebServicesOSBFaroApiHelper} from './json-web-services/JSONWebServicesOSBFaroApiHelper';
 import {JSONWebServicesOrganizationApiHelper} from './json-web-services/JSONWebServicesOrganizationApiHelper';
+import {JSONWebServicesPasswordPolicyApiHelper} from './json-web-services/JSONWebServicesPasswordPolicyApiHelper';
 import {JSONWebServicesPushNotificationsDeviceApiHelper} from './json-web-services/JSONWebServicesPushNotificationsDeviceApiHelper';
 import {JSONWebServicesResourcePermissionApiHelper} from './json-web-services/JSONWebServicesResourcePermissionApiHelper';
 import {JSONWebServicesRoleApiHelper} from './json-web-services/JSONWebServicesRoleApiHelper';
@@ -155,6 +156,7 @@ export class ApiHelpers extends BaseApiHelpers {
 	readonly jsonWebServicesOrganization: JSONWebServicesOrganizationApiHelper;
 	readonly jsonWebServicesOSBAsah: JSONWebServicesOSBAsahApiHelper;
 	readonly jsonWebServicesOSBFaro: JSONWebServicesOSBFaroApiHelper;
+	readonly jsonWebServicesPasswordPolicy: JSONWebServicesPasswordPolicyApiHelper;
 	readonly jsonWebServicesPushNotificationsDevice: JSONWebServicesPushNotificationsDeviceApiHelper;
 	readonly jsonWebServicesResourcePermissionApiHelper: JSONWebServicesResourcePermissionApiHelper;
 	readonly jsonWebServicesRole: JSONWebServicesRoleApiHelper;
@@ -275,6 +277,8 @@ export class ApiHelpers extends BaseApiHelpers {
 			new JSONWebServicesOrganizationApiHelper(this);
 		this.jsonWebServicesOSBAsah = new JSONWebServicesOSBAsahApiHelper(this);
 		this.jsonWebServicesOSBFaro = new JSONWebServicesOSBFaroApiHelper(this);
+		this.jsonWebServicesPasswordPolicy =
+			new JSONWebServicesPasswordPolicyApiHelper(this);
 		this.jsonWebServicesPushNotificationsDevice =
 			new JSONWebServicesPushNotificationsDeviceApiHelper(this);
 		this.jsonWebServicesResourcePermissionApiHelper =
@@ -471,6 +475,11 @@ export class DataApiHelpers extends ApiHelpers {
 			await this.headlessAdminUser.deleteOrganizationUserAccountAssociation(
 				organizationId,
 				emailAddress
+			);
+		}
+		else if (item.type === 'passwordPolicy') {
+			await this.jsonWebServicesPasswordPolicy.deletePasswordPolicy(
+				item.id
 			);
 		}
 		else if (item.type === 'payment') {
