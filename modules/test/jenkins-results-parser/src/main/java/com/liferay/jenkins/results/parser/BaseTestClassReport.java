@@ -100,20 +100,32 @@ public abstract class BaseTestClassReport implements TestClassReport {
 
 	@Override
 	public String getStatus() {
-		for (TestReport testReport : getTestReports()) {
+		List<TestReport> testReports = getTestReports();
+
+		boolean skipped = !testReports.isEmpty();
+
+		for (TestReport testReport : testReports) {
 			String status = testReport.getStatus();
 
 			if (status.equals("REGRESSION") || status.equals("FAILED")) {
 				return "FAILED";
 			}
 
-			if (status.equals("FIXED") || status.equals("PASSED") ||
-				status.equals("SKIPPED")) {
+			if (status.equals("FIXED") || status.equals("PASSED")) {
+				skipped = false;
 
 				continue;
 			}
 
+			if (status.equals("SKIPPED")) {
+				continue;
+			}
+
 			throw new RuntimeException("Invalid status " + status);
+		}
+
+		if (skipped) {
+			return "SKIPPED";
 		}
 
 		return "PASSED";
