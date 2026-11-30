@@ -510,6 +510,9 @@ public class FIPSModeValidatorTest {
 
 			FIPSModeValidator.validateJWSAlgorithm("HS256");
 			FIPSModeValidator.validateJWSAlgorithm(null);
+
+			FIPSModeValidator.validateJWSAlgorithm("HS256", new byte[1]);
+			FIPSModeValidator.validateJWSAlgorithm(null, null);
 		}
 
 		try (SafeCloseable safeCloseable =
@@ -539,6 +542,17 @@ public class FIPSModeValidatorTest {
 			_assertJWSAlgorithmNotAllowed("none");
 			_assertJWSAlgorithmNotAllowed("rs256");
 			_assertJWSAlgorithmNotAllowed(null);
+
+			FIPSModeValidator.validateJWSAlgorithm("HS256", new byte[32]);
+			FIPSModeValidator.validateJWSAlgorithm("HS384", new byte[48]);
+			FIPSModeValidator.validateJWSAlgorithm("HS512", new byte[64]);
+
+			_assertJWSAlgorithmNotAllowed("HS256", new byte[31]);
+			_assertJWSAlgorithmNotAllowed("HS256", null);
+			_assertJWSAlgorithmNotAllowed("HS384", new byte[47]);
+			_assertJWSAlgorithmNotAllowed("HS512", new byte[63]);
+			_assertJWSAlgorithmNotAllowed("RS256", new byte[64]);
+			_assertJWSAlgorithmNotAllowed(null, new byte[64]);
 		}
 	}
 
@@ -936,6 +950,12 @@ public class FIPSModeValidatorTest {
 		FIPSModeTestUtil.assertSecurityException(
 			"is not allowed in FIPS mode",
 			() -> FIPSModeValidator.validateJWSAlgorithm(algorithm));
+	}
+
+	private void _assertJWSAlgorithmNotAllowed(String algorithm, byte[] key) {
+		FIPSModeTestUtil.assertSecurityException(
+			"is not allowed in FIPS mode",
+			() -> FIPSModeValidator.validateJWSAlgorithm(algorithm, key));
 	}
 
 	private void _assertSecurityException(

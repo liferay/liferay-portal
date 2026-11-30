@@ -6,8 +6,13 @@
 package com.liferay.oauth2.provider.rest.internal.endpoint.access.token.authentication.handler;
 
 import com.liferay.oauth2.provider.rest.internal.endpoint.constants.OAuth2ProviderRESTEndpointConstants;
+import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.portal.kernel.security.fips.FIPSAuditEvent;
+import com.liferay.portal.kernel.security.fips.FIPSAuditUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -18,12 +23,15 @@ import jakarta.ws.rs.NotAuthorizedException;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.core.UriInfo;
 
+import java.nio.charset.StandardCharsets;
+
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.PrivateKey;
 import java.security.interfaces.RSAPublicKey;
 
 import java.util.Collections;
+import java.util.List;
 
 import org.apache.cxf.message.Message;
 import org.apache.cxf.message.MessageImpl;
@@ -32,6 +40,7 @@ import org.apache.cxf.rs.security.jose.common.JoseType;
 import org.apache.cxf.rs.security.jose.jwa.SignatureAlgorithm;
 import org.apache.cxf.rs.security.jose.jwk.JsonWebKeys;
 import org.apache.cxf.rs.security.jose.jwk.JwkUtils;
+import org.apache.cxf.rs.security.jose.jws.HmacJwsSignatureProvider;
 import org.apache.cxf.rs.security.jose.jws.JwsHeaders;
 import org.apache.cxf.rs.security.jose.jws.JwsJwtCompactProducer;
 import org.apache.cxf.rs.security.jose.jwt.JwtClaims;
@@ -52,6 +61,8 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 
+import org.mockito.ArgumentCaptor;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 /**
@@ -83,9 +94,6 @@ public class LiferayJWTBearerAuthenticationHandlerTest {
 
 	@Before
 	public void setUp() {
-		ClientRegistrationProvider clientRegistrationProvider = Mockito.mock(
-			ClientRegistrationProvider.class);
-
 		Client client = new Client(_CLIENT_ID, null, false);
 
 		client.setProperties(
@@ -99,13 +107,13 @@ public class LiferayJWTBearerAuthenticationHandlerTest {
 		client.setTokenEndpointAuthMethod("private_key_jwt");
 
 		Mockito.when(
-			clientRegistrationProvider.getClient(_CLIENT_ID)
+			_clientRegistrationProvider.getClient(_CLIENT_ID)
 		).thenReturn(
 			client
 		);
 
 		_liferayJWTBearerAuthenticationHandler.setClientRegistrationProvider(
-			clientRegistrationProvider);
+			_clientRegistrationProvider);
 	}
 
 	@After
@@ -122,6 +130,64 @@ public class LiferayJWTBearerAuthenticationHandlerTest {
 
 		Assert.assertEquals(_CLIENT_ID, message.get(OAuthConstants.CLIENT_ID));
 		Assert.assertNull(message.get(JwtConstants.EXPECTED_CLAIM_AUDIENCE));
+	}
+
+	@Test
+	public void testFilterWithClientSecretJWT() throws Exception {
+		_assertFilter(31, SignatureAlgorithm.HS256);
+
+		String clientSecret = _getClientSecret(48);
+
+		_assertInvalidClient(
+			_getAssertion(
+				clientSecret,
+				_getJwtClaims(_addClientSecretJWTClient(clientSecret)),
+				SignatureAlgorithm.HS384));
+
+		try (MockedStatic<FIPSAuditUtil> fipsAuditUtilMockedStatic =
+				Mockito.mockStatic(FIPSAuditUtil.class);
+			SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"FIPS_ENABLED", true)) {
+
+			_assertFilter(32, SignatureAlgorithm.HS256);
+			_assertFilter(48, SignatureAlgorithm.HS384);
+			_assertFilter(64, SignatureAlgorithm.HS512);
+
+			Message message = _filter(
+				_getAssertion(
+					_keyPair.getPrivate(), _getJwtClaims(_CLIENT_ID)));
+
+			Assert.assertEquals(
+				_CLIENT_ID, message.get(OAuthConstants.CLIENT_ID));
+
+			_assertInvalidClient(
+				_getAssertion(
+					_getClientSecret(32), _getJwtClaims(_CLIENT_ID),
+					SignatureAlgorithm.HS256));
+
+			clientSecret = _getClientSecret(31);
+
+			String clientId = _addClientSecretJWTClient(clientSecret);
+
+			_assertInvalidClient(
+				_getAssertion(
+					clientSecret, _getJwtClaims(clientId),
+					SignatureAlgorithm.HS256));
+
+			ArgumentCaptor<FIPSAuditEvent> argumentCaptor =
+				ArgumentCaptor.forClass(FIPSAuditEvent.class);
+
+			fipsAuditUtilMockedStatic.verify(
+				() -> FIPSAuditUtil.write(argumentCaptor.capture()),
+				Mockito.times(2));
+
+			List<FIPSAuditEvent> fipsAuditEvents =
+				argumentCaptor.getAllValues();
+
+			_assertFIPSAuditEvent(_CLIENT_ID, fipsAuditEvents.get(0));
+			_assertFIPSAuditEvent(clientId, fipsAuditEvents.get(1));
+		}
 	}
 
 	@Test
@@ -194,6 +260,55 @@ public class LiferayJWTBearerAuthenticationHandlerTest {
 		keyPairGenerator.initialize(2048);
 
 		return keyPairGenerator.generateKeyPair();
+	}
+
+	private String _addClientSecretJWTClient(String clientSecret) {
+		String clientId = RandomTestUtil.randomString();
+
+		Client client = new Client(clientId, clientSecret, true);
+
+		client.setTokenEndpointAuthMethod("client_secret_jwt");
+
+		Mockito.when(
+			_clientRegistrationProvider.getClient(clientId)
+		).thenReturn(
+			client
+		);
+
+		return clientId;
+	}
+
+	private void _assertFIPSAuditEvent(
+		String clientId, FIPSAuditEvent fipsAuditEvent) {
+
+		Assert.assertEquals(
+			"federation-token-rejected", fipsAuditEvent.getEventType());
+		Assert.assertEquals(
+			HashMapBuilder.<String, Object>put(
+				"receiving-endpoint", _TOKEN_PATH
+			).put(
+				"rejected-value", "HS256"
+			).put(
+				"token-issuer", clientId
+			).put(
+				"token-type", "JWT"
+			).build(),
+			fipsAuditEvent.getFields());
+	}
+
+	private void _assertFilter(
+			int length, SignatureAlgorithm signatureAlgorithm)
+		throws Exception {
+
+		String clientSecret = _getClientSecret(length);
+
+		String clientId = _addClientSecretJWTClient(clientSecret);
+
+		Message message = _filter(
+			_getAssertion(
+				clientSecret, _getJwtClaims(clientId), signatureAlgorithm));
+
+		Assert.assertEquals(clientId, message.get(OAuthConstants.CLIENT_ID));
 	}
 
 	private void _assertInvalidClient(String assertion) throws Exception {
@@ -277,6 +392,24 @@ public class LiferayJWTBearerAuthenticationHandlerTest {
 		return jwsJwtCompactProducer.signWith(privateKey);
 	}
 
+	private String _getAssertion(
+		String clientSecret, JwtClaims jwtClaims,
+		SignatureAlgorithm signatureAlgorithm) {
+
+		JwsJwtCompactProducer jwsJwtCompactProducer = new JwsJwtCompactProducer(
+			new JwtToken(
+				new JwsHeaders(JoseType.JWT, signatureAlgorithm), jwtClaims));
+
+		return jwsJwtCompactProducer.signWith(
+			new HmacJwsSignatureProvider(
+				clientSecret.getBytes(StandardCharsets.UTF_8),
+				signatureAlgorithm));
+	}
+
+	private String _getClientSecret(int length) {
+		return "secret-" + RandomTestUtil.randomString(length - 7);
+	}
+
 	private ThreadLocal<Message> _getCurrentMessageThreadLocal() {
 		return ReflectionTestUtil.getFieldValue(
 			PhaseInterceptorChain.class, "CURRENT_MESSAGE");
@@ -304,6 +437,8 @@ public class LiferayJWTBearerAuthenticationHandlerTest {
 
 	private static KeyPair _keyPair;
 
+	private final ClientRegistrationProvider _clientRegistrationProvider =
+		Mockito.mock(ClientRegistrationProvider.class);
 	private final LiferayJWTBearerAuthenticationHandler
 		_liferayJWTBearerAuthenticationHandler =
 			new LiferayJWTBearerAuthenticationHandler();
