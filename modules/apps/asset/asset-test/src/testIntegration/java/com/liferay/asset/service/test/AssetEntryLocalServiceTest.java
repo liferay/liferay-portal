@@ -120,42 +120,38 @@ public class AssetEntryLocalServiceTest {
 
 		assetEntry4 = _assetEntryLocalService.updateAssetEntry(assetEntry4);
 
-		try {
-			long classNameId = assetEntry1.getClassNameId();
+		long classNameId = assetEntry1.getClassNameId();
 
-			long[] classPKs = {
-				assetEntry1.getClassPK(), assetEntry2.getClassPK(),
-				RandomTestUtil.randomLong()
-			};
+		long[] classPKs = {
+			assetEntry1.getClassPK(), assetEntry2.getClassPK(),
+			RandomTestUtil.randomLong()
+		};
 
-			Map<Long, AssetEntry> assetEntriesMap =
-				_assetEntryLocalService.fetchEntriesMap(classNameId, classPKs);
+		Map<Long, AssetEntry> assetEntriesMap =
+			_assetEntryLocalService.fetchEntriesMap(classNameId, classPKs);
 
+		Assert.assertEquals(
+			HashMapBuilder.put(
+				assetEntry1.getClassPK(), assetEntry1
+			).put(
+				assetEntry2.getClassPK(), assetEntry2
+			).build(),
+			assetEntriesMap);
+
+		for (long classPK : classPKs) {
 			Assert.assertEquals(
-				HashMapBuilder.put(
-					assetEntry1.getClassPK(), assetEntry1
-				).put(
-					assetEntry2.getClassPK(), assetEntry2
-				).build(),
-				assetEntriesMap);
-
-			for (long classPK : classPKs) {
-				Assert.assertEquals(
-					_assetEntryLocalService.fetchEntry(classNameId, classPK),
-					assetEntriesMap.get(classPK));
-			}
-
-			Assert.assertEquals(
-				Collections.emptyMap(),
-				_assetEntryLocalService.fetchEntriesMap(
-					classNameId, new long[0]));
+				_assetEntryLocalService.fetchEntry(classNameId, classPK),
+				assetEntriesMap.get(classPK));
 		}
-		finally {
-			_assetEntryLocalService.deleteAssetEntry(assetEntry1);
-			_assetEntryLocalService.deleteAssetEntry(assetEntry2);
-			_assetEntryLocalService.deleteAssetEntry(assetEntry3);
-			_assetEntryLocalService.deleteAssetEntry(assetEntry4);
-		}
+
+		Assert.assertEquals(
+			Collections.emptyMap(),
+			_assetEntryLocalService.fetchEntriesMap(classNameId, new long[0]));
+
+		_assetEntryLocalService.deleteAssetEntry(assetEntry1);
+		_assetEntryLocalService.deleteAssetEntry(assetEntry2);
+		_assetEntryLocalService.deleteAssetEntry(assetEntry3);
+		_assetEntryLocalService.deleteAssetEntry(assetEntry4);
 	}
 
 	@Test
