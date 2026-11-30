@@ -7,5 +7,5 @@
 
 <%@ include file="/init.jsp" %>
 
-<%@ page import="com.liferay.diff.Diff" %><%@
-page import="com.liferay.diff.DiffResult" %>
+<%@ page import="com.liferay.diff.DiffResult" %><%@
+page import="com.liferay.diff.util.DiffUtil" %>

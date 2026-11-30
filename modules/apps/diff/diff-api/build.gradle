@@ -1,6 +1,7 @@
 dependencies {
 	compileInclude group: "ch.sbb.html5diff", name: "html5diff", version: "1.4.5"
 	compileInclude group: "org.htmlunit", name: "neko-htmlunit", version: "4.21.0"
+	compileInclude group: "org.incava", name: "java-diff", version: "1.1"
 	compileOnly group: "com.liferay.portal", name: "com.liferay.portal.kernel", version: "default"
 	compileOnly project(":core:petra:petra-io")
 	compileOnly project(":core:petra:petra-lang")

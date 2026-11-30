@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.diff.internal;
+package com.liferay.diff.util;
 
 import com.liferay.diff.DiffResult;
 import com.liferay.petra.string.StringBundler;
@@ -18,8 +18,6 @@ import java.util.List;
 import org.incava.util.diff.Diff;
 import org.incava.util.diff.Difference;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * This class can compare two different versions of a text. Source refers to the
  * earliest version of the text and target refers to a modified version of
@@ -30,8 +28,17 @@ import org.osgi.service.component.annotations.Component;
  *
  * @author Bruno Farache
  */
-@Component(service = com.liferay.diff.Diff.class)
-public class DiffImpl implements com.liferay.diff.Diff {
+public class DiffUtil {
+
+	public static final String CLOSE_DEL = "</del>";
+
+	public static final String CLOSE_INS = "</ins>";
+
+	public static final String CONTEXT_LINE = "#context#line#";
+
+	public static final String OPEN_DEL = "<del>";
+
+	public static final String OPEN_INS = "<ins>";
 
 	/**
 	 * This is a diff method with default values.
@@ -42,8 +49,7 @@ public class DiffImpl implements com.liferay.diff.Diff {
 	 *         first element contains DiffResults related to changes in source
 	 *         and the second element to changes in target
 	 */
-	@Override
-	public List<DiffResult>[] diff(Reader source, Reader target) {
+	public static List<DiffResult>[] diff(Reader source, Reader target) {
 		int margin = 2;
 
 		return diff(
@@ -71,8 +77,7 @@ public class DiffImpl implements com.liferay.diff.Diff {
 	 *         first element contains DiffResults related to changes in source
 	 *         and the second element to changes in target
 	 */
-	@Override
-	public List<DiffResult>[] diff(
+	public static List<DiffResult>[] diff(
 		Reader source, Reader target, String addedMarkerStart,
 		String addedMarkerEnd, String deletedMarkerStart,
 		String deletedMarkerEnd, int margin) {
@@ -178,7 +183,7 @@ public class DiffImpl implements com.liferay.diff.Diff {
 		return results;
 	}
 
-	private List<String> _addMargins(
+	private static List<String> _addMargins(
 		List<String> stringList, int startPos, int margin) {
 
 		List<String> changedLines = new ArrayList<>();
@@ -204,7 +209,7 @@ public class DiffImpl implements com.liferay.diff.Diff {
 		return changedLines;
 	}
 
-	private void _addResults(
+	private static void _addResults(
 		List<DiffResult> results, List<String> stringList,
 		List<String> changedLines, int start, int end) {
 
@@ -215,7 +220,7 @@ public class DiffImpl implements com.liferay.diff.Diff {
 		results.add(diffResult);
 	}
 
-	private int _calculateMargin(
+	private static int _calculateMargin(
 		List<DiffResult> sourceResults, List<DiffResult> targetResults,
 		int sourceBeginPos, int targetBeginPos, int margin) {
 
@@ -231,7 +236,7 @@ public class DiffImpl implements com.liferay.diff.Diff {
 		return targetMargin;
 	}
 
-	private void _checkCharDiffs(
+	private static void _checkCharDiffs(
 		List<DiffResult> sourceResults, List<DiffResult> targetResults,
 		List<String> sourceStringList, List<String> targetStringList,
 		String addedMarkerStart, String addedMarkerEnd,
@@ -358,7 +363,7 @@ public class DiffImpl implements com.liferay.diff.Diff {
 		}
 	}
 
-	private int _checkOverlapping(
+	private static int _checkOverlapping(
 		List<DiffResult> results, int startPos, int margin) {
 
 		if (results.isEmpty() || ((startPos - margin) < 0)) {
@@ -393,7 +398,7 @@ public class DiffImpl implements com.liferay.diff.Diff {
 		return margin;
 	}
 
-	private void _highlightChars(
+	private static void _highlightChars(
 		List<String> stringList, String markerStart, String markerEnd,
 		int startPos, int endPos) {
 
@@ -406,7 +411,7 @@ public class DiffImpl implements com.liferay.diff.Diff {
 		stringList.set(endPos, end);
 	}
 
-	private void _highlightLines(
+	private static void _highlightLines(
 		List<String> stringList, String markerStart, String markerEnd,
 		int startPos, int endPos) {
 
@@ -415,7 +420,7 @@ public class DiffImpl implements com.liferay.diff.Diff {
 		}
 	}
 
-	private boolean _isMaxLineLengthExceeded(
+	private static boolean _isMaxLineLengthExceeded(
 		String sourceString, String targetString) {
 
 		if ((sourceString.length() > _DIFF_MAX_LINE_LENGTH) ||
@@ -427,7 +432,7 @@ public class DiffImpl implements com.liferay.diff.Diff {
 		return false;
 	}
 
-	private boolean _lineDiff(
+	private static boolean _lineDiff(
 		List<DiffResult> sourceResults, List<DiffResult> targetResults,
 		List<String> sourceStringList, List<String> targetStringList,
 		String addedMarkerStart, String addedMarkerEnd,
@@ -553,7 +558,7 @@ public class DiffImpl implements com.liferay.diff.Diff {
 		return true;
 	}
 
-	private List<String> _toList(String line) {
+	private static List<String> _toList(String line) {
 		List<String> result = new ArrayList<>(line.length());
 
 		for (int i = 0; i < line.length(); i++) {
@@ -563,7 +568,7 @@ public class DiffImpl implements com.liferay.diff.Diff {
 		return result;
 	}
 
-	private String _toString(List<String> line) {
+	private static String _toString(List<String> line) {
 		if (line.isEmpty()) {
 			return StringPool.BLANK;
 		}

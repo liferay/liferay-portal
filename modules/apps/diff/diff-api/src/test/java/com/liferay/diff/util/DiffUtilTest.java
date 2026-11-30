@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.diff.internal;
+package com.liferay.diff.util;
 
-import com.liferay.diff.Diff;
 import com.liferay.diff.DiffResult;
 import com.liferay.petra.io.unsync.UnsyncStringReader;
 import com.liferay.petra.string.StringBundler;
@@ -23,7 +22,7 @@ import org.junit.Test;
 /**
  * @author Bruno Farache
  */
-public class DiffImplTest {
+public class DiffUtilTest {
 
 	@ClassRule
 	public static LiferayUnitTestRule liferayUnitTestRule =
@@ -38,15 +37,15 @@ public class DiffImplTest {
 		List<DiffResult> expectedTarget = new ArrayList<>();
 
 		expectedSource.add(
-			new DiffResult(0, Diff.OPEN_DEL + "add" + Diff.CLOSE_DEL));
+			new DiffResult(0, DiffUtil.OPEN_DEL + "add" + DiffUtil.CLOSE_DEL));
 
-		expectedTarget.add(new DiffResult(0, Diff.CONTEXT_LINE));
+		expectedTarget.add(new DiffResult(0, DiffUtil.CONTEXT_LINE));
 
 		List<String> changedLines = new ArrayList<>();
 
 		changedLines.add("bbb");
 		changedLines.add("ccc");
-		changedLines.add(Diff.CONTEXT_LINE);
+		changedLines.add(DiffUtil.CONTEXT_LINE);
 
 		expectedSource.add(new DiffResult(2, changedLines));
 
@@ -54,11 +53,11 @@ public class DiffImplTest {
 
 		changedLines.add("bbb");
 		changedLines.add("ccc");
-		changedLines.add(Diff.OPEN_INS + "aee" + Diff.CLOSE_INS);
+		changedLines.add(DiffUtil.OPEN_INS + "aee" + DiffUtil.CLOSE_INS);
 
 		expectedTarget.add(new DiffResult(2, changedLines));
 
-		List<DiffResult>[] actual = _diffImpl.diff(reader1, reader2);
+		List<DiffResult>[] actual = DiffUtil.diff(reader1, reader2);
 
 		Assert.assertEquals(expectedSource, actual[0]);
 		Assert.assertEquals(expectedTarget, actual[1]);
@@ -72,41 +71,41 @@ public class DiffImplTest {
 		List<DiffResult> expectedSource = new ArrayList<>();
 		List<DiffResult> expectedTarget = new ArrayList<>();
 
-		expectedSource.add(new DiffResult(0, Diff.CONTEXT_LINE));
+		expectedSource.add(new DiffResult(0, DiffUtil.CONTEXT_LINE));
 
 		expectedTarget.add(
-			new DiffResult(0, Diff.OPEN_INS + "ccc" + Diff.CLOSE_INS));
+			new DiffResult(0, DiffUtil.OPEN_INS + "ccc" + DiffUtil.CLOSE_INS));
 
 		expectedSource.add(
 			new DiffResult(
 				0,
 				StringBundler.concat(
-					"a", Diff.OPEN_DEL, "a", Diff.CLOSE_DEL, "a")));
+					"a", DiffUtil.OPEN_DEL, "a", DiffUtil.CLOSE_DEL, "a")));
 
 		expectedTarget.add(
 			new DiffResult(
 				1,
 				StringBundler.concat(
-					"a", Diff.OPEN_INS, "d", Diff.CLOSE_INS, "a")));
+					"a", DiffUtil.OPEN_INS, "d", DiffUtil.CLOSE_INS, "a")));
 
 		expectedSource.add(
 			new DiffResult(
 				1,
 				StringBundler.concat(
-					"b", Diff.OPEN_DEL, "b", Diff.CLOSE_DEL, "b")));
+					"b", DiffUtil.OPEN_DEL, "b", DiffUtil.CLOSE_DEL, "b")));
 
 		expectedTarget.add(
 			new DiffResult(
 				2,
 				StringBundler.concat(
-					"b", Diff.OPEN_INS, "e", Diff.CLOSE_INS, "b")));
+					"b", DiffUtil.OPEN_INS, "e", DiffUtil.CLOSE_INS, "b")));
 
 		expectedSource.add(
-			new DiffResult(2, Diff.OPEN_DEL + "fff" + Diff.CLOSE_DEL));
+			new DiffResult(2, DiffUtil.OPEN_DEL + "fff" + DiffUtil.CLOSE_DEL));
 
-		expectedTarget.add(new DiffResult(2, Diff.CONTEXT_LINE));
+		expectedTarget.add(new DiffResult(2, DiffUtil.CONTEXT_LINE));
 
-		List<DiffResult>[] actual = _diffImpl.diff(reader1, reader2);
+		List<DiffResult>[] actual = DiffUtil.diff(reader1, reader2);
 
 		Assert.assertEquals(expectedSource, actual[0]);
 		Assert.assertEquals(expectedTarget, actual[1]);
@@ -120,26 +119,26 @@ public class DiffImplTest {
 		List<DiffResult> expectedSource = new ArrayList<>();
 		List<DiffResult> expectedTarget = new ArrayList<>();
 
-		expectedSource.add(new DiffResult(0, Diff.CONTEXT_LINE));
+		expectedSource.add(new DiffResult(0, DiffUtil.CONTEXT_LINE));
 
 		expectedTarget.add(
-			new DiffResult(0, Diff.OPEN_INS + "ccc" + Diff.CLOSE_INS));
+			new DiffResult(0, DiffUtil.OPEN_INS + "ccc" + DiffUtil.CLOSE_INS));
 
 		List<String> changedLines = new ArrayList<>();
 
 		changedLines.add("aaa");
-		changedLines.add(Diff.OPEN_DEL + "bbb" + Diff.CLOSE_DEL);
+		changedLines.add(DiffUtil.OPEN_DEL + "bbb" + DiffUtil.CLOSE_DEL);
 
 		expectedSource.add(new DiffResult(1, changedLines));
 
 		changedLines = new ArrayList<>();
 
 		changedLines.add("aaa");
-		changedLines.add(Diff.CONTEXT_LINE);
+		changedLines.add(DiffUtil.CONTEXT_LINE);
 
 		expectedTarget.add(new DiffResult(1, changedLines));
 
-		List<DiffResult>[] actual = _diffImpl.diff(reader1, reader2);
+		List<DiffResult>[] actual = DiffUtil.diff(reader1, reader2);
 
 		Assert.assertEquals(expectedSource, actual[0]);
 		Assert.assertEquals(expectedTarget, actual[1]);
@@ -153,17 +152,18 @@ public class DiffImplTest {
 		List<DiffResult> expectedSource = new ArrayList<>();
 		List<DiffResult> expectedTarget = new ArrayList<>();
 
-		expectedSource.add(new DiffResult(0, Diff.CONTEXT_LINE));
+		expectedSource.add(new DiffResult(0, DiffUtil.CONTEXT_LINE));
 
 		expectedTarget.add(
-			new DiffResult(0, Diff.OPEN_INS + "boaz" + Diff.CLOSE_INS));
+			new DiffResult(0, DiffUtil.OPEN_INS + "boaz" + DiffUtil.CLOSE_INS));
 
 		expectedSource.add(
-			new DiffResult(0, Diff.OPEN_DEL + "rahab" + Diff.CLOSE_DEL));
+			new DiffResult(
+				0, DiffUtil.OPEN_DEL + "rahab" + DiffUtil.CLOSE_DEL));
 
-		expectedTarget.add(new DiffResult(0, Diff.CONTEXT_LINE));
+		expectedTarget.add(new DiffResult(0, DiffUtil.CONTEXT_LINE));
 
-		List<DiffResult>[] actual = _diffImpl.diff(reader1, reader2);
+		List<DiffResult>[] actual = DiffUtil.diff(reader1, reader2);
 
 		Assert.assertEquals(expectedSource, actual[0]);
 		Assert.assertEquals(expectedTarget, actual[1]);
@@ -183,9 +183,9 @@ public class DiffImplTest {
 			new DiffResult(
 				0,
 				StringBundler.concat(
-					"abcd", Diff.OPEN_INS, "ee", Diff.CLOSE_INS)));
+					"abcd", DiffUtil.OPEN_INS, "ee", DiffUtil.CLOSE_INS)));
 
-		List<DiffResult>[] actual = _diffImpl.diff(reader1, reader2);
+		List<DiffResult>[] actual = DiffUtil.diff(reader1, reader2);
 
 		Assert.assertEquals(expectedSource, actual[0]);
 		Assert.assertEquals(expectedTarget, actual[1]);
@@ -199,7 +199,7 @@ public class DiffImplTest {
 		List<DiffResult> expectedSource = new ArrayList<>();
 		List<DiffResult> expectedTarget = new ArrayList<>();
 
-		List<DiffResult>[] actual = _diffImpl.diff(reader1, reader2);
+		List<DiffResult>[] actual = DiffUtil.diff(reader1, reader2);
 
 		Assert.assertEquals(expectedSource, actual[0]);
 		Assert.assertEquals(expectedTarget, actual[1]);
@@ -214,25 +214,27 @@ public class DiffImplTest {
 		List<DiffResult> expectedTarget = new ArrayList<>();
 
 		expectedSource.add(
-			new DiffResult(0, Diff.OPEN_DEL + "ccc" + Diff.CLOSE_DEL));
+			new DiffResult(0, DiffUtil.OPEN_DEL + "ccc" + DiffUtil.CLOSE_DEL));
 
-		expectedTarget.add(new DiffResult(0, Diff.CONTEXT_LINE));
+		expectedTarget.add(new DiffResult(0, DiffUtil.CONTEXT_LINE));
 
 		List<String> changedLines = new ArrayList<>();
 
 		changedLines.add(
-			StringBundler.concat("bb", Diff.OPEN_DEL, "e", Diff.CLOSE_DEL));
+			StringBundler.concat(
+				"bb", DiffUtil.OPEN_DEL, "e", DiffUtil.CLOSE_DEL));
 
 		expectedSource.add(new DiffResult(2, changedLines));
 
 		changedLines = new ArrayList<>();
 
 		changedLines.add(
-			StringBundler.concat("bb", Diff.OPEN_INS, "b", Diff.CLOSE_INS));
+			StringBundler.concat(
+				"bb", DiffUtil.OPEN_INS, "b", DiffUtil.CLOSE_INS));
 
 		expectedTarget.add(new DiffResult(1, changedLines));
 
-		List<DiffResult>[] actual = _diffImpl.diff(reader1, reader2);
+		List<DiffResult>[] actual = DiffUtil.diff(reader1, reader2);
 
 		Assert.assertEquals(expectedSource, actual[0]);
 		Assert.assertEquals(expectedTarget, actual[1]);
@@ -247,25 +249,25 @@ public class DiffImplTest {
 		List<DiffResult> expectedTarget = new ArrayList<>();
 
 		expectedSource.add(
-			new DiffResult(0, Diff.OPEN_DEL + "ccc" + Diff.CLOSE_DEL));
+			new DiffResult(0, DiffUtil.OPEN_DEL + "ccc" + DiffUtil.CLOSE_DEL));
 
-		expectedTarget.add(new DiffResult(0, Diff.CONTEXT_LINE));
+		expectedTarget.add(new DiffResult(0, DiffUtil.CONTEXT_LINE));
 
 		List<String> changedLines = new ArrayList<>();
 
 		changedLines.add("aaa");
-		changedLines.add(Diff.CONTEXT_LINE);
+		changedLines.add(DiffUtil.CONTEXT_LINE);
 
 		expectedSource.add(new DiffResult(1, changedLines));
 
 		changedLines = new ArrayList<>();
 
 		changedLines.add("aaa");
-		changedLines.add(Diff.OPEN_INS + "bbb" + Diff.CLOSE_INS);
+		changedLines.add(DiffUtil.OPEN_INS + "bbb" + DiffUtil.CLOSE_INS);
 
 		expectedTarget.add(new DiffResult(1, changedLines));
 
-		List<DiffResult>[] actual = _diffImpl.diff(reader1, reader2);
+		List<DiffResult>[] actual = DiffUtil.diff(reader1, reader2);
 
 		Assert.assertEquals(expectedSource, actual[0]);
 		Assert.assertEquals(expectedTarget, actual[1]);
@@ -279,17 +281,18 @@ public class DiffImplTest {
 		List<DiffResult> expectedSource = new ArrayList<>();
 		List<DiffResult> expectedTarget = new ArrayList<>();
 
-		expectedSource.add(new DiffResult(0, Diff.CONTEXT_LINE));
+		expectedSource.add(new DiffResult(0, DiffUtil.CONTEXT_LINE));
 
 		expectedTarget.add(
-			new DiffResult(0, Diff.OPEN_INS + "abcdeee" + Diff.CLOSE_INS));
+			new DiffResult(
+				0, DiffUtil.OPEN_INS + "abcdeee" + DiffUtil.CLOSE_INS));
 
 		expectedSource.add(
-			new DiffResult(0, Diff.OPEN_DEL + "abcd" + Diff.CLOSE_DEL));
+			new DiffResult(0, DiffUtil.OPEN_DEL + "abcd" + DiffUtil.CLOSE_DEL));
 
-		expectedTarget.add(new DiffResult(0, Diff.CONTEXT_LINE));
+		expectedTarget.add(new DiffResult(0, DiffUtil.CONTEXT_LINE));
 
-		List<DiffResult>[] actual = _diffImpl.diff(reader1, reader2);
+		List<DiffResult>[] actual = DiffUtil.diff(reader1, reader2);
 
 		Assert.assertEquals(expectedSource, actual[0]);
 		Assert.assertEquals(expectedTarget, actual[1]);
@@ -303,17 +306,17 @@ public class DiffImplTest {
 		List<DiffResult> expectedSource = new ArrayList<>();
 		List<DiffResult> expectedTarget = new ArrayList<>();
 
-		expectedSource.add(new DiffResult(0, Diff.CONTEXT_LINE));
+		expectedSource.add(new DiffResult(0, DiffUtil.CONTEXT_LINE));
 
 		expectedTarget.add(
-			new DiffResult(0, Diff.OPEN_INS + "bbb" + Diff.CLOSE_INS));
+			new DiffResult(0, DiffUtil.OPEN_INS + "bbb" + DiffUtil.CLOSE_INS));
 
 		expectedSource.add(
-			new DiffResult(0, Diff.OPEN_DEL + "aaa" + Diff.CLOSE_DEL));
+			new DiffResult(0, DiffUtil.OPEN_DEL + "aaa" + DiffUtil.CLOSE_DEL));
 
-		expectedTarget.add(new DiffResult(0, Diff.CONTEXT_LINE));
+		expectedTarget.add(new DiffResult(0, DiffUtil.CONTEXT_LINE));
 
-		List<DiffResult>[] actual = _diffImpl.diff(reader1, reader2);
+		List<DiffResult>[] actual = DiffUtil.diff(reader1, reader2);
 
 		Assert.assertEquals(expectedSource, actual[0]);
 		Assert.assertEquals(expectedTarget, actual[1]);
@@ -331,20 +334,20 @@ public class DiffImplTest {
 			new DiffResult(
 				0,
 				StringBundler.concat(
-					"a", Diff.OPEN_DEL, "d", Diff.CLOSE_DEL, "a")));
+					"a", DiffUtil.OPEN_DEL, "d", DiffUtil.CLOSE_DEL, "a")));
 
 		expectedTarget.add(
 			new DiffResult(
 				0,
 				StringBundler.concat(
-					"a", Diff.OPEN_INS, "a", Diff.CLOSE_INS, "a")));
+					"a", DiffUtil.OPEN_INS, "a", DiffUtil.CLOSE_INS, "a")));
 
-		expectedSource.add(new DiffResult(1, Diff.CONTEXT_LINE));
+		expectedSource.add(new DiffResult(1, DiffUtil.CONTEXT_LINE));
 
 		expectedTarget.add(
-			new DiffResult(1, Diff.OPEN_INS + "ccc" + Diff.CLOSE_INS));
+			new DiffResult(1, DiffUtil.OPEN_INS + "ccc" + DiffUtil.CLOSE_INS));
 
-		List<DiffResult>[] actual = _diffImpl.diff(reader1, reader2);
+		List<DiffResult>[] actual = DiffUtil.diff(reader1, reader2);
 
 		Assert.assertEquals(expectedSource, actual[0]);
 		Assert.assertEquals(expectedTarget, actual[1]);
@@ -362,8 +365,8 @@ public class DiffImplTest {
 
 		changedLines.add(
 			StringBundler.concat(
-				Diff.OPEN_DEL, "l", Diff.CLOSE_DEL, "ife", Diff.OPEN_DEL, "r",
-				Diff.CLOSE_DEL, "ay"));
+				DiffUtil.OPEN_DEL, "l", DiffUtil.CLOSE_DEL, "ife",
+				DiffUtil.OPEN_DEL, "r", DiffUtil.CLOSE_DEL, "ay"));
 
 		expectedSource.add(new DiffResult(0, changedLines));
 
@@ -371,17 +374,15 @@ public class DiffImplTest {
 
 		changedLines.add(
 			StringBundler.concat(
-				Diff.OPEN_INS, "L", Diff.CLOSE_INS, "ife", Diff.OPEN_INS, "R",
-				Diff.CLOSE_INS, "ay"));
+				DiffUtil.OPEN_INS, "L", DiffUtil.CLOSE_INS, "ife",
+				DiffUtil.OPEN_INS, "R", DiffUtil.CLOSE_INS, "ay"));
 
 		expectedTarget.add(new DiffResult(0, changedLines));
 
-		List<DiffResult>[] actual = _diffImpl.diff(reader1, reader2);
+		List<DiffResult>[] actual = DiffUtil.diff(reader1, reader2);
 
 		Assert.assertEquals(expectedSource, actual[0]);
 		Assert.assertEquals(expectedTarget, actual[1]);
 	}
-
-	private final DiffImpl _diffImpl = new DiffImpl();
 
 }
