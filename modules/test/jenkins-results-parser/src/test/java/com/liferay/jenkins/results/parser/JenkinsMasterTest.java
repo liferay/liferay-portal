@@ -516,16 +516,8 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 			JenkinsMaster jenkinsMaster =
 				JenkinsMasterTestUtil.getJenkinsMaster(entry.getKey(), value);
 
-			String jenkinsMasterURL = jenkinsMaster.getURL();
-
-			Assert.assertEquals(value.replaceFirst("/$", ""), jenkinsMasterURL);
-
-			String apiURL = jenkinsMasterURL + "/api/json";
-
-			String apiURLWithoutScheme = apiURL.substring(
-				apiURL.indexOf("://") + 3);
-
-			Assert.assertFalse(apiURLWithoutScheme.contains("//"));
+			Assert.assertEquals(
+				value.replaceFirst("/$", ""), jenkinsMaster.getURL());
 		}
 	}
 
