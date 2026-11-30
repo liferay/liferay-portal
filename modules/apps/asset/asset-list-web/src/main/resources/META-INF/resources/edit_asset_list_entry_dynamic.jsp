@@ -43,6 +43,17 @@ AssetListEntry assetListEntry = assetListDisplayContext.getAssetListEntry();
 					<%= HtmlUtil.escape(editAssetListDisplayContext.getVariationName(locale)) %>
 				</clay:content-col>
 
+				<c:if test="<%= editAssetListDisplayContext.isSegmentsEntryDeprecated(editAssetListDisplayContext.getSegmentsEntryId()) %>">
+					<clay:content-col
+						cssClass="inline-item-after"
+					>
+						<liferay-frontend:feature-indicator
+							interactive="<%= true %>"
+							type="deprecated"
+						/>
+					</clay:content-col>
+				</c:if>
+
 				<clay:content-col
 					cssClass="inline-item-after"
 				>

@@ -4,6 +4,7 @@
  */
 
 import ClayIcon from '@clayui/icon';
+import ClayLabel from '@clayui/label';
 import ClayLink from '@clayui/link';
 import ClayList from '@clayui/list';
 import PropTypes from 'prop-types';
@@ -110,6 +111,16 @@ const SortableListItem = ({
 						{sortableListItem.name}
 					</ClayLink>
 				</ClayList.ItemTitle>
+
+				{sortableListItem.deprecated && (
+					<ClayLabel
+						className="align-self-start text-uppercase"
+						displayType="warning"
+						inverse
+					>
+						{Liferay.Language.get('deprecated')}
+					</ClayLabel>
+				)}
 			</ClayList.ItemField>
 
 			<ClayList.ItemField className="sortable-list-item__more-icon">
