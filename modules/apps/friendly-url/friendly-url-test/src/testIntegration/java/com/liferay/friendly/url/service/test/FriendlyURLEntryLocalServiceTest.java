@@ -556,12 +556,12 @@ public class FriendlyURLEntryLocalServiceTest {
 	}
 
 	@Test
-	public void testGetMainFriendlyURLEntryTitles() throws Exception {
-		_testGetMainFriendlyURLEntryTitles();
+	public void testGetMainFriendlyURLEntryTitlesMap() throws Exception {
+		_testGetMainFriendlyURLEntryTitlesMap();
 	}
 
 	@Test
-	public void testGetMainFriendlyURLEntryTitlesWithCTCollection()
+	public void testGetMainFriendlyURLEntryTitlesMapWithCTCollection()
 		throws Exception {
 
 		long classNameId = _classNameLocalService.getClassNameId(User.class);
@@ -595,7 +595,7 @@ public class FriendlyURLEntryLocalServiceTest {
 				friendlyURLEntry);
 
 			Map<Long, FriendlyURLEntryTitles> friendlyURLEntryTitlesMap =
-				_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitles(
+				_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitlesMap(
 					classNameId, new long[] {classPK});
 
 			FriendlyURLEntryTitles friendlyURLEntryTitles =
@@ -606,7 +606,7 @@ public class FriendlyURLEntryLocalServiceTest {
 		}
 
 		Map<Long, FriendlyURLEntryTitles> friendlyURLEntryTitlesMap =
-			_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitles(
+			_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitlesMap(
 				classNameId, new long[] {classPK});
 
 		Assert.assertEquals(
@@ -630,7 +630,7 @@ public class FriendlyURLEntryLocalServiceTest {
 	}
 
 	@Test
-	public void testGetMainFriendlyURLEntryTitlesWithDatabaseInMaxParameters()
+	public void testGetMainFriendlyURLEntryTitlesMapWithDatabaseInMaxParameters()
 		throws Exception {
 
 		int friendlyURLEntryDatabaseInMaxParameters =
@@ -646,7 +646,7 @@ public class FriendlyURLEntryLocalServiceTest {
 				2);
 
 		try {
-			_testGetMainFriendlyURLEntryTitles();
+			_testGetMainFriendlyURLEntryTitlesMap();
 		}
 		finally {
 			ReflectionTestUtil.getAndSetFieldValue(
@@ -663,7 +663,7 @@ public class FriendlyURLEntryLocalServiceTest {
 	}
 
 	@Test
-	public void testGetMainFriendlyURLEntryTitlesWithFinderCache()
+	public void testGetMainFriendlyURLEntryTitlesMapWithFinderCache()
 		throws Exception {
 
 		long classNameId = _classNameLocalService.getClassNameId(User.class);
@@ -688,7 +688,7 @@ public class FriendlyURLEntryLocalServiceTest {
 		long[] classPKs = {classPK1, classPK2, classPK3};
 
 		Map<Long, FriendlyURLEntryTitles> friendlyURLEntryTitlesMap =
-			_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitles(
+			_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitlesMap(
 				classNameId, classPKs);
 
 		Assert.assertEquals(
@@ -714,7 +714,7 @@ public class FriendlyURLEntryLocalServiceTest {
 			serviceContext);
 
 		friendlyURLEntryTitlesMap =
-			_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitles(
+			_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitlesMap(
 				classNameId, classPKs);
 
 		Assert.assertEquals(
@@ -1180,7 +1180,7 @@ public class FriendlyURLEntryLocalServiceTest {
 			_group.getGroupId(), _user.getUserId());
 	}
 
-	private void _testGetMainFriendlyURLEntryTitles() throws Exception {
+	private void _testGetMainFriendlyURLEntryTitlesMap() throws Exception {
 		long classNameId1 = _classNameLocalService.getClassNameId(User.class);
 		long classPK1 = RandomTestUtil.randomLong();
 		ServiceContext serviceContext = _getServiceContext();
@@ -1227,7 +1227,7 @@ public class FriendlyURLEntryLocalServiceTest {
 
 		try {
 			Map<Long, FriendlyURLEntryTitles> friendlyURLEntryTitlesMap =
-				_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitles(
+				_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitlesMap(
 					classNameId1,
 					new long[] {
 						classPK1, classPK2, classPK3,
@@ -1270,7 +1270,7 @@ public class FriendlyURLEntryLocalServiceTest {
 				classNameId1, classPK3, friendlyURLEntryTitles);
 
 			friendlyURLEntryTitlesMap =
-				_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitles(
+				_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitlesMap(
 					classNameId2, new long[] {classPK1, classPK2, classPK3});
 
 			Assert.assertEquals(

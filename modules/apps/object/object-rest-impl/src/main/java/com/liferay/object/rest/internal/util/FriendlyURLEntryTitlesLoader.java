@@ -55,7 +55,7 @@ public class FriendlyURLEntryTitlesLoader {
 
 		if (_friendlyURLEntryTitlesMap == null) {
 			_friendlyURLEntryTitlesMap =
-				_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitles(
+				_friendlyURLEntryLocalService.getMainFriendlyURLEntryTitlesMap(
 					_classNameId, _objectEntryIds);
 		}
 
