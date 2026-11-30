@@ -2749,7 +2749,6 @@ public class ObjectDefinitionTreeUtilTest {
 		ObjectEntry objectEntryAA2 = _addObjectEntry(
 			objectDefinitionAA,
 			Map.of(objectFieldName, objectEntryA2.getObjectEntryId()));
-
 		ObjectEntry objectEntryAA3 = _addObjectEntry(
 			objectDefinitionAA, Map.of());
 
