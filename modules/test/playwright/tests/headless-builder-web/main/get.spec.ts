@@ -606,7 +606,7 @@ test(
 
 test(
 	'can save a filter and a sort in the endpoint configuration',
-	{tag: '@LPD-109889'},
+	{tag: ['@LPD-109889', '@LPD-109945']},
 	async ({apiHelpers, applicationPage, headlessBuilderPage, page}) => {
 		const endpointExternalReferenceCode = getRandomString();
 
@@ -661,5 +661,33 @@ test(
 				apiEndpointToAPISorts: [{oDataSort: 'title:desc'}],
 			});
 		}).toPass({timeout: 15000});
+
+		// Reset the sort
+
+		await headlessBuilderPage.openApplicationAndEdit(apiApplication.title);
+		await applicationPage.goToEndpointsTab();
+		await applicationPage.goToEditEndpoint('/endpoint/');
+		await applicationPage.goToEndpointConfigurationTab();
+
+		await expect(page.getByLabel('Add a sort using OData.')).toHaveValue(
+			'title:desc'
+		);
+
+		await page.getByLabel('Add a sort using OData.').fill('');
+		await applicationPage.publishButton.click();
+
+		await expect(page.getByText('The sort was deleted.')).toBeVisible();
+
+		const endpoint =
+			await apiHelpers.objectEntry.getObjectEntryByExternalReferenceCode({
+				applicationName: 'headless-builder/endpoints',
+				externalReferenceCode: endpointExternalReferenceCode,
+				nestedField: 'apiEndpointToAPIFilters,apiEndpointToAPISorts',
+			});
+
+		expect(endpoint.apiEndpointToAPISorts ?? []).toEqual([]);
+		expect(endpoint).toMatchObject({
+			apiEndpointToAPIFilters: [{oDataFilter: "title eq 'abc'"}],
+		});
 	}
 );
