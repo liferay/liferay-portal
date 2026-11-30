@@ -120,12 +120,12 @@ public class AssetEntryLocalServiceWrapper
 			categoryIds = _assetCategoryLocalService.getViewableCategoryIds(
 				className, classPK, categoryIds);
 
+			int index = 0;
+
 			List<AssetEntryAssetCategoryRel> assetEntryAssetCategoryRels =
 				_assetEntryAssetCategoryRelLocalService.
 					getAssetEntryAssetCategoryRelsByAssetEntryId(
 						entry.getEntryId());
-
-			int index = 0;
 
 			for (AssetEntryAssetCategoryRel assetEntryAssetCategoryRel :
 					assetEntryAssetCategoryRels) {
