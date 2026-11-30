@@ -447,7 +447,7 @@ public class FriendlyURLEntryLocalServiceImpl
 	}
 
 	@Override
-	public Map<Long, FriendlyURLEntryTitles> getMainFriendlyURLEntryTitles(
+	public Map<Long, FriendlyURLEntryTitles> getMainFriendlyURLEntryTitlesMap(
 		long classNameId, long[] classPKs) {
 
 		if (classPKs.length == 0) {
