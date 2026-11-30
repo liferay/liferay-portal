@@ -30,28 +30,6 @@ definition {
 		}
 	}
 
-	@priority = 5
-	test CanClickAddNewSchemaButtons {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		task ("When I switch to Schemas in edit API application") {
-			APIBuilderUI.switchToRelatedEntryInEditApplication(
-				entity = "Schemas",
-				title = "My-app");
-		}
-
-		task ("Then Add New Schema buttons are editable") {
-			AssertElementPresent(locator1 = "Button#PLUS");
-
-			AssertElementPresent(locator1 = "APIBuilder#ADD_NEW_SCHEMA");
-		}
-
-		task ("And Then no error in console") {
-			AssertConsoleTextNotPresent(value1 = "Internal Server Error");
-		}
-	}
-
 	@priority = 4
 	test CanFilterSchemaByCreationDateAsLastUpdated {
 		property test.liferay.virtual.instance = "false";

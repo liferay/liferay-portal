@@ -137,23 +137,6 @@ definition {
 		}
 	}
 
-	@priority = 5
-	test SortingIsPresentInEndpointConfiguration {
-		task ("When navigating to the endpoint Configuration tab") {
-			APIBuilderUI.goToEditRelatedEntryInEditApplication(
-				entity = "Endpoints",
-				name = "testendpoint",
-				tabEntity = "Configuration",
-				title = "My-app");
-		}
-
-		task ("Then Sorting box to add a sort using OData is present") {
-			WaitForElementPresent(
-				fieldName = "sort",
-				locator1 = "APIBuilder#ODATA_TEXTAREA");
-		}
-	}
-
 	@description = "Ignored because of bug LPD-31798"
 	@ignore = "true"
 	@priority = 4

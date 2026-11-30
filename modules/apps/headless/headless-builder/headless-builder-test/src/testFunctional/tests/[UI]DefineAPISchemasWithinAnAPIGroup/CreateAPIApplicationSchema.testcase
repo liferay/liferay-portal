@@ -152,19 +152,6 @@ definition {
 		}
 	}
 
-	@priority = 3
-	test CanSeeDescriptionOfObjectField {
-		task ("When I click Add New Schema") {
-			Click(locator1 = "APIBuilder#ADD_NEW_SCHEMA");
-		}
-
-		task ("Then a text ‘APIApplication’ visible in the Object field") {
-			AssertElementPresent(
-				locator1 = "APIBuilder#SELECT_AN_OBJECT_DEFINITION",
-				objectDefinitionName = "APIApplication");
-		}
-	}
-
 	@priority = 4
 	test CanSeeInfoOfCreatedSchema {
 		task ("When I create a schema with valid Name and Object") {

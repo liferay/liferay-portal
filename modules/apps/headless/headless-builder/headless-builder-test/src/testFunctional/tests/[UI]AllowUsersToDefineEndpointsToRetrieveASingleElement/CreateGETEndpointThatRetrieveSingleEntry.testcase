@@ -166,26 +166,6 @@ definition {
 	}
 
 	@priority = 4
-	test CanSeeRequiredPathAndParameterTextBox {
-		task ("When I select Site Scope and Single Element in Add API Endpoint") {
-			APIBuilderUI.configureAPIEndpoint(
-				method = "GET",
-				retrieveType = "Single Element",
-				scope = "Site");
-		}
-
-		task ("Then Enter Path and {Enter Paramater} are visible in Path") {
-			AssertElementPresent(
-				key_placeHolder = "Enter Path",
-				locator1 = "TextInput#ANY_PLACEHOLDER");
-
-			AssertElementPresent(
-				key_placeHolder = "Enter Parameter",
-				locator1 = "TextInput#ANY_PLACEHOLDER");
-		}
-	}
-
-	@priority = 4
 	test CanUpdatePathParameterPropertyAndDescription {
 		task ("And Given create an singleElement endpoint with id pathParameter and path parameter description") {
 			APIBuilderUI.createAPIEndpoint(

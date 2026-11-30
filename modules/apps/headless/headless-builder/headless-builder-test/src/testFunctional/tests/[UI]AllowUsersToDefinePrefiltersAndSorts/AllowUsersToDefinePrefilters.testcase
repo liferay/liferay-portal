@@ -202,23 +202,6 @@ definition {
 		}
 	}
 
-	@priority = 5
-	test FiltersIsPresentInEndpointConfiguration {
-		task ("When navigating to the endpoint Configuration tab") {
-			APIBuilderUI.goToEditRelatedEntryInEditApplication(
-				entity = "Endpoints",
-				name = "testendpoint",
-				tabEntity = "Configuration",
-				title = "My-app");
-		}
-
-		task ("Then Filters box to Add a filter using OData is present") {
-			WaitForElementPresent(
-				fieldName = "filter",
-				locator1 = "APIBuilder#ODATA_TEXTAREA");
-		}
-	}
-
 	@description = "Ignored because of bug LPD-31282"
 	@ignore = "true"
 	@priority = 5

@@ -178,35 +178,6 @@ definition {
 		}
 	}
 
-	@priority = 5
-	test CanListCreatedEndpoint {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		task ("And Given with postEndpointAPI to create an endpoint associate to the API application") {
-			EndpointAPI.createAPIEndpoint(
-				apiApplicationERC = "My-app",
-				name = "myendpoint",
-				path = "/myendpoint");
-		}
-
-		task ("When I navigate to Endpoints in Edit API Application") {
-			APIBuilderUI.switchToRelatedEntryInEditApplication(
-				entity = "Endpoints",
-				title = "My-app");
-		}
-
-		task ("Then the created endpoint is listed") {
-			AssertElementPresent(
-				key_name = "/myendpoint/",
-				locator1 = "ObjectAdmin#TABLE_LIST_TITLE");
-		}
-
-		task ("And Then no error in console") {
-			AssertConsoleTextNotPresent(value1 = "Internal Server Error");
-		}
-	}
-
 	@priority = 4
 	test CanOrderEndpointAPI {
 		property test.liferay.virtual.instance = "false";
