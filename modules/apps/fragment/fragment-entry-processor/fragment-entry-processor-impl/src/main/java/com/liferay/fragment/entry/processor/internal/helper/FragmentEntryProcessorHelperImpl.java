@@ -300,6 +300,32 @@ public class FragmentEntryProcessorHelperImpl
 	}
 
 	@Override
+	public InfoItemReference getImageFieldsInfoItemReference(long fileEntryId) {
+		DLFileEntry dlFileEntry = _dlFileEntryLocalService.fetchDLFileEntry(
+			fileEntryId);
+
+		if ((dlFileEntry == null) ||
+			Validator.isNull(dlFileEntry.getClassName()) ||
+			(dlFileEntry.getClassPK() <= 0)) {
+
+			return new InfoItemReference(
+				FileEntry.class.getName(), fileEntryId);
+		}
+
+		InfoItemFieldValuesProvider<Object> infoItemFieldValuesProvider =
+			_infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemFieldValuesProvider.class, dlFileEntry.getClassName());
+
+		if (infoItemFieldValuesProvider == null) {
+			return new InfoItemReference(
+				FileEntry.class.getName(), fileEntryId);
+		}
+
+		return new InfoItemReference(
+			dlFileEntry.getClassName(), dlFileEntry.getClassPK());
+	}
+
+	@Override
 	public String getImageFieldValue(
 		String fieldKey, long fileEntryId, Locale locale) {
 
@@ -347,32 +373,6 @@ public class FragmentEntryProcessorHelperImpl
 
 		return StringUtil.trim(
 			GetterUtil.getString(infoFieldValue.getValue(locale)));
-	}
-
-	@Override
-	public InfoItemReference getImageFieldsInfoItemReference(long fileEntryId) {
-		DLFileEntry dlFileEntry = _dlFileEntryLocalService.fetchDLFileEntry(
-			fileEntryId);
-
-		if ((dlFileEntry == null) ||
-			Validator.isNull(dlFileEntry.getClassName()) ||
-			(dlFileEntry.getClassPK() <= 0)) {
-
-			return new InfoItemReference(
-				FileEntry.class.getName(), fileEntryId);
-		}
-
-		InfoItemFieldValuesProvider<Object> infoItemFieldValuesProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFieldValuesProvider.class, dlFileEntry.getClassName());
-
-		if (infoItemFieldValuesProvider == null) {
-			return new InfoItemReference(
-				FileEntry.class.getName(), fileEntryId);
-		}
-
-		return new InfoItemReference(
-			dlFileEntry.getClassName(), dlFileEntry.getClassPK());
 	}
 
 	@Override

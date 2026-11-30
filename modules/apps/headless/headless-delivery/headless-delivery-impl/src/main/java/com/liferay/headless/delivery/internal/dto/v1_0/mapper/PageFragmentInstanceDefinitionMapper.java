@@ -432,11 +432,11 @@ public class PageFragmentInstanceDefinitionMapper {
 			return imageFieldValues;
 		}
 
-		Map<String, JSONObject> localizedJSONObjects =
+		Map<String, JSONObject> localizedValueJSONObjects =
 			_toLocalizedValueJSONObjects(jsonObject);
 
 		for (Map.Entry<String, JSONObject> entry :
-				localizedJSONObjects.entrySet()) {
+				localizedValueJSONObjects.entrySet()) {
 
 			long fileEntryId = _fragmentEntryProcessorHelper.getFileEntryId(
 				0, entry.getValue());
