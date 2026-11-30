@@ -520,10 +520,13 @@ public class AssetTagLocalServiceUtil {
 	}
 
 	/**
-	 * Returns the asset tags of the asset entries.
+	 * Returns the asset tags of the asset entries, mapped by the primary key of
+	 * the asset entry. An asset entry without asset tags is left out of the
+	 * map.
 	 *
 	 * @param entryIds the primary keys of the asset entries
-	 * @return the asset tags of the asset entries that have asset tags
+	 * @return the asset tags of the asset entries, mapped by the primary key of
+	 the asset entry
 	 */
 	public static Map<Long, List<AssetTag>> getEntryTagsMap(long[] entryIds) {
 		return getService().getEntryTagsMap(entryIds);
@@ -851,4 +854,4 @@ public class AssetTagLocalServiceUtil {
 	private static volatile AssetTagLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1983015142
+// LIFERAY-SERVICE-BUILDER-HASH:-1657100553

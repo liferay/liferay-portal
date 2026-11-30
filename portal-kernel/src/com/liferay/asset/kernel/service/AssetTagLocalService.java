@@ -454,10 +454,13 @@ public interface AssetTagLocalService
 	public List<AssetTag> getEntryTags(long entryId);
 
 	/**
-	 * Returns the asset tags of the asset entries.
+	 * Returns the asset tags of the asset entries, mapped by the primary key of
+	 * the asset entry. An asset entry without asset tags is left out of the
+	 * map.
 	 *
 	 * @param entryIds the primary keys of the asset entries
-	 * @return the asset tags of the asset entries that have asset tags
+	 * @return the asset tags of the asset entries, mapped by the primary key of
+	 the asset entry
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Map<Long, List<AssetTag>> getEntryTagsMap(long[] entryIds);
@@ -730,4 +733,4 @@ public interface AssetTagLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:710444640
+// LIFERAY-SERVICE-BUILDER-HASH:-738103465
