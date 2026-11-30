@@ -48,18 +48,11 @@ public class ReportFreshnessMonitor extends BaseMonitor {
 					"parameter", "cadence", parameters.get("cadence")));
 		}
 
-		String cohortName = parameters.get("cohort.name");
-
-		if (JenkinsResultsParserUtil.isNullOrEmpty(cohortName)) {
-			cohortName = "test-1";
-		}
-
-		_cohortName = cohortName;
-
-		_reportDataURL = getRequiredURLParameter("url", parameters, "file:///");
-		_reportName = getRequiredParameter("report.name", parameters);
+		_cohortName = getRequiredParameter("cohort.name", parameters);
 		_overdueGraceSeconds = getOverdueGraceSeconds(
 			_cadenceSeconds, monitorConfig.getThresholds());
+		_reportDataURL = getRequiredURLParameter("url", parameters, "file:///");
+		_reportName = getRequiredParameter("report.name", parameters);
 	}
 
 	@Override
@@ -296,9 +289,8 @@ public class ReportFreshnessMonitor extends BaseMonitor {
 		String lookupMessage = null;
 
 		try {
-			List<JenkinsMaster> jenkinsMasters = _getJenkinsMasters();
-
 			List<JenkinsMaster> activeJenkinsMasters = new ArrayList<>();
+			List<JenkinsMaster> jenkinsMasters = _getJenkinsMasters();
 
 			for (JenkinsMaster jenkinsMaster : jenkinsMasters) {
 				if (jenkinsMaster.isBlacklisted()) {
