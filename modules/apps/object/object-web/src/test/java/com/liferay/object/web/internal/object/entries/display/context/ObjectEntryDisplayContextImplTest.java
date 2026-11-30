@@ -19,6 +19,7 @@ import com.liferay.object.field.business.type.ObjectFieldBusinessType;
 import com.liferay.object.field.business.type.ObjectFieldBusinessTypeRegistry;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
+import com.liferay.object.related.models.ObjectRelatedModelsProviderRegistry;
 import com.liferay.object.rest.dto.v1_0.ObjectEntry;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManager;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
@@ -321,6 +322,7 @@ public class ObjectEntryDisplayContextImplTest {
 			objectFieldBusinessTypeRegistry,
 			Mockito.mock(ObjectFieldLocalService.class),
 			Mockito.mock(ObjectLayoutLocalService.class),
+			Mockito.mock(ObjectRelatedModelsProviderRegistry.class),
 			objectRelationshipLocalService,
 			Mockito.mock(ObjectScopeProviderRegistry.class));
 	}
