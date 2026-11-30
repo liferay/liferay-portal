@@ -647,7 +647,7 @@ public class SectionDisplayContextUtil {
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		return ListUtil.fromArray(
+		return FDSActionDropdownItemList.of(
 			FDSActionDropdownItemBuilder.setHref(
 				StringBundler.concat(
 					themeDisplay.getPathFriendlyURLPublic(),
@@ -774,6 +774,10 @@ public class SectionDisplayContextUtil {
 			).build(
 				"expire"
 			),
+			_getSubscribeFDSActionDropdownItem(
+				httpServletRequest, themeDisplay),
+			_getUnsubscribeFDSActionDropdownItem(
+				httpServletRequest, themeDisplay),
 			FDSActionDropdownItemBuilder.setHref(
 				StringBundler.concat(
 					themeDisplay.getPathFriendlyURLPublic(),
@@ -1683,6 +1687,58 @@ public class SectionDisplayContextUtil {
 		}
 
 		return new String[] {rootObjectEntryFolderExternalReferenceCode};
+	}
+
+	private static FDSActionDropdownItem _getSubscribeFDSActionDropdownItem(
+		HttpServletRequest httpServletRequest, ThemeDisplay themeDisplay) {
+
+		if (!FeatureFlagManagerUtil.isEnabled(
+				themeDisplay.getCompanyId(), "LPD-103654")) {
+
+			return null;
+		}
+
+		return FDSActionDropdownItemBuilder.setHref(
+			"{actions.subscribe.href}"
+		).setIcon(
+			"bell-on"
+		).setLabel(
+			LanguageUtil.get(httpServletRequest, "subscribe")
+		).setMethod(
+			"post"
+		).setPermissionKey(
+			"subscribe"
+		).setTarget(
+			"headless"
+		).build(
+			"subscribe"
+		);
+	}
+
+	private static FDSActionDropdownItem _getUnsubscribeFDSActionDropdownItem(
+		HttpServletRequest httpServletRequest, ThemeDisplay themeDisplay) {
+
+		if (!FeatureFlagManagerUtil.isEnabled(
+				themeDisplay.getCompanyId(), "LPD-103654")) {
+
+			return null;
+		}
+
+		return FDSActionDropdownItemBuilder.setHref(
+			"{actions.unsubscribe.href}"
+		).setIcon(
+			"bell-off"
+		).setLabel(
+			LanguageUtil.get(httpServletRequest, "unsubscribe")
+		).setMethod(
+			"post"
+		).setPermissionKey(
+			"unsubscribe"
+		).setTarget(
+			"headless"
+		).build(
+			"unsubscribe"
+		);
 	}
 
 	private static final String _CMS_CONTENT_FILTER_STRING =
