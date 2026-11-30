@@ -479,6 +479,9 @@ public class FriendlyURLEntryLocalServiceImpl
 			return Collections.emptyMap();
 		}
 
+		Map<Long, FriendlyURLEntryTitles> mainFriendlyURLEntryTitlesMap =
+			new HashMap<>();
+
 		Set<Serializable> friendlyURLEntryIds = friendlyURLEntries.keySet();
 
 		List<FriendlyURLEntryLocalization> friendlyURLEntryLocalizations =
@@ -501,9 +504,6 @@ public class FriendlyURLEntryLocalServiceImpl
 				friendlyURLEntryLocalization.getUrlTitle());
 		}
 
-		Map<Long, FriendlyURLEntryTitles> friendlyURLEntryTitlesMap =
-			new HashMap<>();
-
 		for (FriendlyURLEntryMapping friendlyURLEntryMapping :
 				friendlyURLEntryMappings) {
 
@@ -514,7 +514,7 @@ public class FriendlyURLEntryLocalServiceImpl
 				continue;
 			}
 
-			friendlyURLEntryTitlesMap.put(
+			mainFriendlyURLEntryTitlesMap.put(
 				friendlyURLEntryMapping.getClassPK(),
 				new FriendlyURLEntryTitles(
 					friendlyURLEntry.getDefaultLanguageId(),
@@ -523,7 +523,7 @@ public class FriendlyURLEntryLocalServiceImpl
 						Collections.emptyMap())));
 		}
 
-		return friendlyURLEntryTitlesMap;
+		return mainFriendlyURLEntryTitlesMap;
 	}
 
 	@Override

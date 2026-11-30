@@ -668,6 +668,7 @@ public class FriendlyURLEntryLocalServiceTest {
 
 		long classNameId = _classNameLocalService.getClassNameId(User.class);
 		long classPK1 = RandomTestUtil.randomLong();
+
 		ServiceContext serviceContext = _getServiceContext();
 
 		FriendlyURLEntry friendlyURLEntry =
@@ -1183,6 +1184,7 @@ public class FriendlyURLEntryLocalServiceTest {
 	private void _testGetMainFriendlyURLEntryTitlesMap() throws Exception {
 		long classNameId1 = _classNameLocalService.getClassNameId(User.class);
 		long classPK1 = RandomTestUtil.randomLong();
+
 		ServiceContext serviceContext = _getServiceContext();
 
 		_friendlyURLEntryLocalService.addFriendlyURLEntry(
