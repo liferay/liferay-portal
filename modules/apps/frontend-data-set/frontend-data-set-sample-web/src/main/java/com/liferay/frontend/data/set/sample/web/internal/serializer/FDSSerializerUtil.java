@@ -18,8 +18,6 @@ public class FDSSerializerUtil {
 	}
 
 	private static final Snapshot<FDSSerializer> _snapshot = new Snapshot<>(
-		FDSSerializerUtil.class, FDSSerializer.class,
-		"(frontend.data.set.serializer.type=" + FDSSerializer.TYPE_SYSTEM +
-			")");
+		FDSSerializerUtil.class, FDSSerializer.class);
 
 }
