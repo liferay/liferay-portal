@@ -5,8 +5,10 @@
 
 package com.liferay.jenkins.results.parser.persistent.resource;
 
+import com.liferay.jenkins.results.parser.Build;
 import com.liferay.jenkins.results.parser.BuildDatabase;
 import com.liferay.jenkins.results.parser.BuildFactory;
+import com.liferay.jenkins.results.parser.DownstreamBuildReport;
 import com.liferay.jenkins.results.parser.JenkinsAPIUtil;
 import com.liferay.jenkins.results.parser.JenkinsCohort;
 import com.liferay.jenkins.results.parser.JenkinsMaster;
@@ -35,6 +37,7 @@ import org.json.JSONObject;
 import org.junit.Assert;
 import org.junit.Test;
 
+import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.stubbing.Answer;
@@ -149,6 +152,12 @@ public class BaseBundlePersistentResourceTest
 		Assert.assertNull(throwableAtomicReference.get());
 
 		Assert.assertEquals(1, startCount.get());
+	}
+
+	@Test
+	public void testUpdateBuild() {
+		_testUpdateBuild(false);
+		_testUpdateBuild(true);
 	}
 
 	@Test
@@ -364,6 +373,106 @@ public class BaseBundlePersistentResourceTest
 				PersistentResource.Status.NOT_STARTED,
 				baseBundlePersistentResource.getStatus());
 		}
+	}
+
+	@Test
+	public void testUpdateFollowerCachedProducerBuild() {
+		String producerBuildURL =
+			"https://test-1-45.liferay.com/job/app-server-bundle-builder/" +
+				Integer.toUnsignedString(RandomTestUtil.randomInt());
+
+		JSONObject dataJSONObject = _getDataJSONObject(
+			0, PersistentResource.Status.SUCCESS);
+
+		dataJSONObject.put(
+			"producer_build_report",
+			new JSONObject(
+			).put(
+				"buildURL", producerBuildURL
+			)
+		).put(
+			"producer_build_url", producerBuildURL
+		);
+
+		BaseBundlePersistentResource baseBundlePersistentResource =
+			_getFollowerBaseBundlePersistentResource(dataJSONObject);
+
+		String dataS3ObjectPath = RandomTestUtil.randomString();
+
+		Mockito.doReturn(
+			dataS3ObjectPath
+		).when(
+			baseBundlePersistentResource
+		).getDataS3ObjectPath();
+
+		Mockito.doReturn(
+			true
+		).when(
+			baseBundlePersistentResource
+		).isArtifactsAvailable();
+
+		Build build = Mockito.mock(Build.class);
+
+		TopLevelBuild topLevelBuild = Mockito.mock(TopLevelBuild.class);
+
+		ReflectionTestUtil.setFieldValue(
+			baseBundlePersistentResource, "_topLevelBuild", topLevelBuild);
+
+		try (MockedStatic<BuildFactory> buildFactoryMockedStatic =
+				Mockito.mockStatic(BuildFactory.class);
+			MockedStatic<JenkinsMaster> jenkinsMasterMockedStatic =
+				Mockito.mockStatic(JenkinsMaster.class)) {
+
+			buildFactoryMockedStatic.when(
+				() -> BuildFactory.newBuild(
+					Mockito.any(DownstreamBuildReport.class),
+					Mockito.eq(topLevelBuild))
+			).thenReturn(
+				build
+			);
+
+			_update(baseBundlePersistentResource, 2);
+
+			buildFactoryMockedStatic.verify(
+				() -> BuildFactory.newBuild(
+					Mockito.anyString(), Mockito.any(Build.class)),
+				Mockito.never());
+
+			ArgumentCaptor<DownstreamBuildReport> argumentCaptor =
+				ArgumentCaptor.forClass(DownstreamBuildReport.class);
+
+			buildFactoryMockedStatic.verify(
+				() -> BuildFactory.newBuild(
+					argumentCaptor.capture(), Mockito.eq(topLevelBuild)));
+
+			DownstreamBuildReport downstreamBuildReport =
+				argumentCaptor.getValue();
+
+			Assert.assertEquals(
+				"app-server-bundle-builder",
+				downstreamBuildReport.getBatchName());
+			Assert.assertEquals(
+				dataS3ObjectPath, downstreamBuildReport.getS3ObjectPath());
+			Assert.assertEquals(
+				producerBuildURL,
+				String.valueOf(downstreamBuildReport.getBuildURL()));
+		}
+
+		Assert.assertEquals(
+			PersistentResource.Status.SUCCESS,
+			baseBundlePersistentResource.getStatus());
+
+		Mockito.verify(
+			topLevelBuild
+		).addCachedDownstreamBuild(
+			build
+		);
+
+		Mockito.verify(
+			baseBundlePersistentResource, Mockito.never()
+		).isBuildDiscarded(
+			Mockito.anyString()
+		);
 	}
 
 	@Test
@@ -1187,6 +1296,74 @@ public class BaseBundlePersistentResourceTest
 	}
 
 	@Test
+	public void testUpdateProducerBuildSuccess() {
+		BaseBundlePersistentResource baseBundlePersistentResource =
+			_getBaseBundlePersistentResource(
+				_getJenkinsMaster(), _getQueueId());
+
+		Mockito.doCallRealMethod(
+		).when(
+			baseBundlePersistentResource
+		).populateDataJSONObject(
+			Mockito.any()
+		);
+
+		Build build = Mockito.mock(Build.class);
+		JSONObject buildReportJSONObject = new JSONObject(
+		).put(
+			"buildURL", _getBuildURL()
+		).put(
+			"testrayCaseResultURL", RandomTestUtil.randomString()
+		);
+
+		Mockito.doReturn(
+			buildReportJSONObject
+		).when(
+			build
+		).getBuildReportJSONObject();
+
+		ReflectionTestUtil.setFieldValue(
+			baseBundlePersistentResource, "_build", build);
+		ReflectionTestUtil.setFieldValue(
+			baseBundlePersistentResource, "_producerBuildURL", _getBuildURL());
+		ReflectionTestUtil.setFieldValue(
+			baseBundlePersistentResource, "_status",
+			PersistentResource.Status.IN_PROGRESS);
+
+		try (MockedStatic<JenkinsAPIUtil> jenkinsAPIUtilMockedStatic =
+				_mockJenkinsAPIUtil("SUCCESS")) {
+
+			baseBundlePersistentResource.update();
+		}
+
+		Assert.assertEquals(
+			PersistentResource.Status.SUCCESS,
+			baseBundlePersistentResource.getStatus());
+
+		Mockito.verify(
+			baseBundlePersistentResource
+		).save();
+
+		JSONObject populatedDataJSONObject = new JSONObject();
+
+		baseBundlePersistentResource.populateDataJSONObject(
+			populatedDataJSONObject);
+
+		Assert.assertTrue(buildReportJSONObject.has("testrayCaseResultURL"));
+
+		JSONObject producerBuildReportJSONObject =
+			populatedDataJSONObject.getJSONObject("producer_build_report");
+
+		Assert.assertEquals(
+			buildReportJSONObject.getString("buildURL"),
+			producerBuildReportJSONObject.getString("buildURL"));
+		Assert.assertFalse(
+			producerBuildReportJSONObject.has("testrayCaseResultURL"));
+		Assert.assertTrue(
+			producerBuildReportJSONObject.getBoolean("buildCached"));
+	}
+
+	@Test
 	public void testUpdateRedispatch() {
 		_testUpdateRedispatch(
 			"Redispatching bundles (2 of 2)",
@@ -1628,6 +1805,53 @@ public class BaseBundlePersistentResourceTest
 		).save();
 	}
 
+	private void _testUpdateBuild(boolean controller) {
+		BaseBundlePersistentResource baseBundlePersistentResource =
+			_getBaseBundlePersistentResource(_getJenkinsMaster(), 0);
+
+		if (!controller) {
+			ReflectionTestUtil.setFieldValue(
+				baseBundlePersistentResource, "_controllerBuildURL",
+				_getBuildURL());
+		}
+
+		Build build = Mockito.mock(Build.class);
+		String producerBuildURL = _getBuildURL();
+
+		TopLevelBuild topLevelBuild = Mockito.mock(TopLevelBuild.class);
+
+		ReflectionTestUtil.setFieldValue(
+			baseBundlePersistentResource, "_topLevelBuild", topLevelBuild);
+
+		try (MockedStatic<BuildFactory> buildFactoryMockedStatic =
+				Mockito.mockStatic(BuildFactory.class);
+			MockedStatic<JenkinsMaster> jenkinsMasterMockedStatic =
+				Mockito.mockStatic(JenkinsMaster.class)) {
+
+			buildFactoryMockedStatic.when(
+				() -> BuildFactory.newBuild(producerBuildURL, topLevelBuild)
+			).thenReturn(
+				build
+			);
+
+			ReflectionTestUtil.invoke(
+				baseBundlePersistentResource, "_updateBuild",
+				new Class<?>[] {String.class}, producerBuildURL);
+		}
+
+		Mockito.verify(
+			topLevelBuild
+		).addDownstreamBuild(
+			build
+		);
+
+		Mockito.verify(
+			build
+		).setBuildCached(
+			!controller
+		);
+	}
+
 	private void _testUpdateControllerHandover(
 		String controllerBuildURL, String currentTopLevelBuildURL,
 		boolean expectedCancelled, PersistentResource.Status status) {
@@ -1862,7 +2086,15 @@ public class BaseBundlePersistentResourceTest
 		JSONObject dataJSONObject = _getDataJSONObject(
 			1, PersistentResource.Status.FAILED);
 
-		dataJSONObject.put("redispatch_history", redispatchHistoryJSONArray);
+		dataJSONObject.put(
+			"producer_build_report",
+			new JSONObject(
+			).put(
+				"buildURL", _getBuildURL()
+			)
+		).put(
+			"redispatch_history", redispatchHistoryJSONArray
+		);
 
 		BaseBundlePersistentResource baseBundlePersistentResource =
 			_getFollowerBaseBundlePersistentResource(dataJSONObject);
@@ -1927,6 +2159,8 @@ public class BaseBundlePersistentResourceTest
 		baseBundlePersistentResource.populateDataJSONObject(
 			populatedDataJSONObject);
 
+		Assert.assertFalse(
+			populatedDataJSONObject.has("producer_build_report"));
 		Assert.assertEquals(
 			2, populatedDataJSONObject.getInt("redispatch_attempts"));
 

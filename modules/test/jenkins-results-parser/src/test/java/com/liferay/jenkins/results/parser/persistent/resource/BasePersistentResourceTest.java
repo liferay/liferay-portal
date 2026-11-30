@@ -413,6 +413,11 @@ public class BasePersistentResourceTest
 		Mockito.doCallRealMethod(
 		).when(
 			basePersistentResource
+		).getDataS3ObjectPath();
+
+		Mockito.doCallRealMethod(
+		).when(
+			basePersistentResource
 		).isTouched();
 
 		Mockito.doCallRealMethod(
