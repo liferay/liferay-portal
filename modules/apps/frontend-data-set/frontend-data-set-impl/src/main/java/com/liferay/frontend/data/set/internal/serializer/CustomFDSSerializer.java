@@ -19,6 +19,7 @@ import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
 import com.liferay.frontend.data.set.model.FDSSortItem;
 import com.liferay.frontend.data.set.model.FDSSortItemBuilder;
 import com.liferay.frontend.data.set.serializer.FDSSerializer;
+import com.liferay.frontend.data.set.url.FDSAPIURLResolverRegistry;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.list.type.model.ListTypeDefinition;
@@ -89,8 +90,7 @@ import org.osgi.service.component.annotations.Reference;
 	property = "frontend.data.set.serializer.type=" + FDSSerializer.TYPE_CUSTOM,
 	service = FDSSerializer.class
 )
-public class CustomFDSSerializer
-	extends BaseFDSSerializer implements FDSSerializer {
+public class CustomFDSSerializer implements FDSSerializer {
 
 	@Override
 	public boolean isAvailable(
@@ -120,8 +120,8 @@ public class CustomFDSSerializer
 		Map<String, Object> properties = getDataSetObjectEntryProperties(
 			fdsName, httpServletRequest);
 
-		FDSAPIURLBuilder fdsAPIURLBuilder = createFDSAPIURLBuilder(
-			httpServletRequest,
+		FDSAPIURLBuilder fdsAPIURLBuilder = new FDSAPIURLBuilder(
+			_fdsAPIURLResolverRegistry, httpServletRequest,
 			String.valueOf(properties.get("restApplication")),
 			String.valueOf(properties.get("restEndpoint")),
 			String.valueOf(properties.get("restSchema"))
@@ -210,8 +210,8 @@ public class CustomFDSSerializer
 			}
 		}
 
-		return createFDSAPIURLBuilder(
-			httpServletRequest,
+		return new FDSAPIURLBuilder(
+			_fdsAPIURLResolverRegistry, httpServletRequest,
 			String.valueOf(properties.get("restApplication")),
 			String.valueOf(properties.get("restEndpoint")),
 			String.valueOf(properties.get("restSchema"))
@@ -1683,6 +1683,9 @@ public class CustomFDSSerializer
 
 	private static final List<String> _defaultVisualizationModeNames =
 		Arrays.asList("cards", "list", "table");
+
+	@Reference
+	private FDSAPIURLResolverRegistry _fdsAPIURLResolverRegistry;
 
 	@Reference
 	private JSONFactory _jsonFactory;

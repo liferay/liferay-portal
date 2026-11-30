@@ -1954,12 +1954,6 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 
 	private void _mockSerializeAPIURL(String fdsName, String[] fieldNames) {
 		Mockito.when(
-			_customFDSSerializer.createFDSAPIURLBuilder(
-				httpServletRequest, REST_APPLICATION, REST_ENDPOINT,
-				REST_SCHEMA)
-		).thenCallRealMethod();
-
-		Mockito.when(
 			_customFDSSerializer.getDataSetObjectEntryProperties(
 				fdsName, httpServletRequest)
 		).thenReturn(
@@ -2006,12 +2000,6 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 
 	private void _mockSerializeAdditionalAPIURLParameters(
 		String fdsName, String additionalAPIURLParameters) {
-
-		Mockito.when(
-			_customFDSSerializer.createFDSAPIURLBuilder(
-				httpServletRequest, REST_APPLICATION, REST_ENDPOINT,
-				REST_SCHEMA)
-		).thenCallRealMethod();
 
 		Mockito.when(
 			_customFDSSerializer.getDataSetObjectEntryProperties(
@@ -2571,8 +2559,9 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 
 		_resetFDSSerializer();
 
-		_customFDSSerializer.fdsAPIURLResolverRegistry =
-			fdsAPIURLResolverRegistry;
+		ReflectionTestUtil.setFieldValue(
+			_customFDSSerializer, "_fdsAPIURLResolverRegistry",
+			fdsAPIURLResolverRegistry);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
