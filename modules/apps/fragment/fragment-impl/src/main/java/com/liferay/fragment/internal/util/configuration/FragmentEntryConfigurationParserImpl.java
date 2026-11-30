@@ -495,10 +495,10 @@ public class FragmentEntryConfigurationParserImpl
 		}
 
 		if (StringUtil.equalsIgnoreCase(
-				fragmentConfigurationField.getType(), "select") &&
-			!_isValidSelectValue(fragmentConfigurationField, parsedValue)) {
+				fragmentConfigurationField.getType(), "select")) {
 
-			parsedValue = fragmentConfigurationField.getDefaultValue();
+			parsedValue = _getSelectValue(
+				fragmentConfigurationField, locale, parsedValue);
 		}
 
 		if (StringUtil.equalsIgnoreCase(
@@ -896,6 +896,38 @@ public class FragmentEntryConfigurationParserImpl
 			fragmentEntryMenuDisplayConfiguration.getRootItemLevel(),
 			fragmentEntryMenuDisplayConfiguration.getRootItemType(),
 			fragmentEntryMenuDisplayConfiguration.getSiteNavigationMenuId());
+	}
+
+	private String _getSelectValue(
+		FragmentConfigurationField fragmentConfigurationField, Locale locale,
+		String value) {
+
+		if (fragmentConfigurationField.isLocalizable() && (locale == null) &&
+			JSONUtil.isJSONObject(value)) {
+
+			JSONObject valueJSONObject = _jsonFactory.safeCreateJSONObject(
+				value);
+
+			for (String languageId : valueJSONObject.keySet()) {
+				if (_isValidSelectValue(
+						fragmentConfigurationField,
+						valueJSONObject.getString(languageId))) {
+
+					continue;
+				}
+
+				valueJSONObject.put(
+					languageId, fragmentConfigurationField.getDefaultValue());
+			}
+
+			return valueJSONObject.toString();
+		}
+
+		if (_isValidSelectValue(fragmentConfigurationField, value)) {
+			return value;
+		}
+
+		return fragmentConfigurationField.getDefaultValue();
 	}
 
 	private Object _getURLValue(String value) {
