@@ -282,7 +282,7 @@ test(
 
 test(
 	'Can associate existing user using the widget',
-	{tag: ['@LPD-31011']},
+	{tag: ['@LPD-31011', '@LPD-118181']},
 	async ({
 		apiHelpers,
 		organizationManagementPage,
@@ -293,7 +293,7 @@ test(
 
 		const organization =
 			await apiHelpers.headlessAdminUser.postOrganization({
-				name: `Org${getRandomInt()}`,
+				name: `<b>${getRandomInt()}</b>`,
 			});
 
 		await usersAndOrganizationsPage.goToOrganizationChart();
@@ -399,7 +399,7 @@ test(
 
 test(
 	'Can associate existing account using the widget',
-	{tag: ['@LPD-31052']},
+	{tag: ['@LPD-31052', '@LPD-118181']},
 	async ({
 		apiHelpers,
 		organizationManagementPage,
@@ -412,7 +412,7 @@ test(
 
 		const organization =
 			await apiHelpers.headlessAdminUser.postOrganization({
-				name: `Org${getRandomInt()}`,
+				name: `<b>${getRandomInt()}</b>`,
 			});
 
 		await usersAndOrganizationsPage.goToOrganizationChart();
@@ -506,7 +506,7 @@ test(
 
 test(
 	'Can add new organization using the widget',
-	{tag: ['@LPD-31403']},
+	{tag: ['@LPD-31403', '@LPD-118181']},
 	async ({
 		apiHelpers,
 		organizationManagementPage,
@@ -515,7 +515,7 @@ test(
 	}) => {
 		const organization1 =
 			await apiHelpers.headlessAdminUser.postOrganization({
-				name: `Org${getRandomInt()}`,
+				name: `<b>${getRandomInt()}</b>`,
 			});
 
 		await usersAndOrganizationsPage.goToOrganizationChart();
