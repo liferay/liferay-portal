@@ -1182,6 +1182,8 @@ public class DataDefinitionResourceTest
 		assertEqualsIgnoringOrder(
 			Arrays.asList(dataDefinition),
 			(List<DataDefinition>)page.getItems());
+
+		dataDefinitionResource.deleteDataDefinition(dataDefinition.getId());
 	}
 
 	private void _testGetSiteDataDefinitionByContentTypeContentTypePageWithoutViewPermission()
