@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
@@ -65,6 +66,7 @@ import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
+import org.junit.function.ThrowingRunnable;
 import org.junit.runner.RunWith;
 
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -85,6 +87,35 @@ public class LayoutPermissionTest {
 	@Before
 	public void setUp() throws Exception {
 		_group = GroupTestUtil.addGroup();
+	}
+
+	@Test
+	@TestInfo("LPD-107137")
+	public void testCheck() throws Exception {
+		Layout layout = _addTypeContentLayout(true);
+
+		_removeGuestViewPermission(layout);
+
+		PermissionChecker permissionChecker = _getGuestPermissionChecker();
+
+		_assertMustHavePermission(
+			layout,
+			() -> _layoutPermission.check(
+				permissionChecker, layout, false, ActionKeys.VIEW));
+		_assertMustHavePermission(
+			layout,
+			() -> _layoutPermission.check(
+				permissionChecker, layout, ActionKeys.VIEW));
+		_assertMustHavePermission(
+			layout,
+			() -> _layoutPermission.check(
+				permissionChecker, layout.getGroupId(),
+				layout.isPrivateLayout(), layout.getLayoutId(),
+				ActionKeys.VIEW));
+		_assertMustHavePermission(
+			layout,
+			() -> _layoutPermission.check(
+				permissionChecker, layout.getPlid(), ActionKeys.VIEW));
 	}
 
 	@Test
@@ -650,6 +681,18 @@ public class LayoutPermissionTest {
 		}
 
 		return layout;
+	}
+
+	private void _assertMustHavePermission(
+		Layout layout, ThrowingRunnable throwingRunnable) {
+
+		PrincipalException.MustHavePermission mustHavePermission =
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class, throwingRunnable);
+
+		Assert.assertEquals(layout.getPlid(), mustHavePermission.resourceId);
+		Assert.assertEquals(
+			Layout.class.getName(), mustHavePermission.resourceName);
 	}
 
 	private PermissionChecker _getGuestPermissionChecker() throws Exception {
