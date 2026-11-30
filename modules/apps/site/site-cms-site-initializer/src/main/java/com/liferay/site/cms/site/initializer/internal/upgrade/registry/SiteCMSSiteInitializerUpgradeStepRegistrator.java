@@ -19,6 +19,7 @@ import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectFolderLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.petra.sql.dsl.expression.Predicate;
+import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -34,6 +35,7 @@ import com.liferay.site.cms.site.initializer.internal.upgrade.v1_0_0.CMSObjectRe
 import com.liferay.site.cms.site.initializer.internal.upgrade.v2_0_0.CMSBulkActionTaskTaskResultUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_1.CMSObjectFolderPermissionsUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_10.CMSObjectEntrySubscriptionUpgradeProcess;
+import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_11.CMSObjectEntrySubscribePermissionUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_2.CMSAdministratorRoleUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_3.CMSFileTypeDisplayPageUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_4.CMSFileTypeFriendlyURLUpgradeProcess;
@@ -152,6 +154,13 @@ public class SiteCMSSiteInitializerUpgradeStepRegistrator
 			new CMSObjectEntrySubscriptionUpgradeProcess(
 				_companyLocalService, _objectActionLocalService,
 				_objectDefinitionLocalService, _objectFolderLocalService));
+
+		registry.register(
+			"3.0.10", "3.0.11",
+			new CMSObjectEntrySubscribePermissionUpgradeProcess(
+				_companyLocalService, _jsonFactory,
+				_objectDefinitionLocalService, _objectEntryLocalService,
+				_objectFolderLocalService, _resourceActionLocalService));
 	}
 
 	@Reference
@@ -173,6 +182,9 @@ public class SiteCMSSiteInitializerUpgradeStepRegistrator
 
 	@Reference
 	private GroupLocalService _groupLocalService;
+
+	@Reference
+	private JSONFactory _jsonFactory;
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;
