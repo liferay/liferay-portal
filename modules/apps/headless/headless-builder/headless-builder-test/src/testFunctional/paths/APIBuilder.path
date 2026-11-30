@@ -76,11 +76,6 @@
 	<td></td>
 </tr>
 <tr>
-	<td>DND_TD_WITH_TEXT</td>
-	<td>//td[@class='cell-${cell_name}' and contains(.,'${key_text}')]</td>
-	<td></td>
-</tr>
-<tr>
 	<td>DND_TH_WITH_TEXT</td>
 	<td>//th[contains(.,'${value}')]</td>
 	<td></td>
@@ -208,11 +203,6 @@
 <tr>
 	<td>URL_LABEL</td>
 	<td>//p[@id='hostTextPreview']</td>
-	<td></td>
-</tr>
-<tr>
-	<td>URL_PROMPT_MESSAGE_IN_CREATE_APPLICATION_DIALOG</td>
-	<td>//span[contains(text(),'The URL can be modified.')]</td>
 	<td></td>
 </tr>
 <tr>

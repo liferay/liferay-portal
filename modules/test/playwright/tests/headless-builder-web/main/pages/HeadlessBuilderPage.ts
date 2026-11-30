@@ -11,6 +11,7 @@ export class HeadlessBuilderPage {
 	readonly addNewApplicationButton: Locator;
 	readonly globalMenuPage: GlobalMenuPage;
 	readonly createApplicationButton: Locator;
+	readonly newApplicationDescriptionBox: Locator;
 	readonly newApplicationTitleBox: Locator;
 	readonly newApplicationURLBox: Locator;
 	readonly page: Page;
@@ -23,6 +24,9 @@ export class HeadlessBuilderPage {
 		this.createApplicationButton = page.getByRole('button', {
 			name: 'Create',
 		});
+		this.newApplicationDescriptionBox = page.getByPlaceholder(
+			'Add a short description that describes this API.'
+		);
 		this.newApplicationTitleBox = page.getByPlaceholder('Enter title.');
 		this.newApplicationURLBox = page.locator('#modalURLField');
 		this.page = page;
@@ -31,24 +35,15 @@ export class HeadlessBuilderPage {
 	async createApplication(title: string) {
 		await this.addNewApplicationButton.click();
 		await this.newApplicationTitleBox.fill(title);
+		await this.submitNewApplication();
+	}
 
-		const [applicationResponse] = await Promise.all([
-			this.page.waitForResponse(
-				(response) =>
-					response.request().method() === 'POST' &&
-					response.url().includes('/o/headless-builder/applications')
-			),
-			this.createApplicationButton.click(),
-		]);
-
-		expect(applicationResponse.ok()).toBe(true);
+	getApplicationRow(title: string) {
+		return this.page.locator('.fds tbody tr', {hasText: title});
 	}
 
 	async openApplicationActions(title: string) {
-		await this.page
-			.locator('.fds tbody tr', {hasText: title})
-			.getByRole('button')
-			.click();
+		await this.getApplicationRow(title).getByRole('button').click();
 	}
 
 	async openApplicationAndEdit(title: string) {
@@ -73,5 +68,18 @@ export class HeadlessBuilderPage {
 
 	async goToEditApplication(name: string) {
 		await this.page.getByRole('link', {name}).click();
+	}
+
+	async submitNewApplication() {
+		const [applicationResponse] = await Promise.all([
+			this.page.waitForResponse(
+				(response) =>
+					response.request().method() === 'POST' &&
+					response.url().includes('/o/headless-builder/applications')
+			),
+			this.createApplicationButton.click(),
+		]);
+
+		expect(applicationResponse.ok()).toBe(true);
 	}
 }

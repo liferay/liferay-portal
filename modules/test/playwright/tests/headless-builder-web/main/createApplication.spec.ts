@@ -18,7 +18,7 @@ const test = mergeTests(
 
 test(
 	'cannot create an API application with an existing base URL or title',
-	{tag: '@LPD-106934'},
+	{tag: ['@LPD-106934', '@LPD-109945']},
 	async ({apiHelpers, headlessBuilderPage, page}) => {
 		const application = await apiHelpers.objectEntry.postObjectEntry(
 			{
@@ -33,6 +33,58 @@ test(
 
 		await headlessBuilderPage.goto();
 		await headlessBuilderPage.addNewApplicationButton.click();
+
+		// Check the default values
+
+		await expect(headlessBuilderPage.newApplicationTitleBox).toBeVisible();
+		await expect(headlessBuilderPage.newApplicationURLBox).toHaveAttribute(
+			'placeholder',
+			'Automated URL'
+		);
+		await expect(
+			headlessBuilderPage.newApplicationDescriptionBox
+		).toBeVisible();
+		await expect(page.getByText('The URL can be modified.')).toBeVisible();
+		await expect(page.locator('#hostTextPreview')).toContainText(
+			new URL(page.url()).origin
+		);
+
+		// Check the required fields
+
+		await headlessBuilderPage.createApplicationButton.click();
+
+		await expect(
+			page.getByText('Please enter an API title to continue.')
+		).toBeVisible();
+		await expect(
+			page.getByText('Please enter a title so we can create an URL.')
+		).toBeVisible();
+
+		// Check the URL generated from the title
+
+		await headlessBuilderPage.newApplicationTitleBox.fill('M*y Title 123');
+
+		await expect(headlessBuilderPage.newApplicationURLBox).toHaveValue(
+			'my-title-123'
+		);
+
+		// Check that a custom URL is kept when the title changes
+
+		await headlessBuilderPage.newApplicationURLBox.fill('My url test');
+		await headlessBuilderPage.newApplicationTitleBox.fill(
+			'My second title'
+		);
+
+		await expect(headlessBuilderPage.newApplicationURLBox).toHaveValue(
+			'my-url-test'
+		);
+
+		// Check the URL validation
+
+		await headlessBuilderPage.newApplicationURLBox.fill('');
+		await headlessBuilderPage.createApplicationButton.click();
+
+		await expect(page.getByText('Please enter a valid URL.')).toBeVisible();
 
 		await headlessBuilderPage.newApplicationTitleBox.fill(
 			getRandomString()
@@ -81,5 +133,38 @@ test(
 			);
 
 		expect(applicationsWithTitle.totalCount).toBe(1);
+
+		// Create an API application with valid values
+
+		const baseURL = `test-${getRandomString()}`;
+		const description = getRandomString();
+		const title = getRandomString();
+
+		await headlessBuilderPage.newApplicationTitleBox.fill(title);
+		await headlessBuilderPage.newApplicationURLBox.fill(baseURL);
+		await headlessBuilderPage.newApplicationDescriptionBox.fill(
+			description
+		);
+		await headlessBuilderPage.submitNewApplication();
+
+		const {
+			items: [createdApplication],
+		} = await apiHelpers.objectEntry.getObjectDefinitionObjectEntries(
+			'headless-builder/applications',
+			new URLSearchParams({filter: `title eq '${title}'`})
+		);
+
+		apiHelpers.data.push({
+			id: createdApplication.id,
+			type: 'apiApplication',
+		});
+
+		await headlessBuilderPage.goto();
+
+		const applicationRow = headlessBuilderPage.getApplicationRow(title);
+
+		await expect(applicationRow).toContainText(`/${baseURL}/`);
+		await expect(applicationRow).toContainText(description);
+		await expect(applicationRow).toContainText('Unpublished');
 	}
 );
