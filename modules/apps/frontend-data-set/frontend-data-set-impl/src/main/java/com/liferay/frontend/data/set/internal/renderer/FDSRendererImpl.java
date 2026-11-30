@@ -5,17 +5,24 @@
 
 package com.liferay.frontend.data.set.internal.renderer;
 
+import com.liferay.client.extension.type.manager.CETManager;
 import com.liferay.frontend.data.set.SystemFDSEntryRegistry;
 import com.liferay.frontend.data.set.constants.FDSAdminPortletKeys;
+import com.liferay.frontend.data.set.internal.serializer.CustomFDSSerializer;
 import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
 import com.liferay.frontend.data.set.model.FDSSortItem;
 import com.liferay.frontend.data.set.renderer.FDSRenderer;
 import com.liferay.frontend.data.set.serializer.FDSSerializer;
+import com.liferay.frontend.data.set.url.FDSAPIURLResolverRegistry;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.CreationMenu;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.list.type.service.ListTypeDefinitionLocalService;
+import com.liferay.list.type.service.ListTypeEntryLocalService;
+import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
+import com.liferay.object.service.ObjectDefinitionLocalService;
+import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONArray;
+import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -41,7 +48,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -388,25 +394,23 @@ public class FDSRendererImpl implements FDSRenderer {
 	}
 
 	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_bundleContext = bundleContext;
-
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, FDSSerializer.class,
-			"frontend.data.set.serializer.type");
+	protected void activate() {
+		_customFDSSerializer = new CustomFDSSerializer(
+			_cetManager, _fdsAPIURLResolverRegistry, _jsonFactory,
+			_listTypeDefinitionLocalService, _listTypeEntryLocalService,
+			_objectDefinitionLocalService, _objectEntryManagerRegistry,
+			_objectRelationshipLocalService, _fdsSerializer);
 	}
 
 	private FDSSerializer _getFDSSerializer(
 		String fdsName, HttpServletRequest httpServletRequest) {
 
-		for (String type : FDSSerializer.FDS_TYPES) {
-			FDSSerializer fdsSerializer = _serviceTrackerMap.getService(type);
+		if (_customFDSSerializer.isAvailable(fdsName, httpServletRequest)) {
+			return _customFDSSerializer;
+		}
 
-			if ((fdsSerializer != null) &&
-				fdsSerializer.isAvailable(fdsName, httpServletRequest)) {
-
-				return fdsSerializer;
-			}
+		if (_fdsSerializer.isAvailable(fdsName, httpServletRequest)) {
+			return _fdsSerializer;
 		}
 
 		return null;
@@ -415,8 +419,7 @@ public class FDSRendererImpl implements FDSRenderer {
 	private boolean _hasConfiguration(
 		String fdsName, FDSSerializer fdsSerializer) {
 
-		if ((fdsSerializer == _serviceTrackerMap.getService(
-				FDSSerializer.TYPE_CUSTOM)) ||
+		if ((fdsSerializer == _customFDSSerializer) ||
 			(_systemFDSEntryRegistry.getSystemFDSEntry(fdsName) != null)) {
 
 			return true;
@@ -428,15 +431,40 @@ public class FDSRendererImpl implements FDSRenderer {
 	private static final Log _log = LogFactoryUtil.getLog(
 		FDSRendererImpl.class);
 
-	private BundleContext _bundleContext;
+	@Reference
+	private CETManager _cetManager;
+
+	private CustomFDSSerializer _customFDSSerializer;
+
+	@Reference
+	private FDSAPIURLResolverRegistry _fdsAPIURLResolverRegistry;
+
+	@Reference
+	private FDSSerializer _fdsSerializer;
+
+	@Reference
+	private JSONFactory _jsonFactory;
+
+	@Reference
+	private ListTypeDefinitionLocalService _listTypeDefinitionLocalService;
+
+	@Reference
+	private ListTypeEntryLocalService _listTypeEntryLocalService;
+
+	@Reference
+	private ObjectDefinitionLocalService _objectDefinitionLocalService;
+
+	@Reference
+	private ObjectEntryManagerRegistry _objectEntryManagerRegistry;
+
+	@Reference
+	private ObjectRelationshipLocalService _objectRelationshipLocalService;
 
 	@Reference
 	private Portal _portal;
 
 	@Reference
 	private ReactRenderer _reactRenderer;
-
-	private ServiceTrackerMap<String, FDSSerializer> _serviceTrackerMap;
 
 	@Reference
 	private SystemFDSEntryRegistry _systemFDSEntryRegistry;

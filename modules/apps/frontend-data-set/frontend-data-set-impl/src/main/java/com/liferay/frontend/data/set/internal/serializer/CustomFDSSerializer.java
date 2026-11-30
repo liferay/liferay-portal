@@ -80,17 +80,32 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Predicate;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Daniel Sanz
  */
-@Component(
-	property = "frontend.data.set.serializer.type=" + FDSSerializer.TYPE_CUSTOM,
-	service = FDSSerializer.class
-)
 public class CustomFDSSerializer implements FDSSerializer {
+
+	public CustomFDSSerializer(
+		CETManager cetManager,
+		FDSAPIURLResolverRegistry fdsAPIURLResolverRegistry,
+		JSONFactory jsonFactory,
+		ListTypeDefinitionLocalService listTypeDefinitionLocalService,
+		ListTypeEntryLocalService listTypeEntryLocalService,
+		ObjectDefinitionLocalService objectDefinitionLocalService,
+		ObjectEntryManagerRegistry objectEntryManagerRegistry,
+		ObjectRelationshipLocalService objectRelationshipLocalService,
+		FDSSerializer systemFDSSerializer) {
+
+		_cetManager = cetManager;
+		_fdsAPIURLResolverRegistry = fdsAPIURLResolverRegistry;
+		_jsonFactory = jsonFactory;
+		_listTypeDefinitionLocalService = listTypeDefinitionLocalService;
+		_listTypeEntryLocalService = listTypeEntryLocalService;
+		_objectDefinitionLocalService = objectDefinitionLocalService;
+		_objectEntryManagerRegistry = objectEntryManagerRegistry;
+		_objectRelationshipLocalService = objectRelationshipLocalService;
+		_systemFDSSerializer = systemFDSSerializer;
+	}
 
 	@Override
 	public boolean isAvailable(
@@ -814,7 +829,7 @@ public class CustomFDSSerializer implements FDSSerializer {
 							properties.get("renderer"));
 
 						FDSCellRendererCET fdsCellRendererCET =
-							(FDSCellRendererCET)cetManager.getCET(
+							(FDSCellRendererCET)_cetManager.getCET(
 								PortalUtil.getCompanyId(httpServletRequest),
 								externalReferenceCode);
 
@@ -926,9 +941,6 @@ public class CustomFDSSerializer implements FDSSerializer {
 
 		return objectEntries;
 	}
-
-	@Reference
-	protected CETManager cetManager;
 
 	private JSONObject _getDateOrDateTimeJSONObject(
 		boolean dateTime, Object object) {
@@ -1288,7 +1300,7 @@ public class CustomFDSSerializer implements FDSSerializer {
 		String externalReferenceCode = visualizationModeJSONObject.getString(
 			"name");
 
-		CET cet = cetManager.getCET(
+		CET cet = _cetManager.getCET(
 			PortalUtil.getCompanyId(httpServletRequest), externalReferenceCode);
 
 		if (!(cet instanceof FDSVisualizationModeCET)) {
@@ -1391,7 +1403,7 @@ public class CustomFDSSerializer implements FDSSerializer {
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		FDSFilterCET fdsFilterCET = (FDSFilterCET)cetManager.getCET(
+		FDSFilterCET fdsFilterCET = (FDSFilterCET)_cetManager.getCET(
 			themeDisplay.getCompanyId(), clientExtensionEntryERC);
 
 		if (fdsFilterCET == null) {
@@ -1684,31 +1696,17 @@ public class CustomFDSSerializer implements FDSSerializer {
 	private static final List<String> _defaultVisualizationModeNames =
 		Arrays.asList("cards", "list", "table");
 
-	@Reference
-	private FDSAPIURLResolverRegistry _fdsAPIURLResolverRegistry;
-
-	@Reference
-	private JSONFactory _jsonFactory;
-
-	@Reference
-	private ListTypeDefinitionLocalService _listTypeDefinitionLocalService;
-
-	@Reference
-	private ListTypeEntryLocalService _listTypeEntryLocalService;
-
-	@Reference
-	private ObjectDefinitionLocalService _objectDefinitionLocalService;
-
-	@Reference
-	private ObjectEntryManagerRegistry _objectEntryManagerRegistry;
-
-	@Reference
-	private ObjectRelationshipLocalService _objectRelationshipLocalService;
-
-	@Reference(
-		target = "(frontend.data.set.serializer.type=" + FDSSerializer.TYPE_SYSTEM + ")"
-	)
-	private FDSSerializer _systemFDSSerializer;
+	private final CETManager _cetManager;
+	private final FDSAPIURLResolverRegistry _fdsAPIURLResolverRegistry;
+	private final JSONFactory _jsonFactory;
+	private final ListTypeDefinitionLocalService
+		_listTypeDefinitionLocalService;
+	private final ListTypeEntryLocalService _listTypeEntryLocalService;
+	private final ObjectDefinitionLocalService _objectDefinitionLocalService;
+	private final ObjectEntryManagerRegistry _objectEntryManagerRegistry;
+	private final ObjectRelationshipLocalService
+		_objectRelationshipLocalService;
+	private final FDSSerializer _systemFDSSerializer;
 
 	private static class ObjectEntryComparator
 		implements Comparator<ObjectEntry> {
