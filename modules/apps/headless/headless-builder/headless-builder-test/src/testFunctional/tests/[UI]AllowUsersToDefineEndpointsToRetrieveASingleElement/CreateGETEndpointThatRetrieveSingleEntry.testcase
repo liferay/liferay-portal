@@ -37,30 +37,6 @@ definition {
 	}
 
 	@priority = 4
-	test CanCreateEndpointWithAddedCurlyBraces {
-		task ("When I create site scoped singleElement endpoint with test as parameter in Add API Endpoint") {
-			APIBuilderUI.createAPIEndpoint(
-				method = "GET",
-				parameter = '''{test}''',
-				path = "gettest",
-				retrieveType = "Single Element",
-				scope = "Site");
-		}
-
-		task ("Then the endpoint with {test} parameter in path is created successfully") {
-			Alert.viewSuccessMessage();
-
-			APIBuilderUI.switchToRelatedEntryInEditApplication(
-				entity = "Endpoints",
-				title = "My-app");
-
-			AssertElementPresent(
-				key_name = '''{test}''',
-				locator1 = "ObjectAdmin#TABLE_LIST_TITLE");
-		}
-	}
-
-	@priority = 4
 	test CannotCreateSingleElementEndpointWithoutPathParameter {
 		task ("When I create an endpoint with Single Element, Company Scope and Path") {
 			APIBuilderUI.createAPIEndpoint(
@@ -100,40 +76,6 @@ definition {
 			AssertElementNotPresent(
 				key_placeHolder = "Enter Parameter",
 				locator1 = "TextInput#ANY_PLACEHOLDER");
-		}
-	}
-
-	@priority = 4
-	test CanSeeAvailableRetrieveTypes {
-		task ("When I select Get method") {
-			APIBuilderUI.configureAPIEndpoint(method = "GET");
-		}
-
-		task ("Then I can see Collection and Single Element are the available retrieve types") {
-			AssertElementPresent(
-				key_optionName = "Collection",
-				locator1 = "ObjectAdmin#LAYOUT_ADD_FIELD_OPTION");
-
-			AssertElementPresent(
-				key_optionName = "Single Element",
-				locator1 = "ObjectAdmin#LAYOUT_ADD_FIELD_OPTION");
-		}
-	}
-
-	@priority = 4
-	test CanSeeAvailableScopes {
-		task ("When I click 'Add API Endpoint' button") {
-			APIBuilderUI.configureAPIEndpoint();
-		}
-
-		task ("Then I can see Site and Company are the available scopes") {
-			AssertElementPresent(
-				key_optionName = "Company",
-				locator1 = "ObjectAdmin#LAYOUT_ADD_FIELD_OPTION");
-
-			AssertElementPresent(
-				key_optionName = "Site",
-				locator1 = "ObjectAdmin#LAYOUT_ADD_FIELD_OPTION");
 		}
 	}
 

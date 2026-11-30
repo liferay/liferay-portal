@@ -80,29 +80,6 @@ definition {
 		}
 	}
 
-	@priority = 3
-	test CanCreateEndpointInPublishedAPIApplication {
-		task ("When editing API Application") {
-			APIBuilderUI.switchToRelatedEntryInEditApplication(
-				entity = "Endpoints",
-				title = "My-app");
-
-			APIBuilderUI.createAPIEndpoint(
-				addByPlus = "true",
-				method = "GET",
-				path = "testendpoint2",
-				retrieveType = "Collection",
-				scope = "Company");
-		}
-
-		task ("Then API Endpoint can be created") {
-			AssertTextEquals(
-				key_fieldLabel = "Path",
-				locator1 = "TextInput#GENERIC_TEXT_INPUT",
-				value1 = "testendpoint2");
-		}
-	}
-
 	@priority = 4
 	test CanRelateEndpointWithSchema {
 		task ("And Given API Schema in API Application") {

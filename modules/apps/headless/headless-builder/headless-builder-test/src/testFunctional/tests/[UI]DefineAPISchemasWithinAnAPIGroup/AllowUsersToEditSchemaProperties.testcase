@@ -310,27 +310,6 @@ definition {
 	}
 
 	@priority = 5
-	test PropertiesSectionIsPresentForSchema {
-		task ("When in Schemas of APIApplication a 'University1' Schema based on University object created") {
-			APIBuilderUI.switchToRelatedEntryInEditApplication(
-				entity = "Schemas",
-				title = "My-app");
-
-			APIBuilderUI.createAPISchema(
-				addByPlus = "true",
-				confirmCreation = "true",
-				name = "University1",
-				objectDefinitionName = "University");
-		}
-
-		task ("Then Properties section appears in Schemas > University1") {
-			WaitForElementPresent(
-				locator1 = "Button#BUTTON_WITH_VALUE",
-				value = "Properties");
-		}
-	}
-
-	@priority = 5
 	test PropertiesSidebarIsPresentForSchema {
 		task ("When going to Properties section in Schemas > University") {
 			APIBuilderUI.goToEditRelatedEntryInEditApplication(

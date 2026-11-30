@@ -99,57 +99,59 @@ test('can associate and disassociate schema', async ({
 	await expect(responseBodySchemaContent).toEqual('Select a Schema');
 });
 
-test('can see available path parameter properties of a singleElement endpoint', async ({
-	apiHelpers,
-	applicationPage,
-	headlessBuilderPage,
-	page,
-}) => {
-	const objectDefinition =
-		(await apiHelpers.objectAdmin.postRandomObjectDefinition({
-			objectFolderExternalReferenceCode: 'default',
-			status: {code: 0},
-		})) as ObjectDefinition;
+test(
+	'can see available path parameter properties of a singleElement endpoint',
+	{tag: '@LPD-109945'},
+	async ({apiHelpers, applicationPage, headlessBuilderPage, page}) => {
+		const objectDefinition =
+			(await apiHelpers.objectAdmin.postRandomObjectDefinition({
+				objectFolderExternalReferenceCode: 'default',
+				status: {code: 0},
+			})) as ObjectDefinition;
 
-	apiHelpers.data.push({id: objectDefinition.id, type: 'objectDefinition'});
+		apiHelpers.data.push({
+			id: objectDefinition.id,
+			type: 'objectDefinition',
+		});
 
-	await headlessBuilderPage.goto();
+		await headlessBuilderPage.goto();
 
-	const apiApplicationTitle = getRandomString();
+		const apiApplicationTitle = getRandomString();
 
-	await headlessBuilderPage.createApplication(apiApplicationTitle);
+		await headlessBuilderPage.createApplication(apiApplicationTitle);
 
-	const {
-		items: [apiApplication],
-	} = await apiHelpers.objectEntry.getObjectDefinitionObjectEntries(
-		'headless-builder/applications',
-		new URLSearchParams({filter: `title eq '${apiApplicationTitle}'`})
-	);
+		const {
+			items: [apiApplication],
+		} = await apiHelpers.objectEntry.getObjectDefinitionObjectEntries(
+			'headless-builder/applications',
+			new URLSearchParams({filter: `title eq '${apiApplicationTitle}'`})
+		);
 
-	apiHelpers.data.push({id: apiApplication.id, type: 'apiApplication'});
+		apiHelpers.data.push({id: apiApplication.id, type: 'apiApplication'});
 
-	await applicationPage.goToSchemasTab();
-	await applicationPage.addSchemaButton.click();
-	await applicationPage.schemaNameTextBox.fill('API Application schema');
-	await applicationPage.setSchemaMainObjectDefinition('objectDefinition');
-	await applicationPage.createButton.click();
+		await applicationPage.goToSchemasTab();
+		await applicationPage.addSchemaButton.click();
+		await applicationPage.schemaNameTextBox.fill('API Application schema');
+		await applicationPage.setSchemaMainObjectDefinition('objectDefinition');
+		await applicationPage.createButton.click();
 
-	await applicationPage.createSingleElementEndpoint(
-		'Company',
-		'gettest',
-		'entryid'
-	);
-	await applicationPage.goToEndpointConfigurationTab();
-	await applicationPage.selectEndpointResponseSchema(
-		'API Application schema'
-	);
+		await applicationPage.createSingleElementEndpoint(
+			'Company',
+			'gettest',
+			'entryid'
+		);
+		await applicationPage.goToEndpointConfigurationTab();
+		await applicationPage.selectEndpointResponseSchema(
+			'API Application schema'
+		);
 
-	await page.getByRole('button', {name: 'Select an Option'}).click();
-	await expect(
-		page.getByRole('menuitem', {name: 'External Reference Code'})
-	).toBeVisible();
-	await expect(page.getByRole('menuitem', {name: 'ID'})).toBeVisible();
-});
+		await page.getByRole('button', {name: 'Select an Option'}).click();
+		await expect(
+			page.getByRole('menuitem', {name: 'External Reference Code'})
+		).toBeVisible();
+		await expect(page.getByRole('menuitem', {name: 'ID'})).toBeVisible();
+	}
+);
 
 test('can see path parameter property with map details', async ({
 	apiHelpers,
@@ -252,125 +254,129 @@ test('can see schema unique fields as path parameter properties', async ({
 	await expect(page.getByRole('menuitem', {name: 'Title'})).toBeVisible();
 });
 
-test('can list site scoped endpoint', async ({
-	apiHelpers,
-	applicationPage,
-	headlessBuilderPage,
-	page,
-}) => {
-	const objectDefinitionAPIClient =
-		await apiHelpers.buildRestClient(ObjectDefinitionAPI);
+test(
+	'can list site scoped endpoint',
+	{tag: '@LPD-109945'},
+	async ({apiHelpers, applicationPage, headlessBuilderPage, page}) => {
+		const objectDefinitionAPIClient =
+			await apiHelpers.buildRestClient(ObjectDefinitionAPI);
 
-	const {body: studentSiteDefinition} =
-		await objectDefinitionAPIClient.postObjectDefinition({
-			active: true,
-			externalReferenceCode: 'site-student-definition',
-			label: {
-				en_US: 'Student',
-			},
-			name: 'Student',
-			objectFields: [
-				{
-					DBType: 'String',
-					businessType: 'Text',
-					externalReferenceCode: 'student-name-field',
-					indexed: true,
-					indexedAsKeyword: false,
-					indexedLanguageId: 'en_US',
-					label: {
-						en_US: 'Student name',
-					},
-					listTypeDefinitionId: 0,
-					name: 'studentName',
-					required: true,
-					state: false,
-					system: false,
-					type: 'String',
+		const {body: studentSiteDefinition} =
+			await objectDefinitionAPIClient.postObjectDefinition({
+				active: true,
+				externalReferenceCode: 'site-student-definition',
+				label: {
+					en_US: 'Student',
 				},
-			],
-			pluralLabel: {
-				en_US: 'Students',
+				name: 'Student',
+				objectFields: [
+					{
+						DBType: 'String',
+						businessType: 'Text',
+						externalReferenceCode: 'student-name-field',
+						indexed: true,
+						indexedAsKeyword: false,
+						indexedLanguageId: 'en_US',
+						label: {
+							en_US: 'Student name',
+						},
+						listTypeDefinitionId: 0,
+						name: 'studentName',
+						required: true,
+						state: false,
+						system: false,
+						type: 'String',
+					},
+				],
+				pluralLabel: {
+					en_US: 'Students',
+				},
+				portlet: true,
+				restContextPath: '/o/c/students',
+				scope: 'site',
+				status: {
+					code: 0,
+				},
+			});
+
+		const studentApplication = await apiHelpers.objectEntry.postObjectEntry(
+			{
+				apiApplicationToAPISchemas: [
+					{
+						apiSchemaToAPIProperties: [
+							{
+								description: 'Name of the student',
+								externalReferenceCode: 'student-name-property',
+								name: 'studentName',
+								objectFieldERC: 'student-name-field',
+							},
+						],
+						description: 'Test site-schema',
+						externalReferenceCode: 'testSchema',
+						mainObjectDefinitionERC: 'site-student-definition',
+						name: 'testSchema',
+					},
+				],
+				applicationStatus: 'unpublished',
+				baseURL: 'my-app',
+				description: 'Retrive the data from the different students.',
+				externalReferenceCode: 'my-application',
+				title: 'My-app',
 			},
-			portlet: true,
-			restContextPath: '/o/c/students',
-			scope: 'site',
-			status: {
-				code: 0,
-			},
+			'headless-builder/applications'
+		);
+
+		apiHelpers.data.push({
+			id: studentSiteDefinition.id,
+			type: 'objectDefinition',
 		});
 
-	const studentApplication = await apiHelpers.objectEntry.postObjectEntry(
-		{
-			apiApplicationToAPISchemas: [
-				{
-					apiSchemaToAPIProperties: [
-						{
-							description: 'Name of the student',
-							externalReferenceCode: 'student-name-property',
-							name: 'studentName',
-							objectFieldERC: 'student-name-field',
-						},
-					],
-					description: 'Test site-schema',
-					externalReferenceCode: 'testSchema',
-					mainObjectDefinitionERC: 'site-student-definition',
-					name: 'testSchema',
-				},
-			],
-			applicationStatus: 'unpublished',
-			baseURL: 'my-app',
-			description: 'Retrive the data from the different students.',
-			externalReferenceCode: 'my-application',
-			title: 'My-app',
-		},
-		'headless-builder/applications'
-	);
+		apiHelpers.data.push({
+			id: studentApplication.id,
+			type: 'apiApplication',
+		});
 
-	apiHelpers.data.push({
-		id: studentSiteDefinition.id,
-		type: 'objectDefinition',
-	});
+		await headlessBuilderPage.goto();
+		await headlessBuilderPage.goToEditApplication(studentApplication.title);
+		await applicationPage.createSingleElementEndpoint(
+			'Site',
+			'gettest',
+			'{entryerc}'
+		);
 
-	apiHelpers.data.push({id: studentApplication.id, type: 'apiApplication'});
+		await expect(page.getByLabel('Scope Site is selected.')).toBeVisible();
 
-	await headlessBuilderPage.goto();
-	await headlessBuilderPage.goToEditApplication(studentApplication.title);
-	await applicationPage.createSingleElementEndpoint(
-		'Site',
-		'gettest',
-		'entryerc'
-	);
+		await applicationPage.goToEndpointConfigurationTab();
+		await page.getByLabel('Response Body Schema').click();
+		await page
+			.getByRole('menuitem', {
+				name: studentApplication.apiApplicationToAPISchemas[0].name,
+			})
+			.click();
+		await page.getByRole('button', {name: 'Select an Option'}).click();
+		await page
+			.getByRole('menuitem', {name: 'External Reference Code'})
+			.click();
+		await applicationPage.publishButton.click();
 
-	await applicationPage.goToEndpointConfigurationTab();
-	await page.getByLabel('Response Body Schema').click();
-	await page
-		.getByRole('menuitem', {
-			name: studentApplication.apiApplicationToAPISchemas[0].name,
-		})
-		.click();
-	await page.getByRole('button', {name: 'Select an Option'}).click();
-	await page.getByRole('menuitem', {name: 'External Reference Code'}).click();
-	await applicationPage.publishButton.click();
+		await headlessBuilderPage.goto();
+		await headlessBuilderPage.goToEditApplication(studentApplication.title);
+		await applicationPage.goToEndpointsTab();
+		await applicationPage.goToEditEndpoint('/gettest/{entryerc}/');
 
-	await headlessBuilderPage.goto();
-	await headlessBuilderPage.goToEditApplication(studentApplication.title);
-	await applicationPage.goToEndpointsTab();
-	await applicationPage.goToEditEndpoint('/gettest/{entryerc}/');
-});
+		await expect(
+			page.locator('.api-builder-navigation-breadcrumb')
+		).toContainText('GET /gettest/{entryerc}');
+	}
+);
 
 test(
 	'can create an endpoint with a valid path',
-	{tag: '@LPD-106934'},
-	async ({
-		apiHelpers,
-		applicationPage,
-		headlessBuilderPage,
-		page,
-		uiElementsPage,
-	}) => {
+	{tag: ['@LPD-106934', '@LPD-109945']},
+	async ({apiHelpers, applicationPage, headlessBuilderPage, page}) => {
 		const application = await apiHelpers.objectEntry.postObjectEntry(
 			{
-				applicationStatus: 'unpublished',
+				applicationStatus: 'published',
 				baseURL: `test-${getRandomString()}`,
 				title: getRandomString(),
 			},
@@ -381,12 +387,49 @@ test(
 
 		await headlessBuilderPage.goto();
 		await headlessBuilderPage.goToEditApplication(application.title);
-		await applicationPage.createCollectionEndpoint(
-			'Company',
-			'/testendpoint'
-		);
+		await applicationPage.goToEndpointsTab();
+		await applicationPage.addEndpointButton.click();
+		await applicationPage.setEndpointMethod('GET');
 
-		await expect(uiElementsPage.anySuccessAlert).toBeVisible();
+		// Check the type and scope options
+
+		await page.getByLabel('Select Type').click();
+
+		await expect(
+			page.getByRole('menuitem', {name: 'Single Element'})
+		).toBeVisible();
+
+		await page.getByRole('menuitem', {name: 'Collection'}).click();
+		await page.getByLabel('Select Scope').click();
+
+		await expect(page.getByRole('menuitem', {name: 'Site'})).toBeVisible();
+
+		await page.getByRole('menuitem', {name: 'Company'}).click();
+		await applicationPage.endpointPathTextBox.fill('/testendpoint');
+		await page
+			.getByLabel('Add a short description that describes this endpoint.')
+			.fill('Description default');
+		await applicationPage.createButton.click();
+
+		await expect(
+			page.getByText('New API application endpoint was created.')
+		).toBeVisible();
+		await expect(page.getByRole('dialog')).toBeHidden();
+
+		// Check the created endpoint
+
+		await expect(applicationPage.httpMethodButton).toContainText('GET');
+		await expect(
+			page.getByLabel('Scope Company is selected.')
+		).toBeVisible();
+		await expect(applicationPage.endpointPathTextBox).toHaveValue(
+			/^testendpoint\/?$/
+		);
+		await expect(
+			page.getByLabel(
+				'Add a short description that describes this endpoint.'
+			)
+		).toHaveValue('Description default');
 
 		await headlessBuilderPage.goto();
 		await headlessBuilderPage.goToEditApplication(application.title);

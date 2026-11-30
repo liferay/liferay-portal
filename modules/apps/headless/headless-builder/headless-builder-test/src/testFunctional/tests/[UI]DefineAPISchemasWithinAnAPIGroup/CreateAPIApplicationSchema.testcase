@@ -89,43 +89,6 @@ definition {
 		}
 	}
 
-	@priority = 4
-	test CanSeeInfoOfCreatedSchema {
-		task ("When I create a schema with valid Name and Object") {
-			APIBuilderUI.createAPISchema(
-				confirmCreation = "true",
-				name = "testSchema",
-				objectDefinitionName = "APIApplication");
-		}
-
-		task ("Then I can see details info of the created schema") {
-			AssertTextEquals(
-				key_placeHolder = "Enter name",
-				locator1 = "TextInput#ANY_PLACEHOLDER",
-				value1 = "testSchema");
-
-			AssertTextEquals(
-				locator1 = "APIBuilder#SELECT_AN_OBJECT_DEFINITION",
-				objectDefinitionName = "APIApplication",
-				value1 = "APIApplication");
-		}
-	}
-
-	@priority = 3
-	test CanSeeSuccessMessageWhenSchemaCreated {
-		task ("When I create a schema with valid Name and Object") {
-			APIBuilderUI.createAPISchema(
-				confirmCreation = "true",
-				fieldDescription = "Description default",
-				name = "testSchema_2",
-				objectDefinitionName = "APIApplication");
-		}
-
-		task ("Then success message appears") {
-			Alert.viewSuccessMessage();
-		}
-	}
-
 	@priority = 3
 	test SchemaFieldsAreVisibleInCreationModal {
 		task ("When I click Add New Schema") {

@@ -36,87 +36,6 @@ definition {
 		}
 	}
 
-	@priority = 5
-	test CanCreateEndpointWithCompanyScope {
-		task ("And Given adding new endpoint with Company scope") {
-			APIBuilderUI.createAPIEndpoint(
-				method = "GET",
-				path = "testendpoint1",
-				retrieveType = "Collection",
-				scope = "Company");
-		}
-
-		task ("Then the endpoint with Company scope is created successfully and listed") {
-			Alert.viewSuccessMessage();
-
-			AssertElementPresent(
-				key_value = "Company",
-				locator1 = "APIBuilder#DROPDOWN_TOGGLE");
-
-			AssertTextEquals(
-				key_fieldLabel = "Path",
-				locator1 = "TextInput#GENERIC_TEXT_INPUT",
-				value1 = "testendpoint1");
-		}
-	}
-
-	@priority = 5
-	test CanCreateEndpointWithSiteScope {
-		task ("And Given adding new endpoint with Site scope") {
-			APIBuilderUI.createAPIEndpoint(
-				method = "GET",
-				path = "testendpoint2",
-				retrieveType = "Collection",
-				scope = "Site");
-		}
-
-		task ("Then the endpoint with site scope is created successfully and listed") {
-			Alert.viewSuccessMessage();
-
-			AssertElementPresent(
-				key_value = "Site",
-				locator1 = "APIBuilder#DROPDOWN_TOGGLE");
-
-			AssertTextEquals(
-				key_fieldLabel = "Path",
-				locator1 = "TextInput#GENERIC_TEXT_INPUT",
-				value1 = "testendpoint2");
-		}
-	}
-
-	@priority = 3
-	test CanCreateEndpointWithSuccessAlert {
-		task ("When I enter a path and Scope to create the API endpoint") {
-			APIBuilderUI.createAPIEndpoint(
-				method = "GET",
-				path = "testendpoint2",
-				retrieveType = "Collection",
-				scope = "Company");
-		}
-
-		task ("Then I can see success alert") {
-			Alert.viewSuccessMessage();
-		}
-
-		task ("And Then I can see info of created endpoint with 'Get' method, scope, path") {
-			AssertElementPresent(
-				fieldLabel = "Method",
-				locator1 = "FormViewBuilder#FIELD_LABEL");
-
-			AssertElementPresent(
-				key_value = "GET",
-				locator1 = "APIBuilder#DROPDOWN_TOGGLE");
-
-			AssertElementPresent(
-				fieldLabel = "Scope",
-				locator1 = "FormViewBuilder#FIELD_LABEL");
-
-			AssertElementPresent(
-				fieldLabel = "Path",
-				locator1 = "FormViewBuilder#FIELD_LABEL");
-		}
-	}
-
 	@priority = 4
 	test CanSeeAllFieldsInCreationModal {
 		task ("When I click 'Add API Endpoint' button") {
@@ -135,61 +54,6 @@ definition {
 			AssertElementPresent(
 				fieldLabel = "Description",
 				locator1 = "FormViewBuilder#FIELD_FROM_FIELDSET");
-		}
-	}
-
-	@priority = 4
-	test CanSeeInfoOfCreatedEndpoint {
-		task ("When I enter a path to create the API endpoint") {
-			APIBuilderUI.createAPIEndpoint(
-				method = "GET",
-				path = "testendpoint2",
-				retrieveType = "Collection",
-				scope = "Company");
-		}
-
-		task ("Then I can see info of created endpoint with 'Get' method, scope, path") {
-			AssertElementPresent(
-				key_value = "GET",
-				locator1 = "APIBuilder#DROPDOWN_TOGGLE");
-
-			AssertElementPresent(
-				key_value = "Company",
-				locator1 = "APIBuilder#DROPDOWN_TOGGLE");
-
-			AssertElementPresent(
-				key_fieldLabel = "Path",
-				locator1 = "TextInput#GENERIC_TEXT_INPUT",
-				value1 = "testendpoint2");
-		}
-	}
-
-	@priority = 4
-	test CanSeeInfoOfCreatedEndpointWithDescription {
-		task ("When I enter a path and Scope to create the API endpoint through add by plus wizard") {
-			APIBuilderUI.createAPIEndpoint(
-				addByPlus = "true",
-				description = "Description default",
-				method = "GET",
-				path = "testendpoint2",
-				retrieveType = "Collection",
-				scope = "Company");
-		}
-
-		task ("Then I can see info of created endpoint with 'Get' method and path and description") {
-			AssertElementPresent(
-				key_value = "GET",
-				locator1 = "APIBuilder#DROPDOWN_TOGGLE");
-
-			AssertElementPresent(
-				key_fieldLabel = "Path",
-				locator1 = "TextInput#GENERIC_TEXT_INPUT",
-				value1 = "testendpoint2");
-
-			AssertElementPresent(
-				key_value = "endpoint",
-				locator1 = "APIBuilder#DESCRIPTION",
-				value1 = "Description default");
 		}
 	}
 
@@ -281,25 +145,6 @@ definition {
 			AssertElementPresent(
 				key_text = "No API Endpoint Found",
 				locator1 = "ObjectAdmin#EMPTY_STATE_MESSAGE");
-		}
-	}
-
-	@priority = 4
-	test PicklistScopeHasCorrectOptions {
-		task ("When adding new endpoint") {
-			Click(locator1 = "Button#PLUS");
-
-			Click(
-				key_value = "Select Scope",
-				locator1 = "APIBuilder#DROPDOWN_TOGGLE");
-		}
-
-		task ("Then scope option is present for both site and company") {
-			for (var scope : list "Site,Company") {
-				AssertElementPresent(
-					key_optionName = ${scope},
-					locator1 = "ObjectAdmin#LAYOUT_ADD_FIELD_OPTION");
-			}
 		}
 	}
 

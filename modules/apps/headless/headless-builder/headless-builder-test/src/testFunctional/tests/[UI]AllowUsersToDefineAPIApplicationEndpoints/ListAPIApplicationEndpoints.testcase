@@ -53,32 +53,6 @@ definition {
 	}
 
 	@priority = 4
-	test CanClickOverEndpointPath {
-		task ("And Given I create an endpoint associate to the API application") {
-			EndpointAPI.createAPIEndpoint(
-				apiApplicationERC = "My-app",
-				name = "myendpoint",
-				path = "/myendpoint");
-		}
-
-		task ("When I click over the path of the endpoint") {
-			APIBuilderUI.switchToRelatedEntryInEditApplication(
-				entity = "Endpoints",
-				title = "My-app");
-
-			Click(
-				locator1 = "Button#BUTTON_WITH_VALUE",
-				value = "/myendpoint/");
-		}
-
-		task ("Then it navigates to another page") {
-			AssertElementPresent(
-				key_breadcrumbName = "GET /myendpoint",
-				locator1 = "Breadcrumb#BREADCRUMB_ENTRY_LINK");
-		}
-	}
-
-	@priority = 4
 	test CanCopyURLOfAPIEndpoint {
 		property test.liferay.virtual.instance = "false";
 		property test.run.type = "single";
