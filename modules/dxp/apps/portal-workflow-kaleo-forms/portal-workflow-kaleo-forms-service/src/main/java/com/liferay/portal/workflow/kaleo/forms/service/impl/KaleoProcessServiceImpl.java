@@ -8,6 +8,7 @@ package com.liferay.portal.workflow.kaleo.forms.service.impl;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -16,7 +17,6 @@ import com.liferay.portal.workflow.kaleo.forms.constants.KaleoFormsConstants;
 import com.liferay.portal.workflow.kaleo.forms.model.KaleoProcess;
 import com.liferay.portal.workflow.kaleo.forms.model.KaleoTaskFormPairs;
 import com.liferay.portal.workflow.kaleo.forms.service.base.KaleoProcessServiceBaseImpl;
-import com.liferay.portal.workflow.kaleo.forms.service.permission.KaleoProcessPermission;
 
 import java.util.List;
 import java.util.Locale;
@@ -91,7 +91,7 @@ public class KaleoProcessServiceImpl extends KaleoProcessServiceBaseImpl {
 	public KaleoProcess deleteKaleoProcess(long kaleoProcessId)
 		throws PortalException {
 
-		KaleoProcessPermission.check(
+		_kaleoProcessModelResourcePermission.check(
 			getPermissionChecker(), kaleoProcessId, ActionKeys.DELETE);
 
 		return kaleoProcessLocalService.deleteKaleoProcess(kaleoProcessId);
@@ -109,10 +109,10 @@ public class KaleoProcessServiceImpl extends KaleoProcessServiceBaseImpl {
 	public KaleoProcess getKaleoProcess(long kaleoProcessId)
 		throws PortalException {
 
-		if (!KaleoProcessPermission.contains(
+		if (!_kaleoProcessModelResourcePermission.contains(
 				getPermissionChecker(), kaleoProcessId, ActionKeys.VIEW)) {
 
-			KaleoProcessPermission.check(
+			_kaleoProcessModelResourcePermission.check(
 				getPermissionChecker(), kaleoProcessId, ActionKeys.SUBMIT);
 		}
 
@@ -205,7 +205,7 @@ public class KaleoProcessServiceImpl extends KaleoProcessServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		KaleoProcessPermission.check(
+		_kaleoProcessModelResourcePermission.check(
 			getPermissionChecker(), kaleoProcessId, ActionKeys.UPDATE);
 
 		return kaleoProcessLocalService.updateKaleoProcess(
@@ -213,6 +213,12 @@ public class KaleoProcessServiceImpl extends KaleoProcessServiceBaseImpl {
 			ddmTemplateId, workflowDefinitionName, workflowDefinitionVersion,
 			kaleoTaskFormPairs, serviceContext);
 	}
+
+	@Reference(
+		target = "(model.class.name=com.liferay.portal.workflow.kaleo.forms.model.KaleoProcess)"
+	)
+	private ModelResourcePermission<KaleoProcess>
+		_kaleoProcessModelResourcePermission;
 
 	@Reference(
 		target = "(resource.name=" + KaleoFormsConstants.RESOURCE_NAME + ")"
