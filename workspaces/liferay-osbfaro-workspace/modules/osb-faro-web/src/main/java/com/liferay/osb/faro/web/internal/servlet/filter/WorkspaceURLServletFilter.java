@@ -158,7 +158,19 @@ public class WorkspaceURLServletFilter extends BaseFilter {
 			return "/web/guest/workspaces";
 		}
 
-		String url = "/web" + group.getFriendlyURL();
+		String sectionPath = matcher.group(3);
+
+		if (sectionPath == null) {
+			sectionPath = StringPool.BLANK;
+		}
+
+		String prefix = "/web" + group.getFriendlyURL();
+
+		String url = _getURL(sectionPath, prefix, _workspaceRules);
+
+		if (url == null) {
+			url = prefix;
+		}
 
 		String channelId = matcher.group(2);
 
@@ -180,6 +192,56 @@ public class WorkspaceURLServletFilter extends BaseFilter {
 	};
 	private static final Pattern _workspacePattern = Pattern.compile(
 		"/([^/]+)(?:/(\\d+))?(/.*)?");
+	private static final Rule[] _workspaceRules = {
+		new Rule("/accounts", "/contacts(?:/accounts)?"),
+		new Rule(
+			"/account-activities", "/contacts/accounts/([^/]+)/activities",
+			"id"),
+		new Rule(
+			"/account-profile", "/contacts/accounts/([^/]+)/profile", "id"),
+		new Rule("/account", "/contacts/accounts/([^/]+)(?:/.*)?", "id"),
+		new Rule("/individuals", "/contacts/individuals"),
+		new Rule(
+			"/individuals-distribution", "/contacts/individuals/distribution"),
+		new Rule("/individuals-interests", "/contacts/individuals/interests"),
+		new Rule(
+			"/individuals-interest", "/contacts/individuals/interests/([^/]+)",
+			"interestId"),
+		new Rule(
+			"/known-individuals", "/contacts/individuals/known-individuals"),
+		new Rule(
+			"/individual-details",
+			"/contacts/individuals/known-individuals/([^/]+)/details", "id"),
+		new Rule(
+			"/individual-interests",
+			"/contacts/individuals/known-individuals/([^/]+)/interests", "id"),
+		new Rule(
+			"/individual-interest",
+			"/contacts/individuals/known-individuals/([^/]+)/interests/([^/]+)",
+			"id", "interestId"),
+		new Rule(
+			"/individual-segments",
+			"/contacts/individuals/known-individuals/([^/]+)/segments", "id"),
+		new Rule(
+			"/individual",
+			"/contacts/individuals/known-individuals/([^/]+)(?:/.*)?", "id"),
+		new Rule("/segments", "/contacts/segments"),
+		new Rule("/edit-segment", "/contacts/segments/create"),
+		new Rule(
+			"/segment-distribution", "/contacts/segments/([^/]+)/distribution",
+			"id"),
+		new Rule("/edit-segment", "/contacts/segments/([^/]+)/edit", "id"),
+		new Rule(
+			"/segment-interests", "/contacts/segments/([^/]+)/interests", "id"),
+		new Rule(
+			"/segment-interest",
+			"/contacts/segments/([^/]+)/interests/([^/]+)(?:/([^/]+))?", "id",
+			"interestId", "tabId"),
+		new Rule(
+			"/segment-membership", "/contacts/segments/([^/]+)/membership",
+			"id"),
+		new Rule("/segment", "/contacts/segments/([^/]+)(?:/.*)?", "id")
+	};
 
 	@Reference
 	private GroupLocalService _groupLocalService;
