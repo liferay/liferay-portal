@@ -374,7 +374,7 @@ public class FormItemManager {
 				layoutStructure.getLayoutStructureItemByFragmentEntryLinkId(
 					fragmentEntryLink.getFragmentEntryLinkId());
 
-			if ((layoutStructureItem == null) ||
+			if ((layoutStructureItem != null) &&
 				_hasParentFormStyledLayoutStructureItem(
 					layoutStructureItem.getParentItemId(), layoutStructure)) {
 
@@ -401,17 +401,27 @@ public class FormItemManager {
 		}
 
 		for (String itemId : itemIds) {
-			if (_hasChildFormStyledLayoutStructureItem(
-					itemId, layoutStructure)) {
-
-				continue;
-			}
-
-			if (_hasTypeInputFragmentEntryLink(
+			for (FragmentEntryLink fragmentEntryLink :
 					_fragmentEntryLinkManager.getChildrenFragmentEntryLinks(
-						Collections.singletonList(itemId), layoutStructure))) {
+						Collections.singletonList(itemId), layoutStructure)) {
 
-				throw new FormContainerParentItemRequiredException();
+				LayoutStructureItem layoutStructureItem =
+					layoutStructure.getLayoutStructureItemByFragmentEntryLinkId(
+						fragmentEntryLink.getFragmentEntryLinkId());
+
+				if ((layoutStructureItem != null) &&
+					_hasFormAncestorWithinSubtree(
+						layoutStructureItem.getParentItemId(), itemId,
+						layoutStructure)) {
+
+					continue;
+				}
+
+				if (_hasTypeInputFragmentEntryLink(
+						Collections.singletonList(fragmentEntryLink))) {
+
+					throw new FormContainerParentItemRequiredException();
+				}
 			}
 		}
 	}
@@ -1023,6 +1033,37 @@ public class FormItemManager {
 
 				return true;
 			}
+		}
+
+		return false;
+	}
+
+	private boolean _hasFormAncestorWithinSubtree(
+		String startItemId, String topItemId, LayoutStructure layoutStructure) {
+
+		String currentItemId = startItemId;
+		boolean sawForm = false;
+
+		while (currentItemId != null) {
+			LayoutStructureItem layoutStructureItem =
+				layoutStructure.getLayoutStructureItem(currentItemId);
+
+			if (layoutStructureItem == null) {
+				return false;
+			}
+
+			if (Objects.equals(
+					layoutStructureItem.getItemType(),
+					LayoutDataItemTypeConstants.TYPE_FORM)) {
+
+				sawForm = true;
+			}
+
+			if (Objects.equals(currentItemId, topItemId)) {
+				return sawForm;
+			}
+
+			currentItemId = layoutStructureItem.getParentItemId();
 		}
 
 		return false;
