@@ -525,8 +525,8 @@ public class AssetTagLocalServiceUtil {
 	 * @param entryIds the primary keys of the asset entries
 	 * @return the asset tags of the asset entries that have asset tags
 	 */
-	public static Map<Long, List<AssetTag>> getEntryTags(long[] entryIds) {
-		return getService().getEntryTags(entryIds);
+	public static Map<Long, List<AssetTag>> getEntryTagsMap(long[] entryIds) {
+		return getService().getEntryTagsMap(entryIds);
 	}
 
 	public static com.liferay.portal.kernel.dao.orm.ExportActionableDynamicQuery
@@ -851,4 +851,4 @@ public class AssetTagLocalServiceUtil {
 	private static volatile AssetTagLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-841138382
+// LIFERAY-SERVICE-BUILDER-HASH:1983015142

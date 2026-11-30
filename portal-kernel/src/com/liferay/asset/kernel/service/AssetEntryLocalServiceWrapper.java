@@ -305,10 +305,10 @@ public class AssetEntryLocalServiceWrapper
 	}
 
 	@Override
-	public java.util.Map<Long, AssetEntry> fetchEntries(
+	public java.util.Map<Long, AssetEntry> fetchEntriesMap(
 		long classNameId, long[] classPKs) {
 
-		return _assetEntryLocalService.fetchEntries(classNameId, classPKs);
+		return _assetEntryLocalService.fetchEntriesMap(classNameId, classPKs);
 	}
 
 	@Override
@@ -784,4 +784,4 @@ public class AssetEntryLocalServiceWrapper
 	private AssetEntryLocalService _assetEntryLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1490245558
+// LIFERAY-SERVICE-BUILDER-HASH:-1257710496

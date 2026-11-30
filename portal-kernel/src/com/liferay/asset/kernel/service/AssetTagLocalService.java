@@ -460,7 +460,7 @@ public interface AssetTagLocalService
 	 * @return the asset tags of the asset entries that have asset tags
 	 */
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Map<Long, List<AssetTag>> getEntryTags(long[] entryIds);
+	public Map<Long, List<AssetTag>> getEntryTagsMap(long[] entryIds);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ExportActionableDynamicQuery getExportActionableDynamicQuery(
@@ -730,4 +730,4 @@ public interface AssetTagLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1183969770
+// LIFERAY-SERVICE-BUILDER-HASH:710444640

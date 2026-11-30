@@ -242,7 +242,7 @@ public interface AssetEntryLocalService
 	public AssetEntry fetchAssetEntry(long entryId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Map<Long, AssetEntry> fetchEntries(
+	public Map<Long, AssetEntry> fetchEntriesMap(
 		long classNameId, long[] classPKs);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -506,4 +506,4 @@ public interface AssetEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1544999966
+// LIFERAY-SERVICE-BUILDER-HASH:-1366218002

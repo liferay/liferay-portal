@@ -271,10 +271,10 @@ public class AssetEntryLocalServiceUtil {
 		return getService().fetchAssetEntry(entryId);
 	}
 
-	public static Map<Long, AssetEntry> fetchEntries(
+	public static Map<Long, AssetEntry> fetchEntriesMap(
 		long classNameId, long[] classPKs) {
 
-		return getService().fetchEntries(classNameId, classPKs);
+		return getService().fetchEntriesMap(classNameId, classPKs);
 	}
 
 	public static AssetEntry fetchEntry(long entryId) {
@@ -669,4 +669,4 @@ public class AssetEntryLocalServiceUtil {
 	private static volatile AssetEntryLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:220867542
+// LIFERAY-SERVICE-BUILDER-HASH:-1452686878

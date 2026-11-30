@@ -587,10 +587,10 @@ public class AssetTagLocalServiceWrapper
 	 * @return the asset tags of the asset entries that have asset tags
 	 */
 	@Override
-	public java.util.Map<Long, java.util.List<AssetTag>> getEntryTags(
+	public java.util.Map<Long, java.util.List<AssetTag>> getEntryTagsMap(
 		long[] entryIds) {
 
-		return _assetTagLocalService.getEntryTags(entryIds);
+		return _assetTagLocalService.getEntryTagsMap(entryIds);
 	}
 
 	@Override
@@ -975,4 +975,4 @@ public class AssetTagLocalServiceWrapper
 	private AssetTagLocalService _assetTagLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-371245980
+// LIFERAY-SERVICE-BUILDER-HASH:-930287454
