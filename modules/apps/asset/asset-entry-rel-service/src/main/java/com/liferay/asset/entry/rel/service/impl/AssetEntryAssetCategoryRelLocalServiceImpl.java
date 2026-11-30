@@ -188,35 +188,6 @@ public class AssetEntryAssetCategoryRelLocalServiceImpl
 	}
 
 	@Override
-	public Map<Long, List<AssetEntryAssetCategoryRel>>
-		getAssetEntryAssetCategoryRelsMapByAssetEntryIds(
-			long[] assetEntryIds) {
-
-		if (assetEntryIds.length == 0) {
-			return Collections.emptyMap();
-		}
-
-		Map<Long, List<AssetEntryAssetCategoryRel>>
-			assetEntryAssetCategoryRelsMap = new HashMap<>();
-
-		for (AssetEntryAssetCategoryRel assetEntryAssetCategoryRel :
-				assetEntryAssetCategoryRelPersistence.findByAssetEntryId(
-					assetEntryIds, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-					AssetEntryAssetCategoryRelAssetCategoryIdComparator.
-						getInstance(true))) {
-
-			List<AssetEntryAssetCategoryRel> assetEntryAssetCategoryRels =
-				assetEntryAssetCategoryRelsMap.computeIfAbsent(
-					assetEntryAssetCategoryRel.getAssetEntryId(),
-					assetEntryId -> new ArrayList<>());
-
-			assetEntryAssetCategoryRels.add(assetEntryAssetCategoryRel);
-		}
-
-		return assetEntryAssetCategoryRelsMap;
-	}
-
-	@Override
 	public int getAssetEntryAssetCategoryRelsCount(long assetEntryId) {
 		return assetEntryAssetCategoryRelPersistence.countByAssetEntryId(
 			assetEntryId);
@@ -250,6 +221,34 @@ public class AssetEntryAssetCategoryRelLocalServiceImpl
 		);
 
 		return _assetEntryLocalService.dslQueryCount(dslQuery);
+	}
+
+	@Override
+	public Map<Long, List<AssetEntryAssetCategoryRel>>
+		getAssetEntryAssetCategoryRelsMapByAssetEntryIds(long[] assetEntryIds) {
+
+		if (assetEntryIds.length == 0) {
+			return Collections.emptyMap();
+		}
+
+		Map<Long, List<AssetEntryAssetCategoryRel>>
+			assetEntryAssetCategoryRelsMap = new HashMap<>();
+
+		for (AssetEntryAssetCategoryRel assetEntryAssetCategoryRel :
+				assetEntryAssetCategoryRelPersistence.findByAssetEntryId(
+					assetEntryIds, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+					AssetEntryAssetCategoryRelAssetCategoryIdComparator.
+						getInstance(true))) {
+
+			List<AssetEntryAssetCategoryRel> assetEntryAssetCategoryRels =
+				assetEntryAssetCategoryRelsMap.computeIfAbsent(
+					assetEntryAssetCategoryRel.getAssetEntryId(),
+					assetEntryId -> new ArrayList<>());
+
+			assetEntryAssetCategoryRels.add(assetEntryAssetCategoryRel);
+		}
+
+		return assetEntryAssetCategoryRelsMap;
 	}
 
 	private void _reindex(AssetEntry assetEntry) {

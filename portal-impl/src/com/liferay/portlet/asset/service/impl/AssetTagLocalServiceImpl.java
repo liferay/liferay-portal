@@ -317,8 +317,8 @@ public class AssetTagLocalServiceImpl extends AssetTagLocalServiceBaseImpl {
 				"AssetEntries_AssetTags", "companyId", "entryId", "tagId",
 				assetEntryPersistence, assetTagPersistence);
 
-		Map<Long, long[]> assetEntryTagIdsMap =
-			tableMapper.getRightPrimaryKeys(entryIds);
+		Map<Long, long[]> assetEntryTagIdsMap = tableMapper.getRightPrimaryKeys(
+			entryIds);
 
 		Set<Serializable> assetTagIds = new HashSet<>();
 
