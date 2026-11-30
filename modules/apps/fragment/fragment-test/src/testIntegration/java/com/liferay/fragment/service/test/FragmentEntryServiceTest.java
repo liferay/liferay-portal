@@ -567,57 +567,9 @@ public class FragmentEntryServiceTest {
 			ServiceContextTestUtil.getServiceContext(
 				_group.getGroupId(), TestPropsValues.getUserId()));
 
-		FragmentEntry curFragmentEntry =
-			_fragmentEntryService.getFragmentEntryByExternalReferenceCode(
-				fragmentEntry.getExternalReferenceCode(),
-				fragmentEntry.getGroupId());
-
-		Assert.assertEquals(
-			fragmentEntry.getFragmentEntryId(),
-			curFragmentEntry.getFragmentEntryId());
-	}
-
-	@Test
-	public void testGetFragmentEntryByExternalReferenceCodeWithoutViewPermission()
-		throws Exception {
-
-		FragmentEntry fragmentEntry = _fragmentEntryService.addFragmentEntry(
-			RandomTestUtil.randomString(), _group.getGroupId(),
-			_fragmentCollection.getFragmentCollectionId(),
-			"FRAGMENTENTRYKEYONE", "Fragment Entry One",
-			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(), false, "{fieldSets: []}", null, 0,
-			false, false, FragmentConstants.TYPE_COMPONENT, null,
-			WorkflowConstants.STATUS_APPROVED,
-			ServiceContextTestUtil.getServiceContext(
-				_group.getGroupId(), TestPropsValues.getUserId()));
-
-		RoleTestUtil.removeResourcePermission(
-			RoleConstants.GUEST, FragmentEntry.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(fragmentEntry.getFragmentEntryId()),
-			ActionKeys.VIEW);
-		RoleTestUtil.removeResourcePermission(
-			RoleConstants.SITE_MEMBER, FragmentEntry.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(fragmentEntry.getFragmentEntryId()),
-			ActionKeys.VIEW);
-
-		try {
-			UserTestUtil.setUser(
-				UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER));
-
-			_fragmentEntryService.getFragmentEntryByExternalReferenceCode(
-				fragmentEntry.getExternalReferenceCode(),
-				fragmentEntry.getGroupId());
-
-			Assert.fail();
-		}
-		catch (PrincipalException principalException) {
-		}
-		finally {
-			UserTestUtil.setUser(TestPropsValues.getUser());
-		}
+		_testGetFragmentEntryByExternalReferenceCode(fragmentEntry);
+		_testGetFragmentEntryByExternalReferenceCodeWithoutViewPermission(
+			fragmentEntry);
 	}
 
 	@Test
@@ -2254,6 +2206,53 @@ public class FragmentEntryServiceTest {
 		Assert.assertEquals(
 			fragmentEntries.toString(), fragmentEntry.getName(),
 			firstFragmentEntry.getName());
+	}
+
+	private void _testGetFragmentEntryByExternalReferenceCode(
+			FragmentEntry fragmentEntry)
+		throws Exception {
+
+		FragmentEntry curFragmentEntry =
+			_fragmentEntryService.getFragmentEntryByExternalReferenceCode(
+				fragmentEntry.getExternalReferenceCode(),
+				fragmentEntry.getGroupId());
+
+		Assert.assertEquals(
+			fragmentEntry.getFragmentEntryId(),
+			curFragmentEntry.getFragmentEntryId());
+	}
+
+	private void
+			_testGetFragmentEntryByExternalReferenceCodeWithoutViewPermission(
+				FragmentEntry fragmentEntry)
+		throws Exception {
+
+		RoleTestUtil.removeResourcePermission(
+			RoleConstants.GUEST, FragmentEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(fragmentEntry.getFragmentEntryId()),
+			ActionKeys.VIEW);
+		RoleTestUtil.removeResourcePermission(
+			RoleConstants.SITE_MEMBER, FragmentEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(fragmentEntry.getFragmentEntryId()),
+			ActionKeys.VIEW);
+
+		try {
+			UserTestUtil.setUser(
+				UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER));
+
+			Assert.assertThrows(
+				PrincipalException.class,
+				() ->
+					_fragmentEntryService.
+						getFragmentEntryByExternalReferenceCode(
+							fragmentEntry.getExternalReferenceCode(),
+							fragmentEntry.getGroupId()));
+		}
+		finally {
+			UserTestUtil.setUser(TestPropsValues.getUser());
+		}
 	}
 
 	private void _testUpdatePreviewFileEntryId(FragmentEntry fragmentEntry)
