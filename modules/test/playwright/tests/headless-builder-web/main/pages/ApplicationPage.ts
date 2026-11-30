@@ -5,6 +5,8 @@
 
 import {Locator, Page} from '@playwright/test';
 
+import {formatDateForUI} from '../../../../utils/applyFDSDateTimeRangeFilter';
+
 export class ApplicationPage {
 	readonly addEndpointButton: Locator;
 	readonly addSchemaButton: Locator;
@@ -61,6 +63,27 @@ export class ApplicationPage {
 		await this.page.getByRole('menuitem', {name}).click();
 	}
 
+	async filterTableByLastUpdated(from: Date, to: Date, chained = false) {
+		await this.page
+			.getByRole('button', {exact: true, name: 'Filter'})
+			.click();
+
+		if (chained) {
+			await this.page
+				.getByRole('button', {exact: true, name: 'Back'})
+				.click();
+		}
+
+		await this.page.getByRole('menuitem', {name: 'Last updated'}).click();
+		await this.page
+			.getByRole('textbox', {name: 'From'})
+			.fill(formatDateForUI(from));
+		await this.page
+			.getByRole('textbox', {name: 'To'})
+			.fill(formatDateForUI(to));
+		await this.page.getByRole('button', {name: 'Add Filter'}).click();
+	}
+
 	getTableRow(text: string) {
 		return this.page.locator('.fds tbody tr', {hasText: text});
 	}
@@ -99,6 +122,14 @@ export class ApplicationPage {
 		await this.getTableRow(text)
 			.getByRole('button', {name: 'Actions'})
 			.click();
+	}
+
+	async searchTable(keyword: string) {
+		await this.page
+			.locator('.fds')
+			.getByRole('searchbox', {name: 'Search'})
+			.fill(keyword);
+		await this.page.keyboard.press('Enter');
 	}
 
 	async selectEndpointRequestSchema(name: string) {
