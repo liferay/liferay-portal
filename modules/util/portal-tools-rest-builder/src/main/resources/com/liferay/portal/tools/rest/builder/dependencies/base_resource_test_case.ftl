@@ -88,7 +88,6 @@ import com.fasterxml.jackson.databind.util.ISO8601DateFormat;
 
 <#if generateWaitForFinishMethod>
 	import com.liferay.headless.batch.engine.client.dto.v1_0.ImportTask;
-	import com.liferay.headless.batch.engine.client.http.HttpInvoker.HttpResponse;
 	import com.liferay.headless.batch.engine.client.resource.v1_0.ImportTaskResource;
 </#if>
 
@@ -2967,18 +2966,9 @@ public abstract class Base${schemaName}ResourceTestCase {
 				</#if>
 
 				protected void testBatchEngineDeleteImportTask_delete${schemaName}(int expectedStatusCode, String externalReferenceCode,<#if useDeleteById> ${properties[idParameterName]} id,</#if> String... parameters) throws Exception {
-					ImportTaskResource importTaskResource = ImportTaskResource.builder(
-						).authentication(
-							_testCompanyAdminUser.getEmailAddress(), PropsValues.DEFAULT_ADMIN_PASSWORD
-						).endpoint(
-							testCompany.getVirtualHostname(), PortalUtil.getPortalServerPort(false), "http"
-						).parameters(
-							parameters
-						).build();
+					HttpInvoker httpInvoker = HttpInvoker.newHttpInvoker();
 
-					HttpResponse httpResponse = importTaskResource.deleteImportTaskHttpResponse(
-						"${configYAML.apiPackagePath}.dto.${escapedVersion}.${schemaName}",
-						null, null, null, null,
+					httpInvoker.body(
 						JSONUtil.putAll(
 							JSONUtil.put(
 								"externalReferenceCode", () -> externalReferenceCode
@@ -2988,7 +2978,18 @@ public abstract class Base${schemaName}ResourceTestCase {
 								"${idParameterName}", () -> id
 							)
 							</#if>
-						));
+						).toString(),
+						"application/json");
+					httpInvoker.httpMethod(HttpInvoker.HttpMethod.DELETE);
+
+					for (int i = 0; i < parameters.length; i += 2) {
+						httpInvoker.parameter(parameters[i], parameters[i + 1]);
+					}
+
+					httpInvoker.path("http://" + testCompany.getVirtualHostname() + ":" + PortalUtil.getPortalServerPort(false) + "/o/headless-batch-engine/v1.0/import-task/${configYAML.apiPackagePath}.dto.${escapedVersion}.${schemaName}");
+					httpInvoker.userNameAndPassword(_testCompanyAdminUser.getEmailAddress() + ":" + PropsValues.DEFAULT_ADMIN_PASSWORD);
+
+					HttpInvoker.HttpResponse httpResponse = httpInvoker.invoke();
 
 					Assert.assertEquals(expectedStatusCode, httpResponse.getStatusCode());
 
