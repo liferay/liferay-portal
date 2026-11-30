@@ -21,6 +21,7 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 public interface AMImageMagickConfiguration {
 
 	@Meta.AD(
+		deflt = "image/webp",
 		description = "adaptive-media-imagemagick-supported-mime-types-key-description",
 		name = "supported-mime-type", required = false
 	)

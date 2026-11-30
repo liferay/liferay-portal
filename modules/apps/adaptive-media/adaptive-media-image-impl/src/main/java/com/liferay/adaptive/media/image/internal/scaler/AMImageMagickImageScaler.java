@@ -31,7 +31,6 @@ import java.util.Objects;
 import java.util.concurrent.Future;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.ConfigurationPolicy;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -39,8 +38,7 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(
 	configurationPid = "com.liferay.adaptive.media.image.internal.configuration.AMImageMagickConfiguration",
-	configurationPolicy = ConfigurationPolicy.REQUIRE,
-	service = AMImageScaler.class
+	property = "mimeTypes=image/webp", service = AMImageScaler.class
 )
 public class AMImageMagickImageScaler implements AMImageScaler {
 
