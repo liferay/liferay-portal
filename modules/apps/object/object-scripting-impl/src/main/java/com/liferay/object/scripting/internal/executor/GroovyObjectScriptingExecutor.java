@@ -10,11 +10,9 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.lang.ThreadContextClassLoaderUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.scripting.ScriptingExecutor;
+import com.liferay.portal.kernel.scripting.Scripting;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.scripting.ScriptingExecutorRegistry;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -36,20 +34,13 @@ public class GroovyObjectScriptingExecutor implements ObjectScriptingExecutor {
 		Map<String, Object> inputObjects, Set<String> outputNames,
 		String script) {
 
-		ScriptingExecutor scriptingExecutor =
-			_scriptingExecutorRegistry.getScriptingExecutor("groovy");
-
-		if (scriptingExecutor == null) {
-			return Collections.emptyMap();
-		}
-
 		Map<String, Object> results = new HashMap<>();
 
 		try (SafeCloseable safeCloseable = ThreadContextClassLoaderUtil.swap(
 				GroovyObjectScriptingExecutor.class.getClassLoader())) {
 
-			results = scriptingExecutor.eval(
-				null, inputObjects, outputNames, script);
+			results = _scripting.eval(
+				null, inputObjects, outputNames, "groovy", script);
 
 			results.put("invalidScript", false);
 		}
@@ -70,6 +61,6 @@ public class GroovyObjectScriptingExecutor implements ObjectScriptingExecutor {
 		GroovyObjectScriptingExecutor.class);
 
 	@Reference
-	private ScriptingExecutorRegistry _scriptingExecutorRegistry;
+	private Scripting _scripting;
 
 }
