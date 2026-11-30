@@ -87,13 +87,10 @@ public class LayoutPermissionImpl implements LayoutPermission {
 			boolean privateLayout, long layoutId, String actionId)
 		throws PortalException {
 
-		if (!contains(
-				permissionChecker, groupId, privateLayout, layoutId,
-				actionId)) {
-
-			throw new PrincipalException.MustHavePermission(
-				permissionChecker, Layout.class.getName(), layoutId, actionId);
-		}
+		check(
+			permissionChecker,
+			LayoutLocalServiceUtil.getLayout(groupId, privateLayout, layoutId),
+			actionId);
 	}
 
 	@Override
