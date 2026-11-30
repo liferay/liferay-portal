@@ -80,6 +80,10 @@
 		<column name="languageId" type="String" />
 		<column name="segmentsExperienceERC" type="String" />
 
+		<!-- Status fields -->
+
+		<column name="status" type="int" />
+
 		<!-- Order -->
 
 		<order by="desc">
