@@ -216,10 +216,10 @@ public class ProductRelationshipsDisplayContext {
 			"/o/search/v1.0/search?emptySearch=true&filter=",
 			URLCodec.encodeURL(
 				StringBundler.concat(
-					"cmsSection eq 'products' and classNameId ne ",
+					"classNameId ne ",
 					PortalUtil.getClassNameId(ObjectEntryFolder.class),
-					" and groupIds/any(g:g eq ", objectEntry.getGroupId(),
-					") and not (entryClassPK in (",
+					" and cmsSection eq 'products' and groupIds/any(g:g eq ",
+					objectEntry.getGroupId(), ") and not (entryClassPK in (",
 					objectEntry.getObjectEntryId())),
 			"{relatedObjectEntryIds}", URLCodec.encodeURL("))"),
 			"&nestedFields=embedded,embedded.images,",
