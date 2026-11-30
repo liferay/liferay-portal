@@ -5,6 +5,7 @@
 
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import {openToast} from 'frontend-js-components-web';
 import fetch from 'jest-fetch-mock';
 import React from 'react';
 
@@ -13,6 +14,11 @@ import '@testing-library/jest-dom';
 import PageTreePickerModal from '../../../src/main/resources/META-INF/resources/js/components/page_tree_picker/PageTreePickerModal';
 import {SitePage} from '../../../src/main/resources/META-INF/resources/js/components/page_tree_picker/createSitePageDataSource';
 import checkAccessibility from '../../__lib__/checkAccessibility';
+
+jest.mock('frontend-js-components-web', () => ({
+	...(jest.requireActual('frontend-js-components-web') as object),
+	openToast: jest.fn(),
+}));
 
 const DATE_MODIFIED_RANGE = {startDate: '2026-11-01T00:00:00.000Z'};
 
@@ -1228,11 +1234,100 @@ describe('PageTreePickerModal', () => {
 
 		expect(await screen.findByText('public-pages')).toBeInTheDocument();
 
+		await waitFor(() =>
+			expect(openToast).toHaveBeenCalledWith(
+				expect.objectContaining({
+					message: 'an-unexpected-error-occurred',
+					type: 'danger',
+				})
+			)
+		);
+
 		expect(onClose).not.toHaveBeenCalled();
 
 		await userEvent.click(screen.getByRole('button', {name: 'cancel'}));
 
 		expect(onClose).toHaveBeenCalled();
+	});
+
+	it('shows the error title returned by a failed request', async () => {
+		fetch.mockResponse(async () => ({
+			body: JSON.stringify({
+				status: 'BAD_REQUEST',
+				title: 'Feature flag LPD-38869 is disabled for company 20097',
+			}),
+			status: 400,
+		}));
+
+		render(
+			<PageTreePickerModal
+				onClose={jest.fn()}
+				onSubmit={() => {}}
+				privateLayout
+				siteExternalReferenceCode="site-erc"
+			/>
+		);
+
+		await waitFor(() =>
+			expect(openToast).toHaveBeenCalledWith(
+				expect.objectContaining({
+					message:
+						'Feature flag LPD-38869 is disabled for company 20097',
+					type: 'danger',
+				})
+			)
+		);
+	});
+
+	it('shows the error message returned by a failed request without a title', async () => {
+		fetch.mockResponse(async () => ({
+			body: JSON.stringify({message: 'The site is not available'}),
+			status: 500,
+		}));
+
+		render(
+			<PageTreePickerModal
+				onClose={jest.fn()}
+				onSubmit={() => {}}
+				privateLayout
+				siteExternalReferenceCode="site-erc"
+			/>
+		);
+
+		await waitFor(() =>
+			expect(openToast).toHaveBeenCalledWith(
+				expect.objectContaining({
+					message: 'The site is not available',
+					type: 'danger',
+				})
+			)
+		);
+	});
+
+	it('escapes the error returned by a failed request', async () => {
+		fetch.mockResponse(async () => ({
+			body: JSON.stringify({title: '<b>Private pages are disabled</b>'}),
+			status: 400,
+		}));
+
+		render(
+			<PageTreePickerModal
+				onClose={jest.fn()}
+				onSubmit={() => {}}
+				privateLayout
+				siteExternalReferenceCode="site-erc"
+			/>
+		);
+
+		await waitFor(() =>
+			expect(openToast).toHaveBeenCalledWith(
+				expect.objectContaining({
+					message:
+						'&lt;b&gt;Private pages are disabled&lt;&#047;b&gt;',
+					type: 'danger',
+				})
+			)
+		);
 	});
 
 	it('has no accessibility violations', async () => {

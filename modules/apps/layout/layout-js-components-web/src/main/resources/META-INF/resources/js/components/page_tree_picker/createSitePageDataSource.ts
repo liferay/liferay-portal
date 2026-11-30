@@ -53,9 +53,9 @@ async function fetchPage(
 	});
 
 	if (!response.ok) {
-		throw new Error(
-			`Request to ${requestURL.pathname} failed with status ${response.status}`
-		);
+		const {message, title} = await response.json().catch(() => ({}));
+
+		throw new Error(title ?? message);
 	}
 
 	const {items = [], totalCount = 0} = (await response.json()) as {
@@ -293,9 +293,11 @@ export default function createSitePageDataSource({
 				}
 
 				if (!response.ok) {
-					throw new Error(
-						`Request to ${requestURL.pathname} failed with status ${response.status}`
-					);
+					const {message, title} = await response
+						.json()
+						.catch(() => ({}));
+
+					throw new Error(title ?? message);
 				}
 
 				return (await response.json()) as SitePage;

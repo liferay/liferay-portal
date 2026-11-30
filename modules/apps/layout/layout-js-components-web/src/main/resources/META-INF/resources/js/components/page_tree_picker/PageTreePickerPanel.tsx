@@ -7,7 +7,7 @@ import ClayForm, {ClayInput} from '@clayui/form';
 import ClayIcon from '@clayui/icon';
 import ClayLoadingIndicator from '@clayui/loading-indicator';
 import {openToast, useStableCallback} from 'frontend-js-components-web';
-import {sub} from 'frontend-js-web';
+import {escapeHTML, sub} from 'frontend-js-web';
 import React, {useEffect, useRef, useState} from 'react';
 
 import {
@@ -40,9 +40,11 @@ function ShiftHint() {
 	);
 }
 
-function openErrorToast() {
+function openErrorToast(error: unknown) {
 	openToast({
-		message: Liferay.Language.get('an-unexpected-error-occurred'),
+		message:
+			escapeHTML((error as Error)?.message ?? '') ||
+			Liferay.Language.get('an-unexpected-error-occurred'),
 		title: Liferay.Language.get('error'),
 		type: 'danger',
 	});
@@ -88,7 +90,7 @@ export default function PageTreePickerPanel<T>({
 	const defaultSelectedEntriesRef = useRef(defaultSelectedEntries);
 
 	const handleError = useStableCallback((error: unknown) =>
-		onError ? onError(error) : openErrorToast()
+		onError ? onError(error) : openErrorToast(error)
 	);
 
 	useEffect(() => {
