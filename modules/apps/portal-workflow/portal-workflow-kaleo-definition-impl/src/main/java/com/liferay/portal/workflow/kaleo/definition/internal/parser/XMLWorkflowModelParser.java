@@ -422,6 +422,20 @@ public class XMLWorkflowModelParser implements WorkflowModelParser {
 					agentDefinitionExternalReferenceCode));
 		}
 
+		String inputVariables = _normalizeJSONArrayJSON(
+			aiHubAgentElement.elementTextTrim("input-variables"));
+
+		if (inputVariables != null) {
+			settings.add(new Setting("inputVariables", inputVariables));
+		}
+
+		String outputVariables = _normalizeJSONArrayJSON(
+			aiHubAgentElement.elementTextTrim("output-variables"));
+
+		if (outputVariables != null) {
+			settings.add(new Setting("outputVariables", outputVariables));
+		}
+
 		String timeout = aiHubAgentElement.elementTextTrim("timeout");
 
 		if (timeout != null) {

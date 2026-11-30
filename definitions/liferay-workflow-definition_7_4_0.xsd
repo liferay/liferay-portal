@@ -228,6 +228,8 @@
 					<xs:sequence>
 						<xs:element minOccurs="0" ref="labels" />
 						<xs:element name="agent-definition-external-reference-code" type="xs:string" />
+						<xs:element minOccurs="0" name="input-variables" type="xs:string" />
+						<xs:element minOccurs="0" name="output-variables" type="xs:string" />
 						<xs:element minOccurs="0" name="timeout" type="xs:int" />
 						<xs:element ref="transitions" />
 					</xs:sequence>
