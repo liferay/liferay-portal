@@ -22,7 +22,7 @@ String renderURL = (String)request.getAttribute(CommerceClientExtensionWebKeys.R
 <div class="form-group form-group-item" id="<portlet:namespace />commerceCheckoutStepContainer"></div>
 
 <c:if test="<%= Validator.isNotNull(clientId) %>">
-	<input id="payment-client-id" name="clientId" type="hidden" value="<%= clientId %>" />
+	<input id="payment-client-id" name="clientId" type="hidden" value="<%= HtmlUtil.escapeAttribute(clientId) %>" />
 </c:if>
 
 <c:if test="<%= orderId > 0 %>">
