@@ -47,8 +47,8 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.workflow.kaleo.forms.constants.KaleoFormsPortletKeys;
 import com.liferay.portal.workflow.kaleo.forms.constants.KaleoFormsWebKeys;
 import com.liferay.portal.workflow.kaleo.forms.model.KaleoProcess;
-import com.liferay.portal.workflow.kaleo.forms.service.permission.KaleoProcessPermission;
 import com.liferay.portal.workflow.kaleo.forms.web.internal.display.context.helper.KaleoFormsAdminRequestHelper;
+import com.liferay.portal.workflow.kaleo.forms.web.internal.security.permission.resource.KaleoProcessPermission;
 
 import jakarta.portlet.PortletException;
 import jakarta.portlet.PortletURL;
@@ -437,7 +437,7 @@ public class KaleoFormsViewRecordsDisplayContext {
 		return searchContainer.getTotal();
 	}
 
-	public boolean hasSubmitPermission() {
+	public boolean hasSubmitPermission() throws PortalException {
 		return KaleoProcessPermission.contains(
 			_kaleoFormsAdminRequestHelper.getPermissionChecker(), _kaleoProcess,
 			ActionKeys.SUBMIT);

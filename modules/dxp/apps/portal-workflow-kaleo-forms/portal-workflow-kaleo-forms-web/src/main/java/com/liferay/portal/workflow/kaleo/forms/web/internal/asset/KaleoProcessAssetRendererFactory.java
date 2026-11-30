@@ -13,11 +13,11 @@ import com.liferay.dynamic.data.lists.model.DDLRecordVersion;
 import com.liferay.dynamic.data.lists.service.DDLRecordLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.workflow.kaleo.forms.constants.KaleoFormsPortletKeys;
 import com.liferay.portal.workflow.kaleo.forms.model.KaleoProcess;
 import com.liferay.portal.workflow.kaleo.forms.service.KaleoProcessLinkLocalService;
 import com.liferay.portal.workflow.kaleo.forms.service.KaleoProcessLocalService;
-import com.liferay.portal.workflow.kaleo.forms.service.permission.KaleoProcessPermission;
 
 import jakarta.portlet.Portlet;
 
@@ -100,7 +100,7 @@ public class KaleoProcessAssetRendererFactory
 			PermissionChecker permissionChecker, long classPK, String actionId)
 		throws Exception {
 
-		return KaleoProcessPermission.contains(
+		return _kaleoProcessModelResourcePermission.contains(
 			permissionChecker, classPK, actionId);
 	}
 
@@ -112,6 +112,12 @@ public class KaleoProcessAssetRendererFactory
 
 	@Reference
 	private KaleoProcessLocalService _kaleoProcessLocalService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.portal.workflow.kaleo.forms.model.KaleoProcess)"
+	)
+	private ModelResourcePermission<KaleoProcess>
+		_kaleoProcessModelResourcePermission;
 
 	@Reference(
 		target = "(jakarta.portlet.name=" + KaleoFormsPortletKeys.KALEO_FORMS_ADMIN + ")"

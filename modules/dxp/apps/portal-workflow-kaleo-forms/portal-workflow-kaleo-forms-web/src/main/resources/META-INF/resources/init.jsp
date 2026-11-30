@@ -49,7 +49,7 @@ page import="com.liferay.portal.workflow.kaleo.forms.constants.KaleoFormsPortlet
 page import="com.liferay.portal.workflow.kaleo.forms.constants.KaleoFormsWebKeys" %><%@
 page import="com.liferay.portal.workflow.kaleo.forms.exception.NoSuchKaleoProcessException" %><%@
 page import="com.liferay.portal.workflow.kaleo.forms.model.KaleoProcess" %><%@
-page import="com.liferay.portal.workflow.kaleo.forms.service.permission.KaleoProcessPermission" %><%@
+page import="com.liferay.portal.workflow.kaleo.forms.web.internal.security.permission.resource.KaleoProcessPermission" %><%@
 page import="com.liferay.taglib.search.ResultRow" %>
 
 <%@ page import="jakarta.portlet.PortletURL" %>

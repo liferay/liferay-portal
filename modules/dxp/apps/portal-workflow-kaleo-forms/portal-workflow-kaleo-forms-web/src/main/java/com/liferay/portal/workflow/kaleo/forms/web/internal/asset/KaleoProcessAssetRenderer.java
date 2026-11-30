@@ -30,7 +30,7 @@ import com.liferay.portal.workflow.kaleo.forms.constants.KaleoFormsWebKeys;
 import com.liferay.portal.workflow.kaleo.forms.model.KaleoProcess;
 import com.liferay.portal.workflow.kaleo.forms.model.KaleoProcessLink;
 import com.liferay.portal.workflow.kaleo.forms.service.KaleoProcessLinkLocalService;
-import com.liferay.portal.workflow.kaleo.forms.service.permission.KaleoProcessPermission;
+import com.liferay.portal.workflow.kaleo.forms.web.internal.security.permission.resource.KaleoProcessPermission;
 
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletResponse;
@@ -157,14 +157,18 @@ public class KaleoProcessAssetRenderer
 	}
 
 	@Override
-	public boolean hasEditPermission(PermissionChecker permissionChecker) {
+	public boolean hasEditPermission(PermissionChecker permissionChecker)
+		throws PortalException {
+
 		return KaleoProcessPermission.contains(
 			permissionChecker, _kaleoProcess,
 			KaleoFormsActionKeys.COMPLETE_FORM);
 	}
 
 	@Override
-	public boolean hasViewPermission(PermissionChecker permissionChecker) {
+	public boolean hasViewPermission(PermissionChecker permissionChecker)
+		throws PortalException {
+
 		return KaleoProcessPermission.contains(
 			permissionChecker, _kaleoProcess,
 			KaleoFormsActionKeys.COMPLETE_FORM);

@@ -14,12 +14,13 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.configuration.icon.BaseJSPPortletConfigurationIcon;
 import com.liferay.portal.kernel.portlet.configuration.icon.PortletConfigurationIcon;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.workflow.kaleo.forms.constants.KaleoFormsPortletKeys;
-import com.liferay.portal.workflow.kaleo.forms.service.permission.KaleoProcessPermission;
+import com.liferay.portal.workflow.kaleo.forms.model.KaleoProcess;
 
 import jakarta.portlet.PortletRequest;
 
@@ -92,7 +93,7 @@ public class ExportKaleoProcessPortletConfigurationIcon
 		}
 
 		try {
-			return KaleoProcessPermission.contains(
+			return _kaleoProcessModelResourcePermission.contains(
 				themeDisplay.getPermissionChecker(), kaleoProcessId,
 				ActionKeys.VIEW);
 		}
@@ -115,6 +116,12 @@ public class ExportKaleoProcessPortletConfigurationIcon
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		ExportKaleoProcessPortletConfigurationIcon.class);
+
+	@Reference(
+		target = "(model.class.name=com.liferay.portal.workflow.kaleo.forms.model.KaleoProcess)"
+	)
+	private ModelResourcePermission<KaleoProcess>
+		_kaleoProcessModelResourcePermission;
 
 	@Reference
 	private Language _language;
