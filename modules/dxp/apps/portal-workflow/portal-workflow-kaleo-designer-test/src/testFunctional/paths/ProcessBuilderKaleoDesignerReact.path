@@ -561,7 +561,7 @@
 </tr>
 <tr>
 	<td>SINGLE_SIDEBAR_HEADER</td>
-	<td>//div[contains(@class,'sidebar-header')]//span[contains(@class,'title')]</td>
+	<td>//div[@class='sidebar-header']//span[contains(@class,'title')]</td>
 	<td></td>
 </tr>
 <tr>
