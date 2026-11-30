@@ -212,6 +212,27 @@ public class ListTypeEntry implements Cloneable, Serializable {
 
 	protected Map<String, String> name_i18n;
 
+	public Integer getPriority() {
+		return priority;
+	}
+
+	public void setPriority(Integer priority) {
+		this.priority = priority;
+	}
+
+	public void setPriority(
+		UnsafeSupplier<Integer, Exception> priorityUnsafeSupplier) {
+
+		try {
+			priority = priorityUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected Integer priority;
+
 	public Status getStatus() {
 		return status;
 	}
@@ -305,4 +326,4 @@ public class ListTypeEntry implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1058101252
+// LIFERAY-REST-BUILDER-HASH:-1301764557

@@ -166,6 +166,16 @@ public class ListTypeEntrySerDes {
 			sb.append(_toJSON(listTypeEntry.getName_i18n()));
 		}
 
+		if (listTypeEntry.getPriority() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"priority\": ");
+
+			sb.append(listTypeEntry.getPriority());
+		}
+
 		if (listTypeEntry.getStatus() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -292,6 +302,13 @@ public class ListTypeEntrySerDes {
 			map.put("name_i18n", String.valueOf(listTypeEntry.getName_i18n()));
 		}
 
+		if (listTypeEntry.getPriority() == null) {
+			map.put("priority", null);
+		}
+		else {
+			map.put("priority", String.valueOf(listTypeEntry.getPriority()));
+		}
+
 		if (listTypeEntry.getStatus() == null) {
 			map.put("status", null);
 		}
@@ -359,6 +376,9 @@ public class ListTypeEntrySerDes {
 			}
 			else if (Objects.equals(jsonParserFieldName, "name_i18n")) {
 				return true;
+			}
+			else if (Objects.equals(jsonParserFieldName, "priority")) {
+				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "status")) {
 				return false;
@@ -430,6 +450,12 @@ public class ListTypeEntrySerDes {
 				if (jsonParserFieldValue != null) {
 					listTypeEntry.setName_i18n(
 						(Map<String, String>)jsonParserFieldValue);
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "priority")) {
+				if (jsonParserFieldValue != null) {
+					listTypeEntry.setPriority(
+						Integer.valueOf((String)jsonParserFieldValue));
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "status")) {
@@ -535,4 +561,4 @@ public class ListTypeEntrySerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-698354987
+// LIFERAY-REST-BUILDER-HASH:1808935112
