@@ -398,7 +398,7 @@ public interface FriendlyURLEntryLocalService
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Map<Long, FriendlyURLEntryTitles> getMainFriendlyURLEntryTitles(
+	public Map<Long, FriendlyURLEntryTitles> getMainFriendlyURLEntryTitlesMap(
 		long classNameId, long[] classPKs);
 
 	/**
@@ -523,4 +523,4 @@ public interface FriendlyURLEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1629702325
+// LIFERAY-SERVICE-BUILDER-HASH:-1252638123
