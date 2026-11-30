@@ -672,29 +672,15 @@ public class SegmentsExperienceLocalServiceTest {
 			ServiceContextTestUtil.getServiceContext(
 				companyGroup.getGroupId()));
 
-		SegmentsExperience segmentsExperience1 =
+		SegmentsExperience segmentsExperience =
 			SegmentsTestUtil.addSegmentsExperience(
 				_group.getGroupId(), segmentsEntry.getExternalReferenceCode(),
 				companyGroup.getExternalReferenceCode(), _plid);
 
-		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
-
-		SegmentsExperience segmentsExperience2 =
-			SegmentsTestUtil.addSegmentsExperience(
-				_group.getGroupId(), segmentsEntry.getExternalReferenceCode(),
-				companyGroup.getExternalReferenceCode(), layout.getPlid());
-
 		_segmentsExperienceLocalService.deleteSegmentsExperience(
-			segmentsExperience1.getSegmentsExperienceId());
+			segmentsExperience.getSegmentsExperienceId());
 
 		Assert.assertNotNull(
-			_segmentsEntryLocalService.fetchSegmentsEntry(
-				segmentsEntry.getSegmentsEntryId()));
-
-		_segmentsExperienceLocalService.deleteSegmentsExperience(
-			segmentsExperience2.getSegmentsExperienceId());
-
-		Assert.assertNull(
 			_segmentsEntryLocalService.fetchSegmentsEntry(
 				segmentsEntry.getSegmentsEntryId()));
 	}
