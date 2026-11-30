@@ -7,11 +7,13 @@ package com.liferay.message.boards.web.internal.util;
 
 import com.liferay.message.boards.model.MBCategory;
 import com.liferay.message.boards.model.MBMessage;
+import com.liferay.message.boards.settings.MBGroupServiceSettings;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -187,6 +189,30 @@ public class MBUtilTest {
 					messageId, StringUtil.randomString(), renderResponse),
 				StringBundler.concat(
 					StringPool.POUND, namespace, "message_", messageId)));
+	}
+
+	@Test
+	public void testGetThreadPriority() {
+		MBGroupServiceSettings mbGroupServiceSettings = Mockito.mock(
+			MBGroupServiceSettings.class);
+
+		String image = "<b>" + RandomTestUtil.randomString() + "</b>";
+		String languageId = RandomTestUtil.randomString();
+
+		Mockito.when(
+			mbGroupServiceSettings.getPriorities(languageId)
+		).thenReturn(
+			new String[] {
+				StringBundler.concat(
+					RandomTestUtil.randomString(), "|", image, "|1.0")
+			}
+		);
+
+		String[] threadPriority = MBUtil.getThreadPriority(
+			mbGroupServiceSettings, languageId, 1.0);
+
+		Assert.assertEquals(HtmlUtil.escapeAttribute(image), threadPriority[1]);
+		Assert.assertNotEquals(image, threadPriority[1]);
 	}
 
 	private static <T> T _getSecondArgument(InvocationOnMock invocationOnMock) {
