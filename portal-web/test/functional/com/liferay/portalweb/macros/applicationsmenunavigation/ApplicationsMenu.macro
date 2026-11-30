@@ -37,6 +37,8 @@ definition {
 				key_panel = ${panel},
 				locator1 = "ApplicationsMenu#PANEL_TITLE");
 		}
+
+		ProductMenuHelper.openProductMenu();
 	}
 
 	@summary = "Default summary"
