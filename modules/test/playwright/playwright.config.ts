@@ -128,6 +128,7 @@ import {config as frontendTaglibConfig} from './tests/frontend-taglib/main/confi
 import {config as frontendTaglibSpaOffConfig} from './tests/frontend-taglib/spa-off/config';
 import {config as frontendTheme} from './tests/frontend-theme/main/config';
 import {config as headlessBuilderImplConfig} from './tests/headless-builder-impl/main/config';
+import {config as headlessBuilderWebClusterConfig} from './tests/headless-builder-web/cluster/config';
 import {config as headlessBuilderWebConfig} from './tests/headless-builder-web/main/config';
 import {config as headlessDiscoveryWebConfig} from './tests/headless-discovery-web/main/config';
 import {config as iframeWebConfig} from './tests/iframe-web/main/config';
@@ -424,6 +425,7 @@ export default defineConfig({
 		frontendTaglibSpaOffConfig,
 		frontendTheme,
 		headlessBuilderImplConfig,
+		headlessBuilderWebClusterConfig,
 		headlessBuilderWebConfig,
 		headlessDiscoveryWebConfig,
 		iframeWebConfig,
