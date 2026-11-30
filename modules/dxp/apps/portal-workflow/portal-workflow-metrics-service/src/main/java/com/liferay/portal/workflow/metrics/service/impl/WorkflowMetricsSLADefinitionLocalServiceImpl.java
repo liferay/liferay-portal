@@ -28,6 +28,7 @@ import com.liferay.portal.search.aggregation.bucket.FilterAggregationResult;
 import com.liferay.portal.search.aggregation.bucket.TermsAggregationResult;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
+import com.liferay.portal.search.engine.adapter.index.RefreshIndexRequest;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.SearchSearchResponse;
 import com.liferay.portal.search.hits.SearchHit;
@@ -168,6 +169,12 @@ public class WorkflowMetricsSLADefinitionLocalServiceImpl
 			() -> {
 				_slaTaskResultWorkflowMetricsIndexer.deleteDocuments(
 					companyId, processId, workflowMetricsSLADefinitionId);
+
+				_searchEngineAdapter.execute(
+					new RefreshIndexRequest(
+						_indexNameBuilder.getIndexName(companyId) +
+							WorkflowMetricsIndexNameConstants.
+								SUFFIX_SLA_TASK_RESULT));
 
 				_slaKaleoTaskInstanceTokenReindexer.reindex(
 					companyId, processId);
@@ -315,6 +322,12 @@ public class WorkflowMetricsSLADefinitionLocalServiceImpl
 			() -> {
 				_slaTaskResultWorkflowMetricsIndexer.deleteDocuments(
 					companyId, processId, workflowMetricsSLADefinitionId);
+
+				_searchEngineAdapter.execute(
+					new RefreshIndexRequest(
+						_indexNameBuilder.getIndexName(companyId) +
+							WorkflowMetricsIndexNameConstants.
+								SUFFIX_SLA_TASK_RESULT));
 
 				_slaKaleoTaskInstanceTokenReindexer.reindex(
 					companyId, processId);
