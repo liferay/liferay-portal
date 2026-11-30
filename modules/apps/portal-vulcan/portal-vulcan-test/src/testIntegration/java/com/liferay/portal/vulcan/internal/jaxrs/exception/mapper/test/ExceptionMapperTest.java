@@ -185,6 +185,18 @@ public class ExceptionMapperTest {
 
 	@Test
 	@TestInfo("LPD-107137")
+	public void testPrincipalExceptionWithMissingEntityReturnNotFound()
+		throws Exception {
+
+		Assert.assertEquals(
+			404,
+			HTTPTestUtil.invokeToHttpCode(
+				null, "/test-vulcan/testPrincipalException3",
+				Http.Method.POST));
+	}
+
+	@Test
+	@TestInfo("LPD-107137")
 	public void testPrincipalExceptionWithViewActionReturnNotFound()
 		throws Exception {
 
@@ -254,18 +266,6 @@ public class ExceptionMapperTest {
 						Http.Method.POST));
 			}
 		);
-	}
-
-	@Test
-	@TestInfo("LPD-107137")
-	public void testPrincipalExceptionWithoutViewActionReturnForbidden()
-		throws Exception {
-
-		Assert.assertEquals(
-			403,
-			HTTPTestUtil.invokeToHttpCode(
-				null, "/test-vulcan/testPrincipalException3",
-				Http.Method.POST));
 	}
 
 	@Test
