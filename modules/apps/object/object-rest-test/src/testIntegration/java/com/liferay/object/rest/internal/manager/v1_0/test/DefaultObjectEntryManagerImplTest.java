@@ -4006,6 +4006,7 @@ public class DefaultObjectEntryManagerImplTest
 			parentObjectDefinition);
 	}
 
+	@FeatureFlag("LPD-108620")
 	@Test
 	public void testCopyObjectEntry() throws Exception {
 		DepotEntry depotEntry = _addDepotEntry();
@@ -13530,6 +13531,109 @@ public class DefaultObjectEntryManagerImplTest
 			objectDefinition.getObjectDefinitionId());
 	}
 
+	private void _testCopyObjectEntryWithObjectRelationship(
+			ObjectDefinition childObjectDefinition, long groupId,
+			ObjectEntryFolder objectEntryFolder,
+			ObjectDefinition parentObjectDefinition,
+			int relatedObjectEntriesSize, String type)
+		throws Exception {
+
+		// With inheritance
+
+		ObjectRelationship objectRelationship =
+			_objectRelationshipLocalService.addObjectRelationship(
+				null, adminUser.getUserId(),
+				parentObjectDefinition.getObjectDefinitionId(),
+				childObjectDefinition.getObjectDefinitionId(), 0,
+				ObjectRelationshipConstants.DELETION_TYPE_CASCADE, null, true,
+				RandomTestUtil.randomLocaleStringMap(), StringUtil.randomId(),
+				false, type, null);
+
+		ObjectEntry parentObjectEntry =
+			_defaultObjectEntryManager.addObjectEntry(
+				_simpleDTOConverterContext, parentObjectDefinition,
+				new ObjectEntry() {
+					{
+						objectEntryFolderId =
+							objectEntryFolder.getObjectEntryFolderId();
+						properties = HashMapBuilder.<String, Object>put(
+							"textObjectFieldName", RandomTestUtil.randomString()
+						).build();
+					}
+				},
+				String.valueOf(groupId));
+
+		for (int i = 0; i < relatedObjectEntriesSize; i++) {
+			_defaultObjectEntryManager.addRelatedObjectEntry(
+				_simpleDTOConverterContext,
+				parentObjectEntry.getExternalReferenceCode(),
+				new ObjectEntry() {
+					{
+						objectEntryFolderId =
+							objectEntryFolder.getObjectEntryFolderId();
+						properties = HashMapBuilder.<String, Object>put(
+							"textObjectFieldName", RandomTestUtil.randomString()
+						).build();
+					}
+				},
+				objectRelationship, String.valueOf(groupId));
+		}
+
+		ObjectEntry copiedParentObjectEntry =
+			_defaultObjectEntryManager.copyObjectEntry(
+				_simpleDTOConverterContext, parentObjectEntry.getId(),
+				objectEntryFolder.getObjectEntryFolderId(), false);
+
+		Page<ObjectEntry> page =
+			_defaultObjectEntryManager.getRelatedObjectEntries(
+				_simpleDTOConverterContext, copiedParentObjectEntry.getId(),
+				objectRelationship, null);
+
+		Collection<ObjectEntry> objectEntries = page.getItems();
+
+		Assert.assertEquals(
+			objectEntries.toString(), relatedObjectEntriesSize,
+			objectEntries.size());
+
+		for (ObjectEntry copiedChildObjectEntry : objectEntries) {
+			Status status = copiedChildObjectEntry.getStatus();
+
+			AssertUtils.assertEquals(
+				WorkflowConstants.STATUS_DRAFT, status.getCode());
+		}
+
+		page = _defaultObjectEntryManager.getRelatedObjectEntries(
+			_simpleDTOConverterContext, parentObjectEntry.getId(),
+			objectRelationship, null);
+
+		objectEntries = page.getItems();
+
+		Assert.assertEquals(
+			objectEntries.toString(), relatedObjectEntriesSize,
+			objectEntries.size());
+
+		// Without inheritance
+
+		objectRelationship =
+			_objectRelationshipLocalService.updateObjectRelationship(
+				objectRelationship.getExternalReferenceCode(),
+				objectRelationship.getObjectRelationshipId(), 0,
+				objectRelationship.getDeletionType(), null, false,
+				objectRelationship.getLabelMap(), null);
+
+		copiedParentObjectEntry = _defaultObjectEntryManager.copyObjectEntry(
+			_simpleDTOConverterContext, parentObjectEntry.getId(),
+			objectEntryFolder.getObjectEntryFolderId(), false);
+
+		page = _defaultObjectEntryManager.getRelatedObjectEntries(
+			_simpleDTOConverterContext, copiedParentObjectEntry.getId(),
+			objectRelationship, null);
+
+		objectEntries = page.getItems();
+
+		Assert.assertEquals(objectEntries.toString(), 0, objectEntries.size());
+	}
+
 	private void _testCopyObjectEntryWithRelatedObjectEntries(
 			long groupId, ObjectEntryFolder objectEntryFolder)
 		throws Exception {
@@ -13646,104 +13750,14 @@ public class DefaultObjectEntryManagerImplTest
 
 		Assert.assertEquals(objectEntries.toString(), 2, objectEntries.size());
 
-		// One to many relationship with inheritance
-
-		ObjectRelationship oneToManyObjectRelationship =
-			_objectRelationshipLocalService.addObjectRelationship(
-				null, adminUser.getUserId(),
-				parentObjectDefinition.getObjectDefinitionId(),
-				childObjectDefinition.getObjectDefinitionId(), 0,
-				ObjectRelationshipConstants.DELETION_TYPE_CASCADE, null, true,
-				RandomTestUtil.randomLocaleStringMap(), StringUtil.randomId(),
-				false, ObjectRelationshipConstants.TYPE_ONE_TO_MANY, null);
-
-		parentObjectEntry = _defaultObjectEntryManager.addObjectEntry(
-			_simpleDTOConverterContext, parentObjectDefinition,
-			new ObjectEntry() {
-				{
-					objectEntryFolderId =
-						objectEntryFolder.getObjectEntryFolderId();
-					properties = HashMapBuilder.<String, Object>put(
-						"textObjectFieldName", RandomTestUtil.randomString()
-					).build();
-				}
-			},
-			String.valueOf(groupId));
-
-		_defaultObjectEntryManager.addRelatedObjectEntry(
-			_simpleDTOConverterContext,
-			parentObjectEntry.getExternalReferenceCode(),
-			new ObjectEntry() {
-				{
-					objectEntryFolderId =
-						objectEntryFolder.getObjectEntryFolderId();
-					properties = HashMapBuilder.<String, Object>put(
-						"textObjectFieldName", RandomTestUtil.randomString()
-					).build();
-				}
-			},
-			oneToManyObjectRelationship, String.valueOf(groupId));
-		_defaultObjectEntryManager.addRelatedObjectEntry(
-			_simpleDTOConverterContext,
-			parentObjectEntry.getExternalReferenceCode(),
-			new ObjectEntry() {
-				{
-					objectEntryFolderId =
-						objectEntryFolder.getObjectEntryFolderId();
-					properties = HashMapBuilder.<String, Object>put(
-						"textObjectFieldName", RandomTestUtil.randomString()
-					).build();
-				}
-			},
-			oneToManyObjectRelationship, String.valueOf(groupId));
-
-		copiedParentObjectEntry = _defaultObjectEntryManager.copyObjectEntry(
-			_simpleDTOConverterContext, parentObjectEntry.getId(),
-			objectEntryFolder.getObjectEntryFolderId(), false);
-
-		page = _defaultObjectEntryManager.getRelatedObjectEntries(
-			_simpleDTOConverterContext, copiedParentObjectEntry.getId(),
-			oneToManyObjectRelationship, null);
-
-		objectEntries = page.getItems();
-
-		Assert.assertEquals(objectEntries.toString(), 2, objectEntries.size());
-
-		for (ObjectEntry copiedChildObjectEntry : page.getItems()) {
-			Status status = copiedChildObjectEntry.getStatus();
-
-			AssertUtils.assertEquals(
-				WorkflowConstants.STATUS_DRAFT, status.getCode());
-		}
-
-		page = _defaultObjectEntryManager.getRelatedObjectEntries(
-			_simpleDTOConverterContext, parentObjectEntry.getId(),
-			oneToManyObjectRelationship, null);
-
-		objectEntries = page.getItems();
-
-		Assert.assertEquals(objectEntries.toString(), 2, objectEntries.size());
-
-		// One to many relationship without inheritance
-
-		oneToManyObjectRelationship =
-			_objectRelationshipLocalService.updateObjectRelationship(
-				oneToManyObjectRelationship.getExternalReferenceCode(),
-				oneToManyObjectRelationship.getObjectRelationshipId(), 0,
-				oneToManyObjectRelationship.getDeletionType(), null, false,
-				oneToManyObjectRelationship.getLabelMap(), null);
-
-		copiedParentObjectEntry = _defaultObjectEntryManager.copyObjectEntry(
-			_simpleDTOConverterContext, parentObjectEntry.getId(),
-			objectEntryFolder.getObjectEntryFolderId(), false);
-
-		page = _defaultObjectEntryManager.getRelatedObjectEntries(
-			_simpleDTOConverterContext, copiedParentObjectEntry.getId(),
-			oneToManyObjectRelationship, null);
-
-		objectEntries = page.getItems();
-
-		Assert.assertEquals(objectEntries.toString(), 0, objectEntries.size());
+		_testCopyObjectEntryWithObjectRelationship(
+			childObjectDefinition, groupId, objectEntryFolder,
+			parentObjectDefinition, 2,
+			ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
+		_testCopyObjectEntryWithObjectRelationship(
+			childObjectDefinition, groupId, objectEntryFolder,
+			parentObjectDefinition, 1,
+			ObjectRelationshipConstants.TYPE_ONE_TO_ONE);
 
 		objectDefinitionLocalService.deleteObjectDefinition(
 			childObjectDefinition.getObjectDefinitionId());
