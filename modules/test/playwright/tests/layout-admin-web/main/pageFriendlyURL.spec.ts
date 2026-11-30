@@ -8,10 +8,12 @@ import {expect, mergeTests} from '@playwright/test';
 import {apiHelpersTest} from '../../../fixtures/apiHelpersTest';
 import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
+import {languageOverridePageTest} from '../../../fixtures/languageOverridePageTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {pagesAdminPagesTest} from '../../../fixtures/pagesAdminPagesTest';
 import {liferayConfig} from '../../../liferay.config';
 import getRandomString from '../../../utils/getRandomString';
+import {waitForAlert} from '../../../utils/waitForAlert';
 import getFragmentDefinition from '../../layout-content-page-editor-web/main/utils/getFragmentDefinition';
 import getPageDefinition from '../../layout-content-page-editor-web/main/utils/getPageDefinition';
 import {pagesPagesTest} from './fixtures/pagesPagesTest';
@@ -22,6 +24,7 @@ const test = mergeTests(
 		'LPS-178052': {enabled: true},
 	}),
 	isolatedSiteTest,
+	languageOverridePageTest,
 	loginTest(),
 	pagesAdminPagesTest,
 	pagesPagesTest
@@ -176,3 +179,86 @@ test('Friendly URLs Only Display Locale Once', async ({
 
 	expect(newURL.pathname).toBe('/es/web/' + site.name + '/test-pagina');
 });
+
+test(
+	'Duplicate friendly URL message shows the page name as text',
+	{tag: '@LPD-118233'},
+	async ({
+		apiHelpers,
+		languageOverridePage,
+		page,
+		pageConfigurationPage,
+		pagesAdminPage,
+		site,
+	}) => {
+
+		// Show the page name in the message
+
+		const languageKey = 'please-enter-a-unique-friendly-url';
+
+		await languageOverridePage.goto();
+		await languageOverridePage.searchLanguageKey(languageKey);
+		await page
+			.getByRole('link', {
+				name: `${languageKey} Please enter a unique friendly URL.`,
+			})
+			.click();
+		await languageOverridePage.updateTranslation(
+			'en-US',
+			'Please enter a unique friendly URL. {0} <em>{1}</em> has the same friendly URL.'
+		);
+		await languageOverridePage.saveButton.click();
+
+		await waitForAlert(page);
+
+		// Create two pages, the first one with a known friendly URL
+
+		const randomString = getRandomString();
+
+		const pageName = `<b>${randomString}</b>`;
+
+		await apiHelpers.headlessDelivery.createSitePage({
+			siteId: site.id,
+			title: pageName,
+		});
+
+		const secondPageName = getRandomString();
+
+		await apiHelpers.headlessDelivery.createSitePage({
+			siteId: site.id,
+			title: secondPageName,
+		});
+
+		const friendlyURL = `/${getRandomString()}`;
+
+		await pagesAdminPage.goto(site.friendlyUrlPath);
+		await pageConfigurationPage.goToSection(pageName, 'General');
+		await pageConfigurationPage.setFriendlyURL(friendlyURL, 'english');
+
+		// Save the second page with the same friendly URL
+
+		await pagesAdminPage.goto(site.friendlyUrlPath);
+		await pageConfigurationPage.goToSection(secondPageName, 'General');
+
+		await pageConfigurationPage.fillFriendlyURL(friendlyURL, 'english');
+		await pageConfigurationPage.saveButton.click();
+
+		const message = page
+			.getByRole('alert')
+			.filter({hasText: 'Please enter a unique friendly URL.'});
+
+		await expect.soft(message).toBeVisible();
+
+		await expect.soft(message).toContainText(pageName);
+		await expect
+			.soft(message.locator('b', {hasText: randomString}))
+			.toHaveCount(0);
+
+		// Remove the override
+
+		await languageOverridePage.goto();
+		await languageOverridePage.changeFilter('Selected Language');
+		await languageOverridePage.searchLanguageKey(languageKey);
+		await languageOverridePage.removeAllTranslationOverrides(languageKey);
+	}
+);

@@ -43,6 +43,50 @@ export class PageConfigurationPage {
 		this.url = page.getByLabel('URL').first();
 	}
 
+	async fillFriendlyURL(
+		friendlyURL: string,
+		language: 'spanish' | 'english'
+	) {
+		const languageIds = {english: 'en_US', spanish: 'es_ES'};
+
+		const selectLanguage = async (name: string) => {
+			const toggle = this.page.locator(
+				'.form-group.friendly-url .input-localized-trigger'
+			);
+
+			const option = this.page.getByRole('menuitem', {name});
+
+			await clickAndExpectToBeVisible({target: option, trigger: toggle});
+
+			const isActive = await option.evaluate((element) =>
+				element.classList.contains('active')
+			);
+
+			if (isActive) {
+				await toggle.click();
+			}
+			else {
+				await option.click();
+			}
+		};
+
+		await selectLanguage(language);
+
+		await this.friendlyURL.fill(friendlyURL);
+
+		// The localized input debounces copying the typed value into the hidden
+		// input of the selected language, so switching back to the default
+		// language too early discards it
+
+		await expect(
+			this.page.locator(
+				`input[name$="friendlyURL_${languageIds[language]}"]`
+			)
+		).toHaveValue(friendlyURL);
+
+		await selectLanguage('default');
+	}
+
 	async fillName(name: string) {
 		await fillAndClickOutside(this.page, this.name, name);
 	}
@@ -89,44 +133,7 @@ export class PageConfigurationPage {
 	}
 
 	async setFriendlyURL(friendlyURL: string, language: 'spanish' | 'english') {
-		const languageIds = {english: 'en_US', spanish: 'es_ES'};
-
-		const selectLanguage = async (name: string) => {
-			const toggle = this.page.locator(
-				'.form-group.friendly-url .input-localized-trigger'
-			);
-
-			const option = this.page.getByRole('menuitem', {name});
-
-			await clickAndExpectToBeVisible({target: option, trigger: toggle});
-
-			const isActive = await option.evaluate((element) =>
-				element.classList.contains('active')
-			);
-
-			if (isActive) {
-				await toggle.click();
-			}
-			else {
-				await option.click();
-			}
-		};
-
-		await selectLanguage(language);
-
-		await this.friendlyURL.fill(friendlyURL);
-
-		// The localized input debounces copying the typed value into the hidden
-		// input of the selected language, so switching back to the default
-		// language too early discards it
-
-		await expect(
-			this.page.locator(
-				`input[name$="friendlyURL_${languageIds[language]}"]`
-			)
-		).toHaveValue(friendlyURL);
-
-		await selectLanguage('default');
+		await this.fillFriendlyURL(friendlyURL, language);
 
 		await this.save();
 	}
