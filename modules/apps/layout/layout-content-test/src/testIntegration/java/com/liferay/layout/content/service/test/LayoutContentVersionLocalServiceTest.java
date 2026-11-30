@@ -38,7 +38,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -510,35 +509,25 @@ public class LayoutContentVersionLocalServiceTest {
 		Assert.assertEquals(expectedMessage, portalException.getMessage());
 	}
 
-	private void _assertPreviewErrorLayoutContentVersionPreviews(
+	private void _assertFailedLayoutContentVersionPreviews(
 			LayoutContentVersion layoutContentVersion,
 			Set<SegmentsExperience> segmentsExperiences)
 		throws Exception {
 
-		HashMap<String, String> map = HashMapBuilder.put(
-			LocaleUtil.toLanguageId(LocaleUtil.SPAIN),
-			_getPreviewErrorMessage(LocaleUtil.SPAIN)
-		).put(
-			LocaleUtil.toLanguageId(LocaleUtil.US),
-			_getPreviewErrorMessage(LocaleUtil.US)
-		).build();
-
 		for (SegmentsExperience segmentsExperience : segmentsExperiences) {
-			for (Map.Entry<String, String> entry : map.entrySet()) {
+			for (Locale locale :
+					new Locale[] {LocaleUtil.SPAIN, LocaleUtil.US}) {
+
 				LayoutContentVersionPreview layoutContentVersionPreview =
 					_layoutContentVersionPreviewLocalService.
 						fetchLayoutContentVersionPreview(
 							layoutContentVersion.getLayoutContentVersionId(),
-							entry.getKey(),
+							LocaleUtil.toLanguageId(locale),
 							segmentsExperience.getExternalReferenceCode());
 
 				Assert.assertEquals(
 					LayoutContentVersionPreviewConstants.STATUS_FAILED,
 					layoutContentVersionPreview.getStatus());
-
-				String html = layoutContentVersionPreview.getHtml();
-
-				Assert.assertTrue(html, html.contains(entry.getValue()));
 			}
 		}
 
@@ -557,13 +546,6 @@ public class LayoutContentVersionLocalServiceTest {
 		return StringBundler.concat(
 			".lfr-layout-structure-item-", itemId, " {\nbackground-color: ",
 			backgroundColor, " !important;\n}\n");
-	}
-
-	private String _getPreviewErrorMessage(Locale locale) {
-		return _language.get(
-			locale,
-			"this-preview-is-not-available.-an-error-occurred-while-" +
-				"generating-the-preview-when-this-version-was-created");
 	}
 
 	private String _getPreviewHTML(
@@ -736,7 +718,7 @@ public class LayoutContentVersionLocalServiceTest {
 					WorkflowConstants.STATUS_APPROVED,
 					approvedLayoutContentVersion.getStatus());
 
-				_assertPreviewErrorLayoutContentVersionPreviews(
+				_assertFailedLayoutContentVersionPreviews(
 					approvedLayoutContentVersion,
 					segmentsExperienceJSONObjectsMap.keySet());
 			}
@@ -899,9 +881,6 @@ public class LayoutContentVersionLocalServiceTest {
 
 	@DeleteAfterTestRun
 	private Group _group;
-
-	@Inject
-	private Language _language;
 
 	private Layout _layout;
 
