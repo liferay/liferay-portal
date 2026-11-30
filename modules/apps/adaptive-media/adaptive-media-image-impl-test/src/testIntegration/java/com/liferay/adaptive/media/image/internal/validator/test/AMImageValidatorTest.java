@@ -8,10 +8,13 @@ package com.liferay.adaptive.media.image.internal.validator.test;
 import com.liferay.adaptive.media.image.mime.type.AMImageMimeTypeProvider;
 import com.liferay.adaptive.media.image.validator.AMImageValidator;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.image.ImageMagick;
+import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.repository.model.FileVersionWrapper;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -33,31 +36,69 @@ public class AMImageValidatorTest {
 		new LiferayIntegrationTestRule();
 
 	@Test
-	public void testIsProcessingSupported() {
-		for (String mimeType :
-				_amImageMimeTypeProvider.getSupportedMimeTypes()) {
+	public void testIsProcessingSupported() throws Exception {
+		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
+				_getConfigurationTemporarySwapper("image/webp")) {
 
-			if (mimeType.equals(ContentTypes.IMAGE_SVG_XML)) {
-				Assert.assertFalse(
-					_amImageValidator.isProcessingSupported(
-						_getFileVersion(mimeType)));
-			}
-			else {
-				Assert.assertTrue(
-					_amImageValidator.isProcessingSupported(
-						_getFileVersion(mimeType)));
+			for (String mimeType :
+					_amImageMimeTypeProvider.getSupportedMimeTypes()) {
+
+				if (mimeType.equals(ContentTypes.IMAGE_SVG_XML) ||
+					(mimeType.equals("image/webp") &&
+					 !_imageMagick.isEnabled())) {
+
+					Assert.assertFalse(
+						_amImageValidator.isProcessingSupported(
+							_getFileVersion(mimeType)));
+				}
+				else {
+					Assert.assertTrue(
+						_amImageValidator.isProcessingSupported(
+							_getFileVersion(mimeType)));
+				}
 			}
 		}
 	}
 
 	@Test
-	public void testIsValid() {
-		for (String mimeType :
-				_amImageMimeTypeProvider.getSupportedMimeTypes()) {
+	public void testIsValid() throws Exception {
+		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
+				_getConfigurationTemporarySwapper("image/webp")) {
 
-			Assert.assertTrue(
-				_amImageValidator.isValid(_getFileVersion(mimeType)));
+			for (String mimeType :
+					_amImageMimeTypeProvider.getSupportedMimeTypes()) {
+
+				if (mimeType.equals("image/webp") &&
+					!_imageMagick.isEnabled()) {
+
+					Assert.assertFalse(
+						_amImageValidator.isValid(_getFileVersion(mimeType)));
+				}
+				else {
+					Assert.assertTrue(
+						_amImageValidator.isValid(_getFileVersion(mimeType)));
+				}
+			}
 		}
+
+		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
+				_getConfigurationTemporarySwapper()) {
+
+			Assert.assertFalse(
+				_amImageValidator.isValid(_getFileVersion("image/webp")));
+		}
+	}
+
+	private ConfigurationTemporarySwapper _getConfigurationTemporarySwapper(
+			String... mimeTypes)
+		throws Exception {
+
+		return new ConfigurationTemporarySwapper(
+			"com.liferay.adaptive.media.image.internal.configuration." +
+				"AMImageMagickConfiguration",
+			HashMapDictionaryBuilder.<String, Object>put(
+				"mimeTypes", mimeTypes
+			).build());
 	}
 
 	private FileVersion _getFileVersion(String mimeType) {
@@ -101,5 +142,8 @@ public class AMImageValidatorTest {
 
 	@Inject
 	private AMImageValidator _amImageValidator;
+
+	@Inject
+	private ImageMagick _imageMagick;
 
 }
