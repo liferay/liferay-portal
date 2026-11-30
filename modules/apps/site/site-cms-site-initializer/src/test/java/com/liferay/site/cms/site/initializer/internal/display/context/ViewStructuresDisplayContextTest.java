@@ -6,8 +6,8 @@
 package com.liferay.site.cms.site.initializer.internal.display.context;
 
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.test.util.ServiceTrackerListTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
-import com.liferay.site.cms.site.initializer.internal.util.ServiceTrackerListTestUtil;
 
 import java.util.Collections;
 

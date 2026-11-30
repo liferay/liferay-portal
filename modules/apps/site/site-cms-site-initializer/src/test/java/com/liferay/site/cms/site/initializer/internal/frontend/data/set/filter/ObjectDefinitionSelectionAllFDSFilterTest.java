@@ -11,11 +11,11 @@ import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceTrackerListTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.site.cms.site.initializer.contributor.CMSStructureObjectFolderContributor;
-import com.liferay.site.cms.site.initializer.internal.util.ServiceTrackerListTestUtil;
 
 import java.util.ArrayList;
 import java.util.List;
