@@ -52,6 +52,8 @@ async function assertSelectionsKeptAcrossPagination(
 
 	await userGroupsPage.userGroupsTableLink(userGroup.name, true).click();
 
+	await page.waitForLoadState('networkidle');
+
 	await expect(userGroupsPage.creationMenuNewButton).toBeVisible();
 
 	await userGroupsPage.creationMenuNewButton.click();
@@ -71,6 +73,14 @@ async function assertSelectionsKeptAcrossPagination(
 		.getByRole('link', {exact: true, name: 'Page 2'})
 		.click();
 
+	// Wait for the selection of the previous page to be restored
+
+	await expect(
+		userGroupsPage.addUsersTable.table.locator(
+			'input.hide[type="checkbox"]:checked'
+		)
+	).toHaveCount(1);
+
 	await selectRowCheckbox(
 		userGroupsPage.addUsersIFrame
 			.locator('[data-selectable="true"]')
@@ -88,17 +98,21 @@ async function assertSelectionsKeptAcrossPagination(
 
 	await expect(userGroupsPage.addUsersIFrameAddButton).toBeHidden();
 
-	for (const userAccount of userAccounts) {
-		await userGroupsPage.userGroupUsersTable.search(
-			userAccount.alternateName
-		);
+	// Verify every selected user was added
 
-		await expect(
-			userGroupsPage.userGroupUsersTable.table.getByText(
-				`${userAccount.givenName} ${userAccount.familyName}`,
-				{exact: true}
-			)
-		).toBeVisible();
+	for (const userAccount of userAccounts) {
+		await expect(async () => {
+			await userGroupsPage.userGroupUsersTable.search(
+				userAccount.alternateName
+			);
+
+			await expect(
+				userGroupsPage.userGroupUsersTable.table.getByText(
+					`${userAccount.givenName} ${userAccount.familyName}`,
+					{exact: true}
+				)
+			).toBeVisible({timeout: 3000});
+		}).toPass({timeout: 15000});
 	}
 }
 
