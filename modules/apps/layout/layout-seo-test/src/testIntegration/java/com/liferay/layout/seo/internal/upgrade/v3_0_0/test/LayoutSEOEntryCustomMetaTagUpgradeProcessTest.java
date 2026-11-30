@@ -300,6 +300,37 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcessTest
 	}
 
 	@Test
+	public void testUpgradeWithDDMStorageLinkDeletedByFailedUpgrade()
+		throws Exception {
+
+		LayoutSEOEntry layoutSEOEntry = _addLayoutSEOEntry();
+
+		_updateDDMStorageId(
+			_ddmStorageId, layoutSEOEntry.getLayoutSEOEntryId());
+
+		_addLayoutSEOEntryCustomMetaTag(
+			layoutSEOEntry, "property3", RandomTestUtil.randomString());
+
+		_db.runSQL(
+			"delete from DDMStorageLink where classPK = " + _ddmStorageId);
+
+		runUpgrade();
+
+		_assertLayoutSEOEntryCustomMetaTags(layoutSEOEntry, "property3");
+
+		Assert.assertEquals(
+			0,
+			_getCount(
+				"select count(*) from DDMField where storageId = " +
+					_ddmStorageId));
+		Assert.assertEquals(
+			0,
+			_getCount(
+				"select count(*) from DDMFieldAttribute where storageId = " +
+					_ddmStorageId));
+	}
+
+	@Test
 	public void testUpgradeWithDDMStorageModifiedInPublication()
 		throws Exception {
 
@@ -350,6 +381,82 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcessTest
 	}
 
 	@Test
+	public void testUpgradeWithDDMStorageModifiedInPublicationAfterFailedUpgrade()
+		throws Exception {
+
+		LayoutSEOEntry layoutSEOEntry = _addLayoutSEOEntry();
+
+		_addLayoutSEOEntryCustomMetaTag(
+			layoutSEOEntry, "property1", RandomTestUtil.randomString());
+
+		CTCollection ctCollection = _addCTCollection();
+
+		long ddmStorageId = 0;
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					ctCollection.getCtCollectionId())) {
+
+			_updateLayoutSEOEntry(layoutSEOEntry);
+
+			ddmStorageId = _ddmStorageEngineManager.create(
+				TestPropsValues.getCompanyId(), _ddmStructure.getStructureId(),
+				_createDDMFormValues(
+					_ddmStructure.getDDMForm(), "property3",
+					RandomTestUtil.randomString()),
+				ServiceContextTestUtil.getServiceContext(
+					_group.getGroupId(), TestPropsValues.getUserId()));
+		}
+
+		_updateDDMStorageId(ddmStorageId, layoutSEOEntry.getLayoutSEOEntryId());
+
+		_db.runSQL(
+			StringBundler.concat(
+				"update LayoutSEOEntry set DDMStorageId = ", Long.MAX_VALUE,
+				" where ctCollectionId = 0 and layoutSEOEntryId = ",
+				layoutSEOEntry.getLayoutSEOEntryId()));
+
+		_multiVMPool.clear();
+
+		runUpgrade();
+
+		_assertLayoutSEOEntryCustomMetaTags(layoutSEOEntry, "property1");
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					ctCollection.getCtCollectionId())) {
+
+			_assertLayoutSEOEntryCustomMetaTags(layoutSEOEntry, "property3");
+		}
+
+		_ctCollectionService.publishCTCollection(
+			TestPropsValues.getUserId(), ctCollection.getCtCollectionId());
+
+		_assertLayoutSEOEntryCustomMetaTags(layoutSEOEntry, "property3");
+	}
+
+	@Test
+	public void testUpgradeWithDDMStorageWithoutDDMStorageLink()
+		throws Exception {
+
+		_db.runSQL(
+			"delete from DDMStorageLink where classPK = " + _ddmStorageId);
+
+		runUpgrade();
+
+		Assert.assertEquals(
+			0,
+			_getCount(
+				"select count(*) from DDMField where storageId = " +
+					_ddmStorageId));
+		Assert.assertEquals(
+			0,
+			_getCount(
+				"select count(*) from DDMFieldAttribute where storageId = " +
+					_ddmStorageId));
+	}
+
+	@Test
 	public void testUpgradeWithLayoutDeletedInPublication() throws Exception {
 		LayoutSEOEntry layoutSEOEntry = _addLayoutSEOEntry();
 
@@ -391,25 +498,27 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcessTest
 	public void testUpgradeWithLayoutSEOEntryCustomMetaTagsFromFailedUpgrade()
 		throws Exception {
 
-		LayoutSEOEntry layoutSEOEntry = _addLayoutSEOEntry();
+		LayoutSEOEntry layoutSEOEntry1 = _addLayoutSEOEntry();
 
 		_updateDDMStorageId(
-			_ddmStorageId, layoutSEOEntry.getLayoutSEOEntryId());
+			Long.MAX_VALUE, layoutSEOEntry1.getLayoutSEOEntryId());
 
-		_db.runSQL(
-			StringBundler.concat(
-				"insert into LayoutSEOEntryCustomMetaTag (mvccVersion, ",
-				"ctCollectionId, groupId, companyId, ",
-				"layoutSEOEntryCustomMetaTagId, layoutSEOEntryId, property, ",
-				"content) values (0, 0, ", layoutSEOEntry.getGroupId(), ", ",
-				layoutSEOEntry.getCompanyId(), ", ", RandomTestUtil.nextLong(),
-				", ", layoutSEOEntry.getLayoutSEOEntryId(), ", 'property1', '",
-				RandomTestUtil.randomString(), "')"));
+		_addLayoutSEOEntryCustomMetaTag(
+			layoutSEOEntry1, "property3", RandomTestUtil.randomString());
+
+		LayoutSEOEntry layoutSEOEntry2 = _addLayoutSEOEntry();
+
+		_updateDDMStorageId(
+			_ddmStorageId, layoutSEOEntry2.getLayoutSEOEntryId());
+
+		_addLayoutSEOEntryCustomMetaTag(
+			layoutSEOEntry2, "property1", RandomTestUtil.randomString());
 
 		runUpgrade();
 
+		_assertLayoutSEOEntryCustomMetaTags(layoutSEOEntry1, "property3");
 		_assertLayoutSEOEntryCustomMetaTags(
-			layoutSEOEntry, "property1", "property2");
+			layoutSEOEntry2, "property1", "property2");
 	}
 
 	@Test
@@ -495,6 +604,15 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcessTest
 		_updateDDMStorageId(
 			Long.MAX_VALUE, layoutSEOEntry2.getLayoutSEOEntryId());
 
+		_db.runSQL(
+			StringBundler.concat(
+				"insert into DDMStorageLink (mvccVersion, ctCollectionId, ",
+				"uuid_, storageLinkId, companyId, classNameId, classPK, ",
+				"structureId, structureVersionId) values (0, 0, '",
+				RandomTestUtil.randomString(), "', ", RandomTestUtil.nextLong(),
+				", ", TestPropsValues.getCompanyId(), ", 0, ", Long.MAX_VALUE,
+				", 0, 0)"));
+
 		try {
 			runUpgrade();
 
@@ -506,6 +624,24 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcessTest
 				_getCount(
 					"select count(*) from DDMStorageLink where classPK = " +
 						_ddmStorageId));
+		}
+		finally {
+			_db.runSQL(
+				"delete from DDMStorageLink where classPK = " + Long.MAX_VALUE);
+		}
+	}
+
+	@Test
+	public void testUpgradeWithoutDDMStorageIdColumn() throws Exception {
+		_db.runSQLTemplate(
+			"alter table LayoutSEOEntry drop column DDMStorageId;", true);
+
+		try {
+			runUpgrade();
+		}
+		finally {
+			_db.runSQLTemplate(
+				"alter table LayoutSEOEntry add DDMStorageId LONG;", true);
 		}
 	}
 
@@ -599,6 +735,21 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcessTest
 			layout.getLayoutId(), false, Collections.emptyMap(),
 			ServiceContextTestUtil.getServiceContext(
 				_group.getGroupId(), TestPropsValues.getUserId()));
+	}
+
+	private void _addLayoutSEOEntryCustomMetaTag(
+			LayoutSEOEntry layoutSEOEntry, String property, String content)
+		throws Exception {
+
+		_db.runSQL(
+			StringBundler.concat(
+				"insert into LayoutSEOEntryCustomMetaTag (mvccVersion, ",
+				"ctCollectionId, groupId, companyId, ",
+				"layoutSEOEntryCustomMetaTagId, layoutSEOEntryId, property, ",
+				"content) values (0, 0, ", layoutSEOEntry.getGroupId(), ", ",
+				layoutSEOEntry.getCompanyId(), ", ", RandomTestUtil.nextLong(),
+				", ", layoutSEOEntry.getLayoutSEOEntryId(), ", '", property,
+				"', '", content, "')"));
 	}
 
 	private void _assertLayoutSEOEntryCustomMetaTags(
