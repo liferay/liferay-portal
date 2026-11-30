@@ -57,9 +57,17 @@
 		<column name="listTypeDefinitionId" type="long" />
 		<column name="key" type="String" />
 		<column localized="true" name="name" type="String" />
+		<column name="priority" type="int" />
 		<column name="system" type="boolean" />
 		<column name="type" type="String" />
 		<column name="status" type="int" />
+
+		<!-- Order -->
+
+		<order by="asc">
+			<order-column name="priority" />
+			<order-column name="listTypeEntryId" />
+		</order>
 
 		<!-- Finder methods -->
 
