@@ -10,10 +10,14 @@ import java.io.PrintStream;
 
 import java.net.URL;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Hashtable;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
@@ -116,6 +120,64 @@ public class BaseParentBuildTest
 		countDownLatch.countDown();
 
 		baseParentBuild.waitForDownstreamTestrayCaseResultURLs();
+	}
+
+	@Test
+	public void testGetArchiveCallables() {
+		BaseParentBuild baseParentBuild = Mockito.mock(BaseParentBuild.class);
+
+		Mockito.doCallRealMethod(
+		).when(
+			baseParentBuild
+		).getArchiveCallables();
+
+		Mockito.doReturn(
+			Mockito.mock(JenkinsMaster.class)
+		).when(
+			baseParentBuild
+		).getJenkinsMaster();
+
+		List<Callable<Object>> archiveCallables =
+			baseParentBuild.getArchiveCallables();
+
+		Callable<Object> callable = () -> null;
+
+		BaseBuild baseBuild = Mockito.mock(BaseBuild.class);
+
+		Mockito.doReturn(
+			new ArrayList<>(Arrays.asList(callable))
+		).when(
+			baseBuild
+		).getArchiveCallables();
+
+		BaseBuild cachedBaseBuild = Mockito.mock(BaseBuild.class);
+
+		ReflectionTestUtil.setFieldValue(
+			cachedBaseBuild, "_cachedDownstreamBuildReport",
+			Mockito.mock(DownstreamBuildReport.class));
+
+		Mockito.doCallRealMethod(
+		).when(
+			cachedBaseBuild
+		).getArchiveCallables();
+
+		Mockito.doReturn(
+			Arrays.asList(baseBuild, cachedBaseBuild, Mockito.mock(Build.class))
+		).when(
+			baseParentBuild
+		).getDownstreamBuilds();
+
+		List<Callable<Object>> downstreamArchiveCallables =
+			baseParentBuild.getArchiveCallables();
+
+		Assert.assertEquals(
+			downstreamArchiveCallables.toString(), archiveCallables.size() + 1,
+			downstreamArchiveCallables.size());
+		Assert.assertTrue(downstreamArchiveCallables.contains(callable));
+
+		Mockito.verify(
+			cachedBaseBuild, Mockito.never()
+		).getJenkinsMaster();
 	}
 
 	@Test
