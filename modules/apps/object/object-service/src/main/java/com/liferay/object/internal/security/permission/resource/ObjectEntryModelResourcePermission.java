@@ -143,6 +143,12 @@ public class ObjectEntryModelResourcePermission
 			String actionId)
 		throws PortalException {
 
+		if (objectEntry.isTypeDraft() &&
+			Objects.equals(actionId, ActionKeys.VIEW)) {
+
+			return contains(permissionChecker, objectEntry, ActionKeys.UPDATE);
+		}
+
 		if ((objectEntry.getRootObjectEntryId() != 0) &&
 			!_isObjectActionName(
 				actionId, objectEntry.getObjectDefinitionId()) &&
