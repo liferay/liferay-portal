@@ -24,13 +24,6 @@ renderResponse.setTitle(assetListDisplayContext.getAssetListEntryTitle());
 boolean audienceVariationsEnabled = FeatureFlagManagerUtil.isEnabled(company.getCompanyId(), "LPD-109242") && !FeatureFlagManagerUtil.isEnabled(CompanyConstants.SYSTEM, "LPD-78863");
 %>
 
-<c:if test='<%= !audienceVariationsEnabled && FeatureFlagManagerUtil.isEnabled(company.getCompanyId(), "LPD-109242") %>'>
-	<clay:stripe
-		displayType="info"
-		message="personalized-variations-use-segments-while-the-dxp-segments-feature-flag-is-enabled"
-	/>
-</c:if>
-
 <c:if test="<%= !audienceVariationsEnabled && !editAssetListDisplayContext.isSegmentationEnabled(company.getCompanyId()) %>">
 	<clay:stripe
 		defaultTitleDisabled="<%= true %>"
