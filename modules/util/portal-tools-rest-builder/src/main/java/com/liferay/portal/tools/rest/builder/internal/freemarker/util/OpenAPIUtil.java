@@ -392,19 +392,19 @@ public class OpenAPIUtil {
 
 			s = s.substring(0, s.length() - 1);
 		}
+		else if ((s.endsWith("ches") || s.endsWith("shes")) &&
+				 ConfigUtil.isVersionCompatible(configYAML, 17)) {
+
+			// launches to launch
+
+			s = s.substring(0, s.length() - 2);
+		}
 		else if (s.endsWith("ouses") &&
 				 ConfigUtil.isVersionCompatible(configYAML, 16)) {
 
 			// warehouses to warehouse
 
 			s = s.substring(0, s.length() - 1);
-		}
-		else if ((s.endsWith("ches") || s.endsWith("shes")) &&
-				 ConfigUtil.isVersionCompatible(configYAML, 17)) {
-
-			// Launches to launch
-
-			s = s.substring(0, s.length() - 2);
 		}
 		else if (s.endsWith("ses") || s.endsWith("xes")) {
 			s = s.substring(0, s.length() - 2);
