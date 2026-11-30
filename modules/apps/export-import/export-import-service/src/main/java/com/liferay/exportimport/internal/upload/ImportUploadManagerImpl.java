@@ -252,16 +252,15 @@ public class ImportUploadManagerImpl implements ImportUploadManager {
 		throws IOException, PortalException {
 
 		writeTo(
-			file, groupId, importUploadId,
 			bytesWritten -> {
 			},
-			userId);
+			file, groupId, importUploadId, userId);
 	}
 
 	@Override
 	public void writeTo(
-			File file, long groupId, String importUploadId,
-			LongConsumer longConsumer, long userId)
+			LongConsumer bytesWrittenLongConsumer, File file, long groupId,
+			String importUploadId, long userId)
 		throws IOException, PortalException {
 
 		ImportUpload importUpload = fetchImportUpload(
@@ -291,7 +290,7 @@ public class ImportUploadManagerImpl implements ImportUploadManager {
 
 						bytesWritten += length;
 
-						longConsumer.accept(bytesWritten);
+						bytesWrittenLongConsumer.accept(bytesWritten);
 					}
 				}
 			}

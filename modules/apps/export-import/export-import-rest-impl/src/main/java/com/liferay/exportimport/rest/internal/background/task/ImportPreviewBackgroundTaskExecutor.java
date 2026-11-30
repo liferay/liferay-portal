@@ -92,9 +92,9 @@ public class ImportPreviewBackgroundTaskExecutor
 
 			try {
 				_importUploadManager.writeTo(
-					file, backgroundTask.getGroupId(), importUploadId,
 					bytesWritten -> _setPercentage(
 						backgroundTask, (int)((bytesWritten * 80) / size)),
+					file, backgroundTask.getGroupId(), importUploadId,
 					backgroundTask.getUserId());
 			}
 			catch (ImportUploadException importUploadException) {

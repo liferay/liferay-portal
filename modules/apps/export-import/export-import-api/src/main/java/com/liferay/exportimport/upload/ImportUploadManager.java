@@ -41,8 +41,8 @@ public interface ImportUploadManager {
 		throws IOException, PortalException;
 
 	public void writeTo(
-			File file, long groupId, String importUploadId,
-			LongConsumer longConsumer, long userId)
+			LongConsumer bytesWrittenLongConsumer, File file, long groupId,
+			String importUploadId, long userId)
 		throws IOException, PortalException;
 
 }
