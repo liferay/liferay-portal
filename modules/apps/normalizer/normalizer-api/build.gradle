@@ -1,0 +1,5 @@
+dependencies {
+	compileOnly group: "com.ibm.icu", name: "icu4j", version: "69.1"
+	compileOnly group: "com.liferay.portal", name: "com.liferay.portal.kernel", version: "default"
+	compileOnly project(":core:petra:petra-string")
+}

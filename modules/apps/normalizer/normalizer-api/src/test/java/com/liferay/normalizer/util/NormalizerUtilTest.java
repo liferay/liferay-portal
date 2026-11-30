@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.normalizer.internal;
+package com.liferay.normalizer.util;
 
-import com.liferay.normalizer.Normalizer;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
@@ -17,7 +16,7 @@ import org.junit.Test;
 /**
  * @author Máté Thurzó
  */
-public class NormalizerTest {
+public class NormalizerUtilTest {
 
 	@ClassRule
 	@Rule
@@ -31,7 +30,7 @@ public class NormalizerTest {
 
 		Assert.assertEquals(
 			"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
-			_normalizer.normalizeToAscii(asciiAlphabet));
+			NormalizerUtil.normalizeToAscii(asciiAlphabet));
 	}
 
 	@Test
@@ -46,7 +45,7 @@ public class NormalizerTest {
 
 		Assert.assertEquals(
 			"ABGDEZETHIKLMN'XOPRSTYPHCHPSOabgdezethiklmn'xoprsstyphchpso",
-			_normalizer.normalizeToAscii(greekAlphabet));
+			NormalizerUtil.normalizeToAscii(greekAlphabet));
 	}
 
 	@Test
@@ -59,7 +58,7 @@ public class NormalizerTest {
 		Assert.assertEquals(
 			"AABCDEEFGHIIJKLMNOOOOPQRSTUUUUVWXYZaabcdeefghiijklmnoooopqrstuuu" +
 				"uvwxyz",
-			_normalizer.normalizeToAscii(hungarianAlphabet));
+			NormalizerUtil.normalizeToAscii(hungarianAlphabet));
 	}
 
 	@Test
@@ -77,7 +76,7 @@ public class NormalizerTest {
 		Assert.assertEquals(
 			"ABVGDEEZZIJKLMNOPRSTUFHCCSS\"Y'EUAabvgdeezzijklmnoprstufhccss\"y" +
 				"'eua",
-			_normalizer.normalizeToAscii(russianAlphabet));
+			NormalizerUtil.normalizeToAscii(russianAlphabet));
 	}
 
 	@Test
@@ -87,9 +86,7 @@ public class NormalizerTest {
 
 		Assert.assertEquals(
 			"ABCDEFGIJKLMNNOPQRSTUVWXYZabcdefghijklmnnopqrstuvwxyz",
-			_normalizer.normalizeToAscii(spanishAlphabet));
+			NormalizerUtil.normalizeToAscii(spanishAlphabet));
 	}
-
-	private final Normalizer _normalizer = new NormalizerImpl();
 
 }

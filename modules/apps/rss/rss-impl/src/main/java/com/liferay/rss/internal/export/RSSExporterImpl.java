@@ -5,7 +5,7 @@
 
 package com.liferay.rss.internal.export;
 
-import com.liferay.normalizer.Normalizer;
+import com.liferay.normalizer.util.NormalizerUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.portal.kernel.exception.SystemException;
@@ -31,7 +31,6 @@ import java.util.List;
 import org.jdom2.IllegalDataException;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Shuyang Zhou
@@ -71,7 +70,7 @@ public class RSSExporterImpl implements RSSExporter {
 	}
 
 	private String _regexpStrip(String text) {
-		text = _normalizer.normalizeToAscii(text);
+		text = NormalizerUtil.normalizeToAscii(text);
 
 		char[] array = text.toCharArray();
 
@@ -210,8 +209,5 @@ public class RSSExporterImpl implements RSSExporter {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		RSSExporterImpl.class);
-
-	@Reference
-	private Normalizer _normalizer;
 
 }

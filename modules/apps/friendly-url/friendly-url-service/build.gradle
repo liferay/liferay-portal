@@ -38,5 +38,4 @@ dependencies {
 	compileOnly project(":core:petra:petra-string")
 	testImplementation group: "com.ibm.icu", name: "icu4j", version: "69.1"
 	testImplementation project(":apps:layout:layout-test-util")
-	testImplementation project(":apps:normalizer:normalizer-impl")
 }

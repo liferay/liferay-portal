@@ -5,7 +5,7 @@
 
 package com.liferay.friendly.url.internal.util;
 
-import com.liferay.normalizer.Normalizer;
+import com.liferay.normalizer.util.NormalizerUtil;
 import com.liferay.petra.nio.CharsetEncoderUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
@@ -21,7 +21,6 @@ import java.nio.charset.CharsetEncoder;
 import java.util.Arrays;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Brian Wing Shun Chan
@@ -65,7 +64,7 @@ public class FriendlyURLNormalizerImpl implements FriendlyURLNormalizer {
 			return friendlyURL;
 		}
 
-		friendlyURL = _normalizer.normalizeToAscii(friendlyURL);
+		friendlyURL = NormalizerUtil.normalizeToAscii(friendlyURL);
 
 		StringBuilder sb = new StringBuilder(friendlyURL.length());
 
@@ -267,8 +266,5 @@ public class FriendlyURLNormalizerImpl implements FriendlyURLNormalizer {
 
 		_REPLACE_CHARS = replaceChars;
 	}
-
-	@Reference
-	private Normalizer _normalizer;
 
 }

@@ -5,10 +5,8 @@
 
 package com.liferay.friendly.url.internal.util;
 
-import com.liferay.normalizer.internal.NormalizerImpl;
 import com.liferay.petra.nio.CharsetEncoderUtil;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -18,7 +16,6 @@ import java.net.URLEncoder;
 import java.nio.charset.CharsetEncoder;
 
 import org.junit.Assert;
-import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -32,12 +29,6 @@ public class FriendlyURLNormalizerImplTest {
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
-
-	@BeforeClass
-	public static void setUpClass() {
-		ReflectionTestUtil.setFieldValue(
-			_friendlyURLNormalizerImpl, "_normalizer", new NormalizerImpl());
-	}
 
 	@Test
 	public void testNormalizeBlank() {

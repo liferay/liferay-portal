@@ -208,7 +208,6 @@ import com.liferay.message.boards.model.impl.MBMessageModelImpl;
 import com.liferay.message.boards.model.impl.MBThreadFlagModelImpl;
 import com.liferay.message.boards.model.impl.MBThreadModelImpl;
 import com.liferay.message.boards.social.MBActivityKeys;
-import com.liferay.normalizer.Normalizer;
 import com.liferay.notification.constants.NotificationTemplateConstants;
 import com.liferay.notification.model.NotificationTemplateModel;
 import com.liferay.notification.model.impl.NotificationTemplateModelImpl;
@@ -494,11 +493,6 @@ public class DataFactory {
 		_lastNames = _readLines("user_name/last_names.txt");
 
 		_friendlyURLNormalizer = new FriendlyURLNormalizerImpl();
-
-		Field field = ReflectionUtil.getDeclaredField(
-			FriendlyURLNormalizerImpl.class, "_normalizer");
-
-		field.set(_friendlyURLNormalizer, (Normalizer)s -> s);
 	}
 
 	public List<String> generateDynamicSQLs(

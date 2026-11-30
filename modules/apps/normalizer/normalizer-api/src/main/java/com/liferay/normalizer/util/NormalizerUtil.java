@@ -3,24 +3,19 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.normalizer.internal;
+package com.liferay.normalizer.util;
 
 import com.ibm.icu.text.Transliterator;
 
-import com.liferay.normalizer.Normalizer;
 import com.liferay.portal.kernel.util.StringUtil;
-
-import org.osgi.service.component.annotations.Component;
 
 /**
  * @author Brian Wing Shun Chan
  * @author Shuyang Zhou
  */
-@Component(service = Normalizer.class)
-public class NormalizerImpl implements Normalizer {
+public class NormalizerUtil {
 
-	@Override
-	public String normalizeToAscii(String s) {
+	public static String normalizeToAscii(String s) {
 		if (!_hasNonasciiCode(s)) {
 			return s;
 		}
@@ -31,7 +26,7 @@ public class NormalizerImpl implements Normalizer {
 			normalizedText, _UNICODE_TEXT, _NORMALIZED_TEXT);
 	}
 
-	private boolean _hasNonasciiCode(String s) {
+	private static boolean _hasNonasciiCode(String s) {
 		for (int i = 0; i < s.length(); i++) {
 			if (s.charAt(i) > 127) {
 				return true;
