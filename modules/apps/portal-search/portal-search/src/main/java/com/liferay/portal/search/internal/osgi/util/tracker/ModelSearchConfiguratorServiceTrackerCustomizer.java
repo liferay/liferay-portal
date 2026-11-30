@@ -192,7 +192,7 @@ public class ModelSearchConfiguratorServiceTrackerCustomizer
 			_bundleContext, SearchContextContributor.class,
 			"(!(indexer.class.name=*))");
 		_serviceTracker = ServiceTrackerFactory.open(
-			bundleContext,
+			_bundleContext,
 			(Class<ModelSearchConfigurator<T>>)
 				(Class<?>)ModelSearchConfigurator.class,
 			this);
