@@ -13,6 +13,9 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServ
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
+import com.liferay.portal.kernel.json.JSONArray;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -39,11 +42,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.Writer;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -87,7 +88,8 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 					"{DraftLayoutSelector} from " +
 						"layout-content-page-editor-web"),
 				HashMapBuilder.<String, Object>put(
-					"draftLayouts", _getDraftLayoutMaps(httpServletRequest)
+					"draftLayouts",
+					_getDraftLayoutsJSONArray(httpServletRequest)
 				).build(),
 				httpServletRequest, writer);
 		}
@@ -146,14 +148,14 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 		return super.isShow(httpServletRequest);
 	}
 
-	private Map<String, Object> _getDraftLayoutMap(
+	private JSONObject _getDraftLayoutJSONObject(
 		boolean disabled, Layout draftLayout,
 		HttpServletRequest httpServletRequest, String label,
 		ThemeDisplay themeDisplay) {
 
 		boolean active = draftLayout.getPlid() == themeDisplay.getPlid();
 
-		return HashMapBuilder.<String, Object>put(
+		return JSONUtil.put(
 			"active", active
 		).put(
 			"disabled", disabled
@@ -171,13 +173,11 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 			"label", label
 		).put(
 			"launchSetId", draftLayout.getLaunchSetId()
-		).build();
+		);
 	}
 
-	private List<Map<String, Object>> _getDraftLayoutMaps(
+	private JSONArray _getDraftLayoutsJSONArray(
 		HttpServletRequest httpServletRequest) {
-
-		List<Map<String, Object>> draftLayoutMaps = new ArrayList<>();
 
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
@@ -192,16 +192,13 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 				layout.getClassPK());
 		}
 
-		draftLayoutMaps.add(
-			_getDraftLayoutMap(
-				false, draftLayout, httpServletRequest,
-				_language.get(httpServletRequest, "main"), themeDisplay));
-
-		draftLayoutMaps.addAll(
-			_getLaunchSetDraftLayoutMaps(
+		return JSONUtil.concat(
+			JSONUtil.put(
+				_getDraftLayoutJSONObject(
+					false, draftLayout, httpServletRequest,
+					_language.get(httpServletRequest, "main"), themeDisplay)),
+			_getLaunchSetDraftLayoutsJSONArray(
 				layout.getClassPK(), httpServletRequest, themeDisplay));
-
-		return draftLayoutMaps;
 	}
 
 	private String _getEditURL(
@@ -238,14 +235,14 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 			editURL, "p_l_mode", Constants.EDIT);
 	}
 
-	private List<Map<String, Object>> _getLaunchSetDraftLayoutMaps(
+	private JSONArray _getLaunchSetDraftLayoutsJSONArray(
 		long classPK, HttpServletRequest httpServletRequest,
 		ThemeDisplay themeDisplay) {
 
 		String restrictedLaunchSetLabel = _language.get(
 			httpServletRequest, "restricted-launch");
 
-		List<Map<String, Object>> launchSetDraftLayoutMaps =
+		List<JSONObject> launchSetDraftLayoutJSONObjects =
 			TransformUtil.transform(
 				_layoutLocalService.fetchDraftLayouts(classPK),
 				draftLayout -> {
@@ -267,20 +264,20 @@ public class DraftLayoutSelectorProductNavigationControlMenuEntry
 						themeDisplay.getPermissionChecker(), launchSetId,
 						ActionKeys.VIEW);
 
-					return _getDraftLayoutMap(
+					return _getDraftLayoutJSONObject(
 						disabled, draftLayout, httpServletRequest,
 						disabled ? restrictedLaunchSetLabel :
 							launchSetDetails.getName(),
 						themeDisplay);
 				});
 
-		launchSetDraftLayoutMaps.sort(
+		launchSetDraftLayoutJSONObjects.sort(
 			Comparator.comparing(
-				launchSetDraftLayoutMap -> (String)launchSetDraftLayoutMap.get(
-					"label"),
+				launchSetDraftLayoutJSONObject ->
+					launchSetDraftLayoutJSONObject.getString("label"),
 				String.CASE_INSENSITIVE_ORDER));
 
-		return launchSetDraftLayoutMaps;
+		return JSONUtil.putAll(launchSetDraftLayoutJSONObjects.toArray());
 	}
 
 	private boolean _hasLaunchSetDrafts(long classPK) {
