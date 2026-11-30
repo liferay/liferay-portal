@@ -6,7 +6,7 @@ import ErrorDisplay from 'shared/components/ErrorDisplay';
 import Loading from 'shared/components/Loading';
 import React from 'react';
 import Tabs from './Tabs';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {
 	addDistributionTab,
 	fetchDistributionTabs,
@@ -38,7 +38,7 @@ const connector = connect(
 			loading: distributionTabs.get('loading', true),
 		};
 	},
-	{addAlert, addDistributionTab, fetchDistributionTabs, removeDistributionTab}
+	{addDistributionTab, fetchDistributionTabs, removeDistributionTab}
 );
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
@@ -90,8 +90,7 @@ class DistributionCard extends React.Component<
 	}
 
 	handleAddTab(tab: DistributionTab) {
-		const {addAlert, addDistributionTab, distributionKey, groupId, id} =
-			this.props;
+		const {addDistributionTab, distributionKey, groupId, id} = this.props;
 
 		const addPromise = addDistributionTab({
 			distributionKey,

@@ -1,4 +1,3 @@
-import AlertFeed from 'shared/components/AlertFeed';
 import Loading from 'shared/components/Loading';
 import React, {Suspense, useEffect, useState} from 'react';
 import TrackingConsentBanner from 'shared/components/TrackingConsentBanner';
@@ -56,8 +55,6 @@ const AppShell: React.FC<IAppShellProps> = ({children, groupId}) => {
 
 	return (
 		<>
-			<AlertFeed />
-
 			<Suspense fallback={<Loading />}>{children}</Suspense>
 
 			{!!currentUser?.id && FARO_ENV === FaroEnv.Production && (

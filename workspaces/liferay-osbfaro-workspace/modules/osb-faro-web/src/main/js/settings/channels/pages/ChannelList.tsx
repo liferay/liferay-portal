@@ -21,7 +21,7 @@ import {
 	useSelectionContext,
 	withSelectionProvider,
 } from 'shared/context/selection';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {compose} from 'shared/hoc';
 import {connect, ConnectedProps} from 'react-redux';
@@ -69,7 +69,7 @@ const connector = connect(
 			'data',
 		]),
 	}),
-	{addAlert, updateDefaultChannelId}
+	{updateDefaultChannelId}
 );
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
@@ -82,7 +82,6 @@ interface IChannelListProps extends IPagination, PropsFromRedux {
 }
 
 const ChannelList: React.FC<IChannelListProps> = ({
-	addAlert,
 	defaultChannelId,
 	groupId,
 	history,
@@ -423,7 +422,6 @@ const ChannelList: React.FC<IChannelListProps> = ({
 
 			{clearDataModal.open && (
 				<ClearPropertyDataModal
-					addAlert={addAlert}
 					name={clearMessage}
 					observer={clearDataModal.observer}
 					onClose={() => clearDataModal.onOpenChange(false)}
@@ -471,7 +469,6 @@ const ChannelList: React.FC<IChannelListProps> = ({
 
 			{deleteChannelModal.open && (
 				<DeletePropertyModal
-					addAlert={addAlert}
 					name={deleteMessage}
 					observer={deleteChannelModal.observer}
 					onClose={() => deleteChannelModal.onOpenChange(false)}

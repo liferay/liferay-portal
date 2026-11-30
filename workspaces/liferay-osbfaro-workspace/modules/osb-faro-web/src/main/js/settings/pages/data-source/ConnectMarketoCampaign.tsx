@@ -1,5 +1,6 @@
 import React from 'react';
 import WizardPage, {Step} from 'settings/components/base-page/WizardPage';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {AssignIndividualsDataToPropertiesStep} from 'settings/components/salesforce/steps/AssignIndividualsDataToChannelsStep';
 import {ConnectMarketoCampaignStep} from 'settings/components/marketo/steps/ConnectMarketoCampaignStep';
@@ -29,10 +30,9 @@ const steps: Step[] = [
 	},
 
 	{
-		content: ({addAlert, ...props}: any) => (
+		content: (props: any) => (
 			<AssignIndividualsDataToPropertiesStep
 				{...props}
-				addAlert={addAlert}
 				onSubmit={(dataSource) => {
 					const contactsConfiguration = dataSource.provider?.get(
 						'contactsConfiguration'

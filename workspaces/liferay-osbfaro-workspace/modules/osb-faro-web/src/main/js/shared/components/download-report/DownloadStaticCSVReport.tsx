@@ -3,13 +3,12 @@ import ClayButton from '@clayui/button';
 import ClayForm from '@clayui/form';
 import ClayModal, {useModal} from '@clayui/modal';
 import React from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert, RangeSelectors} from 'shared/types';
 import {CSVType, MAX_CSV_ENTRIES, useDownloadCSV} from './utils';
 import {DownloadReportButton} from './DownloadReportButton';
 import {sub} from 'shared/util/lang';
 import {toLocale} from 'shared/util/numbers';
-import {useDispatch} from 'react-redux';
 import {useParams} from 'react-router-dom';
 
 interface IDownloadStaticCSVReport {
@@ -47,7 +46,6 @@ export const DownloadStaticCSVReport: React.FC<IDownloadStaticCSVReport> = ({
 	type,
 	typeLang,
 }) => {
-	const dispatch = useDispatch();
 	const generateURL = useDownloadCSV({objectType, segmentId, type});
 	const {observer, onOpenChange, open} = useModal();
 	const {channelId, groupId} = useParams();
@@ -88,17 +86,15 @@ export const DownloadStaticCSVReport: React.FC<IDownloadStaticCSVReport> = ({
 								throw new Error();
 							}
 
-							dispatch(
-								addAlert({
-									alertType: Alert.Types.Default,
-									message: sub(
-										Liferay.Language.get(
-											'the-x-file-is-being-generated-and-your-download-will-start-soon'
-										),
-										['CSV']
-									) as string,
-								})
-							);
+							addAlert({
+								alertType: Alert.Types.Default,
+								message: sub(
+									Liferay.Language.get(
+										'the-x-file-is-being-generated-and-your-download-will-start-soon'
+									),
+									['CSV']
+								) as string,
+							});
 
 							const a = document.createElement('a');
 
@@ -116,28 +112,24 @@ export const DownloadStaticCSVReport: React.FC<IDownloadStaticCSVReport> = ({
 							});
 
 							if (count > MAX_CSV_ENTRIES) {
-								dispatch(
-									addAlert({
-										alertType: Alert.Types.Warning,
-										message: sub(
-											Liferay.Language.get(
-												'the-csv-file-reached-x-entries'
-											),
-											[toLocale(MAX_CSV_ENTRIES)]
+								addAlert({
+									alertType: Alert.Types.Warning,
+									message: sub(
+										Liferay.Language.get(
+											'the-csv-file-reached-x-entries'
 										),
-									})
-								);
+										[toLocale(MAX_CSV_ENTRIES)]
+									),
+								});
 							}
 						}
 						catch (e) {
-							dispatch(
-								addAlert({
-									alertType: Alert.Types.Error,
-									message: Liferay.Language.get(
-										'it-was-not-possible-to-generate-a-csv-file-at-this-moment.-please-try-again-later'
-									),
-								})
-							);
+							addAlert({
+								alertType: Alert.Types.Error,
+								message: Liferay.Language.get(
+									'it-was-not-possible-to-generate-a-csv-file-at-this-moment.-please-try-again-later'
+								),
+							});
 						}
 					}}
 					typeLang={typeLang}

@@ -1,6 +1,5 @@
 import ConnectorAuth from '../ConnectorAuth';
 import React from 'react';
-import {Alert} from 'shared/types';
 import {ConnectorConfig} from '../types';
 import {Routes, toRoute} from 'shared/util/router';
 import {updateSearchParams} from 'settings/components/base-page/utis';
@@ -8,14 +7,12 @@ import {useHistoryAdapter} from 'shared/hooks/useHistoryAdapter';
 import {useWizardPage} from '../../base-page/WizardPageContext';
 
 interface IConnectorAuthStepProps {
-	addAlert: Alert.AddAlert;
 	config: ConnectorConfig;
 	groupId: string;
 	onNext: () => void;
 }
 
 const ConnectorAuthStep = ({
-	addAlert,
 	config,
 	groupId,
 	onNext,
@@ -34,7 +31,6 @@ const ConnectorAuthStep = ({
 	if (!dataSource) {
 		return (
 			<ConnectorAuth
-				addAlert={addAlert}
 				buttonProps={{block: true}}
 				config={config}
 				groupId={groupId}
@@ -53,7 +49,6 @@ const ConnectorAuthStep = ({
 
 	return (
 		<ConnectorAuth
-			addAlert={addAlert}
 			buttonProps={{block: true}}
 			config={config}
 			dataSource={dataSource}

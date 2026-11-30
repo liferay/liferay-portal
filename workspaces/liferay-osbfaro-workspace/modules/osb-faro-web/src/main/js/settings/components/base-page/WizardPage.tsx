@@ -4,8 +4,6 @@ import ClayLayout from '@clayui/layout';
 import ClayLink from '@clayui/link';
 import React, {useEffect, useState} from 'react';
 import URLConstants from 'shared/util/url-constants';
-import {addAlert} from 'shared/actions/alerts';
-import {connect, ConnectedProps} from 'react-redux';
 import {Heading, Text} from '@clayui/core';
 import {Routes, toRoute} from 'shared/util/router';
 import {sub} from 'shared/util/lang';
@@ -14,9 +12,7 @@ import {useParams} from 'react-router-dom';
 import {useQueryParams} from 'shared/hooks/useQueryParams';
 import {useWizardPage, WizardPageProvider} from './WizardPageContext';
 
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IWizardStepsContentProps extends PropsFromRedux {
+interface IWizardStepsContentProps {
 	groupId: string;
 	onNext: () => void;
 	onPrev: () => void;
@@ -56,11 +52,11 @@ function updateSearchParams(
 	});
 }
 
-interface IWizardStepsProps extends PropsFromRedux {
+interface IWizardStepsProps {
 	steps: Step[];
 }
 
-const WizardSteps = ({addAlert, steps}: IWizardStepsProps) => {
+const WizardSteps = ({steps}: IWizardStepsProps) => {
 	const {groupId = ''} = useParams<{groupId: string}>();
 	const history = useHistoryAdapter();
 	const params = useQueryParams();
@@ -125,7 +121,6 @@ const WizardSteps = ({addAlert, steps}: IWizardStepsProps) => {
 			<div className="mt-5">
 				{!loadingContext && (
 					<currentStep.content
-						addAlert={addAlert}
 						groupId={groupId}
 						onNext={() => {
 							if (stepIndex < steps.length - 1) {
@@ -143,10 +138,6 @@ const WizardSteps = ({addAlert, steps}: IWizardStepsProps) => {
 		</div>
 	);
 };
-
-const connector = connect(null, {
-	addAlert,
-});
 
 const WizardPage = ({children}: {children: React.ReactNode}) => {
 	const {groupId = ''} = useParams<{groupId: string}>();
@@ -195,8 +186,10 @@ const WizardPage = ({children}: {children: React.ReactNode}) => {
 	);
 };
 
-export default connector((props: any) => (
+const WizardStepsPage = (props: IWizardStepsProps) => (
 	<WizardPage>
 		<WizardSteps {...props} />
 	</WizardPage>
-));
+);
+
+export default WizardStepsPage;

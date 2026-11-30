@@ -1,7 +1,7 @@
 import ClayForm from '@clayui/form';
 import MarketoCampaignEntities from 'settings/components/marketo/MarketoCampaignEntities';
 import React, {useEffect, useState} from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {Text} from '@clayui/core';
 import {updateMarketoCampaign} from 'shared/api/data-source';

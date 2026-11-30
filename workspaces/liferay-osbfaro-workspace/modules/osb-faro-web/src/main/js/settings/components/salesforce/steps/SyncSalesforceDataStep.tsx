@@ -1,7 +1,7 @@
 import ClayForm from '@clayui/form';
 import React, {useEffect, useState} from 'react';
 import SalesforceEntities from 'settings/components/salesforce/SalesforceEntities';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {Text} from '@clayui/core';
 import {updateSalesforce} from 'shared/api/data-source';

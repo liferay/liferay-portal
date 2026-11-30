@@ -4,9 +4,8 @@ import Form from 'shared/components/form';
 import Loading, {Align} from 'shared/components/Loading';
 import React, {useEffect, useState} from 'react';
 import type {Observer} from '@clayui/modal/lib/types';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {connect, ConnectedProps} from 'react-redux';
 import {
 	Frequency,
 	FREQUENCIES,
@@ -24,11 +23,7 @@ export type NotificationSettings = {
 	[key: string]: boolean | Frequency;
 };
 
-const connector = connect(null, {addAlert});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface INotificationSettingsModalProps extends PropsFromRedux {
+interface INotificationSettingsModalProps {
 	checkboxes: INotificationCheckbox[];
 	defaultValues: NotificationSettings;
 	description: string;
@@ -40,7 +35,6 @@ interface INotificationSettingsModalProps extends PropsFromRedux {
 }
 
 const NotificationSettingsModal: React.FC<INotificationSettingsModalProps> = ({
-	addAlert,
 	checkboxes,
 	defaultValues,
 	description,
@@ -198,4 +192,4 @@ const NotificationSettingsModal: React.FC<INotificationSettingsModalProps> = ({
 	);
 };
 
-export default connector(NotificationSettingsModal);
+export default NotificationSettingsModal;

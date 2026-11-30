@@ -4,11 +4,6 @@ import {disconnect} from 'shared/api/data-source';
 import {useModal} from '@clayui/modal';
 
 interface IUseDisconnectDataSourceParams {
-	addAlert: (params: {
-		alertType: any;
-		message: string;
-		timeout?: boolean;
-	}) => any;
 	beforeSubmit?: () => Promise<any> | any;
 	groupId: string;
 	id: string;
@@ -16,7 +11,6 @@ interface IUseDisconnectDataSourceParams {
 }
 
 const useDisconnectDataSource = ({
-	addAlert,
 	beforeSubmit,
 	groupId,
 	id,
@@ -31,7 +25,6 @@ const useDisconnectDataSource = ({
 
 	const disconnectModal = modal.open ? (
 		<DisconnectDataSourceModal
-			addAlert={addAlert}
 			errorMessage={Liferay.Language.get(
 				'there-was-an-error-processing-your-request.-try-again.-if-the-problem-persists,-please-contact-support'
 			)}

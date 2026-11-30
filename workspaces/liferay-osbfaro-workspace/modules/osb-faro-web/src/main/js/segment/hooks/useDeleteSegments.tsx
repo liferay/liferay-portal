@@ -1,10 +1,9 @@
 import * as API from 'shared/api';
 import ConfirmationModal from 'shared/components/ConfirmationModal';
 import React, {useState} from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {sub} from 'shared/util/lang';
-import {useDispatch} from 'react-redux';
 import {useModal} from '@clayui/modal';
 
 interface IDeleteSegmentsParams {
@@ -22,7 +21,6 @@ interface IDeleteSegmentsParams {
  * selection) belongs in `onSuccess`. The caller renders `deleteSegmentsModal`.
  */
 export function useDeleteSegments(groupId: string) {
-	const dispatch = useDispatch();
 	const modal = useModal();
 
 	const [request, setRequest] = useState<IDeleteSegmentsParams>();
@@ -73,24 +71,20 @@ export function useDeleteSegments(groupId: string) {
 					API.individualSegment
 						.delete({groupId, ids: request.ids})
 						.then(() => {
-							dispatch(
-								addAlert({
-									alertType: Alert.Types.Success,
-									message: Liferay.Language.get(
-										'the-segment-has-been-deleted'
-									),
-								})
-							);
+							addAlert({
+								alertType: Alert.Types.Success,
+								message: Liferay.Language.get(
+									'the-segment-has-been-deleted'
+								),
+							});
 
 							request.onSuccess?.();
 						})
 						.catch(() => {
-							dispatch(
-								addAlert({
-									alertType: Alert.Types.Error,
-									message: Liferay.Language.get('error'),
-								})
-							);
+							addAlert({
+								alertType: Alert.Types.Error,
+								message: Liferay.Language.get('error'),
+							});
 						})
 				}
 				submitButtonDisplay="warning"

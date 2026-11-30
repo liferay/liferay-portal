@@ -6,9 +6,8 @@ import getCN from 'classnames';
 import Loading from 'shared/components/Loading';
 import React from 'react';
 import TextTruncate from 'shared/components/TextTruncate';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {connect, ConnectedProps} from 'react-redux';
 import {getLocale} from 'shared/util/locale';
 import {round} from 'lodash';
 import {sub} from 'shared/util/lang';
@@ -133,11 +132,7 @@ export const FileItem: React.FC<IFileItemProps> = ({file, onCancel}) => {
 	);
 };
 
-const connector = connect(null, {addAlert});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IFileDropTargetProps extends PropsFromRedux {
+interface IFileDropTargetProps {
 	className?: string;
 	fileTypes: string[];
 	onChange: (file: File | null) => void;
@@ -212,8 +207,6 @@ export class FileDropTarget extends React.Component<IFileDropTargetProps> {
 	}
 
 	handleUploadError(error: any) {
-		const {addAlert} = this.props;
-
 		addAlert({
 			alertType: Alert.Types.Warning,
 			message: ERROR_LANG_MAP[error as keyof typeof ERROR_LANG_MAP],
@@ -255,4 +248,4 @@ export class FileDropTarget extends React.Component<IFileDropTargetProps> {
 	}
 }
 
-export default connector(FileDropTarget);
+export default FileDropTarget;

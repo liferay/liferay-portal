@@ -6,13 +6,11 @@ import ClayIcon from 'shared/components/Icon';
 import ClayLink from '@clayui/link';
 import React, {useEffect, useState} from 'react';
 import URLConstants from 'shared/util/url-constants';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {AssignedPropertiesTable} from '../AssignedPropertiesTable';
 import {Card} from 'shared/components/revamping/Card';
 import {ClayInput} from '@clayui/form';
-import {compose} from 'redux';
-import {connect, ConnectedProps} from 'react-redux';
 import {CopyInputValue} from '../CopyInputValue';
 import {DataSource} from 'shared/util/records';
 import {DataSourceEditableTitle} from '../data-source/DataSourceEditableTitle';
@@ -34,18 +32,11 @@ import {useRequest} from 'shared/hooks/useRequest';
 
 const TIMEOUT_INTERVAL = 5000;
 
-const connector = connect(null, {
-	addAlert,
-});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface ILiferayeOverviewProps extends PropsFromRedux {
+interface ILiferayeOverviewProps {
 	dataSource: DataSource;
 }
 
 const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
-	addAlert,
 	dataSource: initialDataSource,
 }) => {
 	const [dataSource, setDataSource] = useState(initialDataSource);
@@ -69,7 +60,6 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 	const dataSourceActive = dataSource.status === DataSourceStatuses.Active;
 
 	const {disconnectModal, handleDisconnect} = useDisconnectDataSource({
-		addAlert,
 		groupId,
 		id,
 		onSubmit: async () => {
@@ -237,11 +227,7 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 								</div>
 							</label>
 
-							<CopyInputValue
-								addAlert={addAlert}
-								disabled={false}
-								value={token}
-							/>
+							<CopyInputValue disabled={false} value={token} />
 						</>
 					)}
 				</div>
@@ -308,7 +294,6 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 				title={Liferay.Language.get('assigned-properties')}
 			>
 				<AssignedPropertiesTable
-					addAlert={addAlert}
 					customColumns={[
 						{
 							accessor: 'groupsCount',
@@ -338,4 +323,4 @@ const LiferayOverview: React.FC<ILiferayeOverviewProps> = ({
 	);
 };
 
-export default compose<React.ComponentType<any>>(connector)(LiferayOverview);
+export default LiferayOverview;

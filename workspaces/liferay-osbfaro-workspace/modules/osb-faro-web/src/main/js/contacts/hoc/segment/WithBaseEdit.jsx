@@ -6,9 +6,8 @@ import getCN from 'classnames';
 import {LoadingDialog} from 'shared/components/modals/LoadingModal';
 import omitDefinedProps from 'shared/util/omitDefinedProps';
 import React from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {connect} from 'react-redux';
 import {PropTypes} from 'prop-types';
 import {Routes, toRoute} from 'shared/util/router';
 import {Segment} from 'shared/util/records';
@@ -43,7 +42,6 @@ const ERRORS = {
 export default WrappedComponent => {
 	class BaseEdit extends React.Component {
 		static propTypes = {
-			addAlert: PropTypes.func.isRequired,
 			channelId: PropTypes.string,
 			groupId: PropTypes.string.isRequired,
 			history: PropTypes.object.isRequired,
@@ -82,7 +80,7 @@ export default WrappedComponent => {
 
 		@autobind
 		handleSubmit(form, formRef, submitFn) {
-			const {addAlert, channelId, groupId, history, id} = this.props;
+			const {channelId, groupId, history, id} = this.props;
 
 			const {setSubmitting} = formRef.current;
 
@@ -130,7 +128,6 @@ export default WrappedComponent => {
 
 		render() {
 			const {
-				addAlert,
 				channelId,
 				className,
 				groupId,
@@ -246,7 +243,5 @@ export default WrappedComponent => {
 		}
 	}
 
-	return connect(null, {
-		addAlert
-	})(BaseEdit);
+	return BaseEdit;
 };

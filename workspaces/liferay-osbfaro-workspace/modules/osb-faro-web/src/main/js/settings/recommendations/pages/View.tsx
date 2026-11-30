@@ -7,10 +7,9 @@ import React from 'react';
 import RecommendationJobRunsQuery from '../queries/RecommendationJobRunsQuery';
 import TrainingItemsCard from '../components/TrainingItemsCard';
 import withRecommendation from 'shared/hoc/WithRecommendation';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {compose} from 'redux';
-import {connect, ConnectedProps} from 'react-redux';
 import {Filter, Job, JobParameter} from '../utils/utils';
 import {get} from 'lodash';
 import {getOperationName} from '@apollo/client/utilities';
@@ -31,18 +30,14 @@ import {withHistory} from 'shared/hoc';
 const {
 	pagination: {orderDescending},
 } = Constants;
-const connector = connect(null, {addAlert});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IViewProps extends PropsFromRedux {
+interface IViewProps {
 	history: {
 		push: (value: string) => void;
 	};
 	job: Job;
 }
 
-const View: React.FC<IViewProps> = ({addAlert, history, job}) => {
+const View: React.FC<IViewProps> = ({history, job}) => {
 	const {groupId = '', jobId = ''} = useParams<{
 		groupId: string;
 		jobId: string;
@@ -232,6 +227,5 @@ const View: React.FC<IViewProps> = ({addAlert, history, job}) => {
 
 export default compose<React.ComponentType<any>>(
 	withRecommendation,
-	withHistory,
-	connector
+	withHistory
 )(View);

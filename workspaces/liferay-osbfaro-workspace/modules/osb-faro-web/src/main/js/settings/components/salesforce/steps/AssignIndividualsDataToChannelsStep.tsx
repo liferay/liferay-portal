@@ -6,6 +6,7 @@ import ClaySticker from '@clayui/sticker';
 import getCN from 'classnames';
 import React, {useEffect, useState} from 'react';
 import SelectChannelsModal from 'shared/components/modals/SelectChannelsModal';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {ClayCheckbox} from '@clayui/form';
 import {DataSource} from 'shared/util/records';
@@ -20,14 +21,12 @@ import {useWizardPage} from 'settings/components/base-page/WizardPageContext';
 import {WizardPageButtonGroup} from 'settings/components/base-page/WizardPageButtonGroup';
 
 interface IAssignIndividualsDataToPropertiesStepProps {
-	addAlert: Alert.AddAlert;
 	onPrev: () => void;
 	onSubmit: (dataSource: DataSource) => void;
 	updateDataSourceFn: (params: {[key: string]: any}) => Promise<any>;
 }
 
 const AssignIndividualsDataToPropertiesStep = ({
-	addAlert,
 	onPrev,
 	onSubmit,
 	updateDataSourceFn,

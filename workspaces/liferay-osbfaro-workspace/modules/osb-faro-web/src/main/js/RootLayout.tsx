@@ -1,4 +1,3 @@
-import AlertFeed from 'shared/components/AlertFeed';
 import Loading from 'shared/components/Loading';
 import React, {Suspense, useEffect, useState} from 'react';
 import TrackingConsentBanner from 'shared/components/TrackingConsentBanner';
@@ -54,8 +53,6 @@ const RootLayout = () => {
 	return (
 		<>
 			<ScrollRestoration />
-
-			<AlertFeed />
 
 			<Suspense fallback={<Loading />}>
 				<Outlet />

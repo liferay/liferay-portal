@@ -3,6 +3,7 @@ import ClayButton from '@clayui/button';
 import ClayIcon from 'shared/components/Icon';
 import Form from 'shared/components/form';
 import React, {useRef, useState} from 'react';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {
 	createMarketoCampaign,
@@ -51,7 +52,6 @@ interface IConnectMarketoCampaignAuthProps {
 	 * When disabled, the form renders with all inputs
 	 * read-only and without any buttons.
 	 */
-	addAlert: any;
 	buttonProps?: {
 		[key: string]: any;
 	};
@@ -63,7 +63,7 @@ interface IConnectMarketoCampaignAuthProps {
 
 const ConnectMarketoCampaignAuth: React.FC<
 	IConnectMarketoCampaignAuthProps
-> = ({addAlert, buttonProps, dataSource, disabled, onCancel, onSubmit}) => {
+> = ({buttonProps, dataSource, disabled, onCancel, onSubmit}) => {
 	const {groupId = ''} = useParams<{groupId: string}>();
 
 	const [missingFields, setMissingFields] = useState<string[]>([]);

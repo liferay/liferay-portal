@@ -7,9 +7,8 @@ import Label from '@clayui/label';
 import List from '@clayui/list';
 import Modal, {useModal} from '@clayui/modal';
 import React, {useEffect, useMemo, useState} from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {connect, ConnectedProps} from 'react-redux';
 import {formatUTCDateFromUnix, getCustomDateFormat} from 'shared/util/date';
 import {Option, Picker, Text} from '@clayui/core';
 import {ReportContainer} from 'shared/components/download-report/DownloadPDFReport';
@@ -37,9 +36,6 @@ const sanitizeActivation = (activation: any) => {
 	return data;
 };
 
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-const connector = connect(null, {addAlert});
 export type SegmentActivationDetails = {
 	frequencyType: SegmentActivationFrequencyTypes;
 	scheduleEndDate?: string;
@@ -81,8 +77,8 @@ const FREQUENCY_TYPE_LABELS: Record<
 };
 
 const ActivationConfigurationModal: React.FC<
-	IActivationConfigurationModalProps & PropsFromRedux
-> = ({addAlert, initialValues, observer, onOpenChange, onSave, open}) => {
+	IActivationConfigurationModalProps
+> = ({initialValues, observer, onOpenChange, onSave, open}) => {
 	const [formState, setFormState] = useState<IActivationFormValues>({
 		...initialValues,
 		scheduleEndDate:
@@ -246,13 +242,9 @@ const ActivationConfigurationModal: React.FC<
 	);
 };
 
-const ConnectedActivationConfigurationModal = connector(
-	ActivationConfigurationModal
-);
-
-const SegmentActivationCard: React.FC<
-	ISegmentActivationCardProps & PropsFromRedux
-> = ({addAlert, segmentActivation}) => {
+const SegmentActivationCard: React.FC<ISegmentActivationCardProps> = ({
+	segmentActivation,
+}) => {
 	const {observer, onOpenChange, open} = useModal();
 
 	const {groupId, id: segmentId} = useParams();
@@ -317,7 +309,7 @@ const SegmentActivationCard: React.FC<
 			reportContainer={ReportContainer.SegmentActivationCard}
 		>
 			{open && (
-				<ConnectedActivationConfigurationModal
+				<ActivationConfigurationModal
 					initialValues={{
 						frequencyType,
 						scheduleEndDate,
@@ -372,4 +364,4 @@ const SegmentActivationCard: React.FC<
 	);
 };
 
-export default connector(SegmentActivationCard);
+export default SegmentActivationCard;

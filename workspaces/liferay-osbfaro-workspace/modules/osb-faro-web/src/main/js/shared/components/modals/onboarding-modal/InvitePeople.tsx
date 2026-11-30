@@ -8,18 +8,13 @@ import Label from 'shared/components/form/Label';
 import Loading, {Align} from 'shared/components/Loading';
 import inviteURL from '../../../../../images/backgrounds/ac_invite.svg?url';
 import React, {useState} from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {connect, ConnectedProps} from 'react-redux';
 import {Text} from '@clayui/core';
 import {UserRoleNames} from 'shared/util/constants';
 import {validateEmail} from 'shared/util/email-validators';
 
-const connector = connect(null, {addAlert});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IInvitePeopleProps extends PropsFromRedux {
+interface IInvitePeopleProps {
 	dxpConnected: boolean;
 	groupId: string;
 	onClose: () => void;
@@ -27,7 +22,6 @@ interface IInvitePeopleProps extends PropsFromRedux {
 }
 
 const InvitePeople: React.FC<IInvitePeopleProps> = ({
-	addAlert,
 	dxpConnected,
 	groupId,
 	onClose,
@@ -199,4 +193,4 @@ const InvitePeople: React.FC<IInvitePeopleProps> = ({
 	);
 };
 
-export default connector(InvitePeople);
+export default InvitePeople;

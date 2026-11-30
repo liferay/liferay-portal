@@ -1,15 +1,11 @@
 import DeleteConfirmationModal from 'shared/components/DeleteConfirmationModal';
 import React from 'react';
 import type {Observer} from '@clayui/modal/lib/types';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {UNAUTHORIZED_ACCESS} from 'shared/util/request';
 
 export interface IPropertyConfirmationModalProps {
-	addAlert: (alert: {
-		alertType: any;
-		message: string;
-		timeout?: boolean;
-	}) => any;
 	observer: Observer;
 	onClose: () => void;
 	onSubmit: () => Promise<unknown>;
@@ -28,7 +24,6 @@ interface IProps extends IPropertyConfirmationModalProps {
  * `onSubmit` returns the request, so that a failure shows an error alert.
  */
 const PropertyConfirmationModal: React.FC<IProps> = ({
-	addAlert,
 	confirmationText,
 	deleteButtonLabel,
 	instruction,

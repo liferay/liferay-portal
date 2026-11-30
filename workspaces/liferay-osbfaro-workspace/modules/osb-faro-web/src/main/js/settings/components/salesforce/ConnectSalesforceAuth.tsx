@@ -6,6 +6,7 @@ import Clipboard from 'clipboard';
 import Form from 'shared/components/form';
 import getCN from 'classnames';
 import React, {useEffect, useRef, useState} from 'react';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {createSalesforce, updateSalesforce} from 'shared/api/data-source';
 import {DataSource} from 'shared/util/records';
@@ -99,7 +100,6 @@ interface IConnectSalesforceAuthProps {
 	 * read-only and without any buttons.
 	 */
 	disabled?: boolean;
-	addAlert: any;
 	dataSource?: DataSource;
 	onCancel?: () => void;
 	onSubmit: (dataSource: DataSource) => void;
@@ -109,7 +109,6 @@ interface IConnectSalesforceAuthProps {
 }
 
 const ConnectSalesforceAuth: React.FC<IConnectSalesforceAuthProps> = ({
-	addAlert,
 	buttonProps,
 	dataSource,
 	disabled,

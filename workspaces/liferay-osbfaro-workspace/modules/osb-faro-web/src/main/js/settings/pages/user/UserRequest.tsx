@@ -4,10 +4,9 @@ import ListComponent from 'shared/hoc/ListComponent';
 import ConfirmationModal from 'shared/components/ConfirmationModal';
 import React, {useState} from 'react';
 import RequestActionsRenderer from 'settings/components/user-list/RequestActionsRenderer';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {compose, withAdminPermission} from 'shared/hoc';
-import {connect, ConnectedProps} from 'react-redux';
+import {withAdminPermission} from 'shared/hoc';
 import {createOrderIOMap, EMAIL_ADDRESS, NAME} from 'shared/util/pagination';
 import {sub} from 'shared/util/lang';
 import {useModal} from '@clayui/modal';
@@ -20,11 +19,7 @@ interface IRequest {
 	id: string;
 }
 
-const connector = connect(null, {addAlert});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IUserRequestProps extends PropsFromRedux {
+interface IUserRequestProps {
 	groupId: string;
 	onSetUserRequest: (userRequest: number) => void;
 }
@@ -201,4 +196,4 @@ const UserRequest: React.FC<IUserRequestProps> = ({
 	);
 };
 
-export default compose<any>(withAdminPermission, connector)(UserRequest);
+export default withAdminPermission(UserRequest);

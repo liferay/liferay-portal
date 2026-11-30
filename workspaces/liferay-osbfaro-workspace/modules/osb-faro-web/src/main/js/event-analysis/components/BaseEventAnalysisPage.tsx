@@ -9,7 +9,7 @@ import Form from 'shared/components/form';
 import LoadingModal from 'shared/components/modals/LoadingModal';
 import NavigationWarning from 'shared/components/NavigationWarning';
 import React, {useMemo, useState} from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert, RangeSelectors} from 'shared/types';
 import {
 	Breakdowns,
@@ -33,7 +33,6 @@ import {useAttributes} from '../components/event-analysis-editor/context/attribu
 import {useChannelContext} from 'shared/context/channel';
 import {useCurrentUser} from 'shared/hooks/useCurrentUser';
 import {useDataSources} from 'shared/context/dataSources';
-import {useDispatch} from 'react-redux';
 import {useModal} from '@clayui/modal';
 import {useField} from 'formik';
 import {useHistoryAdapter} from 'shared/hooks/useHistoryAdapter';
@@ -99,8 +98,6 @@ const BaseEventAnalysisPage: React.FC<IBaseEventAnalysisPageProps> = ({
 	name: initialName = '',
 	rangeSelectors: rangeSelectorsProp,
 }) => {
-	const dispatch = useDispatch();
-
 	const loadingModal = useModal();
 
 	useReportContainer(ReportContainer.EventAnalysisPage);
@@ -188,14 +185,12 @@ const BaseEventAnalysisPage: React.FC<IBaseEventAnalysisPageProps> = ({
 					})
 				);
 
-				dispatch(
-					addAlert({
-						alertType: Alert.Types.Success,
-						message: Liferay.Language.get(
-							'the-analysis-was-saved-successfully'
-						),
-					})
-				);
+				addAlert({
+					alertType: Alert.Types.Success,
+					message: Liferay.Language.get(
+						'the-analysis-was-saved-successfully'
+					),
+				});
 			})
 			.catch(
 				({
@@ -211,13 +206,11 @@ const BaseEventAnalysisPage: React.FC<IBaseEventAnalysisPageProps> = ({
 					const {alertType, message} =
 						ERRORS[graphQLErrors[0].messageKey];
 
-					dispatch(
-						addAlert({
-							alertType,
-							message,
-							timeout: false,
-						})
-					);
+					addAlert({
+						alertType,
+						message,
+						timeout: false,
+					});
 				}
 			);
 	};

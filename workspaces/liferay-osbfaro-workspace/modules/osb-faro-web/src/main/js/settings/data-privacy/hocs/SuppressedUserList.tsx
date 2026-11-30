@@ -7,7 +7,7 @@ import NoResultsDisplay from 'shared/components/NoResultsDisplay';
 import React from 'react';
 import SuppressedUsersListQuery from '../queries/SuppressedUsersListQuery';
 import URLConstants from 'shared/util/url-constants';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {
 	compose,
@@ -15,7 +15,6 @@ import {
 	withQueryPagination,
 	withQueryRangeSelectors,
 } from 'shared/hoc';
-import {connect, ConnectedProps} from 'react-redux';
 import {CREATE_DATE, createOrderIOMap} from 'shared/util/pagination';
 import {formatDateToTimeZone, getCustomDateFormat} from 'shared/util/date';
 import {
@@ -50,11 +49,10 @@ const withData = () =>
 const withQueryOptions =
 	(Component: React.ComponentType<any>) =>
 	({
-		addAlert,
 		currentUser,
 		refetch,
 		...otherProps
-	}: Pick<ISuppressedUserListProps, 'addAlert' | 'currentUser'> & {
+	}: Pick<ISuppressedUserListProps, 'currentUser'> & {
 		refetch: () => Promise<any>;
 	}) => {
 		const [unsuppressUser] = useMutation(DataControlRequest);
@@ -153,11 +151,7 @@ const SuppressedListWithData = withBaseResults(withData, {
 	withQueryOptions,
 });
 
-const connector = connect(null, {addAlert});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface ISuppressedUserListProps extends PropsFromRedux {
+interface ISuppressedUserListProps {
 	currentUser: User;
 	timeZoneId: string;
 }
@@ -207,7 +201,6 @@ const SuppressedUserList: React.FC<ISuppressedUserListProps> = (props) => (
 );
 
 export default compose<any>(
-	connector,
 	withQueryPagination({initialOrderIOMap: createOrderIOMap(CREATE_DATE)}),
 	withQueryRangeSelectors()
 )(SuppressedUserList);

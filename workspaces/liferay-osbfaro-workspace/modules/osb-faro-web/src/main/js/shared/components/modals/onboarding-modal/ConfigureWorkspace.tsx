@@ -10,7 +10,7 @@ import Form, {
 } from 'shared/components/form';
 import Loading, {Align} from 'shared/components/Loading';
 import React, {useRef, useState} from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {compose, withHistory} from 'shared/hoc';
 import {connect, ConnectedProps, useStore} from 'react-redux';
@@ -30,7 +30,6 @@ import {
 const {faroURL} = Constants;
 
 const connector = connect(null, {
-	addAlert,
 	updateProject,
 });
 
@@ -50,7 +49,6 @@ interface IConfigureWorkspaceProps extends PropsFromRedux {
 const ConfigureWorkspaceWithEmailAddressDomains: React.FC<
 	IConfigureWorkspaceProps
 > = ({
-	addAlert,
 	emailAddressDomains: initialEmailAddressDomains,
 	groupId,
 	history,

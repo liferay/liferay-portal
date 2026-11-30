@@ -9,14 +9,12 @@ import ClayList from '@clayui/list';
 import ClaySticker from '@clayui/sticker';
 import ConnectorEntities from './ConnectorEntities';
 import Loading from 'shared/components/Loading';
-import React, {ComponentType, useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import URLConstants from 'shared/util/url-constants';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {AssignedPropertiesTable} from '../AssignedPropertiesTable';
 import {Card} from 'shared/components/revamping/Card';
-import {compose} from 'redux';
-import {connect, ConnectedProps} from 'react-redux';
 import {
 	ConnectorAvailableDataAlertKind,
 	getConnectorAvailableDataAlert,
@@ -43,19 +41,12 @@ import {useParams} from 'react-router-dom';
 import {useRequest} from 'shared/hooks/useRequest';
 import {withSelectionProvider} from 'shared/context/selection';
 
-const connector = connect(null, {
-	addAlert,
-});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IConnectorOverviewProps extends PropsFromRedux {
+interface IConnectorOverviewProps {
 	config: ConnectorConfig;
 	dataSource: DataSource;
 }
 
 const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
-	addAlert,
 	config,
 	dataSource: initialDataSource,
 }) => {
@@ -154,7 +145,6 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 	};
 
 	const {disconnectModal, handleDisconnect} = useDisconnectDataSource({
-		addAlert,
 		beforeSubmit: async () => {
 			if (token) {
 				await revoke({groupId, token});
@@ -234,7 +224,6 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 						<ClayLayout.Row>
 							<ClayLayout.Col size={6}>
 								<CopyInputValue
-									addAlert={addAlert}
 									disabled={false}
 									title={Liferay.Language.get('endpoint-url')}
 									value={endpointURL}
@@ -243,7 +232,6 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 
 							<ClayLayout.Col size={6}>
 								<CopyInputValue
-									addAlert={addAlert}
 									disabled={false}
 									title={Liferay.Language.get('token')}
 									value={token}
@@ -321,7 +309,6 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 				title={Liferay.Language.get('assigned-properties')}
 			>
 				<AssignedPropertiesTable
-					addAlert={addAlert}
 					customColumns={config.columns ?? []}
 					dataSource={dataSource}
 					handleUpdateDataSource={handleUpdateDataSource}
@@ -544,10 +531,4 @@ const ConnectorEntityList: React.FC<IConnectorEntityListProps> = ({
 	);
 };
 
-export default compose(
-	connector,
-	withSelectionProvider
-)(ConnectorOverview) as ComponentType<{
-	config: ConnectorConfig;
-	dataSource: DataSource;
-}>;
+export default withSelectionProvider(ConnectorOverview);

@@ -7,24 +7,18 @@ import Form, {
 } from 'shared/components/form';
 import Loading, {Align} from 'shared/components/Loading';
 import React from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {connect, ConnectedProps} from 'react-redux';
 import {FormikHelpers} from 'formik';
 import {IHelpWidgetScreenProps} from './types';
 import {sequence} from 'shared/util/promise';
-
-const connector = connect(null, {addAlert});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
 
 type ReportIssueFormValues = {
 	description: string;
 	issueTitle: string;
 };
 
-const ReportIssue: React.FC<IHelpWidgetScreenProps & PropsFromRedux> = ({
-	addAlert,
+const ReportIssue: React.FC<IHelpWidgetScreenProps> = ({
 	groupId,
 	onClose,
 	onNext,
@@ -138,4 +132,4 @@ const ReportIssue: React.FC<IHelpWidgetScreenProps & PropsFromRedux> = ({
 	);
 };
 
-export default connector(ReportIssue);
+export default ReportIssue;

@@ -9,10 +9,9 @@ import getCN from 'classnames';
 import React from 'react';
 import Sheet from 'shared/components/Sheet';
 import TextTruncate from 'shared/components/TextTruncate';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {compose, withAdminPermission} from 'shared/hoc';
-import {connect} from 'react-redux';
+import {withAdminPermission} from 'shared/hoc';
 import {DataSource} from 'shared/util/records';
 import {hasChanges} from 'shared/util/react';
 import {PropTypes} from 'prop-types';
@@ -22,7 +21,6 @@ import {UNAUTHORIZED_ACCESS} from 'shared/util/request';
 
 class ConfigureCSV extends React.Component {
 	static propTypes = {
-		addAlert: PropTypes.func.isRequired,
 		dataSource: PropTypes.instanceOf(DataSource),
 		fileVersionId: PropTypes.oneOfType([
 			PropTypes.string,
@@ -61,7 +59,7 @@ class ConfigureCSV extends React.Component {
 	@autobind
 	handleCreateCSVSource(fieldMappings) {
 		const {
-			props: {addAlert, fileVersionId, groupId, history, id},
+			props: {fileVersionId, groupId, history, id},
 			state: {name}
 		} = this;
 
@@ -182,12 +180,6 @@ class ConfigureCSV extends React.Component {
 
 export {ConfigureCSV as ConfigureCSVTesting};
 
-const ConnectedConfigureCSV = connect(null, {addAlert})(
-	ConfigureCSV
-);
-export {ConnectedConfigureCSV as ConfigureCSV};
+export {ConfigureCSV};
 
-export default compose(
-	withAdminPermission,
-	connect(null, {addAlert})
-)(ConfigureCSV);
+export default withAdminPermission(ConfigureCSV);

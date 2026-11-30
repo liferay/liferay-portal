@@ -2,14 +2,13 @@ import * as API from 'shared/api';
 import ConfirmationModal from 'shared/components/ConfirmationModal';
 import ManageLifecycleNotificationsModal from 'shared/components/modals/ManageLifecycleNotificationsModal';
 import React from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {getLifecycleSaveErrorMessage} from 'lifecycle/utils/lifecycleErrors';
 import {ILifecycle} from 'shared/api/lifecycle';
 import {Routes, toRoute} from 'shared/util/router';
 import {sub} from 'shared/util/lang';
 import {useCurrentUser} from 'shared/hooks/useCurrentUser';
-import {useDispatch} from 'react-redux';
 import {useHistoryAdapter} from 'shared/hooks/useHistoryAdapter';
 import {useModal} from '@clayui/modal';
 import {useParams} from 'react-router-dom';
@@ -48,8 +47,6 @@ export const useLifecycleActions = ({
 
 	const notificationsModal = useModal();
 
-	const dispatch = useDispatch();
-
 	const history = useHistoryAdapter();
 
 	const {channelId, groupId, lifecycleId: openLifecycleId} = useParams();
@@ -76,37 +73,31 @@ export const useLifecycleActions = ({
 		API.lifecycle
 			.setDefaultLifecycle({groupId: groupId!, lifecycleId})
 			.then(() => {
-				dispatch(
-					addAlert({
-						alertType: Alert.Types.Success,
-						message: Liferay.Language.get(
-							'the-default-lifecycle-was-updated-successfully'
-						),
-					})
-				);
+				addAlert({
+					alertType: Alert.Types.Success,
+					message: Liferay.Language.get(
+						'the-default-lifecycle-was-updated-successfully'
+					),
+				});
 
 				onDefaultChange?.();
 			})
 			.catch((error) =>
-				dispatch(
-					addAlert({
-						alertType: Alert.Types.Error,
-						message: getLifecycleSaveErrorMessage(error),
-					})
-				)
+				addAlert({
+					alertType: Alert.Types.Error,
+					message: getLifecycleSaveErrorMessage(error),
+				})
 			);
 
 	const removeLifecycle = () =>
 		API.lifecycle.deleteLifecycle({groupId: groupId!, lifecycleId}).then(
 			() => {
-				dispatch(
-					addAlert({
-						alertType: Alert.Types.Success,
-						message: sub(Liferay.Language.get('x-was-deleted'), [
-							lifecycleName,
-						]) as string,
-					})
-				);
+				addAlert({
+					alertType: Alert.Types.Success,
+					message: sub(Liferay.Language.get('x-was-deleted'), [
+						lifecycleName,
+					]) as string,
+				});
 
 				if (lifecycleERC === openLifecycleId) {
 					history.replace(
@@ -118,14 +109,12 @@ export const useLifecycleActions = ({
 				}
 			},
 			() =>
-				dispatch(
-					addAlert({
-						alertType: Alert.Types.Error,
-						message: Liferay.Language.get(
-							'the-delete-process-failed-to-complete.-try-again-later'
-						),
-					})
-				)
+				addAlert({
+					alertType: Alert.Types.Error,
+					message: Liferay.Language.get(
+						'the-delete-process-failed-to-complete.-try-again-later'
+					),
+				})
 		);
 
 	const actions = [

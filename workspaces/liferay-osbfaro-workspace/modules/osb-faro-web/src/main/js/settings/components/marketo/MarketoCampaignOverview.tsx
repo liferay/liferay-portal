@@ -9,13 +9,11 @@ import Loading from 'shared/components/Loading';
 import MarketoCampaignEntities from './MarketoCampaignEntities';
 import React, {useEffect, useRef, useState} from 'react';
 import URLConstants from 'shared/util/url-constants';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {AssignedPropertiesTable} from '../AssignedPropertiesTable';
 import {Card} from 'shared/components/revamping/Card';
 import {ClayInput} from '@clayui/form';
-import {compose} from 'redux';
-import {connect, ConnectedProps} from 'react-redux';
 import {ConnectMarketoCampaignAuth} from './ConnectMarketoCampaignAuth';
 import {DataSource} from 'shared/util/records';
 import {DataSourceEditableTitle} from '../data-source/DataSourceEditableTitle';
@@ -32,18 +30,11 @@ import {useParams} from 'react-router-dom';
 import {useRequest} from 'shared/hooks/useRequest';
 import {withSelectionProvider} from 'shared/context/selection';
 
-const connector = connect(null, {
-	addAlert,
-});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IMarketoCampaignOverviewProps extends PropsFromRedux {
+interface IMarketoCampaignOverviewProps {
 	dataSource: DataSource;
 }
 
 const MarketoCampaignOverview: React.FC<IMarketoCampaignOverviewProps> = ({
-	addAlert,
 	dataSource: initialDataSource,
 }) => {
 	const [loading, setLoading] = useState(false);
@@ -124,7 +115,6 @@ const MarketoCampaignOverview: React.FC<IMarketoCampaignOverviewProps> = ({
 	}, [dataSourceActive, enableAllLeads]);
 
 	const {disconnectModal, handleDisconnect} = useDisconnectDataSource({
-		addAlert,
 		groupId,
 		id,
 		onSubmit: async () => {
@@ -195,7 +185,6 @@ const MarketoCampaignOverview: React.FC<IMarketoCampaignOverviewProps> = ({
 							</div>
 
 							<ConnectMarketoCampaignAuth
-								addAlert={addAlert}
 								buttonProps={{size: 'sm'}}
 								dataSource={dataSource}
 								onSubmit={handleUpdateDataSource}
@@ -289,7 +278,6 @@ const MarketoCampaignOverview: React.FC<IMarketoCampaignOverviewProps> = ({
 				title={Liferay.Language.get('assigned-properties')}
 			>
 				<AssignedPropertiesTable
-					addAlert={addAlert}
 					dataSource={dataSource}
 					handleUpdateDataSource={handleUpdateDataSource}
 					loading={loading}
@@ -424,7 +412,4 @@ const SyncedIndividuals = ({
 	);
 };
 
-export default compose(
-	connector,
-	withSelectionProvider
-)(MarketoCampaignOverview);
+export default withSelectionProvider(MarketoCampaignOverview);

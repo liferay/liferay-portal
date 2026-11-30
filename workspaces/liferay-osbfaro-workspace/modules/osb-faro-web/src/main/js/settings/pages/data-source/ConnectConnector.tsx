@@ -1,6 +1,7 @@
 import React from 'react';
 import RouteNotFound from 'shared/components/RouteNotFound';
 import WizardPage, {Step} from 'settings/components/base-page/WizardPage';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {AssignIndividualsDataToPropertiesStep} from 'settings/components/salesforce/steps/AssignIndividualsDataToChannelsStep';
 import {ConnectorAuthStep} from 'settings/components/3rd-party-connector/steps/ConnectorAuthStep';
@@ -22,7 +23,7 @@ const buildSteps = (config: ConnectorConfig): Step[] => [
 			<AssignIndividualsDataToPropertiesStep
 				{...props}
 				onSubmit={() => {
-					props.addAlert({
+					addAlert({
 						alertType: Alert.Types.Success,
 						message: Liferay.Language.get(
 							'the-data-source-setup-has-finished'

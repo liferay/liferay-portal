@@ -10,10 +10,9 @@ import PreferenceMutation from 'settings/data-privacy/queries/PreferenceMutation
 import PreferenceQuery from 'shared/queries/PreferenceQuery';
 import ConfirmationModal from 'shared/components/ConfirmationModal';
 import React, {useRef} from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {compose, withHistory} from 'shared/hoc';
-import {connect} from 'react-redux';
+import {withHistory} from 'shared/hoc';
 import {FieldArray, FormikTouched, FormikValues} from 'formik';
 import {Routes, toRoute} from 'shared/util/router';
 import {sequence} from 'shared/util/promise';
@@ -26,7 +25,6 @@ const QUERY_STRING_SIZE_LIMIT = 512;
 const SEARCH_QUERY_STRINGS_KEY = 'search-query-strings';
 
 interface ISearchCardProps {
-	addAlert: Alert.AddAlert;
 	groupId: string;
 	history: {
 		push: (path: string) => void;
@@ -62,11 +60,7 @@ const renderAddButton = (
 const removeSpecialCharacters = (originalValue: string): string =>
 	originalValue.split('=')[0].replace(/[^\w\s]/gi, '');
 
-export const SearchCard: React.FC<ISearchCardProps> = ({
-	addAlert,
-	groupId,
-	history,
-}) => {
+export const SearchCard: React.FC<ISearchCardProps> = ({groupId, history}) => {
 	const currentUser = useCurrentUser();
 	const exitModal = useModal();
 	const {
@@ -338,4 +332,4 @@ export const SearchCard: React.FC<ISearchCardProps> = ({
 	);
 };
 
-export default compose<any>(withHistory, connect(null, {addAlert}))(SearchCard);
+export default withHistory(SearchCard);

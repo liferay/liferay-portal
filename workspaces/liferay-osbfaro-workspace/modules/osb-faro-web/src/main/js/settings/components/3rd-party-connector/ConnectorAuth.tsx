@@ -1,6 +1,7 @@
 import ClayButton from '@clayui/button';
 import ClayForm from '@clayui/form';
 import React, {useEffect, useState} from 'react';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {ConnectorConfig} from './types';
 import {CopyInputValue} from '../CopyInputValue';
@@ -14,7 +15,6 @@ import {DataSource} from 'shared/util/records';
 import {Text} from '@clayui/core';
 
 interface IConnectorAuthProps {
-	addAlert: Alert.AddAlert;
 	buttonProps?: {[key: string]: any};
 	config: ConnectorConfig;
 	dataSource?: DataSource;
@@ -25,7 +25,6 @@ interface IConnectorAuthProps {
 }
 
 const ConnectorAuth: React.FC<IConnectorAuthProps> = ({
-	addAlert,
 	buttonProps,
 	config,
 	dataSource,
@@ -129,21 +128,13 @@ const ConnectorAuth: React.FC<IConnectorAuthProps> = ({
 				{config.languages.endpointHelper}
 			</Text>
 
-			<CopyInputValue
-				addAlert={addAlert}
-				disabled={disabled}
-				value={endpointURL}
-			/>
+			<CopyInputValue disabled={disabled} value={endpointURL} />
 
 			<label htmlFor="token">
 				<Text weight="semi-bold">{config.languages.tokenLabel}</Text>
 			</label>
 
-			<CopyInputValue
-				addAlert={addAlert}
-				disabled={disabled}
-				value={token}
-			/>
+			<CopyInputValue disabled={disabled} value={token} />
 
 			{!disabled && (
 				<div className="mt-4">

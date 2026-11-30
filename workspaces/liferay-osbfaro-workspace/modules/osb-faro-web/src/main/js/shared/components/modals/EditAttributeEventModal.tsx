@@ -9,11 +9,10 @@ import Form, {
 import Loading, {Align} from 'shared/components/Loading';
 import React from 'react';
 import type {Observer} from '@clayui/modal/lib/types';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {DataTypes} from 'shared/types/DataTypes';
 import {Attribute, Event} from 'event-analysis/utils/types';
-import {connect, ConnectedProps} from 'react-redux';
 import {DATA_TYPE_LABELS_MAP} from 'event-analysis/utils/utils';
 import {debounce, get} from 'lodash/fp';
 import {DocumentNode, useMutation, useQuery} from '@apollo/client';
@@ -40,11 +39,7 @@ const DATA_TYPE_OPTIONS = [
 	DataTypes.String,
 ];
 
-const connector = connect(null, {addAlert});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IEditAttributeEventModalProps extends PropsFromRedux {
+interface IEditAttributeEventModalProps {
 	id: string;
 	mutation: DocumentNode;
 	observer: Observer;
@@ -54,7 +49,6 @@ interface IEditAttributeEventModalProps extends PropsFromRedux {
 }
 
 const EditAttributeEventModal: React.FC<IEditAttributeEventModalProps> = ({
-	addAlert,
 	id,
 	mutation,
 	observer,
@@ -330,4 +324,4 @@ const EditAttributeEventModal: React.FC<IEditAttributeEventModalProps> = ({
 	);
 };
 
-export default connector(EditAttributeEventModal);
+export default EditAttributeEventModal;

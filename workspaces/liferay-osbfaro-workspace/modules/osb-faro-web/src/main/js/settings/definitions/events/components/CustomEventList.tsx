@@ -21,15 +21,13 @@ import HideEventsModal from 'shared/components/modals/HideEventsModal';
 import React, {useState} from 'react';
 import RowActions from 'shared/components/RowActions';
 import URLConstants from 'shared/util/url-constants';
-import {addAlert, removeAlert} from 'shared/actions/alerts';
+import {addAlert, removeAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {
 	BlockCustomEventDefinitions,
 	BlockCustomEventDefinitionsData,
 	BlockCustomEventDefinitionsVariables,
 } from 'event-analysis/queries/CustomEventDefinitions';
-import {compose} from 'redux';
-import {connect, ConnectedProps} from 'react-redux';
 import {
 	createOrderIOMap,
 	getSortFromOrderIOMap,
@@ -54,20 +52,14 @@ import {
 	withSelectionProvider,
 } from 'shared/context/selection';
 
-const connector = connect(null, {addAlert, removeAlert});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface ICustomEventListProps extends PropsFromRedux {
+interface ICustomEventListProps {
 	groupId: string;
 	history: {push: (url: string) => void};
 }
 
 const CustomEventList: React.FC<ICustomEventListProps> = ({
-	addAlert,
 	groupId,
 	history,
-	removeAlert,
 }) => {
 	const {selectedItems, selectionDispatch} = useSelectionContext();
 
@@ -489,7 +481,6 @@ const CustomEventList: React.FC<ICustomEventListProps> = ({
 
 			{hideModal.open && (
 				<HideEventsModal
-					addAlert={addAlert}
 					eventName={({displayName}) => displayName}
 					events={eventsToHide}
 					hideEvents={(eventDefinitionIds) =>
@@ -503,4 +494,4 @@ const CustomEventList: React.FC<ICustomEventListProps> = ({
 	);
 };
 
-export default compose<any>(withSelectionProvider, connector)(CustomEventList);
+export default withSelectionProvider(CustomEventList);

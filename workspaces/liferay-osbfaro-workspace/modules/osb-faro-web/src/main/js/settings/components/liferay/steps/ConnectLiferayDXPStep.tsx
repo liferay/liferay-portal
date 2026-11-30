@@ -2,6 +2,7 @@ import ClayAlert from '@clayui/alert';
 import ClayForm from '@clayui/form';
 import DisconnectDataSourceModal from 'shared/components/modals/DisconnectDataSourceModal';
 import React, {useEffect, useState} from 'react';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {CopyInputValue} from '../../CopyInputValue';
 import {DataSourceStatuses} from 'shared/util/constants';
@@ -17,13 +18,11 @@ import {useWizardPage} from '../../base-page/WizardPageContext';
 import {WizardPageButtonGroup} from 'settings/components/base-page/WizardPageButtonGroup';
 
 interface IConnectLiferayDXPStepProps {
-	addAlert: Alert.AddAlert;
 	groupId: string;
 	onNext: () => void;
 }
 
 const ConnectLiferayDXPStep = ({
-	addAlert,
 	groupId,
 	onNext,
 }: IConnectLiferayDXPStepProps) => {
@@ -108,11 +107,7 @@ const ConnectLiferayDXPStep = ({
 					</Text>
 				</label>
 
-				<CopyInputValue
-					addAlert={addAlert}
-					disabled={false}
-					value={token}
-				/>
+				<CopyInputValue disabled={false} value={token} />
 
 				<WizardPageButtonGroup
 					nextButtonLabel={Liferay.Language.get('continue')}
@@ -155,7 +150,7 @@ const ConnectLiferayDXPStep = ({
 				</Text>
 			</label>
 
-			<CopyInputValue addAlert={addAlert} disabled value={token} />
+			<CopyInputValue disabled value={token} />
 
 			<WizardPageButtonGroup
 				nextButtonLabel={Liferay.Language.get('continue')}
@@ -167,7 +162,6 @@ const ConnectLiferayDXPStep = ({
 
 			{modal.open && (
 				<DisconnectDataSourceModal
-					addAlert={addAlert}
 					errorMessage={Liferay.Language.get(
 						'there-was-an-error-processing-your-request.-try-again.-if-the-problem-persists,-please-contact-support'
 					)}

@@ -1,6 +1,7 @@
 import ConfirmationModal from 'shared/components/ConfirmationModal';
 import React from 'react';
 import type {Observer} from '@clayui/modal/lib/types';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {sub} from 'shared/util/lang';
 
@@ -10,11 +11,6 @@ interface IHideableEvent {
 }
 
 interface IHideEventsModalProps<T extends IHideableEvent> {
-	addAlert: (alert: {
-		alertType: any;
-		message: string;
-		timeout?: boolean;
-	}) => any;
 	eventName: (event: T) => string | undefined;
 	events: T[];
 	hideEvents: (eventDefinitionIds: string[]) => Promise<unknown>;
@@ -24,7 +20,6 @@ interface IHideEventsModalProps<T extends IHideableEvent> {
 }
 
 const HideEventsModal = <T extends IHideableEvent>({
-	addAlert,
 	eventName,
 	events,
 	hideEvents,

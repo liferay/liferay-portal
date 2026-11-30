@@ -7,6 +7,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import SelectChannelsModal from 'shared/components/modals/SelectChannelsModal';
 import TextTruncate from 'shared/components/TextTruncate';
 import URLConstants from 'shared/util/url-constants';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {Card} from 'shared/components/revamping/Card';
 import {ClayRadio, ClayRadioGroup, ClayToggle} from '@clayui/form';
@@ -28,7 +29,6 @@ interface IChannel {
 }
 
 interface IAssignedPropertiesTableProps {
-	addAlert: (alert: {alertType: string; message: string}) => void;
 	customColumns?: any[];
 	dataSource: any;
 	handleUpdateDataSource: (...args: any[]) => void;
@@ -37,7 +37,6 @@ interface IAssignedPropertiesTableProps {
 }
 
 const AssignedPropertiesTable = ({
-	addAlert,
 	customColumns = [],
 	dataSource,
 	handleUpdateDataSource,
@@ -236,7 +235,6 @@ const AssignedPropertiesTable = ({
 							accessor: 'enabled',
 							cellRenderer: ({data}: {data: IChannel}) => (
 								<ToggleRenderer
-									addAlert={addAlert}
 									data={data}
 									disabled={
 										loading ||
@@ -356,12 +354,10 @@ const AssignedPropertiesTable = ({
 };
 
 const ToggleRenderer = ({
-	addAlert,
 	data,
 	disabled,
 	onChange,
 }: {
-	addAlert: (alert: {alertType: string; message: string}) => void;
 	data: IChannel;
 	disabled: boolean;
 	onChange: (channel: IChannel) => void;

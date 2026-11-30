@@ -2,10 +2,9 @@ import ClayButton from '@clayui/button';
 import ClayIcon from 'shared/components/Icon';
 import Clipboard from 'clipboard';
 import React, {useEffect, useRef, useState} from 'react';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {ButtonProps} from '@clayui/button';
-import {useDispatch} from 'react-redux';
 
 interface ICopyButtonProps {
 	borderless?: ButtonProps['borderless'];
@@ -44,7 +43,6 @@ const CopyButton: React.FC<ICopyButtonProps> = ({
 }) => {
 	const [copied, setCopied] = useState(false);
 	const buttonRef = useRef(null);
-	const dispatch = useDispatch();
 
 	// The clipboard is bound once, so the handler would otherwise close over
 	// the callback from the first render. Reading it from a ref that every
@@ -74,14 +72,12 @@ const CopyButton: React.FC<ICopyButtonProps> = ({
 		_clipboard.on('success', (event) => {
 			setCopied(true);
 
-			dispatch(
-				addAlert({
-					alertType: Alert.Types.Success,
-					message: Liferay.Language.get(
-						'copied-successfully-to-the-clipboard'
-					),
-				})
-			);
+			addAlert({
+				alertType: Alert.Types.Success,
+				message: Liferay.Language.get(
+					'copied-successfully-to-the-clipboard'
+				),
+			});
 
 			onCopyRef.current?.();
 
@@ -89,7 +85,7 @@ const CopyButton: React.FC<ICopyButtonProps> = ({
 		});
 
 		return () => _clipboard.destroy();
-	}, [dispatch]);
+	}, []);
 
 	return (
 		<ClayButton

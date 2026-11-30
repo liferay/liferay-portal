@@ -15,10 +15,8 @@ import NoResultsDisplay from 'shared/components/NoResultsDisplay';
 import HideEventsModal from 'shared/components/modals/HideEventsModal';
 import React, {useState} from 'react';
 import RowActions from 'shared/components/RowActions';
-import {addAlert} from 'shared/actions/alerts';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {compose} from 'redux';
-import {connect, ConnectedProps} from 'react-redux';
 import {
 	createOrderIOMap,
 	getSortFromOrderIOMap,
@@ -39,15 +37,11 @@ import {
 	withSelectionProvider,
 } from 'shared/context/selection';
 
-const connector = connect(null, {addAlert});
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IEventListProps extends PropsFromRedux {
+interface IEventListProps {
 	groupId: string;
 }
 
-const EventList: React.FC<IEventListProps> = ({addAlert, groupId}) => {
+const EventList: React.FC<IEventListProps> = ({groupId}) => {
 	const {selectedItems, selectionDispatch} = useSelectionContext();
 
 	const {delta, orderIOMap, page, query} = useQueryPagination({
@@ -271,7 +265,6 @@ const EventList: React.FC<IEventListProps> = ({addAlert, groupId}) => {
 
 			{hideModal.open && (
 				<HideEventsModal
-					addAlert={addAlert}
 					eventName={({displayName}) => displayName}
 					events={eventsToHide}
 					hideEvents={(eventDefinitionIds) =>
@@ -290,4 +283,4 @@ const EventList: React.FC<IEventListProps> = ({addAlert, groupId}) => {
 	);
 };
 
-export default compose<any>(withSelectionProvider, connector)(EventList);
+export default withSelectionProvider(EventList);

@@ -1,5 +1,6 @@
 import React from 'react';
 import WizardPage, {Step} from 'settings/components/base-page/WizardPage';
+import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {AssignIndividualsDataToPropertiesStep} from 'settings/components/salesforce/steps/AssignIndividualsDataToChannelsStep';
 import {ConnectSalesforceStep} from 'settings/components/salesforce/steps/ConnectSalesforceStep';
@@ -43,7 +44,7 @@ const steps: Step[] = [
 						contactsConfiguration?.get('enableAllLeads');
 
 					if (accountsEnabled || individualsEnabled) {
-						props.addAlert({
+						addAlert({
 							alertType: Alert.Types.Success,
 							message: Liferay.Language.get(
 								'the-data-source-setup-is-now-complete,-and-you-will-begin-to-see-data-as-activities-occur-on-your-sites'
@@ -51,7 +52,7 @@ const steps: Step[] = [
 						});
 					}
 					else {
-						props.addAlert({
+						addAlert({
 							alertType: Alert.Types.Success,
 							message: Liferay.Language.get(
 								'the-data-source-setup-has-finished'

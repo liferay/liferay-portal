@@ -2,7 +2,6 @@ import ClayAlert from '@clayui/alert';
 import ClayForm from '@clayui/form';
 import DisconnectDataSourceModal from 'shared/components/modals/DisconnectDataSourceModal';
 import React from 'react';
-import {Alert} from 'shared/types';
 import {ConnectMarketoCampaignAuth} from 'settings/components/marketo/ConnectMarketoCampaignAuth';
 import {DataSourceStatuses} from 'shared/util/constants';
 import {disconnect} from 'shared/api/data-source';
@@ -15,13 +14,11 @@ import {useWizardPage} from '../../base-page/WizardPageContext';
 import {WizardPageButtonGroup} from 'settings/components/base-page/WizardPageButtonGroup';
 
 interface IConnectMarketoCampaignStepProps {
-	addAlert: Alert.AddAlert;
 	groupId: string;
 	onNext: () => void;
 }
 
 const ConnectMarketoCampaignStep = ({
-	addAlert,
 	groupId,
 	onNext,
 }: IConnectMarketoCampaignStepProps) => {
@@ -32,7 +29,6 @@ const ConnectMarketoCampaignStep = ({
 	if (!dataSource) {
 		return (
 			<ConnectMarketoCampaignAuth
-				addAlert={addAlert}
 				buttonProps={{block: true}}
 				onCancel={() => {
 					history.push(
@@ -69,7 +65,6 @@ const ConnectMarketoCampaignStep = ({
 				</ClayAlert>
 
 				<ConnectMarketoCampaignAuth
-					addAlert={addAlert}
 					buttonProps={{block: true}}
 					dataSource={dataSource}
 					disabled
@@ -88,7 +83,6 @@ const ConnectMarketoCampaignStep = ({
 
 				{modal.open && (
 					<DisconnectDataSourceModal
-						addAlert={addAlert}
 						errorMessage={Liferay.Language.get(
 							'there-was-an-error-processing-your-request.-try-again.-if-the-problem-persists,-please-contact-support'
 						)}
@@ -116,7 +110,6 @@ const ConnectMarketoCampaignStep = ({
 
 	return (
 		<ConnectMarketoCampaignAuth
-			addAlert={addAlert}
 			buttonProps={{block: true}}
 			dataSource={dataSource}
 			onCancel={() => {
