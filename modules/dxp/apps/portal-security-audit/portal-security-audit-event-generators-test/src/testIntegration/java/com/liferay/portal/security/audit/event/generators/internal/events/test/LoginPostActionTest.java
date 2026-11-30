@@ -347,12 +347,17 @@ public class LoginPostActionTest {
 				userAccountEntryIds);
 		}
 
-		_run(_createMockHttpServletRequest());
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					false, "LPD-113659")) {
 
-		AuditMessage auditMessage = _fetchAuditMessage(EventTypes.LOGIN);
+			_run(_createMockHttpServletRequest());
 
-		Assert.assertArrayEquals(
-			new long[0], auditMessage.getUserAccountEntryIds());
+			AuditMessage auditMessage = _fetchAuditMessage(EventTypes.LOGIN);
+
+			Assert.assertArrayEquals(
+				new long[0], auditMessage.getUserAccountEntryIds());
+		}
 	}
 
 	@DeleteAfterTestRun

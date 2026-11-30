@@ -121,12 +121,17 @@ public class LogoutPostActionTest {
 				userAccountEntryIds);
 		}
 
-		_run();
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					false, "LPD-113659")) {
 
-		AuditMessage auditMessage = _fetchAuditMessage(EventTypes.LOGOUT);
+			_run();
 
-		Assert.assertArrayEquals(
-			new long[0], auditMessage.getUserAccountEntryIds());
+			AuditMessage auditMessage = _fetchAuditMessage(EventTypes.LOGOUT);
+
+			Assert.assertArrayEquals(
+				new long[0], auditMessage.getUserAccountEntryIds());
+		}
 	}
 
 	private AccountEntry _addAccountEntry() throws Exception {
