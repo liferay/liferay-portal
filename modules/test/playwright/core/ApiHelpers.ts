@@ -205,6 +205,10 @@ export class BaseApiHelpers {
 		}
 	}
 
+	async dispose() {
+		await this._apiRequestContext?.dispose();
+	}
+
 	async get(
 		url: string,
 		failOnStatusCode?: boolean,
@@ -213,10 +217,6 @@ export class BaseApiHelpers {
 		const response = await this.getResponse(url, failOnStatusCode, headers);
 
 		return response.json();
-	}
-
-	async dispose() {
-		await this._apiRequestContext?.dispose();
 	}
 
 	getAuthorizationHeader() {
