@@ -209,12 +209,8 @@ test(
 
 		// Add a design library with a master page, and connect a site
 
-		const designLibraryName = getRandomString();
-
 		const designLibrary =
-			await apiHelpers.headlessAssetLibrary.createDesignLibrary({
-				name: designLibraryName,
-			});
+			await apiHelpers.headlessAssetLibrary.createDesignLibrary();
 
 		const masterPageName = getRandomString();
 
@@ -237,7 +233,7 @@ test(
 
 		// Add a heading to the master page and publish it
 
-		await designLibrariesPage.goToDesignLibrary(designLibraryName);
+		await designLibrariesPage.goToDesignLibrary(designLibrary.name);
 
 		await page
 			.getByRole('link', {exact: true, name: masterPageName})
