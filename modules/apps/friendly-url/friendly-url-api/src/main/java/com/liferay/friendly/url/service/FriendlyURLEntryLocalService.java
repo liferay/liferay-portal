@@ -9,7 +9,7 @@ import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.friendly.url.exception.NoSuchFriendlyURLEntryLocalizationException;
 import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.model.FriendlyURLEntryLocalization;
-import com.liferay.friendly.url.model.FriendlyURLEntryTitles;
+import com.liferay.friendly.url.model.FriendlyURLEntryUrlTitles;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
 import com.liferay.portal.kernel.change.tracking.CTAware;
@@ -398,8 +398,8 @@ public interface FriendlyURLEntryLocalService
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public Map<Long, FriendlyURLEntryTitles> getMainFriendlyURLEntryTitlesMap(
-		long classNameId, long[] classPKs);
+	public Map<Long, FriendlyURLEntryUrlTitles>
+		getMainFriendlyURLEntryUrlTitlesMap(long classNameId, long[] classPKs);
 
 	/**
 	 * Returns the OSGi service identifier.
@@ -523,4 +523,4 @@ public interface FriendlyURLEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1252638123
+// LIFERAY-SERVICE-BUILDER-HASH:-1188253882

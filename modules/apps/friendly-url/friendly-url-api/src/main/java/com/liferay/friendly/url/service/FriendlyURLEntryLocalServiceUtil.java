@@ -522,11 +522,11 @@ public class FriendlyURLEntryLocalServiceUtil {
 	}
 
 	public static Map
-		<Long, com.liferay.friendly.url.model.FriendlyURLEntryTitles>
-			getMainFriendlyURLEntryTitlesMap(
+		<Long, com.liferay.friendly.url.model.FriendlyURLEntryUrlTitles>
+			getMainFriendlyURLEntryUrlTitlesMap(
 				long classNameId, long[] classPKs) {
 
-		return getService().getMainFriendlyURLEntryTitlesMap(
+		return getService().getMainFriendlyURLEntryUrlTitlesMap(
 			classNameId, classPKs);
 	}
 
@@ -719,4 +719,4 @@ public class FriendlyURLEntryLocalServiceUtil {
 			FriendlyURLEntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1876544724
+// LIFERAY-SERVICE-BUILDER-HASH:-805176243
