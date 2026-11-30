@@ -84,10 +84,6 @@ public class PortalCurrentSessionContextTest {
 
 					};
 
-				TransactionStatus transactionStatus =
-					portalTransactionManager.getTransaction(
-						TransactionDefinition.withDefaults());
-
 				Assert.assertSame(
 					scopeConnection,
 					CurrentConnectionUtil.getConnection(dataSource));
@@ -102,6 +98,10 @@ public class PortalCurrentSessionContextTest {
 				_classNamePersistence.flush();
 
 				try {
+					TransactionStatus transactionStatus =
+						portalTransactionManager.getTransaction(
+							TransactionDefinition.withDefaults());
+
 					portalTransactionManager.commit(transactionStatus);
 
 					Assert.fail();
@@ -114,9 +114,9 @@ public class PortalCurrentSessionContextTest {
 
 				_classNamePersistence.clearCache(className);
 
-				Assert.assertTrue(scopeConnection.getAutoCommit());
 				Assert.assertEquals(
 					0, _getClassNamesCount(classNameId, scopeConnection));
+				Assert.assertTrue(scopeConnection.getAutoCommit());
 
 				return null;
 			});
@@ -179,7 +179,6 @@ public class PortalCurrentSessionContextTest {
 				Assert.assertSame(
 					scopeConnection,
 					_getConnection(_lockPersistence.getCurrentSession()));
-
 				Assert.assertTrue(scopeConnection.getAutoCommit());
 
 				Exception exception1 = new Exception();
@@ -218,9 +217,9 @@ public class PortalCurrentSessionContextTest {
 					Assert.assertSame(exception1, exception2);
 				}
 
-				Assert.assertTrue(scopeConnection.getAutoCommit());
 				Assert.assertEquals(
 					0, _getClassNamesCount(classNameId, scopeConnection));
+				Assert.assertTrue(scopeConnection.getAutoCommit());
 
 				Assert.assertFalse(
 					_invokeRequiredTransaction(
@@ -234,10 +233,10 @@ public class PortalCurrentSessionContextTest {
 							return transactionConnection.getAutoCommit();
 						}));
 
-				Assert.assertTrue(scopeConnection.getAutoCommit());
 				Assert.assertSame(
 					scopeConnection,
 					CurrentConnectionUtil.getConnection(dataSource));
+				Assert.assertTrue(scopeConnection.getAutoCommit());
 				Assert.assertFalse(scopeConnection.isClosed());
 
 				return scopeConnection;
