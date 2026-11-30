@@ -49,9 +49,7 @@ definition {
 			category = "Publishing",
 			portlet = "Staging");
 
-		Staging.activateStagingCP(
-			pageVersioningEnabled = "true",
-			siteName = "Staging Site Name");
+		Staging.activateStagingCP(siteName = "Staging Site Name");
 
 		Navigator.openSiteURL(siteName = "Staging Site Name");
 
@@ -128,9 +126,7 @@ definition {
 			category = "Publishing",
 			portlet = "Staging");
 
-		Staging.activateStagingCP(
-			pageVersioningEnabled = "true",
-			siteName = "Staging Site Name");
+		Staging.activateStagingCP(siteName = "Staging Site Name");
 
 		Navigator.openSiteURL(siteName = "Staging Site Name");
 
