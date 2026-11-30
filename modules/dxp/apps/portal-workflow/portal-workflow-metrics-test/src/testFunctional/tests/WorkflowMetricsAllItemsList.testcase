@@ -205,6 +205,8 @@ definition {
 
 		Button.clickPublish();
 
+		Button.viewPresent(button = "Update");
+
 		Workflow.openWorkflowProcessBuilderConfiguration();
 
 		Workflow.configureWorkflow(
@@ -2286,6 +2288,8 @@ definition {
 
 		Button.clickPublish();
 
+		Button.viewPresent(button = "Update");
+
 		Workflow.openWorkflowProcessBuilderConfiguration();
 
 		Workflow.configureWorkflow(
@@ -2598,6 +2602,8 @@ definition {
 		ProcessBuilderKaleoDesignerReact.diagramSourceSwitchView();
 
 		Button.clickPublish();
+
+		Button.viewPresent(button = "Update");
 
 		Workflow.openWorkflowProcessBuilderConfiguration();
 

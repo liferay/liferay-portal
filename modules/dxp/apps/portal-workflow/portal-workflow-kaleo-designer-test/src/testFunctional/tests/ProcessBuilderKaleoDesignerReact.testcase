@@ -1148,6 +1148,8 @@ definition {
 
 		Button.clickPublish();
 
+		Button.viewPresent(button = "Update");
+
 		Workflow.openWorkflowProcessBuilderConfiguration();
 
 		Workflow.configureWorkflow(
