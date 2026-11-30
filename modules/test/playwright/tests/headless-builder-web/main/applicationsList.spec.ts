@@ -240,3 +240,63 @@ test(
 		expect(failedResponses).toEqual([]);
 	}
 );
+
+test(
+	'can delete an API application',
+	{tag: '@LPD-109945'},
+	async ({apiHelpers, headlessBuilderPage, page}) => {
+		const application = await apiHelpers.objectEntry.postObjectEntry(
+			{
+				applicationStatus: 'unpublished',
+				baseURL: `test-${getRandomString()}`,
+				title: getRandomString(),
+			},
+			'headless-builder/applications'
+		);
+
+		await headlessBuilderPage.goto();
+		await headlessBuilderPage.openApplicationActions(application.title);
+		await page.getByRole('menuitem', {name: 'Delete'}).click();
+
+		const dialog = page.getByRole('dialog');
+
+		await expect(
+			dialog.getByText(
+				'This action cannot be undone and will delete all the related schemas and endpoints within this API.'
+			)
+		).toBeVisible();
+
+		// Check that a wrong title does not allow the deletion
+
+		const deleteButton = dialog.getByRole('button', {name: 'Delete'});
+
+		await dialog.getByRole('textbox').fill(getRandomString());
+
+		await expect(
+			dialog.getByText('Please type the API title mentioned above.')
+		).toBeVisible();
+		await expect(deleteButton).toBeDisabled();
+
+		// Delete the API application
+
+		await dialog.getByRole('textbox').fill(application.title);
+		await deleteButton.click();
+
+		await expect(
+			page.getByText('API application was deleted.')
+		).toBeVisible();
+		await expect(
+			headlessBuilderPage.getApplicationRow(application.title)
+		).toHaveCount(0);
+
+		const applications =
+			await apiHelpers.objectEntry.getObjectDefinitionObjectEntries(
+				'headless-builder/applications',
+				new URLSearchParams({
+					filter: `title eq '${application.title}'`,
+				})
+			);
+
+		expect(applications.totalCount).toBe(0);
+	}
+);
