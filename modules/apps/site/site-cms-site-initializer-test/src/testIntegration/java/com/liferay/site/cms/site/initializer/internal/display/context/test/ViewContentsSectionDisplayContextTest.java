@@ -316,6 +316,33 @@ public class ViewContentsSectionDisplayContextTest
 			fdsActionDropdownItems.size());
 	}
 
+	@FeatureFlag("LPD-103654")
+	@Test
+	@TestInfo("LPD-118339")
+	public void testGetFDSActionDropdownItemsWithSubscriptionsEnabled()
+		throws Exception {
+
+		List<FDSActionDropdownItem> fdsActionDropdownItems =
+			getFDSActionDropdownItems();
+
+		assertFDSActionDropdownItemIds(
+			new String[] {
+				"editFolder", "actionLink", "view-content", "view-file",
+				"actionLinkFolder", "show-details", "translate", "expire",
+				"update-dates-menu", "subscribe", "unsubscribe",
+				"version-history", "move", "copy-menu",
+				"export-for-translation", "import-translation", "share",
+				"permissions-menu", "delete"
+			},
+			fdsActionDropdownItems);
+		FrontendDataSetTestUtil.assertFDSActionDropdownItem(
+			"bell-on", "subscribe", "Subscribe", "post",
+			fdsActionDropdownItems.get(9));
+		FrontendDataSetTestUtil.assertFDSActionDropdownItem(
+			"bell-off", "unsubscribe", "Unsubscribe", "post",
+			fdsActionDropdownItems.get(10));
+	}
+
 	@Override
 	protected Map<String, String> getExpectedCreationMenuItems()
 		throws PortalException {

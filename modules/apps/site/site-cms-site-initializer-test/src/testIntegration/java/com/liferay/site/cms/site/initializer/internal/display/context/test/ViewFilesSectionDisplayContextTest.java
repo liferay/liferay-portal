@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.Sync;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -155,6 +156,33 @@ public class ViewFilesSectionDisplayContextTest
 			},
 			fdsActionDropdownItems);
 		assertUpdateDatesFDSActionDropdownItem(fdsActionDropdownItems.get(11));
+	}
+
+	@FeatureFlag("LPD-103654")
+	@Test
+	@TestInfo("LPD-118339")
+	public void testGetFDSActionDropdownItemsWithSubscriptionsEnabled()
+		throws Exception {
+
+		List<FDSActionDropdownItem> fdsActionDropdownItems =
+			getFDSActionDropdownItems();
+
+		assertFDSActionDropdownItemIds(
+			new String[] {
+				"editFolder", "actionLink", "edit-image", "view-content",
+				"view-file", "actionLinkFolder", "show-details", "translate",
+				"download", "download-folder", "expire", "update-dates-menu",
+				"subscribe", "unsubscribe", "version-history", "move",
+				"copy-menu", "export-for-translation", "import-translation",
+				"share", "permissions-menu", "delete"
+			},
+			fdsActionDropdownItems);
+		FrontendDataSetTestUtil.assertFDSActionDropdownItem(
+			"bell-on", "subscribe", "Subscribe", "post",
+			fdsActionDropdownItems.get(12));
+		FrontendDataSetTestUtil.assertFDSActionDropdownItem(
+			"bell-off", "unsubscribe", "Unsubscribe", "post",
+			fdsActionDropdownItems.get(13));
 	}
 
 	@Override
