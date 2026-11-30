@@ -7,12 +7,11 @@ package com.liferay.adaptive.media.content.transformer.internal;
 
 import com.liferay.adaptive.media.content.transformer.ContentTransformer;
 import com.liferay.adaptive.media.exception.AMException;
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceTrackerListTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import org.junit.After;
@@ -37,7 +36,7 @@ public class ContentTransformerHandlerImplTest {
 	@Before
 	public void setUp() {
 		_contentTransformerHandlerImpl.setServiceTrackerList(
-			_mockServiceTrackerList);
+			ServiceTrackerListTestUtil.create(_contentTransformers));
 	}
 
 	@After
@@ -123,7 +122,7 @@ public class ContentTransformerHandlerImplTest {
 			transformedContent
 		);
 
-		_mockServiceTrackerList.register(contentTransformer);
+		_contentTransformers.add(contentTransformer);
 
 		return contentTransformer;
 	}
@@ -146,44 +145,7 @@ public class ContentTransformerHandlerImplTest {
 
 	private final ContentTransformerHandlerImpl _contentTransformerHandlerImpl =
 		new ContentTransformerHandlerImpl();
-	private final MockServiceTrackerList _mockServiceTrackerList =
-		new MockServiceTrackerList();
-
-	private final class MockServiceTrackerList
-		implements ServiceTrackerList<ContentTransformer> {
-
-		@Override
-		public void close() {
-			_contentTransformers.clear();
-		}
-
-		@Override
-		public Iterator<ContentTransformer> iterator() {
-			return _contentTransformers.iterator();
-		}
-
-		public void register(ContentTransformer contentTransformer) {
-			_contentTransformers.add(contentTransformer);
-		}
-
-		@Override
-		public int size() {
-			return _contentTransformers.size();
-		}
-
-		@Override
-		public <E> E[] toArray(E[] array) {
-			return _contentTransformers.toArray(array);
-		}
-
-		@Override
-		public List<ContentTransformer> toList() {
-			return new ArrayList<>(_contentTransformers);
-		}
-
-		private final List<ContentTransformer> _contentTransformers =
-			new ArrayList<>();
-
-	}
+	private final List<ContentTransformer> _contentTransformers =
+		new ArrayList<>();
 
 }
