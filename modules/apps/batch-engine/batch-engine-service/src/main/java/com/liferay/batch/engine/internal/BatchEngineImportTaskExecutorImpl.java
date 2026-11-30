@@ -19,6 +19,7 @@ import com.liferay.batch.engine.action.ImportTaskPreAction;
 import com.liferay.batch.engine.action.ItemReaderPostAction;
 import com.liferay.batch.engine.configuration.BatchEngineTaskCompanyConfiguration;
 import com.liferay.batch.engine.constants.BatchEngineImportTaskConstants;
+import com.liferay.batch.engine.constants.DeleteStrategy;
 import com.liferay.batch.engine.context.ImportTaskContext;
 import com.liferay.batch.engine.exception.BatchEngineImportTaskExecutorException;
 import com.liferay.batch.engine.exception.handler.BatchEngineImportTaskExceptionHandler;
@@ -51,6 +52,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskStatusMessageSender;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
+import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
@@ -77,6 +79,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Callable;
 
@@ -605,6 +608,21 @@ public class BatchEngineImportTaskExecutorImpl
 			LastSessionRecorderHelperUtil.syncLastSessionState();
 		}
 		catch (Throwable throwable) {
+			if ((throwable instanceof NoSuchModelException) &&
+				Objects.equals(
+					batchEngineImportTask.getOperation(),
+					BatchEngineTaskOperation.DELETE.name()) &&
+				Objects.equals(
+					batchEngineImportTask.getParameterValue("deleteStrategy"),
+					DeleteStrategy.DELETE_IF_EXISTS.getDBOperation())) {
+
+				if (_log.isDebugEnabled()) {
+					_log.debug(throwable);
+				}
+
+				return;
+			}
+
 			Exception exception =
 				throwable instanceof Exception ? (Exception)throwable :
 					new Exception(throwable.getMessage(), throwable);
