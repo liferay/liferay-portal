@@ -77,6 +77,10 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 
 	@Override
 	protected void doUpgrade() throws Exception {
+		if (!hasColumn("LayoutSEOEntry", "DDMStorageId")) {
+			return;
+		}
+
 		_deleteLayoutSEOEntryCustomMetaTags();
 
 		Map<Long, Set<Long>> addedLayoutSEOEntryCustomMetaTagIdsMap =
