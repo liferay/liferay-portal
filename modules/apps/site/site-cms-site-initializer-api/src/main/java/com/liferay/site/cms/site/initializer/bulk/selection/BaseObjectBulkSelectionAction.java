@@ -11,6 +11,7 @@ import com.liferay.bulk.selection.constants.BulkSelectionActionStatusConstants;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -25,6 +26,7 @@ import java.io.Serializable;
 
 import java.util.Date;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -60,28 +62,42 @@ public abstract class BaseObjectBulkSelectionAction
 			values.put(
 				"executionStatus", BulkSelectionActionStatusConstants.STARTED);
 
+			List<Object> items = getItems(user, bulkSelection);
+
+			if (items != null) {
+				values.put("numberOfItems", items.size());
+			}
+
 			objectEntry = partialUpdateObjectEntry(
 				user.getUserId(), objectEntry, values);
 
 			values = objectEntry.getValues();
 
-			bulkSelection.forEach(
-				object -> {
-					try {
-						doExecute(user, inputMap, object);
+			UnsafeConsumer<Object, PortalException> unsafeConsumer = object -> {
+				try {
+					doExecute(user, inputMap, object);
 
-						numberOfSuccessfulItems.getAndIncrement();
+					numberOfSuccessfulItems.getAndIncrement();
+				}
+				catch (Exception exception) {
+					if (_log.isWarnEnabled()) {
+						_log.warn(exception);
 					}
-					catch (Exception exception) {
-						if (_log.isWarnEnabled()) {
-							_log.warn(exception);
-						}
 
-						numberOfFailedItems.getAndIncrement();
+					numberOfFailedItems.getAndIncrement();
 
-						failureReasons.add(getTaskResult(exception));
-					}
-				});
+					failureReasons.add(getTaskResult(exception));
+				}
+			};
+
+			if (items == null) {
+				bulkSelection.forEach(unsafeConsumer);
+			}
+			else {
+				for (Object item : items) {
+					unsafeConsumer.accept(item);
+				}
+			}
 		}
 		catch (PortalException portalException) {
 			if (_log.isWarnEnabled()) {
@@ -105,6 +121,13 @@ public abstract class BaseObjectBulkSelectionAction
 	protected abstract void doExecute(
 			User user, Map<String, Serializable> inputMap, Object object)
 		throws Exception;
+
+	protected List<Object> getItems(
+			User user, BulkSelection<Object> bulkSelection)
+		throws PortalException {
+
+		return null;
+	}
 
 	protected String getTaskResult(Exception exception) {
 		Class<?> exceptionClass = exception.getClass();
