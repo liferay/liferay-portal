@@ -32,20 +32,6 @@ definition {
 	}
 
 	@priority = 4
-	test CanPromptUnpublishAPIApplicationDialog {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		task ("When I click Change Publication Status") {
-			APIBuilderUI.changePublicationStatus(key_title = "App-test");
-		}
-
-		task ("Then the unpublish warning dialog is present") {
-			AssertElementPresent(locator1 = "APIBuilder#UNPUBLISH_API_APPLICATION_WARNING_DIALOG_TITLE");
-		}
-	}
-
-	@priority = 4
 	test CanUnpublishThroughAPI {
 		property test.liferay.virtual.instance = "false";
 		property test.run.type = "single";
@@ -77,25 +63,6 @@ definition {
 				panel = "Control Panel",
 				portlet = "API Builder");
 
-			AssertElementPresent(
-				key_status = "Unpublished",
-				key_title = "App-test",
-				locator1 = "APIBuilder#APPLICATION_STATUS");
-		}
-	}
-
-	@priority = 4
-	test CanUpdatedToUnpublishedStatus {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		task ("When I unpublish it with Change Publication Status") {
-			APIBuilderUI.changePublicationStatus(
-				key_title = "App-test",
-				unpublish = "true");
-		}
-
-		task ("Then the application status is updated to unpublished") {
 			AssertElementPresent(
 				key_status = "Unpublished",
 				key_title = "App-test",

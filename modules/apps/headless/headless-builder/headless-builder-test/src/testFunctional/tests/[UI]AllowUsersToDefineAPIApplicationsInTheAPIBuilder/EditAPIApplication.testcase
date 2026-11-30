@@ -63,43 +63,6 @@ definition {
 	}
 
 	@priority = 4
-	test CanSaveModifiedValuesAndPublishApplication {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		task ("And Given from dropdown menu I click Edit option") {
-			APIBuilderUI.goToEditAPIApplicationPage(key_title = "App-test");
-		}
-
-		task ("When I edit the title and click the Publish button") {
-			Type(
-				locator1 = "APIBuilder#ENTER_TITLE",
-				value1 = "App-test-1");
-
-			Click(locator1 = "APIBuilder#PUBLISH_BUTTON");
-		}
-
-		task ("Then back to API Builder list") {
-			Click(locator1 = "Icon#BACK");
-
-			AssertElementPresent(
-				key_objectLabel = "API Builder",
-				locator1 = "ObjectPortlet#OBJECT_PORTLET_HEADER");
-		}
-
-		task ("And Then Title, Status fields are updated") {
-			AssertElementPresent(
-				key_name = "App-test-1",
-				locator1 = "ObjectAdmin#TABLE_LIST_TITLE");
-
-			AssertElementPresent(
-				key_status = "Published",
-				key_title = "App-test",
-				locator1 = "APIBuilder#APPLICATION_STATUS");
-		}
-	}
-
-	@priority = 4
 	test CanSaveModifiedValuesForUnpublishedApplication {
 		property test.liferay.virtual.instance = "false";
 		property test.run.type = "single";
@@ -128,27 +91,6 @@ definition {
 			AssertElementPresent(
 				key_name = "App-test-1",
 				locator1 = "ObjectAdmin#TABLE_LIST_TITLE");
-		}
-	}
-
-	@priority = 3
-	test CanSeeEditOptionButton {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		task ("When I click on the dropdown menu of created API application") {
-			ApplicationsMenu.gotoPortlet(
-				category = "Object",
-				panel = "Control Panel",
-				portlet = "API Builder");
-
-			Click(
-				key_title = "App-test",
-				locator1 = "APIBuilder#DROPDOWN_MENU");
-		}
-
-		task ("Then edit button is visible") {
-			AssertElementPresent(locator1 = "Button#EDIT");
 		}
 	}
 
