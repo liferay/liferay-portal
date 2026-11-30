@@ -112,10 +112,13 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 				productionCustomMetaTagsMap = new HashMap<>();
 			Map<Long, List<Long>> productionLayoutSEOEntryCustomMetaTagIdsMap =
 				new HashMap<>();
+			Set<Long> publicationLayoutSEOEntryIds =
+				_getPublicationLayoutSEOEntryIds();
 
 			_loadProductionLayoutSEOEntryCustomMetaTags(
 				productionCustomMetaTagsMap,
-				productionLayoutSEOEntryCustomMetaTagIdsMap);
+				productionLayoutSEOEntryCustomMetaTagIdsMap,
+				publicationLayoutSEOEntryIds);
 
 			while (resultSet.next()) {
 				long companyId = resultSet.getLong("companyId");
@@ -148,8 +151,10 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 							companyId, ctCollectionId, customMetaTags, groupId,
 							layoutSEOEntryId, preparedStatement2);
 
-					if (ctCollectionId ==
-							CTConstants.CT_COLLECTION_ID_PRODUCTION) {
+					if ((ctCollectionId ==
+							CTConstants.CT_COLLECTION_ID_PRODUCTION) &&
+						publicationLayoutSEOEntryIds.contains(
+							layoutSEOEntryId)) {
 
 						productionLayoutSEOEntryCustomMetaTagIdsMap.put(
 							layoutSEOEntryId, layoutSEOEntryCustomMetaTagIds);
@@ -437,6 +442,30 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 		return customMetaTags;
 	}
 
+	private Set<Long> _getPublicationLayoutSEOEntryIds() throws Exception {
+		Set<Long> publicationLayoutSEOEntryIds = new HashSet<>();
+
+		try (PreparedStatement preparedStatement = connection.prepareStatement(
+				StringBundler.concat(
+					"select layoutSEOEntryId from LayoutSEOEntry where ",
+					"ctCollectionId > 0 union select modelClassPK from ",
+					"CTEntry where modelClassNameId = ? and changeType = ?"))) {
+
+			preparedStatement.setLong(
+				1, _classNameLocalService.getClassNameId(LayoutSEOEntry.class));
+			preparedStatement.setInt(2, CTConstants.CT_CHANGE_TYPE_DELETION);
+
+			try (ResultSet resultSet = preparedStatement.executeQuery()) {
+				while (resultSet.next()) {
+					publicationLayoutSEOEntryIds.add(
+						resultSet.getLong("layoutSEOEntryId"));
+				}
+			}
+		}
+
+		return publicationLayoutSEOEntryIds;
+	}
+
 	private long _getWritableCTCollectionId(long ctCollectionId) {
 		if (ctCollectionId == CTConstants.CT_COLLECTION_ID_PRODUCTION) {
 			return ctCollectionId;
@@ -467,7 +496,8 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 	private void _loadProductionLayoutSEOEntryCustomMetaTags(
 			Map<Long, List<Map.Entry<String, String>>>
 				productionCustomMetaTagsMap,
-			Map<Long, List<Long>> productionLayoutSEOEntryCustomMetaTagIdsMap)
+			Map<Long, List<Long>> productionLayoutSEOEntryCustomMetaTagIdsMap,
+			Set<Long> publicationLayoutSEOEntryIds)
 		throws Exception {
 
 		try (PreparedStatement preparedStatement = connection.prepareStatement(
@@ -484,6 +514,12 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 				while (resultSet.next()) {
 					long layoutSEOEntryId = resultSet.getLong(
 						"layoutSEOEntryId");
+
+					if (!publicationLayoutSEOEntryIds.contains(
+							layoutSEOEntryId)) {
+
+						continue;
+					}
 
 					List<Map.Entry<String, String>> customMetaTags =
 						productionCustomMetaTagsMap.computeIfAbsent(
