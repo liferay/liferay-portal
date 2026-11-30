@@ -4,6 +4,7 @@
  */
 
 import {render, screen} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 
 import '@testing-library/jest-dom';
@@ -24,6 +25,22 @@ const DEFAULT_PROPS = {
 	noItemsTitle: 'No Items',
 	onOrderChange: jest.fn(),
 };
+
+const THREE_ITEMS = [
+	{externalReferenceCode: 'one', label: 'One'},
+	{externalReferenceCode: 'two', label: 'Two'},
+	{externalReferenceCode: 'three', label: 'Three'},
+];
+
+// Each row's drag handle is named after its item
+
+const getRowNames = () =>
+	screen
+		.getAllByRole('button', {name: /^drag-/})
+		.map((button) => button.getAttribute('aria-label')!.slice(5));
+
+const getRow = (name: string) =>
+	screen.getAllByRole('row').find((row) => row.textContent?.includes(name))!;
 
 describe('OrderableTable', () => {
 	it('shows the search and the header by default', () => {
@@ -50,6 +67,53 @@ describe('OrderableTable', () => {
 		).not.toBeInTheDocument();
 		expect(screen.getAllByRole('row')).toHaveLength(2);
 		expect(screen.getByPlaceholderText('search')).toBeInTheDocument();
+	});
+
+	it('moves a row with the keyboard, showing where it will land', async () => {
+		const onOrderChange = jest.fn();
+
+		render(
+			<OrderableTable
+				{...DEFAULT_PROPS}
+				items={THREE_ITEMS}
+				onOrderChange={onOrderChange}
+			/>
+		);
+
+		screen.getByRole('button', {name: 'drag-One'}).focus();
+
+		await userEvent.keyboard('{Enter}{ArrowDown}');
+
+		expect(getRow('Three')).toHaveClass('drop-top');
+		expect(getRowNames()).toEqual(['One', 'Two', 'Three']);
+
+		await userEvent.keyboard('{Enter}');
+
+		expect(getRowNames()).toEqual(['Two', 'One', 'Three']);
+		expect(onOrderChange).toHaveBeenCalledWith({order: 'two,one,three'});
+	});
+
+	it('cancels a keyboard move with Escape', async () => {
+		const onOrderChange = jest.fn();
+
+		render(
+			<OrderableTable
+				{...DEFAULT_PROPS}
+				items={THREE_ITEMS}
+				onOrderChange={onOrderChange}
+			/>
+		);
+
+		screen.getByRole('button', {name: 'drag-One'}).focus();
+
+		await userEvent.keyboard('{Enter}{ArrowDown}{ArrowDown}{Escape}');
+
+		expect(getRowNames()).toEqual(['One', 'Two', 'Three']);
+		expect(onOrderChange).not.toHaveBeenCalled();
+		screen.getAllByRole('row').forEach((row) => {
+			expect(row).not.toHaveClass('drop-top');
+			expect(row).not.toHaveClass('drop-bottom');
+		});
 	});
 
 	it('has no accessibility violations without search and header', async () => {

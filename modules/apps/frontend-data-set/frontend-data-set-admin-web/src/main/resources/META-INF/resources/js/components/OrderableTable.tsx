@@ -51,22 +51,32 @@ interface IField {
 
 type TOnRowClick = ({item}: {item: any}) => void;
 
+type TDropPosition = 'bottom' | 'top';
+
 const Row = ({
 	actions,
+	dropPosition,
 	fields,
 	index,
+	isMoving,
 	item,
-	onDragCrossover,
-	onDrop,
+	onDragEnd,
+	onDragHover,
+	onHandleBlur,
+	onHandleKeyDown,
 	onRowClick,
 	query,
 }: {
 	actions?: Array<IAction>;
+	dropPosition: TDropPosition | null;
 	fields: Array<IField>;
 	index: number;
+	isMoving: boolean;
 	item: any;
-	onDragCrossover: Function;
-	onDrop: Function;
+	onDragEnd: () => void;
+	onDragHover: (position: TDropPosition) => void;
+	onHandleBlur: () => void;
+	onHandleKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
 	onRowClick?: TOnRowClick;
 	query: string;
 }) => {
@@ -76,107 +86,25 @@ const Row = ({
 		collect: (monitor) => ({
 			isDragging: monitor.isDragging(),
 		}),
+		end: onDragEnd,
 		item: {
 			index,
 			type: ROW_DRAGGABLE,
 		},
 	});
 
-	const onBlur = () => {
-		const currentRow = tableRowRef?.current;
-
-		if (currentRow) {
-			const dragging = currentRow.classList.contains('dragging');
-
-			if (dragging) {
-				currentRow.classList.remove('dragging');
-				onDrop();
-			}
-		}
-	};
-
-	const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-		const currentRow = tableRowRef?.current;
-
-		if (currentRow) {
-			const dragging = currentRow.classList.contains('dragging');
-
-			if (event.key === 'Enter') {
-				if (!dragging) {
-					currentRow.classList.add('dragging');
-
-					const draggedIndex = index;
-					const targetIndex = index;
-
-					onDragCrossover({draggedIndex, targetIndex});
-				}
-				else {
-					currentRow.classList.remove('dragging');
-					onDrop();
-				}
-			}
-			else if (event.key === 'ArrowDown' && dragging) {
-				const draggedIndex = index;
-				const targetIndex = index + 1;
-
-				onDragCrossover({draggedIndex, targetIndex});
-			}
-			else if (event.key === 'ArrowUp' && dragging) {
-				const draggedIndex = index;
-				const targetIndex = index - 1;
-
-				if (targetIndex >= 0) {
-					onDragCrossover({draggedIndex, targetIndex});
-				}
-			}
-			else if (
-				(event.key === 'Escape' || event.key === 'Tab') &&
-				dragging
-			) {
-				currentRow.classList.remove('dragging');
-				onDrop();
-			}
-		}
-	};
-
 	const [, dropRef] = useDrop({
 		accept: ROW_DRAGGABLE,
-		hover(item: {index: number; type: string}, monitor) {
-			if (!tableRowRef.current || !onDragCrossover) {
+		hover(_item, monitor) {
+			const draggedOffset = monitor.getClientOffset();
+
+			if (!tableRowRef.current || !draggedOffset) {
 				return;
 			}
 
-			const draggedIndex = item.index;
-			const targetIndex = index;
+			const {height, top} = tableRowRef.current.getBoundingClientRect();
 
-			if (draggedIndex === targetIndex) {
-				return;
-			}
-
-			const targetSize = tableRowRef.current.getBoundingClientRect();
-			const targetCenter = (targetSize.bottom - targetSize.top) / 2;
-
-			const draggedOffset: {
-				x: number;
-				y: number;
-			} | null = monitor.getClientOffset();
-
-			if (!draggedOffset) {
-				return;
-			}
-
-			const draggedTop = draggedOffset.y - targetSize.top;
-
-			if (
-				(draggedIndex < targetIndex && draggedTop < targetCenter) ||
-				(draggedIndex > targetIndex && draggedTop > targetCenter)
-			) {
-				return;
-			}
-
-			onDragCrossover({draggedIndex, targetIndex});
-
-			item.index = targetIndex;
+			onDragHover(draggedOffset.y - top < height / 2 ? 'top' : 'bottom');
 		},
 	});
 
@@ -198,14 +126,16 @@ const Row = ({
 	return (
 		<ClayTable.Row
 			className={classNames('orderable-table-row', {
-				'dragging': isDragging,
+				'dragging': isDragging || isMoving,
+				'drop-bottom': dropPosition === 'bottom',
+				'drop-top': dropPosition === 'top',
 				'orderable-table-row-clickable': onRowClick,
 			})}
 			onClick={onClick}
 			ref={tableRowRef}
 		>
 			<ClayTable.Cell className="drag-handle-cell">
-				{tableRowRef?.current?.classList.contains('dragging') ? (
+				{isMoving ? (
 					<span aria-live="assertive" className="sr-only">
 						{Liferay.Language.get(
 							'use-up-and-down-arrows-to-move-the-field-and-press-enter-to-place-it-in-desired-position'
@@ -219,8 +149,8 @@ const Row = ({
 						item.label || Liferay.Language.get('item')
 					)}
 					displayType={null}
-					onBlur={onBlur}
-					onKeyDown={onKeyDown}
+					onBlur={onHandleBlur}
+					onKeyDown={onHandleKeyDown}
 					size="sm"
 					symbol="drag"
 				/>
@@ -329,8 +259,7 @@ const Table = ({
 	actions,
 	fields,
 	items,
-	onDragCrossover,
-	onDrop,
+	onMove,
 	onRowClick,
 	query,
 	showHeader,
@@ -338,18 +267,116 @@ const Table = ({
 	actions?: Array<IAction>;
 	fields: Array<IField>;
 	items: Array<any>;
-	onDragCrossover: Function;
-	onDrop: Function;
+	onMove: (draggedIndex: number, targetIndex: number) => void;
 	onRowClick?: TOnRowClick;
 	query: string;
 	showHeader: boolean;
 }) => {
-	const [, dropRef] = useDrop({
+
+	// Position where the dragged item would be inserted, from 0 to the
+	// number of items, shown as a line between rows
+
+	const [insertionIndex, setInsertionIndex] = useState<number | null>(null);
+	const [movingIndex, setMovingIndex] = useState<number | null>(null);
+
+	const reset = () => {
+		setInsertionIndex(null);
+		setMovingIndex(null);
+	};
+
+	const move = (draggedIndex: number) => {
+		if (insertionIndex !== null) {
+			const targetIndex =
+				insertionIndex > draggedIndex
+					? insertionIndex - 1
+					: insertionIndex;
+
+			if (targetIndex !== draggedIndex) {
+				onMove(draggedIndex, targetIndex);
+			}
+		}
+
+		reset();
+	};
+
+	const [{draggedIndex}, dropRef] = useDrop({
 		accept: ROW_DRAGGABLE,
-		drop() {
-			onDrop();
+		collect: (monitor) => ({
+			draggedIndex: monitor.getItem()?.index ?? null,
+		}),
+		drop(item: {index: number; type: string}) {
+			move(item.index);
 		},
 	});
+
+	const onHandleKeyDown = (
+		event: React.KeyboardEvent<HTMLButtonElement>,
+		index: number
+	) => {
+		if (movingIndex === null) {
+			if (event.key === 'Enter') {
+				event.preventDefault();
+
+				setInsertionIndex(index);
+				setMovingIndex(index);
+			}
+
+			return;
+		}
+
+		if (event.key === 'Enter') {
+			event.preventDefault();
+
+			move(movingIndex);
+		}
+		else if (event.key === 'Escape') {
+			event.preventDefault();
+			event.stopPropagation();
+
+			reset();
+		}
+		else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+			event.preventDefault();
+
+			const step = event.key === 'ArrowDown' ? 1 : -1;
+
+			let nextIndex = (insertionIndex ?? movingIndex) + step;
+
+			// Inserting right before or right after the item leaves it in
+			// place, so skip that position
+
+			if (nextIndex === movingIndex || nextIndex === movingIndex + 1) {
+				nextIndex = step > 0 ? movingIndex + 2 : movingIndex - 1;
+			}
+
+			if (nextIndex >= 0 && nextIndex <= items.length) {
+				setInsertionIndex(nextIndex);
+			}
+		}
+	};
+
+	const sourceIndex = movingIndex ?? draggedIndex;
+
+	const getDropPosition = (index: number): TDropPosition | null => {
+		if (
+			insertionIndex === null ||
+			sourceIndex === null ||
+			insertionIndex === sourceIndex ||
+			insertionIndex === sourceIndex + 1
+		) {
+			return null;
+		}
+
+		if (insertionIndex === index) {
+			return 'top';
+		}
+
+		if (insertionIndex === items.length && index === items.length - 1) {
+			return 'bottom';
+		}
+
+		return null;
+	};
 
 	return (
 		<ClayTable className="orderable-table" ref={dropRef}>
@@ -377,12 +404,29 @@ const Table = ({
 				{items.map((item, index) => (
 					<Row
 						actions={actions}
+						dropPosition={getDropPosition(index)}
 						fields={fields}
 						index={index}
+						isMoving={movingIndex === index}
 						item={item}
 						key={item.externalReferenceCode || item.id || index}
-						onDragCrossover={onDragCrossover}
-						onDrop={onDrop}
+						onDragEnd={() => setInsertionIndex(null)}
+						onDragHover={(position) => {
+							const nextIndex =
+								position === 'top' ? index : index + 1;
+
+							if (nextIndex !== insertionIndex) {
+								setInsertionIndex(nextIndex);
+							}
+						}}
+						onHandleBlur={() => {
+							if (movingIndex === index) {
+								move(index);
+							}
+						}}
+						onHandleKeyDown={(event) =>
+							onHandleKeyDown(event, index)
+						}
 						onRowClick={onRowClick}
 						query={query}
 					/>
@@ -534,29 +578,19 @@ const OrderableTable = ({
 							actions={actions}
 							fields={fields}
 							items={items}
-							onDragCrossover={({
-								draggedIndex,
-								targetIndex,
-							}: {
-								draggedIndex: number;
-								targetIndex: number;
-							}) => {
+							onMove={(draggedIndex, targetIndex) => {
 								const orderedItems = [...items];
 
-								if (draggedIndex !== targetIndex) {
-									orderedItems.splice(draggedIndex, 1);
-
-									orderedItems.splice(
-										targetIndex,
-										0,
-										items[draggedIndex]
-									);
-								}
+								orderedItems.splice(draggedIndex, 1);
+								orderedItems.splice(
+									targetIndex,
+									0,
+									items[draggedIndex]
+								);
 
 								setItems(orderedItems);
-							}}
-							onDrop={() => {
-								const newOrder = items
+
+								const newOrder = orderedItems
 									.map((item) => item.externalReferenceCode)
 									.join(',');
 

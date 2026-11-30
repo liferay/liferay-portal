@@ -35,10 +35,14 @@ html#{$cadmin-selector} .cadmin.fds-admin {
 
 		.orderable-table-row.dragging {
 			opacity: 0.5;
+		}
 
-			td.drag-handle-cell {
-				background-color: $primary-l0 !important;
-			}
+		.orderable-table-row.drop-top td {
+			box-shadow: inset 0 2px 0 0 $primary;
+		}
+
+		.orderable-table-row.drop-bottom td {
+			box-shadow: inset 0 -2px 0 0 $primary;
 		}
 
 		.sheet-header {
