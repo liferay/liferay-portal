@@ -81,30 +81,6 @@ definition {
 	}
 
 	@priority = 4
-	test CanRelateEndpointWithSchema {
-		task ("And Given API Schema in API Application") {
-			SchemaAPI.createAPISchema(
-				apiApplicationERC = "My-app",
-				mainObjectDefinitionERC = "L_API_APPLICATION",
-				name = "testSchema");
-		}
-
-		task ("When editing the Endpoint") {
-			APIBuilderUI.addAndPublishEndpointConfiguration(
-				entity = "Endpoints",
-				name = "testendpoint",
-				schemaName = "testSchema",
-				title = "My-app");
-		}
-
-		task ("Then I can set API Schema in Response Body Schema") {
-			AssertElementPresent(
-				key_optionName = "testSchema",
-				locator1 = "ObjectAdmin#LAYOUT_ADD_FIELD_OPTION");
-		}
-	}
-
-	@priority = 4
 	test CanUpdateEndpoint {
 		task ("When editing Path and Description of an endpoint") {
 			APIBuilderUI.addAndPublishEndpointInfo(

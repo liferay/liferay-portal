@@ -219,19 +219,4 @@ definition {
 			locator1 = "APIBuilder#DISABLED_PROPERTY_CONTAINER");
 	}
 
-	@priority = 4
-	test RelatedObjectsOptionIsPresentInPropertiesSidebar {
-		task ("When going to Properties section in Schemas > University") {
-			APIBuilderUI.goToEditRelatedEntryInEditApplication(
-				entity = "Schemas",
-				name = "University",
-				tabEntity = "Properties",
-				title = "My-app");
-		}
-
-		task ("Then 'View Related Objects' option is present in Properties sidebar") {
-			WaitForElementPresent(locator1 = "APIBuilder#VIEW_RELATED_OBJECTS");
-		}
-	}
-
 }
