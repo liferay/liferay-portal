@@ -130,7 +130,7 @@ public class MasterPageDesignLibraryResourceTypeContributorTest {
 	}
 
 	@Test
-	@TestInfo("LPD-108812")
+	@TestInfo({"LPD-108812", "LPD-108816"})
 	public void testGetFDSActionDropdownItems() throws Exception {
 		_setUpRenderLiferayPortletURLs();
 
@@ -179,6 +179,16 @@ public class MasterPageDesignLibraryResourceTypeContributorTest {
 			"moduleProps");
 
 		Assert.assertEquals("rename-master-page", moduleProps.get("title"));
+
+		FDSActionDropdownItem deleteFDSActionDropdownItem =
+			fdsActionDropdownItems.get(6);
+
+		data = (Map<String, Object>)deleteFDSActionDropdownItem.get("data");
+
+		Assert.assertEquals(
+			"you-cannot-delete-master-pages-that-are-used-by-a-page,-a-page-" +
+				"template,-or-a-display-page-template",
+			data.get("errorMessage"));
 
 		Assert.assertEquals(
 			fdsActionDropdownItems.toString(), 7,
