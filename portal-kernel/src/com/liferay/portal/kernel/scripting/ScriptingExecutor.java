@@ -26,8 +26,6 @@ public interface ScriptingExecutor {
 			Set<String> outputNames, String script)
 		throws ScriptingException;
 
-	public String getLanguage();
-
 	public ScriptingExecutor newInstance(boolean executeInSeparateThread);
 
 	public void validate(String script) throws ScriptingException;
