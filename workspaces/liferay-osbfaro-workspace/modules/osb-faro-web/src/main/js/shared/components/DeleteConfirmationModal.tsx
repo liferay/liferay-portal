@@ -62,6 +62,10 @@ const DeleteConfirmationModal: React.FC<IDeleteConfirmationModalProps> = ({
 						<ModalAutoFocus selector="input[name=delete]" />
 
 						<Form.Input
+							aria-label={sub(
+								Liferay.Language.get('copy-the-following-x'),
+								[deleteConfirmationText]
+							)}
 							data-testid="delete-confirmation-input"
 							disabled={disabled}
 							name="delete"
