@@ -21,6 +21,7 @@ import {
 import useUndoRedoActions from '../../../../src/main/resources/META-INF/resources/page_editor/app/components/undo/useUndoRedoActions';
 import useDisabledDiscardDraft from '../../../../src/main/resources/META-INF/resources/page_editor/app/components/useDisabledDiscardDraft';
 import useOnToggleSidebars from '../../../../src/main/resources/META-INF/resources/page_editor/app/components/useOnToggleSidebars';
+import {isLaunchSetDraft} from '../../../../src/main/resources/META-INF/resources/page_editor/app/utils/isLaunchSetDraft';
 import StoreMother from '../../../../src/main/resources/META-INF/resources/page_editor/test_utils/StoreMother';
 
 const INITIAL_STATE = {
@@ -37,6 +38,11 @@ jest.mock('frontend-js-components-web', () => ({
 jest.mock(
 	'../../../../src/main/resources/META-INF/resources/page_editor/app/components/useDisabledDiscardDraft',
 	() => jest.fn(() => false)
+);
+
+jest.mock(
+	'../../../../src/main/resources/META-INF/resources/page_editor/app/utils/isLaunchSetDraft',
+	() => ({isLaunchSetDraft: jest.fn(() => false)})
 );
 
 jest.mock(
@@ -256,6 +262,14 @@ describe('ToolbarActionsDropdown', () => {
 			renderComponent();
 
 			expect(screen.getByText('discard-draft')).toBeDisabled();
+		});
+
+		it('does not render the Discard Draft option when editing a launch-tied draft', () => {
+			isLaunchSetDraft.mockImplementation(jest.fn(() => true));
+
+			renderComponent();
+
+			expect(screen.queryByText('discard-draft')).not.toBeInTheDocument();
 		});
 	});
 });
