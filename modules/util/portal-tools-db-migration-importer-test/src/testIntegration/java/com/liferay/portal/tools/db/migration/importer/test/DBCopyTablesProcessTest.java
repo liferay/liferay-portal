@@ -628,11 +628,15 @@ public class DBCopyTablesProcessTest {
 	}
 
 	@Test
-	@TestInfo({"LPD-110097", "LPD-110098"})
+	@TestInfo({"LPD-110097", "LPD-110098", "LPD-117578"})
 	public void testRunWithCustomColumns() throws Exception {
 		DBType dbType = _sourceDB.getDBType();
 
 		if (dbType == DBType.DB2) {
+			_testRunWithCustomColumns(
+				"bytea", value -> Arrays.toString((byte[])value),
+				value -> Arrays.toString((byte[])value), "binary(16)",
+				() -> Arrays.copyOf(RandomTestUtil.randomBytes(), 16));
 			_testRunWithCustomColumns(
 				"bytea", value -> Arrays.toString((byte[])value),
 				value -> Arrays.toString((byte[])value), "varbinary(16)",
