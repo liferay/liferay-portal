@@ -50,7 +50,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TreeMap;
 
 /**
  * @author Eudaldo Alonso
@@ -85,7 +84,6 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 
 		Map<Long, Set<Long>> addedLayoutSEOEntryCustomMetaTagIdsMap =
 			new HashMap<>();
-		Map<Long, Set<Long>> ddmStorageIdsMap = new TreeMap<>();
 		Map<Long, Set<Long>> deletedLayoutSEOEntryCustomMetaTagIdsMap =
 			new HashMap<>();
 
@@ -134,11 +132,6 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 					Collections.emptyList();
 
 				if (ddmStorageId > 0) {
-					Set<Long> ddmStorageIds = ddmStorageIdsMap.computeIfAbsent(
-						writableCTCollectionId, key -> new HashSet<>());
-
-					ddmStorageIds.add(ddmStorageId);
-
 					customMetaTags = _getCustomMetaTags(
 						writableCTCollectionId, ddmStorageId);
 				}
@@ -203,7 +196,6 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 			CTConstants.CT_CHANGE_TYPE_DELETION,
 			deletedLayoutSEOEntryCustomMetaTagIdsMap);
 
-		_deleteDDMStorages(ddmStorageIdsMap);
 		_deleteDDMStructures();
 	}
 
@@ -340,21 +332,6 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 				"delete from ", clazz.getSimpleName(), " where ", whereSQL));
 	}
 
-	private void _deleteDDMStorages(Map<Long, Set<Long>> ddmStorageIdsMap)
-		throws Exception {
-
-		for (Map.Entry<Long, Set<Long>> entry : ddmStorageIdsMap.entrySet()) {
-			try (SafeCloseable safeCloseable =
-					CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
-						entry.getKey())) {
-
-				for (long ddmStorageId : entry.getValue()) {
-					_ddmStorageEngineManager.deleteByClass(ddmStorageId);
-				}
-			}
-		}
-	}
-
 	private void _deleteDDMStructures() throws Exception {
 		_companyLocalService.forEachCompanyId(
 			companyId -> {
@@ -372,6 +349,10 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 					return;
 				}
 
+				_deleteDDMModels(
+					DDMStorageLink.class, "storageLinkId",
+					"structureId = " + ddmStructure.getStructureId());
+
 				String ddmStructureVersionIdsSQL =
 					"select structureVersionId from DDMStructureVersion " +
 						"where structureId = " + ddmStructure.getStructureId();
@@ -386,10 +367,6 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 					DDMField.class, "fieldId",
 					"structureVersionId in (" + ddmStructureVersionIdsSQL +
 						")");
-
-				_deleteDDMModels(
-					DDMStorageLink.class, "storageLinkId",
-					"structureId = " + ddmStructure.getStructureId());
 
 				_ddmStructureLocalService.deleteStructure(ddmStructure);
 			});
