@@ -8,7 +8,6 @@ package com.liferay.portal.xml;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.DocumentType;
 import com.liferay.portal.kernel.xml.Element;
-import com.liferay.portal.kernel.xml.Visitor;
 
 /**
  * @author Brian Wing Shun Chan
@@ -19,11 +18,6 @@ public class DocumentImpl extends BranchImpl implements Document {
 		super(document);
 
 		_document = document;
-	}
-
-	@Override
-	public <T, V extends Visitor<T>> T accept(V visitor) {
-		return visitor.visitDocument(this);
 	}
 
 	@Override

@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.Node;
-import com.liferay.portal.kernel.xml.Visitor;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -28,11 +27,6 @@ public class NodeImpl implements Node {
 
 	public NodeImpl(org.dom4j.Node node) {
 		_node = node;
-	}
-
-	@Override
-	public <T, V extends Visitor<T>> T accept(V visitor) {
-		return visitor.visitNode(this);
 	}
 
 	@Override

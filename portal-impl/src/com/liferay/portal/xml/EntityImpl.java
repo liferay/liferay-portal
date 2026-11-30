@@ -6,7 +6,6 @@
 package com.liferay.portal.xml;
 
 import com.liferay.portal.kernel.xml.Entity;
-import com.liferay.portal.kernel.xml.Visitor;
 
 /**
  * @author Brian Wing Shun Chan
@@ -17,11 +16,6 @@ public class EntityImpl extends NodeImpl implements Entity {
 		super(entity);
 
 		_entity = entity;
-	}
-
-	@Override
-	public <T, V extends Visitor<T>> T accept(V visitor) {
-		return visitor.visitEntity(this);
 	}
 
 	@Override

@@ -6,7 +6,6 @@
 package com.liferay.portal.xml;
 
 import com.liferay.portal.kernel.xml.Namespace;
-import com.liferay.portal.kernel.xml.Visitor;
 
 /**
  * @author Brian Wing Shun Chan
@@ -17,11 +16,6 @@ public class NamespaceImpl extends NodeImpl implements Namespace {
 		super(namespace);
 
 		_namespace = namespace;
-	}
-
-	@Override
-	public <T, V extends Visitor<T>> T accept(V visitor) {
-		return visitor.visitNamespace(this);
 	}
 
 	@Override

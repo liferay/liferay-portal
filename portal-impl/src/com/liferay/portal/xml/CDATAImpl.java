@@ -6,7 +6,6 @@
 package com.liferay.portal.xml;
 
 import com.liferay.portal.kernel.xml.CDATA;
-import com.liferay.portal.kernel.xml.Visitor;
 
 /**
  * @author Brian Wing Shun Chan
@@ -17,11 +16,6 @@ public class CDATAImpl extends NodeImpl implements CDATA {
 		super(cdata);
 
 		_cdata = cdata;
-	}
-
-	@Override
-	public <T, V extends Visitor<T>> T accept(V visitor) {
-		return visitor.visitCDATA(this);
 	}
 
 	@Override

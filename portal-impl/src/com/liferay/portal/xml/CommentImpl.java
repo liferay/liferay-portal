@@ -6,7 +6,6 @@
 package com.liferay.portal.xml;
 
 import com.liferay.portal.kernel.xml.Comment;
-import com.liferay.portal.kernel.xml.Visitor;
 
 /**
  * @author Brian Wing Shun Chan
@@ -17,11 +16,6 @@ public class CommentImpl extends NodeImpl implements Comment {
 		super(comment);
 
 		_comment = comment;
-	}
-
-	@Override
-	public <T, V extends Visitor<T>> T accept(V visitor) {
-		return visitor.visitComment(this);
 	}
 
 	@Override

@@ -6,7 +6,6 @@
 package com.liferay.portal.xml;
 
 import com.liferay.portal.kernel.xml.ProcessingInstruction;
-import com.liferay.portal.kernel.xml.Visitor;
 
 import java.util.Map;
 
@@ -22,11 +21,6 @@ public class ProcessingInstructionImpl
 		super(processingInstruction);
 
 		_processingInstruction = processingInstruction;
-	}
-
-	@Override
-	public <T, V extends Visitor<T>> T accept(V visitor) {
-		return visitor.visitProcessInstruction(this);
 	}
 
 	@Override

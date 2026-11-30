@@ -6,7 +6,6 @@
 package com.liferay.portal.xml;
 
 import com.liferay.portal.kernel.xml.Text;
-import com.liferay.portal.kernel.xml.Visitor;
 
 /**
  * @author Brian Wing Shun Chan
@@ -17,11 +16,6 @@ public class TextImpl extends NodeImpl implements Text {
 		super(text);
 
 		_text = text;
-	}
-
-	@Override
-	public <T, V extends Visitor<T>> T accept(V visitor) {
-		return visitor.visitText(this);
 	}
 
 	@Override

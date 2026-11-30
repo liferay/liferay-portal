@@ -19,8 +19,6 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface Node extends Serializable {
 
-	public <T, V extends Visitor<T>> T accept(V visitor);
-
 	public String asXML();
 
 	public Node asXPathResult(Element parent);

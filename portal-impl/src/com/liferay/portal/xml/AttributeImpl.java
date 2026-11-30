@@ -8,7 +8,6 @@ package com.liferay.portal.xml;
 import com.liferay.portal.kernel.xml.Attribute;
 import com.liferay.portal.kernel.xml.Namespace;
 import com.liferay.portal.kernel.xml.QName;
-import com.liferay.portal.kernel.xml.Visitor;
 
 /**
  * @author Brian Wing Shun Chan
@@ -19,11 +18,6 @@ public class AttributeImpl extends NodeImpl implements Attribute {
 		super(attribute);
 
 		_attribute = attribute;
-	}
-
-	@Override
-	public <T, V extends Visitor<T>> T accept(V visitor) {
-		return visitor.visitAttribute(this);
 	}
 
 	@Override
