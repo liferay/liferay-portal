@@ -6,11 +6,11 @@
 package com.liferay.portal.search.internal.ml.embedding.text;
 
 import com.liferay.blogs.model.BlogsEntry;
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceTrackerListTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.search.configuration.SemanticSearchConfiguration;
@@ -49,7 +49,6 @@ public class TextEmbeddingRetrieverTest {
 			new String[] {LocaleUtil.toLanguageId(LocaleUtil.US)},
 			new String[] {BlogsEntry.class.getName()});
 		_setUpTextEmbeddingProvider();
-		_setUpTextEmbeddingProviderServiceTrackerList();
 		_setUpTextEmbeddingRetrieverImpl();
 	}
 
@@ -330,14 +329,6 @@ public class TextEmbeddingRetrieverTest {
 		);
 	}
 
-	private void _setUpTextEmbeddingProviderServiceTrackerList() {
-		Mockito.when(
-			_textEmbeddingProviderServiceTrackerList.toList()
-		).thenReturn(
-			List.of(_textEmbeddingProvider)
-		);
-	}
-
 	private void _setUpTextEmbeddingRetrieverImpl() {
 		_textEmbeddingRetrieverImpl = new TextEmbeddingRetrieverImpl();
 
@@ -349,7 +340,7 @@ public class TextEmbeddingRetrieverTest {
 		ReflectionTestUtil.setFieldValue(
 			_textEmbeddingRetrieverImpl,
 			"_textEmbeddingProviderServiceTrackerList",
-			_textEmbeddingProviderServiceTrackerList);
+			ServiceTrackerListTestUtil.create(List.of(_textEmbeddingProvider)));
 	}
 
 	private static final String _TEST_PROVIDER_NAME =
@@ -360,9 +351,6 @@ public class TextEmbeddingRetrieverTest {
 			SemanticSearchConfigurationProvider.class);
 	private final TextEmbeddingProvider _textEmbeddingProvider = Mockito.mock(
 		TextEmbeddingProvider.class);
-	private final ServiceTrackerList<TextEmbeddingProvider>
-		_textEmbeddingProviderServiceTrackerList = Mockito.mock(
-			ServiceTrackerList.class);
 	private TextEmbeddingRetrieverImpl _textEmbeddingRetrieverImpl;
 
 }
