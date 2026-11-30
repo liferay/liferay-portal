@@ -236,15 +236,15 @@ export function LocationInput({
 	// The unlocalized field icon is rendered by the fragment template, and is
 	// moved next to the address input, or next to the map without it.
 
-	useEffect(() => {
-		const tooltip = document.getElementById(
-			`${namespace}-unlocalized-info`
-		);
+	const [tooltip] = useState(() =>
+		document.getElementById(`${namespace}-unlocalized-info`)
+	);
 
+	useEffect(() => {
 		if (tooltip && tooltipSlotRef.current) {
 			tooltipSlotRef.current.appendChild(tooltip);
 		}
-	}, [namespace]);
+	}, [tooltip]);
 
 	const faded =
 		disabled || (unlocalized && unlocalizedFieldsState === 'disabled');
@@ -271,10 +271,12 @@ export function LocationInput({
 				placeholder={placeholder}
 				serializedValue={serializedValue}
 			>
-				<div
-					className="input-group-item input-group-item-shrink pr-3"
-					ref={tooltipSlotRef}
-				/>
+				{tooltip && (
+					<div
+						className="input-group-item input-group-item-shrink pr-3"
+						ref={tooltipSlotRef}
+					/>
+				)}
 			</ObjectLocationInput>
 		</div>
 	);
