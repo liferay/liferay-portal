@@ -5,26 +5,22 @@
 
 package com.liferay.commerce.pricing.internal.type;
 
-import com.liferay.commerce.pricing.internal.comparator.CommercePriceModifierTypeOrderComparator;
+import com.liferay.commerce.pricing.constants.CommercePriceModifierConstants;
 import com.liferay.commerce.pricing.type.CommercePriceModifierType;
 import com.liferay.commerce.pricing.type.CommercePriceModifierTypeRegistry;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Riccardo Alberti
@@ -35,11 +31,10 @@ public class CommercePriceModifierTypeRegistryImpl
 
 	@Override
 	public CommercePriceModifierType getCommercePriceModifierType(String key) {
-		ServiceWrapper<CommercePriceModifierType>
-			commercePriceModifierTypeServiceWrapper =
-				_serviceTrackerMap.getService(key);
+		CommercePriceModifierType commercePriceModifierType =
+			_commercePriceModifierTypes.get(key);
 
-		if (commercePriceModifierTypeServiceWrapper == null) {
+		if (commercePriceModifierType == null) {
 			if (_log.isDebugEnabled()) {
 				_log.debug(
 					"No CommercePriceModifierType registered with key " + key);
@@ -48,54 +43,36 @@ public class CommercePriceModifierTypeRegistryImpl
 			return null;
 		}
 
-		return commercePriceModifierTypeServiceWrapper.getService();
+		return commercePriceModifierType;
 	}
 
 	@Override
 	public List<CommercePriceModifierType> getCommercePriceModifierTypes() {
-		List<CommercePriceModifierType> commercePriceModifierTypes =
-			new ArrayList<>();
-
-		List<ServiceWrapper<CommercePriceModifierType>>
-			commercePriceModifierTypeServiceWrappers = ListUtil.fromCollection(
-				_serviceTrackerMap.values());
-
-		Collections.sort(
-			commercePriceModifierTypeServiceWrappers,
-			_commercePriceModifierTypeServiceWrapperOrderComparator);
-
-		for (ServiceWrapper<CommercePriceModifierType>
-				commercePriceModifierTypeServiceWrapper :
-					commercePriceModifierTypeServiceWrappers) {
-
-			commercePriceModifierTypes.add(
-				commercePriceModifierTypeServiceWrapper.getService());
-		}
-
-		return Collections.unmodifiableList(commercePriceModifierTypes);
+		return Collections.unmodifiableList(
+			ListUtil.fromMapValues(_commercePriceModifierTypes));
 	}
 
 	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, CommercePriceModifierType.class,
-			"commerce.price.modifier.type.key",
-			ServiceTrackerCustomizerFactory.
-				<CommercePriceModifierType>serviceWrapper(bundleContext));
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerMap.close();
+	protected void activate() {
+		_commercePriceModifierTypes =
+			LinkedHashMapBuilder.<String, CommercePriceModifierType>put(
+				CommercePriceModifierConstants.MODIFIER_TYPE_PERCENTAGE,
+				new PercentageCommercePriceModifierTypeImpl(_language)
+			).put(
+				CommercePriceModifierConstants.MODIFIER_TYPE_REPLACE,
+				new ReplaceCommercePriceModifierTypeImpl(_language)
+			).put(
+				CommercePriceModifierConstants.MODIFIER_TYPE_FIXED_AMOUNT,
+				new FixedAmountCommercePriceModifierTypeImpl(_language)
+			).build();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CommercePriceModifierTypeRegistryImpl.class);
 
-	private final Comparator<ServiceWrapper<CommercePriceModifierType>>
-		_commercePriceModifierTypeServiceWrapperOrderComparator =
-			new CommercePriceModifierTypeOrderComparator();
-	private ServiceTrackerMap<String, ServiceWrapper<CommercePriceModifierType>>
-		_serviceTrackerMap;
+	private Map<String, CommercePriceModifierType> _commercePriceModifierTypes;
+
+	@Reference
+	private Language _language;
 
 }

@@ -18,21 +18,15 @@ import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Riccardo Alberti
  */
-@Component(
-	property = {
-		"commerce.price.modifier.type.key=" + CommercePriceModifierConstants.MODIFIER_TYPE_REPLACE,
-		"commerce.price.modifier.type.order:Integer=20"
-	},
-	service = CommercePriceModifierType.class
-)
 public class ReplaceCommercePriceModifierTypeImpl
 	implements CommercePriceModifierType {
+
+	public ReplaceCommercePriceModifierTypeImpl(Language language) {
+		_language = language;
+	}
 
 	@Override
 	public BigDecimal evaluate(
@@ -66,7 +60,6 @@ public class ReplaceCommercePriceModifierTypeImpl
 			CommercePriceModifierConstants.MODIFIER_TYPE_REPLACE);
 	}
 
-	@Reference
-	private Language _language;
+	private final Language _language;
 
 }

@@ -20,21 +20,15 @@ import java.math.RoundingMode;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Riccardo Alberti
  */
-@Component(
-	property = {
-		"commerce.price.modifier.type.key=" + CommercePriceModifierConstants.MODIFIER_TYPE_PERCENTAGE,
-		"commerce.price.modifier.type.order:Integer=20"
-	},
-	service = CommercePriceModifierType.class
-)
 public class PercentageCommercePriceModifierTypeImpl
 	implements CommercePriceModifierType {
+
+	public PercentageCommercePriceModifierTypeImpl(Language language) {
+		_language = language;
+	}
 
 	@Override
 	public BigDecimal evaluate(
@@ -69,7 +63,6 @@ public class PercentageCommercePriceModifierTypeImpl
 		return _language.get(resourceBundle, "percentage");
 	}
 
-	@Reference
-	private Language _language;
+	private final Language _language;
 
 }
