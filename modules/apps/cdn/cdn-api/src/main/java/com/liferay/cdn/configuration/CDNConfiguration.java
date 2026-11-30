@@ -28,6 +28,12 @@ public interface CDNConfiguration {
 	)
 	public String apiKey();
 
+	@Meta.AD(
+		deflt = "2000", description = "cdn-coalesce-window-ms-help",
+		name = "coalesce-window-ms", required = false
+	)
+	public long coalesceWindowMs();
+
 	@Meta.AD(deflt = "false", name = "enabled", required = false)
 	public boolean enabled();
 
@@ -53,5 +59,11 @@ public interface CDNConfiguration {
 		required = false
 	)
 	public String serviceId();
+
+	@Meta.AD(
+		deflt = "true", description = "cdn-soft-purge-help",
+		name = "soft-purge", required = false
+	)
+	public boolean softPurge();
 
 }

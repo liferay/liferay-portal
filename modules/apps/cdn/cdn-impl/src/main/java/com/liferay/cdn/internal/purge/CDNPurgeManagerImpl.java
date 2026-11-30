@@ -1,0 +1,459 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.cdn.internal.purge;
+
+import com.liferay.cdn.configuration.CDNConfiguration;
+import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilder;
+import com.liferay.cdn.provider.CDNProvider;
+import com.liferay.cdn.provider.CDNProviderRegistry;
+import com.liferay.cdn.purge.CDNPurgeManager;
+import com.liferay.info.item.InfoItemServiceRegistry;
+import com.liferay.info.search.InfoSearchClassMapperRegistry;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.petra.function.UnsafeRunnable;
+import com.liferay.petra.lang.CentralizedThreadLocal;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
+import com.liferay.portal.kernel.cache.thread.local.Lifecycle;
+import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCacheManager;
+import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.BaseModel;
+import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.module.configuration.ConfigurationException;
+import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
+import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.NamedThreadFactory;
+
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
+
+/**
+ * @author Gianmarco Brunialti Masera
+ */
+@Component(service = CDNPurgeManager.class)
+public class CDNPurgeManagerImpl implements CDNPurgeManager {
+
+	@Override
+	public boolean isEnabled(long companyId) {
+		if (_cdnProviderRegistry.fetchCDNProvider(companyId) != null) {
+			return true;
+		}
+
+		return false;
+	}
+
+	@Override
+	public void purge(BaseModel<?> originalBaseModel, BaseModel<?> baseModel) {
+		BaseModel<?> currentBaseModel = baseModel;
+
+		if (currentBaseModel == null) {
+			currentBaseModel = originalBaseModel;
+		}
+
+		if ((currentBaseModel == null) ||
+			!CTCollectionThreadLocal.isProductionMode()) {
+
+			return;
+		}
+
+		Class<?> modelClass = currentBaseModel.getModelClass();
+
+		CDNPurgeCacheTagsContributor<BaseModel<?>>
+			cdnPurgeCacheTagsContributor = _serviceTrackerMap.getService(
+				modelClass.getName());
+
+		if (cdnPurgeCacheTagsContributor == null) {
+			return;
+		}
+
+		long companyId = cdnPurgeCacheTagsContributor.getCompanyId(
+			currentBaseModel);
+
+		if (_cdnProviderRegistry.fetchCDNProvider(companyId) == null) {
+			return;
+		}
+
+		long groupId = cdnPurgeCacheTagsContributor.getGroupId(
+			currentBaseModel);
+
+		if (_isStagingGroup(groupId)) {
+			return;
+		}
+
+		try {
+			CDNConfiguration cdnConfiguration = _getCDNConfiguration(companyId);
+
+			CDNCacheTagBuilder cdnCacheTagBuilder = new CDNCacheTagBuilder(
+				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
+				cdnConfiguration.namespace());
+
+			cdnPurgeCacheTagsContributor.contribute(
+				cdnCacheTagBuilder, originalBaseModel, baseModel);
+
+			Set<String> cacheTags = cdnCacheTagBuilder.build();
+
+			if (cacheTags.isEmpty()) {
+				return;
+			}
+
+			_purge(cacheTags, companyId, groupId, false);
+		}
+		catch (PortalException portalException) {
+			_log.error(
+				StringBundler.concat(
+					"Unable to purge the CDN cache tags of ",
+					currentBaseModel.getModelClassName(), " ",
+					currentBaseModel.getPrimaryKeyObj()),
+				portalException);
+		}
+	}
+
+	@Override
+	public void purgeAll(long companyId) {
+		_purge(Collections.emptySet(), companyId, 0, true);
+	}
+
+	@Override
+	public void purgeByCacheTags(long companyId, Collection<String> cacheTags) {
+		if (cacheTags.isEmpty()) {
+			return;
+		}
+
+		_purge(new LinkedHashSet<>(cacheTags), companyId, 0, false);
+	}
+
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_scheduledExecutorService = Executors.newSingleThreadScheduledExecutor(
+			new NamedThreadFactory(
+				CDNPurgeManagerImpl.class.getName(), Thread.NORM_PRIORITY,
+				CDNPurgeManagerImpl.class.getClassLoader()));
+
+		_serviceTrackerMap =
+			(ServiceTrackerMap
+				<String, CDNPurgeCacheTagsContributor<BaseModel<?>>>)
+					(ServiceTrackerMap)
+						ServiceTrackerMapFactory.openSingleValueMap(
+							bundleContext, CDNPurgeCacheTagsContributor.class,
+							"model.class.name");
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_scheduledExecutorService.shutdownNow();
+
+		_serviceTrackerMap.close();
+	}
+
+	private synchronized void _add(
+		Set<String> cacheTags, long coalesceWindowMs, long companyId,
+		long groupId, boolean purgeAll) {
+
+		Map<Long, Set<String>> cacheTagsMap = _cacheTagsMaps.get(companyId);
+
+		if (cacheTagsMap == null) {
+			cacheTagsMap = new LinkedHashMap<>();
+
+			_cacheTagsMaps.put(companyId, cacheTagsMap);
+
+			_schedule(coalesceWindowMs, () -> _flush(companyId));
+		}
+
+		Set<String> pendingCacheTags = cacheTagsMap.computeIfAbsent(
+			groupId, key -> new LinkedHashSet<>());
+
+		pendingCacheTags.addAll(cacheTags);
+
+		if (purgeAll) {
+			_purgeAllCompanyIds.add(companyId);
+		}
+	}
+
+	private void _flush(long companyId) throws ConfigurationException {
+		Map<Long, Set<String>> cacheTagsMap = null;
+		boolean purgeAll = false;
+
+		synchronized (this) {
+			cacheTagsMap = _cacheTagsMaps.remove(companyId);
+			purgeAll = _purgeAllCompanyIds.remove(companyId);
+		}
+
+		CDNProvider cdnProvider = _cdnProviderRegistry.fetchCDNProvider(
+			companyId);
+
+		if (cdnProvider == null) {
+			return;
+		}
+
+		if (purgeAll) {
+			_send(
+				0, Collections.emptyList(), companyId, true,
+				cdnProvider.getKey());
+
+			return;
+		}
+
+		int maxCacheTagsPerRequest = cdnProvider.getMaxCacheTagsPerRequest();
+
+		List<String> cacheTagsList = _getCacheTags(
+			cacheTagsMap, companyId, maxCacheTagsPerRequest);
+
+		for (int i = 0; i < cacheTagsList.size(); i += maxCacheTagsPerRequest) {
+			_send(
+				0,
+				ListUtil.subList(cacheTagsList, i, i + maxCacheTagsPerRequest),
+				companyId, false, cdnProvider.getKey());
+		}
+	}
+
+	private CDNConfiguration _getCDNConfiguration(long companyId)
+		throws ConfigurationException {
+
+		return _configurationProvider.getCompanyConfiguration(
+			CDNConfiguration.class, companyId);
+	}
+
+	private List<String> _getCacheTags(
+			Map<Long, Set<String>> cacheTagsMap, long companyId,
+			int maxCacheTagsPerRequest)
+		throws ConfigurationException {
+
+		Set<String> cacheTags = new LinkedHashSet<>();
+
+		CDNConfiguration cdnConfiguration = _getCDNConfiguration(companyId);
+
+		CDNCacheTagBuilder cdnCacheTagBuilder = new CDNCacheTagBuilder(
+			_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
+			cdnConfiguration.namespace());
+
+		for (Map.Entry<Long, Set<String>> entry : cacheTagsMap.entrySet()) {
+			long groupId = entry.getKey();
+			Set<String> groupCacheTags = entry.getValue();
+
+			if ((groupId == 0) ||
+				(groupCacheTags.size() <= maxCacheTagsPerRequest)) {
+
+				cacheTags.addAll(groupCacheTags);
+
+				continue;
+			}
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					StringBundler.concat(
+						"Purging group ", groupId, " instead of ",
+						groupCacheTags.size(), " cache tags"));
+			}
+
+			Group group = _groupLocalService.fetchGroup(groupId);
+
+			if ((group != null) && (group.isCompany() || group.isDepot())) {
+				cdnCacheTagBuilder.add(Company.class.getName(), companyId);
+			}
+			else {
+				cdnCacheTagBuilder.add(Group.class.getName(), groupId);
+			}
+		}
+
+		cacheTags.addAll(cdnCacheTagBuilder.build());
+
+		return new ArrayList<>(cacheTags);
+	}
+
+	private boolean _isStagingGroup(long groupId) {
+		Group group = _groupLocalService.fetchGroup(groupId);
+
+		if ((group != null) && group.isStagingGroup()) {
+			return true;
+		}
+
+		return false;
+	}
+
+	private void _purge(
+		Set<String> cacheTags, long companyId, long groupId, boolean purgeAll) {
+
+		if (_cdnProviderRegistry.fetchCDNProvider(companyId) == null) {
+			return;
+		}
+
+		try {
+			CDNConfiguration cdnConfiguration = _getCDNConfiguration(companyId);
+
+			TransactionCallbackUtil.registerCommitCallback(
+				() -> {
+					_add(
+						cacheTags, cdnConfiguration.coalesceWindowMs(),
+						companyId, groupId, purgeAll);
+
+					return null;
+				});
+		}
+		catch (ConfigurationException configurationException) {
+			_log.error(configurationException);
+		}
+	}
+
+	private void _schedule(
+		long delay, UnsafeRunnable<Exception> unsafeRunnable) {
+
+		_scheduledExecutorService.schedule(
+			() -> {
+				try {
+					unsafeRunnable.run();
+				}
+				catch (Exception exception) {
+					_log.error(exception);
+				}
+				finally {
+					ThreadLocalCacheManager.clearAll(Lifecycle.REQUEST);
+
+					CentralizedThreadLocal.
+						clearShortLivedCentralizedThreadLocals();
+				}
+			},
+			delay, TimeUnit.MILLISECONDS);
+	}
+
+	private void _send(
+			int attempt, List<String> cacheTags, long companyId,
+			boolean purgeAll, String providerKey)
+		throws ConfigurationException {
+
+		CDNConfiguration cdnConfiguration = _getCDNConfiguration(companyId);
+
+		CDNProvider cdnProvider = _cdnProviderRegistry.fetchCDNProvider(
+			companyId);
+
+		if ((cdnProvider == null) ||
+			!Objects.equals(cdnProvider.getKey(), providerKey)) {
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					"Skipping the CDN purge because the CDN configuration " +
+						"changed for company " + companyId);
+			}
+
+			return;
+		}
+
+		String message = StringBundler.concat(
+			"Unable to purge ", purgeAll ? "everything" : cacheTags,
+			" from the CDN of company ", companyId);
+
+		try {
+			int status = 0;
+
+			if (purgeAll) {
+				status = cdnProvider.purgeAll(companyId);
+			}
+			else {
+				status = cdnProvider.purgeByCacheTags(
+					cacheTags, companyId, cdnConfiguration.softPurge());
+			}
+
+			if ((status >= HttpServletResponse.SC_OK) &&
+				(status < HttpServletResponse.SC_MULTIPLE_CHOICES)) {
+
+				return;
+			}
+
+			message = StringBundler.concat(message, " with status ", status);
+
+			if ((status != _STATUS_CODE_TOO_MANY_REQUESTS) &&
+				(status < HttpServletResponse.SC_INTERNAL_SERVER_ERROR)) {
+
+				_log.error(message);
+
+				return;
+			}
+		}
+		catch (Exception exception) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(exception);
+			}
+
+			message = StringBundler.concat(message, ": ", exception);
+		}
+
+		if (attempt >= _RETRY_COUNT_MAX) {
+			_log.error(message);
+
+			return;
+		}
+
+		long delay = _RETRY_DELAY_MS << attempt;
+
+		if (_log.isWarnEnabled()) {
+			_log.warn(
+				StringBundler.concat(message, ". Retrying in ", delay, " ms."));
+		}
+
+		_schedule(
+			delay,
+			() -> _send(
+				attempt + 1, cacheTags, companyId, purgeAll, providerKey));
+	}
+
+	private static final int _RETRY_COUNT_MAX = 3;
+
+	private static final long _RETRY_DELAY_MS = 1000;
+
+	private static final int _STATUS_CODE_TOO_MANY_REQUESTS = 429;
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		CDNPurgeManagerImpl.class);
+
+	private final Map<Long, Map<Long, Set<String>>> _cacheTagsMaps =
+		new HashMap<>();
+
+	@Reference
+	private CDNProviderRegistry _cdnProviderRegistry;
+
+	@Reference
+	private ConfigurationProvider _configurationProvider;
+
+	@Reference
+	private GroupLocalService _groupLocalService;
+
+	@Reference
+	private InfoItemServiceRegistry _infoItemServiceRegistry;
+
+	@Reference
+	private InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
+
+	private final Set<Long> _purgeAllCompanyIds = new HashSet<>();
+	private ScheduledExecutorService _scheduledExecutorService;
+	private ServiceTrackerMap
+		<String, CDNPurgeCacheTagsContributor<BaseModel<?>>> _serviceTrackerMap;
+
+}
