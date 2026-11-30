@@ -93,6 +93,33 @@ describe('OrderableTable', () => {
 		expect(onOrderChange).toHaveBeenCalledWith({order: 'two,one,three'});
 	});
 
+	it('reports the new order after the items change outside', async () => {
+		const onOrderChange = jest.fn();
+
+		const {rerender} = render(
+			<OrderableTable
+				{...DEFAULT_PROPS}
+				items={THREE_ITEMS}
+				onOrderChange={onOrderChange}
+			/>
+		);
+
+		rerender(
+			<OrderableTable
+				{...DEFAULT_PROPS}
+				items={[THREE_ITEMS[1], THREE_ITEMS[0], THREE_ITEMS[2]]}
+				onOrderChange={onOrderChange}
+			/>
+		);
+
+		screen.getByRole('button', {name: 'drag-One'}).focus();
+
+		await userEvent.keyboard('{Enter}{ArrowUp}{Enter}');
+
+		expect(getRowNames()).toEqual(['One', 'Two', 'Three']);
+		expect(onOrderChange).toHaveBeenCalledWith({order: 'one,two,three'});
+	});
+
 	it('cancels a keyboard move with Escape', async () => {
 		const onOrderChange = jest.fn();
 

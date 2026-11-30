@@ -498,9 +498,6 @@ const OrderableTable = ({
 	title,
 }: IOrderableTableProps) => {
 	const [items, setItems] = useState(initialItems);
-	const [order, setOrder] = useState(
-		initialItems.map((item) => item.externalReferenceCode).join(',')
-	);
 	const [query, setQuery] = useState('');
 
 	// Keep the search applied when the items change, e.g. after reordering
@@ -590,15 +587,13 @@ const OrderableTable = ({
 
 								setItems(orderedItems);
 
-								const newOrder = orderedItems
-									.map((item) => item.externalReferenceCode)
-									.join(',');
-
-								if (newOrder !== order) {
-									setOrder(newOrder);
-
-									onOrderChange({order: newOrder});
-								}
+								onOrderChange({
+									order: orderedItems
+										.map(
+											(item) => item.externalReferenceCode
+										)
+										.join(','),
+								});
 							}}
 							onRowClick={onRowClick}
 							query={query}
