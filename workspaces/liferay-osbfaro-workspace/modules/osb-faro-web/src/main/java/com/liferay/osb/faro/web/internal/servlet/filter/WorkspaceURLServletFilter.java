@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.servlet.BaseFilter;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.URLCodec;
@@ -24,6 +25,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.util.Collections;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -125,6 +128,13 @@ public class WorkspaceURLServletFilter extends BaseFilter {
 			}
 
 			String url = prefix + rule.getPage();
+
+			Map<String, String> parameters = rule.getParameters();
+
+			for (Map.Entry<String, String> entry : parameters.entrySet()) {
+				url = HttpComponentsUtil.addParameter(
+					url, entry.getKey(), entry.getValue());
+			}
 
 			String[] parameterNames = rule.getParameterNames();
 
@@ -268,6 +278,87 @@ public class WorkspaceURLServletFilter extends BaseFilter {
 			"sourceLifecycleId"),
 		new Rule("/edit-lifecycle", "/lifecycle/([^/]+)/edit", "lifecycleId"),
 		new Rule("/lifecycle", "/lifecycle/([^/]+)", "lifecycleId"),
+		new Rule("/settings", "/settings"),
+		new Rule("/tokens", "/settings/apis(?:/tokens)?"),
+		new Rule("/data-privacy", "/settings/data-privacy"),
+		new Rule(
+			"/data-privacy",
+			HashMapBuilder.put(
+				"view", "request-log"
+			).build(),
+			"/settings/data-privacy/request-log"),
+		new Rule(
+			"/data-privacy",
+			HashMapBuilder.put(
+				"view", "suppressed-users"
+			).build(),
+			"/settings/data-privacy/suppressed-users"),
+		new Rule("/data-sources", "/settings/data-source"),
+		new Rule("/configure-csv", "/settings/data-source/csv"),
+		new Rule(
+			"/configure-csv", "/settings/data-source/csv/([^/]+)",
+			"fileVersionId"),
+		new Rule(
+			"/delete-data-source", "/settings/data-source/([^/]+)/delete",
+			"id"),
+		new Rule(
+			"/edit-data-source", "/settings/data-source/([^/]+)/edit", "id"),
+		new Rule(
+			"/data-source-onboarding",
+			"/settings/data-source/([^/]+)/onboarding", "id"),
+		new Rule("/data-source", "/settings/data-source/([^/]+)(?:/.*)?", "id"),
+		new Rule("/definitions", "/settings/definitions"),
+		new Rule("/behaviors", "/settings/definitions/behaviors"),
+		new Rule(
+			"/event-attributes",
+			"/settings/definitions/event-attributes(?:/global)?"),
+		new Rule(
+			"/event-attributes",
+			HashMapBuilder.put(
+				"tab", "local"
+			).build(),
+			"/settings/definitions/event-attributes/local"),
+		new Rule(
+			"/event-attribute",
+			"/settings/definitions/event-attributes/([^/]+)", "attributeId"),
+		new Rule(
+			"/event-definitions", "/settings/definitions/events(?:/default)?"),
+		new Rule(
+			"/event-definitions",
+			HashMapBuilder.put(
+				"tab", "block-list"
+			).build(),
+			"/settings/definitions/events/block-list"),
+		new Rule(
+			"/event-definitions",
+			HashMapBuilder.put(
+				"tab", "custom"
+			).build(),
+			"/settings/definitions/events/custom"),
+		new Rule(
+			"/event-definition", "/settings/definitions/events/([^/]+)",
+			"eventId"),
+		new Rule(
+			"/individual-attributes",
+			"/settings/definitions/individual-attributes"),
+		new Rule("/interest-topics", "/settings/definitions/interest-topics"),
+		new Rule("/definitions-search", "/settings/definitions/search"),
+		new Rule("/feature-flags", "/settings/feature-flags"),
+		new Rule("/properties", "/settings/properties"),
+		new Rule("/property", "/settings/properties/([^/]+)", "id"),
+		new Rule("/recommendations", "/settings/recommendations"),
+		new Rule(
+			"/edit-recommendation",
+			"/settings/recommendations/create-item-similarity-model"),
+		new Rule(
+			"/edit-recommendation", "/settings/recommendations/([^/]+)/edit",
+			"jobId"),
+		new Rule(
+			"/recommendation", "/settings/recommendations/([^/]+)", "jobId"),
+		new Rule("/usage", "/settings/usage"),
+		new Rule("/users", "/settings/users"),
+		new Rule("/access-requests", "/settings/users/requests"),
+		new Rule("/workspace-settings", "/settings/workspace"),
 		new Rule("/sites", "/sites"),
 		new Rule("/site-interests", "/sites/interests"),
 		new Rule("/site-interest", "/sites/interests/([^/]+)", "interestId"),
@@ -306,19 +397,32 @@ public class WorkspaceURLServletFilter extends BaseFilter {
 			return _parameterNames;
 		}
 
+		public Map<String, String> getParameters() {
+			return _parameters;
+		}
+
 		public Pattern getPattern() {
 			return _pattern;
 		}
 
-		private Rule(String page, String regex, String... parameterNames) {
+		private Rule(
+			String page, Map<String, String> parameters, String regex,
+			String... parameterNames) {
+
 			_page = page;
+			_parameters = parameters;
 			_parameterNames = parameterNames;
 
 			_pattern = Pattern.compile(regex);
 		}
 
+		private Rule(String page, String regex, String... parameterNames) {
+			this(page, Collections.emptyMap(), regex, parameterNames);
+		}
+
 		private final String _page;
 		private final String[] _parameterNames;
+		private final Map<String, String> _parameters;
 		private final Pattern _pattern;
 
 	}
