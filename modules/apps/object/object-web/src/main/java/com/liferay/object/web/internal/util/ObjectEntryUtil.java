@@ -35,10 +35,17 @@ import com.liferay.object.rest.manager.v1_0.DefaultObjectEntryManagerProvider;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
 import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
 import com.liferay.object.service.ObjectEntryLocalServiceUtil;
+import com.liferay.object.service.ObjectEntryServiceUtil;
 import com.liferay.object.service.ObjectRelationshipLocalServiceUtil;
+import com.liferay.object.system.SystemObjectDefinitionManager;
+import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
 import com.liferay.object.web.internal.model.ProxyObjectEntry;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
@@ -164,7 +171,10 @@ public class ObjectEntryUtil {
 			long companyId, long groupId,
 			InfoItemFieldValues infoItemFieldValues,
 			ObjectEntryManagerRegistry objectEntryManagerRegistry,
-			ServiceContext serviceContext, long userId)
+			ServiceContext serviceContext,
+			SystemObjectDefinitionManagerRegistry
+				systemObjectDefinitionManagerRegistry,
+			long userId)
 		throws Exception {
 
 		Map<String, ObjectDefinition> objectDefinitionMap = new HashMap<>();
@@ -263,7 +273,8 @@ public class ObjectEntryUtil {
 							ObjectRelationshipConstants.
 								OBJECT_RELATIONSHIP_FIELD_NAME_PREFIX)),
 					objectEntry.getPrimaryKey(), (List<String>)value,
-					serviceContext, userId);
+					serviceContext, systemObjectDefinitionManagerRegistry,
+					userId);
 			}
 		}
 	}
@@ -272,7 +283,10 @@ public class ObjectEntryUtil {
 			DefaultObjectEntryManager defaultObjectEntryManager,
 			InfoItemFieldValues infoItemFieldValues,
 			ObjectDefinition objectDefinition, long primaryKey,
-			ServiceContext serviceContext, long userId)
+			ServiceContext serviceContext,
+			SystemObjectDefinitionManagerRegistry
+				systemObjectDefinitionManagerRegistry,
+			long userId)
 		throws Exception {
 
 		for (ObjectRelationship objectRelationship :
@@ -305,7 +319,8 @@ public class ObjectEntryUtil {
 
 			_relateObjectEntries(
 				defaultObjectEntryManager, objectDefinition, objectRelationship,
-				primaryKey, (List<String>)value, serviceContext, userId);
+				primaryKey, (List<String>)value, serviceContext,
+				systemObjectDefinitionManagerRegistry, userId);
 		}
 	}
 
@@ -674,12 +689,51 @@ public class ObjectEntryUtil {
 			ObjectDefinition objectDefinition,
 			ObjectRelationship objectRelationship, long primaryKey,
 			List<String> relatedObjectEntryIds, ServiceContext serviceContext,
+			SystemObjectDefinitionManagerRegistry
+				systemObjectDefinitionManagerRegistry,
 			long userId)
 		throws Exception {
 
 		ObjectDefinition relatedObjectDefinition =
 			ObjectRelationshipUtil.getRelatedObjectDefinition(
 				objectDefinition, objectRelationship);
+
+		SystemObjectDefinitionManager systemObjectDefinitionManager = null;
+
+		if (relatedObjectDefinition.isUnmodifiableSystemObject()) {
+			systemObjectDefinitionManager =
+				systemObjectDefinitionManagerRegistry.
+					getSystemObjectDefinitionManager(
+						relatedObjectDefinition.getName());
+		}
+
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		for (String relatedObjectEntryId : relatedObjectEntryIds) {
+			try {
+				if (systemObjectDefinitionManager != null) {
+					systemObjectDefinitionManager.checkModelResourcePermission(
+						relatedObjectDefinition.getObjectDefinitionId(),
+						permissionChecker,
+						GetterUtil.getLong(relatedObjectEntryId),
+						ActionKeys.VIEW);
+				}
+				else {
+					ObjectEntryServiceUtil.checkModelResourcePermission(
+						relatedObjectDefinition.getObjectDefinitionId(),
+						GetterUtil.getLong(relatedObjectEntryId),
+						ActionKeys.VIEW);
+				}
+			}
+			catch (NoSuchModelException | PrincipalException exception) {
+				throw new ObjectEntryValuesException.InvalidValue(
+					exception.getMessage(),
+					ObjectRelationshipConstants.
+						OBJECT_RELATIONSHIP_FIELD_NAME_PREFIX +
+							objectRelationship.getName());
+			}
+		}
 
 		defaultObjectEntryManager.disassociateRelatedModels(
 			new DefaultDTOConverterContext(

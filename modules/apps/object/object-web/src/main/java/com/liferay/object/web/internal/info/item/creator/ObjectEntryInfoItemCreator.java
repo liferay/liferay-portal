@@ -20,6 +20,7 @@ import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
 import com.liferay.object.scope.ObjectScopeProviderRegistry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
 import com.liferay.object.web.internal.info.item.handler.ObjectEntryInfoItemExceptionRequestHandler;
 import com.liferay.object.web.internal.util.ObjectEntryUtil;
 import com.liferay.portal.kernel.exception.InfoFormException;
@@ -48,7 +49,9 @@ public class ObjectEntryInfoItemCreator
 		ObjectDefinitionLocalService objectDefinitionLocalService,
 		ObjectEntryLocalService objectEntryLocalService,
 		ObjectEntryManagerRegistry objectEntryManagerRegistry,
-		ObjectScopeProviderRegistry objectScopeProviderRegistry) {
+		ObjectScopeProviderRegistry objectScopeProviderRegistry,
+		SystemObjectDefinitionManagerRegistry
+			systemObjectDefinitionManagerRegistry) {
 
 		_infoItemFormProvider = infoItemFormProvider;
 		_objectDefinitionId = objectDefinitionId;
@@ -56,6 +59,8 @@ public class ObjectEntryInfoItemCreator
 		_objectEntryLocalService = objectEntryLocalService;
 		_objectEntryManagerRegistry = objectEntryManagerRegistry;
 		_objectScopeProviderRegistry = objectScopeProviderRegistry;
+		_systemObjectDefinitionManagerRegistry =
+			systemObjectDefinitionManagerRegistry;
 	}
 
 	@Override
@@ -142,12 +147,14 @@ public class ObjectEntryInfoItemCreator
 						objectEntryManager),
 					infoItemFieldValues, objectDefinition,
 					addedObjectEntry.getPrimaryKey(), serviceContext,
+					_systemObjectDefinitionManagerRegistry,
 					themeDisplay.getUserId());
 
 				ObjectEntryUtil.relateNestedObjectEntries(
 					themeDisplay.getCompanyId(), addedObjectEntry.getGroupId(),
 					infoItemFieldValues, _objectEntryManagerRegistry,
-					serviceContext, themeDisplay.getUserId());
+					serviceContext, _systemObjectDefinitionManagerRegistry,
+					themeDisplay.getUserId());
 			}
 
 			ObjectEntry serviceBuilderObjectEntry =
@@ -192,5 +199,7 @@ public class ObjectEntryInfoItemCreator
 	private final ObjectEntryLocalService _objectEntryLocalService;
 	private final ObjectEntryManagerRegistry _objectEntryManagerRegistry;
 	private final ObjectScopeProviderRegistry _objectScopeProviderRegistry;
+	private final SystemObjectDefinitionManagerRegistry
+		_systemObjectDefinitionManagerRegistry;
 
 }

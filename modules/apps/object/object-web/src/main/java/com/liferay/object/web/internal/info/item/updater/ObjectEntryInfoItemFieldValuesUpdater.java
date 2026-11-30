@@ -23,6 +23,7 @@ import com.liferay.object.rest.manager.v1_0.ObjectEntryManager;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
 import com.liferay.object.rest.manager.v1_0.util.ObjectEntryManagerUtil;
 import com.liferay.object.scope.ObjectScopeProviderRegistry;
+import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
 import com.liferay.object.web.internal.info.item.handler.ObjectEntryInfoItemExceptionRequestHandler;
 import com.liferay.object.web.internal.util.ObjectEntryCMSInfoItemFieldValuesUtil;
 import com.liferay.object.web.internal.util.ObjectEntryUtil;
@@ -55,11 +56,15 @@ public class ObjectEntryInfoItemFieldValuesUpdater
 	public ObjectEntryInfoItemFieldValuesUpdater(
 		InfoItemFormProvider<ObjectEntry> infoItemFormProvider,
 		ObjectEntryManagerRegistry objectEntryManagerRegistry,
-		ObjectScopeProviderRegistry objectScopeProviderRegistry) {
+		ObjectScopeProviderRegistry objectScopeProviderRegistry,
+		SystemObjectDefinitionManagerRegistry
+			systemObjectDefinitionManagerRegistry) {
 
 		_infoItemFormProvider = infoItemFormProvider;
 		_objectEntryManagerRegistry = objectEntryManagerRegistry;
 		_objectScopeProviderRegistry = objectScopeProviderRegistry;
+		_systemObjectDefinitionManagerRegistry =
+			systemObjectDefinitionManagerRegistry;
 	}
 
 	@Override
@@ -227,12 +232,14 @@ public class ObjectEntryInfoItemFieldValuesUpdater
 						objectEntryManager),
 					infoItemFieldValues, objectDefinition,
 					updatedObjectEntry.getPrimaryKey(), serviceContext,
+					_systemObjectDefinitionManagerRegistry,
 					themeDisplay.getUserId());
 
 				ObjectEntryUtil.relateNestedObjectEntries(
 					themeDisplay.getCompanyId(),
 					updatedObjectEntry.getGroupId(), infoItemFieldValues,
 					_objectEntryManagerRegistry, serviceContext,
+					_systemObjectDefinitionManagerRegistry,
 					themeDisplay.getUserId());
 			}
 
@@ -316,5 +323,7 @@ public class ObjectEntryInfoItemFieldValuesUpdater
 	private final InfoItemFormProvider<ObjectEntry> _infoItemFormProvider;
 	private final ObjectEntryManagerRegistry _objectEntryManagerRegistry;
 	private final ObjectScopeProviderRegistry _objectScopeProviderRegistry;
+	private final SystemObjectDefinitionManagerRegistry
+		_systemObjectDefinitionManagerRegistry;
 
 }
