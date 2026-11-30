@@ -10,21 +10,46 @@ import ClayIcon from '@clayui/icon';
 import ClayLink from '@clayui/link';
 import ClayModal from '@clayui/modal';
 import {useId} from 'frontend-js-components-web';
+import {fetch} from 'frontend-js-web';
 import PropTypes from 'prop-types';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 
 const ManageDeprecatedVariationsModal = ({
 	audiences,
 	createAudienceURL,
 	deprecatedVariations,
+	getAvailableAudiencesURL,
 	observer,
 	onClose,
 }) => {
 	const [audienceEntryERC, setAudienceEntryERC] = useState(null);
+	const [availableAudiences, setAvailableAudiences] = useState(audiences);
 	const [segmentsEntryId, setSegmentsEntryId] = useState(null);
 
 	const audiencePickerId = useId();
 	const deprecatedVariationPickerId = useId();
+
+	useEffect(() => {
+		const handleFocus = () =>
+			fetch(getAvailableAudiencesURL)
+				.then((response) => response.json())
+				.then((nextAvailableAudiences) => {
+					setAvailableAudiences(nextAvailableAudiences);
+
+					setAudienceEntryERC((currentAudienceEntryERC) =>
+						nextAvailableAudiences.some(
+							(audience) =>
+								audience.value === currentAudienceEntryERC
+						)
+							? currentAudienceEntryERC
+							: null
+					);
+				});
+
+		window.addEventListener('focus', handleFocus);
+
+		return () => window.removeEventListener('focus', handleFocus);
+	}, [getAvailableAudiencesURL]);
 
 	return (
 		<ClayModal center observer={observer} size="md">
@@ -80,9 +105,9 @@ const ManageDeprecatedVariationsModal = ({
 					<div className="d-flex">
 						<div className="flex-grow-1 mr-2">
 							<Picker
-								disabled={!audiences.length}
+								disabled={!availableAudiences.length}
 								id={audiencePickerId}
-								items={audiences}
+								items={availableAudiences}
 								onSelectionChange={setAudienceEntryERC}
 								placeholder={Liferay.Language.get(
 									'select-an-option'
@@ -147,6 +172,7 @@ ManageDeprecatedVariationsModal.propTypes = {
 	audiences: optionsPropType.isRequired,
 	createAudienceURL: PropTypes.string.isRequired,
 	deprecatedVariations: optionsPropType.isRequired,
+	getAvailableAudiencesURL: PropTypes.string.isRequired,
 	observer: PropTypes.object.isRequired,
 	onClose: PropTypes.func.isRequired,
 };
