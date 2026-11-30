@@ -1450,6 +1450,14 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 				"Move the size assertion of \"headers\" at line \"227\" " +
 					"after line \"228\", where its elements are last used",
 				227
+			).addExpectedMessage(
+				"Move the size assertion of \"filters\" at line \"236\" " +
+					"after line \"239\", where its elements are last used",
+				236
+			).addExpectedMessage(
+				"Move the size assertion of \"filters\" at line \"243\" " +
+					"after line \"245\", where its elements are last used",
+				243
 			));
 	}
 

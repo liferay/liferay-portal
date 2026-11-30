@@ -41,20 +41,22 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 
 		String variableName = _getSizeVariableName(detailAST);
 
-		if ((variableName == null) ||
-			_isModified(parentDetailAST, variableName)) {
-
+		if (variableName == null) {
 			return;
 		}
 
 		int lastLineNumber = _getLastLineNumber(parentDetailAST, variableName);
 
-		if (lastLineNumber != -1) {
-			log(
-				detailAST, _MSG_MOVE_SIZE_ASSERTION, variableName,
-				String.valueOf(getStartLineNumber(parentDetailAST)),
-				String.valueOf(lastLineNumber));
+		if ((lastLineNumber == -1) ||
+			_isMutated(parentDetailAST, variableName, lastLineNumber)) {
+
+			return;
 		}
+
+		log(
+			detailAST, _MSG_MOVE_SIZE_ASSERTION, variableName,
+			String.valueOf(getStartLineNumber(parentDetailAST)),
+			String.valueOf(lastLineNumber));
 	}
 
 	private String _getAssignedVariableName(DetailAST detailAST) {
@@ -189,13 +191,13 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 		return false;
 	}
 
-	private boolean _isModified(DetailAST detailAST, String variableName) {
+	private boolean _isMutated(
+		DetailAST detailAST, String variableName, int lastLineNumber) {
+
 		DetailAST nextSiblingDetailAST = detailAST.getNextSibling();
 
-		while (nextSiblingDetailAST != null) {
-			if (_isReassigned(nextSiblingDetailAST, variableName)) {
-				return false;
-			}
+		while ((nextSiblingDetailAST != null) &&
+			   (getStartLineNumber(nextSiblingDetailAST) <= lastLineNumber)) {
 
 			if (_isAssertion(nextSiblingDetailAST)) {
 				nextSiblingDetailAST = nextSiblingDetailAST.getNextSibling();

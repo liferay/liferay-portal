@@ -232,7 +232,20 @@ public class SizeAssertionOrderTest extends TestCase {
 		Assert.assertEquals("beta", headers.get("name2"));
 	}
 
-	protected String method19(List<String> items) throws Exception {
+	public void method19(List<String> filters) throws Exception {
+		Assert.assertEquals(filters.toString(), 2, filters.size());
+
+		Assert.assertEquals("assignee", filters.get(0));
+		Assert.assertEquals("state", filters.get(1));
+
+		filters.add("priority");
+
+		Assert.assertEquals(filters.toString(), 3, filters.size());
+
+		Assert.assertEquals("priority", filters.get(2));
+	}
+
+	protected String method20(List<String> items) throws Exception {
 		Assert.assertEquals(items.toString(), 1, items.size());
 
 		return items.get(0);
