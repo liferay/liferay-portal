@@ -74,7 +74,7 @@ RedirectEntriesDisplayContext redirectEntriesDisplayContext = (RedirectEntriesDi
 					>
 
 						<%
-						String sourceURL = URLCodec.decodeURL(HtmlUtil.escape(redirectEntriesDisplayContext.getSourceURL(redirectEntry)));
+						String sourceURL = HtmlUtil.escape(URLCodec.decodeURL(redirectEntriesDisplayContext.getSourceURL(redirectEntry)));
 						%>
 
 						<bdi data-title="<%= HtmlUtil.escapeAttribute(sourceURL) %>">
