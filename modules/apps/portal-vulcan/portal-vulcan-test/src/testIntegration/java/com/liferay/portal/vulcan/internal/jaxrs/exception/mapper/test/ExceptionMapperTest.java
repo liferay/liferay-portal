@@ -336,7 +336,7 @@ public class ExceptionMapperTest {
 		public void principalException4() throws PrincipalException {
 			throw new PrincipalException.MustHavePermission(
 				0, Group.class.getName(), RandomTestUtil.randomLong(),
-				ActionKeys.VIEW);
+				ActionKeys.UPDATE, ActionKeys.VIEW);
 		}
 
 		@Path("/testPrincipalException5/{folderId}")
