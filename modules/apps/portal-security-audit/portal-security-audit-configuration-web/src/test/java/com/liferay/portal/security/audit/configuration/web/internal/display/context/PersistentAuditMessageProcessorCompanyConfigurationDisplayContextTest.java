@@ -130,7 +130,7 @@ public class
 		);
 	}
 
-	private MockedStatic<ConfigurationOverridePropertiesUtil>
+	private final MockedStatic<ConfigurationOverridePropertiesUtil>
 		_configurationOverridePropertiesUtilMockedStatic = Mockito.mockStatic(
 			ConfigurationOverridePropertiesUtil.class);
 	private PersistentAuditMessageProcessorCompanyConfigurationDisplayContext
