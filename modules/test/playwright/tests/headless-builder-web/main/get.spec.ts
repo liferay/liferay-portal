@@ -64,6 +64,15 @@ test('can associate and disassociate schema', async ({
 					scope: 'company',
 				},
 			],
+			apiApplicationToAPISchemas: [
+				...applicationData.apiApplicationToAPISchemas,
+				{
+					description: 'API Application Second Schema',
+					externalReferenceCode: 'api-application-second-schema',
+					mainObjectDefinitionERC: 'L_API_APPLICATION',
+					name: 'API Application Second Schema',
+				},
+			],
 		},
 		'headless-builder/applications'
 	);
@@ -75,6 +84,22 @@ test('can associate and disassociate schema', async ({
 	await applicationPage.goToEndpointsTab();
 	await applicationPage.goToEditEndpoint('/endpoint/');
 	await applicationPage.goToEndpointConfigurationTab();
+
+	// Change the response schema
+
+	await applicationPage.selectEndpointResponseSchema(
+		'API Application Second Schema'
+	);
+	await applicationPage.publishButton.click();
+
+	await expect(
+		page.getByText('API endpoint changes were saved.')
+	).toBeVisible();
+	await expect(page.getByLabel('Response Body Schema')).toContainText(
+		'API Application Second Schema'
+	);
+
+	// Disassociate the response schema
 
 	await page.getByLabel('Response Body Schema').click();
 	await expect(
@@ -388,6 +413,63 @@ test(
 		await headlessBuilderPage.goto();
 		await headlessBuilderPage.goToEditApplication(application.title);
 		await applicationPage.goToEndpointsTab();
+
+		// Check the empty state
+
+		await expect(page.getByText('No API Endpoint Found')).toBeVisible();
+
+		await applicationPage.addEndpointButton.click();
+
+		// Check the fields of the creation modal
+
+		const dialog = page.getByRole('dialog');
+
+		for (const label of ['Description', 'Path', 'Scope']) {
+			await expect(
+				dialog.locator('label', {hasText: label})
+			).toBeVisible();
+		}
+
+		await expect(dialog.locator('#hostTextPreview')).toHaveText(
+			`${new URL(page.url()).origin}/o/c/${application.baseURL}`
+		);
+		await expect(applicationPage.endpointPathTextBox).toBeVisible();
+
+		// Check the required fields
+
+		await applicationPage.createButton.click();
+
+		await expect(dialog.getByText('Please select a scope.')).toBeVisible();
+		await expect(dialog.getByText('Please enter a path.')).toBeVisible();
+
+		// Check that canceling does not create the endpoint
+
+		await applicationPage.endpointPathTextBox.fill('canceledendpoint');
+		await dialog.getByRole('button', {name: 'Cancel'}).click();
+
+		await expect(dialog).toBeHidden();
+		await expect(page.getByText('No API Endpoint Found')).toBeVisible();
+
+		// Check that a single element endpoint requires a path parameter
+
+		await applicationPage.addEndpointButton.click();
+		await applicationPage.setEndpointMethod('GET');
+		await applicationPage.setEndpointType('Single Element');
+		await applicationPage.setEndpointScope('Company');
+		await applicationPage.endpointPathTextBox.fill('gettest');
+
+		await expect(applicationPage.pathParameterTextBox).toBeVisible();
+
+		await applicationPage.createButton.click();
+
+		await expect(
+			dialog.getByText('Please enter a parameter.')
+		).toBeVisible();
+
+		await dialog.getByRole('button', {name: 'Cancel'}).click();
+
+		await expect(page.getByText('No API Endpoint Found')).toBeVisible();
+
 		await applicationPage.addEndpointButton.click();
 		await applicationPage.setEndpointMethod('GET');
 
@@ -400,15 +482,18 @@ test(
 		).toBeVisible();
 
 		await page.getByRole('menuitem', {name: 'Collection'}).click();
+
+		await expect(applicationPage.pathParameterTextBox).toBeHidden();
+
 		await page.getByLabel('Select Scope').click();
 
 		await expect(page.getByRole('menuitem', {name: 'Site'})).toBeVisible();
 
 		await page.getByRole('menuitem', {name: 'Company'}).click();
 		await applicationPage.endpointPathTextBox.fill('/testendpoint');
-		await page
-			.getByLabel('Add a short description that describes this endpoint.')
-			.fill('Description default');
+		await applicationPage.endpointDescriptionTextBox.fill(
+			'Description default'
+		);
 		await applicationPage.createButton.click();
 
 		await expect(
@@ -425,19 +510,97 @@ test(
 		await expect(applicationPage.endpointPathTextBox).toHaveValue(
 			/^testendpoint\/?$/
 		);
-		await expect(
-			page.getByLabel(
-				'Add a short description that describes this endpoint.'
-			)
-		).toHaveValue('Description default');
+		await expect(applicationPage.endpointDescriptionTextBox).toHaveValue(
+			'Description default'
+		);
 
 		await headlessBuilderPage.goto();
 		await headlessBuilderPage.goToEditApplication(application.title);
 		await applicationPage.goToEndpointsTab();
 
 		await expect(
-			page.locator('.fds tbody tr', {hasText: '/testendpoint/'})
+			applicationPage.getTableRow('/testendpoint/')
 		).toBeVisible();
+	}
+);
+
+test(
+	'can update the path and description of an endpoint',
+	{tag: '@LPD-109945'},
+	async ({apiHelpers, applicationPage, headlessBuilderPage, page}) => {
+		const description = getRandomString();
+		const schemaExternalReferenceCode = getRandomString();
+
+		const application = await apiHelpers.objectEntry.postObjectEntry(
+			{
+				apiApplicationToAPISchemas: [
+					{
+						externalReferenceCode: schemaExternalReferenceCode,
+						mainObjectDefinitionERC: 'L_API_APPLICATION',
+						name: getRandomString(),
+					},
+				],
+				applicationStatus: 'published',
+				baseURL: `test-${getRandomString()}`,
+				title: getRandomString(),
+			},
+			'headless-builder/applications'
+		);
+
+		apiHelpers.data.push({id: application.id, type: 'apiApplication'});
+
+		await apiHelpers.objectEntry.postObjectEntry(
+			{
+				description,
+				externalReferenceCode: getRandomString(),
+				httpMethod: 'get',
+				name: getRandomString(),
+				path: '/gettest/{id}',
+				pathParameter: 'id',
+				r_apiApplicationToAPIEndpoints_l_apiApplicationId:
+					application.id,
+				r_responseAPISchemaToAPIEndpoints_l_apiSchemaERC:
+					schemaExternalReferenceCode,
+				retrieveType: 'singleElement',
+				scope: 'company',
+			},
+			'headless-builder/endpoints'
+		);
+
+		await headlessBuilderPage.goto();
+		await headlessBuilderPage.goToEditApplication(application.title);
+		await applicationPage.goToEndpointsTab();
+		await applicationPage.goToEditEndpoint('/gettest/{id}/');
+
+		await expect(applicationPage.endpointDescriptionTextBox).toHaveValue(
+			description
+		);
+
+		// Update the path and the description
+
+		const updatedDescription = getRandomString();
+
+		await applicationPage.endpointDescriptionTextBox.fill(
+			updatedDescription
+		);
+		await applicationPage.endpointPathTextBox.fill('updatedendpoint');
+		await applicationPage.publishButton.click();
+
+		await expect(
+			page.getByText('API endpoint changes were saved.')
+		).toBeVisible();
+
+		await headlessBuilderPage.goto();
+		await headlessBuilderPage.goToEditApplication(application.title);
+		await applicationPage.goToEndpointsTab();
+		await applicationPage.goToEditEndpoint('/updatedendpoint/{id}/');
+
+		await expect(applicationPage.endpointDescriptionTextBox).toHaveValue(
+			updatedDescription
+		);
+		await expect(applicationPage.endpointPathTextBox).toHaveValue(
+			/^updatedendpoint\/?$/
+		);
 	}
 );
 

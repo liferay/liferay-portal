@@ -11,8 +11,10 @@ export class ApplicationPage {
 	readonly applicationDescriptionTextBox: Locator;
 	readonly applicationTitleTextBox: Locator;
 	readonly applicationURLTextBox: Locator;
+	readonly continueWithoutSavingButton: Locator;
 	readonly createButton: Locator;
 	readonly endpointConfigurationSchemaSelector: Locator;
+	readonly endpointDescriptionTextBox: Locator;
 	readonly endpointPathTextBox: Locator;
 	readonly httpMethodButton: Locator;
 	readonly page: Page;
@@ -31,10 +33,16 @@ export class ApplicationPage {
 			name: 'Enter title.',
 		});
 		this.applicationURLTextBox = page.locator('#modalURLField');
+		this.continueWithoutSavingButton = page.getByRole('button', {
+			name: 'Continue Without Saving',
+		});
 		this.createButton = page.getByRole('button', {name: 'Create'});
 		this.endpointConfigurationSchemaSelector = page.getByLabel(
 			'Response Body Schema',
 			{exact: true}
+		);
+		this.endpointDescriptionTextBox = page.getByLabel(
+			'Add a short description that describes this endpoint.'
 		);
 		this.endpointPathTextBox = page.getByPlaceholder('Enter Path');
 		this.httpMethodButton = page.getByLabel('Method');
@@ -51,6 +59,10 @@ export class ApplicationPage {
 	async configureSchemaOfEndpoint(name: string) {
 		await this.endpointConfigurationSchemaSelector.click();
 		await this.page.getByRole('menuitem', {name}).click();
+	}
+
+	getTableRow(text: string) {
+		return this.page.locator('.fds tbody tr', {hasText: text});
 	}
 
 	async goToDetailsTab() {
@@ -81,6 +93,12 @@ export class ApplicationPage {
 	async goToEditEndpoint(path: string) {
 		await this.page.getByRole('button', {name: path}).click();
 		await this.page.waitForLoadState();
+	}
+
+	async openTableRowActions(text: string) {
+		await this.getTableRow(text)
+			.getByRole('button', {name: 'Actions'})
+			.click();
 	}
 
 	async selectEndpointRequestSchema(name: string) {

@@ -30,28 +30,6 @@ definition {
 		}
 	}
 
-	@priority = 5
-	test CanClickAddEndpointButtons {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		task ("When I navigate to Endpoints in Edit API Application") {
-			APIBuilderUI.switchToRelatedEntryInEditApplication(
-				entity = "Endpoints",
-				title = "My-app");
-		}
-
-		task ("Then the two Add API Endpoint buttons are editable") {
-			AssertElementPresent(locator1 = "Button#PLUS");
-
-			AssertElementPresent(locator1 = "APIBuilder#ADD_API_ENDPOINT");
-		}
-
-		task ("And Then no error in console") {
-			AssertConsoleTextNotPresent(value1 = "Internal Server Error");
-		}
-	}
-
 	@priority = 4
 	test CanCopyURLOfAPIEndpoint {
 		property test.liferay.virtual.instance = "false";
@@ -281,28 +259,6 @@ definition {
 			AssertElementPresent(locator1 = "APIBuilder#EDIT_BUTTON");
 
 			AssertElementPresent(locator1 = "APIBuilder#COPY_URL");
-		}
-	}
-
-	@priority = 4
-	test CanSeeNoEndpointAPIAndAddEndpointButton {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		task ("When I navigate to Endpoints in Edit API Application") {
-			APIBuilderUI.switchToRelatedEntryInEditApplication(
-				entity = "Endpoints",
-				title = "My-app");
-		}
-
-		task ("Then I can see no API Endpoint Found message with a Add API Endpoint button") {
-			AssertElementPresent(
-				key_text = "No API Endpoint Found",
-				locator1 = "ObjectAdmin#EMPTY_STATE_MESSAGE");
-
-			AssertElementPresent(
-				locator1 = "Button#BUTTON_WITH_VALUE",
-				value = "Add API Endpoint");
 		}
 	}
 
