@@ -1,4 +1,4 @@
-{{- if and .Values.enabled .Values.backup.enabled .Values.backup.restore.sanitizationScripts -}}
+{{- if and .Values.enabled .Values.backup.restore.sanitizationScripts -}}
 apiVersion: v1
 data:
     {{- range $name, $sql := .Values.backup.restore.sanitizationScripts }}
