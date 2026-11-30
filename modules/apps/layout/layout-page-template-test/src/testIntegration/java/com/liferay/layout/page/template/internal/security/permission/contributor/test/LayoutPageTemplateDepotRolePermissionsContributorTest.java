@@ -126,18 +126,7 @@ public class LayoutPageTemplateDepotRolePermissionsContributorTest {
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			_addLayoutPageTemplateEntry(group, ownerUser, serviceContext);
 
-		String primKey = String.valueOf(
-			layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
-
-		Role role = _roleLocalService.getDefaultGroupRole(group.getGroupId());
-
-		RoleTestUtil.removeResourcePermission(
-			role.getName(), LayoutPageTemplateEntry.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL, primKey, ActionKeys.VIEW);
-
-		RoleTestUtil.removeResourcePermission(
-			RoleConstants.GUEST, LayoutPageTemplateEntry.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL, primKey, ActionKeys.VIEW);
+		_removeViewPermissions(group, layoutPageTemplateEntry);
 
 		User nonownerUser = UserTestUtil.addGroupUser(group, roleName);
 
@@ -218,18 +207,7 @@ public class LayoutPageTemplateDepotRolePermissionsContributorTest {
 					WorkflowConstants.STATUS_APPROVED, serviceContext);
 		}
 
-		String primKey = String.valueOf(
-			layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
-
-		Role role = _roleLocalService.getDefaultGroupRole(group.getGroupId());
-
-		RoleTestUtil.removeResourcePermission(
-			role.getName(), LayoutPageTemplateEntry.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL, primKey, ActionKeys.VIEW);
-
-		RoleTestUtil.removeResourcePermission(
-			RoleConstants.GUEST, LayoutPageTemplateEntry.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL, primKey, ActionKeys.VIEW);
+		_removeViewPermissions(group, layoutPageTemplateEntry);
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				UserTestUtil.addGroupUser(group, roleName))) {
@@ -262,6 +240,23 @@ public class LayoutPageTemplateDepotRolePermissionsContributorTest {
 			_layoutPageTemplateEntryService.deleteLayoutPageTemplateEntry(
 				layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
 		}
+	}
+
+	private void _removeViewPermissions(
+			Group group, LayoutPageTemplateEntry layoutPageTemplateEntry)
+		throws Exception {
+
+		String primKey = String.valueOf(
+			layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
+		Role role = _roleLocalService.getDefaultGroupRole(group.getGroupId());
+
+		RoleTestUtil.removeResourcePermission(
+			role.getName(), LayoutPageTemplateEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL, primKey, ActionKeys.VIEW);
+
+		RoleTestUtil.removeResourcePermission(
+			RoleConstants.GUEST, LayoutPageTemplateEntry.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL, primKey, ActionKeys.VIEW);
 	}
 
 	private void _testGetDepotRolePermissionsWithDesignLibraryMember(
