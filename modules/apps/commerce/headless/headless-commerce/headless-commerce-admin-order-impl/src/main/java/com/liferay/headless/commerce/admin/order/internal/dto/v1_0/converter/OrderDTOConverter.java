@@ -27,16 +27,19 @@ import com.liferay.commerce.term.service.CommerceTermEntryLocalService;
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.headless.commerce.admin.order.dto.v1_0.Order;
 import com.liferay.headless.commerce.admin.order.dto.v1_0.Status;
+import com.liferay.headless.commerce.admin.order.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.language.LanguageResources;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
+import com.liferay.portal.vulcan.fields.NestedFieldsSupplier;
 
 import java.math.BigDecimal;
 
@@ -112,6 +115,13 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 				setChannelId(commerceChannel::getCommerceChannelId);
 				setCouponCode(commerceOrder::getCouponCode);
 				setCreateDate(commerceOrder::getCreateDate);
+				setCreator(
+					() -> NestedFieldsSupplier.supply(
+						"creator",
+						fieldName -> CreatorUtil.toCreator(
+							_portal,
+							_userLocalService.fetchUser(
+								commerceOrder.getUserId()))));
 				setCreatorEmailAddress(
 					() -> {
 						User user = _userLocalService.fetchUser(
@@ -134,6 +144,8 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 
 						return expandoBridge.getAttributes();
 					});
+				setDateCreated(commerceOrder::getCreateDate);
+				setDateModified(commerceOrder::getModifiedDate);
 				setDeliveryTermDescription(
 					commerceOrder::getDeliveryCommerceTermEntryDescription);
 				setDeliveryTermExternalReferenceCode(
@@ -976,6 +988,9 @@ public class OrderDTOConverter implements DTOConverter<CommerceOrder, Order> {
 
 	@Reference
 	private Language _language;
+
+	@Reference
+	private Portal _portal;
 
 	@Reference
 	private UserLocalService _userLocalService;
