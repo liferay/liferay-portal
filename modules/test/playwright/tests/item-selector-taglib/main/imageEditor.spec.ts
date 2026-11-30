@@ -14,6 +14,7 @@ import {loginTest} from '../../../fixtures/loginTest';
 import {blogsPagesTest} from '../../blogs-web/main/fixtures/blogsPagesTest';
 
 const DOCUMENT_2 = path.join(__dirname, 'dependencies/Document_2.jpg');
+const DOCUMENT_3 = path.join(__dirname, 'dependencies/Document_3.webp');
 
 const test = mergeTests(
 	apiHelpersTest,
@@ -111,6 +112,59 @@ test('Rotating an image is discarded on cancel and kept on save', async ({
 		await apiHelpers.headlessDelivery.getDocument(document.id);
 
 	expect(await getImageSize(page, rotatedUrl)).toEqual({
+		height: 195,
+		width: 313,
+	});
+});
+
+test('Rotating a WebP image keeps the WebP format on save', async ({
+	apiHelpers,
+	documentLibraryPage,
+	page,
+	site,
+}) => {
+	const document = await apiHelpers.headlessDelivery.postDocument(
+		site.id,
+		createReadStream(DOCUMENT_3),
+		{
+			documentFolderId: 0,
+			fileName: 'Document_3.webp',
+			title: 'Document_3.webp',
+		}
+	);
+
+	await documentLibraryPage.goto(site.friendlyUrlPath);
+
+	await openImageEditor(page);
+
+	await page
+		.getByRole('dialog')
+		.getByRole('button', {name: 'Rotate'})
+		.click();
+
+	await page.getByRole('dialog').getByRole('button', {name: 'Save'}).click();
+
+	await expect(page.getByRole('dialog')).toBeHidden();
+
+	const {contentUrl, encodingFormat} =
+		await apiHelpers.headlessDelivery.getDocument(document.id);
+
+	expect(encodingFormat).toBe('image/webp');
+
+	expect(
+		await page.evaluate(async (url) => {
+			const response = await fetch(url);
+
+			const bytes = new Uint8Array(await response.arrayBuffer());
+
+			return String.fromCharCode(
+				...bytes.slice(0, 4),
+				...bytes.slice(8, 12)
+			);
+		}, contentUrl)
+	).toBe('RIFFWEBP');
+
+	expect(await getImageSize(page, contentUrl)).toEqual({
 		height: 195,
 		width: 313,
 	});
