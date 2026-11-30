@@ -59,6 +59,7 @@ export default function defaultFetch(resource, init = {}) {
 
 	const headers = new Headers({});
 	const config = {};
+	const initHeaders = new Headers(init.headers || {});
 
 	if (resourceURL.origin === window.location.origin) {
 		headers.set('x-csrf-token', Liferay.authToken);
@@ -76,7 +77,13 @@ export default function defaultFetch(resource, init = {}) {
 
 		const launchSetMode = Liferay.ThemeDisplay.getLaunchSetMode?.();
 
-		if (launchSetMode) {
+		if (
+			launchSetMode &&
+			!(
+				initHeaders.has('x-pjax') &&
+				(!init.method || init.method.toUpperCase() === 'GET')
+			)
+		) {
 			headers.set(
 				'x-liferay-launch-set-id',
 				Liferay.ThemeDisplay.getLaunchSetId()
@@ -85,7 +92,7 @@ export default function defaultFetch(resource, init = {}) {
 		}
 	}
 
-	new Headers(init.headers || {}).forEach((value, key) => {
+	initHeaders.forEach((value, key) => {
 		headers.set(key, value);
 	});
 

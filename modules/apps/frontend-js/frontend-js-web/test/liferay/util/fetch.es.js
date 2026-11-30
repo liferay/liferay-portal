@@ -236,6 +236,36 @@ describe('Liferay.Util.fetch', () => {
 		}
 	);
 
+	it.each([
+		['GET', false],
+		['get', false],
+		[undefined, false],
+		['POST', true],
+		['post', true],
+	])(
+		'adds the launch set headers to a single page application request with method %s: %s',
+		(method, expected) => {
+			window.Liferay.ThemeDisplay = {
+				getDoAsUserIdEncoded: () => '',
+				getLaunchSetId: () => '123',
+				getLaunchSetMode: () => 'edit',
+				getPathContext: () => '',
+			};
+
+			fetchWrapper(sameOriginUrl, {
+				headers: {'X-PJAX': 'true'},
+				method,
+			});
+
+			const [, init] = fetch.mock.calls[fetch.mock.calls.length - 1];
+
+			expect(init.headers.has('x-liferay-launch-set-id')).toBe(expected);
+			expect(init.headers.has('x-liferay-launch-set-mode')).toBe(
+				expected
+			);
+		}
+	);
+
 	it('does not add the launch set headers outside of a launch set', () => {
 		window.Liferay.ThemeDisplay = {
 			getDoAsUserIdEncoded: () => '',
