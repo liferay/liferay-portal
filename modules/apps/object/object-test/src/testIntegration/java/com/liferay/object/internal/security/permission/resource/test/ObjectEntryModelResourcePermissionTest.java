@@ -131,10 +131,12 @@ public class ObjectEntryModelResourcePermissionTest {
 	@Test
 	public void testContainsWithScopePermission() throws Exception {
 		_depotRole = RoleTestUtil.addRole(RoleConstants.TYPE_DEPOT);
+
 		_role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 		_user = UserTestUtil.addUser();
 
 		_roleLocalService.addUserRole(_user.getUserId(), _role.getRoleId());
+
 		_userGroupRoleLocalService.addUserGroupRoles(
 			_user.getUserId(), _depotEntry.getGroupId(),
 			new long[] {_depotRole.getRoleId()});
