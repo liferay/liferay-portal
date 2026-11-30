@@ -209,9 +209,6 @@ public class ModelSearchConfiguratorServiceTrackerCustomizer
 		_queryConfigContributors.close();
 		_searchContextContributorMap.close();
 		_searchContextContributors.close();
-		_serviceRegistrationHolders.forEach(
-			(key, serviceRegistrationHolder) ->
-				serviceRegistrationHolder.close());
 		_serviceTracker.close();
 	}
 
