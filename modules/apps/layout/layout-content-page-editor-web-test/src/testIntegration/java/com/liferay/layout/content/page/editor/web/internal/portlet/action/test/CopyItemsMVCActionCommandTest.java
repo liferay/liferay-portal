@@ -64,6 +64,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ScopeUtil;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -147,6 +148,78 @@ public class CopyItemsMVCActionCommandTest {
 	@After
 	public void tearDown() {
 		ServiceContextThreadLocal.popServiceContext();
+	}
+
+	@Test
+	@TestInfo("LPD-117585")
+	public void testCopyContainerWithFormAndLooseInput() throws Exception {
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				Collections.singletonList(
+					ObjectFieldUtil.createObjectField(
+						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
+						ObjectFieldConstants.DB_TYPE_STRING, "First Name",
+						"firstName")),
+				false);
+
+		String classNameId = String.valueOf(
+			_portal.getClassNameId(objectDefinition.getClassName()));
+
+		JSONObject outerFormJSONObject = ContentLayoutTestUtil.addFormToLayout(
+			false, classNameId, "0", _layout, _layoutStructureProvider,
+			_segmentsExperienceId);
+
+		String outerFormItemId = outerFormJSONObject.getString("addedItemId");
+
+		LayoutStructure layoutStructure =
+			_layoutStructureProvider.getLayoutStructure(
+				_layout.getPlid(), _segmentsExperienceId);
+
+		LayoutStructureItem containerStyledLayoutStructureItem =
+			layoutStructure.addContainerStyledLayoutStructureItem(
+				outerFormItemId, 0);
+
+		FormStyledLayoutStructureItem innerFormStyledLayoutStructureItem =
+			(FormStyledLayoutStructureItem)
+				layoutStructure.addFormStyledLayoutStructureItem(
+					containerStyledLayoutStructureItem.getItemId(), 0);
+
+		innerFormStyledLayoutStructureItem.setClassNameId(
+			_portal.getClassNameId(objectDefinition.getClassName()));
+
+		FragmentEntry fragmentEntry = _addInputFragmentEntry();
+
+		FragmentEntryLink innerFragmentEntryLink = _addInputFragmentEntryLink(
+			fragmentEntry);
+
+		layoutStructure.addFragmentStyledLayoutStructureItem(
+			innerFragmentEntryLink.getFragmentEntryLinkId(),
+			innerFormStyledLayoutStructureItem.getItemId(), 0);
+
+		FragmentEntryLink looseFragmentEntryLink = _addInputFragmentEntryLink(
+			fragmentEntry);
+
+		layoutStructure.addFragmentStyledLayoutStructureItem(
+			looseFragmentEntryLink.getFragmentEntryLinkId(),
+			containerStyledLayoutStructureItem.getItemId(), 1);
+
+		_layoutPageTemplateStructureLocalService.
+			updateLayoutPageTemplateStructureData(
+				TestPropsValues.getUserId(), _group.getGroupId(),
+				_layout.getPlid(), _segmentsExperienceId,
+				layoutStructure.toString());
+
+		JSONObject rowJSONObject = ContentLayoutTestUtil.addItemToLayout(
+			"{}", LayoutDataItemTypeConstants.TYPE_ROW, _layout,
+			_layoutStructureProvider, _segmentsExperienceId);
+
+		_testErrorMessage(
+			_language.get(
+				_portal.getSiteDefaultLocale(_group),
+				"this-form-component-can-only-be-placed-inside-a-mapped-form-" +
+					"container"),
+			new String[] {containerStyledLayoutStructureItem.getItemId()},
+			rowJSONObject.getString("addedItemId"));
 	}
 
 	@Test
@@ -584,6 +657,40 @@ public class CopyItemsMVCActionCommandTest {
 				GetterUtil.getLong(
 					fragmentEntryLinkJSONObject.getString(
 						"fragmentEntryLinkId")));
+	}
+
+	private FragmentEntry _addInputFragmentEntry() throws Exception {
+		FragmentCollection fragmentCollection =
+			_fragmentCollectionLocalService.addFragmentCollection(
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
+				StringUtil.randomString(), StringPool.BLANK, _serviceContext);
+
+		return _fragmentEntryLocalService.addFragmentEntry(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			fragmentCollection.getFragmentCollectionId(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			StringPool.BLANK, RandomTestUtil.randomString(), StringPool.BLANK,
+			false, StringPool.BLANK, null, 0, false, false,
+			FragmentConstants.TYPE_INPUT,
+			JSONUtil.toString(
+				JSONUtil.put("fieldTypes", SetUtil.fromArray("text"))),
+			WorkflowConstants.STATUS_APPROVED, _serviceContext);
+	}
+
+	private FragmentEntryLink _addInputFragmentEntryLink(
+			FragmentEntry fragmentEntry)
+		throws Exception {
+
+		return _fragmentEntryLinkLocalService.addFragmentEntryLink(
+			null, TestPropsValues.getUserId(), _group.getGroupId(), null,
+			fragmentEntry.getExternalReferenceCode(),
+			ScopeUtil.getItemScopeExternalReferenceCode(
+				fragmentEntry.getGroupId(), _group.getGroupId()),
+			_segmentsExperienceId, _layout.getPlid(), fragmentEntry.getCss(),
+			fragmentEntry.getHtml(), fragmentEntry.getJs(),
+			fragmentEntry.getConfiguration(), StringPool.BLANK,
+			StringPool.BLANK, 0, null, fragmentEntry.getType(),
+			_serviceContext);
 	}
 
 	private String _addRowStyledLayoutStructureItem() throws Exception {
