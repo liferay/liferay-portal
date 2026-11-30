@@ -7,9 +7,18 @@ package com.liferay.adaptive.media.image.internal.validator;
 
 import com.liferay.adaptive.media.AMAttribute;
 import com.liferay.adaptive.media.AdaptiveMedia;
+import com.liferay.adaptive.media.image.internal.scaler.AMDefaultImageScaler;
+import com.liferay.adaptive.media.image.mime.type.AMImageMimeTypeProvider;
+import com.liferay.adaptive.media.image.scaler.AMImageScaler;
+import com.liferay.adaptive.media.image.scaler.AMImageScalerRegistry;
 import com.liferay.adaptive.media.image.service.AMImageEntryLocalService;
+import com.liferay.document.library.configuration.DLFileEntryConfigurationProvider;
+import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.portal.kernel.repository.model.FileVersion;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import org.junit.Assert;
@@ -111,6 +120,75 @@ public class AMImageValidatorImplTest {
 				_adaptiveMedia, Mockito.mock(FileVersion.class)));
 
 		_verifyAMImageEntryLocalServiceMock();
+	}
+
+	@Test
+	public void testIsValid() {
+		AMImageMimeTypeProvider amImageMimeTypeProvider = Mockito.mock(
+			AMImageMimeTypeProvider.class);
+
+		Mockito.when(
+			amImageMimeTypeProvider.isMimeTypeSupported(Mockito.anyString())
+		).thenReturn(
+			true
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			_amImageValidatorImpl, "_amImageMimeTypeProvider",
+			amImageMimeTypeProvider);
+
+		ReflectionTestUtil.setFieldValue(
+			_amImageValidatorImpl, "_ddmStructureLocalService",
+			Mockito.mock(DDMStructureLocalService.class));
+
+		DLFileEntryConfigurationProvider dlFileEntryConfigurationProvider =
+			Mockito.mock(DLFileEntryConfigurationProvider.class);
+
+		Mockito.when(
+			dlFileEntryConfigurationProvider.
+				getGroupPreviewableProcessorMaxSize(Mockito.anyLong())
+		).thenReturn(
+			-1L
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			_amImageValidatorImpl, "_dlFileEntryConfigurationProvider",
+			dlFileEntryConfigurationProvider);
+
+		ReflectionTestUtil.setFieldValue(
+			_amImageValidatorImpl, "_portal", Mockito.mock(Portal.class));
+
+		_testIsValid(Mockito.mock(AMImageScaler.class), true, "image/webp");
+		_testIsValid(new AMDefaultImageScaler(), false, "image/webp");
+		_testIsValid(new AMDefaultImageScaler(), true, ContentTypes.IMAGE_JPEG);
+	}
+
+	private void _testIsValid(
+		AMImageScaler amImageScaler, boolean expected, String mimeType) {
+
+		AMImageScalerRegistry amImageScalerRegistry = Mockito.mock(
+			AMImageScalerRegistry.class);
+
+		Mockito.when(
+			amImageScalerRegistry.getAMImageScaler(mimeType)
+		).thenReturn(
+			amImageScaler
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			_amImageValidatorImpl, "_amImageScalerRegistry",
+			amImageScalerRegistry);
+
+		FileVersion fileVersion = Mockito.mock(FileVersion.class);
+
+		Mockito.when(
+			fileVersion.getMimeType()
+		).thenReturn(
+			mimeType
+		);
+
+		Assert.assertEquals(
+			expected, _amImageValidatorImpl.isValid(fileVersion));
 	}
 
 	private void _verifyAMImageEntryLocalServiceMock() {
