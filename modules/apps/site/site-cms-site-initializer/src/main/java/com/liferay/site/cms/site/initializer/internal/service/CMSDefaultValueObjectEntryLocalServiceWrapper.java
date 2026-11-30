@@ -10,21 +10,13 @@ import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
-import com.liferay.list.type.model.ListTypeDefinition;
-import com.liferay.list.type.model.ListTypeEntry;
-import com.liferay.list.type.service.ListTypeDefinitionLocalService;
-import com.liferay.list.type.service.ListTypeEntryLocalService;
 import com.liferay.object.constants.ObjectDefinitionConstants;
 import com.liferay.object.constants.ObjectFieldConstants;
-import com.liferay.object.constants.ObjectFieldSettingConstants;
 import com.liferay.object.exception.ObjectEntryValuesException;
-import com.liferay.object.field.setting.util.ObjectFieldSettingUtil;
-import com.liferay.object.field.util.ObjectFieldUtil;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.model.ObjectField;
-import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionTableUtil;
 import com.liferay.object.rest.filter.factory.FilterFactory;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryLocalServiceWrapper;
@@ -46,20 +38,13 @@ import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceWrapper;
-import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.DateUtil;
-import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.site.cms.site.initializer.util.CMSDefaultValueUtil;
 
 import java.io.Serializable;
 
-import java.math.BigDecimal;
-
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -140,178 +125,6 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapper
 			userId, objectEntryId, objectEntryFolderId, values, serviceContext);
 	}
 
-	private String _getListTypeDefinitionExternalReferenceCode(
-		ObjectField objectField) {
-
-		if (objectField.getListTypeDefinitionId() == 0) {
-			return null;
-		}
-
-		ListTypeDefinition listTypeDefinition =
-			_listTypeDefinitionLocalService.fetchListTypeDefinition(
-				objectField.getListTypeDefinitionId());
-
-		if (listTypeDefinition == null) {
-			return null;
-		}
-
-		return listTypeDefinition.getExternalReferenceCode();
-	}
-
-	private Serializable _getValue(ObjectField objectField, Object value) {
-		if (Objects.equals(
-				objectField.getBusinessType(),
-				ObjectFieldConstants.BUSINESS_TYPE_PICKLIST)) {
-
-			String key = String.valueOf(value);
-
-			if (value instanceof JSONObject) {
-				JSONObject jsonObject = (JSONObject)value;
-
-				key = jsonObject.getString("key");
-			}
-
-			if (Validator.isNull(key)) {
-				return null;
-			}
-
-			ListTypeEntry listTypeEntry =
-				_listTypeEntryLocalService.fetchListTypeEntry(
-					objectField.getListTypeDefinitionId(), key);
-
-			if (listTypeEntry == null) {
-				return null;
-			}
-
-			return key;
-		}
-
-		if (value instanceof JSONArray || value instanceof JSONObject ||
-			!(value instanceof Serializable) || !_isValid(objectField, value)) {
-
-			return null;
-		}
-
-		return (Serializable)value;
-	}
-
-	private boolean _isValid(ObjectField objectField, Object value) {
-		if (!_isValid(objectField.getBusinessType(), value)) {
-			return false;
-		}
-
-		if (!Objects.equals(
-				objectField.getBusinessType(),
-				ObjectFieldConstants.BUSINESS_TYPE_LONG_TEXT) &&
-			!Objects.equals(
-				objectField.getBusinessType(),
-				ObjectFieldConstants.BUSINESS_TYPE_TEXT)) {
-
-			return true;
-		}
-
-		String valueString = (String)value;
-
-		if (valueString.length() <= GetterUtil.getInteger(
-				ObjectFieldSettingUtil.getValue(
-					ObjectFieldSettingConstants.NAME_MAX_LENGTH, objectField),
-				DynamicObjectDefinitionTableUtil.getMaxLength(
-					objectField.getBusinessType()))) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private boolean _isValid(String businessType, Object value) {
-		if (Objects.equals(
-				businessType, ObjectFieldConstants.BUSINESS_TYPE_BOOLEAN)) {
-
-			return value instanceof Boolean;
-		}
-
-		if (Objects.equals(
-				businessType, ObjectFieldConstants.BUSINESS_TYPE_PICKLIST)) {
-
-			if (value instanceof JSONObject) {
-				JSONObject jsonObject = (JSONObject)value;
-
-				return Validator.isNotNull(jsonObject.getString("key"));
-			}
-
-			if ((value instanceof String) &&
-				Validator.isNotNull((String)value)) {
-
-				return true;
-			}
-
-			return false;
-		}
-
-		if (Objects.equals(
-				businessType, ObjectFieldConstants.BUSINESS_TYPE_LONG_TEXT) ||
-			Objects.equals(
-				businessType, ObjectFieldConstants.BUSINESS_TYPE_RICH_TEXT) ||
-			Objects.equals(
-				businessType, ObjectFieldConstants.BUSINESS_TYPE_TEXT)) {
-
-			return value instanceof String;
-		}
-
-		if (value instanceof Boolean || value instanceof JSONArray ||
-			value instanceof JSONObject) {
-
-			return false;
-		}
-
-		try {
-			String valueString = String.valueOf(value);
-
-			if (Objects.equals(
-					businessType, ObjectFieldConstants.BUSINESS_TYPE_DATE) ||
-				Objects.equals(
-					businessType,
-					ObjectFieldConstants.BUSINESS_TYPE_DATE_TIME)) {
-
-				DateUtil.parseDate(
-					ObjectFieldUtil.getDateTimePattern(valueString),
-					valueString, LocaleUtil.getSiteDefault());
-			}
-			else if (Objects.equals(
-						businessType,
-						ObjectFieldConstants.BUSINESS_TYPE_DECIMAL) ||
-					 Objects.equals(
-						 businessType,
-						 ObjectFieldConstants.
-							 BUSINESS_TYPE_PRECISION_DECIMAL)) {
-
-				new BigDecimal(valueString);
-			}
-			else if (Objects.equals(
-						businessType,
-						ObjectFieldConstants.BUSINESS_TYPE_INTEGER)) {
-
-				Integer.parseInt(valueString);
-			}
-			else if (Objects.equals(
-						businessType,
-						ObjectFieldConstants.BUSINESS_TYPE_LONG_INTEGER)) {
-
-				Long.parseLong(valueString);
-			}
-
-			return true;
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-
-			return false;
-		}
-	}
-
 	private void _putDefaultValues(
 			String defaultLanguageId, long groupId, long objectDefinitionId,
 			long objectEntryFolderId, Map<String, Serializable> values)
@@ -343,82 +156,24 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapper
 		for (ObjectField objectField :
 				_objectFieldLocalService.getObjectFields(objectDefinitionId)) {
 
-			if (objectField.isMetadata() ||
-				!ArrayUtil.contains(
-					_BUSINESS_TYPES, objectField.getBusinessType()) ||
-				(values.get(objectField.getName()) != null) ||
+			if ((values.get(objectField.getName()) != null) ||
 				(objectField.isLocalized() &&
 				 (values.get(objectField.getI18nObjectFieldName()) != null))) {
 
 				continue;
 			}
 
-			JSONObject jsonObject = defaultValues.get(
-				CMSDefaultValueUtil.getObjectFieldKey(
-					_getListTypeDefinitionExternalReferenceCode(objectField),
-					objectField.getName(), objectField.getBusinessType()));
+			JSONObject jsonObject = CMSDefaultValueUtil.getDefaultValue(
+				defaultValues, objectField);
 
 			if (jsonObject == null) {
 				continue;
 			}
 
-			_putValue(
+			CMSDefaultValueUtil.putValue(
 				defaultLanguageId, groupId, objectField,
 				jsonObject.get("value"), values);
 		}
-	}
-
-	private void _putValue(
-		String defaultLanguageId, long groupId, ObjectField objectField,
-		Object value, Map<String, Serializable> values) {
-
-		if (!objectField.isLocalized() || !(value instanceof JSONObject)) {
-			Serializable serializable = _getValue(objectField, value);
-
-			if (serializable != null) {
-				values.put(objectField.getName(), serializable);
-			}
-
-			return;
-		}
-
-		JSONObject jsonObject = (JSONObject)value;
-
-		Map<String, Serializable> localizedValues = new HashMap<>();
-
-		for (String languageId : jsonObject.keySet()) {
-			if (!_language.isAvailableLocale(groupId, languageId)) {
-				continue;
-			}
-
-			Serializable serializable = _getValue(
-				objectField, jsonObject.get(languageId));
-
-			if (serializable == null) {
-				continue;
-			}
-
-			localizedValues.put(languageId, serializable);
-		}
-
-		if (localizedValues.isEmpty()) {
-			return;
-		}
-
-		if (Validator.isNull(defaultLanguageId)) {
-			defaultLanguageId = LocaleUtil.toLanguageId(
-				LocaleUtil.getSiteDefault());
-		}
-
-		Serializable defaultValue = localizedValues.get(defaultLanguageId);
-
-		if (defaultValue != null) {
-			values.put(objectField.getName(), defaultValue);
-		}
-
-		values.put(
-			objectField.getI18nObjectFieldName(),
-			(Serializable)localizedValues);
 	}
 
 	private void _validateDefaultValues(
@@ -471,7 +226,7 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapper
 					"defaultValues");
 			}
 
-			if (!ArrayUtil.contains(_BUSINESS_TYPES, type) ||
+			if (!CMSDefaultValueUtil.isSupportedBusinessType(type) ||
 				jsonObject.isNull("value")) {
 
 				continue;
@@ -550,7 +305,7 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapper
 			}
 		}
 
-		if (!_isValid(type, value)) {
+		if (!CMSDefaultValueUtil.isValid(type, value)) {
 			throw new ObjectEntryValuesException.InvalidValue(
 				StringBundler.concat(
 					"Default value \"", name, "\" is not a valid ", type,
@@ -644,20 +399,6 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapper
 		_validateDefaultValues(groupId, values);
 	}
 
-	private static final String[] _BUSINESS_TYPES = {
-		ObjectFieldConstants.BUSINESS_TYPE_BOOLEAN,
-		ObjectFieldConstants.BUSINESS_TYPE_DATE,
-		ObjectFieldConstants.BUSINESS_TYPE_DATE_TIME,
-		ObjectFieldConstants.BUSINESS_TYPE_DECIMAL,
-		ObjectFieldConstants.BUSINESS_TYPE_INTEGER,
-		ObjectFieldConstants.BUSINESS_TYPE_LONG_INTEGER,
-		ObjectFieldConstants.BUSINESS_TYPE_LONG_TEXT,
-		ObjectFieldConstants.BUSINESS_TYPE_PICKLIST,
-		ObjectFieldConstants.BUSINESS_TYPE_PRECISION_DECIMAL,
-		ObjectFieldConstants.BUSINESS_TYPE_RICH_TEXT,
-		ObjectFieldConstants.BUSINESS_TYPE_TEXT
-	};
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		CMSDefaultValueObjectEntryLocalServiceWrapper.class);
 
@@ -677,12 +418,6 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapper
 
 	@Reference
 	private Language _language;
-
-	@Reference
-	private ListTypeDefinitionLocalService _listTypeDefinitionLocalService;
-
-	@Reference
-	private ListTypeEntryLocalService _listTypeEntryLocalService;
 
 	@Reference
 	private ObjectEntryFolderLocalService _objectEntryFolderLocalService;
