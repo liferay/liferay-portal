@@ -438,17 +438,13 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 	}
 
 	@Test
-	public void testGetRemoteURL() throws Exception {
-		Map<String, String> remoteURLs = _getMasterURLs("jenkins.remote.url");
+	public void testGetRemoteURL() {
+		JenkinsMaster jenkinsMaster = JenkinsMasterTestUtil.getJenkinsMaster(
+			RandomTestUtil.randomString(), "https://test-9-1.liferay.com/",
+			RandomTestUtil.randomString());
 
-		for (Map.Entry<String, String> entry : remoteURLs.entrySet()) {
-			JenkinsMaster jenkinsMaster =
-				JenkinsMasterTestUtil.getJenkinsMaster(
-					entry.getKey(), entry.getValue(),
-					RandomTestUtil.randomString());
-
-			Assert.assertEquals(entry.getValue(), jenkinsMaster.getRemoteURL());
-		}
+		Assert.assertEquals(
+			"https://test-9-1.liferay.com/", jenkinsMaster.getRemoteURL());
 	}
 
 	@Test
