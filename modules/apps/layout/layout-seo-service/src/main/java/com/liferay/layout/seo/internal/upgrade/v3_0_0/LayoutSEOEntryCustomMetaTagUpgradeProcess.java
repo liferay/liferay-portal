@@ -10,9 +10,11 @@ import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.model.CTEntry;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.change.tracking.service.CTEntryLocalService;
+import com.liferay.dynamic.data.mapping.model.DDMField;
+import com.liferay.dynamic.data.mapping.model.DDMFieldAttribute;
+import com.liferay.dynamic.data.mapping.model.DDMStorageLink;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.Value;
-import com.liferay.dynamic.data.mapping.service.DDMStorageLinkLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
@@ -61,7 +63,6 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 		CTCollectionLocalService ctCollectionLocalService,
 		CTEntryLocalService ctEntryLocalService,
 		DDMStorageEngineManager ddmStorageEngineManager,
-		DDMStorageLinkLocalService ddmStorageLinkLocalService,
 		DDMStructureLocalService ddmStructureLocalService,
 		GroupLocalService groupLocalService) {
 
@@ -70,7 +71,6 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 		_ctCollectionLocalService = ctCollectionLocalService;
 		_ctEntryLocalService = ctEntryLocalService;
 		_ddmStorageEngineManager = ddmStorageEngineManager;
-		_ddmStorageLinkLocalService = ddmStorageLinkLocalService;
 		_ddmStructureLocalService = ddmStructureLocalService;
 		_groupLocalService = groupLocalService;
 	}
@@ -324,6 +324,22 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 		return layoutSEOEntryCustomMetaTagIds;
 	}
 
+	private void _deleteDDMModels(
+			Class<?> clazz, String primaryKeyColumnName, String whereSQL)
+		throws Exception {
+
+		runSQL(
+			StringBundler.concat(
+				"delete from CTEntry where modelClassNameId = ",
+				_classNameLocalService.getClassNameId(clazz),
+				" and modelClassPK in (select ", primaryKeyColumnName, " from ",
+				clazz.getSimpleName(), " where ", whereSQL, ")"));
+
+		runSQL(
+			StringBundler.concat(
+				"delete from ", clazz.getSimpleName(), " where ", whereSQL));
+	}
+
 	private void _deleteDDMStorages(Map<Long, Set<Long>> ddmStorageIdsMap)
 		throws Exception {
 
@@ -356,8 +372,24 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 					return;
 				}
 
-				_ddmStorageLinkLocalService.deleteStructureStorageLinks(
-					ddmStructure.getStructureId());
+				String ddmStructureVersionIdsSQL =
+					"select structureVersionId from DDMStructureVersion " +
+						"where structureId = " + ddmStructure.getStructureId();
+
+				_deleteDDMModels(
+					DDMFieldAttribute.class, "fieldAttributeId",
+					StringBundler.concat(
+						"storageId in (select storageId from DDMField where ",
+						"structureVersionId in (", ddmStructureVersionIdsSQL,
+						"))"));
+				_deleteDDMModels(
+					DDMField.class, "fieldId",
+					"structureVersionId in (" + ddmStructureVersionIdsSQL +
+						")");
+
+				_deleteDDMModels(
+					DDMStorageLink.class, "storageLinkId",
+					"structureId = " + ddmStructure.getStructureId());
 
 				_ddmStructureLocalService.deleteStructure(ddmStructure);
 			});
@@ -547,7 +579,6 @@ public class LayoutSEOEntryCustomMetaTagUpgradeProcess extends UpgradeProcess {
 	private final CTCollectionLocalService _ctCollectionLocalService;
 	private final CTEntryLocalService _ctEntryLocalService;
 	private final DDMStorageEngineManager _ddmStorageEngineManager;
-	private final DDMStorageLinkLocalService _ddmStorageLinkLocalService;
 	private final DDMStructureLocalService _ddmStructureLocalService;
 	private final GroupLocalService _groupLocalService;
 

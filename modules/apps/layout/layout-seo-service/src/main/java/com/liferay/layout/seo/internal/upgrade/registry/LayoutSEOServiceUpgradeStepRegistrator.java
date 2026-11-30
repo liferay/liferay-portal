@@ -7,7 +7,6 @@ package com.liferay.layout.seo.internal.upgrade.registry;
 
 import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.change.tracking.service.CTEntryLocalService;
-import com.liferay.dynamic.data.mapping.service.DDMStorageLinkLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.storage.DDMStorageEngineManager;
 import com.liferay.layout.seo.internal.upgrade.v2_1_0.SchemaUpgradeProcess;
@@ -61,8 +60,8 @@ public class LayoutSEOServiceUpgradeStepRegistrator
 			new LayoutSEOEntryCustomMetaTagUpgradeProcess(
 				_classNameLocalService, _companyLocalService,
 				_ctCollectionLocalService, _ctEntryLocalService,
-				_ddmStorageEngineManager, _ddmStorageLinkLocalService,
-				_ddmStructureLocalService, _groupLocalService));
+				_ddmStorageEngineManager, _ddmStructureLocalService,
+				_groupLocalService));
 
 		registry.register("3.0.0", "4.0.0", new LayoutSEOEntryUpgradeProcess());
 	}
@@ -84,9 +83,6 @@ public class LayoutSEOServiceUpgradeStepRegistrator
 
 	@Reference
 	private DDMStorageEngineManager _ddmStorageEngineManager;
-
-	@Reference
-	private DDMStorageLinkLocalService _ddmStorageLinkLocalService;
 
 	@Reference
 	private DDMStructureLocalService _ddmStructureLocalService;
