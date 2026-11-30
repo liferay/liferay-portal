@@ -5,12 +5,12 @@
 
 package com.liferay.segments.internal.provider;
 
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceTrackerListTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.segments.context.Context;
@@ -21,7 +21,6 @@ import com.liferay.segments.provider.SegmentsEntryProviderRegistry;
 import com.liferay.segments.service.SegmentsEntryLocalService;
 
 import java.util.Arrays;
-import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -46,10 +45,6 @@ public class SegmentsEntryProviderRegistryTest {
 		ReflectionTestUtil.setFieldValue(
 			_segmentsEntryProviderRegistry, "_segmentsEntryLocalService",
 			_segmentsEntryLocalService);
-
-		ReflectionTestUtil.setFieldValue(
-			_segmentsEntryProviderRegistry, "_serviceTrackerList",
-			_serviceTrackerList);
 
 		ReflectionTestUtil.setFieldValue(
 			_segmentsEntryProviderRegistry, "_serviceTrackerMap",
@@ -175,14 +170,10 @@ public class SegmentsEntryProviderRegistryTest {
 		SegmentsEntryProvider segmentsEntryProvider2 =
 			_createSegmentsEntryProvider(segmentsEntryIds2);
 
-		List<SegmentsEntryProvider> segmentsEntryProviders = Arrays.asList(
-			segmentsEntryProvider1, segmentsEntryProvider2);
-
-		Mockito.doReturn(
-			segmentsEntryProviders.iterator()
-		).when(
-			_serviceTrackerList
-		).iterator();
+		ReflectionTestUtil.setFieldValue(
+			_segmentsEntryProviderRegistry, "_serviceTrackerList",
+			ServiceTrackerListTestUtil.create(
+				Arrays.asList(segmentsEntryProvider1, segmentsEntryProvider2)));
 
 		long[] actualSegmentsEntryIds =
 			_segmentsEntryProviderRegistry.getSegmentsEntryIds(
@@ -278,8 +269,6 @@ public class SegmentsEntryProviderRegistryTest {
 		Mockito.mock(SegmentsEntryLocalService.class);
 	private final SegmentsEntryProviderRegistry _segmentsEntryProviderRegistry =
 		new SegmentsEntryProviderRegistryImpl();
-	private final ServiceTrackerList<SegmentsEntryProvider>
-		_serviceTrackerList = Mockito.mock(ServiceTrackerList.class);
 	private final ServiceTrackerMap<String, SegmentsEntryProvider>
 		_serviceTrackerMap = Mockito.mock(ServiceTrackerMap.class);
 
