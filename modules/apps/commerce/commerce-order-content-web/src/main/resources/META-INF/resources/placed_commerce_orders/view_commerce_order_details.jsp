@@ -114,7 +114,7 @@ if (commerceOrder != null) {
 			<div class="col-md-3">
 				<dl class="commerce-list">
 					<dt><liferay-ui:message key="order-type" /></dt>
-					<dd><%= commerceOrderContentDisplayContext.getCommerceOrderTypeName(languageId) %></dd>
+					<dd><%= HtmlUtil.escape(commerceOrderContentDisplayContext.getCommerceOrderTypeName(languageId)) %></dd>
 				</dl>
 			</div>
 

@@ -52,7 +52,7 @@ List<String> errorMessages = (List<String>)request.getAttribute(CommerceWebKeys.
 <c:if test="<%= (errorMessages != null) && !errorMessages.isEmpty() %>">
 	<aui:script>
 		Liferay.Util.openModal({
-			bodyHTML: '<%= errorMessages.get(0) %>',
+			bodyHTML: '<%= HtmlUtil.escapeJS(HtmlUtil.escape(errorMessages.get(0))) %>',
 			center: true,
 			containerProps: {
 				className: 'commerce-modal',
@@ -199,7 +199,7 @@ List<String> errorMessages = (List<String>)request.getAttribute(CommerceWebKeys.
 				<div class="col-md-3">
 					<dl class="commerce-list">
 						<dt><liferay-ui:message key="order-type" /></dt>
-						<dd><%= commerceOrderContentDisplayContext.getCommerceOrderTypeName(languageId) %></dd>
+						<dd><%= HtmlUtil.escape(commerceOrderContentDisplayContext.getCommerceOrderTypeName(languageId)) %></dd>
 					</dl>
 				</div>
 
