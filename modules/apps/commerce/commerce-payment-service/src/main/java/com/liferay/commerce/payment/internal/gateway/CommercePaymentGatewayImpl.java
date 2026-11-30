@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.payment.internal.gateway;
 
-import com.liferay.commerce.payment.audit.CommercePaymentEntryAuditType;
 import com.liferay.commerce.payment.configuration.CommercePaymentEntryAuditConfiguration;
 import com.liferay.commerce.payment.constants.CommercePaymentEntryAuditConstants;
 import com.liferay.commerce.payment.gateway.CommercePaymentGateway;
@@ -14,12 +13,11 @@ import com.liferay.commerce.payment.integration.CommercePaymentIntegration;
 import com.liferay.commerce.payment.model.CommercePaymentEntry;
 import com.liferay.commerce.payment.service.CommercePaymentEntryAuditLocalService;
 import com.liferay.commerce.payment.service.CommercePaymentEntryLocalService;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.dao.orm.ORMException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
@@ -30,7 +28,6 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
-import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -38,10 +35,7 @@ import jakarta.persistence.OptimisticLockException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import org.osgi.framework.BundleContext;
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -128,24 +122,13 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 					commercePaymentEntry.getCompanyId());
 
 		if (commercePaymentEntryAuditConfiguration.enabled()) {
-			CommercePaymentEntryAuditType commercePaymentEntryAuditType =
-				_serviceTrackerMap.getService(
-					CommercePaymentEntryAuditConstants.TYPE_AUTHORIZE_PAYMENT);
-
 			_commercePaymentEntryAuditLocalService.addCommercePaymentEntryAudit(
 				currentUser.getUserId(),
 				commercePaymentEntry.getCommercePaymentEntryId(),
 				commercePaymentEntry.getAmount(),
 				commercePaymentEntry.getCurrencyCode(),
-				commercePaymentEntryAuditType.getType(),
-				commercePaymentEntryAuditType.getLog(
-					HashMapBuilder.<String, Object>put(
-						CommercePaymentEntryAuditConstants.FIELD_CLASS_NAME_ID,
-						commercePaymentEntry.getClassNameId()
-					).put(
-						CommercePaymentEntryAuditConstants.FIELD_CLASS_PK,
-						String.valueOf(commercePaymentEntry.getClassPK())
-					).build()),
+				CommercePaymentEntryAuditConstants.TYPE_AUTHORIZE_PAYMENT,
+				_getLog(commercePaymentEntry),
 				_createServiceContext(currentUser));
 		}
 
@@ -203,24 +186,13 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 					commercePaymentEntry.getCompanyId());
 
 		if (commercePaymentEntryAuditConfiguration.enabled()) {
-			CommercePaymentEntryAuditType commercePaymentEntryAuditType =
-				_serviceTrackerMap.getService(
-					CommercePaymentEntryAuditConstants.TYPE_CANCEL_PAYMENT);
-
 			_commercePaymentEntryAuditLocalService.addCommercePaymentEntryAudit(
 				currentUser.getUserId(),
 				commercePaymentEntry.getCommercePaymentEntryId(),
 				commercePaymentEntry.getAmount(),
 				commercePaymentEntry.getCurrencyCode(),
-				commercePaymentEntryAuditType.getType(),
-				commercePaymentEntryAuditType.getLog(
-					HashMapBuilder.<String, Object>put(
-						CommercePaymentEntryAuditConstants.FIELD_CLASS_NAME_ID,
-						commercePaymentEntry.getClassNameId()
-					).put(
-						CommercePaymentEntryAuditConstants.FIELD_CLASS_PK,
-						String.valueOf(commercePaymentEntry.getClassPK())
-					).build()),
+				CommercePaymentEntryAuditConstants.TYPE_CANCEL_PAYMENT,
+				_getLog(commercePaymentEntry),
 				_createServiceContext(currentUser));
 		}
 
@@ -310,24 +282,13 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 					commercePaymentEntry.getCompanyId());
 
 		if (commercePaymentEntryAuditConfiguration.enabled()) {
-			CommercePaymentEntryAuditType commercePaymentEntryAuditType =
-				_serviceTrackerMap.getService(
-					CommercePaymentEntryAuditConstants.TYPE_CAPTURE_PAYMENT);
-
 			_commercePaymentEntryAuditLocalService.addCommercePaymentEntryAudit(
 				currentUser.getUserId(),
 				commercePaymentEntry.getCommercePaymentEntryId(),
 				commercePaymentEntry.getAmount(),
 				commercePaymentEntry.getCurrencyCode(),
-				commercePaymentEntryAuditType.getType(),
-				commercePaymentEntryAuditType.getLog(
-					HashMapBuilder.<String, Object>put(
-						CommercePaymentEntryAuditConstants.FIELD_CLASS_NAME_ID,
-						commercePaymentEntry.getClassNameId()
-					).put(
-						CommercePaymentEntryAuditConstants.FIELD_CLASS_PK,
-						String.valueOf(commercePaymentEntry.getClassPK())
-					).build()),
+				CommercePaymentEntryAuditConstants.TYPE_CAPTURE_PAYMENT,
+				_getLog(commercePaymentEntry),
 				_createServiceContext(currentUser));
 		}
 
@@ -385,24 +346,13 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 					commercePaymentEntry.getCompanyId());
 
 		if (commercePaymentEntryAuditConfiguration.enabled()) {
-			CommercePaymentEntryAuditType commercePaymentEntryAuditType =
-				_serviceTrackerMap.getService(
-					CommercePaymentEntryAuditConstants.TYPE_REFUND_PAYMENT);
-
 			_commercePaymentEntryAuditLocalService.addCommercePaymentEntryAudit(
 				currentUser.getUserId(),
 				commercePaymentEntry.getCommercePaymentEntryId(),
 				commercePaymentEntry.getAmount(),
 				commercePaymentEntry.getCurrencyCode(),
-				commercePaymentEntryAuditType.getType(),
-				commercePaymentEntryAuditType.getLog(
-					HashMapBuilder.<String, Object>put(
-						CommercePaymentEntryAuditConstants.FIELD_CLASS_NAME_ID,
-						commercePaymentEntry.getClassNameId()
-					).put(
-						CommercePaymentEntryAuditConstants.FIELD_CLASS_PK,
-						String.valueOf(commercePaymentEntry.getClassPK())
-					).build()),
+				CommercePaymentEntryAuditConstants.TYPE_REFUND_PAYMENT,
+				_getLog(commercePaymentEntry),
 				_createServiceContext(currentUser));
 		}
 
@@ -424,18 +374,6 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 			httpServletRequest, commercePaymentEntry);
 	}
 
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, CommercePaymentEntryAuditType.class,
-			"commerce.payment.entry.audit.type.key");
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerMap.close();
-	}
-
 	private ServiceContext _createServiceContext(User user) {
 		return new ServiceContext() {
 			{
@@ -451,6 +389,16 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 
 		return _configurationProvider.getCompanyConfiguration(
 			CommercePaymentEntryAuditConfiguration.class, companyId);
+	}
+
+	private String _getLog(CommercePaymentEntry commercePaymentEntry) {
+		return JSONUtil.put(
+			CommercePaymentEntryAuditConstants.FIELD_CLASS_NAME_ID,
+			commercePaymentEntry.getClassNameId()
+		).put(
+			CommercePaymentEntryAuditConstants.FIELD_CLASS_PK,
+			String.valueOf(commercePaymentEntry.getClassPK())
+		).toString();
 	}
 
 	private User _getUser(
@@ -511,9 +459,6 @@ public class CommercePaymentGatewayImpl implements CommercePaymentGateway {
 
 	@Reference
 	private Portal _portal;
-
-	private ServiceTrackerMap<String, CommercePaymentEntryAuditType>
-		_serviceTrackerMap;
 
 	@Reference
 	private UserLocalService _userLocalService;
