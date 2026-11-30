@@ -381,9 +381,12 @@ function _install_liferay_platform_base_operators_chart {
 
 	local chart_dir="${ROOT_CLOUD_DIR}/helm/platform-base-operators"
 
-	echo "Downloading the Argo CD and External Secrets charts."
+	if [[ ! -d ${chart_dir}/charts ]]
+	then
+		echo "Downloading the Argo CD and External Secrets charts."
 
-	helm dependency update "${chart_dir}"
+		helm dependency update "${chart_dir}"
+	fi
 
 	echo "Installing Argo CD and External Secrets."
 

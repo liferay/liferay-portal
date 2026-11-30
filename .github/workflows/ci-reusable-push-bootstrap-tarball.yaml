@@ -70,6 +70,12 @@ jobs:
                     }
 
                     main "${@}"
+            -   name: Install Helm
+                uses: azure/setup-helm@v4
+                with:
+                    version: 4.2.4
+            -   name: Download the Argo CD and ESO charts
+                run: helm dependency update cloud/helm/platform-base-operators
             -   env:
                     CONTAINER_IMAGE_REGISTRY_NONPRODUCTION: ${{vars.CONTAINER_IMAGE_REGISTRY_NONPRODUCTION}}
                     HELM_CHART_REGISTRY_NONPRODUCTION: ${{vars.HELM_CHART_REGISTRY_NONPRODUCTION}}
