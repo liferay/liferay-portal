@@ -214,7 +214,7 @@ public class DepotEntryLocalServiceTest {
 		String[] objectEntryActionIds = {
 			ActionKeys.ADD_DISCUSSION, ActionKeys.DELETE,
 			ActionKeys.DELETE_DISCUSSION, ActionKeys.DOWNLOAD,
-			ActionKeys.PERMISSIONS, ActionKeys.UPDATE,
+			ActionKeys.PERMISSIONS, ActionKeys.SUBSCRIBE, ActionKeys.UPDATE,
 			ActionKeys.UPDATE_DISCUSSION, ActionKeys.VIEW
 		};
 
@@ -230,7 +230,8 @@ public class DepotEntryLocalServiceTest {
 					DepotRolesConstants.ASSET_LIBRARY_CONTENT_REVIEWER)));
 
 		String[] assetLibraryMemberObjectEntryActionIds = {
-			ActionKeys.ADD_DISCUSSION, ActionKeys.DOWNLOAD, ActionKeys.VIEW
+			ActionKeys.ADD_DISCUSSION, ActionKeys.DOWNLOAD,
+			ActionKeys.SUBSCRIBE, ActionKeys.VIEW
 		};
 
 		Assert.assertArrayEquals(
