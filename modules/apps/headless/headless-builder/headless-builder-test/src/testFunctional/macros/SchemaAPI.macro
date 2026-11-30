@@ -68,22 +68,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro createNAPISchemas(numberOfSchemas = null, mainObjectDefinitionERC = null, name = null, externalReferenceCode = null) {
-		Variables.assertDefined(parameterList = "${numberOfSchemas},${mainObjectDefinitionERC},${name},${apiApplicationERC}");
-
-		var i = 0;
-
-		while (${i} != ${numberOfSchemas}) {
-			var i = ${i} + 1;
-
-			SchemaAPI.createAPISchema(
-				apiApplicationERC = ${apiApplicationERC},
-				mainObjectDefinitionERC = ${mainObjectDefinitionERC},
-				name = "${name}${i}");
-		}
-	}
-
-	@summary = "Default summary"
 	macro getAPISchemas(virtualHost = null) {
 		var curl = SchemaAPI._curlAPISchema(virtualHost = ${virtualHost});
 

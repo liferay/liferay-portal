@@ -11,78 +11,8 @@
 
 <tbody>
 <tr>
-	<td>ADD_API_ENDPOINT</td>
-	<td>//button[contains(.,'Add API Endpoint')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>ADD_NEW_API_APPLICATION</td>
-	<td>//button[contains(.,'Add New API Application')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>ADD_NEW_SCHEMA</td>
-	<td>//button[contains(.,'Add New Schema')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>ALERT_INDICATOR</td>
-	<td>//span[contains(@class,'alert-indicator')]/../strong</td>
-	<td></td>
-</tr>
-<tr>
-	<td>API_APPLICATION_TO_API_ENDPOINTS</td>
-	<td>//button[@class='dropdown-item' and text()='${applicationId}']</td>
-	<td></td>
-</tr>
-<tr>
-	<td>APPLICATION_STATUS</td>
-	<td>//div[contains(@class,'table-list-title') and contains(.,'${key_title}')]/../..//td[contains(.,'${key_status}')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>CHANGE_PUBLICATION_STATUS_BUTTON</td>
-	<td>//button[@class='dropdown-item' and contains(text(),'Change Publication Status')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>CONTINUE_WITHOUT_SAVING_BUTTON</td>
-	<td>//button[contains(text(),'Continue Without Saving')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>COPY_URL</td>
-	<td>//button[@class='dropdown-item' and contains(text(),'Copy URL')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>CREATE_BUTTON</td>
-	<td>//button[contains(text(),'Create')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>DELETE_IN_DROPDOWN_MENU</td>
-	<td>//button[@class='dropdown-item' and contains(text(),'Delete')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>DESCRIPTION</td>
-	<td>//textarea[(@placeholder='Add a short description that describes this ${key_value}.')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>DND_TH_WITH_TEXT</td>
-	<td>//th[contains(.,'${value}')]</td>
-	<td></td>
-</tr>
-<tr>
 	<td>DND_TR_WITH_TEXT</td>
 	<td>//tr/div[contains(text(),'${text}')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>DND_TR_BUTTON</td>
-	<td>//tr//button[contains(.,'${value}')]</td>
 	<td></td>
 </tr>
 <tr>
@@ -101,26 +31,6 @@
 	<td></td>
 </tr>
 <tr>
-	<td>ENTER_TITLE</td>
-	<td>//input[(@placeholder='Enter title.')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>FROM_DATE</td>
-	<td>//input[contains(@id,'from-dateModified') and @placeholder='mm/dd/yyyy']</td>
-	<td></td>
-</tr>
-<tr>
-	<td>LAST_UPDATED_IN_FILTER</td>
-	<td>//div[contains(@class,'dropdown-menu show')]//button[contains(text(),'Last updated')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>MODAL_DELETE_BUTTON</td>
-	<td>//button[@id='modalDeleteButton']</td>
-	<td></td>
-</tr>
-<tr>
 	<td>ODATA_TEXTAREA</td>
 	<td>//textarea[@placeholder='Add a ${fieldName} using OData.']</td>
 	<td></td>
@@ -131,73 +41,8 @@
 	<td></td>
 </tr>
 <tr>
-	<td>PROPERTY_CONTAINER</td>
-	<td>//button[(@class='property-container btn btn-unstyled') and contains(.,'${key_text}')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>DISABLED_PROPERTY_CONTAINER</td>
-	<td>//button[(@class='property-container btn btn-unstyled') and contains(.,'${key_text}')]//div[contains(@class,'disabled')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>DELETE_BUTTON_FROM_PROPERTY_BOX</td>
-	<td>//div[@class='autofit-row' and contains(.,'${key_commentValue}')]//button[contains(@aria-label, 'Delete')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>LAST_ELEMENT_IN_PROPERTY_BOX</td>
-	<td>//div[@class='autofit-row'][last()]</td>
-	<td></td>
-</tr>
-<tr>
 	<td>PUBLISH_BUTTON</td>
 	<td>//button[contains(text(),'Publish')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>SELECT_AN_OBJECT_DEFINITION</td>
-	<td>//div[contains(@class,'dropdown-toggle')]//button[contains(text(),'Select an Object Definition') or contains(text(),'${objectDefinitionName}')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>SLASH</td>
-	<td>//div[contains(@class,'input-group-text')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>TABLE_LIST</td>
-	<td>xpath=(//div[contains(@class,'table-list-title')])[${index}]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>TO_DATE</td>
-	<td>//input[contains(@id,'to-dateModified') and @placeholder='mm/dd/yyyy']</td>
-	<td></td>
-</tr>
-<tr>
-	<td>TYPE_TITLE_IN_DELETE_MODAL</td>
-	<td>//input[@class='form-control']</td>
-	<td></td>
-</tr>
-<tr>
-	<td>UNPUBLISH_API_APPLICATION_WARNING_DIALOG_TITLE</td>
-	<td>//h1[@class='modal-title' and contains(text(),'Unpublish API Application')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>URL_LABEL</td>
-	<td>//p[@id='hostTextPreview']</td>
-	<td></td>
-</tr>
-<tr>
-	<td>VIEW_RELATED_OBJECTS</td>
-	<td>//button[(@class='view-related-objects btn btn-secondary') and contains(.,'View Related Objects')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>WARNING_MESSAGE_IN_DIALOG</td>
-	<td>//div[@class='form-feedback-item mt-2' and contains(.,'${key_text}')]</td>
 	<td></td>
 </tr>
 </tbody>

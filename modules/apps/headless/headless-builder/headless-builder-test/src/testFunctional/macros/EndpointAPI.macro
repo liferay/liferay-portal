@@ -57,29 +57,4 @@ definition {
 		return ${response};
 	}
 
-	@summary = "Default summary"
-	macro createNAPIEndpoints(path = null, numberOfEndpoints = null, name = null, apiApplicationERC = null) {
-		Variables.assertDefined(parameterList = "${apiApplicationERC},${name},${numberOfEndpoints},${path}");
-
-		var i = 0;
-
-		while (${i} != ${numberOfEndpoints}) {
-			var i = ${i} + 1;
-
-			EndpointAPI.createAPIEndpoint(
-				apiApplicationERC = ${apiApplicationERC},
-				name = "${name}${i}",
-				path = "${path}${i}");
-		}
-	}
-
-	@summary = "Default summary"
-	macro getAPIEndpoints() {
-		var curl = EndpointAPI._curlAPIEndpoint();
-
-		var response = JSONCurlUtil.get(${curl});
-
-		return ${response};
-	}
-
 }
