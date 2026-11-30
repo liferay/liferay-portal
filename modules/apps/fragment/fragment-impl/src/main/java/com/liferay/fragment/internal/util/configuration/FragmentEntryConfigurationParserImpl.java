@@ -494,6 +494,13 @@ public class FragmentEntryConfigurationParserImpl
 		}
 
 		if (StringUtil.equalsIgnoreCase(
+				fragmentConfigurationField.getType(), "select") &&
+			!_isValidSelectValue(fragmentConfigurationField, parsedValue)) {
+
+			parsedValue = fragmentConfigurationField.getDefaultValue();
+		}
+
+		if (StringUtil.equalsIgnoreCase(
 				fragmentConfigurationField.getType(), "checkbox")) {
 
 			if (fragmentConfigurationField.isLocalizable() &&
@@ -954,6 +961,37 @@ public class FragmentEntryConfigurationParserImpl
 
 		if (Validator.isNull(itemType) || Objects.equals(itemType, className)) {
 			return true;
+		}
+
+		return false;
+	}
+
+	private boolean _isValidSelectValue(
+		FragmentConfigurationField fragmentConfigurationField, String value) {
+
+		JSONObject typeOptionsJSONObject =
+			fragmentConfigurationField.getTypeOptionsJSONObject();
+
+		if (typeOptionsJSONObject == null) {
+			return true;
+		}
+
+		JSONArray validValuesJSONArray = typeOptionsJSONObject.getJSONArray(
+			"validValues");
+
+		if (validValuesJSONArray == null) {
+			return true;
+		}
+
+		for (int i = 0; i < validValuesJSONArray.length(); i++) {
+			JSONObject validValueJSONObject =
+				validValuesJSONArray.getJSONObject(i);
+
+			if (Objects.equals(
+					value, validValueJSONObject.getString("value"))) {
+
+				return true;
+			}
 		}
 
 		return false;
