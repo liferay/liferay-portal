@@ -2119,8 +2119,8 @@ test(
 );
 
 test(
-	'ERC is displayed in the placed order details page',
-	{tag: ['@COMMERCE-8931', '@LPD-100094']},
+	'ERC and order type are displayed in the placed order details page',
+	{tag: ['@COMMERCE-8931', '@LPD-100094', '@LPD-118264']},
 	async ({
 		apiHelpers,
 		commerceAdminChannelsPage,
@@ -2155,6 +2155,12 @@ test(
 			site.id
 		);
 
+		const orderType =
+			await apiHelpers.headlessCommerceAdminOrder.postOrderType({
+				active: true,
+				name: {en_US: `<b>${getRandomString()}</b>`},
+			});
+
 		const externalReferenceCode = getRandomString();
 
 		await apiHelpers.headlessCommerceAdminOrder.postOrder({
@@ -2162,6 +2168,7 @@ test(
 			channelId: channel.id,
 			externalReferenceCode,
 			orderStatus: '0',
+			orderTypeId: orderType.id,
 		});
 
 		await performLogout(page);
@@ -2179,6 +2186,9 @@ test(
 		await expect(placedOrdersPage.orderDetailsValue('ERC')).toHaveText(
 			externalReferenceCode
 		);
+		await expect(
+			placedOrdersPage.orderDetailsValue('Order Type')
+		).toHaveText(orderType.name['en_US']);
 	}
 );
 

@@ -2471,6 +2471,66 @@ test(
 );
 
 test(
+	'The order type is displayed in the pending order details page',
+	{tag: '@LPD-118264'},
+	async ({
+		apiHelpers,
+		commerceAdminChannelsPage,
+		page,
+		pendingOrdersPage,
+		site,
+	}) => {
+		const layout = await apiHelpers.headlessDelivery.createSitePage({
+			pageDefinition: getPageDefinition([
+				getWidgetDefinition({
+					id: getRandomString(),
+					widgetName:
+						'com_liferay_commerce_order_content_web_internal_portlet_CommerceOpenOrderContentPortlet',
+				}),
+			]),
+			siteId: site.id,
+			title: getRandomString(),
+		});
+
+		const channel =
+			await apiHelpers.headlessCommerceAdminChannel.postChannel({
+				siteGroupId: site.id,
+			});
+
+		await commerceAdminChannelsPage.changeCommerceChannelSiteType(
+			channel.name,
+			'B2B'
+		);
+
+		const account = await apiHelpers.headlessAdminUser.postAccount({
+			name: getRandomString(),
+			type: 'business',
+		});
+
+		const orderType =
+			await apiHelpers.headlessCommerceAdminOrder.postOrderType({
+				active: true,
+				name: {en_US: `<b>${getRandomString()}</b>`},
+			});
+
+		await apiHelpers.headlessCommerceAdminOrder.postOrder({
+			accountId: account.id,
+			channelId: channel.id,
+			orderStatus: '2',
+			orderTypeId: orderType.id,
+		});
+
+		await page.goto(`/web/${site.name}${layout.friendlyUrlPath}`);
+
+		await pendingOrdersPage.viewButton.click();
+
+		await expect(pendingOrdersPage.orderType).toHaveText(
+			orderType.name['en_US']
+		);
+	}
+);
+
+test(
 	'A display template selected for the Pending Orders widget renders its pending orders',
 	{tag: ['@COMMERCE-6665', '@LPD-107065']},
 	async ({
