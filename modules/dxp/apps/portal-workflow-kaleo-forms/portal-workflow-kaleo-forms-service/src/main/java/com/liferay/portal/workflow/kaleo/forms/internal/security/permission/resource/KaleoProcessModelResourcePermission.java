@@ -6,12 +6,13 @@
 package com.liferay.portal.workflow.kaleo.forms.internal.security.permission.resource;
 
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.workflow.kaleo.forms.constants.KaleoFormsConstants;
 import com.liferay.portal.workflow.kaleo.forms.model.KaleoProcess;
-import com.liferay.portal.workflow.kaleo.forms.service.permission.KaleoProcessPermission;
+import com.liferay.portal.workflow.kaleo.forms.service.KaleoProcessLocalService;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -32,7 +33,9 @@ public class KaleoProcessModelResourcePermission
 			String actionId)
 		throws PortalException {
 
-		KaleoProcessPermission.check(permissionChecker, kaleoProcess, actionId);
+		if (!contains(permissionChecker, kaleoProcess, actionId)) {
+			throw new PrincipalException();
+		}
 	}
 
 	@Override
@@ -41,7 +44,9 @@ public class KaleoProcessModelResourcePermission
 			String actionId)
 		throws PortalException {
 
-		KaleoProcessPermission.check(permissionChecker, primaryKey, actionId);
+		if (!contains(permissionChecker, primaryKey, actionId)) {
+			throw new PrincipalException();
+		}
 	}
 
 	@Override
@@ -50,8 +55,17 @@ public class KaleoProcessModelResourcePermission
 			String actionId)
 		throws PortalException {
 
-		return KaleoProcessPermission.contains(
-			permissionChecker, kaleoProcess, actionId);
+		if (permissionChecker.hasOwnerPermission(
+				kaleoProcess.getCompanyId(), KaleoProcess.class.getName(),
+				kaleoProcess.getKaleoProcessId(), kaleoProcess.getUserId(),
+				actionId)) {
+
+			return true;
+		}
+
+		return permissionChecker.hasPermission(
+			kaleoProcess.getGroupId(), KaleoProcess.class.getName(),
+			kaleoProcess.getKaleoProcessId(), actionId);
 	}
 
 	@Override
@@ -60,8 +74,9 @@ public class KaleoProcessModelResourcePermission
 			String actionId)
 		throws PortalException {
 
-		return KaleoProcessPermission.contains(
-			permissionChecker, primaryKey, actionId);
+		return contains(
+			permissionChecker,
+			_kaleoProcessLocalService.getKaleoProcess(primaryKey), actionId);
 	}
 
 	@Override
@@ -73,6 +88,9 @@ public class KaleoProcessModelResourcePermission
 	public PortletResourcePermission getPortletResourcePermission() {
 		return _portletResourcePermission;
 	}
+
+	@Reference
+	private KaleoProcessLocalService _kaleoProcessLocalService;
 
 	@Reference(
 		target = "(resource.name=" + KaleoFormsConstants.RESOURCE_NAME + ")"
