@@ -8,7 +8,7 @@ Flags a branch that removes a feature flag: a `feature.flag.<key>=` line that th
 
 ## Command
 
-This check is static and needs no build. It reads the keys of the `feature.flag.<key>=` lines that the branch diff removes from `portal-impl/src/portal.properties` and keeps each key that no `feature.flag.<key>=` line declares any more at `HEAD`, so a flag whose value or position changes is not a removal. The attribute lines of a flag, such as `feature.flag.<key>.type=`, never match, because the key may not contain a period. It uses `command grep` and `command sed` so the diff is filtered by the system tools rather than shell wrappers, which some environments route to other tools with different options.
+This check is static and needs no build. It reads the keys of the `feature.flag.<key>=` lines that the branch diff removes from `portal-impl/src/portal.properties` and keeps each key that has no `feature.flag.<key>=` line at `HEAD`, so a flag whose value or position changes is not a removal. The attribute lines of a flag, such as `feature.flag.<key>.type=`, never match, because a key cannot contain a period. It uses `command grep` and `command sed` so the diff is filtered by the system tools rather than by shell wrappers, which some environments route to other tools with their own defaults.
 
 ```bash
 FINDINGS=$(
@@ -20,16 +20,20 @@ FINDINGS=$(
 			if ! git show HEAD:portal-impl/src/portal.properties \
 				| command grep \
 					--extended-regexp \
-					--quiet \
-					--regexp="^[[:space:]]*feature\.flag\.${KEY}="
+					--regexp="^[[:space:]]*feature\.flag\.${KEY}=" \
+					> /dev/null
 			then
 				echo "${KEY}"
 			fi
 		done
 )
 
-echo "${FINDINGS}"
+printf '%s' "${FINDINGS}"
 ```
+
+Run the command from `${REPO_ROOT}`. The diff resolves `portal-impl/src/portal.properties` from the current directory, so from any directory below the root, it finds no file and the check passes without reporting anything.
+
+The grep redirects its output to `/dev/null` rather than taking `--quiet`, because a grep that stops at the first match can end `git show` with `SIGPIPE`, and under `pipefail` the check would then report a flag that is still declared.
 
 When `${FINDINGS}` is empty, the branch removes no feature flag, so the validation passes.
 
@@ -40,7 +44,7 @@ shuyangzhou
 tinatian
 ```
 
-Otherwise, check whether this exact commit is the head of an open pull request on `liferay-core-infra/liferay-portal`. The validation passes when the command below prints the commit.
+When the login is not on the whitelist, check whether this exact commit is the head of an open pull request on `liferay-core-infra/liferay-portal`. The validation passes when the command below prints the commit.
 
 ```bash
 HEAD_SHA=$(git rev-parse HEAD)
@@ -53,10 +57,10 @@ gh pr list \
 	--state open
 ```
 
-The validation fails in every other case, including when the login cannot be resolved or `gh` cannot list the pull requests, for example when `gh` is not authenticated, so an unknown initiator never passes. When it fails, report the message below to the developer, with each removed key in `<keys>`, and return it as the failure note.
+The validation fails in every other case, including when `gh` cannot resolve the login or list the pull requests, such as when it is not authenticated, so an unknown initiator never passes. When it fails, report the message below to the developer, with each removed key in `<keys>`, and return it as the failure note.
 
 ```markdown
-**Feature flag removal requires Core Infrastructure review.** This branch removes the feature flags <keys> from `portal.properties`, which turns the code behind them on for every installation at once, so it requires a Core Infrastructure performance check before it lands. Please send this pull request to @liferay-core-infra and request review from @shuyangzhou or @tinatian; after the review, Core Infrastructure forwards it with `ci:forward`. For additional questions, use #t-core-infrastructure on Slack.
+**Feature flag removal requires Core Infrastructure review.** This branch removes the feature flags <keys> from `portal.properties`, which turns the code behind them on for every installation at once, so the branch requires a Core Infrastructure performance check before it lands. Please send this pull request to @liferay-core-infra and request review from @shuyangzhou or @tinatian; after the review, Core Infrastructure forwards it with `ci:forward`. For additional questions, use #t-core-infrastructure on Slack.
 ```
 
 ## Time Estimate
