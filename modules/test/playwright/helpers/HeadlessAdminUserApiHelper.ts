@@ -60,6 +60,7 @@ export type TOrganizationContactInformation = {
 export type TPostalAddresses = {
 	addressCountry: string;
 	addressLocality: string;
+	addressRegion?: string;
 	addressType: string;
 	externalReferenceCode?: string;
 	id?: string;

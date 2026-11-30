@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {Locator, Page, expect} from '@playwright/test';
+import {FrameLocator, Locator, Page, expect} from '@playwright/test';
 
 import {TPasswordPolicy} from '../../helpers/PasswordPolicyApiHelper';
 import {waitForAlert} from '../../utils/waitForAlert';
@@ -293,6 +293,35 @@ export class PasswordPoliciesAdminPage {
 
 	async goTo() {
 		await this.globalMenuPage.goToControlPanel('Password Policies');
+	}
+
+	async openAddAssigneesModal(
+		passwordPolicyName: string,
+		memberType: 'Organizations' | 'Users'
+	): Promise<FrameLocator> {
+		await this.page.getByRole('link', {name: passwordPolicyName}).click();
+
+		await this.assigneeTab.click();
+
+		if (memberType === 'Organizations') {
+			await this.page
+				.getByRole('link', {exact: true, name: 'Organizations'})
+				.click();
+		}
+
+		const iframe = this.page.frameLocator(
+			`iframe[title="Add Assignees to ${passwordPolicyName}"]`
+		);
+
+		await expect(async () => {
+			await this.page.getByRole('button', {name: 'New'}).click();
+
+			await expect(iframe.getByRole('searchbox')).toBeVisible({
+				timeout: 1000,
+			});
+		}).toPass({timeout: 10000});
+
+		return iframe;
 	}
 
 	async resetDefaultPasswordPolicy() {

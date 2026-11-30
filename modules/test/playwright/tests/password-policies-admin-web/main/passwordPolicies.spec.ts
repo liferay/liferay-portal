@@ -6,6 +6,7 @@
 import {Locator, Page, expect, mergeTests} from '@playwright/test';
 
 import {captchaConfigPageTest} from '../../../fixtures/captchaConfigPageTest';
+import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {passwordPoliciesAdminPageTest} from '../../../fixtures/passwordPoliciesAdminConfigPageTest';
 import {systemSettingsPageTest} from '../../../fixtures/systemSettingsPageTest';
@@ -14,6 +15,7 @@ import {TPasswordPolicy} from '../../../helpers/PasswordPolicyApiHelper';
 import {liferayConfig} from '../../../liferay.config';
 import {SystemSettingsPage} from '../../../pages/configuration-admin-web/SystemSettingsPage';
 import {PasswordPoliciesAdminPage} from '../../../pages/password-policies-admin-web/PasswordPoliciesAdminPage';
+import {getRandomInt} from '../../../utils/getRandomInt';
 import getRandomString from '../../../utils/getRandomString';
 import performLogin, {
 	performLoginViaApi,
@@ -23,6 +25,7 @@ import {waitForAlert} from '../../../utils/waitForAlert';
 
 export const test = mergeTests(
 	captchaConfigPageTest,
+	dataApiHelpersTest,
 	loginTest(),
 	passwordPoliciesAdminPageTest,
 	systemSettingsPageTest,
@@ -379,6 +382,71 @@ test(
 		await expect(requiredPasswordResetCheckbox).toBeDisabled();
 
 		await expect(requiredPasswordResetCheckbox).toBeChecked();
+	}
+);
+
+test(
+	'Escape region and country names when assigning organizations to a password policy',
+	{tag: '@LPD-118216'},
+	async ({apiHelpers, page, passwordPoliciesAdminConfigPage}) => {
+		const xssString = `AnyName${getRandomInt()}<img src=x onerror="alert('xss')">`;
+
+		const twoLetterIsocode = String(getRandomInt()).substring(0, 2);
+
+		const country = await apiHelpers.headlessAdminAddress.postCountry({
+			a2: twoLetterIsocode,
+			a3: String(getRandomInt()).substring(0, 3),
+			active: true,
+			name: xssString,
+			number: 900 + Math.floor(Math.random() * 100),
+		});
+
+		try {
+			await apiHelpers.headlessAdminAddress.postCountryRegion(
+				country.id,
+				{active: true, name: xssString, regionCode: getRandomString()}
+			);
+
+			const organization =
+				await apiHelpers.headlessAdminUser.postOrganization({
+					organizationContactInformation: {
+						postalAddresses: [
+							{
+								addressCountry: twoLetterIsocode,
+								addressLocality: getRandomString(),
+								addressRegion: xssString,
+								addressType: 'billing',
+								postalCode: String(getRandomInt()),
+								streetAddressLine1: getRandomString(),
+							},
+						],
+					},
+				});
+
+			page.on('dialog', async (dialog) => {
+				if (dialog.type() === 'alert') {
+					throw new Error('XSS');
+				}
+			});
+
+			await passwordPoliciesAdminConfigPage.goTo();
+
+			const iframe =
+				await passwordPoliciesAdminConfigPage.openAddAssigneesModal(
+					'Default Password Policy',
+					'Organizations'
+				);
+
+			await iframe.getByRole('searchbox').fill(organization.name);
+			await iframe.getByRole('searchbox').press('Enter');
+
+			await expect(
+				iframe.getByText(xssString, {exact: true})
+			).toHaveCount(2);
+		}
+		finally {
+			await apiHelpers.headlessAdminAddress.deleteCountry(country.id);
+		}
 	}
 );
 
