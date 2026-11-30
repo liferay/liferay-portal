@@ -3,12 +3,23 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {render, screen} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import React from 'react';
 
 import '@testing-library/jest-dom';
 
 import {FeatureIndicator} from '../../src/main/resources/META-INF/resources';
+
+const LEARN_RESOURCE_CONTEXT = {
+	'frontend-js-components-web': {
+		'deprecated-features': {
+			en_US: {
+				message: 'Learn more about deprecated features.',
+				url: 'https://learn.liferay.com/deprecated-features',
+			},
+		},
+	},
+};
 
 describe('FeatureIndicator', () => {
 	describe('Icon only', () => {
@@ -185,6 +196,62 @@ describe('FeatureIndicator', () => {
 			);
 
 			expect(container.querySelector('.badge')).toBeInTheDocument();
+		});
+	});
+
+	describe('Popover Text', () => {
+		it('renders the custom popover text instead of the default one', () => {
+			render(
+				<FeatureIndicator
+					interactive={true}
+					learnResourceContext={LEARN_RESOURCE_CONTEXT}
+					popoverText={
+						<>
+							Custom deprecation message.{' '}
+							<a href="https://www.liferay.com/custom">
+								Custom link
+							</a>
+						</>
+					}
+					type="deprecated"
+				/>
+			);
+
+			fireEvent.click(screen.getByRole('button'));
+
+			expect(
+				screen.getByText('Custom deprecation message.', {exact: false})
+			).toBeInTheDocument();
+			expect(
+				screen.getByRole('link', {name: 'Custom link'})
+			).toHaveAttribute('href', 'https://www.liferay.com/custom');
+			expect(
+				screen.getByText('Learn more about deprecated features.')
+			).toBeInTheDocument();
+			expect(
+				screen.queryByText('this-feature-is-deprecated', {
+					exact: false,
+				})
+			).not.toBeInTheDocument();
+		});
+
+		it('renders the default popover text when no custom one is set', () => {
+			render(
+				<FeatureIndicator
+					interactive={true}
+					learnResourceContext={LEARN_RESOURCE_CONTEXT}
+					type="deprecated"
+				/>
+			);
+
+			fireEvent.click(screen.getByRole('button'));
+
+			expect(
+				screen.getByText('this-feature-is-deprecated', {exact: false})
+			).toBeInTheDocument();
+			expect(
+				screen.getByText('Learn more about deprecated features.')
+			).toBeInTheDocument();
 		});
 	});
 });
