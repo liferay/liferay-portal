@@ -81,12 +81,13 @@ public class AdminHelperImpl implements AdminHelper {
 	@Override
 	public String getKBArticleDiff(
 			long resourcePrimKey, int sourceVersion, int targetVersion,
-			Function<KBArticle, String> kbArticleToStringFunction)
+			Function<KBArticle, String> kbArticleAttributeGetterFunction)
 		throws Exception {
 
 		return KBArticleDiffUtil.getKBArticleDiff(
 			version -> _kbArticleService.getKBArticle(resourcePrimKey, version),
-			sourceVersion, targetVersion, kbArticleToStringFunction, _diffHtml);
+			sourceVersion, targetVersion, kbArticleAttributeGetterFunction,
+			_diffHtml);
 	}
 
 	@Override

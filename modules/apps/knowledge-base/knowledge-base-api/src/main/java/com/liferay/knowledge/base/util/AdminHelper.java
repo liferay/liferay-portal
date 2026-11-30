@@ -23,7 +23,7 @@ public interface AdminHelper {
 
 	public String getKBArticleDiff(
 			long resourcePrimKey, int sourceVersion, int targetVersion,
-			Function<KBArticle, String> kbArticleToStringFunction)
+			Function<KBArticle, String> kbArticleAttributeGetterFunction)
 		throws Exception;
 
 	public String[] unescapeSections(String sections);

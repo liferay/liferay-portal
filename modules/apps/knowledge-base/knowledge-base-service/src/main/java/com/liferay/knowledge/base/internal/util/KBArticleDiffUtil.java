@@ -32,7 +32,7 @@ public class KBArticleDiffUtil {
 			UnsafeFunction<Integer, KBArticle, Exception>
 				versionToKBArticleUnsafeFunction,
 			int sourceVersion, int targetVersion,
-			Function<KBArticle, String> kbArticleToStringFunction,
+			Function<KBArticle, String> kbArticleAttributeGetterFunction,
 			DiffHtml diffHtml)
 		throws Exception {
 
@@ -44,7 +44,7 @@ public class KBArticleDiffUtil {
 			KBArticle kbArticle = versionToKBArticleUnsafeFunction.apply(
 				targetVersion);
 
-			return kbArticleToStringFunction.apply(kbArticle);
+			return kbArticleAttributeGetterFunction.apply(kbArticle);
 		}
 
 		KBArticle sourceKBArticle = versionToKBArticleUnsafeFunction.apply(
@@ -52,8 +52,10 @@ public class KBArticleDiffUtil {
 		KBArticle targetKBArticle = versionToKBArticleUnsafeFunction.apply(
 			targetVersion);
 
-		String sourceHtml = kbArticleToStringFunction.apply(sourceKBArticle);
-		String targetHtml = kbArticleToStringFunction.apply(targetKBArticle);
+		String sourceHtml = kbArticleAttributeGetterFunction.apply(
+			sourceKBArticle);
+		String targetHtml = kbArticleAttributeGetterFunction.apply(
+			targetKBArticle);
 
 		String diff = diffHtml.diff(
 			new UnsyncStringReader(sourceHtml),

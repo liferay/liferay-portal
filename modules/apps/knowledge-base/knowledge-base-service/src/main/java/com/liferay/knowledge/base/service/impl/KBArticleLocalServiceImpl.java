@@ -2203,20 +2203,20 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 
 	private String _getEmailKBArticleDiff(
 		KBArticle kbArticle,
-		Function<KBArticle, String> kbArticleToStringFunction) {
+		Function<KBArticle, String> kbArticleAttributeGetterFunction) {
 
 		try {
 			return KBArticleDiffUtil.getKBArticleDiff(
 				version -> getKBArticle(
 					kbArticle.getResourcePrimKey(), version),
 				kbArticle.getVersion() - 1, kbArticle.getVersion(),
-				kbArticleToStringFunction, _diffHtml);
+				kbArticleAttributeGetterFunction, _diffHtml);
 		}
 		catch (Exception exception) {
 			_log.error(exception);
 		}
 
-		return kbArticleToStringFunction.apply(kbArticle);
+		return kbArticleAttributeGetterFunction.apply(kbArticle);
 	}
 
 	private Map<String, String> _getEmailKBArticleDiffs(KBArticle kbArticle) {
