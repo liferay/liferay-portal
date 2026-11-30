@@ -111,6 +111,8 @@ public class RemoteImportHttpUtil {
 				_getGroupReferencesJSONArray(
 					importPreviewJSONObject.getJSONArray("assetLibraries"))
 			).put(
+				"importPreviewId", importPreviewJSONObject.getLong("id")
+			).put(
 				"name", name
 			).put(
 				"portletDataHandlers",
