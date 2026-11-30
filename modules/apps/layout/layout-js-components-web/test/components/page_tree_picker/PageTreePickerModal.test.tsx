@@ -14,34 +14,48 @@ import PageTreePickerModal from '../../../src/main/resources/META-INF/resources/
 import {SitePage} from '../../../src/main/resources/META-INF/resources/js/components/page_tree_picker/createSitePageDataSource';
 import checkAccessibility from '../../__lib__/checkAccessibility';
 
+const DATE_MODIFIED_RANGE = {startDate: '2026-11-01T00:00:00.000Z'};
+
+function toExternalReferenceCode(name: string): string {
+	return `${name.toLowerCase().replace(/ /g, '-')}-erc`;
+}
+
+const DATES_MODIFIED = {
+	after: '2026-12-20T00:00:00Z',
+	before: '2026-01-01T00:00:00Z',
+	in: '2026-11-10T00:00:00Z',
+};
+
+function createDatedSitePage(
+	name: string,
+	{
+		modified = 'in',
+		parentName,
+	}: {modified?: keyof typeof DATES_MODIFIED; parentName?: string} = {}
+): SitePage {
+	const sitePage: SitePage = {
+		dateModified: DATES_MODIFIED[modified],
+		externalReferenceCode: toExternalReferenceCode(name),
+		name_i18n: {'en-US': name},
+	};
+
+	if (parentName) {
+		sitePage.parentSitePageExternalReferenceCode =
+			toExternalReferenceCode(parentName);
+	}
+
+	return sitePage;
+}
+
 const DATED_SITE_PAGES: SitePage[] = [
-	{
-		dateModified: '2026-01-01T00:00:00Z',
-		externalReferenceCode: 'home-erc',
-		name_i18n: {'en-US': 'Home'},
-	},
-	{
-		dateModified: '2026-11-10T00:00:00Z',
-		externalReferenceCode: 'news-erc',
-		name_i18n: {'en-US': 'News'},
-	},
-	{
-		dateModified: '2026-01-01T00:00:00Z',
-		externalReferenceCode: 'products-erc',
-		name_i18n: {'en-US': 'Products'},
-	},
-	{
-		dateModified: '2026-01-01T00:00:00Z',
-		externalReferenceCode: 'laptops-erc',
-		name_i18n: {'en-US': 'Laptops'},
-		parentSitePageExternalReferenceCode: 'products-erc',
-	},
-	{
-		dateModified: '2026-11-10T00:00:00Z',
-		externalReferenceCode: 'phones-erc',
-		name_i18n: {'en-US': 'Phones'},
-		parentSitePageExternalReferenceCode: 'products-erc',
-	},
+	createDatedSitePage('Home', {modified: 'before'}),
+	createDatedSitePage('News'),
+	createDatedSitePage('Products', {modified: 'before'}),
+	createDatedSitePage('Laptops', {
+		modified: 'before',
+		parentName: 'Products',
+	}),
+	createDatedSitePage('Phones', {parentName: 'Products'}),
 ];
 
 const MIXED_CASE_SITE_PAGES: SitePage[] = [
@@ -242,7 +256,7 @@ function renderDateFilteredPageTreePickerModal(
 ) {
 	render(
 		<PageTreePickerModal
-			dateModifiedRange={{startDate: '2026-11-01T00:00:00.000Z'}}
+			dateModifiedRange={DATE_MODIFIED_RANGE}
 			onClose={() => {}}
 			onSubmit={() => {}}
 			privateLayout={false}
@@ -561,23 +575,12 @@ describe('PageTreePickerModal', () => {
 	it('counts only the pages modified in the date range when a page is shift selected', async () => {
 		mockSitePagesRoutes([
 			...DATED_SITE_PAGES,
-			{
-				dateModified: '2026-11-10T00:00:00Z',
-				externalReferenceCode: 'archive-erc',
-				name_i18n: {'en-US': 'Archive'},
-			},
-			{
-				dateModified: '2026-01-01T00:00:00Z',
-				externalReferenceCode: 'old-archived-erc',
-				name_i18n: {'en-US': 'Old Archived'},
-				parentSitePageExternalReferenceCode: 'archive-erc',
-			},
-			{
-				dateModified: '2026-11-10T00:00:00Z',
-				externalReferenceCode: 'new-archived-erc',
-				name_i18n: {'en-US': 'New Archived'},
-				parentSitePageExternalReferenceCode: 'archive-erc',
-			},
+			createDatedSitePage('Archive'),
+			createDatedSitePage('Old Archived', {
+				modified: 'before',
+				parentName: 'Archive',
+			}),
+			createDatedSitePage('New Archived', {parentName: 'Archive'}),
 		]);
 
 		renderDateFilteredPageTreePickerModal();
@@ -592,23 +595,22 @@ describe('PageTreePickerModal', () => {
 
 	it('fills each page of children with the pages to show in the date range', async () => {
 		mockSitePagesRoutes([
-			{
-				dateModified: '2026-11-10T00:00:00Z',
-				externalReferenceCode: 'archive-erc',
-				name_i18n: {'en-US': 'Archive'},
-			},
-			...Array.from({length: 3}, (_, index) => ({
-				dateModified: '2026-01-01T00:00:00Z',
-				externalReferenceCode: `old-archived-erc-${index}`,
-				name_i18n: {'en-US': `Old Archived ${index}`},
-				parentSitePageExternalReferenceCode: 'archive-erc',
-			})),
-			...Array.from({length: 3}, (_, index) => ({
-				dateModified: '2026-11-10T00:00:00Z',
-				externalReferenceCode: `new-archived-erc-${index}`,
-				name_i18n: {'en-US': `New Archived ${index}`},
-				parentSitePageExternalReferenceCode: 'archive-erc',
-			})),
+			createDatedSitePage('Archive'),
+			createDatedSitePage('Old Archived 0', {
+				modified: 'before',
+				parentName: 'Archive',
+			}),
+			createDatedSitePage('Old Archived 1', {
+				modified: 'before',
+				parentName: 'Archive',
+			}),
+			createDatedSitePage('Old Archived 2', {
+				modified: 'before',
+				parentName: 'Archive',
+			}),
+			createDatedSitePage('New Archived 0', {parentName: 'Archive'}),
+			createDatedSitePage('New Archived 1', {parentName: 'Archive'}),
+			createDatedSitePage('New Archived 2', {parentName: 'Archive'}),
 		]);
 
 		renderDateFilteredPageTreePickerModal({pageSize: 2});
@@ -674,6 +676,39 @@ describe('PageTreePickerModal', () => {
 			await screen.findByRole('checkbox', {name: 'Phones'})
 		).toBeInTheDocument();
 		expect(screen.queryByText('Laptops')).not.toBeInTheDocument();
+	});
+
+	it('limits the page picker to the pages modified before the end date', async () => {
+		mockSitePagesRoutes([
+			createDatedSitePage('News'),
+			createDatedSitePage('Events', {modified: 'after'}),
+			createDatedSitePage('Products', {modified: 'after'}),
+			createDatedSitePage('Phones', {parentName: 'Products'}),
+			createDatedSitePage('Archive', {modified: 'after'}),
+			createDatedSitePage('Archived', {
+				modified: 'after',
+				parentName: 'Archive',
+			}),
+		]);
+
+		renderDateFilteredPageTreePickerModal({
+			dateModifiedRange: {
+				...DATE_MODIFIED_RANGE,
+				endDate: '2026-11-30T00:00:00.000Z',
+			},
+		});
+
+		await screen.findByText('News');
+
+		expect(screen.queryByText('Events')).not.toBeInTheDocument();
+		expect(screen.queryByText('Archive')).not.toBeInTheDocument();
+		expect(screen.getByRole('checkbox', {name: 'Products'})).toBeDisabled();
+
+		expandTreeItem('Products');
+
+		expect(
+			await screen.findByRole('checkbox', {name: 'Phones'})
+		).toBeInTheDocument();
 	});
 
 	it('subtracts a deselected page from the exact count', async () => {
