@@ -94,15 +94,6 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class SystemFDSSerializer implements FDSSerializer {
 
-	public FDSAPIURLBuilder createFDSAPIURLBuilder(
-		HttpServletRequest httpServletRequest, String restApplication,
-		String restEndpoint, String restSchema) {
-
-		return new FDSAPIURLBuilder(
-			fdsAPIURLResolverRegistry, httpServletRequest, restApplication,
-			restEndpoint, restSchema);
-	}
-
 	@Override
 	public boolean isAvailable(
 		String fdsName, HttpServletRequest httpServletRequest) {
@@ -128,7 +119,7 @@ public class SystemFDSSerializer implements FDSSerializer {
 			return null;
 		}
 
-		return createFDSAPIURLBuilder(
+		return _createFDSAPIURLBuilder(
 			httpServletRequest, systemFDSEntry.getRESTApplication(),
 			systemFDSEntry.getRESTEndpoint(), systemFDSEntry.getRESTSchema()
 		).setTokenResolutions(
@@ -150,7 +141,7 @@ public class SystemFDSSerializer implements FDSSerializer {
 			return null;
 		}
 
-		return createFDSAPIURLBuilder(
+		return _createFDSAPIURLBuilder(
 			httpServletRequest, systemFDSEntry.getRESTApplication(),
 			systemFDSEntry.getRESTEndpoint(), systemFDSEntry.getRESTSchema()
 		).addQueryString(
@@ -410,9 +401,85 @@ public class SystemFDSSerializer implements FDSSerializer {
 	public JSONArray serializeSnapshots(
 		String fdsName, HttpServletRequest httpServletRequest) {
 
-		return serializeSnapshots(
-			fdsName, httpServletRequest, _objectDefinitionLocalService,
-			_objectEntryManagerRegistry);
+		try {
+			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(true);
+
+			List<ObjectEntry> ownedObjectEntries = new ArrayList<>();
+			List<ObjectEntry> sharedObjectEntries = new ArrayList<>();
+
+			long companyId = portal.getCompanyId(httpServletRequest);
+
+			ObjectDefinition objectDefinition =
+				_objectDefinitionLocalService.
+					fetchObjectDefinitionByExternalReferenceCode(
+						"L_DATA_SET_SNAPSHOT", companyId);
+
+			ObjectEntryManager objectEntryManager =
+				DefaultObjectEntryManagerProvider.provide(
+					_objectEntryManagerRegistry.getObjectEntryManager(
+						objectDefinition.getCompanyId(),
+						objectDefinition.getStorageType()));
+
+			long userId = portal.getUserId(httpServletRequest);
+
+			Set<Long> sharingEntriesClassPKs = _getSharingEntriesClassPKs(
+				classNameLocalService.getClassNameId(
+					objectDefinition.getClassName()),
+				userId);
+
+			Page<ObjectEntry> page = objectEntryManager.getObjectEntries(
+				companyId, objectDefinition, null, null,
+				new DefaultDTOConverterContext(
+					false, null, null, null, null,
+					LocaleUtil.getMostRelevantLocale(), null, null),
+				_getFilterString(fdsName, sharingEntriesClassPKs, userId), null,
+				null, null);
+
+			for (ObjectEntry objectEntry : page.getItems()) {
+				if (sharingEntriesClassPKs.contains(objectEntry.getId())) {
+					sharedObjectEntries.add(objectEntry);
+				}
+				else {
+					ownedObjectEntries.add(objectEntry);
+				}
+			}
+
+			JSONArray jsonArray = JSONUtil.putAll(
+				JSONUtil.put(
+					"headerVisible", false
+				).put(
+					"items", _toJSONArray(ownedObjectEntries)
+				).put(
+					"label",
+					language.get(portal.getLocale(httpServletRequest), "owned")
+				));
+
+			if (!sharedObjectEntries.isEmpty()) {
+				jsonArray.put(
+					JSONUtil.put(
+						"headerVisible", true
+					).put(
+						"items", _toJSONArray(sharedObjectEntries)
+					).put(
+						"label",
+						language.get(
+							portal.getLocale(httpServletRequest),
+							"shared-with-me")
+					));
+			}
+
+			return jsonArray;
+		}
+		catch (Exception exception) {
+			if (_log.isWarnEnabled()) {
+				_log.warn("Unable to serialize snapshots", exception);
+			}
+
+			return JSONUtil.putAll();
+		}
+		finally {
+			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(false);
+		}
 	}
 
 	@Override
@@ -446,8 +513,52 @@ public class SystemFDSSerializer implements FDSSerializer {
 	public JSONObject serializeUserConfiguration(
 		String fdsName, HttpServletRequest httpServletRequest) {
 
-		return serializeUserConfiguration(
-			fdsName, httpServletRequest, _objectDefinitionLocalService);
+		try {
+			ObjectDefinition objectDefinition =
+				_objectDefinitionLocalService.
+					fetchObjectDefinitionByExternalReferenceCode(
+						"L_DATA_SET_USER_CONFIGURATION",
+						portal.getCompanyId(httpServletRequest));
+
+			if (objectDefinition == null) {
+				return null;
+			}
+
+			User user = portal.getUser(httpServletRequest);
+
+			if (user == null) {
+				return null;
+			}
+
+			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry =
+				objectEntryLocalService.fetchObjectEntry(
+					user.getExternalReferenceCode() + StringPool.UNDERLINE +
+						fdsName,
+					0, objectDefinition.getObjectDefinitionId());
+
+			if (serviceBuilderObjectEntry == null) {
+				return null;
+			}
+
+			Map<String, Serializable> values =
+				serviceBuilderObjectEntry.getValues();
+
+			String configurationJSON = GetterUtil.getString(
+				values.get("configuration"));
+
+			if (Validator.isNull(configurationJSON)) {
+				return null;
+			}
+
+			return jsonFactory.createJSONObject(configurationJSON);
+		}
+		catch (Exception exception) {
+			if (_log.isWarnEnabled()) {
+				_log.warn("Unable to serialize user configuration", exception);
+			}
+
+			return null;
+		}
 	}
 
 	@Override
@@ -534,144 +645,6 @@ public class SystemFDSSerializer implements FDSSerializer {
 		_groupedFDSFiltersServiceTrackerMap.close();
 	}
 
-	protected JSONArray serializeSnapshots(
-		String fdsName, HttpServletRequest httpServletRequest,
-		ObjectDefinitionLocalService objectDefinitionLocalService,
-		ObjectEntryManagerRegistry objectEntryManagerRegistry) {
-
-		try {
-			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(true);
-
-			List<ObjectEntry> ownedObjectEntries = new ArrayList<>();
-			List<ObjectEntry> sharedObjectEntries = new ArrayList<>();
-
-			long companyId = portal.getCompanyId(httpServletRequest);
-
-			ObjectDefinition objectDefinition =
-				objectDefinitionLocalService.
-					fetchObjectDefinitionByExternalReferenceCode(
-						"L_DATA_SET_SNAPSHOT", companyId);
-
-			ObjectEntryManager objectEntryManager =
-				DefaultObjectEntryManagerProvider.provide(
-					objectEntryManagerRegistry.getObjectEntryManager(
-						objectDefinition.getCompanyId(),
-						objectDefinition.getStorageType()));
-
-			long userId = portal.getUserId(httpServletRequest);
-
-			Set<Long> sharingEntriesClassPKs = _getSharingEntriesClassPKs(
-				classNameLocalService.getClassNameId(
-					objectDefinition.getClassName()),
-				userId);
-
-			Page<ObjectEntry> page = objectEntryManager.getObjectEntries(
-				companyId, objectDefinition, null, null,
-				new DefaultDTOConverterContext(
-					false, null, null, null, null,
-					LocaleUtil.getMostRelevantLocale(), null, null),
-				_getFilterString(fdsName, sharingEntriesClassPKs, userId), null,
-				null, null);
-
-			for (ObjectEntry objectEntry : page.getItems()) {
-				if (sharingEntriesClassPKs.contains(objectEntry.getId())) {
-					sharedObjectEntries.add(objectEntry);
-				}
-				else {
-					ownedObjectEntries.add(objectEntry);
-				}
-			}
-
-			JSONArray jsonArray = JSONUtil.putAll(
-				JSONUtil.put(
-					"headerVisible", false
-				).put(
-					"items", _toJSONArray(ownedObjectEntries)
-				).put(
-					"label",
-					language.get(portal.getLocale(httpServletRequest), "owned")
-				));
-
-			if (!sharedObjectEntries.isEmpty()) {
-				jsonArray.put(
-					JSONUtil.put(
-						"headerVisible", true
-					).put(
-						"items", _toJSONArray(sharedObjectEntries)
-					).put(
-						"label",
-						language.get(
-							portal.getLocale(httpServletRequest),
-							"shared-with-me")
-					));
-			}
-
-			return jsonArray;
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn("Unable to serialize snapshots", exception);
-			}
-
-			return JSONUtil.putAll();
-		}
-		finally {
-			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(false);
-		}
-	}
-
-	protected JSONObject serializeUserConfiguration(
-		String fdsName, HttpServletRequest httpServletRequest,
-		ObjectDefinitionLocalService objectDefinitionLocalService) {
-
-		try {
-			ObjectDefinition objectDefinition =
-				objectDefinitionLocalService.
-					fetchObjectDefinitionByExternalReferenceCode(
-						"L_DATA_SET_USER_CONFIGURATION",
-						portal.getCompanyId(httpServletRequest));
-
-			if (objectDefinition == null) {
-				return null;
-			}
-
-			User user = portal.getUser(httpServletRequest);
-
-			if (user == null) {
-				return null;
-			}
-
-			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry =
-				objectEntryLocalService.fetchObjectEntry(
-					user.getExternalReferenceCode() + StringPool.UNDERLINE +
-						fdsName,
-					0, objectDefinition.getObjectDefinitionId());
-
-			if (serviceBuilderObjectEntry == null) {
-				return null;
-			}
-
-			Map<String, Serializable> values =
-				serviceBuilderObjectEntry.getValues();
-
-			String configurationJSON = GetterUtil.getString(
-				values.get("configuration"));
-
-			if (Validator.isNull(configurationJSON)) {
-				return null;
-			}
-
-			return jsonFactory.createJSONObject(configurationJSON);
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn("Unable to serialize user configuration", exception);
-			}
-
-			return null;
-		}
-	}
-
 	@Reference
 	protected ClassNameLocalService classNameLocalService;
 
@@ -713,6 +686,15 @@ public class SystemFDSSerializer implements FDSSerializer {
 
 	@Reference
 	protected UserGroupLocalService userGroupLocalService;
+
+	private FDSAPIURLBuilder _createFDSAPIURLBuilder(
+		HttpServletRequest httpServletRequest, String restApplication,
+		String restEndpoint, String restSchema) {
+
+		return new FDSAPIURLBuilder(
+			fdsAPIURLResolverRegistry, httpServletRequest, restApplication,
+			restEndpoint, restSchema);
+	}
 
 	private String _getFilterString(
 		String fdsName, Set<Long> sharingEntriesClassPKs, long userId) {
