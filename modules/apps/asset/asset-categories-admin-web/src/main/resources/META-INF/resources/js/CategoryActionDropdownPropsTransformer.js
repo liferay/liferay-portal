@@ -8,7 +8,7 @@ import {
 	openSelectionModal,
 	openToast,
 } from 'frontend-js-components-web';
-import {setFormValues, sub} from 'frontend-js-web';
+import {escapeHTML, setFormValues, sub} from 'frontend-js-web';
 
 import openDeleteCategoryModal from './openDeleteCategoryModal';
 
@@ -53,7 +53,7 @@ const ACTIONS = {
 							Liferay.Language.get(
 								'unable-to-move-the-category-x-into-itself-or-one-of-its-children'
 							),
-							categoryTitle
+							escapeHTML(categoryTitle)
 						),
 						type: 'danger',
 					});
