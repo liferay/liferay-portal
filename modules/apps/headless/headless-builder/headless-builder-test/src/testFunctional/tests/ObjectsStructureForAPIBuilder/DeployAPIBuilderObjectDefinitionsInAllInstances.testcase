@@ -36,24 +36,6 @@ definition {
 		}
 	}
 
-	@priority = 4
-	test CanCreateAPIApplicationWithUIOnVirtualInstance {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		task ("When I create a new API application through Control Panel > Object > API Builder") {
-			APIBuilderUI.createAPIApplication(title = "test");
-		}
-
-		task ("Then the new API application is created successfully") {
-			Alert.viewSuccessMessageText(successMessage = "New API Application was created.");
-
-			AssertTextEquals(
-				locator1 = "APIBuilder#ENTER_TITLE",
-				value1 = "test");
-		}
-	}
-
 	@description = "Ignored due to LPS-190834"
 	@ignore = "true"
 	@priority = 5

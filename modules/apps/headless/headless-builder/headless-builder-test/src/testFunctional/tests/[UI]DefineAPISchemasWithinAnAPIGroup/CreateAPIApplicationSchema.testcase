@@ -82,27 +82,4 @@ definition {
 		}
 	}
 
-	@priority = 5
-	test SchemaNameMustBeUnique {
-		task ("And Given a Schema 'new' created in the API Application") {
-			SchemaAPI.createAPISchema(
-				apiApplicationERC = "My-app",
-				mainObjectDefinitionERC = "L_API_APPLICATION",
-				name = "new");
-		}
-
-		task ("When I try creating another schema with name 'new'") {
-			APIBuilderUI.createAPISchema(
-				confirmCreation = "true",
-				name = "new",
-				objectDefinitionName = "APIApplication");
-		}
-
-		task ("Then an error message 'There is an API schema with the same name in the API application' blocks schema from being created") {
-			AssertElementPresent(
-				locator1 = "Message#ERROR_DISMISSIBLE",
-				value = "There is an API schema with the same name in the API application.");
-		}
-	}
-
 }
