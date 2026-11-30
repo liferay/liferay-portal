@@ -63,7 +63,7 @@ export class FeatureFlagApiHelper {
 
 							resolve({
 								dependentFeatureFlags:
-									json.dependenciesFulfilled,
+									json.dependentFeatureFlags,
 								featureFlag: json.featureFlag,
 							});
 						})
