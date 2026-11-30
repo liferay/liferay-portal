@@ -67,9 +67,9 @@ export interface CMSFile {
 
 export interface DLFile {
 	embedded: {
-		adaptedImages?: Array<{contentUrl: string}>;
 		contentUrl?: string;
 		encodingFormat?: string;
+		file?: {mimeType?: string; thumbnailURL?: string};
 		id: number;
 		name?: string;
 		title?: string;
@@ -91,6 +91,7 @@ export type AnyFileItem = {
 		title?: string;
 		videoURL?: string;
 	};
+	entryClassName?: string;
 	title: string;
 };
 

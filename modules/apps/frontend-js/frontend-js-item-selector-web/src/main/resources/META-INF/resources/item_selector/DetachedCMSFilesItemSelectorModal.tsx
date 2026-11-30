@@ -183,6 +183,19 @@ async function isFolderAvailable(folder: FolderCrumb): Promise<boolean> {
 		return true;
 	}
 
+	if (folder.type === 'dl') {
+		try {
+			const response = await fetch(
+				`/o/headless-delivery/v1.0/document-folders/${folder.id}`
+			);
+
+			return response.status !== 404;
+		}
+		catch (error) {
+			return true;
+		}
+	}
+
 	try {
 		const response = await fetch(
 			`${OBJECT_ENTRY_FOLDERS_API_URL}/${folder.id}`
@@ -234,7 +247,6 @@ const DetachedCMSFilesItemSelectorModal = <T extends Record<string, any>>(
 			return restoredFolders ?? getRootBreadcrumbFolders(rootLabel);
 		}
 	);
-
 	const isBrowserTabVisible = useBrowserTabVisibility();
 	const lastRequestTimeRef = useRef(new Date().toISOString());
 	const activeKeyRef = useRef(activeKey);
@@ -328,7 +340,12 @@ const DetachedCMSFilesItemSelectorModal = <T extends Record<string, any>>(
 	);
 
 	const navigateToFolder = useCallback(
-		(folder: {id: number; label: string; scopeId?: number | null}) => {
+		(folder: {
+			id: number;
+			label: string;
+			scopeId?: number | null;
+			type?: 'cms' | 'dl';
+		}) => {
 			setBreadcrumbFolders((path) => [...path, folder]);
 		},
 		[]
@@ -386,6 +403,11 @@ const DetachedCMSFilesItemSelectorModal = <T extends Record<string, any>>(
 													scopeId:
 														itemData?.embedded
 															.scopeId ?? 0,
+													type:
+														itemData?.entryClassName ===
+														DL_FOLDER_CLASS_NAME
+															? 'dl'
+															: 'cms',
 												});
 											}}
 										>
@@ -489,6 +511,11 @@ const DetachedCMSFilesItemSelectorModal = <T extends Record<string, any>>(
 										id: item?.embedded?.id ?? 0,
 										label: getFolderLabel(item),
 										scopeId: item?.embedded?.scopeId ?? 0,
+										type:
+											item?.entryClassName ===
+											DL_FOLDER_CLASS_NAME
+												? 'dl'
+												: 'cms',
 									}),
 								...(view.contentRenderer === 'cards'
 									? {onSelectChange: null, symbol: 'folder'}

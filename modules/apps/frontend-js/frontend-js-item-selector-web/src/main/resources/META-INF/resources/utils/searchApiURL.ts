@@ -6,6 +6,47 @@
 const DL_FILE_ENTRY_CLASS_NAME =
 	'com.liferay.document.library.kernel.model.DLFileEntry';
 
+const DL_FOLDER_CLASS_NAME =
+	'com.liferay.document.library.kernel.model.DLFolder';
+
+function buildSearchURL(params: Record<string, string>) {
+	const url = new URL('/o/search/v1.0/search', location.origin);
+
+	url.search = new URLSearchParams({
+		emptySearch: 'true',
+		nestedFields: 'description,embedded,file.mimeType,file.thumbnailURL',
+		...params,
+	}).toString();
+
+	return url.toString();
+}
+
+export function buildDLApiURL(
+	extensions: string[],
+	siteId: number,
+	folderId: number | null
+): string {
+	const predicates = [
+		`(scopeGroupId eq ${siteId})`,
+		`(folderId eq ${folderId ?? 0})`,
+		'(status eq 0)',
+	];
+
+	// DL folders have no extension field, so "extension eq null" keeps them
+	// while files are filtered by extension.
+
+	if (extensions.length) {
+		const extList = extensions.map((ext) => `'${ext}'`).join(',');
+
+		predicates.push(`(extension in (${extList}) or extension eq null)`);
+	}
+
+	return buildSearchURL({
+		entryClassNames: `${DL_FILE_ENTRY_CLASS_NAME},${DL_FOLDER_CLASS_NAME}`,
+		filter: predicates.join(' and '),
+	});
+}
+
 export function buildSpacesApiURL({
 	filters = [],
 	folderId,
@@ -13,9 +54,7 @@ export function buildSpacesApiURL({
 	filters?: string[];
 	folderId?: number | null;
 }) {
-	const url = new URL('/o/search/v1.0/search', location.origin);
-
-	const scopePredicates = folderId
+	const predicates = folderId
 		? [`(folderId eq ${folderId})`]
 		: [
 				'(cmsRoot eq true)',
@@ -23,36 +62,9 @@ export function buildSpacesApiURL({
 				'(rootDescendantNode eq false)',
 			];
 
-	const filter = [...scopePredicates, '(status in (0, 2, 3))']
-		.concat(filters.filter(Boolean))
-		.join(' and ');
+	predicates.push('(status in (0, 2, 3))');
 
-	url.search = new URLSearchParams({
-		emptySearch: 'true',
-		filter,
-		nestedFields: 'description,embedded,file.mimeType,file.thumbnailURL',
-	}).toString();
+	filters.filter(Boolean).forEach((f) => predicates.push(f));
 
-	return url.toString();
-}
-
-export function buildDLApiURL(extensions: string[], siteId: number): string {
-	const url = new URL('/o/search/v1.0/search', location.origin);
-
-	const predicates = [`(scopeGroupId eq ${siteId})`, '(status eq 0)'];
-
-	if (extensions.length) {
-		const extList = extensions.map((ext) => `'${ext}'`).join(',');
-
-		predicates.push(`(extension in (${extList}))`);
-	}
-
-	url.search = new URLSearchParams({
-		emptySearch: 'true',
-		entryClassNames: DL_FILE_ENTRY_CLASS_NAME,
-		filter: predicates.join(' and '),
-		nestedFields: 'adaptedImages,embedded',
-	}).toString();
-
-	return url.toString();
+	return buildSearchURL({filter: predicates.join(' and ')});
 }

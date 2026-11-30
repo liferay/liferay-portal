@@ -13,9 +13,11 @@ export function normalizeDLItem(item: DLFile): CMSFile {
 		embedded: {
 			file: {
 				link: {href: item.embedded.contentUrl ?? ''},
-				mimeType: item.embedded.encodingFormat ?? '',
-				thumbnailURL:
-					item.embedded.adaptedImages?.[0]?.contentUrl ?? '',
+				mimeType:
+					item.embedded.file?.mimeType ??
+					item.embedded.encodingFormat ??
+					'',
+				thumbnailURL: item.embedded.file?.thumbnailURL ?? '',
 			},
 			id: item.embedded.id,
 			title,

@@ -65,9 +65,11 @@ export interface IItemSelectorModalProps<T> {
 	allowedExtensions?: string;
 
 	/**
-	 * The URL that will be fetched to return the items.
+	 * The URL that will be fetched to return the items. When omitted, FDS
+	 * renders the items passed via fdsProps.items without making a network
+	 * request.
 	 */
-	apiURL: string;
+	apiURL?: string;
 
 	/**
 	 * Configuration of @clayui/breadcrumb items to show above the FDS table

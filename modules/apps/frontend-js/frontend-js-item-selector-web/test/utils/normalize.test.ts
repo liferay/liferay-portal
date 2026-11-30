@@ -10,12 +10,15 @@ import {
 } from '../../src/main/resources/META-INF/resources/utils/normalize';
 
 describe('normalizeDLItem', () => {
-	it('maps a DL item to the CMS file shape', () => {
+	it('maps a DL search API item to the CMS file shape', () => {
 		const result = normalizeDLItem({
 			embedded: {
-				adaptedImages: [{contentUrl: 'http://example.com/thumb.jpg'}],
 				contentUrl: 'http://example.com/image.jpg',
 				encodingFormat: 'image/jpeg',
+				file: {
+					mimeType: 'image/jpeg',
+					thumbnailURL: 'http://example.com/thumb.jpg',
+				},
 				id: 1,
 				title: 'My Image',
 			},
@@ -33,7 +36,7 @@ describe('normalizeDLItem', () => {
 		);
 	});
 
-	it('uses an empty thumbnailURL for non-image files that have no adapted images', () => {
+	it('uses an empty thumbnailURL when no file object is present', () => {
 		const result = normalizeDLItem({
 			embedded: {
 				contentUrl: 'http://example.com/video.mp4',

@@ -7,6 +7,7 @@ export type FolderCrumb = {
 	id: number | null;
 	label: string;
 	scopeId?: number | null;
+	type?: 'cms' | 'dl';
 };
 
 /**

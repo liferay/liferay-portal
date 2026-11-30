@@ -294,16 +294,13 @@ function CMSFileSelectorModal({
 	);
 
 	const buildApiURL = useCallback(
-		(folderId: number | null) => {
-			if (activeSiteId !== null) {
-				return buildDLApiURL(extensionList, activeSiteId);
-			}
-
-			return buildSpacesApiURL({
-				filters: cmsFdsFilters,
-				folderId: folderId ?? undefined,
-			});
-		},
+		(folderId: number | null) =>
+			activeSiteId !== null
+				? buildDLApiURL(extensionList, activeSiteId, folderId)
+				: buildSpacesApiURL({
+						filters: cmsFdsFilters,
+						folderId: folderId ?? undefined,
+					}),
 		[activeSiteId, cmsFdsFilters, extensionList]
 	);
 

@@ -318,6 +318,82 @@ describe('openCMSFileSelectorModal', () => {
 		});
 	});
 
+	it('reopens at the root when a remembered DL folder was deleted', async () => {
+		setLastBreadcrumbFolders(FOLDER_MEMORY_KEY, [
+			{id: null, label: 'Files'},
+			{id: 555, label: 'Folder', scopeId: 1, type: 'dl'},
+		]);
+
+		mockedFetch.mockImplementation((url) => {
+			if (url.toString().includes('/document-folders/555')) {
+				return Promise.resolve({ok: false, status: 404});
+			}
+
+			return jsonResponse([fileItem]);
+		});
+
+		openModal({
+			folderMemoryKey: FOLDER_MEMORY_KEY,
+			groupId: 123,
+			onSelect: jest.fn(),
+		});
+
+		await screen.findByRole('dialog');
+
+		await waitFor(() => {
+			expect(getLastBreadcrumbFolders(FOLDER_MEMORY_KEY)).toBeNull();
+		});
+
+		await waitFor(() => {
+			expect(
+				getDecodedSearchURLs().some(
+					(url) => !url.includes('folderId eq ')
+				)
+			).toBe(true);
+		});
+
+		expect(
+			mockedFetch.mock.calls.some(([url]) =>
+				url?.toString?.().includes('/document-folders/555')
+			)
+		).toBe(true);
+	});
+
+	it('keeps a remembered DL folder when its validation request fails transiently', async () => {
+		setLastBreadcrumbFolders(FOLDER_MEMORY_KEY, [
+			{id: null, label: 'Files'},
+			{id: 555, label: 'Folder', scopeId: 1, type: 'dl'},
+		]);
+
+		mockedFetch.mockImplementation((url) => {
+			if (url.toString().includes('/document-folders/555')) {
+				return Promise.resolve({ok: false, status: 500});
+			}
+
+			return jsonResponse([fileItem]);
+		});
+
+		openModal({
+			folderMemoryKey: FOLDER_MEMORY_KEY,
+			groupId: 123,
+			onSelect: jest.fn(),
+		});
+
+		await screen.findByRole('dialog');
+
+		await waitFor(() => {
+			expect(getDecodedSearchURLs().length).toBeGreaterThan(0);
+		});
+
+		expect(getLastBreadcrumbFolders(FOLDER_MEMORY_KEY)).not.toBeNull();
+
+		expect(
+			getDecodedSearchURLs().every((url) =>
+				url.includes('folderId eq 555')
+			)
+		).toBe(true);
+	});
+
 	it('does not restore a folder remembered by a different field', async () => {
 		setLastBreadcrumbFolders(FOLDER_MEMORY_KEY, [
 			{id: null, label: 'Files'},
@@ -384,7 +460,7 @@ describe('openCMSFileSelectorModal', () => {
 			Liferay.FeatureFlags['LPD-95652'] = false;
 		});
 
-		it('switches to DL search when clicking a site in the sidebar', async () => {
+		it('switches to DL search API when clicking a site in the sidebar', async () => {
 			const user = userEvent.setup();
 
 			openModal({
@@ -399,14 +475,19 @@ describe('openCMSFileSelectorModal', () => {
 
 			await waitFor(() => {
 				expect(
-					getDecodedSearchURLs().some((url) =>
-						url.includes('scopeGroupId eq 456')
+					getDecodedSearchURLs().some(
+						(url) =>
+							url.includes('scopeGroupId eq 456') &&
+							url.includes('folderId eq 0') &&
+							url.includes(
+								'com.liferay.document.library.kernel.model.DLFolder'
+							)
 					)
 				).toBe(true);
 			});
 		});
 
-		it('applies the extension filter to DL search even when filters prop is also passed', async () => {
+		it('applies the extension filter to DL search request even when filters prop is also passed', async () => {
 			const user = userEvent.setup();
 
 			openModal({
