@@ -196,8 +196,15 @@ public class ExportLayoutsProcessesDisplayContext {
 			return _searchContainerId;
 		}
 
-		_searchContainerId = ParamUtil.getString(
+		String searchContainerId = ParamUtil.getString(
 			_httpServletRequest, "searchContainerId");
+
+		if (Objects.equals(searchContainerId, "exportLayoutProcesses")) {
+			_searchContainerId = searchContainerId;
+		}
+		else {
+			_searchContainerId = StringPool.BLANK;
+		}
 
 		return _searchContainerId;
 	}
