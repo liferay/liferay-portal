@@ -8,6 +8,14 @@ components:
                             items:
                                 type: string
                             type: array
+        ApplyDefaultValuesObjectBulkSelectionAction:
+            allOf:
+                -   $ref: "#/components/schemas/BulkAction"
+                -   properties:
+                        overrideAll:
+                            type: boolean
+                        previousDefaultValues:
+                            type: string
         AssetUsage:
             properties:
                 name:
@@ -36,6 +44,7 @@ components:
             discriminator:
                 mapping:
                     AddObjectToProjectBulkSelectionAction: "#/components/schemas/AddObjectToProjectBulkSelectionAction"
+                    ApplyDefaultValuesObjectBulkSelectionAction: "#/components/schemas/ApplyDefaultValuesObjectBulkSelectionAction"
                     AssignStructureDefaultWorkflowBulkSelectionAction: "#/components/schemas/AssignStructureDefaultWorkflowBulkSelectionAction"
                     AssignToObjectBulkSelectionAction: "#/components/schemas/AssignToObjectBulkSelectionAction"
                     CopyObjectBulkSelectionAction: "#/components/schemas/CopyObjectBulkSelectionAction"
@@ -67,6 +76,7 @@ components:
                 type:
                     enum:
                         -   AddObjectToProjectBulkSelectionAction
+                        -   ApplyDefaultValuesObjectBulkSelectionAction
                         -   AssignStructureDefaultWorkflowBulkSelectionAction
                         -   AssignToObjectBulkSelectionAction
                         -   CopyObjectBulkSelectionAction
