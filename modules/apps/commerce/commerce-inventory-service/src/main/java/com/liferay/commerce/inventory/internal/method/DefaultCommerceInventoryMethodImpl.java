@@ -185,15 +185,6 @@ public class DefaultCommerceInventoryMethodImpl
 	}
 
 	@Override
-	public boolean hasStockQuantity(
-		long companyId, BigDecimal quantity, String sku,
-		String unitOfMeasureKey) {
-
-		return BigDecimalUtil.lte(
-			quantity, getStockQuantity(companyId, sku, unitOfMeasureKey));
-	}
-
-	@Override
 	@Transactional(
 		propagation = Propagation.REQUIRED, rollbackFor = Exception.class
 	)

@@ -46,10 +46,6 @@ public interface CommerceInventoryEngine {
 			String unitOfMeasureKey)
 		throws PortalException;
 
-	public boolean hasStockQuantity(
-		long companyId, long commerceCatalogGroupId, BigDecimal quantity,
-		String sku, String unitOfMeasureKey);
-
 	public void increaseStockQuantity(
 			long userId, long commerceCatalogGroupId,
 			long commerceInventoryWarehouseId, BigDecimal quantity, String sku,

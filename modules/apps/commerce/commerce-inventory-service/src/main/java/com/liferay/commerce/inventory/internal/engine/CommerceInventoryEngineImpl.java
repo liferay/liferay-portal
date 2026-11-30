@@ -131,22 +131,6 @@ public class CommerceInventoryEngineImpl implements CommerceInventoryEngine {
 	}
 
 	@Override
-	public boolean hasStockQuantity(
-		long companyId, long commerceCatalogGroupId, BigDecimal quantity,
-		String sku, String unitOfMeasureKey) {
-
-		CommerceInventoryMethod commerceInventoryMethod =
-			_getCommerceInventoryMethod(commerceCatalogGroupId);
-
-		if (commerceInventoryMethod == null) {
-			return false;
-		}
-
-		return commerceInventoryMethod.hasStockQuantity(
-			companyId, quantity, sku, unitOfMeasureKey);
-	}
-
-	@Override
 	@Transactional(
 		propagation = Propagation.REQUIRED, rollbackFor = Exception.class
 	)
