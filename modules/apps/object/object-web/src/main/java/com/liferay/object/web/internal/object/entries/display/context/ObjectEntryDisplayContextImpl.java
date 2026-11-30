@@ -437,7 +437,6 @@ public class ObjectEntryDisplayContextImpl
 		PortletURL portletURL = PortletURLUtil.getCurrent(
 			_objectRequestHelper.getLiferayPortletRequest(),
 			_objectRequestHelper.getLiferayPortletResponse());
-
 		long screenNavigationCategoryKey = ParamUtil.getLong(
 			_objectRequestHelper.getRequest(), "screenNavigationCategoryKey");
 
