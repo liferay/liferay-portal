@@ -7,6 +7,15 @@ interface IBeforeNavigateEvent {
 	path: string;
 }
 
+function isBrowserAt(path: string): boolean {
+	const url = new URL(path, window.location.origin);
+
+	return (
+		url.pathname === window.location.pathname &&
+		url.search === window.location.search
+	);
+}
+
 /**
  * Blocks the navigation while there are unsaved changes and asks the user
  * whether to leave. The caller renders the returned modal. Reloading or
@@ -27,12 +36,31 @@ export function useUnsavedChangesPrompt(
 			return;
 		}
 
+		const {hash, pathname, search} = window.location;
+
+		const currentPath = `${pathname}${search}${hash}`;
+
 		const handleBeforeNavigate = (event: IBeforeNavigateEvent) => {
 			if (leavingRef.current) {
 				return;
 			}
 
 			event.originalEvent.preventDefault();
+
+			if (isBrowserAt(event.path)) {
+				window.history.pushState(
+					{
+						form: false,
+						path: currentPath,
+						redirectPath: currentPath,
+						scrollLeft: 0,
+						scrollTop: 0,
+						senna: true,
+					},
+					'',
+					currentPath
+				);
+			}
 
 			setPath(event.path);
 
