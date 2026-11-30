@@ -9,7 +9,7 @@ import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.expando.kernel.model.ExpandoColumn;
 import com.liferay.expando.kernel.model.ExpandoColumnConstants;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
-import com.liferay.expando.kernel.util.ExpandoBridgeFactory;
+import com.liferay.expando.kernel.util.ExpandoBridgeFactoryUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.search.BooleanQuery;
 import com.liferay.portal.kernel.search.ParseException;
@@ -58,7 +58,7 @@ public class ExpandoQueryContributorHelperImpl
 		String className, BooleanQuery booleanQuery, String keywords,
 		SearchContext searchContext) {
 
-		ExpandoBridge expandoBridge = _expandoBridgeFactory.getExpandoBridge(
+		ExpandoBridge expandoBridge = ExpandoBridgeFactoryUtil.getExpandoBridge(
 			searchContext.getCompanyId(), className);
 
 		Set<String> attributeNames = SetUtil.fromEnumeration(
@@ -157,9 +157,6 @@ public class ExpandoQueryContributorHelperImpl
 		return _localization.getLocalizedName(
 			name, LocaleUtil.toLanguageId(locale));
 	}
-
-	@Reference
-	private ExpandoBridgeFactory _expandoBridgeFactory;
 
 	@Reference
 	private ExpandoColumnLocalService _expandoColumnLocalService;

@@ -9,7 +9,7 @@ import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.expando.kernel.model.ExpandoColumn;
 import com.liferay.expando.kernel.model.ExpandoColumnConstants;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
-import com.liferay.expando.kernel.util.ExpandoBridgeFactory;
+import com.liferay.expando.kernel.util.ExpandoBridgeFactoryUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.search.BooleanQuery;
@@ -80,6 +80,7 @@ public abstract class BaseExpandoTestCase extends BaseIndexingTestCase {
 
 	@After
 	public void tearDown() {
+		_expandoBridgeFactoryUtilMockedStatic.close();
 		_expandoBridgeUtilMockedStatic.close();
 	}
 
@@ -175,31 +176,6 @@ public abstract class BaseExpandoTestCase extends BaseIndexingTestCase {
 		return expandoBridge;
 	}
 
-	protected ExpandoBridgeFactory createExpandoBridgeFactory() {
-		ExpandoBridgeFactory expandoBridgeFactory = Mockito.mock(
-			ExpandoBridgeFactory.class);
-
-		Mockito.doReturn(
-			createExpandoBridge(
-				_ATTRIBUTE_KEYWORD, ExpandoColumnConstants.INDEX_TYPE_KEYWORD)
-		).when(
-			expandoBridgeFactory
-		).getExpandoBridge(
-			Mockito.anyLong(), Mockito.eq(_CLASS_NAME_KEYWORD)
-		);
-
-		Mockito.doReturn(
-			createExpandoBridge(
-				_ATTRIBUTE_TEXT, ExpandoColumnConstants.INDEX_TYPE_TEXT)
-		).when(
-			expandoBridgeFactory
-		).getExpandoBridge(
-			Mockito.anyLong(), Mockito.eq(_CLASS_NAME_TEXT)
-		);
-
-		return expandoBridgeFactory;
-	}
-
 	protected ExpandoColumn createExpandoColumn(int indexType) {
 		ExpandoColumn expandoColumn = Mockito.mock(ExpandoColumn.class);
 
@@ -246,14 +222,12 @@ public abstract class BaseExpandoTestCase extends BaseIndexingTestCase {
 	protected ExpandoQueryContributorHelper
 		createExpandoQueryContributorHelper() {
 
+		_setUpExpandoBridgeFactoryUtil();
 		setUpExpandoBridgeUtil();
 
 		ExpandoQueryContributorHelperImpl expandoQueryContributorHelperImpl =
 			new ExpandoQueryContributorHelperImpl();
 
-		ReflectionTestUtil.setFieldValue(
-			expandoQueryContributorHelperImpl, "_expandoBridgeFactory",
-			createExpandoBridgeFactory());
 		ReflectionTestUtil.setFieldValue(
 			expandoQueryContributorHelperImpl, "_expandoColumnLocalService",
 			createExpandoColumnLocalService());
@@ -321,6 +295,28 @@ public abstract class BaseExpandoTestCase extends BaseIndexingTestCase {
 		);
 	}
 
+	private void _setUpExpandoBridgeFactoryUtil() {
+		ExpandoBridge keywordExpandoBridge = createExpandoBridge(
+			_ATTRIBUTE_KEYWORD, ExpandoColumnConstants.INDEX_TYPE_KEYWORD);
+
+		_expandoBridgeFactoryUtilMockedStatic.when(
+			() -> ExpandoBridgeFactoryUtil.getExpandoBridge(
+				Mockito.anyLong(), Mockito.eq(_CLASS_NAME_KEYWORD))
+		).thenReturn(
+			keywordExpandoBridge
+		);
+
+		ExpandoBridge textExpandoBridge = createExpandoBridge(
+			_ATTRIBUTE_TEXT, ExpandoColumnConstants.INDEX_TYPE_TEXT);
+
+		_expandoBridgeFactoryUtilMockedStatic.when(
+			() -> ExpandoBridgeFactoryUtil.getExpandoBridge(
+				Mockito.anyLong(), Mockito.eq(_CLASS_NAME_TEXT))
+		).thenReturn(
+			textExpandoBridge
+		);
+	}
+
 	private static final String _ATTRIBUTE_KEYWORD =
 		RandomTestUtil.randomString();
 
@@ -343,6 +339,9 @@ public abstract class BaseExpandoTestCase extends BaseIndexingTestCase {
 	private static FieldQueryFactoryImpl _fieldQueryFactoryImpl;
 	private static ServiceRegistration<?> _fieldQueryFactoryServiceRegistration;
 
+	private final MockedStatic<ExpandoBridgeFactoryUtil>
+		_expandoBridgeFactoryUtilMockedStatic = Mockito.mockStatic(
+			ExpandoBridgeFactoryUtil.class);
 	private final MockedStatic<ExpandoBridgeUtil>
 		_expandoBridgeUtilMockedStatic = Mockito.mockStatic(
 			ExpandoBridgeUtil.class);

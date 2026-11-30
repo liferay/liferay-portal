@@ -15,7 +15,7 @@ import com.liferay.document.library.test.util.BaseDLAppTestCase;
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.expando.kernel.model.ExpandoColumnConstants;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
-import com.liferay.expando.kernel.util.ExpandoBridgeFactory;
+import com.liferay.expando.kernel.util.ExpandoBridgeFactoryUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.comment.CommentManagerUtil;
@@ -60,7 +60,7 @@ public class DLAppServiceWhenDeletingAFileEntryTest extends BaseDLAppTestCase {
 	public void testShouldDeleteFieEntryWithCustomFieldInPublication()
 		throws Exception {
 
-		ExpandoBridge expandoBridge = _expandoBridgeFactory.getExpandoBridge(
+		ExpandoBridge expandoBridge = ExpandoBridgeFactoryUtil.getExpandoBridge(
 			group.getCompanyId(), DLFileEntry.class.getName());
 
 		expandoBridge.addAttribute(
@@ -83,9 +83,6 @@ public class DLAppServiceWhenDeletingAFileEntryTest extends BaseDLAppTestCase {
 
 	@Inject
 	private CTCollectionLocalService _ctCollectionLocalService;
-
-	@Inject
-	private ExpandoBridgeFactory _expandoBridgeFactory;
 
 	@Inject
 	private ExpandoColumnLocalService _expandoColumnLocalService;
