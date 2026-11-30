@@ -67,6 +67,7 @@ export class JSONWebServicesLayoutPageTemplateEntryApiHelper {
 		groupId,
 		layoutPageTemplateCollectionId = '0',
 		layoutPageTemplateEntryKey = '',
+		masterLayoutPlid = '0',
 		name,
 		type = 'basic',
 	}: {
@@ -74,6 +75,7 @@ export class JSONWebServicesLayoutPageTemplateEntryApiHelper {
 		groupId: string;
 		layoutPageTemplateCollectionId?: string;
 		layoutPageTemplateEntryKey?: string;
+		masterLayoutPlid?: string;
 		name: string;
 		type?: LayoutPageTemplateEntryType;
 	}): Promise<LayoutPageTemplateEntry> {
@@ -91,7 +93,7 @@ export class JSONWebServicesLayoutPageTemplateEntryApiHelper {
 		);
 		urlSearchParams.append('name', name);
 		urlSearchParams.append('type', LAYOUT_PAGE_TEMPLATE_ENTRY_TYPES[type]);
-		urlSearchParams.append('masterLayoutPlid', '0');
+		urlSearchParams.append('masterLayoutPlid', masterLayoutPlid);
 		urlSearchParams.append('status', '0');
 		urlSearchParams.append('serviceContext', JSON.stringify({}));
 
