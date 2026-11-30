@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionRegistryUtil;
 import com.liferay.portal.kernel.servlet.HttpMethods;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.BaseExceptionMapper;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.Problem;
@@ -27,8 +28,6 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Providers;
-
-import java.util.Arrays;
 
 /**
  * Converts any {@code PrincipalException} to a {@code 404} error in case it is
@@ -78,9 +77,7 @@ public class PrincipalExceptionMapper
 			return true;
 		}
 
-		if (Arrays.equals(
-				mustHavePermission.actionId, new String[] {ActionKeys.VIEW})) {
-
+		if (ArrayUtil.contains(mustHavePermission.actionId, ActionKeys.VIEW)) {
 			return false;
 		}
 
