@@ -7,6 +7,7 @@ package com.liferay.portal.osgi.web.servlet.context.helper.internal;
 
 import com.liferay.petra.executor.PortalExecutorManager;
 import com.liferay.petra.reflect.ReflectionUtil;
+import com.liferay.portal.kernel.module.util.Closer;
 import com.liferay.portal.osgi.web.servlet.JSPServletFactory;
 import com.liferay.portal.osgi.web.servlet.context.helper.ServletContextHelperFactory;
 import com.liferay.portal.osgi.web.servlet.context.helper.ServletContextHelperRegistration;
@@ -18,7 +19,6 @@ import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParserFactory;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -58,22 +58,23 @@ public class ServletContextHelperFactoryImpl
 			ReflectionUtil.throwException(exception);
 		}
 
-		_executorService = _portalExecutorManager.getPortalExecutor(
-			ServletContextHelperFactoryImpl.class.getName());
+		ExecutorService executorService = _closer.register(
+			_portalExecutorManager.getPortalExecutor(
+				ServletContextHelperFactoryImpl.class.getName()),
+			ExecutorService::shutdownNow);
 
-		_serviceRegistration = bundleContext.registerService(
-			ServletContextHelperRegistration.class.getName(),
-			new ServletContextHelperRegistrationServiceFactory(
-				_jspServletFactory, _saxParserFactory, properties,
-				_executorService),
-			null);
+		_closer.register(
+			bundleContext.registerService(
+				ServletContextHelperRegistration.class.getName(),
+				new ServletContextHelperRegistrationServiceFactory(
+					_jspServletFactory, _saxParserFactory, properties,
+					executorService),
+				null));
 	}
 
 	@Deactivate
-	protected void deactivate() throws Exception {
-		_serviceRegistration.unregister();
-
-		_executorService.shutdownNow();
+	protected void deactivate() {
+		_closer.close();
 	}
 
 	private static final String _FEATURES_DISALLOW_DOCTYPE_DECL =
@@ -88,7 +89,7 @@ public class ServletContextHelperFactoryImpl
 	private static final String _FEATURES_LOAD_EXTERNAL_DTD =
 		"http://apache.org/xml/features/nonvalidating/load-external-dtd";
 
-	private ExecutorService _executorService;
+	private final Closer _closer = new Closer();
 
 	@Reference
 	private HttpServiceRuntime _httpServiceRuntime;
@@ -101,7 +102,5 @@ public class ServletContextHelperFactoryImpl
 
 	@Reference
 	private SAXParserFactory _saxParserFactory;
-
-	private ServiceRegistration<?> _serviceRegistration;
 
 }
