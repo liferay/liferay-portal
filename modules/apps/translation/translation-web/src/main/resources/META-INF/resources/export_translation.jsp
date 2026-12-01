@@ -129,8 +129,8 @@ renderResponse.setTitle(exportTranslationDisplayContext.getTitle());
 													<clay:content-col
 														cssClass="translation-experience-name"
 													>
-														<div class="text-truncate" title="<%= experience.get("label") %>">
-															<%= experience.get("label") %>
+														<div class="text-truncate" title="<%= HtmlUtil.escapeAttribute(experience.get("label")) %>">
+															<%= HtmlUtil.escape(experience.get("label")) %>
 														</div>
 													</clay:content-col>
 
@@ -138,7 +138,7 @@ renderResponse.setTitle(exportTranslationDisplayContext.getTitle());
 														cssClass="text-right"
 														expand="<%= true %>"
 													>
-														<span class="small text-secondary text-truncate"><%= experience.get("segment") %></span>
+														<span class="small text-secondary text-truncate"><%= HtmlUtil.escape(experience.get("segment")) %></span>
 													</clay:content-col>
 												</clay:content-row>
 											</clay:content-col>
