@@ -79,9 +79,6 @@
 		<column name="html" type="String" />
 		<column name="languageId" type="String" />
 		<column name="segmentsExperienceERC" type="String" />
-
-		<!-- Status fields -->
-
 		<column name="status" type="int" />
 
 		<!-- Order -->
