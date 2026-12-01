@@ -6,6 +6,7 @@
 package com.liferay.oauth2.provider.service.impl;
 
 import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.oauth2.provider.configuration.OAuth2ProviderApplicationHeadlessServerConfiguration;
 import com.liferay.oauth2.provider.constants.ClientProfile;
 import com.liferay.oauth2.provider.constants.GrantType;
 import com.liferay.oauth2.provider.constants.OAuth2ApplicationConstants;
@@ -35,6 +36,7 @@ import com.liferay.oauth2.provider.service.persistence.OAuth2AuthorizationPersis
 import com.liferay.oauth2.provider.util.OAuth2JWKValidatorUtil;
 import com.liferay.oauth2.provider.util.OAuth2SecureRandomGenerator;
 import com.liferay.oauth2.provider.util.builder.OAuth2ScopeBuilder;
+import com.liferay.osgi.util.configuration.ConfigurationFactoryUtil;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.io.unsync.UnsyncByteArrayOutputStream;
 import com.liferay.petra.string.StringBundler;
@@ -47,6 +49,7 @@ import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.ImageTypeException;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.image.ImageBag;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -60,6 +63,9 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
+import com.liferay.portal.kernel.security.fips.FIPSModeValidator;
+import com.liferay.portal.kernel.security.pwd.PasswordEncryptor;
+import com.liferay.portal.kernel.security.pwd.PasswordEncryptorUtil;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -68,6 +74,7 @@ import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PropsUtil;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -79,6 +86,10 @@ import java.awt.image.RenderedImage;
 
 import java.io.IOException;
 import java.io.InputStream;
+
+import java.nio.charset.StandardCharsets;
+
+import java.security.MessageDigest;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -92,6 +103,9 @@ import java.util.function.Consumer;
 
 import org.apache.cxf.rs.security.oauth2.utils.OAuthConstants;
 
+import org.osgi.framework.InvalidSyntaxException;
+import org.osgi.service.cm.Configuration;
+import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -355,9 +369,8 @@ public class OAuth2ApplicationLocalServiceImpl
 			rememberDevice, trustedApplication, builderConsumer,
 			serviceContext);
 
-		oAuth2Application.setExternalReferenceCode(externalReferenceCode);
-
-		return oAuth2ApplicationPersistence.update(oAuth2Application);
+		return _updateExternalReferenceCode(
+			clientSecret, externalReferenceCode, oAuth2Application);
 	}
 
 	@Override
@@ -408,9 +421,8 @@ public class OAuth2ApplicationLocalServiceImpl
 			rememberDevice, scopeAliasesList, trustedApplication,
 			serviceContext);
 
-		oAuth2Application.setExternalReferenceCode(externalReferenceCode);
-
-		return oAuth2ApplicationPersistence.update(oAuth2Application);
+		return _updateExternalReferenceCode(
+			clientSecret, externalReferenceCode, oAuth2Application);
 	}
 
 	@Override
@@ -552,6 +564,10 @@ public class OAuth2ApplicationLocalServiceImpl
 	@Override
 	public String getPlaintextClientSecret(OAuth2Application oAuth2Application)
 		throws PortalException {
+
+		if (_isEncryptedClientSecret(oAuth2Application.getClientSecret())) {
+			return null;
+		}
 
 		return _secretResolver.resolve(
 			oAuth2Application.getCompanyId(),
@@ -756,6 +772,66 @@ public class OAuth2ApplicationLocalServiceImpl
 		return oAuth2Application;
 	}
 
+	@Override
+	public boolean verifyClientSecret(
+			long companyId, String clientId, String clientSecret)
+		throws PortalException {
+
+		OAuth2Application oAuth2Application =
+			oAuth2ApplicationPersistence.fetchByC_C(companyId, clientId);
+
+		if ((oAuth2Application == null) || Validator.isBlank(clientSecret)) {
+			return false;
+		}
+
+		String currentEncryptedClientSecret =
+			oAuth2Application.getClientSecret();
+
+		if (_isEncryptedClientSecret(currentEncryptedClientSecret)) {
+			String encryptedClientSecret = PasswordEncryptorUtil.encrypt(
+				clientSecret, currentEncryptedClientSecret);
+
+			return MessageDigest.isEqual(
+				encryptedClientSecret.getBytes(StandardCharsets.UTF_8),
+				currentEncryptedClientSecret.getBytes(StandardCharsets.UTF_8));
+		}
+
+		String plaintextClientSecret = getPlaintextClientSecret(
+			oAuth2Application);
+
+		if ((plaintextClientSecret == null) ||
+			!MessageDigest.isEqual(
+				plaintextClientSecret.getBytes(StandardCharsets.UTF_8),
+				clientSecret.getBytes(StandardCharsets.UTF_8))) {
+
+			return false;
+		}
+
+		if (!_isClientSecretHashable(oAuth2Application)) {
+			return true;
+		}
+
+		if (FIPSModeValidator.isNotAllowedPassword(clientSecret)) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"Client secret of OAuth 2 application ",
+						oAuth2Application.getOAuth2ApplicationId(),
+						" is shorter than ",
+						FIPSModeValidator.PASSWORDS_MIN_LENGTH,
+						" bytes and will not be encrypted"));
+			}
+
+			return true;
+		}
+
+		_setClientSecret(clientSecret, oAuth2Application);
+
+		oAuth2ApplicationPersistence.update(oAuth2Application);
+
+		return true;
+	}
+
 	@Activate
 	protected void activate() {
 		String ianaRegisteredSchemes = PropsUtil.get(
@@ -880,14 +956,108 @@ public class OAuth2ApplicationLocalServiceImpl
 			getOAuth2ApplicationScopeAliasesId();
 	}
 
+	private boolean _isClientSecretHashable(
+		OAuth2Application oAuth2Application) {
+
+		if (!PropsValues.FIPS_ENABLED ||
+			!Objects.equals(
+				oAuth2Application.getClientAuthenticationMethod(),
+				OAuthConstants.TOKEN_ENDPOINT_AUTH_POST) ||
+			Objects.equals(
+				oAuth2Application.getExternalReferenceCode(),
+				"ANALYTICS-CLOUD") ||
+			_isHeadlessServerClientExtension(oAuth2Application)) {
+
+			return false;
+		}
+
+		return true;
+	}
+
+	private boolean _isEncryptedClientSecret(String clientSecret) {
+		return StringUtil.startsWith(
+			clientSecret,
+			StringPool.OPEN_CURLY_BRACE + PasswordEncryptor.TYPE_PBKDF2);
+	}
+
+	private boolean _isHeadlessServerClientExtension(
+		OAuth2Application oAuth2Application) {
+
+		try {
+			String factoryPid =
+				OAuth2ProviderApplicationHeadlessServerConfiguration.class.
+					getName();
+
+			Configuration[] configurations =
+				_configurationAdmin.listConfigurations(
+					"(service.factoryPid=" + factoryPid + ")");
+
+			if (configurations == null) {
+				return false;
+			}
+
+			for (Configuration configuration : configurations) {
+				if (Objects.equals(
+						oAuth2Application.getExternalReferenceCode(),
+						ConfigurationFactoryUtil.getExternalReferenceCode(
+							factoryPid,
+							Collections.singletonList(
+								configuration.getPid())))) {
+
+					return true;
+				}
+			}
+		}
+		catch (InvalidSyntaxException | IOException exception) {
+			throw new SystemException(exception);
+		}
+
+		return false;
+	}
+
 	private void _setClientSecret(
-		String clientSecret, OAuth2Application oAuth2Application) {
+			String clientSecret, OAuth2Application oAuth2Application)
+		throws PortalException {
+
+		if (Validator.isNotNull(clientSecret) &&
+			_isClientSecretHashable(oAuth2Application)) {
+
+			String originalClientSecret = oAuth2Application.getClientSecret();
+
+			if (KeyReferenceUtil.isKeyReference(originalClientSecret)) {
+				_secretManager.deleteSecret(
+					oAuth2Application.getCompanyId(),
+					KeyReferenceUtil.toKeyReference(originalClientSecret));
+			}
+
+			oAuth2Application.setClientSecret(
+				PasswordEncryptorUtil.encrypt(
+					_CLIENT_SECRET_ENCRYPTION_ALGORITHM, clientSecret, null));
+
+			return;
+		}
 
 		oAuth2Application.setClientSecret(
 			_secretResolver.store(
 				oAuth2Application.getCompanyId(),
 				String.valueOf(oAuth2Application.getOAuth2ApplicationId()),
 				clientSecret));
+	}
+
+	private OAuth2Application _updateExternalReferenceCode(
+			String clientSecret, String externalReferenceCode,
+			OAuth2Application oAuth2Application)
+		throws PortalException {
+
+		oAuth2Application.setExternalReferenceCode(externalReferenceCode);
+
+		if (_isEncryptedClientSecret(oAuth2Application.getClientSecret()) &&
+			!_isClientSecretHashable(oAuth2Application)) {
+
+			_setClientSecret(clientSecret, oAuth2Application);
+		}
+
+		return oAuth2ApplicationPersistence.update(oAuth2Application);
 	}
 
 	private void _validate(
@@ -915,6 +1085,16 @@ public class OAuth2ApplicationLocalServiceImpl
 			throw new PortalException(
 				"Client secret cannot begin with a reserved key reference " +
 					"prefix");
+		}
+
+		if (Validator.isNotNull(clientSecret) &&
+			FIPSModeValidator.isNotAllowedPassword(clientSecret)) {
+
+			throw new PortalException(
+				StringBundler.concat(
+					"Client secret must be at least ",
+					FIPSModeValidator.PASSWORDS_MIN_LENGTH,
+					" bytes in FIPS mode"));
 		}
 
 		if (clientAuthenticationMethod.equals(
@@ -948,6 +1128,12 @@ public class OAuth2ApplicationLocalServiceImpl
 						oAuth2ApplicationId);
 
 				clientSecret = oAuth2Application.getClientSecret();
+
+				if (clientAuthenticationMethod.equals("client_secret_jwt") &&
+					_isEncryptedClientSecret(clientSecret)) {
+
+					clientSecret = null;
+				}
 			}
 
 			if (Validator.isNull(clientSecret)) {
@@ -1082,6 +1268,9 @@ public class OAuth2ApplicationLocalServiceImpl
 		}
 	}
 
+	private static final String _CLIENT_SECRET_ENCRYPTION_ALGORITHM =
+		"PBKDF2WithHmacSHA256/256/600000";
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		OAuth2ApplicationLocalServiceImpl.class);
 
@@ -1139,6 +1328,9 @@ public class OAuth2ApplicationLocalServiceImpl
 			"wss", "wtai", "wyciwyg", "xcon", "xcon-userid", "xfire",
 			"xmlrpc.beep", "xmlrpc.beeps", "xmpp", "xri", "ymsgr", "z39.50",
 			"z39.50r", "z39.50s");
+
+	@Reference
+	private ConfigurationAdmin _configurationAdmin;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

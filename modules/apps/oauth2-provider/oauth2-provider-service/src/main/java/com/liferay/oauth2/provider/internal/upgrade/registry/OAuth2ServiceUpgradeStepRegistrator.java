@@ -158,6 +158,11 @@ public class OAuth2ServiceUpgradeStepRegistrator
 
 		registry.register(
 			"5.0.0", "5.0.1", new DeleteStaleOAuth2ScopeGrantsUpgradeProcess());
+
+		registry.register(
+			"5.0.1", "5.0.2",
+			UpgradeProcessFactory.alterColumnType(
+				"OAuth2Application", "clientSecret", "VARCHAR(255) null"));
 	}
 
 	@Reference

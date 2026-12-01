@@ -21,7 +21,9 @@
 		<field name="clientCredentialUserName" type="String" />
 		<field name="clientId" type="String" />
 		<field name="clientProfile" type="int" />
-		<field name="clientSecret" type="String" />
+		<field name="clientSecret" type="String">
+			<hint name="max-length">255</hint>
+		</field>
 		<field name="description" type="String">
 			<hint-collection name="TEXTAREA" />
 		</field>
