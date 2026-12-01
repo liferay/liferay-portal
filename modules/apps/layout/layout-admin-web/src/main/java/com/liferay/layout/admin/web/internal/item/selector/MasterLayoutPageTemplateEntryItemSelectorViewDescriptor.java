@@ -5,6 +5,7 @@
 
 package com.liferay.layout.admin.web.internal.item.selector;
 
+import com.liferay.design.library.util.DesignLibraryUtil;
 import com.liferay.item.selector.ItemSelectorReturnType;
 import com.liferay.item.selector.ItemSelectorViewDescriptor;
 import com.liferay.item.selector.criteria.AssetEntryItemSelectorReturnType;
@@ -15,9 +16,11 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateEntryServiceUt
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -44,6 +47,34 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptor
 
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
+
+		Group group = _themeDisplay.getRefererGroup();
+
+		if (group == null) {
+			group = _themeDisplay.getScopeGroup();
+		}
+
+		if (group.isLayoutPrototype()) {
+			_designLibraryGroupIds = new long[0];
+
+			LayoutPageTemplateEntry layoutPrototypeLayoutPageTemplateEntry =
+				LayoutPageTemplateEntryLocalServiceUtil.
+					fetchFirstLayoutPageTemplateEntry(group.getClassPK());
+
+			_groupId = layoutPrototypeLayoutPageTemplateEntry.getGroupId();
+		}
+		else if (FeatureFlagManagerUtil.isEnabled(
+					group.getCompanyId(), "LPD-81022")) {
+
+			_designLibraryGroupIds =
+				DesignLibraryUtil.fetchConnectedDesignLibraryGroupIds(
+					group.getGroupId());
+			_groupId = group.getGroupId();
+		}
+		else {
+			_designLibraryGroupIds = new long[0];
+			_groupId = group.getGroupId();
+		}
 	}
 
 	@Override
@@ -57,11 +88,16 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptor
 	}
 
 	@Override
+	public String[] getGroupTypes() {
+		return new String[] {"design-library", "site"};
+	}
+
+	@Override
 	public ItemDescriptor getItemDescriptor(
 		LayoutPageTemplateEntry layoutPageTemplateEntry) {
 
 		return new MasterLayoutPageTemplateEntryItemDescriptor(
-			layoutPageTemplateEntry);
+			_groupId, layoutPageTemplateEntry, _themeDisplay.getLocale());
 	}
 
 	@Override
@@ -85,6 +121,25 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptor
 						JavaConstants.JAKARTA_PORTLET_REQUEST),
 					_portletURL, null, "there-are-no-master-pages");
 
+		long scopeGroupId = _themeDisplay.getScopeGroupId();
+
+		if (ArrayUtil.contains(_designLibraryGroupIds, scopeGroupId)) {
+			masterLayoutPageTemplateEntrySearchContainer.setResultsAndTotal(
+				LayoutPageTemplateEntryServiceUtil.getLayoutPageTemplateEntries(
+					scopeGroupId,
+					LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+					WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null));
+
+			return masterLayoutPageTemplateEntrySearchContainer;
+		}
+
+		long refererGroupId = _themeDisplay.getRefererGroupId();
+
+		if ((refererGroupId > 0) && (refererGroupId != scopeGroupId)) {
+			return masterLayoutPageTemplateEntrySearchContainer;
+		}
+
 		List<LayoutPageTemplateEntry> masterLayoutPageTemplateEntries =
 			new ArrayList<>();
 
@@ -98,7 +153,7 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptor
 		LayoutPageTemplateEntry defaultLayoutPageTemplateEntry =
 			LayoutPageTemplateEntryServiceUtil.
 				fetchDefaultLayoutPageTemplateEntry(
-					_themeDisplay.getScopeGroupId(),
+					_groupId,
 					LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
 					WorkflowConstants.STATUS_APPROVED);
 
@@ -110,22 +165,9 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptor
 
 		masterLayoutPageTemplateEntries.add(layoutPageTemplateEntry);
 
-		Group scopeGroup = _themeDisplay.getScopeGroup();
-
-		long scopeGroupId = _themeDisplay.getScopeGroupId();
-
-		if (scopeGroup.isLayoutPrototype()) {
-			LayoutPageTemplateEntry layoutPrototypeLayoutPageTemplateEntry =
-				LayoutPageTemplateEntryLocalServiceUtil.
-					fetchFirstLayoutPageTemplateEntry(scopeGroup.getClassPK());
-
-			scopeGroupId = layoutPrototypeLayoutPageTemplateEntry.getGroupId();
-		}
-
 		masterLayoutPageTemplateEntries.addAll(
 			LayoutPageTemplateEntryServiceUtil.getLayoutPageTemplateEntries(
-				scopeGroupId,
-				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+				_groupId, LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
 				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, null));
 
@@ -136,8 +178,13 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptor
 	}
 
 	@Override
+	public boolean isScopeGroupOnly() {
+		return true;
+	}
+
+	@Override
 	public boolean isShowBreadcrumb() {
-		return false;
+		return ArrayUtil.isNotEmpty(_designLibraryGroupIds);
 	}
 
 	@Override
@@ -145,6 +192,8 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptor
 		return false;
 	}
 
+	private final long[] _designLibraryGroupIds;
+	private final long _groupId;
 	private final HttpServletRequest _httpServletRequest;
 	private final PortletURL _portletURL;
 	private final ThemeDisplay _themeDisplay;

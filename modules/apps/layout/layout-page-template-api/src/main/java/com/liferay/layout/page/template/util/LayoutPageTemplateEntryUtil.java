@@ -5,14 +5,23 @@
 
 package com.liferay.layout.page.template.util;
 
+import com.liferay.design.library.util.DesignLibraryUtil;
 import com.liferay.info.item.InfoItemFormVariation;
 import com.liferay.info.item.InfoItemServiceRegistryUtil;
 import com.liferay.info.item.provider.InfoItemFormVariationsProvider;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServiceUtil;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
+
+import java.util.Locale;
 
 /**
  * @author Mikel Lorza
@@ -48,6 +57,25 @@ public class LayoutPageTemplateEntryUtil {
 		}
 
 		return null;
+	}
+
+	public static Group fetchDesignLibraryGroup(
+		long groupId, LayoutPageTemplateEntry layoutPageTemplateEntry) {
+
+		if ((layoutPageTemplateEntry.getGroupId() == 0) ||
+			(layoutPageTemplateEntry.getGroupId() == groupId)) {
+
+			return null;
+		}
+
+		Group group = GroupLocalServiceUtil.fetchGroup(
+			layoutPageTemplateEntry.getGroupId());
+
+		if (!DesignLibraryUtil.isDesignLibraryScope(group)) {
+			return null;
+		}
+
+		return group;
 	}
 
 	public static long getClassTypeId(
@@ -130,5 +158,33 @@ public class LayoutPageTemplateEntryUtil {
 
 		return infoItemFormVariation.getExternalReferenceCode();
 	}
+
+	public static String getScopeERC(Group group) {
+		if (group == null) {
+			return StringPool.BLANK;
+		}
+
+		return group.getExternalReferenceCode();
+	}
+
+	public static String getScopeName(Group group, Locale locale) {
+		if (group == null) {
+			return StringPool.BLANK;
+		}
+
+		try {
+			return group.getDescriptiveName(locale);
+		}
+		catch (PortalException portalException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(portalException);
+			}
+
+			return StringPool.BLANK;
+		}
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		LayoutPageTemplateEntryUtil.class);
 
 }

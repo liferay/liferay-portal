@@ -7,9 +7,12 @@ package com.liferay.layout.admin.web.internal.frontend.taglib.clay.servlet.tagli
 
 import com.liferay.frontend.taglib.clay.servlet.taglib.VerticalCard;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
+import com.liferay.layout.page.template.util.LayoutPageTemplateEntryUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -35,14 +38,26 @@ public abstract class BaseMasterLayoutVerticalCard implements VerticalCard {
 		this.renderResponse = renderResponse;
 
 		httpServletRequest = PortalUtil.getHttpServletRequest(renderRequest);
+
 		_themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
+
+		_designLibraryGroup =
+			LayoutPageTemplateEntryUtil.fetchDesignLibraryGroup(
+				_themeDisplay.getScopeGroupId(), layoutPageTemplateEntry);
 	}
 
 	@Override
 	public String getCssClass() {
-		return "add-layout-action-option card-interactive " +
-			"card-interactive-primary";
+		String cssClass =
+			"add-layout-action-option card-interactive " +
+				"card-interactive-primary";
+
+		if (_designLibraryGroup != null) {
+			cssClass += " design-library-master-layout";
+		}
+
+		return cssClass;
 	}
 
 	@Override
@@ -80,6 +95,28 @@ public abstract class BaseMasterLayoutVerticalCard implements VerticalCard {
 	}
 
 	@Override
+	public String getStickerIcon() {
+		if (_designLibraryGroup != null) {
+			return "books-brush";
+		}
+
+		return null;
+	}
+
+	@Override
+	public String getStickerTitle() {
+		if (_designLibraryGroup != null) {
+			return LanguageUtil.format(
+				_themeDisplay.getLocale(), "master-from-x-design-library",
+				LayoutPageTemplateEntryUtil.getScopeName(
+					_designLibraryGroup, _themeDisplay.getLocale()),
+				false);
+		}
+
+		return null;
+	}
+
+	@Override
 	public String getTitle() {
 		return layoutPageTemplateEntry.getName();
 	}
@@ -98,6 +135,7 @@ public abstract class BaseMasterLayoutVerticalCard implements VerticalCard {
 	private static final Log _log = LogFactoryUtil.getLog(
 		BaseMasterLayoutVerticalCard.class);
 
+	private final Group _designLibraryGroup;
 	private final ThemeDisplay _themeDisplay;
 
 }

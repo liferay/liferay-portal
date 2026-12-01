@@ -5,6 +5,7 @@
 
 package com.liferay.layout.admin.web.internal.display.context;
 
+import com.liferay.design.library.util.DesignLibraryUtil;
 import com.liferay.layout.admin.web.internal.util.LayoutPageTemplatePortletUtil;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateCollection;
@@ -273,6 +274,25 @@ public class SelectLayoutPageTemplateEntryDisplayContext {
 				LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
 				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, null));
+
+		if (scopeGroup.isLayoutPrototype() ||
+			!FeatureFlagManagerUtil.isEnabled(
+				scopeGroup.getCompanyId(), "LPD-81022")) {
+
+			return masterLayoutPageTemplateEntries;
+		}
+
+		for (long designLibraryGroupId :
+				DesignLibraryUtil.fetchConnectedDesignLibraryGroupIds(
+					scopeGroupId)) {
+
+			masterLayoutPageTemplateEntries.addAll(
+				LayoutPageTemplateEntryServiceUtil.getLayoutPageTemplateEntries(
+					designLibraryGroupId,
+					LayoutPageTemplateEntryTypeConstants.MASTER_LAYOUT,
+					WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null));
+		}
 
 		return masterLayoutPageTemplateEntries;
 	}
