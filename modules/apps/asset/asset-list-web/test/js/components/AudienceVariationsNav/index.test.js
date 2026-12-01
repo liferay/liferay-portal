@@ -19,6 +19,7 @@ jest.mock('frontend-js-web', () => ({
 
 const DEFAULT_PROPS = {
 	addVariationURL: 'addVariationURL',
+	assetListEntryId: 1,
 	assetListEntryValid: true,
 	audiences: [{label: 'Audience 1', value: 'audience-1'}],
 	createAudienceURL: 'createAudienceURL',
@@ -43,11 +44,21 @@ const advanceTimers = () =>
 		jest.advanceTimersByTime(200);
 	});
 
-const renderAudienceVariationsNav = (props) =>
+const renderAudienceVariationsNav = async (props) => {
 	render(<AudienceVariationsNav {...DEFAULT_PROPS} {...props} />);
+
+	await act(async () => {});
+};
 
 describe('AudienceVariationsNav', () => {
 	beforeEach(() => {
+		jest.clearAllMocks();
+
+		Liferay.Util.Session = {
+			get: jest.fn(() => Promise.resolve(null)),
+			set: jest.fn(),
+		};
+
 		jest.useFakeTimers();
 	});
 
@@ -58,7 +69,7 @@ describe('AudienceVariationsNav', () => {
 	it('opens the add variation modal from the add button without deprecated variations', async () => {
 		const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
 
-		renderAudienceVariationsNav();
+		await renderAudienceVariationsNav();
 
 		advanceTimers();
 
@@ -74,8 +85,8 @@ describe('AudienceVariationsNav', () => {
 		).not.toBeInTheDocument();
 	});
 
-	it('does not open the hidden variations modal without available audiences', () => {
-		renderAudienceVariationsNav({
+	it('does not open the hidden variations modal without available audiences', async () => {
+		await renderAudienceVariationsNav({
 			audiences: [],
 			deprecatedVariations: DEPRECATED_VARIATIONS,
 		});
@@ -85,10 +96,40 @@ describe('AudienceVariationsNav', () => {
 		expect(screen.queryByText('hidden-variations')).not.toBeInTheDocument();
 	});
 
+	it('does not open the hidden variations modal once viewed', async () => {
+		Liferay.Util.Session.get.mockResolvedValue('true');
+
+		await renderAudienceVariationsNav({
+			deprecatedVariations: DEPRECATED_VARIATIONS,
+		});
+
+		advanceTimers();
+
+		expect(Liferay.Util.Session.get).toHaveBeenCalledWith(
+			'_portletNamespace_hasHiddenVariationsModalBeenShown_1'
+		);
+		expect(Liferay.Util.Session.set).not.toHaveBeenCalled();
+		expect(screen.queryByText('hidden-variations')).not.toBeInTheDocument();
+	});
+
+	it('marks the hidden variations modal as shown when it opens', async () => {
+		await renderAudienceVariationsNav({
+			deprecatedVariations: DEPRECATED_VARIATIONS,
+		});
+
+		advanceTimers();
+
+		expect(Liferay.Util.Session.set).toHaveBeenCalledWith(
+			'_portletNamespace_hasHiddenVariationsModalBeenShown_1',
+			'true'
+		);
+		expect(screen.getByText('hidden-variations')).toBeInTheDocument();
+	});
+
 	it('closes the hidden variations modal with not now and shows the add variation dropdown', async () => {
 		const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
 
-		renderAudienceVariationsNav({
+		await renderAudienceVariationsNav({
 			deprecatedVariations: DEPRECATED_VARIATIONS,
 			variations: [
 				{
@@ -132,7 +173,7 @@ describe('AudienceVariationsNav', () => {
 	it('opens the manage deprecated variations modal with assign audiences', async () => {
 		const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
 
-		renderAudienceVariationsNav({
+		await renderAudienceVariationsNav({
 			deprecatedVariations: DEPRECATED_VARIATIONS,
 		});
 
@@ -159,7 +200,7 @@ describe('AudienceVariationsNav', () => {
 	it('submits the selected deprecated variation and audience', async () => {
 		const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
 
-		renderAudienceVariationsNav({
+		await renderAudienceVariationsNav({
 			deprecatedVariations: DEPRECATED_VARIATIONS,
 		});
 
@@ -201,7 +242,7 @@ describe('AudienceVariationsNav', () => {
 
 		const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
 
-		renderAudienceVariationsNav({
+		await renderAudienceVariationsNav({
 			deprecatedVariations: DEPRECATED_VARIATIONS,
 		});
 
