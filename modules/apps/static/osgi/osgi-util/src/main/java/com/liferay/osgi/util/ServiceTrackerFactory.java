@@ -25,17 +25,18 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 public class ServiceTrackerFactory {
 
 	public static <T> ServiceTracker<T, T> create(
-		Bundle bundle, Class<T> clazz) {
+		Bundle bundle, Class<? super T> clazz) {
 
-		return new ServiceTracker<>(bundle.getBundleContext(), clazz, null);
+		return new ServiceTracker<>(
+			bundle.getBundleContext(), clazz.getName(), null);
 	}
 
 	public static <S, T> ServiceTracker<S, T> create(
-		BundleContext bundleContext, Class<S> clazz,
+		BundleContext bundleContext, Class<? super S> clazz,
 		ServiceTrackerCustomizer<S, T> serviceTrackerCustomizer) {
 
 		return new ServiceTracker<>(
-			bundleContext, clazz, serviceTrackerCustomizer);
+			bundleContext, clazz.getName(), serviceTrackerCustomizer);
 	}
 
 	public static <S, T> ServiceTracker<S, T> create(
@@ -77,7 +78,9 @@ public class ServiceTrackerFactory {
 			FrameworkUtil.getBundle(ServiceTrackerFactory.class), clazz);
 	}
 
-	public static <T> ServiceTracker<T, T> open(Bundle bundle, Class<T> clazz) {
+	public static <T> ServiceTracker<T, T> open(
+		Bundle bundle, Class<? super T> clazz) {
+
 		ServiceTracker<T, T> serviceTracker = create(bundle, clazz);
 
 		serviceTracker.open();
@@ -86,7 +89,7 @@ public class ServiceTrackerFactory {
 	}
 
 	public static <S, T> ServiceTracker<S, T> open(
-		BundleContext bundleContext, Class<S> clazz,
+		BundleContext bundleContext, Class<? super S> clazz,
 		ServiceTrackerCustomizer<S, T> serviceTrackerCustomizer) {
 
 		ServiceTracker<S, T> serviceTracker = create(
@@ -134,7 +137,7 @@ public class ServiceTrackerFactory {
 
 	public static <T, W> ServiceTracker<T, ServiceRegistration<W>>
 		openWrapperServiceRegistrator(
-			BundleContext bundleContext, Class<T> trackedClass,
+			BundleContext bundleContext, Class<? super T> trackedClass,
 			Class<W> registeredClass, Function<T, W> wrapperFunction,
 			String... propertyNames) {
 

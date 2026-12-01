@@ -35,7 +35,7 @@ public class ServiceTrackerMapImpl<K, SR, TS, R>
 	implements ServiceTrackerMap<K, R> {
 
 	public ServiceTrackerMapImpl(
-		BundleContext bundleContext, Class<SR> clazz, String filterString,
+		BundleContext bundleContext, Class<?> clazz, String filterString,
 		ServiceReferenceMapper<K, ? super SR> serviceReferenceMapper,
 		ServiceTrackerCustomizer<SR, TS> serviceTrackerCustomizer,
 		ServiceTrackerBucketFactory<SR, TS, R> serviceTrackerMapBucketFactory,

@@ -23,7 +23,8 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 public class ServiceTrackerMapFactory {
 
 	public static <S> ServiceTrackerMap<String, List<S>> openMultiValueMap(
-		BundleContext bundleContext, Class<S> clazz, String propertyKey) {
+		BundleContext bundleContext, Class<? super S> clazz,
+		String propertyKey) {
 
 		return new ServiceTrackerMapImpl<>(
 			bundleContext, clazz, "(" + propertyKey + "=*)",
@@ -33,7 +34,8 @@ public class ServiceTrackerMapFactory {
 	}
 
 	public static <K, S> ServiceTrackerMap<K, List<S>> openMultiValueMap(
-		BundleContext bundleContext, Class<S> clazz, String filterString,
+		BundleContext bundleContext, Class<? super S> clazz,
+		String filterString,
 		ServiceReferenceMapper<K, ? super S> serviceReferenceMapper) {
 
 		return new ServiceTrackerMapImpl<>(
@@ -43,7 +45,8 @@ public class ServiceTrackerMapFactory {
 	}
 
 	public static <K, S> ServiceTrackerMap<K, List<S>> openMultiValueMap(
-		BundleContext bundleContext, Class<S> clazz, String filterString,
+		BundleContext bundleContext, Class<? super S> clazz,
+		String filterString,
 		ServiceReferenceMapper<K, ? super S> serviceReferenceMapper,
 		Comparator<ServiceReference<S>> comparator) {
 
@@ -54,7 +57,8 @@ public class ServiceTrackerMapFactory {
 	}
 
 	public static <K, S> ServiceTrackerMap<K, List<S>> openMultiValueMap(
-		BundleContext bundleContext, Class<S> clazz, String filterString,
+		BundleContext bundleContext, Class<? super S> clazz,
+		String filterString,
 		ServiceReferenceMapper<K, ? super S> serviceReferenceMapper,
 		Comparator<ServiceReference<S>> comparator,
 		ServiceTrackerMapListener<K, S, List<S>> serviceTrackerMapListener) {
@@ -67,7 +71,8 @@ public class ServiceTrackerMapFactory {
 	}
 
 	public static <K, S> ServiceTrackerMap<K, List<S>> openMultiValueMap(
-		BundleContext bundleContext, Class<S> clazz, String filterString,
+		BundleContext bundleContext, Class<? super S> clazz,
+		String filterString,
 		ServiceReferenceMapper<K, S> serviceReferenceMapper,
 		ServiceTrackerMapListener<K, S, List<S>> serviceTrackerMapListener) {
 
@@ -79,7 +84,8 @@ public class ServiceTrackerMapFactory {
 	}
 
 	public static <K, SR, S> ServiceTrackerMap<K, List<S>> openMultiValueMap(
-		BundleContext bundleContext, Class<SR> clazz, String filterString,
+		BundleContext bundleContext, Class<? super SR> clazz,
+		String filterString,
 		ServiceReferenceMapper<K, ? super SR> serviceReferenceMapper,
 		ServiceTrackerCustomizer<SR, S> serviceTrackerCustomizer) {
 
@@ -90,7 +96,8 @@ public class ServiceTrackerMapFactory {
 	}
 
 	public static <K, SR, S> ServiceTrackerMap<K, List<S>> openMultiValueMap(
-		BundleContext bundleContext, Class<SR> clazz, String filterString,
+		BundleContext bundleContext, Class<? super SR> clazz,
+		String filterString,
 		ServiceReferenceMapper<K, ? super SR> serviceReferenceMapper,
 		ServiceTrackerCustomizer<SR, S> serviceTrackerCustomizer,
 		Comparator<ServiceReference<SR>> comparator) {
@@ -102,7 +109,8 @@ public class ServiceTrackerMapFactory {
 	}
 
 	public static <K, SR, S> ServiceTrackerMap<K, List<S>> openMultiValueMap(
-		BundleContext bundleContext, Class<SR> clazz, String filterString,
+		BundleContext bundleContext, Class<? super SR> clazz,
+		String filterString,
 		ServiceReferenceMapper<K, ? super SR> serviceReferenceMapper,
 		ServiceTrackerCustomizer<SR, S> serviceTrackerCustomizer,
 		Comparator<ServiceReference<SR>> comparator,
@@ -116,7 +124,8 @@ public class ServiceTrackerMapFactory {
 	}
 
 	public static <SR, S> ServiceTrackerMap<String, List<S>> openMultiValueMap(
-		BundleContext bundleContext, Class<SR> clazz, String propertyKey,
+		BundleContext bundleContext, Class<? super SR> clazz,
+		String propertyKey,
 		ServiceTrackerCustomizer<SR, S> serviceTrackerCustomizer) {
 
 		return new ServiceTrackerMapImpl<>(
@@ -127,7 +136,8 @@ public class ServiceTrackerMapFactory {
 	}
 
 	public static <S> ServiceTrackerMap<String, S> openSingleValueMap(
-		BundleContext bundleContext, Class<S> clazz, String propertyKey) {
+		BundleContext bundleContext, Class<? super S> clazz,
+		String propertyKey) {
 
 		return new ServiceTrackerMapImpl<>(
 			bundleContext, clazz, "(" + propertyKey + "=*)",
@@ -137,7 +147,8 @@ public class ServiceTrackerMapFactory {
 	}
 
 	public static <K, S> ServiceTrackerMap<K, S> openSingleValueMap(
-		BundleContext bundleContext, Class<S> clazz, String filterString,
+		BundleContext bundleContext, Class<? super S> clazz,
+		String filterString,
 		ServiceReferenceMapper<K, ? super S> serviceReferenceMapper) {
 
 		return new ServiceTrackerMapImpl<>(
@@ -147,7 +158,8 @@ public class ServiceTrackerMapFactory {
 	}
 
 	public static <K, S> ServiceTrackerMap<K, S> openSingleValueMap(
-		BundleContext bundleContext, Class<S> clazz, String filterString,
+		BundleContext bundleContext, Class<? super S> clazz,
+		String filterString,
 		ServiceReferenceMapper<K, ? super S> serviceReferenceMapper,
 		Comparator<ServiceReference<S>> comparator) {
 
@@ -158,7 +170,7 @@ public class ServiceTrackerMapFactory {
 	}
 
 	public static <S> ServiceTrackerMap<String, S> openSingleValueMap(
-		BundleContext bundleContext, Class<S> clazz, String propertyKey,
+		BundleContext bundleContext, Class<? super S> clazz, String propertyKey,
 		ServiceTrackerMapListener<String, S, S> serviceTrackerMapListener) {
 
 		return new ServiceTrackerMapImpl<>(
@@ -170,7 +182,8 @@ public class ServiceTrackerMapFactory {
 	}
 
 	public static <K, SR, S> ServiceTrackerMap<K, S> openSingleValueMap(
-		BundleContext bundleContext, Class<SR> clazz, String filterString,
+		BundleContext bundleContext, Class<? super SR> clazz,
+		String filterString,
 		ServiceReferenceMapper<K, ? super SR> serviceReferenceMapper,
 		ServiceTrackerCustomizer<SR, S> serviceTrackerCustomizer) {
 
@@ -181,7 +194,8 @@ public class ServiceTrackerMapFactory {
 	}
 
 	public static <K, SR, S> ServiceTrackerMap<K, S> openSingleValueMap(
-		BundleContext bundleContext, Class<SR> clazz, String filterString,
+		BundleContext bundleContext, Class<? super SR> clazz,
+		String filterString,
 		ServiceReferenceMapper<K, ? super SR> serviceReferenceMapper,
 		ServiceTrackerCustomizer<SR, S> serviceTrackerCustomizer,
 		Comparator<ServiceReference<SR>> comparator) {
@@ -194,7 +208,8 @@ public class ServiceTrackerMapFactory {
 	}
 
 	public static <SR, S> ServiceTrackerMap<String, S> openSingleValueMap(
-		BundleContext bundleContext, Class<SR> clazz, String propertyKey,
+		BundleContext bundleContext, Class<? super SR> clazz,
+		String propertyKey,
 		ServiceTrackerCustomizer<SR, S> serviceTrackerCustomizer) {
 
 		return new ServiceTrackerMapImpl<>(

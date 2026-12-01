@@ -31,7 +31,7 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 public class ServiceTrackerListImpl<S, T> implements ServiceTrackerList<T> {
 
 	public ServiceTrackerListImpl(
-		BundleContext bundleContext, Class<S> clazz, String filterString,
+		BundleContext bundleContext, Class<?> clazz, String filterString,
 		ServiceTrackerCustomizer<S, T> serviceTrackerCustomizer,
 		Comparator<ServiceReference<S>> comparator) {
 

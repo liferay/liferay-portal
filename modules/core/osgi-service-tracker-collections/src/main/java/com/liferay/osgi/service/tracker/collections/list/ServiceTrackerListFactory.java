@@ -20,7 +20,8 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 public class ServiceTrackerListFactory {
 
 	public static <S, T> ServiceTrackerList<T> open(
-		BundleContext bundleContext, Class<S> clazz, String filterString,
+		BundleContext bundleContext, Class<? super S> clazz,
+		String filterString,
 		ServiceTrackerCustomizer<S, T> serviceTrackerCustomizer) {
 
 		return new ServiceTrackerListImpl<>(
@@ -28,7 +29,8 @@ public class ServiceTrackerListFactory {
 	}
 
 	public static <S, T> ServiceTrackerList<T> open(
-		BundleContext bundleContext, Class<S> clazz, String filterString,
+		BundleContext bundleContext, Class<? super S> clazz,
+		String filterString,
 		ServiceTrackerCustomizer<S, T> serviceTrackerCustomizer,
 		Comparator<ServiceReference<S>> comparator) {
 
@@ -38,7 +40,7 @@ public class ServiceTrackerListFactory {
 	}
 
 	public static <T> ServiceTrackerList<T> open(
-		BundleContext bundleContext, Class<T> clazz) {
+		BundleContext bundleContext, Class<? super T> clazz) {
 
 		ServiceTrackerCustomizer<T, T> serviceTrackerCustomizer =
 			new DefaultServiceTrackerCustomizer<>(bundleContext);
@@ -48,7 +50,7 @@ public class ServiceTrackerListFactory {
 	}
 
 	public static <T> ServiceTrackerList<T> open(
-		BundleContext bundleContext, Class<T> clazz,
+		BundleContext bundleContext, Class<? super T> clazz,
 		Comparator<ServiceReference<T>> comparator) {
 
 		ServiceTrackerCustomizer<T, T> serviceTrackerCustomizer =
@@ -59,7 +61,8 @@ public class ServiceTrackerListFactory {
 	}
 
 	public static <T> ServiceTrackerList<T> open(
-		BundleContext bundleContext, Class<T> clazz, String filterString) {
+		BundleContext bundleContext, Class<? super T> clazz,
+		String filterString) {
 
 		ServiceTrackerCustomizer<T, T> serviceTrackerCustomizer =
 			new DefaultServiceTrackerCustomizer<>(bundleContext);
@@ -69,8 +72,8 @@ public class ServiceTrackerListFactory {
 	}
 
 	public static <T> ServiceTrackerList<T> open(
-		BundleContext bundleContext, Class<T> clazz, String filterString,
-		Comparator<ServiceReference<T>> comparator) {
+		BundleContext bundleContext, Class<? super T> clazz,
+		String filterString, Comparator<ServiceReference<T>> comparator) {
 
 		ServiceTrackerCustomizer<T, T> serviceTrackerCustomizer =
 			new DefaultServiceTrackerCustomizer<>(bundleContext);

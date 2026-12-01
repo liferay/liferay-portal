@@ -17,7 +17,7 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 public class ServiceTrackerUtil {
 
 	public static <SR, TS> ServiceTracker<SR, TS> createServiceTracker(
-		BundleContext bundleContext, Class<SR> clazz, String filterString,
+		BundleContext bundleContext, Class<?> clazz, String filterString,
 		ServiceTrackerCustomizer<SR, TS> serviceTrackerCustomizer) {
 
 		if (filterString != null) {
@@ -42,7 +42,7 @@ public class ServiceTrackerUtil {
 
 		if (clazz != null) {
 			return new ServiceTracker<>(
-				bundleContext, clazz, serviceTrackerCustomizer);
+				bundleContext, clazz.getName(), serviceTrackerCustomizer);
 		}
 
 		throw new IllegalArgumentException(

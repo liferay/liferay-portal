@@ -37,14 +37,12 @@ public class TextExtractorRegistryImpl implements TextExtractorRegistry {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap =
-			(ServiceTrackerMap<String, TextExtractor<?>>)
-				(ServiceTrackerMap)ServiceTrackerMapFactory.openSingleValueMap(
-					bundleContext, TextExtractor.class, null,
-					ServiceReferenceMapperFactory.create(
-						bundleContext,
-						(textExtractor, emitter) -> emitter.emit(
-							textExtractor.getClassName())));
+		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
+			bundleContext, TextExtractor.class, null,
+			ServiceReferenceMapperFactory.create(
+				bundleContext,
+				(textExtractor, emitter) -> emitter.emit(
+					textExtractor.getClassName())));
 	}
 
 	@Deactivate
