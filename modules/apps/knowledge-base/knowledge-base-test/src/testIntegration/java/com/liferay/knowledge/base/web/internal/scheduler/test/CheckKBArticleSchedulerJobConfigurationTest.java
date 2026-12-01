@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.service.WorkflowInstanceLinkLocalService;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.rule.Sync;
@@ -217,6 +218,7 @@ public class CheckKBArticleSchedulerJobConfigurationTest {
 	}
 
 	@Test
+	@TestInfo("LPD-117548")
 	public void testReviewKBArticle() throws Exception {
 		_testReviewKBArticle();
 		_testReviewKBArticleWhenKBArticleIsInTrash();
