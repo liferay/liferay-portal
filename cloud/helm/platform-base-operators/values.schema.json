@@ -11,7 +11,7 @@
 			"description": "Argo CD settings that this chart renders into argocd-cm and argocd-rbac-cm.",
 			"properties": {
 				"adminLoginEnabled": {
-					"description": "Allows the built-in admin user to log in.",
+					"description": "Allows the built in admin user to log in.",
 					"type": "boolean"
 				},
 				"sso": {
