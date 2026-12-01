@@ -371,6 +371,7 @@ public class ExportProcessResourceTest
 		_testPostExportProcessWithAssetLibrariesAndSites();
 		_testPostExportProcessWithSameName(companyGroup.getGroupId());
 		_testPostExportProcessWithSites();
+		_testPostExportProcessWithUnsupportedGroups(companyGroup);
 
 		String portletId = objectDefinition.getPortletId();
 
@@ -1580,6 +1581,53 @@ public class ExportProcessResourceTest
 				ExportImportGroup::getExternalReferenceCode));
 
 		Assert.assertEquals(fileEntries.toString(), 1, fileEntries.size());
+	}
+
+	@TestInfo("LPD-118557")
+	private void _testPostExportProcessWithUnsupportedGroups(Group companyGroup)
+		throws Exception {
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				exportProcessResource.postExportProcessHttpResponse(
+					null,
+					new InstanceExportProcessRequest() {
+						{
+							assetLibraries = new AssetLibrary[] {
+								new AssetLibrary() {
+									{
+										externalReferenceCode =
+											RandomTestUtil.randomString();
+									}
+								}
+							};
+							name = RandomTestUtil.randomString();
+						}
+					}));
+			assertHttpResponseStatusCode(
+				400,
+				exportProcessResource.postExportProcessHttpResponse(
+					null,
+					new InstanceExportProcessRequest() {
+						{
+							name = RandomTestUtil.randomString();
+							sites = new Site[] {
+								new Site() {
+									{
+										externalReferenceCode =
+											companyGroup.
+												getExternalReferenceCode();
+									}
+								}
+							};
+						}
+					}));
+		}
 	}
 
 	private void _testPostSiteExportProcessWithLayoutSetPrototypeGroup()
