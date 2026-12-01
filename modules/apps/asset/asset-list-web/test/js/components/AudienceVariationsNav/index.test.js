@@ -31,6 +31,7 @@ const DEFAULT_PROPS = {
 	deprecatedVariations: [],
 	getAvailableAudiencesURL: 'getAvailableAudiencesURL',
 	portletNamespace: '_portletNamespace_',
+	updateVariationURL: 'updateVariationURL',
 	updateVariationsPriorityURL: 'updateVariationsPriorityURL',
 	variations: [],
 };
@@ -153,6 +154,40 @@ describe('AudienceVariationsNav', () => {
 			'createAudienceURL'
 		);
 		expect(screen.getByText('replace-segment')).toBeDisabled();
+	});
+
+	it('submits the selected deprecated variation and audience', async () => {
+		const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
+
+		renderAudienceVariationsNav({
+			deprecatedVariations: DEPRECATED_VARIATIONS,
+		});
+
+		advanceTimers();
+
+		await user.click(screen.getByText('assign-audiences'));
+
+		advanceTimers();
+
+		await user.click(
+			screen.getByLabelText('deprecated-personalized-variation')
+		);
+		await user.click(screen.getByRole('option', {name: 'Segment 1'}));
+
+		await user.click(screen.getByLabelText('audience'));
+		await user.click(screen.getByRole('option', {name: 'Audience 1'}));
+
+		const replaceSegmentButton = screen.getByText('replace-segment');
+
+		expect(replaceSegmentButton).toBeEnabled();
+
+		const form = replaceSegmentButton.closest('form');
+
+		expect(form).toHaveAttribute('action', 'updateVariationURL');
+		expect(form).toHaveFormValues({
+			_portletNamespace_audienceEntryERC: 'audience-1',
+			_portletNamespace_segmentsEntryId: '1',
+		});
 	});
 
 	it('refreshes the available audiences when the window regains focus', async () => {
