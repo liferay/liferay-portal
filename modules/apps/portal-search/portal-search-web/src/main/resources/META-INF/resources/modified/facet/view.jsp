@@ -137,7 +137,7 @@ ModifiedFacetPortletInstanceConfiguration modifiedFacetPortletInstanceConfigurat
 									</c:choose>
 								</span>
 
-								<c:if test="<%= customRangeBucketDisplayContext.isSelected() %>">
+								<c:if test="<%= customRangeBucketDisplayContext.isFrequencyVisible() && customRangeBucketDisplayContext.isSelected() %>">
 									<small class="term-count">
 										(<%= customRangeBucketDisplayContext.getFrequency() %>)
 									</small>

@@ -71,7 +71,7 @@
 								<@liferay_ui["message"] key="${htmlUtil.escape(customRangeBucketDisplayContext.getBucketText())}" />
 							</#if>
 
-							<#if customRangeBucketDisplayContext.isSelected()>
+							<#if customRangeBucketDisplayContext.isFrequencyVisible() && customRangeBucketDisplayContext.isSelected()>
 								<small class="term-count">
 									(${customRangeBucketDisplayContext.getFrequency()})
 								</small>

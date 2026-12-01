@@ -116,7 +116,7 @@
 									</span>
 								</span>
 
-								<#if customRangeBucketDisplayContext.isSelected()>
+								<#if customRangeBucketDisplayContext.isFrequencyVisible() && customRangeBucketDisplayContext.isSelected()>
 									<small class="term-count">
 										(${customRangeBucketDisplayContext.getFrequency()})
 									</small>

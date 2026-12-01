@@ -56,9 +56,11 @@
 									</span>
 								</span>
 
-								<small class="term-count">
-									(${entry.getFrequency()})
-								</small>
+								<#if entry.isFrequencyVisible()>
+									<small class="term-count">
+										(${entry.getFrequency()})
+									</small>
+								</#if>
 							</label>
 						</div>
 					</li>
@@ -91,7 +93,7 @@
 							</span>
 						</span>
 
-						<#if customRangeBucketDisplayContext.isSelected()>
+						<#if customRangeBucketDisplayContext.isFrequencyVisible() && customRangeBucketDisplayContext.isSelected()>
 							<small class="term-count">
 								(${customRangeBucketDisplayContext.getFrequency()})
 							</small>
