@@ -43,20 +43,12 @@ public class SuggesterResult {
 			_options.add(option);
 		}
 
-		public Float getCutoffScore() {
-			return _cutoffScore;
-		}
-
 		public List<Option> getOptions() {
 			return Collections.unmodifiableList(_options);
 		}
 
 		public String getText() {
 			return _text;
-		}
-
-		public void setCutoffScore(Float cutoffScore) {
-			_cutoffScore = cutoffScore;
 		}
 
 		public static class Option {
@@ -97,7 +89,6 @@ public class SuggesterResult {
 
 		}
 
-		private Float _cutoffScore;
 		private final List<Option> _options = new ArrayList<>();
 		private String _text;
 
