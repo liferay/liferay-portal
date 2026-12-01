@@ -328,6 +328,9 @@ public class SectionDisplayContextUtil {
 		List<FDSActionDropdownItem> fdsActionDropdownItems =
 			getFDSActionDropdownItems(httpServletRequest);
 
+		_addManagePermissionsFDSActionDropdownItem(
+			fdsActionDropdownItems, httpServletRequest);
+
 		addDownloadFDSActionDropdownItem(
 			fdsActionDropdownItems, httpServletRequest);
 		addEditImageFDSActionDropdownItem(
@@ -453,6 +456,9 @@ public class SectionDisplayContextUtil {
 
 		List<FDSActionDropdownItem> fdsActionDropdownItems =
 			getFDSActionDropdownItems(httpServletRequest);
+
+		_addManagePermissionsFDSActionDropdownItem(
+			fdsActionDropdownItems, httpServletRequest);
 
 		_addAddToLaunchAction(fdsActionDropdownItems, httpServletRequest);
 
@@ -641,7 +647,7 @@ public class SectionDisplayContextUtil {
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		List<FDSActionDropdownItem> fdsActionDropdownItems = ListUtil.fromArray(
+		return ListUtil.fromArray(
 			FDSActionDropdownItemBuilder.setHref(
 				StringBundler.concat(
 					themeDisplay.getPathFriendlyURLPublic(),
@@ -847,15 +853,9 @@ public class SectionDisplayContextUtil {
 				"link"
 			).build(
 				"share"
-			));
-
-		_addEditPermissionsFDSActionDropdownItem(
-			fdsActionDropdownItems, httpServletRequest, themeDisplay);
-
-		fdsActionDropdownItems.add(
+			),
 			_getPermissionsFDSActionDropdownItem(
-				httpServletRequest, themeDisplay));
-		fdsActionDropdownItems.add(
+				httpServletRequest, themeDisplay),
 			FDSActionDropdownItemBuilder.setIcon(
 				"trash"
 			).setLabel(
@@ -865,8 +865,6 @@ public class SectionDisplayContextUtil {
 			).build(
 				"delete"
 			));
-
-		return fdsActionDropdownItems;
 	}
 
 	public static Map<String, String> getFileMimeTypeCssClasses(
@@ -973,6 +971,9 @@ public class SectionDisplayContextUtil {
 
 		List<FDSActionDropdownItem> fdsActionDropdownItems =
 			getFDSActionDropdownItems(httpServletRequest);
+
+		_addManagePermissionsFDSActionDropdownItem(
+			fdsActionDropdownItems, httpServletRequest);
 
 		addDownloadFDSActionDropdownItem(
 			fdsActionDropdownItems, httpServletRequest);
@@ -1208,39 +1209,6 @@ public class SectionDisplayContextUtil {
 			));
 	}
 
-	private static void _addEditPermissionsFDSActionDropdownItem(
-		List<FDSActionDropdownItem> fdsActionDropdownItems,
-		HttpServletRequest httpServletRequest, ThemeDisplay themeDisplay) {
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-114063")) {
-
-			return;
-		}
-
-		fdsActionDropdownItems.add(
-			FDSActionDropdownItemBuilder.setHref(
-				StringBundler.concat(
-					themeDisplay.getPathFriendlyURLPublic(),
-					GroupConstants.CMS_FRIENDLY_URL,
-					"/permissions?className={entryClassName}&classPK=",
-					"{embedded.id}&backURL=",
-					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
-			).setIcon(
-				"password-policies"
-			).setLabel(
-				LanguageUtil.get(httpServletRequest, "manage-permissions")
-			).setMethod(
-				"get"
-			).setPermissionKey(
-				"permissions"
-			).setTarget(
-				"link"
-			).build(
-				"edit-permissions"
-			));
-	}
-
 	private static void _addFDSActionDropdownItem(
 		FDSActionDropdownItem fdsActionDropdownItem,
 		List<FDSActionDropdownItem> fdsActionDropdownItems, String previousId) {
@@ -1260,6 +1228,44 @@ public class SectionDisplayContextUtil {
 		}
 
 		fdsActionDropdownItems.add(fdsActionDropdownItem);
+	}
+
+	private static void _addManagePermissionsFDSActionDropdownItem(
+		List<FDSActionDropdownItem> fdsActionDropdownItems,
+		HttpServletRequest httpServletRequest) {
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		if (!FeatureFlagManagerUtil.isEnabled(
+				themeDisplay.getCompanyId(), "LPD-114063")) {
+
+			return;
+		}
+
+		_addFDSActionDropdownItem(
+			FDSActionDropdownItemBuilder.setHref(
+				StringBundler.concat(
+					themeDisplay.getPathFriendlyURLPublic(),
+					GroupConstants.CMS_FRIENDLY_URL,
+					"/permissions?className={entryClassName}&classPK=",
+					"{embedded.id}&backURL=",
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
+			).setIcon(
+				"password-policies"
+			).setLabel(
+				LanguageUtil.get(httpServletRequest, "manage-permissions")
+			).setMethod(
+				"get"
+			).setPermissionKey(
+				"permissions"
+			).setTarget(
+				"link"
+			).build(
+				"manage-permissions"
+			),
+			fdsActionDropdownItems, "share");
 	}
 
 	private static void _addPermissionsBulkActions(
