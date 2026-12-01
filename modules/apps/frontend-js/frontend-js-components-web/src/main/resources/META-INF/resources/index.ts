@@ -138,12 +138,16 @@ export type {
 	UnifiedSidebarItem,
 	UnifiedSidebarItemsMap,
 } from './unified_sidebar/types';
+export {useUnifiedSidebarAnnouncement} from './unified_sidebar/useUnifiedSidebarAnnouncement';
 export {useUnifiedSidebarExpandedKeys} from './unified_sidebar/useUnifiedSidebarExpandedKeys';
 export type {UnifiedSidebarFilter} from './unified_sidebar/useUnifiedSidebarFilter';
 export {
 	filterUnifiedSidebarItems,
 	useUnifiedSidebarFilter,
 } from './unified_sidebar/useUnifiedSidebarFilter';
+export {useUnifiedSidebarFocusReturn} from './unified_sidebar/useUnifiedSidebarFocusReturn';
 export {useUnifiedSidebarItems} from './unified_sidebar/useUnifiedSidebarItems';
+export {useUnifiedSidebarPageVisibility} from './unified_sidebar/useUnifiedSidebarPageVisibility';
+export {useUnifiedSidebarShortcut} from './unified_sidebar/useUnifiedSidebarShortcut';
 export {useUnifiedSidebarStuck} from './unified_sidebar/useUnifiedSidebarStuck';
 export {useUnifiedSidebarVisibility} from './unified_sidebar/useUnifiedSidebarVisibility';
