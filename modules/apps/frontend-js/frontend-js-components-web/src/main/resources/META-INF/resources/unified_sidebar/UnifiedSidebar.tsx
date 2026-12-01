@@ -27,7 +27,6 @@ export interface UnifiedSidebarProps {
 	colorScheme?: 'dark' | 'light';
 	colorSchemeSessionKey?: string;
 	containerRef?: React.RefObject<HTMLElement>;
-	headerActions?: React.ReactNode;
 	headerMessages?: HeaderMessages;
 	label: string;
 	navigationId?: string;
@@ -50,7 +49,6 @@ export default function UnifiedSidebar({
 	colorScheme,
 	colorSchemeSessionKey,
 	containerRef: externalContainerRef,
-	headerActions,
 	headerMessages,
 	label,
 	navigationId,
@@ -121,11 +119,9 @@ export default function UnifiedSidebar({
 						{label}
 					</span>
 
-					{headerActions}
-
 					{Liferay.FeatureFlags['LPD-57922'] && !onBack && (
 						<UnifiedSidebarColorSchemeButton
-							className={headerActions ? 'c-ml-2' : 'c-ml-auto'}
+							className="c-ml-auto"
 							colorScheme={colorScheme}
 							colorSchemeSessionKey={colorSchemeSessionKey}
 						/>

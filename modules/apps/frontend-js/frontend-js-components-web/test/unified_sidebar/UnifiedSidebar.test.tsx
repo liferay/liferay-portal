@@ -10,7 +10,6 @@ import React from 'react';
 import '@testing-library/jest-dom';
 
 import UnifiedSidebar from '../../src/main/resources/META-INF/resources/unified_sidebar/UnifiedSidebar';
-import UnifiedSidebarSiteSelector from '../../src/main/resources/META-INF/resources/unified_sidebar/UnifiedSidebarSiteSelector';
 
 const DEFAULT_PROPS = {
 	categoryImageUrl: '/images/test-icon.svg',
@@ -49,30 +48,6 @@ describe('UnifiedSidebar', () => {
 		render(<UnifiedSidebar {...DEFAULT_PROPS} testId="my-sidebar" />);
 
 		expect(screen.getByTestId('my-sidebar')).toBeInTheDocument();
-	});
-
-	it('renders headerActions inside the header', () => {
-		render(
-			<UnifiedSidebar
-				{...DEFAULT_PROPS}
-				headerActions={
-					<UnifiedSidebarSiteSelector
-						eventName="selectSite"
-						url="/select-site"
-					/>
-				}
-			/>
-		);
-
-		expect(screen.getByLabelText('go-to-other-site')).toBeInTheDocument();
-	});
-
-	it('does not render the site selector button when headerActions is absent', () => {
-		render(<UnifiedSidebar {...DEFAULT_PROPS} />);
-
-		expect(
-			screen.queryByLabelText('go-to-other-site')
-		).not.toBeInTheDocument();
 	});
 
 	describe('when LPD-57922 is enabled', () => {
