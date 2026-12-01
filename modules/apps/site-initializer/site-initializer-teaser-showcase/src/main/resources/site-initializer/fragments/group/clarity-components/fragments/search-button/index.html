@@ -1,13 +1,16 @@
 [@liferay_aui.style]
 	.${fragmentEntryLinkNamespace}-search-button .icon {
+		color: var(--link-color);
 		font-size: ${configuration.iconSize};
 	}
 [/@]
 
-<div class="btn component-button text-break ${fragmentEntryLinkNamespace}-search-button">
-	<a data-lfr-editable-id="link" data-lfr-editable-type="link" href="" id="fragment-${fragmentEntryLinkNamespace}-link">
-		<span class="icon">
-			[@clay["icon"] symbol="${configuration.iconName}" /]
-		</span>
+<div class="btn component-button position-relative text-break ${fragmentEntryLinkNamespace}-search-button">
+	<span class="icon">
+		[@clay["icon"] symbol="${configuration.iconName}" /]
+	</span>
+
+	<a class="stretched-link" data-lfr-editable-id="link" data-lfr-editable-type="link" href="" id="fragment-${fragmentEntryLinkNamespace}-link">
+		<span class="sr-only">Search</span>
 	</a>
 </div>

@@ -1,9 +1,11 @@
-<div class="btn btn-${configuration.buttonSize} btn-style-${configuration.style} btn-${configuration.type}  component-button text-break [#if configuration.inverted]btn-inverted[/#if] [#if configuration.uppercase]text-uppercase[/#if]">
-	<a class="text-white" data-lfr-editable-id="link" data-lfr-editable-type="link" href="" id="fragment-${fragmentEntryLinkNamespace}-link">
+<div class="btn btn-${configuration.buttonSize} btn-style-${configuration.style} btn-${configuration.type}  component-button position-relative text-break [#if configuration.inverted]btn-inverted[/#if] [#if configuration.uppercase]text-uppercase[/#if]">
+	<a class="stretched-link text-white" data-lfr-editable-id="link" data-lfr-editable-type="link" href="" id="fragment-${fragmentEntryLinkNamespace}-link">
 		Go Somewhere
+	</a>
 
-		<span class="ml-2">
+	[#if configuration.iconName?has_content]
+		<span class="ml-2 text-white">
 			[@clay["icon"] symbol="${configuration.iconName}" /]
 		</span>
-	</a>
+	[/#if]
 </div>
