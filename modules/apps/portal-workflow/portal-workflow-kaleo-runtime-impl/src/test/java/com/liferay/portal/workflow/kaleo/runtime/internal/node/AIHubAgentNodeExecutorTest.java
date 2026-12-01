@@ -5,16 +5,14 @@
 
 package com.liferay.portal.workflow.kaleo.runtime.internal.node;
 
-import com.liferay.ai.hub.cell.authorization.AIHubCellAuthorizationTokenProvider;
+import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.petra.concurrent.NoticeableExecutorService;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowNodeManager;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -50,8 +48,7 @@ public class AIHubAgentNodeExecutorTest {
 
 	@Before
 	public void setUp() throws Exception {
-		_setUpAIHubCellAuthorizationTokenProvider();
-		_setUpHttp();
+		_setUpAIHubClient();
 		_setUpJSONFactory();
 		_setUpKaleoInstanceToken();
 		_setUpKaleoNode();
@@ -97,39 +94,17 @@ public class AIHubAgentNodeExecutorTest {
 		_testDoExecute(null, serviceContext, new HashMap<>());
 	}
 
-	private void _setUpAIHubCellAuthorizationTokenProvider() throws Exception {
+	private void _setUpAIHubClient() throws Exception {
 		Mockito.when(
-			_aiHubCellAuthorizationTokenProvider.
-				getMCPAuthorizationTokenJSONObject(
-					Mockito.anyLong(), Mockito.any(), Mockito.anyLong())
+			_aiHubClient.postAIHubAgentInstanceAsUser(
+				Mockito.anyLong(), Mockito.any(), Mockito.any(), Mockito.any(),
+				Mockito.anyInt(), Mockito.anyLong())
 		).thenReturn(
 			_jsonFactory.createJSONObject()
 		);
 
 		ReflectionTestUtil.setFieldValue(
-			_aiHubAgentNodeExecutor, "_aiHubCellAuthorizationTokenProvider",
-			_aiHubCellAuthorizationTokenProvider);
-	}
-
-	private void _setUpHttp() throws Exception {
-		Http http = Mockito.mock(Http.class);
-
-		Mockito.when(
-			http.URLtoString(Mockito.any(Http.Options.class))
-		).thenAnswer(
-			invocationOnMock -> {
-				Http.Options options = invocationOnMock.getArgument(0);
-
-				Http.Response response = options.getResponse();
-
-				response.setResponseCode(200);
-
-				return StringPool.BLANK;
-			}
-		);
-
-		ReflectionTestUtil.setFieldValue(
-			_aiHubAgentNodeExecutor, "_http", http);
+			_aiHubAgentNodeExecutor, "_aiHubClient", _aiHubClient);
 	}
 
 	private void _setUpJSONFactory() {
@@ -197,8 +172,7 @@ public class AIHubAgentNodeExecutorTest {
 			Map<String, Serializable> workflowContext)
 		throws Exception {
 
-		Mockito.clearInvocations(
-			_aiHubCellAuthorizationTokenProvider, _workflowNodeManager);
+		Mockito.clearInvocations(_aiHubClient, _workflowNodeManager);
 
 		_aiHubAgentNodeExecutor.doExecute(
 			_kaleoNode,
@@ -206,11 +180,15 @@ public class AIHubAgentNodeExecutorTest {
 				_kaleoInstanceToken, workflowContext, serviceContext),
 			new ArrayList<>());
 
+		long companyId = _kaleoInstanceToken.getCompanyId();
+		long userId = _kaleoInstanceToken.getUserId();
+
 		Mockito.verify(
-			_aiHubCellAuthorizationTokenProvider
-		).getMCPAuthorizationTokenJSONObject(
-			_kaleoInstanceToken.getCompanyId(), expectedPortalURL,
-			_kaleoInstanceToken.getUserId()
+			_aiHubClient
+		).postAIHubAgentInstanceAsUser(
+			Mockito.eq(companyId), Mockito.any(), Mockito.any(),
+			Mockito.eq(expectedPortalURL), Mockito.eq(120000),
+			Mockito.eq(userId)
 		);
 
 		Mockito.verify(
@@ -224,9 +202,7 @@ public class AIHubAgentNodeExecutorTest {
 
 	private final AIHubAgentNodeExecutor _aiHubAgentNodeExecutor =
 		new AIHubAgentNodeExecutor();
-	private final AIHubCellAuthorizationTokenProvider
-		_aiHubCellAuthorizationTokenProvider = Mockito.mock(
-			AIHubCellAuthorizationTokenProvider.class);
+	private final AIHubClient _aiHubClient = Mockito.mock(AIHubClient.class);
 	private final JSONFactory _jsonFactory = new JSONFactoryImpl();
 	private final KaleoInstanceToken _kaleoInstanceToken = Mockito.mock(
 		KaleoInstanceToken.class);
