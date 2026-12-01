@@ -2,6 +2,8 @@ release:
     name: my-release
     namespace: crossplane-system
 set:
+    database:
+        engine: postgresql
     deploymentContext:
         efsFileSystemId: fs-0123456789abcdef0
 suite: Storage Classes
