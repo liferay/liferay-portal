@@ -205,7 +205,11 @@ function SourceSidebar({
 	sites,
 }: SourceSidebarProps) {
 	const sourceItems: Array<{icon: string; key: ActiveKey; label: string}> = [
-		{icon: 'box-container', key: 'cms', label: 'Spaces'},
+		{
+			icon: 'box-container',
+			key: 'cms',
+			label: Liferay.Language.get('spaces'),
+		},
 		...sites.map((site) => ({
 			icon: 'sites',
 			key: `dm-${site.id}` as ActiveKey,

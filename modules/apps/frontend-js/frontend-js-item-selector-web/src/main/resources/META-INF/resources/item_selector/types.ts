@@ -97,6 +97,8 @@ export type AnyFileItem = {
 
 export type Site = {id: number; kind: 'global' | 'site'; name: string};
 
+export type SiteResponse = {descriptiveName?: string; id: number; name: string};
+
 export type ActiveKey = 'cms' | `dm-${number}`;
 
 export type CMSFileItemSelectorModalProps = IItemSelectorModalProps<CMSFile>;

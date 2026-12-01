@@ -5,9 +5,11 @@
 
 import {fetch} from 'frontend-js-web';
 
-import {Site} from '../item_selector/types';
+import {Site, SiteResponse} from '../item_selector/types';
 
 let sitesPromise: Promise<Site[]> | null = null;
+
+// Exported for tests.
 
 export function clearSitesCache(): void {
 	sitesPromise = null;
@@ -32,26 +34,22 @@ async function doFetchSites(): Promise<Site[]> {
 		);
 
 		const response = await fetch(
-			'/o/headless-admin-user/v1.0/my-user-account/sites'
+			'/o/headless-admin-user/v1.0/my-user-account/sites?pageSize=200'
 		);
 
 		const data: Record<string, unknown> | null = response.ok
 			? await response.json()
 			: null;
 
+		const sites = (data?.items ?? []) as SiteResponse[];
+
 		return [
-			...(
-				(data?.items as Array<{
-					descriptiveName?: string;
-					id: number;
-					name: string;
-				}>) ?? []
-			)
-				.filter((site) => site.id !== companyGroupId)
-				.map((site) => ({
-					id: site.id,
+			...sites
+				.filter(({id}) => id !== companyGroupId)
+				.map(({descriptiveName, id, name}) => ({
+					id,
 					kind: 'site' as const,
-					name: site.descriptiveName || site.name,
+					name: descriptiveName || name,
 				})),
 			{
 				id: companyGroupId,
@@ -61,6 +59,8 @@ async function doFetchSites(): Promise<Site[]> {
 		];
 	}
 	catch {
+		sitesPromise = null;
+
 		return [];
 	}
 }
