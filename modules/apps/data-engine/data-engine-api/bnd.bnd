@@ -1,14 +1,12 @@
 Bundle-Name: Liferay Data Engine API
 Bundle-SymbolicName: com.liferay.data.engine.api
-Bundle-Version: 13.0.1
+Bundle-Version: 14.0.0
 Export-Package:\
 	com.liferay.data.engine.constants,\
 	com.liferay.data.engine.content.type,\
 	com.liferay.data.engine.exception,\
 	com.liferay.data.engine.field.type.util,\
 	com.liferay.data.engine.model,\
-	com.liferay.data.engine.nativeobject,\
-	com.liferay.data.engine.nativeobject.tracker,\
 	com.liferay.data.engine.renderer,\
 	com.liferay.data.engine.service,\
 	com.liferay.data.engine.service.persistence,\
