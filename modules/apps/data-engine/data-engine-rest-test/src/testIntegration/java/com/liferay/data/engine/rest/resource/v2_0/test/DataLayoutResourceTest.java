@@ -725,11 +725,11 @@ public class DataLayoutResourceTest extends BaseDataLayoutResourceTestCase {
 		DataDefinition dataDefinition = _addDataDefinition();
 
 		assertHttpResponseStatusCode(
-			403,
+			404,
 			dataLayoutResource.getDataDefinitionDataLayoutsPageHttpResponse(
 				dataDefinition.getId(), null, Pagination.of(1, 2), null));
 		assertHttpResponseStatusCode(
-			403,
+			404,
 			dataLayoutResource.getDataDefinitionDataLayoutsPageHttpResponse(
 				dataDefinition.getId(), "layout", Pagination.of(1, 2), null));
 	}
