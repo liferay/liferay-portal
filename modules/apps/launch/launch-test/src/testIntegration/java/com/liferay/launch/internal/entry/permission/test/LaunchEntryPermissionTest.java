@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.launch.web.internal.display.context.test;
+package com.liferay.launch.internal.entry.permission.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.journal.model.JournalArticle;
-import com.liferay.launch.display.context.AddToLaunchPropsProvider;
+import com.liferay.launch.entry.permission.LaunchEntryPermission;
 import com.liferay.object.constants.ObjectActionKeys;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionLocalService;
@@ -38,7 +38,7 @@ import org.junit.runner.RunWith;
  */
 @FeatureFlag("LPD-72278")
 @RunWith(Arquillian.class)
-public class AddToLaunchPropsProviderTest {
+public class LaunchEntryPermissionTest {
 
 	@ClassRule
 	@Rule
@@ -46,24 +46,22 @@ public class AddToLaunchPropsProviderTest {
 		new LiferayIntegrationTestRule();
 
 	@Test
-	public void testIsEnabled() throws Exception {
+	public void testHasAddPermission() throws Exception {
 		Assert.assertTrue(
-			_addToLaunchPropsProvider.isEnabled(
-				JournalArticle.class.getName(),
-				PermissionCheckerFactoryUtil.create(
-					TestPropsValues.getUser())));
+			_launchEntryPermission.hasAddPermission(
+				PermissionCheckerFactoryUtil.create(TestPropsValues.getUser()),
+				JournalArticle.class.getName()));
 		Assert.assertFalse(
-			_addToLaunchPropsProvider.isEnabled(
-				RandomTestUtil.randomString(),
-				PermissionCheckerFactoryUtil.create(
-					TestPropsValues.getUser())));
+			_launchEntryPermission.hasAddPermission(
+				PermissionCheckerFactoryUtil.create(TestPropsValues.getUser()),
+				RandomTestUtil.randomString()));
 
 		_user = UserTestUtil.addUser();
 
 		Assert.assertFalse(
-			_addToLaunchPropsProvider.isEnabled(
-				JournalArticle.class.getName(),
-				PermissionCheckerFactoryUtil.create(_user)));
+			_launchEntryPermission.hasAddPermission(
+				PermissionCheckerFactoryUtil.create(_user),
+				JournalArticle.class.getName()));
 
 		ObjectDefinition objectDefinition =
 			_objectDefinitionLocalService.
@@ -79,23 +77,22 @@ public class AddToLaunchPropsProviderTest {
 		_userLocalService.addRoleUser(_role.getRoleId(), _user);
 
 		Assert.assertTrue(
-			_addToLaunchPropsProvider.isEnabled(
-				JournalArticle.class.getName(),
-				PermissionCheckerFactoryUtil.create(_user)));
+			_launchEntryPermission.hasAddPermission(
+				PermissionCheckerFactoryUtil.create(_user),
+				JournalArticle.class.getName()));
 	}
 
 	@FeatureFlag(enable = false, value = "LPD-72278")
 	@Test
-	public void testIsEnabledWithFeatureFlagDisabled() throws Exception {
+	public void testHasAddPermissionWithFeatureFlagDisabled() throws Exception {
 		Assert.assertFalse(
-			_addToLaunchPropsProvider.isEnabled(
-				JournalArticle.class.getName(),
-				PermissionCheckerFactoryUtil.create(
-					TestPropsValues.getUser())));
+			_launchEntryPermission.hasAddPermission(
+				PermissionCheckerFactoryUtil.create(TestPropsValues.getUser()),
+				JournalArticle.class.getName()));
 	}
 
 	@Inject
-	private AddToLaunchPropsProvider _addToLaunchPropsProvider;
+	private LaunchEntryPermission _launchEntryPermission;
 
 	@Inject
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;

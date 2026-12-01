@@ -34,7 +34,7 @@ import com.liferay.journal.web.internal.security.permission.resource.JournalArti
 import com.liferay.journal.web.internal.security.permission.resource.JournalFolderPermission;
 import com.liferay.journal.web.internal.util.JournalPortletUtil;
 import com.liferay.journal.web.internal.util.JournalUtil;
-import com.liferay.launch.display.context.AddToLaunchPropsProvider;
+import com.liferay.launch.entry.permission.LaunchEntryPermission;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -154,12 +154,12 @@ public class JournalArticleActionDropdownItemsProvider {
 								return false;
 							}
 
-							AddToLaunchPropsProvider addToLaunchPropsProvider =
-								_addToLaunchPropsProviderSnapshot.get();
+							LaunchEntryPermission launchEntryPermission =
+								_launchEntryPermissionSnapshot.get();
 
-							return addToLaunchPropsProvider.isEnabled(
-								JournalArticle.class.getName(),
-								_themeDisplay.getPermissionChecker());
+							return launchEntryPermission.hasAddPermission(
+								_themeDisplay.getPermissionChecker(),
+								JournalArticle.class.getName());
 						},
 						_getAddToLaunchArticleActionUnsafeConsumer()
 					).add(
@@ -327,12 +327,12 @@ public class JournalArticleActionDropdownItemsProvider {
 								return false;
 							}
 
-							AddToLaunchPropsProvider addToLaunchPropsProvider =
-								_addToLaunchPropsProviderSnapshot.get();
+							LaunchEntryPermission launchEntryPermission =
+								_launchEntryPermissionSnapshot.get();
 
-							return addToLaunchPropsProvider.isEnabled(
-								JournalArticle.class.getName(),
-								_themeDisplay.getPermissionChecker());
+							return launchEntryPermission.hasAddPermission(
+								_themeDisplay.getPermissionChecker(),
+								JournalArticle.class.getName());
 						},
 						_getAddToLaunchArticleActionUnsafeConsumer()
 					).build());
@@ -1296,14 +1296,14 @@ public class JournalArticleActionDropdownItemsProvider {
 	private static final Log _log = LogFactoryUtil.getLog(
 		JournalArticleActionDropdownItemsProvider.class);
 
-	private static final Snapshot<AddToLaunchPropsProvider>
-		_addToLaunchPropsProviderSnapshot = new Snapshot<>(
-			JournalArticleActionDropdownItemsProvider.class,
-			AddToLaunchPropsProvider.class);
 	private static final Snapshot<DDMFormValuesValidator>
 		_ddmFormValuesValidatorSnapshot = new Snapshot<>(
 			JournalArticleActionDropdownItemsProvider.class,
 			DDMFormValuesValidator.class);
+	private static final Snapshot<LaunchEntryPermission>
+		_launchEntryPermissionSnapshot = new Snapshot<>(
+			JournalArticleActionDropdownItemsProvider.class,
+			LaunchEntryPermission.class);
 
 	private final JournalArticle _article;
 	private final AssetDisplayPageFriendlyURLProvider
