@@ -91,14 +91,30 @@ public class VerifyMVCActionCommand extends BaseMVCActionCommand {
 		}
 
 		try {
+			HttpServletRequest httpServletRequest =
+				_portal.getHttpServletRequest(actionRequest);
+
 			if (!browserMFAChecker.verifyBrowserRequest(
-					_portal.getHttpServletRequest(actionRequest),
+					httpServletRequest,
 					_portal.getHttpServletResponse(actionResponse),
 					mfaUserId)) {
 
 				hideDefaultErrorMessage(actionRequest);
 
-				SessionErrors.add(actionRequest, "mfaVerificationFailed");
+				Object mfaVerificationFailedReason = SessionErrors.get(
+					httpServletRequest, "mfaVerificationFailedReason");
+
+				if (mfaVerificationFailedReason != null) {
+					SessionErrors.remove(
+						httpServletRequest, "mfaVerificationFailedReason");
+
+					SessionErrors.add(
+						actionRequest, "mfaVerificationFailedReason",
+						mfaVerificationFailedReason);
+				}
+				else {
+					SessionErrors.add(actionRequest, "mfaVerificationFailed");
+				}
 			}
 			else {
 				actionRequest.setAttribute(

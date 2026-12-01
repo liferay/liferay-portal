@@ -46,6 +46,7 @@ portletDisplay.setURLBack(ParamUtil.getString(request, "backURL", loginURL));
 			<aui:input name="mfaCheckerIndex" type="hidden" value="<%= mfaCheckerIndex %>" />
 
 			<liferay-ui:error key="mfaVerificationFailed" message="multi-factor-authentication-has-failed" />
+			<liferay-ui:error key="mfaVerificationFailedReason" message='<%= (String)SessionErrors.get(renderRequest, "mfaVerificationFailedReason") %>' />
 
 			<%
 			browserMFAChecker.includeBrowserVerification(request, PipingServletResponseFactory.createPipingServletResponse(pageContext), mfaUserId);
