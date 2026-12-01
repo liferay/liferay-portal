@@ -72,7 +72,7 @@ public class IndexFactoryTest {
 
 	@ClassRule
 	@Rule
-	public static LiferayUnitTestRule liferayUnitTestRule =
+	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
 
 	@BeforeClass

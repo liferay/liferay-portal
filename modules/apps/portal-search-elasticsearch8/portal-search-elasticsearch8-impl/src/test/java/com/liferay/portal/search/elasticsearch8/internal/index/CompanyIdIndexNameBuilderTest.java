@@ -47,7 +47,7 @@ import org.osgi.framework.FrameworkUtil;
 public class CompanyIdIndexNameBuilderTest {
 
 	@ClassRule
-	public static LiferayUnitTestRule liferayUnitTestRule =
+	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
 
 	@BeforeClass
