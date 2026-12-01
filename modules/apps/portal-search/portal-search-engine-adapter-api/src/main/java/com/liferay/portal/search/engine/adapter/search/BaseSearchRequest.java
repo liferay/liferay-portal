@@ -151,10 +151,6 @@ public abstract class BaseSearchRequest extends CrossClusterRequest {
 		return _trackTotalHitsLimit;
 	}
 
-	public String[] getTypes() {
-		return _types;
-	}
-
 	public boolean isBasicFacetSelection() {
 		return _basicFacetSelection;
 	}
@@ -272,10 +268,6 @@ public abstract class BaseSearchRequest extends CrossClusterRequest {
 		_trackTotalHitsLimit = trackTotalHitsLimit;
 	}
 
-	public void setTypes(String... types) {
-		_types = types;
-	}
-
 	private final Map<String, Aggregation> _aggregationsMap =
 		new LinkedHashMap<>();
 	private boolean _basicFacetSelection;
@@ -303,6 +295,5 @@ public abstract class BaseSearchRequest extends CrossClusterRequest {
 	private Long _timeoutInMilliseconds;
 	private Boolean _trackTotalHits;
 	private Integer _trackTotalHitsLimit;
-	private String[] _types;
 
 }
