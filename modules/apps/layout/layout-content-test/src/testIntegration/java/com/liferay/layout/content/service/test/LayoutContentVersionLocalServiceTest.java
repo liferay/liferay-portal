@@ -461,6 +461,10 @@ public class LayoutContentVersionLocalServiceTest {
 				Assert.assertTrue(html, html.contains(css));
 				Assert.assertTrue(
 					html, html.contains(jsonObject.getString(languageId)));
+
+				Assert.assertEquals(
+					LayoutContentVersionPreviewConstants.STATUS_COMPLETED,
+					layoutContentVersionPreview.getStatus());
 			}
 		}
 
@@ -527,6 +531,10 @@ public class LayoutContentVersionLocalServiceTest {
 							layoutContentVersion.getLayoutContentVersionId(),
 							entry.getKey(),
 							segmentsExperience.getExternalReferenceCode());
+
+				Assert.assertEquals(
+					LayoutContentVersionPreviewConstants.STATUS_FAILED,
+					layoutContentVersionPreview.getStatus());
 
 				String html = layoutContentVersionPreview.getHtml();
 
