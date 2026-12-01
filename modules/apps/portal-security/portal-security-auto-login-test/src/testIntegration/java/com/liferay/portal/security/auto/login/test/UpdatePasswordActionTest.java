@@ -248,12 +248,13 @@ public class UpdatePasswordActionTest {
 
 		httpSession = mockHttpServletRequest.getSession();
 
-		LastPath lastPath = new LastPath(
-			StringPool.BLANK, RandomTestUtil.randomString());
-
-		httpSession.setAttribute(WebKeys.LAST_PATH, lastPath);
-
+		httpSession.setAttribute(
+			WebKeys.LAST_PATH,
+			new LastPath(StringPool.BLANK, RandomTestUtil.randomString()));
 		httpSession.setAttribute(WebKeys.MFA_ENABLED, mfaEnabled);
+
+		LastPath lastPath = (LastPath)httpSession.getAttribute(
+			WebKeys.LAST_PATH);
 
 		action.execute(
 			null, mockHttpServletRequest, new MockHttpServletResponse());
