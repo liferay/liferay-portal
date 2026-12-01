@@ -242,6 +242,8 @@ public interface SelectionResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -249,8 +251,6 @@ public interface SelectionResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -277,4 +277,4 @@ public interface SelectionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1931062969
+// LIFERAY-REST-BUILDER-HASH:891987193

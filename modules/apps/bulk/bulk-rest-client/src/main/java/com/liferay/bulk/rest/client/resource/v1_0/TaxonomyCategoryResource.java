@@ -250,6 +250,8 @@ public interface TaxonomyCategoryResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.PATCH);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -257,8 +259,6 @@ public interface TaxonomyCategoryResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.PATCH);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -360,6 +360,8 @@ public interface TaxonomyCategoryResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.PUT);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -367,8 +369,6 @@ public interface TaxonomyCategoryResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.PUT);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -395,4 +395,4 @@ public interface TaxonomyCategoryResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:509550969
+// LIFERAY-REST-BUILDER-HASH:-65840007

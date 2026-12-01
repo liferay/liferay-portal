@@ -242,6 +242,8 @@ public interface ExpiredAssetResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -249,8 +251,6 @@ public interface ExpiredAssetResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (depotEntryId != null) {
 				httpInvoker.parameter(
@@ -293,4 +293,4 @@ public interface ExpiredAssetResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1508185587
+// LIFERAY-REST-BUILDER-HASH:1901517927

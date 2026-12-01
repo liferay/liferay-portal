@@ -240,6 +240,8 @@ public interface ObjectEntryTopPagesResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -247,8 +249,6 @@ public interface ObjectEntryTopPagesResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (groupId != null) {
 				httpInvoker.parameter("groupId", String.valueOf(groupId));
@@ -288,4 +288,4 @@ public interface ObjectEntryTopPagesResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1536918950
+// LIFERAY-REST-BUILDER-HASH:-1308789836

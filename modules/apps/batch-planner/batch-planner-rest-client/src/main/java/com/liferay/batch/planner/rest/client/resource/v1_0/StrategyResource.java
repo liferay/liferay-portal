@@ -242,6 +242,8 @@ public interface StrategyResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -249,8 +251,6 @@ public interface StrategyResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -279,4 +279,4 @@ public interface StrategyResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1243869723
+// LIFERAY-REST-BUILDER-HASH:-1861921663

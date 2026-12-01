@@ -242,6 +242,8 @@ public interface ReindexStatusResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -249,8 +251,6 @@ public interface ReindexStatusResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -341,6 +341,8 @@ public interface ReindexStatusResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -348,8 +350,6 @@ public interface ReindexStatusResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			if (callbackURL != null) {
 				httpInvoker.parameter(
@@ -390,4 +390,4 @@ public interface ReindexStatusResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-202404346
+// LIFERAY-REST-BUILDER-HASH:-1125443412

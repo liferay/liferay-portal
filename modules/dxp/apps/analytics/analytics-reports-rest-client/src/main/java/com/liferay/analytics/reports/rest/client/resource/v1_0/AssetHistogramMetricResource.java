@@ -246,6 +246,8 @@ public interface AssetHistogramMetricResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -253,8 +255,6 @@ public interface AssetHistogramMetricResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (assetId != null) {
 				httpInvoker.parameter("assetId", String.valueOf(assetId));
@@ -297,4 +297,4 @@ public interface AssetHistogramMetricResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-515110022
+// LIFERAY-REST-BUILDER-HASH:1853692884

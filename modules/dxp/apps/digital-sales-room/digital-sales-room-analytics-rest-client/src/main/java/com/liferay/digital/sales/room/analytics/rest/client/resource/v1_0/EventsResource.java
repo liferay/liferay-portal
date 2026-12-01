@@ -249,6 +249,8 @@ public interface EventsResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -256,8 +258,6 @@ public interface EventsResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (groupIds != null) {
 				for (int i = 0; i < groupIds.length; i++) {
@@ -326,4 +326,4 @@ public interface EventsResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:210987535
+// LIFERAY-REST-BUILDER-HASH:1257701097

@@ -239,6 +239,8 @@ public interface UserAccountFullNameDefinitionResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -246,8 +248,6 @@ public interface UserAccountFullNameDefinitionResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (languageId != null) {
 				httpInvoker.parameter("languageId", String.valueOf(languageId));
@@ -278,4 +278,4 @@ public interface UserAccountFullNameDefinitionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1833085595
+// LIFERAY-REST-BUILDER-HASH:-1245130689

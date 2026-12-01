@@ -309,6 +309,8 @@ public interface ContentSetElementResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -316,8 +318,6 @@ public interface ContentSetElementResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (audienceExternalReferenceCodes != null) {
 				for (int i = 0; i < audienceExternalReferenceCodes.length;
@@ -443,6 +443,8 @@ public interface ContentSetElementResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -450,8 +452,6 @@ public interface ContentSetElementResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (audienceExternalReferenceCodes != null) {
 				for (int i = 0; i < audienceExternalReferenceCodes.length;
@@ -573,6 +573,8 @@ public interface ContentSetElementResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -580,8 +582,6 @@ public interface ContentSetElementResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (audienceExternalReferenceCodes != null) {
 				for (int i = 0; i < audienceExternalReferenceCodes.length;
@@ -705,6 +705,8 @@ public interface ContentSetElementResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -712,8 +714,6 @@ public interface ContentSetElementResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (audienceExternalReferenceCodes != null) {
 				for (int i = 0; i < audienceExternalReferenceCodes.length;
@@ -838,6 +838,8 @@ public interface ContentSetElementResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -845,8 +847,6 @@ public interface ContentSetElementResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (audienceExternalReferenceCodes != null) {
 				for (int i = 0; i < audienceExternalReferenceCodes.length;
@@ -967,6 +967,8 @@ public interface ContentSetElementResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -974,8 +976,6 @@ public interface ContentSetElementResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (pagination != null) {
 				httpInvoker.parameter(
@@ -1012,4 +1012,4 @@ public interface ContentSetElementResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-631587719
+// LIFERAY-REST-BUILDER-HASH:617635001

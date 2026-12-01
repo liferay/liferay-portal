@@ -255,6 +255,8 @@ public interface InventoryAnalysisResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -262,8 +264,6 @@ public interface InventoryAnalysisResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (categoryId != null) {
 				httpInvoker.parameter("categoryId", String.valueOf(categoryId));
@@ -340,4 +340,4 @@ public interface InventoryAnalysisResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:840135238
+// LIFERAY-REST-BUILDER-HASH:-157513300

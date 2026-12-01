@@ -243,6 +243,8 @@ public interface ToolSearchResultResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -250,8 +252,6 @@ public interface ToolSearchResultResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (includeRequiredInputSchema != null) {
 				httpInvoker.parameter(
@@ -288,4 +288,4 @@ public interface ToolSearchResultResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-759859198
+// LIFERAY-REST-BUILDER-HASH:2031518824

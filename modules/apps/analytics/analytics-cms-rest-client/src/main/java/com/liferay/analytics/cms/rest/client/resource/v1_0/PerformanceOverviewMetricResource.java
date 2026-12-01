@@ -242,6 +242,8 @@ public interface PerformanceOverviewMetricResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -249,8 +251,6 @@ public interface PerformanceOverviewMetricResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (cmpProjectIds != null) {
 				for (int i = 0; i < cmpProjectIds.length; i++) {
@@ -295,4 +295,4 @@ public interface PerformanceOverviewMetricResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1996029240
+// LIFERAY-REST-BUILDER-HASH:2120429742

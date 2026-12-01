@@ -248,6 +248,8 @@ public interface TaskAssigneeResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -255,8 +257,6 @@ public interface TaskAssigneeResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (search != null) {
 				httpInvoker.parameter("search", String.valueOf(search));
@@ -364,6 +364,8 @@ public interface TaskAssigneeResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -371,8 +373,6 @@ public interface TaskAssigneeResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (search != null) {
 				httpInvoker.parameter("search", String.valueOf(search));
@@ -407,4 +407,4 @@ public interface TaskAssigneeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-78319228
+// LIFERAY-REST-BUILDER-HASH:-312871228

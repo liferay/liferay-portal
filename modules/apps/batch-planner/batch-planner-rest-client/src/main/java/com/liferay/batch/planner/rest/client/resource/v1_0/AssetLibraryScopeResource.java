@@ -245,6 +245,8 @@ public interface AssetLibraryScopeResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -252,8 +254,6 @@ public interface AssetLibraryScopeResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (export != null) {
 				httpInvoker.parameter("export", String.valueOf(export));
@@ -286,4 +286,4 @@ public interface AssetLibraryScopeResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1018482040
+// LIFERAY-REST-BUILDER-HASH:-286706834

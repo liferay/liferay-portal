@@ -242,6 +242,8 @@ public interface WorkflowTaskTransitionsResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -249,8 +251,6 @@ public interface WorkflowTaskTransitionsResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -277,4 +277,4 @@ public interface WorkflowTaskTransitionsResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:16287196
+// LIFERAY-REST-BUILDER-HASH:-1338541028

@@ -248,6 +248,8 @@ public interface LinkedProductResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -255,8 +257,6 @@ public interface LinkedProductResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (accountId != null) {
 				httpInvoker.parameter("accountId", String.valueOf(accountId));
@@ -297,4 +297,4 @@ public interface LinkedProductResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:25885624
+// LIFERAY-REST-BUILDER-HASH:1314326034

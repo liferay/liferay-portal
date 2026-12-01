@@ -256,6 +256,8 @@ public interface PageSpecificationVersionPageExperienceResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -263,8 +265,6 @@ public interface PageSpecificationVersionPageExperienceResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -301,4 +301,4 @@ public interface PageSpecificationVersionPageExperienceResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1563338298
+// LIFERAY-REST-BUILDER-HASH:-1315447648

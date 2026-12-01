@@ -280,6 +280,8 @@ public interface WorkflowLogResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -287,8 +289,6 @@ public interface WorkflowLogResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (types != null) {
 				for (int i = 0; i < types.length; i++) {
@@ -398,6 +398,8 @@ public interface WorkflowLogResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -405,8 +407,6 @@ public interface WorkflowLogResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -508,6 +508,8 @@ public interface WorkflowLogResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -515,8 +517,6 @@ public interface WorkflowLogResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (types != null) {
 				for (int i = 0; i < types.length; i++) {
@@ -625,6 +625,8 @@ public interface WorkflowLogResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -632,8 +634,6 @@ public interface WorkflowLogResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			if (types != null) {
 				for (int i = 0; i < types.length; i++) {
@@ -749,6 +749,8 @@ public interface WorkflowLogResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -756,8 +758,6 @@ public interface WorkflowLogResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			if (types != null) {
 				for (int i = 0; i < types.length; i++) {
@@ -806,4 +806,4 @@ public interface WorkflowLogResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1559758858
+// LIFERAY-REST-BUILDER-HASH:-177135716

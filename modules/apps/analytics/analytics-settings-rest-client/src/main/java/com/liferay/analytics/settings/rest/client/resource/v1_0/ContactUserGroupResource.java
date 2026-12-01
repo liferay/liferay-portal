@@ -242,6 +242,8 @@ public interface ContactUserGroupResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -249,8 +251,6 @@ public interface ContactUserGroupResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (keywords != null) {
 				httpInvoker.parameter("keywords", String.valueOf(keywords));
@@ -292,4 +292,4 @@ public interface ContactUserGroupResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:2111419927
+// LIFERAY-REST-BUILDER-HASH:-546923395

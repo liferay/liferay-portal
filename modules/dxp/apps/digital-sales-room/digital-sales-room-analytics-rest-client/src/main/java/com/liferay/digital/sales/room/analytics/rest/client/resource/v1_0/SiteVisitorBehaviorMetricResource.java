@@ -240,6 +240,8 @@ public interface SiteVisitorBehaviorMetricResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -247,8 +249,6 @@ public interface SiteVisitorBehaviorMetricResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (groupIds != null) {
 				for (int i = 0; i < groupIds.length; i++) {
@@ -286,4 +286,4 @@ public interface SiteVisitorBehaviorMetricResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1873018171
+// LIFERAY-REST-BUILDER-HASH:-1665448159

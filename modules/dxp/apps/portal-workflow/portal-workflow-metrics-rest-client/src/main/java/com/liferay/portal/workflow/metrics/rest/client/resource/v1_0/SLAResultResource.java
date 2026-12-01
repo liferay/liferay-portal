@@ -235,6 +235,8 @@ public interface SLAResultResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -242,8 +244,6 @@ public interface SLAResultResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -272,4 +272,4 @@ public interface SLAResultResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1487108046
+// LIFERAY-REST-BUILDER-HASH:1117901720

@@ -251,6 +251,8 @@ public interface PerformanceAssetConsumptionResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -258,8 +260,6 @@ public interface PerformanceAssetConsumptionResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (categoryId != null) {
 				httpInvoker.parameter("categoryId", String.valueOf(categoryId));
@@ -333,4 +333,4 @@ public interface PerformanceAssetConsumptionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:151186046
+// LIFERAY-REST-BUILDER-HASH:-889179304

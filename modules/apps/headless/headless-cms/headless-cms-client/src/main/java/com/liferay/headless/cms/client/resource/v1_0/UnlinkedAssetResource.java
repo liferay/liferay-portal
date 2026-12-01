@@ -246,6 +246,8 @@ public interface UnlinkedAssetResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -253,8 +255,6 @@ public interface UnlinkedAssetResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (assetLibraryId != null) {
 				httpInvoker.parameter(
@@ -301,4 +301,4 @@ public interface UnlinkedAssetResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1098435509
+// LIFERAY-REST-BUILDER-HASH:1817077915

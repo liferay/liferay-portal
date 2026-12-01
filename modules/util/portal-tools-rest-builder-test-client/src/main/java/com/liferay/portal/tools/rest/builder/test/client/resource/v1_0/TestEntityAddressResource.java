@@ -238,6 +238,8 @@ public interface TestEntityAddressResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -245,8 +247,6 @@ public interface TestEntityAddressResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -275,4 +275,4 @@ public interface TestEntityAddressResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1028548366
+// LIFERAY-REST-BUILDER-HASH:-379517352

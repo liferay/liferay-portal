@@ -247,6 +247,8 @@ public interface LinkReferenceResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -254,8 +256,6 @@ public interface LinkReferenceResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (className != null) {
 				httpInvoker.parameter("className", String.valueOf(className));
@@ -305,4 +305,4 @@ public interface LinkReferenceResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-124726353
+// LIFERAY-REST-BUILDER-HASH:-1518253559

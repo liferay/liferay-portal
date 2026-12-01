@@ -235,6 +235,8 @@ public interface RoomResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -242,8 +244,6 @@ public interface RoomResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -272,4 +272,4 @@ public interface RoomResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2003178810
+// LIFERAY-REST-BUILDER-HASH:-661308282

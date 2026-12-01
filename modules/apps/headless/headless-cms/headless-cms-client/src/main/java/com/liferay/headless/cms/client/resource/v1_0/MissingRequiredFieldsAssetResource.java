@@ -250,6 +250,8 @@ public interface MissingRequiredFieldsAssetResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -257,8 +259,6 @@ public interface MissingRequiredFieldsAssetResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (assetLibraryId != null) {
 				httpInvoker.parameter(
@@ -305,4 +305,4 @@ public interface MissingRequiredFieldsAssetResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-25224115
+// LIFERAY-REST-BUILDER-HASH:-1734952409

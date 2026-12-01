@@ -250,6 +250,8 @@ public interface ReferencingTestEntityResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -257,8 +259,6 @@ public interface ReferencingTestEntityResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -348,6 +348,8 @@ public interface ReferencingTestEntityResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -355,8 +357,6 @@ public interface ReferencingTestEntityResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			if (callbackURL != null) {
 				httpInvoker.parameter(
@@ -388,4 +388,4 @@ public interface ReferencingTestEntityResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1542745044
+// LIFERAY-REST-BUILDER-HASH:1313892436

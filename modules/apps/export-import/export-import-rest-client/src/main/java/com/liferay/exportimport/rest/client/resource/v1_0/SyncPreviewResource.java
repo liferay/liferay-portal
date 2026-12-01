@@ -236,6 +236,8 @@ public interface SyncPreviewResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -243,8 +245,6 @@ public interface SyncPreviewResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -273,4 +273,4 @@ public interface SyncPreviewResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1769235142
+// LIFERAY-REST-BUILDER-HASH:-1656087648

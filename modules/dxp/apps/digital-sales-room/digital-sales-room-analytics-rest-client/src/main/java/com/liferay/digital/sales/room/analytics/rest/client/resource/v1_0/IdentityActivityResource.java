@@ -240,6 +240,8 @@ public interface IdentityActivityResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -247,8 +249,6 @@ public interface IdentityActivityResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (groupIds != null) {
 				for (int i = 0; i < groupIds.length; i++) {
@@ -294,4 +294,4 @@ public interface IdentityActivityResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1161582641
+// LIFERAY-REST-BUILDER-HASH:-1030807895

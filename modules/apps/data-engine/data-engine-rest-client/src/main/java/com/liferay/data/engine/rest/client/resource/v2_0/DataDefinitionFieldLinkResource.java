@@ -256,6 +256,8 @@ public interface DataDefinitionFieldLinkResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -263,8 +265,6 @@ public interface DataDefinitionFieldLinkResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (fieldName != null) {
 				httpInvoker.parameter("fieldName", String.valueOf(fieldName));
@@ -364,6 +364,8 @@ public interface DataDefinitionFieldLinkResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -371,8 +373,6 @@ public interface DataDefinitionFieldLinkResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			if (fieldName != null) {
 				httpInvoker.parameter("fieldName", String.valueOf(fieldName));
@@ -419,4 +419,4 @@ public interface DataDefinitionFieldLinkResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1894348787
+// LIFERAY-REST-BUILDER-HASH:1215244313

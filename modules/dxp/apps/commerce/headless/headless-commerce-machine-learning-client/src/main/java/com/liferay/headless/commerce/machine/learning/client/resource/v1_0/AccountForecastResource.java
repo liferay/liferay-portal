@@ -256,6 +256,8 @@ public interface AccountForecastResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -263,8 +265,6 @@ public interface AccountForecastResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			DateFormat liferayToJSONDateFormat = new SimpleDateFormat(
 				"yyyy-MM-dd'T'HH:mm:ssXX");
@@ -324,4 +324,4 @@ public interface AccountForecastResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2000736151
+// LIFERAY-REST-BUILDER-HASH:1298431951

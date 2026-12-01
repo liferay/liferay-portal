@@ -263,6 +263,8 @@ public interface SearchResultResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -270,8 +272,6 @@ public interface SearchResultResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (blueprintExternalReferenceCode != null) {
 				httpInvoker.parameter(
@@ -415,6 +415,8 @@ public interface SearchResultResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -422,8 +424,6 @@ public interface SearchResultResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			if (entryClassNames != null) {
 				httpInvoker.parameter(
@@ -478,4 +478,4 @@ public interface SearchResultResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1385079899
+// LIFERAY-REST-BUILDER-HASH:1671483723

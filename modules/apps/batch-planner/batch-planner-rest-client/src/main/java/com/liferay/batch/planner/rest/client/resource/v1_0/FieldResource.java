@@ -242,6 +242,8 @@ public interface FieldResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -249,8 +251,6 @@ public interface FieldResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (export != null) {
 				httpInvoker.parameter("export", String.valueOf(export));
@@ -283,4 +283,4 @@ public interface FieldResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1650932673
+// LIFERAY-REST-BUILDER-HASH:293108007

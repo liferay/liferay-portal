@@ -244,6 +244,8 @@ public interface RecommendationConfigurationResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -251,8 +253,6 @@ public interface RecommendationConfigurationResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -355,6 +355,8 @@ public interface RecommendationConfigurationResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.PUT);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -362,8 +364,6 @@ public interface RecommendationConfigurationResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.PUT);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -390,4 +390,4 @@ public interface RecommendationConfigurationResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:971032735
+// LIFERAY-REST-BUILDER-HASH:-2060387361

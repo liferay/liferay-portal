@@ -244,6 +244,8 @@ public interface ObjectEntryMetricResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -251,8 +253,6 @@ public interface ObjectEntryMetricResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (groupId != null) {
 				httpInvoker.parameter("groupId", String.valueOf(groupId));
@@ -299,4 +299,4 @@ public interface ObjectEntryMetricResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-430488588
+// LIFERAY-REST-BUILDER-HASH:1995834458

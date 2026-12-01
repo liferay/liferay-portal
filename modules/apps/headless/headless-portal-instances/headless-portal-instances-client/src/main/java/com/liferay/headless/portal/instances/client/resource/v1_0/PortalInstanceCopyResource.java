@@ -249,6 +249,8 @@ public interface PortalInstanceCopyResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -256,8 +258,6 @@ public interface PortalInstanceCopyResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -346,6 +346,8 @@ public interface PortalInstanceCopyResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -353,8 +355,6 @@ public interface PortalInstanceCopyResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			if (callbackURL != null) {
 				httpInvoker.parameter(
@@ -386,4 +386,4 @@ public interface PortalInstanceCopyResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-292083355
+// LIFERAY-REST-BUILDER-HASH:-488461083

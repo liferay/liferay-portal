@@ -248,6 +248,8 @@ public interface QueryPrefilterContributorResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -255,8 +257,6 @@ public interface QueryPrefilterContributorResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -347,6 +347,8 @@ public interface QueryPrefilterContributorResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -354,8 +356,6 @@ public interface QueryPrefilterContributorResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			if (callbackURL != null) {
 				httpInvoker.parameter(
@@ -396,4 +396,4 @@ public interface QueryPrefilterContributorResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1945762499
+// LIFERAY-REST-BUILDER-HASH:1919919453

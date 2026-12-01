@@ -243,6 +243,8 @@ public interface SearchResponseResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -250,8 +252,6 @@ public interface SearchResponseResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			if (query != null) {
 				httpInvoker.parameter("query", String.valueOf(query));
@@ -289,4 +289,4 @@ public interface SearchResponseResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1848203218
+// LIFERAY-REST-BUILDER-HASH:-1781686674

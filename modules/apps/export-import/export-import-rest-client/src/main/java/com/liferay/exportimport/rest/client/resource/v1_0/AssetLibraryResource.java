@@ -259,6 +259,8 @@ public interface AssetLibraryResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -266,8 +268,6 @@ public interface AssetLibraryResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (search != null) {
 				httpInvoker.parameter("search", String.valueOf(search));
@@ -380,6 +380,8 @@ public interface AssetLibraryResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -387,8 +389,6 @@ public interface AssetLibraryResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			if (search != null) {
 				httpInvoker.parameter("search", String.valueOf(search));
@@ -441,4 +441,4 @@ public interface AssetLibraryResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:624592955
+// LIFERAY-REST-BUILDER-HASH:-507273259

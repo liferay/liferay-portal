@@ -240,6 +240,8 @@ public interface SegmentUserResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -247,8 +249,6 @@ public interface SegmentUserResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (pagination != null) {
 				httpInvoker.parameter(
@@ -284,4 +284,4 @@ public interface SegmentUserResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:175723685
+// LIFERAY-REST-BUILDER-HASH:-1142306561

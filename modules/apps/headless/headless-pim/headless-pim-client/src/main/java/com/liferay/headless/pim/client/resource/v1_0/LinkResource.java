@@ -259,6 +259,8 @@ public interface LinkResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.DELETE);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -266,8 +268,6 @@ public interface LinkResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.DELETE);
 
 			if (className != null) {
 				httpInvoker.parameter("className", String.valueOf(className));
@@ -382,6 +382,8 @@ public interface LinkResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -389,8 +391,6 @@ public interface LinkResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -495,6 +495,8 @@ public interface LinkResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.PUT);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -502,8 +504,6 @@ public interface LinkResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.PUT);
 
 			if (className != null) {
 				httpInvoker.parameter("className", String.valueOf(className));
@@ -546,4 +546,4 @@ public interface LinkResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1960070808
+// LIFERAY-REST-BUILDER-HASH:1449989682

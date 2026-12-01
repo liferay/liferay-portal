@@ -236,6 +236,8 @@ public interface CompareRunsResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -243,8 +245,6 @@ public interface CompareRunsResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -274,4 +274,4 @@ public interface CompareRunsResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1145992031
+// LIFERAY-REST-BUILDER-HASH:-660953415

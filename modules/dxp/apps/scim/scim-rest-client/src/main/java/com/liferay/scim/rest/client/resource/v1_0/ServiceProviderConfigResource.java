@@ -230,6 +230,8 @@ public interface ServiceProviderConfigResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -237,8 +239,6 @@ public interface ServiceProviderConfigResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -265,4 +265,4 @@ public interface ServiceProviderConfigResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1520348608
+// LIFERAY-REST-BUILDER-HASH:1997228442

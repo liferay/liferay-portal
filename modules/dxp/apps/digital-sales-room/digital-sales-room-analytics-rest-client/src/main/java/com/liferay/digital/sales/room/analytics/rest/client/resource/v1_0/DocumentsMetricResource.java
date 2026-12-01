@@ -249,6 +249,8 @@ public interface DocumentsMetricResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -256,8 +258,6 @@ public interface DocumentsMetricResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (groupIds != null) {
 				for (int i = 0; i < groupIds.length; i++) {
@@ -323,4 +323,4 @@ public interface DocumentsMetricResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1359721917
+// LIFERAY-REST-BUILDER-HASH:1438778525

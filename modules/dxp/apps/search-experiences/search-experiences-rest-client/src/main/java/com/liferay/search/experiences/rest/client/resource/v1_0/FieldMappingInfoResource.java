@@ -252,6 +252,8 @@ public interface FieldMappingInfoResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -259,8 +261,6 @@ public interface FieldMappingInfoResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (external != null) {
 				httpInvoker.parameter("external", String.valueOf(external));
@@ -366,6 +366,8 @@ public interface FieldMappingInfoResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -373,8 +375,6 @@ public interface FieldMappingInfoResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			if (external != null) {
 				httpInvoker.parameter("external", String.valueOf(external));
@@ -427,4 +427,4 @@ public interface FieldMappingInfoResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:935371211
+// LIFERAY-REST-BUILDER-HASH:1504349157

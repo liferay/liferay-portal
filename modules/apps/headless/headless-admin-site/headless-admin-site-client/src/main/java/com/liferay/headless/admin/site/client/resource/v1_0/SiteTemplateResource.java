@@ -257,6 +257,8 @@ public interface SiteTemplateResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -264,8 +266,6 @@ public interface SiteTemplateResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (active != null) {
 				httpInvoker.parameter("active", String.valueOf(active));
@@ -380,6 +380,8 @@ public interface SiteTemplateResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -387,8 +389,6 @@ public interface SiteTemplateResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			if (active != null) {
 				httpInvoker.parameter("active", String.valueOf(active));
@@ -443,4 +443,4 @@ public interface SiteTemplateResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:606186659
+// LIFERAY-REST-BUILDER-HASH:-2118115255

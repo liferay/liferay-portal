@@ -248,6 +248,8 @@ public interface UserSessionsResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -255,8 +257,6 @@ public interface UserSessionsResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (entityId != null) {
 				httpInvoker.parameter("entityId", String.valueOf(entityId));
@@ -322,4 +322,4 @@ public interface UserSessionsResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1632911161
+// LIFERAY-REST-BUILDER-HASH:256553505

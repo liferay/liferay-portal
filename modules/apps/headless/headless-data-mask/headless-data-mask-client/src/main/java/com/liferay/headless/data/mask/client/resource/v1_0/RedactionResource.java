@@ -242,6 +242,8 @@ public interface RedactionResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -249,8 +251,6 @@ public interface RedactionResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (detectionRegex != null) {
 				httpInvoker.parameter(
@@ -296,4 +296,4 @@ public interface RedactionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1376019284
+// LIFERAY-REST-BUILDER-HASH:1794465338

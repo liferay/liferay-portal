@@ -251,6 +251,8 @@ public interface ProductVirtualSettingsResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -258,8 +260,6 @@ public interface ProductVirtualSettingsResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -360,6 +360,8 @@ public interface ProductVirtualSettingsResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -367,8 +369,6 @@ public interface ProductVirtualSettingsResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -397,4 +397,4 @@ public interface ProductVirtualSettingsResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1001051650
+// LIFERAY-REST-BUILDER-HASH:-650773694

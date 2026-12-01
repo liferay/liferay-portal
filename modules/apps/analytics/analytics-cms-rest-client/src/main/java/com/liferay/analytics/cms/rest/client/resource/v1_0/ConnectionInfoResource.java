@@ -237,6 +237,8 @@ public interface ConnectionInfoResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -244,8 +246,6 @@ public interface ConnectionInfoResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (depotEntryGroupId != null) {
 				httpInvoker.parameter(
@@ -277,4 +277,4 @@ public interface ConnectionInfoResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1570748668
+// LIFERAY-REST-BUILDER-HASH:-277078314

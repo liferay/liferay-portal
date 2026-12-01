@@ -274,6 +274,8 @@ public interface SuggestionResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -281,8 +283,6 @@ public interface SuggestionResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			if (currentURL != null) {
 				httpInvoker.parameter("currentURL", String.valueOf(currentURL));
@@ -341,4 +341,4 @@ public interface SuggestionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1505927872
+// LIFERAY-REST-BUILDER-HASH:-1010736256

@@ -231,6 +231,8 @@ public interface PageDefinitionResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -238,8 +240,6 @@ public interface PageDefinitionResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -268,4 +268,4 @@ public interface PageDefinitionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1046920845
+// LIFERAY-REST-BUILDER-HASH:398804173

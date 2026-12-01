@@ -245,6 +245,8 @@ public interface AssetUsageResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -252,8 +254,6 @@ public interface AssetUsageResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.GET);
 
 			if (search != null) {
 				httpInvoker.parameter("search", String.valueOf(search));
@@ -297,4 +297,4 @@ public interface AssetUsageResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1054285225
+// LIFERAY-REST-BUILDER-HASH:-913934321

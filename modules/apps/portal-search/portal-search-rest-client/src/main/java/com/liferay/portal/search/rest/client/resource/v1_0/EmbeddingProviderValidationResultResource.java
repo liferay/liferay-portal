@@ -250,6 +250,8 @@ public interface EmbeddingProviderValidationResultResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -257,8 +259,6 @@ public interface EmbeddingProviderValidationResultResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			httpInvoker.path(
 				_builder._scheme + "://" + _builder._host + ":" +
@@ -285,4 +285,4 @@ public interface EmbeddingProviderValidationResultResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1601134392
+// LIFERAY-REST-BUILDER-HASH:-652057224

@@ -269,6 +269,8 @@ public interface BulkActionResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -276,8 +278,6 @@ public interface BulkActionResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			if (blueprintExternalReferenceCode != null) {
 				httpInvoker.parameter(
@@ -422,6 +422,8 @@ public interface BulkActionResource {
 				httpInvoker.header(entry.getKey(), entry.getValue());
 			}
 
+			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
+
 			for (Map.Entry<String, String> entry :
 					_builder._parameters.entrySet()) {
 
@@ -429,8 +431,6 @@ public interface BulkActionResource {
 			}
 
 			httpInvoker.timeout(_builder._timeout);
-
-			httpInvoker.httpMethod(HttpInvoker.HttpMethod.POST);
 
 			if (fetchChildren != null) {
 				httpInvoker.parameter(
@@ -481,4 +481,4 @@ public interface BulkActionResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1738242968
+// LIFERAY-REST-BUILDER-HASH:-142559256
