@@ -636,20 +636,20 @@ public class PublishLayoutMVCActionCommandTest {
 			).toString(),
 			false);
 
-		User publishingUser = UserTestUtil.addCompanyAdminUser(
+		User statusByUser = UserTestUtil.addCompanyAdminUser(
 			_companyLocalService.getCompany(_group.getCompanyId()));
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				publishingUser,
-				PermissionCheckerFactoryUtil.create(publishingUser))) {
+				statusByUser,
+				PermissionCheckerFactoryUtil.create(statusByUser))) {
 
 			ContentLayoutTestUtil.publishLayout(
 				_draftLayout, _layout,
 				ServiceContextTestUtil.getServiceContext(
-					_group.getGroupId(), publishingUser.getUserId()));
+					_group.getGroupId(), statusByUser.getUserId()));
 		}
 
-		_assertStatusByUser(publishingUser, user);
+		_assertStatusByUser(statusByUser, user);
 	}
 
 	@Test
