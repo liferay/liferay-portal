@@ -5,6 +5,8 @@
 
 package com.liferay.osgi.service.tracker.collections.map;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
+
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -63,9 +65,7 @@ public class ScopedServiceTrackerMapFactory<T> {
 
 		@Override
 		public void close() {
-			_servicesByCompany.close();
-			_servicesByCompanyAndKey.close();
-			_servicesByKey.close();
+			_activationScope.close();
 		}
 
 		@Override
@@ -102,12 +102,14 @@ public class ScopedServiceTrackerMapFactory<T> {
 			_defaultServiceSupplier = defaultServiceSupplier;
 			_onChangeConsumer = onChangeConsumer;
 
-			_servicesByCompany = ServiceTrackerMapFactory.openMultiValueMap(
-				bundleContext, clazz,
-				"(&(companyId=*)(!(" + property + "=*))" + filterString + ")",
-				new PropertyServiceReferenceMapper<>("companyId"),
-				new ServiceTrackerMapListenerImpl(key -> null));
-			_servicesByCompanyAndKey =
+			_servicesByCompany = _activationScope.add(
+				ServiceTrackerMapFactory.openMultiValueMap(
+					bundleContext, clazz,
+					"(&(companyId=*)(!(" + property + "=*))" + filterString +
+						")",
+					new PropertyServiceReferenceMapper<>("companyId"),
+					new ServiceTrackerMapListenerImpl(key -> null)));
+			_servicesByCompanyAndKey = _activationScope.add(
 				ServiceTrackerMapFactory.openMultiValueMap(
 					bundleContext, clazz,
 					"(&(companyId=*)(" + property + "=*)" + filterString + ")",
@@ -124,15 +126,17 @@ public class ScopedServiceTrackerMapFactory<T> {
 								key2 -> emitter.emit(key1 + "-" + key2)));
 					},
 					new ServiceTrackerMapListenerImpl(
-						key -> key.substring(key.indexOf('-') + 1)));
-			_servicesByKey = ServiceTrackerMapFactory.openMultiValueMap(
-				bundleContext, clazz,
-				"(&(" + property + "=*)(|(!(companyId=*))(companyId=0))" +
-					filterString + ")",
-				new PropertyServiceReferenceMapper<>(property),
-				new ServiceTrackerMapListenerImpl(key -> key));
+						key -> key.substring(key.indexOf('-') + 1))));
+			_servicesByKey = _activationScope.add(
+				ServiceTrackerMapFactory.openMultiValueMap(
+					bundleContext, clazz,
+					"(&(" + property + "=*)(|(!(companyId=*))(companyId=0))" +
+						filterString + ")",
+					new PropertyServiceReferenceMapper<>(property),
+					new ServiceTrackerMapListenerImpl(key -> key)));
 		}
 
+		private final ActivationScope _activationScope = new ActivationScope();
 		private final Supplier<T> _defaultServiceSupplier;
 		private final Consumer<String> _onChangeConsumer;
 		private final ServiceTrackerMap<String, List<T>> _servicesByCompany;
