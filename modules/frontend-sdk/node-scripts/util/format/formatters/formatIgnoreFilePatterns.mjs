@@ -4,6 +4,7 @@
  */
 
 import path from 'path';
+import {pathToFileURL} from 'url';
 
 import {MODULES_DIR, PORTAL_DIR} from '../../locations.mjs';
 import print from '../../print.mjs';
@@ -23,7 +24,9 @@ export default async function formatIgnoreFilePatterns() {
 	);
 
 	for (const file of eslintrcFiles) {
-		const {default: config} = await import(path.resolve(PORTAL_DIR, file));
+		const {default: config} = await import(
+			pathToFileURL(path.resolve(PORTAL_DIR, file)).href
+		);
 
 		if (config.ignores || config.ignorePatterns) {
 			print(
@@ -42,7 +45,9 @@ export default async function formatIgnoreFilePatterns() {
 	);
 
 	for (const file of stylelintrcFiles) {
-		const {default: config} = await import(path.resolve(PORTAL_DIR, file));
+		const {default: config} = await import(
+			pathToFileURL(path.resolve(PORTAL_DIR, file)).href
+		);
 
 		if (config.ignoreFiles) {
 			print(
