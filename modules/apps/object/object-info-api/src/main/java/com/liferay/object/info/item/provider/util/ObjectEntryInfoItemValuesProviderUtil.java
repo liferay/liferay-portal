@@ -102,9 +102,25 @@ public class ObjectEntryInfoItemValuesProviderUtil {
 				return null;
 			}
 
-			return InfoLocalizedValue.function(
-				locale -> friendlyURLEntry.getUrlTitle(
-					LocaleUtil.toLanguageId(locale)));
+			InfoLocalizedValue.Builder<String> builder =
+				InfoLocalizedValue.<String>builder(
+				).defaultLocale(
+					LocaleUtil.fromLanguageId(
+						friendlyURLEntry.getDefaultLanguageId())
+				);
+
+			Map<String, String> languageIdToURLTitleMap =
+				friendlyURLEntry.getLanguageIdToUrlTitleMap();
+
+			for (Map.Entry<String, String> entry :
+					languageIdToURLTitleMap.entrySet()) {
+
+				builder.value(
+					LocaleUtil.fromLanguageId(entry.getKey()),
+					entry.getValue());
+			}
+
+			return builder.build();
 		}
 		catch (PortalException portalException) {
 			if (_log.isDebugEnabled()) {
