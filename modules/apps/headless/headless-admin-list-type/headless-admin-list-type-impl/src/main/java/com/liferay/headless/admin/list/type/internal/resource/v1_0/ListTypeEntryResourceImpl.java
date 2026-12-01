@@ -24,6 +24,10 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.odata.entity.EntityModel;
+import com.liferay.portal.search.searcher.SearchRequestBuilder;
+import com.liferay.portal.search.sort.FieldSort;
+import com.liferay.portal.search.sort.SortOrder;
+import com.liferay.portal.search.sort.Sorts;
 import com.liferay.portal.vulcan.aggregation.Aggregation;
 import com.liferay.portal.vulcan.fields.NestedField;
 import com.liferay.portal.vulcan.pagination.Page;
@@ -123,6 +127,24 @@ public class ListTypeEntryResourceImpl extends BaseListTypeEntryResourceImpl {
 				searchContext.setAttribute(
 					"listTypeDefinitionId", listTypeDefinitionId);
 				searchContext.setCompanyId(contextCompany.getCompanyId());
+
+				if ((sorts == null) &&
+					FeatureFlagManagerUtil.isEnabled(
+						contextCompany.getCompanyId(), "LPD-106273")) {
+
+					SearchRequestBuilder searchRequestBuilder =
+						new SearchRequestBuilder(searchContext);
+
+					FieldSort fieldSort = _sorts.field(
+						Field.getSortableFieldName(Field.PRIORITY),
+						SortOrder.ASC);
+
+					fieldSort.setMissing("0");
+
+					searchRequestBuilder.sorts(
+						fieldSort,
+						_sorts.field(Field.ENTRY_CLASS_PK, SortOrder.ASC));
+				}
 			},
 			sorts,
 			document -> {
@@ -279,6 +301,9 @@ public class ListTypeEntryResourceImpl extends BaseListTypeEntryResourceImpl {
 
 	@Reference
 	private Portal _portal;
+
+	@Reference
+	private Sorts _sorts;
 
 	@Reference
 	private UserLocalService _userLocalService;
