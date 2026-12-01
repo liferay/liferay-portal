@@ -14,9 +14,6 @@ import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
-import com.liferay.portal.kernel.util.HashMapBuilder;
-
-import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -26,19 +23,6 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(service = AddToLaunchPropsProvider.class)
 public class AddToLaunchPropsProviderImpl implements AddToLaunchPropsProvider {
-
-	@Override
-	public Map<String, Object> getProps(
-		String className, long classPK, String classVersion) {
-
-		return HashMapBuilder.<String, Object>put(
-			"className", className
-		).put(
-			"classPK", classPK
-		).put(
-			"classVersion", classVersion
-		).build();
-	}
 
 	@Override
 	public boolean isEnabled(

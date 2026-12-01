@@ -406,16 +406,11 @@ public class JournalArticleActionDropdownItemsProvider {
 		_getAddToLaunchArticleActionUnsafeConsumer() {
 
 		return dropdownItem -> {
-			AddToLaunchPropsProvider addToLaunchPropsProvider =
-				_addToLaunchPropsProviderSnapshot.get();
-
-			dropdownItem.setData(
-				addToLaunchPropsProvider.getProps(
-					JournalArticle.class.getName(),
-					_article.getResourcePrimKey(),
-					String.valueOf(_article.getVersion())));
-
 			dropdownItem.putData("action", "addToLaunch");
+			dropdownItem.putData("className", JournalArticle.class.getName());
+			dropdownItem.putData("classPK", _article.getResourcePrimKey());
+			dropdownItem.putData(
+				"classVersion", String.valueOf(_article.getVersion()));
 			dropdownItem.setLabel(
 				LanguageUtil.get(_httpServletRequest, "add-to-launch"));
 		};

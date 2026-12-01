@@ -7,8 +7,6 @@ package com.liferay.launch.display.context;
 
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 
-import java.util.Map;
-
 import org.osgi.annotation.versioning.ProviderType;
 
 /**
@@ -16,9 +14,6 @@ import org.osgi.annotation.versioning.ProviderType;
  */
 @ProviderType
 public interface AddToLaunchPropsProvider {
-
-	public Map<String, Object> getProps(
-		String className, long classPK, String classVersion);
 
 	public boolean isEnabled(
 		String className, PermissionChecker permissionChecker);

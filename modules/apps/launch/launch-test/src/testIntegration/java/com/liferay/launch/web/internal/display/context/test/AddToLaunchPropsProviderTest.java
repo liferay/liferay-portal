@@ -23,7 +23,6 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
-import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -45,20 +44,6 @@ public class AddToLaunchPropsProviderTest {
 	@Rule
 	public static final AggregateTestRule aggregateTestRule =
 		new LiferayIntegrationTestRule();
-
-	@Test
-	public void testGetProps() {
-		Assert.assertEquals(
-			HashMapBuilder.<String, Object>put(
-				"className", JournalArticle.class.getName()
-			).put(
-				"classPK", 1001L
-			).put(
-				"classVersion", "1.1"
-			).build(),
-			_addToLaunchPropsProvider.getProps(
-				JournalArticle.class.getName(), 1001, "1.1"));
-	}
 
 	@Test
 	public void testIsEnabled() throws Exception {
