@@ -5,12 +5,14 @@
 
 package com.liferay.users.admin.web.internal.portlet.action;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.users.admin.constants.UsersAdminManagementToolbarKeys;
 import com.liferay.users.admin.constants.UsersAdminPortletKeys;
+import com.liferay.users.admin.management.toolbar.ServiceAccountCreationMenuContributor;
 import com.liferay.users.admin.user.action.contributor.UserActionContributor;
 import com.liferay.users.admin.web.internal.constants.UsersAdminWebKeys;
 import com.liferay.users.admin.web.internal.users.admin.management.toolbar.FilterContributorRegistryUtil;
@@ -49,21 +51,33 @@ public class ViewMVCRenderCommand implements MVCRenderCommand {
 			FilterContributorRegistryUtil.getFilterContributors(
 				_getManagementToolbarKey(renderRequest)));
 		renderRequest.setAttribute(
+			UsersAdminWebKeys.
+				SERVICE_ACCOUNT_MANAGEMENT_TOOLBAR_CREATION_MENU_CONTRIBUTORS,
+			_serviceAccountCreationMenuContributorServiceTrackerList.toArray(
+				new ServiceAccountCreationMenuContributor[0]));
+		renderRequest.setAttribute(
 			UsersAdminWebKeys.USER_ACTION_CONTRIBUTORS,
-			_serviceTrackerList.toArray(new UserActionContributor[0]));
+			_userActionContributorServiceTrackerList.toArray(
+				new UserActionContributor[0]));
 
 		return "/view.jsp";
 	}
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext, UserActionContributor.class);
+		_serviceAccountCreationMenuContributorServiceTrackerList =
+			_activationScope.add(
+				ServiceTrackerListFactory.open(
+					bundleContext,
+					ServiceAccountCreationMenuContributor.class));
+		_userActionContributorServiceTrackerList = _activationScope.add(
+			ServiceTrackerListFactory.open(
+				bundleContext, UserActionContributor.class));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceTrackerList.close();
+		_activationScope.close();
 	}
 
 	private String _getManagementToolbarKey(RenderRequest renderRequest) {
@@ -77,9 +91,14 @@ public class ViewMVCRenderCommand implements MVCRenderCommand {
 		return UsersAdminManagementToolbarKeys.VIEW_FLAT_USERS;
 	}
 
+	private final ActivationScope _activationScope = new ActivationScope();
+
 	@Reference
 	private Portal _portal;
 
-	private ServiceTrackerList<UserActionContributor> _serviceTrackerList;
+	private ServiceTrackerList<ServiceAccountCreationMenuContributor>
+		_serviceAccountCreationMenuContributorServiceTrackerList;
+	private ServiceTrackerList<UserActionContributor>
+		_userActionContributorServiceTrackerList;
 
 }

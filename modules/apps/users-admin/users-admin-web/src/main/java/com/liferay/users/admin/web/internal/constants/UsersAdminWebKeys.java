@@ -26,6 +26,10 @@ public class UsersAdminWebKeys {
 
 	public static final String SELECTED_USER = "SELECTED_USER";
 
+	public static final String
+		SERVICE_ACCOUNT_MANAGEMENT_TOOLBAR_CREATION_MENU_CONTRIBUTORS =
+			"SERVICE_ACCOUNT_MANAGEMENT_TOOLBAR_CREATION_MENU_CONTRIBUTORS";
+
 	public static final String SHOW_CONTROLS = "SHOW_CONTROLS";
 
 	public static final String SHOW_TITLE = "SHOW_TITLE";

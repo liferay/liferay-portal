@@ -12,6 +12,7 @@ import {
 import {
 	createActionURL,
 	createRenderURL,
+	escapeHTML,
 	fetch,
 	getCheckedCheckboxes,
 	postForm,
@@ -133,6 +134,26 @@ export const ACTIONS = {
 					updateUsers(portletNamespace, itemData?.editUsersURL);
 				}
 			},
+		});
+	},
+
+	openModal(itemData) {
+		openModal({
+			buttons: [
+				{
+					displayType: 'secondary',
+					label: Liferay.Language.get('cancel'),
+					type: 'cancel',
+				},
+				{
+					id: itemData.submitButtonId,
+					label: itemData.submitLabel,
+					type: 'submit',
+				},
+			],
+			size: 'md',
+			title: escapeHTML(itemData.title),
+			url: itemData.url,
 		});
 	},
 

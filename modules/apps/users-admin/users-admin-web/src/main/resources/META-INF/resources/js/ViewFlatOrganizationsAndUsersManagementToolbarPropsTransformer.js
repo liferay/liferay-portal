@@ -50,19 +50,23 @@ export default function propsTransformer({portletNamespace, ...otherProps}) {
 		});
 	};
 
+	const runAction = (event, {item}) => {
+		const data = item?.data;
+
+		const action = data?.action;
+
+		if (action) {
+			event.preventDefault();
+
+			ACTIONS[action](data, portletNamespace);
+		}
+	};
+
 	return {
 		...otherProps,
-		onActionButtonClick: (event, {item}) => {
-			const data = item?.data;
-
-			const action = data?.action;
-
-			if (action) {
-				event.preventDefault();
-
-				ACTIONS[action](data, portletNamespace);
-			}
-		},
+		onActionButtonClick: runAction,
+		onCreateButtonClick: runAction,
+		onCreationMenuItemClick: runAction,
 		onFilterDropdownItemClick(event, {item}) {
 			select(item?.data, item?.data?.action);
 		},
