@@ -717,6 +717,74 @@ describe('PageTreePickerModal', () => {
 		).toBeInTheDocument();
 	});
 
+	it('drops the initial pages not modified in the date range from the selection', async () => {
+		mockSitePagesRoutes(DATED_SITE_PAGES);
+
+		const onSubmit = jest.fn();
+
+		renderDateFilteredPageTreePickerModal({
+			initialSelection: {
+				items: ['home-erc', 'news-erc', 'products-erc'],
+				privateLayout: false,
+			},
+			onSubmit,
+		});
+
+		expect(
+			await screen.findByRole('checkbox', {name: 'News'})
+		).toBeChecked();
+		expect(screen.getByRole('checkbox', {name: 'Products'})).toBeDisabled();
+		expect(screen.queryByText('Home')).not.toBeInTheDocument();
+		expect(await screen.findByText('1 item-selected')).toBeInTheDocument();
+
+		await userEvent.click(screen.getByRole('button', {name: 'select'}));
+
+		expect(onSubmit).toHaveBeenCalledWith({
+			items: ['news-erc'],
+			privateLayout: false,
+		});
+	});
+
+	it('drops the excluded pages not modified in the date range from the selection', async () => {
+		mockSitePagesRoutes(DATED_SITE_PAGES);
+
+		const onSubmit = jest.fn();
+
+		renderDateFilteredPageTreePickerModal({
+			initialSelection: {
+				all: true,
+				excludedItems: ['laptops-erc'],
+				privateLayout: false,
+			},
+			onSubmit,
+		});
+
+		expect(await screen.findByText('2 items-selected')).toBeInTheDocument();
+
+		await userEvent.click(screen.getByRole('button', {name: 'select'}));
+
+		expect(onSubmit).toHaveBeenCalledWith({
+			all: true,
+			privateLayout: false,
+		});
+	});
+
+	it('does not count the subtree page not modified in the date range', async () => {
+		mockSitePagesRoutes(DATED_SITE_PAGES);
+
+		renderDateFilteredPageTreePickerModal({
+			initialSelection: {
+				privateLayout: false,
+				subtrees: ['products-erc'],
+			},
+		});
+
+		expect(
+			await screen.findByRole('checkbox', {name: 'Products'})
+		).toBeDisabled();
+		expect(await screen.findByText('1 item-selected')).toBeInTheDocument();
+	});
+
 	it('subtracts a deselected page from the exact count', async () => {
 		await renderPageTreePickerModal({
 			initialSelection: {all: true, privateLayout: false},
