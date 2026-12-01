@@ -161,6 +161,7 @@ const BaseAutocomplete: React.FC<IBaseAutocompleteProps> = ({
 		}}
 		onBlur={onBlur}
 		onChange={onChange}
+		onItemsChange={() => {}}
 		onLoadMore={onLoadMore}
 		placeholder={placeholder}
 		value={value}
