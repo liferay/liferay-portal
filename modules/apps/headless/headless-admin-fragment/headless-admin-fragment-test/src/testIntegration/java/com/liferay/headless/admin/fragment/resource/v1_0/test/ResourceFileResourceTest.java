@@ -51,6 +51,7 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.FriendlyURLNormalizerUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -254,7 +255,9 @@ public class ResourceFileResourceTest extends BaseResourceFileResourceTestCase {
 
 	@Override
 	@Test
-	@TestInfo({"LPD-88395", "LPD-107149", "LPD-107755", "LPD-110076"})
+	@TestInfo(
+		{"LPD-88395", "LPD-107149", "LPD-107755", "LPD-110076", "LPD-118566"}
+	)
 	public void testPostSiteResourceFile() throws Exception {
 		super.testPostSiteResourceFile();
 
@@ -277,6 +280,9 @@ public class ResourceFileResourceTest extends BaseResourceFileResourceTestCase {
 		_testPostSiteResourceFileFragmentSetExternalReferenceCode();
 		_testPostSiteResourceFileFragmentSetExternalReferenceCodeNullProblemException();
 		_testPostSiteResourceFileFragmentSetNonexistentProblemException();
+		_testPostSiteResourceFileFriendlyUrlPath();
+		_testPostSiteResourceFileFriendlyUrlPathDuplicateProblemException();
+		_testPostSiteResourceFileFriendlyUrlPathNull();
 		_testPostSiteResourceFileNameDuplicateProblemException();
 		_testPostSiteResourceFileNameDuplicateResourceFolderProblemException();
 		_testPostSiteResourceFileNameNullProblemException();
@@ -290,7 +296,10 @@ public class ResourceFileResourceTest extends BaseResourceFileResourceTestCase {
 	@Override
 	@Test
 	@TestInfo(
-		{"LPD-88395", "LPD-102182", "LPD-107149", "LPD-107755", "LPD-110076"}
+		{
+			"LPD-88395", "LPD-102182", "LPD-107149", "LPD-107755", "LPD-110076",
+			"LPD-118566"
+		}
 	)
 	public void testPutSiteResourceFile() throws Exception {
 		_testPutSiteResourceFile();
@@ -301,6 +310,9 @@ public class ResourceFileResourceTest extends BaseResourceFileResourceTestCase {
 		_testPutSiteResourceFileFileURLReferenceNullProblemException();
 		_testPutSiteResourceFileFileURLReferenceURL();
 		_testPutSiteResourceFileFileURLReferenceURLFetchSecurity();
+		_testPutSiteResourceFileFriendlyUrlPath();
+		_testPutSiteResourceFileFriendlyUrlPathDuplicateProblemException();
+		_testPutSiteResourceFileFriendlyUrlPathNull();
 		_testPutSiteResourceFileName();
 		_testPutSiteResourceFileNameDuplicateProblemException();
 		_testPutSiteResourceFileNameDuplicateResourceFolderProblemException();
@@ -1566,6 +1578,9 @@ public class ResourceFileResourceTest extends BaseResourceFileResourceTestCase {
 					irrelevantGroup.getGroupId()));
 
 		Assert.assertEquals(
+			postResourceFile.getFriendlyUrlPath(),
+			importedResourceFile.getFriendlyUrlPath());
+		Assert.assertEquals(
 			postResourceFile.getName(), importedResourceFile.getName());
 
 		ResourceFolder importedResourceFolder =
@@ -1969,6 +1984,53 @@ public class ResourceFileResourceTest extends BaseResourceFileResourceTestCase {
 			fragmentSetExternalReferenceCode);
 	}
 
+	private void _testPostSiteResourceFileFriendlyUrlPath() throws Exception {
+		ResourceFile resourceFile = randomResourceFile();
+
+		ResourceFile postResourceFile =
+			resourceFileResource.postSiteResourceFile(
+				testGroup.getExternalReferenceCode(), resourceFile);
+
+		Assert.assertEquals(
+			resourceFile.getFriendlyUrlPath(),
+			postResourceFile.getFriendlyUrlPath());
+	}
+
+	private void _testPostSiteResourceFileFriendlyUrlPathDuplicateProblemException()
+		throws Exception {
+
+		ResourceFile postResourceFile =
+			resourceFileResource.postSiteResourceFile(
+				testGroup.getExternalReferenceCode(), randomResourceFile());
+
+		ResourceFile resourceFile = randomResourceFile();
+
+		resourceFile.setFriendlyUrlPath(postResourceFile.getFriendlyUrlPath());
+
+		_assertProblemException(
+			"CONFLICT", "a-resource-file-with-that-friendly-url-already-exists",
+			() -> resourceFileResource.postSiteResourceFile(
+				testGroup.getExternalReferenceCode(), resourceFile));
+	}
+
+	private void _testPostSiteResourceFileFriendlyUrlPathNull()
+		throws Exception {
+
+		ResourceFile resourceFile = randomResourceFile();
+
+		resourceFile.setFriendlyUrlPath((String)null);
+		resourceFile.setName(RandomTestUtil.randomString());
+
+		ResourceFile postResourceFile =
+			resourceFileResource.postSiteResourceFile(
+				testGroup.getExternalReferenceCode(), resourceFile);
+
+		Assert.assertEquals(
+			FriendlyURLNormalizerUtil.normalizeWithPeriodsAndSlashes(
+				resourceFile.getName()),
+			postResourceFile.getFriendlyUrlPath());
+	}
+
 	private void _testPostSiteResourceFileNameDuplicateProblemException()
 		throws Exception {
 
@@ -2288,6 +2350,9 @@ public class ResourceFileResourceTest extends BaseResourceFileResourceTestCase {
 			irrelevantGroup.getExternalReferenceCode());
 
 		Assert.assertEquals(
+			putResourceFile.getFriendlyUrlPath(),
+			importedResourceFile.getFriendlyUrlPath());
+		Assert.assertEquals(
 			putResourceFile.getName(), importedResourceFile.getName());
 
 		_assertContent(
@@ -2472,6 +2537,63 @@ public class ResourceFileResourceTest extends BaseResourceFileResourceTestCase {
 		_assertContent(
 			bytes, postResourceFile.getExternalReferenceCode(),
 			testGroup.getGroupId());
+	}
+
+	private void _testPutSiteResourceFileFriendlyUrlPath() throws Exception {
+		ResourceFile postResourceFile =
+			resourceFileResource.postSiteResourceFile(
+				testGroup.getExternalReferenceCode(), randomResourceFile());
+
+		ResourceFile resourceFile = randomResourceFile();
+
+		ResourceFile putResourceFile = resourceFileResource.putSiteResourceFile(
+			testGroup.getExternalReferenceCode(),
+			postResourceFile.getExternalReferenceCode(), resourceFile);
+
+		Assert.assertEquals(
+			resourceFile.getFriendlyUrlPath(),
+			putResourceFile.getFriendlyUrlPath());
+	}
+
+	private void _testPutSiteResourceFileFriendlyUrlPathDuplicateProblemException()
+		throws Exception {
+
+		ResourceFile postResourceFile1 =
+			resourceFileResource.postSiteResourceFile(
+				testGroup.getExternalReferenceCode(), randomResourceFile());
+		ResourceFile postResourceFile2 =
+			resourceFileResource.postSiteResourceFile(
+				testGroup.getExternalReferenceCode(), randomResourceFile());
+
+		ResourceFile resourceFile = randomResourceFile();
+
+		resourceFile.setFriendlyUrlPath(postResourceFile1.getFriendlyUrlPath());
+
+		_assertProblemException(
+			"CONFLICT", "a-resource-file-with-that-friendly-url-already-exists",
+			() -> resourceFileResource.putSiteResourceFile(
+				testGroup.getExternalReferenceCode(),
+				postResourceFile2.getExternalReferenceCode(), resourceFile));
+	}
+
+	private void _testPutSiteResourceFileFriendlyUrlPathNull()
+		throws Exception {
+
+		ResourceFile postResourceFile =
+			resourceFileResource.postSiteResourceFile(
+				testGroup.getExternalReferenceCode(), randomResourceFile());
+
+		ResourceFile resourceFile = randomResourceFile();
+
+		resourceFile.setFriendlyUrlPath((String)null);
+
+		ResourceFile putResourceFile = resourceFileResource.putSiteResourceFile(
+			testGroup.getExternalReferenceCode(),
+			postResourceFile.getExternalReferenceCode(), resourceFile);
+
+		Assert.assertEquals(
+			postResourceFile.getFriendlyUrlPath(),
+			putResourceFile.getFriendlyUrlPath());
 	}
 
 	private void _testPutSiteResourceFileName() throws Exception {
