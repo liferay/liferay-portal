@@ -1666,6 +1666,10 @@ public class JenkinsMaster implements JenkinsNode<JenkinsMaster> {
 			Properties properties =
 				JenkinsResultsParserUtil.getBuildProperties();
 
+			_masterRemoteURL = properties.getProperty(
+				JenkinsResultsParserUtil.combine(
+					"jenkins.remote.url[", _masterName, "]"));
+
 			String masterURL = properties.getProperty(
 				JenkinsResultsParserUtil.combine(
 					"jenkins.local.url[", _masterName, "]"));
@@ -1675,10 +1679,6 @@ public class JenkinsMaster implements JenkinsNode<JenkinsMaster> {
 			}
 
 			_masterURL = masterURL;
-
-			_masterRemoteURL = properties.getProperty(
-				JenkinsResultsParserUtil.combine(
-					"jenkins.remote.url[", _masterName, "]"));
 
 			if (JenkinsResultsParserUtil.isNullOrEmpty(_masterRemoteURL) ||
 				JenkinsResultsParserUtil.isNullOrEmpty(_masterURL)) {
