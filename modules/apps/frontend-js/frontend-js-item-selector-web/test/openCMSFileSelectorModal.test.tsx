@@ -511,5 +511,37 @@ describe('openCMSFileSelectorModal', () => {
 				).toBe(true);
 			});
 		});
+
+		it('shows the site name in the breadcrumb root when reopening on a remembered DM source', async () => {
+			const user = userEvent.setup();
+
+			root = openModal({
+				folderMemoryKey: 'dm-remember-test',
+				groupId: 123,
+				onSelect: jest.fn(),
+			}) as {unmount?: () => void};
+
+			await user.click(await screen.findByText('Site A'));
+
+			root.unmount?.();
+			document.body.innerHTML = '';
+			root = undefined;
+
+			clearSitesCache();
+
+			openModal({
+				folderMemoryKey: 'dm-remember-test',
+				onSelect: jest.fn(),
+			});
+
+			await waitFor(() => {
+				const breadcrumbWrapper = document.querySelector(
+					'.item-selector-modal-breadcrumb-wrapper'
+				);
+
+				expect(breadcrumbWrapper).toHaveTextContent('Site A');
+				expect(breadcrumbWrapper).not.toHaveTextContent('files');
+			});
+		});
 	});
 });

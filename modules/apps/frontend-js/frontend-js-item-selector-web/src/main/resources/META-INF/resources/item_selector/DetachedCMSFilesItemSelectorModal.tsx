@@ -286,6 +286,14 @@ const DetachedCMSFilesItemSelectorModal = <T extends Record<string, any>>(
 
 	useEffect(() => {
 		if (activeKeyRef.current === activeKey) {
+			setBreadcrumbFolders(([root, ...rest]) => [
+				{
+					...root,
+					label: rootLabel ?? Liferay.Language.get('files'),
+				},
+				...rest,
+			]);
+
 			return;
 		}
 
