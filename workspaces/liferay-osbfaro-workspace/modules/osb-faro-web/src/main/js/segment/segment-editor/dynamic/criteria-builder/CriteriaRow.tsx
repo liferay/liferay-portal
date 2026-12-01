@@ -216,6 +216,7 @@ interface ICriteriaRowProps extends PropsFromRedux {
 	addProperty: AddProperty;
 	canDrop: boolean;
 	channelId: string;
+	children?: React.ReactNode;
 	connectDragPreview: ConnectDragPreview;
 	connectDragSource: ConnectDragSource;
 	connectDropTarget: ConnectDropTarget;
@@ -232,6 +233,7 @@ interface ICriteriaRowProps extends PropsFromRedux {
 	onChange: (criterion: Criterion | Criterion[]) => void;
 	onDelete: (index: number) => void;
 	onMove: OnMove;
+	precedingConjunction?: string;
 	referencedEntities: ReferencedEntities;
 	referencedProperties: Map<string, Map<string, Property>>;
 	segmentCategory: SegmentCategories;
@@ -527,6 +529,7 @@ class CriteriaRow extends React.Component<
 		const {
 			props: {
 				canDrop,
+				children,
 				connectDragPreview,
 				connectDragSource,
 				connectDropTarget,
@@ -534,7 +537,9 @@ class CriteriaRow extends React.Component<
 				dragging,
 				hover,
 				keyboardTarget,
+				precedingConjunction,
 				referencedEntities,
+				sequential,
 				stepNumber,
 			},
 			state: {selectedProperty},
@@ -551,17 +556,23 @@ class CriteriaRow extends React.Component<
 			'keyboard-movement-target': keyboardTarget,
 		});
 
-		return connectDropTarget(
+		const criterionLabel = getCriterionLabel(criterion, selectedProperty);
+
+		const label = criterionLabel
+			? `${precedingConjunction ?? ''} ${criterionLabel}`.trim()
+			: undefined;
+
+		const focusableProps = {'aria-label': label, tabIndex: 0};
+
+		const itemProps = sequential
+			? {}
+			: {...focusableProps, role: 'listitem'};
+
+		const rowProps = sequential ? {...focusableProps, role: 'group'} : {};
+
+		const row = connectDropTarget(
 			connectDragPreview(
-				<div
-					aria-label={
-						getCriterionLabel(criterion, selectedProperty) ||
-						undefined
-					}
-					className={classes}
-					role="group"
-					tabIndex={0}
-				>
+				<div className={classes} {...rowProps}>
 					<div
 						className={`color-stripe color--${get(
 							selectedProperty,
@@ -643,6 +654,14 @@ class CriteriaRow extends React.Component<
 					</div>
 				</div>
 			)
+		);
+
+		return (
+			<div className="criterion" {...itemProps}>
+				{row}
+
+				{children}
+			</div>
 		);
 	}
 }

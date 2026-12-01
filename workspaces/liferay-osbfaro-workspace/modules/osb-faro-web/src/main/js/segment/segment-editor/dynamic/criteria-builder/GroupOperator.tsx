@@ -44,7 +44,7 @@ const GroupOperator: React.FC<IGroupOperatorProps> = ({
 		Liferay.Language.get('x-of-these-criteria-are-met'),
 		[
 			<Picker
-				aria-label={Liferay.Language.get('match-logic')}
+				aria-label={getGroupOperatorLabel(conjunctionName)}
 				as={PickerTriggerButton}
 				buttonClassName="align-items-center d-inline-flex"
 				id={id}

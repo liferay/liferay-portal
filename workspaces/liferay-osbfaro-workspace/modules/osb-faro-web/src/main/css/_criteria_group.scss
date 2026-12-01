@@ -10,6 +10,14 @@
 		padding-left: 8px;
 		position: relative;
 
+		&[role='listitem']:focus-visible {
+			outline: 0;
+
+			.criterion-row-root {
+				border-color: $primary;
+			}
+		}
+
 		.color-stripe {
 			background-color: $chartBlue;
 			bottom: 0;
@@ -88,7 +96,7 @@
 			border-top-right-radius: 4px;
 		}
 
-		> .criterion {
+		> .criteria-group-items > .criterion {
 			margin: 0 16px;
 			padding: 0;
 
@@ -99,6 +107,9 @@
 			.color-stripe {
 				border-bottom-left-radius: 4px;
 				border-top-left-radius: 4px;
+				bottom: -1px;
+				left: -1px;
+				top: -1px;
 			}
 
 			.criterion-row-root {
@@ -106,10 +117,7 @@
 				border-color: $cadmin-secondary-l2;
 				border-width: 1px;
 				padding: 16px;
-
-				&:focus-visible {
-					border-color: $primary;
-				}
+				position: relative;
 
 				.drag-icon {
 					margin-right: 0;
@@ -126,7 +134,7 @@
 			}
 		}
 
-		.group-operator + .criterion {
+		.group-operator + .criteria-group-items > .criterion:first-child {
 			margin-top: 16px;
 		}
 

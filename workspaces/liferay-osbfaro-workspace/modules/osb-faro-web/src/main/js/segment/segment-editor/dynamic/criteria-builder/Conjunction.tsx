@@ -9,6 +9,21 @@ interface IConjunctionProps {
 	sequential?: boolean;
 }
 
+export function getConjunctionLabel(
+	conjunctionName: string,
+	sequential?: boolean
+) {
+	if (sequential && conjunctionName === Conjunctions.And) {
+		return Liferay.Language.get('then');
+	}
+
+	const conjunction = SUPPORTED_CONJUNCTION_OPTIONS.find(
+		({name}) => name === conjunctionName
+	);
+
+	return conjunction ? conjunction.label : undefined;
+}
+
 /**
  * The separator drawn between the items of a group. It only repeats the
  * operator of the group visually: the group operator is set by the
@@ -17,18 +32,6 @@ interface IConjunctionProps {
  * announce the "Then" between the steps.
  */
 class Conjunction extends React.Component<IConjunctionProps> {
-	getConjunctionLabel(conjunctionName: string, sequential?: boolean) {
-		if (sequential && conjunctionName === Conjunctions.And) {
-			return Liferay.Language.get('then');
-		}
-
-		const conjunction = SUPPORTED_CONJUNCTION_OPTIONS.find(
-			({name}) => name === conjunctionName
-		);
-
-		return conjunction ? conjunction.label : undefined;
-	}
-
 	render() {
 		const {className, conjunctionName, sequential} = this.props;
 
@@ -48,7 +51,7 @@ class Conjunction extends React.Component<IConjunctionProps> {
 					displayType="secondary"
 					size="sm"
 				>
-					{this.getConjunctionLabel(conjunctionName, sequential)}
+					{getConjunctionLabel(conjunctionName, sequential)}
 				</ClayButton>
 
 				<div className="separator" />
