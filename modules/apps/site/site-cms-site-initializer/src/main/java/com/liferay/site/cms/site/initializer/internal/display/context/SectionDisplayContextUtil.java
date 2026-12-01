@@ -459,7 +459,8 @@ public class SectionDisplayContextUtil {
 		_addManagePermissionsFDSActionDropdownItem(
 			fdsActionDropdownItems, httpServletRequest);
 
-		_addAddToLaunchAction(fdsActionDropdownItems, httpServletRequest);
+		_addAddToLaunchFDSActionDropdownItem(
+			fdsActionDropdownItems, httpServletRequest);
 
 		addUpdateDatesFDSActionDropdownItem(
 			fdsActionDropdownItems, httpServletRequest);
@@ -1147,7 +1148,7 @@ public class SectionDisplayContextUtil {
 			));
 	}
 
-	private static void _addAddToLaunchAction(
+	private static void _addAddToLaunchFDSActionDropdownItem(
 		List<FDSActionDropdownItem> fdsActionDropdownItems,
 		HttpServletRequest httpServletRequest) {
 
