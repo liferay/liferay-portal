@@ -1,5 +1,4 @@
 mock_provider "aws" {}
-mock_provider "kubernetes" {}
 mock_provider "time" {}
 override_data {
 	target=data.aws_availability_zones.available
