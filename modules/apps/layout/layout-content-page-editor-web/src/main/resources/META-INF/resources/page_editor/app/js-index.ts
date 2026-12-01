@@ -9,6 +9,10 @@ export {CommonStyles} from '../../page_editor/plugins/browser/components/page_st
 
 // @ts-ignore
 
+export {SELECT_SEGMENTS_EXPERIENCE} from '../../page_editor/plugins/experience/actions';
+
+// @ts-ignore
+
 export {default as ExperienceToolbarSection} from '../../page_editor/plugins/experience/components/ExperienceToolbarSection';
 
 // @ts-ignore
@@ -42,6 +46,10 @@ export {FormValidationModal} from './components/FormValidationModal';
 // @ts-ignore
 
 export {default as HideSidebarButton} from './components/HideSidebarButton';
+
+// @ts-ignore
+
+export {default as ItemConfiguration} from './components/ItemConfiguration';
 
 // @ts-ignore
 
@@ -118,6 +126,10 @@ export {useDropClear} from './utils/drag_and_drop/useDragAndDrop';
 // @ts-ignore
 
 export {getResponsiveConfig} from './utils/getResponsiveConfig';
+
+// @ts-ignore
+
+export {default as getSegmentsExperienceName} from './utils/getSegmentsExperienceName';
 
 // @ts-ignore
 

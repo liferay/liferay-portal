@@ -5,7 +5,6 @@
 
 import {sub} from 'frontend-js-web';
 
-import {SELECT_SEGMENTS_EXPERIENCE} from '../../../plugins/experience/actions';
 import {
 	ADD_FRAGMENT_ENTRY_LINKS,
 	ADD_ITEM,
@@ -36,14 +35,37 @@ import {
 } from '../../actions/types';
 import {UNDO_TYPES} from '../../config/constants/undoTypes';
 import {config} from '../../config/index';
-import getSegmentsExperienceName from '../../utils/getSegmentsExperienceName';
+import {
+	SELECT_SEGMENTS_EXPERIENCE,
+	getSegmentsExperienceName,
+} from '../../js-index';
+import {SegmentsExperienceMap} from '../../services/ExperienceService';
 import isSameMasterLayout from '../../utils/isSameMasterLayout';
 
+type Action = {
+	initiallyHighlighted?: boolean;
+	itemName?: string;
+	languageId?: string;
+	masterLayoutPageTemplateEntryERC?: string;
+	masterLayoutPageTemplateEntryScopeERC?: string;
+	nextLanguageId?: string;
+	nextMasterLayoutPageTemplateEntryERC?: string;
+	nextMasterLayoutPageTemplateEntryScopeERC?: string;
+	nextSegmentsExperienceId?: string;
+	nextSize?: string;
+	originalType?: string;
+	segmentsExperienceId?: string;
+	size?: string;
+	type: string;
+};
+
 export default function getActionLabel(
-	action,
-	type,
-	{availableSegmentsExperiences}
-) {
+	action: Action,
+	type: (typeof UNDO_TYPES)[keyof typeof UNDO_TYPES],
+	{
+		availableSegmentsExperiences,
+	}: {availableSegmentsExperiences: SegmentsExperienceMap}
+): string | undefined {
 	switch (action.originalType || action.type) {
 		case ADD_FRAGMENT_ENTRY_LINKS:
 		case ADD_ITEM:
@@ -55,14 +77,14 @@ export default function getActionLabel(
 				? sub(
 						Liferay.Language.get('select-x-master-layout'),
 						getMasterLayoutName(
-							action.nextMasterLayoutPageTemplateEntryERC,
+							action.nextMasterLayoutPageTemplateEntryERC!,
 							action.nextMasterLayoutPageTemplateEntryScopeERC
 						)
 					)
 				: sub(
 						Liferay.Language.get('select-x-master-layout'),
 						getMasterLayoutName(
-							action.masterLayoutPageTemplateEntryERC,
+							action.masterLayoutPageTemplateEntryERC!,
 							action.masterLayoutPageTemplateEntryScopeERC
 						)
 					);
@@ -101,11 +123,11 @@ export default function getActionLabel(
 			return type === UNDO_TYPES.undo
 				? sub(
 						Liferay.Language.get('select-x-viewport'),
-						config.availableViewportSizes[action.nextSize].label
+						config.availableViewportSizes[action.nextSize!].label
 					)
 				: sub(
 						Liferay.Language.get('select-x-viewport'),
-						config.availableViewportSizes[action.size].label
+						config.availableViewportSizes[action.size!].label
 					);
 
 		case TOGGLE_FRAGMENT_HIGHLIGHTED:
@@ -154,13 +176,13 @@ export default function getActionLabel(
 }
 
 function getMasterLayoutName(
-	masterLayoutPageTemplateEntryERC,
-	masterLayoutPageTemplateEntryScopeERC
+	masterLayoutPageTemplateEntryERC: string,
+	masterLayoutPageTemplateEntryScopeERC?: string
 ) {
 	return config.masterLayouts.find((masterLayout) =>
 		isSameMasterLayout(masterLayout, {
 			masterLayoutPageTemplateEntryERC,
 			masterLayoutPageTemplateEntryScopeERC,
 		})
-	).name;
+	)?.name;
 }

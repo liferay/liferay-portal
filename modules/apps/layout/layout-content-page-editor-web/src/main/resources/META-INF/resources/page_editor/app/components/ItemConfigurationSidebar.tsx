@@ -13,9 +13,9 @@ import MultiSelectMessage from '../../common/components/MultiSelectMessage';
 import {config} from '../config/index';
 import {useActiveItemIds, useActiveItemType} from '../contexts/ControlsContext';
 import {useDispatch, useSelector} from '../contexts/StoreContext';
+import {ItemConfiguration} from '../js-index';
 import selectItemConfigurationOpen from '../selectors/selectItemConfigurationOpen';
 import switchSidebarPanel from '../thunks/switchSidebarPanel';
-import ItemConfiguration from './ItemConfiguration';
 
 export default function ItemConfigurationSidebar() {
 	const activeItemIds = useActiveItemIds();
@@ -65,7 +65,7 @@ export default function ItemConfigurationSidebar() {
 							itemConfigurationOpen,
 					}
 				)}
-				tabIndex={activeItemId ? null : 0}
+				tabIndex={activeItemId ? undefined : 0}
 			>
 				<div className="d-flex d-md-none justify-content-end mr-2 mt-3">
 					<ClayButtonWithIcon
