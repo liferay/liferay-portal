@@ -14,6 +14,7 @@ import com.liferay.list.type.service.ListTypeDefinitionLocalService;
 import com.liferay.list.type.service.ListTypeDefinitionService;
 import com.liferay.list.type.service.ListTypeEntryLocalService;
 import com.liferay.list.type.service.ListTypeEntryService;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
@@ -189,7 +190,8 @@ public class ListTypeEntryResourceImpl extends BaseListTypeEntryResourceImpl {
 				LocalizedMapUtil.populateLocalizedMap(
 					serviceBuilderListTypeDefinition.getDefaultLanguageId(),
 					listTypeEntry.getName_i18n(), listTypeEntry.getName()),
-				null, GetterUtil.getBoolean(listTypeEntry.getSystem())),
+				_getPriority(listTypeEntry),
+				GetterUtil.getBoolean(listTypeEntry.getSystem())),
 			contextUriInfo, contextUser);
 	}
 
@@ -213,7 +215,7 @@ public class ListTypeEntryResourceImpl extends BaseListTypeEntryResourceImpl {
 				LocalizedMapUtil.populateLocalizedMap(
 					serviceBuilderListTypeDefinition.getDefaultLanguageId(),
 					listTypeEntry.getName_i18n(), listTypeEntry.getName()),
-				0),
+				_getPriority(listTypeEntry)),
 			contextUriInfo,
 			_userLocalService.fetchUser(
 				serviceBuilderListTypeEntry.getUserId()));
@@ -248,6 +250,16 @@ public class ListTypeEntryResourceImpl extends BaseListTypeEntryResourceImpl {
 				com.liferay.list.type.model.ListTypeDefinition.class.getName(),
 				serviceBuilderListTypeEntry.getListTypeDefinitionId())
 		).build();
+	}
+
+	private int _getPriority(ListTypeEntry listTypeEntry) {
+		if (!FeatureFlagManagerUtil.isEnabled(
+				contextCompany.getCompanyId(), "LPD-106273")) {
+
+			return 0;
+		}
+
+		return GetterUtil.getInteger(listTypeEntry.getPriority());
 	}
 
 	private static final EntityModel _entityModel =
