@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.trash.TrashHelper;
 
@@ -87,7 +86,7 @@ public class JournalArticleVersionVerticalCard extends BaseVerticalCard {
 
 	@Override
 	public String getImageSrc() {
-		return HtmlUtil.escape(_article.getArticleImageURL(themeDisplay));
+		return _article.getArticleImageURL(themeDisplay);
 	}
 
 	@Override

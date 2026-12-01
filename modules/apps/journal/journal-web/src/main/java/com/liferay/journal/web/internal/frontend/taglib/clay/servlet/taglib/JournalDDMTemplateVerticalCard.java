@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 
 import jakarta.portlet.RenderRequest;
@@ -102,8 +101,7 @@ public class JournalDDMTemplateVerticalCard extends BaseVerticalCard {
 
 	@Override
 	public String getImageSrc() {
-		return HtmlUtil.escapeAttribute(
-			_ddmTemplate.getTemplateImageURL(themeDisplay));
+		return _ddmTemplate.getTemplateImageURL(themeDisplay);
 	}
 
 	@Override

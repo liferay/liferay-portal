@@ -9,7 +9,6 @@ import com.liferay.dynamic.data.mapping.model.DDMTemplate;
 import com.liferay.item.selector.ItemSelectorViewDescriptor;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,8 +40,7 @@ public class DDMTemplateItemDescriptor
 			(ThemeDisplay)_httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		return HtmlUtil.escapeAttribute(
-			_ddmTemplate.getTemplateImageURL(themeDisplay));
+		return _ddmTemplate.getTemplateImageURL(themeDisplay);
 	}
 
 	@Override

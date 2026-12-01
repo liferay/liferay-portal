@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
@@ -66,7 +65,7 @@ public class JournalArticleItemSelectorVerticalCard implements VerticalCard {
 
 	@Override
 	public String getImageSrc() {
-		return HtmlUtil.escape(_article.getArticleImageURL(_themeDisplay));
+		return _article.getArticleImageURL(_themeDisplay);
 	}
 
 	@Override

@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.RenderRequest;
@@ -47,8 +46,7 @@ public class JournalArticleVerticalCard extends BaseVerticalCard {
 	@Override
 	public String getImageSrc() {
 		try {
-			return HtmlUtil.escapeAttribute(
-				_assetRenderer.getThumbnailPath(_renderRequest));
+			return _assetRenderer.getThumbnailPath(_renderRequest);
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {

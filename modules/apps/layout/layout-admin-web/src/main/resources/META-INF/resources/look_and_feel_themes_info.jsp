@@ -35,7 +35,7 @@ PluginPackage selPluginPackage = selTheme.getPluginPackage();
 		<clay:image-card
 			cssClass="c-mb-0"
 			imageAlt=""
-			imageSrc='<%= themeDisplay.getCDNBaseURL() + HtmlUtil.escapeAttribute(selTheme.getStaticResourcePath()) + HtmlUtil.escapeAttribute(selTheme.getImagesPath()) + "/thumbnail.png" %>'
+			imageSrc='<%= StringBundler.concat(themeDisplay.getCDNBaseURL(), selTheme.getStaticResourcePath(), selTheme.getImagesPath(), "/thumbnail.png") %>'
 			subtitle='<%= ((selPluginPackage != null) && Validator.isNotNull(selPluginPackage.getAuthor())) ? HtmlUtil.escape(selPluginPackage.getAuthor()) : "" %>'
 			title='<%= Validator.isNotNull(selTheme.getName()) ? HtmlUtil.escapeAttribute(selTheme.getName()) : "" %>'
 		/>

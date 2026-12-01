@@ -480,7 +480,7 @@ public class VerticalCardTag extends BaseCardTag {
 
 			if (Validator.isNotNull(imageAlt)) {
 				jspWriter.write(" alt=\"");
-				jspWriter.write(imageAlt);
+				jspWriter.write(HtmlUtil.escapeAttribute(imageAlt));
 				jspWriter.write("\"");
 			}
 
@@ -501,7 +501,7 @@ public class VerticalCardTag extends BaseCardTag {
 			}
 
 			jspWriter.write("\" src=\"");
-			jspWriter.write(getImageSrc());
+			jspWriter.write(HtmlUtil.escapeAttribute(getImageSrc()));
 			jspWriter.write("\">");
 		}
 		else {

@@ -139,7 +139,7 @@ public class JournalArticleVerticalCard extends BaseVerticalCard {
 
 	@Override
 	public String getImageSrc() {
-		return HtmlUtil.escape(_article.getArticleImageURL(themeDisplay));
+		return _article.getArticleImageURL(themeDisplay);
 	}
 
 	@Override

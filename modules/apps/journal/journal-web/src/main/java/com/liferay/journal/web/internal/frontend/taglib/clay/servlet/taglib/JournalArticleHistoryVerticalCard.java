@@ -21,7 +21,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
-import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.taglib.util.LexiconUtil;
 import com.liferay.trash.TrashHelper;
@@ -91,7 +90,7 @@ public class JournalArticleHistoryVerticalCard extends BaseVerticalCard {
 
 	@Override
 	public String getImageSrc() {
-		return HtmlUtil.escape(_article.getArticleImageURL(themeDisplay));
+		return _article.getArticleImageURL(themeDisplay);
 	}
 
 	@Override
