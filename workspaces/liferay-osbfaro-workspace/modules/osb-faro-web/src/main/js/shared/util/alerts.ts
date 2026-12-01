@@ -38,9 +38,6 @@ export function addAlert({
 
 	Liferay.Util.openToast({
 		autoClose,
-
-		// XSS: messageHTML is escaped by its callers, which escape every part before building the markup
-
 		message:
 			messageHTML ??
 			Liferay.Util.escapeHTML(
