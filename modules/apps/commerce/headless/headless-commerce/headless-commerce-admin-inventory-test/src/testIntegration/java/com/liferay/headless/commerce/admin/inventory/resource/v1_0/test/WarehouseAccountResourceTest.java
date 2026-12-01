@@ -107,6 +107,14 @@ public class WarehouseAccountResourceTest
 	}
 
 	@Override
+	@Test
+	public void testPostWarehouseIdWarehouseAccount() throws Exception {
+		super.testPostWarehouseIdWarehouseAccount();
+
+		_testPostWarehouseIdWarehouseAccountWithAccountExternalReferenceCode();
+	}
+
+	@Override
 	protected WarehouseAccount randomWarehouseAccount() throws Exception {
 		AccountEntry accountEntry = _accountEntryLocalService.addAccountEntry(
 			StringPool.BLANK, _user.getUserId(), 0,
@@ -208,6 +216,28 @@ public class WarehouseAccountResourceTest
 		_warehouseAccountIds.add(postWarehouseAccount.getWarehouseAccountId());
 
 		return postWarehouseAccount;
+	}
+
+	private void _testPostWarehouseIdWarehouseAccountWithAccountExternalReferenceCode()
+		throws Exception {
+
+		WarehouseAccount randomWarehouseAccount = randomWarehouseAccount();
+
+		AccountEntry accountEntry = _accountEntryLocalService.getAccountEntry(
+			randomWarehouseAccount.getAccountId());
+
+		randomWarehouseAccount.setAccountExternalReferenceCode(
+			accountEntry.getExternalReferenceCode());
+
+		randomWarehouseAccount.setAccountId((Long)null);
+
+		WarehouseAccount postWarehouseAccount =
+			testPostWarehouseIdWarehouseAccount_addWarehouseAccount(
+				randomWarehouseAccount);
+
+		Assert.assertEquals(
+			accountEntry.getExternalReferenceCode(),
+			postWarehouseAccount.getAccountExternalReferenceCode());
 	}
 
 	private final List<Long> _accountEntryIds = new ArrayList<>();

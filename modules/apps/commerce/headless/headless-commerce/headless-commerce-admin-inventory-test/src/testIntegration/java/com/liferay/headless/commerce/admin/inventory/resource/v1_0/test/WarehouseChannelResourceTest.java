@@ -153,6 +153,14 @@ public class WarehouseChannelResourceTest
 	}
 
 	@Override
+	@Test
+	public void testPostWarehouseIdWarehouseChannel() throws Exception {
+		super.testPostWarehouseIdWarehouseChannel();
+
+		_testPostWarehouseIdWarehouseChannelWithChannelExternalReferenceCode();
+	}
+
+	@Override
 	protected String[] getAdditionalAssertFieldNames() {
 		return new String[] {
 			"channelExternalReferenceCode", "channelId",
@@ -259,6 +267,24 @@ public class WarehouseChannelResourceTest
 		_warehouseChannelIds.add(postWarehouseChannel.getWarehouseChannelId());
 
 		return postWarehouseChannel;
+	}
+
+	private void _testPostWarehouseIdWarehouseChannelWithChannelExternalReferenceCode()
+		throws Exception {
+
+		WarehouseChannel randomWarehouseChannel = randomWarehouseChannel();
+
+		randomWarehouseChannel.setChannelExternalReferenceCode(
+			_commerceChannel.getExternalReferenceCode());
+		randomWarehouseChannel.setChannelId((Long)null);
+
+		WarehouseChannel postWarehouseChannel =
+			testPostWarehouseIdWarehouseChannel_addWarehouseChannel(
+				randomWarehouseChannel);
+
+		Assert.assertEquals(
+			_commerceChannel.getExternalReferenceCode(),
+			postWarehouseChannel.getChannelExternalReferenceCode());
 	}
 
 	private CommerceChannel _commerceChannel;

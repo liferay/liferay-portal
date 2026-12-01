@@ -148,6 +148,16 @@ public class ReplenishmentItemResourceTest
 	}
 
 	@Override
+	@Test
+	public void testPutReplenishmentItemByExternalReferenceCode()
+		throws Exception {
+
+		super.testPutReplenishmentItemByExternalReferenceCode();
+
+		_testPutReplenishmentItemByExternalReferenceCodeWithExternalReferenceCodes();
+	}
+
+	@Override
 	protected String[] getAdditionalAssertFieldNames() {
 		return new String[] {
 			"availabilityDate", "warehouseId", "externalReferenceCode",
@@ -399,6 +409,50 @@ public class ReplenishmentItemResourceTest
 			_addCommerceInventoryWarehouse();
 
 		return commerceInventoryWarehouse.getCommerceInventoryWarehouseId();
+	}
+
+	private void _testPutReplenishmentItemByExternalReferenceCodeWithExternalReferenceCodes()
+		throws Exception {
+
+		_addCommerceInventoryWarehouseItem();
+
+		ReplenishmentItem randomReplenishmentItem = randomReplenishmentItem();
+
+		randomReplenishmentItem.setSku(RandomTestUtil.randomString());
+		randomReplenishmentItem.setSkuExternalReferenceCode(
+			_cpInstance.getExternalReferenceCode());
+		randomReplenishmentItem.setWarehouseExternalReferenceCode(
+			RandomTestUtil.randomString());
+
+		assertHttpResponseStatusCode(
+			404,
+			replenishmentItemResource.
+				putReplenishmentItemByExternalReferenceCodeHttpResponse(
+					randomReplenishmentItem.getExternalReferenceCode(),
+					randomReplenishmentItem));
+
+		randomReplenishmentItem.setWarehouseExternalReferenceCode(
+			_commerceInventoryWarehouse.getExternalReferenceCode());
+		randomReplenishmentItem.setWarehouseId(RandomTestUtil.randomLong());
+
+		ReplenishmentItem putReplenishmentItem =
+			replenishmentItemResource.
+				putReplenishmentItemByExternalReferenceCode(
+					randomReplenishmentItem.getExternalReferenceCode(),
+					randomReplenishmentItem);
+
+		Assert.assertEquals(
+			_cpInstance.getSku(), putReplenishmentItem.getSku());
+		Assert.assertEquals(
+			_cpInstance.getExternalReferenceCode(),
+			putReplenishmentItem.getSkuExternalReferenceCode());
+		Assert.assertEquals(
+			_commerceInventoryWarehouse.getExternalReferenceCode(),
+			putReplenishmentItem.getWarehouseExternalReferenceCode());
+		Assert.assertEquals(
+			Long.valueOf(
+				_commerceInventoryWarehouse.getCommerceInventoryWarehouseId()),
+			putReplenishmentItem.getWarehouseId());
 	}
 
 	private ReplenishmentItem _toReplenishmentItem(

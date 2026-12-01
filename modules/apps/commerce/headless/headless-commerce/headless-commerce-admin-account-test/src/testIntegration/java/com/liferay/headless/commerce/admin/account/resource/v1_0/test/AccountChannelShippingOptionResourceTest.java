@@ -30,6 +30,7 @@ import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.HashMap;
 
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
@@ -93,6 +94,16 @@ public class AccountChannelShippingOptionResourceTest
 	}
 
 	@Override
+	@Test
+	public void testPostAccountIdAccountChannelShippingOption()
+		throws Exception {
+
+		super.testPostAccountIdAccountChannelShippingOption();
+
+		_testPostAccountIdAccountChannelShippingOptionWithShippingMethodExternalReferenceCode();
+	}
+
+	@Override
 	protected String[] getAdditionalAssertFieldNames() {
 		return new String[] {
 			"accountId", "shippingMethodKey", "shippingOptionId",
@@ -104,20 +115,36 @@ public class AccountChannelShippingOptionResourceTest
 	protected AccountChannelShippingOption randomAccountChannelShippingOption()
 		throws Exception {
 
-		CommerceChannel commerceChannel =
-			_commerceChannelLocalService.addCommerceChannel(
-				RandomTestUtil.randomString(), 0, TestPropsValues.getGroupId(),
-				RandomTestUtil.randomString(),
-				CommerceChannelConstants.CHANNEL_TYPE_SITE, null,
-				_commerceCurrency.getCode(),
-				ServiceContextTestUtil.getServiceContext(
-					TestPropsValues.getCompanyId(),
-					TestPropsValues.getGroupId(), TestPropsValues.getUserId()));
+		_commerceChannel = _commerceChannelLocalService.addCommerceChannel(
+			RandomTestUtil.randomString(), 0, TestPropsValues.getGroupId(),
+			RandomTestUtil.randomString(),
+			CommerceChannelConstants.CHANNEL_TYPE_SITE, null,
+			_commerceCurrency.getCode(),
+			ServiceContextTestUtil.getServiceContext(
+				TestPropsValues.getCompanyId(), TestPropsValues.getGroupId(),
+				TestPropsValues.getUserId()));
+
+		return randomPatchAccountChannelShippingOption();
+	}
+
+	@Override
+	protected AccountChannelShippingOption
+			randomPatchAccountChannelShippingOption()
+		throws Exception {
+
+		CommerceShippingMethod commerceShippingMethod =
+			_commerceShippingMethodLocalService.addCommerceShippingMethod(
+				TestPropsValues.getUserId(), _commerceChannel.getGroupId(),
+				RandomTestUtil.randomLocaleStringMap(),
+				RandomTestUtil.randomLocaleStringMap(), true,
+				RandomTestUtil.randomString(), null,
+				RandomTestUtil.nextDouble(), null);
+
 		CommerceShippingFixedOption shippingFixedOption =
 			_commerceShippingFixedOptionLocalService.
 				addCommerceShippingFixedOption(
-					TestPropsValues.getUserId(), TestPropsValues.getGroupId(),
-					_commerceShippingMethod.getCommerceShippingMethodId(),
+					TestPropsValues.getUserId(), _commerceChannel.getGroupId(),
+					commerceShippingMethod.getCommerceShippingMethodId(),
 					BigDecimal.TEN, RandomTestUtil.randomLocaleStringMap(),
 					RandomTestUtil.randomString(),
 					RandomTestUtil.randomLocaleStringMap(),
@@ -129,12 +156,12 @@ public class AccountChannelShippingOptionResourceTest
 					_accountEntry.getExternalReferenceCode();
 				accountId = _accountEntry.getAccountEntryId();
 				channelExternalReferenceCode =
-					commerceChannel.getExternalReferenceCode();
-				channelId = commerceChannel.getCommerceChannelId();
+					_commerceChannel.getExternalReferenceCode();
+				channelId = _commerceChannel.getCommerceChannelId();
 				id = RandomTestUtil.randomLong();
 				shippingMethodId =
-					_commerceShippingMethod.getCommerceShippingMethodId();
-				shippingMethodKey = _commerceShippingMethod.getEngineKey();
+					commerceShippingMethod.getCommerceShippingMethodId();
+				shippingMethodKey = commerceShippingMethod.getEngineKey();
 				shippingOptionId =
 					shippingFixedOption.getCommerceShippingFixedOptionId();
 				shippingOptionKey = shippingFixedOption.getKey();
@@ -249,10 +276,80 @@ public class AccountChannelShippingOptionResourceTest
 				accountChannelShippingOption);
 	}
 
+	private void _testPostAccountIdAccountChannelShippingOptionWithShippingMethodExternalReferenceCode()
+		throws Exception {
+
+		CommerceChannel commerceChannel =
+			_commerceChannelLocalService.addCommerceChannel(
+				RandomTestUtil.randomString(), 0, TestPropsValues.getGroupId(),
+				RandomTestUtil.randomString(),
+				CommerceChannelConstants.CHANNEL_TYPE_SITE, null,
+				_commerceCurrency.getCode(),
+				ServiceContextTestUtil.getServiceContext(
+					TestPropsValues.getCompanyId(),
+					TestPropsValues.getGroupId(), TestPropsValues.getUserId()));
+
+		CommerceShippingMethod commerceShippingMethod =
+			_commerceShippingMethodLocalService.addCommerceShippingMethod(
+				TestPropsValues.getUserId(), commerceChannel.getGroupId(),
+				RandomTestUtil.randomLocaleStringMap(),
+				RandomTestUtil.randomLocaleStringMap(), true,
+				RandomTestUtil.randomString(), null,
+				RandomTestUtil.nextDouble(), null);
+
+		CommerceShippingFixedOption commerceShippingFixedOption =
+			_commerceShippingFixedOptionLocalService.
+				addCommerceShippingFixedOption(
+					TestPropsValues.getUserId(), commerceChannel.getGroupId(),
+					commerceShippingMethod.getCommerceShippingMethodId(),
+					BigDecimal.TEN, RandomTestUtil.randomLocaleStringMap(),
+					RandomTestUtil.randomString(),
+					RandomTestUtil.randomLocaleStringMap(),
+					RandomTestUtil.randomDouble());
+
+		AccountChannelShippingOption accountChannelShippingOption =
+			new AccountChannelShippingOption() {
+				{
+					channelId = commerceChannel.getCommerceChannelId();
+					shippingMethodExternalReferenceCode =
+						_commerceShippingMethod.getExternalReferenceCode();
+					shippingMethodId =
+						_commerceShippingMethod.getCommerceShippingMethodId();
+					shippingOptionKey = commerceShippingFixedOption.getKey();
+				}
+			};
+
+		assertHttpResponseStatusCode(
+			404,
+			accountChannelShippingOptionResource.
+				postAccountIdAccountChannelShippingOptionHttpResponse(
+					_accountEntry.getAccountEntryId(),
+					accountChannelShippingOption));
+
+		accountChannelShippingOption.setShippingMethodExternalReferenceCode(
+			commerceShippingMethod.getExternalReferenceCode());
+
+		AccountChannelShippingOption postAccountChannelShippingOption =
+			accountChannelShippingOptionResource.
+				postAccountIdAccountChannelShippingOption(
+					_accountEntry.getAccountEntryId(),
+					accountChannelShippingOption);
+
+		Assert.assertEquals(
+			commerceShippingMethod.getExternalReferenceCode(),
+			postAccountChannelShippingOption.
+				getShippingMethodExternalReferenceCode());
+		Assert.assertEquals(
+			commerceShippingMethod.getEngineKey(),
+			postAccountChannelShippingOption.getShippingMethodKey());
+	}
+
 	private AccountEntry _accountEntry;
 
 	@Inject
 	private AccountEntryLocalService _accountEntryLocalService;
+
+	private CommerceChannel _commerceChannel;
 
 	@Inject
 	private CommerceChannelLocalService _commerceChannelLocalService;

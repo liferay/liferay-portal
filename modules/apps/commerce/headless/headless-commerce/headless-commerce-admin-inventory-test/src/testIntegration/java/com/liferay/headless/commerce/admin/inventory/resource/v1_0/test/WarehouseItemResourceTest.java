@@ -9,8 +9,11 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseItemLocalService;
+import com.liferay.commerce.product.model.CPInstance;
+import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.commerce.test.util.CommerceInventoryTestUtil;
 import com.liferay.headless.commerce.admin.inventory.client.dto.v1_0.WarehouseItem;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -138,6 +141,24 @@ public class WarehouseItemResourceTest
 			expectedReservedQuantity, getWarehouseItem.getReservedQuantity());
 		Assert.assertEquals(
 			newUnitOfMeasureKey, getWarehouseItem.getUnitOfMeasureKey());
+	}
+
+	@Override
+	@Test
+	public void testPostWarehouseItemByExternalReferenceCode()
+		throws Exception {
+
+		super.testPostWarehouseItemByExternalReferenceCode();
+
+		_testPostWarehouseItemByExternalReferenceCodeWithExternalReferenceCodes();
+	}
+
+	@Override
+	@Test
+	public void testPutWarehouseItemByExternalReferenceCode() throws Exception {
+		super.testPutWarehouseItemByExternalReferenceCode();
+
+		_testPutWarehouseItemByExternalReferenceCodeWithSkuExternalReferenceCode();
 	}
 
 	@Override
@@ -303,6 +324,79 @@ public class WarehouseItemResourceTest
 		_warehouseItemIds.add(postWarehouseItem.getId());
 
 		return postWarehouseItem;
+	}
+
+	private void _testPostWarehouseItemByExternalReferenceCodeWithExternalReferenceCodes()
+		throws Exception {
+
+		WarehouseItem randomWarehouseItem = randomWarehouseItem();
+
+		randomWarehouseItem.setSkuExternalReferenceCode(
+			RandomTestUtil.randomString());
+		randomWarehouseItem.setUnitOfMeasureKey(StringPool.BLANK);
+
+		assertHttpResponseStatusCode(
+			404,
+			warehouseItemResource.
+				postWarehouseItemByExternalReferenceCodeHttpResponse(
+					randomWarehouseItem.getExternalReferenceCode(),
+					randomWarehouseItem));
+
+		CPInstance cpInstance = CPTestUtil.addCPInstanceWithRandomSku(
+			testGroup.getGroupId());
+
+		randomWarehouseItem.setSkuExternalReferenceCode(
+			cpInstance.getExternalReferenceCode());
+
+		CommerceInventoryWarehouse commerceInventoryWarehouse =
+			CommerceInventoryTestUtil.addCommerceInventoryWarehouse(
+				ServiceContextTestUtil.getServiceContext(
+					testGroup.getGroupId()));
+
+		randomWarehouseItem.setWarehouseId(
+			commerceInventoryWarehouse.getCommerceInventoryWarehouseId());
+
+		WarehouseItem postWarehouseItem =
+			warehouseItemResource.postWarehouseItemByExternalReferenceCode(
+				randomWarehouseItem.getExternalReferenceCode(),
+				randomWarehouseItem);
+
+		_warehouseItemIds.add(postWarehouseItem.getId());
+
+		Assert.assertEquals(cpInstance.getSku(), postWarehouseItem.getSku());
+		Assert.assertEquals(
+			cpInstance.getExternalReferenceCode(),
+			postWarehouseItem.getSkuExternalReferenceCode());
+		Assert.assertEquals(
+			Long.valueOf(
+				_commerceInventoryWarehouse.getCommerceInventoryWarehouseId()),
+			postWarehouseItem.getWarehouseId());
+	}
+
+	private void _testPutWarehouseItemByExternalReferenceCodeWithSkuExternalReferenceCode()
+		throws Exception {
+
+		WarehouseItem randomWarehouseItem = randomWarehouseItem();
+
+		CPInstance cpInstance = CPTestUtil.addCPInstanceWithRandomSku(
+			testGroup.getGroupId());
+
+		randomWarehouseItem.setSkuExternalReferenceCode(
+			cpInstance.getExternalReferenceCode());
+
+		randomWarehouseItem.setUnitOfMeasureKey(StringPool.BLANK);
+
+		WarehouseItem putWarehouseItem =
+			warehouseItemResource.putWarehouseItemByExternalReferenceCode(
+				randomWarehouseItem.getExternalReferenceCode(),
+				randomWarehouseItem);
+
+		_warehouseItemIds.add(putWarehouseItem.getId());
+
+		Assert.assertEquals(cpInstance.getSku(), putWarehouseItem.getSku());
+		Assert.assertEquals(
+			cpInstance.getExternalReferenceCode(),
+			putWarehouseItem.getSkuExternalReferenceCode());
 	}
 
 	private CommerceInventoryWarehouse _commerceInventoryWarehouse;

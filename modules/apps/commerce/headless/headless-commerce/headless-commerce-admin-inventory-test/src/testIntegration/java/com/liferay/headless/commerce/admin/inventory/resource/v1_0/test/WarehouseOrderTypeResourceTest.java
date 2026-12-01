@@ -150,6 +150,14 @@ public class WarehouseOrderTypeResourceTest
 	}
 
 	@Override
+	@Test
+	public void testPostWarehouseIdWarehouseOrderType() throws Exception {
+		super.testPostWarehouseIdWarehouseOrderType();
+
+		_testPostWarehouseIdWarehouseOrderTypeWithOrderTypeExternalReferenceCode();
+	}
+
+	@Override
 	protected String[] getAdditionalAssertFieldNames() {
 		return new String[] {
 			"orderTypeExternalReferenceCode", "orderTypeId",
@@ -270,6 +278,36 @@ public class WarehouseOrderTypeResourceTest
 			postWarehouseOrderType.getWarehouseOrderTypeId());
 
 		return postWarehouseOrderType;
+	}
+
+	private void _testPostWarehouseIdWarehouseOrderTypeWithOrderTypeExternalReferenceCode()
+		throws Exception {
+
+		WarehouseOrderType randomWarehouseOrderType =
+			randomWarehouseOrderType();
+
+		randomWarehouseOrderType.setOrderTypeExternalReferenceCode(
+			RandomTestUtil.randomString());
+
+		assertHttpResponseStatusCode(
+			404,
+			warehouseOrderTypeResource.
+				postWarehouseIdWarehouseOrderTypeHttpResponse(
+					_commerceInventoryWarehouse.
+						getCommerceInventoryWarehouseId(),
+					randomWarehouseOrderType));
+
+		randomWarehouseOrderType.setOrderTypeExternalReferenceCode(
+			_commerceOrderType.getExternalReferenceCode());
+		randomWarehouseOrderType.setOrderTypeId((Long)null);
+
+		WarehouseOrderType postWarehouseOrderType =
+			testPostWarehouseIdWarehouseOrderType_addWarehouseOrderType(
+				randomWarehouseOrderType);
+
+		Assert.assertEquals(
+			_commerceOrderType.getExternalReferenceCode(),
+			postWarehouseOrderType.getOrderTypeExternalReferenceCode());
 	}
 
 	@DeleteAfterTestRun

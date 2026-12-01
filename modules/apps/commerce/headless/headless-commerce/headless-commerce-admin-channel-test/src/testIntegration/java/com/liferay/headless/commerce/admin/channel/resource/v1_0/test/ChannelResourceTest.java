@@ -119,6 +119,7 @@ public class ChannelResourceTest extends BaseChannelResourceTestCase {
 		super.testPatchChannel();
 
 		_testPatchChannelWithAccountExternalReferenceCode();
+		_testPatchChannelWithSiteExternalReferenceCode();
 		_testPatchChannelWithSiteGroupId();
 	}
 
@@ -128,6 +129,7 @@ public class ChannelResourceTest extends BaseChannelResourceTestCase {
 		super.testPatchChannelByExternalReferenceCode();
 
 		_testPatchChannelByExternalReferenceCodeWithAccountExternalReferenceCode();
+		_testPatchChannelByExternalReferenceCodeWithSiteExternalReferenceCode();
 		_testPatchChannelByExternalReferenceCodeWithSiteGroupId();
 	}
 
@@ -138,6 +140,7 @@ public class ChannelResourceTest extends BaseChannelResourceTestCase {
 
 		_testPostChannelWithAccountExternalReferenceCode();
 		_testPostChannelWithCreator();
+		_testPostChannelWithSiteExternalReferenceCode();
 		_testPostChannelWithSiteGroupId();
 	}
 
@@ -148,6 +151,7 @@ public class ChannelResourceTest extends BaseChannelResourceTestCase {
 
 		_testPutChannelWithAccountExternalReferenceCode();
 		_testPutChannelWithCommerceChannelSettings();
+		_testPutChannelWithSiteExternalReferenceCode();
 		_testPutChannelWithSiteGroupId();
 		_testPutChannelWithoutSiteGroupId();
 	}
@@ -159,6 +163,7 @@ public class ChannelResourceTest extends BaseChannelResourceTestCase {
 
 		_testPutChannelByExternalReferenceCodeWithAccountExternalReferenceCode();
 		_testPutChannelByExternalReferenceCodeWithCommerceChannelSettings();
+		_testPutChannelByExternalReferenceCodeWithSiteExternalReferenceCode();
 		_testPutChannelByExternalReferenceCodeWithSiteGroupId();
 	}
 
@@ -467,6 +472,29 @@ public class ChannelResourceTest extends BaseChannelResourceTestCase {
 			getChannel.getAccountExternalReferenceCode());
 	}
 
+	private void _testPatchChannelByExternalReferenceCodeWithSiteExternalReferenceCode()
+		throws Exception {
+
+		Channel postChannel = channelResource.postChannel(randomChannel());
+
+		Channel randomPatchChannel = randomPatchChannel();
+
+		randomPatchChannel.setSiteExternalReferenceCode(
+			_group.getExternalReferenceCode());
+		randomPatchChannel.setSiteGroupId(testGroup.getGroupId());
+
+		Channel patchChannel =
+			channelResource.patchChannelByExternalReferenceCode(
+				postChannel.getExternalReferenceCode(), randomPatchChannel);
+
+		Assert.assertEquals(
+			_group.getExternalReferenceCode(),
+			patchChannel.getSiteExternalReferenceCode());
+		Assert.assertEquals(
+			_group.getGroupId(),
+			GetterUtil.getLong(patchChannel.getSiteGroupId()));
+	}
+
 	private void _testPatchChannelByExternalReferenceCodeWithSiteGroupId()
 		throws Exception {
 
@@ -528,6 +556,28 @@ public class ChannelResourceTest extends BaseChannelResourceTestCase {
 		Assert.assertEquals(
 			accountEntry.getExternalReferenceCode(),
 			getChannel.getAccountExternalReferenceCode());
+	}
+
+	private void _testPatchChannelWithSiteExternalReferenceCode()
+		throws Exception {
+
+		Channel postChannel = channelResource.postChannel(randomChannel());
+
+		Channel randomPatchChannel = randomPatchChannel();
+
+		randomPatchChannel.setSiteExternalReferenceCode(
+			_group.getExternalReferenceCode());
+		randomPatchChannel.setSiteGroupId(testGroup.getGroupId());
+
+		Channel patchChannel = channelResource.patchChannel(
+			postChannel.getId(), randomPatchChannel);
+
+		Assert.assertEquals(
+			_group.getExternalReferenceCode(),
+			patchChannel.getSiteExternalReferenceCode());
+		Assert.assertEquals(
+			_group.getGroupId(),
+			GetterUtil.getLong(patchChannel.getSiteGroupId()));
 	}
 
 	private void _testPatchChannelWithSiteGroupId() throws Exception {
@@ -597,6 +647,30 @@ public class ChannelResourceTest extends BaseChannelResourceTestCase {
 		Assert.assertEquals(
 			user.getExternalReferenceCode(),
 			creator.getExternalReferenceCode());
+	}
+
+	private void _testPostChannelWithSiteExternalReferenceCode()
+		throws Exception {
+
+		Channel randomChannel = randomChannel();
+
+		randomChannel.setSiteExternalReferenceCode(
+			RandomTestUtil.randomString());
+
+		assertHttpResponseStatusCode(
+			404, channelResource.postChannelHttpResponse(randomChannel));
+
+		randomChannel.setSiteExternalReferenceCode(
+			_group.getExternalReferenceCode());
+
+		Channel postChannel = channelResource.postChannel(randomChannel);
+
+		Assert.assertEquals(
+			_group.getExternalReferenceCode(),
+			postChannel.getSiteExternalReferenceCode());
+		Assert.assertEquals(
+			_group.getGroupId(),
+			GetterUtil.getLong(postChannel.getSiteGroupId()));
 	}
 
 	private void _testPostChannelWithSiteGroupId() throws Exception {
@@ -729,6 +803,27 @@ public class ChannelResourceTest extends BaseChannelResourceTestCase {
 			putCommerceChannel.getTypeSettings());
 	}
 
+	private void _testPutChannelByExternalReferenceCodeWithSiteExternalReferenceCode()
+		throws Exception {
+
+		Channel postChannel = channelResource.postChannel(randomChannel());
+
+		Channel randomChannel = randomChannel();
+
+		randomChannel.setSiteExternalReferenceCode(
+			_group.getExternalReferenceCode());
+
+		Channel putChannel = channelResource.putChannelByExternalReferenceCode(
+			postChannel.getExternalReferenceCode(), randomChannel);
+
+		Assert.assertEquals(
+			_group.getExternalReferenceCode(),
+			putChannel.getSiteExternalReferenceCode());
+		Assert.assertEquals(
+			_group.getGroupId(),
+			GetterUtil.getLong(putChannel.getSiteGroupId()));
+	}
+
 	private void _testPutChannelByExternalReferenceCodeWithSiteGroupId()
 		throws Exception {
 
@@ -821,6 +916,27 @@ public class ChannelResourceTest extends BaseChannelResourceTestCase {
 		Assert.assertEquals(
 			commerceChannel.getTypeSettings(),
 			putCommerceChannel.getTypeSettings());
+	}
+
+	private void _testPutChannelWithSiteExternalReferenceCode()
+		throws Exception {
+
+		Channel postChannel = channelResource.postChannel(randomChannel());
+
+		Channel randomChannel = randomChannel();
+
+		randomChannel.setSiteExternalReferenceCode(
+			_group.getExternalReferenceCode());
+
+		Channel putChannel = channelResource.putChannel(
+			postChannel.getId(), randomChannel);
+
+		Assert.assertEquals(
+			_group.getExternalReferenceCode(),
+			putChannel.getSiteExternalReferenceCode());
+		Assert.assertEquals(
+			_group.getGroupId(),
+			GetterUtil.getLong(putChannel.getSiteGroupId()));
 	}
 
 	private void _testPutChannelWithSiteGroupId() throws Exception {

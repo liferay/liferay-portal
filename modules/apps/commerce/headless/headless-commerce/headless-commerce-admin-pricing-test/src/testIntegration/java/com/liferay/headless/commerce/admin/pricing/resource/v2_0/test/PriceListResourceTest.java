@@ -236,6 +236,7 @@ public class PriceListResourceTest extends BasePriceListResourceTestCase {
 	public void testPatchPriceList() throws Exception {
 		super.testPatchPriceList();
 
+		_testPatchPriceListWithParentPriceListExternalReferenceCode();
 		_testPatchPriceListWithSameAccount();
 	}
 
@@ -251,6 +252,7 @@ public class PriceListResourceTest extends BasePriceListResourceTestCase {
 		_testPostPriceListWithLazyReferencedRels();
 		_testPostPriceListWithLazyReferencingDisabled();
 		_testPostPriceListWithLazyReferencingEnabled();
+		_testPostPriceListWithParentPriceListExternalReferenceCode();
 		_testPostPriceListWithPriceModifierWhenLazyReferencingEnabled();
 		_testPostPriceListWithSamePriceListAccount();
 		_testPostPriceListWithSamePriceListChannel();
@@ -516,6 +518,43 @@ public class PriceListResourceTest extends BasePriceListResourceTestCase {
 				priceListResource.getPriceList(
 					commercePriceList1.getCommercePriceListId())),
 			(List<PriceList>)page.getItems());
+	}
+
+	private void _testPatchPriceListWithParentPriceListExternalReferenceCode()
+		throws Exception {
+
+		PriceList postPriceList = priceListResource.postPriceList(
+			randomPriceList());
+
+		assertHttpResponseStatusCode(
+			404,
+			priceListResource.patchPriceListHttpResponse(
+				postPriceList.getId(),
+				new PriceList() {
+					{
+						parentPriceListExternalReferenceCode =
+							RandomTestUtil.randomString();
+					}
+				}));
+
+		PriceList parentPriceList = priceListResource.postPriceList(
+			randomPriceList());
+
+		PriceList patchPriceList = priceListResource.patchPriceList(
+			postPriceList.getId(),
+			new PriceList() {
+				{
+					parentPriceListExternalReferenceCode =
+						parentPriceList.getExternalReferenceCode();
+					parentPriceListId = RandomTestUtil.randomLong();
+				}
+			});
+
+		Assert.assertEquals(
+			parentPriceList.getExternalReferenceCode(),
+			patchPriceList.getParentPriceListExternalReferenceCode());
+		Assert.assertEquals(
+			parentPriceList.getId(), patchPriceList.getParentPriceListId());
 	}
 
 	private void _testPatchPriceListWithSameAccount() throws Exception {
@@ -984,6 +1023,35 @@ public class PriceListResourceTest extends BasePriceListResourceTestCase {
 				fetchCommercePriceListOrderTypeRel(
 					postPriceList.getId(),
 					emptyCommerceOrderType.getCommerceOrderTypeId()));
+	}
+
+	private void _testPostPriceListWithParentPriceListExternalReferenceCode()
+		throws Exception {
+
+		PriceList randomPriceList = randomPriceList();
+
+		randomPriceList.setParentPriceListExternalReferenceCode(
+			RandomTestUtil.randomString());
+
+		assertHttpResponseStatusCode(
+			404, priceListResource.postPriceListHttpResponse(randomPriceList));
+
+		PriceList parentPriceList = priceListResource.postPriceList(
+			randomPriceList());
+
+		randomPriceList.setParentPriceListExternalReferenceCode(
+			parentPriceList.getExternalReferenceCode());
+
+		randomPriceList.setParentPriceListId(RandomTestUtil.randomLong());
+
+		PriceList postPriceList = priceListResource.postPriceList(
+			randomPriceList);
+
+		Assert.assertEquals(
+			parentPriceList.getExternalReferenceCode(),
+			postPriceList.getParentPriceListExternalReferenceCode());
+		Assert.assertEquals(
+			parentPriceList.getId(), postPriceList.getParentPriceListId());
 	}
 
 	private void _testPostPriceListWithPriceModifierWhenLazyReferencingEnabled()
