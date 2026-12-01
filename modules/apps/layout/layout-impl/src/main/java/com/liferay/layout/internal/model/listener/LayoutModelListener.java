@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutRevisionLocalService;
 import com.liferay.portal.kernel.service.persistence.change.tracking.CTPersistence;
+import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 
@@ -95,7 +96,9 @@ public class LayoutModelListener extends BaseModelListener<Layout> {
 	@Override
 	public void onAfterUpdate(Layout originalLayout, Layout layout) {
 		if ((originalLayout == null) || (layout == null) ||
-			(originalLayout.getPriority() == layout.getPriority())) {
+			(DateUtil.equals(
+				originalLayout.getModifiedDate(), layout.getModifiedDate()) &&
+			 (originalLayout.getPriority() == layout.getPriority()))) {
 
 			return;
 		}
