@@ -324,8 +324,6 @@ public class OpenSearchSearchEngine
 			_companyIndexHelper, _openSearchConfigurationWrapper,
 			_openSearchConnectionManager);
 
-		_checkNodeVersions();
-
 		_openSearchConfigurationWrapper.register(this);
 
 		try (SafeCloseable safeCloseable = ThreadContextClassLoaderUtil.swap(
