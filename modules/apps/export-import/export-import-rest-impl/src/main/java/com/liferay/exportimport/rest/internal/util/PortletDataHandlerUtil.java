@@ -287,8 +287,10 @@ public class PortletDataHandlerUtil {
 			if (_isLayoutSetScoped(portlet)) {
 				_addLayoutSetPortletDataHandler(
 					group.getCompanyId(), locale, portlet, portletDataHandler,
-					portletDataHandlers, 0, false, false, null, 0, true,
-					counted ? manifestSummary : null);
+					portletDataHandlers, 0, false, false, null,
+					_getModelDeletionCount(
+						counted ? manifestSummary : null, portletDataHandler),
+					true, counted ? manifestSummary : null);
 
 				continue;
 			}
@@ -523,11 +525,8 @@ public class PortletDataHandlerUtil {
 		if (manifestSummary != null) {
 			modelAdditionCount = _getExportModelCount(
 				manifestSummary, portletDataHandler);
-			modelDeletionCount = Math.max(
-				0,
-				manifestSummary.getModelDeletionCount(
-					portletDataHandler.
-						getDeletionSystemEventStagedModelTypes()));
+			modelDeletionCount = _getModelDeletionCount(
+				manifestSummary, portletDataHandler);
 
 			if ((modelAdditionCount == 0) && (modelDeletionCount == 0)) {
 				return;
@@ -591,6 +590,21 @@ public class PortletDataHandlerUtil {
 
 		return Math.max(
 			0, portletDataHandler.getExportModelCount(manifestSummary));
+	}
+
+	private static long _getModelDeletionCount(
+		ManifestSummary manifestSummary,
+		com.liferay.exportimport.kernel.lar.PortletDataHandler
+			portletDataHandler) {
+
+		if (manifestSummary == null) {
+			return 0;
+		}
+
+		return Math.max(
+			0,
+			manifestSummary.getModelDeletionCount(
+				portletDataHandler.getDeletionSystemEventStagedModelTypes()));
 	}
 
 	private static String _getSectionKey(
