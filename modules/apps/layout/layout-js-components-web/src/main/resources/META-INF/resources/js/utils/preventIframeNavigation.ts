@@ -38,8 +38,11 @@ export default function preventIframeNavigation(
 		}
 	);
 
-	(iframeWin as any)?.Liferay.on('beforeNavigate', (navigationEvent: any) => {
-		navigationEvent.preventDefault();
-		navigationEvent.originalEvent.preventDefault();
-	});
+	(iframeWin as any)?.Liferay?.on(
+		'beforeNavigate',
+		(navigationEvent: any) => {
+			navigationEvent.preventDefault();
+			navigationEvent.originalEvent.preventDefault();
+		}
+	);
 }
