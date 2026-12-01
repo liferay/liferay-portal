@@ -37,7 +37,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
@@ -177,13 +176,12 @@ public class APIPropertyObjectDefinitionDeployerImpl
 	@Reference
 	private ObjectRelationshipLocalService _objectRelationshipLocalService;
 
-	private ServiceTracker
-		<ObjectRelatedModelsProvider, ObjectRelatedModelsProvider>
-			_serviceTracker;
+	private ServiceTracker<ObjectRelatedModelsProvider, ServiceRegistration<?>>
+		_serviceTracker;
 
 	private class ObjectRelatedModelsProviderServiceTrackerCustomizer
 		implements ServiceTrackerCustomizer
-			<ObjectRelatedModelsProvider, ObjectRelatedModelsProvider> {
+			<ObjectRelatedModelsProvider, ServiceRegistration<?>> {
 
 		public ObjectRelatedModelsProviderServiceTrackerCustomizer(
 			long companyId) {
@@ -192,7 +190,7 @@ public class APIPropertyObjectDefinitionDeployerImpl
 		}
 
 		@Override
-		public ObjectRelatedModelsProvider addingService(
+		public ServiceRegistration<?> addingService(
 			ServiceReference<ObjectRelatedModelsProvider> serviceReference) {
 
 			ObjectRelatedModelsProvider<ObjectEntry>
@@ -203,64 +201,43 @@ public class APIPropertyObjectDefinitionDeployerImpl
 				(objectRelatedModelsProvider instanceof
 					DeleteOnDisassociateObjectRelatedModelsProvider)) {
 
-				return objectRelatedModelsProvider;
+				_bundleContext.ungetService(serviceReference);
+
+				return null;
 			}
 
 			int serviceRanking = GetterUtil.getInteger(
 				serviceReference.getProperty(Constants.SERVICE_RANKING));
 
-			ObjectRelatedModelsProvider<ObjectEntry>
-				deleteOnDisassociateObjectRelatedModelsProvider =
-					new DeleteOnDisassociateObjectRelatedModelsProvider(
-						_objectEntryLocalService, objectRelatedModelsProvider,
-						_objectRelationshipLocalService);
-
-			ServiceRegistration<ObjectRelatedModelsProvider<?>>
-				serviceRegistration =
-					(ServiceRegistration<ObjectRelatedModelsProvider<?>>)
-						ObjectRelatedModelsProviderRegistryUtil.register(
-							_bundleContext,
-							_objectDefinitionLocalService.
-								fetchObjectDefinitionByExternalReferenceCode(
-									"L_API_PROPERTY",
-									objectRelatedModelsProvider.getCompanyId()),
-							deleteOnDisassociateObjectRelatedModelsProvider,
-							Math.min(Integer.MAX_VALUE, serviceRanking + 100));
-
-			_serviceRegistrations.put(serviceReference, serviceRegistration);
-
-			return deleteOnDisassociateObjectRelatedModelsProvider;
+			return ObjectRelatedModelsProviderRegistryUtil.register(
+				_bundleContext,
+				_objectDefinitionLocalService.
+					fetchObjectDefinitionByExternalReferenceCode(
+						"L_API_PROPERTY",
+						objectRelatedModelsProvider.getCompanyId()),
+				new DeleteOnDisassociateObjectRelatedModelsProvider(
+					_objectEntryLocalService, objectRelatedModelsProvider,
+					_objectRelationshipLocalService),
+				Math.min(Integer.MAX_VALUE, serviceRanking + 100));
 		}
 
 		@Override
 		public void modifiedService(
 			ServiceReference<ObjectRelatedModelsProvider> serviceReference,
-			ObjectRelatedModelsProvider objectRelatedModelsProvider) {
-
-			removedService(serviceReference, objectRelatedModelsProvider);
-
-			addingService(serviceReference);
+			ServiceRegistration<?> serviceRegistration) {
 		}
 
 		@Override
 		public void removedService(
 			ServiceReference<ObjectRelatedModelsProvider> serviceReference,
-			ObjectRelatedModelsProvider objectRelatedModelsProvider) {
+			ServiceRegistration<?> serviceRegistration) {
 
-			ServiceRegistration<ObjectRelatedModelsProvider<?>>
-				serviceRegistration = _serviceRegistrations.remove(
-					serviceReference);
+			serviceRegistration.unregister();
 
-			if (serviceRegistration != null) {
-				serviceRegistration.unregister();
-			}
+			_bundleContext.ungetService(serviceReference);
 		}
 
 		private final long _companyId;
-		private final Map
-			<ServiceReference<ObjectRelatedModelsProvider>,
-			 ServiceRegistration<ObjectRelatedModelsProvider<?>>>
-				_serviceRegistrations = new ConcurrentHashMap<>();
 
 	}
 
