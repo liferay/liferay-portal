@@ -5,13 +5,13 @@
 
 package com.liferay.oauth2.provider.rest.internal.jaxrs.feature;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 
 import org.apache.cxf.feature.Feature;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -30,7 +30,7 @@ public class ScopeFinderFeatureRegistrator {
 		// objects rather than DS components so that each refresh does not
 		// deactivate and reactivate them.
 
-		_annotationScopeFinderFeatureServiceRegistration =
+		_activationScope.add(
 			bundleContext.registerService(
 				Feature.class, new AnnotationScopeFinderFeature(bundleContext),
 				HashMapDictionaryBuilder.<String, Object>put(
@@ -46,8 +46,8 @@ public class ScopeFinderFeatureRegistrator {
 					"(osgi.jaxrs.name=Liferay.OAuth2)"
 				).put(
 					"osgi.jaxrs.name", "Liferay.OAuth2.annotations.scope.finder"
-				).build());
-		_httpMethodScopeFinderFeatureServiceRegistration =
+				).build()));
+		_activationScope.add(
 			bundleContext.registerService(
 				Feature.class, new HttpMethodScopeFinderFeature(bundleContext),
 				HashMapDictionaryBuilder.<String, Object>put(
@@ -66,18 +66,14 @@ public class ScopeFinderFeatureRegistrator {
 					"(osgi.jaxrs.name=Liferay.OAuth2)"
 				).put(
 					"osgi.jaxrs.name", "Liferay.OAuth2.HTTP.method.scope.finder"
-				).build());
+				).build()));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_annotationScopeFinderFeatureServiceRegistration.unregister();
-		_httpMethodScopeFinderFeatureServiceRegistration.unregister();
+		_activationScope.close();
 	}
 
-	private ServiceRegistration<Feature>
-		_annotationScopeFinderFeatureServiceRegistration;
-	private ServiceRegistration<Feature>
-		_httpMethodScopeFinderFeatureServiceRegistration;
+	private final ActivationScope _activationScope = new ActivationScope();
 
 }

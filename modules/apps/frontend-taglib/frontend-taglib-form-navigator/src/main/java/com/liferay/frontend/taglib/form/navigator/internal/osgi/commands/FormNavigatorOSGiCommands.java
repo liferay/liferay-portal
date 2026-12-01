@@ -5,6 +5,7 @@
 
 package com.liferay.frontend.taglib.form.navigator.internal.osgi.commands;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -66,27 +67,28 @@ public class FormNavigatorOSGiCommands implements OSGiCommands {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_formNavigatorEntries = ServiceTrackerListFactory.open(
-			bundleContext, FormNavigatorEntry.class);
-		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext, FormNavigatorEntry.class, null,
-			(serviceReference, emitter) -> {
-				FormNavigatorEntry<?> formNavigatorEntry =
-					bundleContext.getService(serviceReference);
+		_formNavigatorEntries = _activationScope.add(
+			ServiceTrackerListFactory.open(
+				bundleContext, FormNavigatorEntry.class));
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openMultiValueMap(
+				bundleContext, FormNavigatorEntry.class, null,
+				(serviceReference, emitter) -> {
+					FormNavigatorEntry<?> formNavigatorEntry =
+						bundleContext.getService(serviceReference);
 
-				emitter.emit(
-					_getKey(
-						formNavigatorEntry.getFormNavigatorId(),
-						formNavigatorEntry.getCategoryKey()));
+					emitter.emit(
+						_getKey(
+							formNavigatorEntry.getFormNavigatorId(),
+							formNavigatorEntry.getCategoryKey()));
 
-				bundleContext.ungetService(serviceReference);
-			});
+					bundleContext.ungetService(serviceReference);
+				}));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_formNavigatorEntries.close();
-		_serviceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	private Set<String> _getAllFormNavigatorIds() {
@@ -136,6 +138,7 @@ public class FormNavigatorOSGiCommands implements OSGiCommands {
 		return formNavigatorId + formNavigatorCategoryId;
 	}
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private ServiceTrackerList<FormNavigatorEntry<?>> _formNavigatorEntries;
 	private ServiceTrackerMap<String, List<FormNavigatorEntry<?>>>
 		_serviceTrackerMap;

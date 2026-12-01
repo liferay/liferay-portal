@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.internal.indexer.helper;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.portal.kernel.search.BooleanClauseOccur;
@@ -50,18 +51,19 @@ public class AddSearchKeywordsQueryContributorHelperImpl
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_highlightFieldNamesQueryConfigContributors =
+		_highlightFieldNamesQueryConfigContributors = _activationScope.add(
 			ServiceTrackerListFactory.open(
-				bundleContext, HighlightFieldNamesQueryConfigContributor.class);
-		_keywordQueryContributors = ServiceTrackerListFactory.open(
-			bundleContext, KeywordQueryContributor.class,
-			"(!(indexer.class.name=*))");
+				bundleContext,
+				HighlightFieldNamesQueryConfigContributor.class));
+		_keywordQueryContributors = _activationScope.add(
+			ServiceTrackerListFactory.open(
+				bundleContext, KeywordQueryContributor.class,
+				"(!(indexer.class.name=*))"));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_highlightFieldNamesQueryConfigContributors.close();
-		_keywordQueryContributors.close();
+		_activationScope.close();
 	}
 
 	protected Collection<String> getStrings(
@@ -146,6 +148,7 @@ public class AddSearchKeywordsQueryContributorHelperImpl
 		return clazz.getName();
 	}
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private ServiceTrackerList<HighlightFieldNamesQueryConfigContributor>
 		_highlightFieldNamesQueryConfigContributors;
 	private ServiceTrackerList<KeywordQueryContributor>

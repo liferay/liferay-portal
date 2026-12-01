@@ -9,6 +9,7 @@ import com.liferay.change.tracking.internal.helper.CTTableMapperHelper;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.spi.exception.CTEventException;
 import com.liferay.change.tracking.spi.listener.CTEventListener;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -176,32 +177,34 @@ public class CTServiceRegistry {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext, CTEventListener.class);
+		_serviceTrackerList = _activationScope.add(
+			ServiceTrackerListFactory.open(
+				bundleContext, CTEventListener.class));
 
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, CTService.class, null,
-			(serviceReference, emitter) -> {
-				CTService<?> ctService = bundleContext.getService(
-					serviceReference);
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openSingleValueMap(
+				bundleContext, CTService.class, null,
+				(serviceReference, emitter) -> {
+					CTService<?> ctService = bundleContext.getService(
+						serviceReference);
 
-				Class<?> modelClass = ctService.getModelClass();
+					Class<?> modelClass = ctService.getModelClass();
 
-				emitter.emit(modelClass.getName());
+					emitter.emit(modelClass.getName());
 
-				bundleContext.ungetService(serviceReference);
-			});
+					bundleContext.ungetService(serviceReference);
+				}));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceTrackerList.close();
-
-		_serviceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CTServiceRegistry.class);
+
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference
 	private ClassNameLocalService _classNameLocalService;

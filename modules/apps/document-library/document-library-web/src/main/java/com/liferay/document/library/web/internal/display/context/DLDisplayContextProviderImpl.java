@@ -19,6 +19,7 @@ import com.liferay.document.library.preview.DLPreviewRendererProvider;
 import com.liferay.document.library.web.internal.helper.DLTrashHelper;
 import com.liferay.dynamic.data.mapping.form.values.factory.DDMFormValuesFactory;
 import com.liferay.dynamic.data.mapping.storage.DDMStorageEngineManager;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -190,35 +191,38 @@ public class DLDisplayContextProviderImpl implements DLDisplayContextProvider {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_dlDisplayContextFactories = ServiceTrackerListFactory.open(
-			bundleContext, DLDisplayContextFactory.class);
+		_dlDisplayContextFactories = _activationScope.add(
+			ServiceTrackerListFactory.open(
+				bundleContext, DLDisplayContextFactory.class));
 
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, DLPreviewRendererProvider.class, null,
-			(serviceReference, emitter) -> {
-				DLPreviewRendererProvider dlPreviewRendererProvider =
-					bundleContext.getService(serviceReference);
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openSingleValueMap(
+				bundleContext, DLPreviewRendererProvider.class, null,
+				(serviceReference, emitter) -> {
+					DLPreviewRendererProvider dlPreviewRendererProvider =
+						bundleContext.getService(serviceReference);
 
-				for (String mimeType :
-						dlPreviewRendererProvider.getMimeTypes()) {
+					for (String mimeType :
+							dlPreviewRendererProvider.getMimeTypes()) {
 
-					emitter.emit(mimeType);
-				}
+						emitter.emit(mimeType);
+					}
 
-				bundleContext.ungetService(serviceReference);
-			});
+					bundleContext.ungetService(serviceReference);
+				}));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_dlDisplayContextFactories.close();
-		_serviceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	private static final Snapshot<DLMimeTypeDisplayContext>
 		_dlMimeTypeDisplayContextSnapshot = new Snapshot<>(
 			DLDisplayContextProviderImpl.class, DLMimeTypeDisplayContext.class,
 			null, true);
+
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;

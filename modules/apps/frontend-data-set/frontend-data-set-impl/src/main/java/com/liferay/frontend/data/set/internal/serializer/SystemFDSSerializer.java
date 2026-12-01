@@ -35,6 +35,7 @@ import com.liferay.object.rest.manager.v1_0.ObjectEntryManager;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -604,29 +605,26 @@ public class SystemFDSSerializer implements FDSSerializer {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_fdsBulkActionsServiceTrackerMap =
+		_fdsBulkActionsServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext, FDSBulkActions.class, "frontend.data.set.name");
-		_fdsFilterContextContributorsServiceTrackerMap =
+				bundleContext, FDSBulkActions.class, "frontend.data.set.name"));
+		_fdsFilterContextContributorsServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				bundleContext, FDSFilterContextContributor.class,
-				"frontend.data.set.filter.type");
-		_fdsViewContextContributorsServiceTrackerMap =
+				"frontend.data.set.filter.type"));
+		_fdsViewContextContributorsServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				bundleContext, FDSViewContextContributor.class,
-				"frontend.data.set.view.name");
-		_groupedFDSFiltersServiceTrackerMap =
+				"frontend.data.set.view.name"));
+		_groupedFDSFiltersServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
 				bundleContext, GroupedFDSFilters.class,
-				"frontend.data.set.name");
+				"frontend.data.set.name"));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_fdsBulkActionsServiceTrackerMap.close();
-		_fdsFilterContextContributorsServiceTrackerMap.close();
-		_fdsViewContextContributorsServiceTrackerMap.close();
-		_groupedFDSFiltersServiceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	@Reference
@@ -851,6 +849,7 @@ public class SystemFDSSerializer implements FDSSerializer {
 
 	};
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private ServiceTrackerMap<String, FDSBulkActions>
 		_fdsBulkActionsServiceTrackerMap;
 	private ServiceTrackerMap<String, List<FDSFilterContextContributor>>

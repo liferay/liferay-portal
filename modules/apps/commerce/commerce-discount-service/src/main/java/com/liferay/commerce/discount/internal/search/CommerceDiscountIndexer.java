@@ -25,6 +25,7 @@ import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -275,18 +276,17 @@ public class CommerceDiscountIndexer extends BaseIndexer<CommerceDiscount> {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_commerceDiscountOrderTargetServiceTrackerList =
+		_commerceDiscountOrderTargetServiceTrackerList = _activationScope.add(
 			ServiceTrackerListFactory.open(
-				bundleContext, CommerceDiscountOrderTarget.class);
-		_commerceDiscountProductTargetServiceTrackerList =
+				bundleContext, CommerceDiscountOrderTarget.class));
+		_commerceDiscountProductTargetServiceTrackerList = _activationScope.add(
 			ServiceTrackerListFactory.open(
-				bundleContext, CommerceDiscountProductTarget.class);
+				bundleContext, CommerceDiscountProductTarget.class));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_commerceDiscountOrderTargetServiceTrackerList.close();
-		_commerceDiscountProductTargetServiceTrackerList.close();
+		_activationScope.close();
 	}
 
 	@Override
@@ -443,6 +443,8 @@ public class CommerceDiscountIndexer extends BaseIndexer<CommerceDiscount> {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CommerceDiscountIndexer.class);
+
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference
 	private CommerceChannelLocalService _commerceChannelLocalService;

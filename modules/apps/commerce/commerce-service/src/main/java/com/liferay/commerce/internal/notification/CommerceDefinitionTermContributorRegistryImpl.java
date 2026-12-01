@@ -7,6 +7,7 @@ package com.liferay.commerce.internal.notification;
 
 import com.liferay.commerce.order.CommerceDefinitionTermContributor;
 import com.liferay.commerce.order.CommerceDefinitionTermContributorRegistry;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
@@ -44,28 +45,26 @@ public class CommerceDefinitionTermContributorRegistryImpl
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMapByNotificationTypeKey =
+		_serviceTrackerMapByNotificationTypeKey = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				bundleContext, CommerceDefinitionTermContributor.class,
 				"commerce.notification.type.key",
 				ServiceTrackerCustomizerFactory.
 					<CommerceDefinitionTermContributor>serviceWrapper(
-						bundleContext));
+						bundleContext)));
 
-		_serviceTrackerMapByTermContributorKey =
+		_serviceTrackerMapByTermContributorKey = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				bundleContext, CommerceDefinitionTermContributor.class,
 				"commerce.definition.term.contributor.key",
 				ServiceTrackerCustomizerFactory.
 					<CommerceDefinitionTermContributor>serviceWrapper(
-						bundleContext));
+						bundleContext)));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceTrackerMapByNotificationTypeKey.close();
-
-		_serviceTrackerMapByTermContributorKey.close();
+		_activationScope.close();
 	}
 
 	private List<CommerceDefinitionTermContributor>
@@ -84,6 +83,7 @@ public class CommerceDefinitionTermContributorRegistryImpl
 				tableActionProviderServiceWrapper.getService());
 	}
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private ServiceTrackerMap
 		<String,
 		 List

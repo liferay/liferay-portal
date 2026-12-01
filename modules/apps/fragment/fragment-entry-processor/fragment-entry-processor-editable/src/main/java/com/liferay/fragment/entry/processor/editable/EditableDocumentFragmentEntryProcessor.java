@@ -18,6 +18,7 @@ import com.liferay.fragment.processor.FragmentEntryProcessorContext;
 import com.liferay.info.item.InfoItemFieldValues;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -255,18 +256,17 @@ public class EditableDocumentFragmentEntryProcessor
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_editableElementMapperServiceTrackerMap =
+		_editableElementMapperServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext, EditableElementMapper.class, "type");
-		_editableElementParserServiceTrackerMap =
+				bundleContext, EditableElementMapper.class, "type"));
+		_editableElementParserServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext, EditableElementParser.class, "type");
+				bundleContext, EditableElementParser.class, "type"));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_editableElementMapperServiceTrackerMap.close();
-		_editableElementParserServiceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	private EditableElementParser _getEditableElementParser(Element element) {
@@ -336,6 +336,8 @@ public class EditableDocumentFragmentEntryProcessor
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		EditableDocumentFragmentEntryProcessor.class);
+
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference
 	private AnalyticsSettingsManager _analyticsSettingsManager;

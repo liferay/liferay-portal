@@ -15,6 +15,7 @@ import com.liferay.item.selector.ItemSelectorViewRenderer;
 import com.liferay.item.selector.ItemSelectorViewRendererCustomizer;
 import com.liferay.item.selector.constants.ItemSelectorPortletKeys;
 import com.liferay.item.selector.web.internal.util.ItemSelectorKeyUtil;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
@@ -269,7 +270,7 @@ public class ItemSelectorImpl implements ItemSelector {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_itemSelectorCriterionHandlerServiceTrackerMap =
+		_itemSelectorCriterionHandlerServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
 				bundleContext, ItemSelectorCriterionHandler.class, null,
 				ServiceReferenceMapperFactory.create(
@@ -277,28 +278,29 @@ public class ItemSelectorImpl implements ItemSelector {
 					(itemSelectorCriterionHandler, emitter) -> emitter.emit(
 						ItemSelectorKeyUtil.getItemSelectorCriterionKey(
 							itemSelectorCriterionHandler.
-								getItemSelectorCriterionClass()))));
+								getItemSelectorCriterionClass())))));
 		_itemSelectorViewRendererCustomizersServiceTrackerMap =
-			ServiceTrackerMapFactory.openMultiValueMap(
-				bundleContext, ItemSelectorViewRendererCustomizer.class, null,
-				ServiceReferenceMapperFactory.create(
-					bundleContext,
-					(itemSelectorViewRendererCustomizer, emitter) -> {
-						for (Class<? extends ItemSelectorCriterion>
-								itemSelectorCriterionClass :
-									itemSelectorViewRendererCustomizer.
-										getSupportedItemSelectorCriterionClasses()) {
+			_activationScope.add(
+				ServiceTrackerMapFactory.openMultiValueMap(
+					bundleContext, ItemSelectorViewRendererCustomizer.class,
+					null,
+					ServiceReferenceMapperFactory.create(
+						bundleContext,
+						(itemSelectorViewRendererCustomizer, emitter) -> {
+							for (Class<? extends ItemSelectorCriterion>
+									itemSelectorCriterionClass :
+										itemSelectorViewRendererCustomizer.
+											getSupportedItemSelectorCriterionClasses()) {
 
-							emitter.emit(itemSelectorCriterionClass.getName());
-						}
-					}));
+								emitter.emit(
+									itemSelectorCriterionClass.getName());
+							}
+						})));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_itemSelectorCriterionHandlerServiceTrackerMap.close();
-
-		_itemSelectorViewRendererCustomizersServiceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	protected Map<String, String[]> getItemSelectorParameters(
@@ -464,6 +466,8 @@ public class ItemSelectorImpl implements ItemSelector {
 
 	private static final Pattern _itemSelectorURLPattern = Pattern.compile(
 		".*select\\/([^/]+)\\/([^$?/]+).*");
+
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference
 	private ItemSelectorCriterionSerializer _itemSelectionCriterionSerializer;

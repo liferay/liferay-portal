@@ -5,6 +5,7 @@
 
 package com.liferay.portal.messaging.internal;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -28,7 +29,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
 import org.osgi.framework.ServiceReference;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.cm.ManagedServiceFactory;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -97,68 +97,67 @@ public class DefaultMessageBus implements MessageBus {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, Destination.class, "destination.name",
-			new ServiceTrackerCustomizer<Destination, Destination>() {
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openSingleValueMap(
+				bundleContext, Destination.class, "destination.name",
+				new ServiceTrackerCustomizer<Destination, Destination>() {
 
-				@Override
-				public Destination addingService(
-					ServiceReference<Destination> serviceReference) {
+					@Override
+					public Destination addingService(
+						ServiceReference<Destination> serviceReference) {
 
-					Destination destination = bundleContext.getService(
-						serviceReference);
+						Destination destination = bundleContext.getService(
+							serviceReference);
 
-					destination.open();
+						destination.open();
 
-					DestinationWorkerConfiguration
-						destinationWorkerConfiguration =
-							_destinationWorkerConfigurations.get(
-								destination.getName());
+						DestinationWorkerConfiguration
+							destinationWorkerConfiguration =
+								_destinationWorkerConfigurations.get(
+									destination.getName());
 
-					_updateDestination(
-						destination, destinationWorkerConfiguration);
+						_updateDestination(
+							destination, destinationWorkerConfiguration);
 
-					return destination;
-				}
+						return destination;
+					}
 
-				@Override
-				public void modifiedService(
-					ServiceReference<Destination> serviceReference,
-					Destination destination) {
-				}
+					@Override
+					public void modifiedService(
+						ServiceReference<Destination> serviceReference,
+						Destination destination) {
+					}
 
-				@Override
-				public void removedService(
-					ServiceReference<Destination> serviceReference,
-					Destination destination) {
+					@Override
+					public void removedService(
+						ServiceReference<Destination> serviceReference,
+						Destination destination) {
 
-					destination.destroy();
+						destination.destroy();
 
-					bundleContext.ungetService(serviceReference);
-				}
+						bundleContext.ungetService(serviceReference);
+					}
 
-			});
+				}));
 
-		_serviceRegistration = bundleContext.registerService(
-			ManagedServiceFactory.class,
-			new DefaultMessageBusManagedServiceFactory(),
-			HashMapDictionaryBuilder.put(
-				Constants.SERVICE_PID,
-				"com.liferay.portal.messaging.internal.configuration." +
-					"DestinationWorkerConfiguration"
-			).build());
+		_activationScope.add(
+			bundleContext.registerService(
+				ManagedServiceFactory.class,
+				new DefaultMessageBusManagedServiceFactory(),
+				HashMapDictionaryBuilder.put(
+					Constants.SERVICE_PID,
+					"com.liferay.portal.messaging.internal.configuration." +
+						"DestinationWorkerConfiguration"
+				).build()));
 
-		_serviceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext, MessageBusInterceptor.class);
+		_serviceTrackerList = _activationScope.add(
+			ServiceTrackerListFactory.open(
+				bundleContext, MessageBusInterceptor.class));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceTrackerList.close();
-
-		_serviceRegistration.unregister();
-
-		_serviceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	private void _updateDestination(
@@ -184,6 +183,8 @@ public class DefaultMessageBus implements MessageBus {
 	private static final Log _log = LogFactoryUtil.getLog(
 		DefaultMessageBus.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
+
 	@Reference
 	private CompanyLocalService _companyLocalService;
 
@@ -191,7 +192,6 @@ public class DefaultMessageBus implements MessageBus {
 		_destinationWorkerConfigurations = new ConcurrentHashMap<>();
 	private final Map<String, String> _factoryPidsToDestinationNames =
 		new ConcurrentHashMap<>();
-	private ServiceRegistration<ManagedServiceFactory> _serviceRegistration;
 	private ServiceTrackerList<MessageBusInterceptor> _serviceTrackerList;
 	private ServiceTrackerMap<String, Destination> _serviceTrackerMap;
 

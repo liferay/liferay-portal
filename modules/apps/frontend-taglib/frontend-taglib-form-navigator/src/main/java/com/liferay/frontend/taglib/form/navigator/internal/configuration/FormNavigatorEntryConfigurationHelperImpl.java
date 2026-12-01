@@ -7,6 +7,7 @@ package com.liferay.frontend.taglib.form.navigator.internal.configuration;
 
 import com.liferay.frontend.taglib.form.navigator.constants.FormNavigatorContextConstants;
 import com.liferay.frontend.taglib.form.navigator.context.FormNavigatorContextProvider;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -47,30 +48,30 @@ public class FormNavigatorEntryConfigurationHelperImpl
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_formNavigatorEntriesMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, FormNavigatorEntry.class, null,
-			(serviceReference, emitter) -> {
-				FormNavigatorEntry<?> formNavigatorEntry =
-					bundleContext.getService(serviceReference);
+		_formNavigatorEntriesMap = _activationScope.add(
+			ServiceTrackerMapFactory.openSingleValueMap(
+				bundleContext, FormNavigatorEntry.class, null,
+				(serviceReference, emitter) -> {
+					FormNavigatorEntry<?> formNavigatorEntry =
+						bundleContext.getService(serviceReference);
 
-				emitter.emit(
-					_getKey(
-						formNavigatorEntry.getKey(),
-						formNavigatorEntry.getFormNavigatorId()));
+					emitter.emit(
+						_getKey(
+							formNavigatorEntry.getKey(),
+							formNavigatorEntry.getFormNavigatorId()));
 
-				bundleContext.ungetService(serviceReference);
-			});
+					bundleContext.ungetService(serviceReference);
+				}));
 
-		_formNavigatorContextProviderMap =
+		_formNavigatorContextProviderMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
 				bundleContext, FormNavigatorContextProvider.class,
-				FormNavigatorContextConstants.FORM_NAVIGATOR_ID);
+				FormNavigatorContextConstants.FORM_NAVIGATOR_ID));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_formNavigatorEntriesMap.close();
-		_formNavigatorContextProviderMap.close();
+		_activationScope.close();
 	}
 
 	private <T> String _getContext(String formNavigatorId, T formModelBean) {
@@ -127,6 +128,7 @@ public class FormNavigatorEntryConfigurationHelperImpl
 	private static final Log _log = LogFactoryUtil.getLog(
 		FormNavigatorEntryConfigurationHelperImpl.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private ServiceTrackerMap<String, FormNavigatorContextProvider<?>>
 		_formNavigatorContextProviderMap;
 	private ServiceTrackerMap<String, FormNavigatorEntry<?>>

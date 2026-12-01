@@ -15,6 +15,7 @@ import com.liferay.info.field.type.URLInfoFieldType;
 import com.liferay.info.item.field.reader.InfoItemFieldReader;
 import com.liferay.info.item.field.reader.InfoItemFieldReaderRegistry;
 import com.liferay.info.localized.InfoLocalizedValue;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceComparator;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -67,11 +68,11 @@ public class InfoItemFieldReaderRegistryImpl
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_infoDisplayContributorFieldServiceTrackerMap =
+		_infoDisplayContributorFieldServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				bundleContext, InfoDisplayContributorField.class,
-				"model.class.name");
-		_itemInfoItemFieldReaderServiceTrackerMap =
+				"model.class.name"));
+		_itemInfoItemFieldReaderServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				bundleContext, InfoItemFieldReader.class, null,
 				ServiceReferenceMapperFactory.create(
@@ -80,16 +81,15 @@ public class InfoItemFieldReaderRegistryImpl
 						GenericUtil.getGenericClassName(infoItemFieldReader))),
 				Collections.reverseOrder(
 					new PropertyServiceReferenceComparator<>(
-						"info.item.field.order")));
+						"info.item.field.order"))));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_infoDisplayContributorFieldServiceTrackerMap.close();
-
-		_itemInfoItemFieldReaderServiceTrackerMap.close();
+		_activationScope.close();
 	}
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private ServiceTrackerMap<String, List<InfoDisplayContributorField<?>>>
 		_infoDisplayContributorFieldServiceTrackerMap;
 	private ServiceTrackerMap<String, List<InfoItemFieldReader>>

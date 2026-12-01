@@ -18,6 +18,7 @@ import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryTypeService;
 import com.liferay.document.library.visibility.controller.DLFileEntryTypeVisibilityController;
 import com.liferay.document.library.web.internal.security.permission.resource.DLFolderPermission;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -329,21 +330,20 @@ public class MenuItemProvider {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext, DLFileEntryTypeVisibilityController.class,
-			"dl.file.entry.type.key");
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openMultiValueMap(
+				bundleContext, DLFileEntryTypeVisibilityController.class,
+				"dl.file.entry.type.key"));
 
-		_dlFileEntryTypeIconProviderServiceTrackerMap =
+		_dlFileEntryTypeIconProviderServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
 				bundleContext, DLFileEntryTypeIconProvider.class,
-				"file.entry.type.key");
+				"file.entry.type.key"));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceTrackerMap.close();
-
-		_dlFileEntryTypeIconProviderServiceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	private long _getDefaultFileEntryTypeId(long folderId) {
@@ -568,6 +568,8 @@ public class MenuItemProvider {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		MenuItemProvider.class);
+
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference
 	private AICreatorOpenAIMenuItemFactory _aiCreatorOpenAIMenuItemFactory;

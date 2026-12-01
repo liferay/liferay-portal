@@ -7,6 +7,7 @@ package com.liferay.document.library.internal.convert.document.library;
 
 import com.liferay.document.library.kernel.store.Store;
 import com.liferay.document.library.kernel.util.comparator.FileVersionVersionComparator;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -95,20 +96,21 @@ public class DocumentLibraryConvertProcess extends BaseConvertProcess {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, Store.class, "(ct.aware=true)",
-			(serviceReference1, emitter) -> emitter.emit(
-				String.valueOf(serviceReference1.getProperty("store.type"))));
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openSingleValueMap(
+				bundleContext, Store.class, "(ct.aware=true)",
+				(serviceReference1, emitter) -> emitter.emit(
+					String.valueOf(
+						serviceReference1.getProperty("store.type")))));
 
-		_dlStoreConvertProcesses = ServiceTrackerListFactory.open(
-			bundleContext, DLStoreConvertProcess.class);
+		_dlStoreConvertProcesses = _activationScope.add(
+			ServiceTrackerListFactory.open(
+				bundleContext, DLStoreConvertProcess.class));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_dlStoreConvertProcesses.close();
-
-		_serviceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	@Override
@@ -168,6 +170,7 @@ public class DocumentLibraryConvertProcess extends BaseConvertProcess {
 		return _dlStoreConvertProcesses.toList();
 	}
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private ServiceTrackerList<DLStoreConvertProcess> _dlStoreConvertProcesses;
 	private ServiceTrackerMap<String, Store> _serviceTrackerMap;
 

@@ -6,6 +6,7 @@
 package com.liferay.change.tracking.web.internal.display;
 
 import com.liferay.change.tracking.spi.reference.TableReferenceDefinition;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.lang.SafeCloseable;
@@ -66,7 +67,7 @@ public class BasePersistenceRegistry {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_tableReferenceDefinitionServiceTrackerMap =
+		_tableReferenceDefinitionServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
 				bundleContext, TableReferenceDefinition.class, null,
 				(serviceReference, emitter) -> {
@@ -81,23 +82,21 @@ public class BasePersistenceRegistry {
 					emitter.emit(modelClass.getName());
 
 					bundleContext.ungetService(serviceReference);
-				});
+				}));
 
-		_transactionExecutorServiceTrackerMap =
+		_transactionExecutorServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
 				bundleContext, TransactionExecutor.class, null,
 				(serviceReference, emitter) -> {
 					Bundle bundle = serviceReference.getBundle();
 
 					emitter.emit(bundle.getBundleId());
-				});
+				}));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_transactionExecutorServiceTrackerMap.close();
-
-		_tableReferenceDefinitionServiceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	private <T extends BaseModel<T>, R> R _applyBasePersistence(
@@ -155,6 +154,8 @@ public class BasePersistenceRegistry {
 			TransactionAttributeBuilder.build(
 				BasePersistenceRegistry.class.getAnnotation(
 					Transactional.class)));
+
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference
 	private ClassNameLocalService _classNameLocalService;

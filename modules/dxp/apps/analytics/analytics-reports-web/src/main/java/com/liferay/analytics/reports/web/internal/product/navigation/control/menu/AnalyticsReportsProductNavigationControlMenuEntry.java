@@ -21,6 +21,7 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.ButtonTag;
 import com.liferay.frontend.taglib.clay.servlet.taglib.IconTag;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
@@ -83,7 +84,6 @@ import java.util.ResourceBundle;
 import java.util.Set;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -264,24 +264,23 @@ public class AnalyticsReportsProductNavigationControlMenuEntry
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_analyticsReportsTemplateContextContributorServiceRegistration =
+		_activationScope.add(
 			bundleContext.registerService(
 				TemplateContextContributor.class,
 				new AnalyticsReportsTemplateContextContributor(this),
 				MapUtil.singletonDictionary(
-					"type", TemplateContextContributor.TYPE_THEME));
-		_logoutPreActionServiceRegistration = bundleContext.registerService(
-			LifecycleAction.class, new LogoutPreAction(this),
-			MapUtil.singletonDictionary("key", "logout.events.pre"));
+					"type", TemplateContextContributor.TYPE_THEME)));
+		_activationScope.add(
+			bundleContext.registerService(
+				LifecycleAction.class, new LogoutPreAction(this),
+				MapUtil.singletonDictionary("key", "logout.events.pre")));
 		_portletNamespace = _portal.getPortletNamespace(
 			AnalyticsReportsPortletKeys.ANALYTICS_REPORTS);
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_analyticsReportsTemplateContextContributorServiceRegistration.
-			unregister();
-		_logoutPreActionServiceRegistration.unregister();
+		_activationScope.close();
 	}
 
 	private String _getAnalyticsReportsURL(
@@ -533,19 +532,16 @@ public class AnalyticsReportsProductNavigationControlMenuEntry
 	private static final Log _log = LogFactoryUtil.getLog(
 		AnalyticsReportsProductNavigationControlMenuEntry.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
+
 	@Reference
 	private AnalyticsReportsInfoItemRegistry _analyticsReportsInfoItemRegistry;
-
-	private ServiceRegistration<?>
-		_analyticsReportsTemplateContextContributorServiceRegistration;
 
 	@Reference
 	private AnalyticsSettingsManager _analyticsSettingsManager;
 
 	@Reference
 	private Language _language;
-
-	private ServiceRegistration<?> _logoutPreActionServiceRegistration;
 
 	@Reference
 	private Portal _portal;

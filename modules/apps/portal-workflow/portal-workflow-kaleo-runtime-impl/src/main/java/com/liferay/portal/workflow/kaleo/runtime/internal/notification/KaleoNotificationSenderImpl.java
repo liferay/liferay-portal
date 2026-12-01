@@ -5,6 +5,7 @@
 
 package com.liferay.portal.workflow.kaleo.runtime.internal.notification;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
@@ -61,7 +62,7 @@ public class KaleoNotificationSenderImpl implements KaleoNotificationSender {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_notificationMessageGeneratorServiceTrackerMap =
+		_notificationMessageGeneratorServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
 				bundleContext, NotificationMessageGenerator.class, null,
 				ServiceReferenceMapperFactory.create(
@@ -73,21 +74,19 @@ public class KaleoNotificationSenderImpl implements KaleoNotificationSender {
 
 							emitter.emit(templateLanguage);
 						}
-					}));
-		_notificationSenderServiceTrackerMap =
+					})));
+		_notificationSenderServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
 				bundleContext, NotificationSender.class, null,
 				ServiceReferenceMapperFactory.create(
 					bundleContext,
 					(notificationSender, emitter) -> emitter.emit(
-						notificationSender.getNotificationType())));
+						notificationSender.getNotificationType()))));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_notificationMessageGeneratorServiceTrackerMap.close();
-
-		_notificationSenderServiceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	private List<KaleoNotification> _getKaleoNotifications(
@@ -174,6 +173,8 @@ public class KaleoNotificationSenderImpl implements KaleoNotificationSender {
 				notificationMessage, executionContext);
 		}
 	}
+
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference
 	private KaleoDefinitionVersionLocalService

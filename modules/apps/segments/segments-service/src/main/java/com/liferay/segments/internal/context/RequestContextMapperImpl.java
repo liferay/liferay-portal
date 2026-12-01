@@ -5,6 +5,7 @@
 
 package com.liferay.segments.internal.context;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.log.Log;
@@ -49,7 +50,6 @@ import java.util.Map;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -135,23 +135,23 @@ public class RequestContextMapperImpl implements RequestContextMapper {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceRegistration = bundleContext.registerService(
-			EntityModel.class, _contextEntityModel,
-			MapUtil.singletonDictionary(
-				"entity.model.name", ContextEntityModel.NAME));
+		_activationScope.add(
+			bundleContext.registerService(
+				EntityModel.class, _contextEntityModel,
+				MapUtil.singletonDictionary(
+					"entity.model.name", ContextEntityModel.NAME)));
 
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, RequestContextContributor.class,
-			"request.context.contributor.key",
-			new RequestContextContributorServiceTrackerCustomizer(
-				bundleContext));
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openSingleValueMap(
+				bundleContext, RequestContextContributor.class,
+				"request.context.contributor.key",
+				new RequestContextContributorServiceTrackerCustomizer(
+					bundleContext)));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceTrackerMap.close();
-
-		_serviceRegistration.unregister();
+		_activationScope.close();
 	}
 
 	private String[] _getCookies(HttpServletRequest httpServletRequest) {
@@ -195,13 +195,13 @@ public class RequestContextMapperImpl implements RequestContextMapper {
 	private static final Log _log = LogFactoryUtil.getLog(
 		RequestContextMapperImpl.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private final ContextEntityModel _contextEntityModel =
 		new ContextEntityModel(Collections.emptyList());
 
 	@Reference
 	private Portal _portal;
 
-	private ServiceRegistration<EntityModel> _serviceRegistration;
 	private ServiceTrackerMap<String, RequestContextContributor>
 		_serviceTrackerMap;
 

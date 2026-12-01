@@ -7,6 +7,7 @@ package com.liferay.portal.verify.extender.internal.osgi.commands;
 
 import com.liferay.counter.kernel.service.CounterLocalService;
 import com.liferay.gogo.shell.logging.TeeLoggingUtil;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.EagerServiceTrackerCustomizer;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -42,7 +43,6 @@ import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.InvalidSyntaxException;
 import org.osgi.framework.ServiceReference;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -182,90 +182,96 @@ public class VerifyProcessTrackerOSGiCommands {
 
 		_bundleContext = bundleContext;
 
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, VerifyProcess.class, null,
-			new ServiceReferenceMapper<String, VerifyProcess>() {
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openSingleValueMap(
+				bundleContext, VerifyProcess.class, null,
+				new ServiceReferenceMapper<String, VerifyProcess>() {
 
-				@Override
-				public void map(
-					ServiceReference<VerifyProcess> serviceReference,
-					Emitter<String> emitter) {
+					@Override
+					public void map(
+						ServiceReference<VerifyProcess> serviceReference,
+						Emitter<String> emitter) {
 
-					Bundle bundle = serviceReference.getBundle();
+						Bundle bundle = serviceReference.getBundle();
 
-					emitter.emit(bundle.getSymbolicName());
-				}
-
-			},
-			new EagerServiceTrackerCustomizer
-				<VerifyProcess, VerifyProcessHolder>() {
-
-				@Override
-				public VerifyProcessHolder addingService(
-					ServiceReference<VerifyProcess> serviceReference) {
-
-					VerifyProcessHolder verifyProcessHolder =
-						new VerifyProcessHolder(serviceReference);
-
-					Bundle bundle = serviceReference.getBundle();
-
-					Release release = _releaseLocalService.fetchRelease(
-						bundle.getSymbolicName());
-
-					boolean initialDeployment = _isInitialDeployment(
-						bundleContext, release);
-
-					if ((!initialDeployment && !release.isVerified()) ||
-						(GetterUtil.getBoolean(
-							serviceReference.getProperty(
-								"initial.deployment")) &&
-						 initialDeployment) ||
-						(StartupHelperUtil.isRunOnPortalUpgradeVerifiers() &&
-						 GetterUtil.getBoolean(
-							 serviceReference.getProperty(
-								 "run.on.portal.upgrade")))) {
-
-						_executeVerifyProcess(
-							verifyProcessHolder.getVerifyProcess(), release);
-					}
-					else if ((release == null) &&
-							 !_isServiceBundle(serviceReference.getBundle())) {
-
-						release = _releaseLocalService.createRelease(
-							_counterLocalService.increment());
-
-						release.setServletContextName(bundle.getSymbolicName());
-
-						release.setVerified(true);
-						release.setState(ReleaseConstants.STATE_GOOD);
-
-						release = _releaseLocalService.updateRelease(release);
-					}
-					else if ((release != null) && initialDeployment) {
-						release.setVerified(true);
-						release.setState(ReleaseConstants.STATE_GOOD);
-
-						_releaseLocalService.updateRelease(release);
+						emitter.emit(bundle.getSymbolicName());
 					}
 
-					return verifyProcessHolder;
-				}
+				},
+				new EagerServiceTrackerCustomizer
+					<VerifyProcess, VerifyProcessHolder>() {
 
-				@Override
-				public void modifiedService(
-					ServiceReference<VerifyProcess> serviceReference,
-					VerifyProcessHolder verifyProcessHolder) {
-				}
+					@Override
+					public VerifyProcessHolder addingService(
+						ServiceReference<VerifyProcess> serviceReference) {
 
-				@Override
-				public void removedService(
-					ServiceReference<VerifyProcess> serviceReference,
-					VerifyProcessHolder verifyProcessHolder) {
+						VerifyProcessHolder verifyProcessHolder =
+							new VerifyProcessHolder(serviceReference);
 
-					verifyProcessHolder.ungetVerifyProcess();
-				}
+						Bundle bundle = serviceReference.getBundle();
 
-			});
+						Release release = _releaseLocalService.fetchRelease(
+							bundle.getSymbolicName());
+
+						boolean initialDeployment = _isInitialDeployment(
+							bundleContext, release);
+
+						if ((!initialDeployment && !release.isVerified()) ||
+							(GetterUtil.getBoolean(
+								serviceReference.getProperty(
+									"initial.deployment")) &&
+							 initialDeployment) ||
+							(StartupHelperUtil.
+								isRunOnPortalUpgradeVerifiers() &&
+							 GetterUtil.getBoolean(
+								 serviceReference.getProperty(
+									 "run.on.portal.upgrade")))) {
+
+							_executeVerifyProcess(
+								verifyProcessHolder.getVerifyProcess(),
+								release);
+						}
+						else if ((release == null) &&
+								 !_isServiceBundle(
+									 serviceReference.getBundle())) {
+
+							release = _releaseLocalService.createRelease(
+								_counterLocalService.increment());
+
+							release.setServletContextName(
+								bundle.getSymbolicName());
+
+							release.setVerified(true);
+							release.setState(ReleaseConstants.STATE_GOOD);
+
+							release = _releaseLocalService.updateRelease(
+								release);
+						}
+						else if ((release != null) && initialDeployment) {
+							release.setVerified(true);
+							release.setState(ReleaseConstants.STATE_GOOD);
+
+							_releaseLocalService.updateRelease(release);
+						}
+
+						return verifyProcessHolder;
+					}
+
+					@Override
+					public void modifiedService(
+						ServiceReference<VerifyProcess> serviceReference,
+						VerifyProcessHolder verifyProcessHolder) {
+					}
+
+					@Override
+					public void removedService(
+						ServiceReference<VerifyProcess> serviceReference,
+						VerifyProcessHolder verifyProcessHolder) {
+
+						verifyProcessHolder.ungetVerifyProcess();
+					}
+
+				}));
 
 		Dictionary<String, Object> osgiCommandProperties =
 			new HashMapDictionary<>();
@@ -280,16 +286,15 @@ public class VerifyProcessTrackerOSGiCommands {
 			osgiCommandProperties.put(key, entry.getValue());
 		}
 
-		_serviceRegistration = bundleContext.registerService(
-			VerifyProcessTrackerOSGiCommands.class, this,
-			osgiCommandProperties);
+		_activationScope.add(
+			bundleContext.registerService(
+				VerifyProcessTrackerOSGiCommands.class, this,
+				osgiCommandProperties));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceRegistration.unregister();
-
-		_serviceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	private void _executeVerifyProcess(
@@ -417,6 +422,7 @@ public class VerifyProcessTrackerOSGiCommands {
 	private static final Log _log = LogFactoryUtil.getLog(
 		VerifyProcessTrackerOSGiCommands.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private BundleContext _bundleContext;
 
 	@Reference
@@ -428,7 +434,6 @@ public class VerifyProcessTrackerOSGiCommands {
 	@Reference
 	private ReleaseLocalService _releaseLocalService;
 
-	private ServiceRegistration<?> _serviceRegistration;
 	private ServiceTrackerMap<String, VerifyProcessHolder> _serviceTrackerMap;
 
 	private class VerifyProcessHolder {

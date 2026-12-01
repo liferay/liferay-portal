@@ -11,6 +11,7 @@ import com.liferay.dynamic.data.mapping.model.DDMTemplate;
 import com.liferay.dynamic.data.mapping.security.permission.DDMPermissionSupport;
 import com.liferay.dynamic.data.mapping.util.DDMStructurePermissionSupport;
 import com.liferay.dynamic.data.mapping.util.DDMTemplatePermissionSupport;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory.ServiceWrapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -210,28 +211,26 @@ public class DDMPermissionSupportImpl implements DDMPermissionSupport {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_ddmStructurePermissionSupportServiceTrackerMap =
+		_ddmStructurePermissionSupportServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
 				bundleContext, DDMStructurePermissionSupport.class,
 				"model.class.name",
 				ServiceTrackerCustomizerFactory.
 					<DDMStructurePermissionSupport>serviceWrapper(
-						bundleContext));
+						bundleContext)));
 
-		_ddmTemplatePermissionSupportServiceTrackerMap =
+		_ddmTemplatePermissionSupportServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
 				bundleContext, DDMTemplatePermissionSupport.class,
 				"model.class.name",
 				ServiceTrackerCustomizerFactory.
 					<DDMTemplatePermissionSupport>serviceWrapper(
-						bundleContext));
+						bundleContext)));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_ddmStructurePermissionSupportServiceTrackerMap.close();
-
-		_ddmTemplatePermissionSupportServiceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	protected String getResourceName(
@@ -364,6 +363,8 @@ public class DDMPermissionSupportImpl implements DDMPermissionSupport {
 		return ResourceActionsUtil.getCompositeModelName(
 			resourceClassName, DDMTemplate.class.getName());
 	}
+
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference
 	private ClassNameLocalService _classNameLocalService;

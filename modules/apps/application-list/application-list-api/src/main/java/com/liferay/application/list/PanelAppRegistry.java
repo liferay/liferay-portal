@@ -7,6 +7,7 @@ package com.liferay.application.list;
 
 import com.liferay.application.list.util.PanelCategoryRegistryUtil;
 import com.liferay.application.list.util.comparator.PanelEntryServiceReferenceComparator;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceMapper;
@@ -182,80 +183,83 @@ public class PanelAppRegistry {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext, PanelAppShowFilter.class);
+		_serviceTrackerList = _activationScope.add(
+			ServiceTrackerListFactory.open(
+				bundleContext, PanelAppShowFilter.class));
 
-		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext, PanelApp.class, "(panel.category.key=*)",
-			new PropertyServiceReferenceMapper<>("panel.category.key"),
-			new ServiceTrackerCustomizer<PanelApp, PanelApp>() {
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openMultiValueMap(
+				bundleContext, PanelApp.class, "(panel.category.key=*)",
+				new PropertyServiceReferenceMapper<>("panel.category.key"),
+				new ServiceTrackerCustomizer<PanelApp, PanelApp>() {
 
-				@Override
-				public PanelApp addingService(
-					ServiceReference<PanelApp> serviceReference) {
+					@Override
+					public PanelApp addingService(
+						ServiceReference<PanelApp> serviceReference) {
 
-					PanelApp panelApp = bundleContext.getService(
-						serviceReference);
+						PanelApp panelApp = bundleContext.getService(
+							serviceReference);
 
-					panelApp.setGroupProvider(_groupProvider);
+						panelApp.setGroupProvider(_groupProvider);
 
-					Portlet portlet = _portletLocalService.getPortletById(
-						panelApp.getPortletId());
+						Portlet portlet = _portletLocalService.getPortletById(
+							panelApp.getPortletId());
 
-					if (portlet == null) {
-						if (_log.isDebugEnabled()) {
-							_log.debug(
-								"Unable to get portlet " +
-									panelApp.getPortletId());
+						if (portlet == null) {
+							if (_log.isDebugEnabled()) {
+								_log.debug(
+									"Unable to get portlet " +
+										panelApp.getPortletId());
+							}
 						}
+						else if (Validator.isNull(
+									portlet.getControlPanelEntryCategory())) {
+
+							portlet.setControlPanelEntryCategory(
+								String.valueOf(
+									serviceReference.getProperty(
+										"panel.category.key")));
+						}
+
+						if (panelApp instanceof BasePanelApp) {
+							BasePanelApp basePanelApp = (BasePanelApp)panelApp;
+
+							basePanelApp.setPortletLocalService(
+								_portletLocalService);
+						}
+
+						return panelApp;
 					}
-					else if (Validator.isNull(
-								portlet.getControlPanelEntryCategory())) {
 
-						portlet.setControlPanelEntryCategory(
-							String.valueOf(
-								serviceReference.getProperty(
-									"panel.category.key")));
+					@Override
+					public void modifiedService(
+						ServiceReference<PanelApp> serviceReference,
+						PanelApp panelApp) {
 					}
 
-					if (panelApp instanceof BasePanelApp) {
-						BasePanelApp basePanelApp = (BasePanelApp)panelApp;
+					@Override
+					public void removedService(
+						ServiceReference<PanelApp> serviceReference,
+						PanelApp panelApp) {
 
-						basePanelApp.setPortletLocalService(
-							_portletLocalService);
+						bundleContext.ungetService(serviceReference);
 					}
 
-					return panelApp;
-				}
-
-				@Override
-				public void modifiedService(
-					ServiceReference<PanelApp> serviceReference,
-					PanelApp panelApp) {
-				}
-
-				@Override
-				public void removedService(
-					ServiceReference<PanelApp> serviceReference,
-					PanelApp panelApp) {
-
-					bundleContext.ungetService(serviceReference);
-				}
-
-			},
-			Collections.reverseOrder(
-				new PanelEntryServiceReferenceComparator<PanelApp>(
-					bundleContext, _log, "panel.app.order")));
+				},
+				Collections.reverseOrder(
+					new PanelEntryServiceReferenceComparator<PanelApp>(
+						bundleContext, _log, "panel.app.order"))));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceTrackerList.close();
-		_serviceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		PanelAppRegistry.class);
+
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference
 	private GroupProvider _groupProvider;

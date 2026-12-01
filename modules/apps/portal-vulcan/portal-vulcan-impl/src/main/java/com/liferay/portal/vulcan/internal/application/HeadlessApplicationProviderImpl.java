@@ -5,6 +5,7 @@
 
 package com.liferay.portal.vulcan.internal.application;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.ServiceReferenceServiceTuple;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerCustomizerFactory;
@@ -130,7 +131,7 @@ public class HeadlessApplicationProviderImpl
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_companyIdsServiceTrackerMap =
+		_companyIdsServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
 				bundleContext, null,
 				"(&(objectClass=jakarta.ws.rs.core.Application)(companyId=*))",
@@ -156,52 +157,52 @@ public class HeadlessApplicationProviderImpl
 						ServiceReference<?> trackedServiceReference) {
 					}
 
-				});
-		_jaxrsServiceRuntimeServiceTracker = ServiceTrackerFactory.open(
-			bundleContext, JaxrsServiceRuntime.class,
-			new ServiceTrackerCustomizer<>() {
+				}));
+		_jaxrsServiceRuntimeServiceTracker = _activationScope.add(
+			ServiceTrackerFactory.open(
+				bundleContext, JaxrsServiceRuntime.class,
+				new ServiceTrackerCustomizer<>() {
 
-				@Override
-				public JaxrsServiceRuntime addingService(
-					ServiceReference<JaxrsServiceRuntime> serviceReference) {
+					@Override
+					public JaxrsServiceRuntime addingService(
+						ServiceReference<JaxrsServiceRuntime>
+							serviceReference) {
 
-					_applicationDTOs = null;
+						_applicationDTOs = null;
 
-					return bundleContext.getService(serviceReference);
-				}
+						return bundleContext.getService(serviceReference);
+					}
 
-				@Override
-				public void modifiedService(
-					ServiceReference<JaxrsServiceRuntime> serviceReference,
-					JaxrsServiceRuntime jaxrsServiceRuntime) {
+					@Override
+					public void modifiedService(
+						ServiceReference<JaxrsServiceRuntime> serviceReference,
+						JaxrsServiceRuntime jaxrsServiceRuntime) {
 
-					_applicationDTOs = null;
-				}
+						_applicationDTOs = null;
+					}
 
-				@Override
-				public void removedService(
-					ServiceReference<JaxrsServiceRuntime> serviceReference,
-					JaxrsServiceRuntime jaxrsServiceRuntime) {
+					@Override
+					public void removedService(
+						ServiceReference<JaxrsServiceRuntime> serviceReference,
+						JaxrsServiceRuntime jaxrsServiceRuntime) {
 
-					_applicationDTOs = null;
+						_applicationDTOs = null;
 
-					bundleContext.ungetService(serviceReference);
-				}
+						bundleContext.ungetService(serviceReference);
+					}
 
-			});
-		_openAPIResourceServiceTrackerMap =
+				}));
+		_openAPIResourceServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				bundleContext, null, "(openapi.resource=true)",
 				new PropertyServiceReferenceMapper<>("openapi.resource.path"),
 				ServiceTrackerCustomizerFactory.serviceReferenceServiceTuple(
-					bundleContext));
+					bundleContext)));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_companyIdsServiceTrackerMap.close();
-		_jaxrsServiceRuntimeServiceTracker.close();
-		_openAPIResourceServiceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	private UriInfo _getUriInfo(String baseURL, String version) {
@@ -340,6 +341,7 @@ public class HeadlessApplicationProviderImpl
 	private static final Pattern _versionPattern = Pattern.compile(
 		"v[0-9]+\\.[0-9]+");
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private volatile List<ApplicationDTO> _applicationDTOs;
 	private ServiceTrackerMap<Long, ServiceReference<?>>
 		_companyIdsServiceTrackerMap;

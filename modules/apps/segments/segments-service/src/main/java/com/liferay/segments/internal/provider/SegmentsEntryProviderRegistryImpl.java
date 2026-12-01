@@ -5,6 +5,7 @@
 
 package com.liferay.segments.internal.provider;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceComparator;
@@ -153,20 +154,21 @@ public class SegmentsEntryProviderRegistryImpl
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext, SegmentsEntryProvider.class,
-			Collections.reverseOrder(
-				new PropertyServiceReferenceComparator<>(
-					"segments.entry.provider.order")));
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, SegmentsEntryProvider.class,
-			"segments.entry.provider.source");
+		_serviceTrackerList = _activationScope.add(
+			ServiceTrackerListFactory.open(
+				bundleContext, SegmentsEntryProvider.class,
+				Collections.reverseOrder(
+					new PropertyServiceReferenceComparator<>(
+						"segments.entry.provider.order"))));
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openSingleValueMap(
+				bundleContext, SegmentsEntryProvider.class,
+				"segments.entry.provider.source"));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceTrackerList.close();
-		_serviceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	private String _generateCacheKey(long classPK, Context context) {
@@ -220,6 +222,8 @@ public class SegmentsEntryProviderRegistryImpl
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		SegmentsEntryProviderRegistryImpl.class);
+
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference
 	private SegmentsEntryLocalService _segmentsEntryLocalService;

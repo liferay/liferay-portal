@@ -7,6 +7,7 @@ package com.liferay.launch.internal.entry.manager;
 
 import com.liferay.launch.entry.manager.LaunchEntryManager;
 import com.liferay.launch.entry.manager.LaunchEntryManagerRegistry;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.model.CompanyConstants;
@@ -57,25 +58,25 @@ public class LaunchEntryManagerRegistryImpl
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_classNameServiceTrackerMap =
+		_classNameServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
 				bundleContext, LaunchEntryManager.class,
-				"launch.entry.manager.class.name");
-		_companyIdServiceTrackerMap =
+				"launch.entry.manager.class.name"));
+		_companyIdServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				bundleContext, LaunchEntryManager.class,
 				"(launch.entry.manager.class.name=*)",
 				(serviceReference, emitter) -> emitter.emit(
 					GetterUtil.getLong(
-						serviceReference.getProperty("company.id"))));
+						serviceReference.getProperty("company.id")))));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_classNameServiceTrackerMap.close();
-		_companyIdServiceTrackerMap.close();
+		_activationScope.close();
 	}
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private ServiceTrackerMap<String, LaunchEntryManager>
 		_classNameServiceTrackerMap;
 	private ServiceTrackerMap<Long, List<LaunchEntryManager>>

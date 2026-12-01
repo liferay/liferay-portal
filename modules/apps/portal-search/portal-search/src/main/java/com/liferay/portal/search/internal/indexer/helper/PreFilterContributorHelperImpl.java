@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.internal.indexer.helper;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -88,30 +89,28 @@ public class PreFilterContributorHelperImpl
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_classNameServiceTrackerMap =
+		_classNameServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				bundleContext, ModelPreFilterContributor.class,
-				"indexer.class.name");
-		_mandatoryServiceTrackerMap =
+				"indexer.class.name"));
+		_mandatoryServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				bundleContext, ModelPreFilterContributor.class,
-				"indexer.clauses.mandatory");
+				"indexer.clauses.mandatory"));
 
-		_queryPreFilterContributorServiceTrackerList =
+		_queryPreFilterContributorServiceTrackerList = _activationScope.add(
 			ServiceTrackerListFactory.open(
 				bundleContext, QueryPreFilterContributor.class,
-				"(!(indexer.class.name=*))");
+				"(!(indexer.class.name=*))"));
 		_searchPermissionFilterContributorServiceTrackerList =
-			ServiceTrackerListFactory.open(
-				bundleContext, SearchPermissionFilterContributor.class);
+			_activationScope.add(
+				ServiceTrackerListFactory.open(
+					bundleContext, SearchPermissionFilterContributor.class));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_classNameServiceTrackerMap.close();
-		_mandatoryServiceTrackerMap.close();
-		_queryPreFilterContributorServiceTrackerList.close();
-		_searchPermissionFilterContributorServiceTrackerList.close();
+		_activationScope.close();
 	}
 
 	protected Collection<String> getStrings(
@@ -359,6 +358,7 @@ public class PreFilterContributorHelperImpl
 		modelPreFilterContributors1.retainAll(modelPreFilterContributors2);
 	}
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private ServiceTrackerMap<String, List<ModelPreFilterContributor>>
 		_classNameServiceTrackerMap;
 	private ServiceTrackerMap<String, List<ModelPreFilterContributor>>

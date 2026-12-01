@@ -10,6 +10,7 @@ import com.liferay.feature.flag.web.internal.model.DependencyAwareFeatureFlag;
 import com.liferay.feature.flag.web.internal.model.FeatureFlagImpl;
 import com.liferay.feature.flag.web.internal.model.LanguageAwareFeatureFlag;
 import com.liferay.feature.flag.web.internal.model.PreferenceAwareFeatureFlag;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.EagerServiceTrackerCustomizer;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
@@ -54,7 +55,6 @@ import java.util.function.Predicate;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -130,8 +130,9 @@ public class FeatureFlagsBagProviderImpl
 	protected void activate(BundleContext bundleContext) {
 		_featureFlagPreferencesManager = new FeatureFlagPreferencesManager(
 			_portalPreferencesLocalService);
-		_serviceRegistration = bundleContext.registerService(
-			IdentifiableOSGiService.class, this, null);
+		_activationScope.add(
+			bundleContext.registerService(
+				IdentifiableOSGiService.class, this, null));
 
 		_initSystemFeatureFlags(false);
 
@@ -146,32 +147,31 @@ public class FeatureFlagsBagProviderImpl
 			}
 		}
 
-		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext, FeatureFlagListener.class, null,
-			(serviceReference, emitter) -> {
-				List<String> keys = _getFeatureFlagKeys(serviceReference);
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openMultiValueMap(
+				bundleContext, FeatureFlagListener.class, null,
+				(serviceReference, emitter) -> {
+					List<String> keys = _getFeatureFlagKeys(serviceReference);
 
-				if (keys == null) {
-					_log.error(
-						"No feature flag keys specified for " +
-							serviceReference);
+					if (keys == null) {
+						_log.error(
+							"No feature flag keys specified for " +
+								serviceReference);
 
-					return;
-				}
+						return;
+					}
 
-				for (String key : keys) {
-					emitter.emit(key);
-				}
-			},
-			new FeatureFlagListenerEagerServiceTrackerCustomizer(
-				bundleContext));
+					for (String key : keys) {
+						emitter.emit(key);
+					}
+				},
+				new FeatureFlagListenerEagerServiceTrackerCustomizer(
+					bundleContext)));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceTrackerMap.close();
-
-		_serviceRegistration.unregister();
+		_activationScope.close();
 	}
 
 	private static void _setEnabled(
@@ -409,6 +409,8 @@ public class FeatureFlagsBagProviderImpl
 		FeatureFlagsBagProviderImpl.class, "_setEnabled", long.class,
 		String.class, boolean.class, String.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
+
 	@Reference
 	private ClusterExecutor _clusterExecutor;
 
@@ -432,7 +434,6 @@ public class FeatureFlagsBagProviderImpl
 	@Reference
 	private PortalPreferencesLocalService _portalPreferencesLocalService;
 
-	private ServiceRegistration<IdentifiableOSGiService> _serviceRegistration;
 	private ServiceTrackerMap<String, List<FeatureFlagListener>>
 		_serviceTrackerMap;
 	private final Set<String> _systemFeatureFlags = new HashSet<>();

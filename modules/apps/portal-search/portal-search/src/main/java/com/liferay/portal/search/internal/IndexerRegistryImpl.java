@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.internal;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.reflect.ReflectionUtil;
@@ -137,62 +138,62 @@ public class IndexerRegistryImpl implements IndexerRegistry {
 
 		modified(properties);
 
-		_indexerPostProcessorsServiceTrackerMap =
+		_indexerPostProcessorsServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				_bundleContext, IndexerPostProcessor.class,
-				"indexer.class.name");
+				"indexer.class.name"));
 
-		_indexerServiceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			_bundleContext, Indexer.class, null,
-			(serviceReference, emitter) -> {
-				Indexer<?> indexer = _bundleContext.getService(
-					serviceReference);
+		_indexerServiceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openSingleValueMap(
+				_bundleContext, Indexer.class, null,
+				(serviceReference, emitter) -> {
+					Indexer<?> indexer = _bundleContext.getService(
+						serviceReference);
 
-				emitter.emit(indexer.getClassName());
-
-				Class<?> clazz = indexer.getClass();
-
-				emitter.emit(clazz.getName());
-
-				_bundleContext.ungetService(serviceReference);
-			},
-			new ServiceTrackerCustomizer<Indexer, Indexer>() {
-
-				@Override
-				public Indexer addingService(
-					ServiceReference<Indexer> serviceReference) {
-
-					return _bundleContext.getService(serviceReference);
-				}
-
-				@Override
-				public void modifiedService(
-					ServiceReference<Indexer> serviceReference,
-					Indexer indexer) {
-				}
-
-				@Override
-				public void removedService(
-					ServiceReference<Indexer> serviceReference,
-					Indexer indexer) {
+					emitter.emit(indexer.getClassName());
 
 					Class<?> clazz = indexer.getClass();
 
-					_bufferedInvocationHandlers.remove(clazz.getName());
-					_proxiedIndexers.remove(clazz.getName());
+					emitter.emit(clazz.getName());
 
-					_bufferedInvocationHandlers.remove(indexer.getClassName());
-					_proxiedIndexers.remove(indexer.getClassName());
-				}
+					_bundleContext.ungetService(serviceReference);
+				},
+				new ServiceTrackerCustomizer<Indexer, Indexer>() {
 
-			});
+					@Override
+					public Indexer addingService(
+						ServiceReference<Indexer> serviceReference) {
+
+						return _bundleContext.getService(serviceReference);
+					}
+
+					@Override
+					public void modifiedService(
+						ServiceReference<Indexer> serviceReference,
+						Indexer indexer) {
+					}
+
+					@Override
+					public void removedService(
+						ServiceReference<Indexer> serviceReference,
+						Indexer indexer) {
+
+						Class<?> clazz = indexer.getClass();
+
+						_bufferedInvocationHandlers.remove(clazz.getName());
+						_proxiedIndexers.remove(clazz.getName());
+
+						_bufferedInvocationHandlers.remove(
+							indexer.getClassName());
+						_proxiedIndexers.remove(indexer.getClassName());
+					}
+
+				}));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_indexerServiceTrackerMap.close();
-
-		_indexerPostProcessorsServiceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	@Modified
@@ -251,6 +252,7 @@ public class IndexerRegistryImpl implements IndexerRegistry {
 	private static final Log _log = LogFactoryUtil.getLog(
 		IndexerRegistryImpl.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private final Map<String, BufferedIndexerInvocationHandler>
 		_bufferedInvocationHandlers = new ConcurrentHashMap<>();
 	private BundleContext _bundleContext;
