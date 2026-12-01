@@ -13,7 +13,6 @@ import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {pageEditorPagesTest} from '../../../fixtures/pageEditorPagesTest';
 import {liferayConfig} from '../../../liferay.config';
-import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import createUserWithPermissions from '../../../utils/createUserWithPermissions';
 import getRandomString from '../../../utils/getRandomString';
 import {performUserSwitch} from '../../../utils/performLogin';
@@ -33,22 +32,6 @@ export const test = mergeTests(
 );
 
 let layout: Layout;
-
-test.afterEach(async ({page, pageEditorPage, site}) => {
-	await pageEditorPage.goto(layout, site.friendlyUrlPath);
-
-	await clickAndExpectToBeVisible({
-		autoClick: true,
-		target: page
-			.locator('.dropdown-menu')
-			.getByRole('menuitem', {name: 'Delete'}),
-		trigger: page
-			.locator('.control-menu-nav-item')
-			.getByLabel('Options', {exact: true}),
-	});
-
-	await page.getByRole('button', {name: 'Delete'}).click();
-});
 
 test.beforeEach(async ({apiHelpers, page, pageEditorPage, site}) => {
 	layout = await apiHelpers.headlessDelivery.createSitePage({
