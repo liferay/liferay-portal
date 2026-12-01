@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.dynamic.data.mapping.internal.form.field.type.search.location.test;
+package com.liferay.dynamic.data.mapping.form.field.type.internal.search.location.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.dynamic.data.mapping.constants.DDMActionKeys;
@@ -116,7 +116,7 @@ public class SearchLocationDDMFormFieldTemplateContextContributorTest {
 			DDMFormInstanceTestUtil.createSettingsDDMFormValues();
 
 		for (DDMFormFieldValue ddmFormFieldValue :
-				settingsDDMFormValues.getDDMFormFieldValues()) {
+			settingsDDMFormValues.getDDMFormFieldValues()) {
 
 			if (!Objects.equals(ddmFormFieldValue.getName(), "published")) {
 				continue;
@@ -144,7 +144,7 @@ public class SearchLocationDDMFormFieldTemplateContextContributorTest {
 	}
 
 	private String _getGooglePlacesAPIKey(
-			long ddmFormInstanceId, PermissionChecker permissionChecker)
+		long ddmFormInstanceId, PermissionChecker permissionChecker)
 		throws Exception {
 
 		DDMFormFieldRenderingContext ddmFormFieldRenderingContext =
