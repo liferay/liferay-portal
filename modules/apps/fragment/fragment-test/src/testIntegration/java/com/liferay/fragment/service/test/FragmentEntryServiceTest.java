@@ -44,6 +44,7 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
@@ -55,10 +56,8 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -648,6 +647,76 @@ public class FragmentEntryServiceTest {
 			fragmentEntry);
 	}
 
+	private List<Object> _addFragmentCompositionsAndFragmentEntries(
+			FragmentCollection fragmentCollection, String keyword)
+		throws Exception {
+
+		FragmentCompositionTestUtil.addFragmentComposition(
+			fragmentCollection.getFragmentCollectionId(),
+			RandomTestUtil.randomString());
+
+		FragmentComposition fragmentComposition1 =
+			FragmentCompositionTestUtil.addFragmentComposition(
+				fragmentCollection.getFragmentCollectionId(),
+				RandomTestUtil.randomString() + keyword);
+
+		FragmentCompositionTestUtil.addFragmentComposition(
+			fragmentCollection.getFragmentCollectionId(),
+			RandomTestUtil.randomString());
+
+		FragmentComposition fragmentComposition2 =
+			FragmentCompositionTestUtil.addFragmentComposition(
+				fragmentCollection.getFragmentCollectionId(),
+				RandomTestUtil.randomString() + keyword +
+					RandomTestUtil.randomString());
+
+		FragmentCompositionTestUtil.addFragmentComposition(
+			fragmentCollection.getFragmentCollectionId(),
+			RandomTestUtil.randomString());
+
+		FragmentComposition fragmentComposition3 =
+			FragmentCompositionTestUtil.addFragmentComposition(
+				fragmentCollection.getFragmentCollectionId(),
+				keyword + RandomTestUtil.randomString());
+
+		FragmentCompositionTestUtil.addFragmentComposition(
+			fragmentCollection.getFragmentCollectionId(),
+			RandomTestUtil.randomString());
+
+		FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(),
+			RandomTestUtil.randomString());
+
+		FragmentEntry fragmentEntry1 = FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(),
+			RandomTestUtil.randomString() + keyword);
+
+		FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(),
+			RandomTestUtil.randomString());
+
+		FragmentEntry fragmentEntry2 = FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(),
+			RandomTestUtil.randomString() + keyword +
+				RandomTestUtil.randomString());
+
+		FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(),
+			RandomTestUtil.randomString());
+
+		FragmentEntry fragmentEntry3 = FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(),
+			keyword + RandomTestUtil.randomString());
+
+		FragmentEntryTestUtil.addFragmentEntry(
+			fragmentCollection.getFragmentCollectionId(),
+			RandomTestUtil.randomString());
+
+		return ListUtil.fromArray(
+			fragmentComposition1, fragmentComposition2, fragmentComposition3,
+			fragmentEntry1, fragmentEntry2, fragmentEntry3);
+	}
+
 	private void _assertCopiedFragmentEntry(
 		FragmentEntry fragmentEntry, FragmentEntry copyFragmentEntry) {
 
@@ -663,6 +732,19 @@ public class FragmentEntryServiceTest {
 			fragmentEntry.getStatus(), copyFragmentEntry.getStatus());
 		Assert.assertEquals(
 			fragmentEntry.getType(), copyFragmentEntry.getType());
+	}
+
+	private void _assertFragmentCompositionsAndFragmentEntries(
+		List<Object> expectedFragmentCompositionsAndFragmentEntries,
+		List<Object> fragmentCompositionsAndFragmentEntries) {
+
+		Assert.assertEquals(
+			fragmentCompositionsAndFragmentEntries.toString(),
+			expectedFragmentCompositionsAndFragmentEntries.size(),
+			fragmentCompositionsAndFragmentEntries.size());
+		Assert.assertTrue(
+			fragmentCompositionsAndFragmentEntries.containsAll(
+				expectedFragmentCompositionsAndFragmentEntries));
 	}
 
 	private String _read(String fileName) throws Exception {
@@ -1011,60 +1093,16 @@ public class FragmentEntryServiceTest {
 			fragmentCollection.getFragmentCollectionId(),
 			keyword + RandomTestUtil.randomString());
 
-		List<Object> fragmentCompositionsAndFragmentEntries =
+		_assertFragmentCompositionsAndFragmentEntries(
+			ListUtil.fromArray(
+				fragmentComposition1, fragmentComposition2,
+				fragmentComposition3, fragmentEntry1, fragmentEntry2,
+				fragmentEntry3),
 			_fragmentEntryService.getFragmentCompositionsAndFragmentEntries(
 				fragmentCollection.getGroupId(),
 				fragmentCollection.getFragmentCollectionId(),
 				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
-				QueryUtil.ALL_POS, null);
-
-		Assert.assertEquals(
-			fragmentCompositionsAndFragmentEntries.toString(), 6,
-			fragmentCompositionsAndFragmentEntries.size());
-
-		List<FragmentComposition> fragmentCompositions = new ArrayList<>();
-		List<FragmentEntry> fragmentEntries = new ArrayList<>();
-
-		for (Object object : fragmentCompositionsAndFragmentEntries) {
-			if (object instanceof FragmentComposition) {
-				FragmentComposition fragmentComposition =
-					(FragmentComposition)object;
-
-				Assert.assertTrue(
-					Objects.equals(
-						fragmentComposition.getFragmentCompositionId(),
-						fragmentComposition1.getFragmentCompositionId()) ||
-					Objects.equals(
-						fragmentComposition.getFragmentCompositionId(),
-						fragmentComposition2.getFragmentCompositionId()) ||
-					Objects.equals(
-						fragmentComposition.getFragmentCompositionId(),
-						fragmentComposition3.getFragmentCompositionId()));
-
-				fragmentCompositions.add(fragmentComposition);
-			}
-			else {
-				FragmentEntry fragmentEntry = (FragmentEntry)object;
-
-				Assert.assertTrue(
-					Objects.equals(
-						fragmentEntry.getFragmentEntryId(),
-						fragmentEntry1.getFragmentEntryId()) ||
-					Objects.equals(
-						fragmentEntry.getFragmentEntryId(),
-						fragmentEntry2.getFragmentEntryId()) ||
-					Objects.equals(
-						fragmentEntry.getFragmentEntryId(),
-						fragmentEntry3.getFragmentEntryId()));
-
-				fragmentEntries.add(fragmentEntry);
-			}
-		}
-
-		Assert.assertEquals(
-			fragmentCompositions.toString(), 3, fragmentCompositions.size());
-		Assert.assertEquals(
-			fragmentEntries.toString(), 3, fragmentEntries.size());
+				QueryUtil.ALL_POS, null));
 	}
 
 	private void _testGetFragmentCompositionsAndFragmentEntriesCaseInsensitive()
@@ -1075,66 +1113,9 @@ public class FragmentEntryServiceTest {
 
 		String keyword = RandomTestUtil.randomString();
 
-		FragmentCompositionTestUtil.addFragmentComposition(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
-
-		FragmentComposition fragmentComposition1 =
-			FragmentCompositionTestUtil.addFragmentComposition(
-				fragmentCollection.getFragmentCollectionId(),
-				RandomTestUtil.randomString() + keyword);
-
-		FragmentCompositionTestUtil.addFragmentComposition(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
-
-		FragmentComposition fragmentComposition2 =
-			FragmentCompositionTestUtil.addFragmentComposition(
-				fragmentCollection.getFragmentCollectionId(),
-				RandomTestUtil.randomString() + keyword +
-					RandomTestUtil.randomString());
-
-		FragmentCompositionTestUtil.addFragmentComposition(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
-
-		FragmentComposition fragmentComposition3 =
-			FragmentCompositionTestUtil.addFragmentComposition(
-				fragmentCollection.getFragmentCollectionId(),
-				keyword + RandomTestUtil.randomString());
-
-		FragmentCompositionTestUtil.addFragmentComposition(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
-
-		FragmentEntryTestUtil.addFragmentEntry(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
-
-		FragmentEntry fragmentEntry1 = FragmentEntryTestUtil.addFragmentEntry(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString() + keyword);
-
-		FragmentEntryTestUtil.addFragmentEntry(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
-
-		FragmentEntry fragmentEntry2 = FragmentEntryTestUtil.addFragmentEntry(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString() + keyword +
-				RandomTestUtil.randomString());
-
-		FragmentEntryTestUtil.addFragmentEntry(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
-
-		FragmentEntry fragmentEntry3 = FragmentEntryTestUtil.addFragmentEntry(
-			fragmentCollection.getFragmentCollectionId(),
-			keyword + RandomTestUtil.randomString());
-
-		FragmentEntryTestUtil.addFragmentEntry(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
+		List<Object> expectedFragmentCompositionsAndFragmentEntries =
+			_addFragmentCompositionsAndFragmentEntries(
+				fragmentCollection, keyword);
 
 		List<Object> fragmentCompositionsAndFragmentEntries =
 			_fragmentEntryService.getFragmentCompositionsAndFragmentEntries(
@@ -1143,53 +1124,9 @@ public class FragmentEntryServiceTest {
 				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, null);
 
-		Assert.assertEquals(
-			fragmentCompositionsAndFragmentEntries.toString(), 6,
-			fragmentCompositionsAndFragmentEntries.size());
-
-		List<FragmentComposition> fragmentCompositions = new ArrayList<>();
-		List<FragmentEntry> fragmentEntries = new ArrayList<>();
-
-		for (Object object : fragmentCompositionsAndFragmentEntries) {
-			if (object instanceof FragmentComposition) {
-				FragmentComposition fragmentComposition =
-					(FragmentComposition)object;
-
-				Assert.assertTrue(
-					Objects.equals(
-						fragmentComposition.getFragmentCompositionId(),
-						fragmentComposition1.getFragmentCompositionId()) ||
-					Objects.equals(
-						fragmentComposition.getFragmentCompositionId(),
-						fragmentComposition2.getFragmentCompositionId()) ||
-					Objects.equals(
-						fragmentComposition.getFragmentCompositionId(),
-						fragmentComposition3.getFragmentCompositionId()));
-
-				fragmentCompositions.add(fragmentComposition);
-			}
-			else {
-				FragmentEntry fragmentEntry = (FragmentEntry)object;
-
-				Assert.assertTrue(
-					Objects.equals(
-						fragmentEntry.getFragmentEntryId(),
-						fragmentEntry1.getFragmentEntryId()) ||
-					Objects.equals(
-						fragmentEntry.getFragmentEntryId(),
-						fragmentEntry2.getFragmentEntryId()) ||
-					Objects.equals(
-						fragmentEntry.getFragmentEntryId(),
-						fragmentEntry3.getFragmentEntryId()));
-
-				fragmentEntries.add(fragmentEntry);
-			}
-		}
-
-		Assert.assertEquals(
-			fragmentCompositions.toString(), 3, fragmentCompositions.size());
-		Assert.assertEquals(
-			fragmentEntries.toString(), 3, fragmentEntries.size());
+		_assertFragmentCompositionsAndFragmentEntries(
+			expectedFragmentCompositionsAndFragmentEntries,
+			fragmentCompositionsAndFragmentEntries);
 
 		List<Object> lowerCaseFragmentCompositionsAndFragmentEntries =
 			_fragmentEntryService.getFragmentCompositionsAndFragmentEntries(
@@ -1489,66 +1426,9 @@ public class FragmentEntryServiceTest {
 
 		String keyword = "text with blanks";
 
-		FragmentCompositionTestUtil.addFragmentComposition(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
-
-		FragmentComposition fragmentComposition1 =
-			FragmentCompositionTestUtil.addFragmentComposition(
-				fragmentCollection.getFragmentCollectionId(),
-				RandomTestUtil.randomString() + keyword);
-
-		FragmentCompositionTestUtil.addFragmentComposition(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
-
-		FragmentComposition fragmentComposition2 =
-			FragmentCompositionTestUtil.addFragmentComposition(
-				fragmentCollection.getFragmentCollectionId(),
-				RandomTestUtil.randomString() + keyword +
-					RandomTestUtil.randomString());
-
-		FragmentCompositionTestUtil.addFragmentComposition(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
-
-		FragmentComposition fragmentComposition3 =
-			FragmentCompositionTestUtil.addFragmentComposition(
-				fragmentCollection.getFragmentCollectionId(),
-				keyword + RandomTestUtil.randomString());
-
-		FragmentCompositionTestUtil.addFragmentComposition(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
-
-		FragmentEntryTestUtil.addFragmentEntry(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
-
-		FragmentEntry fragmentEntry1 = FragmentEntryTestUtil.addFragmentEntry(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString() + keyword);
-
-		FragmentEntryTestUtil.addFragmentEntry(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
-
-		FragmentEntry fragmentEntry2 = FragmentEntryTestUtil.addFragmentEntry(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString() + keyword +
-				RandomTestUtil.randomString());
-
-		FragmentEntryTestUtil.addFragmentEntry(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
-
-		FragmentEntry fragmentEntry3 = FragmentEntryTestUtil.addFragmentEntry(
-			fragmentCollection.getFragmentCollectionId(),
-			keyword + RandomTestUtil.randomString());
-
-		FragmentEntryTestUtil.addFragmentEntry(
-			fragmentCollection.getFragmentCollectionId(),
-			RandomTestUtil.randomString());
+		List<Object> expectedFragmentCompositionsAndFragmentEntries =
+			_addFragmentCompositionsAndFragmentEntries(
+				fragmentCollection, keyword);
 
 		List<Object> fragmentCompositionsAndFragmentEntries =
 			_fragmentEntryService.getFragmentCompositionsAndFragmentEntries(
@@ -1557,53 +1437,9 @@ public class FragmentEntryServiceTest {
 				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, null);
 
-		Assert.assertEquals(
-			fragmentCompositionsAndFragmentEntries.toString(), 6,
-			fragmentCompositionsAndFragmentEntries.size());
-
-		List<FragmentComposition> fragmentCompositions = new ArrayList<>();
-		List<FragmentEntry> fragmentEntries = new ArrayList<>();
-
-		for (Object object : fragmentCompositionsAndFragmentEntries) {
-			if (object instanceof FragmentComposition) {
-				FragmentComposition fragmentComposition =
-					(FragmentComposition)object;
-
-				Assert.assertTrue(
-					Objects.equals(
-						fragmentComposition.getFragmentCompositionId(),
-						fragmentComposition1.getFragmentCompositionId()) ||
-					Objects.equals(
-						fragmentComposition.getFragmentCompositionId(),
-						fragmentComposition2.getFragmentCompositionId()) ||
-					Objects.equals(
-						fragmentComposition.getFragmentCompositionId(),
-						fragmentComposition3.getFragmentCompositionId()));
-
-				fragmentCompositions.add(fragmentComposition);
-			}
-			else {
-				FragmentEntry fragmentEntry = (FragmentEntry)object;
-
-				Assert.assertTrue(
-					Objects.equals(
-						fragmentEntry.getFragmentEntryId(),
-						fragmentEntry1.getFragmentEntryId()) ||
-					Objects.equals(
-						fragmentEntry.getFragmentEntryId(),
-						fragmentEntry2.getFragmentEntryId()) ||
-					Objects.equals(
-						fragmentEntry.getFragmentEntryId(),
-						fragmentEntry3.getFragmentEntryId()));
-
-				fragmentEntries.add(fragmentEntry);
-			}
-		}
-
-		Assert.assertEquals(
-			fragmentCompositions.toString(), 3, fragmentCompositions.size());
-		Assert.assertEquals(
-			fragmentEntries.toString(), 3, fragmentEntries.size());
+		_assertFragmentCompositionsAndFragmentEntries(
+			expectedFragmentCompositionsAndFragmentEntries,
+			fragmentCompositionsAndFragmentEntries);
 
 		List<Object> lowerCaseFragmentCompositionsAndFragmentEntries =
 			_fragmentEntryService.getFragmentCompositionsAndFragmentEntries(
