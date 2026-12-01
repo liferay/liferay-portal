@@ -47,9 +47,9 @@ AssetListEntry assetListEntry = assetListDisplayContext.getAssetListEntry();
 					<clay:content-col
 						cssClass="inline-item-after"
 					>
-						<liferay-frontend:feature-indicator
-							interactive="<%= true %>"
-							type="deprecated"
+						<react:component
+							module="{SegmentsEntryDeprecationFeatureIndicator} from asset-list-web"
+							props="<%= editAssetListDisplayContext.getSegmentsEntryDeprecationFeatureIndicatorProps() %>"
 						/>
 					</clay:content-col>
 				</c:if>

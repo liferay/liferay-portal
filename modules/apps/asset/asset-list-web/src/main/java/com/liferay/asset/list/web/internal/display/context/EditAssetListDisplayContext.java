@@ -44,6 +44,7 @@ import com.liferay.item.selector.ItemSelector;
 import com.liferay.item.selector.ItemSelectorCriterion;
 import com.liferay.item.selector.criteria.GroupItemSelectorReturnType;
 import com.liferay.item.selector.criteria.group.criterion.GroupItemSelectorCriterion;
+import com.liferay.learn.LearnMessageUtil;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
@@ -881,6 +882,31 @@ public class EditAssetListDisplayContext {
 		}
 
 		return StringPool.BLANK;
+	}
+
+	public Map<String, Object>
+		getSegmentsEntryDeprecationFeatureIndicatorProps() {
+
+		return HashMapBuilder.<String, Object>put(
+			"audiencesURL",
+			() -> {
+				if (!FeatureFlagManagerUtil.isEnabled(
+						_themeDisplay.getCompanyId(), "LPD-109242")) {
+
+					return null;
+				}
+
+				return PortletURLBuilder.create(
+					PortalUtil.getControlPanelPortletURL(
+						_httpServletRequest, AudiencesPortletKeys.AUDIENCES,
+						PortletRequest.RENDER_PHASE)
+				).buildString();
+			}
+		).put(
+			"learnResourceContext",
+			LearnMessageUtil.getReactDataJSONObject(
+				"frontend-js-components-web")
+		).build();
 	}
 
 	public long getSegmentsEntryId() {

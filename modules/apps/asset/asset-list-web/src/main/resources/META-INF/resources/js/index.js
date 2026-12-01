@@ -17,5 +17,6 @@ export {default as TopLinkEventHandler} from './TopLinkEventHandler';
 export {default as AudienceVariationsNav} from './components/AudienceVariationsNav/index';
 export {default as CollectionFilterBuilder} from './components/CollectionFilterBuilder/index';
 export {default as CollectionOrdering} from './components/CollectionOrdering/index';
+export {default as SegmentsEntryDeprecationFeatureIndicator} from './components/SegmentsEntryDeprecationFeatureIndicator/index';
 export {default as VariationsNav} from './components/VariationsNav/index';
 export {default as openDeleteAssetEntryListModal} from './openDeleteAssetEntryListModal';
