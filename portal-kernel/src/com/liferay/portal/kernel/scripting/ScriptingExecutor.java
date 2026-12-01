@@ -5,8 +5,6 @@
 
 package com.liferay.portal.kernel.scripting;
 
-import java.io.File;
-
 import java.util.Map;
 import java.util.Set;
 
@@ -15,11 +13,6 @@ import java.util.Set;
  * @author Brian Wing Shun Chan
  */
 public interface ScriptingExecutor {
-
-	public Map<String, Object> eval(
-			Set<String> allowedClasses, Map<String, Object> inputObjects,
-			Set<String> outputNames, File scriptFile)
-		throws ScriptingException;
 
 	public Map<String, Object> eval(
 			Set<String> allowedClasses, Map<String, Object> inputObjects,

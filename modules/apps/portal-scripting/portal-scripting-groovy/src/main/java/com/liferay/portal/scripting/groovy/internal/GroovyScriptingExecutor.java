@@ -8,15 +8,11 @@ package com.liferay.portal.scripting.groovy.internal;
 import com.liferay.portal.kernel.scripting.ScriptingException;
 import com.liferay.portal.kernel.scripting.ScriptingExecutor;
 import com.liferay.portal.kernel.util.AggregateClassLoader;
-import com.liferay.portal.kernel.util.FileUtil;
 
 import groovy.lang.Binding;
 import groovy.lang.GroovyRuntimeException;
 import groovy.lang.GroovyShell;
 import groovy.lang.Script;
-
-import java.io.File;
-import java.io.IOException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -35,22 +31,6 @@ import org.osgi.service.component.annotations.Component;
 public class GroovyScriptingExecutor implements ScriptingExecutor {
 
 	public static final String LANGUAGE = "groovy";
-
-	@Override
-	public Map<String, Object> eval(
-			Set<String> allowedClasses, Map<String, Object> inputObjects,
-			Set<String> outputNames, File scriptFile)
-		throws ScriptingException {
-
-		try {
-			String script = FileUtil.read(scriptFile);
-
-			return eval(allowedClasses, inputObjects, outputNames, script);
-		}
-		catch (IOException ioException) {
-			throw new ScriptingException(ioException);
-		}
-	}
 
 	@Override
 	public Map<String, Object> eval(
