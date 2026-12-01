@@ -1,21 +1,29 @@
 import CriteriaGroup from '../CriteriaGroup';
 import React from 'react';
-import {cleanup, render, screen} from '@testing-library/react';
+import {cleanup, render, screen, within} from '@testing-library/react';
 import {Conjunctions} from '../../utils/constants';
 import {DndProvider} from 'react-dnd';
 import {HTML5Backend} from 'react-dnd-html5-backend';
 import {selectPickerOption} from 'test/helpers';
 
-jest.mock('../Conjunction', () => () => <div />);
-jest.mock(
-	'../CriteriaRow',
-	() => props =>
-		props.stepNumber !== undefined ? (
+jest.mock('../Conjunction', () => ({
+	__esModule: true,
+	default: () => <div />,
+	getConjunctionLabel: jest.requireActual('../Conjunction')
+		.getConjunctionLabel
+}));
+jest.mock('../CriteriaRow', () => props => (
+	<div
+		data-preceding={props.precedingConjunction}
+		role={props.sequential ? undefined : 'listitem'}
+	>
+		{props.stepNumber !== undefined && (
 			<span className='criteria-step-number'>{props.stepNumber}</span>
-		) : (
-			<div />
-		)
-);
+		)}
+
+		{props.children}
+	</div>
+));
 jest.mock('../DropZone', () => props => (
 	<div data-disabled={String(!!props.disabled)} data-testid='drop-zone' />
 ));
@@ -52,6 +60,33 @@ const renderGroup = ({conjunction, count, root, sequential}) =>
 				onMove={() => {}}
 				root={root}
 				sequential={sequential}
+			/>
+		</DndProvider>
+	);
+
+const renderNestedGroups = () =>
+	render(
+		<DndProvider backend={HTML5Backend}>
+			<CriteriaGroup
+				criteria={{
+					conjunctionName: Conjunctions.And,
+					criteriaGroupId: 'root',
+					items: [
+						{rowId: 'r0', valid: true},
+						{
+							conjunctionName: Conjunctions.Or,
+							criteriaGroupId: 'nested',
+							items: [
+								{rowId: 'n0', valid: true},
+								{rowId: 'n1', valid: true}
+							]
+						}
+					]
+				}}
+				criteriaGroupId='root'
+				onChange={() => {}}
+				onMove={() => {}}
+				root
 			/>
 		</DndProvider>
 	);
@@ -129,49 +164,85 @@ describe('CriteriaGroup', () => {
 			});
 
 			expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
-			expect(screen.queryByRole('group')).not.toBeInTheDocument();
+			expect(
+				screen.queryByRole('list', {name: /criteria are met/i})
+			).not.toBeInTheDocument();
 		}
 	);
 
-	it('should make each nested group announce its own operator', () => {
-		const rootCriteria = {
-			conjunctionName: Conjunctions.And,
-			criteriaGroupId: 'root',
-			items: [
-				{rowId: 'r0', valid: true},
-				{
-					conjunctionName: Conjunctions.Or,
-					criteriaGroupId: 'nested',
-					items: [
-						{rowId: 'n0', valid: true},
-						{rowId: 'n1', valid: true}
-					]
-				}
-			]
-		};
+	it('should expose each criterion as an item of a named list', () => {
+		renderGroup({
+			conjunction: Conjunctions.And,
+			count: 3,
+			root: true
+		});
 
-		render(
-			<DndProvider backend={HTML5Backend}>
-				<CriteriaGroup
-					criteria={rootCriteria}
-					criteriaGroupId='root'
-					onChange={() => {}}
-					onMove={() => {}}
-					root
-				/>
-			</DndProvider>
-		);
+		const list = screen.getByRole('list', {
+			name: /^all of these criteria are met\.$/i
+		});
+
+		expect(within(list).getAllByRole('listitem')).toHaveLength(3);
+	});
+
+	it('should hand the conjunction that precedes every item but the first', () => {
+		renderGroup({
+			conjunction: Conjunctions.Or,
+			count: 3,
+			root: true
+		});
 
 		expect(
-			screen.getByRole('group', {
+			screen
+				.getAllByRole('listitem')
+				.map(item => item.getAttribute('data-preceding'))
+		).toEqual([null, 'Or', 'Or']);
+	});
+
+	it('should name the list of a single criterion after the segment criteria', () => {
+		renderGroup({
+			conjunction: Conjunctions.And,
+			count: 1,
+			root: true
+		});
+
+		const list = screen.getByRole('list', {name: /^segment criteria$/i});
+
+		expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+	});
+
+	it('should keep a sequential group out of the list semantics', () => {
+		renderGroup({
+			conjunction: Conjunctions.And,
+			count: 3,
+			root: true,
+			sequential: true
+		});
+
+		expect(screen.queryByRole('list')).not.toBeInTheDocument();
+		expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+	});
+
+	it('should nest the criteria of a group inside its own list item', () => {
+		renderNestedGroups();
+
+		const nestedList = screen.getByRole('list', {
+			name: /^any of these criteria are met\.$/i
+		});
+
+		const getItems = list =>
+			Array.from(list.children).filter(
+				child => child.getAttribute('role') === 'listitem'
+			);
+
+		const rootItems = getItems(
+			screen.getByRole('list', {
 				name: /^all of these criteria are met\.$/i
 			})
-		).toBeInTheDocument();
-		expect(
-			screen.getByRole('group', {
-				name: /^any of these criteria are met\.$/i
-			})
-		).toBeInTheDocument();
+		);
+
+		expect(rootItems).toHaveLength(2);
+		expect(getItems(nestedList)).toHaveLength(2);
+		expect(nestedList.closest('[role="listitem"]')).toBe(rootItems[1]);
 	});
 
 	it('should change the conjunction of the group when another match is chosen', () => {
@@ -189,7 +260,7 @@ describe('CriteriaGroup', () => {
 			</DndProvider>
 		);
 
-		selectPickerOption(/^match logic$/i, /^any$/i);
+		selectPickerOption(/^(all|any) of these criteria are met\.$/i, /^any$/i);
 
 		expect(onChange).toHaveBeenCalledWith(
 			expect.objectContaining({conjunctionName: Conjunctions.Or})
