@@ -224,7 +224,10 @@ public class DBCopyTablesProcessTest {
 
 		DBType dbType = _sourceDB.getDBType();
 
-		if ((dbType == DBType.MARIADB) || (dbType == DBType.MYSQL)) {
+		if (dbType == DBType.DB2) {
+			_sourceDB.runSQL("alter table TestTable add xmlColumn XML");
+		}
+		else if ((dbType == DBType.MARIADB) || (dbType == DBType.MYSQL)) {
 			_sourceDB.runSQL(
 				"create fulltext index IX_TEST7 on TestTable (charColumn, " +
 					"longColumn)");
