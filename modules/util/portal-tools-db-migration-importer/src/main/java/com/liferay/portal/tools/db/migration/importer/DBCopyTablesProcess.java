@@ -1424,6 +1424,36 @@ public class DBCopyTablesProcess {
 					}
 				}
 			}
+			else if (databaseProductName.equals("MariaDB") ||
+					 databaseProductName.equals("MySQL")) {
+
+				try (PreparedStatement preparedStatement =
+						connection.prepareStatement(
+							StringBundler.concat(
+								"select column_name, data_type, table_name ",
+								"from information_schema.columns where ",
+								"table_schema = database() and ((data_type = ",
+								"'bit' and numeric_precision > 1) or ",
+								"column_type like 'tinyint(1)%')"));
+
+					ResultSet resultSet = preparedStatement.executeQuery()) {
+
+					while (resultSet.next()) {
+						int dataType = Types.TINYINT;
+
+						if (StringUtil.equals(
+								resultSet.getString("data_type"), "bit")) {
+
+							dataType = Types.VARBINARY;
+						}
+
+						_sourceColumnsType.put(
+							resultSet.getString("table_name") + "." +
+								resultSet.getString("column_name"),
+							dataType);
+					}
+				}
+			}
 			else if (databaseProductName.equals("Microsoft SQL Server")) {
 				sql = "select name from sys.tables where is_ms_shipped = 1";
 			}
