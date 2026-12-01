@@ -30,11 +30,8 @@ import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Providers;
 
 /**
- * Converts any {@code PrincipalException} to a {@code 404} error in case it is
- * a GET request, the failed check was {@code VIEW}, or the caller may not view
- * the entity the failed check names, so that an entity the caller may not view
- * is indistinguishable from a missing one. Converts any other
- * {@code PrincipalException} to a {@code 403} error.
+ * This class answers {@code 404} rather than {@code 403} to hide the existence
+ * of an entity that the caller may not view.
  *
  * @author Brian Wing Shun Chan
  * @review
