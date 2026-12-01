@@ -978,7 +978,9 @@ public abstract class BaseTopLevelBuild
 		if (!cachedBuildURLs.isEmpty()) {
 			for (String cachedBuildURL : cachedBuildURLs) {
 				Build downstreamBuild = _newCachedDownstreamBuild(
-					cachedBuildURL, properties.getProperty(cachedBuildURL));
+					cachedBuildURL,
+					JenkinsResultsParserUtil.getProperty(
+						properties, cachedBuildURL));
 
 				downstreamBuild.setBuildCached(true);
 
@@ -2625,20 +2627,26 @@ public abstract class BaseTopLevelBuild
 			String buildReportContent = CloudBucketUtil.readS3Object(
 				s3ObjectPath);
 
-			if (!JenkinsResultsParserUtil.isNullOrEmpty(buildReportContent)) {
-				String[] s3ObjectPathParts = s3ObjectPath.split("/");
+			if (JenkinsResultsParserUtil.isNullOrEmpty(buildReportContent)) {
+				return BuildFactory.newBuild(buildURL, null, this);
+			}
 
-				DownstreamBuildReport cachedDownstreamBuildReport =
-					BuildReportFactory.newDownstreamBuildReport(
-						s3ObjectPathParts[s3ObjectPathParts.length - 2],
-						new JSONObject(buildReportContent), null);
+			Matcher matcher = _buildReportsS3ObjectPathPattern.matcher(
+				s3ObjectPath);
 
-				if (cachedDownstreamBuildReport != null) {
-					cachedDownstreamBuildReport.setS3ObjectPath(s3ObjectPath);
+			if (!matcher.matches()) {
+				return BuildFactory.newBuild(buildURL, null, this);
+			}
 
-					return BuildFactory.newBuild(
-						cachedDownstreamBuildReport, this);
-				}
+			DownstreamBuildReport cachedDownstreamBuildReport =
+				BuildReportFactory.newDownstreamBuildReport(
+					matcher.group("batchName"),
+					new JSONObject(buildReportContent), null);
+
+			if (cachedDownstreamBuildReport != null) {
+				cachedDownstreamBuildReport.setS3ObjectPath(s3ObjectPath);
+
+				return BuildFactory.newBuild(cachedDownstreamBuildReport, this);
 			}
 		}
 		catch (IOException | JSONException exception) {
@@ -2690,6 +2698,8 @@ public abstract class BaseTopLevelBuild
 		"https://test-1-0.liferay.com/userContent/reports/ci-system-status" +
 			"/index.html";
 
+	private static final Pattern _buildReportsS3ObjectPathPattern =
+		Pattern.compile(".+/(?<batchName>[^/]+)/[^/]+");
 	private static final Pattern _downstreamBuildURLPattern = Pattern.compile(
 		"[\\'\\\"](?<jobVariant>[^\\'\\\"]+)[\\'\\\"] (completed|started) at " +
 			"(?<url>.+/job/(?<jobName>[^/]+)/.+)\\.");

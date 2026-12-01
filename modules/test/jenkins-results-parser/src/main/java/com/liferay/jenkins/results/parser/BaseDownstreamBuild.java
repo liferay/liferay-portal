@@ -904,16 +904,17 @@ public class BaseDownstreamBuild extends BaseBuild implements DownstreamBuild {
 		BuildDatabase buildDatabase = getBuildDatabase();
 
 		if (isBuildCached()) {
-			String s3ObjectPath = "";
+			String s3ObjectPath = null;
 
 			DownstreamBuildReport cachedDownstreamBuildReport =
 				getCachedDownstreamBuildReport();
 
-			if ((cachedDownstreamBuildReport != null) &&
-				!JenkinsResultsParserUtil.isNullOrEmpty(
-					cachedDownstreamBuildReport.getS3ObjectPath())) {
-
+			if (cachedDownstreamBuildReport != null) {
 				s3ObjectPath = cachedDownstreamBuildReport.getS3ObjectPath();
+			}
+
+			if (s3ObjectPath == null) {
+				s3ObjectPath = "";
 			}
 
 			buildDatabase.putProperty(
