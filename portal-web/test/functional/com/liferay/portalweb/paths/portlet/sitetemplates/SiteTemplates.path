@@ -61,11 +61,6 @@
 	<td>//tr[contains(.,'${key_siteTemplateName}')]/td[5]</td>
 	<td></td>
 </tr>
-<tr>
-	<td>SITE_TEMPLATE_TABLE_ACTIONS</td>
-	<td>//tr[contains(.,'${key_siteTemplateName}')]/td[6]//div/a</td>
-	<td></td>
-</tr>
 </tbody>
 </table>
 </body>

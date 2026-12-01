@@ -63,20 +63,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro addDuplicatePageTemplate(pageTemplateType = null, duplicatePageTemplate = null, siteTemplate = null, pageTemplateName = null, menuItem = null) {
-		PageTemplatesAdmin._addPageTemplate(
-			duplicatePageTemplate = ${duplicatePageTemplate},
-			menuItem = ${menuItem},
-			pageTemplateName = ${pageTemplateName},
-			pageTemplateType = ${pageTemplateType},
-			siteTemplate = ${siteTemplate});
-
-		AssertTextEquals(
-			locator1 = "Message#ERROR_MODAL_CONTENT",
-			value1 = "A page template entry with that name already exists.");
-	}
-
-	@summary = "Default summary"
 	macro addPageTemplate(pageTemplateType = null, siteTemplate = null, pageTemplateName = null, menuItem = null, masterLayoutName = null) {
 		PageTemplatesAdmin._addPageTemplate(
 			masterLayoutName = ${masterLayoutName},

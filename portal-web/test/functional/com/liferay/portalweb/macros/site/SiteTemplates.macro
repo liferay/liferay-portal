@@ -16,46 +16,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro addChildPageViaSiteTemplateCP(parentPageName = null, childPageName = null, siteTemplateName = null, masterLayoutName = null) {
-		SiteTemplatesNavigator.openPagesAdmin(siteTemplateName = ${siteTemplateName});
-
-		MouseOver(
-			key_itemName = ${parentPageName},
-			locator1 = "PagesAdmin#LIST_GROUP_ITEM");
-
-		Click(
-			key_pageName = ${parentPageName},
-			locator1 = "PagesAdmin#LIST_GROUP_ITEM_PLUS_ICON");
-
-		if (!(isSet(sitePageType))) {
-			var sitePageType = "Widget Page";
-		}
-
-		var rowEntry = ${sitePageType};
-
-		if (${rowEntry} == "Content Page") {
-			ContentPages._selectCard(masterLayoutName = ${masterLayoutName});
-		}
-		else {
-			LexiconCard.clickCard(card = ${rowEntry});
-		}
-
-		SelectFrame(locator1 = "IFrame#MODAL_BODY");
-
-		PortletEntry.inputName(name = ${childPageName});
-
-		ClickNoError(
-			key_text = "Add",
-			locator1 = "Button#ANY");
-
-		if (isSet(conflictPage)) {
-			AssertConfirm(value1 = "The friendly URL of the site template page you are trying to save conflicts with some of the own pages of the sites created from this site template. Are you sure you want to configure the site template page with this friendly URL?");
-		}
-
-		SelectFrame.selectFrameTop();
-	}
-
-	@summary = "Default summary"
 	macro addCP(siteTemplateActive = null, disableChanges = null, siteTemplateName = null) {
 		if (!(isSet(baseURL))) {
 			var baseURL = JSONCompany.getPortalURL();
@@ -143,132 +103,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro addSiteTemplateJavaScript(javaScript = null, pageName = null) {
-		ProductMenu.gotoPortlet(
-			category = "Site Builder",
-			portlet = "Pages");
-
-		if (isSet(pageName)) {
-			Click(
-				key_pageName = ${pageName},
-				locator1 = "Icon#COG_PAGE");
-		}
-		else {
-			Click(locator1 = "Icon#HEADER_VERTICAL_ELLIPSIS");
-
-			MenuItem.click(menuItem = "Configuration");
-		}
-
-		if (isSet(pageSet)) {
-			Navigator.gotoNavTab(navTab = "Design");
-
-			Navigator.gotoNavTab(navTab = "JavaScript");
-
-			AssertElementPresent(
-				key_fieldLabel = "JavaScript",
-				locator1 = "FormFields#LABEL");
-		}
-		else {
-			Navigator.gotoNavTab(navTab = "SEO");
-
-			Panel.expandPanel(panel = "JavaScript");
-		}
-
-		Type(
-			key_text = "javascript",
-			locator1 = "TextArea#ANY",
-			value1 = ${javaScript});
-
-		AssertClickNoError(
-			locator1 = "Button#SAVE",
-			value1 = "Save");
-	}
-
-	@summary = "Default summary"
-	macro deactivateCP(siteTemplateName = null) {
-		var key_siteTemplateName = ${siteTemplateName};
-
-		AssertTextEquals.assertPartialText(
-			locator1 = "SiteTemplates#SITE_TEMPLATE_TABLE_NAME",
-			value1 = ${siteTemplateName});
-
-		LexiconEntry.gotoEntryMenuItemNoError(
-			menuItem = "Deactivate",
-			rowEntry = ${siteTemplateName});
-
-		AssertConfirm(value1 = "Are you sure you want to deactivate this?");
-
-		Alert.viewSuccessMessage();
-	}
-
-	@summary = "Default summary"
-	macro deleteCP(associatedToSite = null, siteTemplateName = null) {
-		var key_siteTemplateName = ${siteTemplateName};
-
-		LexiconEntry.openEntryMenu(rowEntry = ${siteTemplateName});
-
-		MenuItem.clickNoError(menuItem = "Delete");
-
-		AssertConfirm(value1 = "Are you sure you want to delete this? It will be deleted immediately.");
-
-		if (${associatedToSite} == "true") {
-			AssertElementPresent(locator1 = "Message#ERROR_DISMISSIBLE");
-
-			AssertTextEquals.assertPartialText(
-				locator1 = "Message#ERROR_DELETE_USED_SITE_TEMPLATES",
-				value1 = "You cannot delete site templates that are used by a site.");
-
-			if (IsElementPresent(locator1 = "Button#CLOSE_MESSAGE")) {
-				Click(locator1 = "Button#CLOSE_MESSAGE");
-			}
-		}
-		else {
-			Alert.viewSuccessMessage();
-		}
-	}
-
-	@summary = "Default summary"
-	macro deletePage(pageName = null, siteTemplateName = null) {
-		var key_siteTemplateName = ${siteTemplateName};
-
-		AssertTextEquals.assertPartialText(
-			locator1 = "SiteTemplates#SITE_TEMPLATE_TABLE_NAME",
-			value1 = ${siteTemplateName});
-
-		LexiconEntry.openEntryMenu(rowEntry = ${siteTemplateName});
-
-		MenuItem.click(menuItem = "Manage");
-
-		ProductMenu.gotoPortlet(
-			category = "Site Builder",
-			portlet = "Pages");
-
-		if (isSet(hasChildren)) {
-			PagesAdmin.deletePage(
-				hasChildren = "true",
-				pageName = ${pageName});
-		}
-		else {
-			PagesAdmin.deletePage(pageName = ${pageName});
-		}
-	}
-
-	@summary = "Default summary"
-	macro deleteViaDeleteIconCP(siteTemplateName = null) {
-		Click(
-			key_siteTemplateName = ${siteTemplateName},
-			locator1 = "Checkbox#SITE_TEMPLATE");
-
-		ClickNoError(
-			key_text = "times-circle",
-			locator1 = "ManagementBar#ANY_ICON");
-
-		AssertConfirm(value1 = "Are you sure you want to delete this? It will be deleted immediately.");
-
-		Alert.viewSuccessMessage();
-	}
-
-	@summary = "Default summary"
 	macro editCP(siteTemplateDescription = null, siteTemplateName = null) {
 		SiteTemplates.gotoSettingsCP(siteTemplateName = ${siteTemplateName});
 
@@ -279,41 +113,6 @@ definition {
 				key_fieldLabel = "Description",
 				locator1 = "TextInput#GENERIC_TEXT_INPUT",
 				value1 = ${siteTemplateDescription});
-		}
-
-		Button.clickSave();
-	}
-
-	@summary = "Default summary"
-	macro editSitePageViaSiteTemplateCP(friendlyURLEdit = null, siteTemplateName = null, layoutName = null) {
-		SiteTemplatesNavigator.openToConfigurePage(
-			layoutName = ${layoutName},
-			siteTemplateName = ${siteTemplateName});
-
-		Type(
-			inputFieldId = "friendlyURL",
-			locator1 = "TextInput#TEXT_INPUT_ID",
-			value1 = ${friendlyURLEdit});
-
-		ClickNoError(
-			key_text = "Save",
-			locator1 = "Button#ANY");
-
-		if (isSet(conflictPage)) {
-			AssertConfirm(value1 = "The friendly URL of the site template page you are trying to save conflicts with some of the own pages of the sites created from this site template. Are you sure you want to configure the site template page with this friendly URL?");
-		}
-
-		SelectFrame.selectFrameTop();
-	}
-
-	@summary = "Default summary"
-	macro editTemplateStatusCP(siteTemplateActiveEdit = null, siteTemplateName = null) {
-		SiteTemplates.gotoSettingsCP(siteTemplateName = ${siteTemplateName});
-
-		if (isSet(siteTemplateActiveEdit)) {
-			if (${siteTemplateActiveEdit} == "No") {
-				Uncheck.uncheckHiddenToggleSwitch(locator1 = "ToggleSwitch#ACTIVE");
-			}
 		}
 
 		Button.clickSave();
@@ -376,79 +175,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro gotoViewPages(siteName = null, siteTemplateName = null) {
-		var key_siteTemplateName = ${siteTemplateName};
-
-		AssertClick.assertPartialTextClickAt(
-			locator1 = "SiteTemplates#SITE_TEMPLATE_TABLE_NAME",
-			value1 = ${siteTemplateName});
-
-		SelectWindow(value1 = "Home - ${siteTemplateName} - ${siteName}");
-	}
-
-	@summary = "Default summary"
-	macro grantUserAccessToSite(userEmailAddress = null) {
-		if (isSet(site)) {
-			JSONRole.addSiteRole(
-				roleKey = "Access Site",
-				roleTitle = "Access Site");
-		}
-		else {
-			JSONRole.addRegularRole(roleKey = "Access Site");
-		}
-
-		Permissions.definePermissionViaJSONAPI(
-			resourceAction = "ACCESS_IN_CONTROL_PANEL",
-			resourceName = "com_liferay_site_admin_web_portlet_SiteAdminPortlet",
-			roleTitle = "Access Site");
-
-		Permissions.definePermissionViaJSONAPI(
-			resourceAction = "MANAGE_LAYOUTS",
-			resourceName = "com.liferay.portal.kernel.model.Group",
-			roleTitle = "Access Site");
-
-		if (isSet(site)) {
-			JSONUser.addUserToSite(
-				groupName = "Site Name",
-				userEmailAddress = ${userEmailAddress});
-
-			JSONRole.assignSiteRoleToUser(
-				groupName = "Site Name",
-				roleTitle = "Access Site",
-				userEmailAddress = ${userEmailAddress});
-		}
-		else {
-			JSONRole.assignRoleToUser(
-				roleTitle = "Access Site",
-				userEmailAddress = ${userEmailAddress});
-		}
-	}
-
-	@summary = "Default summary"
-	macro grantUserAccessToSiteTemplates(userEmailAddress = null) {
-		JSONRole.addRegularRole(roleKey = "Access Site Templates");
-
-		Permissions.definePermissionViaJSONAPI(
-			resourceAction = "ACCESS_IN_CONTROL_PANEL",
-			resourceName = "com_liferay_layout_set_prototype_web_portlet_LayoutSetPrototypePortlet",
-			roleTitle = "Access Site Templates");
-
-		Permissions.definePermissionViaJSONAPI(
-			resourceAction = "UPDATE",
-			resourceName = "com.liferay.portal.kernel.model.LayoutSetPrototype",
-			roleTitle = "Access Site Templates");
-
-		Permissions.definePermissionViaJSONAPI(
-			resourceAction = "VIEW",
-			resourceName = "com.liferay.portal.kernel.model.LayoutSetPrototype",
-			roleTitle = "Access Site Templates");
-
-		JSONRole.assignRoleToUser(
-			roleTitle = "Access Site Templates",
-			userEmailAddress = ${userEmailAddress});
-	}
-
-	@summary = "Default summary"
 	macro openSiteTemplateInEditMode(siteTemplateName = null) {
 		var templateId = JSONSiteTemplate.getSiteTemplateIdByName(siteTemplateName = ${siteTemplateName});
 
@@ -457,26 +183,6 @@ definition {
 		}
 		else {
 			Navigator.openWithAppendToBaseURL(urlAppend = "group/${templateId}?p_l_mode=edit");
-		}
-	}
-
-	@summary = "Default summary"
-	macro tearDownCP() {
-		ApplicationsMenu.gotoPortlet(
-			category = "Sites",
-			panel = "Control Panel",
-			portlet = "Site Templates");
-
-		var key_siteTemplateName = "Site Template Name";
-
-		while (IsElementPresent(locator1 = "SiteTemplates#SITE_TEMPLATE_TABLE_ACTIONS")) {
-			LexiconEntry.openEntryMenu(rowEntry = ${key_siteTemplateName});
-
-			MenuItem.clickNoError(menuItem = "Delete");
-
-			AssertConfirm(value1 = "Are you sure you want to delete this? It will be deleted immediately.");
-
-			Alert.viewSuccessMessage();
 		}
 	}
 
@@ -493,71 +199,6 @@ definition {
 				locator1 = "SiteTemplates#SITE_TEMPLATE_TABLE_DESCRIPTION",
 				value1 = ${siteTemplateDescription});
 		}
-	}
-
-	@summary = "Default summary"
-	macro viewDataLocalizedCP(siteTemplateNameList = null) {
-		for (var siteTemplateNameTranslation : list ${siteTemplateNameList}) {
-			var key_siteTemplateName = ${siteTemplateNameTranslation};
-
-			AssertTextEquals.assertPartialText(
-				locator1 = "SiteTemplates#SITE_TEMPLATE_TABLE_NAME",
-				value1 = ${siteTemplateNameTranslation});
-		}
-	}
-
-	@summary = "Default summary"
-	macro viewNoExclamationMark(pageName = null) {
-		AssertElementNotPresent(
-			key_pageName = ${pageName},
-			locator1 = "Icon#EXCLAMATION_MARK");
-	}
-
-	@summary = "Default summary"
-	macro viewNoTemplatesDisplay(siteTemplateName = null) {
-		LexiconEntry.gotoAdd();
-
-		var key_siteTemplateName = ${siteTemplateName};
-
-		MenuItem.viewNotPresent(menuItem = ${siteTemplateName});
-	}
-
-	@summary = "Default summary"
-	macro ViewSiteTemplateJavaScript(javaScript = null, pageName = null) {
-		ProductMenu.gotoPortlet(
-			category = "Site Builder",
-			portlet = "Pages");
-
-		if (isSet(pageName)) {
-			Click(
-				key_pageName = ${pageName},
-				locator1 = "Icon#COG_PAGE");
-		}
-		else {
-			Click(locator1 = "Icon#HEADER_VERTICAL_ELLIPSIS");
-
-			MenuItem.click(menuItem = "Configuration");
-		}
-
-		if (isSet(pageSet)) {
-			Navigator.gotoNavTab(navTab = "Design");
-
-			Navigator.gotoNavTab(navTab = "JavaScript");
-
-			AssertElementPresent(
-				key_fieldLabel = "JavaScript",
-				locator1 = "FormFields#LABEL");
-		}
-		else {
-			Navigator.gotoNavTab(navTab = "SEO");
-
-			Panel.expandPanel(panel = "JavaScript");
-		}
-
-		AssertTextEquals(
-			key_text = "javascript",
-			locator1 = "TextArea#ANY",
-			value1 = ${javaScript});
 	}
 
 	@summary = "Default summary"

@@ -337,18 +337,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro gotoSiteTemplateCP(site = null, page = null) {
-		ProductMenu.gotoPortlet(
-			category = "Site Builder",
-			portlet = "Pages",
-			site = ${site});
-
-		PagesAdmin.gotoPageEllipsisMenuItem(
-			menuItem = "Permissions",
-			pageName = ${page});
-	}
-
-	@summary = "Default summary"
 	macro gotoUserGroupSitePermissionsCP(userGroupName = null) {
 		UserGroup.openUserGroupsAdmin();
 

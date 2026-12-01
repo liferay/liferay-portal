@@ -56,11 +56,6 @@
 	<td></td>
 </tr>
 <tr>
-	<td>INFO</td>
-	<td>//*[@data-qa-id='controlMenu']//*[@data-qa-id='info']</td>
-	<td></td>
-</tr>
-<tr>
 	<td>SIMULATION</td>
 	<td>//*[@data-qa-id='controlMenu']//*[@data-qa-id='simulation']</td>
 	<td></td>

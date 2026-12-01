@@ -227,15 +227,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro viewPageLockCheck() {
-		Click(locator1 = "ControlMenu#INFO");
-
-		AssertTextEquals.assertPartialText(
-			locator1 = "Message#CUSTOMIZED_PAGE_INFO",
-			value1 = "This page is linked to a site template which does not allow modifications to it.");
-	}
-
-	@summary = "Default summary"
 	macro viewRTLLayout() {
 		AssertCssValue(
 			locator1 = "Home#SITE_NAME",

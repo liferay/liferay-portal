@@ -46,22 +46,4 @@ definition {
 			urlAppend = "group/control_panel/manage/-/site_templates/templates");
 	}
 
-	@summary = "Default summary"
-	macro openToConfigurePage(siteTemplateName = null, layoutName = null) {
-		var baseURL = ${baseURL};
-
-		if (!(isSet(baseURL))) {
-			var baseURL = JSONCompany.getPortalURL();
-		}
-
-		var plid = JSONSiteTemplate.getPlid(
-			layoutName = ${layoutName},
-			siteTemplateName = ${siteTemplateName});
-		var siteTemplateId = JSONSiteTemplate.getSiteTemplateIdByName(siteTemplateName = ${siteTemplateName});
-
-		Navigator.openWithAppendToBaseURL(
-			baseURL = ${baseURL},
-			urlAppend = "group/${siteTemplateId}/~/control_panel/manage?p_p_id=com_liferay_layout_admin_web_portlet_GroupPagesPortlet&p_r_p_selPlid=${plid}&_com_liferay_layout_admin_web_portlet_GroupPagesPortlet_privateLayout=true&_com_liferay_layout_admin_web_portlet_GroupPagesPortlet_mvcRenderCommandName=%2Flayout_admin%2Fedit_layout&_com_liferay_layout_admin_web_portlet_GroupPagesPortlet_portletResource=com_liferay_layout_admin_web_portlet_GroupPagesPortlet");
-	}
-
 }

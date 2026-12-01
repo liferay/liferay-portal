@@ -446,20 +446,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro viewPermissionPG(permissionDefinitionKey = null, roleTitle = null, permissionFlagged = null) {
-		var key_roleTitle = StringUtil.replace(${roleTitle}, " ", "-");
-
-		var key_roleTitle = StringUtil.lowerCase(${key_roleTitle});
-
-		if (${permissionFlagged} == "true") {
-			AssertChecked.assertCheckedNotVisible(locator1 = "Permissions#${permissionDefinitionKey}");
-		}
-		else if (${permissionFlagged} == "false") {
-			AssertNotChecked.assertNotCheckedNotVisible(locator1 = "Permissions#${permissionDefinitionKey}");
-		}
-	}
-
-	@summary = "Default summary"
 	macro viewPermissionSubdirectory(navItem = null, subItemList = null) {
 		var key_navItem = ${navItem};
 

@@ -248,35 +248,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro addChildPageWithConfirm(parentPageName = null, childPageName = null) {
-		if (IsTextNotEqual(locator1 = "ControlMenu#HEADING", value1 = "Pages")) {
-			ProductMenu.gotoPortlet(
-				category = "Site Builder",
-				portlet = "Pages");
-		}
-
-		MouseOver(
-			key_itemName = ${parentPageName},
-			locator1 = "PagesAdmin#LIST_GROUP_ITEM");
-
-		Click(
-			key_pageName = ${parentPageName},
-			locator1 = "PagesAdmin#LIST_GROUP_ITEM_PLUS_ICON");
-
-		LexiconCard.clickCard(card = "Widget Page");
-
-		SelectFrame(locator1 = "IFrame#MODAL_BODY");
-
-		PortletEntry.inputName(name = ${childPageName});
-
-		ClickNoError(
-			key_text = "Add",
-			locator1 = "Button#ANY");
-
-		AssertConfirm.waitForConfirmation(value1 = "The friendly URL of the page you are trying to save conflicts with a friendly URL of a page in the site template, from which this site was created. Are you sure you want to configure the page with this friendly URL?");
-	}
-
-	@summary = "Default summary"
 	macro addJavaScript(javaScript = null, pageName = null) {
 		PagesAdmin.gotoPageEllipsisMenuItem(
 			menuItem = "Configure",
@@ -401,46 +372,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro addPageWithConfirm(pageName = null) {
-		if (IsTextNotEqual(locator1 = "ControlMenu#HEADING", value1 = "Pages")) {
-			ProductMenu.gotoPortlet(
-				category = "Site Builder",
-				portlet = "Pages");
-		}
-
-		if (IsElementPresent(locator1 = "Message#EMPTY_INFO_TAGLIB")) {
-			Click(locator1 = "PagesFinder#ADD_NEW_PAGE");
-		}
-		else {
-			AssertClick(
-				key_breadcrumbName = "Pages",
-				locator1 = "Breadcrumb#BREADCRUMB_ENTRY_EXACT_MATCH",
-				value1 = "Pages");
-
-			Button.click(button = "New");
-		}
-
-		if (isSet(sitePageType)) {
-			var sitePageType = ${sitePageType};
-		}
-		else {
-			var sitePageType = "Widget Page";
-		}
-
-		LexiconCard.clickCard(card = ${sitePageType});
-
-		SelectFrame(locator1 = "IFrame#MODAL_BODY");
-
-		PortletEntry.inputName(name = ${pageName});
-
-		ClickNoError(
-			key_text = "Add",
-			locator1 = "Button#ANY");
-
-		AssertConfirm.waitForConfirmation(value1 = "The friendly URL of the page you are trying to save conflicts with a friendly URL of a page in the site template, from which this site was created. Are you sure you want to configure the page with this friendly URL?");
-	}
-
-	@summary = "Default summary"
 	macro addPrivatePage(assertCheckboxMissing = null, sitePageType = null, siteTemplate = null, pageTemplateName = null, navigationMenus = null, pageName = null) {
 		if (IsTextNotEqual(locator1 = "ControlMenu#HEADING", value1 = "Pages")) {
 			ProductMenu.gotoPortlet(
@@ -536,31 +467,6 @@ definition {
 		PageEditor.assertFragmentSidebarLoaded();
 
 		WaitForVisible(locator1 = "Sidebar#PANEL_OPEN");
-	}
-
-	@summary = "Default summary"
-	macro cannotDeletePagesAssociatedWithSiteTemplate(page = null, pageName = null) {
-		if (isSet(pageName)) {
-			Click(
-				key_itemName = ${pageName},
-				locator1 = "PagesAdmin#LIST_GROUP_ITEM");
-		}
-
-		Click.waitForMenuToggleJSClick(
-			key_pageName = ${page},
-			locator1 = "PagesAdmin#LIST_GROUP_ITEM_ELLIPSIS_ICON");
-
-		MenuItem.viewNotPresent(menuItem = "Delete");
-
-		Click.waitForMenuToggleJSClick(
-			key_pageName = ${page},
-			locator1 = "PagesAdmin#LIST_GROUP_ITEM_ELLIPSIS_ICON");
-
-		PortletEntry.selectAll();
-
-		AssertElementPresent(
-			key_text = "trash",
-			locator1 = "Icon#ANY_DISABLED");
 	}
 
 	@summary = "Default summary"
@@ -798,23 +704,6 @@ definition {
 		}
 		else {
 			Alert.viewSuccessMessage();
-		}
-	}
-
-	@summary = "Default summary"
-	macro editFriendlyURL(friendlyURLEdit = null) {
-		Type(
-			inputFieldId = "friendlyURL",
-			locator1 = "TextInput#TEXT_INPUT_ID",
-			value1 = ${friendlyURLEdit});
-
-		if (isSet(confirm)) {
-			ClickNoError(
-				key_text = "Save",
-				locator1 = "Button#ANY");
-		}
-		else {
-			PortletEntry.save();
 		}
 	}
 

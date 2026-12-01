@@ -305,11 +305,6 @@
 	<td>4th Page</td>
 </tr>
 <tr>
-	<td>PAGE_TEMPLATE_3</td>
-	<td>xpath=((//div[@id='navigationCollapse'] | //div[contains(@id,'navbar')])/ul/li/a)[3]</td>
-	<td></td>
-</tr>
-<tr>
 	<td>PAGE_TEMPLATE_4</td>
 	<td>xpath=((//div[@id='navigationCollapse'] | //div[contains(@id,'navbar')])/ul/li/a)[4]</td>
 	<td></td>

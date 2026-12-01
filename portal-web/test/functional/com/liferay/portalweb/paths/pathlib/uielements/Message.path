@@ -36,11 +36,6 @@
 	<td></td>
 </tr>
 <tr>
-	<td>CUSTOMIZED_PAGE_INFO</td>
-	<td>//div[contains(@class,'popover')]//p[contains(@class,'message-info')]</td>
-	<td></td>
-</tr>
-<tr>
 	<td>DANGER_INFO</td>
 	<td>//*[contains(@class,'danger-info')][contains(.,'${key_dangerInfo}')]</td>
 	<td></td>
@@ -153,11 +148,6 @@
 <tr>
 	<td>ERROR_DISMISSIBLE_LINK</td>
 	<td>//div[contains(@class,'alert-danger')][contains(@class,'alert-dismissible')]/a</td>
-	<td></td>
-</tr>
-<tr>
-	<td>ERROR_DELETE_USED_SITE_TEMPLATES</td>
-	<td>//div[contains(@class,'alert-danger') and contains(.,'You cannot delete site templates that are used by a site')]</td>
 	<td></td>
 </tr>
 <tr>

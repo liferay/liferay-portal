@@ -61,29 +61,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro getPlid(portalURL = null, siteTemplateName = null, layoutName = null) {
-		Variables.assertDefined(parameterList = "${layoutName},${siteTemplateName}");
-
-		if (!(isSet(site))) {
-			var site = "false";
-		}
-
-		var layoutSetPrototypeId = JSONSiteTemplateAPI._getSiteTemplateIdByName(siteTemplateName = ${siteTemplateName});
-
-		var groupId = ${layoutSetPrototypeId} + 1;
-
-		if (!(isSet(privateLayout))) {
-			var privateLayout = "true";
-		}
-
-		JSONLayoutAPI._getPlidByName(
-			groupId = ${groupId},
-			layoutName = ${layoutName},
-			portalURL = ${portalURL},
-			privateLayout = ${privateLayout});
-	}
-
-	@summary = "Default summary"
 	macro getSiteTemplateIdByName(siteTemplateName = null) {
 		Variables.assertDefined(parameterList = ${siteTemplateName});
 
