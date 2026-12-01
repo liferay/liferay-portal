@@ -156,7 +156,9 @@ export default function FragmentContentProcessor({
 				);
 			},
 			editableProcessorClickPosition,
-			editableValue[languageId] || editableValue.defaultValue || ''
+			editableValue[languageId] || editableValue.defaultValue || '',
+			editableValue.config,
+			languageId
 		);
 	}, [
 		dispatch,
