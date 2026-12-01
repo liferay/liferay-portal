@@ -332,65 +332,6 @@ definition {
 			locator1 = "FormFields#PARAGRAPH_SPECIFIC_FIELD_BY_BODY");
 	}
 
-	@description = "Verify that the Formatting Style can be changed using the predefined style options"
-	@priority = 4
-	test CanEditFormattingStyle {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		FormsAdmin.addForm();
-
-		Form.editName(formName = "Form 1");
-
-		Form.gotoAddField(
-			fieldPositionNumber = 0,
-			fieldType = "Paragraph");
-
-		FormFields.editParagraphBody(content = "Test");
-
-		Click(locator1 = "CKEditor#TOOLBAR_FORMATTING_STYLES_BUTTON");
-
-		SelectFrame.selectFrameNoLoading(locator1 = "FormFields#PARAGRAPH_FORMATTING_STYLES");
-
-		Click.clickAt(
-			key_formattingStyle = "Heading 2",
-			locator1 = "CKEditor#TOOLBAR_FORMATTING_STYLES_OPTION",
-			value1 = "Heading 2");
-
-		SelectFrame.selectSecondFrame();
-
-		Form.save();
-
-		AssertElementPresent(
-			key_formattingStyle = "h2",
-			locator1 = "FormFields#PARAGRAPH_TEXT_VALUE_STYLE",
-			value = "Test");
-
-		FormsAdminNavigator.gotoEditField(fieldName = "Paragraph");
-
-		Click(locator1 = "CKEditor#TOOLBAR_FORMATTING_STYLES_BUTTON");
-
-		SelectFrame.selectFrameNoLoading(locator1 = "FormFields#PARAGRAPH_FORMATTING_STYLES");
-
-		Click.clickAt(
-			key_formattingStyle = "Preformatted Text",
-			locator1 = "CKEditor#TOOLBAR_FORMATTING_STYLES_OPTION",
-			value1 = "Preformatted Text");
-
-		SelectFrameTop();
-
-		Button.clickPublish();
-
-		FormsAdminNavigator.gotoBack();
-
-		FormsAdminNavigator.gotoEditFormByName(formName = "Form 1");
-
-		AssertElementPresent(
-			key_formattingStyle = "pre",
-			locator1 = "FormFields#PARAGRAPH_TEXT_VALUE_STYLE",
-			value = "Test");
-	}
-
 	@description = "Verify that a Form cannot be saved or published without adding anything in the Body Text"
 	@priority = 5
 	test CannotBeSavedOrPublishedWithoutBodyText {

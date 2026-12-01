@@ -295,16 +295,6 @@
 	<td></td>
 </tr>
 <tr>
-	<td>TOOLBAR_FORMATTING_STYLES_BUTTON</td>
-	<td>//span[contains(@class,'cke_combo__styles')]//a[contains(@class,'cke_combo_button')] | //div[contains(@class,'ck-heading-dropdown')]//button[contains(@class,'ck-dropdown__button')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>TOOLBAR_FORMATTING_STYLES_OPTION</td>
-	<td>//li[contains(@class,'cke_panel_listItem')]//a[@title='${key_formattingStyle}'] | //div[contains(@class,'ck-heading-dropdown')]//button[contains(@class,'ck-button')][.//span[contains(@class,'ck-button__label') and normalize-space(text())='${key_formattingStyle}']]</td>
-	<td></td>
-</tr>
-<tr>
 	<td>TOOLBAR_HYPERLINK_BUTTON</td>
 	<td>//a[contains(@class,'cke_button__link')] | //button[contains(@class,'ck-button')][.//span[contains(@class,'ck-button__label') and normalize-space(text())='Link']]</td>
 	<td></td>

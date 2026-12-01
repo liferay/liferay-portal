@@ -472,6 +472,57 @@ test(
 	}
 );
 
+test(
+	'"Paragraph" field keeps the heading chosen from the editor toolbar',
+	{
+		tag: ['@LPD-117628'],
+	},
+	async ({formBuilderPage, formBuilderSidePanelPage, formsPage, page}) => {
+		const formTitle = 'Form' + getRandomInt();
+
+		const paragraphEditor = await addParagraphField(
+			formBuilderPage,
+			formBuilderSidePanelPage,
+			formTitle
+		);
+
+		await paragraphEditor.pressSequentially('Test');
+
+		const paragraphText = page.locator(
+			'.liferay-ddm-form-field-paragraph-text'
+		);
+
+		await page.getByRole('button', {name: 'Normal, Heading'}).click();
+
+		await page.getByRole('menuitemradio', {name: 'Heading 2'}).click();
+
+		await expect(paragraphText.locator('h2')).toHaveText('Test');
+
+		await saveAndReopenForm(formBuilderPage, formsPage, formTitle);
+
+		await expect(paragraphText.locator('h2')).toHaveText('Test');
+
+		await paragraphText.click();
+
+		await paragraphEditor.click();
+
+		await page.getByRole('button', {name: 'Heading 2, Heading'}).click();
+
+		await page.getByRole('menuitemradio', {name: 'Heading 3'}).click();
+
+		await expect(paragraphText.locator('h3')).toHaveText('Test');
+
+		await formBuilderPage.clickPublishFormButton();
+
+		await formsPage.goTo();
+
+		await formsPage.clickFormTitle(formTitle);
+
+		await expect(paragraphText.locator('h2')).toHaveCount(0);
+		await expect(paragraphText.locator('h3')).toHaveText('Test');
+	}
+);
+
 const content = '<script>alert("Hello! I am an alert box!");</script>';
 const sanitizedContent = '<p>alert("Hello! I am an alert box!");</p>';
 
