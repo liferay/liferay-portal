@@ -5,12 +5,14 @@
 
 package com.liferay.layout.content.web.internal.struts;
 
+import com.liferay.layout.content.constants.LayoutContentVersionPreviewConstants;
 import com.liferay.layout.content.model.LayoutContentVersion;
 import com.liferay.layout.content.model.LayoutContentVersionPreview;
 import com.liferay.layout.content.service.LayoutContentVersionLocalService;
 import com.liferay.layout.content.service.LayoutContentVersionPreviewLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -23,10 +25,13 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.servlet.http.HttpServletResponse;
+
+import java.util.Locale;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -54,6 +59,8 @@ public class GetPageVersionPreviewStrutsActionTest {
 	@Before
 	public void setUp() throws Exception {
 		ReflectionTestUtil.setFieldValue(
+			_getPageVersionPreviewStrutsAction, "_language", _language);
+		ReflectionTestUtil.setFieldValue(
 			_getPageVersionPreviewStrutsAction,
 			"_layoutContentVersionLocalService",
 			_layoutContentVersionLocalService);
@@ -68,6 +75,8 @@ public class GetPageVersionPreviewStrutsActionTest {
 			_getPageVersionPreviewStrutsAction, "_layoutPermission",
 			_layoutPermission);
 
+		_setUpLanguage();
+		_setUpLocaleUtil();
 		_setUpMockHttpServletRequest();
 		_setUpPermissionCheckerFactoryUtil();
 	}
@@ -75,11 +84,12 @@ public class GetPageVersionPreviewStrutsActionTest {
 	@After
 	public void tearDown() {
 		_featureFlagManagerUtilMockedStatic.close();
+		_localeUtilMockedStatic.close();
 		_permissionCheckerFactoryUtilMockedStatic.close();
 	}
 
 	@Test
-	@TestInfo("LPD-103339")
+	@TestInfo({"LPD-103339", "LPD-118219"})
 	public void testExecute() throws Exception {
 		_testExecute(StringPool.BLANK, HttpServletResponse.SC_NOT_FOUND);
 
@@ -167,6 +177,25 @@ public class GetPageVersionPreviewStrutsActionTest {
 
 		_testExecute(
 			_layoutContentVersionPreview.getHtml(), HttpServletResponse.SC_OK);
+
+		String languageId = LocaleUtil.toLanguageId(LocaleUtil.US);
+
+		Mockito.when(
+			_layoutContentVersionPreview.getLanguageId()
+		).thenReturn(
+			languageId
+		);
+
+		Mockito.when(
+			_layoutContentVersionPreview.getStatus()
+		).thenReturn(
+			LayoutContentVersionPreviewConstants.STATUS_FAILED
+		);
+
+		_testExecute(
+			"this-preview-is-not-available.-an-error-occurred-while-" +
+				"generating-the-preview-when-this-version-was-created",
+			HttpServletResponse.SC_OK);
 	}
 
 	private void _setUpDraftLayout() {
@@ -183,6 +212,14 @@ public class GetPageVersionPreviewStrutsActionTest {
 				_themeDisplay.getCompanyId(), "LPD-10622")
 		).thenReturn(
 			true
+		);
+	}
+
+	private void _setUpLanguage() {
+		Mockito.when(
+			_language.get(Mockito.any(Locale.class), Mockito.anyString())
+		).thenAnswer(
+			invocationOnMock -> invocationOnMock.getArgument(1, String.class)
 		);
 	}
 
@@ -244,6 +281,14 @@ public class GetPageVersionPreviewStrutsActionTest {
 				_permissionChecker, _layout, ActionKeys.UPDATE)
 		).thenReturn(
 			true
+		);
+	}
+
+	private void _setUpLocaleUtil() {
+		_localeUtilMockedStatic.when(
+			() -> LocaleUtil.fromLanguageId(Mockito.anyString())
+		).thenReturn(
+			LocaleUtil.US
 		);
 	}
 
@@ -315,6 +360,7 @@ public class GetPageVersionPreviewStrutsActionTest {
 	private final GetPageVersionPreviewStrutsAction
 		_getPageVersionPreviewStrutsAction =
 			new GetPageVersionPreviewStrutsAction();
+	private final Language _language = Mockito.mock(Language.class);
 	private final Layout _layout = Mockito.mock(Layout.class);
 	private final LayoutContentVersion _layoutContentVersion = Mockito.mock(
 		LayoutContentVersion.class);
@@ -330,6 +376,8 @@ public class GetPageVersionPreviewStrutsActionTest {
 		LayoutLocalService.class);
 	private final LayoutPermission _layoutPermission = Mockito.mock(
 		LayoutPermission.class);
+	private final MockedStatic<LocaleUtil> _localeUtilMockedStatic =
+		Mockito.mockStatic(LocaleUtil.class, Mockito.CALLS_REAL_METHODS);
 	private final MockHttpServletRequest _mockHttpServletRequest =
 		new MockHttpServletRequest();
 	private final PermissionChecker _permissionChecker = Mockito.mock(
