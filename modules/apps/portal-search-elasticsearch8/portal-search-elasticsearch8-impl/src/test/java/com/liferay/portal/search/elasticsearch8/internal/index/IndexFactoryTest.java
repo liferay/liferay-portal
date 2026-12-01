@@ -901,12 +901,12 @@ public class IndexFactoryTest {
 	}
 
 	private IndexSettings _getIndexSettings() {
-		String name = _indexFactoryFixture.getIndexName();
+		String indexName = _indexFactoryFixture.getIndexName();
 
 		GetIndexResponse getIndexResponse = _elasticsearchFixture.getIndex(
-			name);
+			indexName);
 
-		IndexState indexState = getIndexResponse.get(name);
+		IndexState indexState = getIndexResponse.get(indexName);
 
 		return indexState.settings();
 	}
