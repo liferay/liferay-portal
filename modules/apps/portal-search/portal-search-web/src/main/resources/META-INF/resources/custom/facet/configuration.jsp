@@ -124,7 +124,7 @@ JSONArray rangesJSONArray = customFacetPortletPreferences.getRangesJSONArray();
 				</c:if>
 			</aui:select>
 
-			<aui:input label="display-frequencies" name="<%= PortletPreferencesJspUtil.getInputName(CustomFacetPortletPreferences.PREFERENCE_KEY_FREQUENCIES_VISIBLE) %>" type="checkbox" value="<%= customFacetPortletPreferences.isFrequenciesVisible() %>" />
+			<aui:input helpMessage='<%= FeatureFlagManagerUtil.isEnabled("LPD-98858") ? "display-frequencies-help" : "" %>' label="display-frequencies" name="<%= PortletPreferencesJspUtil.getInputName(CustomFacetPortletPreferences.PREFERENCE_KEY_FREQUENCIES_VISIBLE) %>" type="checkbox" value="<%= customFacetPortletPreferences.isFrequenciesVisible() %>" />
 		</liferay-frontend:fieldset>
 
 		<liferay-frontend:fieldset

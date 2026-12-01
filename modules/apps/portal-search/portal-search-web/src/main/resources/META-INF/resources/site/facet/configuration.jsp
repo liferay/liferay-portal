@@ -79,7 +79,7 @@ SiteFacetPortletPreferences siteFacetPortletPreferences = new SiteFacetPortletPr
 				<aui:option label="term-value-descending" value="key:desc" />
 			</aui:select>
 
-			<aui:input label="display-frequencies" name="<%= PortletPreferencesJspUtil.getInputName(SiteFacetPortletPreferences.PREFERENCE_KEY_FREQUENCIES_VISIBLE) %>" type="checkbox" value="<%= siteFacetPortletPreferences.isFrequenciesVisible() %>" />
+			<aui:input helpMessage='<%= FeatureFlagManagerUtil.isEnabled("LPD-98858") ? "display-frequencies-help" : "" %>' label="display-frequencies" name="<%= PortletPreferencesJspUtil.getInputName(SiteFacetPortletPreferences.PREFERENCE_KEY_FREQUENCIES_VISIBLE) %>" type="checkbox" value="<%= siteFacetPortletPreferences.isFrequenciesVisible() %>" />
 		</liferay-frontend:fieldset>
 
 		<c:if test='<%= FeatureFlagManagerUtil.isEnabled("LPD-71164") %>'>
