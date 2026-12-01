@@ -62,7 +62,7 @@ liferay-default:
         x-wait-for-elasticsearch:
             -   command:
                     -   sh
-                    -   /liferay-init-scripts/wait-for-elasticsearch.sh
+                    -   /liferay-init-scripts/wait_for_elasticsearch.sh
                 envFrom:
                     -   secretRef:
                             name: search-connection-details
@@ -78,9 +78,9 @@ liferay-default:
                     seccompProfile:
                         type: RuntimeDefault
                 volumeMounts:
-                    -   mountPath: /liferay-init-scripts/wait-for-elasticsearch.sh
+                    -   mountPath: /liferay-init-scripts/wait_for_elasticsearch.sh
                         name: liferay-init-scripts-azure
-                        subPath: wait-for-elasticsearch.sh
+                        subPath: wait_for_elasticsearch.sh
     customLabels:
         origin: liferay-azure
     customVolumeMounts:

@@ -27,7 +27,7 @@ spec:
                         containers:
                             -   command:
                                     -   /bin/sh
-                                    -   /scripts/bootstrap-database.sh
+                                    -   /scripts/bootstrap_database.sh
                                 env:
                                     {{- .env | toYaml | nindent 36 }}
                                 image: {{ .image }}
@@ -62,7 +62,7 @@ spec:
                         initContainers:
                             -   command:
                                     -   /bin/sh
-                                    -   /scripts/entra-token.sh
+                                    -   /scripts/entra_token.sh
                                 env:
                                     -   name: AZURE_CONFIG_DIR
                                         value: /tmp/azure

@@ -1,7 +1,7 @@
 apiVersion: v1
 data:
-    wait-for-elasticsearch.sh: |
-{{ .Files.Get "scripts/wait-for-elasticsearch.sh" | nindent 8 }}
+    wait_for_elasticsearch.sh: |
+{{ .Files.Get "scripts/wait_for_elasticsearch.sh" | nindent 8 }}
 kind: ConfigMap
 metadata:
     name: liferay-init-scripts-azure

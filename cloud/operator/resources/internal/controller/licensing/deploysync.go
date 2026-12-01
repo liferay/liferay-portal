@@ -14,10 +14,10 @@ func (liferayEnvironmentReconciler *LiferayEnvironmentReconciler) ensureDeploySy
 	liferayEnvironment *licensingv1alpha1.LiferayEnvironment,
 ) error {
 	return liferayEnvironmentReconciler.ensureOwnedSecret(
-		context, map[string][]byte{"deploy-sync.sh": deploySyncScript}, liferayEnvironment,
+		context, map[string][]byte{"deploy_sync.sh": deploySyncScript}, liferayEnvironment,
 		liferayEnvironment.Name+deploySyncSecretSuffix,
 	)
 }
 
-//go:embed deploy-sync.sh
+//go:embed deploy_sync.sh
 var deploySyncScript []byte

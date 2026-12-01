@@ -153,7 +153,7 @@ liferay-default:
                     {{- if eq .search.engine "elasticsearch" }}
                     -   command:
                         -   sh
-                        -   /liferay-init-scripts/wait-for-elasticsearch.sh
+                        -   /liferay-init-scripts/wait_for_elasticsearch.sh
                         envFrom:
                         -   secretRef:
                                 name: search-connection-details
@@ -169,9 +169,9 @@ liferay-default:
                             seccompProfile:
                                 type: RuntimeDefault
                         volumeMounts:
-                            -   mountPath: /liferay-init-scripts/wait-for-elasticsearch.sh
+                            -   mountPath: /liferay-init-scripts/wait_for_elasticsearch.sh
                                 name: liferay-init-scripts-aws
-                                subPath: wait-for-elasticsearch.sh
+                                subPath: wait_for_elasticsearch.sh
                     {{- end }}
     customLabels:
         origin: liferay-aws

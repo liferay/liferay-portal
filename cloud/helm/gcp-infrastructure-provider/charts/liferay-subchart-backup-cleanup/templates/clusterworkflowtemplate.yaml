@@ -20,6 +20,6 @@ spec:
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/clean-up-backups.sh") . | nindent 20 }}
+                    {{- tpl (.Files.Get "scripts/clean_up_backups.sh") . | nindent 20 }}
     ttlStrategy:
         {{- .Values.argo.workflowSpec.ttlStrategy | toYaml | nindent 8 }}

@@ -9,7 +9,7 @@ function main {
 
 	scripts_dir=$(dirname "${0}")
 
-	sh "${scripts_dir}/check-database-login.sh"
+	sh "${scripts_dir}/check_database_login.sh"
 
 	PGPASSWORD=iam psql \
 		--dbname "${DATABASE_NAME}" \

@@ -43,9 +43,9 @@ tests:
             -   contains:
                     any: true
                     content:
-                        mountPath: /liferay-init-scripts/overlay-sync.sh
+                        mountPath: /liferay-init-scripts/overlay_sync.sh
                         name: custom-init-scripts
-                        subPath: overlay-sync.sh
+                        subPath: overlay_sync.sh
                     path: spec.template.spec.initContainers[?(@.name=="liferay-overlay")].volumeMounts
         documentSelector:
             path: kind

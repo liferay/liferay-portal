@@ -36,7 +36,7 @@ func TestDeploySyncScriptVariables(t *testing.T) {
 	}
 
 	if !maps.Equal(variables, want) {
-		t.Errorf("deploy-sync.sh variables (name: required) = %v, want %v", variables, want)
+		t.Errorf("deploy_sync.sh variables (name: required) = %v, want %v", variables, want)
 	}
 }
 
@@ -68,8 +68,8 @@ func TestReconcilePublishesDeploySyncSecret(t *testing.T) {
 
 	secret := getSecret("dev-deploy-sync", liferayEnvironmentReconciler, t)
 
-	if !bytes.Equal(secret.Data["deploy-sync.sh"], deploySyncScript) {
-		t.Errorf("Data[%q] = %q, want the embedded deploy sync script", "deploy-sync.sh", secret.Data["deploy-sync.sh"])
+	if !bytes.Equal(secret.Data["deploy_sync.sh"], deploySyncScript) {
+		t.Errorf("Data[%q] = %q, want the embedded deploy sync script", "deploy_sync.sh", secret.Data["deploy_sync.sh"])
 	}
 
 	assertOwnedSecret(liferayEnvironmentReconciler, "dev-deploy-sync", t)
@@ -121,8 +121,8 @@ func TestReconcilePublishesDeploySyncSecretWhenIdentityUnreadable(t *testing.T) 
 
 	secret := getSecret("dev-deploy-sync", liferayEnvironmentReconciler, t)
 
-	if !bytes.Equal(secret.Data["deploy-sync.sh"], deploySyncScript) {
-		t.Errorf("Data[%q] = %q, want the embedded deploy sync script", "deploy-sync.sh", secret.Data["deploy-sync.sh"])
+	if !bytes.Equal(secret.Data["deploy_sync.sh"], deploySyncScript) {
+		t.Errorf("Data[%q] = %q, want the embedded deploy sync script", "deploy_sync.sh", secret.Data["deploy_sync.sh"])
 	}
 }
 
@@ -145,7 +145,7 @@ func TestReconcileRestoresDeploySyncSecret(t *testing.T) {
 		},
 		&corev1.Secret{
 			Data: map[string][]byte{
-				"deploy-sync.sh": []byte("echo edited"),
+				"deploy_sync.sh": []byte("echo edited"),
 			},
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      "dev-deploy-sync",
@@ -163,8 +163,8 @@ func TestReconcileRestoresDeploySyncSecret(t *testing.T) {
 
 	secret := getSecret("dev-deploy-sync", liferayEnvironmentReconciler, t)
 
-	if !bytes.Equal(secret.Data["deploy-sync.sh"], deploySyncScript) {
-		t.Errorf("Data[%q] = %q, want the embedded deploy sync script", "deploy-sync.sh", secret.Data["deploy-sync.sh"])
+	if !bytes.Equal(secret.Data["deploy_sync.sh"], deploySyncScript) {
+		t.Errorf("Data[%q] = %q, want the embedded deploy sync script", "deploy_sync.sh", secret.Data["deploy_sync.sh"])
 	}
 
 	assertOwnedSecret(liferayEnvironmentReconciler, "dev-deploy-sync", t)

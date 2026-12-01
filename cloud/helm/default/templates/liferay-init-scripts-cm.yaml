@@ -1,7 +1,7 @@
 apiVersion: v1
 data:
-    overlay-sync.sh: |
-{{ .Files.Get "scripts/overlay-sync.sh" | nindent 8 }}
+    overlay_sync.sh: |
+{{ .Files.Get "scripts/overlay_sync.sh" | nindent 8 }}
 kind: ConfigMap
 metadata:
     name: liferay-init-scripts-default

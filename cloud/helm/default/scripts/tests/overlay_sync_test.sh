@@ -9,7 +9,7 @@ function main {
 	local pass=0
 	local script
 
-	script=$(cd "$(dirname "${0}")/.." && pwd)/overlay-sync.sh
+	script=$(cd "$(dirname "${0}")/.." && pwd)/overlay_sync.sh
 
 	export -f rclone
 

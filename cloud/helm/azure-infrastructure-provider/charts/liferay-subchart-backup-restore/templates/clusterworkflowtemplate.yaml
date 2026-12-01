@@ -159,7 +159,7 @@ spec:
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/get-current-infrastructure-state.sh") . | nindent 20 }}
+                    {{- tpl (.Files.Get "scripts/get_current_infrastructure_state.sh") . | nindent 20 }}
         -   activeDeadlineSeconds: {{ .Values.liferayInfrastructure.waitTimeoutSeconds }}
             inputs:
                 parameters:
@@ -179,7 +179,7 @@ spec:
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/get-inactive-storage-account.sh") . | nindent 20 }}
+                    {{- tpl (.Files.Get "scripts/get_inactive_storage_account.sh") . | nindent 20 }}
         -   activeDeadlineSeconds: {{ .Values.azureBackupService.restoreWaitTimeoutSeconds }}
             inputs:
                 parameters:
@@ -209,7 +209,7 @@ spec:
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/get-recovery-point-time.sh") . | nindent 20 }}
+                    {{- tpl (.Files.Get "scripts/get_recovery_point_time.sh") . | nindent 20 }}
         -   inputs:
                 parameters:
                     -   name: data-plane-key
@@ -225,7 +225,7 @@ spec:
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/get-retained-data-plane.sh") . | nindent 20 }}
+                    {{- tpl (.Files.Get "scripts/get_retained_data_plane.sh") . | nindent 20 }}
         -   container:
                 args:
                     -   rollout
@@ -399,7 +399,7 @@ spec:
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/release-retained-data-planes.sh") . | nindent 20 }}
+                    {{- tpl (.Files.Get "scripts/release_retained_data_planes.sh") . | nindent 20 }}
         -   name: reset-restore-phase
             script:
                 command: [sh]
@@ -407,7 +407,7 @@ spec:
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/reset-restore-phase.sh") . | nindent 20 }}
+                    {{- tpl (.Files.Get "scripts/reset_restore_phase.sh") . | nindent 20 }}
         -   inputs:
                 parameters:
                     -   name: liferay-workload-name
@@ -473,7 +473,7 @@ spec:
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/restore-document-library-blob.sh") . | nindent 20 }}
+                    {{- tpl (.Files.Get "scripts/restore_document_library_blob.sh") . | nindent 20 }}
         -   inputs:
                 parameters:
                     -   name: liferay-infrastructure-name
@@ -552,7 +552,7 @@ spec:
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/set-data-plane-protection-backup-instances.sh") . | nindent 20 }}
+                    {{- tpl (.Files.Get "scripts/set_data_plane_protection_backup_instances.sh") . | nindent 20 }}
         -   activeDeadlineSeconds: {{ .Values.azureBackupService.protectionWaitTimeoutSeconds }}
             inputs:
                 parameters:
@@ -578,7 +578,7 @@ spec:
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/suspend-demoted-backups.sh") . | nindent 20 }}
+                    {{- tpl (.Files.Get "scripts/suspend_demoted_backups.sh") . | nindent 20 }}
         -   activeDeadlineSeconds: "{{ "{{" }}inputs.parameters.timeout-seconds}}"
             inputs:
                 parameters:
@@ -592,6 +592,6 @@ spec:
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/wait-for-infrastructure.sh") . | nindent 20 }}
+                    {{- tpl (.Files.Get "scripts/wait_for_infrastructure.sh") . | nindent 20 }}
     ttlStrategy:
         {{- .Values.argo.workflowSpec.ttlStrategy | toYaml | nindent 8 }}

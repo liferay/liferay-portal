@@ -9,6 +9,6 @@ tests:
             -   isKind:
                     of: ConfigMap
             -   matchRegex:
-                    path: data["wait-for-elasticsearch.sh"]
+                    path: data["wait_for_elasticsearch.sh"]
                     pattern: _cluster/health
         it: Creates a ConfigMap named liferay-init-scripts-azure

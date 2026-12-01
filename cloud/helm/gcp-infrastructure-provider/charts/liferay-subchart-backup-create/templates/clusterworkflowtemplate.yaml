@@ -72,7 +72,7 @@ spec:
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/get-project-id-and-environment-id.sh") . | nindent 20 }}
+                    {{- tpl (.Files.Get "scripts/get_project_id_and_environment_id.sh") . | nindent 20 }}
         -   name: main
             steps:
                 -   -   name: get-project-id-and-environment-id
@@ -101,6 +101,6 @@ spec:
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/wait-for-backup.sh") . | nindent 20 }}
+                    {{- tpl (.Files.Get "scripts/wait_for_backup.sh") . | nindent 20 }}
     ttlStrategy:
         {{- .Values.argo.workflowSpec.ttlStrategy | toYaml | nindent 8 }}

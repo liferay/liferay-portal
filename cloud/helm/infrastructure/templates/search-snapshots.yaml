@@ -26,7 +26,7 @@ spec:
                         -   sh
                         -   -c
                         -   |-
-                            {{- .Files.Get "scripts/search-snapshots.sh" | nindent 28 }}
+                            {{- .Files.Get "scripts/search_snapshots.sh" | nindent 28 }}
                     env:
                         {{- if $snapshotsEnabled }}
                         -   name: SNAPSHOT_CHECKSUM

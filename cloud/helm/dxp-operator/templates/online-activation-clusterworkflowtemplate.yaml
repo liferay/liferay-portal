@@ -89,7 +89,7 @@ spec:
                 resources:
                     {{- $onlineActivationWorkflow.resources | toYaml | nindent 20 }}
                 source: |-
-                    {{- tpl (.Files.Get "scripts/online-activation-write-secret.sh") . | nindent 20 }}
+                    {{- tpl (.Files.Get "scripts/online_activation_write_secret.sh") . | nindent 20 }}
     ttlStrategy:
         secondsAfterCompletion: {{ $onlineActivationWorkflow.ttlSecondsAfterCompletion }}
 {{- end -}}

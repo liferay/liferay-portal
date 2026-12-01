@@ -66,7 +66,7 @@ customInitContainers:
                 {{- if .licensing.enabled }}
                 -   command:
                         -   bash
-                        -   /liferay-init-scripts/deploy-sync.sh
+                        -   /liferay-init-scripts/deploy_sync.sh
                     env:
                         -   name: LIFERAY_SYNC_DEST
                             value: /opt/liferay/deploy/license.xml
@@ -104,7 +104,7 @@ customInitContainers:
                         -   -c
                         -   |
                             {{- range .overlay.copy }}
-                            /liferay-init-scripts/overlay-sync.sh {{ $.overlay.type | quote }} {{ .from | quote }} {{ .into | quote }}
+                            /liferay-init-scripts/overlay_sync.sh {{ $.overlay.type | quote }} {{ .from | quote }} {{ .into | quote }}
                             {{- end }}
                     envFrom:
                         -   secretRef:
@@ -116,9 +116,9 @@ customInitContainers:
                         {{- toYaml . | nindent 24 }}
                     {{- end }}
                     volumeMounts:
-                        -   mountPath: /liferay-init-scripts/overlay-sync.sh
+                        -   mountPath: /liferay-init-scripts/overlay_sync.sh
                             name: {{ .overlay.initScriptsVolumeName }}
-                            subPath: overlay-sync.sh
+                            subPath: overlay_sync.sh
                         -   mountPath: /temp
                             name: liferay-persistent-volume
                 {{- end }}
@@ -289,7 +289,7 @@ customInitContainers:
                 {{- if .marketplace.enabled }}
                 -   command:
                         -   bash
-                        -   /liferay-init-scripts/deploy-sync.sh
+                        -   /liferay-init-scripts/deploy_sync.sh
                     env:
                         -   name: LIFERAY_SYNC_DEST
                             value: /opt/liferay/deploy
