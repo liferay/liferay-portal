@@ -92,6 +92,7 @@
 		<Logger level="WARN" name="com.liferay.portal.kernel.dao.orm.QueryUtil" />
 		<Logger level="INFO" name="com.liferay.portal.kernel.dependency.manager.DependencyManagerSyncUtil" />
 		<Logger level="INFO" name="com.liferay.portal.kernel.deploy" />
+		<Logger level="WARN" name="com.liferay.portal.kernel.encryptor.CompanyKeyResolverUtil" />
 		<Logger level="WARN" name="com.liferay.portal.kernel.internal.configuration.ConfigurationImpl" />
 
 		<Logger additivity="false" level="INFO" name="com.liferay.portal.kernel.internal.log4j.FIPSLog4jUtil">
@@ -106,6 +107,7 @@
 		<Logger level="WARN" name="com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet" />
 		<Logger level="WARN" name="com.liferay.portal.kernel.search.HitsOpenSearchImpl" />
 		<Logger level="WARN" name="com.liferay.portal.kernel.security.auth.CompanyThreadLocal" />
+		<Logger level="WARN" name="com.liferay.portal.kernel.security.fips.FIPSModeValidator" />
 		<Logger level="ERROR" name="com.liferay.portal.kernel.servlet.PipingServletResponse" />
 		<Logger level="WARN" name="com.liferay.portal.kernel.servlet.PluginContextListener" />
 		<Logger level="ERROR" name="com.liferay.portal.kernel.servlet.SecurePluginContextListener" />

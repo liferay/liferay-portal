@@ -151,8 +151,18 @@ public class CompanyKeyResolverUtil {
 		CompanyKeyResolver companyKeyResolver =
 			_companyKeyResolverSnapshot.get();
 
-		if ((companyKeyResolver == null) ||
-			!companyKeyResolver.isEnabled(companyId)) {
+		if (companyKeyResolver == null) {
+			return EncryptorUtil.serializeKey(key);
+		}
+
+		if (!companyKeyResolver.isEnabled(companyId)) {
+			if (PropsValues.FIPS_ENABLED && _log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						"The company key is stored in plaintext in FIPS mode ",
+						"because the KEK identifier is not configured for ",
+						"company ", companyId));
+			}
 
 			return EncryptorUtil.serializeKey(key);
 		}

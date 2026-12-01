@@ -64,20 +64,12 @@ public class CompanyKeyResolverImpl implements CompanyKeyResolver {
 			return true;
 		}
 
-		if (_log.isWarnEnabled()) {
-			if (PropsValues.FIPS_ENABLED) {
-				_log.warn(
-					StringBundler.concat(
-						"The company key is stored in plaintext in FIPS mode ",
-						"because the KEK identifier is not configured for ",
-						"company ", companyId));
-			}
-			else if (!Validator.isBlank(companyKEKIdentifier)) {
-				_log.warn(
-					"Company key wrapping is inactive because the KEK " +
-						"identifier is set to an unusable value for company " +
-							companyId);
-			}
+		if (!PropsValues.FIPS_ENABLED &&
+			!Validator.isBlank(companyKEKIdentifier) && _log.isWarnEnabled()) {
+
+			_log.warn(
+				"Company key wrapping is inactive because the KEK identifier " +
+					"is set to an unusable value for company " + companyId);
 		}
 
 		return false;

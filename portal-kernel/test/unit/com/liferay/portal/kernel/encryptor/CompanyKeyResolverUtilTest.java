@@ -6,6 +6,7 @@
 package com.liferay.portal.kernel.encryptor;
 
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dao.orm.ORMException;
 import com.liferay.portal.kernel.exception.CompanyKeyException;
 import com.liferay.portal.kernel.model.Company;
@@ -364,7 +365,41 @@ public class CompanyKeyResolverUtilTest {
 				companyKeyResolver);
 			AutoCloseable autoCloseable2 = _setEncryptor(encryptor)) {
 
-			Assert.assertEquals(keyString, _wrapKey(_COMPANY_ID, key));
+			try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+					CompanyKeyResolverUtil.class.getName(),
+					LoggerTestUtil.WARN)) {
+
+				Assert.assertEquals(keyString, _wrapKey(_COMPANY_ID, key));
+
+				List<LogEntry> logEntries = logCapture.getLogEntries();
+
+				Assert.assertEquals(
+					logEntries.toString(), 0, logEntries.size());
+			}
+
+			try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+					CompanyKeyResolverUtil.class.getName(),
+					LoggerTestUtil.WARN);
+				SafeCloseable safeCloseable =
+					PropsValuesTestUtil.swapWithSafeCloseable(
+						"FIPS_ENABLED", true)) {
+
+				Assert.assertEquals(keyString, _wrapKey(_COMPANY_ID, key));
+
+				List<LogEntry> logEntries = logCapture.getLogEntries();
+
+				LogEntry logEntry = logEntries.get(0);
+
+				Assert.assertEquals(
+					StringBundler.concat(
+						"The company key is stored in plaintext in FIPS mode ",
+						"because the KEK identifier is not configured for ",
+						"company ", _COMPANY_ID),
+					logEntry.getMessage());
+
+				Assert.assertEquals(
+					logEntries.toString(), 1, logEntries.size());
+			}
 		}
 
 		keyString = _WRAPPED_KEY_PREFIX + RandomTestUtil.randomString();
