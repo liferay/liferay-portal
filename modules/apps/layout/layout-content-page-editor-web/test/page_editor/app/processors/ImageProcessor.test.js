@@ -7,32 +7,67 @@ import ImageProcessor from '../../../../src/main/resources/META-INF/resources/pa
 import {openImageSelector} from '../../../../src/main/resources/META-INF/resources/page_editor/common/openImageSelector';
 
 jest.mock(
+	'../../../../src/main/resources/META-INF/resources/page_editor/app/config/index',
+	() => ({
+		config: {
+			defaultLanguageId: 'en_US',
+		},
+	})
+);
+
+jest.mock(
 	'../../../../src/main/resources/META-INF/resources/page_editor/common/openImageSelector',
 	() => ({
 		openImageSelector: jest.fn(),
 	})
 );
 
+function selectImage(editableConfig, languageId) {
+	const image = {
+		title: 'sample-image.jpg',
+		url: 'sample-image.jpg',
+	};
+
+	openImageSelector.mockImplementation((changeCallback) =>
+		changeCallback(image)
+	);
+
+	const changeCallback = jest.fn();
+
+	ImageProcessor.createEditor(
+		null,
+		changeCallback,
+		() => {},
+		{},
+		'',
+		editableConfig,
+		languageId
+	);
+
+	expect(changeCallback).toHaveBeenCalledWith(image, expect.anything());
+
+	return changeCallback.mock.calls[0][1];
+}
+
 describe('ImageProcessor', () => {
 	describe('createEditor', () => {
-		it('calls changeCallback when an image is selected', () => {
-			openImageSelector.mockImplementation((changeCallback) =>
-				changeCallback({
-					title: 'sample-image.jpg',
-					url: 'sample-image.jpg',
-				})
-			);
-
-			const changeCallback = jest.fn();
-
-			ImageProcessor.createEditor(null, changeCallback, () => {}, {});
-			expect(changeCallback).toHaveBeenCalledWith(
-				{
-					title: 'sample-image.jpg',
-					url: 'sample-image.jpg',
-				},
-				{alt: ''}
-			);
+		it('clears the alt of only the current language when an image is selected', () => {
+			expect(selectImage(undefined, 'de_DE')).toEqual({
+				alt: {de_DE: ''},
+			});
+			expect(selectImage({alt: 'TestEN'}, 'de_DE')).toEqual({
+				alt: {de_DE: '', en_US: 'TestEN'},
+			});
+			expect(selectImage({alt: 'TestEN'}, 'en_US')).toEqual({
+				alt: {en_US: ''},
+			});
+			expect(
+				selectImage({alt: {de_DE: 'TestDE', en_US: 'TestEN'}}, 'en_US')
+			).toEqual({alt: {de_DE: 'TestDE', en_US: ''}});
+			expect(selectImage({alt: {en_US: 'TestEN'}}, 'de_DE')).toEqual({
+				alt: {de_DE: '', en_US: 'TestEN'},
+			});
+			expect(selectImage({}, 'de_DE')).toEqual({alt: {de_DE: ''}});
 		});
 
 		it('calls destroyCallback if the selector is closed without choosing an image', () => {
