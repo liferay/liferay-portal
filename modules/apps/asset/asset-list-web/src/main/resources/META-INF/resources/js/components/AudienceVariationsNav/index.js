@@ -26,6 +26,7 @@ const AudienceVariationsNav = ({
 	deprecatedVariations,
 	getAvailableAudiencesURL,
 	portletNamespace,
+	updateVariationURL,
 	updateVariationsPriorityURL,
 	variations,
 }) => {
@@ -109,6 +110,8 @@ const AudienceVariationsNav = ({
 					onClose={() =>
 						manageDeprecatedVariationsModal.onOpenChange(false)
 					}
+					portletNamespace={portletNamespace}
+					updateVariationURL={updateVariationURL}
 				/>
 			)}
 
@@ -181,6 +184,7 @@ AudienceVariationsNav.propTypes = {
 	defaultVariation: PropTypes.object.isRequired,
 	deprecatedVariations: PropTypes.array.isRequired,
 	getAvailableAudiencesURL: PropTypes.string.isRequired,
+	updateVariationURL: PropTypes.string.isRequired,
 	updateVariationsPriorityURL: PropTypes.string.isRequired,
 	variations: PropTypes.array.isRequired,
 };

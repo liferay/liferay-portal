@@ -21,6 +21,8 @@ const ManageDeprecatedVariationsModal = ({
 	getAvailableAudiencesURL,
 	observer,
 	onClose,
+	portletNamespace,
+	updateVariationURL,
 }) => {
 	const [audienceEntryERC, setAudienceEntryERC] = useState(null);
 	const [availableAudiences, setAvailableAudiences] = useState(audiences);
@@ -59,104 +61,124 @@ const ManageDeprecatedVariationsModal = ({
 				)}
 			</ClayModal.Header>
 
-			<ClayModal.Body>
-				<p>
-					{Liferay.Language.get(
-						'select-the-personalized-variation-using-a-segment-to-convert-it-into-a-personalized-variation-using-an-audience'
-					)}
-				</p>
-
-				<ClayForm.Group>
-					<label htmlFor={deprecatedVariationPickerId}>
+			<form action={updateVariationURL} method="post">
+				<ClayModal.Body>
+					<p>
 						{Liferay.Language.get(
-							'deprecated-personalized-variation'
+							'select-the-personalized-variation-using-a-segment-to-convert-it-into-a-personalized-variation-using-an-audience'
 						)}
-					</label>
+					</p>
 
-					<Picker
-						id={deprecatedVariationPickerId}
-						items={deprecatedVariations}
-						onSelectionChange={setSegmentsEntryId}
-						placeholder={Liferay.Language.get('select-an-option')}
-						selectedKey={segmentsEntryId}
-					>
-						{(deprecatedVariation) => (
-							<Option
-								key={deprecatedVariation.value}
-								textValue={deprecatedVariation.label}
-							>
-								{deprecatedVariation.label}
-							</Option>
+					<ClayForm.Group>
+						<label htmlFor={deprecatedVariationPickerId}>
+							{Liferay.Language.get(
+								'deprecated-personalized-variation'
+							)}
+						</label>
+
+						<Picker
+							id={deprecatedVariationPickerId}
+							items={deprecatedVariations}
+							onSelectionChange={setSegmentsEntryId}
+							placeholder={Liferay.Language.get(
+								'select-an-option'
+							)}
+							selectedKey={segmentsEntryId}
+						>
+							{(deprecatedVariation) => (
+								<Option
+									key={deprecatedVariation.value}
+									textValue={deprecatedVariation.label}
+								>
+									{deprecatedVariation.label}
+								</Option>
+							)}
+						</Picker>
+					</ClayForm.Group>
+
+					<p>
+						{Liferay.Language.get(
+							'select-the-audience-to-replace-the-segment-used-in-the-deprecated-personalized-variation'
 						)}
-					</Picker>
-				</ClayForm.Group>
+					</p>
 
-				<p>
-					{Liferay.Language.get(
-						'select-the-audience-to-replace-the-segment-used-in-the-deprecated-personalized-variation'
-					)}
-				</p>
+					<ClayForm.Group className="mb-0">
+						<label htmlFor={audiencePickerId}>
+							{Liferay.Language.get('audience')}
+						</label>
 
-				<ClayForm.Group className="mb-0">
-					<label htmlFor={audiencePickerId}>
-						{Liferay.Language.get('audience')}
-					</label>
+						<div className="d-flex">
+							<div className="flex-grow-1 mr-2">
+								<Picker
+									disabled={!availableAudiences.length}
+									id={audiencePickerId}
+									items={availableAudiences}
+									onSelectionChange={setAudienceEntryERC}
+									placeholder={Liferay.Language.get(
+										'select-an-option'
+									)}
+									selectedKey={audienceEntryERC}
+								>
+									{(audience) => (
+										<Option
+											key={audience.value}
+											textValue={audience.label}
+										>
+											{audience.label}
+										</Option>
+									)}
+								</Picker>
+							</div>
 
-					<div className="d-flex">
-						<div className="flex-grow-1 mr-2">
-							<Picker
-								disabled={!availableAudiences.length}
-								id={audiencePickerId}
-								items={availableAudiences}
-								onSelectionChange={setAudienceEntryERC}
-								placeholder={Liferay.Language.get(
-									'select-an-option'
-								)}
-								selectedKey={audienceEntryERC}
+							<ClayLink
+								button
+								className="flex-shrink-0"
+								displayType="secondary"
+								href={createAudienceURL}
+								target="_blank"
 							>
-								{(audience) => (
-									<Option
-										key={audience.value}
-										textValue={audience.label}
-									>
-										{audience.label}
-									</Option>
-								)}
-							</Picker>
+								<span className="inline-item inline-item-before">
+									<ClayIcon symbol="shortcut" />
+								</span>
+
+								{Liferay.Language.get('new-audience')}
+							</ClayLink>
 						</div>
+					</ClayForm.Group>
 
-						<ClayLink
-							button
-							className="flex-shrink-0"
-							displayType="secondary"
-							href={createAudienceURL}
-							target="_blank"
-						>
-							<span className="inline-item inline-item-before">
-								<ClayIcon symbol="shortcut" />
-							</span>
+					<input
+						name={`${portletNamespace}audienceEntryERC`}
+						type="hidden"
+						value={audienceEntryERC ?? ''}
+					/>
 
-							{Liferay.Language.get('new-audience')}
-						</ClayLink>
-					</div>
-				</ClayForm.Group>
-			</ClayModal.Body>
+					<input
+						name={`${portletNamespace}segmentsEntryId`}
+						type="hidden"
+						value={segmentsEntryId ?? ''}
+					/>
+				</ClayModal.Body>
 
-			<ClayModal.Footer
-				last={
-					<ClayButton.Group spaced>
-						<ClayButton displayType="secondary" onClick={onClose}>
-							{Liferay.Language.get('cancel')}
-						</ClayButton>
+				<ClayModal.Footer
+					last={
+						<ClayButton.Group spaced>
+							<ClayButton
+								displayType="secondary"
+								onClick={onClose}
+							>
+								{Liferay.Language.get('cancel')}
+							</ClayButton>
 
-						<ClayButton
-							disabled={!audienceEntryERC || !segmentsEntryId}
-						>
-							{Liferay.Language.get('replace-segment')}
-						</ClayButton>
-					</ClayButton.Group>
-				}
-			/>
+							<ClayButton
+								disabled={!audienceEntryERC || !segmentsEntryId}
+								type="submit"
+							>
+								{Liferay.Language.get('replace-segment')}
+							</ClayButton>
+						</ClayButton.Group>
+					}
+				/>
+			</form>
 		</ClayModal>
 	);
 };
@@ -175,6 +197,8 @@ ManageDeprecatedVariationsModal.propTypes = {
 	getAvailableAudiencesURL: PropTypes.string.isRequired,
 	observer: PropTypes.object.isRequired,
 	onClose: PropTypes.func.isRequired,
+	portletNamespace: PropTypes.string.isRequired,
+	updateVariationURL: PropTypes.string.isRequired,
 };
 
 export default ManageDeprecatedVariationsModal;

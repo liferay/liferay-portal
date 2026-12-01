@@ -332,6 +332,20 @@ public class EditAssetListDisplayContext {
 				"/asset_list/update_audience_variations_priority"
 			).buildString()
 		).put(
+			"updateVariationURL",
+			() -> PortletURLBuilder.create(
+				PortalUtil.getControlPanelPortletURL(
+					_httpServletRequest, _themeDisplay.getScopeGroup(),
+					AssetListPortletKeys.ASSET_LIST, 0, 0,
+					PortletRequest.ACTION_PHASE)
+			).setActionName(
+				"/asset_list/update_asset_list_entry_audience_variation"
+			).setBackURL(
+				getBackURL()
+			).setParameter(
+				"assetListEntryId", getAssetListEntryId()
+			).buildString()
+		).put(
 			"variations",
 			_getAssetListEntryAudienceEntryRelJSONArray(
 				_getAssetListEntryAudienceEntryRels())
