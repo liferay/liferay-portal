@@ -57,6 +57,7 @@ import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactory;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
@@ -68,6 +69,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
 import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -600,6 +602,57 @@ public class PublishLayoutMVCActionCommandTest {
 	}
 
 	@Test
+	@TestInfo("LPD-118537")
+	public void testPublishedLayoutStatusByUser() throws Exception {
+		User user = UserTestUtil.addUser();
+
+		_layout = LayoutTestUtil.addTypeContentLayout(user.getUserId(), _group);
+
+		_draftLayout = _layout.fetchDraftLayout();
+
+		_segmentsExperienceId =
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				_draftLayout.getPlid());
+
+		FragmentEntryLink fragmentEntryLink = _addFragmentEntryLinkToLayout(
+			StringBundler.concat(
+				"<h1 data-lfr-editable-id=\"element-text\" ",
+				"data-lfr-editable-type=\"text\">",
+				RandomTestUtil.randomString(), "</h1>"));
+
+		ContentLayoutTestUtil.publishLayout(_draftLayout, _layout);
+
+		_assertStatusByUser(TestPropsValues.getUser(), user);
+
+		_fragmentEntryLinkLocalService.updateFragmentEntryLink(
+			TestPropsValues.getUserId(),
+			fragmentEntryLink.getFragmentEntryLinkId(),
+			JSONUtil.put(
+				FragmentEntryProcessorConstants.
+					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
+				JSONUtil.put(
+					"element-text",
+					JSONUtil.put("en_US", RandomTestUtil.randomString()))
+			).toString(),
+			false);
+
+		User publishingUser = UserTestUtil.addCompanyAdminUser(
+			_companyLocalService.getCompany(_group.getCompanyId()));
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				publishingUser,
+				PermissionCheckerFactoryUtil.create(publishingUser))) {
+
+			ContentLayoutTestUtil.publishLayout(
+				_draftLayout, _layout,
+				ServiceContextTestUtil.getServiceContext(
+					_group.getGroupId(), publishingUser.getUserId()));
+		}
+
+		_assertStatusByUser(publishingUser, user);
+	}
+
+	@Test
 	public void testPublishedLayoutWithNoninstanciablePortlet()
 		throws Exception {
 
@@ -953,6 +1006,18 @@ public class PublishLayoutMVCActionCommandTest {
 			_assertPortletPreferences(
 				_layout, entry.getValue(), entry.getKey());
 		}
+	}
+
+	private void _assertStatusByUser(User statusByUser, User user)
+		throws Exception {
+
+		Layout layout = _layoutLocalService.getLayout(_layout.getPlid());
+
+		Assert.assertEquals(
+			statusByUser.getUserId(), layout.getStatusByUserId());
+		Assert.assertEquals(
+			statusByUser.getFullName(), layout.getStatusByUserName());
+		Assert.assertEquals(user.getUserId(), layout.getUserId());
 	}
 
 	private DDMFormField _createDDMFormField() {

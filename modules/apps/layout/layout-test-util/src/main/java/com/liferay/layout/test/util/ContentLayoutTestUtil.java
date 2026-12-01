@@ -712,7 +712,7 @@ public class ContentLayoutTestUtil {
 					Layout.class, Layout.class, ServiceContext.class, long.class
 				},
 				draftLayout, layout, serviceContext,
-				TestPropsValues.getUserId());
+				serviceContext.getUserId());
 		}
 		finally {
 			ServiceContextThreadLocal.popServiceContext();
