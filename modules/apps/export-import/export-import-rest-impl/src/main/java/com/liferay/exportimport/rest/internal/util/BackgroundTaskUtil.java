@@ -28,6 +28,8 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
+import jakarta.ws.rs.BadRequestException;
+
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -66,6 +68,10 @@ public class BackgroundTaskUtil {
 			}
 			else if (fieldName.equals("id")) {
 				fieldName = "backgroundTaskId";
+			}
+			else if (!fieldName.equals("name") && !fieldName.equals("status")) {
+				throw new BadRequestException(
+					"Unable to sort by \"" + sort.getFieldName() + "\"");
 			}
 
 			if (sort.isReverse()) {

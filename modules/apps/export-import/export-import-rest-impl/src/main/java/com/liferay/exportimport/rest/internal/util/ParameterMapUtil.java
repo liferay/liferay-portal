@@ -636,6 +636,12 @@ public class ParameterMapUtil {
 			for (PortletDataHandlerControl portletDataHandlerControl :
 					portletDataHandlerControls) {
 
+				if (portletDataHandlerControl == null) {
+					throw new BadRequestException(
+						"Portlet data handler controls must not contain null " +
+							"values");
+				}
+
 				PortletDataHandlerControl previousPortletDataHandlerControl =
 					portletDataHandlerControlsMap.put(
 						portletDataHandlerControl.getName(),
