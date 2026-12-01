@@ -30,7 +30,7 @@ import java.util.Map;
 public class ListTypeEntryUtil {
 
 	public static com.liferay.list.type.model.ListTypeEntry toListTypeEntry(
-		ListTypeEntry listTypeEntry,
+		long companyId, ListTypeEntry listTypeEntry,
 		ListTypeEntryLocalService listTypeEntryLocalService) {
 
 		com.liferay.list.type.model.ListTypeEntry serviceBuilderListTypeEntry =
@@ -47,6 +47,11 @@ public class ListTypeEntryUtil {
 			LocaleUtil.getSiteDefault(), key -> listTypeEntry.getName());
 
 		serviceBuilderListTypeEntry.setNameMap(nameMap);
+
+		if (FeatureFlagManagerUtil.isEnabled(companyId, "LPD-106273")) {
+			serviceBuilderListTypeEntry.setPriority(
+				GetterUtil.getInteger(listTypeEntry.getPriority()));
+		}
 
 		serviceBuilderListTypeEntry.setSystem(
 			GetterUtil.getBoolean(listTypeEntry.getSystem()));

@@ -227,7 +227,8 @@ public class ListTypeDefinitionResourceImpl
 				transformToList(
 					listTypeDefinition.getListTypeEntries(),
 					listTypeEntry -> ListTypeEntryUtil.toListTypeEntry(
-						listTypeEntry, _listTypeEntryLocalService)),
+						contextCompany.getCompanyId(), listTypeEntry,
+						_listTypeEntryLocalService)),
 				_createServiceContext(listTypeDefinition)));
 	}
 
@@ -247,7 +248,8 @@ public class ListTypeDefinitionResourceImpl
 				transformToList(
 					listTypeDefinition.getListTypeEntries(),
 					listTypeEntry -> ListTypeEntryUtil.toListTypeEntry(
-						listTypeEntry, _listTypeEntryLocalService)),
+						contextCompany.getCompanyId(), listTypeEntry,
+						_listTypeEntryLocalService)),
 				_createServiceContext(listTypeDefinition)));
 	}
 
