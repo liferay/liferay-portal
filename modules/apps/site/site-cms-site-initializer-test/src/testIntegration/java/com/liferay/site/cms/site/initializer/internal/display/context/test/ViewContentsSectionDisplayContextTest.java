@@ -278,7 +278,7 @@ public class ViewContentsSectionDisplayContextTest
 	@FeatureFlag("LPD-114063")
 	@Test
 	@TestInfo("LPD-116791")
-	public void testGetFDSActionDropdownItemsWithEditPermissionsEnabled()
+	public void testGetFDSActionDropdownItemsWithManagePermissionsEnabled()
 		throws Exception {
 
 		List<FDSActionDropdownItem> fdsActionDropdownItems =
@@ -288,23 +288,21 @@ public class ViewContentsSectionDisplayContextTest
 			fdsActionDropdownItems.toString(), 18,
 			fdsActionDropdownItems.size());
 
-		FDSActionDropdownItem editPermissionsFDSActionDropdownItem =
+		FDSActionDropdownItem managePermissionsFDSActionDropdownItem =
 			fdsActionDropdownItems.get(15);
 
 		FrontendDataSetTestUtil.assertFDSActionDropdownItem(
-			"password-policies", "edit-permissions", "Manage Permissions",
-			"get", editPermissionsFDSActionDropdownItem);
+			"password-policies", "manage-permissions", "Manage Permissions",
+			"get", managePermissionsFDSActionDropdownItem);
 
-		String href = (String)editPermissionsFDSActionDropdownItem.get("href");
+		String href = (String)managePermissionsFDSActionDropdownItem.get(
+			"href");
 
 		Assert.assertTrue(
 			href.contains(
 				GroupConstants.CMS_FRIENDLY_URL +
 					"/permissions?className={entryClassName}&classPK=" +
-						"{embedded.id}&backURL="));
-
-		Assert.assertEquals(
-			"link", editPermissionsFDSActionDropdownItem.get("target"));
+						"{embedded.id}&redirect="));
 
 		FrontendDataSetTestUtil.assertFDSActionDropdownItem(
 			"password-policies", "permissions-menu", "Permissions", null,
