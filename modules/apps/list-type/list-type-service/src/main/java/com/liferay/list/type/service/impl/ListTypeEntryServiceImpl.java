@@ -36,7 +36,7 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 	@Override
 	public ListTypeEntry addListTypeEntry(
 			String externalReferenceCode, long listTypeDefinitionId, String key,
-			Map<Locale, String> nameMap, boolean system)
+			Map<Locale, String> nameMap, int priority, boolean system)
 		throws PortalException {
 
 		ListTypeDefinition listTypeDefinition =
@@ -49,7 +49,7 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 
 		return listTypeEntryLocalService.addListTypeEntry(
 			externalReferenceCode, getUserId(), listTypeDefinitionId, key,
-			nameMap, system);
+			nameMap, priority, system);
 	}
 
 	@Override
@@ -162,7 +162,7 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 	@Override
 	public ListTypeEntry updateListTypeEntry(
 			String externalReferenceCode, long listTypeEntryId,
-			Map<Locale, String> nameMap)
+			Map<Locale, String> nameMap, int priority)
 		throws PortalException {
 
 		ListTypeEntry listTypeEntry = listTypeEntryPersistence.findByPrimaryKey(
@@ -173,7 +173,7 @@ public class ListTypeEntryServiceImpl extends ListTypeEntryServiceBaseImpl {
 			ActionKeys.UPDATE);
 
 		return listTypeEntryLocalService.updateListTypeEntry(
-			externalReferenceCode, listTypeEntryId, nameMap);
+			externalReferenceCode, listTypeEntryId, nameMap, priority);
 	}
 
 	@Reference(

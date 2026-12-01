@@ -95,6 +95,7 @@
 		<exception>ListTypeDefinitionSystem</exception>
 		<exception>ListTypeEntryKey</exception>
 		<exception>ListTypeEntryName</exception>
+		<exception>ListTypeEntryPriority</exception>
 		<exception>ListTypeEntrySystem</exception>
 		<exception>RequiredListTypeDefinition</exception>
 	</exceptions>
