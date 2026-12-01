@@ -253,14 +253,15 @@ public class CustomJspBagRegistryUtil {
 	private static final Map<ServiceReference<CustomJspBag>, CustomJspBag>
 		_customJspBagsMap = new ConcurrentHashMap<>();
 	private static String _portalWebDir;
-	private static final ServiceTracker<CustomJspBag, CustomJspBag>
-		_serviceTracker;
+	private static final ServiceTracker
+		<CustomJspBag, Map.Entry<String, CustomJspBag>> _serviceTracker;
 
 	private static class CustomJspBagRegistryUtilServiceTrackerCustomizer
-		implements ServiceTrackerCustomizer<CustomJspBag, CustomJspBag> {
+		implements ServiceTrackerCustomizer
+			<CustomJspBag, Map.Entry<String, CustomJspBag>> {
 
 		@Override
-		public CustomJspBag addingService(
+		public Map.Entry<String, CustomJspBag> addingService(
 			ServiceReference<CustomJspBag> serviceReference) {
 
 			CustomJspBag customJspBag = _bundleContext.getService(
@@ -343,28 +344,24 @@ public class CustomJspBagRegistryUtil {
 
 			_customJspBagsMap.put(serviceReference, customJspBag);
 
-			return customJspBag;
+			return Map.entry(contextId, customJspBag);
 		}
 
 		@Override
 		public void modifiedService(
 			ServiceReference<CustomJspBag> serviceReference,
-			CustomJspBag customJspBag) {
-
-			removedService(serviceReference, customJspBag);
-
-			addingService(serviceReference);
+			Map.Entry<String, CustomJspBag> entry) {
 		}
 
 		@Override
 		public void removedService(
 			ServiceReference<CustomJspBag> serviceReference,
-			CustomJspBag customJspBag) {
+			Map.Entry<String, CustomJspBag> entry) {
 
 			_bundleContext.ungetService(serviceReference);
 
-			String contextId = GetterUtil.getString(
-				serviceReference.getProperty("context.id"));
+			String contextId = entry.getKey();
+			CustomJspBag customJspBag = entry.getValue();
 
 			for (String customJsp : customJspBag.getCustomJsps()) {
 				String customJspDir = customJspBag.getCustomJspDir();
