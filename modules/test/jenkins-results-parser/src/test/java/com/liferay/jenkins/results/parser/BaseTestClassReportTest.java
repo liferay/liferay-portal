@@ -60,10 +60,10 @@ public class BaseTestClassReportTest
 
 		String status = RandomTestUtil.randomString();
 
-		DefaultTestClassReport defaultTestClassReport =
-			_getDefaultTestClassReport("SKIPPED", status);
-
 		try {
+			DefaultTestClassReport defaultTestClassReport =
+				_getDefaultTestClassReport("SKIPPED", status);
+
 			defaultTestClassReport.getStatus();
 
 			Assert.fail();
