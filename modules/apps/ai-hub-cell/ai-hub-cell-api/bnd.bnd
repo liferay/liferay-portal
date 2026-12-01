@@ -3,4 +3,5 @@ Bundle-SymbolicName: com.liferay.ai.hub.cell.api
 Bundle-Version: 3.1.2
 Export-Package:\
 	com.liferay.ai.hub.cell.authorization,\
+	com.liferay.ai.hub.cell.client,\
 	com.liferay.ai.hub.cell.configuration
