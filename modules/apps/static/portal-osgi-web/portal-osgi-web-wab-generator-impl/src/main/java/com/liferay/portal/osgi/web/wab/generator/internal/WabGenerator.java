@@ -5,6 +5,7 @@
 
 package com.liferay.portal.osgi.web.wab.generator.internal;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.portal.file.install.FileInstaller;
 import com.liferay.portal.kernel.dependency.manager.DependencyManagerSyncUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -42,7 +43,6 @@ import java.util.zip.ZipFile;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.BundleEvent;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -160,11 +160,7 @@ public class WabGenerator
 
 	@Deactivate
 	protected void deactivate() throws Exception {
-		_serviceRegistration.unregister();
-
-		_serviceRegistration = null;
-
-		_urlStreamHandlerServiceServiceRegistration.unregister();
+		_activationScope.close();
 	}
 
 	private Set<String> _getRequiredForStartupContextPaths(Path path)
@@ -215,8 +211,9 @@ public class WabGenerator
 	}
 
 	private void _registerArtifactUrlTransformer(BundleContext bundleContext) {
-		_serviceRegistration = bundleContext.registerService(
-			FileInstaller.class, new WarArtifactUrlTransformer(), null);
+		_activationScope.add(
+			bundleContext.registerService(
+				FileInstaller.class, new WarArtifactUrlTransformer(), null));
 	}
 
 	private void _registerURLStreamHandlerService(BundleContext bundleContext) {
@@ -226,25 +223,23 @@ public class WabGenerator
 
 		ClassLoader classLoader = clazz.getClassLoader();
 
-		_urlStreamHandlerServiceServiceRegistration =
+		_activationScope.add(
 			bundleContext.registerService(
 				URLStreamHandlerService.class.getName(),
 				new WabURLStreamHandlerService(classLoader, this),
 				HashMapDictionaryBuilder.<String, Object>put(
 					URLConstants.URL_HANDLER_PROTOCOL,
 					new String[] {"webbundle"}
-				).build());
+				).build()));
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(WabGenerator.class);
 
-	private ServiceRegistration<FileInstaller> _serviceRegistration;
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference(
 		target = "(&(original.bean=true)(bean.id=jakarta.servlet.ServletContext))"
 	)
 	private ServletContext _servletContext;
-
-	private ServiceRegistration<?> _urlStreamHandlerServiceServiceRegistration;
 
 }
