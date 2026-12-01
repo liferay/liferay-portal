@@ -211,6 +211,54 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 	}
 
 	@Test
+	@TestInfo("LPD-117361")
+	public void testCopyContentLayoutKeepsImageAltFieldId() throws Exception {
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		FragmentEntryLink draftFragmentEntryLink =
+			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+				JSONUtil.put(
+					FragmentEntryProcessorConstants.
+						KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
+					JSONUtil.put(
+						"image-square",
+						JSONUtil.put(
+							"config", JSONUtil.put("altFieldId", "title")))
+				).toString(),
+				draftLayout,
+				_segmentsExperienceLocalService.
+					fetchDefaultSegmentsExperienceId(draftLayout.getPlid()));
+
+		_layoutLocalService.copyLayoutContent(draftLayout, layout);
+
+		FragmentEntryLink fragmentEntryLink =
+			_fragmentEntryLinkLocalService.fetchFragmentEntryLink(
+				_group.getGroupId(),
+				draftFragmentEntryLink.getExternalReferenceCode(),
+				layout.getPlid());
+
+		Assert.assertNotNull(fragmentEntryLink);
+
+		JSONObject editableValuesJSONObject =
+			fragmentEntryLink.getEditableValuesJSONObject();
+
+		JSONObject editableProcessorJSONObject =
+			editableValuesJSONObject.getJSONObject(
+				FragmentEntryProcessorConstants.
+					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR);
+
+		JSONObject configJSONObject = editableProcessorJSONObject.getJSONObject(
+			"image-square"
+		).getJSONObject(
+			"config"
+		);
+
+		Assert.assertEquals("title", configJSONObject.getString("altFieldId"));
+	}
+
+	@Test
 	@TestInfo("LPD-106987")
 	public void testCopyContentLayoutStructure() throws Exception {
 		_testCopyContentLayoutStructure();
