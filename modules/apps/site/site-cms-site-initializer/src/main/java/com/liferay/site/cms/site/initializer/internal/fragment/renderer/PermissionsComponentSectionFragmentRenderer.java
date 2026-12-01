@@ -133,11 +133,11 @@ public class PermissionsComponentSectionFragmentRenderer
 		).put(
 			"classPK", classPK
 		).put(
-			"defaultsSections", _getDefaultsSections(className, classPK)
+			"defaultSections", _getDefaultSections(className, classPK)
 		).build();
 	}
 
-	private List<String> _getDefaultsSections(String className, long classPK) {
+	private List<String> _getDefaultSections(String className, long classPK) {
 		if (!Objects.equals(className, ObjectEntryFolder.class.getName())) {
 			return Collections.emptyList();
 		}

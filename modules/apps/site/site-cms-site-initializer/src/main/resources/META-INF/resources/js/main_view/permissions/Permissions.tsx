@@ -14,16 +14,16 @@ import {OBJECT_ENTRY_FOLDER_CLASS_NAME} from '../../common/utils/constants';
 
 import './Permissions.scss';
 
-type DefaultsSection = 'contents' | 'files' | 'subfolders';
+type DefaultSection = 'contents' | 'files' | 'subfolders';
 
 interface PermissionsProps {
 	backURL: string;
 	className: string;
 	classPK: number;
-	defaultsSections: DefaultsSection[];
+	defaultSections: DefaultSection[];
 }
 
-const DEFAULTS_SECTION_LABELS: Record<DefaultsSection, string> = {
+const DEFAULT_SECTION_LABELS: Record<DefaultSection, string> = {
 	contents: Liferay.Language.get('contents'),
 	files: Liferay.Language.get('files'),
 	subfolders: Liferay.Language.get('subfolders'),
@@ -31,11 +31,11 @@ const DEFAULTS_SECTION_LABELS: Record<DefaultsSection, string> = {
 
 const OWN_PERMISSIONS = 'own-permissions';
 
-type SectionType = DefaultsSection | typeof OWN_PERMISSIONS;
+type SectionType = DefaultSection | typeof OWN_PERMISSIONS;
 
 function getSectionLabel(className: string, section: SectionType) {
 	if (section !== OWN_PERMISSIONS) {
-		return DEFAULTS_SECTION_LABELS[section];
+		return DEFAULT_SECTION_LABELS[section];
 	}
 
 	if (className === OBJECT_ENTRY_FOLDER_CLASS_NAME) {
@@ -48,12 +48,12 @@ function getSectionLabel(className: string, section: SectionType) {
 export default function Permissions({
 	backURL,
 	className,
-	defaultsSections,
+	defaultSections,
 }: PermissionsProps) {
 	const [activeSection, setActiveSection] =
 		useState<SectionType>(OWN_PERMISSIONS);
 
-	const sections: SectionType[] = [OWN_PERMISSIONS, ...defaultsSections];
+	const sections: SectionType[] = [OWN_PERMISSIONS, ...defaultSections];
 
 	return (
 		<>
@@ -75,7 +75,7 @@ export default function Permissions({
 
 			<ClayLayout.ContainerFluid size={false}>
 				<ClayLayout.Row className="min-vh-100">
-					{defaultsSections.length > 1 && (
+					{defaultSections.length > 1 && (
 						<ClayLayout.Col
 							className="cms-sidebar-nav sidebar-layout"
 							md="auto"
