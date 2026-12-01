@@ -292,6 +292,8 @@ public class EditAssetListDisplayContext {
 				"assetListEntryId", getAssetListEntryId()
 			).buildString()
 		).put(
+			"assetListEntryId", getAssetListEntryId()
+		).put(
 			"assetListEntryValid", _isAssetListEntryValid()
 		).put(
 			"audiences",

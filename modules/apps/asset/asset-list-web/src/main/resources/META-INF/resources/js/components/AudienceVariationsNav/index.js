@@ -10,7 +10,7 @@ import {useModal} from '@clayui/modal';
 import {ClayTooltipProvider} from '@clayui/tooltip';
 import {sub} from 'frontend-js-web';
 import PropTypes from 'prop-types';
-import React from 'react';
+import React, {useEffect} from 'react';
 
 import AddAudienceVariationModal from './AddAudienceVariationModal';
 import HiddenVariationsModal from './HiddenVariationsModal';
@@ -19,6 +19,7 @@ import SortableList from './SortableList';
 
 const AudienceVariationsNav = ({
 	addVariationURL,
+	assetListEntryId,
 	assetListEntryValid,
 	audiences,
 	createAudienceURL,
@@ -37,11 +38,43 @@ const AudienceVariationsNav = ({
 
 	const addVariationModal = useModal();
 
-	const hiddenVariationsModal = useModal({
-		defaultOpen: hasDeprecatedVariations && !!audiences.length,
-	});
+	const hiddenVariationsModal = useModal();
 
 	const manageDeprecatedVariationsModal = useModal();
+
+	const {onOpenChange: onHiddenVariationsModalOpenChange} =
+		hiddenVariationsModal;
+
+	useEffect(() => {
+		if (!hasDeprecatedVariations || !audiences.length) {
+			return;
+		}
+
+		const handleVisibility = async () => {
+			const shown = await Liferay.Util.Session.get(
+				`${portletNamespace}hasHiddenVariationsModalBeenShown_${assetListEntryId}`
+			);
+
+			if (shown === 'true') {
+				return;
+			}
+
+			onHiddenVariationsModalOpenChange(true);
+
+			Liferay.Util.Session.set(
+				`${portletNamespace}hasHiddenVariationsModalBeenShown_${assetListEntryId}`,
+				'true'
+			);
+		};
+
+		handleVisibility();
+	}, [
+		assetListEntryId,
+		audiences.length,
+		hasDeprecatedVariations,
+		onHiddenVariationsModalOpenChange,
+		portletNamespace,
+	]);
 
 	const handleAddVariation = () => addVariationModal.onOpenChange(true);
 
@@ -178,6 +211,7 @@ const AudienceVariationsNav = ({
 
 AudienceVariationsNav.propTypes = {
 	addVariationURL: PropTypes.string.isRequired,
+	assetListEntryId: PropTypes.number.isRequired,
 	assetListEntryValid: PropTypes.bool.isRequired,
 	audiences: PropTypes.array.isRequired,
 	createAudienceURL: PropTypes.string.isRequired,
