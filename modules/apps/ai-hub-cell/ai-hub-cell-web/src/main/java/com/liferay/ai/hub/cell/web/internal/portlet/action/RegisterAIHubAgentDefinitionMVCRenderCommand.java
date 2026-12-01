@@ -6,8 +6,8 @@
 package com.liferay.ai.hub.cell.web.internal.portlet.action;
 
 import com.liferay.ai.hub.cell.client.AIHubClient;
+import com.liferay.ai.hub.cell.util.AIHubAgentDefinitionServiceAccountUtil;
 import com.liferay.ai.hub.cell.web.internal.display.context.RegisterAIHubAgentDefinitionDisplayContext;
-import com.liferay.ai.hub.cell.web.internal.util.AIHubAgentDefinitionServiceAccountUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.constants.MVCRenderConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;

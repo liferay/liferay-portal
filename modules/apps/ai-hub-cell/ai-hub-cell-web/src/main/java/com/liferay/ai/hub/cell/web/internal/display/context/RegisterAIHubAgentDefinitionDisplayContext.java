@@ -6,7 +6,7 @@
 package com.liferay.ai.hub.cell.web.internal.display.context;
 
 import com.liferay.ai.hub.cell.client.AIHubClient;
-import com.liferay.ai.hub.cell.web.internal.util.AIHubAgentDefinitionServiceAccountUtil;
+import com.liferay.ai.hub.cell.util.AIHubAgentDefinitionServiceAccountUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;

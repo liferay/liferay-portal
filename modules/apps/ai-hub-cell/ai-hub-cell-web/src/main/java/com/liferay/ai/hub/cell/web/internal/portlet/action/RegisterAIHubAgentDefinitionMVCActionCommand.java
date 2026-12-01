@@ -6,7 +6,7 @@
 package com.liferay.ai.hub.cell.web.internal.portlet.action;
 
 import com.liferay.ai.hub.cell.client.AIHubClient;
-import com.liferay.ai.hub.cell.web.internal.util.AIHubAgentDefinitionServiceAccountUtil;
+import com.liferay.ai.hub.cell.util.AIHubAgentDefinitionServiceAccountUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.DuplicateUserExternalReferenceCodeException;
 import com.liferay.portal.kernel.exception.PortalException;
