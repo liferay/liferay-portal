@@ -99,6 +99,9 @@
 			.color-stripe {
 				border-bottom-left-radius: 4px;
 				border-top-left-radius: 4px;
+				bottom: -1px;
+				left: -1px;
+				top: -1px;
 			}
 
 			.criterion-row-root {
@@ -106,6 +109,7 @@
 				border-color: $cadmin-secondary-l2;
 				border-width: 1px;
 				padding: 16px;
+				position: relative;
 
 				&:focus-visible {
 					border-color: $primary;
@@ -131,7 +135,7 @@
 		}
 
 		.conjunction-container {
-			margin: 8px 16px;
+			margin: 8px 0;
 
 			.conjunction-button {
 				background-color: transparent;

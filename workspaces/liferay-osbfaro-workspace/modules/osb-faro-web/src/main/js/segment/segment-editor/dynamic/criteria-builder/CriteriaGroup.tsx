@@ -262,14 +262,16 @@ class CriteriaGroup extends React.Component<ICriteriaGroupProps> {
 
 		const NestedCriteriaGroupWithDrag = this.NestedCriteriaGroupWithDrag;
 
-		// A criterion row is a list item itself, while a nested group takes
-		// this wrapper as its list item.
+		// A list holds only its items, so the conjunction before an item is
+		// drawn inside that item. Screen readers that number the items by
+		// their position among the children of the list depend on it.
 
 		return (
-			<div
-				className={classes}
-				role={criterionGroup && !sequential ? 'listitem' : undefined}
-			>
+			<div className={classes} role={sequential ? undefined : 'listitem'}>
+				{!sequential &&
+					index > 0 &&
+					this.renderConjunction(index, disabled)}
+
 				{criterionGroup ? (
 					<NestedCriteriaGroupWithDrag
 						channelId={channelId}
@@ -418,7 +420,8 @@ class CriteriaGroup extends React.Component<ICriteriaGroupProps> {
 											: criterion.rowId
 									}`}
 								>
-									{index !== 0 &&
+									{sequential &&
+										index !== 0 &&
 										this.renderConjunction(index, atLimit)}
 
 									{this.renderCriterion(

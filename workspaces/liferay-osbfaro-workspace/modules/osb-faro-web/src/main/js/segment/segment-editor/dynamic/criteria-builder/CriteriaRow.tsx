@@ -537,7 +537,6 @@ class CriteriaRow extends React.Component<
 				keyboardTarget,
 				precedingConjunction,
 				referencedEntities,
-				sequential,
 				stepNumber,
 			},
 			state: {selectedProperty},
@@ -565,7 +564,7 @@ class CriteriaRow extends React.Component<
 				<div
 					aria-label={label}
 					className={classes}
-					role={sequential ? 'group' : 'listitem'}
+					role="group"
 					tabIndex={0}
 				>
 					<div
