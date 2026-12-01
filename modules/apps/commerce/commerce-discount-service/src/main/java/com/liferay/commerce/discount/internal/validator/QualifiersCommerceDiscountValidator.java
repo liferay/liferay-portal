@@ -34,11 +34,6 @@ public class QualifiersCommerceDiscountValidator
 	public static final String KEY = "qualifiers";
 
 	@Override
-	public String getKey() {
-		return KEY;
-	}
-
-	@Override
 	public CommerceDiscountValidatorResult validate(
 			CommerceContext commerceContext, CommerceDiscount commerceDiscount)
 		throws PortalException {

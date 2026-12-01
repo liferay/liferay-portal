@@ -38,11 +38,6 @@ public class OrderCommerceDiscountValidator
 	public static final String KEY = "order";
 
 	@Override
-	public String getKey() {
-		return KEY;
-	}
-
-	@Override
 	public CommerceDiscountValidatorResult validate(
 			CommerceContext commerceContext, CommerceDiscount commerceDiscount)
 		throws PortalException {

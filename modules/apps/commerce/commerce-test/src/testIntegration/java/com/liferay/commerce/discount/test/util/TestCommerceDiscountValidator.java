@@ -19,13 +19,6 @@ import java.util.Objects;
 public class TestCommerceDiscountValidator
 	implements CommerceDiscountValidator {
 
-	public static final String KEY = "test";
-
-	@Override
-	public String getKey() {
-		return KEY;
-	}
-
 	@Override
 	public CommerceDiscountValidatorResult validate(
 			CommerceContext commerceContext, CommerceDiscount commerceDiscount)

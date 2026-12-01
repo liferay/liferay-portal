@@ -14,8 +14,6 @@ import com.liferay.portal.kernel.exception.PortalException;
  */
 public interface CommerceDiscountValidator {
 
-	public String getKey();
-
 	public CommerceDiscountValidatorResult validate(
 			CommerceContext commerceContext, CommerceDiscount commerceDiscount)
 		throws PortalException;
