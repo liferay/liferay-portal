@@ -39,6 +39,7 @@ import com.liferay.portal.kernel.workflow.WorkflowHandlerRegistryUtil;
 import com.liferay.translation.exception.XLIFFFileException;
 import com.liferay.translation.exporter.TranslationInfoItemFieldValuesExporter;
 import com.liferay.translation.importer.TranslationInfoItemFieldValuesImporter;
+import com.liferay.translation.internal.exporter.XLIFF20InfoFormTranslationExporter;
 import com.liferay.translation.model.TranslationEntry;
 import com.liferay.translation.model.TranslationEntryTable;
 import com.liferay.translation.service.base.TranslationEntryLocalServiceBaseImpl;
@@ -394,9 +395,9 @@ public class TranslationEntryLocalServiceImpl
 	@Reference
 	private WorkflowInstanceLinkLocalService _workflowInstanceLinkLocalService;
 
-	@Reference(target = "(content.type=application/xliff+xml)")
-	private TranslationInfoItemFieldValuesExporter
-		_xliffTranslationInfoItemFieldValuesExporter;
+	private final TranslationInfoItemFieldValuesExporter
+		_xliffTranslationInfoItemFieldValuesExporter =
+			new XLIFF20InfoFormTranslationExporter();
 
 	@Reference(target = "(content.type=application/xliff+xml)")
 	private TranslationInfoItemFieldValuesImporter

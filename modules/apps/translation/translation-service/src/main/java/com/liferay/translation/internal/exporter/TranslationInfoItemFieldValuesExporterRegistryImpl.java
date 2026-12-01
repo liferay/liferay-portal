@@ -5,17 +5,14 @@
 
 package com.liferay.translation.internal.exporter;
 
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.translation.exporter.TranslationInfoItemFieldValuesExporter;
 import com.liferay.translation.exporter.TranslationInfoItemFieldValuesExporterRegistry;
 
 import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
 
-import org.osgi.framework.BundleContext;
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 
 /**
  * @author Alejandro Tardín
@@ -28,29 +25,31 @@ public class TranslationInfoItemFieldValuesExporterRegistryImpl
 	public TranslationInfoItemFieldValuesExporter
 		getTranslationInfoItemFieldValuesExporter(String mimeType) {
 
-		return _serviceTrackerMap.getService(mimeType);
+		for (TranslationInfoItemFieldValuesExporter
+				translationInfoItemFieldValuesExporter :
+					_translationInfoItemFieldValuesExporters) {
+
+			if (Objects.equals(
+					translationInfoItemFieldValuesExporter.getMimeType(),
+					mimeType)) {
+
+				return translationInfoItemFieldValuesExporter;
+			}
+		}
+
+		return null;
 	}
 
 	@Override
 	public Collection<TranslationInfoItemFieldValuesExporter>
 		getTranslationInfoItemFieldValuesExporters() {
 
-		return _serviceTrackerMap.values();
+		return _translationInfoItemFieldValuesExporters;
 	}
 
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, TranslationInfoItemFieldValuesExporter.class,
-			"content.type");
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerMap.close();
-	}
-
-	private volatile ServiceTrackerMap
-		<String, TranslationInfoItemFieldValuesExporter> _serviceTrackerMap;
+	private final List<TranslationInfoItemFieldValuesExporter>
+		_translationInfoItemFieldValuesExporters = List.of(
+			new XLIFF12InfoFormTranslationExporter(),
+			new XLIFF20InfoFormTranslationExporter());
 
 }

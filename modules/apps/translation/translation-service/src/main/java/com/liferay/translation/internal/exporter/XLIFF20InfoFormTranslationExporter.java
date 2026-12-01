@@ -46,15 +46,9 @@ import net.sf.okapi.lib.xliff2.core.StartFileData;
 import net.sf.okapi.lib.xliff2.core.Unit;
 import net.sf.okapi.lib.xliff2.writer.XLIFFWriter;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Alejandro Tardín
  */
-@Component(
-	property = "content.type=application/xliff+xml",
-	service = TranslationInfoItemFieldValuesExporter.class
-)
 public class XLIFF20InfoFormTranslationExporter
 	implements TranslationInfoItemFieldValuesExporter {
 

@@ -39,15 +39,9 @@ import java.util.Map;
 
 import net.sf.okapi.common.resource.TextFragment;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Alejandro Tardín
  */
-@Component(
-	property = "content.type=application/x-xliff+xml",
-	service = TranslationInfoItemFieldValuesExporter.class
-)
 public class XLIFF12InfoFormTranslationExporter
 	implements TranslationInfoItemFieldValuesExporter {
 

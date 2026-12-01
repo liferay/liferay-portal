@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.translation.exporter.TranslationInfoItemFieldValuesExporter;
+import com.liferay.translation.exporter.TranslationInfoItemFieldValuesExporterRegistry;
 import com.liferay.translation.importer.TranslationInfoItemFieldValuesImporter;
 import com.liferay.translation.test.util.TranslationTestUtil;
 
@@ -46,6 +47,11 @@ public class XLIFF20TranslationInfoItemFieldValuesExporterTest {
 	@Before
 	public void setUp() throws Exception {
 		_group = GroupTestUtil.addGroup();
+
+		_xliffTranslationInfoItemFieldValuesExporter =
+			_translationInfoItemFieldValuesExporterRegistry.
+				getTranslationInfoItemFieldValuesExporter(
+					"application/xliff+xml");
 	}
 
 	@Test
@@ -228,7 +234,10 @@ public class XLIFF20TranslationInfoItemFieldValuesExporterTest {
 	@Inject
 	private InfoItemServiceRegistry _infoItemServiceRegistry;
 
-	@Inject(filter = "content.type=application/xliff+xml")
+	@Inject
+	private TranslationInfoItemFieldValuesExporterRegistry
+		_translationInfoItemFieldValuesExporterRegistry;
+
 	private TranslationInfoItemFieldValuesExporter
 		_xliffTranslationInfoItemFieldValuesExporter;
 
