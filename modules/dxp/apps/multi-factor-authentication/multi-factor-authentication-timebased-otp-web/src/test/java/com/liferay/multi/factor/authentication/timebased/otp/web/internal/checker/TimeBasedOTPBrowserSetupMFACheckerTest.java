@@ -17,15 +17,21 @@ import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.audit.AuditRequestContext;
 import com.liferay.portal.kernel.audit.AuditRequestContextThreadLocal;
 import com.liferay.portal.kernel.audit.AuditRouter;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
+import com.liferay.portal.kernel.security.fips.FIPSAuditEvent;
+import com.liferay.portal.kernel.security.fips.FIPSAuditUtil;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
+import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
@@ -257,6 +263,8 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 	public void testVerifyBrowserRequest() throws Exception {
 		_testVerifyBrowserRequest();
 		_testVerifyBrowserRequestWhenAlgorithmIsNull();
+		_testVerifyBrowserRequestWhenSharedSecretIsShort();
+		_testVerifyBrowserRequestWhenSharedSecretIsUnreadable();
 	}
 
 	private void _assertAuditMessage(
@@ -537,6 +545,233 @@ public class TimeBasedOTPBrowserSetupMFACheckerTest {
 				userId, "HmacSHA256"
 			);
 		}
+	}
+
+	private void _testVerifyBrowserRequestWhenSharedSecretIsShort()
+		throws Exception {
+
+		long companyId = RandomTestUtil.randomLong();
+		User user = Mockito.mock(User.class);
+		long userId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			user.getCompanyId()
+		).thenReturn(
+			companyId
+		);
+
+		Mockito.when(
+			user.getUserId()
+		).thenReturn(
+			userId
+		);
+
+		Mockito.when(
+			_userLocalService.fetchUser(userId)
+		).thenReturn(
+			user
+		);
+
+		MFATimeBasedOTPEntry mfaTimeBasedOTPEntry = Mockito.mock(
+			MFATimeBasedOTPEntry.class);
+
+		Mockito.when(
+			mfaTimeBasedOTPEntry.getAlgorithm()
+		).thenReturn(
+			RandomTestUtil.randomString()
+		);
+
+		Mockito.when(
+			mfaTimeBasedOTPEntry.getLastValidTOTP()
+		).thenReturn(
+			RandomTestUtil.randomString()
+		);
+
+		Mockito.when(
+			_mfaTimeBasedOTPEntryLocalService.fetchMFATimeBasedOTPEntryByUserId(
+				userId)
+		).thenReturn(
+			mfaTimeBasedOTPEntry
+		);
+
+		String sharedSecret = MFATimeBasedOTPUtil.generateSharedSecret(
+			MFATimeBasedOTPUtil.MFA_TIMEBASED_OTP_FIPS_ALGORITHM_KEY_SIZE_MIN);
+
+		String shortSharedSecret = MFATimeBasedOTPUtil.generateSharedSecret(
+			MFATimeBasedOTPUtil.MFA_TIMEBASED_OTP_FIPS_ALGORITHM_KEY_SIZE_MIN -
+				1);
+
+		Mockito.when(
+			_mfaTimeBasedOTPEntryLocalService.getPlaintextSharedSecret(
+				mfaTimeBasedOTPEntry)
+		).thenReturn(
+			shortSharedSecret
+		);
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		mockHttpServletRequest.setParameter(
+			"mfaTimeBasedOTP", RandomTestUtil.randomString());
+
+		try (MockedStatic<FIPSAuditUtil> fipsAuditUtilMockedStatic =
+				Mockito.mockStatic(FIPSAuditUtil.class);
+			MockedStatic<MFATimeBasedOTPUtil> mfaTimeBasedOTPUtilMockedStatic =
+				Mockito.mockStatic(MFATimeBasedOTPUtil.class)) {
+
+			mfaTimeBasedOTPUtilMockedStatic.when(
+				() -> MFATimeBasedOTPUtil.verifyTimeBasedOTP(
+					Mockito.anyString(), Mockito.anyLong(), Mockito.anyString(),
+					Mockito.anyString())
+			).thenReturn(
+				true
+			);
+
+			Assert.assertTrue(
+				_timeBasedOTPBrowserSetupMFAChecker.verifyBrowserRequest(
+					mockHttpServletRequest, new MockHttpServletResponse(),
+					userId));
+
+			try (SafeCloseable safeCloseable =
+					PropsValuesTestUtil.swapWithSafeCloseable(
+						"FIPS_ENABLED", true)) {
+
+				Mockito.when(
+					_mfaTimeBasedOTPEntryLocalService.getPlaintextSharedSecret(
+						mfaTimeBasedOTPEntry)
+				).thenReturn(
+					sharedSecret
+				);
+
+				Assert.assertTrue(
+					_timeBasedOTPBrowserSetupMFAChecker.verifyBrowserRequest(
+						mockHttpServletRequest, new MockHttpServletResponse(),
+						userId));
+
+				fipsAuditUtilMockedStatic.verifyNoInteractions();
+
+				Mockito.when(
+					_mfaTimeBasedOTPEntryLocalService.getPlaintextSharedSecret(
+						mfaTimeBasedOTPEntry)
+				).thenReturn(
+					shortSharedSecret
+				);
+
+				Assert.assertFalse(
+					_timeBasedOTPBrowserSetupMFAChecker.verifyBrowserRequest(
+						mockHttpServletRequest, new MockHttpServletResponse(),
+						userId));
+			}
+
+			ArgumentCaptor<FIPSAuditEvent> argumentCaptor =
+				ArgumentCaptor.forClass(FIPSAuditEvent.class);
+
+			fipsAuditUtilMockedStatic.verify(
+				() -> FIPSAuditUtil.write(argumentCaptor.capture()));
+
+			FIPSAuditEvent fipsAuditEvent = argumentCaptor.getValue();
+
+			Assert.assertEquals(
+				"mfa-timebased-otp-setup-removed",
+				fipsAuditEvent.getEventType());
+			Assert.assertEquals(
+				HashMapBuilder.<String, Object>put(
+					"company-id", companyId
+				).put(
+					"user-id", userId
+				).build(),
+				fipsAuditEvent.getFields());
+
+			mfaTimeBasedOTPUtilMockedStatic.verify(
+				() -> MFATimeBasedOTPUtil.verifyTimeBasedOTP(
+					Mockito.anyString(), Mockito.anyLong(), Mockito.anyString(),
+					Mockito.anyString()),
+				Mockito.times(2));
+		}
+
+		Assert.assertEquals(
+			"your-time-based-one-time-password-setup-was-removed",
+			SessionErrors.get(
+				mockHttpServletRequest, "mfaVerificationFailedReason"));
+
+		Mockito.verify(
+			_mfaTimeBasedOTPEntryLocalService
+		).deleteMFATimeBasedOTPEntry(
+			mfaTimeBasedOTPEntry
+		);
+
+		Mockito.verify(
+			_mfaTimeBasedOTPEntryLocalService, Mockito.times(2)
+		).updateAttempts(
+			Mockito.eq(userId), Mockito.any(), Mockito.anyBoolean()
+		);
+	}
+
+	private void _testVerifyBrowserRequestWhenSharedSecretIsUnreadable()
+		throws Exception {
+
+		User user = Mockito.mock(User.class);
+		long userId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			user.getUserId()
+		).thenReturn(
+			userId
+		);
+
+		Mockito.when(
+			_userLocalService.fetchUser(userId)
+		).thenReturn(
+			user
+		);
+
+		MFATimeBasedOTPEntry mfaTimeBasedOTPEntry = Mockito.mock(
+			MFATimeBasedOTPEntry.class);
+
+		Mockito.when(
+			_mfaTimeBasedOTPEntryLocalService.fetchMFATimeBasedOTPEntryByUserId(
+				userId)
+		).thenReturn(
+			mfaTimeBasedOTPEntry
+		);
+
+		Mockito.when(
+			_mfaTimeBasedOTPEntryLocalService.getPlaintextSharedSecret(
+				mfaTimeBasedOTPEntry)
+		).thenThrow(
+			new PortalException(RandomTestUtil.randomString())
+		);
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		mockHttpServletRequest.setParameter(
+			"mfaTimeBasedOTP", RandomTestUtil.randomString());
+
+		try (MockedStatic<FIPSAuditUtil> fipsAuditUtilMockedStatic =
+				Mockito.mockStatic(FIPSAuditUtil.class);
+			SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"FIPS_ENABLED", true)) {
+
+			Assert.assertThrows(
+				PortalException.class,
+				() -> _timeBasedOTPBrowserSetupMFAChecker.verifyBrowserRequest(
+					mockHttpServletRequest, new MockHttpServletResponse(),
+					userId));
+
+			fipsAuditUtilMockedStatic.verifyNoInteractions();
+		}
+
+		Assert.assertNull(
+			SessionErrors.get(
+				mockHttpServletRequest, "mfaVerificationFailedReason"));
+
+		Mockito.verify(
+			_mfaTimeBasedOTPEntryLocalService, Mockito.never()
+		).deleteMFATimeBasedOTPEntry(
+			mfaTimeBasedOTPEntry
+		);
 	}
 
 	private static final long _REAL_USER_ID = RandomTestUtil.randomLong();
