@@ -593,7 +593,7 @@ test(
 				(await fdsSamplePage.searchSuggestions.menu.boundingBox())!
 					.width;
 
-			await page.setViewportSize({height: 800, width: 960});
+			await page.setViewportSize({height: 800, width: 768});
 
 			await expect(async () => {
 				const menuBoundingBox =
