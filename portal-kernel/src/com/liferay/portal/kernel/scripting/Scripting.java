@@ -23,11 +23,6 @@ public interface Scripting {
 			Set<String> outputNames, String language, String script)
 		throws ScriptingException;
 
-	public void exec(
-			Set<String> allowedClasses, Map<String, Object> inputObjects,
-			String language, String script)
-		throws ScriptingException;
-
 	public Set<String> getSupportedLanguages();
 
 	public void validate(String language, String script)

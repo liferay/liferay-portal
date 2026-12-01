@@ -82,15 +82,6 @@ public class ScriptingImpl implements Scripting {
 	}
 
 	@Override
-	public void exec(
-			Set<String> allowedClasses, Map<String, Object> inputObjects,
-			String language, String script)
-		throws ScriptingException {
-
-		eval(allowedClasses, inputObjects, null, language, script);
-	}
-
-	@Override
 	public Set<String> getSupportedLanguages() {
 		return _serviceTrackerMap.keySet();
 	}
