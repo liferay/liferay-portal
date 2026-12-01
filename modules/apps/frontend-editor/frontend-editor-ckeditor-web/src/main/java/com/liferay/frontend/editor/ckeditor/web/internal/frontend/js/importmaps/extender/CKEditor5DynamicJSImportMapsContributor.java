@@ -112,10 +112,7 @@ public class CKEditor5DynamicJSImportMapsContributor
 		"@ckeditor/ckeditor5-typing", "@ckeditor/ckeditor5-ui",
 		"@ckeditor/ckeditor5-undo", "@ckeditor/ckeditor5-upload",
 		"@ckeditor/ckeditor5-utils", "@ckeditor/ckeditor5-widget",
-		"@ckeditor/ckeditor5-word-count", "@codemirror/autocomplete",
-		"@codemirror/commands", "@codemirror/lang-html",
-		"@codemirror/lang-markdown", "@codemirror/language",
-		"@codemirror/state", "@codemirror/theme-one-dark", "@codemirror/view"
+		"@ckeditor/ckeditor5-word-count"
 	};
 
 	@Reference

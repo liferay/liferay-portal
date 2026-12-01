@@ -10,7 +10,7 @@
  */
 
 module.exports = {
-	hash: '925a65c9037cfa3a5b919b1dcab79d3ac5d43d65a1d40048859f630fe9376977',
+	hash: 'b11c674335bafbf10eff5984d5671e444da46b89c6eea896932789ef184f54ad',
 	imports: {
 		'@liferay/accessibility-menu-web': [],
 		'@liferay/accessibility-settings-state-web': [],
@@ -411,14 +411,6 @@ module.exports = {
 			'@ckeditor/ckeditor5-utils',
 			'@ckeditor/ckeditor5-widget',
 			'@ckeditor/ckeditor5-word-count',
-			'@codemirror/autocomplete',
-			'@codemirror/commands',
-			'@codemirror/lang-html',
-			'@codemirror/lang-markdown',
-			'@codemirror/language',
-			'@codemirror/state',
-			'@codemirror/theme-one-dark',
-			'@codemirror/view',
 			'ckeditor5/ckeditor5.css',
 			'ckeditor5-premium-features/ckeditor5-premium-features.css',
 			'eventsource',
@@ -577,14 +569,6 @@ module.exports = {
 			'__UNSTABLE_DataClient',
 			'useProvider',
 		],
-		'@codemirror/autocomplete': ['*'],
-		'@codemirror/commands': ['*'],
-		'@codemirror/lang-html': ['*'],
-		'@codemirror/lang-markdown': ['*'],
-		'@codemirror/language': ['*'],
-		'@codemirror/state': ['*'],
-		'@codemirror/theme-one-dark': ['*'],
-		'@codemirror/view': ['*'],
 		'dompurify': ['default'],
 		'prop-types': ['*', 'bigint', 'default'],
 		'qrcode': ['create', 'toCanvas', 'toString', 'toDataURL'],
