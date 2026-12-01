@@ -78,7 +78,7 @@ spec:
                 dataPlane: {{ $dataPlane }}
                 environmentId: {{ $environmentId }}
                 projectId: {{ $projectId }}
-    managementPolicies: {{ $backup.enabled | ternary ((list "*") | toJson) $managementPolicies }}
+    managementPolicies: {{ eq $dataPlane $activeDataPlane | ternary $managementPolicies ((list "*") | toJson) }}
     writeConnectionSecretToRef:
         name: liferay-database-{{ $dataPlane }}-credentials
 ---

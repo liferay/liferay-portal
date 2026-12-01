@@ -48,7 +48,6 @@ spec:
                 namespace: {{ $namespace }}
     managementPolicies: {{ $managementPolicies }}
 {{- end }}
-{{- if $backup.enabled }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
 kind: Object
@@ -114,7 +113,6 @@ spec:
                 name: backup-restore-service-account
                 namespace: {{ $namespace }}
     managementPolicies: {{ $managementPolicies }}
-{{- end }}
 {{- end }}
 {{- if $opensearchEnabled }}
 ---

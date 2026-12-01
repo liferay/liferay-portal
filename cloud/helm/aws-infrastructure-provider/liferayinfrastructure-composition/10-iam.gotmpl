@@ -175,7 +175,6 @@ spec:
                 projectId: {{ $projectId }}
     managementPolicies: {{ $managementPolicies }}
 {{- end }}
-{{- if $backup.enabled }}
 ---
 apiVersion: iam.aws.m.upbound.io/v1beta1
 kind: Policy
@@ -325,4 +324,3 @@ spec:
                 environmentId: {{ $environmentId }}
                 projectId: {{ $projectId }}
     managementPolicies: {{ $managementPolicies }}
-{{- end }}

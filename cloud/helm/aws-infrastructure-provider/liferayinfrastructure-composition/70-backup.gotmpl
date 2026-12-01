@@ -75,6 +75,7 @@ spec:
             -   "*"
     managementPolicies: {{ $managementPolicies }}
 ---
+{{- end }}
 apiVersion: backup.aws.m.upbound.io/v1beta1
 kind: Vault
 metadata:
@@ -103,4 +104,3 @@ spec:
             {{- . | toYaml | nindent 12 }}
         {{- end }}
     managementPolicies: {{ $managementPolicies }}
-{{- end }}
