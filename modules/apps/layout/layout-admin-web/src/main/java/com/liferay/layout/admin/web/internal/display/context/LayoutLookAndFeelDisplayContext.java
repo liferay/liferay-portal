@@ -20,6 +20,7 @@ import com.liferay.layout.admin.web.internal.item.selector.MasterLayoutPageTempl
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServiceUtil;
+import com.liferay.layout.page.template.util.LayoutPageTemplateEntryUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -44,6 +45,7 @@ import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.style.book.item.selector.StyleBookEntryItemSelectorCriterion;
 import com.liferay.style.book.model.StyleBookEntry;
@@ -152,6 +154,12 @@ public class LayoutLookAndFeelDisplayContext {
 
 				Layout selLayout = _layoutsAdminDisplayContext.getSelLayout();
 
+				if (Validator.isNotNull(
+						selLayout.getMasterLayoutPageTemplateEntryScopeERC())) {
+
+					return StringPool.BLANK;
+				}
+
 				Layout masterLayout = LayoutLocalServiceUtil.getLayout(
 					selLayout.getMasterLayoutPlid());
 
@@ -172,14 +180,35 @@ public class LayoutLookAndFeelDisplayContext {
 		).put(
 			"masterLayoutPageTemplateEntryERC",
 			() -> {
-				if (hasMasterLayout()) {
-					Layout selLayout =
-						_layoutsAdminDisplayContext.getSelLayout();
+				Layout selLayout = _layoutsAdminDisplayContext.getSelLayout();
 
-					return selLayout.getMasterLayoutPageTemplateEntryERC();
+				return GetterUtil.getString(
+					selLayout.getMasterLayoutPageTemplateEntryERC());
+			}
+		).put(
+			"masterLayoutPageTemplateEntryScopeERC",
+			() -> {
+				Layout selLayout = _layoutsAdminDisplayContext.getSelLayout();
+
+				return GetterUtil.getString(
+					selLayout.getMasterLayoutPageTemplateEntryScopeERC());
+			}
+		).put(
+			"masterLayoutPageTemplateEntryScopeName",
+			() -> {
+				LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+					_getMasterLayoutPageTemplateEntry();
+
+				if (masterLayoutPageTemplateEntry == null) {
+					return StringPool.BLANK;
 				}
 
-				return StringPool.BLANK;
+				Layout selLayout = _layoutsAdminDisplayContext.getSelLayout();
+
+				return LayoutPageTemplateEntryUtil.getScopeName(
+					LayoutPageTemplateEntryUtil.fetchDesignLibraryGroup(
+						selLayout.getGroupId(), masterLayoutPageTemplateEntry),
+					_themeDisplay.getLocale());
 			}
 		).build();
 	}
@@ -192,18 +221,11 @@ public class LayoutLookAndFeelDisplayContext {
 		String masterLayoutName = LanguageUtil.get(
 			_httpServletRequest, "blank");
 
-		Layout selLayout = _layoutsAdminDisplayContext.getSelLayout();
+		LayoutPageTemplateEntry masterLayoutPageTemplateEntry =
+			_getMasterLayoutPageTemplateEntry();
 
-		long masterLayoutPlid = selLayout.getMasterLayoutPlid();
-
-		if (masterLayoutPlid > 0) {
-			LayoutPageTemplateEntry layoutPageTemplateEntry =
-				LayoutPageTemplateEntryLocalServiceUtil.
-					fetchLayoutPageTemplateEntryByPlid(masterLayoutPlid);
-
-			if (layoutPageTemplateEntry != null) {
-				masterLayoutName = layoutPageTemplateEntry.getName();
-			}
+		if (masterLayoutPageTemplateEntry != null) {
+			masterLayoutName = masterLayoutPageTemplateEntry.getName();
 		}
 
 		_masterLayoutName = masterLayoutName;
@@ -566,6 +588,26 @@ public class LayoutLookAndFeelDisplayContext {
 			layoutSet.isPrivateLayout(), _themeDisplay.getLocale());
 	}
 
+	private LayoutPageTemplateEntry _getMasterLayoutPageTemplateEntry() {
+		if (_masterLayoutPageTemplateEntry != null) {
+			return _masterLayoutPageTemplateEntry;
+		}
+
+		Layout selLayout = _layoutsAdminDisplayContext.getSelLayout();
+
+		long masterLayoutPlid = selLayout.getMasterLayoutPlid();
+
+		if (masterLayoutPlid <= 0) {
+			return null;
+		}
+
+		_masterLayoutPageTemplateEntry =
+			LayoutPageTemplateEntryLocalServiceUtil.
+				fetchLayoutPageTemplateEntryByPlid(masterLayoutPlid);
+
+		return _masterLayoutPageTemplateEntry;
+	}
+
 	private StyleBookEntry _getStyleBookEntry() {
 		if (_styleBookEntry != null) {
 			return _styleBookEntry;
@@ -584,6 +626,7 @@ public class LayoutLookAndFeelDisplayContext {
 	private final LayoutsAdminDisplayContext _layoutsAdminDisplayContext;
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private String _masterLayoutName;
+	private LayoutPageTemplateEntry _masterLayoutPageTemplateEntry;
 	private StyleBookEntry _styleBookEntry;
 	private final ThemeDisplay _themeDisplay;
 
