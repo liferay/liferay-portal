@@ -38,6 +38,7 @@ import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_1.CMSObjectFo
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_10.CMSObjectEntrySubscriptionUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_11.CMSObjectEntrySubscribePermissionUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_12.CMSPageBarEscapeRedirectUpgradeProcess;
+import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_12.CMSSidebarFragmentUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_2.CMSAdministratorRoleUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_3.CMSFileTypeDisplayPageUpgradeProcess;
 import com.liferay.site.cms.site.initializer.internal.upgrade.v3_0_4.CMSFileTypeFriendlyURLUpgradeProcess;
@@ -170,6 +171,15 @@ public class SiteCMSSiteInitializerUpgradeStepRegistrator
 			new CMSPageBarEscapeRedirectUpgradeProcess(
 				_companyLocalService, _fragmentEntryLinkLocalService,
 				_fragmentEntryLocalService, _groupLocalService));
+
+		registry.register(
+			"3.0.12", "3.0.13",
+			new CMSSidebarFragmentUpgradeProcess(
+				_companyLocalService, _fragmentEntryLinkLocalService,
+				_groupLocalService, _layoutLocalService,
+				_layoutPageTemplateEntryLocalService,
+				_layoutPageTemplateStructureLocalService,
+				_segmentsExperienceLocalService));
 	}
 
 	@Reference

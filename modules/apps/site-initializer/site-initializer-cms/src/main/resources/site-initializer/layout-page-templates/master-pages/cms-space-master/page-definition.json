@@ -157,6 +157,20 @@
 							{
 								"definition": {
 									"fragment": {
+										"key": "com.liferay.site.cms.site.initializer.internal.fragment.renderer.CMSSidebarFragmentRenderer"
+									},
+									"fragmentConfig": {
+									},
+									"fragmentFields": [
+									],
+									"indexed": true
+								},
+								"id": "b343f77a-3ad8-49c6-a1a3-53016ff850b2",
+								"type": "Fragment"
+							},
+							{
+								"definition": {
+									"fragment": {
 										"key": "vertical-navigation",
 										"siteKey": "CMS"
 									},
