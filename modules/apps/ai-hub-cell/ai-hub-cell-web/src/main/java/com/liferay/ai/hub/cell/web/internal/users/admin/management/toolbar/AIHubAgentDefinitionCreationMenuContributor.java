@@ -74,8 +74,7 @@ public class AIHubAgentDefinitionCreationMenuContributor
 						LanguageUtil.get(httpServletRequest, "register")
 					).put(
 						"title",
-						LanguageUtil.get(
-							httpServletRequest, "register-agent-definition")
+						LanguageUtil.get(httpServletRequest, "register-agent")
 					).put(
 						"url",
 						PortletURLBuilder.createRenderURL(
@@ -89,8 +88,7 @@ public class AIHubAgentDefinitionCreationMenuContributor
 						).buildString()
 					).build());
 				dropdownItem.setLabel(
-					LanguageUtil.get(
-						httpServletRequest, "register-agent-definition"));
+					LanguageUtil.get(httpServletRequest, "register-agent"));
 			}
 		).build();
 	}
