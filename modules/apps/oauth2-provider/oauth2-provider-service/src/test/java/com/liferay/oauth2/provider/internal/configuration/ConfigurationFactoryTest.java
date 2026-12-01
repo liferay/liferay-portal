@@ -31,6 +31,7 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -98,9 +99,15 @@ public class ConfigurationFactoryTest {
 		_oAuth2Application = Mockito.mock(OAuth2Application.class);
 
 		Mockito.when(
+			_oAuth2Application.getClientAuthenticationMethod()
+		).thenAnswer(
+			invocation -> _clientAuthenticationMethod
+		);
+
+		Mockito.when(
 			_oAuth2Application.getClientId()
-		).thenReturn(
-			"ClientId"
+		).thenAnswer(
+			invocation -> (_clientId != null) ? _clientId : "ClientId"
 		);
 
 		Mockito.when(
@@ -153,7 +160,11 @@ public class ConfigurationFactoryTest {
 				Mockito.any())
 		).thenAnswer(
 			invocation -> {
+				_clientAuthenticationMethod = invocation.getArgument(4);
+				_clientId = invocation.getArgument(6);
+				_clientSecret = invocation.getArgument(8);
 				_featuresList = invocation.getArgument(10);
+				_jwks = invocation.getArgument(13);
 
 				return _oAuth2Application;
 			}
@@ -165,6 +176,13 @@ public class ConfigurationFactoryTest {
 					_externalReferenceCode, _companyId)
 		).thenReturn(
 			_oAuth2Application
+		);
+
+		Mockito.when(
+			_oAuth2ApplicationLocalService.getPlaintextClientSecret(
+				_oAuth2Application)
+		).thenReturn(
+			"ClientSecret"
 		);
 
 		Mockito.when(
@@ -183,7 +201,7 @@ public class ConfigurationFactoryTest {
 
 		Map<String, String> annotations = new TreeMap<>();
 		Map<String, String> binaryData = new TreeMap<>();
-		Map<String, String> data = new TreeMap<>();
+		_data = new TreeMap<>();
 		_labels = new TreeMap<>();
 
 		Mockito.when(
@@ -209,7 +227,7 @@ public class ConfigurationFactoryTest {
 
 						@Override
 						public Map<String, String> data() {
-							return data;
+							return _data;
 						}
 
 						@Override
@@ -303,6 +321,9 @@ public class ConfigurationFactoryTest {
 
 		Assert.assertTrue(_featuresList.contains("upstream.token.forwarding"));
 
+		_testActivateHeadlessServerConfigurationFactoryClientId();
+		_testActivateHeadlessServerConfigurationFactoryClientSecretPost();
+		_testActivateHeadlessServerConfigurationFactoryPrivateKeyJWT();
 		_testActivateHeadlessServerConfigurationFactoryScopes();
 		_testActivateHeadlessServerConfigurationFactoryWithWebApplicationClientProfile();
 	}
@@ -434,8 +455,8 @@ public class ConfigurationFactoryTest {
 	}
 
 	private void _activateHeadlessServerConfigurationFactory(
-			boolean forwardUpstreamToken, ScopeLocator scopeLocator,
-			String[] scopes)
+			boolean forwardUpstreamToken, Map<String, Object> properties,
+			ScopeLocator scopeLocator, String[] scopes)
 		throws Exception {
 
 		OAuth2ProviderApplicationHeadlessServerConfigurationFactory
@@ -484,7 +505,161 @@ public class ConfigurationFactoryTest {
 				"service.factoryPid", "foo"
 			).put(
 				"service.pid", "foo~" + _externalReferenceCode
+			).putAll(
+				properties
 			).build());
+	}
+
+	private void _activateHeadlessServerConfigurationFactory(
+			boolean forwardUpstreamToken, ScopeLocator scopeLocator,
+			String[] scopes)
+		throws Exception {
+
+		_activateHeadlessServerConfigurationFactory(
+			forwardUpstreamToken, new HashMap<>(), scopeLocator, scopes);
+	}
+
+	private void _activateHeadlessServerConfigurationFactory(
+			Map<String, Object> properties)
+		throws Exception {
+
+		_activateHeadlessServerConfigurationFactory(
+			false, properties, _scopeLocator, new String[0]);
+	}
+
+	private void _testActivateHeadlessServerConfigurationFactoryClientId()
+		throws Exception {
+
+		_activateHeadlessServerConfigurationFactory(
+			HashMapBuilder.<String, Object>put(
+				"clientId", "ConfiguredClientId"
+			).build());
+
+		Assert.assertEquals("ConfiguredClientId", _clientId);
+		Assert.assertEquals(
+			"ConfiguredClientId",
+			_data.get(
+				_externalReferenceCode + ".oauth2.headless.server.client.id"));
+
+		_activateHeadlessServerConfigurationFactory(new HashMap<>());
+
+		Assert.assertEquals("ConfiguredClientId", _clientId);
+
+		Mockito.when(
+			_oAuth2ApplicationLocalService.
+				fetchOAuth2ApplicationByExternalReferenceCode(
+					_externalReferenceCode, _companyId)
+		).thenReturn(
+			null
+		);
+
+		_activateHeadlessServerConfigurationFactory(new HashMap<>());
+
+		Assert.assertNotNull(_clientId);
+		Assert.assertNotEquals("ConfiguredClientId", _clientId);
+	}
+
+	private void _testActivateHeadlessServerConfigurationFactoryClientSecretPost()
+		throws Exception {
+
+		Mockito.when(
+			_oAuth2ApplicationLocalService.
+				fetchOAuth2ApplicationByExternalReferenceCode(
+					_externalReferenceCode, _companyId)
+		).thenReturn(
+			_oAuth2Application
+		);
+
+		_activateHeadlessServerConfigurationFactory(new HashMap<>());
+
+		Assert.assertEquals("client_secret_post", _clientAuthenticationMethod);
+		Assert.assertEquals("ClientSecret", _clientSecret);
+		Assert.assertEquals(
+			"ClientSecret",
+			_data.get(
+				_externalReferenceCode +
+					".oauth2.headless.server.client.secret"));
+		Assert.assertNull(_jwks);
+
+		Mockito.when(
+			_oAuth2ApplicationLocalService.
+				fetchOAuth2ApplicationByExternalReferenceCode(
+					_externalReferenceCode, _companyId)
+		).thenReturn(
+			null
+		);
+
+		_activateHeadlessServerConfigurationFactory(
+			HashMapBuilder.<String, Object>put(
+				"jwks", RandomTestUtil.randomString()
+			).build());
+
+		Assert.assertEquals("client_secret_post", _clientAuthenticationMethod);
+		Assert.assertNotNull(_clientSecret);
+		Assert.assertNotEquals("ClientSecret", _clientSecret);
+		Assert.assertNull(_jwks);
+	}
+
+	private void _testActivateHeadlessServerConfigurationFactoryPrivateKeyJWT()
+		throws Exception {
+
+		Mockito.when(
+			_oAuth2ApplicationLocalService.
+				fetchOAuth2ApplicationByExternalReferenceCode(
+					_externalReferenceCode, _companyId)
+		).thenReturn(
+			_oAuth2Application
+		);
+
+		_clientId = null;
+
+		_activateHeadlessServerConfigurationFactory(new HashMap<>());
+
+		String clientSecretKey =
+			_externalReferenceCode + ".oauth2.headless.server.client.secret";
+
+		Assert.assertTrue(_data.containsKey(clientSecretKey));
+
+		Mockito.clearInvocations(_oAuth2ApplicationLocalService);
+
+		String jwks = "{\"keys\": []}";
+
+		_activateHeadlessServerConfigurationFactory(
+			HashMapBuilder.<String, Object>put(
+				"clientAuthenticationMethod", "private_key_jwt"
+			).put(
+				"jwks", jwks
+			).build());
+
+		Assert.assertEquals("private_key_jwt", _clientAuthenticationMethod);
+		Assert.assertEquals("ClientId", _clientId);
+		Assert.assertNull(_clientSecret);
+		Assert.assertEquals(
+			"ClientId",
+			_data.get(
+				_externalReferenceCode + ".oauth2.headless.server.client.id"));
+		Assert.assertFalse(_data.containsKey(clientSecretKey));
+		Assert.assertEquals(jwks, _jwks);
+
+		Mockito.verify(
+			_oAuth2ApplicationLocalService, Mockito.never()
+		).getPlaintextClientSecret(
+			Mockito.any()
+		);
+
+		Mockito.when(
+			_oAuth2ApplicationLocalService.getPlaintextClientSecret(
+				_oAuth2Application)
+		).thenAnswer(
+			invocation -> _clientSecret
+		);
+
+		_activateHeadlessServerConfigurationFactory(new HashMap<>());
+
+		Assert.assertEquals("client_secret_post", _clientAuthenticationMethod);
+		Assert.assertNotNull(_clientSecret);
+		Assert.assertEquals(_clientSecret, _data.get(clientSecretKey));
+		Assert.assertNull(_jwks);
 	}
 
 	private void _testActivateHeadlessServerConfigurationFactoryScopes()
@@ -611,11 +786,16 @@ public class ConfigurationFactoryTest {
 		Mockito.verifyNoMoreInteractions(_oAuth2ApplicationLocalService);
 	}
 
+	private String _clientAuthenticationMethod;
+	private String _clientId;
+	private String _clientSecret;
 	private Company _company;
 	private long _companyId;
 	private CompanyLocalService _companyLocalService;
+	private Map<String, String> _data;
 	private String _externalReferenceCode;
 	private List<String> _featuresList;
+	private String _jwks;
 	private Map<String, String> _labels;
 	private OAuth2Application _oAuth2Application;
 	private OAuth2ApplicationLocalService _oAuth2ApplicationLocalService;
