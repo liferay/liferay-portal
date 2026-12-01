@@ -57,6 +57,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -640,7 +641,7 @@ public class SectionDisplayContextUtil {
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		return ListUtil.fromArray(
+		List<FDSActionDropdownItem> fdsActionDropdownItems = ListUtil.fromArray(
 			FDSActionDropdownItemBuilder.setHref(
 				StringBundler.concat(
 					themeDisplay.getPathFriendlyURLPublic(),
@@ -846,9 +847,15 @@ public class SectionDisplayContextUtil {
 				"link"
 			).build(
 				"share"
-			),
+			));
+
+		_addEditPermissionsFDSActionDropdownItem(
+			fdsActionDropdownItems, httpServletRequest, themeDisplay);
+
+		fdsActionDropdownItems.add(
 			_getPermissionsFDSActionDropdownItem(
-				httpServletRequest, themeDisplay),
+				httpServletRequest, themeDisplay));
+		fdsActionDropdownItems.add(
 			FDSActionDropdownItemBuilder.setIcon(
 				"trash"
 			).setLabel(
@@ -858,6 +865,8 @@ public class SectionDisplayContextUtil {
 			).build(
 				"delete"
 			));
+
+		return fdsActionDropdownItems;
 	}
 
 	public static Map<String, String> getFileMimeTypeCssClasses(
@@ -1196,6 +1205,39 @@ public class SectionDisplayContextUtil {
 				"update"
 			).build(
 				"edit-tags"
+			));
+	}
+
+	private static void _addEditPermissionsFDSActionDropdownItem(
+		List<FDSActionDropdownItem> fdsActionDropdownItems,
+		HttpServletRequest httpServletRequest, ThemeDisplay themeDisplay) {
+
+		if (!FeatureFlagManagerUtil.isEnabled(
+				themeDisplay.getCompanyId(), "LPD-114063")) {
+
+			return;
+		}
+
+		fdsActionDropdownItems.add(
+			FDSActionDropdownItemBuilder.setHref(
+				StringBundler.concat(
+					themeDisplay.getPathFriendlyURLPublic(),
+					GroupConstants.CMS_FRIENDLY_URL,
+					"/permissions?className={entryClassName}&classPK=",
+					"{embedded.id}&backURL=",
+					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
+			).setIcon(
+				"password-policies"
+			).setLabel(
+				LanguageUtil.get(httpServletRequest, "manage-permissions")
+			).setMethod(
+				"get"
+			).setPermissionKey(
+				"permissions"
+			).setTarget(
+				"link"
+			).build(
+				"edit-permissions"
 			));
 	}
 
