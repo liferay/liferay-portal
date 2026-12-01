@@ -217,7 +217,15 @@ public abstract class BaseConfigurationFactory {
 			configMapModel -> {
 				Map<String, String> data = configMapModel.data();
 
-				extensionProperties.forEach(data::put);
+				extensionProperties.forEach(
+					(key, value) -> {
+						if (value == null) {
+							data.remove(key);
+						}
+						else {
+							data.put(key, value);
+						}
+					});
 
 				Map<String, String> labels = configMapModel.labels();
 
