@@ -1094,7 +1094,9 @@ public abstract class BaseBundlePersistentResource
 	}
 
 	private void _updateCachedBuild() {
-		if ((_build != null) || (_topLevelBuild == null)) {
+		if ((_build != null) || (_producerBuildReportJSONObject == null) ||
+			(_topLevelBuild == null)) {
+
 			return;
 		}
 
