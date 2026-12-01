@@ -229,6 +229,7 @@ public class ExportProcessResourceTest
 
 	@Override
 	@Test
+	@TestInfo("LPD-118558")
 	public void testGetExportProcessesPage() throws Exception {
 		Page<ExportProcess> page = exportProcessResource.getExportProcessesPage(
 			null, null, null, null, Pagination.of(1, 10), null);
@@ -275,6 +276,18 @@ public class ExportProcessResourceTest
 		exportProcessResource.deleteExportProcess(exportProcess1.getId());
 		exportProcessResource.deleteExportProcess(exportProcess2.getId());
 		exportProcessResource.deleteExportProcess(portletExportProcess.getId());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				exportProcessResource.getExportProcessesPageHttpResponse(
+					null, null, null, null, Pagination.of(1, 10),
+					RandomTestUtil.randomString() + ":desc"));
+		}
 
 		_testGetExportProcessesPageWithPortletNames();
 	}
@@ -1365,6 +1378,7 @@ public class ExportProcessResourceTest
 		Assert.assertEquals(objectEntries.length, jsonArray.length());
 	}
 
+	@TestInfo("LPD-118558")
 	private void _testPostExportProcessWithPortletDataHandlers(
 			UnsafeFunction
 				<ExportProcessRequest, HttpInvoker.HttpResponse, Exception>
@@ -1502,6 +1516,20 @@ public class ExportProcessResourceTest
 											}
 										}
 									};
+							}
+						})));
+			assertHttpResponseStatusCode(
+				400,
+				httpResponseUnsafeFunction.apply(
+					_toExportProcessRequest(
+						new PortletDataHandler() {
+							{
+								name =
+									"PORTLET_DATA_" +
+										LayoutAdminPortletKeys.
+											LAYOUT_SET_LAYOUTS;
+								portletDataHandlerControls =
+									new PortletDataHandlerControl[] {null};
 							}
 						})));
 		}
