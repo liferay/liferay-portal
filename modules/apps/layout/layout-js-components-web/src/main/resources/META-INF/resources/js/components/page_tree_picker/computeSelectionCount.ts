@@ -27,7 +27,8 @@ export default function computeSelectionCount<T>(
 	isDescendant: (itemId: string, ancestorId: string) => boolean
 ): number {
 	const getSize = (entry: PageTreePickerSelectionEntry<T>) => {
-		let size = isNullOrUndefined(entry.item.page) ? 0 : 1;
+		let size =
+			isNullOrUndefined(entry.item.page) || entry.item.disabled ? 0 : 1;
 
 		if (entry.includeDescendants) {
 			size += subtreeCountsById.get(entry.item.id) ?? 0;

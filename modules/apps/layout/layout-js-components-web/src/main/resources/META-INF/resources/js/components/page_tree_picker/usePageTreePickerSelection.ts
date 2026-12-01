@@ -29,6 +29,24 @@ export interface PageTreePickerSelection<T> {
 	toggleSubtree: (item: PageTreePickerItem<T>) => void;
 }
 
+function filterSelectableRules<T>(
+	items: Array<PageTreePickerItem<T>>,
+	rulesById: Map<string, PageTreePickerSelectionRule>
+) {
+	const selectableRulesById = new Map(rulesById);
+
+	items.forEach((item) => {
+		if (
+			item.disabled &&
+			rulesById.get(item.id)?.descendants === undefined
+		) {
+			selectableRulesById.delete(item.id);
+		}
+	});
+
+	return selectableRulesById;
+}
+
 export default function usePageTreePickerSelection<T>({
 	defaultRegisteredItems,
 	defaultSelectedEntries,
@@ -172,9 +190,16 @@ export default function usePageTreePickerSelection<T>({
 				}
 			});
 
-			setSelectedKeys(getSelectedKeys(rulesByIdRef.current));
+			if (items.some((item) => rulesByIdRef.current.has(item.id))) {
+				setRulesById(
+					filterSelectableRules(items, rulesByIdRef.current)
+				);
+			}
+			else {
+				setSelectedKeys(getSelectedKeys(rulesByIdRef.current));
+			}
 		},
-		[getSelectedKeys, itemsById, parentIdsById]
+		[getSelectedKeys, itemsById, parentIdsById, setRulesById]
 	);
 
 	const isDescendant = useCallback(
