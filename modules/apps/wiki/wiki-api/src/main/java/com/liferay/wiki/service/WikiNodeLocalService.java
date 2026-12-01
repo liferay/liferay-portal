@@ -437,4 +437,4 @@ public interface WikiNodeLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:210441554
+// LIFERAY-SERVICE-BUILDER-HASH:646469890
