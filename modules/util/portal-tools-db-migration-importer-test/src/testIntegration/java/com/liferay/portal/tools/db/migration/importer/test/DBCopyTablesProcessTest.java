@@ -655,7 +655,7 @@ public class DBCopyTablesProcessTest {
 	}
 
 	@Test
-	@TestInfo({"LPD-110097", "LPD-110098", "LPD-117578"})
+	@TestInfo({"LPD-110097", "LPD-110098", "LPD-117578", "LPD-118473"})
 	public void testRunWithCustomColumns() throws Exception {
 		DBType dbType = _sourceDB.getDBType();
 
@@ -693,6 +693,10 @@ public class DBCopyTablesProcessTest {
 		else if ((dbType == DBType.MARIADB) || (dbType == DBType.MYSQL)) {
 			_testRunWithCustomColumns(
 				"bytea", value -> Arrays.toString((byte[])value),
+				value -> Arrays.toString((byte[])value), "bit(8)",
+				() -> new byte[] {(byte)RandomTestUtil.randomInt(2, 255)});
+			_testRunWithCustomColumns(
+				"bytea", value -> Arrays.toString((byte[])value),
 				value -> Arrays.toString((byte[])value), "varbinary(16)",
 				RandomTestUtil::randomBytes);
 			_testRunWithCustomColumns(
@@ -700,6 +704,9 @@ public class DBCopyTablesProcessTest {
 				value -> GetterUtil.getDouble(String.valueOf(value)),
 				Function.identity(), "float",
 				() -> RandomTestUtil.randomInt(0, 99999) / 100F);
+			_testRunWithCustomColumns(
+				"integer", Function.identity(), Function.identity(),
+				"tinyint(1)", () -> RandomTestUtil.randomInt(2, 127));
 			_testRunWithCustomColumns(
 				"time without time zone", Function.identity(),
 				Function.identity(), "time",
