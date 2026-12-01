@@ -15,7 +15,6 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface LaunchEntryPermission {
 
-	public boolean hasAddPermission(
-		PermissionChecker permissionChecker, String className);
+	public boolean hasAddPermission(PermissionChecker permissionChecker);
 
 }

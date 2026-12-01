@@ -5,7 +5,6 @@
 
 package com.liferay.launch.internal.entry.permission;
 
-import com.liferay.launch.entry.manager.LaunchEntryManagerRegistry;
 import com.liferay.launch.entry.permission.LaunchEntryPermission;
 import com.liferay.object.constants.ObjectActionKeys;
 import com.liferay.object.definition.security.permission.resource.ObjectDefinitionPortletResourcePermissionRegistryUtil;
@@ -25,13 +24,9 @@ import org.osgi.service.component.annotations.Reference;
 public class LaunchEntryPermissionImpl implements LaunchEntryPermission {
 
 	@Override
-	public boolean hasAddPermission(
-		PermissionChecker permissionChecker, String className) {
-
+	public boolean hasAddPermission(PermissionChecker permissionChecker) {
 		if (!FeatureFlagManagerUtil.isEnabled(
-				permissionChecker.getCompanyId(), "LPD-72278") ||
-			(_launchEntryManagerRegistry.getLaunchEntryManager(className) ==
-				null)) {
+				permissionChecker.getCompanyId(), "LPD-72278")) {
 
 			return false;
 		}
@@ -52,9 +47,6 @@ public class LaunchEntryPermissionImpl implements LaunchEntryPermission {
 		return portletResourcePermission.contains(
 			permissionChecker, 0, ObjectActionKeys.ADD_OBJECT_ENTRY);
 	}
-
-	@Reference
-	private LaunchEntryManagerRegistry _launchEntryManagerRegistry;
 
 	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;

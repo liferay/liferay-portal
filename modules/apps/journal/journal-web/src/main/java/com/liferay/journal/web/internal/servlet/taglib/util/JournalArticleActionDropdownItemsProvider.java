@@ -158,8 +158,7 @@ public class JournalArticleActionDropdownItemsProvider {
 								_launchEntryPermissionSnapshot.get();
 
 							return launchEntryPermission.hasAddPermission(
-								_themeDisplay.getPermissionChecker(),
-								JournalArticle.class.getName());
+								_themeDisplay.getPermissionChecker());
 						},
 						_getAddToLaunchArticleActionUnsafeConsumer()
 					).add(
@@ -331,8 +330,7 @@ public class JournalArticleActionDropdownItemsProvider {
 								_launchEntryPermissionSnapshot.get();
 
 							return launchEntryPermission.hasAddPermission(
-								_themeDisplay.getPermissionChecker(),
-								JournalArticle.class.getName());
+								_themeDisplay.getPermissionChecker());
 						},
 						_getAddToLaunchArticleActionUnsafeConsumer()
 					).build());

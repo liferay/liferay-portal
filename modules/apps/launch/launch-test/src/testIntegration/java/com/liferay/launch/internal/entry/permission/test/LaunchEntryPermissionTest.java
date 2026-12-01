@@ -6,7 +6,6 @@
 package com.liferay.launch.internal.entry.permission.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.journal.model.JournalArticle;
 import com.liferay.launch.entry.permission.LaunchEntryPermission;
 import com.liferay.object.constants.ObjectActionKeys;
 import com.liferay.object.model.ObjectDefinition;
@@ -49,19 +48,14 @@ public class LaunchEntryPermissionTest {
 	public void testHasAddPermission() throws Exception {
 		Assert.assertTrue(
 			_launchEntryPermission.hasAddPermission(
-				PermissionCheckerFactoryUtil.create(TestPropsValues.getUser()),
-				JournalArticle.class.getName()));
-		Assert.assertFalse(
-			_launchEntryPermission.hasAddPermission(
-				PermissionCheckerFactoryUtil.create(TestPropsValues.getUser()),
-				RandomTestUtil.randomString()));
+				PermissionCheckerFactoryUtil.create(
+					TestPropsValues.getUser())));
 
 		_user = UserTestUtil.addUser();
 
 		Assert.assertFalse(
 			_launchEntryPermission.hasAddPermission(
-				PermissionCheckerFactoryUtil.create(_user),
-				JournalArticle.class.getName()));
+				PermissionCheckerFactoryUtil.create(_user)));
 
 		ObjectDefinition objectDefinition =
 			_objectDefinitionLocalService.
@@ -78,8 +72,7 @@ public class LaunchEntryPermissionTest {
 
 		Assert.assertTrue(
 			_launchEntryPermission.hasAddPermission(
-				PermissionCheckerFactoryUtil.create(_user),
-				JournalArticle.class.getName()));
+				PermissionCheckerFactoryUtil.create(_user)));
 	}
 
 	@FeatureFlag(enable = false, value = "LPD-72278")
@@ -87,8 +80,8 @@ public class LaunchEntryPermissionTest {
 	public void testHasAddPermissionWithFeatureFlagDisabled() throws Exception {
 		Assert.assertFalse(
 			_launchEntryPermission.hasAddPermission(
-				PermissionCheckerFactoryUtil.create(TestPropsValues.getUser()),
-				JournalArticle.class.getName()));
+				PermissionCheckerFactoryUtil.create(
+					TestPropsValues.getUser())));
 	}
 
 	@Inject
