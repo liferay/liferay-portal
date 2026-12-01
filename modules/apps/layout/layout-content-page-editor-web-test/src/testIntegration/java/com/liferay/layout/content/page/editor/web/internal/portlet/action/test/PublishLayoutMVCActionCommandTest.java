@@ -97,6 +97,7 @@ import com.liferay.segments.service.SegmentsExperienceLocalService;
 import jakarta.portlet.PortletPreferences;
 
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -624,6 +625,10 @@ public class PublishLayoutMVCActionCommandTest {
 
 		_assertStatusByUser(TestPropsValues.getUser(), user);
 
+		Layout layout = _layoutLocalService.getLayout(_layout.getPlid());
+
+		Date statusDate = layout.getStatusDate();
+
 		_fragmentEntryLinkLocalService.updateFragmentEntryLink(
 			TestPropsValues.getUserId(),
 			fragmentEntryLink.getFragmentEntryLinkId(),
@@ -650,6 +655,10 @@ public class PublishLayoutMVCActionCommandTest {
 		}
 
 		_assertStatusByUser(statusByUser, user);
+
+		layout = _layoutLocalService.getLayout(_layout.getPlid());
+
+		Assert.assertTrue(statusDate.before(layout.getStatusDate()));
 	}
 
 	@Test
