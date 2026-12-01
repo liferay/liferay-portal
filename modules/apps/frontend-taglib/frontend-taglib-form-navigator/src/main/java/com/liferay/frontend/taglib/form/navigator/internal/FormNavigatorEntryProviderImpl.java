@@ -181,6 +181,7 @@ public class FormNavigatorEntryProviderImpl
 		_serviceTracker.close();
 
 		_formNavigatorContextProviderMap.close();
+		_formNavigatorEntries.close();
 	}
 
 	private <T> List<FormNavigatorEntry<T>> _filterVisibleFormNavigatorEntries(
