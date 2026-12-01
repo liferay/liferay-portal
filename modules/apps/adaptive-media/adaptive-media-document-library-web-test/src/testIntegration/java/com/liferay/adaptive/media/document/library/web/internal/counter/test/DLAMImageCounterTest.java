@@ -9,9 +9,11 @@ import com.liferay.adaptive.media.image.counter.AMImageCounter;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.blogs.constants.BlogsConstants;
 import com.liferay.blogs.model.BlogsEntry;
+import com.liferay.document.library.configuration.DLFileEntryConfiguration;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLTrashLocalService;
+import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
@@ -29,6 +31,7 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -58,6 +61,46 @@ public class DLAMImageCounterTest {
 		_count = _amImageCounter.countExpectedAMImageEntries(
 			TestPropsValues.getCompanyId());
 		_group = GroupTestUtil.addGroup();
+	}
+
+	@Test
+	public void testDLAMImageCounterCountsImagesWithGroupPreviewableProcessorMaxSize()
+		throws Exception {
+
+		_addFileEntry();
+
+		Group group1 = GroupTestUtil.addGroup();
+		Group group2 = GroupTestUtil.addGroup();
+
+		String pid1 = null;
+		String pid2 = null;
+
+		try {
+			_addFileEntry(group1);
+			_addFileEntry(group2);
+
+			byte[] imageBytes = _getImageBytes();
+
+			pid1 = _createGroupConfiguration(group1, imageBytes.length - 1);
+			pid2 = _createGroupConfiguration(group2, imageBytes.length);
+
+			Assert.assertEquals(
+				_count + 2,
+				_amImageCounter.countExpectedAMImageEntries(
+					TestPropsValues.getCompanyId()));
+		}
+		finally {
+			if (pid1 != null) {
+				ConfigurationTestUtil.deleteConfiguration(pid1);
+			}
+
+			if (pid2 != null) {
+				ConfigurationTestUtil.deleteConfiguration(pid2);
+			}
+
+			_groupLocalService.deleteGroup(group1);
+			_groupLocalService.deleteGroup(group2);
+		}
 	}
 
 	@Test
@@ -193,6 +236,23 @@ public class DLAMImageCounterTest {
 			BlogsConstants.SERVICE_NAME,
 			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, _getImageBytes(),
 			RandomTestUtil.randomString(), ContentTypes.IMAGE_JPEG, true);
+	}
+
+	private String _createGroupConfiguration(
+			Group group, long previewableProcessorMaxSize)
+		throws Exception {
+
+		return ConfigurationTestUtil.createFactoryConfiguration(
+			DLFileEntryConfiguration.class.getName() + ".scoped",
+			HashMapDictionaryBuilder.<String, Object>put(
+				"companyId", group.getCompanyId()
+			).put(
+				"groupId", group.getGroupId()
+			).put(
+				"maxNumberOfPages", 1
+			).put(
+				"previewableProcessorMaxSize", previewableProcessorMaxSize
+			).build());
 	}
 
 	private byte[] _getImageBytes() throws Exception {
