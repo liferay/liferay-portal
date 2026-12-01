@@ -20,7 +20,7 @@ describe('Permissions', () => {
 				backURL={BACK_URL}
 				className="com.liferay.object.model.ObjectEntryFolder"
 				classPK={1}
-				defaultsSections={['subfolders', 'contents']}
+				defaultSections={['subfolders', 'contents']}
 			/>
 		);
 
@@ -46,7 +46,7 @@ describe('Permissions', () => {
 				backURL={BACK_URL}
 				className="com.liferay.object.model.ObjectEntryFolder"
 				classPK={1}
-				defaultsSections={['subfolders', 'files']}
+				defaultSections={['subfolders', 'files']}
 			/>
 		);
 
@@ -60,7 +60,7 @@ describe('Permissions', () => {
 				backURL={BACK_URL}
 				className="com.liferay.object.model.ObjectDefinition#Z7P5"
 				classPK={1}
-				defaultsSections={[]}
+				defaultSections={[]}
 			/>
 		);
 
@@ -76,7 +76,7 @@ describe('Permissions', () => {
 				backURL={BACK_URL}
 				className="com.liferay.object.model.ObjectEntryFolder"
 				classPK={1}
-				defaultsSections={['subfolders', 'contents']}
+				defaultSections={['subfolders', 'contents']}
 			/>
 		);
 
@@ -91,7 +91,7 @@ describe('Permissions', () => {
 				backURL={BACK_URL}
 				className="com.liferay.object.model.ObjectEntryFolder"
 				classPK={1}
-				defaultsSections={['subfolders', 'contents']}
+				defaultSections={['subfolders', 'contents']}
 			/>
 		);
 

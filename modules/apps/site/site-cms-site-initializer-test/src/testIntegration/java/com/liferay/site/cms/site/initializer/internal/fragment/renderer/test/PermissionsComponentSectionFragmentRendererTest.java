@@ -114,7 +114,7 @@ public class PermissionsComponentSectionFragmentRendererTest {
 			objectEntryFolder.getObjectEntryFolderId(), props.get("classPK"));
 		Assert.assertEquals(
 			Arrays.asList("subfolders", "contents"),
-			props.get("defaultsSections"));
+			props.get("defaultSections"));
 	}
 
 	@Test
@@ -129,8 +129,7 @@ public class PermissionsComponentSectionFragmentRendererTest {
 			RandomTestUtil.randomString());
 
 		Assert.assertEquals(
-			Arrays.asList("subfolders", "files"),
-			props.get("defaultsSections"));
+			Arrays.asList("subfolders", "files"), props.get("defaultSections"));
 	}
 
 	@Test
@@ -143,7 +142,7 @@ public class PermissionsComponentSectionFragmentRendererTest {
 			RandomTestUtil.randomString());
 
 		Assert.assertEquals(
-			Collections.emptyList(), props.get("defaultsSections"));
+			Collections.emptyList(), props.get("defaultSections"));
 	}
 
 	@Test
