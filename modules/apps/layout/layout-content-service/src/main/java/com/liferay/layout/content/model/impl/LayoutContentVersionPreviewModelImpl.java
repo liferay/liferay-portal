@@ -68,7 +68,8 @@ public class LayoutContentVersionPreviewModelImpl
 		{"userId", Types.BIGINT}, {"userName", Types.VARCHAR},
 		{"createDate", Types.TIMESTAMP}, {"modifiedDate", Types.TIMESTAMP},
 		{"layoutContentVersionId", Types.BIGINT}, {"html", Types.CLOB},
-		{"languageId", Types.VARCHAR}, {"segmentsExperienceERC", Types.VARCHAR}
+		{"languageId", Types.VARCHAR}, {"segmentsExperienceERC", Types.VARCHAR},
+		{"status", Types.INTEGER}
 	};
 
 	public static final Map<String, Integer> TABLE_COLUMNS_MAP =
@@ -87,10 +88,11 @@ public class LayoutContentVersionPreviewModelImpl
 		TABLE_COLUMNS_MAP.put("html", Types.CLOB);
 		TABLE_COLUMNS_MAP.put("languageId", Types.VARCHAR);
 		TABLE_COLUMNS_MAP.put("segmentsExperienceERC", Types.VARCHAR);
+		TABLE_COLUMNS_MAP.put("status", Types.INTEGER);
 	}
 
 	public static final String TABLE_SQL_CREATE =
-		"create table LayoutContentVersionPreview (mvccVersion LONG default 0 not null,layoutContentVersionPreviewId LONG not null primary key,groupId LONG,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,layoutContentVersionId LONG,html TEXT null,languageId VARCHAR(75) null,segmentsExperienceERC VARCHAR(75) null)";
+		"create table LayoutContentVersionPreview (mvccVersion LONG default 0 not null,layoutContentVersionPreviewId LONG not null primary key,groupId LONG,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,layoutContentVersionId LONG,html TEXT null,languageId VARCHAR(75) null,segmentsExperienceERC VARCHAR(75) null,status INTEGER)";
 
 	public static final String TABLE_SQL_DROP =
 		"drop table LayoutContentVersionPreview";
@@ -275,6 +277,8 @@ public class LayoutContentVersionPreviewModelImpl
 			attributeGetterFunctions.put(
 				"segmentsExperienceERC",
 				LayoutContentVersionPreview::getSegmentsExperienceERC);
+			attributeGetterFunctions.put(
+				"status", LayoutContentVersionPreview::getStatus);
 
 			_attributeGetterFunctions = Collections.unmodifiableMap(
 				attributeGetterFunctions);
@@ -343,6 +347,10 @@ public class LayoutContentVersionPreviewModelImpl
 				"segmentsExperienceERC",
 				(BiConsumer<LayoutContentVersionPreview, String>)
 					LayoutContentVersionPreview::setSegmentsExperienceERC);
+			attributeSetterBiConsumers.put(
+				"status",
+				(BiConsumer<LayoutContentVersionPreview, Integer>)
+					LayoutContentVersionPreview::setStatus);
 
 			_attributeSetterBiConsumers = Collections.unmodifiableMap(
 				(Map)attributeSetterBiConsumers);
@@ -590,6 +598,20 @@ public class LayoutContentVersionPreviewModelImpl
 		return getColumnOriginalValue("segmentsExperienceERC");
 	}
 
+	@Override
+	public int getStatus() {
+		return _status;
+	}
+
+	@Override
+	public void setStatus(int status) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
+		_status = status;
+	}
+
 	public long getColumnBitmask() {
 		if (_columnBitmask > 0) {
 			return _columnBitmask;
@@ -663,6 +685,7 @@ public class LayoutContentVersionPreviewModelImpl
 		layoutContentVersionPreviewImpl.setLanguageId(getLanguageId());
 		layoutContentVersionPreviewImpl.setSegmentsExperienceERC(
 			getSegmentsExperienceERC());
+		layoutContentVersionPreviewImpl.setStatus(getStatus());
 
 		layoutContentVersionPreviewImpl.resetOriginalValues();
 
@@ -698,6 +721,8 @@ public class LayoutContentVersionPreviewModelImpl
 			this.<String>getColumnOriginalValue("languageId"));
 		layoutContentVersionPreviewImpl.setSegmentsExperienceERC(
 			this.<String>getColumnOriginalValue("segmentsExperienceERC"));
+		layoutContentVersionPreviewImpl.setStatus(
+			this.<Integer>getColumnOriginalValue("status"));
 
 		return layoutContentVersionPreviewImpl;
 	}
@@ -851,6 +876,8 @@ public class LayoutContentVersionPreviewModelImpl
 			layoutContentVersionPreviewCacheModel.segmentsExperienceERC = null;
 		}
 
+		layoutContentVersionPreviewCacheModel.status = getStatus();
+
 		return layoutContentVersionPreviewCacheModel;
 	}
 
@@ -927,6 +954,7 @@ public class LayoutContentVersionPreviewModelImpl
 	private String _html;
 	private String _languageId;
 	private String _segmentsExperienceERC;
+	private int _status;
 
 	public <T> T getColumnValue(String columnName) {
 		Function<LayoutContentVersionPreview, Object> function =
@@ -971,6 +999,7 @@ public class LayoutContentVersionPreviewModelImpl
 		_columnOriginalValues.put("languageId", _languageId);
 		_columnOriginalValues.put(
 			"segmentsExperienceERC", _segmentsExperienceERC);
+		_columnOriginalValues.put("status", _status);
 	}
 
 	private transient Map<String, Object> _columnOriginalValues;
@@ -1008,6 +1037,8 @@ public class LayoutContentVersionPreviewModelImpl
 
 		columnBitmasks.put("segmentsExperienceERC", 2048L);
 
+		columnBitmasks.put("status", 4096L);
+
 		_columnBitmasks = Collections.unmodifiableMap(columnBitmasks);
 	}
 
@@ -1015,4 +1046,4 @@ public class LayoutContentVersionPreviewModelImpl
 	private LayoutContentVersionPreview _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-455832470
+// LIFERAY-SERVICE-BUILDER-HASH:-196209790

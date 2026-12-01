@@ -50,6 +50,7 @@ public class LayoutContentVersionPreviewWrapper
 		attributes.put("html", getHtml());
 		attributes.put("languageId", getLanguageId());
 		attributes.put("segmentsExperienceERC", getSegmentsExperienceERC());
+		attributes.put("status", getStatus());
 
 		return attributes;
 	}
@@ -129,6 +130,12 @@ public class LayoutContentVersionPreviewWrapper
 
 		if (segmentsExperienceERC != null) {
 			setSegmentsExperienceERC(segmentsExperienceERC);
+		}
+
+		Integer status = (Integer)attributes.get("status");
+
+		if (status != null) {
+			setStatus(status);
 		}
 	}
 
@@ -245,6 +252,16 @@ public class LayoutContentVersionPreviewWrapper
 	@Override
 	public String getSegmentsExperienceERC() {
 		return model.getSegmentsExperienceERC();
+	}
+
+	/**
+	 * Returns the status of this layout content version preview.
+	 *
+	 * @return the status of this layout content version preview
+	 */
+	@Override
+	public int getStatus() {
+		return model.getStatus();
 	}
 
 	/**
@@ -395,6 +412,16 @@ public class LayoutContentVersionPreviewWrapper
 	}
 
 	/**
+	 * Sets the status of this layout content version preview.
+	 *
+	 * @param status the status of this layout content version preview
+	 */
+	@Override
+	public void setStatus(int status) {
+		model.setStatus(status);
+	}
+
+	/**
 	 * Sets the user ID of this layout content version preview.
 	 *
 	 * @param userId the user ID of this layout content version preview
@@ -438,4 +465,4 @@ public class LayoutContentVersionPreviewWrapper
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1591225387
+// LIFERAY-SERVICE-BUILDER-HASH:-1693409475

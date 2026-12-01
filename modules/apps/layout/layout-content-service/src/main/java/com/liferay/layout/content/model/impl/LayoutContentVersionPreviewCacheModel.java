@@ -73,7 +73,7 @@ public class LayoutContentVersionPreviewCacheModel
 
 	@Override
 	public String toString() {
-		StringBundler sb = new StringBundler(25);
+		StringBundler sb = new StringBundler(27);
 
 		sb.append("{mvccVersion=");
 		sb.append(mvccVersion);
@@ -99,6 +99,8 @@ public class LayoutContentVersionPreviewCacheModel
 		sb.append(languageId);
 		sb.append(", segmentsExperienceERC=");
 		sb.append(segmentsExperienceERC);
+		sb.append(", status=");
+		sb.append(status);
 		sb.append("}");
 
 		return sb.toString();
@@ -163,6 +165,8 @@ public class LayoutContentVersionPreviewCacheModel
 				segmentsExperienceERC);
 		}
 
+		layoutContentVersionPreviewImpl.setStatus(status);
+
 		layoutContentVersionPreviewImpl.resetOriginalValues();
 
 		return layoutContentVersionPreviewImpl;
@@ -189,6 +193,8 @@ public class LayoutContentVersionPreviewCacheModel
 		html = (String)objectInput.readObject();
 		languageId = objectInput.readUTF();
 		segmentsExperienceERC = objectInput.readUTF();
+
+		status = objectInput.readInt();
 	}
 
 	@Override
@@ -235,6 +241,8 @@ public class LayoutContentVersionPreviewCacheModel
 		else {
 			objectOutput.writeUTF(segmentsExperienceERC);
 		}
+
+		objectOutput.writeInt(status);
 	}
 
 	public long mvccVersion;
@@ -249,6 +257,7 @@ public class LayoutContentVersionPreviewCacheModel
 	public String html;
 	public String languageId;
 	public String segmentsExperienceERC;
+	public int status;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1884126044
+// LIFERAY-SERVICE-BUILDER-HASH:-1212133368

@@ -32,5 +32,6 @@ create table LayoutContentVersionPreview (
 	layoutContentVersionId LONG,
 	html TEXT null,
 	languageId VARCHAR(75) null,
-	segmentsExperienceERC VARCHAR(75) null
+	segmentsExperienceERC VARCHAR(75) null,
+	status INTEGER
 );

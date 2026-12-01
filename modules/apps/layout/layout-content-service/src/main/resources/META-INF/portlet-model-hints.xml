@@ -39,5 +39,6 @@
 		</field>
 		<field name="languageId" type="String" />
 		<field name="segmentsExperienceERC" type="String" />
+		<field name="status" type="int" />
 	</model>
 </model-hints>

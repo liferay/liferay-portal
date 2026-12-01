@@ -62,6 +62,9 @@ public class LayoutContentVersionPreviewTable
 		segmentsExperienceERC = createColumn(
 			"segmentsExperienceERC", String.class, Types.VARCHAR,
 			Column.FLAG_DEFAULT);
+	public final Column<LayoutContentVersionPreviewTable, Integer> status =
+		createColumn(
+			"status", Integer.class, Types.INTEGER, Column.FLAG_DEFAULT);
 
 	private LayoutContentVersionPreviewTable() {
 		super(
@@ -70,4 +73,4 @@ public class LayoutContentVersionPreviewTable
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:584115037
+// LIFERAY-SERVICE-BUILDER-HASH:-1245903293

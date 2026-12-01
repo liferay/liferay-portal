@@ -254,6 +254,20 @@ public interface LayoutContentVersionPreviewModel
 	 */
 	public void setSegmentsExperienceERC(String segmentsExperienceERC);
 
+	/**
+	 * Returns the status of this layout content version preview.
+	 *
+	 * @return the status of this layout content version preview
+	 */
+	public int getStatus();
+
+	/**
+	 * Sets the status of this layout content version preview.
+	 *
+	 * @param status the status of this layout content version preview
+	 */
+	public void setStatus(int status);
+
 	@Override
 	public LayoutContentVersionPreview cloneWithOriginalValues();
 
@@ -262,4 +276,4 @@ public interface LayoutContentVersionPreviewModel
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:558610618
+// LIFERAY-SERVICE-BUILDER-HASH:-104853165
