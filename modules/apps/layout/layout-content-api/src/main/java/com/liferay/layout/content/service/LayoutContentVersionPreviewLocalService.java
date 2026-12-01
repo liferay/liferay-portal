@@ -70,7 +70,7 @@ public interface LayoutContentVersionPreviewLocalService
 
 	public LayoutContentVersionPreview addLayoutContentVersionPreview(
 			long userId, long layoutContentVersionId, String html,
-			String languageId, String segmentsExperienceERC)
+			String languageId, String segmentsExperienceERC, int status)
 		throws PortalException;
 
 	/**
@@ -292,4 +292,4 @@ public interface LayoutContentVersionPreviewLocalService
 		LayoutContentVersionPreview layoutContentVersionPreview);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1016787761
+// LIFERAY-SERVICE-BUILDER-HASH:461762223

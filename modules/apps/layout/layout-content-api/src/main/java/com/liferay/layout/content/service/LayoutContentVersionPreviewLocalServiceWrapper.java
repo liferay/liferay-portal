@@ -55,13 +55,13 @@ public class LayoutContentVersionPreviewLocalServiceWrapper
 	public com.liferay.layout.content.model.LayoutContentVersionPreview
 			addLayoutContentVersionPreview(
 				long userId, long layoutContentVersionId, String html,
-				String languageId, String segmentsExperienceERC)
+				String languageId, String segmentsExperienceERC, int status)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _layoutContentVersionPreviewLocalService.
 			addLayoutContentVersionPreview(
 				userId, layoutContentVersionId, html, languageId,
-				segmentsExperienceERC);
+				segmentsExperienceERC, status);
 	}
 
 	/**
@@ -424,4 +424,4 @@ public class LayoutContentVersionPreviewLocalServiceWrapper
 		_layoutContentVersionPreviewLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1528943148
+// LIFERAY-SERVICE-BUILDER-HASH:-1511556285

@@ -57,12 +57,12 @@ public class LayoutContentVersionPreviewLocalServiceUtil {
 
 	public static LayoutContentVersionPreview addLayoutContentVersionPreview(
 			long userId, long layoutContentVersionId, String html,
-			String languageId, String segmentsExperienceERC)
+			String languageId, String segmentsExperienceERC, int status)
 		throws PortalException {
 
 		return getService().addLayoutContentVersionPreview(
 			userId, layoutContentVersionId, html, languageId,
-			segmentsExperienceERC);
+			segmentsExperienceERC, status);
 	}
 
 	/**
@@ -357,4 +357,4 @@ public class LayoutContentVersionPreviewLocalServiceUtil {
 			LayoutContentVersionPreviewLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:26252163
+// LIFERAY-SERVICE-BUILDER-HASH:-1238411858
