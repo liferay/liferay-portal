@@ -18,6 +18,7 @@
 		"@clayui/localized-input": "^3.167.0",
 		"@clayui/modal": "^3.167.0",
 		"@clayui/multi-select": "^3.167.0",
+		"@clayui/nav": "^3.167.0",
 		"@clayui/panel": "^3.167.0",
 		"@clayui/popover": "^3.167.0",
 		"@clayui/shared": "^3.167.0",
