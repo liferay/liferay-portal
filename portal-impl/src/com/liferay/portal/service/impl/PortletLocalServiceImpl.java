@@ -3091,10 +3091,6 @@ public class PortletLocalServiceImpl extends PortletLocalServiceBaseImpl {
 		public void modifiedService(
 			ServiceReference<FriendlyURLMapper> serviceReference,
 			String[] rootPortletIds) {
-
-			removedService(serviceReference, rootPortletIds);
-
-			addingService(serviceReference);
 		}
 
 		@Override
