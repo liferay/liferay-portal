@@ -1325,6 +1325,7 @@ public class BaseBundlePersistentResourceTest
 
 		ReflectionTestUtil.setFieldValue(
 			baseBundlePersistentResource, "_build", build);
+
 		ReflectionTestUtil.setFieldValue(
 			baseBundlePersistentResource, "_producerBuildURL", _getBuildURL());
 		ReflectionTestUtil.setFieldValue(
