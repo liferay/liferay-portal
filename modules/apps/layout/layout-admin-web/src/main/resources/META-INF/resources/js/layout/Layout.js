@@ -20,7 +20,7 @@ const Layout = ({
 	getItemChildrenURL,
 	getPageTemplateCollectionsURL,
 	initialBreadcrumbEntries,
-	isSiteTemplate,
+	isLayoutSetPrototype,
 	languageId,
 	moveItemURL,
 	namespace,
@@ -176,7 +176,7 @@ const Layout = ({
 				getItemActionsURL={getItemActionsURL}
 				getItemChildren={getItemChildren}
 				getPageTemplateCollectionsURL={getPageTemplateCollectionsURL}
-				isSiteTemplate={isSiteTemplate}
+				isLayoutSetPrototype={isLayoutSetPrototype}
 				namespace={namespace}
 				onColumnsChange={updateBreadcrumbs}
 				rtl={Liferay.Language.direction[languageId] === 'rtl'}
