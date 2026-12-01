@@ -176,13 +176,15 @@ public class AuthVerifierRegistry {
 							_buildAuthVerifierConfiguration(
 								serviceReference, tracked.getAuthVerifier());
 
-						if (authVerifierConfiguration != null) {
-							bundleContext.registerService(
-								AuthVerifierConfiguration.class,
-								authVerifierConfiguration, null);
+						if (authVerifierConfiguration == null) {
+							tracked.setServiceRegistration(null);
 						}
-
-						tracked.setServiceRegistration(serviceRegistration);
+						else {
+							tracked.setServiceRegistration(
+								bundleContext.registerService(
+									AuthVerifierConfiguration.class,
+									authVerifierConfiguration, null));
+						}
 					}
 
 					@Override
