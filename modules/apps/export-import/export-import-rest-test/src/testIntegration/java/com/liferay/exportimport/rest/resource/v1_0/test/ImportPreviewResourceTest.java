@@ -44,15 +44,22 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.RoleConstants;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -245,7 +252,7 @@ public class ImportPreviewResourceTest
 
 	@Override
 	@Test
-	@TestInfo("LPD-118551")
+	@TestInfo({"LPD-118551", "LPD-118555"})
 	public void testPostSiteImportPreview() throws Exception {
 		String externalReferenceCode = testGroup.getExternalReferenceCode();
 
@@ -294,6 +301,8 @@ public class ImportPreviewResourceTest
 					HashMapBuilder.put(
 						"file", file
 					).build()));
+			_testPostSiteImportPreviewWithPortletImportPermission(
+				layout, portletId);
 		}
 		finally {
 			_objectDefinitionLocalService.deleteObjectDefinition(
@@ -827,6 +836,42 @@ public class ImportPreviewResourceTest
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
 	}
 
+	private void _testPostSiteImportPreviewWithPortletImportPermission(
+			Layout layout, String portletId)
+		throws Exception {
+
+		Role role = RoleTestUtil.addRole(
+			RandomTestUtil.randomString(), RoleConstants.TYPE_SITE,
+			Group.class.getName(), ResourceConstants.SCOPE_GROUP_TEMPLATE,
+			String.valueOf(GroupConstants.DEFAULT_PARENT_GROUP_ID),
+			ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
+
+		_userLocalService.addGroupUser(
+			testGroup.getGroupId(), _user.getUserId());
+
+		_userGroupRoleLocalService.addUserGroupRoles(
+			_user.getUserId(), testGroup.getGroupId(),
+			new long[] {role.getRoleId()});
+
+		assertHttpResponseStatusCode(
+			200,
+			_importPreviewResource.postSiteImportPreviewHttpResponse(
+				testGroup.getExternalReferenceCode(), portletId,
+				layout.getExternalReferenceCode(), null,
+				HashMapBuilder.put(
+					"file",
+					_exportPortletAsFile(
+						testGroup.getGroupId(), layout.getPlid(), portletId)
+				).build()));
+		assertHttpResponseStatusCode(
+			403,
+			_importPreviewResource.postSiteImportPreviewHttpResponse(
+				testGroup.getExternalReferenceCode(), null, null, null,
+				HashMapBuilder.put(
+					"file", _exportLayoutAsFile(testGroup.getGroupId())
+				).build()));
+	}
+
 	@Inject
 	private DepotEntryLocalService _depotEntryLocalService;
 
@@ -858,6 +903,9 @@ public class ImportPreviewResourceTest
 	private StagingGroupHelper _stagingGroupHelper;
 
 	private User _user;
+
+	@Inject
+	private UserGroupRoleLocalService _userGroupRoleLocalService;
 
 	@Inject
 	private UserLocalService _userLocalService;
