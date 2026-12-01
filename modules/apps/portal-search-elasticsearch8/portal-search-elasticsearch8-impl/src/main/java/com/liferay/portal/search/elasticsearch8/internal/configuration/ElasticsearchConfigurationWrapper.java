@@ -5,20 +5,13 @@
 
 package com.liferay.portal.search.elasticsearch8.internal.configuration;
 
-import com.liferay.petra.string.CharPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
-import com.liferay.portal.kernel.util.PropsUtil;
-import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConfiguration;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
-import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.Map;
-import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ConcurrentSkipListSet;
 
@@ -220,10 +213,6 @@ public class ElasticsearchConfigurationWrapper
 	}
 
 	public String[] sidecarJVMOptions() {
-		if (_propsMap.containsKey("sidecarJVMOptions")) {
-			return _propsElasticsearchConfiguration.sidecarJVMOptions();
-		}
-
 		return _elasticsearchConfiguration.sidecarJVMOptions();
 	}
 
@@ -271,14 +260,8 @@ public class ElasticsearchConfigurationWrapper
 	@Activate
 	@Modified
 	protected void activate(Map<String, Object> map) {
-		Map<String, Object> propsMap = _getPropsMap(
-			_PROPS_KEYS, ElasticsearchConfiguration.class);
-
 		_elasticsearchConfiguration = ConfigurableUtil.createConfigurable(
 			ElasticsearchConfiguration.class, map);
-		_propsElasticsearchConfiguration = ConfigurableUtil.createConfigurable(
-			ElasticsearchConfiguration.class, propsMap);
-		_propsMap = propsMap;
 
 		_elasticsearchConfigurationObservers.forEach(
 			ElasticsearchConfigurationObserver::
@@ -291,42 +274,12 @@ public class ElasticsearchConfigurationWrapper
 		_elasticsearchConfiguration = elasticsearchConfiguration;
 	}
 
-	private Map<String, Object> _getPropsMap(String[] keys, Class<?> clazz) {
-		Properties properties = PropsUtil.getProperties(
-			StringUtil.toLowerCase(clazz.getName()) + CharPool.PERIOD, true);
-
-		if ((properties == null) || properties.isEmpty()) {
-			return Collections.emptyMap();
-		}
-
-		Map<String, Object> propsMap = new HashMap<>();
-
-		for (String key : keys) {
-			String property = properties.getProperty(
-				StringUtil.toLowerCase(key));
-
-			if (Validator.isBlank(property)) {
-				continue;
-			}
-
-			propsMap.put(key, property);
-		}
-
-		return propsMap;
-	}
-
-	private static final String[] _PROPS_KEYS = {"sidecarJVMOptions"};
-
 	private volatile ElasticsearchConfiguration _elasticsearchConfiguration;
 	private final Set<ElasticsearchConfigurationObserver>
 		_elasticsearchConfigurationObservers = new ConcurrentSkipListSet<>();
 
 	@Reference(target = "(elasticsearch.configuration.ready=true)")
 	private Object _elasticsearchConfigurationReady;
-
-	private volatile ElasticsearchConfiguration
-		_propsElasticsearchConfiguration;
-	private volatile Map<String, Object> _propsMap = Collections.emptyMap();
 
 	@Reference
 	private SecretResolver _secretResolver;
