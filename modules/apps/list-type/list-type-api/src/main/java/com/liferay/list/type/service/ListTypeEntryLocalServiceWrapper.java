@@ -50,12 +50,13 @@ public class ListTypeEntryLocalServiceWrapper
 	public com.liferay.list.type.model.ListTypeEntry addListTypeEntry(
 			String externalReferenceCode, long userId,
 			long listTypeDefinitionId, String key,
-			java.util.Map<java.util.Locale, String> nameMap, boolean system)
+			java.util.Map<java.util.Locale, String> nameMap, int priority,
+			boolean system)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _listTypeEntryLocalService.addListTypeEntry(
 			externalReferenceCode, userId, listTypeDefinitionId, key, nameMap,
-			system);
+			priority, system);
 	}
 
 	/**
@@ -466,11 +467,11 @@ public class ListTypeEntryLocalServiceWrapper
 	@Override
 	public com.liferay.list.type.model.ListTypeEntry updateListTypeEntry(
 			String externalReferenceCode, long listTypeEntryId,
-			java.util.Map<java.util.Locale, String> nameMap)
+			java.util.Map<java.util.Locale, String> nameMap, int priority)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _listTypeEntryLocalService.updateListTypeEntry(
-			externalReferenceCode, listTypeEntryId, nameMap);
+			externalReferenceCode, listTypeEntryId, nameMap, priority);
 	}
 
 	@Override
@@ -501,4 +502,4 @@ public class ListTypeEntryLocalServiceWrapper
 	private ListTypeEntryLocalService _listTypeEntryLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1654838985
+// LIFERAY-SERVICE-BUILDER-HASH:-2031688975

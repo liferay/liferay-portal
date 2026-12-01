@@ -55,12 +55,12 @@ public class ListTypeEntryLocalServiceUtil {
 	public static ListTypeEntry addListTypeEntry(
 			String externalReferenceCode, long userId,
 			long listTypeDefinitionId, String key,
-			Map<java.util.Locale, String> nameMap, boolean system)
+			Map<java.util.Locale, String> nameMap, int priority, boolean system)
 		throws PortalException {
 
 		return getService().addListTypeEntry(
 			externalReferenceCode, userId, listTypeDefinitionId, key, nameMap,
-			system);
+			priority, system);
 	}
 
 	/**
@@ -405,11 +405,11 @@ public class ListTypeEntryLocalServiceUtil {
 
 	public static ListTypeEntry updateListTypeEntry(
 			String externalReferenceCode, long listTypeEntryId,
-			Map<java.util.Locale, String> nameMap)
+			Map<java.util.Locale, String> nameMap, int priority)
 		throws PortalException {
 
 		return getService().updateListTypeEntry(
-			externalReferenceCode, listTypeEntryId, nameMap);
+			externalReferenceCode, listTypeEntryId, nameMap, priority);
 	}
 
 	public static void updateUserId(
@@ -429,4 +429,4 @@ public class ListTypeEntryLocalServiceUtil {
 			ListTypeEntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1028348127
+// LIFERAY-SERVICE-BUILDER-HASH:780885157

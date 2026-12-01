@@ -33,11 +33,12 @@ public class ListTypeEntryServiceUtil {
 	 */
 	public static ListTypeEntry addListTypeEntry(
 			String externalReferenceCode, long listTypeDefinitionId, String key,
-			Map<java.util.Locale, String> nameMap, boolean system)
+			Map<java.util.Locale, String> nameMap, int priority, boolean system)
 		throws PortalException {
 
 		return getService().addListTypeEntry(
-			externalReferenceCode, listTypeDefinitionId, key, nameMap, system);
+			externalReferenceCode, listTypeDefinitionId, key, nameMap, priority,
+			system);
 	}
 
 	public static ListTypeEntry deleteListTypeEntry(long listTypeEntryId)
@@ -101,11 +102,11 @@ public class ListTypeEntryServiceUtil {
 
 	public static ListTypeEntry updateListTypeEntry(
 			String externalReferenceCode, long listTypeEntryId,
-			Map<java.util.Locale, String> nameMap)
+			Map<java.util.Locale, String> nameMap, int priority)
 		throws PortalException {
 
 		return getService().updateListTypeEntry(
-			externalReferenceCode, listTypeEntryId, nameMap);
+			externalReferenceCode, listTypeEntryId, nameMap, priority);
 	}
 
 	public static ListTypeEntryService getService() {
@@ -117,4 +118,4 @@ public class ListTypeEntryServiceUtil {
 			ListTypeEntryServiceUtil.class, ListTypeEntryService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:602372712
+// LIFERAY-SERVICE-BUILDER-HASH:-332153984

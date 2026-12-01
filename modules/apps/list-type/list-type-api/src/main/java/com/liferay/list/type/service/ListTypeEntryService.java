@@ -46,7 +46,7 @@ public interface ListTypeEntryService extends BaseService {
 	 */
 	public ListTypeEntry addListTypeEntry(
 			String externalReferenceCode, long listTypeDefinitionId, String key,
-			Map<Locale, String> nameMap, boolean system)
+			Map<Locale, String> nameMap, int priority, boolean system)
 		throws PortalException;
 
 	public ListTypeEntry deleteListTypeEntry(long listTypeEntryId)
@@ -90,8 +90,8 @@ public interface ListTypeEntryService extends BaseService {
 
 	public ListTypeEntry updateListTypeEntry(
 			String externalReferenceCode, long listTypeEntryId,
-			Map<Locale, String> nameMap)
+			Map<Locale, String> nameMap, int priority)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-561792971
+// LIFERAY-SERVICE-BUILDER-HASH:705594247

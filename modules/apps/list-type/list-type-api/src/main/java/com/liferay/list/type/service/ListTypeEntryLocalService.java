@@ -74,7 +74,7 @@ public interface ListTypeEntryLocalService
 	public ListTypeEntry addListTypeEntry(
 			String externalReferenceCode, long userId,
 			long listTypeDefinitionId, String key, Map<Locale, String> nameMap,
-			boolean system)
+			int priority, boolean system)
 		throws PortalException;
 
 	/**
@@ -342,11 +342,11 @@ public interface ListTypeEntryLocalService
 	@Indexable(type = IndexableType.REINDEX)
 	public ListTypeEntry updateListTypeEntry(
 			String externalReferenceCode, long listTypeEntryId,
-			Map<Locale, String> nameMap)
+			Map<Locale, String> nameMap, int priority)
 		throws PortalException;
 
 	public void updateUserId(long companyId, long oldUserId, long newUserId)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2140263931
+// LIFERAY-SERVICE-BUILDER-HASH:-799199355

@@ -44,7 +44,8 @@ public class ListTypeEntryServiceHttp {
 	public static com.liferay.list.type.model.ListTypeEntry addListTypeEntry(
 			HttpPrincipal httpPrincipal, String externalReferenceCode,
 			long listTypeDefinitionId, String key,
-			java.util.Map<java.util.Locale, String> nameMap, boolean system)
+			java.util.Map<java.util.Locale, String> nameMap, int priority,
+			boolean system)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
@@ -54,7 +55,7 @@ public class ListTypeEntryServiceHttp {
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, externalReferenceCode, listTypeDefinitionId, key,
-				nameMap, system);
+				nameMap, priority, system);
 
 			Object returnObj = null;
 
@@ -376,7 +377,7 @@ public class ListTypeEntryServiceHttp {
 	public static com.liferay.list.type.model.ListTypeEntry updateListTypeEntry(
 			HttpPrincipal httpPrincipal, String externalReferenceCode,
 			long listTypeEntryId,
-			java.util.Map<java.util.Locale, String> nameMap)
+			java.util.Map<java.util.Locale, String> nameMap, int priority)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
@@ -385,7 +386,8 @@ public class ListTypeEntryServiceHttp {
 				_updateListTypeEntryParameterTypes8);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, externalReferenceCode, listTypeEntryId, nameMap);
+				methodKey, externalReferenceCode, listTypeEntryId, nameMap,
+				priority);
 
 			Object returnObj = null;
 
@@ -421,7 +423,7 @@ public class ListTypeEntryServiceHttp {
 	private static final Class<?>[] _addListTypeEntryParameterTypes0 =
 		new Class[] {
 			String.class, long.class, String.class, java.util.Map.class,
-			boolean.class
+			int.class, boolean.class
 		};
 	private static final Class<?>[] _deleteListTypeEntryParameterTypes1 =
 		new Class[] {long.class};
@@ -440,7 +442,7 @@ public class ListTypeEntryServiceHttp {
 	private static final Class<?>[] _getOrAddEmptyListTypeEntryParameterTypes7 =
 		new Class[] {long.class, long.class, String.class};
 	private static final Class<?>[] _updateListTypeEntryParameterTypes8 =
-		new Class[] {String.class, long.class, java.util.Map.class};
+		new Class[] {String.class, long.class, java.util.Map.class, int.class};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:768782822
+// LIFERAY-SERVICE-BUILDER-HASH:740203302
