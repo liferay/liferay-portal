@@ -14,6 +14,8 @@ OAuth2Application oAuth2Application = oAuth2AdminPortletDisplayContext.getOAuth2
 
 String clientId = (oAuth2Application == null) ? "" : oAuth2Application.getClientId();
 String clientSecret = (oAuth2Application == null) ? "" : oAuth2AdminPortletDisplayContext.getClientSecret(oAuth2Application);
+boolean clientSecretHidden = (oAuth2Application != null) && oAuth2AdminPortletDisplayContext.isClientSecretHidden(oAuth2Application);
+boolean clientSecretShownOnce = (oAuth2Application != null) && oAuth2AdminPortletDisplayContext.isClientSecretShownOnce(oAuth2Application);
 String externalReferenceCode = (oAuth2Application == null) ? "" : oAuth2Application.getExternalReferenceCode();
 %>
 
@@ -99,6 +101,10 @@ String externalReferenceCode = (oAuth2Application == null) ? "" : oAuth2Applicat
 										"clientId", clientId
 									).put(
 										"clientSecret", clientSecret
+									).put(
+										"clientSecretHidden", clientSecretHidden
+									).put(
+										"clientSecretShownOnce", clientSecretShownOnce
 									).put(
 										"externalReferenceCode", externalReferenceCode
 									).build()
@@ -374,7 +380,10 @@ String externalReferenceCode = (oAuth2Application == null) ? "" : oAuth2Applicat
 	var newFieldRules = [
 		{
 			body: function (val, fieldNode, ruleValue) {
-				return <portlet:namespace />isConfidentialClientRequired();
+				return (
+					!<%= clientSecretHidden || clientSecretShownOnce %> &&
+					<portlet:namespace />isConfidentialClientRequired()
+				);
 			},
 			custom: false,
 			fieldName: '<portlet:namespace />clientSecret',

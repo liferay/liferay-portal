@@ -18,6 +18,8 @@ interface IReadOnlyInputProps extends React.HTMLAttributes<HTMLElement> {
 	initialValue: string;
 	isSecret?: boolean;
 	label: string;
+	placeholder?: string;
+	submitInitialValue?: boolean;
 	title?: string;
 	tooltip?: string;
 	type?: string;
@@ -32,12 +34,16 @@ const ReadOnlyInput: React.FC<IReadOnlyInputProps> = (props) => {
 		initialValue,
 		isSecret = false,
 		label,
+		placeholder,
+		submitInitialValue = true,
 		title = '',
 		tooltip = '',
 		type = 'text',
 	} = props;
 
 	const [value, setValue] = useState(initialValue);
+
+	const submitValue = submitInitialValue || value !== initialValue;
 
 	const handleSetInputValue = (newInputValue: string) => {
 		setValue(newInputValue);
@@ -50,11 +56,16 @@ const ReadOnlyInput: React.FC<IReadOnlyInputProps> = (props) => {
 					<ClayInput.GroupItem prepend>
 						<ClayInput
 							id={id}
-							name={id}
+							name={submitValue ? id : undefined}
+							placeholder={placeholder}
 							readOnly
 							type={type}
 							value={value}
 						/>
+
+						{!submitValue && (
+							<input name={id} type="hidden" value="" />
+						)}
 					</ClayInput.GroupItem>
 
 					{editable && (

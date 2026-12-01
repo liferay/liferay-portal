@@ -17,9 +17,13 @@ import com.liferay.oauth2.provider.service.OAuth2AuthorizationServiceUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.PortletRequest;
@@ -59,6 +63,11 @@ public class OAuth2AdminPortletDisplayContext
 
 	public String getClientSecret(OAuth2Application oAuth2Application)
 		throws PortalException {
+
+		if (PropsValues.FIPS_ENABLED) {
+			return GetterUtil.getString(
+				SessionMessages.get(portletRequest, "clientSecret"));
+		}
 
 		return OAuth2ApplicationLocalServiceUtil.getPlaintextClientSecret(
 			oAuth2Application);
@@ -142,6 +151,34 @@ public class OAuth2AdminPortletDisplayContext
 		Arrays.sort(clientProfiles, Comparator.comparingInt(ClientProfile::id));
 
 		return clientProfiles;
+	}
+
+	public boolean isClientSecretHidden(OAuth2Application oAuth2Application)
+		throws PortalException {
+
+		if (!PropsValues.FIPS_ENABLED ||
+			Validator.isNotNull(getClientSecret(oAuth2Application))) {
+
+			return false;
+		}
+
+		OAuth2Application storedOAuth2Application =
+			OAuth2ApplicationLocalServiceUtil.getOAuth2Application(
+				oAuth2Application.getOAuth2ApplicationId());
+
+		return Validator.isNotNull(storedOAuth2Application.getClientSecret());
+	}
+
+	public boolean isClientSecretShownOnce(OAuth2Application oAuth2Application)
+		throws PortalException {
+
+		if (PropsValues.FIPS_ENABLED &&
+			Validator.isNotNull(getClientSecret(oAuth2Application))) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	protected final OAuth2ApplicationScopeAliasesLocalService

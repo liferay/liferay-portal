@@ -26,8 +26,10 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.servlet.SessionErrors;
+import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -179,8 +181,16 @@ public class UpdateOAuth2ApplicationMVCActionCommand
 				response.setRenderParameter(
 					"oAuth2ApplicationId",
 					String.valueOf(oAuth2Application.getOAuth2ApplicationId()));
+
+				_addClientSecretSessionMessage(clientSecret, request);
 			}
 			else {
+				if (PropsValues.FIPS_ENABLED &&
+					Validator.isNull(clientSecret)) {
+
+					clientSecret = null;
+				}
+
 				OAuth2Application oAuth2Application =
 					_oAuth2ApplicationService.getOAuth2Application(
 						oAuth2ApplicationId);
@@ -194,6 +204,8 @@ public class UpdateOAuth2ApplicationMVCActionCommand
 					oAuth2Application.getIconFileEntryId(), jwks, name,
 					privacyPolicyURL, redirectURIsList, rememberDevice,
 					trustedApplication);
+
+				_addClientSecretSessionMessage(clientSecret, request);
 
 				long fileEntryId = ParamUtil.getLong(request, "fileEntryId");
 
@@ -235,6 +247,14 @@ public class UpdateOAuth2ApplicationMVCActionCommand
 	protected void activate(Map<String, Object> properties) {
 		_oAuth2ProviderConfiguration = ConfigurableUtil.createConfigurable(
 			OAuth2ProviderConfiguration.class, properties);
+	}
+
+	private void _addClientSecretSessionMessage(
+		String clientSecret, ActionRequest request) {
+
+		if (PropsValues.FIPS_ENABLED && Validator.isNotNull(clientSecret)) {
+			SessionMessages.add(request, "clientSecret", clientSecret);
+		}
 	}
 
 	private ClientProfile _getClientProfile(int clientProfileId) {
