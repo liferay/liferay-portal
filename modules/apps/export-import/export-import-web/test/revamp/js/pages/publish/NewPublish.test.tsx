@@ -894,6 +894,26 @@ describe('NewPublish', () => {
 		);
 	});
 
+	it('seeds the next run as the start date of a schedule that already started', async () => {
+		mockAPIRoutes({
+			scheduledPublishProcess: {
+				...SCHEDULED_PUBLISH_PROCESS,
+				nextFireDate: FUTURE_DATE.toISOString(),
+				scheduleStartDate: new Date(Date.now() - DAY).toISOString(),
+			},
+		});
+
+		renderComponent({
+			scheduledPublishProcessId: SCHEDULED_PUBLISH_PROCESS.id,
+		});
+
+		await screen.findByRole('textbox', {name: /^name/i});
+
+		expect(screen.getByRole('textbox', {name: /start-date/})).toHaveValue(
+			FUTURE_DISPLAY_DATE_TIME
+		);
+	});
+
 	it('round trips a seeded date range through the portal time zone', async () => {
 		mockAPIRoutes({
 			scheduledPublishProcess: {
