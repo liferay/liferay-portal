@@ -72,18 +72,15 @@ const UserListNav: React.FC<{
 		</Nav.Item>
 	</Nav>
 );
-const connector = connect(
-	(store: RootState, {groupId}: {groupId: string}) => ({
-		timeZoneId: store.getIn([
-			'projects',
-			groupId,
-			'data',
-			'timeZone',
-			'timeZoneId',
-		]),
-	}),
-	{addAlert}
-);
+const connector = connect((store: RootState, {groupId}: {groupId: string}) => ({
+	timeZoneId: store.getIn([
+		'projects',
+		groupId,
+		'data',
+		'timeZone',
+		'timeZoneId',
+	]),
+}));
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
