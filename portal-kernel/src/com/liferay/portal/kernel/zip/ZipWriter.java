@@ -167,21 +167,6 @@ public class ZipWriter {
 		return _file;
 	}
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getFile()}
-	 */
-	@Deprecated
-	public String getPath() {
-		return _file.getPath();
-	}
-
-	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getFile()}
-	 */
-	@Deprecated
-	public void umount() {
-	}
-
 	private void _createDirectories(FileSystem fileSystem, Path parentPath)
 		throws IOException {
 
