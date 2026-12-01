@@ -59,6 +59,8 @@ For `find_modules.sh`, cover a path under `src/main`, `src/test`, `src/testInteg
 
 For `select_paths.sh`, cover a branch, a portal, and a workspace validation; a `## Match` with an ` &! ` exclude side; a portal validation that must not see workspace paths; the regenerated and owned paths of a workspace other than `liferay-sample-workspace`; and the three errors: a file with no `## Match`, an unknown folder, and a workspace validation without a workspace name.
 
+For `run_static_validations.sh`, run it on a branch that fires every static validation it runs and on one that plants a finding for one of them, and confirm that it prints a line for every fired validation marked static in `SKILL.md`: `PASS` for each clean one, `CHECK` for the planted one, and `CHECK` for one whose **Command** it cannot run, and that it stops on a merge base that does not resolve and when `set_up_validations.sh` has written no ledger. It reads the ledger rather than selecting again, so run `set_up_validations.sh` first. When a change touches a static validation's **Command**, run it on the same branches, since a block that stops setting `${FINDINGS}` drops out of the script and goes back to the subagent.
+
 Break each rule in a copy of the script and confirm that a case fails, so that a case that can never fail does not read as coverage.
 
 ## Commands

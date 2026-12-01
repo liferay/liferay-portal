@@ -17,7 +17,7 @@ Run premerge checks against the current branch. The skill iterates through the v
 
 1. [set_up_validations.sh](set_up_validations.sh) selects the validations the diff fires, writes the sections each one runs, and runs the shared builds they need. See **Pass 1: Estimate** and **Shared Preconditions**.
 
-1. Each validation that fired runs in a `pr-check-validation` subagent. See **Pass 2: Execute**.
+1. Each validation that fired runs in a `pr-check-validation` subagent, apart from the static validations [run_static_validations.sh](run_static_validations.sh) decides alone. See **Pass 2: Execute**.
 
 1. The Results Summary records what was tested. See **Results Summary**.
 
@@ -101,57 +101,57 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Source Format](validations/branch/source-format.md)
 
-1. [Redundant Assert Message](validations/branch/redundant-assert-message.md)
+1. [Redundant Assert Message](validations/branch/redundant-assert-message.md) (static)
 
-1. [Redundant Contains on Race Receivers](validations/branch/redundant-contains-race-receivers.md)
+1. [Redundant Contains on Race Receivers](validations/branch/redundant-contains-race-receivers.md) (static)
 
 1. [Workspace Source Format](validations/workspaces/source-format.md)
 
 1. [Go Source Format](validations/portal/go-source-format.md)
 
-1. [Unused Project Dependencies](validations/branch/unused-project-dependencies.md)
+1. [Unused Project Dependencies](validations/branch/unused-project-dependencies.md) (static)
 
 1. [Module Registration](validations/portal/module-registration.md)
 
-1. [BND Content](validations/branch/bnd-content.md)
+1. [BND Content](validations/branch/bnd-content.md) (static)
 
-1. [Portlet Title](validations/portal/portlet-title.md)
+1. [Portlet Title](validations/portal/portlet-title.md) (static)
 
-1. [Index Action Label](validations/portal/index-action-label.md)
+1. [Index Action Label](validations/portal/index-action-label.md) (static)
 
-1. [BND DS Annotations Options](validations/branch/bnd-dsannotations-options.md)
+1. [BND DS Annotations Options](validations/branch/bnd-dsannotations-options.md) (static)
 
-1. [Service Registration](validations/branch/service-registration.md)
+1. [Service Registration](validations/branch/service-registration.md) (static)
 
-1. [Transaction Usage](validations/branch/transaction-usage.md)
+1. [Transaction Usage](validations/branch/transaction-usage.md) (static)
 
-1. [ConcurrentMapperHashMap Usage](validations/branch/concurrent-mapper-hash-map-usage.md)
+1. [ConcurrentMapperHashMap Usage](validations/branch/concurrent-mapper-hash-map-usage.md) (static)
 
-1. [CacheField Usage](validations/branch/cache-field-usage.md)
+1. [CacheField Usage](validations/branch/cache-field-usage.md) (static)
 
-1. [Startup Sync Usage](validations/branch/startup-sync-usage.md)
+1. [Startup Sync Usage](validations/branch/startup-sync-usage.md) (static)
 
-1. [Feature Flag Removal](validations/branch/feature-flag-removal.md)
+1. [Feature Flag Removal](validations/branch/feature-flag-removal.md) (static)
 
-1. [Service Holder Usage](validations/branch/service-holder-usage.md)
+1. [Service Holder Usage](validations/branch/service-holder-usage.md) (static)
 
-1. [BeanParamUtil Getter](validations/branch/bean-param-util-getter.md)
+1. [BeanParamUtil Getter](validations/branch/bean-param-util-getter.md) (static)
 
-1. [HTML Escaping](validations/branch/html-escaping.md)
+1. [HTML Escaping](validations/branch/html-escaping.md) (static)
 
-1. [Required Configuration Policy](validations/branch/required-configuration-policy.md)
+1. [Required Configuration Policy](validations/branch/required-configuration-policy.md) (static)
 
-1. [TransactionTestUtil Usage](validations/branch/transaction-test-util-usage.md)
+1. [TransactionTestUtil Usage](validations/branch/transaction-test-util-usage.md) (static)
 
-1. [Own Bundle Context](validations/branch/own-bundle-context.md)
+1. [Own Bundle Context](validations/branch/own-bundle-context.md) (static)
 
-1. [XML Element Text](validations/branch/xml-element-text.md)
+1. [XML Element Text](validations/branch/xml-element-text.md) (static)
 
-1. [Panel App Portlet ID](validations/branch/panel-app-portlet-id.md)
+1. [Panel App Portlet ID](validations/branch/panel-app-portlet-id.md) (static)
 
-1. [Reference Collection](validations/branch/reference-collection.md)
+1. [Reference Collection](validations/branch/reference-collection.md) (static)
 
-1. [Tracker Factory Raw Class](validations/branch/tracker-factory-raw-class.md)
+1. [Tracker Factory Raw Class](validations/branch/tracker-factory-raw-class.md) (static)
 
 1. [Full Portal Build](validations/portal/full-portal-build.md)
 
@@ -184,6 +184,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 The rules below divide in two. Dispatch, ordering, handoffs, the ledger, and the overall state belong to this runner. Reading a log, judging a result, and reporting a note belong to the subagent, which never sees this document and takes those rules from its definition.
 
 Start every fired validation in the ledger at `NOT RUN`, then spawn one subagent for each, of type `pr-check-validation`, defined in [pr-check-validation.md](../../agents/pr-check-validation.md), which runs on Sonnet. A subagent spawned without that type inherits your model instead. **Give it only the path of its section file**, `${REPO_ROOT}/build/pr-check/sections/<folder>/<validation file name>`, and tell it to read the file before anything else. The path follows from the ledger, so never list the directory. Never paste the sections into the prompt, and never read the file yourself, since every line in this conversation is sent again with each later request. A validation with no **Autocommit** section makes no commit, which says nothing about the working tree, since such a validation can still build and leave output behind. Record its result, and capture any note the command directs it to return. Tell the subagent to run every command in the foreground and to return only once it has a verdict. A subagent that starts a build in the background and returns while it runs hands back no verdict, and nothing reports the build's result afterward. Do not halt on a failure, so the developer sees the full picture.
+
+The validations marked static in the list above need no build, no shared precondition, and no commit. Once Source Format has finished, run [run_static_validations.sh](run_static_validations.sh) beside this document with `${MERGE_BASE}` as one foreground Bash call, in the same response that dispatches the next validation that is not static. It reads the static markers in the list above and prints one line for every static validation the ledger records as fired. For one whose **Command** is a single block that sets `${FINDINGS}`, it runs the block and prints `PASS <name>` when `${FINDINGS}` came back empty, which is that validation's `PASS`, and `CHECK <name>` with the reason otherwise. For any other, it prints `CHECK <name>: it needs a subagent`. Record each `PASS` in its row, and dispatch every `CHECK` to a single `pr-check-validation` subagent, rather than one subagent each. Give the subagent each validation's name, `${VALIDATION_FILE}`, and section file. Tell it to read every section file in its first response as parallel Read calls, to start every command in its next response as parallel Bash calls, and to return one verdict block per validation, headed by its name. Record each block in that validation's row. A subagent of its own costs each validation the whole starting context of a subagent, and wakes this runner once more for its result.
 
 A validation returns `FAIL`, `NO COVERAGE`, `NOT APPLICABLE`, `NOT VERIFIED`, or `PASS`, as its definition describes. `FAIL` blocks the branch, and the others do not. A validation that returns `NOT APPLICABLE` leaves the table, and the Results Summary names it on one line instead.
 
