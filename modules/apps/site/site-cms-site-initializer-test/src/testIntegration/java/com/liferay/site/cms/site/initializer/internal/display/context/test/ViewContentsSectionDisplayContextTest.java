@@ -24,6 +24,7 @@ import com.liferay.portal.kernel.test.rule.Sync;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.test.rule.FeatureFlag;
+import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -140,6 +141,7 @@ public class ViewContentsSectionDisplayContextTest
 			bulkActionDropdownItems.size());
 	}
 
+	@FeatureFlag(enable = false, value = "LPD-114063")
 	@Test
 	public void testGetFDSActionDropdownItems() throws Exception {
 		List<FDSActionDropdownItem> fdsActionDropdownItems =
@@ -255,7 +257,12 @@ public class ViewContentsSectionDisplayContextTest
 			fdsActionDropdownItems.size());
 	}
 
-	@FeatureFlag("LPD-72278")
+	@FeatureFlags(
+		featureFlags = {
+			@FeatureFlag(enable = false, value = "LPD-114063"),
+			@FeatureFlag("LPD-72278")
+		}
+	)
 	@Test
 	@TestInfo("LPD-100130")
 	public void testGetFDSActionDropdownItemsWithAddToLaunchEnabled()
