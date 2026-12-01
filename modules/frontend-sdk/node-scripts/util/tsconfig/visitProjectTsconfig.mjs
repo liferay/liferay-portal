@@ -51,17 +51,14 @@ export default async function visitProjectTsconfig(
 		return;
 	}
 
-	const globalDTsFileProjectRelativePath = path.posix.relative(
+	const globalDTsFileProjectRelativePath = posixRelative(
 		srcPath,
 		GLOBAL_D_TS_FILE
 	);
 
-	const modulesDirProjectRelativePath = path.posix.relative(
-		srcPath,
-		MODULES_DIR
-	);
+	const modulesDirProjectRelativePath = posixRelative(srcPath, MODULES_DIR);
 
-	const tsBuildInfoFile = path.posix.relative(
+	const tsBuildInfoFile = posixRelative(
 		srcPath,
 		path.join(
 			TSC_BUILDINFO_DIR,
@@ -69,12 +66,12 @@ export default async function visitProjectTsconfig(
 		)
 	);
 
-	const tscTypesDirProjectRelativePath = path.posix.relative(
+	const tscTypesDirProjectRelativePath = posixRelative(
 		srcPath,
 		TSC_TYPES_DIR
 	);
 
-	const typesDirProjectRelativePath = path.posix.relative(
+	const typesDirProjectRelativePath = posixRelative(
 		srcPath,
 		GLOBAL_NODE_MODULES_TYPES_DIR
 	);
@@ -87,7 +84,7 @@ export default async function visitProjectTsconfig(
 			([submoduleName, subModulePath]) => {
 				paths[`${projectDescription.name}/${submoduleName}`] = [
 					'./' +
-						path.posix.relative(
+						posixRelative(
 							srcPath,
 							path.join(projectDir, subModulePath)
 						),
@@ -121,14 +118,12 @@ export default async function visitProjectTsconfig(
 			return map;
 		}, {});
 
-		paths[dependency] = [
-			path.posix.relative(srcPath, projectMainEntryPointPath),
-		];
+		paths[dependency] = [posixRelative(srcPath, projectMainEntryPointPath)];
 
 		Object.entries(projectSubmodulesEntryPointsPaths).forEach(
 			([entryPointName, entryPointPath]) => {
 				paths[`${dependency}/${entryPointName}`] = [
-					path.posix.relative(srcPath, entryPointPath),
+					posixRelative(srcPath, entryPointPath),
 				];
 			}
 		);
@@ -137,12 +132,14 @@ export default async function visitProjectTsconfig(
 			continue;
 		}
 
-		const projectPath = path.posix.relative(
+		const projectPath = posixRelative(
 			srcPath,
 			path.join(MODULES_DIR, dependencyProject.dir)
 		);
 
-		references.push({path: `${projectPath}/${SRC_TSCONFIG_PATH}`});
+		references.push({
+			path: `${projectPath}/${toPosix(SRC_TSCONFIG_PATH)}`,
+		});
 	}
 
 	const include = ['**/*.ts', '**/*.tsx', globalDTsFileProjectRelativePath];
@@ -195,4 +192,12 @@ function hash(config) {
 	shasum.update(objectSF(configCopy));
 
 	return shasum.digest('hex');
+}
+
+function posixRelative(from, to) {
+	return toPosix(path.relative(from, to));
+}
+
+function toPosix(filePath) {
+	return filePath.split(path.sep).join('/');
 }
