@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
+import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.model.LayoutPageTemplateStructure;
@@ -305,6 +306,9 @@ public class AddStructuredContentItemStrutsActionTest {
 		ObjectEntry objectEntry = objectEntries.get(objectEntries.size() - 1);
 
 		Assert.assertTrue(objectEntry.isDraft());
+		Assert.assertNull(
+			_friendlyURLEntryLocalService.fetchMainFriendlyURLEntry(
+				classNameId, objectEntry.getObjectEntryId()));
 
 		Assert.assertEquals(
 			HttpComponentsUtil.addParameter(
@@ -338,6 +342,9 @@ public class AddStructuredContentItemStrutsActionTest {
 
 	@Inject
 	private DepotEntryLocalService _depotEntryLocalService;
+
+	@Inject
+	private FriendlyURLEntryLocalService _friendlyURLEntryLocalService;
 
 	private Group _group;
 	private Layout _layout;
