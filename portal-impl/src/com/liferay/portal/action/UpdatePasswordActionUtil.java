@@ -182,6 +182,10 @@ public class UpdatePasswordActionUtil {
 			PwdToolkitUtilThreadLocal.setValidate(previousValidate);
 		}
 
+		if (!themeDisplay.isSignedIn()) {
+			httpSession.removeAttribute(WebKeys.LAST_PATH);
+		}
+
 		User user = UserLocalServiceUtil.getUser(userId);
 
 		Company company = CompanyLocalServiceUtil.getCompanyById(
@@ -202,10 +206,6 @@ public class UpdatePasswordActionUtil {
 			if (company.isStrangersVerify()) {
 				UserLocalServiceUtil.updateEmailAddressVerified(userId, true);
 			}
-		}
-
-		if (!themeDisplay.isSignedIn()) {
-			httpSession.removeAttribute(WebKeys.LAST_PATH);
 		}
 
 		if (GetterUtil.getBoolean(
