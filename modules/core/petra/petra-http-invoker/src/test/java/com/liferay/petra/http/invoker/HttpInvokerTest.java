@@ -84,6 +84,31 @@ public class HttpInvokerTest {
 	}
 
 	@Test
+	public void testOpenHttpURLConnection() throws Exception {
+		HttpInvoker httpInvoker = HttpInvoker.newHttpInvoker();
+
+		httpInvoker.httpMethod(_httpMethod);
+		httpInvoker.path(String.format("%s://foo.bar", _protocol));
+
+		HttpURLConnection httpURLConnection = ReflectionTestUtil.invoke(
+			httpInvoker, "_openHttpURLConnection", new Class<?>[0]);
+
+		Assert.assertEquals(
+			"Liferay HTTP Invoker (com.liferay.petra.http.invoker)",
+			httpURLConnection.getRequestProperty("User-Agent"));
+
+		String userAgent = RandomTestUtil.randomString();
+
+		httpInvoker.header("user-agent", userAgent);
+
+		httpURLConnection = ReflectionTestUtil.invoke(
+			httpInvoker, "_openHttpURLConnection", new Class<?>[0]);
+
+		Assert.assertEquals(
+			userAgent, httpURLConnection.getRequestProperty("User-Agent"));
+	}
+
+	@Test
 	public void testPathReplacement() {
 		_testPathReplacement("$");
 		_testPathReplacement("\\\\");
