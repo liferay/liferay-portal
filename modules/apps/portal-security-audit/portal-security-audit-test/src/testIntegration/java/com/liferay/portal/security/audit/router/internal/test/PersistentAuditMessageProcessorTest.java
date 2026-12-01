@@ -337,7 +337,7 @@ public class PersistentAuditMessageProcessorTest {
 
 		try (SafeCloseable safeCloseable1 =
 				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					true, "LPD-6417", "LPD-114718")) {
+					true, "LPD-114718")) {
 
 			try (ConfigurationTemporarySwapper configurationTemporarySwapper1 =
 					new ConfigurationTemporarySwapper(
