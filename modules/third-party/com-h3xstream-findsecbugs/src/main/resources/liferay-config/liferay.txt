@@ -943,7 +943,7 @@ com/liferay/portal/kernel/json/JSONObject.toString()Ljava/lang/String;:SAFE
 com/liferay/portal/kernel/json/JSONSerializer.serializeDeep(Ljava/lang/Object;)Ljava/lang/String;:SAFE
 
 com/liferay/portal/kernel/model/Portlet.getPortletName()Ljava/lang/String;:SAFE
-com/liferay/portal/kernel/scripting/ScriptingUtil.getSupportedLanguages()Ljava/util/Set;:SAFE
+com/liferay/portal/kernel/scripting/Scripting.getSupportedLanguages()Ljava/util/Set;:SAFE
 com/liferay/portal/kernel/theme/ThemeDisplay.getLanguageId()Ljava/lang/String;:SAFE
 com/liferay/portal/kernel/util/LocaleUtil.fromLanguageId(Ljava/lang/String;)Ljava/util/Locale;:0
 com/liferay/portal/kernel/util/LocaleUtil.getSiteDefault()Ljava/util/Locale;:SAFE

@@ -34,6 +34,7 @@ import com.liferay.portal.kernel.scheduler.TriggerConfiguration;
 import com.liferay.portal.kernel.scheduler.TriggerFactory;
 import com.liferay.portal.kernel.scheduler.TriggerState;
 import com.liferay.portal.kernel.scheduler.messaging.SchedulerResponse;
+import com.liferay.portal.kernel.scripting.Scripting;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ObjectValuePair;
@@ -265,7 +266,7 @@ public class SchedulerEngineHelperImpl implements SchedulerEngineHelper {
 			_bundleContext, DestinationNames.SCHEDULER_DISPATCH, null);
 
 		ScriptingMessageListener scriptingMessageListener =
-			new ScriptingMessageListener();
+			new ScriptingMessageListener(_scripting);
 
 		_registerMessaging(
 			_bundleContext, DestinationNames.SCHEDULER_SCRIPTING,
@@ -379,6 +380,9 @@ public class SchedulerEngineHelperImpl implements SchedulerEngineHelper {
 
 	@Reference(target = "(scheduler.engine.proxy=true)")
 	private SchedulerEngine _schedulerEngine;
+
+	@Reference
+	private Scripting _scripting;
 
 	private final List<ServiceRegistration<?>> _serviceRegistrations =
 		new ArrayList<>();
