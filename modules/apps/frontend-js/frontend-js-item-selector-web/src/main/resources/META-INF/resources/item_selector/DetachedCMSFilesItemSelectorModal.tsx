@@ -55,7 +55,7 @@ function isFolder(item?: {entryClassName: string}): boolean {
 }
 
 function getFolderLabel(item: Partial<AnyFileItem>): string {
-	return item?.embedded?.title ?? item?.embedded?.name ?? item?.title ?? '';
+	return item?.title ?? item?.embedded?.title ?? item?.embedded?.name ?? '';
 }
 
 async function checkNewCMSFiles(
