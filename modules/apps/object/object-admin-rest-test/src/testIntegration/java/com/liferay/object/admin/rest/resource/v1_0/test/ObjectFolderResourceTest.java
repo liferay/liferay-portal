@@ -6,11 +6,14 @@
 package com.liferay.object.admin.rest.resource.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.object.admin.rest.client.dto.v1_0.ObjectDefinition;
 import com.liferay.object.admin.rest.client.dto.v1_0.ObjectFolder;
 import com.liferay.object.admin.rest.client.dto.v1_0.ObjectFolderItem;
+import com.liferay.object.admin.rest.client.pagination.Page;
+import com.liferay.object.admin.rest.client.pagination.Pagination;
 import com.liferay.object.admin.rest.resource.v1_0.test.util.ObjectDefinitionTestUtil;
+import com.liferay.object.constants.ObjectDefinitionConstants;
 import com.liferay.object.constants.ObjectFolderConstants;
-import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectFolderLocalService;
 import com.liferay.portal.kernel.search.Document;
@@ -21,6 +24,7 @@ import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
@@ -29,6 +33,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import org.junit.Assert;
 import org.junit.Ignore;
@@ -40,6 +45,14 @@ import org.junit.runner.RunWith;
  */
 @RunWith(Arquillian.class)
 public class ObjectFolderResourceTest extends BaseObjectFolderResourceTestCase {
+
+	@Override
+	@Test
+	public void testGetObjectFoldersPage() throws Exception {
+		super.testGetObjectFoldersPage();
+
+		_testGetObjectFoldersPageWithUnmodifiableSystemObjectDefinition();
+	}
 
 	@Ignore
 	@Override
@@ -76,8 +89,9 @@ public class ObjectFolderResourceTest extends BaseObjectFolderResourceTestCase {
 	public void testPatchObjectFolder() throws Exception {
 		super.testPatchObjectFolder();
 
-		ObjectDefinition finalObjectDefinition =
-			ObjectDefinitionTestUtil.addCustomObjectDefinition();
+		com.liferay.object.model.ObjectDefinition
+			serviceBuilderObjectDefinition =
+				ObjectDefinitionTestUtil.addCustomObjectDefinition();
 
 		ObjectFolder postObjectFolder = testPostObjectFolder_addObjectFolder(
 			new ObjectFolder() {
@@ -94,7 +108,7 @@ public class ObjectFolderResourceTest extends BaseObjectFolderResourceTestCase {
 								{
 									setLinkedObjectDefinition(false);
 									setObjectDefinitionExternalReferenceCode(
-										finalObjectDefinition.
+										serviceBuilderObjectDefinition.
 											getExternalReferenceCode());
 									setPositionX(0);
 									setPositionY(0);
@@ -120,7 +134,7 @@ public class ObjectFolderResourceTest extends BaseObjectFolderResourceTestCase {
 		ObjectFolderItem objectFolderItem = objectFolderItems[0];
 
 		Assert.assertEquals(
-			finalObjectDefinition.getExternalReferenceCode(),
+			serviceBuilderObjectDefinition.getExternalReferenceCode(),
 			objectFolderItem.getObjectDefinitionExternalReferenceCode());
 
 		Assert.assertEquals(
@@ -132,8 +146,9 @@ public class ObjectFolderResourceTest extends BaseObjectFolderResourceTestCase {
 	public void testPutObjectFolder() throws Exception {
 		super.testPutObjectFolder();
 
-		ObjectDefinition finalObjectDefinition =
-			ObjectDefinitionTestUtil.addCustomObjectDefinition();
+		com.liferay.object.model.ObjectDefinition
+			serviceBuilderObjectDefinition =
+				ObjectDefinitionTestUtil.addCustomObjectDefinition();
 
 		ObjectFolder postObjectFolder = testPostObjectFolder_addObjectFolder(
 			new ObjectFolder() {
@@ -150,7 +165,7 @@ public class ObjectFolderResourceTest extends BaseObjectFolderResourceTestCase {
 								{
 									setLinkedObjectDefinition(false);
 									setObjectDefinitionExternalReferenceCode(
-										finalObjectDefinition.
+										serviceBuilderObjectDefinition.
 											getExternalReferenceCode());
 									setPositionX(0);
 									setPositionY(0);
@@ -169,7 +184,7 @@ public class ObjectFolderResourceTest extends BaseObjectFolderResourceTestCase {
 			putObjectFolder.getObjectFolderItems();
 
 		Assert.assertEquals(
-			finalObjectDefinition.getExternalReferenceCode(),
+			serviceBuilderObjectDefinition.getExternalReferenceCode(),
 			objectFolderItems[0].getObjectDefinitionExternalReferenceCode());
 
 		Assert.assertEquals(
@@ -276,48 +291,60 @@ public class ObjectFolderResourceTest extends BaseObjectFolderResourceTestCase {
 	}
 
 	private void _assertIndexed(
-			boolean expected, ObjectDefinition objectDefinition)
+			boolean expected,
+			com.liferay.object.model.ObjectDefinition
+				serviceBuilderObjectDefinition)
 		throws Exception {
 
 		List<Long> objectDefinitionIds = _getIndexedObjectDefinitionIds(
-			objectDefinition);
+			serviceBuilderObjectDefinition);
 
 		Assert.assertEquals(
 			expected,
 			objectDefinitionIds.contains(
-				objectDefinition.getObjectDefinitionId()));
+				serviceBuilderObjectDefinition.getObjectDefinitionId()));
 	}
 
 	private void _deleteObjectDefinitionDocument(
-			ObjectDefinition objectDefinition)
+			com.liferay.object.model.ObjectDefinition
+				serviceBuilderObjectDefinition)
 		throws Exception {
 
-		_assertIndexed(true, objectDefinition);
+		_assertIndexed(true, serviceBuilderObjectDefinition);
 
-		Indexer<ObjectDefinition> indexer =
-			IndexerRegistryUtil.nullSafeGetIndexer(ObjectDefinition.class);
+		Indexer<com.liferay.object.model.ObjectDefinition> indexer =
+			IndexerRegistryUtil.nullSafeGetIndexer(
+				com.liferay.object.model.ObjectDefinition.class);
 
-		indexer.delete(objectDefinition);
+		indexer.delete(serviceBuilderObjectDefinition);
 
-		_indexWriterHelper.commit(objectDefinition.getCompanyId());
+		_indexWriterHelper.commit(
+			serviceBuilderObjectDefinition.getCompanyId());
 
-		_assertIndexed(false, objectDefinition);
+		_assertIndexed(false, serviceBuilderObjectDefinition);
 	}
 
 	private List<Long> _getIndexedObjectDefinitionIds(
-			ObjectDefinition objectDefinition)
+			com.liferay.object.model.ObjectDefinition
+				serviceBuilderObjectDefinition)
 		throws Exception {
 
 		SearchContext searchContext = new SearchContext();
 
-		searchContext.setAttribute(Field.NAME, objectDefinition.getShortName());
-		searchContext.setCompanyId(objectDefinition.getCompanyId());
+		searchContext.setAttribute(
+			Field.NAME, serviceBuilderObjectDefinition.getShortName());
+		searchContext.setCompanyId(
+			serviceBuilderObjectDefinition.getCompanyId());
 		searchContext.setEntryClassNames(
-			new String[] {ObjectDefinition.class.getName()});
-		searchContext.setKeywords(objectDefinition.getShortName());
+			new String[] {
+				com.liferay.object.model.ObjectDefinition.class.getName()
+			});
+		searchContext.setKeywords(
+			serviceBuilderObjectDefinition.getShortName());
 
-		Indexer<ObjectDefinition> indexer =
-			IndexerRegistryUtil.nullSafeGetIndexer(ObjectDefinition.class);
+		Indexer<com.liferay.object.model.ObjectDefinition> indexer =
+			IndexerRegistryUtil.nullSafeGetIndexer(
+				com.liferay.object.model.ObjectDefinition.class);
 
 		Hits hits = indexer.search(searchContext);
 
@@ -331,15 +358,79 @@ public class ObjectFolderResourceTest extends BaseObjectFolderResourceTestCase {
 		return objectDefinitionIds;
 	}
 
+	private void _testGetObjectFoldersPageWithUnmodifiableSystemObjectDefinition()
+		throws Exception {
+
+		String name =
+			com.liferay.object.test.util.ObjectDefinitionTestUtil.
+				getRandomName();
+
+		com.liferay.object.model.ObjectDefinition
+			serviceBuilderObjectDefinition =
+				com.liferay.object.test.util.ObjectDefinitionTestUtil.
+					addUnmodifiableSystemObjectDefinition(
+						null, TestPropsValues.getUserId(), name, null,
+						RandomTestUtil.randomLocaleStringMap(), name, null,
+						null, RandomTestUtil.randomLocaleStringMap(),
+						ObjectDefinitionConstants.SCOPE_COMPANY, null, 1,
+						Collections.emptyList());
+
+		try {
+			ObjectFolderItem objectFolderItem = null;
+
+			Page<ObjectFolder> objectFoldersPage =
+				objectFolderResource.getObjectFoldersPage(
+					null, Pagination.of(1, 100));
+
+			for (ObjectFolder objectFolder : objectFoldersPage.getItems()) {
+				for (ObjectFolderItem existingObjectFolderItem :
+						objectFolder.getObjectFolderItems()) {
+
+					if (!Objects.equals(
+							existingObjectFolderItem.
+								getObjectDefinitionExternalReferenceCode(),
+							serviceBuilderObjectDefinition.
+								getExternalReferenceCode())) {
+
+						continue;
+					}
+
+					objectFolderItem = existingObjectFolderItem;
+
+					break;
+				}
+
+				if (objectFolderItem != null) {
+					break;
+				}
+			}
+
+			Assert.assertNotNull(objectFolderItem);
+
+			ObjectDefinition objectDefinition =
+				objectFolderItem.getObjectDefinition();
+
+			Assert.assertEquals(
+				serviceBuilderObjectDefinition.getExternalReferenceCode(),
+				objectDefinition.getExternalReferenceCode());
+		}
+		finally {
+			_objectDefinitionLocalService.deleteObjectDefinition(
+				serviceBuilderObjectDefinition);
+		}
+	}
+
 	private void _testPutObjectFolderByExternalReferenceCodeMovedObjectDefinition()
 		throws Exception {
 
-		ObjectDefinition objectDefinition =
-			ObjectDefinitionTestUtil.addCustomObjectDefinition();
+		com.liferay.object.model.ObjectDefinition
+			serviceBuilderObjectDefinition =
+				ObjectDefinitionTestUtil.addCustomObjectDefinition();
 
-		_indexWriterHelper.commit(objectDefinition.getCompanyId());
+		_indexWriterHelper.commit(
+			serviceBuilderObjectDefinition.getCompanyId());
 
-		_deleteObjectDefinitionDocument(objectDefinition);
+		_deleteObjectDefinitionDocument(serviceBuilderObjectDefinition);
 
 		ObjectFolder objectFolder = testPostObjectFolder_addObjectFolder(
 			randomObjectFolder());
@@ -347,18 +438,21 @@ public class ObjectFolderResourceTest extends BaseObjectFolderResourceTestCase {
 		objectFolder.setObjectFolderItems(
 			new ObjectFolderItem[] {
 				_toObjectFolderItem(
-					false, objectDefinition.getExternalReferenceCode(), 0, 0)
+					false,
+					serviceBuilderObjectDefinition.getExternalReferenceCode(),
+					0, 0)
 			});
 
 		objectFolderResource.putObjectFolderByExternalReferenceCode(
 			objectFolder.getExternalReferenceCode(), objectFolder);
 
-		_indexWriterHelper.commit(objectDefinition.getCompanyId());
+		_indexWriterHelper.commit(
+			serviceBuilderObjectDefinition.getCompanyId());
 
-		_assertIndexed(true, objectDefinition);
+		_assertIndexed(true, serviceBuilderObjectDefinition);
 
 		_objectDefinitionLocalService.deleteObjectDefinition(
-			objectDefinition.getObjectDefinitionId());
+			serviceBuilderObjectDefinition.getObjectDefinitionId());
 
 		_objectFolderLocalService.deleteObjectFolder(objectFolder.getId());
 	}
@@ -366,12 +460,14 @@ public class ObjectFolderResourceTest extends BaseObjectFolderResourceTestCase {
 	private void _testPutObjectFolderByExternalReferenceCodeUnmovedObjectDefinition()
 		throws Exception {
 
-		ObjectDefinition objectDefinition =
-			ObjectDefinitionTestUtil.addCustomObjectDefinition();
+		com.liferay.object.model.ObjectDefinition
+			serviceBuilderObjectDefinition =
+				ObjectDefinitionTestUtil.addCustomObjectDefinition();
 
-		_indexWriterHelper.commit(objectDefinition.getCompanyId());
+		_indexWriterHelper.commit(
+			serviceBuilderObjectDefinition.getCompanyId());
 
-		_deleteObjectDefinitionDocument(objectDefinition);
+		_deleteObjectDefinitionDocument(serviceBuilderObjectDefinition);
 
 		ObjectFolder objectFolder =
 			objectFolderResource.getObjectFolderByExternalReferenceCode(
@@ -399,12 +495,13 @@ public class ObjectFolderResourceTest extends BaseObjectFolderResourceTestCase {
 			ObjectFolderConstants.EXTERNAL_REFERENCE_CODE_DEFAULT,
 			objectFolder);
 
-		_indexWriterHelper.commit(objectDefinition.getCompanyId());
+		_indexWriterHelper.commit(
+			serviceBuilderObjectDefinition.getCompanyId());
 
-		_assertIndexed(false, objectDefinition);
+		_assertIndexed(false, serviceBuilderObjectDefinition);
 
 		_objectDefinitionLocalService.deleteObjectDefinition(
-			objectDefinition.getObjectDefinitionId());
+			serviceBuilderObjectDefinition.getObjectDefinitionId());
 	}
 
 	private ObjectFolderItem _toObjectFolderItem(

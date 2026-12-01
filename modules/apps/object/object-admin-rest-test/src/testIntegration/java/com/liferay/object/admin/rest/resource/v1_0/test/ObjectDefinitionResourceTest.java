@@ -171,6 +171,7 @@ public class ObjectDefinitionResourceTest
 	public void testGetObjectDefinition() throws Exception {
 		_testGetObjectDefinition();
 		_testGetObjectDefinitionWithRootObjectDefinitionExternalReferenceCodes();
+		_testGetObjectDefinitionWithUnmodifiableSystemObjectDefinition();
 		_testGetObjectDefinitionWithWorkflowDefinitionLink();
 	}
 
@@ -2878,6 +2879,35 @@ public class ObjectDefinitionResourceTest
 			objectDefinitionAA.getId());
 		objectDefinitionResource.deleteObjectDefinition(
 			objectDefinitionB.getId());
+	}
+
+	private void _testGetObjectDefinitionWithUnmodifiableSystemObjectDefinition()
+		throws Exception {
+
+		String name = ObjectDefinitionTestUtil.getRandomName();
+
+		com.liferay.object.model.ObjectDefinition
+			serviceBuilderObjectDefinition =
+				ObjectDefinitionTestUtil.addUnmodifiableSystemObjectDefinition(
+					null, TestPropsValues.getUserId(), name, null,
+					RandomTestUtil.randomLocaleStringMap(), name, null, null,
+					RandomTestUtil.randomLocaleStringMap(),
+					ObjectDefinitionConstants.SCOPE_COMPANY, null, 1,
+					Collections.emptyList());
+
+		try {
+			ObjectDefinition objectDefinition =
+				objectDefinitionResource.getObjectDefinition(
+					serviceBuilderObjectDefinition.getObjectDefinitionId());
+
+			Assert.assertEquals(
+				serviceBuilderObjectDefinition.getExternalReferenceCode(),
+				objectDefinition.getExternalReferenceCode());
+		}
+		finally {
+			_objectDefinitionLocalService.deleteObjectDefinition(
+				serviceBuilderObjectDefinition);
+		}
 	}
 
 	@TestInfo("LPD-63538")
