@@ -385,9 +385,11 @@ public class ExportProcessResourceTest
 
 	@Override
 	@Test
-	@TestInfo("LRQA-47649")
+	@TestInfo({"LPD-118554", "LRQA-47649"})
 	public void testPostExportProcessRelaunch() throws Exception {
 		super.testPostExportProcessRelaunch();
+
+		_testPostExportProcessRelaunchWhenStatusIsInProgress();
 
 		ObjectDefinition objectDefinition = _publishObjectDefinition(
 			ObjectDefinitionConstants.SCOPE_SITE);
@@ -987,6 +989,29 @@ public class ExportProcessResourceTest
 
 		exportProcessResource.deleteExportProcess(exportProcess1.getId());
 		exportProcessResource.deleteExportProcess(exportProcess2.getId());
+	}
+
+	private void _testPostExportProcessRelaunchWhenStatusIsInProgress()
+		throws Exception {
+
+		ExportProcess exportProcess = _addExportProcess(
+			randomExportProcess(), _getCompanyGroupId());
+
+		ExportImportTestUtil.updateBackgroundTaskInProgress(
+			exportProcess.getId());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				exportProcessResource.postExportProcessRelaunchHttpResponse(
+					exportProcess.getId()));
+		}
+
+		_backgroundTaskLocalService.deleteBackgroundTask(exportProcess.getId());
 	}
 
 	private void _testPostExportProcessWhenFeatureFlagIsDisabled(

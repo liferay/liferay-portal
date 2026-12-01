@@ -411,6 +411,28 @@ public class ExportImportTestUtil {
 		}
 	}
 
+	public static void updateBackgroundTaskInProgress(long backgroundTaskId)
+		throws Exception {
+
+		retryAssert(
+			1, TimeUnit.SECONDS, 30, TimeUnit.SECONDS,
+			() -> {
+				BackgroundTask backgroundTask =
+					BackgroundTaskLocalServiceUtil.getBackgroundTask(
+						backgroundTaskId);
+
+				Assert.assertTrue(backgroundTask.isCompleted());
+			});
+
+		BackgroundTask backgroundTask =
+			BackgroundTaskLocalServiceUtil.getBackgroundTask(backgroundTaskId);
+
+		backgroundTask.setCompleted(false);
+		backgroundTask.setStatus(BackgroundTaskConstants.STATUS_IN_PROGRESS);
+
+		BackgroundTaskLocalServiceUtil.updateBackgroundTask(backgroundTask);
+	}
+
 	public static void withRemoteStaging(
 			UnsafeBiConsumer<Group, Group, Exception> unsafeBiConsumer)
 		throws Exception {
