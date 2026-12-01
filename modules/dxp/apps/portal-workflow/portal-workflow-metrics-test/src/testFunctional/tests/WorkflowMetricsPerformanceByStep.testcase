@@ -219,7 +219,6 @@ definition {
 		WorkflowMetrics.goToPerformanceTab();
 
 		WorkflowMetricsPerformanceByStep.viewPerformanceByStepValues(
-			avgCompletionTimeValue = "1min",
 			isNotPresent = "",
 			slaBreachedValue = "0 (0%)",
 			stepName = "Review");
@@ -281,13 +280,11 @@ definition {
 		WorkflowMetrics.goToPerformanceTab();
 
 		WorkflowMetricsPerformanceByStep.viewPerformanceByStepValues(
-			avgCompletionTimeValue = "1min",
 			isNotPresent = "",
 			slaBreachedValue = "0 (0%)",
 			stepName = "Review");
 
 		WorkflowMetricsPerformanceByStep.viewPerformanceByStepValues(
-			avgCompletionTimeValue = "1min",
 			isNotPresent = "",
 			slaBreachedValue = "0 (0%)",
 			stepName = "review2");
@@ -499,7 +496,6 @@ definition {
 		WorkflowMetrics.goToPerformanceTab();
 
 		WorkflowMetricsPerformanceByStep.viewPerformanceByStepValues(
-			avgCompletionTimeValue = "1min",
 			isNotPresent = "",
 			slaBreachedValue = "0 (0%)",
 			stepName = "Review");
@@ -1131,7 +1127,6 @@ definition {
 			WorkflowMetrics.goToPerformanceTab();
 
 			WorkflowMetricsPerformanceByStep.viewPerformanceByStepValues(
-				avgCompletionTimeValue = "1min",
 				isNotPresent = "",
 				slaBreachedValue = "0 (0%)",
 				stepName = "Review");

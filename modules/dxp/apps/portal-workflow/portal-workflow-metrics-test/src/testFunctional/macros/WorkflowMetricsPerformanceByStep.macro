@@ -78,9 +78,11 @@ definition {
 			locator1 = "WorkflowMetricsPerformanceByStep#METRICS_PERFORMANCE_BY_STEP_PAGE_TABLE_SLA_BREACHED_VALUE",
 			value1 = ${slaBreachedValue});
 
-		AssertTextEquals(
-			locator1 = "WorkflowMetricsPerformanceByStep#METRICS_PERFORMANCE_BY_STEP_PAGE_TABLE_AVG_COMPLETION_TIME_VALUE",
-			value1 = ${avgCompletionTimeValue});
+		if (isSet(avgCompletionTimeValue)) {
+			AssertTextEquals(
+				locator1 = "WorkflowMetricsPerformanceByStep#METRICS_PERFORMANCE_BY_STEP_PAGE_TABLE_AVG_COMPLETION_TIME_VALUE",
+				value1 = ${avgCompletionTimeValue});
+		}
 
 		if (${isNotPresent} != "") {
 			for (var isStepNotPresent : list ${isNotPresent}) {

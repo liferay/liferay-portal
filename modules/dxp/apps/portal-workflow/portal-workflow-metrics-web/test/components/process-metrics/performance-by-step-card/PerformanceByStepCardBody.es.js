@@ -39,6 +39,15 @@ const items = [
 			name: 'translate',
 		},
 	},
+	{
+		breachedInstanceCount: 0,
+		breachedInstancePercentage: 0,
+		durationAvg: 25000,
+		node: {
+			label: 'Publish',
+			name: 'publish',
+		},
+	},
 ];
 
 describe('The performance by step body component should', () => {
@@ -84,5 +93,12 @@ describe('The performance by step body component should', () => {
 	test('Be rendered with "3h" and "5d 12h" durations', () => {
 		expect(cells[2]).toHaveTextContent('3h');
 		expect(cells[5]).toHaveTextContent('5d 12h');
+	});
+
+	test('Be rendered with "0min" for an untouched step and "1min" for a step under a minute', () => {
+		cells = getAllByRole('cell');
+
+		expect(cells[8]).toHaveTextContent(/^0min$/);
+		expect(cells[11]).toHaveTextContent(/^1min$/);
 	});
 });
