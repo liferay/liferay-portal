@@ -11,6 +11,7 @@ import React from 'react';
 import ItemConfigurationSidebar from '../../../../src/main/resources/META-INF/resources/page_editor/app/components/ItemConfigurationSidebar';
 import {ControlsProvider} from '../../../../src/main/resources/META-INF/resources/page_editor/app/contexts/ControlsContext';
 import {StoreAPIContextProvider} from '../../../../src/main/resources/META-INF/resources/page_editor/app/contexts/StoreContext';
+import {State} from '../../../../src/main/resources/META-INF/resources/page_editor/app/reducers';
 import switchSidebarPanel from '../../../../src/main/resources/META-INF/resources/page_editor/app/thunks/switchSidebarPanel';
 
 const INITIAL_STATE = {
@@ -22,9 +23,14 @@ jest.mock(
 	() => jest.fn(() => () => Promise.resolve())
 );
 
-const renderComponent = ({activeItemIds = []} = {}) => {
+const renderComponent = ({
+	activeItemIds = [],
+}: {activeItemIds?: string[]} = {}) => {
 	render(
-		<StoreAPIContextProvider getState={() => INITIAL_STATE}>
+		<StoreAPIContextProvider
+			dispatch={() => Promise.resolve()}
+			getState={() => INITIAL_STATE as State}
+		>
 			<ControlsProvider
 				activeInitialState={{
 					activeItemIds,
