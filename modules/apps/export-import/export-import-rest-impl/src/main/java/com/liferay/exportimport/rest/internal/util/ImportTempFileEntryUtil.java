@@ -11,7 +11,6 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.background.task.service.BackgroundTaskLocalServiceUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.service.LayoutServiceUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.DigesterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -21,8 +20,6 @@ import com.liferay.portal.kernel.util.TempFileEntryUtil;
 import jakarta.ws.rs.NotFoundException;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.InputStream;
 
 import java.util.Collections;
 import java.util.Comparator;
@@ -34,15 +31,13 @@ import java.util.List;
 public class ImportTempFileEntryUtil {
 
 	public static FileEntry addTempFileEntry(
-			File file, String fileName, long groupId, String mimeType)
-		throws Exception {
+			File file, String fileName, long groupId, String mimeType,
+			long userId)
+		throws PortalException {
 
-		try (InputStream inputStream = new FileInputStream(file)) {
-			return LayoutServiceUtil.addTempFileEntry(
-				groupId, _FOLDER_NAME,
-				TempFileEntryUtil.getTempFileName(fileName), inputStream,
-				mimeType);
-		}
+		return TempFileEntryUtil.addTempFileEntry(
+			groupId, userId, _FOLDER_NAME,
+			TempFileEntryUtil.getTempFileName(fileName), file, mimeType);
 	}
 
 	public static String getFileName(FileEntry fileEntry) {
@@ -83,8 +78,8 @@ public class ImportTempFileEntryUtil {
 			long groupId, long userId)
 		throws PortalException {
 
-		String[] tempFileNames = LayoutServiceUtil.getTempFileNames(
-			groupId, _FOLDER_NAME);
+		String[] tempFileNames = TempFileEntryUtil.getTempFileNames(
+			groupId, userId, _FOLDER_NAME);
 
 		if (ArrayUtil.isEmpty(tempFileNames)) {
 			return Collections.emptyList();
@@ -107,9 +102,7 @@ public class ImportTempFileEntryUtil {
 			tempFileNames,
 			tempFileName -> {
 				FileEntry fileEntry = TempFileEntryUtil.getTempFileEntry(
-					groupId, userId,
-					DigesterUtil.digestHex(DigesterUtil.SHA_256, _FOLDER_NAME),
-					tempFileName);
+					groupId, userId, _FOLDER_NAME, tempFileName);
 
 				if (ArrayUtil.contains(
 						reservedFileEntryIds, fileEntry.getFileEntryId())) {
@@ -121,7 +114,7 @@ public class ImportTempFileEntryUtil {
 			});
 	}
 
-	private static final String _FOLDER_NAME =
-		ImportPreviewResource.class.getName();
+	private static final String _FOLDER_NAME = DigesterUtil.digestHex(
+		DigesterUtil.SHA_256, ImportPreviewResource.class.getName());
 
 }
