@@ -114,6 +114,10 @@ public class DataListViewResourceImpl extends BaseDataListViewResourceImpl {
 		DDMStructure ddmStructure = _ddmStructureLocalService.getStructure(
 			dataDefinitionId);
 
+		DataDefinitionPermissionUtil.check(
+			PermissionThreadLocal.getPermissionChecker(), ddmStructure,
+			ActionKeys.VIEW);
+
 		if (Validator.isNull(keywords)) {
 			return Page.of(
 				transform(
