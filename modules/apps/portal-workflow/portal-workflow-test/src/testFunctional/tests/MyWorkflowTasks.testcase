@@ -738,13 +738,13 @@ definition {
 		Workflow.updateDueDateTaskByActions(
 			workflowAssetTitle = "Blogs Entry 2",
 			workflowAssetType = "Blogs Entry",
-			workflowDueDateTime = "1:45 PM",
+			workflowDueDateTime = "13:45",
 			workflowTask = "Review");
 
 		Workflow.updateDueDateTaskByActions(
 			workflowAssetTitle = "Blogs Entry 1",
 			workflowAssetType = "Blogs Entry",
-			workflowDueDateTime = "2:45 PM",
+			workflowDueDateTime = "14:45",
 			workflowTask = "Review");
 
 		Workflow.assignToMeTaskByDetails(

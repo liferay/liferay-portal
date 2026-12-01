@@ -55,16 +55,9 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro updateDueDateMyWorkflowTasksFutureDate(ddlDataDefinitionName = null, workflowAssetType = null, workflowDueDateTime = null, displayDateYear = null, key_timePeriod = null) {
+	macro updateDueDateMyWorkflowTasksFutureDate(ddlDataDefinitionName = null, workflowAssetType = null, workflowDueDateTime = null, key_timePeriod = null) {
 		var key_workflowAssetTitle = ${key_workflowAssetTitle};
 		var key_workflowTask = ${key_workflowTask};
-		var displayDateDay = DateUtil.getCurrentDate();
-		var displayDateMonth = DateUtil.getCurrentMonth();
-		var currentYear = DateUtil.getCurrentYear();
-		var futureDay = ${displayDateDay} + 1;
-		var futureMonth = ${displayDateMonth} + 1;
-		var futureYear = ${currentYear} + 1;
-		var timePeriod = ${key_timePeriod};
 
 		Workflow.viewTaskAssignedToMyRoles(
 			ddlDataDefinitionName = ${ddlDataDefinitionName},
@@ -85,9 +78,11 @@ definition {
 		SelectFrame(locator1 = "IFrame#IFRAME");
 
 		if (${key_timePeriod} == "day") {
+			var dueDate = DateUtil.getDateOffsetByDays(1, "MM/dd/yyyy");
+
 			Type(
 				locator1 = "MyWorkflowTasks#DIALOG_BOX_DUE_DATE",
-				value1 = "${displayDateMonth}/${futureDay}/${displayDateYear}");
+				value1 = ${dueDate});
 
 			var startDateTime = StringUtil.removeSpaces(${workflowDueDateTime});
 
@@ -97,22 +92,30 @@ definition {
 		}
 
 		if (${key_timePeriod} == "month") {
+			var dueDate = DateUtil.getDateOffsetByMonths(1, "MM/dd/yyyy");
+
 			Type(
 				locator1 = "MyWorkflowTasks#DIALOG_BOX_DUE_DATE",
-				value1 = "${futureMonth}/${displayDateDay}/${displayDateYear}");
+				value1 = ${dueDate});
 		}
 
 		if (${key_timePeriod} == "year") {
+			var dueDate = DateUtil.getDateOffsetByYears(1, "MM/dd/yyyy");
+
 			Type(
 				locator1 = "MyWorkflowTasks#DIALOG_BOX_DUE_DATE",
-				value1 = "${displayDateMonth}/${displayDateDay}/${futureYear}");
+				value1 = ${dueDate});
 		}
 
 		Workflow.confirmWorkflowAction();
+
+		SelectFrameTop();
 	}
 
 	@summary = "Default summary"
 	macro viewDueDateValue(dueDateValue = null, workflowTask = null, workflowAssetTitle = null) {
+		Navigator.gotoNavTab(navTab = "Assigned to My Roles");
+
 		AssertTextEquals.assertPartialText(
 			key_workflowAssetTitle = ${workflowAssetTitle},
 			key_workflowTask = ${workflowTask},
