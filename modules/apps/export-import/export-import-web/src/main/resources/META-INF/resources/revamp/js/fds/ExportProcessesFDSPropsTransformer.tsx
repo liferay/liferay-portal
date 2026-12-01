@@ -54,17 +54,21 @@ export default function ExportProcessesFDSPropsTransformer({
 			],
 		},
 		itemsActions: itemsActions?.map((itemAction) => {
-			if (itemAction.data?.id === 'relaunch') {
-				return {
-					...itemAction,
-					isVisible: (itemData: {id: number}) =>
-						!additionalProps.staticSiteExportBackgroundTaskIds.includes(
-							itemData.id
-						),
-				};
+			const liveVisibilityAction = toLiveVisibilityAction(itemAction);
+
+			if (itemAction.data?.id !== 'relaunch') {
+				return liveVisibilityAction;
 			}
 
-			return toLiveVisibilityAction(itemAction);
+			return {
+				...liveVisibilityAction,
+				isVisible: (itemData: {id: number}) =>
+					!additionalProps.staticSiteExportBackgroundTaskIds.includes(
+						itemData.id
+					) &&
+					(!('isVisible' in liveVisibilityAction) ||
+						liveVisibilityAction.isVisible(itemData)),
+			};
 		}),
 		onActionDropdownItemClick({
 			action,

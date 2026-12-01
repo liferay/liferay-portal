@@ -261,6 +261,11 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 		BackgroundTaskUtil.checkTaskExecutorClassName(
 			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
 
+		if (!backgroundTask.isCompleted()) {
+			throw new BadRequestException(
+				"Only finished processes can be relaunched");
+		}
+
 		ExportImportConfiguration exportImportConfiguration =
 			ExportImportConfigurationFactory.cloneExportImportConfiguration(
 				_exportImportConfigurationLocalService.

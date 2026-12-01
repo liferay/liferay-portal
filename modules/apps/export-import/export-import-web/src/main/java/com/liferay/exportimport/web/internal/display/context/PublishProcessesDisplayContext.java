@@ -146,7 +146,15 @@ public class PublishProcessesDisplayContext {
 				ScopeUtil.getAPIURL("/publish-processes/{id}/relaunch"),
 				"reload", "relaunch",
 				LanguageUtil.get(_httpServletRequest, "relaunch"), "post", null,
-				"async");
+				"async",
+				HashMapBuilder.<String, Object>put(
+					"status.code",
+					Arrays.asList(
+						BackgroundTaskConstants.STATUS_CANCELLED,
+						BackgroundTaskConstants.STATUS_COMPLETED_WITH_ERRORS,
+						BackgroundTaskConstants.STATUS_FAILED,
+						BackgroundTaskConstants.STATUS_SUCCESSFUL)
+				).build());
 
 		if (_liveGroup.isStagedRemotely()) {
 			return ListUtil.fromArray(

@@ -71,7 +71,15 @@ public class ExportImportProcessesDisplayContext {
 				ScopeUtil.getAPIURL("/export-processes/{id}/relaunch"),
 				"reload", "relaunch",
 				LanguageUtil.get(_httpServletRequest, "relaunch"), "post", null,
-				"async"),
+				"async",
+				HashMapBuilder.<String, Object>put(
+					"status.code",
+					Arrays.asList(
+						BackgroundTaskConstants.STATUS_CANCELLED,
+						BackgroundTaskConstants.STATUS_COMPLETED_WITH_ERRORS,
+						BackgroundTaskConstants.STATUS_FAILED,
+						BackgroundTaskConstants.STATUS_SUCCESSFUL)
+				).build()),
 			new FDSActionDropdownItem(
 				ScopeUtil.getAPIURL("/export-processes/{id}/content?p_auth=") +
 					AuthTokenUtil.getToken(_httpServletRequest),
