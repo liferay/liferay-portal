@@ -9,6 +9,8 @@ import com.liferay.commerce.inventory.exception.NoSuchInventoryWarehouseExceptio
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseItemService;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseService;
+import com.liferay.commerce.product.constants.CPPortletKeys;
+import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
 import com.liferay.headless.commerce.admin.inventory.dto.v1_0.Warehouse;
 import com.liferay.headless.commerce.admin.inventory.dto.v1_0.WarehouseItem;
 import com.liferay.headless.commerce.admin.inventory.internal.odata.entity.v1_0.WarehouseEntityModel;
@@ -36,6 +38,7 @@ import jakarta.ws.rs.core.Response;
 import java.math.BigDecimal;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
@@ -47,9 +50,12 @@ import org.osgi.service.component.annotations.ServiceScope;
  */
 @Component(
 	properties = "OSGI-INF/liferay/rest/v1_0/warehouse.properties",
+	property = "export.import.vulcan.batch.engine.task.item.delegate=true",
 	scope = ServiceScope.PROTOTYPE, service = WarehouseResource.class
 )
-public class WarehouseResourceImpl extends BaseWarehouseResourceImpl {
+public class WarehouseResourceImpl
+	extends BaseWarehouseResourceImpl
+	implements ExportImportVulcanBatchEngineTaskItemDelegate<Warehouse> {
 
 	@Override
 	public void deleteWarehouseByExternalReferenceCode(
@@ -81,6 +87,50 @@ public class WarehouseResourceImpl extends BaseWarehouseResourceImpl {
 		throws Exception {
 
 		return _entityModel;
+	}
+
+	@Override
+	public ExportImportDescriptor<CommerceInventoryWarehouse>
+		getExportImportDescriptor() {
+
+		return new ExportImportDescriptor<>() {
+
+			@Override
+			public String getKey() {
+				return WarehouseResourceImpl.class.getName();
+			}
+
+			@Override
+			public String getLabelLanguageKey() {
+				return "warehouses";
+			}
+
+			@Override
+			public Class<CommerceInventoryWarehouse> getModelClass() {
+				return CommerceInventoryWarehouse.class;
+			}
+
+			@Override
+			public List<String> getNestedFields() {
+				return List.of("creator", "warehouseItems");
+			}
+
+			@Override
+			public String getPortletId() {
+				return CPPortletKeys.COMMERCE_INVENTORY_WAREHOUSE;
+			}
+
+			@Override
+			public Scope getScope() {
+				return Scope.COMPANY;
+			}
+
+			@Override
+			public String getSectionKey() {
+				return "category.commerce.inventory_management";
+			}
+
+		};
 	}
 
 	@Override

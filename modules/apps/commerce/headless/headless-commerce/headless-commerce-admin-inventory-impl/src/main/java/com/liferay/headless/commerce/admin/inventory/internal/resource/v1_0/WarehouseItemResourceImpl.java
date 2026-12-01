@@ -110,7 +110,7 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 			totalCount);
 	}
 
-	@NestedField(parentClass = Warehouse.class, value = "items")
+	@NestedField(parentClass = Warehouse.class, value = "warehouseItems")
 	@Override
 	public Page<WarehouseItem> getWarehouseIdWarehouseItemsPage(
 			Long id, Pagination pagination)
