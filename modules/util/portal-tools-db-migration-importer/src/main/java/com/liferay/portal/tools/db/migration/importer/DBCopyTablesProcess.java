@@ -607,13 +607,24 @@ public class DBCopyTablesProcess {
 					for (int i = 0; i < sourceColumnNames.size(); i++) {
 						String columnName = sourceColumnNames.get(i);
 
-						_getAndSetColumn(
-							columnName, i + 1, preparedStatement2, resultSet,
-							_sourceColumnsType.get(
-								sourceTableName + "." + columnName),
-							_targetColumnsType.get(
-								targetTableName + "." +
-									targetColumnNames.get(i)));
+						try {
+							_getAndSetColumn(
+								columnName, i + 1, preparedStatement2,
+								resultSet,
+								_sourceColumnsType.get(
+									sourceTableName + "." + columnName),
+								_targetColumnsType.get(
+									targetTableName + "." +
+										targetColumnNames.get(i)));
+						}
+						catch (Exception exception) {
+							throw new PortalException(
+								StringBundler.concat(
+									"Unable to copy column ", columnName,
+									" of table ", sourceTableName,
+									_partitionMessage),
+								exception);
+						}
 					}
 
 					preparedStatement2.addBatch();
