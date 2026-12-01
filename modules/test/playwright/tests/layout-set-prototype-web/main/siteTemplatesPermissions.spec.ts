@@ -8,6 +8,7 @@ import {expect, mergeTests} from '@playwright/test';
 import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {portletConfigurationPermissionsPageTest} from '../../../fixtures/portletConfigurationPermissionsPagesTest';
+import {siteSettingsPagesTest} from '../../../fixtures/siteSettingsPagesTest';
 import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getRandomString from '../../../utils/getRandomString';
 import {layoutSetPrototypePageTest} from './fixtures/layoutSetPrototypePageTest';
@@ -16,7 +17,8 @@ const test = mergeTests(
 	dataApiHelpersTest,
 	layoutSetPrototypePageTest,
 	loginTest(),
-	portletConfigurationPermissionsPageTest
+	portletConfigurationPermissionsPageTest,
+	siteSettingsPagesTest
 );
 
 test(
@@ -91,5 +93,47 @@ test(
 			'title',
 			`${roleName} is allowed to do action "View" in all items of type ${siteTemplateName} in this portal instance. Use the roles administration tool if you want to change this.`
 		);
+	}
+);
+
+test(
+	'Site Settings of a linked Site show the Site Template name as typed',
+	{tag: ['@LPD-118499', '@LPS-44550']},
+	async ({apiHelpers, page, siteSettingsPage}) => {
+
+		// Create a Site from a Site Template whose name contains markup
+
+		const siteTemplateName = `R&D <i>SiteTemplate-${getRandomString()}</i>`;
+
+		const layoutSetPrototype =
+			await apiHelpers.jsonWebServicesLayoutSetPrototype.addLayoutSetPrototypes(
+				{name: siteTemplateName}
+			);
+
+		apiHelpers.data.push({
+			id: layoutSetPrototype.layoutSetPrototypeId,
+			type: 'layoutSetPrototype',
+		});
+
+		const site = await apiHelpers.headlessAdminSite.postSite({
+			name: 'Site-' + getRandomString(),
+			templateKey: layoutSetPrototype.layoutSetPrototypeId,
+			templateType: 'site-template',
+		});
+
+		// The Site Template settings of the Site show the name as text
+
+		await siteSettingsPage.goToSiteSetting(
+			'Other',
+			'Site Template',
+			site.friendlyUrlPath
+		);
+
+		const linkedSiteTemplateMessage = page.getByText(
+			'These pages are linked to site template'
+		);
+
+		await expect(linkedSiteTemplateMessage).toContainText(siteTemplateName);
+		await expect(linkedSiteTemplateMessage.locator('i')).toHaveCount(0);
 	}
 );
