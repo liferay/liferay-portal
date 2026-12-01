@@ -1,25 +1,21 @@
 ALTER DATABASE CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-SET @create_user = CONCAT('CREATE USER IF NOT EXISTS ', QUOTE(@liferay_database_username), '@''%'' IDENTIFIED BY ', QUOTE(@liferay_database_password));
+SET @statement = CONCAT('CREATE USER IF NOT EXISTS ', QUOTE(@liferay_database_username), '@''%'' IDENTIFIED BY ', QUOTE(@liferay_database_password));
 
-PREPARE create_user FROM @create_user;
+PREPARE statement FROM @statement;
 
-EXECUTE create_user;
+EXECUTE statement;
 
-DEALLOCATE PREPARE create_user;
+SET @statement = CONCAT('ALTER USER ', QUOTE(@liferay_database_username), '@''%'' IDENTIFIED BY ', QUOTE(@liferay_database_password));
 
-SET @alter_user = CONCAT('ALTER USER ', QUOTE(@liferay_database_username), '@''%'' IDENTIFIED BY ', QUOTE(@liferay_database_password));
+PREPARE statement FROM @statement;
 
-PREPARE alter_user FROM @alter_user;
+EXECUTE statement;
 
-EXECUTE alter_user;
+SET @statement = CONCAT('GRANT ALL PRIVILEGES ON `', REPLACE(@database_name, '`', '``'), '`.* TO ', QUOTE(@liferay_database_username), '@''%''');
 
-DEALLOCATE PREPARE alter_user;
+PREPARE statement FROM @statement;
 
-SET @grant_database = CONCAT('GRANT ALL PRIVILEGES ON `', REPLACE(DATABASE(), '`', '``'), '`.* TO ', QUOTE(@liferay_database_username), '@''%''');
+EXECUTE statement;
 
-PREPARE grant_database FROM @grant_database;
-
-EXECUTE grant_database;
-
-DEALLOCATE PREPARE grant_database;
+DEALLOCATE PREPARE statement;

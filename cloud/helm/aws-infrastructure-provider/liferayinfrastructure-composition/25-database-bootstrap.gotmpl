@@ -60,7 +60,7 @@ spec:
                                     -   /scripts/bootstrap_database.sh
                                 env:
                                     {{- if eq $env.databaseEngine "mysql" }}
-                                    -   name: ADMIN_PASSWORD
+                                    -   name: DATABASE_ADMIN_PASSWORD
                                         valueFrom:
                                             secretKeyRef:
                                                 key: password
@@ -69,6 +69,11 @@ spec:
                                         valueFrom:
                                             secretKeyRef:
                                                 key: username
+                                                name: liferay-database-{{ $activeDataPlane }}-credentials
+                                    -   name: DATABASE_HOST
+                                        valueFrom:
+                                            secretKeyRef:
+                                                key: address
                                                 name: liferay-database-{{ $activeDataPlane }}-credentials
                                     {{- end }}
                                     -   name: DATABASE_NAME
@@ -80,18 +85,7 @@ spec:
                                             secretKeyRef:
                                                 key: DATABASE_PASSWORD
                                                 name: database-app-password
-                                    {{- if eq $env.databaseEngine "mysql" }}
-                                    -   name: MYSQL_HOST
-                                        valueFrom:
-                                            secretKeyRef:
-                                                key: address
-                                                name: liferay-database-{{ $activeDataPlane }}-credentials
-                                    -   name: MYSQL_TCP_PORT
-                                        valueFrom:
-                                            secretKeyRef:
-                                                key: port
-                                                name: liferay-database-{{ $activeDataPlane }}-credentials
-                                    {{- else }}
+                                    {{- if eq $env.databaseEngine "postgresql" }}
                                     -   name: PGHOST
                                         valueFrom:
                                             secretKeyRef:
