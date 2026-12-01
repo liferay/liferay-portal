@@ -83,13 +83,11 @@ public class OpenSearchIndexInformationTest extends BaseOpenSearchTestCase {
 	public void testGetFieldMappings() throws Exception {
 		_indexFactoryFixture.createIndices();
 
-		JSONObject fieldMappingsJSONObject = _jsonFactory.createJSONObject(
-			_openSearchIndexInformation.getFieldMappings(
-				_indexFactoryFixture.getIndexName()));
-
 		AssertUtils.assertEquals(
 			"", _loadJSONObject(testName.getMethodName()),
-			fieldMappingsJSONObject);
+			_jsonFactory.createJSONObject(
+				_openSearchIndexInformation.getFieldMappings(
+					_indexFactoryFixture.getIndexName())));
 	}
 
 	@Test
