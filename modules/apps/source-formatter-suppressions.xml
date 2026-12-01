@@ -20,7 +20,6 @@
 		<suppress checks="InnerExceptionClassCheck" files="portal/portal-json-web-service-client/src/main/java/com/liferay/portal/json/web/service/client/JSONWebServiceTransportException\.java" />
 		<suppress checks="InnerExceptionClassCheck" files="portal-workflow/portal-workflow-kaleo-definition-api/src/main/java/com/liferay/portal/workflow/kaleo/definition/exception/KaleoDefinitionValidationException\.java" />
 		<suppress checks="ModifiedServiceMethodCheck" files="application-list/application-list-api/src/main/java/com/liferay/application/list/adapter/PortletPanelAppAdapterServiceTrackerCustomizer\.java" />
-		<suppress checks="ModifiedServiceMethodCheck" files="export-import/export-import-api/src/main/java/com/liferay/exportimport/content/processor/ExportImportContentProcessorRegistryUtil\.java" />
 		<suppress checks="ModifiedServiceMethodCheck" files="export-import/export-import-api/src/main/java/com/liferay/exportimport/portlet/preferences/processor/ExportImportPortletPreferencesProcessorRegistryUtil\.java" />
 		<suppress checks="ModifiedServiceMethodCheck" files="export-import/export-import-api/src/main/java/com/liferay/exportimport/staged/model/repository/StagedModelRepositoryRegistryUtil\.java" />
 		<suppress checks="ModifiedServiceMethodCheck" files="frontend-js/frontend-js-spa-web/src/main/java/com/liferay/frontend/js/spa/web/internal/servlet/taglib/SPATopHeadJSPDynamicInclude\.java" />
