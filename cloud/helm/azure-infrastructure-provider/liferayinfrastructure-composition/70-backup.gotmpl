@@ -1,4 +1,3 @@
-{{- if $backup.enabled }}
 {{- $anchorDates := dict "Friday" "2024-01-05" "Monday" "2024-01-01" "Saturday" "2024-01-06" "Sunday" "2024-01-07" "Thursday" "2024-01-04" "Tuesday" "2024-01-02" "Wednesday" "2024-01-03" -}}
 {{- $forceDestroy := $xr.spec.forceDestroy -}}
 {{- $isWeekly := eq $backup.frequency "Weekly" -}}
@@ -25,7 +24,7 @@
 
 {{- $backupVaultPrincipalId := $backupVaultIdentity.principalId | default "" -}}
 
-{{- if $backupVaultPrincipalId }}
+{{- if and $backup.enabled $backupVaultPrincipalId }}
 {{- range $dataPlane := $dataPlanes }}
 apiVersion: authorization.azure.m.upbound.io/v1beta1
 kind: RoleAssignment
@@ -168,6 +167,7 @@ spec:
         name: iam
 ---
 {{- end }}
+{{- if $backup.enabled }}
 {{- range $dataPlane := $backupInstanceDataPlanes }}
 {{- $backupRoleId := dig (printf "liferay-backup-vault-storage-%s" $dataPlane) "resource" "status" "atProvider" "id" "" $observedResources }}
 {{- if $backupRoleId }}
@@ -234,6 +234,7 @@ spec:
             name: {{ $backupVaultName }}
     managementPolicies: {{ $managementPolicies }}
 ---
+{{- end }}
 apiVersion: dataprotection.azure.m.upbound.io/v1beta1
 kind: BackupVault
 metadata:
@@ -371,6 +372,7 @@ spec:
     providerConfigRef:
         kind: ClusterProviderConfig
         name: iam
+{{- if $backup.enabled }}
 {{- range $dataPlane := $backupInstanceDataPlanes }}
 {{- if dig (printf "liferay-backup-vault-storage-%s" $dataPlane) "resource" "status" "atProvider" "id" "" $observedResources }}
 ---
