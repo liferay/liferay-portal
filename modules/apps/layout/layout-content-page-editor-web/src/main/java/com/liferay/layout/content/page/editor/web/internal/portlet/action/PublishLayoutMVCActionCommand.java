@@ -38,6 +38,7 @@ import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
 import java.util.Collections;
+import java.util.Date;
 import java.util.Map;
 import java.util.Set;
 
@@ -230,12 +231,13 @@ public class PublishLayoutMVCActionCommand
 			layout.setType(draftLayout.getType());
 			layout.setPortletLayoutPageTemplateEntryERC(null);
 			layout.setPortletLayoutPageTemplateEntryScopeERC(null);
-			layout.setStatus(WorkflowConstants.STATUS_APPROVED);
 
 			User user = _userLocalService.getUser(userId);
 
+			layout.setStatus(WorkflowConstants.STATUS_APPROVED);
 			layout.setStatusByUserId(user.getUserId());
 			layout.setStatusByUserName(user.getFullName());
+			layout.setStatusDate(serviceContext.getModifiedDate(new Date()));
 
 			layout = _layoutLocalService.updateLayout(layout);
 
