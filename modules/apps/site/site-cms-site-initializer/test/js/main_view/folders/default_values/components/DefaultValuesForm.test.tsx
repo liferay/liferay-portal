@@ -108,7 +108,9 @@ describe('DefaultValuesForm', () => {
 		const rows = screen.getAllByRole('row');
 
 		await userEvent.click(
-			within(rows[1]).getByRole('button', {name: 'add-to-this-folder'})
+			within(rows[1]).getByRole('button', {
+				name: 'add-to-this-folder-x',
+			})
 		);
 
 		expect(onItemsChange).toHaveBeenCalledWith([

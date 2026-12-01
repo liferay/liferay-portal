@@ -179,6 +179,27 @@ describe('EditFolderDefaultValues', () => {
 		expect(screen.queryByLabelText(/name/i)).not.toBeInTheDocument();
 	});
 
+	it('hides the default values navigation without default values', async () => {
+		render(
+			<EditFolderDefaultValues
+				backURL="/back"
+				defaultValues={null}
+				folderId={String(mockFolder.id)}
+				navigation="default-values"
+			/>
+		);
+
+		expect(
+			await screen.findByRole('heading', {name: 'edit-x'})
+		).toBeInTheDocument();
+		expect(screen.getByLabelText(/name/i)).toHaveValue(mockFolder.title);
+		expect(
+			within(screen.getByTestId('cms-vertical-nav')).queryByText(
+				'default-values'
+			)
+		).not.toBeInTheDocument();
+	});
+
 	it('opens the general navigation when the name is missing on save', async () => {
 		await renderComponent();
 

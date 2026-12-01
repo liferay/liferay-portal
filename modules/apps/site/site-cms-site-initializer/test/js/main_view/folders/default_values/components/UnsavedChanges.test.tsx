@@ -7,7 +7,7 @@ import '@testing-library/jest-dom';
 
 // eslint-disable-next-line @liferay/portal/no-cross-module-deep-import
 import {checkAccessibility} from '@liferay/layout-js-components-web/test/__lib__/index';
-import {render, screen} from '@testing-library/react';
+import {render, screen, within} from '@testing-library/react';
 import React from 'react';
 
 import UnsavedChanges from '../../../../../../src/main/resources/META-INF/resources/js/main_view/folders/default_values/components/UnsavedChanges';
@@ -19,7 +19,9 @@ describe('UnsavedChanges', () => {
 		expect(
 			screen.getByRole('heading', {name: 'unsaved-changes'})
 		).toBeInTheDocument();
-		expect(screen.getByText('nothing-changed-yet')).toBeInTheDocument();
+		expect(screen.getByRole('status')).toHaveTextContent(
+			'nothing-changed-yet'
+		);
 		expect(screen.queryByRole('list')).not.toBeInTheDocument();
 
 		await checkAccessibility({bestPractices: true, context: container});
@@ -44,7 +46,9 @@ describe('UnsavedChanges', () => {
 			/>
 		);
 
-		const listItems = screen.getAllByRole('listitem');
+		const listItems = within(screen.getByRole('status')).getAllByRole(
+			'listitem'
+		);
 
 		expect(listItems[0]).toHaveTextContent('x-colon-value-changed');
 		expect(listItems[1]).toHaveTextContent('x-colon-added');
