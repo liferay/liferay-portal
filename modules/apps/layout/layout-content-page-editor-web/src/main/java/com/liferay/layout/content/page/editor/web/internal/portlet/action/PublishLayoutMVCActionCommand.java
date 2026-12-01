@@ -13,6 +13,7 @@ import com.liferay.layout.content.page.editor.web.internal.util.layout.structure
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.LayoutRevision;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.search.IndexStatusManagerThreadLocal;
 import com.liferay.portal.kernel.service.LayoutLocalService;
@@ -20,6 +21,7 @@ import com.liferay.portal.kernel.service.LayoutRevisionLocalService;
 import com.liferay.portal.kernel.service.LayoutService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.service.permission.LayoutPermissionUtil;
 import com.liferay.portal.kernel.servlet.MultiSessionMessages;
@@ -230,6 +232,11 @@ public class PublishLayoutMVCActionCommand
 			layout.setPortletLayoutPageTemplateEntryScopeERC(null);
 			layout.setStatus(WorkflowConstants.STATUS_APPROVED);
 
+			User user = _userLocalService.getUser(userId);
+
+			layout.setStatusByUserId(user.getUserId());
+			layout.setStatusByUserName(user.getFullName());
+
 			layout = _layoutLocalService.updateLayout(layout);
 
 			_updateLayoutRevision(layout, serviceContext);
@@ -269,6 +276,9 @@ public class PublishLayoutMVCActionCommand
 
 	@Reference
 	private Portal _portal;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 	@Reference
 	private WorkflowDefinitionLinkLocalService
