@@ -47,6 +47,7 @@ public class LiferayTokenIntrospectionService extends AbstractTokenService {
 		_liferayOAuthDataProvider = liferayOAuthDataProvider;
 
 		setCanSupportPublicClients(canSupportPublicClients);
+		setClientSecretVerifier(liferayOAuthDataProvider);
 		setDataProvider(liferayOAuthDataProvider);
 	}
 

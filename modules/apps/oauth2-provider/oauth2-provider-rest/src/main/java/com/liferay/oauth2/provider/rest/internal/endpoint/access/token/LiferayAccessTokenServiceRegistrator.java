@@ -73,6 +73,8 @@ public class LiferayAccessTokenServiceRegistrator {
 									MapUtil.getBoolean(
 										properties, "allow.public.clients",
 										true));
+							liferayAccessTokenService.setClientSecretVerifier(
+								_liferayOAuthDataProvider);
 							liferayAccessTokenService.setDataProvider(
 								_liferayOAuthDataProvider);
 							liferayAccessTokenService.setGrantHandlers(
