@@ -70,7 +70,11 @@ public class TemplateEntryActionDropdownItemsProvider {
 			dropdownGroupItem -> {
 				dropdownGroupItem.setDropdownItems(
 					DropdownItemListBuilder.add(
-						() -> _addButtonEnabled,
+						() ->
+							_addButtonEnabled &&
+							TemplateEntryPermission.contains(
+								_themeDisplay.getPermissionChecker(),
+								_templateEntry, ActionKeys.VIEW),
 						_getCopyTemplateEntryActionUnsafeConsumer()
 					).build());
 				dropdownGroupItem.setSeparator(true);

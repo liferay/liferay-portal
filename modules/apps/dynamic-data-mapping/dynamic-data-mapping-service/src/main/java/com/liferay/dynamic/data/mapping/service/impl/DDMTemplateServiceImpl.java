@@ -175,9 +175,11 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 			sourceTemplateId);
 
 		_ddmPermissionSupport.checkAddTemplatePermission(
-			getPermissionChecker(), serviceContext.getScopeGroupId(),
+			getPermissionChecker(), sourceTemplate.getGroupId(),
 			sourceTemplate.getClassNameId(),
 			sourceTemplate.getResourceClassName());
+		_ddmTemplateModelResourcePermission.check(
+			getPermissionChecker(), sourceTemplate, ActionKeys.VIEW);
 
 		return ddmTemplateLocalService.copyTemplate(
 			getUserId(), sourceTemplateId, nameMap, descriptionMap,
@@ -193,9 +195,11 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 			sourceTemplateId);
 
 		_ddmPermissionSupport.checkAddTemplatePermission(
-			getPermissionChecker(), serviceContext.getScopeGroupId(),
+			getPermissionChecker(), sourceTemplate.getGroupId(),
 			sourceTemplate.getClassNameId(),
 			sourceTemplate.getResourceClassName());
+		_ddmTemplateModelResourcePermission.check(
+			getPermissionChecker(), sourceTemplate, ActionKeys.VIEW);
 
 		return ddmTemplateLocalService.copyTemplate(
 			getUserId(), sourceTemplateId, serviceContext);
@@ -226,9 +230,17 @@ public class DDMTemplateServiceImpl extends DDMTemplateServiceBaseImpl {
 			long targetClassPK, String type, ServiceContext serviceContext)
 		throws PortalException {
 
-		_ddmPermissionSupport.checkAddTemplatePermission(
-			getPermissionChecker(), serviceContext.getScopeGroupId(),
-			classNameId, resourceClassNameId);
+		for (DDMTemplate sourceTemplate :
+				ddmTemplatePersistence.findByC_C_T(
+					classNameId, sourceClassPK, type)) {
+
+			_ddmPermissionSupport.checkAddTemplatePermission(
+				getPermissionChecker(), sourceTemplate.getGroupId(),
+				sourceTemplate.getClassNameId(),
+				sourceTemplate.getResourceClassName());
+			_ddmTemplateModelResourcePermission.check(
+				getPermissionChecker(), sourceTemplate, ActionKeys.VIEW);
+		}
 
 		return ddmTemplateLocalService.copyTemplates(
 			getUserId(), classNameId, sourceClassPK, targetClassPK, type,
