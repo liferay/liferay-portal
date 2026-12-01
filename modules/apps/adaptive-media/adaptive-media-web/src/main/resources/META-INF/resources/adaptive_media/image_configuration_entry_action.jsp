@@ -125,6 +125,7 @@ String entryUuid = String.valueOf(amImageConfigurationEntry.getUUID());
 		<c:when test="<%= amImageConfigurationEntry.isEnabled() %>">
 			<liferay-ui:icon
 				cssClass="disabled"
+				linkCssClass="disabled"
 				message="delete"
 				url="javascript:void(0);"
 			/>
