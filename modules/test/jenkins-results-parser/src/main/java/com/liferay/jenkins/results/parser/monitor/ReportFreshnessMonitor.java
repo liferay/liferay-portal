@@ -173,6 +173,8 @@ public class ReportFreshnessMonitor extends BaseMonitor {
 			Set<String> unreadableJenkinsMasterNames)
 		throws TimeoutException {
 
+		JSONObject latestBuildJSONObject = null;
+
 		List<Callable<JSONObject>> callables = new ArrayList<>();
 
 		for (JenkinsMaster jenkinsMaster : jenkinsMasters) {
@@ -205,8 +207,6 @@ public class ReportFreshnessMonitor extends BaseMonitor {
 			"readGenerateReportsBuilds");
 
 		List<JSONObject> buildJSONObjects = parallelExecutor.execute();
-
-		JSONObject latestBuildJSONObject = null;
 
 		for (JSONObject buildJSONObject : buildJSONObjects) {
 			if ((buildJSONObject == null) ||
