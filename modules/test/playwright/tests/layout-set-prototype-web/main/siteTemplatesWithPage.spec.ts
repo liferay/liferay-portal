@@ -13,6 +13,7 @@ import {pagesAdminPagesTest} from '../../../fixtures/pagesAdminPagesTest';
 import {productMenuPageTest} from '../../../fixtures/productMenuPageTest';
 import {sitesPageTest} from '../../../fixtures/sitesPageTest';
 import {uiElementsPageTest} from '../../../fixtures/uiElementsTest';
+import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getRandomString from '../../../utils/getRandomString';
 import {reloadUntilVisible} from '../../../utils/reloadUntilVisible';
 import {sitesAdminPagesTest} from '../../site-admin-web/main/fixtures/sitesAdminPagesTest';
@@ -241,6 +242,38 @@ test(
 		await expect(
 			pageCreatedOnTemplate.getByLabel('Add Child Page')
 		).toHaveCount(0);
+
+		// Check that the page created on template cannot be deleted
+
+		const deleteMenuItem = page.getByRole('menuitem', {
+			exact: true,
+			name: 'Delete',
+		});
+
+		await clickAndExpectToBeVisible({
+			target: page.getByRole('menuitem', {
+				exact: true,
+				name: 'Permissions',
+			}),
+			trigger: page
+				.locator('li', {has: page.getByText(templatePageName)})
+				.getByRole('button', {name: 'Open Page Options Menu'}),
+		});
+
+		await expect(deleteMenuItem).toBeHidden();
+
+		await page.keyboard.press('Escape');
+
+		// Check that the page created on site can be deleted
+
+		await clickAndExpectToBeVisible({
+			target: deleteMenuItem,
+			trigger: page
+				.locator('li', {has: page.getByText(pageName)})
+				.getByRole('button', {name: 'Open Page Options Menu'}),
+		});
+
+		await page.keyboard.press('Escape');
 
 		// Check that for the page created on site child pages can be added
 
