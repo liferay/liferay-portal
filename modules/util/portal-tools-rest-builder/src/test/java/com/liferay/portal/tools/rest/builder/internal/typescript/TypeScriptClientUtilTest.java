@@ -134,15 +134,21 @@ public class TypeScriptClientUtilTest {
 		File versionDir = new File(
 			testConfigDir.getParentFile(), "test-client-js/src/v1_0");
 
-		for (String dirName : new String[] {"apis", "models"}) {
-			File dir = new File(versionDir, dirName);
-
-			for (File file : dir.listFiles()) {
-				files.put(dirName + "/" + file.getName(), FileUtil.read(file));
-			}
-		}
+		_putFiles("apis", files, versionDir);
+		_putFiles("models", files, versionDir);
 
 		return files;
+	}
+
+	private void _putFiles(
+			String dirName, Map<String, String> files, File versionDir)
+		throws Exception {
+
+		File dir = new File(versionDir, dirName);
+
+		for (File file : dir.listFiles()) {
+			files.put(dirName + "/" + file.getName(), FileUtil.read(file));
+		}
 	}
 
 	private String _read(String fileName) throws Exception {
