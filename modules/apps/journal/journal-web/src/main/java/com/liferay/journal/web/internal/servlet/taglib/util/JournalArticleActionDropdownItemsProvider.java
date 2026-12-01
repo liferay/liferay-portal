@@ -149,9 +149,18 @@ public class JournalArticleActionDropdownItemsProvider {
 							_article.hasApprovedVersion(),
 						_getDiscardDraftActionUnsafeConsumer()
 					).add(
-						() ->
-							hasUpdatePermission && _article.isDraft() &&
-							_isAddToLaunchEnabled(),
+						() -> {
+							if (!hasUpdatePermission || !_article.isDraft()) {
+								return false;
+							}
+
+							AddToLaunchPropsProvider addToLaunchPropsProvider =
+								_addToLaunchPropsProviderSnapshot.get();
+
+							return addToLaunchPropsProvider.isEnabled(
+								JournalArticle.class.getName(),
+								_themeDisplay.getPermissionChecker());
+						},
 						_getAddToLaunchArticleActionUnsafeConsumer()
 					).add(
 						() ->
@@ -308,13 +317,23 @@ public class JournalArticleActionDropdownItemsProvider {
 						_getRevertArticleActionConsumer(
 							_themeDisplay.getURLCurrent())
 					).add(
-						() ->
-							JournalArticlePermission.contains(
-								_themeDisplay.getPermissionChecker(), _article,
-								ActionKeys.UPDATE) &&
-							(_article.getStatus() ==
-								WorkflowConstants.STATUS_APPROVED) &&
-							_isAddToLaunchEnabled(),
+						() -> {
+							if (!JournalArticlePermission.contains(
+									_themeDisplay.getPermissionChecker(),
+									_article, ActionKeys.UPDATE) ||
+								(_article.getStatus() !=
+									WorkflowConstants.STATUS_APPROVED)) {
+
+								return false;
+							}
+
+							AddToLaunchPropsProvider addToLaunchPropsProvider =
+								_addToLaunchPropsProviderSnapshot.get();
+
+							return addToLaunchPropsProvider.isEnabled(
+								JournalArticle.class.getName(),
+								_themeDisplay.getPermissionChecker());
+						},
 						_getAddToLaunchArticleActionUnsafeConsumer()
 					).build());
 				dropdownGroupItem.setSeparator(true);
@@ -1127,19 +1146,6 @@ public class JournalArticleActionDropdownItemsProvider {
 		}
 
 		return false;
-	}
-
-	private boolean _isAddToLaunchEnabled() {
-		AddToLaunchPropsProvider addToLaunchPropsProvider =
-			_addToLaunchPropsProviderSnapshot.get();
-
-		if (addToLaunchPropsProvider == null) {
-			return false;
-		}
-
-		return addToLaunchPropsProvider.isEnabled(
-			JournalArticle.class.getName(),
-			_themeDisplay.getPermissionChecker());
 	}
 
 	private boolean _isRevertToVersionActionAvailable() throws PortalException {
