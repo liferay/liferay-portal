@@ -167,10 +167,14 @@ public class ObjectEntryOpenAPIContributor extends BaseOpenAPIContributor {
 						continue;
 					}
 
-					ObjectRelationship objectRelationship = entry.getKey();
-
 					String relatedSchemaName = getSchemaName(
 						relatedObjectDefinition);
+
+					if (relatedSchemaName == null) {
+						continue;
+					}
+
+					ObjectRelationship objectRelationship = entry.getKey();
 
 					if (_addRelatedSchemas) {
 						_addObjectRelationshipSchema(

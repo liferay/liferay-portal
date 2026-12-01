@@ -28,6 +28,10 @@ public abstract class BaseOpenAPIContributor implements OpenAPIContributor {
 				getSystemObjectDefinitionManager(
 					systemObjectDefinition.getName());
 
+		if (systemObjectDefinitionManager == null) {
+			return null;
+		}
+
 		JaxRsApplicationDescriptor jaxRsApplicationDescriptor =
 			systemObjectDefinitionManager.getJaxRsApplicationDescriptor();
 
@@ -36,13 +40,24 @@ public abstract class BaseOpenAPIContributor implements OpenAPIContributor {
 			systemObjectDefinition.getClassName(),
 			jaxRsApplicationDescriptor.getVersion());
 
+		if (dtoConverter == null) {
+			return null;
+		}
+
 		return dtoConverter.getExternalDTOClassName();
 	}
 
 	protected String getSchemaName(ObjectDefinition objectDefinition) {
 		if (objectDefinition.isUnmodifiableSystemObject()) {
+			String externalDTOClassName = getExternalDTOClassName(
+				objectDefinition);
+
+			if (externalDTOClassName == null) {
+				return null;
+			}
+
 			return StringUtil.extractLast(
-				getExternalDTOClassName(objectDefinition), StringPool.PERIOD);
+				externalDTOClassName, StringPool.PERIOD);
 		}
 
 		return objectDefinition.getShortName();
