@@ -12,6 +12,7 @@ import com.liferay.data.engine.rest.dto.v2_0.DataDefinitionFieldLink;
 import com.liferay.data.engine.rest.dto.v2_0.DataLayout;
 import com.liferay.data.engine.rest.dto.v2_0.DataListView;
 import com.liferay.data.engine.rest.internal.dto.v2_0.util.DataDefinitionUtil;
+import com.liferay.data.engine.rest.internal.security.permission.resource.util.DataDefinitionPermissionUtil;
 import com.liferay.data.engine.rest.resource.v2_0.DataDefinitionFieldLinkResource;
 import com.liferay.data.engine.service.DEDataDefinitionFieldLinkLocalService;
 import com.liferay.data.engine.service.DEDataListViewLocalService;
@@ -22,6 +23,8 @@ import com.liferay.dynamic.data.mapping.service.DDMStructureLayoutLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.spi.converter.SPIDDMFormRuleConverter;
 import com.liferay.portal.kernel.change.tracking.CTAware;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -52,6 +55,11 @@ public class DataDefinitionFieldLinkResourceImpl
 			getDataDefinitionDataDefinitionFieldLinksPage(
 				Long dataDefinitionId, String fieldName)
 		throws Exception {
+
+		DataDefinitionPermissionUtil.check(
+			PermissionThreadLocal.getPermissionChecker(),
+			_ddmStructureLocalService.getStructure(dataDefinitionId),
+			ActionKeys.VIEW);
 
 		List<DEDataDefinitionFieldLink> deDataDefinitionFieldLinks = null;
 
@@ -91,6 +99,15 @@ public class DataDefinitionFieldLinkResourceImpl
 		if (_portal.getClassNameId(DDMStructure.class) ==
 				deDataDefinitionFieldLink.getClassNameId()) {
 
+			if (!DataDefinitionPermissionUtil.contains(
+					PermissionThreadLocal.getPermissionChecker(),
+					_ddmStructureLocalService.getStructure(
+						deDataDefinitionFieldLink.getClassPK()),
+					ActionKeys.VIEW)) {
+
+				return;
+			}
+
 			dataDefinitionFieldLinks.putIfAbsent(
 				deDataDefinitionFieldLink.getClassPK(),
 				_createDataDefinitionFieldLink(
@@ -103,8 +120,14 @@ public class DataDefinitionFieldLinkResourceImpl
 				_ddmStructureLayoutLocalService.getStructureLayout(
 					deDataDefinitionFieldLink.getClassPK());
 
-			if (Validator.isNull(fieldName) &&
-				(dataDefinitionId == ddmStructureLayout.getDDMStructureId())) {
+			if ((Validator.isNull(fieldName) &&
+				 (dataDefinitionId ==
+					 ddmStructureLayout.getDDMStructureId())) ||
+				!DataDefinitionPermissionUtil.contains(
+					PermissionThreadLocal.getPermissionChecker(),
+					_ddmStructureLocalService.getStructure(
+						ddmStructureLayout.getDDMStructureId()),
+					ActionKeys.VIEW)) {
 
 				return;
 			}
@@ -139,6 +162,15 @@ public class DataDefinitionFieldLinkResourceImpl
 			DEDataListView deDataListView =
 				_deDataListViewLocalService.getDEDataListView(
 					deDataDefinitionFieldLink.getClassPK());
+
+			if (!DataDefinitionPermissionUtil.contains(
+					PermissionThreadLocal.getPermissionChecker(),
+					_ddmStructureLocalService.getStructure(
+						deDataListView.getDdmStructureId()),
+					ActionKeys.VIEW)) {
+
+				return;
+			}
 
 			DataDefinitionFieldLink dataDefinitionFieldLink =
 				dataDefinitionFieldLinks.getOrDefault(
