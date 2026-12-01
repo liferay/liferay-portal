@@ -14,6 +14,7 @@ import com.liferay.layout.reports.web.internal.configuration.provider.LayoutRepo
 import com.liferay.layout.reports.web.internal.constants.ProductNavigationControlMenuEntryConstants;
 import com.liferay.layout.reports.web.internal.events.LogoutPreAction;
 import com.liferay.layout.reports.web.internal.template.LayoutReportsTemplateContextContributor;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -60,7 +61,6 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -189,21 +189,21 @@ public class LayoutReportsProductNavigationControlMenuEntry
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_logoutPreActionServiceRegistration = bundleContext.registerService(
-			LifecycleAction.class, new LogoutPreAction(this),
-			MapUtil.singletonDictionary("key", "logout.events.pre"));
-		_templateContextContributorServiceRegistration =
+		_activationScope.add(
+			bundleContext.registerService(
+				LifecycleAction.class, new LogoutPreAction(this),
+				MapUtil.singletonDictionary("key", "logout.events.pre")));
+		_activationScope.add(
 			bundleContext.registerService(
 				TemplateContextContributor.class,
 				new LayoutReportsTemplateContextContributor(this),
 				MapUtil.singletonDictionary(
-					"type", TemplateContextContributor.TYPE_THEME));
+					"type", TemplateContextContributor.TYPE_THEME)));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_logoutPreActionServiceRegistration.unregister();
-		_templateContextContributorServiceRegistration.unregister();
+		_activationScope.close();
 	}
 
 	private boolean _hasEditPermission(
@@ -389,6 +389,8 @@ public class LayoutReportsProductNavigationControlMenuEntry
 	private static final Log _log = LogFactoryUtil.getLog(
 		LayoutReportsProductNavigationControlMenuEntry.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
+
 	@Reference
 	private Language _language;
 
@@ -399,15 +401,10 @@ public class LayoutReportsProductNavigationControlMenuEntry
 	private LayoutReportsGooglePageSpeedConfigurationProvider
 		_layoutReportsGooglePageSpeedConfigurationProvider;
 
-	private ServiceRegistration<?> _logoutPreActionServiceRegistration;
-
 	@Reference
 	private Portal _portal;
 
 	@Reference
 	private ReactRenderer _reactRenderer;
-
-	private ServiceRegistration<?>
-		_templateContextContributorServiceRegistration;
 
 }

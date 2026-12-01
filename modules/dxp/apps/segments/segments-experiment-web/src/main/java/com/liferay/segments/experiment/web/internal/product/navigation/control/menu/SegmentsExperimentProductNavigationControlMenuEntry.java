@@ -8,6 +8,7 @@ package com.liferay.segments.experiment.web.internal.product.navigation.control.
 import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.frontend.taglib.clay.servlet.taglib.ButtonTag;
 import com.liferay.frontend.taglib.clay.servlet.taglib.IconTag;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -71,7 +72,6 @@ import java.util.Map;
 import java.util.ResourceBundle;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -256,21 +256,21 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 		_portletNamespace = _portal.getPortletNamespace(
 			SegmentsPortletKeys.SEGMENTS_EXPERIMENT);
 
-		_logoutPreActionServiceRegistration = bundleContext.registerService(
-			LifecycleAction.class, new LogoutPreAction(this),
-			MapUtil.singletonDictionary("key", "logout.events.pre"));
-		_templateContextContributorServiceRegistration =
+		_activationScope.add(
+			bundleContext.registerService(
+				LifecycleAction.class, new LogoutPreAction(this),
+				MapUtil.singletonDictionary("key", "logout.events.pre")));
+		_activationScope.add(
 			bundleContext.registerService(
 				TemplateContextContributor.class,
 				new SegmentsExperimentTemplateContextContributor(this),
 				MapUtil.singletonDictionary(
-					"type", TemplateContextContributor.TYPE_THEME));
+					"type", TemplateContextContributor.TYPE_THEME)));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_logoutPreActionServiceRegistration.unregister();
-		_templateContextContributorServiceRegistration.unregister();
+		_activationScope.close();
 	}
 
 	private Map<String, Object> _getData(
@@ -489,6 +489,8 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 	private static final Log _log = LogFactoryUtil.getLog(
 		SegmentsExperimentProductNavigationControlMenuEntry.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
+
 	@Reference
 	private AnalyticsSettingsManager _analyticsSettingsManager;
 
@@ -497,8 +499,6 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;
-
-	private ServiceRegistration<?> _logoutPreActionServiceRegistration;
 
 	@Reference
 	private Portal _portal;
@@ -516,8 +516,5 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 
 	@Reference
 	private SegmentsExperimentService _segmentsExperimentService;
-
-	private ServiceRegistration<?>
-		_templateContextContributorServiceRegistration;
 
 }
