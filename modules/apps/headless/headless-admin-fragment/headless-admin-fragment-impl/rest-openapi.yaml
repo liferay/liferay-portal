@@ -645,6 +645,10 @@ components:
                     description:
                         The external reference code of the resource file's fragment set, used to reference an existing fragment set. Takes precedence over `fragmentSet` when both are set.
                     type: string
+                friendlyUrlPath:
+                    description:
+                        The resource file's friendly URL path, unique within the site. When omitted, POST uses the file name, made unique, and PUT keeps the current friendly URL path.
+                    type: string
                 name:
                     description:
                         The resource file's name.
