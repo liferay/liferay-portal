@@ -6,4 +6,6 @@ When converting a value of unknown or nullable form to a primitive or wrapper, u
 
 A violation is a `parseLong`, `parseInt`, `parseBoolean`, `valueOf`, or similar raw conversion where the corresponding `GetterUtil` method should be used.
 
+`String.valueOf(object)` on a value that is not a `String` (a `StringBundler`, a `Long`, or any other object) is not a violation. `GetterUtil.getString(Object)` returns the default for anything that is not a `String`, so replacing it changes the result.
+
 **Example:** commit `dbf917f` replaced `Long.valueOf(...)` with `GetterUtil.getLong(...)`; `eaefa29` replaced `Boolean.parseBoolean(String.valueOf(...))` with `GetterUtil.getBoolean(...)`; `9c33536` replaced `Long::parseLong` with `GetterUtil::getLong`.
