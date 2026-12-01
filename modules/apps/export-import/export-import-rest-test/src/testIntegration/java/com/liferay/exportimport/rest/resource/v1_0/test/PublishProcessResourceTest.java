@@ -176,6 +176,33 @@ public class PublishProcessResourceTest
 
 	@Override
 	@Test
+	@TestInfo("LPD-118559")
+	public void testDeletePublishProcess() throws Exception {
+		super.testDeletePublishProcess();
+
+		PublishProcess publishProcess =
+			testDeletePublishProcess_addPublishProcess();
+
+		ExportImportTestUtil.updateBackgroundTaskInProgress(
+			publishProcess.getId());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				publishProcessResource.deletePublishProcessHttpResponse(
+					publishProcess.getId()));
+		}
+
+		_backgroundTaskLocalService.deleteBackgroundTask(
+			publishProcess.getId());
+	}
+
+	@Override
+	@Test
 	public void testGetAssetLibraryPublishProcessesPage() throws Exception {
 		Page<PublishProcess> page =
 			publishProcessResource.getAssetLibraryPublishProcessesPage(

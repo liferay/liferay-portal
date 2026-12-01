@@ -171,6 +171,32 @@ public class ImportProcessResourceTest
 
 	@Override
 	@Test
+	@TestInfo("LPD-118559")
+	public void testDeleteImportProcess() throws Exception {
+		super.testDeleteImportProcess();
+
+		ImportProcess importProcess =
+			testDeleteImportProcess_addImportProcess();
+
+		ExportImportTestUtil.updateBackgroundTaskInProgress(
+			importProcess.getId());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				importProcessResource.deleteImportProcessHttpResponse(
+					importProcess.getId()));
+		}
+
+		_backgroundTaskLocalService.deleteBackgroundTask(importProcess.getId());
+	}
+
+	@Override
+	@Test
 	public void testGetImportProcess() throws Exception {
 		super.testGetImportProcess();
 

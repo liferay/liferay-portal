@@ -146,6 +146,32 @@ public class ExportProcessResourceTest
 
 	@Override
 	@Test
+	@TestInfo("LPD-118559")
+	public void testDeleteExportProcess() throws Exception {
+		super.testDeleteExportProcess();
+
+		ExportProcess exportProcess =
+			testDeleteExportProcess_addExportProcess();
+
+		ExportImportTestUtil.updateBackgroundTaskInProgress(
+			exportProcess.getId());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.WARN)) {
+
+			assertHttpResponseStatusCode(
+				400,
+				exportProcessResource.deleteExportProcessHttpResponse(
+					exportProcess.getId()));
+		}
+
+		_backgroundTaskLocalService.deleteBackgroundTask(exportProcess.getId());
+	}
+
+	@Override
+	@Test
 	public void testGetExportProcess() throws Exception {
 		super.testGetExportProcess();
 
