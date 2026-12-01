@@ -25,7 +25,6 @@ public class BaseTopLevelBuildTest
 	@Test
 	public void testNewCachedDownstreamBuild() {
 		String batchName = RandomTestUtil.randomLowerCaseString();
-		String jobVariant = RandomTestUtil.randomLowerCaseString();
 
 		String s3ObjectPath = JenkinsResultsParserUtil.combine(
 			"s3://", RandomTestUtil.randomLowerCaseString(), "/", batchName,
@@ -40,6 +39,9 @@ public class BaseTopLevelBuildTest
 					"buildURL", _BUILD_URL
 				)),
 			batchName, s3ObjectPath);
+
+		String jobVariant = RandomTestUtil.randomLowerCaseString();
+
 		_testNewCachedDownstreamBuild(
 			String.valueOf(
 				new JSONObject(

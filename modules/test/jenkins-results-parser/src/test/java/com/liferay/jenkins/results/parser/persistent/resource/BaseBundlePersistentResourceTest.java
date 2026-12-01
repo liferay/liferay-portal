@@ -1309,6 +1309,7 @@ public class BaseBundlePersistentResourceTest
 		);
 
 		Build build = Mockito.mock(Build.class);
+
 		JSONObject buildReportJSONObject = new JSONObject(
 		).put(
 			"buildURL", _getBuildURL()
