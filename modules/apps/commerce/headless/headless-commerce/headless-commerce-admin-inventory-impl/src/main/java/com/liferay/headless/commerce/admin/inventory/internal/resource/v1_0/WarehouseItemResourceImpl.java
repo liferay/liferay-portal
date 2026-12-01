@@ -13,11 +13,14 @@ import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseItemService;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseService;
+import com.liferay.commerce.product.service.CPInstanceService;
 import com.liferay.headless.commerce.admin.inventory.dto.v1_0.Warehouse;
 import com.liferay.headless.commerce.admin.inventory.dto.v1_0.WarehouseItem;
+import com.liferay.headless.commerce.admin.inventory.internal.util.v1_0.SkuUtil;
 import com.liferay.headless.commerce.admin.inventory.resource.v1_0.WarehouseItemResource;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
@@ -289,7 +292,10 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 						warehouseItem.getQuantity(), BigDecimal.ZERO),
 					BigDecimalUtil.get(
 						warehouseItem.getReservedQuantity(), BigDecimal.ZERO),
-					warehouseItem.getSku(),
+					SkuUtil.getSku(
+						contextCompany.getCompanyId(), _cpInstanceService,
+						warehouseItem.getSku(),
+						warehouseItem.getSkuExternalReferenceCode()),
 					warehouseItem.getUnitOfMeasureKey());
 
 		return _warehouseItemDTOConverter.toDTO(
@@ -321,7 +327,10 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 						warehouseItem.getQuantity(), BigDecimal.ZERO),
 					BigDecimalUtil.get(
 						warehouseItem.getReservedQuantity(), BigDecimal.ZERO),
-					warehouseItem.getSku(),
+					SkuUtil.getSku(
+						contextCompany.getCompanyId(), _cpInstanceService,
+						warehouseItem.getSku(),
+						warehouseItem.getSkuExternalReferenceCode()),
 					warehouseItem.getUnitOfMeasureKey());
 
 		return _warehouseItemDTOConverter.toDTO(
@@ -341,18 +350,20 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 
 		CommerceInventoryWarehouse commerceInventoryWarehouse = null;
 
-		if (warehouseItem.getWarehouseId() != null) {
-			commerceInventoryWarehouse =
-				_commerceInventoryWarehouseService.
-					getCommerceInventoryWarehouse(
-						warehouseItem.getWarehouseId());
-		}
-		else if (warehouseItem.getWarehouseExternalReferenceCode() != null) {
+		if (Validator.isNotNull(
+				warehouseItem.getWarehouseExternalReferenceCode())) {
+
 			commerceInventoryWarehouse =
 				_commerceInventoryWarehouseService.
 					fetchCommerceInventoryWarehouseByExternalReferenceCode(
 						warehouseItem.getWarehouseExternalReferenceCode(),
 						contextUser.getCompanyId());
+		}
+		else if (warehouseItem.getWarehouseId() != null) {
+			commerceInventoryWarehouse =
+				_commerceInventoryWarehouseService.
+					getCommerceInventoryWarehouse(
+						warehouseItem.getWarehouseId());
 		}
 
 		if (commerceInventoryWarehouse == null) {
@@ -381,7 +392,10 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 						warehouseItem.getQuantity(), BigDecimal.ZERO),
 					BigDecimalUtil.get(
 						warehouseItem.getReservedQuantity(), BigDecimal.ZERO),
-					warehouseItem.getSku(),
+					SkuUtil.getSku(
+						contextCompany.getCompanyId(), _cpInstanceService,
+						warehouseItem.getSku(),
+						warehouseItem.getSkuExternalReferenceCode()),
 					warehouseItem.getUnitOfMeasureKey());
 
 		return _warehouseItemDTOConverter.toDTO(
@@ -422,7 +436,11 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 						warehouseItem.getQuantity(), BigDecimal.ONE),
 					BigDecimalUtil.get(
 						warehouseItem.getReservedQuantity(), BigDecimal.ZERO),
-					GetterUtil.getString(warehouseItem.getSku()),
+					GetterUtil.getString(
+						SkuUtil.getSku(
+							contextCompany.getCompanyId(), _cpInstanceService,
+							warehouseItem.getSku(),
+							warehouseItem.getSkuExternalReferenceCode())),
 					GetterUtil.getString(warehouseItem.getUnitOfMeasureKey()));
 
 		return _warehouseItemDTOConverter.toDTO(
@@ -485,6 +503,9 @@ public class WarehouseItemResourceImpl extends BaseWarehouseItemResourceImpl {
 	@Reference
 	private CommerceInventoryWarehouseService
 		_commerceInventoryWarehouseService;
+
+	@Reference
+	private CPInstanceService _cpInstanceService;
 
 	@Reference
 	private DTOConverterRegistry _dtoConverterRegistry;

@@ -15,7 +15,7 @@ import com.liferay.commerce.model.CommerceShippingOptionAccountEntryRel;
 import com.liferay.commerce.product.exception.NoSuchChannelException;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
-import com.liferay.commerce.service.CommerceShippingMethodLocalService;
+import com.liferay.commerce.service.CommerceShippingMethodService;
 import com.liferay.commerce.service.CommerceShippingOptionAccountEntryRelService;
 import com.liferay.commerce.shipping.engine.fixed.exception.NoSuchShippingFixedOptionException;
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOption;
@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
@@ -142,32 +143,12 @@ public class AccountChannelShippingOptionResourceImpl
 				_commerceShippingOptionAccountEntryRelService.
 					getCommerceShippingOptionAccountEntryRel(id);
 
-		CommerceChannel commerceChannel =
-			_commerceChannelLocalService.getCommerceChannel(
-				commerceShippingOptionAccountEntryRel.getCommerceChannelId());
-
 		CommerceShippingMethod commerceShippingMethod =
-			_commerceShippingMethodLocalService.fetchCommerceShippingMethod(
-				commerceChannel.getGroupId(),
-				accountChannelShippingOption.getShippingMethodKey());
-
-		if ((commerceShippingMethod == null) ||
-			!commerceShippingMethod.isActive()) {
-
-			commerceShippingMethod =
-				_commerceShippingMethodLocalService.fetchCommerceShippingMethod(
-					GetterUtil.getLong(
-						accountChannelShippingOption.getShippingMethodId()));
-
-			if ((commerceShippingMethod == null) ||
-				!commerceShippingMethod.isActive()) {
-
-				throw new NoSuchShippingMethodException();
-			}
-
-			accountChannelShippingOption.setShippingMethodKey(
-				commerceShippingMethod::getEngineKey);
-		}
+			_getCommerceShippingMethod(
+				accountChannelShippingOption,
+				_commerceChannelLocalService.getCommerceChannel(
+					commerceShippingOptionAccountEntryRel.
+						getCommerceChannelId()));
 
 		CommerceShippingFixedOption commerceShippingFixedOption =
 			_commerceShippingFixedOptionLocalService.
@@ -202,7 +183,7 @@ public class AccountChannelShippingOptionResourceImpl
 				updateCommerceShippingOptionAccountEntryRel(
 					commerceShippingOptionAccountEntryRel.
 						getCommerceShippingOptionAccountEntryRelId(),
-					accountChannelShippingOption.getShippingMethodKey(),
+					commerceShippingMethod.getEngineKey(),
 					accountChannelShippingOption.getShippingOptionKey()));
 	}
 
@@ -249,24 +230,8 @@ public class AccountChannelShippingOptionResourceImpl
 		}
 
 		CommerceShippingMethod commerceShippingMethod =
-			_commerceShippingMethodLocalService.fetchCommerceShippingMethod(
-				commerceChannel.getGroupId(),
-				accountChannelShippingOption.getShippingMethodKey());
-
-		if ((commerceShippingMethod == null) ||
-			!commerceShippingMethod.isActive()) {
-
-			commerceShippingMethod =
-				_commerceShippingMethodLocalService.fetchCommerceShippingMethod(
-					GetterUtil.getLong(
-						accountChannelShippingOption.getShippingMethodId()));
-
-			if ((commerceShippingMethod == null) ||
-				!commerceShippingMethod.isActive()) {
-
-				throw new NoSuchShippingMethodException();
-			}
-		}
+			_getCommerceShippingMethod(
+				accountChannelShippingOption, commerceChannel);
 
 		CommerceShippingFixedOption commerceShippingFixedOption =
 			_commerceShippingFixedOptionLocalService.
@@ -362,6 +327,57 @@ public class AccountChannelShippingOptionResourceImpl
 		return commerceChannel.getCommerceChannelId();
 	}
 
+	private CommerceShippingMethod _getCommerceShippingMethod(
+			AccountChannelShippingOption accountChannelShippingOption,
+			CommerceChannel commerceChannel)
+		throws Exception {
+
+		String shippingMethodExternalReferenceCode =
+			accountChannelShippingOption.
+				getShippingMethodExternalReferenceCode();
+
+		if (Validator.isNotNull(shippingMethodExternalReferenceCode)) {
+			CommerceShippingMethod commerceShippingMethod =
+				_commerceShippingMethodService.
+					fetchCommerceShippingMethodByExternalReferenceCode(
+						shippingMethodExternalReferenceCode,
+						contextCompany.getCompanyId());
+
+			if ((commerceShippingMethod == null) ||
+				(commerceShippingMethod.getGroupId() !=
+					commerceChannel.getGroupId()) ||
+				!commerceShippingMethod.isActive()) {
+
+				throw new NoSuchShippingMethodException();
+			}
+
+			return commerceShippingMethod;
+		}
+
+		CommerceShippingMethod commerceShippingMethod =
+			_commerceShippingMethodService.fetchCommerceShippingMethod(
+				commerceChannel.getGroupId(),
+				accountChannelShippingOption.getShippingMethodKey());
+
+		if ((commerceShippingMethod == null) ||
+			!commerceShippingMethod.isActive()) {
+
+			commerceShippingMethod =
+				_commerceShippingMethodService.getCommerceShippingMethod(
+					GetterUtil.getLong(
+						accountChannelShippingOption.getShippingMethodId()));
+
+			if ((commerceShippingMethod.getGroupId() !=
+					commerceChannel.getGroupId()) ||
+				!commerceShippingMethod.isActive()) {
+
+				throw new NoSuchShippingMethodException();
+			}
+		}
+
+		return commerceShippingMethod;
+	}
+
 	private Page<AccountChannelShippingOption> _getPage(
 			Long accountEntryId, Map<String, Map<String, String>> actions,
 			Pagination pagination)
@@ -447,8 +463,7 @@ public class AccountChannelShippingOptionResourceImpl
 		_commerceShippingFixedOptionLocalService;
 
 	@Reference
-	private CommerceShippingMethodLocalService
-		_commerceShippingMethodLocalService;
+	private CommerceShippingMethodService _commerceShippingMethodService;
 
 	@Reference(
 		policy = ReferencePolicy.DYNAMIC,

@@ -5,6 +5,7 @@
 
 package com.liferay.headless.commerce.admin.inventory.internal.resource.v1_0;
 
+import com.liferay.commerce.exception.NoSuchOrderTypeException;
 import com.liferay.commerce.inventory.exception.NoSuchInventoryWarehouseException;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseRel;
@@ -18,7 +19,9 @@ import com.liferay.headless.commerce.admin.inventory.resource.v1_0.WarehouseOrde
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
@@ -176,18 +179,22 @@ public class WarehouseOrderTypeResourceImpl
 			WarehouseOrderType warehouseOrderType)
 		throws Exception {
 
-		CommerceOrderType commerceOrderType = null;
+		String orderTypeExternalReferenceCode =
+			warehouseOrderType.getOrderTypeExternalReferenceCode();
 
-		if (warehouseOrderType.getOrderTypeId() > 0) {
-			commerceOrderType = _commerceOrderTypeService.getCommerceOrderType(
-				warehouseOrderType.getOrderTypeId());
+		if (Validator.isNull(orderTypeExternalReferenceCode)) {
+			return _commerceOrderTypeService.getCommerceOrderType(
+				GetterUtil.getLong(warehouseOrderType.getOrderTypeId()));
 		}
-		else {
-			commerceOrderType =
-				_commerceOrderTypeService.
-					fetchCommerceOrderTypeByExternalReferenceCode(
-						warehouseOrderType.getOrderTypeExternalReferenceCode(),
-						contextCompany.getCompanyId());
+
+		CommerceOrderType commerceOrderType =
+			_commerceOrderTypeService.
+				fetchCommerceOrderTypeByExternalReferenceCode(
+					orderTypeExternalReferenceCode,
+					contextCompany.getCompanyId());
+
+		if (commerceOrderType == null) {
+			throw new NoSuchOrderTypeException();
 		}
 
 		return commerceOrderType;

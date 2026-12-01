@@ -11,8 +11,11 @@ import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.currency.exception.NoSuchCurrencyException;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
+import com.liferay.commerce.exception.NoSuchOrderException;
+import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.payment.constants.CommercePaymentEntryActionKeys;
 import com.liferay.commerce.payment.constants.CommercePaymentIntegrationConstants;
+import com.liferay.commerce.payment.exception.CommercePaymentEntryClassNameIdException;
 import com.liferay.commerce.payment.exception.NoSuchPaymentEntryException;
 import com.liferay.commerce.payment.gateway.CommercePaymentGateway;
 import com.liferay.commerce.payment.integration.CommercePaymentIntegration;
@@ -21,6 +24,10 @@ import com.liferay.commerce.payment.method.CommercePaymentMethod;
 import com.liferay.commerce.payment.method.CommercePaymentMethodRegistry;
 import com.liferay.commerce.payment.model.CommercePaymentEntry;
 import com.liferay.commerce.payment.service.CommercePaymentEntryService;
+import com.liferay.commerce.product.exception.NoSuchChannelException;
+import com.liferay.commerce.product.model.CommerceChannel;
+import com.liferay.commerce.product.service.CommerceChannelService;
+import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
 import com.liferay.headless.commerce.admin.payment.dto.v1_0.Payment;
 import com.liferay.headless.commerce.admin.payment.internal.odata.entity.v1_0.PaymentEntityModel;
@@ -61,6 +68,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -429,11 +437,11 @@ public class PaymentResourceImpl
 			GetterUtil.getLong(
 				_classNameLocalService.getClassNameId(
 					payment.getRelatedItemName())),
-			GetterUtil.getLong(payment.getRelatedItemId()),
-			GetterUtil.getLong(payment.getChannelId()), payment.getAmount(),
-			payment.getCallbackURL(), payment.getCancelURL(),
-			commerceCurrency.getCode(), payment.getErrorMessages(),
-			payment.getLanguageId(), payment.getComment(), payment.getPayload(),
+			_getRelatedItemId(payment), _getCommerceChannelId(0, payment),
+			payment.getAmount(), payment.getCallbackURL(),
+			payment.getCancelURL(), commerceCurrency.getCode(),
+			payment.getErrorMessages(), payment.getLanguageId(),
+			payment.getComment(), payment.getPayload(),
 			payment.getPaymentIntegrationKey(),
 			_getPaymentIntegrationType(payment.getPaymentIntegrationKey()),
 			GetterUtil.getInteger(
@@ -476,6 +484,29 @@ public class PaymentResourceImpl
 		).build();
 	}
 
+	private long _getCommerceChannelId(
+			long defaultCommerceChannelId, Payment payment)
+		throws Exception {
+
+		String channelExternalReferenceCode =
+			payment.getChannelExternalReferenceCode();
+
+		if (Validator.isNull(channelExternalReferenceCode)) {
+			return GetterUtil.getLong(
+				payment.getChannelId(), defaultCommerceChannelId);
+		}
+
+		CommerceChannel commerceChannel =
+			_commerceChannelService.fetchCommerceChannelByExternalReferenceCode(
+				channelExternalReferenceCode, contextCompany.getCompanyId());
+
+		if (commerceChannel == null) {
+			throw new NoSuchChannelException();
+		}
+
+		return commerceChannel.getCommerceChannelId();
+	}
+
 	private int _getPaymentIntegrationType(String paymentIntegrationKey) {
 		if (Validator.isNull(paymentIntegrationKey)) {
 			return CommercePaymentIntegrationConstants.
@@ -500,6 +531,49 @@ public class PaymentResourceImpl
 
 		return CommercePaymentIntegrationConstants.
 			TYPE_INTERNAL_ONLINE_STANDARD;
+	}
+
+	private long _getRelatedItemId(Payment payment) throws Exception {
+		String relatedItemExternalReferenceCode =
+			payment.getRelatedItemExternalReferenceCode();
+
+		if (Validator.isNull(relatedItemExternalReferenceCode)) {
+			return GetterUtil.getLong(payment.getRelatedItemId());
+		}
+
+		if (Objects.equals(
+				payment.getRelatedItemName(), CommerceOrder.class.getName())) {
+
+			CommerceOrder commerceOrder =
+				_commerceOrderService.fetchCommerceOrderByExternalReferenceCode(
+					relatedItemExternalReferenceCode,
+					contextCompany.getCompanyId());
+
+			if (commerceOrder == null) {
+				throw new NoSuchOrderException();
+			}
+
+			return commerceOrder.getCommerceOrderId();
+		}
+
+		if (Objects.equals(
+				payment.getRelatedItemName(),
+				CommercePaymentEntry.class.getName())) {
+
+			CommercePaymentEntry commercePaymentEntry =
+				_commercePaymentEntryService.
+					fetchCommercePaymentEntryByExternalReferenceCode(
+						relatedItemExternalReferenceCode,
+						contextCompany.getCompanyId());
+
+			if (commercePaymentEntry == null) {
+				throw new NoSuchPaymentEntryException();
+			}
+
+			return commercePaymentEntry.getCommercePaymentEntryId();
+		}
+
+		throw new CommercePaymentEntryClassNameIdException();
 	}
 
 	private Payment _toPayment(
@@ -548,9 +622,8 @@ public class PaymentResourceImpl
 				payment.getExternalReferenceCode(),
 				commercePaymentEntry.getExternalReferenceCode()),
 			commercePaymentEntry.getCommercePaymentEntryId(),
-			GetterUtil.getLong(
-				payment.getChannelId(),
-				commercePaymentEntry.getCommerceChannelId()),
+			_getCommerceChannelId(
+				commercePaymentEntry.getCommerceChannelId(), payment),
 			(BigDecimal)GetterUtil.getNumber(
 				payment.getAmount(), commercePaymentEntry.getAmount()),
 			GetterUtil.getString(
@@ -596,7 +669,13 @@ public class PaymentResourceImpl
 	private ClassNameLocalService _classNameLocalService;
 
 	@Reference
+	private CommerceChannelService _commerceChannelService;
+
+	@Reference
 	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
+
+	@Reference
+	private CommerceOrderService _commerceOrderService;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.commerce.payment.model.CommercePaymentEntry)"

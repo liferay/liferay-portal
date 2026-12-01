@@ -9,14 +9,17 @@ import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.constants.CommerceShipmentConstants;
 import com.liferay.commerce.exception.NoSuchOrderException;
 import com.liferay.commerce.exception.NoSuchShipmentException;
+import com.liferay.commerce.exception.NoSuchShippingMethodException;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseService;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceShipment;
+import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.service.CommerceAddressService;
 import com.liferay.commerce.service.CommerceOrderItemService;
 import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.commerce.service.CommerceShipmentItemService;
 import com.liferay.commerce.service.CommerceShipmentService;
+import com.liferay.commerce.service.CommerceShippingMethodService;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
 import com.liferay.headless.commerce.admin.shipment.dto.v1_0.Shipment;
 import com.liferay.headless.commerce.admin.shipment.dto.v1_0.ShipmentItem;
@@ -340,7 +343,9 @@ public class ShipmentResourceImpl
 				shipment.getExternalReferenceCode(), commerceOrder.getGroupId(),
 				commerceOrder.getCommerceAccountId(),
 				commerceOrder.getShippingAddressId(),
-				commerceOrder.getCommerceShippingMethodId(),
+				_getCommerceShippingMethodId(
+					commerceOrder.getCommerceShippingMethodId(),
+					commerceOrder.getGroupId(), shipment),
 				commerceOrder.getShippingOptionName(),
 				_serviceContextHelper.getServiceContext(contextUser));
 
@@ -368,7 +373,9 @@ public class ShipmentResourceImpl
 				externalReferenceCode, commerceOrder.getGroupId(),
 				commerceOrder.getCommerceAccountId(),
 				commerceOrder.getShippingAddressId(),
-				commerceOrder.getCommerceShippingMethodId(),
+				_getCommerceShippingMethodId(
+					commerceOrder.getCommerceShippingMethodId(),
+					commerceOrder.getGroupId(), shipment),
 				commerceOrder.getShippingOptionName(),
 				_serviceContextHelper.getServiceContext(contextUser));
 		}
@@ -441,6 +448,35 @@ public class ShipmentResourceImpl
 		}
 
 		return commerceOrder;
+	}
+
+	private long _getCommerceShippingMethodId(
+			long defaultCommerceShippingMethodId, long groupId,
+			Shipment shipment)
+		throws Exception {
+
+		String shippingMethodExternalReferenceCode =
+			shipment.getShippingMethodExternalReferenceCode();
+
+		if (Validator.isNull(shippingMethodExternalReferenceCode)) {
+			return GetterUtil.get(
+				shipment.getShippingMethodId(),
+				defaultCommerceShippingMethodId);
+		}
+
+		CommerceShippingMethod commerceShippingMethod =
+			_commerceShippingMethodService.
+				fetchCommerceShippingMethodByExternalReferenceCode(
+					shippingMethodExternalReferenceCode,
+					contextCompany.getCompanyId());
+
+		if ((commerceShippingMethod == null) ||
+			(commerceShippingMethod.getGroupId() != groupId)) {
+
+			throw new NoSuchShippingMethodException();
+		}
+
+		return commerceShippingMethod.getCommerceShippingMethodId();
 	}
 
 	private Shipment _toShipment(CommerceShipment commerceShipment)
@@ -520,9 +556,9 @@ public class ShipmentResourceImpl
 
 		_commerceShipmentService.updateCommerceShipment(
 			commerceShipment.getCommerceShipmentId(),
-			GetterUtil.get(
-				shipment.getShippingMethodId(),
-				commerceShipment.getCommerceShippingMethodId()),
+			_getCommerceShippingMethodId(
+				commerceShipment.getCommerceShippingMethodId(),
+				commerceShipment.getGroupId(), shipment),
 			GetterUtil.get(
 				shipment.getCarrier(), commerceShipment.getCarrier()),
 			expectedMonth, expectedDay, expectedYear, expectedHour,
@@ -592,6 +628,9 @@ public class ShipmentResourceImpl
 
 	@Reference
 	private CommerceShipmentService _commerceShipmentService;
+
+	@Reference
+	private CommerceShippingMethodService _commerceShippingMethodService;
 
 	@Reference
 	private CountryService _countryService;

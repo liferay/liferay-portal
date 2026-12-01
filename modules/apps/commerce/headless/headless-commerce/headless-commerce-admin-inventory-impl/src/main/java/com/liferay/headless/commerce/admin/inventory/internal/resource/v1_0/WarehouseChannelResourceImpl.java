@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
@@ -165,7 +166,7 @@ public class WarehouseChannelResourceImpl
 				warehouseChannel.getChannelExternalReferenceCode())) {
 
 			commerceChannel = _commerceChannelService.fetchCommerceChannel(
-				warehouseChannel.getChannelId());
+				GetterUtil.getLong(warehouseChannel.getChannelId()));
 
 			if (commerceChannel == null) {
 				throw new NoSuchChannelException(
