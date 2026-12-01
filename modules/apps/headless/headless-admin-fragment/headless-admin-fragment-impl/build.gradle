@@ -12,6 +12,7 @@ dependencies {
 	compileOnly project(":apps:depot:depot-api")
 	compileOnly project(":apps:export-import:export-import-api")
 	compileOnly project(":apps:fragment:fragment-api")
+	compileOnly project(":apps:friendly-url:friendly-url-api")
 	compileOnly project(":apps:headless:headless-admin-fragment:headless-admin-fragment-api")
 	compileOnly project(":apps:headless:headless-admin-site:headless-admin-site-api")
 	compileOnly project(":apps:headless:headless-admin-user:headless-admin-user-api")
