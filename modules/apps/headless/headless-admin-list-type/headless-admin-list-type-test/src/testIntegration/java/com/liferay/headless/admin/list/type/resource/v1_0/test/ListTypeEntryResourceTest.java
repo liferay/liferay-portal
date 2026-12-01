@@ -27,7 +27,9 @@ import com.liferay.portal.odata.entity.EntityField;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
+import com.liferay.portal.vulcan.util.TransformUtil;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -150,6 +152,8 @@ public class ListTypeEntryResourceTest
 
 		listTypeEntryResource.deleteListTypeEntry(customListTypeEntry.getId());
 		listTypeEntryResource.deleteListTypeEntry(systemListTypeEntry.getId());
+
+		_testGetListTypeDefinitionListTypeEntriesPagePriority();
 	}
 
 	@Override
@@ -432,6 +436,19 @@ public class ListTypeEntryResourceTest
 		return null;
 	}
 
+	private List<Long> _getListTypeEntryIds(
+			ListTypeDefinition listTypeDefinition, String sortString)
+		throws Exception {
+
+		Page<ListTypeEntry> listTypeEntriesPage =
+			listTypeEntryResource.getListTypeDefinitionListTypeEntriesPage(
+				listTypeDefinition.getListTypeDefinitionId(), null, null, null,
+				Pagination.of(1, 10), sortString);
+
+		return TransformUtil.transform(
+			listTypeEntriesPage.getItems(), ListTypeEntry::getId);
+	}
+
 	private ListTypeEntry _randomListTypeEntry(boolean system)
 		throws Exception {
 
@@ -442,6 +459,49 @@ public class ListTypeEntryResourceTest
 		listTypeEntry.setSystem(system);
 
 		return listTypeEntry;
+	}
+
+	private void _testGetListTypeDefinitionListTypeEntriesPagePriority()
+		throws Exception {
+
+		ListTypeDefinition listTypeDefinition =
+			ListTypeDefinitionLocalServiceUtil.addListTypeDefinition(
+				null, TestPropsValues.getUserId(),
+				Collections.singletonMap(
+					LocaleUtil.getDefault(), RandomTestUtil.randomString()),
+				false, Collections.emptyList(), new ServiceContext());
+
+		ListTypeEntry listTypeEntry1 = _addListTypeEntry(
+			listTypeDefinition, 3000);
+		ListTypeEntry listTypeEntry2 = _addListTypeEntry(
+			listTypeDefinition, 2000);
+		ListTypeEntry listTypeEntry3 = _addListTypeEntry(
+			listTypeDefinition, 2000);
+
+		Assert.assertEquals(
+			Arrays.asList(
+				listTypeEntry2.getId(), listTypeEntry3.getId(),
+				listTypeEntry1.getId()),
+			_getListTypeEntryIds(listTypeDefinition, null));
+
+		List<Long> listTypeEntryIds = _getListTypeEntryIds(
+			listTypeDefinition, "priority:desc");
+
+		Assert.assertEquals(listTypeEntry1.getId(), listTypeEntryIds.get(0));
+
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					false, "LPD-106273")) {
+
+			Assert.assertEquals(
+				Arrays.asList(
+					listTypeEntry1.getId(), listTypeEntry2.getId(),
+					listTypeEntry3.getId()),
+				_getListTypeEntryIds(listTypeDefinition, null));
+		}
+
+		ListTypeDefinitionLocalServiceUtil.deleteListTypeDefinition(
+			listTypeDefinition);
 	}
 
 	private void _testGetListTypeEntryPriority() throws Exception {
