@@ -269,7 +269,9 @@ test('Sorting options can be reordered and changes are persisted @LPD-9468', asy
 			name: 'Field Name',
 		});
 
-		await dateCreatedRow.dragTo(fieldNameRow);
+		await dateCreatedRow.dragTo(fieldNameRow, {
+			targetPosition: {x: 10, y: 5},
+		});
 	});
 
 	await test.step('Check that "Date Created" is above "Field Name"', async () => {

@@ -427,7 +427,9 @@ test('Date filters can be reordered', async ({
 			.locator('.orderable-table-row')
 			.nth(0);
 
-		await secondRow.dragTo(firstRow);
+		await secondRow.dragTo(firstRow, {
+			targetPosition: {x: 10, y: 5},
+		});
 	});
 
 	await test.step('Check that the filters order has changed', async () => {
