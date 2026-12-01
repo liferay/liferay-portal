@@ -12,12 +12,19 @@ import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.journal.test.util.JournalTestUtil;
+import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.portlet.LiferayWindowState;
+import com.liferay.portal.kernel.portlet.PortletURLFactory;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
+import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.rule.Sync;
@@ -25,12 +32,22 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.util.Base64;
+import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.osgi.web.portlet.container.test.util.PortletContainerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
+import com.liferay.segments.test.util.SegmentsTestUtil;
+import com.liferay.translation.constants.TranslationPortletKeys;
+
+import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -113,6 +130,83 @@ public class ExportTranslationMVCRenderCommandTest {
 
 			Assert.assertTrue(journalArticles.contains(journalArticle));
 		}
+	}
+
+	@Test
+	@TestInfo("LPD-118298")
+	public void testRenderExperienceAndSegmentNames() throws Exception {
+		String segmentsEntryName =
+			"<b>" + RandomTestUtil.randomString() + "</b>";
+
+		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
+			_group.getGroupId(), RandomTestUtil.randomString(),
+			segmentsEntryName, RandomTestUtil.randomString());
+
+		Layout contentLayout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		String segmentsExperienceName =
+			"<i>" + RandomTestUtil.randomString() + "</i>";
+
+		_segmentsExperienceLocalService.addSegmentsExperience(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			segmentsEntry.getExternalReferenceCode(), null,
+			contentLayout.getPlid(),
+			Collections.singletonMap(
+				LocaleUtil.getDefault(), segmentsExperienceName),
+			true, new UnicodeProperties(true),
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		Layout portletLayout = LayoutTestUtil.addTypePortletLayout(_group);
+
+		LayoutTestUtil.addPortletToLayout(
+			TestPropsValues.getUserId(), portletLayout,
+			TranslationPortletKeys.TRANSLATION, "column-1", null);
+
+		PortletContainerTestUtil.Response response =
+			PortletContainerTestUtil.request(
+				PortletURLBuilder.create(
+					_portletURLFactory.create(
+						PortletContainerTestUtil.getHttpServletRequest(
+							_group, portletLayout),
+						TranslationPortletKeys.TRANSLATION,
+						portletLayout.getPlid(), PortletRequest.RENDER_PHASE)
+				).setMVCRenderCommandName(
+					"/translation/export_translation"
+				).setParameter(
+					"classNameId", _portal.getClassNameId(Layout.class)
+				).setParameter(
+					"classPK", contentLayout.getPlid()
+				).setParameter(
+					"groupId", _group.getGroupId()
+				).setWindowState(
+					LiferayWindowState.EXCLUSIVE
+				).buildString(),
+				HashMapBuilder.put(
+					"Authorization",
+					() -> {
+						User user = TestPropsValues.getUser();
+
+						String credentials =
+							user.getEmailAddress() + ":" +
+								TestPropsValues.USER_PASSWORD;
+
+						return Arrays.asList(
+							"Basic " + Base64.encode(credentials.getBytes()));
+					}
+				).build());
+
+		String body = response.getBody();
+
+		Assert.assertEquals(body, 200, response.getCode());
+
+		Assert.assertTrue(body.contains(HtmlUtil.escape(segmentsEntryName)));
+		Assert.assertFalse(body.contains(segmentsEntryName));
+
+		Assert.assertTrue(
+			body.contains(HtmlUtil.escape(segmentsExperienceName)));
+		Assert.assertTrue(
+			body.contains(HtmlUtil.escapeAttribute(segmentsExperienceName)));
+		Assert.assertFalse(body.contains(segmentsExperienceName));
 	}
 
 	private JournalArticle _addApprovedJournalArticle() throws Exception {
@@ -201,6 +295,9 @@ public class ExportTranslationMVCRenderCommandTest {
 
 	@Inject
 	private Portal _portal;
+
+	@Inject
+	private PortletURLFactory _portletURLFactory;
 
 	@Inject
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
