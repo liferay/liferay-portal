@@ -68,7 +68,9 @@ test(
 
 		const pageName: string = 'Page-' + getRandomString();
 
-		await productMenuPage.goToPages();
+		await pagesAdminPage.goto(
+			`/template-${layoutSetPrototype.layoutSetPrototypeId}`
+		);
 		await pagesAdminPage.clickNewButtonAndWaitForBlankTemplate();
 		await pagesAdminPage.addPage({
 			name: pageName,
@@ -92,7 +94,7 @@ test(
 
 		// Check the Edit button of the dropdown is not visible
 
-		await productMenuPage.goToPages();
+		await pagesAdminPage.goto(`/${siteName.toLowerCase()}`);
 
 		const dropdown = page
 			.locator('.miller-columns-item', {
@@ -188,7 +190,9 @@ test(
 		// Add new template page
 
 		const templatePageName = 'Test Page-' + getRandomString();
-		await productMenuPage.goToPages();
+		await pagesAdminPage.goto(
+			`/template-${layoutSetPrototype.layoutSetPrototypeId}`
+		);
 		await pagesAdminPage.newTemplatePageButton.click();
 		await pagesAdminPage.addPage({name: templatePageName});
 		await uiElementsPage.publishButton.click();
@@ -212,7 +216,7 @@ test(
 
 		// Add new page on created site
 
-		await productMenuPage.goToPages();
+		await pagesAdminPage.goto(`/${siteName.toLowerCase()}`);
 
 		const templatePage = page.getByLabel(templatePageName, {exact: true});
 
@@ -233,7 +237,7 @@ test(
 
 		// Check that for the page created on template child pages cannot be added
 
-		await productMenuPage.goToPages();
+		await pagesAdminPage.goto(`/${siteName.toLowerCase()}`);
 
 		const pageCreatedOnTemplate =
 			pagesAdminPage.getPageMenuItem(templatePageName);
@@ -286,7 +290,7 @@ test(
 			parent: pageName,
 		});
 
-		await productMenuPage.goToPages();
+		await pagesAdminPage.goto(`/${siteName.toLowerCase()}`);
 
 		await expect(async () => {
 			await pagesAdminPage.showChildPages(pageName);

@@ -39,7 +39,9 @@ export default async function createSiteTemplateWithContentPageAndAssetPublisher
 		templateName,
 	});
 
-	await productMenuPage.goToPages();
+	await pagesAdminPage.goto(
+		`/template-${layoutSetPrototype.layoutSetPrototypeId}`
+	);
 
 	await pagesAdminPage.clickNewButtonAndWaitForBlankTemplate();
 
