@@ -42,14 +42,6 @@ public class BulkDocumentItemResponse {
 		return _version;
 	}
 
-	public boolean isAborted() {
-		return _aborted;
-	}
-
-	public void setAborted(boolean aborted) {
-		_aborted = aborted;
-	}
-
 	public void setCause(Exception exception) {
 		_cause = exception;
 	}
@@ -82,7 +74,6 @@ public class BulkDocumentItemResponse {
 		_version = version;
 	}
 
-	private boolean _aborted;
 	private Exception _cause;
 	private String _failureMessage;
 	private String _id;
