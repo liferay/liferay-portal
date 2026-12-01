@@ -61,6 +61,8 @@ For `select_paths.sh`, cover a branch, a portal, and a workspace validation; a `
 
 For `run_static_validations.sh`, run it on a branch that fires every static validation it runs and on one that plants a finding for one of them, and confirm that it prints a line for every fired validation marked static in `SKILL.md`: `PASS` for each clean one, `CHECK` for the planted one, and `CHECK` for one whose **Command** it cannot run, and that it stops on a merge base that does not resolve and when `set_up_validations.sh` has written no ledger. It reads the ledger rather than selecting again, so run `set_up_validations.sh` first. When a change touches a static validation's **Command**, run it on the same branches, since a block that stops setting `${FINDINGS}` drops out of the script and goes back to the subagent.
 
+For `record_run.sh`, run it with `CLAUDE_CODE_SESSION_ID` set to a finished session, and confirm that the token counts it writes to `build/pr-check/run.json` match a sum of the same transcripts made another way. Run it again with no session, and confirm that it writes `null` rather than a count.
+
 Break each rule in a copy of the script and confirm that a case fails, so that a case that can never fail does not read as coverage.
 
 ## Commands

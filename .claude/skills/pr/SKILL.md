@@ -120,6 +120,8 @@ The **PR Check** section is the Results Summary block emitted by the `pr-check` 
 
 When `build/test-plan/result.json` exists and its `head` is the tested SHA, add a `Test plan: <count> run, <passed> passed.` line between the Results Summary block and the marker. Leave it out otherwise. Put a blank line before and after it. `<count>` is the number of entries in `tests`. `<passed>` is the number of those entries whose `result` is `passed`.
 
+When `build/pr-check/run.json` exists and its `sha` is the tested SHA, add its `minutes`, `model`, `skill`, and `tokens` fields to the marker, keeping the keys alphabetical, such as `<!-- pr-check {"minutes": 14, "model": "claude-opus-5-5", "result": "success", "sha": "<tested-SHA>", "skill": "<skill-hash>", "tokens": {"main": 895378, "reviewer": 707952, "subagents": 380217}} -->`. Leave them out otherwise. The webhook reads only `result` and `sha`, and the other fields record what the run cost.
+
 When pr-check was skipped via `--skip-pr-check`, still write the section, but as a skip rather than a run. Under the same `## PR Check` heading, the body is a single `**pr-check: SKIPPED** — <reason>` line with no table, and the marker payload adds a `reason` field alongside `result` (set to `skipped`) and the PR head SHA. The JSON object keys are alphabetical (`reason`, `result`, `sha`).
 
 ```markdown

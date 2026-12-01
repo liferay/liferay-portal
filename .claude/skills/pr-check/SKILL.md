@@ -19,11 +19,11 @@ Run premerge checks against the current branch. The skill iterates through the v
 
 1. Each validation that fired runs in a `pr-check-validation` subagent, apart from the static validations [run_static_validations.sh](run_static_validations.sh) decides alone. See **Pass 2: Execute**.
 
-1. The Results Summary records what was tested. See **Results Summary**.
+1. The Results Summary records what was tested, and [record_run.sh](record_run.sh) records what the run cost. See **Results Summary**.
 
 The subagent's rules, such as what each result means and when to commit, live in its definition, [pr-check-validation.md](../../agents/pr-check-validation.md). [testing.md](references/testing.md) describes how selection works and how to test a change to this skill.
 
-Every script exits 0 to continue and 1 to stop. When one exits 1, stop the run, dispatch no validation, publish no Results Summary, and give the developer the message it printed, which says what to do next.
+Every script but `record_run.sh` exits 0 to continue and 1 to stop. When one exits 1, stop the run, dispatch no validation, publish no Results Summary, and give the developer the message it printed, which says what to do next.
 
 ## Repository Settings
 
@@ -219,7 +219,9 @@ Resolve `<TICKET>` from the branch name the way [commit.md](../../rules/commit.m
 
 After the two passes complete, emit a Results Summary block. It is the canonical record of what was tested, embedded verbatim by the `pr` skill into the PR description and reused by the `pr-check-publish` skill when recording a run on an existing PR.
 
-Capture the tested commit with `git rev-parse HEAD` **after** Pass 2 completes, and print `build/test-plan/result.json` in the same Bash call for the test plan question below, so the SHA reflects the tree that was actually exercised — including any autocommits the validations made, such as the `<TICKET> SF` source-format commit. This is the commit the `pr` skill pushes as the PR head and the commit the webhook binds the `pr-check` status to, so a reviewer can tell whether the current head is the one that was tested.
+Capture the tested commit with `git rev-parse HEAD` **after** Pass 2 completes, and in the same Bash call print `build/test-plan/result.json` for the test plan question below and run [record_run.sh](record_run.sh) beside this document, so the SHA reflects the tree that was actually exercised — including any autocommits the validations made, such as the `<TICKET> SF` source-format commit. This is the commit the `pr` skill pushes as the PR head and the commit the webhook binds the `pr-check` status to, so a reviewer can tell whether the current head is the one that was tested.
+
+`record_run.sh` writes `build/pr-check/run.json` with the tested SHA, the minutes the run took, the model, a hash of this skill, and the tokens the runner, the subagents, and PR Reviewer used. The `pr` and `pr-check-publish` skills add those fields to the hidden marker, so leave them out of the Results Summary.
 
 The block is the overall state and tested SHA, followed by a table with one row per **matched** validation — the validations that actually ran, in the execution order above, apart from those that returned `NOT APPLICABLE`. A workspace validation has one row for each workspace it ran for, named with the workspace in parentheses, such as `Workspace Compile (liferay-aihub-workspace)`. Validations that did not fire are omitted rather than listed as skipped, so the table reflects only what the diff exercised. When no validation fired, omit the table as well and say so in one line, since a header with no rows reads as a table that failed to render.
 
@@ -254,4 +256,4 @@ Ask the developer whether to run the `test-plan` skill before emitting the Resul
 - **Java Unit Tests** names a changed class that has no unit test.
 - The diff changes a `*.batch-engine-data.json` file, a `resource-actions/*.xml` file, or a file under `src/main/resources/site-initializer`.
 
-Do not ask when `build/test-plan/result.json` exists and its `head` is the tested SHA, since the `pr` and `pr-check-publish` skills already record that run. When the developer accepts, run the `test-plan` skill, then emit the block. When the developer declines, end the block with a `Test plan: needed, not run.` line below the notes, so that the pull request records it.
+Do not ask when `build/test-plan/result.json` exists and its `head` is the tested SHA, since the `pr` and `pr-check-publish` skills already record that run. When the developer accepts, run the `test-plan` skill, then emit the block. When the developer declines, add a `Test plan: needed, not run.` line below the notes, so that the pull request records it.

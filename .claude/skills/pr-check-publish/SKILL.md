@@ -54,6 +54,8 @@ Post a fresh comment on each run rather than editing a prior one, so the PR keep
 
 When `build/test-plan/result.json` exists and its `head` is the tested SHA, add a `Test plan: <count> run, <passed> passed.` line between the Results Summary block and the marker. Leave it out otherwise. Put a blank line before and after it. `<count>` is the number of entries in `tests`. `<passed>` is the number of those entries whose `result` is `passed`.
 
+When `build/pr-check/run.json` exists and its `sha` is the tested SHA, add its `minutes`, `model`, `skill`, and `tokens` fields to the marker, keeping the keys alphabetical, such as `<!-- pr-check {"minutes": 14, "model": "claude-opus-5-5", "result": "success", "sha": "<tested-SHA>", "skill": "<skill-hash>", "tokens": {"main": 895378, "reviewer": 707952, "subagents": 380217}} -->`. Leave them out otherwise. The webhook reads only `result` and `sha`, and the other fields record what the run cost.
+
 Post the body with `--body-file`, or with `--body` from a quoted-heredoc variable; either keeps the marker's literal `!` off the command line, where it could otherwise trigger history expansion and corrupt the marker. Use `mktemp` for the file so it stays out of the working tree, and remove it afterward.
 
 ```bash
