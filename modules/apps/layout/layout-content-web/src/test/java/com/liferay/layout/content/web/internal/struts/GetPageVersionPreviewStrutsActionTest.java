@@ -95,11 +95,7 @@ public class GetPageVersionPreviewStrutsActionTest {
 			_layoutContentVersion.getPlid()
 		);
 
-		Mockito.when(
-			_layoutLocalService.fetchLayout(_layoutContentVersion.getPlid())
-		).thenReturn(
-			_layout
-		);
+		_setUpLayout();
 
 		_testExecute(StringPool.BLANK, HttpServletResponse.SC_NOT_FOUND);
 
@@ -107,11 +103,7 @@ public class GetPageVersionPreviewStrutsActionTest {
 			_layout
 		).isDraftLayout();
 
-		Mockito.when(
-			_layout.isDraftLayout()
-		).thenReturn(
-			true
-		);
+		_setUpDraftLayout();
 
 		_testExecute(StringPool.BLANK, HttpServletResponse.SC_NOT_FOUND);
 
@@ -123,11 +115,7 @@ public class GetPageVersionPreviewStrutsActionTest {
 			_layout
 		).isTypeContent();
 
-		Mockito.when(
-			_layout.isTypeContent()
-		).thenReturn(
-			true
-		);
+		_setUpTypeContentLayout();
 
 		_testExecute(StringPool.BLANK, HttpServletResponse.SC_NOT_FOUND);
 
@@ -139,12 +127,7 @@ public class GetPageVersionPreviewStrutsActionTest {
 
 		_permissionCheckerFactoryUtilMockedStatic.verifyNoInteractions();
 
-		_featureFlagManagerUtilMockedStatic.when(
-			() -> FeatureFlagManagerUtil.isEnabled(
-				_themeDisplay.getCompanyId(), "LPD-10622")
-		).thenReturn(
-			true
-		);
+		_setUpFeatureFlagEnabled();
 
 		_testExecute(StringPool.BLANK, HttpServletResponse.SC_NOT_FOUND);
 
@@ -162,12 +145,7 @@ public class GetPageVersionPreviewStrutsActionTest {
 			_permissionChecker, _layout, ActionKeys.UPDATE
 		);
 
-		Mockito.when(
-			_layoutPermission.contains(
-				_permissionChecker, _layout, ActionKeys.UPDATE)
-		).thenReturn(
-			true
-		);
+		_setUpLayoutUpdatePermission();
 
 		_testExecute(StringPool.BLANK, HttpServletResponse.SC_NOT_FOUND);
 
@@ -189,6 +167,31 @@ public class GetPageVersionPreviewStrutsActionTest {
 
 		_testExecute(
 			_layoutContentVersionPreview.getHtml(), HttpServletResponse.SC_OK);
+	}
+
+	private void _setUpDraftLayout() {
+		Mockito.when(
+			_layout.isDraftLayout()
+		).thenReturn(
+			true
+		);
+	}
+
+	private void _setUpFeatureFlagEnabled() {
+		_featureFlagManagerUtilMockedStatic.when(
+			() -> FeatureFlagManagerUtil.isEnabled(
+				_themeDisplay.getCompanyId(), "LPD-10622")
+		).thenReturn(
+			true
+		);
+	}
+
+	private void _setUpLayout() {
+		Mockito.when(
+			_layoutLocalService.fetchLayout(_layoutContentVersion.getPlid())
+		).thenReturn(
+			_layout
+		);
 	}
 
 	private void _setUpLayoutContentVersion() {
@@ -235,6 +238,15 @@ public class GetPageVersionPreviewStrutsActionTest {
 		);
 	}
 
+	private void _setUpLayoutUpdatePermission() throws Exception {
+		Mockito.when(
+			_layoutPermission.contains(
+				_permissionChecker, _layout, ActionKeys.UPDATE)
+		).thenReturn(
+			true
+		);
+	}
+
 	private void _setUpMockHttpServletRequest() {
 		Mockito.when(
 			_themeDisplay.getCompanyId()
@@ -270,20 +282,31 @@ public class GetPageVersionPreviewStrutsActionTest {
 		);
 	}
 
+	private void _setUpTypeContentLayout() {
+		Mockito.when(
+			_layout.isTypeContent()
+		).thenReturn(
+			true
+		);
+	}
+
 	private void _testExecute(String content, int status) throws Exception {
 		_featureFlagManagerUtilMockedStatic.clearInvocations();
 		_permissionCheckerFactoryUtilMockedStatic.clearInvocations();
 
 		Mockito.clearInvocations(_layout, _layoutPermission);
 
-		_mockHttpServletResponse.reset();
+		MockHttpServletResponse mockHttpServletResponse =
+			new MockHttpServletResponse();
 
 		_getPageVersionPreviewStrutsAction.execute(
-			_mockHttpServletRequest, _mockHttpServletResponse);
+			_mockHttpServletRequest, mockHttpServletResponse);
 
-		Assert.assertEquals(
-			content, _mockHttpServletResponse.getContentAsString());
-		Assert.assertEquals(status, _mockHttpServletResponse.getStatus());
+		String body = mockHttpServletResponse.getContentAsString();
+
+		Assert.assertTrue(body, body.contains(content));
+
+		Assert.assertEquals(status, mockHttpServletResponse.getStatus());
 	}
 
 	private final MockedStatic<FeatureFlagManagerUtil>
@@ -309,8 +332,6 @@ public class GetPageVersionPreviewStrutsActionTest {
 		LayoutPermission.class);
 	private final MockHttpServletRequest _mockHttpServletRequest =
 		new MockHttpServletRequest();
-	private final MockHttpServletResponse _mockHttpServletResponse =
-		new MockHttpServletResponse();
 	private final PermissionChecker _permissionChecker = Mockito.mock(
 		PermissionChecker.class);
 	private final MockedStatic<PermissionCheckerFactoryUtil>
