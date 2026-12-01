@@ -58,7 +58,7 @@ tests:
                     value: role:liferay-guest
             -   matchRegex:
                     path: data["policy.csv"]
-                    pattern: g, customer-idp:liferay-argocd-role-admin, role:liferay-admin
+                    pattern: g,customer-idp:liferay-argocd-role-admin,role:liferay-admin
         it: Installs the Liferay RBAC policy when SSO is enabled
         set:
             argocd.sso.enabled: true
