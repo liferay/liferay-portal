@@ -91,7 +91,7 @@ run "should_assemble_the_deployment_context" {
 	}
 	assert {
 		condition=local.deployment_context.efsFileSystemId == "fs-0123456789abcdef0"
-		error_message="The deployment context must carry the marketplace file system, which backs the efs-sc storage class"
+		error_message="The deployment context must carry the marketplace file system, which backs the \"efs-sc\" storage class"
 	}
 	assert {
 		condition=local.deployment_context.oidcIssuerUrl == "https://oidc.eks.us-east-1.amazonaws.com/id/EXAMPLE"
