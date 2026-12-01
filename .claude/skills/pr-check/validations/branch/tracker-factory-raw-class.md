@@ -1,6 +1,6 @@
 # Tracker Factory Raw Class
 
-Flags a double cast that the branch adds around a call to a tracker factory method: `ServiceTrackerFactory.create` and `open`, `ServiceTrackerListFactory.open`, and the `open*` methods of `ServiceTrackerMapFactory`, such as `openSingleValueMap` and `openMultiValueMap`. These methods take the class of the service as `Class<? super S>`. A raw class literal is a supertype of every parameterization of its type, so a generic service is tracked by passing its raw class literal, such as `AMRequestHandler.class`, rather than `(Class<AMRequestHandler<?>>)(Class<?>)AMRequestHandler.class`. For the same reason the result needs no cast through its raw type when it is assigned to a variable of the parameterized type, because the declared type drives the inference of the service type.
+Flags a double cast that the branch adds around a call to a tracker factory method: `ServiceTrackerFactory.create` and `open`, `ServiceTrackerListFactory.open`, and the `open*` methods of `ServiceTrackerMapFactory`, such as `openSingleValueMap` and `openMultiValueMap`. These methods take the class of the service as `Class<? super S>`. A raw type is a supertype of each of its parameterizations, so a generic service is tracked by passing its raw class literal, such as `AMRequestHandler.class`, rather than `(Class<AMRequestHandler<?>>)(Class<?>)AMRequestHandler.class`. The result needs no cast through its raw type either when it is assigned to a variable of the parameterized type, because the declared type drives the inference of the service type.
 
 ## Source Formatter Candidate
 
@@ -18,8 +18,8 @@ This validation stands in for a Source Formatter check. Source Formatter catches
 
 This check is static and needs no build. It walks each changed Java file that the branch keeps and that names one of the three factories, and it reads every call to one of the methods above, skipping a name that is part of a longer name. It reports two shapes, each at the line where its cast starts, and only when the branch adds that line, so a branch that leaves an existing cast alone does not fail on it.
 
-- `class`: the second argument of the call, read at the top level of the call and skipping string and character literals, is a double cast of a class literal, `(Class<X<...>>)(Class<?>)X.class`, where both casts name the same type `X`, also when the cast wraps across lines.
-- `result`: the call follows `= (X<...>)(X)`, a cast of the result through its raw type `X` that is assigned with `=`.
+- `class`: the second argument of the call, counted at the top level of the call and skipping string and character literals, is a double cast of a class literal, `(Class<X<...>>)(Class<?>)X.class`, where the outer cast and the class literal name the same type `X`, even when the cast wraps across lines.
+- `result`: the call follows `= (X<...>)(X)`, a cast of the result through its raw type `X` in an assignment with `=`.
 
 A double cast passed to any other method or constructor, such as `BundleContext.registerService`, `BundleContext.getServiceReferences`, `ServiceTracker`, or `Snapshot`, is not read, because those still take `Class<S>`. A single raw cast of the result, such as `(ServiceTrackerMap)ServiceTrackerMapFactory.openSingleValueMap(...)`, is not read either.
 
@@ -95,10 +95,10 @@ SCAN='
 				}
 			}
 
+			argument = ""
 			argumentLine = line
 			count = 1
 			depth = 0
-			argument = ""
 			second = ""
 			secondLine = 0
 
@@ -126,10 +126,10 @@ SCAN='
 					continue
 				}
 
-				if ((c == "(") || (c == "{") || (c == "[")) {
+				if ((c == "(") || (c == "[") || (c == "{")) {
 					depth++
 				}
-				else if ((c == ")") || (c == "}") || (c == "]")) {
+				else if ((c == ")") || (c == "]") || (c == "}")) {
 					if (depth == 0) {
 						break
 					}
@@ -147,7 +147,7 @@ SCAN='
 					continue
 				}
 
-				if ((count == 2) && (secondLine == 0) && (c !~ /[[:space:]]/)) {
+				if ((c !~ /[[:space:]]/) && (count == 2) && (secondLine == 0)) {
 					secondLine = argumentLine
 				}
 
@@ -225,7 +225,7 @@ When `${FINDINGS}` is empty, the branch adds no double cast around a tracker fac
 Otherwise, judge each line:
 
 - A `class` line is always a finding.
-- A `result` line is a finding only when the variable that the result is assigned to is declared with the same parameterized type as the first cast, such as a field `ServiceTrackerMap<String, TextExtractor<?>> _serviceTrackerMap` assigned `(ServiceTrackerMap<String, TextExtractor<?>>)(ServiceTrackerMap)ServiceTrackerMapFactory.openSingleValueMap(...)`. Read the declaration in the file. When the declared type differs, the cast is not redundant and the line is not a finding.
+- A `result` line is a finding only when the variable that the result is assigned to is declared with the same parameterized type as the outer cast, such as a field `ServiceTrackerMap<String, TextExtractor<?>> _serviceTrackerMap` assigned `(ServiceTrackerMap<String, TextExtractor<?>>)(ServiceTrackerMap)ServiceTrackerMapFactory.openSingleValueMap(...)`. Read the declaration in the file. When the declared type differs, the cast is not redundant and the line is not a finding.
 
 When any line is a finding, the validation fails. Report the message below to the developer with one row for each finding, giving the path and the line as the finding prints them, and return it as the failure note.
 
