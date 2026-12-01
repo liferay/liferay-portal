@@ -1612,18 +1612,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro viewTableSizeInTheAllItems() {
-		var itemTable = ${itemTable};
-		var itemTableSize = ${itemTableSize};
-
-		AssertCssValue(
-			key_stepName = ${itemTable},
-			locator1 = "WorkflowMetricsPerformanceByStep#METRICS_PERFORMANCE_BY_STEP_PAGE_TABLE_STEP_NAME",
-			locator2 = "max-width",
-			value1 = ${itemTableSize});
-	}
-
-	@summary = "Default summary"
 	macro viewTaskFilterOnReassignTasks() {
 		var key_processStep = ${processStep};
 		var key_assigneeName = ${assigneeName};
@@ -1679,6 +1667,17 @@ definition {
 		SelectFrame(locator1 = "WorkflowAllItems#TRACK_APPROVAL_BODY");
 
 		AssertElementPresent(locator1 = "WorkflowAllItems#TRACK_APPROVAL_BODY");
+	}
+
+	@summary = "Default summary"
+	macro viewTruncatedTextInTheAllItems(itemTable = null) {
+		AssertCssValue(
+			key_stepName = ${itemTable},
+			locator1 = "WorkflowMetricsPerformanceByStep#METRICS_PERFORMANCE_BY_STEP_PAGE_TABLE_STEP_NAME",
+			locator2 = "text-overflow",
+			value1 = "ellipsis");
+
+		TestUtils.assertTruncatedText(element = "//td[contains(text(),'${itemTable}')]");
 	}
 
 	@summary = "Default summary"
