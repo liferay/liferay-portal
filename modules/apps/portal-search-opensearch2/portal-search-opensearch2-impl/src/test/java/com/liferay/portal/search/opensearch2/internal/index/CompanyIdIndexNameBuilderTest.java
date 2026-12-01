@@ -124,7 +124,7 @@ public class CompanyIdIndexNameBuilderTest extends BaseOpenSearchTestCase {
 
 	@Test(expected = OpenSearchException.class)
 	public void testIndexNamePrefixInvalidIndexName() throws Exception {
-		createIndices(0, StringPool.SLASH);
+		_createIndices(0, StringPool.SLASH);
 	}
 
 	@Test
@@ -146,7 +146,32 @@ public class CompanyIdIndexNameBuilderTest extends BaseOpenSearchTestCase {
 		_assertIndexNamePrefix("uppercase", "UPPERCASE");
 	}
 
-	protected void createIndices(long companyId, String indexNamePrefix)
+	private void _assertIndexNamePrefix(
+			String expectedIndexNamePrefix, String indexNamePrefix)
+		throws Exception {
+
+		long companyId = RandomTestUtil.randomLong();
+
+		_createIndices(companyId, indexNamePrefix);
+
+		String expectedIndexName = expectedIndexNamePrefix + companyId;
+
+		GetIndexResponse getIndexResponse = getIndex(expectedIndexName);
+
+		Assert.assertTrue(getIndexResponse.get(expectedIndexName) != null);
+
+		_deleteIndices(companyId, indexNamePrefix);
+	}
+
+	private IndexNameBuilder _createIndexNameBuilder(String indexNamePrefix) {
+		return new CompanyIdIndexNameBuilder() {
+			{
+				setIndexNamePrefix(indexNamePrefix);
+			}
+		};
+	}
+
+	private void _createIndices(long companyId, String indexNamePrefix)
 		throws Exception {
 
 		CompanyIdIndexNameBuilder companyIdIndexNameBuilder =
@@ -190,31 +215,6 @@ public class CompanyIdIndexNameBuilderTest extends BaseOpenSearchTestCase {
 			openSearchConnectionManager.getOpenSearchClient();
 
 		_indexFactory.initializeIndex(companyId, openSearchClient.indices());
-	}
-
-	private void _assertIndexNamePrefix(
-			String expectedIndexNamePrefix, String indexNamePrefix)
-		throws Exception {
-
-		long companyId = RandomTestUtil.randomLong();
-
-		createIndices(companyId, indexNamePrefix);
-
-		String expectedIndexName = expectedIndexNamePrefix + companyId;
-
-		GetIndexResponse getIndexResponse = getIndex(expectedIndexName);
-
-		Assert.assertTrue(getIndexResponse.get(expectedIndexName) != null);
-
-		_deleteIndices(companyId, indexNamePrefix);
-	}
-
-	private IndexNameBuilder _createIndexNameBuilder(String indexNamePrefix) {
-		return new CompanyIdIndexNameBuilder() {
-			{
-				setIndexNamePrefix(indexNamePrefix);
-			}
-		};
 	}
 
 	private OpenSearchConfigurationWrapper

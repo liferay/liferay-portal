@@ -131,7 +131,7 @@ public class CompanyIdIndexNameBuilderTest {
 
 	@Test(expected = ElasticsearchException.class)
 	public void testIndexNamePrefixInvalidIndexName() throws Exception {
-		createIndices(0, StringPool.SLASH);
+		_createIndices(0, StringPool.SLASH);
 	}
 
 	@Test
@@ -181,7 +181,23 @@ public class CompanyIdIndexNameBuilderTest {
 		return elasticsearchConnectionManager;
 	}
 
-	protected void createIndices(long companyId, String indexNamePrefix)
+	private void _assertIndexNamePrefix(
+			String expectedIndexNamePrefix, String indexNamePrefix)
+		throws Exception {
+
+		long companyId = RandomTestUtil.randomLong();
+
+		_createIndices(companyId, indexNamePrefix);
+
+		String expectedIndexName = expectedIndexNamePrefix + companyId;
+
+		GetIndexResponse getIndexResponse = _elasticsearchFixture.getIndex(
+			expectedIndexName);
+
+		Assert.assertTrue(getIndexResponse.get(expectedIndexName) != null);
+	}
+
+	private void _createIndices(long companyId, String indexNamePrefix)
 		throws Exception {
 
 		CompanyIdIndexNameBuilder companyIdIndexNameBuilder =
@@ -219,22 +235,6 @@ public class CompanyIdIndexNameBuilderTest {
 			_elasticsearchFixture.getElasticsearchClient();
 
 		_indexFactory.initializeIndex(companyId, elasticsearchClient.indices());
-	}
-
-	private void _assertIndexNamePrefix(
-			String expectedIndexNamePrefix, String indexNamePrefix)
-		throws Exception {
-
-		long companyId = RandomTestUtil.randomLong();
-
-		createIndices(companyId, indexNamePrefix);
-
-		String expectedIndexName = expectedIndexNamePrefix + companyId;
-
-		GetIndexResponse getIndexResponse = _elasticsearchFixture.getIndex(
-			expectedIndexName);
-
-		Assert.assertTrue(getIndexResponse.get(expectedIndexName) != null);
 	}
 
 	private SearchEngineInformation _createSearchEngineInformation() {
