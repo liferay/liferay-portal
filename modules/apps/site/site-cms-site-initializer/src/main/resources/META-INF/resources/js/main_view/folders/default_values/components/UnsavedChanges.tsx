@@ -44,19 +44,21 @@ export default function UnsavedChanges({
 				{Liferay.Language.get('unsaved-changes')}
 			</h2>
 
-			{unsavedChanges.length ? (
-				<ul className="c-pl-3 mb-0 text-2 text-dark">
-					{unsavedChanges.map(({field, navigation, type}) => (
-						<li key={`${navigation}#${field}#${type}`}>
-							{sub(getMessage(type), getFieldLabel(field))}
-						</li>
-					))}
-				</ul>
-			) : (
-				<p className="mb-0 text-2 text-dark">
-					{Liferay.Language.get('nothing-changed-yet')}
-				</p>
-			)}
+			<div aria-atomic="false" role="status">
+				{unsavedChanges.length ? (
+					<ul className="c-pl-3 mb-0 text-2 text-dark">
+						{unsavedChanges.map(({field, navigation, type}) => (
+							<li key={`${navigation}#${field}#${type}`}>
+								{sub(getMessage(type), getFieldLabel(field))}
+							</li>
+						))}
+					</ul>
+				) : (
+					<p className="mb-0 text-2 text-dark">
+						{Liferay.Language.get('nothing-changed-yet')}
+					</p>
+				)}
+			</div>
 		</section>
 	);
 }

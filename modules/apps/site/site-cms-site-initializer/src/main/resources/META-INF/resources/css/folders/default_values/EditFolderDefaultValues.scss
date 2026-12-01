@@ -2,7 +2,7 @@
 
 $toolbar-height: 3.5rem;
 
-@media (min-width: 768px) {
+@include media-breakpoint-up(md) {
 	.edit-folder-default-values-own-field {
 		margin-right: -2.5rem;
 	}
@@ -23,81 +23,8 @@ $toolbar-height: 3.5rem;
 		}
 
 		> .cms-sidebar-aside {
-			background-color: $white;
-			border-left: 1px solid $gray-300;
 			max-width: var(--sidebar-layout-width, 280px);
 			min-width: var(--sidebar-layout-width, 280px);
-			padding: 1.5rem;
-		}
-	}
-}
-
-.edit-folder-default-values-inherited {
-	border: 1px solid $gray-300;
-	border-radius: 8px;
-	overflow-x: auto;
-
-	.table {
-		font-size: 0.875rem;
-		margin: 0;
-
-		td {
-			border-top: 1px solid $gray-300;
-			color: $dark;
-			padding: 10px 16px;
-			vertical-align: middle;
-		}
-
-		th {
-			border-bottom: 1px solid $gray-300;
-			border-top: 0;
-			color: $secondary;
-			font-weight: 600;
-			padding: 12px 16px;
-			white-space: nowrap;
-		}
-
-		tbody tr:first-child > td {
-			border-top: 0;
-		}
-
-		tbody tr:nth-child(even) > td {
-			background-color: $gray-100;
-		}
-	}
-
-	.edit-folder-default-values-actions {
-		text-align: right;
-		white-space: nowrap;
-		width: 1%;
-	}
-
-	.edit-folder-default-values-field {
-		font-weight: 600;
-		white-space: nowrap;
-	}
-
-	.edit-folder-default-values-source {
-		white-space: nowrap;
-
-		a {
-			align-items: center;
-			color: $dark;
-			display: inline-flex;
-			gap: 6px;
-
-			.lexicon-icon {
-				color: $secondary;
-			}
-		}
-	}
-
-	.edit-folder-default-values-value {
-		max-width: 0;
-		width: 50%;
-
-		.text-truncate {
-			display: block;
 		}
 	}
 }

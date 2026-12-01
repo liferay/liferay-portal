@@ -77,7 +77,7 @@ export default function VerticalNavLayout({
 
 				{aside && (
 					<ClayLayout.Col
-						className="cms-sidebar-aside"
+						className="bg-white border-left cms-sidebar-aside p-4"
 						md="auto"
 						sm={12}
 					>

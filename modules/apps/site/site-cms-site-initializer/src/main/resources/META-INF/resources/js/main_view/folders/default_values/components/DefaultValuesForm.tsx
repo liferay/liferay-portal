@@ -6,6 +6,7 @@
 import ClayButton, {ClayButtonWithIcon} from '@clayui/button';
 import {LanguagePicker, Provider} from '@clayui/core';
 import ClayIcon from '@clayui/icon';
+import ClayTable from '@clayui/table';
 import {sub} from 'frontend-js-web';
 import React, {useMemo} from 'react';
 
@@ -174,83 +175,118 @@ export default function DefaultValuesForm({
 						)}
 					</p>
 
-					<div className="edit-folder-default-values-inherited">
-						<table className="table">
-							<thead>
-								<tr>
-									<th>{Liferay.Language.get('field')}</th>
+					<ClayTable
+						borderless
+						className="table-list text-3"
+						hover={false}
+						striped
+					>
+						<ClayTable.Head>
+							<ClayTable.Row>
+								<ClayTable.Cell
+									className="font-weight-semi-bold text-secondary"
+									headingCell
+									noWrap
+								>
+									{Liferay.Language.get('field')}
+								</ClayTable.Cell>
 
-									<th>{Liferay.Language.get('value')}</th>
+								<ClayTable.Cell
+									className="font-weight-semi-bold text-secondary"
+									headingCell
+								>
+									{Liferay.Language.get('value')}
+								</ClayTable.Cell>
 
-									<th>
-										{Liferay.Language.get('set-in-folder')}
-									</th>
+								<ClayTable.Cell
+									className="font-weight-semi-bold text-secondary"
+									headingCell
+									noWrap
+								>
+									{Liferay.Language.get('set-in-folder')}
+								</ClayTable.Cell>
 
-									<th className="edit-folder-default-values-actions">
-										<span className="sr-only">
-											{Liferay.Language.get('actions')}
-										</span>
-									</th>
-								</tr>
-							</thead>
+								<ClayTable.Cell
+									align="right"
+									headingCell
+									noWrap
+								>
+									<span className="sr-only">
+										{Liferay.Language.get('actions')}
+									</span>
+								</ClayTable.Cell>
+							</ClayTable.Row>
+						</ClayTable.Head>
 
-							<tbody>
-								{inheritedRows.map(({field, inheritedItem}) => (
-									<tr key={field.name}>
-										<td className="edit-folder-default-values-field">
-											{field.label}
-										</td>
+						<ClayTable.Body>
+							{inheritedRows.map(({field, inheritedItem}) => (
+								<ClayTable.Row key={field.name}>
+									<ClayTable.Cell
+										className="font-weight-semi-bold text-dark"
+										noWrap
+									>
+										{field.label}
+									</ClayTable.Cell>
 
-										<td className="edit-folder-default-values-value">
-											<span className="text-truncate">
-												{getValue({
-													defaultLanguageId,
-													languageId,
-													value: inheritedItem.value,
-												})}
-											</span>
-										</td>
+									<ClayTable.Cell
+										className="text-dark"
+										expanded
+										truncate
+									>
+										{getValue({
+											defaultLanguageId,
+											languageId,
+											value: inheritedItem.value,
+										})}
+									</ClayTable.Cell>
 
-										<td className="edit-folder-default-values-source">
-											{inheritedItem.source
-												.editFolderURL ? (
-												<a
-													href={
-														inheritedItem.source
-															.editFolderURL
-													}
-												>
-													<ClayIcon symbol="folder" />
-
-													{inheritedItem.source.name}
-												</a>
-											) : (
-												inheritedItem.source.name
-											)}
-										</td>
-
-										<td className="edit-folder-default-values-actions">
-											<ClayButton
-												displayType="secondary"
-												onClick={() =>
-													setValue(field, {
-														...getLocalizedValue(
-															inheritedItem.value
-														),
-													})
+									<ClayTable.Cell noWrap>
+										{inheritedItem.source.editFolderURL ? (
+											<a
+												className="text-dark"
+												href={
+													inheritedItem.source
+														.editFolderURL
 												}
-												size="sm"
 											>
-												{Liferay.Language.get(
-													'add-to-this-folder'
-												)}
-											</ClayButton>
-										</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
+												<span className="inline-item inline-item-before text-secondary">
+													<ClayIcon symbol="folder" />
+												</span>
+
+												{inheritedItem.source.name}
+											</a>
+										) : (
+											inheritedItem.source.name
+										)}
+									</ClayTable.Cell>
+
+									<ClayTable.Cell align="right" noWrap>
+										<ClayButton
+											aria-label={sub(
+												Liferay.Language.get(
+													'add-to-this-folder-x'
+												),
+												field.label
+											)}
+											displayType="secondary"
+											onClick={() =>
+												setValue(field, {
+													...getLocalizedValue(
+														inheritedItem.value
+													),
+												})
+											}
+											size="sm"
+										>
+											{Liferay.Language.get(
+												'add-to-this-folder'
+											)}
+										</ClayButton>
+									</ClayTable.Cell>
+								</ClayTable.Row>
+							))}
+						</ClayTable.Body>
+					</ClayTable>
 				</section>
 			)}
 
@@ -273,7 +309,13 @@ export default function DefaultValuesForm({
 				)}
 
 				{ownFields.map((field) => {
-					const value = getItem(field)?.value;
+					const localizedValue = getLocalizedValue(
+						getItem(field)?.value
+					);
+					const removeLabel = sub(
+						Liferay.Language.get('remove-x'),
+						field.label
+					);
 
 					return (
 						<div
@@ -287,29 +329,21 @@ export default function DefaultValuesForm({
 									name={`defaultValue_${field.name}`}
 									onChange={(event) =>
 										setValue(field, {
-											...getLocalizedValue(value),
+											...localizedValue,
 											[languageId]: event.target.value,
 										})
 									}
 									placeholder={
 										languageId === defaultLanguageId
 											? undefined
-											: getLocalizedValue(value)[
-													defaultLanguageId
-												]
+											: localizedValue[defaultLanguageId]
 									}
-									value={
-										getLocalizedValue(value)[languageId] ??
-										''
-									}
+									value={localizedValue[languageId] ?? ''}
 								/>
 							</div>
 
 							<ClayButtonWithIcon
-								aria-label={sub(
-									Liferay.Language.get('remove-x'),
-									field.label
-								)}
+								aria-label={removeLabel}
 								borderless
 								className="c-ml-2 c-mt-4"
 								disabled={!getItem(field)}
@@ -318,10 +352,7 @@ export default function DefaultValuesForm({
 								onClick={() => setValue(field, null)}
 								size="sm"
 								symbol="times"
-								title={sub(
-									Liferay.Language.get('remove-x'),
-									field.label
-								)}
+								title={removeLabel}
 							/>
 						</div>
 					);

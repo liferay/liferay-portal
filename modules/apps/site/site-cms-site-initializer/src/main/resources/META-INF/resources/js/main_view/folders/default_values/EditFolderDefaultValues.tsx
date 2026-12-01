@@ -46,18 +46,25 @@ const EditFolderDefaultValues: React.FC<EditFolderDefaultValuesProps> = ({
 }) => {
 	const [activeNavigation, setActiveNavigation] =
 		useState<EditFolderNavigation>(
-			navigation === 'default-values' ? 'default-values' : 'general'
+			navigation === 'default-values' && defaultValues
+				? 'default-values'
+				: 'general'
 		);
 	const [errors, setErrors] = useState<Errors>({});
-	const [initialValues, setInitialValues] = useState<EditFolderValues>({
-		defaultValues: defaultValues?.items ?? [],
-		description: '',
-		name: '',
-	});
 	const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-	const [values, setValues] = useState<EditFolderValues>(initialValues);
 
 	const {folderData, isLoading} = useFolderData(folderId);
+
+	const initialValues = useMemo<EditFolderValues>(
+		() => ({
+			defaultValues: defaultValues?.items ?? [],
+			description: folderData.description ?? '',
+			name: folderData.title ?? '',
+		}),
+		[defaultValues, folderData]
+	);
+
+	const [values, setValues] = useState<EditFolderValues>(initialValues);
 
 	const {defaultLanguageId, locales} = useMemo(
 		() => getLocales(folderData.space.settings),
@@ -72,15 +79,8 @@ const EditFolderDefaultValues: React.FC<EditFolderDefaultValuesProps> = ({
 	);
 
 	useEffect(() => {
-		const folderValues = {
-			defaultValues: defaultValues?.items ?? [],
-			description: folderData.description ?? '',
-			name: folderData.title ?? '',
-		};
-
-		setInitialValues(folderValues);
-		setValues(folderValues);
-	}, [defaultValues, folderData]);
+		setValues(initialValues);
+	}, [initialValues]);
 
 	const handleSubmit = async (event?: FormEvent) => {
 		event?.preventDefault();
@@ -267,7 +267,7 @@ const EditFolderDefaultValues: React.FC<EditFolderDefaultValuesProps> = ({
 						id: 'default-values',
 						label: Liferay.Language.get('default-values'),
 					},
-				]}
+				].filter(({id}) => defaultValues || id !== 'default-values')}
 				onActiveChange={(id) =>
 					setActiveNavigation(id as EditFolderNavigation)
 				}
