@@ -92,7 +92,7 @@ public class AcquisitionResourceTest extends BaseAcquisitionResourceTestCase {
 		return new String[] {"count", "name"};
 	}
 
-	private void _setCompositionBag(Acquisition acquisition, Long totalCount) {
+	private void _setCompositionBag(Acquisition acquisition, Long total) {
 		_contactsEngineGraphQLStub.setData(
 			HashMapBuilder.<String, Object>put(
 				"compositionBag",
@@ -105,7 +105,7 @@ public class AcquisitionResourceTest extends BaseAcquisitionResourceTestCase {
 							"name", acquisition.getName()
 						).build())
 				).put(
-					"totalCount", totalCount
+					"total", total
 				).build()
 			).build());
 	}
@@ -114,9 +114,9 @@ public class AcquisitionResourceTest extends BaseAcquisitionResourceTestCase {
 		throws Exception {
 
 		Acquisition acquisition = randomAcquisition();
-		long totalCount = RandomTestUtil.randomLong();
+		long total = RandomTestUtil.randomLong();
 
-		_setCompositionBag(acquisition, totalCount);
+		_setCompositionBag(acquisition, total);
 
 		String accountId = RandomTestUtil.randomString();
 		int pageSize = 10;
@@ -134,7 +134,7 @@ public class AcquisitionResourceTest extends BaseAcquisitionResourceTestCase {
 		assertEquals(
 			List.of(acquisition),
 			(List<Acquisition>)acquisitionsPage.getItems());
-		Assert.assertEquals(totalCount, acquisitionsPage.getTotalCount());
+		Assert.assertEquals(total, acquisitionsPage.getTotalCount());
 
 		GraphQLRequest graphQLRequest =
 			_contactsEngineGraphQLStub.getGraphQLRequest();
