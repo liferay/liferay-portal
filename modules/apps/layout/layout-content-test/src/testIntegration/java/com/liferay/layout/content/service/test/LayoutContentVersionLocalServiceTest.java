@@ -12,6 +12,7 @@ import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.service.FragmentCollectionLocalService;
 import com.liferay.fragment.service.FragmentEntryLocalService;
+import com.liferay.layout.content.constants.LayoutContentVersionPreviewConstants;
 import com.liferay.layout.content.exception.LayoutContentVersionExternalReferenceCodeException;
 import com.liferay.layout.content.exception.LayoutContentVersionNameException;
 import com.liferay.layout.content.exception.RequiredLayoutContentVersionException;
@@ -386,7 +387,8 @@ public class LayoutContentVersionLocalServiceTest {
 			addLayoutContentVersionPreview(
 				TestPropsValues.getUserId(), layoutContentVersionId,
 				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				RandomTestUtil.randomString());
+				RandomTestUtil.randomString(),
+				LayoutContentVersionPreviewConstants.STATUS_COMPLETED);
 	}
 
 	private void _addSegmentsExperiences(int count) throws Exception {
