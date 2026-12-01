@@ -338,10 +338,12 @@ export default function CommentsPanel({
 					className="mx-3 my-3"
 					displayType="info"
 					onClose={() => setCommentNoLongerAvailable(false)}
-					title={Liferay.Language.get(
+					title={Liferay.Language.get('info')}
+				>
+					{Liferay.Language.get(
 						'this-comment-is-no-longer-available'
 					)}
-				/>
+				</ClayAlert>
 			)}
 
 			{comments.length ? (

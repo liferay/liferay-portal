@@ -533,6 +533,7 @@ describe('CommentsPanel', () => {
 			/>
 		);
 
+		expect(screen.getByText('info')).toBeInTheDocument();
 		expect(
 			screen.getByText('this-comment-is-no-longer-available')
 		).toBeInTheDocument();
