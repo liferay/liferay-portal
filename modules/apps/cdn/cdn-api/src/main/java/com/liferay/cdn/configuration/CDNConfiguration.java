@@ -38,7 +38,7 @@ public interface CDNConfiguration {
 
 	@Meta.AD(
 		deflt = "fastly", description = "cdn-template-key-help",
-		name = "template", required = false
+		name = "template-key", required = false
 	)
 	public String templateKey();
 
