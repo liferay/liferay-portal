@@ -158,19 +158,19 @@ public abstract class BaseObjectEntryResourceTestCase {
 			null, TestPropsValues.getUserId(),
 			_listTypeDefinition.getListTypeDefinitionId(),
 			LIST_TYPE_ENTRY_KEY_1,
-			RandomTestUtil.randomLocaleStringMap(LocaleUtil.US),
+			RandomTestUtil.randomLocaleStringMap(LocaleUtil.US), 0,
 			_listTypeDefinition.isSystem());
 		_listTypeEntry2 = _listTypeEntryLocalService.addListTypeEntry(
 			null, TestPropsValues.getUserId(),
 			_listTypeDefinition.getListTypeDefinitionId(),
 			LIST_TYPE_ENTRY_KEY_2,
-			RandomTestUtil.randomLocaleStringMap(LocaleUtil.US),
+			RandomTestUtil.randomLocaleStringMap(LocaleUtil.US), 0,
 			_listTypeDefinition.isSystem());
 		_listTypeEntry3 = _listTypeEntryLocalService.addListTypeEntry(
 			null, TestPropsValues.getUserId(),
 			_listTypeDefinition.getListTypeDefinitionId(),
 			LIST_TYPE_ENTRY_KEY_3,
-			RandomTestUtil.randomLocaleStringMap(LocaleUtil.US),
+			RandomTestUtil.randomLocaleStringMap(LocaleUtil.US), 0,
 			_listTypeDefinition.isSystem());
 	}
 

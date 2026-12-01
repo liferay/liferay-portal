@@ -334,7 +334,7 @@ public class ShippingAddressResourceTest
 				RandomTestUtil.randomString(),
 				Collections.singletonMap(
 					LocaleUtil.US, RandomTestUtil.randomString()),
-				listTypeDefinition.isSystem());
+				0, listTypeDefinition.isSystem());
 
 		shippingAddress.setSubtype(listTypeEntry.getKey());
 

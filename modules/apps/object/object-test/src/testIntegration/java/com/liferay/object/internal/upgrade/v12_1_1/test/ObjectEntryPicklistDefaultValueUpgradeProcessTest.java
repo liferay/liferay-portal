@@ -76,7 +76,7 @@ public class ObjectEntryPicklistDefaultValueUpgradeProcessTest {
 			_listTypeEntryLocalService.addListTypeEntry(
 				null, TestPropsValues.getUserId(),
 				_listTypeDefinition.getListTypeDefinitionId(), listTypeEntryKey,
-				LocalizedMapUtil.getLocalizedMap(listTypeEntryKey),
+				LocalizedMapUtil.getLocalizedMap(listTypeEntryKey), 0,
 				_listTypeDefinition.isSystem());
 
 		_objectDefinition = ObjectDefinitionTestUtil.publishObjectDefinition();

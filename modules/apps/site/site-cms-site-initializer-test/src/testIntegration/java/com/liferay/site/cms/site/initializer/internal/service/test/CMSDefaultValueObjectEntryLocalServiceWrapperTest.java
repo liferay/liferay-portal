@@ -103,7 +103,7 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapperTest {
 		_listTypeEntryLocalService.addListTypeEntry(
 			RandomTestUtil.randomString(), TestPropsValues.getUserId(),
 			_listTypeDefinition.getListTypeDefinitionId(), "a",
-			Collections.singletonMap(LocaleUtil.US, "A"), false);
+			Collections.singletonMap(LocaleUtil.US, "A"), 0, false);
 
 		_objectDefinition = ObjectDefinitionTestUtil.publishObjectDefinition(
 			"A" + RandomTestUtil.randomString(),

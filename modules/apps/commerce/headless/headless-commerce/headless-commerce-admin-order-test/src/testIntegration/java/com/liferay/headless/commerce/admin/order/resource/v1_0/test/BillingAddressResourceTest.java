@@ -302,7 +302,7 @@ public class BillingAddressResourceTest
 				RandomTestUtil.randomString(),
 				Collections.singletonMap(
 					LocaleUtil.US, RandomTestUtil.randomString()),
-				listTypeDefinition.isSystem());
+				0, listTypeDefinition.isSystem());
 
 		billingAddress.setSubtype(listTypeEntry.getKey());
 

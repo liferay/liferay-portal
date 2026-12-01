@@ -2128,12 +2128,12 @@ public class ObjectEntryRelatedObjectsResourceTest {
 		_listTypeEntryLocalService.addListTypeEntry(
 			null, TestPropsValues.getUserId(),
 			listTypeDefinition.getListTypeDefinitionId(), listTypeEntryKey1,
-			Collections.singletonMap(LocaleUtil.US, listTypeEntryKey1),
+			Collections.singletonMap(LocaleUtil.US, listTypeEntryKey1), 0,
 			listTypeDefinition.isSystem());
 		_listTypeEntryLocalService.addListTypeEntry(
 			null, TestPropsValues.getUserId(),
 			listTypeDefinition.getListTypeDefinitionId(), listTypeEntryKey2,
-			Collections.singletonMap(LocaleUtil.US, listTypeEntryKey2),
+			Collections.singletonMap(LocaleUtil.US, listTypeEntryKey2), 0,
 			listTypeDefinition.isSystem());
 
 		String multiselectPicklistObjectFieldName =

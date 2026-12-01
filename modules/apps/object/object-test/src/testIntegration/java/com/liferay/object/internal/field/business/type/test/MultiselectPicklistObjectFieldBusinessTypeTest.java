@@ -65,14 +65,14 @@ public class MultiselectPicklistObjectFieldBusinessTypeTest {
 			_LIST_TYPE_ENTRY_KEY_1,
 			Collections.singletonMap(
 				LocaleUtil.US, RandomTestUtil.randomString()),
-			listTypeDefinition.isSystem());
+			0, listTypeDefinition.isSystem());
 		_listTypeEntryLocalService.addListTypeEntry(
 			null, TestPropsValues.getUserId(),
 			listTypeDefinition.getListTypeDefinitionId(),
 			_LIST_TYPE_ENTRY_KEY_2,
 			Collections.singletonMap(
 				LocaleUtil.US, RandomTestUtil.randomString()),
-			listTypeDefinition.isSystem());
+			0, listTypeDefinition.isSystem());
 
 		_objectDefinition =
 			_objectDefinitionLocalService.addCustomObjectDefinition(

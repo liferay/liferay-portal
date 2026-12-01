@@ -241,7 +241,7 @@ public class ListTypeEntryServiceTest {
 			RandomTestUtil.randomString(),
 			Collections.singletonMap(
 				LocaleUtil.US, RandomTestUtil.randomString()),
-			_listTypeDefinition.isSystem());
+			0, _listTypeDefinition.isSystem());
 	}
 
 	private void _setUser(User user) {
@@ -262,7 +262,7 @@ public class ListTypeEntryServiceTest {
 				RandomTestUtil.randomString(),
 				Collections.singletonMap(
 					LocaleUtil.US, RandomTestUtil.randomString()),
-				_listTypeDefinition.isSystem());
+				null, _listTypeDefinition.isSystem());
 		}
 		finally {
 			if (listTypeEntry != null) {
@@ -343,7 +343,8 @@ public class ListTypeEntryServiceTest {
 			listTypeEntry = _listTypeEntryService.updateListTypeEntry(
 				externalReferenceCode, listTypeEntry.getListTypeEntryId(),
 				Collections.singletonMap(
-					LocaleUtil.US, RandomTestUtil.randomString()));
+					LocaleUtil.US, RandomTestUtil.randomString()),
+				0);
 
 			Assert.assertEquals(
 				externalReferenceCode,

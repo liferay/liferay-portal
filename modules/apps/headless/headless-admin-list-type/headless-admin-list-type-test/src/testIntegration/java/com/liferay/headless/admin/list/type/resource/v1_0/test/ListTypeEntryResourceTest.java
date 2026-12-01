@@ -247,7 +247,7 @@ public class ListTypeEntryResourceTest
 				_listTypeDefinition.getListTypeDefinitionId(),
 				StringUtil.toLowerCase(RandomTestUtil.randomString()),
 				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
-				false);
+				0, false);
 
 		listTypeEntry = listTypeEntryResource.getListTypeEntry(
 			serviceBuilderListTypeEntry.getListTypeEntryId());

@@ -396,7 +396,7 @@ public class ObjectStateFlowLocalServiceTest {
 		return _listTypeEntryLocalService.addListTypeEntry(
 			null, TestPropsValues.getUserId(),
 			_listTypeDefinition.getListTypeDefinitionId(), key,
-			LocalizedMapUtil.getLocalizedMap(key),
+			LocalizedMapUtil.getLocalizedMap(key), 0,
 			_listTypeDefinition.isSystem());
 	}
 
