@@ -10,6 +10,8 @@ import com.liferay.oauth2.provider.constants.OAuth2ProviderActionKeys;
 import com.liferay.oauth2.provider.exception.OAuth2ApplicationClientCredentialUserIdException;
 import com.liferay.oauth2.provider.model.OAuth2Application;
 import com.liferay.oauth2.provider.service.base.OAuth2ApplicationServiceBaseImpl;
+import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.jsonwebservice.JSONWebService;
@@ -22,6 +24,7 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.OrderByComparator;
+import com.liferay.portal.kernel.util.PropsValues;
 
 import java.io.InputStream;
 
@@ -76,13 +79,14 @@ public class OAuth2ApplicationServiceImpl
 			_checkCanImpersonateClientCredentialUser(clientCredentialUserId);
 		}
 
-		return oAuth2ApplicationLocalService.addOAuth2Application(
-			user.getCompanyId(), user.getUserId(), user.getFullName(),
-			allowedGrantTypesList, clientAuthenticationMethod,
-			clientCredentialUserId, clientId, clientProfile, clientSecret,
-			description, featuresList, homePageURL, iconFileEntryId, jwks, name,
-			privacyPolicyURL, redirectURIsList, rememberDevice,
-			scopeAliasesList, trustedApplication, serviceContext);
+		return _removeClientSecret(
+			oAuth2ApplicationLocalService.addOAuth2Application(
+				user.getCompanyId(), user.getUserId(), user.getFullName(),
+				allowedGrantTypesList, clientAuthenticationMethod,
+				clientCredentialUserId, clientId, clientProfile, clientSecret,
+				description, featuresList, homePageURL, iconFileEntryId, jwks,
+				name, privacyPolicyURL, redirectURIsList, rememberDevice,
+				scopeAliasesList, trustedApplication, serviceContext));
 	}
 
 	@Override
@@ -94,8 +98,9 @@ public class OAuth2ApplicationServiceImpl
 			oAuth2ApplicationPersistence.findByPrimaryKey(oAuth2ApplicationId),
 			ActionKeys.DELETE);
 
-		return oAuth2ApplicationLocalService.deleteOAuth2Application(
-			oAuth2ApplicationId);
+		return _removeClientSecret(
+			oAuth2ApplicationLocalService.deleteOAuth2Application(
+				oAuth2ApplicationId));
 	}
 
 	@Override
@@ -111,7 +116,7 @@ public class OAuth2ApplicationServiceImpl
 				getPermissionChecker(), oAuth2Application, ActionKeys.VIEW);
 		}
 
-		return oAuth2Application;
+		return _removeClientSecret(oAuth2Application);
 	}
 
 	@Override
@@ -124,7 +129,7 @@ public class OAuth2ApplicationServiceImpl
 		_oAuth2ApplicationModelResourcePermission.check(
 			getPermissionChecker(), oAuth2Application, ActionKeys.VIEW);
 
-		return oAuth2Application;
+		return _removeClientSecret(oAuth2Application);
 	}
 
 	@Override
@@ -138,7 +143,7 @@ public class OAuth2ApplicationServiceImpl
 		_oAuth2ApplicationModelResourcePermission.check(
 			getPermissionChecker(), oAuth2Application, ActionKeys.VIEW);
 
-		return oAuth2Application;
+		return _removeClientSecret(oAuth2Application);
 	}
 
 	@Override
@@ -146,8 +151,10 @@ public class OAuth2ApplicationServiceImpl
 		long companyId, int start, int end,
 		OrderByComparator<OAuth2Application> orderByComparator) {
 
-		return oAuth2ApplicationPersistence.filterFindByCompanyId(
-			companyId, start, end, orderByComparator);
+		return TransformUtil.transform(
+			oAuth2ApplicationPersistence.filterFindByCompanyId(
+				companyId, start, end, orderByComparator),
+			this::_removeClientSecret);
 	}
 
 	@Override
@@ -165,8 +172,9 @@ public class OAuth2ApplicationServiceImpl
 			oAuth2ApplicationPersistence.findByPrimaryKey(oAuth2ApplicationId),
 			ActionKeys.UPDATE);
 
-		return oAuth2ApplicationLocalService.updateIcon(
-			oAuth2ApplicationId, inputStream);
+		return _removeClientSecret(
+			oAuth2ApplicationLocalService.updateIcon(
+				oAuth2ApplicationId, inputStream));
 	}
 
 	@Override
@@ -204,13 +212,14 @@ public class OAuth2ApplicationServiceImpl
 			_checkCanImpersonateClientCredentialUser(clientCredentialUserId);
 		}
 
-		return oAuth2ApplicationLocalService.updateOAuth2Application(
-			oAuth2ApplicationId, oAuth2ApplicationScopeAliasesId,
-			allowedGrantTypesList, clientAuthenticationMethod,
-			clientCredentialUserId, clientId, clientProfile, clientSecret,
-			description, featuresList, homePageURL, iconFileEntryId, jwks, name,
-			privacyPolicyURL, redirectURIsList, rememberDevice,
-			trustedApplication);
+		return _removeClientSecret(
+			oAuth2ApplicationLocalService.updateOAuth2Application(
+				oAuth2ApplicationId, oAuth2ApplicationScopeAliasesId,
+				allowedGrantTypesList, clientAuthenticationMethod,
+				clientCredentialUserId, clientId, clientProfile, clientSecret,
+				description, featuresList, homePageURL, iconFileEntryId, jwks,
+				name, privacyPolicyURL, redirectURIsList, rememberDevice,
+				trustedApplication));
 	}
 
 	@Override
@@ -234,9 +243,10 @@ public class OAuth2ApplicationServiceImpl
 				oAuth2Application.getClientCredentialUserId());
 		}
 
-		return oAuth2ApplicationLocalService.updateScopeAliases(
-			user.getUserId(), user.getFullName(), oAuth2ApplicationId,
-			scopeAliasesList);
+		return _removeClientSecret(
+			oAuth2ApplicationLocalService.updateScopeAliases(
+				user.getUserId(), user.getFullName(), oAuth2ApplicationId,
+				scopeAliasesList));
 	}
 
 	private void _checkCanImpersonateClientCredentialUser(
@@ -265,6 +275,20 @@ public class OAuth2ApplicationServiceImpl
 				user.getUserId(), user.getScreenName(), clientCredentialUserId,
 				clientCredentialUserScreenName);
 		}
+	}
+
+	private OAuth2Application _removeClientSecret(
+		OAuth2Application oAuth2Application) {
+
+		if (!PropsValues.FIPS_ENABLED || (oAuth2Application == null)) {
+			return oAuth2Application;
+		}
+
+		oAuth2Application = (OAuth2Application)oAuth2Application.clone();
+
+		oAuth2Application.setClientSecret(StringPool.BLANK);
+
+		return oAuth2Application;
 	}
 
 	@Reference(
