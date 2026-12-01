@@ -29,7 +29,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.messaging.DestinationNames;
 import com.liferay.portal.kernel.messaging.MessageBusUtil;
-import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ResourceAction;
@@ -526,19 +525,6 @@ public class SubscriptionSender implements Serializable {
 
 	public void setNotificationClassName(String notificationClassName) {
 		_notificationClassName = notificationClassName;
-	}
-
-	/**
-	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link #setNotificationClassName(String)}
-	 */
-	@Deprecated
-	public void setNotificationClassNameId(long notificationClassNameId) {
-		ClassName className = ClassNameLocalServiceUtil.fetchByClassNameId(
-			notificationClassNameId);
-
-		if (className != null) {
-			_notificationClassName = className.getClassName();
-		}
 	}
 
 	/**
