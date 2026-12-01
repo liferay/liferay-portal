@@ -104,7 +104,8 @@ public class FastlyCDNTemplateTest {
 		Assert.assertEquals("a b", _options.getHeader("Surrogate-Key"));
 
 		_fastlyCDNTemplate.purgeCacheTags(
-			Arrays.asList("a"), _cdnConfiguration, _CREDENTIAL, false);
+			Arrays.asList(RandomTestUtil.randomString()), _cdnConfiguration,
+			_CREDENTIAL, false);
 
 		Assert.assertNull(_options.getHeader("Fastly-Soft-Purge"));
 	}
