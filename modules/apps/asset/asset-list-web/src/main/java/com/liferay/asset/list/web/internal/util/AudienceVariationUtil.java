@@ -48,6 +48,13 @@ public class AudienceVariationUtil {
 			AssetListEntry assetListEntry)
 		throws PortalException {
 
+		List<String> audienceEntryERCs = TransformUtil.transform(
+			AssetListEntryAudienceEntryRelLocalServiceUtil.
+				getAssetListEntryAudienceEntryRels(
+					assetListEntry.getAssetListEntryId(), QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS),
+			AssetListEntryAudienceEntryRel::getAudienceEntryERC);
+
 		Group group = GroupLocalServiceUtil.getGroup(
 			assetListEntry.getGroupId());
 
@@ -56,13 +63,6 @@ public class AudienceVariationUtil {
 		}
 
 		String groupERC = group.getExternalReferenceCode();
-
-		List<String> audienceEntryERCs = TransformUtil.transform(
-			AssetListEntryAudienceEntryRelLocalServiceUtil.
-				getAssetListEntryAudienceEntryRels(
-					assetListEntry.getAssetListEntryId(), QueryUtil.ALL_POS,
-					QueryUtil.ALL_POS),
-			AssetListEntryAudienceEntryRel::getAudienceEntryERC);
 
 		return TransformUtil.transform(
 			AudiencesEntryLocalServiceUtil.getAudiencesEntries(
