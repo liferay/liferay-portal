@@ -1147,6 +1147,7 @@ public class ExportProcessResourceTest
 		}
 	}
 
+	@TestInfo("LPD-118553")
 	private void _testPostExportProcessWithInvalidName(
 			UnsafeFunction
 				<ExportProcessRequest, HttpInvoker.HttpResponse, Exception>
@@ -1171,6 +1172,19 @@ public class ExportProcessResourceTest
 
 		Assert.assertEquals(
 			"Process name cannot exceed " + nameMaxLength + " characters.",
+			jsonObject.getString("title"));
+
+		exportProcessRequest.setName(RandomTestUtil.randomString() + ":");
+
+		httpResponse = unsafeFunction.apply(exportProcessRequest);
+
+		assertHttpResponseStatusCode(400, httpResponse);
+
+		jsonObject = JSONFactoryUtil.createJSONObject(
+			httpResponse.getContent());
+
+		Assert.assertEquals(
+			"Please enter a file with a valid file name.",
 			jsonObject.getString("title"));
 
 		exportProcessRequest.setName(
