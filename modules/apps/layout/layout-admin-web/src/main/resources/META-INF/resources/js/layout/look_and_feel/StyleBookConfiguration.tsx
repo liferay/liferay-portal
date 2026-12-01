@@ -15,6 +15,8 @@ import {openSelectionModal} from 'frontend-js-components-web';
 import {sub} from 'frontend-js-web';
 import React, {useState} from 'react';
 
+import onEnterKeyDown from './onEnterKeyDown';
+
 type Scope = {
 	externalReferenceCode: string;
 	label: string;
@@ -182,6 +184,7 @@ export default function StyleBookConfiguration({
 					<ClayInput
 						id={`${portletNamespace}styleBookEntry`}
 						onClick={handleChangeStyleBook}
+						onKeyDown={onEnterKeyDown(handleChangeStyleBook)}
 						readOnly
 						value={styleBookEntry.name}
 					/>

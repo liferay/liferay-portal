@@ -13,6 +13,8 @@ import {openSelectionModal} from 'frontend-js-components-web';
 import {sub} from 'frontend-js-web';
 import React, {useState} from 'react';
 
+import onEnterKeyDown from './onEnterKeyDown';
+
 function updateLookAndFeelVisibility(
 	masterLayoutPageTemplateEntryERC: string,
 	portletNamespace: string
@@ -135,13 +137,9 @@ export default function MasterLayoutConfiguration({
 					<ClayInput
 						id={`${portletNamespace}masterLayout`}
 						onClick={handleChangeMasterButtonClick}
-						onKeyDown={(event) => {
-							if (event.key === 'Enter') {
-								event.preventDefault();
-
-								handleChangeMasterButtonClick();
-							}
-						}}
+						onKeyDown={onEnterKeyDown(
+							handleChangeMasterButtonClick
+						)}
 						readOnly
 						value={masterLayout.name}
 					/>

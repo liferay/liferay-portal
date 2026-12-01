@@ -1,6 +1,36 @@
 @import 'atlas-custom-properties/_variables';
 @import 'atlas-variables';
 
+.card-page-item-directory {
+	.autofit-col {
+		position: static;
+	}
+
+	.card-title a {
+		&::after {
+			border-radius: $card-border-radius;
+			bottom: 0;
+			content: '';
+			left: 0;
+			position: absolute;
+			right: 0;
+			top: 0;
+			z-index: 1;
+		}
+
+		&:focus-visible {
+			box-shadow: none;
+			outline: 0;
+
+			&::after {
+				box-shadow:
+					0 0 0 0.125rem $white,
+					0 0 0 0.25rem $primary-l0;
+			}
+		}
+	}
+}
+
 .group-selector-design-library .card-item-first {
 	background-color: $teal-l3;
 

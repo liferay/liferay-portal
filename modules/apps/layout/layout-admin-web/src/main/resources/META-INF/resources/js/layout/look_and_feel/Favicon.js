@@ -8,6 +8,8 @@ import ClayForm, {ClayInput} from '@clayui/form';
 import {openSelectionModal} from 'frontend-js-components-web';
 import React, {useState} from 'react';
 
+import onEnterKeyDown from './onEnterKeyDown';
+
 export default function Favicon({
 	clearButtonEnabled: initialClearButtonEnabled,
 	defaultImgURL,
@@ -160,6 +162,7 @@ export default function Favicon({
 						className="c-mr-2"
 						id={`${portletNamespace}basicInputText`}
 						onClick={onChangeFaviconButtonClick}
+						onKeyDown={onEnterKeyDown(onChangeFaviconButtonClick)}
 						readOnly={true}
 						value={values.title}
 					/>
