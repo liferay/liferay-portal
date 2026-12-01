@@ -7,6 +7,7 @@ package com.liferay.exportimport.rest.internal.util;
 
 import com.liferay.exportimport.constants.ExportImportConstants;
 import com.liferay.exportimport.kernel.lar.ExportImportDateUtil;
+import com.liferay.exportimport.kernel.lar.ExportImportHelperUtil;
 import com.liferay.exportimport.kernel.lar.ManifestSummary;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataContextFactory;
@@ -25,12 +26,14 @@ import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.group.capability.GroupCapabilityUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.DateRange;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 
@@ -273,7 +276,7 @@ public class PortletDataHandlerUtil {
 
 		List<PortletDataHandler> portletDataHandlers = new ArrayList<>();
 
-		for (Portlet portlet : portlets) {
+		for (Portlet portlet : _getSupportedPortlets(group, portlets)) {
 			com.liferay.exportimport.kernel.lar.PortletDataHandler
 				portletDataHandler = portlet.getPortletDataHandlerInstance();
 
@@ -602,6 +605,34 @@ public class PortletDataHandlerUtil {
 		return GetterUtil.getString(
 			portletDataHandler.getSectionKey(),
 			ExportImportConstants.SECTION_KEY_OTHER);
+	}
+
+	private static List<Portlet> _getSupportedPortlets(
+		Group group, List<Portlet> portlets) {
+
+		if (!group.isDepot()) {
+			return portlets;
+		}
+
+		List<Portlet> exportablePortlets =
+			ExportImportHelperUtil.getExportablePortlets(
+				group.getCompanyId(), false, group.getGroupId());
+
+		return ListUtil.filter(
+			portlets,
+			portlet -> {
+				com.liferay.exportimport.kernel.lar.PortletDataHandler
+					portletDataHandler =
+						portlet.getPortletDataHandlerInstance();
+
+				if ((portletDataHandler != null) &&
+					portletDataHandler.isBatch()) {
+
+					return exportablePortlets.contains(portlet);
+				}
+
+				return GroupCapabilityUtil.isSupportsPortlet(group, portlet);
+			});
 	}
 
 	private static boolean _isLayoutSetScoped(Portlet portlet) {
