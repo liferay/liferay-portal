@@ -46,7 +46,9 @@ export interface IGroupedFilterConfig {
 export type TDetachedItemSelectorModal<T> = Omit<
 	IItemSelectorModalProps<T>,
 	'observer' | 'onOpenChange' | 'open'
->;
+> & {
+	onClose?: () => void;
+};
 
 export interface CMSFile {
 	description: string;

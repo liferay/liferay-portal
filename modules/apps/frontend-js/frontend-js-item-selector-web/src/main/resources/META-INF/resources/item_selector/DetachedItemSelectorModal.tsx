@@ -4,19 +4,33 @@
  */
 
 import {useModal} from '@clayui/modal';
-import React, {useEffect} from 'react';
+import React, {useEffect, useRef} from 'react';
 
 import ItemSelectorModal from './ItemSelectorModal';
 import {TDetachedItemSelectorModal} from './types';
 
-const DetachedItemSelectorModal = <T extends Record<string, any>>(
-	props: TDetachedItemSelectorModal<T>
-) => {
+const DetachedItemSelectorModal = <T extends Record<string, any>>({
+	onClose,
+	...props
+}: TDetachedItemSelectorModal<T>) => {
 	const {observer, onOpenChange, open} = useModal();
+	const onCloseRef = useRef(onClose);
 
 	useEffect(() => {
 		onOpenChange(true);
 	}, [onOpenChange]);
+
+	useEffect(() => {
+		onCloseRef.current = onClose;
+	}, [onClose]);
+
+	useEffect(() => {
+		if (!open) {
+			return;
+		}
+
+		return () => onCloseRef.current?.();
+	}, [open]);
 
 	return (
 		<>
