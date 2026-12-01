@@ -6,9 +6,12 @@
 package com.liferay.headless.commerce.admin.inventory.internal.dto.v1_0.converter;
 
 import com.liferay.commerce.inventory.model.CommerceInventoryReplenishmentItem;
+import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.service.CommerceInventoryReplenishmentItemService;
+import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.util.CommerceQuantityFormatter;
 import com.liferay.headless.commerce.admin.inventory.dto.v1_0.ReplenishmentItem;
+import com.liferay.headless.commerce.admin.inventory.internal.util.v1_0.SkuUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 
@@ -65,10 +68,24 @@ public class ReplenishmentItemDTOConverter
 						commerceInventoryReplenishmentItem.
 							getUnitOfMeasureKey()));
 				setSku(commerceInventoryReplenishmentItem::getSku);
+				setSkuExternalReferenceCode(
+					() -> SkuUtil.getSkuExternalReferenceCode(
+						commerceInventoryReplenishmentItem.getCompanyId(),
+						_cpInstanceLocalService,
+						commerceInventoryReplenishmentItem.getSku()));
 				setUnitOfMeasureKey(
 					() ->
 						commerceInventoryReplenishmentItem.
 							getUnitOfMeasureKey());
+				setWarehouseExternalReferenceCode(
+					() -> {
+						CommerceInventoryWarehouse commerceInventoryWarehouse =
+							commerceInventoryReplenishmentItem.
+								getCommerceInventoryWarehouse();
+
+						return commerceInventoryWarehouse.
+							getExternalReferenceCode();
+					});
 				setWarehouseId(
 					() ->
 						commerceInventoryReplenishmentItem.
@@ -83,5 +100,8 @@ public class ReplenishmentItemDTOConverter
 
 	@Reference
 	private CommerceQuantityFormatter _commerceQuantityFormatter;
+
+	@Reference
+	private CPInstanceLocalService _cpInstanceLocalService;
 
 }

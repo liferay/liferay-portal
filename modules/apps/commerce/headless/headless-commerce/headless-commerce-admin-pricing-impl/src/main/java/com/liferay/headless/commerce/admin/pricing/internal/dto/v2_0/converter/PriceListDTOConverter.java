@@ -8,6 +8,7 @@ package com.liferay.headless.commerce.admin.pricing.internal.dto.v2_0.converter;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.price.list.model.CommercePriceList;
+import com.liferay.commerce.price.list.service.CommercePriceListLocalService;
 import com.liferay.commerce.price.list.service.CommercePriceListService;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CommerceCatalogService;
@@ -140,6 +141,21 @@ public class PriceListDTOConverter
 				setId(commercePriceList::getCommercePriceListId);
 				setName(commercePriceList::getName);
 				setNetPrice(commercePriceList::isNetPrice);
+				setParentPriceListExternalReferenceCode(
+					() -> {
+						CommercePriceList parentCommercePriceList =
+							_commercePriceListLocalService.
+								fetchCommercePriceList(
+									commercePriceList.
+										getParentCommercePriceListId());
+
+						if (parentCommercePriceList == null) {
+							return null;
+						}
+
+						return parentCommercePriceList.
+							getExternalReferenceCode();
+					});
 				setParentPriceListId(
 					commercePriceList::getParentCommercePriceListId);
 				setPriority(commercePriceList::getPriority);
@@ -194,6 +210,9 @@ public class PriceListDTOConverter
 
 	@Reference
 	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
+
+	@Reference
+	private CommercePriceListLocalService _commercePriceListLocalService;
 
 	@Reference
 	private CommercePriceListService _commercePriceListService;

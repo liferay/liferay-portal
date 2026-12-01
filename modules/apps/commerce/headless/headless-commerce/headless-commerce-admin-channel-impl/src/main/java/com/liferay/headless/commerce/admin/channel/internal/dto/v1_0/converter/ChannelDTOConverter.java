@@ -13,6 +13,8 @@ import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.headless.commerce.admin.channel.dto.v1_0.Channel;
 import com.liferay.headless.commerce.admin.channel.internal.dto.v1_0.util.CreatorUtil;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
@@ -85,6 +87,17 @@ public class ChannelDTOConverter
 					commerceChannel::getExternalReferenceCode);
 				setId(commerceChannel::getCommerceChannelId);
 				setName(commerceChannel::getName);
+				setSiteExternalReferenceCode(
+					() -> {
+						Group group = _groupLocalService.fetchGroup(
+							commerceChannel.getSiteGroupId());
+
+						if (group == null) {
+							return null;
+						}
+
+						return group.getExternalReferenceCode();
+					});
 				setSiteGroupId(commerceChannel::getSiteGroupId);
 				setType(commerceChannel::getType);
 			}
@@ -99,6 +112,9 @@ public class ChannelDTOConverter
 
 	@Reference
 	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private Portal _portal;

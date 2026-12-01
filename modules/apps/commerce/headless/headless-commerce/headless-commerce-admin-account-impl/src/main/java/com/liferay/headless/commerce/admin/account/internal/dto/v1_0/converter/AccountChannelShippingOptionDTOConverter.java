@@ -48,6 +48,10 @@ public class AccountChannelShippingOptionDTOConverter
 				commerceShippingOptionAccountEntryRel)
 		throws Exception {
 
+		CommerceChannel commerceChannel =
+			_commerceChannelLocalService.getCommerceChannel(
+				commerceShippingOptionAccountEntryRel.getCommerceChannelId());
+
 		return new AccountChannelShippingOption() {
 			{
 				setAccountExternalReferenceCode(
@@ -79,13 +83,24 @@ public class AccountChannelShippingOptionDTOConverter
 					() ->
 						commerceShippingOptionAccountEntryRel.
 							getCommerceShippingOptionAccountEntryRelId());
+				setShippingMethodExternalReferenceCode(
+					() -> {
+						CommerceShippingMethod commerceShippingMethod =
+							_commerceShippingMethodLocalService.
+								fetchCommerceShippingMethod(
+									commerceChannel.getGroupId(),
+									commerceShippingOptionAccountEntryRel.
+										getCommerceShippingMethodKey());
+
+						if (commerceShippingMethod == null) {
+							return null;
+						}
+
+						return commerceShippingMethod.
+							getExternalReferenceCode();
+					});
 				setShippingMethodId(
 					() -> {
-						CommerceChannel commerceChannel =
-							_commerceChannelLocalService.getCommerceChannel(
-								commerceShippingOptionAccountEntryRel.
-									getCommerceChannelId());
-
 						CommerceShippingMethod commerceShippingMethod =
 							_commerceShippingMethodLocalService.
 								fetchCommerceShippingMethod(

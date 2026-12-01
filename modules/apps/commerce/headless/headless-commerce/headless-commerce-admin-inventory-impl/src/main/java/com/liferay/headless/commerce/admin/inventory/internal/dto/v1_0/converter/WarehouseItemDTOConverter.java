@@ -9,9 +9,11 @@ import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseItemService;
 import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
+import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
 import com.liferay.commerce.util.CommerceQuantityFormatter;
 import com.liferay.headless.commerce.admin.inventory.dto.v1_0.WarehouseItem;
+import com.liferay.headless.commerce.admin.inventory.internal.util.v1_0.SkuUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 
@@ -73,6 +75,11 @@ public class WarehouseItemDTOConverter
 						cpInstanceUnitOfMeasure,
 						commerceInventoryWarehouseItem.getReservedQuantity()));
 				setSku(commerceInventoryWarehouseItem::getSku);
+				setSkuExternalReferenceCode(
+					() -> SkuUtil.getSkuExternalReferenceCode(
+						commerceInventoryWarehouseItem.getCompanyId(),
+						_cpInstanceLocalService,
+						commerceInventoryWarehouseItem.getSku()));
 				setUnitOfMeasureKey(
 					commerceInventoryWarehouseItem::getUnitOfMeasureKey);
 				setWarehouseExternalReferenceCode(
@@ -92,6 +99,9 @@ public class WarehouseItemDTOConverter
 
 	@Reference
 	private CommerceQuantityFormatter _commerceQuantityFormatter;
+
+	@Reference
+	private CPInstanceLocalService _cpInstanceLocalService;
 
 	@Reference
 	private CPInstanceUnitOfMeasureLocalService

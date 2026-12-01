@@ -9,8 +9,13 @@ import com.liferay.commerce.constants.CommercePaymentEntryConstants;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.currency.util.CommercePriceFormatter;
+import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.payment.model.CommercePaymentEntry;
+import com.liferay.commerce.payment.service.CommercePaymentEntryLocalService;
 import com.liferay.commerce.payment.service.CommercePaymentEntryService;
+import com.liferay.commerce.product.model.CommerceChannel;
+import com.liferay.commerce.product.service.CommerceChannelLocalService;
+import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.headless.commerce.admin.payment.dto.v1_0.Payment;
 import com.liferay.headless.commerce.admin.payment.dto.v1_0.Status;
 import com.liferay.headless.commerce.admin.payment.internal.dto.v1_0.util.CreatorUtil;
@@ -27,6 +32,7 @@ import com.liferay.portal.vulcan.fields.NestedFieldsSupplier;
 import java.math.BigDecimal;
 
 import java.util.Locale;
+import java.util.Objects;
 import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
@@ -81,6 +87,18 @@ public class PaymentDTOConverter
 				setAuthor(commercePaymentEntry::getUserName);
 				setCallbackURL(commercePaymentEntry::getCallbackURL);
 				setCancelURL(commercePaymentEntry::getCancelURL);
+				setChannelExternalReferenceCode(
+					() -> {
+						CommerceChannel commerceChannel =
+							_commerceChannelLocalService.fetchCommerceChannel(
+								commercePaymentEntry.getCommerceChannelId());
+
+						if (commerceChannel == null) {
+							return null;
+						}
+
+						return commerceChannel.getExternalReferenceCode();
+					});
 				setChannelId(commercePaymentEntry::getCommerceChannelId);
 				setComment(commercePaymentEntry::getNote);
 				setCreateDate(commercePaymentEntry::getCreateDate);
@@ -122,6 +140,9 @@ public class PaymentDTOConverter
 					() -> LanguageUtils.getLanguageIdMap(
 						commercePaymentEntry.getReasonNameMap()));
 				setRedirectURL(commercePaymentEntry::getRedirectURL);
+				setRelatedItemExternalReferenceCode(
+					() -> _getRelatedItemExternalReferenceCode(
+						commercePaymentEntry));
 				setRelatedItemId(commercePaymentEntry::getClassPK);
 				setRelatedItemName(commercePaymentEntry::getClassName);
 				setRelatedItemNameLabel(
@@ -152,6 +173,42 @@ public class PaymentDTOConverter
 			commerceCurrency, true, locale, amount);
 	}
 
+	private String _getRelatedItemExternalReferenceCode(
+		CommercePaymentEntry commercePaymentEntry) {
+
+		if (Objects.equals(
+				commercePaymentEntry.getClassName(),
+				CommerceOrder.class.getName())) {
+
+			CommerceOrder commerceOrder =
+				_commerceOrderLocalService.fetchCommerceOrder(
+					commercePaymentEntry.getClassPK());
+
+			if (commerceOrder == null) {
+				return null;
+			}
+
+			return commerceOrder.getExternalReferenceCode();
+		}
+
+		if (Objects.equals(
+				commercePaymentEntry.getClassName(),
+				CommercePaymentEntry.class.getName())) {
+
+			CommercePaymentEntry relatedCommercePaymentEntry =
+				_commercePaymentEntryLocalService.fetchCommercePaymentEntry(
+					commercePaymentEntry.getClassPK());
+
+			if (relatedCommercePaymentEntry == null) {
+				return null;
+			}
+
+			return relatedCommercePaymentEntry.getExternalReferenceCode();
+		}
+
+		return null;
+	}
+
 	private Status _toPaymentStatusStatus(
 		int paymentStatus, String commercePaymentEntryPaymentStatusLabel,
 		String commercePaymentEntryPaymentStatusLabelI18n) {
@@ -166,7 +223,16 @@ public class PaymentDTOConverter
 	}
 
 	@Reference
+	private CommerceChannelLocalService _commerceChannelLocalService;
+
+	@Reference
 	private CommerceCurrencyLocalService _commerceCurrencyLocalService;
+
+	@Reference
+	private CommerceOrderLocalService _commerceOrderLocalService;
+
+	@Reference
+	private CommercePaymentEntryLocalService _commercePaymentEntryLocalService;
 
 	@Reference
 	private CommercePaymentEntryService _commercePaymentService;
