@@ -1318,33 +1318,33 @@ public class FIPSModeValidatorTest {
 	}
 
 	private void _testValidateKeyEncryptionKeys() throws Exception {
-		long companyId = RandomTestUtil.randomLong();
 		CompanyKeyResolver companyKeyResolver = Mockito.mock(
 			CompanyKeyResolver.class);
+
+		long companyId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			companyKeyResolver.isEnabled(companyId)
+		).thenReturn(
+			true
+		);
+
 		Key key = new SecretKeySpec(
 			RandomTestUtil.randomBytes(), RandomTestUtil.randomString());
+
+		CompanyKeyException companyKeyException = new CompanyKeyException(
+			RandomTestUtil.randomString());
+
+		Mockito.when(
+			companyKeyResolver.wrapKey(companyId, key)
+		).thenThrow(
+			companyKeyException
+		);
 
 		try (AutoCloseable autoCloseable1 = _setCompanyKeyResolver(
 				companyKeyResolver);
 			AutoCloseable autoCloseable2 = _setCompanyLocalService(companyId);
 			AutoCloseable autoCloseable3 = _setEncryptor(key)) {
-
-			FIPSModeValidator.validateKeyEncryptionKeys();
-
-			Mockito.when(
-				companyKeyResolver.isEnabled(companyId)
-			).thenReturn(
-				true
-			);
-
-			CompanyKeyException companyKeyException = new CompanyKeyException(
-				RandomTestUtil.randomString());
-
-			Mockito.when(
-				companyKeyResolver.wrapKey(companyId, key)
-			).thenThrow(
-				companyKeyException
-			);
 
 			SecurityException securityException = Assert.assertThrows(
 				SecurityException.class,
@@ -1428,21 +1428,28 @@ public class FIPSModeValidatorTest {
 			Assert.assertEquals(
 				Collections.emptyList(),
 				_getKeyEncryptionKeysValidationErrorMessages());
+		}
 
-			Mockito.when(
-				companyKeyResolver.unwrapKey(companyId1, keyString1)
-			).thenReturn(
-				new SecretKeySpec(
-					RandomTestUtil.randomBytes(), RandomTestUtil.randomString())
-			);
+		Mockito.when(
+			companyKeyResolver.unwrapKey(companyId1, keyString1)
+		).thenReturn(
+			new SecretKeySpec(
+				RandomTestUtil.randomBytes(), RandomTestUtil.randomString())
+		);
 
-			String message = RandomTestUtil.randomString();
+		String message = RandomTestUtil.randomString();
 
-			Mockito.when(
-				companyKeyResolver.wrapKey(companyId2, key)
-			).thenThrow(
-				new CompanyKeyException(message)
-			);
+		Mockito.when(
+			companyKeyResolver.wrapKey(companyId2, key)
+		).thenThrow(
+			new CompanyKeyException(message)
+		);
+
+		try (AutoCloseable autoCloseable1 = _setCompanyKeyResolver(
+				companyKeyResolver);
+			AutoCloseable autoCloseable2 = _setCompanyLocalService(
+				companyId1, companyId2);
+			AutoCloseable autoCloseable3 = _setEncryptor(key)) {
 
 			Assert.assertEquals(
 				Arrays.asList(
@@ -1492,6 +1499,8 @@ public class FIPSModeValidatorTest {
 			Assert.assertEquals(
 				Collections.emptyList(),
 				_getKeyEncryptionKeysValidationErrorMessages());
+
+			FIPSModeValidator.validateKeyEncryptionKeys();
 		}
 	}
 
