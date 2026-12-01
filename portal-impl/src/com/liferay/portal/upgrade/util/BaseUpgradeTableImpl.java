@@ -35,10 +35,6 @@ public abstract class BaseUpgradeTableImpl extends Table {
 		return _allowUniqueIndexes;
 	}
 
-	public boolean isDeleteTempFile() {
-		return _deleteTempFile;
-	}
-
 	public void setAllowUniqueIndexes(boolean allowUniqueIndexes) {
 		_allowUniqueIndexes = allowUniqueIndexes;
 	}
@@ -51,10 +47,6 @@ public abstract class BaseUpgradeTableImpl extends Table {
 		}
 
 		super.setCreateSQL(createSQL);
-	}
-
-	public void setDeleteTempFile(boolean deleteTempFile) {
-		_deleteTempFile = deleteTempFile;
 	}
 
 	public void setIndexesSQL(String[] indexesSQL) {
@@ -126,7 +118,6 @@ public abstract class BaseUpgradeTableImpl extends Table {
 
 	private boolean _allowUniqueIndexes;
 	private boolean _calledUpdateTable;
-	private boolean _deleteTempFile;
 	private String[] _indexesSQL = new String[0];
 
 }
