@@ -10,9 +10,9 @@ import ClayModal from '@clayui/modal';
 import {sub} from 'frontend-js-web';
 import React, {useCallback, useEffect, useState} from 'react';
 
+import {DEPOT_CLASS_NAME} from '../../common/utils/constants';
 import {openCMSModal} from '../../common/utils/openCMSModal';
 import {triggerAssetBulkAction} from '../props_transformer/actions/triggerAssetBulkAction';
-import {DEPOT_CLASS_NAME} from './BulkDefaultPermissionModalContent';
 import DefaultPermissionForm from './DefaultPermissionForm';
 import {
 	CheckedRoleActions,

@@ -15,13 +15,15 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import HelpTooltipIcon from '../../common/components/forms/HelpTooltipIcon';
 import CMSDefaultPermissionService from '../../common/services/CMSDefaultPermissionService';
 import SpaceService from '../../common/services/SpaceService';
-import {OBJECT_ENTRY_FOLDER_CLASS_NAME} from '../../common/utils/constants';
+import {
+	DEPOT_CLASS_NAME,
+	OBJECT_ENTRY_FOLDER_CLASS_NAME,
+} from '../../common/utils/constants';
 import {getScopeExternalReferenceCode} from '../../common/utils/getScopeExternalReferenceCode';
 import {openCMSModal} from '../../common/utils/openCMSModal';
 import {triggerAssetBulkAction} from '../props_transformer/actions/triggerAssetBulkAction';
 import {
 	DEFAULT_PERMISSIONS,
-	DEPOT_CLASS_NAME,
 	OBJECT_DEFINITION_CLASS_NAME,
 } from './BulkDefaultPermissionModalContent';
 import DefaultPermissionFormContainer from './DefaultPermissionFormContainer';

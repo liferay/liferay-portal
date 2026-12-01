@@ -9,6 +9,7 @@ import {
 } from '@liferay/frontend-data-set-web';
 import {navigate, sessionStorage, sub} from 'frontend-js-web';
 
+import {DEPOT_CLASS_NAME} from '../../common/utils/constants';
 import {openCMSModal} from '../../common/utils/openCMSModal';
 import {defaultPermissionsBulkAction} from '../default_permission/BulkDefaultPermissionModalContent';
 import DefaultPermissionModalContent from '../default_permission/DefaultPermissionModalContent';
@@ -27,7 +28,6 @@ import styleDeleteAction from './utils/styleDeleteAction';
 import transformFDSBulkActions from './utils/transformFDSBulkActions';
 
 const ACTIONS = {};
-const DEPOT_CLASS_NAME = 'com.liferay.depot.model.DepotEntry';
 
 export default function AllSpacesFDSPropsTransformer({
 	additionalProps,

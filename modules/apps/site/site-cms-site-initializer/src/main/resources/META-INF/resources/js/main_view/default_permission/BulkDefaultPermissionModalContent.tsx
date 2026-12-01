@@ -16,6 +16,7 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import HelpTooltipIcon from '../../common/components/forms/HelpTooltipIcon';
 import CMSDefaultPermissionService from '../../common/services/CMSDefaultPermissionService';
 import SpaceService from '../../common/services/SpaceService';
+import {DEPOT_CLASS_NAME} from '../../common/utils/constants';
 import {getScopeExternalReferenceCode} from '../../common/utils/getScopeExternalReferenceCode';
 import {openActionNotAllowedModal} from '../../common/utils/openActionNotAllowedModal';
 import {openCMSModal} from '../../common/utils/openCMSModal';
@@ -42,7 +43,6 @@ export function DEFAULT_PERMISSIONS(actions: ActionsMap) {
 		},
 	};
 }
-export const DEPOT_CLASS_NAME = 'com.liferay.depot.model.DepotEntry';
 export const OBJECT_DEFINITION_CLASS_NAME =
 	'com.liferay.object.model.ObjectDefinition';
 
