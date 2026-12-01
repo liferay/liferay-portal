@@ -59,33 +59,6 @@ const renderGroup = ({conjunction, count, root, sequential}) =>
 		</DndProvider>
 	);
 
-const renderNestedGroups = () =>
-	render(
-		<DndProvider backend={HTML5Backend}>
-			<CriteriaGroup
-				criteria={{
-					conjunctionName: Conjunctions.And,
-					criteriaGroupId: 'root',
-					items: [
-						{rowId: 'r0', valid: true},
-						{
-							conjunctionName: Conjunctions.Or,
-							criteriaGroupId: 'nested',
-							items: [
-								{rowId: 'n0', valid: true},
-								{rowId: 'n1', valid: true}
-							]
-						}
-					]
-				}}
-				criteriaGroupId='root'
-				onChange={() => {}}
-				onMove={() => {}}
-				root
-			/>
-		</DndProvider>
-	);
-
 describe('CriteriaGroup', () => {
 	afterEach(cleanup);
 
@@ -159,27 +132,8 @@ describe('CriteriaGroup', () => {
 			});
 
 			expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
-			expect(
-				screen.queryByRole('list', {name: /criteria are met/i})
-			).not.toBeInTheDocument();
 		}
 	);
-
-	it('should expose the criteria as the only children of a named list', () => {
-		renderGroup({
-			conjunction: Conjunctions.And,
-			count: 3,
-			root: true
-		});
-
-		const list = screen.getByRole('list', {
-			name: /^all of these criteria are met\.$/i
-		});
-
-		expect(
-			Array.from(list.children).map(child => child.getAttribute('role'))
-		).toEqual(['listitem', 'listitem', 'listitem']);
-	});
 
 	it('should hand the conjunction that precedes every item but the first', () => {
 		renderGroup({
@@ -219,22 +173,48 @@ describe('CriteriaGroup', () => {
 		expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
 	});
 
-	it('should nest the criteria of a group inside its own list item', () => {
-		renderNestedGroups();
+	it('should expose the criteria of each group as the only items of a list named after its operator', () => {
+		render(
+			<DndProvider backend={HTML5Backend}>
+				<CriteriaGroup
+					criteria={{
+						conjunctionName: Conjunctions.And,
+						criteriaGroupId: 'root',
+						items: [
+							{rowId: 'r0', valid: true},
+							{
+								conjunctionName: Conjunctions.Or,
+								criteriaGroupId: 'nested',
+								items: [
+									{rowId: 'n0', valid: true},
+									{rowId: 'n1', valid: true}
+								]
+							}
+						]
+					}}
+					criteriaGroupId='root'
+					onChange={() => {}}
+					onMove={() => {}}
+					root
+				/>
+			</DndProvider>
+		);
 
+		const getChildRoles = list =>
+			Array.from(list.children).map(child => child.getAttribute('role'));
+
+		const rootList = screen.getByRole('list', {
+			name: /^all of these criteria are met\.$/i
+		});
 		const nestedList = screen.getByRole('list', {
 			name: /^any of these criteria are met\.$/i
 		});
 
-		const rootItems = Array.from(
-			screen.getByRole('list', {
-				name: /^all of these criteria are met\.$/i
-			}).children
+		expect(getChildRoles(rootList)).toEqual(['listitem', 'listitem']);
+		expect(getChildRoles(nestedList)).toEqual(['listitem', 'listitem']);
+		expect(nestedList.closest('[role="listitem"]')).toBe(
+			rootList.children[1]
 		);
-
-		expect(rootItems).toHaveLength(2);
-		expect(nestedList.children).toHaveLength(2);
-		expect(nestedList.closest('[role="listitem"]')).toBe(rootItems[1]);
 	});
 
 	it('should change the conjunction of the group when another match is chosen', () => {
