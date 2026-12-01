@@ -2812,10 +2812,6 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 		public void modifiedService(
 			ServiceReference<PortalInstanceLifecycleManager> serviceReference,
 			PortalInstanceLifecycleManager portalInstanceLifecycleManager) {
-
-			removedService(serviceReference, portalInstanceLifecycleManager);
-
-			addingService(serviceReference);
 		}
 
 		@Override
