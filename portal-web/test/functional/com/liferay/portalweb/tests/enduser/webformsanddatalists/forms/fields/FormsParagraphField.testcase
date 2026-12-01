@@ -332,61 +332,6 @@ definition {
 			locator1 = "FormFields#PARAGRAPH_SPECIFIC_FIELD_BY_BODY");
 	}
 
-	@description = "Verify that a Form cannot be saved or published without adding anything in the Body Text"
-	@priority = 5
-	test CannotBeSavedOrPublishedWithoutBodyText {
-		property portal.acceptance = "true";
-		property portal.upstream = "true";
-
-		FormsAdmin.addForm();
-
-		Form.editName(formName = "Form 1");
-
-		Form.gotoAddField(
-			fieldPositionNumber = 0,
-			fieldType = "Paragraph");
-
-		AssertElementPresent(
-			key_fieldFieldLabel = "Body Text",
-			locator1 = "FormFields#FIELD_REQUIRED");
-
-		Click(locator1 = "Button#SAVE");
-
-		Alert.viewErrorMessage(errorMessage = "Setting (Body Text) of field Paragraph is invalid.");
-
-		FormsAdmin.addForm();
-
-		Form.editName(formName = "Form 1");
-
-		Form.gotoAddField(
-			fieldPositionNumber = 0,
-			fieldType = "Paragraph");
-
-		Button.clickPublish();
-
-		Alert.viewErrorMessage(errorMessage = "Setting (Body Text) of field Paragraph is invalid.");
-
-		FormsAdmin.addForm();
-
-		Form.editName(formName = "Form 1");
-
-		Form.gotoAddField(
-			fieldPositionNumber = 0,
-			fieldType = "Paragraph");
-
-		FormFields.editParagraphBody(content = "Test");
-
-		Click(locator1 = "Button#SAVE");
-
-		Alert.viewSuccessMessageText(successMessage = "Your request completed successfully.");
-
-		Refresh();
-
-		Button.clickPublish();
-
-		Alert.viewSuccessMessageText(successMessage = "The form was published successfully.");
-	}
-
 	@description = "Verify that the Body Text supports HTML"
 	@priority = 5
 	test CanSupportHTML {

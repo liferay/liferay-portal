@@ -10,6 +10,7 @@ import {formsPagesTest} from '../../../fixtures/formsPagesTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {getRandomInt} from '../../../utils/getRandomInt';
 import getRandomString from '../../../utils/getRandomString';
+import {waitForAlert} from '../../../utils/waitForAlert';
 import {deleteItems} from './utils/deleteItems';
 
 const test = mergeTests(
@@ -563,6 +564,62 @@ test(
 			'href',
 			'http://www.liferay.com'
 		);
+	}
+);
+
+test(
+	'"Paragraph" field cannot be saved or published without body text',
+	{
+		tag: ['@LPD-117765'],
+	},
+	async ({formBuilderPage, formBuilderSidePanelPage, page}) => {
+		const paragraphEditor = await addParagraphField(
+			formBuilderPage,
+			formBuilderSidePanelPage,
+			'Form' + getRandomInt()
+		);
+
+		await expect(
+			page
+				.locator('label', {hasText: 'Body Text'})
+				.locator('.ddm-label-required')
+		).toBeVisible();
+
+		await formBuilderPage.clickSaveButton();
+
+		await waitForAlert(
+			page,
+			'Setting (Body Text) of field Paragraph is invalid.',
+			{type: 'danger'}
+		);
+
+		await formBuilderPage.publishButton.click();
+
+		await waitForAlert(
+			page,
+			'Setting (Body Text) of field Paragraph is invalid.',
+			{type: 'danger'}
+		);
+
+		await page
+			.locator('.ddm-field-container', {
+				has: page.getByText('Paragraph', {exact: true}),
+			})
+			.click();
+
+		await paragraphEditor.pressSequentially('Test');
+
+		await expect(
+			page.locator('.liferay-ddm-form-field-paragraph-text')
+		).toHaveText('Test');
+
+		await formBuilderPage.clickSaveButton();
+
+		await waitForAlert(page);
+
+		await formBuilderPage.publishButton.click();
+
+		await waitForAlert(page, 'The form was published successfully.');
 	}
 );
 
