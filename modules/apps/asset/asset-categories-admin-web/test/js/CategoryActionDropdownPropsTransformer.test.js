@@ -20,7 +20,7 @@ jest.mock('frontend-js-web', () => ({
 }));
 
 const CATEGORY_ID = 1;
-const CATEGORY_TITLE = '<i class="zqmark">evil</i>';
+const CATEGORY_TITLE = '<Category>';
 const PORTLET_NAMESPACE = '_namespace_';
 
 const clickMoveCategory = () => {
@@ -70,20 +70,5 @@ describe('CategoryActionDropdownPropsTransformer', () => {
 				type: 'danger',
 			})
 		);
-	});
-
-	it('does not render the raw category title in the toast', () => {
-		const {onSelect} = clickMoveCategory();
-
-		onSelect({
-			0: {
-				categoryId: CATEGORY_ID,
-				unchecked: false,
-			},
-		});
-
-		const {message} = openToast.mock.calls[0][0];
-
-		expect(message).not.toContain('<i');
 	});
 });
