@@ -8,6 +8,11 @@ type AssetDisplayPageEntry = {
 	groupId: string;
 };
 
+type AssetEntry = {
+	entryId: string;
+	groupId: string;
+};
+
 type AssetListEntry = {
 	assetListEntryId: string;
 	externalReferenceCode: string;

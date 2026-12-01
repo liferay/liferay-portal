@@ -13,9 +13,11 @@ import {loginTest} from '../../../../fixtures/loginTest';
 import {DataApiHelpers} from '../../../../helpers/ApiHelpers';
 import {liferayConfig} from '../../../../liferay.config';
 import {CollectionsPage} from '../../../../pages/asset-list-web/CollectionsPage';
+import {clickAndExpectToBeVisible} from '../../../../utils/clickAndExpectToBeVisible';
 import {getRandomInt} from '../../../../utils/getRandomInt';
 import getRandomString from '../../../../utils/getRandomString';
 import getBasicWebContentStructureId from '../../../../utils/structured-content/getBasicWebContentStructureId';
+import {waitForAlert} from '../../../../utils/waitForAlert';
 import getCollectionDefinition from '../../../layout-content-page-editor-web/main/utils/getCollectionDefinition';
 import getPageDefinition from '../../../layout-content-page-editor-web/main/utils/getPageDefinition';
 
@@ -293,6 +295,243 @@ test(
 	}
 );
 
+test(
+	'Replaces the segment of a hidden dynamic collection variation with an audience',
+	{tag: '@LPD-118257'},
+	async ({apiHelpers, collectionsPage, page, site}) => {
+		const audienceName = getRandomString() + ' Audience';
+		const collectionName = getRandomString();
+		const segmentName = getRandomString();
+		const segmentTitle = 'Segment' + getRandomInt();
+
+		// Create an audience and a segment
+
+		await apiHelpers.jsonWebServicesAudiencesEntry.addAudiencesEntry({
+			groupERCs: [site.externalReferenceCode],
+			name: audienceName,
+		});
+
+		const segmentsEntry = await addSegmentsEntry({
+			apiHelpers,
+			name: segmentName,
+			site,
+		});
+
+		// Create a dynamic collection with a segment variation that filters
+		// web content by title, hidden while only audiences are enabled
+
+		const assetListEntry =
+			await apiHelpers.jsonWebServicesAssetListEntry.addDynamicAssetListEntry(
+				{
+					groupId: site.id,
+					title: collectionName,
+					typeSettings: [
+						'anyAssetType=true',
+						`groupIds=${site.id}`,
+					].join('\n'),
+				}
+			);
+
+		await apiHelpers.jsonWebServicesAssetListEntry.updateAssetListEntry({
+			assetListEntryId: assetListEntry.assetListEntryId,
+			groupId: site.id,
+			segmentsEntryId: segmentsEntry.segmentsEntryId,
+			typeSettings: [
+				'anyAssetType=true',
+				'filters=' +
+					JSON.stringify([
+						{
+							operatorName: 'contains',
+							propertyName: 'title',
+							quantifier: 'any',
+							value: segmentTitle,
+						},
+					]),
+				`groupIds=${site.id}`,
+			].join('\n'),
+		});
+
+		// Replace the segment of the variation with the audience from the
+		// hidden variations modal
+
+		await collectionsPage.goto(site.friendlyUrlPath);
+
+		await collectionsPage.openCollection(collectionName);
+
+		await clickAndExpectToBeVisible({
+			target: page.getByRole('dialog', {
+				exact: true,
+				name: 'Manage Deprecated Personalized Variation',
+			}),
+			trigger: page
+				.locator('.modal')
+				.filter({hasText: 'Hidden Variations'})
+				.getByRole('button', {exact: true, name: 'Assign Audiences'}),
+		});
+
+		await replaceVariationSegment({audienceName, page, segmentName});
+
+		// The audience variation has the filter of the segment variation,
+		// which no longer exists
+
+		await expect(
+			page.locator('.sortable-list-item').filter({hasText: audienceName})
+		).toBeVisible();
+
+		await expect(
+			collectionsPage.conditionBuilder.getByRole('textbox')
+		).toHaveValue(segmentTitle);
+
+		await clickAndExpectToBeVisible({
+			target: page
+				.locator('.modal')
+				.filter({hasText: 'New Personalized Variation'}),
+			trigger: page.getByRole('button', {name: 'Create Variation'}),
+		});
+	}
+);
+
+test(
+	'Replaces the segment of a hidden manual collection variation with an audience',
+	{tag: '@LPD-118257'},
+	async ({apiHelpers, collectionsPage, page, site}) => {
+		const audienceName = getRandomString() + ' Audience';
+		const collectionName = getRandomString();
+		const segmentName = getRandomString();
+		const webContentTitle = getRandomString();
+
+		// Create an audience, a segment, and a web content article
+
+		await apiHelpers.jsonWebServicesAudiencesEntry.addAudiencesEntry({
+			groupERCs: [site.externalReferenceCode],
+			name: audienceName,
+		});
+
+		const segmentsEntry = await addSegmentsEntry({
+			apiHelpers,
+			name: segmentName,
+			site,
+		});
+
+		const webContent =
+			await apiHelpers.jsonWebServicesJournal.addWebContent({
+				ddmStructureId: await getBasicWebContentStructureId(apiHelpers),
+				groupId: site.id,
+				titleMap: {en_US: webContentTitle},
+			});
+
+		// Create a manual collection with a segment variation, hidden while
+		// only audiences are enabled
+
+		await collectionsPage.goto(site.friendlyUrlPath);
+
+		await collectionsPage.addNewManualCollection(collectionName);
+
+		await collectionsPage.configureSourceItemType({
+			itemSubtype: 'Basic Web Content',
+			itemType: 'Web Content Article',
+		});
+
+		await collectionsPage.save();
+
+		const assetEntry = await apiHelpers.jsonWebServicesAssetEntry.getEntry({
+			className: 'com.liferay.journal.model.JournalArticle',
+			classPK: String(webContent.resourcePrimKey),
+		});
+
+		const assetListEntryId = String(
+			await collectionsPage.getCollectionClassPK(
+				collectionName,
+				site.friendlyUrlPath
+			)
+		);
+
+		await apiHelpers.jsonWebServicesAssetListEntry.addAssetEntrySelection({
+			assetEntryId: assetEntry.entryId,
+			assetListEntryId,
+			groupId: site.id,
+			segmentsEntryId: segmentsEntry.segmentsEntryId,
+		});
+
+		// The hidden variations modal is shown only the first time
+
+		const sessionClickResponsePromise = page.waitForResponse(
+			(response) =>
+				response.url().includes('session_click') &&
+				response
+					.request()
+					.postData()
+					?.includes(
+						`hasHiddenVariationsModalBeenShown_${assetListEntryId}"`
+					)
+		);
+
+		await collectionsPage.openCollection(collectionName);
+
+		const hiddenVariationsModal = page
+			.locator('.modal')
+			.filter({hasText: 'Hidden Variations'});
+
+		await expect(hiddenVariationsModal).toBeVisible();
+
+		await sessionClickResponsePromise;
+
+		await hiddenVariationsModal
+			.getByRole('button', {exact: true, name: 'Not Now'})
+			.click();
+
+		await expect(hiddenVariationsModal).not.toBeVisible();
+
+		await page.reload();
+
+		await expect(
+			page.getByRole('button', {name: 'Add Personalized Variation'})
+		).toBeVisible();
+
+		await expect(hiddenVariationsModal).not.toBeVisible();
+
+		// Replace the segment of the variation with the audience from the
+		// add variation dropdown
+
+		await clickAndExpectToBeVisible({
+			target: page.getByRole('menuitem', {
+				name: 'Manage Deprecated Personalized Variations',
+			}),
+			trigger: page.getByRole('button', {name: 'Create Variation'}),
+		});
+
+		await clickAndExpectToBeVisible({
+			target: page.getByRole('dialog', {
+				exact: true,
+				name: 'Manage Deprecated Personalized Variation',
+			}),
+			trigger: page.getByRole('menuitem', {
+				name: 'Manage Deprecated Personalized Variations',
+			}),
+		});
+
+		await replaceVariationSegment({audienceName, page, segmentName});
+
+		// The audience variation has the selected items of the segment
+		// variation, which no longer exists
+
+		await expect(
+			page.locator('.sortable-list-item').filter({hasText: audienceName})
+		).toBeVisible();
+
+		await expect(
+			page.getByRole('cell', {name: webContentTitle}).first()
+		).toBeVisible();
+
+		await clickAndExpectToBeVisible({
+			target: page
+				.locator('.modal')
+				.filter({hasText: 'New Personalized Variation'}),
+			trigger: page.getByRole('button', {name: 'Create Variation'}),
+		});
+	}
+);
+
 type CookieAudience = {
 	audiencesEntry: {externalReferenceCode: string; name: string};
 	cookieName: string;
@@ -345,6 +584,31 @@ async function addCookieAudience(
 		});
 
 	return {audiencesEntry, cookieName};
+}
+
+async function addSegmentsEntry({
+	apiHelpers,
+	name,
+	site,
+}: {
+	apiHelpers: DataApiHelpers;
+	name: string;
+	site: Site;
+}) {
+	return await apiHelpers.jsonWebServicesSegmentsEntry.addSegmentsEntry({
+		criteria: {
+			criteria: {
+				user: {
+					conjunction: 'and',
+					filterString: `(firstName eq 'Test')`,
+					typeValue: 'model',
+				},
+			},
+			filterString: {model: `(firstName eq 'Test')`},
+		},
+		groupId: site.id,
+		name,
+	});
 }
 
 async function configureTitleFilteredWebContent(
@@ -498,4 +762,37 @@ async function expectDetectedAudiences(
 			)
 		).toEqual([]);
 	}).toPass();
+}
+
+async function replaceVariationSegment({
+	audienceName,
+	page,
+	segmentName,
+}: {
+	audienceName: string;
+	page: Page;
+	segmentName: string;
+}) {
+	const manageDeprecatedVariationsModal = page.getByRole('dialog', {
+		exact: true,
+		name: 'Manage Deprecated Personalized Variation',
+	});
+
+	await manageDeprecatedVariationsModal
+		.getByRole('combobox', {name: 'Deprecated Personalized Variation'})
+		.click();
+
+	await page.getByRole('option', {exact: true, name: segmentName}).click();
+
+	await manageDeprecatedVariationsModal
+		.getByRole('combobox', {exact: true, name: 'Audience'})
+		.click();
+
+	await page.getByRole('option', {exact: true, name: audienceName}).click();
+
+	await manageDeprecatedVariationsModal
+		.getByRole('button', {exact: true, name: 'Replace Segment'})
+		.click();
+
+	await waitForAlert(page);
 }

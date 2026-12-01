@@ -15,6 +15,42 @@ export class JSONWebServicesAssetListEntryApiHelper {
 		this.basePath = '/api/jsonws/assetlist.assetlistentry';
 	}
 
+	async addAssetEntrySelection({
+		assetEntryId,
+		assetListEntryId,
+		groupId,
+		segmentsEntryId = '0',
+	}: {
+		assetEntryId: string;
+		assetListEntryId: string;
+		groupId: string;
+		segmentsEntryId?: string;
+	}): Promise<void> {
+		const user =
+			await this.apiHelpers.headlessAdminUser.getUserAccountByEmailAddress(
+				'test@liferay.com'
+			);
+
+		const urlSearchParams = new URLSearchParams();
+
+		urlSearchParams.append('assetListEntryId', assetListEntryId);
+		urlSearchParams.append('assetEntryId', assetEntryId);
+		urlSearchParams.append('segmentsEntryId', segmentsEntryId);
+		urlSearchParams.append(
+			'serviceContext',
+			JSON.stringify({scopeGroupId: groupId, userId: user.userId})
+		);
+
+		await this.apiHelpers.post(
+			`${liferayConfig.environment.baseUrl}${this.basePath}/add-asset-entry-selection`,
+			{
+				data: urlSearchParams.toString(),
+				failOnStatusCode: true,
+				headers: await this.apiHelpers.getJSONWebServicesHeaders(),
+			}
+		);
+	}
+
 	async addDynamicAssetListEntry({
 		groupId,
 		title,
