@@ -8,9 +8,13 @@ package com.liferay.headless.commerce.admin.inventory.internal.dto.v1_0.converte
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseService;
 import com.liferay.headless.commerce.admin.inventory.dto.v1_0.Warehouse;
+import com.liferay.headless.commerce.admin.inventory.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.commerce.core.util.LanguageUtils;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
+import com.liferay.portal.vulcan.fields.NestedFieldsSupplier;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -50,6 +54,15 @@ public class WarehouseDTOConverter
 					() ->
 						commerceInventoryWarehouse.
 							getCountryTwoLettersISOCode());
+				setCreator(
+					() -> NestedFieldsSupplier.supply(
+						"creator",
+						fieldName -> CreatorUtil.toCreator(
+							_portal,
+							_userLocalService.fetchUser(
+								commerceInventoryWarehouse.getUserId()))));
+				setDateCreated(commerceInventoryWarehouse::getCreateDate);
+				setDateModified(commerceInventoryWarehouse::getModifiedDate);
 				setDescription(
 					() -> LanguageUtils.getLanguageIdMap(
 						commerceInventoryWarehouse.getDescriptionMap()));
@@ -79,5 +92,11 @@ public class WarehouseDTOConverter
 	@Reference
 	private CommerceInventoryWarehouseService
 		_commerceInventoryWarehouseService;
+
+	@Reference
+	private Portal _portal;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }

@@ -84,48 +84,8 @@ public class WarehouseResourceImpl extends BaseWarehouseResourceImpl {
 	}
 
 	@Override
-	public Warehouse getWarehouseByExternalReferenceCode(
-			String externalReferenceCode)
-		throws Exception {
-
-		CommerceInventoryWarehouse commerceInventoryWarehouse =
-			_commerceInventoryWarehouseService.
-				fetchCommerceInventoryWarehouseByExternalReferenceCode(
-					externalReferenceCode, contextCompany.getCompanyId());
-
-		if (commerceInventoryWarehouse == null) {
-			throw new NoSuchInventoryWarehouseException(
-				"Unable to find warehouse with external reference code " +
-					externalReferenceCode);
-		}
-
-		return _toWarehouse(commerceInventoryWarehouse);
-	}
-
-	@Override
 	public Warehouse getWarehouseId(Long id) throws Exception {
 		return _toWarehouse(GetterUtil.getLong(id));
-	}
-
-	@Override
-	public Page<Warehouse> getWarehousesPage(
-			String search, Filter filter, Pagination pagination, Sort[] sorts)
-		throws Exception {
-
-		return SearchUtil.search(
-			Collections.emptyMap(),
-			booleanQuery -> booleanQuery.getPreBooleanFilter(), filter,
-			CommerceInventoryWarehouse.class.getName(), search, pagination,
-			queryConfig -> queryConfig.setSelectedFieldNames(
-				Field.ENTRY_CLASS_PK),
-			searchContext -> searchContext.setCompanyId(
-				contextCompany.getCompanyId()),
-			sorts,
-			document -> _toWarehouse(
-				_commerceInventoryWarehouseService.
-					getCommerceInventoryWarehouse(
-						GetterUtil.getLong(
-							document.get(Field.ENTRY_CLASS_PK)))));
 	}
 
 	@Override
@@ -166,7 +126,47 @@ public class WarehouseResourceImpl extends BaseWarehouseResourceImpl {
 	}
 
 	@Override
-	public Warehouse postWarehouse(Warehouse warehouse) throws Exception {
+	protected Warehouse doGetWarehouseByExternalReferenceCode(
+			String externalReferenceCode)
+		throws Exception {
+
+		CommerceInventoryWarehouse commerceInventoryWarehouse =
+			_commerceInventoryWarehouseService.
+				fetchCommerceInventoryWarehouseByExternalReferenceCode(
+					externalReferenceCode, contextCompany.getCompanyId());
+
+		if (commerceInventoryWarehouse == null) {
+			throw new NoSuchInventoryWarehouseException(
+				"Unable to find warehouse with external reference code " +
+					externalReferenceCode);
+		}
+
+		return _toWarehouse(commerceInventoryWarehouse);
+	}
+
+	@Override
+	protected Page<Warehouse> doGetWarehousesPage(
+			String search, Filter filter, Pagination pagination, Sort[] sorts)
+		throws Exception {
+
+		return SearchUtil.search(
+			Collections.emptyMap(),
+			booleanQuery -> booleanQuery.getPreBooleanFilter(), filter,
+			CommerceInventoryWarehouse.class.getName(), search, pagination,
+			queryConfig -> queryConfig.setSelectedFieldNames(
+				Field.ENTRY_CLASS_PK),
+			searchContext -> searchContext.setCompanyId(
+				contextCompany.getCompanyId()),
+			sorts,
+			document -> _toWarehouse(
+				_commerceInventoryWarehouseService.
+					getCommerceInventoryWarehouse(
+						GetterUtil.getLong(
+							document.get(Field.ENTRY_CLASS_PK)))));
+	}
+
+	@Override
+	protected Warehouse doPostWarehouse(Warehouse warehouse) throws Exception {
 		CommerceInventoryWarehouse commerceInventoryWarehouse =
 			_commerceInventoryWarehouseService.
 				fetchCommerceInventoryWarehouseByExternalReferenceCode(
@@ -203,7 +203,7 @@ public class WarehouseResourceImpl extends BaseWarehouseResourceImpl {
 	}
 
 	@Override
-	public Warehouse putWarehouseByExternalReferenceCode(
+	protected Warehouse doPutWarehouseByExternalReferenceCode(
 			String externalReferenceCode, Warehouse warehouse)
 		throws Exception {
 
@@ -257,6 +257,16 @@ public class WarehouseResourceImpl extends BaseWarehouseResourceImpl {
 		_updateNestedResources(warehouse, commerceInventoryWarehouse);
 
 		return _toWarehouse(commerceInventoryWarehouse);
+	}
+
+	@Override
+	protected Long getPermissionCheckerGroupId(Object id) {
+		return 0L;
+	}
+
+	@Override
+	protected String getPermissionCheckerResourceName(Object id) {
+		return CommerceInventoryWarehouse.class.getName();
 	}
 
 	private Map<String, Map<String, String>> _getActions(
