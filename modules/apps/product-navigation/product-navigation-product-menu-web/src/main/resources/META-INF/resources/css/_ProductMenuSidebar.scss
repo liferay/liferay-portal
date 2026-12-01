@@ -45,8 +45,6 @@
 html#{$cadmin-selector} {
 	.cadmin.product-menu-sidebar {
 		--cadmin-c-slideout-sidebar-width: 280px;
-		--cadmin-c-slideout-transition-in: all 0.14s ease-out;
-		--cadmin-c-slideout-transition-out: all 0.14s ease-out;
 		--skeleton-shimmer-color: #{$cadmin-light-l1};
 
 		.c-slideout-start .sidebar-light.skeleton {

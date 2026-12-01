@@ -24,8 +24,6 @@ $side-navigation-scope-item-height: 2.5rem;
 html#{$cadmin-selector} {
 	.cadmin.side-navigation-container {
 		--cadmin-c-slideout-sidebar-width: 280px;
-		--cadmin-c-slideout-transition-in: all 0.14s ease-out;
-		--cadmin-c-slideout-transition-out: all 0.14s ease-out;
 		--skeleton-shimmer-color: #{$cadmin-light-l1};
 
 		a.nav-link {
