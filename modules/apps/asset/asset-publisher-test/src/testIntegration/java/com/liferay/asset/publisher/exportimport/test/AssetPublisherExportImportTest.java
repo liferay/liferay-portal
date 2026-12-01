@@ -600,16 +600,13 @@ public class AssetPublisherExportImportTest extends BaseExportImportTestCase {
 		AssetCategory assetCategory = AssetTestUtil.addCategory(
 			group.getGroupId(), assetVocabulary.getVocabularyId());
 
+		AssetVocabulary remoteAssetVocabulary = AssetTestUtil.addVocabulary(
+			assetVocabulary.getExternalReferenceCode(),
+			importedGroup.getGroupId());
+
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
 				importedGroup.getGroupId());
-
-		serviceContext.setUuid(assetVocabulary.getUuid());
-
-		AssetVocabulary remoteAssetVocabulary =
-			_assetVocabularyLocalService.addVocabulary(
-				TestPropsValues.getUserId(), importedGroup.getGroupId(),
-				RandomTestUtil.randomString(), serviceContext);
 
 		serviceContext.setUuid(assetCategory.getUuid());
 
@@ -1570,8 +1567,10 @@ public class AssetPublisherExportImportTest extends BaseExportImportTestCase {
 				"anyClassTypeDLFileEntryAssetRendererFactory", null));
 
 		AssetVocabulary liveAssetVocabulary =
-			_assetVocabularyLocalService.fetchAssetVocabularyByUuidAndGroupId(
-				assetVocabulary.getUuid(), group.getGroupId());
+			_assetVocabularyLocalService.
+				fetchAssetVocabularyByExternalReferenceCode(
+					assetVocabulary.getExternalReferenceCode(),
+					group.getGroupId());
 
 		Assert.assertEquals(
 			String.valueOf(liveAssetVocabulary.getVocabularyId()),
