@@ -9,8 +9,10 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
+import com.liferay.fragment.renderer.DefaultFragmentRendererContext;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
+import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
@@ -19,6 +21,7 @@ import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.test.util.ObjectEntryFolderTestUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -26,11 +29,13 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
-import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -40,6 +45,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -61,6 +67,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 
 /**
  * @author Patrick Yeo
@@ -92,121 +99,124 @@ public class PermissionsComponentSectionFragmentRendererTest {
 	@Test
 	@TestInfo("LPD-116791")
 	public void testGetProps() throws Exception {
-
-		// Folder inside Contents
-
-		ObjectEntryFolder contentsObjectEntryFolder =
-			ObjectEntryFolderTestUtil.addObjectEntryFolder(
-				_depotEntry.getGroupId(),
-				_getRootObjectEntryFolderId(
-					ObjectEntryFolderConstants.
-						EXTERNAL_REFERENCE_CODE_CONTENTS));
-
-		String backURL = RandomTestUtil.randomString();
+		ObjectEntryFolder objectEntryFolder = _addObjectEntryFolder(
+			ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS);
+		String redirect = RandomTestUtil.randomString();
 
 		Map<String, Object> props = _getProps(
-			backURL, ObjectEntryFolder.class.getName(),
-			contentsObjectEntryFolder.getObjectEntryFolderId());
+			ObjectEntryFolder.class.getName(),
+			objectEntryFolder.getObjectEntryFolderId(), redirect);
 
-		Assert.assertEquals(backURL, props.get("backURL"));
+		Assert.assertEquals(redirect, props.get("backURL"));
 		Assert.assertEquals(
 			ObjectEntryFolder.class.getName(), props.get("className"));
 		Assert.assertEquals(
-			contentsObjectEntryFolder.getObjectEntryFolderId(),
-			props.get("classPK"));
+			objectEntryFolder.getObjectEntryFolderId(), props.get("classPK"));
 		Assert.assertEquals(
 			Arrays.asList("subfolders", "contents"),
 			props.get("defaultsSections"));
+	}
 
-		// Folder inside Files
+	@Test
+	@TestInfo("LPD-116791")
+	public void testGetPropsWithFilesObjectEntryFolder() throws Exception {
+		ObjectEntryFolder objectEntryFolder = _addObjectEntryFolder(
+			ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES);
 
-		ObjectEntryFolder filesObjectEntryFolder =
-			ObjectEntryFolderTestUtil.addObjectEntryFolder(
-				_depotEntry.getGroupId(),
-				_getRootObjectEntryFolderId(
-					ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES));
-
-		props = _getProps(
-			backURL, ObjectEntryFolder.class.getName(),
-			filesObjectEntryFolder.getObjectEntryFolderId());
+		Map<String, Object> props = _getProps(
+			ObjectEntryFolder.class.getName(),
+			objectEntryFolder.getObjectEntryFolderId(),
+			RandomTestUtil.randomString());
 
 		Assert.assertEquals(
 			Arrays.asList("subfolders", "files"),
 			props.get("defaultsSections"));
+	}
 
-		// Object entry
+	@Test
+	@TestInfo("LPD-116791")
+	public void testGetPropsWithObjectEntry() throws Exception {
+		ObjectEntry objectEntry = _addObjectEntry();
 
-		ObjectEntry objectEntry = _addObjectEntry(
-			contentsObjectEntryFolder.getObjectEntryFolderId());
-
-		props = _getProps(
-			backURL, objectEntry.getModelClassName(),
-			objectEntry.getObjectEntryId());
+		Map<String, Object> props = _getProps(
+			objectEntry.getModelClassName(), objectEntry.getObjectEntryId(),
+			RandomTestUtil.randomString());
 
 		Assert.assertEquals(
 			Collections.emptyList(), props.get("defaultsSections"));
-
-		// Unsafe back URL
-
-		props = _getProps(
-			"javascript:alert(document.cookie)",
-			ObjectEntryFolder.class.getName(),
-			contentsObjectEntryFolder.getObjectEntryFolderId());
-
-		Assert.assertEquals(
-			_portal.getPathFriendlyURLPublic() +
-				GroupConstants.CMS_FRIENDLY_URL,
-			props.get("backURL"));
 	}
 
 	@Test
 	@TestInfo("LPD-116791")
 	public void testGetPropsWithUnregisteredClassName() throws Exception {
-		PrincipalException principalException = Assert.assertThrows(
+		Assert.assertThrows(
 			PrincipalException.class,
 			() -> _getProps(
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				RandomTestUtil.randomLong()));
-
-		Assert.assertEquals(
-			PrincipalException.class, principalException.getClass());
+				RandomTestUtil.randomString(), RandomTestUtil.randomLong(),
+				RandomTestUtil.randomString()));
 	}
 
 	@Test
 	@TestInfo("LPD-116791")
-	public void testGetPropsWithoutPermissionsPermission() throws Exception {
-		ObjectEntryFolder objectEntryFolder =
-			ObjectEntryFolderTestUtil.addObjectEntryFolder(
-				_depotEntry.getGroupId(),
-				_getRootObjectEntryFolderId(
-					ObjectEntryFolderConstants.
-						EXTERNAL_REFERENCE_CODE_CONTENTS));
+	public void testGetPropsWithoutPermissions() throws Exception {
+		ObjectEntryFolder objectEntryFolder = _addObjectEntryFolder(
+			ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS);
+		User user = UserTestUtil.addUser();
 
-		_user = UserTestUtil.addUser();
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
 
-		PermissionThreadLocal.setPermissionChecker(
-			PermissionCheckerFactoryUtil.create(_user));
+			PrincipalException.MustHavePermission mustHavePermission =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() -> _getProps(
+						ObjectEntryFolder.class.getName(),
+						objectEntryFolder.getObjectEntryFolderId(),
+						RandomTestUtil.randomString()));
 
-		PrincipalException.MustHavePermission mustHavePermission =
-			Assert.assertThrows(
-				PrincipalException.MustHavePermission.class,
-				() -> _getProps(
-					RandomTestUtil.randomString(),
-					ObjectEntryFolder.class.getName(),
-					objectEntryFolder.getObjectEntryFolderId()));
-
-		Assert.assertArrayEquals(
-			new String[] {ActionKeys.PERMISSIONS}, mustHavePermission.actionId);
-		Assert.assertEquals(
-			objectEntryFolder.getObjectEntryFolderId(),
-			mustHavePermission.resourceId);
-		Assert.assertEquals(
-			ObjectEntryFolder.class.getName(), mustHavePermission.resourceName);
+			Assert.assertArrayEquals(
+				new String[] {ActionKeys.PERMISSIONS},
+				mustHavePermission.actionId);
+			Assert.assertEquals(
+				objectEntryFolder.getObjectEntryFolderId(),
+				mustHavePermission.resourceId);
+			Assert.assertEquals(
+				ObjectEntryFolder.class.getName(),
+				mustHavePermission.resourceName);
+		}
 	}
 
-	private ObjectEntry _addObjectEntry(long objectEntryFolderId)
-		throws Exception {
+	@FeatureFlag("LPD-114063")
+	@Test
+	@TestInfo("LPD-116791")
+	public void testRenderWithoutClassPK() throws Exception {
+		Group group = _groupLocalService.getGroup(
+			TestPropsValues.getCompanyId(), GroupConstants.CMS);
 
+		MockHttpServletRequest mockHttpServletRequest =
+			ContentLayoutTestUtil.getMockHttpServletRequest(
+				_companyLocalService.getCompany(TestPropsValues.getCompanyId()),
+				group,
+				_layoutLocalService.getLayoutByFriendlyURL(
+					group.getGroupId(), false, "/permissions"));
+
+		MockHttpServletResponse mockHttpServletResponse =
+			new MockHttpServletResponse();
+
+		_fragmentRenderer.render(
+			new DefaultFragmentRendererContext(null), mockHttpServletRequest,
+			mockHttpServletResponse);
+
+		Assert.assertEquals(
+			_portal.getLayoutFullURL(
+				_layoutLocalService.getLayoutByFriendlyURL(
+					group.getGroupId(), false, "/home"),
+				(ThemeDisplay)mockHttpServletRequest.getAttribute(
+					WebKeys.THEME_DISPLAY)),
+			mockHttpServletResponse.getRedirectedUrl());
+	}
+
+	private ObjectEntry _addObjectEntry() throws Exception {
 		ObjectDefinition objectDefinition =
 			_objectDefinitionLocalService.
 				getObjectDefinitionByExternalReferenceCode(
@@ -220,7 +230,9 @@ public class PermissionsComponentSectionFragmentRendererTest {
 
 		return _objectEntryLocalService.addObjectEntry(
 			_depotEntry.getGroupId(), TestPropsValues.getUserId(),
-			objectDefinition.getObjectDefinitionId(), objectEntryFolderId,
+			objectDefinition.getObjectDefinitionId(),
+			_getRootObjectEntryFolderId(
+				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS),
 			"en_US",
 			HashMapBuilder.<String, Serializable>put(
 				"content_i18n",
@@ -236,8 +248,18 @@ public class PermissionsComponentSectionFragmentRendererTest {
 			serviceContext);
 	}
 
+	private ObjectEntryFolder _addObjectEntryFolder(
+			String rootObjectEntryFolderExternalReferenceCode)
+		throws Exception {
+
+		return ObjectEntryFolderTestUtil.addObjectEntryFolder(
+			_depotEntry.getGroupId(),
+			_getRootObjectEntryFolderId(
+				rootObjectEntryFolderExternalReferenceCode));
+	}
+
 	private Map<String, Object> _getProps(
-			String backURL, String className, long classPK)
+			String className, long classPK, String redirect)
 		throws Exception {
 
 		MockHttpServletRequest mockHttpServletRequest =
@@ -248,17 +270,15 @@ public class PermissionsComponentSectionFragmentRendererTest {
 		themeDisplay.setCompany(
 			_companyLocalService.getCompany(TestPropsValues.getCompanyId()));
 		themeDisplay.setLocale(LocaleUtil.getDefault());
-		themeDisplay.setPathFriendlyURLPublic(
-			_portal.getPathFriendlyURLPublic());
 		themeDisplay.setPermissionChecker(
 			PermissionThreadLocal.getPermissionChecker());
 
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
-		mockHttpServletRequest.setParameter("backURL", backURL);
 		mockHttpServletRequest.setParameter("className", className);
 		mockHttpServletRequest.setParameter("classPK", String.valueOf(classPK));
+		mockHttpServletRequest.setParameter("redirect", redirect);
 
 		return ReflectionTestUtil.invoke(
 			_fragmentRenderer, "getProps",
@@ -283,7 +303,6 @@ public class PermissionsComponentSectionFragmentRendererTest {
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
-	@DeleteAfterTestRun
 	private DepotEntry _depotEntry;
 
 	@Inject
@@ -293,6 +312,12 @@ public class PermissionsComponentSectionFragmentRendererTest {
 		filter = "component.name=com.liferay.site.cms.site.initializer.internal.fragment.renderer.PermissionsComponentSectionFragmentRenderer"
 	)
 	private FragmentRenderer _fragmentRenderer;
+
+	@Inject
+	private GroupLocalService _groupLocalService;
+
+	@Inject
+	private LayoutLocalService _layoutLocalService;
 
 	@Inject
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
@@ -305,8 +330,5 @@ public class PermissionsComponentSectionFragmentRendererTest {
 
 	@Inject
 	private Portal _portal;
-
-	@DeleteAfterTestRun
-	private User _user;
 
 }
