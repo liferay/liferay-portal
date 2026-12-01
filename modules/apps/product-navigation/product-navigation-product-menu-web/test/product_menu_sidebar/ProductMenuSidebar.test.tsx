@@ -56,8 +56,6 @@ const renderComponent = (
 			navigationItemsURL="navigationItemsURL"
 			selectedPortletId="blogs"
 			sidebarStateSessionKey="sidebarStateSessionKey"
-			siteItemSelectedEventName="siteItemSelectedEventName"
-			siteItemSelectorURL="siteItemSelectorURL"
 			visible
 			{...props}
 		/>
@@ -415,7 +413,7 @@ describe('ProductMenuSidebar', () => {
 			await waitFor(() => expect(pageTreeRequests).toBe(2));
 		});
 
-		it('shows the Page Tree with the site selector hidden', async () => {
+		it('shows the Page Tree with a link to the pages administration', async () => {
 			renderPageTree(true);
 
 			expect(
@@ -424,9 +422,6 @@ describe('ProductMenuSidebar', () => {
 				})
 			).toHaveAttribute('href', 'administrationPortletURL');
 			expect(screen.getByText('page-tree')).toBeInTheDocument();
-			expect(
-				screen.queryByLabelText('go-to-other-site')
-			).not.toBeInTheDocument();
 		});
 	});
 });

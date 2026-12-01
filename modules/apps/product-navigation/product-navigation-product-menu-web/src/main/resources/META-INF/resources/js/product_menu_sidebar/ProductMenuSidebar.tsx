@@ -5,7 +5,6 @@
 
 import {
 	UnifiedSidebar,
-	UnifiedSidebarSiteSelector,
 	useUnifiedSidebarExpandedKeys,
 	useUnifiedSidebarFilter,
 	useUnifiedSidebarItems,
@@ -34,8 +33,6 @@ interface Props {
 	};
 	selectedPortletId: string;
 	sidebarStateSessionKey: string;
-	siteItemSelectedEventName: string;
-	siteItemSelectorURL: string;
 	staging?: ProductMenuSidebarStagingProps;
 	visible: boolean;
 }
@@ -51,8 +48,6 @@ function ProductMenuSidebar({
 	pageTree,
 	selectedPortletId,
 	sidebarStateSessionKey,
-	siteItemSelectedEventName,
-	siteItemSelectorURL,
 	staging,
 	visible: initialVisible,
 }: Props) {
@@ -135,14 +130,6 @@ function ProductMenuSidebar({
 			backdropContainerProps={{className: 'cadmin'}}
 			canonicalName={canonicalName}
 			categoryImageUrl={imageURL}
-			headerActions={
-				showPageTree ? undefined : (
-					<UnifiedSidebarSiteSelector
-						eventName={siteItemSelectedEventName}
-						url={siteItemSelectorURL}
-					/>
-				)
-			}
 			label={showPageTree ? Liferay.Language.get('page-tree') : label}
 			navigationId="com_liferay_product_navigation_product_menu_web_sidebar"
 			onBack={

@@ -12,7 +12,6 @@ import {
 	UnifiedSidebarItemContent,
 	UnifiedSidebarResultsSkeleton,
 	UnifiedSidebarSearchInput,
-	UnifiedSidebarSiteSelector,
 	countUnifiedSidebarItems,
 	useId,
 	useUnifiedSidebarExpandedKeys,
@@ -42,8 +41,6 @@ interface Props {
 	navigationItemsURL: string;
 	selectedPortletId: string;
 	sidebarStateSessionKey: string;
-	siteAdministrationItemSelectedEventName: string;
-	siteAdministrationItemSelectorUrl: string;
 	visible: boolean;
 }
 
@@ -59,8 +56,6 @@ function SideNavigation({
 	navigationItemsURL,
 	selectedPortletId,
 	sidebarStateSessionKey,
-	siteAdministrationItemSelectedEventName,
-	siteAdministrationItemSelectorUrl,
 	visible: initialVisible,
 }: Props) {
 	const containerRef = useRef<HTMLElement | null>(
@@ -126,15 +121,6 @@ function SideNavigation({
 			colorScheme={colorScheme}
 			colorSchemeSessionKey={colorSchemeSessionKey}
 			containerRef={containerRef}
-			headerActions={
-				siteAdministrationItemSelectedEventName &&
-				siteAdministrationItemSelectorUrl ? (
-					<UnifiedSidebarSiteSelector
-						eventName={siteAdministrationItemSelectedEventName}
-						url={siteAdministrationItemSelectorUrl}
-					/>
-				) : undefined
-			}
 			label={label}
 			navigationId="com_liferay_application_list_taglib_side_navigation"
 			onOpenChange={updateVisible}

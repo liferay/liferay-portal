@@ -116,8 +116,6 @@ const renderComponent = ({
 			navigationItemsURL="navigationItemsURL"
 			selectedPortletId={selectedPortletId}
 			sidebarStateSessionKey="sidebarStateSessionKey"
-			siteAdministrationItemSelectedEventName="siteAdministrationItemSelectedEventName"
-			siteAdministrationItemSelectorUrl="siteAdministrationItemSelectorUrl"
 			visible
 		/>
 	);

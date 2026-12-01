@@ -8,7 +8,6 @@ import {expect, mergeTests} from '@playwright/test';
 import {globalMenuPagesTest} from '../../../fixtures/globalMenuPagesTest';
 import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
-import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import {closeProductMenu, openProductMenu} from '../../../utils/productMenu';
 import {waitForPageToBeLoaded} from '../../../utils/waitForPageToBeLoaded';
 import {contentDashboardPagesTest} from '../../content-dashboard-web/main/fixtures/contentDashboardPagesTest';
@@ -46,36 +45,6 @@ test(
 			).toBeAttached();
 			await expect(homeItem).not.toHaveClass(/active/);
 			await expect(userGroupsItem).toHaveClass(/active/);
-		});
-	}
-);
-
-test(
-	'A user can select a site using the site selector',
-	{tag: '@LPD-73706'},
-	async ({globalMenuPage, page}) => {
-		await test.step('Go to an Applications Panel page', async () => {
-			await globalMenuPage.goToApplications();
-		});
-
-		await test.step('Open site selector and select a site', async () => {
-			const goToOtherSiteButton = page.getByRole('button', {
-				name: 'Go to Other Site',
-			});
-
-			await clickAndExpectToBeVisible({
-				target: page.getByRole('heading', {
-					name: 'Select Site',
-				}),
-				trigger: goToOtherSiteButton,
-			});
-
-			await page
-				.frameLocator('iframe[title="Select Site"]')
-				.getByRole('link', {exact: true, name: 'Liferay DXP Site'})
-				.click();
-
-			await waitForPageToBeLoaded(page);
 		});
 	}
 );
