@@ -6,7 +6,6 @@
 package com.liferay.portal.security.fips.internal.osgi.commands.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.osgi.util.osgi.commands.OSGiCommands;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
@@ -46,24 +45,58 @@ public class FIPSOSGiCommandsTest {
 
 	@Test
 	public void testCheck() throws Exception {
+		try (SafeCloseable safeCloseable1 =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"COMPANY_ENCRYPTION_ALGORITHM", "AES", false);
+			SafeCloseable safeCloseable2 =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"DEFAULT_ADMIN_PASSWORD", RandomTestUtil.randomString(14));
+			SafeCloseable safeCloseable3 =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"PASSWORDS_DEFAULT_POLICY_MIN_LENGTH", 14);
+			SafeCloseable safeCloseable4 =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"PASSWORDS_ENCRYPTION_ALGORITHM",
+					"PBKDF2WithHmacSHA256/256/1300000", false);
+			SafeCloseable safeCloseable5 =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"TUNNEL_UTIL_VERIFY_SSL_HOSTNAME", "true", false);
+			SafeCloseable safeCloseable6 =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"TUNNELING_SERVLET_ENCRYPTION_ALGORITHM", "AES")) {
+
+			Assert.assertEquals(
+				"No FIPS boot blockers were found\nOnly the FIPS boot checks " +
+					"the JVM, including the security providers, the " +
+						"SecureRandom provider, and the TLS and certificate " +
+							"revocation properties",
+				_check());
+		}
+
 		try (SafeCloseable safeCloseable =
 				PropsValuesTestUtil.swapWithSafeCloseable(
 					"PASSWORDS_DEFAULT_POLICY_MIN_LENGTH", 13)) {
 
-			String output = _check();
+			String message = _check();
 
-			Assert.assertFalse(output.contains("key encryption key"));
 			Assert.assertTrue(
-				output.contains(
+				message,
+				message.startsWith(
+					"The following FIPS boot blockers were found:"));
+			Assert.assertFalse(message, message.contains("Key Encryption Key"));
+			Assert.assertTrue(
+				message,
+				message.contains(
 					StringBundler.concat(
-						"Passwords\n- FIPS mode requires the property \"",
+						"Passwords: FIPS mode requires the property \"",
 						PropsKeys.PASSWORDS_DEFAULT_POLICY_MIN_LENGTH,
 						"\" to be at least 14")));
 			Assert.assertTrue(
-				output.endsWith(
-					"Only the FIPS boot checks the JVM. This includes the " +
+				message,
+				message.endsWith(
+					"Only the FIPS boot checks the JVM, including the " +
 						"security providers, the SecureRandom provider, and " +
-							"the TLS and certificate revocation properties."));
+							"the TLS and certificate revocation properties"));
 		}
 
 		ConfigurationTestUtil.saveConfiguration(
@@ -72,25 +105,29 @@ public class FIPSOSGiCommandsTest {
 				"companyKEKIdentifier", RandomTestUtil.randomString()
 			).build());
 
-		String output = _check();
+		String message = _check();
 
 		Assert.assertTrue(
-			output.contains(
+			message,
+			message.contains(
 				StringBundler.concat(
-					"Key Encryption Key\n- Unable to reach the key encryption ",
-					"key of company ", TestPropsValues.getCompanyId(), ": ")));
+					"Key Encryption Key: Unable to reach the key encryption ",
+					"key for company ", TestPropsValues.getCompanyId(), ": ")));
 	}
 
 	private String _check() {
 		return ReflectionTestUtil.invoke(
-			_osgiCommands, "check", new Class<?>[0]);
+			_fipsOSGiCommands, "check", new Class<?>[0]);
 	}
 
 	private static final String _KEY_MANAGER_CONFIGURATION_PID =
 		"com.liferay.portal.security.key.internal.profile.configuration." +
 			"KeyManagerConfiguration";
 
-	@Inject(filter = "osgi.command.scope=fips")
-	private OSGiCommands _osgiCommands;
+	@Inject(
+		filter = "component.name=com.liferay.portal.security.fips.internal.osgi.commands.FIPSOSGiCommands",
+		type = Inject.NoType.class
+	)
+	private Object _fipsOSGiCommands;
 
 }
