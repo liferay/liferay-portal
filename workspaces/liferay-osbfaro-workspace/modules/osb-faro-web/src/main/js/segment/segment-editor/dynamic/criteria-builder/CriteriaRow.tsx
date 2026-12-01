@@ -556,16 +556,14 @@ class CriteriaRow extends React.Component<
 
 		const criterionLabel = getCriterionLabel(criterion, selectedProperty);
 
+		const label = criterionLabel
+			? [precedingConjunction, criterionLabel].filter(Boolean).join(' ')
+			: undefined;
+
 		return connectDropTarget(
 			connectDragPreview(
 				<div
-					aria-label={
-						criterionLabel
-							? [precedingConjunction, criterionLabel]
-									.filter(Boolean)
-									.join(' ')
-							: undefined
-					}
+					aria-label={label}
 					className={classes}
 					role={sequential ? 'group' : 'listitem'}
 					tabIndex={0}

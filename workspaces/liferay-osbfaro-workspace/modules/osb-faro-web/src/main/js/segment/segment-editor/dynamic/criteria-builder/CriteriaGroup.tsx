@@ -171,6 +171,20 @@ class CriteriaGroup extends React.Component<ICriteriaGroupProps> {
 		});
 	}
 
+	getListLabel(singleRow: boolean) {
+		const {criteria, root, sequential} = this.props;
+
+		if (sequential) {
+			return undefined;
+		}
+
+		if (!singleRow) {
+			return getGroupOperatorLabel(criteria.conjunctionName);
+		}
+
+		return root ? Liferay.Language.get('segment-criteria') : undefined;
+	}
+
 	isCriteriaEmpty() {
 		const {criteria} = this.props;
 
@@ -216,6 +230,7 @@ class CriteriaGroup extends React.Component<ICriteriaGroupProps> {
 	) {
 		const {
 			channelId,
+			criteria,
 			criteriaGroupId,
 			groupId,
 			id,
@@ -227,16 +242,18 @@ class CriteriaGroup extends React.Component<ICriteriaGroupProps> {
 		} = this.props;
 
 		const criterionGroup = isCriterionGroup(criterion);
-		const hasMultipleTopLevel =
-			(this.props.criteria?.items?.length ?? 0) > 1;
+		const hasMultipleTopLevel = (criteria?.items?.length ?? 0) > 1;
 		const stepNumber =
 			root && sequential && hasMultipleTopLevel
 				? index + 1
 				: this.props.stepNumber;
 
+		// The conjunction drawn between the items is hidden from screen
+		// readers, so each item after the first announces it in its name.
+
 		const precedingConjunction =
 			!sequential && index > 0
-				? getConjunctionLabel(this.props.criteria.conjunctionName)
+				? getConjunctionLabel(criteria.conjunctionName)
 				: undefined;
 
 		const classes = getCN('criterion', {
@@ -244,6 +261,9 @@ class CriteriaGroup extends React.Component<ICriteriaGroupProps> {
 		});
 
 		const NestedCriteriaGroupWithDrag = this.NestedCriteriaGroupWithDrag;
+
+		// A criterion row is a list item itself, while a nested group takes
+		// this wrapper as its list item.
 
 		return (
 			<div
@@ -355,12 +375,6 @@ class CriteriaGroup extends React.Component<ICriteriaGroupProps> {
 
 		const hasOperator = !sequential && !singleRow;
 
-		const listLabel = hasOperator
-			? getGroupOperatorLabel(criteria.conjunctionName)
-			: root && !sequential
-				? Liferay.Language.get('segment-criteria')
-				: undefined;
-
 		return connectDragPreview(
 			<div className={classes}>
 				<>
@@ -391,7 +405,7 @@ class CriteriaGroup extends React.Component<ICriteriaGroupProps> {
 					)}
 
 					<div
-						aria-label={listLabel}
+						aria-label={this.getListLabel(singleRow)}
 						className="criteria-group-items"
 						role={sequential ? undefined : 'list'}
 					>
