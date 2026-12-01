@@ -347,11 +347,12 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 
 	@Override
 	@Test
-	@TestInfo({"LPD-103862", "LPD-116351"})
+	@TestInfo({"LPD-103862", "LPD-116147", "LPD-116351"})
 	public void testGetSiteSitePageSitePagesPage() throws Exception {
 		super.testGetSiteSitePageSitePagesPage();
 
 		_testGetSiteSitePageSitePagesPageWithContentPage();
+		_testGetSiteSitePageSitePagesPageWithDateModifiedFilter();
 		_testGetSiteSitePageSitePagesPageWithFilter();
 		_testGetSiteSitePageSitePagesPageWithFlatten();
 		_testGetSiteSitePageSitePagesPageWithPageSpecificationVersionsNestedField();
@@ -2610,6 +2611,27 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 			_assertExternalReferenceCodes(
 				Collections.singletonList(childLayout), page);
 		}
+	}
+
+	private void _testGetSiteSitePageSitePagesPageWithDateModifiedFilter()
+		throws Exception {
+
+		Layout parentLayout = LayoutTestUtil.addTypePortletLayout(testGroup);
+
+		Layout childLayout = LayoutTestUtil.addTypePortletLayout(
+			testGroup, parentLayout.getPlid());
+
+		childLayout.setModifiedDate(new Date(0));
+
+		childLayout = _layoutLocalService.updateLayout(childLayout);
+
+		childLayout = _layoutLocalService.updateName(
+			childLayout, RandomTestUtil.randomString(),
+			LocaleUtil.toLanguageId(LocaleUtil.getSiteDefault()));
+
+		_assertGetSiteSitePageSitePagesPage(
+			childLayout, "dateModified ge 2000-01-01T00:00:00Z", true,
+			parentLayout, sitePageResource);
 	}
 
 	private void _testGetSiteSitePageSitePagesPageWithFilter()
