@@ -35,7 +35,7 @@ public class BaseBuildTest extends com.liferay.jenkins.results.parser.Test {
 
 	@Test
 	public void testArchiveFileElements() throws Exception {
-		_testArchiveFileElements(false, 0L);
+		_testArchiveFileElements(false, 0);
 		_testArchiveFileElements(
 			true, Integer.toUnsignedLong(RandomTestUtil.randomInt()) + 1);
 	}
@@ -467,7 +467,7 @@ public class BaseBuildTest extends com.liferay.jenkins.results.parser.Test {
 		);
 
 		Mockito.doReturn(
-			"https://test-1-1.liferay.com/job/test/1/"
+			"https://test-1-1.liferay.com/job/test/1"
 		).when(
 			baseBuild
 		).getBuildURL();
