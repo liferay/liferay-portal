@@ -18,6 +18,7 @@ import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
 import com.liferay.asset.kernel.validator.AssetEntryValidator;
 import com.liferay.asset.kernel.validator.AssetEntryValidatorExclusionRule;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.lang.CentralizedThreadLocal;
@@ -234,8 +235,7 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 	public void destroy() {
 		super.destroy();
 
-		_assetEntryValidatorExclusionRuleServiceTrackerMap.close();
-		_assetEntryValidatorServiceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	@Override
@@ -1315,20 +1315,24 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 				AssetEntryLocalServiceImpl.class.getName() +
 					"._removeFunction");
 
+	private final ActivationScope _activationScope = new ActivationScope();
+
 	@BeanReference(type = AssetCategoryLocalService.class)
 	private AssetCategoryLocalService _assetCategoryLocalService;
 
 	private final ServiceTrackerMap
 		<String, List<AssetEntryValidatorExclusionRule>>
 			_assetEntryValidatorExclusionRuleServiceTrackerMap =
-				ServiceTrackerMapFactory.openMultiValueMap(
-					SystemBundleUtil.getBundleContext(),
-					AssetEntryValidatorExclusionRule.class, "model.class.name");
+				_activationScope.add(
+					ServiceTrackerMapFactory.openMultiValueMap(
+						SystemBundleUtil.getBundleContext(),
+						AssetEntryValidatorExclusionRule.class,
+						"model.class.name"));
 	private final ServiceTrackerMap<String, List<AssetEntryValidator>>
-		_assetEntryValidatorServiceTrackerMap =
+		_assetEntryValidatorServiceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				SystemBundleUtil.getBundleContext(), AssetEntryValidator.class,
-				"model.class.name");
+				"model.class.name"));
 
 	@BeanReference(type = AssetTagLocalService.class)
 	private AssetTagLocalService _assetTagLocalService;
