@@ -96,6 +96,41 @@ public class OAuth2ApplicationLocalServiceTest {
 		_testGetPlaintextClientSecretWhenSecretProviderIsNotConfigured();
 	}
 
+	@Test
+	public void testUpdateOAuth2Application() throws Exception {
+		String clientSecret = RandomTestUtil.randomString();
+
+		OAuth2Application oAuth2Application = _addOAuth2Application(
+			clientSecret);
+
+		oAuth2Application =
+			_oAuth2ApplicationLocalService.updateOAuth2Application(
+				oAuth2Application.getOAuth2ApplicationId(),
+				oAuth2Application.getOAuth2ApplicationScopeAliasesId(),
+				oAuth2Application.getAllowedGrantTypesList(),
+				oAuth2Application.getClientAuthenticationMethod(),
+				oAuth2Application.getClientCredentialUserId(),
+				oAuth2Application.getClientId(),
+				oAuth2Application.getClientProfile(), null,
+				oAuth2Application.getDescription(),
+				oAuth2Application.getFeaturesList(),
+				oAuth2Application.getHomePageURL(),
+				oAuth2Application.getIconFileEntryId(),
+				oAuth2Application.getJwks(), oAuth2Application.getName(),
+				oAuth2Application.getPrivacyPolicyURL(),
+				oAuth2Application.getRedirectURIsList(),
+				oAuth2Application.isRememberDevice(),
+				oAuth2Application.isTrustedApplication());
+
+		Assert.assertEquals(
+			clientSecret,
+			_oAuth2ApplicationLocalService.getPlaintextClientSecret(
+				oAuth2Application));
+
+		_oAuth2ApplicationLocalService.deleteOAuth2Application(
+			oAuth2Application);
+	}
+
 	private OAuth2Application _addOAuth2Application(String clientSecret)
 		throws Exception {
 

@@ -722,7 +722,9 @@ public class OAuth2ApplicationLocalServiceImpl
 		oAuth2Application.setRememberDevice(rememberDevice);
 		oAuth2Application.setTrustedApplication(trustedApplication);
 
-		_setClientSecret(clientSecret, oAuth2Application);
+		if (clientSecret != null) {
+			_setClientSecret(clientSecret, oAuth2Application);
+		}
 
 		return oAuth2ApplicationPersistence.update(oAuth2Application);
 	}
@@ -938,6 +940,14 @@ public class OAuth2ApplicationLocalServiceImpl
 					throw new OAuth2ApplicationClientGrantTypeException(
 						grantType.name());
 				}
+			}
+
+			if ((clientSecret == null) && (oAuth2ApplicationId > 0)) {
+				OAuth2Application oAuth2Application =
+					oAuth2ApplicationPersistence.findByPrimaryKey(
+						oAuth2ApplicationId);
+
+				clientSecret = oAuth2Application.getClientSecret();
 			}
 
 			if (Validator.isNull(clientSecret)) {
