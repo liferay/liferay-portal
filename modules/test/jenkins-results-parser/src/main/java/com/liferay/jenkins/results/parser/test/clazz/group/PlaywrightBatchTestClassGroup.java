@@ -40,7 +40,6 @@ import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.TimeoutException;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -354,9 +353,12 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 	protected void setTestClasses() {
 		long start = System.currentTimeMillis();
 
-		_loadPlaywrightJSONObjects();
+		File playwrightBaseDir = getPlaywrightBaseDir();
 
-		JSONObject configJSONObject = _playwrightJSONObject.optJSONObject(
+		JSONObject playwrightJSONObject = _loadPlaywrightJSONObject(
+			playwrightBaseDir);
+
+		JSONObject configJSONObject = playwrightJSONObject.optJSONObject(
 			"config");
 
 		if (configJSONObject == null) {
@@ -370,9 +372,9 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 
 		Map<String, Map<File, TestClass>> testClassesMaps = new HashMap<>();
 
-		synchronized (_playwrightJSONObjectsLoaded) {
+		synchronized (_playwrightJSONObjects) {
 			_parsePlaywrightJSONObjects(
-				rootDir, _playwrightJSONObject.optJSONArray("suites"),
+				rootDir, playwrightJSONObject.optJSONArray("suites"),
 				testClassesMaps);
 		}
 
@@ -432,9 +434,9 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 
 						String result;
 
-						if (_hasRunPlaywrightGradleTask()) {
+						if (_hasRunPlaywrightGradleTask(playwrightBaseDir)) {
 							result = _callGradleCommand(
-								getPlaywrightBaseDir(),
+								playwrightBaseDir,
 								JenkinsResultsParserUtil.combine(
 									"runPlaywright -Pplaywright.args=\"",
 									sb.toString(), "\""),
@@ -442,7 +444,7 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 						}
 						else {
 							result = _callNPMCommand(
-								getPlaywrightBaseDir(), "npx playwright " + sb);
+								playwrightBaseDir, "npx playwright " + sb);
 						}
 
 						for (TestClass testClass : testClasses) {
@@ -670,11 +672,12 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 				StringUtils.split(playwrightProjectName, ", "));
 		}
 
-		_loadPlaywrightJSONObjects();
+		JSONObject playwrightJSONObject = _loadPlaywrightJSONObject(
+			getPlaywrightBaseDir());
 
 		List<String> projectNames = new ArrayList<>();
 
-		JSONObject configJSONObject = _playwrightJSONObject.getJSONObject(
+		JSONObject configJSONObject = playwrightJSONObject.getJSONObject(
 			"config");
 
 		JSONArray projectsJSONArray = configJSONObject.optJSONArray("projects");
@@ -841,38 +844,30 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 		return new ArrayList<>(testClassesMap.values());
 	}
 
-	private boolean _hasRunPlaywrightGradleTask() {
-		if (_hasRunPlaywrightGradleTask != null) {
-			return _hasRunPlaywrightGradleTask;
-		}
-
-		_hasRunPlaywrightGradleTask = false;
-
-		File buildGradleFile = new File(getPlaywrightBaseDir(), "build.gradle");
+	private boolean _hasRunPlaywrightGradleTask(File playwrightBaseDir) {
+		File buildGradleFile = new File(playwrightBaseDir, "build.gradle");
 
 		if (!buildGradleFile.exists()) {
-			return _hasRunPlaywrightGradleTask;
+			return false;
 		}
 
 		try {
 			String buildGradle = JenkinsResultsParserUtil.read(buildGradleFile);
 
 			if (JenkinsResultsParserUtil.isNullOrEmpty(buildGradle)) {
-				return _hasRunPlaywrightGradleTask;
+				return false;
 			}
 
 			Matcher matcher = _runPlaywrightGradleTaskPattern.matcher(
 				buildGradle);
 
-			if (matcher.find()) {
-				_hasRunPlaywrightGradleTask = true;
-			}
+			return matcher.find();
 		}
 		catch (IOException ioException) {
 			ioException.printStackTrace();
 		}
 
-		return _hasRunPlaywrightGradleTask;
+		return false;
 	}
 
 	private boolean _hasTestClassMethod(TestClass testClass, String testName) {
@@ -989,17 +984,19 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 		return false;
 	}
 
-	private void _loadPlaywrightJSONObjects() {
-		synchronized (_playwrightJSONObjectsLoaded) {
-			if (_playwrightJSONObjectsLoaded.get()) {
-				if (_playwrightJSONObjectRuntimeException != null) {
-					throw _playwrightJSONObjectRuntimeException;
+	private JSONObject _loadPlaywrightJSONObject(File playwrightBaseDir) {
+		synchronized (_playwrightJSONObjects) {
+			if (_playwrightBaseDirs.contains(playwrightBaseDir)) {
+				RuntimeException runtimeException =
+					_playwrightJSONObjectRuntimeExceptions.get(
+						playwrightBaseDir);
+
+				if (runtimeException != null) {
+					throw runtimeException;
 				}
 
-				return;
+				return _playwrightJSONObjects.get(playwrightBaseDir);
 			}
-
-			File playwrightBaseDir = getPlaywrightBaseDir();
 
 			try {
 				AntUtil.callTarget(
@@ -1007,19 +1004,23 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 					"build.xml", "setup-yarn");
 			}
 			catch (AntException antException) {
-				_playwrightJSONObjectRuntimeException = new RuntimeException(
+				RuntimeException runtimeException = new RuntimeException(
 					"Unable to list Playwright tests because the " +
 						"\"setup-yarn\" target failed",
 					antException);
 
-				_playwrightJSONObjectsLoaded.set(true);
+				_playwrightBaseDirs.add(playwrightBaseDir);
+				_playwrightJSONObjectRuntimeExceptions.put(
+					playwrightBaseDir, runtimeException);
 
-				throw _playwrightJSONObjectRuntimeException;
+				throw runtimeException;
 			}
 
 			String playwrightArgs = "test --list --reporter=json";
 
-			if (_hasRunPlaywrightGradleTask()) {
+			JSONObject playwrightJSONObject = null;
+
+			if (_hasRunPlaywrightGradleTask(playwrightBaseDir)) {
 				Retryable<JSONObject> retryable = new Retryable<JSONObject>(
 					true, 2, 60, true) {
 
@@ -1032,14 +1033,14 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 				};
 
 				try {
-					_playwrightJSONObject = retryable.executeWithRetries();
+					playwrightJSONObject = retryable.executeWithRetries();
 				}
 				catch (RuntimeException runtimeException) {
 					_sendNotification("Unable to parse Playwright JSON object");
 
-					_playwrightJSONObjectRuntimeException = runtimeException;
-
-					_playwrightJSONObjectsLoaded.set(true);
+					_playwrightBaseDirs.add(playwrightBaseDir);
+					_playwrightJSONObjectRuntimeExceptions.put(
+						playwrightBaseDir, runtimeException);
 
 					throw runtimeException;
 				}
@@ -1066,18 +1067,20 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 					result = result.replace(
 						"Finished executing Bash commands.", "");
 
-					_playwrightJSONObject = new JSONObject(result.trim());
+					playwrightJSONObject = new JSONObject(result.trim());
 				}
 				catch (Exception exception) {
 					_sendNotification("Unable to parse Playwright JSON object");
 
 					exception.printStackTrace();
 
-					_playwrightJSONObject = new JSONObject();
+					playwrightJSONObject = new JSONObject();
 				}
 			}
 
-			JSONArray errorsJSONArray = _playwrightJSONObject.optJSONArray(
+			_playwrightJSONObjects.put(playwrightBaseDir, playwrightJSONObject);
+
+			JSONArray errorsJSONArray = playwrightJSONObject.optJSONArray(
 				"errors");
 
 			if ((errorsJSONArray != null) && (errorsJSONArray.length() > 0)) {
@@ -1137,10 +1140,12 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 
 				_sendNotification(message);
 
-				return;
+				return playwrightJSONObject;
 			}
 
-			_playwrightJSONObjectsLoaded.set(true);
+			_playwrightBaseDirs.add(playwrightBaseDir);
+
+			return playwrightJSONObject;
 		}
 	}
 
@@ -1303,12 +1308,13 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 		Pattern.compile("database\\.(?<databaseType>[^.]+)\\.version");
 	private static final Pattern _npmCommandOutputPattern = Pattern.compile(
 		"^\\s*(\\{)", Pattern.MULTILINE);
+	private static final Set<File> _playwrightBaseDirs = new HashSet<>();
 	private static final Pattern _playwrightFileNamePattern = Pattern.compile(
 		"tests/(?<filePath>(?<projectName>.+)/[^/]*.spec.ts)");
-	private static JSONObject _playwrightJSONObject;
-	private static RuntimeException _playwrightJSONObjectRuntimeException;
-	private static final AtomicBoolean _playwrightJSONObjectsLoaded =
-		new AtomicBoolean();
+	private static final Map<File, RuntimeException>
+		_playwrightJSONObjectRuntimeExceptions = new HashMap<>();
+	private static final Map<File, JSONObject> _playwrightJSONObjects =
+		new HashMap<>();
 	private static final Pattern _runPlaywrightGradleTaskPattern =
 		Pattern.compile(
 			"^\\s*(task\\s+runPlaywright\\b|tasks\\.(create|register)\\s*\\(" +
@@ -1316,7 +1322,6 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 			Pattern.MULTILINE);
 
 	private Map<String, File> _configFiles;
-	private Boolean _hasRunPlaywrightGradleTask;
 	private final Set<String> _projectNames = new HashSet<>();
 
 }

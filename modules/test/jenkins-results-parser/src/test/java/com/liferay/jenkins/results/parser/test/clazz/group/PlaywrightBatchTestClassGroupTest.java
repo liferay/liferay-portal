@@ -31,7 +31,6 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.TimeoutException;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -60,18 +59,19 @@ public class PlaywrightBatchTestClassGroupTest
 	public void tearDown() {
 		super.tearDown();
 
-		AtomicBoolean playwrightJSONObjectsLoaded =
-			ReflectionTestUtil.getFieldValue(
-				PlaywrightBatchTestClassGroup.class,
-				"_playwrightJSONObjectsLoaded");
+		Set<File> playwrightBaseDirs = _getPlaywrightBaseDirs();
 
-		playwrightJSONObjectsLoaded.set(false);
+		playwrightBaseDirs.clear();
 
-		ReflectionTestUtil.setFieldValue(
-			PlaywrightBatchTestClassGroup.class, "_playwrightJSONObject", null);
-		ReflectionTestUtil.setFieldValue(
-			PlaywrightBatchTestClassGroup.class,
-			"_playwrightJSONObjectRuntimeException", null);
+		Map<File, RuntimeException> playwrightJSONObjectRuntimeExceptions =
+			_getPlaywrightJSONObjectRuntimeExceptions();
+
+		playwrightJSONObjectRuntimeExceptions.clear();
+
+		Map<File, JSONObject> playwrightJSONObjects =
+			_getPlaywrightJSONObjects();
+
+		playwrightJSONObjects.clear();
 	}
 
 	@Test
@@ -182,6 +182,58 @@ public class PlaywrightBatchTestClassGroupTest
 	}
 
 	@Test
+	public void testLoadPlaywrightJSONObjectCachesEachBaseDir()
+		throws Exception {
+
+		File failedPlaywrightBaseDir = temporaryFolder.newFolder();
+
+		Set<File> playwrightBaseDirs = _getPlaywrightBaseDirs();
+
+		playwrightBaseDirs.add(failedPlaywrightBaseDir);
+
+		Map<File, RuntimeException> playwrightJSONObjectRuntimeExceptions =
+			_getPlaywrightJSONObjectRuntimeExceptions();
+
+		RuntimeException runtimeException1 = new RuntimeException();
+
+		playwrightJSONObjectRuntimeExceptions.put(
+			failedPlaywrightBaseDir, runtimeException1);
+
+		File playwrightBaseDir = temporaryFolder.newFolder();
+
+		JSONObject playwrightJSONObject = new JSONObject(
+		).put(
+			"config", new JSONObject()
+		);
+
+		_setPlaywrightJSONObject(playwrightBaseDir, playwrightJSONObject);
+
+		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup =
+			Mockito.mock(PlaywrightBatchTestClassGroup.class);
+
+		Assert.assertSame(
+			playwrightJSONObject,
+			ReflectionTestUtil.invoke(
+				playwrightBatchTestClassGroup, "_loadPlaywrightJSONObject",
+				new Class<?>[] {File.class}, playwrightBaseDir));
+
+		try {
+			ReflectionTestUtil.invoke(
+				playwrightBatchTestClassGroup, "_loadPlaywrightJSONObject",
+				new Class<?>[] {File.class}, failedPlaywrightBaseDir);
+
+			Assert.fail();
+		}
+		catch (RuntimeException runtimeException2) {
+			InvocationTargetException invocationTargetException =
+				(InvocationTargetException)runtimeException2.getCause();
+
+			Assert.assertSame(
+				runtimeException1, invocationTargetException.getCause());
+		}
+	}
+
+	@Test
 	public void testLoadPlaywrightJSONObjects() throws Exception {
 		JSONObject reportJSONObject = new JSONObject(
 		).put(
@@ -221,6 +273,8 @@ public class PlaywrightBatchTestClassGroupTest
 
 		AntException antException = new AntException();
 
+		File playwrightBaseDir = temporaryFolder.getRoot();
+
 		List<Throwable> throwables = new ArrayList<>();
 
 		try (MockedStatic<AntUtil> antUtilMockedStatic = Mockito.mockStatic(
@@ -236,7 +290,8 @@ public class PlaywrightBatchTestClassGroupTest
 				try {
 					ReflectionTestUtil.invoke(
 						playwrightBatchTestClassGroup,
-						"_loadPlaywrightJSONObjects", new Class<?>[0]);
+						"_loadPlaywrightJSONObject",
+						new Class<?>[] {File.class}, playwrightBaseDir);
 
 					Assert.fail();
 				}
@@ -408,19 +463,18 @@ public class PlaywrightBatchTestClassGroupTest
 
 	@Test
 	public void testSetTestClassesMissingConfig() {
-		ReflectionTestUtil.setFieldValue(
-			PlaywrightBatchTestClassGroup.class, "_playwrightJSONObject",
-			new JSONObject());
+		File playwrightBaseDir = temporaryFolder.getRoot();
 
-		AtomicBoolean playwrightJSONObjectsLoaded =
-			ReflectionTestUtil.getFieldValue(
-				PlaywrightBatchTestClassGroup.class,
-				"_playwrightJSONObjectsLoaded");
-
-		playwrightJSONObjectsLoaded.set(true);
+		_setPlaywrightJSONObject(playwrightBaseDir, new JSONObject());
 
 		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup =
 			Mockito.mock(PlaywrightBatchTestClassGroup.class);
+
+		Mockito.doReturn(
+			playwrightBaseDir
+		).when(
+			playwrightBatchTestClassGroup
+		).getPlaywrightBaseDir();
 
 		Mockito.doCallRealMethod(
 		).when(
@@ -443,6 +497,24 @@ public class PlaywrightBatchTestClassGroupTest
 
 	@Rule
 	public TemporaryFolder temporaryFolder = new TemporaryFolder();
+
+	private Set<File> _getPlaywrightBaseDirs() {
+		return ReflectionTestUtil.getFieldValue(
+			PlaywrightBatchTestClassGroup.class, "_playwrightBaseDirs");
+	}
+
+	private Map<File, RuntimeException>
+		_getPlaywrightJSONObjectRuntimeExceptions() {
+
+		return ReflectionTestUtil.getFieldValue(
+			PlaywrightBatchTestClassGroup.class,
+			"_playwrightJSONObjectRuntimeExceptions");
+	}
+
+	private Map<File, JSONObject> _getPlaywrightJSONObjects() {
+		return ReflectionTestUtil.getFieldValue(
+			PlaywrightBatchTestClassGroup.class, "_playwrightJSONObjects");
+	}
 
 	private List<String> _getTestNames(TestClass testClass) {
 		List<String> testNames = new ArrayList<>();
@@ -524,6 +596,19 @@ public class PlaywrightBatchTestClassGroupTest
 		return testClassesMaps;
 	}
 
+	private void _setPlaywrightJSONObject(
+		File playwrightBaseDir, JSONObject playwrightJSONObject) {
+
+		Set<File> playwrightBaseDirs = _getPlaywrightBaseDirs();
+
+		playwrightBaseDirs.add(playwrightBaseDir);
+
+		Map<File, JSONObject> playwrightJSONObjects =
+			_getPlaywrightJSONObjects();
+
+		playwrightJSONObjects.put(playwrightBaseDir, playwrightJSONObject);
+	}
+
 	private void _testIsDatabaseTypeSupported(
 			String batchName, String configDirTestProperties, boolean expected,
 			String specDirTestProperties)
@@ -574,8 +659,8 @@ public class PlaywrightBatchTestClassGroupTest
 
 		String specFilePath = RandomTestUtil.randomString();
 
-		ReflectionTestUtil.setFieldValue(
-			PlaywrightBatchTestClassGroup.class, "_playwrightJSONObject",
+		_setPlaywrightJSONObject(
+			playwrightDir,
 			new JSONObject(
 			).put(
 				"config",
@@ -598,13 +683,6 @@ public class PlaywrightBatchTestClassGroupTest
 						specFilePath)
 				)
 			));
-
-		AtomicBoolean playwrightJSONObjectsLoaded =
-			ReflectionTestUtil.getFieldValue(
-				PlaywrightBatchTestClassGroup.class,
-				"_playwrightJSONObjectsLoaded");
-
-		playwrightJSONObjectsLoaded.set(true);
 
 		setShellCommandOutput(
 			"git remote -v", mockShell(),
@@ -652,13 +730,6 @@ public class PlaywrightBatchTestClassGroupTest
 			int expectedExecutionRequestsCount,
 			JSONObject expectedPlaywrightJSONObject, String... reports)
 		throws Exception {
-
-		AtomicBoolean playwrightJSONObjectsLoaded =
-			ReflectionTestUtil.getFieldValue(
-				PlaywrightBatchTestClassGroup.class,
-				"_playwrightJSONObjectsLoaded");
-
-		playwrightJSONObjectsLoaded.set(false);
 
 		PortalGitWorkingDirectory portalGitWorkingDirectory = Mockito.mock(
 			PortalGitWorkingDirectory.class);
@@ -765,7 +836,9 @@ public class PlaywrightBatchTestClassGroupTest
 				try {
 					ReflectionTestUtil.invoke(
 						playwrightBatchTestClassGroup,
-						"_loadPlaywrightJSONObjects", new Class<?>[0]);
+						"_loadPlaywrightJSONObject",
+						new Class<?>[] {File.class},
+						playwrightBatchTestClassGroup.getPlaywrightBaseDir());
 				}
 				catch (RuntimeException runtimeException) {
 					InvocationTargetException invocationTargetException =
@@ -847,8 +920,11 @@ public class PlaywrightBatchTestClassGroupTest
 
 		Assert.assertTrue(runtimeExceptions.isEmpty());
 
-		JSONObject playwrightJSONObject = ReflectionTestUtil.getFieldValue(
-			PlaywrightBatchTestClassGroup.class, "_playwrightJSONObject");
+		Map<File, JSONObject> playwrightJSONObjects =
+			_getPlaywrightJSONObjects();
+
+		JSONObject playwrightJSONObject = playwrightJSONObjects.get(
+			firstPlaywrightBatchTestClassGroup.getPlaywrightBaseDir());
 
 		Assert.assertTrue(
 			playwrightJSONObject.toString(),
