@@ -320,13 +320,13 @@ public interface ${schemaName}Resource {
 					httpInvoker.header(entry.getKey(), entry.getValue());
 				}
 
+				httpInvoker.httpMethod(HttpInvoker.HttpMethod.${freeMarkerTool.getHTTPMethod(javaMethodSignature.operation)?upper_case});
+
 				for (Map.Entry<String, String> entry : _builder._parameters.entrySet()) {
 					httpInvoker.parameter(entry.getKey(), entry.getValue());
 				}
 
 				httpInvoker.timeout(_builder._timeout);
-
-				httpInvoker.httpMethod(HttpInvoker.HttpMethod.${freeMarkerTool.getHTTPMethod(javaMethodSignature.operation)?upper_case});
 
 				<#list javaMethodSignature.javaMethodParameters as javaMethodParameter>
 					<#if stringUtil.equals(javaMethodParameter.parameterType, "java.util.Date")>
