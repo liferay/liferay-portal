@@ -121,7 +121,7 @@ test(
 	async ({apiHelpers, page, pageEditorPage}) => {
 		test.slow();
 
-		// Create a Site from a Site Template with a Message Boards widget
+		// Create a Site Template with a Message Boards widget
 
 		const {layout, layoutSetPrototype} =
 			await createSiteTemplateWithMessageBoards({
@@ -129,6 +129,20 @@ test(
 				page,
 				pageEditorPage,
 			});
+
+		// The Message Boards widget has its default permissions in the template
+
+		await page.goto(
+			`/group/template-${layoutSetPrototype.layoutSetPrototypeId}${layout.friendlyURL}?p_l_mode=edit`
+		);
+
+		await assertDefaultWidgetPermissions(
+			page,
+			pageEditorPage,
+			await pageEditorPage.getFragmentId('Message Boards')
+		);
+
+		// Create a Site from the Site Template
 
 		const site = await apiHelpers.headlessAdminSite.postSite({
 			name: 'Site-' + getRandomString(),

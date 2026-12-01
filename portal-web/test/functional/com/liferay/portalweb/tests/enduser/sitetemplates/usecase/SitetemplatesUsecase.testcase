@@ -42,45 +42,6 @@ definition {
 		}
 	}
 
-	@description = "Portlets on the site templates should give guests view permission by default."
-	@priority = 3
-	test ViewInlineGuestPermissionsInSiteTemplatesViaWCD {
-		var siteName = TestCase.getSiteName(siteName = ${siteName});
-
-		task ("Given: User add a new Site Template and a page to it") {
-			SiteTemplates.addCP(siteTemplateName = "Site Template Name");
-
-			SiteTemplates.addSitePageViaSiteTemplateCP(
-				pageName = "Test Page Name",
-				siteTemplateName = "Site Template Name");
-		}
-
-		task ("When: User add a WCD portlet to the page") {
-			SiteTemplatesNavigator.gotoSiteTemplatesPage(
-				pageName = "Test Page Name",
-				siteTemplateName = "Site Template Name");
-
-			Portlet.addPG(
-				defaultURL = "false",
-				portletName = "Web Content Display");
-		}
-
-		task ("Then: The portlet have view permission for guests by default") {
-			SiteTemplatesNavigator.gotoSiteTemplatesPage(
-				pageName = "Test Page Name",
-				siteTemplateName = "Site Template Name");
-
-			PermissionsInline.gotoConfigurationPG(
-				portletName = "Web Content Display",
-				siteTemplate = "true");
-
-			Role.viewPermissionPG(
-				permissionDefinitionKey = "CONTENT_PERMISSIONS_VIEW_CHECKBOX",
-				permissionFlagged = "true",
-				roleTitle = "Guest");
-		}
-	}
-
 	@description = "This is a use case for LPS-113145. Portlet configuration is copied when a site is created from a site template."
 	@priority = 3
 	test ViewPortletConfigurationOfGlobalTemplatesPageCopyFromSitesTemplate {
