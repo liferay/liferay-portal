@@ -620,10 +620,6 @@ public class InvokerFilterHelper {
 		public void modifiedService(
 			ServiceReference<Filter> serviceReference,
 			FilterMapping filterMapping) {
-
-			removedService(serviceReference, filterMapping);
-
-			addingService(serviceReference);
 		}
 
 		@Override
@@ -633,9 +629,7 @@ public class InvokerFilterHelper {
 
 			_bundleContext.ungetService(serviceReference);
 
-			_unregisterFilterMappings(
-				GetterUtil.getString(
-					serviceReference.getProperty("servlet-filter-name")));
+			_unregisterFilterMappings(filterMapping.getFilterName());
 		}
 
 	}
