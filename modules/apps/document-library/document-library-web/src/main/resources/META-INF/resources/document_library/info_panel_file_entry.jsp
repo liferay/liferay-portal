@@ -483,7 +483,7 @@ long assetClassPK = DLAssetUtil.getAssetClassPK(fileEntry, fileVersion);
 
 							<c:if test="<%= ddmFormValues != null %>">
 								<clay:panel
-									displayTitle="<%= HtmlUtil.escape(ddmStructure.getName(locale)) %>"
+									displayTitle="<%= ddmStructure.getName(locale) %>"
 								>
 									<div class="panel-body">
 										<liferay-data-engine:data-layout-renderer

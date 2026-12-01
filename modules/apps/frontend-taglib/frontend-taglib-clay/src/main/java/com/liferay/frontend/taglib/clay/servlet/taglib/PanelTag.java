@@ -8,6 +8,7 @@ package com.liferay.frontend.taglib.clay.servlet.taglib;
 import com.liferay.frontend.taglib.clay.internal.servlet.taglib.BaseContainerTag;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -194,7 +195,7 @@ public class PanelTag extends BaseContainerTag {
 		jspWriter.write(">");
 
 		jspWriter.write("<span class=\"panel-title\">");
-		jspWriter.write(_displayTitle);
+		jspWriter.write(HtmlUtil.escape(_displayTitle));
 		jspWriter.write("</span>");
 
 		if (panelTitleIcon) {
