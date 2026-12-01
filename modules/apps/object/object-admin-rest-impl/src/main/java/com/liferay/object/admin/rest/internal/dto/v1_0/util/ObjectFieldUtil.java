@@ -125,7 +125,7 @@ public class ObjectFieldUtil {
 				listTypeEntryLocalService.addListTypeEntry(
 					null, userId, listTypeDefinition.getListTypeDefinitionId(),
 					key, Collections.singletonMap(LocaleUtil.getDefault(), key),
-					listTypeDefinition.isSystem());
+					0, listTypeDefinition.isSystem());
 			}
 		}
 
@@ -153,7 +153,7 @@ public class ObjectFieldUtil {
 			defaultObjectFieldSettingValue,
 			Collections.singletonMap(
 				LocaleUtil.getDefault(), defaultObjectFieldSettingValue),
-			listTypeDefinition.isSystem());
+			0, listTypeDefinition.isSystem());
 
 		for (ListTypeEntry listTypeEntry : listTypeEntries.values()) {
 			listTypeEntryLocalService.deleteListTypeEntry(listTypeEntry);

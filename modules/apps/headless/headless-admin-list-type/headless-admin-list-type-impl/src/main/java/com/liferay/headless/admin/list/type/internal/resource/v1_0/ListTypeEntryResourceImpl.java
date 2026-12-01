@@ -189,7 +189,7 @@ public class ListTypeEntryResourceImpl extends BaseListTypeEntryResourceImpl {
 				LocalizedMapUtil.populateLocalizedMap(
 					serviceBuilderListTypeDefinition.getDefaultLanguageId(),
 					listTypeEntry.getName_i18n(), listTypeEntry.getName()),
-				GetterUtil.getBoolean(listTypeEntry.getSystem())),
+				null, GetterUtil.getBoolean(listTypeEntry.getSystem())),
 			contextUriInfo, contextUser);
 	}
 
@@ -212,7 +212,8 @@ public class ListTypeEntryResourceImpl extends BaseListTypeEntryResourceImpl {
 				listTypeEntry.getExternalReferenceCode(), listTypeEntryId,
 				LocalizedMapUtil.populateLocalizedMap(
 					serviceBuilderListTypeDefinition.getDefaultLanguageId(),
-					listTypeEntry.getName_i18n(), listTypeEntry.getName())),
+					listTypeEntry.getName_i18n(), listTypeEntry.getName()),
+				0),
 			contextUriInfo,
 			_userLocalService.fetchUser(
 				serviceBuilderListTypeEntry.getUserId()));
