@@ -19,4 +19,30 @@ describe('ExportProcessesFDSPropsTransformer', () => {
 		expect(relaunchAction.isVisible({id: 1})).toBe(true);
 		expect(relaunchAction.isVisible({id: 2})).toBe(false);
 	});
+
+	it('hides the relaunch action for an unfinished process', () => {
+		const {itemsActions} = ExportProcessesFDSPropsTransformer({
+			additionalProps: {staticSiteExportBackgroundTaskIds: []},
+			itemsActions: [
+				{
+					data: {
+						id: 'relaunch',
+						visibilityFilters: {'status.code': [3]},
+					},
+				},
+			],
+		});
+
+		const [relaunchAction] = itemsActions as {
+			isVisible: (itemData: {
+				id: number;
+				status: {code: number};
+			}) => boolean;
+		}[];
+
+		expect(relaunchAction.isVisible({id: 1, status: {code: 1}})).toBe(
+			false
+		);
+		expect(relaunchAction.isVisible({id: 1, status: {code: 3}})).toBe(true);
+	});
 });
