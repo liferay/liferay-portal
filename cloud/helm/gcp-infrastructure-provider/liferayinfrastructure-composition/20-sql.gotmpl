@@ -259,6 +259,7 @@ spec:
     "connectionName" $databaseConnectionName
     "dataPlane" $dataPlane
     "env" (list
+        (dict "name" "DATABASE_ENGINE" "value" $env.databaseEngine)
         (dict "name" "DATABASE_NAME" "value" $databaseName)
         (dict "name" "DATABASE_USERNAME" "value" $databaseBootstrapIamUser)
         (dict "name" "LIFERAY_DATABASE_USERNAME" "value" $databaseIamUser))
@@ -281,6 +282,7 @@ spec:
     "connectionName" $databaseConnectionName
     "dataPlane" $dataPlane
     "env" (list
+        (dict "name" "DATABASE_ENGINE" "value" $env.databaseEngine)
         (dict "name" "DATABASE_NAME" "value" $databaseName)
         (dict "name" "DATABASE_USERNAME" "value" $databaseIamUser))
     "image" $env.databaseClientImage
