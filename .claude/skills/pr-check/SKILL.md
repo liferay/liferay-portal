@@ -232,6 +232,8 @@ The procedure runs in two passes over the validations, in the order below. The o
 
 1. [Reference Collection](validations/branch/reference-collection.md)
 
+1. [Tracker Factory Raw Class](validations/branch/tracker-factory-raw-class.md)
+
 1. [Full Portal Build](validations/portal/full-portal-build.md)
 
 1. [Per-Module Compile](validations/portal/per-module-compile.md)
