@@ -25,7 +25,7 @@ components:
             required: false
             schema:
                 description:
-                    OData v4 filter expression applied to the listing. Filterable fields on Warehouse -- active, latitude, longitude, city, countryISOCode, name, regionISOCode, street1. Other list endpoints in this module ignore the filter parameter.
+                    OData v4 filter expression applied to the listing. Filterable fields on Warehouse -- active, latitude, longitude, city, countryISOCode, dateCreated, dateModified, externalReferenceCode, name, regionISOCode, street1. Other list endpoints in this module ignore the filter parameter.
                 type: string
         idPathParam:
             in: path
@@ -96,7 +96,7 @@ components:
             required: false
             schema:
                 description:
-                    Comma separated list of fields with optional :asc or :desc suffix. Sortable fields on Warehouse -- active, latitude, longitude, city, countryISOCode, name, regionISOCode, street1. Other list endpoints in this module ignore the sort parameter.
+                    Comma separated list of fields with optional :asc or :desc suffix. Sortable fields on Warehouse -- active, latitude, longitude, city, countryISOCode, dateCreated, dateModified, externalReferenceCode, name, regionISOCode, street1. Other list endpoints in this module ignore the sort parameter.
                 type: string
         startQueryParam:
             in: query
@@ -242,6 +242,68 @@ components:
                     example: site
                     type: string
             type: object
+        Creator:
+            description:
+                User account that created the entity. Properties follow the [creator](https://schema.org/creator) specification; the batch engine uses `externalReferenceCode` and `id` to keep the original creator on import.
+            properties:
+                additionalName:
+                    description:
+                        The user's additional name, which can be used as a middle name. Read only; taken from the user's middle name.
+                    example: Paul
+                    readOnly: true
+                    type: string
+                contentType:
+                    description:
+                        The type of the referenced content. Read only; always UserAccount, because the creator is always a user.
+                    example: UserAccount
+                    readOnly: true
+                    type: string
+                externalReferenceCode:
+                    description:
+                        The user's external reference code. Read only; the batch engine matches the creator by this code on import.
+                    example: AB-34098-789-N
+                    readOnly: true
+                    type: string
+                familyName:
+                    description:
+                        The user's surname (last name).
+                    example: Smith
+                    readOnly: true
+                    type: string
+                givenName:
+                    description:
+                        The user's first name.
+                    example: John
+                    readOnly: true
+                    type: string
+                id:
+                    description:
+                        The user's ID. Read only; the batch engine falls back to this identifier when the external reference code does not match a user on import.
+                    example: 20132
+                    format: int64
+                    readOnly: true
+                    type: integer
+                image:
+                    description:
+                        A relative URL to the user's profile image. Read only; omitted when the user has no portrait.
+                    example: /image/user_portrait?screenName=john.smith
+                    format: uri
+                    readOnly: true
+                    type: string
+                name:
+                    description:
+                        The user's full name.
+                    example: John Smith
+                    readOnly: true
+                    type: string
+                profileURL:
+                    description:
+                        A relative URL to the user's profile. Read only; resolved from the user's personal site.
+                    example: /web/john.smith
+                    format: uri
+                    readOnly: true
+                    type: string
+            type: object
         Error:
             description:
                 Standard error envelope returned on every non-2xx response. Populated by the request-handler exception mappers with an internal errorCode, the HTTP status code, a human-readable message, and a stable errorDescription category.
@@ -345,7 +407,7 @@ components:
             type: object
         Warehouse:
             description:
-                Fulfillment location that holds inventory for one or more channels, accounts, account groups, and order types. Carries the address, geo-coordinates, and active flag; cannot be activated unless latitude or longitude is non-zero. Supports OData filter and sort over active, latitude, longitude, city, countryISOCode, name, regionISOCode, and street1, plus full-text search over the indexed warehouse fields.
+                Fulfillment location that holds inventory for one or more channels, accounts, account groups, and order types. Carries the address, geo coordinates, and active flag; cannot be activated unless latitude or longitude is nonzero. Supports OData filter and sort over active, latitude, longitude, city, countryISOCode, dateCreated, dateModified, externalReferenceCode, name, regionISOCode, and street1, plus full text search over the indexed warehouse fields.
             properties:
                 actions:
                     additionalProperties:
@@ -370,6 +432,26 @@ components:
                     description:
                         Two-letter ISO 3166-1 alpha-2 country code of the warehouse address. Matched by the search query parameter. Filterable and sortable via the OData query parameter.
                     example: US
+                    type: string
+                creator:
+                    allOf:
+                        -   $ref: "#/components/schemas/Creator"
+                    description:
+                        User who created the warehouse. Read only; embedded through the `creator` nested field.
+                    readOnly: true
+                dateCreated:
+                    description:
+                        The creation timestamp in ISO 8601 (UTC) of the warehouse. It is read only and set when the warehouse is first persisted. Filterable and sortable via the OData query parameter.
+                    example: 2017-07-21T19:30:00Z
+                    format: date-time
+                    readOnly: true
+                    type: string
+                dateModified:
+                    description:
+                        The last modification timestamp in ISO 8601 (UTC) of the warehouse. It is read only and updated on each save. Filterable and sortable via the OData query parameter.
+                    example: 2017-07-21T19:30:00Z
+                    format: date-time
+                    readOnly: true
                     type: string
                 description:
                     additionalProperties:
@@ -415,6 +497,10 @@ components:
                         hr_HR: Warehouse Name HR
                         hu_HU: Warehouse Name HU
                     type: object
+                permissions:
+                    items:
+                        type: permission
+                    type: array
                 regionISOCode:
                     description:
                         Region code of the warehouse address (sub-national administrative division). Filterable and sortable via the OData query parameter.
@@ -2220,7 +2306,7 @@ paths:
     /warehouses:
         get:
             description:
-                Returns the paginated list of warehouses for the request company. Supports an OData v4 filter expression (filterable fields -- active, latitude, longitude, city, countryISOCode, name, regionISOCode, street1), a full-text search expression, and a sort expression over the same field set, all sourced from the warehouse entity model. Backed by SearchUtil.search against the indexed CommerceInventoryWarehouse documents.
+                Returns the paginated list of warehouses for the request company. Supports an OData v4 filter expression (filterable fields -- active, latitude, longitude, city, countryISOCode, dateCreated, dateModified, externalReferenceCode, name, regionISOCode, street1), a full text search expression, and a sort expression over the same field set, all sourced from the warehouse entity model. Backed by SearchUtil.search against the indexed CommerceInventoryWarehouse documents.
             operationId: getWarehousesPage
             parameters:
                 -   $ref: "#/components/parameters/filterQueryParam"
@@ -4392,6 +4478,55 @@ paths:
             summary: Creates or updates a warehouse item.
             tags:
                 -   WarehouseItem
+    /warehouses/{warehouseId}/permissions:
+        get:
+            description:
+                Lists the role permissions granted on the warehouse identified by ID. Requires the PERMISSIONS action on the warehouse.
+            operationId: getWarehousePermissionsPage
+            parameters:
+                -   $ref: "#/components/parameters/warehouseIdPathParam"
+                -   in: query
+                    name: fields
+                    schema:
+                        type: string
+                -   in: query
+                    name: restrictFields
+                    schema:
+                        type: string
+                -   in: query
+                    name: roleNames
+                    schema:
+                        type: string
+            responses:
+                204:
+                    content:
+                        application/json: {}
+                        application/xml: {}
+                    description:
+                        The role permissions of the warehouse.
+            summary: Lists the permissions of a warehouse by ID.
+            tags:
+                -   Warehouse
+        put:
+            description:
+                Replaces the role permissions granted on the warehouse identified by ID. Roles missing from the request lose their individual permissions. Requires the PERMISSIONS action on the warehouse.
+            operationId: putWarehousePermissionsPage
+            parameters:
+                -   $ref: "#/components/parameters/warehouseIdPathParam"
+            requestBody:
+                content:
+                    application/json: {}
+                    application/xml: {}
+            responses:
+                204:
+                    content:
+                        application/json: {}
+                        application/xml: {}
+                    description:
+                        The updated role permissions of the warehouse.
+            summary: Replaces the permissions of a warehouse by ID.
+            tags:
+                -   Warehouse
     /warehouses/{warehouseId}/replenishment-items:
         get:
             description:
