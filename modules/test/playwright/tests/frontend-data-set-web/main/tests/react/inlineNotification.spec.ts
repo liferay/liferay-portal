@@ -60,7 +60,8 @@ test(
 			await page.getByRole('button', {name: 'Show info message'}).click();
 
 			await expect(alert).toBeInViewport();
-			await page
+			await alert
+				.locator('..')
 				.getByRole('button', {exact: true, name: 'Close'})
 				.click();
 			await expect(alert).not.toBeInViewport();
