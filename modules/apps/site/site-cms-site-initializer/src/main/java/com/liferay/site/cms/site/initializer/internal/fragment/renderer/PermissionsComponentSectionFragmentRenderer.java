@@ -11,16 +11,18 @@ import com.liferay.object.constants.ObjectEntryFolderConstants;
 import com.liferay.object.entry.folder.util.ObjectEntryFolderUtil;
 import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionRegistryUtil;
+import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -65,8 +67,26 @@ public class PermissionsComponentSectionFragmentRenderer
 			return;
 		}
 
-		super.render(
-			fragmentRendererContext, httpServletRequest, httpServletResponse);
+		if (!fragmentRendererContext.isViewMode() ||
+			(ParamUtil.getLong(httpServletRequest, "classPK") > 0)) {
+
+			super.render(
+				fragmentRendererContext, httpServletRequest,
+				httpServletResponse);
+
+			return;
+		}
+
+		try {
+			httpServletResponse.sendRedirect(
+				_portal.getLayoutFullURL(
+					_layoutLocalService.getLayoutByFriendlyURL(
+						themeDisplay.getScopeGroupId(), false, "/home"),
+					themeDisplay));
+		}
+		catch (PortalException portalException) {
+			throw new IOException(portalException);
+		}
 	}
 
 	@Override
@@ -106,7 +126,7 @@ public class PermissionsComponentSectionFragmentRenderer
 
 		return HashMapBuilder.<String, Object>put(
 			"backURL",
-			PortalUtil.escapeRedirect(
+			_portal.escapeRedirect(
 				ParamUtil.getString(httpServletRequest, "redirect"))
 		).put(
 			"className", className
@@ -148,6 +168,12 @@ public class PermissionsComponentSectionFragmentRenderer
 	}
 
 	@Reference
+	private LayoutLocalService _layoutLocalService;
+
+	@Reference
 	private ObjectEntryFolderLocalService _objectEntryFolderLocalService;
+
+	@Reference
+	private Portal _portal;
 
 }
