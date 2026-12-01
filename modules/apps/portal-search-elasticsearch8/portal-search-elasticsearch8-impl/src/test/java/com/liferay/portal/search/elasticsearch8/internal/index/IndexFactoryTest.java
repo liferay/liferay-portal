@@ -111,8 +111,6 @@ public class IndexFactoryTest {
 			_elasticsearchConfigurationWrapper);
 
 		ReflectionTestUtil.setFieldValue(
-			_indexFactory, "_companyIndexHelper", companyIndexHelper);
-		ReflectionTestUtil.setFieldValue(
 			_indexFactory, "_elasticsearchConfigurationWrapper",
 			_elasticsearchConfigurationWrapper);
 
