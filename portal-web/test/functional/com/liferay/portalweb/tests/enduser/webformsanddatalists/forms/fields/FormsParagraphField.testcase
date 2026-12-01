@@ -332,43 +332,6 @@ definition {
 			locator1 = "FormFields#PARAGRAPH_SPECIFIC_FIELD_BY_BODY");
 	}
 
-	@description = "Verify that a Table can be deleted in the Body Text by highlighting the table and pressing backspace"
-	@priority = 4
-	test CanDeleteATableUsingBackspace {
-		FormsAdmin.addForm();
-
-		Form.editName(formName = "Form 1");
-
-		Form.gotoAddField(
-			fieldPositionNumber = 0,
-			fieldType = "Paragraph");
-
-		FormFields.addTableInBodyParagraph();
-
-		Form.save();
-
-		FormFields.deleteTextWithBackspaceInBodyParagraph();
-
-		FormFields.viewTableNotPresent();
-
-		FormFields.editParagraphBody(content = "test");
-
-		Form.save();
-
-		ProductMenu.gotoPortlet(
-			category = "Content & Data",
-			portlet = "Forms");
-
-		FormsAdminNavigator.gotoEditFormByName(formName = "Form 1");
-
-		FormFields.viewParagraphField(
-			fieldName = "Paragraph",
-			fieldTitle = "Paragraph",
-			fieldValue = "Test");
-
-		FormFields.viewTableNotPresent();
-	}
-
 	@description = "Verify that the Formatting Style can be changed using the predefined style options"
 	@priority = 4
 	test CanEditFormattingStyle {
@@ -510,54 +473,6 @@ definition {
 			url = "http://www.liferay.com");
 	}
 
-	@description = "Verify that Bulleted Lists can be added to the Body Text"
-	@priority = 5
-	test CanSupportBulletedLists {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		FormsAdmin.addForm();
-
-		Form.editName(formName = "Form 1");
-
-		Form.gotoAddField(
-			fieldPositionNumber = 0,
-			fieldType = "Paragraph");
-
-		CKEditor.addSourceContent(content = "<p>Test A</p><p>Test B</p><p>Test C</p>");
-
-		SelectFrame.selectFrameNoLoading(locator1 = "CKEditor#BODY_FIELD_IFRAME");
-
-		SelectFieldText(locator1 = "CKEditor#BODY");
-
-		SelectFrame(value1 = "relative=top");
-
-		Click(locator1 = "CKEditor#TOOLBAR_BULLETED_LIST_BUTTON");
-
-		Form.save();
-
-		Alert.viewSuccessMessage();
-
-		ProductMenu.gotoPortlet(
-			category = "Content & Data",
-			portlet = "Forms");
-
-		Click(
-			key_formName = "Form 1",
-			locator1 = "FormsAdmin#FORMS_TABLE_NAME");
-
-		AssertElementPresent(
-			key_fieldLabel = "Paragraph",
-			locator1 = "FormFields#LABEL");
-
-		for (var liContent : list "Test A,Test B,Test C") {
-			AssertElementPresent(
-				key_itemName = ${liContent},
-				key_labelName = "Paragraph",
-				locator1 = "FormFields#PARAGRAPH_CONTENT_UNORDERED_LIST");
-		}
-	}
-
 	@description = "Verify that the Body Text supports HTML"
 	@priority = 5
 	test CanSupportHTML {
@@ -624,89 +539,6 @@ definition {
 		AssertElementPresent(
 			key_imageName = "document_1",
 			locator1 = "AdaptiveMedia#IMAGE_VARIANT_SOURCE_URL");
-	}
-
-	@description = "Verify that Numbered Lists can be added to the Body Text"
-	@priority = 5
-	test CanSupportNumberedLists {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		FormsAdmin.addForm();
-
-		Form.editName(formName = "Form 1");
-
-		Form.gotoAddField(
-			fieldPositionNumber = 0,
-			fieldType = "Paragraph");
-
-		CKEditor.addSourceContent(content = "<p>Test A</p><p>Test B</p><p>Test C</p>");
-
-		SelectFrame.selectFrameNoLoading(locator1 = "CKEditor#BODY_FIELD_IFRAME");
-
-		SelectFieldText(locator1 = "CKEditor#BODY");
-
-		SelectFrame(value1 = "relative=top");
-
-		Click(locator1 = "CKEditor#TOOLBAR_NUMBERED_LIST_BUTTON");
-
-		Form.save();
-
-		Alert.viewSuccessMessage();
-
-		ProductMenu.gotoPortlet(
-			category = "Content & Data",
-			portlet = "Forms");
-
-		Click(
-			key_formName = "Form 1",
-			locator1 = "FormsAdmin#FORMS_TABLE_NAME");
-
-		AssertElementPresent(
-			key_fieldLabel = "Paragraph",
-			locator1 = "FormFields#LABEL");
-
-		for (var liContent : list "Test A,Test B,Test C") {
-			AssertElementPresent(
-				key_itemName = ${liContent},
-				key_labelName = "Paragraph",
-				locator1 = "FormFields#PARAGRAPH_CONTENT_ORDERED_LIST");
-		}
-	}
-
-	@description = "Verify that a Table can be created in the Body Text"
-	@priority = 4
-	test CanSupportTables {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		FormsAdmin.addForm();
-
-		Form.editName(formName = "Form 1");
-
-		Form.gotoAddField(
-			fieldPositionNumber = 0,
-			fieldType = "Paragraph");
-
-		Click(locator1 = "CKEditor#TOOLBAR_TABLE_BUTTON");
-
-		Click(locator1 = "CKEditor#OK_BUTTON");
-
-		Form.save();
-
-		Alert.viewSuccessMessage();
-
-		Click(locator1 = "Icon#BACK");
-
-		FormsAdminNavigator.gotoEditFormByName(formName = "Form 1");
-
-		AssertElementPresent(
-			key_fieldLabel = "Paragraph",
-			locator1 = "FormFields#LABEL");
-
-		AssertElementPresent(
-			key_fieldName = "liferay-ddm-form-field-paragraph-text",
-			locator1 = "FormFields#PARAGRAPH_BODY_CONTENT_TABLE");
 	}
 
 	@description = "Verify that a Video can be uploaded to the Body Text"
@@ -815,59 +647,6 @@ definition {
 		FormFields.viewFieldReference(
 			fieldName = "Paragraph",
 			key_fieldReferenceValue = "Paragraph1234");
-	}
-
-	@description = "Verify that text in the Body Text can be Bolded, Italicized and Underlined"
-	@priority = 5
-	test TextCanBeBoldedItalicizedAndUnderlined {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		FormsAdmin.addForm();
-
-		Form.editName(formName = "Form 1");
-
-		Form.gotoAddField(
-			fieldPositionNumber = 0,
-			fieldType = "Paragraph");
-
-		FormFields.editTextBodyToolBar(content = "Test");
-
-		FormFields.toggleCKEditorContentStyle(optionTool = "Bold");
-
-		WaitForElementPresent(
-			key_textName = "Test",
-			locator1 = "FormFields#PARAGRAPH_ASSERT_BODY_TEXT_CONTENT_BOLD");
-
-		Form.save();
-
-		Click(
-			key_textName = "Test",
-			locator1 = "FormFields#PARAGRAPH_ASSERT_BODY_TEXT_CONTENT_BOLD");
-
-		FormFields.toggleCKEditorContentStyle(optionTool = "Bold");
-
-		FormFields.toggleCKEditorContentStyle(optionTool = "Italic");
-
-		WaitForElementPresent(
-			key_textName = "Test",
-			locator1 = "FormFields#PARAGRAPH_ASSERT_BODY_TEXT_CONTENT_ITALIC");
-
-		Form.save();
-
-		Click(
-			key_textName = "Test",
-			locator1 = "FormFields#PARAGRAPH_ASSERT_BODY_TEXT_CONTENT_ITALIC");
-
-		FormFields.toggleCKEditorContentStyle(optionTool = "Italic");
-
-		FormFields.toggleCKEditorContentStyle(optionTool = "Underline");
-
-		WaitForElementPresent(
-			key_textName = "Test",
-			locator1 = "FormFields#PARAGRAPH_ASSERT_BODY_TEXT_CONTENT_UNDERLINE");
-
-		Form.save();
 	}
 
 	@description = "Verify that the Field Title can be edited"

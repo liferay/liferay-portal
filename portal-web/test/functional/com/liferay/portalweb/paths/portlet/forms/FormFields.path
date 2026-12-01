@@ -749,21 +749,6 @@
 <!--PARAGRAPH-->
 
 <tr>
-	<td>PARAGRAPH_ASSERT_BODY_TEXT_CONTENT_BOLD</td>
-	<td>//div[(@class='liferay-ddm-form-field-paragraph-text')]//p//strong[contains(text(),'${key_textName}')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>PARAGRAPH_ASSERT_BODY_TEXT_CONTENT_ITALIC</td>
-	<td>//div[(@class='liferay-ddm-form-field-paragraph-text')]//p//em[contains(text(),'${key_textName}')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>PARAGRAPH_ASSERT_BODY_TEXT_CONTENT_UNDERLINE</td>
-	<td>//div[(@class='liferay-ddm-form-field-paragraph-text')]//p//u[contains(text(),'${key_textName}')]</td>
-	<td></td>
-</tr>
-<tr>
 	<td>PARAGRAPH_BODY_TEXT_CONTENT</td>
 	<td>//div[(@class='form-group liferay-ddm-form-field-paragraph') and contains(@data-field-name,'${key_fieldName}')]//div</td>
 	<td></td>
@@ -774,11 +759,6 @@
 	<td></td>
 </tr>
 <tr>
-	<td>PARAGRAPH_BODY_CONTENT_TABLE</td>
-	<td>//div[contains(@class,'${key_fieldName}')]//table</td>
-	<td></td>
-</tr>
-<tr>
 	<td>PARAGRAPH_BODY_TEXT_FIELD</td>
 	<td>//div[contains(@id,'text') and contains(@aria-label,'Rich Text Editor')]//p | //div[contains(@id,'text') and contains(@aria-label,'Rich Text Editor')]</td>
 	<td></td>
@@ -786,16 +766,6 @@
 <tr>
 	<td>PARAGRAPH_FORMATTING_STYLES</td>
 	<td>//iframe[@class='cke_panel_frame']</td>
-	<td></td>
-</tr>
-<tr>
-	<td>PARAGRAPH_CONTENT_UNORDERED_LIST</td>
-	<td>//label[contains(text(),'${key_labelName}')]//..//ul//li[contains(.,'${key_itemName}')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>PARAGRAPH_CONTENT_ORDERED_LIST</td>
-	<td>//label[contains(text(),'${key_labelName}')]//..//ol//li[contains(.,'${key_itemName}')]</td>
 	<td></td>
 </tr>
 <tr>

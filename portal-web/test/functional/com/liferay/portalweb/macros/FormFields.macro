@@ -41,13 +41,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro addTableInBodyParagraph() {
-		Click.clickNoMouseOver(locator1 = "CKEditor#TOOLBAR_TABLE_BUTTON");
-
-		Click(locator1 = "CKEditor#OK_BUTTON");
-	}
-
-	@summary = "Default summary"
 	macro assertFieldsGroup(fieldGroupLabel = null, fieldFieldLabel = null) {
 		AssertVisible(
 			key_fieldFieldLabel = ${fieldFieldLabel},
@@ -139,21 +132,6 @@ definition {
 		AssertElementNotPresent(
 			key_valueOption = ${key_valueOption},
 			locator1 = "FormFields#DELETE_OPTION_FROM_MULTIPLE_SELECTION");
-	}
-
-	@summary = "Default summary"
-	macro deleteTextWithBackspaceInBodyParagraph() {
-		Click(
-			key_fieldName = "Paragraph",
-			locator1 = "FormFields#PARAGRAPH_BODY_TEXT_CONTENT");
-
-		SelectFrame.selectFrameNoLoading(locator1 = "CKEditor#BODY_FIELD_IFRAME");
-
-		SelectFieldText(locator1 = "CKEditor#BODY");
-
-		KeyPress(
-			locator1 = "CKEditor#BODY",
-			value1 = "\BACK_SPACE");
 	}
 
 	@summary = "Default summary"
@@ -590,17 +568,6 @@ definition {
 			key_text = ${fieldName},
 			locator1 = "TextArea#ANY",
 			value1 = ${fieldValue});
-	}
-
-	@summary = "Default summary"
-	macro editTextBodyToolBar(content = null) {
-		SelectFrame.selectFrameNoLoading(locator1 = "CKEditor#BODY_FIELD_IFRAME");
-
-		Type.clickAtType(
-			locator1 = "CKEditor#BODY",
-			value1 = ${content});
-
-		SelectFrame();
 	}
 
 	@summary = "Default summary"
@@ -2265,15 +2232,6 @@ definition {
 		var key_optionValue = ${optionValue};
 
 		AssertElementPresent(locator1 = "FormFields#SWITCH_OPTION_IN_FIELD");
-	}
-
-	@summary = "Default summary"
-	macro viewTableNotPresent() {
-		AssertElementNotPresent(
-			key_fieldName = "liferay-ddm-form-field-paragraph-text",
-			locator1 = "FormFields#PARAGRAPH_BODY_CONTENT_TABLE");
-
-		SelectFrame(value1 = "relative=top");
 	}
 
 	@summary = "Default summary"
