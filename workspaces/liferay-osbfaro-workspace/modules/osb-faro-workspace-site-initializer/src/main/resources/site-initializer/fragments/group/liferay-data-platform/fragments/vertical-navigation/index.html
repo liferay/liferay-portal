@@ -126,19 +126,9 @@
 
 [#function isVisibleNavItem navItem]
 	[#local
-		navLayout = navItem.getLayout()!
+		navLayout = navItem.getLayout()!{}
 		navLayoutFriendlyURL = (navLayout.getFriendlyURL())!""
 	/]
-
-	[#if !((ldpEnabled)!true) && ["/accounts", "/campaigns", "/lifecycles"]?seq_contains(navLayoutFriendlyURL)]
-		[#return false]
-	[/#if]
-
-	[#if !((recommendationsEnabled)!true) && (navLayoutFriendlyURL == "/recommendations")]
-		[#return false]
-	[/#if]
-
-	[#local navLayoutFriendlyURL = (navLayout.getFriendlyURL())!"" /]
 
 	[#if !((ldpEnabled)!true) && ["/accounts", "/campaigns", "/lifecycles"]?seq_contains(navLayoutFriendlyURL)]
 		[#return false]
