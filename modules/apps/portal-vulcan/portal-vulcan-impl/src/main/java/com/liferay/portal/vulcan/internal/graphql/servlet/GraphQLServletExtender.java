@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.ser.impl.SimpleFilterProvider;
 
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.oauth2.provider.scope.ScopeChecker;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -231,7 +232,6 @@ import java.util.function.Function;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.cm.Configuration;
 import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.annotations.Activate;
@@ -561,9 +561,10 @@ public class GraphQLServletExtender {
 		_defaultTypeFunction.register(new MapTypeFunction());
 		_defaultTypeFunction.register(new ObjectTypeFunction());
 
-		_graphQLContributorServiceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext, GraphQLContributor.class, null,
-			new ServletsClearingServiceTrackerCustomizer<>());
+		_graphQLContributorServiceTrackerList = _activationScope.add(
+			ServiceTrackerListFactory.open(
+				bundleContext, GraphQLContributor.class, null,
+				new ServletsClearingServiceTrackerCustomizer<>()));
 
 		_graphQLDTOContributorDataFetchingProcessor =
 			new GraphQLDTOContributorDataFetchingProcessor(
@@ -571,37 +572,39 @@ public class GraphQLServletExtender {
 				_filterParserProvider, _language, _paginationProvider, _portal,
 				_sortParserProvider);
 
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, GraphQLDTOContributor.class, "dto.name",
-			new ServiceTrackerMapListener
-				<String, GraphQLDTOContributor, GraphQLDTOContributor>() {
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openSingleValueMap(
+				bundleContext, GraphQLDTOContributor.class, "dto.name",
+				new ServiceTrackerMapListener
+					<String, GraphQLDTOContributor, GraphQLDTOContributor>() {
 
-				@Override
-				public void keyEmitted(
-					ServiceTrackerMap<String, GraphQLDTOContributor>
-						serviceTrackerMap,
-					String key,
-					GraphQLDTOContributor serviceGraphQLDTOContributor,
-					GraphQLDTOContributor contentGraphQLDTOContributor) {
+					@Override
+					public void keyEmitted(
+						ServiceTrackerMap<String, GraphQLDTOContributor>
+							serviceTrackerMap,
+						String key,
+						GraphQLDTOContributor serviceGraphQLDTOContributor,
+						GraphQLDTOContributor contentGraphQLDTOContributor) {
 
-					_servlets.clear();
-				}
+						_servlets.clear();
+					}
 
-				@Override
-				public void keyRemoved(
-					ServiceTrackerMap<String, GraphQLDTOContributor>
-						serviceTrackerMap,
-					String key,
-					GraphQLDTOContributor serviceGraphQLDTOContributor,
-					GraphQLDTOContributor contentGraphQLDTOContributor) {
+					@Override
+					public void keyRemoved(
+						ServiceTrackerMap<String, GraphQLDTOContributor>
+							serviceTrackerMap,
+						String key,
+						GraphQLDTOContributor serviceGraphQLDTOContributor,
+						GraphQLDTOContributor contentGraphQLDTOContributor) {
 
-					_servlets.clear();
-				}
+						_servlets.clear();
+					}
 
-			});
+				}));
 
-		_graphQLRequestContextValidators = ServiceTrackerListFactory.open(
-			bundleContext, GraphQLRequestContextValidator.class);
+		_graphQLRequestContextValidators = _activationScope.add(
+			ServiceTrackerListFactory.open(
+				bundleContext, GraphQLRequestContextValidator.class));
 
 		_liferayMethodDataFetchingProcessor =
 			new LiferayMethodDataFetchingProcessor(
@@ -614,7 +617,7 @@ public class GraphQLServletExtender {
 				_sortParserProvider,
 				_vulcanBatchEngineImportTaskResourceFactory);
 
-		_servletContextHelperServiceRegistration =
+		_activationScope.add(
 			bundleContext.registerService(
 				ServletContextHelper.class,
 				new ServletContextHelper(bundleContext.getBundle()) {
@@ -628,123 +631,48 @@ public class GraphQLServletExtender {
 				).put(
 					HttpWhiteboardConstants.HTTP_WHITEBOARD_FILTER_SERVLET,
 					"GraphQL"
-				).build());
+				).build()));
 
-		_servletDataServiceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext, ServletData.class, null,
-			new ServletsClearingServiceTrackerCustomizer<>());
+		_servletDataServiceTrackerList = _activationScope.add(
+			ServiceTrackerListFactory.open(
+				bundleContext, ServletData.class, null,
+				new ServletsClearingServiceTrackerCustomizer<>()));
 
-		_servletServiceRegistration = _bundleContext.registerService(
-			Servlet.class,
-			(Servlet)ProxyUtil.newProxyInstance(
-				GraphQLServletExtender.class.getClassLoader(),
-				new Class<?>[] {Servlet.class},
-				new InvocationHandler() {
+		_activationScope.add(
+			_bundleContext.registerService(
+				Servlet.class, _createServlet(),
+				HashMapDictionaryBuilder.<String, Object>put(
+					HttpWhiteboardConstants.HTTP_WHITEBOARD_CONTEXT_SELECT,
+					"GraphQL"
+				).put(
+					HttpWhiteboardConstants.HTTP_WHITEBOARD_SERVLET_NAME,
+					"GraphQL"
+				).put(
+					HttpWhiteboardConstants.HTTP_WHITEBOARD_SERVLET_PATTERN,
+					"/*"
+				).build()));
 
-					@Override
-					public Object invoke(
-							Object proxy, Method method, Object[] arguments)
-						throws Throwable {
-
-						String methodName = method.getName();
-
-						if (methodName.equals("destroy")) {
-							return null;
+		_activationScope.add(
+			bundleContext.registerService(
+				FeatureFlagListener.class,
+				(companyId, featureFlagKey, enabled) -> {
+					synchronized (_servletDataServiceTrackerList) {
+						if (companyId == CompanyConstants.SYSTEM) {
+							_servlets.clear();
 						}
-
-						if (methodName.equals("getServletConfig")) {
-							return _servletConfig;
-						}
-
-						if (methodName.equals("getServletInfo")) {
-							return StringPool.BLANK;
-						}
-
-						if (methodName.equals("hashCode")) {
-							return hashCode();
-						}
-
-						if (methodName.equals("init") &&
-							(arguments.length > 0)) {
-
-							_servletConfig = (ServletConfig)arguments[0];
-
-							return null;
-						}
-
-						HttpServletRequest httpServletRequest =
-							(HttpServletRequest)arguments[0];
-
-						arguments[0] = new HttpServletRequestWrapper(
-							httpServletRequest) {
-
-							@Override
-							public boolean isAsyncSupported() {
-								return false;
-							}
-
-						};
-
-						Servlet servlet = _createServlet(
-							_portal.getCompanyId(
-								(HttpServletRequest)arguments[0]));
-
-						servlet.init(_servletConfig);
-
-						try {
-							return method.invoke(servlet, arguments);
-						}
-						catch (InvocationTargetException
-									invocationTargetException) {
-
-							throw invocationTargetException.getCause();
+						else {
+							_servlets.remove(companyId);
 						}
 					}
-
-					private ServletConfig _servletConfig;
-
-				}),
-			HashMapDictionaryBuilder.<String, Object>put(
-				HttpWhiteboardConstants.HTTP_WHITEBOARD_CONTEXT_SELECT,
-				"GraphQL"
-			).put(
-				HttpWhiteboardConstants.HTTP_WHITEBOARD_SERVLET_NAME, "GraphQL"
-			).put(
-				HttpWhiteboardConstants.HTTP_WHITEBOARD_SERVLET_PATTERN, "/*"
-			).build());
-
-		_featureFlagListenerServiceRegistration = bundleContext.registerService(
-			FeatureFlagListener.class,
-			(companyId, featureFlagKey, enabled) -> {
-				synchronized (_servletDataServiceTrackerList) {
-					if (companyId == CompanyConstants.SYSTEM) {
-						_servlets.clear();
-					}
-					else {
-						_servlets.remove(companyId);
-					}
-				}
-			},
-			HashMapDictionaryBuilder.<String, Object>put(
-				"feature.flag.key", "*"
-			).build());
+				},
+				HashMapDictionaryBuilder.<String, Object>put(
+					"feature.flag.key", "*"
+				).build()));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_featureFlagListenerServiceRegistration.unregister();
-
-		_graphQLContributorServiceTrackerList.close();
-
-		_serviceTrackerMap.close();
-
-		_graphQLRequestContextValidators.close();
-
-		_servletContextHelperServiceRegistration.unregister();
-
-		_servletDataServiceTrackerList.close();
-
-		_servletServiceRegistration.unregister();
+		_activationScope.close();
 	}
 
 	private static GraphQLFieldDefinition _addField(
@@ -977,6 +905,74 @@ public class GraphQLServletExtender {
 		interfaceBuilder.name("GraphQLNode");
 
 		return interfaceBuilder.build();
+	}
+
+	private Servlet _createServlet() {
+		return (Servlet)ProxyUtil.newProxyInstance(
+			GraphQLServletExtender.class.getClassLoader(),
+			new Class<?>[] {Servlet.class},
+			new InvocationHandler() {
+
+				@Override
+				public Object invoke(
+						Object proxy, Method method, Object[] arguments)
+					throws Throwable {
+
+					String methodName = method.getName();
+
+					if (methodName.equals("destroy")) {
+						return null;
+					}
+
+					if (methodName.equals("getServletConfig")) {
+						return _servletConfig;
+					}
+
+					if (methodName.equals("getServletInfo")) {
+						return StringPool.BLANK;
+					}
+
+					if (methodName.equals("hashCode")) {
+						return hashCode();
+					}
+
+					if (methodName.equals("init") && (arguments.length > 0)) {
+						_servletConfig = (ServletConfig)arguments[0];
+
+						return null;
+					}
+
+					HttpServletRequest httpServletRequest =
+						(HttpServletRequest)arguments[0];
+
+					arguments[0] = new HttpServletRequestWrapper(
+						httpServletRequest) {
+
+						@Override
+						public boolean isAsyncSupported() {
+							return false;
+						}
+
+					};
+
+					Servlet servlet = _createServlet(
+						_portal.getCompanyId((HttpServletRequest)arguments[0]));
+
+					servlet.init(_servletConfig);
+
+					try {
+						return method.invoke(servlet, arguments);
+					}
+					catch (InvocationTargetException
+								invocationTargetException) {
+
+						throw invocationTargetException.getCause();
+					}
+				}
+
+				private ServletConfig _servletConfig;
+
+			});
 	}
 
 	private Servlet _createServlet(long companyId) throws Exception {
@@ -2115,6 +2111,7 @@ public class GraphQLServletExtender {
 		).build();
 	}
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private BundleContext _bundleContext;
 	private long _companyId;
 
@@ -2142,9 +2139,6 @@ public class GraphQLServletExtender {
 
 	@Reference
 	private FeatureFlagChecker _featureFlagChecker;
-
-	private ServiceRegistration<FeatureFlagListener>
-		_featureFlagListenerServiceRegistration;
 
 	@Reference
 	private FilterParserProvider _filterParserProvider;
@@ -2184,11 +2178,8 @@ public class GraphQLServletExtender {
 	private RoleLocalService _roleLocalService;
 
 	private ServiceTrackerMap<String, GraphQLDTOContributor> _serviceTrackerMap;
-	private ServiceRegistration<ServletContextHelper>
-		_servletContextHelperServiceRegistration;
 	private final Map<Method, ServletData> _servletDataMap = new HashMap<>();
 	private ServiceTrackerList<ServletData> _servletDataServiceTrackerList;
-	private ServiceRegistration<Servlet> _servletServiceRegistration;
 	private final Map<Long, Servlet> _servlets = new ConcurrentHashMap<>();
 
 	@Reference
