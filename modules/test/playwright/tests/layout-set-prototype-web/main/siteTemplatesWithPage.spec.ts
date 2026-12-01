@@ -132,13 +132,14 @@ test(
 				)
 		).toBeVisible();
 
-		// Check the Edit button is not visible in the view mode
+		// Check the Edit and Add buttons are not visible in the view mode
 
 		await expect(
 			page
 				.locator('.control-menu-nav-item')
 				.getByLabel('Edit', {exact: true})
 		).toBeHidden();
+		await expect(page.getByTestId('add')).toBeHidden();
 
 		// Check going to the edit mode redirects to the view mode
 

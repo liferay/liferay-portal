@@ -35,36 +35,6 @@ definition {
 		}
 	}
 
-	@description = "User can withdraw site administrator's right to modificate of pages on a site template."
-	@priority = 4
-	test AddSiteTemplateDisablePageModification {
-		property portal.acceptance = "true";
-
-		task ("Given: User adds new site template with disallowing site admin's right to modificate pages") {
-			SiteTemplates.addCP(
-				disableChanges = "true",
-				siteTemplateName = "Site Template Name");
-		}
-
-		task ("When: User adds a new site based on this site template") {
-			Site.openSitesAdmin();
-
-			Site.addCP(
-				siteName = "Site Template Site Name",
-				siteTemplateName = "Site Template Name",
-				siteTemplateTab = "Custom Site Templates",
-				siteType = "Site Template");
-		}
-
-		task ("Then: User is unable to add new elements as there is no 'Add' button on the new site") {
-			Navigator.openSiteURL(siteName = "Site Template Site Name");
-
-			Page.viewPageLockCheck();
-
-			AssertElementNotPresent(locator1 = "ControlMenu#ADD");
-		}
-	}
-
 	@description = "Information on site template admin page should be localized corresponding to the chosen language."
 	@priority = 3
 	test LocalizeSiteTemplatesAdmin {
