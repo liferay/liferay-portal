@@ -190,7 +190,7 @@ function tear_down {
 
 		_uninstall_liferay_platform_base_operators_chart
 
-		_uninstall_liferay_platform_node_pools_chart
+		_uninstall_liferay_platform_node_pools_chart "${cloud}"
 	else
 		echo "There is no Kubernetes cluster in the Terraform state. Skipping the Liferay platform chart uninstalls and the persistent volume deletion."
 	fi
@@ -502,6 +502,15 @@ function _uninstall_liferay_platform_base_operators_chart {
 }
 
 function _uninstall_liferay_platform_node_pools_chart {
+	local cloud="${1}"
+
+	local chart_dir="${ROOT_CLOUD_DIR}/helm/${cloud}-platform-node-pools"
+
+	if [[ ! -d ${chart_dir} ]]
+	then
+		return
+	fi
+
 	echo "Uninstalling the Karpenter node pools."
 
 	helm \
