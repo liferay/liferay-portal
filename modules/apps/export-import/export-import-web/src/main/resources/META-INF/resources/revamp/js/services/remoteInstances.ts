@@ -19,6 +19,8 @@ const REMOTE_INSTANCE_FIELDS = [
 
 export const REMOTE_INSTANCES_API_URL = `${REMOTE_INSTANCES_URL}?fields=actions,${REMOTE_INSTANCE_FIELDS}`;
 
+export const REMOTE_INSTANCE_NAMES_API_URL = `${REMOTE_INSTANCES_URL}?fields=id,name`;
+
 export async function addRemoteInstance(
 	remoteInstanceRequest: RemoteInstanceRequest
 ): Promise<RequestResult<RemoteInstance>> {
@@ -32,20 +34,6 @@ export async function deleteRemoteInstance(
 	remoteInstanceId: number
 ): Promise<RequestResult<void>> {
 	return ApiHelper.delete(`${REMOTE_INSTANCES_URL}/${remoteInstanceId}`);
-}
-
-export async function getRemoteInstances(): Promise<
-	RequestResult<Pick<RemoteInstance, 'id' | 'name'>[]>
-> {
-	const {data, error, status} = await ApiHelper.get<{
-		items: Pick<RemoteInstance, 'id' | 'name'>[];
-	}>(`${REMOTE_INSTANCES_URL}?fields=id,name&pageSize=-1`);
-
-	if (error !== null) {
-		return {data: null, error, status};
-	}
-
-	return {data: data.items, error: null};
 }
 
 export async function updateRemoteInstance(

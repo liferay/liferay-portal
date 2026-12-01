@@ -7,14 +7,18 @@ import ClayAlert from '@clayui/alert';
 import ClayButton from '@clayui/button';
 import ClayLoadingIndicator from '@clayui/loading-indicator';
 import ClayModal from '@clayui/modal';
+import {ItemSelector} from '@liferay/frontend-js-item-selector-web';
 import {Form, Formik} from 'formik';
-import React, {useEffect, useState} from 'react';
+import {FieldBase} from 'frontend-js-components-web';
+import React, {useState} from 'react';
 
-import FieldSelectWithOption from '../../components/forms/FieldSelectWithOption';
-import {FormikWrapper} from '../../components/forms/formik/FormikWrapper';
 import {addRemoteImportProcess} from '../../services/remoteImportProcesses';
-import {getRemoteInstances} from '../../services/remoteInstances';
+import {REMOTE_INSTANCE_NAMES_API_URL} from '../../services/remoteInstances';
 import {RemoteInstance} from '../../types/remoteInstance';
+
+type RemoteInstanceItem = Pick<RemoteInstance, 'id' | 'name'>;
+
+const REMOTE_INSTANCE_FIELD_ID = 'remoteInstance';
 
 export default function RemoteImportModal({
 	closeModal,
@@ -24,36 +28,14 @@ export default function RemoteImportModal({
 	exportProcessId: number;
 }) {
 	const [error, setError] = useState<string | null>(null);
-	const [loading, setLoading] = useState(true);
-	const [remoteInstances, setRemoteInstances] = useState<
-		Pick<RemoteInstance, 'id' | 'name'>[]
-	>([]);
-
-	useEffect(() => {
-		getRemoteInstances().then((result) => {
-			if (result.error !== null) {
-				setError(result.error);
-			}
-			else {
-				setRemoteInstances(result.data);
-			}
-
-			setLoading(false);
-		});
-	}, []);
 
 	return (
 		<Formik
-			enableReinitialize
-			initialValues={{
-				remoteInstanceId: remoteInstances.length
-					? String(remoteInstances[0].id)
-					: '',
-			}}
+			initialValues={{remoteInstance: null as RemoteInstanceItem | null}}
 			onSubmit={async (values) => {
 				const {error} = await addRemoteImportProcess(
 					exportProcessId,
-					Number(values.remoteInstanceId)
+					values.remoteInstance!.id
 				);
 
 				if (error !== null) {
@@ -81,8 +63,6 @@ export default function RemoteImportModal({
 					</ClayModal.Header>
 
 					<ClayModal.Body>
-						{loading && <ClayLoadingIndicator />}
-
 						{error && (
 							<ClayAlert
 								displayType="danger"
@@ -92,34 +72,45 @@ export default function RemoteImportModal({
 							</ClayAlert>
 						)}
 
-						{!loading && !remoteInstances.length && !error && (
-							<p className="text-secondary">
-								{Liferay.Language.get(
-									'no-remote-environments-have-been-added'
-								)}
-							</p>
-						)}
+						<FieldBase
+							id={REMOTE_INSTANCE_FIELD_ID}
+							label={Liferay.Language.get('remote-environment')}
+							required
+						>
+							<ItemSelector<RemoteInstanceItem>
+								apiURL={`${location.origin}${REMOTE_INSTANCE_NAMES_API_URL}`}
+								id={REMOTE_INSTANCE_FIELD_ID}
+								items={
+									formik.values.remoteInstance
+										? [formik.values.remoteInstance]
+										: []
+								}
+								locator={{
+									id: 'id',
+									label: 'name',
+									value: 'id',
+								}}
+								onItemsChange={(
+									remoteInstances: RemoteInstanceItem[]
+								) => {
+									setError(null);
 
-						{!!remoteInstances.length && (
-							<FormikWrapper name="remoteInstanceId" required>
-								{({errorMessage, field}) => (
-									<FieldSelectWithOption
-										{...field}
-										errorMessage={errorMessage}
-										label={Liferay.Language.get(
-											'remote-environment'
-										)}
-										options={remoteInstances.map(
-											({id, name}) => ({
-												label: name,
-												value: String(id),
-											})
-										)}
-										required
-									/>
+									formik.setFieldValue(
+										'remoteInstance',
+										remoteInstances[0] ?? null
+									);
+								}}
+							>
+								{(remoteInstance: RemoteInstanceItem) => (
+									<ItemSelector.Item
+										key={remoteInstance.id}
+										textValue={remoteInstance.name}
+									>
+										{remoteInstance.name}
+									</ItemSelector.Item>
 								)}
-							</FormikWrapper>
-						)}
+							</ItemSelector>
+						</FieldBase>
 					</ClayModal.Body>
 
 					<ClayModal.Footer
@@ -135,9 +126,8 @@ export default function RemoteImportModal({
 
 								<ClayButton
 									disabled={
-										loading ||
 										formik.isSubmitting ||
-										!remoteInstances.length
+										!formik.values.remoteInstance
 									}
 									type="submit"
 								>
