@@ -321,6 +321,127 @@ public class PlaywrightBatchTestClassGroupTest
 	}
 
 	@Test
+	public void testLoadPlaywrightJSONObjectWorkspace() throws Exception {
+		File workspaceDir = new File(
+			temporaryFolder.newFolder(),
+			"workspaces/" + RandomTestUtil.randomString());
+
+		File playwrightBaseDir = new File(workspaceDir, "playwright-liferay");
+
+		JenkinsResultsParserUtil.write(
+			new File(playwrightBaseDir, "build.gradle"), "task runPlaywright");
+
+		JSONObject reportJSONObject = new JSONObject(
+		).put(
+			"config",
+			new JSONObject(
+			).put(
+				"rootDir", RandomTestUtil.randomString()
+			)
+		);
+
+		List<Shell.ExecutionRequest> executionRequests = new ArrayList<>();
+
+		Shell.setInstance(
+			Mockito.mock(
+				Shell.class,
+				invocation -> {
+					Shell.ExecutionRequest executionRequest =
+						invocation.getArgument(0);
+
+					executionRequests.add(executionRequest);
+
+					String[] commands = executionRequest.getCommands();
+
+					Matcher matcher = _playwrightJSONOutputNamePattern.matcher(
+						commands[0]);
+
+					Assert.assertTrue(commands[0], matcher.find());
+
+					JenkinsResultsParserUtil.write(
+						new File(matcher.group(1)),
+						reportJSONObject.toString());
+
+					return new Shell.ExecutionResult(0, "", "");
+				}));
+
+		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup =
+			Mockito.mock(PlaywrightBatchTestClassGroup.class);
+
+		try (MockedStatic<AntUtil> antUtilMockedStatic = Mockito.mockStatic(
+				AntUtil.class)) {
+
+			JSONObject playwrightJSONObject = ReflectionTestUtil.invoke(
+				playwrightBatchTestClassGroup, "_loadPlaywrightJSONObject",
+				new Class<?>[] {File.class}, playwrightBaseDir);
+
+			Assert.assertTrue(
+				playwrightJSONObject.toString(),
+				reportJSONObject.similar(playwrightJSONObject));
+
+			antUtilMockedStatic.verifyNoInteractions();
+		}
+
+		Shell.ExecutionRequest executionRequest = executionRequests.get(0);
+
+		Assert.assertEquals(
+			playwrightBaseDir.getPath(),
+			String.valueOf(executionRequest.getBaseDir()));
+
+		String[] commands = executionRequest.getCommands();
+
+		Assert.assertTrue(
+			commands[0],
+			commands[0].contains(
+				JenkinsResultsParserUtil.combine(
+					JenkinsResultsParserUtil.getCanonicalPath(
+						new File(workspaceDir, "gradlew")),
+					" runPlaywright -Pplaywright.args=\"test --list ",
+					"--reporter=json\"")));
+
+		Assert.assertEquals(
+			executionRequests.toString(), 1, executionRequests.size());
+	}
+
+	@Test
+	public void testLoadPlaywrightJSONObjectWorkspaceWithoutRunPlaywright()
+		throws Exception {
+
+		File playwrightBaseDir = new File(
+			temporaryFolder.newFolder(),
+			"workspaces/" + RandomTestUtil.randomString() +
+				"/playwright-liferay");
+
+		Assert.assertTrue(playwrightBaseDir.mkdirs());
+
+		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup =
+			Mockito.mock(PlaywrightBatchTestClassGroup.class);
+
+		try {
+			ReflectionTestUtil.invoke(
+				playwrightBatchTestClassGroup, "_loadPlaywrightJSONObject",
+				new Class<?>[] {File.class}, playwrightBaseDir);
+
+			Assert.fail();
+		}
+		catch (RuntimeException runtimeException) {
+			InvocationTargetException invocationTargetException =
+				(InvocationTargetException)runtimeException.getCause();
+
+			Throwable throwable = invocationTargetException.getCause();
+
+			Assert.assertEquals(
+				JenkinsResultsParserUtil.combine(
+					"Unable to list Playwright tests in ",
+					JenkinsResultsParserUtil.getCanonicalPath(
+						playwrightBaseDir),
+					" because its \"build.gradle\" does not have a ",
+					"\"runPlaywright\" task"),
+				throwable.getMessage());
+		}
+	}
+
+	@Test
 	public void testLoadPlaywrightJSONObjects() throws Exception {
 		JSONObject reportJSONObject = new JSONObject(
 		).put(
@@ -570,6 +691,9 @@ public class PlaywrightBatchTestClassGroupTest
 			playwrightBatchTestClassGroup, "_projectNames",
 			new HashSet<>(
 				Collections.singleton(RandomTestUtil.randomString())));
+		ReflectionTestUtil.setFieldValue(
+			playwrightBatchTestClassGroup, "portalGitWorkingDirectory",
+			Mockito.mock(PortalGitWorkingDirectory.class));
 
 		try {
 			playwrightBatchTestClassGroup.setTestClasses();
@@ -891,7 +1015,7 @@ public class PlaywrightBatchTestClassGroupTest
 		}
 
 		_setPlaywrightJSONObject(
-			new File(workingDirectory, "modules/test/playwright"),
+			new File(workspaceDir, "playwright-liferay"),
 			_newPlaywrightJSONObject(
 				workspaceName, new File(workspaceDir, "playwright-custom"),
 				RandomTestUtil.randomString()));

@@ -353,7 +353,19 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 	protected void setTestClasses() {
 		long start = System.currentTimeMillis();
 
-		_setTestClasses(getPlaywrightBaseDir(), new ArrayList<>(_projectNames));
+		Map<File, List<String>> projectNamesMap = new LinkedHashMap<>();
+
+		for (String projectName : _projectNames) {
+			List<String> projectNames = projectNamesMap.computeIfAbsent(
+				_getPlaywrightBaseDir(projectName),
+				playwrightBaseDir -> new ArrayList<>());
+
+			projectNames.add(projectName);
+		}
+
+		for (Map.Entry<File, List<String>> entry : projectNamesMap.entrySet()) {
+			_setTestClasses(entry.getKey(), entry.getValue());
+		}
 
 		List<TestClass> testClasses = getTestClasses();
 
@@ -463,9 +475,7 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 
 		sb.append(
 			JenkinsResultsParserUtil.getCanonicalPath(
-				new File(
-					portalGitWorkingDirectory.getWorkingDirectory(),
-					"gradlew")));
+				_getGradlewFile(baseDir)));
 
 		sb.append(" ");
 		sb.append(command);
@@ -576,6 +586,17 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 		}
 
 		return projectNames;
+	}
+
+	private File _getGradlewFile(File playwrightBaseDir) {
+		File workspaceDir = _getWorkspaceDir(playwrightBaseDir);
+
+		if (workspaceDir != null) {
+			return new File(workspaceDir, "gradlew");
+		}
+
+		return new File(
+			portalGitWorkingDirectory.getWorkingDirectory(), "gradlew");
 	}
 
 	private File _getModulesDir() {
@@ -950,16 +971,35 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 				return _playwrightJSONObjects.get(playwrightBaseDir);
 			}
 
-			try {
-				AntUtil.callTarget(
-					portalGitWorkingDirectory.getWorkingDirectory(),
-					"build.xml", "setup-yarn");
+			File workspaceDir = _getWorkspaceDir(playwrightBaseDir);
+
+			if (workspaceDir == null) {
+				try {
+					AntUtil.callTarget(
+						portalGitWorkingDirectory.getWorkingDirectory(),
+						"build.xml", "setup-yarn");
+				}
+				catch (AntException antException) {
+					RuntimeException runtimeException = new RuntimeException(
+						"Unable to list Playwright tests because the " +
+							"\"setup-yarn\" target failed",
+						antException);
+
+					_playwrightBaseDirs.add(playwrightBaseDir);
+					_playwrightJSONObjectRuntimeExceptions.put(
+						playwrightBaseDir, runtimeException);
+
+					throw runtimeException;
+				}
 			}
-			catch (AntException antException) {
+			else if (!_hasRunPlaywrightGradleTask(playwrightBaseDir)) {
 				RuntimeException runtimeException = new RuntimeException(
-					"Unable to list Playwright tests because the " +
-						"\"setup-yarn\" target failed",
-					antException);
+					JenkinsResultsParserUtil.combine(
+						"Unable to list Playwright tests in ",
+						JenkinsResultsParserUtil.getCanonicalPath(
+							playwrightBaseDir),
+						" because its \"build.gradle\" does not have a ",
+						"\"runPlaywright\" task"));
 
 				_playwrightBaseDirs.add(playwrightBaseDir);
 				_playwrightJSONObjectRuntimeExceptions.put(
