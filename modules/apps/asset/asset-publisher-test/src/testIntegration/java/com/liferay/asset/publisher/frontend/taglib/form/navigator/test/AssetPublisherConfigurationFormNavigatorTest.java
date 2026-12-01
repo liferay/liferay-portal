@@ -13,6 +13,8 @@ import com.liferay.frontend.taglib.form.navigator.FormNavigatorCategoryProvider;
 import com.liferay.frontend.taglib.form.navigator.FormNavigatorEntry;
 import com.liferay.frontend.taglib.form.navigator.FormNavigatorEntryProvider;
 import com.liferay.layout.test.util.LayoutTestUtil;
+import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -26,6 +28,7 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
@@ -34,6 +37,7 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -84,6 +88,46 @@ public class AssetPublisherConfigurationFormNavigatorTest {
 	@After
 	public void tearDown() {
 		ServiceContextThreadLocal.popServiceContext();
+	}
+
+	@Test
+	public void testGetFormNavigatorEntries() throws Exception {
+		List<FormNavigatorCategory> formNavigatorCategories =
+			_formNavigatorCategoryProvider.getFormNavigatorCategories(
+				AssetPublisherConstants.FORM_NAVIGATOR_ID_CONFIGURATION);
+
+		FormNavigatorCategory formNavigatorCategory =
+			formNavigatorCategories.get(0);
+
+		String factoryPid =
+			"com.liferay.frontend.taglib.form.navigator.internal." +
+				"configuration.FormNavigatorConfiguration";
+
+		String pid = ConfigurationTestUtil.createFactoryConfiguration(
+			factoryPid,
+			HashMapDictionaryBuilder.<String, Object>put(
+				"formNavigatorEntryKeys",
+				new String[] {
+					formNavigatorCategory.getKey() + "=ordering,scope"
+				}
+			).put(
+				"formNavigatorId",
+				AssetPublisherConstants.FORM_NAVIGATOR_ID_CONFIGURATION
+			).build());
+
+		try {
+			Assert.assertEquals(
+				Arrays.asList("ordering", "scope"),
+				TransformUtil.transform(
+					_formNavigatorEntryProvider.getFormNavigatorEntries(
+						AssetPublisherConstants.FORM_NAVIGATOR_ID_CONFIGURATION,
+						formNavigatorCategory.getKey(),
+						TestPropsValues.getUser(), null),
+					FormNavigatorEntry::getKey));
+		}
+		finally {
+			ConfigurationTestUtil.deleteFactoryConfiguration(pid, factoryPid);
+		}
 	}
 
 	@FeatureFlag(enable = false, value = "LPD-13311")
