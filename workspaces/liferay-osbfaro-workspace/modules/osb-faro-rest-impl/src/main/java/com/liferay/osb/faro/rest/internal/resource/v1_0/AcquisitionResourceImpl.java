@@ -90,7 +90,7 @@ public class AcquisitionResourceImpl extends BaseAcquisitionResourceImpl {
 						contextAcceptLanguage.isAcceptAllLanguages(), null,
 						contextAcceptLanguage.getPreferredLocale()),
 					composition)),
-			pagination, GetterUtil.getLong(compositionBag.getTotalCount()));
+			pagination, GetterUtil.getLong(compositionBag.getTotal()));
 	}
 
 	@Reference(

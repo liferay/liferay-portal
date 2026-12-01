@@ -54,20 +54,20 @@ public class GetWorkspaceGroupChannelAcquisitionsPageResponse {
 			return _compositions;
 		}
 
-		public Long getTotalCount() {
-			return _totalCount;
+		public Long getTotal() {
+			return _total;
 		}
 
 		public void setCompositions(List<Composition> compositions) {
 			_compositions = compositions;
 		}
 
-		public void setTotalCount(Long totalCount) {
-			_totalCount = totalCount;
+		public void setTotal(Long total) {
+			_total = total;
 		}
 
 		private List<Composition> _compositions;
-		private Long _totalCount;
+		private Long _total;
 
 	}
 

@@ -24,6 +24,6 @@ query getWorkspaceGroupChannelAcquisitionsPage(
 			count
 			name
 		}
-		totalCount
+		total
 	}
 }
