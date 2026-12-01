@@ -1,0 +1,32 @@
+{
+	"fieldSets": [
+		{
+			"fields": [
+				{
+					"defaultValue": "{\"parentSiteNavigationMenuItemId\": \"0\", \"privateLayout\": \"false\", \"siteNavigationMenuExternalReferenceCode\": \"CMSPRIMARYNAVIGATION\", \"title\": \"CMS Primary Navigation\", \"type\": \"class com.liferay.site.navigation.item.selector.SiteNavigationMenuItemSelectorReturnType\"}",
+					"label": "primary-navigation",
+					"name": "primaryNavigation",
+					"type": "navigationMenuSelector"
+				},
+				{
+					"defaultValue": true,
+					"label": "spaces",
+					"name": "showSpaces",
+					"type": "checkbox"
+				},
+				{
+					"defaultValue": "{\"parentSiteNavigationMenuItemId\": \"0\", \"privateLayout\": \"false\", \"siteNavigationMenuExternalReferenceCode\": \"CMSSECONDARYNAVIGATION\", \"title\": \"CMS Secondary Navigation\", \"type\": \"class com.liferay.site.navigation.item.selector.SiteNavigationMenuItemSelectorReturnType\"}",
+					"label": "secondary-navigation",
+					"name": "secondaryNavigation",
+					"type": "navigationMenuSelector"
+				},
+				{
+					"defaultValue": true,
+					"label": "banner",
+					"name": "showBanner",
+					"type": "checkbox"
+				}
+			]
+		}
+	]
+}
