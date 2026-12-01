@@ -361,6 +361,10 @@ public class HttpInvoker {
 			httpURLConnection.setRequestProperty("Content-Type", _contentType);
 		}
 
+		httpURLConnection.setRequestProperty(
+			"User-Agent",
+			"Liferay REST Client (com.liferay.headless.commerce.delivery.catalog.client)");
+
 		for (Map.Entry<String, String> header : _headers.entrySet()) {
 			httpURLConnection.setRequestProperty(
 				header.getKey(), header.getValue());
@@ -479,4 +483,4 @@ public class HttpInvoker {
 	private int _timeout;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-334289584
+// LIFERAY-REST-BUILDER-HASH:-1263792529
