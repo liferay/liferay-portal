@@ -411,12 +411,12 @@ public class BaseBundlePersistentResourceTest
 			baseBundlePersistentResource
 		).isArtifactsAvailable();
 
-		Build build = Mockito.mock(Build.class);
-
 		TopLevelBuild topLevelBuild = Mockito.mock(TopLevelBuild.class);
 
 		ReflectionTestUtil.setFieldValue(
 			baseBundlePersistentResource, "_topLevelBuild", topLevelBuild);
+
+		Build build = Mockito.mock(Build.class);
 
 		try (MockedStatic<BuildFactory> buildFactoryMockedStatic =
 				Mockito.mockStatic(BuildFactory.class);
