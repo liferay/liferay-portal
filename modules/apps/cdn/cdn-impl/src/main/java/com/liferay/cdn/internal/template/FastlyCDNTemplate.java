@@ -32,7 +32,7 @@ public class FastlyCDNTemplate implements CDNTemplate {
 
 	@Override
 	public int getCacheTagHeaderMaxBytes() {
-		return _CACHE_TAG_HEADER_MAX_BYTES;
+		return 16 * 1024;
 	}
 
 	@Override
@@ -52,7 +52,7 @@ public class FastlyCDNTemplate implements CDNTemplate {
 
 	@Override
 	public int getMaxCacheTagsPerRequest() {
-		return _MAX_CACHE_TAGS_PER_REQUEST;
+		return 256;
 	}
 
 	@Override
@@ -115,10 +115,6 @@ public class FastlyCDNTemplate implements CDNTemplate {
 
 		return response.getResponseCode();
 	}
-
-	private static final int _CACHE_TAG_HEADER_MAX_BYTES = 16384;
-
-	private static final int _MAX_CACHE_TAGS_PER_REQUEST = 256;
 
 	@Reference
 	private Http _http;
