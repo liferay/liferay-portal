@@ -187,6 +187,10 @@ public class ObjectDefinitionUtil {
 						if (serviceBuilderObjectDefinition.
 								isUnmodifiableSystemObject()) {
 
+							if (systemObjectDefinitionManager == null) {
+								return false;
+							}
+
 							return systemObjectDefinitionManager.
 								isEnableLocalization();
 						}
