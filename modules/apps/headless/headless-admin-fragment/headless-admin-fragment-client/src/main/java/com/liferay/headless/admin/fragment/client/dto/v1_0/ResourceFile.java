@@ -179,6 +179,27 @@ public class ResourceFile implements Cloneable, Serializable {
 
 	protected String fragmentSetExternalReferenceCode;
 
+	public String getFriendlyUrlPath() {
+		return friendlyUrlPath;
+	}
+
+	public void setFriendlyUrlPath(String friendlyUrlPath) {
+		this.friendlyUrlPath = friendlyUrlPath;
+	}
+
+	public void setFriendlyUrlPath(
+		UnsafeSupplier<String, Exception> friendlyUrlPathUnsafeSupplier) {
+
+		try {
+			friendlyUrlPath = friendlyUrlPathUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected String friendlyUrlPath;
+
 	public String getName() {
 		return name;
 	}
@@ -278,4 +299,4 @@ public class ResourceFile implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-861302169
+// LIFERAY-REST-BUILDER-HASH:755651797

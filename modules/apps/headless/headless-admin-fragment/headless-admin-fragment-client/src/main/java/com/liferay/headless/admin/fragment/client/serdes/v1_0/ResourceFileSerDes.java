@@ -142,6 +142,20 @@ public class ResourceFileSerDes {
 			sb.append("\"");
 		}
 
+		if (resourceFile.getFriendlyUrlPath() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"friendlyUrlPath\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(resourceFile.getFriendlyUrlPath()));
+
+			sb.append("\"");
+		}
+
 		if (resourceFile.getName() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -264,6 +278,15 @@ public class ResourceFileSerDes {
 					resourceFile.getFragmentSetExternalReferenceCode()));
 		}
 
+		if (resourceFile.getFriendlyUrlPath() == null) {
+			map.put("friendlyUrlPath", null);
+		}
+		else {
+			map.put(
+				"friendlyUrlPath",
+				String.valueOf(resourceFile.getFriendlyUrlPath()));
+		}
+
 		if (resourceFile.getName() == null) {
 			map.put("name", null);
 		}
@@ -334,6 +357,9 @@ public class ResourceFileSerDes {
 
 				return false;
 			}
+			else if (Objects.equals(jsonParserFieldName, "friendlyUrlPath")) {
+				return false;
+			}
 			else if (Objects.equals(jsonParserFieldName, "name")) {
 				return false;
 			}
@@ -400,6 +426,12 @@ public class ResourceFileSerDes {
 
 				if (jsonParserFieldValue != null) {
 					resourceFile.setFragmentSetExternalReferenceCode(
+						(String)jsonParserFieldValue);
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "friendlyUrlPath")) {
+				if (jsonParserFieldValue != null) {
+					resourceFile.setFriendlyUrlPath(
 						(String)jsonParserFieldValue);
 				}
 			}
@@ -511,4 +543,4 @@ public class ResourceFileSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2033942023
+// LIFERAY-REST-BUILDER-HASH:-1704724035
