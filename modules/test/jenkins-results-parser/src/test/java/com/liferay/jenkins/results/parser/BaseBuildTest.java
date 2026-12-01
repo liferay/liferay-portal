@@ -248,11 +248,6 @@ public class BaseBuildTest extends com.liferay.jenkins.results.parser.Test {
 	@Test
 	public void testGetTestReportJSONObject() {
 		BaseBuild baseBuild = Mockito.mock(BaseBuild.class);
-		DownstreamBuildReport downstreamBuildReport = Mockito.mock(
-			DownstreamBuildReport.class);
-		int failCount = RandomTestUtil.randomInt();
-		int passCount = RandomTestUtil.randomInt();
-		int skipCount = RandomTestUtil.randomInt();
 
 		Mockito.doCallRealMethod(
 		).when(
@@ -261,23 +256,31 @@ public class BaseBuildTest extends com.liferay.jenkins.results.parser.Test {
 			Mockito.anyBoolean()
 		);
 
-		Mockito.when(
-			downstreamBuildReport.getFailCount()
-		).thenReturn(
+		DownstreamBuildReport downstreamBuildReport = Mockito.mock(
+			DownstreamBuildReport.class);
+		int failCount = RandomTestUtil.randomInt();
+
+		Mockito.doReturn(
 			failCount
-		);
+		).when(
+			downstreamBuildReport
+		).getFailCount();
 
-		Mockito.when(
-			downstreamBuildReport.getPassCount()
-		).thenReturn(
+		int passCount = RandomTestUtil.randomInt();
+
+		Mockito.doReturn(
 			passCount
-		);
+		).when(
+			downstreamBuildReport
+		).getPassCount();
 
-		Mockito.when(
-			downstreamBuildReport.getSkipCount()
-		).thenReturn(
+		int skipCount = RandomTestUtil.randomInt();
+
+		Mockito.doReturn(
 			skipCount
-		);
+		).when(
+			downstreamBuildReport
+		).getSkipCount();
 
 		ReflectionTestUtil.setFieldValue(
 			baseBuild, "_cachedDownstreamBuildReport", downstreamBuildReport);
@@ -440,7 +443,6 @@ public class BaseBuildTest extends com.liferay.jenkins.results.parser.Test {
 		throws Exception {
 
 		BaseBuild baseBuild = _mockCachedBaseBuild();
-		String urlSuffix = RandomTestUtil.randomString();
 
 		Mockito.doCallRealMethod(
 		).when(
@@ -453,6 +455,8 @@ public class BaseBuildTest extends com.liferay.jenkins.results.parser.Test {
 		).when(
 			baseBuild
 		).getBuildJSONObject();
+
+		String urlSuffix = RandomTestUtil.randomString();
 
 		Mockito.doReturn(
 			Mockito.mock(File.class)

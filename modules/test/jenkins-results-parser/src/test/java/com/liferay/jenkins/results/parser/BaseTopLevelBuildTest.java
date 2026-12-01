@@ -23,7 +23,7 @@ public class BaseTopLevelBuildTest
 	extends com.liferay.jenkins.results.parser.Test {
 
 	@Test
-	public void testNewCachedDownstreamBuild() throws Exception {
+	public void testNewCachedDownstreamBuild() {
 		String batchName = RandomTestUtil.randomLowerCaseString();
 
 		String s3ObjectPath = JenkinsResultsParserUtil.combine(
@@ -46,9 +46,8 @@ public class BaseTopLevelBuildTest
 	}
 
 	private void _testNewCachedDownstreamBuild(
-			String buildReportContent, String expectedBatchName,
-			String s3ObjectPath)
-		throws Exception {
+		String buildReportContent, String expectedBatchName,
+		String s3ObjectPath) {
 
 		BaseTopLevelBuild baseTopLevelBuild = Mockito.mock(
 			BaseTopLevelBuild.class);

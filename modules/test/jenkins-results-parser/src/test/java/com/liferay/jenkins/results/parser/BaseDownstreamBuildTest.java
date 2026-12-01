@@ -893,11 +893,11 @@ public class BaseDownstreamBuildTest
 			DownstreamBuildReport.class);
 		String s3ObjectPath = RandomTestUtil.randomString();
 
-		Mockito.when(
-			downstreamBuildReport.getS3ObjectPath()
-		).thenReturn(
+		Mockito.doReturn(
 			s3ObjectPath
-		);
+		).when(
+			downstreamBuildReport
+		).getS3ObjectPath();
 
 		_testSaveBuildURLInBuildDatabaseWithCachedBuild(
 			Mockito.mock(DownstreamBuildReport.class), "");
@@ -1069,37 +1069,39 @@ public class BaseDownstreamBuildTest
 
 		BaseDownstreamBuild baseDownstreamBuild = Mockito.mock(
 			BaseDownstreamBuild.class);
-		BuildDatabase buildDatabase = Mockito.mock(BuildDatabase.class);
-		String buildURL = RandomTestUtil.randomString();
 
 		Mockito.doCallRealMethod(
 		).when(
 			baseDownstreamBuild
 		).saveBuildURLInBuildDatabase();
 
-		Mockito.when(
-			baseDownstreamBuild.getBuildDatabase()
-		).thenReturn(
+		BuildDatabase buildDatabase = Mockito.mock(BuildDatabase.class);
+
+		Mockito.doReturn(
 			buildDatabase
-		);
+		).when(
+			baseDownstreamBuild
+		).getBuildDatabase();
 
-		Mockito.when(
-			baseDownstreamBuild.getBuildURL()
-		).thenReturn(
+		String buildURL = RandomTestUtil.randomString();
+
+		Mockito.doReturn(
 			buildURL
-		);
+		).when(
+			baseDownstreamBuild
+		).getBuildURL();
 
-		Mockito.when(
-			baseDownstreamBuild.getCachedDownstreamBuildReport()
-		).thenReturn(
+		Mockito.doReturn(
 			downstreamBuildReport
-		);
+		).when(
+			baseDownstreamBuild
+		).getCachedDownstreamBuildReport();
 
-		Mockito.when(
-			baseDownstreamBuild.isBuildCached()
-		).thenReturn(
+		Mockito.doReturn(
 			true
-		);
+		).when(
+			baseDownstreamBuild
+		).isBuildCached();
 
 		baseDownstreamBuild.saveBuildURLInBuildDatabase();
 
