@@ -68,6 +68,7 @@ import org.osgi.framework.BundleException;
 import org.osgi.framework.Constants;
 import org.osgi.framework.FrameworkEvent;
 import org.osgi.framework.FrameworkListener;
+import org.osgi.framework.ServiceRegistration;
 import org.osgi.framework.startlevel.BundleStartLevel;
 import org.osgi.framework.wiring.FrameworkWiring;
 import org.osgi.service.component.annotations.Activate;
@@ -260,16 +261,19 @@ public class DefaultLPKGDeployer implements LPKGDeployer {
 	protected void deactivate() {
 		_lpkgBundleTracker.close();
 
+		_urlStreamHandlerServiceServiceRegistration.unregister();
+
 		_wabBundleTracker.close();
 	}
 
 	private void _activate(BundleContext bundleContext) throws Exception {
-		bundleContext.registerService(
-			URLStreamHandlerService.class.getName(),
-			new LPKGURLStreamHandlerService(_urls),
-			HashMapDictionaryBuilder.<String, Object>put(
-				URLConstants.URL_HANDLER_PROTOCOL, new String[] {"lpkg"}
-			).build());
+		_urlStreamHandlerServiceServiceRegistration =
+			bundleContext.registerService(
+				URLStreamHandlerService.class.getName(),
+				new LPKGURLStreamHandlerService(_urls),
+				HashMapDictionaryBuilder.<String, Object>put(
+					URLConstants.URL_HANDLER_PROTOCOL, new String[] {"lpkg"}
+				).build());
 
 		_wabBundleTracker = new BundleTracker<>(
 			bundleContext, ~Bundle.UNINSTALLED,
@@ -775,6 +779,7 @@ public class DefaultLPKGDeployer implements LPKGDeployer {
 	@Reference(target = "(throwable.collector=initial.bundles)")
 	private ThrowableCollector _throwableCollector;
 
+	private ServiceRegistration<?> _urlStreamHandlerServiceServiceRegistration;
 	private final Map<String, URL> _urls = new ConcurrentHashMap<>();
 	private BundleTracker<Bundle> _wabBundleTracker;
 
