@@ -14,8 +14,8 @@ import com.liferay.portal.settings.portlet.action.PortalSettingsFormContributor;
 import com.liferay.portal.settings.web.internal.portlet.action.DeletePortalSettingsFormMVCActionCommand;
 import com.liferay.portal.settings.web.internal.portlet.action.SavePortalSettingsFormMVCActionCommand;
 
-import java.util.Hashtable;
-import java.util.Map;
+import java.util.Arrays;
+import java.util.List;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
@@ -33,66 +33,46 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 @Component(service = {})
 public class PortalSettingsContributorServiceTrackerCustomizer
 	implements ServiceTrackerCustomizer
-		<PortalSettingsFormContributor, PortalSettingsFormContributor> {
+		<PortalSettingsFormContributor,
+		 List<ServiceRegistration<MVCActionCommand>>> {
 
 	@Override
-	public PortalSettingsFormContributor addingService(
+	public List<ServiceRegistration<MVCActionCommand>> addingService(
 		ServiceReference<PortalSettingsFormContributor> serviceReference) {
 
 		PortalSettingsFormContributor portalSettingsFormContributor =
 			_bundleContext.getService(serviceReference);
 
-		MVCActionCommandServiceRegistrationHolder
-			mvcActionCommandServiceRegistrationHolder =
-				new MVCActionCommandServiceRegistrationHolder();
-
-		DeletePortalSettingsFormMVCActionCommand
-			deletePortalSettingsFormMVCActionCommand =
+		return Arrays.asList(
+			_registerMVCActionCommand(
+				portalSettingsFormContributor.getDeleteMVCActionCommandName(),
 				new DeletePortalSettingsFormMVCActionCommand(
 					_portletPreferencesLocalService,
-					portalSettingsFormContributor);
-
-		mvcActionCommandServiceRegistrationHolder.
-			_deleteMVCActionCommandServiceRegistration =
-				_registerMVCActionCommand(
-					portalSettingsFormContributor.
-						getDeleteMVCActionCommandName(),
-					deletePortalSettingsFormMVCActionCommand);
-
-		SavePortalSettingsFormMVCActionCommand
-			savePortalSettingsFormMVCActionCommand =
+					portalSettingsFormContributor)),
+			_registerMVCActionCommand(
+				portalSettingsFormContributor.getSaveMVCActionCommandName(),
 				new SavePortalSettingsFormMVCActionCommand(
-					portalSettingsFormContributor);
-
-		mvcActionCommandServiceRegistrationHolder.
-			_saveMVCActionCommandServiceRegistration =
-				_registerMVCActionCommand(
-					portalSettingsFormContributor.getSaveMVCActionCommandName(),
-					savePortalSettingsFormMVCActionCommand);
-
-		_serviceRegistrationHolders.put(
-			portalSettingsFormContributor.getSettingsId(),
-			mvcActionCommandServiceRegistrationHolder);
-
-		return portalSettingsFormContributor;
+					portalSettingsFormContributor)));
 	}
 
 	@Override
 	public void modifiedService(
 		ServiceReference<PortalSettingsFormContributor> serviceReference,
-		PortalSettingsFormContributor service) {
-
-		_unregister(service);
-
-		addingService(serviceReference);
+		List<ServiceRegistration<MVCActionCommand>> serviceRegistrations) {
 	}
 
 	@Override
 	public void removedService(
 		ServiceReference<PortalSettingsFormContributor> serviceReference,
-		PortalSettingsFormContributor service) {
+		List<ServiceRegistration<MVCActionCommand>> serviceRegistrations) {
 
-		_unregister(service);
+		for (ServiceRegistration<MVCActionCommand> serviceRegistration :
+				serviceRegistrations) {
+
+			serviceRegistration.unregister();
+		}
+
+		_bundleContext.ungetService(serviceReference);
 	}
 
 	@Activate
@@ -105,8 +85,6 @@ public class PortalSettingsContributorServiceTrackerCustomizer
 
 	@Deactivate
 	protected void deactivate() {
-		_bundleContext = null;
-
 		_serviceTracker.close();
 	}
 
@@ -123,51 +101,13 @@ public class PortalSettingsContributorServiceTrackerCustomizer
 			).build());
 	}
 
-	private void _unregister(
-		PortalSettingsFormContributor portalSettingsFormContributor) {
-
-		MVCActionCommandServiceRegistrationHolder
-			mvcActionCommandServiceRegistrationHolder =
-				_serviceRegistrationHolders.get(
-					portalSettingsFormContributor.getSettingsId());
-
-		if (mvcActionCommandServiceRegistrationHolder == null) {
-			return;
-		}
-
-		if (mvcActionCommandServiceRegistrationHolder.
-				_deleteMVCActionCommandServiceRegistration != null) {
-
-			mvcActionCommandServiceRegistrationHolder.
-				_deleteMVCActionCommandServiceRegistration.unregister();
-		}
-
-		if (mvcActionCommandServiceRegistrationHolder.
-				_saveMVCActionCommandServiceRegistration != null) {
-
-			mvcActionCommandServiceRegistrationHolder.
-				_saveMVCActionCommandServiceRegistration.unregister();
-		}
-	}
-
 	private BundleContext _bundleContext;
 
 	@Reference
 	private PortletPreferencesLocalService _portletPreferencesLocalService;
 
-	private final Map<String, MVCActionCommandServiceRegistrationHolder>
-		_serviceRegistrationHolders = new Hashtable<>();
 	private ServiceTracker
-		<PortalSettingsFormContributor, PortalSettingsFormContributor>
-			_serviceTracker;
-
-	private class MVCActionCommandServiceRegistrationHolder {
-
-		private ServiceRegistration<MVCActionCommand>
-			_deleteMVCActionCommandServiceRegistration;
-		private ServiceRegistration<MVCActionCommand>
-			_saveMVCActionCommandServiceRegistration;
-
-	}
+		<PortalSettingsFormContributor,
+		 List<ServiceRegistration<MVCActionCommand>>> _serviceTracker;
 
 }
