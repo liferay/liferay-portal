@@ -29,8 +29,7 @@ public interface CDNTemplate {
 
 	public String getName(Locale locale);
 
-	public int purgeAll(
-			CDNConfiguration cdnConfiguration, String credential, boolean soft)
+	public int purgeAll(CDNConfiguration cdnConfiguration, String credential)
 		throws Exception;
 
 	public int purgeCacheTags(

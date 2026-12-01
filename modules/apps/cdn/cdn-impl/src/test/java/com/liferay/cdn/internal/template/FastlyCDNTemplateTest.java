@@ -68,7 +68,7 @@ public class FastlyCDNTemplateTest {
 	public void testPurgeAll() throws Exception {
 		Assert.assertEquals(
 			_STATUS,
-			_fastlyCDNTemplate.purgeAll(_cdnConfiguration, _CREDENTIAL, true));
+			_fastlyCDNTemplate.purgeAll(_cdnConfiguration, _CREDENTIAL));
 
 		_assertOptions(
 			StringBundler.concat(

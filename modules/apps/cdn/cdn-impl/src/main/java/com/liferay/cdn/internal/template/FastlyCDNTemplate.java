@@ -61,8 +61,7 @@ public class FastlyCDNTemplate implements CDNTemplate {
 	}
 
 	@Override
-	public int purgeAll(
-			CDNConfiguration cdnConfiguration, String credential, boolean soft)
+	public int purgeAll(CDNConfiguration cdnConfiguration, String credential)
 		throws Exception {
 
 		return _purge(_getOptions(cdnConfiguration, credential, "/purge_all"));
