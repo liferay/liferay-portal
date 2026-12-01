@@ -943,8 +943,6 @@ public class ContentManagerImpl implements ContentManager {
 		Set<LayoutDisplayPageObjectProvider<?>>
 			layoutDisplayPageObjectProviders = new HashSet<>();
 
-		long groupId = fragmentEntryLink.getGroupId();
-
 		for (String key : editableValuesJSONObject.keySet()) {
 			JSONObject editableProcessorJSONObject =
 				editableValuesJSONObject.getJSONObject(key);
@@ -962,7 +960,7 @@ public class ContentManagerImpl implements ContentManager {
 				}
 
 				_getLocalizedLayoutDisplayPageObjectProviders(
-					groupId, editableJSONObject,
+					fragmentEntryLink.getGroupId(), editableJSONObject,
 					layoutDisplayPageObjectProviders,
 					uniqueLayoutClassedModelUsageKeys);
 
@@ -973,12 +971,12 @@ public class ContentManagerImpl implements ContentManager {
 					(configJSONObject.length() > 0)) {
 
 					_getLayoutDisplayPageObjectProvider(
-						groupId, configJSONObject,
+						fragmentEntryLink.getGroupId(), configJSONObject,
 						layoutDisplayPageObjectProviders,
 						uniqueLayoutClassedModelUsageKeys);
 
 					_getLocalizedLayoutDisplayPageObjectProviders(
-						groupId, configJSONObject,
+						fragmentEntryLink.getGroupId(), configJSONObject,
 						layoutDisplayPageObjectProviders,
 						uniqueLayoutClassedModelUsageKeys);
 
@@ -989,7 +987,8 @@ public class ContentManagerImpl implements ContentManager {
 						(mappedActionJSONObject.length() > 0)) {
 
 						_getLayoutDisplayPageObjectProvider(
-							groupId, mappedActionJSONObject,
+							fragmentEntryLink.getGroupId(),
+							mappedActionJSONObject,
 							layoutDisplayPageObjectProviders,
 							uniqueLayoutClassedModelUsageKeys);
 					}
@@ -1002,13 +1001,13 @@ public class ContentManagerImpl implements ContentManager {
 					(itemSelectorJSONObject.length() > 0)) {
 
 					_getLayoutDisplayPageObjectProvider(
-						groupId, itemSelectorJSONObject,
+						fragmentEntryLink.getGroupId(), itemSelectorJSONObject,
 						layoutDisplayPageObjectProviders,
 						uniqueLayoutClassedModelUsageKeys);
 				}
 
 				_getLayoutDisplayPageObjectProvider(
-					groupId, editableJSONObject,
+					fragmentEntryLink.getGroupId(), editableJSONObject,
 					layoutDisplayPageObjectProviders,
 					uniqueLayoutClassedModelUsageKeys);
 			}
