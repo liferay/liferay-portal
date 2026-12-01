@@ -5,6 +5,7 @@
 
 package com.liferay.commerce.product.content.web.internal.frontend.data.set.provider;
 
+import com.liferay.account.service.AccountEntryService;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.context.CommerceContextFactory;
 import com.liferay.commerce.frontend.helper.ProductHelper;
@@ -15,6 +16,8 @@ import com.liferay.commerce.product.content.web.internal.model.ReplacementSku;
 import com.liferay.commerce.product.helper.CPInstanceHelper;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
+import com.liferay.commerce.product.permission.CommerceProductViewPermission;
+import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.frontend.data.set.provider.FDSDataProvider;
 import com.liferay.frontend.data.set.provider.search.FDSKeywords;
@@ -24,6 +27,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -70,6 +74,9 @@ public class ReplacementCPInstanceFDSDataProvider
 			httpServletRequest, "commerceAccountId");
 		long commerceChannelGroupId = ParamUtil.getLong(
 			httpServletRequest, "commerceChannelGroupId");
+
+		_checkPermission(commerceAccountId, commerceChannelGroupId, cProductId);
+
 		long commerceOrderId = ParamUtil.getLong(
 			httpServletRequest, "commerceOrderId");
 
@@ -115,10 +122,32 @@ public class ReplacementCPInstanceFDSDataProvider
 			return 0;
 		}
 
+		_checkPermission(
+			ParamUtil.getLong(httpServletRequest, "commerceAccountId"),
+			ParamUtil.getLong(httpServletRequest, "commerceChannelGroupId"),
+			cProductId);
+
 		return _cpInstanceLocalService.searchCPInstancesCount(
 			_portal.getCompanyId(httpServletRequest), cpInstanceUuid,
 			cProductId, fdsKeywords.getKeywords(),
 			WorkflowConstants.STATUS_APPROVED);
+	}
+
+	private void _checkPermission(
+			long commerceAccountId, long commerceChannelGroupId,
+			long cProductId)
+		throws PortalException {
+
+		if (commerceAccountId > 0) {
+			_accountEntryService.fetchAccountEntry(commerceAccountId);
+		}
+
+		CPDefinition cpDefinition =
+			_cpDefinitionLocalService.getCPDefinitionByCProductId(cProductId);
+
+		_commerceProductViewPermission.check(
+			PermissionThreadLocal.getPermissionChecker(), commerceAccountId,
+			commerceChannelGroupId, cpDefinition.getCPDefinitionId());
 	}
 
 	private PriceModel _getPriceModel(
@@ -160,7 +189,16 @@ public class ReplacementCPInstanceFDSDataProvider
 	}
 
 	@Reference
+	private AccountEntryService _accountEntryService;
+
+	@Reference
 	private CommerceContextFactory _commerceContextFactory;
+
+	@Reference
+	private CommerceProductViewPermission _commerceProductViewPermission;
+
+	@Reference
+	private CPDefinitionLocalService _cpDefinitionLocalService;
 
 	@Reference
 	private CPInstanceHelper _cpInstanceHelper;
