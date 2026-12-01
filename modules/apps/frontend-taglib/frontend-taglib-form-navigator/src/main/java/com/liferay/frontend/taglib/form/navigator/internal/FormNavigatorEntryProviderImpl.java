@@ -19,18 +19,17 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import org.osgi.framework.BundleContext;
@@ -231,10 +230,30 @@ public class FormNavigatorEntryProviderImpl
 			return null;
 		}
 
+		Map<String, FormNavigatorEntry<T>> formNavigatorEntriesMap =
+			new HashMap<>();
+
+		for (String categoryKey :
+				_formNavigatorCategoryProvider.getKeys(formNavigatorId)) {
+
+			List<FormNavigatorEntry<T>> categoryFormNavigatorEntries =
+				(List)_formNavigatorEntries.getService(
+					_getKey(formNavigatorId, categoryKey));
+
+			if (categoryFormNavigatorEntries == null) {
+				continue;
+			}
+
+			for (FormNavigatorEntry<T> formNavigatorEntry :
+					categoryFormNavigatorEntries) {
+
+				formNavigatorEntriesMap.putIfAbsent(
+					formNavigatorEntry.getKey(), formNavigatorEntry);
+			}
+		}
+
 		return TransformUtil.transform(
-			formNavigatorEntryKeys,
-			formNavigatorEntryKey -> _getFormNavigatorEntry(
-				formNavigatorEntryKey, formNavigatorId));
+			formNavigatorEntryKeys, formNavigatorEntriesMap::get);
 	}
 
 	private <T> List<FormNavigatorEntry<T>> _getFormNavigatorEntries(
@@ -252,29 +271,9 @@ public class FormNavigatorEntryProviderImpl
 			_getKey(formNavigatorId, categoryKey));
 	}
 
-	private <T> FormNavigatorEntry<T> _getFormNavigatorEntry(
-		String key, String formNavigatorId) {
-
-		FormNavigatorEntry<T> formNavigatorEntry =
-			(FormNavigatorEntry<T>)_formNavigatorEntries.getService(
-				_getKey(key, formNavigatorId));
-
-		if ((formNavigatorEntry == null) && _log.isWarnEnabled()) {
-			_log.warn(
-				StringBundler.concat(
-					"There is no form navigator entry for the form ",
-					formNavigatorId, " with key", key));
-		}
-
-		return formNavigatorEntry;
-	}
-
 	private String _getKey(String formNavigatorId, String categoryKey) {
 		return formNavigatorId + StringPool.PERIOD + categoryKey;
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		FormNavigatorEntryProviderImpl.class);
 
 	private final ActivationScope _activationScope = new ActivationScope();
 
