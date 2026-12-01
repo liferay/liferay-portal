@@ -54,10 +54,7 @@ public class StagedModelDataHandlerRegistryUtil {
 
 	private static final ServiceTrackerMap<String, StagedModelDataHandler<?>>
 		_stagedModelDataHandlers = ServiceTrackerMapFactory.openSingleValueMap(
-			_bundleContext,
-			(Class<StagedModelDataHandler<?>>)
-				(Class<?>)StagedModelDataHandler.class,
-			null,
+			_bundleContext, StagedModelDataHandler.class, null,
 			(serviceReference, emitter) -> {
 				StagedModelDataHandler<?> stagedModelDataHandler =
 					_bundleContext.getService(serviceReference);

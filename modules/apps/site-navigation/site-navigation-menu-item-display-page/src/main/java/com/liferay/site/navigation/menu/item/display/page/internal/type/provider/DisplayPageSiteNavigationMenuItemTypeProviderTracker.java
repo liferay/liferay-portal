@@ -52,9 +52,7 @@ public class DisplayPageSiteNavigationMenuItemTypeProviderTracker {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTracker = ServiceTrackerFactory.open(
-			bundleContext,
-			(Class<InfoItemCapabilitiesProvider<?>>)
-				(Class<?>)InfoItemCapabilitiesProvider.class,
+			bundleContext, InfoItemCapabilitiesProvider.class,
 			new InfoItemCapabilitiesProviderServiceTrackerCustomizer(
 				bundleContext, _serviceRegistrations));
 	}

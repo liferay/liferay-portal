@@ -41,9 +41,7 @@ public class LayoutDisplayPageInfoItemFieldValuesProviderRegistryImpl
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<LayoutDisplayPageInfoItemFieldValuesProvider<?>>)
-				(Class<?>)LayoutDisplayPageInfoItemFieldValuesProvider.class,
+			bundleContext, LayoutDisplayPageInfoItemFieldValuesProvider.class,
 			null,
 			(serviceReference, emitter) -> {
 				LayoutDisplayPageInfoItemFieldValuesProvider<?>

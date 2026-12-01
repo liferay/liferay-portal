@@ -67,8 +67,7 @@ public abstract class BaseItemSelectorCriterionHandler
 			null);
 
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext,
-			(Class<ItemSelectorView<T>>)(Class<?>)ItemSelectorView.class, null,
+			bundleContext, ItemSelectorView.class, null,
 			new ItemSelectorViewServiceReferenceMapper(bundleContext),
 			Collections.reverseOrder(
 				new PropertyServiceReferenceComparator(

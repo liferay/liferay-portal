@@ -30,9 +30,7 @@ public class InfoEditURLProviderRegistryImpl
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<InfoEditURLProvider<?>>)(Class<?>)InfoEditURLProvider.class,
-			"model.class.name");
+			bundleContext, InfoEditURLProvider.class, "model.class.name");
 	}
 
 	@Deactivate

@@ -152,9 +152,7 @@ public class FormNavigatorEntryProviderImpl
 	protected void activate(BundleContext bundleContext) {
 		_formNavigatorContextProviderMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext,
-				(Class<FormNavigatorContextProvider<?>>)
-					(Class<?>)FormNavigatorContextProvider.class,
+				bundleContext, FormNavigatorContextProvider.class,
 				FormNavigatorContextConstants.FORM_NAVIGATOR_ID);
 		_formNavigatorEntries = ServiceTrackerMapFactory.openMultiValueMap(
 			bundleContext, FormNavigatorEntry.class, null,

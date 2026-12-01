@@ -57,9 +57,7 @@ public class ExportImportContentProcessorRegistryUtil {
 		_bundleContext = bundle.getBundleContext();
 
 		_serviceTracker = ServiceTrackerFactory.open(
-			_bundleContext,
-			(Class<ExportImportContentProcessor<String>>)
-				(Class<?>)ExportImportContentProcessor.class,
+			_bundleContext, ExportImportContentProcessor.class,
 			new ExportImportContentProcessorServiceTrackerCustomizer());
 	}
 

@@ -226,9 +226,7 @@ public class FileEntryStagedModelDataHandler
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext,
-			(Class<DLPluggableContentDataHandler<?>>)
-				(Class<?>)DLPluggableContentDataHandler.class,
+			bundleContext, DLPluggableContentDataHandler.class,
 			"(model.class.name=" + FileEntry.class.getName() + ")");
 	}
 

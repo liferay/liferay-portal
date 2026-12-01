@@ -75,9 +75,7 @@ public class AssetRendererFactoryLookupImpl
 
 		if (_isIndexOnStartupWithDelayEnabled()) {
 			_serviceTracker = ServiceTrackerFactory.open(
-				_bundleContext,
-				(Class<AssetRendererFactory<?>>)
-					(Class<?>)AssetRendererFactory.class,
+				_bundleContext, AssetRendererFactory.class,
 				new AssetRendererFactoryServiceTrackerCustomizer());
 
 			_activated = Instant.now();

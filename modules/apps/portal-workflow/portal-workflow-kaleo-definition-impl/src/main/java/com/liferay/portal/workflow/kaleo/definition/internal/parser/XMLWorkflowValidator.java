@@ -90,8 +90,7 @@ public class XMLWorkflowValidator implements WorkflowValidator {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<NodeValidator<Node>>)(Class<?>)NodeValidator.class, null,
+			bundleContext, NodeValidator.class, null,
 			ServiceReferenceMapperFactory.create(
 				bundleContext,
 				(nodeValidator, emitter) -> emitter.emit(

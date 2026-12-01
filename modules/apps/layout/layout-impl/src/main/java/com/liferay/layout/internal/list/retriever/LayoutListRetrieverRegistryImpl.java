@@ -32,10 +32,7 @@ public class LayoutListRetrieverRegistryImpl
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<LayoutListRetriever<?, ?>>)
-				(Class<?>)LayoutListRetriever.class,
-			null,
+			bundleContext, LayoutListRetriever.class, null,
 			ServiceReferenceMapperFactory.create(
 				bundleContext,
 				(layoutListRetriever, emitter) -> emitter.emit(

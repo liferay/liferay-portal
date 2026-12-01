@@ -48,9 +48,7 @@ public class FormNavigatorEntryConfigurationHelperImpl
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_formNavigatorEntriesMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<FormNavigatorEntry<?>>)(Class<?>)FormNavigatorEntry.class,
-			null,
+			bundleContext, FormNavigatorEntry.class, null,
 			(serviceReference, emitter) -> {
 				FormNavigatorEntry<?> formNavigatorEntry =
 					bundleContext.getService(serviceReference);
@@ -65,9 +63,7 @@ public class FormNavigatorEntryConfigurationHelperImpl
 
 		_formNavigatorContextProviderMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext,
-				(Class<FormNavigatorContextProvider<?>>)
-					(Class<?>)FormNavigatorContextProvider.class,
+				bundleContext, FormNavigatorContextProvider.class,
 				FormNavigatorContextConstants.FORM_NAVIGATOR_ID);
 	}
 

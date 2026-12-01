@@ -271,10 +271,7 @@ public class ItemSelectorImpl implements ItemSelector {
 	protected void activate(BundleContext bundleContext) {
 		_itemSelectorCriterionHandlerServiceTrackerMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext,
-				(Class<ItemSelectorCriterionHandler<ItemSelectorCriterion>>)
-					(Class<?>)ItemSelectorCriterionHandler.class,
-				null,
+				bundleContext, ItemSelectorCriterionHandler.class, null,
 				ServiceReferenceMapperFactory.create(
 					bundleContext,
 					(itemSelectorCriterionHandler, emitter) -> emitter.emit(

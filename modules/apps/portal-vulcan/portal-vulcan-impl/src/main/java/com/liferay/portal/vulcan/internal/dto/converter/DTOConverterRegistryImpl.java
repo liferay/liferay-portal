@@ -81,9 +81,7 @@ public class DTOConverterRegistryImpl implements DTOConverterRegistry {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext,
-			(Class<DTOConverter<?, ?>>)(Class<?>)DTOConverter.class,
-			"(dto.class.name=*)",
+			bundleContext, DTOConverter.class, "(dto.class.name=*)",
 			(serviceReference, emitter) -> {
 				String dtoClassName = (String)serviceReference.getProperty(
 					"dto.class.name");

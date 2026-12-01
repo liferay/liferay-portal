@@ -79,10 +79,7 @@ public class ReadingTimeCalculatorImpl implements ReadingTimeCalculator {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<ReadingTimeModelInfo<?>>)
-				(Class<?>)ReadingTimeModelInfo.class,
-			"model.class.name");
+			bundleContext, ReadingTimeModelInfo.class, "model.class.name");
 	}
 
 	@Deactivate

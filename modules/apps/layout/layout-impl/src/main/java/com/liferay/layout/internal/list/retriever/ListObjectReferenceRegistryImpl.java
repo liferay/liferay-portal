@@ -32,10 +32,7 @@ public class ListObjectReferenceRegistryImpl
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<ListObjectReferenceFactory<?>>)
-				(Class<?>)ListObjectReferenceFactory.class,
-			null,
+			bundleContext, ListObjectReferenceFactory.class, null,
 			ServiceReferenceMapperFactory.create(
 				bundleContext,
 				(listObjectReferenceFactory, emitter) -> emitter.emit(

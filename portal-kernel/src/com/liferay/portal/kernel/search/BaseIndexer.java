@@ -1577,8 +1577,7 @@ public abstract class BaseIndexer<T> implements Indexer<T> {
 			BaseIndexer.class, AddSearchKeywordsQueryContributor.class);
 	private static final ServiceTrackerList<DocumentContributor<?>>
 		_documentContributors = ServiceTrackerListFactory.open(
-			SystemBundleUtil.getBundleContext(),
-			(Class<DocumentContributor<?>>)(Class<?>)DocumentContributor.class);
+			SystemBundleUtil.getBundleContext(), DocumentContributor.class);
 	private static final Snapshot<ExpandoQueryContributor>
 		_expandoQueryContributorSnapshot = new Snapshot<>(
 			BaseIndexer.class, ExpandoQueryContributor.class);

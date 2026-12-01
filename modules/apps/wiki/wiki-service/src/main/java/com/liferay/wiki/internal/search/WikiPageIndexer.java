@@ -199,9 +199,7 @@ public class WikiPageIndexer extends BaseIndexer<WikiPage> {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext,
-			(Class<ModelDocumentContributor<WikiPage>>)
-				(Class<?>)ModelDocumentContributor.class,
+			bundleContext, ModelDocumentContributor.class,
 			"(indexer.class.name=com.liferay.wiki.model.WikiPage)");
 	}
 

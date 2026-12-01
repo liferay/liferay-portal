@@ -111,8 +111,7 @@ public class ModelListenerRegistrationUtil {
 
 	static {
 		_modelListeners = ServiceTrackerMapFactory.openMultiValueMap(
-			_bundleContext,
-			(Class<ModelListener<?>>)(Class<?>)ModelListener.class, null,
+			_bundleContext, ModelListener.class, null,
 			(serviceReference, emitter) -> {
 				ModelListener<?> modelListener = _bundleContext.getService(
 					serviceReference);

@@ -200,8 +200,7 @@ public class CTSQLTransformerImpl implements CTSQLTransformer {
 		_readTransformedSQLsFile();
 
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			_bundleContext, (Class<CTService<?>>)(Class<?>)CTService.class,
-			null,
+			_bundleContext, CTService.class, null,
 			ServiceReferenceMapperFactory.createFromFunction(
 				_bundleContext, CTService::getModelClass));
 

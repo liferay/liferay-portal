@@ -2543,9 +2543,8 @@ public class AssetPublisherDisplayContext {
 
 		_stringListServiceTrackerMap =
 			ServiceTrackerMapFactory.openMultiValueMap(
-				bundle.getBundleContext(),
-				(Class<AssetEntryAction<?>>)(Class<?>)AssetEntryAction.class,
-				null, new PropertyServiceReferenceMapper<>("model.class.name"),
+				bundle.getBundleContext(), AssetEntryAction.class, null,
+				new PropertyServiceReferenceMapper<>("model.class.name"),
 				Collections.reverseOrder(
 					new PropertyServiceReferenceComparator<>(
 						"asset.entry.action.order")));

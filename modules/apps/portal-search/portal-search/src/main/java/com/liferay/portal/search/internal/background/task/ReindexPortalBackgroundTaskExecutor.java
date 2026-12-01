@@ -67,7 +67,7 @@ public class ReindexPortalBackgroundTaskExecutor
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext, (Class<Indexer<?>>)(Class<?>)Indexer.class, null,
+			bundleContext, Indexer.class, null,
 			(serviceReference, emitter) -> emitter.emit(
 				GetterUtil.getBoolean(
 					serviceReference.getProperty("system.index"))));

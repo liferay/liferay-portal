@@ -170,10 +170,7 @@ public class RelationshipManagerImpl implements RelationshipManager {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext,
-			(Class<RelationshipResource<?>>)
-				(Class<?>)RelationshipResource.class,
-			null,
+			bundleContext, RelationshipResource.class, null,
 			(serviceReference, emitter) -> {
 				String modelClassName = (String)serviceReference.getProperty(
 					"model.class.name");

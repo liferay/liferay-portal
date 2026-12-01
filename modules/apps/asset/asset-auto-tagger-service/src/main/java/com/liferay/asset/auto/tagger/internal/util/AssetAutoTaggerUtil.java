@@ -76,11 +76,9 @@ public class AssetAutoTaggerUtil {
 	static {
 		Bundle bundle = FrameworkUtil.getBundle(AssetAutoTaggerUtil.class);
 
-		_serviceTrackerMap =
-			(ServiceTrackerMap<String, List<AssetAutoTagProvider<?>>>)
-				(ServiceTrackerMap)ServiceTrackerMapFactory.openMultiValueMap(
-					bundle.getBundleContext(), AssetAutoTagProvider.class,
-					"model.class.name");
+		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
+			bundle.getBundleContext(), AssetAutoTagProvider.class,
+			"model.class.name");
 	}
 
 }

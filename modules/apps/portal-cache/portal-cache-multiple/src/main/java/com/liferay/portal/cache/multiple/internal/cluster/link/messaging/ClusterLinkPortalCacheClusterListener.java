@@ -43,10 +43,7 @@ public class ClusterLinkPortalCacheClusterListener extends BaseMessageListener {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<PortalCacheManager<? extends Serializable, ?>>)
-				(Class<?>)PortalCacheManager.class,
-			null,
+			bundleContext, PortalCacheManager.class, null,
 			(serviceReference, emitter) -> {
 				PortalCacheManager<? extends Serializable, ?>
 					portalCacheManager = bundleContext.getService(

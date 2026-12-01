@@ -56,8 +56,7 @@ public class AMServlet extends HttpServlet {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<AMRequestHandler<?>>)(Class<?>)AMRequestHandler.class,
+			bundleContext, AMRequestHandler.class,
 			"adaptive.media.handler.pattern");
 	}
 

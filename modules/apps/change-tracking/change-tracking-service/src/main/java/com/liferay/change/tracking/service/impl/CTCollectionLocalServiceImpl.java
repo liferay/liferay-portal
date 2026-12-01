@@ -1242,10 +1242,7 @@ public class CTCollectionLocalServiceImpl
 	protected void activate(BundleContext bundleContext) {
 		_constraintResolverServiceTrackerMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext,
-				(Class<ConstraintResolver<?>>)
-					(Class<?>)ConstraintResolver.class,
-				null,
+				bundleContext, ConstraintResolver.class, null,
 				(serviceReference, emitter) -> {
 					ConstraintResolver<?> constraintResolver =
 						bundleContext.getService(serviceReference);
@@ -1258,9 +1255,7 @@ public class CTCollectionLocalServiceImpl
 
 		_ctDisplayRendererServiceTrackerMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext,
-				(Class<CTDisplayRenderer<?>>)(Class<?>)CTDisplayRenderer.class,
-				null,
+				bundleContext, CTDisplayRenderer.class, null,
 				(serviceReference, emitter) -> {
 					CTDisplayRenderer<?> ctDisplayRenderer =
 						bundleContext.getService(serviceReference);

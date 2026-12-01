@@ -27,8 +27,6 @@ public class ModelResourcePermissionRegistryUtil {
 		_modelResourcePermissionServiceTrackerMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
 				SystemBundleUtil.getBundleContext(),
-				(Class<ModelResourcePermission<?>>)
-					(Class<?>)ModelResourcePermission.class,
-				"model.class.name");
+				ModelResourcePermission.class, "model.class.name");
 
 }

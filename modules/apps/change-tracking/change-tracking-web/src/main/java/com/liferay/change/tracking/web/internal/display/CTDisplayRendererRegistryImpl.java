@@ -500,9 +500,7 @@ public class CTDisplayRendererRegistryImpl
 	protected void activate(BundleContext bundleContext) {
 		_ctDisplayServiceTrackerMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext,
-				(Class<CTDisplayRenderer<?>>)(Class<?>)CTDisplayRenderer.class,
-				null,
+				bundleContext, CTDisplayRenderer.class, null,
 				(serviceReference, emitter) -> {
 					CTDisplayRenderer<?> ctDisplayRenderer =
 						bundleContext.getService(serviceReference);
@@ -516,8 +514,7 @@ public class CTDisplayRendererRegistryImpl
 
 		_ctServiceServiceTrackerMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext, (Class<CTService<?>>)(Class<?>)CTService.class,
-				null,
+				bundleContext, CTService.class, null,
 				(serviceReference, emitter) -> {
 					CTService<?> ctService = bundleContext.getService(
 						serviceReference);

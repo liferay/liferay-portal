@@ -181,9 +181,7 @@ public class DDMFormFieldTypeServicesRegistryImpl
 
 		_ddmFormFieldValueAccessorServiceTrackerMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext,
-				(Class<DDMFormFieldValueAccessor<?>>)
-					(Class<?>)DDMFormFieldValueAccessor.class,
+				bundleContext, DDMFormFieldValueAccessor.class,
 				"ddm.form.field.type.name");
 
 		_ddmFormFieldValueLocalizerServiceTrackerMap =

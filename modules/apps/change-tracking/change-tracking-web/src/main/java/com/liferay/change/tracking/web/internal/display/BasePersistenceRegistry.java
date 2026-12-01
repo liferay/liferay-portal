@@ -68,10 +68,7 @@ public class BasePersistenceRegistry {
 	protected void activate(BundleContext bundleContext) {
 		_tableReferenceDefinitionServiceTrackerMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext,
-				(Class<TableReferenceDefinition<?>>)
-					(Class<?>)TableReferenceDefinition.class,
-				null,
+				bundleContext, TableReferenceDefinition.class, null,
 				(serviceReference, emitter) -> {
 					TableReferenceDefinition<?> tableReferenceDefinition =
 						bundleContext.getService(serviceReference);

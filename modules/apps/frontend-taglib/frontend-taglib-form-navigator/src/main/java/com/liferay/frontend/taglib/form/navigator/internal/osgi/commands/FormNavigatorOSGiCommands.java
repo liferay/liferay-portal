@@ -67,12 +67,9 @@ public class FormNavigatorOSGiCommands implements OSGiCommands {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_formNavigatorEntries = ServiceTrackerListFactory.open(
-			bundleContext,
-			(Class<FormNavigatorEntry<?>>)(Class<?>)FormNavigatorEntry.class);
+			bundleContext, FormNavigatorEntry.class);
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext,
-			(Class<FormNavigatorEntry<?>>)(Class<?>)FormNavigatorEntry.class,
-			null,
+			bundleContext, FormNavigatorEntry.class, null,
 			(serviceReference, emitter) -> {
 				FormNavigatorEntry<?> formNavigatorEntry =
 					bundleContext.getService(serviceReference);

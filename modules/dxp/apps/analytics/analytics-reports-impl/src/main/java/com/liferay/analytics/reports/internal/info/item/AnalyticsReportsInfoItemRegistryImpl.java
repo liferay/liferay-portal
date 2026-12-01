@@ -45,10 +45,7 @@ public class AnalyticsReportsInfoItemRegistryImpl
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<AnalyticsReportsInfoItem<?>>)
-				(Class<?>)AnalyticsReportsInfoItem.class,
-			null,
+			bundleContext, AnalyticsReportsInfoItem.class, null,
 			ServiceReferenceMapperFactory.create(
 				bundleContext,
 				(analyticsReportsInfo, emitter) -> emitter.emit(

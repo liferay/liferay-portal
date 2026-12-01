@@ -169,9 +169,7 @@ public class KBArticleIndexer extends BaseIndexer<KBArticle> {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext,
-			(Class<ModelDocumentContributor<KBArticle>>)
-				(Class<?>)ModelDocumentContributor.class,
+			bundleContext, ModelDocumentContributor.class,
 			"(indexer.class.name=com.liferay.knowledge.base.model.KBArticle)");
 	}
 

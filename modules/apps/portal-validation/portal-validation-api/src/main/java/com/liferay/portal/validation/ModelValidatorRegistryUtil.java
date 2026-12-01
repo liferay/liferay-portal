@@ -43,8 +43,7 @@ public class ModelValidatorRegistryUtil {
 		_bundleContext = bundle.getBundleContext();
 
 		_serviceTracker = ServiceTrackerFactory.open(
-			_bundleContext,
-			(Class<ModelValidator<?>>)(Class<?>)ModelValidator.class,
+			_bundleContext, ModelValidator.class,
 			new ModelValidatorServiceTrackerCustomizer());
 
 		_serviceTracker.open();

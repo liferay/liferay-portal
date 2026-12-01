@@ -46,10 +46,7 @@ public class BulkSelectionFactoryRegistryImpl
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<BulkSelectionFactory<?>>)
-				(Class<?>)BulkSelectionFactory.class,
-			"model.class.name");
+			bundleContext, BulkSelectionFactory.class, "model.class.name");
 	}
 
 	@Deactivate

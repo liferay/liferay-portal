@@ -166,8 +166,7 @@ public class ModelSearchConfiguratorServiceTrackerCustomizer
 		_bundleContext = bundleContext;
 
 		_documentContributors = ServiceTrackerListFactory.open(
-			_bundleContext,
-			(Class<DocumentContributor<?>>)(Class<?>)DocumentContributor.class,
+			_bundleContext, DocumentContributor.class,
 			"(!(indexer.class.name=*))");
 		_keywordQueryContributorMap =
 			ServiceTrackerMapFactory.openMultiValueMap(
@@ -175,9 +174,7 @@ public class ModelSearchConfiguratorServiceTrackerCustomizer
 				"indexer.class.name");
 		_modelDocumentContributorMap =
 			ServiceTrackerMapFactory.openMultiValueMap(
-				_bundleContext,
-				(Class<ModelDocumentContributor<?>>)
-					(Class<?>)ModelDocumentContributor.class,
+				_bundleContext, ModelDocumentContributor.class,
 				"indexer.class.name");
 		_queryConfigContributorMap = ServiceTrackerMapFactory.openMultiValueMap(
 			_bundleContext, QueryConfigContributor.class, "indexer.class.name");
@@ -192,10 +189,7 @@ public class ModelSearchConfiguratorServiceTrackerCustomizer
 			_bundleContext, SearchContextContributor.class,
 			"(!(indexer.class.name=*))");
 		_serviceTracker = ServiceTrackerFactory.open(
-			_bundleContext,
-			(Class<ModelSearchConfigurator<T>>)
-				(Class<?>)ModelSearchConfigurator.class,
-			this);
+			_bundleContext, ModelSearchConfigurator.class, this);
 	}
 
 	@Deactivate

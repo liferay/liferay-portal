@@ -92,17 +92,14 @@ public class ItemSelectorCriterionSerializerImpl
 		_bundleContext = bundleContext;
 
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<ItemSelectorView<?>>)(Class<?>)ItemSelectorView.class,
-			"item.selector.view.key");
+			bundleContext, ItemSelectorView.class, "item.selector.view.key");
 
 		_serviceTracker = ServiceTrackerFactory.create(
 			bundleContext, ItemSelectorViewReturnTypeProvider.class,
 			new ItemSelectorViewReturnTypeProviderServiceTrackerCustomizer());
 
 		_serviceTrackerItemSelectorView = ServiceTrackerFactory.create(
-			bundleContext,
-			(Class<ItemSelectorView<?>>)(Class<?>)ItemSelectorView.class,
+			bundleContext, ItemSelectorView.class,
 			new ItemSelectorReturnTypeServiceTrackerCustomizer());
 	}
 

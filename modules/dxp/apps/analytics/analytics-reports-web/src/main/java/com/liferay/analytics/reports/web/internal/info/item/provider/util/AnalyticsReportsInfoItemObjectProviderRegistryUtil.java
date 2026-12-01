@@ -37,9 +37,7 @@ public class AnalyticsReportsInfoItemObjectProviderRegistryUtil {
 
 		_analyticsReportsInfoItemObjectProviderServiceTrackerMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext,
-				(Class<AnalyticsReportsInfoItemObjectProvider<?>>)
-					(Class<?>)AnalyticsReportsInfoItemObjectProvider.class,
+				bundleContext, AnalyticsReportsInfoItemObjectProvider.class,
 				null,
 				(serviceReference, emitter) -> {
 					AnalyticsReportsInfoItemObjectProvider<?>

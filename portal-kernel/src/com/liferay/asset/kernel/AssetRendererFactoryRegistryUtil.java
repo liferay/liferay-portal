@@ -169,10 +169,7 @@ public class AssetRendererFactoryRegistryUtil {
 	private static final ServiceTrackerMap<String, AssetRendererFactory<?>>
 		_classNameAssetRenderFactoriesServiceTrackerMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
-				_bundleContext,
-				(Class<AssetRendererFactory<?>>)
-					(Class<?>)AssetRendererFactory.class,
-				null,
+				_bundleContext, AssetRendererFactory.class, null,
 				(serviceReference, emitter) -> {
 					AssetRendererFactory<?> assetRendererFactory =
 						_bundleContext.getService(serviceReference);
@@ -183,10 +180,7 @@ public class AssetRendererFactoryRegistryUtil {
 	private static final ServiceTrackerMap<String, AssetRendererFactory<?>>
 		_typeAssetRenderFactoriesServiceTrackerMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
-				_bundleContext,
-				(Class<AssetRendererFactory<?>>)
-					(Class<?>)AssetRendererFactory.class,
-				null,
+				_bundleContext, AssetRendererFactory.class, null,
 				(serviceReference, emitter) -> {
 					AssetRendererFactory<?> assetRendererFactory =
 						_bundleContext.getService(serviceReference);

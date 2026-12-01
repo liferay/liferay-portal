@@ -43,9 +43,7 @@ public class StagedModelRepositoryRegistryUtil {
 		_bundleContext = bundle.getBundleContext();
 
 		_serviceTracker = ServiceTrackerFactory.open(
-			_bundleContext,
-			(Class<StagedModelRepository<?>>)
-				(Class<?>)StagedModelRepository.class,
+			_bundleContext, StagedModelRepository.class,
 			new StagedModelRepositoryServiceTrackerCustomizer());
 	}
 

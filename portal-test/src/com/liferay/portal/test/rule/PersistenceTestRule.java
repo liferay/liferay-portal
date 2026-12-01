@@ -100,8 +100,7 @@ public class PersistenceTestRule extends AbstractTestRule<Object, Object> {
 		BundleContext bundleContext = SystemBundleUtil.getBundleContext();
 
 		_excludedModelListeners = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext,
-			(Class<ModelListener<?>>)(Class<?>)ModelListener.class,
+			bundleContext, ModelListener.class,
 			"(persistence.test.rule.aware=true)",
 			(serviceReference, emitter) -> {
 				ModelListener<?> modelListener = bundleContext.getService(

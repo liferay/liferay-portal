@@ -38,9 +38,7 @@ public class AMMessageListener extends BaseMessageListener {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext,
-			(Class<AMProcessor<Object>>)(Class<?>)AMProcessor.class,
-			"model.class.name");
+			bundleContext, AMProcessor.class, "model.class.name");
 	}
 
 	@Deactivate

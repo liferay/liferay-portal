@@ -245,9 +245,7 @@ public class WorkflowHandlerRegistryUtil {
 	private static final ServiceTrackerMap<String, WorkflowHandler<?>>
 		_workflowHandlerServiceTrackerMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
-				_bundleContext,
-				(Class<WorkflowHandler<?>>)(Class<?>)WorkflowHandler.class,
-				null,
+				_bundleContext, WorkflowHandler.class, null,
 				(serviceReference, emitter) -> {
 					Object modelClassName = serviceReference.getProperty(
 						"model.class.name");

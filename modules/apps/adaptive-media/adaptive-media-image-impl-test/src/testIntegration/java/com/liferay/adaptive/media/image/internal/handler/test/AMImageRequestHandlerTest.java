@@ -100,8 +100,7 @@ public class AMImageRequestHandlerTest {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
 			BundleContextTestUtil.getBundleContext(
 				AMImageRequestHandlerTest.class),
-			(Class<AMRequestHandler<?>>)(Class<?>)AMRequestHandler.class,
-			"adaptive.media.handler.pattern");
+			AMRequestHandler.class, "adaptive.media.handler.pattern");
 
 		AMRequestHandler<?> amRequestHandler = _serviceTrackerMap.getService(
 			"image");
@@ -159,8 +158,7 @@ public class AMImageRequestHandlerTest {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
 			BundleContextTestUtil.getBundleContext(
 				AMImageRequestHandlerTest.class),
-			(Class<AMRequestHandler<?>>)(Class<?>)AMRequestHandler.class,
-			"adaptive.media.handler.pattern");
+			AMRequestHandler.class, "adaptive.media.handler.pattern");
 
 		AMRequestHandler<?> amRequestHandler = _serviceTrackerMap.getService(
 			"image");

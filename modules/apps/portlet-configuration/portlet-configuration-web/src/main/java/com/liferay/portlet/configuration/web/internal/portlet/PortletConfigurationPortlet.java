@@ -670,7 +670,7 @@ public class PortletConfigurationPortlet extends MVCPortlet {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, (Class<CTService<?>>)(Class<?>)CTService.class, null,
+			bundleContext, CTService.class, null,
 			(serviceReference, emitter) -> {
 				CTService<?> ctService = bundleContext.getService(
 					serviceReference);

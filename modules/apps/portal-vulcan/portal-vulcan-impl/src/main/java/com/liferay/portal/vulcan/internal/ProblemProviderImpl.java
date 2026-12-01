@@ -56,8 +56,7 @@ public class ProblemProviderImpl implements ProblemProvider {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<ProblemMapper<?>>)(Class<?>)ProblemMapper.class, null,
+			bundleContext, ProblemMapper.class, null,
 			ServiceReferenceMapperFactory.create(
 				bundleContext,
 				(problemMapper, emitter) -> emitter.emit(

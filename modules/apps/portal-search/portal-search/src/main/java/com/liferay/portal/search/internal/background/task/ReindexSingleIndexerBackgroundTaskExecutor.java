@@ -51,8 +51,7 @@ public class ReindexSingleIndexerBackgroundTaskExecutor
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		systemIndexers = ServiceTrackerListFactory.open(
-			bundleContext, (Class<Indexer<?>>)(Class<?>)Indexer.class,
-			"(system.index=true)");
+			bundleContext, Indexer.class, "(system.index=true)");
 	}
 
 	@Deactivate

@@ -35,9 +35,7 @@ public class BackgroundTaskModelResourcePermissionWrapper
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<ModelResourcePermissionLogic<BackgroundTask>>)
-				(Class<?>)ModelResourcePermissionLogic.class,
+			bundleContext, ModelResourcePermissionLogic.class,
 			"background.task.executor.class.name");
 	}
 

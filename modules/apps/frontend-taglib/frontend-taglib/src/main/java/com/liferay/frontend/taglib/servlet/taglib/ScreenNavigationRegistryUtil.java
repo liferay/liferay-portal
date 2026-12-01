@@ -92,10 +92,7 @@ public class ScreenNavigationRegistryUtil {
 						"screen.navigation.category.order")));
 		_screenNavigationEntriesMap =
 			ServiceTrackerMapFactory.openMultiValueMap(
-				bundleContext,
-				(Class<ScreenNavigationEntry<?>>)
-					(Class<?>)ScreenNavigationEntry.class,
-				null,
+				bundleContext, ScreenNavigationEntry.class, null,
 				ServiceReferenceMapperFactory.create(
 					bundleContext,
 					(screenNavigationEntry, emitter) -> emitter.emit(

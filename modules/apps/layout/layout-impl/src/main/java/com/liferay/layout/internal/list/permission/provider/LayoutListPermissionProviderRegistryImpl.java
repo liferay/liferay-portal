@@ -34,10 +34,7 @@ public class LayoutListPermissionProviderRegistryImpl
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<LayoutListPermissionProvider<?>>)
-				(Class<?>)LayoutListPermissionProvider.class,
-			null,
+			bundleContext, LayoutListPermissionProvider.class, null,
 			ServiceReferenceMapperFactory.create(
 				bundleContext,
 				(layoutListPermissionProvider, emitter) -> emitter.emit(

@@ -107,8 +107,7 @@ public class IndexOnStartupExecutor
 
 					_serviceTrackerMap =
 						ServiceTrackerMapFactory.openSingleValueMap(
-							currentBundleContext,
-							(Class<Indexer<?>>)(Class<?>)Indexer.class, null,
+							currentBundleContext, Indexer.class, null,
 							(serviceReference, emitter) -> {
 								Indexer<?> indexer =
 									currentBundleContext.getService(

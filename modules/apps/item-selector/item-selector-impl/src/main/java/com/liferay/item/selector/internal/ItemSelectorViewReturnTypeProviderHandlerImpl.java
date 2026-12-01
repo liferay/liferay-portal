@@ -86,8 +86,7 @@ public class ItemSelectorViewReturnTypeProviderHandlerImpl
 
 		_itemSelectorViewKeyServiceTrackerMap =
 			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext,
-				(Class<ItemSelectorView<?>>)(Class<?>)ItemSelectorView.class,
+				bundleContext, ItemSelectorView.class,
 				"(item.selector.view.key=*)",
 				(serviceReference, emitter) -> {
 					String itemSelectorViewKey = GetterUtil.getString(

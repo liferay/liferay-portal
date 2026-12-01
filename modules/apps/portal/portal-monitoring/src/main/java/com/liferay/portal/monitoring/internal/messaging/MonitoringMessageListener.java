@@ -65,10 +65,7 @@ public class MonitoringMessageListener extends BaseMessageListener {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext,
-			(Class<DataSampleProcessor<DataSample>>)
-				(Class<?>)DataSampleProcessor.class,
-			"namespace");
+			bundleContext, DataSampleProcessor.class, "namespace");
 	}
 
 	@Deactivate

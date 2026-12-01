@@ -56,10 +56,7 @@ public class MissingTableReferenceDefinitionTest {
 		BundleContext bundleContext = bundle.getBundleContext();
 
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<TableReferenceDefinition<?>>)
-				(Class<?>)TableReferenceDefinition.class,
-			null,
+			bundleContext, TableReferenceDefinition.class, null,
 			(serviceReference, emitter) -> {
 				TableReferenceDefinition<?> tableReferenceDefinition =
 					bundleContext.getService(serviceReference);

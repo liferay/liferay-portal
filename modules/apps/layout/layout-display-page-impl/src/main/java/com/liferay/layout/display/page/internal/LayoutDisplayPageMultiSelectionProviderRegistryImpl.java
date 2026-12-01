@@ -41,10 +41,7 @@ public class LayoutDisplayPageMultiSelectionProviderRegistryImpl
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<LayoutDisplayPageMultiSelectionProvider<?>>)
-				(Class<?>)LayoutDisplayPageMultiSelectionProvider.class,
-			null,
+			bundleContext, LayoutDisplayPageMultiSelectionProvider.class, null,
 			(serviceReference, emitter) -> {
 				LayoutDisplayPageMultiSelectionProvider<?>
 					layoutDisplayPageMultiSelectionProvider =

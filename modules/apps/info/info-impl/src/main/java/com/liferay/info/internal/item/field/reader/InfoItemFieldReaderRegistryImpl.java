@@ -69,9 +69,7 @@ public class InfoItemFieldReaderRegistryImpl
 	protected void activate(BundleContext bundleContext) {
 		_infoDisplayContributorFieldServiceTrackerMap =
 			ServiceTrackerMapFactory.openMultiValueMap(
-				bundleContext,
-				(Class<InfoDisplayContributorField<?>>)
-					(Class<?>)InfoDisplayContributorField.class,
+				bundleContext, InfoDisplayContributorField.class,
 				"model.class.name");
 		_itemInfoItemFieldReaderServiceTrackerMap =
 			ServiceTrackerMapFactory.openMultiValueMap(

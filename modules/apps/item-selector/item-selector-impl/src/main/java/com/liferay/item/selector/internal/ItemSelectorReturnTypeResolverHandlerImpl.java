@@ -71,10 +71,7 @@ public class ItemSelectorReturnTypeResolverHandlerImpl
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<ItemSelectorReturnTypeResolver<?, ?>>)
-				(Class<?>)ItemSelectorReturnTypeResolver.class,
-			null,
+			bundleContext, ItemSelectorReturnTypeResolver.class, null,
 			new ItemSelectorReturnTypeResolverServiceReferenceMapper(
 				bundleContext));
 	}

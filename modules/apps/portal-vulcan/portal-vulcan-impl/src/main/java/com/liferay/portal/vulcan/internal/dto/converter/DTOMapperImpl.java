@@ -34,8 +34,7 @@ public class DTOMapperImpl implements DTOMapper {
 	@Activate
 	protected void activate(BundleContext bundleContext) throws Exception {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext,
-			(Class<DTOConverter<?, ?>>)(Class<?>)DTOConverter.class, null,
+			bundleContext, DTOConverter.class, null,
 			(serviceReference, emitter) -> {
 				String externalDTOClassName =
 					(String)serviceReference.getProperty(
