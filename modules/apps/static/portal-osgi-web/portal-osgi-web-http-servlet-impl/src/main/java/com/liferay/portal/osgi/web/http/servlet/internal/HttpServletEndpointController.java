@@ -5,6 +5,7 @@
 
 package com.liferay.portal.osgi.web.http.servlet.internal;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.EagerServiceTrackerCustomizer;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
@@ -77,32 +78,32 @@ public class HttpServletEndpointController {
 			_parentServletContextTempDir = null;
 		}
 
-		_liferayContextControllers = ServiceTrackerListFactory.open(
-			bundleContext, ServletContextHelper.class, null,
-			new ServletContextHelperServiceTrackerCustomizer());
+		_liferayContextControllers = _activationScope.add(
+			ServiceTrackerListFactory.open(
+				bundleContext, ServletContextHelper.class, null,
+				new ServletContextHelperServiceTrackerCustomizer()));
 
-		_serviceRegistration = bundleContext.registerService(
-			ServletContextHelper.class,
-			new DefaultServletContextHelperFactory(),
-			HashMapDictionaryBuilder.<String, Object>put(
-				Constants.SERVICE_RANKING, Integer.MIN_VALUE
-			).put(
-				HttpWhiteboardConstants.HTTP_WHITEBOARD_CONTEXT_NAME,
-				HttpWhiteboardConstants.HTTP_WHITEBOARD_DEFAULT_CONTEXT_NAME
-			).put(
-				HttpWhiteboardConstants.HTTP_WHITEBOARD_CONTEXT_PATH,
-				StringPool.SLASH
-			).put(
-				HttpWhiteboardConstants.HTTP_WHITEBOARD_TARGET,
-				"(http.servlet.endpoint.id=" +
-					attributesMap.get("http.servlet.endpoint.id") + ")"
-			).build());
+		_activationScope.add(
+			bundleContext.registerService(
+				ServletContextHelper.class,
+				new DefaultServletContextHelperFactory(),
+				HashMapDictionaryBuilder.<String, Object>put(
+					Constants.SERVICE_RANKING, Integer.MIN_VALUE
+				).put(
+					HttpWhiteboardConstants.HTTP_WHITEBOARD_CONTEXT_NAME,
+					HttpWhiteboardConstants.HTTP_WHITEBOARD_DEFAULT_CONTEXT_NAME
+				).put(
+					HttpWhiteboardConstants.HTTP_WHITEBOARD_CONTEXT_PATH,
+					StringPool.SLASH
+				).put(
+					HttpWhiteboardConstants.HTTP_WHITEBOARD_TARGET,
+					"(http.servlet.endpoint.id=" +
+						attributesMap.get("http.servlet.endpoint.id") + ")"
+				).build()));
 	}
 
 	public void destroy() {
-		_serviceRegistration.unregister();
-
-		_liferayContextControllers.close();
+		_activationScope.close();
 	}
 
 	public LiferayDispatchTargets getDispatchTargets(String pathString) {
@@ -276,6 +277,7 @@ public class HttpServletEndpointController {
 	private static final Log _log = LogFactoryUtil.getLog(
 		HttpServletEndpointController.class.getName());
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private final Map<String, Object> _attributesMap;
 	private final BundleContext _bundleContext;
 	private final ServiceTrackerList<LiferayContextController>
@@ -284,8 +286,6 @@ public class HttpServletEndpointController {
 	private final File _parentServletContextTempDir;
 	private final Set<Object> _registeredObjects = Collections.newSetFromMap(
 		new ConcurrentHashMap<>());
-	private final ServiceRegistration<ServletContextHelper>
-		_serviceRegistration;
 
 	private static class DefaultServletContextHelperFactory
 		implements ServiceFactory<ServletContextHelper> {
