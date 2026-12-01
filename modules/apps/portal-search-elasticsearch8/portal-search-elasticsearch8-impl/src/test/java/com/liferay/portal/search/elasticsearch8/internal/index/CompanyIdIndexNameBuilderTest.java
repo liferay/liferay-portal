@@ -131,12 +131,12 @@ public class CompanyIdIndexNameBuilderTest {
 
 	@Test(expected = ElasticsearchException.class)
 	public void testIndexNamePrefixInvalidIndexName() throws Exception {
-		createIndices(StringPool.SLASH, 0);
+		createIndices(0, StringPool.SLASH);
 	}
 
 	@Test
 	public void testIndexNamePrefixNull() throws Exception {
-		_assertIndexNamePrefix(null, StringPool.BLANK);
+		_assertIndexNamePrefix(StringPool.BLANK, null);
 	}
 
 	@Test
@@ -144,13 +144,13 @@ public class CompanyIdIndexNameBuilderTest {
 		String string = RandomTestUtil.randomString();
 
 		_assertIndexNamePrefix(
-			StringPool.TAB + string + StringPool.SPACE,
-			StringUtil.toLowerCase(string));
+			StringUtil.toLowerCase(string),
+			StringPool.TAB + string + StringPool.SPACE);
 	}
 
 	@Test
 	public void testIndexNamePrefixUppercase() throws Exception {
-		_assertIndexNamePrefix("UPPERCASE", "uppercase");
+		_assertIndexNamePrefix("uppercase", "UPPERCASE");
 	}
 
 	protected ElasticsearchConfigurationWrapper
@@ -181,7 +181,7 @@ public class CompanyIdIndexNameBuilderTest {
 		return elasticsearchConnectionManager;
 	}
 
-	protected void createIndices(String indexNamePrefix, long companyId)
+	protected void createIndices(long companyId, String indexNamePrefix)
 		throws Exception {
 
 		CompanyIdIndexNameBuilder companyIdIndexNameBuilder =
@@ -222,12 +222,12 @@ public class CompanyIdIndexNameBuilderTest {
 	}
 
 	private void _assertIndexNamePrefix(
-			String indexNamePrefix, String expectedIndexNamePrefix)
+			String expectedIndexNamePrefix, String indexNamePrefix)
 		throws Exception {
 
 		long companyId = RandomTestUtil.randomLong();
 
-		createIndices(indexNamePrefix, companyId);
+		createIndices(companyId, indexNamePrefix);
 
 		String expectedIndexName = expectedIndexNamePrefix + companyId;
 
