@@ -624,17 +624,15 @@ public class DXPEntityDTOConverterImpl implements DXPEntityDTOConverter {
 	private static final Log _log = LogFactoryUtil.getLog(
 		DXPEntityDTOConverterImpl.class);
 
-	private static final TransactionConfig _transactionConfig;
-
-	static {
-		TransactionConfig.Builder builder = new TransactionConfig.Builder();
-
-		builder.setPropagation(Propagation.SUPPORTS);
-		builder.setReadOnly(true);
-		builder.setRollbackForClasses(Exception.class);
-
-		_transactionConfig = builder.build();
-	}
+	private static final TransactionConfig _transactionConfig =
+		new TransactionConfig.Builder(
+		).setPropagation(
+			Propagation.SUPPORTS
+		).setReadOnly(
+			true
+		).setRollbackForClasses(
+			Exception.class
+		).build();
 
 	@Reference
 	private AnalyticsConfigurationRegistry _analyticsConfigurationRegistry;
