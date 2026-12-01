@@ -285,6 +285,8 @@ public class DynamicRegistrationServiceTest extends BaseClientTestCase {
 
 		Assert.assertEquals(
 			clientName, responseJSONObject.getString("client_name"));
+		Assert.assertFalse(
+			responseJSONObject.has(OAuthConstants.CLIENT_SECRET));
 
 		Assert.assertNull(
 			response.getHeaderString("Access-Control-Allow-Origin"));
@@ -1425,6 +1427,7 @@ public class DynamicRegistrationServiceTest extends BaseClientTestCase {
 		jsonObject = parseJSONObject(response);
 
 		Assert.assertEquals(clientName, jsonObject.getString("client_name"));
+		Assert.assertFalse(jsonObject.has(OAuthConstants.CLIENT_SECRET));
 	}
 
 	private void _testUpdateClientRegistrationWithClientCredentialsGrant()
