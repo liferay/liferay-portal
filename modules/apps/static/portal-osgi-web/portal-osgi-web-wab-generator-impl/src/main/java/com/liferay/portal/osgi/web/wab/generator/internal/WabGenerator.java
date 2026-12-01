@@ -163,6 +163,8 @@ public class WabGenerator
 		_serviceRegistration.unregister();
 
 		_serviceRegistration = null;
+
+		_urlStreamHandlerServiceServiceRegistration.unregister();
 	}
 
 	private Set<String> _getRequiredForStartupContextPaths(Path path)
@@ -224,12 +226,14 @@ public class WabGenerator
 
 		ClassLoader classLoader = clazz.getClassLoader();
 
-		bundleContext.registerService(
-			URLStreamHandlerService.class.getName(),
-			new WabURLStreamHandlerService(classLoader, this),
-			HashMapDictionaryBuilder.<String, Object>put(
-				URLConstants.URL_HANDLER_PROTOCOL, new String[] {"webbundle"}
-			).build());
+		_urlStreamHandlerServiceServiceRegistration =
+			bundleContext.registerService(
+				URLStreamHandlerService.class.getName(),
+				new WabURLStreamHandlerService(classLoader, this),
+				HashMapDictionaryBuilder.<String, Object>put(
+					URLConstants.URL_HANDLER_PROTOCOL,
+					new String[] {"webbundle"}
+				).build());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(WabGenerator.class);
@@ -240,5 +244,7 @@ public class WabGenerator
 		target = "(&(original.bean=true)(bean.id=jakarta.servlet.ServletContext))"
 	)
 	private ServletContext _servletContext;
+
+	private ServiceRegistration<?> _urlStreamHandlerServiceServiceRegistration;
 
 }
