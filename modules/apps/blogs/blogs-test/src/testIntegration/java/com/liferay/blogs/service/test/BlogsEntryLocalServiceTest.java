@@ -81,6 +81,9 @@ import com.liferay.portal.kernel.util.TempFileEntryUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.spring.aop.AopInvocationHandler;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.mail.MailServiceTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -711,20 +714,37 @@ public class BlogsEntryLocalServiceTest {
 					return null;
 				}));
 
-		try {
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.blogs.service.impl.BlogsEntryLocalServiceImpl",
+				LoggerTestUtil.WARN)) {
+
 			String content = RandomTestUtil.randomString();
 			BlogsEntry entry = addEntry(false);
 
-			_blogsEntryLocalService.addSmallImage(
-				entry.getEntryId(),
-				new ImageSelector(
-					content.getBytes(), RandomTestUtil.randomString() + ".gif",
-					ContentTypes.IMAGE_GIF, StringPool.BLANK));
+			try {
+				_blogsEntryLocalService.addSmallImage(
+					entry.getEntryId(),
+					new ImageSelector(
+						content.getBytes(),
+						RandomTestUtil.randomString() + ".gif",
+						ContentTypes.IMAGE_GIF, StringPool.BLANK));
 
-			Assert.fail();
-		}
-		catch (EntrySmallImageScaleException entrySmallImageScaleException) {
-			Assert.assertFalse(scaled.get());
+				Assert.fail();
+			}
+			catch (EntrySmallImageScaleException
+						entrySmallImageScaleException) {
+
+				Assert.assertFalse(scaled.get());
+			}
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Unsupported image type", logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 		finally {
 			ReflectionTestUtil.setFieldValue(

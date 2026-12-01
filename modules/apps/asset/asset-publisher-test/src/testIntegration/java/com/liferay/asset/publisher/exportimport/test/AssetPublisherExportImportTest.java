@@ -97,6 +97,9 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.test.rule.SearchTestRule;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portlet.PortletPreferencesImpl;
 import com.liferay.portlet.display.template.PortletDisplayTemplate;
@@ -1759,15 +1762,32 @@ public class AssetPublisherExportImportTest extends BaseExportImportTestCase {
 
 		String classNameId = String.valueOf(Long.MAX_VALUE);
 
-		PortletPreferences importedPortletPreferences =
-			_getRemoteStagingImportedPortletPreferences(
-				HashMapBuilder.put(
-					"anyAssetType", new String[] {classNameId}
-				).build());
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.asset.publisher.web.internal.exportimport." +
+					"portlet.preferences.processor." +
+						"AssetPublisherExportImportPortletPreferencesProcessor",
+				LoggerTestUtil.WARN)) {
 
-		Assert.assertEquals(
-			classNameId,
-			importedPortletPreferences.getValue("anyAssetType", null));
+			PortletPreferences importedPortletPreferences =
+				_getRemoteStagingImportedPortletPreferences(
+					HashMapBuilder.put(
+						"anyAssetType", new String[] {classNameId}
+					).build());
+
+			Assert.assertEquals(
+				classNameId,
+				importedPortletPreferences.getValue("anyAssetType", null));
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Unable to get class name for class name ID " + classNameId,
+				logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
 	}
 
 	@Test

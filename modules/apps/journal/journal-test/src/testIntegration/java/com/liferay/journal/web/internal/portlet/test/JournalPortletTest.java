@@ -35,6 +35,9 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -42,6 +45,8 @@ import com.liferay.portlet.test.MockLiferayPortletContext;
 
 import jakarta.portlet.Portlet;
 import jakarta.portlet.RenderRequest;
+
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -108,7 +113,30 @@ public class JournalPortletTest {
 		PermissionThreadLocal.setPermissionChecker(
 			PermissionCheckerFactoryUtil.create(_user));
 
-		renderRequest = _render(journalArticle);
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.journal.web.internal.portlet.JournalPortlet",
+				LoggerTestUtil.ERROR)) {
+
+			renderRequest = _render(journalArticle);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			PrincipalException.MustHavePermission mustHavePermission =
+				(PrincipalException.MustHavePermission)logEntry.getThrowable();
+
+			Assert.assertArrayEquals(
+				new String[] {ActionKeys.VIEW}, mustHavePermission.actionId);
+			Assert.assertEquals(
+				journalArticle.getResourcePrimKey(),
+				mustHavePermission.resourceId);
+			Assert.assertEquals(
+				JournalArticle.class.getName(),
+				mustHavePermission.resourceName);
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
 
 		Assert.assertTrue(
 			SessionErrors.contains(
