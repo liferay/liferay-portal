@@ -10,6 +10,7 @@ import com.liferay.headless.admin.list.type.client.dto.v1_0.Creator;
 import com.liferay.headless.admin.list.type.client.dto.v1_0.ListTypeDefinition;
 import com.liferay.headless.admin.list.type.client.dto.v1_0.ListTypeEntry;
 import com.liferay.list.type.service.ListTypeDefinitionLocalService;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -23,6 +24,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.HTTPTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
@@ -395,6 +397,8 @@ public class ListTypeDefinitionResourceTest
 		_assertListTypeDefinitionNameLocalizedMap(
 			testPostListTypeDefinition_addListTypeDefinition(
 				listTypeDefinition));
+
+		_testPostListTypeDefinitionPriority();
 	}
 
 	@Override
@@ -411,6 +415,8 @@ public class ListTypeDefinitionResourceTest
 		_assertListTypeDefinitionNameLocalizedMap(
 			listTypeDefinitionResource.putListTypeDefinition(
 				listTypeDefinition.getId(), listTypeDefinition));
+
+		_testPutListTypeDefinitionPriority();
 	}
 
 	@Override
@@ -575,6 +581,14 @@ public class ListTypeDefinitionResourceTest
 			JSONCompareMode.LENIENT);
 	}
 
+	private void _assertListTypeEntry(
+		String expectedKey, int expectedPriority, ListTypeEntry listTypeEntry) {
+
+		Assert.assertEquals(expectedKey, listTypeEntry.getKey());
+		Assert.assertEquals(
+			Integer.valueOf(expectedPriority), listTypeEntry.getPriority());
+	}
+
 	private void _assertNotFound(JSONObject jsonObject) {
 		Assert.assertEquals("NOT_FOUND", jsonObject.getString("status"));
 		Assert.assertNull(jsonObject.get("title"));
@@ -662,6 +676,92 @@ public class ListTypeDefinitionResourceTest
 				"permissions", permissionsJSONArray
 			).toString(),
 			endpoint, Http.Method.PUT);
+	}
+
+	private void _testPostListTypeDefinitionPriority() throws Exception {
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					true, "LPD-106273")) {
+
+			ListTypeDefinition listTypeDefinition = randomListTypeDefinition();
+
+			listTypeDefinition.setListTypeEntries(
+				new ListTypeEntry[] {_toListTypeEntry("able", -1)});
+
+			assertHttpResponseStatusCode(
+				400,
+				listTypeDefinitionResource.postListTypeDefinitionHttpResponse(
+					listTypeDefinition));
+		}
+	}
+
+	private void _testPutListTypeDefinitionPriority() throws Exception {
+		ListTypeDefinition listTypeDefinition = randomListTypeDefinition();
+
+		listTypeDefinition.setListTypeEntries(
+			new ListTypeEntry[] {
+				_toListTypeEntry("able", 3000), _toListTypeEntry("baker", null)
+			});
+
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					false, "LPD-106273")) {
+
+			listTypeDefinition = _addListTypeDefinition(listTypeDefinition);
+		}
+
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					true, "LPD-106273")) {
+
+			listTypeDefinition =
+				listTypeDefinitionResource.getListTypeDefinition(
+					listTypeDefinition.getId());
+
+			ListTypeEntry[] listTypeEntries =
+				listTypeDefinition.getListTypeEntries();
+
+			_assertListTypeEntry("able", 1000, listTypeEntries[0]);
+			_assertListTypeEntry("baker", 2000, listTypeEntries[1]);
+
+			listTypeDefinition.setListTypeEntries(
+				new ListTypeEntry[] {
+					_toListTypeEntry("able", null),
+					_toListTypeEntry("baker", -1)
+				});
+
+			assertHttpResponseStatusCode(
+				400,
+				listTypeDefinitionResource.putListTypeDefinitionHttpResponse(
+					listTypeDefinition.getId(), listTypeDefinition));
+
+			listTypeDefinition.setListTypeEntries(
+				new ListTypeEntry[] {
+					_toListTypeEntry("able", null),
+					_toListTypeEntry("baker", 500),
+					_toListTypeEntry("charlie", null)
+				});
+
+			listTypeDefinition =
+				listTypeDefinitionResource.putListTypeDefinition(
+					listTypeDefinition.getId(), listTypeDefinition);
+
+			listTypeEntries = listTypeDefinition.getListTypeEntries();
+
+			_assertListTypeEntry("baker", 500, listTypeEntries[0]);
+		}
+	}
+
+	private ListTypeEntry _toListTypeEntry(String key, Integer priority) {
+		ListTypeEntry listTypeEntry = new ListTypeEntry();
+
+		listTypeEntry.setKey(key);
+		listTypeEntry.setName_i18n(
+			LocalizedMapUtil.getI18nMap(
+				RandomTestUtil.randomLocaleStringMap()));
+		listTypeEntry.setPriority(priority);
+
+		return listTypeEntry;
 	}
 
 	@Inject

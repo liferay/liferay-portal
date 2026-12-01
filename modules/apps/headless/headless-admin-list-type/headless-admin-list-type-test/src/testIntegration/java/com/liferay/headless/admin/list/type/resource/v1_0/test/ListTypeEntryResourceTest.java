@@ -24,6 +24,7 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.odata.entity.EntityField;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 
@@ -42,6 +43,7 @@ import org.junit.runner.RunWith;
 /**
  * @author Gabriel Albuquerque
  */
+@FeatureFlag("LPD-106273")
 @RunWith(Arquillian.class)
 public class ListTypeEntryResourceTest
 	extends BaseListTypeEntryResourceTestCase {
@@ -95,14 +97,14 @@ public class ListTypeEntryResourceTest
 						listTypeEntry1, entityField.getName())) {
 
 					BeanTestUtil.setProperty(
-						listTypeEntry1, entityField.getName(), 0);
+						listTypeEntry1, entityField.getName(), 1);
 				}
 
 				if (BeanTestUtil.hasProperty(
 						listTypeEntry2, entityField.getName())) {
 
 					BeanTestUtil.setProperty(
-						listTypeEntry2, entityField.getName(), 1);
+						listTypeEntry2, entityField.getName(), 2);
 				}
 			});
 	}
@@ -162,14 +164,14 @@ public class ListTypeEntryResourceTest
 						listTypeEntry1, entityField.getName())) {
 
 					BeanTestUtil.setProperty(
-						listTypeEntry1, entityField.getName(), 0);
+						listTypeEntry1, entityField.getName(), 1);
 				}
 
 				if (BeanTestUtil.hasProperty(
 						listTypeEntry2, entityField.getName())) {
 
 					BeanTestUtil.setProperty(
-						listTypeEntry2, entityField.getName(), 1);
+						listTypeEntry2, entityField.getName(), 2);
 				}
 			});
 	}
@@ -274,6 +276,8 @@ public class ListTypeEntryResourceTest
 		assertEquals(
 			listTypeEntry,
 			listTypeEntryResource.getListTypeEntry(listTypeEntry.getId()));
+
+		_testPostListTypeDefinitionListTypeEntryPriority();
 	}
 
 	@Override
@@ -298,6 +302,13 @@ public class ListTypeEntryResourceTest
 			listTypeEntry,
 			listTypeEntryResource.putListTypeEntry(
 				listTypeEntry.getId(), listTypeEntry));
+
+		_testPutListTypeEntryPriority();
+	}
+
+	@Override
+	protected String[] getAdditionalAssertFieldNames() {
+		return new String[] {"priority"};
 	}
 
 	@Override
@@ -386,6 +397,18 @@ public class ListTypeEntryResourceTest
 			_randomListTypeEntry(system));
 	}
 
+	private ListTypeEntry _addListTypeEntry(
+			ListTypeDefinition listTypeDefinition, Integer priority)
+		throws Exception {
+
+		ListTypeEntry listTypeEntry = randomListTypeEntry();
+
+		listTypeEntry.setPriority(priority);
+
+		return listTypeEntryResource.postListTypeDefinitionListTypeEntry(
+			listTypeDefinition.getListTypeDefinitionId(), listTypeEntry);
+	}
+
 	private void _assertListTypeEntryNameLocalizedMap(
 		ListTypeEntry listTypeEntry) {
 
@@ -435,28 +458,105 @@ public class ListTypeEntryResourceTest
 			_listTypeEntryLocalService.updateListTypeEntry(
 				serviceBuilderListTypeEntry);
 
+		ListTypeEntry listTypeEntry = listTypeEntryResource.getListTypeEntry(
+			postListTypeEntry.getId());
+
+		Assert.assertEquals(
+			Integer.valueOf(serviceBuilderListTypeEntry.getPriority()),
+			listTypeEntry.getPriority());
+
 		try (SafeCloseable safeCloseable =
 				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
 					false, "LPD-106273")) {
 
-			ListTypeEntry listTypeEntry =
-				listTypeEntryResource.getListTypeEntry(
-					postListTypeEntry.getId());
+			listTypeEntry = listTypeEntryResource.getListTypeEntry(
+				postListTypeEntry.getId());
 
 			Assert.assertNull(listTypeEntry.getPriority());
 		}
+	}
+
+	private void _testPostListTypeDefinitionListTypeEntryPriority()
+		throws Exception {
+
+		ListTypeDefinition listTypeDefinition =
+			ListTypeDefinitionLocalServiceUtil.addListTypeDefinition(
+				null, TestPropsValues.getUserId(),
+				Collections.singletonMap(
+					LocaleUtil.getDefault(), RandomTestUtil.randomString()),
+				false, Collections.emptyList(), new ServiceContext());
+
+		ListTypeEntry listTypeEntry = randomListTypeEntry();
+
+		listTypeEntry.setPriority(-1);
+
+		assertHttpResponseStatusCode(
+			400,
+			listTypeEntryResource.
+				postListTypeDefinitionListTypeEntryHttpResponse(
+					listTypeDefinition.getListTypeDefinitionId(),
+					listTypeEntry));
+
+		listTypeEntry = _addListTypeEntry(listTypeDefinition, 5000);
+
+		Assert.assertEquals(Integer.valueOf(5000), listTypeEntry.getPriority());
 
 		try (SafeCloseable safeCloseable =
 				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					true, "LPD-106273")) {
+					false, "LPD-106273")) {
 
-			ListTypeEntry listTypeEntry =
-				listTypeEntryResource.getListTypeEntry(
-					postListTypeEntry.getId());
+			listTypeEntry = _addListTypeEntry(
+				listTypeDefinition, RandomTestUtil.randomInt());
+
+			Assert.assertNull(listTypeEntry.getPriority());
+
+			com.liferay.list.type.model.ListTypeEntry
+				serviceBuilderListTypeEntry =
+					_listTypeEntryLocalService.getListTypeEntry(
+						listTypeEntry.getId());
 
 			Assert.assertEquals(
-				Integer.valueOf(serviceBuilderListTypeEntry.getPriority()),
-				listTypeEntry.getPriority());
+				6000, serviceBuilderListTypeEntry.getPriority());
+		}
+
+		ListTypeDefinitionLocalServiceUtil.deleteListTypeDefinition(
+			listTypeDefinition);
+	}
+
+	private void _testPutListTypeEntryPriority() throws Exception {
+		ListTypeEntry listTypeEntry = testPutListTypeEntry_addListTypeEntry();
+
+		listTypeEntry.setPriority(-1);
+
+		assertHttpResponseStatusCode(
+			400,
+			listTypeEntryResource.putListTypeEntryHttpResponse(
+				listTypeEntry.getId(), listTypeEntry));
+
+		listTypeEntry.setPriority(500);
+
+		listTypeEntry = listTypeEntryResource.putListTypeEntry(
+			listTypeEntry.getId(), listTypeEntry);
+
+		Assert.assertEquals(Integer.valueOf(500), listTypeEntry.getPriority());
+
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					false, "LPD-106273")) {
+
+			listTypeEntry.setPriority(RandomTestUtil.randomInt());
+
+			listTypeEntry = listTypeEntryResource.putListTypeEntry(
+				listTypeEntry.getId(), listTypeEntry);
+
+			Assert.assertNull(listTypeEntry.getPriority());
+
+			com.liferay.list.type.model.ListTypeEntry
+				serviceBuilderListTypeEntry =
+					_listTypeEntryLocalService.getListTypeEntry(
+						listTypeEntry.getId());
+
+			Assert.assertEquals(500, serviceBuilderListTypeEntry.getPriority());
 		}
 	}
 
