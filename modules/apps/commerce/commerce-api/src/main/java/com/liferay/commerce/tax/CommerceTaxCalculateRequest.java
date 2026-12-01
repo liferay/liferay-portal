@@ -52,14 +52,6 @@ public class CommerceTaxCalculateRequest {
 		return _shipping;
 	}
 
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public boolean isWithTaxAmount() {
-		return _includeTax;
-	}
-
 	public void setCommerceBillingAddressId(long commerceBillingAddressId) {
 		_commerceBillingAddressId = commerceBillingAddressId;
 	}
@@ -98,14 +90,6 @@ public class CommerceTaxCalculateRequest {
 
 	public void setTaxCategoryId(long taxCategoryId) {
 		_taxCategoryId = taxCategoryId;
-	}
-
-	/**
-	 * @deprecated As of Athanasius (7.3.x)
-	 */
-	@Deprecated
-	public void setWithTaxAmount(boolean includeTax) {
-		_includeTax = includeTax;
 	}
 
 	private long _commerceBillingAddressId;
