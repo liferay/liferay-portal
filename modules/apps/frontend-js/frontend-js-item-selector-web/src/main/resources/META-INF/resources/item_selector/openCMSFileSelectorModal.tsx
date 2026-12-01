@@ -63,7 +63,6 @@ const FDS_PROPS: Omit<
 			label: Liferay.Language.get('cards'),
 			name: 'cards',
 			schema: {
-				description: 'description',
 				symbol: '',
 				title: 'title',
 			},
@@ -170,13 +169,13 @@ const FDS_PROPS: Omit<
 						sortable: true,
 					},
 					{
-						contentRenderer: 'cmsFilesFallbackCellRenderer',
+						contentRenderer: 'cmsFilesMimeTypeCellRenderer',
 						fieldName: 'embedded.file.mimeType',
 						label: Liferay.Language.get('type'),
 						sortable: false,
 					},
 					{
-						contentRenderer: 'cmsFilesFallbackCellRenderer',
+						contentRenderer: 'cmsFilesSizeCellRenderer',
 						fieldName: 'embedded.file.size',
 						label: Liferay.Language.get('size'),
 						sortable: false,

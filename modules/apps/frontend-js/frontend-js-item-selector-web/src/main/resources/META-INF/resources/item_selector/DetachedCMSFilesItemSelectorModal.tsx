@@ -15,7 +15,7 @@ import {
 } from '@liferay/frontend-data-set-web';
 import {useBrowserTabVisibility} from '@liferay/frontend-js-react-web';
 import classNames from 'classnames';
-import {fetch, mimeTypeUtils} from 'frontend-js-web';
+import {fetch, formatStorage, mimeTypeUtils} from 'frontend-js-web';
 import React, {
 	createContext,
 	useCallback,
@@ -471,6 +471,40 @@ const DetachedCMSFilesItemSelectorModal = <T extends Record<string, any>>(
 						value: any;
 					}) => (isFolder(itemData) ? '--' : value),
 					name: 'cmsFilesFallbackCellRenderer',
+					type: 'internal' as const,
+				},
+				{
+					component: ({
+						itemData,
+						value,
+					}: {
+						itemData: any;
+						value: any;
+					}) =>
+						isFolder(itemData)
+							? '--'
+							: value || itemData?.embedded?.encodingFormat || '',
+					name: 'cmsFilesMimeTypeCellRenderer',
+					type: 'internal' as const,
+				},
+				{
+					component: ({
+						itemData,
+						value,
+					}: {
+						itemData: any;
+						value: any;
+					}) =>
+						isFolder(itemData)
+							? '--'
+							: value ||
+								(typeof itemData?.embedded?.sizeInBytes ===
+								'number'
+									? formatStorage(
+											itemData.embedded.sizeInBytes
+										)
+									: ''),
+					name: 'cmsFilesSizeCellRenderer',
 					type: 'internal' as const,
 				},
 			],
