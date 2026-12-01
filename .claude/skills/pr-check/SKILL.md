@@ -153,6 +153,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Tracker Factory Raw Class](validations/branch/tracker-factory-raw-class.md) (static)
 
+1. [Activation Scope](validations/branch/activation-scope.md)
+
 1. [Full Portal Build](validations/portal/full-portal-build.md)
 
 1. [Per-Module Compile](validations/portal/per-module-compile.md)
