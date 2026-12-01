@@ -657,7 +657,6 @@ public abstract class BaseBundlePersistentResource
 				String.valueOf(buildReportJSONObject));
 
 			buildReportJSONObject.put("buildCached", true);
-
 			buildReportJSONObject.remove("testrayCaseResultURL");
 
 			return buildReportJSONObject;

@@ -412,7 +412,6 @@ public class BaseBundlePersistentResourceTest
 		).isArtifactsAvailable();
 
 		Build build = Mockito.mock(Build.class);
-
 		TopLevelBuild topLevelBuild = Mockito.mock(TopLevelBuild.class);
 
 		ReflectionTestUtil.setFieldValue(
@@ -452,10 +451,10 @@ public class BaseBundlePersistentResourceTest
 				"app-server-bundle-builder",
 				downstreamBuildReport.getBatchName());
 			Assert.assertEquals(
-				dataS3ObjectPath, downstreamBuildReport.getS3ObjectPath());
-			Assert.assertEquals(
 				producerBuildURL,
 				String.valueOf(downstreamBuildReport.getBuildURL()));
+			Assert.assertEquals(
+				dataS3ObjectPath, downstreamBuildReport.getS3ObjectPath());
 		}
 
 		Assert.assertEquals(
@@ -1355,13 +1354,13 @@ public class BaseBundlePersistentResourceTest
 		JSONObject producerBuildReportJSONObject =
 			populatedDataJSONObject.getJSONObject("producer_build_report");
 
+		Assert.assertTrue(
+			producerBuildReportJSONObject.getBoolean("buildCached"));
 		Assert.assertEquals(
 			buildReportJSONObject.getString("buildURL"),
 			producerBuildReportJSONObject.getString("buildURL"));
 		Assert.assertFalse(
 			producerBuildReportJSONObject.has("testrayCaseResultURL"));
-		Assert.assertTrue(
-			producerBuildReportJSONObject.getBoolean("buildCached"));
 	}
 
 	@Test
