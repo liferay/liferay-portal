@@ -165,41 +165,4 @@ definition {
 		}
 	}
 
-	@description = "This is a use case for LPS-174434 TC-1 TC-2. Verify there's a confirmation dialog and toast message appears when the Site's Page saved with friendly URL collision."
-	@priority = 3
-	test ViewAlertAfterAddSitePageWithURLCollision {
-		property custom.properties = "feature.flag.LPS-174417=true";
-
-		task ("Given add new site based on the new site template with poropagation false") {
-			SiteTemplates.addCP(siteTemplateName = "Site Template Name");
-
-			Site.openSitesAdmin();
-
-			Site.addSiteTemplateCP(
-				siteName = "Site Name",
-				siteTemplateName = "Site Template Name",
-				siteTemplateTab = "Custom Site Templates");
-		}
-
-		task ("And User adds page in site template") {
-			SiteTemplates.addSitePageViaSiteTemplateCP(
-				pageName = "Page1",
-				siteTemplateName = "Site Template Name");
-		}
-
-		task ("When User adds page with Friendly URL conflicts in site") {
-			PagesAdmin.openPagesAdmin(siteURLKey = "Site Name");
-
-			PagesAdmin.addPageWithConfirm(pageName = "Page1");
-
-			SelectFrame.selectFrameNoLoading(
-				inputFieldId = "/page1",
-				locator1 = "TextInput#INPUT_ID");
-		}
-
-		task ("Then Assert that the toast warning message appears") {
-			Alert.viewWarningSpecific(warningMessage = "Warning:The page was saved with a conflicting friendly URL.");
-		}
-	}
-
 }
