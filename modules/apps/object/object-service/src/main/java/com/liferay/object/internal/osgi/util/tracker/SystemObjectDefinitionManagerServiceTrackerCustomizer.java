@@ -17,12 +17,7 @@ import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
-
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
@@ -40,36 +35,41 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 @Component(service = {})
 public class SystemObjectDefinitionManagerServiceTrackerCustomizer
 	implements ServiceTrackerCustomizer
-		<SystemObjectDefinitionManager, SystemObjectDefinitionManager> {
+		<SystemObjectDefinitionManager, ServiceRegistration<?>> {
 
 	@Override
-	public SystemObjectDefinitionManager addingService(
+	public ServiceRegistration<?> addingService(
 		ServiceReference<SystemObjectDefinitionManager> serviceReference) {
 
 		SystemObjectDefinitionManager systemObjectDefinitionManager =
 			_bundleContext.getService(serviceReference);
 
-		_registerRelatedServices(systemObjectDefinitionManager);
-
-		return systemObjectDefinitionManager;
+		return _bundleContext.registerService(
+			ModelListener.class.getName(),
+			new SystemObjectDefinitionManagerModelListener(
+				_ddmExpressionFactory, _dtoConverterRegistry, _jsonFactory,
+				systemObjectDefinitionManager.getModelClass(),
+				_objectActionEngine, _objectDefinitionLocalService,
+				_objectEntryLocalService, _objectFieldLocalService,
+				_objectValidationRuleLocalService,
+				systemObjectDefinitionManager, _userLocalService),
+			null);
 	}
 
 	@Override
 	public void modifiedService(
 		ServiceReference<SystemObjectDefinitionManager> serviceReference,
-		SystemObjectDefinitionManager systemObjectDefinitionManager) {
-
-		_unregisterRelatedServices(systemObjectDefinitionManager);
-
-		_registerRelatedServices(systemObjectDefinitionManager);
+		ServiceRegistration<?> serviceRegistration) {
 	}
 
 	@Override
 	public void removedService(
 		ServiceReference<SystemObjectDefinitionManager> serviceReference,
-		SystemObjectDefinitionManager systemObjectDefinitionManager) {
+		ServiceRegistration<?> serviceRegistration) {
 
-		_unregisterRelatedServices(systemObjectDefinitionManager);
+		serviceRegistration.unregister();
+
+		_bundleContext.ungetService(serviceReference);
 	}
 
 	@Activate
@@ -82,46 +82,7 @@ public class SystemObjectDefinitionManagerServiceTrackerCustomizer
 
 	@Deactivate
 	protected void deactivate() {
-		_bundleContext = null;
-
 		_serviceTracker.close();
-	}
-
-	private void _registerRelatedServices(
-		SystemObjectDefinitionManager systemObjectDefinitionManager) {
-
-		_serviceRegistrationsMap.put(
-			systemObjectDefinitionManager.getModelClass(),
-			ListUtil.fromArray(
-				_bundleContext.registerService(
-					ModelListener.class.getName(),
-					new SystemObjectDefinitionManagerModelListener(
-						_ddmExpressionFactory, _dtoConverterRegistry,
-						_jsonFactory,
-						systemObjectDefinitionManager.getModelClass(),
-						_objectActionEngine, _objectDefinitionLocalService,
-						_objectEntryLocalService, _objectFieldLocalService,
-						_objectValidationRuleLocalService,
-						systemObjectDefinitionManager, _userLocalService),
-					null)));
-	}
-
-	private void _unregisterRelatedServices(
-		SystemObjectDefinitionManager systemObjectDefinitionManager) {
-
-		List<ServiceRegistration<?>> serviceRegistrations =
-			_serviceRegistrationsMap.remove(
-				systemObjectDefinitionManager.getModelClass());
-
-		if (serviceRegistrations == null) {
-			return;
-		}
-
-		for (ServiceRegistration<?> serviceRegistration :
-				serviceRegistrations) {
-
-			serviceRegistration.unregister();
-		}
 	}
 
 	private BundleContext _bundleContext;
@@ -150,11 +111,8 @@ public class SystemObjectDefinitionManagerServiceTrackerCustomizer
 	@Reference
 	private ObjectValidationRuleLocalService _objectValidationRuleLocalService;
 
-	private final Map<Class<?>, List<ServiceRegistration<?>>>
-		_serviceRegistrationsMap = new ConcurrentHashMap<>();
 	private ServiceTracker
-		<SystemObjectDefinitionManager, SystemObjectDefinitionManager>
-			_serviceTracker;
+		<SystemObjectDefinitionManager, ServiceRegistration<?>> _serviceTracker;
 
 	@Reference
 	private UserLocalService _userLocalService;
