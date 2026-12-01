@@ -360,15 +360,13 @@ export function SidePanel({
 	return (
 		<>
 			<div
-				className={classnames(
-					`c-slideout c-slideout-${position} c-slideout-push`,
-					{
-						'c-slideout-end': direction === 'right',
-						'c-slideout-height-full': heightFull,
-						'c-slideout-shown': shown,
-						'c-slideout-start': direction === 'left',
-					}
-				)}
+				className={classnames(`c-slideout c-slideout-${position}`, {
+					'c-slideout-end': direction === 'right',
+					'c-slideout-height-full': heightFull,
+					'c-slideout-push': shouldPushContent,
+					'c-slideout-shown': shown,
+					'c-slideout-start': direction === 'left',
+				})}
 				ref={slideoutRef}
 				style={
 					position === 'fixed'
