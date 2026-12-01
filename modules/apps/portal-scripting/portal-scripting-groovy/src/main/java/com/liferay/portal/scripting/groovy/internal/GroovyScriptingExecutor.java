@@ -96,11 +96,6 @@ public class GroovyScriptingExecutor implements ScriptingExecutor {
 	}
 
 	@Override
-	public ScriptingExecutor newInstance(boolean executeInSeparateThread) {
-		return new GroovyScriptingExecutor();
-	}
-
-	@Override
 	public void validate(String script) throws ScriptingException {
 		try {
 			_parse(script);
