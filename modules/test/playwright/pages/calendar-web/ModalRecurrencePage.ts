@@ -34,7 +34,7 @@ export class ModalRecurrencePage {
 		this.page = page;
 		this.repeatSelect = page
 			.frameLocator('iframe')
-			.locator('select[title="frequency"]');
+			.getByRole('combobox', {name: 'Frequency'});
 	}
 
 	async addRecurrence(recurrence: Recurrence) {
