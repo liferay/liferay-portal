@@ -1,5 +1,4 @@
 {{- $backup := $xr.spec.backup }}
-{{- if $backup.enabled }}
 {{- $backupRestorePrincipal := printf "principal://iam.googleapis.com/projects/%s/locations/global/workloadIdentityPools/%s.svc.id.goog/subject/ns/%s/sa/backup-restore-service-account" $env.projectNumber $env.projectId $namespace }}
 apiVersion: cloudplatform.gcp.m.upbound.io/v1beta1
 kind: ProjectIAMMember
@@ -119,6 +118,7 @@ spec:
                     name: backup-create-service-account
                     namespace: {{ $namespace }}
     managementPolicies: {{ $managementPolicies }}
+{{- if $backup.enabled }}
 ---
 {{- $timeOfDayParts := splitList ":" $backup.timeOfDay }}
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
@@ -148,6 +148,7 @@ spec:
                         clusterScope: true
                         name: backup-create-cluster-workflow-template
     managementPolicies: {{ $managementPolicies }}
+{{- end }}
 ---
 apiVersion: kubernetes.m.crossplane.io/v1alpha1
 kind: Object
@@ -292,5 +293,4 @@ spec:
         member: {{ $backupRestorePrincipal | quote }}
         role: roles/storage.objectUser
     managementPolicies: {{ $managementPolicies }}
-{{- end }}
 {{- end }}

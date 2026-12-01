@@ -32,7 +32,7 @@ spec:
         uniformBucketLevelAccess: true
         versioning:
             enabled: true
-    managementPolicies: {{ $managementPolicies }}
+    managementPolicies: {{ eq $dataPlane $activeDataPlane | ternary $managementPolicies ((list "*") | toJson) }}
 {{- end }}
 {{- if $gsaMember }}
 ---
