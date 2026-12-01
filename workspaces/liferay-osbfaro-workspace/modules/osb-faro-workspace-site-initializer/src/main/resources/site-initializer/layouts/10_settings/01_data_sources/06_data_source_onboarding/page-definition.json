@@ -5,6 +5,32 @@
 			{
 				"definition": {
 					"fragment": {
+						"key": "com.liferay.osb.faro.web.internal.fragment.renderer.FaroConstantsFragmentRenderer"
+					},
+					"fragmentConfig": {
+					},
+					"fragmentFields": [
+					]
+				},
+				"id": "a9a4cf23-44ce-4f98-aa09-46ea2c02ad8b",
+				"type": "Fragment"
+			},
+			{
+				"definition": {
+					"fragment": {
+						"key": "com.liferay.osb.faro.web.internal.fragment.renderer.FaroExternalScriptsFragmentRenderer"
+					},
+					"fragmentConfig": {
+					},
+					"fragmentFields": [
+					]
+				},
+				"id": "182ee59d-c03b-420f-9dda-539d321dce9e",
+				"type": "Fragment"
+			},
+			{
+				"definition": {
+					"fragment": {
 						"key": "com.liferay.osb.faro.web.internal.fragment.renderer.FaroDataSourceOnboardingSectionFragmentRenderer"
 					},
 					"fragmentConfig": {
@@ -19,8 +45,9 @@
 		"type": "Root"
 	},
 	"settings": {
-		"masterPage": {
-			"key": "liferay-data-platform-settings-master"
+		"favIcon": {
+			"contentType": "Document",
+			"externalReferenceCode": "LDP_FAVICON"
 		}
 	},
 	"version": 1.1
