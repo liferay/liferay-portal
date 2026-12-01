@@ -1023,8 +1023,9 @@ public class DBCopyTablesProcess {
 				"syscat.indexes inner join syscat.indexcoluse on ",
 				"syscat.indexcoluse.indschema = syscat.indexes.indschema and ",
 				"syscat.indexcoluse.indname = syscat.indexes.indname where ",
-				"syscat.indexes.tabschema = ? and syscat.indexcoluse.colorder ",
-				"<> 'I'");
+				"syscat.indexes.tabschema = ? and syscat.indexes.indextype ",
+				"not in ('XPTH', 'XRGN', 'XVIP') and ",
+				"syscat.indexcoluse.colorder <> 'I'");
 		}
 		else if (databaseProductName.equals("MariaDB") ||
 				 databaseProductName.equals("MySQL")) {
