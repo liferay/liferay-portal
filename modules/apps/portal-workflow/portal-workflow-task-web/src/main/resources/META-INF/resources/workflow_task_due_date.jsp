@@ -72,7 +72,7 @@ WorkflowTask workflowTask = workflowTaskDisplayContext.getWorkflowTask();
 			method: 'POST',
 		}).then(() => {
 			Liferay.Util.getOpener().<portlet:namespace />refreshPortlet(
-				'<%= HtmlUtil.escape(redirect.toString()) %>'
+				'<%= HtmlUtil.escapeJS(PortalUtil.escapeRedirect(redirect)) %>'
 			);
 			Liferay.Util.getWindow('<portlet:namespace />updateDialog').destroy();
 		});

@@ -569,6 +569,43 @@ test('verify that the user can order the results inside Assigned to My Roles by 
 	});
 });
 
+test('stay on Assigned to My Roles after updating a due date', async ({
+	apiHelpers,
+	page,
+	site,
+	workflowPage,
+	workflowTasksPage,
+}) => {
+	await workflowPage.goto(site.friendlyUrlPath);
+
+	await workflowPage.changeWorkflow('Web Content Article', 'Single Approver');
+
+	const webContent = await apiHelpers.jsonWebServicesJournal.addWebContent({
+		ddmStructureId: await getBasicWebContentStructureId(apiHelpers),
+		groupId: site.id,
+		titleMap: {en_US: 'Web content ' + getRandomString()},
+	});
+
+	apiHelpers.data.push({
+		id: `${site.id}_${webContent.articleId}`,
+		type: 'webContent',
+	});
+
+	await workflowTasksPage.goToAssignedToMyRoles();
+
+	const pageLoad = page.waitForEvent('load');
+
+	await workflowTasksPage.updateDueDate(webContent.title, '10/02');
+
+	await pageLoad;
+
+	await expect(workflowTasksPage.assignedToMyRolesLink).toHaveClass(/active/);
+
+	await expect(
+		page.getByRole('row').filter({hasText: webContent.title})
+	).toBeVisible();
+});
+
 test(
 	'workflow status is pending when a message board thread is submitted for workflow',
 	{tag: '@LRQA-69694'},
