@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,6 +35,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -56,15 +58,20 @@ public class ReplacementCPInstanceFDSDataProvider
 			HttpServletRequest httpServletRequest, Sort sort)
 		throws PortalException {
 
+		String cpInstanceUuid = ParamUtil.getString(
+			httpServletRequest, "cpInstanceUuid");
+		long cProductId = ParamUtil.getLong(httpServletRequest, "cProductId");
+
+		if (Validator.isNull(cpInstanceUuid) || (cProductId <= 0)) {
+			return Collections.emptyList();
+		}
+
 		long commerceAccountId = ParamUtil.getLong(
 			httpServletRequest, "commerceAccountId");
 		long commerceChannelGroupId = ParamUtil.getLong(
 			httpServletRequest, "commerceChannelGroupId");
 		long commerceOrderId = ParamUtil.getLong(
 			httpServletRequest, "commerceOrderId");
-		String cpInstanceUuid = ParamUtil.getString(
-			httpServletRequest, "cpInstanceUuid");
-		long cProductId = ParamUtil.getLong(httpServletRequest, "cProductId");
 
 		if (sort == null) {
 			sort = new Sort("sku", Sort.STRING_TYPE, false);
@@ -103,6 +110,10 @@ public class ReplacementCPInstanceFDSDataProvider
 		String cpInstanceUuid = ParamUtil.getString(
 			httpServletRequest, "cpInstanceUuid");
 		long cProductId = ParamUtil.getLong(httpServletRequest, "cProductId");
+
+		if (Validator.isNull(cpInstanceUuid) || (cProductId <= 0)) {
+			return 0;
+		}
 
 		return _cpInstanceLocalService.searchCPInstancesCount(
 			_portal.getCompanyId(httpServletRequest), cpInstanceUuid,
