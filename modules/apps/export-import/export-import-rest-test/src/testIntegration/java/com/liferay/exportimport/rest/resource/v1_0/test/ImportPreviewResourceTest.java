@@ -46,6 +46,7 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -244,6 +245,7 @@ public class ImportPreviewResourceTest
 
 	@Override
 	@Test
+	@TestInfo("LPD-118551")
 	public void testPostSiteImportPreview() throws Exception {
 		String externalReferenceCode = testGroup.getExternalReferenceCode();
 
@@ -298,6 +300,7 @@ public class ImportPreviewResourceTest
 				objectDefinition);
 		}
 
+		_testPostSiteImportPreviewWithDeletedLayout();
 		_testPostSiteImportPreviewWithLayoutSet();
 		_testPostSiteImportPreviewWithLayoutSetPrototypeGroup();
 	}
@@ -337,11 +340,20 @@ public class ImportPreviewResourceTest
 			long groupId, long[] layoutIds, Group... groups)
 		throws Exception {
 
+		return _exportLayoutAsFile(
+			_getExportLayoutParameterMap(groups), groupId, layoutIds);
+	}
+
+	private File _exportLayoutAsFile(
+			Map<String, String[]> exportLayoutParameterMap, long groupId,
+			long[] layoutIds)
+		throws Exception {
+
 		Map<String, Serializable> parameterMap =
 			ExportImportConfigurationSettingsMapFactoryUtil.
 				buildExportLayoutSettingsMap(
 					TestPropsValues.getUser(), groupId, false, layoutIds,
-					_getExportLayoutParameterMap(groups));
+					exportLayoutParameterMap);
 
 		ExportImportConfiguration exportImportConfiguration =
 			ExportImportConfigurationLocalServiceUtil.
@@ -728,6 +740,40 @@ public class ImportPreviewResourceTest
 		Assert.assertTrue(additionCount > 0);
 	}
 
+	private void _testPostSiteImportPreviewWithDeletedLayout()
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(testGroup);
+
+		_layoutLocalService.deleteLayout(
+			testGroup.getGroupId(), false, layout.getLayoutId(),
+			new ServiceContext());
+
+		Map<String, String[]> parameterMap = _getExportLayoutParameterMap();
+
+		parameterMap.put(
+			PortletDataHandlerKeys.DELETE_LAYOUTS,
+			new String[] {Boolean.TRUE.toString()});
+		parameterMap.put(
+			PortletDataHandlerKeys.DELETIONS,
+			new String[] {Boolean.TRUE.toString()});
+
+		ImportPreview importPreview =
+			importPreviewResource.postSiteImportPreview(
+				testGroup.getExternalReferenceCode(), null, null, null,
+				HashMapBuilder.put(
+					"file",
+					_exportLayoutAsFile(
+						parameterMap, testGroup.getGroupId(), null)
+				).build());
+
+		PortletDataHandler portletDataHandler = _getPortletDataHandler(
+			importPreview, LayoutAdminPortletKeys.LAYOUT_SET_LAYOUTS);
+
+		Assert.assertEquals(
+			Long.valueOf(1), portletDataHandler.getDeletionCount());
+	}
+
 	private void _testPostSiteImportPreviewWithLayoutSet() throws Exception {
 		Layout layout = LayoutTestUtil.addTypeContentLayout(testGroup);
 
@@ -791,6 +837,9 @@ public class ImportPreviewResourceTest
 	private GroupLocalService _groupLocalService;
 
 	private ImportPreviewResource _importPreviewResource;
+
+	@Inject
+	private LayoutLocalService _layoutLocalService;
 
 	@DeleteAfterTestRun
 	private LayoutSetPrototype _layoutSetPrototype;
