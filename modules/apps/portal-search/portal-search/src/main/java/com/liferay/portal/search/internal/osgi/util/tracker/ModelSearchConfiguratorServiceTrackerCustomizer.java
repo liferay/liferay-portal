@@ -6,6 +6,7 @@
 package com.liferay.portal.search.internal.osgi.util.tracker;
 
 import com.liferay.change.tracking.service.CTCollectionLocalService;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -16,7 +17,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.module.framework.ModuleServiceLifecycle;
-import com.liferay.portal.kernel.module.util.Closer;
 import com.liferay.portal.kernel.search.DocumentContributor;
 import com.liferay.portal.kernel.search.IndexWriterHelper;
 import com.liferay.portal.kernel.search.Indexer;
@@ -75,7 +75,6 @@ import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
-import org.osgi.util.tracker.ServiceTracker;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
@@ -166,43 +165,43 @@ public class ModelSearchConfiguratorServiceTrackerCustomizer
 	protected void activate(BundleContext bundleContext) {
 		_bundleContext = bundleContext;
 
-		_documentContributors = _closer.register(
+		_documentContributors = _activationScope.add(
 			ServiceTrackerListFactory.open(
 				_bundleContext, DocumentContributor.class,
 				"(!(indexer.class.name=*))"));
-		_keywordQueryContributorMap = _closer.register(
+		_keywordQueryContributorMap = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				_bundleContext, KeywordQueryContributor.class,
 				"indexer.class.name"));
-		_modelDocumentContributorMap = _closer.register(
+		_modelDocumentContributorMap = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				_bundleContext, ModelDocumentContributor.class,
 				"indexer.class.name"));
-		_queryConfigContributorMap = _closer.register(
+		_queryConfigContributorMap = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				_bundleContext, QueryConfigContributor.class,
 				"indexer.class.name"));
-		_queryConfigContributors = _closer.register(
+		_queryConfigContributors = _activationScope.add(
 			ServiceTrackerListFactory.open(
 				_bundleContext, QueryConfigContributor.class,
 				"(!(indexer.class.name=*))"));
-		_searchContextContributorMap = _closer.register(
+		_searchContextContributorMap = _activationScope.add(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				_bundleContext, SearchContextContributor.class,
 				"indexer.class.name"));
-		_searchContextContributors = _closer.register(
+		_searchContextContributors = _activationScope.add(
 			ServiceTrackerListFactory.open(
 				_bundleContext, SearchContextContributor.class,
 				"(!(indexer.class.name=*))"));
 
-		_serviceTracker = _closer.register(
+		_activationScope.add(
 			ServiceTrackerFactory.open(
 				_bundleContext, ModelSearchConfigurator.class, this));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_closer.close();
+		_activationScope.close();
 	}
 
 	@Reference
@@ -371,8 +370,8 @@ public class ModelSearchConfiguratorServiceTrackerCustomizer
 	private static final Log _log = LogFactoryUtil.getLog(
 		ModelSearchConfiguratorServiceTrackerCustomizer.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private BundleContext _bundleContext;
-	private final Closer _closer = new Closer();
 
 	@Reference
 	private CTCollectionLocalService _ctCollectionLocalService;
@@ -395,9 +394,6 @@ public class ModelSearchConfiguratorServiceTrackerCustomizer
 		_searchContextContributors;
 	private final Map<String, ServiceRegistrationHolder>
 		_serviceRegistrationHolders = new Hashtable<>();
-	private ServiceTracker
-		<ModelSearchConfigurator<T>, ModelSearchConfigurator<T>>
-			_serviceTracker;
 
 	private class ServiceRegistrationHolder {
 

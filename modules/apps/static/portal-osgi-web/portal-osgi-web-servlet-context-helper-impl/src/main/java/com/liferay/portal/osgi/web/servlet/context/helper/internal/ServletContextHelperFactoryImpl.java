@@ -5,9 +5,9 @@
 
 package com.liferay.portal.osgi.web.servlet.context.helper.internal;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.petra.executor.PortalExecutorManager;
 import com.liferay.petra.reflect.ReflectionUtil;
-import com.liferay.portal.kernel.module.util.Closer;
 import com.liferay.portal.osgi.web.servlet.JSPServletFactory;
 import com.liferay.portal.osgi.web.servlet.context.helper.ServletContextHelperFactory;
 import com.liferay.portal.osgi.web.servlet.context.helper.ServletContextHelperRegistration;
@@ -58,12 +58,12 @@ public class ServletContextHelperFactoryImpl
 			ReflectionUtil.throwException(exception);
 		}
 
-		ExecutorService executorService = _closer.register(
+		ExecutorService executorService = _activationScope.add(
 			_portalExecutorManager.getPortalExecutor(
 				ServletContextHelperFactoryImpl.class.getName()),
 			ExecutorService::shutdownNow);
 
-		_closer.register(
+		_activationScope.add(
 			bundleContext.registerService(
 				ServletContextHelperRegistration.class.getName(),
 				new ServletContextHelperRegistrationServiceFactory(
@@ -74,7 +74,7 @@ public class ServletContextHelperFactoryImpl
 
 	@Deactivate
 	protected void deactivate() {
-		_closer.close();
+		_activationScope.close();
 	}
 
 	private static final String _FEATURES_DISALLOW_DOCTYPE_DECL =
@@ -89,7 +89,7 @@ public class ServletContextHelperFactoryImpl
 	private static final String _FEATURES_LOAD_EXTERNAL_DTD =
 		"http://apache.org/xml/features/nonvalidating/load-external-dtd";
 
-	private final Closer _closer = new Closer();
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference
 	private HttpServiceRuntime _httpServiceRuntime;
