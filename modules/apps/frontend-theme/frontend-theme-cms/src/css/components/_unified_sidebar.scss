@@ -1,0 +1,43 @@
+// Pages without the CMS Sidebar fragment keep the menu they had.
+
+body.cms-unified-sidebar:has(.cms-sidebar-container) {
+	--product-menu-width: 0px;
+
+	&.sidenav-transition:not(.c-prefers-reduced-motion) #wrapper {
+		@media (prefers-reduced-motion: no-preference) {
+			transition: padding-left 0.14s ease-out;
+		}
+	}
+
+	// The CMS Sidebar fragment renders the navigation from the menu drop zone,
+	// so the rest of that column is hidden while the sidebar stays visible.
+
+	.lfr-layout-structure-item-sidebar .sidebar-layout {
+		--sidebar-layout-height: 100vh;
+
+		display: block;
+		min-height: calc(100vh - var(--top-bar-height, 0rem));
+
+		// A fixed column would trap the sidebar below its own backdrop.
+
+		.sidebar-container {
+			position: absolute;
+			visibility: hidden;
+			z-index: auto;
+		}
+
+		.cms-sidebar-container {
+			visibility: visible;
+		}
+	}
+
+	@include media-breakpoint-up(lg) {
+		&.cms-sidebar-open {
+			--product-menu-width: 280px;
+
+			#wrapper {
+				padding-left: var(--product-menu-width);
+			}
+		}
+	}
+}
