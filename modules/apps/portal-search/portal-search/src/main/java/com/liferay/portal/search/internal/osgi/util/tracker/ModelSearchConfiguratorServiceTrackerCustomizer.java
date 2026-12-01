@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.module.framework.ModuleServiceLifecycle;
+import com.liferay.portal.kernel.module.util.Closer;
 import com.liferay.portal.kernel.search.DocumentContributor;
 import com.liferay.portal.kernel.search.IndexWriterHelper;
 import com.liferay.portal.kernel.search.Indexer;
@@ -165,45 +166,43 @@ public class ModelSearchConfiguratorServiceTrackerCustomizer
 	protected void activate(BundleContext bundleContext) {
 		_bundleContext = bundleContext;
 
-		_documentContributors = ServiceTrackerListFactory.open(
-			_bundleContext, DocumentContributor.class,
-			"(!(indexer.class.name=*))");
-		_keywordQueryContributorMap =
+		_documentContributors = _closer.register(
+			ServiceTrackerListFactory.open(
+				_bundleContext, DocumentContributor.class,
+				"(!(indexer.class.name=*))"));
+		_keywordQueryContributorMap = _closer.register(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				_bundleContext, KeywordQueryContributor.class,
-				"indexer.class.name");
-		_modelDocumentContributorMap =
+				"indexer.class.name"));
+		_modelDocumentContributorMap = _closer.register(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				_bundleContext, ModelDocumentContributor.class,
-				"indexer.class.name");
-		_queryConfigContributorMap = ServiceTrackerMapFactory.openMultiValueMap(
-			_bundleContext, QueryConfigContributor.class, "indexer.class.name");
-		_queryConfigContributors = ServiceTrackerListFactory.open(
-			_bundleContext, QueryConfigContributor.class,
-			"(!(indexer.class.name=*))");
-		_searchContextContributorMap =
+				"indexer.class.name"));
+		_queryConfigContributorMap = _closer.register(
+			ServiceTrackerMapFactory.openMultiValueMap(
+				_bundleContext, QueryConfigContributor.class,
+				"indexer.class.name"));
+		_queryConfigContributors = _closer.register(
+			ServiceTrackerListFactory.open(
+				_bundleContext, QueryConfigContributor.class,
+				"(!(indexer.class.name=*))"));
+		_searchContextContributorMap = _closer.register(
 			ServiceTrackerMapFactory.openMultiValueMap(
 				_bundleContext, SearchContextContributor.class,
-				"indexer.class.name");
-		_searchContextContributors = ServiceTrackerListFactory.open(
-			_bundleContext, SearchContextContributor.class,
-			"(!(indexer.class.name=*))");
-		_serviceTracker = ServiceTrackerFactory.open(
-			_bundleContext, ModelSearchConfigurator.class, this);
+				"indexer.class.name"));
+		_searchContextContributors = _closer.register(
+			ServiceTrackerListFactory.open(
+				_bundleContext, SearchContextContributor.class,
+				"(!(indexer.class.name=*))"));
+
+		_serviceTracker = _closer.register(
+			ServiceTrackerFactory.open(
+				_bundleContext, ModelSearchConfigurator.class, this));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_bundleContext = null;
-
-		_documentContributors.close();
-		_keywordQueryContributorMap.close();
-		_modelDocumentContributorMap.close();
-		_queryConfigContributorMap.close();
-		_queryConfigContributors.close();
-		_searchContextContributorMap.close();
-		_searchContextContributors.close();
-		_serviceTracker.close();
+		_closer.close();
 	}
 
 	@Reference
@@ -373,6 +372,7 @@ public class ModelSearchConfiguratorServiceTrackerCustomizer
 		ModelSearchConfiguratorServiceTrackerCustomizer.class);
 
 	private BundleContext _bundleContext;
+	private final Closer _closer = new Closer();
 
 	@Reference
 	private CTCollectionLocalService _ctCollectionLocalService;
