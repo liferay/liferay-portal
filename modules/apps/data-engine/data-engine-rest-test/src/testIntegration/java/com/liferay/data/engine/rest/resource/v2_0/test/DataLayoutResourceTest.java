@@ -28,9 +28,14 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.permission.ResourceActions;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.DataGuard;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -405,6 +410,8 @@ public class DataLayoutResourceTest extends BaseDataLayoutResourceTestCase {
 			contentJSONObject.getString("editingLanguageId"));
 
 		Assert.assertEquals(200, httpResponse.getStatusCode());
+
+		_testPostDataLayoutContextWithoutPermissions();
 	}
 
 	@Override
@@ -600,6 +607,50 @@ public class DataLayoutResourceTest extends BaseDataLayoutResourceTestCase {
 		return dataDefinition;
 	}
 
+	private DataLayout _addDataLayout() throws Exception {
+		DataDefinitionResource dataDefinitionResource =
+			DataDefinitionResource.builder(
+			).authentication(
+				"test@liferay.com", PropsValues.DEFAULT_ADMIN_PASSWORD
+			).locale(
+				LocaleUtil.getDefault()
+			).build();
+
+		DataDefinition dataDefinition = DataDefinition.toDTO(
+			DataDefinitionTestUtil.read("data-definition-basic.json"));
+
+		dataDefinition.setSiteId(testCompany.getGroupId());
+
+		dataDefinition =
+			dataDefinitionResource.postSiteDataDefinitionByContentType(
+				testCompany.getGroupId(), "journal", dataDefinition);
+
+		return dataDefinition.getDefaultDataLayout();
+	}
+
+	private DataLayoutRenderingContext _getDataLayoutRenderingContext(
+			Group group)
+		throws Exception {
+
+		return new DataLayoutRenderingContext() {
+			{
+				containerId = RandomTestUtil.randomString();
+				dataRecordValues = HashMapBuilder.<String, Object>put(
+					DataRecordValueKeyUtil.createDataRecordValueKey(
+						"Text", RandomTestUtil.randomString(), StringPool.BLANK,
+						0),
+					HashMapBuilder.<String, Object>put(
+						"en_US", RandomTestUtil.randomString()
+					).build()
+				).build();
+				namespace = RandomTestUtil.randomString();
+				readOnly = true;
+				scopeGroupId = group.getGroupId();
+				siteGroupId = group.getGroupId();
+			}
+		};
+	}
+
 	private DataLayoutResource _getDataLayoutResource() throws Exception {
 		User user = UserTestUtil.addUser(
 			testCompany, RandomTestUtil.randomString());
@@ -734,10 +785,64 @@ public class DataLayoutResourceTest extends BaseDataLayoutResourceTestCase {
 				dataDefinition.getId(), "layout", Pagination.of(1, 2), null));
 	}
 
+	private void _testPostDataLayoutContextWithoutPermissions()
+		throws Exception {
+
+		User user = UserTestUtil.addUser(
+			testCompany, RandomTestUtil.randomString());
+
+		_userLocalService.updateEmailAddressVerified(user.getUserId(), true);
+
+		DataLayoutResource dataLayoutResource = DataLayoutResource.builder(
+		).authentication(
+			user.getEmailAddress(), user.getPasswordUnencrypted()
+		).endpoint(
+			testCompany.getVirtualHostname(),
+			PortalUtil.getPortalServerPort(false), "http"
+		).locale(
+			LocaleUtil.getDefault()
+		).build();
+
+		DataLayout dataLayout = _addDataLayout();
+
+		Group group = GroupTestUtil.addGroupWithType(
+			GroupConstants.TYPE_SITE_PRIVATE);
+
+		DataLayoutRenderingContext dataLayoutRenderingContext =
+			_getDataLayoutRenderingContext(group);
+
+		HttpInvoker.HttpResponse httpResponse =
+			dataLayoutResource.postDataLayoutContextHttpResponse(
+				dataLayout.getId(), dataLayoutRenderingContext);
+
+		Assert.assertEquals(404, httpResponse.getStatusCode());
+
+		_userLocalService.addGroupUser(group.getGroupId(), user.getUserId());
+
+		UserTestUtil.addUserGroupRole(
+			user.getUserId(), group.getGroupId(),
+			RoleConstants.SITE_ADMINISTRATOR);
+
+		httpResponse = dataLayoutResource.postDataLayoutContextHttpResponse(
+			dataLayout.getId(), dataLayoutRenderingContext);
+
+		Assert.assertEquals(200, httpResponse.getStatusCode());
+
+		dataLayoutRenderingContext.setScopeGroupId(0L);
+
+		httpResponse = dataLayoutResource.postDataLayoutContextHttpResponse(
+			dataLayout.getId(), dataLayoutRenderingContext);
+
+		Assert.assertEquals(404, httpResponse.getStatusCode());
+	}
+
 	@Inject
 	private static ResourceActions _resourceActions;
 
 	private DataDefinition _dataDefinition;
 	private DataDefinition _irrelevantDataDefinition;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }
