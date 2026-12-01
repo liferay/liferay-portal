@@ -76,14 +76,14 @@ public class AIHubCellMCPOAuth2ApplicationUtilTest {
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
 			LogEntry logEntry = logEntries.get(0);
 
 			Assert.assertEquals(
 				"Unable to add or update OAuth 2 application with client ID " +
 					"\"ai-hub-mcp\" for company 1",
 				logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 	}
 
