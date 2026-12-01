@@ -202,6 +202,7 @@ public class DBCopyTablesProcessTest {
 			"custom index testtable.ix_test5: was not migrated because " +
 				"nonunique index ix_test5 already exists on the same columns",
 			"custom index testtable.testtable: was renamed to ix_e1d669e2");
+
 		List<String> expectedIndexDefinitions = ListUtil.fromArray(
 			"CREATE INDEX ix_906fecd9 ON testtable USING btree (textcolumn, " +
 				"charcolumn)",
