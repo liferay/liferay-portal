@@ -8,6 +8,7 @@ package com.liferay.portal.security.permission;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.module.util.Closer;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
@@ -26,10 +27,12 @@ public class PermissionCheckerFactoryImpl implements PermissionCheckerFactory {
 	public void afterPropertiesSet() {
 		BundleContext bundleContext = SystemBundleUtil.getBundleContext();
 
-		_permissionCheckerWrapperFactories = ServiceTrackerListFactory.open(
-			bundleContext, PermissionCheckerWrapperFactory.class);
-		_roleContributors = ServiceTrackerListFactory.open(
-			bundleContext, RoleContributor.class);
+		_permissionCheckerWrapperFactories = _closer.register(
+			ServiceTrackerListFactory.open(
+				bundleContext, PermissionCheckerWrapperFactory.class));
+		_roleContributors = _closer.register(
+			ServiceTrackerListFactory.open(
+				bundleContext, RoleContributor.class));
 	}
 
 	@Override
@@ -51,10 +54,10 @@ public class PermissionCheckerFactoryImpl implements PermissionCheckerFactory {
 	}
 
 	public void destroy() {
-		_permissionCheckerWrapperFactories.close();
-		_roleContributors.close();
+		_closer.close();
 	}
 
+	private final Closer _closer = new Closer();
 	private ServiceTrackerList<PermissionCheckerWrapperFactory>
 		_permissionCheckerWrapperFactories;
 	private ServiceTrackerList<RoleContributor> _roleContributors;
