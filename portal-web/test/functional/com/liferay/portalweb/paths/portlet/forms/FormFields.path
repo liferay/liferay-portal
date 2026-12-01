@@ -17,7 +17,7 @@
 </tr>
 <tr>
 	<td>ANY_DISABLED_SELECT_OPTION</td>
-	<td>//*[contains(@class, 'dropdown-menu-select')]//li//button[@disabled][text()='${key_text}']</td>
+	<td>//*[contains(@class, 'dropdown-menu-select')]//li//button[@aria-disabled='true'][text()='${key_text}']</td>
 	<td></td>
 </tr>
 <tr>
