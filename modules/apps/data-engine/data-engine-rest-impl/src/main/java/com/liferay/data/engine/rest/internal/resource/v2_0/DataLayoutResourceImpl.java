@@ -55,6 +55,7 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.servlet.DummyHttpServletResponse;
@@ -228,6 +229,24 @@ public class DataLayoutResourceImpl extends BaseDataLayoutResourceImpl {
 			_ddmStructureLayoutLocalService.getDDMStructureLayout(dataLayoutId);
 
 		DDMStructure ddmStructure = ddmStructureLayout.getDDMStructure();
+
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		if (!DataDefinitionPermissionUtil.contains(
+				permissionChecker, ddmStructure, ActionKeys.VIEW) &&
+			(!permissionChecker.isGroupMember(
+				GetterUtil.getLong(
+					dataLayoutRenderingContext.getScopeGroupId())) ||
+			 !ArrayUtil.contains(
+				 _portal.getCurrentAndAncestorSiteGroupIds(
+					 GetterUtil.getLong(
+						 dataLayoutRenderingContext.getScopeGroupId())),
+				 ddmStructure.getGroupId()))) {
+
+			DataDefinitionPermissionUtil.check(
+				permissionChecker, ddmStructure, ActionKeys.VIEW);
+		}
 
 		DDMForm ddmForm = ddmStructure.getDDMForm();
 
