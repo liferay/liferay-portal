@@ -12,12 +12,14 @@ $cadmin-focus-ring-animation: $cadmin-focus-ring-animation-name
 
 $cadmin-focus-ring-reduced-motion-animation-name: clay-cadmin-focus-ring-reduced-motion !default;
 
-$cadmin-focus-ring-animation-from-box-shadow:
-	0 0 0 4px $cadmin-white,
-	0 0 0 12px $cadmin-primary-l2 !default;
-$cadmin-focus-ring-animation-to-box-shadow:
-	0 0 0 2px $cadmin-white,
-	0 0 0 4px $cadmin-primary-l0 !default;
+$cadmin-focus-ring-animation-from-box-shadow: var(
+	--cadmin-focus-ring-animation-from-box-shadow,
+	unquote('0 0 0 4px #{$cadmin-white}, 0 0 0 12px #{$cadmin-primary-l2}')
+) !default;
+$cadmin-focus-ring-animation-to-box-shadow: var(
+	--cadmin-focus-ring-animation-to-box-shadow,
+	unquote('0 0 0 2px #{$cadmin-white}, 0 0 0 4px #{$cadmin-primary-l0}')
+) !default;
 
 @at-root {
 	@keyframes #{$cadmin-focus-ring-animation-name} {

@@ -238,7 +238,7 @@ $clay-color-pointer: map-deep-merge(
 			box-shadow:
 				var(
 					--clay-color-pointer-focus-box-shadow,
-					0 0 0 2px $primary-l0
+					unquote('0 0 0 2px light-dark(#{$primary-l0}, #{$primary})')
 				),
 			outline: 0,
 		),
@@ -508,8 +508,7 @@ $clay-color-slider: map-deep-merge(
 
 			focus: (
 				clay-range-thumb: (
-					box-shadow:
-						unquote('0 0 0 2px #{$white},0 0 0 4px #{$primary-l1}'),
+					box-shadow: $component-focus-box-shadow,
 				),
 			),
 		),

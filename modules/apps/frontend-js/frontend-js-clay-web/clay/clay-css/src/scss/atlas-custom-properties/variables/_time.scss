@@ -14,7 +14,10 @@ $clay-time-btn: map-deep-merge(
 		width: var(--clay-time-btn-width, 24px),
 		focus: (
 			box-shadow:
-				var(--clay-time-btn-focus-box-shadow, 0 0 0 1px $primary-l0),
+				var(
+					--clay-time-btn-focus-box-shadow,
+					unquote('0 0 0 1px light-dark(#{$primary-l0}, #{$primary})')
+				),
 		),
 	),
 	$clay-time-btn

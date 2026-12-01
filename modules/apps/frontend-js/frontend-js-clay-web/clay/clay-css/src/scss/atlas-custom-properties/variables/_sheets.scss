@@ -179,7 +179,10 @@ $sheet-subtitle-link: map-deep-merge(
 		),
 
 		focus: (
-			box-shadow: unquote('0 0 0 4px #{$white}, 0 0 0 6px #{$primary-l0}'),
+			box-shadow:
+				unquote(
+					'0 0 0 4px light-dark(#{$white}, #{$black}), 0 0 0 6px light-dark(#{$primary-l0}, #{$primary})'
+				),
 			outline: 0,
 		),
 	),

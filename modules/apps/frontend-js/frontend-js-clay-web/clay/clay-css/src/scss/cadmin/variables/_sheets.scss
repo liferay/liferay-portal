@@ -139,8 +139,10 @@ $cadmin-sheet-subtitle-link: map-deep-merge(
 		),
 
 		focus: (
-			box-shadow: #{0 0 0 4px $cadmin-white,
-			0 0 0 6px $cadmin-primary-l0},
+			box-shadow:
+				unquote(
+					'0 0 0 4px light-dark(#{$cadmin-white}, #{$cadmin-black}), 0 0 0 6px light-dark(#{$cadmin-primary-l0}, #{$cadmin-primary})'
+				),
 			outline: 0,
 		),
 	),

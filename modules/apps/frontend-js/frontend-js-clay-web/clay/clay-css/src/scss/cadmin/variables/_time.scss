@@ -14,7 +14,10 @@ $cadmin-clay-time-btn: map-deep-merge(
 		width: 24px,
 
 		focus: (
-			box-shadow: 0 0 0 1px $cadmin-primary-l0,
+			box-shadow:
+				unquote(
+					'0 0 0 1px light-dark(#{$cadmin-primary-l0}, #{$cadmin-primary})'
+				),
 		),
 	),
 	$cadmin-clay-time-btn
