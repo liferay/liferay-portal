@@ -4301,6 +4301,7 @@ test.describe('Manage object relationship entries', () => {
 
 				await postObjectRelationship({
 					apiHelpers,
+					label: 'Relationship' + getRandomInt(),
 					objectDefinition1,
 					objectDefinition2,
 					type: 'manyToMany',
