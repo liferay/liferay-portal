@@ -7,7 +7,6 @@ import {expect, mergeTests} from '@playwright/test';
 
 import {loginTest} from '../../../fixtures/loginTest';
 import {searchAdminPageTest} from '../../../fixtures/searchAdminPageTest';
-import {clickAndExpectToBeHidden} from '../../../utils/clickAndExpectToBeHidden';
 import {reindexAllSearchIndexes} from '../../portal-db-infrastructure/utils/reindexAllSearchIndexes';
 import {viewUpgradedDocument} from '../../portal-db-infrastructure/utils/viewUpgradedDocument';
 
@@ -43,12 +42,16 @@ test(
 			extractedMetadata.getByText('Creator', {exact: true}).locator('..')
 		).toContainText('Liferay');
 
-		await clickAndExpectToBeHidden({
-			target: page
+		await page
+			.getByRole('tabpanel')
+			.getByRole('button', {name: 'Close'})
+			.click();
+
+		await expect(
+			page
 				.locator('.sidebar-section')
-				.getByRole('link', {name: 'Download'}),
-			trigger: page.locator('a[href*=infoPanel]'),
-		});
+				.getByRole('link', {name: 'Download'})
+		).toBeHidden();
 
 		await expect(
 			page.getByRole('article').getByText('Document Comment')
