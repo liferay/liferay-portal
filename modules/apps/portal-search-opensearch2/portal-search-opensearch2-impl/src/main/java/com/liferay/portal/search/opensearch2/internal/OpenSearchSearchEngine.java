@@ -302,7 +302,6 @@ public class OpenSearchSearchEngine
 				sb.append("Unable to update cluster auto create index ");
 				sb.append("setting due to lack of permissions. This can lead ");
 				sb.append("to incorrectly created index mappings: ");
-
 				sb.append(ioException.getMessage());
 
 				_log.error(sb.toString());
