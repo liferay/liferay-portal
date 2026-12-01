@@ -3837,6 +3837,7 @@ ${poshi.runner.testsuite.testcase.name}</echo>
 											<exec dir="${playwright.dir}" executable="${playwright.dir}/../gradlew" failonerror="true">
 												<arg value="--no-daemon" />
 												<arg value="installPlaywright" />
+												<env key="YARN_YARN_OFFLINE_MIRROR_PRUNING" value="false" />
 											</exec>
 										</then>
 										<else>
