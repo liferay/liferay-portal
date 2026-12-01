@@ -47,15 +47,20 @@ public class ExportImportServiceImpl extends ExportImportServiceBaseImpl {
 			ExportImportConfiguration exportImportConfiguration)
 		throws PortalException {
 
+		ExportImportConfiguration persistedExportImportConfiguration =
+			_exportImportConfigurationLocalService.getExportImportConfiguration(
+				exportImportConfiguration.getExportImportConfigurationId());
+
 		long sourceGroupId = MapUtil.getLong(
-			exportImportConfiguration.getSettingsMap(), "sourceGroupId");
+			persistedExportImportConfiguration.getSettingsMap(),
+			"sourceGroupId");
 
 		GroupPermissionUtil.check(
 			getPermissionChecker(), sourceGroupId,
 			ActionKeys.EXPORT_IMPORT_LAYOUTS);
 
 		return exportImportLocalService.exportLayoutsAsFileInBackground(
-			getUserId(), exportImportConfiguration);
+			getUserId(), persistedExportImportConfiguration);
 	}
 
 	@CTAware
@@ -102,15 +107,20 @@ public class ExportImportServiceImpl extends ExportImportServiceBaseImpl {
 			ExportImportConfiguration exportImportConfiguration)
 		throws PortalException {
 
+		ExportImportConfiguration persistedExportImportConfiguration =
+			_exportImportConfigurationLocalService.getExportImportConfiguration(
+				exportImportConfiguration.getExportImportConfigurationId());
+
 		long sourceGroupId = MapUtil.getLong(
-			exportImportConfiguration.getSettingsMap(), "sourceGroupId");
+			persistedExportImportConfiguration.getSettingsMap(),
+			"sourceGroupId");
 
 		GroupPermissionUtil.check(
 			getPermissionChecker(), sourceGroupId,
 			ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
 
 		return exportImportLocalService.exportPortletInfoAsFileInBackground(
-			getUserId(), exportImportConfiguration);
+			getUserId(), persistedExportImportConfiguration);
 	}
 
 	@CTAware
@@ -153,15 +163,20 @@ public class ExportImportServiceImpl extends ExportImportServiceBaseImpl {
 			ExportImportConfiguration exportImportConfiguration, File file)
 		throws PortalException {
 
+		ExportImportConfiguration persistedExportImportConfiguration =
+			_exportImportConfigurationLocalService.getExportImportConfiguration(
+				exportImportConfiguration.getExportImportConfigurationId());
+
 		long targetGroupId = MapUtil.getLong(
-			exportImportConfiguration.getSettingsMap(), "targetGroupId");
+			persistedExportImportConfiguration.getSettingsMap(),
+			"targetGroupId");
 
 		GroupPermissionUtil.check(
 			getPermissionChecker(), targetGroupId,
 			ActionKeys.EXPORT_IMPORT_LAYOUTS);
 
 		return exportImportLocalService.importLayoutsInBackground(
-			getUserId(), exportImportConfiguration, file);
+			getUserId(), persistedExportImportConfiguration, file);
 	}
 
 	@CTAware
@@ -171,15 +186,20 @@ public class ExportImportServiceImpl extends ExportImportServiceBaseImpl {
 			InputStream inputStream)
 		throws PortalException {
 
+		ExportImportConfiguration persistedExportImportConfiguration =
+			_exportImportConfigurationLocalService.getExportImportConfiguration(
+				exportImportConfiguration.getExportImportConfigurationId());
+
 		long targetGroupId = MapUtil.getLong(
-			exportImportConfiguration.getSettingsMap(), "targetGroupId");
+			persistedExportImportConfiguration.getSettingsMap(),
+			"targetGroupId");
 
 		GroupPermissionUtil.check(
 			getPermissionChecker(), targetGroupId,
 			ActionKeys.EXPORT_IMPORT_LAYOUTS);
 
 		return exportImportLocalService.importLayoutsInBackground(
-			getUserId(), exportImportConfiguration, inputStream);
+			getUserId(), persistedExportImportConfiguration, inputStream);
 	}
 
 	@CTAware
@@ -223,15 +243,20 @@ public class ExportImportServiceImpl extends ExportImportServiceBaseImpl {
 			ExportImportConfiguration exportImportConfiguration, File file)
 		throws PortalException {
 
+		ExportImportConfiguration persistedExportImportConfiguration =
+			_exportImportConfigurationLocalService.getExportImportConfiguration(
+				exportImportConfiguration.getExportImportConfigurationId());
+
 		long targetGroupId = MapUtil.getLong(
-			exportImportConfiguration.getSettingsMap(), "targetGroupId");
+			persistedExportImportConfiguration.getSettingsMap(),
+			"targetGroupId");
 
 		GroupPermissionUtil.check(
 			getPermissionChecker(), targetGroupId,
 			ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
 
 		return exportImportLocalService.importPortletInfoInBackground(
-			getUserId(), exportImportConfiguration, file);
+			getUserId(), persistedExportImportConfiguration, file);
 	}
 
 	@CTAware
@@ -241,15 +266,20 @@ public class ExportImportServiceImpl extends ExportImportServiceBaseImpl {
 			InputStream inputStream)
 		throws PortalException {
 
+		ExportImportConfiguration persistedExportImportConfiguration =
+			_exportImportConfigurationLocalService.getExportImportConfiguration(
+				exportImportConfiguration.getExportImportConfigurationId());
+
 		long targetGroupId = MapUtil.getLong(
-			exportImportConfiguration.getSettingsMap(), "targetGroupId");
+			persistedExportImportConfiguration.getSettingsMap(),
+			"targetGroupId");
 
 		GroupPermissionUtil.check(
 			getPermissionChecker(), targetGroupId,
 			ActionKeys.EXPORT_IMPORT_PORTLET_INFO);
 
 		return exportImportLocalService.importPortletInfoInBackground(
-			getUserId(), exportImportConfiguration, inputStream);
+			getUserId(), persistedExportImportConfiguration, inputStream);
 	}
 
 	@CTAware
