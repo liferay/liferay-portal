@@ -132,7 +132,7 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 			String externalReferenceCode =
 				systemEvent.getClassExternalReferenceCode();
 
-			if (externalReferenceCode == null) {
+			if (Validator.isNull(externalReferenceCode)) {
 				continue;
 			}
 
