@@ -5,4 +5,3 @@ Liferay-Require-SchemaVersion: 2.2.2
 Liferay-Service: true
 Web-ContextPath: /data-engine-service
 -dsannotations-options: inherit
--metatype: *
