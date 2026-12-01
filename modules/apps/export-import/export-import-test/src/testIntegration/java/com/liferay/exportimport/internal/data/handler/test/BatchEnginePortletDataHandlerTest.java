@@ -5113,6 +5113,46 @@ public class BatchEnginePortletDataHandlerTest {
 	}
 
 	@Test
+	@TestInfo("LPD-118551")
+	public void testExportSiteObjectEntriesWithDeletionWithoutExternalReferenceCode()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		ObjectDefinition objectDefinition = _addObjectDefinition(
+			ObjectDefinitionConstants.SCOPE_SITE);
+
+		ObjectEntry[] objectEntries = _addObjectEntries(
+			DLTestUtil.randomTextFileBytes(), 1, group.getGroupId(),
+			objectDefinition);
+
+		_deleteObjectEntries(objectEntries);
+
+		_systemEventLocalService.addSystemEvent(
+			0, group.getGroupId(), null, objectDefinition.getClassName(),
+			RandomTestUtil.randomLong(), RandomTestUtil.randomString(), null,
+			SystemEventConstants.TYPE_DELETE, StringPool.BLANK);
+
+		JSONAssert.assertEquals(
+			JSONUtil.putAll(
+				objectEntries[0].getExternalReferenceCode()
+			).toString(),
+			_getExternalReferenceCodesJSONArray(
+				objectDefinition.getExternalReferenceCode() +
+					_FILE_NAME_SUFFIX_DELETIONS,
+				new ExportImportExecutor(
+				).withDeletions(
+				).withGroupId(
+					group.getGroupId()
+				).withObjectEntries(
+					objectDefinition
+				).executeExport(),
+				group.getGroupId()
+			).toString(),
+			JSONCompareMode.STRICT);
+	}
+
+	@Test
 	public void testGetDescriptionAndTagWithObjectDefinitionHierarchy()
 		throws Exception {
 
