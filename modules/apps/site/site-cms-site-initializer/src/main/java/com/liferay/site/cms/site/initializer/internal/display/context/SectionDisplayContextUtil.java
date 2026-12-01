@@ -57,7 +57,6 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -1250,8 +1249,7 @@ public class SectionDisplayContextUtil {
 					themeDisplay.getPathFriendlyURLPublic(),
 					GroupConstants.CMS_FRIENDLY_URL,
 					"/permissions?className={entryClassName}&classPK=",
-					"{embedded.id}&backURL=",
-					URLCodec.encodeURL(themeDisplay.getURLCurrent()))
+					"{embedded.id}&redirect=", themeDisplay.getURLCurrent())
 			).setIcon(
 				"password-policies"
 			).setLabel(
@@ -1260,8 +1258,6 @@ public class SectionDisplayContextUtil {
 				"get"
 			).setPermissionKey(
 				"permissions"
-			).setTarget(
-				"link"
 			).build(
 				"manage-permissions"
 			),

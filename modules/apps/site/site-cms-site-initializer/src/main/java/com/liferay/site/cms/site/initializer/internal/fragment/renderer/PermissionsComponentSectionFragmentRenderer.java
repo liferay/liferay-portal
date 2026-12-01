@@ -12,7 +12,6 @@ import com.liferay.object.entry.folder.util.ObjectEntryFolderUtil;
 import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
-import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -22,7 +21,6 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -107,7 +105,9 @@ public class PermissionsComponentSectionFragmentRenderer
 			ActionKeys.PERMISSIONS);
 
 		return HashMapBuilder.<String, Object>put(
-			"backURL", _getBackURL(httpServletRequest, themeDisplay)
+			"backURL",
+			PortalUtil.escapeRedirect(
+				ParamUtil.getString(httpServletRequest, "redirect"))
 		).put(
 			"className", className
 		).put(
@@ -115,20 +115,6 @@ public class PermissionsComponentSectionFragmentRenderer
 		).put(
 			"defaultsSections", _getDefaultsSections(className, classPK)
 		).build();
-	}
-
-	private String _getBackURL(
-		HttpServletRequest httpServletRequest, ThemeDisplay themeDisplay) {
-
-		String backURL = PortalUtil.escapeRedirect(
-			ParamUtil.getString(httpServletRequest, "backURL"));
-
-		if (Validator.isNotNull(backURL)) {
-			return backURL;
-		}
-
-		return themeDisplay.getPathFriendlyURLPublic() +
-			GroupConstants.CMS_FRIENDLY_URL;
 	}
 
 	private List<String> _getDefaultsSections(String className, long classPK) {
