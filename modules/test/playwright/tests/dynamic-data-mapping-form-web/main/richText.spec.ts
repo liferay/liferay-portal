@@ -23,6 +23,7 @@ const baseTest = mergeTests(
 const xssBypassTest = mergeTests(
 	baseTest,
 	featureFlagsTest({
+		'LPD-11235': {enabled: true},
 		'LPD-31212': {enabled: true},
 	})
 );
@@ -30,6 +31,7 @@ const xssBypassTest = mergeTests(
 const xssDisabledTest = mergeTests(
 	baseTest,
 	featureFlagsTest({
+		'LPD-11235': {enabled: true},
 		'LPD-31212': {enabled: false},
 	})
 );
