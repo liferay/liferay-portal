@@ -248,9 +248,6 @@ class CriteriaGroup extends React.Component<ICriteriaGroupProps> {
 				? index + 1
 				: this.props.stepNumber;
 
-		// The conjunction drawn between the items is hidden from screen
-		// readers, so each item after the first announces it in its name.
-
 		const precedingConjunction =
 			!sequential && index > 0
 				? getConjunctionLabel(criteria.conjunctionName)
@@ -261,10 +258,6 @@ class CriteriaGroup extends React.Component<ICriteriaGroupProps> {
 		});
 
 		const NestedCriteriaGroupWithDrag = this.NestedCriteriaGroupWithDrag;
-
-		// A list holds only its items, so the conjunction before an item is
-		// drawn inside that item. Screen readers that number the items by
-		// their position among the children of the list depend on it.
 
 		return (
 			<div className={classes} role={sequential ? undefined : 'listitem'}>
