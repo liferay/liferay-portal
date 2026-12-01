@@ -646,7 +646,7 @@ definition {
 		Workflow.assignToMeTaskByActions(
 			workflowAssetTitle = "Blogs Entry Title 2 18432",
 			workflowAssetType = "Blogs Entry",
-			workflowTask = "review");
+			workflowTask = "Review");
 
 		WorkflowMetrics.goToWorkflowAllItems(workflowProcessName = "Single Approver");
 

@@ -602,7 +602,7 @@ definition {
 		Workflow.assignToMeTaskByActions(
 			workflowAssetTitle = "Blogs Entry",
 			workflowAssetType = "Blogs Entry",
-			workflowTask = "review");
+			workflowTask = "Review");
 
 		WorkflowMetrics.goToWorkflowProcessMetrics(workflowProcessName = "12 transitions");
 
