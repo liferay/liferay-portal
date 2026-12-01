@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.exportimport.kernel.staging.MergeLayoutPrototypesThreadLocal;
 import com.liferay.layout.set.prototype.helper.LayoutSetPrototypeHelper;
 import com.liferay.layout.test.util.LayoutTestUtil;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
@@ -21,6 +22,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.sites.kernel.util.Sites;
@@ -67,6 +69,41 @@ public class LayoutSetPrototypeHelperTest {
 
 		_siteLayout = LayoutLocalServiceUtil.getFriendlyURLLayout(
 			_group.getGroupId(), false, _prototypeLayout.getFriendlyURL());
+	}
+
+	@Test
+	public void testDuplicatedFriendlyURLsAfterFriendlyURLChange()
+		throws Exception {
+
+		String name = RandomTestUtil.randomString();
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId(), name, false);
+
+		LayoutTestUtil.addTypePortletLayout(
+			_layoutSetPrototypeGroup.getGroupId(), name, true);
+
+		List<Long> duplicatedFriendlyURLPlids =
+			_layoutSetPrototypeHelper.getDuplicatedFriendlyURLPlids(
+				_group.getPublicLayoutSet());
+
+		Assert.assertEquals(
+			duplicatedFriendlyURLPlids.toString(), 1,
+			duplicatedFriendlyURLPlids.size());
+		Assert.assertTrue(
+			duplicatedFriendlyURLPlids.contains(layout.getPlid()));
+
+		LayoutLocalServiceUtil.updateFriendlyURL(
+			TestPropsValues.getUserId(), layout.getPlid(),
+			StringPool.SLASH +
+				StringUtil.toLowerCase(RandomTestUtil.randomString()),
+			layout.getDefaultLanguageId());
+
+		duplicatedFriendlyURLPlids =
+			_layoutSetPrototypeHelper.getDuplicatedFriendlyURLPlids(
+				_group.getPublicLayoutSet());
+
+		Assert.assertTrue(duplicatedFriendlyURLPlids.isEmpty());
 	}
 
 	@Test
@@ -134,6 +171,105 @@ public class LayoutSetPrototypeHelperTest {
 		Assert.assertEquals(
 			duplicatedFriendlyURLPlids.toString(), 3,
 			duplicatedFriendlyURLPlids.size());
+	}
+
+	@Test
+	public void testDuplicatedFriendlyURLsInLayoutSetPrototypeWithMultipleSites()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		MergeLayoutPrototypesThreadLocal.clearMergeComplete();
+
+		_sites.updateLayoutSetPrototypesLinks(
+			group, _layoutSetPrototype.getLayoutSetPrototypeId(), 0, true,
+			false);
+
+		String name = RandomTestUtil.randomString();
+
+		Layout siteLayout1 = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId(), name, false);
+		Layout siteLayout2 = LayoutTestUtil.addTypePortletLayout(
+			group.getGroupId(), name, false);
+
+		Layout layoutSetPrototypeLayout = LayoutTestUtil.addTypePortletLayout(
+			_layoutSetPrototypeGroup.getGroupId(), name, true);
+
+		List<Layout> duplicatedFriendlyURLLayouts =
+			_layoutSetPrototypeHelper.getDuplicatedFriendlyURLLayouts(
+				layoutSetPrototypeLayout);
+
+		Assert.assertEquals(
+			duplicatedFriendlyURLLayouts.toString(), 2,
+			duplicatedFriendlyURLLayouts.size());
+		Assert.assertTrue(duplicatedFriendlyURLLayouts.contains(siteLayout1));
+		Assert.assertTrue(duplicatedFriendlyURLLayouts.contains(siteLayout2));
+	}
+
+	@Test
+	public void testDuplicatedFriendlyURLsWithChildLayouts() throws Exception {
+		Layout siteParentLayout = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId(), RandomTestUtil.randomString(), false);
+
+		String name = RandomTestUtil.randomString();
+
+		Layout siteLayout = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId(), name, siteParentLayout.getPlid());
+
+		Layout layoutSetPrototypeParentLayout =
+			LayoutTestUtil.addTypePortletLayout(
+				_layoutSetPrototypeGroup.getGroupId(),
+				RandomTestUtil.randomString(), true);
+
+		Layout layoutSetPrototypeLayout = LayoutTestUtil.addTypePortletLayout(
+			_layoutSetPrototypeGroup.getGroupId(), name, true);
+
+		LayoutLocalServiceUtil.updateParentLayoutId(
+			layoutSetPrototypeLayout.getPlid(),
+			layoutSetPrototypeParentLayout.getPlid());
+
+		List<Long> duplicatedFriendlyURLPlids =
+			_layoutSetPrototypeHelper.getDuplicatedFriendlyURLPlids(
+				_group.getPublicLayoutSet());
+
+		Assert.assertEquals(
+			duplicatedFriendlyURLPlids.toString(), 1,
+			duplicatedFriendlyURLPlids.size());
+		Assert.assertTrue(
+			duplicatedFriendlyURLPlids.contains(siteLayout.getPlid()));
+
+		duplicatedFriendlyURLPlids =
+			_layoutSetPrototypeHelper.getDuplicatedFriendlyURLPlids(
+				_layoutSetPrototype);
+
+		Assert.assertEquals(
+			duplicatedFriendlyURLPlids.toString(), 1,
+			duplicatedFriendlyURLPlids.size());
+		Assert.assertTrue(
+			duplicatedFriendlyURLPlids.contains(
+				layoutSetPrototypeLayout.getPlid()));
+	}
+
+	@Test
+	public void testDuplicatedFriendlyURLsWithUnpublishedLayout()
+		throws Exception {
+
+		String name = RandomTestUtil.randomString();
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group, name);
+
+		LayoutTestUtil.addTypePortletLayout(
+			_layoutSetPrototypeGroup.getGroupId(), name, true);
+
+		List<Long> duplicatedFriendlyURLPlids =
+			_layoutSetPrototypeHelper.getDuplicatedFriendlyURLPlids(
+				_group.getPublicLayoutSet());
+
+		Assert.assertEquals(
+			duplicatedFriendlyURLPlids.toString(), 1,
+			duplicatedFriendlyURLPlids.size());
+		Assert.assertTrue(
+			duplicatedFriendlyURLPlids.contains(layout.getPlid()));
 	}
 
 	@Test
