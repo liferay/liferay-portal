@@ -648,17 +648,17 @@ public class FragmentEntryServiceTest {
 			fragmentEntry);
 	}
 
-	private void _assertCopiedFragment(
+	private void _assertCopiedFragmentEntry(
 		FragmentEntry fragmentEntry, FragmentEntry copyFragmentEntry) {
 
+		Assert.assertEquals(fragmentEntry.getCss(), copyFragmentEntry.getCss());
 		Assert.assertEquals(
 			fragmentEntry.getGroupId(), copyFragmentEntry.getGroupId());
 		Assert.assertEquals(
-			fragmentEntry.getName() + " (Copy)", copyFragmentEntry.getName());
-		Assert.assertEquals(fragmentEntry.getCss(), copyFragmentEntry.getCss());
-		Assert.assertEquals(
 			fragmentEntry.getHtml(), copyFragmentEntry.getHtml());
 		Assert.assertEquals(fragmentEntry.getJs(), copyFragmentEntry.getJs());
+		Assert.assertEquals(
+			fragmentEntry.getName() + " (Copy)", copyFragmentEntry.getName());
 		Assert.assertEquals(
 			fragmentEntry.getStatus(), copyFragmentEntry.getStatus());
 		Assert.assertEquals(
@@ -895,7 +895,7 @@ public class FragmentEntryServiceTest {
 				_group.getGroupId(), fragmentEntry.getFragmentEntryId(),
 				fragmentEntry.getFragmentCollectionId(), serviceContext);
 
-		_assertCopiedFragment(fragmentEntry, copyFragmentEntry);
+		_assertCopiedFragmentEntry(fragmentEntry, copyFragmentEntry);
 	}
 
 	private void _testCopyFragmentEntryToDifferentCollection(
@@ -921,7 +921,7 @@ public class FragmentEntryServiceTest {
 				targetFragmentCollection.getFragmentCollectionId(),
 				serviceContext);
 
-		_assertCopiedFragment(fragmentEntry, copyFragmentEntry);
+		_assertCopiedFragmentEntry(fragmentEntry, copyFragmentEntry);
 	}
 
 	private void _testDeleteFragmentEntryByExternalReferenceCode()
