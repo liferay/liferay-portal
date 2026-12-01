@@ -24,7 +24,11 @@ import {DefinitionBuilderContext} from '../DefinitionBuilderContext';
 import {defaultLanguageId} from '../constants';
 import DeserializeUtil from '../source-builder/deserializeUtil';
 import {singleEventObserver} from '../util/EventObserver';
-import {retrieveDefinitionRequest} from '../util/fetchUtil';
+import {
+	retrieveDefaultModelProvider,
+	retrieveDefinitionRequest,
+} from '../util/fetchUtil';
+import {isAIHubInstance} from '../util/isAIHubInstance';
 import {DiagramBuilderContextProvider} from './DiagramBuilderContext';
 import {nodeTypes} from './components/nodes/utils';
 import Sidebar from './components/sidebar/Sidebar';
@@ -76,6 +80,7 @@ export default function DiagramBuilder() {
 	} = useContext(DefinitionBuilderContext);
 	const reactFlowWrapperRef = useRef(null);
 	const [collidingElements, setCollidingElements] = useState(null);
+	const [defaultModelProvider, setDefaultModelProvider] = useState(null);
 	const [elementRectangle, setElementRectangle] = useState(null);
 	const [reactFlowInstance, setReactFlowInstance] = useState(null);
 	const [selectedItem, setSelectedItem] = useState(null);
@@ -184,10 +189,22 @@ export default function DiagramBuilder() {
 					'application/reactflow'
 				);
 
+				const data = {
+					newNode: true,
+				};
+
+				if (
+					defaultModelProvider &&
+					(type === 'ai-decision' || type === 'llm')
+				) {
+					data.modelName =
+						defaultModelProvider.defaultChatModelName ?? '';
+					data.modelProvider =
+						defaultModelProvider.externalReferenceCode;
+				}
+
 				const newNode = {
-					data: {
-						newNode: true,
-					},
+					data,
 					id: uuidv4(),
 					position,
 					type,
@@ -197,7 +214,13 @@ export default function DiagramBuilder() {
 			}
 			setCollidingElements(null);
 		},
-		[elements, elementRectangle, reactFlowInstance, setElements]
+		[
+			defaultModelProvider,
+			elements,
+			elementRectangle,
+			reactFlowInstance,
+			setElements,
+		]
 	);
 
 	const onLoad = (reactFlowInstance) => {
@@ -520,6 +543,26 @@ export default function DiagramBuilder() {
 
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [definitionName, workflowDefinitionVersions]);
+
+	useEffect(() => {
+		if (!Liferay.FeatureFlags['LPD-69628'] || !isAIHubInstance()) {
+			return;
+		}
+
+		const makeFetch = async () => {
+			const response = await retrieveDefaultModelProvider();
+
+			if (response.ok) {
+				const {items} = await response.json();
+
+				setDefaultModelProvider(
+					items.find(({markedAsDefault}) => markedAsDefault) ?? null
+				);
+			}
+		};
+
+		makeFetch();
+	}, []);
 
 	const contextProps = {
 		collidingElements,

@@ -51,6 +51,16 @@ export function retrieveAccountRoles(accountId: number) {
 	});
 }
 
+export function retrieveDefaultModelProvider() {
+	return fetch(
+		`${window.location.origin}${contextUrl}${aiHubBaseURL}/v1.0/model-providers?fields=defaultChatModelName,externalReferenceCode,markedAsDefault&pageSize=-1`,
+		{
+			headers: HEADERS,
+			method: 'GET',
+		}
+	);
+}
+
 export function retrieveDefinitionRequest(
 	definitionName: string,
 	versionNumber: number
