@@ -6,9 +6,13 @@
 package com.liferay.exportimport.rest.resource.v1_0.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.blogs.constants.BlogsPortletKeys;
+import com.liferay.blogs.test.util.BlogsTestUtil;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
+import com.liferay.document.library.constants.DLPortletKeys;
+import com.liferay.document.library.test.util.DLAppTestUtil;
 import com.liferay.exportimport.kernel.configuration.ExportImportConfigurationSettingsMapFactoryUtil;
 import com.liferay.exportimport.kernel.configuration.constants.ExportImportConfigurationConstants;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
@@ -44,6 +48,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -122,6 +127,7 @@ public class ImportPreviewResourceTest
 
 	@Override
 	@Test
+	@TestInfo("LPD-118550")
 	public void testPostAssetLibraryImportPreview() throws Exception {
 		String externalReferenceCode =
 			testDepotEntryGroup.getExternalReferenceCode();
@@ -173,6 +179,8 @@ public class ImportPreviewResourceTest
 			_objectDefinitionLocalService.deleteObjectDefinition(
 				objectDefinition);
 		}
+
+		_testPostAssetLibraryImportPreviewWithSiteFile();
 	}
 
 	@FeatureFlags(
@@ -507,6 +515,53 @@ public class ImportPreviewResourceTest
 		_addObjectEntry(groupId, objectDefinition);
 
 		return objectDefinition;
+	}
+
+	private void _testPostAssetLibraryImportPreviewWithSiteFile()
+		throws Exception {
+
+		BlogsTestUtil.addEntryWithWorkflow(
+			TestPropsValues.getUserId(), RandomTestUtil.randomString(), true,
+			ServiceContextTestUtil.getServiceContext(testGroup.getGroupId()));
+		DLAppTestUtil.addFileEntry(testGroup.getGroupId());
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(testGroup);
+
+		File file = _exportLayoutAsFile(
+			testGroup.getGroupId(), new long[] {layout.getLayoutId()});
+
+		ImportPreview siteImportPreview =
+			importPreviewResource.postSiteImportPreview(
+				testGroup.getExternalReferenceCode(), null, null, null,
+				HashMapBuilder.put(
+					"file", file
+				).build());
+
+		Assert.assertNotNull(
+			_getPortletDataHandler(
+				siteImportPreview, BlogsPortletKeys.BLOGS_ADMIN));
+		Assert.assertNotNull(
+			_getPortletDataHandler(
+				siteImportPreview, LayoutAdminPortletKeys.LAYOUT_SET_LAYOUTS));
+
+		ImportPreview assetLibraryImportPreview =
+			importPreviewResource.postAssetLibraryImportPreview(
+				testDepotEntryGroup.getExternalReferenceCode(), null, null,
+				HashMapBuilder.put(
+					"file", file
+				).build());
+
+		Assert.assertNull(
+			_getPortletDataHandler(
+				assetLibraryImportPreview, BlogsPortletKeys.BLOGS_ADMIN));
+		Assert.assertNotNull(
+			_getPortletDataHandler(
+				assetLibraryImportPreview,
+				DLPortletKeys.DOCUMENT_LIBRARY_ADMIN));
+		Assert.assertNull(
+			_getPortletDataHandler(
+				assetLibraryImportPreview,
+				LayoutAdminPortletKeys.LAYOUT_SET_LAYOUTS));
 	}
 
 	private void _testPostImportPreviewWithAssetLibraries() throws Exception {
