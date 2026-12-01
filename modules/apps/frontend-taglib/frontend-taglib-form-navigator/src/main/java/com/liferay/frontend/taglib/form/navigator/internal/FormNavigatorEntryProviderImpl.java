@@ -12,6 +12,7 @@ import com.liferay.frontend.taglib.form.navigator.constants.FormNavigatorContext
 import com.liferay.frontend.taglib.form.navigator.context.FormNavigatorContextProvider;
 import com.liferay.frontend.taglib.form.navigator.internal.configuration.FormNavigatorEntryConfigurationRetriever;
 import com.liferay.frontend.taglib.form.navigator.internal.servlet.taglib.ui.WrapperFormNavigatorEntry;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceComparator;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -36,7 +37,6 @@ import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Sergio González
@@ -150,38 +150,38 @@ public class FormNavigatorEntryProviderImpl
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_formNavigatorContextProviderMap =
+		_formNavigatorContextProviderMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
 				bundleContext, FormNavigatorContextProvider.class,
-				FormNavigatorContextConstants.FORM_NAVIGATOR_ID);
-		_formNavigatorEntries = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext, FormNavigatorEntry.class, null,
-			ServiceReferenceMapperFactory.create(
+				FormNavigatorContextConstants.FORM_NAVIGATOR_ID));
+		_formNavigatorEntries = _activationScope.add(
+			ServiceTrackerMapFactory.openMultiValueMap(
+				bundleContext, FormNavigatorEntry.class, null,
+				ServiceReferenceMapperFactory.create(
+					bundleContext,
+					(formNavigatorEntry, emitter) -> emitter.emit(
+						_getKey(
+							formNavigatorEntry.getFormNavigatorId(),
+							formNavigatorEntry.getCategoryKey()))),
+				new PropertyServiceReferenceComparator<>(
+					"form.navigator.entry.order")));
+
+		_activationScope.add(
+			ServiceTrackerFactory.openWrapperServiceRegistrator(
 				bundleContext,
-				(formNavigatorEntry, emitter) -> emitter.emit(
-					_getKey(
-						formNavigatorEntry.getFormNavigatorId(),
-						formNavigatorEntry.getCategoryKey()))),
-			new PropertyServiceReferenceComparator<>(
+				(Class
+					<com.liferay.portal.kernel.servlet.taglib.ui.
+						FormNavigatorEntry<?>>)
+							(Class<?>)
+								com.liferay.portal.kernel.servlet.taglib.ui.
+									FormNavigatorEntry.class,
+				FormNavigatorEntry.class, WrapperFormNavigatorEntry::new,
 				"form.navigator.entry.order"));
-		_serviceTracker = ServiceTrackerFactory.openWrapperServiceRegistrator(
-			bundleContext,
-			(Class
-				<com.liferay.portal.kernel.servlet.taglib.ui.FormNavigatorEntry
-					<?>>)
-						(Class<?>)
-							com.liferay.portal.kernel.servlet.taglib.ui.
-								FormNavigatorEntry.class,
-			FormNavigatorEntry.class, WrapperFormNavigatorEntry::new,
-			"form.navigator.entry.order");
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceTracker.close();
-
-		_formNavigatorContextProviderMap.close();
-		_formNavigatorEntries.close();
+		_activationScope.close();
 	}
 
 	private <T> List<FormNavigatorEntry<T>> _filterVisibleFormNavigatorEntries(
@@ -275,6 +275,8 @@ public class FormNavigatorEntryProviderImpl
 	private static final Log _log = LogFactoryUtil.getLog(
 		FormNavigatorEntryProviderImpl.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
+
 	@Reference
 	private FormNavigatorCategoryProvider _formNavigatorCategoryProvider;
 
@@ -286,9 +288,5 @@ public class FormNavigatorEntryProviderImpl
 	@Reference
 	private FormNavigatorEntryConfigurationRetriever
 		_formNavigatorEntryConfigurationRetriever;
-
-	private ServiceTracker
-		<com.liferay.portal.kernel.servlet.taglib.ui.FormNavigatorEntry<?>, ?>
-			_serviceTracker;
 
 }
