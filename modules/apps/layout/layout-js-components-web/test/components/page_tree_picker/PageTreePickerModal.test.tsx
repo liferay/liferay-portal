@@ -666,7 +666,7 @@ describe('PageTreePickerModal', () => {
 		).toEqual(['Products']);
 		expect(
 			screen.getByRole('treeitem', {name: 'Products'})
-		).toHaveAttribute('aria-disabled', 'true');
+		).not.toHaveAttribute('aria-disabled');
 		expect(
 			screen.getByRole('treeitem', {name: 'News'})
 		).not.toHaveAttribute('aria-disabled');
