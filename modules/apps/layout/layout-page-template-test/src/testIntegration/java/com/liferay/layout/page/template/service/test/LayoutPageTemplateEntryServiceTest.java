@@ -129,6 +129,30 @@ public class LayoutPageTemplateEntryServiceTest {
 			name);
 	}
 
+	@Test(
+		expected = LayoutPageTemplateEntryNameException.MustNotBeDuplicate.class
+	)
+	public void testAddDuplicateBasicLayoutPageTemplateEntriesInLayoutSetPrototype()
+		throws Exception {
+
+		LayoutSetPrototype layoutSetPrototype =
+			LayoutTestUtil.addLayoutSetPrototype(RandomTestUtil.randomString());
+
+		LayoutPageTemplateCollection layoutPageTemplateCollection =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateCollection(
+				layoutSetPrototype.getGroupId());
+
+		String name = RandomTestUtil.randomString();
+
+		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+			layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
+			name);
+
+		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+			layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
+			name);
+	}
+
 	@Test
 	public void testAddDuplicateDisplayPageLayoutPageTemplateEntries()
 		throws Exception {

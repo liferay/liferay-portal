@@ -42,65 +42,6 @@ definition {
 		}
 	}
 
-	@description = "This is a use case for LPS-87055. Adding a page template with an already used name fails with a clear error message."
-	@priority = 3
-	test AddPageTemplatesWithDuplicateNameViaSiteTemplate {
-		task ("Given: User add a new Site template") {
-			SiteTemplates.addCP(
-				siteTemplateActive = "Yes",
-				siteTemplateName = "Site Template Name");
-		}
-
-		task ("And: Add a new Page template collection with a page on the Site Template") {
-			LexiconEntry.gotoEntryMenuItem(
-				menuItem = "Manage",
-				rowEntry = "Site Template Name");
-
-			ProductMenu.gotoPortlet(
-				category = "Design",
-				portlet = "Page Templates");
-
-			NavItem.gotoPageTemplates();
-
-			PageTemplatesAdmin.addCollection(collectionName = "Page Template Collection");
-
-			Navigator.gotoNavNested(navNested = "Page Template Collection");
-
-			PageTemplatesAdmin.addPageTemplate(
-				pageTemplateName = "Test",
-				siteTemplate = "true");
-		}
-
-		task ("When: User add a new page template with the same name as the existing one") {
-			Navigator.openURL();
-
-			SiteTemplatesNavigator.openSiteTemplatesAdmin();
-
-			LexiconEntry.gotoEntryMenuItem(
-				menuItem = "Manage",
-				rowEntry = "Site Template Name");
-
-			ProductMenu.gotoPortlet(
-				category = "Site Builder",
-				portlet = "Pages");
-
-			ProductMenu.gotoPortlet(
-				category = "Design",
-				portlet = "Page Templates");
-
-			NavItem.gotoPageTemplates();
-
-			Navigator.gotoNavNested(navNested = "Page Template Collection");
-		}
-
-		task ("Then: The process will fail with a clear error message") {
-			PageTemplatesAdmin.addDuplicatePageTemplate(
-				duplicatePageTemplate = "true",
-				pageTemplateName = "Test",
-				siteTemplate = "true");
-		}
-	}
-
 	@description = "This is a use case for LPS-51432 and LPS-95113. Pages associated with a site template cannot be deleted and removing a parent page on a site template will delete the same page and the child page also on the connected sites, if propagation is enabled."
 	@priority = 3
 	test AdminCanNotAddASubpageOfAChildPageLinkedToSiteTemplatePage {
