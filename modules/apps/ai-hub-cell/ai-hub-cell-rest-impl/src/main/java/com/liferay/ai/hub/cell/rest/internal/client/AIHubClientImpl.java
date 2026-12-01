@@ -5,24 +5,36 @@
 
 package com.liferay.ai.hub.cell.rest.internal.client;
 
+import com.liferay.ai.hub.cell.authorization.AIHubCellAuthorizationTokenProvider;
 import com.liferay.ai.hub.cell.client.AIHubClient;
 import com.liferay.ai.hub.cell.configuration.AIHubCellConfiguration;
 import com.liferay.ai.hub.cell.rest.internal.web.cache.AIHubCellAccessTokenWebCacheItem;
+import com.liferay.ai.hub.cell.rest.internal.web.cache.AIHubCellUserTokenWebCacheItem;
+import com.liferay.ai.hub.cell.util.AIHubAgentDefinitionServiceAccountUtil;
+import com.liferay.oauth.client.LocalOAuthClient;
+import com.liferay.oauth2.provider.model.OAuth2Application;
+import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
+import com.liferay.oauth2.provider.service.OAuth2AuthorizationLocalService;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
+
+import java.util.Collections;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -79,6 +91,60 @@ public class AIHubClientImpl implements AIHubClient {
 		}
 	}
 
+	@Override
+	public JSONObject postAIHubAgentInstanceAsServiceAccount(
+			long companyId, JSONObject contextJSONObject,
+			String externalReferenceCode, int timeout)
+		throws Exception {
+
+		if (!isAIHubCellConfigured(companyId)) {
+			throw new PortalException("The AI Hub Cell is not configured");
+		}
+
+		AIHubCellConfiguration aiHubCellConfiguration =
+			_configurationProvider.getCompanyConfiguration(
+				AIHubCellConfiguration.class, companyId);
+
+		JSONObject accessTokenJSONObject = AIHubCellAccessTokenWebCacheItem.get(
+			aiHubCellConfiguration, companyId);
+
+		OAuth2Application oAuth2Application =
+			_oAuth2ApplicationLocalService.
+				getOAuth2ApplicationByExternalReferenceCode(
+					"AI-HUB-CELL", companyId);
+
+		User user =
+			AIHubAgentDefinitionServiceAccountUtil.getServiceAccountUser(
+				externalReferenceCode, companyId);
+
+		return _postAIHubAgentInstance(
+			accessTokenJSONObject.getString("access_token"), contextJSONObject,
+			externalReferenceCode, aiHubCellConfiguration.serviceURL(), timeout,
+			AIHubCellUserTokenWebCacheItem.get(
+				Collections.singletonList(oAuth2Application.getHomePageURL()),
+				_localOAuthClient, oAuth2Application,
+				_oAuth2AuthorizationLocalService, user.getUserId()));
+	}
+
+	@Override
+	public JSONObject postAIHubAgentInstanceAsUser(
+			long companyId, JSONObject contextJSONObject,
+			String externalReferenceCode, String portalURL, int timeout,
+			long userId)
+		throws Exception {
+
+		JSONObject authorizationTokenJSONObject =
+			_aiHubCellAuthorizationTokenProvider.
+				getMCPAuthorizationTokenJSONObject(
+					companyId, portalURL, userId);
+
+		return _postAIHubAgentInstance(
+			authorizationTokenJSONObject.getString("accessToken"),
+			contextJSONObject, externalReferenceCode,
+			authorizationTokenJSONObject.getString("serviceURL"), timeout,
+			authorizationTokenJSONObject.getString("userToken"));
+	}
+
 	private JSONObject _get(long companyId, String languageId, String path)
 		throws Exception {
 
@@ -103,6 +169,12 @@ public class AIHubClientImpl implements AIHubClient {
 			"Bearer " + accessTokenJSONObject.getString("access_token"));
 		options.setLocation(aiHubCellConfiguration.serviceURL() + path);
 
+		return _getResponseJSONObject(options);
+	}
+
+	private JSONObject _getResponseJSONObject(Http.Options options)
+		throws Exception {
+
 		String json = _http.URLtoString(options);
 
 		Http.Response response = options.getResponse();
@@ -111,7 +183,7 @@ public class AIHubClientImpl implements AIHubClient {
 
 		if (responseCode == 404) {
 			throw new NoSuchModelException(
-				"No AI Hub resource was found at " + path);
+				"No AI Hub resource was found at " + options.getLocation());
 		}
 
 		if ((responseCode < 200) || (responseCode >= 300)) {
@@ -125,8 +197,41 @@ public class AIHubClientImpl implements AIHubClient {
 		return _jsonFactory.createJSONObject(json);
 	}
 
+	private JSONObject _postAIHubAgentInstance(
+			String accessToken, JSONObject contextJSONObject,
+			String externalReferenceCode, String serviceURL, int timeout,
+			String userToken)
+		throws Exception {
+
+		Http.Options options = new Http.Options();
+
+		options.addHeader(HttpHeaders.ACCEPT, ContentTypes.APPLICATION_JSON);
+		options.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
+		options.addHeader(
+			HttpHeaders.CONTENT_TYPE, ContentTypes.APPLICATION_JSON);
+		options.addHeader("Liferay-AI-Hub-Cell-On-Behalf-Of", userToken);
+		options.setBody(
+			JSONUtil.put(
+				"agentDefinitionExternalReferenceCode", externalReferenceCode
+			).put(
+				"asynchronous", false
+			).put(
+				"context", contextJSONObject
+			).toString(),
+			ContentTypes.APPLICATION_JSON, StringPool.UTF8);
+		options.setLocation(serviceURL + "/o/ai-hub/v1.0/agent-instances");
+		options.setMethod(Http.Method.POST);
+		options.setTimeout(timeout);
+
+		return _getResponseJSONObject(options);
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		AIHubClientImpl.class);
+
+	@Reference
+	private AIHubCellAuthorizationTokenProvider
+		_aiHubCellAuthorizationTokenProvider;
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
@@ -136,5 +241,14 @@ public class AIHubClientImpl implements AIHubClient {
 
 	@Reference
 	private JSONFactory _jsonFactory;
+
+	@Reference
+	private LocalOAuthClient _localOAuthClient;
+
+	@Reference
+	private OAuth2ApplicationLocalService _oAuth2ApplicationLocalService;
+
+	@Reference
+	private OAuth2AuthorizationLocalService _oAuth2AuthorizationLocalService;
 
 }
