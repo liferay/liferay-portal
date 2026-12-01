@@ -13,7 +13,6 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -30,7 +29,6 @@ import com.liferay.portal.search.configuration.ReindexConfiguration;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.index.IndexInformation;
 import com.liferay.portal.search.spi.reindexer.IndexReindexer;
-import com.liferay.portal.search.spi.reindexer.IndexReindexerRegistry;
 
 import jakarta.portlet.Portlet;
 import jakarta.portlet.PortletException;
@@ -89,14 +87,6 @@ public class SearchAdminPortlet extends MVCPortlet {
 
 		searchAdminDisplayContextBuilder.setIndexInformation(
 			_indexInformationSnapshot.get());
-
-		List<String> indexReindexerClassNames = ListUtil.fromCollection(
-			_indexReindexerRegistry.getIndexReindexerClassNames());
-
-		Collections.sort(indexReindexerClassNames);
-
-		searchAdminDisplayContextBuilder.setIndexReindexerClassNames(
-			indexReindexerClassNames);
 
 		SearchAdminDisplayContext searchAdminDisplayContext =
 			searchAdminDisplayContextBuilder.build();
@@ -217,9 +207,6 @@ public class SearchAdminPortlet extends MVCPortlet {
 		_statsInformationFactorySnapshot = new Snapshot<>(
 			SearchAdminPortlet.class, StatsInformationFactory.class, null,
 			true);
-
-	@Reference
-	private IndexReindexerRegistry _indexReindexerRegistry;
 
 	@Reference
 	private Language _language;

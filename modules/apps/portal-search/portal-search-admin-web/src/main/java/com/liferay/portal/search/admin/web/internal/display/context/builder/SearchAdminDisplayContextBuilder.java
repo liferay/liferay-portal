@@ -18,7 +18,6 @@ import com.liferay.portal.search.index.IndexInformation;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -39,9 +38,6 @@ public class SearchAdminDisplayContextBuilder {
 	public SearchAdminDisplayContext build() {
 		SearchAdminDisplayContext searchAdminDisplayContext =
 			new SearchAdminDisplayContext();
-
-		searchAdminDisplayContext.setIndexReindexerClassNames(
-			_indexReindexerClassNames);
 
 		NavigationItemList navigationItemList = new NavigationItemList();
 
@@ -75,12 +71,6 @@ public class SearchAdminDisplayContextBuilder {
 
 	public void setIndexInformation(IndexInformation indexInformation) {
 		_indexInformation = indexInformation;
-	}
-
-	public void setIndexReindexerClassNames(
-		List<String> indexReindexerClassNames) {
-
-		_indexReindexerClassNames = indexReindexerClassNames;
 	}
 
 	protected String getSelectedTab(PermissionChecker permissionChecker) {
@@ -131,7 +121,6 @@ public class SearchAdminDisplayContextBuilder {
 	}
 
 	private IndexInformation _indexInformation;
-	private List<String> _indexReindexerClassNames;
 	private final Language _language;
 	private final Portal _portal;
 	private final RenderRequest _renderRequest;
