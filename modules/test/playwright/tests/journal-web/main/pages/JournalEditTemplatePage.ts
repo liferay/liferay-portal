@@ -3,10 +3,9 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {FrameLocator, Locator, Page, expect} from '@playwright/test';
+import {FrameLocator, Locator, Page, Request, expect} from '@playwright/test';
 
 import fillAndClickOutside from '../../../../utils/fillAndClickOutside';
-import {waitForAlert} from '../../../../utils/waitForAlert';
 import {JournalTemplatesPage} from './JournalTemplatesPage';
 
 export class JournalEditTemplatePage {
@@ -108,8 +107,10 @@ export class JournalEditTemplatePage {
 	}
 
 	async saveTemplate() {
+		let request: Request;
+
 		await expect(async () => {
-			await Promise.all([
+			[request] = await Promise.all([
 				this.page.waitForRequest(
 					(request) =>
 						request.method() === 'POST' &&
@@ -122,6 +123,6 @@ export class JournalEditTemplatePage {
 			]);
 		}).toPass({timeout: 15000});
 
-		await waitForAlert(this.page);
+		await request.response();
 	}
 }
