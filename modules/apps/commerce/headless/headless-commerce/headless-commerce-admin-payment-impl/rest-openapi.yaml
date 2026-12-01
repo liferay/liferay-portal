@@ -233,6 +233,11 @@ components:
                         Frontend URL the buyer is redirected to when the payment is cancelled at the gateway.
                     example: https://example.com/payment/cancel
                     type: string
+                channelExternalReferenceCode:
+                    description:
+                        External reference code of the storefront channel that owns the payment; it takes precedence over `channelId`. An unresolved code fails the request with 404.
+                    example: AB-34098-789-N
+                    type: string
                 channelId:
                     description:
                         Reference to the storefront channel that owns the payment (FK identifier).
@@ -364,6 +369,11 @@ components:
                     description:
                         Frontend URL the buyer is redirected to after the gateway completes the transaction successfully.
                     example: https://example.com/payment/redirect
+                    type: string
+                relatedItemExternalReferenceCode:
+                    description:
+                        External reference code of the related entity named by `relatedItemName`; it takes precedence over `relatedItemId`. Supported for orders and, on a refund record, payments; for any other related entity the request fails with 400. An unresolved code fails the request with 404. Applied on create only, like `relatedItemId`.
+                    example: AB-34098-789-N
                     type: string
                 relatedItemId:
                     description:

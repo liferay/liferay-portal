@@ -393,10 +393,20 @@ components:
                         SKU (stock keeping unit) the planned restock targets. Required and non-blank on create; immutable on update -- a different SKU cannot be patched onto an existing replenishment item.
                     example: SKU
                     type: string
+                skuExternalReferenceCode:
+                    description:
+                        External reference code of the SKU the planned restock targets; on create it takes precedence over `sku`, which is set to the code of the resolved SKU. An unresolved code fails the request with 404. On read, it is populated only when exactly one SKU of the company has the stored `sku` code. It cannot be changed on update.
+                    example: AB-34098-789-N
+                    type: string
                 unitOfMeasureKey:
                     description:
                         Key of the unit-of-measure the quantity is expressed in. Empty string denotes the SKU's default unit. Immutable on update.
                     example: lt
+                    type: string
+                warehouseExternalReferenceCode:
+                    description:
+                        External reference code of the warehouse the planned restock targets; on create it takes precedence over `warehouseId`. An unresolved code fails the request with 404. It cannot be changed on update.
+                    example: AB-34098-789-N
                     type: string
                 warehouseId:
                     description:
@@ -586,9 +596,6 @@ components:
                     format: int64
                     minimum: 0
                     type: integer
-            required:
-                -   accountId
-                -   warehouseId
             type: object
         WarehouseAccountGroup:
             description:
@@ -638,9 +645,6 @@ components:
                     format: int64
                     minimum: 0
                     type: integer
-            required:
-                -   accountGroupId
-                -   warehouseId
             type: object
         WarehouseChannel:
             description:
@@ -690,9 +694,6 @@ components:
                     format: int64
                     minimum: 0
                     type: integer
-            required:
-                -   channelId
-                -   warehouseId
             type: object
         WarehouseItem:
             description:
@@ -734,6 +735,11 @@ components:
                     description:
                         SKU (stock keeping unit) the inventory record applies to. Required and non-blank on create.
                     example: SKU
+                    type: string
+                skuExternalReferenceCode:
+                    description:
+                        External reference code of the SKU the inventory record applies to; on create it takes precedence over `sku`, which is set to the code of the resolved SKU. An unresolved code fails the request with 404. On read, it is populated only when exactly one SKU of the company has the stored `sku` code.
+                    example: AB-34098-789-N
                     type: string
                 unitOfMeasureKey:
                     description:
@@ -808,9 +814,6 @@ components:
                     minimum: 0
                     readOnly: true
                     type: integer
-            required:
-                -   orderTypeId
-                -   warehouseId
             type: object
 info:
     description:

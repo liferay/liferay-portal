@@ -1071,6 +1071,11 @@ components:
                         Display name of the shipping method (for example, Standard Ground, Express 2-Day).
                     example: Standard Ground
                     type: string
+                shippingMethodExternalReferenceCode:
+                    description:
+                        External reference code of the shipping method; it takes precedence over `shippingMethod`. The method must belong to the site of the order's channel. An unresolved code fails the request with 404.
+                    example: AB-34098-789-N
+                    type: string
                 shippingOption:
                     description:
                         Buyer-visible label for the shipping option chosen at checkout.
