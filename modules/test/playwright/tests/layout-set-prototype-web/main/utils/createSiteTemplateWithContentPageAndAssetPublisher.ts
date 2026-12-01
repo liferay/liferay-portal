@@ -21,6 +21,7 @@ export default async function createSiteTemplateWithContentPageAndAssetPublisher
 	pagesAdminPage,
 	productMenuPage,
 	templateName,
+	webContentTitle,
 }: {
 	apiHelpers: any;
 	page: Page;
@@ -29,6 +30,7 @@ export default async function createSiteTemplateWithContentPageAndAssetPublisher
 	productMenuPage: ProductMenuPage;
 	templateName: string;
 	uiElementsPage: UIElementsPage;
+	webContentTitle: string;
 }): Promise<LayoutSetPrototype> {
 	const layoutSetPrototype = await createSiteTemplate({
 		apiHelpers,
@@ -128,31 +130,21 @@ export default async function createSiteTemplateWithContentPageAndAssetPublisher
 	}
 	await assetEntriesSection.waitFor();
 
-	const selectAssetEntriesButton = assetEntriesSection.locator(
-		'button.dropdown-toggle',
-		{hasText: 'Select'}
-	);
-	await selectAssetEntriesButton.click();
+	await assetEntriesSection
+		.getByRole('button', {exact: true, name: 'Select'})
+		.click();
 
-	const basicWebContentOption = configurationModal.getByRole('menuitem', {
-		name: 'Basic Web Content',
-	});
-	await basicWebContentOption.click();
+	const itemSelectorModal = configurationModal.getByRole('dialog');
 
-	const selectWebContentModal = await configurationModal.frameLocator(
-		'iframe[title*="Select Basic Web Content"]'
-	);
+	await itemSelectorModal
+		.getByRole('row')
+		.filter({hasText: webContentTitle})
+		.getByRole('checkbox')
+		.check();
 
-	await selectWebContentModal.locator('#main-content').waitFor();
-
-	const checkbox = selectWebContentModal
-		.getByTestId('row')
-		.first()
-		.locator('input[type="checkbox"]');
-	await checkbox.check();
-
-	const addButton = configurationModal.getByRole('button', {name: 'Add'});
-	await addButton.click();
+	await itemSelectorModal
+		.getByRole('button', {exact: true, name: 'Select'})
+		.click();
 
 	await waitForAlert(
 		configurationModal,

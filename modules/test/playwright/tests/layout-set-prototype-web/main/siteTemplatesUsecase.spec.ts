@@ -9,16 +9,22 @@ import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
 import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {globalMenuPagesTest} from '../../../fixtures/globalMenuPagesTest';
 import {loginTest} from '../../../fixtures/loginTest';
+import {pageEditorPagesTest} from '../../../fixtures/pageEditorPagesTest';
+import {pagesAdminPagesTest} from '../../../fixtures/pagesAdminPagesTest';
 import {productMenuPageTest} from '../../../fixtures/productMenuPageTest';
 import {siteSettingsPagesTest} from '../../../fixtures/siteSettingsPagesTest';
+import {uiElementsPageTest} from '../../../fixtures/uiElementsTest';
 import {userGroupsPageTest} from '../../../fixtures/userGroupsPageTest';
 import {usersAndOrganizationsPagesTest} from '../../../fixtures/usersAndOrganizationsPagesTest';
 import {liferayConfig} from '../../../liferay.config';
+import getGlobalSiteId from '../../../utils/getGlobalSiteId';
 import getRandomString from '../../../utils/getRandomString';
 import {performLoginViaApi} from '../../../utils/performLogin';
+import getBasicWebContentStructureId from '../../../utils/structured-content/getBasicWebContentStructureId';
 import {localizationPagesTest} from '../../site-admin-web/main/fixtures/localizationPagesTest';
 import {layoutSetPrototypePageTest} from './fixtures/layoutSetPrototypePageTest';
 import createSiteTemplate from './utils/createSiteTemplate';
+import createSiteTemplateWithContentPageAndAssetPublisher from './utils/createSiteTemplateWithContentPageAndAssetPublisher';
 
 const DEFAULT_VIRTUAL_INSTANCE_NAME = 'www.able.com';
 const VIRTUAL_INSTANCE_DOMAIN = 'able.com';
@@ -31,6 +37,14 @@ export const test = mergeTests(
 	}),
 	loginTest(),
 	localizationPagesTest
+);
+
+const testWithPageEditor = mergeTests(
+	test,
+	pageEditorPagesTest,
+	pagesAdminPagesTest,
+	productMenuPageTest,
+	uiElementsPageTest
 );
 
 const testWithSiteTemplateSync = mergeTests(
@@ -84,6 +98,80 @@ test(
 
 		await localizationInstanceSettingsPage.goto('Language', false);
 		await localizationInstanceSettingsPage.setLanguage(['en_US', 'es_ES']);
+	}
+);
+
+testWithPageEditor(
+	'Sites created from a Site Template keep the Asset Publisher configuration of its pages',
+	{tag: ['@LPD-118499', '@LPS-113145']},
+	async ({
+		apiHelpers,
+		page,
+		pageEditorPage,
+		pagesAdminPage,
+		productMenuPage,
+		uiElementsPage,
+	}) => {
+		testWithPageEditor.slow();
+
+		// Add a Basic Web Content to the Global Site
+
+		const globalSiteId = await getGlobalSiteId(apiHelpers);
+
+		const webContentTitle = 'WebContent-' + getRandomString();
+
+		const webContent =
+			await apiHelpers.jsonWebServicesJournal.addWebContent({
+				ddmStructureId: await getBasicWebContentStructureId(apiHelpers),
+				groupId: globalSiteId,
+				titleMap: {en_US: webContentTitle},
+			});
+
+		apiHelpers.data.push({
+			id: `${globalSiteId}_${webContent.articleId}`,
+			type: 'webContent',
+		});
+
+		// Create a Site Template with a manually configured Asset Publisher
+
+		const templateName = 'SiteTemplate-' + getRandomString();
+
+		const layoutSetPrototype =
+			await createSiteTemplateWithContentPageAndAssetPublisher({
+				apiHelpers,
+				page,
+				pageEditorPage,
+				pagesAdminPage,
+				productMenuPage,
+				templateName,
+				uiElementsPage,
+				webContentTitle,
+			});
+
+		apiHelpers.data.push({
+			id: layoutSetPrototype.layoutSetPrototypeId,
+			type: 'layoutSetPrototype',
+		});
+
+		// Create a Site from the Site Template
+
+		const site = await apiHelpers.headlessAdminSite.postSite({
+			name: 'Site-' + getRandomString(),
+			templateKey: layoutSetPrototype.layoutSetPrototypeId,
+			templateType: 'site-template',
+		});
+
+		// The Asset Publisher of the Site page shows the selected Web Content
+
+		await expect(async () => {
+			await page.goto(
+				`/web${site.friendlyUrlPath}/${templateName.toLowerCase()}`
+			);
+
+			await expect(page.getByText(webContentTitle)).toBeVisible({
+				timeout: 2000,
+			});
+		}).toPass({timeout: 30000});
 	}
 );
 
