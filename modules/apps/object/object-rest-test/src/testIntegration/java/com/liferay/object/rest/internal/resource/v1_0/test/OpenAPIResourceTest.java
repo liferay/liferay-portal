@@ -712,6 +712,39 @@ public class OpenAPIResourceTest {
 				"JSONObject/Object1", "JSONObject/properties"
 			).toString(),
 			JSONCompareMode.LENIENT);
+
+		String name = ObjectDefinitionTestUtil.getRandomName();
+
+		ObjectDefinition unmodifiableSystemObjectDefinition =
+			ObjectDefinitionTestUtil.addUnmodifiableSystemObjectDefinition(
+				null, TestPropsValues.getUserId(), name, null,
+				RandomTestUtil.randomLocaleStringMap(), name, null, null,
+				RandomTestUtil.randomLocaleStringMap(),
+				ObjectDefinitionConstants.SCOPE_COMPANY, null, 1,
+				Collections.emptyList());
+
+		try {
+			ObjectRelationship objectRelationship =
+				ObjectRelationshipTestUtil.addObjectRelationship(
+					_objectDefinition, unmodifiableSystemObjectDefinition,
+					TestPropsValues.getUserId(),
+					ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
+
+			JSONObject propertiesJSONObject = JSONUtil.getValueAsJSONObject(
+				HTTPTestUtil.invokeToJSONObject(
+					null,
+					_objectDefinition.getRESTContextPath() + "/openapi.json",
+					Http.Method.GET),
+				"JSONObject/components", "JSONObject/schemas",
+				"JSONObject/Object1", "JSONObject/properties");
+
+			Assert.assertFalse(
+				propertiesJSONObject.has(objectRelationship.getName()));
+		}
+		finally {
+			_objectDefinitionLocalService.deleteObjectDefinition(
+				unmodifiableSystemObjectDefinition);
+		}
 	}
 
 	@Test
