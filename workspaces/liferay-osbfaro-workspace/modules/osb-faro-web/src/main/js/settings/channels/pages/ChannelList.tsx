@@ -432,26 +432,22 @@ const ChannelList: React.FC<IChannelListProps> = ({
 								ids: clearIds,
 							})
 							.then(() => {
-								const clearedMessage: string = getPluralMessage(
-									Liferay.Language.get(
-										'x-property-has-been-cleared'
-									),
-									Liferay.Language.get(
-										'x-properties-have-been-cleared'
-									),
-									clearIds.length
-								) as string;
-
 								addAlert({
 									alertType: Alert.Types.Success,
-									message: sub(
-										clearedMessage,
-										[
-											<b key="clearedCount">
-												{clearIds.length}
-											</b>,
-										],
-										false
+									messageHTML: getPluralMessage(
+										Liferay.Util.escapeHTML(
+											Liferay.Language.get(
+												'x-property-has-been-cleared'
+											)
+										),
+										Liferay.Util.escapeHTML(
+											Liferay.Language.get(
+												'x-properties-have-been-cleared'
+											)
+										),
+										clearIds.length,
+										true,
+										[`<b>${clearIds.length}</b>`]
 									) as string,
 								});
 
@@ -479,26 +475,22 @@ const ChannelList: React.FC<IChannelListProps> = ({
 								ids: deleteIds,
 							})
 							.then(() => {
-								const deletedMessage: string = getPluralMessage(
-									Liferay.Language.get(
-										'x-property-has-been-deleted'
-									),
-									Liferay.Language.get(
-										'x-properties-have-been-deleted'
-									),
-									deleteIds.length
-								) as string;
-
 								addAlert({
 									alertType: Alert.Types.Success,
-									message: sub(
-										deletedMessage,
-										[
-											<b key="deleteCount">
-												{deleteIds.length}
-											</b>,
-										],
-										false
+									messageHTML: getPluralMessage(
+										Liferay.Util.escapeHTML(
+											Liferay.Language.get(
+												'x-property-has-been-deleted'
+											)
+										),
+										Liferay.Util.escapeHTML(
+											Liferay.Language.get(
+												'x-properties-have-been-deleted'
+											)
+										),
+										deleteIds.length,
+										true,
+										[`<b>${deleteIds.length}</b>`]
 									) as string,
 								});
 
