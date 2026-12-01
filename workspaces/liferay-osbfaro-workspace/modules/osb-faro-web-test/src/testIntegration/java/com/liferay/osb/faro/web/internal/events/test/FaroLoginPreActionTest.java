@@ -14,8 +14,6 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.webdav.methods.Method;
-import com.liferay.portal.test.rule.FeatureFlag;
-import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -39,26 +37,12 @@ public class FaroLoginPreActionTest {
 	public static final AggregateTestRule aggregateTestRule =
 		new LiferayIntegrationTestRule();
 
-	@FeatureFlags(featureFlags = @FeatureFlag("LPD-114293"))
 	@Test
 	public void testRun() throws Exception {
 		Assert.assertEquals("/", _getRedirectedURL("//example.com/web/acme"));
 		Assert.assertEquals(
 			"/web/acme/sites?channelId=1",
 			_getRedirectedURL("/web/acme/sites?channelId=1"));
-		Assert.assertEquals("/", _getRedirectedURL(null));
-	}
-
-	@FeatureFlags(
-		featureFlags = @FeatureFlag(enable = false, value = "LPD-114293")
-	)
-	@Test
-	public void testRunWithoutFeatureFlag() throws Exception {
-		Assert.assertEquals(
-			"/", _getRedirectedURL("/web/acme/sites?channelId=1"));
-		Assert.assertEquals(
-			"/workspace/123/456/sites",
-			_getRedirectedURL("/workspace/123/456/sites"));
 		Assert.assertEquals("/", _getRedirectedURL(null));
 	}
 

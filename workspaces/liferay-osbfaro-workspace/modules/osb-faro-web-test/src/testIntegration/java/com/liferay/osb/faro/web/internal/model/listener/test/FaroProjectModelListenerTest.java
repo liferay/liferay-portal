@@ -19,8 +19,6 @@ import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
-import com.liferay.portal.test.rule.FeatureFlag;
-import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -35,7 +33,6 @@ import org.junit.runner.RunWith;
 /**
  * @author Eudaldo Alonso
  */
-@FeatureFlags(featureFlags = @FeatureFlag("LPD-114293"))
 @RunWith(Arquillian.class)
 public class FaroProjectModelListenerTest {
 
@@ -83,22 +80,6 @@ public class FaroProjectModelListenerTest {
 		_assertFaviconFileEntryERC(
 			"LDP_FAVICON", faroProject.getGroupId(),
 			"liferay-data-platform-settings-master");
-	}
-
-	@FeatureFlags(
-		featureFlags = @FeatureFlag(enable = false, value = "LPD-114293")
-	)
-	@Test
-	public void testOnAfterCreateWithoutFeatureFlag() throws Exception {
-		FaroProject faroProject = _faroProjectLocalService.addFaroProject(
-			TestPropsValues.getUserId(), RandomTestUtil.randomString(), null,
-			null, null, null, Collections.emptyList(), null, null, null, null,
-			null, FaroProjectConstants.STATE_READY, StringPool.BLANK,
-			StringPool.UTC, null);
-
-		Assert.assertNull(
-			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(
-				faroProject.getGroupId(), "liferay-data-platform-master"));
 	}
 
 	@Test

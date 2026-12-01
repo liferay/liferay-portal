@@ -89,8 +89,6 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -4203,15 +4201,8 @@ public class ContactsEngineClientImpl
 	}
 
 	protected String getWorkspaceURL(long groupId) {
-		Group group = _groupLocalService.fetchGroup(groupId);
-
-		if (FeatureFlagManagerUtil.isEnabled(
-				group.getCompanyId(), "LPD-114293")) {
-
-			return EmailUtil.getWorkspaceURL(group);
-		}
-
-		return FaroPropsValues.FARO_URL + "/workspace/" + groupId;
+		return EmailUtil.getWorkspaceURL(
+			_groupLocalService.fetchGroup(groupId));
 	}
 
 	private DataSource _patchDataSource(

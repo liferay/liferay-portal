@@ -22,8 +22,6 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
-import com.liferay.portal.test.rule.FeatureFlag;
-import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -38,7 +36,6 @@ import org.junit.runner.RunWith;
 /**
  * @author Eudaldo Alonso
  */
-@FeatureFlags(featureFlags = @FeatureFlag("LPD-114293"))
 @RunWith(Arquillian.class)
 public class FaroUserModelListenerTest {
 
@@ -75,24 +72,6 @@ public class FaroUserModelListenerTest {
 				_addFaroUser(
 					faroProject.getGroupId(), RoleConstants.SITE_OWNER,
 					FaroUserConstants.STATUS_PENDING)));
-	}
-
-	@FeatureFlags(
-		featureFlags = @FeatureFlag(enable = false, value = "LPD-114293")
-	)
-	@Test
-	public void testOnAfterCreateWithoutFeatureFlag() throws Exception {
-		FaroProject faroProject = _faroProjectLocalService.addFaroProject(
-			TestPropsValues.getUserId(), RandomTestUtil.randomString(), null,
-			null, null, null, Collections.emptyList(), null, null, null, null,
-			null, FaroProjectConstants.STATE_READY, StringPool.BLANK,
-			StringPool.UTC, null);
-
-		Assert.assertFalse(
-			_hasWorkspaceAdministratorRole(
-				_addFaroUser(
-					faroProject.getGroupId(), RoleConstants.SITE_OWNER,
-					FaroUserConstants.STATUS_APPROVED)));
 	}
 
 	@Test

@@ -6,7 +6,6 @@
 package com.liferay.osb.faro.web.internal.servlet.filter;
 
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -45,15 +44,6 @@ import org.osgi.service.component.annotations.Reference;
 	service = Filter.class
 )
 public class WorkspaceURLServletFilter extends BaseFilter {
-
-	@Override
-	public boolean isFilterEnabled(
-		HttpServletRequest httpServletRequest,
-		HttpServletResponse httpServletResponse) {
-
-		return FeatureFlagManagerUtil.isEnabled(
-			CompanyThreadLocal.getCompanyId(), "LPD-114293");
-	}
 
 	@Override
 	protected Log getLog() {

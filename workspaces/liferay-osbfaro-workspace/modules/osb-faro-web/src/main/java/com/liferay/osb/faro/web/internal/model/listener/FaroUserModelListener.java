@@ -8,7 +8,6 @@ package com.liferay.osb.faro.web.internal.model.listener;
 import com.liferay.osb.faro.model.FaroUser;
 import com.liferay.osb.faro.web.internal.helper.WorkspaceSiteHelper;
 import com.liferay.portal.kernel.exception.ModelListenerException;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
 
@@ -34,12 +33,6 @@ public class FaroUserModelListener extends BaseModelListener<FaroUser> {
 	}
 
 	private void _updateUserGroupRoles(FaroUser faroUser) {
-		if (!FeatureFlagManagerUtil.isEnabled(
-				faroUser.getCompanyId(), "LPD-114293")) {
-
-			return;
-		}
-
 		try {
 			_workspaceSiteHelper.updateUserGroupRoles(faroUser);
 		}

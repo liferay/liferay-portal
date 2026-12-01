@@ -9,7 +9,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.events.Action;
 import com.liferay.portal.kernel.events.ActionException;
 import com.liferay.portal.kernel.events.LifecycleAction;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -49,17 +48,8 @@ public class FaroLoginPreAction extends Action {
 					httpServletRequest.getRequestURI(), "/c/portal/login") &&
 				themeDisplay.isSignedIn()) {
 
-				String redirect = ParamUtil.getString(
-					httpServletRequest, "redirect");
-
-				if (FeatureFlagManagerUtil.isEnabled(
-						themeDisplay.getCompanyId(), "LPD-114293")) {
-
-					redirect = _portal.escapeRedirect(redirect);
-				}
-				else if (!redirect.contains("/workspace")) {
-					redirect = null;
-				}
+				String redirect = _portal.escapeRedirect(
+					ParamUtil.getString(httpServletRequest, "redirect"));
 
 				if (Validator.isNull(redirect)) {
 					redirect = StringPool.SLASH;

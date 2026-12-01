@@ -8,7 +8,6 @@ package com.liferay.osb.faro.web.internal.model.listener;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.web.internal.helper.WorkspaceSiteHelper;
 import com.liferay.osb.faro.web.internal.util.FaroNavigationUtil;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
@@ -25,12 +24,6 @@ public class FaroProjectModelListener extends BaseModelListener<FaroProject> {
 
 	@Override
 	public void onAfterCreate(FaroProject faroProject) {
-		if (!FeatureFlagManagerUtil.isEnabled(
-				faroProject.getCompanyId(), "LPD-114293")) {
-
-			return;
-		}
-
 		try {
 			_workspaceSiteHelper.initialize(faroProject);
 		}
@@ -42,12 +35,6 @@ public class FaroProjectModelListener extends BaseModelListener<FaroProject> {
 	@Override
 	public void onAfterUpdate(
 		FaroProject originalFaroProject, FaroProject faroProject) {
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				faroProject.getCompanyId(), "LPD-114293")) {
-
-			return;
-		}
 
 		try {
 			boolean ldpEnabled = FaroNavigationUtil.isLDPEnabled(faroProject);

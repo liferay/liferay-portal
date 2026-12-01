@@ -186,7 +186,7 @@ const ConfigureWorkspaceWithEmailAddressDomains: React.FC<
 											Liferay.Language.get('e.g.-x'),
 											[
 												<React.Fragment key="WORKSPACE_URL">
-													<span>{faroURL}</span>
+													<span>{`${faroURL}/web`}</span>
 													<strong>
 														{'/workspace-name'}
 													</strong>
