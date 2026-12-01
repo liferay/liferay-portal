@@ -29,8 +29,6 @@ public interface CommerceProductPrice {
 
 	public BigDecimal getQuantity();
 
-	public BigDecimal getTaxValue();
-
 	public BigDecimal getUnitOfMeasureIncrementalOrderQuantity();
 
 	public String getUnitOfMeasureKey();

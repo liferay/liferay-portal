@@ -51,11 +51,6 @@ public class CommerceProductPriceImpl implements CommerceProductPrice {
 	}
 
 	@Override
-	public BigDecimal getTaxValue() {
-		return _taxValue;
-	}
-
-	@Override
 	public BigDecimal getUnitOfMeasureIncrementalOrderQuantity() {
 		return _unitOfMeasureIncrementalOrderQuantity;
 	}
@@ -133,10 +128,6 @@ public class CommerceProductPriceImpl implements CommerceProductPrice {
 		_quantity = quantity;
 	}
 
-	public void setTaxValue(BigDecimal taxValue) {
-		_taxValue = taxValue;
-	}
-
 	public void setUnitOfMeasureIncrementalOrderQuantity(
 		BigDecimal unitOfMeasureIncrementalOrderQuantity) {
 
@@ -176,7 +167,6 @@ public class CommerceProductPriceImpl implements CommerceProductPrice {
 	private boolean _priceOnApplication;
 	private CommerceMoney _pricingQuantityUnitPrice;
 	private BigDecimal _quantity;
-	private BigDecimal _taxValue;
 	private BigDecimal _unitOfMeasureIncrementalOrderQuantity;
 	private String _unitOfMeasureKey;
 	private CommerceMoney _unitPrice;
