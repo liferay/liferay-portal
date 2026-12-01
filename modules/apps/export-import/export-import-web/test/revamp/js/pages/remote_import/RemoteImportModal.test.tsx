@@ -19,59 +19,126 @@ const REMOTE_INSTANCES = [
 	{id: 2, name: 'UAT'},
 ];
 
-async function renderModal(remoteInstances = REMOTE_INSTANCES) {
-	fetch.mockResponseOnce(JSON.stringify({items: remoteInstances}));
+type MockResponse = {body: string; init?: {status: number}};
 
+function mockFetch({
+	remoteImportProcessResponses = [],
+	remoteInstances = REMOTE_INSTANCES,
+}: {
+	remoteImportProcessResponses?: MockResponse[];
+	remoteInstances?: typeof REMOTE_INSTANCES;
+} = {}) {
+	fetch.mockResponse(async (request) => {
+		if (request.url.includes('/o/remote-instances')) {
+			return {
+				body: JSON.stringify({
+					items: remoteInstances,
+					lastPage: 1,
+					page: 1,
+				}),
+				headers: {'Content-Type': 'application/json'},
+			};
+		}
+
+		const response = remoteImportProcessResponses.shift();
+
+		if (!response) {
+			throw new Error(`Unexpected request to ${request.url}`);
+		}
+
+		return {body: response.body, ...response.init};
+	});
+}
+
+function renderModal() {
 	const closeModal = jest.fn();
 
 	const {container} = render(
 		<RemoteImportModal closeModal={closeModal} exportProcessId={99} />
 	);
 
-	await screen.findByText('execute');
-
 	return {closeModal, container};
 }
 
+async function selectRemoteEnvironment(name: string) {
+	await userEvent.click(screen.getByLabelText(/^remote-environments/));
+
+	await userEvent.click(
+		await screen.findByRole('option', {name}, {timeout: 2000})
+	);
+}
+
+function getRemoteImportProcessRequestBodies() {
+	return fetch.mock.calls
+		.filter(([input]) =>
+			String(
+				typeof input === 'string' || input instanceof URL
+					? input
+					: input?.url
+			).includes('/o/remote-import-processes')
+		)
+		.map(([, init]) => JSON.parse(String(init?.body)));
+}
+
 describe('RemoteImportModal', () => {
+	const {ResizeObserver: ResizeObserverOriginal} = window;
+
+	beforeAll(() => {
+		window.ResizeObserver = jest.fn().mockImplementation(() => ({
+			disconnect: jest.fn(),
+			observe: jest.fn(),
+			unobserve: jest.fn(),
+		}));
+	});
+
+	afterAll(() => {
+		window.ResizeObserver = ResizeObserverOriginal;
+	});
+
 	beforeEach(() => {
 		jest.clearAllMocks();
 	});
 
 	it('has no accessibility violations', async () => {
-		const {container} = await renderModal();
+		mockFetch();
 
-		await screen.findByLabelText(/^remote-environment/);
+		const {container} = renderModal();
 
 		await checkAccessibility({bestPractices: true, context: container});
 	});
 
-	it('explains when there are no remote environments', async () => {
-		await renderModal([]);
+	it('requires at least one remote environment', async () => {
+		mockFetch();
 
-		expect(
-			await screen.findByText('no-remote-environments-have-been-added')
-		).toBeInTheDocument();
+		renderModal();
+
 		expect(screen.getByText('execute').closest('button')).toBeDisabled();
+
+		await selectRemoteEnvironment('UAT');
+
+		expect(screen.getByText('execute').closest('button')).toBeEnabled();
 	});
 
-	it('sends the export to the selected remote environment', async () => {
-		const {closeModal} = await renderModal();
+	it('sends the export once to the selected remote environment', async () => {
+		mockFetch({
+			remoteImportProcessResponses: [{body: JSON.stringify({id: 7})}],
+		});
 
-		await userEvent.selectOptions(
-			await screen.findByLabelText(/^remote-environment/),
-			'UAT'
-		);
+		const {closeModal} = renderModal();
 
-		fetch.mockResponseOnce(JSON.stringify({id: 7}));
+		await selectRemoteEnvironment('UAT');
+		await selectRemoteEnvironment('UAT');
 
 		await userEvent.click(screen.getByText('execute'));
 
 		expect(closeModal).toHaveBeenCalled();
-		expect(JSON.parse(String(fetch.mock.calls[1][1]?.body))).toEqual({
-			exportProcessId: 99,
-			r_remoteInstanceToRemoteImportProcesses_c_remoteInstanceId: 2,
-		});
+		expect(getRemoteImportProcessRequestBodies()).toEqual([
+			{
+				exportProcessId: 99,
+				r_remoteInstanceToRemoteImportProcesses_c_remoteInstanceId: 2,
+			},
+		]);
+		expect(Liferay.Util.openToast).toHaveBeenCalledTimes(1);
 		expect(Liferay.Util.openToast).toHaveBeenCalledWith({
 			message:
 				'the-remote-import-was-requested.-you-will-be-notified-when-it-starts-and-when-it-finishes',
@@ -79,19 +146,92 @@ describe('RemoteImportModal', () => {
 		});
 	});
 
-	it('keeps the modal open when the remote import cannot be added', async () => {
-		const {closeModal} = await renderModal();
+	it('sends the export to every selected remote environment', async () => {
+		mockFetch({
+			remoteImportProcessResponses: [
+				{body: JSON.stringify({id: 7})},
+				{body: JSON.stringify({id: 8})},
+			],
+		});
 
-		await screen.findByLabelText(/^remote-environment/);
+		const {closeModal} = renderModal();
 
-		fetch.mockResponseOnce(
-			JSON.stringify({title: 'Only a successful export can be sent'}),
-			{status: 400}
-		);
+		await selectRemoteEnvironment('Production');
+		await selectRemoteEnvironment('UAT');
+
+		await userEvent.click(screen.getByText('execute'));
+
+		expect(closeModal).toHaveBeenCalled();
+		expect(getRemoteImportProcessRequestBodies()).toEqual([
+			{
+				exportProcessId: 99,
+				r_remoteInstanceToRemoteImportProcesses_c_remoteInstanceId: 1,
+			},
+			{
+				exportProcessId: 99,
+				r_remoteInstanceToRemoteImportProcesses_c_remoteInstanceId: 2,
+			},
+		]);
+		expect(Liferay.Util.openToast).toHaveBeenCalledTimes(1);
+		expect(Liferay.Util.openToast).toHaveBeenCalledWith({
+			message:
+				'the-remote-imports-were-requested.-you-will-be-notified-when-each-one-starts-and-when-it-finishes',
+			type: 'success',
+		});
+	});
+
+	it('keeps only the remote environments that failed', async () => {
+		mockFetch({
+			remoteImportProcessResponses: [
+				{
+					body: JSON.stringify({
+						title: 'The remote instance does not exist',
+					}),
+					init: {status: 400},
+				},
+				{body: JSON.stringify({id: 8})},
+			],
+		});
+
+		const {closeModal} = renderModal();
+
+		await selectRemoteEnvironment('Production');
+		await selectRemoteEnvironment('UAT');
 
 		await userEvent.click(screen.getByText('execute'));
 
 		expect(closeModal).not.toHaveBeenCalled();
+		expect(Liferay.Util.openToast).toHaveBeenCalledTimes(1);
+		expect(Liferay.Util.openToast).toHaveBeenCalledWith({
+			message:
+				'the-remote-import-was-requested.-you-will-be-notified-when-it-starts-and-when-it-finishes',
+			type: 'success',
+		});
+		expect(screen.getByRole('alert')).toBeInTheDocument();
+		expect(screen.getByText('Production')).toBeInTheDocument();
+		expect(screen.queryByText('UAT')).not.toBeInTheDocument();
+	});
+
+	it('keeps the modal open when no remote import can be added', async () => {
+		mockFetch({
+			remoteImportProcessResponses: [
+				{
+					body: JSON.stringify({
+						title: 'Only a successful export can be sent',
+					}),
+					init: {status: 400},
+				},
+			],
+		});
+
+		const {closeModal} = renderModal();
+
+		await selectRemoteEnvironment('UAT');
+
+		await userEvent.click(screen.getByText('execute'));
+
+		expect(closeModal).not.toHaveBeenCalled();
+		expect(Liferay.Util.openToast).not.toHaveBeenCalled();
 		expect(screen.getByRole('alert')).toBeInTheDocument();
 	});
 });
