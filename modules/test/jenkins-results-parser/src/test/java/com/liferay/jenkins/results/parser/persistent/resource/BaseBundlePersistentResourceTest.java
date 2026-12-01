@@ -412,6 +412,7 @@ public class BaseBundlePersistentResourceTest
 		).isArtifactsAvailable();
 
 		Build build = Mockito.mock(Build.class);
+
 		TopLevelBuild topLevelBuild = Mockito.mock(TopLevelBuild.class);
 
 		ReflectionTestUtil.setFieldValue(
@@ -1307,14 +1308,14 @@ public class BaseBundlePersistentResourceTest
 			Mockito.any()
 		);
 
-		Build build = Mockito.mock(Build.class);
-
 		JSONObject buildReportJSONObject = new JSONObject(
 		).put(
 			"buildURL", _getBuildURL()
 		).put(
 			"testrayCaseResultURL", RandomTestUtil.randomString()
 		);
+
+		Build build = Mockito.mock(Build.class);
 
 		Mockito.doReturn(
 			buildReportJSONObject
@@ -1815,13 +1816,13 @@ public class BaseBundlePersistentResourceTest
 				_getBuildURL());
 		}
 
-		Build build = Mockito.mock(Build.class);
-		String producerBuildURL = _getBuildURL();
-
 		TopLevelBuild topLevelBuild = Mockito.mock(TopLevelBuild.class);
 
 		ReflectionTestUtil.setFieldValue(
 			baseBundlePersistentResource, "_topLevelBuild", topLevelBuild);
+
+		Build build = Mockito.mock(Build.class);
+		String producerBuildURL = _getBuildURL();
 
 		try (MockedStatic<BuildFactory> buildFactoryMockedStatic =
 				Mockito.mockStatic(BuildFactory.class);
