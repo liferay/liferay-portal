@@ -25,6 +25,7 @@ public class ListTypeEntryModelDocumentContributor
 	@Override
 	public void contribute(Document document, ListTypeEntry listTypeEntry) {
 		document.addLocalizedText(Field.NAME, listTypeEntry.getNameMap());
+		document.addNumber(Field.PRIORITY, listTypeEntry.getPriority());
 		document.addText("key", listTypeEntry.getKey());
 		document.addKeyword(
 			"listTypeDefinitionId", listTypeEntry.getListTypeDefinitionId());
