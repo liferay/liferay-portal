@@ -143,6 +143,30 @@ describe('OrderableTable', () => {
 		});
 	});
 
+	it('cancels a keyboard move when the handle loses focus', async () => {
+		const onOrderChange = jest.fn();
+
+		render(
+			<OrderableTable
+				{...DEFAULT_PROPS}
+				items={THREE_ITEMS}
+				onOrderChange={onOrderChange}
+			/>
+		);
+
+		screen.getByRole('button', {name: 'drag-One'}).focus();
+
+		await userEvent.keyboard('{Enter}{ArrowDown}{ArrowDown}');
+		await userEvent.tab();
+
+		expect(getRowNames()).toEqual(['One', 'Two', 'Three']);
+		expect(onOrderChange).not.toHaveBeenCalled();
+		screen.getAllByRole('row').forEach((row) => {
+			expect(row).not.toHaveClass('drop-top');
+			expect(row).not.toHaveClass('drop-bottom');
+		});
+	});
+
 	it('has no accessibility violations without search and header', async () => {
 		const {container} = render(
 			<OrderableTable

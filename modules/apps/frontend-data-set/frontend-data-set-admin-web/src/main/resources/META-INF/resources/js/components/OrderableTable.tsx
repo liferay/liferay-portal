@@ -421,7 +421,7 @@ const Table = ({
 						}}
 						onHandleBlur={() => {
 							if (movingIndex === index) {
-								move(index);
+								reset();
 							}
 						}}
 						onHandleKeyDown={(event) =>
