@@ -1,6 +1,6 @@
 Bundle-Name: Liferay Info API
 Bundle-SymbolicName: com.liferay.info.api
-Bundle-Version: 39.0.0
+Bundle-Version: 40.0.0
 Export-Package:\
 	com.liferay.info.collection.provider,\
 	com.liferay.info.constants,\
@@ -32,5 +32,4 @@ Export-Package:\
 	com.liferay.info.permission.provider,\
 	com.liferay.info.search,\
 	com.liferay.info.sort,\
-	com.liferay.info.staging,\
 	com.liferay.info.type
