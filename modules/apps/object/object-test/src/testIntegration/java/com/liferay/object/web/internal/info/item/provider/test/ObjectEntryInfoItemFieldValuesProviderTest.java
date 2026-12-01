@@ -15,12 +15,14 @@ import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.test.util.DLTestUtil;
+import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemFieldValues;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
+import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.info.type.KeyLocalizedLabelPair;
 import com.liferay.info.type.WebImage;
 import com.liferay.layout.test.util.LayoutTestUtil;
@@ -74,6 +76,8 @@ import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.TimeZoneUtil;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
@@ -520,6 +524,72 @@ public class ObjectEntryInfoItemFieldValuesProviderTest {
 		finally {
 			ServiceContextThreadLocal.popServiceContext();
 		}
+	}
+
+	@Test
+	public void testObjectEntryInfoItemFieldValuesProviderWithFriendlyURL()
+		throws Exception {
+
+		_objectDefinition = _addObjectDefinition(
+			new TextObjectFieldBuilder(
+			).labelMap(
+				RandomTestUtil.randomLocaleStringMap()
+			).name(
+				"a" + RandomTestUtil.randomString()
+			).build());
+
+		_objectDefinition =
+			_objectDefinitionLocalService.publishCustomObjectDefinition(
+				TestPropsValues.getUserId(),
+				_objectDefinition.getObjectDefinitionId());
+
+		ObjectEntry objectEntry = _objectEntryLocalService.addObjectEntry(
+			_group.getGroupId(), TestPropsValues.getUserId(),
+			_objectDefinition.getObjectDefinitionId(),
+			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
+			null, Collections.emptyMap(),
+			ServiceContextTestUtil.getServiceContext());
+
+		String defaultURLTitle = StringUtil.toLowerCase(
+			RandomTestUtil.randomString());
+		String spanishURLTitle = StringUtil.toLowerCase(
+			RandomTestUtil.randomString());
+
+		_friendlyURLEntryLocalService.addFriendlyURLEntry(
+			_group.getGroupId(),
+			_portal.getClassNameId(_objectDefinition.getClassName()),
+			objectEntry.getObjectEntryId(),
+			LocaleUtil.toLanguageId(LocaleUtil.US),
+			HashMapBuilder.put(
+				LocaleUtil.toLanguageId(LocaleUtil.SPAIN), spanishURLTitle
+			).put(
+				LocaleUtil.toLanguageId(LocaleUtil.US), defaultURLTitle
+			).build(),
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		InfoItemFieldValuesProvider<ObjectEntry> infoItemFieldValuesProvider =
+			_infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemFieldValuesProvider.class,
+				_objectDefinition.getClassName());
+
+		InfoItemFieldValues infoItemFieldValues =
+			infoItemFieldValuesProvider.getInfoItemFieldValues(objectEntry);
+
+		InfoFieldValue<Object> infoFieldValue =
+			infoItemFieldValues.getInfoFieldValue("objectEntryFriendlyURL");
+
+		InfoLocalizedValue<String> infoLocalizedValue =
+			(InfoLocalizedValue<String>)infoFieldValue.getValue();
+
+		Assert.assertEquals(
+			HashMapBuilder.put(
+				LocaleUtil.SPAIN, spanishURLTitle
+			).put(
+				LocaleUtil.US, defaultURLTitle
+			).build(),
+			infoLocalizedValue.getValues());
+		Assert.assertEquals(
+			defaultURLTitle, infoLocalizedValue.getValue(LocaleUtil.FRANCE));
 	}
 
 	@Test
@@ -995,6 +1065,9 @@ public class ObjectEntryInfoItemFieldValuesProviderTest {
 	@Inject
 	private DLURLHelper _dlURLHelper;
 
+	@Inject
+	private FriendlyURLEntryLocalService _friendlyURLEntryLocalService;
+
 	@DeleteAfterTestRun
 	private Group _group;
 
@@ -1032,6 +1105,9 @@ public class ObjectEntryInfoItemFieldValuesProviderTest {
 
 	@DeleteAfterTestRun
 	private ObjectDefinition _parentObjectDefinition;
+
+	@Inject
+	private Portal _portal;
 
 	@Inject
 	private UserLocalService _userLocalService;
