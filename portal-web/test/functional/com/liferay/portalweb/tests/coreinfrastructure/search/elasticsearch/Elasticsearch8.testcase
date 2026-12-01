@@ -607,7 +607,6 @@ definition {
 	@description = "This is a use case for LPS-177665."
 	@priority = 4
 	test ReindexWithConcurrentExecutionMode {
-		property portal.acceptance = "quarantine";
 		property portal.release = "false";
 		property search.environment.suite.exclude = "true";
 		property test.liferay.virtual.instance = "false";
@@ -630,10 +629,15 @@ definition {
 
 		task ("Assert that the indexNameNext field is now populated in the database table 'CompanyInfo'") {
 			var companyId = JSONCompany.getCompanyId();
+			var sqlResults = "";
 
-			SQL.assertTextInSQLStatementResult(
-				sqlStatement = "SELECT indexNameNext FROM lportal.CompanyInfo WHERE companyId LIKE '%${companyId}%'",
-				text = "liferay-${companyId}");
+			while ((!(contains(${sqlResults}, "liferay-${companyId}"))) && (maxIterations = "10")) {
+				var sqlResults = SQL.executeSQLStatement(sqlStatement = "SELECT indexNameNext FROM lportal.CompanyInfo WHERE companyId LIKE '%${companyId}%'");
+			}
+
+			if (!(contains(${sqlResults}, "liferay-${companyId}"))) {
+				fail("The SQL query result does not contain text: liferay-${companyId}");
+			}
 		}
 
 		task ("Assert that search results are still returned during a reindex") {
