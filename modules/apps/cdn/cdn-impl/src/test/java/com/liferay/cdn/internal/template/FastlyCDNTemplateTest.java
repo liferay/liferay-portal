@@ -8,6 +8,7 @@ package com.liferay.cdn.internal.template;
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -58,6 +59,7 @@ public class FastlyCDNTemplateTest {
 	}
 
 	@Test
+	@TestInfo("LPD-115488")
 	public void testGetCDNCacheControlHeaderName() {
 		Assert.assertEquals(
 			"Surrogate-Control",
@@ -65,6 +67,7 @@ public class FastlyCDNTemplateTest {
 	}
 
 	@Test
+	@TestInfo("LPD-115488")
 	public void testPurgeAll() throws Exception {
 		Assert.assertEquals(
 			_STATUS,
@@ -79,6 +82,7 @@ public class FastlyCDNTemplateTest {
 	}
 
 	@Test
+	@TestInfo("LPD-115488")
 	public void testPurgeCacheTags() throws Exception {
 		String endpoint = RandomTestUtil.randomString();
 
