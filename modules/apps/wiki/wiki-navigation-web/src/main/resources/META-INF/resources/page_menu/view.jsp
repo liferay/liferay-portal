@@ -76,7 +76,7 @@ private String _buildPageMenuLinksHTML(List<MenuItem> menuItems) {
 
 		sb.append("<li>");
 		sb.append("<a href=\"");
-		sb.append(menuItem.getURL());
+		sb.append(HtmlUtil.escapeHREF(menuItem.getURL()));
 		sb.append("\"");
 
 		if (menuItem.getExternalURL()) {
@@ -84,7 +84,7 @@ private String _buildPageMenuLinksHTML(List<MenuItem> menuItems) {
 		}
 
 		sb.append(">");
-		sb.append(name);
+		sb.append(HtmlUtil.escape(name));
 		sb.append("</a>");
 		sb.append("</li>");
 	}
