@@ -3,22 +3,6 @@ definition {
 	var rowNumber = 1;
 
 	@summary = "Default summary"
-	macro addParagraphLinkToAURL(paragraphLink = null) {
-		Click(locator1 = "CKEditor#TOOLBAR_HYPERLINK_BUTTON");
-
-		SelectFrame.selectFrameNoLoading(locator1 = "FormFields#PARAGRAPH_LINK_MODAL");
-
-		SelectFrame(value1 = "relative=top");
-
-		Type(
-			fieldLabel = "URL",
-			locator1 = "FormFields#PARAGRAPH_LINK_TEXT_INPUT",
-			value1 = ${paragraphLink});
-
-		Click(locator1 = "CKEditor#OK_BUTTON");
-	}
-
-	@summary = "Default summary"
 	macro addRepeatableField(fieldName = null, repeatableFieldNumber = null) {
 		Click.javaScriptClick(
 			key_fieldLabel = ${fieldName},
@@ -1865,7 +1849,7 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro viewParagraphField(fieldName = null, fieldTitle = null, fieldValue = null, url = null) {
+	macro viewParagraphField(fieldName = null, fieldTitle = null, fieldValue = null) {
 		if (!(isSet(fieldName))) {
 			var key_fieldName = ${fieldTitle};
 			var key_fieldName = StringUtil.replace(${fieldTitle}, " ", "");
@@ -1883,16 +1867,9 @@ definition {
 				value1 = ${fieldTitle});
 		}
 
-		if (isSet(url)) {
-			AssertElementPresent(
-				key_url = ${url},
-				locator1 = "FormFields#PARAGRAPH_LINK_TEXT_BODY");
-		}
-		else {
-			AssertTextEquals(
-				locator1 = "FormFields#PARAGRAPH_BODY_TEXT_CONTENT",
-				value1 = ${fieldValue});
-		}
+		AssertTextEquals(
+			locator1 = "FormFields#PARAGRAPH_BODY_TEXT_CONTENT",
+			value1 = ${fieldValue});
 	}
 
 	@summary = "Default summary"

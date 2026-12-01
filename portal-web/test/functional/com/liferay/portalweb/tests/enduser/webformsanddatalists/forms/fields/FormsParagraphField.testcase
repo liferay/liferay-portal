@@ -387,33 +387,6 @@ definition {
 		Alert.viewSuccessMessageText(successMessage = "The form was published successfully.");
 	}
 
-	@description = "Verify that a link to a URL can be added to the Body Text"
-	@priority = 5
-	test CanSupportALinkToAURL {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		FormsAdmin.addForm();
-
-		Form.editName(formName = "Form 1");
-
-		Form.gotoAddField(
-			fieldPositionNumber = 0,
-			fieldType = "Paragraph");
-
-		FormFields.addParagraphLinkToAURL(paragraphLink = "www.liferay.com");
-
-		Form.save();
-
-		FormsAdminNavigator.gotoBack();
-
-		FormsAdminNavigator.gotoEditFormByName(formName = "Form 1");
-
-		FormFields.viewParagraphField(
-			fieldTitle = "Paragraph",
-			url = "http://www.liferay.com");
-	}
-
 	@description = "Verify that the Body Text supports HTML"
 	@priority = 5
 	test CanSupportHTML {

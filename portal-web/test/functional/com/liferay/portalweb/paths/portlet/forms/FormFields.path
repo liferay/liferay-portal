@@ -764,21 +764,6 @@
 	<td></td>
 </tr>
 <tr>
-	<td>PARAGRAPH_LINK_MODAL</td>
-	<td>//*[contains(@class,'cke_dialog_contents')]</td>
-	<td></td>
-</tr>
-<tr>
-	<td>PARAGRAPH_LINK_TEXT_BODY</td>
-	<td>//p//a[@href='${key_url}']</td>
-	<td></td>
-</tr>
-<tr>
-	<td>PARAGRAPH_LINK_TEXT_INPUT</td>
-	<td>//div[@class='cke_dialog_body']//label[text()='${fieldLabel}']//..//input[@type='text']</td>
-	<td></td>
-</tr>
-<tr>
 	<td>PARAGRAPH_SPECIFIC_FIELD_BY_BODY</td>
 	<td>//div[contains(@class,'liferay-ddm-form-field-paragraph-text')]/p[contains(.,'${key_bodyName}')]</td>
 	<td></td>

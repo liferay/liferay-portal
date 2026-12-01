@@ -523,6 +523,49 @@ test(
 	}
 );
 
+test(
+	'"Paragraph" field keeps the link added from the editor toolbar',
+	{
+		tag: ['@LPD-117841'],
+	},
+	async ({formBuilderPage, formBuilderSidePanelPage, formsPage, page}) => {
+		const formTitle = 'Form' + getRandomInt();
+
+		const paragraphEditor = await addParagraphField(
+			formBuilderPage,
+			formBuilderSidePanelPage,
+			formTitle
+		);
+
+		await paragraphEditor.pressSequentially('Test');
+		await paragraphEditor.press('ControlOrMeta+a');
+
+		await page.getByRole('button', {name: 'Link'}).click();
+
+		const linkDialog = page.getByRole('dialog', {name: 'Link'});
+
+		await linkDialog.getByLabel('Link URL').fill('http://www.liferay.com');
+
+		await linkDialog.getByRole('button', {name: 'Done'}).click();
+
+		const paragraphLink = page
+			.locator('.liferay-ddm-form-field-paragraph-text')
+			.getByRole('link', {name: 'Test'});
+
+		await expect(paragraphLink).toHaveAttribute(
+			'href',
+			'http://www.liferay.com'
+		);
+
+		await saveAndReopenForm(formBuilderPage, formsPage, formTitle);
+
+		await expect(paragraphLink).toHaveAttribute(
+			'href',
+			'http://www.liferay.com'
+		);
+	}
+);
+
 const content = '<script>alert("Hello! I am an alert box!");</script>';
 const sanitizedContent = '<p>alert("Hello! I am an alert box!");</p>';
 

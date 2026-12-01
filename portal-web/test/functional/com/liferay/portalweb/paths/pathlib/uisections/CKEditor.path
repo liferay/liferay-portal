@@ -295,11 +295,6 @@
 	<td></td>
 </tr>
 <tr>
-	<td>TOOLBAR_HYPERLINK_BUTTON</td>
-	<td>//a[contains(@class,'cke_button__link')] | //button[contains(@class,'ck-button')][.//span[contains(@class,'ck-button__label') and normalize-space(text())='Link']]</td>
-	<td></td>
-</tr>
-<tr>
 	<td>TOOLBAR_IMAGE_BUTTON</td>
 	<td>//button[contains(@class,'ck-button')][.//span[contains(@class,'ck-button__label') and normalize-space(text())='Image']] | //a[contains(@class,'cke_button') and contains(@class,'image')]</td>
 	<td></td>
