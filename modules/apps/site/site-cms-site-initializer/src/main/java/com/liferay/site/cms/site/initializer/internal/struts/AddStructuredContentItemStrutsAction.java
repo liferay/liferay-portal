@@ -8,6 +8,7 @@ package com.liferay.site.cms.site.initializer.internal.struts;
 import com.liferay.fragment.listener.FragmentEntryLinkListenerRegistry;
 import com.liferay.fragment.renderer.FragmentRendererRegistry;
 import com.liferay.fragment.service.FragmentEntryLinkService;
+import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.layout.manager.FormManager;
@@ -18,11 +19,15 @@ import com.liferay.object.rest.dto.v1_0.Status;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManager;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManagerRegistry;
 import com.liferay.object.service.ObjectDefinitionService;
+import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
@@ -97,6 +102,24 @@ public class AddStructuredContentItemStrutsAction implements StrutsAction {
 			},
 			String.valueOf(ParamUtil.getLong(httpServletRequest, "groupId")));
 
+		try {
+			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry =
+				_objectEntryLocalService.getObjectEntry(objectEntry.getId());
+
+			_friendlyURLEntryLocalService.deleteFriendlyURLEntry(
+				serviceBuilderObjectEntry.getNonzeroGroupId(),
+				_portal.getClassNameId(objectDefinition.getClassName()),
+				serviceBuilderObjectEntry.getObjectEntryId());
+		}
+		catch (Exception exception) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"Unable to delete the friendly URL of object entry " +
+						objectEntry.getId(),
+					exception);
+			}
+		}
+
 		httpServletResponse.sendRedirect(
 			HttpComponentsUtil.addParameter(
 				ActionUtil.getEditURL(
@@ -109,6 +132,9 @@ public class AddStructuredContentItemStrutsAction implements StrutsAction {
 
 		return null;
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		AddStructuredContentItemStrutsAction.class);
 
 	@Reference
 	private FormManager _formManager;
@@ -124,6 +150,9 @@ public class AddStructuredContentItemStrutsAction implements StrutsAction {
 	private FragmentRendererRegistry _fragmentRendererRegistry;
 
 	@Reference
+	private FriendlyURLEntryLocalService _friendlyURLEntryLocalService;
+
+	@Reference
 	private InfoItemServiceRegistry _infoItemServiceRegistry;
 
 	@Reference
@@ -133,6 +162,12 @@ public class AddStructuredContentItemStrutsAction implements StrutsAction {
 	private ObjectDefinitionService _objectDefinitionService;
 
 	@Reference
+	private ObjectEntryLocalService _objectEntryLocalService;
+
+	@Reference
 	private ObjectEntryManagerRegistry _objectEntryManagerRegistry;
+
+	@Reference
+	private Portal _portal;
 
 }
