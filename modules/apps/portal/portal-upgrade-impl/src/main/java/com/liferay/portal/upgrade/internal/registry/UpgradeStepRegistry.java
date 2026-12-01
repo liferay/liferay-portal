@@ -41,6 +41,14 @@ public class UpgradeStepRegistry implements UpgradeStepRegistrator.Registry {
 		_upgradeInfosDCLSingleton.destroy(null);
 	}
 
+	public List<StackTraceElement>
+		getReleaseCreationSourceStackTraceElements() {
+
+		getUpgradeInfos();
+
+		return _releaseCreationSourceStackTraceElements;
+	}
+
 	public List<UpgradeStep> getReleaseCreationUpgradeSteps() {
 		getUpgradeInfos();
 
@@ -66,6 +74,9 @@ public class UpgradeStepRegistry implements UpgradeStepRegistrator.Registry {
 			return;
 		}
 
+		StackTraceElement callerStackTraceElement =
+			_getCallerStackTraceElement();
+		List<StackTraceElement> sourceStackTraceElements = new ArrayList<>();
 		List<UpgradeStep> upgradeStepsList = new ArrayList<>();
 
 		for (UpgradeStep upgradeStep : upgradeSteps) {
@@ -75,30 +86,59 @@ public class UpgradeStepRegistry implements UpgradeStepRegistrator.Registry {
 				for (UpgradeStep innerUpgradeStep :
 						upgradeProcess.getUpgradeSteps()) {
 
+					sourceStackTraceElements.add(
+						_getSourceStackTraceElement(null, innerUpgradeStep));
 					upgradeStepsList.add(innerUpgradeStep);
 				}
 			}
 			else {
+				sourceStackTraceElements.add(callerStackTraceElement);
 				upgradeStepsList.add(upgradeStep);
 			}
 		}
 
 		_upgradeInfos.add(
 			new UpgradeInfo(
-				fromSchemaVersionString, toSchemaVersionString,
+				fromSchemaVersionString, false, sourceStackTraceElements,
+				toSchemaVersionString,
 				upgradeStepsList.toArray(new UpgradeStep[0])));
 	}
 
 	@Override
 	public void registerInitialization() {
 		_initialization = true;
+		_initializationStackTraceElement = _getCallerStackTraceElement();
 	}
 
 	@Override
 	public void registerReleaseCreationUpgradeSteps(
 		UpgradeStep... upgradeSteps) {
 
-		Collections.addAll(_releaseCreationUpgradeSteps, upgradeSteps);
+		StackTraceElement callerStackTraceElement =
+			_getCallerStackTraceElement();
+
+		for (UpgradeStep upgradeStep : upgradeSteps) {
+			_releaseCreationSourceStackTraceElements.add(
+				_getSourceStackTraceElement(
+					callerStackTraceElement, upgradeStep));
+			_releaseCreationUpgradeSteps.add(upgradeStep);
+		}
+	}
+
+	private StackTraceElement _getCallerStackTraceElement() {
+		Thread thread = Thread.currentThread();
+
+		for (StackTraceElement stackTraceElement : thread.getStackTrace()) {
+			String className = stackTraceElement.getClassName();
+
+			if (!className.equals(Thread.class.getName()) &&
+				!className.equals(UpgradeStepRegistry.class.getName())) {
+
+				return stackTraceElement;
+			}
+		}
+
+		return null;
 	}
 
 	private String _getFinalSchemaVersion(List<UpgradeInfo> upgradeInfos) {
@@ -121,6 +161,18 @@ public class UpgradeStepRegistry implements UpgradeStepRegistrator.Registry {
 		return finalSchemaVersion.toString();
 	}
 
+	private StackTraceElement _getSourceStackTraceElement(
+		StackTraceElement defaultStackTraceElement, UpgradeStep upgradeStep) {
+
+		if (upgradeStep instanceof UpgradeProcess) {
+			UpgradeProcess upgradeProcess = (UpgradeProcess)upgradeStep;
+
+			return upgradeProcess.getSourceStackTraceElement();
+		}
+
+		return defaultStackTraceElement;
+	}
+
 	private List<UpgradeInfo> _getUpgradeInfos() {
 		UpgradeStepRegistrator upgradeStepRegistrator =
 			_bundleContext.getService(_serviceReference);
@@ -134,7 +186,9 @@ public class UpgradeStepRegistry implements UpgradeStepRegistrator.Registry {
 		}
 		catch (Throwable throwable) {
 			_initialization = false;
+			_initializationStackTraceElement = null;
 
+			_releaseCreationSourceStackTraceElements.clear();
 			_releaseCreationUpgradeSteps.clear();
 			_upgradeInfos.clear();
 
@@ -148,13 +202,19 @@ public class UpgradeStepRegistry implements UpgradeStepRegistrator.Registry {
 			if (_upgradeInfos.isEmpty()) {
 				return Arrays.asList(
 					new UpgradeInfo(
-						"0.0.0", true, "1.0.0", new DummyUpgradeStep()));
+						"0.0.0", true,
+						Collections.singletonList(
+							_initializationStackTraceElement),
+						"1.0.0", new DummyUpgradeStep()));
 			}
 
 			return ListUtil.concat(
 				Arrays.asList(
 					new UpgradeInfo(
-						"0.0.0", true, _getFinalSchemaVersion(_upgradeInfos),
+						"0.0.0", true,
+						Collections.singletonList(
+							_initializationStackTraceElement),
+						_getFinalSchemaVersion(_upgradeInfos),
 						new DummyUpgradeStep())),
 				_upgradeInfos);
 		}
@@ -164,7 +224,10 @@ public class UpgradeStepRegistry implements UpgradeStepRegistrator.Registry {
 
 	private final BundleContext _bundleContext;
 	private boolean _initialization;
+	private StackTraceElement _initializationStackTraceElement;
 	private final boolean _portalUpgraded;
+	private final List<StackTraceElement>
+		_releaseCreationSourceStackTraceElements = new ArrayList<>();
 	private final List<UpgradeStep> _releaseCreationUpgradeSteps =
 		new ArrayList<>();
 	private final ServiceReference<UpgradeStepRegistrator> _serviceReference;

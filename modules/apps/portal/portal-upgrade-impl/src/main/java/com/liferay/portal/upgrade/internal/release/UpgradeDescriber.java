@@ -31,7 +31,6 @@ import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -174,7 +173,10 @@ public class UpgradeDescriber {
 		return jsonObject.put(
 			"registratorClassName", upgradeStepRegistratorClassName
 		).put(
-			"steps", _getStepsJSONArray(upgradeInfo.getUpgradeSteps())
+			"steps",
+			_getStepsJSONArray(
+				upgradeInfo.getSourceStackTraceElements(),
+				upgradeInfo.getUpgradeSteps())
 		).put(
 			"toSchemaVersion", upgradeInfo.getToSchemaVersionString()
 		);
@@ -207,6 +209,8 @@ public class UpgradeDescriber {
 			bundleSymbolicName,
 			_getEdgesJSONArray(upgradeInfos, upgradeStepRegistry),
 			_getStepsJSONArray(
+				upgradeStepRegistry.
+					getReleaseCreationSourceStackTraceElements(),
 				upgradeStepRegistry.getReleaseCreationUpgradeSteps())
 		).put(
 			"schemaVersion", _NULL
@@ -268,6 +272,8 @@ public class UpgradeDescriber {
 
 		if (upgradePlan.getState() == null) {
 			releaseCreationStepsJSONArray = _getStepsJSONArray(
+				upgradeStepRegistry.
+					getReleaseCreationSourceStackTraceElements(),
 				upgradeStepRegistry.getReleaseCreationUpgradeSteps());
 		}
 
@@ -312,24 +318,39 @@ public class UpgradeDescriber {
 		return null;
 	}
 
-	private JSONArray _getStepsJSONArray(Collection<UpgradeStep> upgradeSteps) {
-		JSONArray jsonArray = _jsonFactory.createJSONArray();
+	private JSONArray _getStepsJSONArray(
+		List<StackTraceElement> sourceStackTraceElements,
+		List<UpgradeStep> upgradeSteps) {
 
-		int position = 0;
+		JSONArray jsonArray = JSONUtil.putAll();
 
-		for (UpgradeStep upgradeStep : upgradeSteps) {
-			jsonArray.put(
-				JSONUtil.put(
-					"className", _getClassName(upgradeStep)
-				).put(
-					"operations", _NULL
-				).put(
-					"position", position++
-				).put(
-					"sourceClassName", _NULL
-				).put(
-					"sourceLineNumber", _NULL
-				));
+		for (int index = 0; index < upgradeSteps.size(); index++) {
+			JSONObject jsonObject = JSONUtil.put(
+				"className", _getClassName(upgradeSteps.get(index))
+			).put(
+				"operations", _NULL
+			).put(
+				"position", index
+			).put(
+				"sourceClassName", _NULL
+			).put(
+				"sourceLineNumber", _NULL
+			);
+
+			StackTraceElement stackTraceElement = sourceStackTraceElements.get(
+				index);
+
+			if (stackTraceElement != null) {
+				jsonObject.put(
+					"sourceClassName", stackTraceElement.getClassName());
+
+				if (stackTraceElement.getLineNumber() >= 0) {
+					jsonObject.put(
+						"sourceLineNumber", stackTraceElement.getLineNumber());
+				}
+			}
+
+			jsonArray.put(jsonObject);
 		}
 
 		return jsonArray;

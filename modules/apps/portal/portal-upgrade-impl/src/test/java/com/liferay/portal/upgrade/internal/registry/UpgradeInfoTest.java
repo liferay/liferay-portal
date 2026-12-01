@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.upgrade.UpgradeStep;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Arrays;
+import java.util.Collections;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -41,9 +42,11 @@ public class UpgradeInfoTest {
 		UpgradeStep upgradeStep = new TestUpgradeStep();
 
 		UpgradeInfo upgradeInfo1 = new UpgradeInfo(
-			"0.0.0", true, "1.0.0", upgradeStep);
+			"0.0.0", true, Collections.singletonList(null), "1.0.0",
+			upgradeStep);
 		UpgradeInfo upgradeInfo2 = new UpgradeInfo(
-			"0.0.0", false, "1.0.0", upgradeStep);
+			"0.0.0", false, Collections.singletonList(null), "1.0.0",
+			upgradeStep);
 
 		Assert.assertNotEquals(upgradeInfo1, upgradeInfo2);
 	}

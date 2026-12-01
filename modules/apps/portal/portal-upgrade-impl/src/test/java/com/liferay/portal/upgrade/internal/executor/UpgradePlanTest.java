@@ -14,6 +14,7 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.upgrade.internal.registry.UpgradeInfo;
 
 import java.util.Arrays;
+import java.util.Collections;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -90,7 +91,9 @@ public class UpgradePlanTest {
 	public void testIsInitialRelease() {
 		UpgradePlan upgradePlan = _createUpgradePlan(
 			null, true,
-			new UpgradeInfo("0.0.0", true, "2.0.0", new DummyUpgradeStep()));
+			new UpgradeInfo(
+				"0.0.0", true, Collections.singletonList(null), "2.0.0",
+				new DummyUpgradeStep()));
 
 		Assert.assertTrue(upgradePlan.isInitialRelease());
 

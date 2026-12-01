@@ -9,6 +9,7 @@ import com.liferay.petra.lang.HashUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.upgrade.UpgradeStep;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -22,10 +23,13 @@ public class UpgradeInfo {
 
 	public UpgradeInfo(
 		String fromSchemaVersionString, boolean initialization,
+		List<StackTraceElement> sourceStackTraceElements,
 		String toSchemaVersionString, UpgradeStep... upgradeSteps) {
 
 		_fromSchemaVersionString = fromSchemaVersionString;
 		_initialization = initialization;
+		_sourceStackTraceElements = Collections.unmodifiableList(
+			new ArrayList<>(sourceStackTraceElements));
 		_toSchemaVersionString = toSchemaVersionString;
 		_upgradeSteps = Collections.unmodifiableList(
 			Arrays.asList(upgradeSteps.clone()));
@@ -36,8 +40,9 @@ public class UpgradeInfo {
 		UpgradeStep... upgradeSteps) {
 
 		this(
-			fromSchemaVersionString, false, toSchemaVersionString,
-			upgradeSteps);
+			fromSchemaVersionString, false,
+			Collections.nCopies(upgradeSteps.length, null),
+			toSchemaVersionString, upgradeSteps);
 	}
 
 	@Override
@@ -68,6 +73,10 @@ public class UpgradeInfo {
 
 	public String getFromSchemaVersionString() {
 		return _fromSchemaVersionString;
+	}
+
+	public List<StackTraceElement> getSourceStackTraceElements() {
+		return _sourceStackTraceElements;
 	}
 
 	public String getToSchemaVersionString() {
@@ -110,6 +119,7 @@ public class UpgradeInfo {
 
 	private final String _fromSchemaVersionString;
 	private final boolean _initialization;
+	private final List<StackTraceElement> _sourceStackTraceElements;
 	private final String _toSchemaVersionString;
 	private final List<UpgradeStep> _upgradeSteps;
 

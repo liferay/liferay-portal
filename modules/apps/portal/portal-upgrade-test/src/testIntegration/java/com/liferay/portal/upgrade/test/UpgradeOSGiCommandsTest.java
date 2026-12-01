@@ -135,15 +135,18 @@ public class UpgradeOSGiCommandsTest {
 
 			JSONArray stepsJSONArray = edgeJSONObject.getJSONArray("steps");
 
+			_assertStepJSONObject(
+				TestPostUpgradeStep.class, 2, null,
+				stepsJSONArray.getJSONObject(2));
+			_assertStepJSONObject(
+				TestPreUpgradeStep.class, 0, null,
+				stepsJSONArray.getJSONObject(0));
+			_assertStepJSONObject(
+				TestUpgradeProcess.class, 1, UpgradeOSGiCommandsTest.class,
+				stepsJSONArray.getJSONObject(1));
+
 			Assert.assertEquals(
 				stepsJSONArray.toString(), 3, stepsJSONArray.length());
-
-			_assertStepJSONObject(
-				TestPreUpgradeStep.class, 0, stepsJSONArray.getJSONObject(0));
-			_assertStepJSONObject(
-				TestUpgradeProcess.class, 1, stepsJSONArray.getJSONObject(1));
-			_assertStepJSONObject(
-				TestPostUpgradeStep.class, 2, stepsJSONArray.getJSONObject(2));
 
 			Assert.assertEquals(0, testUpgradeProcess.getUpgradesCount());
 
@@ -189,6 +192,13 @@ public class UpgradeOSGiCommandsTest {
 
 			Assert.assertEquals(
 				"0.0.0", edgeJSONObject.getString("fromSchemaVersion"));
+
+			JSONArray stepsJSONArray = edgeJSONObject.getJSONArray("steps");
+
+			_assertStepJSONObject(
+				DummyUpgradeStep.class, 0, UpgradeOSGiCommandsTest.class,
+				stepsJSONArray.getJSONObject(0));
+
 			Assert.assertEquals(
 				"1.0.0", edgeJSONObject.getString("toSchemaVersion"));
 
@@ -209,10 +219,7 @@ public class UpgradeOSGiCommandsTest {
 			edgeJSONObject = _getEdgeJSONObject(
 				moduleJSONObject.getJSONArray("edges"), "1.3.0", "2.0.0");
 
-			JSONArray stepsJSONArray = edgeJSONObject.getJSONArray("steps");
-
-			Assert.assertEquals(
-				stepsJSONArray.toString(), 2, stepsJSONArray.length());
+			stepsJSONArray = edgeJSONObject.getJSONArray("steps");
 
 			JSONObject stepJSONObject = stepsJSONArray.getJSONObject(0);
 
@@ -221,6 +228,11 @@ public class UpgradeOSGiCommandsTest {
 					"AccountGroupAccountEntryRelUpgradeProcess",
 				stepJSONObject.getString("className"));
 
+			_assertSourceJSONObject(
+				"com.liferay.account.internal.upgrade.registry." +
+					"AccountServiceUpgradeStepRegistrator",
+				stepJSONObject);
+
 			stepJSONObject = stepsJSONArray.getJSONObject(1);
 
 			Assert.assertEquals(
@@ -228,6 +240,14 @@ public class UpgradeOSGiCommandsTest {
 					"dropTables",
 				stepJSONObject.getString("className"));
 			Assert.assertEquals(1, stepJSONObject.getInt("position"));
+
+			_assertSourceJSONObject(
+				"com.liferay.account.internal.upgrade.v2_0_0." +
+					"AccountGroupAccountEntryRelUpgradeProcess",
+				stepJSONObject);
+
+			Assert.assertEquals(
+				stepsJSONArray.toString(), 2, stepsJSONArray.length());
 		}
 		finally {
 			_releaseLocalService.deleteRelease(release);
@@ -588,17 +608,39 @@ public class UpgradeOSGiCommandsTest {
 			failedBundleSymbolicNames.contains(bundleSymbolicName));
 	}
 
+	private void _assertSourceJSONObject(
+		String expectedSourceClassName, JSONObject stepJSONObject) {
+
+		if (expectedSourceClassName == null) {
+			Assert.assertTrue(stepJSONObject.isNull("sourceClassName"));
+			Assert.assertTrue(stepJSONObject.isNull("sourceLineNumber"));
+
+			return;
+		}
+
+		Assert.assertEquals(
+			expectedSourceClassName,
+			stepJSONObject.getString("sourceClassName"));
+		Assert.assertFalse(stepJSONObject.isNull("sourceLineNumber"));
+	}
+
 	private void _assertStepJSONObject(
 		Class<?> expectedClass, int expectedPosition,
-		JSONObject stepJSONObject) {
+		Class<?> expectedSourceClass, JSONObject stepJSONObject) {
 
 		Assert.assertEquals(
 			expectedClass.getName(), stepJSONObject.getString("className"));
 		Assert.assertTrue(stepJSONObject.isNull("operations"));
 		Assert.assertEquals(
 			expectedPosition, stepJSONObject.getInt("position"));
-		Assert.assertTrue(stepJSONObject.isNull("sourceClassName"));
-		Assert.assertTrue(stepJSONObject.isNull("sourceLineNumber"));
+
+		String expectedSourceClassName = null;
+
+		if (expectedSourceClass != null) {
+			expectedSourceClassName = expectedSourceClass.getName();
+		}
+
+		_assertSourceJSONObject(expectedSourceClassName, stepJSONObject);
 	}
 
 	private JSONObject _describe(String... arguments) throws Exception {
