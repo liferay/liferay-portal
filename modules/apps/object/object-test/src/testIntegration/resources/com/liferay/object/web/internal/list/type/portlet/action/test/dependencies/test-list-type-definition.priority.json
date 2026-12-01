@@ -1,0 +1,34 @@
+{
+	"externalReferenceCode": "TESTLISTTYPEDEFINITIONPRIORITY",
+	"listTypeEntries": [
+		{
+			"key": "able",
+			"name": "Able",
+			"name_i18n": {
+				"en-US": "Able"
+			},
+			"priority": 3000
+		},
+		{
+			"key": "baker",
+			"name": "Baker",
+			"name_i18n": {
+				"en-US": "Baker"
+			},
+			"priority": 500
+		},
+		{
+			"key": "charlie",
+			"name": "Charlie",
+			"name_i18n": {
+				"en-US": "Charlie"
+			},
+			"priority": 2500
+		}
+	],
+	"name": "TestListTypeDefinitionPriority",
+	"name_i18n": {
+		"en-US": "TestListTypeDefinitionPriority"
+	},
+	"system": false
+}

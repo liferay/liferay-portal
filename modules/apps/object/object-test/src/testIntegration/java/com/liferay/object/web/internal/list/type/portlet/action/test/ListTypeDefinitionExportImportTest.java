@@ -9,8 +9,11 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.headless.admin.list.type.dto.v1_0.ListTypeDefinition;
 import com.liferay.headless.admin.list.type.resource.v1_0.ListTypeDefinitionResource;
 import com.liferay.object.web.internal.BaseExportImportTestCase;
+import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -24,6 +27,9 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import org.skyscreamer.jsonassert.JSONAssert;
+import org.skyscreamer.jsonassert.JSONCompareMode;
 
 /**
  * @author Guilherme Sa
@@ -68,6 +74,57 @@ public class ListTypeDefinitionExportImportTest
 			"test-list-type-definition.site-default-locale.json",
 			"TESTLISTTYPEDEFINITIONPORTUGUESE",
 			"TestListTypeDefinitionPortuguese");
+
+		// Priority
+
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					true, "LPD-106273")) {
+
+			importJSON(
+				"TESTLISTTYPEDEFINITIONPRIORITY",
+				read("test-list-type-definition.priority.json"),
+				"TestListTypeDefinitionPriority");
+
+			String expectedJSON = JSONUtil.put(
+				"listTypeEntries",
+				JSONUtil.putAll(
+					JSONUtil.put(
+						"key", "baker"
+					).put(
+						"priority", 500
+					),
+					JSONUtil.put(
+						"key", "charlie"
+					).put(
+						"priority", 2500
+					),
+					JSONUtil.put(
+						"key", "able"
+					).put(
+						"priority", 3000
+					))
+			).toString();
+
+			String exportJSON = getExportJSON("TestListTypeDefinitionPriority");
+
+			JSONAssert.assertEquals(
+				expectedJSON, exportJSON, JSONCompareMode.STRICT_ORDER);
+
+			_listTypeDefinitionResource.deleteListTypeDefinition(
+				getId("TestListTypeDefinitionPriority"));
+
+			importJSON(
+				"TESTLISTTYPEDEFINITIONPRIORITY", exportJSON,
+				"TestListTypeDefinitionPriority");
+
+			JSONAssert.assertEquals(
+				expectedJSON, getExportJSON("TestListTypeDefinitionPriority"),
+				JSONCompareMode.STRICT_ORDER);
+
+			_listTypeDefinitionResource.deleteListTypeDefinition(
+				getId("TestListTypeDefinitionPriority"));
+		}
 	}
 
 	@Override
