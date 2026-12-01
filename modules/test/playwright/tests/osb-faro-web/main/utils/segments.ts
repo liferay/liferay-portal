@@ -65,9 +65,7 @@ export async function createBatchSegment(page: Page) {
 	await clickAndExpectToBeVisible({
 		autoClick: true,
 		target: page.getByTestId('batch-segment-dropdown-item'),
-		trigger: page
-			.getByRole('button', {name: 'Menu'})
-			.filter({hasText: 'New Segment'}),
+		trigger: page.getByRole('button', {name: 'New Segment'}),
 	});
 }
 
