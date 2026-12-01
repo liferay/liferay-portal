@@ -5,6 +5,7 @@
 
 package com.liferay.portal.vulcan.internal.resource;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceMapper;
@@ -383,43 +384,43 @@ public class OpenAPIResourceImpl implements OpenAPIResource {
 	protected void activate(BundleContext bundleContext)
 		throws InvalidSyntaxException {
 
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, null,
-			"(" + JaxrsWhiteboardConstants.JAX_RS_RESOURCE + "=true)",
-			new PropertyServiceReferenceMapper<>("component.name"),
-			new ServiceTrackerCustomizer<Object, String>() {
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openSingleValueMap(
+				bundleContext, null,
+				"(" + JaxrsWhiteboardConstants.JAX_RS_RESOURCE + "=true)",
+				new PropertyServiceReferenceMapper<>("component.name"),
+				new ServiceTrackerCustomizer<Object, String>() {
 
-				@Override
-				public String addingService(
-					ServiceReference<Object> serviceReference) {
+					@Override
+					public String addingService(
+						ServiceReference<Object> serviceReference) {
 
-					return (String)serviceReference.getProperty(
-						"entity.class.name");
-				}
+						return (String)serviceReference.getProperty(
+							"entity.class.name");
+					}
 
-				@Override
-				public void modifiedService(
-					ServiceReference<Object> serviceReference,
-					String entityClassName) {
-				}
+					@Override
+					public void modifiedService(
+						ServiceReference<Object> serviceReference,
+						String entityClassName) {
+					}
 
-				@Override
-				public void removedService(
-					ServiceReference<Object> serviceReference,
-					String entityClassName) {
-				}
+					@Override
+					public void removedService(
+						ServiceReference<Object> serviceReference,
+						String entityClassName) {
+					}
 
-			});
+				}));
 
-		_trackedOpenAPIContributors = ServiceTrackerListFactory.open(
-			bundleContext, OpenAPIContributor.class);
+		_trackedOpenAPIContributors = _activationScope.add(
+			ServiceTrackerListFactory.open(
+				bundleContext, OpenAPIContributor.class));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_trackedOpenAPIContributors.close();
-
-		_serviceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	private static String _getUpdatedReference(
@@ -1565,6 +1566,8 @@ public class OpenAPIResourceImpl implements OpenAPIResource {
 
 	private static final Pattern _pattern = Pattern.compile(
 		"\\{(.*)(:.*)(/?)\\}");
+
+	private final ActivationScope _activationScope = new ActivationScope();
 
 	@Reference
 	private ConfigurationAdmin _configurationAdmin;
