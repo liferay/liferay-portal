@@ -7,6 +7,7 @@ package com.liferay.site.admin.web.internal.configuration.admin.display;
 
 import com.liferay.configuration.admin.display.ConfigurationScreen;
 import com.liferay.configuration.admin.display.ConfigurationScreenWrapper;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
@@ -23,18 +24,21 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.site.admin.web.internal.helper.LayoutSetPrototypeLinkHelper;
 import com.liferay.site.settings.configuration.admin.display.SiteSettingsConfigurationScreenContributor;
 import com.liferay.site.settings.configuration.admin.display.SiteSettingsConfigurationScreenFactory;
 import com.liferay.sites.kernel.util.Sites;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.Serializable;
 
 import java.util.Dictionary;
 import java.util.Locale;
 
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -45,11 +49,21 @@ import org.osgi.service.component.annotations.Reference;
 public class PagesSiteSettingsConfigurationScreenWrapper
 	extends ConfigurationScreenWrapper {
 
+	@Activate
+	protected void activate() {
+		_layoutSetPrototypeLinkHelper = new LayoutSetPrototypeLinkHelper(
+			_configurationProvider, _language, _layoutSetLocalService,
+			_layoutSetPrototypeLocalService, _sites);
+	}
+
 	@Override
 	protected ConfigurationScreen getConfigurationScreen() {
 		return _siteSettingsConfigurationScreenFactory.create(
 			new PagesSiteSettingsConfigurationScreenContributor());
 	}
+
+	@Reference
+	private ConfigurationProvider _configurationProvider;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
@@ -59,6 +73,8 @@ public class PagesSiteSettingsConfigurationScreenWrapper
 
 	@Reference
 	private LayoutSetLocalService _layoutSetLocalService;
+
+	private LayoutSetPrototypeLinkHelper _layoutSetPrototypeLinkHelper;
 
 	@Reference
 	private LayoutSetPrototypeLocalService _layoutSetPrototypeLocalService;
@@ -229,6 +245,19 @@ public class PagesSiteSettingsConfigurationScreenWrapper
 			}
 
 			return false;
+		}
+
+		@Override
+		public void setAttributes(
+			HttpServletRequest httpServletRequest,
+			HttpServletResponse httpServletResponse) {
+
+			SiteSettingsConfigurationScreenContributor.super.setAttributes(
+				httpServletRequest, httpServletResponse);
+
+			httpServletRequest.setAttribute(
+				LayoutSetPrototypeLinkHelper.class.getName(),
+				_layoutSetPrototypeLinkHelper);
 		}
 
 		private LayoutSetPrototype _fetchLayoutSetPrototype(

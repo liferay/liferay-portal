@@ -7,22 +7,28 @@ package com.liferay.site.admin.web.internal.configuration.admin.display;
 
 import com.liferay.configuration.admin.display.ConfigurationScreen;
 import com.liferay.configuration.admin.display.ConfigurationScreenWrapper;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.LayoutSetPrototype;
+import com.liferay.portal.kernel.service.LayoutSetLocalService;
 import com.liferay.portal.kernel.service.LayoutSetPrototypeLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.site.admin.web.internal.helper.LayoutSetPrototypeLinkHelper;
 import com.liferay.site.settings.configuration.admin.display.SiteSettingsConfigurationScreenContributor;
 import com.liferay.site.settings.configuration.admin.display.SiteSettingsConfigurationScreenFactory;
+import com.liferay.sites.kernel.util.Sites;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Locale;
 
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -33,6 +39,13 @@ import org.osgi.service.component.annotations.Reference;
 public class PublicPrivatePagesSiteSettingsConfigurationScreenWrapper
 	extends ConfigurationScreenWrapper {
 
+	@Activate
+	protected void activate() {
+		_layoutSetPrototypeLinkHelper = new LayoutSetPrototypeLinkHelper(
+			_configurationProvider, _language, _layoutSetLocalService,
+			_layoutSetPrototypeLocalService, _sites);
+	}
+
 	@Override
 	protected ConfigurationScreen getConfigurationScreen() {
 		return _siteSettingsConfigurationScreenFactory.create(
@@ -40,7 +53,15 @@ public class PublicPrivatePagesSiteSettingsConfigurationScreenWrapper
 	}
 
 	@Reference
+	private ConfigurationProvider _configurationProvider;
+
+	@Reference
 	private Language _language;
+
+	@Reference
+	private LayoutSetLocalService _layoutSetLocalService;
+
+	private LayoutSetPrototypeLinkHelper _layoutSetPrototypeLinkHelper;
 
 	@Reference
 	private LayoutSetPrototypeLocalService _layoutSetPrototypeLocalService;
@@ -51,6 +72,9 @@ public class PublicPrivatePagesSiteSettingsConfigurationScreenWrapper
 	@Reference
 	private SiteSettingsConfigurationScreenFactory
 		_siteSettingsConfigurationScreenFactory;
+
+	@Reference
+	private Sites _sites;
 
 	private class PublicPrivatePagesSiteSettingsConfigurationScreenContributor
 		implements SiteSettingsConfigurationScreenContributor {
@@ -116,6 +140,19 @@ public class PublicPrivatePagesSiteSettingsConfigurationScreenWrapper
 			}
 
 			return false;
+		}
+
+		@Override
+		public void setAttributes(
+			HttpServletRequest httpServletRequest,
+			HttpServletResponse httpServletResponse) {
+
+			SiteSettingsConfigurationScreenContributor.super.setAttributes(
+				httpServletRequest, httpServletResponse);
+
+			httpServletRequest.setAttribute(
+				LayoutSetPrototypeLinkHelper.class.getName(),
+				_layoutSetPrototypeLinkHelper);
 		}
 
 	}

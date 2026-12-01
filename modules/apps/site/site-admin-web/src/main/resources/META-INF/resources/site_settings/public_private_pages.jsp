@@ -48,30 +48,25 @@ if (publicLayoutSet != null) {
 <aui:model-context bean="<%= liveGroup %>" model="<%= Group.class %>" />
 
 <%
-boolean disableLayoutSetPrototypeInput = false;
+LayoutSetPrototypeLinkHelper layoutSetPrototypeLinkHelper = (LayoutSetPrototypeLinkHelper)request.getAttribute(LayoutSetPrototypeLinkHelper.class.getName());
 
-SiteAdminConfiguration siteAdminConfiguration = ConfigurationProviderUtil.getSystemConfiguration(SiteAdminConfiguration.class);
-
-if (!LanguageUtil.isInheritLocales(siteGroup) && !siteAdminConfiguration.enableCustomLanguagesWithTemplatePropagation()) {
-	disableLayoutSetPrototypeInput = true;
-}
-
-boolean hasUnlinkLayoutSetPrototypePermission = PortalPermissionUtil.contains(permissionChecker, ActionKeys.UNLINK_LAYOUT_SET_PROTOTYPE);
+boolean inheritLocalesRequired = layoutSetPrototypeLinkHelper.isInheritLocalesRequired(siteGroup);
+boolean layoutSetPrototypeLinkEnabledUpdateable = layoutSetPrototypeLinkHelper.isLayoutSetPrototypeLinkEnabledUpdateable(siteGroup, permissionChecker);
 %>
 
 <div class="sheet-subtitle"><liferay-ui:message key="public-pages" /></div>
 
 <aui:field-wrapper cssClass="form-group">
 	<c:choose>
-		<c:when test="<%= (publicLayoutSetPrototype == null) && (siteGroup.getPublicLayoutsPageCount() == 0) && !layoutSetPrototypes.isEmpty() %>">
-			<c:if test="<%= disableLayoutSetPrototypeInput %>">
+		<c:when test="<%= layoutSetPrototypeLinkHelper.isLayoutSetPrototypeLinkUpdateable(siteGroup, false) && !layoutSetPrototypes.isEmpty() %>">
+			<c:if test="<%= inheritLocalesRequired %>">
 				<clay:alert
 					displayType="info"
 					message="you-cannot-apply-a-site-template-because-you-modified-the-display-settings-of-this-site"
 				/>
 			</c:if>
 
-			<aui:select disabled="<%= disableLayoutSetPrototypeInput %>" helpMessage="site-templates-with-an-incompatible-application-adapter-are-disabled" label="site-template" name="publicLayoutSetPrototypeId">
+			<aui:select disabled="<%= inheritLocalesRequired %>" helpMessage="site-templates-with-an-incompatible-application-adapter-are-disabled" label="site-template" name="publicLayoutSetPrototypeId">
 				<aui:option label="none" selected="<%= true %>" value="" />
 
 				<%
@@ -87,25 +82,23 @@ boolean hasUnlinkLayoutSetPrototypePermission = PortalPermissionUtil.contains(pe
 
 			</aui:select>
 
-			<c:if test="<%= !siteGroup.isStaged() %>">
-				<c:choose>
-					<c:when test="<%= hasUnlinkLayoutSetPrototypePermission %>">
-						<div class="hide" id="<portlet:namespace />publicLayoutSetPrototypeIdOptions">
-							<c:if test="<%= disableLayoutSetPrototypeInput %>">
-								<clay:alert
-									displayType="info"
-									message="you-cannot-enable-the-propagation-of-changes-because-you-modified-the-display-settings-of-this-site"
-								/>
-							</c:if>
+			<c:choose>
+				<c:when test="<%= layoutSetPrototypeLinkEnabledUpdateable %>">
+					<div class="hide" id="<portlet:namespace />publicLayoutSetPrototypeIdOptions">
+						<c:if test="<%= inheritLocalesRequired %>">
+							<clay:alert
+								displayType="info"
+								message="you-cannot-enable-the-propagation-of-changes-because-you-modified-the-display-settings-of-this-site"
+							/>
+						</c:if>
 
-							<aui:input disabled="<%= disableLayoutSetPrototypeInput %>" helpMessage="enable-propagation-of-changes-from-the-site-template-help" inlineLabel="right" label="enable-propagation-of-changes-from-the-site-template" labelCssClass="simple-toggle-switch" name="publicLayoutSetPrototypeLinkEnabled" type="toggle-switch" value="<%= publicLayoutSetPrototypeLinkEnabled %>" />
-						</div>
-					</c:when>
-					<c:otherwise>
-						<aui:input name="publicLayoutSetPrototypeLinkEnabled" type="hidden" value="<%= true %>" />
-					</c:otherwise>
-				</c:choose>
-			</c:if>
+						<aui:input disabled="<%= inheritLocalesRequired %>" helpMessage="enable-propagation-of-changes-from-the-site-template-help" inlineLabel="right" label="enable-propagation-of-changes-from-the-site-template" labelCssClass="simple-toggle-switch" name="publicLayoutSetPrototypeLinkEnabled" type="toggle-switch" value="<%= publicLayoutSetPrototypeLinkEnabled %>" />
+					</div>
+				</c:when>
+				<c:otherwise>
+					<aui:input name="publicLayoutSetPrototypeLinkEnabled" type="hidden" value="<%= layoutSetPrototypeLinkHelper.isDefaultLayoutSetPrototypeLinkEnabled(siteGroup) %>" />
+				</c:otherwise>
+			</c:choose>
 		</c:when>
 		<c:otherwise>
 			<c:choose>
@@ -120,15 +113,15 @@ boolean hasUnlinkLayoutSetPrototypePermission = PortalPermissionUtil.contains(pe
 			</c:choose>
 
 			<c:choose>
-				<c:when test="<%= (publicLayoutSetPrototype != null) && !siteGroup.isStaged() && hasUnlinkLayoutSetPrototypePermission %>">
-					<c:if test="<%= disableLayoutSetPrototypeInput %>">
+				<c:when test="<%= (publicLayoutSetPrototype != null) && layoutSetPrototypeLinkEnabledUpdateable %>">
+					<c:if test="<%= inheritLocalesRequired %>">
 						<clay:alert
 							displayType="info"
 							message="you-cannot-enable-the-propagation-of-changes-because-you-modified-the-display-settings-of-this-site"
 						/>
 					</c:if>
 
-					<aui:input disabled="<%= disableLayoutSetPrototypeInput %>" inlineLabel="right" label='<%= LanguageUtil.format(request, "enable-propagation-of-changes-from-the-site-template-x", HtmlUtil.escape(publicLayoutSetPrototype.getName(locale)), false) %>' labelCssClass="simple-toggle-switch" name="publicLayoutSetPrototypeLinkEnabled" type="toggle-switch" value="<%= publicLayoutSetPrototypeLinkEnabled %>" />
+					<aui:input disabled="<%= inheritLocalesRequired %>" inlineLabel="right" label='<%= LanguageUtil.format(request, "enable-propagation-of-changes-from-the-site-template-x", HtmlUtil.escape(publicLayoutSetPrototype.getName(locale)), false) %>' labelCssClass="simple-toggle-switch" name="publicLayoutSetPrototypeLinkEnabled" type="toggle-switch" value="<%= publicLayoutSetPrototypeLinkEnabled %>" />
 				</c:when>
 				<c:when test="<%= publicLayoutSetPrototype != null %>">
 					<liferay-ui:message arguments="<%= HtmlUtil.escape(publicLayoutSetPrototype.getName(locale)) %>" key="these-pages-are-linked-to-site-template-x" translateArguments="<%= false %>" />
@@ -144,15 +137,15 @@ boolean hasUnlinkLayoutSetPrototypePermission = PortalPermissionUtil.contains(pe
 
 <aui:field-wrapper cssClass="form-group">
 	<c:choose>
-		<c:when test="<%= (privateLayoutSetPrototype == null) && (siteGroup.getPrivateLayoutsPageCount() == 0) && !layoutSetPrototypes.isEmpty() %>">
-			<c:if test="<%= disableLayoutSetPrototypeInput %>">
+		<c:when test="<%= layoutSetPrototypeLinkHelper.isLayoutSetPrototypeLinkUpdateable(siteGroup, true) && !layoutSetPrototypes.isEmpty() %>">
+			<c:if test="<%= inheritLocalesRequired %>">
 				<clay:alert
 					displayType="info"
 					message="you-cannot-apply-a-site-template-because-you-modified-the-display-settings-of-this-site"
 				/>
 			</c:if>
 
-			<aui:select disabled="<%= disableLayoutSetPrototypeInput %>" helpMessage="site-templates-with-an-incompatible-application-adapter-are-disabled" label="site-template" name="privateLayoutSetPrototypeId">
+			<aui:select disabled="<%= inheritLocalesRequired %>" helpMessage="site-templates-with-an-incompatible-application-adapter-are-disabled" label="site-template" name="privateLayoutSetPrototypeId">
 				<aui:option label="none" selected="<%= true %>" value="" />
 
 				<%
@@ -168,25 +161,23 @@ boolean hasUnlinkLayoutSetPrototypePermission = PortalPermissionUtil.contains(pe
 
 			</aui:select>
 
-			<c:if test="<%= !siteGroup.isStaged() %>">
-				<c:choose>
-					<c:when test="<%= hasUnlinkLayoutSetPrototypePermission %>">
-						<div class="hide" id="<portlet:namespace />privateLayoutSetPrototypeIdOptions">
-							<c:if test="<%= disableLayoutSetPrototypeInput %>">
-								<clay:alert
-									displayType="info"
-									message="you-cannot-enable-the-propagation-of-changes-because-you-modified-the-display-settings-of-this-site"
-								/>
-							</c:if>
+			<c:choose>
+				<c:when test="<%= layoutSetPrototypeLinkEnabledUpdateable %>">
+					<div class="hide" id="<portlet:namespace />privateLayoutSetPrototypeIdOptions">
+						<c:if test="<%= inheritLocalesRequired %>">
+							<clay:alert
+								displayType="info"
+								message="you-cannot-enable-the-propagation-of-changes-because-you-modified-the-display-settings-of-this-site"
+							/>
+						</c:if>
 
-							<aui:input disabled="<%= disableLayoutSetPrototypeInput %>" helpMessage="enable-propagation-of-changes-from-the-site-template-help" inlineLabel="right" label="enable-propagation-of-changes-from-the-site-template" labelCssClass="simple-toggle-switch" name="privateLayoutSetPrototypeLinkEnabled" type="toggle-switch" value="<%= privateLayoutSetPrototypeLinkEnabled %>" />
-						</div>
-					</c:when>
-					<c:otherwise>
-						<aui:input name="privateLayoutSetPrototypeLinkEnabled" type="hidden" value="<%= true %>" />
-					</c:otherwise>
-				</c:choose>
-			</c:if>
+						<aui:input disabled="<%= inheritLocalesRequired %>" helpMessage="enable-propagation-of-changes-from-the-site-template-help" inlineLabel="right" label="enable-propagation-of-changes-from-the-site-template" labelCssClass="simple-toggle-switch" name="privateLayoutSetPrototypeLinkEnabled" type="toggle-switch" value="<%= privateLayoutSetPrototypeLinkEnabled %>" />
+					</div>
+				</c:when>
+				<c:otherwise>
+					<aui:input name="privateLayoutSetPrototypeLinkEnabled" type="hidden" value="<%= layoutSetPrototypeLinkHelper.isDefaultLayoutSetPrototypeLinkEnabled(siteGroup) %>" />
+				</c:otherwise>
+			</c:choose>
 		</c:when>
 		<c:otherwise>
 			<c:choose>
@@ -201,15 +192,15 @@ boolean hasUnlinkLayoutSetPrototypePermission = PortalPermissionUtil.contains(pe
 			</c:choose>
 
 			<c:choose>
-				<c:when test="<%= (privateLayoutSetPrototype != null) && !siteGroup.isStaged() && hasUnlinkLayoutSetPrototypePermission %>">
-					<c:if test="<%= disableLayoutSetPrototypeInput %>">
+				<c:when test="<%= (privateLayoutSetPrototype != null) && layoutSetPrototypeLinkEnabledUpdateable %>">
+					<c:if test="<%= inheritLocalesRequired %>">
 						<clay:alert
 							displayType="info"
 							message="you-cannot-enable-the-propagation-of-changes-because-you-modified-the-display-settings-of-this-site"
 						/>
 					</c:if>
 
-					<aui:input disabled="<%= disableLayoutSetPrototypeInput %>" inlineLabel="right" label='<%= LanguageUtil.format(request, "enable-propagation-of-changes-from-the-site-template-x", HtmlUtil.escape(privateLayoutSetPrototype.getName(locale)), false) %>' labelCssClass="simple-toggle-switch" name="privateLayoutSetPrototypeLinkEnabled" type="toggle-switch" value="<%= privateLayoutSetPrototypeLinkEnabled %>" />
+					<aui:input disabled="<%= inheritLocalesRequired %>" inlineLabel="right" label='<%= LanguageUtil.format(request, "enable-propagation-of-changes-from-the-site-template-x", HtmlUtil.escape(privateLayoutSetPrototype.getName(locale)), false) %>' labelCssClass="simple-toggle-switch" name="privateLayoutSetPrototypeLinkEnabled" type="toggle-switch" value="<%= privateLayoutSetPrototypeLinkEnabled %>" />
 				</c:when>
 				<c:when test="<%= privateLayoutSetPrototype != null %>">
 					<liferay-ui:message arguments="<%= HtmlUtil.escape(privateLayoutSetPrototype.getName(locale)) %>" key="these-pages-are-linked-to-site-template-x" translateArguments="<%= false %>" />
