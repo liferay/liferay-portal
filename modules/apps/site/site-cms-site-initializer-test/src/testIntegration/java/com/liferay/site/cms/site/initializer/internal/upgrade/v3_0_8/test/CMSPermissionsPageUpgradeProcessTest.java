@@ -167,9 +167,6 @@ public class CMSPermissionsPageUpgradeProcessTest {
 		List<String> childrenItemIds =
 			mainLayoutStructureItem.getChildrenItemIds();
 
-		Assert.assertEquals(
-			childrenItemIds.toString(), 1, childrenItemIds.size());
-
 		FragmentStyledLayoutStructureItem fragmentStyledLayoutStructureItem =
 			(FragmentStyledLayoutStructureItem)
 				layoutStructure.getLayoutStructureItem(childrenItemIds.get(0));
@@ -184,6 +181,9 @@ public class CMSPermissionsPageUpgradeProcessTest {
 			fragmentEntryLink.getRendererKey());
 		Assert.assertEquals(
 			FragmentConstants.TYPE_COMPONENT, fragmentEntryLink.getType());
+
+		Assert.assertEquals(
+			childrenItemIds.toString(), 1, childrenItemIds.size());
 	}
 
 	private void _assertResourcePermissions(Layout layout) throws Exception {

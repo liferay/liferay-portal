@@ -284,10 +284,6 @@ public class ViewContentsSectionDisplayContextTest
 		List<FDSActionDropdownItem> fdsActionDropdownItems =
 			getFDSActionDropdownItems();
 
-		Assert.assertEquals(
-			fdsActionDropdownItems.toString(), 18,
-			fdsActionDropdownItems.size());
-
 		FDSActionDropdownItem managePermissionsFDSActionDropdownItem =
 			fdsActionDropdownItems.get(15);
 
@@ -307,6 +303,10 @@ public class ViewContentsSectionDisplayContextTest
 		FrontendDataSetTestUtil.assertFDSActionDropdownItem(
 			"password-policies", "permissions-menu", "Permissions", null,
 			"contextual", null, fdsActionDropdownItems.get(16));
+
+		Assert.assertEquals(
+			fdsActionDropdownItems.toString(), 18,
+			fdsActionDropdownItems.size());
 	}
 
 	@Override
