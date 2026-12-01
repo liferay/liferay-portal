@@ -323,6 +323,7 @@ public class OpenSearchSearchEngine
 		_indexFactory = new IndexFactory(
 			_companyIndexHelper, _openSearchConfigurationWrapper,
 			_openSearchConnectionManager);
+
 		_checkNodeVersions();
 
 		_openSearchConfigurationWrapper.register(this);
