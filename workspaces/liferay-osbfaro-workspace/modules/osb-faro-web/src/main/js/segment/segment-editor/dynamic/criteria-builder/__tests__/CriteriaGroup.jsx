@@ -13,10 +13,7 @@ jest.mock('../Conjunction', () => ({
 		.getConjunctionLabel
 }));
 jest.mock('../CriteriaRow', () => props => (
-	<div
-		data-preceding={props.precedingConjunction}
-		role={props.sequential ? undefined : 'listitem'}
-	>
+	<div data-preceding={props.precedingConjunction} data-testid='criteria-row'>
 		{props.stepNumber !== undefined && (
 			<span className='criteria-step-number'>{props.stepNumber}</span>
 		)}
@@ -168,7 +165,7 @@ describe('CriteriaGroup', () => {
 		}
 	);
 
-	it('should expose each criterion as an item of a named list', () => {
+	it('should expose the criteria as the only children of a named list', () => {
 		renderGroup({
 			conjunction: Conjunctions.And,
 			count: 3,
@@ -179,7 +176,9 @@ describe('CriteriaGroup', () => {
 			name: /^all of these criteria are met\.$/i
 		});
 
-		expect(within(list).getAllByRole('listitem')).toHaveLength(3);
+		expect(
+			Array.from(list.children).map(child => child.getAttribute('role'))
+		).toEqual(['listitem', 'listitem', 'listitem']);
 	});
 
 	it('should hand the conjunction that precedes every item but the first', () => {
@@ -191,8 +190,8 @@ describe('CriteriaGroup', () => {
 
 		expect(
 			screen
-				.getAllByRole('listitem')
-				.map(item => item.getAttribute('data-preceding'))
+				.getAllByTestId('criteria-row')
+				.map(row => row.getAttribute('data-preceding'))
 		).toEqual([null, 'Or', 'Or']);
 	});
 
@@ -227,21 +226,14 @@ describe('CriteriaGroup', () => {
 			name: /^any of these criteria are met\.$/i
 		});
 
-		const getItems = list =>
-			within(list)
-				.getAllByRole('listitem')
-				.filter(
-					item => item.parentElement.closest('[role="list"]') === list
-				);
-
-		const rootItems = getItems(
+		const rootItems = Array.from(
 			screen.getByRole('list', {
 				name: /^all of these criteria are met\.$/i
-			})
+			}).children
 		);
 
 		expect(rootItems).toHaveLength(2);
-		expect(getItems(nestedList)).toHaveLength(2);
+		expect(nestedList.children).toHaveLength(2);
 		expect(nestedList.closest('[role="listitem"]')).toBe(rootItems[1]);
 	});
 
