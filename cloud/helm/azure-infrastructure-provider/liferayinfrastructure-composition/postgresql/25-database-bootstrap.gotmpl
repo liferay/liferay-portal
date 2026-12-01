@@ -29,13 +29,12 @@ spec:
 {{ include "database-bootstrap-job" (dict
     "baseName" $baseName
     "env" (list
+        (dict "name" "DATABASE_ADMIN_USERNAME" "value" $bootstrapIdentityName)
+        (dict "name" "DATABASE_ENGINE" "value" $env.databaseEngine)
+        (dict "name" "DATABASE_HOST" "value" $activeDatabaseFqdn)
         (dict "name" "DATABASE_NAME" "value" $databaseName)
         (dict "name" "LIFERAY_DATABASE_USERNAME" "value" $databaseAppRole)
-        (dict "name" "LIFERAY_PASSWORD" "valueFrom" (dict "secretKeyRef" (dict "key" "DATABASE_PASSWORD" "name" "database-app-password")))
-        (dict "name" "PGHOST" "value" $activeDatabaseFqdn)
-        (dict "name" "PGPORT" "value" "5432")
-        (dict "name" "PGSSLMODE" "value" "require")
-        (dict "name" "PGUSER" "value" $bootstrapIdentityName))
+        (dict "name" "LIFERAY_PASSWORD" "valueFrom" (dict "secretKeyRef" (dict "key" "DATABASE_PASSWORD" "name" "database-app-password"))))
     "image" "postgres:18-alpine"
     "isEntraTokenRequired" true
     "namespace" $namespace) }}
