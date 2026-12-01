@@ -19,12 +19,14 @@ export class JSONWebServicesClientExtensionApiHelper {
 		externalReferenceCode = '',
 		name,
 		type,
+		typeSettings,
 		url,
 	}: {
 		externalReferenceCode?: string;
 		name: string;
 		type: string;
-		url: string;
+		typeSettings?: string;
+		url?: string;
 	}): Promise<ClientExtension> {
 		const urlSearchParams = new URLSearchParams();
 
@@ -34,7 +36,7 @@ export class JSONWebServicesClientExtensionApiHelper {
 		urlSearchParams.append('properties', '');
 		urlSearchParams.append('sourceCodeURL', '');
 		urlSearchParams.append('type', type);
-		urlSearchParams.append('typeSettings', `url=${url}`);
+		urlSearchParams.append('typeSettings', typeSettings ?? `url=${url}`);
 
 		return await this.apiHelpers.post(
 			`${liferayConfig.environment.baseUrl}${this.basePath}/add-client-extension-entry`,
