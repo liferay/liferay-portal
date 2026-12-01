@@ -28,12 +28,14 @@ public interface UploadServletRequestConfiguration {
 	)
 	public long maxFilesCount();
 
+	@ExtendedAttributeDefinition(descriptionArguments = "1024 * 1024 * 100")
 	@Meta.AD(
 		deflt = "104857600", description = "max-size-help",
 		name = "overall-maximum-upload-request-size", required = false
 	)
 	public long maxSize();
 
+	@ExtendedAttributeDefinition(descriptionArguments = "50")
 	@Meta.AD(
 		deflt = "50", description = "max-tries-help",
 		name = "overall-maximum-unique-file-name-tries", required = false
