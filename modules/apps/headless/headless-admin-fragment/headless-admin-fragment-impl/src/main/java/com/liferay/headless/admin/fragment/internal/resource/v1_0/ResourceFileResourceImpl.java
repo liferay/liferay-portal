@@ -17,6 +17,7 @@ import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.service.FragmentCollectionLocalService;
 import com.liferay.fragment.service.FragmentCollectionService;
+import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.headless.admin.fragment.dto.v1_0.FileURLReference;
 import com.liferay.headless.admin.fragment.dto.v1_0.ResourceFile;
 import com.liferay.headless.admin.fragment.internal.odata.entity.v1_0.ResourceFileEntityModel;
@@ -44,6 +45,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MimeTypes;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
@@ -257,6 +259,10 @@ public class ResourceFileResourceImpl extends BaseResourceFileResourceImpl {
 
 		_checkName(resourceFile.getName());
 
+		_checkFriendlyUrlPath(
+			dlFileEntry.getFileEntryId(), resourceFile.getFriendlyUrlPath(),
+			groupId);
+
 		byte[] bytes = _toByteArray(resourceFile.getFileURLReference());
 
 		_checkBytes(bytes);
@@ -266,8 +272,8 @@ public class ResourceFileResourceImpl extends BaseResourceFileResourceImpl {
 				contextUser.getUserId(), dlFileEntry.getFileEntryId(),
 				resourceFile.getName(),
 				_mimeTypes.getContentType(resourceFile.getName()),
-				resourceFile.getName(), null, null, null,
-				DLVersionNumberIncrease.NONE, bytes, null, null, null,
+				resourceFile.getName(), resourceFile.getFriendlyUrlPath(), null,
+				null, DLVersionNumberIncrease.NONE, bytes, null, null, null,
 				_getServiceContext(groupId, resourceFile)));
 	}
 
@@ -277,6 +283,8 @@ public class ResourceFileResourceImpl extends BaseResourceFileResourceImpl {
 		throws Exception {
 
 		_checkName(resourceFile.getName());
+
+		_checkFriendlyUrlPath(0, resourceFile.getFriendlyUrlPath(), groupId);
 
 		byte[] bytes = _toByteArray(resourceFile.getFileURLReference());
 
@@ -296,8 +304,9 @@ public class ResourceFileResourceImpl extends BaseResourceFileResourceImpl {
 				contextUser.getUserId(), dlFolder.getRepositoryId(),
 				dlFolder.getFolderId(), resourceFile.getName(),
 				_mimeTypes.getContentType(resourceFile.getName()),
-				resourceFile.getName(), null, null, null, bytes, null, null,
-				null, _getServiceContext(groupId, resourceFile)));
+				resourceFile.getName(), resourceFile.getFriendlyUrlPath(), null,
+				null, bytes, null, null, null,
+				_getServiceContext(groupId, resourceFile)));
 	}
 
 	private void _checkBytes(byte[] bytes) {
@@ -307,6 +316,19 @@ public class ResourceFileResourceImpl extends BaseResourceFileResourceImpl {
 					contextAcceptLanguage.getPreferredLocale(),
 					"a-file-url-reference-with-content-is-required"));
 		}
+	}
+
+	private void _checkFriendlyUrlPath(
+			long classPK, String friendlyUrlPath, long groupId)
+		throws Exception {
+
+		if (Validator.isNull(friendlyUrlPath)) {
+			return;
+		}
+
+		_friendlyURLEntryLocalService.validate(
+			groupId, _portal.getClassNameId(FileEntry.class), classPK,
+			friendlyUrlPath);
 	}
 
 	private void _checkManageFragmentEntriesPermission(long groupId)
@@ -477,10 +499,16 @@ public class ResourceFileResourceImpl extends BaseResourceFileResourceImpl {
 	private FragmentCollectionService _fragmentCollectionService;
 
 	@Reference
+	private FriendlyURLEntryLocalService _friendlyURLEntryLocalService;
+
+	@Reference
 	private Language _language;
 
 	@Reference
 	private MimeTypes _mimeTypes;
+
+	@Reference
+	private Portal _portal;
 
 	@Reference(
 		target = "(resource.name=" + FragmentConstants.RESOURCE_NAME + ")"
