@@ -929,6 +929,35 @@ public class LayoutSetPrototypePropagationTest
 	}
 
 	@Test
+	public void testLayoutSetPrototypePropagationWithJavaScript()
+		throws Exception {
+
+		LayoutSet prototypeLayoutSet =
+			_layoutSetPrototypeGroup.getPrivateLayoutSet();
+
+		UnicodeProperties settingsUnicodeProperties =
+			prototypeLayoutSet.getSettingsProperties();
+
+		String javaScript = "alert('" + RandomTestUtil.randomString() + "');";
+
+		settingsUnicodeProperties.setProperty("javascript", javaScript);
+
+		prototypeLayoutSet.setSettingsProperties(settingsUnicodeProperties);
+
+		LayoutSetLocalServiceUtil.updateLayoutSet(prototypeLayoutSet);
+
+		propagateChanges(false, group);
+
+		LayoutSet layoutSet = LayoutSetLocalServiceUtil.getLayoutSet(
+			group.getGroupId(), false);
+
+		settingsUnicodeProperties = layoutSet.getSettingsProperties();
+
+		Assert.assertEquals(
+			javaScript, settingsUnicodeProperties.getProperty("javascript"));
+	}
+
+	@Test
 	public void testLayoutSetPrototypePropagationWithLayoutSelection()
 		throws Exception {
 

@@ -588,59 +588,6 @@ definition {
 		}
 	}
 
-	@description = "This is a use case for LPS-133675. Javascript fields should be propagated on site templates."
-	@priority = 3
-	test ViewJavaScriptPropagateviaSiteTemplate {
-		var javascript = '''alert("alert!");''';
-
-		task ("Given: User adds new site template") {
-			SiteTemplates.addCP(siteTemplateName = "Site Template Name");
-		}
-
-		task ("When: User adds javascript code to the site") {
-			SiteTemplates.gotoSettingsCP(siteTemplateName = "Site Template Name");
-
-			SiteTemplates.addSiteTemplateJavaScript(
-				javaScript = ${javascript},
-				pageSet = "true");
-		}
-
-		task ("Then: The script should be escaped in on the home page of th site template") {
-			ProductMenu.gotoPortlet(
-				category = "Site Builder",
-				portlet = "Pages");
-
-			Alert.viewSuccessMessage();
-
-			WaitForElementNotPresent(locator1 = "Message#SUCCESS_DISMISSIBLE");
-
-			PagesAdmin.gotoPageEllipsisMenuItem(
-				menuItem = "View",
-				pageName = "Home");
-
-			AssertConfirm(value1 = "alert!");
-		}
-
-		task ("When: User adds a new site based on the site template") {
-			Site.openSitesAdmin();
-
-			Site.addSiteTemplateCP(
-				siteName = "Site Name",
-				siteTemplateName = "Site Template Name",
-				siteTemplateTab = "Custom Site Templates");
-
-			Alert.viewSuccessMessage();
-
-			WaitForElementNotPresent(locator1 = "Message#SUCCESS_DISMISSIBLE");
-		}
-
-		task ("Then: The javascript will be inherited from the site template") {
-			SiteTemplates.ViewSiteTemplateJavaScript(
-				javaScript = ${javascript},
-				pageSet = "true");
-		}
-	}
-
 	@description = "This is a use case for LPS-174431 TC-1, TC-2, TC-3. Verify there's a warning message when the Site Template's Page has a friendly URL that matches with a non-connecting Site's similar friendly URL."
 	@priority = 3
 	test ViewWarnignMessageAfterEditExistingTemplatePageURLCollision {
