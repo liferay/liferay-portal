@@ -177,7 +177,6 @@ external-secrets:
             requests:
                 cpu: 15m
                 memory: 128Mi
-networkPolicy:
-    apiServerSources: []
+networkPolicy: {}
 observability:
     namespace: observability
