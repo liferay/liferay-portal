@@ -412,5 +412,9 @@ public interface OAuth2ApplicationLocalService
 			List<String> scopeAliasesList)
 		throws PortalException;
 
+	public boolean verifyClientSecret(
+			long companyId, String clientId, String clientSecret)
+		throws PortalException;
+
 }
-// LIFERAY-SERVICE-BUILDER-HASH:185796831
+// LIFERAY-SERVICE-BUILDER-HASH:632700145

@@ -636,6 +636,15 @@ public class OAuth2ApplicationLocalServiceWrapper
 	}
 
 	@Override
+	public boolean verifyClientSecret(
+			long companyId, String clientId, String clientSecret)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _oAuth2ApplicationLocalService.verifyClientSecret(
+			companyId, clientId, clientSecret);
+	}
+
+	@Override
 	public BasePersistence<?> getBasePersistence() {
 		return _oAuth2ApplicationLocalService.getBasePersistence();
 	}
@@ -655,4 +664,4 @@ public class OAuth2ApplicationLocalServiceWrapper
 	private OAuth2ApplicationLocalService _oAuth2ApplicationLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:445038092
+// LIFERAY-SERVICE-BUILDER-HASH:-1128459309

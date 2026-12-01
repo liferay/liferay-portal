@@ -21,7 +21,7 @@ create table OAuth2Application (
 	clientCredentialUserName VARCHAR(75) null,
 	clientId VARCHAR(75) null,
 	clientProfile INTEGER,
-	clientSecret VARCHAR(75) null,
+	clientSecret VARCHAR(255) null,
 	description STRING null,
 	features STRING null,
 	homePageURL STRING null,

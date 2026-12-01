@@ -547,6 +547,14 @@ public class OAuth2ApplicationLocalServiceUtil {
 			userId, userName, oAuth2ApplicationId, scopeAliasesList);
 	}
 
+	public static boolean verifyClientSecret(
+			long companyId, String clientId, String clientSecret)
+		throws PortalException {
+
+		return getService().verifyClientSecret(
+			companyId, clientId, clientSecret);
+	}
+
 	public static OAuth2ApplicationLocalService getService() {
 		return _serviceSnapshot.get();
 	}
@@ -557,4 +565,4 @@ public class OAuth2ApplicationLocalServiceUtil {
 			OAuth2ApplicationLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1502733190
+// LIFERAY-SERVICE-BUILDER-HASH:-1535568498
