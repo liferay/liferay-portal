@@ -47,5 +47,24 @@ test(
 				page.locator('#main-content').getByText('Job Scheduler')
 			).toBeHidden();
 		}
+
+		// A Spanish list shows the name rather than the Spanish value
+
+		await page.goto(
+			'/es/group/guest/~/control_panel/manage?p_p_id=com_liferay_layout_set_prototype_web_portlet_LayoutSetPrototypePortlet&_com_liferay_layout_set_prototype_web_portlet_LayoutSetPrototypePortlet_displayStyle=list'
+		);
+
+		await expect(
+			page.getByRole('columnheader', {exact: true, name: 'Nombre'})
+		).toBeVisible();
+		await expect(
+			page
+				.locator('#main-content')
+				.getByText(siteTemplateName, {exact: true})
+				.first()
+		).toBeVisible();
+		await expect(
+			page.locator('#main-content').getByText('Planificador de tareas')
+		).toBeHidden();
 	}
 );

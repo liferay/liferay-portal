@@ -35,65 +35,6 @@ definition {
 		}
 	}
 
-	@description = "Information on site template admin page should be localized corresponding to the chosen language."
-	@priority = 3
-	test LocalizeSiteTemplatesAdmin {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		task ("Given: User adds new site ") {
-			SiteTemplates.addCP(siteTemplateName = "Site Template Name");
-
-			SiteTemplates.viewCP(siteTemplateName = "Site Template Name");
-		}
-
-		task ("When: User changes the language of the portal to Spanish") {
-			Navigator.gotoAccountSettings();
-
-			MyAccount.changeUserLanguage(
-				languageName = "español (España)",
-				saveButton = "Save",
-				successMessage = "Su petición ha terminado con éxito.");
-
-			Navigator.openURL();
-
-			ProductMenuHelper.closeProductMenu();
-		}
-
-		task ("Then: Site template admin page will be localized accordingly") {
-			ApplicationsMenu.gotoPortlet(
-				category = "Sitios Web",
-				panel = "Panel de control",
-				portlet = "Plantillas de sitio web");
-
-			SiteTemplates.viewDataLocalizedCP(siteTemplateNameList = "Site Template Name");
-		}
-
-		task ("When: User changes the language of the portal back to English") {
-			Navigator.openURL();
-
-			UserBar.gotoDropdownItem(dropdownItem = "Configuración de la cuenta");
-
-			MyAccount.changeUserLanguage(
-				languageName = "English (United States)",
-				saveButton = "Guardar",
-				successMessage = "Your request completed successfully.");
-
-			Navigator.openURL();
-
-			ProductMenuHelper.closeProductMenu();
-		}
-
-		task ("Then: Site template admin page will be localized accordingly") {
-			ApplicationsMenu.gotoPortlet(
-				category = "Sites",
-				panel = "Control Panel",
-				portlet = "Site Templates");
-
-			SiteTemplates.viewCP(siteTemplateName = "Site Template Name");
-		}
-	}
-
 	@description = "This is a use case for LPS-44550. XSS should not be possible through site template name field."
 	@priority = 3
 	test SiteTemplateXSS {
