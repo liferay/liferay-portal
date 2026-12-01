@@ -106,22 +106,21 @@ public class PublishProcessesDisplayContext {
 				_getViewReportEntriesFDSActionDropdownItem());
 		}
 
-		FDSActionDropdownItem deleteFDSActionDropdownItem =
+		FDSActionDropdownItem cancelFDSActionDropdownItem =
 			new FDSActionDropdownItem(
-				ScopeUtil.getAPIURL("/publish-processes/{id}"), "trash",
-				"delete", LanguageUtil.get(_httpServletRequest, "delete"),
+				ScopeUtil.getAPIURL("/publish-processes/{id}"), "times-circle",
+				"cancel", LanguageUtil.get(_httpServletRequest, "cancel"),
 				"delete", null, "async",
 				HashMapBuilder.<String, Object>put(
 					"status.code",
 					Arrays.asList(
-						BackgroundTaskConstants.STATUS_IN_PROGRESS,
 						BackgroundTaskConstants.STATUS_NEW,
 						BackgroundTaskConstants.STATUS_QUEUED)
 				).build());
 
-		deleteFDSActionDropdownItem.setConfirmationMessage(
+		cancelFDSActionDropdownItem.setConfirmationMessage(
 			LanguageUtil.get(
-				_httpServletRequest, "are-you-sure-you-want-to-delete-this"));
+				_httpServletRequest, "are-you-sure-you-want-to-cancel"));
 
 		FDSActionDropdownItem clearFDSActionDropdownItem =
 			new FDSActionDropdownItem(
@@ -158,14 +157,14 @@ public class PublishProcessesDisplayContext {
 
 		if (_liveGroup.isStagedRemotely()) {
 			return ListUtil.fromArray(
-				relaunchFDSActionDropdownItem, deleteFDSActionDropdownItem,
+				relaunchFDSActionDropdownItem, cancelFDSActionDropdownItem,
 				clearFDSActionDropdownItem);
 		}
 
 		return ListUtil.fromArray(
 			relaunchFDSActionDropdownItem,
 			_getViewReportEntriesFDSActionDropdownItem(),
-			deleteFDSActionDropdownItem, clearFDSActionDropdownItem);
+			cancelFDSActionDropdownItem, clearFDSActionDropdownItem);
 	}
 
 	public String getPublishFDSName() {

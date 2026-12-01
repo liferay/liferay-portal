@@ -96,10 +96,12 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 		BackgroundTaskUtil.checkTaskExecutorClassName(
 			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
 
-		if (!backgroundTask.isCompleted() &&
-			(backgroundTask.getStatus() !=
-				BackgroundTaskConstants.STATUS_IN_PROGRESS)) {
+		if (backgroundTask.isInProgress()) {
+			throw new BadRequestException(
+				"Processes in progress cannot be deleted");
+		}
 
+		if (!backgroundTask.isCompleted()) {
 			_deleteImportFile(backgroundTask);
 		}
 

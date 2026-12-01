@@ -92,6 +92,11 @@ public class ExportProcessResourceImpl extends BaseExportProcessResourceImpl {
 		BackgroundTaskUtil.checkTaskExecutorClassName(
 			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
 
+		if (backgroundTask.isInProgress()) {
+			throw new BadRequestException(
+				"Processes in progress cannot be deleted");
+		}
+
 		_backgroundTaskLocalService.deleteBackgroundTask(backgroundTask);
 	}
 

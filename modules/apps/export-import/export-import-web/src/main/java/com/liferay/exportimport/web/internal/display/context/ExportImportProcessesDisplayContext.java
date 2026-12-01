@@ -90,7 +90,7 @@ public class ExportImportProcessesDisplayContext {
 					"status.code", BackgroundTaskConstants.STATUS_SUCCESSFUL
 				).build()),
 			_getExecuteRemoteImportFDSActionDropdownItem(),
-			_getDeleteFDSActionDropdownItem("/export-processes/{id}"),
+			_getCancelFDSActionDropdownItem("/export-processes/{id}"),
 			_getClearFDSActionDropdownItem("/export-processes/{id}"));
 	}
 
@@ -146,7 +146,7 @@ public class ExportImportProcessesDisplayContext {
 				null, "download", "exportReportEntries",
 				LanguageUtil.get(_httpServletRequest, "export-report-entries"),
 				"get", null, null, visibilityFilters),
-			_getDeleteFDSActionDropdownItem("/import-processes/{id}"),
+			_getCancelFDSActionDropdownItem("/import-processes/{id}"),
 			_getClearFDSActionDropdownItem("/import-processes/{id}"));
 	}
 
@@ -182,6 +182,27 @@ public class ExportImportProcessesDisplayContext {
 	private String _getAPIURL(String endpoint) {
 		return ExportImportAPIURLUtil.getAPIURL(
 			endpoint, _group, _themeDisplay.getPlid(), _getPortletId());
+	}
+
+	private FDSActionDropdownItem _getCancelFDSActionDropdownItem(
+		String endpoint) {
+
+		FDSActionDropdownItem fdsActionDropdownItem = new FDSActionDropdownItem(
+			ScopeUtil.getAPIURL(endpoint), "times-circle", "cancel",
+			LanguageUtil.get(_httpServletRequest, "cancel"), "delete", null,
+			"async",
+			HashMapBuilder.<String, Object>put(
+				"status.code",
+				Arrays.asList(
+					BackgroundTaskConstants.STATUS_NEW,
+					BackgroundTaskConstants.STATUS_QUEUED)
+			).build());
+
+		fdsActionDropdownItem.setConfirmationMessage(
+			LanguageUtil.get(
+				_httpServletRequest, "are-you-sure-you-want-to-cancel"));
+
+		return fdsActionDropdownItem;
 	}
 
 	private FDSActionDropdownItem _getClearFDSActionDropdownItem(
@@ -242,28 +263,6 @@ public class ExportImportProcessesDisplayContext {
 					LanguageUtil.get(_httpServletRequest, "static-site"));
 			}
 		).build();
-	}
-
-	private FDSActionDropdownItem _getDeleteFDSActionDropdownItem(
-		String endpoint) {
-
-		FDSActionDropdownItem fdsActionDropdownItem = new FDSActionDropdownItem(
-			ScopeUtil.getAPIURL(endpoint), "trash", "delete",
-			LanguageUtil.get(_httpServletRequest, "delete"), "delete", null,
-			"async",
-			HashMapBuilder.<String, Object>put(
-				"status.code",
-				Arrays.asList(
-					BackgroundTaskConstants.STATUS_IN_PROGRESS,
-					BackgroundTaskConstants.STATUS_NEW,
-					BackgroundTaskConstants.STATUS_QUEUED)
-			).build());
-
-		fdsActionDropdownItem.setConfirmationMessage(
-			LanguageUtil.get(
-				_httpServletRequest, "are-you-sure-you-want-to-delete-this"));
-
-		return fdsActionDropdownItem;
 	}
 
 	private FDSActionDropdownItem

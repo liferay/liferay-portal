@@ -93,6 +93,11 @@ public class PublishProcessResourceImpl extends BasePublishProcessResourceImpl {
 			backgroundTask.getGroupId(),
 			PermissionUtil.getPublishGroupActionId(backgroundTask));
 
+		if (backgroundTask.isInProgress()) {
+			throw new BadRequestException(
+				"Processes in progress cannot be deleted");
+		}
+
 		_backgroundTaskLocalService.deleteBackgroundTask(backgroundTask);
 	}
 
