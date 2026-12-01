@@ -101,6 +101,24 @@ public class OpenSearchSearchEngineBackupTest extends BaseOpenSearchTestCase {
 	}
 
 	@Test
+	public void testBackupWithInvalidFileNameCharacter() {
+		try {
+			OpenSearchSearchEngine openSearchSearchEngine =
+				_openSearchSearchEngineFixture.getOpenSearchSearchEngine();
+
+			openSearchSearchEngine.backup(
+				RandomTestUtil.randomLong(), "*backup");
+
+			Assert.fail();
+		}
+		catch (SearchException searchException) {
+			Assert.assertEquals(
+				"Backup name must not contain invalid file name characters",
+				searchException.getMessage());
+		}
+	}
+
+	@Test
 	public void testRestore() throws SearchException {
 		OpenSearchSearchEngine openSearchSearchEngine =
 			_openSearchSearchEngineFixture.getOpenSearchSearchEngine();

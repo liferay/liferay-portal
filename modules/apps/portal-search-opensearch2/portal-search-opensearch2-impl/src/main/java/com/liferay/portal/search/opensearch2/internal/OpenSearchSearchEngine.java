@@ -587,7 +587,7 @@ public class OpenSearchSearchEngine
 			throw new SearchException("Backup name must not contain tabs");
 		}
 
-		if (StringUtil.indexOfAny(backupName, _INVALID_CHARS) > 0) {
+		if (StringUtil.indexOfAny(backupName, _INVALID_CHARS) != -1) {
 			throw new SearchException(
 				"Backup name must not contain invalid file name characters");
 		}
