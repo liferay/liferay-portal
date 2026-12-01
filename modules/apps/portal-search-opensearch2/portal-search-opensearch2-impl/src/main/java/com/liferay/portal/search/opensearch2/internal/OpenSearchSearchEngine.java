@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.search.IndexSearcher;
 import com.liferay.portal.kernel.search.IndexWriter;
 import com.liferay.portal.kernel.search.SearchEngine;
 import com.liferay.portal.kernel.search.SearchException;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -55,11 +54,11 @@ import jakarta.json.JsonValue;
 
 import java.io.IOException;
 
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 import org.opensearch.client.json.JsonData;
 import org.opensearch.client.opensearch.OpenSearchClient;
@@ -476,8 +475,8 @@ public class OpenSearchSearchEngine
 		return jsonObject.getString("auto_create_index");
 	}
 
-	private long[] _getIndexedCompanyIds() {
-		Set<Long> companyIds = new HashSet<>();
+	private Collection<Long> _getIndexedCompanyIds() {
+		Collection<Long> companyIds = new HashSet<>();
 
 		String firstIndexName = _indexNameBuilder.getIndexName(
 			CompanyConstants.SYSTEM);
@@ -501,7 +500,7 @@ public class OpenSearchSearchEngine
 			companyIds.add(companyId);
 		}
 
-		return ArrayUtil.toLongArray(companyIds);
+		return companyIds;
 	}
 
 	private boolean _hasBackupRepository() {
