@@ -452,6 +452,29 @@ public class DBCopyTablesProcessTest {
 	}
 
 	@Test
+	@TestInfo("LPD-118474")
+	public void testCopyTableWithInvalidValue() throws Exception {
+		_createTable(
+			"create table TestTable (id INTEGER, testColumn VARCHAR(75))",
+			"create table TestTable (id INTEGER, testColumn TIME)");
+
+		_insertValues(new Object[] {RandomTestUtil.randomString()});
+
+		try {
+			_copyTable();
+
+			Assert.fail();
+		}
+		catch (Exception exception) {
+			Assert.assertEquals(
+				StringBundler.concat(
+					"Unable to copy column ", _normalizeName("testColumn"),
+					" of table ", _sourceTableName, " in the default schema"),
+				exception.getMessage());
+		}
+	}
+
+	@Test
 	@TestInfo("LPD-110960")
 	public void testCopyTableWithTargetCheckConstraint() throws Exception {
 		_createTable(
