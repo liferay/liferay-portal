@@ -9,7 +9,7 @@
 			{
 				"hooks": [
 					{
-						"command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/worktree-create.sh",
+						"command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/worktree_create.sh",
 						"timeout": 1800,
 						"type": "command"
 					}
@@ -20,7 +20,7 @@
 			{
 				"hooks": [
 					{
-						"command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/worktree-remove.sh",
+						"command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/worktree_remove.sh",
 						"type": "command"
 					}
 				]
