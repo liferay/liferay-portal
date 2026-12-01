@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.data.engine.rest.client.dto.v2_0.DataDefinition;
 import com.liferay.data.engine.rest.client.dto.v2_0.DataDefinitionField;
 import com.liferay.data.engine.rest.client.dto.v2_0.DataListView;
+import com.liferay.data.engine.rest.client.http.HttpInvoker;
 import com.liferay.data.engine.rest.client.pagination.Page;
 import com.liferay.data.engine.rest.client.pagination.Pagination;
 import com.liferay.data.engine.rest.client.resource.v2_0.DataDefinitionResource;
@@ -17,9 +18,14 @@ import com.liferay.data.engine.rest.resource.v2_0.test.util.DataDefinitionTestUt
 import com.liferay.data.engine.rest.resource.v2_0.test.util.content.type.test.util.ModelResourceActionTestUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.permission.ResourceActions;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.DataGuard;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -78,6 +84,14 @@ public class DataListViewResourceTest extends BaseDataListViewResourceTestCase {
 		super.testDeleteDataDefinitionDataListView();
 
 		_testDeleteDataDefinitionDataListViewWithoutPermissions();
+	}
+
+	@Override
+	@Test
+	public void testGetDataDefinitionDataListViewsPage() throws Exception {
+		super.testGetDataDefinitionDataListViewsPage();
+
+		_testGetDataDefinitionDataListViewsPageWithoutPermissions();
 	}
 
 	@Override
@@ -220,19 +234,7 @@ public class DataListViewResourceTest extends BaseDataListViewResourceTestCase {
 			_dataDefinition.getId(), randomDataListView());
 	}
 
-	private long _getDataListViewsCount(long dataDefinitionId)
-		throws Exception {
-
-		Page<DataListView> page =
-			dataListViewResource.getDataDefinitionDataListViewsPage(
-				dataDefinitionId, null, Pagination.of(1, 10), null);
-
-		return page.getTotalCount();
-	}
-
-	private void _testDeleteDataDefinitionDataListViewWithoutPermissions()
-		throws Exception {
-
+	private DataDefinition _addDataDefinition(long groupId) throws Exception {
 		User adminUser = UserTestUtil.getAdminUser(testCompany.getCompanyId());
 
 		DataDefinitionResource dataDefinitionResource =
@@ -246,30 +248,45 @@ public class DataListViewResourceTest extends BaseDataListViewResourceTestCase {
 				LocaleUtil.getDefault()
 			).build();
 
-		DataDefinition dataDefinition =
-			dataDefinitionResource.postSiteDataDefinitionByContentType(
-				testGroup.getGroupId(), "journal",
-				new DataDefinition() {
-					{
-						availableLanguageIds = new String[] {"en_US"};
-						dataDefinitionFields = new DataDefinitionField[] {
-							new DataDefinitionField() {
-								{
-									fieldType = "text";
-									label = new HashMap<>(
-										RandomTestUtil.
-											randomLanguageIdStringMap());
-									name = "text";
-								}
+		return dataDefinitionResource.postSiteDataDefinitionByContentType(
+			groupId, "journal",
+			new DataDefinition() {
+				{
+					availableLanguageIds = new String[] {"en_US"};
+					dataDefinitionFields = new DataDefinitionField[] {
+						new DataDefinitionField() {
+							{
+								fieldType = "text";
+								label = new HashMap<>(
+									RandomTestUtil.randomLanguageIdStringMap());
+								name = "text";
 							}
-						};
-						dataDefinitionKey = RandomTestUtil.randomString();
-						defaultLanguageId = "en_US";
-						name = new HashMap<>(
-							RandomTestUtil.randomLanguageIdStringMap());
-						siteId = testGroup.getGroupId();
-					}
-				});
+						}
+					};
+					dataDefinitionKey = RandomTestUtil.randomString();
+					defaultLanguageId = "en_US";
+					name = new HashMap<>(
+						RandomTestUtil.randomLanguageIdStringMap());
+					siteId = groupId;
+				}
+			});
+	}
+
+	private long _getDataListViewsCount(long dataDefinitionId)
+		throws Exception {
+
+		Page<DataListView> page =
+			dataListViewResource.getDataDefinitionDataListViewsPage(
+				dataDefinitionId, null, Pagination.of(1, 10), null);
+
+		return page.getTotalCount();
+	}
+
+	private void _testDeleteDataDefinitionDataListViewWithoutPermissions()
+		throws Exception {
+
+		DataDefinition dataDefinition = _addDataDefinition(
+			testGroup.getGroupId());
 
 		dataListViewResource.postDataDefinitionDataListView(
 			dataDefinition.getId(),
@@ -304,10 +321,56 @@ public class DataListViewResourceTest extends BaseDataListViewResourceTestCase {
 		Assert.assertEquals(1, _getDataListViewsCount(dataDefinition.getId()));
 	}
 
+	private void _testGetDataDefinitionDataListViewsPageWithoutPermissions()
+		throws Exception {
+
+		User user = UserTestUtil.addUser(
+			testCompany, RandomTestUtil.randomString());
+
+		_userLocalService.updateEmailAddressVerified(user.getUserId(), true);
+
+		DataListViewResource dataListViewResource =
+			DataListViewResource.builder(
+			).authentication(
+				user.getEmailAddress(), user.getPasswordUnencrypted()
+			).endpoint(
+				testCompany.getVirtualHostname(),
+				PortalUtil.getPortalServerPort(false), "http"
+			).locale(
+				LocaleUtil.getDefault()
+			).build();
+
+		Group group = GroupTestUtil.addGroupWithType(
+			GroupConstants.TYPE_SITE_PRIVATE);
+
+		DataDefinition dataDefinition = _addDataDefinition(group.getGroupId());
+
+		HttpInvoker.HttpResponse httpResponse =
+			dataListViewResource.getDataDefinitionDataListViewsPageHttpResponse(
+				dataDefinition.getId(), null, Pagination.of(1, 10), null);
+
+		Assert.assertEquals(404, httpResponse.getStatusCode());
+
+		_userLocalService.addGroupUser(group.getGroupId(), user.getUserId());
+
+		UserTestUtil.addUserGroupRole(
+			user.getUserId(), group.getGroupId(),
+			RoleConstants.SITE_ADMINISTRATOR);
+
+		httpResponse =
+			dataListViewResource.getDataDefinitionDataListViewsPageHttpResponse(
+				dataDefinition.getId(), null, Pagination.of(1, 10), null);
+
+		Assert.assertEquals(200, httpResponse.getStatusCode());
+	}
+
 	@Inject
 	private static ResourceActions _resourceActions;
 
 	private DataDefinition _dataDefinition;
 	private DataDefinition _irrelevantDataDefinition;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }
