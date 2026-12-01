@@ -75,6 +75,7 @@ type Props = {
 	expandedKeys: Array<string> | null;
 	expandedKeysSessionKey: string;
 	navigationId: string;
+	preview: boolean;
 	sections: Array<Section>;
 	showBanner: boolean;
 	sidebarStateSessionKey: string;
@@ -94,6 +95,7 @@ function getPageBar() {
 	const pageBar = document.querySelector('.cms-control-menu');
 
 	return {
+		found: !!pageBar,
 		imageURL: pageBar?.querySelector('img')?.src ?? '',
 		label:
 			pageBar?.querySelector('.cms-title')?.textContent?.trim() ||
@@ -103,6 +105,37 @@ function getPageBar() {
 
 function getTrigger() {
 	return document.querySelector<HTMLButtonElement>(TRIGGER_SELECTOR);
+}
+
+function usePageBar() {
+	const [pageBar, setPageBar] = useState(getPageBar);
+
+	useEffect(() => {
+		if (pageBar.found) {
+			return;
+		}
+
+		// The page editor renders the page bar after the sidebar mounts.
+
+		const mutationObserver = new MutationObserver(() => {
+			const nextPageBar = getPageBar();
+
+			if (nextPageBar.found) {
+				mutationObserver.disconnect();
+
+				setPageBar(nextPageBar);
+			}
+		});
+
+		mutationObserver.observe(document.body, {
+			childList: true,
+			subtree: true,
+		});
+
+		return () => mutationObserver.disconnect();
+	}, [pageBar]);
+
+	return pageBar;
 }
 
 function toNavigationItems(
@@ -120,7 +153,7 @@ function toNavigationItems(
 	}));
 }
 
-function getNavigation(sections: Array<Section>) {
+function getNavigation(sections: Array<Section>, preview: boolean) {
 	let active = '';
 	const expandedKeys: Array<string> = [];
 	const items: Array<CMSSidebarItem> = [];
@@ -176,7 +209,9 @@ function getNavigation(sections: Array<Section>) {
 								event.preventDefault();
 								event.stopPropagation();
 
-								navigate(newSpaceURL);
+								if (!preview) {
+									navigate(newSpaceURL);
+								}
 							},
 							'role': 'menuitem',
 							'symbol': 'plus',
@@ -214,6 +249,7 @@ export default function CMSSidebar({
 	expandedKeys: externalExpandedKeys,
 	expandedKeysSessionKey,
 	navigationId,
+	preview,
 	sections,
 	showBanner,
 	sidebarStateSessionKey,
@@ -228,7 +264,7 @@ export default function CMSSidebar({
 		stateRequestedEventName: STATE_REQUESTED_EVENT_NAME,
 	});
 
-	const [pageBar] = useState(getPageBar);
+	const pageBar = usePageBar();
 
 	const triggerRef = useMemo(
 		() => ({
@@ -247,6 +283,10 @@ export default function CMSSidebar({
 
 	useEffect(
 		function keepColumnInteractive() {
+			if (preview) {
+				return;
+			}
+
 			// The sidebar fragment makes its column inert when the menu it
 			// replaces was left closed, and this sidebar renders inside it.
 			// This is only needed while that fragment is on the master page,
@@ -273,11 +313,17 @@ export default function CMSSidebar({
 
 			return () => mutationObserver.disconnect();
 		},
-		[navigationId]
+		[navigationId, preview]
 	);
 
 	useEffect(
 		function listenToTrigger() {
+
+			// In the page editor the trigger is a fragment being edited.
+
+			if (preview) {
+				return;
+			}
 
 			// The click is handled before it reaches the trigger, so the
 			// sidebar fragment's own handler does not toggle the menu it
@@ -305,7 +351,7 @@ export default function CMSSidebar({
 					capture: true,
 				});
 		},
-		[]
+		[preview]
 	);
 
 	useEffect(
@@ -314,7 +360,7 @@ export default function CMSSidebar({
 
 			const trigger = getTrigger();
 
-			if (!trigger) {
+			if (!trigger || preview) {
 				return;
 			}
 
@@ -338,7 +384,7 @@ export default function CMSSidebar({
 					: trigger.dataset.titleopen) ?? ''
 			);
 		},
-		[navigationId, visible]
+		[navigationId, preview, visible]
 	);
 
 	const trackFocus = useUnifiedSidebarFocusReturn({
@@ -348,6 +394,10 @@ export default function CMSSidebar({
 	});
 
 	const changeVisible = (visible: boolean) => {
+		if (preview) {
+			return;
+		}
+
 		trackFocus(visible);
 
 		updateVisible(visible);
@@ -362,7 +412,10 @@ export default function CMSSidebar({
 		changeVisible(!visible);
 	});
 
-	const navigation = useMemo(() => getNavigation(sections), [sections]);
+	const navigation = useMemo(
+		() => getNavigation(sections, preview),
+		[preview, sections]
+	);
 
 	const {
 		expandedKeys: filterExpandedKeys,
@@ -387,13 +440,13 @@ export default function CMSSidebar({
 	return (
 		<>
 			<UnifiedSidebar
-				backdrop={overlay}
+				backdrop={!preview && overlay}
 				backdropContainerProps={{className: 'cadmin'}}
 				categoryImageUrl={pageBar.imageURL}
 				label={pageBar.label}
 				navigationId={navigationId}
 				onOpenChange={changeVisible}
-				open={visible}
+				open={preview || visible}
 				testId="cmsSidebar"
 			>
 				<UnifiedSidebar.Top>

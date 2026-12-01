@@ -1,5 +1,3 @@
-// Pages without the CMS Sidebar fragment keep the menu they had.
-
 body.cms-unified-sidebar:has(.cms-sidebar-container) {
 	--product-menu-width: 0px;
 
@@ -9,16 +7,11 @@ body.cms-unified-sidebar:has(.cms-sidebar-container) {
 		}
 	}
 
-	// The CMS Sidebar fragment renders the navigation from the menu drop zone,
-	// so the rest of that column is hidden while the sidebar stays visible.
-
 	.lfr-layout-structure-item-sidebar .sidebar-layout {
 		--sidebar-layout-height: 100vh;
 
 		display: block;
 		min-height: calc(100vh - var(--top-bar-height, 0rem));
-
-		// A fixed column would trap the sidebar below its own backdrop.
 
 		.sidebar-container {
 			position: absolute;
@@ -40,6 +33,53 @@ body.cms-unified-sidebar:has(.cms-sidebar-container) {
 			}
 		}
 	}
+}
+
+body.cms-unified-sidebar-edit
+	.lfr-layout-structure-item-sidebar:has(.cms-sidebar-container) {
+	div:has(> .top-bar + .sidebar-layout) {
+		display: grid;
+		grid-template-areas:
+			'sidebar topbar'
+			'sidebar content';
+		grid-template-columns: var(--sidebar-layout-width, 280px) minmax(0, 1fr);
+		grid-template-rows: auto minmax(0, 1fr);
+		min-height: calc(100vh - var(--control-menu-container-height, 0px));
+
+		> .top-bar {
+			grid-area: topbar;
+		}
+	}
+
+	.sidebar-layout {
+		--sidebar-layout-height: calc(
+			100vh - var(--control-menu-container-height, 0px)
+		);
+
+		display: contents;
+	}
+
+	.sidebar-container > .sidebar {
+		overflow: hidden;
+	}
+
+	.sidebar-body {
+		padding-top: 0;
+
+		.page-editor__root
+			> .page-editor__topper:not(:has(.cms-sidebar-container)) {
+			display: none;
+		}
+	}
+}
+
+html:not(#__):not(#___)
+	body.cms-unified-sidebar-edit
+	.cms-sidebar-container
+	.c-slideout {
+	height: var(--sidebar-layout-height);
+	position: relative;
+	z-index: auto;
 }
 
 html:not(#__):not(#___) .cms-sidebar-container {

@@ -108,6 +108,12 @@ public class CMSSidebarFragmentRendererTest {
 
 		Assert.assertTrue(content.contains("cms-sidebar-container"));
 		Assert.assertTrue(content.contains("cms-sidebar-skeleton"));
+
+		content = _render(
+			FragmentEntryLinkConstants.EDIT, mockHttpServletRequest);
+
+		Assert.assertTrue(content.contains("cms-sidebar-container"));
+		Assert.assertFalse(content.contains("cms-sidebar-skeleton"));
 	}
 
 	private MockHttpServletRequest _getMockHttpServletRequest()

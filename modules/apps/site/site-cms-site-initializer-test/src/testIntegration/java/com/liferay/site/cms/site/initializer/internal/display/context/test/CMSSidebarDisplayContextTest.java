@@ -303,11 +303,12 @@ public class CMSSidebarDisplayContextTest extends BaseDisplayContextTestCase {
 			cmsSidebarDisplayContextClass.getConstructor(
 				AssetLibraryResource.Factory.class, HttpServletRequest.class,
 				JSONFactory.class, PortletResourcePermission.class,
-				String.class, String.class, boolean.class, boolean.class);
+				boolean.class, String.class, String.class, boolean.class,
+				boolean.class);
 
 		return constructor.newInstance(
 			_assetLibraryResourceFactory, mockHttpServletRequest, _jsonFactory,
-			_portletResourcePermission, primaryNavigationSource,
+			_portletResourcePermission, false, primaryNavigationSource,
 			secondaryNavigationSource, true, showSpaces);
 	}
 

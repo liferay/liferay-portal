@@ -6,6 +6,7 @@
 package com.liferay.site.cms.site.initializer.internal.fragment.renderer;
 
 import com.liferay.depot.constants.DepotConstants;
+import com.liferay.fragment.constants.FragmentEntryLinkConstants;
 import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
@@ -42,6 +43,7 @@ import java.io.PrintWriter;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -112,8 +114,11 @@ public class CMSSidebarFragmentRenderer extends BaseSectionFragmentRenderer {
 			HttpServletResponse httpServletResponse)
 		throws IOException {
 
+		boolean preview = Objects.equals(
+			fragmentRendererContext.getMode(), FragmentEntryLinkConstants.EDIT);
+
 		if (fragmentRendererContext.isDisablePortletRender() ||
-			!CMSSidebarUtil.isViewMode(httpServletRequest) ||
+			(!preview && !CMSSidebarUtil.isViewMode(httpServletRequest)) ||
 			!CMSSidebarUtil.isUnifiedSidebarLayout(httpServletRequest)) {
 
 			return;
@@ -125,7 +130,7 @@ public class CMSSidebarFragmentRenderer extends BaseSectionFragmentRenderer {
 		CMSSidebarDisplayContext cmsSidebarDisplayContext =
 			new CMSSidebarDisplayContext(
 				_assetLibraryResourceFactory, httpServletRequest, _jsonFactory,
-				_portletResourcePermission,
+				_portletResourcePermission, preview,
 				GetterUtil.getString(
 					configurationValuesMap.get("primaryNavigation")),
 				GetterUtil.getString(
@@ -139,7 +144,7 @@ public class CMSSidebarFragmentRenderer extends BaseSectionFragmentRenderer {
 		printWriter.write(
 			"<div class=\"cadmin cms-sidebar-container d-print-none\">");
 
-		if (cmsSidebarDisplayContext.isVisible()) {
+		if (!preview && cmsSidebarDisplayContext.isVisible()) {
 			ThemeDisplay themeDisplay =
 				(ThemeDisplay)httpServletRequest.getAttribute(
 					WebKeys.THEME_DISPLAY);

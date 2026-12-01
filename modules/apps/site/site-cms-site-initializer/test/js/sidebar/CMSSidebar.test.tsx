@@ -71,6 +71,7 @@ function renderComponent(
 			expandedKeys={null}
 			expandedKeysSessionKey="expandedKeysSessionKey"
 			navigationId="navigationId"
+			preview={false}
 			sections={SECTIONS}
 			showBanner={false}
 			sidebarStateSessionKey="com.liferay.application.list_sidebarState"

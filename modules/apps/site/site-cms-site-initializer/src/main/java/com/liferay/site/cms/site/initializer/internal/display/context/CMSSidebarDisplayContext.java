@@ -40,7 +40,7 @@ public class CMSSidebarDisplayContext {
 	public CMSSidebarDisplayContext(
 		AssetLibraryResource.Factory assetLibraryResourceFactory,
 		HttpServletRequest httpServletRequest, JSONFactory jsonFactory,
-		PortletResourcePermission portletResourcePermission,
+		PortletResourcePermission portletResourcePermission, boolean preview,
 		String primaryNavigationSource, String secondaryNavigationSource,
 		boolean showBanner, boolean showSpaces) {
 
@@ -48,6 +48,7 @@ public class CMSSidebarDisplayContext {
 		_httpServletRequest = httpServletRequest;
 		_jsonFactory = jsonFactory;
 		_portletResourcePermission = portletResourcePermission;
+		_preview = preview;
 		_primaryNavigationSource = primaryNavigationSource;
 		_secondaryNavigationSource = secondaryNavigationSource;
 		_showBanner = showBanner;
@@ -64,6 +65,8 @@ public class CMSSidebarDisplayContext {
 			"expandedKeysSessionKey", _SESSION_KEY_SIDEBAR_EXPANDED_KEYS
 		).put(
 			"navigationId", "com_liferay_site_cms_site_initializer_sidebar"
+		).put(
+			"preview", _preview
 		).put(
 			"sections", _getSections()
 		).put(
@@ -276,6 +279,7 @@ public class CMSSidebarDisplayContext {
 	private final HttpServletRequest _httpServletRequest;
 	private final JSONFactory _jsonFactory;
 	private final PortletResourcePermission _portletResourcePermission;
+	private final boolean _preview;
 	private final String _primaryNavigationSource;
 	private final String _secondaryNavigationSource;
 	private final boolean _showBanner;
