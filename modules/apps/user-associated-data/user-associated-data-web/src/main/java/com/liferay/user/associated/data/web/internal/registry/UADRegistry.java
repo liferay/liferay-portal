@@ -118,20 +118,18 @@ public class UADRegistry {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_bundleUADAnonymizerServiceTrackerMap = _getMultiValueServiceTrackerMap(
-			bundleContext,
-			(Class<UADAnonymizer<?>>)(Class<?>)UADAnonymizer.class);
+			bundleContext, UADAnonymizer.class);
 		_bundleUADDisplayServiceTrackerMap = _getMultiValueServiceTrackerMap(
-			bundleContext, (Class<UADDisplay<?>>)(Class<?>)UADDisplay.class);
+			bundleContext, UADDisplay.class);
 		_bundleUADHierarchyDeclarationServiceTrackerMap =
 			_getUADHierachyDeclarationServiceTrackerMap(
 				bundleContext, UADHierarchyDeclaration.class);
 		_uadAnonymizerServiceTrackerMap = _getSingleValueServiceTrackerMap(
-			bundleContext,
-			(Class<UADAnonymizer<?>>)(Class<?>)UADAnonymizer.class);
+			bundleContext, UADAnonymizer.class);
 		_uadDisplayServiceTrackerMap = _getSingleValueServiceTrackerMap(
-			bundleContext, (Class<UADDisplay<?>>)(Class<?>)UADDisplay.class);
+			bundleContext, UADDisplay.class);
 		_uadExporterServiceTrackerMap = _getSingleValueServiceTrackerMap(
-			bundleContext, (Class<UADExporter<?>>)(Class<?>)UADExporter.class);
+			bundleContext, UADExporter.class);
 	}
 
 	@Deactivate
@@ -146,7 +144,7 @@ public class UADRegistry {
 
 	private <T extends UADComponent> ServiceTrackerMap<String, List<T>>
 		_getMultiValueServiceTrackerMap(
-			BundleContext bundleContext, Class<T> clazz) {
+			BundleContext bundleContext, Class<? super T> clazz) {
 
 		return ServiceTrackerMapFactory.openMultiValueMap(
 			bundleContext, clazz, null,
@@ -183,7 +181,7 @@ public class UADRegistry {
 
 	private <T extends UADComponent> ServiceTrackerMap<String, T>
 		_getSingleValueServiceTrackerMap(
-			BundleContext bundleContext, Class<T> clazz) {
+			BundleContext bundleContext, Class<? super T> clazz) {
 
 		return ServiceTrackerMapFactory.openSingleValueMap(
 			bundleContext, clazz, null,
