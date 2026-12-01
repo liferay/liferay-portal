@@ -20,8 +20,6 @@ jest.mock('../CriteriaRow', () => props => (
 		{props.stepNumber !== undefined && (
 			<span className='criteria-step-number'>{props.stepNumber}</span>
 		)}
-
-		{props.children}
 	</div>
 ));
 jest.mock('../DropZone', () => props => (
@@ -230,9 +228,11 @@ describe('CriteriaGroup', () => {
 		});
 
 		const getItems = list =>
-			Array.from(list.children).filter(
-				child => child.getAttribute('role') === 'listitem'
-			);
+			within(list)
+				.getAllByRole('listitem')
+				.filter(
+					item => item.parentElement.closest('[role="list"]') === list
+				);
 
 		const rootItems = getItems(
 			screen.getByRole('list', {
