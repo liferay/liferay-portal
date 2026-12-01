@@ -628,12 +628,9 @@ public class ElasticsearchSearchEngine
 			throw new SearchException("Backup name must not contain tabs");
 		}
 
-		for (char c : backupName.toCharArray()) {
-			if (_invalidFileNameChars.contains(c)) {
-				throw new SearchException(
-					"Backup name must not contain invalid file name " +
-						"characters");
-			}
+		if (StringUtil.indexOfAny(backupName, _INVALID_CHARS) != -1) {
+			throw new SearchException(
+				"Backup name must not contain invalid file name characters");
 		}
 	}
 
@@ -659,6 +656,10 @@ public class ElasticsearchSearchEngine
 
 	private static final String _BACKUP_REPOSITORY_NAME = "liferay_backup";
 
+	private static final char[] _INVALID_CHARS = {
+		'\\', '/', '*', '?', '"', '<', '>', '|', ' ', ','
+	};
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		ElasticsearchSearchEngine.class);
 
@@ -666,8 +667,6 @@ public class ElasticsearchSearchEngine
 		_crossClusterReplicationHelperSnapshot = new Snapshot(
 			ElasticsearchSearchEngine.class,
 			CrossClusterReplicationHelper.class, null, true);
-	private static final Set<Character> _invalidFileNameChars = Set.of(
-		'\\', '/', '*', '?', '"', '<', '>', '|', ' ', ',');
 
 	@Reference
 	private CompanyIndexHelper _companyIndexHelper;

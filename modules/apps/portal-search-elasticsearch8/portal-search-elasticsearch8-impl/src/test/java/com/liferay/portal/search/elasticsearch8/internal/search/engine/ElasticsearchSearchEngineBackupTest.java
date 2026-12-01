@@ -105,6 +105,25 @@ public class ElasticsearchSearchEngineBackupTest {
 	}
 
 	@Test
+	public void testBackupWithInvalidFileNameCharacter() {
+		try {
+			ElasticsearchSearchEngine elasticsearchSearchEngine =
+				_elasticsearchSearchEngineFixture.
+					getElasticsearchSearchEngine();
+
+			elasticsearchSearchEngine.backup(
+				RandomTestUtil.randomLong(), "*backup");
+
+			Assert.fail();
+		}
+		catch (SearchException searchException) {
+			Assert.assertEquals(
+				"Backup name must not contain invalid file name characters",
+				searchException.getMessage());
+		}
+	}
+
+	@Test
 	public void testRestore() throws SearchException {
 		ElasticsearchSearchEngine elasticsearchSearchEngine =
 			_elasticsearchSearchEngineFixture.getElasticsearchSearchEngine();
