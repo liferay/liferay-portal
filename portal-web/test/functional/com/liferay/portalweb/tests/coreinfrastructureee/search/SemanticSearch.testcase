@@ -329,7 +329,6 @@ definition {
 	test AssertTxtaiWithTextEmbeddingElementAffectsBlueprintPreview {
 		property custom.properties = "feature.flag.LPD-35013=true${line.separator}feature.flag.LPS-122920=true";
 		property custom.system.properties = "liferay.mode=test";
-		property portal.acceptance = "quarantine";
 		property txtai.enabled = "true";
 
 		JSONWebcontent.addWebContent(
@@ -362,20 +361,14 @@ definition {
 
 		Click(locator1 = "Blueprints#BLUEPRINTS_PREVIEW_REFRESH_SEARCH_BUTTON");
 
-		WaitForLiferayEvent.initializeLiferayEventLog();
+		AssertTextNotEquals(
+			key_assetTitle = "Test Web Content",
+			locator1 = "Blueprints#BLUEPRINTS_PREVIEW_SEARCH_RESULT_SCORE",
+			value1 = ${assetScoreBoosted});
 
 		var assetScoreUnboosted = selenium.getText("Blueprints#BLUEPRINTS_PREVIEW_SEARCH_RESULT_SCORE");
 
-		if (${assetScoreUnboosted} != ${assetScoreBoosted}) {
-			echo("Assertion PASSED: Semantic Search had an effect on the search result score");
-
-			echo("Search score without Semantic Search: ${assetScoreUnboosted}");
-
-			echo("Search score with Semantic Search: ${assetScoreBoosted}");
-		}
-		else {
-			fail("Assertion FAILED: Semantic Search had no effect on the search result score");
-		}
+		echo("Search score without Semantic Search: ${assetScoreUnboosted}");
 	}
 
 	@priority = 3
