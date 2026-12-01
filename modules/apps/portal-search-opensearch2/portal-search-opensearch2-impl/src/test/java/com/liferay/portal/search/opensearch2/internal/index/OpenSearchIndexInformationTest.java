@@ -147,7 +147,7 @@ public class OpenSearchIndexInformationTest extends BaseOpenSearchTestCase {
 	}
 
 	@Test
-	public void testGetIndexName() throws Exception {
+	public void testGetIndexNames() throws Exception {
 		_indexFactoryFixture.createIndices();
 
 		Assert.assertTrue(
