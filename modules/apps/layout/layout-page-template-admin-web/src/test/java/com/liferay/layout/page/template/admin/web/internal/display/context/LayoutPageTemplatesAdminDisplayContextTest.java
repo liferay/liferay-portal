@@ -75,20 +75,20 @@ public class LayoutPageTemplatesAdminDisplayContextTest {
 	public void testGetAIAssistantProps() {
 		_setUpGroup(false);
 
-		String portletNamespace = RandomTestUtil.randomString();
-
-		Mockito.when(
-			_liferayPortletResponse.getNamespace()
-		).thenReturn(
-			portletNamespace
-		);
-
-		String siteExternalReferenceCode = RandomTestUtil.randomString();
+		String groupExternalReferenceCode = RandomTestUtil.randomString();
 
 		Mockito.when(
 			_group.getExternalReferenceCode()
 		).thenReturn(
-			siteExternalReferenceCode
+			groupExternalReferenceCode
+		);
+
+		String namespace = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_liferayPortletResponse.getNamespace()
+		).thenReturn(
+			namespace
 		);
 
 		LayoutPageTemplatesAdminDisplayContext
@@ -100,9 +100,9 @@ public class LayoutPageTemplatesAdminDisplayContextTest {
 			layoutPageTemplatesAdminDisplayContext.getAIAssistantProps();
 
 		Assert.assertEquals(
-			portletNamespace, aiAssistantProps.get("portletNamespace"));
+			namespace, aiAssistantProps.get("portletNamespace"));
 		Assert.assertEquals(
-			siteExternalReferenceCode,
+			groupExternalReferenceCode,
 			aiAssistantProps.get("siteExternalReferenceCode"));
 		Assert.assertEquals("master-layouts", aiAssistantProps.get("tabs1"));
 	}
