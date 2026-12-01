@@ -18,7 +18,7 @@ const root = createRoot(
 	fragmentElement.querySelector('.vertical-navigation-fragment')
 );
 
-Liferay.once('startNavigate', () => root.unmount());
+Liferay.once('beforeScreenFlip', () => root.unmount());
 
 root.render(
 	React.createElement(
