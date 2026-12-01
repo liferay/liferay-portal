@@ -216,7 +216,6 @@ interface ICriteriaRowProps extends PropsFromRedux {
 	addProperty: AddProperty;
 	canDrop: boolean;
 	channelId: string;
-	children?: React.ReactNode;
 	connectDragPreview: ConnectDragPreview;
 	connectDragSource: ConnectDragSource;
 	connectDropTarget: ConnectDropTarget;
@@ -529,7 +528,6 @@ class CriteriaRow extends React.Component<
 		const {
 			props: {
 				canDrop,
-				children,
 				connectDragPreview,
 				connectDragSource,
 				connectDropTarget,
@@ -558,21 +556,20 @@ class CriteriaRow extends React.Component<
 
 		const criterionLabel = getCriterionLabel(criterion, selectedProperty);
 
-		const label = criterionLabel
-			? `${precedingConjunction ?? ''} ${criterionLabel}`.trim()
-			: undefined;
-
-		const focusableProps = {'aria-label': label, tabIndex: 0};
-
-		const itemProps = sequential
-			? {}
-			: {...focusableProps, role: 'listitem'};
-
-		const rowProps = sequential ? {...focusableProps, role: 'group'} : {};
-
-		const row = connectDropTarget(
+		return connectDropTarget(
 			connectDragPreview(
-				<div className={classes} {...rowProps}>
+				<div
+					aria-label={
+						criterionLabel
+							? [precedingConjunction, criterionLabel]
+									.filter(Boolean)
+									.join(' ')
+							: undefined
+					}
+					className={classes}
+					role={sequential ? 'group' : 'listitem'}
+					tabIndex={0}
+				>
 					<div
 						className={`color-stripe color--${get(
 							selectedProperty,
@@ -654,14 +651,6 @@ class CriteriaRow extends React.Component<
 					</div>
 				</div>
 			)
-		);
-
-		return (
-			<div className="criterion" {...itemProps}>
-				{row}
-
-				{children}
-			</div>
 		);
 	}
 }

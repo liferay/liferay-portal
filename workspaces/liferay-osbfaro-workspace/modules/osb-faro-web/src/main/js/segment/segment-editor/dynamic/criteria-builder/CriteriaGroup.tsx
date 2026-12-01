@@ -239,73 +239,69 @@ class CriteriaGroup extends React.Component<ICriteriaGroupProps> {
 				? getConjunctionLabel(this.props.criteria.conjunctionName)
 				: undefined;
 
-		const dropZone = (
-			<DropZone
-				criteriaGroupId={criteriaGroupId}
-				disabled={disabled}
-				dropIndex={index + 1}
-				id={id}
-				keyboardAnchor
-				onCriterionAdd={this.handleCriterionAdd}
-				onMove={onMove}
-			/>
-		);
-
-		if (!criterionGroup) {
-			return (
-				<CriteriaRow
-					channelId={channelId}
-					criteriaGroupId={criteriaGroupId}
-					criterion={criterion}
-					disabled={!root && !!sequential}
-					groupId={groupId}
-					id={id}
-					index={index}
-					keyboardTarget={isKeyboardTarget(
-						this.context.target,
-						criteriaGroupId,
-						index,
-						true
-					)}
-					onAdd={this.handleCriterionAdd}
-					onChange={this.handleCriterionChange(index)}
-					onDelete={this.handleCriterionDelete}
-					onMove={onMove}
-					precedingConjunction={precedingConjunction}
-					segmentCategory={segmentCategory}
-					segmentType={segmentType}
-					sequential={sequential}
-					stepNumber={stepNumber}
-				>
-					{dropZone}
-				</CriteriaRow>
-			);
-		}
+		const classes = getCN('criterion', {
+			'criterion-group': criterionGroup,
+		});
 
 		const NestedCriteriaGroupWithDrag = this.NestedCriteriaGroupWithDrag;
 
 		return (
 			<div
-				className="criterion criterion-group"
-				role={sequential ? undefined : 'listitem'}
+				className={classes}
+				role={criterionGroup && !sequential ? 'listitem' : undefined}
 			>
-				<NestedCriteriaGroupWithDrag
-					channelId={channelId}
-					criteria={criterion}
-					criteriaGroupId={criterion.criteriaGroupId}
-					groupId={groupId}
-					id={id}
-					index={index}
-					onChange={this.handleCriterionChange(index)}
-					onMove={onMove}
-					parentGroupId={criteriaGroupId}
-					segmentCategory={segmentCategory}
-					segmentType={segmentType}
-					sequential={sequential}
-					stepNumber={stepNumber}
-				/>
+				{criterionGroup ? (
+					<NestedCriteriaGroupWithDrag
+						channelId={channelId}
+						criteria={criterion}
+						criteriaGroupId={criterion.criteriaGroupId}
+						groupId={groupId}
+						id={id}
+						index={index}
+						onChange={this.handleCriterionChange(index)}
+						onMove={onMove}
+						parentGroupId={criteriaGroupId}
+						segmentCategory={segmentCategory}
+						segmentType={segmentType}
+						sequential={sequential}
+						stepNumber={stepNumber}
+					/>
+				) : (
+					<CriteriaRow
+						channelId={channelId}
+						criteriaGroupId={criteriaGroupId}
+						criterion={criterion}
+						disabled={!root && !!sequential}
+						groupId={groupId}
+						id={id}
+						index={index}
+						keyboardTarget={isKeyboardTarget(
+							this.context.target,
+							criteriaGroupId,
+							index,
+							true
+						)}
+						onAdd={this.handleCriterionAdd}
+						onChange={this.handleCriterionChange(index)}
+						onDelete={this.handleCriterionDelete}
+						onMove={onMove}
+						precedingConjunction={precedingConjunction}
+						segmentCategory={segmentCategory}
+						segmentType={segmentType}
+						sequential={sequential}
+						stepNumber={stepNumber}
+					/>
+				)}
 
-				{dropZone}
+				<DropZone
+					criteriaGroupId={criteriaGroupId}
+					disabled={disabled}
+					dropIndex={index + 1}
+					id={id}
+					keyboardAnchor
+					onCriterionAdd={this.handleCriterionAdd}
+					onMove={onMove}
+				/>
 			</div>
 		);
 	}
