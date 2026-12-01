@@ -363,6 +363,10 @@ public class HttpInvoker {
 			httpURLConnection.setRequestProperty("Content-Type", _contentType);
 		}
 
+		httpURLConnection.setRequestProperty(
+			"User-Agent",
+			"Liferay HTTP Invoker (com.liferay.petra.http.invoker)");
+
 		for (Map.Entry<String, String> header : _headers.entrySet()) {
 			httpURLConnection.setRequestProperty(
 				header.getKey(), header.getValue());
