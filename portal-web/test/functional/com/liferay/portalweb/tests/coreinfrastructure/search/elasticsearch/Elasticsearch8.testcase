@@ -525,11 +525,11 @@ definition {
 			AssertElementNotPresent(locator1 = "Portlet#ERROR");
 		}
 
-		task ("Assert that the indexNameCurrent field is still populated in the lportal.Company database table") {
+		task ("Assert that the indexNameCurrent field is still populated in the lportal.CompanyInfo database table") {
 			var companyId = JSONCompany.getCompanyId();
 
 			SQL.assertTextInSQLStatementResult(
-				sqlStatement = "SELECT indexNameCurrent FROM lportal.Company WHERE companyId LIKE '%${companyId}%'",
+				sqlStatement = "SELECT indexNameCurrent FROM lportal.CompanyInfo WHERE companyId LIKE '%${companyId}%'",
 				text = "liferay-${companyId}");
 		}
 	}
@@ -613,11 +613,11 @@ definition {
 		property test.liferay.virtual.instance = "false";
 		property test.run.type = "single";
 
-		task ("Assert that indexNameCurrent and indexNameNext fields in the database table 'Company' are empty when a Concurrent reindex has not been executed yet") {
+		task ("Assert that indexNameCurrent and indexNameNext fields in the database table 'CompanyInfo' are empty when a Concurrent reindex has not been executed yet") {
 			var companyId = JSONCompany.getCompanyId();
 
 			SQL.assertTextNotInSQLStatementResult(
-				sqlStatement = "SELECT indexNameCurrent,indexNameNext FROM lportal.Company WHERE companyId LIKE '%${companyId}%'",
+				sqlStatement = "SELECT indexNameCurrent,indexNameNext FROM lportal.CompanyInfo WHERE companyId LIKE '%${companyId}%'",
 				text = "liferay-${companyId}");
 		}
 
@@ -628,11 +628,11 @@ definition {
 				waitForReindexFinished = "false");
 		}
 
-		task ("Assert that the indexNameNext field is now populated in the database table 'Company'") {
+		task ("Assert that the indexNameNext field is now populated in the database table 'CompanyInfo'") {
 			var companyId = JSONCompany.getCompanyId();
 
 			SQL.assertTextInSQLStatementResult(
-				sqlStatement = "SELECT indexNameNext FROM lportal.Company WHERE companyId LIKE '%${companyId}%'",
+				sqlStatement = "SELECT indexNameNext FROM lportal.CompanyInfo WHERE companyId LIKE '%${companyId}%'",
 				text = "liferay-${companyId}");
 		}
 
@@ -664,11 +664,11 @@ definition {
 			AssertElementPresent(locator1 = "//a[contains(text(),'liferay-${companyId}-2')]");
 		}
 
-		task ("Assert that the indexNameCurrent field is now populated in the database table 'Company'") {
+		task ("Assert that the indexNameCurrent field is now populated in the database table 'CompanyInfo'") {
 			var companyId = JSONCompany.getCompanyId();
 
 			SQL.assertTextInSQLStatementResult(
-				sqlStatement = "SELECT indexNameCurrent FROM lportal.Company WHERE companyId LIKE '%${companyId}%'",
+				sqlStatement = "SELECT indexNameCurrent FROM lportal.CompanyInfo WHERE companyId LIKE '%${companyId}%'",
 				text = "liferay-${companyId}");
 		}
 	}
