@@ -395,7 +395,6 @@ export default function PageTreePicker<T>({
 								active={
 									singleSelection && selectedKeys.has(item.id)
 								}
-								aria-disabled={item.disabled}
 								onClick={getClickHandler(item, expand, load)}
 								onKeyDown={getKeyDownHandler(
 									item,
@@ -414,7 +413,6 @@ export default function PageTreePicker<T>({
 											singleSelection &&
 											selectedKeys.has(childItem.id)
 										}
-										aria-disabled={childItem.disabled}
 										disabled={
 											childItem.disabled &&
 											!childItem.hasChildren
@@ -458,7 +456,6 @@ export default function PageTreePicker<T>({
 							active={
 								singleSelection && selectedKeys.has(item.id)
 							}
-							aria-disabled={item.disabled}
 							disabled={item.disabled && !item.hasChildren}
 							expandable={item.hasChildren}
 							onClick={getClickHandler(item, expand, load)}
