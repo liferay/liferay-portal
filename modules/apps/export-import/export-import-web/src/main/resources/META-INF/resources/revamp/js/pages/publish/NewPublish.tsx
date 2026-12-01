@@ -169,7 +169,15 @@ export function NewPublish({
 			const scheduledTimeZoneId =
 				scheduledPublishProcessRequest?.timeZoneId ?? timeZoneId;
 
-			const scheduleStartDate = scheduledPublishProcess.scheduleStartDate;
+			let scheduleStartDate = scheduledPublishProcess.scheduleStartDate;
+
+			if (
+				scheduleStartDate &&
+				scheduledPublishProcess.nextFireDate &&
+				Date.parse(scheduleStartDate) < Date.now()
+			) {
+				scheduleStartDate = scheduledPublishProcess.nextFireDate;
+			}
 
 			const scheduleStartDateTime = scheduleStartDate
 				? toWallClockDateTime(scheduleStartDate, scheduledTimeZoneId)
