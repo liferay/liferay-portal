@@ -779,7 +779,8 @@ public abstract class BaseClientTestCase {
 			oAuth2Authorization);
 	}
 
-	protected static final String CLIENT_SECRET = RandomTestUtil.randomString();
+	protected static final String CLIENT_SECRET = RandomTestUtil.randomString(
+		14);
 
 	private static Set<String> _originalRestrictedHeaderSet;
 	private static final Pattern _pAuthTokenPattern = Pattern.compile(

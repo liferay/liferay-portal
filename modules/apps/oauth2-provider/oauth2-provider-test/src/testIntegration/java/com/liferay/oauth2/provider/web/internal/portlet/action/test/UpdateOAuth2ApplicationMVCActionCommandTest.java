@@ -66,7 +66,7 @@ public class UpdateOAuth2ApplicationMVCActionCommandTest {
 			user.getCompanyId(), user.getUserId(), user.getFullName(),
 			ListUtil.fromArray(GrantType.CLIENT_CREDENTIALS),
 			"client_secret_post", user.getUserId(), null,
-			ClientProfile.HEADLESS_SERVER.id(), RandomTestUtil.randomString(),
+			ClientProfile.HEADLESS_SERVER.id(), RandomTestUtil.randomString(14),
 			null, null, null, 0, null, RandomTestUtil.randomString(), null,
 			null, false, null, false, new ServiceContext());
 	}
@@ -172,7 +172,7 @@ public class UpdateOAuth2ApplicationMVCActionCommandTest {
 
 			String originalClientSecret = oAuth2Application.getClientSecret();
 
-			String clientSecret = RandomTestUtil.randomString();
+			String clientSecret = RandomTestUtil.randomString(14);
 
 			MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 				_processAction(clientSecret, oAuth2Application);
