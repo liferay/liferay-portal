@@ -87,7 +87,7 @@ public class PermissionServiceImplTest {
 				new Class<?>[] {ResourceActions.class},
 				(proxy, method, args) -> {
 					if (Objects.equals(
-							method.getName(), "getCompositeModelRecordName") &&
+							method.getName(), "getCompositeModelMainName") &&
 						Objects.equals(args[0], compositeModelName)) {
 
 						return _CLASS_NAME;

@@ -120,6 +120,24 @@ public class ResourceActionsImpl implements ResourceActions {
 	}
 
 	@Override
+	public String getCompositeModelMainName(String compositeModelName) {
+		if (!compositeModelName.contains(_COMPOSITE_MODEL_NAME_SEPARATOR)) {
+			return null;
+		}
+
+		for (String modelName :
+				StringUtil.split(
+					compositeModelName, _COMPOSITE_MODEL_NAME_SEPARATOR)) {
+
+			if (_mainModelResources.contains(modelName)) {
+				return modelName;
+			}
+		}
+
+		return null;
+	}
+
+	@Override
 	public String getCompositeModelName(String... classNames) {
 		if (ArrayUtil.isEmpty(classNames)) {
 			return StringPool.BLANK;
@@ -142,24 +160,6 @@ public class ResourceActionsImpl implements ResourceActions {
 	@Override
 	public String getCompositeModelNameSeparator() {
 		return _COMPOSITE_MODEL_NAME_SEPARATOR;
-	}
-
-	@Override
-	public String getCompositeModelRecordName(String compositeModelName) {
-		if (!compositeModelName.contains(_COMPOSITE_MODEL_NAME_SEPARATOR)) {
-			return null;
-		}
-
-		for (String modelName :
-				StringUtil.split(
-					compositeModelName, _COMPOSITE_MODEL_NAME_SEPARATOR)) {
-
-			if (_recordModelResources.contains(modelName)) {
-				return modelName;
-			}
-		}
-
-		return null;
 	}
 
 	@Override
@@ -708,7 +708,7 @@ public class ResourceActionsImpl implements ResourceActions {
 
 			_portalModelResources.remove(modelName);
 
-			_recordModelResources.remove(modelName);
+			_mainModelResources.remove(modelName);
 		}
 	}
 
@@ -1149,6 +1149,12 @@ public class ResourceActionsImpl implements ResourceActions {
 			}
 
 			if (GetterUtil.getBoolean(
+					modelResourceElement.attributeValue("main"))) {
+
+				_mainModelResources.add(modelName);
+			}
+
+			if (GetterUtil.getBoolean(
 					modelResourceElement.attributeValue("organization"))) {
 
 				_organizationModelResources.add(modelName);
@@ -1158,12 +1164,6 @@ public class ResourceActionsImpl implements ResourceActions {
 					modelResourceElement.attributeValue("portal"))) {
 
 				_portalModelResources.add(modelName);
-			}
-
-			if (GetterUtil.getBoolean(
-					modelResourceElement.attributeValue("record"))) {
-
-				_recordModelResources.add(modelName);
 			}
 
 			Element portletRefElement = modelResourceElement.element(
@@ -1415,6 +1415,8 @@ public class ResourceActionsImpl implements ResourceActions {
 	private static final ResourceActionsBag _dummyResourceActionsBag =
 		new ResourceActionsBag();
 
+	private final Set<String> _mainModelResources =
+		ConcurrentHashMap.newKeySet();
 	private final Map<String, Double> _modelResourceWeights =
 		new ConcurrentHashMap<>();
 	private final Set<String> _organizationModelResources =
@@ -1423,8 +1425,6 @@ public class ResourceActionsImpl implements ResourceActions {
 		ConcurrentHashMap.newKeySet();
 	private final Map<String, String> _portletRootModelResources =
 		new ConcurrentHashMap<>();
-	private final Set<String> _recordModelResources =
-		ConcurrentHashMap.newKeySet();
 	private final Map<String, ResourceActionsBag> _resourceActionsBags =
 		new ConcurrentHashMap<>();
 	private final Map<String, Set<String>> _resourceReferences =

@@ -91,6 +91,14 @@ The model-resource element defines the permissions of the model.
 <!ELEMENT model-resource ((composite-model-name | model-name), portlet-ref, root?, weight?, permissions?) >
 
 <!--
+The main value specifies if the model resource is the main model resource of
+every composite model name that it is a part of. The default value is false.
+-->
+<!ATTLIST model-resource
+	main CDATA #IMPLIED
+>
+
+<!--
 The organization value specifies if the model resource is an organization model
 resource. The default value is false.
 -->
@@ -104,14 +112,6 @@ default value is false.
 -->
 <!ATTLIST model-resource
 	portal CDATA #IMPLIED
->
-
-<!--
-The record value specifies if the model resource is the record of every
-composite model name that it is a part of. The default value is false.
--->
-<!ATTLIST model-resource
-	record CDATA #IMPLIED
 >
 
 <!--

@@ -98,11 +98,11 @@ public class PermissionServiceImpl extends PermissionServiceBaseImpl {
 			actionId = ActionKeys.MANAGE_TEAMS;
 		}
 
-		String compositeModelRecordName =
-			ResourceActionsUtil.getCompositeModelRecordName(className);
+		String compositeModelMainName =
+			ResourceActionsUtil.getCompositeModelMainName(className);
 
-		if (compositeModelRecordName != null) {
-			className = compositeModelRecordName;
+		if (compositeModelMainName != null) {
+			className = compositeModelMainName;
 		}
 
 		ModelResourcePermission<?> modelResourcePermission =
