@@ -167,6 +167,24 @@ public class CommerceShippingMethodServiceImpl
 	}
 
 	@Override
+	public CommerceShippingMethod
+			fetchCommerceShippingMethodByExternalReferenceCode(
+				String externalReferenceCode, long companyId)
+		throws PortalException {
+
+		CommerceShippingMethod commerceShippingMethod =
+			commerceShippingMethodPersistence.fetchByERC_C(
+				externalReferenceCode, companyId);
+
+		if (commerceShippingMethod != null) {
+			_checkCommerceChannel(
+				ActionKeys.VIEW, commerceShippingMethod.getGroupId());
+		}
+
+		return commerceShippingMethod;
+	}
+
+	@Override
 	public List<CommerceAddressRestriction> getCommerceAddressRestrictions(
 			long commerceShippingMethodId, int start, int end,
 			OrderByComparator<CommerceAddressRestriction> orderByComparator)
