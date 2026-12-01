@@ -96,15 +96,10 @@ const InterestTopics: React.FC<IInterestTopicsProps> = ({groupId}) => {
 
 					addAlert({
 						alertType: Alert.Types.Success,
-						message: sub(
-							nonDuplicatedMessage,
-							[
-								<b key="nonDuplicateCount">
-									{nonDuplicate.length}
-								</b>,
-							],
-							false
-						),
+						messageHTML: sub(
+							Liferay.Util.escapeHTML(nonDuplicatedMessage),
+							[`<b>${nonDuplicate.length}</b>`]
+						) as string,
 					});
 				}
 
@@ -365,15 +360,10 @@ const InterestTopics: React.FC<IInterestTopicsProps> = ({groupId}) => {
 
 								addAlert({
 									alertType: Alert.Types.Success,
-									message: sub(
-										deletedMessage,
-										[
-											<b key="deleteCount">
-												{keywordIdsToDelete.length}
-											</b>,
-										],
-										false
-									),
+									messageHTML: sub(
+										Liferay.Util.escapeHTML(deletedMessage),
+										[`<b>${keywordIdsToDelete.length}</b>`]
+									) as string,
 								});
 
 								selectionDispatch?.({
