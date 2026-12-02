@@ -101,6 +101,10 @@ public class TemplateInfoItemCapabilitiesProviderTrackerTest {
 					return serviceRegistration;
 				}
 
+				if (methodName.equals("ungetService")) {
+					return true;
+				}
+
 				return null;
 			});
 

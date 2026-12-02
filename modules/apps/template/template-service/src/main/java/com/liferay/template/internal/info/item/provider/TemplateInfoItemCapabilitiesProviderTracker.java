@@ -22,8 +22,6 @@ import com.liferay.template.service.TemplateEntryLocalService;
 import com.liferay.template.transformer.TemplateNodeFactory;
 
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
@@ -47,20 +45,12 @@ public class TemplateInfoItemCapabilitiesProviderTracker {
 		_serviceTracker = ServiceTrackerFactory.open(
 			bundleContext, InfoItemCapabilitiesProvider.class,
 			new InfoItemCapabilitiesProviderServiceTrackerCustomizer(
-				bundleContext, _serviceRegistrations));
+				bundleContext));
 	}
 
 	@Deactivate
 	protected void deactivate() {
 		_serviceTracker.close();
-
-		for (ServiceRegistration<?> serviceRegistration :
-				_serviceRegistrations.values()) {
-
-			serviceRegistration.unregister();
-		}
-
-		_serviceRegistrations.clear();
 	}
 
 	@Reference
@@ -69,10 +59,8 @@ public class TemplateInfoItemCapabilitiesProviderTracker {
 	@Reference
 	private InfoItemServiceRegistry _infoItemServiceRegistry;
 
-	private final Map<String, ServiceRegistration<?>> _serviceRegistrations =
-		new ConcurrentHashMap<>();
 	private ServiceTracker
-		<InfoItemCapabilitiesProvider<?>, InfoItemCapabilitiesProvider<?>>
+		<InfoItemCapabilitiesProvider<?>, ServiceRegistration<?>>
 			_serviceTracker;
 
 	@Reference
@@ -91,102 +79,77 @@ public class TemplateInfoItemCapabilitiesProviderTracker {
 
 	private class InfoItemCapabilitiesProviderServiceTrackerCustomizer
 		implements ServiceTrackerCustomizer
-			<InfoItemCapabilitiesProvider<?>, InfoItemCapabilitiesProvider<?>> {
+			<InfoItemCapabilitiesProvider<?>, ServiceRegistration<?>> {
 
 		public InfoItemCapabilitiesProviderServiceTrackerCustomizer(
-			BundleContext bundleContext,
-			Map<String, ServiceRegistration<?>> serviceRegistrations) {
+			BundleContext bundleContext) {
 
 			_bundleContext = bundleContext;
-			_serviceRegistrations = serviceRegistrations;
 		}
 
 		@Override
-		public InfoItemCapabilitiesProvider<?> addingService(
+		public ServiceRegistration<?> addingService(
 			ServiceReference<InfoItemCapabilitiesProvider<?>>
 				serviceReference) {
 
 			InfoItemCapabilitiesProvider<?> infoItemCapabilitiesProvider =
 				_bundleContext.getService(serviceReference);
 
-			String className = GetterUtil.getString(
-				serviceReference.getProperty("item.class.name"));
-
-			if (Validator.isNull(className)) {
-				className = GenericUtil.getGenericClassName(
-					infoItemCapabilitiesProvider);
-			}
-
-			if (Validator.isNull(className) ||
-				_serviceRegistrations.containsKey(className)) {
-
-				return infoItemCapabilitiesProvider;
-			}
-
-			List<InfoItemCapability> infoItemCapabilities =
-				infoItemCapabilitiesProvider.getInfoItemCapabilities();
-
-			if (!infoItemCapabilities.contains(_templateInfoItemCapability)) {
-				return infoItemCapabilitiesProvider;
-			}
-
 			try {
-				_serviceRegistrations.put(
-					className,
-					_bundleContext.registerService(
-						(Class<InfoItemRenderer<?>>)
-							(Class<?>)InfoItemRenderer.class,
-						new TemplateInfoItemTemplatedRenderer<>(
-							className, _ddmTemplateLocalService,
-							_infoItemServiceRegistry, _stagingGroupHelper,
-							_templateEntryLocalService, _templateNodeFactory),
-						HashMapDictionaryBuilder.<String, Object>put(
-							Constants.SERVICE_RANKING, 200
-						).put(
-							"item.class.name", className
-						).build()));
+				String className = GetterUtil.getString(
+					serviceReference.getProperty("item.class.name"));
+
+				if (Validator.isNull(className)) {
+					className = GenericUtil.getGenericClassName(
+						infoItemCapabilitiesProvider);
+				}
+
+				if (Validator.isNull(className)) {
+					return null;
+				}
+
+				List<InfoItemCapability> infoItemCapabilities =
+					infoItemCapabilitiesProvider.getInfoItemCapabilities();
+
+				if (!infoItemCapabilities.contains(
+						_templateInfoItemCapability)) {
+
+					return null;
+				}
+
+				return _bundleContext.registerService(
+					(Class<InfoItemRenderer<?>>)
+						(Class<?>)InfoItemRenderer.class,
+					new TemplateInfoItemTemplatedRenderer<>(
+						className, _ddmTemplateLocalService,
+						_infoItemServiceRegistry, _stagingGroupHelper,
+						_templateEntryLocalService, _templateNodeFactory),
+					HashMapDictionaryBuilder.<String, Object>put(
+						Constants.SERVICE_RANKING, 200
+					).put(
+						"item.class.name", className
+					).build());
 			}
-			catch (Throwable throwable) {
+			finally {
 				_bundleContext.ungetService(serviceReference);
-
-				throw throwable;
 			}
-
-			return infoItemCapabilitiesProvider;
 		}
 
 		@Override
 		public void modifiedService(
 			ServiceReference<InfoItemCapabilitiesProvider<?>> serviceReference,
-			InfoItemCapabilitiesProvider<?> infoItemCapabilitiesProvider) {
-
-			removedService(serviceReference, infoItemCapabilitiesProvider);
-
-			addingService(serviceReference);
+			ServiceRegistration<?> serviceRegistration) {
 		}
 
 		@Override
 		public void removedService(
 			ServiceReference<InfoItemCapabilitiesProvider<?>> serviceReference,
-			InfoItemCapabilitiesProvider<?> infoItemCapabilitiesProvider) {
+			ServiceRegistration<?> serviceRegistration) {
 
-			String className = GenericUtil.getGenericClassName(
-				infoItemCapabilitiesProvider);
-
-			if (Validator.isNull(className)) {
-				return;
-			}
-
-			ServiceRegistration<?> serviceRegistration =
-				_serviceRegistrations.remove(className);
-
-			if (serviceRegistration != null) {
-				serviceRegistration.unregister();
-			}
+			serviceRegistration.unregister();
 		}
 
 		private final BundleContext _bundleContext;
-		private final Map<String, ServiceRegistration<?>> _serviceRegistrations;
 
 	}
 
