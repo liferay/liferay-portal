@@ -7,6 +7,7 @@ package com.liferay.site.cms.site.initializer.internal.fragment.renderer.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.depot.constants.DepotConstants;
+import com.liferay.depot.constants.DepotRolesConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.fragment.renderer.DefaultFragmentRendererContext;
@@ -25,6 +26,7 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
@@ -140,6 +142,21 @@ public class PermissionsComponentSectionFragmentRendererTest {
 		Assert.assertEquals(
 			Arrays.asList("subfolders", "contents"),
 			props.get("defaultSections"));
+
+		Map<String, Map<String, Object>> roles = new HashMap<>();
+
+		for (Map<String, Object> roleMap :
+				(Map<String, Object>[])props.get("roles")) {
+
+			roles.put((String)roleMap.get("key"), roleMap);
+		}
+
+		Assert.assertFalse(roles.containsKey(RoleConstants.ADMINISTRATOR));
+		Assert.assertFalse(
+			roles.containsKey(DepotRolesConstants.ASSET_LIBRARY_OWNER));
+		Assert.assertFalse(
+			roles.containsKey(DepotRolesConstants.DESIGN_LIBRARY_OWNER));
+		Assert.assertTrue(roles.containsKey(RoleConstants.GUEST));
 	}
 
 	@Test
@@ -169,6 +186,8 @@ public class PermissionsComponentSectionFragmentRendererTest {
 		Assert.assertEquals(Collections.emptyMap(), props.get("actions"));
 		Assert.assertEquals(
 			Collections.emptyList(), props.get("defaultSections"));
+		Assert.assertArrayEquals(
+			new Map[0], (Map<String, Object>[])props.get("roles"));
 	}
 
 	@Test

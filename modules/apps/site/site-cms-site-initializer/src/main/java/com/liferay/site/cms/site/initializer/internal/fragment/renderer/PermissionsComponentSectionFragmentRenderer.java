@@ -138,6 +138,8 @@ public class PermissionsComponentSectionFragmentRenderer
 			"classPK", classPK
 		).put(
 			"defaultSections", _getDefaultSections(className, classPK)
+		).put(
+			"roles", _getRoles(className, themeDisplay)
 		).build();
 	}
 
@@ -180,6 +182,16 @@ public class PermissionsComponentSectionFragmentRenderer
 		}
 
 		return ListUtil.fromArray("subfolders");
+	}
+
+	private Map<String, Object>[] _getRoles(
+		String className, ThemeDisplay themeDisplay) {
+
+		if (!Objects.equals(className, ObjectEntryFolder.class.getName())) {
+			return new Map[0];
+		}
+
+		return PermissionUtil.getRoles(themeDisplay);
 	}
 
 	@Reference
