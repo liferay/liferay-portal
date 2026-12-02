@@ -183,6 +183,38 @@ describe('ClayDropDownWithItems', () => {
 		expect(document.body).toMatchSnapshot();
 	});
 
+	it('renders a DropDownWithItems with a link in the help text', () => {
+		render(
+			<ClayDropDownWithItems
+				helpText={
+					<>
+						Help text with a <a href="#help">link</a>
+					</>
+				}
+				items={[
+					{
+						href: '#',
+						label: 'linkable',
+					},
+				]}
+				renderMenuOnClick
+				spritemap={spritemap}
+				trigger={<ClayButton>Click Me</ClayButton>}
+			/>
+		);
+
+		fireEvent.click(screen.getByRole('button', {name: 'Click Me'}));
+
+		expect(screen.getByRole('alert')).toHaveTextContent(
+			'Help text with a link'
+		);
+
+		expect(screen.getByRole('link', {name: 'link'})).toHaveAttribute(
+			'href',
+			'#help'
+		);
+	});
+
 	it('renders a DropDownWithItems with search', () => {
 		render(
 			<ClayDropDownWithItems
