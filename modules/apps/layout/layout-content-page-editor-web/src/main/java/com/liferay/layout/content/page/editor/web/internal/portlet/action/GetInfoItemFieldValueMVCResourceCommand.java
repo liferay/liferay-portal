@@ -9,6 +9,9 @@ import com.liferay.fragment.constants.FragmentEntryLinkConstants;
 import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.processor.DefaultFragmentEntryProcessorContext;
 import com.liferay.fragment.processor.FragmentEntryProcessorContext;
+import com.liferay.info.item.ClassPKInfoItemIdentifier;
+import com.liferay.info.item.ERCInfoItemIdentifier;
+import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.layout.content.page.editor.constants.ContentPageEditorPortletKeys;
@@ -118,7 +121,10 @@ public class GetInfoItemFieldValueMVCResourceCommand
 
 		if (!InfoItemPermissionUtil.hasViewPermission(
 				new InfoItemReference(
-					_portal.getClassName(classNameId), classPK),
+					_portal.getClassName(classNameId),
+					_getInfoItemIdentifier(
+						classPK,
+						jsonObject.getString("externalReferenceCode"))),
 				_infoItemServiceRegistry,
 				themeDisplay.getPermissionChecker())) {
 
@@ -140,6 +146,16 @@ public class GetInfoItemFieldValueMVCResourceCommand
 
 		return _fragmentEntryProcessorHelper.getFieldValue(
 			jsonObject, new HashMap<>(), fragmentEntryProcessorContext);
+	}
+
+	private InfoItemIdentifier _getInfoItemIdentifier(
+		long classPK, String externalReferenceCode) {
+
+		if ((classPK <= 0) && Validator.isNotNull(externalReferenceCode)) {
+			return new ERCInfoItemIdentifier(externalReferenceCode, null);
+		}
+
+		return new ClassPKInfoItemIdentifier(classPK);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
