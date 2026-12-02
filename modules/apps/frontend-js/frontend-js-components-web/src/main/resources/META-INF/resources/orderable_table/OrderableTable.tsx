@@ -15,12 +15,11 @@ import React, {useEffect, useRef, useState} from 'react';
 import {DndProvider, useDrag, useDrop} from 'react-dnd';
 import {HTML5Backend} from 'react-dnd-html5-backend';
 
+import useId from '../hooks/useId';
 import ManagementToolbar from '../management_toolbar/ManagementToolbar';
 import Highlight from './Highlight';
 
 import './OrderableTable.scss';
-
-const ROW_DRAGGABLE = 'orderableTableRow';
 
 export interface IOrderableTableAction<T> {
 	icon?: string;
@@ -47,6 +46,7 @@ export interface IOrderableTableProps<T extends object> {
 	>['items'];
 	creationMenuLabel?: string;
 	fields: Array<IOrderableTableField<T>>;
+
 	getItemId: (item: T) => string;
 	getItemLabel?: (item: T) => string;
 	isItemMovable?: (item: T) => boolean;
@@ -93,6 +93,7 @@ const filterItems = <T extends object>(
 
 function Row<T extends object>({
 	actions,
+	dragType,
 	dropPosition,
 	fields,
 	index,
@@ -108,6 +109,7 @@ function Row<T extends object>({
 	query,
 }: {
 	actions?: Array<IOrderableTableAction<T>>;
+	dragType: string;
 	dropPosition: TDropPosition | null;
 	fields: Array<IOrderableTableField<T>>;
 	index: number;
@@ -132,12 +134,12 @@ function Row<T extends object>({
 		end: onDragEnd,
 		item: {
 			index,
-			type: ROW_DRAGGABLE,
+			type: dragType,
 		},
 	});
 
 	const [, dropRef] = useDrop({
-		accept: ROW_DRAGGABLE,
+		accept: dragType,
 		hover(_item, monitor) {
 			const draggedOffset = monitor.getClientOffset();
 
@@ -295,6 +297,7 @@ function Table<T extends object>({
 	query: string;
 	showHeader: boolean;
 }) {
+	const dragType = useId();
 
 	// Position where the dragged item would be inserted, from 0 to the
 	// number of items, shown as a line between rows
@@ -323,7 +326,7 @@ function Table<T extends object>({
 	};
 
 	const [{draggedIndex}, dropRef] = useDrop({
-		accept: ROW_DRAGGABLE,
+		accept: dragType,
 		collect: (monitor) => ({
 			draggedIndex: monitor.getItem()?.index ?? null,
 		}),
@@ -435,6 +438,7 @@ function Table<T extends object>({
 				{items.map((item, index) => (
 					<Row
 						actions={actions}
+						dragType={dragType}
 						dropPosition={getDropPosition(index)}
 						fields={fields}
 						index={index}
