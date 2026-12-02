@@ -32,9 +32,12 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+import com.liferay.trash.model.TrashEntry;
+import com.liferay.trash.service.TrashEntryLocalService;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -182,6 +185,21 @@ public class DLAMImageCounterTest {
 			_amImageCounter.countExpectedAMImageEntries(
 				TestPropsValues.getCompanyId()));
 
+		TrashEntry trashEntry = _trashEntryLocalService.addTrashEntry(
+			TestPropsValues.getUserId(), _group.getGroupId(),
+			BlogsEntry.class.getName(), fileEntry.getFileEntryId(), null, null,
+			WorkflowConstants.STATUS_APPROVED, null, null);
+
+		try {
+			Assert.assertEquals(
+				_count + 1,
+				_amImageCounter.countExpectedAMImageEntries(
+					TestPropsValues.getCompanyId()));
+		}
+		finally {
+			_trashEntryLocalService.deleteTrashEntry(trashEntry);
+		}
+
 		_dlTrashLocalService.moveFileEntryToTrash(
 			TestPropsValues.getUserId(), _group.getGroupId(),
 			fileEntry.getFileEntryId());
@@ -285,5 +303,8 @@ public class DLAMImageCounterTest {
 
 	@Inject
 	private PortletFileRepository _portletFileRepository;
+
+	@Inject
+	private TrashEntryLocalService _trashEntryLocalService;
 
 }
