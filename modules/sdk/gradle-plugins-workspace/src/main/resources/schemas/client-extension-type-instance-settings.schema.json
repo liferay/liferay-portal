@@ -750,6 +750,17 @@
 					"title": "Coalesce Window",
 					"type": "number"
 				},
+				"credential": {
+					"description": "Set the API token used to authenticate against the CDN API.",
+					"title": "Credential",
+					"type": "string"
+				},
+				"emitCacheTags": {
+					"default": false,
+					"description": "Add cache tags to the guest page responses, so the CDN can purge the pages by cache tag.",
+					"title": "Emit Cache Tags",
+					"type": "boolean"
+				},
 				"enabled": {
 					"default": false,
 					"title": "Enabled",
