@@ -231,7 +231,7 @@ components:
                         The schema associated to this operation.
                     items:
                         enum:
-                            -   "urn:ietf:params:scim:api:messages:2.0:PatchOp"
+                            -   urn:ietf:params:scim:api:messages:2.0:PatchOp
                         type: string
                     type: array
             type: object
@@ -363,7 +363,7 @@ components:
                     description:
                         "A list of strings that MUST contain the value 'urn:ietf:params:scim:schemas:core:2.0:Schema'."
                     example:
-                        -   "urn:ietf:params:scim:schemas:core:2.0:Schema"
+                        -   urn:ietf:params:scim:schemas:core:2.0:Schema
                     items:
                         type: string
                     type: array
@@ -414,7 +414,7 @@ components:
                 schemas:
                     items:
                         enum:
-                            -   "urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"
+                            -   urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig
                         readOnly: true
                         type: string
                     type: array
@@ -642,7 +642,7 @@ paths:
                     description:
                         The list of groups.
             tags:
-                -   "Group"
+                -   Group
         post:
             description:
                 Creates a group.
@@ -664,7 +664,7 @@ paths:
                     description:
                         The Group was successfully created.
             tags:
-                -   "Group"
+                -   Group
     /v2/Groups/.search:
         post:
             description:
@@ -687,7 +687,7 @@ paths:
                     description:
                         List of found groups based on query
             tags:
-                -   "Group"
+                -   Group
     /v2/Groups/{id}:
         delete:
             description:
@@ -704,7 +704,7 @@ paths:
                     description:
                         In response to a successful DELETE, the server SHALL return a successful HTTP status code 204 (No Content).
             tags:
-                -   "Group"
+                -   Group
         get:
             description:
                 Retrieves a group.
@@ -731,7 +731,7 @@ paths:
                     description:
                         If the resource exists, the server responds with HTTP status code 200 (OK) and includes the result in the body of the response.
             tags:
-                -   "Group"
+                -   Group
         patch:
             description:
                 Updates a group.
@@ -752,7 +752,7 @@ paths:
                     description:
                         The Group was successfully updated.
             tags:
-                -   "Group"
+                -   Group
         put:
             description:
                 Updates a group.
@@ -780,7 +780,7 @@ paths:
                     description:
                         The Group was successfully updated.
             tags:
-                -   "Group"
+                -   Group
     /v2/ResourceTypes:
         get:
             description:
@@ -798,7 +798,7 @@ paths:
                     description:
                         The list of Resource Types.
             tags:
-                -   "ResourceTypes"
+                -   ResourceTypes
     /v2/ResourceTypes/{id}:
         get:
             operationId: getV2ResourceTypeById
@@ -825,7 +825,7 @@ paths:
                     description:
                         ResourceTypes not found.
             tags:
-                -   "ResourceTypes"
+                -   ResourceTypes
     /v2/Schemas:
         get:
             description:
@@ -843,7 +843,7 @@ paths:
                     description:
                         The list of Schemas.
             tags:
-                -   "Schema"
+                -   Schema
     /v2/Schemas/{id}:
         get:
             operationId: getV2SchemaById
@@ -870,7 +870,7 @@ paths:
                     description:
                         Schema not found.
             tags:
-                -   "Schema"
+                -   Schema
     /v2/ServiceProviderConfig:
         get:
             description:
@@ -888,7 +888,7 @@ paths:
                     description:
                         The ServiceProviderConfig info.
             tags:
-                -   "ServiceProviderConfig"
+                -   ServiceProviderConfig
     /v2/Users:
         get:
             description:
@@ -919,7 +919,7 @@ paths:
                     description:
                         The list of users.
             tags:
-                -   "User"
+                -   User
         post:
             description:
                 Creates a user.
@@ -941,7 +941,7 @@ paths:
                     description:
                         The User was successfully created.
             tags:
-                -   "User"
+                -   User
     /v2/Users/.search:
         post:
             description:
@@ -964,7 +964,7 @@ paths:
                     description:
                         List of found users based on query
             tags:
-                -   "User"
+                -   User
     /v2/Users/{id}:
         delete:
             description:
@@ -981,7 +981,7 @@ paths:
                     description:
                         In response to a successful DELETE, the server SHALL return a successful HTTP status code 204 (No Content).
             tags:
-                -   "User"
+                -   User
         get:
             description:
                 Retrieves a user.
@@ -1004,7 +1004,7 @@ paths:
                     description:
                         If the resource exists, the server responds with HTTP status code 200 (OK) and includes the result in the body of the response.
             tags:
-                -   "User"
+                -   User
         patch:
             description:
                 Updates a user.
@@ -1032,7 +1032,7 @@ paths:
                     description:
                         The User was successfully updated.
             tags:
-                -   "User"
+                -   User
         put:
             description:
                 Updates a user.
@@ -1060,4 +1060,4 @@ paths:
                     description:
                         The User was successfully updated.
             tags:
-                -   "User"
+                -   User

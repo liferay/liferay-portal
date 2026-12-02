@@ -9,24 +9,24 @@ rules:
     -   apiGroups:
             -   ""
         resources:
-            -   "secrets"
+            -   secrets
         verbs:
-            -   "create"
-            -   "get"
-            -   "patch"
-            -   "update"
+            -   create
+            -   get
+            -   patch
+            -   update
     -   apiGroups:
-            -   "argoproj.io"
+            -   argoproj.io
         resources:
-            -   "workflowtaskresults"
+            -   workflowtaskresults
         verbs:
-            -   "create"
-            -   "patch"
+            -   create
+            -   patch
     -   apiGroups:
-            -   "licensing.liferay.com"
+            -   licensing.liferay.com
         resources:
-            -   "liferayenvironments"
+            -   liferayenvironments
         verbs:
-            -   "get"
-            -   "patch"
+            -   get
+            -   patch
 {{- end -}}

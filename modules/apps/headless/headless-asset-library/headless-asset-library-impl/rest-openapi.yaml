@@ -457,7 +457,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "AssetLibrary"
+                -   AssetLibrary
         post:
             description:
                 Adds a new asset library
@@ -482,7 +482,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "AssetLibrary"
+                -   AssetLibrary
     "/asset-libraries/pinned-by-me":
         get:
             description:
@@ -513,7 +513,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "AssetLibrary"
+                -   AssetLibrary
     "/asset-libraries/{assetLibraryExternalReferenceCode}":
         delete:
             description:
@@ -533,7 +533,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "AssetLibrary"
+                -   AssetLibrary
         get:
             description:
                 Retrieves the asset library by external reference code.
@@ -568,7 +568,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "AssetLibrary"
+                -   AssetLibrary
         patch:
             description:
                 Updates the asset library using only the fields received in the request body with the given external reference code. Any other fields are left untouched.
@@ -599,7 +599,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "AssetLibrary"
+                -   AssetLibrary
         put:
             description:
                 Replaces the asset library with information sent in the request body with the given external reference code. Any missing fields are deleted unless they are required.
@@ -630,7 +630,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "AssetLibrary"
+                -   AssetLibrary
     "/asset-libraries/{assetLibraryExternalReferenceCode}/connected-sites":
         get:
             description:
@@ -670,7 +670,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "ConnectedSite"
+                -   ConnectedSite
     "/asset-libraries/{assetLibraryExternalReferenceCode}/connected-sites/{connectedSiteExternalReferenceCode}":
         delete:
             description:
@@ -695,7 +695,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "ConnectedSite"
+                -   ConnectedSite
         get:
             description:
                 Gets a connected site from the asset library using the provided external reference codes.
@@ -723,7 +723,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "ConnectedSite"
+                -   ConnectedSite
         put:
             description:
                 Connects the site with the given external reference code to the asset library.
@@ -759,7 +759,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "ConnectedSite"
+                -   ConnectedSite
     "/asset-libraries/{assetLibraryExternalReferenceCode}/permissions":
         get:
             operationId: getAssetLibraryPermissionsPage
@@ -787,7 +787,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AssetLibrary"
+                -   AssetLibrary
         put:
             operationId: putAssetLibraryPermissionsPage
             parameters:
@@ -806,7 +806,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AssetLibrary"
+                -   AssetLibrary
     "/asset-libraries/{assetLibraryExternalReferenceCode}/pins":
         delete:
             description:
@@ -826,7 +826,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "AssetLibrary"
+                -   AssetLibrary
         put:
             description:
                 Pins the asset library.
@@ -849,7 +849,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "AssetLibrary"
+                -   AssetLibrary
     "/asset-libraries/{assetLibraryExternalReferenceCode}/roles":
         get:
             description:
@@ -897,7 +897,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "Role"
+                -   Role
     "/asset-libraries/{assetLibraryExternalReferenceCode}/user-accounts":
         get:
             description:
@@ -949,7 +949,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/asset-libraries/{assetLibraryExternalReferenceCode}/user-accounts/{userAccountExternalReferenceCode}":
         delete:
             description:
@@ -974,7 +974,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "UserAccount"
+                -   UserAccount
         get:
             description:
                 Gets a user account connected to the asset library using the provided external reference codes.
@@ -1002,7 +1002,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "UserAccount"
+                -   UserAccount
         put:
             description:
                 Adds the user account to the asset library using the provided external reference codes.
@@ -1030,7 +1030,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/asset-libraries/{assetLibraryExternalReferenceCode}/user-accounts/{userAccountExternalReferenceCode}/roles":
         get:
             operationId: getAssetLibraryUserAccountRolesPage
@@ -1059,7 +1059,7 @@ paths:
                                     $ref: "#/components/schemas/Role"
                                 type: array
             tags:
-                -   "Role"
+                -   Role
         put:
             operationId: putAssetLibraryUserAccountRolesPage
             parameters:
@@ -1099,7 +1099,7 @@ paths:
                                     $ref: "#/components/schemas/Role"
                                 type: array
             tags:
-                -   "Role"
+                -   Role
     "/asset-libraries/{assetLibraryExternalReferenceCode}/user-groups":
         get:
             description:
@@ -1151,7 +1151,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "UserGroup"
+                -   UserGroup
     "/asset-libraries/{assetLibraryExternalReferenceCode}/user-groups/{userGroupExternalReferenceCode}":
         delete:
             description:
@@ -1176,7 +1176,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "UserGroup"
+                -   UserGroup
         get:
             description:
                 Gets a user group from the asset library.
@@ -1204,7 +1204,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "UserGroup"
+                -   UserGroup
         put:
             description:
                 Associates the user group with the given external reference code to the asset library.
@@ -1232,7 +1232,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "UserGroup"
+                -   UserGroup
     "/asset-libraries/{assetLibraryExternalReferenceCode}/user-groups/{userGroupExternalReferenceCode}/roles":
         get:
             operationId: getAssetLibraryUserGroupRolesPage
@@ -1261,7 +1261,7 @@ paths:
                                     $ref: "#/components/schemas/Role"
                                 type: array
             tags:
-                -   "Role"
+                -   Role
         put:
             operationId: putAssetLibraryUserGroupRolesPage
             parameters:
@@ -1301,4 +1301,4 @@ paths:
                                     $ref: "#/components/schemas/Role"
                                 type: array
             tags:
-                -   "Role"
+                -   Role

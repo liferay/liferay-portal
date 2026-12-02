@@ -95,13 +95,13 @@ spec:
                         template: clean-up-s3-bucket
         -   container:
                 args:
-                    -   "s3"
-                    -   "rm"
+                    -   s3
+                    -   rm
                     -   "s3://{{ "{{" }}inputs.parameters.s3-bucket-id}}/"
-                    -   "--only-show-errors"
-                    -   "--recursive"
+                    -   --only-show-errors
+                    -   --recursive
                 command:
-                    -   "aws"
+                    -   aws
                 env:
                     -   name: HOME
                         value: /tmp

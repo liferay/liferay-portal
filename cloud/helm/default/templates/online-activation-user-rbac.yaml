@@ -11,37 +11,37 @@ rules:
     -   apiGroups:
             -   ""
         resources:
-            -   "events"
-            -   "pods"
-            -   "pods/log"
+            -   events
+            -   pods
+            -   pods/log
         verbs:
-            -   "get"
-            -   "list"
-            -   "watch"
+            -   get
+            -   list
+            -   watch
     -   apiGroups:
-            -   "argoproj.io"
+            -   argoproj.io
         resources:
-            -   "cronworkflows"
-            -   "workfloweventbindings"
-            -   "workflowtaskresults"
-            -   "workflowtasksets"
-            -   "workflowtemplates"
+            -   cronworkflows
+            -   workfloweventbindings
+            -   workflowtaskresults
+            -   workflowtasksets
+            -   workflowtemplates
         verbs:
-            -   "get"
-            -   "list"
-            -   "watch"
+            -   get
+            -   list
+            -   watch
     -   apiGroups:
-            -   "argoproj.io"
+            -   argoproj.io
         resources:
-            -   "workflows"
+            -   workflows
         verbs:
-            -   "create"
-            -   "delete"
-            -   "get"
-            -   "list"
-            -   "patch"
-            -   "update"
-            -   "watch"
+            -   create
+            -   delete
+            -   get
+            -   list
+            -   patch
+            -   update
+            -   watch
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding

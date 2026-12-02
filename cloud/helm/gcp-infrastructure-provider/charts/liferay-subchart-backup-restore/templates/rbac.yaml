@@ -6,9 +6,9 @@ metadata:
     name: backup-restore-backup-reader-cluster-role
 rules:
     -   apiGroups:
-            -   "backup.liferay.cloud"
+            -   backup.liferay.cloud
         resources:
-            -   "liferaybackups"
+            -   liferaybackups
         verbs:
             -   get
             -   list
@@ -23,46 +23,46 @@ rules:
     -   apiGroups:
             -   ""
         resources:
-            -   "namespaces"
+            -   namespaces
         verbs:
             -   get
             -   list
     -   apiGroups:
-            -   "apps"
+            -   apps
         resources:
-            -   "statefulsets"
+            -   statefulsets
         verbs:
             -   get
             -   list
             -   patch
             -   watch
     -   apiGroups:
-            -   "argoproj.io"
+            -   argoproj.io
         resources:
-            -   "workflowtaskresults"
+            -   workflowtaskresults
         verbs:
             -   create
             -   patch
     -   apiGroups:
-            -   "liferay.com"
+            -   liferay.com
         resources:
-            -   "liferayinfrastructures"
+            -   liferayinfrastructures
         verbs:
             -   get
             -   list
             -   patch
             -   watch
     -   apiGroups:
-            -   "storage.gcp.m.upbound.io"
+            -   storage.gcp.m.upbound.io
         resources:
-            -   "buckets"
+            -   buckets
         verbs:
             -   get
             -   list
     -   apiGroups:
-            -   "sql.gcp.m.upbound.io"
+            -   sql.gcp.m.upbound.io
         resources:
-            -   "databaseinstances"
+            -   databaseinstances
         verbs:
             -   get
             -   list

@@ -235,7 +235,7 @@ paths:
                                     $ref: "#/components/schemas/Country"
                                 type: array
             tags:
-                -   "Country"
+                -   Country
         post:
             operationId: postCountry
             requestBody:
@@ -256,7 +256,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Country"
             tags:
-                -   "Country"
+                -   Country
     "/countries/by-a2/{a2}":
         get:
             operationId: getCountryByA2
@@ -277,7 +277,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Country"
             tags:
-                -   "Country"
+                -   Country
     "/countries/by-a3/{a3}":
         get:
             operationId: getCountryByA3
@@ -298,7 +298,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Country"
             tags:
-                -   "Country"
+                -   Country
     "/countries/by-external-reference-code/{externalReferenceCode}":
         delete:
             description:
@@ -316,7 +316,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Country"
+                -   Country
         get:
             operationId: getCountryByExternalReferenceCode
             parameters:
@@ -335,7 +335,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Country"
             tags:
-                -   "Country"
+                -   Country
         patch:
             description:
                 Updates the country with information sent in the request body. Only the provided fields are updated.
@@ -364,7 +364,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Country"
             tags:
-                -   "Country"
+                -   Country
         put:
             description:
                 Replaces the country with information sent in the request body. Any missing fields are deleted unless they are required.
@@ -393,7 +393,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Country"
             tags:
-                -   "Country"
+                -   Country
     "/countries/by-name/{name}":
         get:
             operationId: getCountryByName
@@ -413,7 +413,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Country"
             tags:
-                -   "Country"
+                -   Country
     "/countries/by-number/{number}":
         get:
             operationId: getCountryByNumber
@@ -433,7 +433,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Country"
             tags:
-                -   "Country"
+                -   Country
     "/countries/{countryId}":
         delete:
             operationId: deleteCountry
@@ -450,7 +450,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Country"
+                -   Country
         get:
             operationId: getCountry
             parameters:
@@ -470,7 +470,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Country"
             tags:
-                -   "Country"
+                -   Country
         patch:
             operationId: patchCountry
             parameters:
@@ -498,7 +498,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Country"
             tags:
-                -   "Country"
+                -   Country
         put:
             operationId: putCountry
             parameters:
@@ -526,7 +526,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Country"
             tags:
-                -   "Country"
+                -   Country
     "/countries/{countryId}/regions":
         get:
             operationId: getCountryRegionsPage
@@ -571,7 +571,7 @@ paths:
                                     $ref: "#/components/schemas/Region"
                                 type: array
             tags:
-                -   "Region"
+                -   Region
         post:
             operationId: postCountryRegion
             parameters:
@@ -599,7 +599,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Region"
             tags:
-                -   "Region"
+                -   Region
     "/countries/{countryId}/regions/by-region-code/{regionCode}":
         get:
             operationId: getCountryRegionByRegionCode
@@ -625,7 +625,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Region"
             tags:
-                -   "Region"
+                -   Region
     "/regions":
         get:
             operationId: getRegionsPage
@@ -668,7 +668,7 @@ paths:
                                     $ref: "#/components/schemas/Region"
                                 type: array
             tags:
-                -   "Region"
+                -   Region
     "/regions/by-external-reference-code/{externalReferenceCode}":
         delete:
             description:
@@ -686,7 +686,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Region"
+                -   Region
         get:
             operationId: getRegionByExternalReferenceCode
             parameters:
@@ -705,7 +705,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Region"
             tags:
-                -   "Region"
+                -   Region
         patch:
             description:
                 Updates the region with information sent in the request body. Only the provided fields are updated.
@@ -734,7 +734,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Region"
             tags:
-                -   "Region"
+                -   Region
         put:
             description:
                 Replaces the region with information sent in the request body. Any missing fields are deleted unless they are required.
@@ -763,7 +763,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Region"
             tags:
-                -   "Region"
+                -   Region
     "/regions/{regionId}":
         delete:
             operationId: deleteRegion
@@ -780,7 +780,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Region"
+                -   Region
         get:
             operationId: getRegion
             parameters:
@@ -800,7 +800,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Region"
             tags:
-                -   "Region"
+                -   Region
         patch:
             operationId: patchRegion
             parameters:
@@ -828,7 +828,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Region"
             tags:
-                -   "Region"
+                -   Region
         put:
             operationId: putRegion
             parameters:
@@ -856,4 +856,4 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Region"
             tags:
-                -   "Region"
+                -   Region

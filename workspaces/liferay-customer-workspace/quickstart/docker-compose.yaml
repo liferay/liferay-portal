@@ -27,12 +27,12 @@ services:
             retries: 60
             start_period: 40s
             test:
-                -   "CMD"
-                -   "curl"
-                -   "-f"
-                -   "-s"
-                -   "--fail"
-                -   "http://localhost:8080/c/portal/status"
+                -   CMD
+                -   curl
+                -   -f
+                -   -s
+                -   --fail
+                -   http://localhost:8080/c/portal/status
             timeout: 10s
         image: liferay/dxp:2026.q1.2-lts
         ports:

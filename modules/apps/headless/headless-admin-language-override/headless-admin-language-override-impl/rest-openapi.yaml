@@ -130,7 +130,7 @@ paths:
                                     $ref: "#/components/schemas/LanguageOverride"
                                 type: array
             tags:
-                -   "LanguageOverride"
+                -   LanguageOverride
         post:
             operationId: postLanguageOverride
             requestBody:
@@ -151,7 +151,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/LanguageOverride"
             tags:
-                -   "LanguageOverride"
+                -   LanguageOverride
     "/language-overrides/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteLanguageOverrideByExternalReferenceCode
@@ -167,7 +167,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "LanguageOverride"
+                -   LanguageOverride
         get:
             operationId: getLanguageOverrideByExternalReferenceCode
             parameters:
@@ -186,7 +186,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/LanguageOverride"
             tags:
-                -   "LanguageOverride"
+                -   LanguageOverride
         put:
             operationId: putLanguageOverrideByExternalReferenceCode
             parameters:
@@ -213,4 +213,4 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/LanguageOverride"
             tags:
-                -   "LanguageOverride"
+                -   LanguageOverride

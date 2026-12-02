@@ -10,57 +10,57 @@ rules:
     -   apiGroups:
             -   ""
         resources:
-            -   "configmaps"
-            -   "secrets"
-            -   "serviceaccounts"
+            -   configmaps
+            -   secrets
+            -   serviceaccounts
         verbs:
-            -   "create"
-            -   "delete"
-            -   "get"
-            -   "list"
-            -   "patch"
-            -   "update"
-            -   "watch"
+            -   create
+            -   delete
+            -   get
+            -   list
+            -   patch
+            -   update
+            -   watch
     -   apiGroups:
             -   ""
         resources:
-            -   "namespaces"
+            -   namespaces
         verbs:
-            -   "get"
-            -   "list"
+            -   get
+            -   list
     -   apiGroups:
-            -   "batch"
+            -   batch
         resources:
-            -   "jobs"
+            -   jobs
         verbs:
-            -   "create"
-            -   "delete"
-            -   "get"
-            -   "list"
-            -   "patch"
-            -   "update"
-            -   "watch"
+            -   create
+            -   delete
+            -   get
+            -   list
+            -   patch
+            -   update
+            -   watch
     -   apiGroups:
-            -   "rbac.authorization.k8s.io"
+            -   rbac.authorization.k8s.io
         resources:
-            -   "clusterroles"
+            -   clusterroles
         verbs:
-            -   "bind"
-            -   "get"
-            -   "list"
-            -   "watch"
+            -   bind
+            -   get
+            -   list
+            -   watch
     -   apiGroups:
-            -   "rbac.authorization.k8s.io"
+            -   rbac.authorization.k8s.io
         resources:
-            -   "rolebindings"
+            -   rolebindings
         verbs:
-            -   "create"
-            -   "delete"
-            -   "get"
-            -   "list"
-            -   "patch"
-            -   "update"
-            -   "watch"
+            -   create
+            -   delete
+            -   get
+            -   list
+            -   patch
+            -   update
+            -   watch
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding

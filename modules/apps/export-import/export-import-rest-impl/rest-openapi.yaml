@@ -1012,7 +1012,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ExportPreview"
             tags:
-                -   "ExportPreview"
+                -   ExportPreview
     "/asset-libraries/{assetLibraryExternalReferenceCode}/export-processes":
         get:
             description:
@@ -1081,7 +1081,7 @@ paths:
                                     $ref: "#/components/schemas/ExportProcess"
                                 type: array
             tags:
-                -   "ExportProcess"
+                -   ExportProcess
         post:
             description:
                 Starts an export of the specified asset library, or of one of its portlets.
@@ -1116,7 +1116,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ExportProcess"
             tags:
-                -   "ExportProcess"
+                -   ExportProcess
     "/asset-libraries/{assetLibraryExternalReferenceCode}/import-preview":
         post:
             description:
@@ -1153,7 +1153,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ImportPreview"
             tags:
-                -   "ImportPreview"
+                -   ImportPreview
     "/asset-libraries/{assetLibraryExternalReferenceCode}/import-processes":
         get:
             description:
@@ -1222,7 +1222,7 @@ paths:
                                     $ref: "#/components/schemas/ImportProcess"
                                 type: array
             tags:
-                -   "ImportProcess"
+                -   ImportProcess
         post:
             description:
                 Imports the uploaded file with the importPreviewId, or else the user's last uploaded file, into the specified asset library, or into one of its portlets. Returns a 404 when there is no uploaded file.
@@ -1257,7 +1257,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ImportProcess"
             tags:
-                -   "ImportProcess"
+                -   ImportProcess
     "/asset-libraries/{assetLibraryExternalReferenceCode}/publish-preview":
         get:
             description:
@@ -1317,7 +1317,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PublishPreview"
             tags:
-                -   "PublishPreview"
+                -   PublishPreview
     "/asset-libraries/{assetLibraryExternalReferenceCode}/publish-processes":
         get:
             description:
@@ -1386,7 +1386,7 @@ paths:
                                     $ref: "#/components/schemas/PublishProcess"
                                 type: array
             tags:
-                -   "PublishProcess"
+                -   PublishProcess
         post:
             description:
                 Starts a Publish to Live of the specified asset library, or of one of its portlets.
@@ -1421,7 +1421,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PublishProcess"
             tags:
-                -   "PublishProcess"
+                -   PublishProcess
     "/asset-libraries/{assetLibraryExternalReferenceCode}/scheduled-publish-processes":
         get:
             description:
@@ -1463,7 +1463,7 @@ paths:
                                     $ref: "#/components/schemas/ScheduledPublishProcess"
                                 type: array
             tags:
-                -   "ScheduledPublishProcess"
+                -   ScheduledPublishProcess
         post:
             description:
                 Schedules a Publish to Live of the specified asset library. The publish process request runs every time the cron expression fires, between the start and end dates.
@@ -1492,7 +1492,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ScheduledPublishProcess"
             tags:
-                -   "ScheduledPublishProcess"
+                -   ScheduledPublishProcess
     "/asset-libraries/{assetLibraryExternalReferenceCode}/scheduled-publish-processes/{scheduledPublishProcessId}":
         delete:
             description:
@@ -1516,7 +1516,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "ScheduledPublishProcess"
+                -   ScheduledPublishProcess
         get:
             description:
                 Retrieves the scheduled Publish to Live process with the specified ID.
@@ -1543,7 +1543,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ScheduledPublishProcess"
             tags:
-                -   "ScheduledPublishProcess"
+                -   ScheduledPublishProcess
     "/export-preview":
         get:
             description:
@@ -1597,7 +1597,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ExportPreview"
             tags:
-                -   "ExportPreview"
+                -   ExportPreview
     "/export-preview/asset-libraries":
         get:
             description:
@@ -1638,7 +1638,7 @@ paths:
                                     $ref: "#/components/schemas/AssetLibrary"
                                 type: array
             tags:
-                -   "AssetLibrary"
+                -   AssetLibrary
             x-feature-flag: LPD-57655
     "/export-preview/sites":
         get:
@@ -1676,7 +1676,7 @@ paths:
                                     $ref: "#/components/schemas/Site"
                                 type: array
             tags:
-                -   "Site"
+                -   Site
             x-feature-flag: LPD-85946
     "/export-processes":
         get:
@@ -1741,7 +1741,7 @@ paths:
                                     $ref: "#/components/schemas/ExportProcess"
                                 type: array
             tags:
-                -   "ExportProcess"
+                -   ExportProcess
         post:
             description:
                 Starts an export of the instance, or of one of its portlets. The sites and asset libraries in the request are exported in full, unless a portlet ID is given.
@@ -1771,7 +1771,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ExportProcess"
             tags:
-                -   "ExportProcess"
+                -   ExportProcess
     "/export-processes/{exportProcessId}":
         delete:
             description:
@@ -1790,7 +1790,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "ExportProcess"
+                -   ExportProcess
         get:
             description:
                 Retrieves the export process with the specified ID.
@@ -1824,7 +1824,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ExportProcess"
             tags:
-                -   "ExportProcess"
+                -   ExportProcess
     "/export-processes/{exportProcessId}/content":
         get:
             description:
@@ -1845,7 +1845,7 @@ paths:
                                 format: binary
                                 type: string
             tags:
-                -   "ExportProcess"
+                -   ExportProcess
     "/export-processes/{exportProcessId}/progress":
         get:
             description:
@@ -1868,7 +1868,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ProcessProgress"
             tags:
-                -   "ExportProcess"
+                -   ExportProcess
     "/export-processes/{exportProcessId}/relaunch":
         post:
             description:
@@ -1891,7 +1891,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ExportProcess"
             tags:
-                -   "ExportProcess"
+                -   ExportProcess
     "/import-preview":
         post:
             description:
@@ -1923,7 +1923,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ImportPreview"
             tags:
-                -   "ImportPreview"
+                -   ImportPreview
     "/import-processes":
         get:
             description:
@@ -1987,7 +1987,7 @@ paths:
                                     $ref: "#/components/schemas/ImportProcess"
                                 type: array
             tags:
-                -   "ImportProcess"
+                -   ImportProcess
         post:
             description:
                 Imports the uploaded file with the importPreviewId, or else the user's last uploaded file, into the instance, or into one of its portlets. The sites and asset libraries in the request are imported in full, unless a portlet ID is given. Returns a 404 when there is no uploaded file.
@@ -2017,7 +2017,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ImportProcess"
             tags:
-                -   "ImportProcess"
+                -   ImportProcess
     "/import-processes/{importProcessId}":
         delete:
             description:
@@ -2036,7 +2036,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "ImportProcess"
+                -   ImportProcess
         get:
             description:
                 Retrieves the import process with the specified ID.
@@ -2070,7 +2070,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ImportProcess"
             tags:
-                -   "ImportProcess"
+                -   ImportProcess
     "/import-processes/{importProcessId}/progress":
         get:
             description:
@@ -2093,7 +2093,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ProcessProgress"
             tags:
-                -   "ImportProcess"
+                -   ImportProcess
     "/import-processes/{importProcessId}/report-entries":
         get:
             description:
@@ -2152,7 +2152,7 @@ paths:
                                     $ref: "#/components/schemas/ReportEntry"
                                 type: array
             tags:
-                -   "ReportEntry"
+                -   ReportEntry
     "/publish-processes/{publishProcessId}":
         delete:
             description:
@@ -2171,7 +2171,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "PublishProcess"
+                -   PublishProcess
         get:
             description:
                 Retrieves the publish process with the specified ID.
@@ -2205,7 +2205,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PublishProcess"
             tags:
-                -   "PublishProcess"
+                -   PublishProcess
     "/publish-processes/{publishProcessId}/progress":
         get:
             description:
@@ -2228,7 +2228,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ProcessProgress"
             tags:
-                -   "PublishProcess"
+                -   PublishProcess
     "/publish-processes/{publishProcessId}/relaunch":
         post:
             description:
@@ -2251,7 +2251,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PublishProcess"
             tags:
-                -   "PublishProcess"
+                -   PublishProcess
     "/publish-processes/{publishProcessId}/report-entries":
         get:
             description:
@@ -2310,7 +2310,7 @@ paths:
                                     $ref: "#/components/schemas/ReportEntry"
                                 type: array
             tags:
-                -   "ReportEntry"
+                -   ReportEntry
     "/report-entries/{reportEntryId}":
         get:
             description:
@@ -2345,7 +2345,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ReportEntry"
             tags:
-                -   "ReportEntry"
+                -   ReportEntry
     "/site-templates/{siteTemplateId}/sync-preview":
         get:
             description:
@@ -2368,7 +2368,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SyncPreview"
             tags:
-                -   "SyncPreview"
+                -   SyncPreview
             x-feature-flag: LPD-82107
     "/site-templates/{siteTemplateId}/sync-processes":
         post:
@@ -2395,7 +2395,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "SyncProcess"
+                -   SyncProcess
             x-feature-flag: LPD-82107
     "/sites/{siteExternalReferenceCode}/export-preview":
         get:
@@ -2461,7 +2461,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ExportPreview"
             tags:
-                -   "ExportPreview"
+                -   ExportPreview
     "/sites/{siteExternalReferenceCode}/export-processes":
         get:
             description:
@@ -2536,7 +2536,7 @@ paths:
                                     $ref: "#/components/schemas/ExportProcess"
                                 type: array
             tags:
-                -   "ExportProcess"
+                -   ExportProcess
         post:
             description:
                 Starts an export of the specified site, or of one of its portlets.
@@ -2577,7 +2577,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ExportProcess"
             tags:
-                -   "ExportProcess"
+                -   ExportProcess
     "/sites/{siteExternalReferenceCode}/import-preview":
         post:
             description:
@@ -2620,7 +2620,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ImportPreview"
             tags:
-                -   "ImportPreview"
+                -   ImportPreview
     "/sites/{siteExternalReferenceCode}/import-processes":
         get:
             description:
@@ -2695,7 +2695,7 @@ paths:
                                     $ref: "#/components/schemas/ImportProcess"
                                 type: array
             tags:
-                -   "ImportProcess"
+                -   ImportProcess
         post:
             description:
                 Imports the uploaded file with the importPreviewId, or else the user's last uploaded file, into the specified site, or into one of its portlets. Returns a 404 when there is no uploaded file.
@@ -2736,7 +2736,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ImportProcess"
             tags:
-                -   "ImportProcess"
+                -   ImportProcess
     "/sites/{siteExternalReferenceCode}/publish-preview":
         get:
             description:
@@ -2802,7 +2802,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PublishPreview"
             tags:
-                -   "PublishPreview"
+                -   PublishPreview
     "/sites/{siteExternalReferenceCode}/publish-processes":
         get:
             description:
@@ -2877,7 +2877,7 @@ paths:
                                     $ref: "#/components/schemas/PublishProcess"
                                 type: array
             tags:
-                -   "PublishProcess"
+                -   PublishProcess
         post:
             description:
                 Starts a Publish to Live of the specified site, or of one of its portlets.
@@ -2918,7 +2918,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PublishProcess"
             tags:
-                -   "PublishProcess"
+                -   PublishProcess
     "/sites/{siteExternalReferenceCode}/scheduled-publish-processes":
         get:
             description:
@@ -2960,7 +2960,7 @@ paths:
                                     $ref: "#/components/schemas/ScheduledPublishProcess"
                                 type: array
             tags:
-                -   "ScheduledPublishProcess"
+                -   ScheduledPublishProcess
         post:
             description:
                 Schedules a Publish to Live of the specified site. The publish process request runs every time the cron expression fires, between the start and end dates.
@@ -2989,7 +2989,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ScheduledPublishProcess"
             tags:
-                -   "ScheduledPublishProcess"
+                -   ScheduledPublishProcess
     "/sites/{siteExternalReferenceCode}/scheduled-publish-processes/{scheduledPublishProcessId}":
         delete:
             description:
@@ -3013,7 +3013,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "ScheduledPublishProcess"
+                -   ScheduledPublishProcess
         get:
             description:
                 Retrieves the scheduled Publish to Live process with the specified ID.
@@ -3040,4 +3040,4 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ScheduledPublishProcess"
             tags:
-                -   "ScheduledPublishProcess"
+                -   ScheduledPublishProcess

@@ -8,53 +8,53 @@ rules:
     -   apiGroups:
             -   ""
         resources:
-            -   "namespaces"
+            -   namespaces
         verbs:
             -   get
             -   list
     -   apiGroups:
-            -   "apps"
+            -   apps
         resources:
-            -   "statefulsets"
+            -   statefulsets
         verbs:
             -   get
             -   list
             -   patch
             -   watch
     -   apiGroups:
-            -   "argoproj.io"
+            -   argoproj.io
         resources:
-            -   "workflowtaskresults"
+            -   workflowtaskresults
         verbs:
             -   create
             -   patch
     -   apiGroups:
-            -   "liferay.com"
+            -   liferay.com
         resources:
-            -   "liferayinfrastructures"
+            -   liferayinfrastructures
         verbs:
             -   get
             -   list
             -   patch
             -   watch
     -   apiGroups:
-            -   "backup.aws.m.upbound.io"
+            -   backup.aws.m.upbound.io
         resources:
-            -   "vaults"
+            -   vaults
         verbs:
             -   get
             -   list
     -   apiGroups:
-            -   "iam.aws.m.upbound.io"
+            -   iam.aws.m.upbound.io
         resources:
-            -   "roles"
+            -   roles
         verbs:
             -   get
             -   list
     -   apiGroups:
-            -   "s3.aws.m.upbound.io"
+            -   s3.aws.m.upbound.io
         resources:
-            -   "buckets"
+            -   buckets
         verbs:
             -   get
             -   list

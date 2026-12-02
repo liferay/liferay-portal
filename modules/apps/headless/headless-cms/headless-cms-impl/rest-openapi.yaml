@@ -220,7 +220,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/AssetPermissionAction"
             tags:
-                -   "AssetPermissionAction"
+                -   AssetPermissionAction
     "/asset-statistics":
         get:
             operationId: getAssetStatistics
@@ -240,7 +240,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/AssetStatistics"
             tags:
-                -   "AssetStatistics"
+                -   AssetStatistics
     "/asset-usages/{assetId}":
         get:
             operationId: getAssetUsagesAssetPage
@@ -281,7 +281,7 @@ paths:
                                     $ref: "#/components/schemas/AssetUsage"
                                 type: array
             tags:
-                -   "AssetUsage"
+                -   AssetUsage
     "/broken-link-assets":
         get:
             operationId: getBrokenLinkAssetsPage
@@ -321,7 +321,7 @@ paths:
                                     $ref: "#/components/schemas/BrokenLinkAsset"
                                 type: array
             tags:
-                -   "BrokenLinkAsset"
+                -   BrokenLinkAsset
             x-feature-flag: LPD-82226
     "/missing-required-fields-assets":
         get:
@@ -362,7 +362,7 @@ paths:
                                     $ref: "#/components/schemas/MissingRequiredFieldsAsset"
                                 type: array
             tags:
-                -   "MissingRequiredFieldsAsset"
+                -   MissingRequiredFieldsAsset
             x-feature-flag: LPD-82226
     "/unlinked-assets":
         get:
@@ -403,5 +403,5 @@ paths:
                                     $ref: "#/components/schemas/UnlinkedAsset"
                                 type: array
             tags:
-                -   "UnlinkedAsset"
+                -   UnlinkedAsset
             x-feature-flag: LPD-82226

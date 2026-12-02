@@ -189,7 +189,7 @@ paths:
                         default response
             # @review
             tags:
-                -   "PortalInstance"
+                -   PortalInstance
         post:
             description:
                 Adds a new portal instance. Through /portal-instances/batch the same operation runs asynchronously; poll the returned import task and, when it is COMPLETED, GET /portal-instances/{portalInstanceId} returns each created instance.
@@ -215,7 +215,7 @@ paths:
                         default response
             # @review
             tags:
-                -   "PortalInstance"
+                -   PortalInstance
     /portal-instances/copy:
         post:
             description:
@@ -241,7 +241,7 @@ paths:
                     description:
                         The copied portal instance.
             tags:
-                -   "PortalInstanceCopy"
+                -   PortalInstanceCopy
     /portal-instances/export:
         post:
             description:
@@ -267,7 +267,7 @@ paths:
                     description:
                         The result of exporting the portal instance.
             tags:
-                -   "PortalInstanceExport"
+                -   PortalInstanceExport
     /portal-instances/import:
         post:
             description:
@@ -293,7 +293,7 @@ paths:
                     description:
                         The imported portal instance.
             tags:
-                -   "PortalInstanceImport"
+                -   PortalInstanceImport
     /portal-instances/{portalInstanceId}:
         delete:
             description:
@@ -312,7 +312,7 @@ paths:
                         application/xml: {}
             # @review
             tags:
-                -   "PortalInstance"
+                -   PortalInstance
         get:
             description:
                 Retrieves the portal instance
@@ -336,7 +336,7 @@ paths:
                         default response
             # @review
             tags:
-                -   "PortalInstance"
+                -   PortalInstance
         patch:
             # @review
             description:
@@ -370,7 +370,7 @@ paths:
                         "Portal instance successfully updated"
             # @review
             tags:
-                -   "PortalInstance"
+                -   PortalInstance
     /portal-instances/{portalInstanceId}/activate:
         # @review
         put:
@@ -391,7 +391,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "PortalInstance"
+                -   PortalInstance
     /portal-instances/{portalInstanceId}/deactivate:
         # @review
         put:
@@ -412,4 +412,4 @@ paths:
                     description:
                         default response
             tags:
-                -   "PortalInstance"
+                -   PortalInstance

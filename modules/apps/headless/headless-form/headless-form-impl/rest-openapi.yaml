@@ -454,7 +454,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "FormDocument"
+                -   FormDocument
         get:
             deprecated: true
             operationId: getFormDocument
@@ -475,7 +475,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FormDocument"
             tags:
-                -   "FormDocument"
+                -   FormDocument
     "/form-records/{formRecordId}":
         get:
             deprecated: true
@@ -497,7 +497,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FormRecord"
             tags:
-                -   "FormRecord"
+                -   FormRecord
         put:
             deprecated: true
             operationId: putFormRecord
@@ -530,7 +530,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FormRecord"
             tags:
-                -   "FormRecord"
+                -   FormRecord
     "/form-structures/{formStructureId}":
         get:
             deprecated: true
@@ -552,7 +552,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FormStructure"
             tags:
-                -   "FormStructure"
+                -   FormStructure
     "/forms/{formId}":
         get:
             deprecated: true
@@ -574,7 +574,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Form"
             tags:
-                -   "Form"
+                -   Form
     "/forms/{formId}/evaluate-context":
         post:
             deprecated: true
@@ -608,7 +608,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FormContext"
             tags:
-                -   "Form"
+                -   Form
     "/forms/{formId}/form-document":
         post:
             deprecated: true
@@ -641,7 +641,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FormDocument"
             tags:
-                -   "Form"
+                -   Form
     "/forms/{formId}/form-records":
         get:
             deprecated: true
@@ -675,7 +675,7 @@ paths:
                                     $ref: "#/components/schemas/FormRecord"
                                 type: array
             tags:
-                -   "FormRecord"
+                -   FormRecord
         post:
             deprecated: true
             operationId: postFormFormRecord
@@ -708,7 +708,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FormRecord"
             tags:
-                -   "FormRecord"
+                -   FormRecord
     "/forms/{formId}/form-records/by-latest-draft":
         get:
             deprecated: true
@@ -730,7 +730,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FormRecord"
             tags:
-                -   "FormRecord"
+                -   FormRecord
     "/sites/{siteId}/form-structures":
         get:
             deprecated: true
@@ -764,7 +764,7 @@ paths:
                                     $ref: "#/components/schemas/FormStructure"
                                 type: array
             tags:
-                -   "FormStructure"
+                -   FormStructure
     "/sites/{siteId}/forms":
         get:
             deprecated: true
@@ -798,4 +798,4 @@ paths:
                                     $ref: "#/components/schemas/Form"
                                 type: array
             tags:
-                -   "Form"
+                -   Form

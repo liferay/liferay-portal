@@ -1045,7 +1045,7 @@ paths:
                                     $ref: "#/components/schemas/FragmentSet"
                                 type: array
             tags:
-                -   "FragmentSet"
+                -   FragmentSet
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/fragment-sets/{fragmentSetExternalReferenceCode}":
         delete:
@@ -1069,7 +1069,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "FragmentSet"
+                -   FragmentSet
             x-feature-flag: LPD-57283
         get:
             description:
@@ -1104,7 +1104,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FragmentSet"
             tags:
-                -   "FragmentSet"
+                -   FragmentSet
             x-feature-flag: LPD-57283
     "/sites/{siteExternalReferenceCode}/fragment-sets":
         get:
@@ -1151,7 +1151,7 @@ paths:
                                     $ref: "#/components/schemas/FragmentSet"
                                 type: array
             tags:
-                -   "FragmentSet"
+                -   FragmentSet
             x-feature-flag: LPD-39244
         post:
             description:
@@ -1181,7 +1181,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FragmentSet"
             tags:
-                -   "FragmentSet"
+                -   FragmentSet
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/fragment-sets/{fragmentSetExternalReferenceCode}":
         delete:
@@ -1205,7 +1205,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "FragmentSet"
+                -   FragmentSet
             x-feature-flag: LPD-39244
         get:
             description:
@@ -1240,7 +1240,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FragmentSet"
             tags:
-                -   "FragmentSet"
+                -   FragmentSet
             x-feature-flag: LPD-39244
         put:
             description:
@@ -1283,7 +1283,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FragmentSet"
             tags:
-                -   "FragmentSet"
+                -   FragmentSet
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/fragment-sets/{fragmentSetExternalReferenceCode}/fragments":
         get:
@@ -1331,7 +1331,7 @@ paths:
                                     $ref: "#/components/schemas/Fragment"
                                 type: array
             tags:
-                -   "Fragment"
+                -   Fragment
             x-feature-flag: LPD-39244
         post:
             description:
@@ -1366,7 +1366,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Fragment"
             tags:
-                -   "Fragment"
+                -   Fragment
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/fragment-sets/{fragmentSetExternalReferenceCode}/resource-files":
         get:
@@ -1414,7 +1414,7 @@ paths:
                                     $ref: "#/components/schemas/ResourceFile"
                                 type: array
             tags:
-                -   "ResourceFile"
+                -   ResourceFile
             x-feature-flag: LPD-39244
         post:
             description:
@@ -1449,7 +1449,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ResourceFile"
             tags:
-                -   "ResourceFile"
+                -   ResourceFile
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/fragment-sets/{fragmentSetExternalReferenceCode}/resource-folders":
         get:
@@ -1497,7 +1497,7 @@ paths:
                                     $ref: "#/components/schemas/ResourceFolder"
                                 type: array
             tags:
-                -   "ResourceFolder"
+                -   ResourceFolder
             x-feature-flag: LPD-39244
         post:
             description:
@@ -1532,7 +1532,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ResourceFolder"
             tags:
-                -   "ResourceFolder"
+                -   ResourceFolder
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/fragments":
         get:
@@ -1579,7 +1579,7 @@ paths:
                                     $ref: "#/components/schemas/Fragment"
                                 type: array
             tags:
-                -   "Fragment"
+                -   Fragment
             x-feature-flag: LPD-39244
         post:
             description:
@@ -1609,7 +1609,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Fragment"
             tags:
-                -   "Fragment"
+                -   Fragment
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/fragments/{fragmentExternalReferenceCode}":
         delete:
@@ -1633,7 +1633,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Fragment"
+                -   Fragment
             x-feature-flag: LPD-39244
         get:
             description:
@@ -1668,7 +1668,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Fragment"
             tags:
-                -   "Fragment"
+                -   Fragment
             x-feature-flag: LPD-39244
         put:
             description:
@@ -1711,7 +1711,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Fragment"
             tags:
-                -   "Fragment"
+                -   Fragment
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/resource-files":
         get:
@@ -1758,7 +1758,7 @@ paths:
                                     $ref: "#/components/schemas/ResourceFile"
                                 type: array
             tags:
-                -   "ResourceFile"
+                -   ResourceFile
             x-feature-flag: LPD-39244
         post:
             description:
@@ -1788,7 +1788,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ResourceFile"
             tags:
-                -   "ResourceFile"
+                -   ResourceFile
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/resource-files/{resourceFileExternalReferenceCode}":
         delete:
@@ -1812,7 +1812,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "ResourceFile"
+                -   ResourceFile
             x-feature-flag: LPD-39244
         get:
             description:
@@ -1847,7 +1847,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ResourceFile"
             tags:
-                -   "ResourceFile"
+                -   ResourceFile
             x-feature-flag: LPD-39244
         put:
             description:
@@ -1890,7 +1890,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ResourceFile"
             tags:
-                -   "ResourceFile"
+                -   ResourceFile
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/resource-folders":
         get:
@@ -1937,7 +1937,7 @@ paths:
                                     $ref: "#/components/schemas/ResourceFolder"
                                 type: array
             tags:
-                -   "ResourceFolder"
+                -   ResourceFolder
             x-feature-flag: LPD-39244
         post:
             description:
@@ -1967,7 +1967,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ResourceFolder"
             tags:
-                -   "ResourceFolder"
+                -   ResourceFolder
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/resource-folders/{resourceFolderExternalReferenceCode}":
         delete:
@@ -1991,7 +1991,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "ResourceFolder"
+                -   ResourceFolder
             x-feature-flag: LPD-39244
         get:
             description:
@@ -2026,7 +2026,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ResourceFolder"
             tags:
-                -   "ResourceFolder"
+                -   ResourceFolder
             x-feature-flag: LPD-39244
         put:
             description:
@@ -2069,7 +2069,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ResourceFolder"
             tags:
-                -   "ResourceFolder"
+                -   ResourceFolder
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/resource-folders/{resourceFolderExternalReferenceCode}/resource-files":
         get:
@@ -2117,7 +2117,7 @@ paths:
                                     $ref: "#/components/schemas/ResourceFile"
                                 type: array
             tags:
-                -   "ResourceFile"
+                -   ResourceFile
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/resource-folders/{resourceFolderExternalReferenceCode}/resource-folders":
         get:
@@ -2165,5 +2165,5 @@ paths:
                                     $ref: "#/components/schemas/ResourceFolder"
                                 type: array
             tags:
-                -   "ResourceFolder"
+                -   ResourceFolder
             x-feature-flag: LPD-39244

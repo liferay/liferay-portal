@@ -148,4 +148,4 @@ paths:
                                     $ref: "#/components/schemas/AuditEvent"
                                 type: array
             tags:
-                -   "AuditEvent"
+                -   AuditEvent

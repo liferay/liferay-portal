@@ -2,7 +2,7 @@ assemble:
     -   into: static
 expand-urls-client-extension:
     fooUrls:
-        -   "foo.*"
+        -   foo.*
     jsonUrls:
         -   "*.json"
         -   "**/*.json"

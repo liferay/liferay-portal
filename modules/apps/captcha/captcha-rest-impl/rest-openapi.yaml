@@ -35,7 +35,7 @@ paths:
                     description:
                         Send a captcha token and image.
             tags:
-                -   "Captcha"
+                -   Captcha
     "/captcha/response":
         post:
             operationId: postCaptchaResponse
@@ -59,4 +59,4 @@ paths:
                     description:
                         Invalid answer provided
             tags:
-                -   "Captcha"
+                -   Captcha

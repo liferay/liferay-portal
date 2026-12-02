@@ -89,7 +89,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SamlProvider"
             tags:
-                -   "SamlProvider"
+                -   SamlProvider
         patch:
             description:
                 Patch the SAML Provider configuration.
@@ -115,7 +115,7 @@ paths:
                     description:
                         SAML provider configuration was successfully created.
             tags:
-                -   "SamlProvider"
+                -   SamlProvider
         post:
             description:
                 Creates a full SAML Provider configuration with peer connections.
@@ -141,4 +141,4 @@ paths:
                     description:
                         SAML provider configuration was successfully created.
             tags:
-                -   "SamlProvider"
+                -   SamlProvider

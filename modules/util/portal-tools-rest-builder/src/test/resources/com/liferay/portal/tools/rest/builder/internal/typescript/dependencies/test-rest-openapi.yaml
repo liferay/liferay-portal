@@ -29,4 +29,4 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/TestEntity"
             tags:
-                -   "TestEntity"
+                -   TestEntity

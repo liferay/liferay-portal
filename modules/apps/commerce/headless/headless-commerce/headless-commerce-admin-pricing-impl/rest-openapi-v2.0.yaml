@@ -2629,7 +2629,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this discount account group binding.
             summary: Deletes a Discount Account Group by ID.
             tags:
-                -   "DiscountAccountGroup"
+                -   DiscountAccountGroup
     /discount-account-groups/{discountAccountGroupId}/account-group:
         get:
             description:
@@ -2693,7 +2693,7 @@ paths:
                         Unexpected error
             summary: Gets account group associated to the pricing object.
             tags:
-                -   "PricingAccountGroup"
+                -   PricingAccountGroup
     /discount-accounts/{discountAccountId}:
         delete:
             description:
@@ -2728,7 +2728,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this discount account binding.
             summary: Deletes a Discount Account by ID.
             tags:
-                -   "DiscountAccount"
+                -   DiscountAccount
     /discount-accounts/{discountAccountId}/account:
         get:
             description:
@@ -2792,7 +2792,7 @@ paths:
                         Unexpected error
             summary: Gets account associated to the pricing object.
             tags:
-                -   "Account"
+                -   Account
     /discount-categories/{discountCategoryId}:
         delete:
             description:
@@ -2827,7 +2827,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this discount category binding.
             summary: Deletes a Discount Category by ID.
             tags:
-                -   "DiscountCategory"
+                -   DiscountCategory
     /discount-categories/{discountCategoryId}/category:
         get:
             description:
@@ -2891,7 +2891,7 @@ paths:
                         Unexpected error
             summary: Gets category associated to the pricing object.
             tags:
-                -   "Category"
+                -   Category
     /discount-channels/{discountChannelId}:
         delete:
             description:
@@ -2926,7 +2926,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this discount channel binding.
             summary: Deletes a Discount Channel by ID.
             tags:
-                -   "DiscountChannel"
+                -   DiscountChannel
     /discount-channels/{discountChannelId}/channel:
         get:
             description:
@@ -2990,7 +2990,7 @@ paths:
                         Unexpected error
             summary: Gets channel associated to the pricing object.
             tags:
-                -   "Channel"
+                -   Channel
     /discount-order-types/{discountOrderTypeId}:
         delete:
             parameters:
@@ -3022,7 +3022,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this discount order type binding.
             summary: Deletes a Discount Order Type by ID.
             tags:
-                -   "DiscountOrderType"
+                -   DiscountOrderType
     /discount-order-types/{discountOrderTypeId}/order-type:
         get:
             parameters:
@@ -3083,7 +3083,7 @@ paths:
                         Unexpected error
             summary: Gets order type associated to the pricing object.
             tags:
-                -   "OrderType"
+                -   OrderType
     /discount-product-groups/{discountProductGroupId}:
         delete:
             description:
@@ -3118,7 +3118,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this discount product group binding.
             summary: Deletes a Discount Product Group by ID.
             tags:
-                -   "DiscountProductGroup"
+                -   DiscountProductGroup
     /discount-product-groups/{discountProductGroupId}/product-group:
         get:
             description:
@@ -3182,7 +3182,7 @@ paths:
                         Unexpected error
             summary: Gets product group associated to the pricing object.
             tags:
-                -   "ProductGroup"
+                -   ProductGroup
     /discount-products/{discountProductId}:
         delete:
             description:
@@ -3217,7 +3217,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this discount product binding.
             summary: Deletes a Discount Product by ID.
             tags:
-                -   "DiscountProduct"
+                -   DiscountProduct
     /discount-products/{discountProductId}/product:
         get:
             description:
@@ -3281,7 +3281,7 @@ paths:
                         Unexpected error
             summary: Gets product associated to the pricing object.
             tags:
-                -   "Product"
+                -   Product
     /discount-rules/{id}:
         delete:
             description:
@@ -3316,7 +3316,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this discount rule.
             summary: Deletes a Discount Rule by ID.
             tags:
-                -   "DiscountRule"
+                -   DiscountRule
         get:
             description:
                 Returns the discount rule addressed by internal ID.
@@ -3379,7 +3379,7 @@ paths:
                         Unexpected error
             summary: Gets a Discount Rule by ID.
             tags:
-                -   "DiscountRule"
+                -   DiscountRule
         patch:
             description:
                 Updates discount rule by ID using JSON Merge Patch semantics.
@@ -3461,7 +3461,7 @@ paths:
                         Unexpected error
             summary: Updates a Discount Rule by ID.
             tags:
-                -   "DiscountRule"
+                -   DiscountRule
     /discount-skus/{discountSkuId}:
         delete:
             description:
@@ -3496,7 +3496,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this discount SKU binding.
             summary: Deletes a Discount Sku by ID.
             tags:
-                -   "DiscountSku"
+                -   DiscountSku
     /discount-skus/{discountSkuId}/sku:
         get:
             description:
@@ -3560,7 +3560,7 @@ paths:
                         Unexpected error
             summary: Gets Sku associated to the pricing object.
             tags:
-                -   "Sku"
+                -   Sku
     /discounts:
         get:
             description:
@@ -3620,7 +3620,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount.
             tags:
-                -   "Discount"
+                -   Discount
         post:
             description:
                 Creates or updates discount; upsert by external reference code semantics. Cascades supplied nested relations (account-group, account, category, channel, order-type, product, product-group, sku, rule).
@@ -3696,7 +3696,7 @@ paths:
                         Unexpected error
             summary: Creates or Updates a Discount.
             tags:
-                -   "Discount"
+                -   Discount
     /discounts/by-externalReferenceCode/{externalReferenceCode}:
         delete:
             description:
@@ -3731,7 +3731,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this discount.
             summary: Deletes a Discount by external reference code.
             tags:
-                -   "Discount"
+                -   Discount
         get:
             description:
                 Returns the discount by company-scoped external reference code. Throws NoSuchDiscountException when ERC is unknown.
@@ -3795,7 +3795,7 @@ paths:
                         Unexpected error
             summary: Gets a Discount by external reference code.
             tags:
-                -   "Discount"
+                -   Discount
         patch:
             description:
                 Updates discount by ERC using JSON Merge Patch semantics. Throws NoSuchDiscountException when ERC is unknown.
@@ -3877,7 +3877,7 @@ paths:
                         Unexpected error
             summary: Updates a Discount by external reference code.
             tags:
-                -   "Discount"
+                -   Discount
         put:
             description:
                 Replaces discount by ERC; PUT replaces the resource while PATCH applies JSON Merge Patch.
@@ -3965,7 +3965,7 @@ paths:
                         Unexpected error
             summary: Creates or Updates a Discount.
             tags:
-                -   "Discount"
+                -   Discount
     /discounts/by-externalReferenceCode/{externalReferenceCode}/discount-account-groups:
         get:
             description:
@@ -4023,7 +4023,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Account Groups.
             tags:
-                -   "DiscountAccountGroup"
+                -   DiscountAccountGroup
         post:
             description:
                 Creates discount account group link for Discount by ERC. Throws NoSuchDiscountException when discount ERC is unknown.
@@ -4111,7 +4111,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Account Group.
             tags:
-                -   "DiscountAccountGroup"
+                -   DiscountAccountGroup
     /discounts/by-externalReferenceCode/{externalReferenceCode}/discount-accounts:
         get:
             description:
@@ -4169,7 +4169,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Accounts.
             tags:
-                -   "DiscountAccount"
+                -   DiscountAccount
         post:
             description:
                 Creates discount account link for Discount by ERC. Throws NoSuchDiscountException when discount ERC is unknown.
@@ -4257,7 +4257,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Account.
             tags:
-                -   "DiscountAccount"
+                -   DiscountAccount
     /discounts/by-externalReferenceCode/{externalReferenceCode}/discount-categories:
         get:
             description:
@@ -4315,7 +4315,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Categories.
             tags:
-                -   "DiscountCategory"
+                -   DiscountCategory
         post:
             description:
                 Creates discount link (AssetCategory binding) for Discount by ERC. Throws NoSuchDiscountException when discount ERC is unknown.
@@ -4403,7 +4403,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Category.
             tags:
-                -   "DiscountCategory"
+                -   DiscountCategory
     /discounts/by-externalReferenceCode/{externalReferenceCode}/discount-channels:
         get:
             description:
@@ -4461,7 +4461,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Channels.
             tags:
-                -   "DiscountChannel"
+                -   DiscountChannel
         post:
             description:
                 Creates channel link (discount channel binding) for Discount by ERC. Throws NoSuchDiscountException when discount ERC is unknown.
@@ -4549,7 +4549,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Channel.
             tags:
-                -   "DiscountChannel"
+                -   DiscountChannel
     /discounts/by-externalReferenceCode/{externalReferenceCode}/discount-order-types:
         get:
             parameters:
@@ -4613,7 +4613,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Order Types.
             tags:
-                -   "DiscountOrderType"
+                -   DiscountOrderType
         post:
             parameters:
                 -   $ref: "#/components/parameters/externalReferenceCodePathParam"
@@ -4698,7 +4698,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Order Type.
             tags:
-                -   "DiscountOrderType"
+                -   DiscountOrderType
     /discounts/by-externalReferenceCode/{externalReferenceCode}/discount-product-groups:
         get:
             description:
@@ -4756,7 +4756,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Product Groups.
             tags:
-                -   "DiscountProductGroup"
+                -   DiscountProductGroup
         post:
             description:
                 Creates discount link (pricing class binding) for Discount by ERC. Throws NoSuchDiscountException when discount ERC is unknown.
@@ -4844,7 +4844,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Product Group.
             tags:
-                -   "DiscountProductGroup"
+                -   DiscountProductGroup
     /discounts/by-externalReferenceCode/{externalReferenceCode}/discount-products:
         get:
             description:
@@ -4902,7 +4902,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Products.
             tags:
-                -   "DiscountProduct"
+                -   DiscountProduct
         post:
             description:
                 Creates discount link (product binding) for Discount by ERC. Throws NoSuchDiscountException or NoSuchCProductException on lookup failure.
@@ -4990,7 +4990,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Product.
             tags:
-                -   "DiscountProduct"
+                -   DiscountProduct
     /discounts/by-externalReferenceCode/{externalReferenceCode}/discount-rules:
         get:
             description:
@@ -5050,7 +5050,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Rule related to a Discount.
             tags:
-                -   "DiscountRule"
+                -   DiscountRule
         post:
             description:
                 Creates discount rule for Discount by ERC. Throws NoSuchDiscountException when discount ERC is unknown.
@@ -5138,7 +5138,7 @@ paths:
                         Unexpected error
             summary: Creates or Updates a Discount Rule.
             tags:
-                -   "DiscountRule"
+                -   DiscountRule
     /discounts/by-externalReferenceCode/{externalReferenceCode}/discount-skus:
         get:
             description:
@@ -5196,7 +5196,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Skus.
             tags:
-                -   "DiscountSku"
+                -   DiscountSku
         post:
             description:
                 Creates discount link (SKU binding) for Discount by ERC. Throws NoSuchDiscountException when discount ERC is unknown.
@@ -5284,7 +5284,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Sku.
             tags:
-                -   "DiscountSku"
+                -   DiscountSku
     /discounts/{discountId}/permissions:
         get:
             description:
@@ -5382,7 +5382,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this discount.
             summary: Deletes a Discount by ID.
             tags:
-                -   "Discount"
+                -   Discount
         get:
             description:
                 Returns the discount addressed by internal ID. Throws NoSuchDiscountException on unknown ID.
@@ -5446,7 +5446,7 @@ paths:
                         Unexpected error
             summary: Gets a Discount by ID.
             tags:
-                -   "Discount"
+                -   Discount
         patch:
             description:
                 Updates discount by ID using JSON Merge Patch semantics (only supplied fields modified). Also updates nested relations if supplied.
@@ -5528,7 +5528,7 @@ paths:
                         Unexpected error
             summary: Updates a Discount by ID.
             tags:
-                -   "Discount"
+                -   Discount
     /discounts/{id}/discount-account-groups:
         get:
             description:
@@ -5589,7 +5589,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Account Groups.
             tags:
-                -   "DiscountAccountGroup"
+                -   DiscountAccountGroup
         post:
             description:
                 Creates discount account group link for Discount by ID.
@@ -5677,7 +5677,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Account Group.
             tags:
-                -   "DiscountAccountGroup"
+                -   DiscountAccountGroup
     /discounts/{id}/discount-accounts:
         get:
             description:
@@ -5738,7 +5738,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Accounts.
             tags:
-                -   "DiscountAccount"
+                -   DiscountAccount
         post:
             description:
                 Creates discount account link for Discount by ID.
@@ -5826,7 +5826,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Account.
             tags:
-                -   "DiscountAccount"
+                -   DiscountAccount
     /discounts/{id}/discount-categories:
         get:
             description:
@@ -5887,7 +5887,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Categories.
             tags:
-                -   "DiscountCategory"
+                -   DiscountCategory
         post:
             description:
                 Creates discount link (AssetCategory binding) for Discount by ID.
@@ -5975,7 +5975,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Category.
             tags:
-                -   "DiscountCategory"
+                -   DiscountCategory
     /discounts/{id}/discount-channels:
         get:
             description:
@@ -6036,7 +6036,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Channels.
             tags:
-                -   "DiscountChannel"
+                -   DiscountChannel
         post:
             description:
                 Creates channel link (discount channel binding) for Discount by ID.
@@ -6124,7 +6124,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Channel.
             tags:
-                -   "DiscountChannel"
+                -   DiscountChannel
     /discounts/{id}/discount-order-types:
         get:
             parameters:
@@ -6191,7 +6191,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Order Types.
             tags:
-                -   "DiscountOrderType"
+                -   DiscountOrderType
         post:
             parameters:
                 -   $ref: "#/components/parameters/idPathParam"
@@ -6276,7 +6276,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Order Type.
             tags:
-                -   "DiscountOrderType"
+                -   DiscountOrderType
     /discounts/{id}/discount-product-groups:
         get:
             description:
@@ -6337,7 +6337,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Product Groups.
             tags:
-                -   "DiscountProductGroup"
+                -   DiscountProductGroup
         post:
             description:
                 Creates discount link (pricing class binding) for Discount by ID.
@@ -6425,7 +6425,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Product Group.
             tags:
-                -   "DiscountProductGroup"
+                -   DiscountProductGroup
     /discounts/{id}/discount-products:
         get:
             description:
@@ -6486,7 +6486,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Products.
             tags:
-                -   "DiscountProduct"
+                -   DiscountProduct
         post:
             description:
                 Creates discount link (product binding) for Discount by ID.
@@ -6574,7 +6574,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Product.
             tags:
-                -   "DiscountProduct"
+                -   DiscountProduct
     /discounts/{id}/discount-rules:
         get:
             description:
@@ -6637,7 +6637,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Rule related to a Discount.
             tags:
-                -   "DiscountRule"
+                -   DiscountRule
         post:
             description:
                 Creates discount rule for Discount by ID.
@@ -6725,7 +6725,7 @@ paths:
                         Unexpected error
             summary: Creates or Updates a Discount Rule.
             tags:
-                -   "DiscountRule"
+                -   DiscountRule
     /discounts/{id}/discount-skus:
         get:
             description:
@@ -6786,7 +6786,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Discount Skus.
             tags:
-                -   "DiscountSku"
+                -   DiscountSku
         post:
             description:
                 Creates discount link (SKU binding) for Discount by ID.
@@ -6874,7 +6874,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Discount Sku.
             tags:
-                -   "DiscountSku"
+                -   DiscountSku
     /price-entries/by-externalReferenceCode/{externalReferenceCode}:
         delete:
             description:
@@ -6909,7 +6909,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this price entry.
             summary: Deletes a Price Entry by external reference code.
             tags:
-                -   "PriceEntry"
+                -   PriceEntry
         get:
             description:
                 Returns the price entry by company-scoped external reference code. Throws NoSuchPriceEntryException when ERC is unknown.
@@ -6973,7 +6973,7 @@ paths:
                         Unexpected error
             summary: Gets a Price Entry by external reference code.
             tags:
-                -   "PriceEntry"
+                -   PriceEntry
         patch:
             description:
                 Updates price entry by ERC using JSON Merge Patch semantics. Throws NoSuchPriceEntryException when ERC is unknown.
@@ -7055,7 +7055,7 @@ paths:
                         Unexpected error
             summary: Updates a Price Entry by external reference code.
             tags:
-                -   "PriceEntry"
+                -   PriceEntry
         put:
             description:
                 Creates or updates price entry by ERC; PUT replaces the resource while PATCH applies JSON Merge Patch.
@@ -7143,7 +7143,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price Entry by external reference code.
             tags:
-                -   "PriceEntry"
+                -   PriceEntry
     /price-entries/by-externalReferenceCode/{externalReferenceCode}/tier-prices:
         get:
             description:
@@ -7203,7 +7203,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Tier Price related to a Price Entry.
             tags:
-                -   "TierPrice"
+                -   TierPrice
         post:
             description:
                 Creates tier price for PriceEntry by ERC. Throws NoSuchPriceEntryException when price entry ERC is unknown.
@@ -7291,7 +7291,7 @@ paths:
                         Unexpected error
             summary: Creates or Updates a Tier Price.
             tags:
-                -   "TierPrice"
+                -   TierPrice
     /price-entries/{priceEntryId}:
         delete:
             description:
@@ -7326,7 +7326,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this price entry.
             summary: Deletes a Price Entry by ID.
             tags:
-                -   "PriceEntry"
+                -   PriceEntry
         get:
             description:
                 Returns the price entry addressed by internal ID.
@@ -7390,7 +7390,7 @@ paths:
                         Unexpected error
             summary: Gets a Price Entry by ID.
             tags:
-                -   "PriceEntry"
+                -   PriceEntry
         patch:
             description:
                 Updates price entry by ID using JSON Merge Patch semantics. Also updates nested tier prices if supplied.
@@ -7472,7 +7472,7 @@ paths:
                         Unexpected error
             summary: Updates a Price Entry by ID.
             tags:
-                -   "PriceEntry"
+                -   PriceEntry
     /price-entries/{priceEntryId}/product:
         get:
             description:
@@ -7536,7 +7536,7 @@ paths:
                         Unexpected error
             summary: Gets product associated to the pricing object.
             tags:
-                -   "Product"
+                -   Product
     /price-entries/{priceEntryId}/sku:
         get:
             description:
@@ -7600,7 +7600,7 @@ paths:
                         Unexpected error
             summary: Gets sku associated to the pricing object.
             tags:
-                -   "Sku"
+                -   Sku
     /price-entries/{priceEntryId}/tier-prices:
         get:
             description:
@@ -7660,7 +7660,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Tier Price related to a Price Entry.
             tags:
-                -   "TierPrice"
+                -   TierPrice
         post:
             description:
                 Creates tier price for PriceEntry by ID.
@@ -7748,7 +7748,7 @@ paths:
                         Unexpected error
             summary: Creates or Updates a Tier Price.
             tags:
-                -   "TierPrice"
+                -   TierPrice
     /price-list-account-groups/{priceListAccountGroupId}:
         delete:
             description:
@@ -7783,7 +7783,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this price list account group binding.
             summary: Deletes a Price List Account Group by ID.
             tags:
-                -   "PriceListAccountGroup"
+                -   PriceListAccountGroup
     /price-list-account-groups/{priceListAccountGroupId}/account-group:
         get:
             description:
@@ -7847,7 +7847,7 @@ paths:
                         Unexpected error
             summary: Gets account group associated to the pricing object.
             tags:
-                -   "PricingAccountGroup"
+                -   PricingAccountGroup
     /price-list-accounts/{priceListAccountId}:
         delete:
             description:
@@ -7882,7 +7882,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this price list account binding.
             summary: Deletes a Price List Account by ID.
             tags:
-                -   "PriceListAccount"
+                -   PriceListAccount
     /price-list-accounts/{priceListAccountId}/account:
         get:
             description:
@@ -7946,7 +7946,7 @@ paths:
                         Unexpected error
             summary: Gets account associated to the pricing object.
             tags:
-                -   "Account"
+                -   Account
     /price-list-channels/{priceListChannelId}:
         delete:
             description:
@@ -7981,7 +7981,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this price list channel binding.
             summary: Deletes a Price List Channel by ID.
             tags:
-                -   "PriceListChannel"
+                -   PriceListChannel
     /price-list-channels/{priceListChannelId}/channel:
         get:
             description:
@@ -8045,7 +8045,7 @@ paths:
                         Unexpected error
             summary: Gets channel associated to the pricing object.
             tags:
-                -   "Channel"
+                -   Channel
     /price-list-discounts/{priceListDiscountId}:
         delete:
             description:
@@ -8080,7 +8080,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this price list discount binding.
             summary: Deletes a Price List Discount by ID.
             tags:
-                -   "PriceListDiscount"
+                -   PriceListDiscount
     /price-list-order-types/{priceListOrderTypeId}:
         delete:
             description:
@@ -8115,7 +8115,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this price list order type binding.
             summary: Deletes a Price List Order Type by ID.
             tags:
-                -   "PriceListOrderType"
+                -   PriceListOrderType
     /price-list-order-types/{priceListOrderTypeId}/order-type:
         get:
             description:
@@ -8179,7 +8179,7 @@ paths:
                         Unexpected error
             summary: Gets order type associated to the pricing object.
             tags:
-                -   "OrderType"
+                -   OrderType
     /price-lists:
         get:
             description:
@@ -8239,7 +8239,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price Lists.
             tags:
-                -   "PriceList"
+                -   PriceList
         post:
             description:
                 Creates or updates price list; upsert by external reference code semantics. Cascades supplied nested relations (account-group, account, channel, discount, order-type, modifier, entry).
@@ -8315,7 +8315,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price List.
             tags:
-                -   "PriceList"
+                -   PriceList
     /price-lists/by-externalReferenceCode/{externalReferenceCode}:
         delete:
             description:
@@ -8350,7 +8350,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this price list.
             summary: Deletes a Price List by external reference code.
             tags:
-                -   "PriceList"
+                -   PriceList
         get:
             description:
                 Returns the price list by company-scoped external reference code. Throws NoSuchPriceListException when ERC is unknown.
@@ -8414,7 +8414,7 @@ paths:
                         Unexpected error
             summary: Gets a Price List by external reference code.
             tags:
-                -   "PriceList"
+                -   PriceList
         patch:
             description:
                 Updates price list by ERC using JSON Merge Patch semantics. Throws NoSuchPriceListException when ERC is unknown.
@@ -8496,7 +8496,7 @@ paths:
                         Unexpected error
             summary: Updates a Price List by external reference code.
             tags:
-                -   "PriceList"
+                -   PriceList
         put:
             description:
                 Replaces price list by ERC; PUT replaces the resource while PATCH applies JSON Merge Patch.
@@ -8584,7 +8584,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price List.
             tags:
-                -   "PriceList"
+                -   PriceList
     /price-lists/by-externalReferenceCode/{externalReferenceCode}/price-entries:
         get:
             description:
@@ -8645,7 +8645,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price Entries.
             tags:
-                -   "PriceEntry"
+                -   PriceEntry
         post:
             description:
                 Creates price entry for PriceList by ERC. Throws NoSuchPriceListException when price list ERC is unknown.
@@ -8733,7 +8733,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price Entry.
             tags:
-                -   "PriceEntry"
+                -   PriceEntry
     /price-lists/by-externalReferenceCode/{externalReferenceCode}/price-list-account-groups:
         get:
             description:
@@ -8791,7 +8791,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price List Account Groups.
             tags:
-                -   "PriceListAccountGroup"
+                -   PriceListAccountGroup
         post:
             description:
                 Creates price list account group link for PriceList by ERC. Throws NoSuchPriceListException when price list ERC is unknown.
@@ -8879,7 +8879,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price List Account Group.
             tags:
-                -   "PriceListAccountGroup"
+                -   PriceListAccountGroup
     /price-lists/by-externalReferenceCode/{externalReferenceCode}/price-list-accounts:
         get:
             description:
@@ -8937,7 +8937,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price List Account.
             tags:
-                -   "PriceListAccount"
+                -   PriceListAccount
         post:
             description:
                 Creates price list account link for PriceList by ERC. Throws NoSuchPriceListException when price list ERC is unknown.
@@ -9025,7 +9025,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price List Account.
             tags:
-                -   "PriceListAccount"
+                -   PriceListAccount
     /price-lists/by-externalReferenceCode/{externalReferenceCode}/price-list-channels:
         get:
             description:
@@ -9083,7 +9083,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price List Channel.
             tags:
-                -   "PriceListChannel"
+                -   PriceListChannel
         post:
             description:
                 Creates price list channel link for PriceList by ERC. Throws NoSuchPriceListException when price list ERC is unknown.
@@ -9171,7 +9171,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price List Channel.
             tags:
-                -   "PriceListChannel"
+                -   PriceListChannel
     /price-lists/by-externalReferenceCode/{externalReferenceCode}/price-list-discounts:
         get:
             description:
@@ -9228,7 +9228,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price List Channel.
             tags:
-                -   "PriceListDiscount"
+                -   PriceListDiscount
         post:
             description:
                 Creates price list discount link for PriceList by ERC. Throws NoSuchPriceListException when price list ERC is unknown.
@@ -9316,7 +9316,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price List Discount.
             tags:
-                -   "PriceListDiscount"
+                -   PriceListDiscount
     /price-lists/by-externalReferenceCode/{externalReferenceCode}/price-list-order-types:
         get:
             description:
@@ -9374,7 +9374,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price List Order Types.
             tags:
-                -   "PriceListOrderType"
+                -   PriceListOrderType
         post:
             description:
                 Creates price list order type link for PriceList by ERC. Throws NoSuchPriceListException when price list ERC is unknown.
@@ -9462,7 +9462,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price List Order Type.
             tags:
-                -   "PriceListOrderType"
+                -   PriceListOrderType
     /price-lists/by-externalReferenceCode/{externalReferenceCode}/price-modifiers:
         get:
             description:
@@ -9520,7 +9520,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price List Price Modifiers.
             tags:
-                -   "PriceModifier"
+                -   PriceModifier
         post:
             description:
                 Creates price modifier for PriceList by ERC. Throws NoSuchPriceListException when price list ERC is unknown.
@@ -9608,7 +9608,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price List Price Modifier.
             tags:
-                -   "PriceModifier"
+                -   PriceModifier
     /price-lists/{id}:
         delete:
             description:
@@ -9643,7 +9643,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this price list.
             summary: Deletes a Price List by ID.
             tags:
-                -   "PriceList"
+                -   PriceList
         get:
             description:
                 Returns the price list addressed by internal ID.
@@ -9707,7 +9707,7 @@ paths:
                         Unexpected error
             summary: Gets a Price List by ID.
             tags:
-                -   "PriceList"
+                -   PriceList
         patch:
             description:
                 Updates price list by ID using JSON Merge Patch semantics. Also updates nested relations if supplied.
@@ -9789,7 +9789,7 @@ paths:
                         Unexpected error
             summary: Updates a Price List by ID.
             tags:
-                -   "PriceList"
+                -   PriceList
     /price-lists/{id}/price-entries:
         get:
             description:
@@ -9850,7 +9850,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price Entries.
             tags:
-                -   "PriceEntry"
+                -   PriceEntry
         post:
             description:
                 Creates price entry for PriceList by ID.
@@ -9938,7 +9938,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price Entry.
             tags:
-                -   "PriceEntry"
+                -   PriceEntry
     /price-lists/{id}/price-list-account-groups:
         get:
             description:
@@ -9999,7 +9999,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price List Account Groups.
             tags:
-                -   "PriceListAccountGroup"
+                -   PriceListAccountGroup
         post:
             description:
                 Creates price list account group link for PriceList by ID.
@@ -10146,7 +10146,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price List Accounts.
             tags:
-                -   "PriceListAccount"
+                -   PriceListAccount
         post:
             description:
                 Creates price list account link for PriceList by ID.
@@ -10293,7 +10293,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price List Channels.
             tags:
-                -   "PriceListChannel"
+                -   PriceListChannel
         post:
             description:
                 Creates price list channel link for PriceList by ID.
@@ -10381,7 +10381,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price List Channel.
             tags:
-                -   "PriceListChannel"
+                -   PriceListChannel
     /price-lists/{id}/price-list-discounts:
         get:
             description:
@@ -10438,7 +10438,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price List Discounts.
             tags:
-                -   "PriceListDiscount"
+                -   PriceListDiscount
         post:
             description:
                 Creates price list discount link for PriceList by ID.
@@ -10526,7 +10526,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price List Discount.
             tags:
-                -   "PriceListDiscount"
+                -   PriceListDiscount
     /price-lists/{id}/price-list-order-types:
         get:
             description:
@@ -10585,7 +10585,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price List Order Types.
             tags:
-                -   "PriceListOrderType"
+                -   PriceListOrderType
         post:
             description:
                 Creates price list order type link for PriceList by ID.
@@ -10732,7 +10732,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price Modifiers.
             tags:
-                -   "PriceModifier"
+                -   PriceModifier
         post:
             description:
                 Creates price modifier for PriceList by ID.
@@ -10820,7 +10820,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price Modifier.
             tags:
-                -   "PriceModifier"
+                -   PriceModifier
     /price-modifier-categories/{priceModifierCategoryId}:
         delete:
             description:
@@ -10855,7 +10855,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this price modifier category binding.
             summary: Deletes a Price Modifier Category by ID.
             tags:
-                -   "PriceModifierCategory"
+                -   PriceModifierCategory
     /price-modifier-categories/{priceModifierCategoryId}/category:
         get:
             description:
@@ -10919,7 +10919,7 @@ paths:
                         Unexpected error
             summary: Gets category associated to the pricing object.
             tags:
-                -   "Category"
+                -   Category
     /price-modifier-product-groups/{priceModifierProductGroupId}:
         delete:
             description:
@@ -10954,7 +10954,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this price modifier product group binding.
             summary: Deletes a Price Modifier Product Group by ID.
             tags:
-                -   "PriceModifierProductGroup"
+                -   PriceModifierProductGroup
     /price-modifier-product-groups/{priceModifierProductGroupId}/product-group:
         get:
             description:
@@ -11018,7 +11018,7 @@ paths:
                         Unexpected error
             summary: Gets product group associated to the pricing object.
             tags:
-                -   "ProductGroup"
+                -   ProductGroup
     /price-modifier-products/{priceModifierProductId}:
         delete:
             description:
@@ -11053,7 +11053,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this price modifier product binding.
             summary: Deletes a Price Modifier Product by ID.
             tags:
-                -   "PriceModifierProduct"
+                -   PriceModifierProduct
     /price-modifier-products/{priceModifierProductId}/product:
         get:
             description:
@@ -11117,7 +11117,7 @@ paths:
                         Unexpected error
             summary: Gets product associated to the pricing object.
             tags:
-                -   "Product"
+                -   Product
     /price-modifiers/by-externalReferenceCode/{externalReferenceCode}:
         delete:
             description:
@@ -11152,7 +11152,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this price modifier.
             summary: Deletes a Price Modifier by external reference code.
             tags:
-                -   "PriceModifier"
+                -   PriceModifier
         get:
             description:
                 Returns the price modifier by company-scoped external reference code. Throws NoSuchPriceModifierException when ERC is unknown.
@@ -11216,7 +11216,7 @@ paths:
                         Unexpected error
             summary: Gets a Price Modifier by external reference code.
             tags:
-                -   "PriceModifier"
+                -   PriceModifier
         patch:
             description:
                 Updates price modifier by ERC using JSON Merge Patch semantics. Throws NoSuchPriceModifierException when ERC is unknown.
@@ -11294,7 +11294,7 @@ paths:
                         Unexpected error
             summary: Updates a Price Modifier by external reference code.
             tags:
-                -   "PriceModifier"
+                -   PriceModifier
     /price-modifiers/by-externalReferenceCode/{externalReferenceCode}/price-modifier-categories:
         get:
             description:
@@ -11355,7 +11355,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Category related to a Price Modifier.
             tags:
-                -   "PriceModifierCategory"
+                -   PriceModifierCategory
         post:
             description:
                 Creates price modifier link (AssetCategory binding) for PriceModifier by ERC. Throws NoSuchPriceModifierException when modifier ERC is unknown.
@@ -11443,7 +11443,7 @@ paths:
                         Unexpected error
             summary: Creates or Updates a Price Modifier Category.
             tags:
-                -   "PriceModifierCategory"
+                -   PriceModifierCategory
     /price-modifiers/by-externalReferenceCode/{externalReferenceCode}/price-modifier-product-groups:
         get:
             description:
@@ -11504,7 +11504,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Product Group related to a Price Modifier.
             tags:
-                -   "PriceModifierProductGroup"
+                -   PriceModifierProductGroup
         post:
             description:
                 Creates price modifier link (pricing class binding) for PriceModifier by ERC. Throws NoSuchPriceModifierException when modifier ERC is unknown.
@@ -11592,7 +11592,7 @@ paths:
                         Unexpected error
             summary: Creates or Updates a Price Modifier Product Group.
             tags:
-                -   "PriceModifierProductGroup"
+                -   PriceModifierProductGroup
     /price-modifiers/by-externalReferenceCode/{externalReferenceCode}/price-modifier-products:
         get:
             description:
@@ -11653,7 +11653,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Product related to a Price Modifier.
             tags:
-                -   "PriceModifierProduct"
+                -   PriceModifierProduct
         post:
             description:
                 Creates price modifier link (product binding) for PriceModifier by ERC. Throws NoSuchPriceModifierException when modifier ERC is unknown.
@@ -11741,7 +11741,7 @@ paths:
                         Unexpected error
             summary: Creates or Updates a Price Modifier Product.
             tags:
-                -   "PriceModifierProduct"
+                -   PriceModifierProduct
     /price-modifiers/{id}:
         delete:
             description:
@@ -11776,7 +11776,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this price modifier.
             summary: Deletes a Price Modifier by ID.
             tags:
-                -   "PriceModifier"
+                -   PriceModifier
         get:
             description:
                 Returns the price modifier addressed by internal ID.
@@ -11840,7 +11840,7 @@ paths:
                         Unexpected error
             summary: Gets a Price Modifier by ID.
             tags:
-                -   "PriceModifier"
+                -   PriceModifier
         patch:
             description:
                 Updates price modifier by ID using JSON Merge Patch semantics. Also updates nested modifier rels if supplied.
@@ -11918,7 +11918,7 @@ paths:
                         Unexpected error
             summary: Updates a Price Modifier by ID.
             tags:
-                -   "PriceModifier"
+                -   PriceModifier
     /price-modifiers/{id}/price-modifier-categories:
         get:
             description:
@@ -11979,7 +11979,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price Modifier Categories.
             tags:
-                -   "PriceModifierCategory"
+                -   PriceModifierCategory
         post:
             description:
                 Creates price modifier link (AssetCategory binding) for PriceModifier by ID.
@@ -12067,7 +12067,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price Modifier Category.
             tags:
-                -   "PriceModifierCategory"
+                -   PriceModifierCategory
     /price-modifiers/{id}/price-modifier-product-groups:
         get:
             description:
@@ -12128,7 +12128,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price Modifier Product Groups.
             tags:
-                -   "PriceModifierProductGroup"
+                -   PriceModifierProductGroup
         post:
             description:
                 Creates price modifier link (pricing class binding) for PriceModifier by ID.
@@ -12216,7 +12216,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price Modifier Product Group.
             tags:
-                -   "PriceModifierProductGroup"
+                -   PriceModifierProductGroup
     /price-modifiers/{id}/price-modifier-products:
         get:
             description:
@@ -12277,7 +12277,7 @@ paths:
                         Unexpected error
             summary: Gets a list of Price Modifier Products.
             tags:
-                -   "PriceModifierProduct"
+                -   PriceModifierProduct
         post:
             description:
                 Creates price modifier link (product binding) for PriceModifier by ID.
@@ -12365,7 +12365,7 @@ paths:
                         Unexpected error
             summary: Creates or updates a Price Modifier Product.
             tags:
-                -   "PriceModifierProduct"
+                -   PriceModifierProduct
     /tier-prices/by-externalReferenceCode/{externalReferenceCode}:
         delete:
             description:
@@ -12400,7 +12400,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this tier price.
             summary: Deletes a Tier Price by external reference code.
             tags:
-                -   "TierPrice"
+                -   TierPrice
         get:
             description:
                 Returns the tier price by company-scoped external reference code. Throws NoSuchTierPriceEntryException when ERC is unknown.
@@ -12463,7 +12463,7 @@ paths:
                         Unexpected error
             summary: Gets a Tier Price by external reference code.
             tags:
-                -   "TierPrice"
+                -   TierPrice
         patch:
             description:
                 Updates tier price by ERC using JSON Merge Patch semantics. Throws NoSuchTierPriceEntryException when ERC is unknown.
@@ -12541,7 +12541,7 @@ paths:
                         Unexpected error
             summary: Updates a Tier Price by external reference code.
             tags:
-                -   "TierPrice"
+                -   TierPrice
     /tier-prices/{id}:
         delete:
             description:
@@ -12576,7 +12576,7 @@ paths:
                         The authenticated user lacks permission for the requested action on this tier price.
             summary: Deletes a Tier Price by ID.
             tags:
-                -   "TierPrice"
+                -   TierPrice
         get:
             description:
                 Returns the tier price addressed by internal ID.
@@ -12639,7 +12639,7 @@ paths:
                         Unexpected error
             summary: Gets a Tier Price by ID.
             tags:
-                -   "TierPrice"
+                -   TierPrice
         patch:
             description:
                 Updates tier price by ID using JSON Merge Patch semantics.
@@ -12717,7 +12717,7 @@ paths:
                         Unexpected error
             summary: Updates a Tier Price by ID.
             tags:
-                -   "TierPrice"
+                -   TierPrice
 tags:
     -   description:
             Read-only lookups of Account records referenced by other pricing resources -- exposed so a client that holds a discount or price-list account binding can resolve the linked account without leaving the pricing module.

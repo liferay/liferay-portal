@@ -37,4 +37,4 @@ paths:
                     description:
                         "OK"
             tags:
-                -   "FeatureFlagApplicationTestEntity"
+                -   FeatureFlagApplicationTestEntity

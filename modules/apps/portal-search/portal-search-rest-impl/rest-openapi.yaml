@@ -343,7 +343,7 @@ paths:
                                     $ref: "#/components/schemas/SearchResult"
                                 type: array
             tags:
-                -   "SearchResult"
+                -   SearchResult
         post:
             description:
                 "Use this API to search for matching content, products and other indexed data. Choose POST over GET when you need request body features such as facets (aggregations) via `facetConfigurations`, Search Blueprint context attributes (`search.experiences.*`), or other request-body-only constructs. Refer to https://learn.liferay.com/w/dxp/integration/headless-apis/search-apis/search-api-basics for more information."
@@ -459,7 +459,7 @@ paths:
                                     $ref: "#/components/schemas/SearchResult"
                                 type: array
             tags:
-                -   "SearchResult"
+                -   SearchResult
     /embeddings/embedding-models:
         get:
             operationId: getEmbeddingEmbeddingModelsPage
@@ -494,7 +494,7 @@ paths:
                                     $ref: "#/components/schemas/EmbeddingModel"
                                 type: array
             tags:
-                -   "EmbeddingModel"
+                -   EmbeddingModel
     /embeddings/validate-provider-configuration:
         post:
             operationId: postEmbeddingValidateProviderConfiguration
@@ -516,7 +516,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/EmbeddingProviderValidationResult"
             tags:
-                -   "EmbeddingProviderValidationResult"
+                -   EmbeddingProviderValidationResult
     /suggestions:
         post:
             operationId: postSuggestionsPage
@@ -582,4 +582,4 @@ paths:
                                     $ref: "#/components/schemas/SuggestionsContributorResults"
                                 type: array
             tags:
-                -   "Suggestion"
+                -   Suggestion

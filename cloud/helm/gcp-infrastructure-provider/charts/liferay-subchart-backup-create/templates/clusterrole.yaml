@@ -6,25 +6,25 @@ metadata:
     name: backup-create-cluster-role
 rules:
     -   apiGroups:
-            -   "argoproj.io"
+            -   argoproj.io
         resources:
-            -   "workflowtaskresults"
+            -   workflowtaskresults
         verbs:
             -   create
             -   patch
     -   apiGroups:
-            -   "backup.liferay.cloud"
+            -   backup.liferay.cloud
         resources:
-            -   "liferaybackups"
+            -   liferaybackups
         verbs:
             -   create
             -   get
             -   list
             -   watch
     -   apiGroups:
-            -   "liferay.com"
+            -   liferay.com
         resources:
-            -   "liferayinfrastructures"
+            -   liferayinfrastructures
         verbs:
             -   get
             -   list

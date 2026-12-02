@@ -39,7 +39,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Message"
+                -   Message
         get:
             operationId: getMessage
             parameters:
@@ -63,7 +63,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Message"
             tags:
-                -   "Message"
+                -   Message
         post:
             operationId: postMessage
             requestBody:
@@ -84,7 +84,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Message"
             tags:
-                -   "Message"
+                -   Message
         put:
             operationId: putMessage
             requestBody:
@@ -105,7 +105,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Message"
             tags:
-                -   "Message"
+                -   Message
     "/messages/export":
         post:
             operationId: postMessagesExportPage
@@ -141,7 +141,7 @@ paths:
                                     $ref: "#/components/schemas/Message"
                                 type: array
             tags:
-                -   "Message"
+                -   Message
     "/messages/import":
         post:
             operationId: postMessageImport
@@ -170,4 +170,4 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Message"
+                -   Message

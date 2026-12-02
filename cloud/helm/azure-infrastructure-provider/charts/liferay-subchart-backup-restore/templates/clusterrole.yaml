@@ -8,53 +8,53 @@ rules:
     -   apiGroups:
             -   ""
         resources:
-            -   "namespaces"
+            -   namespaces
         verbs:
             -   get
             -   list
     -   apiGroups:
-            -   "apps"
+            -   apps
         resources:
-            -   "statefulsets"
+            -   statefulsets
         verbs:
             -   get
             -   list
             -   patch
             -   watch
     -   apiGroups:
-            -   "argoproj.io"
+            -   argoproj.io
         resources:
-            -   "workflowtaskresults"
+            -   workflowtaskresults
         verbs:
             -   create
             -   patch
     -   apiGroups:
-            -   "dataprotection.azure.m.upbound.io"
+            -   dataprotection.azure.m.upbound.io
         resources:
-            -   "backupinstanceblobstorages"
-            -   "backupvaults"
+            -   backupinstanceblobstorages
+            -   backupvaults
         verbs:
             -   get
             -   list
     -   apiGroups: [{{ include "backupRestore.databaseApiGroup" . | quote }}]
         resources:
-            -   "flexibleservers"
+            -   flexibleservers
         verbs:
             -   get
             -   list
     -   apiGroups:
-            -   "liferay.com"
+            -   liferay.com
         resources:
-            -   "liferayinfrastructures"
+            -   liferayinfrastructures
         verbs:
             -   get
             -   list
             -   patch
             -   watch
     -   apiGroups:
-            -   "storage.azure.m.upbound.io"
+            -   storage.azure.m.upbound.io
         resources:
-            -   "accounts"
+            -   accounts
         verbs:
             -   get
             -   list

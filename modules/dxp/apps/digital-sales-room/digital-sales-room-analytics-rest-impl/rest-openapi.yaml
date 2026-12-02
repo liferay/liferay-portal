@@ -234,7 +234,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DocumentsMetric"
             tags:
-                -   "DocumentsMetric"
+                -   DocumentsMetric
     "/events":
         get:
             operationId: getEvents
@@ -289,7 +289,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Events"
             tags:
-                -   "Events"
+                -   Events
     "/identity-activity":
         get:
             operationId: getIdentityActivity
@@ -320,7 +320,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/IdentityActivity"
             tags:
-                -   "IdentityActivity"
+                -   IdentityActivity
     "/most-active-visitors":
         get:
             operationId: getMostActiveVisitors
@@ -363,7 +363,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/MostActiveVisitors"
             tags:
-                -   "MostActiveVisitors"
+                -   MostActiveVisitors
     "/sessions-site-histogram-metric":
         get:
             operationId: getSessionsSiteHistogramMetric
@@ -407,7 +407,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SiteHistogramMetric"
             tags:
-                -   "SiteHistogramMetric"
+                -   SiteHistogramMetric
     "/site-visitor-behavior-metric":
         get:
             operationId: getSiteVisitorBehaviorMetric
@@ -432,7 +432,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SiteVisitorBehaviorMetric"
             tags:
-                -   "SiteVisitorBehaviorMetric"
+                -   SiteVisitorBehaviorMetric
     "/user-sessions":
         get:
             operationId: getUserSessions
@@ -488,7 +488,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserSessions"
             tags:
-                -   "UserSessions"
+                -   UserSessions
     "/visit-frequency":
         get:
             operationId: getVisitFrequency
@@ -521,7 +521,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/VisitFrequency"
             tags:
-                -   "VisitFrequency"
+                -   VisitFrequency
     "/visitors-site-histogram-metric":
         get:
             operationId: getVisitorsSiteHistogramMetric
@@ -559,4 +559,4 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SiteHistogramMetric"
             tags:
-                -   "SiteHistogramMetric"
+                -   SiteHistogramMetric

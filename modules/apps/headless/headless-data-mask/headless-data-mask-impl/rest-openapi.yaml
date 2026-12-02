@@ -60,4 +60,4 @@ paths:
                     description:
                         Redaction outcome.
             tags:
-                -   "Redaction"
+                -   Redaction

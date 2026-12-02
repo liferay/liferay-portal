@@ -160,7 +160,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/AssetMetric"
             tags:
-                -   "AssetMetric"
+                -   AssetMetric
     "/{groupId}/asset-metrics/{assetType}/appears-on/histogram":
         get:
             operationId: getGroupAssetMetricAssetTypeAppearsOnHistogram
@@ -200,7 +200,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/AssetAppearsOnHistogramMetric"
             tags:
-                -   "AssetAppearsOnHistogramMetric"
+                -   AssetAppearsOnHistogramMetric
     "/{groupId}/asset-metrics/{assetType}/devices":
         get:
             operationId: getGroupAssetMetricAssetTypeDevice
@@ -240,7 +240,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/AssetDeviceMetric"
             tags:
-                -   "AssetDeviceMetric"
+                -   AssetDeviceMetric
     "/{groupId}/asset-metrics/{assetType}/histogram":
         get:
             operationId: getGroupAssetMetricAssetTypeHistogram
@@ -280,4 +280,4 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/AssetHistogramMetric"
             tags:
-                -   "AssetHistogramMetric"
+                -   AssetHistogramMetric

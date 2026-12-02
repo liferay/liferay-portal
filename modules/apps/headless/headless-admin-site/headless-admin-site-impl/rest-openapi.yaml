@@ -5411,7 +5411,7 @@ paths:
                                     $ref: "#/components/schemas/DisplayPageTemplateFolder"
                                 type: array
             tags:
-                -   "DisplayPageTemplateFolder"
+                -   DisplayPageTemplateFolder
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-template-folders/{displayPageTemplateFolderExternalReferenceCode}":
         delete:
@@ -5436,7 +5436,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DisplayPageTemplateFolder"
+                -   DisplayPageTemplateFolder
             x-feature-flag: LPD-57283
         get:
             # @review
@@ -5476,7 +5476,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplateFolder"
             tags:
-                -   "DisplayPageTemplateFolder"
+                -   DisplayPageTemplateFolder
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-template-folders/{displayPageTemplateFolderExternalReferenceCode}/permissions":
         get:
@@ -5510,7 +5510,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DisplayPageTemplateFolder"
+                -   DisplayPageTemplateFolder
             x-feature-flag: LPD-57283
         put:
             operationId: putDesignLibraryDisplayPageTemplateFolderPermissionsPage
@@ -5535,7 +5535,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DisplayPageTemplateFolder"
+                -   DisplayPageTemplateFolder
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates":
         get:
@@ -5601,7 +5601,7 @@ paths:
                                     $ref: "#/components/schemas/DisplayPageTemplate"
                                 type: array
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}":
         delete:
@@ -5626,7 +5626,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
             x-feature-flag: LPD-57283
         get:
             # @review
@@ -5666,7 +5666,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
             x-feature-flag: LPD-57283
         patch:
             # @review
@@ -5714,7 +5714,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
             x-feature-flag: LPD-57283
         put:
             # @review
@@ -5762,7 +5762,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/copy":
         post:
@@ -5791,7 +5791,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/copy-with-permission":
         post:
@@ -5820,7 +5820,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/mark-as-default":
         post:
@@ -5849,7 +5849,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/permissions":
         get:
@@ -5883,7 +5883,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
             x-feature-flag: LPD-57283
         put:
             operationId: putDesignLibraryDisplayPageTemplatePermissionsPage
@@ -5908,7 +5908,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/unmark-as-default":
         post:
@@ -5937,7 +5937,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/master-pages":
         get:
@@ -6003,7 +6003,7 @@ paths:
                                     $ref: "#/components/schemas/MasterPage"
                                 type: array
             tags:
-                -   "MasterPage"
+                -   MasterPage
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}":
         delete:
@@ -6028,7 +6028,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "MasterPage"
+                -   MasterPage
             x-feature-flag: LPD-57283
         get:
             # @review
@@ -6068,7 +6068,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
             tags:
-                -   "MasterPage"
+                -   MasterPage
             x-feature-flag: LPD-57283
         patch:
             # @review
@@ -6116,7 +6116,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
             tags:
-                -   "MasterPage"
+                -   MasterPage
             x-feature-flag: LPD-57283
         put:
             # @review
@@ -6164,7 +6164,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
             tags:
-                -   "MasterPage"
+                -   MasterPage
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}/copy":
         post:
@@ -6193,7 +6193,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
             tags:
-                -   "MasterPage"
+                -   MasterPage
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}/copy-with-permission":
         post:
@@ -6222,7 +6222,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
             tags:
-                -   "MasterPage"
+                -   MasterPage
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}/mark-as-default":
         post:
@@ -6251,7 +6251,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
             tags:
-                -   "MasterPage"
+                -   MasterPage
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}/permissions":
         get:
@@ -6288,7 +6288,7 @@ paths:
                     description:
                         "The request is invalid. For example, the external reference code does not point to a master page."
             tags:
-                -   "MasterPage"
+                -   MasterPage
             x-feature-flag: LPD-57283
         put:
             operationId: putDesignLibraryMasterPagePermissionsPage
@@ -6316,7 +6316,7 @@ paths:
                     description:
                         "The request is invalid. For example, the external reference code does not point to a master page."
             tags:
-                -   "MasterPage"
+                -   MasterPage
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}/unmark-as-default":
         post:
@@ -6345,7 +6345,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
             tags:
-                -   "MasterPage"
+                -   MasterPage
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/page-template-sets":
         get:
@@ -6411,7 +6411,7 @@ paths:
                                     $ref: "#/components/schemas/PageTemplateSet"
                                 type: array
             tags:
-                -   "PageTemplateSet"
+                -   PageTemplateSet
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/page-template-sets/{pageTemplateSetExternalReferenceCode}":
         delete:
@@ -6436,7 +6436,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "PageTemplateSet"
+                -   PageTemplateSet
             x-feature-flag: LPD-57283
         get:
             # @review
@@ -6476,7 +6476,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PageTemplateSet"
             tags:
-                -   "PageTemplateSet"
+                -   PageTemplateSet
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/page-template-sets/{pageTemplateSetExternalReferenceCode}/permissions":
         get:
@@ -6510,7 +6510,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "PageTemplateSet"
+                -   PageTemplateSet
             x-feature-flag: LPD-57283
         put:
             operationId: putDesignLibraryPageTemplateSetPermissionsPage
@@ -6535,7 +6535,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "PageTemplateSet"
+                -   PageTemplateSet
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/style-books":
         get:
@@ -6601,7 +6601,7 @@ paths:
                                     $ref: "#/components/schemas/StyleBook"
                                 type: array
             tags:
-                -   "StyleBook"
+                -   StyleBook
             x-feature-flag: LPD-57283
         post:
             # @review
@@ -6633,7 +6633,7 @@ paths:
                                 $ref: "#/components/schemas/StyleBook"
             # @review
             tags:
-                -   "StyleBook"
+                -   StyleBook
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/style-books/{styleBookExternalReferenceCode}":
         delete:
@@ -6658,7 +6658,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "StyleBook"
+                -   StyleBook
             x-feature-flag: LPD-57283
         get:
             # @review
@@ -6698,7 +6698,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/StyleBook"
             tags:
-                -   "StyleBook"
+                -   StyleBook
             x-feature-flag: LPD-57283
         patch:
             # @review
@@ -6746,7 +6746,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/StyleBook"
             tags:
-                -   "StyleBook"
+                -   StyleBook
             x-feature-flag: LPD-57283
         put:
             # @review
@@ -6794,7 +6794,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/StyleBook"
             tags:
-                -   "StyleBook"
+                -   StyleBook
             x-feature-flag: LPD-57283
     "/sites/{siteExternalReferenceCode}/display-page-template-folders":
         get:
@@ -6863,7 +6863,7 @@ paths:
                     description:
                         "The requested site could not be found."
             tags:
-                -   "DisplayPageTemplateFolder"
+                -   DisplayPageTemplateFolder
         post:
             # @review
             description:
@@ -6903,7 +6903,7 @@ paths:
                         "A display page template folder with the same name or key already exists."
             # @review
             tags:
-                -   "DisplayPageTemplateFolder"
+                -   DisplayPageTemplateFolder
     "/sites/{siteExternalReferenceCode}/display-page-template-folders/{displayPageTemplateFolderExternalReferenceCode}":
         delete:
             # @review
@@ -6930,7 +6930,7 @@ paths:
                     description:
                         "The requested site or display page template folder could not be found."
             tags:
-                -   "DisplayPageTemplateFolder"
+                -   DisplayPageTemplateFolder
         get:
             # @review
             description:
@@ -6972,7 +6972,7 @@ paths:
                     description:
                         "The requested site or display page template folder could not be found."
             tags:
-                -   "DisplayPageTemplateFolder"
+                -   DisplayPageTemplateFolder
         patch:
             # @review
             description:
@@ -7028,7 +7028,7 @@ paths:
                     description:
                         "A display page template folder with the same name already exists."
             tags:
-                -   "DisplayPageTemplateFolder"
+                -   DisplayPageTemplateFolder
         put:
             # @review
             description:
@@ -7084,7 +7084,7 @@ paths:
                     description:
                         "A display page template folder with the same name or key already exists."
             tags:
-                -   "DisplayPageTemplateFolder"
+                -   DisplayPageTemplateFolder
     "/sites/{siteExternalReferenceCode}/display-page-template-folders/{displayPageTemplateFolderExternalReferenceCode}/display-page-templates":
         get:
             # @review
@@ -7133,7 +7133,7 @@ paths:
                                 type: array
             # @review
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
         post:
             # @review
             description:
@@ -7181,7 +7181,7 @@ paths:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
             # @review
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
     "/sites/{siteExternalReferenceCode}/display-page-template-folders/{displayPageTemplateFolderExternalReferenceCode}/permissions":
         get:
             operationId: getSiteDisplayPageTemplateFolderPermissionsPage
@@ -7214,7 +7214,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DisplayPageTemplateFolder"
+                -   DisplayPageTemplateFolder
         put:
             operationId: putSiteDisplayPageTemplateFolderPermissionsPage
             parameters:
@@ -7238,7 +7238,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DisplayPageTemplateFolder"
+                -   DisplayPageTemplateFolder
     "/sites/{siteExternalReferenceCode}/display-page-templates":
         get:
             # @review
@@ -7303,7 +7303,7 @@ paths:
                                     $ref: "#/components/schemas/DisplayPageTemplate"
                                 type: array
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
         post:
             # @review
             description:
@@ -7334,7 +7334,7 @@ paths:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
             # @review
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
     "/sites/{siteExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}":
         delete:
             # @review
@@ -7358,7 +7358,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
         get:
             # @review
             description:
@@ -7397,7 +7397,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
         patch:
             # @review
             description:
@@ -7444,7 +7444,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
         put:
             # @review
             description:
@@ -7491,7 +7491,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
     "/sites/{siteExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/friendly-url-history":
         get:
             # @review
@@ -7530,7 +7530,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FriendlyUrlHistory"
             tags:
-                -   "FriendlyUrlHistory"
+                -   FriendlyUrlHistory
     "/sites/{siteExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/page-specifications":
         get:
             # @review
@@ -7577,7 +7577,7 @@ paths:
                         "The requested display page template could not be found."
             # @review
             tags:
-                -   "PageSpecification"
+                -   PageSpecification
         post:
             # @review
             description:
@@ -7628,7 +7628,7 @@ paths:
                         "The requested display page template could not be found."
             # @review
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
     "/sites/{siteExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/permissions":
         get:
             operationId: getSiteDisplayPageTemplatePermissionsPage
@@ -7661,7 +7661,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
         put:
             operationId: putSiteDisplayPageTemplatePermissionsPage
             parameters:
@@ -7685,7 +7685,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DisplayPageTemplate"
+                -   DisplayPageTemplate
     "/sites/{siteExternalReferenceCode}/master-pages":
         get:
             # @review
@@ -7750,7 +7750,7 @@ paths:
                                     $ref: "#/components/schemas/MasterPage"
                                 type: array
             tags:
-                -   "MasterPage"
+                -   MasterPage
         post:
             # @review
             description:
@@ -7781,7 +7781,7 @@ paths:
                                 $ref: "#/components/schemas/MasterPage"
             # @review
             tags:
-                -   "MasterPage"
+                -   MasterPage
     "/sites/{siteExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}":
         delete:
             # @review
@@ -7805,7 +7805,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "MasterPage"
+                -   MasterPage
         get:
             # @review
             description:
@@ -7844,7 +7844,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
             tags:
-                -   "MasterPage"
+                -   MasterPage
         patch:
             # @review
             description:
@@ -7891,7 +7891,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
             tags:
-                -   "MasterPage"
+                -   MasterPage
         put:
             # @review
             description:
@@ -7944,7 +7944,7 @@ paths:
                     description:
                         "The default master page must be published first."
             tags:
-                -   "MasterPage"
+                -   MasterPage
     "/sites/{siteExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}/page-specifications":
         get:
             # @review
@@ -7991,7 +7991,7 @@ paths:
                         "The requested master page could not be found."
             # @review
             tags:
-                -   "PageSpecification"
+                -   PageSpecification
         post:
             # @review
             description:
@@ -8045,7 +8045,7 @@ paths:
                         "A page experience key is duplicated."
             # @review
             tags:
-                -   "MasterPage"
+                -   MasterPage
     "/sites/{siteExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}/permissions":
         get:
             operationId: getSiteMasterPagePermissionsPage
@@ -8081,7 +8081,7 @@ paths:
                     description:
                         "The request is invalid. For example, the external reference code does not point to a master page."
             tags:
-                -   "MasterPage"
+                -   MasterPage
         put:
             operationId: putSiteMasterPagePermissionsPage
             parameters:
@@ -8108,7 +8108,7 @@ paths:
                     description:
                         "The request is invalid. For example, the external reference code does not point to a master page."
             tags:
-                -   "MasterPage"
+                -   MasterPage
     "/sites/{siteExternalReferenceCode}/navigation-menus":
         get:
             operationId: getSiteNavigationMenusPage
@@ -8164,7 +8164,7 @@ paths:
                                     $ref: "#/components/schemas/NavigationMenu"
                                 type: array
             tags:
-                -   "NavigationMenu"
+                -   NavigationMenu
         post:
             # @review
             description:
@@ -8194,7 +8194,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/NavigationMenu"
             tags:
-                -   "NavigationMenu"
+                -   NavigationMenu
     "/sites/{siteExternalReferenceCode}/navigation-menus/{navigationMenuExternalReferenceCode}":
         delete:
             # @review
@@ -8218,7 +8218,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "NavigationMenu"
+                -   NavigationMenu
         get:
             # @review
             description:
@@ -8257,7 +8257,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/NavigationMenu"
             tags:
-                -   "NavigationMenu"
+                -   NavigationMenu
         put:
             # @review
             description:
@@ -8292,7 +8292,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/NavigationMenu"
             tags:
-                -   "NavigationMenu"
+                -   NavigationMenu
     "/sites/{siteExternalReferenceCode}/navigation-menus/{navigationMenuExternalReferenceCode}/permissions":
         get:
             operationId: getSiteNavigationMenuPermissionsPage
@@ -8329,7 +8329,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "NavigationMenu"
+                -   NavigationMenu
         put:
             operationId: putSiteNavigationMenuPermissionsPage
             parameters:
@@ -8353,7 +8353,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "NavigationMenu"
+                -   NavigationMenu
     "/sites/{siteExternalReferenceCode}/page-experiences/{pageExperienceExternalReferenceCode}":
         delete:
             # @review
@@ -8392,7 +8392,7 @@ paths:
                     description:
                         "The requested page experience could not be found."
             tags:
-                -   "PageExperience"
+                -   PageExperience
             x-feature-flag: LPD-74328
         get:
             # @review
@@ -8435,7 +8435,7 @@ paths:
                     description:
                         "The requested page experience could not be found."
             tags:
-                -   "PageExperience"
+                -   PageExperience
             x-feature-flag: LPD-74328
         patch:
             # @review
@@ -8486,7 +8486,7 @@ paths:
                     description:
                         "The requested page experience could not be found."
             tags:
-                -   "PageExperience"
+                -   PageExperience
             x-feature-flag: LPD-74328
         put:
             # @review
@@ -8540,7 +8540,7 @@ paths:
                     description:
                         "A page experience key or priority is duplicated."
             tags:
-                -   "PageExperience"
+                -   PageExperience
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/page-specifications/{pageSpecificationExternalReferenceCode}":
         delete:
@@ -8586,7 +8586,7 @@ paths:
                     description:
                         "The page is locked."
             tags:
-                -   "PageSpecification"
+                -   PageSpecification
             x-feature-flag: LPD-74328
         get:
             # @review
@@ -8629,7 +8629,7 @@ paths:
                     description:
                         "The requested page specification could not be found."
             tags:
-                -   "PageSpecification"
+                -   PageSpecification
         patch:
             # @review
             description:
@@ -8685,7 +8685,7 @@ paths:
                     description:
                         "A page experience key is duplicated, a page experience is used by an A/B test, or the page is locked by another user."
             tags:
-                -   "PageSpecification"
+                -   PageSpecification
             x-feature-flag: LPD-74328
         put:
             # @review
@@ -8742,7 +8742,7 @@ paths:
                     description:
                         "A page experience key is duplicated, a page experience is used by an A/B test, or the page is locked by another user."
             tags:
-                -   "PageSpecification"
+                -   PageSpecification
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/page-specifications/{pageSpecificationExternalReferenceCode}/page-experiences":
         get:
@@ -8788,7 +8788,7 @@ paths:
                                 type: array
             # @review
             tags:
-                -   "PageExperience"
+                -   PageExperience
             x-feature-flag: LPD-74328
         post:
             # @review
@@ -8846,7 +8846,7 @@ paths:
                         "A page experience key or priority is duplicated."
             # @review
             tags:
-                -   "PageExperience"
+                -   PageExperience
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/page-specifications/{pageSpecificationExternalReferenceCode}/page-experiences/{pageExperienceExternalReferenceCode}/page-elements":
         get:
@@ -8907,7 +8907,7 @@ paths:
                         "The requested page specification or page experience could not be found."
             # @review
             tags:
-                -   "PageElement"
+                -   PageElement
             x-feature-flag: LPD-74328
         post:
             # @review
@@ -8967,7 +8967,7 @@ paths:
                         "The requested page specification, page experience, or parent page element could not be found."
             # @review
             tags:
-                -   "PageElement"
+                -   PageElement
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/page-specifications/{pageSpecificationExternalReferenceCode}/page-experiences/{pageExperienceExternalReferenceCode}/page-elements/{pageElementExternalReferenceCode}":
         delete:
@@ -9008,7 +9008,7 @@ paths:
                     description:
                         "The requested page specification, page experience, or page element could not be found."
             tags:
-                -   "PageElement"
+                -   PageElement
             x-feature-flag: LPD-74328
         get:
             # @review
@@ -9064,7 +9064,7 @@ paths:
                     description:
                         "The requested page specification, page experience, or page element could not be found."
             tags:
-                -   "PageElement"
+                -   PageElement
             x-feature-flag: LPD-74328
         patch:
             # @review
@@ -9128,7 +9128,7 @@ paths:
                     description:
                         "The requested page specification, page experience, or page element could not be found."
             tags:
-                -   "PageElement"
+                -   PageElement
             x-feature-flag: LPD-74328
         put:
             # @review
@@ -9192,7 +9192,7 @@ paths:
                     description:
                         "The requested page specification or page experience could not be found."
             tags:
-                -   "PageElement"
+                -   PageElement
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/page-specifications/{pageSpecificationExternalReferenceCode}/page-experiences/{pageExperienceExternalReferenceCode}/page-elements/{pageElementExternalReferenceCode}/page-elements":
         get:
@@ -9258,7 +9258,7 @@ paths:
                         "The requested page specification, page experience, or page element could not be found."
             # @review
             tags:
-                -   "PageElement"
+                -   PageElement
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/page-specifications/{pageSpecificationExternalReferenceCode}/publish":
         post:
@@ -9304,7 +9304,7 @@ paths:
                                 $ref: "#/components/schemas/PageSpecification"
             # @review
             tags:
-                -   "PageSpecification"
+                -   PageSpecification
     "/sites/{siteExternalReferenceCode}/page-specifications/{pageSpecificationExternalReferenceCode}/style-books":
         get:
             description:
@@ -9351,7 +9351,7 @@ paths:
                                     $ref: "#/components/schemas/StyleBook"
                                 type: array
             tags:
-                -   "StyleBook"
+                -   StyleBook
             x-feature-flag: LPD-57283
     "/sites/{siteExternalReferenceCode}/page-template-sets":
         get:
@@ -9420,7 +9420,7 @@ paths:
                     description:
                         "The requested site could not be found."
             tags:
-                -   "PageTemplateSet"
+                -   PageTemplateSet
         post:
             # @review
             description:
@@ -9460,7 +9460,7 @@ paths:
                         "A page template set with the same name or key already exists."
             # @review
             tags:
-                -   "PageTemplateSet"
+                -   PageTemplateSet
     "/sites/{siteExternalReferenceCode}/page-template-sets/{pageTemplateSetExternalReferenceCode}":
         delete:
             # @review
@@ -9487,7 +9487,7 @@ paths:
                     description:
                         "The requested site or page template set could not be found."
             tags:
-                -   "PageTemplateSet"
+                -   PageTemplateSet
         get:
             # @review
             description:
@@ -9529,7 +9529,7 @@ paths:
                     description:
                         "The requested site or page template set could not be found."
             tags:
-                -   "PageTemplateSet"
+                -   PageTemplateSet
         patch:
             # @review
             description:
@@ -9585,7 +9585,7 @@ paths:
                     description:
                         "A page template set with the same name already exists."
             tags:
-                -   "PageTemplateSet"
+                -   PageTemplateSet
         put:
             # @review
             description:
@@ -9641,7 +9641,7 @@ paths:
                     description:
                         "A page template set with the same name or key already exists."
             tags:
-                -   "PageTemplateSet"
+                -   PageTemplateSet
     "/sites/{siteExternalReferenceCode}/page-template-sets/{pageTemplateSetExternalReferenceCode}/page-templates":
         get:
             # @review
@@ -9690,7 +9690,7 @@ paths:
                                 type: array
             # @review
             tags:
-                -   "PageTemplate"
+                -   PageTemplate
         post:
             # @review
             description:
@@ -9738,7 +9738,7 @@ paths:
                                 $ref: "#/components/schemas/PageTemplate"
             # @review
             tags:
-                -   "PageTemplate"
+                -   PageTemplate
     "/sites/{siteExternalReferenceCode}/page-template-sets/{pageTemplateSetExternalReferenceCode}/permissions":
         get:
             operationId: getSitePageTemplateSetPermissionsPage
@@ -9771,7 +9771,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "PageTemplateSet"
+                -   PageTemplateSet
         put:
             operationId: putSitePageTemplateSetPermissionsPage
             parameters:
@@ -9795,7 +9795,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "PageTemplateSet"
+                -   PageTemplateSet
     "/sites/{siteExternalReferenceCode}/page-templates":
         get:
             # @review
@@ -9860,7 +9860,7 @@ paths:
                                     $ref: "#/components/schemas/PageTemplate"
                                 type: array
             tags:
-                -   "PageTemplate"
+                -   PageTemplate
         post:
             # @review
             description:
@@ -9891,7 +9891,7 @@ paths:
                                 $ref: "#/components/schemas/PageTemplate"
             # @review
             tags:
-                -   "PageTemplate"
+                -   PageTemplate
     "/sites/{siteExternalReferenceCode}/page-templates/{pageTemplateExternalReferenceCode}":
         delete:
             # @review
@@ -9915,7 +9915,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "PageTemplate"
+                -   PageTemplate
         get:
             # @review
             description:
@@ -9954,7 +9954,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PageTemplate"
             tags:
-                -   "PageTemplate"
+                -   PageTemplate
         patch:
             # @review
             description:
@@ -10001,7 +10001,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PageTemplate"
             tags:
-                -   "PageTemplate"
+                -   PageTemplate
         put:
             # @review
             description:
@@ -10048,7 +10048,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PageTemplate"
             tags:
-                -   "PageTemplate"
+                -   PageTemplate
     "/sites/{siteExternalReferenceCode}/page-templates/{pageTemplateExternalReferenceCode}/page-specifications":
         get:
             # @review
@@ -10095,7 +10095,7 @@ paths:
                         "The requested page template could not be found."
             # @review
             tags:
-                -   "PageSpecification"
+                -   PageSpecification
         post:
             # @review
             description:
@@ -10143,7 +10143,7 @@ paths:
                                 $ref: "#/components/schemas/ContentPageSpecification"
             # @review
             tags:
-                -   "PageTemplate"
+                -   PageTemplate
     "/sites/{siteExternalReferenceCode}/page-templates/{pageTemplateExternalReferenceCode}/permissions":
         get:
             operationId: getSitePageTemplatePermissionsPage
@@ -10176,7 +10176,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "PageTemplate"
+                -   PageTemplate
         put:
             operationId: putSitePageTemplatePermissionsPage
             parameters:
@@ -10200,7 +10200,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "PageTemplate"
+                -   PageTemplate
     "/sites/{siteExternalReferenceCode}/permissions":
         get:
             operationId: getSitePermissionsPage
@@ -10228,7 +10228,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Site"
+                -   Site
         put:
             operationId: putSitePermissionsPage
             parameters:
@@ -10247,7 +10247,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Site"
+                -   Site
     "/sites/{siteExternalReferenceCode}/site-pages":
         get:
             # @review
@@ -10321,7 +10321,7 @@ paths:
                                     $ref: "#/components/schemas/SitePage"
                                 type: array
             tags:
-                -   "SitePage"
+                -   SitePage
         post:
             # @review
             description:
@@ -10363,7 +10363,7 @@ paths:
                         "The friendly URL is already in use or matches a reserved keyword, or the site page type is not allowed for this site page."
             # @review
             tags:
-                -   "SitePage"
+                -   SitePage
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}":
         delete:
             # @review
@@ -10396,7 +10396,7 @@ paths:
                     description:
                         "The site page cannot be deleted because the site page that would become the first one is not allowed in that position."
             tags:
-                -   "SitePage"
+                -   SitePage
         get:
             # @review
             description:
@@ -10441,7 +10441,7 @@ paths:
                     description:
                         "The requested site page could not be found."
             tags:
-                -   "SitePage"
+                -   SitePage
         patch:
             # @review
             description:
@@ -10502,7 +10502,7 @@ paths:
                     description:
                         "The friendly URL is already in use or matches a reserved keyword, or the site page type is not allowed for this site page."
             tags:
-                -   "SitePage"
+                -   SitePage
         put:
             # @review
             description:
@@ -10560,7 +10560,7 @@ paths:
                     description:
                         "The friendly URL is already in use or matches a reserved keyword, or the site page type is not allowed for this site page."
             tags:
-                -   "SitePage"
+                -   SitePage
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/friendly-url-history":
         get:
             # @review
@@ -10599,7 +10599,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FriendlyUrlHistory"
             tags:
-                -   "FriendlyUrlHistory"
+                -   FriendlyUrlHistory
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/page-specification-versions":
         get:
             description:
@@ -10642,7 +10642,7 @@ paths:
                                     $ref: "#/components/schemas/PageSpecificationVersion"
                                 type: array
             tags:
-                -   "PageSpecificationVersion"
+                -   PageSpecificationVersion
             x-feature-flag: LPD-10622
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/page-specification-versions/{pageSpecificationVersionExternalReferenceCode}":
         delete:
@@ -10671,7 +10671,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "PageSpecificationVersion"
+                -   PageSpecificationVersion
             x-feature-flag: LPD-10622
         get:
             description:
@@ -10715,7 +10715,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PageSpecificationVersion"
             tags:
-                -   "PageSpecificationVersion"
+                -   PageSpecificationVersion
             x-feature-flag: LPD-10622
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/page-specification-versions/{pageSpecificationVersionExternalReferenceCode}/page-specification":
         get:
@@ -10760,7 +10760,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PageSpecification"
             tags:
-                -   "PageSpecification"
+                -   PageSpecification
             x-feature-flag: LPD-10622
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/page-specification-versions/{pageSpecificationVersionExternalReferenceCode}/page-specification-version-page-experiences":
         get:
@@ -10809,7 +10809,7 @@ paths:
                                     $ref: "#/components/schemas/PageSpecificationVersionPageExperience"
                                 type: array
             tags:
-                -   "PageSpecificationVersionPageExperience"
+                -   PageSpecificationVersionPageExperience
             x-feature-flag: LPD-10622
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/page-specification-versions/{pageSpecificationVersionExternalReferenceCode}/restore":
         post:
@@ -10842,7 +10842,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PageSpecification"
             tags:
-                -   "PageSpecificationVersion"
+                -   PageSpecificationVersion
             x-feature-flag: LPD-10622
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/page-specifications":
         get:
@@ -10890,7 +10890,7 @@ paths:
                         "The requested site page could not be found."
             # @review
             tags:
-                -   "PageSpecification"
+                -   PageSpecification
         post:
             # @review
             description:
@@ -10943,7 +10943,7 @@ paths:
                         "A page experience key is duplicated, or the page is locked by another user."
             # @review
             tags:
-                -   "SitePage"
+                -   SitePage
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/permissions":
         get:
             operationId: getSiteSitePagePermissionsPage
@@ -10976,7 +10976,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "SitePage"
+                -   SitePage
         put:
             operationId: putSiteSitePagePermissionsPage
             parameters:
@@ -11000,7 +11000,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "SitePage"
+                -   SitePage
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/site-pages":
         get:
             # @review
@@ -11056,7 +11056,7 @@ paths:
                                     $ref: "#/components/schemas/SitePage"
                                 type: array
             tags:
-                -   "SitePage"
+                -   SitePage
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/widget-instances":
         get:
             # @review
@@ -11106,7 +11106,7 @@ paths:
                         "The requested site page could not be found."
             # @review
             tags:
-                -   "WidgetPageWidgetInstance"
+                -   WidgetPageWidgetInstance
             x-feature-flag: LPD-74328
         post:
             # @review
@@ -11161,7 +11161,7 @@ paths:
                         "The requested site page could not be found."
             # @review
             tags:
-                -   "WidgetPageWidgetInstance"
+                -   WidgetPageWidgetInstance
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/widget-instances/{widgetInstanceExternalReferenceCode}":
         delete:
@@ -11197,7 +11197,7 @@ paths:
                     description:
                         "The requested site page or widget instance could not be found."
             tags:
-                -   "WidgetPageWidgetInstance"
+                -   WidgetPageWidgetInstance
             x-feature-flag: LPD-74328
         get:
             # @review
@@ -11248,7 +11248,7 @@ paths:
                     description:
                         "The requested site page or widget instance could not be found."
             tags:
-                -   "WidgetPageWidgetInstance"
+                -   WidgetPageWidgetInstance
             x-feature-flag: LPD-74328
         patch:
             # @review
@@ -11307,7 +11307,7 @@ paths:
                     description:
                         "The requested site page or widget instance could not be found."
             tags:
-                -   "WidgetPageWidgetInstance"
+                -   WidgetPageWidgetInstance
             x-feature-flag: LPD-74328
         put:
             # @review
@@ -11366,7 +11366,7 @@ paths:
                     description:
                         "The requested site page could not be found."
             tags:
-                -   "WidgetPageWidgetInstance"
+                -   WidgetPageWidgetInstance
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/style-books":
         get:
@@ -11432,7 +11432,7 @@ paths:
                                     $ref: "#/components/schemas/StyleBook"
                                 type: array
             tags:
-                -   "StyleBook"
+                -   StyleBook
         post:
             # @review
             description:
@@ -11463,7 +11463,7 @@ paths:
                                 $ref: "#/components/schemas/StyleBook"
             # @review
             tags:
-                -   "StyleBook"
+                -   StyleBook
     "/sites/{siteExternalReferenceCode}/style-books/{styleBookExternalReferenceCode}":
         delete:
             # @review
@@ -11487,7 +11487,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "StyleBook"
+                -   StyleBook
         get:
             # @review
             description:
@@ -11526,7 +11526,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/StyleBook"
             tags:
-                -   "StyleBook"
+                -   StyleBook
         patch:
             # @review
             description:
@@ -11573,7 +11573,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/StyleBook"
             tags:
-                -   "StyleBook"
+                -   StyleBook
         put:
             # @review
             description:
@@ -11620,7 +11620,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/StyleBook"
             tags:
-                -   "StyleBook"
+                -   StyleBook
     "/sites/{siteExternalReferenceCode}/utility-pages":
         get:
             # @review
@@ -11688,7 +11688,7 @@ paths:
                     description:
                         "The requested site could not be found."
             tags:
-                -   "UtilityPage"
+                -   UtilityPage
         post:
             # @review
             description:
@@ -11728,7 +11728,7 @@ paths:
                         "A utility page of the same type with the same name already exists."
             # @review
             tags:
-                -   "UtilityPage"
+                -   UtilityPage
     "/sites/{siteExternalReferenceCode}/utility-pages/{utilityPageExternalReferenceCode}":
         delete:
             # @review
@@ -11755,7 +11755,7 @@ paths:
                     description:
                         "The requested site or utility page could not be found."
             tags:
-                -   "UtilityPage"
+                -   UtilityPage
         get:
             # @review
             description:
@@ -11797,7 +11797,7 @@ paths:
                     description:
                         "The requested site or utility page could not be found."
             tags:
-                -   "UtilityPage"
+                -   UtilityPage
         patch:
             # @review
             description:
@@ -11853,7 +11853,7 @@ paths:
                     description:
                         "A utility page of the same type with the same name already exists."
             tags:
-                -   "UtilityPage"
+                -   UtilityPage
         put:
             # @review
             description:
@@ -11909,7 +11909,7 @@ paths:
                     description:
                         "A utility page of the same type with the same name already exists."
             tags:
-                -   "UtilityPage"
+                -   UtilityPage
     "/sites/{siteExternalReferenceCode}/utility-pages/{utilityPageExternalReferenceCode}/friendly-url-history":
         get:
             # @review
@@ -11951,7 +11951,7 @@ paths:
                     description:
                         "The requested site or utility page could not be found."
             tags:
-                -   "FriendlyUrlHistory"
+                -   FriendlyUrlHistory
     "/sites/{siteExternalReferenceCode}/utility-pages/{utilityPageExternalReferenceCode}/page-specifications":
         get:
             # @review
@@ -11998,7 +11998,7 @@ paths:
                         "The requested site or utility page could not be found."
             # @review
             tags:
-                -   "PageSpecification"
+                -   PageSpecification
         post:
             # @review
             description:
@@ -12051,7 +12051,7 @@ paths:
                         "The requested site or utility page could not be found."
             # @review
             tags:
-                -   "UtilityPage"
+                -   UtilityPage
     "/sites/{siteExternalReferenceCode}/utility-pages/{utilityPageExternalReferenceCode}/permissions":
         get:
             operationId: getSiteUtilityPagePermissionsPage
@@ -12084,7 +12084,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UtilityPage"
+                -   UtilityPage
         put:
             operationId: putSiteUtilityPagePermissionsPage
             parameters:
@@ -12108,7 +12108,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UtilityPage"
+                -   UtilityPage
     /site-templates:
         get:
             description:
@@ -12149,7 +12149,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "SiteTemplate"
+                -   SiteTemplate
     /sites:
         get:
             description:
@@ -12200,7 +12200,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "Site"
+                -   Site
         post:
             description:
                 Adds a new site
@@ -12225,7 +12225,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "Site"
+                -   Site
     /sites/site-initializer:
         post:
             description:
@@ -12254,7 +12254,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "Site"
+                -   Site
     /sites/{siteExternalReferenceCode}:
         delete:
             description:
@@ -12272,7 +12272,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Site"
+                -   Site
         get:
             operationId: getSite
             parameters:
@@ -12293,7 +12293,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "Site"
+                -   Site
         put:
             description:
                 Updates a site and all of its associated content.
@@ -12322,7 +12322,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Site"
             tags:
-                -   "Site"
+                -   Site
     /sites/{siteExternalReferenceCode}/activate:
         put:
             description:
@@ -12348,7 +12348,7 @@ paths:
                     description:
                         The specified Site was not found
             tags:
-                -   "Site"
+                -   Site
     /sites/{siteExternalReferenceCode}/deactivate:
         put:
             description:
@@ -12377,7 +12377,7 @@ paths:
                     description:
                         System sites cannot be deactivated
             tags:
-                -   "Site"
+                -   Site
     /sites/{siteExternalReferenceCode}/site-initializer:
         get:
             operationId: getSiteSiteInitializer
@@ -12395,7 +12395,7 @@ paths:
                                 format: binary
                                 type: string
             tags:
-                -   "Site"
+                -   Site
             x-feature-flag: LPD-19870
         put:
             description:
@@ -12428,4 +12428,4 @@ paths:
                     description:
                         default response
             tags:
-                -   "Site"
+                -   Site

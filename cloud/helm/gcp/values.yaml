@@ -54,10 +54,10 @@ liferay-default:
     customInitContainers:
         x-cloud-sql-auth-proxy-enabled:
             -   args:
-                    -   "$(DATABASE_INSTANCE_NAME)"
-                    -   "--auto-iam-authn"
-                    -   "--private-ip"
-                    -   "--structured-logs"
+                    -   $(DATABASE_INSTANCE_NAME)
+                    -   --auto-iam-authn
+                    -   --private-ip
+                    -   --structured-logs
                 env:
                     -   name: CSQL_PROXY_HEALTH_CHECK
                         value: "true"

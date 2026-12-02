@@ -32,4 +32,4 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Bar"
             tags:
-                -   "Bar"
+                -   Bar

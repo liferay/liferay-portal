@@ -98,7 +98,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Site"
+                -   Site
         get:
             deprecated: true
             operationId: getSite
@@ -119,7 +119,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Site"
             tags:
-                -   "Site"
+                -   Site
     /sites:
         get:
             deprecated: true
@@ -159,7 +159,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "Site"
+                -   Site
         post:
             deprecated: true
             description:
@@ -185,7 +185,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "Site"
+                -   Site
         put:
             deprecated: true
             description:
@@ -209,7 +209,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Site"
             tags:
-                -   "Site"
+                -   Site
     /sites/by-external-reference-code/{externalReferenceCode}:
         delete:
             deprecated: true
@@ -228,7 +228,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Site"
+                -   Site
         get:
             deprecated: true
             operationId: getSiteByExternalReferenceCode
@@ -250,7 +250,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "Site"
+                -   Site
         put:
             deprecated: true
             description:
@@ -283,7 +283,7 @@ paths:
                     description:
                         default response
             tags:
-                -   "Site"
+                -   Site
     /sites/by-external-reference-code/{externalReferenceCode}/site-initializer:
         get:
             deprecated: true
@@ -302,7 +302,7 @@ paths:
                                 format: binary
                                 type: string
             tags:
-                -   "Site"
+                -   Site
     /sites/site-initializer:
         post:
             deprecated: true
@@ -332,4 +332,4 @@ paths:
                     description:
                         default response
             tags:
-                -   "Site"
+                -   Site

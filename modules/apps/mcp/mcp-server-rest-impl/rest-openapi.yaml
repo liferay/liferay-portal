@@ -156,7 +156,7 @@ paths:
                     description:
                         The tools most relevant to the search query, ranked by relevance.
             tags:
-                -   "ToolSearchResult"
+                -   ToolSearchResult
     "/tool-sets":
         get:
             description:
@@ -178,7 +178,7 @@ paths:
                     description:
                         The available tool sets.
             tags:
-                -   "ToolSet"
+                -   ToolSet
     "/tool-sets/{toolSetName}/tool-summaries":
         get:
             description:
@@ -208,7 +208,7 @@ paths:
                     description:
                         The tools exposed by the tool set.
             tags:
-                -   "ToolSummary"
+                -   ToolSummary
     "/tool-sets/{toolSetName}/tools/{toolName}":
         get:
             description:
@@ -252,7 +252,7 @@ paths:
                     description:
                         The tool with its input and output schemas.
             tags:
-                -   "Tool"
+                -   Tool
     "/tool-sets/{toolSetName}/tools/{toolName}/invoke":
         post:
             description:
@@ -297,4 +297,4 @@ paths:
                     description:
                         The tool's response body.
             tags:
-                -   "Tool"
+                -   Tool

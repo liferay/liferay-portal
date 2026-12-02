@@ -1552,7 +1552,7 @@ paths:
                                     $ref: "#/components/schemas/AccountLifecycleStageTransition"
                                 type: array
             tags:
-                -   "AccountLifecycleStageTransition"
+                -   AccountLifecycleStageTransition
     "/workspace/{groupId}/accounts/{accountId}":
         get:
             description:
@@ -1584,7 +1584,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Account"
             tags:
-                -   "Account"
+                -   Account
     "/workspace/{groupId}/channels":
         get:
             description:
@@ -1613,7 +1613,7 @@ paths:
                                     $ref: "#/components/schemas/Channel"
                                 type: array
             tags:
-                -   "Channel"
+                -   Channel
     "/workspace/{groupId}/channels/{channelId}":
         get:
             description:
@@ -1645,7 +1645,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Channel"
             tags:
-                -   "Channel"
+                -   Channel
     "/workspace/{groupId}/channels/{channelId}/account-lifecycles":
         get:
             description:
@@ -1709,7 +1709,7 @@ paths:
                                     $ref: "#/components/schemas/AccountLifecycle"
                                 type: array
             tags:
-                -   "AccountLifecycle"
+                -   AccountLifecycle
     "/workspace/{groupId}/channels/{channelId}/account-lifecycles/{accountLifecycleId}/stage-metrics":
         get:
             description:
@@ -1786,7 +1786,7 @@ paths:
                                     $ref: "#/components/schemas/AccountLifecycleStageMetric"
                                 type: array
             tags:
-                -   "AccountLifecycleStageMetric"
+                -   AccountLifecycleStageMetric
     "/workspace/{groupId}/channels/{channelId}/accounts":
         get:
             description:
@@ -1890,7 +1890,7 @@ paths:
                                     $ref: "#/components/schemas/Account"
                                 type: array
             tags:
-                -   "Account"
+                -   Account
     "/workspace/{groupId}/channels/{channelId}/accounts/{accountId}/account-lifecycle-histories/{accountLifecycleId}":
         get:
             description:
@@ -1936,7 +1936,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/AccountLifecycleHistory"
             tags:
-                -   "AccountLifecycleHistory"
+                -   AccountLifecycleHistory
     "/workspace/{groupId}/channels/{channelId}/accounts/{accountId}/event-metrics":
         get:
             description:
@@ -2025,7 +2025,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/EventMetric"
             tags:
-                -   "EventMetric"
+                -   EventMetric
     "/workspace/{groupId}/channels/{channelId}/accounts/{accountId}/user-sessions":
         get:
             description:
@@ -2116,7 +2116,7 @@ paths:
                                     $ref: "#/components/schemas/UserSession"
                                 type: array
             tags:
-                -   "UserSession"
+                -   UserSession
     "/workspace/{groupId}/channels/{channelId}/acquisitions":
         get:
             description:
@@ -2217,7 +2217,7 @@ paths:
                                     $ref: "#/components/schemas/Acquisition"
                                 type: array
             tags:
-                -   "Acquisition"
+                -   Acquisition
     "/workspace/{groupId}/channels/{channelId}/asset-summaries":
         get:
             description:
@@ -2335,7 +2335,7 @@ paths:
                                     $ref: "#/components/schemas/AssetSummaryMetric"
                                 type: array
             tags:
-                -   "AssetSummaryMetric"
+                -   AssetSummaryMetric
     "/workspace/{groupId}/channels/{channelId}/campaign-metrics":
         get:
             description:
@@ -2411,7 +2411,7 @@ paths:
                                     $ref: "#/components/schemas/CampaignMetric"
                                 type: array
             tags:
-                -   "CampaignMetric"
+                -   CampaignMetric
     "/workspace/{groupId}/channels/{channelId}/campaigns":
         get:
             description:
@@ -2502,7 +2502,7 @@ paths:
                                     $ref: "#/components/schemas/Campaign"
                                 type: array
             tags:
-                -   "Campaign"
+                -   Campaign
     "/workspace/{groupId}/channels/{channelId}/campaigns/{campaignId}":
         get:
             description:
@@ -2541,7 +2541,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Campaign"
             tags:
-                -   "Campaign"
+                -   Campaign
     "/workspace/{groupId}/channels/{channelId}/campaigns/{campaignId}/accounts":
         get:
             description:
@@ -2639,7 +2639,7 @@ paths:
                                     $ref: "#/components/schemas/Account"
                                 type: array
             tags:
-                -   "Account"
+                -   Account
     "/workspace/{groupId}/channels/{channelId}/events":
         get:
             description:
@@ -2747,7 +2747,7 @@ paths:
                                     $ref: "#/components/schemas/Event"
                                 type: array
             tags:
-                -   "Event"
+                -   Event
     "/workspace/{groupId}/channels/{channelId}/individual-segments":
         get:
             description:
@@ -2819,7 +2819,7 @@ paths:
                                     $ref: "#/components/schemas/IndividualSegment"
                                 type: array
             tags:
-                -   "IndividualSegment"
+                -   IndividualSegment
     "/workspace/{groupId}/channels/{channelId}/individuals":
         get:
             description:
@@ -2947,7 +2947,7 @@ paths:
                                     $ref: "#/components/schemas/Individual"
                                 type: array
             tags:
-                -   "Individual"
+                -   Individual
     "/workspace/{groupId}/channels/{channelId}/individuals/{individualId}/event-metrics":
         get:
             description:
@@ -3036,7 +3036,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/EventMetric"
             tags:
-                -   "EventMetric"
+                -   EventMetric
     "/workspace/{groupId}/channels/{channelId}/individuals/{individualId}/user-sessions":
         get:
             description:
@@ -3127,7 +3127,7 @@ paths:
                                     $ref: "#/components/schemas/UserSession"
                                 type: array
             tags:
-                -   "UserSession"
+                -   UserSession
     "/workspace/{groupId}/channels/{channelId}/interests":
         get:
             description:
@@ -3197,7 +3197,7 @@ paths:
                                     $ref: "#/components/schemas/Interest"
                                 type: array
             tags:
-                -   "Interest"
+                -   Interest
     "/workspace/{groupId}/channels/{channelId}/pages":
         get:
             description:
@@ -3312,7 +3312,7 @@ paths:
                                     $ref: "#/components/schemas/PageMetric"
                                 type: array
             tags:
-                -   "PageMetric"
+                -   PageMetric
     "/workspace/{groupId}/channels/{channelId}/search-terms":
         get:
             description:
@@ -3408,7 +3408,7 @@ paths:
                                     $ref: "#/components/schemas/SearchTerm"
                                 type: array
             tags:
-                -   "SearchTerm"
+                -   SearchTerm
     "/workspace/{groupId}/channels/{channelId}/visit-frequency-metrics":
         get:
             description:
@@ -3467,7 +3467,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/VisitFrequencyMetric"
             tags:
-                -   "VisitFrequencyMetric"
+                -   VisitFrequencyMetric
     "/workspace/{groupId}/channels/{channelId}/visitor-metrics":
         get:
             description:
@@ -3520,7 +3520,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/VisitorMetric"
             tags:
-                -   "VisitorMetric"
+                -   VisitorMetric
     "/workspace/{groupId}/data-sources":
         get:
             description:
@@ -3609,7 +3609,7 @@ paths:
                                     $ref: "#/components/schemas/DataSource"
                                 type: array
             tags:
-                -   "DataSource"
+                -   DataSource
     "/workspace/{groupId}/data-sources/{dataSourceId}":
         get:
             description:
@@ -3641,7 +3641,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataSource"
             tags:
-                -   "DataSource"
+                -   DataSource
     "/workspace/{groupId}/event-attribute-definitions":
         get:
             description:
@@ -3715,7 +3715,7 @@ paths:
                                     $ref: "#/components/schemas/EventAttributeDefinition"
                                 type: array
             tags:
-                -   "EventAttributeDefinition"
+                -   EventAttributeDefinition
     "/workspace/{groupId}/event-definitions":
         get:
             description:
@@ -3795,7 +3795,7 @@ paths:
                                     $ref: "#/components/schemas/EventDefinition"
                                 type: array
             tags:
-                -   "EventDefinition"
+                -   EventDefinition
     "/workspace/{groupId}/individual-segments/{individualSegmentId}":
         get:
             description:
@@ -3827,7 +3827,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/IndividualSegment"
             tags:
-                -   "IndividualSegment"
+                -   IndividualSegment
     "/workspace/{groupId}/individual-segments/{individualSegmentId}/membership-change-metrics":
         get:
             description:
@@ -3872,7 +3872,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/IndividualSegmentMembershipChangeMetric"
             tags:
-                -   "IndividualSegmentMembershipChangeMetric"
+                -   IndividualSegmentMembershipChangeMetric
     "/workspace/{groupId}/individual-segments/{individualSegmentId}/membership-changes":
         get:
             deprecated: true
@@ -3964,7 +3964,7 @@ paths:
                                     $ref: "#/components/schemas/IndividualSegmentMembershipChange"
                                 type: array
             tags:
-                -   "IndividualSegmentMembershipChange"
+                -   IndividualSegmentMembershipChange
     "/workspace/{groupId}/individual-segments/{individualSegmentId}/memberships":
         get:
             description:
@@ -4021,7 +4021,7 @@ paths:
                                     $ref: "#/components/schemas/IndividualSegmentMembership"
                                 type: array
             tags:
-                -   "IndividualSegmentMembership"
+                -   IndividualSegmentMembership
     "/workspace/{groupId}/individuals/{individualId}":
         get:
             description:
@@ -4059,7 +4059,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Individual"
             tags:
-                -   "Individual"
+                -   Individual
     "/workspace/{groupId}/individuals/{individualId}/individual-segments":
         get:
             description:
@@ -4131,7 +4131,7 @@ paths:
                                     $ref: "#/components/schemas/IndividualSegment"
                                 type: array
             tags:
-                -   "IndividualSegment"
+                -   IndividualSegment
     "/workspaces":
         get:
             description:
@@ -4151,4 +4151,4 @@ paths:
                                     $ref: "#/components/schemas/Workspace"
                                 type: array
             tags:
-                -   "Workspace"
+                -   Workspace

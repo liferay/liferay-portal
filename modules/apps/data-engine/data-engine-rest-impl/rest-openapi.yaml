@@ -380,7 +380,7 @@ paths:
                                     $ref: "#/components/schemas/DataDefinition"
                                 type: array
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
         post:
             operationId: postDataDefinitionByContentType
             parameters:
@@ -407,7 +407,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataDefinition"
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
     "/data-definitions/data-definition-fields/field-types":
         get:
             operationId: getDataDefinitionDataDefinitionFieldFieldTypes
@@ -421,7 +421,7 @@ paths:
                             schema:
                                 type: string
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
     "/data-definitions/{dataDefinitionId}":
         delete:
             operationId: deleteDataDefinition
@@ -438,7 +438,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
         get:
             operationId: getDataDefinition
             parameters:
@@ -458,7 +458,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataDefinition"
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
         patch:
             operationId: patchDataDefinition
             parameters:
@@ -486,7 +486,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataDefinition"
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
         put:
             operationId: putDataDefinition
             parameters:
@@ -514,7 +514,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataDefinition"
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
     "/data-definitions/{dataDefinitionId}/copy":
         post:
             operationId: postDataDefinitionCopy
@@ -535,7 +535,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataDefinition"
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
     "/data-definitions/{dataDefinitionId}/data-definition-field-links":
         get:
             operationId: getDataDefinitionDataDefinitionFieldLinksPage
@@ -564,7 +564,7 @@ paths:
                                     $ref: "#/components/schemas/DataDefinitionFieldLink"
                                 type: array
             tags:
-                -   "DataDefinitionFieldLink"
+                -   DataDefinitionFieldLink
     "/data-definitions/{dataDefinitionId}/data-layouts":
         delete:
             operationId: deleteDataDefinitionDataLayout
@@ -581,7 +581,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DataLayout"
+                -   DataLayout
         get:
             operationId: getDataDefinitionDataLayoutsPage
             parameters:
@@ -622,7 +622,7 @@ paths:
                                     $ref: "#/components/schemas/DataLayout"
                                 type: array
             tags:
-                -   "DataLayout"
+                -   DataLayout
         post:
             operationId: postDataDefinitionDataLayout
             parameters:
@@ -650,7 +650,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataLayout"
             tags:
-                -   "DataLayout"
+                -   DataLayout
     "/data-definitions/{dataDefinitionId}/data-list-views":
         delete:
             operationId: deleteDataDefinitionDataListView
@@ -667,7 +667,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DataListView"
+                -   DataListView
         get:
             operationId: getDataDefinitionDataListViewsPage
             parameters:
@@ -708,7 +708,7 @@ paths:
                                     $ref: "#/components/schemas/DataListView"
                                 type: array
             tags:
-                -   "DataListView"
+                -   DataListView
         post:
             operationId: postDataDefinitionDataListView
             parameters:
@@ -736,7 +736,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataListView"
             tags:
-                -   "DataListView"
+                -   DataListView
     "/data-definitions/{dataDefinitionId}/data-record-collection":
         get:
             operationId: getDataDefinitionDataRecordCollection
@@ -757,7 +757,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataRecordCollection"
             tags:
-                -   "DataRecordCollection"
+                -   DataRecordCollection
     "/data-definitions/{dataDefinitionId}/data-record-collections":
         get:
             operationId: getDataDefinitionDataRecordCollectionsPage
@@ -794,7 +794,7 @@ paths:
                                     $ref: "#/components/schemas/DataRecordCollection"
                                 type: array
             tags:
-                -   "DataRecordCollection"
+                -   DataRecordCollection
         post:
             operationId: postDataDefinitionDataRecordCollection
             parameters:
@@ -822,7 +822,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataRecordCollection"
             tags:
-                -   "DataRecordCollection"
+                -   DataRecordCollection
     "/data-definitions/{dataDefinitionId}/data-records":
         get:
             operationId: getDataDefinitionDataRecordsPage
@@ -870,7 +870,7 @@ paths:
                                     $ref: "#/components/schemas/DataRecord"
                                 type: array
             tags:
-                -   "DataRecord"
+                -   DataRecord
         post:
             operationId: postDataDefinitionDataRecord
             parameters:
@@ -898,7 +898,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataRecord"
             tags:
-                -   "DataRecord"
+                -   DataRecord
     "/data-definitions/{dataDefinitionId}/permissions":
         get:
             operationId: getDataDefinitionPermissionsPage
@@ -919,7 +919,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
         put:
             operationId: putDataDefinitionPermissionsPage
             parameters:
@@ -939,7 +939,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
     "/data-layouts/{dataLayoutId}":
         delete:
             operationId: deleteDataLayout
@@ -956,7 +956,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DataLayout"
+                -   DataLayout
         get:
             operationId: getDataLayout
             parameters:
@@ -976,7 +976,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataLayout"
             tags:
-                -   "DataLayout"
+                -   DataLayout
         put:
             operationId: putDataLayout
             parameters:
@@ -1004,7 +1004,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataLayout"
             tags:
-                -   "DataLayout"
+                -   DataLayout
     "/data-layouts/{dataLayoutId}/context":
         post:
             operationId: postDataLayoutContext
@@ -1037,7 +1037,7 @@ paths:
                                     type: object
                                 type: object
             tags:
-                -   "DataLayout"
+                -   DataLayout
     "/data-list-views/{dataListViewId}":
         delete:
             operationId: deleteDataListView
@@ -1054,7 +1054,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DataListView"
+                -   DataListView
         get:
             operationId: getDataListView
             parameters:
@@ -1074,7 +1074,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataListView"
             tags:
-                -   "DataListView"
+                -   DataListView
         put:
             operationId: putDataListView
             parameters:
@@ -1102,7 +1102,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataListView"
             tags:
-                -   "DataListView"
+                -   DataListView
     "/data-record-collections/{dataRecordCollectionId}":
         delete:
             operationId: deleteDataRecordCollection
@@ -1119,7 +1119,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DataRecordCollection"
+                -   DataRecordCollection
         get:
             operationId: getDataRecordCollection
             parameters:
@@ -1139,7 +1139,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataRecordCollection"
             tags:
-                -   "DataRecordCollection"
+                -   DataRecordCollection
         put:
             operationId: putDataRecordCollection
             parameters:
@@ -1167,7 +1167,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataRecordCollection"
             tags:
-                -   "DataRecordCollection"
+                -   DataRecordCollection
     "/data-record-collections/{dataRecordCollectionId}/data-records":
         get:
             operationId: getDataRecordCollectionDataRecordsPage
@@ -1215,7 +1215,7 @@ paths:
                                     $ref: "#/components/schemas/DataRecord"
                                 type: array
             tags:
-                -   "DataRecord"
+                -   DataRecord
         post:
             operationId: postDataRecordCollectionDataRecord
             parameters:
@@ -1243,7 +1243,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataRecord"
             tags:
-                -   "DataRecord"
+                -   DataRecord
     "/data-record-collections/{dataRecordCollectionId}/data-records/export":
         get:
             operationId: getDataRecordCollectionDataRecordExport
@@ -1272,7 +1272,7 @@ paths:
                             schema:
                                 type: string
             tags:
-                -   "DataRecord"
+                -   DataRecord
     "/data-record-collections/{dataRecordCollectionId}/permissions":
         get:
             operationId: getDataRecordCollectionPermissionsPage
@@ -1293,7 +1293,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DataRecordCollection"
+                -   DataRecordCollection
         put:
             operationId: putDataRecordCollectionPermissionsPage
             parameters:
@@ -1313,7 +1313,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DataRecordCollection"
+                -   DataRecordCollection
     "/data-record-collections/{dataRecordCollectionId}/permissions/by-current-user":
         get:
             operationId: getDataRecordCollectionPermissionByCurrentUser
@@ -1334,7 +1334,7 @@ paths:
                             schema:
                                 type: string
             tags:
-                -   "DataRecordCollection"
+                -   DataRecordCollection
     "/data-records/{dataRecordId}":
         delete:
             operationId: deleteDataRecord
@@ -1351,7 +1351,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DataRecord"
+                -   DataRecord
         get:
             operationId: getDataRecord
             parameters:
@@ -1371,7 +1371,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataRecord"
             tags:
-                -   "DataRecord"
+                -   DataRecord
         patch:
             operationId: patchDataRecord
             parameters:
@@ -1399,7 +1399,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataRecord"
             tags:
-                -   "DataRecord"
+                -   DataRecord
         put:
             operationId: putDataRecord
             parameters:
@@ -1427,7 +1427,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataRecord"
             tags:
-                -   "DataRecord"
+                -   DataRecord
     "/sites/{siteId}/data-definitions/by-content-type/{contentType}":
         get:
             operationId: getSiteDataDefinitionByContentTypeContentTypePage
@@ -1474,7 +1474,7 @@ paths:
                                     $ref: "#/components/schemas/DataDefinition"
                                 type: array
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
         post:
             operationId: postSiteDataDefinitionByContentType
             parameters:
@@ -1507,7 +1507,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataDefinition"
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
     "/sites/{siteId}/data-definitions/by-content-type/{contentType}/by-data-definition-key/{dataDefinitionKey}":
         get:
             operationId: getSiteDataDefinitionByContentTypeByDataDefinitionKey
@@ -1538,7 +1538,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataDefinition"
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
     "/sites/{siteId}/data-definitions/by-content-type/{contentType}/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteSiteDataDefinitionByContentTypeByExternalReferenceCode
@@ -1565,7 +1565,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
         get:
             operationId: getSiteDataDefinitionByContentTypeByExternalReferenceCode
             parameters:
@@ -1595,7 +1595,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataDefinition"
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
         put:
             operationId: putSiteDataDefinitionByContentTypeByExternalReferenceCode
             parameters:
@@ -1633,7 +1633,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataDefinition"
             tags:
-                -   "DataDefinition"
+                -   DataDefinition
     "/sites/{siteId}/data-layouts/by-content-type/{contentType}/by-data-layout-key/{dataLayoutKey}":
         get:
             operationId: getSiteDataLayoutByContentTypeByDataLayoutKey
@@ -1664,7 +1664,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataLayout"
             tags:
-                -   "DataLayout"
+                -   DataLayout
     "/sites/{siteId}/data-record-collections/by-data-record-collection-key/{dataRecordCollectionKey}":
         get:
             operationId: getSiteDataRecordCollectionByDataRecordCollectionKey
@@ -1690,4 +1690,4 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DataRecordCollection"
             tags:
-                -   "DataRecordCollection"
+                -   DataRecordCollection

@@ -39,4 +39,4 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/AuthorizationToken"
             tags:
-                -   "AuthorizationToken"
+                -   AuthorizationToken

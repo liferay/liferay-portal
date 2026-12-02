@@ -166,7 +166,7 @@ paths:
                                     $ref: "#/components/schemas/Channel"
                                 type: array
             tags:
-                -   "Channel"
+                -   Channel
         patch:
             operationId: patchChannel
             requestBody:
@@ -199,7 +199,7 @@ paths:
                     description:
                         Unexpected error
             tags:
-                -   "Channel"
+                -   Channel
         post:
             operationId: postChannel
             requestBody:
@@ -232,7 +232,7 @@ paths:
                     description:
                         Unexpected error
             tags:
-                -   "Channel"
+                -   Channel
     "/configuration/wizard-mode":
         post:
             responses:
@@ -241,7 +241,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AnalyticsDXPEntityBatchExporter"
+                -   AnalyticsDXPEntityBatchExporter
     "/contacts/account-groups":
         get:
             operationId: getContactAccountGroupsPage
@@ -276,7 +276,7 @@ paths:
                                     $ref: "#/components/schemas/ContactAccountGroup"
                                 type: array
             tags:
-                -   "ContactAccountGroup"
+                -   ContactAccountGroup
     "/contacts/configuration":
         get:
             operationId: getContactConfiguration
@@ -290,7 +290,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ContactConfiguration"
             tags:
-                -   "ContactConfiguration"
+                -   ContactConfiguration
         put:
             operationId: putContactConfiguration
             requestBody:
@@ -307,7 +307,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "ContactConfiguration"
+                -   ContactConfiguration
     "/contacts/organizations":
         get:
             operationId: getContactOrganizationsPage
@@ -342,7 +342,7 @@ paths:
                                     $ref: "#/components/schemas/ContactOrganization"
                                 type: array
             tags:
-                -   "ContactOrganization"
+                -   ContactOrganization
     "/contacts/user-groups":
         get:
             operationId: getContactUserGroupsPage
@@ -377,7 +377,7 @@ paths:
                                     $ref: "#/components/schemas/ContactUserGroup"
                                 type: array
             tags:
-                -   "ContactUserGroup"
+                -   ContactUserGroup
     "/data-sources":
         delete:
             operationId: deleteDataSource
@@ -399,7 +399,7 @@ paths:
                     description:
                         Unexpected error
             tags:
-                -   "DataSource"
+                -   DataSource
         post:
             operationId: postDataSource
             requestBody:
@@ -432,7 +432,7 @@ paths:
                     description:
                         Unexpected error
             tags:
-                -   "DataSource"
+                -   DataSource
     "/fields":
         get:
             operationId: getField
@@ -446,7 +446,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FieldSummary"
             tags:
-                -   "FieldSummary"
+                -   FieldSummary
     "/fields/accounts":
         get:
             operationId: getFieldsAccountsPage
@@ -481,7 +481,7 @@ paths:
                                     $ref: "#/components/schemas/Field"
                                 type: array
             tags:
-                -   "Field"
+                -   Field
         patch:
             operationId: patchFieldAccount
             requestBody:
@@ -502,7 +502,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Field"
+                -   Field
     "/fields/people":
         get:
             operationId: getFieldsPeoplePage
@@ -537,7 +537,7 @@ paths:
                                     $ref: "#/components/schemas/Field"
                                 type: array
             tags:
-                -   "Field"
+                -   Field
         patch:
             operationId: patchFieldPeople
             requestBody:
@@ -558,7 +558,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Field"
+                -   Field
     "/recommendation/configuration":
         get:
             operationId: getRecommendationConfiguration
@@ -572,7 +572,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/RecommendationConfiguration"
             tags:
-                -   "RecommendationConfiguration"
+                -   RecommendationConfiguration
         put:
             operationId: putRecommendationConfiguration
             requestBody:
@@ -589,7 +589,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "RecommendationConfiguration"
+                -   RecommendationConfiguration
     "/sites":
         get:
             operationId: getSitesPage
@@ -624,4 +624,4 @@ paths:
                                     $ref: "#/components/schemas/Site"
                                 type: array
             tags:
-                -   "Site"
+                -   Site

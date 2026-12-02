@@ -47,4 +47,4 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/CompareRuns"
             tags:
-                -   "CompareRuns"
+                -   CompareRuns

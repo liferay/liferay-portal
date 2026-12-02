@@ -96,7 +96,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Room"
             tags:
-                -   "Room"
+                -   Room
     "/rooms/{roomId}/invited-members":
         get:
             operationId: getRoomInvitedMembersPage
@@ -121,7 +121,7 @@ paths:
                                     $ref: "#/components/schemas/InvitedMember"
                                     type: array
             tags:
-                -   "InvitedMember"
+                -   InvitedMember
     "/rooms/{roomId}/invited-members/{invitedMemberId}":
         delete:
             operationId: deleteRoomInvitedMember
@@ -144,7 +144,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "InvitedMember"
+                -   InvitedMember
         patch:
             operationId: patchRoomInvitedMember
             parameters:
@@ -178,7 +178,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/InvitedMember"
             tags:
-                -   "InvitedMember"
+                -   InvitedMember
     "/rooms/{roomId}/user-accounts":
         get:
             operationId: getRoomUserAccountsPage
@@ -211,7 +211,7 @@ paths:
                                     $ref: "#/components/schemas/UserAccount"
                                     type: array
             tags:
-                -   "UserAccount"
+                -   UserAccount
         post:
             operationId: postRoomUserAccount
             parameters:
@@ -239,7 +239,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/rooms/{roomId}/user-accounts/{userAccountId}":
         delete:
             operationId: deleteRoomUserAccount
@@ -262,7 +262,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserAccount"
+                -   UserAccount
         patch:
             operationId: patchRoomUserAccount
             parameters:
@@ -296,4 +296,4 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "UserAccount"
+                -   UserAccount

@@ -6,16 +6,16 @@ metadata:
     name: backup-cleanup-cluster-role
 rules:
     -   apiGroups:
-            -   "argoproj.io"
+            -   argoproj.io
         resources:
-            -   "workflowtaskresults"
+            -   workflowtaskresults
         verbs:
             -   create
             -   patch
     -   apiGroups:
-            -   "backup.liferay.cloud"
+            -   backup.liferay.cloud
         resources:
-            -   "liferaybackups"
+            -   liferaybackups
         verbs:
             -   delete
             -   get

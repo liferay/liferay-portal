@@ -444,7 +444,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/BulkActionTask"
             tags:
-                -   "BulkAction"
+                -   BulkAction
     "/bulk-action-item/preview":
         post:
             description:
@@ -499,7 +499,7 @@ paths:
                                     $ref: "#/components/schemas/BulkActionItem"
                                 type: array
             tags:
-                -   "BulkAction"
+                -   BulkAction
     "/bulk-selection":
         post:
             operationId: postBulkSelection
@@ -521,7 +521,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Selection"
             tags:
-                -   "Selection"
+                -   Selection
     "/keywords/batch":
         patch:
             requestBody:
@@ -538,7 +538,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Keyword"
+                -   Keyword
         put:
             requestBody:
                 content:
@@ -554,7 +554,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Keyword"
+                -   Keyword
     "/keywords/common":
         post:
             operationId: postKeywordsCommonPage
@@ -629,7 +629,7 @@ paths:
                                     $ref: "#/components/schemas/Keyword"
                                 type: array
             tags:
-                -   "Keyword"
+                -   Keyword
     "/sites/{siteId}/taxonomy-vocabularies/common":
         post:
             operationId: postSiteTaxonomyVocabulariesCommonPage
@@ -710,7 +710,7 @@ paths:
                                     $ref: "#/components/schemas/TaxonomyVocabulary"
                                 type: array
             tags:
-                -   "TaxonomyVocabulary"
+                -   TaxonomyVocabulary
     "/status":
         get:
             operationId: getStatus
@@ -724,7 +724,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Status"
             tags:
-                -   "Status"
+                -   Status
     "/taxonomy-categories/batch":
         patch:
             requestBody:
@@ -741,7 +741,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "TaxonomyCategory"
+                -   TaxonomyCategory
         put:
             requestBody:
                 content:
@@ -757,4 +757,4 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "TaxonomyCategory"
+                -   TaxonomyCategory

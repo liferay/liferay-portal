@@ -251,7 +251,7 @@ paths:
                                     $ref: "#/components/schemas/Channel"
                                 type: array
             tags:
-                -   "Channel"
+                -   Channel
     "/connection-info":
         get:
             operationId: getConnectionInfo
@@ -272,7 +272,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ConnectionInfo"
             tags:
-                -   "ConnectionInfo"
+                -   ConnectionInfo
     "/content-overview":
         get:
             operationId: getContentOverview
@@ -308,7 +308,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Overview"
             tags:
-                -   "Overview"
+                -   Overview
     "/expired-assets":
         get:
             operationId: getExpiredAssetsPage
@@ -344,7 +344,7 @@ paths:
                                     $ref: "#/components/schemas/ExpiredAsset"
                                 type: array
             tags:
-                -   "ExpiredAsset"
+                -   ExpiredAsset
     "/file-overview":
         get:
             operationId: getFileOverview
@@ -380,7 +380,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Overview"
             tags:
-                -   "Overview"
+                -   Overview
     "/inventory-analysis":
         get:
             operationId: getInventoryAnalysis
@@ -448,7 +448,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/InventoryAnalysis"
             tags:
-                -   "InventoryAnalysis"
+                -   InventoryAnalysis
     "/object-entry-acquisition-channels":
         get:
             operationId: getObjectEntryAcquisitionChannelsPage
@@ -482,7 +482,7 @@ paths:
                                     $ref: "#/components/schemas/ObjectEntryAcquisitionChannel"
                                 type: array
             tags:
-                -   "ObjectEntryAcquisitionChannel"
+                -   ObjectEntryAcquisitionChannel
     "/object-entry-histogram-metric":
         get:
             operationId: getObjectEntryHistogramMetric
@@ -518,7 +518,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntryHistogramMetric"
             tags:
-                -   "ObjectEntryHistogramMetric"
+                -   ObjectEntryHistogramMetric
     "/object-entry-metric":
         get:
             operationId: getObjectEntryMetric
@@ -554,7 +554,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntryMetric"
             tags:
-                -   "ObjectEntryMetric"
+                -   ObjectEntryMetric
     "/object-entry-top-pages":
         get:
             operationId: getObjectEntryTopPages
@@ -584,7 +584,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntryTopPages"
             tags:
-                -   "ObjectEntryTopPages"
+                -   ObjectEntryTopPages
     "/performance-asset-consumption":
         get:
             operationId: getPerformanceAssetConsumption
@@ -649,7 +649,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PerformanceAssetConsumption"
             tags:
-                -   "PerformanceAssetConsumption"
+                -   PerformanceAssetConsumption
     "/performance-histogram-metric":
         get:
             operationId: getPerformanceHistogramMetric
@@ -686,7 +686,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PerformanceHistogramMetric"
             tags:
-                -   "PerformanceHistogramMetric"
+                -   PerformanceHistogramMetric
     "/performance-metric":
         get:
             operationId: getPerformanceMetric
@@ -727,7 +727,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PerformanceMetric"
             tags:
-                -   "PerformanceMetric"
+                -   PerformanceMetric
     "/performance-metric/export":
         get:
             operationId: getPerformanceMetricExport
@@ -770,7 +770,7 @@ paths:
                             schema:
                                 type: string
             tags:
-                -   "PerformanceMetric"
+                -   PerformanceMetric
     "/performance-overview-metric":
         get:
             operationId: getPerformanceOverviewMetric
@@ -803,7 +803,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PerformanceOverviewMetric"
             tags:
-                -   "PerformanceOverviewMetric"
+                -   PerformanceOverviewMetric
     "/performance-top-asset":
         get:
             operationId: getPerformanceTopAssetPage
@@ -867,7 +867,7 @@ paths:
                                     $ref: "#/components/schemas/PerformanceTopAsset"
                                 type: array
             tags:
-                -   "PerformanceTopAsset"
+                -   PerformanceTopAsset
     "/performance-top-asset/export":
         get:
             operationId: getPerformanceTopAssetExport
@@ -914,4 +914,4 @@ paths:
                             schema:
                                 type: string
             tags:
-                -   "PerformanceTopAsset"
+                -   PerformanceTopAsset

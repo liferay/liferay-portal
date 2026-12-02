@@ -117,7 +117,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "OAuthClientASLocalMetadata"
+                -   OAuthClientASLocalMetadata
             x-feature-flag: LPD-49855
         get:
             operationId: getOAuthClientASLocalMetadataByExternalReferenceCode
@@ -137,7 +137,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientASLocalMetadata"
             tags:
-                -   "OAuthClientASLocalMetadata"
+                -   OAuthClientASLocalMetadata
             x-feature-flag: LPD-49855
         put:
             operationId: putOAuthClientASLocalMetadataByExternalReferenceCode
@@ -165,7 +165,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientASLocalMetadata"
             tags:
-                -   "OAuthClientASLocalMetadata"
+                -   OAuthClientASLocalMetadata
             x-feature-flag: LPD-49855
     "/oauth-client-as-local-metadatas":
         get:
@@ -184,7 +184,7 @@ paths:
                                     $ref: "#/components/schemas/OAuthClientASLocalMetadata"
                                 type: array
             tags:
-                -   "OAuthClientASLocalMetadata"
+                -   OAuthClientASLocalMetadata
             x-feature-flag: LPD-49855
         post:
             operationId: postOAuthClientASLocalMetadata
@@ -206,7 +206,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientASLocalMetadata"
             tags:
-                -   "OAuthClientASLocalMetadata"
+                -   OAuthClientASLocalMetadata
             x-feature-flag: LPD-49855
     "/oauth-client-entries":
         get:
@@ -225,7 +225,7 @@ paths:
                                     $ref: "#/components/schemas/OAuthClientEntry"
                                 type: array
             tags:
-                -   "OAuthClientEntry"
+                -   OAuthClientEntry
             x-feature-flag: LPD-49855
         post:
             operationId: postOAuthClientEntry
@@ -247,7 +247,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientEntry"
             tags:
-                -   "OAuthClientEntry"
+                -   OAuthClientEntry
             x-feature-flag: LPD-49855
     "/oauth-client-entries/by-external-reference-code/{externalReferenceCode}":
         delete:
@@ -264,7 +264,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "OAuthClientEntry"
+                -   OAuthClientEntry
             x-feature-flag: LPD-49855
         get:
             operationId: getOAuthClientEntryByExternalReferenceCode
@@ -284,7 +284,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientEntry"
             tags:
-                -   "OAuthClientEntry"
+                -   OAuthClientEntry
             x-feature-flag: LPD-49855
         put:
             operationId: putOAuthClientEntryByExternalReferenceCode
@@ -312,7 +312,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientEntry"
             tags:
-                -   "OAuthClientEntry"
+                -   OAuthClientEntry
             x-feature-flag: LPD-49855
     "/oauth-client-pr-local-metadata/by-external-reference-code/{externalReferenceCode}":
         delete:
@@ -329,7 +329,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "OAuthClientPRLocalMetadata"
+                -   OAuthClientPRLocalMetadata
             x-feature-flag: LPD-63415
         get:
             operationId: getOAuthClientPRLocalMetadataByExternalReferenceCode
@@ -349,7 +349,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientPRLocalMetadata"
             tags:
-                -   "OAuthClientPRLocalMetadata"
+                -   OAuthClientPRLocalMetadata
             x-feature-flag: LPD-63415
         put:
             operationId: putOAuthClientPRLocalMetadataByExternalReferenceCode
@@ -377,7 +377,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientPRLocalMetadata"
             tags:
-                -   "OAuthClientPRLocalMetadata"
+                -   OAuthClientPRLocalMetadata
             x-feature-flag: LPD-63415
     "/oauth-client-pr-local-metadatas":
         get:
@@ -396,7 +396,7 @@ paths:
                                     $ref: "#/components/schemas/OAuthClientPRLocalMetadata"
                                 type: array
             tags:
-                -   "OAuthClientPRLocalMetadata"
+                -   OAuthClientPRLocalMetadata
             x-feature-flag: LPD-63415
         post:
             operationId: postOAuthClientPRLocalMetadata
@@ -418,5 +418,5 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientPRLocalMetadata"
             tags:
-                -   "OAuthClientPRLocalMetadata"
+                -   OAuthClientPRLocalMetadata
             x-feature-flag: LPD-63415

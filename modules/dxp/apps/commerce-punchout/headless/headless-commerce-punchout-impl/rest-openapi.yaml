@@ -408,4 +408,4 @@ paths:
                     description:
                         Unexpected error
             tags:
-                -   "PunchOutSession"
+                -   PunchOutSession

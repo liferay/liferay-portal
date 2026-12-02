@@ -646,7 +646,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SearchResponse"
             tags:
-                -   "SearchResponse"
+                -   SearchResponse
     /field-mapping-infos:
         get:
             operationId: getFieldMappingInfosPage
@@ -677,7 +677,7 @@ paths:
                                     $ref: "#/components/schemas/FieldMappingInfo"
                                 type: array
             tags:
-                -   "FieldMappingInfo"
+                -   FieldMappingInfo
     /keyword-query-contributors:
         get:
             operationId: getKeywordQueryContributorsPage
@@ -695,7 +695,7 @@ paths:
                                     $ref: "#/components/schemas/KeywordQueryContributor"
                                 type: array
             tags:
-                -   "KeywordQueryContributor"
+                -   KeywordQueryContributor
     /model-prefilter-contributors:
         get:
             operationId: getModelPrefilterContributorsPage
@@ -713,7 +713,7 @@ paths:
                                     $ref: "#/components/schemas/ModelPrefilterContributor"
                                 type: array
             tags:
-                -   "ModelPrefilterContributor"
+                -   ModelPrefilterContributor
     /query-prefilter-contributors:
         get:
             operationId: getQueryPrefilterContributorsPage
@@ -731,7 +731,7 @@ paths:
                                     $ref: "#/components/schemas/QueryPrefilterContributor"
                                 type: array
             tags:
-                -   "QueryPrefilterContributor"
+                -   QueryPrefilterContributor
     /search-indexes:
         get:
             operationId: getSearchIndexesPage
@@ -749,7 +749,7 @@ paths:
                                     $ref: "#/components/schemas/SearchIndex"
                                 type: array
             tags:
-                -   "SearchIndex"
+                -   SearchIndex
     /searchable-asset-names:
         get:
             operationId: getSearchableAssetNamesPage
@@ -767,7 +767,7 @@ paths:
                                     $ref: "#/components/schemas/SearchableAssetName"
                                 type: array
             tags:
-                -   "SearchableAssetName"
+                -   SearchableAssetName
     /searchable-asset-names/{languageId}:
         get:
             operationId: getSearchableAssetNameLanguagePage
@@ -791,7 +791,7 @@ paths:
                                     $ref: "#/components/schemas/SearchableAssetNameDisplay"
                                 type: array
             tags:
-                -   "SearchableAssetNameDisplay"
+                -   SearchableAssetNameDisplay
     /sxp-blueprints:
         get:
             operationId: getSXPBlueprintsPage
@@ -830,7 +830,7 @@ paths:
                                     $ref: "#/components/schemas/SXPBlueprint"
                                 type: array
             tags:
-                -   "SXPBlueprint"
+                -   SXPBlueprint
         post:
             operationId: postSXPBlueprint
             requestBody:
@@ -851,7 +851,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPBlueprint"
             tags:
-                -   "SXPBlueprint"
+                -   SXPBlueprint
     /sxp-blueprints/by-external-reference-code/{externalReferenceCode}:
         get:
             operationId: getSXPBlueprintByExternalReferenceCode
@@ -871,7 +871,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPBlueprint"
             tags:
-                -   "SXPBlueprint"
+                -   SXPBlueprint
         put:
             operationId: putSXPBlueprintByExternalReferenceCode
             parameters:
@@ -898,7 +898,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPBlueprint"
             tags:
-                -   "SXPBlueprint"
+                -   SXPBlueprint
     /sxp-blueprints/validate:
         post:
             operationId: postSXPBlueprintValidate
@@ -920,7 +920,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPBlueprint"
             tags:
-                -   "SXPBlueprint"
+                -   SXPBlueprint
     /sxp-blueprints/{sxpBlueprintId}:
         delete:
             operationId: deleteSXPBlueprint
@@ -937,7 +937,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "SXPBlueprint"
+                -   SXPBlueprint
         get:
             operationId: getSXPBlueprint
             parameters:
@@ -957,7 +957,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPBlueprint"
             tags:
-                -   "SXPBlueprint"
+                -   SXPBlueprint
         patch:
             operationId: patchSXPBlueprint
             parameters:
@@ -985,7 +985,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPBlueprint"
             tags:
-                -   "SXPBlueprint"
+                -   SXPBlueprint
         put:
             operationId: putSXPBlueprint
             parameters:
@@ -1013,7 +1013,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPBlueprint"
             tags:
-                -   "SXPBlueprint"
+                -   SXPBlueprint
     /sxp-blueprints/{sxpBlueprintId}/copy:
         post:
             operationId: postSXPBlueprintCopy
@@ -1034,7 +1034,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPBlueprint"
             tags:
-                -   "SXPBlueprint"
+                -   SXPBlueprint
     /sxp-blueprints/{sxpBlueprintId}/export:
         get:
             operationId: getSXPBlueprintExport
@@ -1061,7 +1061,7 @@ paths:
                             schema:
                                 type: string
             tags:
-                -   "SXPBlueprint"
+                -   SXPBlueprint
     /sxp-elements:
         get:
             operationId: getSXPElementsPage
@@ -1100,7 +1100,7 @@ paths:
                                     $ref: "#/components/schemas/SXPElement"
                                 type: array
             tags:
-                -   "SXPElement"
+                -   SXPElement
         post:
             operationId: postSXPElement
             requestBody:
@@ -1121,7 +1121,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPElement"
             tags:
-                -   "SXPElement"
+                -   SXPElement
     /sxp-elements/by-external-reference-code/{externalReferenceCode}:
         get:
             operationId: getSXPElementByExternalReferenceCode
@@ -1141,7 +1141,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPElement"
             tags:
-                -   "SXPElement"
+                -   SXPElement
         put:
             operationId: putSXPElementByExternalReferenceCode
             parameters:
@@ -1168,7 +1168,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPElement"
             tags:
-                -   "SXPElement"
+                -   SXPElement
     /sxp-elements/preview:
         post:
             operationId: postSXPElementPreview
@@ -1190,7 +1190,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPElement"
             tags:
-                -   "SXPElement"
+                -   SXPElement
     /sxp-elements/validate:
         post:
             operationId: postSXPElementValidate
@@ -1212,7 +1212,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPElement"
             tags:
-                -   "SXPElement"
+                -   SXPElement
     /sxp-elements/{sxpElementId}:
         delete:
             operationId: deleteSXPElement
@@ -1229,7 +1229,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "SXPElement"
+                -   SXPElement
         get:
             operationId: getSXPElement
             parameters:
@@ -1249,7 +1249,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPElement"
             tags:
-                -   "SXPElement"
+                -   SXPElement
         patch:
             operationId: patchSXPElement
             parameters:
@@ -1277,7 +1277,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPElement"
             tags:
-                -   "SXPElement"
+                -   SXPElement
         put:
             operationId: putSXPElement
             parameters:
@@ -1305,7 +1305,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPElement"
             tags:
-                -   "SXPElement"
+                -   SXPElement
     /sxp-elements/{sxpElementId}/copy:
         post:
             operationId: postSXPElementCopy
@@ -1326,7 +1326,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/SXPElement"
             tags:
-                -   "SXPElement"
+                -   SXPElement
     /sxp-elements/{sxpElementId}/export:
         get:
             operationId: getSXPElementExport
@@ -1353,7 +1353,7 @@ paths:
                             schema:
                                 type: string
             tags:
-                -   "SXPElement"
+                -   SXPElement
     /sxp-parameter-contributor-definitions:
         get:
             operationId: getSXPParameterContributorDefinitionsPage
@@ -1371,4 +1371,4 @@ paths:
                                     $ref: "#/components/schemas/SXPParameterContributorDefinition"
                                 type: array
             tags:
-                -   "SXPParameterContributorDefinition"
+                -   SXPParameterContributorDefinition

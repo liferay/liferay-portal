@@ -11,11 +11,11 @@ components:
                     type: string
                 status:
                     enum:
-                        -   "ERROR"
-                        -   "INITIALIZING"
-                        -   "OPERATIONAL"
-                        -   "POWER_OFF"
-                        -   "SELF_TEST"
+                        -   ERROR
+                        -   INITIALIZING
+                        -   OPERATIONAL
+                        -   POWER_OFF
+                        -   SELF_TEST
                     readOnly: true
                     type: string
             type: object
@@ -42,4 +42,4 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/FIPSHealthVerification"
             tags:
-                -   "FIPSHealthVerification"
+                -   FIPSHealthVerification

@@ -28,7 +28,7 @@ paths:
                                     $ref: "#/components/schemas/Guest"
                                 type: array
             tags:
-                -   "Guest"
+                -   Guest
         post:
             description:
                 Adds a new guest
@@ -51,7 +51,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Guest"
             tags:
-                -   "Guest"
+                -   Guest
     /guests/{id}:
         get:
             description:
@@ -73,4 +73,4 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Guest"
             tags:
-                -   "Guest"
+                -   Guest

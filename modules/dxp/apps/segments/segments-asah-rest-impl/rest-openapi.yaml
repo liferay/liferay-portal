@@ -113,7 +113,7 @@ paths:
                     description:
                         "OK"
             tags:
-                -   "AsahSegmentsEntry"
+                -   AsahSegmentsEntry
     "/experiments/{experimentId}":
         delete:
             operationId: deleteExperiment
@@ -129,7 +129,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Experiment"
+                -   Experiment
         get:
             operationId: getExperiment
             parameters:
@@ -148,7 +148,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Experiment"
             tags:
-                -   "Experiment"
+                -   Experiment
     "/experiments/{experimentId}/run":
         post:
             operationId: postExperimentRun
@@ -177,7 +177,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ExperimentRun"
             tags:
-                -   "ExperimentRun"
+                -   ExperimentRun
     "/experiments/{experimentId}/status":
         post:
             operationId: postExperimentStatus
@@ -206,4 +206,4 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Experiment"
             tags:
-                -   "Status"
+                -   Status

@@ -1830,7 +1830,7 @@ paths:
                                     $ref: "#/components/schemas/AccountGroup"
                                 type: array
             tags:
-                -   "AccountGroup"
+                -   AccountGroup
         post:
             description:
                 Creates a new account group
@@ -1856,7 +1856,7 @@ paths:
                     description:
                         "AccountGroup successfully created"
             tags:
-                -   "AccountGroup"
+                -   AccountGroup
     "/account-groups/by-external-reference-code/{accountExternalReferenceCode}/accounts/by-external-reference-code/{externalReferenceCode}":
         delete:
             # @review
@@ -1880,7 +1880,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AccountGroup"
+                -   AccountGroup
         post:
             # @review
             description:
@@ -1903,7 +1903,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AccountGroup"
+                -   AccountGroup
     "/account-groups/by-external-reference-code/{accountGroupExternalReferenceCode}/accounts":
         get:
             description:
@@ -1949,7 +1949,7 @@ paths:
                                     $ref: "#/components/schemas/Account"
                                 type: array
             tags:
-                -   "Account"
+                -   Account
     "/account-groups/by-external-reference-code/{externalReferenceCode}":
         delete:
             # @review
@@ -1968,7 +1968,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AccountGroup"
+                -   AccountGroup
         get:
             operationId: getAccountGroupByExternalReferenceCode
             parameters:
@@ -1987,7 +1987,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/AccountGroup"
             tags:
-                -   "AccountGroup"
+                -   AccountGroup
         patch:
             # @review
             description:
@@ -2020,7 +2020,7 @@ paths:
                     description:
                         "AccountGroup successfully updated"
             tags:
-                -   "AccountGroup"
+                -   AccountGroup
         put:
             # @review
             description:
@@ -2053,7 +2053,7 @@ paths:
                     description:
                         "AccountGroup successfully replaced"
             tags:
-                -   "AccountGroup"
+                -   AccountGroup
     "/account-groups/{accountGroupId}":
         delete:
             # @review
@@ -2073,7 +2073,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AccountGroup"
+                -   AccountGroup
         get:
             operationId: getAccountGroup
             parameters:
@@ -2093,7 +2093,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/AccountGroup"
             tags:
-                -   "AccountGroup"
+                -   AccountGroup
         patch:
             # @review
             description:
@@ -2127,7 +2127,7 @@ paths:
                     description:
                         "AccountGroup successfully updated"
             tags:
-                -   "AccountGroup"
+                -   AccountGroup
         put:
             # @review
             description:
@@ -2161,7 +2161,7 @@ paths:
                     description:
                         "AccountGroup successfully replaced"
             tags:
-                -   "AccountGroup"
+                -   AccountGroup
     "/account-groups/{accountGroupId}/accounts":
         get:
             description:
@@ -2208,7 +2208,7 @@ paths:
                                     $ref: "#/components/schemas/Account"
                                 type: array
             tags:
-                -   "Account"
+                -   Account
     "/accounts":
         get:
             # @review
@@ -2250,7 +2250,7 @@ paths:
                                     $ref: "#/components/schemas/Account"
                                 type: array
             tags:
-                -   "Account"
+                -   Account
         post:
             description:
                 Creates a new account
@@ -2276,7 +2276,7 @@ paths:
                     description:
                         "Account successfully created"
             tags:
-                -   "Account"
+                -   Account
     "/accounts/by-external-reference-code/{accountExternalReferenceCode}/account-groups":
         get:
             parameters:
@@ -2309,7 +2309,7 @@ paths:
                                     $ref: "#/components/schemas/AccountGroup"
                                 type: array
             tags:
-                -   "AccountGroup"
+                -   AccountGroup
     "/accounts/by-external-reference-code/{accountExternalReferenceCode}/account-roles/by-external-reference-code/{accountRoleExternalReferenceCode}/user-accounts/by-external-reference-code/{externalReferenceCode}":
         delete:
             description:
@@ -2337,7 +2337,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AccountRole"
+                -   AccountRole
         post:
             description:
                 Assigns account users by external reference code to the account role
@@ -2364,7 +2364,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AccountRole"
+                -   AccountRole
     "/accounts/by-external-reference-code/{accountExternalReferenceCode}/account-roles/{accountRoleId}/user-accounts/by-external-reference-code/{externalReferenceCode}":
         delete:
             # @review
@@ -2394,7 +2394,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AccountRole"
+                -   AccountRole
         post:
             # @review
             description:
@@ -2423,7 +2423,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AccountRole"
+                -   AccountRole
     "/accounts/by-external-reference-code/{accountExternalReferenceCode}/user-accounts/by-external-reference-code/{externalReferenceCode}":
         delete:
             # @review
@@ -2447,7 +2447,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserAccount"
+                -   UserAccount
         get:
             # @review
             description:
@@ -2474,7 +2474,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "UserAccount"
+                -   UserAccount
         post:
             # @review
             description:
@@ -2497,7 +2497,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/accounts/by-external-reference-code/{accountExternalReferenceCode}/user-accounts/by-external-reference-code/{externalReferenceCode}/account-roles":
         get:
             # @review
@@ -2529,7 +2529,7 @@ paths:
                                     $ref: "#/components/schemas/AccountRole"
                                 type: array
             tags:
-                -   "AccountRole"
+                -   AccountRole
     "/accounts/by-external-reference-code/{externalReferenceCode}":
         delete:
             # @review
@@ -2548,7 +2548,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Account"
+                -   Account
         get:
             operationId: getAccountByExternalReferenceCode
             parameters:
@@ -2567,7 +2567,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Account"
             tags:
-                -   "Account"
+                -   Account
         patch:
             # @review
             description:
@@ -2600,7 +2600,7 @@ paths:
                     description:
                         "Account successfully updated"
             tags:
-                -   "Account"
+                -   Account
         put:
             # @review
             description:
@@ -2633,7 +2633,7 @@ paths:
                     description:
                         "Account successfully replaced"
             tags:
-                -   "Account"
+                -   Account
     "/accounts/by-external-reference-code/{externalReferenceCode}/account-roles":
         get:
             # @review
@@ -2681,7 +2681,7 @@ paths:
                                 type: array
             # @review
             tags:
-                -   "AccountRole"
+                -   AccountRole
         post:
             # @review
             description:
@@ -2712,7 +2712,7 @@ paths:
                                 $ref: "#/components/schemas/AccountRole"
             # @review
             tags:
-                -   "AccountRole"
+                -   AccountRole
     "/accounts/by-external-reference-code/{externalReferenceCode}/account-roles/by-external-reference-code/{accountRoleExternalReferenceCode}/user-accounts/by-email-address/{emailAddress}":
         delete:
             description:
@@ -2740,7 +2740,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AccountRole"
+                -   AccountRole
         post:
             description:
                 Assigns account users by email address to the account role
@@ -2767,7 +2767,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AccountRole"
+                -   AccountRole
     "/accounts/by-external-reference-code/{externalReferenceCode}/account-roles/{accountRoleId}/user-accounts/by-email-address/{emailAddress}":
         delete:
             # @review
@@ -2797,7 +2797,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AccountRole"
+                -   AccountRole
         post:
             # @review
             description:
@@ -2826,7 +2826,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AccountRole"
+                -   AccountRole
     "/accounts/by-external-reference-code/{externalReferenceCode}/email-addresses" :
         get:
             description:
@@ -2852,7 +2852,7 @@ paths:
                                     $ref: "#/components/schemas/EmailAddress"
                                 type: array
             tags:
-                -   "EmailAddress"
+                -   EmailAddress
     "/accounts/by-external-reference-code/{externalReferenceCode}/organizations":
         get:
             description:
@@ -2897,7 +2897,7 @@ paths:
                                     $ref: "#/components/schemas/Organization"
                                 type: array
             tags:
-                -   "Organization"
+                -   Organization
     "/accounts/by-external-reference-code/{externalReferenceCode}/organizations/{organizationId}":
         delete:
             parameters:
@@ -2917,7 +2917,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Organization"
+                -   Organization
         get:
             parameters:
                 -   in: path
@@ -2940,7 +2940,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Organization"
             tags:
-                -   "Organization"
+                -   Organization
         post:
             parameters:
                 -   in: path
@@ -2959,7 +2959,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Organization"
+                -   Organization
     "/accounts/by-external-reference-code/{externalReferenceCode}/phones":
         get:
             description:
@@ -2986,7 +2986,7 @@ paths:
                                 type: array
             # @review
             tags:
-                -   "Phone"
+                -   Phone
     "/accounts/by-external-reference-code/{externalReferenceCode}/postal-addresses":
         get:
             description:
@@ -3012,7 +3012,7 @@ paths:
                                     $ref: "#/components/schemas/PostalAddress"
                                 type: array
             tags:
-                -   "PostalAddress"
+                -   PostalAddress
     "/accounts/by-external-reference-code/{externalReferenceCode}/user-accounts":
         get:
             # @review
@@ -3059,7 +3059,7 @@ paths:
                                     $ref: "#/components/schemas/UserAccount"
                                 type: array
             tags:
-                -   "UserAccount"
+                -   UserAccount
         post:
             # @review
             description:
@@ -3089,7 +3089,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/accounts/by-external-reference-code/{externalReferenceCode}/user-accounts/by-email-address":
         delete:
             # @review
@@ -3126,7 +3126,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserAccount"
+                -   UserAccount
         post:
             # @review
             description:
@@ -3175,7 +3175,7 @@ paths:
                                     $ref: "#/components/schemas/UserAccount"
                                 type: array
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/accounts/by-external-reference-code/{externalReferenceCode}/user-accounts/by-email-address/{emailAddress}":
         delete:
             # @review
@@ -3199,7 +3199,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserAccount"
+                -   UserAccount
         post:
             # @review
             description:
@@ -3226,7 +3226,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/accounts/by-external-reference-code/{externalReferenceCode}/user-accounts/by-email-address/{emailAddress}/account-roles":
         get:
             # @review
@@ -3258,7 +3258,7 @@ paths:
                                     $ref: "#/components/schemas/AccountRole"
                                 type: array
             tags:
-                -   "AccountRole"
+                -   AccountRole
     "/accounts/by-external-reference-code/{externalReferenceCode}/web-urls":
         get:
             description:
@@ -3284,7 +3284,7 @@ paths:
                                     $ref: "#/components/schemas/WebUrl"
                                 type: array
             tags:
-                -   "WebUrl"
+                -   WebUrl
     "/accounts/{accountId}":
         delete:
             # @review
@@ -3304,7 +3304,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Account"
+                -   Account
         get:
             operationId: getAccount
             parameters:
@@ -3324,7 +3324,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Account"
             tags:
-                -   "Account"
+                -   Account
         patch:
             # @review
             description:
@@ -3358,7 +3358,7 @@ paths:
                     description:
                         "Account successfully updated"
             tags:
-                -   "Account"
+                -   Account
         put:
             # @review
             description:
@@ -3392,7 +3392,7 @@ paths:
                     description:
                         "Account successfully replaced"
             tags:
-                -   "Account"
+                -   Account
     "/accounts/{accountId}/account-groups":
         get:
             parameters:
@@ -3426,7 +3426,7 @@ paths:
                                     $ref: "#/components/schemas/AccountGroup"
                                 type: array
             tags:
-                -   "AccountGroup"
+                -   AccountGroup
     "/accounts/{accountId}/account-roles":
         get:
             # @review
@@ -3475,7 +3475,7 @@ paths:
                                 type: array
             # @review
             tags:
-                -   "AccountRole"
+                -   AccountRole
         post:
             # @review
             description:
@@ -3507,7 +3507,7 @@ paths:
                                 $ref: "#/components/schemas/AccountRole"
             # @review
             tags:
-                -   "AccountRole"
+                -   AccountRole
     "/accounts/{accountId}/account-roles/{accountRoleId}/user-accounts/{userAccountId}":
         delete:
             # @review
@@ -3539,7 +3539,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AccountRole"
+                -   AccountRole
         post:
             # @review
             description:
@@ -3570,7 +3570,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "AccountRole"
+                -   AccountRole
     "/accounts/{accountId}/email-addresses":
         get:
             description:
@@ -3597,7 +3597,7 @@ paths:
                                     $ref: "#/components/schemas/EmailAddress"
                                 type: array
             tags:
-                -   "EmailAddress"
+                -   EmailAddress
     "/accounts/{accountId}/organizations":
         get:
             description:
@@ -3643,7 +3643,7 @@ paths:
                                     $ref: "#/components/schemas/Organization"
                                 type: array
             tags:
-                -   "Organization"
+                -   Organization
     "/accounts/{accountId}/organizations/{organizationId}":
         delete:
             parameters:
@@ -3664,7 +3664,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Organization"
+                -   Organization
         get:
             parameters:
                 -   in: path
@@ -3688,7 +3688,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Organization"
             tags:
-                -   "Organization"
+                -   Organization
         post:
             parameters:
                 -   in: path
@@ -3708,7 +3708,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Organization"
+                -   Organization
     "/accounts/{accountId}/phones":
         get:
             description:
@@ -3735,7 +3735,7 @@ paths:
                                     $ref: "#/components/schemas/Phone"
                                 type: array
             tags:
-                -   "Phone"
+                -   Phone
     "/accounts/{accountId}/postal-addresses":
         get:
             description:
@@ -3762,7 +3762,7 @@ paths:
                                     $ref: "#/components/schemas/PostalAddress"
                                 type: array
             tags:
-                -   "PostalAddress"
+                -   PostalAddress
         post:
             operationId: postAccountPostalAddress
             parameters:
@@ -3790,7 +3790,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PostalAddress"
             tags:
-                -   "PostalAddress"
+                -   PostalAddress
     "/accounts/{accountId}/user-accounts":
         get:
             # @review
@@ -3838,7 +3838,7 @@ paths:
                                     $ref: "#/components/schemas/UserAccount"
                                 type: array
             tags:
-                -   "UserAccount"
+                -   UserAccount
         post:
             # @review
             description:
@@ -3869,7 +3869,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/accounts/{accountId}/user-accounts/by-email-address":
         delete:
             # @review
@@ -3907,7 +3907,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserAccount"
+                -   UserAccount
         post:
             # @review
             description:
@@ -3957,7 +3957,7 @@ paths:
                                     $ref: "#/components/schemas/UserAccount"
                                 type: array
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/accounts/{accountId}/user-accounts/by-email-address/{emailAddress}":
         delete:
             # @review
@@ -3982,7 +3982,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserAccount"
+                -   UserAccount
         post:
             # @review
             description:
@@ -4010,7 +4010,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/accounts/{accountId}/user-accounts/{userAccountId}":
         delete:
             # @review
@@ -4036,7 +4036,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserAccount"
+                -   UserAccount
         get:
             # @review
             description:
@@ -4065,7 +4065,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/accounts/{accountId}/web-urls":
         get:
             description:
@@ -4092,7 +4092,7 @@ paths:
                                     $ref: "#/components/schemas/WebUrl"
                                 type: array
             tags:
-                -   "WebUrl"
+                -   WebUrl
     "/email-addresses/by-external-reference-code/{externalReferenceCode}":
         delete:
             description:
@@ -4110,7 +4110,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "EmailAddress"
+                -   EmailAddress
         get:
             description:
                 Retrieves the email address.
@@ -4131,7 +4131,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/EmailAddress"
             tags:
-                -   "EmailAddress"
+                -   EmailAddress
         patch:
             description:
                 Updates the email address with the information sent in the request body. Fields not present in the request body are left unchanged.
@@ -4162,7 +4162,7 @@ paths:
                     description:
                         "Email Address successfully updated"
             tags:
-                -   "EmailAddress"
+                -   EmailAddress
     "/email-addresses/{emailAddressId}":
         delete:
             description:
@@ -4181,7 +4181,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "EmailAddress"
+                -   EmailAddress
         get:
             description:
                 Retrieves the email address.
@@ -4203,7 +4203,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/EmailAddress"
             tags:
-                -   "EmailAddress"
+                -   EmailAddress
         patch:
             description:
                 Updates the email address with the information sent in the request body. Fields not present in the request body are left unchanged.
@@ -4235,7 +4235,7 @@ paths:
                     description:
                         "Email Address successfully updated"
             tags:
-                -   "EmailAddress"
+                -   EmailAddress
     "/my-user-account":
         get:
             description:
@@ -4251,7 +4251,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/my-user-account/shared-assets/shared-by-me":
         get:
             operationId: getMyUserAccountSharedAssetsSharedByMePage
@@ -4300,7 +4300,7 @@ paths:
                                     $ref: "#/components/schemas/SharedAsset"
                                 type: array
             tags:
-                -   "SharedAsset"
+                -   SharedAsset
     "/my-user-account/shared-assets/shared-with-me":
         get:
             operationId: getMyUserAccountSharedAssetsSharedWithMePage
@@ -4349,7 +4349,7 @@ paths:
                                     $ref: "#/components/schemas/SharedAsset"
                                 type: array
             tags:
-                -   "SharedAsset"
+                -   SharedAsset
     "/my-user-account/sites":
         get:
             operationId: getMyUserAccountSitesPage
@@ -4376,7 +4376,7 @@ paths:
                                     $ref: "#/components/schemas/Site"
                                 type: array
             tags:
-                -   "Site"
+                -   Site
     "/my-user-account/subscriptions":
         get:
             operationId: getMyUserAccountSubscriptionsPage
@@ -4407,7 +4407,7 @@ paths:
                                     $ref: "#/components/schemas/Subscription"
                                 type: array
             tags:
-                -   "Subscription"
+                -   Subscription
     "/my-user-account/subscriptions/{subscriptionId}":
         delete:
             operationId: deleteMyUserAccountSubscription
@@ -4424,7 +4424,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Subscription"
+                -   Subscription
         get:
             operationId: getMyUserAccountSubscription
             parameters:
@@ -4444,7 +4444,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Subscription"
             tags:
-                -   "Subscription"
+                -   Subscription
     "/organizations":
         get:
             description:
@@ -4489,7 +4489,7 @@ paths:
                                     $ref: "#/components/schemas/Organization"
                                 type: array
             tags:
-                -   "Organization"
+                -   Organization
         post:
             description:
                 Creates a new organization
@@ -4514,7 +4514,7 @@ paths:
                     description:
                         "Organizations successfully created"
             tags:
-                -   "Organization"
+                -   Organization
     "/organizations/by-external-reference-code/{externalReferenceCode}":
         delete:
             # @review
@@ -4532,7 +4532,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Organization"
+                -   Organization
         get:
             parameters:
                 -   in: path
@@ -4550,7 +4550,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Organization"
             tags:
-                -   "Organization"
+                -   Organization
         patch:
             # @review
             description:
@@ -4582,7 +4582,7 @@ paths:
                     description:
                         "Organization successfully updated"
             tags:
-                -   "Organization"
+                -   Organization
         put:
             # @review
             description:
@@ -4614,7 +4614,7 @@ paths:
                     description:
                         "Organization successfully replaced"
             tags:
-                -   "Organization"
+                -   Organization
     "/organizations/by-external-reference-code/{externalReferenceCode}/accounts":
         delete:
             operationId: deleteOrganizationByExternalReferenceCodeAccounts
@@ -4646,7 +4646,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Account"
+                -   Account
         get:
             description:
                 Retrieves the organization's members (accounts). Results can be paginated, filtered, searched, and sorted.
@@ -4691,7 +4691,7 @@ paths:
                                     $ref: "#/components/schemas/Account"
                                 type: array
             tags:
-                -   "Account"
+                -   Account
         post:
             operationId: postOrganizationByExternalReferenceCodeAccounts
             parameters:
@@ -4722,7 +4722,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Account"
+                -   Account
     "/organizations/by-external-reference-code/{externalReferenceCode}/child-organizations":
         get:
             description:
@@ -4772,7 +4772,7 @@ paths:
                                     $ref: "#/components/schemas/Organization"
                                 type: array
             tags:
-                -   "Organization"
+                -   Organization
     "/organizations/by-external-reference-code/{externalReferenceCode}/email-addresses":
         get:
             description:
@@ -4798,7 +4798,7 @@ paths:
                                     $ref: "#/components/schemas/EmailAddress"
                                 type: array
             tags:
-                -   "EmailAddress"
+                -   EmailAddress
     "/organizations/by-external-reference-code/{externalReferenceCode}/phones":
         get:
             description:
@@ -4824,7 +4824,7 @@ paths:
                                     $ref: "#/components/schemas/Phone"
                                 type: array
             tags:
-                -   "Phone"
+                -   Phone
     "/organizations/by-external-reference-code/{externalReferenceCode}/postal-addresses":
         get:
             description:
@@ -4850,7 +4850,7 @@ paths:
                                     $ref: "#/components/schemas/PostalAddress"
                                 type: array
             tags:
-                -   "PostalAddress"
+                -   PostalAddress
     "/organizations/by-external-reference-code/{externalReferenceCode}/user-accounts":
         get:
             description:
@@ -4896,7 +4896,7 @@ paths:
                                     $ref: "#/components/schemas/UserAccount"
                                 type: array
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/organizations/by-external-reference-code/{externalReferenceCode}/user-accounts/by-email-address":
         delete:
             description:
@@ -4931,7 +4931,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Organization"
+                -   Organization
         post:
             description:
                 Assigns users to an organization by their email addresses
@@ -4978,7 +4978,7 @@ paths:
                                     $ref: "#/components/schemas/UserAccount"
                                 type: array
             tags:
-                -   "Organization"
+                -   Organization
     "/organizations/by-external-reference-code/{externalReferenceCode}/user-accounts/by-email-address/{emailAddress}":
         delete:
             description:
@@ -5001,7 +5001,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Organization"
+                -   Organization
         post:
             description:
                 Assigns a user to an organization by their email address
@@ -5027,7 +5027,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "Organization"
+                -   Organization
     "/organizations/by-external-reference-code/{externalReferenceCode}/web-urls":
         get:
             description:
@@ -5053,7 +5053,7 @@ paths:
                                     $ref: "#/components/schemas/WebUrl"
                                 type: array
             tags:
-                -   "WebUrl"
+                -   WebUrl
     "/organizations/by-external-reference-code/{organizationExternalReferenceCode}/accounts/by-external-reference-code":
         delete:
             parameters:
@@ -5082,7 +5082,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Account"
+                -   Account
         get:
             description:
                 Retrieves the organization's members (accounts) by external reference code. Results can be paginated, filtered, searched, and sorted.
@@ -5126,7 +5126,7 @@ paths:
                                     $ref: "#/components/schemas/Account"
                                 type: array
             tags:
-                -   "Account"
+                -   Account
         post:
             parameters:
                 -   in: path
@@ -5154,7 +5154,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Account"
+                -   Account
     "/organizations/move-accounts/{sourceOrganizationId}/{targetOrganizationId}":
         patch:
             operationId: patchOrganizationMoveAccounts
@@ -5194,7 +5194,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Account"
+                -   Account
     "/organizations/move-accounts/{sourceOrganizationId}/{targetOrganizationId}/by-external-reference-code":
         patch:
             operationId: patchOrganizationMoveAccountsByExternalReferenceCode
@@ -5232,7 +5232,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Account"
+                -   Account
     "/organizations/{organizationId}":
         delete:
             # @review
@@ -5251,7 +5251,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Organization"
+                -   Organization
         get:
             description:
                 Retrieves the organization.
@@ -5272,7 +5272,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Organization"
             tags:
-                -   "Organization"
+                -   Organization
         patch:
             # @review
             description:
@@ -5305,7 +5305,7 @@ paths:
                     description:
                         "Organization successfully updated"
             tags:
-                -   "Organization"
+                -   Organization
         put:
             # @review
             description:
@@ -5337,7 +5337,7 @@ paths:
                     description:
                         "Organization successfully replaced"
             tags:
-                -   "Organization"
+                -   Organization
     "/organizations/{organizationId}/accounts":
         delete:
             operationId: deleteOrganizationAccounts
@@ -5371,7 +5371,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Account"
+                -   Account
         get:
             description:
                 Retrieves the organization's members (accounts). Results can be paginated, filtered, searched, and sorted.
@@ -5416,7 +5416,7 @@ paths:
                                     $ref: "#/components/schemas/Account"
                                 type: array
             tags:
-                -   "Account"
+                -   Account
         post:
             operationId: postOrganizationAccounts
             parameters:
@@ -5449,7 +5449,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Account"
+                -   Account
     "/organizations/{organizationId}/accounts/by-external-reference-code":
         delete:
             operationId: deleteOrganizationAccountsByExternalReferenceCode
@@ -5481,7 +5481,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Account"
+                -   Account
         post:
             operationId: postOrganizationAccountsByExternalReferenceCode
             parameters:
@@ -5512,7 +5512,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Account"
+                -   Account
     "/organizations/{organizationId}/child-organizations":
         get:
             description:
@@ -5562,7 +5562,7 @@ paths:
                                     $ref: "#/components/schemas/Organization"
                                 type: array
             tags:
-                -   "Organization"
+                -   Organization
     "/organizations/{organizationId}/email-addresses":
         get:
             description:
@@ -5588,7 +5588,7 @@ paths:
                                     $ref: "#/components/schemas/EmailAddress"
                                 type: array
             tags:
-                -   "EmailAddress"
+                -   EmailAddress
     "/organizations/{organizationId}/phones":
         get:
             description:
@@ -5614,7 +5614,7 @@ paths:
                                     $ref: "#/components/schemas/Phone"
                                 type: array
             tags:
-                -   "Phone"
+                -   Phone
     "/organizations/{organizationId}/postal-addresses":
         get:
             description:
@@ -5640,7 +5640,7 @@ paths:
                                     $ref: "#/components/schemas/PostalAddress"
                                 type: array
             tags:
-                -   "PostalAddress"
+                -   PostalAddress
     "/organizations/{organizationId}/user-accounts":
         get:
             description:
@@ -5686,7 +5686,7 @@ paths:
                                     $ref: "#/components/schemas/UserAccount"
                                 type: array
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/organizations/{organizationId}/user-accounts/by-email-address":
         delete:
             # @review
@@ -5723,7 +5723,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Organization"
+                -   Organization
         post:
             # @review
             description:
@@ -5772,7 +5772,7 @@ paths:
                                     $ref: "#/components/schemas/UserAccount"
                                 type: array
             tags:
-                -   "Organization"
+                -   Organization
     "/organizations/{organizationId}/user-accounts/by-email-address/{emailAddress}":
         delete:
             # @review
@@ -5796,7 +5796,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Organization"
+                -   Organization
         post:
             # @review
             description:
@@ -5823,7 +5823,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "Organization"
+                -   Organization
     "/organizations/{organizationId}/web-urls":
         get:
             description:
@@ -5849,7 +5849,7 @@ paths:
                                     $ref: "#/components/schemas/WebUrl"
                                 type: array
             tags:
-                -   "WebUrl"
+                -   WebUrl
     "/organizations/{parentOrganizationId}/organizations":
         get:
             description:
@@ -5899,7 +5899,7 @@ paths:
                                     $ref: "#/components/schemas/Organization"
                                 type: array
             tags:
-                -   "Organization"
+                -   Organization
     "/phones/by-external-reference-code/{externalReferenceCode}":
         delete:
             description:
@@ -5917,7 +5917,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Phone"
+                -   Phone
         get:
             description:
                 Retrieves the phone number by external reference code.
@@ -5938,7 +5938,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Phone"
             tags:
-                -   "Phone"
+                -   Phone
         patch:
             description:
                 Updates the phone number by external reference code.
@@ -5967,7 +5967,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Phone"
             tags:
-                -   "Phone"
+                -   Phone
     "/phones/{phoneId}":
         delete:
             description:
@@ -5986,7 +5986,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Phone"
+                -   Phone
         get:
             description:
                 Retrieves the phone number.
@@ -6008,7 +6008,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Phone"
             tags:
-                -   "Phone"
+                -   Phone
         patch:
             description:
                 Updates the phone number.
@@ -6038,7 +6038,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Phone"
             tags:
-                -   "Phone"
+                -   Phone
     "/postal-addresses/by-external-reference-code/{externalReferenceCode}":
         delete:
             description:
@@ -6056,7 +6056,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "PostalAddress"
+                -   PostalAddress
         get:
             description:
                 Retrieves the postal address using external reference code.
@@ -6077,7 +6077,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PostalAddress"
             tags:
-                -   "PostalAddress"
+                -   PostalAddress
         patch:
             description:
                 Updates the postal address using external reference code.
@@ -6106,7 +6106,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PostalAddress"
             tags:
-                -   "PostalAddress"
+                -   PostalAddress
         put:
             description:
                 Updates the postal address using external reference code.
@@ -6135,7 +6135,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PostalAddress"
             tags:
-                -   "PostalAddress"
+                -   PostalAddress
     "/postal-addresses/{postalAddressId}":
         delete:
             description:
@@ -6154,7 +6154,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "PostalAddress"
+                -   PostalAddress
         get:
             description:
                 Retrieves the postal address.
@@ -6176,7 +6176,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PostalAddress"
             tags:
-                -   "PostalAddress"
+                -   PostalAddress
         patch:
             operationId: patchPostalAddress
             parameters:
@@ -6204,7 +6204,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PostalAddress"
             tags:
-                -   "PostalAddress"
+                -   PostalAddress
         put:
             operationId: putPostalAddress
             parameters:
@@ -6232,7 +6232,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PostalAddress"
             tags:
-                -   "PostalAddress"
+                -   PostalAddress
     "/roles":
         get:
             description:
@@ -6283,7 +6283,7 @@ paths:
                                     $ref: "#/components/schemas/Role"
                                 type: array
             tags:
-                -   "Role"
+                -   Role
         post:
             description:
                 Creates a new role
@@ -6308,7 +6308,7 @@ paths:
                     description:
                         "Roles successfully created"
             tags:
-                -   "Role"
+                -   Role
     "/roles/by-external-reference-code/{externalReferenceCode}":
         delete:
             description:
@@ -6326,7 +6326,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Role"
+                -   Role
         get:
             description:
                 Retrieves the role by its external reference code.
@@ -6347,7 +6347,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Role"
             tags:
-                -   "Role"
+                -   Role
         patch:
             description:
                 Updates the role by its external reference code.
@@ -6376,7 +6376,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Role"
             tags:
-                -   "Role"
+                -   Role
         put:
             description:
                 Updates the role by its external reference code.
@@ -6405,7 +6405,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Role"
             tags:
-                -   "Role"
+                -   Role
     "/roles/by-external-reference-code/{externalReferenceCode}/association/user-account/{userAccountId}":
         delete:
             description:
@@ -6429,7 +6429,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Role"
+                -   Role
         post:
             description:
                 Associates a role by external reference code with a user account
@@ -6452,7 +6452,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Role"
+                -   Role
     "/roles/by-external-reference-code/{externalReferenceCode}/association/user-account/{userAccountId}/organization/{organizationId}":
         delete:
             # @review
@@ -6483,7 +6483,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Role"
+                -   Role
         post:
             # @review
             description:
@@ -6513,7 +6513,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Role"
+                -   Role
     "/roles/by-external-reference-code/{externalReferenceCode}/association/user-account/{userAccountId}/site/{siteId}":
         delete:
             # @review
@@ -6544,7 +6544,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Role"
+                -   Role
         post:
             # @review
             description:
@@ -6574,7 +6574,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Role"
+                -   Role
     "/roles/{roleId}":
         delete:
             description:
@@ -6593,7 +6593,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Role"
+                -   Role
         get:
             description:
                 Retrieves the role.
@@ -6615,7 +6615,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Role"
             tags:
-                -   "Role"
+                -   Role
         patch:
             description:
                 Updates the role.
@@ -6645,7 +6645,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Role"
             tags:
-                -   "Role"
+                -   Role
         put:
             description:
                 Updates the role.
@@ -6675,7 +6675,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Role"
             tags:
-                -   "Role"
+                -   Role
     "/roles/{roleId}/association/user-account/{userAccountId}":
         delete:
             # @review
@@ -6701,7 +6701,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Role"
+                -   Role
         post:
             # @review
             description:
@@ -6726,7 +6726,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Role"
+                -   Role
     "/roles/{roleId}/association/user-account/{userAccountId}/organization/{organizationId}":
         delete:
             # @review
@@ -6758,7 +6758,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Role"
+                -   Role
         post:
             # @review
             description:
@@ -6789,7 +6789,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Role"
+                -   Role
     "/roles/{roleId}/association/user-account/{userAccountId}/site/{siteId}":
         delete:
             # @review
@@ -6821,7 +6821,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Role"
+                -   Role
         post:
             # @review
             description:
@@ -6852,7 +6852,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "Role"
+                -   Role
     "/segments/{segmentId}/user-accounts":
         get:
             description:
@@ -6887,7 +6887,7 @@ paths:
                                     $ref: "#/components/schemas/SegmentUser"
                                 type: array
             tags:
-                -   "SegmentUser"
+                -   SegmentUser
     "/sites/by-friendly-url-path/{friendlyUrlPath}":
         get:
             operationId: getSiteByFriendlyUrlPath
@@ -6907,7 +6907,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Site"
             tags:
-                -   "Site"
+                -   Site
     "/sites/by-friendly-url-path/{friendlyUrlPath}/accounts/by-external-reference-code/{accountExternalReferenceCode}/user-accounts/by-external-reference-code/{userAccountExternalReferenceCode}/selected":
         get:
             description:
@@ -6938,7 +6938,7 @@ paths:
                             schema:
                                 type: boolean
             tags:
-                -   "UserAccount"
+                -   UserAccount
         patch:
             description:
                 Updates the selected property of a user assigned to an account for a specific site
@@ -6964,7 +6964,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/sites/{siteId}":
         get:
             operationId: getSite
@@ -6985,7 +6985,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Site"
             tags:
-                -   "Site"
+                -   Site
     "/sites/{siteId}/accounts/{accountId}/user-accounts/{userAccountId}/selected":
         get:
             description:
@@ -7019,7 +7019,7 @@ paths:
                             schema:
                                 type: boolean
             tags:
-                -   "UserAccount"
+                -   UserAccount
         patch:
             description:
                 Updates the selected property of a user assigned to an account for a specific site
@@ -7048,7 +7048,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/sites/{siteId}/segments":
         get:
             description:
@@ -7083,7 +7083,7 @@ paths:
                                     $ref: "#/components/schemas/Segment"
                                 type: array
             tags:
-                -   "Segment"
+                -   Segment
     "/sites/{siteId}/user-accounts":
         get:
             description:
@@ -7130,7 +7130,7 @@ paths:
                                     $ref: "#/components/schemas/UserAccount"
                                 type: array
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/sites/{siteId}/user-accounts/{userAccountId}/segments":
         get:
             # @review
@@ -7164,7 +7164,7 @@ paths:
                                     $ref: "#/components/schemas/Segment"
                                 type: array
             tags:
-                -   "Segment"
+                -   Segment
     "/user-account-full-name-definition":
         get:
             description:
@@ -7185,7 +7185,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccountFullNameDefinition"
             tags:
-                -   "UserAccountFullNameDefinition"
+                -   UserAccountFullNameDefinition
     "/user-accounts":
         get:
             description:
@@ -7226,7 +7226,7 @@ paths:
                                     $ref: "#/components/schemas/UserAccount"
                                 type: array
             tags:
-                -   "UserAccount"
+                -   UserAccount
         post:
             description:
                 Creates a new user account
@@ -7260,7 +7260,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/user-accounts/by-email-address/{emailAddress}":
         get:
             operationId: getUserAccountByEmailAddress
@@ -7280,7 +7280,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/user-accounts/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteUserAccountByExternalReferenceCode
@@ -7296,7 +7296,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserAccount"
+                -   UserAccount
         get:
             operationId: getUserAccountByExternalReferenceCode
             parameters:
@@ -7315,7 +7315,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "UserAccount"
+                -   UserAccount
         patch:
             description:
                 Updates the user account with information sent in the request body. Only the provided fields are updated.
@@ -7346,7 +7346,7 @@ paths:
                     description:
                         "UserAccount successfully updated"
             tags:
-                -   "UserAccount"
+                -   UserAccount
         put:
             operationId: putUserAccountByExternalReferenceCode
             parameters:
@@ -7373,7 +7373,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/user-accounts/by-external-reference-code/{externalReferenceCode}/email-addresses":
         get:
             description:
@@ -7399,7 +7399,7 @@ paths:
                                     $ref: "#/components/schemas/EmailAddress"
                                 type: array
             tags:
-                -   "EmailAddress"
+                -   EmailAddress
     "/user-accounts/by-external-reference-code/{externalReferenceCode}/phones":
         get:
             description:
@@ -7425,7 +7425,7 @@ paths:
                                     $ref: "#/components/schemas/Phone"
                                 type: array
             tags:
-                -   "Phone"
+                -   Phone
     "/user-accounts/by-external-reference-code/{externalReferenceCode}/postal-addresses":
         get:
             description:
@@ -7451,7 +7451,7 @@ paths:
                                     $ref: "#/components/schemas/PostalAddress"
                                 type: array
             tags:
-                -   "PostalAddress"
+                -   PostalAddress
     "/user-accounts/by-external-reference-code/{externalReferenceCode}/web-urls":
         get:
             description:
@@ -7477,7 +7477,7 @@ paths:
                                     $ref: "#/components/schemas/WebUrl"
                                 type: array
             tags:
-                -   "WebUrl"
+                -   WebUrl
     "/user-accounts/by-status/{status}":
         get:
             operationId: getUserAccountsByStatusPage
@@ -7524,7 +7524,7 @@ paths:
                                     $ref: "#/components/schemas/UserAccount"
                                 type: array
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/user-accounts/{userAccountId}":
         delete:
             # @review
@@ -7544,7 +7544,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserAccount"
+                -   UserAccount
         get:
             description:
                 Retrieves the user account.
@@ -7566,7 +7566,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
             tags:
-                -   "UserAccount"
+                -   UserAccount
         patch:
             # @review
             description:
@@ -7599,7 +7599,7 @@ paths:
                     description:
                         "UserAccount successfully updated"
             tags:
-                -   "UserAccount"
+                -   UserAccount
         put:
             # @review
             description:
@@ -7632,7 +7632,7 @@ paths:
                     description:
                         "UserAccount successfully updated"
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/user-accounts/{userAccountId}/email-addresses":
         get:
             description:
@@ -7659,7 +7659,7 @@ paths:
                                     $ref: "#/components/schemas/EmailAddress"
                                 type: array
             tags:
-                -   "EmailAddress"
+                -   EmailAddress
     "/user-accounts/{userAccountId}/email-verification-ticket":
         get:
             description:
@@ -7682,7 +7682,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Ticket"
             tags:
-                -   "Ticket"
+                -   Ticket
     "/user-accounts/{userAccountId}/image":
         post:
             parameters:
@@ -7709,7 +7709,7 @@ paths:
                     description:
                         Invalid input
             tags:
-                -   "UserAccount"
+                -   UserAccount
     "/user-accounts/{userAccountId}/password-reset-ticket":
         get:
             description:
@@ -7732,7 +7732,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Ticket"
             tags:
-                -   "Ticket"
+                -   Ticket
     "/user-accounts/{userAccountId}/phones":
         get:
             description:
@@ -7759,7 +7759,7 @@ paths:
                                     $ref: "#/components/schemas/Phone"
                                 type: array
             tags:
-                -   "Phone"
+                -   Phone
     "/user-accounts/{userAccountId}/postal-addresses":
         get:
             description:
@@ -7786,7 +7786,7 @@ paths:
                                     $ref: "#/components/schemas/PostalAddress"
                                 type: array
             tags:
-                -   "PostalAddress"
+                -   PostalAddress
     "/user-accounts/{userAccountId}/user-groups":
         get:
             description:
@@ -7813,7 +7813,7 @@ paths:
                                     $ref: "#/components/schemas/UserGroup"
                                 type: array
             tags:
-                -   "UserGroup"
+                -   UserGroup
     "/user-accounts/{userAccountId}/web-urls":
         get:
             description:
@@ -7840,7 +7840,7 @@ paths:
                                     $ref: "#/components/schemas/WebUrl"
                                 type: array
             tags:
-                -   "WebUrl"
+                -   WebUrl
     "/user-groups":
         get:
             operationId: getUserGroupsPage
@@ -7879,7 +7879,7 @@ paths:
                                     $ref: "#/components/schemas/UserGroup"
                                 type: array
             tags:
-                -   "UserGroup"
+                -   UserGroup
         post:
             operationId: postUserGroup
             requestBody:
@@ -7900,7 +7900,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserGroup"
             tags:
-                -   "UserGroup"
+                -   UserGroup
     "/user-groups/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteUserGroupByExternalReferenceCode
@@ -7916,7 +7916,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserGroup"
+                -   UserGroup
         get:
             operationId: getUserGroupByExternalReferenceCode
             parameters:
@@ -7935,7 +7935,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserGroup"
             tags:
-                -   "UserGroup"
+                -   UserGroup
         patch:
             operationId: patchUserGroupByExternalReferenceCode
             parameters:
@@ -7962,7 +7962,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserGroup"
             tags:
-                -   "UserGroup"
+                -   UserGroup
         put:
             operationId: putUserGroupByExternalReferenceCode
             parameters:
@@ -7989,7 +7989,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserGroup"
             tags:
-                -   "UserGroup"
+                -   UserGroup
     "/user-groups/by-external-reference-code/{externalReferenceCode}/user-group-users":
         delete:
             operationId: deleteUserGroupByExternalReferenceCodeUsers
@@ -8019,7 +8019,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserGroup"
+                -   UserGroup
         get:
             description:
                 Retrieves the list of users in a user group.
@@ -8064,7 +8064,7 @@ paths:
                                     $ref: "#/components/schemas/UserAccount"
                                 type: array
             tags:
-                -   "UserAccount"
+                -   UserAccount
         post:
             operationId: postUserGroupByExternalReferenceCodeUsers
             parameters:
@@ -8093,7 +8093,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserGroup"
+                -   UserGroup
     "/user-groups/{userGroupId}":
         delete:
             operationId: deleteUserGroup
@@ -8110,7 +8110,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserGroup"
+                -   UserGroup
         get:
             operationId: getUserGroup
             parameters:
@@ -8130,7 +8130,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserGroup"
             tags:
-                -   "UserGroup"
+                -   UserGroup
         patch:
             operationId: patchUserGroup
             parameters:
@@ -8158,7 +8158,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserGroup"
             tags:
-                -   "UserGroup"
+                -   UserGroup
         put:
             operationId: putUserGroup
             parameters:
@@ -8186,7 +8186,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/UserGroup"
             tags:
-                -   "UserGroup"
+                -   UserGroup
     "/user-groups/{userGroupId}/user-group-users":
         delete:
             operationId: deleteUserGroupUsers
@@ -8217,7 +8217,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserGroup"
+                -   UserGroup
         get:
             description:
                 Retrieves the list of users in a user group.
@@ -8263,7 +8263,7 @@ paths:
                                     $ref: "#/components/schemas/UserAccount"
                                 type: array
             tags:
-                -   "UserAccount"
+                -   UserAccount
         post:
             operationId: postUserGroupUsers
             parameters:
@@ -8293,7 +8293,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "UserGroup"
+                -   UserGroup
     "/web-urls/by-external-reference-code/{externalReferenceCode}":
         delete:
             description:
@@ -8311,7 +8311,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "WebUrl"
+                -   WebUrl
         get:
             description:
                 Retrieves the web URL by external reference code.
@@ -8332,7 +8332,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/WebUrl"
             tags:
-                -   "WebUrl"
+                -   WebUrl
         patch:
             description:
                 Updates the web URL by external reference code.
@@ -8361,7 +8361,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/WebUrl"
             tags:
-                -   "WebUrl"
+                -   WebUrl
     "/web-urls/{webUrlId}":
         delete:
             description:
@@ -8380,7 +8380,7 @@ paths:
                         application/json: {}
                         application/xml: {}
             tags:
-                -   "WebUrl"
+                -   WebUrl
         get:
             description:
                 Retrieves the web URL.
@@ -8402,7 +8402,7 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/WebUrl"
             tags:
-                -   "WebUrl"
+                -   WebUrl
         patch:
             description:
                 Updates the web URL.
@@ -8432,4 +8432,4 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/WebUrl"
             tags:
-                -   "WebUrl"
+                -   WebUrl

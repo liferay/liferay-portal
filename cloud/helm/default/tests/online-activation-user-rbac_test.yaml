@@ -11,13 +11,13 @@ tests:
                         apiGroups:
                             -   ""
                         resources:
-                            -   "events"
-                            -   "pods"
-                            -   "pods/log"
+                            -   events
+                            -   pods
+                            -   pods/log
                         verbs:
-                            -   "get"
-                            -   "list"
-                            -   "watch"
+                            -   get
+                            -   list
+                            -   watch
                     path: rules
         documentSelector:
             path: kind
@@ -30,17 +30,17 @@ tests:
             -   contains:
                     content:
                         apiGroups:
-                            -   "argoproj.io"
+                            -   argoproj.io
                         resources:
-                            -   "workflows"
+                            -   workflows
                         verbs:
-                            -   "create"
-                            -   "delete"
-                            -   "get"
-                            -   "list"
-                            -   "patch"
-                            -   "update"
-                            -   "watch"
+                            -   create
+                            -   delete
+                            -   get
+                            -   list
+                            -   patch
+                            -   update
+                            -   watch
                     path: rules
         documentSelector:
             path: kind
