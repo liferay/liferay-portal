@@ -109,11 +109,11 @@ public class SLAKaleoTaskInstanceTokenReindexerTest
 			_addWorkflowMetricsSLADefinition(Time.DAY);
 
 			KaleoTaskInstanceToken kaleoTaskInstanceToken1 =
-				_getKaleoTaskInstanceToken();
+				_addKaleoTaskInstanceToken();
 			KaleoTaskInstanceToken kaleoTaskInstanceToken2 =
-				_getKaleoTaskInstanceToken();
+				_addKaleoTaskInstanceToken();
 
-			_testReindex(
+			_assertBreachedSLADefinitionIds(
 				Collections.emptyList(), kaleoTaskInstanceToken1,
 				kaleoTaskInstanceToken2);
 
@@ -122,7 +122,7 @@ public class SLAKaleoTaskInstanceTokenReindexerTest
 
 			jobExecutorUnsafeRunnable.run();
 
-			_testReindex(
+			_assertBreachedSLADefinitionIds(
 				Collections.emptyList(), kaleoTaskInstanceToken1,
 				kaleoTaskInstanceToken2);
 
@@ -130,7 +130,7 @@ public class SLAKaleoTaskInstanceTokenReindexerTest
 
 			jobExecutorUnsafeRunnable.run();
 
-			_testReindex(
+			_assertBreachedSLADefinitionIds(
 				Arrays.asList(
 					workflowMetricsSLADefinition1.
 						getWorkflowMetricsSLADefinitionId(),
@@ -151,7 +151,7 @@ public class SLAKaleoTaskInstanceTokenReindexerTest
 
 			Assert.assertTrue(kaleoTaskInstanceToken2.isCompleted());
 
-			_testReindex(
+			_assertBreachedSLADefinitionIds(
 				Arrays.asList(
 					workflowMetricsSLADefinition1.
 						getWorkflowMetricsSLADefinitionId(),
@@ -165,7 +165,7 @@ public class SLAKaleoTaskInstanceTokenReindexerTest
 						getWorkflowMetricsSLADefinitionId(),
 					ServiceContextTestUtil.getServiceContext());
 
-			_testReindex(
+			_assertBreachedSLADefinitionIds(
 				Arrays.asList(
 					workflowMetricsSLADefinition2.
 						getWorkflowMetricsSLADefinitionId()),
@@ -182,7 +182,7 @@ public class SLAKaleoTaskInstanceTokenReindexerTest
 					WorkflowConstants.STATUS_APPROVED,
 					ServiceContextTestUtil.getServiceContext());
 
-			_testReindex(
+			_assertBreachedSLADefinitionIds(
 				Collections.emptyList(), kaleoTaskInstanceToken1,
 				kaleoTaskInstanceToken2);
 		}
@@ -226,7 +226,7 @@ public class SLAKaleoTaskInstanceTokenReindexerTest
 				_addWorkflowMetricsSLADefinition(Time.SECOND * 3);
 
 			KaleoTaskInstanceToken kaleoTaskInstanceToken =
-				_getKaleoTaskInstanceToken();
+				_addKaleoTaskInstanceToken();
 
 			Thread.sleep(Time.SECOND * 4);
 
@@ -235,7 +235,7 @@ public class SLAKaleoTaskInstanceTokenReindexerTest
 
 			jobExecutorUnsafeRunnable.run();
 
-			_testReindex(
+			_assertBreachedSLADefinitionIds(
 				Arrays.asList(
 					workflowMetricsSLADefinition.
 						getWorkflowMetricsSLADefinitionId()),
@@ -276,34 +276,7 @@ public class SLAKaleoTaskInstanceTokenReindexerTest
 		}
 	}
 
-	private WorkflowMetricsSLADefinition _addWorkflowMetricsSLADefinition(
-			long duration)
-		throws Exception {
-
-		return _workflowMetricsSLADefinitionLocalService.
-			addWorkflowMetricsSLADefinition(
-				StringPool.BLANK, StringPool.BLANK, duration,
-				RandomTestUtil.randomString(), new String[0],
-				workflowDefinition.getWorkflowDefinitionId(),
-				new String[] {getInitialNodeKey(workflowDefinition)},
-				new String[] {getTerminalNodeKey(workflowDefinition)},
-				ServiceContextTestUtil.getServiceContext());
-	}
-
-	private long[] _getBreachedSLADefinitionIds(long taskId) {
-		return TransformUtil.transformToLongArray(
-			_workflowMetricsSLATaskResultProvider.
-				getWorkflowMetricsSLATaskResults(taskId),
-			workflowMetricsSLATaskResult -> {
-				if (!workflowMetricsSLATaskResult.isBreached()) {
-					return null;
-				}
-
-				return workflowMetricsSLATaskResult.getSLADefinitionId();
-			});
-	}
-
-	private KaleoTaskInstanceToken _getKaleoTaskInstanceToken()
+	private KaleoTaskInstanceToken _addKaleoTaskInstanceToken()
 		throws Exception {
 
 		KaleoInstance kaleoInstance = getKaleoInstance(addBlogsEntry());
@@ -321,7 +294,21 @@ public class SLAKaleoTaskInstanceTokenReindexerTest
 		return kaleoTaskInstanceTokens.get(0);
 	}
 
-	private void _testReindex(
+	private WorkflowMetricsSLADefinition _addWorkflowMetricsSLADefinition(
+			long duration)
+		throws Exception {
+
+		return _workflowMetricsSLADefinitionLocalService.
+			addWorkflowMetricsSLADefinition(
+				StringPool.BLANK, StringPool.BLANK, duration,
+				RandomTestUtil.randomString(), new String[0],
+				workflowDefinition.getWorkflowDefinitionId(),
+				new String[] {getInitialNodeKey(workflowDefinition)},
+				new String[] {getTerminalNodeKey(workflowDefinition)},
+				ServiceContextTestUtil.getServiceContext());
+	}
+
+	private void _assertBreachedSLADefinitionIds(
 			List<Long> expectedBreachedSLADefinitionIds,
 			KaleoTaskInstanceToken kaleoTaskInstanceToken)
 		throws Exception {
@@ -370,7 +357,7 @@ public class SLAKaleoTaskInstanceTokenReindexerTest
 			});
 	}
 
-	private void _testReindex(
+	private void _assertBreachedSLADefinitionIds(
 			List<Long> expectedBreachedSLADefinitionIds,
 			KaleoTaskInstanceToken... kaleoTaskInstanceTokens)
 		throws Exception {
@@ -378,9 +365,22 @@ public class SLAKaleoTaskInstanceTokenReindexerTest
 		for (KaleoTaskInstanceToken kaleoTaskInstanceToken :
 				kaleoTaskInstanceTokens) {
 
-			_testReindex(
+			_assertBreachedSLADefinitionIds(
 				expectedBreachedSLADefinitionIds, kaleoTaskInstanceToken);
 		}
+	}
+
+	private long[] _getBreachedSLADefinitionIds(long taskId) {
+		return TransformUtil.transformToLongArray(
+			_workflowMetricsSLATaskResultProvider.
+				getWorkflowMetricsSLATaskResults(taskId),
+			workflowMetricsSLATaskResult -> {
+				if (!workflowMetricsSLATaskResult.isBreached()) {
+					return null;
+				}
+
+				return workflowMetricsSLATaskResult.getSLADefinitionId();
+			});
 	}
 
 	private final DateTimeFormatter _dateTimeFormatter =

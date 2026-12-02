@@ -113,7 +113,7 @@ public class WorkflowMetricsSLATaskResultProviderImplTest
 	}
 
 	@Test
-	public void testGetWorkflowMetricsSLATaskResultsWhenSLADefinitionIsDeactivated()
+	public void testGetWorkflowMetricsSLATaskResultsWhenWorkflowMetricsSLADefinitionIsInactive()
 		throws Exception {
 
 		WorkflowMetricsSLADefinition workflowMetricsSLADefinition1 =
