@@ -145,10 +145,9 @@ public class GetAvailableTemplatesMVCResourceCommand
 	}
 
 	private Object _getInfoItemObject(
-			String className, long classPK, String externalReferenceCode,
-			PermissionChecker permissionChecker,
-			String scopeExternalReferenceCode)
-		throws Exception {
+		String className, long classPK, String externalReferenceCode,
+		PermissionChecker permissionChecker,
+		String scopeExternalReferenceCode) {
 
 		InfoItemIdentifier infoItemIdentifier = null;
 

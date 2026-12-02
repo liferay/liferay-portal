@@ -5,9 +5,12 @@
 
 package com.liferay.layout.content.page.editor.web.internal.util;
 
+import com.liferay.info.exception.InfoItemPermissionException;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemPermissionProvider;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 
@@ -17,10 +20,9 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 public class InfoItemPermissionUtil {
 
 	public static boolean hasViewPermission(
-			InfoItemReference infoItemReference,
-			InfoItemServiceRegistry infoItemServiceRegistry,
-			PermissionChecker permissionChecker)
-		throws Exception {
+		InfoItemReference infoItemReference,
+		InfoItemServiceRegistry infoItemServiceRegistry,
+		PermissionChecker permissionChecker) {
 
 		InfoItemPermissionProvider<?> infoItemPermissionProvider =
 			infoItemServiceRegistry.getFirstInfoItemService(
@@ -31,8 +33,18 @@ public class InfoItemPermissionUtil {
 			return true;
 		}
 
-		return infoItemPermissionProvider.hasPermission(
-			permissionChecker, infoItemReference, ActionKeys.VIEW);
+		try {
+			return infoItemPermissionProvider.hasPermission(
+				permissionChecker, infoItemReference, ActionKeys.VIEW);
+		}
+		catch (InfoItemPermissionException infoItemPermissionException) {
+			_log.error(infoItemPermissionException);
+
+			return false;
+		}
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		InfoItemPermissionUtil.class);
 
 }
