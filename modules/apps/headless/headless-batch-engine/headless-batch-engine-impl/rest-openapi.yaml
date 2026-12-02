@@ -27,7 +27,11 @@ components:
                 executeStatus:
                     description:
                         The status of export task's execution.
-                    enum: [COMPLETED, FAILED, INITIAL, STARTED]
+                    enum:
+                        -   COMPLETED
+                        -   FAILED
+                        -   INITIAL
+                        -   STARTED
                     example: INITIALIZED
                     type: string
                 externalReferenceCode:
@@ -102,7 +106,11 @@ components:
                 executeStatus:
                     description:
                         The status of import task's execution.
-                    enum: [COMPLETED, FAILED, INITIAL, STARTED]
+                    enum:
+                        -   COMPLETED
+                        -   FAILED
+                        -   INITIAL
+                        -   STARTED
                     example: INITIALIZED
                     type: string
                 externalReferenceCode:
@@ -124,12 +132,17 @@ components:
                 importStrategy:
                     description:
                         Defines if import task will fail when error occurs or continue importing rest of the items.
-                    enum: [ON_ERROR_CONTINUE, ON_ERROR_FAIL]
+                    enum:
+                        -   ON_ERROR_CONTINUE
+                        -   ON_ERROR_FAIL
                     type: string
                 operation:
                     description:
                         The operation of import task.
-                    enum: [CREATE, DELETE, UPDATE]
+                    enum:
+                        -   CREATE
+                        -   DELETE
+                        -   UPDATE
                     example: CREATE
                     type: string
                 processedItemsCount:
@@ -181,7 +194,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ExportTask"
-            tags: ["ExportTask"]
+            tags:
+                -   "ExportTask"
     /export-task/by-external-reference-code/{externalReferenceCode}/content:
         # @review
         get:
@@ -201,7 +215,8 @@ paths:
                             schema:
                                 format: binary
                                 type: string
-            tags: ["ExportTask"]
+            tags:
+                -   "ExportTask"
     /export-task/{className}/{contentType}:
         # @review
         post:
@@ -250,7 +265,8 @@ paths:
                                 $ref: "#/components/schemas/ExportTask"
                     description:
                         Async
-            tags: ["ExportTask"]
+            tags:
+                -   "ExportTask"
     /export-task/{exportTaskId}:
         # @review
         get:
@@ -273,7 +289,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ExportTask"
-            tags: ["ExportTask"]
+            tags:
+                -   "ExportTask"
     /export-task/{exportTaskId}/content:
         # @review
         get:
@@ -294,7 +311,8 @@ paths:
                             schema:
                                 format: binary
                                 type: string
-            tags: ["ExportTask"]
+            tags:
+                -   "ExportTask"
     /import-task/by-external-reference-code/{externalReferenceCode}:
         # @review
         get:
@@ -316,7 +334,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ImportTask"
-            tags: ["ImportTask"]
+            tags:
+                -   "ImportTask"
     /import-task/by-external-reference-code/{externalReferenceCode}/content:
         get:
             description:
@@ -335,7 +354,8 @@ paths:
                             schema:
                                 format: binary
                                 type: string
-            tags: ["ImportTask"]
+            tags:
+                -   "ImportTask"
     /import-task/by-external-reference-code/{externalReferenceCode}/failed-items/report:
         get:
             operationId: getImportTaskByExternalReferenceCodeFailedItemReport
@@ -352,7 +372,8 @@ paths:
                             schema:
                                 format: binary
                                 type: string
-            tags: ["ImportTask"]
+            tags:
+                -   "ImportTask"
     /import-task/{className}:
         # @review
         delete:
@@ -372,7 +393,9 @@ paths:
                 -   in: query
                     name: deleteStrategy
                     schema:
-                        enum: [DELETE, DELETE_IF_EXISTS]
+                        enum:
+                            -   DELETE
+                            -   DELETE_IF_EXISTS
                         type: string
                 -   in: query
                     name: externalReferenceCode
@@ -381,7 +404,9 @@ paths:
                 -   in: query
                     name: importStrategy
                     schema:
-                        enum: [ON_ERROR_CONTINUE, ON_ERROR_FAIL]
+                        enum:
+                            -   ON_ERROR_CONTINUE
+                            -   ON_ERROR_FAIL
                         type: string
                 -   in: query
                     name: taskItemDelegateName
@@ -419,7 +444,8 @@ paths:
                                 $ref: "#/components/schemas/ImportTask"
                     description:
                         Async
-            tags: ["ImportTask"]
+            tags:
+                -   "ImportTask"
         post:
             description:
                 Uploads a new file for creating new items in batch.
@@ -445,7 +471,9 @@ paths:
                 -   in: query
                     name: createStrategy
                     schema:
-                        enum: [INSERT, UPSERT]
+                        enum:
+                            -   INSERT
+                            -   UPSERT
                         type: string
                 -   in: query
                     name: externalReferenceCode
@@ -458,7 +486,9 @@ paths:
                 -   in: query
                     name: importStrategy
                     schema:
-                        enum: [ON_ERROR_CONTINUE, ON_ERROR_FAIL]
+                        enum:
+                            -   ON_ERROR_CONTINUE
+                            -   ON_ERROR_FAIL
                         type: string
                 -   in: query
                     name: taskItemDelegateName
@@ -496,7 +526,8 @@ paths:
                                 $ref: "#/components/schemas/ImportTask"
                     description:
                         Async
-            tags: ["ImportTask"]
+            tags:
+                -   "ImportTask"
         put:
             description:
                 Uploads a new file for updating items in batch.
@@ -518,7 +549,9 @@ paths:
                 -   in: query
                     name: importStrategy
                     schema:
-                        enum: [ON_ERROR_CONTINUE, ON_ERROR_FAIL]
+                        enum:
+                            -   ON_ERROR_CONTINUE
+                            -   ON_ERROR_FAIL
                         type: string
                 -   in: query
                     name: taskItemDelegateName
@@ -527,7 +560,9 @@ paths:
                 -   in: query
                     name: updateStrategy
                     schema:
-                        enum: [PARTIAL_UPDATE, UPDATE]
+                        enum:
+                            -   PARTIAL_UPDATE
+                            -   UPDATE
                         type: string
             requestBody:
                 content:
@@ -561,7 +596,8 @@ paths:
                                 $ref: "#/components/schemas/ImportTask"
                     description:
                         Async
-            tags: ["ImportTask"]
+            tags:
+                -   "ImportTask"
     /import-task/{importTaskId}:
         # @review
         get:
@@ -584,7 +620,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ImportTask"
-            tags: ["ImportTask"]
+            tags:
+                -   "ImportTask"
     /import-task/{importTaskId}/content:
         get:
             description:
@@ -604,7 +641,8 @@ paths:
                             schema:
                                 format: binary
                                 type: string
-            tags: ["ImportTask"]
+            tags:
+                -   "ImportTask"
     /import-task/{importTaskId}/failed-items/report:
         get:
             operationId: getImportTaskFailedItemReport
@@ -622,4 +660,5 @@ paths:
                             schema:
                                 format: binary
                                 type: string
-            tags: ["ImportTask"]
+            tags:
+                -   "ImportTask"

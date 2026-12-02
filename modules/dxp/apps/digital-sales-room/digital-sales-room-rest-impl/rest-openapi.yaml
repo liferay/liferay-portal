@@ -95,7 +95,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Room"
-            tags: ["Room"]
+            tags:
+                -   "Room"
     "/rooms/{roomId}/invited-members":
         get:
             operationId: getRoomInvitedMembersPage
@@ -119,7 +120,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/InvitedMember"
                                     type: array
-            tags: ["InvitedMember"]
+            tags:
+                -   "InvitedMember"
     "/rooms/{roomId}/invited-members/{invitedMemberId}":
         delete:
             operationId: deleteRoomInvitedMember
@@ -141,7 +143,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["InvitedMember"]
+            tags:
+                -   "InvitedMember"
         patch:
             operationId: patchRoomInvitedMember
             parameters:
@@ -174,7 +177,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/InvitedMember"
-            tags: ["InvitedMember"]
+            tags:
+                -   "InvitedMember"
     "/rooms/{roomId}/user-accounts":
         get:
             operationId: getRoomUserAccountsPage
@@ -206,7 +210,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/UserAccount"
                                     type: array
-            tags: ["UserAccount"]
+            tags:
+                -   "UserAccount"
         post:
             operationId: postRoomUserAccount
             parameters:
@@ -233,7 +238,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
-            tags: ["UserAccount"]
+            tags:
+                -   "UserAccount"
     "/rooms/{roomId}/user-accounts/{userAccountId}":
         delete:
             operationId: deleteRoomUserAccount
@@ -255,7 +261,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["UserAccount"]
+            tags:
+                -   "UserAccount"
         patch:
             operationId: patchRoomUserAccount
             parameters:
@@ -288,4 +295,5 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/UserAccount"
-            tags: ["UserAccount"]
+            tags:
+                -   "UserAccount"

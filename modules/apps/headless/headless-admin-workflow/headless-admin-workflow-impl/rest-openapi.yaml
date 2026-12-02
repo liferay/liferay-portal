@@ -92,7 +92,21 @@ components:
                     # @review
                     description:
                         The workflow's node types.
-                    enum: [AI_DECISION, AI_HUB_AGENT, ASK_A_HUMAN, CONDITION, FORK, HTTP_REQUEST, INITIAL_STATE, JOIN, JOIN_XOR, LLM, SERVICE, STATE, TASK, TERMINAL_STATE]
+                    enum:
+                        -   AI_DECISION
+                        -   AI_HUB_AGENT
+                        -   ASK_A_HUMAN
+                        -   CONDITION
+                        -   FORK
+                        -   HTTP_REQUEST
+                        -   INITIAL_STATE
+                        -   JOIN
+                        -   JOIN_XOR
+                        -   LLM
+                        -   SERVICE
+                        -   STATE
+                        -   TASK
+                        -   TERMINAL_STATE
                     readOnly: true
                     type: string
             type: object
@@ -457,7 +471,14 @@ components:
                 type:
                     description:
                         The workflow log's type.
-                    enum: [InstanceFail, NodeEntry, NodeUsageMetadata, TaskAssign, TaskCompletion, TaskUpdate, Transition]
+                    enum:
+                        -   InstanceFail
+                        -   NodeEntry
+                        -   NodeUsageMetadata
+                        -   TaskAssign
+                        -   TaskCompletion
+                        -   TaskUpdate
+                        -   Transition
                     readOnly: true
                     type: string
                 workflowTaskId:
@@ -763,7 +784,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowDefinitionLink"
-            tags: ["WorkflowDefinitionLink"]
+            tags:
+                -   "WorkflowDefinitionLink"
     "/workflow-definitions":
         get:
             operationId: getWorkflowDefinitionsPage
@@ -802,7 +824,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowDefinition"
                                 type: array
-            tags: ["WorkflowDefinition"]
+            tags:
+                -   "WorkflowDefinition"
         post:
             operationId: postWorkflowDefinition
             requestBody:
@@ -822,7 +845,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowDefinition"
-            tags: ["WorkflowDefinition"]
+            tags:
+                -   "WorkflowDefinition"
     "/workflow-definitions/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteWorkflowDefinitionByExternalReferenceCode
@@ -837,7 +861,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["WorkflowDefinition"]
+            tags:
+                -   "WorkflowDefinition"
         get:
             operationId: getWorkflowDefinitionByExternalReferenceCode
             parameters:
@@ -855,7 +880,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowDefinition"
-            tags: ["WorkflowDefinition"]
+            tags:
+                -   "WorkflowDefinition"
         put:
             operationId: putWorkflowDefinitionByExternalReferenceCode
             parameters:
@@ -881,7 +907,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowDefinition"
-            tags: ["WorkflowDefinition"]
+            tags:
+                -   "WorkflowDefinition"
     "/workflow-definitions/by-external-reference-code/{externalReferenceCode}/workflow-definition-links":
         get:
             operationId: getWorkflowDefinitionByExternalReferenceCodeWorkflowDefinitionLinksPage
@@ -912,7 +939,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowDefinitionLink"
                                 type: array
-            tags: ["WorkflowDefinitionLink"]
+            tags:
+                -   "WorkflowDefinitionLink"
         post:
             operationId: postWorkflowDefinitionByExternalReferenceCodeWorkflowDefinitionLink
             parameters:
@@ -938,7 +966,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowDefinitionLink"
-            tags: ["WorkflowDefinitionLink"]
+            tags:
+                -   "WorkflowDefinitionLink"
     "/workflow-definitions/by-name/{name}":
         get:
             operationId: getWorkflowDefinitionByName
@@ -951,7 +980,9 @@ paths:
                 -   in: query
                     name: contentFormat
                     schema:
-                        enum: [JSON, XML]
+                        enum:
+                            -   JSON
+                            -   XML
                         type: string
                 -   in: query
                     name: version
@@ -966,7 +997,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowDefinition"
-            tags: ["WorkflowDefinition"]
+            tags:
+                -   "WorkflowDefinition"
     "/workflow-definitions/deploy":
         post:
             operationId: postWorkflowDefinitionDeploy
@@ -987,7 +1019,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowDefinition"
-            tags: ["WorkflowDefinition"]
+            tags:
+                -   "WorkflowDefinition"
     "/workflow-definitions/save":
         post:
             operationId: postWorkflowDefinitionSave
@@ -1008,7 +1041,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowDefinition"
-            tags: ["WorkflowDefinition"]
+            tags:
+                -   "WorkflowDefinition"
     "/workflow-definitions/undeploy":
         delete:
             operationId: deleteWorkflowDefinitionUndeploy
@@ -1028,7 +1062,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["WorkflowDefinition"]
+            tags:
+                -   "WorkflowDefinition"
     "/workflow-definitions/update-active":
         post:
             operationId: postWorkflowDefinitionUpdateActive
@@ -1057,7 +1092,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowDefinition"
-            tags: ["WorkflowDefinition"]
+            tags:
+                -   "WorkflowDefinition"
     "/workflow-definitions/{workflowDefinitionId}":
         delete:
             operationId: deleteWorkflowDefinition
@@ -1073,7 +1109,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["WorkflowDefinition"]
+            tags:
+                -   "WorkflowDefinition"
         get:
             operationId: getWorkflowDefinition
             parameters:
@@ -1092,7 +1129,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowDefinition"
-            tags: ["WorkflowDefinition"]
+            tags:
+                -   "WorkflowDefinition"
         put:
             operationId: putWorkflowDefinition
             parameters:
@@ -1119,7 +1157,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowDefinition"
-            tags: ["WorkflowDefinition"]
+            tags:
+                -   "WorkflowDefinition"
     "/workflow-definitions/{workflowDefinitionId}/workflow-definition-links":
         get:
             operationId: getWorkflowDefinitionWorkflowDefinitionLinksPage
@@ -1151,7 +1190,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowDefinitionLink"
                                 type: array
-            tags: ["WorkflowDefinitionLink"]
+            tags:
+                -   "WorkflowDefinitionLink"
         post:
             operationId: postWorkflowDefinitionWorkflowDefinitionLink
             parameters:
@@ -1178,7 +1218,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowDefinitionLink"
-            tags: ["WorkflowDefinitionLink"]
+            tags:
+                -   "WorkflowDefinitionLink"
     "/workflow-instances":
         get:
             operationId: getWorkflowInstancesPage
@@ -1217,7 +1258,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowInstance"
                                 type: array
-            tags: ["WorkflowInstance"]
+            tags:
+                -   "WorkflowInstance"
     "/workflow-instances/submit":
         post:
             operationId: postWorkflowInstanceSubmit
@@ -1238,7 +1280,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowInstance"
-            tags: ["WorkflowInstance"]
+            tags:
+                -   "WorkflowInstance"
     "/workflow-instances/{workflowInstanceId}":
         delete:
             operationId: deleteWorkflowInstance
@@ -1254,7 +1297,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["WorkflowInstance"]
+            tags:
+                -   "WorkflowInstance"
         get:
             operationId: getWorkflowInstance
             parameters:
@@ -1273,7 +1317,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowInstance"
-            tags: ["WorkflowInstance"]
+            tags:
+                -   "WorkflowInstance"
         patch:
             parameters:
                 -   in: path
@@ -1299,7 +1344,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowInstance"
-            tags: ["WorkflowInstance"]
+            tags:
+                -   "WorkflowInstance"
     "/workflow-instances/{workflowInstanceId}/change-transition":
         post:
             operationId: postWorkflowInstanceChangeTransition
@@ -1327,7 +1373,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowInstance"
-            tags: ["WorkflowInstance"]
+            tags:
+                -   "WorkflowInstance"
     "/workflow-instances/{workflowInstanceId}/next-transitions":
         get:
             operationId: getWorkflowInstanceNextTransitionsPage
@@ -1359,7 +1406,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Transition"
                                 type: array
-            tags: ["Transition"]
+            tags:
+                -   "Transition"
     "/workflow-instances/{workflowInstanceId}/workflow-logs":
         get:
             operationId: getWorkflowInstanceWorkflowLogsPage
@@ -1382,7 +1430,14 @@ paths:
                     name: types
                     schema:
                         items:
-                            enum: [InstanceFail, NodeEntry, NodeUsageMetadata, TaskAssign, TaskCompletion, TaskUpdate, Transition]
+                            enum:
+                                -   InstanceFail
+                                -   NodeEntry
+                                -   NodeUsageMetadata
+                                -   TaskAssign
+                                -   TaskCompletion
+                                -   TaskUpdate
+                                -   Transition
                             type: string
                         type: array
             responses:
@@ -1398,7 +1453,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowLog"
                                 type: array
-            tags: ["WorkflowLog"]
+            tags:
+                -   "WorkflowLog"
     "/workflow-instances/{workflowInstanceId}/workflow-tasks":
         get:
             operationId: getWorkflowInstanceWorkflowTasksPage
@@ -1434,7 +1490,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowTask"
                                 type: array
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-instances/{workflowInstanceId}/workflow-tasks/assigned-to-me":
         get:
             operationId: getWorkflowInstanceWorkflowTasksAssignedToMePage
@@ -1470,7 +1527,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowTask"
                                 type: array
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-instances/{workflowInstanceId}/workflow-tasks/assigned-to-user":
         get:
             operationId: getWorkflowInstanceWorkflowTasksAssignedToUserPage
@@ -1511,7 +1569,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowTask"
                                 type: array
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-logs/{workflowLogId}":
         get:
             operationId: getWorkflowLog
@@ -1531,7 +1590,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowLog"
-            tags: ["WorkflowLog"]
+            tags:
+                -   "WorkflowLog"
     "/workflow-tasks":
         post:
             operationId: postWorkflowTasksPage
@@ -1569,7 +1629,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowTask"
                                 type: array
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/assign-to-user":
         patch:
             operationId: patchWorkflowTaskAssignToUser
@@ -1590,7 +1651,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/assignable-users":
         post:
             operationId: postWorkflowTaskAssignableUser
@@ -1611,7 +1673,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowTaskAssignableUsers"
-            tags: ["WorkflowTaskAssignableUsers"]
+            tags:
+                -   "WorkflowTaskAssignableUsers"
     "/workflow-tasks/assigned-to-me":
         get:
             operationId: getWorkflowTasksAssignedToMePage
@@ -1637,7 +1700,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowTask"
                                 type: array
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/assigned-to-my-roles":
         get:
             operationId: getWorkflowTasksAssignedToMyRolesPage
@@ -1663,7 +1727,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowTask"
                                 type: array
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/assigned-to-role":
         get:
             operationId: getWorkflowTasksAssignedToRolePage
@@ -1695,7 +1760,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowTask"
                                 type: array
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/assigned-to-user":
         get:
             operationId: getWorkflowTasksAssignedToUserPage
@@ -1726,7 +1792,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowTask"
                                 type: array
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/assigned-to-user-roles":
         get:
             operationId: getWorkflowTasksAssignedToUserRolesPage
@@ -1757,7 +1824,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowTask"
                                 type: array
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/change-transition":
         patch:
             operationId: patchWorkflowTaskChangeTransition
@@ -1778,7 +1846,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/next-transitions":
         post:
             operationId: postWorkflowTaskTransition
@@ -1799,7 +1868,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowTaskTransitions"
-            tags: ["WorkflowTaskTransitions"]
+            tags:
+                -   "WorkflowTaskTransitions"
     "/workflow-tasks/submitting-user":
         get:
             operationId: getWorkflowTasksSubmittingUserPage
@@ -1830,7 +1900,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowTask"
                                 type: array
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/update-due-date":
         patch:
             operationId: patchWorkflowTaskUpdateDueDate
@@ -1851,7 +1922,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/{workflowTaskId}":
         get:
             operationId: getWorkflowTask
@@ -1871,7 +1943,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowTask"
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/{workflowTaskId}/assign-to-me":
         post:
             operationId: postWorkflowTaskAssignToMe
@@ -1899,7 +1972,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowTask"
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/{workflowTaskId}/assign-to-role":
         post:
             operationId: postWorkflowTaskAssignToRole
@@ -1927,7 +2001,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowTask"
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/{workflowTaskId}/assign-to-user":
         post:
             operationId: postWorkflowTaskAssignToUser
@@ -1955,7 +2030,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowTask"
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/{workflowTaskId}/assignable-users":
         get:
             operationId: getWorkflowTaskAssignableUsersPage
@@ -1987,7 +2063,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Assignee"
                                 type: array
-            tags: ["Assignee"]
+            tags:
+                -   "Assignee"
     "/workflow-tasks/{workflowTaskId}/change-transition":
         post:
             operationId: postWorkflowTaskChangeTransition
@@ -2015,7 +2092,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowTask"
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/{workflowTaskId}/has-assignable-users":
         get:
             operationId: getWorkflowTaskHasAssignableUsers
@@ -2032,7 +2110,8 @@ paths:
                         text/plain:
                             schema:
                                 type: boolean
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/{workflowTaskId}/next-transitions":
         get:
             operationId: getWorkflowTaskNextTransitionsPage
@@ -2064,7 +2143,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Transition"
                                 type: array
-            tags: ["Transition"]
+            tags:
+                -   "Transition"
     "/workflow-tasks/{workflowTaskId}/update-due-date":
         post:
             operationId: postWorkflowTaskUpdateDueDate
@@ -2092,7 +2172,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/WorkflowTask"
-            tags: ["WorkflowTask"]
+            tags:
+                -   "WorkflowTask"
     "/workflow-tasks/{workflowTaskId}/workflow-logs":
         get:
             operationId: getWorkflowTaskWorkflowLogsPage
@@ -2115,7 +2196,11 @@ paths:
                     name: types
                     schema:
                         items:
-                            enum: [TaskAssign, TaskCompletion, TaskUpdate, Transition]
+                            enum:
+                                -   TaskAssign
+                                -   TaskCompletion
+                                -   TaskUpdate
+                                -   Transition
                             type: string
                         type: array
             responses:
@@ -2131,4 +2216,5 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/WorkflowLog"
                                 type: array
-            tags: ["WorkflowLog"]
+            tags:
+                -   "WorkflowLog"

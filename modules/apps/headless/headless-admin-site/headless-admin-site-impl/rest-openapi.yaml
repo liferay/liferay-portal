@@ -45,7 +45,12 @@ components:
                     # @review
                     description:
                         The type of interaction.
-                    enum: [DisplayPage, None, Notification, Page, URL]
+                    enum:
+                        -   DisplayPage
+                        -   None
+                        -   Notification
+                        -   Page
+                        -   URL
                     type:
                         string
             type: object
@@ -87,7 +92,9 @@ components:
                     # @review
                     description:
                         The background image's type.
-                    enum: [Direct, Mapped]
+                    enum:
+                        -   Direct
+                        -   Mapped
                     type: string
         BasicFragmentInstancePageElementDefinition:
             allOf:
@@ -105,13 +112,28 @@ components:
         BasicLayout:
             properties:
                 align:
-                    enum: [Baseline, Center, End, None, Start, Stretch]
+                    enum:
+                        -   Baseline
+                        -   Center
+                        -   End
+                        -   None
+                        -   Start
+                        -   Stretch
                     type: string
                 flexWrap:
-                    enum: [NoWrap, Wrap, WrapReverse]
+                    enum:
+                        -   NoWrap
+                        -   Wrap
+                        -   WrapReverse
                     type: string
                 justify:
-                    enum: [Center, End, None, SpaceAround, SpaceBetween, Start]
+                    enum:
+                        -   Center
+                        -   End
+                        -   None
+                        -   SpaceAround
+                        -   SpaceBetween
+                        -   Start
                     type: string
         BasicWidgetPageWidgetInstance:
             allOf:
@@ -216,7 +238,9 @@ components:
                     # @review
                     description:
                         The collection display's list style type (ListStyle, Template).
-                    enum: [ListStyle, Template]
+                    enum:
+                        -   ListStyle
+                        -   Template
                     type: string
             type: object
         CollectionDisplayPageElementDefinition:
@@ -303,7 +327,11 @@ components:
                         The definition of the collection display viewport.
                     type: object
                 id:
-                    enum: [Desktop, LandscapeMobile, PortraitMobile, Tablet]
+                    enum:
+                        -   Desktop
+                        -   LandscapeMobile
+                        -   PortraitMobile
+                        -   Tablet
                     type: string
             required:
                 -   collectionDisplayViewportDefinition
@@ -365,7 +393,10 @@ components:
                     # @review
                     description:
                         The collection's type (Collection, CollectionProvider, RepeatableFieldsCollectionProvider).
-                    enum: [Collection, CollectionProvider, RepeatableFieldsCollectionProvider]
+                    enum:
+                        -   Collection
+                        -   CollectionProvider
+                        -   RepeatableFieldsCollectionProvider
                     type: string
             type: object
         CollectionSettings:
@@ -445,7 +476,8 @@ components:
                             # @review
                             description:
                                 The content visibility of the container.
-                            enum: [Auto]
+                            enum:
+                                -   Auto
                             type: string
                         cssClasses:
                             # @review
@@ -556,7 +588,9 @@ components:
                 A reference of type context, used in collection display fragments and display page templates.
             properties:
                 contextSource:
-                    enum: [CollectionItem, DisplayPageItem]
+                    enum:
+                        -   CollectionItem
+                        -   DisplayPageItem
                     type: string
             required:
                 -   contextSource
@@ -566,7 +600,10 @@ components:
                 -   $ref: "#/components/schemas/NavigationMenuValue"
                 -   properties:
                         contextualMenuType:
-                            enum: [Children, ParentAndItsSiblings, SelfAndSiblings]
+                            enum:
+                                -   Children
+                                -   ParentAndItsSiblings
+                                -   SelfAndSiblings
                             type: string
                     required:
                         -   contextualMenuType
@@ -1051,7 +1088,9 @@ components:
                     # @review
                     description:
                         The FavIcon's type (ClientExtension, ItemExternalReference).
-                    enum: [ClientExtension, ItemExternalReference]
+                    enum:
+                        -   ClientExtension
+                        -   ItemExternalReference
                     type: string
             type: object
         FavIconClientExtension:
@@ -1089,7 +1128,9 @@ components:
                     description:
                         The form container reference.
                 formContainerType:
-                    enum: [Multistep, Simple]
+                    enum:
+                        -   Multistep
+                        -   Simple
                     type: string
                 localizationConfig:
                     properties:
@@ -1102,7 +1143,9 @@ components:
                             # @review
                             description:
                                 The state of the unlocalized fields.
-                            enum: [Disabled, ReadOnly]
+                            enum:
+                                -   Disabled
+                                -   ReadOnly
                             type: string
                     type: object
                 numberOfSteps:
@@ -1182,7 +1225,9 @@ components:
                     # @review
                     description:
                         The form container reference. Can be a class subtype reference or a context reference.
-                    enum: [FormContainerClassSubtypeReference, FormContainerContextReference]
+                    enum:
+                        -   FormContainerClassSubtypeReference
+                        -   FormContainerContextReference
                     type: string
             type: object
         FormFragmentInstancePageElementDefinition:
@@ -1358,7 +1403,20 @@ components:
                     # @review
                     description:
                         The configuration field's type (category, checkbox, collection, colorPalette, colorPicker, item, length, navigationMenu, select, targetCollectionDisplay, text, URL, video).
-                    enum: [Category, Checkbox, Collection, ColorPalette, ColorPicker, Item, Length, NavigationMenu, Select, TargetCollectionDisplay, Text, URL, Video]
+                    enum:
+                        -   Category
+                        -   Checkbox
+                        -   Collection
+                        -   ColorPalette
+                        -   ColorPicker
+                        -   Item
+                        -   Length
+                        -   NavigationMenu
+                        -   Select
+                        -   TargetCollectionDisplay
+                        -   Text
+                        -   URL
+                        -   Video
                     type: string
             required:
                 -   type
@@ -1433,7 +1491,10 @@ components:
                 prefix:
                     description:
                         The fragment link prefix of a fragment editable element value.
-                    enum: [Email, None, Phone]
+                    enum:
+                        -   Email
+                        -   None
+                        -   Phone
                     type: string
             type: object
         FragmentImage:
@@ -1477,7 +1538,9 @@ components:
                     # @review
                     description:
                         The fragment image's type.
-                    enum: [Direct, Mapped]
+                    enum:
+                        -   Direct
+                        -   Mapped
                     type: string
         FragmentImageViewport:
             # @review
@@ -1488,7 +1551,11 @@ components:
                     # @review
                     description:
                         The fragment image viewport's ID.
-                    enum: [Desktop, LandscapeMobile, PortraitMobile, Tablet]
+                    enum:
+                        -   Desktop
+                        -   LandscapeMobile
+                        -   PortraitMobile
+                        -   Tablet
                     type: string
                 resolution:
                     # @review
@@ -1636,7 +1703,9 @@ components:
                     # @review
                     description:
                         The fragment link value's target (blank, self).
-                    enum: [Blank, Self]
+                    enum:
+                        -   Blank
+                        -   Self
                     type: string
                 value:
                     $ref: "#/components/schemas/FragmentLinkValue"
@@ -1688,7 +1757,9 @@ components:
                     # @review
                     description:
                         The fragment link value's hypertext reference. Can be an inline value or mapped to an external value.
-                    enum: [FragmentInlineValue, FragmentMappedValue]
+                    enum:
+                        -   FragmentInlineValue
+                        -   FragmentMappedValue
                     type: string
             type: object
         FragmentMappedValue:
@@ -1739,7 +1810,9 @@ components:
                 type:
                     description:
                         The fragment mapped item reference. Can be a context reference value or external reference to an external value.
-                    enum: [ContextReference, ItemExternalReference]
+                    enum:
+                        -   ContextReference
+                        -   ItemExternalReference
         FragmentReference:
             # @review
             description:
@@ -1754,7 +1827,9 @@ components:
                     # @review
                     description:
                         The fragment reference's type (DefaultFragmentReference, FragmentItemExternalReference).
-                    enum: [DefaultFragmentReference, FragmentItemExternalReference]
+                    enum:
+                        -   DefaultFragmentReference
+                        -   FragmentItemExternalReference
                     type: string
             type: object
         FragmentViewport:
@@ -1775,7 +1850,11 @@ components:
                     # @review
                     description:
                         The fragment viewport's ID.
-                    enum: [Desktop, LandscapeMobile, PortraitMobile, Tablet]
+                    enum:
+                        -   Desktop
+                        -   LandscapeMobile
+                        -   PortraitMobile
+                        -   Tablet
                     type: string
             required:
                 -   id
@@ -2041,14 +2120,21 @@ components:
                             # @review
                             description:
                                 The vertical alignment property of the grid viewport.
-                            enum: [Bottom, Middle, Top]
+                            enum:
+                                -   Bottom
+                                -   Middle
+                                -   Top
                             type: string
                     type: object
                 id:
                     # @review
                     description:
                         The grid viewport's ID.
-                    enum: [Desktop, LandscapeMobile, PortraitMobile, Tablet]
+                    enum:
+                        -   Desktop
+                        -   LandscapeMobile
+                        -   PortraitMobile
+                        -   Tablet
                     type: string
             required:
                 -   gridViewportDefinition
@@ -2109,7 +2195,9 @@ components:
                     # @review
                     description:
                         Whether the value is set inline or mapped.
-                    enum: [Inline, Mapped]
+                    enum:
+                        -   Inline
+                        -   Mapped
                     type: string
             type: object
         HrefURLValue:
@@ -2122,7 +2210,14 @@ components:
         HtmlProperties:
             properties:
                 htmlTag:
-                    enum: [Article, Aside, Div, Footer, Header, Nav, Section]
+                    enum:
+                        -   Article
+                        -   Aside
+                        -   Div
+                        -   Footer
+                        -   Header
+                        -   Nav
+                        -   Section
                     type: string
             type: object
         IconImageURL:
@@ -2165,7 +2260,9 @@ components:
                     # @review
                     description:
                         The image value's type.
-                    enum: [Item, URL]
+                    enum:
+                        -   Item
+                        -   URL
                     type: string
         ItemExternalReference:
             # @review
@@ -2226,12 +2323,17 @@ components:
                 -   $ref: "#/components/schemas/BasicLayout"
                 -   properties:
                         contentDisplay:
-                            enum: [Block, FlexColumn, FlexRow]
+                            enum:
+                                -   Block
+                                -   FlexColumn
+                                -   FlexRow
                             type: string
                         widthType:
                             description:
                                 The width's type (fixed or fluid).
-                            enum: [Fixed, Fluid]
+                            enum:
+                                -   Fixed
+                                -   Fluid
                             type: string
         LengthFragmentConfigurationFieldValue:
             allOf:
@@ -2322,11 +2424,17 @@ components:
                                     # @review
                                     description:
                                         The vertical alignment property of the collection display page element if a grid list style is selected.
-                                    enum: [Bottom, Middle, Top]
+                                    enum:
+                                        -   Bottom
+                                        -   Middle
+                                        -   Top
                                     type: string
                             type: object
                         listStyleType:
-                            enum: [Grid, FlexColumn, FlexRow]
+                            enum:
+                                -   Grid
+                                -   FlexColumn
+                                -   FlexRow
                             type: string
             # @review
             description:
@@ -2477,7 +2585,11 @@ components:
                 A module in a viewport.
             properties:
                 id:
-                    enum: [Desktop, LandscapeMobile, PortraitMobile, Tablet]
+                    enum:
+                        -   Desktop
+                        -   LandscapeMobile
+                        -   PortraitMobile
+                        -   Tablet
                     type: string
                 moduleViewportDefinition:
                     properties:
@@ -2556,7 +2668,10 @@ components:
                     # @review
                     description:
                         The navigation menu's type (primary, secondary, social).
-                    enum: [Primary, Secondary, Social]
+                    enum:
+                        -   Primary
+                        -   Secondary
+                        -   Social
                     type: string
                 permissions:
                     items:
@@ -2699,7 +2814,10 @@ components:
                     navigationMenuType
             properties:
                 navigationMenuType:
-                    enum: [ContextualMenu, SiteMenu, SitePages]
+                    enum:
+                        -   ContextualMenu
+                        -   SiteMenu
+                        -   SitePages
                     type: string
             type: object
         NavigationSettings:
@@ -2716,7 +2834,9 @@ components:
                     # @review
                     description:
                         The target's type (specific frame or new tab).
-                    enum: [SpecificFrame, NewTab]
+                    enum:
+                        -   SpecificFrame
+                        -   NewTab
                     type: string
             type: object
         NestedApplicationsWidgetPageWidgetInstance:
@@ -3359,47 +3479,83 @@ components:
                 blogPosting:
                     description:
                         The type of rating system to use
-                    enum: [like, stacked-stars, stars, thumbs]
+                    enum:
+                        -   like
+                        -   stacked-stars
+                        -   stars
+                        -   thumbs
                     type: string
                 bookmarksEntry:
                     description:
                         The type of rating system to use
-                    enum: [like, stacked-stars, stars, thumbs]
+                    enum:
+                        -   like
+                        -   stacked-stars
+                        -   stars
+                        -   thumbs
                     type: string
                 comment:
                     description:
                         The type of rating system to use
-                    enum: [like, stacked-stars, stars, thumbs]
+                    enum:
+                        -   like
+                        -   stacked-stars
+                        -   stars
+                        -   thumbs
                     type: string
                 document:
                     description:
                         The type of rating system to use
-                    enum: [like, stacked-stars, stars, thumbs]
+                    enum:
+                        -   like
+                        -   stacked-stars
+                        -   stars
+                        -   thumbs
                     type: string
                 knowledgeBaseArticle:
                     description:
                         The type of rating system to use
-                    enum: [like, stacked-stars, stars, thumbs]
+                    enum:
+                        -   like
+                        -   stacked-stars
+                        -   stars
+                        -   thumbs
                     type: string
                 messageBoardMessage:
                     description:
                         The type of rating system to use
-                    enum: [like, stacked-stars, stars, thumbs]
+                    enum:
+                        -   like
+                        -   stacked-stars
+                        -   stars
+                        -   thumbs
                     type: string
                 sitePage:
                     description:
                         The type of rating system to use
-                    enum: [like, stacked-stars, stars, thumbs]
+                    enum:
+                        -   like
+                        -   stacked-stars
+                        -   stars
+                        -   thumbs
                     type: string
                 structuredContent:
                     description:
                         The type of rating system to use
-                    enum: [like, stacked-stars, stars, thumbs]
+                    enum:
+                        -   like
+                        -   stacked-stars
+                        -   stars
+                        -   thumbs
                     type: string
                 wikiPage:
                     description:
                         The type of rating system to use
-                    enum: [like, stacked-stars, stars, thumbs]
+                    enum:
+                        -   like
+                        -   stacked-stars
+                        -   stars
+                        -   thumbs
                     type: string
             type: object
         RepeatableFieldsCollectionProviderReference:
@@ -3643,7 +3799,9 @@ components:
                 mapProviderKey:
                     description:
                         Sets the maps API provider to use when displaying geolocalized assets.
-                    enum: [GoogleMaps, OpenStreetMap]
+                    enum:
+                        -   GoogleMaps
+                        -   OpenStreetMap
                     type: string
                 membershipRestriction:
                     format: int32
@@ -3887,7 +4045,9 @@ components:
                 -   $ref: "#/components/schemas/NavigationMenuValue"
                 -   properties:
                         pageSetType:
-                            enum: [PrivatePages, PublicPages]
+                            enum:
+                                -   PrivatePages
+                                -   PublicPages
                             type: string
                         parentSitePageExternalReferenceCode:
                             type: string
@@ -4087,7 +4247,12 @@ components:
                     # @review
                     description:
                         The form container success form container submission result type.
-                    enum: [DisplayPage,EmbeddedMessage, SitePage,StayInPage, Url]
+                    enum:
+                        -   DisplayPage
+                        -   EmbeddedMessage
+                        -   SitePage
+                        -   StayInPage
+                        -   Url
                     type: string
             type: object
         SuccessNotificationMessage:
@@ -4276,7 +4441,9 @@ components:
                     # @review
                     description:
                         Whether the value is set inline or mapped.
-                    enum: [Inline, Mapped]
+                    enum:
+                        -   Inline
+                        -   Mapped
                     type: string
             type: object
         ThumbnailURLReference:
@@ -4378,7 +4545,9 @@ components:
                     urlType
             properties:
                 urlType:
-                    enum: [Href, SitePage]
+                    enum:
+                        -   Href
+                        -   SitePage
                     type: string
             type: object
         UtilityPage:
@@ -4465,7 +4634,16 @@ components:
                     # @review
                     description:
                         The utility page's type.
-                    enum: [CookiePolicy, CreateAccount, Error, ErrorCode404, ErrorCode500, ErrorCode503, ForgotPassword, Login, TermsOfUse]
+                    enum:
+                        -   CookiePolicy
+                        -   CreateAccount
+                        -   Error
+                        -   ErrorCode404
+                        -   ErrorCode500
+                        -   ErrorCode503
+                        -   ForgotPassword
+                        -   Login
+                        -   TermsOfUse
                     type: string
                 utilityPageSettings:
                     $ref: "#/components/schemas/UtilityPageSettings"
@@ -4805,7 +4983,10 @@ components:
                 generalConfig:
                     properties:
                         applicationDecorator:
-                            enum: [Barebone, Borderless, Decorate]
+                            enum:
+                                -   Barebone
+                                -   Borderless
+                                -   Decorate
                             type: string
                         customApplicationDecorator:
                             type: string
@@ -4926,7 +5107,11 @@ components:
                 textStylesConfig:
                     properties:
                         alignment:
-                            enum: [Center, Justify, Left, Right]
+                            enum:
+                                -   Center
+                                -   Justify
+                                -   Left
+                                -   Right
                             type: string
                         bold:
                             type: boolean
@@ -4934,7 +5119,13 @@ components:
                             example: "#FF0D0D"
                             type: string
                         font:
-                            enum: [Arial, Georgia, Tahoma, TimesNewRoman, TrebuchetMS, Verdana]
+                            enum:
+                                -   Arial
+                                -   Georgia
+                                -   Tahoma
+                                -   TimesNewRoman
+                                -   TrebuchetMS
+                                -   Verdana
                             type: string
                         italic:
                             type: boolean
@@ -4945,7 +5136,11 @@ components:
                         size:
                             type: string
                         textDecoration:
-                            enum: [None, Overline, Strikethrough, Underline]
+                            enum:
+                                -   None
+                                -   Overline
+                                -   Strikethrough
+                                -   Underline
                             type: string
                         wordSpacing:
                             type: string
@@ -5215,7 +5410,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/DisplayPageTemplateFolder"
                                 type: array
-            tags: ["DisplayPageTemplateFolder"]
+            tags:
+                -   "DisplayPageTemplateFolder"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-template-folders/{displayPageTemplateFolderExternalReferenceCode}":
         delete:
@@ -5239,7 +5435,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["DisplayPageTemplateFolder"]
+            tags:
+                -   "DisplayPageTemplateFolder"
             x-feature-flag: LPD-57283
         get:
             # @review
@@ -5278,7 +5475,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplateFolder"
-            tags: ["DisplayPageTemplateFolder"]
+            tags:
+                -   "DisplayPageTemplateFolder"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-template-folders/{displayPageTemplateFolderExternalReferenceCode}/permissions":
         get:
@@ -5311,7 +5509,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["DisplayPageTemplateFolder"]
+            tags:
+                -   "DisplayPageTemplateFolder"
             x-feature-flag: LPD-57283
         put:
             operationId: putDesignLibraryDisplayPageTemplateFolderPermissionsPage
@@ -5335,7 +5534,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["DisplayPageTemplateFolder"]
+            tags:
+                -   "DisplayPageTemplateFolder"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates":
         get:
@@ -5400,7 +5600,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/DisplayPageTemplate"
                                 type: array
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}":
         delete:
@@ -5424,7 +5625,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
             x-feature-flag: LPD-57283
         get:
             # @review
@@ -5463,7 +5665,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
             x-feature-flag: LPD-57283
         patch:
             # @review
@@ -5510,7 +5713,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
             x-feature-flag: LPD-57283
         put:
             # @review
@@ -5557,7 +5761,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/copy":
         post:
@@ -5585,7 +5790,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/copy-with-permission":
         post:
@@ -5613,7 +5819,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/mark-as-default":
         post:
@@ -5641,7 +5848,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/permissions":
         get:
@@ -5674,7 +5882,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
             x-feature-flag: LPD-57283
         put:
             operationId: putDesignLibraryDisplayPageTemplatePermissionsPage
@@ -5698,7 +5907,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/unmark-as-default":
         post:
@@ -5726,7 +5936,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/master-pages":
         get:
@@ -5791,7 +6002,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/MasterPage"
                                 type: array
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}":
         delete:
@@ -5815,7 +6027,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
             x-feature-flag: LPD-57283
         get:
             # @review
@@ -5854,7 +6067,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
             x-feature-flag: LPD-57283
         patch:
             # @review
@@ -5901,7 +6115,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
             x-feature-flag: LPD-57283
         put:
             # @review
@@ -5948,7 +6163,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}/copy":
         post:
@@ -5976,7 +6192,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}/copy-with-permission":
         post:
@@ -6004,7 +6221,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}/mark-as-default":
         post:
@@ -6032,7 +6250,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}/permissions":
         get:
@@ -6068,7 +6287,8 @@ paths:
                 400:
                     description:
                         "The request is invalid. For example, the external reference code does not point to a master page."
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
             x-feature-flag: LPD-57283
         put:
             operationId: putDesignLibraryMasterPagePermissionsPage
@@ -6095,7 +6315,8 @@ paths:
                 400:
                     description:
                         "The request is invalid. For example, the external reference code does not point to a master page."
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}/unmark-as-default":
         post:
@@ -6123,7 +6344,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/page-template-sets":
         get:
@@ -6188,7 +6410,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/PageTemplateSet"
                                 type: array
-            tags: ["PageTemplateSet"]
+            tags:
+                -   "PageTemplateSet"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/page-template-sets/{pageTemplateSetExternalReferenceCode}":
         delete:
@@ -6212,7 +6435,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["PageTemplateSet"]
+            tags:
+                -   "PageTemplateSet"
             x-feature-flag: LPD-57283
         get:
             # @review
@@ -6251,7 +6475,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/PageTemplateSet"
-            tags: ["PageTemplateSet"]
+            tags:
+                -   "PageTemplateSet"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/page-template-sets/{pageTemplateSetExternalReferenceCode}/permissions":
         get:
@@ -6284,7 +6509,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["PageTemplateSet"]
+            tags:
+                -   "PageTemplateSet"
             x-feature-flag: LPD-57283
         put:
             operationId: putDesignLibraryPageTemplateSetPermissionsPage
@@ -6308,7 +6534,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["PageTemplateSet"]
+            tags:
+                -   "PageTemplateSet"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/style-books":
         get:
@@ -6373,7 +6600,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/StyleBook"
                                 type: array
-            tags: ["StyleBook"]
+            tags:
+                -   "StyleBook"
             x-feature-flag: LPD-57283
         post:
             # @review
@@ -6404,7 +6632,8 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/StyleBook"
             # @review
-            tags: ["StyleBook"]
+            tags:
+                -   "StyleBook"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/style-books/{styleBookExternalReferenceCode}":
         delete:
@@ -6428,7 +6657,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["StyleBook"]
+            tags:
+                -   "StyleBook"
             x-feature-flag: LPD-57283
         get:
             # @review
@@ -6467,7 +6697,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/StyleBook"
-            tags: ["StyleBook"]
+            tags:
+                -   "StyleBook"
             x-feature-flag: LPD-57283
         patch:
             # @review
@@ -6514,7 +6745,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/StyleBook"
-            tags: ["StyleBook"]
+            tags:
+                -   "StyleBook"
             x-feature-flag: LPD-57283
         put:
             # @review
@@ -6561,7 +6793,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/StyleBook"
-            tags: ["StyleBook"]
+            tags:
+                -   "StyleBook"
             x-feature-flag: LPD-57283
     "/sites/{siteExternalReferenceCode}/display-page-template-folders":
         get:
@@ -6629,7 +6862,8 @@ paths:
                 404:
                     description:
                         "The requested site could not be found."
-            tags: ["DisplayPageTemplateFolder"]
+            tags:
+                -   "DisplayPageTemplateFolder"
         post:
             # @review
             description:
@@ -6668,7 +6902,8 @@ paths:
                     description:
                         "A display page template folder with the same name or key already exists."
             # @review
-            tags: ["DisplayPageTemplateFolder"]
+            tags:
+                -   "DisplayPageTemplateFolder"
     "/sites/{siteExternalReferenceCode}/display-page-template-folders/{displayPageTemplateFolderExternalReferenceCode}":
         delete:
             # @review
@@ -6694,7 +6929,8 @@ paths:
                 404:
                     description:
                         "The requested site or display page template folder could not be found."
-            tags: ["DisplayPageTemplateFolder"]
+            tags:
+                -   "DisplayPageTemplateFolder"
         get:
             # @review
             description:
@@ -6735,7 +6971,8 @@ paths:
                 404:
                     description:
                         "The requested site or display page template folder could not be found."
-            tags: ["DisplayPageTemplateFolder"]
+            tags:
+                -   "DisplayPageTemplateFolder"
         patch:
             # @review
             description:
@@ -6790,7 +7027,8 @@ paths:
                 409:
                     description:
                         "A display page template folder with the same name already exists."
-            tags: ["DisplayPageTemplateFolder"]
+            tags:
+                -   "DisplayPageTemplateFolder"
         put:
             # @review
             description:
@@ -6845,7 +7083,8 @@ paths:
                 409:
                     description:
                         "A display page template folder with the same name or key already exists."
-            tags: ["DisplayPageTemplateFolder"]
+            tags:
+                -   "DisplayPageTemplateFolder"
     "/sites/{siteExternalReferenceCode}/display-page-template-folders/{displayPageTemplateFolderExternalReferenceCode}/display-page-templates":
         get:
             # @review
@@ -6893,7 +7132,8 @@ paths:
                                     $ref: "#/components/schemas/DisplayPageTemplate"
                                 type: array
             # @review
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
         post:
             # @review
             description:
@@ -6940,7 +7180,8 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
             # @review
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
     "/sites/{siteExternalReferenceCode}/display-page-template-folders/{displayPageTemplateFolderExternalReferenceCode}/permissions":
         get:
             operationId: getSiteDisplayPageTemplateFolderPermissionsPage
@@ -6972,7 +7213,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["DisplayPageTemplateFolder"]
+            tags:
+                -   "DisplayPageTemplateFolder"
         put:
             operationId: putSiteDisplayPageTemplateFolderPermissionsPage
             parameters:
@@ -6995,7 +7237,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["DisplayPageTemplateFolder"]
+            tags:
+                -   "DisplayPageTemplateFolder"
     "/sites/{siteExternalReferenceCode}/display-page-templates":
         get:
             # @review
@@ -7059,7 +7302,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/DisplayPageTemplate"
                                 type: array
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
         post:
             # @review
             description:
@@ -7089,7 +7333,8 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
             # @review
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
     "/sites/{siteExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}":
         delete:
             # @review
@@ -7112,7 +7357,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
         get:
             # @review
             description:
@@ -7150,7 +7396,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
         patch:
             # @review
             description:
@@ -7196,7 +7443,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
         put:
             # @review
             description:
@@ -7242,7 +7490,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
     "/sites/{siteExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/friendly-url-history":
         get:
             # @review
@@ -7280,7 +7529,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FriendlyUrlHistory"
-            tags: ["FriendlyUrlHistory"]
+            tags:
+                -   "FriendlyUrlHistory"
     "/sites/{siteExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/page-specifications":
         get:
             # @review
@@ -7326,7 +7576,8 @@ paths:
                     description:
                         "The requested display page template could not be found."
             # @review
-            tags: ["PageSpecification"]
+            tags:
+                -   "PageSpecification"
         post:
             # @review
             description:
@@ -7376,7 +7627,8 @@ paths:
                     description:
                         "The requested display page template could not be found."
             # @review
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
     "/sites/{siteExternalReferenceCode}/display-page-templates/{displayPageTemplateExternalReferenceCode}/permissions":
         get:
             operationId: getSiteDisplayPageTemplatePermissionsPage
@@ -7408,7 +7660,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
         put:
             operationId: putSiteDisplayPageTemplatePermissionsPage
             parameters:
@@ -7431,7 +7684,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
     "/sites/{siteExternalReferenceCode}/master-pages":
         get:
             # @review
@@ -7495,7 +7749,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/MasterPage"
                                 type: array
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
         post:
             # @review
             description:
@@ -7525,7 +7780,8 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
             # @review
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
     "/sites/{siteExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}":
         delete:
             # @review
@@ -7548,7 +7804,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
         get:
             # @review
             description:
@@ -7586,7 +7843,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
         patch:
             # @review
             description:
@@ -7632,7 +7890,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/MasterPage"
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
         put:
             # @review
             description:
@@ -7684,7 +7943,8 @@ paths:
                 409:
                     description:
                         "The default master page must be published first."
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
     "/sites/{siteExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}/page-specifications":
         get:
             # @review
@@ -7730,7 +7990,8 @@ paths:
                     description:
                         "The requested master page could not be found."
             # @review
-            tags: ["PageSpecification"]
+            tags:
+                -   "PageSpecification"
         post:
             # @review
             description:
@@ -7783,7 +8044,8 @@ paths:
                     description:
                         "A page experience key is duplicated."
             # @review
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
     "/sites/{siteExternalReferenceCode}/master-pages/{masterPageExternalReferenceCode}/permissions":
         get:
             operationId: getSiteMasterPagePermissionsPage
@@ -7818,7 +8080,8 @@ paths:
                 400:
                     description:
                         "The request is invalid. For example, the external reference code does not point to a master page."
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
         put:
             operationId: putSiteMasterPagePermissionsPage
             parameters:
@@ -7844,7 +8107,8 @@ paths:
                 400:
                     description:
                         "The request is invalid. For example, the external reference code does not point to a master page."
-            tags: ["MasterPage"]
+            tags:
+                -   "MasterPage"
     "/sites/{siteExternalReferenceCode}/navigation-menus":
         get:
             operationId: getSiteNavigationMenusPage
@@ -7899,7 +8163,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/NavigationMenu"
                                 type: array
-            tags: ["NavigationMenu"]
+            tags:
+                -   "NavigationMenu"
         post:
             # @review
             description:
@@ -7928,7 +8193,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/NavigationMenu"
-            tags: ["NavigationMenu"]
+            tags:
+                -   "NavigationMenu"
     "/sites/{siteExternalReferenceCode}/navigation-menus/{navigationMenuExternalReferenceCode}":
         delete:
             # @review
@@ -7951,7 +8217,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["NavigationMenu"]
+            tags:
+                -   "NavigationMenu"
         get:
             # @review
             description:
@@ -7989,7 +8256,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/NavigationMenu"
-            tags: ["NavigationMenu"]
+            tags:
+                -   "NavigationMenu"
         put:
             # @review
             description:
@@ -8023,7 +8291,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/NavigationMenu"
-            tags: ["NavigationMenu"]
+            tags:
+                -   "NavigationMenu"
     "/sites/{siteExternalReferenceCode}/navigation-menus/{navigationMenuExternalReferenceCode}/permissions":
         get:
             operationId: getSiteNavigationMenuPermissionsPage
@@ -8059,7 +8328,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["NavigationMenu"]
+            tags:
+                -   "NavigationMenu"
         put:
             operationId: putSiteNavigationMenuPermissionsPage
             parameters:
@@ -8082,7 +8352,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["NavigationMenu"]
+            tags:
+                -   "NavigationMenu"
     "/sites/{siteExternalReferenceCode}/page-experiences/{pageExperienceExternalReferenceCode}":
         delete:
             # @review
@@ -8120,7 +8391,8 @@ paths:
                 404:
                     description:
                         "The requested page experience could not be found."
-            tags: ["PageExperience"]
+            tags:
+                -   "PageExperience"
             x-feature-flag: LPD-74328
         get:
             # @review
@@ -8162,7 +8434,8 @@ paths:
                 404:
                     description:
                         "The requested page experience could not be found."
-            tags: ["PageExperience"]
+            tags:
+                -   "PageExperience"
             x-feature-flag: LPD-74328
         patch:
             # @review
@@ -8212,7 +8485,8 @@ paths:
                 404:
                     description:
                         "The requested page experience could not be found."
-            tags: ["PageExperience"]
+            tags:
+                -   "PageExperience"
             x-feature-flag: LPD-74328
         put:
             # @review
@@ -8265,7 +8539,8 @@ paths:
                 409:
                     description:
                         "A page experience key or priority is duplicated."
-            tags: ["PageExperience"]
+            tags:
+                -   "PageExperience"
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/page-specifications/{pageSpecificationExternalReferenceCode}":
         delete:
@@ -8310,7 +8585,8 @@ paths:
                 409:
                     description:
                         "The page is locked."
-            tags: ["PageSpecification"]
+            tags:
+                -   "PageSpecification"
             x-feature-flag: LPD-74328
         get:
             # @review
@@ -8352,7 +8628,8 @@ paths:
                 404:
                     description:
                         "The requested page specification could not be found."
-            tags: ["PageSpecification"]
+            tags:
+                -   "PageSpecification"
         patch:
             # @review
             description:
@@ -8407,7 +8684,8 @@ paths:
                 409:
                     description:
                         "A page experience key is duplicated, a page experience is used by an A/B test, or the page is locked by another user."
-            tags: ["PageSpecification"]
+            tags:
+                -   "PageSpecification"
             x-feature-flag: LPD-74328
         put:
             # @review
@@ -8463,7 +8741,8 @@ paths:
                 409:
                     description:
                         "A page experience key is duplicated, a page experience is used by an A/B test, or the page is locked by another user."
-            tags: ["PageSpecification"]
+            tags:
+                -   "PageSpecification"
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/page-specifications/{pageSpecificationExternalReferenceCode}/page-experiences":
         get:
@@ -8508,7 +8787,8 @@ paths:
                                     $ref: "#/components/schemas/PageExperience"
                                 type: array
             # @review
-            tags: ["PageExperience"]
+            tags:
+                -   "PageExperience"
             x-feature-flag: LPD-74328
         post:
             # @review
@@ -8565,7 +8845,8 @@ paths:
                     description:
                         "A page experience key or priority is duplicated."
             # @review
-            tags: ["PageExperience"]
+            tags:
+                -   "PageExperience"
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/page-specifications/{pageSpecificationExternalReferenceCode}/page-experiences/{pageExperienceExternalReferenceCode}/page-elements":
         get:
@@ -8625,7 +8906,8 @@ paths:
                     description:
                         "The requested page specification or page experience could not be found."
             # @review
-            tags: ["PageElement"]
+            tags:
+                -   "PageElement"
             x-feature-flag: LPD-74328
         post:
             # @review
@@ -8684,7 +8966,8 @@ paths:
                     description:
                         "The requested page specification, page experience, or parent page element could not be found."
             # @review
-            tags: ["PageElement"]
+            tags:
+                -   "PageElement"
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/page-specifications/{pageSpecificationExternalReferenceCode}/page-experiences/{pageExperienceExternalReferenceCode}/page-elements/{pageElementExternalReferenceCode}":
         delete:
@@ -8724,7 +9007,8 @@ paths:
                 404:
                     description:
                         "The requested page specification, page experience, or page element could not be found."
-            tags: ["PageElement"]
+            tags:
+                -   "PageElement"
             x-feature-flag: LPD-74328
         get:
             # @review
@@ -8779,7 +9063,8 @@ paths:
                 404:
                     description:
                         "The requested page specification, page experience, or page element could not be found."
-            tags: ["PageElement"]
+            tags:
+                -   "PageElement"
             x-feature-flag: LPD-74328
         patch:
             # @review
@@ -8842,7 +9127,8 @@ paths:
                 404:
                     description:
                         "The requested page specification, page experience, or page element could not be found."
-            tags: ["PageElement"]
+            tags:
+                -   "PageElement"
             x-feature-flag: LPD-74328
         put:
             # @review
@@ -8905,7 +9191,8 @@ paths:
                 404:
                     description:
                         "The requested page specification or page experience could not be found."
-            tags: ["PageElement"]
+            tags:
+                -   "PageElement"
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/page-specifications/{pageSpecificationExternalReferenceCode}/page-experiences/{pageExperienceExternalReferenceCode}/page-elements/{pageElementExternalReferenceCode}/page-elements":
         get:
@@ -8970,7 +9257,8 @@ paths:
                     description:
                         "The requested page specification, page experience, or page element could not be found."
             # @review
-            tags: ["PageElement"]
+            tags:
+                -   "PageElement"
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/page-specifications/{pageSpecificationExternalReferenceCode}/publish":
         post:
@@ -9015,7 +9303,8 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PageSpecification"
             # @review
-            tags: ["PageSpecification"]
+            tags:
+                -   "PageSpecification"
     "/sites/{siteExternalReferenceCode}/page-specifications/{pageSpecificationExternalReferenceCode}/style-books":
         get:
             description:
@@ -9061,7 +9350,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/StyleBook"
                                 type: array
-            tags: ["StyleBook"]
+            tags:
+                -   "StyleBook"
             x-feature-flag: LPD-57283
     "/sites/{siteExternalReferenceCode}/page-template-sets":
         get:
@@ -9129,7 +9419,8 @@ paths:
                 404:
                     description:
                         "The requested site could not be found."
-            tags: ["PageTemplateSet"]
+            tags:
+                -   "PageTemplateSet"
         post:
             # @review
             description:
@@ -9168,7 +9459,8 @@ paths:
                     description:
                         "A page template set with the same name or key already exists."
             # @review
-            tags: ["PageTemplateSet"]
+            tags:
+                -   "PageTemplateSet"
     "/sites/{siteExternalReferenceCode}/page-template-sets/{pageTemplateSetExternalReferenceCode}":
         delete:
             # @review
@@ -9194,7 +9486,8 @@ paths:
                 404:
                     description:
                         "The requested site or page template set could not be found."
-            tags: ["PageTemplateSet"]
+            tags:
+                -   "PageTemplateSet"
         get:
             # @review
             description:
@@ -9235,7 +9528,8 @@ paths:
                 404:
                     description:
                         "The requested site or page template set could not be found."
-            tags: ["PageTemplateSet"]
+            tags:
+                -   "PageTemplateSet"
         patch:
             # @review
             description:
@@ -9290,7 +9584,8 @@ paths:
                 409:
                     description:
                         "A page template set with the same name already exists."
-            tags: ["PageTemplateSet"]
+            tags:
+                -   "PageTemplateSet"
         put:
             # @review
             description:
@@ -9345,7 +9640,8 @@ paths:
                 409:
                     description:
                         "A page template set with the same name or key already exists."
-            tags: ["PageTemplateSet"]
+            tags:
+                -   "PageTemplateSet"
     "/sites/{siteExternalReferenceCode}/page-template-sets/{pageTemplateSetExternalReferenceCode}/page-templates":
         get:
             # @review
@@ -9393,7 +9689,8 @@ paths:
                                     $ref: "#/components/schemas/PageTemplate"
                                 type: array
             # @review
-            tags: ["PageTemplate"]
+            tags:
+                -   "PageTemplate"
         post:
             # @review
             description:
@@ -9440,7 +9737,8 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PageTemplate"
             # @review
-            tags: ["PageTemplate"]
+            tags:
+                -   "PageTemplate"
     "/sites/{siteExternalReferenceCode}/page-template-sets/{pageTemplateSetExternalReferenceCode}/permissions":
         get:
             operationId: getSitePageTemplateSetPermissionsPage
@@ -9472,7 +9770,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["PageTemplateSet"]
+            tags:
+                -   "PageTemplateSet"
         put:
             operationId: putSitePageTemplateSetPermissionsPage
             parameters:
@@ -9495,7 +9794,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["PageTemplateSet"]
+            tags:
+                -   "PageTemplateSet"
     "/sites/{siteExternalReferenceCode}/page-templates":
         get:
             # @review
@@ -9559,7 +9859,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/PageTemplate"
                                 type: array
-            tags: ["PageTemplate"]
+            tags:
+                -   "PageTemplate"
         post:
             # @review
             description:
@@ -9589,7 +9890,8 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/PageTemplate"
             # @review
-            tags: ["PageTemplate"]
+            tags:
+                -   "PageTemplate"
     "/sites/{siteExternalReferenceCode}/page-templates/{pageTemplateExternalReferenceCode}":
         delete:
             # @review
@@ -9612,7 +9914,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["PageTemplate"]
+            tags:
+                -   "PageTemplate"
         get:
             # @review
             description:
@@ -9650,7 +9953,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/PageTemplate"
-            tags: ["PageTemplate"]
+            tags:
+                -   "PageTemplate"
         patch:
             # @review
             description:
@@ -9696,7 +10000,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/PageTemplate"
-            tags: ["PageTemplate"]
+            tags:
+                -   "PageTemplate"
         put:
             # @review
             description:
@@ -9742,7 +10047,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/PageTemplate"
-            tags: ["PageTemplate"]
+            tags:
+                -   "PageTemplate"
     "/sites/{siteExternalReferenceCode}/page-templates/{pageTemplateExternalReferenceCode}/page-specifications":
         get:
             # @review
@@ -9788,7 +10094,8 @@ paths:
                     description:
                         "The requested page template could not be found."
             # @review
-            tags: ["PageSpecification"]
+            tags:
+                -   "PageSpecification"
         post:
             # @review
             description:
@@ -9835,7 +10142,8 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ContentPageSpecification"
             # @review
-            tags: ["PageTemplate"]
+            tags:
+                -   "PageTemplate"
     "/sites/{siteExternalReferenceCode}/page-templates/{pageTemplateExternalReferenceCode}/permissions":
         get:
             operationId: getSitePageTemplatePermissionsPage
@@ -9867,7 +10175,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["PageTemplate"]
+            tags:
+                -   "PageTemplate"
         put:
             operationId: putSitePageTemplatePermissionsPage
             parameters:
@@ -9890,7 +10199,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["PageTemplate"]
+            tags:
+                -   "PageTemplate"
     "/sites/{siteExternalReferenceCode}/permissions":
         get:
             operationId: getSitePermissionsPage
@@ -9917,7 +10227,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Site"]
+            tags:
+                -   "Site"
         put:
             operationId: putSitePermissionsPage
             parameters:
@@ -9935,7 +10246,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Site"]
+            tags:
+                -   "Site"
     "/sites/{siteExternalReferenceCode}/site-pages":
         get:
             # @review
@@ -10008,7 +10320,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/SitePage"
                                 type: array
-            tags: ["SitePage"]
+            tags:
+                -   "SitePage"
         post:
             # @review
             description:
@@ -10049,7 +10362,8 @@ paths:
                     description:
                         "The friendly URL is already in use or matches a reserved keyword, or the site page type is not allowed for this site page."
             # @review
-            tags: ["SitePage"]
+            tags:
+                -   "SitePage"
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}":
         delete:
             # @review
@@ -10081,7 +10395,8 @@ paths:
                 409:
                     description:
                         "The site page cannot be deleted because the site page that would become the first one is not allowed in that position."
-            tags: ["SitePage"]
+            tags:
+                -   "SitePage"
         get:
             # @review
             description:
@@ -10125,7 +10440,8 @@ paths:
                 404:
                     description:
                         "The requested site page could not be found."
-            tags: ["SitePage"]
+            tags:
+                -   "SitePage"
         patch:
             # @review
             description:
@@ -10185,7 +10501,8 @@ paths:
                 409:
                     description:
                         "The friendly URL is already in use or matches a reserved keyword, or the site page type is not allowed for this site page."
-            tags: ["SitePage"]
+            tags:
+                -   "SitePage"
         put:
             # @review
             description:
@@ -10242,7 +10559,8 @@ paths:
                 409:
                     description:
                         "The friendly URL is already in use or matches a reserved keyword, or the site page type is not allowed for this site page."
-            tags: ["SitePage"]
+            tags:
+                -   "SitePage"
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/friendly-url-history":
         get:
             # @review
@@ -10280,7 +10598,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FriendlyUrlHistory"
-            tags: ["FriendlyUrlHistory"]
+            tags:
+                -   "FriendlyUrlHistory"
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/page-specification-versions":
         get:
             description:
@@ -10322,7 +10641,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/PageSpecificationVersion"
                                 type: array
-            tags: ["PageSpecificationVersion"]
+            tags:
+                -   "PageSpecificationVersion"
             x-feature-flag: LPD-10622
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/page-specification-versions/{pageSpecificationVersionExternalReferenceCode}":
         delete:
@@ -10350,7 +10670,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["PageSpecificationVersion"]
+            tags:
+                -   "PageSpecificationVersion"
             x-feature-flag: LPD-10622
         get:
             description:
@@ -10393,7 +10714,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/PageSpecificationVersion"
-            tags: ["PageSpecificationVersion"]
+            tags:
+                -   "PageSpecificationVersion"
             x-feature-flag: LPD-10622
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/page-specification-versions/{pageSpecificationVersionExternalReferenceCode}/page-specification":
         get:
@@ -10437,7 +10759,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/PageSpecification"
-            tags: ["PageSpecification"]
+            tags:
+                -   "PageSpecification"
             x-feature-flag: LPD-10622
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/page-specification-versions/{pageSpecificationVersionExternalReferenceCode}/page-specification-version-page-experiences":
         get:
@@ -10485,7 +10808,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/PageSpecificationVersionPageExperience"
                                 type: array
-            tags: ["PageSpecificationVersionPageExperience"]
+            tags:
+                -   "PageSpecificationVersionPageExperience"
             x-feature-flag: LPD-10622
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/page-specification-versions/{pageSpecificationVersionExternalReferenceCode}/restore":
         post:
@@ -10517,7 +10841,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/PageSpecification"
-            tags: ["PageSpecificationVersion"]
+            tags:
+                -   "PageSpecificationVersion"
             x-feature-flag: LPD-10622
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/page-specifications":
         get:
@@ -10564,7 +10889,8 @@ paths:
                     description:
                         "The requested site page could not be found."
             # @review
-            tags: ["PageSpecification"]
+            tags:
+                -   "PageSpecification"
         post:
             # @review
             description:
@@ -10616,7 +10942,8 @@ paths:
                     description:
                         "A page experience key is duplicated, or the page is locked by another user."
             # @review
-            tags: ["SitePage"]
+            tags:
+                -   "SitePage"
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/permissions":
         get:
             operationId: getSiteSitePagePermissionsPage
@@ -10648,7 +10975,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["SitePage"]
+            tags:
+                -   "SitePage"
         put:
             operationId: putSiteSitePagePermissionsPage
             parameters:
@@ -10671,7 +10999,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["SitePage"]
+            tags:
+                -   "SitePage"
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/site-pages":
         get:
             # @review
@@ -10726,7 +11055,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/SitePage"
                                 type: array
-            tags: ["SitePage"]
+            tags:
+                -   "SitePage"
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/widget-instances":
         get:
             # @review
@@ -10775,7 +11105,8 @@ paths:
                     description:
                         "The requested site page could not be found."
             # @review
-            tags: ["WidgetPageWidgetInstance"]
+            tags:
+                -   "WidgetPageWidgetInstance"
             x-feature-flag: LPD-74328
         post:
             # @review
@@ -10829,7 +11160,8 @@ paths:
                     description:
                         "The requested site page could not be found."
             # @review
-            tags: ["WidgetPageWidgetInstance"]
+            tags:
+                -   "WidgetPageWidgetInstance"
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/site-pages/{sitePageExternalReferenceCode}/widget-instances/{widgetInstanceExternalReferenceCode}":
         delete:
@@ -10864,7 +11196,8 @@ paths:
                 404:
                     description:
                         "The requested site page or widget instance could not be found."
-            tags: ["WidgetPageWidgetInstance"]
+            tags:
+                -   "WidgetPageWidgetInstance"
             x-feature-flag: LPD-74328
         get:
             # @review
@@ -10914,7 +11247,8 @@ paths:
                 404:
                     description:
                         "The requested site page or widget instance could not be found."
-            tags: ["WidgetPageWidgetInstance"]
+            tags:
+                -   "WidgetPageWidgetInstance"
             x-feature-flag: LPD-74328
         patch:
             # @review
@@ -10972,7 +11306,8 @@ paths:
                 404:
                     description:
                         "The requested site page or widget instance could not be found."
-            tags: ["WidgetPageWidgetInstance"]
+            tags:
+                -   "WidgetPageWidgetInstance"
             x-feature-flag: LPD-74328
         put:
             # @review
@@ -11030,7 +11365,8 @@ paths:
                 404:
                     description:
                         "The requested site page could not be found."
-            tags: ["WidgetPageWidgetInstance"]
+            tags:
+                -   "WidgetPageWidgetInstance"
             x-feature-flag: LPD-74328
     "/sites/{siteExternalReferenceCode}/style-books":
         get:
@@ -11095,7 +11431,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/StyleBook"
                                 type: array
-            tags: ["StyleBook"]
+            tags:
+                -   "StyleBook"
         post:
             # @review
             description:
@@ -11125,7 +11462,8 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/StyleBook"
             # @review
-            tags: ["StyleBook"]
+            tags:
+                -   "StyleBook"
     "/sites/{siteExternalReferenceCode}/style-books/{styleBookExternalReferenceCode}":
         delete:
             # @review
@@ -11148,7 +11486,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["StyleBook"]
+            tags:
+                -   "StyleBook"
         get:
             # @review
             description:
@@ -11186,7 +11525,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/StyleBook"
-            tags: ["StyleBook"]
+            tags:
+                -   "StyleBook"
         patch:
             # @review
             description:
@@ -11232,7 +11572,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/StyleBook"
-            tags: ["StyleBook"]
+            tags:
+                -   "StyleBook"
         put:
             # @review
             description:
@@ -11278,7 +11619,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/StyleBook"
-            tags: ["StyleBook"]
+            tags:
+                -   "StyleBook"
     "/sites/{siteExternalReferenceCode}/utility-pages":
         get:
             # @review
@@ -11345,7 +11687,8 @@ paths:
                 404:
                     description:
                         "The requested site could not be found."
-            tags: ["UtilityPage"]
+            tags:
+                -   "UtilityPage"
         post:
             # @review
             description:
@@ -11384,7 +11727,8 @@ paths:
                     description:
                         "A utility page of the same type with the same name already exists."
             # @review
-            tags: ["UtilityPage"]
+            tags:
+                -   "UtilityPage"
     "/sites/{siteExternalReferenceCode}/utility-pages/{utilityPageExternalReferenceCode}":
         delete:
             # @review
@@ -11410,7 +11754,8 @@ paths:
                 404:
                     description:
                         "The requested site or utility page could not be found."
-            tags: ["UtilityPage"]
+            tags:
+                -   "UtilityPage"
         get:
             # @review
             description:
@@ -11451,7 +11796,8 @@ paths:
                 404:
                     description:
                         "The requested site or utility page could not be found."
-            tags: ["UtilityPage"]
+            tags:
+                -   "UtilityPage"
         patch:
             # @review
             description:
@@ -11506,7 +11852,8 @@ paths:
                 409:
                     description:
                         "A utility page of the same type with the same name already exists."
-            tags: ["UtilityPage"]
+            tags:
+                -   "UtilityPage"
         put:
             # @review
             description:
@@ -11561,7 +11908,8 @@ paths:
                 409:
                     description:
                         "A utility page of the same type with the same name already exists."
-            tags: ["UtilityPage"]
+            tags:
+                -   "UtilityPage"
     "/sites/{siteExternalReferenceCode}/utility-pages/{utilityPageExternalReferenceCode}/friendly-url-history":
         get:
             # @review
@@ -11602,7 +11950,8 @@ paths:
                 404:
                     description:
                         "The requested site or utility page could not be found."
-            tags: ["FriendlyUrlHistory"]
+            tags:
+                -   "FriendlyUrlHistory"
     "/sites/{siteExternalReferenceCode}/utility-pages/{utilityPageExternalReferenceCode}/page-specifications":
         get:
             # @review
@@ -11648,7 +11997,8 @@ paths:
                     description:
                         "The requested site or utility page could not be found."
             # @review
-            tags: ["PageSpecification"]
+            tags:
+                -   "PageSpecification"
         post:
             # @review
             description:
@@ -11700,7 +12050,8 @@ paths:
                     description:
                         "The requested site or utility page could not be found."
             # @review
-            tags: ["UtilityPage"]
+            tags:
+                -   "UtilityPage"
     "/sites/{siteExternalReferenceCode}/utility-pages/{utilityPageExternalReferenceCode}/permissions":
         get:
             operationId: getSiteUtilityPagePermissionsPage
@@ -11732,7 +12083,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["UtilityPage"]
+            tags:
+                -   "UtilityPage"
         put:
             operationId: putSiteUtilityPagePermissionsPage
             parameters:
@@ -11755,7 +12107,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["UtilityPage"]
+            tags:
+                -   "UtilityPage"
     /site-templates:
         get:
             description:
@@ -11795,7 +12148,8 @@ paths:
                                 type: array
                     description:
                         default response
-            tags: ["SiteTemplate"]
+            tags:
+                -   "SiteTemplate"
     /sites:
         get:
             description:
@@ -11845,7 +12199,8 @@ paths:
                                 type: array
                     description:
                         default response
-            tags: ["Site"]
+            tags:
+                -   "Site"
         post:
             description:
                 Adds a new site
@@ -11869,7 +12224,8 @@ paths:
                                 $ref: "#/components/schemas/Site"
                     description:
                         default response
-            tags: ["Site"]
+            tags:
+                -   "Site"
     /sites/site-initializer:
         post:
             description:
@@ -11897,7 +12253,8 @@ paths:
                                 $ref: "#/components/schemas/Site"
                     description:
                         default response
-            tags: ["Site"]
+            tags:
+                -   "Site"
     /sites/{siteExternalReferenceCode}:
         delete:
             description:
@@ -11914,7 +12271,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Site"]
+            tags:
+                -   "Site"
         get:
             operationId: getSite
             parameters:
@@ -11934,7 +12292,8 @@ paths:
                                 $ref: "#/components/schemas/Site"
                     description:
                         default response
-            tags: ["Site"]
+            tags:
+                -   "Site"
         put:
             description:
                 Updates a site and all of its associated content.
@@ -11962,7 +12321,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Site"
-            tags: ["Site"]
+            tags:
+                -   "Site"
     /sites/{siteExternalReferenceCode}/activate:
         put:
             description:
@@ -11987,7 +12347,8 @@ paths:
                 404:
                     description:
                         The specified Site was not found
-            tags: ["Site"]
+            tags:
+                -   "Site"
     /sites/{siteExternalReferenceCode}/deactivate:
         put:
             description:
@@ -12015,7 +12376,8 @@ paths:
                 405:
                     description:
                         System sites cannot be deactivated
-            tags: ["Site"]
+            tags:
+                -   "Site"
     /sites/{siteExternalReferenceCode}/site-initializer:
         get:
             operationId: getSiteSiteInitializer
@@ -12032,7 +12394,8 @@ paths:
                             schema:
                                 format: binary
                                 type: string
-            tags: ["Site"]
+            tags:
+                -   "Site"
             x-feature-flag: LPD-19870
         put:
             description:
@@ -12064,4 +12427,5 @@ paths:
                                 $ref: "#/components/schemas/Site"
                     description:
                         default response
-            tags: ["Site"]
+            tags:
+                -   "Site"

@@ -31,7 +31,10 @@ components:
                     type: string
                     writeOnly: true
                 role:
-                    enum: [ib, idp, sp]
+                    enum:
+                        -   ib
+                        -   idp
+                        -   sp
                     type: string
                 signMetadata:
                     type: boolean
@@ -85,7 +88,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/SamlProvider"
-            tags: ["SamlProvider"]
+            tags:
+                -   "SamlProvider"
         patch:
             description:
                 Patch the SAML Provider configuration.
@@ -110,7 +114,8 @@ paths:
                     # @review
                     description:
                         SAML provider configuration was successfully created.
-            tags: ["SamlProvider"]
+            tags:
+                -   "SamlProvider"
         post:
             description:
                 Creates a full SAML Provider configuration with peer connections.
@@ -135,4 +140,5 @@ paths:
                     # @review
                     description:
                         SAML provider configuration was successfully created.
-            tags: ["SamlProvider"]
+            tags:
+                -   "SamlProvider"

@@ -136,7 +136,12 @@ components:
                         $ref: "#/components/schemas/Histogram"
                     type: array
                 unit:
-                    enum: [Days, Hours, Months, Weeks, Years]
+                    enum:
+                        -   Days
+                        -   Hours
+                        -   Months
+                        -   Weeks
+                        -   Years
                     type: string
                 value:
                     format: double
@@ -145,7 +150,10 @@ components:
         Index:
             properties:
                 group:
-                    enum: [All, Metric, SLA]
+                    enum:
+                        -   All
+                        -   Metric
+                        -   SLA
                     readOnly: true
                     type: string
                 key:
@@ -214,7 +222,10 @@ components:
                     readOnly: true
                     type: array
                 slaStatus:
-                    enum: [OnTime, Overdue, Untracked]
+                    enum:
+                        -   OnTime
+                        -   Overdue
+                        -   Untracked
                     readOnly: true
                     type: string
                 taskNames:
@@ -447,7 +458,11 @@ components:
                     format: int64
                     type: integer
                 status:
-                    enum: [NEW, PAUSED, RUNNING, STOPPED]
+                    enum:
+                        -   NEW
+                        -   PAUSED
+                        -   RUNNING
+                        -   STOPPED
                     type: string
             type: object
         Task:
@@ -531,7 +546,10 @@ components:
                     type: integer
                 slaStatuses:
                     items:
-                        enum: [OnTime, Overdue, Untracked]
+                        enum:
+                            -   OnTime
+                            -   Overdue
+                            -   Untracked
                         type: string
                     type: array
                 taskNames:
@@ -593,7 +611,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Calendar"
                                 type: array
-            tags: ["Calendar"]
+            tags:
+                -   "Calendar"
     "/indexes":
         get:
             operationId: getIndexesPage
@@ -610,7 +629,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Index"
                                 type: array
-            tags: ["Index"]
+            tags:
+                -   "Index"
     "/indexes/refresh":
         patch:
             operationId: patchIndexRefresh
@@ -627,7 +647,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Index"]
+            tags:
+                -   "Index"
     "/indexes/reindex":
         patch:
             operationId: patchIndexReindex
@@ -644,7 +665,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Index"]
+            tags:
+                -   "Index"
     "/processes":
         post:
             operationId: postProcess
@@ -665,7 +687,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Process"
-            tags: ["Process"]
+            tags:
+                -   "Process"
     "/processes/metrics":
         get:
             operationId: getProcessMetricsPage
@@ -699,7 +722,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ProcessMetric"
                                 type: array
-            tags: ["ProcessMetric"]
+            tags:
+                -   "ProcessMetric"
     "/processes/{processId}":
         delete:
             operationId: deleteProcess
@@ -715,7 +739,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Process"]
+            tags:
+                -   "Process"
         get:
             operationId: getProcess
             parameters:
@@ -734,7 +759,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Process"
-            tags: ["Process"]
+            tags:
+                -   "Process"
         put:
             operationId: putProcess
             parameters:
@@ -757,7 +783,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Process"]
+            tags:
+                -   "Process"
     "/processes/{processId}/assignees":
         post:
             operationId: postProcessAssigneesPage
@@ -789,7 +816,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Assignee"
                                 type: array
-            tags: ["Assignee"]
+            tags:
+                -   "Assignee"
     "/processes/{processId}/assignees/metrics":
         post:
             operationId: postProcessAssigneeMetricsPage
@@ -833,7 +861,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/AssigneeMetric"
                                 type: array
-            tags: ["AssigneeMetric"]
+            tags:
+                -   "AssigneeMetric"
     "/processes/{processId}/histograms/metrics":
         get:
             operationId: getProcessHistogramMetric
@@ -858,7 +887,12 @@ paths:
                     name: unit
                     required: true
                     schema:
-                        enum: [Days, Hours, Months, Weeks, Years]
+                        enum:
+                            -   Days
+                            -   Hours
+                            -   Months
+                            -   Weeks
+                            -   Years
                         type: string
             responses:
                 200:
@@ -869,7 +903,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/HistogramMetric"
-            tags: ["HistogramMetric"]
+            tags:
+                -   "HistogramMetric"
     "/processes/{processId}/instances":
         get:
             operationId: getProcessInstancesPage
@@ -916,7 +951,10 @@ paths:
                     name: slaStatuses
                     schema:
                         items:
-                            enum: [OnTime, Overdue, Untracked]
+                            enum:
+                                -   OnTime
+                                -   Overdue
+                                -   Untracked
                             type: string
                         type: array
                 -   in: query
@@ -927,7 +965,9 @@ paths:
                     name: statuses
                     schema:
                         items:
-                            enum: [Completed, Pending]
+                            enum:
+                                -   Completed
+                                -   Pending
                             type: string
                         type: array
                 -   in: query
@@ -949,7 +989,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Instance"
                                 type: array
-            tags: ["Instance"]
+            tags:
+                -   "Instance"
         post:
             operationId: postProcessInstance
             parameters:
@@ -976,7 +1017,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Instance"
-            tags: ["Instance"]
+            tags:
+                -   "Instance"
     "/processes/{processId}/instances/{instanceId}":
         delete:
             operationId: deleteProcessInstance
@@ -998,7 +1040,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Instance"]
+            tags:
+                -   "Instance"
         get:
             operationId: getProcessInstance
             parameters:
@@ -1023,7 +1066,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Instance"
-            tags: ["Instance"]
+            tags:
+                -   "Instance"
         patch:
             operationId: patchProcessInstance
             parameters:
@@ -1052,7 +1096,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Instance"]
+            tags:
+                -   "Instance"
     "/processes/{processId}/instances/{instanceId}/complete":
         patch:
             operationId: patchProcessInstanceComplete
@@ -1082,7 +1127,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Instance"]
+            tags:
+                -   "Instance"
     "/processes/{processId}/last-sla-result":
         get:
             operationId: getProcessLastSLAResult
@@ -1102,7 +1148,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/SLAResult"
-            tags: ["SLAResult"]
+            tags:
+                -   "SLAResult"
     "/processes/{processId}/metrics":
         get:
             operationId: getProcessMetric
@@ -1136,7 +1183,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ProcessMetric"
-            tags: ["ProcessMetric"]
+            tags:
+                -   "ProcessMetric"
     "/processes/{processId}/nodes":
         get:
             operationId: getProcessNodesPage
@@ -1160,7 +1208,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Node"
                                 type: array
-            tags: ["Node"]
+            tags:
+                -   "Node"
         post:
             operationId: postProcessNode
             parameters:
@@ -1187,7 +1236,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Node"
-            tags: ["Node"]
+            tags:
+                -   "Node"
     "/processes/{processId}/nodes/metrics":
         get:
             operationId: getProcessNodeMetricsPage
@@ -1245,7 +1295,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/NodeMetric"
                                 type: array
-            tags: ["NodeMetric"]
+            tags:
+                -   "NodeMetric"
     "/processes/{processId}/nodes/{nodeId}":
         delete:
             operationId: deleteProcessNode
@@ -1267,7 +1318,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Node"]
+            tags:
+                -   "Node"
     "/processes/{processId}/process-versions":
         get:
             operationId: getProcessProcessVersionsPage
@@ -1291,7 +1343,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ProcessVersion"
                                 type: array
-            tags: ["ProcessVersion"]
+            tags:
+                -   "ProcessVersion"
     "/processes/{processId}/roles":
         get:
             operationId: getProcessRolesPage
@@ -1319,7 +1372,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Role"
                                 type: array
-            tags: ["Role"]
+            tags:
+                -   "Role"
     "/processes/{processId}/slas":
         get:
             operationId: getProcessSLAsPage
@@ -1356,7 +1410,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/SLA"
                                 type: array
-            tags: ["SLA"]
+            tags:
+                -   "SLA"
         post:
             operationId: postProcessSLA
             parameters:
@@ -1391,7 +1446,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/GenericError"
-            tags: ["SLA"]
+            tags:
+                -   "SLA"
     "/processes/{processId}/tasks":
         get:
             operationId: getProcessTasksPage
@@ -1415,7 +1471,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Task"
                                 type: array
-            tags: ["Task"]
+            tags:
+                -   "Task"
         post:
             operationId: postProcessTask
             parameters:
@@ -1442,7 +1499,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Task"
-            tags: ["Task"]
+            tags:
+                -   "Task"
     "/processes/{processId}/tasks/{taskId}":
         delete:
             operationId: deleteProcessTask
@@ -1464,7 +1522,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Task"]
+            tags:
+                -   "Task"
         get:
             operationId: getProcessTask
             parameters:
@@ -1489,7 +1548,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Task"
-            tags: ["Task"]
+            tags:
+                -   "Task"
         patch:
             operationId: patchProcessTask
             parameters:
@@ -1518,7 +1578,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Task"]
+            tags:
+                -   "Task"
     "/processes/{processId}/tasks/{taskId}/complete":
         patch:
             operationId: patchProcessTaskComplete
@@ -1548,7 +1609,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Task"]
+            tags:
+                -   "Task"
     "/processes/{processId}/title":
         get:
             operationId: getProcessTitle
@@ -1565,7 +1627,8 @@ paths:
                         text/plain:
                             schema:
                                 type: string
-            tags: ["Process"]
+            tags:
+                -   "Process"
     "/reindex/statuses":
         get:
             operationId: getReindexStatusesPage
@@ -1582,7 +1645,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ReindexStatus"
                                 type: array
-            tags: ["ReindexStatus"]
+            tags:
+                -   "ReindexStatus"
     "/slas/{slaId}":
         delete:
             operationId: deleteSLA
@@ -1598,7 +1662,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["SLA"]
+            tags:
+                -   "SLA"
         get:
             operationId: getSLA
             parameters:
@@ -1617,7 +1682,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/SLA"
-            tags: ["SLA"]
+            tags:
+                -   "SLA"
         put:
             operationId: putSLA
             parameters:
@@ -1652,7 +1718,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/GenericError"
-            tags: ["SLA"]
+            tags:
+                -   "SLA"
     "/tasks":
         post:
             operationId: postTasksPage
@@ -1686,7 +1753,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Task"
                                 type: array
-            tags: ["Task"]
+            tags:
+                -   "Task"
     "/time-ranges":
         get:
             operationId: getTimeRangesPage
@@ -1703,4 +1771,5 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TimeRange"
                                 type: array
-            tags: ["TimeRange"]
+            tags:
+                -   "TimeRange"

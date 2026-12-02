@@ -113,7 +113,11 @@ components:
                     type: integer
                 type:
                     default: AssetLibrary
-                    enum: [AssetLibrary, DesignLibrary, Project, Space]
+                    enum:
+                        -   AssetLibrary
+                        -   DesignLibrary
+                        -   Project
+                        -   Space
                     type: string
                 userAccounts:
                     description:
@@ -180,11 +184,16 @@ components:
                 stagingType:
                     description:
                         The connected site's staging type.
-                    enum: [LIVE, STAGING]
+                    enum:
+                        -   LIVE
+                        -   STAGING
                     readOnly: true
                     type: string
                 type:
-                    enum: [DesignLibrary, Site, SiteTemplate]
+                    enum:
+                        -   DesignLibrary
+                        -   Site
+                        -   SiteTemplate
                     readOnly: true
                     type: string
             type: object
@@ -447,7 +456,8 @@ paths:
                                 type: array
                     description:
                         default response
-            tags: ["AssetLibrary"]
+            tags:
+                -   "AssetLibrary"
         post:
             description:
                 Adds a new asset library
@@ -471,7 +481,8 @@ paths:
                                 $ref: "#/components/schemas/AssetLibrary"
                     description:
                         default response
-            tags: ["AssetLibrary"]
+            tags:
+                -   "AssetLibrary"
     "/asset-libraries/pinned-by-me":
         get:
             description:
@@ -501,7 +512,8 @@ paths:
                                 type: array
                     description:
                         default response
-            tags: ["AssetLibrary"]
+            tags:
+                -   "AssetLibrary"
     "/asset-libraries/{assetLibraryExternalReferenceCode}":
         delete:
             description:
@@ -520,7 +532,8 @@ paths:
                         application/xml: {}
                     description:
                         default response
-            tags: ["AssetLibrary"]
+            tags:
+                -   "AssetLibrary"
         get:
             description:
                 Retrieves the asset library by external reference code.
@@ -554,7 +567,8 @@ paths:
                                 $ref: "#/components/schemas/AssetLibrary"
                     description:
                         default response
-            tags: ["AssetLibrary"]
+            tags:
+                -   "AssetLibrary"
         patch:
             description:
                 Updates the asset library using only the fields received in the request body with the given external reference code. Any other fields are left untouched.
@@ -584,7 +598,8 @@ paths:
                                 $ref: "#/components/schemas/AssetLibrary"
                     description:
                         default response
-            tags: ["AssetLibrary"]
+            tags:
+                -   "AssetLibrary"
         put:
             description:
                 Replaces the asset library with information sent in the request body with the given external reference code. Any missing fields are deleted unless they are required.
@@ -614,7 +629,8 @@ paths:
                                 $ref: "#/components/schemas/AssetLibrary"
                     description:
                         default response
-            tags: ["AssetLibrary"]
+            tags:
+                -   "AssetLibrary"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/connected-sites":
         get:
             description:
@@ -653,7 +669,8 @@ paths:
                                 type: array
                     description:
                         default response
-            tags: ["ConnectedSite"]
+            tags:
+                -   "ConnectedSite"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/connected-sites/{connectedSiteExternalReferenceCode}":
         delete:
             description:
@@ -677,7 +694,8 @@ paths:
                         application/xml: {}
                     description:
                         default response
-            tags: ["ConnectedSite"]
+            tags:
+                -   "ConnectedSite"
         get:
             description:
                 Gets a connected site from the asset library using the provided external reference codes.
@@ -704,7 +722,8 @@ paths:
                                 $ref: "#/components/schemas/ConnectedSite"
                     description:
                         default response
-            tags: ["ConnectedSite"]
+            tags:
+                -   "ConnectedSite"
         put:
             description:
                 Connects the site with the given external reference code to the asset library.
@@ -739,7 +758,8 @@ paths:
                                 $ref: "#/components/schemas/ConnectedSite"
                     description:
                         default response
-            tags: ["ConnectedSite"]
+            tags:
+                -   "ConnectedSite"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/permissions":
         get:
             operationId: getAssetLibraryPermissionsPage
@@ -766,7 +786,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["AssetLibrary"]
+            tags:
+                -   "AssetLibrary"
         put:
             operationId: putAssetLibraryPermissionsPage
             parameters:
@@ -784,7 +805,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["AssetLibrary"]
+            tags:
+                -   "AssetLibrary"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/pins":
         delete:
             description:
@@ -803,7 +825,8 @@ paths:
                         application/xml: {}
                     description:
                         default response
-            tags: ["AssetLibrary"]
+            tags:
+                -   "AssetLibrary"
         put:
             description:
                 Pins the asset library.
@@ -825,7 +848,8 @@ paths:
                                 $ref: "#/components/schemas/AssetLibrary"
                     description:
                         default response
-            tags: ["AssetLibrary"]
+            tags:
+                -   "AssetLibrary"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/roles":
         get:
             description:
@@ -872,7 +896,8 @@ paths:
                                 type: array
                     description:
                         default response
-            tags: ["Role"]
+            tags:
+                -   "Role"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/user-accounts":
         get:
             description:
@@ -923,7 +948,8 @@ paths:
                                 type: array
                     description:
                         default response
-            tags: ["UserAccount"]
+            tags:
+                -   "UserAccount"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/user-accounts/{userAccountExternalReferenceCode}":
         delete:
             description:
@@ -947,7 +973,8 @@ paths:
                         application/xml: {}
                     description:
                         default response
-            tags: ["UserAccount"]
+            tags:
+                -   "UserAccount"
         get:
             description:
                 Gets a user account connected to the asset library using the provided external reference codes.
@@ -974,7 +1001,8 @@ paths:
                                 $ref: "#/components/schemas/UserAccount"
                     description:
                         default response
-            tags: ["UserAccount"]
+            tags:
+                -   "UserAccount"
         put:
             description:
                 Adds the user account to the asset library using the provided external reference codes.
@@ -1001,7 +1029,8 @@ paths:
                                 $ref: "#/components/schemas/UserAccount"
                     description:
                         default response
-            tags: ["UserAccount"]
+            tags:
+                -   "UserAccount"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/user-accounts/{userAccountExternalReferenceCode}/roles":
         get:
             operationId: getAssetLibraryUserAccountRolesPage
@@ -1029,7 +1058,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Role"
                                 type: array
-            tags: ["Role"]
+            tags:
+                -   "Role"
         put:
             operationId: putAssetLibraryUserAccountRolesPage
             parameters:
@@ -1068,7 +1098,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Role"
                                 type: array
-            tags: ["Role"]
+            tags:
+                -   "Role"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/user-groups":
         get:
             description:
@@ -1119,7 +1150,8 @@ paths:
                                 type: array
                     description:
                         default response
-            tags: ["UserGroup"]
+            tags:
+                -   "UserGroup"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/user-groups/{userGroupExternalReferenceCode}":
         delete:
             description:
@@ -1143,7 +1175,8 @@ paths:
                         application/xml: {}
                     description:
                         default response
-            tags: ["UserGroup"]
+            tags:
+                -   "UserGroup"
         get:
             description:
                 Gets a user group from the asset library.
@@ -1170,7 +1203,8 @@ paths:
                                 $ref: "#/components/schemas/UserGroup"
                     description:
                         default response
-            tags: ["UserGroup"]
+            tags:
+                -   "UserGroup"
         put:
             description:
                 Associates the user group with the given external reference code to the asset library.
@@ -1197,7 +1231,8 @@ paths:
                                 $ref: "#/components/schemas/UserGroup"
                     description:
                         default response
-            tags: ["UserGroup"]
+            tags:
+                -   "UserGroup"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/user-groups/{userGroupExternalReferenceCode}/roles":
         get:
             operationId: getAssetLibraryUserGroupRolesPage
@@ -1225,7 +1260,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Role"
                                 type: array
-            tags: ["Role"]
+            tags:
+                -   "Role"
         put:
             operationId: putAssetLibraryUserGroupRolesPage
             parameters:
@@ -1264,4 +1300,5 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Role"
                                 type: array
-            tags: ["Role"]
+            tags:
+                -   "Role"

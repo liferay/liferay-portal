@@ -100,7 +100,8 @@ spec:
                     -   "s3://{{ "{{" }}inputs.parameters.s3-bucket-id}}/"
                     -   "--only-show-errors"
                     -   "--recursive"
-                command: ["aws"]
+                command:
+                    -   "aws"
                 env:
                     -   name: HOME
                         value: /tmp
@@ -139,7 +140,8 @@ spec:
                         valueFrom:
                             path: /tmp/s3-bucket-id-inactive.txt
             script:
-                command: [sh]
+                command:
+                    -   sh
                 image: "{{ .Values.images.helmKubectl.repository }}:{{ .Values.images.helmKubectl.tag }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -158,7 +160,8 @@ spec:
                         valueFrom:
                             path: /tmp/s3-recovery-point-arn.txt
             script:
-                command: [sh]
+                command:
+                    -   sh
                 env:
                     -   name: HOME
                         value: /tmp
@@ -173,7 +176,8 @@ spec:
                     -   restart
                     -   statefulset
                     -   "{{ "{{" }}inputs.parameters.liferay-workload-name}}"
-                command: [kubectl]
+                command:
+                    -   kubectl
                 image: "{{ .Values.images.helmKubectl.repository }}:{{ .Values.images.helmKubectl.tag }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -188,7 +192,8 @@ spec:
                     -   statefulset
                     -   "{{ "{{" }}inputs.parameters.liferay-workload-name}}"
                     -   --timeout={{ .Values.liferayWorkload.rolloutTimeout }}
-                command: [kubectl]
+                command:
+                    -   kubectl
                 image: "{{ .Values.images.helmKubectl.repository }}:{{ .Values.images.helmKubectl.tag }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -294,7 +299,8 @@ spec:
             name: main
         -   name: reset-restore-phase
             script:
-                command: [sh]
+                command:
+                    -   sh
                 image: "{{ .Values.images.helmKubectl.repository }}:{{ .Values.images.helmKubectl.tag }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -307,7 +313,8 @@ spec:
                     -   name: s3-recovery-point-arn
             name: restore-s3-bucket
             script:
-                command: [sh]
+                command:
+                    -   sh
                 env:
                     -   name: HOME
                         value: /tmp
@@ -373,7 +380,8 @@ spec:
                     -   name: data-inactive
             name: sanitize-database
             script:
-                command: [sh]
+                command:
+                    -   sh
                 env:
                     -   name: DATABASE_ENDPOINT
                         valueFrom:
@@ -414,7 +422,8 @@ spec:
                     -   name: expected-generation
             name: wait-for-infrastructure
             script:
-                command: [sh]
+                command:
+                    -   sh
                 image: "{{ .Values.images.helmKubectl.repository }}:{{ .Values.images.helmKubectl.tag }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}

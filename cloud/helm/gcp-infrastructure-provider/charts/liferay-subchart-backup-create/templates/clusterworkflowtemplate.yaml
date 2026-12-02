@@ -67,7 +67,8 @@ spec:
                         valueFrom:
                             path: /tmp/project-id.txt
             script:
-                command: [sh]
+                command:
+                    -   sh
                 image: "{{ .Values.images.helmKubectl.repository }}:{{ .Values.images.helmKubectl.tag }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -96,7 +97,8 @@ spec:
                     -   name: backup-name
             name: wait-for-backup
             script:
-                command: [sh]
+                command:
+                    -   sh
                 image: "{{ .Values.images.helmKubectl.repository }}:{{ .Values.images.helmKubectl.tag }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}

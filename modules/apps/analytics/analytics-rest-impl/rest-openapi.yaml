@@ -40,4 +40,5 @@ paths:
                                 type: string
                     description:
                         Unexpected error
-            tags: ["GraphQL"]
+            tags:
+                -   "GraphQL"

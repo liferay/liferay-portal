@@ -1958,7 +1958,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrder"]
+            tags:
+                -   "PlacedOrder"
     /channels/by-externalReferenceCode/{externalReferenceCode}/placed-orders:
         get:
             description:
@@ -2017,7 +2018,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrder"]
+            tags:
+                -   "PlacedOrder"
     /channels/{channelId}/accounts/{accountId}/placed-orders:
         get:
             description:
@@ -2076,7 +2078,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrder"]
+            tags:
+                -   "PlacedOrder"
     /channels/{channelId}/placed-orders:
         get:
             description:
@@ -2135,7 +2138,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrder"]
+            tags:
+                -   "PlacedOrder"
     /placed-order-comments/by-externalReferenceCode/{externalReferenceCode}:
         get:
             description:
@@ -2197,7 +2201,8 @@ paths:
                     description:
                         Unexpected error
             summary: Gets a Note by ERC.
-            tags: ["PlacedOrderComment"]
+            tags:
+                -   "PlacedOrderComment"
     /placed-order-comments/{placedOrderCommentId}:
         get:
             description:
@@ -2259,7 +2264,8 @@ paths:
                     description:
                         Unexpected error
             summary: Gets a Note by ID.
-            tags: ["PlacedOrderComment"]
+            tags:
+                -   "PlacedOrderComment"
     /placed-order-items/by-externalReferenceCode/{externalReferenceCode}:
         get:
             description:
@@ -2320,7 +2326,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrderItem"]
+            tags:
+                -   "PlacedOrderItem"
     /placed-order-items/by-externalReferenceCode/{externalReferenceCode}/placed-order-item-shipments:
         get:
             description:
@@ -2372,7 +2379,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrderItemShipment"]
+            tags:
+                -   "PlacedOrderItemShipment"
     /placed-order-items/{placedOrderItemId}:
         get:
             description:
@@ -2433,7 +2441,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrderItem"]
+            tags:
+                -   "PlacedOrderItem"
     /placed-order-items/{placedOrderItemId}/placed-order-item-shipments:
         get:
             description:
@@ -2485,7 +2494,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrderItemShipment"]
+            tags:
+                -   "PlacedOrderItemShipment"
     /placed-orders/by-externalReferenceCode/{externalReferenceCode}:
         get:
             description:
@@ -2548,7 +2558,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrder"]
+            tags:
+                -   "PlacedOrder"
         patch:
             description:
                 Partially updates the placed order addressed by external reference code. Applies JSON Merge Patch semantics to a small set of buyer-editable fields (name, printedNote, purchaseOrderNumber) plus custom expando attributes; the order must not be OPEN. Returns 404 when the ERC does not resolve and 422 when the order status forbids the patch.
@@ -2629,7 +2640,8 @@ paths:
                     description:
                         Unexpected error
             summary: Updates a Placed Order by external reference code.
-            tags: ["PlacedOrder"]
+            tags:
+                -   "PlacedOrder"
     /placed-orders/by-externalReferenceCode/{externalReferenceCode}/attachments:
         get:
             description:
@@ -2687,7 +2699,8 @@ paths:
                     description:
                         Unexpected error
             summary: Gets a list of attachments related to an order.
-            tags: ["Attachment"]
+            tags:
+                -   "Attachment"
     /placed-orders/by-externalReferenceCode/{externalReferenceCode}/attachments/by-base64:
         post:
             description:
@@ -2774,7 +2787,8 @@ paths:
                     description:
                         Unexpected error
             summary: Creates an attachment related to an order.
-            tags: ["Attachment"]
+            tags:
+                -   "Attachment"
     /placed-orders/by-externalReferenceCode/{externalReferenceCode}/attachments/by-externalReferenceCode/{attachmentExternalReferenceCode}:
         delete:
             description:
@@ -2828,7 +2842,8 @@ paths:
                     description:
                         Unexpected error
             summary: Deletes an attachment by external reference code.
-            tags: ["Attachment"]
+            tags:
+                -   "Attachment"
     /placed-orders/by-externalReferenceCode/{externalReferenceCode}/delivery-term:
         get:
             description:
@@ -2889,7 +2904,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["Term"]
+            tags:
+                -   "Term"
     /placed-orders/by-externalReferenceCode/{externalReferenceCode}/payment-term:
         get:
             description:
@@ -2950,7 +2966,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["Term"]
+            tags:
+                -   "Term"
     /placed-orders/by-externalReferenceCode/{externalReferenceCode}/payment-url:
         get:
             description:
@@ -3010,7 +3027,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrder"]
+            tags:
+                -   "PlacedOrder"
     /placed-orders/by-externalReferenceCode/{externalReferenceCode}/placed-order-billing-address:
         get:
             description:
@@ -3072,7 +3090,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrderAddress"]
+            tags:
+                -   "PlacedOrderAddress"
     /placed-orders/by-externalReferenceCode/{externalReferenceCode}/placed-order-comments:
         get:
             description:
@@ -3131,7 +3150,8 @@ paths:
                     description:
                         Unexpected error
             summary: Gets a list of Comments related to an Order.
-            tags: ["PlacedOrderComment"]
+            tags:
+                -   "PlacedOrderComment"
     /placed-orders/by-externalReferenceCode/{externalReferenceCode}/placed-order-items:
         get:
             description:
@@ -3189,7 +3209,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrderItem"]
+            tags:
+                -   "PlacedOrderItem"
     /placed-orders/by-externalReferenceCode/{externalReferenceCode}/placed-order-shipping-address:
         get:
             description:
@@ -3251,7 +3272,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrderAddress"]
+            tags:
+                -   "PlacedOrderAddress"
     /placed-orders/by-externalReferenceCode/{externalReferenceCode}/shipments:
         get:
             description:
@@ -3313,7 +3335,8 @@ paths:
                     description:
                         Unexpected error
             summary: Gets a list of Shipments related to an Order.
-            tags: ["Shipment"]
+            tags:
+                -   "Shipment"
     /placed-orders/{placedOrderId}:
         get:
             description:
@@ -3375,7 +3398,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrder"]
+            tags:
+                -   "PlacedOrder"
         patch:
             description:
                 Partially updates the placed order addressed by ID. Applies JSON Merge Patch semantics to a small set of buyer-editable fields (name, printedNote, purchaseOrderNumber) plus custom expando attributes; the order must not be OPEN. Returns 422 when the order status forbids the patch.
@@ -3456,7 +3480,8 @@ paths:
                     description:
                         Unexpected error
             summary: Updates a Placed Order.
-            tags: ["PlacedOrder"]
+            tags:
+                -   "PlacedOrder"
     /placed-orders/{placedOrderId}/attachments:
         get:
             description:
@@ -3514,7 +3539,8 @@ paths:
                     description:
                         Unexpected error
             summary: Gets a list of attachments related to an order.
-            tags: ["Attachment"]
+            tags:
+                -   "Attachment"
     /placed-orders/{placedOrderId}/attachments/by-base64:
         post:
             description:
@@ -3601,7 +3627,8 @@ paths:
                     description:
                         Unexpected error
             summary: Creates an attachment related to an order.
-            tags: ["Attachment"]
+            tags:
+                -   "Attachment"
     /placed-orders/{placedOrderId}/attachments/{attachmentId}:
         delete:
             description:
@@ -3655,7 +3682,8 @@ paths:
                     description:
                         Unexpected error
             summary: Deletes an attachment.
-            tags: ["Attachment"]
+            tags:
+                -   "Attachment"
     /placed-orders/{placedOrderId}/delivery-term:
         get:
             description:
@@ -3717,7 +3745,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["Term"]
+            tags:
+                -   "Term"
     /placed-orders/{placedOrderId}/order-transitions:
         get:
             description:
@@ -3780,7 +3809,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["OrderTransition"]
+            tags:
+                -   "OrderTransition"
         post:
             description:
                 Triggers a transition on the placed order addressed by ID. When a workflowTaskId is supplied the transition is routed through the workflow engine; otherwise the name selects between the platform-defined process-quote and reorder transitions. The reorder transition creates a new draft order and returns its identifier in the orderId field. The order must not be OPEN.
@@ -3860,7 +3890,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["OrderTransition"]
+            tags:
+                -   "OrderTransition"
     /placed-orders/{placedOrderId}/payment-term:
         get:
             description:
@@ -3922,7 +3953,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["Term"]
+            tags:
+                -   "Term"
     /placed-orders/{placedOrderId}/payment-url:
         get:
             description:
@@ -3982,7 +4014,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrder"]
+            tags:
+                -   "PlacedOrder"
     /placed-orders/{placedOrderId}/placed-order-billing-address:
         get:
             description:
@@ -4043,7 +4076,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrderAddress"]
+            tags:
+                -   "PlacedOrderAddress"
     /placed-orders/{placedOrderId}/placed-order-comments:
         get:
             description:
@@ -4101,7 +4135,8 @@ paths:
                     description:
                         Unexpected error
             summary: Gets a list of Comments related to an Order.
-            tags: ["PlacedOrderComment"]
+            tags:
+                -   "PlacedOrderComment"
     /placed-orders/{placedOrderId}/placed-order-items:
         get:
             description:
@@ -4158,7 +4193,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrderItem"]
+            tags:
+                -   "PlacedOrderItem"
     /placed-orders/{placedOrderId}/placed-order-shipping-address:
         get:
             description:
@@ -4219,7 +4255,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["PlacedOrderAddress"]
+            tags:
+                -   "PlacedOrderAddress"
     /placed-orders/{placedOrderId}/shipments:
         get:
             description:
@@ -4277,7 +4314,8 @@ paths:
                                 $ref: "#/components/schemas/Error"
                     description:
                         Unexpected error
-            tags: ["Shipment"]
+            tags:
+                -   "Shipment"
 tags:
     -   description:
             Buyer-visible attachments uploaded against a placed order, such as invoices, delivery notes, or supporting documents. List, create by base64, and delete by ID or external reference code.

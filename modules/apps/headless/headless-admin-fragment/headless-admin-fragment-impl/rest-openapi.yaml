@@ -72,7 +72,9 @@ components:
                         displayType:
                             description:
                                 How the field is displayed in the page editor.
-                            enum: [checkbox, toggle]
+                            enum:
+                                -   checkbox
+                                -   toggle
                             type: string
             description:
                 The type-specific options of a `checkbox` fragment configuration field.
@@ -189,7 +191,9 @@ components:
                 type:
                     description:
                         The comparison operator applied to the other field's value.
-                    enum: [equal, not-equal]
+                    enum:
+                        -   equal
+                        -   not-equal
                     type: string
                 value:
                     description:
@@ -233,7 +237,12 @@ components:
                 dataType:
                     description:
                         The data type the field's value is converted to when it is rendered.
-                    enum: [array, double, int, object, string]
+                    enum:
+                        -   array
+                        -   double
+                        -   int
+                        -   object
+                        -   string
                     type: string
                 description:
                     description:
@@ -256,7 +265,20 @@ components:
                 type:
                     description:
                         The field's type.
-                    enum: [categoryTreeNodeSelector, checkbox, collectionSelector, colorPalette, colorPicker, itemSelector, length, navigationMenuSelector, select, targetCollectionDisplay, text, url, videoSelector]
+                    enum:
+                        -   categoryTreeNodeSelector
+                        -   checkbox
+                        -   collectionSelector
+                        -   colorPalette
+                        -   colorPicker
+                        -   itemSelector
+                        -   length
+                        -   navigationMenuSelector
+                        -   select
+                        -   targetCollectionDisplay
+                        -   text
+                        -   url
+                        -   videoSelector
                     type: string
             required:
                 -   name
@@ -273,7 +295,9 @@ components:
                 configurationRole:
                     description:
                         The role of the field set in the page editor's configuration panel.
-                    enum: [advanced, style]
+                    enum:
+                        -   advanced
+                        -   style
                     type: string
                 customComponentModule:
                     description:
@@ -295,7 +319,25 @@ components:
         FieldType:
             description:
                 A form fragment's input field type.
-            enum: [Boolean, CAPTCHA, Date, DateTime, Email, File, FormButton, FriendlyURL, HTML, LocalizationSelect, LongText, Multiselect, Number, PhoneNumber, Relationship, Select, Stepper, Text]
+            enum:
+                -   Boolean
+                -   CAPTCHA
+                -   Date
+                -   DateTime
+                -   Email
+                -   File
+                -   FormButton
+                -   FriendlyURL
+                -   HTML
+                -   LocalizationSelect
+                -   LongText
+                -   Multiselect
+                -   Number
+                -   PhoneNumber
+                -   Relationship
+                -   Select
+                -   Stepper
+                -   Text
             type: string
         FileURLReference:
             description:
@@ -396,7 +438,9 @@ components:
                 type:
                     description:
                         The fragment's type.
-                    enum: [BasicFragment, FormFragment]
+                    enum:
+                        -   BasicFragment
+                        -   FormFragment
                     type: string
             type: object
         FragmentSet:
@@ -476,7 +520,9 @@ components:
                 status:
                     description:
                         The fragment version's status (Approved or Draft).
-                    enum: [Approved, Draft]
+                    enum:
+                        -   Approved
+                        -   Draft
                     type: string
             type: object
         ItemFragmentConfigurationFieldDefaultValue:
@@ -910,7 +956,12 @@ components:
                 type:
                     description:
                         The validation's type.
-                    enum: [email, number, pattern, text, url]
+                    enum:
+                        -   email
+                        -   number
+                        -   pattern
+                        -   text
+                        -   url
                     type: string
             required:
                 -   type
@@ -993,7 +1044,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/FragmentSet"
                                 type: array
-            tags: ["FragmentSet"]
+            tags:
+                -   "FragmentSet"
             x-feature-flag: LPD-57283
     "/design-libraries/{designLibraryExternalReferenceCode}/fragment-sets/{fragmentSetExternalReferenceCode}":
         delete:
@@ -1016,7 +1068,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["FragmentSet"]
+            tags:
+                -   "FragmentSet"
             x-feature-flag: LPD-57283
         get:
             description:
@@ -1050,7 +1103,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FragmentSet"
-            tags: ["FragmentSet"]
+            tags:
+                -   "FragmentSet"
             x-feature-flag: LPD-57283
     "/sites/{siteExternalReferenceCode}/fragment-sets":
         get:
@@ -1096,7 +1150,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/FragmentSet"
                                 type: array
-            tags: ["FragmentSet"]
+            tags:
+                -   "FragmentSet"
             x-feature-flag: LPD-39244
         post:
             description:
@@ -1125,7 +1180,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FragmentSet"
-            tags: ["FragmentSet"]
+            tags:
+                -   "FragmentSet"
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/fragment-sets/{fragmentSetExternalReferenceCode}":
         delete:
@@ -1148,7 +1204,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["FragmentSet"]
+            tags:
+                -   "FragmentSet"
             x-feature-flag: LPD-39244
         get:
             description:
@@ -1182,7 +1239,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FragmentSet"
-            tags: ["FragmentSet"]
+            tags:
+                -   "FragmentSet"
             x-feature-flag: LPD-39244
         put:
             description:
@@ -1224,7 +1282,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FragmentSet"
-            tags: ["FragmentSet"]
+            tags:
+                -   "FragmentSet"
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/fragment-sets/{fragmentSetExternalReferenceCode}/fragments":
         get:
@@ -1271,7 +1330,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Fragment"
                                 type: array
-            tags: ["Fragment"]
+            tags:
+                -   "Fragment"
             x-feature-flag: LPD-39244
         post:
             description:
@@ -1305,7 +1365,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Fragment"
-            tags: ["Fragment"]
+            tags:
+                -   "Fragment"
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/fragment-sets/{fragmentSetExternalReferenceCode}/resource-files":
         get:
@@ -1352,7 +1413,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ResourceFile"
                                 type: array
-            tags: ["ResourceFile"]
+            tags:
+                -   "ResourceFile"
             x-feature-flag: LPD-39244
         post:
             description:
@@ -1386,7 +1448,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ResourceFile"
-            tags: ["ResourceFile"]
+            tags:
+                -   "ResourceFile"
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/fragment-sets/{fragmentSetExternalReferenceCode}/resource-folders":
         get:
@@ -1433,7 +1496,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ResourceFolder"
                                 type: array
-            tags: ["ResourceFolder"]
+            tags:
+                -   "ResourceFolder"
             x-feature-flag: LPD-39244
         post:
             description:
@@ -1467,7 +1531,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ResourceFolder"
-            tags: ["ResourceFolder"]
+            tags:
+                -   "ResourceFolder"
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/fragments":
         get:
@@ -1513,7 +1578,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Fragment"
                                 type: array
-            tags: ["Fragment"]
+            tags:
+                -   "Fragment"
             x-feature-flag: LPD-39244
         post:
             description:
@@ -1542,7 +1608,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Fragment"
-            tags: ["Fragment"]
+            tags:
+                -   "Fragment"
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/fragments/{fragmentExternalReferenceCode}":
         delete:
@@ -1565,7 +1632,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Fragment"]
+            tags:
+                -   "Fragment"
             x-feature-flag: LPD-39244
         get:
             description:
@@ -1599,7 +1667,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Fragment"
-            tags: ["Fragment"]
+            tags:
+                -   "Fragment"
             x-feature-flag: LPD-39244
         put:
             description:
@@ -1641,7 +1710,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Fragment"
-            tags: ["Fragment"]
+            tags:
+                -   "Fragment"
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/resource-files":
         get:
@@ -1687,7 +1757,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ResourceFile"
                                 type: array
-            tags: ["ResourceFile"]
+            tags:
+                -   "ResourceFile"
             x-feature-flag: LPD-39244
         post:
             description:
@@ -1716,7 +1787,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ResourceFile"
-            tags: ["ResourceFile"]
+            tags:
+                -   "ResourceFile"
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/resource-files/{resourceFileExternalReferenceCode}":
         delete:
@@ -1739,7 +1811,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ResourceFile"]
+            tags:
+                -   "ResourceFile"
             x-feature-flag: LPD-39244
         get:
             description:
@@ -1773,7 +1846,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ResourceFile"
-            tags: ["ResourceFile"]
+            tags:
+                -   "ResourceFile"
             x-feature-flag: LPD-39244
         put:
             description:
@@ -1815,7 +1889,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ResourceFile"
-            tags: ["ResourceFile"]
+            tags:
+                -   "ResourceFile"
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/resource-folders":
         get:
@@ -1861,7 +1936,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ResourceFolder"
                                 type: array
-            tags: ["ResourceFolder"]
+            tags:
+                -   "ResourceFolder"
             x-feature-flag: LPD-39244
         post:
             description:
@@ -1890,7 +1966,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ResourceFolder"
-            tags: ["ResourceFolder"]
+            tags:
+                -   "ResourceFolder"
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/resource-folders/{resourceFolderExternalReferenceCode}":
         delete:
@@ -1913,7 +1990,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ResourceFolder"]
+            tags:
+                -   "ResourceFolder"
             x-feature-flag: LPD-39244
         get:
             description:
@@ -1947,7 +2025,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ResourceFolder"
-            tags: ["ResourceFolder"]
+            tags:
+                -   "ResourceFolder"
             x-feature-flag: LPD-39244
         put:
             description:
@@ -1989,7 +2068,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ResourceFolder"
-            tags: ["ResourceFolder"]
+            tags:
+                -   "ResourceFolder"
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/resource-folders/{resourceFolderExternalReferenceCode}/resource-files":
         get:
@@ -2036,7 +2116,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ResourceFile"
                                 type: array
-            tags: ["ResourceFile"]
+            tags:
+                -   "ResourceFile"
             x-feature-flag: LPD-39244
     "/sites/{siteExternalReferenceCode}/resource-folders/{resourceFolderExternalReferenceCode}/resource-folders":
         get:
@@ -2083,5 +2164,6 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ResourceFolder"
                                 type: array
-            tags: ["ResourceFolder"]
+            tags:
+                -   "ResourceFolder"
             x-feature-flag: LPD-39244

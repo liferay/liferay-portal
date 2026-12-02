@@ -145,7 +145,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Plan"
                                 type: array
-            tags: ["Plan"]
+            tags:
+                -   "Plan"
         post:
             operationId: postPlan
             requestBody:
@@ -165,7 +166,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Plan"
-            tags: ["Plan"]
+            tags:
+                -   "Plan"
     /plans/{internalClassNameKey}/asset-library-scopes:
         get:
             operationId: getPlanInternalClassNameKeyAssetLibraryScopesPage
@@ -193,7 +195,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/AssetLibraryScope"
                                 type: array
-            tags: ["AssetLibraryScope"]
+            tags:
+                -   "AssetLibraryScope"
     /plans/{internalClassNameKey}/fields:
         get:
             operationId: getPlanInternalClassNameKeyFieldsPage
@@ -221,7 +224,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Field"
                                 type: array
-            tags: ["Field"]
+            tags:
+                -   "Field"
     /plans/{internalClassNameKey}/site-scopes:
         get:
             operationId: getPlanInternalClassNameKeySiteScopesPage
@@ -249,7 +253,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/SiteScope"
                                 type: array
-            tags: ["SiteScope"]
+            tags:
+                -   "SiteScope"
     /plans/{internalClassNameKey}/strategies:
         get:
             operationId: getPlanInternalClassNameKeyStrategiesPage
@@ -272,7 +277,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Strategy"
                                 type: array
-            tags: ["Strategy"]
+            tags:
+                -   "Strategy"
     /plans/{internalClassNameKey}/template:
         get:
             operationId: getPlanTemplate
@@ -289,7 +295,8 @@ paths:
                             schema:
                                 format: binary
                                 type: string
-            tags: ["Plan"]
+            tags:
+                -   "Plan"
     /plans/{planId}:
         delete:
             operationId: deletePlan
@@ -305,7 +312,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Plan"]
+            tags:
+                -   "Plan"
         get:
             operationId: getPlan
             parameters:
@@ -324,7 +332,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Plan"
-            tags: ["Plan"]
+            tags:
+                -   "Plan"
         patch:
             operationId: patchPlan
             parameters:
@@ -351,4 +360,5 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Plan"
-            tags: ["Plan"]
+            tags:
+                -   "Plan"

@@ -116,7 +116,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["OAuthClientASLocalMetadata"]
+            tags:
+                -   "OAuthClientASLocalMetadata"
             x-feature-flag: LPD-49855
         get:
             operationId: getOAuthClientASLocalMetadataByExternalReferenceCode
@@ -135,7 +136,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientASLocalMetadata"
-            tags: ["OAuthClientASLocalMetadata"]
+            tags:
+                -   "OAuthClientASLocalMetadata"
             x-feature-flag: LPD-49855
         put:
             operationId: putOAuthClientASLocalMetadataByExternalReferenceCode
@@ -162,7 +164,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientASLocalMetadata"
-            tags: ["OAuthClientASLocalMetadata"]
+            tags:
+                -   "OAuthClientASLocalMetadata"
             x-feature-flag: LPD-49855
     "/oauth-client-as-local-metadatas":
         get:
@@ -180,7 +183,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/OAuthClientASLocalMetadata"
                                 type: array
-            tags: ["OAuthClientASLocalMetadata"]
+            tags:
+                -   "OAuthClientASLocalMetadata"
             x-feature-flag: LPD-49855
         post:
             operationId: postOAuthClientASLocalMetadata
@@ -201,7 +205,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientASLocalMetadata"
-            tags: ["OAuthClientASLocalMetadata"]
+            tags:
+                -   "OAuthClientASLocalMetadata"
             x-feature-flag: LPD-49855
     "/oauth-client-entries":
         get:
@@ -219,7 +224,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/OAuthClientEntry"
                                 type: array
-            tags: ["OAuthClientEntry"]
+            tags:
+                -   "OAuthClientEntry"
             x-feature-flag: LPD-49855
         post:
             operationId: postOAuthClientEntry
@@ -240,7 +246,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientEntry"
-            tags: ["OAuthClientEntry"]
+            tags:
+                -   "OAuthClientEntry"
             x-feature-flag: LPD-49855
     "/oauth-client-entries/by-external-reference-code/{externalReferenceCode}":
         delete:
@@ -256,7 +263,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["OAuthClientEntry"]
+            tags:
+                -   "OAuthClientEntry"
             x-feature-flag: LPD-49855
         get:
             operationId: getOAuthClientEntryByExternalReferenceCode
@@ -275,7 +283,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientEntry"
-            tags: ["OAuthClientEntry"]
+            tags:
+                -   "OAuthClientEntry"
             x-feature-flag: LPD-49855
         put:
             operationId: putOAuthClientEntryByExternalReferenceCode
@@ -302,7 +311,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientEntry"
-            tags: ["OAuthClientEntry"]
+            tags:
+                -   "OAuthClientEntry"
             x-feature-flag: LPD-49855
     "/oauth-client-pr-local-metadata/by-external-reference-code/{externalReferenceCode}":
         delete:
@@ -318,7 +328,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["OAuthClientPRLocalMetadata"]
+            tags:
+                -   "OAuthClientPRLocalMetadata"
             x-feature-flag: LPD-63415
         get:
             operationId: getOAuthClientPRLocalMetadataByExternalReferenceCode
@@ -337,7 +348,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientPRLocalMetadata"
-            tags: ["OAuthClientPRLocalMetadata"]
+            tags:
+                -   "OAuthClientPRLocalMetadata"
             x-feature-flag: LPD-63415
         put:
             operationId: putOAuthClientPRLocalMetadataByExternalReferenceCode
@@ -364,7 +376,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientPRLocalMetadata"
-            tags: ["OAuthClientPRLocalMetadata"]
+            tags:
+                -   "OAuthClientPRLocalMetadata"
             x-feature-flag: LPD-63415
     "/oauth-client-pr-local-metadatas":
         get:
@@ -382,7 +395,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/OAuthClientPRLocalMetadata"
                                 type: array
-            tags: ["OAuthClientPRLocalMetadata"]
+            tags:
+                -   "OAuthClientPRLocalMetadata"
             x-feature-flag: LPD-63415
         post:
             operationId: postOAuthClientPRLocalMetadata
@@ -403,5 +417,6 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/OAuthClientPRLocalMetadata"
-            tags: ["OAuthClientPRLocalMetadata"]
+            tags:
+                -   "OAuthClientPRLocalMetadata"
             x-feature-flag: LPD-63415

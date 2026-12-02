@@ -80,7 +80,9 @@ components:
                 description:
                     type: string
                 editorType:
-                    enum: [freeMarker, richText]
+                    enum:
+                        -   freeMarker
+                        -   richText
                     type: string
                 externalReferenceCode:
                     type: string
@@ -171,7 +173,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/NotificationQueueEntry"
                                 type: array
-            tags: ["NotificationQueueEntry"]
+            tags:
+                -   "NotificationQueueEntry"
         post:
             operationId: postNotificationQueueEntry
             requestBody:
@@ -191,7 +194,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/NotificationQueueEntry"
-            tags: ["NotificationQueueEntry"]
+            tags:
+                -   "NotificationQueueEntry"
     "/notification-queue-entries/{notificationQueueEntryId}":
         delete:
             operationId: deleteNotificationQueueEntry
@@ -207,7 +211,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["NotificationQueueEntry"]
+            tags:
+                -   "NotificationQueueEntry"
         get:
             operationId: getNotificationQueueEntry
             parameters:
@@ -226,7 +231,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/NotificationQueueEntry"
-            tags: ["NotificationQueueEntry"]
+            tags:
+                -   "NotificationQueueEntry"
     "/notification-queue-entries/{notificationQueueEntryId}/resend":
         put:
             operationId: putNotificationQueueEntryResend
@@ -242,7 +248,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["NotificationQueueEntry"]
+            tags:
+                -   "NotificationQueueEntry"
     "/notification-templates":
         get:
             operationId: getNotificationTemplatesPage
@@ -290,7 +297,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/NotificationTemplate"
                                 type: array
-            tags: ["NotificationTemplate"]
+            tags:
+                -   "NotificationTemplate"
         post:
             operationId: postNotificationTemplate
             requestBody:
@@ -310,7 +318,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/NotificationTemplate"
-            tags: ["NotificationTemplate"]
+            tags:
+                -   "NotificationTemplate"
     "/notification-templates/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteNotificationTemplateByExternalReferenceCode
@@ -325,7 +334,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["NotificationTemplate"]
+            tags:
+                -   "NotificationTemplate"
         get:
             operationId: getNotificationTemplateByExternalReferenceCode
             parameters:
@@ -343,7 +353,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/NotificationTemplate"
-            tags: ["NotificationTemplate"]
+            tags:
+                -   "NotificationTemplate"
         put:
             operationId: putNotificationTemplateByExternalReferenceCode
             parameters:
@@ -369,7 +380,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/NotificationTemplate"
-            tags: ["NotificationTemplate"]
+            tags:
+                -   "NotificationTemplate"
     "/notification-templates/{notificationTemplateId}":
         delete:
             operationId: deleteNotificationTemplate
@@ -385,7 +397,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["NotificationTemplate"]
+            tags:
+                -   "NotificationTemplate"
         get:
             operationId: getNotificationTemplate
             parameters:
@@ -404,7 +417,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/NotificationTemplate"
-            tags: ["NotificationTemplate"]
+            tags:
+                -   "NotificationTemplate"
         patch:
             operationId: patchNotificationTemplate
             parameters:
@@ -431,7 +445,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/NotificationTemplate"
-            tags: ["NotificationTemplate"]
+            tags:
+                -   "NotificationTemplate"
         put:
             operationId: putNotificationTemplate
             parameters:
@@ -458,7 +473,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/NotificationTemplate"
-            tags: ["NotificationTemplate"]
+            tags:
+                -   "NotificationTemplate"
     "/notification-templates/{notificationTemplateId}/copy":
         post:
             operationId: postNotificationTemplateCopy
@@ -478,4 +494,5 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/NotificationTemplate"
-            tags: ["NotificationTemplate"]
+            tags:
+                -   "NotificationTemplate"

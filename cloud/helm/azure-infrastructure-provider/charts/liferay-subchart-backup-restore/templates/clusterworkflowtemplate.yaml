@@ -154,7 +154,8 @@ spec:
                         valueFrom:
                             path: /tmp/retained-data-plane-release.txt
             script:
-                command: [sh]
+                command:
+                    -   sh
                 image: "{{ $helmKubectl }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -174,7 +175,8 @@ spec:
                         valueFrom:
                             path: /tmp/storage-account-location.txt
             script:
-                command: [sh]
+                command:
+                    -   sh
                 image: "{{ $helmKubectl }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -199,7 +201,8 @@ spec:
                         valueFrom:
                             path: /tmp/restore-source-data-plane.txt
             script:
-                command: [sh]
+                command:
+                    -   sh
                 env:
                     -   name: AZURE_CONFIG_DIR
                         value: /tmp/azure
@@ -220,7 +223,8 @@ spec:
                         valueFrom:
                             path: /tmp/retained-data-plane.txt
             script:
-                command: [sh]
+                command:
+                    -   sh
                 image: "{{ $helmKubectl }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -232,7 +236,8 @@ spec:
                     -   restart
                     -   statefulset
                     -   "{{ "{{" }}inputs.parameters.liferay-workload-name}}"
-                command: [kubectl]
+                command:
+                    -   kubectl
                 image: "{{ $helmKubectl }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -247,7 +252,8 @@ spec:
                     -   statefulset
                     -   "{{ "{{" }}inputs.parameters.liferay-workload-name}}"
                     -   --timeout={{ .Values.liferayWorkload.rolloutTimeout }}
-                command: [kubectl]
+                command:
+                    -   kubectl
                 image: "{{ $helmKubectl }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -394,7 +400,8 @@ spec:
             name: main
         -   name: release-retained-data-planes
             script:
-                command: [sh]
+                command:
+                    -   sh
                 image: "{{ $helmKubectl }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -402,7 +409,8 @@ spec:
                     {{- tpl (.Files.Get "scripts/release_retained_data_planes.sh") . | nindent 20 }}
         -   name: reset-restore-phase
             script:
-                command: [sh]
+                command:
+                    -   sh
                 image: "{{ $helmKubectl }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -463,7 +471,8 @@ spec:
                     -   name: storage-account-location
             name: restore-document-library-blob
             script:
-                command: [sh]
+                command:
+                    -   sh
                 env:
                     -   name: AZURE_CONFIG_DIR
                         value: /tmp/azure
@@ -542,7 +551,8 @@ spec:
                     -   name: storage-account-id-promoted
             name: set-data-plane-protection-backup-instances
             script:
-                command: [sh]
+                command:
+                    -   sh
                 env:
                     -   name: AZURE_CONFIG_DIR
                         value: /tmp/azure
@@ -568,7 +578,8 @@ spec:
                 limit: 5
                 retryPolicy: OnFailure
             script:
-                command: [sh]
+                command:
+                    -   sh
                 env:
                     -   name: AZURE_CONFIG_DIR
                         value: /tmp/azure
@@ -587,7 +598,8 @@ spec:
                         name: timeout-seconds
             name: wait-for-infrastructure
             script:
-                command: [sh]
+                command:
+                    -   sh
                 image: "{{ $helmKubectl }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}

@@ -453,7 +453,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["FormDocument"]
+            tags:
+                -   "FormDocument"
         get:
             deprecated: true
             operationId: getFormDocument
@@ -473,7 +474,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FormDocument"
-            tags: ["FormDocument"]
+            tags:
+                -   "FormDocument"
     "/form-records/{formRecordId}":
         get:
             deprecated: true
@@ -494,7 +496,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FormRecord"
-            tags: ["FormRecord"]
+            tags:
+                -   "FormRecord"
         put:
             deprecated: true
             operationId: putFormRecord
@@ -526,7 +529,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FormRecord"
-            tags: ["FormRecord"]
+            tags:
+                -   "FormRecord"
     "/form-structures/{formStructureId}":
         get:
             deprecated: true
@@ -547,7 +551,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FormStructure"
-            tags: ["FormStructure"]
+            tags:
+                -   "FormStructure"
     "/forms/{formId}":
         get:
             deprecated: true
@@ -568,7 +573,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Form"
-            tags: ["Form"]
+            tags:
+                -   "Form"
     "/forms/{formId}/evaluate-context":
         post:
             deprecated: true
@@ -601,7 +607,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FormContext"
-            tags: ["Form"]
+            tags:
+                -   "Form"
     "/forms/{formId}/form-document":
         post:
             deprecated: true
@@ -633,7 +640,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FormDocument"
-            tags: ["Form"]
+            tags:
+                -   "Form"
     "/forms/{formId}/form-records":
         get:
             deprecated: true
@@ -666,7 +674,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/FormRecord"
                                 type: array
-            tags: ["FormRecord"]
+            tags:
+                -   "FormRecord"
         post:
             deprecated: true
             operationId: postFormFormRecord
@@ -698,7 +707,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FormRecord"
-            tags: ["FormRecord"]
+            tags:
+                -   "FormRecord"
     "/forms/{formId}/form-records/by-latest-draft":
         get:
             deprecated: true
@@ -719,7 +729,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FormRecord"
-            tags: ["FormRecord"]
+            tags:
+                -   "FormRecord"
     "/sites/{siteId}/form-structures":
         get:
             deprecated: true
@@ -752,7 +763,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/FormStructure"
                                 type: array
-            tags: ["FormStructure"]
+            tags:
+                -   "FormStructure"
     "/sites/{siteId}/forms":
         get:
             deprecated: true
@@ -785,4 +797,5 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Form"
                                 type: array
-            tags: ["Form"]
+            tags:
+                -   "Form"

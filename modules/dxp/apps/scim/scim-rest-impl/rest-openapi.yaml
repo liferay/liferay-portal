@@ -23,7 +23,11 @@ components:
                 mutability:
                     description:
                         A single keyword indicating the circumstances under which the value of the attribute can be (re)defined.
-                    enum: [readOnly, readWrite, immutable, writeOnly]
+                    enum:
+                        -   readOnly
+                        -   readWrite
+                        -   immutable
+                        -   writeOnly
                     type: string
                 name:
                     description:
@@ -42,7 +46,11 @@ components:
                 returned:
                     description:
                         A single keyword that indicates when an attribute and associated values are returned in response to a GET request or in response to a PUT, POST, or PATCH request.
-                    enum: [always, never, default, request]
+                    enum:
+                        -   always
+                        -   never
+                        -   default
+                        -   request
                     type: string
                 subAttributes:
                     items:
@@ -51,12 +59,22 @@ components:
                 type:
                     description:
                         The attribute's data type.  Valid values are "string", "boolean", "decimal", "integer", "dateTime", "reference", and "complex".
-                    enum: [string, boolean, decimal, integer, dateTime, reference, complex]
+                    enum:
+                        -   string
+                        -   boolean
+                        -   decimal
+                        -   integer
+                        -   dateTime
+                        -   reference
+                        -   complex
                     type: string
                 uniqueness:
                     description:
                         A single keyword value that specifies how the service provider enforces uniqueness of attribute values.
-                    enum: [none, server, global]
+                    enum:
+                        -   none
+                        -   server
+                        -   global
                     type: string
             type: object
         AuthenticationScheme:
@@ -212,7 +230,8 @@ components:
                     description:
                         The schema associated to this operation.
                     items:
-                        enum: ["urn:ietf:params:scim:api:messages:2.0:PatchOp"]
+                        enum:
+                            -   "urn:ietf:params:scim:api:messages:2.0:PatchOp"
                         type: string
                     type: array
             type: object
@@ -343,7 +362,8 @@ components:
                 schemas:
                     description:
                         "A list of strings that MUST contain the value 'urn:ietf:params:scim:schemas:core:2.0:Schema'."
-                    example: ["urn:ietf:params:scim:schemas:core:2.0:Schema"]
+                    example:
+                        -   "urn:ietf:params:scim:schemas:core:2.0:Schema"
                     items:
                         type: string
                     type: array
@@ -393,7 +413,8 @@ components:
                     type: object
                 schemas:
                     items:
-                        enum: ["urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"]
+                        enum:
+                            -   "urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"
                         readOnly: true
                         type: string
                     type: array
@@ -620,7 +641,8 @@ paths:
                                     -   $ref: "#/components/schemas/QueryResponse"
                     description:
                         The list of groups.
-            tags: ["Group"]
+            tags:
+                -   "Group"
         post:
             description:
                 Creates a group.
@@ -641,7 +663,8 @@ paths:
                                     -   $ref: "#/components/schemas/Group"
                     description:
                         The Group was successfully created.
-            tags: ["Group"]
+            tags:
+                -   "Group"
     /v2/Groups/.search:
         post:
             description:
@@ -663,7 +686,8 @@ paths:
                                     -   $ref: "#/components/schemas/QueryResponse"
                     description:
                         List of found groups based on query
-            tags: ["Group"]
+            tags:
+                -   "Group"
     /v2/Groups/{id}:
         delete:
             description:
@@ -679,7 +703,8 @@ paths:
                 204:
                     description:
                         In response to a successful DELETE, the server SHALL return a successful HTTP status code 204 (No Content).
-            tags: ["Group"]
+            tags:
+                -   "Group"
         get:
             description:
                 Retrieves a group.
@@ -705,7 +730,8 @@ paths:
                                     -   $ref: "#/components/schemas/Group"
                     description:
                         If the resource exists, the server responds with HTTP status code 200 (OK) and includes the result in the body of the response.
-            tags: ["Group"]
+            tags:
+                -   "Group"
         patch:
             description:
                 Updates a group.
@@ -725,7 +751,8 @@ paths:
                 204:
                     description:
                         The Group was successfully updated.
-            tags: ["Group"]
+            tags:
+                -   "Group"
         put:
             description:
                 Updates a group.
@@ -752,7 +779,8 @@ paths:
                                     -   $ref: "#/components/schemas/Group"
                     description:
                         The Group was successfully updated.
-            tags: ["Group"]
+            tags:
+                -   "Group"
     /v2/ResourceTypes:
         get:
             description:
@@ -769,7 +797,8 @@ paths:
                                     -   $ref: "#/components/schemas/QueryResponse"
                     description:
                         The list of Resource Types.
-            tags: ["ResourceTypes"]
+            tags:
+                -   "ResourceTypes"
     /v2/ResourceTypes/{id}:
         get:
             operationId: getV2ResourceTypeById
@@ -795,7 +824,8 @@ paths:
                 404:
                     description:
                         ResourceTypes not found.
-            tags: ["ResourceTypes"]
+            tags:
+                -   "ResourceTypes"
     /v2/Schemas:
         get:
             description:
@@ -812,7 +842,8 @@ paths:
                                     -   $ref: "#/components/schemas/QueryResponse"
                     description:
                         The list of Schemas.
-            tags: ["Schema"]
+            tags:
+                -   "Schema"
     /v2/Schemas/{id}:
         get:
             operationId: getV2SchemaById
@@ -838,7 +869,8 @@ paths:
                 404:
                     description:
                         Schema not found.
-            tags: ["Schema"]
+            tags:
+                -   "Schema"
     /v2/ServiceProviderConfig:
         get:
             description:
@@ -855,7 +887,8 @@ paths:
                                     -   $ref: "#/components/schemas/ServiceProviderConfig"
                     description:
                         The ServiceProviderConfig info.
-            tags: ["ServiceProviderConfig"]
+            tags:
+                -   "ServiceProviderConfig"
     /v2/Users:
         get:
             description:
@@ -885,7 +918,8 @@ paths:
                                     -   $ref: "#/components/schemas/QueryResponse"
                     description:
                         The list of users.
-            tags: ["User"]
+            tags:
+                -   "User"
         post:
             description:
                 Creates a user.
@@ -906,7 +940,8 @@ paths:
                                     -   $ref: "#/components/schemas/User"
                     description:
                         The User was successfully created.
-            tags: ["User"]
+            tags:
+                -   "User"
     /v2/Users/.search:
         post:
             description:
@@ -928,7 +963,8 @@ paths:
                                     -   $ref: "#/components/schemas/QueryResponse"
                     description:
                         List of found users based on query
-            tags: ["User"]
+            tags:
+                -   "User"
     /v2/Users/{id}:
         delete:
             description:
@@ -944,7 +980,8 @@ paths:
                 204:
                     description:
                         In response to a successful DELETE, the server SHALL return a successful HTTP status code 204 (No Content).
-            tags: ["User"]
+            tags:
+                -   "User"
         get:
             description:
                 Retrieves a user.
@@ -966,7 +1003,8 @@ paths:
                                     -   $ref: "#/components/schemas/User"
                     description:
                         If the resource exists, the server responds with HTTP status code 200 (OK) and includes the result in the body of the response.
-            tags: ["User"]
+            tags:
+                -   "User"
         patch:
             description:
                 Updates a user.
@@ -993,7 +1031,8 @@ paths:
                                     -   $ref: "#/components/schemas/User"
                     description:
                         The User was successfully updated.
-            tags: ["User"]
+            tags:
+                -   "User"
         put:
             description:
                 Updates a user.
@@ -1020,4 +1059,5 @@ paths:
                                     -   $ref: "#/components/schemas/User"
                     description:
                         The User was successfully updated.
-            tags: ["User"]
+            tags:
+                -   "User"

@@ -36,4 +36,5 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["FeatureFlagApplicationTestEntity"]
+            tags:
+                -   "FeatureFlagApplicationTestEntity"

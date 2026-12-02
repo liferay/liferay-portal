@@ -284,7 +284,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/CTCollection"
                                 type: array
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
         post:
             operationId: postCTCollection
             requestBody:
@@ -304,7 +305,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/CTCollection"
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
     "/ct-collections/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteCTCollectionByExternalReferenceCode
@@ -319,7 +321,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
         get:
             operationId: getCTCollectionByExternalReferenceCode
             parameters:
@@ -337,7 +340,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/CTCollection"
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
         patch:
             operationId: patchCTCollectionByExternalReferenceCode
             parameters:
@@ -363,7 +367,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/CTCollection"
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
     "/ct-collections/by-external-reference-code/{externalReferenceCode}/publish":
         post:
             operationId: postCTCollectionByExternalReferenceCodePublish
@@ -378,7 +383,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
     "/ct-collections/by-external-reference-code/{externalReferenceCode}/schedule-publish":
         post:
             operationId: postCTCollectionByExternalReferenceCodeSchedulePublish
@@ -399,7 +405,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
     "/ct-collections/by-external-reference-code/{externalReferenceCode}/share-link":
         get:
             operationId: getCTCollectionByExternalReferenceCodeShareLink
@@ -415,7 +422,8 @@ paths:
                         text/plain:
                             schema:
                                 type: string
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
     "/ct-collections/b{ctCollectionId}/share-link":
         get:
             operationId: getCTCollectionShareLink
@@ -432,7 +440,8 @@ paths:
                         text/plain:
                             schema:
                                 type: string
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
     "/ct-collections/{ctCollectionId}":
         delete:
             operationId: deleteCTCollection
@@ -448,7 +457,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
         get:
             operationId: getCTCollection
             parameters:
@@ -467,7 +477,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/CTCollection"
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
         patch:
             operationId: patchCTCollection
             parameters:
@@ -494,7 +505,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/CTCollection"
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
         put:
             operationId: putCTCollection
             parameters:
@@ -521,7 +533,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/CTCollection"
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
     "/ct-collections/{ctCollectionId}/checkout":
         post:
             operationId: postCTCollectionCheckout
@@ -537,7 +550,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
     "/ct-collections/{ctCollectionId}/ct-entries":
         get:
             operationId: getCtCollectionCTEntriesPage
@@ -585,7 +599,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/CTEntry"
                                 type: array
-            tags: ["CTEntry"]
+            tags:
+                -   "CTEntry"
     "/ct-collections/{ctCollectionId}/ct-entries/by-model-class-name-id/{modelClassNameId}/by-model-class-pk/{modelClassPK}":
         get:
             operationId: getCtCollectionCTEntryByModelClassNameByModelClassPkModelClassPK
@@ -617,7 +632,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/CTEntry"
-            tags: ["CTEntry"]
+            tags:
+                -   "CTEntry"
     "/ct-collections/{ctCollectionId}/publish":
         post:
             operationId: postCTCollectionPublish
@@ -633,7 +649,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
     "/ct-collections/{ctCollectionId}/schedule-publish":
         post:
             operationId: postCTCollectionSchedulePublish
@@ -655,7 +672,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["CTCollection"]
+            tags:
+                -   "CTCollection"
     "/ct-entries/history":
         get:
             operationId: getCTEntriesHistoryPage
@@ -709,7 +727,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/CTEntry"
                                 type: array
-            tags: ["CTEntry"]
+            tags:
+                -   "CTEntry"
     "/ct-entries/{ctEntryId}":
         get:
             operationId: getCTEntry
@@ -729,7 +748,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/CTEntry"
-            tags: ["CTEntry"]
+            tags:
+                -   "CTEntry"
     "/ct-processes":
         get:
             operationId: getCTProcessesPage
@@ -773,7 +793,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/CTProcess"
                                 type: array
-            tags: ["CTProcess"]
+            tags:
+                -   "CTProcess"
     "/ct-processes/{ctProcessId}":
         delete:
             operationId: deleteCTProcess
@@ -789,7 +810,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["CTProcess"]
+            tags:
+                -   "CTProcess"
         get:
             operationId: getCTProcess
             parameters:
@@ -808,7 +830,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/CTProcess"
-            tags: ["CTProcess"]
+            tags:
+                -   "CTProcess"
     "/ct-processes/{ctProcessId}/revert":
         post:
             operationId: postCTProcessRevert
@@ -832,7 +855,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["CTProcess"]
+            tags:
+                -   "CTProcess"
     "/ct-remotes":
         get:
             operationId: getCTRemotesPage
@@ -866,7 +890,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/CTRemote"
                                 type: array
-            tags: ["CTRemote"]
+            tags:
+                -   "CTRemote"
         post:
             operationId: postCTRemote
             requestBody:
@@ -886,7 +911,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/CTRemote"
-            tags: ["CTRemote"]
+            tags:
+                -   "CTRemote"
     "/ct-remotes/{id}":
         delete:
             operationId: deleteCTRemote
@@ -902,7 +928,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["CTRemote"]
+            tags:
+                -   "CTRemote"
         get:
             operationId: getCTRemote
             parameters:
@@ -921,7 +948,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/CTRemote"
-            tags: ["CTRemote"]
+            tags:
+                -   "CTRemote"
         patch:
             operationId: patchCTRemote
             parameters:
@@ -948,7 +976,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/CTRemote"
-            tags: ["CTRemote"]
+            tags:
+                -   "CTRemote"
         put:
             operationId: putCTRemote
             parameters:
@@ -975,4 +1004,5 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/CTRemote"
-            tags: ["CTRemote"]
+            tags:
+                -   "CTRemote"

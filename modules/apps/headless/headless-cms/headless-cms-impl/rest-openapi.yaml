@@ -219,7 +219,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/AssetPermissionAction"
-            tags: ["AssetPermissionAction"]
+            tags:
+                -   "AssetPermissionAction"
     "/asset-statistics":
         get:
             operationId: getAssetStatistics
@@ -238,7 +239,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/AssetStatistics"
-            tags: ["AssetStatistics"]
+            tags:
+                -   "AssetStatistics"
     "/asset-usages/{assetId}":
         get:
             operationId: getAssetUsagesAssetPage
@@ -278,7 +280,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/AssetUsage"
                                 type: array
-            tags: ["AssetUsage"]
+            tags:
+                -   "AssetUsage"
     "/broken-link-assets":
         get:
             operationId: getBrokenLinkAssetsPage
@@ -317,7 +320,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/BrokenLinkAsset"
                                 type: array
-            tags: ["BrokenLinkAsset"]
+            tags:
+                -   "BrokenLinkAsset"
             x-feature-flag: LPD-82226
     "/missing-required-fields-assets":
         get:
@@ -357,7 +361,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/MissingRequiredFieldsAsset"
                                 type: array
-            tags: ["MissingRequiredFieldsAsset"]
+            tags:
+                -   "MissingRequiredFieldsAsset"
             x-feature-flag: LPD-82226
     "/unlinked-assets":
         get:
@@ -397,5 +402,6 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/UnlinkedAsset"
                                 type: array
-            tags: ["UnlinkedAsset"]
+            tags:
+                -   "UnlinkedAsset"
             x-feature-flag: LPD-82226

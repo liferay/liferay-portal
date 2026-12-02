@@ -59,4 +59,5 @@ paths:
                                 $ref: "#/components/schemas/Redaction"
                     description:
                         Redaction outcome.
-            tags: ["Redaction"]
+            tags:
+                -   "Redaction"

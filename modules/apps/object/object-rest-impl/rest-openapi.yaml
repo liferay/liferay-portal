@@ -10,7 +10,9 @@ components:
                     readOnly: true
                     type: string
                 type:
-                    enum: [Role, User]
+                    enum:
+                        -   Role
+                        -   User
                     type: string
             type: object
         AuditEvent:
@@ -485,7 +487,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectEntry"
                                 type: array
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         post:
             operationId: postObjectEntry
             requestBody:
@@ -505,7 +508,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/approved":
         get:
             operationId: getApprovedPage
@@ -565,7 +569,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectEntry"
                                 type: array
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/approved/by-external-reference-code/{externalReferenceCode}":
         get:
             operationId: getApprovedByExternalReferenceCode
@@ -596,7 +601,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteByExternalReferenceCode
@@ -611,7 +617,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         get:
             operationId: getByExternalReferenceCode
             parameters:
@@ -641,7 +648,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         patch:
             operationId: patchByExternalReferenceCode
             parameters:
@@ -667,7 +675,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         put:
             operationId: putByExternalReferenceCode
             parameters:
@@ -693,7 +702,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/by-external-reference-code/{externalReferenceCode}/by-version/{version}":
         delete:
             operationId: deleteByExternalReferenceCodeByVersion
@@ -714,7 +724,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         get:
             operationId: getByExternalReferenceCodeByVersion
             parameters:
@@ -738,7 +749,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/by-external-reference-code/{externalReferenceCode}/by-version/{version}/copy":
         post:
             operationId: postByExternalReferenceCodeByVersionCopy
@@ -763,7 +775,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/by-external-reference-code/{externalReferenceCode}/by-version/{version}/expire":
         post:
             operationId: postByExternalReferenceCodeByVersionExpire
@@ -788,7 +801,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/by-external-reference-code/{externalReferenceCode}/by-version/{version}/restore":
         put:
             operationId: putByExternalReferenceCodeByVersionRestore
@@ -813,7 +827,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/by-external-reference-code/{externalReferenceCode}/comments":
         get:
             operationId: getByExternalReferenceCodeCommentsPage
@@ -870,7 +885,8 @@ paths:
                                 items:
                                     $ref: ../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Comment
                                 type: array
-            tags: ["Comment"]
+            tags:
+                -   "Comment"
         post:
             operationId: postByExternalReferenceCodeComment
             parameters:
@@ -896,7 +912,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Comment"
-            tags: ["Comment"]
+            tags:
+                -   "Comment"
     "/by-external-reference-code/{externalReferenceCode}/comments/{commentExternalReferenceCode}":
         delete:
             operationId: deleteByExternalReferenceCodeComment
@@ -916,7 +933,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Comment"]
+            tags:
+                -   "Comment"
         get:
             operationId: getByExternalReferenceCodeComment
             parameters:
@@ -939,7 +957,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Comment"
-            tags: ["Comment"]
+            tags:
+                -   "Comment"
         put:
             operationId: putByExternalReferenceCodeComment
             parameters:
@@ -970,7 +989,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Comment"
-            tags: ["Comment"]
+            tags:
+                -   "Comment"
     "/by-external-reference-code/{externalReferenceCode}/comments/{commentExternalReferenceCode}/child-comments":
         get:
             operationId: getByExternalReferenceCodeCommentChildCommentsPage
@@ -1032,7 +1052,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Comment"
                                 type: array
-            tags: ["Comment"]
+            tags:
+                -   "Comment"
         post:
             operationId: postByExternalReferenceCodeCommentChildComment
             parameters:
@@ -1063,7 +1084,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Comment"
-            tags: ["Comment"]
+            tags:
+                -   "Comment"
     "/by-external-reference-code/{externalReferenceCode}/expire":
         post:
             operationId: postByExternalReferenceCodeExpire
@@ -1082,7 +1104,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/by-external-reference-code/{externalReferenceCode}/object-actions/{objectActionName}":
         put:
             operationId: putByExternalReferenceCodeObjectActionObjectActionName
@@ -1102,7 +1125,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/by-external-reference-code/{externalReferenceCode}/restore":
         put:
             operationId: putByExternalReferenceCodeRestore
@@ -1121,7 +1145,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/by-external-reference-code/{externalReferenceCode}/subscribe":
         post:
             operationId: postByExternalReferenceCodeSubscribe
@@ -1136,7 +1161,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/by-external-reference-code/{externalReferenceCode}/unsubscribe":
         post:
             operationId: postByExternalReferenceCodeUnsubscribe
@@ -1151,7 +1177,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/by-external-reference-code/{externalReferenceCode}/versions":
         get:
             operationId: getByExternalReferenceCodeVersionsPage
@@ -1190,7 +1217,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectEntry"
                                 type: array
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/scopes/{scopeKey}/approved/by-external-reference-code/{externalReferenceCode}":
         get:
             operationId: getScopeScopeKeyApprovedByExternalReferenceCode
@@ -1226,7 +1254,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteScopeScopeKeyByExternalReferenceCode
@@ -1246,7 +1275,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         get:
             operationId: getScopeScopeKeyByExternalReferenceCode
             parameters:
@@ -1281,7 +1311,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         patch:
             operationId: patchScopeScopeKeyByExternalReferenceCode
             parameters:
@@ -1312,7 +1343,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         put:
             operationId: putScopeScopeKeyByExternalReferenceCode
             parameters:
@@ -1343,7 +1375,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/by-version/{version}":
         delete:
             operationId: deleteScopeScopeKeyByExternalReferenceCodeByVersion
@@ -1369,7 +1402,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         get:
             operationId: getScopeScopeKeyByExternalReferenceCodeByVersion
             parameters:
@@ -1398,7 +1432,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/by-version/{version}/copy":
         post:
             operationId: postScopeScopeKeyByExternalReferenceCodeByVersionCopy
@@ -1428,7 +1463,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/by-version/{version}/expire":
         post:
             operationId: postScopeScopeKeyByExternalReferenceCodeByVersionExpire
@@ -1458,7 +1494,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/by-version/{version}/restore":
         put:
             operationId: putScopeScopeKeyByExternalReferenceCodeByVersionRestore
@@ -1488,7 +1525,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/collaborators":
         get:
             description:
@@ -1538,7 +1576,8 @@ paths:
                                 items:
                                     $ref: ../../headless/headless-object/headless-object-impl/rest-openapi.yaml#Collaborator
                                 type: array
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
         post:
             description:
                 Add or update all the collaborators received in the request. Delete existing collaborators that are not included in the request. Send a notification for the new collaborators and those whose permissions are different.
@@ -1579,7 +1618,8 @@ paths:
                                 items:
                                     $ref: ../../headless/headless-object/headless-object-impl/rest-openapi.yaml#Collaborator
                                 type: array
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/collaborators/by-email-address/{emailAddress}":
         delete:
             description:
@@ -1606,7 +1646,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
         get:
             description:
                 Retrieves the collaborator for an object entry.
@@ -1648,7 +1689,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: ../../headless/headless-object/headless-object-impl/rest-openapi.yaml#Collaborator
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
         put:
             description:
                 Add or update a collaborator received in the request.
@@ -1686,7 +1728,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: ../../headless/headless-object/headless-object-impl/rest-openapi.yaml#Collaborator
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/collaborators/by-type/{type}/{collaboratorId}":
         delete:
             description:
@@ -1719,7 +1762,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
         get:
             description:
                 Retrieves the collaborator for an object entry.
@@ -1767,7 +1811,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: ../../headless/headless-object/headless-object-impl/rest-openapi.yaml#Collaborator
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
         put:
             description:
                 Add or update a collaborator received in the request.
@@ -1811,7 +1856,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: ../../headless/headless-object/headless-object-impl/rest-openapi.yaml#Collaborator
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/comments":
         get:
             operationId: getScopeScopeKeyByExternalReferenceCodeCommentsPage
@@ -1873,7 +1919,8 @@ paths:
                                 items:
                                     $ref: ../../headless/headless-delivery/headless-delivery-impl/rest-openapi.yaml#Comment
                                 type: array
-            tags: ["Comment"]
+            tags:
+                -   "Comment"
         post:
             operationId: postScopeScopeKeyByExternalReferenceCodeComment
             parameters:
@@ -1904,7 +1951,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Comment"
-            tags: ["Comment"]
+            tags:
+                -   "Comment"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/comments/{commentExternalReferenceCode}":
         delete:
             operationId: deleteScopeScopeKeyByExternalReferenceCodeComment
@@ -1929,7 +1977,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Comment"]
+            tags:
+                -   "Comment"
         get:
             operationId: getScopeScopeKeyByExternalReferenceCodeComment
             parameters:
@@ -1957,7 +2006,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Comment"
-            tags: ["Comment"]
+            tags:
+                -   "Comment"
         put:
             operationId: putScopeScopeKeyByExternalReferenceCodeComment
             parameters:
@@ -1993,7 +2043,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Comment"
-            tags: ["Comment"]
+            tags:
+                -   "Comment"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/comments/{commentExternalReferenceCode}/child-comments":
         get:
             operationId: getScopeScopeKeyByExternalReferenceCodeCommentChildCommentsPage
@@ -2060,7 +2111,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Comment"
                                 type: array
-            tags: ["Comment"]
+            tags:
+                -   "Comment"
         post:
             operationId: postScopeScopeKeyByExternalReferenceCodeCommentChildComment
             parameters:
@@ -2096,7 +2148,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Comment"
-            tags: ["Comment"]
+            tags:
+                -   "Comment"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/expire":
         post:
             operationId: postScopeScopeKeyByExternalReferenceCodeExpire
@@ -2120,7 +2173,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/object-actions/{objectActionName}":
         put:
             operationId: putScopeScopeKeyByExternalReferenceCodeObjectActionObjectActionName
@@ -2144,7 +2198,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/restore":
         put:
             operationId: putScopeScopeKeyByExternalReferenceCodeRestore
@@ -2168,7 +2223,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/subscribe":
         post:
             operationId: postScopeScopeKeyByExternalReferenceCodeSubscribe
@@ -2188,7 +2244,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/translations":
         get:
             operationId: getScopeScopeKeyByExternalReferenceCodeTranslation
@@ -2233,7 +2290,8 @@ paths:
                             schema:
                                 format: binary
                                 type: string
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         post:
             operationId: postScopeScopeKeyByExternalReferenceCodeTranslation
             parameters:
@@ -2265,7 +2323,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TranslationResponse"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/translations/{languageId}":
         get:
             operationId: getScopeScopeKeyByExternalReferenceCodeTranslationLanguage
@@ -2305,7 +2364,8 @@ paths:
                             schema:
                                 format: binary
                                 type: string
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/unsubscribe":
         post:
             operationId: postScopeScopeKeyByExternalReferenceCodeUnsubscribe
@@ -2325,7 +2385,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/scopes/{scopeKey}/by-external-reference-code/{externalReferenceCode}/versions":
         get:
             operationId: getScopeScopeKeyByExternalReferenceCodeVersionsPage
@@ -2369,7 +2430,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectEntry"
                                 type: array
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/scopes/{scopeKey}/validate":
         post:
             operationId: postScopeScopeKeyValidate
@@ -2397,7 +2459,8 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ValidationResponse"
                                 type: array
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/validate":
         post:
             operationId: postValidate
@@ -2419,7 +2482,8 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ValidationResponse"
                                 type: array
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/{objectEntryId}":
         delete:
             operationId: deleteObjectEntry
@@ -2435,7 +2499,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         get:
             operationId: getObjectEntry
             parameters:
@@ -2466,7 +2531,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         patch:
             operationId: patchObjectEntry
             parameters:
@@ -2493,7 +2559,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         put:
             operationId: putObjectEntry
             parameters:
@@ -2520,7 +2587,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/{objectEntryId}/by-object-entry-folder-id/{objectEntryFolderId}/copy":
         post:
             operationId: postObjectEntryByObjectEntryFolderCopy
@@ -2546,7 +2614,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/{objectEntryId}/by-object-entry-folder-id/{objectEntryFolderId}/copy-replace":
         post:
             operationId: postObjectEntryByObjectEntryFolderCopyReplace
@@ -2572,7 +2641,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/{objectEntryId}/by-object-entry-folder-id/{objectEntryFolderId}/move":
         post:
             operationId: postObjectEntryByObjectEntryFolderMove
@@ -2598,7 +2668,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/{objectEntryId}/by-object-entry-folder-id/{objectEntryFolderId}/move-replace":
         post:
             operationId: postObjectEntryByObjectEntryFolderMoveReplace
@@ -2624,7 +2695,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/{objectEntryId}/collaborators":
         get:
             description:
@@ -2670,7 +2742,8 @@ paths:
                                 items:
                                     $ref: ../../headless/headless-object/headless-object-impl/rest-openapi.yaml#Collaborator
                                     type: array
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
         post:
             description:
                 Add or update all the collaborators received in the request. Delete existing collaborators that are not included in the request.
@@ -2707,7 +2780,8 @@ paths:
                                 items:
                                     $ref: ../../headless/headless-object/headless-object-impl/rest-openapi.yaml#Collaborator
                                 type: array
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
     "/{objectEntryId}/collaborators/by-email-address/{emailAddress}":
         delete:
             description:
@@ -2730,7 +2804,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
         get:
             description:
                 Retrieves the collaborator for an object entry.
@@ -2768,7 +2843,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: ../../headless/headless-object/headless-object-impl/rest-openapi.yaml#Collaborator
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
         put:
             description:
                 Add or update a collaborator received in the request.
@@ -2802,7 +2878,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: ../../headless/headless-object/headless-object-impl/rest-openapi.yaml#Collaborator
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
     "/{objectEntryId}/collaborators/by-type/{type}/{collaboratorId}":
         delete:
             description:
@@ -2831,7 +2908,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
         get:
             description:
                 Retrieves the collaborator for an object entry.
@@ -2875,7 +2953,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: ../../headless/headless-object/headless-object-impl/rest-openapi.yaml#Collaborator
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
         put:
             description:
                 Add or update a collaborator received in the request.
@@ -2915,7 +2994,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: ../../headless/headless-object/headless-object-impl/rest-openapi.yaml#Collaborator
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
     "/{objectEntryId}/object-actions/{objectActionName}":
         put:
             operationId: putObjectEntryObjectActionObjectActionName
@@ -2936,7 +3016,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/{objectEntryId}/permissions":
         get:
             operationId: getObjectEntryPermissionsPage
@@ -2968,7 +3049,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         put:
             operationId: putObjectEntryPermissionsPage
             parameters:
@@ -2987,7 +3069,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/{objectEntryId}/translations":
         get:
             operationId: getObjectEntryTranslation
@@ -3028,7 +3111,8 @@ paths:
                             schema:
                                 format: binary
                                 type: string
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         post:
             operationId: postObjectEntryTranslation
             parameters:
@@ -3056,7 +3140,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TranslationResponse"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     "/{objectEntryId}/translations/{languageId}":
         get:
             operationId: getObjectEntryTranslationLanguage
@@ -3092,7 +3177,8 @@ paths:
                             schema:
                                 format: binary
                                 type: string
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     /scopes/{scopeKey}:
         get:
             operationId: getScopeScopeKeyPage
@@ -3156,7 +3242,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectEntry"
                                 type: array
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
         post:
             operationId: postScopeScopeKey
             parameters:
@@ -3181,7 +3268,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntry"
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"
     /scopes/{scopeKey}/approved:
         get:
             operationId: getScopeScopeKeyApprovedPage
@@ -3245,4 +3333,5 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectEntry"
                                 type: array
-            tags: ["ObjectEntry"]
+            tags:
+                -   "ObjectEntry"

@@ -28,4 +28,5 @@ paths:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/TestEntity"
-            tags: ["TestEntity"]
+            tags:
+                -   "TestEntity"

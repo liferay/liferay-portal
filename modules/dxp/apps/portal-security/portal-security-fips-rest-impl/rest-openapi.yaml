@@ -10,7 +10,12 @@ components:
                     readOnly: true
                     type: string
                 status:
-                    enum: ["ERROR", "INITIALIZING", "OPERATIONAL", "POWER_OFF", "SELF_TEST"]
+                    enum:
+                        -   "ERROR"
+                        -   "INITIALIZING"
+                        -   "OPERATIONAL"
+                        -   "POWER_OFF"
+                        -   "SELF_TEST"
                     readOnly: true
                     type: string
             type: object
@@ -36,4 +41,5 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FIPSHealthVerification"
-            tags: ["FIPSHealthVerification"]
+            tags:
+                -   "FIPSHealthVerification"

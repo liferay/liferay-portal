@@ -687,7 +687,12 @@ components:
                 dataType:
                     description:
                         "Logical data type of the attribute's values."
-                    enum: [BOOLEAN, DATE, DURATION, NUMBER, STRING]
+                    enum:
+                        -   BOOLEAN
+                        -   DATE
+                        -   DURATION
+                        -   NUMBER
+                        -   STRING
                     readOnly: true
                     type: string
                 description:
@@ -718,7 +723,9 @@ components:
                 type:
                     description:
                         "Attribute scope. GLOBAL attributes are shared by all events; LOCAL attributes belong to specific events."
-                    enum: [GLOBAL, LOCAL]
+                    enum:
+                        -   GLOBAL
+                        -   LOCAL
                     readOnly: true
                     type: string
             type: object
@@ -754,7 +761,9 @@ components:
                 type:
                     description:
                         "Event classification. DEFAULT events are tracked by LDP out of the box; CUSTOM events are sent by a site itself."
-                    enum: [CUSTOM, DEFAULT]
+                    enum:
+                        -   CUSTOM
+                        -   DEFAULT
                     readOnly: true
                     type: string
             type: object
@@ -878,7 +887,9 @@ components:
                 profileType:
                     description:
                         "Profile classification. KNOWN individuals are identified by email/account; ANONYMOUS individuals are browser tracked only."
-                    enum: [ANONYMOUS, KNOWN]
+                    enum:
+                        -   ANONYMOUS
+                        -   KNOWN
                     readOnly: true
                     type: string
                 sessionsCount:
@@ -895,7 +906,11 @@ components:
                 fieldType:
                     description:
                         "Logical data type of the value. Use this to interpret the `value` field."
-                    enum: [BOOLEAN, DATE, NUMBER, STRING]
+                    enum:
+                        -   BOOLEAN
+                        -   DATE
+                        -   NUMBER
+                        -   STRING
                     readOnly: true
                     type: string
                 label:
@@ -1000,19 +1015,26 @@ components:
                 segmentType:
                     description:
                         "Segment evaluation cadence."
-                    enum: [BATCH, REAL_TIME]
+                    enum:
+                        -   BATCH
+                        -   REAL_TIME
                     readOnly: true
                     type: string
                 state:
                     description:
                         "Lifecycle state of the segment."
-                    enum: [DISABLED, IN_PROGRESS, READY]
+                    enum:
+                        -   DISABLED
+                        -   IN_PROGRESS
+                        -   READY
                     readOnly: true
                     type: string
                 status:
                     description:
                         "Operational status of the segment."
-                    enum: [ACTIVE, INACTIVE]
+                    enum:
+                        -   ACTIVE
+                        -   INACTIVE
                     readOnly: true
                     type: string
             type: object
@@ -1045,7 +1067,9 @@ components:
                 status:
                     description:
                         "Membership status. ACTIVE means currently a member; INACTIVE means formerly a member."
-                    enum: [ACTIVE, INACTIVE]
+                    enum:
+                        -   ACTIVE
+                        -   INACTIVE
                     readOnly: true
                     type: string
             type: object
@@ -1478,7 +1502,14 @@ paths:
                     example: LAST_90_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -1520,7 +1551,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/AccountLifecycleStageTransition"
                                 type: array
-            tags: ["AccountLifecycleStageTransition"]
+            tags:
+                -   "AccountLifecycleStageTransition"
     "/workspace/{groupId}/accounts/{accountId}":
         get:
             description:
@@ -1551,7 +1583,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Account"
-            tags: ["Account"]
+            tags:
+                -   "Account"
     "/workspace/{groupId}/channels":
         get:
             description:
@@ -1579,7 +1612,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Channel"
                                 type: array
-            tags: ["Channel"]
+            tags:
+                -   "Channel"
     "/workspace/{groupId}/channels/{channelId}":
         get:
             description:
@@ -1610,7 +1644,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Channel"
-            tags: ["Channel"]
+            tags:
+                -   "Channel"
     "/workspace/{groupId}/channels/{channelId}/account-lifecycles":
         get:
             description:
@@ -1673,7 +1708,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/AccountLifecycle"
                                 type: array
-            tags: ["AccountLifecycle"]
+            tags:
+                -   "AccountLifecycle"
     "/workspace/{groupId}/channels/{channelId}/account-lifecycles/{accountLifecycleId}/stage-metrics":
         get:
             description:
@@ -1749,7 +1785,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/AccountLifecycleStageMetric"
                                 type: array
-            tags: ["AccountLifecycleStageMetric"]
+            tags:
+                -   "AccountLifecycleStageMetric"
     "/workspace/{groupId}/channels/{channelId}/accounts":
         get:
             description:
@@ -1811,7 +1848,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -1845,7 +1889,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Account"
                                 type: array
-            tags: ["Account"]
+            tags:
+                -   "Account"
     "/workspace/{groupId}/channels/{channelId}/accounts/{accountId}/account-lifecycle-histories/{accountLifecycleId}":
         get:
             description:
@@ -1890,7 +1935,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/AccountLifecycleHistory"
-            tags: ["AccountLifecycleHistory"]
+            tags:
+                -   "AccountLifecycleHistory"
     "/workspace/{groupId}/channels/{channelId}/accounts/{accountId}/event-metrics":
         get:
             description:
@@ -1925,7 +1971,10 @@ paths:
                     example: MONTH
                     name: interval
                     schema:
-                        enum: [DAY, MONTH, WEEK]
+                        enum:
+                            -   DAY
+                            -   MONTH
+                            -   WEEK
                         type: string
                 -   in: query
                     description:
@@ -1939,7 +1988,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -1968,7 +2024,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/EventMetric"
-            tags: ["EventMetric"]
+            tags:
+                -   "EventMetric"
     "/workspace/{groupId}/channels/{channelId}/accounts/{accountId}/user-sessions":
         get:
             description:
@@ -2024,7 +2081,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -2051,7 +2115,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/UserSession"
                                 type: array
-            tags: ["UserSession"]
+            tags:
+                -   "UserSession"
     "/workspace/{groupId}/channels/{channelId}/acquisitions":
         get:
             description:
@@ -2106,7 +2171,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -2126,7 +2198,10 @@ paths:
                     example: CHANNEL
                     name: type
                     schema:
-                        enum: [CHANNEL, REFERRER, SOURCE_MEDIUM]
+                        enum:
+                            -   CHANNEL
+                            -   REFERRER
+                            -   SOURCE_MEDIUM
                         type: string
             responses:
                 200:
@@ -2141,7 +2216,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Acquisition"
                                 type: array
-            tags: ["Acquisition"]
+            tags:
+                -   "Acquisition"
     "/workspace/{groupId}/channels/{channelId}/asset-summaries":
         get:
             description:
@@ -2180,7 +2256,9 @@ paths:
                         "Object type of the assets to list, as recorded by LDP for each asset. Empty or null returns assets of every type."
                     name: objectType
                     schema:
-                        enum: [CONTENT, FILE]
+                        enum:
+                            -   CONTENT
+                            -   FILE
                         type: string
                 -   in: query
                     description:
@@ -2209,7 +2287,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -2249,7 +2334,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/AssetSummaryMetric"
                                 type: array
-            tags: ["AssetSummaryMetric"]
+            tags:
+                -   "AssetSummaryMetric"
     "/workspace/{groupId}/channels/{channelId}/campaign-metrics":
         get:
             description:
@@ -2283,7 +2369,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -2297,7 +2390,11 @@ paths:
                     name: selectedMetrics
                     schema:
                         items:
-                            enum: [accountsTouched, campaignCount, closedWonAmount, openPipelineAmount]
+                            enum:
+                                -   accountsTouched
+                                -   campaignCount
+                                -   closedWonAmount
+                                -   openPipelineAmount
                             type: string
                         type: array
             responses:
@@ -2313,7 +2410,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/CampaignMetric"
                                 type: array
-            tags: ["CampaignMetric"]
+            tags:
+                -   "CampaignMetric"
     "/workspace/{groupId}/channels/{channelId}/campaigns":
         get:
             description:
@@ -2362,7 +2460,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -2396,7 +2501,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Campaign"
                                 type: array
-            tags: ["Campaign"]
+            tags:
+                -   "Campaign"
     "/workspace/{groupId}/channels/{channelId}/campaigns/{campaignId}":
         get:
             description:
@@ -2434,7 +2540,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Campaign"
-            tags: ["Campaign"]
+            tags:
+                -   "Campaign"
     "/workspace/{groupId}/channels/{channelId}/campaigns/{campaignId}/accounts":
         get:
             description:
@@ -2490,7 +2597,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -2524,7 +2638,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Account"
                                 type: array
-            tags: ["Account"]
+            tags:
+                -   "Account"
     "/workspace/{groupId}/channels/{channelId}/events":
         get:
             description:
@@ -2591,7 +2706,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -2624,7 +2746,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Event"
                                 type: array
-            tags: ["Event"]
+            tags:
+                -   "Event"
     "/workspace/{groupId}/channels/{channelId}/individual-segments":
         get:
             description:
@@ -2678,7 +2801,9 @@ paths:
                         "Filter by segment operational status."
                     name: status
                     schema:
-                        enum: [ACTIVE, INACTIVE]
+                        enum:
+                            -   ACTIVE
+                            -   INACTIVE
                         type: string
             responses:
                 200:
@@ -2693,7 +2818,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/IndividualSegment"
                                 type: array
-            tags: ["IndividualSegment"]
+            tags:
+                -   "IndividualSegment"
     "/workspace/{groupId}/channels/{channelId}/individuals":
         get:
             description:
@@ -2726,7 +2852,9 @@ paths:
                         "Optional engagement classification to restrict results to individuals with that activity status."
                     name: activityStatus
                     schema:
-                        enum: [ACTIVE, INACTIVE]
+                        enum:
+                            -   ACTIVE
+                            -   INACTIVE
                         type: string
                 -   in: query
                     description:
@@ -2761,7 +2889,9 @@ paths:
                     example: KNOWN
                     name: profileType
                     schema:
-                        enum: [ANONYMOUS, KNOWN]
+                        enum:
+                            -   ANONYMOUS
+                            -   KNOWN
                         type: string
                 -   in: query
                     description:
@@ -2775,7 +2905,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -2809,7 +2946,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Individual"
                                 type: array
-            tags: ["Individual"]
+            tags:
+                -   "Individual"
     "/workspace/{groupId}/channels/{channelId}/individuals/{individualId}/event-metrics":
         get:
             description:
@@ -2844,7 +2982,10 @@ paths:
                     example: MONTH
                     name: interval
                     schema:
-                        enum: [DAY, MONTH, WEEK]
+                        enum:
+                            -   DAY
+                            -   MONTH
+                            -   WEEK
                         type: string
                 -   in: query
                     description:
@@ -2858,7 +2999,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -2887,7 +3035,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/EventMetric"
-            tags: ["EventMetric"]
+            tags:
+                -   "EventMetric"
     "/workspace/{groupId}/channels/{channelId}/individuals/{individualId}/user-sessions":
         get:
             description:
@@ -2943,7 +3092,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -2970,7 +3126,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/UserSession"
                                 type: array
-            tags: ["UserSession"]
+            tags:
+                -   "UserSession"
     "/workspace/{groupId}/channels/{channelId}/interests":
         get:
             description:
@@ -3039,7 +3196,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Interest"
                                 type: array
-            tags: ["Interest"]
+            tags:
+                -   "Interest"
     "/workspace/{groupId}/channels/{channelId}/pages":
         get:
             description:
@@ -3106,7 +3264,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -3146,7 +3311,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/PageMetric"
                                 type: array
-            tags: ["PageMetric"]
+            tags:
+                -   "PageMetric"
     "/workspace/{groupId}/channels/{channelId}/search-terms":
         get:
             description:
@@ -3201,7 +3367,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -3234,7 +3407,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/SearchTerm"
                                 type: array
-            tags: ["SearchTerm"]
+            tags:
+                -   "SearchTerm"
     "/workspace/{groupId}/channels/{channelId}/visit-frequency-metrics":
         get:
             description:
@@ -3268,7 +3442,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -3285,7 +3466,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/VisitFrequencyMetric"
-            tags: ["VisitFrequencyMetric"]
+            tags:
+                -   "VisitFrequencyMetric"
     "/workspace/{groupId}/channels/{channelId}/visitor-metrics":
         get:
             description:
@@ -3313,7 +3495,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -3330,7 +3519,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/VisitorMetric"
-            tags: ["VisitorMetric"]
+            tags:
+                -   "VisitorMetric"
     "/workspace/{groupId}/data-sources":
         get:
             description:
@@ -3365,7 +3555,14 @@ paths:
                         "Only include data sources that connect to this kind of system. Use one of the listed enum values."
                     name: providerType
                     schema:
-                        enum: [CSV, DEMANDBASE, HUBSPOT, LIFERAY, MARKETO, MARKETO_CAMPAIGN, SALESFORCE]
+                        enum:
+                            -   CSV
+                            -   DEMANDBASE
+                            -   HUBSPOT
+                            -   LIFERAY
+                            -   MARKETO
+                            -   MARKETO_CAMPAIGN
+                            -   SALESFORCE
                         type: string
                 -   in: query
                     description:
@@ -3385,7 +3582,18 @@ paths:
                         "Only include data sources in this connection state. Use one of the listed enum values."
                     name: state
                     schema:
-                        enum: [ACTION_NEEDED, ANALYTICS_CLIENT_CONFIGURATION_FAILURE, CREDENTIALS_INVALID, CREDENTIALS_VALID, DISCONNECTED, IN_PROGRESS_DELETING, LIFERAY_VERSION_INVALID, READY, UNCONFIGURED, UNDEFINED_ERROR, URL_INVALID]
+                        enum:
+                            -   ACTION_NEEDED
+                            -   ANALYTICS_CLIENT_CONFIGURATION_FAILURE
+                            -   CREDENTIALS_INVALID
+                            -   CREDENTIALS_VALID
+                            -   DISCONNECTED
+                            -   IN_PROGRESS_DELETING
+                            -   LIFERAY_VERSION_INVALID
+                            -   READY
+                            -   UNCONFIGURED
+                            -   UNDEFINED_ERROR
+                            -   URL_INVALID
                         type: string
             responses:
                 200:
@@ -3400,7 +3608,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/DataSource"
                                 type: array
-            tags: ["DataSource"]
+            tags:
+                -   "DataSource"
     "/workspace/{groupId}/data-sources/{dataSourceId}":
         get:
             description:
@@ -3431,7 +3640,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DataSource"
-            tags: ["DataSource"]
+            tags:
+                -   "DataSource"
     "/workspace/{groupId}/event-attribute-definitions":
         get:
             description:
@@ -3452,7 +3662,10 @@ paths:
                     example: ALL
                     name: attributeType
                     schema:
-                        enum: [ALL, GLOBAL, LOCAL]
+                        enum:
+                            -   ALL
+                            -   GLOBAL
+                            -   LOCAL
                         type: string
                 -   in: query
                     description:
@@ -3501,7 +3714,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/EventAttributeDefinition"
                                 type: array
-            tags: ["EventAttributeDefinition"]
+            tags:
+                -   "EventAttributeDefinition"
     "/workspace/{groupId}/event-definitions":
         get:
             description:
@@ -3528,7 +3742,10 @@ paths:
                     example: ALL
                     name: eventType
                     schema:
-                        enum: [ALL, CUSTOM, DEFAULT]
+                        enum:
+                            -   ALL
+                            -   CUSTOM
+                            -   DEFAULT
                         type: string
                 -   in: query
                     description:
@@ -3577,7 +3794,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/EventDefinition"
                                 type: array
-            tags: ["EventDefinition"]
+            tags:
+                -   "EventDefinition"
     "/workspace/{groupId}/individual-segments/{individualSegmentId}":
         get:
             description:
@@ -3608,7 +3826,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/IndividualSegment"
-            tags: ["IndividualSegment"]
+            tags:
+                -   "IndividualSegment"
     "/workspace/{groupId}/individual-segments/{individualSegmentId}/membership-change-metrics":
         get:
             description:
@@ -3636,7 +3855,12 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
                         type: string
             responses:
                 200:
@@ -3647,7 +3871,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/IndividualSegmentMembershipChangeMetric"
-            tags: ["IndividualSegmentMembershipChangeMetric"]
+            tags:
+                -   "IndividualSegmentMembershipChangeMetric"
     "/workspace/{groupId}/individual-segments/{individualSegmentId}/membership-changes":
         get:
             deprecated: true
@@ -3697,7 +3922,14 @@ paths:
                     example: LAST_30_DAYS
                     name: rangeKey
                     schema:
-                        enum: [LAST_180_DAYS, LAST_24_HOURS, LAST_28_DAYS, LAST_30_DAYS, LAST_7_DAYS, LAST_90_DAYS, YESTERDAY]
+                        enum:
+                            -   LAST_180_DAYS
+                            -   LAST_24_HOURS
+                            -   LAST_28_DAYS
+                            -   LAST_30_DAYS
+                            -   LAST_7_DAYS
+                            -   LAST_90_DAYS
+                            -   YESTERDAY
                         type: string
                 -   in: query
                     description:
@@ -3731,7 +3963,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/IndividualSegmentMembershipChange"
                                 type: array
-            tags: ["IndividualSegmentMembershipChange"]
+            tags:
+                -   "IndividualSegmentMembershipChange"
     "/workspace/{groupId}/individual-segments/{individualSegmentId}/memberships":
         get:
             description:
@@ -3787,7 +4020,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/IndividualSegmentMembership"
                                 type: array
-            tags: ["IndividualSegmentMembership"]
+            tags:
+                -   "IndividualSegmentMembership"
     "/workspace/{groupId}/individuals/{individualId}":
         get:
             description:
@@ -3824,7 +4058,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Individual"
-            tags: ["Individual"]
+            tags:
+                -   "Individual"
     "/workspace/{groupId}/individuals/{individualId}/individual-segments":
         get:
             description:
@@ -3878,7 +4113,9 @@ paths:
                         "Filter by segment operational status."
                     name: status
                     schema:
-                        enum: [ACTIVE, INACTIVE]
+                        enum:
+                            -   ACTIVE
+                            -   INACTIVE
                         type: string
             responses:
                 200:
@@ -3893,7 +4130,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/IndividualSegment"
                                 type: array
-            tags: ["IndividualSegment"]
+            tags:
+                -   "IndividualSegment"
     "/workspaces":
         get:
             description:
@@ -3912,4 +4150,5 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Workspace"
                                 type: array
-            tags: ["Workspace"]
+            tags:
+                -   "Workspace"

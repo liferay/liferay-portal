@@ -5,20 +5,26 @@ metadata:
         component: backup-create-platform
     name: backup-create-cluster-role
 rules:
-    -   apiGroups: ["argoproj.io"]
-        resources: ["workflowtaskresults"]
+    -   apiGroups:
+            -   "argoproj.io"
+        resources:
+            -   "workflowtaskresults"
         verbs:
             -   create
             -   patch
-    -   apiGroups: ["backup.liferay.cloud"]
-        resources: ["liferaybackups"]
+    -   apiGroups:
+            -   "backup.liferay.cloud"
+        resources:
+            -   "liferaybackups"
         verbs:
             -   create
             -   get
             -   list
             -   watch
-    -   apiGroups: ["liferay.com"]
-        resources: ["liferayinfrastructures"]
+    -   apiGroups:
+            -   "liferay.com"
+        resources:
+            -   "liferayinfrastructures"
         verbs:
             -   get
             -   list

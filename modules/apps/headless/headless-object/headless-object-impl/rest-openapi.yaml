@@ -207,7 +207,10 @@ components:
                 viewableBy:
                     description:
                         A write-only property that specifies the object entry folder's default permissions.
-                    enum: [Anyone, Members, Owner]
+                    enum:
+                        -   Anyone
+                        -   Members
+                        -   Owner
                     type: string
                     writeOnly: true
             required:
@@ -284,7 +287,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
         get:
             description:
                 Retrieves the object entry folder.
@@ -317,7 +321,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntryFolder"
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
         patch:
             description:
                 Updates only the fields received in the request body, leaving any other fields untouched.
@@ -346,7 +351,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntryFolder"
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
         put:
             operationId: putObjectEntryFolder
             parameters:
@@ -373,7 +379,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntryFolder"
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
     "/object-entry-folders/{objectEntryFolderId}/by-parent-object-entry-folder-id/{parentObjectEntryFolderId}/copy":
         post:
             operationId: postObjectEntryFolderByParentObjectEntryFolderCopy
@@ -399,7 +406,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntryFolder"
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
     "/object-entry-folders/{objectEntryFolderId}/by-parent-object-entry-folder-id/{parentObjectEntryFolderId}/copy-replace":
         post:
             operationId: postObjectEntryFolderByParentObjectEntryFolderCopyReplace
@@ -425,7 +433,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntryFolder"
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
     "/object-entry-folders/{objectEntryFolderId}/by-parent-object-entry-folder-id/{parentObjectEntryFolderId}/move":
         post:
             operationId: postObjectEntryFolderByParentObjectEntryFolderMove
@@ -451,7 +460,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntryFolder"
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
     "/object-entry-folders/{objectEntryFolderId}/by-parent-object-entry-folder-id/{parentObjectEntryFolderId}/move-replace":
         post:
             operationId: postObjectEntryFolderByParentObjectEntryFolderMoveReplace
@@ -477,7 +487,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntryFolder"
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
     "/object-entry-folders/{objectEntryFolderId}/collaborators":
         get:
             description:
@@ -559,7 +570,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Collaborator"
                                 type: array
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
     "/object-entry-folders/{objectEntryFolderId}/collaborators/by-type/{type}/{collaboratorId}":
         delete:
             description:
@@ -588,7 +600,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
         get:
             description:
                 Retrieves the collaborator of an object entry.
@@ -632,7 +645,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Collaborator"
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
         put:
             description:
                 Add or update a collaborator received in the request.
@@ -672,7 +686,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Collaborator"
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
     "/object-entry-folders/{objectEntryFolderId}/permissions":
         get:
             operationId: getObjectEntryFolderPermissionsPage
@@ -704,7 +719,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
         put:
             operationId: putObjectEntryFolderPermissionsPage
             parameters:
@@ -723,7 +739,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
     "/scopes/{scopeKey}/object-entry-folder/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteScopeScopeKeyObjectEntryFolderByExternalReferenceCode
@@ -743,7 +760,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
         get:
             operationId: getScopeScopeKeyObjectEntryFolderByExternalReferenceCode
             parameters:
@@ -778,7 +796,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntryFolder"
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
         patch:
             operationId: patchScopeScopeKeyObjectEntryFolderByExternalReferenceCode
             parameters:
@@ -809,7 +828,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntryFolder"
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
         put:
             operationId: putScopeScopeKeyObjectEntryFolderByExternalReferenceCode
             parameters:
@@ -840,7 +860,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntryFolder"
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
     "/scopes/{scopeKey}/object-entry-folders":
         get:
             operationId: getScopeScopeKeyObjectEntryFoldersPage
@@ -905,7 +926,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectEntryFolder"
                                 type: array
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
         post:
             operationId: postScopeScopeKeyObjectEntryFolder
             parameters:
@@ -931,7 +953,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntryFolder"
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
     "/scopes/{scopeKey}/object-entry-folders/by-external-reference-code/{externalReferenceCode}/collaborators":
         get:
             description:
@@ -1021,7 +1044,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Collaborator"
                                 type: array
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
     "/scopes/{scopeKey}/object-entry-folders/by-external-reference-code/{externalReferenceCode}/collaborators/by-type/{type}/{collaboratorId}":
         delete:
             description:
@@ -1054,7 +1078,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
         get:
             description:
                 Retrieves the collaborator for an object entry folder.
@@ -1102,7 +1127,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Collaborator"
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
         put:
             description:
                 Add or update a collaborator received in the request.
@@ -1146,7 +1172,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Collaborator"
-            tags: ["Collaborator"]
+            tags:
+                -   "Collaborator"
     "/scopes/{scopeKey}/object-entry-folders/by-external-reference-code/{externalReferenceCode}/restore":
         post:
             operationId: postScopeScopeKeyObjectEntryFolderByExternalReferenceCodeRestore
@@ -1170,7 +1197,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectEntryFolder"
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
     "/scopes/{scopeKey}/object-entry-folders/by-external-reference-code/{externalReferenceCode}/subscribe":
         post:
             operationId: postScopeScopeKeyObjectEntryFolderByExternalReferenceCodeSubscribe
@@ -1190,7 +1218,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"
     "/scopes/{scopeKey}/object-entry-folders/by-external-reference-code/{externalReferenceCode}/unsubscribe":
         post:
             operationId: postScopeScopeKeyObjectEntryFolderByExternalReferenceCodeUnsubscribe
@@ -1210,4 +1239,5 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectEntryFolder"]
+            tags:
+                -   "ObjectEntryFolder"

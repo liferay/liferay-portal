@@ -104,7 +104,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/UserNotification"
                                 type: array
-            tags: ["UserNotification"]
+            tags:
+                -   "UserNotification"
     "/user-accounts/{userAccountId}/user-notifications":
         get:
             # @review
@@ -159,7 +160,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/UserNotification"
                                 type: array
-            tags: ["UserNotification"]
+            tags:
+                -   "UserNotification"
     "/user-notifications/{userNotificationId}":
         get:
             # @review
@@ -190,7 +192,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/UserNotification"
-            tags: ["UserNotification"]
+            tags:
+                -   "UserNotification"
     "/user-notifications/{userNotificationId}/read":
         put:
             # @review
@@ -217,7 +220,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["UserNotification"]
+            tags:
+                -   "UserNotification"
     "/user-notifications/{userNotificationId}/unread":
         put:
             # @review
@@ -244,4 +248,5 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["UserNotification"]
+            tags:
+                -   "UserNotification"

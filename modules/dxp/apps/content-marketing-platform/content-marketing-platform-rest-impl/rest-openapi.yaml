@@ -165,7 +165,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ContentCoverage"
-            tags: ["ContentCoverage"]
+            tags:
+                -   "ContentCoverage"
     "/projects/{projectId}/task-assignees":
         get:
             operationId: getProjectTaskAssigneesPage
@@ -183,7 +184,9 @@ paths:
                 -   in: query
                     name: type
                     schema:
-                        enum: [Role, User]
+                        enum:
+                            -   Role
+                            -   User
                         type: string
             responses:
                 200:
@@ -198,7 +201,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TaskAssignee"
                                 type: array
-            tags: ["TaskAssignee"]
+            tags:
+                -   "TaskAssignee"
     "/projects/{projectId}/task-statistics":
         get:
             operationId: getProjectTaskStatistics
@@ -218,7 +222,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaskStatistics"
-            tags: ["TaskStatistics"]
+            tags:
+                -   "TaskStatistics"
     "/projects/{projectId}/user-accounts":
         get:
             operationId: getProjectUserAccountsPage
@@ -254,7 +259,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/UserAccount"
                                 type: array
-            tags: ["UserAccount"]
+            tags:
+                -   "UserAccount"
     "/projects/{projectId}/user-groups":
         get:
             operationId: getProjectUserGroupsPage
@@ -290,7 +296,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/UserGroup"
                                 type: array
-            tags: ["UserGroup"]
+            tags:
+                -   "UserGroup"
     "/task-assignees":
         get:
             operationId: getTaskAssigneesPage
@@ -302,7 +309,9 @@ paths:
                 -   in: query
                     name: type
                     schema:
-                        enum: [Role, User]
+                        enum:
+                            -   Role
+                            -   User
                         type: string
             responses:
                 200:
@@ -317,7 +326,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TaskAssignee"
                                 type: array
-            tags: ["TaskAssignee"]
+            tags:
+                -   "TaskAssignee"
     "/task-statistics":
         get:
             operationId: getTaskStatistics
@@ -330,4 +340,5 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaskStatistics"
-            tags: ["TaskStatistics"]
+            tags:
+                -   "TaskStatistics"

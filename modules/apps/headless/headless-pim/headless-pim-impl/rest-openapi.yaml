@@ -104,7 +104,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Link"]
+            tags:
+                -   "Link"
         get:
             operationId: getScopeScopeKeyLinksPage
             parameters:
@@ -148,7 +149,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/LinkReference"
                                 type: array
-            tags: ["LinkReference"]
+            tags:
+                -   "LinkReference"
         post:
             operationId: postScopeScopeKeyLink
             parameters:
@@ -170,7 +172,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Link"]
+            tags:
+                -   "Link"
     "/scopes/{scopeKey}/links/primary":
         put:
             operationId: putScopeScopeKeyLinkPrimary
@@ -200,4 +203,5 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Link"]
+            tags:
+                -   "Link"

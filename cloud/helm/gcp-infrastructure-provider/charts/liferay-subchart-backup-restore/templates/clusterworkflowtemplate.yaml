@@ -90,7 +90,8 @@ spec:
                         valueFrom:
                             path: /tmp/vault-path.txt
             script:
-                command: [sh]
+                command:
+                    -   sh
                 image: "{{ .Values.images.helmKubectl.repository }}:{{ .Values.images.helmKubectl.tag }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -104,7 +105,8 @@ spec:
                     -   jsonpath={{ "{{" }}inputs.parameters.jsonpath}}
                     -   --selector
                     -   dataPlane={{ "{{" }}inputs.parameters.data-inactive}}
-                command: [kubectl]
+                command:
+                    -   kubectl
                 image: "{{ .Values.images.helmKubectl.repository }}:{{ .Values.images.helmKubectl.tag }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -121,7 +123,8 @@ spec:
                     -   restart
                     -   statefulset
                     -   "{{ "{{" }}inputs.parameters.liferay-workload-name}}"
-                command: [kubectl]
+                command:
+                    -   kubectl
                 image: "{{ .Values.images.helmKubectl.repository }}:{{ .Values.images.helmKubectl.tag }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -136,7 +139,8 @@ spec:
                     -   statefulset
                     -   "{{ "{{" }}inputs.parameters.liferay-workload-name}}"
                     -   --timeout={{ .Values.liferayWorkload.rolloutTimeout }}
-                command: [kubectl]
+                command:
+                    -   kubectl
                 image: "{{ .Values.images.helmKubectl.repository }}:{{ .Values.images.helmKubectl.tag }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -308,7 +312,8 @@ spec:
             name: prepare-target-data-plane
         -   name: reset-restore-phase
             script:
-                command: [sh]
+                command:
+                    -   sh
                 image: "{{ .Values.images.helmKubectl.repository }}:{{ .Values.images.helmKubectl.tag }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}
@@ -340,7 +345,8 @@ spec:
                     -   --quiet
                     -   --restore-instance
                     -   "{{ "{{" }}inputs.parameters.restore-instance}}"
-                command: [gcloud]
+                command:
+                    -   gcloud
                 env:
                     -   name: CLOUDSDK_CONFIG
                         value: /tmp/gcloud
@@ -362,7 +368,8 @@ spec:
                     -   --delete-from=destination-if-unique
                     -   --no-async
                     -   --overwrite-when=always
-                command: [gcloud]
+                command:
+                    -   gcloud
                 env:
                     -   name: CLOUDSDK_CONFIG
                         value: /tmp/gcloud
@@ -445,7 +452,8 @@ spec:
                     -   name: restore-instance-connection-name
             name: sanitize-database
             script:
-                command: [sh]
+                command:
+                    -   sh
                 envFrom:
                     -   configMapRef:
                             name: database-server-details
@@ -469,7 +477,8 @@ spec:
                     -   name: expected-generation
             name: wait-for-infrastructure
             script:
-                command: [sh]
+                command:
+                    -   sh
                 image: "{{ .Values.images.helmKubectl.repository }}:{{ .Values.images.helmKubectl.tag }}"
                 resources:
                     {{- .Values.resources.default | toYaml | nindent 20 }}

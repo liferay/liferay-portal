@@ -57,7 +57,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["CookiesConsentPreference"]
+            tags:
+                -   "CookiesConsentPreference"
         put:
             description:
                 Replaces the cookies consent preference with information sent in the request body. Any missing fields are deleted unless they are required.
@@ -81,7 +82,8 @@ paths:
                                 $ref: "#/components/schemas/CookiesConsentPreference"
                     description:
                         "Cookies Consent Preference successfully replaced"
-            tags: ["CookiesConsentPreference"]
+            tags:
+                -   "CookiesConsentPreference"
     "/cookies-consent-preferences/by-name/{name}":
         delete:
             description:
@@ -98,7 +100,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["CookiesConsentPreference"]
+            tags:
+                -   "CookiesConsentPreference"
         get:
             description:
                 Retrieves the specified cookies consent preference of the user who made the request.
@@ -118,4 +121,5 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/CookiesConsentPreference"
-            tags: ["CookiesConsentPreference"]
+            tags:
+                -   "CookiesConsentPreference"

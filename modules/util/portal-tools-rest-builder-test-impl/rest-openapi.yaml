@@ -178,7 +178,11 @@ components:
         EnumTestEntity:
             properties:
                 testEnum:
-                    enum: [-1em, -0.95em, 1em, 0.95em]
+                    enum:
+                        -   -1em
+                        -   -0.95em
+                        -   1em
+                        -   0.95em
                     type: string
             type: object
         FeatureFlagMethodTestEntity:
@@ -495,7 +499,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["ERCAssetLibraryTestEntity"]
+            tags:
+                -   "ERCAssetLibraryTestEntity"
         post:
             operationId: postAssetLibraryERCAssetLibraryTestEntity
             parameters:
@@ -521,7 +526,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ERCAssetLibraryTestEntity"
-            tags: ["ERCAssetLibraryTestEntity"]
+            tags:
+                -   "ERCAssetLibraryTestEntity"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/erc-asset-library-test-entities/{ercAssetLibraryTestEntityExternalReferenceCode}":
         delete:
             operationId: deleteAssetLibraryERCAssetLibraryTestEntity
@@ -541,7 +547,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ERCAssetLibraryTestEntity"]
+            tags:
+                -   "ERCAssetLibraryTestEntity"
         get:
             operationId: getAssetLibraryERCAssetLibraryTestEntity
             parameters:
@@ -566,7 +573,8 @@ paths:
                                 $ref: "#/components/schemas/ERCAssetLibraryTestEntity"
                     description:
                         "OK"
-            tags: ["ERCAssetLibraryTestEntity"]
+            tags:
+                -   "ERCAssetLibraryTestEntity"
         put:
             operationId: putAssetLibraryERCAssetLibraryTestEntity
             parameters:
@@ -599,7 +607,8 @@ paths:
                                 $ref: "#/components/schemas/ERCAssetLibraryTestEntity"
                     description:
                         "OK"
-            tags: ["ERCAssetLibraryTestEntity"]
+            tags:
+                -   "ERCAssetLibraryTestEntity"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/erc-asset-library-test-entities/{ercAssetLibraryTestEntityExternalReferenceCode}/permissions":
         get:
             operationId: getAssetLibraryERCAssetLibraryTestEntityPermissionsPage
@@ -631,7 +640,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ERCAssetLibraryTestEntity"]
+            tags:
+                -   "ERCAssetLibraryTestEntity"
         put:
             operationId: putAssetLibraryERCAssetLibraryTestEntityPermissionsPage
             parameters:
@@ -654,7 +664,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ERCAssetLibraryTestEntity"]
+            tags:
+                -   "ERCAssetLibraryTestEntity"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/erc-scoped-test-entities":
         get:
             operationId: getAssetLibraryERCScopedTestEntitiesPage
@@ -679,7 +690,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
         post:
             operationId: postAssetLibraryERCScopedTestEntity
             parameters:
@@ -705,7 +717,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ERCScopedTestEntity"
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/erc-scoped-test-entities/{ercScopedTestEntityExternalReferenceCode}":
         delete:
             operationId: deleteAssetLibraryERCScopedTestEntity
@@ -725,7 +738,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
         get:
             operationId: getAssetLibraryERCScopedTestEntity
             parameters:
@@ -750,7 +764,8 @@ paths:
                                 $ref: "#/components/schemas/ERCScopedTestEntity"
                     description:
                         "OK"
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
         put:
             operationId: putAssetLibraryERCScopedTestEntity
             parameters:
@@ -783,7 +798,8 @@ paths:
                                 $ref: "#/components/schemas/ERCScopedTestEntity"
                     description:
                         "OK"
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
     "/asset-libraries/{assetLibraryExternalReferenceCode}/erc-scoped-test-entities/{ercScopedTestEntityExternalReferenceCode}/permissions":
         get:
             operationId: getAssetLibraryERCScopedTestEntityPermissionsPage
@@ -815,7 +831,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
         put:
             operationId: putAssetLibraryERCScopedTestEntityPermissionsPage
             parameters:
@@ -838,7 +855,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
     "/asset-libraries/{assetLibraryId}/asset-library-test-entities":
         get:
             operationId: getAssetLibraryAssetLibraryTestEntitiesPage
@@ -864,7 +882,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["AssetLibraryTestEntity"]
+            tags:
+                -   "AssetLibraryTestEntity"
     "/asset-libraries/{assetLibraryId}/asset-library-test-entities/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteAssetLibraryAssetLibraryTestEntityByExternalReferenceCode
@@ -885,7 +904,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["AssetLibraryTestEntity"]
+            tags:
+                -   "AssetLibraryTestEntity"
     "/asset-libraries/{assetLibraryId}/scoped-test-entities":
         get:
             operationId: getAssetLibraryScopedTestEntitiesPage
@@ -911,7 +931,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["ScopedTestEntity"]
+            tags:
+                -   "ScopedTestEntity"
         post:
             operationId: postAssetLibraryScopedTestEntity
             parameters:
@@ -938,7 +959,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ScopedTestEntity"
-            tags: ["ScopedTestEntity"]
+            tags:
+                -   "ScopedTestEntity"
     "/asset-libraries/{assetLibraryId}/scoped-test-entities/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteAssetLibraryScopedTestEntityByExternalReferenceCode
@@ -959,7 +981,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ScopedTestEntity"]
+            tags:
+                -   "ScopedTestEntity"
         get:
             operationId: getAssetLibraryScopedTestEntityByExternalReferenceCode
             parameters:
@@ -985,7 +1008,8 @@ paths:
                                 $ref: "#/components/schemas/ScopedTestEntity"
                     description:
                         "OK"
-            tags: ["ScopedTestEntity"]
+            tags:
+                -   "ScopedTestEntity"
         patch:
             operationId: patchAssetLibraryScopedTestEntityByExternalReferenceCode
             parameters:
@@ -1019,7 +1043,8 @@ paths:
                                 $ref: "#/components/schemas/ScopedTestEntity"
                     description:
                         "OK"
-            tags: ["ScopedTestEntity"]
+            tags:
+                -   "ScopedTestEntity"
         put:
             operationId: putAssetLibraryScopedTestEntityByExternalReferenceCode
             parameters:
@@ -1053,7 +1078,8 @@ paths:
                                 $ref: "#/components/schemas/ScopedTestEntity"
                     description:
                         "OK"
-            tags: ["ScopedTestEntity"]
+            tags:
+                -   "ScopedTestEntity"
     "/batch-test-entities":
         get:
             operationId: getBatchTestEntitiesPage
@@ -1077,7 +1103,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["BatchTestEntity"]
+            tags:
+                -   "BatchTestEntity"
         post:
             operationId: postBatchTestEntity
             requestBody:
@@ -1099,7 +1126,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/BatchTestEntity"
-            tags: ["BatchTestEntity"]
+            tags:
+                -   "BatchTestEntity"
     "/batch-test-entities/action":
         post:
             operationId: postBatchTestEntityAction
@@ -1122,7 +1150,8 @@ paths:
                                 $ref: "#/components/schemas/BatchTestEntityAction"
                     description:
                         "OK"
-            tags: ["BatchTestEntityAction"]
+            tags:
+                -   "BatchTestEntityAction"
     "/batch-test-entities/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteBatchTestEntityByExternalReferenceCode
@@ -1139,7 +1168,8 @@ paths:
                         application/xml: {}
                     description:
                         "OK"
-            tags: ["BatchTestEntity"]
+            tags:
+                -   "BatchTestEntity"
         get:
             operationId: getBatchTestEntityByExternalReferenceCode
             parameters:
@@ -1159,7 +1189,8 @@ paths:
                                 $ref: "#/components/schemas/BatchTestEntity"
                     description:
                         "OK"
-            tags: ["BatchTestEntity"]
+            tags:
+                -   "BatchTestEntity"
         put:
             operationId: putBatchTestEntityByExternalReferenceCode
             parameters:
@@ -1187,7 +1218,8 @@ paths:
                                 $ref: "#/components/schemas/BatchTestEntity"
                     description:
                         "OK"
-            tags: ["BatchTestEntity"]
+            tags:
+                -   "BatchTestEntity"
     "/batch-test-entities/{batchTestEntityId}":
         get:
             operationId: getBatchTestEntity
@@ -1211,7 +1243,8 @@ paths:
                                 $ref: "#/components/schemas/BatchTestEntity"
                     description:
                         "OK"
-            tags: ["BatchTestEntity"]
+            tags:
+                -   "BatchTestEntity"
     "/company-test-entities":
         get:
             operationId: getCompanyTestEntitiesPage
@@ -1230,7 +1263,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["CompanyTestEntity"]
+            tags:
+                -   "CompanyTestEntity"
         post:
             operationId: postCompanyTestEntity
             requestBody:
@@ -1250,7 +1284,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/CompanyTestEntity"
-            tags: ["CompanyTestEntity"]
+            tags:
+                -   "CompanyTestEntity"
     "/company-test-entities/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteCompanyTestEntityByExternalReferenceCode
@@ -1267,7 +1302,8 @@ paths:
                         application/xml: {}
                     description:
                         "OK"
-            tags: ["CompanyTestEntity"]
+            tags:
+                -   "CompanyTestEntity"
         get:
             operationId: getCompanyTestEntityByExternalReferenceCode
             parameters:
@@ -1287,7 +1323,8 @@ paths:
                                 $ref: "#/components/schemas/CompanyTestEntity"
                     description:
                         "OK"
-            tags: ["CompanyTestEntity"]
+            tags:
+                -   "CompanyTestEntity"
         put:
             operationId: putCompanyTestEntityByExternalReferenceCode
             parameters:
@@ -1315,7 +1352,8 @@ paths:
                                 $ref: "#/components/schemas/CompanyTestEntity"
                     description:
                         "OK"
-            tags: ["CompanyTestEntity"]
+            tags:
+                -   "CompanyTestEntity"
     "/company-test-entities/{companyTestEntityId}":
         get:
             operationId: getCompanyTestEntity
@@ -1337,7 +1375,8 @@ paths:
                                 $ref: "#/components/schemas/CompanyTestEntity"
                     description:
                         "OK"
-            tags: ["CompanyTestEntity"]
+            tags:
+                -   "CompanyTestEntity"
         patch:
             operationId: patchCompanyTestEntity
             parameters:
@@ -1366,7 +1405,8 @@ paths:
                                 $ref: "#/components/schemas/CompanyTestEntity"
                     description:
                         "OK"
-            tags: ["CompanyTestEntity"]
+            tags:
+                -   "CompanyTestEntity"
         put:
             operationId: putCompanyTestEntity
             parameters:
@@ -1395,7 +1435,8 @@ paths:
                                 $ref: "#/components/schemas/CompanyTestEntity"
                     description:
                         "OK"
-            tags: ["CompanyTestEntity"]
+            tags:
+                -   "CompanyTestEntity"
     "/company-test-entities/{companyTestEntityId}/permissions":
         get:
             operationId: getCompanyTestEntityPermissionsPage
@@ -1415,7 +1456,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["CompanyTestEntity"]
+            tags:
+                -   "CompanyTestEntity"
         put:
             operationId: putCompanyTestEntityPermissionsPage
             parameters:
@@ -1434,7 +1476,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["CompanyTestEntity"]
+            tags:
+                -   "CompanyTestEntity"
     "/entity-model-resource-test-entities1":
         get:
             description:
@@ -1455,7 +1498,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["EntityModelResourceTestEntity1"]
+            tags:
+                -   "EntityModelResourceTestEntity1"
     "/entity-model-resource-test-entities2/{entityModelResourceTestEntity2Id}":
         get:
             description:
@@ -1479,7 +1523,8 @@ paths:
                                 $ref: "#/components/schemas/EntityModelResourceTestEntity2"
                     description:
                         "OK"
-            tags: ["EntityModelResourceTestEntity2"]
+            tags:
+                -   "EntityModelResourceTestEntity2"
     "/erc-scoped-test-entities":
         get:
             operationId: getERCScopedTestEntitiesPage
@@ -1511,7 +1556,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
     "/erc-scoped-test-entities/{ercScopedTestEntityExternalReferenceCode}":
         delete:
             operationId: deleteERCScopedTestEntity
@@ -1526,7 +1572,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
     "/erc-scoped-test-entities/{ercScopedTestEntityExternalReferenceCode}/permissions":
         get:
             operationId: getERCScopedTestEntityPermissionsPage
@@ -1553,7 +1600,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
         put:
             operationId: putERCScopedTestEntityPermissionsPage
             parameters:
@@ -1571,7 +1619,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
     "/feature-flag-method-test-entities":
         get:
             operationId: getFeatureFlagMethodTestEntitiesPage
@@ -1590,7 +1639,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["FeatureFlagMethodTestEntity"]
+            tags:
+                -   "FeatureFlagMethodTestEntity"
             x-feature-flag: METHOD-123
         post:
             operationId: postFeatureFlagMethodTestEntity
@@ -1613,7 +1663,8 @@ paths:
                                 $ref: "#/components/schemas/FeatureFlagMethodTestEntity"
                     description:
                         "OK"
-            tags: ["FeatureFlagMethodTestEntity"]
+            tags:
+                -   "FeatureFlagMethodTestEntity"
     "/feature-flag-method-test-entities/by-external-reference-code/{externalReferenceCode}":
         get:
             operationId: getFeatureFlagMethodTestEntityByExternalReferenceCode
@@ -1634,7 +1685,8 @@ paths:
                                 $ref: "#/components/schemas/FeatureFlagMethodTestEntity"
                     description:
                         "OK"
-            tags: ["FeatureFlagMethodTestEntity"]
+            tags:
+                -   "FeatureFlagMethodTestEntity"
             x-feature-flag: METHOD-124
         put:
             operationId: putFeatureFlagMethodTestEntityByExternalReferenceCode
@@ -1663,7 +1715,8 @@ paths:
                                 $ref: "#/components/schemas/FeatureFlagMethodTestEntity"
                     description:
                         "OK"
-            tags: ["FeatureFlagMethodTestEntity"]
+            tags:
+                -   "FeatureFlagMethodTestEntity"
             x-feature-flag: METHOD-125
     "/feature-flag-method-test-entities/{featureFlagMethodTestEntityId}":
         delete:
@@ -1680,7 +1733,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["FeatureFlagMethodTestEntity"]
+            tags:
+                -   "FeatureFlagMethodTestEntity"
             x-feature-flag: METHOD-123
         patch:
             operationId: patchFeatureFlagMethodTestEntity
@@ -1710,7 +1764,8 @@ paths:
                                 $ref: "#/components/schemas/FeatureFlagMethodTestEntity"
                     description:
                         "OK"
-            tags: ["FeatureFlagMethodTestEntity"]
+            tags:
+                -   "FeatureFlagMethodTestEntity"
             x-feature-flag: METHOD-123
     "/filters":
         get:
@@ -1730,7 +1785,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["Filter"]
+            tags:
+                -   "Filter"
     "/multipart-test-entities/{multipartTestEntityId}":
         get:
             operationId: getMultipartTestEntity
@@ -1752,7 +1808,8 @@ paths:
                                 $ref: "#/components/schemas/MultipartTestEntity"
                     description:
                         "OK"
-            tags: ["MultipartTestEntity"]
+            tags:
+                -   "MultipartTestEntity"
         patch:
             operationId: patchMultipartTestEntity
             parameters:
@@ -1781,7 +1838,8 @@ paths:
                                 $ref: "#/components/schemas/MultipartTestEntity"
                     description:
                         "OK"
-            tags: ["MultipartTestEntity"]
+            tags:
+                -   "MultipartTestEntity"
         put:
             operationId: putMultipartTestEntity
             parameters:
@@ -1804,7 +1862,8 @@ paths:
                                 $ref: "#/components/schemas/MultipartTestEntity"
                     description:
                         "OK"
-            tags: ["MultipartTestEntity"]
+            tags:
+                -   "MultipartTestEntity"
     "/multipart-test-entity":
         post:
             operationId: postMultipartTestEntity
@@ -1830,7 +1889,8 @@ paths:
                                 $ref: "#/components/schemas/MultipartTestEntity"
                     description:
                         "OK"
-            tags: ["MultipartTestEntity"]
+            tags:
+                -   "MultipartTestEntity"
     "/referencing-test-entities":
         post:
             operationId: postReferencingTestEntity
@@ -1851,7 +1911,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ReferencingTestEntity"
-            tags: ["ReferencingTestEntity"]
+            tags:
+                -   "ReferencingTestEntity"
     "/reserved-word":
         post:
             operationId: postReservedWord
@@ -1868,7 +1929,8 @@ paths:
                 "200":
                     description:
                         "OK"
-            tags: ["TestEntity"]
+            tags:
+                -   "TestEntity"
     "/schemas":
         get:
             operationId: getSchemasPage
@@ -1887,7 +1949,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["Schema"]
+            tags:
+                -   "Schema"
     "/shared-internal-model-batch-test-entities":
         get:
             operationId: getSharedInternalModelBatchTestEntitiesPage
@@ -1906,7 +1969,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["SharedInternalModelBatchTestEntity"]
+            tags:
+                -   "SharedInternalModelBatchTestEntity"
         post:
             operationId: postSharedInternalModelBatchTestEntity
             requestBody:
@@ -1926,7 +1990,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/SharedInternalModelBatchTestEntity"
-            tags: ["SharedInternalModelBatchTestEntity"]
+            tags:
+                -   "SharedInternalModelBatchTestEntity"
     "/shared-internal-model-batch-test-entities/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteSharedInternalModelBatchTestEntityByExternalReferenceCode
@@ -1943,7 +2008,8 @@ paths:
                         application/xml: {}
                     description:
                         "OK"
-            tags: ["SharedInternalModelBatchTestEntity"]
+            tags:
+                -   "SharedInternalModelBatchTestEntity"
         get:
             operationId: getSharedInternalModelBatchTestEntityByExternalReferenceCode
             parameters:
@@ -1963,7 +2029,8 @@ paths:
                                 $ref: "#/components/schemas/SharedInternalModelBatchTestEntity"
                     description:
                         "OK"
-            tags: ["SharedInternalModelBatchTestEntity"]
+            tags:
+                -   "SharedInternalModelBatchTestEntity"
         put:
             operationId: putSharedInternalModelBatchTestEntityByExternalReferenceCode
             parameters:
@@ -1991,7 +2058,8 @@ paths:
                                 $ref: "#/components/schemas/SharedInternalModelBatchTestEntity"
                     description:
                         "OK"
-            tags: ["SharedInternalModelBatchTestEntity"]
+            tags:
+                -   "SharedInternalModelBatchTestEntity"
     "/site-test-entities/{siteTestEntityId}":
         get:
             operationId: getSiteTestEntity
@@ -2013,7 +2081,8 @@ paths:
                                 $ref: "#/components/schemas/SiteTestEntity"
                     description:
                         "OK"
-            tags: ["SiteTestEntity"]
+            tags:
+                -   "SiteTestEntity"
         patch:
             description:
                 Updates only the fields received in the request body, leaving any other fields untouched.
@@ -2044,7 +2113,8 @@ paths:
                                 $ref: "#/components/schemas/SiteTestEntity"
                     description:
                         "OK"
-            tags: ["SiteTestEntity"]
+            tags:
+                -   "SiteTestEntity"
         put:
             operationId: putSiteTestEntity
             parameters:
@@ -2073,7 +2143,8 @@ paths:
                                 $ref: "#/components/schemas/SiteTestEntity"
                     description:
                         "OK"
-            tags: ["SiteTestEntity"]
+            tags:
+                -   "SiteTestEntity"
     "/site-test-entities/{siteTestEntityId}/permissions":
         get:
             operationId: getSiteTestEntityPermissionsPage
@@ -2093,7 +2164,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["SiteTestEntity"]
+            tags:
+                -   "SiteTestEntity"
         put:
             operationId: putSiteTestEntityPermissionsPage
             parameters:
@@ -2112,7 +2184,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["SiteTestEntity"]
+            tags:
+                -   "SiteTestEntity"
     "/sites/{siteExternalReferenceCode}/erc-scoped-test-entities":
         get:
             operationId: getSiteERCScopedTestEntitiesPage
@@ -2137,7 +2210,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
         post:
             operationId: postSiteERCScopedTestEntity
             parameters:
@@ -2163,7 +2237,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ERCScopedTestEntity"
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
     "/sites/{siteExternalReferenceCode}/erc-scoped-test-entities/{ercScopedTestEntityExternalReferenceCode}":
         delete:
             operationId: deleteSiteERCScopedTestEntity
@@ -2183,7 +2258,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
         get:
             operationId: getSiteERCScopedTestEntity
             parameters:
@@ -2208,7 +2284,8 @@ paths:
                                 $ref: "#/components/schemas/ERCScopedTestEntity"
                     description:
                         "OK"
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
         put:
             operationId: putSiteERCScopedTestEntity
             parameters:
@@ -2241,7 +2318,8 @@ paths:
                                 $ref: "#/components/schemas/ERCScopedTestEntity"
                     description:
                         "OK"
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
     "/sites/{siteExternalReferenceCode}/erc-scoped-test-entities/{ercScopedTestEntityExternalReferenceCode}/permissions":
         get:
             operationId: getSiteERCScopedTestEntityPermissionsPage
@@ -2273,7 +2351,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
         put:
             operationId: putSiteERCScopedTestEntityPermissionsPage
             parameters:
@@ -2296,7 +2375,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ERCScopedTestEntity"]
+            tags:
+                -   "ERCScopedTestEntity"
     "/sites/{siteExternalReferenceCode}/erc-site-test-entities":
         get:
             operationId: getSiteERCSiteTestEntitiesPage
@@ -2321,7 +2401,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["ERCSiteTestEntity"]
+            tags:
+                -   "ERCSiteTestEntity"
         post:
             operationId: postSiteERCSiteTestEntity
             parameters:
@@ -2347,7 +2428,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ERCSiteTestEntity"
-            tags: ["ERCSiteTestEntity"]
+            tags:
+                -   "ERCSiteTestEntity"
     "/sites/{siteExternalReferenceCode}/erc-site-test-entities/{ercSiteTestEntityExternalReferenceCode}":
         delete:
             operationId: deleteSiteERCSiteTestEntity
@@ -2367,7 +2449,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ERCSiteTestEntity"]
+            tags:
+                -   "ERCSiteTestEntity"
         get:
             operationId: getSiteERCSiteTestEntity
             parameters:
@@ -2392,7 +2475,8 @@ paths:
                                 $ref: "#/components/schemas/ERCSiteTestEntity"
                     description:
                         "OK"
-            tags: ["ERCSiteTestEntity"]
+            tags:
+                -   "ERCSiteTestEntity"
         put:
             operationId: putSiteERCSiteTestEntity
             parameters:
@@ -2425,7 +2509,8 @@ paths:
                                 $ref: "#/components/schemas/ERCSiteTestEntity"
                     description:
                         "OK"
-            tags: ["ERCSiteTestEntity"]
+            tags:
+                -   "ERCSiteTestEntity"
     "/sites/{siteExternalReferenceCode}/erc-site-test-entities/{ercSiteTestEntityExternalReferenceCode}/permissions":
         get:
             operationId: getSiteERCSiteTestEntityPermissionsPage
@@ -2457,7 +2542,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ERCSiteTestEntity"]
+            tags:
+                -   "ERCSiteTestEntity"
         put:
             operationId: putSiteERCSiteTestEntityPermissionsPage
             parameters:
@@ -2482,7 +2568,8 @@ paths:
                         application/xml: {}
                     description:
                         "OK"
-            tags: ["ERCSiteTestEntity"]
+            tags:
+                -   "ERCSiteTestEntity"
     "/sites/{siteExternalReferenceCode}/multipart-test-entity":
         get:
             operationId: getSiteMultipartTestEntity
@@ -2499,7 +2586,8 @@ paths:
                             schema:
                                 format: binary
                                 type: string
-            tags: ["MultipartTestEntity"]
+            tags:
+                -   "MultipartTestEntity"
         put:
             operationId: putSiteMultipartTestEntity
             parameters:
@@ -2528,7 +2616,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/MultipartTestEntity"
-            tags: ["MultipartTestEntity"]
+            tags:
+                -   "MultipartTestEntity"
     "/sites/{siteId}/feature-flag-method-test-entities":
         get:
             operationId: getSiteFeatureFlagMethodTestEntitiesPage
@@ -2554,7 +2643,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["FeatureFlagMethodTestEntity"]
+            tags:
+                -   "FeatureFlagMethodTestEntity"
             x-feature-flag: METHOD-126
         post:
             operationId: postSiteFeatureFlagMethodTestEntity
@@ -2584,7 +2674,8 @@ paths:
                                 $ref: "#/components/schemas/FeatureFlagMethodTestEntity"
                     description:
                         "OK"
-            tags: ["FeatureFlagMethodTestEntity"]
+            tags:
+                -   "FeatureFlagMethodTestEntity"
             x-feature-flag: METHOD-126
     "/sites/{siteId}/feature-flag-method-test-entities/by-external-reference-code/{externalReferenceCode}":
         delete:
@@ -2606,7 +2697,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["FeatureFlagMethodTestEntity"]
+            tags:
+                -   "FeatureFlagMethodTestEntity"
             x-feature-flag: METHOD-126
     "/sites/{siteId}/scoped-test-entities":
         get:
@@ -2633,7 +2725,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["ScopedTestEntity"]
+            tags:
+                -   "ScopedTestEntity"
         post:
             operationId: postSiteScopedTestEntity
             parameters:
@@ -2660,7 +2753,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ScopedTestEntity"
-            tags: ["ScopedTestEntity"]
+            tags:
+                -   "ScopedTestEntity"
     "/sites/{siteId}/scoped-test-entities/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteSiteScopedTestEntityByExternalReferenceCode
@@ -2681,7 +2775,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ScopedTestEntity"]
+            tags:
+                -   "ScopedTestEntity"
         get:
             operationId: getSiteScopedTestEntityByExternalReferenceCode
             parameters:
@@ -2707,7 +2802,8 @@ paths:
                                 $ref: "#/components/schemas/ScopedTestEntity"
                     description:
                         "OK"
-            tags: ["ScopedTestEntity"]
+            tags:
+                -   "ScopedTestEntity"
         patch:
             operationId: patchSiteScopedTestEntityByExternalReferenceCode
             parameters:
@@ -2741,7 +2837,8 @@ paths:
                                 $ref: "#/components/schemas/ScopedTestEntity"
                     description:
                         "OK"
-            tags: ["ScopedTestEntity"]
+            tags:
+                -   "ScopedTestEntity"
         put:
             operationId: putSiteScopedTestEntityByExternalReferenceCode
             parameters:
@@ -2775,7 +2872,8 @@ paths:
                                 $ref: "#/components/schemas/ScopedTestEntity"
                     description:
                         "OK"
-            tags: ["ScopedTestEntity"]
+            tags:
+                -   "ScopedTestEntity"
     "/sites/{siteId}/site-test-entities":
         get:
             operationId: getSiteSiteTestEntitiesPage
@@ -2801,7 +2899,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["SiteTestEntity"]
+            tags:
+                -   "SiteTestEntity"
         post:
             operationId: postSiteSiteTestEntity
             parameters:
@@ -2828,7 +2927,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/SiteTestEntity"
-            tags: ["SiteTestEntity"]
+            tags:
+                -   "SiteTestEntity"
     "/sites/{siteId}/site-test-entities/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteSiteSiteTestEntityByExternalReferenceCode
@@ -2849,7 +2949,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["SiteTestEntity"]
+            tags:
+                -   "SiteTestEntity"
         get:
             operationId: getSiteSiteTestEntityByExternalReferenceCode
             parameters:
@@ -2875,7 +2976,8 @@ paths:
                                 $ref: "#/components/schemas/SiteTestEntity"
                     description:
                         "OK"
-            tags: ["SiteTestEntity"]
+            tags:
+                -   "SiteTestEntity"
         put:
             operationId: putSiteSiteTestEntityByExternalReferenceCode
             parameters:
@@ -2909,7 +3011,8 @@ paths:
                                 $ref: "#/components/schemas/SiteTestEntity"
                     description:
                         "OK"
-            tags: ["SiteTestEntity"]
+            tags:
+                -   "SiteTestEntity"
     "/sorts":
         get:
             operationId: getSortsPage
@@ -2928,7 +3031,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["Sort"]
+            tags:
+                -   "Sort"
     "/test-entities":
         get:
             operationId: getTestEntitiesPage
@@ -2952,7 +3056,8 @@ paths:
                                 type: array
                     description:
                         "OK"
-            tags: ["TestEntity"]
+            tags:
+                -   "TestEntity"
         post:
             operationId: postTestEntity
             requestBody:
@@ -2972,7 +3077,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TestEntity"
-            tags: ["TestEntity"]
+            tags:
+                -   "TestEntity"
     "/test-entities/count":
         get:
             description:
@@ -2994,7 +3100,8 @@ paths:
                                 type: integer
                     description:
                         "OK"
-            tags: ["TestEntity"]
+            tags:
+                -   "TestEntity"
     "/test-entities/multipart/bulk":
         post:
             operationId: postTestEntityMultipartBulk
@@ -3012,7 +3119,8 @@ paths:
                 200:
                     description:
                         "OK"
-            tags: ["TestEntity"]
+            tags:
+                -   "TestEntity"
     "/test-entities/multipart/image":
         post:
             operationId: postTestEntityMultipartImage
@@ -3031,7 +3139,8 @@ paths:
                 200:
                     description:
                         "OK"
-            tags: ["TestEntity"]
+            tags:
+                -   "TestEntity"
     "/test-entities/{testEntityId}":
         delete:
             operationId: deleteTestEntity
@@ -3051,7 +3160,8 @@ paths:
                 204:
                     description:
                         "No Content"
-            tags: ["TestEntity"]
+            tags:
+                -   "TestEntity"
         get:
             operationId: getTestEntity
             parameters:
@@ -3072,7 +3182,8 @@ paths:
                                 $ref: "#/components/schemas/TestEntity"
                     description:
                         "OK"
-            tags: ["TestEntity"]
+            tags:
+                -   "TestEntity"
         patch:
             operationId: patchTestEntity
             parameters:
@@ -3107,7 +3218,8 @@ paths:
                                 $ref: "#/components/schemas/TestEntity"
                     description:
                         "OK"
-            tags: ["TestEntity"]
+            tags:
+                -   "TestEntity"
         put:
             operationId: putTestEntity
             parameters:
@@ -3142,7 +3254,8 @@ paths:
                                 $ref: "#/components/schemas/TestEntity"
                     description:
                         "OK"
-            tags: ["TestEntity"]
+            tags:
+                -   "TestEntity"
     "/test-entities/{testEntityId}/status":
         put:
             operationId: putTestEntityStatus
@@ -3170,7 +3283,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TestEntity"
-            tags: ["TestEntity"]
+            tags:
+                -   "TestEntity"
     "/test-entities/{testEntityId}/test-entity-address":
         get:
             operationId: getTestEntityTestEntityAddress
@@ -3194,4 +3308,5 @@ paths:
                                 $ref: "#/components/schemas/TestEntityAddress"
                     description:
                         "OK"
-            tags: ["TestEntityAddress"]
+            tags:
+                -   "TestEntityAddress"

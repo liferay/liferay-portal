@@ -212,7 +212,16 @@ components:
         ObjectField:
             properties:
                 DBType:
-                    enum: [BigDecimal, Boolean, Clob, Date, DateTime, Double, Integer, Long, String]
+                    enum:
+                        -   BigDecimal
+                        -   Boolean
+                        -   Clob
+                        -   Date
+                        -   DateTime
+                        -   Double
+                        -   Integer
+                        -   Long
+                        -   String
                     type: string
                 actions:
                     additionalProperties:
@@ -222,7 +231,29 @@ components:
                     readOnly: true
                     type: object
                 businessType:
-                    enum: [Aggregation, Assignee, Attachment, AutoIncrement, Boolean, Date, DateTime, Decimal, EmailAddress, Encrypted, Formula, Integer, Location, LongInteger, LongText, MultiselectPicklist, PhoneNumber, Picklist, PrecisionDecimal, Relationship, RichText, Text]
+                    enum:
+                        -   Aggregation
+                        -   Assignee
+                        -   Attachment
+                        -   AutoIncrement
+                        -   Boolean
+                        -   Date
+                        -   DateTime
+                        -   Decimal
+                        -   EmailAddress
+                        -   Encrypted
+                        -   Formula
+                        -   Integer
+                        -   Location
+                        -   LongInteger
+                        -   LongText
+                        -   MultiselectPicklist
+                        -   PhoneNumber
+                        -   Picklist
+                        -   PrecisionDecimal
+                        -   Relationship
+                        -   RichText
+                        -   Text
                     type: string
                 defaultValue:
                     deprecated: true
@@ -269,12 +300,17 @@ components:
                 objectRelationshipExternalReferenceCode:
                     type: string
                 readOnly:
-                    enum: [conditional, false, true]
+                    enum:
+                        -   conditional
+                        -   false
+                        -   true
                     type: string
                 readOnlyConditionExpression:
                     type: string
                 relationshipType:
-                    enum: [oneToMany, oneToOne]
+                    enum:
+                        -   oneToMany
+                        -   oneToOne
                     type: string
                 required:
                     type: boolean
@@ -284,7 +320,16 @@ components:
                     type: boolean
                 type:
                     deprecated: true
-                    enum: [BigDecimal, Boolean, Clob, Date, DateTime, Double, Integer, Long, String]
+                    enum:
+                        -   BigDecimal
+                        -   Boolean
+                        -   Clob
+                        -   Date
+                        -   DateTime
+                        -   Double
+                        -   Integer
+                        -   Long
+                        -   String
                     type: string
                 unique:
                     readOnly: true
@@ -410,7 +455,10 @@ components:
                     format: int32
                     type: integer
                 type:
-                    enum: [categorization, regular, seo]
+                    enum:
+                        -   categorization
+                        -   regular
+                        -   seo
                     type: string
             type: object
         ObjectLayoutColumn:
@@ -475,7 +523,10 @@ components:
                     readOnly: true
                     type: object
                 deletionType:
-                    enum: [cascade, disassociate, prevent]
+                    enum:
+                        -   cascade
+                        -   disassociate
+                        -   prevent
                     type: string
                 description:
                     additionalProperties:
@@ -526,7 +577,10 @@ components:
                 system:
                     type: boolean
                 type:
-                    enum: [oneToMany, oneToOne, manyToMany]
+                    enum:
+                        -   oneToMany
+                        -   oneToOne
+                        -   manyToMany
                     type: string
             type: object
         ObjectState:
@@ -604,7 +658,9 @@ components:
                         $ref: "#/components/schemas/ObjectValidationRuleSetting"
                     type: array
                 outputType:
-                    enum: [fullValidation, partialValidation]
+                    enum:
+                        -   fullValidation
+                        -   partialValidation
                     type: string
                 script:
                     type: string
@@ -684,7 +740,9 @@ components:
         ObjectViewFilterColumn:
             properties:
                 filterType:
-                    enum: [excludes, includes]
+                    enum:
+                        -   excludes
+                        -   includes
                     type: string
                 id:
                     format: int64
@@ -710,7 +768,9 @@ components:
                     format: int32
                     type: integer
                 sortOrder:
-                    enum: [asc, desc]
+                    enum:
+                        -   asc
+                        -   desc
                     type: string
             type: object
         Status:
@@ -757,7 +817,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectAction"]
+            tags:
+                -   "ObjectAction"
         get:
             operationId: getObjectAction
             parameters:
@@ -776,7 +837,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectAction"
-            tags: ["ObjectAction"]
+            tags:
+                -   "ObjectAction"
         patch:
             operationId: patchObjectAction
             parameters:
@@ -803,7 +865,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectAction"
-            tags: ["ObjectAction"]
+            tags:
+                -   "ObjectAction"
         put:
             operationId: putObjectAction
             parameters:
@@ -830,7 +893,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectAction"
-            tags: ["ObjectAction"]
+            tags:
+                -   "ObjectAction"
     "/object-definitions":
         get:
             operationId: getObjectDefinitionsPage
@@ -878,7 +942,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectDefinition"
                                 type: array
-            tags: ["ObjectDefinition"]
+            tags:
+                -   "ObjectDefinition"
         post:
             operationId: postObjectDefinition
             requestBody:
@@ -898,7 +963,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectDefinition"
-            tags: ["ObjectDefinition"]
+            tags:
+                -   "ObjectDefinition"
     "/object-definitions/by-external-reference-code/{externalReferenceCode}":
         delete:
             operationId: deleteObjectDefinitionByExternalReferenceCode
@@ -913,7 +979,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectDefinition"]
+            tags:
+                -   "ObjectDefinition"
         get:
             operationId: getObjectDefinitionByExternalReferenceCode
             parameters:
@@ -931,7 +998,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectDefinition"
-            tags: ["ObjectDefinition"]
+            tags:
+                -   "ObjectDefinition"
         put:
             operationId: putObjectDefinitionByExternalReferenceCode
             parameters:
@@ -957,7 +1025,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectDefinition"
-            tags: ["ObjectDefinition"]
+            tags:
+                -   "ObjectDefinition"
     "/object-definitions/by-external-reference-code/{externalReferenceCode}/object-actions":
         get:
             operationId: getObjectDefinitionByExternalReferenceCodeObjectActionsPage
@@ -996,7 +1065,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectAction"
                                 type: array
-            tags: ["ObjectAction"]
+            tags:
+                -   "ObjectAction"
         post:
             operationId: postObjectDefinitionByExternalReferenceCodeObjectAction
             parameters:
@@ -1022,7 +1092,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectAction"
-            tags: ["ObjectAction"]
+            tags:
+                -   "ObjectAction"
     "/object-definitions/by-external-reference-code/{externalReferenceCode}/object-fields":
         get:
             operationId: getObjectDefinitionByExternalReferenceCodeObjectFieldsPage
@@ -1065,7 +1136,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectField"
                                 type: array
-            tags: ["ObjectField"]
+            tags:
+                -   "ObjectField"
         post:
             operationId: postObjectDefinitionByExternalReferenceCodeObjectField
             parameters:
@@ -1091,7 +1163,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectField"
-            tags: ["ObjectField"]
+            tags:
+                -   "ObjectField"
     "/object-definitions/by-external-reference-code/{externalReferenceCode}/object-layouts":
         get:
             operationId: getObjectDefinitionByExternalReferenceCodeObjectLayoutsPage
@@ -1134,7 +1207,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectLayout"
                                 type: array
-            tags: ["ObjectLayout"]
+            tags:
+                -   "ObjectLayout"
         post:
             operationId: postObjectDefinitionByExternalReferenceCodeObjectLayout
             parameters:
@@ -1160,7 +1234,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectLayout"
-            tags: ["ObjectLayout"]
+            tags:
+                -   "ObjectLayout"
     "/object-definitions/by-external-reference-code/{externalReferenceCode}/object-relationships":
         get:
             operationId: getObjectDefinitionByExternalReferenceCodeObjectRelationshipsPage
@@ -1203,7 +1278,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectRelationship"
                                 type: array
-            tags: ["ObjectRelationship"]
+            tags:
+                -   "ObjectRelationship"
         post:
             operationId: postObjectDefinitionByExternalReferenceCodeObjectRelationship
             parameters:
@@ -1229,7 +1305,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectRelationship"
-            tags: ["ObjectRelationship"]
+            tags:
+                -   "ObjectRelationship"
     "/object-definitions/by-external-reference-code/{externalReferenceCode}/object-validation-rules":
         get:
             operationId: getObjectDefinitionByExternalReferenceCodeObjectValidationRulesPage
@@ -1272,7 +1349,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectValidationRule"
                                 type: array
-            tags: ["ObjectValidationRule"]
+            tags:
+                -   "ObjectValidationRule"
         post:
             operationId: postObjectDefinitionByExternalReferenceCodeObjectValidationRule
             parameters:
@@ -1298,7 +1376,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectValidationRule"
-            tags: ["ObjectValidationRule"]
+            tags:
+                -   "ObjectValidationRule"
     "/object-definitions/by-external-reference-code/{externalReferenceCode}/object-views":
         get:
             operationId: getObjectDefinitionByExternalReferenceCodeObjectViewsPage
@@ -1341,7 +1420,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectView"
                                 type: array
-            tags: ["ObjectView"]
+            tags:
+                -   "ObjectView"
         post:
             operationId: postObjectDefinitionByExternalReferenceCodeObjectView
             parameters:
@@ -1367,7 +1447,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectView"
-            tags: ["ObjectView"]
+            tags:
+                -   "ObjectView"
     "/object-definitions/{objectDefinitionId}":
         delete:
             operationId: deleteObjectDefinition
@@ -1383,7 +1464,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectDefinition"]
+            tags:
+                -   "ObjectDefinition"
         get:
             operationId: getObjectDefinition
             parameters:
@@ -1402,7 +1484,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectDefinition"
-            tags: ["ObjectDefinition"]
+            tags:
+                -   "ObjectDefinition"
         patch:
             operationId: patchObjectDefinition
             parameters:
@@ -1429,7 +1512,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectDefinition"
-            tags: ["ObjectDefinition"]
+            tags:
+                -   "ObjectDefinition"
         put:
             operationId: putObjectDefinition
             parameters:
@@ -1456,7 +1540,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectDefinition"
-            tags: ["ObjectDefinition"]
+            tags:
+                -   "ObjectDefinition"
     "/object-definitions/{objectDefinitionId}/object-actions":
         get:
             operationId: getObjectDefinitionObjectActionsPage
@@ -1496,7 +1581,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectAction"
                                 type: array
-            tags: ["ObjectAction"]
+            tags:
+                -   "ObjectAction"
         post:
             operationId: postObjectDefinitionObjectAction
             parameters:
@@ -1523,7 +1609,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectAction"
-            tags: ["ObjectAction"]
+            tags:
+                -   "ObjectAction"
     "/object-definitions/{objectDefinitionId}/object-fields":
         get:
             operationId: getObjectDefinitionObjectFieldsPage
@@ -1567,7 +1654,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectField"
                                 type: array
-            tags: ["ObjectField"]
+            tags:
+                -   "ObjectField"
         post:
             operationId: postObjectDefinitionObjectField
             parameters:
@@ -1594,7 +1682,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectField"
-            tags: ["ObjectField"]
+            tags:
+                -   "ObjectField"
     "/object-definitions/{objectDefinitionId}/object-layouts":
         get:
             operationId: getObjectDefinitionObjectLayoutsPage
@@ -1638,7 +1727,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectLayout"
                                 type: array
-            tags: ["ObjectLayout"]
+            tags:
+                -   "ObjectLayout"
         post:
             operationId: postObjectDefinitionObjectLayout
             parameters:
@@ -1665,7 +1755,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectLayout"
-            tags: ["ObjectLayout"]
+            tags:
+                -   "ObjectLayout"
     "/object-definitions/{objectDefinitionId}/object-relationships":
         get:
             operationId: getObjectDefinitionObjectRelationshipsPage
@@ -1709,7 +1800,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectRelationship"
                                 type: array
-            tags: ["ObjectRelationship"]
+            tags:
+                -   "ObjectRelationship"
         post:
             operationId: postObjectDefinitionObjectRelationship
             parameters:
@@ -1736,7 +1828,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectRelationship"
-            tags: ["ObjectRelationship"]
+            tags:
+                -   "ObjectRelationship"
     "/object-definitions/{objectDefinitionId}/object-validation-rules":
         get:
             operationId: getObjectDefinitionObjectValidationRulesPage
@@ -1780,7 +1873,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectValidationRule"
                                 type: array
-            tags: ["ObjectValidationRule"]
+            tags:
+                -   "ObjectValidationRule"
         post:
             operationId: postObjectDefinitionObjectValidationRule
             parameters:
@@ -1807,7 +1901,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectValidationRule"
-            tags: ["ObjectValidationRule"]
+            tags:
+                -   "ObjectValidationRule"
     "/object-definitions/{objectDefinitionId}/object-views":
         get:
             operationId: getObjectDefinitionObjectViewsPage
@@ -1851,7 +1946,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectView"
                                 type: array
-            tags: ["ObjectView"]
+            tags:
+                -   "ObjectView"
         post:
             operationId: postObjectDefinitionObjectView
             parameters:
@@ -1878,7 +1974,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectView"
-            tags: ["ObjectView"]
+            tags:
+                -   "ObjectView"
     "/object-definitions/{objectDefinitionId}/publish":
         post:
             operationId: postObjectDefinitionPublish
@@ -1898,7 +1995,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectDefinition"
-            tags: ["ObjectDefinition"]
+            tags:
+                -   "ObjectDefinition"
     "/object-fields/{objectFieldId}":
         delete:
             operationId: deleteObjectField
@@ -1914,7 +2012,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectField"]
+            tags:
+                -   "ObjectField"
         get:
             operationId: getObjectField
             parameters:
@@ -1933,7 +2032,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectField"
-            tags: ["ObjectField"]
+            tags:
+                -   "ObjectField"
         patch:
             operationId: patchObjectField
             parameters:
@@ -1960,7 +2060,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectField"
-            tags: ["ObjectField"]
+            tags:
+                -   "ObjectField"
         put:
             operationId: putObjectField
             parameters:
@@ -1987,7 +2088,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectField"
-            tags: ["ObjectField"]
+            tags:
+                -   "ObjectField"
     "/object-folders":
         get:
             operationId: getObjectFoldersPage
@@ -2021,7 +2123,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ObjectFolder"
                                 type: array
-            tags: ["ObjectFolder"]
+            tags:
+                -   "ObjectFolder"
         post:
             operationId: postObjectFolder
             requestBody:
@@ -2041,7 +2144,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectFolder"
-            tags: ["ObjectFolder"]
+            tags:
+                -   "ObjectFolder"
     "/object-folders/by-external-reference-code/{externalReferenceCode}":
         get:
             operationId: getObjectFolderByExternalReferenceCode
@@ -2060,7 +2164,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectFolder"
-            tags: ["ObjectFolder"]
+            tags:
+                -   "ObjectFolder"
         put:
             operationId: putObjectFolderByExternalReferenceCode
             parameters:
@@ -2086,7 +2191,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectFolder"
-            tags: ["ObjectFolder"]
+            tags:
+                -   "ObjectFolder"
     "/object-folders/{objectFolderId}":
         delete:
             operationId: deleteObjectFolder
@@ -2102,7 +2208,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectFolder"]
+            tags:
+                -   "ObjectFolder"
         get:
             operationId: getObjectFolder
             parameters:
@@ -2121,7 +2228,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectFolder"
-            tags: ["ObjectFolder"]
+            tags:
+                -   "ObjectFolder"
         patch:
             operationId: patchObjectFolder
             parameters:
@@ -2148,7 +2256,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectFolder"
-            tags: ["ObjectFolder"]
+            tags:
+                -   "ObjectFolder"
         put:
             operationId: putObjectFolder
             parameters:
@@ -2175,7 +2284,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectFolder"
-            tags: ["ObjectFolder"]
+            tags:
+                -   "ObjectFolder"
     "/object-layouts/{objectLayoutId}":
         delete:
             operationId: deleteObjectLayout
@@ -2191,7 +2301,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectLayout"]
+            tags:
+                -   "ObjectLayout"
         get:
             operationId: getObjectLayout
             parameters:
@@ -2210,7 +2321,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectLayout"
-            tags: ["ObjectLayout"]
+            tags:
+                -   "ObjectLayout"
         put:
             operationId: putObjectLayout
             parameters:
@@ -2237,7 +2349,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectLayout"
-            tags: ["ObjectLayout"]
+            tags:
+                -   "ObjectLayout"
     "/object-relationships/by-external-reference-code/{externalReferenceCode}":
         put:
             operationId: putObjectRelationshipByExternalReferenceCode
@@ -2264,7 +2377,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectRelationship"
-            tags: ["ObjectRelationship"]
+            tags:
+                -   "ObjectRelationship"
     "/object-relationships/{objectRelationshipId}":
         delete:
             operationId: deleteObjectRelationship
@@ -2280,7 +2394,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectRelationship"]
+            tags:
+                -   "ObjectRelationship"
         get:
             operationId: getObjectRelationship
             parameters:
@@ -2299,7 +2414,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectRelationship"
-            tags: ["ObjectRelationship"]
+            tags:
+                -   "ObjectRelationship"
         put:
             operationId: putObjectRelationship
             parameters:
@@ -2326,7 +2442,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectRelationship"
-            tags: ["ObjectRelationship"]
+            tags:
+                -   "ObjectRelationship"
     "/object-validation-rules/{objectValidationRuleId}":
         delete:
             operationId: deleteObjectValidationRule
@@ -2342,7 +2459,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectValidationRule"]
+            tags:
+                -   "ObjectValidationRule"
         get:
             operationId: getObjectValidationRule
             parameters:
@@ -2361,7 +2479,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectValidationRule"
-            tags: ["ObjectValidationRule"]
+            tags:
+                -   "ObjectValidationRule"
         patch:
             operationId: patchObjectValidationRule
             parameters:
@@ -2388,7 +2507,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectValidationRule"
-            tags: ["ObjectValidationRule"]
+            tags:
+                -   "ObjectValidationRule"
         put:
             operationId: putObjectValidationRule
             parameters:
@@ -2415,7 +2535,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectValidationRule"
-            tags: ["ObjectValidationRule"]
+            tags:
+                -   "ObjectValidationRule"
     "/object-views/{objectViewId}":
         delete:
             operationId: deleteObjectView
@@ -2431,7 +2552,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ObjectView"]
+            tags:
+                -   "ObjectView"
         get:
             operationId: getObjectView
             parameters:
@@ -2450,7 +2572,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectView"
-            tags: ["ObjectView"]
+            tags:
+                -   "ObjectView"
         put:
             operationId: putObjectView
             parameters:
@@ -2477,7 +2600,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectView"
-            tags: ["ObjectView"]
+            tags:
+                -   "ObjectView"
     "/object-views/{objectViewId}/copy":
         post:
             operationId: postObjectViewCopy
@@ -2497,4 +2621,5 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ObjectView"
-            tags: ["ObjectView"]
+            tags:
+                -   "ObjectView"

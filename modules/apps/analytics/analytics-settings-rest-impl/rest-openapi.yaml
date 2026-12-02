@@ -107,7 +107,11 @@ components:
                 enabled:
                     type: boolean
                 status:
-                    enum: [Configuring, Disabled, Enabled, Failed]
+                    enum:
+                        -   Configuring
+                        -   Disabled
+                        -   Enabled
+                        -   Failed
                     type: string
         Site:
             properties:
@@ -161,7 +165,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Channel"
                                 type: array
-            tags: ["Channel"]
+            tags:
+                -   "Channel"
         patch:
             operationId: patchChannel
             requestBody:
@@ -193,7 +198,8 @@ paths:
                             type: string
                     description:
                         Unexpected error
-            tags: ["Channel"]
+            tags:
+                -   "Channel"
         post:
             operationId: postChannel
             requestBody:
@@ -225,7 +231,8 @@ paths:
                             type: string
                     description:
                         Unexpected error
-            tags: ["Channel"]
+            tags:
+                -   "Channel"
     "/configuration/wizard-mode":
         post:
             responses:
@@ -233,7 +240,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["AnalyticsDXPEntityBatchExporter"]
+            tags:
+                -   "AnalyticsDXPEntityBatchExporter"
     "/contacts/account-groups":
         get:
             operationId: getContactAccountGroupsPage
@@ -267,7 +275,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ContactAccountGroup"
                                 type: array
-            tags: ["ContactAccountGroup"]
+            tags:
+                -   "ContactAccountGroup"
     "/contacts/configuration":
         get:
             operationId: getContactConfiguration
@@ -280,7 +289,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/ContactConfiguration"
-            tags: ["ContactConfiguration"]
+            tags:
+                -   "ContactConfiguration"
         put:
             operationId: putContactConfiguration
             requestBody:
@@ -296,7 +306,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["ContactConfiguration"]
+            tags:
+                -   "ContactConfiguration"
     "/contacts/organizations":
         get:
             operationId: getContactOrganizationsPage
@@ -330,7 +341,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ContactOrganization"
                                 type: array
-            tags: ["ContactOrganization"]
+            tags:
+                -   "ContactOrganization"
     "/contacts/user-groups":
         get:
             operationId: getContactUserGroupsPage
@@ -364,7 +376,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/ContactUserGroup"
                                 type: array
-            tags: ["ContactUserGroup"]
+            tags:
+                -   "ContactUserGroup"
     "/data-sources":
         delete:
             operationId: deleteDataSource
@@ -385,7 +398,8 @@ paths:
                             type: string
                     description:
                         Unexpected error
-            tags: ["DataSource"]
+            tags:
+                -   "DataSource"
         post:
             operationId: postDataSource
             requestBody:
@@ -417,7 +431,8 @@ paths:
                             type: string
                     description:
                         Unexpected error
-            tags: ["DataSource"]
+            tags:
+                -   "DataSource"
     "/fields":
         get:
             operationId: getField
@@ -430,7 +445,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/FieldSummary"
-            tags: ["FieldSummary"]
+            tags:
+                -   "FieldSummary"
     "/fields/accounts":
         get:
             operationId: getFieldsAccountsPage
@@ -464,7 +480,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Field"
                                 type: array
-            tags: ["Field"]
+            tags:
+                -   "Field"
         patch:
             operationId: patchFieldAccount
             requestBody:
@@ -484,7 +501,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Field"]
+            tags:
+                -   "Field"
     "/fields/people":
         get:
             operationId: getFieldsPeoplePage
@@ -518,7 +536,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Field"
                                 type: array
-            tags: ["Field"]
+            tags:
+                -   "Field"
         patch:
             operationId: patchFieldPeople
             requestBody:
@@ -538,7 +557,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Field"]
+            tags:
+                -   "Field"
     "/recommendation/configuration":
         get:
             operationId: getRecommendationConfiguration
@@ -551,7 +571,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/RecommendationConfiguration"
-            tags: ["RecommendationConfiguration"]
+            tags:
+                -   "RecommendationConfiguration"
         put:
             operationId: putRecommendationConfiguration
             requestBody:
@@ -567,7 +588,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["RecommendationConfiguration"]
+            tags:
+                -   "RecommendationConfiguration"
     "/sites":
         get:
             operationId: getSitesPage
@@ -601,4 +623,5 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Site"
                                 type: array
-            tags: ["Site"]
+            tags:
+                -   "Site"

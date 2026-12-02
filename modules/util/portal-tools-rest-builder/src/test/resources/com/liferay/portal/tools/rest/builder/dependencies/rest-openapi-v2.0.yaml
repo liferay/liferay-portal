@@ -31,4 +31,5 @@ paths:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/Bar"
-            tags: ["Bar"]
+            tags:
+                -   "Bar"

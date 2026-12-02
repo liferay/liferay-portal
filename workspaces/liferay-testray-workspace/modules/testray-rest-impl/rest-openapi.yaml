@@ -416,7 +416,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TestrayBuildAutofill"
-            tags: ["TestrayBuildAutofill"]
+            tags:
+                -   "TestrayBuildAutofill"
     "/testray-build/{testrayBuildId}":
         patch:
             operationId: patchTestrayBuild
@@ -436,7 +437,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TestrayBuild"
-            tags: ["TestrayBuild"]
+            tags:
+                -   "TestrayBuild"
     "/testray-case-result-history/{testrayCaseId}":
         get:
             operationId: getTestrayCaseResultHistoryTestrayCasePage
@@ -520,7 +522,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TestrayCaseResult"
                                 type: array
-            tags: ["TestrayCaseResult"]
+            tags:
+                -   "TestrayCaseResult"
     "/testray-case-result/{testrayBuildId}":
         get:
             operationId: getTestrayCaseResultsTestrayBuildPage
@@ -624,7 +627,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TestrayCaseResult"
                                 type: array
-            tags: ["TestrayCaseResult"]
+            tags:
+                -   "TestrayCaseResult"
     "/testray-export-case-result/{testrayBuildId}":
         get:
             operationId: getTestrayExportCaseResultTestrayBuild
@@ -642,7 +646,8 @@ paths:
                             schema:
                                 format: binary
                                 type: string
-            tags: ["TestrayCaseResult"]
+            tags:
+                -   "TestrayCaseResult"
     "/testray-routine-duration-report/{testrayRoutineId}":
         get:
             operationId: getTestrayRoutineDurationReportsTestrayRoutinePage
@@ -698,7 +703,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TestrayRoutineDurationReport"
                                 type: array
-            tags: ["TestrayRoutineDurationReport"]
+            tags:
+                -   "TestrayRoutineDurationReport"
     "/testray-run-comparisons/by-testray-routineId/{testrayRoutineId}":
         get:
             operationId: getTestrayRunComparisonByTestrayRoutineIdTestrayRoutine
@@ -718,7 +724,8 @@ paths:
                         application/xml:
                             schema:
                                 type: object
-            tags: ["TestrayRunComparison"]
+            tags:
+                -   "TestrayRunComparison"
     "/testray-run-comparisons/{testrayRunId1}/{testrayRunId2}":
         get:
             operationId: getTestrayRunComparison
@@ -748,7 +755,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TestrayRunComparison"
-            tags: ["TestrayRunComparison"]
+            tags:
+                -   "TestrayRunComparison"
     "/testray-run-comparisons/{testrayRunId1}/{testrayRunId2}/runs":
         get:
             operationId: getTestrayRunComparisonRun
@@ -802,7 +810,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TestrayRunComparison"
-            tags: ["TestrayRunComparison"]
+            tags:
+                -   "TestrayRunComparison"
     "/testray-run-comparisons/{testrayRunId1}/{testrayRunId2}/testray-case-result-comparisons":
         get:
             operationId: getTestrayRunComparisonTestrayCaseResultComparisonsPage
@@ -868,7 +877,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TestrayCaseResultComparison"
                                 type: array
-            tags: ["TestrayRunComparison"]
+            tags:
+                -   "TestrayRunComparison"
     "/testray-status-metrics/by-testray-buildId/{testrayBuildId}/testray-case-types-metrics":
         get:
             operationId: getTestrayStatusMetricByTestrayBuildIdTestrayBuildTestrayCaseTypesMetricsPage
@@ -908,7 +918,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TestrayCaseTypeMetric"
                                 type: array
-            tags: ["TestrayStatusMetric"]
+            tags:
+                -   "TestrayStatusMetric"
     "/testray-status-metrics/by-testray-buildId/{testrayBuildId}/testray-components-metrics":
         get:
             operationId: getTestrayStatusMetricByTestrayBuildIdTestrayBuildTestrayComponentsMetricsPage
@@ -952,7 +963,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TestrayComponentMetric"
                                 type: array
-            tags: ["TestrayStatusMetric"]
+            tags:
+                -   "TestrayStatusMetric"
     "/testray-status-metrics/by-testray-buildId/{testrayBuildId}/testray-runs-metrics":
         get:
             operationId: getTestrayStatusMetricByTestrayBuildIdTestrayBuildTestrayRunsMetricsPage
@@ -996,7 +1008,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TestrayRunMetric"
                                 type: array
-            tags: ["TestrayStatusMetric"]
+            tags:
+                -   "TestrayStatusMetric"
     "/testray-status-metrics/by-testray-buildId/{testrayBuildId}/testray-teams-metrics":
         get:
             operationId: getTestrayStatusMetricByTestrayBuildIdTestrayBuildTestrayTeamsMetricsPage
@@ -1045,7 +1058,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TestrayTeamMetric"
                                 type: array
-            tags: ["TestrayStatusMetric"]
+            tags:
+                -   "TestrayStatusMetric"
     "/testray-status-metrics/by-testray-jiraIssueId/{testrayJiraIssueId}/testray-issues-metrics":
         get:
             operationId: getTestrayStatusMetricByTestrayJiraIssueIdTestrayJiraIssueTestrayIssuesMetricsPage
@@ -1083,7 +1097,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TestrayIssueMetric"
                                 type: array
-            tags: ["TestrayStatusMetric"]
+            tags:
+                -   "TestrayStatusMetric"
     "/testray-status-metrics/by-testray-projectId/{testrayProjectId}/testray-routines-metrics":
         get:
             operationId: getTestrayStatusMetricByTestrayProjectIdTestrayProjectTestrayRoutinesMetricsPage
@@ -1119,7 +1134,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TestrayRoutineMetric"
                                 type: array
-            tags: ["TestrayStatusMetric"]
+            tags:
+                -   "TestrayStatusMetric"
     "/testray-status-metrics/by-testray-routineId/{testrayRoutineId}/testray-builds-metrics":
         get:
             operationId: getTestrayStatusMetricByTestrayRoutineIdTestrayRoutineTestrayBuildsMetricsPage
@@ -1168,7 +1184,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TestrayBuildMetric"
                                 type: array
-            tags: ["TestrayStatusMetric"]
+            tags:
+                -   "TestrayStatusMetric"
     "/testray-test-suite":
         post:
             operationId: postTestrayTestSuite
@@ -1200,7 +1217,8 @@ paths:
                                 $ref: "#/components/schemas/TestrayTestSuite"
                     description:
                         Invalid answer provided
-            tags: ["TestrayTestSuite"]
+            tags:
+                -   "TestrayTestSuite"
     "/testray-testflow/by-testray-subtaskId/{testraySubtaskId}":
         put:
             operationId: putTestrayTestFlowByTestraySubtaskIdTestraySubtask
@@ -1238,7 +1256,8 @@ paths:
                                 $ref: "#/components/schemas/TestrayTestFlow"
                     description:
                         Invalid answer provided
-            tags: ["TestrayTestFlow"]
+            tags:
+                -   "TestrayTestFlow"
     "/testray-testflow/testray-subtask":
         get:
             operationId: getTestrayTestFlowTestraySubtaskPage
@@ -1301,7 +1320,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TestraySubtask"
                                 type: array
-            tags: ["TestrayTestFlow"]
+            tags:
+                -   "TestrayTestFlow"
     "/testray-testflow/testray-subtask/merge":
         put:
             operationId: putTestrayTestFlowTestraySubtaskMergePage
@@ -1330,7 +1350,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TestraySubtask"
                                 type: array
-            tags: ["TestrayTestFlow"]
+            tags:
+                -   "TestrayTestFlow"
     "/testray-testflow/{testrayTaskId}":
         post:
             operationId: postTestrayTestFlow
@@ -1350,4 +1371,5 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TestrayTestFlow"
-            tags: ["TestrayTestFlow"]
+            tags:
+                -   "TestrayTestFlow"

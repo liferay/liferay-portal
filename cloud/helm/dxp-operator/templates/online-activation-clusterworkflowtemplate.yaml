@@ -84,7 +84,8 @@ spec:
                     -   name: secret-name
             name: write-secret
             script:
-                command: [sh]
+                command:
+                    -   sh
                 image: {{ $image | quote }}
                 resources:
                     {{- $onlineActivationWorkflow.resources | toYaml | nindent 20 }}

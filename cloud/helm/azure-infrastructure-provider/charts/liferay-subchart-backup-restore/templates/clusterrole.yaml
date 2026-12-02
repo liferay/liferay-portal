@@ -5,42 +5,56 @@ metadata:
         component: backup-restore-platform
     name: backup-restore-cluster-role
 rules:
-    -   apiGroups: [""]
-        resources: ["namespaces"]
+    -   apiGroups:
+            -   ""
+        resources:
+            -   "namespaces"
         verbs:
             -   get
             -   list
-    -   apiGroups: ["apps"]
-        resources: ["statefulsets"]
+    -   apiGroups:
+            -   "apps"
+        resources:
+            -   "statefulsets"
         verbs:
             -   get
             -   list
             -   patch
             -   watch
-    -   apiGroups: ["argoproj.io"]
-        resources: ["workflowtaskresults"]
+    -   apiGroups:
+            -   "argoproj.io"
+        resources:
+            -   "workflowtaskresults"
         verbs:
             -   create
             -   patch
-    -   apiGroups: ["dataprotection.azure.m.upbound.io"]
-        resources: ["backupinstanceblobstorages", "backupvaults"]
+    -   apiGroups:
+            -   "dataprotection.azure.m.upbound.io"
+        resources:
+            -   "backupinstanceblobstorages"
+            -   "backupvaults"
         verbs:
             -   get
             -   list
     -   apiGroups: [{{ include "backupRestore.databaseApiGroup" . | quote }}]
-        resources: ["flexibleservers"]
+        resources:
+            -   "flexibleservers"
         verbs:
             -   get
             -   list
-    -   apiGroups: ["liferay.com"]
-        resources: ["liferayinfrastructures"]
+    -   apiGroups:
+            -   "liferay.com"
+        resources:
+            -   "liferayinfrastructures"
         verbs:
             -   get
             -   list
             -   patch
             -   watch
-    -   apiGroups: ["storage.azure.m.upbound.io"]
-        resources: ["accounts"]
+    -   apiGroups:
+            -   "storage.azure.m.upbound.io"
+        resources:
+            -   "accounts"
         verbs:
             -   get
             -   list

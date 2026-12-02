@@ -342,7 +342,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/SearchResult"
                                 type: array
-            tags: ["SearchResult"]
+            tags:
+                -   "SearchResult"
         post:
             description:
                 "Use this API to search for matching content, products and other indexed data. Choose POST over GET when you need request body features such as facets (aggregations) via `facetConfigurations`, Search Blueprint context attributes (`search.experiences.*`), or other request-body-only constructs. Refer to https://learn.liferay.com/w/dxp/integration/headless-apis/search-apis/search-api-basics for more information."
@@ -457,7 +458,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/SearchResult"
                                 type: array
-            tags: ["SearchResult"]
+            tags:
+                -   "SearchResult"
     /embeddings/embedding-models:
         get:
             operationId: getEmbeddingEmbeddingModelsPage
@@ -491,7 +493,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/EmbeddingModel"
                                 type: array
-            tags: ["EmbeddingModel"]
+            tags:
+                -   "EmbeddingModel"
     /embeddings/validate-provider-configuration:
         post:
             operationId: postEmbeddingValidateProviderConfiguration
@@ -512,7 +515,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/EmbeddingProviderValidationResult"
-            tags: ["EmbeddingProviderValidationResult"]
+            tags:
+                -   "EmbeddingProviderValidationResult"
     /suggestions:
         post:
             operationId: postSuggestionsPage
@@ -577,4 +581,5 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/SuggestionsContributorResults"
                                 type: array
-            tags: ["Suggestion"]
+            tags:
+                -   "Suggestion"

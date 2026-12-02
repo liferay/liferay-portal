@@ -8,9 +8,16 @@ tests:
     -   asserts:
             -   contains:
                     content:
-                        apiGroups: [""]
-                        resources: ["events", "pods", "pods/log"]
-                        verbs: ["get", "list", "watch"]
+                        apiGroups:
+                            -   ""
+                        resources:
+                            -   "events"
+                            -   "pods"
+                            -   "pods/log"
+                        verbs:
+                            -   "get"
+                            -   "list"
+                            -   "watch"
                     path: rules
         documentSelector:
             path: kind
@@ -22,9 +29,18 @@ tests:
     -   asserts:
             -   contains:
                     content:
-                        apiGroups: ["argoproj.io"]
-                        resources: ["workflows"]
-                        verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
+                        apiGroups:
+                            -   "argoproj.io"
+                        resources:
+                            -   "workflows"
+                        verbs:
+                            -   "create"
+                            -   "delete"
+                            -   "get"
+                            -   "list"
+                            -   "patch"
+                            -   "update"
+                            -   "watch"
                     path: rules
         documentSelector:
             path: kind

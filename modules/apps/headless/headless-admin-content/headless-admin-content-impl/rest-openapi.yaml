@@ -241,7 +241,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/DisplayPageTemplate"
                                 type: array
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
     "/sites/{siteId}/display-page-templates/{displayPageTemplateKey}":
         get:
             # @review
@@ -285,7 +286,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DisplayPageTemplate"
-            tags: ["DisplayPageTemplate"]
+            tags:
+                -   "DisplayPageTemplate"
     "/sites/{siteId}/page-definitions/preview":
         # @review
         post:
@@ -313,7 +315,8 @@ paths:
                         text/html:
                             schema:
                                 type: string
-            tags: ["PageDefinition"]
+            tags:
+                -   "PageDefinition"
     "/sites/{siteId}/structured-contents":
         get:
             # @review
@@ -386,7 +389,8 @@ paths:
                                 items:
                                     $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#StructuredContent
                                 type: array
-            tags: ["StructuredContent"]
+            tags:
+                -   "StructuredContent"
     "/sites/{siteId}/structured-contents/draft":
         # @review
         post:
@@ -417,7 +421,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#StructuredContent
-            tags: ["StructuredContent"]
+            tags:
+                -   "StructuredContent"
     "/structured-contents/{structuredContentId}/by-version/{version}":
         delete:
             # @review
@@ -442,7 +447,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["StructuredContent"]
+            tags:
+                -   "StructuredContent"
         get:
             # @review
             description:
@@ -482,7 +488,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#StructuredContent
-            tags: ["StructuredContent"]
+            tags:
+                -   "StructuredContent"
     "/structured-contents/{structuredContentId}/versions":
         get:
             # @review
@@ -525,4 +532,5 @@ paths:
                                 items:
                                     $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#StructuredContent
                                 type: array
-            tags: ["StructuredContent"]
+            tags:
+                -   "StructuredContent"

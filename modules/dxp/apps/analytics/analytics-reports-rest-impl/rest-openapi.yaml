@@ -102,7 +102,10 @@ components:
                     format: double
                     type: number
                 trendClassification:
-                    enum: [NEGATIVE, NEUTRAL, POSITIVE]
+                    enum:
+                        -   NEGATIVE
+                        -   NEUTRAL
+                        -   POSITIVE
                     type: string
 info:
     license:
@@ -132,7 +135,10 @@ paths:
                 -   in: query
                     name: identityType
                     schema:
-                        enum: [ALL, KNOWN, UNKNOWN]
+                        enum:
+                            -   ALL
+                            -   KNOWN
+                            -   UNKNOWN
                         type: string
                 -   in: query
                     name: rangeKey
@@ -153,7 +159,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/AssetMetric"
-            tags: ["AssetMetric"]
+            tags:
+                -   "AssetMetric"
     "/{groupId}/asset-metrics/{assetType}/appears-on/histogram":
         get:
             operationId: getGroupAssetMetricAssetTypeAppearsOnHistogram
@@ -174,7 +181,10 @@ paths:
                 -   in: query
                     name: identityType
                     schema:
-                        enum: [ALL, KNOWN, UNKNOWN]
+                        enum:
+                            -   ALL
+                            -   KNOWN
+                            -   UNKNOWN
                         type: string
                 -   in: query
                     name: rangeKey
@@ -189,7 +199,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/AssetAppearsOnHistogramMetric"
-            tags: ["AssetAppearsOnHistogramMetric"]
+            tags:
+                -   "AssetAppearsOnHistogramMetric"
     "/{groupId}/asset-metrics/{assetType}/devices":
         get:
             operationId: getGroupAssetMetricAssetTypeDevice
@@ -210,7 +221,10 @@ paths:
                 -   in: query
                     name: identityType
                     schema:
-                        enum: [ALL, KNOWN, UNKNOWN]
+                        enum:
+                            -   ALL
+                            -   KNOWN
+                            -   UNKNOWN
                         type: string
                 -   in: query
                     name: rangeKey
@@ -225,7 +239,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/AssetDeviceMetric"
-            tags: ["AssetDeviceMetric"]
+            tags:
+                -   "AssetDeviceMetric"
     "/{groupId}/asset-metrics/{assetType}/histogram":
         get:
             operationId: getGroupAssetMetricAssetTypeHistogram
@@ -246,7 +261,10 @@ paths:
                 -   in: query
                     name: identityType
                     schema:
-                        enum: [ALL, KNOWN, UNKNOWN]
+                        enum:
+                            -   ALL
+                            -   KNOWN
+                            -   UNKNOWN
                         type: string
                 -   in: query
                     name: rangeKey
@@ -261,4 +279,5 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/AssetHistogramMetric"
-            tags: ["AssetHistogramMetric"]
+            tags:
+                -   "AssetHistogramMetric"

@@ -53,4 +53,5 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DatabaseSchemaExport"
-            tags: ["DatabaseSchemaExport"]
+            tags:
+                -   "DatabaseSchemaExport"

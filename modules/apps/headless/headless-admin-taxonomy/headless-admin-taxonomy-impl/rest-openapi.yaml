@@ -378,7 +378,10 @@ components:
                 viewableBy:
                     description:
                         A write-only property that specifies the category's default permissions.
-                    enum: [Anyone, Members, Owner]
+                    enum:
+                        -   Anyone
+                        -   Members
+                        -   Owner
                     type: string
                     writeOnly: true
             required:
@@ -524,13 +527,19 @@ components:
                 viewableBy:
                     description:
                         A write-only property that specifies the vocabulary's default permissions.
-                    enum: [Anyone, Members, Owner]
+                    enum:
+                        -   Anyone
+                        -   Members
+                        -   Owner
                     type: string
                     writeOnly: true
                 visibilityType:
                     description:
                         The vocabulary's visibility type.
-                    enum: [EMPTY, INTERNAL, PUBLIC]
+                    enum:
+                        -   EMPTY
+                        -   INTERNAL
+                        -   PUBLIC
                     type: string
             required:
                 -   name
@@ -602,7 +611,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Keyword"
                                 type: array
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
         post:
             operationId: postAssetLibraryKeyword
             parameters:
@@ -629,7 +639,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Keyword"
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
     "/asset-libraries/{assetLibraryId}/keywords/by-external-reference-code/{externalReferenceCode}":
         delete:
             # @review
@@ -653,7 +664,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
         get:
             # @review
             description:
@@ -688,7 +700,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Keyword"
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
         put:
             # @review
             description:
@@ -723,7 +736,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Keyword"
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
     "/asset-libraries/{assetLibraryId}/keywords/permissions":
         get:
             operationId: getAssetLibraryKeywordPermissionsPage
@@ -751,7 +765,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
         put:
             operationId: putAssetLibraryKeywordPermissionsPage
             parameters:
@@ -770,7 +785,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
     "/asset-libraries/{assetLibraryId}/taxonomy-categories":
         get:
             # @review
@@ -831,7 +847,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TaxonomyCategory"
                                 type: array
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
         post:
             description:
                 Inserts a new Category in a Scope.
@@ -860,7 +877,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyCategory"
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
     "/asset-libraries/{assetLibraryId}/taxonomy-categories/by-external-reference-code/{externalReferenceCode}":
         delete:
             # @review
@@ -884,7 +902,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
         get:
             # @review
             description:
@@ -919,7 +938,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyCategory"
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
         put:
             # @review
             description:
@@ -954,7 +974,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyCategory"
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
     "/asset-libraries/{assetLibraryId}/taxonomy-vocabularies":
         get:
             operationId: getAssetLibraryTaxonomyVocabulariesPage
@@ -1012,7 +1033,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TaxonomyVocabulary"
                                 type: array
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
         post:
             operationId: postAssetLibraryTaxonomyVocabulary
             parameters:
@@ -1039,7 +1061,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyVocabulary"
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
     "/asset-libraries/{assetLibraryId}/taxonomy-vocabularies/by-external-reference-code/{externalReferenceCode}":
         delete:
             # @review
@@ -1063,7 +1086,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
         get:
             # @review
             description:
@@ -1098,7 +1122,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyVocabulary"
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
         put:
             # @review
             description:
@@ -1133,7 +1158,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyVocabulary"
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
     "/asset-libraries/{assetLibraryId}/taxonomy-vocabularies/permissions":
         get:
             operationId: getAssetLibraryTaxonomyVocabularyPermissionsPage
@@ -1161,7 +1187,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
         put:
             operationId: putAssetLibraryTaxonomyVocabularyPermissionsPage
             parameters:
@@ -1180,7 +1207,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
     "/keywords/ranked":
         get:
             operationId: getKeywordsRankedPage
@@ -1223,7 +1251,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Keyword"
                                 type: array
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
     "/keywords/{keywordId}":
         delete:
             description:
@@ -1241,7 +1270,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
         get:
             description:
                 Retrieves a keyword.
@@ -1270,7 +1300,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Keyword"
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
         put:
             description:
                 Replaces the keyword with the information sent in the request body. Any missing fields are deleted, unless required.
@@ -1299,7 +1330,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Keyword"
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
     "/keywords/{keywordId}/subscribe":
         put:
             operationId: putKeywordSubscribe
@@ -1315,7 +1347,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
     "/keywords/{keywordId}/unsubscribe":
         put:
             operationId: putKeywordUnsubscribe
@@ -1331,7 +1364,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
     "/keywords/{toKeywordId}/merge":
         put:
             operationId: putKeywordMerge
@@ -1357,7 +1391,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
     "/sites/{siteId}/keywords":
         get:
             description:
@@ -1417,7 +1452,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Keyword"
                                 type: array
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
         patch:
             description:
                 Updates only the fields received in the request body. Other fields are left untouched.
@@ -1446,7 +1482,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Keyword"
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
         post:
             description:
                 Inserts a new keyword in a Site.
@@ -1475,7 +1512,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Keyword"
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
     "/sites/{siteId}/keywords/by-external-reference-code/{externalReferenceCode}":
         delete:
             # @review
@@ -1499,7 +1537,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
         get:
             # @review
             description:
@@ -1534,7 +1573,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Keyword"
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
         patch:
             # @review
             description:
@@ -1569,7 +1609,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Keyword"
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
         put:
             # @review
             description:
@@ -1604,7 +1645,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Keyword"
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
     "/sites/{siteId}/keywords/permissions":
         get:
             operationId: getSiteKeywordPermissionsPage
@@ -1632,7 +1674,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
         put:
             operationId: putSiteKeywordPermissionsPage
             parameters:
@@ -1651,7 +1694,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
     "/sites/{siteId}/taxonomy-categories":
         get:
             # @review
@@ -1712,7 +1756,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TaxonomyCategory"
                                 type: array
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
         post:
             description:
                 Inserts a new Category in a Scope.
@@ -1741,7 +1786,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyCategory"
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
     "/sites/{siteId}/taxonomy-categories/by-external-reference-code/{externalReferenceCode}":
         delete:
             # @review
@@ -1765,7 +1811,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
         get:
             # @review
             description:
@@ -1800,7 +1847,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyCategory"
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
         put:
             # @review
             description:
@@ -1835,7 +1883,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyCategory"
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
     "/sites/{siteId}/taxonomy-vocabularies":
         get:
             description:
@@ -1895,7 +1944,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TaxonomyVocabulary"
                                 type: array
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
         post:
             description:
                 Inserts a new taxonomy vocabulary in a Site.
@@ -1924,7 +1974,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyVocabulary"
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
     "/sites/{siteId}/taxonomy-vocabularies/by-external-reference-code/{externalReferenceCode}":
         delete:
             # @review
@@ -1948,7 +1999,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
         get:
             # @review
             description:
@@ -1983,7 +2035,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyVocabulary"
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
         put:
             # @review
             description:
@@ -2018,7 +2071,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyVocabulary"
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
     "/sites/{siteId}/taxonomy-vocabularies/permissions":
         get:
             operationId: getSiteTaxonomyVocabularyPermissionsPage
@@ -2046,7 +2100,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
         put:
             operationId: putSiteTaxonomyVocabularyPermissionsPage
             parameters:
@@ -2065,7 +2120,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
     "/taxonomy-categories/ranked":
         get:
             operationId: getTaxonomyCategoriesRankedPage
@@ -2104,7 +2160,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TaxonomyCategory"
                                 type: array
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
     "/taxonomy-categories/{parentTaxonomyCategoryId}/taxonomy-categories":
         get:
             description:
@@ -2163,7 +2220,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TaxonomyCategory"
                                 type: array
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
         post:
             description:
                 Inserts a new child taxonomy category.
@@ -2191,7 +2249,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyCategory"
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
     "/taxonomy-categories/{taxonomyCategoryId}":
         delete:
             description:
@@ -2208,7 +2267,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
         get:
             description:
                 Retrieves a taxonomy category.
@@ -2236,7 +2296,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyCategory"
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
         patch:
             description:
                 Updates only the fields received in the request body. Other fields are left untouched.
@@ -2264,7 +2325,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyCategory"
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
         put:
             description:
                 Replaces the taxonomy category with the information sent in the request body. Any missing fields are deleted unless they are required.
@@ -2292,7 +2354,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyCategory"
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
     "/taxonomy-categories/{taxonomyCategoryId}/permissions":
         get:
             operationId: getTaxonomyCategoryPermissionsPage
@@ -2319,7 +2382,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
         put:
             operationId: putTaxonomyCategoryPermissionsPage
             parameters:
@@ -2337,7 +2401,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
     "/taxonomy-vocabularies/{taxonomyVocabularyId}":
         delete:
             description:
@@ -2355,7 +2420,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
         get:
             description:
                 Retrieves a taxonomy vocabulary.
@@ -2384,7 +2450,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyVocabulary"
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
         patch:
             description:
                 Updates only the fields received in the request body. Any other fields are left untouched.
@@ -2413,7 +2480,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyVocabulary"
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
         put:
             description:
                 Replaces the taxonomy vocabulary with the information sent in the request body. Any missing fields are deleted unless they are required.
@@ -2442,7 +2510,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyVocabulary"
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
     "/taxonomy-vocabularies/{taxonomyVocabularyId}/permissions":
         get:
             operationId: getTaxonomyVocabularyPermissionsPage
@@ -2470,7 +2539,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
         put:
             operationId: putTaxonomyVocabularyPermissionsPage
             parameters:
@@ -2489,7 +2559,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
     "/taxonomy-vocabularies/{taxonomyVocabularyId}/taxonomy-categories":
         get:
             description:
@@ -2553,7 +2624,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TaxonomyCategory"
                                 type: array
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
         post:
             description:
                 Inserts a new taxonomy category in a taxonomy vocabulary.
@@ -2582,7 +2654,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyCategory"
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
     "/taxonomy-vocabularies/{taxonomyVocabularyId}/taxonomy-categories/by-external-reference-code/{externalReferenceCode}":
         delete:
             # @review
@@ -2606,7 +2679,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
         get:
             # @review
             description:
@@ -2641,7 +2715,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyCategory"
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
         put:
             # @review
             description:
@@ -2676,4 +2751,5 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/TaxonomyCategory"
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"

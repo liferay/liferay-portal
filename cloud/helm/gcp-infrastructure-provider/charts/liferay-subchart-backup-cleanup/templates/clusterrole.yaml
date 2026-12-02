@@ -5,13 +5,17 @@ metadata:
         component: backup-cleanup-platform
     name: backup-cleanup-cluster-role
 rules:
-    -   apiGroups: ["argoproj.io"]
-        resources: ["workflowtaskresults"]
+    -   apiGroups:
+            -   "argoproj.io"
+        resources:
+            -   "workflowtaskresults"
         verbs:
             -   create
             -   patch
-    -   apiGroups: ["backup.liferay.cloud"]
-        resources: ["liferaybackups"]
+    -   apiGroups:
+            -   "backup.liferay.cloud"
+        resources:
+            -   "liferaybackups"
         verbs:
             -   delete
             -   get

@@ -407,4 +407,5 @@ paths:
                 500:
                     description:
                         Unexpected error
-            tags: ["PunchOutSession"]
+            tags:
+                -   "PunchOutSession"

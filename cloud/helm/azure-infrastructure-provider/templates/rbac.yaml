@@ -7,29 +7,91 @@ metadata:
         rbac.crossplane.io/aggregate-to-crossplane: "true"
     name: crossplane-provider-kubernetes
 rules:
-    -   apiGroups: [""]
-        resources: ["configmaps", "secrets", "serviceaccounts"]
-        verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
-    -   apiGroups: ["argoproj.io"]
-        resources: ["cronworkflows"]
-        verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
-    -   apiGroups: ["batch"]
-        resources: ["jobs"]
-        verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
+    -   apiGroups:
+            -   ""
+        resources:
+            -   "configmaps"
+            -   "secrets"
+            -   "serviceaccounts"
+        verbs:
+            -   "create"
+            -   "delete"
+            -   "get"
+            -   "list"
+            -   "patch"
+            -   "update"
+            -   "watch"
+    -   apiGroups:
+            -   "argoproj.io"
+        resources:
+            -   "cronworkflows"
+        verbs:
+            -   "create"
+            -   "delete"
+            -   "get"
+            -   "list"
+            -   "patch"
+            -   "update"
+            -   "watch"
+    -   apiGroups:
+            -   "batch"
+        resources:
+            -   "jobs"
+        verbs:
+            -   "create"
+            -   "delete"
+            -   "get"
+            -   "list"
+            -   "patch"
+            -   "update"
+            -   "watch"
     {{- if eq .Values.database.engine "mysql" }}
-    -   apiGroups: ["external-secrets.io"]
-        resources: ["externalsecrets"]
-        verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
-    -   apiGroups: ["generators.external-secrets.io"]
-        resources: ["passwords"]
-        verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
+    -   apiGroups:
+            -   "external-secrets.io"
+        resources:
+            -   "externalsecrets"
+        verbs:
+            -   "create"
+            -   "delete"
+            -   "get"
+            -   "list"
+            -   "patch"
+            -   "update"
+            -   "watch"
+    -   apiGroups:
+            -   "generators.external-secrets.io"
+        resources:
+            -   "passwords"
+        verbs:
+            -   "create"
+            -   "delete"
+            -   "get"
+            -   "list"
+            -   "patch"
+            -   "update"
+            -   "watch"
     {{- end }}
-    -   apiGroups: ["rbac.authorization.k8s.io"]
-        resources: ["clusterroles"]
-        verbs: ["bind", "get", "list", "watch"]
-    -   apiGroups: ["rbac.authorization.k8s.io"]
-        resources: ["rolebindings"]
-        verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
+    -   apiGroups:
+            -   "rbac.authorization.k8s.io"
+        resources:
+            -   "clusterroles"
+        verbs:
+            -   "bind"
+            -   "get"
+            -   "list"
+            -   "watch"
+    -   apiGroups:
+            -   "rbac.authorization.k8s.io"
+        resources:
+            -   "rolebindings"
+        verbs:
+            -   "create"
+            -   "delete"
+            -   "get"
+            -   "list"
+            -   "patch"
+            -   "update"
+            -   "watch"
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding

@@ -6,13 +6,27 @@ metadata:
         {{- include "dxp-operator.labels" . | nindent 8 }}
     name: online-activation-cluster-role
 rules:
-    -   apiGroups: [""]
-        resources: ["secrets"]
-        verbs: ["create", "get", "patch", "update"]
-    -   apiGroups: ["argoproj.io"]
-        resources: ["workflowtaskresults"]
-        verbs: ["create", "patch"]
-    -   apiGroups: ["licensing.liferay.com"]
-        resources: ["liferayenvironments"]
-        verbs: ["get", "patch"]
+    -   apiGroups:
+            -   ""
+        resources:
+            -   "secrets"
+        verbs:
+            -   "create"
+            -   "get"
+            -   "patch"
+            -   "update"
+    -   apiGroups:
+            -   "argoproj.io"
+        resources:
+            -   "workflowtaskresults"
+        verbs:
+            -   "create"
+            -   "patch"
+    -   apiGroups:
+            -   "licensing.liferay.com"
+        resources:
+            -   "liferayenvironments"
+        verbs:
+            -   "get"
+            -   "patch"
 {{- end -}}

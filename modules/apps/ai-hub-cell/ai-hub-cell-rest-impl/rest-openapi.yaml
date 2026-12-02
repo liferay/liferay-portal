@@ -38,4 +38,5 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/AuthorizationToken"
-            tags: ["AuthorizationToken"]
+            tags:
+                -   "AuthorizationToken"

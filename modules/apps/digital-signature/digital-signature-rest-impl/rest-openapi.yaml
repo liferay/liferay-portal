@@ -254,7 +254,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/SignatureRequest"
-            tags: ["SignatureRequest"]
+            tags:
+                -   "SignatureRequest"
     "/signature-requests/{signatureRequestId}/notifications":
         post:
             description:
@@ -276,7 +277,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/SignatureRequest"
-            tags: ["SignatureRequest"]
+            tags:
+                -   "SignatureRequest"
     "/signature-requests/{signatureRequestId}/void":
         post:
             description:
@@ -303,7 +305,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/SignatureRequest"
-            tags: ["SignatureRequest"]
+            tags:
+                -   "SignatureRequest"
     "/sites/{siteId}/ds-envelopes":
         get:
             operationId: getSiteDSEnvelopesPage
@@ -351,7 +354,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/DSEnvelope"
                                 type: array
-            tags: ["DSEnvelope"]
+            tags:
+                -   "DSEnvelope"
         post:
             operationId: postSiteDSEnvelope
             parameters:
@@ -378,7 +382,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DSEnvelope"
-            tags: ["DSEnvelope"]
+            tags:
+                -   "DSEnvelope"
     "/sites/{siteId}/ds-envelopes/{dsEnvelopeId}":
         get:
             operationId: getSiteDSEnvelope
@@ -403,7 +408,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DSEnvelope"
-            tags: ["DSEnvelope"]
+            tags:
+                -   "DSEnvelope"
     "/sites/{siteId}/ds-recipient-view-definition/{dsEnvelopeId}":
         post:
             operationId: postSiteDSRecipientViewDefinition
@@ -436,7 +442,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/DSEnvelopeSignatureURL"
-            tags: ["DSRecipientViewDefinition"]
+            tags:
+                -   "DSRecipientViewDefinition"
     "/sites/{siteId}/signature-requests":
         get:
             description:
@@ -474,7 +481,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/SignatureRequest"
                                 type: array
-            tags: ["SignatureRequest"]
+            tags:
+                -   "SignatureRequest"
         post:
             description:
                 Sends the documents to the recipients through the signature provider and records the signature request. Requires permission to add signature requests and UPDATE permission on each document.
@@ -503,4 +511,5 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/SignatureRequest"
-            tags: ["SignatureRequest"]
+            tags:
+                -   "SignatureRequest"

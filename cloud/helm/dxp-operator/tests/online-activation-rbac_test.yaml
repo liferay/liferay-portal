@@ -24,16 +24,22 @@ tests:
     -   asserts:
             -   equal:
                     path: rules[1].resources
-                    value: ["workflowtaskresults"]
+                    value:
+                        -   "workflowtaskresults"
             -   equal:
                     path: rules[1].verbs
-                    value: ["create", "patch"]
+                    value:
+                        -   "create"
+                        -   "patch"
             -   equal:
                     path: rules[2].resources
-                    value: ["liferayenvironments"]
+                    value:
+                        -   "liferayenvironments"
             -   equal:
                     path: rules[2].verbs
-                    value: ["get", "patch"]
+                    value:
+                        -   "get"
+                        -   "patch"
             -   lengthEqual:
                     count: 3
                     path: rules
@@ -43,10 +49,15 @@ tests:
     -   asserts:
             -   equal:
                     path: rules[0].resources
-                    value: ["secrets"]
+                    value:
+                        -   "secrets"
             -   equal:
                     path: rules[0].verbs
-                    value: ["create", "get", "patch", "update"]
+                    value:
+                        -   "create"
+                        -   "get"
+                        -   "patch"
+                        -   "update"
             -   notExists:
                     path: rules[0].resourceNames
         it: Writes secrets only inside the namespace its binding confines it to

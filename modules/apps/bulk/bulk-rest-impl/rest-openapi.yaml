@@ -443,7 +443,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/BulkActionTask"
-            tags: ["BulkAction"]
+            tags:
+                -   "BulkAction"
     "/bulk-action-item/preview":
         post:
             description:
@@ -497,7 +498,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/BulkActionItem"
                                 type: array
-            tags: ["BulkAction"]
+            tags:
+                -   "BulkAction"
     "/bulk-selection":
         post:
             operationId: postBulkSelection
@@ -518,7 +520,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Selection"
-            tags: ["Selection"]
+            tags:
+                -   "Selection"
     "/keywords/batch":
         patch:
             requestBody:
@@ -534,7 +537,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
         put:
             requestBody:
                 content:
@@ -549,7 +553,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
     "/keywords/common":
         post:
             operationId: postKeywordsCommonPage
@@ -623,7 +628,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/Keyword"
                                 type: array
-            tags: ["Keyword"]
+            tags:
+                -   "Keyword"
     "/sites/{siteId}/taxonomy-vocabularies/common":
         post:
             operationId: postSiteTaxonomyVocabulariesCommonPage
@@ -703,7 +709,8 @@ paths:
                                 items:
                                     $ref: "#/components/schemas/TaxonomyVocabulary"
                                 type: array
-            tags: ["TaxonomyVocabulary"]
+            tags:
+                -   "TaxonomyVocabulary"
     "/status":
         get:
             operationId: getStatus
@@ -716,7 +723,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Status"
-            tags: ["Status"]
+            tags:
+                -   "Status"
     "/taxonomy-categories/batch":
         patch:
             requestBody:
@@ -732,7 +740,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"
         put:
             requestBody:
                 content:
@@ -747,4 +756,5 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["TaxonomyCategory"]
+            tags:
+                -   "TaxonomyCategory"

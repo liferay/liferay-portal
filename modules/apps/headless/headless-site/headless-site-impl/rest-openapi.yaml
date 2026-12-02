@@ -97,7 +97,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Site"]
+            tags:
+                -   "Site"
         get:
             deprecated: true
             operationId: getSite
@@ -117,7 +118,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Site"
-            tags: ["Site"]
+            tags:
+                -   "Site"
     /sites:
         get:
             deprecated: true
@@ -156,7 +158,8 @@ paths:
                                 type: array
                     description:
                         default response
-            tags: ["Site"]
+            tags:
+                -   "Site"
         post:
             deprecated: true
             description:
@@ -181,7 +184,8 @@ paths:
                                 $ref: "#/components/schemas/Site"
                     description:
                         default response
-            tags: ["Site"]
+            tags:
+                -   "Site"
         put:
             deprecated: true
             description:
@@ -204,7 +208,8 @@ paths:
                         application/xml:
                             schema:
                                 $ref: "#/components/schemas/Site"
-            tags: ["Site"]
+            tags:
+                -   "Site"
     /sites/by-external-reference-code/{externalReferenceCode}:
         delete:
             deprecated: true
@@ -222,7 +227,8 @@ paths:
                     content:
                         application/json: {}
                         application/xml: {}
-            tags: ["Site"]
+            tags:
+                -   "Site"
         get:
             deprecated: true
             operationId: getSiteByExternalReferenceCode
@@ -243,7 +249,8 @@ paths:
                                 $ref: "#/components/schemas/Site"
                     description:
                         default response
-            tags: ["Site"]
+            tags:
+                -   "Site"
         put:
             deprecated: true
             description:
@@ -275,7 +282,8 @@ paths:
                                 $ref: "#/components/schemas/Site"
                     description:
                         default response
-            tags: ["Site"]
+            tags:
+                -   "Site"
     /sites/by-external-reference-code/{externalReferenceCode}/site-initializer:
         get:
             deprecated: true
@@ -293,7 +301,8 @@ paths:
                             schema:
                                 format: binary
                                 type: string
-            tags: ["Site"]
+            tags:
+                -   "Site"
     /sites/site-initializer:
         post:
             deprecated: true
@@ -322,4 +331,5 @@ paths:
                                 $ref: "#/components/schemas/Site"
                     description:
                         default response
-            tags: ["Site"]
+            tags:
+                -   "Site"

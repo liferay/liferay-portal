@@ -34,7 +34,8 @@ paths:
                                 $ref: "#/components/schemas/Captcha"
                     description:
                         Send a captcha token and image.
-            tags: ["Captcha"]
+            tags:
+                -   "Captcha"
     "/captcha/response":
         post:
             operationId: postCaptchaResponse
@@ -57,4 +58,5 @@ paths:
                         application/xml: {}
                     description:
                         Invalid answer provided
-            tags: ["Captcha"]
+            tags:
+                -   "Captcha"

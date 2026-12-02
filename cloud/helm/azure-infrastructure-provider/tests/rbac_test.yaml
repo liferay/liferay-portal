@@ -34,21 +34,65 @@ tests:
                 equal:
                     path: rules
                     value:
-                        -   apiGroups: [""]
-                            resources: ["configmaps", "secrets", "serviceaccounts"]
-                            verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
-                        -   apiGroups: ["argoproj.io"]
-                            resources: ["cronworkflows"]
-                            verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
-                        -   apiGroups: ["batch"]
-                            resources: ["jobs"]
-                            verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
-                        -   apiGroups: ["rbac.authorization.k8s.io"]
-                            resources: ["clusterroles"]
-                            verbs: ["bind", "get", "list", "watch"]
-                        -   apiGroups: ["rbac.authorization.k8s.io"]
-                            resources: ["rolebindings"]
-                            verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
+                        -   apiGroups:
+                                -   ""
+                            resources:
+                                -   "configmaps"
+                                -   "secrets"
+                                -   "serviceaccounts"
+                            verbs:
+                                -   "create"
+                                -   "delete"
+                                -   "get"
+                                -   "list"
+                                -   "patch"
+                                -   "update"
+                                -   "watch"
+                        -   apiGroups:
+                                -   "argoproj.io"
+                            resources:
+                                -   "cronworkflows"
+                            verbs:
+                                -   "create"
+                                -   "delete"
+                                -   "get"
+                                -   "list"
+                                -   "patch"
+                                -   "update"
+                                -   "watch"
+                        -   apiGroups:
+                                -   "batch"
+                            resources:
+                                -   "jobs"
+                            verbs:
+                                -   "create"
+                                -   "delete"
+                                -   "get"
+                                -   "list"
+                                -   "patch"
+                                -   "update"
+                                -   "watch"
+                        -   apiGroups:
+                                -   "rbac.authorization.k8s.io"
+                            resources:
+                                -   "clusterroles"
+                            verbs:
+                                -   "bind"
+                                -   "get"
+                                -   "list"
+                                -   "watch"
+                        -   apiGroups:
+                                -   "rbac.authorization.k8s.io"
+                            resources:
+                                -   "rolebindings"
+                            verbs:
+                                -   "create"
+                                -   "delete"
+                                -   "get"
+                                -   "list"
+                                -   "patch"
+                                -   "update"
+                                -   "watch"
             -   documentIndex: 1
                 isKind:
                     of: ClusterRoleBinding

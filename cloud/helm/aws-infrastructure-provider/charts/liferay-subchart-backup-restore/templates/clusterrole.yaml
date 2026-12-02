@@ -5,42 +5,56 @@ metadata:
         component: backup-restore-platform
     name: backup-restore-cluster-role
 rules:
-    -   apiGroups: [""]
-        resources: ["namespaces"]
+    -   apiGroups:
+            -   ""
+        resources:
+            -   "namespaces"
         verbs:
             -   get
             -   list
-    -   apiGroups: ["apps"]
-        resources: ["statefulsets"]
+    -   apiGroups:
+            -   "apps"
+        resources:
+            -   "statefulsets"
         verbs:
             -   get
             -   list
             -   patch
             -   watch
-    -   apiGroups: ["argoproj.io"]
-        resources: ["workflowtaskresults"]
+    -   apiGroups:
+            -   "argoproj.io"
+        resources:
+            -   "workflowtaskresults"
         verbs:
             -   create
             -   patch
-    -   apiGroups: ["liferay.com"]
-        resources: ["liferayinfrastructures"]
+    -   apiGroups:
+            -   "liferay.com"
+        resources:
+            -   "liferayinfrastructures"
         verbs:
             -   get
             -   list
             -   patch
             -   watch
-    -   apiGroups: ["backup.aws.m.upbound.io"]
-        resources: ["vaults"]
+    -   apiGroups:
+            -   "backup.aws.m.upbound.io"
+        resources:
+            -   "vaults"
         verbs:
             -   get
             -   list
-    -   apiGroups: ["iam.aws.m.upbound.io"]
-        resources: ["roles"]
+    -   apiGroups:
+            -   "iam.aws.m.upbound.io"
+        resources:
+            -   "roles"
         verbs:
             -   get
             -   list
-    -   apiGroups: ["s3.aws.m.upbound.io"]
-        resources: ["buckets"]
+    -   apiGroups:
+            -   "s3.aws.m.upbound.io"
+        resources:
+            -   "buckets"
         verbs:
             -   get
             -   list
