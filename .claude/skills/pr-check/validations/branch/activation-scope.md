@@ -1,6 +1,6 @@
 # Activation Scope
 
-Flags a `@Deactivate` method that the branch adds or changes when its body is only two or more `_field.close();` or `_field.unregister();` statements on fields that the `@Activate` method assigns. Such a teardown closes the trackers and registrations in the order it lists them, which is often the order the `@Activate` method opened them, so a tracker can close while a registered service that reads it is still visible. Wrap each open in `_activationScope.add(...)` instead, make the teardown `_activationScope.close();`, and add `private final ActivationScope _activationScope = new ActivationScope();`, so the teardown runs in reverse order of opening by construction.
+Flags a `@Deactivate` method that the branch adds or changes when its body is only two or more `_field.close();` or `_field.unregister();` statements on fields that the `@Activate` method assigns. Such a teardown closes the trackers and registrations in the order it lists them, which is often the order the `@Activate` method opened them, so a tracker can close while a registered service that reads it is still visible. Wrap each call that opens a tracker or registers a service in `_activationScope.add(...)` instead, make the teardown `_activationScope.close();`, and add `private final ActivationScope _activationScope = new ActivationScope();`, so the teardown runs in reverse order of opening by construction.
 
 ## Source Formatter Candidate
 
@@ -145,12 +145,12 @@ Use `while read` rather than a `for` over an unquoted substitution, so a path ho
 
 When `${FINDINGS}` is empty, the branch adds or changes no teardown of this shape, so the validation passes.
 
-Otherwise, judge each line. A line is a finding when each field that the teardown closes is assigned in the `@Activate` method by a top level statement that opens a tracker or registers a service, such as `ServiceTrackerListFactory.open`, `ServiceTrackerMapFactory.open*`, `ServiceTrackerFactory.open`, `registerService`, or `new ServiceTracker`. Read the `@Activate` method in the file. When a field is assigned conditionally, such as inside an `if`, a loop, a `try`, or a lambda, or when another method, such as a `@Modified` method, assigns it too, the line is not a finding.
+Otherwise, judge each line. A line is a finding when each field that the teardown closes is assigned in the `@Activate` method by a top level statement that opens a tracker or registers a service, such as `ServiceTrackerFactory.open`, `ServiceTrackerListFactory.open`, `ServiceTrackerMapFactory.open*`, `new ServiceTracker`, or `registerService`. Read the `@Activate` method in the file. When a field is assigned conditionally, such as inside an `if`, a loop, a `try`, or a lambda, or when another method, such as a `@Modified` method, assigns it too, the line is not a finding.
 
 When any line is a finding, the validation fails. Report the message below to the developer with one row for each finding, giving the path and the line as the finding prints them, and return it as the failure note.
 
 ```markdown
-**A `@Deactivate` method closes its trackers and registrations one field at a time.** Wrap each open in the `@Activate` method in `_activationScope.add(...)`, make the `@Deactivate` method `_activationScope.close();`, and add `private final ActivationScope _activationScope = new ActivationScope();`, so the teardown runs in reverse order of opening. Drop a field that only the teardown reads, and keep its open as a bare `_activationScope.add(...)` statement.
+**A `@Deactivate` method closes its trackers and registrations one field at a time.** Wrap each call in the `@Activate` method that opens a tracker or registers a service in `_activationScope.add(...)`, make the `@Deactivate` method `_activationScope.close();`, and add `private final ActivationScope _activationScope = new ActivationScope();`, so the teardown runs in reverse order of opening. Drop a field that only the teardown reads, and keep its call as a bare `_activationScope.add(...)` statement.
 
 | File | Line | Class |
 | --- | --- | --- |
