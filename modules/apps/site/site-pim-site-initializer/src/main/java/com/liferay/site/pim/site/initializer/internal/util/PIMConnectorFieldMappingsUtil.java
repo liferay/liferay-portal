@@ -254,10 +254,11 @@ public class PIMConnectorFieldMappingsUtil {
 		Locale locale, ObjectDefinition objectDefinition,
 		String sourceFieldName) {
 
-		List<String> sourceFieldPath = getSourceFieldPathParts(sourceFieldName);
+		List<String> sourceFieldPathParts = getSourceFieldPathParts(
+			sourceFieldName);
 
 		List<ObjectRelationship> objectRelationships = _getObjectRelationships(
-			objectDefinition, sourceFieldPath);
+			objectDefinition, sourceFieldPathParts);
 
 		if (objectRelationships == null) {
 			return StringPool.BLANK;
@@ -265,22 +266,22 @@ public class PIMConnectorFieldMappingsUtil {
 
 		List<String> labels = new ArrayList<>();
 
-		ObjectDefinition leafObjectDefinition = objectDefinition;
+		ObjectDefinition relatedObjectDefinition = objectDefinition;
 		long parentObjectFieldId = 0;
 
 		for (ObjectRelationship objectRelationship : objectRelationships) {
-			leafObjectDefinition =
+			relatedObjectDefinition =
 				ObjectDefinitionLocalServiceUtil.fetchObjectDefinition(
 					objectRelationship.getObjectDefinitionId2());
 
-			labels.add(leafObjectDefinition.getLabel(locale));
+			labels.add(relatedObjectDefinition.getLabel(locale));
 
 			parentObjectFieldId = objectRelationship.getObjectFieldId2();
 		}
 
 		ObjectField objectField = ObjectFieldLocalServiceUtil.fetchObjectField(
-			leafObjectDefinition.getObjectDefinitionId(),
-			sourceFieldPath.get(sourceFieldPath.size() - 1));
+			relatedObjectDefinition.getObjectDefinitionId(),
+			sourceFieldPathParts.get(sourceFieldPathParts.size() - 1));
 
 		if ((objectField == null) ||
 			(!objectRelationships.isEmpty() &&
@@ -379,17 +380,17 @@ public class PIMConnectorFieldMappingsUtil {
 			return Collections.emptyList();
 		}
 
-		List<String> sourceFieldPath = ListUtil.fromArray(
+		List<String> sourceFieldPathParts = ListUtil.fromArray(
 			StringUtil.split(sourceFieldName, StringPool.SLASH));
 
-		if ((sourceFieldPath.size() !=
+		if ((sourceFieldPathParts.size() !=
 				(StringUtil.count(sourceFieldName, StringPool.SLASH) + 1)) ||
-			ListUtil.exists(sourceFieldPath, Validator::isBlank)) {
+			ListUtil.exists(sourceFieldPathParts, Validator::isBlank)) {
 
 			return Collections.emptyList();
 		}
 
-		return sourceFieldPath;
+		return sourceFieldPathParts;
 	}
 
 	public static String getValue(
@@ -438,29 +439,29 @@ public class PIMConnectorFieldMappingsUtil {
 				getValue(objectDefinition, pimFieldMappingObjectEntry, values));
 		}
 
-		List<String> sourceFieldPath = getSourceFieldPathParts(
+		List<String> sourceFieldPathParts = getSourceFieldPathParts(
 			MapUtil.getString(
 				pimFieldMappingObjectEntry.getValues(), "sourceFieldName"));
 
 		List<ObjectRelationship> objectRelationships = _getObjectRelationships(
-			objectDefinition, sourceFieldPath);
+			objectDefinition, sourceFieldPathParts);
 
 		if ((objectRelationships == null) || (pimProductObjectEntry == null)) {
 			return Collections.emptyList();
 		}
 
-		ObjectRelationship leafObjectRelationship = objectRelationships.get(
+		ObjectRelationship objectRelationship = objectRelationships.get(
 			objectRelationships.size() - 1);
 
-		ObjectDefinition leafObjectDefinition =
+		ObjectDefinition relatedObjectDefinition =
 			ObjectDefinitionLocalServiceUtil.fetchObjectDefinition(
-				leafObjectRelationship.getObjectDefinitionId2());
+				objectRelationship.getObjectDefinitionId2());
 
-		String objectFieldName = sourceFieldPath.get(
-			sourceFieldPath.size() - 1);
+		String objectFieldName = sourceFieldPathParts.get(
+			sourceFieldPathParts.size() - 1);
 
 		ObjectField objectField = ObjectFieldLocalServiceUtil.fetchObjectField(
-			leafObjectDefinition.getObjectDefinitionId(), objectFieldName);
+			relatedObjectDefinition.getObjectDefinitionId(), objectFieldName);
 
 		if (objectField == null) {
 			return Collections.emptyList();
@@ -469,14 +470,14 @@ public class PIMConnectorFieldMappingsUtil {
 		List<ObjectEntry> objectEntries = Collections.singletonList(
 			pimProductObjectEntry);
 
-		for (ObjectRelationship objectRelationship : objectRelationships) {
+		for (ObjectRelationship curObjectRelationship : objectRelationships) {
 			List<ObjectEntry> repeatableGroupObjectEntries = new ArrayList<>();
 
 			for (ObjectEntry objectEntry : objectEntries) {
 				repeatableGroupObjectEntries.addAll(
 					ObjectEntryLocalServiceUtil.getRelatedObjectEntries(
 						objectEntry.getGroupId(),
-						objectRelationship.getObjectRelationshipId(), null,
+						curObjectRelationship.getObjectRelationshipId(), null,
 						false, objectEntry.getObjectEntryId(), true, null,
 						QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
 			}
@@ -487,7 +488,7 @@ public class PIMConnectorFieldMappingsUtil {
 		return TransformUtil.transform(
 			objectEntries,
 			objectEntry -> _getValue(
-				leafObjectDefinition, objectFieldName,
+				relatedObjectDefinition, objectFieldName,
 				getObjectEntryValues(objectEntry)));
 	}
 
@@ -556,10 +557,10 @@ public class PIMConnectorFieldMappingsUtil {
 			return false;
 		}
 
-		List<String> sourceFieldPath = getSourceFieldPathParts(
+		List<String> sourceFieldPathParts = getSourceFieldPathParts(
 			MapUtil.getString(objectEntry.getValues(), "sourceFieldName"));
 
-		if (sourceFieldPath.size() > 1) {
+		if (sourceFieldPathParts.size() > 1) {
 			return true;
 		}
 
@@ -606,9 +607,9 @@ public class PIMConnectorFieldMappingsUtil {
 	}
 
 	private static List<ObjectRelationship> _getObjectRelationships(
-		ObjectDefinition objectDefinition, List<String> sourceFieldPath) {
+		ObjectDefinition objectDefinition, List<String> sourceFieldPathParts) {
 
-		if (sourceFieldPath.isEmpty()) {
+		if (sourceFieldPathParts.isEmpty()) {
 			return null;
 		}
 
@@ -619,7 +620,8 @@ public class PIMConnectorFieldMappingsUtil {
 			objectDefinition.getCompanyId());
 
 		for (String name :
-				sourceFieldPath.subList(0, sourceFieldPath.size() - 1)) {
+				sourceFieldPathParts.subList(
+					0, sourceFieldPathParts.size() - 1)) {
 
 			ObjectRelationship objectRelationship =
 				ObjectRelationshipLocalServiceUtil.
