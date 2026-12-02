@@ -115,15 +115,16 @@ public class DownloadFileEntryMVCResourceCommandTest {
 			ddmForm, _group, TestPropsValues.getUserId());
 
 		_role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
-		_user = UserTestUtil.addUser();
-
-		_userLocalService.addRoleUser(_role.getRoleId(), _user);
 
 		_resourcePermissionLocalService.setResourcePermissions(
 			_group.getCompanyId(), DDMFormInstance.class.getName(),
 			ResourceConstants.SCOPE_INDIVIDUAL,
 			String.valueOf(_ddmFormInstance.getFormInstanceId()),
 			_role.getRoleId(), new String[] {ActionKeys.VIEW});
+
+		_user = UserTestUtil.addUser();
+
+		_userLocalService.addRoleUser(_role.getRoleId(), _user);
 	}
 
 	@Test
