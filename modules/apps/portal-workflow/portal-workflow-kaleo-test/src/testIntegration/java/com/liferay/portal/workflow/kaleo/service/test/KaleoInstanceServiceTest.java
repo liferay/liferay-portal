@@ -478,7 +478,7 @@ public class KaleoInstanceServiceTest {
 
 	private void _testAddKaleoInstanceWithEntry() throws Exception {
 
-		// Entry in another group
+		// Blogs entry in another group
 
 		User user = UserTestUtil.addUser();
 
@@ -517,7 +517,7 @@ public class KaleoInstanceServiceTest {
 					serviceContext, false));
 		}
 
-		// Entry with update permission
+		// Blogs entry with update permission
 
 		BlogsEntry blogsEntry2 = BlogsTestUtil.addEntry(
 			user.getUserId(), RandomTestUtil.randomString(),
@@ -557,7 +557,7 @@ public class KaleoInstanceServiceTest {
 				workflowContext.get(WorkflowConstants.CONTEXT_USER_ID));
 		}
 
-		// Entry without update permission
+		// Blogs entry without update permission
 
 		BlogsEntry blogsEntry3 = BlogsTestUtil.addEntry(
 			TestPropsValues.getUserId(), RandomTestUtil.randomString(),
