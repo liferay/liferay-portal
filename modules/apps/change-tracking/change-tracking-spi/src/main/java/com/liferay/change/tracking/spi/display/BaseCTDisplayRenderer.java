@@ -46,6 +46,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.CamelCaseUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -139,15 +140,21 @@ public abstract class BaseCTDisplayRenderer<T extends BaseModel<T>>
 		PermissionChecker permissionChecker =
 			themeDisplay.getPermissionChecker();
 
-		if (permissionChecker.isCompanyAdmin(themeDisplay.getCompanyId())) {
+		if (permissionChecker.isCompanyAdmin()) {
 			boolean showAllData = (Boolean)httpServletRequest.getAttribute(
 				"showAllData");
 
 			if (showAllData) {
 				T model = displayContext.getModel();
 
-				_buildTableContent(
-					httpServletResponse, model.getModelAttributes());
+				Map<String, Object> modelAttributes =
+					model.getModelAttributes();
+
+				if (permissionChecker.getCompanyId() == GetterUtil.getLong(
+						modelAttributes.get("companyId"))) {
+
+					_buildTableContent(httpServletResponse, modelAttributes);
+				}
 			}
 		}
 
