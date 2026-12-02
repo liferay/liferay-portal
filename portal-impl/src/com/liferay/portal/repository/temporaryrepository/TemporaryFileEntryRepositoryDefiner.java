@@ -16,10 +16,7 @@ import com.liferay.portal.kernel.repository.capabilities.TemporaryFileEntriesCap
 import com.liferay.portal.kernel.repository.capabilities.WorkflowCapability;
 import com.liferay.portal.kernel.repository.registry.BaseRepositoryDefiner;
 import com.liferay.portal.kernel.repository.registry.CapabilityRegistry;
-import com.liferay.portal.kernel.repository.registry.RepositoryDefiner;
 import com.liferay.portal.kernel.repository.registry.RepositoryFactoryRegistry;
-
-import java.util.function.BiFunction;
 
 /**
  * @author Iván Zaera
@@ -28,13 +25,6 @@ public class TemporaryFileEntryRepositoryDefiner extends BaseRepositoryDefiner {
 
 	public static final String CLASS_NAME =
 		TemporaryFileEntryRepository.class.getName();
-
-	public static BiFunction
-		<PortalCapabilityLocator, RepositoryFactory, RepositoryDefiner>
-			getFactoryBiFunction() {
-
-		return TemporaryFileEntryRepositoryDefiner::new;
-	}
 
 	public TemporaryFileEntryRepositoryDefiner(
 		PortalCapabilityLocator portalCapabilityLocator,

@@ -5,19 +5,25 @@
 
 package com.liferay.portal.repository.registry;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.portal.kernel.cache.CacheRegistryItem;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.repository.RepositoryFactory;
+import com.liferay.portal.kernel.repository.capabilities.PortalCapabilityLocator;
 import com.liferay.portal.kernel.repository.registry.RepositoryDefiner;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.repository.liferayrepository.LiferayRepositoryDefiner;
+import com.liferay.portal.repository.temporaryrepository.TemporaryFileEntryRepositoryDefiner;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -35,15 +41,25 @@ public class RepositoryClassDefinitionCatalogImpl
 	implements CacheRegistryItem, RepositoryClassDefinitionCatalog {
 
 	public void afterPropertiesSet() {
-		_serviceTracker = new ServiceTracker<>(
-			_bundleContext, RepositoryDefiner.class,
-			new RepositoryDefinerServiceTrackerCustomizer());
+		ServiceTracker<?, ?> portalCapabilityLocatorServiceTracker =
+			_activationScope.add(
+				new ServiceTracker<>(
+					_bundleContext, PortalCapabilityLocator.class,
+					new PortalCapabilityLocatorServiceTrackerCustomizer()));
 
-		_serviceTracker.open();
+		portalCapabilityLocatorServiceTracker.open();
+
+		ServiceTracker<?, ?> repositoryDefinerServiceTracker =
+			_activationScope.add(
+				new ServiceTracker<>(
+					_bundleContext, RepositoryDefiner.class,
+					new RepositoryDefinerServiceTrackerCustomizer()));
+
+		repositoryDefinerServiceTracker.open();
 	}
 
 	public void destroy() {
-		_serviceTracker.close();
+		_activationScope.close();
 	}
 
 	@Override
@@ -148,6 +164,40 @@ public class RepositoryClassDefinitionCatalogImpl
 		}
 	}
 
+	public void setRepositoryFactory(RepositoryFactory repositoryFactory) {
+		_repositoryFactory = repositoryFactory;
+	}
+
+	private ServiceRegistration<RepositoryFactory> _addRepositoryDefiner(
+		long companyId, RepositoryDefiner repositoryDefiner) {
+
+		String className = repositoryDefiner.getClassName();
+		RepositoryClassDefinition repositoryClassDefinition =
+			RepositoryClassDefinition.fromRepositoryDefiner(repositoryDefiner);
+
+		if (repositoryDefiner.isExternalRepository()) {
+			Map<String, RepositoryClassDefinition>
+				companyRepositoryClassDefinitions =
+					_externalRepositoryClassDefinitions.computeIfAbsent(
+						companyId, key -> new ConcurrentHashMap<>());
+
+			companyRepositoryClassDefinitions.put(
+				className, repositoryClassDefinition);
+		}
+
+		Map<String, RepositoryClassDefinition>
+			companyRepositoryClassDefinitions =
+				_repositoryClassDefinitions.computeIfAbsent(
+					companyId, key -> new ConcurrentHashMap<>());
+
+		companyRepositoryClassDefinitions.put(
+			className, repositoryClassDefinition);
+
+		return _bundleContext.registerService(
+			RepositoryFactory.class, repositoryClassDefinition,
+			MapUtil.singletonDictionary("class.name", className));
+	}
+
 	private <T> Collection<T> _getSystemExternalRepositoryData(
 		Function<Map<String, RepositoryClassDefinition>, Collection<T>>
 			function) {
@@ -179,15 +229,84 @@ public class RepositoryClassDefinitionCatalogImpl
 		return systemRepositoryClassDefinitions.get(className);
 	}
 
+	private void _removeRepositoryDefiner(
+		ServiceRegistration<RepositoryFactory> serviceRegistration) {
+
+		ServiceReference<RepositoryFactory> serviceReference =
+			serviceRegistration.getReference();
+
+		long companyId = GetterUtil.getLong(
+			serviceReference.getProperty("companyId"));
+		String className = (String)serviceReference.getProperty("class.name");
+
+		Map<String, RepositoryClassDefinition>
+			companyExternalRepositoryClassDefinitions =
+				_externalRepositoryClassDefinitions.get(companyId);
+
+		companyExternalRepositoryClassDefinitions.remove(className);
+
+		Map<String, RepositoryClassDefinition>
+			companyRepositoryClassDefinitions = _repositoryClassDefinitions.get(
+				companyId);
+
+		companyRepositoryClassDefinitions.remove(className);
+
+		serviceRegistration.unregister();
+	}
+
+	private final ActivationScope _activationScope = new ActivationScope();
 	private final BundleContext _bundleContext =
 		SystemBundleUtil.getBundleContext();
 	private final Map<Long, Map<String, RepositoryClassDefinition>>
 		_externalRepositoryClassDefinitions = new ConcurrentHashMap<>();
 	private final Map<Long, Map<String, RepositoryClassDefinition>>
 		_repositoryClassDefinitions = new ConcurrentHashMap<>();
-	private ServiceTracker
-		<RepositoryDefiner, ServiceRegistration<RepositoryFactory>>
-			_serviceTracker;
+	private RepositoryFactory _repositoryFactory;
+
+	private class PortalCapabilityLocatorServiceTrackerCustomizer
+		implements ServiceTrackerCustomizer
+			<PortalCapabilityLocator,
+			 List<ServiceRegistration<RepositoryFactory>>> {
+
+		@Override
+		public List<ServiceRegistration<RepositoryFactory>> addingService(
+			ServiceReference<PortalCapabilityLocator> serviceReference) {
+
+			PortalCapabilityLocator portalCapabilityLocator =
+				_bundleContext.getService(serviceReference);
+
+			return Arrays.asList(
+				_addRepositoryDefiner(
+					CompanyConstants.SYSTEM,
+					new LiferayRepositoryDefiner(
+						portalCapabilityLocator, _repositoryFactory)),
+				_addRepositoryDefiner(
+					CompanyConstants.SYSTEM,
+					new TemporaryFileEntryRepositoryDefiner(
+						portalCapabilityLocator, _repositoryFactory)));
+		}
+
+		@Override
+		public void modifiedService(
+			ServiceReference<PortalCapabilityLocator> serviceReference,
+			List<ServiceRegistration<RepositoryFactory>> serviceRegistrations) {
+		}
+
+		@Override
+		public void removedService(
+			ServiceReference<PortalCapabilityLocator> serviceReference,
+			List<ServiceRegistration<RepositoryFactory>> serviceRegistrations) {
+
+			for (ServiceRegistration<RepositoryFactory> serviceRegistration :
+					serviceRegistrations) {
+
+				_removeRepositoryDefiner(serviceRegistration);
+			}
+
+			_bundleContext.ungetService(serviceReference);
+		}
+
+	}
 
 	private class RepositoryDefinerServiceTrackerCustomizer
 		implements ServiceTrackerCustomizer
@@ -197,38 +316,9 @@ public class RepositoryClassDefinitionCatalogImpl
 		public ServiceRegistration<RepositoryFactory> addingService(
 			ServiceReference<RepositoryDefiner> serviceReference) {
 
-			long companyId = GetterUtil.getLong(
-				serviceReference.getProperty("companyId"));
-
-			RepositoryDefiner repositoryDefiner = _bundleContext.getService(
-				serviceReference);
-
-			String className = repositoryDefiner.getClassName();
-			RepositoryClassDefinition repositoryClassDefinition =
-				RepositoryClassDefinition.fromRepositoryDefiner(
-					repositoryDefiner);
-
-			if (repositoryDefiner.isExternalRepository()) {
-				Map<String, RepositoryClassDefinition>
-					companyRepositoryClassDefinitions =
-						_externalRepositoryClassDefinitions.computeIfAbsent(
-							companyId, key -> new ConcurrentHashMap<>());
-
-				companyRepositoryClassDefinitions.put(
-					className, repositoryClassDefinition);
-			}
-
-			Map<String, RepositoryClassDefinition>
-				companyRepositoryClassDefinitions =
-					_repositoryClassDefinitions.computeIfAbsent(
-						companyId, key -> new ConcurrentHashMap<>());
-
-			companyRepositoryClassDefinitions.put(
-				className, repositoryClassDefinition);
-
-			return _bundleContext.registerService(
-				RepositoryFactory.class, repositoryClassDefinition,
-				MapUtil.singletonDictionary("class.name", className));
+			return _addRepositoryDefiner(
+				GetterUtil.getLong(serviceReference.getProperty("companyId")),
+				_bundleContext.getService(serviceReference));
 		}
 
 		@Override
@@ -244,29 +334,7 @@ public class RepositoryClassDefinitionCatalogImpl
 
 			_bundleContext.ungetService(serviceReference);
 
-			ServiceReference<RepositoryFactory>
-				repositoryFactoryServiceReference =
-					serviceRegistration.getReference();
-
-			long companyId = GetterUtil.getLong(
-				repositoryFactoryServiceReference.getProperty("companyId"));
-			String className =
-				(String)repositoryFactoryServiceReference.getProperty(
-					"class.name");
-
-			Map<String, RepositoryClassDefinition>
-				companyExternalRepositoryClassDefinitions =
-					_externalRepositoryClassDefinitions.get(companyId);
-
-			companyExternalRepositoryClassDefinitions.remove(className);
-
-			Map<String, RepositoryClassDefinition>
-				companyRepositoryClassDefinitions =
-					_repositoryClassDefinitions.get(companyId);
-
-			companyRepositoryClassDefinitions.remove(className);
-
-			serviceRegistration.unregister();
+			_removeRepositoryDefiner(serviceRegistration);
 		}
 
 	}

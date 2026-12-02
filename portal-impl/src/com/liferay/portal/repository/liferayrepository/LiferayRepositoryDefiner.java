@@ -26,14 +26,11 @@ import com.liferay.portal.kernel.repository.model.FileContentReference;
 import com.liferay.portal.kernel.repository.model.ModelValidator;
 import com.liferay.portal.kernel.repository.registry.BaseRepositoryDefiner;
 import com.liferay.portal.kernel.repository.registry.CapabilityRegistry;
-import com.liferay.portal.kernel.repository.registry.RepositoryDefiner;
 import com.liferay.portal.kernel.repository.registry.RepositoryFactoryRegistry;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.Validator;
-
-import java.util.function.BiFunction;
 
 /**
  * @author Adolfo Pérez
@@ -41,13 +38,6 @@ import java.util.function.BiFunction;
 public class LiferayRepositoryDefiner extends BaseRepositoryDefiner {
 
 	public static final String CLASS_NAME = LiferayRepository.class.getName();
-
-	public static BiFunction
-		<PortalCapabilityLocator, RepositoryFactory, RepositoryDefiner>
-			getFactoryBiFunction() {
-
-		return LiferayRepositoryDefiner::new;
-	}
 
 	public LiferayRepositoryDefiner(
 		PortalCapabilityLocator portalCapabilityLocator,
