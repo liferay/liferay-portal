@@ -36,7 +36,10 @@ const Item: React.FC<IItemProps> = ({
 	const Component = type === 'radio' ? ClayRadio : ClayCheckbox;
 
 	return (
-		<ClayDropDown.Item active={active} className={className}>
+		<ClayDropDown.Item
+			active={active}
+			className={getCN('filter-and-order-item', className)}
+		>
 			<Component
 				{...otherProps}
 				checked={active}
