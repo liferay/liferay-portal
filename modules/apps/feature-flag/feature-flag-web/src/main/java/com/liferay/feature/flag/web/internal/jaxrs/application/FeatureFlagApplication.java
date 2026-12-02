@@ -66,10 +66,12 @@ public class FeatureFlagApplication extends Application {
 			@FormParam("enabled") boolean enabled, @FormParam("key") String key)
 		throws Exception {
 
-		long companyId = _getCompanyId(key);
-
 		PermissionChecker permissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
+
+		long companyId =
+			_featureFlagsBagProvider.isSystemKey(key) ?
+				CompanyConstants.SYSTEM : permissionChecker.getCompanyId();
 
 		if (companyId == CompanyConstants.SYSTEM) {
 			if (!permissionChecker.isOmniadmin()) {
@@ -116,7 +118,11 @@ public class FeatureFlagApplication extends Application {
 		@FormParam("key") String key) {
 
 		try {
-			long companyId = _getCompanyId(key);
+			PermissionChecker permissionChecker =
+				PermissionThreadLocal.getPermissionChecker();
+
+			long companyId = _featureFlagsBagProvider.isSystemKey(key) ?
+				CompanyConstants.SYSTEM : permissionChecker.getCompanyId();
 
 			FeatureFlagsBag featureFlagsBag =
 				_featureFlagsBagProvider.getOrCreateFeatureFlagsBag(companyId);
@@ -153,17 +159,6 @@ public class FeatureFlagApplication extends Application {
 				Response.Status.INTERNAL_SERVER_ERROR
 			).build();
 		}
-	}
-
-	private long _getCompanyId(String key) {
-		if (_featureFlagsBagProvider.isSystemKey(key)) {
-			return CompanyConstants.SYSTEM;
-		}
-
-		PermissionChecker permissionChecker =
-			PermissionThreadLocal.getPermissionChecker();
-
-		return permissionChecker.getCompanyId();
 	}
 
 	private List<FeatureFlag> _getDependencyFeatureFlags(
