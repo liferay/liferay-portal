@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
 import java.io.Serializable;
@@ -157,8 +158,8 @@ public class CMSObjectEntrySubscribePermissionUpgradeProcess
 
 			JSONObject defaultPermissionsJSONObject =
 				_jsonFactory.createJSONObject(
-					String.valueOf(
-						values.getOrDefault("defaultPermissions", "{}")));
+					GetterUtil.getString(
+						values.get("defaultPermissions"), "{}"));
 
 			String defaultPermissions = defaultPermissionsJSONObject.toString();
 

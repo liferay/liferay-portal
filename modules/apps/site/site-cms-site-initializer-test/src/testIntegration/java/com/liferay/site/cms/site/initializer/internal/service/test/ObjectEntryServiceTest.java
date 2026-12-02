@@ -115,11 +115,10 @@ public class ObjectEntryServiceTest {
 			).build(),
 			serviceContext);
 
-		User user1 = UserTestUtil.addUser();
-
 		Role role = _roleLocalService.getRole(
 			depotEntry.getCompanyId(),
 			DepotRolesConstants.ASSET_LIBRARY_MEMBER);
+		User user1 = UserTestUtil.addUser();
 
 		_userGroupRoleLocalService.addUserGroupRoles(
 			user1.getUserId(), depotEntry.getGroupId(),
