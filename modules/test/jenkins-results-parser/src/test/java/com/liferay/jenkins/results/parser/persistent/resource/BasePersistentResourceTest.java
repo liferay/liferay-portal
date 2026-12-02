@@ -25,6 +25,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import org.json.JSONObject;
@@ -571,6 +572,14 @@ public class BasePersistentResourceTest
 					Mockito.mockStatic(
 						JenkinsAPIUtil.class,
 						invocation -> {
+							Method method = invocation.getMethod();
+
+							if (Objects.equals(
+									method.getName(), "isBuildAvailable")) {
+
+								return invocation.callRealMethod();
+							}
+
 							throw new RuntimeException(
 								RandomTestUtil.randomString());
 						})) {
