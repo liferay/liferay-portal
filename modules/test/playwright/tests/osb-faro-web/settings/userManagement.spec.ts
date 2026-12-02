@@ -752,6 +752,10 @@ test(
 
 				await page.keyboard.press('Enter');
 
+				await expect(
+					page.getByText(`1 Result for "${email}"`)
+				).toBeVisible();
+
 				await page
 					.getByRole('row', {name: email})
 					.getByLabel('Delete')
