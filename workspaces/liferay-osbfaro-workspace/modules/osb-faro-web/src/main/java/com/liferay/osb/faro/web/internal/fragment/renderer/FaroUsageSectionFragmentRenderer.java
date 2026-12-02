@@ -46,10 +46,10 @@ public class FaroUsageSectionFragmentRenderer
 		if (FaroNavigationUtil.isLDPEnabled(themeDisplay.getScopeGroupId()) ||
 			subscriptionName.contains("SaaS")) {
 
-			return "{UsageExternal} from osb-faro-web/settings";
+			return "{UsageExternal} from osb-faro-web";
 		}
 
-		return "{Usage} from osb-faro-web/settings";
+		return "{Usage} from osb-faro-web";
 	}
 
 	@Reference

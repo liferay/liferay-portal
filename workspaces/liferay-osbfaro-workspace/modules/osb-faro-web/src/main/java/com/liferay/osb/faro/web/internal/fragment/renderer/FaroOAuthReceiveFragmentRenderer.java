@@ -32,7 +32,7 @@ public class FaroOAuthReceiveFragmentRenderer extends BaseFragmentRenderer {
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{OAuthReceive} from osb-faro-web/workspaces";
+		return "{OAuthReceive} from osb-faro-web";
 	}
 
 }

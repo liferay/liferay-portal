@@ -25,7 +25,7 @@ public class FaroEventsSectionFragmentRenderer
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{Events} from osb-faro-web/events";
+		return "{Events} from osb-faro-web";
 	}
 
 }

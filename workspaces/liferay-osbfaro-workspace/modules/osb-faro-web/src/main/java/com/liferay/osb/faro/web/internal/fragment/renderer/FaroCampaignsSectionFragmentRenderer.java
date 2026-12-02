@@ -25,7 +25,7 @@ public class FaroCampaignsSectionFragmentRenderer
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{Campaigns} from osb-faro-web/campaigns";
+		return "{Campaigns} from osb-faro-web";
 	}
 
 }

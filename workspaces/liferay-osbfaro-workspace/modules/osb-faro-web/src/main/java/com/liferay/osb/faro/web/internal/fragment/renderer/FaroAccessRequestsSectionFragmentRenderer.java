@@ -27,7 +27,7 @@ public class FaroAccessRequestsSectionFragmentRenderer
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{AccessRequests} from osb-faro-web/settings";
+		return "{AccessRequests} from osb-faro-web";
 	}
 
 	@Override

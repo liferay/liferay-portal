@@ -25,7 +25,7 @@ public class FaroDeleteDataSourceSectionFragmentRenderer
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{DeleteDataSource} from osb-faro-web/settings";
+		return "{DeleteDataSource} from osb-faro-web";
 	}
 
 }

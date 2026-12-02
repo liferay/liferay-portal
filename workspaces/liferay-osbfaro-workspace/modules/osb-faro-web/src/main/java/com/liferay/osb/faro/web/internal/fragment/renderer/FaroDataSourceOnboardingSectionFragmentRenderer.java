@@ -25,7 +25,7 @@ public class FaroDataSourceOnboardingSectionFragmentRenderer
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{DataSourceOnboarding} from osb-faro-web/settings";
+		return "{DataSourceOnboarding} from osb-faro-web";
 	}
 
 }

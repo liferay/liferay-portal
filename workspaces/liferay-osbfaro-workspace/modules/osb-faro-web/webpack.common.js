@@ -23,32 +23,17 @@ const POLYFILLS = [
 	'whatwg-fetch',
 ];
 
-function getComponentEntry(name) {
-	return {
-		filename: '../__liferay__/[name].js',
-		import: [...POLYFILLS, resolveModule(`fragments/${name}/index.ts`)],
-		library: {
-			type: 'module',
-		},
-	};
-}
-
 const config = {
 	entry: {
-		accounts: getComponentEntry('accounts'),
-		assets: getComponentEntry('assets'),
-		campaigns: getComponentEntry('campaigns'),
-		channels: getComponentEntry('channels'),
-		events: getComponentEntry('events'),
 		'external-scripts': resolveModule('external-scripts.js'),
-		individuals: getComponentEntry('individuals'),
-		lifecycles: getComponentEntry('lifecycles'),
+		index: {
+			filename: '../__liferay__/index.js',
+			import: [...POLYFILLS, resolveModule('index.ts')],
+			library: {
+				type: 'module',
+			},
+		},
 		main: path.resolve(__dirname, 'src', 'main', 'css', 'main.scss'),
-		segments: getComponentEntry('segments'),
-		settings: getComponentEntry('settings'),
-		sites: getComponentEntry('sites'),
-		tests: getComponentEntry('tests'),
-		workspaces: getComponentEntry('workspaces'),
 	},
 	experiments: {
 		outputModule: true,

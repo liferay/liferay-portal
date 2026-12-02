@@ -25,7 +25,7 @@ public class FaroLifecyclesSectionFragmentRenderer
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{Lifecycles} from osb-faro-web/lifecycles";
+		return "{Lifecycles} from osb-faro-web";
 	}
 
 }

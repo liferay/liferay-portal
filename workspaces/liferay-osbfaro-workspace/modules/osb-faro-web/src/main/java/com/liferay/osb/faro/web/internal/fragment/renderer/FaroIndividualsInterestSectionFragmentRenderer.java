@@ -27,7 +27,7 @@ public class FaroIndividualsInterestSectionFragmentRenderer
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{IndividualsInterest} from osb-faro-web/individuals";
+		return "{IndividualsInterest} from osb-faro-web";
 	}
 
 	@Override

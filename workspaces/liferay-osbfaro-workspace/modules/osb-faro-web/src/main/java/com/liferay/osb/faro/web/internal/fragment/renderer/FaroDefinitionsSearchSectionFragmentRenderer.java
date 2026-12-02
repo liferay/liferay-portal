@@ -25,7 +25,7 @@ public class FaroDefinitionsSearchSectionFragmentRenderer
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{DefinitionsSearch} from osb-faro-web/settings";
+		return "{DefinitionsSearch} from osb-faro-web";
 	}
 
 }

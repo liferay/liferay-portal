@@ -25,7 +25,7 @@ public class FaroConfigureCSVSectionFragmentRenderer
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{ConfigureCSV} from osb-faro-web/settings";
+		return "{ConfigureCSV} from osb-faro-web";
 	}
 
 }

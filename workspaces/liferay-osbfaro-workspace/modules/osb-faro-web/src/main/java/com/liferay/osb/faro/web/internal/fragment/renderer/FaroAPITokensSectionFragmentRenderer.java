@@ -25,7 +25,7 @@ public class FaroAPITokensSectionFragmentRenderer
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{ApiTokens} from osb-faro-web/settings";
+		return "{ApiTokens} from osb-faro-web";
 	}
 
 }

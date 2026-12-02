@@ -27,7 +27,7 @@ public class FaroEventAttributesSectionFragmentRenderer
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{EventAttributes} from osb-faro-web/settings";
+		return "{EventAttributes} from osb-faro-web";
 	}
 
 	@Override

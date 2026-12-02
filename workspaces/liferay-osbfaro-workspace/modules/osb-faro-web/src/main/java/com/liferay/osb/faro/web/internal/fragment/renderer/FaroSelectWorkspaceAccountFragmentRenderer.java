@@ -33,7 +33,7 @@ public class FaroSelectWorkspaceAccountFragmentRenderer
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{SelectWorkspaceAccount} from osb-faro-web/workspaces";
+		return "{SelectWorkspaceAccount} from osb-faro-web";
 	}
 
 }

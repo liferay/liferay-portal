@@ -27,7 +27,7 @@ public class FaroPagePathSectionFragmentRenderer
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{PagePath} from osb-faro-web/sites";
+		return "{PagePath} from osb-faro-web";
 	}
 
 	@Override

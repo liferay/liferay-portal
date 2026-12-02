@@ -32,7 +32,7 @@ public class FaroAddWorkspaceFragmentRenderer extends BaseFragmentRenderer {
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{AddWorkspace} from osb-faro-web/workspaces";
+		return "{AddWorkspace} from osb-faro-web";
 	}
 
 }

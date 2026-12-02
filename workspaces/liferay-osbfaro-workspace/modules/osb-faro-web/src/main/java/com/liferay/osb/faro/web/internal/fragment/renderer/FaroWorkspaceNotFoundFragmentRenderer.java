@@ -33,7 +33,7 @@ public class FaroWorkspaceNotFoundFragmentRenderer
 
 	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
-		return "{WorkspaceNotFound} from osb-faro-web/workspaces";
+		return "{WorkspaceNotFound} from osb-faro-web";
 	}
 
 }
