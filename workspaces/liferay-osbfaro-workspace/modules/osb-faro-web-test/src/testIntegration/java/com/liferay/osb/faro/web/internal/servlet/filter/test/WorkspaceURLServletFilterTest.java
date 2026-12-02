@@ -319,6 +319,25 @@ public class WorkspaceURLServletFilterTest {
 	}
 
 	@Test
+	public void testProcessFilterWithPages() throws Exception {
+		Assert.assertEquals(
+			StringBundler.concat(
+				"/web", _group.getFriendlyURL(), "/segment?id=", _ID),
+			_getRedirectedURL(
+				"id=" + _ID,
+				StringBundler.concat(
+					"/workspace/", _group.getGroupId(), "/segment")));
+		Assert.assertEquals(
+			StringBundler.concat(
+				"/web", _group.getFriendlyURL(), "/test?id=", _ID,
+				"&channelId=", _CHANNEL_ID),
+			_getRedirectedURL(
+				StringBundler.concat("id=", _ID, "&channelId=", _CHANNEL_ID),
+				StringBundler.concat(
+					"/workspace/", _group.getGroupId(), "/test")));
+	}
+
+	@Test
 	public void testProcessFilterWithQueryString() throws Exception {
 		Assert.assertEquals(
 			StringBundler.concat(
