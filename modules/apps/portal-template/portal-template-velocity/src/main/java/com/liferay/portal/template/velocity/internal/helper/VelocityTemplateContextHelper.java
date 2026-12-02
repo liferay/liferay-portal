@@ -117,6 +117,8 @@ public class VelocityTemplateContextHelper extends TemplateContextHelper {
 	protected void modified(Map<String, Object> properties) {
 		_velocityEngineConfiguration = ConfigurableUtil.createConfigurable(
 			VelocityEngineConfiguration.class, properties);
+
+		removeAllHelperUtilities();
 	}
 
 	@Override
