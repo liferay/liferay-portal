@@ -95,6 +95,7 @@ public class ObjectEntryServiceTest {
 				getObjectEntryFolderByExternalReferenceCode(
 					ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS,
 					depotEntry.getGroupId(), depotEntry.getCompanyId());
+
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(depotEntry.getGroupId());
 

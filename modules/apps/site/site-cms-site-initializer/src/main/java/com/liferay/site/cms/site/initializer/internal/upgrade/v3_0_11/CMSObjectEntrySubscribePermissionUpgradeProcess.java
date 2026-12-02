@@ -161,7 +161,8 @@ public class CMSObjectEntrySubscribePermissionUpgradeProcess
 					GetterUtil.getString(
 						values.get("defaultPermissions"), "{}"));
 
-			String defaultPermissions = defaultPermissionsJSONObject.toString();
+			String defaultPermissionsJSON =
+				defaultPermissionsJSONObject.toString();
 
 			_addSubscribeActionId(
 				defaultPermissionsJSONObject.getJSONObject(
@@ -171,7 +172,7 @@ public class CMSObjectEntrySubscribePermissionUpgradeProcess
 				defaultPermissionsJSONObject.getJSONObject(
 					ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES));
 
-			if (defaultPermissions.equals(
+			if (defaultPermissionsJSON.equals(
 					defaultPermissionsJSONObject.toString())) {
 
 				continue;
