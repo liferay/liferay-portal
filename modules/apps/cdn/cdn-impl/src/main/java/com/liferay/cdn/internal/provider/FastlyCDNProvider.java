@@ -103,6 +103,7 @@ public class FastlyCDNProvider implements CDNProvider {
 		options.setLocation(
 			StringBundler.concat(
 				endpoint, "/service/", cdnConfiguration.serviceId(), path));
+
 		options.setPost(true);
 
 		return options;
