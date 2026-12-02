@@ -1404,9 +1404,6 @@ public class ProjectFaroController extends BaseFaroController {
 				user.getUserId(), faroProject.getGroupId(), user.getUserId(),
 				role.getRoleId(), ownerEmailAddress,
 				FaroUserConstants.STATUS_APPROVED, false);
-
-			_groupLocalService.addUserGroup(
-				user.getUserId(), faroProject.getGroupId());
 		}
 		else {
 			_faroUserLocalService.addFaroUser(

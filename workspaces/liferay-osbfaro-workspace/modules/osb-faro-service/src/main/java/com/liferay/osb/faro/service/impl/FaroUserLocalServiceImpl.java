@@ -131,6 +131,12 @@ public class FaroUserLocalServiceImpl extends FaroUserLocalServiceBaseImpl {
 			faroUser.setStatus(status);
 
 			faroUser = faroUserPersistence.update(faroUser);
+
+			if ((liveUserId > 0) &&
+				(status == FaroUserConstants.STATUS_APPROVED)) {
+
+				_groupLocalService.addUserGroup(liveUserId, groupId);
+			}
 		}
 
 		if (sendEmail) {
