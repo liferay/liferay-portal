@@ -2624,8 +2624,9 @@ public abstract class BaseTopLevelBuild
 		if (!JenkinsAPIUtil.isBuildAvailable(buildURL)) {
 			System.out.println(
 				JenkinsResultsParserUtil.combine(
-					"WARNING: Reused build ", buildURL,
-					" was discarded and has no cached build report"));
+					"Unable to use reused build ", buildURL,
+					" because it was discarded and has no cached build ",
+					"report"));
 
 			return null;
 		}

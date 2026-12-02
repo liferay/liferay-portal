@@ -45,17 +45,13 @@ public class JenkinsAPIUtilTest
 		Assert.assertTrue(JenkinsAPIUtil.isBuildAvailable(null));
 	}
 
-	private String _getBuildURL() {
-		return JenkinsResultsParserUtil.combine(
-			"https://", RandomTestUtil.randomString(), "/job/",
-			RandomTestUtil.randomString(), "/1");
-	}
-
 	private void _testIsBuildAvailable(
 			boolean expectedBuildAvailable, IOException ioException)
 		throws Exception {
 
-		String buildURL = _getBuildURL();
+		String buildURL = JenkinsResultsParserUtil.combine(
+			"https://", RandomTestUtil.randomString(), "/job/",
+			RandomTestUtil.randomString(), "/1");
 
 		if (ioException != null) {
 			setURLReaderException(ioException, buildURL);
