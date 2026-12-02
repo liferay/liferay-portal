@@ -22,6 +22,7 @@ import {
 	ILocalizedItemDetails,
 	getLocalizedValue,
 } from '../../utils/getLocalizedValue';
+import isInteractiveElementClick from '../../utils/isInteractiveElementClick';
 import {
 	IHeader,
 	IInternalRenderer,
@@ -227,8 +228,8 @@ const ListItem = forwardRef<HTMLLIElement, any>(
 				<ClayList.ItemField
 					className="justify-content-center"
 					expand
-					onClick={() => {
-						if (selectable) {
+					onClick={(event) => {
+						if (selectable && !isInteractiveElementClick(event)) {
 							onItemSelectionChange(item, true);
 						}
 					}}

@@ -31,6 +31,7 @@ import {
 	ILocalizedItemDetails,
 	getLocalizedValue,
 } from '../../utils/getLocalizedValue';
+import isInteractiveElementClick from '../../utils/isInteractiveElementClick';
 import {getInputRendererById} from '../../utils/renderer';
 import {
 	IItemsActions,
@@ -481,8 +482,10 @@ function ClayTableRowOptionalDropTarget({
 		className: classNames(className, dropClassName),
 		items,
 		onClick: selectable
-			? () => {
-					onItemSelectionChange(item, true);
+			? (event: React.MouseEvent<HTMLElement>) => {
+					if (!isInteractiveElementClick(event)) {
+						onItemSelectionChange(item, true);
+					}
 				}
 			: undefined,
 		ref: dropRef,
