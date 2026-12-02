@@ -154,7 +154,7 @@ import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegate;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder;
 
 <#if freeMarkerTool.isVersionCompatible(configYAML, 18)>
-	import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder.SafeCloseableVulcanCRUDItemDelegate;
+	import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder.VulcanCRUDItemDelegateSafeCloseable;
 </#if>
 
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilderRegistry;
@@ -1344,7 +1344,7 @@ public abstract class Base${schemaName}ResourceTestCase {
 					);
 
 					<#if freeMarkerTool.isVersionCompatible(configYAML, 18)>
-						try (SafeCloseableVulcanCRUDItemDelegate<?> vulcanCRUDItemDelegate = _vulcanCRUDItemDelegateBuilderRegistry.builder(
+						try (VulcanCRUDItemDelegateSafeCloseable<?> vulcanCRUDItemDelegate = _vulcanCRUDItemDelegateBuilderRegistry.builder(
 					<#else>
 						VulcanCRUDItemDelegate vulcanCRUDItemDelegate = _vulcanCRUDItemDelegateBuilderRegistry.builder(
 					</#if>

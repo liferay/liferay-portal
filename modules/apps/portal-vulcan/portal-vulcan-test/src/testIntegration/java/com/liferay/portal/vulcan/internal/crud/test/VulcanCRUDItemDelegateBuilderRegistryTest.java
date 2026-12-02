@@ -14,7 +14,7 @@ import com.liferay.portal.kernel.util.ProxyFactory;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegate;
-import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder.SafeCloseableVulcanCRUDItemDelegate;
+import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder.VulcanCRUDItemDelegateSafeCloseable;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilderRegistry;
 
 import jakarta.ws.rs.core.UriInfo;
@@ -96,9 +96,9 @@ public class VulcanCRUDItemDelegateBuilderRegistryTest {
 		UriInfo uriInfo1 = ProxyFactory.newDummyInstance(UriInfo.class);
 		UriInfo uriInfo2 = ProxyFactory.newDummyInstance(UriInfo.class);
 
-		try (SafeCloseableVulcanCRUDItemDelegate<?> vulcanCRUDItemDelegate1 =
+		try (VulcanCRUDItemDelegateSafeCloseable<?> vulcanCRUDItemDelegate1 =
 				_build(uriInfo1);
-			SafeCloseableVulcanCRUDItemDelegate<?> vulcanCRUDItemDelegate2 =
+			VulcanCRUDItemDelegateSafeCloseable<?> vulcanCRUDItemDelegate2 =
 				_build(uriInfo2)) {
 
 			long id = RandomTestUtil.randomLong();
@@ -125,7 +125,7 @@ public class VulcanCRUDItemDelegateBuilderRegistryTest {
 
 	}
 
-	private SafeCloseableVulcanCRUDItemDelegate<?> _build(UriInfo uriInfo)
+	private VulcanCRUDItemDelegateSafeCloseable<?> _build(UriInfo uriInfo)
 		throws Exception {
 
 		return _vulcanCRUDItemDelegateBuilderRegistry.builder(

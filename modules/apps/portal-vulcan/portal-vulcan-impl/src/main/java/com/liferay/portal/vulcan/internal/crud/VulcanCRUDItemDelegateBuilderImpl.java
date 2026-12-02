@@ -65,7 +65,7 @@ public class VulcanCRUDItemDelegateBuilderImpl
 	}
 
 	@Override
-	public SafeCloseableVulcanCRUDItemDelegate build() throws Exception {
+	public VulcanCRUDItemDelegateSafeCloseable build() throws Exception {
 		NestedFieldsContext nestedFieldsContext =
 			NestedFieldsContextThreadLocal.getNestedFieldsContext();
 
@@ -115,7 +115,7 @@ public class VulcanCRUDItemDelegateBuilderImpl
 				contextDataInjector, vulcanCRUDItemDelegate);
 		}
 
-		return new SafeCloseableVulcanCRUDItemDelegate() {
+		return new VulcanCRUDItemDelegateSafeCloseable() {
 
 			@Override
 			public void close() {
@@ -223,11 +223,11 @@ public class VulcanCRUDItemDelegateBuilderImpl
 		_serviceObjects = serviceObjects;
 	}
 
-	private SafeCloseableVulcanCRUDItemDelegate _withNestedFields(
+	private VulcanCRUDItemDelegateSafeCloseable _withNestedFields(
 		ContextDataInjector contextDataInjector,
 		VulcanCRUDItemDelegate vulcanCRUDItemDelegate) {
 
-		return new SafeCloseableVulcanCRUDItemDelegate() {
+		return new VulcanCRUDItemDelegateSafeCloseable() {
 
 			@Override
 			public void close() {

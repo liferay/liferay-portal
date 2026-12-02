@@ -16,7 +16,7 @@ import com.liferay.portal.tools.rest.builder.test.dto.v1_0.BatchTestEntity;
 import com.liferay.portal.tools.rest.builder.test.dto.v1_0.CompanyTestEntity;
 import com.liferay.portal.tools.rest.builder.test.resource.v1_0.BatchTestEntityResource;
 import com.liferay.portal.tools.rest.builder.test.resource.v1_0.CompanyTestEntityResource;
-import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder.SafeCloseableVulcanCRUDItemDelegate;
+import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder.VulcanCRUDItemDelegateSafeCloseable;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilderRegistry;
 import com.liferay.portal.vulcan.custom.field.CustomField;
 import com.liferay.portal.vulcan.fields.NestedField;
@@ -364,7 +364,7 @@ public class BatchTestEntityResourceImpl
 					NestedFieldsSupplier.supplyScopedUnsafeSupplier(
 						"embeddedNestedField",
 						() -> {
-							try (SafeCloseableVulcanCRUDItemDelegate<?>
+							try (VulcanCRUDItemDelegateSafeCloseable<?>
 									vulcanCRUDItemDelegate =
 										_vulcanCRUDItemDelegateBuilderRegistry.
 											builder(

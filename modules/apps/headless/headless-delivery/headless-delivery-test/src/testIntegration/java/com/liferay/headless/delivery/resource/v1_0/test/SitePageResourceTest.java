@@ -143,7 +143,7 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portal.vulcan.accept.language.AcceptLanguage;
-import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder.SafeCloseableVulcanCRUDItemDelegate;
+import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder.VulcanCRUDItemDelegateSafeCloseable;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilderRegistry;
 import com.liferay.segments.constants.SegmentsEntryConstants;
 import com.liferay.segments.constants.SegmentsExperienceConstants;
@@ -532,7 +532,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		SitePage postSitePage = testPostSiteSitePage_addSitePage(
 			randomSitePage());
 
-		try (SafeCloseableVulcanCRUDItemDelegate<?> vulcanCRUDItemDelegate =
+		try (VulcanCRUDItemDelegateSafeCloseable<?> vulcanCRUDItemDelegate =
 				_getVulcanCRUDItemDelegate(LocaleUtil.getDefault())) {
 
 			assertEquals(
@@ -566,7 +566,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 			LocaleUtil.SPAIN
 		).build();
 
-		try (SafeCloseableVulcanCRUDItemDelegate<?> vulcanCRUDItemDelegate =
+		try (VulcanCRUDItemDelegateSafeCloseable<?> vulcanCRUDItemDelegate =
 				_getVulcanCRUDItemDelegate(LocaleUtil.SPAIN)) {
 
 			assertEquals(
@@ -720,7 +720,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		).build();
 	}
 
-	private SafeCloseableVulcanCRUDItemDelegate<?> _getVulcanCRUDItemDelegate(
+	private VulcanCRUDItemDelegateSafeCloseable<?> _getVulcanCRUDItemDelegate(
 			Locale locale)
 		throws Exception {
 

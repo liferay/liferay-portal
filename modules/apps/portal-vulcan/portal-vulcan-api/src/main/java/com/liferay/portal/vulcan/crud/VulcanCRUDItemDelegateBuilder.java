@@ -32,7 +32,7 @@ public interface VulcanCRUDItemDelegateBuilder {
 	@ProviderType
 	public interface BuildStepVulcanCRUDItemDelegateBuilder {
 
-		public SafeCloseableVulcanCRUDItemDelegate<?> build() throws Exception;
+		public VulcanCRUDItemDelegateSafeCloseable<?> build() throws Exception;
 
 	}
 
@@ -89,11 +89,6 @@ public interface VulcanCRUDItemDelegateBuilder {
 	}
 
 	@ProviderType
-	public interface SafeCloseableVulcanCRUDItemDelegate<T>
-		extends SafeCloseable, VulcanCRUDItemDelegate<T> {
-	}
-
-	@ProviderType
 	public interface ScopeCheckerStepVulcanCRUDItemDelegateBuilder {
 
 		public UriInfoStepVulcanCRUDItemDelegateBuilder scopeChecker(
@@ -113,6 +108,11 @@ public interface VulcanCRUDItemDelegateBuilder {
 
 		public BuildStepVulcanCRUDItemDelegateBuilder user(User user);
 
+	}
+
+	@ProviderType
+	public interface VulcanCRUDItemDelegateSafeCloseable<T>
+		extends SafeCloseable, VulcanCRUDItemDelegate<T> {
 	}
 
 }

@@ -28,7 +28,7 @@ import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder;
-import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder.SafeCloseableVulcanCRUDItemDelegate;
+import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder.VulcanCRUDItemDelegateSafeCloseable;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilderRegistry;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
@@ -262,7 +262,7 @@ public class PerformanceTopAssetResourceImpl
 			NestedFieldsSupplier.supplyScopedUnsafeSupplier(
 				"embedded",
 				() -> {
-					try (SafeCloseableVulcanCRUDItemDelegate<?>
+					try (VulcanCRUDItemDelegateSafeCloseable<?>
 							vulcanCRUDItemDelegate =
 								vulcanCRUDItemDelegateBuilder.acceptLanguage(
 									contextAcceptLanguage

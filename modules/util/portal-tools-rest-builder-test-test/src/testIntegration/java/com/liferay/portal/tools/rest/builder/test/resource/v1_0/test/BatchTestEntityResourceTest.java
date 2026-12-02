@@ -27,7 +27,7 @@ import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.tools.rest.builder.test.client.dto.v1_0.BatchTestEntity;
 import com.liferay.portal.vulcan.accept.language.AcceptLanguage;
-import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder.SafeCloseableVulcanCRUDItemDelegate;
+import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder.VulcanCRUDItemDelegateSafeCloseable;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilderRegistry;
 import com.liferay.portal.vulcan.fields.NestedFieldsContext;
 import com.liferay.portal.vulcan.fields.NestedFieldsContextThreadLocal;
@@ -138,7 +138,7 @@ public class BatchTestEntityResourceTest
 		BatchTestEntity postBatchTestEntity =
 			batchTestEntityResource.postBatchTestEntity(batchTestEntity);
 
-		try (SafeCloseableVulcanCRUDItemDelegate<?> vulcanCRUDItemDelegate =
+		try (VulcanCRUDItemDelegateSafeCloseable<?> vulcanCRUDItemDelegate =
 				_buildVulcanCRUDItemDelegate()) {
 
 			com.liferay.portal.tools.rest.builder.test.dto.v1_0.BatchTestEntity
@@ -166,7 +166,7 @@ public class BatchTestEntityResourceTest
 						new NestedFieldsContext(
 							1, Arrays.asList("nestedField1", "nestedField2"),
 							"v1.0"));
-			SafeCloseableVulcanCRUDItemDelegate<?> vulcanCRUDItemDelegate =
+			VulcanCRUDItemDelegateSafeCloseable<?> vulcanCRUDItemDelegate =
 				_buildVulcanCRUDItemDelegate()) {
 
 			com.liferay.portal.tools.rest.builder.test.dto.v1_0.BatchTestEntity
@@ -259,7 +259,7 @@ public class BatchTestEntityResourceTest
 			randomBatchTestEntity());
 	}
 
-	private SafeCloseableVulcanCRUDItemDelegate<?>
+	private VulcanCRUDItemDelegateSafeCloseable<?>
 			_buildVulcanCRUDItemDelegate()
 		throws Exception {
 
