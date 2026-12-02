@@ -599,7 +599,6 @@ public class AssetPublisherExportImportTest extends BaseExportImportTestCase {
 
 		AssetCategory assetCategory = AssetTestUtil.addCategory(
 			group.getGroupId(), assetVocabulary.getVocabularyId());
-
 		AssetVocabulary remoteAssetVocabulary = AssetTestUtil.addVocabulary(
 			assetVocabulary.getExternalReferenceCode(),
 			importedGroup.getGroupId());
