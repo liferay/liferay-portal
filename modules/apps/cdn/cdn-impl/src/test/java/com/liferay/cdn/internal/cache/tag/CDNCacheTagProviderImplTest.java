@@ -6,9 +6,10 @@
 package com.liferay.cdn.internal.cache.tag;
 
 import com.liferay.cdn.configuration.CDNConfiguration;
-import com.liferay.journal.model.JournalArticle;
+import com.liferay.cdn.info.item.provider.InfoItemCDNCacheTagProvider;
+import com.liferay.info.item.InfoItemServiceRegistry;
+import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -34,12 +35,14 @@ public class CDNCacheTagProviderImplTest {
 	@Test
 	@TestInfo("LPD-118828")
 	public void testGetCacheTag() throws Exception {
+		String cacheTagNamespace = RandomTestUtil.randomString();
+		String className = RandomTestUtil.randomString();
+		String expectedCacheTag = RandomTestUtil.randomString();
+		long classPK = RandomTestUtil.randomLong();
 		long companyId = RandomTestUtil.randomLong();
 
 		CDNConfiguration cdnConfiguration = Mockito.mock(
 			CDNConfiguration.class);
-
-		String cacheTagNamespace = RandomTestUtil.randomString();
 
 		Mockito.when(
 			cdnConfiguration.cacheTagNamespace()
@@ -57,22 +60,53 @@ public class CDNCacheTagProviderImplTest {
 			cdnConfiguration
 		);
 
+		InfoItemCDNCacheTagProvider<?> infoItemCDNCacheTagProvider =
+			Mockito.mock(InfoItemCDNCacheTagProvider.class);
+
+		Mockito.when(
+			infoItemCDNCacheTagProvider.getCacheTag(cacheTagNamespace, classPK)
+		).thenReturn(
+			expectedCacheTag
+		);
+
+		InfoItemServiceRegistry infoItemServiceRegistry = Mockito.mock(
+			InfoItemServiceRegistry.class);
+
+		Mockito.when(
+			infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemCDNCacheTagProvider.class, className)
+		).thenReturn(
+			infoItemCDNCacheTagProvider
+		);
+
+		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry =
+			Mockito.mock(InfoSearchClassMapperRegistry.class);
+
+		Mockito.when(
+			infoSearchClassMapperRegistry.getClassName(Mockito.anyString())
+		).thenAnswer(
+			invocation -> invocation.getArgument(0)
+		);
+
 		CDNCacheTagProviderImpl cdnCacheTagProviderImpl =
 			new CDNCacheTagProviderImpl();
 
 		ReflectionTestUtil.setFieldValue(
 			cdnCacheTagProviderImpl, "_configurationProvider",
 			configurationProvider);
-
-		long classPK = RandomTestUtil.randomLong();
+		ReflectionTestUtil.setFieldValue(
+			cdnCacheTagProviderImpl, "_infoItemServiceRegistry",
+			infoItemServiceRegistry);
+		ReflectionTestUtil.setFieldValue(
+			cdnCacheTagProviderImpl, "_infoSearchClassMapperRegistry",
+			infoSearchClassMapperRegistry);
 
 		Assert.assertEquals(
-			cacheTagNamespace + "ja" + classPK,
-			cdnCacheTagProviderImpl.getCacheTag(
-				JournalArticle.class.getName(), classPK, companyId));
+			expectedCacheTag,
+			cdnCacheTagProviderImpl.getCacheTag(className, classPK, companyId));
 		Assert.assertNull(
 			cdnCacheTagProviderImpl.getCacheTag(
-				User.class.getName(), classPK, companyId));
+				RandomTestUtil.randomString(), classPK, companyId));
 	}
 
 }
