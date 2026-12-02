@@ -114,7 +114,10 @@ spec:
                             -   emptyDir: {}
                                 name: tmp
                             {{- end }}
-    managementPolicies: ["Create", "Observe", "Delete"]
+    managementPolicies:
+        -   Create
+        -   Observe
+        -   Delete
     readiness:
         celQuery: object.status.succeeded == 1
         policy: DeriveFromCelQuery

@@ -87,7 +87,10 @@ spec:
                             -   configMap:
                                     name: database-scripts
                                 name: database-scripts
-    managementPolicies: ["Create", "Delete", "Observe"]
+    managementPolicies:
+        -   Create
+        -   Delete
+        -   Observe
     readiness:
         celQuery: object.status.succeeded == 1
         policy: DeriveFromCelQuery
@@ -136,7 +139,10 @@ spec:
                 app: liferay
                 component: database-instance
                 dataPlane: {{ $dataPlane }}
-    managementPolicies: ["Create", "Observe", "Update"]
+    managementPolicies:
+        -   Create
+        -   Observe
+        -   Update
 {{- if $isCMKKeyReady }}
 ---
 apiVersion: sql.gcp.m.upbound.io/v1beta1
@@ -214,7 +220,10 @@ spec:
                 component: database-instance
                 dataPlane: {{ $dataPlane }}
         type: CLOUD_IAM_SERVICE_ACCOUNT
-    managementPolicies: ["Create", "Observe", "Update"]
+    managementPolicies:
+        -   Create
+        -   Observe
+        -   Update
 {{- end }}
 {{- if $gsaEmail }}
 ---
@@ -237,7 +246,10 @@ spec:
                 component: database-instance
                 dataPlane: {{ $dataPlane }}
         type: CLOUD_IAM_SERVICE_ACCOUNT
-    managementPolicies: ["Create", "Observe", "Update"]
+    managementPolicies:
+        -   Create
+        -   Observe
+        -   Update
 {{- end }}
 {{- $isDatabaseBootstrapUserReady := false }}
 {{- range $condition := dig (printf "database-bootstrap-iam-user-%s" $dataPlane) "resource" "status" "conditions" list $observedResources }}

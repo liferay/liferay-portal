@@ -71,7 +71,8 @@ spec:
                 environmentId: {{ $environmentId }}
                 projectId: {{ $projectId }}
         region: {{ $env.region }}
-        resources: ["*"]
+        resources:
+            -   "*"
     managementPolicies: {{ $managementPolicies }}
 ---
 apiVersion: backup.aws.m.upbound.io/v1beta1

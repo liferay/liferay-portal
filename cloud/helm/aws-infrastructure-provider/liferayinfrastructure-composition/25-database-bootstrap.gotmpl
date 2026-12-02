@@ -142,7 +142,10 @@ spec:
                             -   configMap:
                                     name: database-scripts
                                 name: database-scripts
-    managementPolicies: ["Create", "Observe", "Delete"]
+    managementPolicies:
+        -   Create
+        -   Observe
+        -   Delete
     readiness:
         celQuery: object.status.succeeded == 1
         policy: DeriveFromCelQuery

@@ -118,7 +118,10 @@ spec:
             matchControllerRef: true
             matchLabels:
                 dataPlane: {{ $dataPlane }}
-    managementPolicies: ["Create", "Observe", "Update"]
+    managementPolicies:
+        -   Create
+        -   Observe
+        -   Update
 {{- end }}
 {{- range $retainedDataPlaneKey, $_ := $retainedDataPlanes }}
 {{- if not (has $retainedDataPlaneKey $renderedDataPlaneKeys) }}
