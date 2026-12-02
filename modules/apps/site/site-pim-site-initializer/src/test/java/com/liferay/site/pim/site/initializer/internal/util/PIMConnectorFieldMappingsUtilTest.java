@@ -83,10 +83,12 @@ public class PIMConnectorFieldMappingsUtilTest {
 			);
 
 			List<ObjectField> objectFields = Arrays.asList(
-				_mockObjectField("expirationDate", "expirationDate", true),
 				_mockObjectField("objectEntryId", "id", true),
 				_mockObjectField("status", "status", true),
-				_mockObjectField("userName", "title", false));
+				_mockObjectField("userName", "title", false),
+				_mockObjectField(
+					RandomTestUtil.randomString(),
+					RandomTestUtil.randomString(), true));
 
 			objectFieldLocalServiceUtilMockedStatic.when(
 				() -> ObjectFieldLocalServiceUtil.getObjectFields(
@@ -115,15 +117,15 @@ public class PIMConnectorFieldMappingsUtilTest {
 			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts(
 				StringPool.BLANK));
 		Assert.assertEquals(
+			Arrays.asList("r_images", "title"),
+			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts(
+				"/r_images/title"));
+		Assert.assertEquals(
 			Collections.emptyList(),
 			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts("/title"));
 		Assert.assertEquals(
 			Collections.emptyList(),
 			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts("r_images/"));
-		Assert.assertEquals(
-			Arrays.asList("r_images", "title"),
-			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts(
-				"/r_images/title"));
 		Assert.assertEquals(
 			Arrays.asList("r_images", "title"),
 			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts(

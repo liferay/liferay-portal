@@ -394,26 +394,6 @@ public class PIMConnectorFieldMappingsUtil {
 	}
 
 	public static String getValue(
-		ObjectDefinition objectDefinition, ObjectEntry objectEntry,
-		Map<String, Serializable> values) {
-
-		if (isFixedValue(objectEntry)) {
-			return MapUtil.getString(objectEntry.getValues(), "value");
-		}
-
-		ListTypeEntry listTypeEntry = fetchListTypeEntry(
-			objectDefinition, objectEntry, values);
-
-		if (listTypeEntry != null) {
-			return listTypeEntry.getName(LocaleUtil.US);
-		}
-
-		return MapUtil.getString(
-			values,
-			MapUtil.getString(objectEntry.getValues(), "sourceFieldName"));
-	}
-
-	public static String getValue(
 			ObjectDefinition objectDefinition,
 			ObjectEntry pimFieldMappingObjectEntry,
 			ObjectEntry pimProductObjectEntry, Map<String, Serializable> values)
@@ -436,7 +416,8 @@ public class PIMConnectorFieldMappingsUtil {
 
 		if (!isRepeatableGroupPath(pimFieldMappingObjectEntry)) {
 			return Collections.singletonList(
-				getValue(objectDefinition, pimFieldMappingObjectEntry, values));
+				_getValue(
+					objectDefinition, pimFieldMappingObjectEntry, values));
 		}
 
 		List<String> sourceFieldPathParts = getSourceFieldPathParts(
@@ -613,10 +594,10 @@ public class PIMConnectorFieldMappingsUtil {
 			return null;
 		}
 
-		List<ObjectRelationship> objectRelationships = new ArrayList<>();
 		long objectDefinitionId = objectDefinition.getObjectDefinitionId();
 		ObjectFolder objectFolder = _fetchRepeatableGroupsObjectFolder(
 			objectDefinition.getCompanyId());
+		List<ObjectRelationship> objectRelationships = new ArrayList<>();
 
 		for (String name :
 				sourceFieldPathParts.subList(
@@ -640,6 +621,26 @@ public class PIMConnectorFieldMappingsUtil {
 		}
 
 		return objectRelationships;
+	}
+
+	private static String _getValue(
+		ObjectDefinition objectDefinition, ObjectEntry objectEntry,
+		Map<String, Serializable> values) {
+
+		if (isFixedValue(objectEntry)) {
+			return MapUtil.getString(objectEntry.getValues(), "value");
+		}
+
+		ListTypeEntry listTypeEntry = fetchListTypeEntry(
+			objectDefinition, objectEntry, values);
+
+		if (listTypeEntry != null) {
+			return listTypeEntry.getName(LocaleUtil.US);
+		}
+
+		return MapUtil.getString(
+			values,
+			MapUtil.getString(objectEntry.getValues(), "sourceFieldName"));
 	}
 
 	private static String _getValue(
