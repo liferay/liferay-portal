@@ -315,7 +315,7 @@ public class DownloadFileEntryMVCResourceCommandTest {
 				ddmFormInstanceRecord1.getFormInstanceRecordId(),
 				fileEntry2.getFileEntryId()));
 
-		// Nonexistent form field
+		// Nonexistent dynamic data mapping form field
 
 		AssertUtils.assertFailure(
 			PortletException.class,
