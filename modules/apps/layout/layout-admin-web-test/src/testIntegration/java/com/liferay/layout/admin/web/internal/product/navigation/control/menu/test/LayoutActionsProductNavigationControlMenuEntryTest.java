@@ -174,7 +174,7 @@ public class LayoutActionsProductNavigationControlMenuEntryTest {
 						launchSetDraftLayout.getName(
 							LocaleUtil.getSiteDefault())),
 					"\" from the \"", HtmlUtil.escape(launchSetName),
-					"\" Launch discards the draft the Launch holds. The live ",
+					"\" launch discards the draft the launch holds. The live ",
 					"version of the page is not affected.")
 			).put(
 				"Preview Launch", StringPool.BLANK
