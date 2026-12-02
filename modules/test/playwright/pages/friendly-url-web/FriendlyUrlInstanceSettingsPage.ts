@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {Locator, Page} from '@playwright/test';
+import {Locator, Page, expect} from '@playwright/test';
 
-import {clickAndExpectToBeHidden} from '../../utils/clickAndExpectToBeHidden';
 import {waitForAlert} from '../../utils/waitForAlert';
 import {InstanceSettingsPage} from '../configuration-admin-web/InstanceSettingsPage';
 
@@ -40,10 +39,10 @@ export class FriendlyUrlInstanceSettingsPage {
 		const separatorResetButton = this.page
 			.locator('.input-group', {has: this.page.getByLabel(label)})
 			.getByLabel('Reset to Default Value');
-		await clickAndExpectToBeHidden({
-			target: separatorResetButton,
-			trigger: separatorResetButton,
-		});
+
+		await separatorResetButton.click();
+
+		await expect(separatorResetButton).toBeHidden();
 
 		await this.saveButton.click();
 		await waitForAlert(this.page);
