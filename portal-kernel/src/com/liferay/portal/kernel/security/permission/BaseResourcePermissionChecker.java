@@ -14,8 +14,7 @@ import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
  * @deprecated As of Judson (7.1.x), with no direct replacement
  */
 @Deprecated
-public abstract class BaseResourcePermissionChecker
-	implements ResourcePermissionChecker {
+public abstract class BaseResourcePermissionChecker {
 
 	public static boolean contains(
 		PermissionChecker permissionChecker, String name, long classPK,

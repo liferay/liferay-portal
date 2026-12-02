@@ -24,19 +24,11 @@ public class ResourcePermissionCheckerUtil {
 		PortletResourcePermission portletResourcePermission =
 			_portletPermissions.getService(className);
 
-		if (portletResourcePermission != null) {
-			return portletResourcePermission.contains(
-				permissionChecker, classPK, actionId);
-		}
-
-		ResourcePermissionChecker resourcePermissionChecker =
-			_resourcePermissionCheckers.getService(className);
-
-		if (resourcePermissionChecker == null) {
+		if (portletResourcePermission == null) {
 			return null;
 		}
 
-		return resourcePermissionChecker.checkResource(
+		return portletResourcePermission.contains(
 			permissionChecker, classPK, actionId);
 	}
 
@@ -45,10 +37,5 @@ public class ResourcePermissionCheckerUtil {
 	private static final ServiceTrackerMap<String, PortletResourcePermission>
 		_portletPermissions = ServiceTrackerMapFactory.openSingleValueMap(
 			_bundleContext, PortletResourcePermission.class, "resource.name");
-	private static final ServiceTrackerMap<String, ResourcePermissionChecker>
-		_resourcePermissionCheckers =
-			ServiceTrackerMapFactory.openSingleValueMap(
-				_bundleContext, ResourcePermissionChecker.class,
-				"resource.name");
 
 }

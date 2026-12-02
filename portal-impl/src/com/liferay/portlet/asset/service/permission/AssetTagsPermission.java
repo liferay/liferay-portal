@@ -9,14 +9,10 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.BaseResourcePermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.spring.osgi.OSGiBeanProperties;
 
 /**
  * @author Pavel Savinov
  */
-@OSGiBeanProperties(
-	property = "resource.name=" + AssetTagsPermission.RESOURCE_NAME
-)
 public class AssetTagsPermission extends BaseResourcePermissionChecker {
 
 	public static final String RESOURCE_NAME = "com.liferay.asset.tags";
@@ -35,13 +31,6 @@ public class AssetTagsPermission extends BaseResourcePermissionChecker {
 		PermissionChecker permissionChecker, long groupId, String actionId) {
 
 		return contains(permissionChecker, RESOURCE_NAME, groupId, actionId);
-	}
-
-	@Override
-	public Boolean checkResource(
-		PermissionChecker permissionChecker, long classPK, String actionId) {
-
-		return contains(permissionChecker, classPK, actionId);
 	}
 
 }
