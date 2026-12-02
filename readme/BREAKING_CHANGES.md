@@ -2084,3 +2084,36 @@ The column keeps its existing type, nullability and default value.
 The type was only needed for MySQL 5.7, which cannot rename a column without restating its definition. A type that did not match the column in the database failed the upgrade with `Type change is not allowed when altering column name`. Support for MySQL 5.7 and MariaDB 10.2 and 10.4 ends in 2026.Q4, so the type is no longer needed.
 
 ---------------------------------------
+
+## Changed the Article XML of Select, Radio and Multiple Checkbox Fields
+- **Date:** 2026-Dec-01
+- **JIRA Ticket:** [LPD-68415](https://liferay.atlassian.net/browse/LPD-68415)
+
+### What changed?
+
+The XML that `JournalArticle.getContent()` and `JournalArticle.getDocument()` return for web content articles changed for option fields. The XML is generated from the field values on every call, so the change applies to existing articles as well.
+
+A single selection select field no longer holds the selected value as the text of `dynamic-content`. The value is in an `option` child element, followed by an `option-reference` child element:
+
+```xml
+<dynamic-content language-id="en_US">
+	<option><![CDATA[value]]></option>
+	<option-reference><![CDATA[reference]]></option-reference>
+</dynamic-content>
+```
+
+This is the shape that select fields allowing multiple selections already used. Radio and multiple checkbox fields keep their value as the text of `dynamic-content` and add one `option-reference` child element per selected option. A multiple checkbox field with only one option still holds `true` or an empty value, with no `option-reference`.
+
+### Who is affected?
+
+This affects code and templates that parse the article XML: reading the text of `dynamic-content` of a single selection select field returns an empty string from `getDocument()` and only whitespace once the XML from `getContent()` is parsed, and `getStringValue()` returns the value and the option reference together. For radio and multiple checkbox fields, once the XML from `getContent()` is parsed, `getText()` also returns the indentation around the child elements, and `getStringValue()` includes the option references.
+
+### How should I update my code?
+
+Read the field values through `JournalArticle.getDDMFormValues()` or the Headless Delivery structured content API instead of parsing the article XML, which is a generated format and may change. Code that has to keep parsing the XML can read the `option` child elements when `dynamic-content` has them and the trimmed text of `dynamic-content` otherwise, which works before and after this change. In templates, `getData()` on the field returns the option's field reference.
+
+### Why was this change made?
+
+Templates that parse the article XML need to map each option to its field reference.
+
+---------------------------------------
