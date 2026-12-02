@@ -1928,11 +1928,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro viewNotPresentViaAgendaView(eventNumber = null) {
-		AssertElementNotPresent(locator1 = "xpath=(//div[contains(@class,'scheduler-view-agenda-event') and contains(@data-clientid,'scheduler-event')])[${eventNumber}]");
-	}
-
-	@summary = "Default summary"
 	macro viewNoUserInviteWithUnapprovedWorkflow(eventTitle = null, siteCalendarName = null) {
 		var siteName = TestCase.getSiteName(siteName = ${siteName});
 		var key_siteCalendarName = ${siteCalendarName};

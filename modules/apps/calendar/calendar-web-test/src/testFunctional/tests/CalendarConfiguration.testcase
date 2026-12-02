@@ -208,10 +208,14 @@ definition {
 		CalendarNavigator.gotoView(viewType = "Agenda");
 
 		for (var eventNumber : list "1,2,3,4") {
-			CalendarEvent.viewViaAgendaView(eventNumber = ${eventNumber});
+			AssertElementPresent(
+				key_eventTitle = "Calendar Event ${eventNumber}",
+				locator1 = "CalendarAgendaView#SCHEDULER_EVENT_SPECIFIC_1");
 		}
 
-		CalendarEvent.viewNotPresentViaAgendaView(eventNumber = 5);
+		AssertElementNotPresent(
+			key_eventTitle = "Calendar Event 5",
+			locator1 = "CalendarAgendaView#SCHEDULER_EVENT_SPECIFIC_1");
 	}
 
 	@ignore = "true"
