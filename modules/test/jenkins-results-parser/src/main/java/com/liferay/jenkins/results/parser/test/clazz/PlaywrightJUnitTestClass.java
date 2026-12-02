@@ -155,6 +155,17 @@ public class PlaywrightJUnitTestClass extends JUnitTestClass {
 		return _workspaceName;
 	}
 
+	public String getWorkspaceSpecFilePath() {
+		Matcher matcher = _workspaceTestFilePathPattern.matcher(
+			JenkinsResultsParserUtil.getCanonicalPath(getTestClassFile()));
+
+		if (!matcher.find()) {
+			return null;
+		}
+
+		return matcher.group("workspaceSpecFilePath");
+	}
+
 	public boolean isAnalyticsCloudEnabled() {
 		return _analyticsCloudEnabled;
 	}
@@ -326,8 +337,8 @@ public class PlaywrightJUnitTestClass extends JUnitTestClass {
 		".+/playwright/(setup|tests)/(?<specFilePath>.+)");
 	private static final Pattern _workspaceTestFilePathPattern =
 		Pattern.compile(
-			".+/workspaces/(?<workspaceName>[^/]+)/playwright-custom/" +
-				"(?<specFilePath>.+)");
+			".+/workspaces/(?<workspaceSpecFilePath>(?<workspaceName>[^/]+)/" +
+				"playwright-custom/(?<specFilePath>.+))");
 
 	private final boolean _analyticsCloudEnabled;
 	private Long _averageDuration;

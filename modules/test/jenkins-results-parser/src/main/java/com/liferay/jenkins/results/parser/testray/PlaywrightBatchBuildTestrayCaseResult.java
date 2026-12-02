@@ -169,6 +169,15 @@ public class PlaywrightBatchBuildTestrayCaseResult
 		PlaywrightTestClassMethod playwrightTestClassMethod =
 			getTestClassMethod();
 
+		String workspaceSpecFilePath =
+			playwrightJUnitTestClass.getWorkspaceSpecFilePath();
+
+		if (workspaceSpecFilePath != null) {
+			return JenkinsResultsParserUtil.combine(
+				workspaceSpecFilePath, " > ",
+				playwrightTestClassMethod.getTestName());
+		}
+
 		String variantSpecFilePath = _getVariantSpecFilePath(
 			playwrightJUnitTestClass.getSpecFilePath());
 
