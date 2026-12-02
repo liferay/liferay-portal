@@ -29,12 +29,13 @@ function main {
 
 	mkdir -p "${output_dir}"
 
+	local static_validations=$(sed -e "s/^1\. \[[^]]*\](\(validations\/[^)]*\)) (static)$/\1/p" -n "${SKILL_DIR}/SKILL.md")
+
 	local validation_file
 
 	sed -e "s/^== \(.*\.md\)  ([0-9]* paths)$/\1/p" -n build/pr-check/ledger.txt | while IFS= read -r validation_file
 	do
-		if ! sed -e "s/^1\. \[[^]]*\](\(validations\/[^)]*\)) (static)$/\1/p" -n "${SKILL_DIR}/SKILL.md" | \
-			grep --fixed-strings --line-regexp "validations/$(basename "$(dirname "${validation_file}")")/$(basename "${validation_file}")" > /dev/null
+		if ! grep --fixed-strings --line-regexp "validations/$(basename "$(dirname "${validation_file}")")/$(basename "${validation_file}")" <<< "${static_validations}" > /dev/null
 		then
 			continue
 		fi
