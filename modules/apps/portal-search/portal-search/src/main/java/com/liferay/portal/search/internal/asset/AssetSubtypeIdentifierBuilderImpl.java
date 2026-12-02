@@ -20,7 +20,7 @@ public class AssetSubtypeIdentifierBuilderImpl
 
 	@Override
 	public AssetSubtypeIdentifier build() {
-		return new AssetSubtypeIdentifierImpl(
+		return new AssetSubtypeIdentifier(
 			_className, _groupExternalReferenceCode,
 			_subtypeExternalReferenceCode);
 	}

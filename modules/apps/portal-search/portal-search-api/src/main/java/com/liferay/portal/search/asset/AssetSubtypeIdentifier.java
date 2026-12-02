@@ -5,18 +5,34 @@
 
 package com.liferay.portal.search.asset;
 
-import org.osgi.annotation.versioning.ProviderType;
-
 /**
  * @author Joshua Cords
  */
-@ProviderType
-public interface AssetSubtypeIdentifier {
+public class AssetSubtypeIdentifier {
 
-	public String getClassName();
+	public AssetSubtypeIdentifier(
+		String className, String groupExternalReferenceCode,
+		String subtypeExternalReferenceCode) {
 
-	public String getGroupExternalReferenceCode();
+		_className = className;
+		_groupExternalReferenceCode = groupExternalReferenceCode;
+		_subtypeExternalReferenceCode = subtypeExternalReferenceCode;
+	}
 
-	public String getSubtypeExternalReferenceCode();
+	public String getClassName() {
+		return _className;
+	}
+
+	public String getGroupExternalReferenceCode() {
+		return _groupExternalReferenceCode;
+	}
+
+	public String getSubtypeExternalReferenceCode() {
+		return _subtypeExternalReferenceCode;
+	}
+
+	private final String _className;
+	private final String _groupExternalReferenceCode;
+	private final String _subtypeExternalReferenceCode;
 
 }
