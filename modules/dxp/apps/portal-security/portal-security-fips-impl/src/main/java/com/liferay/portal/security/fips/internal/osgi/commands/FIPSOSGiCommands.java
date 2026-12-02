@@ -36,9 +36,9 @@ public class FIPSOSGiCommands implements OSGiCommands {
 			sb.append(fipsModeValidationException.getMessage());
 		}
 
-		sb.append("\nOnly the FIPS boot checks the JVM, including the ");
-		sb.append("security providers, the SecureRandom provider, and the ");
-		sb.append("TLS and certificate revocation properties");
+		sb.append("\nThe JVM's security providers, SecureRandom provider, ");
+		sb.append("and TLS and certificate revocation properties are checked ");
+		sb.append("only when FIPS mode boots");
 
 		return sb.toString();
 	}

@@ -66,10 +66,10 @@ public class FIPSOSGiCommandsTest {
 					"TUNNELING_SERVLET_ENCRYPTION_ALGORITHM", "AES")) {
 
 			Assert.assertEquals(
-				"No FIPS boot blockers were found\nOnly the FIPS boot checks " +
-					"the JVM, including the security providers, the " +
-						"SecureRandom provider, and the TLS and certificate " +
-							"revocation properties",
+				"No FIPS boot blockers were found\nThe JVM's security " +
+					"providers, SecureRandom provider, and TLS and " +
+						"certificate revocation properties are checked only " +
+							"when FIPS mode boots",
 				_check());
 		}
 
@@ -94,9 +94,9 @@ public class FIPSOSGiCommandsTest {
 			Assert.assertTrue(
 				message,
 				message.endsWith(
-					"Only the FIPS boot checks the JVM, including the " +
-						"security providers, the SecureRandom provider, and " +
-							"the TLS and certificate revocation properties"));
+					"The JVM's security providers, SecureRandom provider, " +
+						"and TLS and certificate revocation properties are " +
+							"checked only when FIPS mode boots"));
 		}
 
 		ConfigurationTestUtil.saveConfiguration(
