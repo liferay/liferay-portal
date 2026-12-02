@@ -68,7 +68,17 @@ public class FeatureFlagApplication extends Application {
 
 		long companyId = _getCompanyId(key);
 
-		_checkPermission(companyId);
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		if (companyId == CompanyConstants.SYSTEM) {
+			if (!permissionChecker.isOmniadmin()) {
+				throw new PrincipalException.MustBeOmniadmin(permissionChecker);
+			}
+		}
+		else if (!permissionChecker.isCompanyAdmin(companyId)) {
+			throw new PrincipalException.MustBeCompanyAdmin(permissionChecker);
+		}
 
 		FeatureFlagsBag featureFlagsBag =
 			_featureFlagsBagProvider.getOrCreateFeatureFlagsBag(companyId);
@@ -142,20 +152,6 @@ public class FeatureFlagApplication extends Application {
 			return Response.status(
 				Response.Status.INTERNAL_SERVER_ERROR
 			).build();
-		}
-	}
-
-	private void _checkPermission(long companyId) throws Exception {
-		PermissionChecker permissionChecker =
-			PermissionThreadLocal.getPermissionChecker();
-
-		if (companyId == CompanyConstants.SYSTEM) {
-			if (!permissionChecker.isOmniadmin()) {
-				throw new PrincipalException.MustBeOmniadmin(permissionChecker);
-			}
-		}
-		else if (!permissionChecker.isCompanyAdmin(companyId)) {
-			throw new PrincipalException.MustBeCompanyAdmin(permissionChecker);
 		}
 	}
 
