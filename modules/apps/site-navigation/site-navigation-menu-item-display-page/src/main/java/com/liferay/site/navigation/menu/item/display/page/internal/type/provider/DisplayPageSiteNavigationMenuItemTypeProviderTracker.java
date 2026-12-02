@@ -29,8 +29,6 @@ import com.liferay.site.navigation.type.SiteNavigationMenuItemType;
 import jakarta.servlet.ServletContext;
 
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
@@ -54,20 +52,12 @@ public class DisplayPageSiteNavigationMenuItemTypeProviderTracker {
 		_serviceTracker = ServiceTrackerFactory.open(
 			bundleContext, InfoItemCapabilitiesProvider.class,
 			new InfoItemCapabilitiesProviderServiceTrackerCustomizer(
-				bundleContext, _serviceRegistrations));
+				bundleContext));
 	}
 
 	@Deactivate
 	protected void deactivate() {
 		_serviceTracker.close();
-
-		for (ServiceRegistration<SiteNavigationMenuItemType>
-				serviceRegistration : _serviceRegistrations.values()) {
-
-			serviceRegistration.unregister();
-		}
-
-		_serviceRegistrations.clear();
 	}
 
 	@Reference
@@ -106,11 +96,9 @@ public class DisplayPageSiteNavigationMenuItemTypeProviderTracker {
 	@Reference
 	private Portal _portal;
 
-	private final Map<String, ServiceRegistration<SiteNavigationMenuItemType>>
-		_serviceRegistrations = new ConcurrentHashMap<>();
 	private ServiceTracker
-		<InfoItemCapabilitiesProvider<?>, InfoItemCapabilitiesProvider<?>>
-			_serviceTracker;
+		<InfoItemCapabilitiesProvider<?>,
+		 ServiceRegistration<SiteNavigationMenuItemType>> _serviceTracker;
 
 	@Reference(
 		target = "(osgi.web.symbolicname=com.liferay.site.navigation.menu.item.display.page)",
@@ -120,113 +108,84 @@ public class DisplayPageSiteNavigationMenuItemTypeProviderTracker {
 
 	private class InfoItemCapabilitiesProviderServiceTrackerCustomizer
 		implements ServiceTrackerCustomizer
-			<InfoItemCapabilitiesProvider<?>, InfoItemCapabilitiesProvider<?>> {
+			<InfoItemCapabilitiesProvider<?>,
+			 ServiceRegistration<SiteNavigationMenuItemType>> {
 
 		public InfoItemCapabilitiesProviderServiceTrackerCustomizer(
-			BundleContext bundleContext,
-			Map<String, ServiceRegistration<SiteNavigationMenuItemType>>
-				serviceRegistrations) {
+			BundleContext bundleContext) {
 
 			_bundleContext = bundleContext;
-			_serviceRegistrations = serviceRegistrations;
 		}
 
 		@Override
-		public InfoItemCapabilitiesProvider<?> addingService(
+		public ServiceRegistration<SiteNavigationMenuItemType> addingService(
 			ServiceReference<InfoItemCapabilitiesProvider<?>>
 				serviceReference) {
 
 			InfoItemCapabilitiesProvider<?> infoItemCapabilitiesProvider =
 				_bundleContext.getService(serviceReference);
 
-			String className = GetterUtil.getString(
-				serviceReference.getProperty("item.class.name"));
-
-			if (Validator.isNull(className)) {
-				className = GenericUtil.getGenericClassName(
-					infoItemCapabilitiesProvider);
-			}
-
-			if (Validator.isNull(className) ||
-				_serviceRegistrations.containsKey(className)) {
-
-				return infoItemCapabilitiesProvider;
-			}
-
-			List<InfoItemCapability> infoItemCapabilities =
-				infoItemCapabilitiesProvider.getInfoItemCapabilities();
-
-			if (!infoItemCapabilities.contains(
-					_displayPageInfoItemCapability)) {
-
-				return infoItemCapabilitiesProvider;
-			}
-
 			try {
-				_serviceRegistrations.put(
-					className,
-					_bundleContext.registerService(
-						SiteNavigationMenuItemType.class,
-						new DisplayPageTypeSiteNavigationMenuItemType(
-							_assetDisplayPageFriendlyURLProvider,
-							new DisplayPageTypeContext(
-								className, _infoItemServiceRegistry,
-								_layoutDisplayPageInfoItemFieldValuesProviderRegistry,
-								_layoutDisplayPageMultiSelectionProviderRegistry,
-								_layoutDisplayPageProviderRegistry),
-							_groupLocalService, _infoItemServiceRegistry,
-							_itemSelector, _jspRenderer, _portal,
-							_servletContext),
-						HashMapDictionaryBuilder.<String, Object>put(
-							Constants.SERVICE_RANKING, 300
-						).put(
-							"site.navigation.menu.item.type", className
-						).build()));
+				String className = GetterUtil.getString(
+					serviceReference.getProperty("item.class.name"));
+
+				if (Validator.isNull(className)) {
+					className = GenericUtil.getGenericClassName(
+						infoItemCapabilitiesProvider);
+				}
+
+				if (Validator.isNull(className)) {
+					return null;
+				}
+
+				List<InfoItemCapability> infoItemCapabilities =
+					infoItemCapabilitiesProvider.getInfoItemCapabilities();
+
+				if (!infoItemCapabilities.contains(
+						_displayPageInfoItemCapability)) {
+
+					return null;
+				}
+
+				return _bundleContext.registerService(
+					SiteNavigationMenuItemType.class,
+					new DisplayPageTypeSiteNavigationMenuItemType(
+						_assetDisplayPageFriendlyURLProvider,
+						new DisplayPageTypeContext(
+							className, _infoItemServiceRegistry,
+							_layoutDisplayPageInfoItemFieldValuesProviderRegistry,
+							_layoutDisplayPageMultiSelectionProviderRegistry,
+							_layoutDisplayPageProviderRegistry),
+						_groupLocalService, _infoItemServiceRegistry,
+						_itemSelector, _jspRenderer, _portal, _servletContext),
+					HashMapDictionaryBuilder.<String, Object>put(
+						Constants.SERVICE_RANKING, 300
+					).put(
+						"site.navigation.menu.item.type", className
+					).build());
 			}
-			catch (Throwable throwable) {
+			finally {
 				_bundleContext.ungetService(serviceReference);
-
-				throw throwable;
 			}
-
-			return infoItemCapabilitiesProvider;
 		}
 
 		@Override
 		public void modifiedService(
 			ServiceReference<InfoItemCapabilitiesProvider<?>> serviceReference,
-			InfoItemCapabilitiesProvider<?> infoItemCapabilitiesProvider) {
-
-			removedService(serviceReference, infoItemCapabilitiesProvider);
-
-			addingService(serviceReference);
+			ServiceRegistration<SiteNavigationMenuItemType>
+				serviceRegistration) {
 		}
 
 		@Override
 		public void removedService(
 			ServiceReference<InfoItemCapabilitiesProvider<?>> serviceReference,
-			InfoItemCapabilitiesProvider<?> infoItemCapabilitiesProvider) {
-
-			String className = GetterUtil.getString(
-				serviceReference.getProperty("item.class.name"));
-
-			if (Validator.isNull(className)) {
-				className = GenericUtil.getGenericClassName(
-					infoItemCapabilitiesProvider);
-			}
-
 			ServiceRegistration<SiteNavigationMenuItemType>
-				serviceRegistration = _serviceRegistrations.remove(className);
+				serviceRegistration) {
 
-			if (serviceRegistration != null) {
-				serviceRegistration.unregister();
-			}
+			serviceRegistration.unregister();
 		}
 
 		private final BundleContext _bundleContext;
-		private final Map
-			<String, ServiceRegistration<SiteNavigationMenuItemType>>
-				_serviceRegistrations;
 
 	}
 
