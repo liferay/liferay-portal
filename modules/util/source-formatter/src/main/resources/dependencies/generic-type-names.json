@@ -306,14 +306,6 @@
 		},
 		{
 			"genericTypeCount": 1,
-			"name": "com.liferay.info.display.contributor.field.BaseInfoDisplayContributorField"
-		},
-		{
-			"genericTypeCount": 1,
-			"name": "com.liferay.info.display.contributor.field.InfoDisplayContributorField"
-		},
-		{
-			"genericTypeCount": 1,
 			"name": "com.liferay.info.display.url.provider.InfoEditURLProvider"
 		},
 		{
