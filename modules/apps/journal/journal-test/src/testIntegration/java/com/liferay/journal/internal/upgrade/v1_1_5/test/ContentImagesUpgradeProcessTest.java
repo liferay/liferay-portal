@@ -57,11 +57,10 @@ public class ContentImagesUpgradeProcessTest {
 	public void setUp() throws Exception {
 		_group = GroupTestUtil.addGroup();
 
-		_resourcePrimKey = RandomTestUtil.randomLong();
-
 		_folder = _portletFileRepository.addPortletFolder(
 			_group.getGroupId(), TestPropsValues.getUserId(),
-			JournalConstants.SERVICE_NAME, 0, String.valueOf(_resourcePrimKey),
+			JournalConstants.SERVICE_NAME, 0,
+			String.valueOf(_RESOURCE_PRIM_KEY),
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 	}
 
@@ -76,7 +75,7 @@ public class ContentImagesUpgradeProcessTest {
 	private FileEntry _addPortletFileEntry(String fileName) throws Exception {
 		return _portletFileRepository.addPortletFileEntry(
 			_group.getGroupId(), TestPropsValues.getUserId(),
-			JournalArticle.class.getName(), _resourcePrimKey,
+			JournalArticle.class.getName(), _RESOURCE_PRIM_KEY,
 			JournalConstants.SERVICE_NAME, _folder.getFolderId(),
 			RandomTestUtil.randomBytes(), fileName, ContentTypes.IMAGE_JPEG,
 			false);
@@ -96,7 +95,7 @@ public class ContentImagesUpgradeProcessTest {
 			fileEntry.getGroupId(), jsonObject.getLong("groupId"));
 		Assert.assertEquals(name, jsonObject.getString("name"));
 		Assert.assertEquals(
-			_resourcePrimKey, jsonObject.getLong("resourcePrimKey"));
+			_RESOURCE_PRIM_KEY, jsonObject.getLong("resourcePrimKey"));
 		Assert.assertEquals(title, jsonObject.getString("title"));
 		Assert.assertEquals("journal", jsonObject.getString("type"));
 		Assert.assertEquals(fileEntry.getUuid(), jsonObject.getString("uuid"));
@@ -123,7 +122,7 @@ public class ContentImagesUpgradeProcessTest {
 					"index-type=\"\" name=\"", RandomTestUtil.randomString(),
 					"\" type=\"image\">", dynamicContent,
 					"</dynamic-element></root>"),
-				_resourcePrimKey));
+				_RESOURCE_PRIM_KEY));
 
 		Element rootElement = document.getRootElement();
 
@@ -169,7 +168,7 @@ public class ContentImagesUpgradeProcessTest {
 					).put(
 						"name", fileEntry.getFileName()
 					).put(
-						"resourcePrimKey", _resourcePrimKey
+						"resourcePrimKey", _RESOURCE_PRIM_KEY
 					).put(
 						"title", fileEntry.getTitle()
 					).put(
@@ -200,6 +199,8 @@ public class ContentImagesUpgradeProcessTest {
 			fileEntry, "Document_1.jpg", "Document_1.jpg");
 	}
 
+	private static final long _RESOURCE_PRIM_KEY = RandomTestUtil.randomLong();
+
 	private Folder _folder;
 
 	@DeleteAfterTestRun
@@ -207,8 +208,6 @@ public class ContentImagesUpgradeProcessTest {
 
 	@Inject
 	private PortletFileRepository _portletFileRepository;
-
-	private long _resourcePrimKey;
 
 	@Inject(
 		filter = "(&(component.name=com.liferay.journal.internal.upgrade.registry.JournalServiceUpgradeStepRegistrator))"

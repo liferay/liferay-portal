@@ -122,8 +122,6 @@ public class ImageTypeContentUpgradeProcessTest {
 			_portletFileRepository.getPortletFileEntries(
 				_group.getGroupId(), _folder.getFolderId());
 
-		Assert.assertEquals(fileEntries.toString(), 1, fileEntries.size());
-
 		FileEntry fileEntry = fileEntries.get(0);
 
 		Assert.assertEquals(
@@ -135,6 +133,8 @@ public class ImageTypeContentUpgradeProcessTest {
 		Assert.assertEquals(
 			fileEntry.getFileEntryId(), jsonObject.getLong("fileEntryId"));
 		Assert.assertEquals(fileEntry.getUuid(), jsonObject.getString("uuid"));
+
+		Assert.assertEquals(fileEntries.toString(), 1, fileEntries.size());
 	}
 
 	private String _convertTypeImageElements(long articleImageId)

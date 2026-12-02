@@ -52,10 +52,10 @@ public class AssetDisplayPageEntryUpgradeProcessTest {
 
 	@Before
 	public void setUp() throws Exception {
-		_group = GroupTestUtil.addGroup();
-
 		_dlFileEntryClassNameId = _portal.getClassNameId(
 			DLFileEntry.class.getName());
+
+		_group = GroupTestUtil.addGroup();
 
 		DLFolder dlFolder = DLTestUtil.addDLFolder(_group.getGroupId());
 
