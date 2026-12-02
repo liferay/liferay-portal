@@ -28,7 +28,7 @@ test(
 		await clickAndExpectToBeVisible({
 			autoClick: true,
 			target: page.getByRole('menuitem', {name: 'Sign Out'}),
-			trigger: page.locator('.sticker-circle'),
+			trigger: page.getByRole('button', {name: 'Test Test'}),
 		});
 
 		// Assert that the sign in page is shown
