@@ -21,9 +21,7 @@ import java.nio.charset.StandardCharsets;
 
 import java.security.MessageDigest;
 
-import java.util.Collections;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Raymond Augé
@@ -108,41 +106,23 @@ public class AuthTokenWhitelistImpl extends BaseAuthTokenWhitelist {
 	}
 
 	private Set<String> _createOriginCSRFWhitelist() {
-		Set<String> originCSRFWhitelist = Collections.newSetFromMap(
-			new ConcurrentHashMap<>());
-
 		registerPortalProperty(PropsKeys.AUTH_TOKEN_IGNORE_ORIGINS);
 
-		trackWhitelistServices(
-			PropsKeys.AUTH_TOKEN_IGNORE_ORIGINS, originCSRFWhitelist);
-
-		return originCSRFWhitelist;
+		return openWhitelist(PropsKeys.AUTH_TOKEN_IGNORE_ORIGINS);
 	}
 
 	private Set<String> _createPortletCSRFWhitelist() {
-		Set<String> portletCSRFWhitelist = Collections.newSetFromMap(
-			new ConcurrentHashMap<>());
-
 		registerPortalProperty(PropsKeys.AUTH_TOKEN_IGNORE_PORTLETS);
 
-		trackWhitelistServices(
-			PropsKeys.AUTH_TOKEN_IGNORE_PORTLETS, portletCSRFWhitelist);
-
-		return portletCSRFWhitelist;
+		return openWhitelist(PropsKeys.AUTH_TOKEN_IGNORE_PORTLETS);
 	}
 
 	private Set<String> _createPortletInvocationWhitelist() {
-		Set<String> portletInvocationWhitelist = Collections.newSetFromMap(
-			new ConcurrentHashMap<>());
-
 		registerPortalProperty(
 			PropsKeys.PORTLET_ADD_DEFAULT_RESOURCE_CHECK_WHITELIST);
 
-		trackWhitelistServices(
-			PropsKeys.PORTLET_ADD_DEFAULT_RESOURCE_CHECK_WHITELIST,
-			portletInvocationWhitelist);
-
-		return portletInvocationWhitelist;
+		return openWhitelist(
+			PropsKeys.PORTLET_ADD_DEFAULT_RESOURCE_CHECK_WHITELIST);
 	}
 
 	private final DCLSingleton<Set<String>> _originCSRFWhitelist =

@@ -22,9 +22,7 @@ import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Collections;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Tomas Polesovsky
@@ -199,29 +197,17 @@ public class StrutsPortletAuthTokenWhitelist extends BaseAuthTokenWhitelist {
 	}
 
 	private Set<String> _createPortletCSRFWhitelist() {
-		Set<String> portletCSRFWhitelist = Collections.newSetFromMap(
-			new ConcurrentHashMap<>());
-
 		registerPortalProperty(PropsKeys.AUTH_TOKEN_IGNORE_ACTIONS);
 
-		trackWhitelistServices(
-			PropsKeys.AUTH_TOKEN_IGNORE_ACTIONS, portletCSRFWhitelist);
-
-		return portletCSRFWhitelist;
+		return openWhitelist(PropsKeys.AUTH_TOKEN_IGNORE_ACTIONS);
 	}
 
 	private Set<String> _createPortletInvocationWhitelist() {
-		Set<String> portletInvocationWhitelist = Collections.newSetFromMap(
-			new ConcurrentHashMap<>());
-
 		registerPortalProperty(
 			PropsKeys.PORTLET_ADD_DEFAULT_RESOURCE_CHECK_WHITELIST_ACTIONS);
 
-		trackWhitelistServices(
-			PropsKeys.PORTLET_ADD_DEFAULT_RESOURCE_CHECK_WHITELIST_ACTIONS,
-			portletInvocationWhitelist);
-
-		return portletInvocationWhitelist;
+		return openWhitelist(
+			PropsKeys.PORTLET_ADD_DEFAULT_RESOURCE_CHECK_WHITELIST_ACTIONS);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
