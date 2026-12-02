@@ -133,7 +133,6 @@ export {default as UnifiedSidebarItemContent} from './unified_sidebar/UnifiedSid
 export {default as UnifiedSidebarNavigation} from './unified_sidebar/UnifiedSidebarNavigation';
 export {default as UnifiedSidebarResultsSkeleton} from './unified_sidebar/UnifiedSidebarResultsSkeleton';
 export {default as UnifiedSidebarSearchInput} from './unified_sidebar/UnifiedSidebarSearchInput';
-export {default as UnifiedSidebarToggler} from './unified_sidebar/UnifiedSidebarToggler';
 export {countUnifiedSidebarItems} from './unified_sidebar/countUnifiedSidebarItems';
 export type {
 	UnifiedSidebarItem,
