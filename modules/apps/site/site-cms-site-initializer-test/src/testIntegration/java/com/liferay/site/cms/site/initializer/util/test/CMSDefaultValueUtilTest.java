@@ -447,9 +447,9 @@ public class CMSDefaultValueUtilTest {
 
 		JSONObject valueJSONObject = jsonObject.getJSONObject("value");
 
+		Assert.assertFalse(valueJSONObject.has("es_ES"));
 		Assert.assertEquals(
 			"Folder description", valueJSONObject.getString("en_US"));
-		Assert.assertFalse(valueJSONObject.has("es_ES"));
 
 		Assert.assertEquals(defaultValues.toString(), 6, defaultValues.size());
 
