@@ -10,11 +10,16 @@ import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
+
+import java.util.Collections;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -43,8 +48,20 @@ public class CDNProviderRegistryImpl implements CDNProviderRegistry {
 				return null;
 			}
 
-			return _serviceTrackerMap.getService(
+			CDNProvider cdnProvider = _serviceTrackerMap.getService(
 				cdnConfiguration.providerKey());
+
+			if ((cdnProvider == null) && _log.isWarnEnabled() &&
+				_warnedCompanyIds.add(companyId)) {
+
+				_log.warn(
+					StringBundler.concat(
+						"No CDN provider is registered with key ",
+						cdnConfiguration.providerKey(), " for company ",
+						companyId));
+			}
+
+			return cdnProvider;
 		}
 		catch (ConfigurationException configurationException) {
 			_log.error(configurationException);
@@ -71,5 +88,7 @@ public class CDNProviderRegistryImpl implements CDNProviderRegistry {
 	private ConfigurationProvider _configurationProvider;
 
 	private ServiceTrackerMap<String, CDNProvider> _serviceTrackerMap;
+	private final Set<Long> _warnedCompanyIds = Collections.newSetFromMap(
+		new ConcurrentHashMap<>());
 
 }
