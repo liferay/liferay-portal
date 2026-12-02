@@ -5,7 +5,6 @@
 
 package com.liferay.object.rest.internal.odata.filter.expression.field.predicate.provider;
 
-import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.odata.filter.expression.field.predicate.provider.FieldPredicateProvider;
@@ -29,17 +28,19 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Carolina Barbosa
  */
-@Component(
-	property = "field.predicate.provider.key=" + ObjectFieldConstants.BUSINESS_TYPE_ASSIGNEE,
-	service = FieldPredicateProvider.class
-)
 public class AssigneeFieldPredicateProvider implements FieldPredicateProvider {
+
+	public AssigneeFieldPredicateProvider(
+		ObjectFieldLocalService objectFieldLocalService, Portal portal,
+		UserLocalService userLocalService) {
+
+		_objectFieldLocalService = objectFieldLocalService;
+		_portal = portal;
+		_userLocalService = userLocalService;
+	}
 
 	@Override
 	public Predicate getBinaryExpressionPredicate(
@@ -138,13 +139,8 @@ public class AssigneeFieldPredicateProvider implements FieldPredicateProvider {
 	private static final Log _log = LogFactoryUtil.getLog(
 		AssigneeFieldPredicateProvider.class);
 
-	@Reference
-	private ObjectFieldLocalService _objectFieldLocalService;
-
-	@Reference
-	private Portal _portal;
-
-	@Reference
-	private UserLocalService _userLocalService;
+	private final ObjectFieldLocalService _objectFieldLocalService;
+	private final Portal _portal;
+	private final UserLocalService _userLocalService;
 
 }

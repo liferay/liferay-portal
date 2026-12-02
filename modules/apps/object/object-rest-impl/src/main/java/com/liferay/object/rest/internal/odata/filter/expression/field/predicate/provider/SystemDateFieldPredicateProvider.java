@@ -20,18 +20,9 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Daniel Raposo
  */
-@Component(
-	property = {
-		"field.predicate.provider.key=dateCreated",
-		"field.predicate.provider.key=dateModified"
-	},
-	service = FieldPredicateProvider.class
-)
 public class SystemDateFieldPredicateProvider
 	implements FieldPredicateProvider {
 

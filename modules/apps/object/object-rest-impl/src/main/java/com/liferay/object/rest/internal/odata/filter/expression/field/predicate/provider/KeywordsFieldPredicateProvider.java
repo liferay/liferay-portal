@@ -25,17 +25,16 @@ import com.liferay.portal.odata.filter.expression.BinaryExpression;
 import java.util.List;
 import java.util.function.Function;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Alejandro Tardín
  */
-@Component(
-	property = "field.predicate.provider.key=keywords",
-	service = FieldPredicateProvider.class
-)
 public class KeywordsFieldPredicateProvider implements FieldPredicateProvider {
+
+	public KeywordsFieldPredicateProvider(
+		ClassNameLocalService classNameLocalService) {
+
+		_classNameLocalService = classNameLocalService;
+	}
 
 	@Override
 	public Predicate getBinaryExpressionPredicate(
@@ -143,7 +142,6 @@ public class KeywordsFieldPredicateProvider implements FieldPredicateProvider {
 			));
 	}
 
-	@Reference
-	private ClassNameLocalService _classNameLocalService;
+	private final ClassNameLocalService _classNameLocalService;
 
 }

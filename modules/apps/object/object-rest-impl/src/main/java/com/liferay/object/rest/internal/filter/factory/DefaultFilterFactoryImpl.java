@@ -6,6 +6,7 @@
 package com.liferay.object.rest.internal.filter.factory;
 
 import com.liferay.object.constants.ObjectDefinitionConstants;
+import com.liferay.object.constants.ObjectFieldConstants;
 import com.liferay.object.field.business.type.ObjectFieldBusinessTypeRegistry;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.odata.filter.expression.field.predicate.provider.FieldPredicateProvider;
@@ -13,17 +14,24 @@ import com.liferay.object.related.models.ObjectRelatedModelsPredicateProviderReg
 import com.liferay.object.rest.filter.factory.BaseFilterFactory;
 import com.liferay.object.rest.filter.factory.FilterFactory;
 import com.liferay.object.rest.internal.odata.filter.expression.PredicateExpressionVisitorImpl;
+import com.liferay.object.rest.internal.odata.filter.expression.field.predicate.provider.AssigneeFieldPredicateProvider;
+import com.liferay.object.rest.internal.odata.filter.expression.field.predicate.provider.KeywordsFieldPredicateProvider;
+import com.liferay.object.rest.internal.odata.filter.expression.field.predicate.provider.MultiselectPicklistFieldPredicateProvider;
+import com.liferay.object.rest.internal.odata.filter.expression.field.predicate.provider.SystemDateFieldPredicateProvider;
+import com.liferay.object.rest.internal.odata.filter.expression.field.predicate.provider.TaxonomyCategoryIdsFieldPredicateProvider;
 import com.liferay.object.service.ObjectFieldLocalService;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.sql.dsl.expression.Predicate;
+import com.liferay.portal.kernel.service.ClassNameLocalService;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.odata.filter.expression.ExpressionVisitor;
 
-import org.osgi.framework.BundleContext;
+import java.util.Map;
+
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -43,9 +51,10 @@ public class DefaultFilterFactoryImpl
 		ObjectDefinition objectDefinition) {
 
 		return new PredicateExpressionVisitorImpl(
-			entityModel, entityModelProvider, groupIds, objectDefinition,
-			_objectFieldBusinessTypeRegistry, _objectFieldLocalService,
-			_objectRelatedModelsPredicateProviderRegistry, _serviceTrackerMap);
+			entityModel, entityModelProvider, _fieldPredicateProviders,
+			groupIds, objectDefinition, _objectFieldBusinessTypeRegistry,
+			_objectFieldLocalService,
+			_objectRelatedModelsPredicateProviderRegistry);
 	}
 
 	@Override
@@ -53,22 +62,43 @@ public class DefaultFilterFactoryImpl
 		EntityModel entityModel, ObjectDefinition objectDefinition) {
 
 		return new PredicateExpressionVisitorImpl(
-			entityModel, entityModelProvider, objectDefinition,
-			_objectFieldBusinessTypeRegistry, _objectFieldLocalService,
-			_objectRelatedModelsPredicateProviderRegistry, _serviceTrackerMap);
+			entityModel, entityModelProvider, _fieldPredicateProviders,
+			objectDefinition, _objectFieldBusinessTypeRegistry,
+			_objectFieldLocalService,
+			_objectRelatedModelsPredicateProviderRegistry);
 	}
 
 	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, FieldPredicateProvider.class,
-			"field.predicate.provider.key");
+	protected void activate() {
+		SystemDateFieldPredicateProvider systemDateFieldPredicateProvider =
+			new SystemDateFieldPredicateProvider();
+
+		_fieldPredicateProviders =
+			HashMapBuilder.<String, FieldPredicateProvider>put(
+				ObjectFieldConstants.BUSINESS_TYPE_ASSIGNEE,
+				new AssigneeFieldPredicateProvider(
+					_objectFieldLocalService, _portal, _userLocalService)
+			).put(
+				ObjectFieldConstants.BUSINESS_TYPE_MULTISELECT_PICKLIST,
+				new MultiselectPicklistFieldPredicateProvider()
+			).put(
+				"dateCreated", systemDateFieldPredicateProvider
+			).put(
+				"dateModified", systemDateFieldPredicateProvider
+			).put(
+				"keywords",
+				new KeywordsFieldPredicateProvider(_classNameLocalService)
+			).put(
+				"taxonomyCategoryIds",
+				new TaxonomyCategoryIdsFieldPredicateProvider(
+					_classNameLocalService)
+			).build();
 	}
 
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerMap.close();
-	}
+	@Reference
+	private ClassNameLocalService _classNameLocalService;
+
+	private Map<String, FieldPredicateProvider> _fieldPredicateProviders;
 
 	@Reference
 	private ObjectFieldBusinessTypeRegistry _objectFieldBusinessTypeRegistry;
@@ -80,7 +110,10 @@ public class DefaultFilterFactoryImpl
 	private ObjectRelatedModelsPredicateProviderRegistry
 		_objectRelatedModelsPredicateProviderRegistry;
 
-	private ServiceTrackerMap<String, FieldPredicateProvider>
-		_serviceTrackerMap;
+	@Reference
+	private Portal _portal;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }
