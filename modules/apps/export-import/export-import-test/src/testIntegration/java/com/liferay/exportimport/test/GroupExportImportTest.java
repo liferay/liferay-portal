@@ -512,7 +512,6 @@ public class GroupExportImportTest {
 				ResourceConstants.SCOPE_INDIVIDUAL,
 				String.valueOf(fileEntry.getFileEntryId()), role.getRoleId(),
 				ActionKeys.VIEW));
-
 		Assert.assertFalse(
 			_resourcePermissionLocalService.hasResourcePermission(
 				TestPropsValues.getCompanyId(), Group.class.getName(),
@@ -529,7 +528,6 @@ public class GroupExportImportTest {
 				ResourceConstants.SCOPE_INDIVIDUAL,
 				String.valueOf(fileEntry.getFileEntryId()), role.getRoleId(),
 				ActionKeys.VIEW));
-
 		Assert.assertTrue(
 			_resourcePermissionLocalService.hasResourcePermission(
 				TestPropsValues.getCompanyId(), Group.class.getName(),
