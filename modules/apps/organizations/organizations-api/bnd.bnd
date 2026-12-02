@@ -1,6 +1,4 @@
 Bundle-Name: Liferay Organizations API
 Bundle-SymbolicName: com.liferay.organizations.api
-Bundle-Version: 7.0.3
-Export-Package:\
-	com.liferay.organizations.configuration,\
-	com.liferay.organizations.search
+Bundle-Version: 8.0.0
+Export-Package: com.liferay.organizations.search
