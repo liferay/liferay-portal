@@ -171,7 +171,7 @@
 </tr>
 <tr>
 	<td>REPEAT_WEEKLY_CURRENT_DAY</td>
-	<td>//td[contains(@class,'calendar-recurrence-weekday-checkbox')]//input[@disabled='']</td>
+	<td>//td[contains(@class,'calendar-recurrence-weekday-checkbox')]//input[contains(@name,'startTimeWeekday')]</td>
 	<td></td>
 </tr>
 <tr>
