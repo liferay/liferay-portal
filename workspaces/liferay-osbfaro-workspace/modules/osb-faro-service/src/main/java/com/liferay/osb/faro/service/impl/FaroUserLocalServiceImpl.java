@@ -41,6 +41,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.ResourceBundle;
 
 import org.osgi.service.component.annotations.Component;
@@ -82,9 +83,9 @@ public class FaroUserLocalServiceImpl extends FaroUserLocalServiceBaseImpl {
 			curFaroUser.setLiveUserId(userId);
 			curFaroUser.setStatus(FaroUserConstants.STATUS_APPROVED);
 
-			updateFaroUser(curFaroUser);
-
 			_groupLocalService.addUserGroup(userId, curFaroUser.getGroupId());
+
+			updateFaroUser(curFaroUser);
 		}
 
 		return faroUsers;
@@ -137,6 +138,8 @@ public class FaroUserLocalServiceImpl extends FaroUserLocalServiceBaseImpl {
 
 				_groupLocalService.addUserGroup(liveUserId, groupId);
 			}
+
+			updateUserGroupRoles(faroUser);
 		}
 
 		if (sendEmail) {
@@ -281,6 +284,45 @@ public class FaroUserLocalServiceImpl extends FaroUserLocalServiceBaseImpl {
 	@Override
 	public int searchCount(long groupId, String query, List<Integer> statuses) {
 		return faroUserFinder.countByKeywords(groupId, query, statuses);
+	}
+
+	@Override
+	public FaroUser updateFaroUser(FaroUser faroUser) {
+		faroUser = super.updateFaroUser(faroUser);
+
+		try {
+			updateUserGroupRoles(faroUser);
+		}
+		catch (PortalException portalException) {
+			throw new SystemException(portalException);
+		}
+
+		return faroUser;
+	}
+
+	@Override
+	public void updateUserGroupRoles(FaroUser faroUser) throws PortalException {
+		if (faroUser.getLiveUserId() <= 0) {
+			return;
+		}
+
+		Role role = _roleLocalService.fetchRole(
+			faroUser.getCompanyId(), "Workspace Administrator");
+
+		if (role == null) {
+			return;
+		}
+
+		if (_isWorkspaceAdministrator(faroUser)) {
+			_userGroupRoleLocalService.addUserGroupRoles(
+				faroUser.getLiveUserId(), faroUser.getGroupId(),
+				new long[] {role.getRoleId()});
+		}
+		else {
+			_userGroupRoleLocalService.deleteUserGroupRoles(
+				faroUser.getLiveUserId(), faroUser.getGroupId(),
+				new long[] {role.getRoleId()});
+		}
 	}
 
 	private String _getBodyNewUser(
@@ -459,6 +501,26 @@ public class FaroUserLocalServiceImpl extends FaroUserLocalServiceBaseImpl {
 			EmailUtil.getLanguageKey(
 				faroProject, "welcome-to-analytics-cloud",
 				"welcome-to-liferay-data-platform"));
+	}
+
+	private boolean _isWorkspaceAdministrator(FaroUser faroUser) {
+		if (faroUser.getStatus() != FaroUserConstants.STATUS_APPROVED) {
+			return false;
+		}
+
+		Role role = _roleLocalService.fetchRole(faroUser.getRoleId());
+
+		if (role == null) {
+			return false;
+		}
+
+		if (Objects.equals(role.getName(), RoleConstants.SITE_ADMINISTRATOR) ||
+			Objects.equals(role.getName(), RoleConstants.SITE_OWNER)) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private void _sendEmail(

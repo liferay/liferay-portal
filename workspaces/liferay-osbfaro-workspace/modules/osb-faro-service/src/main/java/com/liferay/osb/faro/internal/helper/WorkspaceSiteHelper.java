@@ -23,12 +23,10 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
-import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.site.initializer.SiteInitializer;
 
 import java.util.List;
-import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -63,7 +61,12 @@ public class WorkspaceSiteHelper {
 					faroProject.getGroupId(),
 					FaroUserConstants.STATUS_APPROVED)) {
 
-			updateUserGroupRoles(faroUser);
+			if (faroUser.getLiveUserId() > 0) {
+				_groupLocalService.addUserGroup(
+					faroUser.getLiveUserId(), faroUser.getGroupId());
+			}
+
+			_faroUserLocalService.updateUserGroupRoles(faroUser);
 		}
 	}
 
@@ -111,50 +114,6 @@ public class WorkspaceSiteHelper {
 		_updateMasterLayout(
 			faviconFileEntryERC, faroProject.getGroupId(),
 			"liferay-data-platform-settings-master");
-	}
-
-	public void updateUserGroupRoles(FaroUser faroUser) throws PortalException {
-		if (faroUser.getLiveUserId() <= 0) {
-			return;
-		}
-
-		Role role = _roleLocalService.fetchRole(
-			faroUser.getCompanyId(), "Workspace Administrator");
-
-		if (role == null) {
-			return;
-		}
-
-		if (_isWorkspaceAdministrator(faroUser)) {
-			_userGroupRoleLocalService.addUserGroupRoles(
-				faroUser.getLiveUserId(), faroUser.getGroupId(),
-				new long[] {role.getRoleId()});
-		}
-		else {
-			_userGroupRoleLocalService.deleteUserGroupRoles(
-				faroUser.getLiveUserId(), faroUser.getGroupId(),
-				new long[] {role.getRoleId()});
-		}
-	}
-
-	private boolean _isWorkspaceAdministrator(FaroUser faroUser) {
-		if (faroUser.getStatus() != FaroUserConstants.STATUS_APPROVED) {
-			return false;
-		}
-
-		Role role = _roleLocalService.fetchRole(faroUser.getRoleId());
-
-		if (role == null) {
-			return false;
-		}
-
-		if (Objects.equals(role.getName(), RoleConstants.SITE_ADMINISTRATOR) ||
-			Objects.equals(role.getName(), RoleConstants.SITE_OWNER)) {
-
-			return true;
-		}
-
-		return false;
 	}
 
 	private void _updateLayoutPermission(
@@ -221,8 +180,5 @@ public class WorkspaceSiteHelper {
 		target = "(site.initializer.key=com.liferay.osb.faro.workspace.site.initializer)"
 	)
 	private SiteInitializer _siteInitializer;
-
-	@Reference
-	private UserGroupRoleLocalService _userGroupRoleLocalService;
 
 }
