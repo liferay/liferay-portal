@@ -66,6 +66,9 @@ public abstract class BaseDestination implements Destination {
 		this.name = name;
 	}
 
+	public void setWorkersSize(int workersCoreSize, int workersMaxSize) {
+	}
+
 	protected MessageListenerRegistry messageListenerRegistry;
 	protected String name = StringPool.BLANK;
 

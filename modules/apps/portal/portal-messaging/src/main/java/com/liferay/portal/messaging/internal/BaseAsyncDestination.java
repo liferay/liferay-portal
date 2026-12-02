@@ -222,6 +222,7 @@ public abstract class BaseAsyncDestination extends BaseDestination {
 		}
 	}
 
+	@Override
 	public void setWorkersSize(int workersCoreSize, int workersMaxSize) {
 		if (workersCoreSize < 1) {
 			throw new IllegalArgumentException(
