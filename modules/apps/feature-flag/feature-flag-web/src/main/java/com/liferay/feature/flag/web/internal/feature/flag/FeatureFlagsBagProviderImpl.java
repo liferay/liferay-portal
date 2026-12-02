@@ -130,6 +130,7 @@ public class FeatureFlagsBagProviderImpl
 	protected void activate(BundleContext bundleContext) {
 		_featureFlagPreferencesManager = new FeatureFlagPreferencesManager(
 			_portalPreferencesLocalService);
+
 		_activationScope.add(
 			bundleContext.registerService(
 				IdentifiableOSGiService.class, this, null));
