@@ -498,11 +498,15 @@ test(
 
 			const tableItem = fdsSamplePage.table.bodyRows.nth(0);
 
-			await tableItem.click();
+			const descriptionCell = tableItem
+				.locator('td')
+				.filter({hasText: 'This is a description'});
+
+			await descriptionCell.click();
 
 			await expect(tableItem).toHaveClass(/active/);
 
-			await tableItem.click();
+			await descriptionCell.click();
 
 			await expect(tableItem).not.toHaveClass(/active/);
 
