@@ -34,6 +34,7 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -366,8 +367,9 @@ public class SegmentsDisplayContext {
 				return StringPool.BLANK;
 			}
 
-			return liferayAnalyticsURL + "/contacts/segments/" +
-				segmentsEntry.getSegmentsEntryKey();
+			return HttpComponentsUtil.addParameter(
+				liferayAnalyticsURL + "/segment", "id",
+				segmentsEntry.getSegmentsEntryKey());
 		}
 
 		if (!FeatureFlagManagerUtil.isEnabled(
