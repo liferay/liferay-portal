@@ -955,15 +955,15 @@ public class SecretResolverImplTest {
 		_assertResolve(
 			companyId,
 			StringBundler.concat(
-				"config/", settingsId, "/group/", liveGroupId, StringPool.SLASH,
-				key),
-			companyId, secretContext);
-		_assertResolve(
-			companyId,
-			StringBundler.concat(
 				"preference/", settingsId, "/group/", liveGroupId,
 				StringPool.SLASH, key),
 			companyId, secretContext);
+		_assertResolveFails(
+			companyId,
+			StringBundler.concat(
+				"config/", settingsId, "/group/", liveGroupId, StringPool.SLASH,
+				key),
+			secretContext);
 	}
 
 	private void _testResolveWithSecretContextWhenPortletIsEmbedded()

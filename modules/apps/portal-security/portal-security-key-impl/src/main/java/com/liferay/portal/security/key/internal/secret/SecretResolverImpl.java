@@ -498,10 +498,11 @@ public class SecretResolverImpl implements SecretResolver {
 		}
 
 		if (counterpartGroupId > 0) {
-			_putScope(
-				group.getCompanyId(), configurationPid, key,
-				ExtendedObjectClassDefinition.Scope.GROUP, counterpartGroupId,
-				secretIdentifiers, settingsId);
+			secretIdentifiers.put(
+				_getPreferenceIdentifier(
+					key, ExtendedObjectClassDefinition.Scope.GROUP,
+					counterpartGroupId, settingsId),
+				group.getCompanyId());
 		}
 	}
 
