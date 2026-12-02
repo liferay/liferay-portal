@@ -60,7 +60,8 @@ public class UpgradeOSGiCommands implements OSGiCommands {
 			_upgradeExecutor.getBundleSymbolicNames();
 
 		if (!bundleSymbolicNames.contains(bundleSymbolicName)) {
-			return "No upgrade processes registered for " + bundleSymbolicName;
+			return "No upgrade processes were registered for " +
+				bundleSymbolicName;
 		}
 
 		List<UpgradeInfo> upgradeInfos;
@@ -113,7 +114,8 @@ public class UpgradeOSGiCommands implements OSGiCommands {
 		}
 
 		if (upgradeInfos == null) {
-			return "No upgrade processes registered for " + bundleSymbolicName;
+			return "No upgrade processes were registered for " +
+				bundleSymbolicName;
 		}
 
 		ReleaseGraphManager releaseGraphManager = new ReleaseGraphManager(
@@ -154,8 +156,8 @@ public class UpgradeOSGiCommands implements OSGiCommands {
 			sb.append(StringPool.NEW_LINE);
 		}
 
-		sb.append("Use the command upgrade:list <module name> to get more ");
-		sb.append("details about the status of a specific upgrade.");
+		sb.append("Use the command \"upgrade:list <module name>\" to get ");
+		sb.append("more details about the status of a specific upgrade");
 
 		return sb.toString();
 	}
@@ -205,7 +207,8 @@ public class UpgradeOSGiCommands implements OSGiCommands {
 		}
 
 		if (upgradeInfos == null) {
-			return "No upgrade processes registered for " + bundleSymbolicName;
+			return "No upgrade processes were registered for " +
+				bundleSymbolicName;
 		}
 
 		StringBundler sb = new StringBundler(5 + (3 * upgradeInfos.size()));

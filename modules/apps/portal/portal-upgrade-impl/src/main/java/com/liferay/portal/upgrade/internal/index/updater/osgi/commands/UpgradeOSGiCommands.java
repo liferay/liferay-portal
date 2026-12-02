@@ -43,14 +43,14 @@ public class UpgradeOSGiCommands implements OSGiCommands {
 
 			IndexUpdaterUtil.updateIndexes(bundle);
 
-			return "Completed update of indexes for module " + bundleId;
+			return "Updated the indexes for module " + bundleId;
 		}
 
 		return "Module " + bundleId + " has no indexes associated with it";
 	}
 
 	@Descriptor(
-		"Update database indexes for specific a module via symbolic name"
+		"Update database indexes for a specific module via symbolic name"
 	)
 	public String updateIndexes(String bundleSymbolicName) throws Exception {
 		Bundle bundle = BundleUtil.getBundle(
@@ -67,8 +67,7 @@ public class UpgradeOSGiCommands implements OSGiCommands {
 
 			IndexUpdaterUtil.updateIndexes(bundle);
 
-			return "Completed update of indexes for module " +
-				bundleSymbolicName;
+			return "Updated the indexes for module " + bundleSymbolicName;
 		}
 
 		return "Module " + bundleSymbolicName +
@@ -89,7 +88,7 @@ public class UpgradeOSGiCommands implements OSGiCommands {
 			}
 		}
 
-		return "Completed updating module database indexes";
+		return "Updated the database indexes for all modules";
 	}
 
 	@Activate
