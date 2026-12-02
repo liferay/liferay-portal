@@ -54,6 +54,7 @@ public class OpenIdConnectAuthenticationHandlerTest {
 
 	@Before
 	public void setUp() throws Exception {
+		_company = CompanyTestUtil.addCompany();
 		_companyConfigurationTemporarySwapper =
 			new CompanyConfigurationTemporarySwapper(
 				TestPropsValues.getCompanyId(),
@@ -96,9 +97,7 @@ public class OpenIdConnectAuthenticationHandlerTest {
 
 	@Test
 	@TestInfo("LPD-117364")
-	public void testProcessAuthenticationResponseWithOtherCompanyOAuthClientEntry()
-		throws Exception {
-
+	public void testProcessAuthenticationResponse() throws Exception {
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
 
@@ -114,8 +113,6 @@ public class OpenIdConnectAuthenticationHandlerTest {
 		_openIdConnectAuthenticationHandler.requestAuthentication(
 			oAuthClientEntry.getOAuthClientEntryId(), mockHttpServletRequest,
 			mockHttpServletResponse);
-
-		_company = CompanyTestUtil.addCompany();
 
 		try (SafeCloseable safeCloseable =
 				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
@@ -150,11 +147,7 @@ public class OpenIdConnectAuthenticationHandlerTest {
 
 	@Test
 	@TestInfo("LPD-117364")
-	public void testRequestAuthenticationWithOtherCompanyOAuthClientEntry()
-		throws Exception {
-
-		_company = CompanyTestUtil.addCompany();
-
+	public void testRequestAuthentication() throws Exception {
 		try (SafeCloseable safeCloseable =
 				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
 					_company.getCompanyId())) {
