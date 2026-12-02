@@ -15,6 +15,11 @@
 	<td>//tr[${resultOrder}]//td[1]//span[contains(text(),'${searchAssetTitle}')]</td>
 	<td></td>
 </tr>
+<tr>
+	<td>ASSET_TYPE_AFTER</td>
+	<td>//tr[td[1][normalize-space()='${key_previousAssetType}']]/following-sibling::tr[td[1][normalize-space()='${key_assetType}']]</td>
+	<td></td>
+</tr>
 </tbody>
 </table>
 </body>

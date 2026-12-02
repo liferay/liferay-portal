@@ -10,6 +10,20 @@ definition {
 	}
 
 	@summary = "Default summary"
+	macro viewRelativeOrder(resultsList = null) {
+		for (var assetType : list ${resultsList}) {
+			if (isSet(previousAssetType)) {
+				AssertElementPresent(
+					key_assetType = ${assetType},
+					key_previousAssetType = ${previousAssetType},
+					locator1 = "ProcessBuilderConfiguration#ASSET_TYPE_AFTER");
+			}
+
+			var previousAssetType = ${assetType};
+		}
+	}
+
+	@summary = "Default summary"
 	macro viewSpecificOrder(resultsList = null) {
 		var resultOrder = 0;
 

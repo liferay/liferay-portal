@@ -161,7 +161,7 @@ definition {
 
 		ProcessBuilderConfiguration.chooseSortOption(key_menuItem = "Resource");
 
-		ProcessBuilderConfiguration.viewSpecificOrder(resultsList = "Account,Blogs Entry,Calendar Event,Client Extension Entry");
+		ProcessBuilderConfiguration.viewRelativeOrder(resultsList = "Account,Blogs Entry,Calendar Event,Client Extension Entry");
 	}
 
 	@description = "Verify that the user is able to order by Workflow"
@@ -206,7 +206,7 @@ definition {
 
 		ProcessBuilderConfiguration.chooseSortOption(key_menuItem = "Descending");
 
-		ProcessBuilderConfiguration.viewSpecificOrder(resultsList = "Wiki Page,Web Content Article,User");
+		ProcessBuilderConfiguration.viewRelativeOrder(resultsList = "Web Content Article,User,Translation");
 	}
 
 	@description = "Verify that the user is able to search by Asset Type"
