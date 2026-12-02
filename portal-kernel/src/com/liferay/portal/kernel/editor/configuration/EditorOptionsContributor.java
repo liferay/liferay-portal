@@ -23,8 +23,7 @@ import java.util.Map;
  *
  * <p>
  * The options specified through this interface are not tied to any particular
- * editor implementation. A {@link EditorConfigTransformer} transforms these
- * high level options to a low level configuration object.
+ * editor implementation.
  * </p>
  *
  * <p>
