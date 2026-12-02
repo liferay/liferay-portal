@@ -174,7 +174,7 @@ public class ThumbnailsOSGiCommandsTest {
 		List<String> lines = _getCheckOutputLines();
 
 		int count = GetterUtil.getInteger(
-			StringUtil.removeSubstring(lines.get(lines.size() - 1), "TOTAL: "));
+			StringUtil.removeSubstring(lines.get(lines.size() - 1), "Total: "));
 
 		_addPNGFileEntry();
 		_addPNGFileEntry();
@@ -184,7 +184,7 @@ public class ThumbnailsOSGiCommandsTest {
 				"Company ID\t# of thumbnails pending migration",
 				"-------------------------------------------------",
 				_company.getCompanyId() + "\t\t" + (count + 2), "",
-				"TOTAL: " + (count + 2)),
+				"Total: " + (count + 2)),
 			_getCheckOutputLines());
 	}
 
