@@ -34,7 +34,7 @@ public interface CDNProvider {
 
 	public int purgeByCacheTags(
 			Collection<String> cacheTags, CDNConfiguration cdnConfiguration,
-			String credential, boolean soft)
+			String credential, boolean softPurge)
 		throws Exception;
 
 }

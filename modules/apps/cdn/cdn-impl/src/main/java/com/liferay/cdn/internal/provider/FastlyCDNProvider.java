@@ -70,7 +70,7 @@ public class FastlyCDNProvider implements CDNProvider {
 	@Override
 	public int purgeByCacheTags(
 			Collection<String> cacheTags, CDNConfiguration cdnConfiguration,
-			String credential, boolean soft)
+			String credential, boolean softPurge)
 		throws Exception {
 
 		Http.Options options = _getOptions(
@@ -80,7 +80,7 @@ public class FastlyCDNProvider implements CDNProvider {
 			getCacheTagHeaderName(),
 			StringUtil.merge(cacheTags, getCacheTagHeaderSeparator()));
 
-		if (soft) {
+		if (softPurge) {
 			options.addHeader("Fastly-Soft-Purge", "1");
 		}
 
