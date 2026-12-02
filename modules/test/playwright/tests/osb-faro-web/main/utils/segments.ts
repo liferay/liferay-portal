@@ -197,9 +197,9 @@ export async function selectAsset({
 }) {
 	await page.getByRole('button', {name: 'Select'}).nth(index).click();
 
-	await page.getByPlaceholder('Search').first().click();
-	await page.getByPlaceholder('Search').first().fill(assetName);
-	await page.getByPlaceholder('Search').first().press('Enter');
+	await page.getByRole('dialog').getByPlaceholder('Search').click();
+	await page.getByRole('dialog').getByPlaceholder('Search').fill(assetName);
+	await page.getByRole('dialog').getByPlaceholder('Search').press('Enter');
 
 	await page.locator('.table-title').getByText(assetName).click();
 
