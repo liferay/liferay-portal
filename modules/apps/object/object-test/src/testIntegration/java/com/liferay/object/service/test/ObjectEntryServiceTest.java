@@ -1523,6 +1523,105 @@ public class ObjectEntryServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPD-118757")
+	public void testGetRelatedObjectEntriesWithAccountEntryRestricted()
+		throws Exception {
+
+		ObjectDefinition accountEntryObjectDefinition =
+			_objectDefinitionLocalService.fetchObjectDefinition(
+				TestPropsValues.getCompanyId(),
+				AccountEntry.class.getSimpleName());
+
+		_accountEntryRestrictedObjectDefinition =
+			ObjectDefinitionTestUtil.publishObjectDefinition();
+
+		ObjectRelationship accountEntryObjectRelationship =
+			_objectRelationshipLocalService.addObjectRelationship(
+				null, TestPropsValues.getUserId(),
+				accountEntryObjectDefinition.getObjectDefinitionId(),
+				_accountEntryRestrictedObjectDefinition.getObjectDefinitionId(),
+				0, ObjectRelationshipConstants.DELETION_TYPE_PREVENT, null,
+				false,
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+				"accountEntryToObjectEntries", false,
+				ObjectRelationshipConstants.TYPE_ONE_TO_MANY, null);
+
+		_accountEntryRestrictedObjectDefinition.
+			setAccountEntryRestrictedObjectFieldId(
+				accountEntryObjectRelationship.getObjectFieldId2());
+
+		_accountEntryRestrictedObjectDefinition.setAccountEntryRestricted(true);
+
+		_accountEntryRestrictedObjectDefinition =
+			_objectDefinitionLocalService.updateObjectDefinition(
+				_accountEntryRestrictedObjectDefinition);
+
+		ObjectRelationship objectRelationship =
+			_objectRelationshipLocalService.addObjectRelationship(
+				null, TestPropsValues.getUserId(),
+				_rootObjectDefinition.getObjectDefinitionId(),
+				_accountEntryRestrictedObjectDefinition.getObjectDefinitionId(),
+				0, ObjectRelationshipConstants.DELETION_TYPE_CASCADE, null,
+				false,
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+				"rootToObjectEntries", false,
+				ObjectRelationshipConstants.TYPE_ONE_TO_MANY, null);
+
+		_accountEntry = _accountEntryLocalService.addAccountEntry(
+			StringPool.BLANK, TestPropsValues.getUserId(),
+			AccountConstants.PARENT_ACCOUNT_ENTRY_ID_DEFAULT, "account", null,
+			null, null, null, null,
+			AccountConstants.ACCOUNT_ENTRY_TYPE_BUSINESS,
+			WorkflowConstants.STATUS_APPROVED,
+			ServiceContextTestUtil.getServiceContext());
+
+		Tree tree = TreeTestUtil.createObjectEntryTree(
+			"1", _objectDefinitionLocalService, _objectEntryLocalService,
+			_objectFieldLocalService, _objectRelationshipLocalService,
+			_rootObjectDefinition.getObjectDefinitionId());
+
+		Node rootNode = tree.getRootNode();
+
+		ObjectEntry rootObjectEntry = _objectEntryLocalService.getObjectEntry(
+			rootNode.getPrimaryKey());
+
+		Assert.assertEquals(
+			rootObjectEntry.getObjectEntryId(),
+			rootObjectEntry.getRootObjectEntryId());
+
+		ObjectField objectField = _objectFieldLocalService.getObjectField(
+			objectRelationship.getObjectFieldId2());
+
+		ObjectEntry objectEntry = _objectEntryLocalService.addObjectEntry(
+			0, TestPropsValues.getUserId(),
+			_accountEntryRestrictedObjectDefinition.getObjectDefinitionId(),
+			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
+			null,
+			HashMapBuilder.<String, Serializable>put(
+				"r_accountEntryToObjectEntries_accountEntryId",
+				_accountEntry.getAccountEntryId()
+			).put(
+				objectField.getName(), rootObjectEntry.getObjectEntryId()
+			).build(),
+			ServiceContextTestUtil.getServiceContext());
+
+		_accountEntryUserRelLocalService.addAccountEntryUserRel(
+			_accountEntry.getAccountEntryId(), _user.getUserId());
+
+		_setUser(_user);
+
+		Assert.assertNotNull(
+			_objectEntryService.getObjectEntry(objectEntry.getObjectEntryId()));
+		Assert.assertEquals(
+			Collections.singletonList(objectEntry),
+			_objectEntryService.getRelatedObjectEntries(
+				ObjectDefinitionConstants.GROUP_ID_DEFAULT,
+				objectRelationship.getObjectRelationshipId(), null, false,
+				rootObjectEntry.getObjectEntryId(), true, null,
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
+	}
+
+	@Test
 	@TestInfo("LPD-83632")
 	public void testHasModelResourcePermission() throws Exception {
 		ObjectEntry objectEntry = null;
@@ -2311,8 +2410,14 @@ public class ObjectEntryServiceTest {
 		}
 	}
 
+	@DeleteAfterTestRun
+	private AccountEntry _accountEntry;
+
 	@Inject
 	private AccountEntryLocalService _accountEntryLocalService;
+
+	@DeleteAfterTestRun
+	private ObjectDefinition _accountEntryRestrictedObjectDefinition;
 
 	@Inject
 	private AccountEntryUserRelLocalService _accountEntryUserRelLocalService;
