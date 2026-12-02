@@ -68,6 +68,8 @@ public class MCPServerProfilePathUpgradeProcessTest {
 
 	@Before
 	public void setUp() throws Exception {
+		MCPServerTestUtil.processBatchEngineUnits();
+
 		MCPServerTestUtil.deleteObjectDefinition("L_MCP_SERVER_PROFILE");
 		MCPServerTestUtil.deleteObjectDefinition("L_MCP_SERVER_PROFILE_TOOL");
 
