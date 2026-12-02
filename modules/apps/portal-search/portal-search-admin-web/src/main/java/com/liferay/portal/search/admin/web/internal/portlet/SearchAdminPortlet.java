@@ -134,7 +134,6 @@ public class SearchAdminPortlet extends MVCPortlet {
 					new IndexActionsDisplayContextBuilder(
 						_language, _portal, _reindexConfiguration,
 						renderRequest, _searchCapabilities);
-
 			Map<String, List<String>> indexReindexerClassNamesMap =
 				new TreeMap<>();
 
