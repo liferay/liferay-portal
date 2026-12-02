@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {useIsMobileDevice} from '@clayui/shared';
+import {useBreakpoint} from '@clayui/shared';
 import {useCallback, useEffect, useState} from 'react';
 
 enum PeekEvent {
@@ -49,9 +49,7 @@ const NEXT_STAGE: Record<PeekStage, Partial<Record<PeekEvent, PeekStage>>> = {
 
 /**
  * Tells whether a closed sidebar should peek over the page while the mouse is
- * on the toggle, the panel, or a popup opened from it. After Escape, only a
- * real mouse move outside brings the peek back, because elements that slide
- * under a still mouse also fire pointer events.
+ * on the toggle, the panel, or a popup opened from it.
  */
 export function useUnifiedSidebarPeek({
 	navigationId,
@@ -62,8 +60,7 @@ export function useUnifiedSidebarPeek({
 }) {
 	const [stage, setStage] = useState(DEFAULT_STAGE);
 
-	const isMobile = useIsMobileDevice();
-	const enabled = !!navigationId && !isMobile;
+	const enabled = useBreakpoint('lg') && !!navigationId;
 
 	const dispatch = useCallback((event: PeekEvent) => {
 		setStage((stage) => NEXT_STAGE[stage][event] ?? stage);
