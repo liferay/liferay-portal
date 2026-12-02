@@ -8,7 +8,6 @@ package com.liferay.source.formatter.checkstyle.check;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -200,8 +199,8 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 	}
 
 	private List<DetailAST> _getTokens(DetailAST detailAST, int tokenType) {
-		List<DetailAST> detailASTs = new ArrayList<>(
-			getAllChildTokens(detailAST, true, tokenType));
+		List<DetailAST> detailASTs = getAllChildTokens(
+			detailAST, true, tokenType);
 
 		if (detailAST.getType() == tokenType) {
 			detailASTs.add(detailAST);
