@@ -378,80 +378,6 @@ public class GroupExportImportTest {
 	}
 
 	@Test
-	public void testImportGroupsWithAssetPermissions() throws Exception {
-		FileEntry fileEntry = _addFileEntry(_group);
-
-		_addItemToLayout(
-			LayoutTestUtil.addTypeContentLayout(_group), fileEntry,
-			LayoutTestUtil.addTypeContentLayout(_group));
-
-		Role role = RoleTestUtil.addRole(
-			RandomTestUtil.randomString(), RoleConstants.TYPE_SITE);
-
-		_resourcePermissionLocalService.setResourcePermissions(
-			TestPropsValues.getCompanyId(), DLFileEntryConstants.getClassName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(fileEntry.getFileEntryId()), role.getRoleId(),
-			new String[] {ActionKeys.VIEW});
-
-		File file = _exportLayouts(_group);
-
-		_resourcePermissionLocalService.setResourcePermissions(
-			TestPropsValues.getCompanyId(), DLFileEntryConstants.getClassName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(fileEntry.getFileEntryId()), role.getRoleId(),
-			new String[0]);
-
-		Assert.assertFalse(
-			_resourcePermissionLocalService.hasResourcePermission(
-				TestPropsValues.getCompanyId(),
-				DLFileEntryConstants.getClassName(),
-				ResourceConstants.SCOPE_INDIVIDUAL,
-				String.valueOf(fileEntry.getFileEntryId()), role.getRoleId(),
-				ActionKeys.VIEW));
-
-		_importLayouts(file, _group.getExternalReferenceCode());
-
-		Assert.assertTrue(
-			_resourcePermissionLocalService.hasResourcePermission(
-				TestPropsValues.getCompanyId(),
-				DLFileEntryConstants.getClassName(),
-				ResourceConstants.SCOPE_INDIVIDUAL,
-				String.valueOf(fileEntry.getFileEntryId()), role.getRoleId(),
-				ActionKeys.VIEW));
-	}
-
-	@Test
-	public void testImportGroupsWithAssetPermissionsWhenRoleIsMissing()
-		throws Exception {
-
-		FileEntry fileEntry = _addFileEntry(_group);
-
-		_addItemToLayout(
-			LayoutTestUtil.addTypeContentLayout(_group), fileEntry,
-			LayoutTestUtil.addTypeContentLayout(_group));
-
-		Role role = RoleTestUtil.addRole(
-			RandomTestUtil.randomString(), RoleConstants.TYPE_SITE);
-
-		_resourcePermissionLocalService.setResourcePermissions(
-			TestPropsValues.getCompanyId(), DLFileEntryConstants.getClassName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(fileEntry.getFileEntryId()), role.getRoleId(),
-			new String[] {ActionKeys.VIEW});
-
-		File file = _exportLayouts(_group);
-
-		_roleLocalService.deleteRole(role);
-
-		_importLayouts(file, _group.getExternalReferenceCode());
-
-		Assert.assertNull(
-			_roleLocalService.fetchRole(
-				TestPropsValues.getCompanyId(), role.getName()));
-	}
-
-	@Test
 	public void testImportGroupsWithChildGroup() throws Exception {
 		Group childGroup = GroupTestUtil.addGroup(_group.getGroupId());
 
@@ -512,66 +438,6 @@ public class GroupExportImportTest {
 	}
 
 	@Test
-	public void testImportGroupsWithGroupPermissions() throws Exception {
-		Role role = RoleTestUtil.addRole(
-			RandomTestUtil.randomString(), RoleConstants.TYPE_SITE);
-
-		_resourcePermissionLocalService.setResourcePermissions(
-			TestPropsValues.getCompanyId(), Group.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(_group.getGroupId()), role.getRoleId(),
-			new String[] {ActionKeys.VIEW});
-
-		File file = _exportLayouts(_group);
-
-		_resourcePermissionLocalService.setResourcePermissions(
-			TestPropsValues.getCompanyId(), Group.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(_group.getGroupId()), role.getRoleId(),
-			new String[0]);
-
-		Assert.assertFalse(
-			_resourcePermissionLocalService.hasResourcePermission(
-				TestPropsValues.getCompanyId(), Group.class.getName(),
-				ResourceConstants.SCOPE_INDIVIDUAL,
-				String.valueOf(_group.getGroupId()), role.getRoleId(),
-				ActionKeys.VIEW));
-
-		_importLayouts(file, _group.getExternalReferenceCode());
-
-		Assert.assertTrue(
-			_resourcePermissionLocalService.hasResourcePermission(
-				TestPropsValues.getCompanyId(), Group.class.getName(),
-				ResourceConstants.SCOPE_INDIVIDUAL,
-				String.valueOf(_group.getGroupId()), role.getRoleId(),
-				ActionKeys.VIEW));
-	}
-
-	@Test
-	public void testImportGroupsWithGroupPermissionsWhenRoleIsMissing()
-		throws Exception {
-
-		Role role = RoleTestUtil.addRole(
-			RandomTestUtil.randomString(), RoleConstants.TYPE_SITE);
-
-		_resourcePermissionLocalService.setResourcePermissions(
-			TestPropsValues.getCompanyId(), Group.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(_group.getGroupId()), role.getRoleId(),
-			new String[] {ActionKeys.VIEW});
-
-		File file = _exportLayouts(_group);
-
-		_roleLocalService.deleteRole(role);
-
-		_importLayouts(file, _group.getExternalReferenceCode());
-
-		Assert.assertNull(
-			_roleLocalService.fetchRole(
-				TestPropsValues.getCompanyId(), role.getName()));
-	}
-
-	@Test
 	public void testImportGroupsWithMismatchedGroup() throws Exception {
 		Group depotGroup = _addSpaceDepotGroup();
 
@@ -601,6 +467,105 @@ public class GroupExportImportTest {
 			_importLayouts(
 				file, _group.getExternalReferenceCode(), externalReferenceCode),
 			externalReferenceCode);
+	}
+
+	@Test
+	public void testImportGroupsWithPermissions() throws Exception {
+		FileEntry fileEntry = _addFileEntry(_group);
+
+		_addItemToLayout(
+			LayoutTestUtil.addTypeContentLayout(_group), fileEntry,
+			LayoutTestUtil.addTypeContentLayout(_group));
+
+		Role role = RoleTestUtil.addRole(
+			RandomTestUtil.randomString(), RoleConstants.TYPE_SITE);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(), DLFileEntryConstants.getClassName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(fileEntry.getFileEntryId()), role.getRoleId(),
+			new String[] {ActionKeys.VIEW});
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(), Group.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(_group.getGroupId()), role.getRoleId(),
+			new String[] {ActionKeys.VIEW});
+
+		File file = _exportLayouts(_group);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(), DLFileEntryConstants.getClassName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(fileEntry.getFileEntryId()), role.getRoleId(),
+			new String[0]);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(), Group.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(_group.getGroupId()), role.getRoleId(),
+			new String[0]);
+
+		Assert.assertFalse(
+			_resourcePermissionLocalService.hasResourcePermission(
+				TestPropsValues.getCompanyId(),
+				DLFileEntryConstants.getClassName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(fileEntry.getFileEntryId()), role.getRoleId(),
+				ActionKeys.VIEW));
+
+		Assert.assertFalse(
+			_resourcePermissionLocalService.hasResourcePermission(
+				TestPropsValues.getCompanyId(), Group.class.getName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(_group.getGroupId()), role.getRoleId(),
+				ActionKeys.VIEW));
+
+		_importLayouts(file, _group.getExternalReferenceCode());
+
+		Assert.assertTrue(
+			_resourcePermissionLocalService.hasResourcePermission(
+				TestPropsValues.getCompanyId(),
+				DLFileEntryConstants.getClassName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(fileEntry.getFileEntryId()), role.getRoleId(),
+				ActionKeys.VIEW));
+
+		Assert.assertTrue(
+			_resourcePermissionLocalService.hasResourcePermission(
+				TestPropsValues.getCompanyId(), Group.class.getName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(_group.getGroupId()), role.getRoleId(),
+				ActionKeys.VIEW));
+	}
+
+	@Test
+	public void testImportGroupsWithPermissionsWhenRoleIsMissing()
+		throws Exception {
+
+		FileEntry fileEntry = _addFileEntry(_group);
+
+		_addItemToLayout(
+			LayoutTestUtil.addTypeContentLayout(_group), fileEntry,
+			LayoutTestUtil.addTypeContentLayout(_group));
+
+		Role role = RoleTestUtil.addRole(
+			RandomTestUtil.randomString(), RoleConstants.TYPE_SITE);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(), DLFileEntryConstants.getClassName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(fileEntry.getFileEntryId()), role.getRoleId(),
+			new String[] {ActionKeys.VIEW});
+
+		File file = _exportLayouts(_group);
+
+		_roleLocalService.deleteRole(role);
+
+		_importLayouts(file, _group.getExternalReferenceCode());
+
+		Assert.assertNull(
+			_roleLocalService.fetchRole(
+				TestPropsValues.getCompanyId(), role.getName()));
 	}
 
 	@Test
