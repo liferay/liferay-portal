@@ -1150,10 +1150,12 @@ public class DBCopyTablesProcess {
 			databaseProductName.equals("MySQL")) {
 
 			schemaName = connection.getCatalog();
-			sql =
-				"select distinct table_name, index_name, index_type from " +
-					"information_schema.statistics where table_schema = ? " +
-						"and index_type not in ('BTREE', 'HASH')";
+			sql = StringBundler.concat(
+				"select distinct table_name, index_name, case when index_type ",
+				"in ('BTREE', 'HASH') then 'prefix' else index_type end from ",
+				"information_schema.statistics where table_schema = ? and ",
+				"(index_type not in ('BTREE', 'HASH') or (non_unique = 0 and ",
+				"sub_part is not null))");
 		}
 		else if (databaseProductName.equals("Microsoft SQL Server")) {
 			schemaName = connection.getSchema();
