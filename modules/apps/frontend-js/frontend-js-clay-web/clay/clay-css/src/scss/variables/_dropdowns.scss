@@ -943,10 +943,10 @@ $dropdown-action: map-deep-merge(
 // Alert inside Dropdowns
 
 $dropdown-alert-font-size: null !default;
-$dropdown-alert-line-height: normal !default;
+$dropdown-alert-line-height: $line-height-base !default;
 $dropdown-alert-margin: 0.5rem !default;
 $dropdown-alert-padding-x: $dropdown-header-padding-x !default;
-$dropdown-alert-padding-y: $dropdown-header-padding-y !default;
+$dropdown-alert-padding-y: 0.5rem !default;
 
 $dropdown-menu-alert: () !default;
 $dropdown-menu-alert: map-deep-merge(

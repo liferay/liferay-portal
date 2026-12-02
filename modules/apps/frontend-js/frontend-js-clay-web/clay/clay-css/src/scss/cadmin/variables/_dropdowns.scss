@@ -840,10 +840,10 @@ $cadmin-dropdown-action: map-deep-merge(
 // Alert inside Dropdowns
 
 $cadmin-dropdown-alert-font-size: null !default;
-$cadmin-dropdown-alert-line-height: normal !default;
+$cadmin-dropdown-alert-line-height: $cadmin-line-height-base !default;
 $cadmin-dropdown-alert-margin: calc(#{$cadmin-spacer} * 0.5) !default;
 $cadmin-dropdown-alert-padding-x: $cadmin-dropdown-header-padding-x !default;
-$cadmin-dropdown-alert-padding-y: $cadmin-dropdown-header-padding-y !default;
+$cadmin-dropdown-alert-padding-y: calc(#{$cadmin-spacer} * 0.5) !default;
 
 // Dropdown Menu Variants
 
