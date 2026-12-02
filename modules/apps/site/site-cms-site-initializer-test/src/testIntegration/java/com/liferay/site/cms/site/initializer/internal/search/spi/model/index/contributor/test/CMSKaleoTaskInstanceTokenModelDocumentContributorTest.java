@@ -52,6 +52,11 @@ public class CMSKaleoTaskInstanceTokenModelDocumentContributorTest {
 
 	@Test
 	public void testContribute() throws Exception {
+		Bundle bundle = FrameworkUtil.getBundle(
+			CMSKaleoTaskInstanceTokenModelDocumentContributorTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
 		KaleoTaskInstanceToken kaleoTaskInstanceToken1 =
 			_kaleoTaskInstanceTokenLocalService.createKaleoTaskInstanceToken(
 				RandomTestUtil.randomLong());
@@ -85,11 +90,6 @@ public class CMSKaleoTaskInstanceTokenModelDocumentContributorTest {
 							false, new Date(time + Time.HOUR),
 							RandomTestUtil.randomLong()))
 				).build();
-
-		Bundle bundle = FrameworkUtil.getBundle(
-			CMSKaleoTaskInstanceTokenModelDocumentContributorTest.class);
-
-		BundleContext bundleContext = bundle.getBundleContext();
 
 		ServiceRegistration<WorkflowMetricsSLATaskResultProvider>
 			serviceRegistration = bundleContext.registerService(
