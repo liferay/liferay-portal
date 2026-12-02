@@ -62,7 +62,7 @@ export default function Permissions({
 
 			<ClayLayout.ContainerFluid size={false}>
 				<ClayLayout.Row className="min-vh-100">
-					{defaultSections.length > 1 && (
+					{sections.length > 1 && (
 						<ClayLayout.Col
 							className="cms-sidebar-nav sidebar-layout"
 							md="auto"

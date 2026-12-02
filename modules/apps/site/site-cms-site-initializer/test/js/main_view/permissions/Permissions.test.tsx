@@ -56,6 +56,24 @@ describe('Permissions', () => {
 		expect(screen.queryByText('contents')).not.toBeInTheDocument();
 	});
 
+	it('shows the subfolders section for a folder outside contents and files', async () => {
+		render(
+			<Permissions
+				actions={{}}
+				backURL={BACK_URL}
+				className="com.liferay.object.model.ObjectEntryFolder"
+				classPK={1}
+				defaultSections={['subfolders']}
+			/>
+		);
+
+		await userEvent.click(screen.getByText('subfolders'));
+
+		expect(
+			screen.getByRole('heading', {name: 'subfolders'})
+		).toBeInTheDocument();
+	});
+
 	it('does not show a sidebar for an item', () => {
 		render(
 			<Permissions
