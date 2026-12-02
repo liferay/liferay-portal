@@ -971,13 +971,13 @@ public class LiferayCommercePIMConnectorTest {
 
 		JSONArray jsonArray = jsonObject1.getJSONArray("categories");
 
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
-
 		jsonObject1 = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals(
 			assetCategory3.getExternalReferenceCode(),
 			jsonObject1.getString("externalReferenceCode"));
+
+		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 
 		Assert.assertEquals(
 			Arrays.asList(
