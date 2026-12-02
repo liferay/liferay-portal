@@ -6,8 +6,11 @@ export function updateSearchParams(
 
 	params.set(key, String(value));
 
+	// Keep the history state, so the single page application can still
+	// navigate back to this entry without reloading the page.
+
 	window.history.replaceState(
-		null,
+		window.history.state,
 		'',
 		`${window.location.pathname}?${params.toString()}`
 	);
