@@ -314,9 +314,29 @@ To test the rules as the private repository runs them, copy `pr`, `pr-check`, an
 
 ### Measurements
 
-A change that can alter how long a run takes or how many tokens it uses, such as a new precondition, a narrower `## Match`, or a different **Command**, comes with numbers. Run `/pr-check` twice on the same planted branch, once with the rules on the base branch and once with the change, and put both sets of numbers side by side in the pull request description. A number without its base run says nothing about the change.
+A change that can alter how long a run takes or how many tokens it uses, such as a new precondition, a narrower `## Match`, a different **Command**, or a change to a script, the runner's steps, or `pr-reviewer`, comes with numbers. Run `/pr-check` twice on each reference case below, once with the rules on the base branch and once with the change, and put both sets of numbers side by side in the pull request description. A number without its base run says nothing about the change.
 
-For each run, record the wall time of the whole run and of each shared precondition, and the tokens the runner, the subagents, and PR Reviewer used. `build/pr-check/run.json` holds those counts for the run that wrote it. Start each measured run in a new session, since `record_run.sh` counts every request of the session that runs it, including any work done before `/pr-check`. To count them another way, a headless session writes its transcript to `~/.claude/projects/<project>/<session>.jsonl` and each subagent's to `~/.claude/projects/<project>/<session>/subagents`, and the sum of the input, cache write, and cache read tokens of each distinct request across those files is the total. PR Reviewer's `review.sh` sessions keep no transcript, and its `--json` output carries their tokens instead.
+The reference cases keep every contributor's numbers comparable. Each is the commits of a merged ticket, cherry-picked onto `d62339a47ed32`, and each reaches a different part of a run:
+
+| Ticket | What It Reaches |
+| --- | --- |
+| LPD-109441 | A compile failure, which Per-Module Compile reports |
+| LPD-110360 | REST Builder, and PR Reviewer fixes that Source Format can reject |
+| LPD-113834 | A `portal.properties` change that the formatter undoes |
+| LPD-115154 | A JavaScript only diff, which PR Reviewer skips |
+| LPD-116161 | Service Builder and its regeneration |
+
+Make each one as its own branch, and copy the skill onto it as **Whole Runs** describes:
+
+```bash
+git switch --create <ticket> d62339a47ed32
+
+git cherry-pick $(git log --format=%H --grep="^<ticket> " --reverse master)
+```
+
+Report, for every case and both sides, the total tokens, the sum of `tokens.main`, `tokens.reviewer`, and `tokens.subagents` in `build/pr-check/run.json`, the wall time, and the verdict of each validation. Explain in the pull request description any case whose total tokens rise by more than 10% and any verdict that changes. A verdict that changes is a regression unless the base run had it wrong, so name the case and say why.
+
+For each run, record the wall time of the whole run and of each shared precondition, and the tokens the runner, the subagents, and PR Reviewer used. `build/pr-check/run.json` holds those counts for the run that wrote it. Start each measured run in a new session, since `record_run.sh` counts every request of the session that runs it, including any work done before `/pr-check`, and counts its minutes from the session's first message. To count them another way, a headless session writes its transcript to `~/.claude/projects/<project>/<session>.jsonl` and each subagent's to `~/.claude/projects/<project>/<session>/subagents`, and the sum of the input, cache write, and cache read tokens of each distinct request across those files is the total. PR Reviewer's `review.sh` sessions keep no transcript, and its `--json` output carries their tokens instead.
 
 Identical runs differ, mostly in how many requests the subagents make, so a difference of a few hundred thousand tokens in the subagents can be noise. Run each side more than once when the difference you claim is that small.
 
