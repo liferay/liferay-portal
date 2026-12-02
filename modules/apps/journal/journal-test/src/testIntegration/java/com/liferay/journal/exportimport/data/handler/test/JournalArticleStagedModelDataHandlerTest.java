@@ -69,6 +69,7 @@ import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -798,6 +799,13 @@ public class JournalArticleStagedModelDataHandlerTest
 	}
 
 	@Test
+	@TestInfo("LPD-118779")
+	public void testPublishExpiredArticle() throws Exception {
+		_testPublishExpiredArticle();
+		_testPublishExpiredArticleWithApprovedVersion();
+	}
+
+	@Test
 	public void testRenameDLFolder() throws Exception {
 		initExport();
 
@@ -1262,6 +1270,109 @@ public class JournalArticleStagedModelDataHandlerTest
 			article.isSmallImage(), importedArticle.isSmallImage());
 		Assert.assertEquals(
 			article.getSmallImageURL(), importedArticle.getSmallImageURL());
+	}
+
+	private void _publishArticle(JournalArticle article) throws Exception {
+		initExport();
+
+		StagedModelDataHandlerUtil.exportStagedModel(
+			portletDataContext, article);
+
+		boolean portletImportInProcess =
+			ExportImportThreadLocal.isPortletImportInProcess();
+
+		try (SafeCloseable safeCloseable = initImportWithSafeCloseable()) {
+			ExportImportThreadLocal.setPortletImportInProcess(true);
+
+			StagedModelDataHandlerUtil.importStagedModel(
+				portletDataContext, readExportedStagedModel(article));
+		}
+		finally {
+			ExportImportThreadLocal.setPortletImportInProcess(
+				portletImportInProcess);
+		}
+	}
+
+	private void _testPublishExpiredArticle() throws Exception {
+		JournalArticle article = JournalTestUtil.addArticle(
+			stagingGroup.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
+
+		_publishArticle(article);
+
+		JournalArticle updatedArticle = JournalTestUtil.updateArticle(article);
+
+		_publishArticle(updatedArticle);
+
+		JournalArticle scheduledLiveArticle =
+			_journalArticleLocalService.getArticle(
+				liveGroup.getGroupId(), article.getArticleId(),
+				updatedArticle.getVersion());
+
+		scheduledLiveArticle.setStatus(WorkflowConstants.STATUS_SCHEDULED);
+
+		_journalArticleLocalService.updateJournalArticle(scheduledLiveArticle);
+
+		JournalTestUtil.updateArticle(updatedArticle);
+
+		JournalTestUtil.expireArticle(stagingGroup.getGroupId(), article);
+
+		try {
+			ExportImportThreadLocal.setPortletStagingInProcess(true);
+
+			_publishArticle(
+				_journalArticleLocalService.getLatestArticle(
+					stagingGroup.getGroupId(), article.getArticleId()));
+		}
+		finally {
+			ExportImportThreadLocal.setPortletStagingInProcess(false);
+		}
+
+		List<JournalArticle> liveArticles =
+			_journalArticleLocalService.getArticles(
+				liveGroup.getGroupId(), article.getArticleId());
+
+		Assert.assertEquals(liveArticles.toString(), 3, liveArticles.size());
+
+		for (JournalArticle liveArticle : liveArticles) {
+			Assert.assertEquals(
+				String.valueOf(liveArticle.getVersion()),
+				WorkflowConstants.STATUS_EXPIRED, liveArticle.getStatus());
+		}
+	}
+
+	private void _testPublishExpiredArticleWithApprovedVersion()
+		throws Exception {
+
+		JournalArticle article = JournalTestUtil.addArticle(
+			stagingGroup.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
+
+		_publishArticle(article);
+
+		JournalArticle latestArticle = JournalTestUtil.updateArticle(article);
+
+		_publishArticle(latestArticle);
+
+		latestArticle = JournalTestUtil.expireArticle(
+			stagingGroup.getGroupId(), latestArticle,
+			latestArticle.getVersion());
+
+		try {
+			ExportImportThreadLocal.setPortletStagingInProcess(true);
+
+			_publishArticle(latestArticle);
+		}
+		finally {
+			ExportImportThreadLocal.setPortletStagingInProcess(false);
+		}
+
+		JournalArticle liveArticle = _journalArticleLocalService.getArticle(
+			liveGroup.getGroupId(), article.getArticleId(),
+			article.getVersion());
+
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_APPROVED, liveArticle.getStatus());
 	}
 
 	private void _validateDDMStructureId(
