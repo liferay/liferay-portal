@@ -23,16 +23,7 @@ const LifecycleEditor = () => {
 	return <BundleRouter data={lifecycleEditor} destructured={false} />;
 };
 
-interface IEditLifecycleParams {
-	[name: string]: string | undefined;
-	backLifecycleId?: string;
-	lifecycleId?: string;
-	sourceLifecycleId?: string;
-}
-
-const EditLifecycleApp: React.FC<IPageAppProps<IEditLifecycleParams>> = (
-	props
-) => (
+const EditLifecycleApp: React.FC<IPageAppProps> = (props) => (
 	<PageApp {...props}>
 		<LDPElement fallback={<ErrorPage />}>
 			<LifecycleEditor />

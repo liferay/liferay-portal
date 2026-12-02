@@ -6,11 +6,6 @@ import React from 'react';
 import {ENABLE_ADD_TRIAL_WORKSPACE} from 'shared/util/constants';
 import {usePageConfig} from 'shared/context/pageConfig';
 
-interface IAddWorkspaceParams {
-	[name: string]: string | undefined;
-	corpProjectUuid?: string;
-}
-
 const AddWorkspacePage = () => {
 	const {corpProjectUuid} = usePageConfig().params;
 
@@ -21,9 +16,7 @@ const AddWorkspacePage = () => {
 	return <BundleRouter data={AddWorkspace} />;
 };
 
-const AddWorkspaceApp: React.FC<IGuestPageAppProps<IAddWorkspaceParams>> = (
-	props
-) => (
+const AddWorkspaceApp: React.FC<IGuestPageAppProps> = (props) => (
 	<GuestPageApp {...props}>
 		<AddWorkspacePage />
 	</GuestPageApp>

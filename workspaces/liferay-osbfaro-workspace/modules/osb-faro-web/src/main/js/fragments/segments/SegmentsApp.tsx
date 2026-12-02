@@ -3,18 +3,7 @@ import PageApp, {IPageAppProps} from '../PageApp';
 import React from 'react';
 import SegmentsList from 'segment/pages/List';
 
-interface ISegmentsParams {
-	[name: string]: string | undefined;
-	delta?: string;
-	field?: string;
-	page?: string;
-	query?: string;
-	segmentCategory?: string;
-	segmentType?: string;
-	sortOrder?: string;
-}
-
-const SegmentsApp: React.FC<IPageAppProps<ISegmentsParams>> = (props) => (
+const SegmentsApp: React.FC<IPageAppProps> = (props) => (
 	<PageApp {...props}>
 		<BundleRouter data={SegmentsList} />
 	</PageApp>

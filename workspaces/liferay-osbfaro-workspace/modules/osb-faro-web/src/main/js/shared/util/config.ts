@@ -1,7 +1,23 @@
 import type {Channel} from 'shared/components/channels-menu';
 import User from 'shared/util/records/User';
+import {OrderByDirections, RangeKeyTimeRanges} from 'shared/util/constants';
 import {camelCase} from 'lodash';
 import {fromJS} from 'immutable';
+
+// Params that only accept the values of an enum. Any other value, from an
+// edited or outdated URL, would reach the server as is, so it is dropped and
+// the screen uses its default.
+
+const ENUM_PARAMS: {[name: string]: {[key: string]: string}} = {
+	rangeKey: RangeKeyTimeRanges,
+	sortOrder: OrderByDirections,
+};
+
+function isValidParam(name: string, value: string) {
+	const values = ENUM_PARAMS[name];
+
+	return !values || Object.values(values).includes(value);
+}
 
 export interface INavigationItem {
 	active?: boolean;
@@ -66,7 +82,7 @@ export function buildConfig({
 	const pageParams: {[name: string]: string} = {};
 
 	for (const [name, value] of Object.entries(params ?? {})) {
-		if (value) {
+		if (value && isValidParam(name, value)) {
 			pageParams[name] = value;
 		}
 	}

@@ -3,19 +3,7 @@ import EventAnalysisList from 'event-analysis/pages/List';
 import PageApp, {IPageAppProps} from '../PageApp';
 import React from 'react';
 
-interface IEventsParams {
-	[name: string]: string | undefined;
-	delta?: string;
-	field?: string;
-	page?: string;
-	query?: string;
-	rangeEnd?: string;
-	rangeKey?: string;
-	rangeStart?: string;
-	sortOrder?: string;
-}
-
-const EventsApp: React.FC<IPageAppProps<IEventsParams>> = (props) => (
+const EventsApp: React.FC<IPageAppProps> = (props) => (
 	<PageApp {...props}>
 		<BundleRouter data={EventAnalysisList} destructured={false} />
 	</PageApp>

@@ -17,35 +17,9 @@ interface ITouchpointContentArgs {
 	pathRangeSelectors: RangeSelectors;
 }
 
-interface ITouchpointParams {
-	[name: string]: string | undefined;
-	accountId?: string;
-	accountName?: string;
-	downloadReport?: string;
-	experienceId?: string;
-	rangeEnd?: string;
-	rangeKey?: string;
-	rangeStart?: string;
-	segmentId?: string;
-	segmentName?: string;
-	title?: string;
-	touchpoint: string;
-}
-
-interface ITouchpointListParams extends ITouchpointParams {
-	delta?: string;
-	field?: string;
-	page?: string;
-	query?: string;
-	sortOrder?: string;
-	useDB?: string;
-}
-
-function createTouchpointApp<
-	Params extends {[name: string]: string | undefined},
->(
+function createTouchpointApp(
 	renderContent: (args: ITouchpointContentArgs) => React.ReactNode
-): React.FC<IPageAppProps<Params>> {
+): React.FC<IPageAppProps> {
 	return (props) => (
 		<PageApp {...props}>
 			<BundleRouter
@@ -57,25 +31,22 @@ function createTouchpointApp<
 	);
 }
 
-export const PageAccountsApp = createTouchpointApp<ITouchpointListParams>(
-	() => <BundleRouter data={Accounts} destructured={false} />
-);
+export const PageAccountsApp = createTouchpointApp(() => (
+	<BundleRouter data={Accounts} destructured={false} />
+));
 
-export const PageKnownIndividualsApp =
-	createTouchpointApp<ITouchpointListParams>(() => (
-		<BundleRouter data={KnownIndividuals} destructured={false} />
-	));
+export const PageKnownIndividualsApp = createTouchpointApp(() => (
+	<BundleRouter data={KnownIndividuals} destructured={false} />
+));
 
-export const PageOverviewApp = createTouchpointApp<ITouchpointParams>(() => (
+export const PageOverviewApp = createTouchpointApp(() => (
 	<BundleRouter data={TouchpointOverviewPage} destructured={false} />
 ));
 
-export const PagePathApp = createTouchpointApp<ITouchpointParams>(
-	({pathRangeSelectors}) => (
-		<BundleRouter
-			componentProps={{rangeSelectors: pathRangeSelectors}}
-			data={PagePath}
-			destructured={false}
-		/>
-	)
-);
+export const PagePathApp = createTouchpointApp(({pathRangeSelectors}) => (
+	<BundleRouter
+		componentProps={{rangeSelectors: pathRangeSelectors}}
+		data={PagePath}
+		destructured={false}
+	/>
+));

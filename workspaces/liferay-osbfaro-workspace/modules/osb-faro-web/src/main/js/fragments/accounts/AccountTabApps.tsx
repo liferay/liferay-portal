@@ -11,17 +11,9 @@ const Activities = lazy(() => import('contacts/pages/account/Activities'));
 const Overview = lazy(() => import('contacts/pages/account/Overview'));
 const Profile = lazy(() => import('contacts/pages/account/Profile'));
 
-interface IAccountParams {
-	[name: string]: string | undefined;
-	id: string;
-	rangeEnd?: string;
-	rangeKey?: string;
-	rangeStart?: string;
-}
-
 function createAccountTabApp(
 	renderContent: (args: IAccountProfileContentArgs) => React.ReactNode
-): React.FC<IPageAppProps<IAccountParams>> {
+): React.FC<IPageAppProps> {
 	return (props) => (
 		<PageApp {...props}>
 			<LDPElement fallback={<ErrorPage />}>

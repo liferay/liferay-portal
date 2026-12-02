@@ -7,35 +7,7 @@ import BundleRouter from 'route-middleware/BundleRouter';
 import PageApp, {IPageAppProps} from '../PageApp';
 import React from 'react';
 
-interface IAssetParams {
-	[name: string]: string | undefined;
-	accountId?: string;
-	accountName?: string;
-	assetId: string;
-	assetType: string;
-	downloadReport?: string;
-	rangeEnd?: string;
-	rangeKey?: string;
-	rangeStart?: string;
-	segmentId?: string;
-	segmentName?: string;
-	title?: string;
-	touchpoint?: string;
-	type?: string;
-}
-
-interface IAssetListParams extends IAssetParams {
-	delta?: string;
-	field?: string;
-	page?: string;
-	query?: string;
-	sortOrder?: string;
-	useDB?: string;
-}
-
-function createAssetTabApp<Params extends {[name: string]: string | undefined}>(
-	tabId: string
-): React.FC<IPageAppProps<Params>> {
+function createAssetTabApp(tabId: string): React.FC<IPageAppProps> {
 	return (props) => (
 		<PageApp {...props}>
 			<BundleRouter
@@ -47,11 +19,10 @@ function createAssetTabApp<Params extends {[name: string]: string | undefined}>(
 	);
 }
 
-export const AssetAccountsApp =
-	createAssetTabApp<IAssetListParams>(ACCOUNTS_TAB_ID);
+export const AssetAccountsApp = createAssetTabApp(ACCOUNTS_TAB_ID);
 
-export const AssetApp = createAssetTabApp<IAssetParams>(OVERVIEW_TAB_ID);
+export const AssetApp = createAssetTabApp(OVERVIEW_TAB_ID);
 
-export const AssetKnownIndividualsApp = createAssetTabApp<IAssetListParams>(
+export const AssetKnownIndividualsApp = createAssetTabApp(
 	KNOWN_INDIVIDUALS_TAB_ID
 );

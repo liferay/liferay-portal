@@ -16,14 +16,7 @@ const EventAnalysisEditor = () => {
 	);
 };
 
-interface IEditEventAnalysisParams {
-	[name: string]: string | undefined;
-	id?: string;
-}
-
-const EditEventAnalysisApp: React.FC<
-	IPageAppProps<IEditEventAnalysisParams>
-> = (props) => (
+const EditEventAnalysisApp: React.FC<IPageAppProps> = (props) => (
 	<PageApp {...props}>
 		<EventAnalysisEditor />
 	</PageApp>

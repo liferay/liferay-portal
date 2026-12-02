@@ -2,7 +2,11 @@ import * as data from 'test/data';
 import fs from 'fs';
 import path from 'path';
 import {PAGE_URLS} from 'test/mock-page-context';
-import {UserRoleNames} from 'shared/util/constants';
+import {
+	OrderByDirections,
+	RangeKeyTimeRanges,
+	UserRoleNames,
+} from 'shared/util/constants';
 import {buildConfig} from '../config';
 
 const SOURCE_DIR = path.resolve(__dirname, '../../..');
@@ -86,6 +90,25 @@ describe('buildConfig', () => {
 		});
 
 		expect(config.params).toEqual({id: '123'});
+	});
+
+	it('drops the params whose value is not one of their enum values', () => {
+		const config = buildConfig({
+			params: {rangeKey: 'foo', sortOrder: 'foo'},
+		});
+
+		expect(config.params).toEqual({});
+	});
+
+	it('keeps the params whose value is one of their enum values', () => {
+		const config = buildConfig({
+			params: {
+				rangeKey: RangeKeyTimeRanges.Last7Days,
+				sortOrder: OrderByDirections.Ascending,
+			},
+		});
+
+		expect(config.params).toEqual({rangeKey: '7', sortOrder: 'ASC'});
 	});
 
 	it('keeps the values that the renderer passes', () => {

@@ -18,11 +18,7 @@ import {receiveProject} from 'shared/actions/projects';
 import {useChannelContext} from 'shared/context/channel';
 import {useModalNotifications} from 'shared/hooks/useModalNotifications';
 
-export interface IPageAppProps<
-	Params extends {[name: string]: string | undefined} = {
-		[name: string]: string | undefined;
-	},
-> {
+export interface IPageAppProps {
 	channelId: string;
 	channelScoped?: boolean;
 	channels?: Channel[] | null;
@@ -33,7 +29,7 @@ export interface IPageAppProps<
 	ldpEnabled: boolean;
 	navigationItems?: INavigationItem[] | null;
 	pageURLs: {[friendlyURL: string]: string};
-	params?: Params | null;
+	params?: {[name: string]: string | undefined} | null;
 	project?: {[key: string]: unknown} | null;
 	signOutURL: string;
 }

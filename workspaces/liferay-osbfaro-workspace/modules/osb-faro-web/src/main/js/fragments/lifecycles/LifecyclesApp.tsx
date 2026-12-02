@@ -5,14 +5,7 @@ import PageApp, {IPageAppProps} from '../PageApp';
 import React from 'react';
 import {LDPElement} from 'shared/components/LDPElement';
 
-interface ILifecyclesParams {
-	[name: string]: string | undefined;
-	lifecycleId?: string;
-	segmentId?: string;
-	segmentName?: string;
-}
-
-const LifecyclesApp: React.FC<IPageAppProps<ILifecyclesParams>> = (props) => (
+const LifecyclesApp: React.FC<IPageAppProps> = (props) => (
 	<PageApp {...props}>
 		<LDPElement fallback={<ErrorPage />}>
 			<BundleRouter data={LifecycleDashboard} destructured={false} />

@@ -9,39 +9,9 @@ const Overview = lazy(() => import('sites/pages/Overview'));
 const SearchTermsPage = lazy(() => import('sites/pages/SearchTermsPage'));
 const Touchpoints = lazy(() => import('sites/pages/Touchpoints'));
 
-interface ISitesParams {
-	[name: string]: string | undefined;
-	accountId?: string;
-	accountName?: string;
-	downloadReport?: string;
-	rangeEnd?: string;
-	rangeKey?: string;
-	rangeStart?: string;
-	segmentId?: string;
-	segmentName?: string;
-}
-
-interface ISitesListParams extends ISitesParams {
-	delta?: string;
-	field?: string;
-	page?: string;
-	query?: string;
-	sortOrder?: string;
-}
-
-interface IPagesParams extends ISitesListParams {
-	useDB?: string;
-}
-
-interface ISiteInterestParams extends IPagesParams {
-	interestId: string;
-}
-
-function createSitesDashboardApp<
-	Params extends {[name: string]: string | undefined},
->(
+function createSitesDashboardApp(
 	renderContent: (args: IDashboardContentArgs) => React.ReactNode
-): React.FC<IPageAppProps<Params>> {
+): React.FC<IPageAppProps> {
 	return (props) => (
 		<PageApp {...props}>
 			<BundleRouter
@@ -53,28 +23,26 @@ function createSitesDashboardApp<
 	);
 }
 
-export const PagesApp = createSitesDashboardApp<IPagesParams>(() => (
+export const PagesApp = createSitesDashboardApp(() => (
 	<BundleRouter data={Touchpoints} destructured={false} />
 ));
 
-export const SearchTermsApp = createSitesDashboardApp<ISitesListParams>(() => (
+export const SearchTermsApp = createSitesDashboardApp(() => (
 	<BundleRouter data={SearchTermsPage} destructured={false} />
 ));
 
-export const SiteInterestApp = createSitesDashboardApp<ISiteInterestParams>(
-	() => <BundleRouter data={InterestDetails} destructured={false} />
-);
+export const SiteInterestApp = createSitesDashboardApp(() => (
+	<BundleRouter data={InterestDetails} destructured={false} />
+));
 
-export const SiteInterestsApp = createSitesDashboardApp<ISitesListParams>(
-	() => <BundleRouter data={Interests} destructured={false} />
-);
+export const SiteInterestsApp = createSitesDashboardApp(() => (
+	<BundleRouter data={Interests} destructured={false} />
+));
 
-export const SitesApp = createSitesDashboardApp<ISitesParams>(
-	({channelName}) => (
-		<BundleRouter
-			componentProps={{channelName}}
-			data={Overview}
-			destructured={false}
-		/>
-	)
-);
+export const SitesApp = createSitesDashboardApp(({channelName}) => (
+	<BundleRouter
+		componentProps={{channelName}}
+		data={Overview}
+		destructured={false}
+	/>
+));

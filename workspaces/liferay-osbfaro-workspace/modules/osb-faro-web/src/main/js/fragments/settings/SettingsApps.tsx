@@ -355,80 +355,7 @@ const SettingsRedirect: React.FC = () => {
 	return <Loading />;
 };
 
-interface IListParams {
-	[name: string]: string | undefined;
-	delta?: string;
-	field?: string;
-	page?: string;
-	query?: string;
-	sortOrder?: string;
-}
-
-interface ITabListParams extends IListParams {
-	tab?: string;
-}
-
-interface IDataPrivacyParams extends IListParams {
-	rangeEnd?: string;
-	rangeKey?: string;
-	rangeStart?: string;
-	statuses?: string;
-	types?: string;
-	view?: string;
-}
-
-interface IConfigureCSVParams {
-	[name: string]: string | undefined;
-	fileVersionId?: string;
-	id?: string;
-	name?: string;
-}
-
-interface IDataSourceParams extends IListParams {
-	id: string;
-}
-
-interface IDataSourceOnboardingParams {
-	[name: string]: string | undefined;
-	dataSourceId?: string;
-	id: string;
-	stepIndex?: string;
-}
-
-interface IEditDataSourceParams {
-	[name: string]: string | undefined;
-	id: string;
-}
-
-interface IEditRecommendationParams {
-	[name: string]: string | undefined;
-	jobId?: string;
-}
-
-interface IEventAttributeParams {
-	[name: string]: string | undefined;
-	attributeId: string;
-}
-
-interface IEventDefinitionParams {
-	[name: string]: string | undefined;
-	eventId: string;
-}
-
-interface IPropertyParams extends IListParams {
-	id: string;
-}
-
-interface IRecommendationParams {
-	[name: string]: string | undefined;
-	jobId: string;
-}
-
-function createSettingsApp<
-	Params extends {[name: string]: string | undefined} = {
-		[name: string]: string | undefined;
-	},
->(content: React.ReactNode): React.FC<IPageAppProps<Params>> {
+function createSettingsApp(content: React.ReactNode): React.FC<IPageAppProps> {
 	return (props) => (
 		<PageApp {...props} channelScoped={false}>
 			<SettingsPage>{content}</SettingsPage>
@@ -436,7 +363,7 @@ function createSettingsApp<
 	);
 }
 
-export const AccessRequestsApp = createSettingsApp<IListParams>(
+export const AccessRequestsApp = createSettingsApp(
 	<User
 		renderContent={({onSetUserRequest}) => (
 			<BundleRouter
@@ -455,24 +382,21 @@ export const BehaviorsApp = createSettingsApp(
 	DEVELOPER_MODE ? <BundleRouter data={TrackedBehaviors} /> : <ErrorPage />
 );
 
-export const ConfigureCSVApp = createSettingsApp<IConfigureCSVParams>(
+export const ConfigureCSVApp = createSettingsApp(
 	<BundleRouter data={ConfigureCSV} />
 );
 
-export const DataPrivacyApp = createSettingsApp<IDataPrivacyParams>(
-	<DataPrivacyContent />
-);
+export const DataPrivacyApp = createSettingsApp(<DataPrivacyContent />);
 
-export const DataSourceApp = createSettingsApp<IDataSourceParams>(
+export const DataSourceApp = createSettingsApp(
 	<BundleRouter data={DataSource} />
 );
 
-export const DataSourceOnboardingApp =
-	createSettingsApp<IDataSourceOnboardingParams>(
-		<BundleRouter data={DataSourceOnboarding} />
-	);
+export const DataSourceOnboardingApp = createSettingsApp(
+	<BundleRouter data={DataSourceOnboarding} />
+);
 
-export const DataSourcesApp = createSettingsApp<IListParams>(
+export const DataSourcesApp = createSettingsApp(
 	<BundleRouter data={DataSourceList} />
 );
 
@@ -484,34 +408,33 @@ export const DefinitionsSearchApp = createSettingsApp(
 	<BundleRouter data={Search} />
 );
 
-export const DeleteDataSourceApp = createSettingsApp<IEditDataSourceParams>(
+export const DeleteDataSourceApp = createSettingsApp(
 	<BundleRouter data={DeleteDataSource} />
 );
 
-export const EditDataSourceApp = createSettingsApp<IEditDataSourceParams>(
+export const EditDataSourceApp = createSettingsApp(
 	<BundleRouter data={DataSourceEdit} />
 );
 
-export const EditRecommendationApp =
-	createSettingsApp<IEditRecommendationParams>(
-		<RecommendationsGate>
-			<EditRecommendationContent />
-		</RecommendationsGate>
-	);
+export const EditRecommendationApp = createSettingsApp(
+	<RecommendationsGate>
+		<EditRecommendationContent />
+	</RecommendationsGate>
+);
 
-export const EventAttributeApp = createSettingsApp<IEventAttributeParams>(
+export const EventAttributeApp = createSettingsApp(
 	<BundleRouter data={AttributeView} />
 );
 
-export const EventAttributesApp = createSettingsApp<ITabListParams>(
+export const EventAttributesApp = createSettingsApp(
 	<BundleRouter data={EventAttributes} />
 );
 
-export const EventDefinitionApp = createSettingsApp<IEventDefinitionParams>(
+export const EventDefinitionApp = createSettingsApp(
 	<BundleRouter data={EventView} />
 );
 
-export const EventDefinitionsApp = createSettingsApp<ITabListParams>(
+export const EventDefinitionsApp = createSettingsApp(
 	<EventDefinitionsContent />
 );
 
@@ -523,7 +446,7 @@ export const IndividualAttributesApp = createSettingsApp(
 	<BundleRouter data={IndividualAttributes} />
 );
 
-export const InterestTopicsApp = createSettingsApp<IListParams>(
+export const InterestTopicsApp = createSettingsApp(
 	ENABLE_BLOCKLIST_KEYWORDS ? (
 		<BundleRouter data={InterestTopics} />
 	) : (
@@ -531,21 +454,21 @@ export const InterestTopicsApp = createSettingsApp<IListParams>(
 	)
 );
 
-export const PropertiesApp = createSettingsApp<IListParams>(
+export const PropertiesApp = createSettingsApp(
 	<BundleRouter data={ChannelList} />
 );
 
-export const PropertyApp = createSettingsApp<IPropertyParams>(
+export const PropertyApp = createSettingsApp(
 	<BundleRouter data={ChannelView} />
 );
 
-export const RecommendationApp = createSettingsApp<IRecommendationParams>(
+export const RecommendationApp = createSettingsApp(
 	<RecommendationsGate>
 		<BundleRouter data={RecommendationView} destructured={false} />
 	</RecommendationsGate>
 );
 
-export const RecommendationsApp = createSettingsApp<IListParams>(
+export const RecommendationsApp = createSettingsApp(
 	<RecommendationsGate>
 		<BundleRouter data={RecommendationList} destructured={false} />
 	</RecommendationsGate>
@@ -561,7 +484,7 @@ export const UsageExternalApp = createSettingsApp(
 	<BundleRouter data={UsageOverviewExternal} />
 );
 
-export const UsersApp = createSettingsApp<IListParams>(
+export const UsersApp = createSettingsApp(
 	<User
 		renderContent={({currentUser}) => (
 			<BundleRouter componentProps={{currentUser}} data={UserList} />
