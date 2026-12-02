@@ -7,53 +7,40 @@ import ClayButton from '@clayui/button';
 import ClayLayout from '@clayui/layout';
 import {ClayVerticalNav} from '@clayui/nav';
 import {navigate} from 'frontend-js-web';
-import React, {useState} from 'react';
+import React, {useMemo, useState} from 'react';
 
 import Toolbar from '../../common/components/Toolbar';
-import {OBJECT_ENTRY_FOLDER_CLASS_NAME} from '../../common/utils/constants';
+import {ActionsMap} from '../default_permission/DefaultPermissionTypes';
+import {DefaultSection, OWN_PERMISSIONS} from './PermissionsPageConfig';
+import getPermissionsPageConfig from './getPermissionsPageConfig';
 
 import './Permissions.scss';
 
-type DefaultSection = 'contents' | 'files' | 'subfolders';
-
 interface PermissionsProps {
+	actions: ActionsMap;
 	backURL: string;
 	className: string;
 	classPK: number;
 	defaultSections: DefaultSection[];
 }
 
-const DEFAULT_SECTION_LABELS: Record<DefaultSection, string> = {
-	contents: Liferay.Language.get('contents'),
-	files: Liferay.Language.get('files'),
-	subfolders: Liferay.Language.get('subfolders'),
-};
-
-const OWN_PERMISSIONS = 'own-permissions';
-
-type SectionType = DefaultSection | typeof OWN_PERMISSIONS;
-
-function getSectionLabel(className: string, section: SectionType) {
-	if (section !== OWN_PERMISSIONS) {
-		return DEFAULT_SECTION_LABELS[section];
-	}
-
-	if (className === OBJECT_ENTRY_FOLDER_CLASS_NAME) {
-		return Liferay.Language.get('this-folder');
-	}
-
-	return Liferay.Language.get('permissions');
-}
-
 export default function Permissions({
+	actions,
 	backURL,
 	className,
 	defaultSections,
 }: PermissionsProps) {
-	const [activeSection, setActiveSection] =
-		useState<SectionType>(OWN_PERMISSIONS);
+	const [activeSectionKey, setActiveSectionKey] =
+		useState<string>(OWN_PERMISSIONS);
 
-	const sections: SectionType[] = [OWN_PERMISSIONS, ...defaultSections];
+	const {sections} = useMemo(
+		() => getPermissionsPageConfig({actions, className, defaultSections}),
+		[actions, className, defaultSections]
+	);
+
+	const activeSection =
+		sections.find((section) => section.key === activeSectionKey) ||
+		sections[0];
 
 	return (
 		<>
@@ -85,12 +72,9 @@ export default function Permissions({
 								<ClayVerticalNav
 									items={sections.map((section) => ({
 										active: activeSection === section,
-										label: getSectionLabel(
-											className,
-											section
-										),
+										label: section.label,
 										onClick: () => {
-											setActiveSection(section);
+											setActiveSectionKey(section.key);
 										},
 									}))}
 								/>
@@ -100,9 +84,7 @@ export default function Permissions({
 
 					<ClayLayout.Col className="col-md px-4 py-4" sm={12}>
 						<ClayLayout.ContainerFluid size="xxl">
-							<h2 className="text-5">
-								{getSectionLabel(className, activeSection)}
-							</h2>
+							<h2 className="text-5">{activeSection.label}</h2>
 						</ClayLayout.ContainerFluid>
 					</ClayLayout.Col>
 

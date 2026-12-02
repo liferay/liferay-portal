@@ -17,6 +17,7 @@ describe('Permissions', () => {
 	it('shows the folder sections in the sidebar', async () => {
 		render(
 			<Permissions
+				actions={{}}
 				backURL={BACK_URL}
 				className="com.liferay.object.model.ObjectEntryFolder"
 				classPK={1}
@@ -43,6 +44,7 @@ describe('Permissions', () => {
 	it('shows the files section for a folder that holds files', () => {
 		render(
 			<Permissions
+				actions={{}}
 				backURL={BACK_URL}
 				className="com.liferay.object.model.ObjectEntryFolder"
 				classPK={1}
@@ -57,6 +59,7 @@ describe('Permissions', () => {
 	it('does not show a sidebar for an item', () => {
 		render(
 			<Permissions
+				actions={{}}
 				backURL={BACK_URL}
 				className="com.liferay.object.model.ObjectDefinition#Z7P5"
 				classPK={1}
@@ -73,6 +76,7 @@ describe('Permissions', () => {
 	it('returns to the previous view on cancel', async () => {
 		render(
 			<Permissions
+				actions={{}}
 				backURL={BACK_URL}
 				className="com.liferay.object.model.ObjectEntryFolder"
 				classPK={1}
@@ -88,6 +92,7 @@ describe('Permissions', () => {
 	it('links the back button to the previous view', () => {
 		render(
 			<Permissions
+				actions={{}}
 				backURL={BACK_URL}
 				className="com.liferay.object.model.ObjectEntryFolder"
 				classPK={1}
