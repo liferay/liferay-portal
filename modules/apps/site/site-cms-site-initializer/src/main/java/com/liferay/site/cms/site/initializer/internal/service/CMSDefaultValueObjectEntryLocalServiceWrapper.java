@@ -457,8 +457,7 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapper
 
 			if (!(item instanceof JSONObject)) {
 				throw new ObjectEntryValuesException.InvalidValue(
-					"Each default value must be a JSON object",
-					"defaultValues");
+					"Default values must be JSON objects", "defaultValues");
 			}
 
 			JSONObject jsonObject = (JSONObject)item;
@@ -468,7 +467,7 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapper
 
 			if (Validator.isNull(name) || Validator.isNull(type)) {
 				throw new ObjectEntryValuesException.InvalidValue(
-					"Each default value must have a name and a type",
+					"Default values must have a name and a type",
 					"defaultValues");
 			}
 

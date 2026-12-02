@@ -437,14 +437,13 @@ public class CMSDefaultValueObjectEntryLocalServiceWrapperTest {
 				ObjectEntryFolder.class.getName(), new ArrayList<>()));
 		_assertFailure(
 			new ObjectEntryValuesException.InvalidValue(
-				"Each default value must be a JSON object", "defaultValues"),
+				"Default values must be JSON objects", "defaultValues"),
 			() -> _addCMSDefaultValueObjectEntry(
 				objectEntryFolder2.getExternalReferenceCode(),
 				ObjectEntryFolder.class.getName(), "[1]"));
 		_assertFailure(
 			new ObjectEntryValuesException.InvalidValue(
-				"Each default value must have a name and a type",
-				"defaultValues"),
+				"Default values must have a name and a type", "defaultValues"),
 			() -> _addCMSDefaultValueObjectEntry(
 				objectEntryFolder2.getExternalReferenceCode(),
 				ObjectEntryFolder.class.getName(),
