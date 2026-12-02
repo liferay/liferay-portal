@@ -61,9 +61,10 @@ public class BlogsEntryAbstractInfoItemRendererTest {
 			RandomTestUtil.randomString(),
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
+		blogsEntry.setSmallImage(true);
+
 		String smallImageURL = "<b>" + RandomTestUtil.randomString() + "</b>";
 
-		blogsEntry.setSmallImage(true);
 		blogsEntry.setSmallImageURL(smallImageURL);
 
 		blogsEntry = _blogsEntryLocalService.updateBlogsEntry(blogsEntry);
