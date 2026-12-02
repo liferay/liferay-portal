@@ -22,7 +22,6 @@ import java.io.Reader;
 
 import java.net.URL;
 
-import java.util.ArrayList;
 import java.util.Dictionary;
 import java.util.List;
 import java.util.Map;
@@ -43,12 +42,9 @@ import org.osgi.framework.wiring.BundleWiring;
  */
 public class JSConfigGeneratorPackage {
 
-	public JSConfigGeneratorPackage(
-		boolean applyVersioning, Bundle bundle, String contextPath) {
-
+	public JSConfigGeneratorPackage(boolean applyVersioning, Bundle bundle) {
 		_applyVersioning = applyVersioning;
 		_bundle = bundle;
-		_contextPath = contextPath;
 
 		String jsVersion = String.valueOf(bundle.getVersion());
 
@@ -80,20 +76,6 @@ public class JSConfigGeneratorPackage {
 		URL url = _bundle.getEntry(Details.CONFIG_JSON);
 
 		_urlToConfiguration(url, bundleWiring);
-	}
-
-	/**
-	 * Returns the path to the web context containing the package (usually
-	 * something like '/o/web-context-name').
-	 *
-	 * @review
-	 */
-	public String getContextPath() {
-		return _contextPath;
-	}
-
-	public List<JSConfigGeneratorModule> getJSConfigGeneratorModules() {
-		return _jsConfigGeneratorModules;
 	}
 
 	/**
@@ -298,30 +280,6 @@ public class JSConfigGeneratorPackage {
 		}
 	}
 
-	private void _populateJSConfigGeneratorModules(
-		JSONObject unversionedConfigurationJSONObject) {
-
-		for (Object key : unversionedConfigurationJSONObject.keySet()) {
-			String moduleId = (String)key;
-
-			List<String> dependencies = new ArrayList<>();
-
-			JSONObject moduleJSONObject =
-				unversionedConfigurationJSONObject.getJSONObject(moduleId);
-
-			JSONArray dependenciesJSONArray = moduleJSONObject.getJSONArray(
-				"dependencies");
-
-			for (int i = 0; i < dependenciesJSONArray.length(); i++) {
-				dependencies.add((String)dependenciesJSONArray.get(i));
-			}
-
-			_jsConfigGeneratorModules.add(
-				new JSConfigGeneratorModule(
-					this, moduleId, dependencies, _contextPath));
-		}
-	}
-
 	private String _removeEnclosingCurlyBraces(JSONObject jsonObject) {
 		String json = jsonObject.toString();
 
@@ -370,9 +328,6 @@ public class JSConfigGeneratorPackage {
 							"replaced with Liferay-JS-Submodules-Bridge");
 				}
 			}
-
-			_populateJSConfigGeneratorModules(
-				unversionedConfigurationJSONObject);
 		}
 		catch (IOException ioException) {
 			throw new RuntimeException(ioException);
@@ -384,9 +339,6 @@ public class JSConfigGeneratorPackage {
 
 	private final boolean _applyVersioning;
 	private final Bundle _bundle;
-	private final String _contextPath;
-	private final List<JSConfigGeneratorModule> _jsConfigGeneratorModules =
-		new ArrayList<>();
 	private final String _name;
 	private String _unversionedConfiguration = "";
 	private String _unversionedMapsConfiguration = "";

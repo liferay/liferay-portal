@@ -470,9 +470,7 @@ public class NPMRegistryImpl implements NPMRegistry {
 					}
 
 					return new JSConfigGeneratorPackage(
-						_applyVersioning, bundle,
-						(String)serviceReference.getProperty(
-							"osgi.web.contextpath"));
+						_applyVersioning, bundle);
 				}
 
 				@Override

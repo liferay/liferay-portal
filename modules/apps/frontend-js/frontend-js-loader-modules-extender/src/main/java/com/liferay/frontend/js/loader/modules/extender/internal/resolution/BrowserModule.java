@@ -16,8 +16,7 @@ import java.util.Map;
  * The loader has no notion of package names or versions, it just uses module
  * names and paths for fetching them, thus a module name in the loader is the
  * same as a module ID in the server's domain (see
- * {@link JSModule#getResolvedId()} and {@link JSConfigGeneratorModule#getId()}
- * ).
+ * {@link JSModule#getResolvedId()}).
  *
  * @author Rodolfo Roza Miranda
  * @review
