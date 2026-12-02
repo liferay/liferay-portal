@@ -121,6 +121,47 @@ public class LayoutPreviewRendererTest {
 	}
 
 	@Test
+	public void testRenderContent() throws Exception {
+		Layout layout = _addLayout();
+
+		FragmentEntryLink fragmentEntryLink = _addFragmentEntryLink(layout);
+
+		Layout siblingLayout = _addLayout();
+
+		FragmentEntryLink siblingFragmentEntryLink = _addFragmentEntryLink(
+			siblingLayout);
+
+		String content = _layoutPreviewRenderer.renderContent(
+			_layoutLocalService.getLayout(layout.getPlid()), LocaleUtil.US,
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				layout.getPlid()));
+
+		Assert.assertThat(
+			content, CoreMatchers.containsString(fragmentEntryLink.getHtml()));
+		Assert.assertThat(
+			content,
+			CoreMatchers.not(
+				CoreMatchers.containsString(
+					siblingFragmentEntryLink.getHtml())));
+
+		Theme theme = _themeLocalService.fetchTheme(
+			TestPropsValues.getCompanyId(),
+			PropsValues.DEFAULT_REGULAR_THEME_ID);
+
+		Assert.assertThat(
+			content,
+			CoreMatchers.not(
+				CoreMatchers.containsString(
+					"/o/" + theme.getServletContextName() + "/css/main.")));
+
+		Assert.assertThat(
+			content, CoreMatchers.not(CoreMatchers.containsString("<body")));
+		Assert.assertThat(
+			content,
+			CoreMatchers.not(CoreMatchers.containsString("signed-out")));
+	}
+
+	@Test
 	public void testRenderLayoutOfOtherSite() throws Exception {
 		GroupTestUtil.updateDisplaySettings(
 			_group.getGroupId(), Arrays.asList(LocaleUtil.SPAIN, LocaleUtil.US),
