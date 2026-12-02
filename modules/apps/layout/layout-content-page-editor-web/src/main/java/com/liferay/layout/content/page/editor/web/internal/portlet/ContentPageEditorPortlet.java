@@ -123,7 +123,7 @@ public class ContentPageEditorPortlet extends MVCPortlet {
 			themeDisplay.getPermissionChecker();
 
 		try {
-			if ((layout == null) || !layout.isDraftLayout() ||
+			if ((layout == null) ||
 				!_layoutPermission.containsLayoutUpdatePermission(
 					permissionChecker, layout)) {
 
