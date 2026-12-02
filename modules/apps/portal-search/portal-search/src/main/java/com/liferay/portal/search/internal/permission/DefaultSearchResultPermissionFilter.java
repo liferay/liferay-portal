@@ -175,8 +175,7 @@ public class DefaultSearchResultPermissionFilter
 		List<Document> excludeDocs = new ArrayList<>();
 		List<Float> scores = new ArrayList<>();
 
-		boolean companyAdmin = _permissionChecker.isCompanyAdmin(
-			_permissionChecker.getCompanyId());
+		boolean companyAdmin = _permissionChecker.isCompanyAdmin();
 		int status = GetterUtil.getInteger(
 			searchContext.getAttribute(Field.STATUS),
 			WorkflowConstants.STATUS_APPROVED);
