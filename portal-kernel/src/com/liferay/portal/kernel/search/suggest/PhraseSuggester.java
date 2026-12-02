@@ -176,10 +176,6 @@ public class PhraseSuggester extends BaseSuggester {
 			return _maxEdits;
 		}
 
-		public Integer getMaxExpansions() {
-			return _maxExpansions;
-		}
-
 		public Integer getMaxInspections() {
 			return _maxInspections;
 		}
@@ -237,10 +233,6 @@ public class PhraseSuggester extends BaseSuggester {
 			_maxEdits = maxEdits;
 		}
 
-		public void setMaxExpansions(Integer maxExpansions) {
-			_maxExpansions = maxExpansions;
-		}
-
 		public void setMaxInspections(Integer maxInspections) {
 			_maxInspections = maxInspections;
 		}
@@ -288,7 +280,6 @@ public class PhraseSuggester extends BaseSuggester {
 		private Float _accuracy;
 		private final String _field;
 		private Integer _maxEdits;
-		private Integer _maxExpansions;
 		private Integer _maxInspections;
 		private Integer _maxTermFreq;
 		private Integer _minDocFreq;
