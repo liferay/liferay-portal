@@ -3,13 +3,14 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.launch.internal.entry.permission.test;
+package com.liferay.launch.entry.permission.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.launch.entry.permission.LaunchEntryPermission;
 import com.liferay.object.constants.ObjectActionKeys;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.service.ObjectDefinitionLocalService;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -18,6 +19,7 @@ import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUti
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -73,15 +75,16 @@ public class LaunchEntryPermissionTest {
 		Assert.assertTrue(
 			_launchEntryPermission.hasAddPermission(
 				PermissionCheckerFactoryUtil.create(_user)));
-	}
 
-	@FeatureFlag(enable = false, value = "LPD-72278")
-	@Test
-	public void testHasAddPermissionWithFeatureFlagDisabled() throws Exception {
-		Assert.assertFalse(
-			_launchEntryPermission.hasAddPermission(
-				PermissionCheckerFactoryUtil.create(
-					TestPropsValues.getUser())));
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					false, "LPD-72278")) {
+
+			Assert.assertFalse(
+				_launchEntryPermission.hasAddPermission(
+					PermissionCheckerFactoryUtil.create(
+						TestPropsValues.getUser())));
+		}
 	}
 
 	@Inject
