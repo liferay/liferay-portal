@@ -22,6 +22,12 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 )
 public interface CDNConfiguration {
 
+	@Meta.AD(
+		deflt = "lfr-", description = "cdn-cache-tag-namespace-help",
+		name = "cache-tag-namespace", required = false
+	)
+	public String cacheTagNamespace();
+
 	@Meta.AD(deflt = "false", name = "enabled", required = false)
 	public boolean enabled();
 
