@@ -322,7 +322,7 @@ public class BatchTestEntityResourceTest
 			testVulcanCRUDItemDelegate_getUriInfo()
 		).user(
 			testVulcanCRUDItemDelegate_getUser()
-		).build();
+		).buildWithSafeCloseable();
 	}
 
 	private JSONObject _getBatchTestEntityJSONObject(

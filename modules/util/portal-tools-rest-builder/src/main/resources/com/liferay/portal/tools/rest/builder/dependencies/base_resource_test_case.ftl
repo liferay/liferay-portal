@@ -1390,7 +1390,7 @@ public abstract class Base${schemaName}ResourceTestCase {
 					).user(
 						testVulcanCRUDItemDelegate_getUser()
 					<#if freeMarkerTool.isVersionCompatible(configYAML, 18)>
-						).build()) {
+						).buildWithSafeCloseable()) {
 
 							Object item = vulcanCRUDItemDelegateSafeCloseable.getItem(post${schemaName}.${getIdMethodName}());
 

@@ -539,7 +539,7 @@ public class SearchResultResourceImpl extends BaseSearchResultResourceImpl {
 											contextUriInfo
 										).user(
 											contextUser
-										).build()) {
+										).buildWithSafeCloseable()) {
 
 							return vulcanCRUDItemDelegateSafeCloseable.
 								fetchItem(entryClassPK);

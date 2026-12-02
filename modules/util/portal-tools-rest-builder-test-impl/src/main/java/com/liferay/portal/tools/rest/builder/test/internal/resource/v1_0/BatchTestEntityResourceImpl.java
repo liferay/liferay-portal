@@ -390,7 +390,7 @@ public class BatchTestEntityResourceImpl
 												contextUriInfo
 											).user(
 												contextUser
-											).build()) {
+											).buildWithSafeCloseable()) {
 
 								return vulcanCRUDItemDelegateSafeCloseable.
 									fetchItem(originalBatchTestEntity.getId());

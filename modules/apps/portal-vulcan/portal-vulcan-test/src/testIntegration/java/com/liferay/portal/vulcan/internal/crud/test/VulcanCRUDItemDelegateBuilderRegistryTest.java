@@ -92,7 +92,7 @@ public class VulcanCRUDItemDelegateBuilderRegistryTest {
 	}
 
 	@Test
-	public void testBuild() throws Exception {
+	public void testBuildWithSafeCloseable() throws Exception {
 		UriInfo uriInfo1 = ProxyFactory.newDummyInstance(UriInfo.class);
 		UriInfo uriInfo2 = ProxyFactory.newDummyInstance(UriInfo.class);
 
@@ -158,7 +158,7 @@ public class VulcanCRUDItemDelegateBuilderRegistryTest {
 			uriInfo
 		).user(
 			TestPropsValues.getUser()
-		).build();
+		).buildWithSafeCloseable();
 	}
 
 	private static final String _ENTITY_CLASS_NAME =

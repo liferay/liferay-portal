@@ -284,7 +284,7 @@ public class PerformanceTopAssetResourceImpl
 									contextUriInfo
 								).user(
 									contextUser
-								).build()) {
+								).buildWithSafeCloseable()) {
 
 						return vulcanCRUDItemDelegateSafeCloseable.fetchItem(
 							objectEntry.getObjectEntryId());

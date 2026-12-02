@@ -895,7 +895,7 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 			}
 		).user(
 			UserTestUtil.getAdminUser(testCompany.getCompanyId())
-		).build();
+		).buildWithSafeCloseable();
 	}
 
 	private void _testGetSiteSitePageRenderedPage() throws Exception {
