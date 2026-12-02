@@ -15,7 +15,7 @@ interface IOAuth2ClientFromParametersOptions {
 	tokenURL?: string;
 }
 
-interface IOAuth2ClientFromUserAgentApplicationOptions {
+export interface IOAuth2ClientFromUserAgentApplicationOptions {
 	debug?: boolean;
 	resource?: string | Array<string>;
 }

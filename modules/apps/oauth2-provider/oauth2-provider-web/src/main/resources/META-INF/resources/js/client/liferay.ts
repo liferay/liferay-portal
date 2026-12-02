@@ -5,6 +5,7 @@
 
 import {
 	FromParameters,
+	IOAuth2ClientFromUserAgentApplicationOptions,
 	OAuth2Client,
 	getAuthorizeURL,
 	getTokenURL,
@@ -25,7 +26,7 @@ window.Liferay.OAuth2Client = {
 
 	FromUserAgentApplication(
 		userAgentApplicationName: string,
-		options?: boolean | {debug?: boolean; resource?: string | Array<string>}
+		options?: boolean | IOAuth2ClientFromUserAgentApplicationOptions
 	) {
 		const userAgentApplication = Liferay.OAuth2.getUserAgentApplication(
 			userAgentApplicationName
