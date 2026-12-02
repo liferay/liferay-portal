@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.osb.faro.web.internal.model.listener.test;
+package com.liferay.osb.faro.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
@@ -34,7 +34,7 @@ import org.junit.runner.RunWith;
  * @author Eudaldo Alonso
  */
 @RunWith(Arquillian.class)
-public class FaroProjectModelListenerTest {
+public class FaroProjectLocalServiceTest {
 
 	@ClassRule
 	@Rule
@@ -42,7 +42,7 @@ public class FaroProjectModelListenerTest {
 		new LiferayIntegrationTestRule();
 
 	@Test
-	public void testOnAfterCreate() throws Exception {
+	public void testAddFaroProject() throws Exception {
 		FaroProject faroProject = _faroProjectLocalService.addFaroProject(
 			TestPropsValues.getUserId(), RandomTestUtil.randomString(), null,
 			null, null, null, Collections.emptyList(), null, null, null, null,
@@ -61,7 +61,7 @@ public class FaroProjectModelListenerTest {
 	}
 
 	@Test
-	public void testOnAfterCreateWithLDPPlan() throws Exception {
+	public void testAddFaroProjectWithLDPPlan() throws Exception {
 		FaroProject faroProject = _faroProjectLocalService.addFaroProject(
 			TestPropsValues.getUserId(), RandomTestUtil.randomString(), null,
 			null, null, null, Collections.emptyList(), null, null, null, null,
@@ -83,7 +83,7 @@ public class FaroProjectModelListenerTest {
 	}
 
 	@Test
-	public void testOnAfterUpdate() throws Exception {
+	public void testUpdateFaroProject() throws Exception {
 		FaroProject faroProject = _faroProjectLocalService.addFaroProject(
 			TestPropsValues.getUserId(), RandomTestUtil.randomString(), null,
 			null, null, null, Collections.emptyList(), null, null, null, null,
@@ -129,6 +129,31 @@ public class FaroProjectModelListenerTest {
 			"liferay-data-platform-master");
 		_assertFaviconFileEntryERC(
 			"AC_FAVICON", faroProject.getGroupId(),
+			"liferay-data-platform-settings-master");
+	}
+
+	@Test
+	public void testUpdateSubscription() throws Exception {
+		FaroProject faroProject = _faroProjectLocalService.addFaroProject(
+			TestPropsValues.getUserId(), RandomTestUtil.randomString(), null,
+			null, null, null, Collections.emptyList(), null, null, null, null,
+			null, FaroProjectConstants.STATE_READY, StringPool.BLANK,
+			StringPool.UTC, null);
+
+		faroProject = _faroProjectLocalService.updateSubscription(
+			faroProject.getFaroProjectId(),
+			JSONUtil.put(
+				"name", ProductConstants.PRODUCT_ENTRY_NAME_DATA_PLATFORM
+			).toString());
+
+		_assertFaviconFileEntryERC(
+			"LDP_FAVICON", faroProject.getGroupId(),
+			"liferay-data-platform-editor-master");
+		_assertFaviconFileEntryERC(
+			"LDP_FAVICON", faroProject.getGroupId(),
+			"liferay-data-platform-master");
+		_assertFaviconFileEntryERC(
+			"LDP_FAVICON", faroProject.getGroupId(),
 			"liferay-data-platform-settings-master");
 	}
 

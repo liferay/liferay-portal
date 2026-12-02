@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.osb.faro.constants.FaroProjectConstants;
 import com.liferay.osb.faro.constants.FaroUserConstants;
 import com.liferay.osb.faro.model.FaroProject;
+import com.liferay.osb.faro.model.FaroUser;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
 import com.liferay.osb.faro.service.FaroUserLocalService;
 import com.liferay.petra.string.StringPool;
@@ -16,6 +17,7 @@ import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.service.RoleLocalService;
+import com.liferay.portal.kernel.service.UserGroupRoleLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -51,29 +53,86 @@ public class FaroUserLocalServiceTest {
 			null, FaroProjectConstants.STATE_READY, StringPool.BLANK,
 			StringPool.UTC, null);
 
-		Role role = _roleLocalService.getRole(
-			TestPropsValues.getCompanyId(), RoleConstants.SITE_MEMBER);
-		User user = UserTestUtil.addUser();
-
-		_faroUserLocalService.addFaroUser(
-			TestPropsValues.getUserId(), faroProject.getGroupId(),
-			user.getUserId(), role.getRoleId(), user.getEmailAddress(),
-			FaroUserConstants.STATUS_APPROVED, false);
+		FaroUser faroUser = _addFaroUser(
+			faroProject.getGroupId(), RoleConstants.SITE_MEMBER,
+			FaroUserConstants.STATUS_APPROVED);
 
 		Assert.assertTrue(
 			_userLocalService.hasGroupUser(
-				faroProject.getGroupId(), user.getUserId()));
+				faroUser.getGroupId(), faroUser.getLiveUserId()));
 
-		user = UserTestUtil.addUser();
-
-		_faroUserLocalService.addFaroUser(
-			TestPropsValues.getUserId(), faroProject.getGroupId(),
-			user.getUserId(), role.getRoleId(), user.getEmailAddress(),
-			FaroUserConstants.STATUS_PENDING, false);
+		faroUser = _addFaroUser(
+			faroProject.getGroupId(), RoleConstants.SITE_MEMBER,
+			FaroUserConstants.STATUS_PENDING);
 
 		Assert.assertFalse(
 			_userLocalService.hasGroupUser(
-				faroProject.getGroupId(), user.getUserId()));
+				faroUser.getGroupId(), faroUser.getLiveUserId()));
+
+		Assert.assertTrue(
+			_hasWorkspaceAdministratorRole(
+				_addFaroUser(
+					faroProject.getGroupId(), RoleConstants.SITE_ADMINISTRATOR,
+					FaroUserConstants.STATUS_APPROVED)));
+		Assert.assertFalse(
+			_hasWorkspaceAdministratorRole(
+				_addFaroUser(
+					faroProject.getGroupId(), RoleConstants.SITE_MEMBER,
+					FaroUserConstants.STATUS_APPROVED)));
+		Assert.assertTrue(
+			_hasWorkspaceAdministratorRole(
+				_addFaroUser(
+					faroProject.getGroupId(), RoleConstants.SITE_OWNER,
+					FaroUserConstants.STATUS_APPROVED)));
+		Assert.assertFalse(
+			_hasWorkspaceAdministratorRole(
+				_addFaroUser(
+					faroProject.getGroupId(), RoleConstants.SITE_OWNER,
+					FaroUserConstants.STATUS_PENDING)));
+	}
+
+	@Test
+	public void testUpdateFaroUser() throws Exception {
+		FaroProject faroProject = _faroProjectLocalService.addFaroProject(
+			TestPropsValues.getUserId(), RandomTestUtil.randomString(), null,
+			null, null, null, Collections.emptyList(), null, null, null, null,
+			null, FaroProjectConstants.STATE_READY, StringPool.BLANK,
+			StringPool.UTC, null);
+
+		FaroUser faroUser = _addFaroUser(
+			faroProject.getGroupId(), RoleConstants.SITE_OWNER,
+			FaroUserConstants.STATUS_APPROVED);
+
+		Assert.assertTrue(_hasWorkspaceAdministratorRole(faroUser));
+
+		Role role = _roleLocalService.getRole(
+			TestPropsValues.getCompanyId(), RoleConstants.SITE_MEMBER);
+
+		faroUser.setRoleId(role.getRoleId());
+
+		faroUser = _faroUserLocalService.updateFaroUser(faroUser);
+
+		Assert.assertFalse(_hasWorkspaceAdministratorRole(faroUser));
+	}
+
+	private FaroUser _addFaroUser(long groupId, String roleName, int status)
+		throws Exception {
+
+		Role role = _roleLocalService.getRole(
+			TestPropsValues.getCompanyId(), roleName);
+		User user = UserTestUtil.addUser();
+
+		return _faroUserLocalService.addFaroUser(
+			TestPropsValues.getUserId(), groupId, user.getUserId(),
+			role.getRoleId(), user.getEmailAddress(), status, false);
+	}
+
+	private boolean _hasWorkspaceAdministratorRole(FaroUser faroUser)
+		throws Exception {
+
+		return _userGroupRoleLocalService.hasUserGroupRole(
+			faroUser.getLiveUserId(), faroUser.getGroupId(),
+			"Workspace Administrator");
 	}
 
 	@Inject
@@ -84,6 +143,9 @@ public class FaroUserLocalServiceTest {
 
 	@Inject
 	private RoleLocalService _roleLocalService;
+
+	@Inject
+	private UserGroupRoleLocalService _userGroupRoleLocalService;
 
 	@Inject
 	private UserLocalService _userLocalService;
