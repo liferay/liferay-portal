@@ -29,7 +29,7 @@ definition {
 	macro viewNoUnrelatedPreviews() {
 		ServerAdministration.openServerAdmin();
 
-		ServerAdministration.executeServerResourcesActions(actionsDescription = "Remove DL Preview Change Tracking Store Content Data");
+		ServerAdministration.executeServerResourcesActions(actionsDescription = "Remove dl preview change tracking store content data.");
 
 		PublicationsNavigator.openPublicationsAdmin();
 
