@@ -21,6 +21,7 @@ import {
 import {CardSelectors} from '../main/utils/selectors';
 import {signInToAnalyticsCloud} from '../main/utils/signInToAnalyticsCloud';
 import {changeTimeFilter} from '../main/utils/time-filter';
+import {searchByTerm} from '../main/utils/utils';
 
 const test = mergeTests(
 	apiHelpersTest,
@@ -544,9 +545,11 @@ test(
 				.getByRole('link', {exact: true, name: 'Attributes'})
 				.click();
 
-			await page.getByPlaceholder('Search').fill(attributeName);
+			await page.waitForURL(
+				(url) => url.searchParams.get('tab') === 'local'
+			);
 
-			await page.keyboard.press('Enter');
+			await searchByTerm({page, searchTerm: attributeName});
 		}
 
 		const dataTypeByAttribute: Array<[string, string]> = [
@@ -632,9 +635,11 @@ test(
 				.getByRole('link', {exact: true, name: 'Attributes'})
 				.click();
 
-			await page.getByPlaceholder('Search').fill(attributeName);
+			await page.waitForURL(
+				(url) => url.searchParams.get('tab') === 'local'
+			);
 
-			await page.keyboard.press('Enter');
+			await searchByTerm({page, searchTerm: attributeName});
 
 			await page
 				.getByRole('link', {exact: true, name: attributeName})
@@ -686,9 +691,7 @@ test(
 			'pageDescription',
 			'pageTitle',
 		]) {
-			await page.getByPlaceholder('Search').fill(globalAttribute);
-
-			await page.keyboard.press('Enter');
+			await searchByTerm({page, searchTerm: globalAttribute});
 
 			await expect(
 				page.getByRole('link', {exact: true, name: globalAttribute})
@@ -697,9 +700,7 @@ test(
 
 		// A name that matches no global attribute yields the empty state
 
-		await page.getByPlaceholder('Search').fill('acqa');
-
-		await page.keyboard.press('Enter');
+		await searchByTerm({page, searchTerm: 'acqa'});
 
 		await expect(page.getByText('No Results Were Found')).toBeVisible();
 	}
@@ -911,9 +912,7 @@ test(
 );
 
 async function searchCustomEventList(page: Page, query: string) {
-	await page.getByPlaceholder('Search').fill(query);
-
-	await page.keyboard.press('Enter');
+	await searchByTerm({page, searchTerm: query});
 }
 
 test(
@@ -1058,9 +1057,7 @@ test(
 				projectID: project.groupId,
 			});
 
-			await page.getByPlaceholder('Search').fill(eventName);
-
-			await page.keyboard.press('Enter');
+			await searchByTerm({page, searchTerm: eventName});
 
 			// The event is listed but no admin controls are available
 
@@ -1113,9 +1110,7 @@ test(
 				projectID: project.groupId,
 			});
 
-			await page.getByPlaceholder('Search').fill(eventName);
-
-			await page.keyboard.press('Enter');
+			await searchByTerm({page, searchTerm: eventName});
 
 			await page.getByRole('row', {name: eventName}).hover();
 
@@ -1139,9 +1134,7 @@ test(
 		// Sorting by either column keeps the three blocked events listed
 
 		for (const columnName of ['Event Name', 'Last Seen']) {
-			await page.getByPlaceholder('Search').fill(prefix);
-
-			await page.keyboard.press('Enter');
+			await searchByTerm({page, searchTerm: prefix});
 
 			await page.getByText(columnName, {exact: true}).click();
 
