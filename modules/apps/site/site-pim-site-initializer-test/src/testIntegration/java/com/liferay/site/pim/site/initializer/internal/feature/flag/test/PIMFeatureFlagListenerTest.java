@@ -87,10 +87,10 @@ public class PIMFeatureFlagListenerTest {
 			ObjectDefinitionConstants.SCOPE_DEPOT,
 			pimBasicProductObjectDefinition.getScope());
 
-		_assertObjectDefinitionSetting(
-			"domain", pimBasicProductObjectDefinition, "space");
 		_assertObjectFieldLocalized(
 			"description", pimBasicProductObjectDefinition);
+		_assertObjectDefinitionSetting(
+			"domain", pimBasicProductObjectDefinition, "space");
 		_assertObjectFieldLocalized("title", pimBasicProductObjectDefinition);
 
 		ObjectDefinition pimLinkObjectDefinition =
