@@ -47,23 +47,8 @@ export interface IOrderableTableProps<T extends object> {
 	>['items'];
 	creationMenuLabel?: string;
 	fields: Array<IOrderableTableField<T>>;
-
-	/**
-	 * Returns a value that identifies the item among the others. It is used
-	 * as the row key and to build the order passed to `onOrderChange`.
-	 */
 	getItemId: (item: T) => string;
-
-	/**
-	 * Returns the name used in the label of the item's drag handle. Defaults
-	 * to the item's `label` or, when it has none, its first field.
-	 */
 	getItemLabel?: (item: T) => string;
-
-	/**
-	 * Returns false for items that cannot be moved. They show no drag handle,
-	 * but other items can still be placed before or after them.
-	 */
 	isItemMovable?: (item: T) => boolean;
 	items: Array<T>;
 	noItemsButtonLabel?: string;
