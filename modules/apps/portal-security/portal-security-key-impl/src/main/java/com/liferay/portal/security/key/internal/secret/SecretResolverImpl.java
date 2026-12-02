@@ -351,7 +351,6 @@ public class SecretResolverImpl implements SecretResolver {
 		else if (secretContext instanceof
 					SettingsSecretContext settingsSecretContext) {
 
-			String key = secretContext.getKey();
 			SettingsLocator settingsLocator =
 				settingsSecretContext.getSettingsLocator();
 
@@ -361,8 +360,8 @@ public class SecretResolverImpl implements SecretResolver {
 
 				_putCompanyScopes(
 					companyServiceSettingsLocator.getCompanyId(),
-					companyServiceSettingsLocator.getConfigurationPid(), key,
-					secretIdentifierMap,
+					companyServiceSettingsLocator.getConfigurationPid(),
+					secretContext.getKey(), secretIdentifierMap,
 					companyServiceSettingsLocator.getSettingsId());
 			}
 			else if (settingsLocator instanceof
@@ -374,12 +373,12 @@ public class SecretResolverImpl implements SecretResolver {
 
 				_putGroupScopes(
 					groupServiceSettingsLocator.getConfigurationPid(), group,
-					key, secretIdentifierMap,
+					secretContext.getKey(), secretIdentifierMap,
 					groupServiceSettingsLocator.getSettingsId());
 				_putCompanyScopes(
 					group.getCompanyId(),
-					groupServiceSettingsLocator.getConfigurationPid(), key,
-					secretIdentifierMap,
+					groupServiceSettingsLocator.getConfigurationPid(),
+					secretContext.getKey(), secretIdentifierMap,
 					groupServiceSettingsLocator.getSettingsId());
 			}
 			else if (settingsLocator instanceof
@@ -401,7 +400,7 @@ public class SecretResolverImpl implements SecretResolver {
 
 				secretIdentifierMap.put(
 					_getPreferenceIdentifier(
-						key,
+						secretContext.getKey(),
 						ExtendedObjectClassDefinition.Scope.PORTLET_INSTANCE,
 						StringBundler.concat(
 							ownerId, StringPool.SLASH,
@@ -414,7 +413,7 @@ public class SecretResolverImpl implements SecretResolver {
 
 				secretIdentifierMap.put(
 					SecretIdentifierUtil.getSecretIdentifier(
-						configurationPid, key,
+						configurationPid, secretContext.getKey(),
 						ExtendedObjectClassDefinition.Scope.PORTLET_INSTANCE,
 						portletId),
 					CompanyConstants.SYSTEM);
@@ -424,15 +423,16 @@ public class SecretResolverImpl implements SecretResolver {
 
 				_putGroupScopes(
 					configurationPid,
-					_groupLocalService.getGroup(layout.getGroupId()), key,
-					secretIdentifierMap, portletName);
+					_groupLocalService.getGroup(layout.getGroupId()),
+					secretContext.getKey(), secretIdentifierMap, portletName);
 				_putCompanyScopes(
-					layout.getCompanyId(), configurationPid, key,
-					secretIdentifierMap, portletName);
+					layout.getCompanyId(), configurationPid,
+					secretContext.getKey(), secretIdentifierMap, portletName);
 			}
 			else if (settingsLocator instanceof SystemSettingsLocator) {
 				_putSystemScope(
-					settingsLocator.getSettingsId(), key, secretIdentifierMap);
+					settingsLocator.getSettingsId(), secretContext.getKey(),
+					secretIdentifierMap);
 			}
 			else {
 				throw new IllegalArgumentException(
