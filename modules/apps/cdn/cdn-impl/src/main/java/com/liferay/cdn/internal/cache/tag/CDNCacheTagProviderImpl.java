@@ -31,17 +31,13 @@ public class CDNCacheTagProviderImpl implements CDNCacheTagProvider {
 			CDNCacheTagBuilder cdnCacheTagBuilder = new CDNCacheTagBuilder(
 				cdnConfiguration.cacheTagNamespace());
 
-			cdnCacheTagBuilder.add(className, classPK);
-
-			for (String cacheTag : cdnCacheTagBuilder.build()) {
-				return cacheTag;
-			}
+			return cdnCacheTagBuilder.get(className, classPK);
 		}
 		catch (ConfigurationException configurationException) {
 			_log.error(configurationException);
-		}
 
-		return null;
+			return null;
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

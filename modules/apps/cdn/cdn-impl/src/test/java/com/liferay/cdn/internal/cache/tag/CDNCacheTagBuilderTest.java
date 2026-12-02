@@ -5,6 +5,7 @@
 
 package com.liferay.cdn.internal.cache.tag;
 
+import com.liferay.journal.model.JournalArticle;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -56,6 +57,23 @@ public class CDNCacheTagBuilderTest {
 				cacheTagNamespace + "s" + groupId,
 				cacheTagNamespace + "p" + plid),
 			new ArrayList<>(cdnCacheTagBuilder.build()));
+	}
+
+	@Test
+	@TestInfo("LPD-118828")
+	public void testGet() {
+		String cacheTagNamespace = RandomTestUtil.randomString();
+
+		CDNCacheTagBuilder cdnCacheTagBuilder = new CDNCacheTagBuilder(
+			cacheTagNamespace);
+
+		long classPK = RandomTestUtil.randomLong();
+
+		Assert.assertEquals(
+			cacheTagNamespace + "wc" + classPK,
+			cdnCacheTagBuilder.get(JournalArticle.class.getName(), classPK));
+		Assert.assertNull(
+			cdnCacheTagBuilder.get(User.class.getName(), classPK));
 	}
 
 }

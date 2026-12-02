@@ -45,6 +45,16 @@ public class CDNCacheTagBuilder {
 		return _cacheTags;
 	}
 
+	public String get(String className, long classPK) {
+		String prefix = _getPrefix(className);
+
+		if (prefix == null) {
+			return null;
+		}
+
+		return StringBundler.concat(_cacheTagNamespace, prefix, classPK);
+	}
+
 	private String _getPrefix(String className) {
 		if (StringUtil.startsWith(
 				className,
