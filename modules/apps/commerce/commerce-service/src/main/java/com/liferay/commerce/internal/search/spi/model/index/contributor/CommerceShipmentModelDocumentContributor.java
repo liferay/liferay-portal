@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.internal.search.spi.model.index.contributor;
 
-import com.liferay.commerce.address.CommerceAddressFormatter;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
@@ -17,9 +16,13 @@ import com.liferay.commerce.service.CommerceAddressLocalService;
 import com.liferay.commerce.service.CommerceOrderItemLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.service.CommerceShipmentItemLocalService;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -112,9 +115,7 @@ public class CommerceShipmentModelDocumentContributor
 
 			if (commerceAddress != null) {
 				document.addKeyword(
-					"oneLineAddress",
-					_commerceAddressFormatter.getOneLineAddress(
-						commerceAddress));
+					"oneLineAddress", _getOneLineAddress(commerceAddress));
 			}
 
 			Date shippingDate = commerceShipment.getShippingDate();
@@ -161,11 +162,31 @@ public class CommerceShipmentModelDocumentContributor
 		return commerceOrderIds;
 	}
 
+	private String _getOneLineAddress(CommerceAddress commerceAddress)
+		throws PortalException {
+
+		StringBundler sb = new StringBundler(7);
+
+		sb.append(commerceAddress.getStreet1());
+		sb.append(StringPool.COMMA_AND_SPACE);
+
+		sb.append(commerceAddress.getCity());
+		sb.append(StringPool.SPACE);
+
+		Region region = commerceAddress.getRegion();
+
+		if (region != null) {
+			sb.append(region.getRegionCode());
+			sb.append(StringPool.SPACE);
+		}
+
+		sb.append(commerceAddress.getZip());
+
+		return sb.toString();
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		CommerceShipmentModelDocumentContributor.class);
-
-	@Reference
-	private CommerceAddressFormatter _commerceAddressFormatter;
 
 	@Reference
 	private CommerceAddressLocalService _commerceAddressLocalService;
