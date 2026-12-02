@@ -1,6 +1,6 @@
 # Feature Flag Removal
 
-Flags a branch that removes a feature flag: a `feature.flag.<key>=` line that the branch deletes from `portal-impl/src/portal.properties` while no `feature.flag.<key>=` line for the same key remains. Removing a feature flag turns the code behind it on for every installation at once, so every feature flag removal requires a Core Infrastructure performance check before it lands. A removal passes only when someone on the whitelist below runs pr-check, or when this exact commit is the head of an open pull request on `liferay-core-infra/liferay-portal`, from which Core Infrastructure forwards it with `ci:forward` after the review.
+Flags a branch that removes a feature flag: a `feature.flag.<key>=` line that the branch deletes from `portal-impl/src/portal.properties` while no `feature.flag.<key>=` line for the same key remains. Removing a feature flag turns the code behind it on for every installation at once, so every feature flag removal requires a Core Infrastructure performance check before it lands. A removal passes only when someone in `core-infra.txt` runs pr-check, or when this exact commit is the head of an open pull request on `liferay-core-infra/liferay-portal`, from which Core Infrastructure forwards it with `ci:forward` after the review.
 
 ## Match
 
@@ -37,14 +37,9 @@ The grep redirects its output to `/dev/null` rather than taking `--quiet`, becau
 
 When `${FINDINGS}` is empty, the branch removes no feature flag, so the validation passes.
 
-Otherwise, resolve the GitHub login of the person running pr-check with `gh api user --jq '.login'` and check it against the whitelist below. The validation passes when that login is on the whitelist. Add one login per line as the roster changes.
+Otherwise, resolve the GitHub login of the person running pr-check with `gh api user --jq '.login'` and check it against the logins in the first column of `core-infra.txt` next to `SKILL.md`. The validation passes when that login is in the list. Change the roster in `core-infra.txt`, one member per line, never in this file.
 
-```
-shuyangzhou
-tinatian
-```
-
-When the login is not on the whitelist, check whether this exact commit is the head of an open pull request on `liferay-core-infra/liferay-portal`. The validation passes when the command below prints the commit.
+When the login is not in the list, check whether this exact commit is the head of an open pull request on `liferay-core-infra/liferay-portal`. The validation passes when the command below prints the commit.
 
 ```bash
 HEAD_SHA=$(git rev-parse HEAD)
