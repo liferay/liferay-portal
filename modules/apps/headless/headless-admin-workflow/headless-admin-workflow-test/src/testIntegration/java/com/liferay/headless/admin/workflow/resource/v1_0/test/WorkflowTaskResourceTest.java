@@ -1318,6 +1318,10 @@ public class WorkflowTaskResourceTest extends BaseWorkflowTaskResourceTestCase {
 	}
 
 	private void _testGetWorkflowTaskWithSLAResults() throws Exception {
+		Bundle bundle = FrameworkUtil.getBundle(WorkflowTaskResourceTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
 		WorkflowTask workflowTask1 = testGetWorkflowTask_addWorkflowTask();
 
 		long time = (System.currentTimeMillis() / Time.SECOND) * Time.SECOND;
@@ -1328,10 +1332,6 @@ public class WorkflowTaskResourceTest extends BaseWorkflowTaskResourceTestCase {
 		WorkflowMetricsSLATaskResult workflowMetricsSLATaskResult2 =
 			new WorkflowMetricsSLATaskResult(
 				false, new Date(time + Time.HOUR), RandomTestUtil.randomLong());
-
-		Bundle bundle = FrameworkUtil.getBundle(WorkflowTaskResourceTest.class);
-
-		BundleContext bundleContext = bundle.getBundleContext();
 
 		ServiceRegistration<WorkflowMetricsSLATaskResultProvider>
 			serviceRegistration = bundleContext.registerService(

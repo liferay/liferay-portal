@@ -355,9 +355,6 @@ public class SLAKaleoTaskInstanceTokenReindexerTest
 
 				List<SearchHit> searchHitsList = searchHits.getSearchHits();
 
-				Assert.assertEquals(
-					searchHitsList.toString(), 1, searchHitsList.size());
-
 				SearchHit searchHit = searchHitsList.get(0);
 
 				Document document = searchHit.getDocument();
@@ -365,6 +362,9 @@ public class SLAKaleoTaskInstanceTokenReindexerTest
 				Assert.assertEquals(
 					expectedBreachedSLADefinitionIds,
 					document.getLongs("breachedSLADefinitionIds"));
+
+				Assert.assertEquals(
+					searchHitsList.toString(), 1, searchHitsList.size());
 
 				return null;
 			});

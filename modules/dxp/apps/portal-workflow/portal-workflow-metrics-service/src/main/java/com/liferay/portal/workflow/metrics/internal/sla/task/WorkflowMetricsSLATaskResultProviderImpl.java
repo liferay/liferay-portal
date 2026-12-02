@@ -100,6 +100,7 @@ public class WorkflowMetricsSLATaskResultProviderImpl
 			QueriesUtil.term("instanceId", instanceId), termsQuery);
 
 		searchSearchRequest.setQuery(booleanQuery);
+
 		searchSearchRequest.setSelectedFieldNames(
 			"overdueDate", "slaDefinitionId");
 		searchSearchRequest.setSize(slaDefinitionIds.length);
@@ -179,6 +180,7 @@ public class WorkflowMetricsSLATaskResultProviderImpl
 			QueriesUtil.term("status", WorkflowMetricsSLAStatus.NEW.name()));
 
 		searchSearchRequest.setQuery(booleanQuery);
+
 		searchSearchRequest.setSelectedFieldNames(
 			"breached", "slaDefinitionId");
 		searchSearchRequest.setSize(workflowMetricsSLADefinitions.size());
