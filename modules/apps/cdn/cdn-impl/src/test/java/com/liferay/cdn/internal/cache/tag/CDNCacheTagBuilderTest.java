@@ -5,7 +5,6 @@
 
 package com.liferay.cdn.internal.cache.tag;
 
-import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -40,7 +39,6 @@ public class CDNCacheTagBuilderTest {
 		CDNCacheTagBuilder cdnCacheTagBuilder = new CDNCacheTagBuilder(
 			cacheTagNamespace);
 
-		long classNameId = RandomTestUtil.randomLong();
 		long companyId = RandomTestUtil.randomLong();
 		long groupId = RandomTestUtil.randomLong();
 		long plid = RandomTestUtil.randomLong();
@@ -51,18 +49,12 @@ public class CDNCacheTagBuilderTest {
 		cdnCacheTagBuilder.add(Layout.class.getName(), plid);
 		cdnCacheTagBuilder.add(
 			User.class.getName(), RandomTestUtil.randomLong());
-		cdnCacheTagBuilder.addCollection(classNameId, groupId);
-		cdnCacheTagBuilder.addCollection(classNameId, groupId);
-		cdnCacheTagBuilder.addOverflow(groupId);
 
 		Assert.assertEquals(
 			Arrays.asList(
 				cacheTagNamespace + "c" + companyId,
 				cacheTagNamespace + "s" + groupId,
-				cacheTagNamespace + "p" + plid,
-				StringBundler.concat(
-					cacheTagNamespace, "l", groupId, "-", classNameId),
-				cacheTagNamespace + "x" + groupId),
+				cacheTagNamespace + "p" + plid),
 			new ArrayList<>(cdnCacheTagBuilder.build()));
 	}
 

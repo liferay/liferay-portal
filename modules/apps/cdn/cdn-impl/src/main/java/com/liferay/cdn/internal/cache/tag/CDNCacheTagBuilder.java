@@ -41,26 +41,8 @@ public class CDNCacheTagBuilder {
 			StringBundler.concat(_cacheTagNamespace, prefix, classPK));
 	}
 
-	public void addCollection(long classNameId, long groupId) {
-		_cacheTags.add(
-			StringBundler.concat(
-				_cacheTagNamespace, "l", groupId, "-", classNameId));
-	}
-
-	public void addOverflow(long groupId) {
-		_cacheTags.add(StringBundler.concat(_cacheTagNamespace, "x", groupId));
-	}
-
 	public Set<String> build() {
 		return _cacheTags;
-	}
-
-	public boolean hasPrefix(String className) {
-		if (_getPrefix(className) != null) {
-			return true;
-		}
-
-		return false;
 	}
 
 	private String _getPrefix(String className) {
