@@ -10,6 +10,7 @@ import com.liferay.info.item.capability.InfoItemCapability;
 import com.liferay.info.item.provider.InfoItemCapabilitiesProvider;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
@@ -18,6 +19,7 @@ import java.util.Collections;
 import java.util.Dictionary;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -66,11 +68,49 @@ public class TemplateInfoItemCapabilitiesProviderTrackerTest {
 		InfoItemCapabilitiesProvider<Object> infoItemCapabilitiesProvider =
 			() -> Collections.singletonList(infoItemCapability);
 
+		Map<String, Object> properties = HashMapBuilder.<String, Object>put(
+			"item.class.name", RandomTestUtil.randomString()
+		).build();
+
+		ServiceReference<?> serviceReference =
+			(ServiceReference<?>)ProxyUtil.newProxyInstance(
+				ServiceReference.class.getClassLoader(),
+				new Class<?>[] {ServiceReference.class},
+				(proxy, method, arguments) -> {
+					String methodName = method.getName();
+
+					if (methodName.equals("equals")) {
+						return proxy == arguments[0];
+					}
+
+					if (methodName.equals("getProperty")) {
+						return properties.get(arguments[0]);
+					}
+
+					if (methodName.equals("hashCode")) {
+						return System.identityHashCode(proxy);
+					}
+
+					return null;
+				});
+
+		List<String> methodNames = new ArrayList<>();
+
 		ServiceRegistration<?> serviceRegistration =
 			(ServiceRegistration<?>)ProxyUtil.newProxyInstance(
 				ServiceRegistration.class.getClassLoader(),
 				new Class<?>[] {ServiceRegistration.class},
-				(proxy, method, arguments) -> null);
+				(proxy, method, arguments) -> {
+					String methodName = method.getName();
+
+					methodNames.add(methodName);
+
+					if (methodName.equals("getReference")) {
+						return serviceReference;
+					}
+
+					return null;
+				});
 
 		List<Dictionary<String, Object>> dictionaries = new ArrayList<>();
 		List<ServiceListener> serviceListeners = new ArrayList<>();
@@ -80,6 +120,8 @@ public class TemplateInfoItemCapabilitiesProviderTrackerTest {
 			new Class<?>[] {BundleContext.class},
 			(proxy, method, arguments) -> {
 				String methodName = method.getName();
+
+				methodNames.add(methodName);
 
 				if (methodName.equals("addServiceListener")) {
 					serviceListeners.add((ServiceListener)arguments[0]);
@@ -120,37 +162,11 @@ public class TemplateInfoItemCapabilitiesProviderTrackerTest {
 
 		ServiceListener serviceListener = serviceListeners.get(0);
 
-		Assert.assertEquals(
-			serviceListeners.toString(), 1, serviceListeners.size());
-
-		ServiceReference<?> serviceReference =
-			(ServiceReference<?>)ProxyUtil.newProxyInstance(
-				ServiceReference.class.getClassLoader(),
-				new Class<?>[] {ServiceReference.class},
-				(proxy, method, arguments) -> {
-					String methodName = method.getName();
-
-					if (methodName.equals("equals")) {
-						return proxy == arguments[0];
-					}
-
-					if (methodName.equals("getProperty")) {
-						if (arguments[0].equals("item.class.name")) {
-							return RandomTestUtil.randomString();
-						}
-
-						return null;
-					}
-
-					if (methodName.equals("hashCode")) {
-						return System.identityHashCode(proxy);
-					}
-
-					return null;
-				});
-
 		serviceListener.serviceChanged(
 			new ServiceEvent(ServiceEvent.REGISTERED, serviceReference));
+
+		Assert.assertEquals(
+			serviceListeners.toString(), 1, serviceListeners.size());
 
 		Dictionary<String, Object> dictionary = dictionaries.get(0);
 
@@ -159,6 +175,26 @@ public class TemplateInfoItemCapabilitiesProviderTrackerTest {
 			dictionary.get(Constants.SERVICE_RANKING));
 
 		Assert.assertEquals(dictionaries.toString(), 1, dictionaries.size());
+		Assert.assertEquals(
+			methodNames.toString(), 1,
+			Collections.frequency(methodNames, "ungetService"));
+
+		properties.put(Constants.SERVICE_RANKING, RandomTestUtil.randomInt());
+
+		serviceListener.serviceChanged(
+			new ServiceEvent(ServiceEvent.MODIFIED, serviceReference));
+
+		Assert.assertEquals(dictionaries.toString(), 1, dictionaries.size());
+		Assert.assertEquals(
+			methodNames.toString(), 0,
+			Collections.frequency(methodNames, "unregister"));
+
+		serviceListener.serviceChanged(
+			new ServiceEvent(ServiceEvent.UNREGISTERING, serviceReference));
+
+		Assert.assertEquals(
+			methodNames.toString(), 1,
+			Collections.frequency(methodNames, "unregister"));
 	}
 
 }
