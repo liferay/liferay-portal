@@ -165,7 +165,7 @@ public class AddSegmentsExperimentMVCActionCommandTest {
 					segmentsExperience.getPlid());
 
 			Assert.assertEquals(
-				liferayAnalyticsURL + "/tests/overview/" +
+				liferayAnalyticsURL + "/test?id=" +
 					segmentsExperiment.getSegmentsExperimentKey(),
 				segmentsExperimentJSONObject.getString("detailsURL"));
 
@@ -350,7 +350,7 @@ public class AddSegmentsExperimentMVCActionCommandTest {
 					_layout.getPlid());
 
 			Assert.assertEquals(
-				liferayAnalyticsURL + "/tests/overview/" +
+				liferayAnalyticsURL + "/test?id=" +
 					segmentsExperiment.getSegmentsExperimentKey(),
 				segmentsExperimentJSONObject.getString("detailsURL"));
 
