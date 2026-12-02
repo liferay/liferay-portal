@@ -7,7 +7,6 @@ package com.liferay.osb.faro.web.internal.model.listener;
 
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.web.internal.helper.WorkspaceSiteHelper;
-import com.liferay.osb.faro.web.internal.util.FaroNavigationUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
@@ -37,15 +36,13 @@ public class FaroProjectModelListener extends BaseModelListener<FaroProject> {
 		FaroProject originalFaroProject, FaroProject faroProject) {
 
 		try {
-			boolean ldpEnabled = FaroNavigationUtil.isLDPEnabled(faroProject);
+			boolean dataPlatform = faroProject.isDataPlatform();
 
-			if (FaroNavigationUtil.isLDPEnabled(originalFaroProject) !=
-					ldpEnabled) {
-
+			if (originalFaroProject.isDataPlatform() != dataPlatform) {
 				_workspaceSiteHelper.updateLayoutPermissions(
-					faroProject, ldpEnabled);
+					dataPlatform, faroProject);
 
-				if (ldpEnabled) {
+				if (dataPlatform) {
 					_workspaceSiteHelper.updateMasterLayouts(
 						"LDP_FAVICON", faroProject.getGroupId());
 				}
@@ -58,7 +55,7 @@ public class FaroProjectModelListener extends BaseModelListener<FaroProject> {
 						faroProject.isRecommendationsEnabled()) {
 
 				_workspaceSiteHelper.updateLayoutPermissions(
-					faroProject, ldpEnabled);
+					dataPlatform, faroProject);
 			}
 		}
 		catch (Exception exception) {

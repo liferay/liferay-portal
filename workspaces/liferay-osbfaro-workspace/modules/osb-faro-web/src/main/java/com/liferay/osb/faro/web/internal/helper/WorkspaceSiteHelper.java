@@ -11,7 +11,6 @@ import com.liferay.osb.faro.constants.FaroUserConstants;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.model.FaroUser;
 import com.liferay.osb.faro.service.FaroUserLocalService;
-import com.liferay.osb.faro.web.internal.util.FaroNavigationUtil;
 import com.liferay.osb.faro.web.internal.util.SiteInitializerUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
@@ -56,11 +55,11 @@ public class WorkspaceSiteHelper {
 
 		SiteInitializerUtil.initialize(group, _siteInitializer);
 
-		boolean ldpEnabled = FaroNavigationUtil.isLDPEnabled(faroProject);
+		boolean dataPlatform = faroProject.isDataPlatform();
 
-		updateLayoutPermissions(faroProject, ldpEnabled);
+		updateLayoutPermissions(dataPlatform, faroProject);
 
-		if (!ldpEnabled) {
+		if (!dataPlatform) {
 			updateMasterLayouts("AC_FAVICON", group.getGroupId());
 		}
 
@@ -73,7 +72,7 @@ public class WorkspaceSiteHelper {
 	}
 
 	public void updateLayoutPermissions(
-			FaroProject faroProject, boolean ldpEnabled)
+			boolean dataPlatform, FaroProject faroProject)
 		throws Exception {
 
 		List<Layout> layouts = _layoutLocalService.getLayouts(
@@ -95,7 +94,7 @@ public class WorkspaceSiteHelper {
 			}
 
 			_updateLayoutPermission(
-				faroProject, faroRequirement, layout, ldpEnabled, role);
+				dataPlatform, faroProject, faroRequirement, layout, role);
 		}
 	}
 
@@ -155,14 +154,14 @@ public class WorkspaceSiteHelper {
 	}
 
 	private void _updateLayoutPermission(
-			FaroProject faroProject, String faroRequirement, Layout layout,
-			boolean ldpEnabled, Role role)
+			boolean dataPlatform, FaroProject faroProject,
+			String faroRequirement, Layout layout, Role role)
 		throws Exception {
 
 		String[] actionIds = {};
 
-		if ((faroRequirement.equals("ac") && !ldpEnabled) ||
-			(faroRequirement.equals("ldp") && ldpEnabled) ||
+		if ((faroRequirement.equals("ac") && !dataPlatform) ||
+			(faroRequirement.equals("ldp") && dataPlatform) ||
 			(faroRequirement.equals("recommendations") &&
 			 faroProject.isRecommendationsEnabled())) {
 
