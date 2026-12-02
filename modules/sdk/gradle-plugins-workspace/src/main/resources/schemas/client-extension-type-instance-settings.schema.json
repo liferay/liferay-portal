@@ -739,6 +739,12 @@
 		},
 		{
 			"properties": {
+				"cacheTagNamespace": {
+					"default": "lfr-",
+					"description": "Set the prefix of every cache tag, so the cache tags added by the portal never match the cache tags added by the CDN or by another environment that shares the CDN service.",
+					"title": "Cache Tag Namespace",
+					"type": "string"
+				},
 				"enabled": {
 					"default": false,
 					"title": "Enabled",
@@ -2717,7 +2723,7 @@
 				},
 				"enabled": {
 					"default": false,
-					"description": "Enabling multi-factor authentication implies enabling Email One-Time Password. It is strongly advised that other forms of user authentication that only support a single factor are disabled (e.g. Basic, Digest, WEBDAV).",
+					"description": "Enable email one-time password. Enabling it also enables multi-factor authentication. It is strongly advised that other forms of user authentication that only support a single factor are disabled.",
 					"title": "Enabled",
 					"type": "boolean"
 				},
@@ -2741,7 +2747,7 @@
 				},
 				"pid": {
 					"const": "com.liferay.multi.factor.authentication.email.otp.configuration.MFAEmailOTPConfiguration",
-					"title": "Multi-Factor Authentication and Email One-Time Password Configuration"
+					"title": "Email One-Time Password Configuration"
 				},
 				"resendEmailTimeout": {
 					"default": 30,
@@ -2759,7 +2765,7 @@
 			"required": [
 				"pid"
 			],
-			"title": "Multi-Factor Authentication and Email One-Time Password Configuration"
+			"title": "Email One-Time Password Configuration"
 		},
 		{
 			"properties": {
@@ -2929,6 +2935,24 @@
 				"pid"
 			],
 			"title": "Time-Based One-Time Password Configuration"
+		},
+		{
+			"properties": {
+				"enabled": {
+					"default": false,
+					"description": "Enable multi-factor authentication. It is strongly advised that other forms of user authentication that only support a single factor are disabled.",
+					"title": "Enabled",
+					"type": "boolean"
+				},
+				"pid": {
+					"const": "com.liferay.multi.factor.authentication.web.internal.company.configuration.MFACompanyConfiguration",
+					"title": "Multi-Factor Authentication Configuration"
+				}
+			},
+			"required": [
+				"pid"
+			],
+			"title": "Multi-Factor Authentication Configuration"
 		},
 		{
 			"properties": {
@@ -5471,6 +5495,7 @@
 				"com.liferay.batch.engine.configuration.BatchEngineTaskCompanyConfiguration",
 				"com.liferay.captcha.configuration.CaptchaConfiguration",
 				"com.liferay.captcha.internal.configuration.FunctionCaptchaImplConfiguration",
+				"com.liferay.cdn.configuration.CDNConfiguration",
 				"com.liferay.change.tracking.configuration.CTCollectionEmailConfiguration",
 				"com.liferay.change.tracking.configuration.CTSettingsConfiguration",
 				"com.liferay.change.tracking.web.internal.configuration.CTConfiguration",
@@ -5534,6 +5559,7 @@
 				"com.liferay.multi.factor.authentication.ip.address.internal.configuration.MFAIPAddressConfiguration",
 				"com.liferay.multi.factor.authentication.sample.internal.configuration.MFASampleConfiguration",
 				"com.liferay.multi.factor.authentication.timebased.otp.web.internal.configuration.MFATimeBasedOTPConfiguration",
+				"com.liferay.multi.factor.authentication.web.internal.company.configuration.MFACompanyConfiguration",
 				"com.liferay.oauth.client.persistence.configuration.OAuthClientCompanyConfiguration",
 				"com.liferay.oauth2.provider.rest.internal.configuration.OAuth2DynamicRegistrationConfiguration",
 				"com.liferay.oauth2.provider.rest.internal.configuration.OAuth2InAssertionConfiguration",
