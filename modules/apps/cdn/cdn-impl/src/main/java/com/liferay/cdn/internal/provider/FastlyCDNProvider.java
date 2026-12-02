@@ -68,7 +68,7 @@ public class FastlyCDNProvider implements CDNProvider {
 	}
 
 	@Override
-	public int purgeCacheTags(
+	public int purgeByCacheTags(
 			Collection<String> cacheTags, CDNConfiguration cdnConfiguration,
 			String credential, boolean soft)
 		throws Exception {

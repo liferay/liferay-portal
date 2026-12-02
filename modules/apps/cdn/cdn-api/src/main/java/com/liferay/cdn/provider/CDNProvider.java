@@ -32,7 +32,7 @@ public interface CDNProvider {
 	public int purgeAll(CDNConfiguration cdnConfiguration, String credential)
 		throws Exception;
 
-	public int purgeCacheTags(
+	public int purgeByCacheTags(
 			Collection<String> cacheTags, CDNConfiguration cdnConfiguration,
 			String credential, boolean soft)
 		throws Exception;
