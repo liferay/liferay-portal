@@ -12673,8 +12673,19 @@ send_user $expect_out(buffer)]]></echo>
 			</then>
 		</if>
 
+		<local name="liferay.portal.private.dir.unix" />
+
+		<pathconvert property="liferay.portal.private.dir.unix" targetos="unix">
+			<path location="${liferay.portal.private.dir}" />
+		</pathconvert>
+
 		<if>
-			<available file="${liferay.portal.private.dir}/workspaces" type="dir" />
+			<and>
+				<available file="${liferay.portal.private.dir}/workspaces" type="dir" />
+				<not>
+					<equals arg1="${liferay.portal.private.dir.unix}" arg2="${project.dir}" />
+				</not>
+			</and>
 			<then>
 				<mkdir dir="workspaces-private/test-results" />
 
