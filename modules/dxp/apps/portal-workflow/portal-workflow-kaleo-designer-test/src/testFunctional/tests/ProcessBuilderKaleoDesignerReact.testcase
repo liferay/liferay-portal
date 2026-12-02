@@ -5027,6 +5027,8 @@ definition {
 		property test.liferay.virtual.instance = "false";
 		property test.run.type = "single";
 
+		KaleoFormsAdmin.enableKaleoFormsConfiguration(toggleValue = "Disabled");
+
 		Navigator.openURL();
 
 		ProductMenu.gotoPortlet(
@@ -5069,6 +5071,12 @@ definition {
 		KaleoFormsAdmin.viewPublishedWorkflowDefinitions();
 
 		KaleoFormsAdmin.viewNoUnpublishedWorkflowDefinitions();
+
+		KaleoFormsAdmin.tearDownProcess();
+
+		JSONDDMstructure.tearDown();
+
+		KaleoFormsAdmin.enableKaleoFormsConfiguration(toggleValue = "Enabled");
 	}
 
 	@description = "Verify that a message warning is displayed when the user adds another transition and selects it as default"
