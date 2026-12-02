@@ -25,12 +25,15 @@ import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
+import com.liferay.portal.kernel.util.Time;
 
 import java.io.Serializable;
 
+import java.util.Date;
 import java.util.Map;
 import java.util.Objects;
 
@@ -168,6 +171,15 @@ public class RemoteImportProcessRelevantObjectEntryModelListener
 					null,
 					"The export process and remote instance cannot change",
 					"the-export-process-and-remote-instance-cannot-change"));
+		}
+
+		if ((objectEntry.getExpirationDate() == null) &&
+			ArrayUtil.contains(
+				RemoteInstanceConstants.STATUSES_COMPLETED,
+				MapUtil.getInteger(values, "importStatus"))) {
+
+			objectEntry.setExpirationDate(
+				new Date(System.currentTimeMillis() + Time.DAY));
 		}
 	}
 

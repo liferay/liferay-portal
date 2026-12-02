@@ -37,6 +37,8 @@ public class RemoteImportUserNotificationUtil {
 			objectEntry.getUserId(), ExportImportPortletKeys.EXPORT_IMPORT,
 			UserNotificationDeliveryConstants.TYPE_WEBSITE,
 			JSONUtil.put(
+				"errorMessage", MapUtil.getString(values, "errorMessage")
+			).put(
 				"remoteImport", true
 			).put(
 				"remoteImportProcessId",

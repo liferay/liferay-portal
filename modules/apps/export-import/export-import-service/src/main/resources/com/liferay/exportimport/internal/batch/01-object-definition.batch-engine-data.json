@@ -21,6 +21,22 @@
 				"en_US": "Remote Import Process"
 			},
 			"name": "RemoteImportProcess",
+			"objectActions": [
+				{
+					"active": true,
+					"conditionExpression": "status == 3",
+					"externalReferenceCode": "L_DELETE_EXPIRED_REMOTE_IMPORT_PROCESS",
+					"label": {
+						"en_US": "Delete Expired Remote Import Process"
+					},
+					"name": "deleteExpiredRemoteImportProcess",
+					"objectActionExecutorKey": "delete-remote-import-process",
+					"objectActionTriggerKey": "onAfterUpdate",
+					"parameters": {
+					},
+					"system": true
+				}
+			],
 			"objectDefinitionSettings": [
 				{
 					"name": "visible",

@@ -29,6 +29,8 @@ import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.portlet.PortletRequest;
 
@@ -58,7 +60,23 @@ public class ExportImportUserNotificationHandler
 			ServiceContext serviceContext)
 		throws Exception {
 
-		return _getMessage(userNotificationEvent, serviceContext);
+		JSONObject jsonObject = _jsonFactory.createJSONObject(
+			userNotificationEvent.getPayload());
+
+		String errorMessage = jsonObject.getString("errorMessage");
+
+		if (!jsonObject.getBoolean("remoteImport") ||
+			Validator.isNull(errorMessage)) {
+
+			return _getMessage(userNotificationEvent, serviceContext);
+		}
+
+		return StringUtil.replace(
+			getBodyTemplate(), new String[] {"[$BODY$]", "[$TITLE$]"},
+			new String[] {
+				HtmlUtil.escape(errorMessage),
+				_getMessage(userNotificationEvent, serviceContext)
+			});
 	}
 
 	@Override
