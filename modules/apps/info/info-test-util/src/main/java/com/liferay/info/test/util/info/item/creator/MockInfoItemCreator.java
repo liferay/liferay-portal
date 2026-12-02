@@ -24,26 +24,17 @@ public class MockInfoItemCreator implements InfoItemCreator<MockObject> {
 			throw _infoFormException;
 		}
 
-		return _mockObject;
+		return null;
 	}
 
 	public InfoFormException getInfoFormException() {
 		return _infoFormException;
 	}
 
-	public MockObject getMockObject() {
-		return _mockObject;
-	}
-
 	public void setInfoFormException(InfoFormException infoFormException) {
 		_infoFormException = infoFormException;
 	}
 
-	public void setMockObject(MockObject mockObject) {
-		_mockObject = mockObject;
-	}
-
 	private InfoFormException _infoFormException;
-	private MockObject _mockObject;
 
 }
