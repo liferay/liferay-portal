@@ -14,6 +14,7 @@ export const OWN_PERMISSIONS = 'own-permissions';
 
 export interface PermissionsSection {
 	actions: Action[];
+	description?: string;
 	key: string;
 	label: string;
 	loadValues?: () => Promise<RoleSelectedActions>;

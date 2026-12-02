@@ -110,7 +110,21 @@ export default function Permissions({
 
 					<ClayLayout.Col className="col-md px-4 py-4" sm={12}>
 						<ClayLayout.ContainerFluid size="xxl">
-							<h2 className="text-5">{activeSection.label}</h2>
+							<h2
+								className={
+									activeSection.description
+										? 'mb-1 text-5'
+										: 'text-5'
+								}
+							>
+								{activeSection.label}
+							</h2>
+
+							{activeSection.description && (
+								<p className="text-3 text-secondary">
+									{activeSection.description}
+								</p>
+							)}
 
 							<PermissionsMatrix
 								key={activeSection.key}
