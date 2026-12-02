@@ -133,6 +133,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Feature Flag Removal](validations/branch/feature-flag-removal.md) (static)
 
+1. [Core Infra Revert Resend](validations/branch/core-infra-revert-resend.md) (static)
+
 1. [Service Holder Usage](validations/branch/service-holder-usage.md) (static)
 
 1. [BeanParamUtil Getter](validations/branch/bean-param-util-getter.md) (static)
