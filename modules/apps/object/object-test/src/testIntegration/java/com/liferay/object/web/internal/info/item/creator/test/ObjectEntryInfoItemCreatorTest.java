@@ -112,12 +112,6 @@ public class ObjectEntryInfoItemCreatorTest
 			objectRelationship,
 			String.valueOf(objectEntry2.getObjectEntryId()));
 
-		ObjectEntry relatedObjectEntry = ObjectEntryTestUtil.addObjectEntry(
-			0, _objectDefinition.getObjectDefinitionId(),
-			HashMapBuilder.<String, Serializable>put(
-				"name", RandomTestUtil.randomString()
-			).build());
-
 		Role role = _roleLocalService.getRole(
 			TestPropsValues.getCompanyId(), RoleConstants.USER);
 
@@ -128,6 +122,12 @@ public class ObjectEntryInfoItemCreatorTest
 			new String[] {ObjectActionKeys.ADD_OBJECT_ENTRY});
 
 		_user = UserTestUtil.addUser();
+
+		ObjectEntry relatedObjectEntry = ObjectEntryTestUtil.addObjectEntry(
+			0, _objectDefinition.getObjectDefinitionId(),
+			HashMapBuilder.<String, Serializable>put(
+				"name", RandomTestUtil.randomString()
+			).build());
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user)) {

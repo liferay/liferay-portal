@@ -12,6 +12,14 @@ import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
+import com.liferay.commerce.currency.model.CommerceCurrency;
+import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
+import com.liferay.commerce.model.CommerceOrder;
+import com.liferay.commerce.model.CommerceOrderItem;
+import com.liferay.commerce.product.model.CPInstance;
+import com.liferay.commerce.product.model.CommerceChannel;
+import com.liferay.commerce.product.test.util.CPTestUtil;
+import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
@@ -107,6 +115,8 @@ import com.liferay.portal.vulcan.pagination.Pagination;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 
 import java.io.Serializable;
+
+import java.math.BigDecimal;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -655,17 +665,7 @@ public class ObjectEntryInfoItemFieldValuesUpdaterTest
 	public void testUpdateFromInfoItemFieldValuesWithManyToManySystemObjectRelationship()
 		throws Exception {
 
-		ObjectDefinition objectDefinition =
-			_objectDefinitionLocalService.fetchSystemObjectDefinition(
-				TestPropsValues.getCompanyId(), "Organization");
-
-		ObjectRelationship objectRelationship =
-			ObjectRelationshipTestUtil.addObjectRelationship(
-				_objectRelationshipLocalService, objectDefinition2,
-				objectDefinition,
-				ObjectRelationshipConstants.DELETION_TYPE_DISASSOCIATE,
-				StringUtil.randomId(),
-				ObjectRelationshipConstants.TYPE_MANY_TO_MANY);
+		// Commerce order item
 
 		Role role = _roleLocalService.getRole(
 			TestPropsValues.getCompanyId(), RoleConstants.USER);
@@ -676,8 +676,49 @@ public class ObjectEntryInfoItemFieldValuesUpdaterTest
 			String.valueOf(objectEntry2.getObjectEntryId()), role.getRoleId(),
 			new String[] {ActionKeys.UPDATE, ActionKeys.VIEW});
 
-		_organization = OrganizationTestUtil.addOrganization();
 		_user = UserTestUtil.addUser();
+
+		CommerceCurrency commerceCurrency =
+			CommerceCurrencyTestUtil.addCommerceCurrency(
+				TestPropsValues.getCompanyId());
+
+		CommerceChannel commerceChannel = CommerceTestUtil.addCommerceChannel(
+			TestPropsValues.getGroupId(), commerceCurrency.getCode());
+
+		CPInstance cpInstance = CPTestUtil.addCPInstance(
+			TestPropsValues.getGroupId());
+
+		CommerceTestUtil.updateBackOrderCPDefinitionInventory(
+			cpInstance.getCPDefinition());
+
+		CommerceOrder commerceOrder1 = CommerceTestUtil.addB2CCommerceOrder(
+			TestPropsValues.getUserId(), commerceChannel.getGroupId(),
+			commerceCurrency);
+
+		CommerceOrderItem commerceOrderItem1 =
+			CommerceTestUtil.addCommerceOrderItem(
+				commerceOrder1.getCommerceOrderId(),
+				cpInstance.getCPInstanceId(), BigDecimal.ONE);
+
+		CommerceOrder commerceOrder2 = CommerceTestUtil.addB2CCommerceOrder(
+			_user.getUserId(), commerceChannel.getGroupId(), commerceCurrency);
+
+		CommerceOrderItem commerceOrderItem2 =
+			CommerceTestUtil.addCommerceOrderItem(
+				commerceOrder2.getCommerceOrderId(),
+				cpInstance.getCPInstanceId(), BigDecimal.ONE);
+
+		ObjectDefinition objectDefinition =
+			_objectDefinitionLocalService.fetchSystemObjectDefinition(
+				TestPropsValues.getCompanyId(), "CommerceOrderItem");
+
+		ObjectRelationship objectRelationship1 =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, objectDefinition2,
+				objectDefinition,
+				ObjectRelationshipConstants.DELETION_TYPE_DISASSOCIATE,
+				StringUtil.randomId(),
+				ObjectRelationshipConstants.TYPE_MANY_TO_MANY);
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				_user)) {
@@ -686,7 +727,68 @@ public class ObjectEntryInfoItemFieldValuesUpdaterTest
 				InfoFormValidationException.InvalidInfoFieldValue.class, null,
 				() -> _updateFromInfoItemFieldValues(
 					_getInfoItemFieldValues(
-						objectRelationship,
+						objectRelationship1,
+						Collections.singletonList(
+							String.valueOf(
+								commerceOrderItem1.getCommerceOrderItemId()))),
+					objectDefinition2, objectEntry2));
+
+			_updateFromInfoItemFieldValues(
+				_getInfoItemFieldValues(
+					objectRelationship1,
+					Collections.singletonList(
+						String.valueOf(
+							commerceOrderItem2.getCommerceOrderItemId()))),
+				objectDefinition2, objectEntry2);
+		}
+
+		ObjectRelatedModelsProvider<CommerceOrderItem>
+			objectRelatedModelsProvider1 =
+				_objectRelatedModelsProviderRegistry.
+					getObjectRelatedModelsProvider(
+						objectDefinition.getClassName(),
+						TestPropsValues.getCompanyId(),
+						ObjectRelationshipConstants.TYPE_MANY_TO_MANY);
+
+		List<CommerceOrderItem> commerceOrderItems =
+			objectRelatedModelsProvider1.getRelatedModels(
+				0, objectRelationship1.getObjectRelationshipId(), null, false,
+				objectEntry2.getObjectEntryId(), null, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS, null);
+
+		CommerceOrderItem commerceOrderItem3 = commerceOrderItems.get(0);
+
+		Assert.assertEquals(
+			commerceOrderItem2.getCommerceOrderItemId(),
+			commerceOrderItem3.getCommerceOrderItemId());
+
+		Assert.assertEquals(
+			commerceOrderItems.toString(), 1, commerceOrderItems.size());
+
+		// Organization
+
+		_organization = OrganizationTestUtil.addOrganization();
+
+		objectDefinition =
+			_objectDefinitionLocalService.fetchSystemObjectDefinition(
+				TestPropsValues.getCompanyId(), "Organization");
+
+		ObjectRelationship objectRelationship2 =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, objectDefinition2,
+				objectDefinition,
+				ObjectRelationshipConstants.DELETION_TYPE_DISASSOCIATE,
+				StringUtil.randomId(),
+				ObjectRelationshipConstants.TYPE_MANY_TO_MANY);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
+
+			AssertUtils.assertFailure(
+				InfoFormValidationException.InvalidInfoFieldValue.class, null,
+				() -> _updateFromInfoItemFieldValues(
+					_getInfoItemFieldValues(
+						objectRelationship2,
 						Collections.singletonList(
 							String.valueOf(_organization.getOrganizationId()))),
 					objectDefinition2, objectEntry2));
@@ -699,20 +801,20 @@ public class ObjectEntryInfoItemFieldValuesUpdaterTest
 
 			_updateFromInfoItemFieldValues(
 				_getInfoItemFieldValues(
-					objectRelationship,
+					objectRelationship2,
 					Collections.singletonList(
 						String.valueOf(_organization.getOrganizationId()))),
 				objectDefinition2, objectEntry2);
 		}
 
-		ObjectRelatedModelsProvider<Organization> objectRelatedModelsProvider =
+		ObjectRelatedModelsProvider<Organization> objectRelatedModelsProvider2 =
 			_objectRelatedModelsProviderRegistry.getObjectRelatedModelsProvider(
 				objectDefinition.getClassName(), TestPropsValues.getCompanyId(),
 				ObjectRelationshipConstants.TYPE_MANY_TO_MANY);
 
 		List<Organization> organizations =
-			objectRelatedModelsProvider.getRelatedModels(
-				0, objectRelationship.getObjectRelationshipId(), null, false,
+			objectRelatedModelsProvider2.getRelatedModels(
+				0, objectRelationship2.getObjectRelationshipId(), null, false,
 				objectEntry2.getObjectEntryId(), null, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, null);
 
