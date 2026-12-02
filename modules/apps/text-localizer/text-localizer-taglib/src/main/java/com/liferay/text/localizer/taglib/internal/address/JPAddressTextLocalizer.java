@@ -13,12 +13,9 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.text.localizer.address.AddressTextLocalizer;
 import com.liferay.text.localizer.taglib.internal.address.util.AddressUtil;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Yasuyuki Takeo
  */
-@Component(property = "country=JP", service = AddressTextLocalizer.class)
 public class JPAddressTextLocalizer implements AddressTextLocalizer {
 
 	@Override

@@ -5,15 +5,14 @@
 
 package com.liferay.text.localizer.taglib.internal.address.util;
 
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.Country;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.text.localizer.address.AddressTextLocalizer;
+import com.liferay.text.localizer.taglib.internal.address.JPAddressTextLocalizer;
+import com.liferay.text.localizer.taglib.internal.address.USAddressTextLocalizer;
 
-import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
-import org.osgi.framework.FrameworkUtil;
+import java.util.Map;
 
 /**
  * @author Pei-Jung Lan
@@ -48,19 +47,15 @@ public class AddressTextLocalizerUtil {
 	public static AddressTextLocalizer getAddressTextLocalizer(
 		String countryA2) {
 
-		return _serviceTrackerMap.getService(countryA2);
+		return _addressTextLocalizers.get(countryA2);
 	}
 
-	private static final ServiceTrackerMap<String, AddressTextLocalizer>
-		_serviceTrackerMap;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(AddressTextLocalizerUtil.class);
-
-		BundleContext bundleContext = bundle.getBundleContext();
-
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, AddressTextLocalizer.class, "country");
-	}
+	private static final Map<String, AddressTextLocalizer>
+		_addressTextLocalizers =
+			HashMapBuilder.<String, AddressTextLocalizer>put(
+				"JP", new JPAddressTextLocalizer()
+			).put(
+				"US", new USAddressTextLocalizer()
+			).build();
 
 }

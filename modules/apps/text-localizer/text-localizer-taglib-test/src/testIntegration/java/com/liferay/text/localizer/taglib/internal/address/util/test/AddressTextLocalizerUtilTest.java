@@ -14,14 +14,12 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
-import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.text.localizer.address.AddressTextLocalizer;
 import com.liferay.text.localizer.taglib.servlet.taglib.AddressDisplayTag;
 
 import java.lang.reflect.Method;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.BeforeClass;
@@ -31,9 +29,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
-import org.osgi.framework.ServiceRegistration;
 
 /**
  * @author Drew Brokke
@@ -48,12 +44,7 @@ public class AddressTextLocalizerUtilTest {
 
 	@BeforeClass
 	public static void setUpClass() throws Exception {
-		Bundle bundle = FrameworkUtil.getBundle(
-			AddressTextLocalizerUtilTest.class);
-
-		_bundleContext = bundle.getBundleContext();
-
-		bundle = FrameworkUtil.getBundle(AddressDisplayTag.class);
+		Bundle bundle = FrameworkUtil.getBundle(AddressDisplayTag.class);
 
 		Class<?> clazz = bundle.loadClass(
 			"com.liferay.text.localizer.taglib.internal.address.util." +
@@ -73,13 +64,6 @@ public class AddressTextLocalizerUtilTest {
 		_user = UserTestUtil.addUser();
 
 		_address = _addAddress(_user);
-	}
-
-	@After
-	public void tearDown() {
-		if (_serviceRegistration != null) {
-			_serviceRegistration.unregister();
-		}
 	}
 
 	@Test
@@ -109,34 +93,31 @@ public class AddressTextLocalizerUtilTest {
 
 	@Test
 	public void testGetAddressTextLocalizerFromCountryA2() throws Exception {
-		AddressTextLocalizer defaultAddressTextLocalizer =
+		AddressTextLocalizer addressTextLocalizer =
+			(AddressTextLocalizer)_getAddressTextLocalizerMethod2.invoke(
+				null, "JP");
+
+		Class<?> clazz = addressTextLocalizer.getClass();
+
+		Assert.assertEquals(
+			"com.liferay.text.localizer.taglib.internal.address." +
+				"JPAddressTextLocalizer",
+			clazz.getName());
+
+		addressTextLocalizer =
 			(AddressTextLocalizer)_getAddressTextLocalizerMethod2.invoke(
 				null, "US");
 
-		Class<?> clazz = defaultAddressTextLocalizer.getClass();
+		clazz = addressTextLocalizer.getClass();
 
 		Assert.assertEquals(
 			"com.liferay.text.localizer.taglib.internal.address." +
 				"USAddressTextLocalizer",
 			clazz.getName());
 
-		String addressText = RandomTestUtil.randomString();
-
-		AddressTextLocalizer addressTextLocalizer = address -> addressText;
-
-		String countryA2 = RandomTestUtil.randomString();
-
-		_serviceRegistration = _registerAddressTextLocalizer(
-			addressTextLocalizer, countryA2);
-
-		AddressTextLocalizer registeredAddressTextLocalizer =
-			(AddressTextLocalizer)_getAddressTextLocalizerMethod2.invoke(
-				null, countryA2);
-
-		Assert.assertEquals(
-			addressTextLocalizer, registeredAddressTextLocalizer);
-		Assert.assertEquals(
-			addressText, registeredAddressTextLocalizer.format(_address));
+		Assert.assertNull(
+			_getAddressTextLocalizerMethod2.invoke(
+				null, RandomTestUtil.randomString()));
 	}
 
 	private Address _addAddress(User user) throws Exception {
@@ -150,25 +131,12 @@ public class AddressTextLocalizerUtilTest {
 			null, new ServiceContext());
 	}
 
-	private ServiceRegistration<?> _registerAddressTextLocalizer(
-		AddressTextLocalizer addressTextLocalizer, String countryA2) {
-
-		return _bundleContext.registerService(
-			AddressTextLocalizer.class.getName(), addressTextLocalizer,
-			HashMapDictionaryBuilder.put(
-				"country", countryA2
-			).build());
-	}
-
-	private static BundleContext _bundleContext;
 	private static Method _formatMethod;
 	private static Method _getAddressTextLocalizerMethod1;
 	private static Method _getAddressTextLocalizerMethod2;
 
 	@DeleteAfterTestRun
 	private Address _address;
-
-	private ServiceRegistration<?> _serviceRegistration;
 
 	@DeleteAfterTestRun
 	private User _user;
