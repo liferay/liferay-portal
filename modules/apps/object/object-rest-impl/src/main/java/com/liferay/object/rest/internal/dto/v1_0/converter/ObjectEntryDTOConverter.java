@@ -417,15 +417,42 @@ public class ObjectEntryDTOConverter
 						(com.liferay.object.model.ObjectEntry)
 							serviceBuilderObjectEntry.clone();
 
-				clonedServiceBuilderObjectEntry.setValues(
-					(Map<String, Serializable>)properties.get("properties"));
+				Map<String, Serializable> values =
+					(Map<String, Serializable>)properties.get("properties");
 
-				return _toProperties(
+				clonedServiceBuilderObjectEntry.setValues(values);
+
+				Map<String, Object> objectEntryProperties = _toProperties(
 					dtoConverterContext,
 					_objectDefinitionLocalService.getObjectDefinition(
 						clonedServiceBuilderObjectEntry.
 							getObjectDefinitionId()),
 					clonedServiceBuilderObjectEntry);
+
+				if (!FeatureFlagManagerUtil.isEnabled(
+						objectDefinition.getCompanyId(), "LPD-116183") ||
+					!objectDefinition.isRootNode()) {
+
+					return objectEntryProperties;
+				}
+
+				for (ObjectRelationship objectRelationship :
+						_objectRelationshipLocalService.getObjectRelationships(
+							objectDefinition.getObjectDefinitionId(), true)) {
+
+					if (!objectEntryProperties.containsKey(
+							objectRelationship.getName()) ||
+						!values.containsKey(objectRelationship.getName())) {
+
+						continue;
+					}
+
+					objectEntryProperties.put(
+						objectRelationship.getName(),
+						values.get(objectRelationship.getName()));
+				}
+
+				return objectEntryProperties;
 			});
 		objectEntry.setRemovedBy(
 			() -> {
