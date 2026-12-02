@@ -693,30 +693,38 @@ public class LiferayCommercePIMConnector extends BasePIMConnector {
 			Map<String, Serializable> values)
 		throws PortalException {
 
-		String value = _getSkuOptionValue(
-			objectDefinition, pimFieldMappingObjectEntry,
-			pimFieldMappingRuleObjectEntry, pimProductObjectEntry, values);
+		for (String curValue :
+				PIMConnectorFieldMappingsUtil.getValues(
+					objectDefinition, pimFieldMappingObjectEntry,
+					pimProductObjectEntry, values)) {
 
-		if (value == null) {
-			return null;
+			String value = PIMConnectorFieldMappingRulesUtil.applyRules(
+				pimFieldMappingRuleObjectEntry, curValue);
+
+			if (Validator.isNull(value)) {
+				continue;
+			}
+
+			return JSONUtil.put(
+				"key", sourceFieldName
+			).put(
+				"value",
+				() -> {
+					ListTypeEntry listTypeEntry =
+						PIMConnectorFieldMappingsUtil.fetchListTypeEntry(
+							objectDefinition, pimFieldMappingObjectEntry,
+							values);
+
+					if (listTypeEntry != null) {
+						return listTypeEntry.getKey();
+					}
+
+					return _friendlyURLNormalizer.normalize(value);
+				}
+			);
 		}
 
-		return JSONUtil.put(
-			"key", sourceFieldName
-		).put(
-			"value",
-			() -> {
-				ListTypeEntry listTypeEntry =
-					PIMConnectorFieldMappingsUtil.fetchListTypeEntry(
-						objectDefinition, pimFieldMappingObjectEntry, values);
-
-				if (listTypeEntry != null) {
-					return listTypeEntry.getKey();
-				}
-
-				return _friendlyURLNormalizer.normalize(value);
-			}
-		);
+		return null;
 	}
 
 	private JSONArray _createTagsJSONArray(
@@ -765,29 +773,6 @@ public class LiferayCommercePIMConnector extends BasePIMConnector {
 						pimConnectorChannelFieldValue);
 				}
 			});
-	}
-
-	private String _getSkuOptionValue(
-			ObjectDefinition objectDefinition,
-			ObjectEntry pimFieldMappingObjectEntry,
-			ObjectEntry pimFieldMappingRuleObjectEntry,
-			ObjectEntry pimProductObjectEntry, Map<String, Serializable> values)
-		throws PortalException {
-
-		for (String curValue :
-				PIMConnectorFieldMappingsUtil.getValues(
-					objectDefinition, pimFieldMappingObjectEntry,
-					pimProductObjectEntry, values)) {
-
-			String value = PIMConnectorFieldMappingRulesUtil.applyRules(
-				pimFieldMappingRuleObjectEntry, curValue);
-
-			if (Validator.isNotNull(value)) {
-				return value;
-			}
-		}
-
-		return null;
 	}
 
 	private void _putSiteTaxonomyCategories(
