@@ -1,7 +1,7 @@
-import ChannelsMenu, {isValidChannel} from '../index';
+import ChannelsMenu, {ChannelsMenu as UnconnectedChannelsMenu, isValidChannel} from '../index';
 import mockStore from 'test/mock-store';
 import React from 'react';
-import {cleanup, fireEvent, render, screen, within} from '@testing-library/react';
+import {cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {WorkspacePage} from 'test/mock-page-context';
 
@@ -31,6 +31,46 @@ describe('ChannelsMenu', () => {
 		expect(container).toHaveTextContent('Link 1');
 		expect(container).toMatchSnapshot();
 	});
+
+	it.each([
+		['saved', () => Promise.resolve()],
+		['not saved', () => Promise.reject(new Error())],
+	])(
+		'opens the sites of the picked property once its preference is %s',
+		async (_, update) => {
+			const navigate = Liferay.Util.navigate;
+
+			navigate.mockClear();
+
+			const updateDefaultChannelId = jest.fn(update);
+
+			render(
+				<WorkspacePage>
+					<UnconnectedChannelsMenu
+						channels={mockMenuItems()}
+						defaultChannelId='1'
+						groupId='123456'
+						updateDefaultChannelId={updateDefaultChannelId}
+					/>
+				</WorkspacePage>
+			);
+
+			fireEvent.click(
+				screen.getByRole('combobox', {name: /^property$/i})
+			);
+
+			fireEvent.click(screen.getByRole('option', {name: 'Link 2'}));
+
+			expect(updateDefaultChannelId).toHaveBeenCalledWith({
+				defaultChannelId: '2',
+				groupId: '123456'
+			});
+
+			await waitFor(() =>
+				expect(navigate).toHaveBeenCalledWith('/sites?channelId=2')
+			);
+		}
+	);
 
 	it('should render the empty state label when channels is not provided', () => {
 		const {container} = render(
