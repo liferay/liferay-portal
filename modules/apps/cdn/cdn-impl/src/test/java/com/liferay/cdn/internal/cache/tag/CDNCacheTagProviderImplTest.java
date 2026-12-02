@@ -67,7 +67,7 @@ public class CDNCacheTagProviderImplTest {
 		long classPK = RandomTestUtil.randomLong();
 
 		Assert.assertEquals(
-			cacheTagNamespace + "wc" + classPK,
+			cacheTagNamespace + "ja" + classPK,
 			cdnCacheTagProviderImpl.getCacheTag(
 				JournalArticle.class.getName(), classPK, companyId));
 		Assert.assertNull(

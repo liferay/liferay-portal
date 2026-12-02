@@ -53,9 +53,9 @@ public class CDNCacheTagBuilderTest {
 
 		Assert.assertEquals(
 			Arrays.asList(
-				cacheTagNamespace + "c" + companyId,
-				cacheTagNamespace + "s" + groupId,
-				cacheTagNamespace + "p" + plid),
+				cacheTagNamespace + "co" + companyId,
+				cacheTagNamespace + "gr" + groupId,
+				cacheTagNamespace + "la" + plid),
 			new ArrayList<>(cdnCacheTagBuilder.build()));
 	}
 
@@ -70,7 +70,7 @@ public class CDNCacheTagBuilderTest {
 		long classPK = RandomTestUtil.randomLong();
 
 		Assert.assertEquals(
-			cacheTagNamespace + "wc" + classPK,
+			cacheTagNamespace + "ja" + classPK,
 			cdnCacheTagBuilder.get(JournalArticle.class.getName(), classPK));
 		Assert.assertNull(
 			cdnCacheTagBuilder.get(User.class.getName(), classPK));
