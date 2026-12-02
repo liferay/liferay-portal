@@ -16,18 +16,17 @@ import {
 	IInternalRenderer,
 } from '@liferay/frontend-data-set-web';
 import {
+	Highlight,
 	InputLocalized,
 	OrderableTable,
 	openModal,
 } from 'frontend-js-components-web';
 import {fetch} from 'frontend-js-web';
-import fuzzy from 'fuzzy';
 import React, {useEffect, useState} from 'react';
 
 import FieldSelectModalContent from '../../../components/AddDataSourceFieldsModalContent';
 import {
 	DEFAULT_FETCH_HEADERS,
-	FUZZY_OPTIONS,
 	OBJECT_RELATIONSHIP,
 	PAGE_SIZE,
 } from '../../../utils/constants';
@@ -102,19 +101,9 @@ const RendererLabelCellRendererComponent = ({
 		rendererName: item.renderer,
 	});
 
-	const fuzzyMatch = fuzzy.match(query, itemFieldValue, FUZZY_OPTIONS);
-
 	return (
 		<span>
-			{fuzzyMatch ? (
-				<span
-					dangerouslySetInnerHTML={{
-						__html: fuzzyMatch.rendered,
-					}}
-				/>
-			) : (
-				<span>{itemFieldValue}</span>
-			)}
+			<Highlight query={query} text={itemFieldValue} />
 		</span>
 	);
 };

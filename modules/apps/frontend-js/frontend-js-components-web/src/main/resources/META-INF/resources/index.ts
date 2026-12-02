@@ -69,6 +69,7 @@ export {
 	type UploadRequestCallback,
 } from './multiple_file_uploader/types';
 
+export {default as Highlight} from './orderable_table/Highlight';
 export {default as OrderableTable} from './orderable_table/OrderableTable';
 export type {
 	IOrderableTableAction,

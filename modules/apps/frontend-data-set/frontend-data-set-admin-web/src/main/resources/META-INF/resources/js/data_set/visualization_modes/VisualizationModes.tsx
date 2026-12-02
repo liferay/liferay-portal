@@ -8,16 +8,14 @@ import {ClayButtonWithIcon} from '@clayui/button';
 import ClayIcon from '@clayui/icon';
 import ClayLabel from '@clayui/label';
 import ClayLayout from '@clayui/layout';
-import {OrderableTable} from 'frontend-js-components-web';
-import {escapeHTML, fetch} from 'frontend-js-web';
-import fuzzy from 'fuzzy';
+import {Highlight, OrderableTable} from 'frontend-js-components-web';
+import {fetch} from 'frontend-js-web';
 import React, {ComponentType, useEffect, useState} from 'react';
 
 import Toggle from '../../components/Toggle';
 import {
 	DEFAULT_FETCH_HEADERS,
 	DEFAULT_VISUALIZATION_MODES,
-	FUZZY_OPTIONS,
 } from '../../utils/constants';
 import getDataSetResourceURL from '../../utils/getDataSetResourceURL';
 import {
@@ -80,25 +78,13 @@ function NameCell({
 	item: IVisualizationModeItem;
 	query: string;
 }) {
-	const fuzzyMatch = fuzzy.match(
-		escapeHTML(query),
-		escapeHTML(item.label),
-		FUZZY_OPTIONS
-	);
-
 	return (
 		<>
 			<ClayIcon className="mr-3" symbol={item.thumbnail} />
 
-			{fuzzyMatch ? (
-				<span
-					dangerouslySetInnerHTML={{
-						__html: fuzzyMatch.rendered,
-					}}
-				/>
-			) : (
-				<span>{item.label}</span>
-			)}
+			<span>
+				<Highlight query={query} text={item.label} />
+			</span>
 		</>
 	);
 }
