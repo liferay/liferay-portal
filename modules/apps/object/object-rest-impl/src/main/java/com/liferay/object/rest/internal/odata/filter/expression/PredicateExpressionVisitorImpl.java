@@ -426,8 +426,7 @@ public class PredicateExpressionVisitorImpl
 			return fieldPredicateProvider.getContainsPredicate(
 				String.valueOf(fieldName),
 				_getValue(fieldName, objectDefinition, fieldValue),
-				name -> _getColumn(name, objectDefinition),
-				objectDefinition.getObjectDefinitionId());
+				objectDefinition, name -> _getColumn(name, objectDefinition));
 		}
 
 		return _contains(
@@ -562,8 +561,8 @@ public class PredicateExpressionVisitorImpl
 
 		if (fieldPredicateProvider != null) {
 			return fieldPredicateProvider.getInPredicate(
-				left, name -> _getColumn(name, objectDefinition),
-				objectDefinition.getObjectDefinitionId(),
+				left, objectDefinition,
+				name -> _getColumn(name, objectDefinition),
 				TransformUtil.transform(
 					rights, right -> _getValue(left, objectDefinition, right)));
 		}
@@ -721,8 +720,8 @@ public class PredicateExpressionVisitorImpl
 
 			if (fieldPredicateProvider != null) {
 				predicate = fieldPredicateProvider.getBinaryExpressionPredicate(
-					left, name -> _getColumn(name, objectDefinition),
-					objectDefinition.getObjectDefinitionId(), operation,
+					left, objectDefinition,
+					name -> _getColumn(name, objectDefinition), operation,
 					_getValue(left, objectDefinition, right));
 			}
 		}
@@ -862,9 +861,8 @@ public class PredicateExpressionVisitorImpl
 
 		if (fieldPredicateProvider != null) {
 			return fieldPredicateProvider.getStartsWithPredicate(
-				String.valueOf(fieldName), fieldValue,
-				name -> _getColumn(name, objectDefinition),
-				objectDefinition.getObjectDefinitionId());
+				String.valueOf(fieldName), fieldValue, objectDefinition,
+				name -> _getColumn(name, objectDefinition));
 		}
 
 		return _startsWith(
@@ -886,9 +884,8 @@ public class PredicateExpressionVisitorImpl
 					collectionPropertyExpression.getName(), objectDefinition);
 
 			return fieldPredicateProvider.getIsNotEmptyPredicate(
-				collectionPropertyExpression.getName(),
-				name -> _getColumn(name, objectDefinition),
-				objectDefinition.getObjectDefinitionId());
+				collectionPropertyExpression.getName(), objectDefinition,
+				name -> _getColumn(name, objectDefinition));
 		}
 
 		return (Predicate)lambdaFunctionExpression.accept(

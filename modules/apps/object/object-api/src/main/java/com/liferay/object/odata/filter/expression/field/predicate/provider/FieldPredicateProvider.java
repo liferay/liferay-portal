@@ -5,6 +5,7 @@
 
 package com.liferay.object.odata.filter.expression.field.predicate.provider;
 
+import com.liferay.object.model.ObjectDefinition;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.portal.odata.filter.expression.BinaryExpression;
@@ -22,34 +23,32 @@ import org.osgi.annotation.versioning.ProviderType;
 public interface FieldPredicateProvider {
 
 	public Predicate getBinaryExpressionPredicate(
-			Object left,
+			Object left, ObjectDefinition objectDefinition,
 			Function<String, Column<?, ?>> objectDefinitionColumnSupplier,
-			long objectDefinitionId, BinaryExpression.Operation operation,
-			Object right)
+			BinaryExpression.Operation operation, Object right)
 		throws ExpressionVisitException;
 
 	public Predicate getContainsPredicate(
 			String fieldName, Object fieldValue,
-			Function<String, Column<?, ?>> objectDefinitionColumnSupplier,
-			long objectDefinitionId)
+			ObjectDefinition objectDefinition,
+			Function<String, Column<?, ?>> objectDefinitionColumnSupplier)
 		throws ExpressionVisitException;
 
 	public Predicate getInPredicate(
-			Object left,
+			Object left, ObjectDefinition objectDefinition,
 			Function<String, Column<?, ?>> objectDefinitionColumnSupplier,
-			long objectDefinitionId, List<Object> rights)
+			List<Object> rights)
 		throws ExpressionVisitException;
 
 	public Predicate getIsNotEmptyPredicate(
-			String fieldName,
-			Function<String, Column<?, ?>> objectDefinitionColumnSupplier,
-			long objectDefinitionId)
+			String fieldName, ObjectDefinition objectDefinition,
+			Function<String, Column<?, ?>> objectDefinitionColumnSupplier)
 		throws ExpressionVisitException;
 
 	public Predicate getStartsWithPredicate(
 			String fieldName, Object fieldValue,
-			Function<String, Column<?, ?>> objectDefinitionColumnSupplier,
-			long objectDefinitionId)
+			ObjectDefinition objectDefinition,
+			Function<String, Column<?, ?>> objectDefinitionColumnSupplier)
 		throws ExpressionVisitException;
 
 }

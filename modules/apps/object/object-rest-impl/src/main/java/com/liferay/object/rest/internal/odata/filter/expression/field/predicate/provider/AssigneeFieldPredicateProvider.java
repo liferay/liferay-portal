@@ -6,6 +6,7 @@
 package com.liferay.object.rest.internal.odata.filter.expression.field.predicate.provider;
 
 import com.liferay.object.constants.ObjectFieldConstants;
+import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.odata.filter.expression.field.predicate.provider.FieldPredicateProvider;
 import com.liferay.object.service.ObjectFieldLocalService;
@@ -42,10 +43,9 @@ public class AssigneeFieldPredicateProvider implements FieldPredicateProvider {
 
 	@Override
 	public Predicate getBinaryExpressionPredicate(
-		Object left,
+		Object left, ObjectDefinition objectDefinition,
 		Function<String, Column<?, ?>> objectDefinitionColumnSupplier,
-		long objectDefinitionId, BinaryExpression.Operation operation,
-		Object right) {
+		BinaryExpression.Operation operation, Object right) {
 
 		if (!Objects.equals(operation, BinaryExpression.Operation.EQ)) {
 			throw new UnsupportedOperationException(
@@ -54,10 +54,11 @@ public class AssigneeFieldPredicateProvider implements FieldPredicateProvider {
 
 		try {
 			ObjectField objectField = _objectFieldLocalService.getObjectField(
-				objectDefinitionId, String.valueOf(left));
+				objectDefinition.getObjectDefinitionId(), String.valueOf(left));
 
 			Table<?> table = _objectFieldLocalService.getTable(
-				objectDefinitionId, objectField.getName());
+				objectDefinition.getObjectDefinitionId(),
+				objectField.getName());
 
 			Column<?, Long> classNameIdColumn =
 				(Column<?, Long>)table.getColumn(
@@ -89,9 +90,8 @@ public class AssigneeFieldPredicateProvider implements FieldPredicateProvider {
 
 	@Override
 	public Predicate getContainsPredicate(
-		String fieldName, Object fieldValue,
-		Function<String, Column<?, ?>> objectDefinitionColumnSupplier,
-		long objectDefinitionId) {
+		String fieldName, Object fieldValue, ObjectDefinition objectDefinition,
+		Function<String, Column<?, ?>> objectDefinitionColumnSupplier) {
 
 		throw new UnsupportedOperationException(
 			"Unsupported method getContainsPredicate for assignee fields");
@@ -99,9 +99,9 @@ public class AssigneeFieldPredicateProvider implements FieldPredicateProvider {
 
 	@Override
 	public Predicate getInPredicate(
-		Object left,
+		Object left, ObjectDefinition objectDefinition,
 		Function<String, Column<?, ?>> objectDefinitionColumnSupplier,
-		long objectDefinitionId, List<Object> rights) {
+		List<Object> rights) {
 
 		throw new UnsupportedOperationException(
 			"Unsupported method getInPredicate for assignee fields");
@@ -109,18 +109,16 @@ public class AssigneeFieldPredicateProvider implements FieldPredicateProvider {
 
 	@Override
 	public Predicate getIsNotEmptyPredicate(
-		String fieldName,
-		Function<String, Column<?, ?>> objectDefinitionColumnSupplier,
-		long objectDefinitionId) {
+		String fieldName, ObjectDefinition objectDefinition,
+		Function<String, Column<?, ?>> objectDefinitionColumnSupplier) {
 
 		throw new UnsupportedOperationException(
 			"Unsupported method getIsNotEmptyPredicate for assignee fields");
 	}
 
 	public Predicate getStartsWithPredicate(
-		String fieldName, Object fieldValue,
-		Function<String, Column<?, ?>> objectDefinitionColumnSupplier,
-		long objectDefinitionId) {
+		String fieldName, Object fieldValue, ObjectDefinition objectDefinition,
+		Function<String, Column<?, ?>> objectDefinitionColumnSupplier) {
 
 		throw new UnsupportedOperationException(
 			"Unsupported method getStartsWithPredicate for assignee fields");
