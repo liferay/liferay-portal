@@ -46,7 +46,7 @@ public class ClusterLinkImpl implements ClusterLink {
 
 	@Override
 	public boolean isEnabled() {
-		return _enabled;
+		return true;
 	}
 
 	@Override
@@ -73,8 +73,6 @@ public class ClusterLinkImpl implements ClusterLink {
 
 	@Activate
 	protected void activate(Map<String, Object> properties) {
-		_enabled = true;
-
 		ClusterExecutorConfiguration clusterExecutorConfiguration =
 			ConfigurableUtil.createConfigurable(
 				ClusterExecutorConfiguration.class, properties);
@@ -249,7 +247,6 @@ public class ClusterLinkImpl implements ClusterLink {
 	private volatile ClusterChannelFactory _clusterChannelFactory;
 	private List<ClusterChannel> _clusterChannels;
 	private List<ClusterReceiver> _clusterReceivers;
-	private boolean _enabled;
 	private ExecutorService _executorService;
 	private List<Address> _localAddresses;
 

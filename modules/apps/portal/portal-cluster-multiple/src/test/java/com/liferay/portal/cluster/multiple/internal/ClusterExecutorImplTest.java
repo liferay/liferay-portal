@@ -324,7 +324,6 @@ public class ClusterExecutorImplTest extends BaseClusterTestCase {
 		ReflectionTestUtil.setFieldValue(
 			clusterExecutorImpl, "_clusterChannelFactory",
 			new TestClusterChannelFactory());
-		ReflectionTestUtil.setFieldValue(clusterExecutorImpl, "_enabled", true);
 		ReflectionTestUtil.setFieldValue(
 			clusterExecutorImpl, "_portalExecutorManager",
 			new MockPortalExecutorManager());

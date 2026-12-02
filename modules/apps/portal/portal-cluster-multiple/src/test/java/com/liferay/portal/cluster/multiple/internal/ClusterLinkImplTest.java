@@ -244,7 +244,6 @@ public class ClusterLinkImplTest extends BaseClusterTestCase {
 		ReflectionTestUtil.setFieldValue(
 			clusterLinkImpl, "_clusterChannelFactory",
 			new TestClusterChannelFactory());
-		ReflectionTestUtil.setFieldValue(clusterLinkImpl, "_enabled", true);
 		ReflectionTestUtil.setFieldValue(
 			clusterLinkImpl, "_portalExecutorManager",
 			new MockPortalExecutorManager());

@@ -201,14 +201,12 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 
 	@Override
 	public boolean isEnabled() {
-		return _enabled;
+		return true;
 	}
 
 	@Activate
 	protected void activate(
 		BundleContext bundleContext, Map<String, Object> properties) {
-
-		_enabled = true;
 
 		ClusterExecutorConfiguration clusterExecutorConfiguration =
 			ConfigurableUtil.createConfigurable(
@@ -544,7 +542,6 @@ public class ClusterExecutorImpl implements ClusterExecutor {
 	private volatile ClusterChannelFactory _clusterChannelFactory;
 	private final Map<Address, ClusterNodeStatus> _clusterNodeStatuses =
 		new ConcurrentHashMap<>();
-	private boolean _enabled;
 	private ExecutorService _executorService;
 	private final Map<String, FutureClusterResponses> _futureClusterResponses =
 		new ConcurrentReferenceValueHashMap<>(
