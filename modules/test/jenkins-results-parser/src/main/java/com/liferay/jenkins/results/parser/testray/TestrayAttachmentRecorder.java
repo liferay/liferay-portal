@@ -811,17 +811,26 @@ public class TestrayAttachmentRecorder {
 			_getPortalWorkspaceGitRepository();
 
 		if (portalWorkspaceGitRepository != null) {
-			File playwrightReportFile = new File(
+			String playwrightTestDirPath = Environment.get(
+				"PLAYWRIGHT_TEST_DIR");
+
+			if (JenkinsResultsParserUtil.isNullOrEmpty(playwrightTestDirPath)) {
+				playwrightTestDirPath = "modules/test/playwright";
+			}
+
+			File playwrightTestDir = new File(
 				portalWorkspaceGitRepository.getDirectory(),
-				"modules/test/playwright/playwright-report/index.html");
+				playwrightTestDirPath);
+
+			File playwrightReportFile = new File(
+				playwrightTestDir, "playwright-report/index.html");
 
 			if (playwrightReportFile.exists()) {
 				_copyToRecordedFilesBuildDir(
 					playwrightReportFile.getParentFile());
 
 				File playwrightTestResultsDir = new File(
-					portalWorkspaceGitRepository.getDirectory(),
-					"modules/test/playwright/test-results");
+					playwrightTestDir, "test-results");
 
 				if (playwrightTestResultsDir.exists()) {
 					_copyToRecordedFilesBuildDir(playwrightTestResultsDir);
