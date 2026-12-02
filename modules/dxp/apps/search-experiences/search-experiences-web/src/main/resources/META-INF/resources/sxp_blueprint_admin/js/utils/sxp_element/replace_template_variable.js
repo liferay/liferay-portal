@@ -74,12 +74,9 @@ export default function replaceTemplateVariable({
 					}
 					else {
 						try {
-							configValue = JSON.parse(
-								dateUtils.format(
-									new Date(initialConfigValue * 1000),
-									config.typeOptions?.format ||
-										'yyyyMMddhhmmss'
-								)
+							configValue = dateUtils.format(
+								new Date(initialConfigValue * 1000),
+								config.typeOptions?.format || 'yyyyMMddhhmmss'
 							);
 						}
 						catch {
