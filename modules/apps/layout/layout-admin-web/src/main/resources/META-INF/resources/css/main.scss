@@ -1,6 +1,7 @@
 @import 'atlas-custom-properties/_variables';
 @import 'atlas-variables';
 
+@import 'DesignLibraryMasterLayoutCard';
 @import 'LayoutPageTemplateEntryCard';
 
 @import 'miller_columns/MillerColumns';
@@ -43,10 +44,6 @@
 }
 
 .design-library-master-layout {
-	.card-type-asset-icon {
-		color: $blue;
-	}
-
 	.sticker {
 		background-color: $teal-l5;
 		color: $teal-d2;
