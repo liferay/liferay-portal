@@ -199,10 +199,6 @@
 			<finder-column arrayable-operator="OR" name="groupId" />
 			<finder-column name="active" />
 		</finder>
-		<finder name="SEERC_SESERC" return-type="Collection">
-			<finder-column name="segmentsEntryERC" />
-			<finder-column name="segmentsEntryScopeERC" />
-		</finder>
 		<finder name="G_SEERC_SESERC" return-type="Collection">
 			<finder-column name="groupId" />
 			<finder-column name="segmentsEntryERC" />
@@ -232,6 +228,11 @@
 			<finder-column name="groupId" />
 			<finder-column name="plid" />
 			<finder-column name="active" />
+		</finder>
+		<finder name="C_SEERC_SESERC" return-type="Collection">
+			<finder-column name="companyId" />
+			<finder-column name="segmentsEntryERC" />
+			<finder-column name="segmentsEntryScopeERC" />
 		</finder>
 		<finder name="G_SEERC_SESERC_P_A" return-type="Collection">
 			<finder-column name="groupId" />

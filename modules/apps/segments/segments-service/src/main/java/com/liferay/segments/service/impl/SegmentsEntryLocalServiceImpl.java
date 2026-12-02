@@ -236,7 +236,8 @@ public class SegmentsEntryLocalServiceImpl
 				Group group = _groupLocalService.getGroup(
 					segmentsEntry.getGroupId());
 
-				count = _segmentsExperiencePersistence.countBySEERC_SESERC(
+				count = _segmentsExperiencePersistence.countByC_SEERC_SESERC(
+					segmentsEntry.getCompanyId(),
 					segmentsEntry.getExternalReferenceCode(),
 					group.getExternalReferenceCode());
 			}
@@ -263,7 +264,8 @@ public class SegmentsEntryLocalServiceImpl
 			Validator.isNotNull(group.getExternalReferenceCode())) {
 
 			_segmentsExperienceLocalService.
-				deleteSegmentsEntrySegmentsExperiences(
+				deleteCompanySegmentsEntrySegmentsExperiences(
+					segmentsEntry.getCompanyId(),
 					segmentsEntry.getExternalReferenceCode(),
 					group.getExternalReferenceCode());
 		}
