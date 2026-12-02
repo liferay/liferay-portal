@@ -32,7 +32,6 @@ import org.osgi.service.cm.ManagedServiceFactory;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -63,7 +62,21 @@ public class PersistentAuditMessageProcessor implements AuditMessageProcessor {
 	protected void activate(
 		BundleContext bundleContext, Map<String, Object> properties) {
 
-		modified(properties);
+		PersistentAuditMessageProcessorConfiguration
+			persistentAuditMessageProcessorConfiguration =
+				ConfigurableUtil.createConfigurable(
+					PersistentAuditMessageProcessorConfiguration.class,
+					properties);
+
+		if (!persistentAuditMessageProcessorConfiguration.enabled()) {
+			return;
+		}
+
+		_batchProcessor = new BatchProcessor<>(
+			persistentAuditMessageProcessorConfiguration.flushInterval(),
+			persistentAuditMessageProcessorConfiguration.bufferSize(),
+			_auditEventManager::addAuditEvents,
+			PersistentAuditMessageProcessor.class.getName());
 
 		PersistentAuditMessageProcessorCompanyConfiguration
 			persistentAuditMessageProcessorCompanyConfiguration =
@@ -85,7 +98,9 @@ public class PersistentAuditMessageProcessor implements AuditMessageProcessor {
 
 	@Deactivate
 	protected void deactivate() {
-		_managedServiceFactoryServiceRegistration.unregister();
+		if (_managedServiceFactoryServiceRegistration != null) {
+			_managedServiceFactoryServiceRegistration.unregister();
+		}
 
 		if (_batchProcessor != null) {
 			_batchProcessor.close();
@@ -93,46 +108,13 @@ public class PersistentAuditMessageProcessor implements AuditMessageProcessor {
 	}
 
 	protected void doProcess(AuditMessage auditMessage) throws Exception {
-		PersistentAuditMessageProcessorConfiguration
-			persistentAuditMessageProcessorConfiguration =
-				_persistentAuditMessageProcessorConfiguration;
-
-		if (!persistentAuditMessageProcessorConfiguration.enabled() ||
+		if ((_batchProcessor == null) ||
 			!_isCompanyEnabled(auditMessage.getCompanyId())) {
 
 			return;
 		}
 
 		_batchProcessor.add(auditMessage);
-	}
-
-	@Modified
-	protected void modified(Map<String, Object> properties) {
-		PersistentAuditMessageProcessorConfiguration
-			persistentAuditMessageProcessorConfiguration =
-				ConfigurableUtil.createConfigurable(
-					PersistentAuditMessageProcessorConfiguration.class,
-					properties);
-
-		if (persistentAuditMessageProcessorConfiguration.enabled()) {
-			if (_batchProcessor == null) {
-				_batchProcessor = new BatchProcessor<>(
-					persistentAuditMessageProcessorConfiguration.
-						flushInterval(),
-					persistentAuditMessageProcessorConfiguration.bufferSize(),
-					_auditEventManager::addAuditEvents,
-					PersistentAuditMessageProcessor.class.getName());
-			}
-			else {
-				_batchProcessor.configure(
-					persistentAuditMessageProcessorConfiguration.
-						flushInterval(),
-					persistentAuditMessageProcessorConfiguration.bufferSize());
-			}
-		}
-
-		_persistentAuditMessageProcessorConfiguration =
-			persistentAuditMessageProcessorConfiguration;
 	}
 
 	private boolean _isCompanyEnabled(long companyId) {
@@ -154,14 +136,12 @@ public class PersistentAuditMessageProcessor implements AuditMessageProcessor {
 	@Reference
 	private AuditEventManager _auditEventManager;
 
-	private volatile BatchProcessor<AuditMessage> _batchProcessor;
+	private BatchProcessor<AuditMessage> _batchProcessor;
 	private final Map<String, Long> _companyIds = new ConcurrentHashMap<>();
 	private boolean _defaultCompanyEnabled;
 	private final Map<Long, Boolean> _enabledMap = new ConcurrentHashMap<>();
 	private ServiceRegistration<ManagedServiceFactory>
 		_managedServiceFactoryServiceRegistration;
-	private volatile PersistentAuditMessageProcessorConfiguration
-		_persistentAuditMessageProcessorConfiguration;
 
 	private class PersistentAuditMessageProcessorCompanyManagedServiceFactory
 		implements ManagedServiceFactory {
