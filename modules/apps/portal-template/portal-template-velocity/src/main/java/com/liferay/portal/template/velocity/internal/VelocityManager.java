@@ -120,7 +120,7 @@ public class VelocityManager extends BaseTemplateManager {
 
 	@Deactivate
 	protected void deactivate() {
-		_destroy();
+		_templateContextHelper.removeAllHelperUtilities();
 
 		_templateResourceLoaderServiceRegistration.unregister();
 
@@ -142,10 +142,6 @@ public class VelocityManager extends BaseTemplateManager {
 	@Override
 	protected TemplateContextHelper getTemplateContextHelper() {
 		return _templateContextHelper;
-	}
-
-	private void _destroy() {
-		_templateContextHelper.removeAllHelperUtilities();
 	}
 
 	private String _getVelocimacroLibrary(Class<?> clazz) {
