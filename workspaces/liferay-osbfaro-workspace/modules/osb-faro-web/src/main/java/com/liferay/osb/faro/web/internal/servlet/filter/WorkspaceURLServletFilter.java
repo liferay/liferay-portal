@@ -258,6 +258,7 @@ public class WorkspaceURLServletFilter extends BaseFilter {
 			"/segment-membership", "/contacts/segments/([^/]+)/membership",
 			"id"),
 		new Rule("/segment", "/contacts/segments/([^/]+)(?:/.*)?", "id"),
+		new Rule("/segment", "/segment"),
 		new Rule("/events", "/event-analysis"),
 		new Rule("/edit-event-analysis", "/event-analysis/create"),
 		new Rule("/edit-event-analysis", "/event-analysis/([^/]+)", "id"),
@@ -368,7 +369,8 @@ public class WorkspaceURLServletFilter extends BaseFilter {
 			"touchpoint", "title"),
 		new Rule("/search-terms", "/sites/search-terms"),
 		new Rule("/tests", "/tests"),
-		new Rule("/test", "/tests/overview/([^/]+)", "id")
+		new Rule("/test", "/tests/overview/([^/]+)", "id"),
+		new Rule("/test", "/test")
 	};
 
 	@Reference
