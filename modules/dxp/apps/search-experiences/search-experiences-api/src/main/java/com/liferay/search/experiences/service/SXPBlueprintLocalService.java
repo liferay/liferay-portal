@@ -334,4 +334,4 @@ public interface SXPBlueprintLocalService
 	public SXPBlueprint updateSXPBlueprint(SXPBlueprint sxpBlueprint);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1970449374
+// LIFERAY-SERVICE-BUILDER-HASH:575336526
