@@ -5,17 +5,13 @@
 
 package com.liferay.cdn.internal.cache.tag;
 
-import com.liferay.blogs.model.BlogsEntry;
-import com.liferay.document.library.kernel.model.DLFileEntry;
-import com.liferay.journal.model.JournalArticle;
-import com.liferay.object.constants.ObjectDefinitionConstants;
+import com.liferay.cdn.info.item.provider.InfoItemCDNCacheTagProvider;
+import com.liferay.info.item.InfoItemServiceRegistry;
+import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.model.Layout;
-import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -26,19 +22,24 @@ import java.util.Set;
  */
 public class CDNCacheTagBuilder {
 
-	public CDNCacheTagBuilder(String cacheTagNamespace) {
+	public CDNCacheTagBuilder(
+		String cacheTagNamespace,
+		InfoItemServiceRegistry infoItemServiceRegistry,
+		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry) {
+
 		_cacheTagNamespace = cacheTagNamespace;
+		_infoItemServiceRegistry = infoItemServiceRegistry;
+		_infoSearchClassMapperRegistry = infoSearchClassMapperRegistry;
 	}
 
 	public void add(String className, long classPK) {
-		String prefix = _getPrefix(className);
+		String cacheTag = get(className, classPK);
 
-		if (prefix == null) {
+		if (cacheTag == null) {
 			return;
 		}
 
-		_cacheTags.add(
-			StringBundler.concat(_cacheTagNamespace, prefix, classPK));
+		_cacheTags.add(cacheTag);
 	}
 
 	public Set<String> build() {
@@ -46,44 +47,36 @@ public class CDNCacheTagBuilder {
 	}
 
 	public String get(String className, long classPK) {
-		String prefix = _getPrefix(className);
+		String fixedCacheTagPrefix = _fixedCacheTagPrefixes.get(className);
 
-		if (prefix == null) {
+		if (fixedCacheTagPrefix != null) {
+			return StringBundler.concat(
+				_cacheTagNamespace, fixedCacheTagPrefix, classPK);
+		}
+
+		InfoItemCDNCacheTagProvider<?> infoItemCDNCacheTagProvider =
+			_infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemCDNCacheTagProvider.class,
+				_infoSearchClassMapperRegistry.getClassName(className));
+
+		if (infoItemCDNCacheTagProvider == null) {
 			return null;
 		}
 
-		return StringBundler.concat(_cacheTagNamespace, prefix, classPK);
+		return infoItemCDNCacheTagProvider.getCacheTag(
+			_cacheTagNamespace, classPK);
 	}
 
-	private String _getPrefix(String className) {
-		if (StringUtil.startsWith(
-				className,
-				ObjectDefinitionConstants.
-					CLASS_NAME_PREFIX_CUSTOM_OBJECT_DEFINITION)) {
-
-			return "oe";
-		}
-
-		return _prefixes.get(className);
-	}
-
-	private static final Map<String, String> _prefixes = HashMapBuilder.put(
-		BlogsEntry.class.getName(), "be"
-	).put(
-		Company.class.getName(), "co"
-	).put(
-		DLFileEntry.class.getName(), "fe"
-	).put(
-		FileEntry.class.getName(), "fe"
-	).put(
-		Group.class.getName(), "gr"
-	).put(
-		JournalArticle.class.getName(), "ja"
-	).put(
-		Layout.class.getName(), "la"
-	).build();
+	private static final Map<String, String> _fixedCacheTagPrefixes =
+		HashMapBuilder.put(
+			Company.class.getName(), "co"
+		).put(
+			Group.class.getName(), "gr"
+		).build();
 
 	private final String _cacheTagNamespace;
 	private final Set<String> _cacheTags = new LinkedHashSet<>();
+	private final InfoItemServiceRegistry _infoItemServiceRegistry;
+	private final InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
 
 }

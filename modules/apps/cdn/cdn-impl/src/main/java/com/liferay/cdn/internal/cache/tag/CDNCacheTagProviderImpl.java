@@ -7,6 +7,8 @@ package com.liferay.cdn.internal.cache.tag;
 
 import com.liferay.cdn.cache.tag.CDNCacheTagProvider;
 import com.liferay.cdn.configuration.CDNConfiguration;
+import com.liferay.info.item.InfoItemServiceRegistry;
+import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -23,21 +25,23 @@ public class CDNCacheTagProviderImpl implements CDNCacheTagProvider {
 
 	@Override
 	public String getCacheTag(String className, long classPK, long companyId) {
+		CDNConfiguration cdnConfiguration;
+
 		try {
-			CDNConfiguration cdnConfiguration =
-				_configurationProvider.getCompanyConfiguration(
-					CDNConfiguration.class, companyId);
-
-			CDNCacheTagBuilder cdnCacheTagBuilder = new CDNCacheTagBuilder(
-				cdnConfiguration.cacheTagNamespace());
-
-			return cdnCacheTagBuilder.get(className, classPK);
+			cdnConfiguration = _configurationProvider.getCompanyConfiguration(
+				CDNConfiguration.class, companyId);
 		}
 		catch (ConfigurationException configurationException) {
 			_log.error(configurationException);
 
 			return null;
 		}
+
+		CDNCacheTagBuilder cdnCacheTagBuilder = new CDNCacheTagBuilder(
+			cdnConfiguration.cacheTagNamespace(), _infoItemServiceRegistry,
+			_infoSearchClassMapperRegistry);
+
+		return cdnCacheTagBuilder.get(className, classPK);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -45,5 +49,11 @@ public class CDNCacheTagProviderImpl implements CDNCacheTagProvider {
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
+
+	@Reference
+	private InfoItemServiceRegistry _infoItemServiceRegistry;
+
+	@Reference
+	private InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
 
 }
