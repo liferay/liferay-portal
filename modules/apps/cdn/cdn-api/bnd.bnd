@@ -4,4 +4,5 @@ Bundle-Version: 1.0.0
 Export-Package:\
 	com.liferay.cdn.cache.tag,\
 	com.liferay.cdn.configuration,\
+	com.liferay.cdn.info.item.provider,\
 	com.liferay.cdn.provider

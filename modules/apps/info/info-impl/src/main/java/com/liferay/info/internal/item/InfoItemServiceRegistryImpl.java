@@ -5,6 +5,7 @@
 
 package com.liferay.info.internal.item;
 
+import com.liferay.cdn.info.item.provider.InfoItemCDNCacheTagProvider;
 import com.liferay.friendly.url.info.item.provider.InfoItemFriendlyURLProvider;
 import com.liferay.friendly.url.info.item.updater.InfoItemFriendlyURLUpdater;
 import com.liferay.info.collection.provider.InfoCollectionProvider;
@@ -462,7 +463,8 @@ public class InfoItemServiceRegistryImpl implements InfoItemServiceRegistry {
 			InfoCollectionProvider.class, InfoCollectionTextFormatter.class,
 			InfoFilterProvider.class, InfoItemActionDetailsProvider.class,
 			InfoItemActionExecutor.class, InfoItemCapabilitiesProvider.class,
-			InfoItemCategorizationProvider.class, InfoItemCreator.class,
+			InfoItemCategorizationProvider.class,
+			InfoItemCDNCacheTagProvider.class, InfoItemCreator.class,
 			InfoItemDetailsProvider.class, InfoItemFieldValuesProvider.class,
 			InfoItemFieldValuesUpdater.class, InfoItemFormProvider.class,
 			InfoItemFormVariationsProvider.class,
