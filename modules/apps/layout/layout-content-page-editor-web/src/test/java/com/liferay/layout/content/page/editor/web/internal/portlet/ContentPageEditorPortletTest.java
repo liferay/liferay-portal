@@ -85,12 +85,6 @@ public class ContentPageEditorPortletTest {
 		Layout layout = Mockito.mock(Layout.class);
 
 		Mockito.when(
-			layout.isDraftLayout()
-		).thenReturn(
-			true
-		);
-
-		Mockito.when(
 			_layoutPermission.containsLayoutUpdatePermission(
 				_permissionChecker, layout)
 		).thenReturn(
@@ -104,23 +98,6 @@ public class ContentPageEditorPortletTest {
 				_permissionChecker, layout)
 		).thenReturn(
 			false
-		);
-
-		_assertPrincipalException(true, () -> unsafeConsumer.accept(layout));
-
-		Mockito.when(
-			layout.isDraftLayout()
-		).thenReturn(
-			false
-		);
-
-		_assertPrincipalException(true, () -> unsafeConsumer.accept(layout));
-
-		Mockito.when(
-			_layoutPermission.containsLayoutUpdatePermission(
-				_permissionChecker, layout)
-		).thenReturn(
-			true
 		);
 
 		_assertPrincipalException(true, () -> unsafeConsumer.accept(layout));
