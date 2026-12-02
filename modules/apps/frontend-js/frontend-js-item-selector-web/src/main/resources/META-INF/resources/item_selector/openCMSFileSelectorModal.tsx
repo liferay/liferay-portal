@@ -372,9 +372,11 @@ function CMSFileSelectorModal({
 			maxFileSize={maxFileSize}
 			onItemsChange={(items) =>
 				onSelect(
-					activeSiteId !== null
-						? (items as unknown as DLFile[]).map(normalizeDLItem)
-						: (items as CMSFile[])
+					(items as Array<AnyFileItem>).map((item) =>
+						item.embedded.contentUrl !== undefined
+							? normalizeDLItem(item as DLFile)
+							: (item as CMSFile)
+					)
 				)
 			}
 			rootLabel={rootLabel}
