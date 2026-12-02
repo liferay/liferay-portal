@@ -1073,7 +1073,7 @@ test.describe('SLA', () => {
 
 				await page.getByRole('button', {name: 'Save'}).click();
 
-				await expect(page.getByText('SLA was saved.')).toBeVisible();
+				await waitForAlert(page, 'Success:SLA was saved.');
 
 				await expect(
 					page.locator('.table-list-title').getByRole('link', {
@@ -1119,7 +1119,7 @@ test.describe('SLA', () => {
 
 				await page.getByRole('button', {name: 'Save'}).click();
 
-				await expect(page.getByText('SLA was saved.')).toBeVisible();
+				await waitForAlert(page, 'Success:SLA was saved.');
 
 				await expect(
 					page.locator('.table-list-title').getByRole('link', {
