@@ -99,6 +99,17 @@ public class GetAvailableTemplatesMVCResourceCommandTest {
 			mockLiferayResourceResponse);
 
 		_assertResponseJSONArray(mockLiferayResourceResponse);
+
+		_journalArticleLocalService.deleteArticle(
+			_journalArticleLocalService.getArticle(journalArticle.getId()));
+
+		mockLiferayResourceResponse = new MockLiferayResourceResponse();
+
+		_mvcResourceCommand.serveResource(
+			_getMockLiferayResourceRequest(journalArticle.getResourcePrimKey()),
+			mockLiferayResourceResponse);
+
+		_assertResponseJSONArray(mockLiferayResourceResponse);
 	}
 
 	@Test
