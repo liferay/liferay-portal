@@ -416,13 +416,6 @@ public class QuartzSchedulerEngine implements SchedulerEngine {
 		_jobNameMaxLength = GetterUtil.getInteger(
 			PropsUtil.get(PropsKeys.SCHEDULER_JOB_NAME_MAX_LENGTH), 80);
 
-		_schedulerEngineEnabled = GetterUtil.getBoolean(
-			PropsUtil.get(PropsKeys.SCHEDULER_ENABLED));
-
-		if (!_schedulerEngineEnabled) {
-			return;
-		}
-
 		try {
 			_persistedScheduler = _initializeScheduler(
 				"persisted.scheduler.", true);
@@ -436,10 +429,6 @@ public class QuartzSchedulerEngine implements SchedulerEngine {
 
 	@Deactivate
 	protected void deactivate() {
-		if (!_schedulerEngineEnabled) {
-			return;
-		}
-
 		try {
 			if (!_persistedScheduler.isShutdown()) {
 				_persistedScheduler.shutdown(false);
@@ -726,8 +715,6 @@ public class QuartzSchedulerEngine implements SchedulerEngine {
 
 	@Reference
 	private SchedulerEngineAuditor _schedulerEngineAuditor;
-
-	private volatile boolean _schedulerEngineEnabled;
 
 	private class SchedulerListenerImpl extends SchedulerListenerSupport {
 
