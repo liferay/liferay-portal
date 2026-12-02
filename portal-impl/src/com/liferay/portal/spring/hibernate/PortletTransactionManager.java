@@ -117,7 +117,10 @@ public class PortletTransactionManager implements PlatformTransactionManager {
 				portletSessionFactory, resources);
 
 		if (portletSessionHolder != null) {
-			if (portalConnection == _getConnection(portletSessionHolder)) {
+			if ((portalConnection == _getConnection(portletSessionHolder)) &&
+				(portalSessionHolder.getTransaction() ==
+					portletSessionHolder.getTransaction())) {
+
 				return portalTransactionStatus;
 			}
 
