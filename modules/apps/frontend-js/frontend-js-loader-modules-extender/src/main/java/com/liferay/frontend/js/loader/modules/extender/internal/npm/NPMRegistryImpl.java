@@ -28,7 +28,6 @@ import com.liferay.petra.concurrent.DCLSingleton;
 import com.liferay.petra.lang.CentralizedThreadLocal;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
@@ -59,7 +58,6 @@ import org.osgi.framework.ServiceReference;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.util.tracker.BundleTracker;
 import org.osgi.util.tracker.BundleTrackerCustomizer;
@@ -72,10 +70,7 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
  *
  * @author Iván Zaera
  */
-@Component(
-	configurationPid = "com.liferay.frontend.js.loader.modules.extender.internal.configuration.Details",
-	service = NPMRegistry.class
-)
+@Component(service = NPMRegistry.class)
 public class NPMRegistryImpl implements NPMRegistry {
 
 	/**
@@ -315,9 +310,7 @@ public class NPMRegistryImpl implements NPMRegistry {
 	}
 
 	@Activate
-	protected void activate(
-		BundleContext bundleContext, Map<String, Object> properties) {
-
+	protected void activate(BundleContext bundleContext) {
 		_bundleContext = bundleContext;
 
 		_bundleTracker = new BundleTracker<>(
@@ -334,11 +327,6 @@ public class NPMRegistryImpl implements NPMRegistry {
 
 		_setDataBagSupplier(() -> _createDataBag(tracked.values()));
 
-		Details details = ConfigurableUtil.createConfigurable(
-			Details.class, properties);
-
-		_applyVersioning = details.applyVersioning();
-
 		_serviceTrackerList = _openServiceTrackerList();
 	}
 
@@ -351,20 +339,6 @@ public class NPMRegistryImpl implements NPMRegistry {
 		_bundleTracker.close();
 
 		_activation.set(Boolean.FALSE);
-	}
-
-	@Modified
-	protected void modified(Map<String, Object> properties) {
-		Details details = ConfigurableUtil.createConfigurable(
-			Details.class, properties);
-
-		if (details.applyVersioning() != _applyVersioning) {
-			_applyVersioning = details.applyVersioning();
-
-			_serviceTrackerList.close();
-
-			_serviceTrackerList = _openServiceTrackerList();
-		}
 	}
 
 	private DataBag _createDataBag(Collection<JSBundle> jsBundles) {
@@ -528,7 +502,6 @@ public class NPMRegistryImpl implements NPMRegistry {
 			NPMRegistryImpl.class.getName() + "._activation",
 			() -> Boolean.FALSE);
 
-	private volatile Boolean _applyVersioning;
 	private BundleContext _bundleContext;
 	private BundleTracker<JSBundle> _bundleTracker;
 	private final DCLSingleton<DataBag> _dataBagDCLSingleton =
@@ -542,8 +515,7 @@ public class NPMRegistryImpl implements NPMRegistry {
 	@Reference
 	private JSONFactory _jsonFactory;
 
-	private volatile ServiceTrackerList<JSConfigGeneratorPackage>
-		_serviceTrackerList;
+	private ServiceTrackerList<JSConfigGeneratorPackage> _serviceTrackerList;
 
 	private static class DataBag {
 
