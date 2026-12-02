@@ -5,7 +5,6 @@
 
 package com.liferay.frontend.js.top.head.extender.internal.servlet.taglib;
 
-import com.liferay.frontend.js.top.head.extender.TopHeadResources;
 import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -15,14 +14,17 @@ import com.liferay.portal.kernel.servlet.PortalWebResources;
 import com.liferay.portal.kernel.servlet.PortalWebResourcesUtil;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.url.builder.AbsolutePortalURLBuilder;
 import com.liferay.portal.url.builder.AbsolutePortalURLBuilderFactory;
 import com.liferay.portal.url.builder.ComboRequestAbsolutePortalURLBuilder;
 import com.liferay.portal.util.JavaScriptBundleUtil;
 
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -30,12 +32,16 @@ import java.io.IOException;
 import java.io.PrintWriter;
 
 import java.util.ArrayList;
-import java.util.Collection;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Dictionary;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeSet;
 
+import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
+import org.osgi.framework.Constants;
 import org.osgi.framework.ServiceReference;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -93,40 +99,67 @@ public class TopHeadDynamicInclude implements DynamicInclude {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_bundleContext = bundleContext;
-
-		_topHeadResourcesServiceTracker = ServiceTrackerFactory.open(
-			bundleContext, TopHeadResources.class,
-			new ServiceTrackerCustomizer<TopHeadResources, TopHeadResources>() {
+		_serviceTracker = ServiceTrackerFactory.open(
+			bundleContext,
+			StringBundler.concat(
+				"(&(objectClass=", ServletContext.class.getName(),
+				")(osgi.web.symbolicname=*))"),
+			new ServiceTrackerCustomizer<ServletContext, TopHeadResources>() {
 
 				@Override
 				public TopHeadResources addingService(
-					ServiceReference<TopHeadResources> serviceReference) {
+					ServiceReference<ServletContext> serviceReference) {
 
-					synchronized (_topHeadResourcesServiceReferences) {
-						_topHeadResourcesServiceReferences.add(
-							serviceReference);
+					Bundle bundle = serviceReference.getBundle();
+
+					Dictionary<String, String> headers = bundle.getHeaders(
+						StringPool.BLANK);
+
+					String authenticatedJsResourcePaths = headers.get(
+						"Liferay-JS-Resources-Top-Head-Authenticated");
+					String jsResourcePaths = headers.get(
+						"Liferay-JS-Resources-Top-Head");
+
+					if (Validator.isBlank(authenticatedJsResourcePaths) &&
+						Validator.isBlank(jsResourcePaths)) {
+
+						return null;
+					}
+
+					ServletContext servletContext = bundleContext.getService(
+						serviceReference);
+
+					TopHeadResources topHeadResources = new TopHeadResources(
+						_split(authenticatedJsResourcePaths),
+						_split(jsResourcePaths),
+						(Long)serviceReference.getProperty(
+							Constants.SERVICE_ID),
+						servletContext.getContextPath(),
+						GetterUtil.getInteger(
+							headers.get("Liferay-Top-Head-Weight")));
+
+					synchronized (_topHeadResourcesSet) {
+						_topHeadResourcesSet.add(topHeadResources);
 
 						_resourceURLsHolder = null;
 					}
 
-					return bundleContext.getService(serviceReference);
+					return topHeadResources;
 				}
 
 				@Override
 				public void modifiedService(
-					ServiceReference<TopHeadResources> serviceReference,
+					ServiceReference<ServletContext> serviceReference,
 					TopHeadResources topHeadResources) {
 				}
 
 				@Override
 				public void removedService(
-					ServiceReference<TopHeadResources> serviceReference,
+					ServiceReference<ServletContext> serviceReference,
 					TopHeadResources topHeadResources) {
 
-					synchronized (_topHeadResourcesServiceReferences) {
-						_topHeadResourcesServiceReferences.remove(
-							serviceReference);
+					synchronized (_topHeadResourcesSet) {
+						_topHeadResourcesSet.remove(topHeadResources);
 
 						_resourceURLsHolder = null;
 					}
@@ -139,7 +172,7 @@ public class TopHeadDynamicInclude implements DynamicInclude {
 
 	@Deactivate
 	protected void deactivate() {
-		_topHeadResourcesServiceTracker.close();
+		_serviceTracker.close();
 	}
 
 	private ResourceURLsHolder _getResourceURLsHolder() {
@@ -149,7 +182,7 @@ public class TopHeadDynamicInclude implements DynamicInclude {
 			return resourceURLsHolder;
 		}
 
-		synchronized (_topHeadResourcesServiceReferences) {
+		synchronized (_topHeadResourcesSet) {
 			if (_resourceURLsHolder != null) {
 				return _resourceURLsHolder;
 			}
@@ -182,34 +215,21 @@ public class TopHeadDynamicInclude implements DynamicInclude {
 			JavaScriptBundleUtil.getFileNames(
 				PropsKeys.JAVASCRIPT_BAREBONE_FILES));
 
-		for (ServiceReference<TopHeadResources>
-				topHeadResourcesServiceReference :
-					_topHeadResourcesServiceReferences) {
+		for (TopHeadResources topHeadResources : _topHeadResourcesSet) {
+			String bundleContextPath = _portal.getPathContext(
+				topHeadResources._servletContextPath);
 
-			TopHeadResources topHeadResources = _bundleContext.getService(
-				topHeadResourcesServiceReference);
+			for (String jsResourcePath : topHeadResources._jsResourcePaths) {
+				String url = bundleContextPath + jsResourcePath;
 
-			try {
-				String bundleContextPath = _portal.getPathContext(
-					topHeadResources.getServletContextPath());
-
-				for (String jsResourcePath :
-						topHeadResources.getJsResourcePaths()) {
-
-					String url = bundleContextPath + jsResourcePath;
-
-					allJsResourceURLs.add(url);
-					jsResourceURLs.add(url);
-				}
-
-				for (String jsResourcePath :
-						topHeadResources.getAuthenticatedJsResourcePaths()) {
-
-					allJsResourceURLs.add(bundleContextPath + jsResourcePath);
-				}
+				allJsResourceURLs.add(url);
+				jsResourceURLs.add(url);
 			}
-			finally {
-				_bundleContext.ungetService(topHeadResourcesServiceReference);
+
+			for (String jsResourcePath :
+					topHeadResources._authenticatedJsResourcePaths) {
+
+				allJsResourceURLs.add(bundleContextPath + jsResourcePath);
 			}
 		}
 
@@ -285,19 +305,23 @@ public class TopHeadDynamicInclude implements DynamicInclude {
 		printWriter.println("\" type=\"text/javascript\"></script>");
 	}
 
+	private List<String> _split(String paths) {
+		if (Validator.isNull(paths)) {
+			return Collections.emptyList();
+		}
+
+		return Arrays.asList(paths.split(StringPool.COMMA));
+	}
+
 	@Reference
 	private AbsolutePortalURLBuilderFactory _absolutePortalURLBuilderFactory;
-
-	private BundleContext _bundleContext;
 
 	@Reference
 	private Portal _portal;
 
 	private volatile ResourceURLsHolder _resourceURLsHolder;
-	private final Collection<ServiceReference<TopHeadResources>>
-		_topHeadResourcesServiceReferences = new TreeSet<>();
-	private ServiceTracker<TopHeadResources, TopHeadResources>
-		_topHeadResourcesServiceTracker;
+	private ServiceTracker<ServletContext, TopHeadResources> _serviceTracker;
+	private final Set<TopHeadResources> _topHeadResourcesSet = new TreeSet<>();
 
 	private static class ResourceURLsHolder {
 
@@ -310,6 +334,38 @@ public class TopHeadDynamicInclude implements DynamicInclude {
 
 		private final List<String> _allJsResourceURLs;
 		private final List<String> _jsResourceURLs;
+
+	}
+
+	private static class TopHeadResources
+		implements Comparable<TopHeadResources> {
+
+		@Override
+		public int compareTo(TopHeadResources topHeadResources) {
+			if (_weight != topHeadResources._weight) {
+				return Integer.compare(_weight, topHeadResources._weight);
+			}
+
+			return Long.compare(topHeadResources._serviceId, _serviceId);
+		}
+
+		private TopHeadResources(
+			List<String> authenticatedJsResourcePaths,
+			List<String> jsResourcePaths, long serviceId,
+			String servletContextPath, int weight) {
+
+			_authenticatedJsResourcePaths = authenticatedJsResourcePaths;
+			_jsResourcePaths = jsResourcePaths;
+			_serviceId = serviceId;
+			_servletContextPath = servletContextPath;
+			_weight = weight;
+		}
+
+		private final List<String> _authenticatedJsResourcePaths;
+		private final List<String> _jsResourcePaths;
+		private final long _serviceId;
+		private final String _servletContextPath;
+		private final int _weight;
 
 	}
 
