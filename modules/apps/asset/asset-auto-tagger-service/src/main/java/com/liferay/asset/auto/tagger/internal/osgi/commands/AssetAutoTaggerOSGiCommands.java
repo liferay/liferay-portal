@@ -58,7 +58,7 @@ public class AssetAutoTaggerOSGiCommands implements OSGiCommands {
 				if (!assetAutoTaggerEntries.isEmpty()) {
 					System.out.println(
 						String.format(
-							"Commited %d auto tags for asset entry %s",
+							"Committed %d auto tags for asset entry %s",
 							assetAutoTaggerEntries.size(),
 							assetEntry.getTitle()));
 				}
@@ -112,7 +112,7 @@ public class AssetAutoTaggerOSGiCommands implements OSGiCommands {
 				if (oldAssetTagNames.length != newAssetTagNames.length) {
 					System.out.println(
 						String.format(
-							"Deleted %d tags to asset entry %s",
+							"Deleted %d tags from asset entry %s",
 							oldAssetTagNames.length - newAssetTagNames.length,
 							assetEntry.getTitle()));
 				}
