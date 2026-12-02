@@ -6,26 +6,33 @@
 package com.liferay.commerce.discount.internal.validator.helper;
 
 import com.liferay.commerce.context.CommerceContext;
+import com.liferay.commerce.discount.constants.CommerceDiscountConstants;
 import com.liferay.commerce.discount.exception.CommerceDiscountValidatorException;
-import com.liferay.commerce.discount.internal.validator.comparator.CommerceDiscountValidatorServiceReferenceComparator;
+import com.liferay.commerce.discount.internal.validator.DefaultCommerceDiscountValidator;
+import com.liferay.commerce.discount.internal.validator.OrderCommerceDiscountValidator;
+import com.liferay.commerce.discount.internal.validator.QualifiersCommerceDiscountValidator;
+import com.liferay.commerce.discount.internal.validator.RulesCommerceDiscountValidator;
 import com.liferay.commerce.discount.model.CommerceDiscount;
+import com.liferay.commerce.discount.rule.type.CommerceDiscountRuleTypeRegistry;
+import com.liferay.commerce.discount.service.CommerceDiscountLocalService;
+import com.liferay.commerce.discount.service.CommerceDiscountRuleLocalService;
 import com.liferay.commerce.discount.validator.CommerceDiscountValidator;
 import com.liferay.commerce.discount.validator.CommerceDiscountValidatorResult;
 import com.liferay.commerce.discount.validator.helper.CommerceDiscountValidatorHelper;
-import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceMapper;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Riccardo Alberti
@@ -92,18 +99,26 @@ public class CommerceDiscountValidatorHelperImpl
 	}
 
 	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext, CommerceDiscountValidator.class,
-			"(commerce.discount.validator.type=*)",
-			new PropertyServiceReferenceMapper<>(
-				"commerce.discount.validator.type"),
-			new CommerceDiscountValidatorServiceReferenceComparator());
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerMap.close();
+	protected void activate() {
+		_commerceDiscountValidators =
+			LinkedHashMapBuilder.<String, List<CommerceDiscountValidator>>put(
+				CommerceDiscountConstants.VALIDATOR_TYPE_PRE_QUALIFICATION,
+				Arrays.asList(
+					new DefaultCommerceDiscountValidator(),
+					new QualifiersCommerceDiscountValidator(
+						_commerceDiscountLocalService))
+			).put(
+				CommerceDiscountConstants.VALIDATOR_TYPE_POST_QUALIFICATION,
+				Collections.singletonList(
+					new RulesCommerceDiscountValidator(
+						_commerceDiscountRuleLocalService,
+						_commerceDiscountRuleTypeRegistry))
+			).put(
+				CommerceDiscountConstants.VALIDATOR_TYPE_TARGET,
+				Collections.singletonList(
+					new OrderCommerceDiscountValidator(
+						_commerceDiscountLocalService))
+			).build();
 	}
 
 	private List<CommerceDiscountValidator> _getCommerceDiscountValidators(
@@ -115,7 +130,7 @@ public class CommerceDiscountValidatorHelperImpl
 		if (ArrayUtil.isEmpty(types)) {
 			for (List<CommerceDiscountValidator>
 					typeCommerceDiscountValidators :
-						_serviceTrackerMap.values()) {
+						_commerceDiscountValidators.values()) {
 
 				commerceDiscountValidators.addAll(
 					typeCommerceDiscountValidators);
@@ -126,7 +141,7 @@ public class CommerceDiscountValidatorHelperImpl
 
 		for (String type : types) {
 			List<CommerceDiscountValidator> typeCommerceDiscountValidators =
-				_serviceTrackerMap.getService(type);
+				_commerceDiscountValidators.get(type);
 
 			if (typeCommerceDiscountValidators == null) {
 				continue;
@@ -138,7 +153,16 @@ public class CommerceDiscountValidatorHelperImpl
 		return commerceDiscountValidators;
 	}
 
-	private ServiceTrackerMap<String, List<CommerceDiscountValidator>>
-		_serviceTrackerMap;
+	@Reference
+	private CommerceDiscountLocalService _commerceDiscountLocalService;
+
+	@Reference
+	private CommerceDiscountRuleLocalService _commerceDiscountRuleLocalService;
+
+	@Reference
+	private CommerceDiscountRuleTypeRegistry _commerceDiscountRuleTypeRegistry;
+
+	private Map<String, List<CommerceDiscountValidator>>
+		_commerceDiscountValidators;
 
 }

@@ -6,25 +6,14 @@
 package com.liferay.commerce.discount.internal.validator;
 
 import com.liferay.commerce.context.CommerceContext;
-import com.liferay.commerce.discount.constants.CommerceDiscountConstants;
 import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.validator.CommerceDiscountValidator;
 import com.liferay.commerce.discount.validator.CommerceDiscountValidatorResult;
 import com.liferay.portal.kernel.exception.PortalException;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Riccardo Alberti
  */
-@Component(
-	property = {
-		"commerce.discount.validator.key=" + DefaultCommerceDiscountValidator.KEY,
-		"commerce.discount.validator.priority:Integer=10",
-		"commerce.discount.validator.type=" + CommerceDiscountConstants.VALIDATOR_TYPE_PRE_QUALIFICATION
-	},
-	service = CommerceDiscountValidator.class
-)
 public class DefaultCommerceDiscountValidator
 	implements CommerceDiscountValidator {
 

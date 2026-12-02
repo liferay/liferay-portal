@@ -6,7 +6,6 @@
 package com.liferay.commerce.discount.internal.validator;
 
 import com.liferay.commerce.context.CommerceContext;
-import com.liferay.commerce.discount.constants.CommerceDiscountConstants;
 import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.service.CommerceDiscountLocalService;
 import com.liferay.commerce.discount.validator.CommerceDiscountValidator;
@@ -14,24 +13,19 @@ import com.liferay.commerce.discount.validator.CommerceDiscountValidatorResult;
 import com.liferay.commerce.util.CommerceUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Riccardo Alberti
  */
-@Component(
-	property = {
-		"commerce.discount.validator.key=" + QualifiersCommerceDiscountValidator.KEY,
-		"commerce.discount.validator.priority:Integer=20",
-		"commerce.discount.validator.type=" + CommerceDiscountConstants.VALIDATOR_TYPE_PRE_QUALIFICATION
-	},
-	service = CommerceDiscountValidator.class
-)
 public class QualifiersCommerceDiscountValidator
 	implements CommerceDiscountValidator {
 
 	public static final String KEY = "qualifiers";
+
+	public QualifiersCommerceDiscountValidator(
+		CommerceDiscountLocalService commerceDiscountLocalService) {
+
+		_commerceDiscountLocalService = commerceDiscountLocalService;
+	}
 
 	@Override
 	public CommerceDiscountValidatorResult validate(
@@ -54,7 +48,6 @@ public class QualifiersCommerceDiscountValidator
 		return new CommerceDiscountValidatorResult(true);
 	}
 
-	@Reference
-	private CommerceDiscountLocalService _commerceDiscountLocalService;
+	private final CommerceDiscountLocalService _commerceDiscountLocalService;
 
 }
