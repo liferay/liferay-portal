@@ -5,7 +5,6 @@
 
 package com.liferay.portal.cluster.multiple.internal;
 
-import com.liferay.petra.concurrent.DefaultNoticeableFuture;
 import com.liferay.petra.concurrent.NoticeableFuture;
 import com.liferay.petra.concurrent.NoticeableFutureConverter;
 import com.liferay.portal.kernel.cluster.Address;
@@ -19,8 +18,6 @@ import com.liferay.portal.kernel.cluster.ClusterNodeResponse;
 import com.liferay.portal.kernel.cluster.ClusterNodeResponses;
 import com.liferay.portal.kernel.cluster.ClusterRequest;
 import com.liferay.portal.kernel.exception.SystemException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.MethodHandler;
 
 import java.util.Set;
@@ -51,26 +48,6 @@ public class ClusterMasterExecutorImpl implements ClusterMasterExecutor {
 	@Override
 	public <T> NoticeableFuture<T> executeOnMaster(
 		MethodHandler methodHandler) {
-
-		if (!_enabled) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Executing on the local node because the cluster master " +
-						"executor is disabled");
-			}
-
-			DefaultNoticeableFuture<T> defaultNoticeableFuture =
-				new DefaultNoticeableFuture<>();
-
-			try {
-				defaultNoticeableFuture.set((T)methodHandler.invoke());
-
-				return defaultNoticeableFuture;
-			}
-			catch (Exception exception) {
-				throw new SystemException(exception);
-			}
-		}
 
 		final String masterClusterNodeId = getMasterClusterNodeId(true);
 
@@ -103,16 +80,12 @@ public class ClusterMasterExecutorImpl implements ClusterMasterExecutor {
 
 	@Override
 	public boolean isEnabled() {
-		return _enabled;
+		return true;
 	}
 
 	@Override
 	public boolean isMaster() {
-		if (isEnabled()) {
-			return _master;
-		}
-
-		return true;
+		return _master;
 	}
 
 	@Override
@@ -126,28 +99,16 @@ public class ClusterMasterExecutorImpl implements ClusterMasterExecutor {
 
 	@Activate
 	protected synchronized void activate(BundleContext bundleContext) {
-		if (!_clusterExecutor.isEnabled()) {
-			return;
-		}
-
 		_serviceRegistration = bundleContext.registerService(
 			ClusterEventListener.class,
 			new ClusterMasterTokenClusterEventListener(), null);
-
-		_enabled = true;
 
 		getMasterClusterNodeId(false);
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		if (_serviceRegistration != null) {
-			_serviceRegistration.unregister();
-
-			_serviceRegistration = null;
-		}
-
-		_enabled = false;
+		_serviceRegistration.unregister();
 	}
 
 	protected String getMasterClusterNodeId(boolean notify) {
@@ -203,15 +164,11 @@ public class ClusterMasterExecutorImpl implements ClusterMasterExecutor {
 			clusterMasterTokenTransitionListeners);
 	}
 
-	private static final Log _log = LogFactoryUtil.getLog(
-		ClusterMasterExecutorImpl.class);
-
 	@Reference
 	private ClusterExecutor _clusterExecutor;
 
 	private final Set<ClusterMasterTokenTransitionListener>
 		_clusterMasterTokenTransitionListeners = new CopyOnWriteArraySet<>();
-	private boolean _enabled;
 	private volatile boolean _master;
 	private ServiceRegistration<ClusterEventListener> _serviceRegistration;
 
