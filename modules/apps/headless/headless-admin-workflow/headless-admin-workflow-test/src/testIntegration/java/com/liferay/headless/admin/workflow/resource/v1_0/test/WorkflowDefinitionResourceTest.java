@@ -13,6 +13,7 @@ import com.liferay.headless.admin.workflow.client.dto.v1_0.Node;
 import com.liferay.headless.admin.workflow.client.dto.v1_0.Transition;
 import com.liferay.headless.admin.workflow.client.dto.v1_0.WorkflowDefinition;
 import com.liferay.headless.admin.workflow.client.permission.Permission;
+import com.liferay.headless.admin.workflow.client.problem.Problem;
 import com.liferay.headless.admin.workflow.client.resource.v1_0.WorkflowDefinitionResource;
 import com.liferay.headless.admin.workflow.client.serdes.v1_0.WorkflowDefinitionSerDes;
 import com.liferay.headless.admin.workflow.resource.v1_0.test.util.WorkflowDefinitionTestUtil;
@@ -32,6 +33,8 @@ import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
+import com.liferay.portal.kernel.test.AssertUtils;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DataGuard;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -47,6 +50,7 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.security.script.management.test.rule.ScriptManagementConfigurationTestRule;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -87,7 +91,8 @@ public class WorkflowDefinitionResourceTest
 	public static final AggregateTestRule aggregateTestRule =
 		new AggregateTestRule(
 			new LiferayIntegrationTestRule(),
-			PermissionCheckerMethodTestRule.INSTANCE);
+			PermissionCheckerMethodTestRule.INSTANCE,
+			ScriptManagementConfigurationTestRule.INSTANCE);
 
 	@BeforeClass
 	public static void setUpClass() throws Exception {
@@ -322,6 +327,15 @@ public class WorkflowDefinitionResourceTest
 			WorkflowDefinitionContentUtil.toJSON(
 				workflowDefinitionJSONObject.getString("content")),
 			true);
+	}
+
+	@Override
+	@Test
+	@TestInfo("LPD-118920")
+	public void testPostWorkflowDefinitionDeploy() throws Exception {
+		super.testPostWorkflowDefinitionDeploy();
+
+		_testPostWorkflowDefinitionDeployWithInvalidContent();
 	}
 
 	@Override
@@ -856,6 +870,59 @@ public class WorkflowDefinitionResourceTest
 				GetterUtil.getInteger(workflowDefinition.getVersion()));
 
 		Assert.assertFalse(workflowDefinition.getActive());
+	}
+
+	private void _testPostWorkflowDefinitionDeployWithInvalidContent()
+		throws Exception {
+
+		_testPostWorkflowDefinitionDeployWithInvalidContent(
+			"Each fork node requires a join node. Make sure all forks and " +
+				"joins are properly paired.",
+			"unbalanced-fork-and-join-workflow-definition.xml");
+		_testPostWorkflowDefinitionDeployWithInvalidContent(
+			"Fix the errors between the fork node fork and join node join-xor.",
+			"incoming-transitions-join-xor-workflow-definition.xml");
+		_testPostWorkflowDefinitionDeployWithInvalidContent(
+			"Fix the errors between the fork node fork and join node join.",
+			"incoming-transitions-join-workflow-definition.xml");
+		_testPostWorkflowDefinitionDeployWithInvalidContent(
+			"The condition node must have at least two outgoing transitions.",
+			"less-than-two-outgoing-condition-workflow-definition.xml");
+		_testPostWorkflowDefinitionDeployWithInvalidContent(
+			"The fork node must have at least two outgoing transitions.",
+			"less-than-two-outgoing-fork-workflow-definition.xml");
+		_testPostWorkflowDefinitionDeployWithInvalidContent(
+			"The start node must have an outgoing transition.",
+			"no-outgoing-start-node-workflow-definition.xml");
+		_testPostWorkflowDefinitionDeployWithInvalidContent(
+			"The workflow has too many start nodes (state nodes start1 and " +
+				"start2).",
+			"multiple-initial-states-workflow-definition.xml");
+		_testPostWorkflowDefinitionDeployWithInvalidContent(
+			"You must define a start node.",
+			"no-initial-state-workflow-definition.xml");
+	}
+
+	private void _testPostWorkflowDefinitionDeployWithInvalidContent(
+			String expectedTitle, String fileName)
+		throws Exception {
+
+		WorkflowDefinition workflowDefinition = randomWorkflowDefinition();
+
+		workflowDefinition.setContent(
+			WorkflowDefinitionTestUtil.getContent(
+				workflowDefinition.getDescription(), fileName,
+				workflowDefinition.getName()));
+
+		AssertUtils.assertFailure(
+			Problem.ProblemException.class, expectedTitle,
+			() -> workflowDefinitionResource.postWorkflowDefinitionDeploy(
+				workflowDefinition));
+
+		assertHttpResponseStatusCode(
+			404,
+			workflowDefinitionResource.getWorkflowDefinitionByNameHttpResponse(
+				workflowDefinition.getName(), null, null));
 	}
 
 	private void _testPostWorkflowDefinitionSaveWithScope() throws Exception {

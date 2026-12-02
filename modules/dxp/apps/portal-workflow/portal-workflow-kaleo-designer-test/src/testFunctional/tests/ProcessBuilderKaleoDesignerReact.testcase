@@ -2339,29 +2339,6 @@ definition {
 			propertyValue = "Asset Creator");
 	}
 
-	@description = "Verify that is not possible to have multiple Start nodes"
-	@priority = 4
-	test CanNotHaveMultipleStartNode {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.uploadDefinition(workflowDefinitionFile = "invalid-start-workflow-definition.xml");
-
-		ProcessBuilderKaleoDesignerReact.diagramSourceSwitchView();
-
-		Button.clickPublish();
-
-		Alert.viewErrorMessage(errorMessage = "The workflow has too many start nodes (state nodes Start 1 and Start 2 )");
-
-		Navigator.gotoBack();
-
-		Workflow.viewDefinitionNotPresent(workflowDefinitionTitle = "New Workflow Definition");
-	}
-
 	@description = "LPS-129928 - Verify that the collision detection between nodes are working after moving nodes on canvas"
 	@priority = 3
 	test CanNotPlaceNodeOverAnother {
@@ -3823,29 +3800,6 @@ definition {
 		ProcessBuilderKaleoDesignerReact.viewFieldNotPresentOnSideBar(fieldName = "Timers");
 	}
 
-	@description = "Verify that the Condition node must have at least two outgoing transitions"
-	@priority = 4
-	test ConditionMustHaveMoreThanOneTransition {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.uploadDefinition(workflowDefinitionFile = "invalid-condition-workflow-definition.xml");
-
-		ProcessBuilderKaleoDesignerReact.diagramSourceSwitchView();
-
-		Button.clickPublish();
-
-		Alert.viewErrorMessage(errorMessage = "The Condition node must have at least 2 outgoing transitions");
-
-		Navigator.gotoBack();
-
-		Workflow.viewDefinitionNotPresent(workflowDefinitionTitle = "New Workflow Definition");
-	}
-
 	@description = "Verify that connectors can be deleted"
 	@priority = 4
 	test ConnectorCanBeDeleted {
@@ -3952,48 +3906,6 @@ definition {
 			defaultStatus = "False");
 	}
 
-	@description = "Publish workflow definition with no End Node And View Error Message"
-	@priority = 4
-	test DefinitionRequiresEndNodeToPublish {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "end");
-
-		ProcessBuilderKaleoDesignerReact.deleteNodeOrConnection(title = "Delete End Node");
-
-		Button.clickPublish();
-
-		Alert.viewErrorMessage(errorMessage = "The Start node must have an outgoing transition");
-	}
-
-	@description = "Publish workflow definition with no start node and view error message"
-	@priority = 4
-	test DefinitionRequiresStartNodeToPublish {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "start");
-
-		ProcessBuilderKaleoDesignerReact.deleteNodeOrConnection(title = "Delete Start Node");
-
-		Button.clickPublish();
-
-		Alert.viewErrorMessage(errorMessage = "You must define a start node");
-
-		Navigator.gotoBack();
-
-		Workflow.viewDefinitionNotPresent(workflowDefinitionTitle = "New Workflow Definition");
-	}
-
 	@description = "Verify that, when the user deletes a translation, the action reflects in the language selector"
 	@priority = 4
 	test DeletedTranslationsAreNotDisplayedOnLanguageSelector {
@@ -4020,64 +3932,6 @@ definition {
 		ProcessBuilderKaleoDesignerReact.viewTranslationLanguageOptionNotPresent(
 			currentTranslationOption = "en-us",
 			translationOption = "ca_ES");
-	}
-
-	@description = "Verify that the Fork node must have at least two outgoing transitions"
-	@priority = 4
-	test ForkNodeMustHaveMoreThanOneTransition {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.uploadDefinition(workflowDefinitionFile = "invalid-fork-workflow-definition.xml");
-
-		ProcessBuilderKaleoDesignerReact.diagramSourceSwitchView();
-
-		Button.clickPublish();
-
-		Alert.viewErrorMessage(errorMessage = "The Fork node must have at least 2 outgoing transitions");
-
-		Navigator.gotoBack();
-
-		Workflow.viewDefinitionNotPresent(workflowDefinitionTitle = "New Workflow Definition");
-	}
-
-	@description = "Verify that each fork node requires a join node"
-	@priority = 4
-	test ForkNodeRequiresJoinNode {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Fork",
-			nodePosition = "-20,-300");
-
-		ProcessBuilderKaleoDesignerReact.addConnector(
-			connectorIn = "fork",
-			connectorLabel = "Transition Label",
-			connectorOut = "start",
-			key_direction = "top");
-
-		ProcessBuilderKaleoDesignerReact.addConnector(
-			connectorIn = "end",
-			connectorLabel = "Transition Label",
-			connectorOut = "fork",
-			key_direction = "top");
-
-		Button.clickPublish();
-
-		Alert.viewErrorMessage(errorMessage = "Each fork node requires a join node. Make sure all forks and joins are properly paired");
-
-		Navigator.gotoBack();
-
-		Workflow.viewDefinitionNotPresent(workflowDefinitionTitle = "New Workflow Definition");
 	}
 
 	@description = "Verify that each type of Node has Actions property"
@@ -4484,39 +4338,6 @@ definition {
 		ProcessBuilderKaleoDesignerReact.viewConnectorNotPresent(connectorLabel = "TASK START CONNECTOR");
 	}
 
-	@description = "Verify that the Start Node must have an outgoing transition"
-	@priority = 4
-	test StartNodeMustHaveOutgoingTransition {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Task",
-			nodePosition = "-20,-300");
-
-		ProcessBuilderKaleoDesignerReact.backArrowOnSidebar();
-
-		ProcessBuilderKaleoDesignerReact.addConnector(
-			connectorIn = "end",
-			connectorLabel = "Transition Label",
-			connectorOut = "task",
-			key_direction = "top");
-
-		Button.clickPublish();
-
-		AssertElementPresent(
-			locator1 = "Message#ERROR",
-			value1 = "The Start node must have an outgoing transition");
-
-		Navigator.gotoBack();
-
-		Workflow.viewDefinitionNotPresent(workflowDefinitionTitle = "New Workflow Definition");
-	}
-
 	@description = "LPS-139387 - Verify that the user can not use the same name for more than one node"
 	@priority = 5
 	test StepIDIsUnique {
@@ -4706,52 +4527,6 @@ definition {
 			locator1 = "Translation#DROPDOWN_MENU_ITEM");
 
 		AssertElementNotPresent(locator1 = "ProcessBuilderKaleoDesignerReact#TRANSLATION_DROPDOWN");
-	}
-
-	@description = "Publish workflow definition with Invalid Join Node And View Error Message"
-	@priority = 3
-	test ViewErrorMessageAfterPublishInvalidJoinDefinition {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.uploadDefinition(workflowDefinitionFile = "invalid-join-workflow-definition.xml");
-
-		ProcessBuilderKaleoDesignerReact.diagramSourceSwitchView();
-
-		Button.clickPublish();
-
-		Alert.viewErrorMessage(errorMessage = "Fix the errors between the fork node Fork and join node Join");
-
-		Navigator.gotoBack();
-
-		Workflow.viewDefinitionNotPresent(workflowDefinitionTitle = "New Workflow Definition");
-	}
-
-	@description = "Publish workflow definition with Invalid JoinXOR Node And View Error Message"
-	@priority = 3
-	test ViewErrorMessageAfterPublishInvalidJoinXORDefinition {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.uploadDefinition(workflowDefinitionFile = "invalid-joinxor-workflow-definition.xml");
-
-		ProcessBuilderKaleoDesignerReact.diagramSourceSwitchView();
-
-		Button.clickPublish();
-
-		Alert.viewErrorMessage(errorMessage = "Fix the errors between the fork node Fork and join node Join XOR");
-
-		Navigator.gotoBack();
-
-		Workflow.viewDefinitionNotPresent(workflowDefinitionTitle = "New Workflow Definition");
 	}
 
 	@description = "This is a use case for LPS-47352 and LPS-48912."
