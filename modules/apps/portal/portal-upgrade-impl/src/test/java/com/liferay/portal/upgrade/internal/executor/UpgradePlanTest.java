@@ -8,7 +8,6 @@ package com.liferay.portal.upgrade.internal.executor;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.model.ReleaseConstants;
-import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.upgrade.DummyUpgradeStep;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.upgrade.internal.registry.UpgradeInfo;
@@ -160,8 +159,7 @@ public class UpgradePlanTest {
 		Release release, boolean schemaBundle, UpgradeInfo... upgradeInfos) {
 
 		return new UpgradePlan(
-			RandomTestUtil.randomString(), release, schemaBundle,
-			Arrays.asList(upgradeInfos));
+			release, schemaBundle, Arrays.asList(upgradeInfos));
 	}
 
 }

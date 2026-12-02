@@ -18,10 +18,8 @@ import java.util.List;
 public class UpgradePlan {
 
 	public UpgradePlan(
-		String bundleSymbolicName, Release release, boolean schemaBundle,
-		List<UpgradeInfo> upgradeInfos) {
+		Release release, boolean schemaBundle, List<UpgradeInfo> upgradeInfos) {
 
-		_bundleSymbolicName = bundleSymbolicName;
 		_schemaBundle = schemaBundle;
 		_upgradeInfos = Collections.unmodifiableList(upgradeInfos);
 
@@ -39,10 +37,6 @@ public class UpgradePlan {
 			_schemaVersion = null;
 			_state = null;
 		}
-	}
-
-	public String getBundleSymbolicName() {
-		return _bundleSymbolicName;
 	}
 
 	public String getSchemaVersion() {
@@ -92,7 +86,6 @@ public class UpgradePlan {
 		return !isInitialRelease();
 	}
 
-	private final String _bundleSymbolicName;
 	private final boolean _schemaBundle;
 	private final String _schemaVersion;
 	private final Integer _state;

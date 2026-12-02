@@ -68,7 +68,6 @@ public class UpgradeExecutor {
 		return _executeUpgradePlan(
 			bundle,
 			new UpgradePlan(
-				bundle.getSymbolicName(),
 				_releaseLocalService.fetchRelease(bundle.getSymbolicName()),
 				_isSchemaBundle(bundle), upgradeInfos));
 	}
@@ -236,7 +235,7 @@ public class UpgradeExecutor {
 			upgradeInfos);
 
 		return new UpgradePlan(
-			bundle.getSymbolicName(), release, _isSchemaBundle(bundle),
+			release, _isSchemaBundle(bundle),
 			releaseGraphManager.getUpgradeInfos(
 				ReleaseManagerUtil.getSchemaVersionString(release)));
 	}
