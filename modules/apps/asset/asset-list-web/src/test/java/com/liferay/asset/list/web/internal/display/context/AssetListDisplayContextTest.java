@@ -312,6 +312,12 @@ public class AssetListDisplayContextTest {
 
 	private void _setUpThemeDisplay(HttpServletRequest httpServletRequest) {
 		Mockito.when(
+			httpServletRequest.getAttribute(WebKeys.THEME_DISPLAY)
+		).thenReturn(
+			_themeDisplay
+		);
+
+		Mockito.when(
 			_themeDisplay.getCompanyId()
 		).thenReturn(
 			_COMPANY_ID
@@ -327,12 +333,6 @@ public class AssetListDisplayContextTest {
 			_themeDisplay.getScopeGroupId()
 		).thenReturn(
 			_GROUP_ID
-		);
-
-		Mockito.when(
-			httpServletRequest.getAttribute(WebKeys.THEME_DISPLAY)
-		).thenReturn(
-			_themeDisplay
 		);
 	}
 

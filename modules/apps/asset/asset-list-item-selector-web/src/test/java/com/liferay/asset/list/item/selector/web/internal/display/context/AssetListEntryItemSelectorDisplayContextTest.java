@@ -57,6 +57,12 @@ public class AssetListEntryItemSelectorDisplayContextTest {
 		);
 
 		Mockito.when(
+			_httpServletRequest.getAttribute(WebKeys.THEME_DISPLAY)
+		).thenReturn(
+			_themeDisplay
+		);
+
+		Mockito.when(
 			_themeDisplay.getCompanyId()
 		).thenReturn(
 			_COMPANY_ID
@@ -72,12 +78,6 @@ public class AssetListEntryItemSelectorDisplayContextTest {
 			_themeDisplay.getScopeGroupId()
 		).thenReturn(
 			_GROUP_ID
-		);
-
-		Mockito.when(
-			_httpServletRequest.getAttribute(WebKeys.THEME_DISPLAY)
-		).thenReturn(
-			_themeDisplay
 		);
 
 		try (MockedStatic<AssetListEntryUsageLocalServiceUtil>
