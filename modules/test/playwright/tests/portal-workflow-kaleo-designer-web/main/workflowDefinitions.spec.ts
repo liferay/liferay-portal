@@ -291,23 +291,23 @@ test('LPD-49034 Custom Workflow Action Client Extension not working when the ass
 		.getByRole('textbox', {name: 'Rich Text Editor'})
 		.fill(getRandomString());
 
-	const row = page
-		.frameLocator('iframe[title="Select Basic Web Content"]')
-		.locator('.list-group-item', {hasText: journalArticleTitle1});
+	const itemCheckbox = page
+		.locator('.modal-dialog')
+		.getByLabel(`Select ${journalArticleTitle1}`);
 
 	await expect(async () => {
 		await journalEditArticlePage.openRelatedAsset();
 
-		await expect(page.getByText('Select Basic Web Content')).toBeVisible({
-			timeout: 3000,
-		});
+		await expect(itemCheckbox).toBeVisible({timeout: 3000});
 	}).toPass();
 
-	await row.getByRole('checkbox').check();
+	await itemCheckbox.check();
 
 	await clickAndExpectToBeHidden({
 		target: page.locator('.modal-dialog'),
-		trigger: page.getByRole('button', {name: 'Done'}),
+		trigger: page
+			.locator('.modal-dialog')
+			.getByRole('button', {exact: true, name: 'Select'}),
 	});
 
 	await journalEditArticlePage.submitArticleForWorkflow(journalArticleTitle2);
