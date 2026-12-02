@@ -163,6 +163,11 @@
 	<td></td>
 </tr>
 <tr>
+	<td>DIALOG_BOX_DONE_BUTTON_OR_IFRAME</td>
+	<td>//button[contains(.,'Done')] | //div[contains(@class,'modal-body')]//iframe</td>
+	<td></td>
+</tr>
+<tr>
 	<td>DIALOG_BOX_DUE_DATE</td>
 	<td>//input[contains(@id,'_dueDate')] | //label[contains(@for,'dateInput')]/following-sibling::input</td>
 	<td></td>

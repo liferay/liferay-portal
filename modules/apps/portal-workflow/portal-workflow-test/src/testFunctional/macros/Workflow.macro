@@ -519,6 +519,8 @@ definition {
 
 	@summary = "Default summary"
 	macro confirmWorkflowAction() {
+		WaitForElementPresent(locator1 = "MyWorkflowTasks#DIALOG_BOX_DONE_BUTTON_OR_IFRAME");
+
 		IFrame.selectConfigurationFrame();
 
 		AssertElementPresent(locator1 = "Button#DONE");
