@@ -1423,11 +1423,21 @@ public class SecretResolverImplTest {
 					"companyId", companyId
 				).build()));
 
+		String settingsId = RandomTestUtil.randomString();
+
+		_assertStore(
+			companyId,
+			StringBundler.concat(
+				"preference/", settingsId, "/company/", companyId,
+				StringPool.SLASH, key),
+			SecretContextFactory.fromSettings(
+				key,
+				new CompanyServiceSettingsLocator(
+					companyId, settingsId, RandomTestUtil.randomString())));
+
 		long groupId = RandomTestUtil.randomLong();
 
 		_setUpGroup(companyId, groupId);
-
-		String settingsId = RandomTestUtil.randomString();
 
 		_assertStore(
 			companyId,
@@ -1436,6 +1446,22 @@ public class SecretResolverImplTest {
 				key),
 			SecretContextFactory.fromSettings(
 				key, new GroupServiceSettingsLocator(groupId, settingsId)));
+
+		String portletId = PortletIdCodec.encode(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString());
+
+		long plid = RandomTestUtil.randomLong();
+
+		_assertStore(
+			companyId,
+			StringBundler.concat(
+				"preference/", portletId, "/portlet-instance/0/", plid,
+				StringPool.SLASH, key),
+			SecretContextFactory.fromSettings(
+				key,
+				new PortletInstanceSettingsLocator(
+					_setUpLayout(companyId, groupId, plid), portletId,
+					RandomTestUtil.randomString())));
 	}
 
 	private void _testStoreWithSecretContextWhenFIPSIsDisabled()
