@@ -50,7 +50,6 @@ public class PortletPropertyValidator {
 		"com.liferay.portlet.ajaxable", "com.liferay.portlet.application-type",
 		"com.liferay.portlet.autopropagated-parameters",
 		"com.liferay.portlet.configuration-path",
-		"com.liferay.portlet.control-panel-entry-category",
 		"com.liferay.portlet.control-panel-entry-weight",
 		"com.liferay.portlet.css-class-wrapper",
 		"com.liferay.portlet.display-category",
