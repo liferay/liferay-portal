@@ -78,7 +78,7 @@ export type Props = {
 	/**
 	 * Add informational text at the top of DropDown.
 	 */
-	helpText?: string;
+	helpText?: React.ReactNode;
 
 	/**
 	 * List of items to display in drop down menu

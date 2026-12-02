@@ -100,7 +100,7 @@ export type Props = {
 	/**
 	 * Add informational text at the top of DropDown.
 	 */
-	helpText?: string;
+	helpText?: React.ReactNode;
 
 	/**
 	 * The unique identifier of the menu that should be active on mount.
