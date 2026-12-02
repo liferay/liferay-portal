@@ -8,7 +8,7 @@ import ClayLayout from '@clayui/layout';
 import {ClayVerticalNav} from '@clayui/nav';
 import {openToast} from 'frontend-js-components-web';
 import {navigate} from 'frontend-js-web';
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 
 import Toolbar from '../../common/components/Toolbar';
 import {
@@ -102,15 +102,6 @@ export default function Permissions({
 			});
 	}, [activeSection]);
 
-	const handleChange = useCallback(
-		(sectionKey: string, sectionValues: RoleSelectedActions) =>
-			setValues((previousValues) => ({
-				...previousValues,
-				[sectionKey]: sectionValues,
-			})),
-		[]
-	);
-
 	return (
 		<>
 			<Toolbar
@@ -161,7 +152,12 @@ export default function Permissions({
 							{!failedSectionKeys.includes(activeSection.key) && (
 								<PermissionsMatrix
 									key={activeSection.key}
-									onChange={handleChange}
+									onChange={(sectionValues) =>
+										setValues((previousValues) => ({
+											...previousValues,
+											[activeSection.key]: sectionValues,
+										}))
+									}
 									roles={roles}
 									section={activeSection}
 									values={values[activeSection.key]}

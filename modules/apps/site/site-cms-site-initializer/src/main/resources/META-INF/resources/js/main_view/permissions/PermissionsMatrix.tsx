@@ -15,7 +15,7 @@ import {PermissionsSection} from './PermissionsPageConfig';
 import toRoleSelectedActions from './toRoleSelectedActions';
 
 interface PermissionsMatrixProps {
-	onChange: (sectionKey: string, values: RoleSelectedActions) => void;
+	onChange: (values: RoleSelectedActions) => void;
 	roles: Role[];
 	section: PermissionsSection;
 	values?: RoleSelectedActions;
@@ -35,7 +35,7 @@ export default function PermissionsMatrix({
 		<DefaultPermissionForm
 			actions={section.actions}
 			onChange={(checkedRoleActions) =>
-				onChange(section.key, toRoleSelectedActions(checkedRoleActions))
+				onChange(toRoleSelectedActions(checkedRoleActions))
 			}
 			roles={roles}
 			values={values}
