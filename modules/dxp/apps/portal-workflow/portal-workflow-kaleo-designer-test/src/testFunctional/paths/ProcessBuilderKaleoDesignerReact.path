@@ -431,7 +431,7 @@
 </tr>
 <tr>
 	<td>DEFAULT_TRANSITION_STYLE</td>
-	<td>//*[name()='path'][contains(@style,'stroke: rgb(128, 172, 255); stroke-dasharray: ${key_transitionStyle}; stroke-width: 2;')]/..//*[normalize-space(text())='${key_connectorLabel}']</td>
+	<td>//*[name()='g'][contains(@class,'react-flow__connection') and contains(@class,'selected')]/*[name()='path'][contains(@style,'stroke-dasharray: ${key_transitionStyle}; stroke-width: 2;')]/..//*[normalize-space(text())='${key_connectorLabel}']</td>
 	<td></td>
 </tr>
 <tr>
