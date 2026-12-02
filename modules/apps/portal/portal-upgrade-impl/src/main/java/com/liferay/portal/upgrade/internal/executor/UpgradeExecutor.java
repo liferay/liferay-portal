@@ -375,10 +375,7 @@ public class UpgradeExecutor {
 				if (DBUpgrader.isUpgradeDatabaseAutoRunEnabled() ||
 					(release == null)) {
 
-					UpgradePlan upgradePlan = _getUpgradePlan(
-						bundle, upgradeStepRegistry.getUpgradeInfos());
-
-					_execute(bundle, upgradePlan);
+					execute(bundle, upgradeStepRegistry.getUpgradeInfos());
 				}
 			}
 			catch (Throwable throwable) {
