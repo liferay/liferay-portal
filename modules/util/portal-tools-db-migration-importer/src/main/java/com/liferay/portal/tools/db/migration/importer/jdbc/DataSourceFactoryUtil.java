@@ -31,19 +31,19 @@ public class DataSourceFactoryUtil {
 
 		String driverClassName = "com.mysql.cj.jdbc.Driver";
 
-		if (jdbcURL.contains("db2")) {
+		if (jdbcURL.startsWith("jdbc:db2")) {
 			driverClassName = "com.ibm.db2.jcc.DB2Driver";
 		}
-		else if (jdbcURL.contains("mariadb")) {
+		else if (jdbcURL.startsWith("jdbc:mariadb")) {
 			driverClassName = "org.mariadb.jdbc.Driver";
 		}
-		else if (jdbcURL.contains("oracle")) {
+		else if (jdbcURL.startsWith("jdbc:oracle")) {
 			driverClassName = "oracle.jdbc.OracleDriver";
 		}
-		else if (jdbcURL.contains("postgresql")) {
+		else if (jdbcURL.startsWith("jdbc:postgresql")) {
 			driverClassName = "org.postgresql.Driver";
 		}
-		else if (jdbcURL.contains("sqlserver")) {
+		else if (jdbcURL.startsWith("jdbc:sqlserver")) {
 			driverClassName = "com.microsoft.sqlserver.jdbc.SQLServerDriver";
 		}
 
@@ -60,7 +60,7 @@ public class DataSourceFactoryUtil {
 		hikariConfig.setMinimumIdle(10);
 		hikariConfig.setPassword(password);
 
-		if (jdbcURL.contains("oracle")) {
+		if (jdbcURL.startsWith("jdbc:oracle")) {
 			hikariConfig.setTransactionIsolation("TRANSACTION_READ_COMMITTED");
 		}
 		else {
@@ -83,9 +83,11 @@ public class DataSourceFactoryUtil {
 	}
 
 	public static boolean isValidSourceDatabase(String jdbcURL) {
-		if (jdbcURL.contains("db2") || jdbcURL.contains("mariadb") ||
-			jdbcURL.contains("mysql") || jdbcURL.contains("oracle") ||
-			jdbcURL.contains("sqlserver")) {
+		if (jdbcURL.startsWith("jdbc:db2") ||
+			jdbcURL.startsWith("jdbc:mariadb") ||
+			jdbcURL.startsWith("jdbc:mysql") ||
+			jdbcURL.startsWith("jdbc:oracle") ||
+			jdbcURL.startsWith("jdbc:sqlserver")) {
 
 			return true;
 		}
@@ -94,7 +96,7 @@ public class DataSourceFactoryUtil {
 	}
 
 	public static boolean isValidTargetDatabase(String jdbcURL) {
-		return jdbcURL.contains("postgresql");
+		return jdbcURL.startsWith("jdbc:postgresql");
 	}
 
 }
