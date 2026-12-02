@@ -12,12 +12,9 @@ import com.liferay.portal.kernel.util.BigDecimalUtil;
 
 import java.math.BigDecimal;
 
-import org.osgi.service.component.annotations.Component;
-
 /**
  * @author Riccardo Alberti
  */
-@Component(service = CommerceDiscountApplicationStrategy.class)
 public class AdditionCommerceDiscountApplicationStrategyImpl
 	implements CommerceDiscountApplicationStrategy {
 

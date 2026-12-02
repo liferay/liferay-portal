@@ -7,6 +7,8 @@ package com.liferay.commerce.discount.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.discount.application.strategy.CommerceDiscountApplicationStrategy;
+import com.liferay.commerce.discount.application.strategy.CommerceDiscountApplicationStrategyRegistry;
+import com.liferay.commerce.pricing.constants.CommercePricingConstants;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -52,8 +54,13 @@ public class CommerceDiscountApplicationStrategyAdditionTest {
 			BigDecimal.TEN, BigDecimal.TEN, BigDecimal.TEN, BigDecimal.TEN
 		};
 
+		CommerceDiscountApplicationStrategy
+			commerceDiscountApplicationStrategy =
+				_commerceDiscountApplicationStrategyRegistry.get(
+					CommercePricingConstants.DISCOUNT_ADDITION_METHOD);
+
 		BigDecimal discountedPrice =
-			_commerceDiscountApplicationStrategy.applyCommerceDiscounts(
+			commerceDiscountApplicationStrategy.applyCommerceDiscounts(
 				price, commerceDiscountLevels);
 
 		BigDecimal totalDiscount = BigDecimal.ZERO;
@@ -79,10 +86,8 @@ public class CommerceDiscountApplicationStrategyAdditionTest {
 
 	private static final BigDecimal _ONE_HUNDRED = BigDecimal.valueOf(100);
 
-	@Inject(
-		filter = "component.name=com.liferay.commerce.discount.internal.application.strategy.AdditionCommerceDiscountApplicationStrategyImpl"
-	)
-	private CommerceDiscountApplicationStrategy
-		_commerceDiscountApplicationStrategy;
+	@Inject
+	private CommerceDiscountApplicationStrategyRegistry
+		_commerceDiscountApplicationStrategyRegistry;
 
 }

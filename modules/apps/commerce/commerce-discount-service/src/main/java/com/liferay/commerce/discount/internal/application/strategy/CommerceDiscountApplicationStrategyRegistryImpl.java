@@ -7,14 +7,12 @@ package com.liferay.commerce.discount.internal.application.strategy;
 
 import com.liferay.commerce.discount.application.strategy.CommerceDiscountApplicationStrategy;
 import com.liferay.commerce.discount.application.strategy.CommerceDiscountApplicationStrategyRegistry;
-import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.commerce.pricing.constants.CommercePricingConstants;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 
-import org.osgi.framework.BundleContext;
-import org.osgi.service.component.annotations.Activate;
+import java.util.Map;
+
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 
 /**
  * @author Jiaxu Wei
@@ -27,27 +25,18 @@ public class CommerceDiscountApplicationStrategyRegistryImpl
 	public CommerceDiscountApplicationStrategy get(
 		String commerceDiscountApplicationStrategyKey) {
 
-		return _serviceTrackerMap.getService(
+		return _commerceDiscountApplicationStrategies.get(
 			commerceDiscountApplicationStrategyKey);
 	}
 
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, CommerceDiscountApplicationStrategy.class, null,
-			ServiceReferenceMapperFactory.create(
-				bundleContext,
-				(commerceDiscountApplicationStrategy, emitter) -> emitter.emit(
-					commerceDiscountApplicationStrategy.
-						getCommerceDiscountApplicationStrategyKey())));
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerMap.close();
-	}
-
-	private ServiceTrackerMap<String, CommerceDiscountApplicationStrategy>
-		_serviceTrackerMap;
+	private final Map<String, CommerceDiscountApplicationStrategy>
+		_commerceDiscountApplicationStrategies =
+			HashMapBuilder.<String, CommerceDiscountApplicationStrategy>put(
+				CommercePricingConstants.DISCOUNT_ADDITION_METHOD,
+				new AdditionCommerceDiscountApplicationStrategyImpl()
+			).put(
+				CommercePricingConstants.DISCOUNT_CHAIN_METHOD,
+				new ChainCommerceDiscountApplicationStrategyImpl()
+			).build();
 
 }
