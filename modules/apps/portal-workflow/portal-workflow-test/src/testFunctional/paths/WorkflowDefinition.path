@@ -78,7 +78,7 @@
 </tr>
 <tr>
 	<td>DEFINITION_TABLE_TITLE_PERMISSIONS</td>
-	<td>//div[contains(@class, "modal-content modal-full-screen-content yui3-widget-stdmod yui3-widget-content-expanded")]</td>
+	<td>//div[contains(@class,'modal-content')][.//*[@class='modal-title' and normalize-space(text())='Permissions']]//iframe[contains(@title,'Permissions')]</td>
 	<td></td>
 </tr>
 <tr>
