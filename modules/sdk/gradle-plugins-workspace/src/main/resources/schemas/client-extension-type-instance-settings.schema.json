@@ -739,6 +739,39 @@
 		},
 		{
 			"properties": {
+				"enabled": {
+					"default": false,
+					"title": "Enabled",
+					"type": "boolean"
+				},
+				"endpoint": {
+					"description": "Set the URL that receives the purge requests. Leave it empty to use the selected CDN provider's default endpoint.",
+					"title": "Endpoint",
+					"type": "string"
+				},
+				"pid": {
+					"const": "com.liferay.cdn.configuration.CDNConfiguration",
+					"title": "CDN"
+				},
+				"providerKey": {
+					"default": "fastly",
+					"description": "Select the CDN provider to use.",
+					"title": "Provider Key",
+					"type": "string"
+				},
+				"serviceId": {
+					"description": "Set the service ID used by the selected CDN provider.",
+					"title": "Service ID",
+					"type": "string"
+				}
+			},
+			"required": [
+				"pid"
+			],
+			"title": "CDN"
+		},
+		{
+			"properties": {
 				"emailFromAddress": {
 					"default": "",
 					"title": "Email from Address",
