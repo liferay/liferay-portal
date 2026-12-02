@@ -534,7 +534,8 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 
 		try (VulcanCRUDItemDelegateSafeCloseable<?>
 				vulcanCRUDItemDelegateSafeCloseable =
-					_getVulcanCRUDItemDelegate(LocaleUtil.getDefault())) {
+					_getVulcanCRUDItemDelegateWithSafeCloseable(
+						LocaleUtil.getDefault())) {
 
 			assertEquals(
 				sitePageResource.getSiteSitePage(
@@ -570,7 +571,8 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 
 		try (VulcanCRUDItemDelegateSafeCloseable<?>
 				vulcanCRUDItemDelegateSafeCloseable =
-					_getVulcanCRUDItemDelegate(LocaleUtil.SPAIN)) {
+					_getVulcanCRUDItemDelegateWithSafeCloseable(
+						LocaleUtil.SPAIN)) {
 
 			assertEquals(
 				spainSitePageResource.getSiteSitePage(
@@ -724,8 +726,8 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		).build();
 	}
 
-	private VulcanCRUDItemDelegateSafeCloseable<?> _getVulcanCRUDItemDelegate(
-			Locale locale)
+	private VulcanCRUDItemDelegateSafeCloseable<?>
+			_getVulcanCRUDItemDelegateWithSafeCloseable(Locale locale)
 		throws Exception {
 
 		return _vulcanCRUDItemDelegateBuilderRegistry.builder(

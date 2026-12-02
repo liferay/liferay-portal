@@ -97,9 +97,11 @@ public class VulcanCRUDItemDelegateBuilderRegistryTest {
 		UriInfo uriInfo2 = ProxyFactory.newDummyInstance(UriInfo.class);
 
 		try (VulcanCRUDItemDelegateSafeCloseable<?>
-				vulcanCRUDItemDelegateSafeCloseable1 = _build(uriInfo1);
+				vulcanCRUDItemDelegateSafeCloseable1 =
+					_buildVulcanCRUDItemDelegateWithSafeCloseable(uriInfo1);
 			VulcanCRUDItemDelegateSafeCloseable<?>
-				vulcanCRUDItemDelegateSafeCloseable2 = _build(uriInfo2)) {
+				vulcanCRUDItemDelegateSafeCloseable2 =
+					_buildVulcanCRUDItemDelegateWithSafeCloseable(uriInfo2)) {
 
 			long id = RandomTestUtil.randomLong();
 
@@ -129,7 +131,8 @@ public class VulcanCRUDItemDelegateBuilderRegistryTest {
 
 	}
 
-	private VulcanCRUDItemDelegateSafeCloseable<?> _build(UriInfo uriInfo)
+	private VulcanCRUDItemDelegateSafeCloseable<?>
+			_buildVulcanCRUDItemDelegateWithSafeCloseable(UriInfo uriInfo)
 		throws Exception {
 
 		return _vulcanCRUDItemDelegateBuilderRegistry.builder(

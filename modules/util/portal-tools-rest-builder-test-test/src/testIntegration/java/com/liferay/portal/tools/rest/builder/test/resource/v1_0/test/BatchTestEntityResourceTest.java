@@ -140,7 +140,7 @@ public class BatchTestEntityResourceTest
 
 		try (VulcanCRUDItemDelegateSafeCloseable<?>
 				vulcanCRUDItemDelegateSafeCloseable =
-					_buildVulcanCRUDItemDelegate()) {
+					_buildVulcanCRUDItemDelegateWithSafeCloseable()) {
 
 			com.liferay.portal.tools.rest.builder.test.dto.v1_0.BatchTestEntity
 				batchTestEntity1 =
@@ -171,7 +171,7 @@ public class BatchTestEntityResourceTest
 							"v1.0"));
 			VulcanCRUDItemDelegateSafeCloseable<?>
 				vulcanCRUDItemDelegateSafeCloseable =
-					_buildVulcanCRUDItemDelegate()) {
+					_buildVulcanCRUDItemDelegateWithSafeCloseable()) {
 
 			com.liferay.portal.tools.rest.builder.test.dto.v1_0.BatchTestEntity
 				batchTestEntity3 =
@@ -266,7 +266,7 @@ public class BatchTestEntityResourceTest
 	}
 
 	private VulcanCRUDItemDelegateSafeCloseable<?>
-			_buildVulcanCRUDItemDelegate()
+			_buildVulcanCRUDItemDelegateWithSafeCloseable()
 		throws Exception {
 
 		return _vulcanCRUDItemDelegateBuilderRegistry.builder(
