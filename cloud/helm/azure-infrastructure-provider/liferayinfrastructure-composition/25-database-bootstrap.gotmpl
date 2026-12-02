@@ -116,8 +116,8 @@ spec:
                             {{- end }}
     managementPolicies:
         -   Create
-        -   Observe
         -   Delete
+        -   Observe
     readiness:
         celQuery: object.status.succeeded == 1
         policy: DeriveFromCelQuery

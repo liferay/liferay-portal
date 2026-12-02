@@ -144,8 +144,8 @@ spec:
                                 name: database-scripts
     managementPolicies:
         -   Create
-        -   Observe
         -   Delete
+        -   Observe
     readiness:
         celQuery: object.status.succeeded == 1
         policy: DeriveFromCelQuery
