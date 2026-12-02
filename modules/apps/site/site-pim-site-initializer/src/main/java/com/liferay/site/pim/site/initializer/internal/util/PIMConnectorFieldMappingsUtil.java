@@ -30,6 +30,7 @@ import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MapUtil;
@@ -253,7 +254,7 @@ public class PIMConnectorFieldMappingsUtil {
 		Locale locale, ObjectDefinition objectDefinition,
 		String sourceFieldName) {
 
-		List<String> sourceFieldPath = getSourceFieldPath(sourceFieldName);
+		List<String> sourceFieldPath = getSourceFieldPathParts(sourceFieldName);
 
 		List<ObjectRelationship> objectRelationships = _getObjectRelationships(
 			objectDefinition, sourceFieldPath);
@@ -349,7 +350,8 @@ public class PIMConnectorFieldMappingsUtil {
 			}
 
 			if (Objects.equals(objectField.getName(), "status")) {
-				value = WorkflowConstants.getStatusLabel((Integer)value);
+				value = WorkflowConstants.getStatusLabel(
+					GetterUtil.getInteger(value));
 			}
 
 			values.put(objectField.getName(), (Serializable)value);
@@ -372,7 +374,7 @@ public class PIMConnectorFieldMappingsUtil {
 				objectFolder, objectRelationship));
 	}
 
-	public static List<String> getSourceFieldPath(String sourceFieldName) {
+	public static List<String> getSourceFieldPathParts(String sourceFieldName) {
 		if (Validator.isNull(sourceFieldName)) {
 			return Collections.emptyList();
 		}
@@ -436,7 +438,7 @@ public class PIMConnectorFieldMappingsUtil {
 				getValue(objectDefinition, pimFieldMappingObjectEntry, values));
 		}
 
-		List<String> sourceFieldPath = getSourceFieldPath(
+		List<String> sourceFieldPath = getSourceFieldPathParts(
 			MapUtil.getString(
 				pimFieldMappingObjectEntry.getValues(), "sourceFieldName"));
 
@@ -554,7 +556,7 @@ public class PIMConnectorFieldMappingsUtil {
 			return false;
 		}
 
-		List<String> sourceFieldPath = getSourceFieldPath(
+		List<String> sourceFieldPath = getSourceFieldPathParts(
 			MapUtil.getString(objectEntry.getValues(), "sourceFieldName"));
 
 		if (sourceFieldPath.size() > 1) {

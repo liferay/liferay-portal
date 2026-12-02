@@ -109,33 +109,35 @@ public class PIMConnectorFieldMappingsUtilTest {
 	}
 
 	@Test
-	public void testGetSourceFieldPath() {
+	public void testGetSourceFieldPathParts() {
 		Assert.assertEquals(
 			Collections.emptyList(),
-			PIMConnectorFieldMappingsUtil.getSourceFieldPath(StringPool.BLANK));
+			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts(
+				StringPool.BLANK));
 		Assert.assertEquals(
 			Collections.emptyList(),
-			PIMConnectorFieldMappingsUtil.getSourceFieldPath("/title"));
+			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts("/title"));
 		Assert.assertEquals(
 			Collections.emptyList(),
-			PIMConnectorFieldMappingsUtil.getSourceFieldPath("r_images/"));
+			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts("r_images/"));
 		Assert.assertEquals(
 			Collections.emptyList(),
-			PIMConnectorFieldMappingsUtil.getSourceFieldPath(
+			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts(
 				"r_images//title"));
 		Assert.assertEquals(
 			Arrays.asList("r_images", "r_sizes", "width"),
-			PIMConnectorFieldMappingsUtil.getSourceFieldPath(
+			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts(
 				"r_images/r_sizes/width"));
 		Assert.assertEquals(
 			Arrays.asList("r_images", "title"),
-			PIMConnectorFieldMappingsUtil.getSourceFieldPath("r_images/title"));
+			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts(
+				"r_images/title"));
 		Assert.assertEquals(
 			Collections.singletonList("title"),
-			PIMConnectorFieldMappingsUtil.getSourceFieldPath("title"));
+			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts("title"));
 		Assert.assertEquals(
 			Collections.emptyList(),
-			PIMConnectorFieldMappingsUtil.getSourceFieldPath(null));
+			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts(null));
 	}
 
 	@Test
