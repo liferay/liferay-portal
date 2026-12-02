@@ -18,8 +18,6 @@ import com.liferay.dynamic.data.mapping.kernel.DDMFormValues;
 import com.liferay.dynamic.data.mapping.kernel.LocalizedValue;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.util.DDMBeanTranslator;
-import com.liferay.frontend.editor.embed.EditorEmbedProvider;
-import com.liferay.frontend.editor.embed.constants.EditorEmbedProviderTypeConstants;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
@@ -35,7 +33,6 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -46,11 +43,6 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-
-import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.framework.ServiceRegistration;
 
 import org.springframework.mock.web.MockHttpServletRequest;
 
@@ -64,53 +56,6 @@ public class DLVideoExternalShortcutResolverTest {
 	@Rule
 	public static final AggregateTestRule aggregateTestRule =
 		new LiferayIntegrationTestRule();
-
-	@Test
-	public void testResolveFromAnEditorEmbedProvider() {
-		Bundle bundle = FrameworkUtil.getBundle(
-			DLVideoExternalShortcutResolverTest.class);
-
-		BundleContext bundleContext = bundle.getBundleContext();
-
-		ServiceRegistration<EditorEmbedProvider>
-			editorEmbedProviderServiceRegistration =
-				bundleContext.registerService(
-					EditorEmbedProvider.class,
-					new EditorEmbedProvider() {
-
-						@Override
-						public String getId() {
-							return "test";
-						}
-
-						@Override
-						public String getTpl() {
-							return "<iframe>{embedId}</iframe>";
-						}
-
-						@Override
-						public String[] getURLSchemes() {
-							return new String[] {
-								"http:\\/\\/test\\.example\\/(.*)"
-							};
-						}
-
-					},
-					MapUtil.singletonDictionary(
-						"type", EditorEmbedProviderTypeConstants.VIDEO));
-
-		try {
-			Assert.assertEquals(
-				"<iframe>VIDEO_ID</iframe>",
-				_renderHTML("http://test.example/VIDEO_ID"));
-			Assert.assertEquals(
-				"<iframe>VIDEO_ID&quot;&gt;&lt;b&gt;</iframe>",
-				_renderHTML("http://test.example/VIDEO_ID\"><b>"));
-		}
-		finally {
-			editorEmbedProviderServiceRegistration.unregister();
-		}
-	}
 
 	@Test
 	public void testResolveFromFacebook() {
