@@ -60,7 +60,7 @@ public class FriendlyURLOSGiCommands implements OSGiCommands {
 		if (friendlyURLPublicMappingConflicts.isEmpty()) {
 			return StringBundler.concat(
 				"No friendly URL conflicts were found for company ", companyId,
-				StringPool.PERIOD, StringPool.NEW_LINE);
+				StringPool.NEW_LINE);
 		}
 
 		StringBundler sb = new StringBundler(
