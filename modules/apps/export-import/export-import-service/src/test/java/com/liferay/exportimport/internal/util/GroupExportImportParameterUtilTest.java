@@ -166,6 +166,10 @@ public class GroupExportImportParameterUtilTest {
 
 		Assert.assertTrue(
 			MapUtil.getBoolean(
+				groupExportParameterMap,
+				PortletDataHandlerKeys.LAYOUT_SET_SETTINGS));
+		Assert.assertTrue(
+			MapUtil.getBoolean(
 				groupExportParameterMap, PortletDataHandlerKeys.PORTLET_DATA));
 		Assert.assertTrue(
 			MapUtil.getBoolean(
@@ -175,10 +179,6 @@ public class GroupExportImportParameterUtilTest {
 			MapUtil.getBoolean(
 				groupExportParameterMap,
 				PortletDataHandlerKeys.PORTLET_DATA_CONTROL_DEFAULT));
-		Assert.assertTrue(
-			MapUtil.getBoolean(
-				groupExportParameterMap,
-				PortletDataHandlerKeys.LAYOUT_SET_SETTINGS));
 	}
 
 	@Test
