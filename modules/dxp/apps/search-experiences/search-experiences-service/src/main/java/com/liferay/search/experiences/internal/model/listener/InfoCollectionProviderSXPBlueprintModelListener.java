@@ -33,7 +33,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.asset.AssetSubtypeIdentifier;
-import com.liferay.portal.search.asset.AssetSubtypeIdentifierBuilder;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.search.experiences.internal.info.collection.provider.AssetEntrySXPBlueprintInfoCollectionProvider;
@@ -153,17 +152,16 @@ public class InfoCollectionProviderSXPBlueprintModelListener
 
 		if (_className.equals(DLFileEntry.class.getName())) {
 			return new FileEntrySXPBlueprintInfoCollectionProvider(
-				_assetHelper, _assetSubtypeIdentifierBuilder,
-				_dlAppLocalService, _dlFileEntryTypeLocalService, _groupService,
-				_searcher, _searchRequestBuilderFactory, sxpBlueprint);
+				_assetHelper, _dlAppLocalService, _dlFileEntryTypeLocalService,
+				_groupService, _searcher, _searchRequestBuilderFactory,
+				sxpBlueprint);
 		}
 
 		if (_className.equals(JournalArticle.class.getName())) {
 			return new JournalArticleSXPBlueprintInfoCollectionProvider(
-				_assetHelper, _assetSubtypeIdentifierBuilder,
-				_classNameLocalService, _ddmStructureService, _groupService,
-				_journalArticleService, _searcher, _searchRequestBuilderFactory,
-				sxpBlueprint);
+				_assetHelper, _classNameLocalService, _ddmStructureService,
+				_groupService, _journalArticleService, _searcher,
+				_searchRequestBuilderFactory, sxpBlueprint);
 		}
 
 		if (_className.equals(KBArticle.class.getName())) {
@@ -203,9 +201,7 @@ public class InfoCollectionProviderSXPBlueprintModelListener
 		}
 
 		AssetSubtypeIdentifier assetSubtypeIdentifier =
-			_assetSubtypeIdentifierBuilder.searchableAssetType(
-				collectionProviderType
-			).build();
+			new AssetSubtypeIdentifier(collectionProviderType);
 
 		return assetSubtypeIdentifier.getClassName();
 	}
@@ -235,9 +231,6 @@ public class InfoCollectionProviderSXPBlueprintModelListener
 
 	@Reference
 	private AssetHelper _assetHelper;
-
-	@Reference
-	private AssetSubtypeIdentifierBuilder _assetSubtypeIdentifierBuilder;
 
 	@Reference
 	private BlogsEntryLocalService _blogsEntryLocalService;

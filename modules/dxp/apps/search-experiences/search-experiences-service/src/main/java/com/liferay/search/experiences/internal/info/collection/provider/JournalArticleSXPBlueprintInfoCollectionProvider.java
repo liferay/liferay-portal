@@ -23,7 +23,6 @@ import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupService;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.asset.AssetSubtypeIdentifier;
-import com.liferay.portal.search.asset.AssetSubtypeIdentifierBuilder;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
@@ -47,9 +46,7 @@ public class JournalArticleSXPBlueprintInfoCollectionProvider
 			   SingleFormVariationInfoCollectionProvider<JournalArticle> {
 
 	public JournalArticleSXPBlueprintInfoCollectionProvider(
-		AssetHelper assetHelper,
-		AssetSubtypeIdentifierBuilder assetSubtypeIdentifierBuilder,
-		ClassNameLocalService classNameLocalService,
+		AssetHelper assetHelper, ClassNameLocalService classNameLocalService,
 		DDMStructureService ddmStructureService, GroupService groupService,
 		JournalArticleService journalArticleService, Searcher searcher,
 		SearchRequestBuilderFactory searchRequestBuilderFactory,
@@ -57,7 +54,6 @@ public class JournalArticleSXPBlueprintInfoCollectionProvider
 
 		super(assetHelper, searcher, searchRequestBuilderFactory, sxpBlueprint);
 
-		_assetSubtypeIdentifierBuilder = assetSubtypeIdentifierBuilder;
 		_classNameLocalService = classNameLocalService;
 		_ddmStructureService = ddmStructureService;
 		_groupService = groupService;
@@ -93,9 +89,8 @@ public class JournalArticleSXPBlueprintInfoCollectionProvider
 			configuration.getGeneralConfiguration();
 
 		AssetSubtypeIdentifier assetSubtypeIdentifier =
-			_assetSubtypeIdentifierBuilder.searchableAssetType(
-				generalConfiguration.getCollectionProviderType()
-			).build();
+			new AssetSubtypeIdentifier(
+				generalConfiguration.getCollectionProviderType());
 
 		if (Validator.isBlank(
 				assetSubtypeIdentifier.getSubtypeExternalReferenceCode())) {
@@ -160,7 +155,6 @@ public class JournalArticleSXPBlueprintInfoCollectionProvider
 	private static final Log _log = LogFactoryUtil.getLog(
 		JournalArticleSXPBlueprintInfoCollectionProvider.class);
 
-	private final AssetSubtypeIdentifierBuilder _assetSubtypeIdentifierBuilder;
 	private final ClassNameLocalService _classNameLocalService;
 	private final DDMStructureService _ddmStructureService;
 	private final GroupService _groupService;

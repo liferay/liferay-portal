@@ -29,7 +29,6 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.search.asset.AssetSubtypeIdentifier;
-import com.liferay.portal.search.asset.AssetSubtypeIdentifierBuilder;
 
 import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
@@ -218,9 +217,7 @@ public class GetAssetSubtypesMVCResourceCommand implements MVCResourceCommand {
 
 		for (String searchableAssetType : searchableAssetTypes) {
 			AssetSubtypeIdentifier assetSubtypeIdentifier =
-				_assetSubtypeIdentifierBuilder.searchableAssetType(
-					searchableAssetType
-				).build();
+				new AssetSubtypeIdentifier(searchableAssetType);
 
 			if (Validator.isBlank(
 					assetSubtypeIdentifier.getSubtypeExternalReferenceCode())) {
@@ -372,9 +369,6 @@ public class GetAssetSubtypesMVCResourceCommand implements MVCResourceCommand {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		GetAssetSubtypesMVCResourceCommand.class);
-
-	@Reference
-	private AssetSubtypeIdentifierBuilder _assetSubtypeIdentifierBuilder;
 
 	@Reference
 	private DDMStructureLocalService _ddmStructureLocalService;

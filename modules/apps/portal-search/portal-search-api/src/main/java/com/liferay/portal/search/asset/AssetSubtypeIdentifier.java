@@ -5,18 +5,27 @@
 
 package com.liferay.portal.search.asset;
 
+import com.liferay.portal.kernel.util.StringUtil;
+
 /**
  * @author Joshua Cords
  */
 public class AssetSubtypeIdentifier {
 
-	public AssetSubtypeIdentifier(
-		String className, String groupExternalReferenceCode,
-		String subtypeExternalReferenceCode) {
+	public AssetSubtypeIdentifier(String searchableAssetType) {
+		String[] assetSubtypeIdentifierParts = StringUtil.split(
+			searchableAssetType, "&&");
 
-		_className = className;
-		_groupExternalReferenceCode = groupExternalReferenceCode;
-		_subtypeExternalReferenceCode = subtypeExternalReferenceCode;
+		_className = assetSubtypeIdentifierParts[0];
+
+		if (assetSubtypeIdentifierParts.length == 3) {
+			_groupExternalReferenceCode = assetSubtypeIdentifierParts[1];
+			_subtypeExternalReferenceCode = assetSubtypeIdentifierParts[2];
+		}
+		else {
+			_groupExternalReferenceCode = null;
+			_subtypeExternalReferenceCode = null;
+		}
 	}
 
 	public String getClassName() {

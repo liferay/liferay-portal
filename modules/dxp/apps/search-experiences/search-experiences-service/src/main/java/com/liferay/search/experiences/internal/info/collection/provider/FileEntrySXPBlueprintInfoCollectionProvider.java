@@ -23,7 +23,6 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.service.GroupService;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.asset.AssetSubtypeIdentifier;
-import com.liferay.portal.search.asset.AssetSubtypeIdentifierBuilder;
 import com.liferay.portal.search.document.Document;
 import com.liferay.portal.search.hits.SearchHit;
 import com.liferay.portal.search.hits.SearchHits;
@@ -47,9 +46,7 @@ public class FileEntrySXPBlueprintInfoCollectionProvider
 			   SingleFormVariationInfoCollectionProvider<FileEntry> {
 
 	public FileEntrySXPBlueprintInfoCollectionProvider(
-		AssetHelper assetHelper,
-		AssetSubtypeIdentifierBuilder assetSubtypeIdentifierBuilder,
-		DLAppLocalService dlAppLocalService,
+		AssetHelper assetHelper, DLAppLocalService dlAppLocalService,
 		DLFileEntryTypeLocalService dlFileEntryTypeLocalService,
 		GroupService groupService, Searcher searcher,
 		SearchRequestBuilderFactory searchRequestBuilderFactory,
@@ -57,7 +54,6 @@ public class FileEntrySXPBlueprintInfoCollectionProvider
 
 		super(assetHelper, searcher, searchRequestBuilderFactory, sxpBlueprint);
 
-		_assetSubtypeIdentifierBuilder = assetSubtypeIdentifierBuilder;
 		_dlAppLocalService = dlAppLocalService;
 		_dlFileEntryTypeLocalService = dlFileEntryTypeLocalService;
 		_groupService = groupService;
@@ -92,9 +88,8 @@ public class FileEntrySXPBlueprintInfoCollectionProvider
 			configuration.getGeneralConfiguration();
 
 		AssetSubtypeIdentifier assetSubtypeIdentifier =
-			_assetSubtypeIdentifierBuilder.searchableAssetType(
-				generalConfiguration.getCollectionProviderType()
-			).build();
+			new AssetSubtypeIdentifier(
+				generalConfiguration.getCollectionProviderType());
 
 		if (Validator.isBlank(
 				assetSubtypeIdentifier.getSubtypeExternalReferenceCode())) {
@@ -169,7 +164,6 @@ public class FileEntrySXPBlueprintInfoCollectionProvider
 	private static final Log _log = LogFactoryUtil.getLog(
 		FileEntrySXPBlueprintInfoCollectionProvider.class);
 
-	private final AssetSubtypeIdentifierBuilder _assetSubtypeIdentifierBuilder;
 	private final DLAppLocalService _dlAppLocalService;
 	private final DLFileEntryTypeLocalService _dlFileEntryTypeLocalService;
 	private final GroupService _groupService;

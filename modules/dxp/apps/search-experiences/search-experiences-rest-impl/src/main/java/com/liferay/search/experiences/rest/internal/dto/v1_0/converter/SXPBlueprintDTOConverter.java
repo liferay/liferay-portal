@@ -28,7 +28,6 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.asset.AssetSubtypeIdentifier;
-import com.liferay.portal.search.asset.AssetSubtypeIdentifierBuilder;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
@@ -199,10 +198,9 @@ public class SXPBlueprintDTOConverter
 				return null;
 			}
 
-			return _assetSubtypeIdentifierBuilder.searchableAssetType(
+			return new AssetSubtypeIdentifier(
 				generalConfigurationJSONObject.getString(
-					"collectionProviderType")
-			).build();
+					"collectionProviderType"));
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {
@@ -403,9 +401,6 @@ public class SXPBlueprintDTOConverter
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		SXPBlueprintDTOConverter.class);
-
-	@Reference
-	private AssetSubtypeIdentifierBuilder _assetSubtypeIdentifierBuilder;
 
 	@Reference
 	private ClassNameLocalService _classNameLocalService;
