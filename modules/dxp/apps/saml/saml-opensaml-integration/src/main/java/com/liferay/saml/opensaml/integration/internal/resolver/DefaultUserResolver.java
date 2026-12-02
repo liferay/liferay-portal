@@ -29,9 +29,9 @@ import com.liferay.saml.opensaml.integration.field.expression.handler.UserFieldE
 import com.liferay.saml.opensaml.integration.field.expression.handler.registry.UserFieldExpressionHandlerRegistry;
 import com.liferay.saml.opensaml.integration.field.expression.resolver.UserFieldExpressionResolver;
 import com.liferay.saml.opensaml.integration.field.expression.resolver.registry.UserFieldExpressionResolverRegistry;
+import com.liferay.saml.opensaml.integration.internal.processor.UserProcessorImpl;
 import com.liferay.saml.opensaml.integration.internal.util.SamlProvisioningUtil;
 import com.liferay.saml.opensaml.integration.processor.UserProcessor;
-import com.liferay.saml.opensaml.integration.processor.factory.UserProcessorFactory;
 import com.liferay.saml.opensaml.integration.resolver.UserResolver;
 import com.liferay.saml.persistence.model.SamlPeerBinding;
 import com.liferay.saml.persistence.model.SamlSpIdpConnection;
@@ -339,7 +339,7 @@ public class DefaultUserResolver implements UserResolver {
 			ServiceContext serviceContext)
 		throws Exception {
 
-		UserProcessor userProcessor = _userProcessorFactory.create(
+		UserProcessor userProcessor = new UserProcessorImpl(
 			user, _userFieldExpressionHandlerRegistry);
 
 		for (String key : attributesMap.keySet()) {
@@ -436,8 +436,5 @@ public class DefaultUserResolver implements UserResolver {
 
 	@Reference
 	private UserLocalService _userLocalService;
-
-	@Reference
-	private UserProcessorFactory _userProcessorFactory;
 
 }

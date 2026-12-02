@@ -40,7 +40,6 @@ import com.liferay.saml.opensaml.integration.field.expression.resolver.registry.
 import com.liferay.saml.opensaml.integration.internal.BaseSamlTestCase;
 import com.liferay.saml.opensaml.integration.internal.field.expression.handler.DefaultUserFieldExpressionHandler;
 import com.liferay.saml.opensaml.integration.internal.field.expression.handler.MembershipsUserFieldExpressionHandler;
-import com.liferay.saml.opensaml.integration.internal.processor.factory.UserProcessorFactoryImpl;
 import com.liferay.saml.opensaml.integration.internal.util.OpenSamlUtil;
 import com.liferay.saml.opensaml.integration.internal.util.SamlProvisioningUtil;
 import com.liferay.saml.opensaml.integration.resolver.UserResolver;
@@ -150,9 +149,6 @@ public class DefaultUserResolverTest extends BaseSamlTestCase {
 				_testUserFieldExpressionResolver));
 		ReflectionTestUtil.setFieldValue(
 			_defaultUserResolver, "_userLocalService", _userLocalService);
-		ReflectionTestUtil.setFieldValue(
-			_defaultUserResolver, "_userProcessorFactory",
-			new UserProcessorFactoryImpl());
 	}
 
 	@After

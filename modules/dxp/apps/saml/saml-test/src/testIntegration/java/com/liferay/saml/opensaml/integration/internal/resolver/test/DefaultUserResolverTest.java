@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.saml.opensaml.integration.processor.factory.test;
+package com.liferay.saml.opensaml.integration.internal.resolver.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.model.User;
@@ -12,21 +12,26 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.UserGroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserGroupTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
-import com.liferay.saml.opensaml.integration.field.expression.handler.registry.UserFieldExpressionHandlerRegistry;
-import com.liferay.saml.opensaml.integration.processor.UserProcessor;
-import com.liferay.saml.opensaml.integration.processor.factory.UserProcessorFactory;
+import com.liferay.saml.opensaml.integration.resolver.UserResolver;
+
+import java.io.Serializable;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -40,7 +45,7 @@ import org.junit.runner.RunWith;
  * @author Tamas Biro
  */
 @RunWith(Arquillian.class)
-public class UserProcessorFactoryTest {
+public class DefaultUserResolverTest {
 
 	@ClassRule
 	@Rule
@@ -67,7 +72,6 @@ public class UserProcessorFactoryTest {
 	@Test
 	public void testMembershipUserGroups() throws Exception {
 		_user = UserTestUtil.addUser();
-
 
 		_assertProcess();
 		_assertProcess(null);
@@ -136,10 +140,7 @@ public class UserProcessorFactoryTest {
 			int expected = _userGroupLocalService.getUserUserGroupsCount(
 				_user.getUserId());
 
-			UserProcessor userProcessor = _userProcessorFactory.create(
-				_user, _userFieldExpressionHandlerRegistry);
-
-			userProcessor.process(serviceContext);
+			_processUser(Collections.emptyMap(), serviceContext, _user);
 
 			Assert.assertEquals(
 				expected,
@@ -161,16 +162,15 @@ public class UserProcessorFactoryTest {
 			String screenName)
 		throws Exception {
 
-		UserProcessor userProcessor = _userProcessorFactory.create(
-			_user, _userFieldExpressionHandlerRegistry);
+		Map<String, List<Serializable>> attributesMap = new HashMap<>();
 
-		_setValueArray(userProcessor, "emailAddress", emailAddress);
-		_setValueArray(userProcessor, "firstName", firstName);
-		_setValueArray(userProcessor, "lastName", lastName);
-		_setValueArray(userProcessor, "screenName", screenName);
+		_putValue(attributesMap, "emailAddress", emailAddress);
+		_putValue(attributesMap, "firstName", firstName);
+		_putValue(attributesMap, "lastName", lastName);
+		_putValue(attributesMap, "screenName", screenName);
 
-		User user2 = userProcessor.process(
-			ServiceContextTestUtil.getServiceContext());
+		User user2 = _processUser(
+			attributesMap, ServiceContextTestUtil.getServiceContext(), _user);
 
 		user2 = _userLocalService.getUser(user2.getUserId());
 
@@ -185,32 +185,35 @@ public class UserProcessorFactoryTest {
 	}
 
 	private void _process(
-			ServiceContext serviceContext, User user, String... userGroupNames)
-		throws Exception {
+		ServiceContext serviceContext, User user, String... userGroupNames) {
 
-		UserProcessor userProcessor = _userProcessorFactory.create(
-			user, _userFieldExpressionHandlerRegistry);
-
-		userProcessor.setValueArray(
-			String.class, "membership:userGroups", userGroupNames);
-
-		userProcessor.process(serviceContext);
+		_processUser(
+			Collections.singletonMap(
+				"membership:userGroups", ListUtil.fromArray(userGroupNames)),
+			serviceContext, user);
 	}
 
-	private void _setValueArray(
-		UserProcessor userProcessor, String fieldExpression, String value) {
+	private User _processUser(
+		Map<String, List<Serializable>> attributesMap,
+		ServiceContext serviceContext, User user) {
+
+		return ReflectionTestUtil.invoke(
+			_userResolver, "_processUser",
+			new Class<?>[] {User.class, Map.class, ServiceContext.class}, user,
+			attributesMap, serviceContext);
+	}
+
+	private void _putValue(
+		Map<String, List<Serializable>> attributesMap, String key,
+		String value) {
 
 		if (value != null) {
-			userProcessor.setValueArray(fieldExpression, new String[] {value});
+			attributesMap.put(key, Collections.singletonList(value));
 		}
 	}
 
 	@DeleteAfterTestRun
 	private User _user;
-
-	@Inject
-	private UserFieldExpressionHandlerRegistry
-		_userFieldExpressionHandlerRegistry;
 
 	@Inject
 	private UserGroupLocalService _userGroupLocalService;
@@ -222,7 +225,7 @@ public class UserProcessorFactoryTest {
 	private UserLocalService _userLocalService;
 
 	@Inject
-	private UserProcessorFactory _userProcessorFactory;
+	private UserResolver _userResolver;
 
 	@DeleteAfterTestRun
 	private final List<User> _users = new ArrayList<>();
