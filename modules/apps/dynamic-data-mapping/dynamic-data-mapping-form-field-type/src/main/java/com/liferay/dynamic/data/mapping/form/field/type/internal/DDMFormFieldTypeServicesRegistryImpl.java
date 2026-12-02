@@ -5,7 +5,6 @@
 
 package com.liferay.dynamic.data.mapping.form.field.type.internal;
 
-import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldRenderer;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTemplateContextContributor;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldType;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTypeServicesRegistry;
@@ -43,11 +42,6 @@ import org.osgi.service.component.annotations.Deactivate;
 @Component(service = DDMFormFieldTypeServicesRegistry.class)
 public class DDMFormFieldTypeServicesRegistryImpl
 	implements DDMFormFieldTypeServicesRegistry {
-
-	@Override
-	public DDMFormFieldRenderer getDDMFormFieldRenderer(String name) {
-		return _ddmFormFieldRendererServiceTrackerMap.getService(name);
-	}
 
 	@Override
 	public DDMFormFieldTemplateContextContributor
@@ -163,11 +157,6 @@ public class DDMFormFieldTypeServicesRegistryImpl
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_ddmFormFieldRendererServiceTrackerMap = _activationScope.add(
-			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext, DDMFormFieldRenderer.class,
-				"ddm.form.field.type.name"));
-
 		_ddmFormFieldTemplateContextContributorServiceTrackerMap =
 			_activationScope.add(
 				ServiceTrackerMapFactory.openSingleValueMap(
@@ -206,8 +195,6 @@ public class DDMFormFieldTypeServicesRegistryImpl
 		DDMFormFieldTypeServicesRegistryImpl.class);
 
 	private final ActivationScope _activationScope = new ActivationScope();
-	private ServiceTrackerMap<String, DDMFormFieldRenderer>
-		_ddmFormFieldRendererServiceTrackerMap;
 	private ServiceTrackerMap<String, DDMFormFieldTemplateContextContributor>
 		_ddmFormFieldTemplateContextContributorServiceTrackerMap;
 	private ServiceTrackerMap<String, ServiceWrapper<DDMFormFieldType>>

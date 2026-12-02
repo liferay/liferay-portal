@@ -7,8 +7,6 @@ package com.liferay.dynamic.data.mapping.form.renderer.internal;
 
 import com.liferay.dynamic.data.mapping.form.evaluator.DDMFormEvaluator;
 import com.liferay.dynamic.data.mapping.form.evaluator.DDMFormEvaluatorFieldContextKey;
-import com.liferay.dynamic.data.mapping.form.field.type.BaseDDMFormFieldRenderer;
-import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldRenderer;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTemplateContextContributor;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTypeServicesRegistry;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
@@ -28,7 +26,6 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.language.constants.LanguageConstants;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.template.TemplateResource;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -105,7 +102,6 @@ public class DDMFormFieldTemplateContextFactoryTest {
 			_createDDMFormFieldTemplateContextFactory(
 				ddmForm, ddmFormField.getName(), Collections.emptyMap(),
 				Collections.singletonList(ddmFormFieldValue), false,
-				_getTextDDMFormFieldRenderer(),
 				_getTextDDMFormFieldTemplateContextContributor());
 
 		List<Object> fields = ddmFormFieldTemplateContextFactory.create();
@@ -180,7 +176,7 @@ public class DDMFormFieldTemplateContextFactoryTest {
 		DDMFormFieldTemplateContextFactory ddmFormFieldTemplateContextFactory =
 			_createDDMFormFieldTemplateContextFactory(
 				ddmForm, ddmFormField.getName(), ddmFormFieldsPropertyChanges,
-				ddmFormFieldValues, true, _getTextDDMFormFieldRenderer(),
+				ddmFormFieldValues, true,
 				_getTextDDMFormFieldTemplateContextContributor());
 
 		List<Object> fields = ddmFormFieldTemplateContextFactory.create();
@@ -239,7 +235,7 @@ public class DDMFormFieldTemplateContextFactoryTest {
 		DDMFormFieldTemplateContextFactory ddmFormFieldTemplateContextFactory =
 			_createDDMFormFieldTemplateContextFactory(
 				ddmForm, ddmFormField.getName(), ddmFormFieldsPropertyChanges,
-				ddmFormFieldValues, false, _getTextDDMFormFieldRenderer(),
+				ddmFormFieldValues, false,
 				_getTextDDMFormFieldTemplateContextContributor());
 
 		List<Object> fields = ddmFormFieldTemplateContextFactory.create();
@@ -309,7 +305,7 @@ public class DDMFormFieldTemplateContextFactoryTest {
 		DDMFormFieldTemplateContextFactory ddmFormFieldTemplateContextFactory =
 			_createDDMFormFieldTemplateContextFactory(
 				ddmForm, ddmFormField.getName(), ddmFormFieldsPropertyChanges,
-				ddmFormFieldValues, false, _getTextDDMFormFieldRenderer(),
+				ddmFormFieldValues, false,
 				_getTextDDMFormFieldTemplateContextContributor());
 
 		List<Object> fields = ddmFormFieldTemplateContextFactory.create();
@@ -372,19 +368,11 @@ public class DDMFormFieldTemplateContextFactoryTest {
 
 	protected DDMFormFieldTypeServicesRegistry
 		mockDDMFormFieldTypeServicesRegistry(
-			DDMFormFieldRenderer ddmFormFieldRenderer,
 			DDMFormFieldTemplateContextContributor
 				ddmFormFieldTemplateContextContributor) {
 
 		DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry =
 			Mockito.mock(DDMFormFieldTypeServicesRegistry.class);
-
-		Mockito.when(
-			ddmFormFieldTypeServicesRegistry.getDDMFormFieldRenderer(
-				Mockito.anyString())
-		).thenReturn(
-			ddmFormFieldRenderer
-		);
 
 		Mockito.when(
 			ddmFormFieldTypeServicesRegistry.
@@ -417,7 +405,6 @@ public class DDMFormFieldTemplateContextFactoryTest {
 			Map<DDMFormEvaluatorFieldContextKey, Map<String, Object>>
 				ddmFormFieldsPropertyChanges,
 			List<DDMFormFieldValue> ddmFormFieldValues, boolean ddmFormReadOnly,
-			DDMFormFieldRenderer ddmFormFieldRenderer,
 			DDMFormFieldTemplateContextContributor
 				ddmFormFieldTemplateContextContributor) {
 
@@ -440,27 +427,9 @@ public class DDMFormFieldTemplateContextFactoryTest {
 
 		ddmFormFieldTemplateContextFactory.setDDMFormFieldTypeServicesRegistry(
 			mockDDMFormFieldTypeServicesRegistry(
-				ddmFormFieldRenderer, ddmFormFieldTemplateContextContributor));
+				ddmFormFieldTemplateContextContributor));
 
 		return ddmFormFieldTemplateContextFactory;
-	}
-
-	private DDMFormFieldRenderer _getTextDDMFormFieldRenderer() {
-		return new BaseDDMFormFieldRenderer() {
-
-			public String getTemplateLanguage() {
-				return null;
-			}
-
-			public String getTemplateNamespace() {
-				return "ddm.text";
-			}
-
-			public TemplateResource getTemplateResource() {
-				return null;
-			}
-
-		};
 	}
 
 	private DDMFormFieldTemplateContextContributor

@@ -17,8 +17,6 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface DDMFormFieldTypeServicesRegistry {
 
-	public DDMFormFieldRenderer getDDMFormFieldRenderer(String name);
-
 	public DDMFormFieldTemplateContextContributor
 		getDDMFormFieldTemplateContextContributor(String name);
 

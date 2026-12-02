@@ -5,8 +5,6 @@
 
 package com.liferay.dynamic.data.mapping.internal.io;
 
-import com.liferay.dynamic.data.mapping.form.field.type.BaseDDMFormFieldRenderer;
-import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldRenderer;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldType;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTypeServicesRegistry;
 import com.liferay.dynamic.data.mapping.io.DDMFormFieldTypesSerializer;
@@ -140,19 +138,6 @@ public class DDMFormFieldTypesJSONSerializer
 			MapUtil.getBoolean(
 				ddmFormFieldTypeProperties, "ddm.form.field.type.system")
 		);
-
-		DDMFormFieldRenderer ddmFormFieldRenderer =
-			_ddmFormFieldTypeServicesRegistry.getDDMFormFieldRenderer(
-				ddmFormFieldType.getName());
-
-		if (ddmFormFieldRenderer instanceof BaseDDMFormFieldRenderer) {
-			BaseDDMFormFieldRenderer baseDDMFormFieldRenderer =
-				(BaseDDMFormFieldRenderer)ddmFormFieldRenderer;
-
-			jsonObject.put(
-				"templateNamespace",
-				baseDDMFormFieldRenderer.getTemplateNamespace());
-		}
 
 		return jsonObject;
 	}

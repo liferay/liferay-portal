@@ -5,7 +5,6 @@
 
 package com.liferay.dynamic.data.mapping.internal.io;
 
-import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldRenderer;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldType;
 import com.liferay.dynamic.data.mapping.form.field.type.DDMFormFieldTypeServicesRegistry;
 import com.liferay.dynamic.data.mapping.io.DDMFormFieldTypesSerializer;
@@ -83,16 +82,6 @@ public class DDMFormFieldTypesJSONSerializerTest extends BaseDDMTestCase {
 
 		DDMFormFieldTypeServicesRegistry ddmFormFieldTypeServicesRegistry =
 			Mockito.mock(DDMFormFieldTypeServicesRegistry.class);
-
-		DDMFormFieldRenderer ddmFormFieldRenderer = Mockito.mock(
-			DDMFormFieldRenderer.class);
-
-		Mockito.when(
-			ddmFormFieldTypeServicesRegistry.getDDMFormFieldRenderer(
-				Mockito.anyString())
-		).thenReturn(
-			ddmFormFieldRenderer
-		);
 
 		Mockito.when(
 			ddmFormFieldTypeServicesRegistry.getDDMFormFieldTypeProperties(
