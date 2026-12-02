@@ -12,6 +12,7 @@ import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {PagesAdminPage} from '../../../pages/layout-admin-web/PagesAdminPage';
 import getRandomString from '../../../utils/getRandomString';
+import {openProductMenu} from '../../../utils/productMenu';
 import {StagingPage} from '../../export-import-web/main/pages/StagingPage';
 import getPageDefinition from '../../layout-content-page-editor-web/main/utils/getPageDefinition';
 
@@ -39,8 +40,13 @@ test(
 					.getByRole('menuitem', {exact: true, name})
 					.click();
 
-				await expect(page.getByLabel(`${name} Menu`)).toBeVisible();
 				await expect(globalMenuPage.categoriesList).toBeHidden();
+
+				await openProductMenu(page);
+
+				await expect(
+					page.getByLabel(`${name} Menu`, {exact: true})
+				).toBeVisible();
 
 				await globalMenuPage.openGlobalMenu();
 
