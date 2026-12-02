@@ -58,6 +58,8 @@ public class DLFileEntryModelListenerTest {
 
 	@Test
 	public void testOnAfterUpdate() throws Exception {
+		String content = RandomTestUtil.randomString();
+
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
 
@@ -88,8 +90,6 @@ public class DLFileEntryModelListenerTest {
 				layout,
 				_segmentsExperienceLocalService.
 					fetchDefaultSegmentsExperienceId(layout.getPlid()));
-
-		String content = RandomTestUtil.randomString();
 
 		_fragmentEntryLinkCache.putFragmentEntryLinkContent(
 			content, fragmentEntryLink, LocaleUtil.getSiteDefault());

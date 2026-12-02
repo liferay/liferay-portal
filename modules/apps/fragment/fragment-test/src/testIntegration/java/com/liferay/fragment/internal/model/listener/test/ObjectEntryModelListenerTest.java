@@ -73,6 +73,8 @@ public class ObjectEntryModelListenerTest {
 
 	@Test
 	public void testOnAfterUpdate() throws Exception {
+		String content = RandomTestUtil.randomString();
+
 		_depotEntry = _depotEntryLocalService.addDepotEntry(
 			RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), DepotConstants.TYPE_SPACE,
@@ -85,7 +87,6 @@ public class ObjectEntryModelListenerTest {
 				RandomTestUtil.randomString() + ".jpg"),
 			ContentTypes.IMAGE_JPEG, DLTestUtil.getImageBytes("jpg"), null,
 			null, null, ServiceContextTestUtil.getServiceContext());
-
 		ObjectDefinition objectDefinition =
 			_objectDefinitionLocalService.
 				getObjectDefinitionByExternalReferenceCode(
@@ -128,8 +129,6 @@ public class ObjectEntryModelListenerTest {
 				layout,
 				_segmentsExperienceLocalService.
 					fetchDefaultSegmentsExperienceId(layout.getPlid()));
-
-		String content = RandomTestUtil.randomString();
 
 		_fragmentEntryLinkCache.putFragmentEntryLinkContent(
 			content, fragmentEntryLink, LocaleUtil.getSiteDefault());
