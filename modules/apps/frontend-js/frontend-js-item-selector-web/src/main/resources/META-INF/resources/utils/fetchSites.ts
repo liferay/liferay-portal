@@ -59,7 +59,7 @@ async function doFetchSites(): Promise<Site[]> {
 		];
 	}
 	catch {
-		sitesPromise = null;
+		clearSitesCache();
 
 		return [];
 	}
