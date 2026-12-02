@@ -59,27 +59,7 @@ public class FaroProjectFilter extends BaseFilter {
 		if (groupKey != null) {
 			FaroProject faroProject = _fetchFaroProject(groupKey);
 
-			if (faroProject == null) {
-				httpServletResponse.sendRedirect(StringPool.FORWARD_SLASH);
-
-				return;
-			}
-
-			if (!Objects.equals(
-					faroProject.getSubscriptionName(),
-					ProductConstants.
-						PRODUCT_ENTRY_NAME_DATA_PLATFORM_PRIVATE_BETA)) {
-
-				filterChain.doFilter(httpServletRequest, httpServletResponse);
-
-				return;
-			}
-
-			if ((faroProject.getIndividualsCountSinceLastAnniversary() >=
-					faroProject.getIndividualsLimit()) ||
-				(faroProject.getPageViewsCountSinceLastAnniversary() >=
-					faroProject.getPageViewsLimit())) {
-
+			if ((faroProject == null) || _isLimitExceeded(faroProject)) {
 				httpServletResponse.sendRedirect(StringPool.FORWARD_SLASH);
 
 				return;
@@ -125,6 +105,26 @@ public class FaroProjectFilter extends BaseFilter {
 		}
 
 		return null;
+	}
+
+	private boolean _isLimitExceeded(FaroProject faroProject) throws Exception {
+		if (!Objects.equals(
+				faroProject.getSubscriptionName(),
+				ProductConstants.
+					PRODUCT_ENTRY_NAME_DATA_PLATFORM_PRIVATE_BETA)) {
+
+			return false;
+		}
+
+		if ((faroProject.getIndividualsCountSinceLastAnniversary() >=
+				faroProject.getIndividualsLimit()) ||
+			(faroProject.getPageViewsCountSinceLastAnniversary() >=
+				faroProject.getPageViewsLimit())) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
