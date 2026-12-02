@@ -412,8 +412,7 @@ public class SegmentsDisplayContextTest {
 
 			Assert.assertTrue(
 				segmentsEntryURL.endsWith(
-					"/contacts/segments/" +
-						segmentsEntry.getSegmentsEntryKey()));
+					"/segment?id=" + segmentsEntry.getSegmentsEntryKey()));
 		}
 	}
 
