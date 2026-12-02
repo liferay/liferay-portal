@@ -17,6 +17,9 @@ import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilderRegistry;
 import com.liferay.portal.vulcan.jaxrs.context.ContextDataInjectorBuilderFactory;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceObjects;
 import org.osgi.framework.ServiceReference;
@@ -46,7 +49,10 @@ public class VulcanCRUDItemDelegateBuilderRegistryImpl
 
 		return new VulcanCRUDItemDelegateBuilderImpl(
 			company, _contextDataInjectorBuilderFactory.builder(),
-			serviceObjects);
+			serviceObjects,
+			() -> _vulcanCRUDItemDelegates.computeIfAbsent(
+				serviceObjects.getServiceReference(),
+				serviceReference -> serviceObjects.getService()));
 	}
 
 	@Activate
@@ -83,6 +89,13 @@ public class VulcanCRUDItemDelegateBuilderRegistryImpl
 					ServiceReference<VulcanCRUDItemDelegate<?>>
 						serviceReference,
 					ServiceObjects<VulcanCRUDItemDelegate<?>> serviceObjects) {
+
+					VulcanCRUDItemDelegate<?> vulcanCRUDItemDelegate =
+						_vulcanCRUDItemDelegates.remove(serviceReference);
+
+					if (vulcanCRUDItemDelegate != null) {
+						serviceObjects.ungetService(vulcanCRUDItemDelegate);
+					}
 				}
 
 			});
@@ -122,5 +135,8 @@ public class VulcanCRUDItemDelegateBuilderRegistryImpl
 
 	private ServiceTrackerMap<String, ServiceObjects<VulcanCRUDItemDelegate<?>>>
 		_serviceTrackerMap;
+	private final Map
+		<ServiceReference<VulcanCRUDItemDelegate<?>>, VulcanCRUDItemDelegate<?>>
+			_vulcanCRUDItemDelegates = new ConcurrentHashMap<>();
 
 }

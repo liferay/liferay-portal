@@ -32,7 +32,15 @@ public interface VulcanCRUDItemDelegateBuilder {
 	@ProviderType
 	public interface BuildStepVulcanCRUDItemDelegateBuilder {
 
-		public VulcanCRUDItemDelegateSafeCloseable<?> build() throws Exception;
+		/**
+		 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
+		 *             #buildWithSafeCloseable()}
+		 */
+		@Deprecated
+		public VulcanCRUDItemDelegate build() throws Exception;
+
+		public VulcanCRUDItemDelegateSafeCloseable<?> buildWithSafeCloseable()
+			throws Exception;
 
 	}
 
