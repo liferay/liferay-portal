@@ -15,11 +15,6 @@
 	<td>//div[contains(@class, 'scheduler-event-content') and text()='${key_eventTitle}']</td>
 	<td></td>
 </tr>
-<tr>
-	<td>CALENDAR_EVENT_DETAILS_WORKFLOW_STATUS</td>
-	<td>//div[contains(@class, 'panel-body')]//span[contains(@class, 'workflow-value')]</td>
-	<td></td>
-</tr>
 </tbody>
 </table>
 </body>

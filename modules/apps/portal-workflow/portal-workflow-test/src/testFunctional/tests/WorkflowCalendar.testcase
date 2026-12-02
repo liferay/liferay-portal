@@ -333,9 +333,7 @@ definition {
 
 		SelectFrame(locator1 = "IFrame#MODAL_BODY");
 
-		AssertTextEquals(
-			locator1 = "WorkflowCalendar#CALENDAR_EVENT_DETAILS_WORKFLOW_STATUS",
-			value1 = "PENDING");
+		CalendarEvent.viewStatusViaDetails(status = "Pending");
 	}
 
 	@description = "Verify that a Unpublish warning message appears when the user edit a approved event"
