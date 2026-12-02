@@ -1374,9 +1374,6 @@ public class WorkflowTaskResourceTest extends BaseWorkflowTaskResourceTestCase {
 
 			SLAResult[] slaResults = getWorkflowTask.getSlaResults();
 
-			Assert.assertEquals(
-				Arrays.toString(slaResults), 2, slaResults.length);
-
 			SLAResult slaResult = slaResults[0];
 
 			Assert.assertTrue(slaResult.getBreached());
@@ -1398,6 +1395,9 @@ public class WorkflowTaskResourceTest extends BaseWorkflowTaskResourceTestCase {
 				Long.valueOf(
 					workflowMetricsSLATaskResult2.getSLADefinitionId()),
 				slaResult.getId());
+
+			Assert.assertEquals(
+				Arrays.toString(slaResults), 2, slaResults.length);
 
 			WorkflowTask workflowTask2 = testGetWorkflowTask_addWorkflowTask();
 

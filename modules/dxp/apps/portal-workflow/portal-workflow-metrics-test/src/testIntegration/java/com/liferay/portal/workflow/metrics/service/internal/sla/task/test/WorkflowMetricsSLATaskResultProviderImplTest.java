@@ -80,10 +80,6 @@ public class WorkflowMetricsSLATaskResultProviderImplTest
 								kaleoTaskInstanceToken.
 									getKaleoTaskInstanceTokenId());
 
-				Assert.assertEquals(
-					workflowMetricsSLATaskResults.toString(), 2,
-					workflowMetricsSLATaskResults.size());
-
 				WorkflowMetricsSLATaskResult workflowMetricsSLATaskResult =
 					workflowMetricsSLATaskResults.get(0);
 
@@ -107,6 +103,10 @@ public class WorkflowMetricsSLATaskResultProviderImplTest
 					workflowMetricsSLADefinition1.
 						getWorkflowMetricsSLADefinitionId(),
 					workflowMetricsSLATaskResult.getSLADefinitionId());
+
+				Assert.assertEquals(
+					workflowMetricsSLATaskResults.toString(), 2,
+					workflowMetricsSLATaskResults.size());
 
 				return null;
 			});
@@ -178,10 +178,6 @@ public class WorkflowMetricsSLATaskResultProviderImplTest
 								kaleoTaskInstanceToken.
 									getKaleoTaskInstanceTokenId());
 
-				Assert.assertEquals(
-					workflowMetricsSLATaskResults.toString(), 1,
-					workflowMetricsSLATaskResults.size());
-
 				WorkflowMetricsSLATaskResult workflowMetricsSLATaskResult =
 					workflowMetricsSLATaskResults.get(0);
 
@@ -189,6 +185,10 @@ public class WorkflowMetricsSLATaskResultProviderImplTest
 					workflowMetricsSLADefinition2.
 						getWorkflowMetricsSLADefinitionId(),
 					workflowMetricsSLATaskResult.getSLADefinitionId());
+
+				Assert.assertEquals(
+					workflowMetricsSLATaskResults.toString(), 1,
+					workflowMetricsSLATaskResults.size());
 
 				return null;
 			});
