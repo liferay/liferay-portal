@@ -14,6 +14,7 @@ export class CommercePaymentsPage {
 	readonly backLink: Locator;
 	readonly commentInput: Locator;
 	readonly commentSubmitButton: Locator;
+	readonly deliveryTitle: Locator;
 	readonly ercInput: Locator;
 	readonly ercModalOpenerButton: Locator;
 	readonly ercSubmitButton: Locator;
@@ -21,8 +22,12 @@ export class CommercePaymentsPage {
 	readonly instanceSettingsRefundReasonsLink: (reasonName: string) => Locator;
 	readonly makeRefundButton: Locator;
 	readonly page: Page;
+	readonly paymentMakeRefundButton: (paymentId: number) => Locator;
+	readonly paymentViewButton: (paymentId: number) => Locator;
 	readonly reasonInput: Locator;
+	readonly relatedItemIdText: (relatedItemId: number) => Locator;
 	readonly saveButton: Locator;
+	readonly searchInput: Locator;
 	readonly submitButton: Locator;
 
 	constructor(page: Page) {
@@ -39,6 +44,7 @@ export class CommercePaymentsPage {
 		this.commentSubmitButton = page
 			.locator('.modal-item-last')
 			.getByRole('button', {exact: true, name: 'Submit'});
+		this.deliveryTitle = page.getByText('Delivery', {exact: true});
 		this.ercInput = page
 			.frameLocator('iframe[title="Edit External Reference Code"]')
 			.getByLabel('External Reference Code');
@@ -50,8 +56,33 @@ export class CommercePaymentsPage {
 		this.instanceSettingsRefundReasonsLink = (nameReason: string) =>
 			page.getByRole('link', {exact: true, name: nameReason});
 		this.makeRefundButton = page.getByLabel('Make a Refund', {exact: true});
+		this.paymentMakeRefundButton = (paymentId: number) =>
+			page
+				.getByRole('row')
+				.filter({
+					has: page.getByRole('link', {
+						exact: true,
+						name: String(paymentId),
+					}),
+				})
+				.getByLabel('Make a Refund', {exact: true});
+		this.paymentViewButton = (paymentId: number) =>
+			page
+				.getByRole('row')
+				.filter({
+					has: page.getByRole('link', {
+						exact: true,
+						name: String(paymentId),
+					}),
+				})
+				.getByLabel('View', {exact: true});
 		this.reasonInput = page.getByLabel('Reason');
+		this.relatedItemIdText = (relatedItemId: number) =>
+			page.getByText('#' + relatedItemId, {exact: true});
 		this.saveButton = page.getByRole('link', {exact: true, name: 'Save'});
+		this.searchInput = page
+			.getByTestId('managementToolbar')
+			.getByRole('searchbox', {name: 'Search'});
 	}
 
 	async goto() {
