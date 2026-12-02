@@ -399,25 +399,8 @@ public class FormItemManager {
 		}
 
 		for (String itemId : itemIds) {
-			for (FragmentEntryLink fragmentEntryLink :
-					_fragmentEntryLinkManager.getChildrenFragmentEntryLinks(
-						Collections.singletonList(itemId), layoutStructure)) {
-
-				LayoutStructureItem layoutStructureItem =
-					layoutStructure.getLayoutStructureItemByFragmentEntryLinkId(
-						fragmentEntryLink.getFragmentEntryLinkId());
-
-				if ((layoutStructureItem != null) &&
-					_hasFormAncestorWithinSubtree(
-						layoutStructureItem.getParentItemId(), itemId,
-						layoutStructure)) {
-
-					continue;
-				}
-
-				if (_isTypeInputFragmentEntryLink(fragmentEntryLink)) {
-					throw new FormContainerParentItemRequiredException();
-				}
+			if (!_isValidChild(itemId, layoutStructure)) {
+				throw new FormContainerParentItemRequiredException();
 			}
 		}
 	}
@@ -1010,61 +993,6 @@ public class FormItemManager {
 			null);
 	}
 
-	private boolean _hasChildFormStyledLayoutStructureItem(
-		String itemId, LayoutStructure layoutStructure) {
-
-		LayoutStructureItem layoutStructureItem =
-			layoutStructure.getLayoutStructureItem(itemId);
-
-		if (Objects.equals(
-				layoutStructureItem.getItemType(),
-				LayoutDataItemTypeConstants.TYPE_FORM)) {
-
-			return true;
-		}
-
-		for (String childrenItemId : layoutStructureItem.getChildrenItemIds()) {
-			if (_hasChildFormStyledLayoutStructureItem(
-					childrenItemId, layoutStructure)) {
-
-				return true;
-			}
-		}
-
-		return false;
-	}
-
-	private boolean _hasFormAncestorWithinSubtree(
-		String startItemId, String topItemId, LayoutStructure layoutStructure) {
-
-		String currentItemId = startItemId;
-		boolean sawForm = false;
-
-		while (currentItemId != null) {
-			LayoutStructureItem layoutStructureItem =
-				layoutStructure.getLayoutStructureItem(currentItemId);
-
-			if (layoutStructureItem == null) {
-				return false;
-			}
-
-			if (Objects.equals(
-					layoutStructureItem.getItemType(),
-					LayoutDataItemTypeConstants.TYPE_FORM)) {
-
-				sawForm = true;
-			}
-
-			if (Objects.equals(currentItemId, topItemId)) {
-				return sawForm;
-			}
-
-			currentItemId = layoutStructureItem.getParentItemId();
-		}
-
-		return false;
-	}
-
 	private boolean _hasParentFormStyledLayoutStructureItem(
 		String itemId, LayoutStructure layoutStructure) {
 
@@ -1104,6 +1032,43 @@ public class FormItemManager {
 				fragmentEntryLink.getFragmentEntryLinkId());
 
 		return !fragmentEntryLinkFieldTypes.contains("localizationSelect");
+	}
+
+	private boolean _isValidChild(
+			String itemId, LayoutStructure layoutStructure)
+		throws PortalException {
+
+		LayoutStructureItem layoutStructureItem =
+			layoutStructure.getLayoutStructureItem(itemId);
+
+		if (Objects.equals(
+				layoutStructureItem.getItemType(),
+				LayoutDataItemTypeConstants.TYPE_FORM)) {
+
+			return true;
+		}
+
+		if (layoutStructureItem instanceof FragmentStyledLayoutStructureItem) {
+			FragmentStyledLayoutStructureItem
+				fragmentStyledLayoutStructureItem =
+					(FragmentStyledLayoutStructureItem)layoutStructureItem;
+
+			if (_isTypeInputFragmentEntryLink(
+					_fragmentEntryLinkLocalService.getFragmentEntryLink(
+						fragmentStyledLayoutStructureItem.
+							getFragmentEntryLinkId()))) {
+
+				return false;
+			}
+		}
+
+		for (String childrenItemId : layoutStructureItem.getChildrenItemIds()) {
+			if (!_isValidChild(childrenItemId, layoutStructure)) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	@Reference
