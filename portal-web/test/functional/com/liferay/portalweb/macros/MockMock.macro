@@ -181,9 +181,13 @@ definition {
 
 		MockMock._gotoMailMessage(asset = ${asset});
 
-		var rawMailOutput = selenium.getText("MockMock#MOCKMOCK_MESSAGE_BODY");
+		var mailBody = selenium.getText("MockMock#MOCKMOCK_MESSAGE_BODY");
 
-		return ${rawMailOutput};
+		var mailBody = StringUtil.regexReplaceAll(${mailBody}, "=\s+", "");
+
+		var mailBody = StringUtil.replace(${mailBody}, "=3D", "=");
+
+		return ${mailBody};
 	}
 
 	@summary = "Default summary"
