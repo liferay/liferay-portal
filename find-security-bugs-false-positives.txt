@@ -2731,9 +2731,6 @@ com/liferay/commerce/price/CommerceProductOptionValueRelativePriceRequest.access
 com/liferay/commerce/price/CommerceProductOptionValueRelativePriceRequest.access$202(Lcom/liferay/commerce/price/CommerceProductOptionValueRelativePriceRequest;Lcom/liferay/commerce/product/model/CPDefinitionOptionValueRel;)Lcom/liferay/commerce/product/model/CPDefinitionOptionValueRel;:0
 com/liferay/commerce/price/CommerceProductOptionValueRelativePriceRequest.access$502(Lcom/liferay/commerce/price/CommerceProductOptionValueRelativePriceRequest;Lcom/liferay/commerce/product/model/CPDefinitionOptionValueRel;)Lcom/liferay/commerce/product/model/CPDefinitionOptionValueRel;:0
 com/liferay/commerce/price/CommerceProductPriceImpl.getTaxValue()Ljava/math/BigDecimal;:SAFE
-com/liferay/commerce/price/list/display/context/BaseCommercePriceListDisplayContext.getNavigation()Ljava/lang/String;:SAFE
-com/liferay/commerce/price/list/display/context/BaseCommercePriceListDisplayContext.getPortletURL()Ljavax/portlet/PortletURL;:SAFE
-com/liferay/commerce/price/list/display/context/BaseCommercePriceListDisplayContext.getScreenNavigationCategoryKey()Ljava/lang/String;:SAFE
 com/liferay/commerce/price/list/internal/search/CommercePriceEntryIndexer.getClassName()Ljava/lang/String;:SAFE
 com/liferay/commerce/price/list/internal/search/CommercePriceListIndexer.getClassName()Ljava/lang/String;:SAFE
 com/liferay/commerce/price/list/internal/search/CommercePriceListSearcher.getSearchClassNames()[Ljava/lang/String;:SAFE
