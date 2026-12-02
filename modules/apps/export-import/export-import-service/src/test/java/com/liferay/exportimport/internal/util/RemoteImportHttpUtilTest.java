@@ -111,8 +111,6 @@ public class RemoteImportHttpUtilTest {
 				"hostname", "localhost"
 			).build());
 
-		Assert.assertEquals(optionsList.toString(), 1, optionsList.size());
-
 		Http.Options options = optionsList.get(0);
 
 		Assert.assertEquals(
@@ -126,6 +124,8 @@ public class RemoteImportHttpUtilTest {
 
 		Assert.assertEquals(
 			importPreviewId, jsonObject.getLong("importPreviewId"));
+
+		Assert.assertEquals(optionsList.toString(), 1, optionsList.size());
 	}
 
 	private final MockedStatic<HttpUtil> _httpUtilMockedStatic =
