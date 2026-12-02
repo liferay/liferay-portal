@@ -11,7 +11,6 @@ import {loginTest} from '../../../fixtures/loginTest';
 import {pageEditorPagesTest} from '../../../fixtures/pageEditorPagesTest';
 import {pageTemplatesPagesTest} from '../../../fixtures/pageTemplatesPagesTest';
 import {pagesAdminPagesTest} from '../../../fixtures/pagesAdminPagesTest';
-import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getRandomString from '../../../utils/getRandomString';
 import {designLibrariesPageTest} from './fixtures/designLibrariesPageTest';
 
@@ -252,13 +251,10 @@ test(
 
 		await designLibrariesPage.goToDesignLibrary(designLibrary.name);
 
-		await clickAndExpectToBeVisible({
-			autoClick: true,
-			target: page.getByRole('menuitem', {
-				name: 'New Content Page Template',
-			}),
-			trigger: page.getByRole('button', {exact: true, name: 'New'}),
-		});
+		await designLibrariesPage.clickNewSubmenuItem(
+			'Page Templates',
+			'New Content Page Template'
+		);
 
 		const addPageTemplateModal = page.getByRole('dialog', {
 			name: 'Add Page Template',
