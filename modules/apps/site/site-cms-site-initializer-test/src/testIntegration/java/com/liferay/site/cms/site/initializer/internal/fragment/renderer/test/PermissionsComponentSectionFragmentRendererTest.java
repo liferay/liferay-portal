@@ -21,6 +21,7 @@ import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.test.util.ObjectEntryFolderTestUtil;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.User;
@@ -28,6 +29,7 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
@@ -44,6 +46,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
@@ -107,6 +110,28 @@ public class PermissionsComponentSectionFragmentRendererTest {
 			ObjectEntryFolder.class.getName(),
 			objectEntryFolder.getObjectEntryFolderId(), redirect);
 
+		Map<String, Map<String, Object>[]> actions =
+			(Map<String, Map<String, Object>[]>)props.get("actions");
+
+		Assert.assertEquals(
+			SetUtil.fromArray(
+				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS,
+				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES,
+				"OBJECT_ENTRY_FOLDERS"),
+			actions.keySet());
+
+		_assertActions(
+			actions.get("OBJECT_ENTRY_FOLDERS"),
+			ObjectEntryFolder.class.getName());
+		_assertActions(
+			actions.get(
+				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS),
+			_getObjectDefinitionClassName("L_CMS_BASIC_WEB_CONTENT"));
+		_assertActions(
+			actions.get(
+				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES),
+			_getObjectDefinitionClassName("L_CMS_BASIC_DOCUMENT"));
+
 		Assert.assertEquals(redirect, props.get("backURL"));
 		Assert.assertEquals(
 			ObjectEntryFolder.class.getName(), props.get("className"));
@@ -141,6 +166,7 @@ public class PermissionsComponentSectionFragmentRendererTest {
 			objectEntry.getModelClassName(), objectEntry.getObjectEntryId(),
 			RandomTestUtil.randomString());
 
+		Assert.assertEquals(Collections.emptyMap(), props.get("actions"));
 		Assert.assertEquals(
 			Collections.emptyList(), props.get("defaultSections"));
 	}
@@ -256,6 +282,26 @@ public class PermissionsComponentSectionFragmentRendererTest {
 			_depotEntry.getGroupId(),
 			_getRootObjectEntryFolderId(
 				rootObjectEntryFolderExternalReferenceCode));
+	}
+
+	private void _assertActions(
+		Map<String, Object>[] actions, String className) {
+
+		Assert.assertEquals(
+			ResourceActionsUtil.getResourceActions(className),
+			TransformUtil.transformToList(
+				actions, action -> (String)action.get("key")));
+	}
+
+	private String _getObjectDefinitionClassName(String externalReferenceCode)
+		throws Exception {
+
+		ObjectDefinition objectDefinition =
+			_objectDefinitionLocalService.
+				getObjectDefinitionByExternalReferenceCode(
+					externalReferenceCode, TestPropsValues.getCompanyId());
+
+		return objectDefinition.getClassName();
 	}
 
 	private Map<String, Object> _getProps(
