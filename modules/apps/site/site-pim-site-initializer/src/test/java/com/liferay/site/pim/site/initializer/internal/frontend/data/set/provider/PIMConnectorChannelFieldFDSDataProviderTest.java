@@ -403,7 +403,7 @@ public class PIMConnectorChannelFieldFDSDataProviderTest {
 			Arrays.asList("PIM Basic Product/categories", "tags"),
 			pimConnectorChannelFieldDisplay.getSourceAttributes());
 
-		_mockRepeatableGroup();
+		_mockRepeatableGroupObjectDefinition();
 
 		_mockPIMConnectorFieldMappingObjectEntries(
 			_mockPIMConnectorFieldMappingObjectEntry(
@@ -869,7 +869,7 @@ public class PIMConnectorChannelFieldFDSDataProviderTest {
 		);
 	}
 
-	private void _mockRepeatableGroup() {
+	private void _mockRepeatableGroupObjectDefinition() {
 		ObjectFolder objectFolder = Mockito.mock(ObjectFolder.class);
 
 		Mockito.when(

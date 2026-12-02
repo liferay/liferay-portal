@@ -1001,11 +1001,11 @@ public class LiferayCommercePIMConnectorTest {
 
 		JSONArray jsonArray = jsonObject1.getJSONArray("categories");
 
-		jsonObject1 = jsonArray.getJSONObject(0);
+		JSONObject categoryJSONObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals(
 			assetCategory3.getExternalReferenceCode(),
-			jsonObject1.getString("externalReferenceCode"));
+			categoryJSONObject.getString("externalReferenceCode"));
 
 		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 
@@ -1892,8 +1892,6 @@ public class LiferayCommercePIMConnectorTest {
 
 		JSONArray jsonArray = jsonObject.getJSONArray("productOptions");
 
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
-
 		JSONObject productOptionJSONObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals(
@@ -1902,31 +1900,37 @@ public class LiferayCommercePIMConnectorTest {
 			"r_images-title",
 			productOptionJSONObject.getString("optionExternalReferenceCode"));
 
-		jsonArray = productOptionJSONObject.getJSONArray("productOptionValues");
+		JSONArray productOptionValuesJSONArray =
+			productOptionJSONObject.getJSONArray("productOptionValues");
 
-		Assert.assertEquals(jsonArray.toString(), 2, jsonArray.length());
-
-		JSONObject productOptionValueJSONObject = jsonArray.getJSONObject(0);
+		JSONObject productOptionValueJSONObject =
+			productOptionValuesJSONArray.getJSONObject(0);
 
 		Assert.assertEquals(
 			"front", productOptionValueJSONObject.getString("key"));
 
-		productOptionValueJSONObject = jsonArray.getJSONObject(1);
+		productOptionValueJSONObject =
+			productOptionValuesJSONArray.getJSONObject(1);
 
 		Assert.assertEquals(
 			"back", productOptionValueJSONObject.getString("key"));
 
+		Assert.assertEquals(
+			productOptionValuesJSONArray.toString(), 2,
+			productOptionValuesJSONArray.length());
+		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
+
 		JSONObject skuJSONObject = _getSkuJSONObject(0, jsonObject);
 
 		jsonArray = skuJSONObject.getJSONArray("skuOptions");
-
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 
 		JSONObject skuOptionJSONObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals(
 			"r_images-title", skuOptionJSONObject.getString("key"));
 		Assert.assertEquals("front", skuOptionJSONObject.getString("value"));
+
+		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 
 		Assert.assertEquals(
 			JSONUtil.putAll(

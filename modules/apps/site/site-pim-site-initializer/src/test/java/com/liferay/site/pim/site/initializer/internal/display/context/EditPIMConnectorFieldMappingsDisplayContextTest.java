@@ -434,7 +434,7 @@ public class EditPIMConnectorFieldMappingsDisplayContextTest {
 
 		Assert.assertEquals(jsonArray.toString(), 0, jsonArray.length());
 
-		_mockRepeatableGroups();
+		_mockRepeatableGroupObjectDefinitions();
 
 		editPIMConnectorFieldMappingsDisplayContext =
 			new EditPIMConnectorFieldMappingsDisplayContext(
@@ -450,27 +450,33 @@ public class EditPIMConnectorFieldMappingsDisplayContextTest {
 
 		jsonArray = jsonObject.getJSONArray("repeatableGroups");
 
+		JSONObject imagesJSONObject = jsonArray.getJSONObject(0);
+
+		Assert.assertEquals("Images", imagesJSONObject.getString("label"));
+		Assert.assertEquals("r_images", imagesJSONObject.getString("name"));
+		_assertObjectFieldName(imagesJSONObject, "title");
+
+		JSONArray imagesRepeatableGroupsJSONArray =
+			imagesJSONObject.getJSONArray("repeatableGroups");
+
+		JSONObject sizesJSONObject =
+			imagesRepeatableGroupsJSONArray.getJSONObject(0);
+
+		Assert.assertEquals("Sizes", sizesJSONObject.getString("label"));
+		Assert.assertEquals("r_sizes", sizesJSONObject.getString("name"));
+		_assertObjectFieldName(sizesJSONObject, "width");
+
+		JSONArray sizesRepeatableGroupsJSONArray = sizesJSONObject.getJSONArray(
+			"repeatableGroups");
+
+		Assert.assertEquals(
+			sizesRepeatableGroupsJSONArray.toString(), 0,
+			sizesRepeatableGroupsJSONArray.length());
+
+		Assert.assertEquals(
+			imagesRepeatableGroupsJSONArray.toString(), 1,
+			imagesRepeatableGroupsJSONArray.length());
 		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
-
-		jsonObject = jsonArray.getJSONObject(0);
-
-		Assert.assertEquals("Images", jsonObject.getString("label"));
-		Assert.assertEquals("r_images", jsonObject.getString("name"));
-		_assertObjectFieldName(jsonObject, "title");
-
-		jsonArray = jsonObject.getJSONArray("repeatableGroups");
-
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
-
-		jsonObject = jsonArray.getJSONObject(0);
-
-		Assert.assertEquals("Sizes", jsonObject.getString("label"));
-		Assert.assertEquals("r_sizes", jsonObject.getString("name"));
-		_assertObjectFieldName(jsonObject, "width");
-
-		jsonArray = jsonObject.getJSONArray("repeatableGroups");
-
-		Assert.assertEquals(jsonArray.toString(), 0, jsonArray.length());
 	}
 
 	private void _assertObjectFieldName(
@@ -478,11 +484,12 @@ public class EditPIMConnectorFieldMappingsDisplayContextTest {
 
 		JSONArray jsonArray = jsonObject.getJSONArray("objectFields");
 
+		JSONObject objectFieldJSONObject = jsonArray.getJSONObject(0);
+
+		Assert.assertEquals(
+			objectFieldName, objectFieldJSONObject.getString("name"));
+
 		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
-
-		jsonObject = jsonArray.getJSONObject(0);
-
-		Assert.assertEquals(objectFieldName, jsonObject.getString("name"));
 	}
 
 	private void _mockObjectDefinition(
@@ -819,6 +826,63 @@ public class EditPIMConnectorFieldMappingsDisplayContextTest {
 		return objectDefinition;
 	}
 
+	private void _mockRepeatableGroupObjectDefinitions() {
+		ObjectFolder objectFolder = Mockito.mock(ObjectFolder.class);
+
+		Mockito.when(
+			objectFolder.getObjectFolderId()
+		).thenReturn(
+			_OBJECT_FOLDER_ID
+		);
+
+		_objectFolderLocalServiceUtilMockedStatic.when(
+			() ->
+				ObjectFolderLocalServiceUtil.
+					fetchObjectFolderByExternalReferenceCode(
+						ObjectFolderConstants.
+							EXTERNAL_REFERENCE_CODE_STRUCTURE_REPEATABLE_GROUPS,
+						_COMPANY_ID)
+		).thenReturn(
+			objectFolder
+		);
+
+		_mockRepeatableGroupObjectDefinition(
+			"Images", _OBJECT_DEFINITION_ID_IMAGES,
+			RandomTestUtil.randomString(), "title", _OBJECT_FOLDER_ID);
+		_mockRepeatableGroupObjectDefinition(
+			"Sizes", _OBJECT_DEFINITION_ID_SIZES, RandomTestUtil.randomString(),
+			"width", _OBJECT_FOLDER_ID);
+		_mockRepeatableGroupObjectDefinition(
+			RandomTestUtil.randomString(), _OBJECT_DEFINITION_ID_REFERENCED,
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomLong());
+
+		List<ObjectRelationship> objectRelationships = Arrays.asList(
+			_mockRepeatableGroupObjectRelationship(
+				"r_images", _OBJECT_DEFINITION_ID_IMAGES),
+			_mockRepeatableGroupObjectRelationship(
+				RandomTestUtil.randomString(),
+				_OBJECT_DEFINITION_ID_REFERENCED));
+
+		_objectRelationshipLocalServiceUtilMockedStatic.when(
+			() -> ObjectRelationshipLocalServiceUtil.getObjectRelationships(
+				_OBJECT_DEFINITION_ID, true)
+		).thenReturn(
+			objectRelationships
+		);
+
+		ObjectRelationship objectRelationship =
+			_mockRepeatableGroupObjectRelationship(
+				"r_sizes", _OBJECT_DEFINITION_ID_SIZES);
+
+		_objectRelationshipLocalServiceUtilMockedStatic.when(
+			() -> ObjectRelationshipLocalServiceUtil.getObjectRelationships(
+				_OBJECT_DEFINITION_ID_IMAGES, true)
+		).thenReturn(
+			Collections.singletonList(objectRelationship)
+		);
+	}
+
 	private ObjectRelationship _mockRepeatableGroupObjectRelationship(
 		String name, long objectDefinitionId) {
 
@@ -877,63 +941,6 @@ public class EditPIMConnectorFieldMappingsDisplayContextTest {
 		);
 
 		return objectRelationship;
-	}
-
-	private void _mockRepeatableGroups() {
-		ObjectFolder objectFolder = Mockito.mock(ObjectFolder.class);
-
-		Mockito.when(
-			objectFolder.getObjectFolderId()
-		).thenReturn(
-			_OBJECT_FOLDER_ID
-		);
-
-		_objectFolderLocalServiceUtilMockedStatic.when(
-			() ->
-				ObjectFolderLocalServiceUtil.
-					fetchObjectFolderByExternalReferenceCode(
-						ObjectFolderConstants.
-							EXTERNAL_REFERENCE_CODE_STRUCTURE_REPEATABLE_GROUPS,
-						_COMPANY_ID)
-		).thenReturn(
-			objectFolder
-		);
-
-		_mockRepeatableGroupObjectDefinition(
-			"Images", _OBJECT_DEFINITION_ID_IMAGES,
-			RandomTestUtil.randomString(), "title", _OBJECT_FOLDER_ID);
-		_mockRepeatableGroupObjectDefinition(
-			"Sizes", _OBJECT_DEFINITION_ID_SIZES, RandomTestUtil.randomString(),
-			"width", _OBJECT_FOLDER_ID);
-		_mockRepeatableGroupObjectDefinition(
-			RandomTestUtil.randomString(), _OBJECT_DEFINITION_ID_REFERENCED,
-			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-			RandomTestUtil.randomLong());
-
-		List<ObjectRelationship> objectRelationships = Arrays.asList(
-			_mockRepeatableGroupObjectRelationship(
-				"r_images", _OBJECT_DEFINITION_ID_IMAGES),
-			_mockRepeatableGroupObjectRelationship(
-				RandomTestUtil.randomString(),
-				_OBJECT_DEFINITION_ID_REFERENCED));
-
-		_objectRelationshipLocalServiceUtilMockedStatic.when(
-			() -> ObjectRelationshipLocalServiceUtil.getObjectRelationships(
-				_OBJECT_DEFINITION_ID, true)
-		).thenReturn(
-			objectRelationships
-		);
-
-		ObjectRelationship objectRelationship =
-			_mockRepeatableGroupObjectRelationship(
-				"r_sizes", _OBJECT_DEFINITION_ID_SIZES);
-
-		_objectRelationshipLocalServiceUtilMockedStatic.when(
-			() -> ObjectRelationshipLocalServiceUtil.getObjectRelationships(
-				_OBJECT_DEFINITION_ID_IMAGES, true)
-		).thenReturn(
-			Collections.singletonList(objectRelationship)
-		);
 	}
 
 	private static final String _CHANNEL_FIELD = "skus[].sku";
