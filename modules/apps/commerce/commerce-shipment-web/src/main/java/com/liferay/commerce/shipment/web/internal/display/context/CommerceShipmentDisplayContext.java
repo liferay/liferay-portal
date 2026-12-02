@@ -6,7 +6,6 @@
 package com.liferay.commerce.shipment.web.internal.display.context;
 
 import com.liferay.account.model.AccountEntry;
-import com.liferay.commerce.address.CommerceAddressFormatter;
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.constants.CommerceShipmentConstants;
 import com.liferay.commerce.constants.CommerceShipmentFDSNames;
@@ -46,6 +45,7 @@ import com.liferay.portal.kernel.service.RegionService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.webserver.WebServerServletTokenUtil;
 
 import jakarta.portlet.PortletRequest;
@@ -68,7 +68,6 @@ public class CommerceShipmentDisplayContext
 
 	public CommerceShipmentDisplayContext(
 		ActionHelper actionHelper,
-		CommerceAddressFormatter commerceAddressFormatter,
 		CommerceAddressLocalService commerceAddressLocalService,
 		CommerceChannelService commerceChannelService,
 		CommerceOrderItemService commerceOrderItemService,
@@ -83,7 +82,6 @@ public class CommerceShipmentDisplayContext
 			actionHelper, commerceShipmentModelResourcePermission,
 			httpServletRequest);
 
-		_commerceAddressFormatter = commerceAddressFormatter;
 		_commerceAddressLocalService = commerceAddressLocalService;
 		_commerceChannelService = commerceChannelService;
 		_commerceOrderItemService = commerceOrderItemService;
@@ -185,8 +183,7 @@ public class CommerceShipmentDisplayContext
 			return StringPool.BLANK;
 		}
 
-		return _commerceAddressFormatter.getDescriptiveAddress(
-			commerceAddress, locale, true);
+		return _getDescriptiveAddress(commerceAddress, locale);
 	}
 
 	public String getFDSName() throws PortalException {
@@ -425,10 +422,83 @@ public class CommerceShipmentDisplayContext
 		return false;
 	}
 
+	private String _getBasicAddress(
+			CommerceAddress commerceAddress, Locale locale)
+		throws PortalException {
+
+		StringBundler sb = new StringBundler(14);
+
+		sb.append(commerceAddress.getStreet1());
+		sb.append(StringPool.NEW_LINE);
+
+		if (Validator.isNotNull(commerceAddress.getStreet2())) {
+			sb.append(commerceAddress.getStreet2());
+			sb.append(StringPool.NEW_LINE);
+		}
+
+		if (Validator.isNotNull(commerceAddress.getStreet3())) {
+			sb.append(commerceAddress.getStreet3());
+			sb.append(StringPool.NEW_LINE);
+		}
+
+		sb.append(commerceAddress.getCity());
+		sb.append(StringPool.SPACE);
+
+		Region region = commerceAddress.getRegion();
+
+		if (region != null) {
+			sb.append(region.getRegionCode());
+			sb.append(StringPool.SPACE);
+		}
+
+		sb.append(commerceAddress.getZip());
+		sb.append(StringPool.NEW_LINE);
+
+		Country country = commerceAddress.getCountry();
+
+		if (country != null) {
+			sb.append(country.getName(locale));
+			sb.append(StringPool.NEW_LINE);
+		}
+
+		return sb.toString();
+	}
+
+	private String _getDescriptiveAddress(
+			CommerceAddress commerceAddress, Locale locale)
+		throws PortalException {
+
+		StringBundler sb = new StringBundler(10);
+
+		sb.append(commerceAddress.getName());
+		sb.append(StringPool.NEW_LINE);
+
+		if (Validator.isNotNull(commerceAddress.getSubtype())) {
+			sb.append(commerceAddress.getSubtype(locale));
+			sb.append(StringPool.NEW_LINE);
+		}
+
+		if (Validator.isNotNull(commerceAddress.getPhoneNumber())) {
+			sb.append(commerceAddress.getPhoneNumber());
+			sb.append(StringPool.NEW_LINE);
+		}
+
+		sb.append(_getBasicAddress(commerceAddress, locale));
+
+		String description = commerceAddress.getDescription();
+
+		if (description != null) {
+			sb.append(StringPool.NEW_LINE);
+			sb.append(StringPool.NEW_LINE);
+			sb.append(description);
+		}
+
+		return sb.toString();
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		CommerceShipmentDisplayContext.class);
 
-	private final CommerceAddressFormatter _commerceAddressFormatter;
 	private final CommerceAddressLocalService _commerceAddressLocalService;
 	private final CommerceChannelService _commerceChannelService;
 	private final CommerceOrderItemService _commerceOrderItemService;

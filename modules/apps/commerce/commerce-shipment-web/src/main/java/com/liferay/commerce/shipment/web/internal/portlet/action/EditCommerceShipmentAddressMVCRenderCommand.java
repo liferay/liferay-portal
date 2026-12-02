@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.shipment.web.internal.portlet.action;
 
-import com.liferay.commerce.address.CommerceAddressFormatter;
 import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.model.CommerceShipment;
 import com.liferay.commerce.product.service.CommerceChannelService;
@@ -49,9 +48,9 @@ public class EditCommerceShipmentAddressMVCRenderCommand
 
 		CommerceShipmentDisplayContext commerceShipmentDisplayContext =
 			new CommerceShipmentDisplayContext(
-				_actionHelper, _commerceAddressFormatter,
-				_commerceAddressLocalService, _commerceChannelService,
-				_commerceOrderItemService, _commerceShipmentItemService,
+				_actionHelper, _commerceAddressLocalService,
+				_commerceChannelService, _commerceOrderItemService,
+				_commerceShipmentItemService,
 				_commerceShipmentModelResourcePermission,
 				_commerceShippingMethodService, _countryService,
 				_portal.getHttpServletRequest(renderRequest), _regionService);
@@ -64,9 +63,6 @@ public class EditCommerceShipmentAddressMVCRenderCommand
 
 	@Reference
 	private ActionHelper _actionHelper;
-
-	@Reference
-	private CommerceAddressFormatter _commerceAddressFormatter;
 
 	@Reference
 	private CommerceAddressLocalService _commerceAddressLocalService;
