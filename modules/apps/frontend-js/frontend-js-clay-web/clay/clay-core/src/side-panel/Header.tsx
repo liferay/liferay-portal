@@ -105,7 +105,7 @@ export function Header({
 							className={classnames(
 								'close',
 								{
-									'sr-only sr-only-focusable':
+									'sr-only sr-only-focusable position-static':
 										closeButtonVisibility === 'keyboard',
 								},
 								closeButtonProps?.className
