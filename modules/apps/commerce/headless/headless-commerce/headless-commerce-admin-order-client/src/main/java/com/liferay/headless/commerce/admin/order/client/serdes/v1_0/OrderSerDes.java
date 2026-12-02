@@ -222,6 +222,16 @@ public class OrderSerDes {
 			sb.append("\"");
 		}
 
+		if (order.getCreator() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"creator\": ");
+
+			sb.append(String.valueOf(order.getCreator()));
+		}
+
 		if (order.getCreatorEmailAddress() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -282,6 +292,34 @@ public class OrderSerDes {
 			sb.append("\"customFields\": ");
 
 			sb.append(_toJSON(order.getCustomFields()));
+		}
+
+		if (order.getDateCreated() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"dateCreated\": ");
+
+			sb.append("\"");
+
+			sb.append(liferayToJSONDateFormat.format(order.getDateCreated()));
+
+			sb.append("\"");
+		}
+
+		if (order.getDateModified() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"dateModified\": ");
+
+			sb.append("\"");
+
+			sb.append(liferayToJSONDateFormat.format(order.getDateModified()));
+
+			sb.append("\"");
 		}
 
 		if (order.getDeliveryTermDescription() != null) {
@@ -1491,6 +1529,13 @@ public class OrderSerDes {
 				liferayToJSONDateFormat.format(order.getCreateDate()));
 		}
 
+		if (order.getCreator() == null) {
+			map.put("creator", null);
+		}
+		else {
+			map.put("creator", String.valueOf(order.getCreator()));
+		}
+
 		if (order.getCreatorEmailAddress() == null) {
 			map.put("creatorEmailAddress", null);
 		}
@@ -1528,6 +1573,24 @@ public class OrderSerDes {
 		}
 		else {
 			map.put("customFields", String.valueOf(order.getCustomFields()));
+		}
+
+		if (order.getDateCreated() == null) {
+			map.put("dateCreated", null);
+		}
+		else {
+			map.put(
+				"dateCreated",
+				liferayToJSONDateFormat.format(order.getDateCreated()));
+		}
+
+		if (order.getDateModified() == null) {
+			map.put("dateModified", null);
+		}
+		else {
+			map.put(
+				"dateModified",
+				liferayToJSONDateFormat.format(order.getDateModified()));
 		}
 
 		if (order.getDeliveryTermDescription() == null) {
@@ -2409,6 +2472,9 @@ public class OrderSerDes {
 			else if (Objects.equals(jsonParserFieldName, "createDate")) {
 				return false;
 			}
+			else if (Objects.equals(jsonParserFieldName, "creator")) {
+				return false;
+			}
 			else if (Objects.equals(
 						jsonParserFieldName, "creatorEmailAddress")) {
 
@@ -2427,6 +2493,12 @@ public class OrderSerDes {
 			}
 			else if (Objects.equals(jsonParserFieldName, "customFields")) {
 				return true;
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateCreated")) {
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateModified")) {
+				return false;
 			}
 			else if (Objects.equals(
 						jsonParserFieldName, "deliveryTermDescription")) {
@@ -2960,6 +3032,12 @@ public class OrderSerDes {
 					order.setCreateDate(toDate((String)jsonParserFieldValue));
 				}
 			}
+			else if (Objects.equals(jsonParserFieldName, "creator")) {
+				if (jsonParserFieldValue != null) {
+					order.setCreator(
+						CreatorSerDes.toDTO((String)jsonParserFieldValue));
+				}
+			}
 			else if (Objects.equals(
 						jsonParserFieldName, "creatorEmailAddress")) {
 
@@ -2989,6 +3067,16 @@ public class OrderSerDes {
 			else if (Objects.equals(jsonParserFieldName, "customFields")) {
 				if (jsonParserFieldValue != null) {
 					order.setCustomFields((Map<String, ?>)jsonParserFieldValue);
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateCreated")) {
+				if (jsonParserFieldValue != null) {
+					order.setDateCreated(toDate((String)jsonParserFieldValue));
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateModified")) {
+				if (jsonParserFieldValue != null) {
+					order.setDateModified(toDate((String)jsonParserFieldValue));
 				}
 			}
 			else if (Objects.equals(
@@ -3787,4 +3875,4 @@ public class OrderSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1989948242
+// LIFERAY-REST-BUILDER-HASH:-1621927157
