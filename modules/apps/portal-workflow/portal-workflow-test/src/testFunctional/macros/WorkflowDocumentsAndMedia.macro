@@ -87,6 +87,8 @@ definition {
 		AssertClick(
 			locator1 = "Button#SUBMIT_FOR_WORKFLOW",
 			value1 = "Submit for Workflow");
+
+		ControlMenu.viewHeaderTitle(headerTitle = "Documents and Media");
 	}
 
 	@summary = "Default summary"
