@@ -3,4 +3,4 @@ Bundle-SymbolicName: com.liferay.cdn.api
 Bundle-Version: 1.0.0
 Export-Package:\
 	com.liferay.cdn.configuration,\
-	com.liferay.cdn.template
+	com.liferay.cdn.provider

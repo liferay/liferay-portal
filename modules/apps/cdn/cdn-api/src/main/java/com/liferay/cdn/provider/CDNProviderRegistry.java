@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.cdn.template;
+package com.liferay.cdn.provider;
 
 import org.osgi.annotation.versioning.ProviderType;
 
@@ -11,8 +11,8 @@ import org.osgi.annotation.versioning.ProviderType;
  * @author Gianmarco Brunialti Masera
  */
 @ProviderType
-public interface CDNTemplateRegistry {
+public interface CDNProviderRegistry {
 
-	public CDNTemplate fetchCDNTemplate(long companyId);
+	public CDNProvider fetchCDNProvider(long companyId);
 
 }

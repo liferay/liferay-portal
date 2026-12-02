@@ -5,7 +5,7 @@
 
 package com.liferay.cdn.internal.configuration.admin.definition;
 
-import com.liferay.cdn.template.CDNTemplate;
+import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.configuration.admin.definition.ConfigurationFieldOptionsProvider;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
@@ -24,28 +24,28 @@ import org.osgi.service.component.annotations.Deactivate;
  */
 @Component(
 	property = {
-		"configuration.field.name=templateKey",
+		"configuration.field.name=providerKey",
 		"configuration.pid=com.liferay.cdn.configuration.CDNConfiguration"
 	},
 	service = ConfigurationFieldOptionsProvider.class
 )
-public class CDNTemplateKeyConfigurationFieldOptionsProvider
+public class CDNProviderKeyConfigurationFieldOptionsProvider
 	implements ConfigurationFieldOptionsProvider {
 
 	@Override
 	public List<Option> getOptions() {
 		return TransformUtil.transform(
 			_serviceTrackerList.toList(),
-			cdnTemplate -> new Option() {
+			cdnProvider -> new Option() {
 
 				@Override
 				public String getLabel(Locale locale) {
-					return cdnTemplate.getName(locale);
+					return cdnProvider.getName(locale);
 				}
 
 				@Override
 				public String getValue() {
-					return cdnTemplate.getKey();
+					return cdnProvider.getKey();
 				}
 
 			});
@@ -54,7 +54,7 @@ public class CDNTemplateKeyConfigurationFieldOptionsProvider
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext, CDNTemplate.class);
+			bundleContext, CDNProvider.class);
 	}
 
 	@Deactivate
@@ -62,6 +62,6 @@ public class CDNTemplateKeyConfigurationFieldOptionsProvider
 		_serviceTrackerList.close();
 	}
 
-	private ServiceTrackerList<CDNTemplate> _serviceTrackerList;
+	private ServiceTrackerList<CDNProvider> _serviceTrackerList;
 
 }

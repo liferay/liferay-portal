@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.cdn.internal.template;
+package com.liferay.cdn.internal.provider;
 
 import com.liferay.cdn.configuration.CDNConfiguration;
-import com.liferay.cdn.template.CDNTemplate;
+import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.Http;
@@ -22,8 +22,8 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Gianmarco Brunialti Masera
  */
-@Component(service = CDNTemplate.class)
-public class FastlyCDNTemplate implements CDNTemplate {
+@Component(service = CDNProvider.class)
+public class FastlyCDNProvider implements CDNProvider {
 
 	@Override
 	public String getCDNCacheControlHeaderName() {

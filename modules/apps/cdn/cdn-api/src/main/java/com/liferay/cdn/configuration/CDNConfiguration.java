@@ -31,15 +31,15 @@ public interface CDNConfiguration {
 	public String endpoint();
 
 	@Meta.AD(
+		deflt = "fastly", description = "cdn-provider-key-help",
+		name = "provider-key", required = false
+	)
+	public String providerKey();
+
+	@Meta.AD(
 		description = "cdn-service-id-help", name = "service-id",
 		required = false
 	)
 	public String serviceId();
-
-	@Meta.AD(
-		deflt = "fastly", description = "cdn-template-key-help",
-		name = "template-key", required = false
-	)
-	public String templateKey();
 
 }
