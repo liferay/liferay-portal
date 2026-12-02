@@ -8,77 +8,106 @@ Catches registration defects that compile cleanly and surface only on a deployed
 
 ## Command
 
-Use `command grep` for any working tree scan, so it is filtered by the system grep rather than the shell's `grep` wrapper, which some environments route to another tool with its own defaults.
+This check is static and needs no build. It runs from `${REPO_ROOT}`, since `git grep` searches from the current directory down, and from anywhere else the sweep silently narrows to a subtree. It runs two scans over the changed Java files.
 
-Take the changed Java files:
+**Unsatisfied Reference.** `@Component(service = {})` registers under no service type, so an `@Reference` whose field type is such a class can never be satisfied and the referencing component never activates. The scan collects the changed files that declare `@Component` with `service = {}`, and the classes of that kind that a field the diff adds, declared `<Type> _<name>;` on one line or wrapped, refers to. For each, it lists every `@Reference` in the build root of the class and keeps those on a field declared with exactly that type. A workspace compiles against released artifacts rather than this source, so a class from the rest of the repository cannot be referenced from a workspace, and a class from a workspace can be referenced only inside that workspace.
 
-```bash
-bash "${SKILL_DIR}/select_paths.sh" "${MERGE_BASE}" "${VALIDATION_FILE}"
-```
-
-### Selection
-
-Run each scan whose inputs the diff touches:
-
-| Diff Touches | Scan |
-| --- | --- |
-| Any changed `.java` file | Unsatisfied Reference |
-| A `*ResourceImpl.java` under a REST Builder `resource/v<major>_<minor>` package | Redeclared Interface |
-
-### Unsatisfied Reference
-
-`@Component(service = {})` registers under no service type, so an `@Reference` whose field type is such a class can never be satisfied and the referencing component never activates.
-
-Collect the risky class names from the diff:
-
-- A changed `.java` file declaring `@Component` with `service = {}`. Its class name is the file name.
-
-- A field the diff adds, declared `<visibility> <Type> _<name>;`, where `*/<Type>.java` declares `@Component` with `service = {}`.
-
-An empty collection ends the scan.
-
-List every `@Reference` in the build root of the file each class came from, and keep those whose declared field type is exactly a collected class, never a substring match. A workspace compiles against released artifacts rather than this source, so a class from the rest of the repository cannot be referenced from a workspace, and a class from a workspace can be referenced only inside that workspace. For a class from the rest of the repository:
+**Redeclared Interface.** REST Builder generates `Base<Tag>ResourceImpl` with the interfaces the resource needs and scaffolds `<Tag>ResourceImpl` to extend it. Redeclaring one of them on the subclass changes how the service is registered. For each changed `*ResourceImpl.java` under a `resource/v<major>_<minor>` package, other than a `Base` class or a file carrying `@generated`, the scan compares the raw type names of its `implements` clause with those of `Base<ClassName>.java` in the same directory.
 
 ```bash
-(cd "${REPO_ROOT}" && git grep --after-context=30 --fixed-strings '@Reference' -- ':/*.java' ':(exclude,glob)workspaces/*-workspace/**')
+function _interfaces {
+	sed -e '/^public .*class /,/{/p' -n "${1}" \
+		| tr '\n' ' ' \
+		| sed -E \
+			-e 's/\{.*//' \
+			-e '/[[:space:]]implements[[:space:]]/!d' \
+			-e 's/.*[[:space:]]implements[[:space:]]//' \
+			-e ':a' \
+			-e 's/<[^<>]*>//' \
+			-e 'ta' \
+		| tr ',' '\n' \
+		| tr -d '[:blank:]' \
+		| command grep .
+}
+
+REFERENCES='
+	BEGIN {
+		RS = ";"
+	}
+
+	/@Reference/ && ($(NF - 1) == type) {
+		print FILENAME ": " $NF " references " type ", which @Component(service = {}) registers under no service type"
+	}
+'
+
+FILES=$(bash "${SKILL_DIR}/select_paths.sh" "${MERGE_BASE}" "${VALIDATION_FILE}")
+
+FINDINGS=$(
+	while IFS= read -r FILE
+	do
+		[[ -f ${FILE} ]] || continue
+
+		echo "${FILE}"
+
+		git diff "${MERGE_BASE}...HEAD" -- "${FILE}" \
+			| sed -e 's/^+//p' -n \
+			| awk 'BEGIN {RS = ";"} ($NF ~ /^_/) && ($(NF - 1) ~ /^[A-Z]/) {print $(NF - 1)}' \
+			| sort --unique \
+			| while IFS= read -r TYPE
+		do
+			git ls-files -- "*/${TYPE}.java"
+		done
+	done <<< "${FILES}" \
+		| sort --unique \
+		| while IFS= read -r CLASS_FILE
+	do
+		command grep --extended-regexp --quiet 'service[[:space:]]*=[[:space:]]*\{[[:space:]]*\}' "${CLASS_FILE}" || continue
+
+		PATHSPEC=(':/*.java' ':(exclude,glob)workspaces/*-workspace/**')
+
+		if [[ ${CLASS_FILE} == workspaces/*-workspace/* ]]
+		then
+			PATHSPEC=(":(glob)$(echo "${CLASS_FILE}" | cut -d "/" -f 1-2)/**/*.java")
+		fi
+
+		TYPE=$(basename "${CLASS_FILE}" .java)
+
+		git grep \
+			--all-match \
+			--files-with-matches \
+			--fixed-strings \
+			--word-regexp \
+			-e '@Reference' \
+			-e "${TYPE}" \
+			-- "${PATHSPEC[@]}" \
+			| xargs awk -v type="${TYPE}" "${REFERENCES}"
+	done
+
+	while IFS= read -r FILE
+	do
+		[[ -f ${FILE} ]] && [[ ${FILE} =~ /resource/v[0-9]+_[0-9]+/[^/]+ResourceImpl\.java$ ]] || continue
+
+		NAME=$(basename "${FILE}" .java)
+
+		BASE_FILE=$(dirname "${FILE}")/Base${NAME}.java
+
+		[[ ${NAME} != Base* ]] && [[ -f ${BASE_FILE} ]] && ! command grep --fixed-strings --quiet '@generated' "${FILE}" || continue
+
+		comm -1 -2 <(_interfaces "${FILE}" | sort) <(_interfaces "${BASE_FILE}" | sort) \
+			| sed -e "s#^#${FILE}: ${NAME} redeclares #" -e "s#\$#, which Base${NAME} already implements#"
+	done <<< "${FILES}"
+)
+
+printf '%s' "${FINDINGS}"
 ```
 
-For a class from a workspace, with `<workspace>` as its directory under `workspaces`:
-
-```bash
-(cd "${REPO_ROOT}" && git grep --after-context=30 --fixed-strings '@Reference' -- ':(glob)workspaces/<workspace>/**/*.java')
-```
-
-`git grep` searches from the current directory down, so run it from `${REPO_ROOT}` or the sweep silently narrows to a subtree.
-
-Take the field declaration that follows each annotation rather than a fixed offset from it; an annotation carrying `policy`, `policyOption`, or `target` pushes its declaration down the window.
-
-Report each hit as the unsatisfiable class with the file and field referencing it.
-
-### Redeclared Interface
-
-REST Builder generates `Base<Tag>ResourceImpl` with the interfaces the resource needs and scaffolds `<Tag>ResourceImpl` to extend it. Redeclaring one of them on the subclass changes how the service is registered.
-
-For each changed `*ResourceImpl.java` in scope:
-
-1. Skip it when the class name starts with `Base`, or when the file carries `@generated`.
-
-1. Read its `implements` clause and that of `Base<ClassName>.java` in the same directory. Skip the file when no such base is there. Take the whole class declaration, from `public class` or `public abstract class` through the opening brace.
-
-1. Compare raw type names, stripping type arguments.
-
-Report any interface present in both, naming the class, the interface, and the base.
-
-### Verdict
-
-FAIL when any scan reports a finding, naming the scan alongside what it found. PASS when every scan prints nothing. Never take the verdict from an exit status: `grep` exits 1 precisely when it matches nothing.
+**Judge this from `${FINDINGS}` and never from the exit status**, since `grep` exits 1 precisely when it matches nothing. An empty `${FINDINGS}` means neither scan found anything, and the validation passes. Otherwise, FAIL and name the scan alongside each line it printed.
 
 ## Checklist
 
-Add one subitem per selected scan:
-
 ```
-- [ ] <scan name>
+- [ ] Unsatisfied Reference
+- [ ] Redeclared Interface
 ```
 
 ## Time Estimate

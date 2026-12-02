@@ -56,7 +56,7 @@ The difference is not marginal. Removing a member from a mid sized API class put
 
 Drop any module that is a `-test` or `-test-util` module or carries `.lfrbuild-portal-deprecated`.
 
-Apply the handoff below to the set you now have, **before** capping it. When the handoff does not fire, cap the consumers at 12 in sorted path order so two runs on the same diff build the same set, and name the full consumer count in the result.
+Apply the handoff below to the set you now have, **before** capping it. When the handoff does not apply, cap the consumers at 12 in sorted path order so two runs on the same diff build the same set, and name the full consumer count in the result.
 
 This expansion reads Java signatures, so it says nothing about a consumer that breaks any other way. A marker change is [module-registration.md](module-registration.md)'s, and a resource or configuration change reaches consumers this test cannot see.
 
@@ -113,6 +113,10 @@ bash "${SKILL_DIR}/select_paths.sh" "${MERGE_BASE}" "${VALIDATION_FILE}" \
 ```
 
 Report **NO COVERAGE** naming every such path, and also when that tooling expanded to no module. When a changed path does sit inside a module and the set is still empty, the derivation is broken, so report that as a FAIL. The validation passes when every module in the deploy set reports `BUILD SUCCESSFUL`.
+
+## Notes
+
+[per_module_compile.sh](per_module_compile.sh) carries out the steps of this **Command** and **Autocommit** that need no judgment. Change it in the same commit as those steps, or the two give different results.
 
 ## Checklist
 

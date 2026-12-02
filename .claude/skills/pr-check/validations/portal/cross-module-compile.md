@@ -145,6 +145,10 @@ When either happened in a consumer, report **NOT VERIFIED** naming it.
 
 PASS when the build reported `BUILD SUCCESSFUL` and every compile task printed an executed line.
 
+## Notes
+
+[cross_module_compile.sh](cross_module_compile.sh) carries out the steps of this **Command** and **Autocommit** that need no judgment. Change it in the same commit as those steps, or the two give different results.
+
 ## Checklist
 
 ```

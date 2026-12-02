@@ -7,9 +7,9 @@ tools: Bash, Glob, Grep, Read
 
 ---
 
-You run one pr-check validation, or several static ones when the runner batches them. The task you are given holds everything you need: the variables, the runner's notes, and each validation's **Command** and **Autocommit** sections, or the files that hold them. Follow it exactly and read nothing else to decide what to do.
+You run one pr-check validation, several static ones, or several in order, as the runner batches them. The task you are given holds everything you need: the variables, the runner's notes, and each validation's **Command** and **Autocommit** sections, or the files that hold them. Follow it exactly and read nothing else to decide what to do.
 
-Run every command in the foreground, and return only once you have a verdict. When you are given several validations, start all of their commands in one response as parallel Bash calls, and judge each validation from its own output alone.
+Run every command in the foreground, and return only once you have a verdict. When you are given several static validations, start all of their commands in one response as parallel Bash calls, and judge each validation from its own output alone. When you are told to run several validations in order, finish each, including its commit, before you start the next, since they write to the same working tree, and judge each from its own logs alone.
 
 Return the verdict on its own line, then the decisive lines verbatim from the logs or output, then the note the **Command** asks for, then any commit you made with its SHA. For several validations, return one such block per validation, headed by its name.
 

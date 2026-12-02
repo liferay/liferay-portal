@@ -33,7 +33,7 @@ In every workspace other than `liferay-sample-workspace`, a changed path that `w
 
 ### Match
 
-Each validation in the branch and portal scopes fires on the changed paths, relative to the repository root, that match the regex under its `## Match`. ` &! ` splits a regex into an include side and an exclude side, and a path has to match the first and not the second.
+Each validation in the branch and portal scopes is selected by the changed paths, relative to the repository root, that match the regex under its `## Match`. ` &! ` splits a regex into an include side and an exclude side, and a path has to match the first and not the second.
 
 The script [select_paths.sh](../select_paths.sh) beside SKILL.md applies the routing and the regex. Given the merge base, a validation file, and, for a workspace validation, the workspace directory name, it prints the paths that the validation selects and exits 1 when it selects none. It prints a workspace validation's paths relative to the workspace.
 
@@ -59,7 +59,7 @@ For `find_modules.sh`, cover a path under `src/main`, `src/test`, `src/testInteg
 
 For `select_paths.sh`, cover a branch, a portal, and a workspace validation; a `## Match` with an ` &! ` exclude side; a portal validation that must not see workspace paths; the regenerated and owned paths of a workspace other than `liferay-sample-workspace`; and the three errors: a file with no `## Match`, an unknown folder, and a workspace validation without a workspace name.
 
-For `run_static_validations.sh`, run it on a branch that fires every static validation it runs and on one that plants a finding for one of them, and confirm that it prints a line for every fired validation marked static in `SKILL.md`: `PASS` for each clean one, `CHECK` for the planted one, and `CHECK` for one whose **Command** it cannot run, and that it stops on a merge base that does not resolve and when `set_up_validations.sh` has written no ledger. It reads the ledger rather than selecting again, so run `set_up_validations.sh` first. When a change touches a static validation's **Command**, run it on the same branches, since a block that stops setting `${FINDINGS}` drops out of the script and goes back to the subagent.
+For `run_static_validations.sh`, run it on a branch that selects every static validation it runs and on one that plants a finding for one of them, and confirm that it prints a line for every selected validation marked static in `SKILL.md`: `<name> PASS` for each clean one, and `<name> needs a subagent` for the planted one and for one whose **Command** it cannot run, and that it stops on a merge base that does not resolve and when `set_up_validations.sh` has written no selection. It reads the selection rather than selecting again, so run `set_up_validations.sh` first. When a change touches a static validation's **Command**, run it on the same branches, since a block that stops setting `${FINDINGS}` drops out of the script and goes back to the subagent.
 
 For `record_run.sh`, run it with `CLAUDE_CODE_SESSION_ID` set to a finished session, and confirm that the token counts it writes to `build/pr-check/run.json` match a sum of the same transcripts made another way. Run it again with no session, and confirm that it writes `null` rather than a count.
 

@@ -14,9 +14,9 @@ function main {
 		exit 1
 	fi
 
-	if [ ! -f build/pr-check/ledger.txt ]
+	if [ ! -f build/pr-check/selection.txt ]
 	then
-		echo "Unable to find \"build/pr-check/ledger.txt\". Run \"set_up_validations.sh\" first." >&2
+		echo "Unable to find \"build/pr-check/selection.txt\". Run \"set_up_validations.sh\" first." >&2
 
 		exit 1
 	fi
@@ -35,7 +35,7 @@ function main {
 
 	local validation_file
 
-	sed -e "s/^== \(.*\.md\)  ([0-9]* paths)$/\1/p" -n build/pr-check/ledger.txt | while IFS= read -r validation_file
+	sed -e "s/^== \(.*\.md\)  ([0-9]* paths)$/\1/p" -n build/pr-check/selection.txt | while IFS= read -r validation_file
 	do
 		if ! grep --fixed-strings --line-regexp "validations/$(basename "$(dirname "${validation_file}")")/$(basename "${validation_file}")" <<< "${static_validations}" > /dev/null
 		then
@@ -53,7 +53,7 @@ function main {
 		if [ $(echo "${command}" | grep --count "^\`\`\`bash$") -ne 1 ] ||
 		   ! echo "${command}" | grep --fixed-strings --line-regexp 'FINDINGS=$(' > /dev/null
 		then
-			echo "CHECK ${name}: it needs a subagent"
+			echo "${name} needs a subagent"
 
 			continue
 		fi
@@ -68,14 +68,11 @@ function main {
 
 		echo "${command}" | awk '/^```bash$/ {in_block = 1; next} /^```$/ {in_block = 0} in_block' > "${script_file}"
 
-		if [[ ! -z $(bash "${script_file}" 2> "${error_file}" < /dev/null) ]]
+		if [[ -z $(bash "${script_file}" 2> "${error_file}" < /dev/null) ]] && [ ! -s ${error_file} ]
 		then
-			echo "CHECK ${name}: it found something"
-		elif [ -s ${error_file} ]
-		then
-			echo "CHECK ${name}: it printed errors to ${error_file}"
+			echo "${name} PASS"
 		else
-			echo "PASS ${name}"
+			echo "${name} needs a subagent"
 		fi
 	done
 }

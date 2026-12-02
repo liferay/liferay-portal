@@ -66,7 +66,7 @@ done
 
 A finding in a module the branch changed is the branch's to resolve, and **Autocommit** below decides which kind is repaired and passes and which fails. A finding in any other module is **inherited**: report it with both versions and do not fail the branch, whatever its severity. Identify the finding's module from the failed task's Gradle path, since module depth varies and deriving module directories from the diff lands on the app group instead.
 
-Return the verdict with its comparison universe named — `PASS (baseline-all + seven Ant projects + <count> changed exporting modules)` — so a run that compared less than the whole says so in the cell that gates and reviewers read, not in a note beneath it. A verdict whose universe does not include `baseline-all` is **NOT VERIFIED**.
+Return the verdict with its comparison universe named — `PASS (baseline-all + <count> Ant projects + <count> changed exporting modules)` — so a run that compared less than the whole says so in the cell that gates and reviewers read, not in a note beneath it. A verdict whose universe does not include `baseline-all` is **NOT VERIFIED**.
 
 ### Interpretation
 
@@ -146,6 +146,10 @@ Collect them into a variable first, rather than passing the globs to `git add`, 
 **A newly exported package.** Report it and leave it uncommitted. It belongs in the commit that adds the package.
 
 When several appear in one run, fail on the strictest the branch owns and leave every safe bump uncommitted with it, so the whole set is reviewed together.
+
+## Notes
+
+[baseline.sh](baseline.sh) carries out the steps of this **Command** and **Autocommit** that need no judgment. Change it in the same commit as those steps, or the two give different results.
 
 ## Checklist
 
