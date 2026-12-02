@@ -379,12 +379,13 @@ public class PIMConnectorFieldMappingsUtil {
 			return Collections.emptyList();
 		}
 
-		List<String> sourceFieldPathParts = ListUtil.fromArray(
-			StringUtil.split(sourceFieldName, StringPool.SLASH));
+		List<String> sourceFieldPathParts = ListUtil.filter(
+			ListUtil.fromArray(
+				StringUtil.split(sourceFieldName, StringPool.SLASH)),
+			Validator::isNotNull);
 
-		if ((sourceFieldPathParts.size() !=
-				(StringUtil.count(sourceFieldName, StringPool.SLASH) + 1)) ||
-			ListUtil.exists(sourceFieldPathParts, Validator::isBlank)) {
+		if ((sourceFieldPathParts.size() == 1) &&
+			!Objects.equals(sourceFieldPathParts.get(0), sourceFieldName)) {
 
 			return Collections.emptyList();
 		}

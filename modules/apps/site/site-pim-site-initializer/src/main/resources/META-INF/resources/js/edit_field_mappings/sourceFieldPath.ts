@@ -75,7 +75,19 @@ export function joinSourceFieldPath(segments: string[]): string {
 }
 
 export function parseSourceFieldPath(sourceFieldName: string): string[] {
-	return sourceFieldName ? sourceFieldName.split(SEPARATOR) : [];
+	if (!sourceFieldName) {
+		return [];
+	}
+
+	const segments = sourceFieldName
+		.split(SEPARATOR)
+		.filter((segment) => segment.trim());
+
+	if (segments.length === 1 && segments[0] !== sourceFieldName) {
+		return [];
+	}
+
+	return segments;
 }
 
 export function resolveSourceFieldPath(
