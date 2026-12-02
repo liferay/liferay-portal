@@ -91,7 +91,8 @@ public class EncryptorImpl implements Encryptor {
 		try {
 			String algorithm = key.getAlgorithm();
 
-			String decryptCiphersKey = algorithm + StringPool.POUND + key;
+			String decryptCiphersKey =
+				algorithm + StringPool.POUND + serializeKey(key);
 
 			Cipher cipher = _decryptCiphers.get(decryptCiphersKey);
 
@@ -166,7 +167,8 @@ public class EncryptorImpl implements Encryptor {
 		try {
 			String algorithm = key.getAlgorithm();
 
-			String encryptCiphersKey = algorithm + StringPool.POUND + key;
+			String encryptCiphersKey =
+				algorithm + StringPool.POUND + serializeKey(key);
 
 			Cipher cipher = _encryptCiphers.get(encryptCiphersKey);
 
