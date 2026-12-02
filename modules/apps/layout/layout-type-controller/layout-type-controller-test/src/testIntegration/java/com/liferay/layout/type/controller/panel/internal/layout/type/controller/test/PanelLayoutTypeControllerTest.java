@@ -18,11 +18,9 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.LayoutTypeController;
-import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
-import com.liferay.portal.kernel.service.PortletLocalServiceUtil;
 import com.liferay.portal.kernel.servlet.HttpMethods;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -88,29 +86,18 @@ public class PanelLayoutTypeControllerTest {
 					"urls", "http://" + RandomTestUtil.randomString() + ".com"
 				).buildString());
 
-		String portletId = StringBundler.concat(
-			"com_liferay_client_extension_web_internal_portlet_",
-			"ClientExtensionEntryPortlet_", TestPropsValues.getCompanyId(), "_",
-			CETUtil.normalizeExternalReferenceCodeForPortletId(
-				clientExtensionEntry.getExternalReferenceCode()));
-
-		for (int i = 0; i < 100; i++) {
-			Portlet portlet = PortletLocalServiceUtil.getPortletById(
-				TestPropsValues.getCompanyId(), portletId);
-
-			if (portlet != null) {
-				break;
-			}
-
-			Thread.sleep(100);
-		}
-
 		Group group = GroupTestUtil.addGroup();
 
 		Layout layout = LayoutTestUtil.addTypePanelLayout(group.getGroupId());
 
 		UnicodeProperties typeSettingsUnicodeProperties =
 			layout.getTypeSettingsProperties();
+
+		String portletId = StringBundler.concat(
+			"com_liferay_client_extension_web_internal_portlet_",
+			"ClientExtensionEntryPortlet_", TestPropsValues.getCompanyId(), "_",
+			CETUtil.normalizeExternalReferenceCodeForPortletId(
+				clientExtensionEntry.getExternalReferenceCode()));
 
 		typeSettingsUnicodeProperties.setProperty(
 			"panelSelectedPortlets", portletId);
