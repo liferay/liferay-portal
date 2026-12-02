@@ -8,6 +8,7 @@
 		"@clayui/data-provider": "^3.167.0",
 		"@clayui/date-picker": "^3.167.0",
 		"@clayui/drop-down": "^3.167.0",
+		"@clayui/empty-state": "^3.167.0",
 		"@clayui/form": "^3.167.0",
 		"@clayui/icon": "^3.167.0",
 		"@clayui/label": "^3.167.0",
@@ -29,6 +30,8 @@
 		"frontend-js-web": "*",
 		"prop-types": "15.7.2",
 		"react": "18.2.0",
+		"react-dnd": "11.1.1",
+		"react-dnd-html5-backend": "11.1.1",
 		"react-dom": "18.2.0",
 		"react-dropzone": "11.4.2"
 	},

@@ -69,6 +69,13 @@ export {
 	type UploadRequestCallback,
 } from './multiple_file_uploader/types';
 
+export {default as OrderableTable} from './orderable_table/OrderableTable';
+export type {
+	IOrderableTableAction,
+	IOrderableTableField,
+	IOrderableTableProps,
+} from './orderable_table/OrderableTable';
+
 export {default as CollaboratorService} from './share_modal_content/CollaboratorService';
 export type {
 	CollaboratorItem,

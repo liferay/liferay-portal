@@ -1,65 +1,120 @@
 /**
- * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
 import ClayButton, {ClayButtonWithIcon} from '@clayui/button';
 import ClayDropDown, {ClayDropDownWithItems} from '@clayui/drop-down';
 import ClayEmptyState from '@clayui/empty-state';
+import {ClayInput} from '@clayui/form';
 import ClayIcon from '@clayui/icon';
 import ClayLayout from '@clayui/layout';
 import ClayTable from '@clayui/table';
 import classNames from 'classnames';
-import {ManagementToolbar} from 'frontend-js-components-web';
-import fuzzy from 'fuzzy';
 import React, {useEffect, useRef, useState} from 'react';
 import {DndProvider, useDrag, useDrop} from 'react-dnd';
 import {HTML5Backend} from 'react-dnd-html5-backend';
 
-import {FUZZY_OPTIONS} from '../utils/constants';
-import Search from './Search';
+import ManagementToolbar from '../management_toolbar/ManagementToolbar';
+import Highlight from './Highlight';
 
-import '../../css/components/OrderableTable.scss';
+import './OrderableTable.scss';
 
-const ROW_DRAGGABLE = 'rowDraggable';
+const ROW_DRAGGABLE = 'orderableTableRow';
 
-interface IAction {
-	icon: string;
-	isVisible?: ({item}: {item: any}) => boolean;
+export interface IOrderableTableAction<T> {
+	icon?: string;
+	isVisible?: ({item}: {item: T}) => boolean;
 	label: string;
-	onClick: Function;
+	onClick: ({item}: {item: T}) => void;
 }
 
-interface IContentRendererProps {
-	item: any;
-	query: string;
-}
-
-interface IContentRenderer {
-	component: React.FC<
-		{children?: React.ReactNode | undefined} & IContentRendererProps
-	>;
-	textMatch?: Function;
-}
-
-interface IField {
-	contentRenderer?: IContentRenderer;
+export interface IOrderableTableField<T> {
+	contentRenderer?: {
+		component: React.ComponentType<{item: T; query: string}>;
+		textMatch?: (item: T) => string;
+	};
 	headingTitle?: boolean;
 	label: string;
 	name: string;
 }
 
-type TOnRowClick = ({item}: {item: any}) => void;
+export interface IOrderableTableProps<T extends object> {
+	actions?: Array<IOrderableTableAction<T>>;
+	className?: string;
+	creationMenuItems?: React.ComponentProps<
+		typeof ClayDropDownWithItems
+	>['items'];
+	creationMenuLabel?: string;
+	fields: Array<IOrderableTableField<T>>;
+
+	/**
+	 * Returns a value that identifies the item among the others. It is used
+	 * as the row key and to build the order passed to `onOrderChange`.
+	 */
+	getItemId: (item: T) => string;
+
+	/**
+	 * Returns the name used in the label of the item's drag handle. Defaults
+	 * to the item's `label` or, when it has none, its first field.
+	 */
+	getItemLabel?: (item: T) => string;
+
+	/**
+	 * Returns false for items that cannot be moved. They show no drag handle,
+	 * but other items can still be placed before or after them.
+	 */
+	isItemMovable?: (item: T) => boolean;
+	items: Array<T>;
+	noItemsButtonLabel?: string;
+	noItemsDescription: string;
+	noItemsTitle: string;
+	onOrderChange: ({items, order}: {items: Array<T>; order: string[]}) => void;
+	onRowClick?: ({item}: {item: T}) => void;
+	showHeader?: boolean;
+	showSearch?: boolean;
+	title?: string;
+}
 
 type TDropPosition = 'bottom' | 'top';
 
-const Row = ({
+const getFieldText = <T extends object>(
+	item: T,
+	field: IOrderableTableField<T>
+) =>
+	String(
+		field.contentRenderer?.textMatch
+			? field.contentRenderer.textMatch(item)
+			: (item as Record<string, unknown>)[field.name] ?? ''
+	);
+
+const filterItems = <T extends object>(
+	items: Array<T>,
+	fields: Array<IOrderableTableField<T>>,
+	query: string
+) => {
+	if (!query) {
+		return items;
+	}
+
+	const lowerCaseQuery = query.toLowerCase();
+
+	return items.filter((item) =>
+		fields.some((field) =>
+			getFieldText(item, field).toLowerCase().includes(lowerCaseQuery)
+		)
+	);
+};
+
+function Row<T extends object>({
 	actions,
 	dropPosition,
 	fields,
 	index,
 	isMoving,
 	item,
+	label,
+	movable,
 	onDragEnd,
 	onDragHover,
 	onHandleBlur,
@@ -67,22 +122,25 @@ const Row = ({
 	onRowClick,
 	query,
 }: {
-	actions?: Array<IAction>;
+	actions?: Array<IOrderableTableAction<T>>;
 	dropPosition: TDropPosition | null;
-	fields: Array<IField>;
+	fields: Array<IOrderableTableField<T>>;
 	index: number;
 	isMoving: boolean;
-	item: any;
+	item: T;
+	label: string;
+	movable: boolean;
 	onDragEnd: () => void;
 	onDragHover: (position: TDropPosition) => void;
 	onHandleBlur: () => void;
 	onHandleKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
-	onRowClick?: TOnRowClick;
+	onRowClick?: ({item}: {item: T}) => void;
 	query: string;
-}) => {
+}) {
 	const tableRowRef = useRef<HTMLTableRowElement>(null);
 
 	const [{isDragging}, dragRef] = useDrag({
+		canDrag: () => movable,
 		collect: (monitor) => ({
 			isDragging: monitor.isDragging(),
 		}),
@@ -123,6 +181,10 @@ const Row = ({
 		onRowClick({item});
 	};
 
+	const visibleActions = actions?.filter(
+		(action) => !action.isVisible || action.isVisible({item})
+	);
+
 	return (
 		<ClayTable.Row
 			className={classNames('orderable-table-row', {
@@ -143,27 +205,24 @@ const Row = ({
 					</span>
 				) : null}
 
-				<ClayButtonWithIcon
-					aria-label={Liferay.Util.sub(
-						Liferay.Language.get('drag-x'),
-						item.label || Liferay.Language.get('item')
-					)}
-					displayType={null}
-					onBlur={onHandleBlur}
-					onKeyDown={onHandleKeyDown}
-					size="sm"
-					symbol="drag"
-				/>
+				{movable && (
+					<ClayButtonWithIcon
+						aria-label={Liferay.Util.sub(
+							Liferay.Language.get('drag-x'),
+							label
+						)}
+						displayType={null}
+						onBlur={onHandleBlur}
+						onKeyDown={onHandleKeyDown}
+						size="sm"
+						symbol="drag"
+					/>
+				)}
 			</ClayTable.Cell>
 
 			{fields.map((field) => {
 				if (field.contentRenderer) {
-					const Component = field.contentRenderer
-						.component as React.FC<
-						{
-							children?: React.ReactNode | undefined;
-						} & IContentRendererProps
-					>;
+					const Component = field.contentRenderer.component;
 
 					return (
 						<ClayTable.Cell key={field.name}>
@@ -172,38 +231,22 @@ const Row = ({
 					);
 				}
 
-				const itemFieldValue = String(item[field.name]);
-
-				const fuzzyMatch = fuzzy.match(
-					query,
-					itemFieldValue,
-					FUZZY_OPTIONS
-				);
-
 				return (
 					<ClayTable.Cell
 						headingTitle={field.headingTitle}
 						key={field.name}
 					>
-						{fuzzyMatch ? (
-							<span
-								dangerouslySetInnerHTML={{
-									__html: fuzzyMatch.rendered,
-								}}
-							/>
-						) : (
-							<span>{itemFieldValue}</span>
-						)}
+						<Highlight
+							query={query}
+							text={getFieldText(item, field)}
+						/>
 					</ClayTable.Cell>
 				);
 			})}
 
-			<ClayTable.Cell className="actions-cell">
-				{actions &&
-					!!actions.filter(
-						(action) =>
-							!action.isVisible || action.isVisible({item})
-					).length && (
+			{actions && (
+				<ClayTable.Cell className="actions-cell">
+					{!!visibleActions?.length && (
 						<ClayDropDown
 							trigger={
 								<ClayButton
@@ -219,59 +262,54 @@ const Row = ({
 							}
 						>
 							<ClayDropDown.ItemList>
-								{actions.map(
-									({icon, isVisible, label, onClick}) => {
-										if (isVisible && !isVisible({item})) {
-											return;
-										}
+								{visibleActions.map(
+									({icon, label: actionLabel, onClick}) => (
+										<ClayDropDown.Item
+											key={actionLabel}
+											onClick={() => onClick({item})}
+										>
+											{icon && (
+												<span className="pr-2">
+													<ClayIcon symbol={icon} />
+												</span>
+											)}
 
-										return (
-											<ClayDropDown.Item
-												key={label}
-												onClick={() =>
-													onClick({
-														item,
-													})
-												}
-											>
-												{icon && (
-													<span className="pr-2">
-														<ClayIcon
-															symbol={icon}
-														/>
-													</span>
-												)}
-
-												{label}
-											</ClayDropDown.Item>
-										);
-									}
+											{actionLabel}
+										</ClayDropDown.Item>
+									)
 								)}
 							</ClayDropDown.ItemList>
 						</ClayDropDown>
 					)}
-			</ClayTable.Cell>
+				</ClayTable.Cell>
+			)}
 		</ClayTable.Row>
 	);
-};
+}
 
-const Table = ({
+function Table<T extends object>({
 	actions,
 	fields,
+	getItemId,
+	getItemLabel,
+	isItemMovable,
 	items,
 	onMove,
 	onRowClick,
 	query,
 	showHeader,
 }: {
-	actions?: Array<IAction>;
-	fields: Array<IField>;
-	items: Array<any>;
+	actions?: Array<IOrderableTableAction<T>>;
+	fields: Array<IOrderableTableField<T>>;
+	getItemId: (item: T) => string;
+	getItemLabel: (item: T) => string;
+	isItemMovable?: (item: T) => boolean;
+	items: Array<T>;
 	onMove: (draggedIndex: number, targetIndex: number) => void;
-	onRowClick?: TOnRowClick;
+	onRowClick?: ({item}: {item: T}) => void;
 	query: string;
 	showHeader: boolean;
-}) => {
+}) {
 
 	// Position where the dragged item would be inserted, from 0 to the
 	// number of items, shown as a line between rows
@@ -383,7 +421,10 @@ const Table = ({
 			{showHeader && (
 				<ClayTable.Head>
 					<ClayTable.Row>
-						<ClayTable.Cell className="drag-handle-cell" />
+						<ClayTable.Cell
+							className="drag-handle-cell"
+							headingCell
+						/>
 
 						{fields.map((field) => (
 							<ClayTable.Cell
@@ -395,7 +436,12 @@ const Table = ({
 							</ClayTable.Cell>
 						))}
 
-						{actions && <ClayTable.Cell className="actions-cell" />}
+						{actions && (
+							<ClayTable.Cell
+								className="actions-cell"
+								headingCell
+							/>
+						)}
 					</ClayTable.Row>
 				</ClayTable.Head>
 			)}
@@ -409,7 +455,9 @@ const Table = ({
 						index={index}
 						isMoving={movingIndex === index}
 						item={item}
-						key={item.externalReferenceCode || item.id || index}
+						key={getItemId(item)}
+						label={getItemLabel(item)}
+						movable={!isItemMovable || isItemMovable(item)}
 						onDragEnd={() => setInsertionIndex(null)}
 						onDragHover={(position) => {
 							const nextIndex =
@@ -434,59 +482,17 @@ const Table = ({
 			</ClayTable.Body>
 		</ClayTable>
 	);
-};
-
-interface IOrderableTableProps {
-	actions?: Array<IAction>;
-	className?: string;
-	creationMenuItems?: React.ComponentProps<
-		typeof ClayDropDownWithItems
-	>['items'];
-	creationMenuLabel?: string;
-	fields: Array<IField>;
-	items: Array<any>;
-	noItemsButtonLabel: string;
-	noItemsDescription: string;
-	noItemsTitle: string;
-	onOrderChange: (args: {order: string}) => void;
-	onRowClick?: TOnRowClick;
-	showHeader?: boolean;
-	showSearch?: boolean;
-	title?: string;
 }
 
-const filterItems = ({
-	fields,
-	items,
-	query,
-}: {
-	fields: IOrderableTableProps['fields'];
-	items: IOrderableTableProps['items'];
-	query: string;
-}) => {
-	if (!query) {
-		return items;
-	}
-
-	const lowerCaseQuery = query.toLowerCase();
-
-	return items.filter((item) =>
-		fields.some((field) => {
-			const text = field.contentRenderer?.textMatch
-				? field.contentRenderer.textMatch(item)
-				: item[field.name];
-
-			return String(text).toLowerCase().includes(lowerCaseQuery);
-		})
-	);
-};
-
-const OrderableTable = ({
+function OrderableTable<T extends object>({
 	actions,
 	className,
 	creationMenuItems,
 	creationMenuLabel = Liferay.Language.get('new'),
 	fields,
+	getItemId,
+	getItemLabel,
+	isItemMovable,
 	items: initialItems,
 	noItemsButtonLabel,
 	noItemsDescription,
@@ -496,16 +502,28 @@ const OrderableTable = ({
 	showHeader = true,
 	showSearch = true,
 	title,
-}: IOrderableTableProps) => {
+}: IOrderableTableProps<T>) {
 	const [items, setItems] = useState(initialItems);
 	const [query, setQuery] = useState('');
 
-	// Keep the search applied when the items change, e.g. after reordering
+	useEffect(() => setItems(initialItems), [initialItems]);
 
-	useEffect(
-		() => setItems(filterItems({fields, items: initialItems, query})),
-		[fields, initialItems, query]
-	);
+	const visibleItems = filterItems(items, fields, query);
+
+	const hasCreationMenu = !!creationMenuItems?.length;
+
+	const defaultGetItemLabel = (item: T) => {
+		const {label} = item as {label?: unknown};
+
+		if (typeof label === 'string' && label) {
+			return label;
+		}
+
+		return (
+			(fields.length && getFieldText(item, fields[0])) ||
+			Liferay.Language.get('item')
+		);
+	};
 
 	return (
 		<ClayLayout.Sheet
@@ -518,20 +536,44 @@ const OrderableTable = ({
 			)}
 
 			<ClayLayout.SheetSection>
-				{(showSearch || !!creationMenuItems?.length) && (
+				{(showSearch || hasCreationMenu) && (
 					<ManagementToolbar.Container>
 						<ManagementToolbar.ItemList expand>
 							{showSearch && (
 								<ManagementToolbar.Item className="nav-item-expand">
-									<Search onSearch={setQuery} query={query} />
+									<ClayInput.Group>
+										<ClayInput.GroupItem>
+											<ClayInput
+												aria-label={Liferay.Language.get(
+													'search'
+												)}
+												insetAfter
+												onChange={(event) =>
+													setQuery(event.target.value)
+												}
+												placeholder={Liferay.Language.get(
+													'search'
+												)}
+												type="text"
+												value={query}
+											/>
+
+											<ClayInput.GroupInsetItem
+												after
+												tag="span"
+											>
+												<ClayIcon symbol="search" />
+											</ClayInput.GroupInsetItem>
+										</ClayInput.GroupItem>
+									</ClayInput.Group>
 								</ManagementToolbar.Item>
 							)}
 
-							{creationMenuItems?.length && (
+							{hasCreationMenu && (
 								<ManagementToolbar.Item>
-									{creationMenuItems.length > 1 ? (
+									{creationMenuItems!.length > 1 ? (
 										<ClayDropDownWithItems
-											items={creationMenuItems}
+											items={creationMenuItems!}
 											trigger={
 												<ClayButtonWithIcon
 													aria-label={
@@ -546,16 +588,17 @@ const OrderableTable = ({
 									) : (
 										<ClayButtonWithIcon
 											aria-label={
-												creationMenuItems[0].label ??
+												creationMenuItems![0].label ??
 												creationMenuLabel
 											}
 											className="nav-btn nav-btn-monospaced"
 											onClick={
-												creationMenuItems[0].onClick
+												creationMenuItems![0]
+													.onClick as React.MouseEventHandler<HTMLButtonElement>
 											}
 											symbol="plus"
 											title={
-												creationMenuItems[0].label ??
+												creationMenuItems![0].label ??
 												creationMenuLabel
 											}
 										/>
@@ -566,7 +609,7 @@ const OrderableTable = ({
 					</ManagementToolbar.Container>
 				)}
 
-				{items.length ? (
+				{visibleItems.length ? (
 
 					// @ts-ignore
 
@@ -574,25 +617,37 @@ const OrderableTable = ({
 						<Table
 							actions={actions}
 							fields={fields}
-							items={items}
+							getItemId={getItemId}
+							getItemLabel={getItemLabel ?? defaultGetItemLabel}
+							isItemMovable={isItemMovable}
+							items={visibleItems}
 							onMove={(draggedIndex, targetIndex) => {
-								const orderedItems = [...items];
+								const orderedVisibleItems = [...visibleItems];
 
-								orderedItems.splice(draggedIndex, 1);
-								orderedItems.splice(
+								orderedVisibleItems.splice(draggedIndex, 1);
+								orderedVisibleItems.splice(
 									targetIndex,
 									0,
-									items[draggedIndex]
+									visibleItems[draggedIndex]
+								);
+
+								// While searching, the visible items take the
+								// places the visible rows held and the hidden
+								// ones stay where they were
+
+								let visibleIndex = 0;
+
+								const orderedItems = items.map((item) =>
+									visibleItems.includes(item)
+										? orderedVisibleItems[visibleIndex++]
+										: item
 								);
 
 								setItems(orderedItems);
 
 								onOrderChange({
-									order: orderedItems
-										.map(
-											(item) => item.externalReferenceCode
-										)
-										.join(','),
+									items: orderedItems,
+									order: orderedItems.map(getItemId),
 								});
 							}}
 							onRowClick={onRowClick}
@@ -614,11 +669,12 @@ const OrderableTable = ({
 						description={noItemsDescription}
 						title={noItemsTitle}
 					>
-						{creationMenuItems?.length &&
-							(creationMenuItems.length > 1 ? (
+						{hasCreationMenu &&
+							noItemsButtonLabel &&
+							(creationMenuItems!.length > 1 ? (
 								<ClayDropDownWithItems
 									alignmentPosition={4}
-									items={creationMenuItems}
+									items={creationMenuItems!}
 									trigger={
 										<ClayButton
 											aria-label={creationMenuLabel}
@@ -631,7 +687,10 @@ const OrderableTable = ({
 							) : (
 								<ClayButton
 									displayType="secondary"
-									onClick={creationMenuItems[0].onClick}
+									onClick={
+										creationMenuItems![0]
+											.onClick as React.MouseEventHandler<HTMLButtonElement>
+									}
 								>
 									{noItemsButtonLabel}
 								</ClayButton>
@@ -641,6 +700,6 @@ const OrderableTable = ({
 			</ClayLayout.SheetSection>
 		</ClayLayout.Sheet>
 	);
-};
+}
 
 export default OrderableTable;
