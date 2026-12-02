@@ -229,8 +229,12 @@ public class DBCopyTablesProcessTest {
 		}
 		else if ((dbType == DBType.MARIADB) || (dbType == DBType.MYSQL)) {
 			_sourceDB.runSQL(
-				"create fulltext index IX_TEST7 on TestTable (charColumn, " +
-					"longColumn)");
+				new String[] {
+					"create fulltext index IX_TEST7 on TestTable " +
+						"(charColumn, longColumn)",
+					"create unique index IX_TEST8 on TestTable " +
+						"(charColumn(10), textColumn)"
+				});
 
 			if (dbType == DBType.MYSQL) {
 				_sourceDB.runSQL(
@@ -249,13 +253,23 @@ public class DBCopyTablesProcessTest {
 				"custom index testtable.ix_test7: source fulltext, was " +
 					"created as btree on (\"charcolumn\", " +
 						"left(\"longcolumn\", 676))");
+			expectedCustomIndexInfos.add(
+				"custom index testtable.ix_test8: source prefix, was created " +
+					"as unique btree on (\"charcolumn\", \"textcolumn\")");
 			expectedIndexDefinitions.add(
 				"CREATE INDEX ix_test7 ON testtable USING btree (charcolumn, " +
 					"\"left\"((longcolumn)::text, 676))");
+			expectedIndexDefinitions.add(
+				"CREATE UNIQUE INDEX ix_test8 ON testtable USING btree " +
+					"(charcolumn, textcolumn)");
 			expectedMessages.add(
 				"created fulltext index ix_test7 on table testtable in the " +
 					"default schema as a btree index on (\"charcolumn\", " +
 						"left(\"longcolumn\", 676))");
+			expectedMessages.add(
+				"created prefix index ix_test8 on table testtable in the " +
+					"default schema as a unique btree index on " +
+						"(\"charcolumn\", \"textcolumn\")");
 		}
 		else if (dbType == DBType.ORACLE) {
 			_sourceDB.runSQL(
