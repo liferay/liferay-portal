@@ -6,8 +6,9 @@
 import ClayButton from '@clayui/button';
 import ClayLayout from '@clayui/layout';
 import {ClayVerticalNav} from '@clayui/nav';
+import {openToast} from 'frontend-js-components-web';
 import {navigate} from 'frontend-js-web';
-import React, {useCallback, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 
 import Toolbar from '../../common/components/Toolbar';
 import {
@@ -41,9 +42,12 @@ export default function Permissions({
 }: PermissionsProps) {
 	const [activeSectionKey, setActiveSectionKey] =
 		useState<string>(OWN_PERMISSIONS);
+	const [failedSectionKeys, setFailedSectionKeys] = useState<string[]>([]);
 	const [values, setValues] = useState<Record<string, RoleSelectedActions>>(
 		{}
 	);
+
+	const requestedSectionKeysRef = useRef<Set<string>>(new Set());
 
 	const {sections} = useMemo(
 		() =>
@@ -59,6 +63,44 @@ export default function Permissions({
 	const activeSection =
 		sections.find((section) => section.key === activeSectionKey) ||
 		sections[0];
+
+	useEffect(() => {
+		const {key} = activeSection;
+
+		if (
+			!activeSection.loadValues ||
+			requestedSectionKeysRef.current.has(key)
+		) {
+			return;
+		}
+
+		requestedSectionKeysRef.current.add(key);
+
+		setFailedSectionKeys((previousFailedSectionKeys) =>
+			previousFailedSectionKeys.filter(
+				(failedSectionKey) => failedSectionKey !== key
+			)
+		);
+
+		activeSection
+			.loadValues()
+			.then((loadedValues) =>
+				setValues((previousValues) => ({
+					...previousValues,
+					[key]: loadedValues,
+				}))
+			)
+			.catch((error: Error) => {
+				requestedSectionKeysRef.current.delete(key);
+
+				openToast({message: error.message, type: 'danger'});
+
+				setFailedSectionKeys((previousFailedSectionKeys) => [
+					...previousFailedSectionKeys,
+					key,
+				]);
+			});
+	}, [activeSection]);
 
 	const handleChange = useCallback(
 		(sectionKey: string, sectionValues: RoleSelectedActions) =>
@@ -116,13 +158,15 @@ export default function Permissions({
 								label={activeSection.label}
 							/>
 
-							<PermissionsMatrix
-								key={activeSection.key}
-								onChange={handleChange}
-								roles={roles}
-								section={activeSection}
-								values={values[activeSection.key]}
-							/>
+							{!failedSectionKeys.includes(activeSection.key) && (
+								<PermissionsMatrix
+									key={activeSection.key}
+									onChange={handleChange}
+									roles={roles}
+									section={activeSection}
+									values={values[activeSection.key]}
+								/>
+							)}
 						</ClayLayout.ContainerFluid>
 					</ClayLayout.Col>
 

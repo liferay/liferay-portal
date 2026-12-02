@@ -4,8 +4,7 @@
  */
 
 import ClayLoadingIndicator from '@clayui/loading-indicator';
-import {openToast} from 'frontend-js-components-web';
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 
 import DefaultPermissionForm from '../default_permission/DefaultPermissionForm';
 import {
@@ -28,29 +27,8 @@ export default function PermissionsMatrix({
 	section,
 	values,
 }: PermissionsMatrixProps) {
-	const [loadFailed, setLoadFailed] = useState(false);
-
-	useEffect(() => {
-		if (loadFailed || values || !section.loadValues) {
-			return;
-		}
-
-		section
-			.loadValues()
-			.then((loadedValues) => onChange(section.key, loadedValues))
-			.catch((error: Error) => {
-				openToast({message: error.message, type: 'danger'});
-
-				setLoadFailed(true);
-			});
-	}, [loadFailed, onChange, section, values]);
-
-	if (loadFailed || !section.loadValues) {
-		return null;
-	}
-
 	if (!values) {
-		return <ClayLoadingIndicator />;
+		return section.loadValues ? <ClayLoadingIndicator /> : null;
 	}
 
 	return (

@@ -31,6 +31,17 @@ const BACK_URL = '/cms/contents';
 
 const FOLDER_CLASS_NAME = 'com.liferay.object.model.ObjectEntryFolder';
 
+const FOLDER_PERMISSIONS_RESPONSE = {
+	json: async () => ({
+		items: [
+			{actionIds: ['VIEW'], roleName: 'Space Member'},
+			{actionIds: ['VIEW'], roleName: 'User'},
+		],
+	}),
+	ok: true,
+	status: 200,
+};
+
 const ROLES = [
 	{key: 'Space Member', name: 'Space Member', type: '5'},
 	{actions: ['VIEW'], key: 'User', name: 'User', type: '1'},
@@ -41,16 +52,7 @@ function _getCheckbox(roleKey: string, actionKey: string) {
 }
 
 function _mockFolderPermissions() {
-	mockFetch.mockResolvedValueOnce({
-		json: async () => ({
-			items: [
-				{actionIds: ['VIEW'], roleName: 'Space Member'},
-				{actionIds: ['VIEW'], roleName: 'User'},
-			],
-		}),
-		ok: true,
-		status: 200,
-	});
+	mockFetch.mockResolvedValueOnce(FOLDER_PERMISSIONS_RESPONSE);
 }
 
 function _renderFolder(defaultSections = ['subfolders', 'contents']) {
@@ -159,6 +161,30 @@ describe('Permissions', () => {
 
 		await userEvent.click(screen.getByText('subfolders'));
 		await userEvent.click(screen.getByText('this-folder'));
+
+		expect(_getCheckbox('Space Member', 'UPDATE')).toBeChecked();
+		expect(mockFetch).toHaveBeenCalledTimes(1);
+	});
+
+	it('loads the folder permissions once when the folder section is reopened while they load', async () => {
+		let resolveFetch: (response: unknown) => void = () => {};
+
+		mockFetch.mockReturnValueOnce(
+			new Promise((resolve) => {
+				resolveFetch = resolve;
+			})
+		);
+
+		_renderFolder();
+
+		await userEvent.click(screen.getByText('subfolders'));
+		await userEvent.click(screen.getByText('this-folder'));
+
+		resolveFetch(FOLDER_PERMISSIONS_RESPONSE);
+
+		await screen.findByText('Space Member');
+
+		await userEvent.click(_getCheckbox('Space Member', 'UPDATE'));
 
 		expect(_getCheckbox('Space Member', 'UPDATE')).toBeChecked();
 		expect(mockFetch).toHaveBeenCalledTimes(1);
