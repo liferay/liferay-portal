@@ -31,6 +31,7 @@ import jakarta.ws.rs.core.UriInfo;
 import java.util.function.Supplier;
 
 import org.osgi.framework.ServiceObjects;
+import org.osgi.framework.ServiceReference;
 
 /**
  * @author Carlos Correa
@@ -94,15 +95,32 @@ public class VulcanCRUDItemDelegateBuilderImpl
 	public VulcanCRUDItemDelegateSafeCloseable buildWithSafeCloseable()
 		throws Exception {
 
+		VulcanCRUDItemDelegate vulcanCRUDItemDelegate =
+			_serviceObjects.getService();
+
+		if (vulcanCRUDItemDelegate == null) {
+			ServiceReference<?> serviceReference =
+				_serviceObjects.getServiceReference();
+
+			throw new IllegalStateException(
+				"No CRUD item delegate is available for class name " +
+					serviceReference.getProperty("crud.entity.class.name"));
+		}
+
 		NestedFieldsContext nestedFieldsContext =
 			NestedFieldsContextThreadLocal.getNestedFieldsContext();
 
 		ContextDataInjector contextDataInjector = _getContextDataInjector(
 			nestedFieldsContext);
 
-		VulcanCRUDItemDelegate vulcanCRUDItemDelegate =
-			(VulcanCRUDItemDelegate)contextDataInjector.inject(
-				_serviceObjects.getService());
+		try {
+			contextDataInjector.inject(vulcanCRUDItemDelegate);
+		}
+		catch (Exception exception) {
+			_serviceObjects.ungetService(vulcanCRUDItemDelegate);
+
+			throw exception;
+		}
 
 		if (nestedFieldsContext != null) {
 			return _withNestedFields(
