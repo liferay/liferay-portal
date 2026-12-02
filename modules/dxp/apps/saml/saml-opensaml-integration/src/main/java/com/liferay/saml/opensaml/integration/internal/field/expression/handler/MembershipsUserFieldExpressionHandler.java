@@ -200,8 +200,6 @@ public class MembershipsUserFieldExpressionHandler
 				if ((expandoValue != null) &&
 					samlIdpEntityId.equals(expandoValue.getString())) {
 
-					_expandoValueLocalService.deleteExpandoValue(expandoValue);
-
 					continue;
 				}
 
