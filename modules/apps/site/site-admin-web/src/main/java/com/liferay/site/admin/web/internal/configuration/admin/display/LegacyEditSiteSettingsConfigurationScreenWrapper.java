@@ -7,7 +7,15 @@ package com.liferay.site.admin.web.internal.configuration.admin.display;
 
 import com.liferay.configuration.admin.display.ConfigurationScreen;
 import com.liferay.configuration.admin.display.ConfigurationScreenWrapper;
+import com.liferay.frontend.taglib.form.navigator.FormNavigatorEntryProvider;
+import com.liferay.frontend.taglib.form.navigator.constants.FormNavigatorConstants;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.site.settings.configuration.admin.display.SiteSettingsConfigurationScreenContributor;
 import com.liferay.site.settings.configuration.admin.display.SiteSettingsConfigurationScreenFactory;
 
@@ -20,8 +28,10 @@ import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Eudaldo Alonso
+ * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
  */
 @Component(service = ConfigurationScreen.class)
+@Deprecated
 public class LegacyEditSiteSettingsConfigurationScreenWrapper
 	extends ConfigurationScreenWrapper {
 
@@ -30,6 +40,9 @@ public class LegacyEditSiteSettingsConfigurationScreenWrapper
 		return _siteSettingsConfigurationScreenFactory.create(
 			new LegacyEditSiteSettingsConfigurationScreenContributor());
 	}
+
+	@Reference
+	private FormNavigatorEntryProvider _formNavigatorEntryProvider;
 
 	@Reference
 	private Language _language;
@@ -67,6 +80,25 @@ public class LegacyEditSiteSettingsConfigurationScreenWrapper
 		@Override
 		public ServletContext getServletContext() {
 			return _servletContext;
+		}
+
+		@Override
+		public boolean isVisible(Group group) {
+			if (!FeatureFlagManagerUtil.isEnabled(
+					group.getCompanyId(), "LPD-115523")) {
+
+				return false;
+			}
+
+			ServiceContext serviceContext =
+				ServiceContextThreadLocal.getServiceContext();
+
+			ThemeDisplay themeDisplay = serviceContext.getThemeDisplay();
+
+			return ListUtil.isNotEmpty(
+				_formNavigatorEntryProvider.getFormNavigatorEntries(
+					FormNavigatorConstants.FORM_NAVIGATOR_ID_SITES,
+					themeDisplay.getUser(), group));
 		}
 
 	}
