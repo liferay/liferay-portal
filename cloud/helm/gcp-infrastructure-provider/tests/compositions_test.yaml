@@ -12,7 +12,7 @@ tests:
             -   documentIndex: 0
                 matchRegex:
                     path: spec.pipeline[1].input.inline.template
-                    pattern: backupRestoreRole := dig .backupRestoreRole
+                    pattern: backupRestoreRole := .env.backupRestoreRole
             -   documentIndex: 0
                 matchRegex:
                     path: spec.pipeline[1].input.inline.template
@@ -44,6 +44,24 @@ tests:
                     path: spec.pipeline[1].input.inline.template
                     pattern: backupRestoreCondition := printf .*databaseInstanceNamePrefix
         it: Confines the backup restore identity to the database instances of its own project
+    -   asserts:
+            -   documentIndex: 0
+                matchRegex:
+                    path: spec.pipeline[1].input.inline.template
+                    pattern: if not .env.backupRestoreRole
+            -   documentIndex: 0
+                matchRegex:
+                    path: spec.pipeline[1].input.inline.template
+                    pattern: fail .*backupRestoreRole
+            -   documentIndex: 0
+                notMatchRegex:
+                    path: spec.pipeline[1].input.inline.template
+                    pattern: liferay_backup_restore
+            -   documentIndex: 0
+                notMatchRegex:
+                    path: spec.pipeline[1].input.inline.template
+                    pattern: backupRestoreRole := dig
+        it: Fails the composition when the backup restore role is not configured
     -   asserts:
             -   hasDocuments:
                     count: 2

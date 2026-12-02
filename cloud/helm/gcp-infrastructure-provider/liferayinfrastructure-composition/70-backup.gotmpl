@@ -1,6 +1,9 @@
 {{- $backup := $xr.spec.backup }}
+{{- if not $env.backupRestoreRole }}
+{{- fail "The \"backupRestoreRole\" value of the \"environment-config\" EnvironmentConfig is empty, so the backup restore identity has no role to bind" }}
+{{- end }}
 {{- $backupRestorePrincipal := printf "principal://iam.googleapis.com/projects/%s/locations/global/workloadIdentityPools/%s.svc.id.goog/subject/ns/%s/sa/backup-restore-service-account" $env.projectNumber $env.projectId $namespace }}
-{{- $backupRestoreRole := dig "backupRestoreRole" "" $env | default (printf "projects/%s/roles/liferay_backup_restore" $env.projectId) }}
+{{- $backupRestoreRole := $env.backupRestoreRole }}
 {{- $backupRestoreCondition := printf "resource.name.startsWith(\"projects/%s/instances/%s-\")" $env.projectId $projectId }}
 apiVersion: cloudplatform.gcp.m.upbound.io/v1beta1
 kind: ProjectIAMMember
