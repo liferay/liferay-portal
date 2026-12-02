@@ -33,10 +33,11 @@ function getDefaultSection(
 
 function getOwnSection(
 	actions: ActionsMap,
-	className: string
+	className: string,
+	classPK: number
 ): PermissionsSection {
 	if (className === OBJECT_ENTRY_FOLDER_CLASS_NAME) {
-		return new FolderOwnPermissionSection(actions);
+		return new FolderOwnPermissionSection(actions, classPK);
 	}
 
 	return {
@@ -49,15 +50,17 @@ function getOwnSection(
 export default function getPermissionsPageConfig({
 	actions,
 	className,
+	classPK,
 	defaultSections,
 }: {
 	actions: ActionsMap;
 	className: string;
+	classPK: number;
 	defaultSections: DefaultSection[];
 }): PermissionsPageConfig {
 	return {
 		sections: [
-			getOwnSection(actions, className),
+			getOwnSection(actions, className, classPK),
 			...defaultSections.map((defaultSection) =>
 				getDefaultSection(actions, defaultSection)
 			),

@@ -7,10 +7,15 @@ import ClayButton from '@clayui/button';
 import ClayLayout from '@clayui/layout';
 import {ClayVerticalNav} from '@clayui/nav';
 import {navigate} from 'frontend-js-web';
-import React, {useMemo, useState} from 'react';
+import React, {useCallback, useMemo, useState} from 'react';
 
 import Toolbar from '../../common/components/Toolbar';
-import {ActionsMap} from '../default_permission/DefaultPermissionTypes';
+import {
+	ActionsMap,
+	Role,
+	RoleSelectedActions,
+} from '../default_permission/DefaultPermissionTypes';
+import PermissionsMatrix from './PermissionsMatrix';
 import {DefaultSection, OWN_PERMISSIONS} from './PermissionsPageConfig';
 import getPermissionsPageConfig from './getPermissionsPageConfig';
 
@@ -22,25 +27,46 @@ interface PermissionsProps {
 	className: string;
 	classPK: number;
 	defaultSections: DefaultSection[];
+	roles: Role[];
 }
 
 export default function Permissions({
 	actions,
 	backURL,
 	className,
+	classPK,
 	defaultSections,
+	roles,
 }: PermissionsProps) {
 	const [activeSectionKey, setActiveSectionKey] =
 		useState<string>(OWN_PERMISSIONS);
+	const [values, setValues] = useState<Record<string, RoleSelectedActions>>(
+		{}
+	);
 
 	const {sections} = useMemo(
-		() => getPermissionsPageConfig({actions, className, defaultSections}),
-		[actions, className, defaultSections]
+		() =>
+			getPermissionsPageConfig({
+				actions,
+				className,
+				classPK,
+				defaultSections,
+			}),
+		[actions, className, classPK, defaultSections]
 	);
 
 	const activeSection =
 		sections.find((section) => section.key === activeSectionKey) ||
 		sections[0];
+
+	const handleChange = useCallback(
+		(sectionKey: string, sectionValues: RoleSelectedActions) =>
+			setValues((previousValues) => ({
+				...previousValues,
+				[sectionKey]: sectionValues,
+			})),
+		[]
+	);
 
 	return (
 		<>
@@ -85,6 +111,14 @@ export default function Permissions({
 					<ClayLayout.Col className="col-md px-4 py-4" sm={12}>
 						<ClayLayout.ContainerFluid size="xxl">
 							<h2 className="text-5">{activeSection.label}</h2>
+
+							<PermissionsMatrix
+								key={activeSection.key}
+								onChange={handleChange}
+								roles={roles}
+								section={activeSection}
+								values={values[activeSection.key]}
+							/>
 						</ClayLayout.ContainerFluid>
 					</ClayLayout.Col>
 

@@ -28,6 +28,7 @@ describe('getPermissionsPageConfig', () => {
 				OBJECT_ENTRY_FOLDERS: FOLDER_ACTIONS,
 			},
 			className: 'com.liferay.object.model.ObjectEntryFolder',
+			classPK: 1,
 			defaultSections: ['subfolders', 'contents'],
 		});
 

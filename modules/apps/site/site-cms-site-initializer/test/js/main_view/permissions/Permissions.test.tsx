@@ -4,26 +4,77 @@
  */
 
 import '@testing-library/jest-dom';
-import {render, screen} from '@testing-library/react';
+import {render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {navigate} from 'frontend-js-web';
+import {openToast} from 'frontend-js-components-web';
+import {fetch, navigate} from 'frontend-js-web';
 import React from 'react';
 
 import Permissions from '../../../../src/main/resources/META-INF/resources/js/main_view/permissions/Permissions';
 
+jest.mock('frontend-js-components-web', () => ({
+	...jest.requireActual('frontend-js-components-web'),
+	openToast: jest.fn(),
+}));
+
+const mockFetch = fetch as jest.Mock;
+
+const ACTIONS = {
+	L_CONTENTS: [{key: 'VIEW', label: 'View Content'}],
+	OBJECT_ENTRY_FOLDERS: [
+		{key: 'UPDATE', label: 'Update'},
+		{key: 'VIEW', label: 'View'},
+	],
+};
+
 const BACK_URL = '/cms/contents';
 
+const FOLDER_CLASS_NAME = 'com.liferay.object.model.ObjectEntryFolder';
+
+const ROLES = [
+	{key: 'Space Member', name: 'Space Member', type: '5'},
+	{actions: ['VIEW'], key: 'User', name: 'User', type: '1'},
+];
+
+function _getCheckbox(roleKey: string, actionKey: string) {
+	return screen.getByTestId(`row-checkbox-${roleKey}_${actionKey}`);
+}
+
+function _mockFolderPermissions() {
+	mockFetch.mockResolvedValueOnce({
+		json: async () => ({
+			items: [
+				{actionIds: ['VIEW'], roleName: 'Space Member'},
+				{actionIds: ['VIEW'], roleName: 'User'},
+			],
+		}),
+		ok: true,
+		status: 200,
+	});
+}
+
+function _renderFolder(defaultSections = ['subfolders', 'contents']) {
+	return render(
+		<Permissions
+			actions={ACTIONS}
+			backURL={BACK_URL}
+			className={FOLDER_CLASS_NAME}
+			classPK={1}
+			defaultSections={defaultSections as any}
+			roles={ROLES}
+		/>
+	);
+}
+
 describe('Permissions', () => {
+	beforeEach(() => {
+		jest.clearAllMocks();
+	});
+
 	it('shows the folder sections in the sidebar', async () => {
-		render(
-			<Permissions
-				actions={{}}
-				backURL={BACK_URL}
-				className="com.liferay.object.model.ObjectEntryFolder"
-				classPK={1}
-				defaultSections={['subfolders', 'contents']}
-			/>
-		);
+		_mockFolderPermissions();
+
+		_renderFolder();
 
 		expect(
 			screen.getByRole('heading', {name: 'permissions'})
@@ -34,6 +85,8 @@ describe('Permissions', () => {
 		expect(screen.getByText('subfolders')).toBeInTheDocument();
 		expect(screen.queryByText('files')).not.toBeInTheDocument();
 
+		await screen.findByText('Space Member');
+
 		await userEvent.click(screen.getByText('contents'));
 
 		expect(
@@ -41,37 +94,106 @@ describe('Permissions', () => {
 		).toBeInTheDocument();
 	});
 
-	it('shows the files section for a folder that holds files', () => {
-		render(
-			<Permissions
-				actions={{}}
-				backURL={BACK_URL}
-				className="com.liferay.object.model.ObjectEntryFolder"
-				classPK={1}
-				defaultSections={['subfolders', 'files']}
-			/>
-		);
+	it('shows the files section for a folder that holds files', async () => {
+		_mockFolderPermissions();
+
+		_renderFolder(['subfolders', 'files']);
 
 		expect(screen.getByText('files')).toBeInTheDocument();
 		expect(screen.queryByText('contents')).not.toBeInTheDocument();
+
+		await screen.findByText('Space Member');
 	});
 
 	it('shows the subfolders section for a folder outside contents and files', async () => {
-		render(
-			<Permissions
-				actions={{}}
-				backURL={BACK_URL}
-				className="com.liferay.object.model.ObjectEntryFolder"
-				classPK={1}
-				defaultSections={['subfolders']}
-			/>
-		);
+		_mockFolderPermissions();
+
+		_renderFolder(['subfolders']);
+
+		await screen.findByText('Space Member');
 
 		await userEvent.click(screen.getByText('subfolders'));
 
 		expect(
 			screen.getByRole('heading', {name: 'subfolders'})
 		).toBeInTheDocument();
+	});
+
+	it('shows the folder roles and their current permissions', async () => {
+		_mockFolderPermissions();
+
+		_renderFolder();
+
+		await screen.findByText('Space Member');
+
+		expect(screen.getByText('User')).toBeInTheDocument();
+		expect(screen.getByText('Update')).toBeInTheDocument();
+		expect(screen.getByText('View')).toBeInTheDocument();
+
+		expect(_getCheckbox('Space Member', 'VIEW')).toBeChecked();
+		expect(_getCheckbox('Space Member', 'UPDATE')).not.toBeChecked();
+	});
+
+	it('shows inherited permissions as checked and read only', async () => {
+		_mockFolderPermissions();
+
+		_renderFolder();
+
+		await screen.findByText('User');
+
+		expect(_getCheckbox('User', 'VIEW')).toBeChecked();
+		expect(_getCheckbox('User', 'VIEW')).toBeDisabled();
+		expect(_getCheckbox('User', 'UPDATE')).toBeEnabled();
+	});
+
+	it('keeps changes across sections without saving them', async () => {
+		_mockFolderPermissions();
+
+		_renderFolder();
+
+		await screen.findByText('Space Member');
+
+		await userEvent.click(_getCheckbox('Space Member', 'UPDATE'));
+
+		expect(_getCheckbox('Space Member', 'UPDATE')).toBeChecked();
+
+		await userEvent.click(screen.getByText('subfolders'));
+		await userEvent.click(screen.getByText('this-folder'));
+
+		expect(_getCheckbox('Space Member', 'UPDATE')).toBeChecked();
+		expect(mockFetch).toHaveBeenCalledTimes(1);
+	});
+
+	it('filters the roles', async () => {
+		_mockFolderPermissions();
+
+		_renderFolder();
+
+		await screen.findByText('Space Member');
+
+		await userEvent.type(screen.getByPlaceholderText('search-for'), 'spa');
+
+		expect(screen.getByText('Space Member')).toBeInTheDocument();
+		expect(screen.queryByText('User')).not.toBeInTheDocument();
+	});
+
+	it('shows an error when the permissions cannot be loaded', async () => {
+		mockFetch.mockResolvedValueOnce({
+			json: async () => ({title: 'Not allowed'}),
+			ok: false,
+			status: 403,
+		});
+
+		_renderFolder();
+
+		await waitFor(() =>
+			expect(openToast).toHaveBeenCalledWith({
+				message: 'Not allowed',
+				type: 'danger',
+			})
+		);
+
+		expect(screen.queryByText('Space Member')).not.toBeInTheDocument();
 	});
 
 	it('does not show a sidebar for an item', () => {
@@ -82,6 +204,7 @@ describe('Permissions', () => {
 				className="com.liferay.object.model.ObjectDefinition#Z7P5"
 				classPK={1}
 				defaultSections={[]}
+				roles={[]}
 			/>
 		);
 
@@ -92,31 +215,23 @@ describe('Permissions', () => {
 	});
 
 	it('returns to the previous view on cancel', async () => {
-		render(
-			<Permissions
-				actions={{}}
-				backURL={BACK_URL}
-				className="com.liferay.object.model.ObjectEntryFolder"
-				classPK={1}
-				defaultSections={['subfolders', 'contents']}
-			/>
-		);
+		_mockFolderPermissions();
+
+		_renderFolder();
+
+		await screen.findByText('Space Member');
 
 		await userEvent.click(screen.getByRole('button', {name: 'cancel'}));
 
 		expect(navigate).toHaveBeenCalledWith(BACK_URL);
 	});
 
-	it('links the back button to the previous view', () => {
-		render(
-			<Permissions
-				actions={{}}
-				backURL={BACK_URL}
-				className="com.liferay.object.model.ObjectEntryFolder"
-				classPK={1}
-				defaultSections={['subfolders', 'contents']}
-			/>
-		);
+	it('links the back button to the previous view', async () => {
+		_mockFolderPermissions();
+
+		_renderFolder();
+
+		await screen.findByText('Space Member');
 
 		expect(screen.getByRole('button', {name: 'back'})).toHaveAttribute(
 			'href',

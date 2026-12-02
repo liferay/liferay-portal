@@ -3,7 +3,10 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {Action} from '../default_permission/DefaultPermissionTypes';
+import {
+	Action,
+	RoleSelectedActions,
+} from '../default_permission/DefaultPermissionTypes';
 
 export type DefaultSection = 'contents' | 'files' | 'subfolders';
 
@@ -13,6 +16,7 @@ export interface PermissionsSection {
 	actions: Action[];
 	key: string;
 	label: string;
+	loadValues?: () => Promise<RoleSelectedActions>;
 }
 
 export interface PermissionsPageConfig {
