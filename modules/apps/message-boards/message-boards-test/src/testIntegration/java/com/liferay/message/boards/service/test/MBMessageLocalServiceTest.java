@@ -6,10 +6,13 @@
 package com.liferay.message.boards.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.message.boards.constants.MBCategoryConstants;
 import com.liferay.message.boards.constants.MBMessageConstants;
 import com.liferay.message.boards.model.MBMessage;
+import com.liferay.message.boards.model.MBMessageDisplay;
 import com.liferay.message.boards.model.MBThread;
+import com.liferay.message.boards.model.MBTreeWalker;
 import com.liferay.message.boards.service.MBMessageLocalServiceUtil;
 import com.liferay.message.boards.service.MBThreadLocalServiceUtil;
 import com.liferay.message.boards.test.util.MBTestUtil;
@@ -20,6 +23,7 @@ import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
+import com.liferay.portal.kernel.service.persistence.ClassNamePersistence;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -27,6 +31,9 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.transaction.Propagation;
+import com.liferay.portal.kernel.transaction.TransactionConfig;
+import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.FileUtil;
@@ -38,6 +45,7 @@ import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
+import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.io.File;
@@ -423,6 +431,36 @@ public class MBMessageLocalServiceTest {
 	}
 
 	@Test
+	public void testGetDiscussionMessageDisplayInsideSupportsScope()
+		throws Throwable {
+
+		long classPK = RandomTestUtil.nextLong();
+
+		try {
+			MBMessageDisplay mbMessageDisplay = TransactionInvokerUtil.invoke(
+				TransactionConfig.Factory.create(
+					Propagation.SUPPORTS, new Class<?>[] {Exception.class}),
+				() -> {
+					_classNamePersistence.getCurrentSession();
+
+					return MBMessageLocalServiceUtil.
+						getDiscussionMessageDisplay(
+							TestPropsValues.getUserId(), _group.getGroupId(),
+							BlogsEntry.class.getName(), classPK,
+							WorkflowConstants.STATUS_ANY);
+				});
+
+			MBTreeWalker mbTreeWalker = mbMessageDisplay.getTreeWalker();
+
+			Assert.assertNotNull(mbTreeWalker.getRoot());
+		}
+		finally {
+			MBMessageLocalServiceUtil.deleteDiscussionMessages(
+				BlogsEntry.class.getName(), classPK);
+		}
+	}
+
+	@Test
 	public void testThreadLastPostDate() throws Exception {
 		Date date = new Date();
 
@@ -599,6 +637,9 @@ public class MBMessageLocalServiceTest {
 
 		return addMessage(parentMessage, false, new Date(), workflowAction);
 	}
+
+	@Inject
+	private ClassNamePersistence _classNamePersistence;
 
 	@DeleteAfterTestRun
 	private Group _group;
