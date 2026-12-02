@@ -22,10 +22,12 @@ import com.liferay.layout.seo.service.LayoutSEOEntryLocalService;
 import com.liferay.layout.test.util.LayoutFriendlyURLRandomizerBumper;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.function.UnsafeRunnable;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
@@ -39,7 +41,9 @@ import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
+import com.liferay.portal.kernel.test.util.PrefsPropsTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -50,6 +54,7 @@ import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -59,11 +64,13 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -289,6 +296,79 @@ public class LayoutSEOLinkManagerTest {
 		}
 	}
 
+	@Test
+	@TestInfo("LPD-118687")
+	public void testGetLocalizedLayoutSEOLinksWithSiteLocale()
+		throws Exception {
+
+		Set<Locale> availableLocales = LanguageUtil.getAvailableLocales();
+		Locale defaultLocale = LocaleUtil.getDefault();
+
+		try (SafeCloseable safeCloseable =
+				PrefsPropsTestUtil.swapWithSafeCloseable(
+					TestPropsValues.getCompanyId(),
+					PropsKeys.LOCALE_PREPEND_FRIENDLY_URL_STYLE, 2)) {
+
+			CompanyTestUtil.resetCompanyLocales(
+				TestPropsValues.getCompanyId(),
+				Arrays.asList(
+					LocaleUtil.BRAZIL, LocaleUtil.PORTUGAL, LocaleUtil.UK,
+					LocaleUtil.US),
+				LocaleUtil.US);
+
+			_group = GroupTestUtil.updateDisplaySettings(
+				_group.getGroupId(),
+				Arrays.asList(
+					LocaleUtil.PORTUGAL, LocaleUtil.UK, LocaleUtil.US),
+				LocaleUtil.UK);
+
+			Map<Locale, String> friendlyURLs = HashMapBuilder.put(
+				LocaleUtil.PORTUGAL,
+				FriendlyURLNormalizerUtil.normalize(
+					RandomTestUtil.randomString(
+						LayoutFriendlyURLRandomizerBumper.INSTANCE))
+			).put(
+				LocaleUtil.UK,
+				FriendlyURLNormalizerUtil.normalize(
+					RandomTestUtil.randomString(
+						LayoutFriendlyURLRandomizerBumper.INSTANCE))
+			).put(
+				LocaleUtil.US,
+				FriendlyURLNormalizerUtil.normalize(
+					RandomTestUtil.randomString(
+						LayoutFriendlyURLRandomizerBumper.INSTANCE))
+			).build();
+
+			_layout = _setUpLayoutJournalArticleDefaultDisplayPageTemplate(
+				friendlyURLs);
+
+			_groupFriendlyURL = _portal.getGroupFriendlyURL(
+				_group.getPublicLayoutSet(), _themeDisplay, false, false);
+
+			List<LayoutSEOLink> layoutSEOLinks =
+				_layoutSEOLinkManager.getLocalizedLayoutSEOLinks(
+					_layout, LocaleUtil.UK,
+					StringBundler.concat(
+						_getPortalURL(), _groupFriendlyURL,
+						FriendlyURLResolverConstants.
+							URL_SEPARATOR_JOURNAL_ARTICLE,
+						friendlyURLs.get(LocaleUtil.UK)),
+					friendlyURLs.keySet());
+
+			_assertAlternateLayoutSEOLinkHref(
+				friendlyURLs, "/en", layoutSEOLinks, LocaleUtil.UK);
+			_assertAlternateLayoutSEOLinkHref(
+				friendlyURLs, "/en-US", layoutSEOLinks, LocaleUtil.US);
+			_assertAlternateLayoutSEOLinkHref(
+				friendlyURLs, "/pt", layoutSEOLinks, LocaleUtil.PORTUGAL);
+		}
+		finally {
+			CompanyTestUtil.resetCompanyLocales(
+				TestPropsValues.getCompanyId(), availableLocales,
+				defaultLocale);
+		}
+	}
+
 	private void _assertAlternateLayoutSEOLink(
 		Locale locale, List<LayoutSEOLink> layoutSEOLinks, String urlPrefix) {
 
@@ -305,6 +385,23 @@ public class LayoutSEOLinkManagerTest {
 		Assert.assertEquals(
 			layoutSEOLink.getRelationship(),
 			LayoutSEOLink.Relationship.ALTERNATE);
+	}
+
+	private void _assertAlternateLayoutSEOLinkHref(
+		Map<Locale, String> friendlyURLs, String i18nPath,
+		List<LayoutSEOLink> layoutSEOLinks, Locale locale) {
+
+		LayoutSEOLink layoutSEOLink = _getAlternateLayoutSEOLink(
+			locale, layoutSEOLinks);
+
+		Assert.assertNotNull(layoutSEOLink);
+
+		Assert.assertEquals(
+			StringBundler.concat(
+				_getPortalURL(), i18nPath, _groupFriendlyURL,
+				FriendlyURLResolverConstants.URL_SEPARATOR_JOURNAL_ARTICLE,
+				friendlyURLs.get(locale)),
+			layoutSEOLink.getHref());
 	}
 
 	private void _assertAlternateLayoutSEOLinks(
@@ -524,13 +621,13 @@ public class LayoutSEOLinkManagerTest {
 			_expectedFriendlyURLs.get(LocaleUtil.US));
 	}
 
-	private Layout _setUpLayoutJournalArticleDefaultDisplayPageTemplate()
+	private Layout _setUpLayoutJournalArticleDefaultDisplayPageTemplate(
+			Map<Locale, String> friendlyURLs)
 		throws Exception {
 
 		JournalArticle journalArticle = JournalTestUtil.addArticle(
 			_group.getGroupId(),
-			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID,
-			_expectedFriendlyURLs);
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID, friendlyURLs);
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			DisplayPageTemplateTestUtil.addDisplayPageTemplate(
@@ -571,7 +668,8 @@ public class LayoutSEOLinkManagerTest {
 	private void _setupForTestingContentLocalizedLayoutSEOLinks()
 		throws Exception {
 
-		_layout = _setUpLayoutJournalArticleDefaultDisplayPageTemplate();
+		_layout = _setUpLayoutJournalArticleDefaultDisplayPageTemplate(
+			_expectedFriendlyURLs);
 
 		_groupFriendlyURL = _portal.getGroupFriendlyURL(
 			_group.getPublicLayoutSet(), _themeDisplay, false, false);
