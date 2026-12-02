@@ -209,6 +209,11 @@ public class ServletDataImpl implements ServletData {
 							WarehouseResourceImpl.class,
 							"putWarehouseByExternalReferenceCode"));
 					put(
+						"mutation#updateWarehousePermissionsPage",
+						new ObjectValuePair<>(
+							WarehouseResourceImpl.class,
+							"putWarehousePermissionsPage"));
+					put(
 						"mutation#deleteWarehouseAccount",
 						new ObjectValuePair<>(
 							WarehouseAccountResourceImpl.class,
@@ -409,6 +414,11 @@ public class ServletDataImpl implements ServletData {
 						new ObjectValuePair<>(
 							WarehouseResourceImpl.class, "getWarehouseId"));
 					put(
+						"query#warehousePermissions",
+						new ObjectValuePair<>(
+							WarehouseResourceImpl.class,
+							"getWarehousePermissionsPage"));
+					put(
 						"query#warehouses",
 						new ObjectValuePair<>(
 							WarehouseResourceImpl.class, "getWarehousesPage"));
@@ -566,4 +576,4 @@ public class ServletDataImpl implements ServletData {
 		_orderTypeResourceComponentServiceObjects;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1117223884
+// LIFERAY-REST-BUILDER-HASH:-257686760

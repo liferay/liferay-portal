@@ -58,6 +58,10 @@ public interface WarehouseResource {
 
 	public Warehouse getWarehouseId(Long id) throws Exception;
 
+	public Page<com.liferay.portal.vulcan.permission.Permission>
+			getWarehousePermissionsPage(Long warehouseId, String roleNames)
+		throws Exception;
+
 	public Page<Warehouse> getWarehousesPage(
 			String search,
 			com.liferay.portal.kernel.search.filter.Filter filter,
@@ -86,6 +90,12 @@ public interface WarehouseResource {
 
 	public Warehouse putWarehouseByExternalReferenceCode(
 			String externalReferenceCode, Warehouse warehouse)
+		throws Exception;
+
+	public Page<com.liferay.portal.vulcan.permission.Permission>
+			putWarehousePermissionsPage(
+				Long warehouseId,
+				com.liferay.portal.vulcan.permission.Permission[] permissions)
 		throws Exception;
 
 	public default void setContextAcceptLanguage(
@@ -184,4 +194,4 @@ public interface WarehouseResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1355732033
+// LIFERAY-REST-BUILDER-HASH:-1929302667

@@ -28,6 +28,7 @@ import com.liferay.portal.vulcan.batch.engine.resource.VulcanBatchEngineExportTa
 import com.liferay.portal.vulcan.batch.engine.resource.VulcanBatchEngineImportTaskResource;
 import com.liferay.portal.vulcan.graphql.annotation.GraphQLField;
 import com.liferay.portal.vulcan.graphql.annotation.GraphQLName;
+import com.liferay.portal.vulcan.pagination.Page;
 
 import jakarta.annotation.Generated;
 
@@ -379,6 +380,29 @@ public class Mutation {
 			warehouseResource ->
 				warehouseResource.putWarehouseByExternalReferenceCode(
 					externalReferenceCode, warehouse));
+	}
+
+	@GraphQLField(
+		description = "Replaces the role permissions granted on the warehouse identified by ID. Roles missing from the request lose their individual permissions. Requires the PERMISSIONS action on the warehouse."
+	)
+	public java.util.Collection<com.liferay.portal.vulcan.permission.Permission>
+			updateWarehousePermissionsPage(
+				@GraphQLName("warehouseId") Long warehouseId,
+				@GraphQLName("permissions")
+					com.liferay.portal.vulcan.permission.Permission[]
+						permissions)
+		throws Exception {
+
+		return _applyComponentServiceObjects(
+			_warehouseResourceComponentServiceObjects,
+			this::_populateResourceContext,
+			warehouseResource -> {
+				Page paginationPage =
+					warehouseResource.putWarehousePermissionsPage(
+						warehouseId, permissions);
+
+				return paginationPage.getItems();
+			});
 	}
 
 	@GraphQLField(
@@ -1090,4 +1114,4 @@ public class Mutation {
 		_vulcanBatchEngineImportTaskResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:575922555
+// LIFERAY-REST-BUILDER-HASH:1671458774

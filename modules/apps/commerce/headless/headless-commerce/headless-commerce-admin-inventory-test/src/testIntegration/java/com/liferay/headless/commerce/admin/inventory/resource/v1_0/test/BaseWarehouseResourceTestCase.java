@@ -19,6 +19,7 @@ import com.liferay.headless.commerce.admin.inventory.client.dto.v1_0.Warehouse;
 import com.liferay.headless.commerce.admin.inventory.client.http.HttpInvoker;
 import com.liferay.headless.commerce.admin.inventory.client.pagination.Page;
 import com.liferay.headless.commerce.admin.inventory.client.pagination.Pagination;
+import com.liferay.headless.commerce.admin.inventory.client.permission.Permission;
 import com.liferay.headless.commerce.admin.inventory.client.resource.v1_0.WarehouseResource;
 import com.liferay.headless.commerce.admin.inventory.client.serdes.v1_0.WarehouseSerDes;
 import com.liferay.petra.function.UnsafeTriConsumer;
@@ -31,10 +32,12 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.RoleConstants;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.JAXRSWhiteboardTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.DateUtil;
@@ -133,6 +136,19 @@ public abstract class BaseWarehouseResourceTestCase {
 			PortalUtil.getPortalServerPort(false), "http"
 		).locale(
 			LocaleUtil.getDefault()
+		).build();
+
+		permissionsWarehouseResource = WarehouseResource.builder(
+		).authentication(
+			_testCompanyAdminUser.getEmailAddress(),
+			PropsValues.DEFAULT_ADMIN_PASSWORD
+		).endpoint(
+			testCompany.getVirtualHostname(),
+			PortalUtil.getPortalServerPort(false), "http"
+		).locale(
+			LocaleUtil.getDefault()
+		).parameter(
+			"nestedFields", "permissions"
 		).build();
 	}
 
@@ -458,6 +474,14 @@ public abstract class BaseWarehouseResourceTestCase {
 
 		assertEquals(postWarehouse, getWarehouse);
 		assertValid(getWarehouse);
+
+		Assert.assertNull(getWarehouse.getPermissions());
+
+		getWarehouse =
+			permissionsWarehouseResource.getWarehouseByExternalReferenceCode(
+				postWarehouse.getExternalReferenceCode());
+
+		Assert.assertNotNull(getWarehouse.getPermissions());
 	}
 
 	protected Warehouse testGetWarehouseByExternalReferenceCode_addWarehouse()
@@ -690,6 +714,54 @@ public abstract class BaseWarehouseResourceTestCase {
 	}
 
 	@Test
+	public void testGetWarehousePermissionsPage() throws Exception {
+		@SuppressWarnings("PMD.UnusedLocalVariable")
+		Warehouse postWarehouse =
+			testGetWarehousePermissionsPage_addWarehouse();
+
+		Page<Permission> page = warehouseResource.getWarehousePermissionsPage(
+			postWarehouse.getId(), RoleConstants.GUEST);
+
+		Assert.assertNotNull(page);
+	}
+
+	protected Warehouse testGetWarehousePermissionsPage_addWarehouse()
+		throws Exception {
+
+		throw new UnsupportedOperationException(
+			"This method needs to be implemented");
+	}
+
+	@Test
+	public void testGraphQLGetWarehousePermissionsPage() throws Exception {
+		@SuppressWarnings("PMD.UnusedLocalVariable")
+		Warehouse postWarehouse =
+			testGraphQLGetWarehousePermissionsPage_addWarehouse();
+
+		GraphQLField graphQLField = new GraphQLField(
+			"warehousePermissions",
+			new HashMap<String, Object>() {
+				{
+					put("warehouseId", postWarehouse.getId());
+				}
+			},
+			new GraphQLField("page"), new GraphQLField("totalCount"));
+
+		JSONObject warehousePermissionsJSONObject =
+			JSONUtil.getValueAsJSONObject(
+				invokeGraphQLQuery(graphQLField), "JSONObject/data",
+				"JSONObject/warehousePermissions");
+
+		Assert.assertNotNull(warehousePermissionsJSONObject);
+	}
+
+	protected Warehouse testGraphQLGetWarehousePermissionsPage_addWarehouse()
+		throws Exception {
+
+		return testGraphQLWarehouse_addWarehouse();
+	}
+
+	@Test
 	public void testGetWarehousesPage() throws Exception {
 		Page<Warehouse> page = warehouseResource.getWarehousesPage(
 			null, null, Pagination.of(1, 10), null);
@@ -710,6 +782,17 @@ public abstract class BaseWarehouseResourceTestCase {
 		assertContains(warehouse1, (List<Warehouse>)page.getItems());
 		assertContains(warehouse2, (List<Warehouse>)page.getItems());
 		assertValid(page, testGetWarehousesPage_getExpectedActions());
+
+		for (Warehouse warehouse : page.getItems()) {
+			Assert.assertNull(warehouse.getPermissions());
+		}
+
+		page = permissionsWarehouseResource.getWarehousesPage(
+			null, null, Pagination.of(1, 10), null);
+
+		for (Warehouse warehouse : page.getItems()) {
+			Assert.assertNotNull(warehouse.getPermissions());
+		}
 	}
 
 	protected Map<String, Map<String, String>>
@@ -1107,9 +1190,32 @@ public abstract class BaseWarehouseResourceTestCase {
 
 		assertEquals(randomWarehouse, postWarehouse);
 		assertValid(postWarehouse);
+
+		Warehouse randomPermissionsWarehouse1 = randomPermissionsWarehouse();
+
+		Warehouse postPermissionsWarehouse1 = testPostWarehouse_addWarehouse(
+			randomPermissionsWarehouse1);
+
+		Assert.assertNull(postPermissionsWarehouse1.getPermissions());
+
+		Warehouse randomPermissionsWarehouse2 = randomPermissionsWarehouse();
+
+		Warehouse postPermissionsWarehouse2 =
+			testPostWarehouse_addPermissionsWarehouse(
+				randomPermissionsWarehouse2);
+
+		Assert.assertNotNull(postPermissionsWarehouse2.getPermissions());
 	}
 
 	protected Warehouse testPostWarehouse_addWarehouse(Warehouse warehouse)
+		throws Exception {
+
+		throw new UnsupportedOperationException(
+			"This method needs to be implemented");
+	}
+
+	protected Warehouse testPostWarehouse_addPermissionsWarehouse(
+			Warehouse warehouse)
 		throws Exception {
 
 		throw new UnsupportedOperationException(
@@ -1140,12 +1246,32 @@ public abstract class BaseWarehouseResourceTestCase {
 		assertEquals(randomWarehouse, putWarehouse);
 		assertValid(putWarehouse);
 
+		Assert.assertNull(putWarehouse.getPermissions());
+
 		Warehouse getWarehouse =
 			warehouseResource.getWarehouseByExternalReferenceCode(
 				putWarehouse.getExternalReferenceCode());
 
 		assertEquals(randomWarehouse, getWarehouse);
 		assertValid(getWarehouse);
+
+		Warehouse randomPermissionsWarehouse = randomPermissionsWarehouse();
+
+		putWarehouse = warehouseResource.putWarehouseByExternalReferenceCode(
+			postWarehouse.getExternalReferenceCode(),
+			randomPermissionsWarehouse);
+
+		assertEquals(randomPermissionsWarehouse, putWarehouse);
+		assertValid(putWarehouse);
+
+		Assert.assertNull(putWarehouse.getPermissions());
+
+		putWarehouse =
+			permissionsWarehouseResource.putWarehouseByExternalReferenceCode(
+				postWarehouse.getExternalReferenceCode(),
+				randomPermissionsWarehouse);
+
+		Assert.assertNotNull(putWarehouse.getPermissions());
 
 		Warehouse newWarehouse =
 			testPutWarehouseByExternalReferenceCode_createWarehouse();
@@ -1178,6 +1304,49 @@ public abstract class BaseWarehouseResourceTestCase {
 		throws Exception {
 
 		return randomWarehouse();
+	}
+
+	@Test
+	public void testPutWarehousePermissionsPage() throws Exception {
+		@SuppressWarnings("PMD.UnusedLocalVariable")
+		Warehouse warehouse = testPutWarehousePermissionsPage_addWarehouse();
+
+		@SuppressWarnings("PMD.UnusedLocalVariable")
+		com.liferay.portal.kernel.model.Role role = RoleTestUtil.addRole(
+			RoleConstants.TYPE_REGULAR);
+
+		assertHttpResponseStatusCode(
+			200,
+			warehouseResource.putWarehousePermissionsPageHttpResponse(
+				warehouse.getId(),
+				new Permission[] {
+					new Permission() {
+						{
+							setActionIds(new String[] {"VIEW"});
+							setRoleName(role.getName());
+						}
+					}
+				}));
+
+		assertHttpResponseStatusCode(
+			404,
+			warehouseResource.putWarehousePermissionsPageHttpResponse(
+				0L,
+				new Permission[] {
+					new Permission() {
+						{
+							setActionIds(new String[] {"-"});
+							setRoleName("-");
+						}
+					}
+				}));
+	}
+
+	protected Warehouse testPutWarehousePermissionsPage_addWarehouse()
+		throws Exception {
+
+		throw new UnsupportedOperationException(
+			"This method needs to be implemented");
 	}
 
 	@Test
@@ -1424,6 +1593,14 @@ public abstract class BaseWarehouseResourceTestCase {
 	protected void assertValid(Warehouse warehouse) throws Exception {
 		boolean valid = true;
 
+		if (warehouse.getDateCreated() == null) {
+			valid = false;
+		}
+
+		if (warehouse.getDateModified() == null) {
+			valid = false;
+		}
+
 		if (warehouse.getId() == null) {
 			valid = false;
 		}
@@ -1457,6 +1634,14 @@ public abstract class BaseWarehouseResourceTestCase {
 
 			if (Objects.equals("countryISOCode", additionalAssertFieldName)) {
 				if (warehouse.getCountryISOCode() == null) {
+					valid = false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("creator", additionalAssertFieldName)) {
+				if (warehouse.getCreator() == null) {
 					valid = false;
 				}
 
@@ -1499,6 +1684,14 @@ public abstract class BaseWarehouseResourceTestCase {
 
 			if (Objects.equals("name", additionalAssertFieldName)) {
 				if (warehouse.getName() == null) {
+					valid = false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("permissions", additionalAssertFieldName)) {
+				if (warehouse.getPermissions() == null) {
 					valid = false;
 				}
 
@@ -1724,6 +1917,38 @@ public abstract class BaseWarehouseResourceTestCase {
 				continue;
 			}
 
+			if (Objects.equals("creator", additionalAssertFieldName)) {
+				if (!Objects.deepEquals(
+						warehouse1.getCreator(), warehouse2.getCreator())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("dateCreated", additionalAssertFieldName)) {
+				if (!Objects.deepEquals(
+						warehouse1.getDateCreated(),
+						warehouse2.getDateCreated())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("dateModified", additionalAssertFieldName)) {
+				if (!Objects.deepEquals(
+						warehouse1.getDateModified(),
+						warehouse2.getDateModified())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
 			if (Objects.equals("description", additionalAssertFieldName)) {
 				if (!equals(
 						(Map)warehouse1.getDescription(),
@@ -1781,6 +2006,17 @@ public abstract class BaseWarehouseResourceTestCase {
 			if (Objects.equals("name", additionalAssertFieldName)) {
 				if (!equals(
 						(Map)warehouse1.getName(), (Map)warehouse2.getName())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("permissions", additionalAssertFieldName)) {
+				if (!Objects.deepEquals(
+						warehouse1.getPermissions(),
+						warehouse2.getPermissions())) {
 
 					return false;
 				}
@@ -2069,6 +2305,69 @@ public abstract class BaseWarehouseResourceTestCase {
 			return sb.toString();
 		}
 
+		if (entityFieldName.equals("creator")) {
+			throw new IllegalArgumentException(
+				"Invalid entity field " + entityFieldName);
+		}
+
+		if (entityFieldName.equals("dateCreated")) {
+			if (operator.equals("between")) {
+				Date date = warehouse.getDateCreated();
+
+				sb = new StringBundler();
+
+				sb.append("(");
+				sb.append(entityFieldName);
+				sb.append(" gt ");
+				sb.append(_format.format(date.getTime() - (2 * Time.SECOND)));
+				sb.append(" and ");
+				sb.append(entityFieldName);
+				sb.append(" lt ");
+				sb.append(_format.format(date.getTime() + (2 * Time.SECOND)));
+				sb.append(")");
+			}
+			else {
+				sb.append(entityFieldName);
+
+				sb.append(" ");
+				sb.append(operator);
+				sb.append(" ");
+
+				sb.append(_format.format(warehouse.getDateCreated()));
+			}
+
+			return sb.toString();
+		}
+
+		if (entityFieldName.equals("dateModified")) {
+			if (operator.equals("between")) {
+				Date date = warehouse.getDateModified();
+
+				sb = new StringBundler();
+
+				sb.append("(");
+				sb.append(entityFieldName);
+				sb.append(" gt ");
+				sb.append(_format.format(date.getTime() - (2 * Time.SECOND)));
+				sb.append(" and ");
+				sb.append(entityFieldName);
+				sb.append(" lt ");
+				sb.append(_format.format(date.getTime() + (2 * Time.SECOND)));
+				sb.append(")");
+			}
+			else {
+				sb.append(entityFieldName);
+
+				sb.append(" ");
+				sb.append(operator);
+				sb.append(" ");
+
+				sb.append(_format.format(warehouse.getDateModified()));
+			}
+
+			return sb.toString();
+		}
+
 		if (entityFieldName.equals("description")) {
 			throw new IllegalArgumentException(
 				"Invalid entity field " + entityFieldName);
@@ -2138,6 +2437,11 @@ public abstract class BaseWarehouseResourceTestCase {
 		}
 
 		if (entityFieldName.equals("name")) {
+			throw new IllegalArgumentException(
+				"Invalid entity field " + entityFieldName);
+		}
+
+		if (entityFieldName.equals("permissions")) {
 			throw new IllegalArgumentException(
 				"Invalid entity field " + entityFieldName);
 		}
@@ -2474,6 +2778,8 @@ public abstract class BaseWarehouseResourceTestCase {
 				city = StringUtil.toLowerCase(RandomTestUtil.randomString());
 				countryISOCode = StringUtil.toLowerCase(
 					RandomTestUtil.randomString());
+				dateCreated = RandomTestUtil.nextDate();
+				dateModified = RandomTestUtil.nextDate();
 				externalReferenceCode = StringUtil.toLowerCase(
 					RandomTestUtil.randomString());
 				id = RandomTestUtil.randomLong();
@@ -2498,6 +2804,25 @@ public abstract class BaseWarehouseResourceTestCase {
 
 	protected Warehouse randomPatchWarehouse() throws Exception {
 		return randomWarehouse();
+	}
+
+	protected Warehouse randomPermissionsWarehouse() throws Exception {
+		Warehouse warehouse = randomWarehouse();
+
+		com.liferay.portal.kernel.model.Role role = RoleTestUtil.addRole(
+			RoleConstants.TYPE_REGULAR);
+
+		warehouse.setPermissions(
+			new Permission[] {
+				new Permission() {
+					{
+						setActionIds(new String[] {"VIEW"});
+						setRoleName(role.getName());
+					}
+				}
+			});
+
+		return warehouse;
 	}
 
 	protected final JSONObject waitForFinish(
@@ -2525,6 +2850,7 @@ public abstract class BaseWarehouseResourceTestCase {
 	protected WarehouseResource warehouseResource;
 	protected ImportTaskResource importTaskResource;
 	protected com.liferay.portal.kernel.model.Group irrelevantGroup;
+	protected WarehouseResource permissionsWarehouseResource;
 	protected com.liferay.portal.kernel.model.Company testCompany;
 	protected com.liferay.portal.kernel.model.Group testGroup;
 
@@ -2733,4 +3059,4 @@ public abstract class BaseWarehouseResourceTestCase {
 		WarehouseResource _warehouseResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1662980777
+// LIFERAY-REST-BUILDER-HASH:-1517382492

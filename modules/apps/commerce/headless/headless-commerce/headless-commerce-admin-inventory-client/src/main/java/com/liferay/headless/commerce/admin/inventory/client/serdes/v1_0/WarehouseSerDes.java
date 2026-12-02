@@ -11,6 +11,9 @@ import com.liferay.headless.commerce.admin.inventory.client.json.BaseJSONParser;
 
 import jakarta.annotation.Generated;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
@@ -45,6 +48,9 @@ public class WarehouseSerDes {
 		StringBuilder sb = new StringBuilder();
 
 		sb.append("{");
+
+		DateFormat liferayToJSONDateFormat = new SimpleDateFormat(
+			"yyyy-MM-dd'T'HH:mm:ssXX");
 
 		if (warehouse.getActions() != null) {
 			if (sb.length() > 1) {
@@ -90,6 +96,46 @@ public class WarehouseSerDes {
 			sb.append("\"");
 
 			sb.append(_escape(warehouse.getCountryISOCode()));
+
+			sb.append("\"");
+		}
+
+		if (warehouse.getCreator() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"creator\": ");
+
+			sb.append(String.valueOf(warehouse.getCreator()));
+		}
+
+		if (warehouse.getDateCreated() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"dateCreated\": ");
+
+			sb.append("\"");
+
+			sb.append(
+				liferayToJSONDateFormat.format(warehouse.getDateCreated()));
+
+			sb.append("\"");
+		}
+
+		if (warehouse.getDateModified() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"dateModified\": ");
+
+			sb.append("\"");
+
+			sb.append(
+				liferayToJSONDateFormat.format(warehouse.getDateModified()));
 
 			sb.append("\"");
 		}
@@ -156,6 +202,26 @@ public class WarehouseSerDes {
 			sb.append("\"name\": ");
 
 			sb.append(_toJSON(warehouse.getName()));
+		}
+
+		if (warehouse.getPermissions() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"permissions\": ");
+
+			sb.append("[");
+
+			for (int i = 0; i < warehouse.getPermissions().length; i++) {
+				sb.append(warehouse.getPermissions()[i]);
+
+				if ((i + 1) < warehouse.getPermissions().length) {
+					sb.append(", ");
+				}
+			}
+
+			sb.append("]");
 		}
 
 		if (warehouse.getRegionISOCode() != null) {
@@ -280,6 +346,9 @@ public class WarehouseSerDes {
 
 		Map<String, String> map = new TreeMap<>();
 
+		DateFormat liferayToJSONDateFormat = new SimpleDateFormat(
+			"yyyy-MM-dd'T'HH:mm:ssXX");
+
 		if (warehouse.getActions() == null) {
 			map.put("actions", null);
 		}
@@ -308,6 +377,31 @@ public class WarehouseSerDes {
 			map.put(
 				"countryISOCode",
 				String.valueOf(warehouse.getCountryISOCode()));
+		}
+
+		if (warehouse.getCreator() == null) {
+			map.put("creator", null);
+		}
+		else {
+			map.put("creator", String.valueOf(warehouse.getCreator()));
+		}
+
+		if (warehouse.getDateCreated() == null) {
+			map.put("dateCreated", null);
+		}
+		else {
+			map.put(
+				"dateCreated",
+				liferayToJSONDateFormat.format(warehouse.getDateCreated()));
+		}
+
+		if (warehouse.getDateModified() == null) {
+			map.put("dateModified", null);
+		}
+		else {
+			map.put(
+				"dateModified",
+				liferayToJSONDateFormat.format(warehouse.getDateModified()));
 		}
 
 		if (warehouse.getDescription() == null) {
@@ -352,6 +446,13 @@ public class WarehouseSerDes {
 		}
 		else {
 			map.put("name", String.valueOf(warehouse.getName()));
+		}
+
+		if (warehouse.getPermissions() == null) {
+			map.put("permissions", null);
+		}
+		else {
+			map.put("permissions", String.valueOf(warehouse.getPermissions()));
 		}
 
 		if (warehouse.getRegionISOCode() == null) {
@@ -435,6 +536,15 @@ public class WarehouseSerDes {
 			else if (Objects.equals(jsonParserFieldName, "countryISOCode")) {
 				return false;
 			}
+			else if (Objects.equals(jsonParserFieldName, "creator")) {
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateCreated")) {
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateModified")) {
+				return false;
+			}
 			else if (Objects.equals(jsonParserFieldName, "description")) {
 				return true;
 			}
@@ -454,6 +564,9 @@ public class WarehouseSerDes {
 			}
 			else if (Objects.equals(jsonParserFieldName, "name")) {
 				return true;
+			}
+			else if (Objects.equals(jsonParserFieldName, "permissions")) {
+				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "regionISOCode")) {
 				return false;
@@ -506,6 +619,24 @@ public class WarehouseSerDes {
 					warehouse.setCountryISOCode((String)jsonParserFieldValue);
 				}
 			}
+			else if (Objects.equals(jsonParserFieldName, "creator")) {
+				if (jsonParserFieldValue != null) {
+					warehouse.setCreator(
+						CreatorSerDes.toDTO((String)jsonParserFieldValue));
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateCreated")) {
+				if (jsonParserFieldValue != null) {
+					warehouse.setDateCreated(
+						toDate((String)jsonParserFieldValue));
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateModified")) {
+				if (jsonParserFieldValue != null) {
+					warehouse.setDateModified(
+						toDate((String)jsonParserFieldValue));
+				}
+			}
 			else if (Objects.equals(jsonParserFieldName, "description")) {
 				if (jsonParserFieldValue != null) {
 					warehouse.setDescription(
@@ -541,6 +672,26 @@ public class WarehouseSerDes {
 				if (jsonParserFieldValue != null) {
 					warehouse.setName(
 						(Map<String, String>)jsonParserFieldValue);
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "permissions")) {
+				if (jsonParserFieldValue != null) {
+					Object[] jsonParserFieldValues =
+						(Object[])jsonParserFieldValue;
+
+					com.liferay.headless.commerce.admin.inventory.client.
+						permission.Permission[] permissionsArray = new
+						com.liferay.headless.commerce.admin.inventory.client.
+							permission.Permission[jsonParserFieldValues.length];
+
+					for (int i = 0; i < permissionsArray.length; i++) {
+						permissionsArray[i] =
+							com.liferay.headless.commerce.admin.inventory.
+								client.permission.Permission.toDTO(
+									(String)jsonParserFieldValues[i]);
+					}
+
+					warehouse.setPermissions(permissionsArray);
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "regionISOCode")) {
@@ -676,4 +827,4 @@ public class WarehouseSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:966344266
+// LIFERAY-REST-BUILDER-HASH:669307514
