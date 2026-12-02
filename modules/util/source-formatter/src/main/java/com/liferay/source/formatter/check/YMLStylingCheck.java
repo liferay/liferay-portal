@@ -97,34 +97,27 @@ public class YMLStylingCheck extends BaseFileCheck {
 			s = CharPool.QUOTE + unquotedValue + CharPool.QUOTE;
 		}
 
-		if ((s.charAt(0) == CharPool.QUOTE) &&
-			(s.charAt(s.length() - 1) == CharPool.QUOTE)) {
+		if ((s.charAt(0) != CharPool.QUOTE) ||
+			(s.charAt(s.length() - 1) != CharPool.QUOTE) || (s.length() == 2)) {
 
-			if (s.length() == 2) {
-				return s;
-			}
-
-			String unquotedValue = s.substring(1, s.length() - 1);
-
-			if (unquotedValue.contains(": ") || unquotedValue.contains("\\") ||
-				unquotedValue.contains("{{") || unquotedValue.endsWith(":") ||
-				unquotedValue.matches("-?\\d+(\\.\\d*)?") ||
-				unquotedValue.startsWith("#") ||
-				unquotedValue.startsWith("%") ||
-				unquotedValue.startsWith("&") ||
-				unquotedValue.startsWith("*") ||
-				unquotedValue.startsWith("[") ||
-				unquotedValue.startsWith("{") ||
-				_containsLogicalOperator(unquotedValue) ||
-				_isBooleanValue(unquotedValue) || _isNullValue(unquotedValue)) {
-
-				return s;
-			}
-
-			return s.substring(1, s.length() - 1);
+			return s;
 		}
 
-		return s;
+		String unquotedValue = s.substring(1, s.length() - 1);
+
+		if (unquotedValue.contains(": ") || unquotedValue.contains("\\") ||
+			unquotedValue.contains("{{") || unquotedValue.endsWith(":") ||
+			unquotedValue.matches("-?\\d+(\\.\\d*)?") ||
+			unquotedValue.startsWith("#") || unquotedValue.startsWith("%") ||
+			unquotedValue.startsWith("&") || unquotedValue.startsWith("*") ||
+			unquotedValue.startsWith("[") || unquotedValue.startsWith("{") ||
+			_containsLogicalOperator(unquotedValue) ||
+			_isBooleanValue(unquotedValue) || _isNullValue(unquotedValue)) {
+
+			return s;
+		}
+
+		return s.substring(1, s.length() - 1);
 	}
 
 	private String _formatDescription(String content) {
