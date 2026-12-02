@@ -11,6 +11,7 @@ import com.liferay.headless.commerce.delivery.order.dto.v1_0.PlacedOrderAddress;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
+import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 
@@ -47,7 +48,8 @@ public class PlacedOrderAddressDTOConverter
 			return new PlacedOrderAddress();
 		}
 
-		Country addressCountry = commerceAddress.getCountry();
+		Country addressCountry = _countryLocalService.fetchCountry(
+			commerceAddress.getCountryId());
 
 		Region addressRegion = commerceAddress.getRegion();
 
@@ -55,9 +57,22 @@ public class PlacedOrderAddressDTOConverter
 			{
 				setCity(commerceAddress::getCity);
 				setCountry(
-					() -> addressCountry.getTitle(
-						dtoConverterContext.getLocale()));
-				setCountryISOCode(addressCountry::getA2);
+					() -> {
+						if (addressCountry == null) {
+							return null;
+						}
+
+						return addressCountry.getTitle(
+							dtoConverterContext.getLocale());
+					});
+				setCountryISOCode(
+					() -> {
+						if (addressCountry == null) {
+							return StringPool.BLANK;
+						}
+
+						return addressCountry.getA2();
+					});
 				setDescription(commerceAddress::getDescription);
 				setExternalReferenceCode(
 					commerceAddress::getExternalReferenceCode);
@@ -94,5 +109,8 @@ public class PlacedOrderAddressDTOConverter
 
 	@Reference
 	private CommerceAddressService _commerceAddressService;
+
+	@Reference
+	private CountryLocalService _countryLocalService;
 
 }

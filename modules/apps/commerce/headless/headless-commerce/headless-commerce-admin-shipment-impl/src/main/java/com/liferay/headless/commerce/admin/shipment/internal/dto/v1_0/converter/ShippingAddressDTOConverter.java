@@ -11,6 +11,7 @@ import com.liferay.headless.commerce.admin.shipment.dto.v1_0.ShippingAddress;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
+import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 
@@ -42,12 +43,7 @@ public class ShippingAddressDTOConverter
 		return new ShippingAddress() {
 			{
 				setCity(commerceAddress::getCity);
-				setCountryISOCode(
-					() -> {
-						Country country = commerceAddress.getCountry();
-
-						return country.getA2();
-					});
+				setCountryISOCode(() -> _getCountryISOCode(commerceAddress));
 				setDescription(commerceAddress::getDescription);
 				setExternalReferenceCode(
 					commerceAddress::getExternalReferenceCode);
@@ -65,6 +61,17 @@ public class ShippingAddressDTOConverter
 		};
 	}
 
+	private String _getCountryISOCode(CommerceAddress commerceAddress) {
+		Country country = _countryLocalService.fetchCountry(
+			commerceAddress.getCountryId());
+
+		if (country == null) {
+			return StringPool.BLANK;
+		}
+
+		return country.getA2();
+	}
+
 	private String _getRegionISOCode(CommerceAddress commerceAddress)
 		throws Exception {
 
@@ -79,5 +86,8 @@ public class ShippingAddressDTOConverter
 
 	@Reference
 	private CommerceAddressService _commerceAddressService;
+
+	@Reference
+	private CountryLocalService _countryLocalService;
 
 }

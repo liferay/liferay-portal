@@ -51,6 +51,7 @@ import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -814,14 +815,24 @@ public class CartDTOConverter implements DTOConverter<CommerceOrder, Cart> {
 				setCountry(
 					() -> {
 						Country commerceAddressCountry =
-							commerceAddress.getCountry();
+							_countryLocalService.fetchCountry(
+								commerceAddress.getCountryId());
+
+						if (commerceAddressCountry == null) {
+							return null;
+						}
 
 						return commerceAddressCountry.getName(locale);
 					});
 				setCountryISOCode(
 					() -> {
 						Country commerceAddressCountry =
-							commerceAddress.getCountry();
+							_countryLocalService.fetchCountry(
+								commerceAddress.getCountryId());
+
+						if (commerceAddressCountry == null) {
+							return null;
+						}
 
 						return commerceAddressCountry.getA2();
 					});
@@ -931,6 +942,9 @@ public class CartDTOConverter implements DTOConverter<CommerceOrder, Cart> {
 
 	@Reference
 	private CommerceTermEntryLocalService _commerceTermEntryLocalService;
+
+	@Reference
+	private CountryLocalService _countryLocalService;
 
 	@Reference
 	private Language _language;

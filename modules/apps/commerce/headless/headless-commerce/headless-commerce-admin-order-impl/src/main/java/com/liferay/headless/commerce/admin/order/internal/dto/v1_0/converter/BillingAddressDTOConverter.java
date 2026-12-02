@@ -11,6 +11,7 @@ import com.liferay.headless.commerce.admin.order.dto.v1_0.BillingAddress;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
+import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 
@@ -43,12 +44,7 @@ public class BillingAddressDTOConverter
 		return new BillingAddress() {
 			{
 				setCity(commerceAddress::getCity);
-				setCountryISOCode(
-					() -> {
-						Country country = commerceAddress.getCountry();
-
-						return country.getA2();
-					});
+				setCountryISOCode(() -> _getCountryISOCode(commerceAddress));
 				setDescription(commerceAddress::getDescription);
 				setExternalReferenceCode(
 					commerceAddress::getExternalReferenceCode);
@@ -67,6 +63,17 @@ public class BillingAddressDTOConverter
 		};
 	}
 
+	private String _getCountryISOCode(CommerceAddress commerceAddress) {
+		Country country = _countryLocalService.fetchCountry(
+			commerceAddress.getCountryId());
+
+		if (country == null) {
+			return StringPool.BLANK;
+		}
+
+		return country.getA2();
+	}
+
 	private String _getRegionISOCode(CommerceAddress commerceAddress)
 		throws Exception {
 
@@ -81,5 +88,8 @@ public class BillingAddressDTOConverter
 
 	@Reference
 	private CommerceAddressService _commerceAddressService;
+
+	@Reference
+	private CountryLocalService _countryLocalService;
 
 }
