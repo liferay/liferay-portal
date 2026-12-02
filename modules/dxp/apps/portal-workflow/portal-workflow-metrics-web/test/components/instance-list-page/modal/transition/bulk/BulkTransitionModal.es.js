@@ -430,18 +430,9 @@ describe('The BulkTransitionModal component should', () => {
 		expect(alertError).toBeTruthy();
 	});
 
-	xit('Click "Show All" button, add a comment and retry patch request successfully', async () => {
+	xit('Add a comment and retry patch request successfully', async () => {
 		const addCommentButton = getAllByText('add-comment')[0];
 		const nextBtn = getByText('done');
-		const showAllButton = getByText('show-all');
-
-		fireEvent.click(showAllButton);
-
-		await act(async () => {
-			jest.runAllTimers();
-		});
-
-		expect(showAllButton).toHaveTextContent('show-less');
 
 		fireEvent.click(addCommentButton);
 
