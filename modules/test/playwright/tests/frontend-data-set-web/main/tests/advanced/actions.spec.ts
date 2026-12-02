@@ -503,3 +503,58 @@ test(
 		});
 	}
 );
+
+test(
+	'Shows the help text of the item actions in the table and list views',
+	{tag: '@LPD-118768'},
+	async ({fdsSamplePage, page}) => {
+		const helpText = 'These actions apply to Sample11.';
+
+		const views = [
+			{
+				items: fdsSamplePage.table.bodyRows,
+				visualizationMode: EFDSVisualizationMode.TABLE,
+			},
+			{
+				items: fdsSamplePage.list.items,
+				visualizationMode: EFDSVisualizationMode.LIST,
+			},
+		];
+
+		for (const {items, visualizationMode} of views) {
+			await test.step(`Check the help text in the ${visualizationMode} view`, async () => {
+				await fdsSamplePage.changeVisualizationMode({
+					page,
+					visualizationMode,
+				});
+
+				const openItemActions = async (title: string) => {
+					await items
+						.filter({has: page.getByText(title, {exact: true})})
+						.getByRole('button', {name: 'Actions'})
+						.click();
+				};
+
+				await openItemActions('Sample11');
+
+				await expect(
+					fdsSamplePage.dropdownMenu.getByRole('alert')
+				).toHaveText(helpText);
+
+				await page.keyboard.press('Escape');
+
+				await openItemActions('Sample12');
+
+				await expect(
+					fdsSamplePage.dropdownMenu.getByRole('menuitem').first()
+				).toBeVisible();
+
+				await expect(
+					fdsSamplePage.dropdownMenu.getByRole('alert')
+				).toBeHidden();
+
+				await page.keyboard.press('Escape');
+			});
+		}
+	}
+);
