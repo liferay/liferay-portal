@@ -59,7 +59,8 @@ public class ObjectEntryPermissionUtil {
 		throws PortalException {
 
 		if (_hasPermission(
-				actionId, accountEntry.getAccountEntryGroupId(), name,
+				actionId, accountEntry.getCompanyId(),
+				accountEntry.getAccountEntryGroupId(), name,
 				permissionChecker)) {
 
 			return true;
@@ -74,8 +75,8 @@ public class ObjectEntryPermissionUtil {
 				accountEntryOrganizationRel.getOrganization();
 
 			if (_hasPermission(
-					actionId, organization.getGroupId(), name,
-					permissionChecker)) {
+					actionId, organization.getCompanyId(),
+					organization.getGroupId(), name, permissionChecker)) {
 
 				return true;
 			}
@@ -84,7 +85,8 @@ public class ObjectEntryPermissionUtil {
 					organization.getAncestors()) {
 
 				if (_hasPermission(
-						actionId, ancestorOrganization.getGroupId(), name,
+						actionId, ancestorOrganization.getCompanyId(),
+						ancestorOrganization.getGroupId(), name,
 						permissionChecker)) {
 
 					return true;
@@ -96,15 +98,13 @@ public class ObjectEntryPermissionUtil {
 	}
 
 	private static boolean _hasPermission(
-			String actionId, long groupId, String name,
+			String actionId, long companyId, long groupId, String name,
 			PermissionChecker permissionChecker)
 		throws PortalException {
 
 		if (!permissionChecker.hasPermission(groupId, name, 0, actionId)) {
 			return false;
 		}
-
-		long companyId = permissionChecker.getCompanyId();
 
 		if (permissionChecker.isCompanyAdmin(companyId) ||
 			!permissionChecker.isGroupAdmin(groupId)) {
