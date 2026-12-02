@@ -16,11 +16,13 @@ import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Sergio González
+ * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
  */
 @Component(
 	property = "form.navigator.category.order:Integer=40",
 	service = FormNavigatorCategory.class
 )
+@Deprecated
 public class SitesGeneralFormNavigatorCategory
 	implements FormNavigatorCategory {
 

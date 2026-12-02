@@ -45,15 +45,35 @@ public class FormNavigatorConstants {
 		CATEGORY_KEY_ORGANIZATION_ORGANIZATION_INFORMATION =
 			"organization-information";
 
+	/**
+	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
+	 */
+	@Deprecated
 	public static final String CATEGORY_KEY_SITES_ADVANCED = "advanced";
 
+	/**
+	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
+	 */
+	@Deprecated
 	public static final String CATEGORY_KEY_SITES_GENERAL = "general";
 
+	/**
+	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
+	 */
+	@Deprecated
 	public static final String CATEGORY_KEY_SITES_LANGUAGES = "languages";
 
+	/**
+	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
+	 */
+	@Deprecated
 	public static final String CATEGORY_KEY_SITES_SEO =
 		"search-engine-optimization";
 
+	/**
+	 * @deprecated As of Cavanaugh (7.4.x), with no direct replacement
+	 */
+	@Deprecated
 	public static final String CATEGORY_KEY_SITES_SOCIAL = "social";
 
 	public static final String CATEGORY_KEY_USER_IDENTIFICATION =
