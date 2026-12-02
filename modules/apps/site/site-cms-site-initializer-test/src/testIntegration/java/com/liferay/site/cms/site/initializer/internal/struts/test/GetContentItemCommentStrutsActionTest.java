@@ -241,16 +241,16 @@ public class GetContentItemCommentStrutsActionTest {
 			_objectDefinitionLocalService.getObjectDefinition(
 				objectEntry.getObjectDefinitionId());
 
-		Role userRole = _roleLocalService.getRole(
+		Role role = _roleLocalService.getRole(
 			objectEntry.getCompanyId(), RoleConstants.USER);
 
 		_resourcePermissionLocalService.setResourcePermissions(
 			objectEntry.getCompanyId(), objectDefinition.getClassName(),
 			ResourceConstants.SCOPE_INDIVIDUAL,
 			String.valueOf(objectEntry.getObjectEntryId()),
-			userRole.getRoleId(), new String[0]);
+			role.getRoleId(), new String[0]);
 
-		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
+		role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
 		_resourcePermissionLocalService.setResourcePermissions(
 			objectEntry.getCompanyId(), objectDefinition.getClassName(),
