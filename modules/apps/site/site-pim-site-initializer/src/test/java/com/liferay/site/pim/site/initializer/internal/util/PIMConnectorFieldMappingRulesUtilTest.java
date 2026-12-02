@@ -127,19 +127,19 @@ public class PIMConnectorFieldMappingRulesUtilTest {
 		Assert.assertTrue(
 			PIMConnectorFieldMappingRulesUtil.isUseFirstNonemptySourceSupported(
 				new PIMConnectorChannelField(
-					RandomTestUtil.randomString(), false,
-					RandomTestUtil.randomString(), false,
-					ObjectFieldConstants.BUSINESS_TYPE_TEXT)));
-		Assert.assertFalse(
-			PIMConnectorFieldMappingRulesUtil.isUseFirstNonemptySourceSupported(
-				new PIMConnectorChannelField(
+					Collections.singletonList(RandomTestUtil.randomString()),
 					RandomTestUtil.randomString(), true,
 					RandomTestUtil.randomString(), false,
 					ObjectFieldConstants.BUSINESS_TYPE_TEXT)));
 		Assert.assertTrue(
 			PIMConnectorFieldMappingRulesUtil.isUseFirstNonemptySourceSupported(
 				new PIMConnectorChannelField(
-					Collections.singletonList(RandomTestUtil.randomString()),
+					RandomTestUtil.randomString(), false,
+					RandomTestUtil.randomString(), false,
+					ObjectFieldConstants.BUSINESS_TYPE_TEXT)));
+		Assert.assertFalse(
+			PIMConnectorFieldMappingRulesUtil.isUseFirstNonemptySourceSupported(
+				new PIMConnectorChannelField(
 					RandomTestUtil.randomString(), true,
 					RandomTestUtil.randomString(), false,
 					ObjectFieldConstants.BUSINESS_TYPE_TEXT)));
