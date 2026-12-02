@@ -381,9 +381,7 @@ public class FormItemManager {
 				continue;
 			}
 
-			if (_hasTypeInputFragmentEntryLink(
-					Collections.singletonList(fragmentEntryLink))) {
-
+			if (_isTypeInputFragmentEntryLink(fragmentEntryLink)) {
 				throw new FormContainerParentItemRequiredException();
 			}
 		}
@@ -417,9 +415,7 @@ public class FormItemManager {
 					continue;
 				}
 
-				if (_hasTypeInputFragmentEntryLink(
-						Collections.singletonList(fragmentEntryLink))) {
-
+				if (_isTypeInputFragmentEntryLink(fragmentEntryLink)) {
 					throw new FormContainerParentItemRequiredException();
 				}
 			}
@@ -1094,27 +1090,20 @@ public class FormItemManager {
 			layoutStructureItem.getParentItemId(), layoutStructure);
 	}
 
-	private boolean _hasTypeInputFragmentEntryLink(
-		List<FragmentEntryLink> fragmentEntryLinks) {
+	private boolean _isTypeInputFragmentEntryLink(
+		FragmentEntryLink fragmentEntryLink) {
 
-		for (FragmentEntryLink fragmentEntryLink : fragmentEntryLinks) {
-			if (!Objects.equals(
-					fragmentEntryLink.getType(),
-					FragmentConstants.TYPE_INPUT)) {
+		if (!Objects.equals(
+				fragmentEntryLink.getType(), FragmentConstants.TYPE_INPUT)) {
 
-				continue;
-			}
-
-			Set<String> fragmentEntryLinkFieldTypes =
-				_fragmentEntryLinkManager.getFragmentEntryLinkFieldTypes(
-					fragmentEntryLink.getFragmentEntryLinkId());
-
-			if (!fragmentEntryLinkFieldTypes.contains("localizationSelect")) {
-				return true;
-			}
+			return false;
 		}
 
-		return false;
+		Set<String> fragmentEntryLinkFieldTypes =
+			_fragmentEntryLinkManager.getFragmentEntryLinkFieldTypes(
+				fragmentEntryLink.getFragmentEntryLinkId());
+
+		return !fragmentEntryLinkFieldTypes.contains("localizationSelect");
 	}
 
 	@Reference
