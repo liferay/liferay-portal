@@ -5,7 +5,6 @@
 
 package com.liferay.portal.kernel.editor.configuration;
 
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactory;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 
@@ -22,17 +21,15 @@ public class EditorConfigurationFactoryUtil {
 		ThemeDisplay themeDisplay,
 		RequestBackedPortletURLFactory requestBackedPortletURLFactory) {
 
-		JSONObject configJSONObject = _editorConfigProvider.getConfigJSONObject(
-			portletName, editorConfigKey, editorName,
-			inputEditorTaglibAttributes, themeDisplay,
-			requestBackedPortletURLFactory);
-
-		EditorOptions editorOptions = _editorOptionsProvider.getEditorOptions(
-			portletName, editorConfigKey, editorName,
-			inputEditorTaglibAttributes, themeDisplay,
-			requestBackedPortletURLFactory);
-
-		return new EditorConfigurationImpl(configJSONObject, editorOptions);
+		return new EditorConfigurationImpl(
+			_editorConfigProvider.getConfigJSONObject(
+				portletName, editorConfigKey, editorName,
+				inputEditorTaglibAttributes, themeDisplay,
+				requestBackedPortletURLFactory),
+			_editorOptionsProvider.getEditorOptions(
+				portletName, editorConfigKey, editorName,
+				inputEditorTaglibAttributes, themeDisplay,
+				requestBackedPortletURLFactory));
 	}
 
 	private static final EditorConfigProvider _editorConfigProvider =
