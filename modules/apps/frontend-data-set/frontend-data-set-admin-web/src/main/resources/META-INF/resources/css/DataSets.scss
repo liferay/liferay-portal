@@ -5,9 +5,46 @@ html#{$cadmin-selector} .cadmin.fds-admin {
 	.orderable-table-sheet {
 		margin-top: 1rem;
 
-		.orderable-table.table-autofit td.cell-active,
-		.orderable-table.table-autofit th.cell-active {
-			min-width: 150px;
+		.orderable-table.table-autofit {
+			td,
+			th {
+				width: inherit;
+
+				&.actions-cell {
+					padding-right: 18px;
+					width: 0;
+				}
+
+				&.drag-handle-cell {
+					width: 0;
+				}
+
+				&.cell-active {
+					min-width: 150px;
+				}
+			}
+		}
+
+		.sheet-header {
+			border-bottom: 1px solid $gray-200;
+			margin-bottom: 0;
+		}
+
+		.management-bar {
+			margin-bottom: 12px;
+			min-height: initial;
+
+			> .container-fluid {
+				padding: 0;
+
+				> .navbar-nav {
+					gap: 16px;
+				}
+			}
+
+			.nav-btn {
+				margin: 0;
+			}
 		}
 
 		&.fds-admin-filter-list {
