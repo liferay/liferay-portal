@@ -5,15 +5,11 @@
 
 package com.liferay.frontend.js.loader.modules.extender.internal.resolution;
 
-import com.liferay.frontend.js.loader.modules.extender.internal.config.generator.JSConfigGeneratorModule;
-import com.liferay.frontend.js.loader.modules.extender.internal.config.generator.JSConfigGeneratorPackage;
 import com.liferay.frontend.js.loader.modules.extender.internal.configuration.Details;
-import com.liferay.frontend.js.loader.modules.extender.internal.resolution.adapter.JSConfigGeneratorBrowserModule;
 import com.liferay.frontend.js.loader.modules.extender.npm.JSModuleAlias;
 import com.liferay.frontend.js.loader.modules.extender.npm.JSPackage;
 import com.liferay.frontend.js.loader.modules.extender.npm.ModuleNameUtil;
 import com.liferay.frontend.js.loader.modules.extender.npm.NPMRegistry;
-import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -22,23 +18,13 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.url.builder.AbsolutePortalURLBuilder;
 import com.liferay.portal.url.builder.AbsolutePortalURLBuilderFactory;
 
-import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
-
-import java.net.URL;
 
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-
-import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceReference;
-import org.osgi.util.tracker.ServiceTracker;
-import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
  * @author Rodolfo Roza Miranda
@@ -47,8 +33,8 @@ public class BrowserModulesResolver {
 
 	public BrowserModulesResolver(
 		AbsolutePortalURLBuilderFactory absolutePortalURLBuilderFactory,
-		BundleContext bundleContext, JSONFactory jsonFactory,
-		NPMRegistry npmRegistry, Map<String, Object> properties) {
+		JSONFactory jsonFactory, NPMRegistry npmRegistry,
+		Map<String, Object> properties) {
 
 		_absolutePortalURLBuilderFactory = absolutePortalURLBuilderFactory;
 		_jsonFactory = jsonFactory;
@@ -56,75 +42,6 @@ public class BrowserModulesResolver {
 
 		_details = ConfigurableUtil.createConfigurable(
 			Details.class, properties);
-
-		_serviceTracker = ServiceTrackerFactory.open(
-			bundleContext,
-			"(&(objectClass=" + ServletContext.class.getName() +
-				")(osgi.web.contextpath=*))",
-			new ServiceTrackerCustomizer
-				<ServletContext, JSConfigGeneratorPackage>() {
-
-				@Override
-				public JSConfigGeneratorPackage addingService(
-					ServiceReference<ServletContext> serviceReference) {
-
-					Bundle bundle = serviceReference.getBundle();
-
-					URL url = bundle.getEntry(Details.CONFIG_JSON);
-
-					if (url == null) {
-						return null;
-					}
-
-					JSConfigGeneratorPackage jsConfigGeneratorPackage =
-						new JSConfigGeneratorPackage(
-							_details.applyVersioning(),
-							serviceReference.getBundle(),
-							(String)serviceReference.getProperty(
-								"osgi.web.contextpath"));
-
-					for (JSConfigGeneratorModule jsConfigGeneratorModule :
-							jsConfigGeneratorPackage.
-								getJSConfigGeneratorModules()) {
-
-						JSConfigGeneratorBrowserModule
-							jsConfigGeneratorBrowserModule =
-								new JSConfigGeneratorBrowserModule(
-									jsConfigGeneratorModule);
-
-						_browserModulesMap.put(
-							jsConfigGeneratorBrowserModule.getName(),
-							jsConfigGeneratorBrowserModule);
-					}
-
-					return jsConfigGeneratorPackage;
-				}
-
-				@Override
-				public void modifiedService(
-					ServiceReference<ServletContext> serviceReference,
-					JSConfigGeneratorPackage jsConfigGeneratorPackage) {
-				}
-
-				@Override
-				public void removedService(
-					ServiceReference<ServletContext> serviceReference,
-					JSConfigGeneratorPackage jsConfigGeneratorPackage) {
-
-					for (JSConfigGeneratorModule jsConfigGeneratorModule :
-							jsConfigGeneratorPackage.
-								getJSConfigGeneratorModules()) {
-
-						_browserModulesMap.remove(
-							jsConfigGeneratorModule.getId());
-					}
-				}
-
-			});
-	}
-
-	public void destroy() {
-		_serviceTracker.close();
 	}
 
 	public BrowserModulesResolution resolve(
@@ -282,12 +199,8 @@ public class BrowserModulesResolver {
 
 	private final AbsolutePortalURLBuilderFactory
 		_absolutePortalURLBuilderFactory;
-	private final Map<String, BrowserModule> _browserModulesMap =
-		new ConcurrentHashMap<>();
 	private final Details _details;
 	private final JSONFactory _jsonFactory;
 	private final NPMRegistry _npmRegistry;
-	private final ServiceTracker<ServletContext, JSConfigGeneratorPackage>
-		_serviceTracker;
 
 }

@@ -44,10 +44,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
@@ -67,12 +65,10 @@ public class JSResolveModulesServlet extends HttpServlet {
 
 	@Activate
 	@Modified
-	protected void activate(
-		BundleContext bundleContext, Map<String, Object> properties) {
-
+	protected void activate(Map<String, Object> properties) {
 		_browserModulesResolver = new BrowserModulesResolver(
-			_absolutePortalURLBuilderFactory, bundleContext, _jsonFactory,
-			_npmRegistry, properties);
+			_absolutePortalURLBuilderFactory, _jsonFactory, _npmRegistry,
+			properties);
 
 		Details details = ConfigurableUtil.createConfigurable(
 			Details.class, properties);
@@ -84,11 +80,6 @@ public class JSResolveModulesServlet extends HttpServlet {
 
 			_maxRequestLength = _MAX_REQUEST_LENGTH;
 		}
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_browserModulesResolver.destroy();
 	}
 
 	@Override
