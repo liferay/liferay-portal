@@ -17,9 +17,9 @@ components:
                     type: string
                 quoted:
                     enum:
-                        -   "ERROR"
-                        -   'OK'
-                        -   "urn:ietf:params:scim"
+                        -   ERROR
+                        -   OK
+                        -   urn:ietf:params:scim
                     type: string
                 template:
                     enum: [{{ .Values.value }}]
@@ -34,7 +34,7 @@ paths:
     "/sample":
         get:
             tags:
-                -   "Sample"
+                -   Sample
 rules:
     -   apiGroups:
             -   ""

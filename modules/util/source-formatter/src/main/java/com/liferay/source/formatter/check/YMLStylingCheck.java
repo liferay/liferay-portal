@@ -17,6 +17,7 @@ import com.liferay.source.formatter.check.util.YMLSourceUtil;
 
 import java.io.IOException;
 
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -106,7 +107,7 @@ public class YMLStylingCheck extends BaseFileCheck {
 			String unquotedValue = s.substring(1, s.length() - 1);
 
 			if (unquotedValue.contains(": ") || unquotedValue.contains("\\") ||
-				unquotedValue.endsWith(":") ||
+				unquotedValue.contains("{{") || unquotedValue.endsWith(":") ||
 				unquotedValue.matches("-?\\d+(\\.\\d*)?") ||
 				unquotedValue.startsWith("#") ||
 				unquotedValue.startsWith("%") ||
@@ -236,9 +237,14 @@ public class YMLStylingCheck extends BaseFileCheck {
 			String leadingSpaces = null;
 			String line = null;
 			int lineNumber = 0;
+			String trimmedLine = null;
 
 			while ((line = unsyncBufferedReader.readLine()) != null) {
 				lineNumber++;
+
+				String previousTrimmedLine = trimmedLine;
+
+				trimmedLine = StringUtil.trimLeading(line);
 
 				if (insideBlockStyle) {
 					leadingSpaces = SourceUtil.getLeadingSpaces(line);
@@ -257,12 +263,22 @@ public class YMLStylingCheck extends BaseFileCheck {
 					insideBlockStyle = true;
 				}
 
-				String trimmedLine = StringUtil.trimLeading(line);
-
 				int x = trimmedLine.indexOf(": ");
 
 				if (x == -1) {
-					continue;
+					if (!Objects.equals(previousTrimmedLine, "-")) {
+						continue;
+					}
+
+					String newValue = _fixQuotes(trimmedLine);
+
+					if (trimmedLine.equals(newValue)) {
+						continue;
+					}
+
+					return StringUtil.replaceFirst(
+						content, trimmedLine, newValue,
+						getLineStartPos(content, lineNumber));
 				}
 
 				String key = trimmedLine.substring(0, x);

@@ -5,4 +5,4 @@ etc_hosts: |
         www.fox.com: 127.0.0.1
     }
 tags:
-    -   "Guest"
+    -   Guest

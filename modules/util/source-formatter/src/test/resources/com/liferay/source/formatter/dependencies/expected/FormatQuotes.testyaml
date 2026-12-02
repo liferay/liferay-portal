@@ -24,3 +24,11 @@ name6: "value:"
 name7: "value: 1"
 name8: http://
 name9: "%A"
+name10:
+    -   ""
+    -   "*"
+    -   -c
+    -   namespaces
+    -   "true"
+    -   "--port={{ .Values.port }}"
+    -   value
