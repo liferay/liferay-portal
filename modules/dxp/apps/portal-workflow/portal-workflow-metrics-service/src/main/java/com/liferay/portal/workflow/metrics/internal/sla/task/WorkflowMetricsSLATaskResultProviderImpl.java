@@ -147,10 +147,10 @@ public class WorkflowMetricsSLATaskResultProviderImpl
 			return Collections.emptyList();
 		}
 
+		SearchSearchRequest searchSearchRequest = new SearchSearchRequest();
+
 		String indexName = _indexNameBuilder.getIndexName(
 			kaleoTaskInstanceToken.getCompanyId());
-
-		SearchSearchRequest searchSearchRequest = new SearchSearchRequest();
 
 		searchSearchRequest.setIndexNames(
 			indexName +
