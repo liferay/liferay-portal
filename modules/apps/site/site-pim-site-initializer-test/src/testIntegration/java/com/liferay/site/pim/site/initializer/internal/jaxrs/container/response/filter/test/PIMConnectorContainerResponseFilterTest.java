@@ -177,11 +177,11 @@ public class PIMConnectorContainerResponseFilterTest {
 			"failed", jsonObject.getString("lastExecutionStatus"));
 		Assert.assertEquals("complete", jsonObject.getString("mappingStatus"));
 
+		Assert.assertEquals(1, jsonArray.length());
+
 		jsonObject = HTTPTestUtil.invokeToJSONObject(
 			null, _objectEntryPath + "/pimConnectorToPIMConnectorFieldMappings",
 			Http.Method.GET);
-
-		Assert.assertEquals(1, jsonArray.length());
 
 		jsonArray = jsonObject.getJSONArray("items");
 

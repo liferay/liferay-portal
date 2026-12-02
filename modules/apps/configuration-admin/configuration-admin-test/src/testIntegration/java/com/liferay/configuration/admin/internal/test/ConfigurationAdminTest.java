@@ -66,15 +66,15 @@ public class ConfigurationAdminTest {
 
 		Assert.assertEquals("value2", properties.get("key1"));
 
+		Assert.assertEquals(
+			Arrays.toString(configurations), 1, configurations.length);
+
 		configuration = _configurationAdmin.getConfiguration(
 			ConfigurationAdminTest.class.getName());
 
 		properties = configuration.getProperties();
 
 		Assert.assertEquals("value2", properties.get("key1"));
-
-		Assert.assertEquals(
-			Arrays.toString(configurations), 1, configurations.length);
 	}
 
 	private Configuration _configuration;

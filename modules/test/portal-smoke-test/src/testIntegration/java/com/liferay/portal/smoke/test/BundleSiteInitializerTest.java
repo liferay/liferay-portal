@@ -3605,6 +3605,8 @@ public class BundleSiteInitializerTest {
 			"Test Public Child Layout",
 			layout.getName(LocaleUtil.getSiteDefault()));
 
+		Assert.assertEquals(layouts.toString(), 1, layouts.size());
+
 		layout = _layoutLocalService.getLayoutByFriendlyURL(
 			_group.getGroupId(), false, "/test-public-permissions-layout");
 
@@ -3664,8 +3666,6 @@ public class BundleSiteInitializerTest {
 		Assert.assertEquals(
 			PropsUtil.get("default.guest.public.layout.friendly.url"),
 			layout.getFriendlyURL(LocaleUtil.getSiteDefault()));
-
-		Assert.assertEquals(layouts.toString(), 1, layouts.size());
 
 		SitePageResource.Builder sitePageResourceBuilder =
 			_sitePageResourceFactory.create();
@@ -3756,6 +3756,8 @@ public class BundleSiteInitializerTest {
 			"Test Public Child Layout",
 			layout.getName(LocaleUtil.getSiteDefault()));
 
+		Assert.assertEquals(layouts.toString(), 1, layouts.size());
+
 		layout = _layoutLocalService.getLayoutByFriendlyURL(
 			_group.getGroupId(), false, "/test-public-permissions-layout");
 
@@ -3815,8 +3817,6 @@ public class BundleSiteInitializerTest {
 		Assert.assertEquals(
 			PropsUtil.get("default.guest.public.layout.friendly.url"),
 			layout.getFriendlyURL(LocaleUtil.getSiteDefault()));
-
-		Assert.assertEquals(layouts.toString(), 1, layouts.size());
 
 		SitePageResource.Builder sitePageResourceBuilder =
 			_sitePageResourceFactory.create();

@@ -852,6 +852,9 @@ public class ObjectEntryResourceNestedFieldsTest
 		Assert.assertNull(
 			objectEntryJSONObject.getJSONObject("systemProperties"));
 
+		Assert.assertEquals(
+			itemsJSONArray.toString(), 1, itemsJSONArray.length());
+
 		objectEntryJSONObject = getNestedFieldsObjectEntryJSONObject(
 			null, "systemProperties.objectDefinitionBrief", objectDefinition);
 
@@ -871,9 +874,6 @@ public class ObjectEntryResourceNestedFieldsTest
 			objectDefinition.getObjectFolderExternalReferenceCode(),
 			objectDefinitionBriefJSONObject.getString(
 				"objectFolderExternalReferenceCode"));
-
-		Assert.assertEquals(
-			itemsJSONArray.toString(), 1, itemsJSONArray.length());
 	}
 
 	@Test

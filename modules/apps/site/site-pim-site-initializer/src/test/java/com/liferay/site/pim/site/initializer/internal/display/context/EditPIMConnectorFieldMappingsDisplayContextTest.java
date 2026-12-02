@@ -253,6 +253,8 @@ public class EditPIMConnectorFieldMappingsDisplayContextTest {
 		Assert.assertEquals("dynamicValue", jsonObject.getString("type"));
 		Assert.assertEquals("sku", jsonObject.getString("sourceFieldName"));
 
+		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
+
 		jsonObject = (JSONObject)reactData.get("mappingRule");
 
 		Assert.assertEquals(4, jsonObject.getLong("id"));
@@ -262,8 +264,6 @@ public class EditPIMConnectorFieldMappingsDisplayContextTest {
 		Assert.assertEquals(80, jsonObject.getInt("truncateLength"));
 		Assert.assertTrue(jsonObject.getBoolean("urlEncode"));
 		Assert.assertTrue(jsonObject.getBoolean("useFirstNonemptySource"));
-
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 
 		jsonArray = (JSONArray)reactData.get("objectDefinitions");
 
@@ -316,12 +316,12 @@ public class EditPIMConnectorFieldMappingsDisplayContextTest {
 
 		jsonArray = (JSONArray)reactData.get("fieldMappings");
 
+		Assert.assertEquals(jsonArray.toString(), 0, jsonArray.length());
+
 		jsonObject = (JSONObject)reactData.get("mappingRule");
 
 		Assert.assertEquals(0, jsonObject.getLong("id"));
 		Assert.assertFalse(jsonObject.getBoolean("stripHTMLTags"));
-
-		Assert.assertEquals(jsonArray.toString(), 0, jsonArray.length());
 
 		PIMConnector pimConnector = Mockito.mock(PIMConnector.class);
 
