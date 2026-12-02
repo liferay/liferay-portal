@@ -129,6 +129,11 @@ public class UserFacetedSearcherTest extends BaseFacetedSearcherTestCase {
 				}
 
 				@Override
+				public boolean isCompanyAdmin() {
+					return true;
+				}
+
+				@Override
 				public boolean isCompanyAdmin(long companyId) {
 					return true;
 				}

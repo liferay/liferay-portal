@@ -350,6 +350,11 @@ public class UserSearchFixture {
 				}
 
 				@Override
+				public boolean isCompanyAdmin() {
+					return true;
+				}
+
+				@Override
 				public boolean isCompanyAdmin(long companyId) {
 					return true;
 				}
