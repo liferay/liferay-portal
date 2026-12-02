@@ -5,6 +5,7 @@
 
 package com.liferay.jenkins.results.parser;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 
 import java.util.HashMap;
@@ -123,6 +124,26 @@ public class JenkinsAPIUtil {
 			getLastCompletedBuildJSONObject(jobURL, "number");
 
 		return lastCompletedBuildJSONObject.getInt("number");
+	}
+
+	public static boolean isBuildAvailable(String buildURL) {
+		if (!JenkinsResultsParserUtil.isURL(buildURL)) {
+			return true;
+		}
+
+		try {
+			JenkinsResultsParserUtil.toString(
+				JenkinsResultsParserUtil.getLocalURL(buildURL) +
+					"/api/json?tree=number",
+				false, 0, 0, 5000);
+		}
+		catch (FileNotFoundException fileNotFoundException) {
+			return false;
+		}
+		catch (IOException ioException) {
+		}
+
+		return true;
 	}
 
 }

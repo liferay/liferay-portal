@@ -13,7 +13,6 @@ import com.liferay.jenkins.results.parser.JenkinsMaster;
 import com.liferay.jenkins.results.parser.JenkinsResultsParserUtil;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 
 import java.util.ArrayList;
@@ -317,23 +316,7 @@ public abstract class BasePersistentResource implements PersistentResource {
 	}
 
 	protected boolean isBuildDiscarded(String buildURL) {
-		if (!JenkinsResultsParserUtil.isURL(buildURL)) {
-			return false;
-		}
-
-		try {
-			JenkinsResultsParserUtil.toString(
-				JenkinsResultsParserUtil.getLocalURL(buildURL) +
-					"/api/json?tree=number",
-				false, 0, 0, 5000);
-		}
-		catch (FileNotFoundException fileNotFoundException) {
-			return true;
-		}
-		catch (IOException ioException) {
-		}
-
-		return false;
+		return !JenkinsAPIUtil.isBuildAvailable(buildURL);
 	}
 
 	protected boolean isController() {
