@@ -43,9 +43,8 @@ public class DocumentLibraryOSGiCommands implements OSGiCommands {
 
 		if (storeAreaProcessor == null) {
 			System.out.println(
-				"Do nothing because the selected store " +
-					PropsValues.DL_STORE_IMPL +
-						" does not support store areas.");
+				"The selected store " + PropsValues.DL_STORE_IMPL +
+					" does not support store areas");
 
 			return;
 		}
@@ -67,16 +66,16 @@ public class DocumentLibraryOSGiCommands implements OSGiCommands {
 					GetterUtil.getLong(companyId));
 
 				System.out.printf(
-					"Successfully updated document library storage quota for " +
-						"company %s%n",
+					"Updated the document library storage quota for company " +
+						"%s%n",
 					companyId);
 			}
 			catch (Exception exception) {
 				_log.error(exception);
 
 				System.out.printf(
-					"Unable to update document library storage quota for " +
-						"company %s. See server log for more details.%n",
+					"Unable to update the document library storage quota for " +
+						"company %s. See the server log for more details.%n",
 					companyId);
 			}
 		}
