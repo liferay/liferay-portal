@@ -75,10 +75,8 @@ public class FastlyCDNProviderTest {
 
 		_assertOptions(
 			StringBundler.concat(
-				"https://api.fastly.com/service/", _SERVICE_ID, "/purge_all"));
-
-		Assert.assertNull(_options.getHeader("Fastly-Soft-Purge"));
-		Assert.assertNull(_options.getHeader("Surrogate-Key"));
+				"https://api.fastly.com/service/", _SERVICE_ID, "/purge_all"),
+			null, null);
 	}
 
 	@Test
@@ -102,22 +100,27 @@ public class FastlyCDNProviderTest {
 				_CREDENTIAL, true));
 
 		_assertOptions(
-			StringBundler.concat(endpoint, "/service/", _SERVICE_ID, "/purge"));
+			StringBundler.concat(endpoint, "/service/", _SERVICE_ID, "/purge"),
+			"1", StringBundler.concat(cacheTag1, " ", cacheTag2));
 
-		Assert.assertEquals("1", _options.getHeader("Fastly-Soft-Purge"));
-		Assert.assertEquals(
-			StringBundler.concat(cacheTag1, " ", cacheTag2),
-			_options.getHeader("Surrogate-Key"));
+		String cacheTag3 = RandomTestUtil.randomString();
 
 		_fastlyCDNProvider.purgeByCacheTags(
-			Arrays.asList(RandomTestUtil.randomString()), _cdnConfiguration,
-			_CREDENTIAL, false);
+			Arrays.asList(cacheTag3), _cdnConfiguration, _CREDENTIAL, false);
 
-		Assert.assertNull(_options.getHeader("Fastly-Soft-Purge"));
+		_assertOptions(
+			StringBundler.concat(endpoint, "/service/", _SERVICE_ID, "/purge"),
+			null, cacheTag3);
 	}
 
-	private void _assertOptions(String location) {
+	private void _assertOptions(
+		String location, String softPurgeHeader, String surrogateKeyHeader) {
+
 		Assert.assertEquals(_CREDENTIAL, _options.getHeader("Fastly-Key"));
+		Assert.assertEquals(
+			softPurgeHeader, _options.getHeader("Fastly-Soft-Purge"));
+		Assert.assertEquals(
+			surrogateKeyHeader, _options.getHeader("Surrogate-Key"));
 		Assert.assertEquals(location, _options.getLocation());
 		Assert.assertTrue(_options.isPost());
 	}
