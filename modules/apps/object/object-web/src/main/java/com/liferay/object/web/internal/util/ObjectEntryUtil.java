@@ -712,16 +712,22 @@ public class ObjectEntryUtil {
 
 		for (String relatedObjectEntryId : relatedObjectEntryIds) {
 			try {
-				if (systemObjectDefinitionManager != null) {
-					systemObjectDefinitionManager.checkModelResourcePermission(
+				if (systemObjectDefinitionManager == null) {
+					ObjectEntryServiceUtil.checkModelResourcePermission(
 						relatedObjectDefinition.getObjectDefinitionId(),
-						permissionChecker,
 						GetterUtil.getLong(relatedObjectEntryId),
 						ActionKeys.VIEW);
 				}
-				else {
-					ObjectEntryServiceUtil.checkModelResourcePermission(
-						relatedObjectDefinition.getObjectDefinitionId(),
+				else if (!systemObjectDefinitionManager.
+							hasModelResourcePermission(
+								relatedObjectDefinition.getObjectDefinitionId(),
+								permissionChecker,
+								GetterUtil.getLong(relatedObjectEntryId),
+								ActionKeys.VIEW)) {
+
+					throw new PrincipalException.MustHavePermission(
+						permissionChecker,
+						relatedObjectDefinition.getClassName(),
 						GetterUtil.getLong(relatedObjectEntryId),
 						ActionKeys.VIEW);
 				}
