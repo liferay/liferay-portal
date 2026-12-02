@@ -5,10 +5,10 @@
 
 package com.liferay.portal.security.auth;
 
+import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Portlet;
-import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletURL;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -27,17 +27,9 @@ import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-
-import org.osgi.framework.ServiceReference;
-import org.osgi.util.tracker.ServiceTracker;
-import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
  * @author Tomas Polesovsky
@@ -45,18 +37,17 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 public class MVCPortletAuthTokenWhitelist extends BaseAuthTokenWhitelist {
 
 	public MVCPortletAuthTokenWhitelist() {
-		trackWhitelistServices(
-			"auth.token.ignore.mvc.action", MVCActionCommand.class,
-			_portletCSRFWhitelist);
-		trackWhitelistServices(
-			"portlet.add.default.resource.check.whitelist.mvc.action",
-			MVCActionCommand.class, _portletInvocationWhitelistAction);
-		trackWhitelistServices(
-			"portlet.add.default.resource.check.whitelist.mvc.action",
-			MVCRenderCommand.class, _portletInvocationWhitelistRender);
-		trackWhitelistServices(
-			"portlet.add.default.resource.check.whitelist.mvc.action",
-			MVCResourceCommand.class, _portletInvocationWhitelistResource);
+		_portletCSRFWhitelist = _openWhitelist(
+			MVCActionCommand.class, "auth.token.ignore.mvc.action");
+		_portletInvocationWhitelistAction = _openWhitelist(
+			MVCActionCommand.class,
+			"portlet.add.default.resource.check.whitelist.mvc.action");
+		_portletInvocationWhitelistRender = _openWhitelist(
+			MVCRenderCommand.class,
+			"portlet.add.default.resource.check.whitelist.mvc.action");
+		_portletInvocationWhitelistResource = _openWhitelist(
+			MVCResourceCommand.class,
+			"portlet.add.default.resource.check.whitelist.mvc.action");
 	}
 
 	@Override
@@ -184,22 +175,6 @@ public class MVCPortletAuthTokenWhitelist extends BaseAuthTokenWhitelist {
 			portletName, StringPool.POUND, whitelistAction);
 	}
 
-	protected void trackWhitelistServices(
-		String whitelistName, Class<?> serviceClass, Set<String> whiteList) {
-
-		ServiceTracker<Object, Object> serviceTracker = new ServiceTracker<>(
-			SystemBundleUtil.getBundleContext(),
-			SystemBundleUtil.createFilter(
-				StringBundler.concat(
-					"(&(&(", whitelistName, "=*)(jakarta.portlet.name=*))",
-					"(objectClass=", serviceClass.getName(), "))")),
-			new TokenWhitelistTrackerCustomizer(whiteList));
-
-		serviceTracker.open();
-
-		serviceTrackers.add(serviceTracker);
-	}
-
 	private boolean _contains(
 		String portletId, Set<String> whitelist, String item) {
 
@@ -230,64 +205,34 @@ public class MVCPortletAuthTokenWhitelist extends BaseAuthTokenWhitelist {
 		return true;
 	}
 
-	private final Set<String> _portletCSRFWhitelist = Collections.newSetFromMap(
-		new ConcurrentHashMap<>());
-	private final Set<String> _portletInvocationWhitelistAction =
-		Collections.newSetFromMap(new ConcurrentHashMap<>());
-	private final Set<String> _portletInvocationWhitelistRender =
-		Collections.newSetFromMap(new ConcurrentHashMap<>());
-	private final Set<String> _portletInvocationWhitelistResource =
-		Collections.newSetFromMap(new ConcurrentHashMap<>());
+	private Set<String> _openWhitelist(
+		Class<?> serviceClass, String whitelistName) {
 
-	private class TokenWhitelistTrackerCustomizer
-		implements ServiceTrackerCustomizer<Object, Object> {
+		return openWhitelist(
+			StringBundler.concat(
+				"(&(&(", whitelistName, "=*)(jakarta.portlet.name=*))",
+				"(objectClass=", serviceClass.getName(), "))"),
+			_serviceReferenceMapper);
+	}
 
-		public TokenWhitelistTrackerCustomizer(Set<String> whitelist) {
-			_whitelist = whitelist;
-		}
+	private final Set<String> _portletCSRFWhitelist;
+	private final Set<String> _portletInvocationWhitelistAction;
+	private final Set<String> _portletInvocationWhitelistRender;
+	private final Set<String> _portletInvocationWhitelistResource;
 
-		@Override
-		public Object addingService(ServiceReference<Object> serviceReference) {
-			Collection<String> whitelistValues = new ArrayList<>();
-
+	private final ServiceReferenceMapper<String, Object>
+		_serviceReferenceMapper = (serviceReference, emitter) -> {
+			List<String> portletNames = StringUtil.asList(
+				serviceReference.getProperty("jakarta.portlet.name"));
 			List<String> whitelistActions = StringUtil.asList(
 				serviceReference.getProperty("mvc.command.name"));
 
-			List<String> portletNames = StringUtil.asList(
-				serviceReference.getProperty("jakarta.portlet.name"));
-
 			for (String portletName : portletNames) {
 				for (String whitelistAction : whitelistActions) {
-					whitelistValues.add(
+					emitter.emit(
 						getWhitelistValue(portletName, whitelistAction));
 				}
 			}
-
-			_whitelist.addAll(whitelistValues);
-
-			return whitelistValues;
-		}
-
-		@Override
-		public void modifiedService(
-			ServiceReference<Object> serviceReference, Object object) {
-
-			removedService(serviceReference, object);
-
-			addingService(serviceReference);
-		}
-
-		@Override
-		public void removedService(
-			ServiceReference<Object> serviceReference, Object object) {
-
-			Collection<String> whitelistValues = (Collection<String>)object;
-
-			_whitelist.removeAll(whitelistValues);
-		}
-
-		private final Set<String> _whitelist;
-
-	}
+		};
 
 }

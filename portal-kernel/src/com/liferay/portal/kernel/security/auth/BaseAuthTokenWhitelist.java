@@ -24,7 +24,6 @@ import java.util.Set;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
 import org.osgi.framework.ServiceRegistration;
-import org.osgi.util.tracker.ServiceTracker;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
@@ -73,10 +72,6 @@ public abstract class BaseAuthTokenWhitelist implements AuthTokenWhitelist {
 	protected void destroy() {
 		serviceRegistrations.forEach(ServiceRegistration::unregister);
 
-		for (ServiceTracker<?, ?> serviceTracker : serviceTrackers) {
-			serviceTracker.close();
-		}
-
 		for (ServiceTrackerMap<?, ?> serviceTrackerMap : _serviceTrackerMaps) {
 			serviceTrackerMap.close();
 		}
@@ -114,8 +109,6 @@ public abstract class BaseAuthTokenWhitelist implements AuthTokenWhitelist {
 	}
 
 	protected final List<ServiceRegistration<?>> serviceRegistrations =
-		new ArrayList<>();
-	protected final List<ServiceTracker<Object, Object>> serviceTrackers =
 		new ArrayList<>();
 
 	private final BundleContext _bundleContext =
