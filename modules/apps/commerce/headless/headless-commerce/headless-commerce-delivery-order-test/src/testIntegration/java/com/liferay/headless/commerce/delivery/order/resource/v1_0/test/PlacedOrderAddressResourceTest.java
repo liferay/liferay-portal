@@ -42,6 +42,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
@@ -106,6 +107,14 @@ public class PlacedOrderAddressResourceTest
 			null, _country.getCountryId(), true, RandomTestUtil.randomString(),
 			RandomTestUtil.nextDouble(), RandomTestUtil.randomString(),
 			_serviceContext);
+	}
+
+	@Override
+	@Test
+	public void testGetPlacedOrderPlacedOrderBillingAddress() throws Exception {
+		super.testGetPlacedOrderPlacedOrderBillingAddress();
+
+		_testGetPlacedOrderPlacedOrderBillingAddressWithoutCountry();
 	}
 
 	@Ignore
@@ -293,6 +302,28 @@ public class PlacedOrderAddressResourceTest
 		throws Exception {
 
 		return _commerceOrder.getCommerceOrderId();
+	}
+
+	private void _testGetPlacedOrderPlacedOrderBillingAddressWithoutCountry()
+		throws Exception {
+
+		PlacedOrderAddress placedOrderAddress =
+			_updateBillingAndShippingAddresses();
+
+		Address address = _addressLocalService.getAddress(
+			placedOrderAddress.getId());
+
+		address.setCountryId(0);
+
+		address = _addressLocalService.updateAddress(address);
+
+		placedOrderAddress =
+			placedOrderAddressResource.getPlacedOrderPlacedOrderBillingAddress(
+				_commerceOrder.getCommerceOrderId());
+
+		Assert.assertEquals(address.getCity(), placedOrderAddress.getCity());
+		Assert.assertEquals(
+			StringPool.BLANK, placedOrderAddress.getCountryISOCode());
 	}
 
 	private PlacedOrderAddress _updateBillingAndShippingAddresses()
