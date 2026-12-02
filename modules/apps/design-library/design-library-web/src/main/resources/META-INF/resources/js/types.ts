@@ -41,6 +41,7 @@ export interface DesignAsset {
 		externalReferenceCode: string;
 		markedAsDefault?: boolean;
 		name: string;
+		status?: 'Approved' | 'Draft';
 	};
 	entryClassName: string;
 }

@@ -6,6 +6,7 @@
 		"@clayui/drop-down": "^3.167.0",
 		"@clayui/form": "^3.167.0",
 		"@clayui/icon": "^3.167.0",
+		"@clayui/label": "^3.167.0",
 		"@clayui/link": "^3.167.0",
 		"@clayui/loading-indicator": "^3.167.0",
 		"@clayui/modal": "^3.167.0",

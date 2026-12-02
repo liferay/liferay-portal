@@ -11,10 +11,12 @@ import classNames from 'classnames';
 import React, {useId} from 'react';
 
 import {DesignLibrary} from '../../types';
+import DraftLabel from './DraftLabel';
 import MarkedAsDefaultIcon from './MarkedAsDefaultIcon';
 
 export interface BaseLinkRendererProps {
 	action?: IItemsActions;
+	draft?: boolean;
 	itemData: DesignLibrary;
 	markedAsDefault?: boolean;
 	value: string;
@@ -22,6 +24,7 @@ export interface BaseLinkRendererProps {
 
 export function BaseLinkRenderer({
 	action,
+	draft,
 	itemData,
 	markedAsDefault,
 	stickerClassName,
@@ -33,11 +36,19 @@ export function BaseLinkRenderer({
 	stickerStyle?: React.CSSProperties;
 	symbol: string;
 }) {
+	const draftLabelId = useId();
 	const markedAsDefaultIconId = useId();
 
-	if (!action?.href && !markedAsDefault) {
+	if (!action?.href && !draft && !markedAsDefault) {
 		return <>{value}</>;
 	}
+
+	const describedBy = [
+		draft && draftLabelId,
+		markedAsDefault && markedAsDefaultIconId,
+	]
+		.filter(Boolean)
+		.join(' ');
 
 	return (
 		<div className="align-items-center d-flex table-list-title">
@@ -57,9 +68,7 @@ export function BaseLinkRenderer({
 					</ClaySticker>
 
 					<ClayLink
-						aria-describedby={
-							markedAsDefault ? markedAsDefaultIconId : undefined
-						}
+						aria-describedby={describedBy || undefined}
 						aria-label={value}
 						className="align-items-center d-inline-flex"
 						data-senna-off
@@ -81,9 +90,11 @@ export function BaseLinkRenderer({
 				<>
 					<span>{value}</span>
 
-					<MarkedAsDefaultIcon />
+					{markedAsDefault && <MarkedAsDefaultIcon />}
 				</>
 			)}
+
+			{draft && <DraftLabel id={draftLabelId} />}
 		</div>
 	);
 }
