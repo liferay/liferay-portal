@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.osb.faro.web.internal.model.listener;
+package com.liferay.osb.faro.internal.model.listener;
 
 import com.liferay.osb.faro.model.FaroProject;
-import com.liferay.osb.faro.web.internal.helper.WorkspaceSiteHelper;
+import com.liferay.osb.faro.internal.helper.WorkspaceSiteHelper;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModelListener;
