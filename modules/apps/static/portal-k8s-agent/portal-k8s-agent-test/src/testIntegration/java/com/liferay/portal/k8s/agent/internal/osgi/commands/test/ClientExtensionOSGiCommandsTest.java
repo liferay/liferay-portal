@@ -220,7 +220,7 @@ public class ClientExtensionOSGiCommandsTest {
 		Assert.assertTrue(lines.length >= 3);
 		Assert.assertTrue(
 			lines[0].matches(
-				"\\| pid\\s*\\| name\\s*\\| type\\s*\\| webId\\s*\\|"));
+				"\\| PID\\s*\\| Name\\s*\\| Type\\s*\\| Web ID\\s*\\|"));
 		Assert.assertTrue(
 			lines[2].matches(
 				StringBundler.concat(

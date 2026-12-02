@@ -205,7 +205,7 @@ public class ClientExtensionOSGiCommands implements OSGiCommands {
 			"| %-", idWidth, "s | %-", nameWidth, "s | %-", typeWidth, "s | %-",
 			webIdWidth, "s |%n");
 
-		System.out.printf(formatString, "pid", "name", "type", "webId");
+		System.out.printf(formatString, "PID", "Name", "Type", "Web ID");
 
 		int totalWidth = idWidth + nameWidth + typeWidth + webIdWidth + 14;
 
