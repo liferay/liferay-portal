@@ -301,6 +301,30 @@ public class BookmarksFolderServiceTest {
 		Assert.assertEquals(Arrays.toString(documents), 2, documents.length);
 	}
 
+	@Test
+	@TestInfo("LPD-117356")
+	public void testUpdateFolder() throws Exception {
+		BookmarksFolder folder = BookmarksTestUtil.addFolder(
+			_group.getGroupId(), RandomTestUtil.randomString());
+
+		User user = _addUser(folder);
+
+		BookmarksFolder parentFolder = BookmarksTestUtil.addFolder(
+			_group.getGroupId(), RandomTestUtil.randomString());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user, PermissionCheckerFactoryUtil.create(user))) {
+
+			_assertMustHavePermission(
+				ActionKeys.ADD_FOLDER,
+				() -> BookmarksFolderServiceUtil.updateFolder(
+					folder.getFolderId(), parentFolder.getFolderId(),
+					folder.getName(), folder.getDescription(),
+					ServiceContextTestUtil.getServiceContext(
+						_group.getGroupId(), user.getUserId())));
+		}
+	}
+
 	@Rule
 	public SearchTestRule searchTestRule = new SearchTestRule();
 
