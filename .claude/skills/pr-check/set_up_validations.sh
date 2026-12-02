@@ -14,7 +14,8 @@ function main {
 
 	local skipped_validations_regex="/workspaces/source-format\.md$"
 
-	if git remote --verbose | grep --extended-regexp "[:/]liferay/liferay-portal-ee(\.git)? " > /dev/null
+	if git remote --verbose | grep --extended-regexp "[:/]liferay/liferay-portal-ee(\.git)? " > /dev/null &&
+	   { ! git rev-parse --quiet --verify master-private > /dev/null || git merge-base HEAD master-private > /dev/null; }
 	then
 		skipped_validations_regex="/(branch/source-format\.md|portal/[^/]*)$"
 	fi
