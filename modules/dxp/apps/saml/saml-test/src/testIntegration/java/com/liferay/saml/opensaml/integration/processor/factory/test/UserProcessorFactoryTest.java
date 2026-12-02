@@ -53,15 +53,15 @@ public class UserProcessorFactoryTest {
 
 		_user.setCompanyId(TestPropsValues.getCompanyId());
 
-		_assertProcess("John", "Doe", "JOHN.DOE@example.com", "john.doe");
+		_assertProcess("JOHN.DOE@example.com", "John", "Doe", "john.doe");
 
 		Assert.assertNotEquals(0, _user.getUserId());
 
-		_assertProcess("Jane", "Doena", "jane.doena@example.com", "jane.doena");
 		_assertProcess(
-			"John-changed", "Doe-changed", "JOHN.DOE@example.com",
+			"JOHN.DOE@example.com", "John-changed", "Doe-changed",
 			"john.doe.changed");
-		_assertProcess(null, null, "jane.doena@example.com", null);
+		_assertProcess("jane.doena@example.com", "Jane", "Doena", "jane.doena");
+		_assertProcess("jane.doena@example.com", null, null, null);
 	}
 
 	@Test
@@ -126,17 +126,17 @@ public class UserProcessorFactoryTest {
 		}
 	}
 
-	private void _assertProcess(String... userGroupName) throws Exception {
+	private void _assertProcess(String... userGroupNames) throws Exception {
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
 				_user.getCompanyId(), _user.getGroupId(), _user.getUserId());
 
-		UserProcessor userProcessor = _userProcessorFactory.create(
-			_user, _userFieldExpressionHandlerRegistry);
-
-		if (userGroupName == null) {
+		if (userGroupNames == null) {
 			int expected = _userGroupLocalService.getUserUserGroupsCount(
 				_user.getUserId());
+
+			UserProcessor userProcessor = _userProcessorFactory.create(
+				_user, _userFieldExpressionHandlerRegistry);
 
 			userProcessor.process(serviceContext);
 
@@ -146,20 +146,17 @@ public class UserProcessorFactoryTest {
 					_user.getUserId()));
 		}
 		else {
-			userProcessor.setValueArray(
-				String.class, "membership:userGroups", userGroupName);
-
-			userProcessor.process(serviceContext);
+			_process(serviceContext, _user, userGroupNames);
 
 			Assert.assertEquals(
-				userGroupName.length,
+				userGroupNames.length,
 				_userGroupLocalService.getUserUserGroupsCount(
 					_user.getUserId()));
 		}
 	}
 
 	private void _assertProcess(
-			String firstName, String lastName, String emailAddress,
+			String emailAddress, String firstName, String lastName,
 			String screenName)
 		throws Exception {
 
