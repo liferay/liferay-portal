@@ -521,6 +521,7 @@ public class JournalEditArticleDisplayContextTest {
 		ddmFormFieldValue.addNestedDDMFormFieldValue(nestedDDMFormFieldValue);
 
 		ddmFormValues.addDDMFormFieldValue(ddmFormFieldValue);
+
 		ddmFormValues.setDefaultLocale(LocaleUtil.US);
 
 		Mockito.when(
