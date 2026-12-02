@@ -11,9 +11,9 @@ package com.liferay.cdn.info.item.provider;
 public interface InfoItemCDNCacheTagProvider<T> {
 
 	public default String getCacheTag(String cacheTagNamespace, long classPK) {
-		return cacheTagNamespace + getPrefix() + classPK;
+		return cacheTagNamespace + getCacheTagPrefix() + classPK;
 	}
 
-	public String getPrefix();
+	public String getCacheTagPrefix();
 
 }

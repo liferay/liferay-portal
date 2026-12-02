@@ -18,7 +18,7 @@ public class BlogsEntryInfoItemCDNCacheTagProvider
 	implements InfoItemCDNCacheTagProvider<BlogsEntry> {
 
 	@Override
-	public String getPrefix() {
+	public String getCacheTagPrefix() {
 		return "be";
 	}
 
