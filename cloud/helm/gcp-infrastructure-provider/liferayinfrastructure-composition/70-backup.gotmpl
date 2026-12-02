@@ -2,6 +2,9 @@
 {{- if not $env.backupRestoreRole }}
 {{- fail "The \"backupRestoreRole\" value of the \"environment-config\" EnvironmentConfig is empty, so the backup restore identity has no role to bind" }}
 {{- end }}
+{{- if not (hasPrefix (printf "%s-" $projectId) $xr.metadata.name) }}
+{{- fail (printf "The name of this LiferayInfrastructure, %q, does not start with its project id %q followed by a hyphen, so the backup restore condition would not match its own database instances" $xr.metadata.name $projectId) }}
+{{- end }}
 {{- $backupRestorePrincipal := printf "principal://iam.googleapis.com/projects/%s/locations/global/workloadIdentityPools/%s.svc.id.goog/subject/ns/%s/sa/backup-restore-service-account" $env.projectNumber $env.projectId $namespace }}
 {{- $backupRestoreRole := $env.backupRestoreRole }}
 {{- $backupRestoreCondition := printf "resource.name.startsWith(\"projects/%s/instances/%s-\")" $env.projectId $projectId }}

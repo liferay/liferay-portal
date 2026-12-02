@@ -63,6 +63,16 @@ tests:
                     pattern: backupRestoreRole := dig
         it: Fails the composition when the backup restore role is not configured
     -   asserts:
+            -   documentIndex: 0
+                matchRegex:
+                    path: spec.pipeline[1].input.inline.template
+                    pattern: hasPrefix .printf ..s-. .projectId
+            -   documentIndex: 0
+                matchRegex:
+                    path: spec.pipeline[1].input.inline.template
+                    pattern: fail .printf .*does not start with its project id
+        it: Fails the composition when the infrastructure name does not carry the project id
+    -   asserts:
             -   hasDocuments:
                     count: 2
             -   documentIndex: 0
