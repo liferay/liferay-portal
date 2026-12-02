@@ -2292,4 +2292,4 @@ public abstract class BaseResourceFileResourceTestCase {
 			_resourceFileResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-314366242
+// LIFERAY-REST-BUILDER-HASH:-1380283694

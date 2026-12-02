@@ -1075,4 +1075,4 @@ public abstract class BaseStatusResourceTestCase {
 		_statusResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:2065580320
+// LIFERAY-REST-BUILDER-HASH:1698380372

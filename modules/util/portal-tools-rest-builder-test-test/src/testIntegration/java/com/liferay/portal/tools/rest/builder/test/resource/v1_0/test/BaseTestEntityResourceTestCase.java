@@ -59,7 +59,7 @@ import com.liferay.portal.tools.rest.builder.test.client.pagination.Page;
 import com.liferay.portal.tools.rest.builder.test.client.resource.v1_0.TestEntityResource;
 import com.liferay.portal.tools.rest.builder.test.client.serdes.v1_0.TestEntitySerDes;
 import com.liferay.portal.vulcan.accept.language.AcceptLanguage;
-import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegate;
+import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilder.VulcanCRUDItemDelegateSafeCloseable;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegateBuilderRegistry;
 import com.liferay.portal.vulcan.resource.EntityModelResource;
 
@@ -590,52 +590,57 @@ public abstract class BaseTestEntityResourceTestCase {
 		TestEntity getTestEntity = testEntityResource.getTestEntity(
 			postTestEntity.getId());
 
-		VulcanCRUDItemDelegate vulcanCRUDItemDelegate =
-			_vulcanCRUDItemDelegateBuilderRegistry.builder(
-				testCompany,
-				"com.liferay.portal.tools.rest.builder.test.dto.v1_0.TestEntity"
-			).acceptLanguage(
-				new AcceptLanguage() {
+		try (VulcanCRUDItemDelegateSafeCloseable<?>
+				vulcanCRUDItemDelegateSafeCloseable =
+					_vulcanCRUDItemDelegateBuilderRegistry.builder(
+						testCompany,
+						"com.liferay.portal.tools.rest.builder.test.dto.v1_0.TestEntity"
+					).acceptLanguage(
+						new AcceptLanguage() {
 
-					@Override
-					public List<Locale> getLocales() {
-						return Arrays.asList(LocaleUtil.getDefault());
-					}
+							@Override
+							public List<Locale> getLocales() {
+								return Arrays.asList(LocaleUtil.getDefault());
+							}
 
-					@Override
-					public String getPreferredLanguageId() {
-						return LocaleUtil.toLanguageId(LocaleUtil.getDefault());
-					}
+							@Override
+							public String getPreferredLanguageId() {
+								return LocaleUtil.toLanguageId(
+									LocaleUtil.getDefault());
+							}
 
-					@Override
-					public Locale getPreferredLocale() {
-						return LocaleUtil.getDefault();
-					}
+							@Override
+							public Locale getPreferredLocale() {
+								return LocaleUtil.getDefault();
+							}
 
-				}
-			).groupLocalService(
-				_groupLocalService
-			).httpServletRequest(
-				testVulcanCRUDItemDelegate_getHttpServletRequest()
-			).httpServletResponse(
-				new MockHttpServletResponse()
-			).resourceActionLocalService(
-				_resourceActionLocalService
-			).resourcePermissionLocalService(
-				_resourcePermissionLocalService
-			).roleLocalService(
-				_roleLocalService
-			).scopeChecker(
-				_scopeChecker
-			).uriInfo(
-				testVulcanCRUDItemDelegate_getUriInfo()
-			).user(
-				testVulcanCRUDItemDelegate_getUser()
-			).build();
+						}
+					).groupLocalService(
+						_groupLocalService
+					).httpServletRequest(
+						testVulcanCRUDItemDelegate_getHttpServletRequest()
+					).httpServletResponse(
+						new MockHttpServletResponse()
+					).resourceActionLocalService(
+						_resourceActionLocalService
+					).resourcePermissionLocalService(
+						_resourcePermissionLocalService
+					).roleLocalService(
+						_roleLocalService
+					).scopeChecker(
+						_scopeChecker
+					).uriInfo(
+						testVulcanCRUDItemDelegate_getUriInfo()
+					).user(
+						testVulcanCRUDItemDelegate_getUser()
+					).buildWithSafeCloseable()) {
 
-		Object item = vulcanCRUDItemDelegate.getItem(postTestEntity.getId());
+			Object item = vulcanCRUDItemDelegateSafeCloseable.getItem(
+				postTestEntity.getId());
 
-		assertEquals(getTestEntity, TestEntitySerDes.toDTO(item.toString()));
+			assertEquals(
+				getTestEntity, TestEntitySerDes.toDTO(item.toString()));
+		}
 	}
 
 	protected HttpServletRequest
@@ -2610,4 +2615,4 @@ public abstract class BaseTestEntityResourceTestCase {
 		_vulcanCRUDItemDelegateBuilderRegistry;
 
 }
-// LIFERAY-REST-BUILDER-HASH:2015243830
+// LIFERAY-REST-BUILDER-HASH:1369983836

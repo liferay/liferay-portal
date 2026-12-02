@@ -2341,4 +2341,4 @@ public abstract class BaseUtilityPageResourceTestCase {
 		_utilityPageResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1204096208
+// LIFERAY-REST-BUILDER-HASH:1045362590

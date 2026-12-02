@@ -7087,4 +7087,4 @@ public abstract class BaseTaxonomyCategoryResourceTestCase {
 			TaxonomyCategoryResource _taxonomyCategoryResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1315599306
+// LIFERAY-REST-BUILDER-HASH:-476281770

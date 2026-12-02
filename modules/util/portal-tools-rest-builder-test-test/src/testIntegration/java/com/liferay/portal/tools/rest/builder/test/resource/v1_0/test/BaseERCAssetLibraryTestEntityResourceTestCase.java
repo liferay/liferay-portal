@@ -2312,4 +2312,4 @@ public abstract class BaseERCAssetLibraryTestEntityResourceTestCase {
 		ERCAssetLibraryTestEntityResource _ercAssetLibraryTestEntityResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1124184154
+// LIFERAY-REST-BUILDER-HASH:-1059152598

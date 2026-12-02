@@ -8116,4 +8116,4 @@ public abstract class BaseOrganizationResourceTestCase {
 		_organizationResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1406137052
+// LIFERAY-REST-BUILDER-HASH:1939399228

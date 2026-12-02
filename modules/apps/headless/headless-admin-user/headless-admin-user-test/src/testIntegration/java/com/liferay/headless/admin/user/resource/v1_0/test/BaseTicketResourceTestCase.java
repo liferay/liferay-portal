@@ -1219,4 +1219,4 @@ public abstract class BaseTicketResourceTestCase {
 		_ticketResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1273551895
+// LIFERAY-REST-BUILDER-HASH:-1234499617

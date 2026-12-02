@@ -2021,4 +2021,4 @@ public abstract class BaseDiscountOrderTypeResourceTestCase {
 		DiscountOrderTypeResource _discountOrderTypeResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2060004909
+// LIFERAY-REST-BUILDER-HASH:1918168755

@@ -2233,4 +2233,4 @@ public abstract class BaseProductConfigurationListOrderTypeResourceTestCase {
 			_productConfigurationListOrderTypeResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1410811405
+// LIFERAY-REST-BUILDER-HASH:-1949049435

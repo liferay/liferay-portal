@@ -2318,4 +2318,4 @@ public abstract class BasePageSpecificationResourceTestCase {
 			_pageSpecificationResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1617384103
+// LIFERAY-REST-BUILDER-HASH:-518832347

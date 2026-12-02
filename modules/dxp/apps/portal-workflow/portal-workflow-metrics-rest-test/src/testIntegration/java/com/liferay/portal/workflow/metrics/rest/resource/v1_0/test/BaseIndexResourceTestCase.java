@@ -937,4 +937,4 @@ public abstract class BaseIndexResourceTestCase {
 		_indexResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:66190643
+// LIFERAY-REST-BUILDER-HASH:-147639083

@@ -1980,4 +1980,4 @@ public abstract class BaseOrderRuleChannelResourceTestCase {
 		OrderRuleChannelResource _orderRuleChannelResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1733542967
+// LIFERAY-REST-BUILDER-HASH:423205631

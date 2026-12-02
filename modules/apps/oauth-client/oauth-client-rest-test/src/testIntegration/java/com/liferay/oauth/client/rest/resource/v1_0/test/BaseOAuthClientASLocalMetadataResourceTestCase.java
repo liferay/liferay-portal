@@ -1717,4 +1717,4 @@ public abstract class BaseOAuthClientASLocalMetadataResourceTestCase {
 		OAuthClientASLocalMetadataResource _oAuthClientASLocalMetadataResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1498993657
+// LIFERAY-REST-BUILDER-HASH:-1937487263

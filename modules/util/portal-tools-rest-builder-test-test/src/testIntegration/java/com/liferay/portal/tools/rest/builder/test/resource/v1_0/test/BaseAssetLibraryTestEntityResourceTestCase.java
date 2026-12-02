@@ -1448,4 +1448,4 @@ public abstract class BaseAssetLibraryTestEntityResourceTestCase {
 		AssetLibraryTestEntityResource _assetLibraryTestEntityResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1383795431
+// LIFERAY-REST-BUILDER-HASH:-1937406329

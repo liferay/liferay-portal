@@ -1090,4 +1090,4 @@ public abstract class BaseUserGroupResourceTestCase {
 			UserGroupResource _userGroupResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-117444036
+// LIFERAY-REST-BUILDER-HASH:-2006265762

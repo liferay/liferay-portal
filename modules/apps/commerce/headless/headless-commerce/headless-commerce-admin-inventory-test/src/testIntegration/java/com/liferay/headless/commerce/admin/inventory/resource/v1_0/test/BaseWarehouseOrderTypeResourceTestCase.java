@@ -2057,4 +2057,4 @@ public abstract class BaseWarehouseOrderTypeResourceTestCase {
 		WarehouseOrderTypeResource _warehouseOrderTypeResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1880530638
+// LIFERAY-REST-BUILDER-HASH:-1351653088

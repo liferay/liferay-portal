@@ -865,4 +865,4 @@ public abstract class BaseSuggestionResourceTestCase {
 		_suggestionResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1846621158
+// LIFERAY-REST-BUILDER-HASH:1524470772

@@ -2583,4 +2583,4 @@ public abstract class BaseMappedProductResourceTestCase {
 		MappedProductResource _mappedProductResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-796576868
+// LIFERAY-REST-BUILDER-HASH:-1837961992

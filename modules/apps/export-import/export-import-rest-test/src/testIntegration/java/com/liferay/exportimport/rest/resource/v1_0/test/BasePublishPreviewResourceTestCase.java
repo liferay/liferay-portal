@@ -875,4 +875,4 @@ public abstract class BasePublishPreviewResourceTestCase {
 		_publishPreviewResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1698704645
+// LIFERAY-REST-BUILDER-HASH:-2144851311

@@ -2594,4 +2594,4 @@ public abstract class BaseAssetLibraryResourceTestCase {
 			_assetLibraryResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:2038915201
+// LIFERAY-REST-BUILDER-HASH:2080639849

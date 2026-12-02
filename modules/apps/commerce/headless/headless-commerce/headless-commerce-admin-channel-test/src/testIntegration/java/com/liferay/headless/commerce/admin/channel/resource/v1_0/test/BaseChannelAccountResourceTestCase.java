@@ -1946,4 +1946,4 @@ public abstract class BaseChannelAccountResourceTestCase {
 		ChannelAccountResource _channelAccountResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:799521032
+// LIFERAY-REST-BUILDER-HASH:1740919470

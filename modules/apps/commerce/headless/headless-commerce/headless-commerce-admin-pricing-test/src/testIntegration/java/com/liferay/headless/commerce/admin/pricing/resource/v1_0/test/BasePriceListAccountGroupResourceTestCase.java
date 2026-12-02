@@ -1745,4 +1745,4 @@ public abstract class BasePriceListAccountGroupResourceTestCase {
 		PriceListAccountGroupResource _priceListAccountGroupResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1411431957
+// LIFERAY-REST-BUILDER-HASH:-1399984109

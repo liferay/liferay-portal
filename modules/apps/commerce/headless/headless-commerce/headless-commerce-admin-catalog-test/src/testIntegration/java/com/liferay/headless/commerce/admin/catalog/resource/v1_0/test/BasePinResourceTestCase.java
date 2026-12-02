@@ -1715,4 +1715,4 @@ public abstract class BasePinResourceTestCase {
 			_pinResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-798694891
+// LIFERAY-REST-BUILDER-HASH:26884309

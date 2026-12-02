@@ -987,4 +987,4 @@ public abstract class BaseMessageResourceTestCase {
 		_messageResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-575665882
+// LIFERAY-REST-BUILDER-HASH:-422862640

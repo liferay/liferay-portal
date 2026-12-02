@@ -2398,4 +2398,4 @@ public abstract class BaseDiscountSkuResourceTestCase {
 		DiscountSkuResource _discountSkuResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1901226701
+// LIFERAY-REST-BUILDER-HASH:1179906727

@@ -2271,4 +2271,4 @@ public abstract class BaseDiscountProductResourceTestCase {
 		DiscountProductResource _discountProductResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:957761372
+// LIFERAY-REST-BUILDER-HASH:1187566624

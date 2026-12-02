@@ -2758,4 +2758,4 @@ public abstract class BaseScopedTestEntityResourceTestCase {
 		ScopedTestEntityResource _scopedTestEntityResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:483952946
+// LIFERAY-REST-BUILDER-HASH:1379271078

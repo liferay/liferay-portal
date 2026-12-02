@@ -2849,4 +2849,4 @@ public abstract class BaseStyleBookResourceTestCase {
 		_styleBookResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1825630482
+// LIFERAY-REST-BUILDER-HASH:1991768694

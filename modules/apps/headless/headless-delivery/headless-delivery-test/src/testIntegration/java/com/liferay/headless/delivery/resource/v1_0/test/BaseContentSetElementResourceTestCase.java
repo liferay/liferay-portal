@@ -2342,4 +2342,4 @@ public abstract class BaseContentSetElementResourceTestCase {
 			_contentSetElementResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1115407527
+// LIFERAY-REST-BUILDER-HASH:-1251648027

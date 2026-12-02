@@ -1450,4 +1450,4 @@ public abstract class BaseCategoryResourceTestCase {
 			CategoryResource _categoryResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1397470990
+// LIFERAY-REST-BUILDER-HASH:-1242476608

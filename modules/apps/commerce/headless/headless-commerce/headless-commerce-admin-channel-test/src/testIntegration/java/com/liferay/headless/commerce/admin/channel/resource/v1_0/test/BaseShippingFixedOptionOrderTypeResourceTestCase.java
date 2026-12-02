@@ -1834,4 +1834,4 @@ public abstract class BaseShippingFixedOptionOrderTypeResourceTestCase {
 			_shippingFixedOptionOrderTypeResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1575416057
+// LIFERAY-REST-BUILDER-HASH:-801933069
