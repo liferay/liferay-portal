@@ -322,8 +322,6 @@ public class EditFolderComponentSectionFragmentRendererTest {
 				InfoDisplayWebKeys.INFO_ITEM, objectEntryFolder);
 		}
 
-		mockHttpServletRequest.setParameter("navigation", navigation);
-
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setCompany(
@@ -338,6 +336,8 @@ public class EditFolderComponentSectionFragmentRendererTest {
 
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		mockHttpServletRequest.setParameter("navigation", navigation);
 
 		return ReflectionTestUtil.invoke(
 			_fragmentRenderer, "getProps",
