@@ -326,13 +326,13 @@ public class ObjectEntryResourceCommentTest
 
 		long objectEntryId = objectEntryJSONObject.getLong("id");
 
-		List<com.liferay.portal.kernel.comment.Comment> serviceBuilderComments =
+		List<com.liferay.portal.kernel.comment.Comment> comments =
 			_commentManager.getComments(
 				objectDefinition.getClassName(), objectEntryId,
 				WorkflowConstants.STATUS_ANY, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS);
 
-		Assert.assertFalse(serviceBuilderComments.isEmpty());
+		Assert.assertFalse(comments.isEmpty());
 
 		HTTPTestUtil.invokeToJSONObject(
 			null,
@@ -340,11 +340,11 @@ public class ObjectEntryResourceCommentTest
 				groupId, objectDefinition, objectEntryJSONObject),
 			Http.Method.DELETE);
 
-		serviceBuilderComments = _commentManager.getComments(
+		comments = _commentManager.getComments(
 			objectDefinition.getClassName(), objectEntryId,
 			WorkflowConstants.STATUS_ANY, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 
-		Assert.assertTrue(serviceBuilderComments.isEmpty());
+		Assert.assertTrue(comments.isEmpty());
 	}
 
 	private void _testGetObjectEntriesPageWithComments(
@@ -470,19 +470,18 @@ public class ObjectEntryResourceCommentTest
 			}
 		}
 
-		com.liferay.portal.kernel.comment.Comment serviceBuilderComment =
+		com.liferay.portal.kernel.comment.Comment comment =
 			_commentManager.getComment(
 				company.getGroupId(), parentExternalReferenceCode);
 
-		Assert.assertTrue(serviceBuilderComment instanceof WorkflowableComment);
+		Assert.assertTrue(comment instanceof WorkflowableComment);
 
-		WorkflowableComment workflowableComment =
-			(WorkflowableComment)serviceBuilderComment;
+		WorkflowableComment workflowableComment = (WorkflowableComment)comment;
 
 		Assert.assertEquals(
 			WorkflowConstants.STATUS_EMPTY, workflowableComment.getStatus());
 
-		_commentManager.deleteComment(serviceBuilderComment.getCommentId());
+		_commentManager.deleteComment(comment.getCommentId());
 	}
 
 	private void _testPatchPutObjectEntryWithComments(
