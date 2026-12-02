@@ -3780,6 +3780,29 @@ ${poshi.runner.testsuite.testcase.name}</echo>
 								</then>
 							</if>
 
+							<if>
+								<isset property="env.PLAYWRIGHT_TEST_DIR" />
+								<then>
+									<var name="playwright.dir" value="${project.dir}/${env.PLAYWRIGHT_TEST_DIR}" />
+								</then>
+							</if>
+
+							<if>
+								<isset property="env.PLAYWRIGHT_VERSION" />
+								<then>
+									<var name="playwright.version" value="${env.PLAYWRIGHT_VERSION}" />
+								</then>
+							</if>
+
+							<local name="playwright.workspace.test" />
+
+							<condition property="playwright.workspace.test">
+								<and>
+									<isset property="env.PLAYWRIGHT_TEST_DIR" />
+									<matches pattern="^workspaces/[^/]+/playwright-liferay$" string="${env.PLAYWRIGHT_TEST_DIR}" />
+								</and>
+							</condition>
+
 							<local name="exception.message" />
 
 							<trycatch property="exception.message">
@@ -3808,7 +3831,18 @@ ${poshi.runner.testsuite.testcase.name}</echo>
 
 									<start-docker-playwright />
 
-									<gradle-execute dir="${playwright.dir}" task="npmInstall" />
+									<if>
+										<isset property="playwright.workspace.test" />
+										<then>
+											<exec dir="${playwright.dir}" executable="${playwright.dir}/../gradlew" failonerror="true">
+												<arg value="--no-daemon" />
+												<arg value="installPlaywright" />
+											</exec>
+										</then>
+										<else>
+											<gradle-execute dir="${playwright.dir}" task="npmInstall" />
+										</else>
+									</if>
 
 									<local name="playwright.test.shard" />
 
@@ -3834,13 +3868,19 @@ ${poshi.runner.testsuite.testcase.name}</echo>
 
 									<local name="playwright.command" />
 
+									<local name="playwright.test.command" />
+
+									<condition else="npx playwright test" property="playwright.test.command" value="./test.sh">
+										<isset property="playwright.workspace.test" />
+									</condition>
+
 									<if>
 										<equals arg1="${playwright.project.name}" arg2="" />
 										<then>
-											<property name="playwright.command" value="npx playwright test ${playwright.test.shard}" />
+											<property name="playwright.command" value="${playwright.test.command} ${playwright.test.shard}" />
 										</then>
 										<else>
-											<property name="playwright.command" value="npx playwright test --project=${playwright.project.name} ${playwright.test.shard}" />
+											<property name="playwright.command" value="${playwright.test.command} --project=${playwright.project.name} ${playwright.test.shard}" />
 										</else>
 									</if>
 
