@@ -7,7 +7,6 @@ import {render} from '@liferay/frontend-js-react-web';
 
 import SidebarPanel from '../components/SidebarPanel';
 import SidebarPanelInfoView from '../components/SidebarPanelInfoView/SidebarPanelInfoView';
-import SidebarPanelMetricsView from '../components/SidebarPanelMetricsView';
 import {
 	handlePanelStateFromSession,
 	handleSessionOnSidebarOpen,
@@ -110,14 +109,6 @@ const actions = {
 			fetchURL,
 			portletNamespace,
 			singlePageApplicationEnabled,
-		});
-	},
-	showMetrics({fetchURL, portletNamespace, rowId}) {
-		selectRow(portletNamespace, rowId);
-		showSidebar({
-			View: SidebarPanelMetricsView,
-			fetchURL,
-			portletNamespace,
 		});
 	},
 };

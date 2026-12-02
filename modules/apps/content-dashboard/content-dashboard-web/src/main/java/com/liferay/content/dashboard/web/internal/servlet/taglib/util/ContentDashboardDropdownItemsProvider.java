@@ -112,13 +112,6 @@ public class ContentDashboardDropdownItemsProvider {
 						true
 					).build();
 				})
-		).addAll(
-			TransformUtil.transform(
-				contentDashboardItem.getContentDashboardItemActions(
-					httpServletRequest,
-					ContentDashboardItemAction.Type.VIEW_IN_PANEL),
-				contentDashboardItemAction -> _toViewInPanelDropdownItem(
-					contentDashboardItem, contentDashboardItemAction, locale))
 		).build();
 	}
 
@@ -146,32 +139,6 @@ public class ContentDashboardDropdownItemsProvider {
 
 		return DropdownItemBuilder.setHref(
 			contentDashboardItemAction.getURL(locale)
-		).setIcon(
-			contentDashboardItemAction.getIcon()
-		).setLabel(
-			contentDashboardItemAction.getLabel(locale)
-		).setQuickAction(
-			true
-		).build();
-	}
-
-	private DropdownItem _toViewInPanelDropdownItem(
-		ContentDashboardItem<?> contentDashboardItem,
-		ContentDashboardItemAction contentDashboardItemAction, Locale locale) {
-
-		InfoItemReference infoItemReference =
-			contentDashboardItem.getInfoItemReference();
-
-		return DropdownItemBuilder.setData(
-			HashMapBuilder.<String, Object>put(
-				"action", "showMetrics"
-			).put(
-				"className", infoItemReference.getClassName()
-			).put(
-				"classPK", _getClassPK(infoItemReference)
-			).put(
-				"fetchURL", contentDashboardItemAction.getURL(locale)
-			).build()
 		).setIcon(
 			contentDashboardItemAction.getIcon()
 		).setLabel(

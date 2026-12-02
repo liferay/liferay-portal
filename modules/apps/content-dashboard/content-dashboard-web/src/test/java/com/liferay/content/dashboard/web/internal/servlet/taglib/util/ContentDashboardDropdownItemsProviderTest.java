@@ -37,7 +37,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Objects;
 import java.util.function.Predicate;
 
@@ -101,42 +100,6 @@ public class ContentDashboardDropdownItemsProviderTest {
 		Assert.assertNotNull(dropdownItem);
 		Assert.assertEquals(
 			"validURL", String.valueOf(dropdownItem.get("href")));
-	}
-
-	@Test
-	public void testGetViewInPanelURL() {
-		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
-			new MockLiferayPortletRenderRequest();
-
-		mockLiferayPortletRenderRequest.setAttribute(
-			WebKeys.LOCALE, LocaleUtil.US);
-		mockLiferayPortletRenderRequest.setAttribute(
-			"null-" + WebKeys.CURRENT_PORTLET_URL, new MockLiferayPortletURL());
-
-		ContentDashboardDropdownItemsProvider
-			contentDashboardDropdownItemsProvider =
-				new ContentDashboardDropdownItemsProvider(
-					_language, mockLiferayPortletRenderRequest,
-					new MockLiferayPortletRenderResponse(), _portal);
-
-		DropdownItem dropdownItem = _findFirstDropdownItem(
-			contentDashboardDropdownItemsProvider.getDropdownItems(
-				_getContentDashboardItem(
-					Collections.singletonList(
-						_getContentDashboardItemAction(
-							"viewInPanel",
-							ContentDashboardItemAction.Type.VIEW_IN_PANEL,
-							"validURL")))),
-			curDropdownItem -> Objects.equals(
-				String.valueOf(curDropdownItem.get("label")), "viewInPanel"));
-
-		Assert.assertNotNull(dropdownItem);
-
-		Map<String, Object> data = (Map<String, Object>)dropdownItem.get(
-			"data");
-
-		Assert.assertEquals("showMetrics", String.valueOf(data.get("action")));
-		Assert.assertEquals("validURL", String.valueOf(data.get("fetchURL")));
 	}
 
 	@Test
