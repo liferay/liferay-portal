@@ -7,6 +7,7 @@ package com.liferay.mail.messaging.internal;
 
 import com.liferay.mail.settings.configuration.MailSettingSystemConfiguration;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.kernel.messaging.BaseDestination;
 import com.liferay.portal.kernel.messaging.Destination;
 import com.liferay.portal.kernel.messaging.DestinationConfiguration;
 import com.liferay.portal.kernel.messaging.DestinationFactory;
@@ -36,45 +37,9 @@ public class MailMessagingConfigurator {
 	protected void activate(
 		BundleContext bundleContext, Map<String, Object> properties) {
 
-		_mailSettingSystemConfiguration = ConfigurableUtil.createConfigurable(
-			MailSettingSystemConfiguration.class, properties);
-
-		_serviceRegistration = _registerDestination(
-			bundleContext, _mailSettingSystemConfiguration);
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceRegistration.unregister();
-	}
-
-	@Modified
-	protected void modified(
-		BundleContext bundleContext, Map<String, Object> properties) {
-
 		MailSettingSystemConfiguration mailSettingSystemConfiguration =
 			ConfigurableUtil.createConfigurable(
 				MailSettingSystemConfiguration.class, properties);
-
-		if ((mailSettingSystemConfiguration.workersCoreSize() ==
-				_mailSettingSystemConfiguration.workersCoreSize()) &&
-			(mailSettingSystemConfiguration.workersMaxSize() ==
-				_mailSettingSystemConfiguration.workersMaxSize())) {
-
-			return;
-		}
-
-		_serviceRegistration.unregister();
-
-		_serviceRegistration = _registerDestination(
-			bundleContext, mailSettingSystemConfiguration);
-
-		_mailSettingSystemConfiguration = mailSettingSystemConfiguration;
-	}
-
-	private ServiceRegistration<Destination> _registerDestination(
-		BundleContext bundleContext,
-		MailSettingSystemConfiguration mailSettingSystemConfiguration) {
 
 		DestinationConfiguration destinationConfiguration =
 			DestinationConfiguration.createParallelDestinationConfiguration(
@@ -85,21 +50,39 @@ public class MailMessagingConfigurator {
 		destinationConfiguration.setWorkersMaxSize(
 			mailSettingSystemConfiguration.workersMaxSize());
 
-		Destination destination = _destinationFactory.createDestination(
+		_destination = _destinationFactory.createDestination(
 			destinationConfiguration);
 
-		return bundleContext.registerService(
-			Destination.class, destination,
+		_serviceRegistration = bundleContext.registerService(
+			Destination.class, _destination,
 			HashMapDictionaryBuilder.put(
-				"destination.name", destination.getName()
+				"destination.name", _destination.getName()
 			).build());
 	}
+
+	@Deactivate
+	protected void deactivate() {
+		_serviceRegistration.unregister();
+	}
+
+	@Modified
+	protected void modified(Map<String, Object> properties) {
+		MailSettingSystemConfiguration mailSettingSystemConfiguration =
+			ConfigurableUtil.createConfigurable(
+				MailSettingSystemConfiguration.class, properties);
+
+		BaseDestination baseDestination = (BaseDestination)_destination;
+
+		baseDestination.setWorkersSize(
+			mailSettingSystemConfiguration.workersCoreSize(),
+			mailSettingSystemConfiguration.workersMaxSize());
+	}
+
+	private Destination _destination;
 
 	@Reference
 	private DestinationFactory _destinationFactory;
 
-	private volatile MailSettingSystemConfiguration
-		_mailSettingSystemConfiguration;
-	private volatile ServiceRegistration<Destination> _serviceRegistration;
+	private ServiceRegistration<Destination> _serviceRegistration;
 
 }
