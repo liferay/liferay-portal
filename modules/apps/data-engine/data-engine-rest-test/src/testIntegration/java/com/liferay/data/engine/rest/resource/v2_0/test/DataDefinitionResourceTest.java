@@ -636,25 +636,9 @@ public class DataDefinitionResourceTest
 				problem.getType());
 		}
 
-		// Provide default data layout name when no name is provided
+		// Provide an empty default value when no default value is provided
 
-		DataDefinition dataDefinition =
-			dataDefinitionResource.postSiteDataDefinitionByContentType(
-				testGroup.getGroupId(), _CONTENT_TYPE,
-				DataDefinition.toDTO(
-					DataDefinitionTestUtil.read(
-						"data-definition-empty-data-layout-name.json")));
-
-		DataLayout dataLayout = dataDefinition.getDefaultDataLayout();
-
-		Assert.assertEquals(dataDefinition.getName(), dataLayout.getName());
-
-		dataDefinitionResource.deleteDataDefinition(dataDefinition.getId());
-
-		// Provide empty string as the data definition field default value when
-		// no default value is provided
-
-		dataDefinition = DataDefinition.toDTO(
+		DataDefinition dataDefinition = DataDefinition.toDTO(
 			DataDefinitionTestUtil.read("data-definition-basic.json"));
 
 		DataDefinitionField[] dataDefinitionFields =
@@ -677,10 +661,22 @@ public class DataDefinitionResourceTest
 		dataDefinitionField = dataDefinitionFields[0];
 
 		Assert.assertEquals(
-			HashMapBuilder.<String, Object>put(
-				"en_US", StringPool.BLANK
-			).build(),
-			dataDefinitionField.getDefaultValue());
+			Collections.emptyMap(), dataDefinitionField.getDefaultValue());
+
+		dataDefinitionResource.deleteDataDefinition(dataDefinition.getId());
+
+		// Provide default data layout name when no name is provided
+
+		dataDefinition =
+			dataDefinitionResource.postSiteDataDefinitionByContentType(
+				testGroup.getGroupId(), _CONTENT_TYPE,
+				DataDefinition.toDTO(
+					DataDefinitionTestUtil.read(
+						"data-definition-empty-data-layout-name.json")));
+
+		DataLayout dataLayout = dataDefinition.getDefaultDataLayout();
+
+		Assert.assertEquals(dataDefinition.getName(), dataLayout.getName());
 
 		dataDefinitionResource.deleteDataDefinition(dataDefinition.getId());
 	}
