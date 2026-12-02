@@ -380,6 +380,12 @@ public class FaroUserLocalServiceUtil {
 		return getService().updateFaroUser(faroUser);
 	}
 
+	public static void updateUserGroupRoles(FaroUser faroUser)
+		throws PortalException {
+
+		getService().updateUserGroupRoles(faroUser);
+	}
+
 	public static FaroUserLocalService getService() {
 		return _serviceSnapshot.get();
 	}
@@ -389,4 +395,4 @@ public class FaroUserLocalServiceUtil {
 			FaroUserLocalServiceUtil.class, FaroUserLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1266269349
+// LIFERAY-SERVICE-BUILDER-HASH:-626351615

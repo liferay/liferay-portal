@@ -296,6 +296,10 @@ public class FaroProjectLocalServiceUtil {
 		return getService().getFaroProjects(serverLocation);
 	}
 
+	public static List<FaroProject> getFaroProjectsByCompanyId(long companyId) {
+		return getService().getFaroProjectsByCompanyId(companyId);
+	}
+
 	public static List<FaroProject> getFaroProjectsByEmailAddressDomain(
 		String emailAddressDomains) {
 
@@ -394,4 +398,4 @@ public class FaroProjectLocalServiceUtil {
 			FaroProjectLocalServiceUtil.class, FaroProjectLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:540582131
+// LIFERAY-SERVICE-BUILDER-HASH:-462875144

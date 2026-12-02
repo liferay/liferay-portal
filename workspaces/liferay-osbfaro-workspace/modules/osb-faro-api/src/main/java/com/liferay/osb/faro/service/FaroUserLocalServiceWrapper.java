@@ -445,6 +445,14 @@ public class FaroUserLocalServiceWrapper
 	}
 
 	@Override
+	public void updateUserGroupRoles(
+			com.liferay.osb.faro.model.FaroUser faroUser)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		_faroUserLocalService.updateUserGroupRoles(faroUser);
+	}
+
+	@Override
 	public BasePersistence<?> getBasePersistence() {
 		return _faroUserLocalService.getBasePersistence();
 	}
@@ -462,4 +470,4 @@ public class FaroUserLocalServiceWrapper
 	private FaroUserLocalService _faroUserLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:789172158
+// LIFERAY-SERVICE-BUILDER-HASH:-1491885245

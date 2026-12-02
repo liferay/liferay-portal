@@ -7,6 +7,7 @@ create index IX_F93E2F21 on OSBFaro_FaroNotification (createTime, groupId, owner
 
 create unique index IX_12C47BB1 on OSBFaro_FaroPreferences (groupId, ownerId);
 
+create index IX_E1056E8A on OSBFaro_FaroProject (companyId);
 create index IX_ECF55FFC on OSBFaro_FaroProject (corpProjectUuid[$COLUMN_LENGTH:75$]);
 create unique index IX_3D4C0F8C on OSBFaro_FaroProject (groupId);
 create index IX_F468295B on OSBFaro_FaroProject (salesforceAccountId[$COLUMN_LENGTH:75$]);

@@ -313,5 +313,7 @@ public interface FaroUserLocalService
 	@Indexable(type = IndexableType.REINDEX)
 	public FaroUser updateFaroUser(FaroUser faroUser);
 
+	public void updateUserGroupRoles(FaroUser faroUser) throws PortalException;
+
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-395554746
+// LIFERAY-SERVICE-BUILDER-HASH:1377201880
