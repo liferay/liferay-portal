@@ -21,15 +21,21 @@ import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MapUtil;
@@ -78,7 +84,7 @@ public class LaunchEntryManagerServiceTrackerCustomizerTest {
 	}
 
 	@Test
-	@TestInfo("LPD-116519")
+	@TestInfo({"LPD-116519", "LPD-118682"})
 	public void testOnAfterRemove() throws Exception {
 
 		// Journal article
@@ -117,6 +123,37 @@ public class LaunchEntryManagerServiceTrackerCustomizerTest {
 				return layout.getPlid();
 			},
 			Layout.class.getName(), _layoutLocalService::deleteLayout);
+
+		// Layout deleted with the permission checker of a deleted user
+
+		_testOnAfterRemove(
+			() -> {
+				Layout layout = LayoutTestUtil.addTypeContentPublishedLayout(
+					_group, RandomTestUtil.randomString(),
+					WorkflowConstants.STATUS_APPROVED);
+
+				return layout.getPlid();
+			},
+			Layout.class.getName(),
+			plid -> {
+				PermissionChecker permissionChecker =
+					PermissionThreadLocal.getPermissionChecker();
+
+				User user = UserTestUtil.addUser();
+
+				PermissionThreadLocal.setPermissionChecker(
+					PermissionCheckerFactoryUtil.create(user));
+
+				_userLocalService.deleteUser(user);
+
+				try {
+					_layoutLocalService.deleteLayout(plid);
+				}
+				finally {
+					PermissionThreadLocal.setPermissionChecker(
+						permissionChecker);
+				}
+			});
 	}
 
 	private long _addJournalArticle() throws Exception {
@@ -274,5 +311,8 @@ public class LaunchEntryManagerServiceTrackerCustomizerTest {
 
 	@Inject
 	private ObjectEntryLocalService _objectEntryLocalService;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }

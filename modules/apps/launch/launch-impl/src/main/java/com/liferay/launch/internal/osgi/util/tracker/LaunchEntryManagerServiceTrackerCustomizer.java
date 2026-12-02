@@ -8,22 +8,25 @@ package com.liferay.launch.internal.osgi.util.tracker;
 import com.liferay.launch.entry.manager.LaunchEntryManager;
 import com.liferay.launch.internal.util.LaunchUtil;
 import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionTable;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
+import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.osgi.util.ServiceTrackerFactory;
+import com.liferay.petra.sql.dsl.Column;
+import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.BaseModelListener;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.model.ResourcedModel;
 import com.liferay.portal.kernel.model.ShardedModel;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
+
+import java.util.List;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
@@ -98,21 +101,28 @@ public class LaunchEntryManagerServiceTrackerCustomizer
 			return;
 		}
 
-		Group companyGroup = _groupLocalService.getCompanyGroup(companyId);
+		Column<?, ?> classNameColumn = _objectFieldLocalService.getColumn(
+			objectDefinition.getObjectDefinitionId(), "className");
+
+		DynamicObjectDefinitionTable dynamicObjectDefinitionTable =
+			(DynamicObjectDefinitionTable)classNameColumn.getTable();
+
 		Predicate predicate = LaunchUtil.getEqualsPredicate(
 			"className", objectDefinition.getObjectDefinitionId(), className);
 
-		for (long objectEntryId :
-				_objectEntryLocalService.getPrimaryKeys(
-					new Long[] {companyGroup.getGroupId()}, companyId,
-					objectDefinition.getUserId(),
-					objectDefinition.getObjectDefinitionId(),
-					predicate.and(
-						LaunchUtil.getEqualsPredicate(
-							"classPK", objectDefinition.getObjectDefinitionId(),
-							classPK)),
-					false, null, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
+		List<Long> objectEntryIds = _objectEntryLocalService.dslQuery(
+			DSLQueryFactoryUtil.select(
+				dynamicObjectDefinitionTable.getPrimaryKeyColumn()
+			).from(
+				dynamicObjectDefinitionTable
+			).where(
+				predicate.and(
+					LaunchUtil.getEqualsPredicate(
+						"classPK", objectDefinition.getObjectDefinitionId(),
+						classPK))
+			));
 
+		for (long objectEntryId : objectEntryIds) {
 			_objectEntryLocalService.deleteObjectEntry(objectEntryId);
 		}
 	}
@@ -120,13 +130,13 @@ public class LaunchEntryManagerServiceTrackerCustomizer
 	private BundleContext _bundleContext;
 
 	@Reference
-	private GroupLocalService _groupLocalService;
-
-	@Reference
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
 	@Reference
 	private ObjectEntryLocalService _objectEntryLocalService;
+
+	@Reference
+	private ObjectFieldLocalService _objectFieldLocalService;
 
 	private ServiceTracker<LaunchEntryManager, ServiceRegistration<?>>
 		_serviceTracker;
