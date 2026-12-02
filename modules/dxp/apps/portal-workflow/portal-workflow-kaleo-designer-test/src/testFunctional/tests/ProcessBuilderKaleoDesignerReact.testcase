@@ -2682,6 +2682,8 @@ definition {
 			ProcessBuilderKaleoDesignerReact.diagramSourceSwitchView();
 
 			Button.clickPublish();
+
+			Button.viewPresent(button = "Update");
 		}
 
 		task ("And given that the multi task process process workflow is assigned to the Blogs Entry") {
