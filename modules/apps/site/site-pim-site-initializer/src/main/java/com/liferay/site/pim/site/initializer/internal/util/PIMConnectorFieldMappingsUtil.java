@@ -265,9 +265,8 @@ public class PIMConnectorFieldMappingsUtil {
 		}
 
 		List<String> labels = new ArrayList<>();
-
-		ObjectDefinition relatedObjectDefinition = objectDefinition;
 		long parentObjectFieldId = 0;
+		ObjectDefinition relatedObjectDefinition = objectDefinition;
 
 		for (ObjectRelationship objectRelationship : objectRelationships) {
 			relatedObjectDefinition =
@@ -614,7 +613,6 @@ public class PIMConnectorFieldMappingsUtil {
 		}
 
 		List<ObjectRelationship> objectRelationships = new ArrayList<>();
-
 		long objectDefinitionId = objectDefinition.getObjectDefinitionId();
 		ObjectFolder objectFolder = _fetchRepeatableGroupsObjectFolder(
 			objectDefinition.getCompanyId());
