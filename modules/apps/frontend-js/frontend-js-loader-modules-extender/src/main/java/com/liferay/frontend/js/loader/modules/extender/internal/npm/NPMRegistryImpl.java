@@ -469,8 +469,7 @@ public class NPMRegistryImpl implements NPMRegistry {
 						return null;
 					}
 
-					return new JSConfigGeneratorPackage(
-						_applyVersioning, bundle);
+					return new JSConfigGeneratorPackage(bundle);
 				}
 
 				@Override
