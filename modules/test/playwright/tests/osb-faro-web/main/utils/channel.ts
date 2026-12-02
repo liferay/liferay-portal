@@ -48,5 +48,15 @@ export async function switchChannel({
 
 	await searchInput.fill(channelName);
 
+	const {searchParams} = new URL(page.url());
+
+	const channelId = searchParams.get('channelId');
+
 	await page.getByRole('option').click();
+
+	await page.waitForURL(
+		(url) =>
+			url.searchParams.has('channelId') &&
+			url.searchParams.get('channelId') !== channelId
+	);
 }
