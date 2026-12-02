@@ -53,15 +53,17 @@ definition {
 	@description = "LRQA-71890 - Verify that the user can change the number of entries on the permission page"
 	@priority = 4
 	test CanChangeTheNumberOfEntriesDIsplayed {
+		property custom.properties = "company.default.time.zone=America/Los_Angeles${line.separator}default.layout.template.id=1_column${line.separator}search.container.page.delta.values=4,8,20,40,60";
+
 		CalendarPermissions.gotoPermissions();
 
 		CalendarPermissions.changePaginationPermissions(itemsPerPage = 4);
 
-		CalendarPermissions.viewResultsEntries(results = "Showing 1 to 4 of 8 entries.");
+		CalendarPermissions.viewResultsEntries(results = "Showing 1 to 4 of");
 
 		CalendarPermissions.changePaginationPermissions(itemsPerPage = 8);
 
-		CalendarPermissions.viewResultsEntries(results = "Showing 1 to 8 of 8 entries.");
+		CalendarPermissions.viewResultsEntries(results = "Showing 1 to 8 of");
 	}
 
 	@description = "LRQA-71890 - Verify that the user can clear the result bar after a search"

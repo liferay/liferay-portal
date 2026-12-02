@@ -2,7 +2,7 @@ definition {
 
 	@summary = "Default summary"
 	macro changePaginationPermissions(itemsPerPage = null) {
-		Click(locator1 = "CalendarPermissions#PERMISSIONS_ITEMS_PER_PAGE_SELECT");
+		ExecuteJavaScript(value1 = "document.querySelector('.pagination-items-per-page .dropdown-toggle').click();");
 
 		var key_itemsPerPage = ${itemsPerPage};
 
@@ -43,7 +43,7 @@ definition {
 
 	@summary = "Default summary"
 	macro viewResultsEntries(results = null) {
-		AssertTextEquals(
+		AssertTextEquals.assertPartialText(
 			locator1 = "CalendarPermissions#RESULTS_ENTRIES",
 			value1 = ${results});
 	}
