@@ -251,10 +251,10 @@ test(
 
 		await designLibrariesPage.goToDesignLibrary(designLibrary.name);
 
-		await designLibrariesPage.clickNewSubmenuItem(
-			'Page Templates',
-			'New Content Page Template'
-		);
+		await designLibrariesPage.clickNewSubmenuItem({
+			menuItem: 'Page Templates',
+			submenuItem: 'New Content Page Template',
+		});
 
 		const addPageTemplateModal = page.getByRole('dialog', {
 			name: 'Add Page Template',

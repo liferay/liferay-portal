@@ -116,10 +116,16 @@ export class DesignLibrariesPage extends POM {
 		});
 	}
 
-	async clickNewSubmenuItem(parentName: string, name: string) {
+	async clickNewSubmenuItem({
+		menuItem,
+		submenuItem,
+	}: {
+		menuItem: string;
+		submenuItem: string;
+	}) {
 		const parentMenuItem = this.page.getByRole('menuitem', {
 			exact: true,
-			name: parentName,
+			name: menuItem,
 		});
 
 		await clickAndExpectToBeVisible({
@@ -131,7 +137,7 @@ export class DesignLibrariesPage extends POM {
 			autoClick: true,
 			target: this.page
 				.locator('.dropdown-menu')
-				.getByRole('menuitem', {name}),
+				.getByRole('menuitem', {name: submenuItem}),
 			trigger: parentMenuItem,
 		});
 	}

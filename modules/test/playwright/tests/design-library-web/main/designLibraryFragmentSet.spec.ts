@@ -39,10 +39,10 @@ test(
 
 		await designLibrariesPage.goToDesignLibrary(designLibrary.name);
 
-		await designLibrariesPage.clickNewSubmenuItem(
-			'Fragments',
-			'New Basic Fragment'
-		);
+		await designLibrariesPage.clickNewSubmenuItem({
+			menuItem: 'Fragments',
+			submenuItem: 'New Basic Fragment',
+		});
 
 		const fragmentEntryName = getRandomString();
 		const modal = page.getByRole('dialog', {name: 'Add Fragment'});
@@ -105,10 +105,10 @@ test(
 
 		await designLibrariesPage.goToDesignLibrary(designLibrary.name);
 
-		await designLibrariesPage.clickNewSubmenuItem(
-			'Fragments',
-			'New Fragment Set'
-		);
+		await designLibrariesPage.clickNewSubmenuItem({
+			menuItem: 'Fragments',
+			submenuItem: 'New Fragment Set',
+		});
 
 		const fragmentSetName = getRandomString();
 		const modal = page.getByRole('dialog', {name: 'Add Fragment Set'});
