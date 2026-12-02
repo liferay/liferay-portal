@@ -28,7 +28,7 @@
 
 <#if stringUtil.equals(parentType, "select")>
 	<#assign
-		parentFieldRawValues = getterUtil.getStringValues(jsonFactoryUtil.looseDeserialize(parentFieldRawValue))
+		parentFieldRawValues = getterUtil.getStringValues(parentFieldRawValue?eval_json)
 
 		selected = paramUtil.getParameterValues(request, namespacedParentFieldName, parentFieldRawValues)?seq_contains(fieldStructure.value)
 	/>
