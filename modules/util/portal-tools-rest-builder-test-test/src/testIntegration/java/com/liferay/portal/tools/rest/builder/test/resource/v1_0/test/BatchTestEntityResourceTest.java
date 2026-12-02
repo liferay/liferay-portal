@@ -138,14 +138,16 @@ public class BatchTestEntityResourceTest
 		BatchTestEntity postBatchTestEntity =
 			batchTestEntityResource.postBatchTestEntity(batchTestEntity);
 
-		try (VulcanCRUDItemDelegateSafeCloseable<?> vulcanCRUDItemDelegate =
-				_buildVulcanCRUDItemDelegate()) {
+		try (VulcanCRUDItemDelegateSafeCloseable<?>
+				vulcanCRUDItemDelegateSafeCloseable =
+					_buildVulcanCRUDItemDelegate()) {
 
 			com.liferay.portal.tools.rest.builder.test.dto.v1_0.BatchTestEntity
 				batchTestEntity1 =
 					(com.liferay.portal.tools.rest.builder.test.dto.v1_0.
-						BatchTestEntity)vulcanCRUDItemDelegate.fetchItem(
-							postBatchTestEntity.getId());
+						BatchTestEntity)
+							vulcanCRUDItemDelegateSafeCloseable.fetchItem(
+								postBatchTestEntity.getId());
 
 			Assert.assertNull(batchTestEntity1.getNestedField1());
 			Assert.assertNull(batchTestEntity1.getNestedField2());
@@ -153,8 +155,9 @@ public class BatchTestEntityResourceTest
 			com.liferay.portal.tools.rest.builder.test.dto.v1_0.BatchTestEntity
 				batchTestEntity2 =
 					(com.liferay.portal.tools.rest.builder.test.dto.v1_0.
-						BatchTestEntity)vulcanCRUDItemDelegate.getItem(
-							postBatchTestEntity.getId());
+						BatchTestEntity)
+							vulcanCRUDItemDelegateSafeCloseable.getItem(
+								postBatchTestEntity.getId());
 
 			Assert.assertNull(batchTestEntity2.getNestedField1());
 			Assert.assertNull(batchTestEntity2.getNestedField2());
@@ -166,14 +169,16 @@ public class BatchTestEntityResourceTest
 						new NestedFieldsContext(
 							1, Arrays.asList("nestedField1", "nestedField2"),
 							"v1.0"));
-			VulcanCRUDItemDelegateSafeCloseable<?> vulcanCRUDItemDelegate =
-				_buildVulcanCRUDItemDelegate()) {
+			VulcanCRUDItemDelegateSafeCloseable<?>
+				vulcanCRUDItemDelegateSafeCloseable =
+					_buildVulcanCRUDItemDelegate()) {
 
 			com.liferay.portal.tools.rest.builder.test.dto.v1_0.BatchTestEntity
 				batchTestEntity3 =
 					(com.liferay.portal.tools.rest.builder.test.dto.v1_0.
-						BatchTestEntity)vulcanCRUDItemDelegate.fetchItem(
-							postBatchTestEntity.getId());
+						BatchTestEntity)
+							vulcanCRUDItemDelegateSafeCloseable.fetchItem(
+								postBatchTestEntity.getId());
 
 			Assert.assertEquals(
 				batchTestEntity.getNestedField1(),
@@ -185,8 +190,9 @@ public class BatchTestEntityResourceTest
 			com.liferay.portal.tools.rest.builder.test.dto.v1_0.BatchTestEntity
 				batchTestEntity4 =
 					(com.liferay.portal.tools.rest.builder.test.dto.v1_0.
-						BatchTestEntity)vulcanCRUDItemDelegate.getItem(
-							postBatchTestEntity.getId());
+						BatchTestEntity)
+							vulcanCRUDItemDelegateSafeCloseable.getItem(
+								postBatchTestEntity.getId());
 
 			Assert.assertEquals(
 				batchTestEntity.getNestedField1(),

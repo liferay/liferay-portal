@@ -517,7 +517,7 @@ public class SearchResultResourceImpl extends BaseSearchResultResourceImpl {
 					"embedded",
 					() -> {
 						try (VulcanCRUDItemDelegateSafeCloseable<?>
-								vulcanCRUDItemDelegate =
+								vulcanCRUDItemDelegateSafeCloseable =
 									vulcanCRUDItemDelegateBuilder.
 										acceptLanguage(
 											contextAcceptLanguage
@@ -541,8 +541,8 @@ public class SearchResultResourceImpl extends BaseSearchResultResourceImpl {
 											contextUser
 										).build()) {
 
-							return vulcanCRUDItemDelegate.fetchItem(
-								entryClassPK);
+							return vulcanCRUDItemDelegateSafeCloseable.
+								fetchItem(entryClassPK);
 						}
 					}));
 		}

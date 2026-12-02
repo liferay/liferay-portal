@@ -96,17 +96,21 @@ public class VulcanCRUDItemDelegateBuilderRegistryTest {
 		UriInfo uriInfo1 = ProxyFactory.newDummyInstance(UriInfo.class);
 		UriInfo uriInfo2 = ProxyFactory.newDummyInstance(UriInfo.class);
 
-		try (VulcanCRUDItemDelegateSafeCloseable<?> vulcanCRUDItemDelegate1 =
-				_build(uriInfo1);
-			VulcanCRUDItemDelegateSafeCloseable<?> vulcanCRUDItemDelegate2 =
-				_build(uriInfo2)) {
+		try (VulcanCRUDItemDelegateSafeCloseable<?>
+				vulcanCRUDItemDelegateSafeCloseable1 = _build(uriInfo1);
+			VulcanCRUDItemDelegateSafeCloseable<?>
+				vulcanCRUDItemDelegateSafeCloseable2 = _build(uriInfo2)) {
 
 			long id = RandomTestUtil.randomLong();
 
-			Assert.assertSame(uriInfo1, vulcanCRUDItemDelegate1.fetchItem(id));
-			Assert.assertSame(uriInfo1, vulcanCRUDItemDelegate1.getItem(id));
-			Assert.assertSame(uriInfo2, vulcanCRUDItemDelegate2.fetchItem(id));
-			Assert.assertSame(uriInfo2, vulcanCRUDItemDelegate2.getItem(id));
+			Assert.assertSame(
+				uriInfo1, vulcanCRUDItemDelegateSafeCloseable1.fetchItem(id));
+			Assert.assertSame(
+				uriInfo1, vulcanCRUDItemDelegateSafeCloseable1.getItem(id));
+			Assert.assertSame(
+				uriInfo2, vulcanCRUDItemDelegateSafeCloseable2.fetchItem(id));
+			Assert.assertSame(
+				uriInfo2, vulcanCRUDItemDelegateSafeCloseable2.getItem(id));
 		}
 
 		Assert.assertEquals(2, _instancesCount.get());

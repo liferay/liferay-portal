@@ -365,7 +365,7 @@ public class BatchTestEntityResourceImpl
 						"embeddedNestedField",
 						() -> {
 							try (VulcanCRUDItemDelegateSafeCloseable<?>
-									vulcanCRUDItemDelegate =
+									vulcanCRUDItemDelegateSafeCloseable =
 										_vulcanCRUDItemDelegateBuilderRegistry.
 											builder(
 												contextCompany,
@@ -392,8 +392,8 @@ public class BatchTestEntityResourceImpl
 												contextUser
 											).build()) {
 
-								return vulcanCRUDItemDelegate.fetchItem(
-									originalBatchTestEntity.getId());
+								return vulcanCRUDItemDelegateSafeCloseable.
+									fetchItem(originalBatchTestEntity.getId());
 							}
 						}));
 				setExternalReferenceCode(

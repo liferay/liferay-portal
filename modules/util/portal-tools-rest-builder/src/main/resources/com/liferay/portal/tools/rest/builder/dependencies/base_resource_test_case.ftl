@@ -1344,7 +1344,7 @@ public abstract class Base${schemaName}ResourceTestCase {
 					);
 
 					<#if freeMarkerTool.isVersionCompatible(configYAML, 18)>
-						try (VulcanCRUDItemDelegateSafeCloseable<?> vulcanCRUDItemDelegate = _vulcanCRUDItemDelegateBuilderRegistry.builder(
+						try (VulcanCRUDItemDelegateSafeCloseable<?> vulcanCRUDItemDelegateSafeCloseable = _vulcanCRUDItemDelegateBuilderRegistry.builder(
 					<#else>
 						VulcanCRUDItemDelegate vulcanCRUDItemDelegate = _vulcanCRUDItemDelegateBuilderRegistry.builder(
 					</#if>
@@ -1392,7 +1392,7 @@ public abstract class Base${schemaName}ResourceTestCase {
 					<#if freeMarkerTool.isVersionCompatible(configYAML, 18)>
 						).build()) {
 
-							Object item = vulcanCRUDItemDelegate.getItem(post${schemaName}.${getIdMethodName}());
+							Object item = vulcanCRUDItemDelegateSafeCloseable.getItem(post${schemaName}.${getIdMethodName}());
 
 							assertEquals(get${schemaName}, ${schemaName}SerDes.toDTO(item.toString()));
 						}

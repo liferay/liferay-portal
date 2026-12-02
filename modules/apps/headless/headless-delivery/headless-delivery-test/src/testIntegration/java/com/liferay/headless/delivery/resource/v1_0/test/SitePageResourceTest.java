@@ -532,15 +532,17 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 		SitePage postSitePage = testPostSiteSitePage_addSitePage(
 			randomSitePage());
 
-		try (VulcanCRUDItemDelegateSafeCloseable<?> vulcanCRUDItemDelegate =
-				_getVulcanCRUDItemDelegate(LocaleUtil.getDefault())) {
+		try (VulcanCRUDItemDelegateSafeCloseable<?>
+				vulcanCRUDItemDelegateSafeCloseable =
+					_getVulcanCRUDItemDelegate(LocaleUtil.getDefault())) {
 
 			assertEquals(
 				sitePageResource.getSiteSitePage(
 					testGroup.getGroupId(), postSitePage.getFriendlyUrlPath()),
 				SitePageSerDes.toDTO(
 					String.valueOf(
-						vulcanCRUDItemDelegate.getItem(postSitePage.getId()))));
+						vulcanCRUDItemDelegateSafeCloseable.getItem(
+							postSitePage.getId()))));
 		}
 
 		// Different locale
@@ -566,15 +568,17 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 			LocaleUtil.SPAIN
 		).build();
 
-		try (VulcanCRUDItemDelegateSafeCloseable<?> vulcanCRUDItemDelegate =
-				_getVulcanCRUDItemDelegate(LocaleUtil.SPAIN)) {
+		try (VulcanCRUDItemDelegateSafeCloseable<?>
+				vulcanCRUDItemDelegateSafeCloseable =
+					_getVulcanCRUDItemDelegate(LocaleUtil.SPAIN)) {
 
 			assertEquals(
 				spainSitePageResource.getSiteSitePage(
 					testGroup.getGroupId(), postSitePage.getFriendlyUrlPath()),
 				SitePageSerDes.toDTO(
 					String.valueOf(
-						vulcanCRUDItemDelegate.getItem(postSitePage.getId()))));
+						vulcanCRUDItemDelegateSafeCloseable.getItem(
+							postSitePage.getId()))));
 		}
 	}
 

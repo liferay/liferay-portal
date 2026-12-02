@@ -263,7 +263,7 @@ public class PerformanceTopAssetResourceImpl
 				"embedded",
 				() -> {
 					try (VulcanCRUDItemDelegateSafeCloseable<?>
-							vulcanCRUDItemDelegate =
+							vulcanCRUDItemDelegateSafeCloseable =
 								vulcanCRUDItemDelegateBuilder.acceptLanguage(
 									contextAcceptLanguage
 								).groupLocalService(
@@ -286,7 +286,7 @@ public class PerformanceTopAssetResourceImpl
 									contextUser
 								).build()) {
 
-						return vulcanCRUDItemDelegate.fetchItem(
+						return vulcanCRUDItemDelegateSafeCloseable.fetchItem(
 							objectEntry.getObjectEntryId());
 					}
 				}));
