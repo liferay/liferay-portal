@@ -188,10 +188,11 @@ public class CMSPermissionsPageUpgradeProcessTest {
 
 	private void _assertResourcePermissions(Layout layout) throws Exception {
 		long companyId = layout.getCompanyId();
-		String primKey = String.valueOf(layout.getPlid());
 
 		Role cmsAdministratorRole = _roleLocalService.getRole(
 			companyId, RoleConstants.CMS_ADMINISTRATOR);
+
+		String primKey = String.valueOf(layout.getPlid());
 
 		Assert.assertTrue(
 			_resourcePermissionLocalService.hasResourcePermission(

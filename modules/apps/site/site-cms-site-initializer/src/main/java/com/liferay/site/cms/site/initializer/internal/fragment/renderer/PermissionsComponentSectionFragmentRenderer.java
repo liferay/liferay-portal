@@ -115,10 +115,11 @@ public class PermissionsComponentSectionFragmentRenderer
 			throw new PrincipalException();
 		}
 
-		long classPK = ParamUtil.getLong(httpServletRequest, "classPK");
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
+
+		long classPK = ParamUtil.getLong(httpServletRequest, "classPK");
 
 		modelResourcePermission.check(
 			themeDisplay.getPermissionChecker(), classPK,

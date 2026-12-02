@@ -140,10 +140,11 @@ public class CMSPermissionsPageUpgradeProcess extends UpgradeProcess {
 
 	private void _setResourcePermissions(Layout layout) throws PortalException {
 		long companyId = layout.getCompanyId();
-		String primKey = String.valueOf(layout.getPlid());
 
 		Role cmsAdministratorRole = _roleLocalService.getRole(
 			companyId, RoleConstants.CMS_ADMINISTRATOR);
+
+		String primKey = String.valueOf(layout.getPlid());
 
 		_resourcePermissionLocalService.setResourcePermissions(
 			companyId, Layout.class.getName(),

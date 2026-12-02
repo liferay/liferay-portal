@@ -160,6 +160,7 @@ public class PermissionsComponentSectionFragmentRendererTest {
 	public void testGetPropsWithoutPermissions() throws Exception {
 		ObjectEntryFolder objectEntryFolder = _addObjectEntryFolder(
 			ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS);
+
 		User user = UserTestUtil.addUser();
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
