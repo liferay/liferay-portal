@@ -61,26 +61,26 @@ public class CDNCacheTagBuilder {
 				ObjectDefinitionConstants.
 					CLASS_NAME_PREFIX_CUSTOM_OBJECT_DEFINITION)) {
 
-			return "o";
+			return "oe";
 		}
 
 		return _prefixes.get(className);
 	}
 
 	private static final Map<String, String> _prefixes = HashMapBuilder.put(
-		BlogsEntry.class.getName(), "b"
+		BlogsEntry.class.getName(), "be"
 	).put(
-		Company.class.getName(), "c"
+		Company.class.getName(), "co"
 	).put(
-		DLFileEntry.class.getName(), "d"
+		DLFileEntry.class.getName(), "fe"
 	).put(
-		FileEntry.class.getName(), "d"
+		FileEntry.class.getName(), "fe"
 	).put(
-		Group.class.getName(), "s"
+		Group.class.getName(), "gr"
 	).put(
-		JournalArticle.class.getName(), "wc"
+		JournalArticle.class.getName(), "ja"
 	).put(
-		Layout.class.getName(), "p"
+		Layout.class.getName(), "la"
 	).build();
 
 	private final String _cacheTagNamespace;
