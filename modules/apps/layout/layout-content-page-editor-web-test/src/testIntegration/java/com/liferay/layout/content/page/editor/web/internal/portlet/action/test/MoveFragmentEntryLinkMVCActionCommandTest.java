@@ -142,8 +142,125 @@ public class MoveFragmentEntryLinkMVCActionCommandTest {
 	}
 
 	@Test
+	@TestInfo("LPD-50957")
+	public void testDoTransactionalCommandWithFormStyledLayoutStructureItem()
+		throws Exception {
+
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				Collections.singletonList(
+					ObjectFieldUtil.createObjectField(
+						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
+						ObjectFieldConstants.DB_TYPE_STRING, "First Name",
+						"firstName")),
+				false);
+
+		InfoItemFormProvider<?> infoItemFormProvider =
+			_infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemFormProvider.class, objectDefinition.getClassName());
+
+		InfoForm infoForm = infoItemFormProvider.getInfoForm(
+			StringPool.BLANK, _group.getGroupId());
+
+		List<InfoField<?>> allInfoFields = ListUtil.filter(
+			infoForm.getAllInfoFields(), InfoField::isEditable);
+
+		String classNameId = String.valueOf(
+			_portal.getClassNameId(objectDefinition.getClassName()));
+
+		JSONObject jsonObject = ContentLayoutTestUtil.addFormToLayout(
+			false, classNameId, "0", _layout, _layoutStructureProvider,
+			_segmentsExperienceId, allInfoFields.toArray(new InfoField<?>[0]));
+
+		LayoutStructure layoutStructure = (LayoutStructure)jsonObject.get(
+			"layoutData");
+
+		FormStyledLayoutStructureItem formStyledLayoutStructureItem =
+			(FormStyledLayoutStructureItem)
+				layoutStructure.getLayoutStructureItem(
+					jsonObject.getString("addedItemId"));
+
+		jsonObject = ContentLayoutTestUtil.addItemToLayout(
+			"{}", LayoutDataItemTypeConstants.TYPE_CONTAINER, _layout,
+			_layoutStructureProvider, _segmentsExperienceId);
+
+		_testDoTransactionalCommand(
+			formStyledLayoutStructureItem, jsonObject.getString("addedItemId"));
+
+		layoutStructure = _layoutStructureProvider.getLayoutStructure(
+			_layout.getPlid(), _segmentsExperienceId);
+
+		ContainerStyledLayoutStructureItem containerStyledLayoutStructureItem =
+			(ContainerStyledLayoutStructureItem)
+				layoutStructure.getLayoutStructureItem(
+					jsonObject.getString("addedItemId"));
+
+		jsonObject = ContentLayoutTestUtil.addItemToLayout(
+			"{}", LayoutDataItemTypeConstants.TYPE_CONTAINER, _layout,
+			_layoutStructureProvider, _segmentsExperienceId);
+
+		_testDoTransactionalCommand(
+			containerStyledLayoutStructureItem,
+			jsonObject.getString("addedItemId"));
+	}
+
+	@Test
+	@TestInfo("LPD-46069")
+	public void testDoTransactionalCommandWithInputFragmentEntryLink()
+		throws Exception {
+
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				Collections.singletonList(
+					ObjectFieldUtil.createObjectField(
+						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
+						ObjectFieldConstants.DB_TYPE_STRING, "First Name",
+						"firstName")),
+				false);
+
+		InfoItemFormProvider<?> infoItemFormProvider =
+			_infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemFormProvider.class, objectDefinition.getClassName());
+
+		InfoForm infoForm = infoItemFormProvider.getInfoForm(
+			StringPool.BLANK, _group.getGroupId());
+
+		List<InfoField<?>> allInfoFields = ListUtil.filter(
+			infoForm.getAllInfoFields(), InfoField::isEditable);
+
+		String classNameId = String.valueOf(
+			_portal.getClassNameId(objectDefinition.getClassName()));
+
+		JSONObject jsonObject = ContentLayoutTestUtil.addFormToLayout(
+			false, classNameId, "0", _layout, _layoutStructureProvider,
+			_segmentsExperienceId, allInfoFields.toArray(new InfoField<?>[0]));
+
+		FragmentStyledLayoutStructureItem fragmentStyledLayoutStructureItem =
+			_getFragmentStyledLayoutStructureItem(
+				(LayoutStructure)jsonObject.get("layoutData"));
+
+		jsonObject = ContentLayoutTestUtil.addItemToLayout(
+			"{}", LayoutDataItemTypeConstants.TYPE_ROW, _layout,
+			_layoutStructureProvider, _segmentsExperienceId);
+
+		_testDoTransactionalCommandWithException(
+			new String[] {fragmentStyledLayoutStructureItem.getItemId()},
+			new String[] {jsonObject.getString("addedItemId")});
+
+		jsonObject = ContentLayoutTestUtil.addFormToLayout(
+			false, classNameId, "0", _layout, _layoutStructureProvider,
+			_segmentsExperienceId);
+
+		_testDoTransactionalCommand(
+			fragmentStyledLayoutStructureItem,
+			jsonObject.getString("addedItemId"));
+	}
+
+	@Test
 	@TestInfo("LPD-117585")
-	public void testMoveContainerWithFormAndLooseInput() throws Exception {
+	public void testDoTransactionalCommandWithInputFragmentEntryLinkOutsideFormStyledLayoutStructureItem()
+		throws Exception {
+
 		ObjectDefinition objectDefinition =
 			ObjectDefinitionTestUtil.publishObjectDefinition(
 				Collections.singletonList(
@@ -204,120 +321,9 @@ public class MoveFragmentEntryLinkMVCActionCommandTest {
 			"{}", LayoutDataItemTypeConstants.TYPE_ROW, _layout,
 			_layoutStructureProvider, _segmentsExperienceId);
 
-		_testErrorMessage(
+		_testDoTransactionalCommandWithException(
 			new String[] {containerStyledLayoutStructureItem.getItemId()},
 			new String[] {rowJSONObject.getString("addedItemId")});
-	}
-
-	@Test
-	@TestInfo("LPD-50957")
-	public void testMoveFormStyledLayoutStructureItem() throws Exception {
-		ObjectDefinition objectDefinition =
-			ObjectDefinitionTestUtil.publishObjectDefinition(
-				Collections.singletonList(
-					ObjectFieldUtil.createObjectField(
-						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
-						ObjectFieldConstants.DB_TYPE_STRING, "First Name",
-						"firstName")),
-				false);
-
-		InfoItemFormProvider<?> infoItemFormProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFormProvider.class, objectDefinition.getClassName());
-
-		InfoForm infoForm = infoItemFormProvider.getInfoForm(
-			StringPool.BLANK, _group.getGroupId());
-
-		List<InfoField<?>> allInfoFields = ListUtil.filter(
-			infoForm.getAllInfoFields(), InfoField::isEditable);
-
-		String classNameId = String.valueOf(
-			_portal.getClassNameId(objectDefinition.getClassName()));
-
-		JSONObject jsonObject = ContentLayoutTestUtil.addFormToLayout(
-			false, classNameId, "0", _layout, _layoutStructureProvider,
-			_segmentsExperienceId, allInfoFields.toArray(new InfoField<?>[0]));
-
-		LayoutStructure layoutStructure = (LayoutStructure)jsonObject.get(
-			"layoutData");
-
-		FormStyledLayoutStructureItem formStyledLayoutStructureItem =
-			(FormStyledLayoutStructureItem)
-				layoutStructure.getLayoutStructureItem(
-					jsonObject.getString("addedItemId"));
-
-		jsonObject = ContentLayoutTestUtil.addItemToLayout(
-			"{}", LayoutDataItemTypeConstants.TYPE_CONTAINER, _layout,
-			_layoutStructureProvider, _segmentsExperienceId);
-
-		_testMoveLayoutStructureItem(
-			formStyledLayoutStructureItem, jsonObject.getString("addedItemId"));
-
-		layoutStructure = _layoutStructureProvider.getLayoutStructure(
-			_layout.getPlid(), _segmentsExperienceId);
-
-		ContainerStyledLayoutStructureItem containerStyledLayoutStructureItem =
-			(ContainerStyledLayoutStructureItem)
-				layoutStructure.getLayoutStructureItem(
-					jsonObject.getString("addedItemId"));
-
-		jsonObject = ContentLayoutTestUtil.addItemToLayout(
-			"{}", LayoutDataItemTypeConstants.TYPE_CONTAINER, _layout,
-			_layoutStructureProvider, _segmentsExperienceId);
-
-		_testMoveLayoutStructureItem(
-			containerStyledLayoutStructureItem,
-			jsonObject.getString("addedItemId"));
-	}
-
-	@Test
-	@TestInfo("LPD-46069")
-	public void testMoveInputFragmentEntryLink() throws Exception {
-		ObjectDefinition objectDefinition =
-			ObjectDefinitionTestUtil.publishObjectDefinition(
-				Collections.singletonList(
-					ObjectFieldUtil.createObjectField(
-						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
-						ObjectFieldConstants.DB_TYPE_STRING, "First Name",
-						"firstName")),
-				false);
-
-		InfoItemFormProvider<?> infoItemFormProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFormProvider.class, objectDefinition.getClassName());
-
-		InfoForm infoForm = infoItemFormProvider.getInfoForm(
-			StringPool.BLANK, _group.getGroupId());
-
-		List<InfoField<?>> allInfoFields = ListUtil.filter(
-			infoForm.getAllInfoFields(), InfoField::isEditable);
-
-		String classNameId = String.valueOf(
-			_portal.getClassNameId(objectDefinition.getClassName()));
-
-		JSONObject jsonObject = ContentLayoutTestUtil.addFormToLayout(
-			false, classNameId, "0", _layout, _layoutStructureProvider,
-			_segmentsExperienceId, allInfoFields.toArray(new InfoField<?>[0]));
-
-		FragmentStyledLayoutStructureItem fragmentStyledLayoutStructureItem =
-			_getFragmentStyledLayoutStructureItem(
-				(LayoutStructure)jsonObject.get("layoutData"));
-
-		jsonObject = ContentLayoutTestUtil.addItemToLayout(
-			"{}", LayoutDataItemTypeConstants.TYPE_ROW, _layout,
-			_layoutStructureProvider, _segmentsExperienceId);
-
-		_testErrorMessage(
-			new String[] {fragmentStyledLayoutStructureItem.getItemId()},
-			new String[] {jsonObject.getString("addedItemId")});
-
-		jsonObject = ContentLayoutTestUtil.addFormToLayout(
-			false, classNameId, "0", _layout, _layoutStructureProvider,
-			_segmentsExperienceId);
-
-		_testMoveLayoutStructureItem(
-			fragmentStyledLayoutStructureItem,
-			jsonObject.getString("addedItemId"));
 	}
 
 	private FragmentEntry _addInputFragmentEntry() throws Exception {
@@ -392,56 +398,7 @@ public class MoveFragmentEntryLinkMVCActionCommandTest {
 		return mockLiferayPortletActionRequest;
 	}
 
-	private void _testErrorMessage(String[] itemIds, String[] parentItemIds)
-		throws Exception {
-
-		LayoutStructure layoutStructure =
-			_layoutStructureProvider.getLayoutStructure(
-				_layout.getPlid(), _segmentsExperienceId);
-
-		List<LayoutStructureItem> layoutStructureItems =
-			layoutStructure.getLayoutStructureItems();
-
-		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
-			_getMockLiferayPortletActionRequest(itemIds, parentItemIds);
-
-		try {
-			ReflectionTestUtil.invoke(
-				_mvcActionCommand, "doTransactionalCommand",
-				new Class<?>[] {ActionRequest.class, ActionResponse.class},
-				mockLiferayPortletActionRequest,
-				new MockLiferayPortletActionResponse());
-
-			Assert.fail();
-		}
-		catch (Exception exception) {
-			JSONObject jsonObject = ReflectionTestUtil.invoke(
-				_mvcActionCommand, "processException",
-				new Class<?>[] {ActionRequest.class, Exception.class},
-				mockLiferayPortletActionRequest, exception);
-
-			Assert.assertEquals(
-				_language.get(
-					_portal.getSiteDefaultLocale(_group),
-					"this-form-component-can-only-be-placed-inside-a-mapped-" +
-						"form-container"),
-				jsonObject.getString("error"));
-
-			Assert.assertEquals(jsonObject.toString(), 1, jsonObject.length());
-		}
-
-		layoutStructure = _layoutStructureProvider.getLayoutStructure(
-			_layout.getPlid(), _segmentsExperienceId);
-
-		List<LayoutStructureItem> curLayoutStructureItems =
-			layoutStructure.getLayoutStructureItems();
-
-		Assert.assertEquals(
-			curLayoutStructureItems.toString(), layoutStructureItems.size(),
-			curLayoutStructureItems.size());
-	}
-
-	private void _testMoveLayoutStructureItem(
+	private void _testDoTransactionalCommand(
 			LayoutStructureItem layoutStructureItem, String parentItemId)
 		throws Exception {
 
@@ -508,6 +465,56 @@ public class MoveFragmentEntryLinkMVCActionCommandTest {
 		Assert.assertFalse(
 			curChildrenItemIds.toString(),
 			curChildrenItemIds.contains(layoutStructureItem.getItemId()));
+	}
+
+	private void _testDoTransactionalCommandWithException(
+			String[] itemIds, String[] parentItemIds)
+		throws Exception {
+
+		LayoutStructure layoutStructure =
+			_layoutStructureProvider.getLayoutStructure(
+				_layout.getPlid(), _segmentsExperienceId);
+
+		List<LayoutStructureItem> layoutStructureItems =
+			layoutStructure.getLayoutStructureItems();
+
+		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
+			_getMockLiferayPortletActionRequest(itemIds, parentItemIds);
+
+		try {
+			ReflectionTestUtil.invoke(
+				_mvcActionCommand, "doTransactionalCommand",
+				new Class<?>[] {ActionRequest.class, ActionResponse.class},
+				mockLiferayPortletActionRequest,
+				new MockLiferayPortletActionResponse());
+
+			Assert.fail();
+		}
+		catch (Exception exception) {
+			JSONObject jsonObject = ReflectionTestUtil.invoke(
+				_mvcActionCommand, "processException",
+				new Class<?>[] {ActionRequest.class, Exception.class},
+				mockLiferayPortletActionRequest, exception);
+
+			Assert.assertEquals(
+				_language.get(
+					_portal.getSiteDefaultLocale(_group),
+					"this-form-component-can-only-be-placed-inside-a-mapped-" +
+						"form-container"),
+				jsonObject.getString("error"));
+
+			Assert.assertEquals(jsonObject.toString(), 1, jsonObject.length());
+		}
+
+		layoutStructure = _layoutStructureProvider.getLayoutStructure(
+			_layout.getPlid(), _segmentsExperienceId);
+
+		List<LayoutStructureItem> curLayoutStructureItems =
+			layoutStructure.getLayoutStructureItems();
+
+		Assert.assertEquals(
+			curLayoutStructureItems.toString(), layoutStructureItems.size(),
+			curLayoutStructureItems.size());
 	}
 
 	private Company _company;

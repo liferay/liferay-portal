@@ -151,8 +151,43 @@ public class CopyItemsMVCActionCommandTest {
 	}
 
 	@Test
-	@TestInfo("LPD-117585")
-	public void testCopyContainerWithFormAndLooseInput() throws Exception {
+	@TestInfo("LPD-37704")
+	public void testDoTransactionalCommandWithEmbeddedPortlet()
+		throws Exception {
+
+		_testDoTransactionalCommand(
+			3,
+			_addFragmentStyledLayoutStructureItem(
+				LayoutContentPageEditorWebPortletKeys.
+					LAYOUT_CONTENT_PAGE_EDITOR_WEB_TEST_PORTLET));
+
+		FragmentStyledLayoutStructureItem fragmentStyledLayoutStructureItem =
+			_addFragmentStyledLayoutStructureItem(
+				LayoutContentPageEditorWebPortletKeys.
+					LAYOUT_CONTENT_PAGE_EDITOR_WEB_NONINSTANCEABLE_TEST_PORTLET);
+
+		_testDoTransactionalCommandWithException(
+			_language.format(
+				_portal.getSiteDefaultLocale(_group),
+				"the-layout-could-not-be-copied-because-it-contains-a-widget-" +
+					"x-that-can-only-appear-once-on-the-page",
+				"Noninstanciable Test"),
+			new String[] {fragmentStyledLayoutStructureItem.getItemId()},
+			_addRowStyledLayoutStructureItem());
+
+		ContentLayoutTestUtil.markItemForDeletionFromLayout(
+			fragmentStyledLayoutStructureItem.getItemId(), _layout,
+			LayoutContentPageEditorWebPortletKeys.
+				LAYOUT_CONTENT_PAGE_EDITOR_WEB_NONINSTANCEABLE_TEST_PORTLET);
+
+		_testDoTransactionalCommand(6, fragmentStyledLayoutStructureItem);
+	}
+
+	@Test
+	@TestInfo("LPD-50957")
+	public void testDoTransactionalCommandWithFormStyledLayoutStructureItem()
+		throws Exception {
+
 		ObjectDefinition objectDefinition =
 			ObjectDefinitionTestUtil.publishObjectDefinition(
 				Collections.singletonList(
@@ -162,68 +197,100 @@ public class CopyItemsMVCActionCommandTest {
 						"firstName")),
 				false);
 
+		InfoItemFormProvider<?> infoItemFormProvider =
+			_infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemFormProvider.class, objectDefinition.getClassName());
+
+		InfoForm infoForm = infoItemFormProvider.getInfoForm(
+			StringPool.BLANK, _group.getGroupId());
+
+		List<InfoField<?>> allInfoFields = ListUtil.filter(
+			infoForm.getAllInfoFields(),
+			infoField ->
+				infoField.isEditable() &&
+				!StringUtil.equals(
+					infoField.getName(), "externalReferenceCode"));
+
 		String classNameId = String.valueOf(
 			_portal.getClassNameId(objectDefinition.getClassName()));
 
-		JSONObject outerFormJSONObject = ContentLayoutTestUtil.addFormToLayout(
+		JSONObject jsonObject = ContentLayoutTestUtil.addFormToLayout(
 			false, classNameId, "0", _layout, _layoutStructureProvider,
-			_segmentsExperienceId);
+			_segmentsExperienceId, allInfoFields.toArray(new InfoField<?>[0]));
 
-		String outerFormItemId = outerFormJSONObject.getString("addedItemId");
+		String formStyledLayoutStructureItemId = jsonObject.getString(
+			"addedItemId");
+
+		jsonObject = ContentLayoutTestUtil.addItemToLayout(
+			"{}", LayoutDataItemTypeConstants.TYPE_CONTAINER, _layout,
+			_layoutStructureProvider, _segmentsExperienceId);
 
 		LayoutStructure layoutStructure =
 			_layoutStructureProvider.getLayoutStructure(
 				_layout.getPlid(), _segmentsExperienceId);
 
-		LayoutStructureItem containerStyledLayoutStructureItem =
-			layoutStructure.addContainerStyledLayoutStructureItem(
-				outerFormItemId, 0);
+		List<LayoutStructureItem> layoutStructureItems =
+			layoutStructure.getLayoutStructureItems();
 
-		FormStyledLayoutStructureItem innerFormStyledLayoutStructureItem =
-			(FormStyledLayoutStructureItem)
-				layoutStructure.addFormStyledLayoutStructureItem(
-					containerStyledLayoutStructureItem.getItemId(), 0);
+		String parentItemId = jsonObject.getString("addedItemId");
 
-		innerFormStyledLayoutStructureItem.setClassNameId(
-			_portal.getClassNameId(objectDefinition.getClassName()));
+		ReflectionTestUtil.invoke(
+			_mvcActionCommand, "doTransactionalCommand",
+			new Class<?>[] {ActionRequest.class, ActionResponse.class},
+			_getMockLiferayPortletActionRequest(
+				new String[] {formStyledLayoutStructureItemId}, parentItemId),
+			new MockLiferayPortletActionResponse());
 
-		FragmentEntry fragmentEntry = _addInputFragmentEntry();
+		layoutStructure = _layoutStructureProvider.getLayoutStructure(
+			_layout.getPlid(), _segmentsExperienceId);
 
-		FragmentEntryLink innerFragmentEntryLink = _addInputFragmentEntryLink(
-			fragmentEntry);
+		List<LayoutStructureItem> curLayoutStructureItems =
+			layoutStructure.getLayoutStructureItems();
 
-		layoutStructure.addFragmentStyledLayoutStructureItem(
-			innerFragmentEntryLink.getFragmentEntryLinkId(),
-			innerFormStyledLayoutStructureItem.getItemId(), 0);
+		Assert.assertEquals(
+			curLayoutStructureItems.toString(), layoutStructureItems.size() + 2,
+			curLayoutStructureItems.size());
 
-		FragmentEntryLink looseFragmentEntryLink = _addInputFragmentEntryLink(
-			fragmentEntry);
+		List<FormStyledLayoutStructureItem> curFormStyledLayoutStructureItems =
+			layoutStructure.getFormStyledLayoutStructureItems();
 
-		layoutStructure.addFragmentStyledLayoutStructureItem(
-			looseFragmentEntryLink.getFragmentEntryLinkId(),
-			containerStyledLayoutStructureItem.getItemId(), 1);
+		Assert.assertEquals(
+			curFormStyledLayoutStructureItems.toString(), 2,
+			curFormStyledLayoutStructureItems.size());
 
-		_layoutPageTemplateStructureLocalService.
-			updateLayoutPageTemplateStructureData(
-				TestPropsValues.getUserId(), _group.getGroupId(),
-				_layout.getPlid(), _segmentsExperienceId,
-				layoutStructure.toString());
-
-		JSONObject rowJSONObject = ContentLayoutTestUtil.addItemToLayout(
-			"{}", LayoutDataItemTypeConstants.TYPE_ROW, _layout,
+		jsonObject = ContentLayoutTestUtil.addItemToLayout(
+			"{}", LayoutDataItemTypeConstants.TYPE_CONTAINER, _layout,
 			_layoutStructureProvider, _segmentsExperienceId);
 
-		_testErrorMessage(
-			_language.get(
-				_portal.getSiteDefaultLocale(_group),
-				"this-form-component-can-only-be-placed-inside-a-mapped-form-" +
-					"container"),
-			new String[] {containerStyledLayoutStructureItem.getItemId()},
-			rowJSONObject.getString("addedItemId"));
+		ReflectionTestUtil.invoke(
+			_mvcActionCommand, "doTransactionalCommand",
+			new Class<?>[] {ActionRequest.class, ActionResponse.class},
+			_getMockLiferayPortletActionRequest(
+				new String[] {parentItemId},
+				jsonObject.getString("addedItemId")),
+			new MockLiferayPortletActionResponse());
+
+		layoutStructure = _layoutStructureProvider.getLayoutStructure(
+			_layout.getPlid(), _segmentsExperienceId);
+
+		curLayoutStructureItems = layoutStructure.getLayoutStructureItems();
+
+		Assert.assertEquals(
+			curLayoutStructureItems.toString(), layoutStructureItems.size() + 6,
+			curLayoutStructureItems.size());
+
+		curFormStyledLayoutStructureItems =
+			layoutStructure.getFormStyledLayoutStructureItems();
+
+		Assert.assertEquals(
+			curFormStyledLayoutStructureItems.toString(), 3,
+			curFormStyledLayoutStructureItems.size());
 	}
 
 	@Test
-	public void testCopyDropZoneFragmentEntryLink() throws Exception {
+	public void testDoTransactionalCommandWithFragmentDropZoneLayoutStructureItem()
+		throws Exception {
+
 		FragmentEntryLink dropzoneFragmentEntryLink = _addFragmentEntryLink(
 			"{}",
 			"<lfr-drop-zone " +
@@ -332,110 +399,10 @@ public class CopyItemsMVCActionCommandTest {
 	}
 
 	@Test
-	@TestInfo("LPD-50957")
-	public void testCopyFormStyledLayoutStructureItem() throws Exception {
-		ObjectDefinition objectDefinition =
-			ObjectDefinitionTestUtil.publishObjectDefinition(
-				Collections.singletonList(
-					ObjectFieldUtil.createObjectField(
-						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
-						ObjectFieldConstants.DB_TYPE_STRING, "First Name",
-						"firstName")),
-				false);
-
-		InfoItemFormProvider<?> infoItemFormProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFormProvider.class, objectDefinition.getClassName());
-
-		InfoForm infoForm = infoItemFormProvider.getInfoForm(
-			StringPool.BLANK, _group.getGroupId());
-
-		List<InfoField<?>> allInfoFields = ListUtil.filter(
-			infoForm.getAllInfoFields(),
-			infoField ->
-				infoField.isEditable() &&
-				!StringUtil.equals(
-					infoField.getName(), "externalReferenceCode"));
-
-		String classNameId = String.valueOf(
-			_portal.getClassNameId(objectDefinition.getClassName()));
-
-		JSONObject jsonObject = ContentLayoutTestUtil.addFormToLayout(
-			false, classNameId, "0", _layout, _layoutStructureProvider,
-			_segmentsExperienceId, allInfoFields.toArray(new InfoField<?>[0]));
-
-		String formStyledLayoutStructureItemId = jsonObject.getString(
-			"addedItemId");
-
-		jsonObject = ContentLayoutTestUtil.addItemToLayout(
-			"{}", LayoutDataItemTypeConstants.TYPE_CONTAINER, _layout,
-			_layoutStructureProvider, _segmentsExperienceId);
-
-		LayoutStructure layoutStructure =
-			_layoutStructureProvider.getLayoutStructure(
-				_layout.getPlid(), _segmentsExperienceId);
-
-		List<LayoutStructureItem> layoutStructureItems =
-			layoutStructure.getLayoutStructureItems();
-
-		String parentItemId = jsonObject.getString("addedItemId");
-
-		ReflectionTestUtil.invoke(
-			_mvcActionCommand, "doTransactionalCommand",
-			new Class<?>[] {ActionRequest.class, ActionResponse.class},
-			_getMockLiferayPortletActionRequest(
-				new String[] {formStyledLayoutStructureItemId}, parentItemId),
-			new MockLiferayPortletActionResponse());
-
-		layoutStructure = _layoutStructureProvider.getLayoutStructure(
-			_layout.getPlid(), _segmentsExperienceId);
-
-		List<LayoutStructureItem> curLayoutStructureItems =
-			layoutStructure.getLayoutStructureItems();
-
-		Assert.assertEquals(
-			curLayoutStructureItems.toString(), layoutStructureItems.size() + 2,
-			curLayoutStructureItems.size());
-
-		List<FormStyledLayoutStructureItem> curFormStyledLayoutStructureItems =
-			layoutStructure.getFormStyledLayoutStructureItems();
-
-		Assert.assertEquals(
-			curFormStyledLayoutStructureItems.toString(), 2,
-			curFormStyledLayoutStructureItems.size());
-
-		jsonObject = ContentLayoutTestUtil.addItemToLayout(
-			"{}", LayoutDataItemTypeConstants.TYPE_CONTAINER, _layout,
-			_layoutStructureProvider, _segmentsExperienceId);
-
-		ReflectionTestUtil.invoke(
-			_mvcActionCommand, "doTransactionalCommand",
-			new Class<?>[] {ActionRequest.class, ActionResponse.class},
-			_getMockLiferayPortletActionRequest(
-				new String[] {parentItemId},
-				jsonObject.getString("addedItemId")),
-			new MockLiferayPortletActionResponse());
-
-		layoutStructure = _layoutStructureProvider.getLayoutStructure(
-			_layout.getPlid(), _segmentsExperienceId);
-
-		curLayoutStructureItems = layoutStructure.getLayoutStructureItems();
-
-		Assert.assertEquals(
-			curLayoutStructureItems.toString(), layoutStructureItems.size() + 6,
-			curLayoutStructureItems.size());
-
-		curFormStyledLayoutStructureItems =
-			layoutStructure.getFormStyledLayoutStructureItems();
-
-		Assert.assertEquals(
-			curFormStyledLayoutStructureItems.toString(), 3,
-			curFormStyledLayoutStructureItems.size());
-	}
-
-	@Test
 	@TestInfo("LPD-45944")
-	public void testCopyInputFragmentEntryLink() throws Exception {
+	public void testDoTransactionalCommandWithInputFragmentEntryLink()
+		throws Exception {
+
 		ObjectDefinition objectDefinition =
 			ObjectDefinitionTestUtil.publishObjectDefinition(
 				Collections.singletonList(
@@ -472,7 +439,7 @@ public class CopyItemsMVCActionCommandTest {
 
 		String[] itemIds = {fragmentStyledLayoutStructureItem.getItemId()};
 
-		_testErrorMessage(
+		_testDoTransactionalCommandWithException(
 			_language.get(
 				_portal.getSiteDefaultLocale(_group),
 				"this-form-component-can-only-be-placed-inside-a-mapped-form-" +
@@ -510,7 +477,83 @@ public class CopyItemsMVCActionCommandTest {
 	}
 
 	@Test
-	public void testCopyMultipleItems() throws Exception {
+	@TestInfo("LPD-117585")
+	public void testDoTransactionalCommandWithInputFragmentEntryLinkOutsideFormStyledLayoutStructureItem()
+		throws Exception {
+
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				Collections.singletonList(
+					ObjectFieldUtil.createObjectField(
+						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
+						ObjectFieldConstants.DB_TYPE_STRING, "First Name",
+						"firstName")),
+				false);
+
+		String classNameId = String.valueOf(
+			_portal.getClassNameId(objectDefinition.getClassName()));
+
+		JSONObject outerFormJSONObject = ContentLayoutTestUtil.addFormToLayout(
+			false, classNameId, "0", _layout, _layoutStructureProvider,
+			_segmentsExperienceId);
+
+		String outerFormItemId = outerFormJSONObject.getString("addedItemId");
+
+		LayoutStructure layoutStructure =
+			_layoutStructureProvider.getLayoutStructure(
+				_layout.getPlid(), _segmentsExperienceId);
+
+		LayoutStructureItem containerStyledLayoutStructureItem =
+			layoutStructure.addContainerStyledLayoutStructureItem(
+				outerFormItemId, 0);
+
+		FormStyledLayoutStructureItem innerFormStyledLayoutStructureItem =
+			(FormStyledLayoutStructureItem)
+				layoutStructure.addFormStyledLayoutStructureItem(
+					containerStyledLayoutStructureItem.getItemId(), 0);
+
+		innerFormStyledLayoutStructureItem.setClassNameId(
+			_portal.getClassNameId(objectDefinition.getClassName()));
+
+		FragmentEntry fragmentEntry = _addInputFragmentEntry();
+
+		FragmentEntryLink innerFragmentEntryLink = _addInputFragmentEntryLink(
+			fragmentEntry);
+
+		layoutStructure.addFragmentStyledLayoutStructureItem(
+			innerFragmentEntryLink.getFragmentEntryLinkId(),
+			innerFormStyledLayoutStructureItem.getItemId(), 0);
+
+		FragmentEntryLink looseFragmentEntryLink = _addInputFragmentEntryLink(
+			fragmentEntry);
+
+		layoutStructure.addFragmentStyledLayoutStructureItem(
+			looseFragmentEntryLink.getFragmentEntryLinkId(),
+			containerStyledLayoutStructureItem.getItemId(), 1);
+
+		_layoutPageTemplateStructureLocalService.
+			updateLayoutPageTemplateStructureData(
+				TestPropsValues.getUserId(), _group.getGroupId(),
+				_layout.getPlid(), _segmentsExperienceId,
+				layoutStructure.toString());
+
+		JSONObject rowJSONObject = ContentLayoutTestUtil.addItemToLayout(
+			"{}", LayoutDataItemTypeConstants.TYPE_ROW, _layout,
+			_layoutStructureProvider, _segmentsExperienceId);
+
+		_testDoTransactionalCommandWithException(
+			_language.get(
+				_portal.getSiteDefaultLocale(_group),
+				"this-form-component-can-only-be-placed-inside-a-mapped-form-" +
+					"container"),
+			new String[] {containerStyledLayoutStructureItem.getItemId()},
+			rowJSONObject.getString("addedItemId"));
+	}
+
+	@Test
+	public void testDoTransactionalCommandWithMultipleLayoutStructureItems()
+		throws Exception {
+
 		LayoutStructure layoutStructure =
 			_layoutStructureProvider.getLayoutStructure(
 				_layout.getPlid(), _segmentsExperienceId);
@@ -562,37 +605,6 @@ public class CopyItemsMVCActionCommandTest {
 
 		Assert.assertEquals(
 			childrenItemIds.toString(), 5, childrenItemIds.size());
-	}
-
-	@Test
-	@TestInfo("LPD-37704")
-	public void testCopyPortletFragmentEntryLink() throws Exception {
-		_testCopyPortletFragmentEntryLink(
-			3,
-			_addFragmentStyledLayoutStructureItem(
-				LayoutContentPageEditorWebPortletKeys.
-					LAYOUT_CONTENT_PAGE_EDITOR_WEB_TEST_PORTLET));
-
-		FragmentStyledLayoutStructureItem fragmentStyledLayoutStructureItem =
-			_addFragmentStyledLayoutStructureItem(
-				LayoutContentPageEditorWebPortletKeys.
-					LAYOUT_CONTENT_PAGE_EDITOR_WEB_NONINSTANCEABLE_TEST_PORTLET);
-
-		_testErrorMessage(
-			_language.format(
-				_portal.getSiteDefaultLocale(_group),
-				"the-layout-could-not-be-copied-because-it-contains-a-widget-" +
-					"x-that-can-only-appear-once-on-the-page",
-				"Noninstanciable Test"),
-			new String[] {fragmentStyledLayoutStructureItem.getItemId()},
-			_addRowStyledLayoutStructureItem());
-
-		ContentLayoutTestUtil.markItemForDeletionFromLayout(
-			fragmentStyledLayoutStructureItem.getItemId(), _layout,
-			LayoutContentPageEditorWebPortletKeys.
-				LAYOUT_CONTENT_PAGE_EDITOR_WEB_NONINSTANCEABLE_TEST_PORTLET);
-
-		_testCopyPortletFragmentEntryLink(6, fragmentStyledLayoutStructureItem);
 	}
 
 	private FragmentEntryLink _addFragmentEntryLink(
@@ -870,7 +882,7 @@ public class CopyItemsMVCActionCommandTest {
 		return mockLiferayPortletActionRequest;
 	}
 
-	private void _testCopyPortletFragmentEntryLink(
+	private void _testDoTransactionalCommand(
 			int count,
 			FragmentStyledLayoutStructureItem fragmentStyledLayoutStructureItem)
 		throws Exception {
@@ -924,7 +936,7 @@ public class CopyItemsMVCActionCommandTest {
 			childrenItemIds.toString(), count, childrenItemIds.size());
 	}
 
-	private void _testErrorMessage(
+	private void _testDoTransactionalCommandWithException(
 			String error, String[] itemIds, String parentItemId)
 		throws Exception {
 
