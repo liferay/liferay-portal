@@ -32,16 +32,13 @@ function createEditor(
 	languageId
 ) {
 	openImageSelector((image) => {
-		const alt = editableConfig?.alt;
+		let alt = editableConfig?.alt;
 
-		changeCallback(image, {
-			alt: {
-				...(typeof alt === 'string'
-					? {[config.defaultLanguageId]: alt}
-					: alt),
-				[languageId]: '',
-			},
-		});
+		if (typeof alt === 'string') {
+			alt = {[config.defaultLanguageId]: alt};
+		}
+
+		changeCallback(image, {alt: {...alt, [languageId]: ''}});
 	}, destroyCallback);
 }
 
