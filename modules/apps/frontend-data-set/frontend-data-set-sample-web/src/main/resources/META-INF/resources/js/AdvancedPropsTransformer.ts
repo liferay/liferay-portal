@@ -192,6 +192,10 @@ export default function propsTransformer({
 			tableCell: [customAuthorTableCellRenderer],
 		},
 		fileDropSettings,
+		getItemActionsHelpText: (item: any) =>
+			item.title === 'Sample11'
+				? 'These actions apply to Sample11.'
+				: undefined,
 		infoPanelComponent: SampleInfoPanel,
 		itemsActions: applyStyles(itemsActions),
 		onActionDropdownItemClick({

@@ -42,6 +42,7 @@ function ActionsDropdown({
 }: IActionsDropdown) {
 	const {
 		applyItemInlineUpdates,
+		getItemActionsHelpText,
 		inlineEditingSettings,
 		itemsChanges,
 		toggleItemInlineEdit,
@@ -247,6 +248,7 @@ function ActionsDropdown({
 
 			<ClayDropDownWithItems
 				active={menuActive}
+				helpText={getItemActionsHelpText?.(itemData)}
 				items={items}
 				menuElementAttrs={{onClick: (event) => event.stopPropagation()}}
 				onActiveChange={(active) =>

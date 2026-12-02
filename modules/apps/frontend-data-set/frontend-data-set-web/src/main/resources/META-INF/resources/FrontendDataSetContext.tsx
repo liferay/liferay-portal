@@ -49,6 +49,7 @@ export interface IFrontendDataSetContext {
 	forceSortsUpdate: (sorts: TSort[]) => void;
 	formId?: string;
 	formName?: string;
+	getItemActionsHelpText?: (itemData: any) => React.ReactNode;
 	globalFDSState: IFDSState;
 	hideManagementBarInEmptyState?: boolean;
 	highlightItems: Function;

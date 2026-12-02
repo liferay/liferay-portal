@@ -376,6 +376,7 @@ export interface IFrontendDataSetProps {
 	filters?: Array<any>;
 	formId?: string;
 	formName?: string;
+	getItemActionsHelpText?: (itemData: any) => React.ReactNode;
 	groupedFilters?: Array<any>;
 	header?: IHeader;
 	hideManagementBarInEmptyState?: boolean;
