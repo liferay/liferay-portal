@@ -92,6 +92,11 @@ public class MentionsUserNotificationHandlerTest {
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(group.getGroupId());
 
+		String portalURL =
+			"http://localhost:" + _portal.getPortalServerPort(false);
+
+		serviceContext.setPortalURL(portalURL);
+
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
 
@@ -109,11 +114,6 @@ public class MentionsUserNotificationHandlerTest {
 
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
-
-		String portalURL =
-			"http://localhost:" + _portal.getPortalServerPort(false);
-
-		serviceContext.setPortalURL(portalURL);
 
 		serviceContext.setRequest(mockHttpServletRequest);
 
