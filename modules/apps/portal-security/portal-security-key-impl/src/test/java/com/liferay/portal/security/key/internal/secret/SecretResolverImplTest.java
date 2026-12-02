@@ -5,6 +5,8 @@
 
 package com.liferay.portal.security.key.internal.secret;
 
+import aQute.bnd.annotation.metatype.Meta;
+
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -20,6 +22,7 @@ import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.settings.ParameterMapSettingsLocator;
 import com.liferay.portal.kernel.settings.PortletInstanceSettingsLocator;
+import com.liferay.portal.kernel.settings.Settings;
 import com.liferay.portal.kernel.settings.SettingsLocatorHelper;
 import com.liferay.portal.kernel.settings.SystemSettingsLocator;
 import com.liferay.portal.kernel.settings.definition.ConfigurationPidMapping;
@@ -208,6 +211,19 @@ public class SecretResolverImplTest {
 			_testStoreWithSecretContextWhenValueReferencesItsChain();
 			_testStoreWithSecretContextWhenValueReferencesSameContext();
 		}
+	}
+
+	@Meta.OCD(
+		id = "com.liferay.portal.security.key.internal.secret.SecretResolverImplTest"
+	)
+	public interface TestConfiguration {
+	}
+
+	@Meta.OCD(
+		id = "com.liferay.portal.security.key.internal.secret.SecretResolverImplTest"
+	)
+	@Settings.Config
+	public interface TestSettings {
 	}
 
 	private void _assertFIPSAuditEvent(
@@ -473,6 +489,25 @@ public class SecretResolverImplTest {
 				RandomTestUtil.randomLong(), identifier, value));
 
 		Mockito.verifyNoInteractions(_secretManager);
+	}
+
+	private void _setUpConfigurationPidMapping(
+		Class<?> clazz, String configurationPid) {
+
+		ConfigurationPidMapping configurationPidMapping = Mockito.mock(
+			ConfigurationPidMapping.class);
+
+		Mockito.doReturn(
+			clazz
+		).when(
+			configurationPidMapping
+		).getConfigurationBeanClass();
+
+		Mockito.when(
+			_settingsLocatorHelper.getConfigurationPidMapping(configurationPid)
+		).thenReturn(
+			configurationPidMapping
+		);
 	}
 
 	private Group _setUpGroup(long companyId, long groupId) throws Exception {
@@ -822,39 +857,35 @@ public class SecretResolverImplTest {
 	private void _testResolveWithSecretContextWhenConfigurationPidIsMapped()
 		throws Exception {
 
-		ConfigurationPidMapping configurationPidMapping = Mockito.mock(
-			ConfigurationPidMapping.class);
+		String configurationPid = RandomTestUtil.randomString();
 
-		Mockito.doReturn(
-			KeyManagerConfiguration.class
-		).when(
-			configurationPidMapping
-		).getConfigurationBeanClass();
-
-		String settingsId = RandomTestUtil.randomString();
-
-		Mockito.when(
-			_settingsLocatorHelper.getConfigurationPidMapping(settingsId)
-		).thenReturn(
-			configurationPidMapping
-		);
+		_setUpConfigurationPidMapping(
+			TestConfiguration.class, configurationPid);
 
 		long companyId = RandomTestUtil.randomLong();
 		String key = RandomTestUtil.randomString();
 
 		SecretContext secretContext = SecretContextFactory.fromSettings(
-			key, new CompanyServiceSettingsLocator(companyId, settingsId));
+			key,
+			new CompanyServiceSettingsLocator(
+				companyId, RandomTestUtil.randomString(), configurationPid));
 
 		_assertResolve(
 			companyId,
 			StringBundler.concat(
-				"config/", KeyManagerConfiguration.class.getName(),
-				"/system/0/", key),
+				"config/", SecretResolverImplTest.class.getName(), "/system/0/",
+				key),
 			CompanyConstants.SYSTEM, secretContext);
-		_assertResolveFails(
-			companyId,
-			StringBundler.concat("config/", settingsId, "/system/0/", key),
-			secretContext);
+
+		String identifier = StringBundler.concat(
+			"config/", configurationPid, "/system/0/", key);
+
+		_assertResolveFails(companyId, identifier, secretContext);
+
+		_setUpConfigurationPidMapping(TestSettings.class, configurationPid);
+
+		_assertResolve(
+			companyId, identifier, CompanyConstants.SYSTEM, secretContext);
 	}
 
 	private void _testResolveWithSecretContextWhenGroupIsStaged()
@@ -1011,27 +1042,31 @@ public class SecretResolverImplTest {
 
 		_setUpGroup(companyId, groupId);
 
+		String configurationPid = RandomTestUtil.randomString();
 		String key = RandomTestUtil.randomString();
 		String settingsId = RandomTestUtil.randomString();
 
 		SecretContext secretContext = SecretContextFactory.fromSettings(
-			key, new GroupServiceSettingsLocator(groupId, settingsId));
+			key,
+			new GroupServiceSettingsLocator(
+				groupId, settingsId, configurationPid));
 
 		_assertResolve(
 			companyId,
 			StringBundler.concat(
-				"config/", settingsId, "/company/", companyId, StringPool.SLASH,
-				key),
+				"config/", configurationPid, "/company/", companyId,
+				StringPool.SLASH, key),
 			companyId, secretContext);
 		_assertResolve(
 			companyId,
 			StringBundler.concat(
-				"config/", settingsId, "/group/", groupId, StringPool.SLASH,
-				key),
+				"config/", configurationPid, "/group/", groupId,
+				StringPool.SLASH, key),
 			companyId, secretContext);
 		_assertResolve(
 			companyId,
-			StringBundler.concat("config/", settingsId, "/system/0/", key),
+			StringBundler.concat(
+				"config/", configurationPid, "/system/0/", key),
 			CompanyConstants.SYSTEM, secretContext);
 		_assertResolve(
 			companyId,
@@ -1068,19 +1103,38 @@ public class SecretResolverImplTest {
 		String portletId = PortletIdCodec.encode(
 			portletName, RandomTestUtil.randomString());
 
+		String configurationPid = RandomTestUtil.randomString();
 		String key = RandomTestUtil.randomString();
 		long plid = RandomTestUtil.randomLong();
 
 		SecretContext secretContext = SecretContextFactory.fromSettings(
 			key,
 			new PortletInstanceSettingsLocator(
-				_setUpLayout(companyId, groupId, plid), portletId));
+				_setUpLayout(companyId, groupId, plid), portletId,
+				configurationPid));
 
 		_assertResolve(
 			companyId,
 			StringBundler.concat(
-				"config/", portletName, "/portlet-instance/", portletId,
+				"config/", configurationPid, "/company/", companyId,
 				StringPool.SLASH, key),
+			companyId, secretContext);
+		_assertResolve(
+			companyId,
+			StringBundler.concat(
+				"config/", configurationPid, "/group/", groupId,
+				StringPool.SLASH, key),
+			companyId, secretContext);
+		_assertResolve(
+			companyId,
+			StringBundler.concat(
+				"config/", configurationPid, "/portlet-instance/", portletId,
+				StringPool.SLASH, key),
+			CompanyConstants.SYSTEM, secretContext);
+		_assertResolve(
+			companyId,
+			StringBundler.concat(
+				"config/", configurationPid, "/system/0/", key),
 			CompanyConstants.SYSTEM, secretContext);
 		_assertResolve(
 			companyId,
