@@ -22,14 +22,6 @@
 	@include clay-map-to-css($c-slideout-container);
 }
 
-.c-slideout-push-start {
-	@include clay-css($c-slideout-push-start);
-}
-
-.c-slideout-push-end {
-	@include clay-css($c-slideout-push-end);
-}
-
 .c-slideout {
 	@include clay-slideout-variant($c-slideout);
 }
@@ -44,6 +36,14 @@
 
 .c-slideout-end {
 	@include clay-slideout-variant($c-slideout-end);
+}
+
+.c-slideout-push-start {
+	@include clay-slideout-variant($c-slideout-push-start);
+}
+
+.c-slideout-push-end {
+	@include clay-slideout-variant($c-slideout-push-end);
 }
 
 .c-slideout-height-full {

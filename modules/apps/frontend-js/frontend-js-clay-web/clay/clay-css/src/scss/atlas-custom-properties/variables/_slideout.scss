@@ -118,18 +118,6 @@ $c-slideout: map-deep-merge(
 		overflow: hidden,
 		z-index: $zindex-c-slideout,
 
-		floating: (
-			overflow: visible,
-
-			sidebar: (
-				opacity: 0,
-			),
-
-			sidebar-c-slideout-show: (
-				opacity: 1,
-			),
-		),
-
 		c-slideout-shown: (
 			overflow: visible,
 		),
@@ -137,6 +125,7 @@ $c-slideout: map-deep-merge(
 		sidebar: (
 			display: none,
 			flex-shrink: 0,
+			opacity: 0,
 			position: relative,
 			width: $c-slideout-sidebar-width,
 
@@ -165,6 +154,7 @@ $c-slideout: map-deep-merge(
 		sidebar-c-slideout-show: (
 			display: flex,
 			flex-direction: column,
+			opacity: 1,
 		),
 
 		sidebar-c-slideout-transition: (
@@ -262,12 +252,7 @@ $c-slideout-start-sm-down: map-deep-merge(
 		),
 
 		sidebar: (
-			left:
-				calc(
-					(
-							#{$c-slideout-sidebar-width-mobile} + #{$c-slideout-tbar-stacked-min-width-mobile}
-						) * -1
-				),
+			left: -56px,
 			width: $c-slideout-sidebar-width-mobile,
 		),
 
@@ -285,27 +270,12 @@ $c-slideout-start: map-deep-merge(
 		left: 0rem,
 		top: 0rem,
 
-		floating: (
-			media-breakpoint-up: (
-				md: (
-					sidebar: (
-						left: -56px,
-					),
-				),
-			),
-		),
-
 		c-slideout-tbar-shown-sidebar: (
 			left: calc(#{$c-slideout-sidebar-width} * -1),
 		),
 
 		sidebar: (
-			left:
-				calc(
-					(
-							#{$c-slideout-sidebar-width} + #{$c-slideout-tbar-stacked-min-width}
-						) * -1
-				),
+			left: -56px,
 			width: $c-slideout-sidebar-width,
 		),
 
@@ -338,12 +308,7 @@ $c-slideout-end-sm-down: map-deep-merge(
 		),
 
 		sidebar: (
-			right:
-				calc(
-					(
-							#{$c-slideout-sidebar-width-mobile} + #{$c-slideout-tbar-stacked-min-width-mobile}
-						) * -1
-				),
+			right: -56px,
 		),
 
 		tbar-stacked: (
@@ -360,27 +325,12 @@ $c-slideout-end: map-deep-merge(
 		right: 0rem,
 		top: 0rem,
 
-		floating: (
-			media-breakpoint-up: (
-				md: (
-					sidebar: (
-						right: -56px,
-					),
-				),
-			),
-		),
-
 		c-slideout-tbar-shown-sidebar: (
 			right: calc(#{$c-slideout-sidebar-width} * -1),
 		),
 
 		sidebar: (
-			right:
-				calc(
-					(
-							#{$c-slideout-sidebar-width} + #{$c-slideout-tbar-stacked-min-width}
-						) * -1
-				),
+			right: -56px,
 		),
 
 		sidebar-c-slideout-show: (

@@ -25,16 +25,6 @@
 	@include clay-map-to-css($cadmin-c-slideout-container);
 }
 
-.c-slideout-push-start,
-&.c-slideout-push-start {
-	@include clay-css($cadmin-c-slideout-push-start);
-}
-
-.c-slideout-push-end,
-&.c-slideout-push-end {
-	@include clay-css($cadmin-c-slideout-push-end);
-}
-
 .c-slideout {
 	@include clay-slideout-variant($cadmin-c-slideout);
 }
@@ -45,6 +35,16 @@
 
 .c-slideout-end {
 	@include clay-slideout-variant($cadmin-c-slideout-end);
+}
+
+.c-slideout-push-start,
+&.c-slideout-push-start {
+	@include clay-slideout-variant($cadmin-c-slideout-push-start);
+}
+
+.c-slideout-push-end,
+&.c-slideout-push-end {
+	@include clay-slideout-variant($cadmin-c-slideout-push-end);
 }
 
 .c-slideout-height-full {
