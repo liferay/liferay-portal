@@ -345,7 +345,7 @@ public class UserFaroController extends BaseFaroController {
 
 	protected void validateGroup(long groupId1, long groupId2) {
 		if (groupId1 != groupId2) {
-			new FaroException("You do not have the required permissions");
+			throw new FaroException("You do not have the required permissions");
 		}
 	}
 
