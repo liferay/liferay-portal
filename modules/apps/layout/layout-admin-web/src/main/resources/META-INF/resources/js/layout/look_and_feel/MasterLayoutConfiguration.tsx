@@ -7,8 +7,18 @@ import {ClayButtonWithIcon} from '@clayui/button';
 import ClayForm, {ClayInput} from '@clayui/form';
 import ClayIcon from '@clayui/icon';
 import ClayLink from '@clayui/link';
+import classNames from 'classnames';
 import {openSelectionModal} from 'frontend-js-components-web';
 import React, {useEffect, useState} from 'react';
+
+interface IProps {
+	changeMasterLayoutURL: string;
+	editMasterLayoutURL: string;
+	isReadOnly: boolean;
+	masterLayoutName: string;
+	masterLayoutPageTemplateEntryERC: string;
+	portletNamespace: string;
+}
 
 export default function MasterLayoutConfiguration({
 	changeMasterLayoutURL,
@@ -17,7 +27,7 @@ export default function MasterLayoutConfiguration({
 	masterLayoutName,
 	masterLayoutPageTemplateEntryERC,
 	portletNamespace,
-}) {
+}: IProps) {
 	const [masterLayout, setMasterLayout] = useState({
 		erc: masterLayoutPageTemplateEntryERC,
 		name: masterLayoutName,
@@ -30,7 +40,7 @@ export default function MasterLayoutConfiguration({
 
 		openSelectionModal({
 			iframeBodyCssClass: '',
-			onSelect(selectedItem) {
+			onSelect(selectedItem: {value: string}) {
 				if (selectedItem) {
 					const itemValue = JSON.parse(selectedItem.value);
 
@@ -64,9 +74,9 @@ export default function MasterLayoutConfiguration({
 			`${portletNamespace}themeContainer`
 		);
 
-		if (themeContainer) {
-			const sheet = themeContainer.closest('.sheet');
+		const sheet = themeContainer?.closest('.sheet');
 
+		if (sheet) {
 			if (!masterLayout.erc) {
 				sheet.classList.remove('hide');
 
@@ -104,10 +114,10 @@ export default function MasterLayoutConfiguration({
 					</ClayForm.Group>
 
 					<ClayLink
+						aria-disabled={isReadOnly || undefined}
 						aria-label={Liferay.Language.get('edit-master')}
 						button={{monospaced: true}}
-						className="c-ml-2"
-						disabled={isReadOnly}
+						className={classNames('c-ml-2', {disabled: isReadOnly})}
 						displayType="secondary"
 						href={editMasterLayoutURL}
 					>
