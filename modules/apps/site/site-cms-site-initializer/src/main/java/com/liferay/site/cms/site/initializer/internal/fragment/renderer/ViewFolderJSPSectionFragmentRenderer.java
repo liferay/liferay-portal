@@ -9,6 +9,7 @@ import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.document.library.configuration.DLConfiguration;
 import com.liferay.fragment.renderer.FragmentRenderer;
+import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.service.ObjectDefinitionService;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
@@ -73,7 +74,8 @@ public class ViewFolderJSPSectionFragmentRenderer
 			_cmsStructureObjectFolderContributors, _depotEntryLocalService,
 			_depotEntryModelResourcePermission, _dlConfiguration,
 			_groupLocalService, httpServletRequest, language,
-			_objectDefinitionService, _objectEntryFolderLocalService, _portal,
+			_objectDefinitionService, _objectEntryFolderLocalService,
+			_objectEntryFolderModelResourcePermission, _portal,
 			_sharingEntryLocalService,
 			translationInfoItemFieldValuesExporterRegistry, _trashHelper);
 	}
@@ -109,6 +111,12 @@ public class ViewFolderJSPSectionFragmentRenderer
 
 	@Reference
 	private ObjectEntryFolderLocalService _objectEntryFolderLocalService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.object.model.ObjectEntryFolder)"
+	)
+	private ModelResourcePermission<ObjectEntryFolder>
+		_objectEntryFolderModelResourcePermission;
 
 	@Reference
 	private Portal _portal;
