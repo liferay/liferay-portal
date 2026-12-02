@@ -3,6 +3,7 @@ import getCN from 'classnames';
 import PickerTriggerButton from '../PickerTriggerButton';
 import React from 'react';
 import {connect} from 'react-redux';
+import {noop} from 'lodash';
 import {Option, Picker} from '@clayui/core';
 import {updateDefaultChannelId} from 'shared/actions/preferences';
 import {usePageConfig} from 'shared/context/pageConfig';
@@ -27,7 +28,7 @@ interface IChannelsMenuProps extends React.HTMLAttributes<HTMLElement> {
 	}: {
 		defaultChannelId: string;
 		groupId: string;
-	}) => void;
+	}) => unknown;
 }
 
 export const getDefaultChannel = (
@@ -92,14 +93,21 @@ export const ChannelsMenu: React.FC<IChannelsMenuProps> = ({
 						return;
 					}
 
-					updateDefaultChannelId({
-						defaultChannelId: selected.id,
-						groupId,
-					});
-
-					Liferay.Util.navigate(
-						setUriQueryValues({channelId: selected.id}, sitesURL)
-					);
+					Promise.resolve(
+						updateDefaultChannelId({
+							defaultChannelId: selected.id,
+							groupId,
+						})
+					)
+						.catch(noop)
+						.then(() =>
+							Liferay.Util.navigate(
+								setUriQueryValues(
+									{channelId: selected.id},
+									sitesURL
+								)
+							)
+						);
 				}}
 				searchable
 				selectedKey={channel ? channel.id : undefined}
