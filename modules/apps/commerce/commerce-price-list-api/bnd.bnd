@@ -5,7 +5,6 @@ Export-Package:\
 	com.liferay.commerce.price.list.configuration,\
 	com.liferay.commerce.price.list.constants,\
 	com.liferay.commerce.price.list.discovery,\
-	com.liferay.commerce.price.list.display.context,\
 	com.liferay.commerce.price.list.exception,\
 	com.liferay.commerce.price.list.model,\
 	com.liferay.commerce.price.list.permission,\
