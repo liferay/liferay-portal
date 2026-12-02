@@ -35,6 +35,11 @@ definition {
 	}
 
 	@summary = "Default summary"
+	macro _setTime(field = null, time24Hours = null) {
+		ExecuteJavaScript(value1 = "var input = document.querySelector('input[id$=_${field}TimeTime]'); input.value = '${time24Hours}'; input.dispatchEvent(new Event('input', {bubbles: true})); input.dispatchEvent(new Event('change', {bubbles: true}));");
+	}
+
+	@summary = "Default summary"
 	macro _viewNewEventIframe() {
 		AssertElementPresent.assertVisible(locator1 = "CalendarEditEvent#START_DATE");
 
@@ -975,9 +980,15 @@ definition {
 			}
 		}
 		else if (${ampm} == "AM") {
-			if (${hours} == 00) {
-				var hours = 12;
+			if (${hours} == 12) {
+				var hours = 00;
 			}
+		}
+
+		var hoursLength = StringUtil.length(${hours});
+
+		if (${hoursLength} == 1) {
+			var hours = "0${hours}";
 		}
 
 		var time24Hours = "${hours}:${minutes}";
@@ -1008,7 +1019,7 @@ definition {
 
 		var hours = RegexUtil.replace(${timeString}, "([0-9]*):([0-9]*)", 1);
 
-		var changeHour = MathUtil.isGreaterThan(${hours}, 12);
+		var changeHour = MathUtil.isGreaterThan(${hours}, 11);
 
 		if (${changeHour} == "true") {
 			var ampm = "PM";
@@ -1470,26 +1481,19 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro setTimes() {
-		var startDateTime = StringUtil.removeSpaces(${startDateTime});
-		var endDateTime = StringUtil.removeSpaces(${endDateTime});
-
-		echo("${startDateTime} and ${endDateTime}");
-
-		Type.sendKeys(
-			locator1 = "CalendarEditEvent#START_DATE_TIME",
-			value1 = ${startDateTime});
-
-		Click(locator1 = "TextInput#TITLE");
-
-		Type.sendKeys(
-			locator1 = "CalendarEditEvent#END_DATE_TIME",
-			value1 = ${endDateTime});
-
-		Click(locator1 = "TextInput#TITLE");
-
+	macro setTimes(startDateTime = null, endDateTime = null) {
 		var startDateTime24Hours = CalendarEvent.format12To24Hours(time12Hours = ${startDateTime});
 		var endDateTime24Hours = CalendarEvent.format12To24Hours(time12Hours = ${endDateTime});
+
+		echo("${startDateTime24Hours} and ${endDateTime24Hours}");
+
+		CalendarEvent._setTime(
+			field = "start",
+			time24Hours = ${startDateTime24Hours});
+
+		CalendarEvent._setTime(
+			field = "end",
+			time24Hours = ${endDateTime24Hours});
 
 		CalendarEvent.viewTimes(
 			endDateTime = ${endDateTime24Hours},
