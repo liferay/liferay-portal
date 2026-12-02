@@ -410,6 +410,8 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 				Pagination pagination, Sort[] sorts)
 		throws Exception {
 
+		List<DDMStructure> ddmStructures = null;
+
 		if (ArrayUtil.isEmpty(sorts)) {
 			sorts = new Sort[] {
 				new Sort(
@@ -417,8 +419,6 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 					Sort.STRING_TYPE, true)
 			};
 		}
-
-		List<DDMStructure> ddmStructures = null;
 
 		if (Validator.isNull(keywords)) {
 			ddmStructures = _ddmStructureLocalService.getStructures(
