@@ -38,6 +38,7 @@ const config = {
 		accounts: getComponentEntry('accounts'),
 		assets: getComponentEntry('assets'),
 		campaigns: getComponentEntry('campaigns'),
+		channels: getComponentEntry('channels'),
 		events: getComponentEntry('events'),
 		'external-scripts': resolveModule('external-scripts.js'),
 		individuals: getComponentEntry('individuals'),

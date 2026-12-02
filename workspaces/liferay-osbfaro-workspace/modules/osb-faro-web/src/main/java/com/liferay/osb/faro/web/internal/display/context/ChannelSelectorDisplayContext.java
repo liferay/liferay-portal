@@ -5,8 +5,6 @@
 
 package com.liferay.osb.faro.web.internal.display.context;
 
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
-import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemList;
 import com.liferay.osb.faro.model.FaroChannel;
 import com.liferay.osb.faro.model.FaroPreferences;
 import com.liferay.osb.faro.service.FaroChannelLocalServiceUtil;
@@ -15,13 +13,10 @@ import com.liferay.osb.faro.web.internal.model.preferences.WorkspacePreferences;
 import com.liferay.osb.faro.web.internal.util.JSONUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.SessionClicks;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -29,7 +24,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * @author Eudaldo Alonso
@@ -43,29 +37,6 @@ public class ChannelSelectorDisplayContext {
 
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
-	}
-
-	public List<DropdownItem> getDropdownItems() throws PortalException {
-		DropdownItemList dropdownItemList = new DropdownItemList();
-
-		String currentCompleteURL = PortalUtil.getCurrentCompleteURL(
-			_httpServletRequest);
-
-		for (FaroChannel faroChannel : _getFaroChannels()) {
-			dropdownItemList.add(
-				dropdownItem -> {
-					dropdownItem.setActive(
-						Objects.equals(
-							faroChannel.getChannelId(), getFaroChannelId()));
-					dropdownItem.setHref(
-						HttpComponentsUtil.setParameter(
-							currentCompleteURL, "channelId",
-							faroChannel.getChannelId()));
-					dropdownItem.setLabel(faroChannel.getName());
-				});
-		}
-
-		return dropdownItemList;
 	}
 
 	public FaroChannel getFaroChannel() {

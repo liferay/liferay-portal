@@ -7,16 +7,12 @@ package com.liferay.osb.faro.web.internal.fragment.renderer;
 
 import com.liferay.fragment.renderer.FragmentRenderer;
 import com.liferay.fragment.renderer.FragmentRendererContext;
-import com.liferay.frontend.taglib.clay.servlet.taglib.DropdownMenuTag;
 import com.liferay.osb.faro.model.FaroChannel;
 import com.liferay.osb.faro.web.internal.display.context.ChannelSelectorDisplayContext;
 import com.liferay.portal.kernel.language.Language;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
-import java.io.IOException;
-import java.io.PrintWriter;
 
 import java.util.Locale;
 
@@ -27,7 +23,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Eudaldo Alonso
  */
 @Component(service = FragmentRenderer.class)
-public class FaroChannelSelectorFragmentRenderer implements FragmentRenderer {
+public class FaroChannelSelectorFragmentRenderer extends BaseFragmentRenderer {
 
 	@Override
 	public String getCollectionKey() {
@@ -46,10 +42,9 @@ public class FaroChannelSelectorFragmentRenderer implements FragmentRenderer {
 
 	@Override
 	public void render(
-			FragmentRendererContext fragmentRendererContext,
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse)
-		throws IOException {
+		FragmentRendererContext fragmentRendererContext,
+		HttpServletRequest httpServletRequest,
+		HttpServletResponse httpServletResponse) {
 
 		ChannelSelectorDisplayContext channelSelectorDisplayContext =
 			new ChannelSelectorDisplayContext(httpServletRequest);
@@ -61,35 +56,13 @@ public class FaroChannelSelectorFragmentRenderer implements FragmentRenderer {
 			return;
 		}
 
-		PrintWriter printWriter = httpServletResponse.getWriter();
+		super.render(
+			fragmentRendererContext, httpServletRequest, httpServletResponse);
+	}
 
-		printWriter.write("<div class=\"c-mb-3 c-px-3\"><div class=\"c-mb-2 ");
-		printWriter.write("font-weight-semi-bold small text-secondary ");
-		printWriter.write("text-uppercase\">");
-		printWriter.write(_language.get(httpServletRequest, "property"));
-		printWriter.write("</div>");
-
-		DropdownMenuTag dropdownMenuTag = new DropdownMenuTag();
-
-		dropdownMenuTag.setBlock(true);
-		dropdownMenuTag.setCssClass(
-			"align-items-center d-flex justify-content-between");
-		dropdownMenuTag.setDisplayType("secondary");
-		dropdownMenuTag.setIcon("caret-double");
-		dropdownMenuTag.setLabel(faroChannel.getName());
-		dropdownMenuTag.setSwapIconSide(true);
-
-		try {
-			dropdownMenuTag.setDropdownItems(
-				channelSelectorDisplayContext.getDropdownItems());
-
-			dropdownMenuTag.doTag(httpServletRequest, httpServletResponse);
-		}
-		catch (Exception exception) {
-			throw new IOException(exception);
-		}
-
-		printWriter.write("</div>");
+	@Override
+	protected String getModule(HttpServletRequest httpServletRequest) {
+		return "{ChannelSelector} from osb-faro-web/channels";
 	}
 
 	@Reference
