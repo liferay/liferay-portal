@@ -51,6 +51,7 @@ import com.liferay.portal.kernel.service.LayoutSetPrototypeLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -110,47 +111,6 @@ public class LayoutPageTemplateEntryServiceTest {
 
 		_serviceContext = ServiceContextTestUtil.getServiceContext(
 			_group1, TestPropsValues.getUserId());
-	}
-
-	@Test(
-		expected = LayoutPageTemplateEntryNameException.MustNotBeDuplicate.class
-	)
-	public void testAddDuplicateBasicLayoutPageTemplateEntries()
-		throws Exception {
-
-		String name = RandomTestUtil.randomString();
-
-		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-			_layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
-			name);
-
-		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-			_layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
-			name);
-	}
-
-	@Test(
-		expected = LayoutPageTemplateEntryNameException.MustNotBeDuplicate.class
-	)
-	public void testAddDuplicateBasicLayoutPageTemplateEntriesInLayoutSetPrototype()
-		throws Exception {
-
-		LayoutSetPrototype layoutSetPrototype =
-			LayoutTestUtil.addLayoutSetPrototype(RandomTestUtil.randomString());
-
-		LayoutPageTemplateCollection layoutPageTemplateCollection =
-			LayoutPageTemplateTestUtil.addLayoutPageTemplateCollection(
-				layoutSetPrototype.getGroupId());
-
-		String name = RandomTestUtil.randomString();
-
-		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-			layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
-			name);
-
-		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-			layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
-			name);
 	}
 
 	@Test
@@ -214,31 +174,8 @@ public class LayoutPageTemplateEntryServiceTest {
 		}
 	}
 
-	@Test(expected = LayoutPageTemplateEntryNameException.class)
-	public void testAddLayoutPageEntryWithNullName() throws Exception {
-		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-			_layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
-			null);
-	}
-
 	@Test
-	public void testAddLayoutPageTemplateEntriesOfDifferentTypesWithTheSameName()
-		throws Exception {
-
-		String name = RandomTestUtil.randomString();
-
-		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-			_layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
-			name, LayoutPageTemplateEntryTypeConstants.BASIC,
-			WorkflowConstants.STATUS_APPROVED);
-		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-			_layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
-			name, LayoutPageTemplateEntryTypeConstants.WIDGET_PAGE,
-			WorkflowConstants.STATUS_APPROVED);
-	}
-
-	@Test
-	public void testAddLayoutPageTemplateEntry() throws PortalException {
+	public void testAddLayoutPageTemplateEntry() throws Exception {
 		String name = RandomTestUtil.randomString();
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
@@ -252,6 +189,67 @@ public class LayoutPageTemplateEntryServiceTest {
 				layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
 
 		Assert.assertEquals(name, persistedLayoutPageTemplateEntry.getName());
+
+		AssertUtils.assertFailure(
+			LayoutPageTemplateEntryNameException.MustNotBeDuplicate.class,
+			StringBundler.concat(
+				"Duplicate layout page template for group ",
+				_group1.getGroupId(), " with name ", name),
+			() -> LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				_layoutPageTemplateCollection.
+					getLayoutPageTemplateCollectionId(),
+				name));
+		AssertUtils.assertFailure(
+			LayoutPageTemplateEntryNameException.MustNotBeNull.class,
+			"Name must not be null",
+			() -> LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				_layoutPageTemplateCollection.
+					getLayoutPageTemplateCollectionId(),
+				StringPool.BLANK));
+		AssertUtils.assertFailure(
+			LayoutPageTemplateEntryNameException.MustNotBeNull.class,
+			"Name must not be null",
+			() -> LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				_layoutPageTemplateCollection.
+					getLayoutPageTemplateCollectionId(),
+				null));
+		AssertUtils.assertFailure(
+			LayoutPageTemplateEntryNameException.
+				MustNotContainInvalidCharacters.class,
+			"Invalid character in name &",
+			() -> LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				_layoutPageTemplateCollection.
+					getLayoutPageTemplateCollectionId(),
+				"Test %&# Name"));
+
+		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+			_layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
+			"你好andこんにちは");
+		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+			_layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
+			name, LayoutPageTemplateEntryTypeConstants.WIDGET_PAGE,
+			WorkflowConstants.STATUS_APPROVED);
+
+		LayoutSetPrototype layoutSetPrototype =
+			LayoutTestUtil.addLayoutSetPrototype(RandomTestUtil.randomString());
+
+		LayoutPageTemplateCollection layoutPageTemplateCollection =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateCollection(
+				layoutSetPrototype.getGroupId());
+
+		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+			layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
+			name);
+
+		AssertUtils.assertFailure(
+			LayoutPageTemplateEntryNameException.MustNotBeDuplicate.class,
+			StringBundler.concat(
+				"Duplicate layout page template for group ",
+				layoutSetPrototype.getGroupId(), " with name ", name),
+			() -> LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				layoutPageTemplateCollection.
+					getLayoutPageTemplateCollectionId(),
+				name));
 	}
 
 	@Test
@@ -284,13 +282,6 @@ public class LayoutPageTemplateEntryServiceTest {
 		Assert.assertEquals(
 			WorkflowConstants.STATUS_DRAFT,
 			layoutPageTemplateEntry.getStatus());
-	}
-
-	@Test(expected = LayoutPageTemplateEntryNameException.class)
-	public void testAddLayoutPageTemplateEntryWithEmptyName() throws Exception {
-		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-			_layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
-			StringPool.BLANK);
 	}
 
 	@Test
@@ -457,24 +448,6 @@ public class LayoutPageTemplateEntryServiceTest {
 			LayoutPageTemplateEntryTypeConstants.BASIC,
 			fileEntry.getFileEntryId(), false, 0, 0,
 			WorkflowConstants.STATUS_APPROVED, _serviceContext);
-	}
-
-	@Test(expected = LayoutPageTemplateEntryNameException.class)
-	public void testAddLayoutPageTemplateEntryWithSymbolInName()
-		throws Exception {
-
-		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-			_layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
-			"Test %&# Name");
-	}
-
-	@Test
-	public void testAddLayoutPageTemplateEntryWithUTF8CharsInName()
-		throws Exception {
-
-		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-			_layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
-			"你好andこんにちは");
 	}
 
 	@Test
