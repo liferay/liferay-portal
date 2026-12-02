@@ -25,6 +25,9 @@ public class SearchContextAttributes {
 	public static final String ATTRIBUTE_KEY_FALLBACK_TO_LAST_PAGE =
 		"search.fallback.to.last.page";
 
+	public static final String ATTRIBUTE_KEY_LIMIT_RESULT_COUNT_ACCURACY =
+		"search.limit.result.count.accuracy";
+
 	public static final String ATTRIBUTE_KEY_LUCENE_SYNTAX =
 		"search.lucene.syntax";
 
