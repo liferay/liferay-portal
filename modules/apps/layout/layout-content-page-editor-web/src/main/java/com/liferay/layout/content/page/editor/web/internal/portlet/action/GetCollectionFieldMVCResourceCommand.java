@@ -9,7 +9,7 @@ import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.list.model.AssetListEntry;
-import com.liferay.asset.list.service.AssetListEntryService;
+import com.liferay.asset.list.service.AssetListEntryLocalService;
 import com.liferay.fragment.constants.FragmentEntryLinkConstants;
 import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.processor.DefaultFragmentEntryProcessorContext;
@@ -207,8 +207,7 @@ public class GetCollectionFieldMVCResourceCommand
 	}
 
 	private AssetListEntry _getAssetListEntry(
-			ListObjectReference listObjectReference)
-		throws PortalException {
+		ListObjectReference listObjectReference) {
 
 		// LPS-133832
 
@@ -219,7 +218,7 @@ public class GetCollectionFieldMVCResourceCommand
 		ClassedModelListObjectReference classedModelListObjectReference =
 			(ClassedModelListObjectReference)listObjectReference;
 
-		return _assetListEntryService.fetchAssetListEntry(
+		return _assetListEntryLocalService.fetchAssetListEntry(
 			classedModelListObjectReference.getClassPK());
 	}
 
@@ -707,7 +706,7 @@ public class GetCollectionFieldMVCResourceCommand
 		GetCollectionFieldMVCResourceCommand.class);
 
 	@Reference
-	private AssetListEntryService _assetListEntryService;
+	private AssetListEntryLocalService _assetListEntryLocalService;
 
 	@Reference
 	private FragmentEntryProcessorHelper _fragmentEntryProcessorHelper;
