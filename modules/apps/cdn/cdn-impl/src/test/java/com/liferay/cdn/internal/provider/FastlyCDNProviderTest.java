@@ -49,7 +49,7 @@ public class FastlyCDNProviderTest {
 
 				Http.Response response = _options.getResponse();
 
-				response.setResponseCode(_STATUS);
+				response.setResponseCode(_RESPONSE_CODE);
 
 				return null;
 			}
@@ -70,7 +70,7 @@ public class FastlyCDNProviderTest {
 	@TestInfo("LPD-115488")
 	public void testPurgeAll() throws Exception {
 		Assert.assertEquals(
-			_STATUS,
+			_RESPONSE_CODE,
 			_fastlyCDNProvider.purgeAll(_cdnConfiguration, _CREDENTIAL));
 
 		_assertOptions(
@@ -94,7 +94,7 @@ public class FastlyCDNProviderTest {
 		String cacheTag2 = RandomTestUtil.randomString();
 
 		Assert.assertEquals(
-			_STATUS,
+			_RESPONSE_CODE,
 			_fastlyCDNProvider.purgeByCacheTags(
 				Arrays.asList(cacheTag1, cacheTag2), _cdnConfiguration,
 				_CREDENTIAL, true));
@@ -127,9 +127,9 @@ public class FastlyCDNProviderTest {
 
 	private static final String _CREDENTIAL = RandomTestUtil.randomString();
 
-	private static final String _SERVICE_ID = RandomTestUtil.randomString();
+	private static final int _RESPONSE_CODE = RandomTestUtil.randomInt();
 
-	private static final int _STATUS = RandomTestUtil.randomInt();
+	private static final String _SERVICE_ID = RandomTestUtil.randomString();
 
 	private final CDNConfiguration _cdnConfiguration = Mockito.mock(
 		CDNConfiguration.class);
