@@ -23,6 +23,11 @@ public class YMLSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testFormatFlowSequences() throws Exception {
+		test("FormatFlowSequences.testyaml");
+	}
+
+	@Test
 	public void testFormatIndentations() throws Exception {
 		test("FormatIndentation1.testyaml");
 		test("FormatIndentation2.testyaml");

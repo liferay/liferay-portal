@@ -1,0 +1,33 @@
+components:
+    schemas:
+        Sample:
+            description: |-
+                Example: [A, B]
+            properties:
+                commaInQuotes:
+                    enum: ["a, b", "c"]
+                    type: string
+                empty:
+                    default: []
+                    type: array
+                flowStyle:
+                    enum: [Approved, Draft]
+                    type: string
+                quoted:
+                    enum: ["ERROR", 'OK', "urn:ietf:params:scim"]
+                    type: string
+                template:
+                    enum: [{{ .Values.value }}]
+                    type: string
+                trailingComment:
+                    enum: [A, B] # Comment
+                    type: string
+            required: [flowStyle, quoted]
+paths:
+    "/sample":
+        get:
+            tags: ["Sample"]
+rules:
+    -   apiGroups: [""]
+        resources: [pods, services]
+        verbs: [get, list]

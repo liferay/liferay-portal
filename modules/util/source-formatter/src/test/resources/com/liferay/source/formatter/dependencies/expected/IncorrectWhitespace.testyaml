@@ -4,4 +4,5 @@ etc_hosts: |
         mozilla.org: 127.0.0.1,
         www.fox.com: 127.0.0.1
     }
-tags: ["Guest"]
+tags:
+    -   "Guest"
