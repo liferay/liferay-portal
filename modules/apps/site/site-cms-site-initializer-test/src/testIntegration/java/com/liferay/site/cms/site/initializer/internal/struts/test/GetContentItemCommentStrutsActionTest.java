@@ -127,12 +127,12 @@ public class GetContentItemCommentStrutsActionTest {
 		JSONArray jsonArray = _execute(
 			_addLayout(), objectEntry, _addUser(objectEntry, ActionKeys.VIEW));
 
-		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
-
 		JSONObject jsonObject = jsonArray.getJSONObject(0);
 
 		Assert.assertEquals(
 			comment.getCommentId(), jsonObject.getLong("commentId"));
+
+		Assert.assertEquals(jsonArray.toString(), 1, jsonArray.length());
 	}
 
 	@Test
@@ -247,8 +247,8 @@ public class GetContentItemCommentStrutsActionTest {
 		_resourcePermissionLocalService.setResourcePermissions(
 			objectEntry.getCompanyId(), objectDefinition.getClassName(),
 			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(objectEntry.getObjectEntryId()),
-			role.getRoleId(), new String[0]);
+			String.valueOf(objectEntry.getObjectEntryId()), role.getRoleId(),
+			new String[0]);
 
 		role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
