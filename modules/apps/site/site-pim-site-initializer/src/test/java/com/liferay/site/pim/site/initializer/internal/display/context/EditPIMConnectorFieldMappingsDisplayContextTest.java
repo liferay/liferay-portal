@@ -914,7 +914,8 @@ public class EditPIMConnectorFieldMappingsDisplayContextTest {
 			_mockRepeatableGroupObjectRelationship(
 				"r_images", _OBJECT_DEFINITION_ID_IMAGES),
 			_mockRepeatableGroupObjectRelationship(
-				RandomTestUtil.randomString(), _OBJECT_DEFINITION_ID_REFERENCED));
+				RandomTestUtil.randomString(),
+				_OBJECT_DEFINITION_ID_REFERENCED));
 
 		_objectRelationshipLocalServiceUtilMockedStatic.when(
 			() -> ObjectRelationshipLocalServiceUtil.getObjectRelationships(
