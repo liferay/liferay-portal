@@ -64,23 +64,11 @@ import org.osgi.service.component.annotations.Reference;
 public class JSResolveModulesServlet extends HttpServlet {
 
 	@Activate
-	@Modified
 	protected void activate(Map<String, Object> properties) {
 		_browserModulesResolver = new BrowserModulesResolver(
 			_absolutePortalURLBuilderFactory, _jsonFactory, _npmRegistry);
 
-		Details details = ConfigurableUtil.createConfigurable(
-			Details.class, properties);
-
-		_explainResolutions = details.explainResolutions();
-
-		_maxRequestLength = details.maxRequestLength();
-
-		if ((_maxRequestLength <= 0) ||
-			(_maxRequestLength > _MAX_REQUEST_LENGTH)) {
-
-			_maxRequestLength = _MAX_REQUEST_LENGTH;
-		}
+		modified(properties);
 	}
 
 	@Override
@@ -206,6 +194,24 @@ public class JSResolveModulesServlet extends HttpServlet {
 			Arrays.asList(body.split(StringPool.COMMA)));
 	}
 
+	@Modified
+	protected void modified(Map<String, Object> properties) {
+		Details details = ConfigurableUtil.createConfigurable(
+			Details.class, properties);
+
+		_explainResolutions = details.explainResolutions();
+
+		long maxRequestLength = details.maxRequestLength();
+
+		if ((maxRequestLength <= 0) ||
+			(maxRequestLength > _MAX_REQUEST_LENGTH)) {
+
+			maxRequestLength = _MAX_REQUEST_LENGTH;
+		}
+
+		_maxRequestLength = maxRequestLength;
+	}
+
 	@Override
 	protected void service(
 			HttpServletRequest httpServletRequest,
@@ -260,7 +266,7 @@ public class JSResolveModulesServlet extends HttpServlet {
 	@Reference
 	private AbsolutePortalURLBuilderFactory _absolutePortalURLBuilderFactory;
 
-	private volatile BrowserModulesResolver _browserModulesResolver;
+	private BrowserModulesResolver _browserModulesResolver;
 	private volatile boolean _explainResolutions;
 
 	@Reference
