@@ -854,12 +854,9 @@ public class SearchResultResourceTest extends BaseSearchResultResourceTestCase {
 			List<String> titles = TransformUtil.transform(
 				page.getItems(), searchResult -> searchResult.getTitle());
 
-			Assert.assertFalse(
-				titles.toString(), titles.contains(journalArticle1.getTitle()));
-			Assert.assertFalse(
-				titles.toString(), titles.contains(journalArticle2.getTitle()));
-			Assert.assertTrue(
-				titles.toString(), titles.contains(journalArticle3.getTitle()));
+			Assert.assertFalse(titles.contains(journalArticle1.getTitle()));
+			Assert.assertFalse(titles.contains(journalArticle2.getTitle()));
+			Assert.assertTrue(titles.contains(journalArticle3.getTitle()));
 		}
 		finally {
 			serviceRegistration.unregister();
