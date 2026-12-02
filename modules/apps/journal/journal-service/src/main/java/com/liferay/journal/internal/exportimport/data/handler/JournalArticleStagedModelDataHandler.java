@@ -51,6 +51,7 @@ import com.liferay.journal.model.JournalArticleResource;
 import com.liferay.journal.model.JournalFolder;
 import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.journal.service.JournalArticleResourceLocalService;
+import com.liferay.journal.util.comparator.ArticleVersionComparator;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -387,6 +388,22 @@ public class JournalArticleStagedModelDataHandler
 
 		articleElement.addAttribute(
 			"article-resource-uuid", article.getArticleResourceUuid());
+
+		if (ExportImportThreadLocal.isStagingInProcess() &&
+			article.isExpired()) {
+
+			JournalArticle latestArticle =
+				_journalArticleLocalService.fetchLatestArticle(
+					article.getResourcePrimKey(),
+					new int[] {
+						WorkflowConstants.STATUS_APPROVED,
+						WorkflowConstants.STATUS_SCHEDULED
+					});
+
+			if (latestArticle == null) {
+				articleElement.addAttribute("expire-all-versions", "true");
+			}
+		}
 
 		if (article.getFolderId() !=
 				JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
@@ -1121,6 +1138,29 @@ public class JournalArticleStagedModelDataHandler
 					userId, importedArticle.getGroupId(),
 					importedArticle.getArticleId(),
 					importedArticle.getVersion(), articleURL, serviceContext);
+
+				if (GetterUtil.getBoolean(
+						articleElement.attributeValue("expire-all-versions"))) {
+
+					for (JournalArticle curArticle :
+							_journalArticleLocalService.getArticles(
+								importedArticle.getGroupId(),
+								importedArticle.getArticleId(),
+								QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+								ArticleVersionComparator.getInstance(true))) {
+
+						if (!curArticle.isApproved() &&
+							!curArticle.isScheduled()) {
+
+							continue;
+						}
+
+						_journalArticleLocalService.expireArticle(
+							userId, curArticle.getGroupId(),
+							curArticle.getArticleId(), curArticle.getVersion(),
+							articleURL, serviceContext);
+					}
+				}
 			}
 
 			serviceContext.setModifiedDate(importedArticle.getModifiedDate());
