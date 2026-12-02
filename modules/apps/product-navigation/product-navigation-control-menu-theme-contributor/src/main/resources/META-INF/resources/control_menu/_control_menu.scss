@@ -104,8 +104,8 @@ html#{$cadmin-selector} {
 			> div,
 			> li {
 				> .control-menu-nav > .control-menu-nav-item {
-					margin-left: 4px;
-					margin-right: 4px;
+					margin-left: var(--control-menu-item-margin);
+					margin-right: var(--control-menu-item-margin);
 				}
 			}
 
@@ -280,6 +280,7 @@ html#{$cadmin-selector} {
 
 .has-control-menu {
 	--control-menu-height: 56px;
+	--control-menu-item-margin: 4px;
 
 	@include media-breakpoint-down(xs, $cadmin-grid-breakpoints) {
 		--control-menu-height: 48px;
