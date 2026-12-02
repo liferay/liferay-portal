@@ -696,7 +696,12 @@ public class UpgradeOSGiCommandsTest {
 			upgradeStepRegistry.register("1.0.0", "2.0.0", testUpgradeProcess);
 		};
 
-		_registerUpgradeStepRegistrator(bundle, upgradeStepRegistrator);
+		try (SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"UPGRADE_DATABASE_AUTO_RUN", false, false)) {
+
+			_registerUpgradeStepRegistrator(bundle, upgradeStepRegistrator);
+		}
 
 		return upgradeStepRegistrator;
 	}
