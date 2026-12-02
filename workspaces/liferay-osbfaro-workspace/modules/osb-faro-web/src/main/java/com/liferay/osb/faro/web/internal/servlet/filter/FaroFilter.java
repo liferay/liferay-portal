@@ -5,12 +5,10 @@
 
 package com.liferay.osb.faro.web.internal.servlet.filter;
 
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.servlet.BaseFilter;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -100,35 +98,12 @@ public class FaroFilter extends BaseFilter {
 			HttpServletResponse httpServletResponse, FilterChain filterChain)
 		throws Exception {
 
-		String uri = httpServletRequest.getRequestURI();
+		String encodedURL = URLCodec.encodeURL(
+			_portal.getCurrentURL(httpServletRequest));
 
-		if (uri.startsWith("/web/guest")) {
-			StringBuilder sb = new StringBuilder();
-
-			sb.append(_portal.getPortalURL(httpServletRequest));
-			sb.append("/c/portal/login");
-			sb.append("?redirect=");
-
-			String redirect = GetterUtil.getString(
-				httpServletRequest.getParameter("redirect"));
-
-			if (redirect.contains("/workspace")) {
-				sb.append(redirect);
-			}
-			else {
-				sb.append(StringPool.FORWARD_SLASH);
-			}
-
-			httpServletResponse.sendRedirect(sb.toString());
-		}
-		else {
-			String encodeURL = URLCodec.encodeURL(
-				_portal.getCurrentURL(httpServletRequest));
-
-			httpServletResponse.sendRedirect(
-				_portal.getPortalURL(httpServletRequest) +
-					"/c/portal/login?redirect=" + encodeURL);
-		}
+		httpServletResponse.sendRedirect(
+			_portal.getPortalURL(httpServletRequest) +
+				"/c/portal/login?redirect=" + encodedURL);
 	}
 
 	private static final String _SAML_SP_SESSION_KEY = "SAML_SP_SESSION_KEY";
