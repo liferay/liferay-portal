@@ -8,6 +8,7 @@ package com.liferay.source.formatter.checkstyle.check;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -59,6 +60,16 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 			String.valueOf(lastLineNumber));
 	}
 
+	private DetailAST _getAssignedValueDetailAST(DetailAST detailAST) {
+		if (detailAST.getType() == TokenTypes.VARIABLE_DEF) {
+			return detailAST.findFirstToken(TokenTypes.ASSIGN);
+		}
+
+		DetailAST assignDetailAST = detailAST.getFirstChild();
+
+		return assignDetailAST.getLastChild();
+	}
+
 	private String _getAssignedVariableName(DetailAST detailAST) {
 		if (detailAST.getType() == TokenTypes.VARIABLE_DEF) {
 			return getName(detailAST);
@@ -105,8 +116,25 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 				break;
 			}
 
-			boolean usesElements = _usesElements(
-				childDetailAST, variableName, elementVariableNames);
+			String assignedVariableName = _getAssignedVariableName(
+				childDetailAST);
+
+			DetailAST valueDetailAST = childDetailAST;
+
+			if (assignedVariableName != null) {
+				valueDetailAST = _getAssignedValueDetailAST(childDetailAST);
+			}
+
+			boolean usesElements = false;
+
+			if (valueDetailAST != null) {
+				usesElements = _usesElements(
+					valueDetailAST, variableName, elementVariableNames);
+			}
+
+			if ((assignedVariableName != null) && !usesElements) {
+				elementVariableNames.remove(assignedVariableName);
+			}
 
 			if (usesElements) {
 				if (afterAssertion) {
@@ -117,11 +145,8 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 					lastLineNumber = getEndLineNumber(childDetailAST);
 				}
 
-				String elementVariableName = _getAssignedVariableName(
-					childDetailAST);
-
-				if (elementVariableName != null) {
-					elementVariableNames.add(elementVariableName);
+				if (assignedVariableName != null) {
+					elementVariableNames.add(assignedVariableName);
 				}
 			}
 			else if (afterAssertion &&
@@ -172,6 +197,17 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 		}
 
 		return null;
+	}
+
+	private List<DetailAST> _getTokens(DetailAST detailAST, int tokenType) {
+		List<DetailAST> detailASTs = new ArrayList<>(
+			getAllChildTokens(detailAST, true, tokenType));
+
+		if (detailAST.getType() == tokenType) {
+			detailASTs.add(detailAST);
+		}
+
+		return detailASTs;
 	}
 
 	private boolean _isAssertion(DetailAST detailAST) {
@@ -265,8 +301,8 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 		DetailAST detailAST, String variableName,
 		Set<String> elementVariableNames) {
 
-		List<DetailAST> identDetailASTs = getAllChildTokens(
-			detailAST, true, TokenTypes.IDENT);
+		List<DetailAST> identDetailASTs = _getTokens(
+			detailAST, TokenTypes.IDENT);
 
 		for (DetailAST identDetailAST : identDetailASTs) {
 			if (elementVariableNames.contains(identDetailAST.getText())) {
@@ -274,8 +310,8 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 			}
 		}
 
-		List<DetailAST> methodCallDetailASTs = getAllChildTokens(
-			detailAST, true, TokenTypes.METHOD_CALL);
+		List<DetailAST> methodCallDetailASTs = _getTokens(
+			detailAST, TokenTypes.METHOD_CALL);
 
 		for (DetailAST methodCallDetailAST : methodCallDetailASTs) {
 			String methodName = getMethodName(methodCallDetailAST);
@@ -288,8 +324,8 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 			}
 		}
 
-		List<DetailAST> indexOpDetailASTs = getAllChildTokens(
-			detailAST, true, TokenTypes.INDEX_OP);
+		List<DetailAST> indexOpDetailASTs = _getTokens(
+			detailAST, TokenTypes.INDEX_OP);
 
 		for (DetailAST indexOpDetailAST : indexOpDetailASTs) {
 			DetailAST firstChildDetailAST = indexOpDetailAST.getFirstChild();

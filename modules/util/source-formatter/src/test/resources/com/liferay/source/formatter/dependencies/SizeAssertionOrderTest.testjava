@@ -191,7 +191,19 @@ public class SizeAssertionOrderTest extends TestCase {
 		Assert.assertEquals("priority", filters.get(2));
 	}
 
-	protected String method16(List<String> items) {
+	public void method16(Map<String, String> map, List<String> values) {
+		Assert.assertEquals(values.toString(), 1, values.size());
+
+		String value = values.get(0);
+
+		Assert.assertEquals("alpha", value);
+
+		value = map.get("key");
+
+		Assert.assertEquals("beta", value);
+	}
+
+	protected String method17(List<String> items) {
 		Assert.assertEquals(items.toString(), 1, items.size());
 
 		return items.get(0);
