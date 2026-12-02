@@ -150,10 +150,12 @@ public class EncryptorImplTest {
 			Assert.assertEquals(key1.hashCode(), key2.hashCode());
 
 			String encryptedString1 = encryptor.encrypt(key1, _PLAINTEXT);
-			String encryptedString2 = encryptor.encrypt(key2, _PLAINTEXT);
 
 			Assert.assertEquals(
 				_PLAINTEXT, encryptor.decrypt(key1, encryptedString1));
+
+			String encryptedString2 = encryptor.encrypt(key2, _PLAINTEXT);
+
 			Assert.assertEquals(
 				_PLAINTEXT, encryptor.decrypt(key2, encryptedString2));
 			Assert.assertNotEquals(encryptedString1, encryptedString2);
