@@ -1,3 +1,10 @@
+---
+
+paths:
+  - "app.server*.properties"
+
+---
+
 # Tomcat Lifecycle
 
 Use these procedures whenever a skill needs to start, stop, bounce, or probe the Liferay portal's Tomcat from the current checkout.

@@ -1,3 +1,14 @@
+---
+
+paths:
+  - "**/model/impl/*Impl.java"
+  - "**/service.properties"
+  - "**/service.xml"
+  - "**/service/impl/*Impl.java"
+  - "modules/util/portal-tools-service-builder*/**"
+
+---
+
 # Service Builder
 
 Use these procedures whenever a task requires modifying a Liferay Service Builder module bundle.

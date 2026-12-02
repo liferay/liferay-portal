@@ -1,3 +1,12 @@
+---
+
+paths:
+  - "**/rest-config.yaml"
+  - "**/rest-openapi.yaml"
+  - "modules/util/portal-tools-rest-builder*/**"
+
+---
+
 # REST Builder
 
 Use these procedures whenever a task requires creating or modifying a Liferay REST Builder module bundle.
