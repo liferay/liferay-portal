@@ -136,9 +136,9 @@ describe('ConnectDXP', () => {
 			</Wrapper>
 		);
 
-		await waitFor(() =>
-			expect(screen.getByDisplayValue('test-token')).toBeInTheDocument()
-		);
+		expect(
+			await screen.findByDisplayValue('test-token')
+		).toBeInTheDocument();
 
 		expect(
 			screen.getByText(
