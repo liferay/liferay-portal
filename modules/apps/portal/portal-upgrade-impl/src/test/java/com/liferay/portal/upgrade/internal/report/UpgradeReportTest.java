@@ -11,8 +11,10 @@ import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.db.DBType;
 import com.liferay.portal.kernel.dao.db.DuplicateUniqueFinderRowsCleaner;
 import com.liferay.portal.kernel.dao.jdbc.DataAccess;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.upgrade.ReleaseManager;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.upgrade.recorder.UpgradeLogProgressTracker;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -236,6 +238,47 @@ public class UpgradeReportTest {
 		}
 		finally {
 			Files.deleteIfExists(tempFilePath);
+		}
+	}
+
+	@Test
+	public void testGetReportDataWhenReleaseManagerFails() {
+		Snapshot<ReleaseManager> releaseManagerSnapshot =
+			ReflectionTestUtil.getFieldValue(
+				UpgradeReport.class, "_releaseManagerSnapshot");
+
+		ReleaseManager releaseManager = Mockito.mock(ReleaseManager.class);
+
+		Mockito.when(
+			releaseManager.getStatusMessage(false)
+		).thenThrow(
+			NullPointerException.class
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			UpgradeReport.class, "_releaseManagerSnapshot",
+			new Snapshot<ReleaseManager>(
+				UpgradeReport.class, ReleaseManager.class) {
+
+				@Override
+				public ReleaseManager get() {
+					return releaseManager;
+				}
+
+			});
+
+		try {
+			Map<String, Object> reportData = ReflectionTestUtil.invoke(
+				new UpgradeReport(), "_getReportData",
+				new Class<?>[] {UpgradeRecorder.class}, _upgradeRecorder);
+
+			Assert.assertEquals(
+				"unable to determine", reportData.get("status"));
+		}
+		finally {
+			ReflectionTestUtil.setFieldValue(
+				UpgradeReport.class, "_releaseManagerSnapshot",
+				releaseManagerSnapshot);
 		}
 	}
 
