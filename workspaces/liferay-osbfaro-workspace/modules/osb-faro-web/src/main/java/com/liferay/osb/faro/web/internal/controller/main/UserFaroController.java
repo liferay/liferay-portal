@@ -337,6 +337,10 @@ public class UserFaroController extends BaseFaroController {
 
 			validateGroup(faroUser.getGroupId(), groupId);
 
+			if (faroUser.getLiveUserId() == getUserId()) {
+				throw new FaroException("Invalid user id: " + id);
+			}
+
 			Role role = _roleLocalService.getRole(faroUser.getRoleId());
 
 			validateRoleName(role.getName());
