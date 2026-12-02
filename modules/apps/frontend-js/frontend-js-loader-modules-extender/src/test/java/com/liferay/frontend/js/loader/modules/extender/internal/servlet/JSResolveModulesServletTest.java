@@ -57,7 +57,8 @@ public class JSResolveModulesServletTest {
 
 		Mockito.when(
 			_browserModulesResolver.resolve(
-				Mockito.anyList(), Mockito.any(MockHttpServletRequest.class))
+				Mockito.anyList(), Mockito.any(MockHttpServletRequest.class),
+				Mockito.anyBoolean())
 		).thenReturn(
 			browserModulesResolution
 		);
@@ -78,7 +79,8 @@ public class JSResolveModulesServletTest {
 			Mockito.verify(
 				_browserModulesResolver, Mockito.never()
 			).resolve(
-				Mockito.anyList(), Mockito.any(MockHttpServletRequest.class)
+				Mockito.anyList(), Mockito.any(MockHttpServletRequest.class),
+				Mockito.anyBoolean()
 			);
 
 			Assert.assertFalse(mockHttpServletResponse.isCommitted());
@@ -91,7 +93,7 @@ public class JSResolveModulesServletTest {
 				_browserModulesResolver
 			).resolve(
 				Mockito.eq(Arrays.asList(_MODULES)),
-				Mockito.any(MockHttpServletRequest.class)
+				Mockito.any(MockHttpServletRequest.class), Mockito.anyBoolean()
 			);
 
 			Assert.assertEquals(
@@ -104,7 +106,8 @@ public class JSResolveModulesServletTest {
 			Mockito.verify(
 				_browserModulesResolver, Mockito.never()
 			).resolve(
-				Mockito.anyList(), Mockito.any(MockHttpServletRequest.class)
+				Mockito.anyList(), Mockito.any(MockHttpServletRequest.class),
+				Mockito.anyBoolean()
 			);
 
 			Assert.assertFalse(mockHttpServletResponse.isCommitted());

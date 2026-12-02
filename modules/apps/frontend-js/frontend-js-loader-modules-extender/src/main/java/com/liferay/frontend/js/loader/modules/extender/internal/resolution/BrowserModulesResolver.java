@@ -5,14 +5,12 @@
 
 package com.liferay.frontend.js.loader.modules.extender.internal.resolution;
 
-import com.liferay.frontend.js.loader.modules.extender.internal.configuration.Details;
 import com.liferay.frontend.js.loader.modules.extender.npm.JSModuleAlias;
 import com.liferay.frontend.js.loader.modules.extender.npm.JSPackage;
 import com.liferay.frontend.js.loader.modules.extender.npm.ModuleNameUtil;
 import com.liferay.frontend.js.loader.modules.extender.npm.NPMRegistry;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.url.builder.AbsolutePortalURLBuilder;
@@ -33,23 +31,19 @@ public class BrowserModulesResolver {
 
 	public BrowserModulesResolver(
 		AbsolutePortalURLBuilderFactory absolutePortalURLBuilderFactory,
-		JSONFactory jsonFactory, NPMRegistry npmRegistry,
-		Map<String, Object> properties) {
+		JSONFactory jsonFactory, NPMRegistry npmRegistry) {
 
 		_absolutePortalURLBuilderFactory = absolutePortalURLBuilderFactory;
 		_jsonFactory = jsonFactory;
 		_npmRegistry = npmRegistry;
-
-		_details = ConfigurableUtil.createConfigurable(
-			Details.class, properties);
 	}
 
 	public BrowserModulesResolution resolve(
-		List<String> moduleNames, HttpServletRequest httpServletRequest) {
+		List<String> moduleNames, HttpServletRequest httpServletRequest,
+		boolean explainResolutions) {
 
 		BrowserModulesResolution browserModulesResolution =
-			new BrowserModulesResolution(
-				_jsonFactory, _details.explainResolutions());
+			new BrowserModulesResolution(_jsonFactory, explainResolutions);
 
 		BrowserModulesMap browserModulesMap = new BrowserModulesMap(
 			browserModulesResolution, _npmRegistry);
@@ -199,7 +193,6 @@ public class BrowserModulesResolver {
 
 	private final AbsolutePortalURLBuilderFactory
 		_absolutePortalURLBuilderFactory;
-	private final Details _details;
 	private final JSONFactory _jsonFactory;
 	private final NPMRegistry _npmRegistry;
 

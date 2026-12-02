@@ -67,11 +67,12 @@ public class JSResolveModulesServlet extends HttpServlet {
 	@Modified
 	protected void activate(Map<String, Object> properties) {
 		_browserModulesResolver = new BrowserModulesResolver(
-			_absolutePortalURLBuilderFactory, _jsonFactory, _npmRegistry,
-			properties);
+			_absolutePortalURLBuilderFactory, _jsonFactory, _npmRegistry);
 
 		Details details = ConfigurableUtil.createConfigurable(
 			Details.class, properties);
+
+		_explainResolutions = details.explainResolutions();
 
 		_maxRequestLength = details.maxRequestLength();
 
@@ -239,7 +240,8 @@ public class JSResolveModulesServlet extends HttpServlet {
 
 		BrowserModulesResolution browserModulesResolution =
 			_browserModulesResolver.resolve(
-				ListUtil.unique(moduleNames), httpServletRequest);
+				ListUtil.unique(moduleNames), httpServletRequest,
+				_explainResolutions);
 
 		PrintWriter printWriter = httpServletResponse.getWriter();
 
@@ -259,6 +261,7 @@ public class JSResolveModulesServlet extends HttpServlet {
 	private AbsolutePortalURLBuilderFactory _absolutePortalURLBuilderFactory;
 
 	private volatile BrowserModulesResolver _browserModulesResolver;
+	private volatile boolean _explainResolutions;
 
 	@Reference
 	private JSONFactory _jsonFactory;
