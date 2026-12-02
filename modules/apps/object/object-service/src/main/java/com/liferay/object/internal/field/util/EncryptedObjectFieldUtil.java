@@ -27,26 +27,28 @@ import javax.crypto.Cipher;
  */
 public class EncryptedObjectFieldUtil {
 
-	public static String decrypt(Encryptor encryptor, Key key, String value)
+	public static String decrypt(
+			Encryptor encryptor, Key key, String encryptedString)
 		throws EncryptorException {
 
 		if (!isAESKey(key)) {
-			return encryptor.decrypt(key, _getCiphertext(value));
+			return encryptor.decrypt(key, _getCiphertext(encryptedString));
 		}
 
-		if (_isMarked(value)) {
-			return encryptor.decryptAuthenticated(key, _getCiphertext(value));
+		if (_isMarked(encryptedString)) {
+			return encryptor.decryptAuthenticated(
+				key, _getCiphertext(encryptedString));
 		}
 
 		try {
-			return encryptor.decryptAuthenticated(key, value);
+			return encryptor.decryptAuthenticated(key, encryptedString);
 		}
 		catch (EncryptorException encryptorException) {
 			if (_log.isDebugEnabled()) {
 				_log.debug(encryptorException);
 			}
 
-			return _decryptECB(key, value);
+			return _decryptECB(key, encryptedString);
 		}
 	}
 
@@ -66,7 +68,7 @@ public class EncryptedObjectFieldUtil {
 		return StringUtil.equalsIgnoreCase(key.getAlgorithm(), "AES");
 	}
 
-	private static String _decryptECB(Key key, String value)
+	private static String _decryptECB(Key key, String encryptedString)
 		throws EncryptorException {
 
 		try {
@@ -78,26 +80,27 @@ public class EncryptedObjectFieldUtil {
 
 			return String.valueOf(
 				charsetDecoder.decode(
-					ByteBuffer.wrap(cipher.doFinal(Base64.decode(value)))));
+					ByteBuffer.wrap(
+						cipher.doFinal(Base64.decode(encryptedString)))));
 		}
 		catch (Exception exception) {
 			throw new EncryptorException(exception);
 		}
 	}
 
-	private static String _getCiphertext(String value) {
-		if (!_isMarked(value)) {
-			return value;
+	private static String _getCiphertext(String encryptedString) {
+		if (!_isMarked(encryptedString)) {
+			return encryptedString;
 		}
 
-		return value.substring(
+		return encryptedString.substring(
 			_MARKER_PREFIX.length(),
-			value.length() - StringPool.CLOSE_CURLY_BRACE.length());
+			encryptedString.length() - StringPool.CLOSE_CURLY_BRACE.length());
 	}
 
-	private static boolean _isMarked(String value) {
-		if (value.startsWith(_MARKER_PREFIX) &&
-			value.endsWith(StringPool.CLOSE_CURLY_BRACE)) {
+	private static boolean _isMarked(String encryptedString) {
+		if (encryptedString.startsWith(_MARKER_PREFIX) &&
+			encryptedString.endsWith(StringPool.CLOSE_CURLY_BRACE)) {
 
 			return true;
 		}

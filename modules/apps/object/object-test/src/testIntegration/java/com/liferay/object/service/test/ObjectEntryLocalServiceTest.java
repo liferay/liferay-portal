@@ -2478,9 +2478,9 @@ public class ObjectEntryLocalServiceTest {
 					_encryptor.decryptAuthenticated(
 						new SecretKeySpec(Base64.decode(key), "AES"),
 						StringUtil.removeSubstrings(
-							encryptedValue, _MARKER_PREFIX,
+							encryptedValue, "${aesGcm:v1:",
 							StringPool.CLOSE_CURLY_BRACE)));
-				Assert.assertTrue(encryptedValue.startsWith(_MARKER_PREFIX));
+				Assert.assertTrue(encryptedValue.startsWith("${aesGcm:v1:"));
 				Assert.assertTrue(
 					encryptedValue.endsWith(StringPool.CLOSE_CURLY_BRACE));
 			}
@@ -7688,7 +7688,7 @@ public class ObjectEntryLocalServiceTest {
 
 				_setEncryptedValue(
 					objectEntry, objectField,
-					_MARKER_PREFIX + RandomTestUtil.randomString() +
+					"${aesGcm:v1:" + RandomTestUtil.randomString() +
 						StringPool.CLOSE_CURLY_BRACE);
 
 				objectEntry = _objectEntryLocalService.getObjectEntry(
@@ -15388,8 +15388,6 @@ public class ObjectEntryLocalServiceTest {
 			TestPropsValues.getUserId(), TestPropsValues.getCompanyId(), 0,
 			objectDefinition.getClassName(), 0, 0, workflowDefinitionName, 1);
 	}
-
-	private static final String _MARKER_PREFIX = "${aesGcm:v1:";
 
 	private static final String _OBJECT_VALIDATION_RULE_KEY =
 		ObjectValidationRuleConstants.ENGINE_TYPE_JAVA_DELEGATE_PREFIX +

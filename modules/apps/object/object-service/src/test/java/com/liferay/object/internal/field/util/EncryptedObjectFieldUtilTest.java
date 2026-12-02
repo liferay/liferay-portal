@@ -69,7 +69,7 @@ public class EncryptedObjectFieldUtilTest {
 			EncryptedObjectFieldUtil.decrypt(_encryptor, _key, ciphertext));
 
 		String markedCiphertext =
-			_MARKER_PREFIX + ciphertext + StringPool.CLOSE_CURLY_BRACE;
+			"${aesGcm:v1:" + ciphertext + StringPool.CLOSE_CURLY_BRACE;
 
 		Assert.assertEquals(
 			value,
@@ -84,7 +84,7 @@ public class EncryptedObjectFieldUtilTest {
 			EncryptorException.class,
 			() -> EncryptedObjectFieldUtil.decrypt(
 				_encryptor, _key,
-				_MARKER_PREFIX + RandomTestUtil.randomString() +
+				"${aesGcm:v1:" + RandomTestUtil.randomString() +
 					StringPool.CLOSE_CURLY_BRACE));
 		Assert.assertThrows(
 			EncryptorException.class,
@@ -126,7 +126,7 @@ public class EncryptedObjectFieldUtilTest {
 		);
 
 		Assert.assertEquals(
-			_MARKER_PREFIX + ciphertext + StringPool.CLOSE_CURLY_BRACE,
+			"${aesGcm:v1:" + ciphertext + StringPool.CLOSE_CURLY_BRACE,
 			EncryptedObjectFieldUtil.encrypt(_encryptor, _key, value));
 
 		Key blowfishKey = new SecretKeySpec(new byte[16], "Blowfish");
@@ -161,8 +161,6 @@ public class EncryptedObjectFieldUtilTest {
 
 		return Base64.encode(cipher.doFinal(bytes));
 	}
-
-	private static final String _MARKER_PREFIX = "${aesGcm:v1:";
 
 	private final Encryptor _encryptor = Mockito.mock(Encryptor.class);
 	private final Key _key = new SecretKeySpec(
