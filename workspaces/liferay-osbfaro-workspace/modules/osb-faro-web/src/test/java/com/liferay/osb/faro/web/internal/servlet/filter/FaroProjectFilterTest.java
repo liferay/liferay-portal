@@ -328,6 +328,108 @@ public class FaroProjectFilterTest {
 	}
 
 	@Test
+	public void testProcessFilterWithSiteURL() throws Exception {
+		FaroProject faroProject = Mockito.mock(FaroProject.class);
+
+		Mockito.when(
+			faroProject.getIndividualsCountSinceLastAnniversary()
+		).thenReturn(
+			1500L
+		);
+
+		Mockito.when(
+			faroProject.getIndividualsLimit()
+		).thenReturn(
+			1000L
+		);
+
+		Mockito.when(
+			faroProject.getSubscriptionName()
+		).thenReturn(
+			ProductConstants.PRODUCT_ENTRY_NAME_DATA_PLATFORM_PRIVATE_BETA
+		);
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_faroProjectLocalService.fetchFaroProjectByGroupId(groupId)
+		).thenReturn(
+			faroProject
+		);
+
+		Group group = Mockito.mock(Group.class);
+
+		Mockito.when(
+			group.getGroupId()
+		).thenReturn(
+			groupId
+		);
+
+		String groupKey = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_groupLocalService.fetchFriendlyURLGroup(
+				Mockito.anyLong(), Mockito.eq("/" + groupKey))
+		).thenReturn(
+			group
+		);
+
+		Mockito.when(
+			_httpServletRequest.getRequestURI()
+		).thenReturn(
+			"/web/" + groupKey + "/sites"
+		);
+
+		_faroProjectFilter.processFilter(
+			_httpServletRequest, _httpServletResponse, _filterChain);
+
+		Mockito.verify(
+			_httpServletResponse
+		).sendRedirect(
+			StringPool.FORWARD_SLASH
+		);
+
+		Mockito.verifyNoInteractions(_filterChain);
+	}
+
+	@Test
+	public void testProcessFilterWithSiteURLWithoutFaroProject()
+		throws Exception {
+
+		Group group = Mockito.mock(Group.class);
+
+		Mockito.when(
+			group.getGroupId()
+		).thenReturn(
+			RandomTestUtil.randomLong()
+		);
+
+		Mockito.when(
+			_groupLocalService.fetchFriendlyURLGroup(
+				Mockito.anyLong(), Mockito.eq("/guest"))
+		).thenReturn(
+			group
+		);
+
+		Mockito.when(
+			_httpServletRequest.getRequestURI()
+		).thenReturn(
+			"/web/guest/workspaces"
+		);
+
+		_faroProjectFilter.processFilter(
+			_httpServletRequest, _httpServletResponse, _filterChain);
+
+		Mockito.verify(
+			_filterChain
+		).doFilter(
+			_httpServletRequest, _httpServletResponse
+		);
+
+		Mockito.verifyNoInteractions(_httpServletResponse);
+	}
+
+	@Test
 	public void testProcessFilterWithoutDataPlatformProject() throws Exception {
 		FaroProject faroProject = Mockito.mock(FaroProject.class);
 
