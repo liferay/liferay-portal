@@ -1359,7 +1359,7 @@ test.describe('SEO configuration', () => {
 
 		// Edit custom meta tags
 
-		await page.getByRole('button', {name: 'Add'}).waitFor();
+		await page.getByRole('button', {exact: true, name: 'Add'}).waitFor();
 
 		const property1 = page.getByLabel('Property', {exact: true}).nth(0);
 
@@ -1377,7 +1377,7 @@ test.describe('SEO configuration', () => {
 
 		// Add new custom meta tag
 
-		await page.getByRole('button', {name: 'Add'}).click();
+		await page.getByRole('button', {exact: true, name: 'Add'}).click();
 
 		// Edit new custom meta tag
 
@@ -1767,7 +1767,7 @@ test.describe('Page types configuration', () => {
 
 		await selectAndExpectToHaveValue({
 			optionLabel: 'Wiki',
-			select: page.getByLabel('Full Page Application'),
+			select: page.getByRole('combobox', {name: 'Full Page Application'}),
 		});
 
 		await pageConfigurationPage.save();
