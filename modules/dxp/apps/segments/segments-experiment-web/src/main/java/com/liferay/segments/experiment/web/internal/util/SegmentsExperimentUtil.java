@@ -6,7 +6,6 @@
 package com.liferay.segments.experiment.web.internal.util;
 
 import com.liferay.analytics.settings.configuration.AnalyticsConfiguration;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -14,6 +13,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
@@ -168,22 +168,19 @@ public class SegmentsExperimentUtil {
 			return StringPool.BLANK;
 		}
 
-		StringBundler sb = new StringBundler(5);
-
-		sb.append(liferayAnalyticsURL);
-
 		String analyticsChannelId = GetterUtil.getString(
 			group.getTypeSettingsProperty("analyticsChannelId"));
 
-		if (Validator.isNotNull(analyticsChannelId)) {
-			sb.append(StringPool.SLASH);
-			sb.append(analyticsChannelId);
+		if (Validator.isNull(analyticsChannelId)) {
+			return HttpComponentsUtil.addParameter(
+				liferayAnalyticsURL + "/test", "id",
+				segmentsExperiment.getSegmentsExperimentKey());
 		}
 
-		sb.append("/tests/overview/");
-		sb.append(segmentsExperiment.getSegmentsExperimentKey());
-
-		return sb.toString();
+		return HttpComponentsUtil.addParameters(
+			liferayAnalyticsURL + "/test", "id",
+			segmentsExperiment.getSegmentsExperimentKey(), "channelId",
+			analyticsChannelId);
 	}
 
 	private static boolean _isEditable(SegmentsExperiment segmentsExperiment) {
