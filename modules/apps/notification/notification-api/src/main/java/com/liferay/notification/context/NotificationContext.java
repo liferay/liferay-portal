@@ -45,14 +45,6 @@ public class NotificationContext {
 		return _externalReferenceCode;
 	}
 
-	public List<Long> getFileEntryIds() {
-		if (_fileEntryIds == null) {
-			return Collections.emptyList();
-		}
-
-		return _fileEntryIds;
-	}
-
 	public long getGroupId() {
 		return _groupId;
 	}
@@ -137,10 +129,6 @@ public class NotificationContext {
 		_externalReferenceCode = externalReferenceCode;
 	}
 
-	public void setFileEntryIds(List<Long> fileEntryIds) {
-		_fileEntryIds = fileEntryIds;
-	}
-
 	public void setGroupId(long groupId) {
 		_groupId = groupId;
 	}
@@ -216,7 +204,6 @@ public class NotificationContext {
 	private long _classPK;
 	private long _companyId;
 	private String _externalReferenceCode;
-	private List<Long> _fileEntryIds;
 	private long _groupId;
 	private ModelPermissions _modelPermissions;
 	private NotificationQueueEntry _notificationQueueEntry;
