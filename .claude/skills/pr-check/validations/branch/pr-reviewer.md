@@ -97,7 +97,7 @@ When `git status --porcelain` is nonempty after the fixes and the refresh, stage
 
 Run **after** the drift validations, so the reviewer sees the regenerated tree, and **before** Source Format, Workspace Source Format, and Go Source Format, so that the formatters format the fixes. That holds in `liferay-portal-ee` too, which has no `portal-impl` to run `format-source-current-branch` from.
 
-The reviewer calls the model once per rule group, in parallel, and every group reads the rules that apply to it in full, so the cost is mostly fixed per run rather than per line.
+The reviewer calls the model once per rule group, and every group reads the rules that apply to it in full, so the cost is mostly fixed per run rather than per line. The groups share the instructions, the style guide, and the diff in the system prompt. The first group starts 10 seconds before the rest, so the others read the shared part from the prompt cache instead of writing it again.
 
 ## Time Estimate
 
