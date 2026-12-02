@@ -4,10 +4,9 @@
  */
 
 import ClayLoadingIndicator from '@clayui/loading-indicator';
-import {openModal} from 'frontend-js-components-web';
+import {OrderableTable, openModal} from 'frontend-js-components-web';
 import React, {useCallback, useEffect, useState} from 'react';
 
-import OrderableTable from '../../../components/OrderableTable';
 import DataMaskService from '../../../services/DataMaskService';
 import ProfileDataMaskService from '../../../services/ProfileDataMaskService';
 import {DataMask} from '../../../types/DataMask';
@@ -94,20 +93,16 @@ export default function EditProfileDataMasks({
 		loadRows();
 	}, [loadRows]);
 
-	const onOrderChange = async ({order}: {order: string}) => {
+	const onOrderChange = async ({order}: {order: string[]}) => {
 		const rowsByExternalReferenceCode = new Map(
 			rows.map((row) => [row.externalReferenceCode, row])
 		);
 
-		const orderedRows = order
-			.split(',')
-			.flatMap((externalReferenceCode, index) => {
-				const row = rowsByExternalReferenceCode.get(
-					externalReferenceCode
-				);
+		const orderedRows = order.flatMap((externalReferenceCode, index) => {
+			const row = rowsByExternalReferenceCode.get(externalReferenceCode);
 
-				return row ? [{...row, executionOrder: index}] : [];
-			});
+			return row ? [{...row, executionOrder: index}] : [];
+		});
 
 		const results = await Promise.all(
 			orderedRows.map((row) => {
@@ -173,39 +168,38 @@ export default function EditProfileDataMasks({
 	}
 
 	return (
-		<div className="cadmin fds-admin">
-			<OrderableTable
-				actions={[
-					{
-						icon: 'times-circle',
-						label: Liferay.Language.get('remove'),
-						onClick: ({item}: {item: ProfileDataMaskRow}) =>
-							openRemoveDataMaskModal(item),
-					},
-				]}
-				creationMenuItems={[
-					{
-						label: Liferay.Language.get('add-masks'),
-						onClick: openAddDataMasksModal,
-					},
-				]}
-				creationMenuLabel={Liferay.Language.get('add-masks')}
-				fields={[
-					{label: Liferay.Language.get('name'), name: 'name'},
-					{label: Liferay.Language.get('type'), name: 'type'},
-					{
-						label: Liferay.Language.get('description'),
-						name: 'description',
-					},
-				]}
-				items={rows}
-				noItemsButtonLabel={Liferay.Language.get('add-masks')}
-				noItemsDescription={Liferay.Language.get(
-					'this-profile-has-no-data-masks-yet'
-				)}
-				noItemsTitle={Liferay.Language.get('no-data-masks')}
-				onOrderChange={onOrderChange}
-			/>
-		</div>
+		<OrderableTable
+			actions={[
+				{
+					icon: 'times-circle',
+					label: Liferay.Language.get('remove'),
+					onClick: ({item}: {item: ProfileDataMaskRow}) =>
+						openRemoveDataMaskModal(item),
+				},
+			]}
+			creationMenuItems={[
+				{
+					label: Liferay.Language.get('add-masks'),
+					onClick: openAddDataMasksModal,
+				},
+			]}
+			creationMenuLabel={Liferay.Language.get('add-masks')}
+			fields={[
+				{label: Liferay.Language.get('name'), name: 'name'},
+				{label: Liferay.Language.get('type'), name: 'type'},
+				{
+					label: Liferay.Language.get('description'),
+					name: 'description',
+				},
+			]}
+			getItemId={(row) => row.externalReferenceCode}
+			items={rows}
+			noItemsButtonLabel={Liferay.Language.get('add-masks')}
+			noItemsDescription={Liferay.Language.get(
+				'this-profile-has-no-data-masks-yet'
+			)}
+			noItemsTitle={Liferay.Language.get('no-data-masks')}
+			onOrderChange={onOrderChange}
+		/>
 	);
 }
