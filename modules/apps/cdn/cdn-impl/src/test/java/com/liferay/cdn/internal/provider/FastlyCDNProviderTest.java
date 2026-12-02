@@ -83,7 +83,7 @@ public class FastlyCDNProviderTest {
 
 	@Test
 	@TestInfo("LPD-115488")
-	public void testPurgeCacheTags() throws Exception {
+	public void testPurgeByCacheTags() throws Exception {
 		String endpoint = RandomTestUtil.randomString();
 
 		Mockito.when(
@@ -94,7 +94,7 @@ public class FastlyCDNProviderTest {
 
 		Assert.assertEquals(
 			_STATUS,
-			_fastlyCDNProvider.purgeCacheTags(
+			_fastlyCDNProvider.purgeByCacheTags(
 				Arrays.asList("a", "b"), _cdnConfiguration, _CREDENTIAL, true));
 
 		_assertOptions(
@@ -103,7 +103,7 @@ public class FastlyCDNProviderTest {
 		Assert.assertEquals("1", _options.getHeader("Fastly-Soft-Purge"));
 		Assert.assertEquals("a b", _options.getHeader("Surrogate-Key"));
 
-		_fastlyCDNProvider.purgeCacheTags(
+		_fastlyCDNProvider.purgeByCacheTags(
 			Arrays.asList(RandomTestUtil.randomString()), _cdnConfiguration,
 			_CREDENTIAL, false);
 
