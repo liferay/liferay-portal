@@ -30,7 +30,8 @@ const AppShell: React.FC<IAppShellProps> = ({children, groupId}) => {
 		setLocale(resolveLocale(currentUser.languageId));
 	}, [currentUser.languageId]);
 
-	// The chatbot is provisioned per workspace, so it follows the route.
+	// The chatbot is provisioned per workspace, so it follows the workspace
+	// of the page.
 
 	const workspace = project?.friendlyURL
 		? project.friendlyURL.substring(1)

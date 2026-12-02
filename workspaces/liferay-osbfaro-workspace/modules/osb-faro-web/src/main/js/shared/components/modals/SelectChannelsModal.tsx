@@ -41,10 +41,6 @@ interface ISelectChannelsModalProps {
 
 const SelectChannelsModal: React.FC<ISelectChannelsModalProps> = ({
 	autoSelectFilter,
-
-	/**
-	 * const {groupId} = useParams() doesn't work on Modals
-	 */
 	groupId,
 	initialItems = [],
 	observer,

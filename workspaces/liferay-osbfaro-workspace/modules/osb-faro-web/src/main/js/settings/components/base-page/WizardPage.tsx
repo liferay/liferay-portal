@@ -4,16 +4,13 @@ import ClayLayout from '@clayui/layout';
 import ClayLink from '@clayui/link';
 import React, {useEffect, useState} from 'react';
 import URLConstants from 'shared/util/url-constants';
-import {connect, ConnectedProps} from 'react-redux';
 import {Heading, Text} from '@clayui/core';
 import {sub} from 'shared/util/lang';
 import {updateSearchParams} from './utis';
 import {useWizardPage, WizardPageProvider} from './WizardPageContext';
 import {usePageConfig} from 'shared/context/pageConfig';
 
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-interface IWizardStepsContentProps extends PropsFromRedux {
+interface IWizardStepsContentProps {
 	groupId: string;
 	onNext: () => void;
 	onPrev: () => void;
@@ -39,7 +36,7 @@ function getSafeStepFromURL(steps: Step[], initStep: string | null) {
 	return step;
 }
 
-interface IWizardStepsProps extends PropsFromRedux {
+interface IWizardStepsProps {
 	steps: Step[];
 }
 
@@ -129,8 +126,6 @@ const WizardSteps = ({steps}: IWizardStepsProps) => {
 	);
 };
 
-const connector = connect(null, {});
-
 const WizardPage = ({children}: {children: React.ReactNode}) => {
 	const {dataSourcesURL} = usePageConfig();
 
@@ -176,8 +171,10 @@ const WizardPage = ({children}: {children: React.ReactNode}) => {
 	);
 };
 
-export default connector((props: any) => (
+const WizardStepsPage = ({steps}: IWizardStepsProps) => (
 	<WizardPage>
-		<WizardSteps {...props} />
+		<WizardSteps steps={steps} />
 	</WizardPage>
-));
+);
+
+export default WizardStepsPage;

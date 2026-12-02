@@ -154,8 +154,8 @@ const config = {
 				oneOf: [
 					{
 
-						// An SVG imported with `?url`, such as the favicons and
-						// the Clay sprite, is emitted as a standalone file.
+						// An SVG imported with `?url`, such as the Clay sprite,
+						// is emitted as a standalone file.
 
 						generator: {
 							filename: 'images/[name].[contenthash:8][ext]',
