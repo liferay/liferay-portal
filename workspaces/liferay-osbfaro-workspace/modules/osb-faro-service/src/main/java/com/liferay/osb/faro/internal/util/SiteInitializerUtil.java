@@ -5,6 +5,7 @@
 
 package com.liferay.osb.faro.internal.util;
 
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -27,7 +28,7 @@ import java.util.List;
 public class SiteInitializerUtil {
 
 	public static void initialize(Group group, SiteInitializer siteInitializer)
-		throws Exception {
+		throws PortalException {
 
 		String name = PrincipalThreadLocal.getName();
 		PermissionChecker permissionChecker =
@@ -54,7 +55,7 @@ public class SiteInitializerUtil {
 		}
 	}
 
-	private static User _getUser(long companyId) throws Exception {
+	private static User _getUser(long companyId) throws PortalException {
 		Role role = RoleLocalServiceUtil.fetchRole(
 			companyId, RoleConstants.ADMINISTRATOR);
 

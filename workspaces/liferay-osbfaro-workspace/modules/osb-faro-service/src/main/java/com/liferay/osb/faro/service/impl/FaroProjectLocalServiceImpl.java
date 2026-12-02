@@ -7,6 +7,7 @@ package com.liferay.osb.faro.service.impl;
 
 import com.liferay.mail.kernel.service.MailService;
 import com.liferay.osb.faro.constants.FaroProjectConstants;
+import com.liferay.osb.faro.internal.helper.WorkspaceSiteHelper;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.model.FaroUser;
 import com.liferay.osb.faro.service.FaroChannelLocalService;
@@ -25,6 +26,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
@@ -124,7 +126,11 @@ public class FaroProjectLocalServiceImpl
 		_faroProjectEmailDomainLocalService.addFaroProjectEmailDomains(
 			groupId, faroProjectId, emailAddressDomains);
 
-		return faroProjectPersistence.update(faroProject);
+		faroProject = faroProjectPersistence.update(faroProject);
+
+		_workspaceSiteHelper.initialize(faroProject);
+
+		return faroProject;
 	}
 
 	@Indexable(type = IndexableType.DELETE)
@@ -289,6 +295,33 @@ public class FaroProjectLocalServiceImpl
 
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
+	public FaroProject updateFaroProject(FaroProject faroProject) {
+		FaroProject originalFaroProject = faroProject.cloneWithOriginalValues();
+
+		faroProject = super.updateFaroProject(faroProject);
+
+		try {
+			if (originalFaroProject.isDataPlatform() !=
+					faroProject.isDataPlatform()) {
+
+				_workspaceSiteHelper.updateLayoutPermissions(faroProject);
+				_workspaceSiteHelper.updateMasterLayouts(faroProject);
+			}
+			else if (originalFaroProject.isRecommendationsEnabled() !=
+						faroProject.isRecommendationsEnabled()) {
+
+				_workspaceSiteHelper.updateLayoutPermissions(faroProject);
+			}
+		}
+		catch (PortalException portalException) {
+			throw new SystemException(portalException);
+		}
+
+		return faroProject;
+	}
+
+	@Indexable(type = IndexableType.REINDEX)
+	@Override
 	public FaroProject updateSalesforceAccountId(
 		long faroProjectId, String salesforceAccountId) {
 
@@ -361,7 +394,7 @@ public class FaroProjectLocalServiceImpl
 			_log.error(exception);
 		}
 
-		return faroProjectPersistence.update(faroProject);
+		return updateFaroProject(faroProject);
 	}
 
 	private String _getBody(
@@ -471,5 +504,8 @@ public class FaroProjectLocalServiceImpl
 
 	@Reference
 	private UserLocalService _userLocalService;
+
+	@Reference
+	private WorkspaceSiteHelper _workspaceSiteHelper;
 
 }

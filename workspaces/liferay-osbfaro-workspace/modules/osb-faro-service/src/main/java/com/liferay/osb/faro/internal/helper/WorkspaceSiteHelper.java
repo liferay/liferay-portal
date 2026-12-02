@@ -13,7 +13,6 @@ import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.model.FaroUser;
 import com.liferay.osb.faro.service.FaroUserLocalService;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -41,42 +40,40 @@ import org.osgi.service.component.annotations.Reference;
 public class WorkspaceSiteHelper {
 
 	public synchronized void initialize(FaroProject faroProject)
-		throws Exception {
-
-		Group group = _groupLocalService.getGroup(faroProject.getGroupId());
+		throws PortalException {
 
 		Layout layout = _layoutLocalService.fetchFirstLayout(
-			group.getGroupId(), false, LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
-			false);
+			faroProject.getGroupId(), false,
+			LayoutConstants.DEFAULT_PARENT_LAYOUT_ID, false);
 
 		if (layout != null) {
 			return;
 		}
 
-		SiteInitializerUtil.initialize(group, _siteInitializer);
+		SiteInitializerUtil.initialize(
+			_groupLocalService.getGroup(faroProject.getGroupId()),
+			_siteInitializer);
 
-		boolean dataPlatform = faroProject.isDataPlatform();
+		updateLayoutPermissions(faroProject);
 
-		updateLayoutPermissions(dataPlatform, faroProject);
-
-		if (!dataPlatform) {
-			updateMasterLayouts("AC_FAVICON", group.getGroupId());
-		}
+		updateMasterLayouts(faroProject);
 
 		for (FaroUser faroUser :
 				_faroUserLocalService.getFaroUsersByStatus(
-					group.getGroupId(), FaroUserConstants.STATUS_APPROVED)) {
+					faroProject.getGroupId(),
+					FaroUserConstants.STATUS_APPROVED)) {
 
 			updateUserGroupRoles(faroUser);
 		}
 	}
 
-	public void updateLayoutPermissions(
-			boolean dataPlatform, FaroProject faroProject)
-		throws Exception {
+	public void updateLayoutPermissions(FaroProject faroProject)
+		throws PortalException {
 
 		List<Layout> layouts = _layoutLocalService.getLayouts(
 			faroProject.getGroupId(), false);
+
+		boolean dataPlatform = faroProject.isDataPlatform();
 
 		Role role = _roleLocalService.getRole(
 			faroProject.getCompanyId(), RoleConstants.SITE_MEMBER);
@@ -98,14 +95,21 @@ public class WorkspaceSiteHelper {
 		}
 	}
 
-	public void updateMasterLayouts(String faviconFileEntryERC, long groupId) {
+	public void updateMasterLayouts(FaroProject faroProject) {
+		String faviconFileEntryERC = "AC_FAVICON";
+
+		if (faroProject.isDataPlatform()) {
+			faviconFileEntryERC = "LDP_FAVICON";
+		}
+
 		_updateMasterLayout(
-			faviconFileEntryERC, groupId,
+			faviconFileEntryERC, faroProject.getGroupId(),
 			"liferay-data-platform-editor-master");
 		_updateMasterLayout(
-			faviconFileEntryERC, groupId, "liferay-data-platform-master");
+			faviconFileEntryERC, faroProject.getGroupId(),
+			"liferay-data-platform-master");
 		_updateMasterLayout(
-			faviconFileEntryERC, groupId,
+			faviconFileEntryERC, faroProject.getGroupId(),
 			"liferay-data-platform-settings-master");
 	}
 
@@ -156,7 +160,7 @@ public class WorkspaceSiteHelper {
 	private void _updateLayoutPermission(
 			boolean dataPlatform, FaroProject faroProject,
 			String faroRequirement, Layout layout, Role role)
-		throws Exception {
+		throws PortalException {
 
 		String[] actionIds = {};
 
