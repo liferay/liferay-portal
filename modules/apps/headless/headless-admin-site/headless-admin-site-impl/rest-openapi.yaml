@@ -294,10 +294,10 @@ components:
                             # @review
                             description:
                                 The type of pagination.
-                            enum: [
-                                None,
-                                Numeric,
-                                Simple]
+                            enum:
+                                -   None
+                                -   Numeric
+                                -   Simple
                             type: string
             # @review
             description:

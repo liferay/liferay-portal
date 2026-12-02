@@ -3970,12 +3970,12 @@ components:
                     # @review
                     description:
                         The type of pagination.
-                    enum: [
-                        None,
-                        Numeric,
+                    enum:
+                        -   None
+                        -   Numeric
                         # Deprecated as of Cavanaugh (7.4.x), replaced by Numeric
-                        Regular,
-                        Simple]
+                        -   Regular
+                        -   Simple
                     type: string
                 showAllItems:
                     deprecated: true
@@ -4128,8 +4128,21 @@ components:
                     # @review
                     description:
                         The page element's type (collection, collection item, column, drop zone, form, fragment, fragment drop zone, root, row, section or widget).
-                    enum: [Collection, CollectionItem, Column, DropZone, Form, FormRelationship, FormStep, FormStepContainer, Fragment, FragmentDropZone, Root, Row, Section,
-                        Widget]
+                    enum:
+                        -   Collection
+                        -   CollectionItem
+                        -   Column
+                        -   DropZone
+                        -   Form
+                        -   FormRelationship
+                        -   FormStep
+                        -   FormStepContainer
+                        -   Fragment
+                        -   FragmentDropZone
+                        -   Root
+                        -   Row
+                        -   Section
+                        -   Widget
                     type: string
         PageFormDefinition:
             # @review
