@@ -6,7 +6,6 @@
 package com.liferay.object.rest.internal.odata.filter.expression.field.predicate.provider;
 
 import com.liferay.object.model.ObjectDefinition;
-import com.liferay.object.odata.filter.expression.field.predicate.provider.FieldPredicateProvider;
 import com.liferay.petra.sql.dsl.Column;
 import com.liferay.petra.sql.dsl.expression.Expression;
 import com.liferay.petra.sql.dsl.expression.Predicate;

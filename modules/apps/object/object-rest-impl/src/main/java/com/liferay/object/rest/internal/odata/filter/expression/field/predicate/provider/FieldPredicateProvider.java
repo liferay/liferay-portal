@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.object.odata.filter.expression.field.predicate.provider;
+package com.liferay.object.rest.internal.odata.filter.expression.field.predicate.provider;
 
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.petra.sql.dsl.Column;
@@ -14,12 +14,9 @@ import com.liferay.portal.odata.filter.expression.ExpressionVisitException;
 import java.util.List;
 import java.util.function.Function;
 
-import org.osgi.annotation.versioning.ProviderType;
-
 /**
  * @author Alejandro Tardín
  */
-@ProviderType
 public interface FieldPredicateProvider {
 
 	public Predicate getBinaryExpressionPredicate(
