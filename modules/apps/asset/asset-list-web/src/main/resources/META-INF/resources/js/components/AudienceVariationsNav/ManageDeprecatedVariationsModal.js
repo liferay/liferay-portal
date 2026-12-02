@@ -10,7 +10,7 @@ import ClayIcon from '@clayui/icon';
 import ClayLink from '@clayui/link';
 import ClayModal from '@clayui/modal';
 import {useId} from 'frontend-js-components-web';
-import {fetch} from 'frontend-js-web';
+import {cancelDebounce, debounce, fetch} from 'frontend-js-web';
 import PropTypes from 'prop-types';
 import React, {useEffect, useState} from 'react';
 
@@ -32,7 +32,7 @@ const ManageDeprecatedVariationsModal = ({
 	const deprecatedVariationPickerId = useId();
 
 	useEffect(() => {
-		const handleFocus = () =>
+		const loadAvailableAudiences = () =>
 			fetch(getAvailableAudiencesURL)
 				.then((response) => response.json())
 				.then((nextAvailableAudiences) => {
@@ -48,9 +48,34 @@ const ManageDeprecatedVariationsModal = ({
 					);
 				});
 
-		window.addEventListener('focus', handleFocus);
+		const debouncedLoadAvailableAudiences = debounce(
+			loadAvailableAudiences,
+			100
+		);
 
-		return () => window.removeEventListener('focus', handleFocus);
+		const handleVisibilityChange = () => {
+			if (document.visibilityState === 'visible') {
+				debouncedLoadAvailableAudiences();
+			}
+		};
+
+		loadAvailableAudiences();
+
+		document.addEventListener('visibilitychange', handleVisibilityChange);
+		window.addEventListener('focus', debouncedLoadAvailableAudiences);
+
+		return () => {
+			cancelDebounce(debouncedLoadAvailableAudiences);
+
+			document.removeEventListener(
+				'visibilitychange',
+				handleVisibilityChange
+			);
+			window.removeEventListener(
+				'focus',
+				debouncedLoadAvailableAudiences
+			);
+		};
 	}, [getAvailableAudiencesURL]);
 
 	return (
