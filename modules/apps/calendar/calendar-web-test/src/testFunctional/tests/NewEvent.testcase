@@ -714,7 +714,7 @@ definition {
 
 		CalendarNavigator.gotoMonthViaSmallCalendar(dateMonth = "February 2016");
 
-		CalendarNavigator.gotoSpecificBusyDayViaSmallCalendar(dateNumber = 2);
+		CalendarNavigator.gotoSpecificBusyDayViaSmallCalendar(dateNumber = 21);
 
 		CalendarEvent.viewYearly(eventTitle = "Calendar Event Repeating Title");
 

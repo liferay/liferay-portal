@@ -118,7 +118,7 @@
 </tr>
 <tr>
 	<td>SMALL_CALENDAR_SPECIFIC_BUSY_DAY</td>
-	<td>//td[contains(@class,'yui3-calendar-day') and contains(@class,'lfr-busy-day') and contains(text(),'${key_dateNumber}')]</td>
+	<td>//td[contains(@class,'yui3-calendar-day') and contains(@class,'lfr-busy-day')][normalize-space()='${key_dateNumber}']</td>
 	<td></td>
 </tr>
 <tr>

@@ -192,7 +192,7 @@ definition {
 		it reaches ${dateMonth}.
 		*/
 
-		while ((IsTextNotEqual(locator1 = "Calendar#SMALL_CALENDAR_DATE", value1 = "February 2016")) && (maxIterations = "100")) {
+		while ((IsTextNotEqual(locator1 = "Calendar#SMALL_CALENDAR_DATE", value1 = "February 2016")) && (maxIterations = "200")) {
 			Click(locator1 = "Calendar#SMALL_CALENDAR_PREVIOUS");
 		}
 
