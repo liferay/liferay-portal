@@ -5,7 +5,6 @@
 
 package com.liferay.portal.vulcan.internal.crud;
 
-import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
@@ -27,8 +26,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import jakarta.ws.rs.core.UriInfo;
-
-import java.util.function.Supplier;
 
 import org.osgi.framework.ServiceObjects;
 import org.osgi.framework.ServiceReference;
@@ -69,29 +66,6 @@ public class VulcanCRUDItemDelegateBuilderImpl
 	}
 
 	@Override
-	public VulcanCRUDItemDelegate build() throws Exception {
-		NestedFieldsContext nestedFieldsContext =
-			NestedFieldsContextThreadLocal.getNestedFieldsContext();
-
-		ContextDataInjector contextDataInjector = _getContextDataInjector(
-			nestedFieldsContext);
-
-		VulcanCRUDItemDelegate vulcanCRUDItemDelegate =
-			(VulcanCRUDItemDelegate)contextDataInjector.inject(
-				_vulcanCRUDItemDelegateSupplier.get());
-
-		if (nestedFieldsContext != null) {
-			return _withNestedFields(
-				contextDataInjector,
-				() -> {
-				},
-				vulcanCRUDItemDelegate);
-		}
-
-		return vulcanCRUDItemDelegate;
-	}
-
-	@Override
 	public VulcanCRUDItemDelegateSafeCloseable buildWithSafeCloseable()
 		throws Exception {
 
@@ -110,8 +84,42 @@ public class VulcanCRUDItemDelegateBuilderImpl
 		NestedFieldsContext nestedFieldsContext =
 			NestedFieldsContextThreadLocal.getNestedFieldsContext();
 
-		ContextDataInjector contextDataInjector = _getContextDataInjector(
-			nestedFieldsContext);
+		ContextDataInjector contextDataInjector =
+			_contextDataInjectorBuilder.acceptLanguage(
+				_acceptLanguage
+			).company(
+				_company
+			).fallbackContextValueFunction(
+				contextClass -> {
+					if (nestedFieldsContext == null) {
+						return null;
+					}
+
+					if (contextClass == Pagination.class) {
+						return Pagination.of(-1, -1);
+					}
+
+					return null;
+				}
+			).groupLocalService(
+				_groupLocalService
+			).httpServletRequest(
+				_httpServletRequest
+			).httpServletResponse(
+				_httpServletResponse
+			).resourceActionLocalService(
+				_resourceActionLocalService
+			).resourcePermissionLocalService(
+				_resourcePermissionLocalService
+			).roleLocalService(
+				_roleLocalService
+			).scopeChecker(
+				_scopeChecker
+			).uriInfo(
+				_uriInfo
+			).user(
+				_user
+			).build();
 
 		try {
 			contextDataInjector.inject(vulcanCRUDItemDelegate);
@@ -124,9 +132,7 @@ public class VulcanCRUDItemDelegateBuilderImpl
 
 		if (nestedFieldsContext != null) {
 			return _withNestedFields(
-				contextDataInjector,
-				() -> _serviceObjects.ungetService(vulcanCRUDItemDelegate),
-				vulcanCRUDItemDelegate);
+				contextDataInjector, vulcanCRUDItemDelegate);
 		}
 
 		return new VulcanCRUDItemDelegateSafeCloseable() {
@@ -230,64 +236,22 @@ public class VulcanCRUDItemDelegateBuilderImpl
 
 	protected VulcanCRUDItemDelegateBuilderImpl(
 		Company company, ContextDataInjectorBuilder contextDataInjectorBuilder,
-		ServiceObjects<VulcanCRUDItemDelegate<?>> serviceObjects,
-		Supplier<VulcanCRUDItemDelegate<?>> vulcanCRUDItemDelegateSupplier) {
+		ServiceObjects<VulcanCRUDItemDelegate<?>> serviceObjects) {
 
 		_company = company;
 		_contextDataInjectorBuilder = contextDataInjectorBuilder;
 		_serviceObjects = serviceObjects;
-		_vulcanCRUDItemDelegateSupplier = vulcanCRUDItemDelegateSupplier;
-	}
-
-	private ContextDataInjector _getContextDataInjector(
-		NestedFieldsContext nestedFieldsContext) {
-
-		return _contextDataInjectorBuilder.acceptLanguage(
-			_acceptLanguage
-		).company(
-			_company
-		).fallbackContextValueFunction(
-			contextClass -> {
-				if (nestedFieldsContext == null) {
-					return null;
-				}
-
-				if (contextClass == Pagination.class) {
-					return Pagination.of(-1, -1);
-				}
-
-				return null;
-			}
-		).groupLocalService(
-			_groupLocalService
-		).httpServletRequest(
-			_httpServletRequest
-		).httpServletResponse(
-			_httpServletResponse
-		).resourceActionLocalService(
-			_resourceActionLocalService
-		).resourcePermissionLocalService(
-			_resourcePermissionLocalService
-		).roleLocalService(
-			_roleLocalService
-		).scopeChecker(
-			_scopeChecker
-		).uriInfo(
-			_uriInfo
-		).user(
-			_user
-		).build();
 	}
 
 	private VulcanCRUDItemDelegateSafeCloseable _withNestedFields(
-		ContextDataInjector contextDataInjector, SafeCloseable safeCloseable,
+		ContextDataInjector contextDataInjector,
 		VulcanCRUDItemDelegate vulcanCRUDItemDelegate) {
 
 		return new VulcanCRUDItemDelegateSafeCloseable() {
 
 			@Override
 			public void close() {
-				safeCloseable.close();
+				_serviceObjects.ungetService(vulcanCRUDItemDelegate);
 			}
 
 			@Override
@@ -332,7 +296,5 @@ public class VulcanCRUDItemDelegateBuilderImpl
 	private final ServiceObjects<VulcanCRUDItemDelegate<?>> _serviceObjects;
 	private UriInfo _uriInfo;
 	private User _user;
-	private final Supplier<VulcanCRUDItemDelegate<?>>
-		_vulcanCRUDItemDelegateSupplier;
 
 }
