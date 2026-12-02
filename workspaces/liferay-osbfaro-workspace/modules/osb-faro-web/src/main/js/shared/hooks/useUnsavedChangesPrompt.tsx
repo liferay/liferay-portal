@@ -7,13 +7,22 @@ interface IBeforeNavigateEvent {
 	path: string;
 }
 
-function isBrowserAt(path: string): boolean {
-	const url = new URL(path, window.location.origin);
+interface IBlockedNavigation {
+	fromHistory: boolean;
+	path: string;
+}
 
-	return (
-		url.pathname === window.location.pathname &&
-		url.search === window.location.search
-	);
+function getBrowserPath(): string {
+	const {hash, pathname, search} = window.location;
+
+	return `${pathname}${search}${hash}`;
+}
+
+function isSamePage(path: string, otherPath: string): boolean {
+	const url = new URL(path, window.location.origin);
+	const otherURL = new URL(otherPath, window.location.origin);
+
+	return url.pathname === otherURL.pathname && url.search === otherURL.search;
 }
 
 /**
@@ -29,16 +38,31 @@ export function useUnsavedChangesPrompt(
 
 	const leavingRef = useRef(false);
 
-	const [path, setPath] = useState<string | null>(null);
+	const [navigation, setNavigation] = useState<IBlockedNavigation | null>(
+		null
+	);
+
+	// The browser history changes the address before the single page
+	// application asks to navigate, so the address and the history state of
+	// this page are kept from the last render, which also covers a query that
+	// the page replaced.
+
+	const pageRef = useRef({
+		path: getBrowserPath(),
+		state: window.history.state,
+	});
+
+	useEffect(() => {
+		pageRef.current = {
+			path: getBrowserPath(),
+			state: window.history.state,
+		};
+	});
 
 	useEffect(() => {
 		if (!when) {
 			return;
 		}
-
-		const {hash, pathname, search} = window.location;
-
-		const currentPath = `${pathname}${search}${hash}`;
 
 		const handleBeforeNavigate = (event: IBeforeNavigateEvent) => {
 			if (leavingRef.current) {
@@ -47,22 +71,22 @@ export function useUnsavedChangesPrompt(
 
 			event.originalEvent.preventDefault();
 
-			if (isBrowserAt(event.path)) {
+			// The browser history already moved the address to the other
+			// page, so the entry of this page is added back.
+
+			const fromHistory =
+				isSamePage(event.path, getBrowserPath()) &&
+				!isSamePage(event.path, pageRef.current.path);
+
+			if (fromHistory) {
 				window.history.pushState(
-					{
-						form: false,
-						path: currentPath,
-						redirectPath: currentPath,
-						scrollLeft: 0,
-						scrollTop: 0,
-						senna: true,
-					},
+					pageRef.current.state,
 					'',
-					currentPath
+					pageRef.current.path
 				);
 			}
 
-			setPath(event.path);
+			setNavigation({fromHistory, path: event.path});
 
 			modal.onOpenChange(true);
 		};
@@ -70,6 +94,8 @@ export function useUnsavedChangesPrompt(
 		const handleBeforeUnload = (event: BeforeUnloadEvent) => {
 			if (!leavingRef.current) {
 				event.preventDefault();
+
+				event.returnValue = '';
 			}
 		};
 
@@ -98,10 +124,20 @@ export function useUnsavedChangesPrompt(
 			onSubmit={() => {
 				modal.onOpenChange(false);
 
-				if (path) {
-					leavingRef.current = true;
+				if (!navigation) {
+					return;
+				}
 
-					Liferay.Util.navigate(path);
+				leavingRef.current = true;
+
+				// Going back removes the entry that kept this page, so the
+				// history stays as if the user had left at once.
+
+				if (navigation.fromHistory) {
+					window.history.back();
+				}
+				else {
+					Liferay.Util.navigate(navigation.path);
 				}
 			}}
 			submitButtonDisplay="warning"

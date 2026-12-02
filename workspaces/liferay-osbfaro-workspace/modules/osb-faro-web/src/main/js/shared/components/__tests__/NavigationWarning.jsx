@@ -10,6 +10,15 @@ const dispatchBeforeUnload = () => {
 	return event;
 };
 
+// The browser history changes the address before the single page application
+// asks to navigate.
+
+const goBackTo = (path) => {
+	window.history.pushState(null, '', path);
+
+	return navigateWithSenna(path);
+};
+
 const navigateWithSenna = (path) => {
 	const [, handleBeforeNavigate] = Liferay.on.mock.calls.find(
 		([eventName]) => eventName === 'beforeNavigate'
@@ -65,17 +74,53 @@ describe('NavigationWarning', () => {
 		expect(Liferay.Util.navigate).not.toHaveBeenCalled();
 	});
 
-	it('keeps the address of the page when the browser history is stopped', () => {
-		window.history.pushState({}, '', '/web/workspace/segments?id=1');
+	it('keeps the address and the history state of the page when the browser history is stopped', () => {
+		window.history.pushState(
+			{senna: true},
+			'',
+			'/web/workspace/segments?id=1'
+		);
 
 		render(<NavigationWarning when />);
 
-		window.history.pushState({}, '', '/web/workspace/events');
-
-		navigateWithSenna('/web/workspace/events');
+		goBackTo('/web/workspace/events');
 
 		expect(window.location.pathname).toBe('/web/workspace/segments');
 		expect(window.location.search).toBe('?id=1');
+		expect(window.history.state).toEqual({senna: true});
+	});
+
+	it('keeps the address that the page replaced after it rendered', () => {
+		window.history.pushState({}, '', '/web/workspace/segments');
+
+		const {rerender} = render(<NavigationWarning when />);
+
+		window.history.replaceState({}, '', '/web/workspace/segments?step=2');
+
+		rerender(<NavigationWarning when />);
+
+		goBackTo('/web/workspace/events');
+
+		expect(window.location.search).toBe('?step=2');
+	});
+
+	it('goes back when the user leaves after the browser history was stopped', async () => {
+		window.history.pushState({}, '', '/web/workspace/segments');
+
+		const back = jest.spyOn(window.history, 'back').mockImplementation();
+
+		render(<NavigationWarning when />);
+
+		goBackTo('/web/workspace/events');
+
+		fireEvent.click(
+			await screen.findByRole('button', {name: 'Leave Page'})
+		);
+
+		expect(back).toHaveBeenCalledTimes(1);
+		expect(Liferay.Util.navigate).not.toHaveBeenCalled();
+
+		back.mockRestore();
 	});
 
 	it('leaves the address alone when a link navigation is stopped', () => {
