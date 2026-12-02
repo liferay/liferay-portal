@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.cdn.internal.template;
+package com.liferay.cdn.internal.provider;
 
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.petra.string.StringBundler;
@@ -26,7 +26,7 @@ import org.mockito.Mockito;
 /**
  * @author Gianmarco Brunialti Masera
  */
-public class FastlyCDNTemplateTest {
+public class FastlyCDNProviderTest {
 
 	@ClassRule
 	@Rule
@@ -55,7 +55,7 @@ public class FastlyCDNTemplateTest {
 			}
 		);
 
-		ReflectionTestUtil.setFieldValue(_fastlyCDNTemplate, "_http", _http);
+		ReflectionTestUtil.setFieldValue(_fastlyCDNProvider, "_http", _http);
 	}
 
 	@Test
@@ -63,7 +63,7 @@ public class FastlyCDNTemplateTest {
 	public void testGetCDNCacheControlHeaderName() {
 		Assert.assertEquals(
 			"Surrogate-Control",
-			_fastlyCDNTemplate.getCDNCacheControlHeaderName());
+			_fastlyCDNProvider.getCDNCacheControlHeaderName());
 	}
 
 	@Test
@@ -71,7 +71,7 @@ public class FastlyCDNTemplateTest {
 	public void testPurgeAll() throws Exception {
 		Assert.assertEquals(
 			_STATUS,
-			_fastlyCDNTemplate.purgeAll(_cdnConfiguration, _CREDENTIAL));
+			_fastlyCDNProvider.purgeAll(_cdnConfiguration, _CREDENTIAL));
 
 		_assertOptions(
 			StringBundler.concat(
@@ -94,7 +94,7 @@ public class FastlyCDNTemplateTest {
 
 		Assert.assertEquals(
 			_STATUS,
-			_fastlyCDNTemplate.purgeCacheTags(
+			_fastlyCDNProvider.purgeCacheTags(
 				Arrays.asList("a", "b"), _cdnConfiguration, _CREDENTIAL, true));
 
 		_assertOptions(
@@ -103,7 +103,7 @@ public class FastlyCDNTemplateTest {
 		Assert.assertEquals("1", _options.getHeader("Fastly-Soft-Purge"));
 		Assert.assertEquals("a b", _options.getHeader("Surrogate-Key"));
 
-		_fastlyCDNTemplate.purgeCacheTags(
+		_fastlyCDNProvider.purgeCacheTags(
 			Arrays.asList(RandomTestUtil.randomString()), _cdnConfiguration,
 			_CREDENTIAL, false);
 
@@ -124,8 +124,8 @@ public class FastlyCDNTemplateTest {
 
 	private final CDNConfiguration _cdnConfiguration = Mockito.mock(
 		CDNConfiguration.class);
-	private final FastlyCDNTemplate _fastlyCDNTemplate =
-		new FastlyCDNTemplate();
+	private final FastlyCDNProvider _fastlyCDNProvider =
+		new FastlyCDNProvider();
 	private final Http _http = Mockito.mock(Http.class);
 	private Http.Options _options;
 
