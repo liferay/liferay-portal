@@ -144,8 +144,6 @@ definition {
 		property test.run.environment = "EE";
 		property test.run.type = "single";
 
-		var siteName = TestCase.getSiteName(siteName = ${siteName});
-
 		JSONBlog.addEntry(
 			entryContent = "Blogs Entry Content",
 			entryTitle = "Blogs 1");
@@ -154,7 +152,7 @@ definition {
 
 		Workflow.duplicateSingleApproverWorkflow(workflowName = "Copy of Single Approver");
 
-		ApplicationsMenu.gotoSite(site = ${siteName});
+		Navigator.openURL();
 
 		ProductMenu.gotoPortlet(
 			category = "Configuration",
