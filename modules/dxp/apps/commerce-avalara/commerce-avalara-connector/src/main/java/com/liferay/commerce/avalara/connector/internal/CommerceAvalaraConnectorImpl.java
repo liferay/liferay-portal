@@ -15,7 +15,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.util.Base64;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.text.SimpleDateFormat;
@@ -131,7 +131,7 @@ public class CommerceAvalaraConnectorImpl implements CommerceAvalaraConnector {
 			accountNumber, StringPool.COLON,
 			_secretResolver.resolve(
 				CompanyThreadLocal.getCompanyId(),
-				SecretContext.fromSettings(
+				SecretContextFactory.fromSettings(
 					"licenseKey",
 					new CompanyServiceSettingsLocator(
 						CompanyThreadLocal.getCompanyId(),

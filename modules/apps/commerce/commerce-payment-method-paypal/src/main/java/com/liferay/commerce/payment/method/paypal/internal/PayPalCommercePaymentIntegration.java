@@ -41,7 +41,7 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import com.paypal.core.PayPalEnvironment;
@@ -703,7 +703,7 @@ public class PayPalCommercePaymentIntegration
 
 		String clientSecret = _secretResolver.resolve(
 			commercePaymentEntry.getCompanyId(),
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"clientSecret",
 				new GroupServiceSettingsLocator(
 					commerceChannel.getGroupId(),

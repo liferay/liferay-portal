@@ -11,7 +11,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.captcha.CaptchaSettings;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.util.Dictionary;
@@ -61,7 +61,7 @@ public class CaptchaSettingsImpl implements CaptchaSettings {
 
 		return _secretResolver.resolve(
 			companyId,
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"reCaptchaPrivateKey",
 				new CompanyServiceSettingsLocator(
 					companyId, CaptchaConfiguration.class.getName())),

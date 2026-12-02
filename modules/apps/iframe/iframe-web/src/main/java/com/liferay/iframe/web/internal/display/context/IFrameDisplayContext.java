@@ -22,7 +22,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import jakarta.portlet.PortletRequest;
@@ -205,7 +205,7 @@ public class IFrameDisplayContext {
 
 		_password = SecretResolverUtil.resolve(
 			_themeDisplay.getCompanyId(),
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"formPassword",
 				new PortletInstanceSettingsLocator(
 					_themeDisplay.getLayout(), portletId,

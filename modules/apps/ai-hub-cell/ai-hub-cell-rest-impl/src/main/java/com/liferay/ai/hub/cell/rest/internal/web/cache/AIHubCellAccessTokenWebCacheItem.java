@@ -16,7 +16,7 @@ import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpUtil;
 import com.liferay.portal.kernel.webcache.WebCachePoolUtil;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 /**
@@ -66,7 +66,7 @@ public class AIHubCellAccessTokenWebCacheItem extends BaseWebCacheItem {
 				"client_secret",
 				SecretResolverUtil.resolve(
 					_companyId,
-					SecretContext.fromSettings(
+					SecretContextFactory.fromSettings(
 						"clientSecret",
 						new CompanyServiceSettingsLocator(
 							_companyId,

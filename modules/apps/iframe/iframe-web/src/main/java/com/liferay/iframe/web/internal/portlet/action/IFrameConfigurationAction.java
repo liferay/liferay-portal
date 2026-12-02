@@ -20,7 +20,7 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import jakarta.portlet.ActionRequest;
@@ -123,7 +123,7 @@ public class IFrameConfigurationAction extends DefaultConfigurationAction {
 
 		String storedValue = _secretResolver.store(
 			companyId,
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				name,
 				new PortletInstanceSettingsLocator(
 					themeDisplay.getLayout(),

@@ -10,7 +10,7 @@ import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.module.framework.ModuleServiceLifecycle;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.io.IOException;
@@ -61,7 +61,7 @@ public class OAuth2AuthorizationServerConfigurationGenerator {
 
 					return _secretResolver.store(
 						CompanyConstants.SYSTEM,
-						SecretContext.fromConfiguration(
+						SecretContextFactory.fromConfiguration(
 							"oauth2.authorization.server.jwt.access.token." +
 								"signing.json.web.key",
 							HashMapBuilder.put(

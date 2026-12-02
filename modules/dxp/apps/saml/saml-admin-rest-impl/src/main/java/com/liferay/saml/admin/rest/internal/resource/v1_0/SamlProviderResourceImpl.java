@@ -23,7 +23,7 @@ import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
@@ -420,7 +420,7 @@ public class SamlProviderResourceImpl extends BaseSamlProviderResourceImpl {
 					samlProvider.getKeyStoreCredentialPassword(),
 					SecretResolverUtil.resolve(
 						CompanyThreadLocal.getCompanyId(),
-						SecretContext.fromConfiguration(
+						SecretContextFactory.fromConfiguration(
 							PortletPropsKeys.SAML_KEYSTORE_CREDENTIAL_PASSWORD,
 							samlProviderConfigurationProperties),
 						samlProviderConfiguration.

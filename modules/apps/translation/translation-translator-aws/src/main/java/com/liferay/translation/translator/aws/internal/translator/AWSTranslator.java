@@ -10,7 +10,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.translation.translator.BaseTranslator;
 import com.liferay.translation.translator.Translator;
@@ -65,7 +65,7 @@ public class AWSTranslator extends BaseTranslator {
 					awsTranslatorConfiguration.accessKey(),
 					_secretResolver.resolve(
 						translatorPacket.getCompanyId(),
-						SecretContext.fromSettings(
+						SecretContextFactory.fromSettings(
 							"secretKey",
 							new CompanyServiceSettingsLocator(
 								translatorPacket.getCompanyId(),

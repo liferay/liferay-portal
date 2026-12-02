@@ -19,7 +19,7 @@ import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portal.security.sso.facebook.connect.configuration.FacebookConnectConfiguration;
 import com.liferay.portal.security.sso.facebook.connect.constants.FacebookConnectConfigurationKeys;
@@ -129,7 +129,7 @@ public class FacebookConnectImpl implements FacebookConnect {
 
 		return _secretResolver.resolve(
 			companyId,
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				FacebookConnectConfigurationKeys.APP_SECRET,
 				new CompanyServiceSettingsLocator(
 					companyId, FacebookConnectConstants.SERVICE_NAME)),

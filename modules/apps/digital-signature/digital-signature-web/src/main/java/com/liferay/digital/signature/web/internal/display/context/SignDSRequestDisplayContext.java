@@ -18,7 +18,7 @@ import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import jakarta.portlet.RenderRequest;
@@ -106,7 +106,7 @@ public class SignDSRequestDisplayContext {
 			"integrationKey",
 			() -> SecretResolverUtil.resolve(
 				_themeDisplay.getCompanyId(),
-				SecretContext.fromSettings(
+				SecretContextFactory.fromSettings(
 					"integrationKey",
 					DigitalSignatureConfigurationUtil.getSettingsLocator(
 						_themeDisplay.getCompanyId(),

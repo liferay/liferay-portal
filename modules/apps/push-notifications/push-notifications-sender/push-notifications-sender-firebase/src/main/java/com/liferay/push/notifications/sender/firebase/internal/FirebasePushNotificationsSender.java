@@ -27,7 +27,7 @@ import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.push.notifications.constants.PushNotificationsConstants;
 import com.liferay.push.notifications.exception.PushNotificationsException;
@@ -285,7 +285,7 @@ public class FirebasePushNotificationsSender
 
 		String serviceAccountKey = _secretResolver.resolve(
 			CompanyConstants.SYSTEM,
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"serviceAccountKey",
 				new SystemSettingsLocator(
 					FirebasePushNotificationsSenderConfiguration.class.

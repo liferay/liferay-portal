@@ -38,6 +38,7 @@ import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import jakarta.mail.Authenticator;
@@ -199,8 +200,9 @@ public class MailServiceImpl
 			new CompanyServiceSettingsLocator(
 				companyId, MailSettingCompanyConfiguration.class.getName());
 
-		SecretContext popPasswordSecretContext = SecretContext.fromSettings(
-			"popPassword", companyServiceSettingsLocator);
+		SecretContext popPasswordSecretContext =
+			SecretContextFactory.fromSettings(
+				"popPassword", companyServiceSettingsLocator);
 
 		String pop3Password = _secretResolver.resolve(
 			companyId, popPasswordSecretContext,
@@ -211,8 +213,9 @@ public class MailServiceImpl
 		String pop3User = mailSettingCompanyConfiguration.popUserName();
 		String smtpHost = mailSettingCompanyConfiguration.outgoingSMTPServer();
 
-		SecretContext smtpPasswordSecretContext = SecretContext.fromSettings(
-			"smtpPassword", companyServiceSettingsLocator);
+		SecretContext smtpPasswordSecretContext =
+			SecretContextFactory.fromSettings(
+				"smtpPassword", companyServiceSettingsLocator);
 
 		String smtpPassword = _secretResolver.resolve(
 			companyId, smtpPasswordSecretContext,

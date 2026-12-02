@@ -35,7 +35,7 @@ import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import com.paypal.api.payments.Agreement;
@@ -1033,7 +1033,7 @@ public class PayPalCommercePaymentMethod implements CommercePaymentMethod {
 			payPalGroupServiceConfiguration.clientId(),
 			_secretResolver.resolve(
 				companyId,
-				SecretContext.fromSettings(
+				SecretContextFactory.fromSettings(
 					"clientSecret",
 					new GroupServiceSettingsLocator(
 						groupId,
@@ -1173,7 +1173,7 @@ public class PayPalCommercePaymentMethod implements CommercePaymentMethod {
 
 		String clientSecret = _secretResolver.resolve(
 			commerceOrder.getCompanyId(),
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"clientSecret",
 				new GroupServiceSettingsLocator(
 					commerceOrder.getGroupId(),

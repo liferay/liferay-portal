@@ -20,7 +20,7 @@ import com.liferay.portal.kernel.backgroundtask.BaseBackgroundTaskExecutor;
 import com.liferay.portal.kernel.backgroundtask.display.BackgroundTaskDisplay;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.settings.SystemSettingsLocator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.io.ByteArrayInputStream;
@@ -83,7 +83,7 @@ public class GoogleMerchantBackgroundTaskExecutor
 			String host = _sftpConfiguration.host();
 			String password = _secretResolver.resolve(
 				CompanyConstants.SYSTEM,
-				SecretContext.fromSettings(
+				SecretContextFactory.fromSettings(
 					"password",
 					new SystemSettingsLocator(
 						SftpConfiguration.class.getName())),

@@ -17,7 +17,7 @@ import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import org.osgi.service.component.annotations.Component;
@@ -41,7 +41,7 @@ public class AICreatorOpenAIConfigurationManagerImpl
 
 		return _secretResolver.resolve(
 			companyId,
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"apiKey",
 				new CompanyServiceSettingsLocator(
 					companyId,
@@ -98,7 +98,7 @@ public class AICreatorOpenAIConfigurationManagerImpl
 
 		return _secretResolver.resolve(
 			group.getCompanyId(),
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"apiKey",
 				new GroupServiceSettingsLocator(
 					group.getCompanyId(), groupId,
@@ -120,7 +120,7 @@ public class AICreatorOpenAIConfigurationManagerImpl
 		if (Validator.isNotNull(apiKey)) {
 			return _secretResolver.resolve(
 				companyId,
-				SecretContext.fromSettings(
+				SecretContextFactory.fromSettings(
 					"apiKey",
 					new GroupServiceSettingsLocator(
 						companyId, groupId,
@@ -136,7 +136,7 @@ public class AICreatorOpenAIConfigurationManagerImpl
 
 		return _secretResolver.resolve(
 			companyId,
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"apiKey",
 				new CompanyServiceSettingsLocator(
 					companyId,

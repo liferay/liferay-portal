@@ -14,7 +14,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.util.Map;
@@ -42,7 +42,7 @@ public class LayoutReportsGooglePageSpeedConfigurationProvider {
 
 		return _secretResolver.resolve(
 			CompanyThreadLocal.getCompanyId(),
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"apiKey",
 				new GroupServiceSettingsLocator(
 					group.getCompanyId(), group.getGroupId(),

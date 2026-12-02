@@ -45,7 +45,7 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.util.ArrayList;
@@ -278,7 +278,8 @@ public class CTSettingsConfigurationModelListener
 
 		clientSecret = _secretResolver.resolve(
 			companyId,
-			SecretContext.fromConfiguration("remoteClientSecret", properties),
+			SecretContextFactory.fromConfiguration(
+				"remoteClientSecret", properties),
 			clientSecret);
 
 		_oAuth2ApplicationLocalService.addOAuth2Application(

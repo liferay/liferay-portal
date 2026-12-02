@@ -26,7 +26,7 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.security.key.KeyReference;
 import com.liferay.portal.security.key.KeyReferenceUtil;
 import com.liferay.portal.security.key.internal.secret.SecretIdentifierUtil;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretManager;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portal.security.key.spi.profile.KeyManagerProfileRegistry;
@@ -208,7 +208,7 @@ public class ConfigurationSecretConfigurationModelListener
 					id,
 					_secretResolver.store(
 						companyId,
-						SecretContext.fromConfiguration(id, properties),
+						SecretContextFactory.fromConfiguration(id, properties),
 						value));
 			}
 			catch (Exception exception) {

@@ -33,7 +33,7 @@ import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
@@ -331,7 +331,7 @@ public class AnalyticsCloudClient {
 				"OSB-Asah-Faro-Backend-Security-Signature",
 				SecretResolverUtil.resolve(
 					_user.getCompanyId(),
-					SecretContext.fromSettings(
+					SecretContextFactory.fromSettings(
 						"liferayAnalyticsFaroBackendSecuritySignature",
 						new CompanyServiceSettingsLocator(
 							_user.getCompanyId(),

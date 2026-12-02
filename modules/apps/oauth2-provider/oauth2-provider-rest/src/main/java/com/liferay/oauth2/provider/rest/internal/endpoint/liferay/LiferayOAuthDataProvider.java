@@ -67,6 +67,7 @@ import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.security.configuration.URLFetchSecurityCompanyConfiguration;
 import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -1242,7 +1243,7 @@ public class LiferayOAuthDataProvider
 	private OAuthJoseJwtProducer _createJwtAccessTokenProducer() {
 		OAuthJoseJwtProducer oAuthJoseJwtProducer = new OAuthJoseJwtProducer();
 
-		SecretContext secretContext = SecretContext.fromSettings(
+		SecretContext secretContext = SecretContextFactory.fromSettings(
 			"oauth2.authorization.server.jwt.access.token.signing.json.web.key",
 			new SystemSettingsLocator(
 				OAuth2AuthorizationServerConfiguration.class.getName()));

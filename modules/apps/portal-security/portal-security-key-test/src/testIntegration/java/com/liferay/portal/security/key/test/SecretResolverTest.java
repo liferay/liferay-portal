@@ -39,6 +39,7 @@ import com.liferay.portal.security.key.KeyReference;
 import com.liferay.portal.security.key.KeyReferenceUtil;
 import com.liferay.portal.security.key.secret.Secret;
 import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretManager;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portal.security.key.secret.exception.SecretException;
@@ -289,11 +290,11 @@ public class SecretResolverTest {
 			value,
 			_secretResolver.resolve(
 				companyId,
-				SecretContext.fromSettings(
+				SecretContextFactory.fromSettings(
 					key, new CompanyServiceSettingsLocator(companyId, pid)),
 				keyReferenceString));
 
-		SecretContext secretContext = SecretContext.fromSettings(
+		SecretContext secretContext = SecretContextFactory.fromSettings(
 			key,
 			new GroupServiceSettingsLocator(
 				_group.getGroupId(), RandomTestUtil.randomString()));

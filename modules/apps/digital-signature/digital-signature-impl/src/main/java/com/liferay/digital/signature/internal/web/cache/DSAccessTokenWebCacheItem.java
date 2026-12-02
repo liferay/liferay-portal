@@ -21,7 +21,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.webcache.WebCacheItem;
 import com.liferay.portal.kernel.webcache.WebCachePoolUtil;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import java.security.KeyFactory;
@@ -65,7 +65,8 @@ public class DSAccessTokenWebCacheItem implements WebCacheItem {
 
 		_integrationKey = SecretResolverUtil.resolve(
 			companyId,
-			SecretContext.fromSettings("integrationKey", settingsLocator),
+			SecretContextFactory.fromSettings(
+				"integrationKey", settingsLocator),
 			integrationKey);
 
 		if (rsaPrivateKey == null) {
@@ -75,7 +76,7 @@ public class DSAccessTokenWebCacheItem implements WebCacheItem {
 			String pem = _getPEM(
 				SecretResolverUtil.resolve(
 					companyId,
-					SecretContext.fromSettings(
+					SecretContextFactory.fromSettings(
 						"rsaPrivateKey", settingsLocator),
 					rsaPrivateKey));
 

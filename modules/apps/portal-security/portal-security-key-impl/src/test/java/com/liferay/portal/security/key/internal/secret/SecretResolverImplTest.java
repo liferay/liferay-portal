@@ -32,6 +32,7 @@ import com.liferay.portal.security.key.KeyReferenceUtil;
 import com.liferay.portal.security.key.internal.profile.configuration.KeyManagerConfiguration;
 import com.liferay.portal.security.key.secret.Secret;
 import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretManager;
 import com.liferay.portal.security.key.secret.exception.SecretException;
 import com.liferay.portal.security.key.spi.profile.KeyManagerProfile;
@@ -722,7 +723,7 @@ public class SecretResolverImplTest {
 			StringBundler.concat(
 				"config/", pid, "/company/", companyId, StringPool.SLASH, key),
 			companyId,
-			SecretContext.fromConfiguration(
+			SecretContextFactory.fromConfiguration(
 				key,
 				HashMapBuilder.<String, Object>put(
 					ConfigurationAdmin.SERVICE_FACTORYPID, pid + ".scoped"
@@ -741,7 +742,7 @@ public class SecretResolverImplTest {
 				"config/", pid, StringPool.SLASH, name, "/company/", companyId,
 				StringPool.SLASH, key),
 			companyId,
-			SecretContext.fromConfiguration(
+			SecretContextFactory.fromConfiguration(
 				key,
 				HashMapBuilder.<String, Object>put(
 					ConfigurationAdmin.SERVICE_FACTORYPID, pid
@@ -758,7 +759,7 @@ public class SecretResolverImplTest {
 			StringBundler.concat(
 				"config/", pid, "/group/", groupId, StringPool.SLASH, key),
 			companyId,
-			SecretContext.fromConfiguration(
+			SecretContextFactory.fromConfiguration(
 				key,
 				HashMapBuilder.<String, Object>put(
 					ConfigurationAdmin.SERVICE_FACTORYPID, pid + ".scoped"
@@ -779,7 +780,7 @@ public class SecretResolverImplTest {
 				"config/", pid, "/portlet-instance/", portletInstanceId,
 				StringPool.SLASH, key),
 			CompanyConstants.SYSTEM,
-			SecretContext.fromConfiguration(
+			SecretContextFactory.fromConfiguration(
 				key,
 				HashMapBuilder.<String, Object>put(
 					ConfigurationAdmin.SERVICE_FACTORYPID, pid + ".scoped"
@@ -793,7 +794,7 @@ public class SecretResolverImplTest {
 		_assertResolve(
 			companyId, StringBundler.concat("config/", pid, "/system/0/", key),
 			CompanyConstants.SYSTEM,
-			SecretContext.fromConfiguration(
+			SecretContextFactory.fromConfiguration(
 				key,
 				HashMapBuilder.<String, Object>put(
 					Constants.SERVICE_PID, pid
@@ -809,7 +810,7 @@ public class SecretResolverImplTest {
 			RandomTestUtil.randomLong(),
 			StringBundler.concat(
 				"config/", pid, "/company/", companyId, StringPool.SLASH, key),
-			SecretContext.fromConfiguration(
+			SecretContextFactory.fromConfiguration(
 				key,
 				HashMapBuilder.<String, Object>put(
 					Constants.SERVICE_PID, pid
@@ -841,7 +842,7 @@ public class SecretResolverImplTest {
 		long companyId = RandomTestUtil.randomLong();
 		String key = RandomTestUtil.randomString();
 
-		SecretContext secretContext = SecretContext.fromSettings(
+		SecretContext secretContext = SecretContextFactory.fromSettings(
 			key, new CompanyServiceSettingsLocator(companyId, settingsId));
 
 		_assertResolve(
@@ -889,7 +890,7 @@ public class SecretResolverImplTest {
 				"preference/", settingsId, "/group/", stagingGroupId,
 				StringPool.SLASH, key),
 			companyId,
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				key, new GroupServiceSettingsLocator(groupId, settingsId)));
 	}
 
@@ -918,7 +919,7 @@ public class SecretResolverImplTest {
 		String key = RandomTestUtil.randomString();
 		String settingsId = RandomTestUtil.randomString();
 
-		SecretContext secretContext = SecretContext.fromSettings(
+		SecretContext secretContext = SecretContextFactory.fromSettings(
 			key, new GroupServiceSettingsLocator(groupId, settingsId));
 
 		_assertResolve(
@@ -969,7 +970,7 @@ public class SecretResolverImplTest {
 				"preference/", portletId, "/portlet-instance/", groupId, "/0/",
 				key),
 			companyId,
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				key, new PortletInstanceSettingsLocator(layout, portletId)));
 	}
 
@@ -996,7 +997,7 @@ public class SecretResolverImplTest {
 				"preference/", portletId, "/portlet-instance/", userId,
 				StringPool.SLASH, plid, StringPool.SLASH, key),
 			companyId,
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				key,
 				new PortletInstanceSettingsLocator(
 					_setUpLayout(companyId, groupId, plid), portletId)));
@@ -1013,7 +1014,7 @@ public class SecretResolverImplTest {
 		String key = RandomTestUtil.randomString();
 		String settingsId = RandomTestUtil.randomString();
 
-		SecretContext secretContext = SecretContext.fromSettings(
+		SecretContext secretContext = SecretContextFactory.fromSettings(
 			key, new GroupServiceSettingsLocator(groupId, settingsId));
 
 		_assertResolve(
@@ -1070,7 +1071,7 @@ public class SecretResolverImplTest {
 		String key = RandomTestUtil.randomString();
 		long plid = RandomTestUtil.randomLong();
 
-		SecretContext secretContext = SecretContext.fromSettings(
+		SecretContext secretContext = SecretContextFactory.fromSettings(
 			key,
 			new PortletInstanceSettingsLocator(
 				_setUpLayout(companyId, groupId, plid), portletId));
@@ -1113,7 +1114,7 @@ public class SecretResolverImplTest {
 		String key = RandomTestUtil.randomString();
 		String settingsId = RandomTestUtil.randomString();
 
-		SecretContext secretContext = SecretContext.fromSettings(
+		SecretContext secretContext = SecretContextFactory.fromSettings(
 			key, new SystemSettingsLocator(settingsId));
 
 		long companyId = RandomTestUtil.randomLong();
@@ -1133,7 +1134,7 @@ public class SecretResolverImplTest {
 	private void _testResolveWithSecretContextWhenSettingsLocatorIsUnsupported() {
 		long companyId = RandomTestUtil.randomLong();
 
-		SecretContext secretContext = SecretContext.fromSettings(
+		SecretContext secretContext = SecretContextFactory.fromSettings(
 			RandomTestUtil.randomString(),
 			new ParameterMapSettingsLocator(
 				new HashMap<>(),
@@ -1154,7 +1155,7 @@ public class SecretResolverImplTest {
 
 		_assertResolveFails(
 			companyId, StringBundler.concat("config/", pid, "/system/0/", key),
-			SecretContext.fromConfiguration(
+			SecretContextFactory.fromConfiguration(
 				key,
 				HashMapBuilder.<String, Object>put(
 					Constants.SERVICE_PID, pid
@@ -1360,7 +1361,7 @@ public class SecretResolverImplTest {
 			companyId,
 			StringBundler.concat(
 				"config/", pid, "/company/", companyId, StringPool.SLASH, key),
-			SecretContext.fromConfiguration(
+			SecretContextFactory.fromConfiguration(
 				key,
 				HashMapBuilder.<String, Object>put(
 					Constants.SERVICE_PID, pid
@@ -1379,7 +1380,7 @@ public class SecretResolverImplTest {
 			StringBundler.concat(
 				"preference/", settingsId, "/group/", groupId, StringPool.SLASH,
 				key),
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				key, new GroupServiceSettingsLocator(groupId, settingsId)));
 	}
 
@@ -1398,7 +1399,7 @@ public class SecretResolverImplTest {
 				value,
 				_secretResolverImpl.store(
 					RandomTestUtil.randomLong(),
-					SecretContext.fromConfiguration(
+					SecretContextFactory.fromConfiguration(
 						RandomTestUtil.randomString(), Collections.emptyMap()),
 					value));
 		}
@@ -1427,7 +1428,7 @@ public class SecretResolverImplTest {
 				value,
 				_secretResolverImpl.store(
 					companyId,
-					SecretContext.fromConfiguration(
+					SecretContextFactory.fromConfiguration(
 						key,
 						HashMapBuilder.<String, Object>put(
 							Constants.SERVICE_PID, pid
@@ -1471,13 +1472,14 @@ public class SecretResolverImplTest {
 			String key = RandomTestUtil.randomString();
 			String pid = RandomTestUtil.randomString();
 
-			SecretContext secretContext = SecretContext.fromConfiguration(
-				key,
-				HashMapBuilder.<String, Object>put(
-					Constants.SERVICE_PID, pid
-				).put(
-					"companyId", companyId
-				).build());
+			SecretContext secretContext =
+				SecretContextFactory.fromConfiguration(
+					key,
+					HashMapBuilder.<String, Object>put(
+						Constants.SERVICE_PID, pid
+					).put(
+						"companyId", companyId
+					).build());
 
 			String identifier = StringBundler.concat(
 				"config/", pid, "/company/", RandomTestUtil.randomLong(),
@@ -1511,7 +1513,7 @@ public class SecretResolverImplTest {
 			value,
 			_secretResolverImpl.store(
 				companyId,
-				SecretContext.fromSettings(
+				SecretContextFactory.fromSettings(
 					key,
 					new CompanyServiceSettingsLocator(companyId, settingsId)),
 				value));
@@ -1534,7 +1536,7 @@ public class SecretResolverImplTest {
 			value,
 			_secretResolverImpl.store(
 				companyId,
-				SecretContext.fromConfiguration(
+				SecretContextFactory.fromConfiguration(
 					key,
 					HashMapBuilder.<String, Object>put(
 						Constants.SERVICE_PID, pid

@@ -10,6 +10,7 @@ import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.settings.SystemSettingsLocator;
 import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import jakarta.ws.rs.GET;
@@ -68,7 +69,7 @@ public class LiferayJWKSService extends JwksService {
 				ConfigurableUtil.createConfigurable(
 					OAuth2AuthorizationServerConfiguration.class, properties);
 
-		SecretContext secretContext = SecretContext.fromSettings(
+		SecretContext secretContext = SecretContextFactory.fromSettings(
 			"oauth2.authorization.server.jwt.access.token.signing.json.web.key",
 			new SystemSettingsLocator(
 				OAuth2AuthorizationServerConfiguration.class.getName()));

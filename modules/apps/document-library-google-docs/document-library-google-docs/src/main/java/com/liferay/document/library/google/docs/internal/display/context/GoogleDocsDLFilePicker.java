@@ -20,7 +20,7 @@ import com.liferay.portal.kernel.template.TemplateManagerUtil;
 import com.liferay.portal.kernel.template.URLTemplateResource;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HtmlUtil_IW;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 /**
@@ -97,7 +97,7 @@ public class GoogleDocsDLFilePicker implements DLFilePicker {
 			"googleAppsAPIKey",
 			SecretResolverUtil.resolve(
 				_companyId,
-				SecretContext.fromSettings(
+				SecretContextFactory.fromSettings(
 					"pickerAPIKey",
 					new CompanyServiceSettingsLocator(
 						_companyId,

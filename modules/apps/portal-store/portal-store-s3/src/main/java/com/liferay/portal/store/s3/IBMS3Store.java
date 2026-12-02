@@ -55,7 +55,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portal.store.s3.configuration.S3StoreConfiguration;
 
@@ -425,7 +425,7 @@ public class IBMS3Store implements Store {
 					_s3StoreConfiguration.accessKey(),
 					_secretResolver.resolve(
 						CompanyConstants.SYSTEM,
-						SecretContext.fromSettings(
+						SecretContextFactory.fromSettings(
 							"secretKey",
 							new SystemSettingsLocator(
 								S3StoreConfiguration.class.getName())),
@@ -563,7 +563,7 @@ public class IBMS3Store implements Store {
 			clientConfiguration.setProxyPassword(
 				_secretResolver.resolve(
 					CompanyConstants.SYSTEM,
-					SecretContext.fromSettings(
+					SecretContextFactory.fromSettings(
 						"proxyPassword",
 						new SystemSettingsLocator(
 							S3StoreConfiguration.class.getName())),

@@ -15,7 +15,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import jakarta.portlet.PortletPreferences;
@@ -51,7 +51,7 @@ public class FacebookPortletConfigurationIcon
 
 		String lfrFacebookAPIKey = _secretResolver.resolve(
 			themeDisplay.getCompanyId(),
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"lfrFacebookApiKey",
 				new PortletInstanceSettingsLocator(
 					themeDisplay.getLayout(), portletDisplay.getId())),

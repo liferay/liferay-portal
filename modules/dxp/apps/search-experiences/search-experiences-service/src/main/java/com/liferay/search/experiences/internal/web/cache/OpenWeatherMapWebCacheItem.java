@@ -17,7 +17,7 @@ import com.liferay.portal.kernel.util.HttpUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.webcache.WebCacheItem;
 import com.liferay.portal.kernel.webcache.WebCachePoolUtil;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 import com.liferay.search.experiences.blueprint.exception.InvalidWebCacheItemException;
 import com.liferay.search.experiences.internal.configuration.OpenWeatherMapConfiguration;
@@ -78,7 +78,7 @@ public class OpenWeatherMapWebCacheItem implements WebCacheItem {
 				_openWeatherMapConfiguration.apiURL(), "?APPID=",
 				SecretResolverUtil.resolve(
 					_companyId,
-					SecretContext.fromSettings(
+					SecretContextFactory.fromSettings(
 						"apiKey",
 						new CompanyServiceSettingsLocator(
 							_companyId,

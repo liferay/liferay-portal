@@ -13,7 +13,7 @@ import com.liferay.portal.configuration.persistence.listener.ConfigurationModelL
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.util.Dictionary;
@@ -49,7 +49,7 @@ public class OAuth2InAssertionConfigurationModelListener
 
 		jwks = _secretResolver.resolve(
 			companyId,
-			SecretContext.fromConfiguration(
+			SecretContextFactory.fromConfiguration(
 				"oauth2.in.assertion.signature.json.web.key.set", properties),
 			jwks);
 

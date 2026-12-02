@@ -47,7 +47,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portal.store.gcs.configuration.GCSStoreConfiguration;
 
@@ -480,7 +480,7 @@ public class GCSStore implements Store {
 	private void _initEncryption() {
 		String aes256Key = _secretResolver.resolve(
 			CompanyConstants.SYSTEM,
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"aes256Key",
 				new SystemSettingsLocator(
 					GCSStoreConfiguration.class.getName())),
@@ -510,7 +510,7 @@ public class GCSStore implements Store {
 	private void _initGCSStore() throws PortalException {
 		String serviceAccountKey = _secretResolver.resolve(
 			CompanyConstants.SYSTEM,
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"serviceAccountKey",
 				new SystemSettingsLocator(
 					GCSStoreConfiguration.class.getName())),

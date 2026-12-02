@@ -17,7 +17,7 @@ import com.liferay.portal.kernel.util.HttpUtil;
 import com.liferay.portal.kernel.util.InetAddressUtil;
 import com.liferay.portal.kernel.webcache.WebCacheItem;
 import com.liferay.portal.kernel.webcache.WebCachePoolUtil;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 import com.liferay.search.experiences.blueprint.exception.InvalidWebCacheItemException;
 import com.liferay.search.experiences.blueprint.exception.PrivateIPAddressException;
@@ -90,7 +90,7 @@ public class IpstackWebCacheItem implements WebCacheItem {
 				apiURL, _ipAddress, "?access_key=",
 				SecretResolverUtil.resolve(
 					_companyId,
-					SecretContext.fromSettings(
+					SecretContextFactory.fromSettings(
 						"apiKey",
 						new CompanyServiceSettingsLocator(
 							_companyId, IpstackConfiguration.class.getName())),

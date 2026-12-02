@@ -13,7 +13,7 @@ import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 import com.liferay.saml.runtime.configuration.SamlConfiguration;
 import com.liferay.saml.runtime.credential.KeyStoreManager;
@@ -33,7 +33,7 @@ public abstract class BaseKeyStoreManagerImpl implements KeyStoreManager {
 	protected String getSamlKeyStorePassword() {
 		return SecretResolverUtil.resolve(
 			CompanyConstants.SYSTEM,
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				PortletPropsKeys.SAML_KEYSTORE_PASSWORD,
 				new SystemSettingsLocator(SamlConfiguration.class.getName())),
 			samlConfiguration.keyStorePassword());

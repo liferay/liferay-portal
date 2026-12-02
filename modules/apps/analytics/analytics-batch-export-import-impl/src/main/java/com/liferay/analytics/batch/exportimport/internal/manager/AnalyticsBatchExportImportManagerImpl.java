@@ -58,7 +58,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.io.File;
@@ -440,7 +440,7 @@ public class AnalyticsBatchExportImportManagerImpl
 			null, analyticsConfiguration.liferayAnalyticsDataSourceId(),
 			_secretResolver.resolve(
 				companyId,
-				SecretContext.fromSettings(
+				SecretContextFactory.fromSettings(
 					"liferayAnalyticsFaroBackendSecuritySignature",
 					new CompanyServiceSettingsLocator(
 						companyId, AnalyticsConfiguration.class.getName())),
@@ -615,7 +615,7 @@ public class AnalyticsBatchExportImportManagerImpl
 				Base64.decode(
 					_secretResolver.resolve(
 						companyId,
-						SecretContext.fromSettings(
+						SecretContextFactory.fromSettings(
 							"token",
 							new CompanyServiceSettingsLocator(
 								companyId,
@@ -823,7 +823,7 @@ public class AnalyticsBatchExportImportManagerImpl
 			"OSB-Asah-Faro-Backend-Security-Signature",
 			_secretResolver.resolve(
 				companyId,
-				SecretContext.fromSettings(
+				SecretContextFactory.fromSettings(
 					"liferayAnalyticsFaroBackendSecuritySignature",
 					new CompanyServiceSettingsLocator(
 						companyId, AnalyticsConfiguration.class.getName())),
@@ -989,7 +989,7 @@ public class AnalyticsBatchExportImportManagerImpl
 			"OSB-Asah-Faro-Backend-Security-Signature",
 			_secretResolver.resolve(
 				companyId,
-				SecretContext.fromSettings(
+				SecretContextFactory.fromSettings(
 					"liferayAnalyticsFaroBackendSecuritySignature",
 					new CompanyServiceSettingsLocator(
 						companyId, AnalyticsConfiguration.class.getName())),

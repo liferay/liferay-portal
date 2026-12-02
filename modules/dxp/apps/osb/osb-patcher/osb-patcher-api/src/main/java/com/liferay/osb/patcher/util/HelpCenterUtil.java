@@ -26,7 +26,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import java.net.HttpURLConnection;
@@ -50,7 +50,7 @@ public class HelpCenterUtil {
 
 		String jiraServiceManagementUserToken = SecretResolverUtil.resolve(
 			patcherBuild.getCompanyId(),
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"jiraServiceManagementUserToken",
 				new CompanyServiceSettingsLocator(
 					patcherBuild.getCompanyId(),
@@ -151,7 +151,7 @@ public class HelpCenterUtil {
 			"client_secret",
 			SecretResolverUtil.resolve(
 				companyId,
-				SecretContext.fromSettings(
+				SecretContextFactory.fromSettings(
 					"supportLiferayAPIClientSecret",
 					new CompanyServiceSettingsLocator(
 						companyId, PatcherConfiguration.class.getName())),

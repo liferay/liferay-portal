@@ -28,7 +28,7 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import com.worldline.sips.model.PaypageResponse;
@@ -233,7 +233,7 @@ public class MercanetServlet extends HttpServlet {
 			Integer.valueOf(mercanetGroupServiceConfiguration.keyVersion()),
 			_secretResolver.resolve(
 				_portal.getCompanyId(httpServletRequest),
-				SecretContext.fromSettings(
+				SecretContextFactory.fromSettings(
 					"secretKey",
 					new GroupServiceSettingsLocator(
 						commerceOrder.getGroupId(),

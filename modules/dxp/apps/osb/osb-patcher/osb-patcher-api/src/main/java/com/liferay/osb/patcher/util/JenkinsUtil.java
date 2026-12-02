@@ -49,7 +49,7 @@ import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.HttpUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import java.text.DateFormat;
@@ -687,7 +687,7 @@ public class JenkinsUtil {
 
 		String jenkinsAdminUserToken = SecretResolverUtil.resolve(
 			user.getCompanyId(),
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"jenkinsAdminUserToken",
 				new CompanyServiceSettingsLocator(
 					user.getCompanyId(), PatcherConfiguration.class.getName())),

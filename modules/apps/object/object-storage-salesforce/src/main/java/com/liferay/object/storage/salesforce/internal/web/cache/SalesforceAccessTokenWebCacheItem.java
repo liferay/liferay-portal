@@ -19,7 +19,7 @@ import com.liferay.portal.kernel.util.HttpUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.webcache.WebCacheItem;
 import com.liferay.portal.kernel.webcache.WebCachePoolUtil;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import java.net.HttpURLConnection;
@@ -56,10 +56,12 @@ public class SalesforceAccessTokenWebCacheItem implements WebCacheItem {
 
 		_consumerSecret = SecretResolverUtil.resolve(
 			companyId,
-			SecretContext.fromSettings("consumerSecret", settingsLocator),
+			SecretContextFactory.fromSettings(
+				"consumerSecret", settingsLocator),
 			salesforceConfiguration.consumerSecret());
 		_password = SecretResolverUtil.resolve(
-			companyId, SecretContext.fromSettings("password", settingsLocator),
+			companyId,
+			SecretContextFactory.fromSettings("password", settingsLocator),
 			salesforceConfiguration.password());
 	}
 

@@ -18,7 +18,7 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.webcache.WebCacheItem;
 import com.liferay.portal.kernel.webcache.WebCachePoolUtil;
 import com.liferay.portal.search.internal.configuration.AsahConfiguration;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import java.net.HttpURLConnection;
@@ -67,7 +67,7 @@ public class AsahWebCacheItem implements WebCacheItem {
 				"OSB-Asah-Faro-Backend-Security-Signature",
 				SecretResolverUtil.resolve(
 					_companyId,
-					SecretContext.fromSettings(
+					SecretContextFactory.fromSettings(
 						"liferayAnalyticsFaroBackendSecuritySignature",
 						new CompanyServiceSettingsLocator(
 							_companyId,

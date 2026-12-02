@@ -21,7 +21,7 @@ import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import java.net.HttpURLConnection;
@@ -42,7 +42,7 @@ public class JiraUtil {
 
 		String jiraAPIToken = SecretResolverUtil.resolve(
 			companyId,
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"jiraAPIToken",
 				new CompanyServiceSettingsLocator(
 					companyId, PatcherConfiguration.class.getName())),

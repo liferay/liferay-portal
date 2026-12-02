@@ -24,7 +24,7 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.settings.CompanyServiceSettingsLocator;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Http;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.net.HttpURLConnection;
@@ -66,7 +66,7 @@ public class GCloudVisionImageAssetAutoTagProvider
 			JSONObject responseJSONObject = _queryGCloudVisionJSONObject(
 				_secretResolver.resolve(
 					fileEntry.getCompanyId(),
-					SecretContext.fromSettings(
+					SecretContextFactory.fromSettings(
 						"apiKey",
 						new CompanyServiceSettingsLocator(
 							fileEntry.getCompanyId(),

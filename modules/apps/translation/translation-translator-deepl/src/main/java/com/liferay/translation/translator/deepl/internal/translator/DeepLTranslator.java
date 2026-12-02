@@ -24,7 +24,7 @@ import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.translation.exception.TranslatorException;
 import com.liferay.translation.translator.BaseTranslator;
@@ -191,7 +191,7 @@ public class DeepLTranslator extends BaseTranslator {
 
 		String authKey = _secretResolver.resolve(
 			companyId,
-			SecretContext.fromSettings(
+			SecretContextFactory.fromSettings(
 				"authKey",
 				new CompanyServiceSettingsLocator(
 					companyId, DeepLTranslatorConfiguration.class.getName())),

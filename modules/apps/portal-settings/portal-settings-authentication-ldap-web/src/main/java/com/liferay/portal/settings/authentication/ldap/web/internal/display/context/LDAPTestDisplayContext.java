@@ -13,7 +13,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 import com.liferay.portal.security.ldap.SafeLdapContext;
 import com.liferay.portal.security.ldap.SafeLdapFilter;
@@ -165,7 +165,7 @@ public class LDAPTestDisplayContext {
 
 		return SecretResolverUtil.resolve(
 			_companyId,
-			SecretContext.fromConfiguration(
+			SecretContextFactory.fromConfiguration(
 				LDAPConstants.SECURITY_CREDENTIAL,
 				ldapServerConfigurationProvider.getConfigurationProperties(
 					_companyId, ldapServerId)),

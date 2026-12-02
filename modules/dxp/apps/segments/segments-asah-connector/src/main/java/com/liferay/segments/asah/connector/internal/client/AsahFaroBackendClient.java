@@ -26,7 +26,7 @@ import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 import com.liferay.segments.asah.connector.internal.client.constants.FilterConstants;
 import com.liferay.segments.asah.connector.internal.client.data.binding.ExperimentJSONObjectMapper;
@@ -313,7 +313,7 @@ public class AsahFaroBackendClient {
 			"OSB-Asah-Faro-Backend-Security-Signature",
 			() -> SecretResolverUtil.resolve(
 				companyId,
-				SecretContext.fromSettings(
+				SecretContextFactory.fromSettings(
 					"liferayAnalyticsFaroBackendSecuritySignature",
 					new CompanyServiceSettingsLocator(
 						companyId, AnalyticsConfiguration.class.getName())),

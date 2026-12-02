@@ -30,7 +30,7 @@ import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.net.HttpURLConnection;
@@ -114,7 +114,7 @@ public class GCloudNaturalLanguageDocumentAssetAutoTagProvider
 			_getServiceURL(
 				_secretResolver.resolve(
 					companyId,
-					SecretContext.fromSettings(
+					SecretContextFactory.fromSettings(
 						"apiKey",
 						new CompanyServiceSettingsLocator(
 							companyId,
@@ -166,7 +166,7 @@ public class GCloudNaturalLanguageDocumentAssetAutoTagProvider
 			_getServiceURL(
 				_secretResolver.resolve(
 					companyId,
-					SecretContext.fromSettings(
+					SecretContextFactory.fromSettings(
 						"apiKey",
 						new CompanyServiceSettingsLocator(
 							companyId,

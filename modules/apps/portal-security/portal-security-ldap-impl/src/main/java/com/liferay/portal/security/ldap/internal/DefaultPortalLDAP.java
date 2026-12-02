@@ -26,7 +26,7 @@ import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portal.security.ldap.PortalLDAP;
 import com.liferay.portal.security.ldap.UserConverterKeys;
@@ -122,7 +122,7 @@ public class DefaultPortalLDAP implements PortalLDAP {
 		String securityPrincipal = ldapServerConfiguration.securityPrincipal();
 		String securityCredential = _secretResolver.resolve(
 			companyId,
-			SecretContext.fromConfiguration(
+			SecretContextFactory.fromConfiguration(
 				LDAPConstants.SECURITY_CREDENTIAL,
 				_ldapServerConfigurationProvider.getConfigurationProperties(
 					companyId, ldapServerId)),

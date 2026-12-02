@@ -21,7 +21,7 @@ import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretContextFactory;
 import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.net.HttpURLConnection;
@@ -162,7 +162,7 @@ public class OAuth2ApplicationModelListener
 				Base64.decode(
 					_secretResolver.resolve(
 						oAuth2Application.getCompanyId(),
-						SecretContext.fromSettings(
+						SecretContextFactory.fromSettings(
 							"token",
 							new CompanyServiceSettingsLocator(
 								oAuth2Application.getCompanyId(),
