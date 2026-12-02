@@ -1,0 +1,62 @@
+diff --git a/org/apache/felix/scr/impl/runtime/ServiceComponentRuntimeImpl.java b/org/apache/felix/scr/impl/runtime/ServiceComponentRuntimeImpl.java
+index d5fe3da1cf0e4..69926f8fd3190 100755
+--- a/org/apache/felix/scr/impl/runtime/ServiceComponentRuntimeImpl.java
++++ b/org/apache/felix/scr/impl/runtime/ServiceComponentRuntimeImpl.java
+@@ -118,6 +118,10 @@ public class ServiceComponentRuntimeImpl implements ServiceComponentRuntime
+         try
+         {
+             ComponentHolder<?> holder = getHolderFromDescription( description);
++            // the holder can also be null if the associated component is deregistered
++            if (holder == null) {
++                return Collections.emptyList();
++            }
+             // Get a fully filled out valid description DTO
+             description = holderToDescription(holder);
+             if ( description == null)
+@@ -147,6 +151,9 @@ public class ServiceComponentRuntimeImpl implements ServiceComponentRuntime
+         try
+         {
+             ComponentHolder<?> holder = getHolderFromDescription( description);
++            if (holder == null) {
++                return false;
++            }
+             return holder.isEnabled();
+         }
+         catch ( IllegalStateException ise)
+@@ -164,6 +171,9 @@ public class ServiceComponentRuntimeImpl implements ServiceComponentRuntime
+         try
+         {
+             final ComponentHolder<?> holder = getHolderFromDescription( description);
++            if (holder == null) {
++                throw new IllegalStateException("The component is not available in the runtime");
++            }
+             final boolean doUpdate = !holder.isEnabled();
+             final Promise<Void> result =  holder.enableComponents(true);
+             if ( doUpdate ) {
+@@ -186,6 +196,9 @@ public class ServiceComponentRuntimeImpl implements ServiceComponentRuntime
+         try
+         {
+             final ComponentHolder<?> holder = getHolderFromDescription( description);
++            if (holder == null) {
++                throw new IllegalStateException("The component is not available in the runtime");
++            }
+             final boolean doUpdate = holder.isEnabled();
+             final Promise<Void> result = holder.disableComponents(true); //synchronous
+             if ( doUpdate ) {
+@@ -308,6 +321,10 @@ public class ServiceComponentRuntimeImpl implements ServiceComponentRuntime
+         }
+         long bundleId = description.bundle.id;
+         Bundle b = context.getBundle(bundleId);
++        if (b == null) {
++            // the bundle is possibly uninstalled
++            return null;
++        }
+         String name = description.name;
+         return componentRegistry.getComponentHolder(b, name);
+     }
+@@ -454,3 +471,4 @@ public class ServiceComponentRuntimeImpl implements ServiceComponentRuntime
+         }
+     }
+ }
++/* @generated */
+\ No newline at end of file
