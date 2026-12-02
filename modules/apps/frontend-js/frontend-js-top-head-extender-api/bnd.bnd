@@ -1,4 +1,0 @@
-Bundle-Name: Liferay Frontend JS Top Head Extender API
-Bundle-SymbolicName: com.liferay.frontend.js.top.head.extender.api
-Bundle-Version: 2.0.8
-Export-Package: com.liferay.frontend.js.top.head.extender
