@@ -1,4 +1,4 @@
-import Dashboard from '../index';
+import Dashboard, {OVERVIEW_TAB_ID} from '../index';
 import DataSourcesProvider from 'shared/context/dataSources';
 import React from 'react';
 import {cleanup, render} from 'test/render';
@@ -18,12 +18,11 @@ describe('Individuals Dashboard', () => {
 		const {container} = render(
 			<WorkspacePage
 				channelId='456'
-				friendlyURL='/individuals'
 				groupId='123'
 				navigationItems={navigationItems}
 			>
 				<DataSourcesProvider groupId='123'>
-					<Dashboard />
+					<Dashboard tabId={OVERVIEW_TAB_ID} />
 				</DataSourcesProvider>
 			</WorkspacePage>
 		);

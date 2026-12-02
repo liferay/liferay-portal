@@ -24,7 +24,15 @@ import {useQueryRangeSelectors} from 'shared/hooks/useQueryRangeSelectors';
 import {useSegmentFilter} from 'shared/hooks/useSegmentFilter';
 import {usePageConfig} from 'shared/context/pageConfig';
 
-function TouchpointProfile({className, renderContent, router}) {
+export const ACCOUNTS_TAB_ID = 'accounts';
+
+export const KNOWN_INDIVIDUALS_TAB_ID = 'known-individuals';
+
+export const OVERVIEW_TAB_ID = 'overview';
+
+export const PATH_TAB_ID = 'path';
+
+function TouchpointProfile({className, renderContent, router, tabId}) {
 	const dataSourceStates = useDataSources();
 	const rangeSelectors = useQueryRangeSelectors();
 	const {
@@ -41,7 +49,7 @@ function TouchpointProfile({className, renderContent, router}) {
 	const {selectedChannel} = useChannelContext();
 	const config = usePageConfig();
 
-	const {friendlyURL, ldpEnabled} = config;
+	const {ldpEnabled} = config;
 	const decodedTitle = getSafeDecodedURIComponent(title);
 	const decodedTouchpoint = getSafeDecodedURIComponent(touchpoint);
 	const [experienceId, setExperienceId] = useState(experienceIdfromURL);
@@ -68,7 +76,7 @@ function TouchpointProfile({className, renderContent, router}) {
 
 	useEffect(() => {
 		setPathRangeSelectors(rangeSelectors);
-	}, [friendlyURL]);
+	}, [tabId]);
 
 	return (
 		<BasePage
@@ -104,7 +112,7 @@ function TouchpointProfile({className, renderContent, router}) {
 				<BasePage.Header.NavBar />
 			</BasePage.Header>
 
-			{friendlyURL === '/page-overview' && (
+			{tabId === OVERVIEW_TAB_ID && (
 				<BasePage.SubHeader>
 					{accountDropdown}
 
@@ -155,13 +163,13 @@ function TouchpointProfile({className, renderContent, router}) {
 				</BasePage.SubHeader>
 			)}
 
-			{friendlyURL === '/page-accounts' && (
+			{tabId === ACCOUNTS_TAB_ID && (
 				<BasePage.SubHeader>
 					{segmentDropdown}
 				</BasePage.SubHeader>
 			)}
 
-			{friendlyURL === '/page-known-individuals' && (
+			{tabId === KNOWN_INDIVIDUALS_TAB_ID && (
 				<BasePage.SubHeader>
 					<div className='d-flex justify-content-end w-100'>
 						<DownloadCSVReport
@@ -186,7 +194,7 @@ function TouchpointProfile({className, renderContent, router}) {
 					segmentName
 				}}
 			>
-				{friendlyURL === '/page-path' && (
+				{tabId === PATH_TAB_ID && (
 					<BasePage.SubHeader>
 						{accountDropdown}
 
@@ -215,6 +223,7 @@ function TouchpointProfile({className, renderContent, router}) {
 TouchpointProfile.propTypes = {
 	renderContent: PropTypes.func.isRequired,
 	router: PropTypes.object,
+	tabId: PropTypes.string.isRequired,
 	title: PropTypes.string
 };
 

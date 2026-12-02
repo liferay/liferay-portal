@@ -10,16 +10,27 @@ import {useChannelContext} from 'shared/context/channel';
 import {useDataSources} from 'shared/context/dataSources';
 import {usePageConfig} from 'shared/context/pageConfig';
 
+export const DISTRIBUTION_TAB_ID = 'distribution';
+
+export const INTEREST_TAB_ID = 'interest';
+
+export const INTERESTS_TAB_ID = 'interests';
+
+export const KNOWN_INDIVIDUALS_TAB_ID = 'known-individuals';
+
+export const OVERVIEW_TAB_ID = 'overview';
+
 interface IDashboardProps {
 	children: React.ReactNode;
+	tabId: string;
 }
 
-const Dashboard: React.FC<IDashboardProps> = ({children}) => {
+const Dashboard: React.FC<IDashboardProps> = ({children, tabId}) => {
 	const config = usePageConfig();
 
 	const dataSourceStates = useDataSources();
 	const {selectedChannel} = useChannelContext();
-	const {channelId = '', friendlyURL, groupId = ''} = config;
+	const {channelId = '', groupId = ''} = config;
 
 	return (
 		<BasePage
@@ -46,7 +57,7 @@ const Dashboard: React.FC<IDashboardProps> = ({children}) => {
 				<BasePage.Header.NavBar />
 			</BasePage.Header>
 
-			{friendlyURL === '/individuals' && (
+			{tabId === OVERVIEW_TAB_ID && (
 				<BasePage.SubHeader>
 					<div className="d-flex justify-content-end w-100">
 						<DownloadPDFReport
@@ -68,7 +79,7 @@ const Dashboard: React.FC<IDashboardProps> = ({children}) => {
 				</BasePage.SubHeader>
 			)}
 
-			{friendlyURL === '/known-individuals' && (
+			{tabId === KNOWN_INDIVIDUALS_TAB_ID && (
 				<BasePage.SubHeader>
 					<div className="d-flex justify-content-end w-100">
 						<DownloadStaticCSVReport

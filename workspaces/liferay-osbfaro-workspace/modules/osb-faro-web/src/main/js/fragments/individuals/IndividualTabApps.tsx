@@ -1,6 +1,11 @@
 import BundleRouter from 'route-middleware/BundleRouter';
 import IndividualProfile, {
+	DETAILS_TAB_ID,
 	IIndividualProfileContentArgs,
+	INTERESTS_TAB_ID,
+	INTEREST_TAB_ID,
+	OVERVIEW_TAB_ID,
+	SEGMENTS_TAB_ID,
 } from 'individual/profile/pages/IndividualProfile';
 import PageApp, {IPageAppProps} from '../PageApp';
 import React, {lazy} from 'react';
@@ -20,12 +25,13 @@ const Overview = lazy(() => import('individual/profile/pages/Overview'));
 const OverviewCDP = lazy(() => import('individual/profile/pages/OverviewCDP'));
 
 function createIndividualTabApp(
+	tabId: string,
 	renderContent: (args: IIndividualProfileContentArgs) => React.ReactNode
 ): React.FC<IPageAppProps> {
 	return (props) => (
 		<PageApp {...props}>
 			<BundleRouter
-				componentProps={{renderContent}}
+				componentProps={{renderContent, tabId}}
 				data={IndividualProfile}
 			/>
 		</PageApp>
@@ -33,6 +39,7 @@ function createIndividualTabApp(
 }
 
 export const IndividualApp = createIndividualTabApp(
+	OVERVIEW_TAB_ID,
 	({individual, ldpEnabled}) => (
 		<BundleRouter
 			componentProps={{individual}}
@@ -42,6 +49,7 @@ export const IndividualApp = createIndividualTabApp(
 );
 
 export const IndividualDetailsApp = createIndividualTabApp(
+	DETAILS_TAB_ID,
 	({individual, ldpEnabled}) => (
 		<BundleRouter
 			componentProps={{individual}}
@@ -50,14 +58,23 @@ export const IndividualDetailsApp = createIndividualTabApp(
 	)
 );
 
-export const IndividualInterestApp = createIndividualTabApp(({individual}) => (
-	<BundleRouter componentProps={{individual}} data={InterestDetails} />
-));
+export const IndividualInterestApp = createIndividualTabApp(
+	INTEREST_TAB_ID,
+	({individual}) => (
+		<BundleRouter componentProps={{individual}} data={InterestDetails} />
+	)
+);
 
-export const IndividualInterestsApp = createIndividualTabApp(({individual}) => (
-	<BundleRouter componentProps={{individual}} data={Interests} />
-));
+export const IndividualInterestsApp = createIndividualTabApp(
+	INTERESTS_TAB_ID,
+	({individual}) => (
+		<BundleRouter componentProps={{individual}} data={Interests} />
+	)
+);
 
-export const IndividualSegmentsApp = createIndividualTabApp(({individual}) => (
-	<BundleRouter componentProps={{individual}} data={AssociatedSegments} />
-));
+export const IndividualSegmentsApp = createIndividualTabApp(
+	SEGMENTS_TAB_ID,
+	({individual}) => (
+		<BundleRouter componentProps={{individual}} data={AssociatedSegments} />
+	)
+);

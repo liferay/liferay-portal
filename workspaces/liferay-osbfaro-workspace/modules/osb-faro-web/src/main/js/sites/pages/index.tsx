@@ -18,6 +18,16 @@ import {useDataSources} from 'shared/context/dataSources';
 import {useSegmentFilter} from 'shared/hooks/useSegmentFilter';
 import {usePageConfig} from 'shared/context/pageConfig';
 
+export const INTEREST_TAB_ID = 'interest';
+
+export const INTERESTS_TAB_ID = 'interests';
+
+export const OVERVIEW_TAB_ID = 'overview';
+
+export const PAGES_TAB_ID = 'pages';
+
+export const SEARCH_TERMS_TAB_ID = 'search-terms';
+
 export interface IDashboardContentArgs {
 	channelName?: string | null;
 }
@@ -25,11 +35,13 @@ export interface IDashboardContentArgs {
 interface IDashboardProps extends React.HTMLAttributes<HTMLDivElement> {
 	renderContent: (args: IDashboardContentArgs) => React.ReactNode;
 	router: Router;
+	tabId: string;
 }
 
 export const Dashboard: React.FC<IDashboardProps> = ({
 	renderContent,
 	router,
+	tabId,
 }) => {
 	const config = usePageConfig();
 
@@ -37,7 +49,6 @@ export const Dashboard: React.FC<IDashboardProps> = ({
 		channelId,
 		currentUser,
 		dataSourcesURL,
-		friendlyURL,
 		groupId = '',
 		ldpEnabled,
 	} = config;
@@ -103,7 +114,7 @@ export const Dashboard: React.FC<IDashboardProps> = ({
 				)}
 
 				<div className="d-flex justify-content-end w-100">
-					{friendlyURL === '/sites' && (
+					{tabId === OVERVIEW_TAB_ID && (
 						<DownloadPDFReport
 							disabled={!!dataSourceStates.empty}
 							subtitle={selectedChannelName ?? undefined}
@@ -111,7 +122,7 @@ export const Dashboard: React.FC<IDashboardProps> = ({
 						/>
 					)}
 
-					{friendlyURL === '/search-terms' && (
+					{tabId === SEARCH_TERMS_TAB_ID && (
 						<DownloadCSVReport
 							disabled={!!dataSourceStates.empty}
 							type={CSVType.SearchTerms}
@@ -119,7 +130,7 @@ export const Dashboard: React.FC<IDashboardProps> = ({
 						/>
 					)}
 
-					{friendlyURL === '/pages' && (
+					{tabId === PAGES_TAB_ID && (
 						<DownloadCSVReport
 							disabled={!!dataSourceStates.empty}
 							type={CSVType.Page}

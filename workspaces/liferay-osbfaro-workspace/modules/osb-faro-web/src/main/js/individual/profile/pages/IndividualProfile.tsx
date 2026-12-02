@@ -18,6 +18,16 @@ interface IIndividual {
 	toJS: () => IndividualHeaderData;
 }
 
+export const DETAILS_TAB_ID = 'details';
+
+export const INTEREST_TAB_ID = 'interest';
+
+export const INTERESTS_TAB_ID = 'interests';
+
+export const OVERVIEW_TAB_ID = 'overview';
+
+export const SEGMENTS_TAB_ID = 'segments';
+
 export interface IIndividualProfileContentArgs {
 	individual: IIndividual;
 	ldpEnabled: boolean;
@@ -28,6 +38,7 @@ interface IIndividualProfileProps {
 	groupId: string;
 	individual: IIndividual;
 	renderContent: (args: IIndividualProfileContentArgs) => React.ReactNode;
+	tabId: string;
 }
 
 const IndividualProfile: React.FC<IIndividualProfileProps> = ({
@@ -35,10 +46,11 @@ const IndividualProfile: React.FC<IIndividualProfileProps> = ({
 	groupId,
 	individual,
 	renderContent,
+	tabId,
 }) => {
 	const config = usePageConfig();
 
-	const {friendlyURL, ldpEnabled} = config;
+	const {ldpEnabled} = config;
 
 	const dataSourceStates = useDataSources();
 
@@ -56,9 +68,7 @@ const IndividualProfile: React.FC<IIndividualProfileProps> = ({
 
 	return (
 		<BasePage
-			className={
-				friendlyURL === '/individual' ? 'overview-root' : undefined
-			}
+			className={tabId === OVERVIEW_TAB_ID ? 'overview-root' : undefined}
 			documentTitle={`${entityName} - ${Liferay.Language.get(
 				'individuals'
 			)}`}
@@ -86,7 +96,7 @@ const IndividualProfile: React.FC<IIndividualProfileProps> = ({
 				<BasePage.Header.NavBar />
 			</BasePage.Header>
 
-			{friendlyURL === '/individual' && dataSourceData?.total > 0 && (
+			{tabId === OVERVIEW_TAB_ID && dataSourceData?.total > 0 && (
 				<BasePage.SubHeader>
 					<div className="d-flex justify-content-end w-100">
 						<DownloadCSVReport
