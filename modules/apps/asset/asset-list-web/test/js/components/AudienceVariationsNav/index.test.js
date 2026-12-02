@@ -39,6 +39,10 @@ const DEFAULT_PROPS = {
 
 const DEPRECATED_VARIATIONS = [{label: 'Segment 1', value: '1'}];
 
+const mockAvailableAudiences = (audiences) => ({
+	json: () => Promise.resolve(audiences),
+});
+
 const advanceTimers = () =>
 	act(() => {
 		jest.advanceTimersByTime(200);
@@ -53,6 +57,10 @@ const renderAudienceVariationsNav = async (props) => {
 describe('AudienceVariationsNav', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
+
+		fetch.mockResolvedValue(
+			mockAvailableAudiences(DEFAULT_PROPS.audiences)
+		);
 
 		Liferay.Util.Session = {
 			get: jest.fn(() => Promise.resolve(null)),
@@ -231,15 +239,40 @@ describe('AudienceVariationsNav', () => {
 		});
 	});
 
-	it('refreshes the available audiences when the window regains focus', async () => {
-		fetch.mockResolvedValue({
-			json: () =>
-				Promise.resolve([
-					{label: 'Audience 1', value: 'audience-1'},
-					{label: 'Audience 2', value: 'audience-2'},
-				]),
+	it('loads the available audiences when the manage deprecated variations modal opens', async () => {
+		fetch.mockResolvedValue(
+			mockAvailableAudiences([
+				{label: 'Audience 1', value: 'audience-1'},
+				{label: 'Audience 2', value: 'audience-2'},
+			])
+		);
+
+		const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
+
+		await renderAudienceVariationsNav({
+			deprecatedVariations: DEPRECATED_VARIATIONS,
 		});
 
+		advanceTimers();
+
+		expect(fetch).not.toHaveBeenCalled();
+
+		await user.click(screen.getByText('assign-audiences'));
+
+		advanceTimers();
+
+		await act(async () => {});
+
+		expect(fetch).toHaveBeenCalledWith('getAvailableAudiencesURL');
+
+		await user.click(screen.getByLabelText('audience'));
+
+		expect(
+			screen.getByRole('option', {name: 'Audience 2'})
+		).toBeInTheDocument();
+	});
+
+	it('refreshes the available audiences when the page becomes visible', async () => {
 		const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
 
 		await renderAudienceVariationsNav({
@@ -252,16 +285,89 @@ describe('AudienceVariationsNav', () => {
 
 		advanceTimers();
 
+		await act(async () => {});
+
+		fetch.mockResolvedValue(
+			mockAvailableAudiences([
+				{label: 'Audience 1', value: 'audience-1'},
+				{label: 'Audience 2', value: 'audience-2'},
+			])
+		);
+
 		await act(async () => {
-			fireEvent.focus(window);
+			fireEvent(document, new Event('visibilitychange'));
+
+			jest.advanceTimersByTime(100);
 		});
 
-		expect(fetch).toHaveBeenCalledWith('getAvailableAudiencesURL');
+		expect(fetch).toHaveBeenCalledTimes(2);
 
 		await user.click(screen.getByLabelText('audience'));
 
 		expect(
 			screen.getByRole('option', {name: 'Audience 2'})
 		).toBeInTheDocument();
+	});
+
+	it('refreshes the available audiences when the window regains focus', async () => {
+		const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
+
+		await renderAudienceVariationsNav({
+			deprecatedVariations: DEPRECATED_VARIATIONS,
+		});
+
+		advanceTimers();
+
+		await user.click(screen.getByText('assign-audiences'));
+
+		advanceTimers();
+
+		await act(async () => {});
+
+		fetch.mockResolvedValue(
+			mockAvailableAudiences([
+				{label: 'Audience 1', value: 'audience-1'},
+				{label: 'Audience 2', value: 'audience-2'},
+			])
+		);
+
+		await act(async () => {
+			fireEvent.focus(window);
+
+			jest.advanceTimersByTime(100);
+		});
+
+		expect(fetch).toHaveBeenCalledTimes(2);
+
+		await user.click(screen.getByLabelText('audience'));
+
+		expect(
+			screen.getByRole('option', {name: 'Audience 2'})
+		).toBeInTheDocument();
+	});
+
+	it('reloads the available audiences once when the page becomes visible and the window regains focus', async () => {
+		const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
+
+		await renderAudienceVariationsNav({
+			deprecatedVariations: DEPRECATED_VARIATIONS,
+		});
+
+		advanceTimers();
+
+		await user.click(screen.getByText('assign-audiences'));
+
+		advanceTimers();
+
+		await act(async () => {});
+
+		await act(async () => {
+			fireEvent(document, new Event('visibilitychange'));
+			fireEvent.focus(window);
+
+			jest.advanceTimersByTime(100);
+		});
+
+		expect(fetch).toHaveBeenCalledTimes(2);
 	});
 });
