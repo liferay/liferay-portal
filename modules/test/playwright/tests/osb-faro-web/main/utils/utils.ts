@@ -104,6 +104,8 @@ export async function searchByTerm({
 	await page.getByPlaceholder('Search').first().fill(searchTerm);
 	await page.getByPlaceholder('Search').first().press('Enter');
 
+	await expect(page.getByText(`for "${searchTerm}"`)).toBeVisible();
+
 	await waitForLoading(page);
 }
 
