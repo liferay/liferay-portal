@@ -670,9 +670,6 @@ public class UserLocalServiceTest {
 					RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
 					RandomTestUtil.randomString(), null, null, null));
 
-			Assert.assertEquals(
-				auditMessages.toString(), 1, auditMessages.size());
-
 			AuditMessage auditMessage = auditMessages.get(0);
 
 			JSONObject additionalInfoJSONObject =
@@ -686,6 +683,9 @@ public class UserLocalServiceTest {
 
 			Assert.assertEquals(
 				EventTypes.LOGIN_DNE, auditMessage.getEventType());
+
+			Assert.assertEquals(
+				auditMessages.toString(), 1, auditMessages.size());
 		}
 		finally {
 			serviceRegistration.unregister();
