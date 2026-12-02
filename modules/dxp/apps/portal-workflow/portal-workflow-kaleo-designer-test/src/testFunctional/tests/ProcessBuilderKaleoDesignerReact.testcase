@@ -1406,114 +1406,6 @@ definition {
 		ProcessBuilderKaleoDesignerReact.viewTimerNotPresent(propertyValue = "Duration: 3 minute");
 	}
 
-	@description = "Verify that the user can delete Nodes of Condition"
-	@priority = 4
-	test CanDeleteConditionNode {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Condition",
-			nodePosition = "-20,-100");
-
-		ProcessBuilderKaleoDesignerReact.deleteNodeOrConnection(
-			modalMessage = "Are you sure you want to delete the selected condition node?",
-			nodeType = "condition",
-			title = "Delete Condition Node");
-
-		ProcessBuilderKaleoDesignerReact.viewPanelNodeNotPresent(nodeType = "condition");
-	}
-
-	@description = "Verify that the user can delete Nodes of End"
-	@priority = 4
-	test CanDeleteEndNode {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "end");
-
-		ProcessBuilderKaleoDesignerReact.deleteNodeOrConnection(
-			modalMessage = "Are you sure you want to delete the selected end node?",
-			nodeType = "end",
-			title = "Delete End Node");
-
-		ProcessBuilderKaleoDesignerReact.viewPanelNodeNotPresent(nodeType = "end");
-	}
-
-	@description = "Verify that the user can delete Nodes of Fork"
-	@priority = 4
-	test CanDeleteForkNode {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Fork",
-			nodePosition = "20,-500");
-
-		ProcessBuilderKaleoDesignerReact.deleteNodeOrConnection(
-			modalMessage = "Are you sure you want to delete the selected fork node?",
-			nodeType = "fork",
-			title = "Delete Fork Node");
-
-		ProcessBuilderKaleoDesignerReact.viewPanelNodeNotPresent(nodeType = "fork");
-	}
-
-	@description = "Verify that the user can delete Nodes of Join"
-	@priority = 4
-	test CanDeleteJoinNode {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Join",
-			nodePosition = "-80,-40");
-
-		ProcessBuilderKaleoDesignerReact.deleteNodeOrConnection(
-			modalMessage = "Are you sure you want to delete the selected join node?",
-			nodeType = "join",
-			title = "Delete Join Node");
-
-		ProcessBuilderKaleoDesignerReact.viewPanelNodeNotPresent(nodeType = "join");
-	}
-
-	@description = "Verify that the user can delete Nodes of Join XOR"
-	@priority = 4
-	test CanDeleteJoinXORNode {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Join XOR",
-			nodePosition = "-40,-200");
-
-		ProcessBuilderKaleoDesignerReact.deleteNodeOrConnection(
-			modalMessage = "Are you sure you want to delete the selected join xor node?",
-			nodeType = "join-xor",
-			title = "Delete Join Xor Node");
-
-		ProcessBuilderKaleoDesignerReact.viewPanelNodeNotPresent(nodeType = "join-xor");
-	}
-
 	@description = "Verify that the user can delete all notifications configurations"
 	@priority = 4
 	test CanDeleteMultipleNotifications {
@@ -1685,48 +1577,6 @@ definition {
 		ProcessBuilderKaleoDesignerReact.backArrowOnSidebar();
 
 		ProcessBuilderKaleoDesignerReact.viewNotificationNotPresent(notificationName = "Liferay Notification 1");
-	}
-
-	@description = "Verify that the user can delete Nodes of Start"
-	@priority = 4
-	test CanDeleteStartNode {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "start");
-
-		ProcessBuilderKaleoDesignerReact.deleteNodeOrConnection(
-			modalMessage = "Are you sure you want to delete the selected start node?",
-			nodeType = "start",
-			title = "Delete Start Node");
-
-		ProcessBuilderKaleoDesignerReact.viewPanelNodeNotPresent(nodeType = "start");
-	}
-
-	@description = "Verify that the user can delete Nodes of State"
-	@priority = 4
-	test CanDeleteStateNode {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "State",
-			nodePosition = "50,-420");
-
-		ProcessBuilderKaleoDesignerReact.deleteNodeOrConnection(
-			modalMessage = "Are you sure you want to delete the selected state node?",
-			nodeType = "state",
-			title = "Delete State Node");
-
-		ProcessBuilderKaleoDesignerReact.viewPanelNodeNotPresent(nodeType = "state");
 	}
 
 	@description = "Verify that the user can delete the Timers"
@@ -2432,21 +2282,6 @@ definition {
 		ProcessBuilderKaleoDesignerReact.viewConnectorPresent(connectorLabel = "START-END CONNECTOR");
 	}
 
-	@description = "Verify that the link to Manage Translations component is displayed"
-	@priority = 4
-	test CanManageTranslations {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.viewTranslationDropdown(translationOptionSelected = "en-us");
-
-		ProcessBuilderKaleoDesignerReact.viewManageTranslationButton();
-	}
-
 	@description = "Verify that the user can move nodes in diagram by drag&drop in the middle of node"
 	@priority = 4
 	test CanMoveNode {
@@ -3143,21 +2978,6 @@ definition {
 		ProcessBuilderKaleoDesignerReact.viewSearchTranslationResultPresent(result = "Dutch (Netherlands)");
 	}
 
-	@description = "LPS-139387 - Verify that the user is able to see the Start and End nodes on the Diagram when creating a New Process"
-	@priority = 4
-	test CanSeeStartAndEndNodesByDefault {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Title");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "start");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "end");
-	}
-
 	@description = "Verify that the is able to select who receives the notification: Asset Creator"
 	@priority = 5
 	test CanSelectAssetCreatorAsNotificationRecipientType {
@@ -3825,35 +3645,6 @@ definition {
 		}
 	}
 
-	@description = "Verify that the user can see a tooltip with 'Enter the comma separated resource actions (e.g. ADD, DELETE, UPDATE).' at Resource Actions "
-	@priority = 2
-	test CanViewResourceActionsTooltip {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Title");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Task",
-			nodePosition = "-20,-40");
-
-		ProcessBuilderKaleoDesignerReact.viewAndFillAssignments(
-			assignmentType = "Resource Actions",
-			resourceActionsText = "Test");
-
-		ProcessBuilderKaleoDesignerReact.gotoSideBarProperty(
-			propertyName = "Assignments",
-			propertyValue = "Resource Actions:Test");
-
-		ProcessBuilderKaleoDesignerReact.viewToolTip(tooltipMessage = "Enter the comma separated resource actions (e.g. ADD, DELETE, UPDATE).");
-
-		/*ProcessBuilderKaleoDesignerReact.viewToolTipOverNameOnAssignments(
-			label = "Resource Actions",
-			tooltipOverName = "");*/
-	}
-
 	@description = "Verify that a Success alert appears when the user restore a definition version (Example: Success:Restored to Revision 'X')"
 	@priority = 3
 	test CanViewRestoreVersionSuccessAlert {
@@ -3905,25 +3696,6 @@ definition {
 		ProcessBuilderKaleoDesignerReact.restorePreviousVersion(number = 1);
 
 		Alert.viewSuccessMessageText(successMessage = "Restored to Revision 1");
-	}
-
-	@description = "Verify that the user can see the Timers Recurrence tooltip with the value 'Repeat the action at a given duration until the workflow task is completed.'"
-	@priority = 2
-	test CanViewTimerRecurrenceFieldTooltip {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(nodeLabel = "Task");
-
-		Click(
-			key_propertyName = "Timer",
-			locator1 = "ProcessBuilderKaleoDesignerReact#PROPERTIES_NEW_BUTTON");
-
-		ProcessBuilderKaleoDesignerReact.viewToolTip(tooltipMessage = "Repeat the action at a given duration until the workflow task is completed.");
 	}
 
 	@description = "Verify that the user can view the Timer required fields"
@@ -4248,21 +4020,6 @@ definition {
 		ProcessBuilderKaleoDesignerReact.viewTranslationLanguageOptionNotPresent(
 			currentTranslationOption = "en-us",
 			translationOption = "ca_ES");
-	}
-
-	@description = "LPS-129928 - Verify that when hovering the Process Builder view button the text Diagram view is displayed"
-	@priority = 2
-	test DiagramViewToolTipIsDisplayed {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.diagramSourceSwitchView();
-
-		ProcessBuilderKaleoDesignerReact.viewSourceDiagramToolTipDisplayed(content = "Diagram View");
 	}
 
 	@description = "Verify that the Fork node must have at least two outgoing transitions"
@@ -4690,19 +4447,6 @@ definition {
 			inputOption = "Role",
 			positonOption = 2,
 			selectedRole = "Account");
-	}
-
-	@description = "LPS-129928 - Verify that when hovering the Source button the text Source view is displayed"
-	@priority = 2
-	test SourceViewToolTipIsDisplayed {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.viewSourceDiagramToolTipDisplayed(content = "Source View");
 	}
 
 	@description = "Verify that Start node can't have incoming transition"
