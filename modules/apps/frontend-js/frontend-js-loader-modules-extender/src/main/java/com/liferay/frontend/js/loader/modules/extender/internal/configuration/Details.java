@@ -29,9 +29,6 @@ public @interface Details {
 
 	public static final String OSGI_WEBRESOURCE = "osgi.webresource";
 
-	@Meta.AD(deflt = "true", name = "apply-versioning", required = false)
-	public boolean applyVersioning();
-
 	@Meta.AD(deflt = "false", name = "explain-resolutions", required = false)
 	public boolean explainResolutions();
 

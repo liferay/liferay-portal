@@ -1527,10 +1527,6 @@ definition {
 			configurationScope = "System Scope");
 
 		FormFields.viewCheckboxLabel(
-			fieldLabel = "Apply Versioning",
-			fieldName = "applyVersioning");
-
-		FormFields.viewCheckboxLabel(
 			fieldLabel = "Explain Module Resolutions",
 			fieldName = "explainResolutions");
 
@@ -1538,7 +1534,7 @@ definition {
 			fieldLabel = "Expose Global",
 			fieldName = "exposeGlobal");
 
-		for (var fieldName : list "applyVersioning,explainResolutions,exposeGlobal") {
+		for (var fieldName : list "explainResolutions,exposeGlobal") {
 			FormFields.enableCheckbox(fieldName = ${fieldName});
 
 			FormFields.viewCheckboxChecked(fieldName = ${fieldName});
@@ -1557,9 +1553,7 @@ definition {
 
 		Refresh();
 
-		for (var fieldName : list "applyVersioning,exposeGlobal") {
-			FormFields.viewCheckboxNotChecked(fieldName = ${fieldName});
-		}
+		FormFields.viewCheckboxNotChecked(fieldName = "exposeGlobal");
 
 		SystemSettings.resetConfiguration(configurationName = "JavaScript Loader");
 	}
