@@ -5,7 +5,8 @@
 
 package com.liferay.portal.security.service.access.policy.model.impl;
 
-import com.liferay.osgi.util.StringPlus;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
+import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
@@ -15,21 +16,12 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.security.service.access.policy.configuration.SAPConfiguration;
 import com.liferay.portal.security.service.access.policy.constants.SAPConstants;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.framework.Bundle;
-import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
-import org.osgi.framework.InvalidSyntaxException;
 import org.osgi.framework.ServiceReference;
-import org.osgi.util.tracker.ServiceTracker;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
@@ -57,7 +49,7 @@ public class SAPEntryImpl extends SAPEntryBaseImpl {
 				getName(), sapConfiguration.systemDefaultSAPEntryName()) ||
 			Objects.equals(
 				getName(), sapConfiguration.systemUserPasswordSAPEntryName()) ||
-			SAPSystemEntriesHolder.contains(getName())) {
+			SAPSystemEntriesHolder._serviceTrackerMap.containsKey(getName())) {
 
 			return true;
 		}
@@ -67,111 +59,37 @@ public class SAPEntryImpl extends SAPEntryBaseImpl {
 
 	private static class SAPSystemEntriesHolder {
 
-		public static boolean contains(String name) {
-			return _sapSystemEntries.contains(name);
-		}
-
-		private static final Set<String> _sapSystemEntries =
-			Collections.newSetFromMap(new ConcurrentHashMap<>());
-
-		private static class SAPSystemEntryServiceTrackerCustomizer
-			implements ServiceTrackerCustomizer<Object, Set<String>> {
-
-			@Override
-			public Set<String> addingService(
-				ServiceReference<Object> serviceReference) {
-
-				Set<String> sapSystemEntries = new HashSet<>(
-					StringPlus.asList(
-						serviceReference.getProperty("sap.system.entry")));
-
-				synchronized (this) {
-					_serviceReferenceMap.put(
-						serviceReference, sapSystemEntries);
-
-					_sapSystemEntries.addAll(sapSystemEntries);
-				}
-
-				return sapSystemEntries;
-			}
-
-			@Override
-			public void modifiedService(
-				ServiceReference<Object> serviceReference,
-				Set<String> sapSystemEntries) {
-
-				Set<String> newSAPSystemEntries = new HashSet<>(
-					StringPlus.asList(
-						serviceReference.getProperty("sap.system.entry")));
-
-				if (newSAPSystemEntries.equals(sapSystemEntries)) {
-					return;
-				}
-
-				synchronized (this) {
-					_serviceReferenceMap.put(
-						serviceReference, newSAPSystemEntries);
-
-					_sapSystemEntries.addAll(newSAPSystemEntries);
-
-					_reindexSAPSystemEntries(sapSystemEntries);
-				}
-
-				sapSystemEntries.clear();
-
-				sapSystemEntries.addAll(newSAPSystemEntries);
-			}
-
-			@Override
-			public void removedService(
-				ServiceReference<Object> serviceReference,
-				Set<String> sapSystemEntries) {
-
-				synchronized (this) {
-					_serviceReferenceMap.remove(serviceReference);
-
-					_reindexSAPSystemEntries(sapSystemEntries);
-				}
-			}
-
-			private void _reindexSAPSystemEntries(
-				Set<String> removedSAPSystemEntries) {
-
-				for (Set<String> sapSystemEntries :
-						_serviceReferenceMap.values()) {
-
-					removedSAPSystemEntries.removeAll(sapSystemEntries);
-
-					if (removedSAPSystemEntries.isEmpty()) {
-						return;
-					}
-				}
-
-				_sapSystemEntries.removeAll(removedSAPSystemEntries);
-			}
-
-			private static final Map<Object, Set<String>> _serviceReferenceMap =
-				new HashMap<>();
-
-		}
+		private static final ServiceTrackerMap
+			<String, List<ServiceReference<Object>>> _serviceTrackerMap;
 
 		static {
-			try {
-				Bundle bundle = FrameworkUtil.getBundle(SAPEntryImpl.class);
+			Bundle bundle = FrameworkUtil.getBundle(SAPEntryImpl.class);
 
-				BundleContext bundleContext = bundle.getBundleContext();
+			_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
+				bundle.getBundleContext(), null, "sap.system.entry",
+				new ServiceTrackerCustomizer
+					<Object, ServiceReference<Object>>() {
 
-				ServiceTracker<Object, Set<String>> serviceTracker =
-					new ServiceTracker<>(
-						bundleContext,
-						bundleContext.createFilter("(sap.system.entry=*)"),
-						new SAPSystemEntryServiceTrackerCustomizer());
+					@Override
+					public ServiceReference<Object> addingService(
+						ServiceReference<Object> serviceReference) {
 
-				serviceTracker.open();
-			}
-			catch (InvalidSyntaxException invalidSyntaxException) {
-				throw new ExceptionInInitializerError(invalidSyntaxException);
-			}
+						return serviceReference;
+					}
+
+					@Override
+					public void modifiedService(
+						ServiceReference<Object> serviceReference,
+						ServiceReference<Object> trackedServiceReference) {
+					}
+
+					@Override
+					public void removedService(
+						ServiceReference<Object> serviceReference,
+						ServiceReference<Object> trackedServiceReference) {
+					}
+
+				});
 		}
 
 	}
