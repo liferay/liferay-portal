@@ -29,7 +29,9 @@ function main {
 
 	mkdir -p "${output_dir}"
 
-	local static_validations=$(sed -e "s/^1\. \[[^]]*\](\(validations\/[^)]*\)) (static)$/\1/p" -n "${SKILL_DIR}/SKILL.md")
+	local static_validations
+
+	static_validations=$(sed -e "s/^1\. \[[^]]*\](\(validations\/[^)]*\)) (static)$/\1/p" -n "${SKILL_DIR}/SKILL.md")
 
 	local validation_file
 
