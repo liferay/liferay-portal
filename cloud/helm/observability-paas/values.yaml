@@ -11,6 +11,60 @@ dashboards:
 fullnameOverride: ""
 nameOverride: ""
 observability:
+    alerting:
+        defaultChannel: email
+        notificationChannels:
+            email:
+                enabled: false
+                notificationTypes:
+                    critical:
+                        group_interval: 5m
+                        repeat_interval: 1d
+                    report:
+                        group_interval: 1d
+                        repeat_interval: 7d
+                    warning:
+                        group_interval: 30m
+                        repeat_interval: 7d
+                settings:
+                    message: "{{ template \"default-message\" . }}"
+                    subject: "{{ template \"default-subject\" . }}"
+        rules:
+            cpu-limit-utilization:
+                labels:
+                    channel: email
+            frequent-pod-restarts:
+                labels:
+                    channel: email
+            memory-limit-utilization:
+                labels:
+                    channel: email
+            zero-ready-replicas:
+                labels:
+                    channel: email
+        templates:
+            default-message:
+                template: |
+                    🚨 ALERT: {{ .CommonLabels.alertname }}
+                    {{- with .CommonAnnotations.summary }}
+                    📋 Summary: {{ . }}
+                    {{- end }}
+                    {{- with .CommonAnnotations.description }}
+                    📝 Description: {{ . }}
+                    {{- end }}
+                    {{- range .Alerts.Firing }}
+
+                    🕒 Started at: {{ .StartsAt.Format "Jan 02, 2006 at 3:04 PM" }} (UTC)
+                    {{- with .Values }}
+                    📈 Trigger Value: {{ .Expression }}
+                    {{- end }}
+                    {{- with .DashboardURL }}
+                    🔗 Dashboard: {{ . }}
+                    {{- end }}
+                    {{- end }}
+            default-subject:
+                template: |
+                    [ALERT] [{{ .CommonLabels.type | toUpper }}] {{ .CommonAnnotations.summary }}
     alloy:
         scrape:
             nodeExporter:

@@ -1,0 +1,36 @@
+suite: Grafana alerting notification policies
+templates:
+    -   templates/grafana/alerting/notification-policies.yaml
+tests:
+    -   asserts:
+            -   matchRegex:
+                    path: data["notification-policies.yaml"]
+                    pattern: "name: enabled-channel-critical"
+            -   notMatchRegex:
+                    path: data["notification-policies.yaml"]
+                    pattern: disabled-channel
+        it: Leaves out the routes of a disabled channel
+        set:
+            alerting.defaultChannel: enabled-channel
+            alerting.notificationChannels:
+                disabled-channel:
+                    enabled: false
+                    notificationTypes:
+                        critical:
+                            repeat_interval: 1d
+                enabled-channel:
+                    notificationTypes:
+                        critical:
+                            repeat_interval: 1d
+    -   asserts:
+            -   hasDocuments:
+                    count: 0
+        it: Renders no notification policies when the default channel is disabled
+        set:
+            alerting.defaultChannel: disabled-channel
+            alerting.notificationChannels:
+                disabled-channel:
+                    enabled: false
+                    notificationTypes:
+                        critical:
+                            repeat_interval: 1d

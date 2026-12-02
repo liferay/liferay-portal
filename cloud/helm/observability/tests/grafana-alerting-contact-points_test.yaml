@@ -1,0 +1,27 @@
+suite: Grafana alerting contact points
+templates:
+    -   templates/grafana/alerting/contact-points.yaml
+tests:
+    -   asserts:
+            -   matchRegex:
+                    path: data["contact-points.yaml"]
+                    pattern: "name: enabled-channel"
+            -   notMatchRegex:
+                    path: data["contact-points.yaml"]
+                    pattern: disabled-channel
+        it: Leaves out a disabled channel
+        set:
+            alerting.notificationChannels:
+                disabled-channel:
+                    enabled: false
+                enabled-channel:
+                    settings:
+                        addresses: alerts@example.com
+    -   asserts:
+            -   hasDocuments:
+                    count: 0
+        it: Renders no contact points when every channel is disabled
+        set:
+            alerting.notificationChannels:
+                disabled-channel:
+                    enabled: false

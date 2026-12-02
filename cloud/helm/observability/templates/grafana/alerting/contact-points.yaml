@@ -1,11 +1,16 @@
-{{- if .Values.alerting.notificationChannels -}}
+{{- $notificationChannels := dict -}}
+{{- range $key, $channel := .Values.alerting.notificationChannels -}}
+{{- if not (eq $channel.enabled false) -}}
+{{- $_ := set $notificationChannels $key $channel -}}
+{{- end -}}
+{{- end -}}
+{{- if $notificationChannels -}}
 apiVersion: v1
 data:
     contact-points.yaml: |
         apiVersion: 1
         contactPoints:
-            {{- range $key, $channel := .Values.alerting.notificationChannels }}
-            {{- if not (eq $channel.enabled false) }}
+            {{- range $key, $channel := $notificationChannels }}
             -   name: {{ $key }}
                 receivers:
                     -   disableResolveMessage: {{ if hasKey $channel "disableResolveMessage" }}{{ index $channel "disableResolveMessage" }}{{ else }}true{{ end }}
@@ -15,7 +20,6 @@ data:
                         {{- end }}
                         type: {{ $channel.type | default "email" }}
                         uid: {{ $key }}
-            {{- end }}
             {{- end }}
 kind: ConfigMap
 metadata:

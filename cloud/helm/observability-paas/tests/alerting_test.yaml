@@ -1,0 +1,33 @@
+set:
+    observability.gcp.clusterName: liferay-test-gke
+    observability.gcp.projectId: liferay-test
+    observability.grafana.route.main.hostnames:
+        -   monitoring.example.com
+    observability.grafana.route.redirect.hostnames:
+        -   monitoring.example.com
+suite: Alerting
+templates:
+    -   charts/observability/templates/grafana/alerting/contact-points.yaml
+    -   charts/observability/templates/grafana/alerting/notification-policies.yaml
+tests:
+    -   asserts:
+            -   matchRegex:
+                    path: data["contact-points.yaml"]
+                    pattern: "name: email(.|\n)*addresses: alerts@example.com"
+                template: charts/observability/templates/grafana/alerting/contact-points.yaml
+            -   matchRegex:
+                    path: data["notification-policies.yaml"]
+                    pattern: "receiver: email(.|\n)*name: email-critical(.|\n)*name: email-report(.|\n)*name: email-warning"
+                template: charts/observability/templates/grafana/alerting/notification-policies.yaml
+        it: Sends alerts to the email channel once a project enables it
+        set:
+            observability.alerting.notificationChannels.email.enabled: true
+            observability.alerting.notificationChannels.email.settings.addresses: alerts@example.com
+    -   asserts:
+            -   hasDocuments:
+                    count: 0
+                template: charts/observability/templates/grafana/alerting/contact-points.yaml
+            -   hasDocuments:
+                    count: 0
+                template: charts/observability/templates/grafana/alerting/notification-policies.yaml
+        it: Sends no alerts until a project enables the email channel

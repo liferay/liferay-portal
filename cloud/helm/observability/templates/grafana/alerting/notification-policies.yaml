@@ -3,6 +3,7 @@
 {{- if not (hasKey .Values.alerting.notificationChannels $defaultChannel) -}}
 {{- fail (printf "alerting.defaultChannel %q is not present in alerting.notificationChannels" $defaultChannel) -}}
 {{- end -}}
+{{- if not (eq (index .Values.alerting.notificationChannels $defaultChannel).enabled false) -}}
 apiVersion: v1
 data:
     notification-policies.yaml: |
@@ -13,6 +14,7 @@ data:
                 receiver: {{ $defaultChannel }}
                 routes:
                     {{- range $key, $channel := .Values.alerting.notificationChannels }}
+                    {{- if not (eq $channel.enabled false) }}
                     {{- range $kind, $route := $channel.notificationTypes }}
                     {{- if not (eq $route.enabled false) }}
                     -   continue: {{ if hasKey $route "continue" }}{{ index $route "continue" }}{{ else }}false{{ end }}
@@ -32,6 +34,7 @@ data:
                     {{- end }}
                     {{- end }}
                     {{- end }}
+                    {{- end }}
 kind: ConfigMap
 metadata:
     labels:
@@ -39,4 +42,5 @@ metadata:
         grafana_alert: "true"
     name: {{ printf "%s-notification-policies" (include "observability.fullname" .) | trunc 63 | trimSuffix "-" | quote }}
     namespace: {{ include "observability.namespace" . | quote }}
+{{- end -}}
 {{- end -}}
