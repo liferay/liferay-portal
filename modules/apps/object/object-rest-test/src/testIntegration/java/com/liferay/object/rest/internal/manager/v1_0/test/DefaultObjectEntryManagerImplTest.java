@@ -292,6 +292,9 @@ import org.junit.Test;
 import org.junit.rules.TestName;
 import org.junit.runner.RunWith;
 
+import org.skyscreamer.jsonassert.JSONAssert;
+import org.skyscreamer.jsonassert.JSONCompareMode;
+
 /**
  * @author Feliphe Marinho
  */
@@ -7278,6 +7281,167 @@ public class DefaultObjectEntryManagerImplTest
 			assignee.getExternalReferenceCode());
 		Assert.assertEquals(user.getFullName(), assignee.getName());
 		Assert.assertEquals("User", assignee.getTypeAsString());
+	}
+
+	@FeatureFlag("LPD-116183")
+	@Test
+	public void testGetObjectEntryByVersionWithHierarchy() throws Exception {
+		List<ObjectField> objectFields = Collections.singletonList(
+			new TextObjectFieldBuilder(
+			).labelMap(
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString())
+			).name(
+				"textObjectFieldName"
+			).build());
+
+		ObjectDefinition objectDefinitionA =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				false, false, true, objectFields,
+				ObjectDefinitionConstants.SCOPE_COMPANY);
+		ObjectDefinition objectDefinitionAA =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				false, false, true, objectFields,
+				ObjectDefinitionConstants.SCOPE_COMPANY);
+
+		ObjectRelationship objectRelationshipA_AA = TreeTestUtil.bind(
+			objectDefinitionA.getObjectDefinitionId(),
+			objectDefinitionAA.getObjectDefinitionId(),
+			_objectRelationshipLocalService);
+
+		ObjectDefinition objectDefinitionAAA =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				false, false, true, objectFields,
+				ObjectDefinitionConstants.SCOPE_COMPANY);
+
+		ObjectRelationship objectRelationshipAA_AAA = TreeTestUtil.bind(
+			objectDefinitionAA.getObjectDefinitionId(),
+			objectDefinitionAAA.getObjectDefinitionId(),
+			_objectRelationshipLocalService);
+
+		objectDefinitionA = objectDefinitionLocalService.getObjectDefinition(
+			objectDefinitionA.getObjectDefinitionId());
+
+		ObjectEntry objectEntry = _defaultObjectEntryManager.addObjectEntry(
+			_simpleDTOConverterContext, objectDefinitionA,
+			new ObjectEntry() {
+				{
+					externalReferenceCode = "A1";
+					properties = HashMapBuilder.<String, Object>put(
+						"textObjectFieldName", "textObjectFieldValue1"
+					).put(
+						objectRelationshipA_AA.getName(),
+						Arrays.asList(
+							HashMapBuilder.<String, Object>put(
+								"externalReferenceCode", "AA1"
+							).put(
+								"textObjectFieldName", "textObjectFieldValue1"
+							).put(
+								objectRelationshipAA_AAA.getName(),
+								Collections.singletonList(
+									HashMapBuilder.<String, Object>put(
+										"externalReferenceCode", "AAA1"
+									).put(
+										"textObjectFieldName",
+										"textObjectFieldValue1"
+									).build())
+							).build(),
+							HashMapBuilder.<String, Object>put(
+								"externalReferenceCode", "AA2"
+							).put(
+								"textObjectFieldName", "textObjectFieldValue1"
+							).build())
+					).build();
+				}
+			},
+			ObjectDefinitionConstants.SCOPE_COMPANY);
+
+		_defaultObjectEntryManager.updateObjectEntry(
+			_simpleDTOConverterContext, objectDefinitionA, objectEntry.getId(),
+			new ObjectEntry() {
+				{
+					externalReferenceCode = "A1";
+					properties = HashMapBuilder.<String, Object>put(
+						"textObjectFieldName", "textObjectFieldValue2"
+					).put(
+						objectRelationshipA_AA.getName(),
+						Arrays.asList(
+							HashMapBuilder.<String, Object>put(
+								"externalReferenceCode", "AA1"
+							).put(
+								"textObjectFieldName", "textObjectFieldValue2"
+							).put(
+								objectRelationshipAA_AAA.getName(),
+								Collections.singletonList(
+									HashMapBuilder.<String, Object>put(
+										"externalReferenceCode", "AAA1"
+									).put(
+										"textObjectFieldName",
+										"textObjectFieldValue2"
+									).build())
+							).build(),
+							HashMapBuilder.<String, Object>put(
+								"externalReferenceCode", "AA3"
+							).put(
+								"textObjectFieldName", "textObjectFieldValue2"
+							).build())
+					).build();
+				}
+			});
+
+		NestedFieldsContextThreadLocal.setNestedFieldsContext(
+			new NestedFieldsContext(
+				1, null,
+				Collections.singletonList(objectRelationshipA_AA.getName()),
+				null, null, null));
+
+		JSONAssert.assertEquals(
+			JSONUtil.put(
+				"properties",
+				JSONUtil.put(
+					"textObjectFieldName", "textObjectFieldValue1"
+				).put(
+					objectRelationshipA_AA.getName(),
+					JSONUtil.putAll(
+						JSONUtil.put(
+							"externalReferenceCode", "AA1"
+						).put(
+							"properties",
+							JSONUtil.put(
+								"textObjectFieldName", "textObjectFieldValue1"
+							).put(
+								objectRelationshipAA_AAA.getName(),
+								JSONUtil.putAll(
+									JSONUtil.put(
+										"externalReferenceCode", "AAA1"
+									).put(
+										"properties",
+										JSONUtil.put(
+											"textObjectFieldName",
+											"textObjectFieldValue1")
+									))
+							)
+						),
+						JSONUtil.put(
+							"externalReferenceCode", "AA2"
+						).put(
+							"properties",
+							JSONUtil.put(
+								"textObjectFieldName", "textObjectFieldValue1")
+						))
+				)
+			).toString(),
+			String.valueOf(
+				_defaultObjectEntryManager.getObjectEntryByVersion(
+					dtoConverterContext, "A1", objectDefinitionA, null, 1)),
+			JSONCompareMode.LENIENT);
+
+		TreeTestUtil.deleteObjectDefinitionHierarchy(
+			objectDefinitionLocalService,
+			new String[] {
+				objectDefinitionA.getName(), objectDefinitionAA.getName(),
+				objectDefinitionAAA.getName()
+			},
+			_objectEntryLocalService, _objectRelationshipLocalService);
 	}
 
 	@Test
