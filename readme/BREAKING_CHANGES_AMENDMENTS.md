@@ -893,3 +893,63 @@ This also narrows the anonymous fallback in LiferayOAuth2ResourceServerEnableWeb
 
 An application whose client authentication method is not none is only usable by a caller that holds a credential for it, so the response now follows the permission model the application already carries.
 ```
+
+----
+
+# f0294c0b53a93dc90235a1caf5f581286cf9c94a
+
+The commit message is missing a breaking change. The correct message is:
+
+```
+LPD-68415 handled select multiple false check
+
+# breaking
+
+## What modules/apps/journal/journal-service/src/main/java/com/liferay/journal/internal/util/JournalConverterImpl.java
+
+In the web content article XML returned by JournalArticle.getContent() and JournalArticle.getDocument(), a single selection select field no longer holds the selected value as the text of its dynamic-content element. The value is in an option child element, followed by an option-reference child element with the option's field reference, the same shape that select fields allowing multiple selections use. Code that reads the text of dynamic-content gets an empty string from JournalArticle.getDocument() and only whitespace from the parsed JournalArticle.getContent(), and getStringValue() returns the value and the option reference together. Read the option child element, or read the field values through JournalArticle.getDDMFormValues() or the Headless Delivery structured content API instead of parsing the article XML.
+
+## Why
+
+Templates that parse the article XML needed the option's field reference, not only its value.
+```
+
+----
+
+# 3652ca0511357a0b3b9a7d026d78d7bee522c6d8
+
+The commit message is missing a breaking change. The correct message is:
+
+```
+LPD-68415 added radio button check
+
+# breaking
+
+## What modules/apps/journal/journal-service/src/main/java/com/liferay/journal/internal/util/JournalConverterImpl.java
+
+In the web content article XML, the dynamic-content element of a radio field keeps the selected value as its text and also holds an option-reference child element. Once the XML from JournalArticle.getContent() is parsed, getText() on dynamic-content also returns the indentation around the child element, and getStringValue() includes the option reference. Use getTextTrim(), or read the field values through JournalArticle.getDDMFormValues().
+
+## Why
+
+Templates that parse the article XML needed the option's field reference, not only its value.
+```
+
+----
+
+# 66d8f2ff0cc148485b54cb0d99457842281d49a3
+
+The commit message is missing a breaking change. The correct message is:
+
+```
+LPD-68415 option references added to checkbox
+
+# breaking
+
+## What modules/apps/journal/journal-service/src/main/java/com/liferay/journal/internal/util/JournalConverterImpl.java
+
+In the web content article XML, the dynamic-content element of a multiple checkbox field keeps its value as its text and also holds one option-reference child element per selected option. A multiple checkbox field with only one option still holds true or an empty value, with no option-reference. Once the XML from JournalArticle.getContent() is parsed, getText() on dynamic-content also returns the indentation around the child elements, and getStringValue() includes the option references. Use getTextTrim(), or read the field values through JournalArticle.getDDMFormValues().
+
+## Why
+
+Templates that parse the article XML needed the options' field references, not only their values.
+```
