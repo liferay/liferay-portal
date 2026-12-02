@@ -78,9 +78,7 @@ public class FeatureFlagApplication extends Application {
 				throw new PrincipalException.MustBeOmniadmin(permissionChecker);
 			}
 		}
-		else if (!permissionChecker.isCompanyAdmin(
-					permissionChecker.getCompanyId())) {
-
+		else if (!permissionChecker.isCompanyAdmin()) {
 			throw new PrincipalException.MustBeCompanyAdmin(permissionChecker);
 		}
 

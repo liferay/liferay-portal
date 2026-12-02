@@ -60,15 +60,13 @@ public class AnalyticsSettingsContainerRequestFilter
 			return false;
 		}
 
-		long companyId = permissionChecker.getCompanyId();
-
-		if (permissionChecker.isCompanyAdmin(companyId)) {
+		if (permissionChecker.isCompanyAdmin()) {
 			return true;
 		}
 
 		try {
 			return _roleLocalService.hasUserRole(
-				permissionChecker.getUserId(), companyId,
+				permissionChecker.getUserId(), permissionChecker.getCompanyId(),
 				RoleConstants.ANALYTICS_ADMINISTRATOR, true);
 		}
 		catch (PortalException portalException) {
