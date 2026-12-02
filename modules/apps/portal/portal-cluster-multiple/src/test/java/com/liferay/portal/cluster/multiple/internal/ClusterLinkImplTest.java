@@ -5,15 +5,12 @@
 
 package com.liferay.portal.cluster.multiple.internal;
 
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.cluster.Address;
 import com.liferay.portal.kernel.cluster.Priority;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.NewEnv;
 import com.liferay.portal.kernel.util.ObjectValuePair;
-import com.liferay.portal.kernel.util.PropsKeys;
-import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
@@ -22,6 +19,7 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import java.io.Serializable;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -241,33 +239,28 @@ public class ClusterLinkImplTest extends BaseClusterTestCase {
 	}
 
 	private ClusterLinkImpl _getClusterLinkImpl(int channels) {
-		ClusterLinkImpl clusterLinkImpl = new ClusterLinkImpl() {
+		ClusterLinkImpl clusterLinkImpl = new ClusterLinkImpl();
 
-			@Override
-			protected void modified(Map<String, Object> properties) {
-				ReflectionTestUtil.setFieldValue(
-					this, "_clusterChannelFactory",
-					new TestClusterChannelFactory());
-			}
-
-		};
-
+		ReflectionTestUtil.setFieldValue(
+			clusterLinkImpl, "_clusterChannelFactory",
+			new TestClusterChannelFactory());
+		ReflectionTestUtil.setFieldValue(clusterLinkImpl, "_enabled", true);
 		ReflectionTestUtil.setFieldValue(
 			clusterLinkImpl, "_portalExecutorManager",
 			new MockPortalExecutorManager());
 
+		Map<String, String> channelNames = new HashMap<>();
+		Map<String, String> channelPropertiesLocations = new HashMap<>();
+
 		for (int i = 0; i < channels; i++) {
-			PropsUtil.set(
-				PropsKeys.CLUSTER_LINK_CHANNEL_NAME_TRANSPORT +
-					StringPool.PERIOD + i,
-				"test-channel-name-transport-" + i);
-			PropsUtil.set(
-				PropsKeys.CLUSTER_LINK_CHANNEL_PROPERTIES_TRANSPORT +
-					StringPool.PERIOD + i,
-				"test-channel-properties-transport-" + i);
+			channelNames.put(
+				String.valueOf(i), "test-channel-name-transport-" + i);
+			channelPropertiesLocations.put(
+				String.valueOf(i), "test-channel-properties-transport-" + i);
 		}
 
-		clusterLinkImpl.activate(Collections.emptyMap());
+		clusterLinkImpl.initialize(
+			Collections.emptyMap(), channelPropertiesLocations, channelNames);
 
 		return clusterLinkImpl;
 	}

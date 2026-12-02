@@ -33,7 +33,6 @@ import java.util.concurrent.ExecutorService;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -76,7 +75,12 @@ public class ClusterLinkImpl implements ClusterLink {
 	protected void activate(Map<String, Object> properties) {
 		_enabled = true;
 
-		modified(properties);
+		ClusterExecutorConfiguration clusterExecutorConfiguration =
+			ConfigurableUtil.createConfigurable(
+				ClusterExecutorConfiguration.class, properties);
+
+		_clusterChannelFactory = new JGroupsClusterChannelFactory(
+			clusterExecutorConfiguration);
 
 		initialize(
 			_getChannelSettings(
@@ -148,13 +152,6 @@ public class ClusterLinkImpl implements ClusterLink {
 		for (ClusterReceiver clusterReceiver : _clusterReceivers) {
 			clusterReceiver.openLatch();
 		}
-	}
-
-	@Modified
-	protected void modified(Map<String, Object> properties) {
-		_clusterChannelFactory = new JGroupsClusterChannelFactory(
-			ConfigurableUtil.createConfigurable(
-				ClusterExecutorConfiguration.class, properties));
 	}
 
 	protected void sendLocalMessage(Message message) {
