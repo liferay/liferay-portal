@@ -509,9 +509,8 @@ public class FIPSModeValidatorTest {
 					"FIPS_ENABLED", false)) {
 
 			FIPSModeValidator.validateJWSAlgorithm("HS256");
-			FIPSModeValidator.validateJWSAlgorithm(null);
-
 			FIPSModeValidator.validateJWSAlgorithm("HS256", new byte[1]);
+			FIPSModeValidator.validateJWSAlgorithm(null);
 			FIPSModeValidator.validateJWSAlgorithm(null, null);
 		}
 
@@ -523,6 +522,9 @@ public class FIPSModeValidatorTest {
 			FIPSModeValidator.validateJWSAlgorithm("ES384");
 			FIPSModeValidator.validateJWSAlgorithm("ES512");
 			FIPSModeValidator.validateJWSAlgorithm("EdDSA");
+			FIPSModeValidator.validateJWSAlgorithm("HS256", new byte[32]);
+			FIPSModeValidator.validateJWSAlgorithm("HS384", new byte[48]);
+			FIPSModeValidator.validateJWSAlgorithm("HS512", new byte[64]);
 			FIPSModeValidator.validateJWSAlgorithm("PS256");
 			FIPSModeValidator.validateJWSAlgorithm("PS384");
 			FIPSModeValidator.validateJWSAlgorithm("PS512");
@@ -530,28 +532,23 @@ public class FIPSModeValidatorTest {
 			FIPSModeValidator.validateJWSAlgorithm("RS384");
 			FIPSModeValidator.validateJWSAlgorithm("RS512");
 
-			_assertJWSAlgorithmNotAllowed(StringPool.BLANK);
 			_assertJWSAlgorithmNotAllowed("ES256K");
 			_assertJWSAlgorithmNotAllowed("HS1");
 			_assertJWSAlgorithmNotAllowed("HS256");
+			_assertJWSAlgorithmNotAllowed("HS256", new byte[31]);
+			_assertJWSAlgorithmNotAllowed("HS256", null);
 			_assertJWSAlgorithmNotAllowed("HS384");
+			_assertJWSAlgorithmNotAllowed("HS384", new byte[47]);
 			_assertJWSAlgorithmNotAllowed("HS512");
+			_assertJWSAlgorithmNotAllowed("HS512", new byte[63]);
 			_assertJWSAlgorithmNotAllowed("RS1");
+			_assertJWSAlgorithmNotAllowed("RS256", new byte[64]);
 			_assertJWSAlgorithmNotAllowed("RSA1_5");
 			_assertJWSAlgorithmNotAllowed("garbage");
 			_assertJWSAlgorithmNotAllowed("none");
 			_assertJWSAlgorithmNotAllowed("rs256");
+			_assertJWSAlgorithmNotAllowed(StringPool.BLANK);
 			_assertJWSAlgorithmNotAllowed(null);
-
-			FIPSModeValidator.validateJWSAlgorithm("HS256", new byte[32]);
-			FIPSModeValidator.validateJWSAlgorithm("HS384", new byte[48]);
-			FIPSModeValidator.validateJWSAlgorithm("HS512", new byte[64]);
-
-			_assertJWSAlgorithmNotAllowed("HS256", new byte[31]);
-			_assertJWSAlgorithmNotAllowed("HS256", null);
-			_assertJWSAlgorithmNotAllowed("HS384", new byte[47]);
-			_assertJWSAlgorithmNotAllowed("HS512", new byte[63]);
-			_assertJWSAlgorithmNotAllowed("RS256", new byte[64]);
 			_assertJWSAlgorithmNotAllowed(null, new byte[64]);
 		}
 	}

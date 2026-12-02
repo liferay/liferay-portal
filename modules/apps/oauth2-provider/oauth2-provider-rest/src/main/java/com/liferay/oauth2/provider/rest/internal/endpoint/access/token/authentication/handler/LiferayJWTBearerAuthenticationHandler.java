@@ -142,10 +142,10 @@ public class LiferayJWTBearerAuthenticationHandler
 					"No client was found for the JWT subject");
 			}
 
+			byte[] key = null;
+
 			String tokenEndpointAuthMethod =
 				client.getTokenEndpointAuthMethod();
-
-			byte[] key = null;
 
 			if (tokenEndpointAuthMethod.equals("client_secret_jwt")) {
 				String clientSecret = client.getClientSecret();
