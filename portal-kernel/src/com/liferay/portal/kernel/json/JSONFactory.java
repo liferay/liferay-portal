@@ -5,6 +5,8 @@
 
 package com.liferay.portal.kernel.json;
 
+import com.liferay.portal.kernel.template.TemplateRestricted;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +35,7 @@ public interface JSONFactory {
 
 	public <T> JSONArray createJSONArray(T[] array);
 
+	@TemplateRestricted
 	public <T> JSONDeserializer<T> createJSONDeserializer();
 
 	public JSONObject createJSONObject();
@@ -46,16 +49,20 @@ public interface JSONFactory {
 	public JSONTransformer createJavaScriptNormalizerJSONTransformer(
 		List<String> javaScriptAttributes);
 
+	@TemplateRestricted
 	public Object deserialize(JSONObject jsonObject);
 
+	@TemplateRestricted
 	public Object deserialize(String json);
 
 	public String getNullJSON();
 
 	public JSONObject getUnmodifiableJSONObject();
 
+	@TemplateRestricted
 	public Object looseDeserialize(String json);
 
+	@TemplateRestricted
 	public <T> T looseDeserialize(String json, Class<T> clazz);
 
 	public String looseSerialize(Object object);
