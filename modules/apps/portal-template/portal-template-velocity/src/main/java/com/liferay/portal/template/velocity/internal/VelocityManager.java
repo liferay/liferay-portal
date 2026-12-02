@@ -36,7 +36,6 @@ import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -145,25 +144,7 @@ public class VelocityManager extends BaseTemplateManager {
 		return _templateContextHelper;
 	}
 
-	@Modified
-	protected void modified(Map<String, Object> properties)
-		throws TemplateException {
-
-		_velocityEngineConfiguration = ConfigurableUtil.createConfigurable(
-			VelocityEngineConfiguration.class, properties);
-
-		_destroy();
-
-		_init();
-	}
-
 	private void _destroy() {
-		if (_velocityEngine == null) {
-			return;
-		}
-
-		_velocityEngine = null;
-
 		_templateContextHelper.removeAllHelperUtilities();
 	}
 
@@ -193,10 +174,6 @@ public class VelocityManager extends BaseTemplateManager {
 	}
 
 	private void _init() throws TemplateException {
-		if (_velocityEngine != null) {
-			return;
-		}
-
 		try (SafeCloseable safeCloseable = ThreadContextClassLoaderUtil.swap(
 				VelocityManager.class.getClassLoader())) {
 
@@ -287,7 +264,7 @@ public class VelocityManager extends BaseTemplateManager {
 	private ServiceRegistration<TemplateResourceLoader>
 		_templateResourceLoaderServiceRegistration;
 	private VelocityEngine _velocityEngine;
-	private volatile VelocityEngineConfiguration _velocityEngineConfiguration;
+	private VelocityEngineConfiguration _velocityEngineConfiguration;
 	private VelocityTemplateResourceCache _velocityTemplateResourceCache;
 	private VelocityTemplateResourceLoader _velocityTemplateResourceLoader;
 
