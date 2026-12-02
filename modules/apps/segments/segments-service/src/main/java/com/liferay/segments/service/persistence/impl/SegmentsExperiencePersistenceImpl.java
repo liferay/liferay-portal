@@ -678,105 +678,6 @@ public class SegmentsExperiencePersistenceImpl
 			finderCache, new Object[] {groupIds, active}, groupIds);
 	}
 
-	private CollectionPersistenceFinder
-		<SegmentsExperience, NoSuchExperienceException>
-			_collectionPersistenceFinderBySEERC_SESERC;
-
-	/**
-	 * Returns an ordered range of all the segments experiences where segmentsEntryERC = &#63; and segmentsEntryScopeERC = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>SegmentsExperienceModelImpl</code>.
-	 * </p>
-	 *
-	 * @param segmentsEntryERC the segments entry erc
-	 * @param segmentsEntryScopeERC the segments entry scope erc
-	 * @param start the lower bound of the range of segments experiences
-	 * @param end the upper bound of the range of segments experiences (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the ordered range of matching segments experiences
-	 */
-	@Override
-	public List<SegmentsExperience> findBySEERC_SESERC(
-		String segmentsEntryERC, String segmentsEntryScopeERC, int start,
-		int end, OrderByComparator<SegmentsExperience> orderByComparator,
-		boolean useFinderCache) {
-
-		return _collectionPersistenceFinderBySEERC_SESERC.find(
-			finderCache, new Object[] {segmentsEntryERC, segmentsEntryScopeERC},
-			start, end, orderByComparator, useFinderCache);
-	}
-
-	/**
-	 * Returns the first segments experience in the ordered set where segmentsEntryERC = &#63; and segmentsEntryScopeERC = &#63;.
-	 *
-	 * @param segmentsEntryERC the segments entry erc
-	 * @param segmentsEntryScopeERC the segments entry scope erc
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching segments experience
-	 * @throws NoSuchExperienceException if a matching segments experience could not be found
-	 */
-	@Override
-	public SegmentsExperience findBySEERC_SESERC_First(
-			String segmentsEntryERC, String segmentsEntryScopeERC,
-			OrderByComparator<SegmentsExperience> orderByComparator)
-		throws NoSuchExperienceException {
-
-		return _collectionPersistenceFinderBySEERC_SESERC.findFirst(
-			finderCache, new Object[] {segmentsEntryERC, segmentsEntryScopeERC},
-			orderByComparator);
-	}
-
-	/**
-	 * Returns the first segments experience in the ordered set where segmentsEntryERC = &#63; and segmentsEntryScopeERC = &#63;.
-	 *
-	 * @param segmentsEntryERC the segments entry erc
-	 * @param segmentsEntryScopeERC the segments entry scope erc
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching segments experience, or <code>null</code> if a matching segments experience could not be found
-	 */
-	@Override
-	public SegmentsExperience fetchBySEERC_SESERC_First(
-		String segmentsEntryERC, String segmentsEntryScopeERC,
-		OrderByComparator<SegmentsExperience> orderByComparator) {
-
-		return _collectionPersistenceFinderBySEERC_SESERC.fetchFirst(
-			finderCache, new Object[] {segmentsEntryERC, segmentsEntryScopeERC},
-			orderByComparator);
-	}
-
-	/**
-	 * Removes all the segments experiences where segmentsEntryERC = &#63; and segmentsEntryScopeERC = &#63; from the database.
-	 *
-	 * @param segmentsEntryERC the segments entry erc
-	 * @param segmentsEntryScopeERC the segments entry scope erc
-	 */
-	@Override
-	public void removeBySEERC_SESERC(
-		String segmentsEntryERC, String segmentsEntryScopeERC) {
-
-		_collectionPersistenceFinderBySEERC_SESERC.remove(
-			finderCache,
-			new Object[] {segmentsEntryERC, segmentsEntryScopeERC});
-	}
-
-	/**
-	 * Returns the number of segments experiences where segmentsEntryERC = &#63; and segmentsEntryScopeERC = &#63;.
-	 *
-	 * @param segmentsEntryERC the segments entry erc
-	 * @param segmentsEntryScopeERC the segments entry scope erc
-	 * @return the number of matching segments experiences
-	 */
-	@Override
-	public int countBySEERC_SESERC(
-		String segmentsEntryERC, String segmentsEntryScopeERC) {
-
-		return _collectionPersistenceFinderBySEERC_SESERC.count(
-			finderCache,
-			new Object[] {segmentsEntryERC, segmentsEntryScopeERC});
-	}
-
 	private FilterCollectionPersistenceFinder
 		<SegmentsExperience, NoSuchExperienceException>
 			_collectionPersistenceFinderByG_SEERC_SESERC;
@@ -1689,6 +1590,115 @@ public class SegmentsExperiencePersistenceImpl
 			finderCache, new Object[] {groupId, plid, active}, groupId);
 	}
 
+	private CollectionPersistenceFinder
+		<SegmentsExperience, NoSuchExperienceException>
+			_collectionPersistenceFinderByC_SEERC_SESERC;
+
+	/**
+	 * Returns an ordered range of all the segments experiences where companyId = &#63; and segmentsEntryERC = &#63; and segmentsEntryScopeERC = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>SegmentsExperienceModelImpl</code>.
+	 * </p>
+	 *
+	 * @param companyId the company ID
+	 * @param segmentsEntryERC the segments entry erc
+	 * @param segmentsEntryScopeERC the segments entry scope erc
+	 * @param start the lower bound of the range of segments experiences
+	 * @param end the upper bound of the range of segments experiences (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching segments experiences
+	 */
+	@Override
+	public List<SegmentsExperience> findByC_SEERC_SESERC(
+		long companyId, String segmentsEntryERC, String segmentsEntryScopeERC,
+		int start, int end,
+		OrderByComparator<SegmentsExperience> orderByComparator,
+		boolean useFinderCache) {
+
+		return _collectionPersistenceFinderByC_SEERC_SESERC.find(
+			finderCache,
+			new Object[] {companyId, segmentsEntryERC, segmentsEntryScopeERC},
+			start, end, orderByComparator, useFinderCache);
+	}
+
+	/**
+	 * Returns the first segments experience in the ordered set where companyId = &#63; and segmentsEntryERC = &#63; and segmentsEntryScopeERC = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param segmentsEntryERC the segments entry erc
+	 * @param segmentsEntryScopeERC the segments entry scope erc
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching segments experience
+	 * @throws NoSuchExperienceException if a matching segments experience could not be found
+	 */
+	@Override
+	public SegmentsExperience findByC_SEERC_SESERC_First(
+			long companyId, String segmentsEntryERC,
+			String segmentsEntryScopeERC,
+			OrderByComparator<SegmentsExperience> orderByComparator)
+		throws NoSuchExperienceException {
+
+		return _collectionPersistenceFinderByC_SEERC_SESERC.findFirst(
+			finderCache,
+			new Object[] {companyId, segmentsEntryERC, segmentsEntryScopeERC},
+			orderByComparator);
+	}
+
+	/**
+	 * Returns the first segments experience in the ordered set where companyId = &#63; and segmentsEntryERC = &#63; and segmentsEntryScopeERC = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param segmentsEntryERC the segments entry erc
+	 * @param segmentsEntryScopeERC the segments entry scope erc
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching segments experience, or <code>null</code> if a matching segments experience could not be found
+	 */
+	@Override
+	public SegmentsExperience fetchByC_SEERC_SESERC_First(
+		long companyId, String segmentsEntryERC, String segmentsEntryScopeERC,
+		OrderByComparator<SegmentsExperience> orderByComparator) {
+
+		return _collectionPersistenceFinderByC_SEERC_SESERC.fetchFirst(
+			finderCache,
+			new Object[] {companyId, segmentsEntryERC, segmentsEntryScopeERC},
+			orderByComparator);
+	}
+
+	/**
+	 * Removes all the segments experiences where companyId = &#63; and segmentsEntryERC = &#63; and segmentsEntryScopeERC = &#63; from the database.
+	 *
+	 * @param companyId the company ID
+	 * @param segmentsEntryERC the segments entry erc
+	 * @param segmentsEntryScopeERC the segments entry scope erc
+	 */
+	@Override
+	public void removeByC_SEERC_SESERC(
+		long companyId, String segmentsEntryERC, String segmentsEntryScopeERC) {
+
+		_collectionPersistenceFinderByC_SEERC_SESERC.remove(
+			finderCache,
+			new Object[] {companyId, segmentsEntryERC, segmentsEntryScopeERC});
+	}
+
+	/**
+	 * Returns the number of segments experiences where companyId = &#63; and segmentsEntryERC = &#63; and segmentsEntryScopeERC = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param segmentsEntryERC the segments entry erc
+	 * @param segmentsEntryScopeERC the segments entry scope erc
+	 * @return the number of matching segments experiences
+	 */
+	@Override
+	public int countByC_SEERC_SESERC(
+		long companyId, String segmentsEntryERC, String segmentsEntryScopeERC) {
+
+		return _collectionPersistenceFinderByC_SEERC_SESERC.count(
+			finderCache,
+			new Object[] {companyId, segmentsEntryERC, segmentsEntryScopeERC});
+	}
+
 	private FilterCollectionPersistenceFinder
 		<SegmentsExperience, NoSuchExperienceException>
 			_collectionPersistenceFinderByG_SEERC_SESERC_P_A;
@@ -2595,48 +2605,6 @@ public class SegmentsExperiencePersistenceImpl
 					FinderColumn.Type.BOOLEAN, "=", true, true,
 					SegmentsExperience::isActive));
 
-		_collectionPersistenceFinderBySEERC_SESERC =
-			new CollectionPersistenceFinder<>(
-				this,
-				new FinderPath(
-					FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-					"findBySEERC_SESERC",
-					new String[] {
-						String.class.getName(), String.class.getName(),
-						Integer.class.getName(), Integer.class.getName(),
-						OrderByComparator.class.getName()
-					},
-					new String[] {"segmentsEntryERC", "segmentsEntryScopeERC"},
-					true),
-				new FinderPath(
-					FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-					"findBySEERC_SESERC",
-					new String[] {
-						String.class.getName(), String.class.getName()
-					},
-					new String[] {"segmentsEntryERC", "segmentsEntryScopeERC"},
-					0, 3, true, null),
-				new FinderPath(
-					FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-					"countBySEERC_SESERC",
-					new String[] {
-						String.class.getName(), String.class.getName()
-					},
-					new String[] {"segmentsEntryERC", "segmentsEntryScopeERC"},
-					0, 3, false, null),
-				_SQL_SELECT_SEGMENTSEXPERIENCE_WHERE,
-				_SQL_COUNT_SEGMENTSEXPERIENCE_WHERE,
-				SegmentsExperienceModelImpl.ORDER_BY_JPQL, _ENTITY_ALIAS_PREFIX,
-				"", "", null,
-				new FinderColumn<>(
-					"segmentsExperience.", "segmentsEntryERC",
-					FinderColumn.Type.STRING, "=", true, true,
-					SegmentsExperience::getSegmentsEntryERC),
-				new FinderColumn<>(
-					"segmentsExperience.", "segmentsEntryScopeERC",
-					FinderColumn.Type.STRING, "=", true, true,
-					SegmentsExperience::getSegmentsEntryScopeERC));
-
 		_collectionPersistenceFinderByG_SEERC_SESERC =
 			new FilterCollectionPersistenceFinder<>(
 				this, SegmentsExperience::getSegmentsExperienceId,
@@ -2849,6 +2817,60 @@ public class SegmentsExperiencePersistenceImpl
 					FinderColumn.Type.BOOLEAN, "=", true, true,
 					SegmentsExperience::isActive));
 
+		_collectionPersistenceFinderByC_SEERC_SESERC =
+			new CollectionPersistenceFinder<>(
+				this,
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
+					"findByC_SEERC_SESERC",
+					new String[] {
+						Long.class.getName(), String.class.getName(),
+						String.class.getName(), Integer.class.getName(),
+						Integer.class.getName(),
+						OrderByComparator.class.getName()
+					},
+					new String[] {
+						"companyId", "segmentsEntryERC", "segmentsEntryScopeERC"
+					},
+					true),
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
+					"findByC_SEERC_SESERC",
+					new String[] {
+						Long.class.getName(), String.class.getName(),
+						String.class.getName()
+					},
+					new String[] {
+						"companyId", "segmentsEntryERC", "segmentsEntryScopeERC"
+					},
+					0, 6, true, null),
+				new FinderPath(
+					FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
+					"countByC_SEERC_SESERC",
+					new String[] {
+						Long.class.getName(), String.class.getName(),
+						String.class.getName()
+					},
+					new String[] {
+						"companyId", "segmentsEntryERC", "segmentsEntryScopeERC"
+					},
+					0, 6, false, null),
+				_SQL_SELECT_SEGMENTSEXPERIENCE_WHERE,
+				_SQL_COUNT_SEGMENTSEXPERIENCE_WHERE,
+				SegmentsExperienceModelImpl.ORDER_BY_JPQL, _ENTITY_ALIAS_PREFIX,
+				"", "", null,
+				new FinderColumn<>(
+					"segmentsExperience.", "companyId", FinderColumn.Type.LONG,
+					"=", true, true, SegmentsExperience::getCompanyId),
+				new FinderColumn<>(
+					"segmentsExperience.", "segmentsEntryERC",
+					FinderColumn.Type.STRING, "=", true, true,
+					SegmentsExperience::getSegmentsEntryERC),
+				new FinderColumn<>(
+					"segmentsExperience.", "segmentsEntryScopeERC",
+					FinderColumn.Type.STRING, "=", true, true,
+					SegmentsExperience::getSegmentsEntryScopeERC));
+
 		_collectionPersistenceFinderByG_SEERC_SESERC_P_A =
 			new FilterCollectionPersistenceFinder<>(
 				this, SegmentsExperience::getSegmentsExperienceId,
@@ -3001,4 +3023,4 @@ public class SegmentsExperiencePersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1571464547
+// LIFERAY-SERVICE-BUILDER-HASH:1283838452

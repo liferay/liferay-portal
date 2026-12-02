@@ -141,6 +141,11 @@ public interface SegmentsExperienceLocalService
 	public SegmentsExperience createSegmentsExperience(
 		long segmentsExperienceId);
 
+	public void deleteCompanySegmentsEntrySegmentsExperiences(
+			long companyId, String segmentsEntryERC,
+			String segmentsEntryScopeERC)
+		throws PortalException;
+
 	/**
 	 * @throws PortalException
 	 */
@@ -150,10 +155,6 @@ public interface SegmentsExperienceLocalService
 
 	public void deleteSegmentsEntrySegmentsExperiences(
 			long groupId, String segmentsEntryERC, String segmentsEntryScopeERC)
-		throws PortalException;
-
-	public void deleteSegmentsEntrySegmentsExperiences(
-			String segmentsEntryERC, String segmentsEntryScopeERC)
 		throws PortalException;
 
 	/**
@@ -496,4 +497,4 @@ public interface SegmentsExperienceLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1550055812
+// LIFERAY-SERVICE-BUILDER-HASH:867097706

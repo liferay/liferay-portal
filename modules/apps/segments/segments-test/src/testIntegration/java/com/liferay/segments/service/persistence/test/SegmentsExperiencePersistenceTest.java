@@ -300,15 +300,6 @@ public class SegmentsExperiencePersistenceTest {
 	}
 
 	@Test
-	public void testCountBySEERC_SESERC() throws Exception {
-		_persistence.countBySEERC_SESERC("", "");
-
-		_persistence.countBySEERC_SESERC("null", "null");
-
-		_persistence.countBySEERC_SESERC((String)null, (String)null);
-	}
-
-	@Test
 	public void testCountByG_SEERC_SESERC() throws Exception {
 		_persistence.countByG_SEERC_SESERC(RandomTestUtil.nextLong(), "", "");
 
@@ -361,6 +352,15 @@ public class SegmentsExperiencePersistenceTest {
 			RandomTestUtil.randomBoolean());
 
 		_persistence.countByG_P_A(0L, 0L, RandomTestUtil.randomBoolean());
+	}
+
+	@Test
+	public void testCountByC_SEERC_SESERC() throws Exception {
+		_persistence.countByC_SEERC_SESERC(RandomTestUtil.nextLong(), "", "");
+
+		_persistence.countByC_SEERC_SESERC(0L, "null", "null");
+
+		_persistence.countByC_SEERC_SESERC(0L, (String)null, (String)null);
 	}
 
 	@Test
@@ -818,4 +818,4 @@ public class SegmentsExperiencePersistenceTest {
 	private ClassLoader _dynamicQueryClassLoader;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:962451920
+// LIFERAY-SERVICE-BUILDER-HASH:1391242301

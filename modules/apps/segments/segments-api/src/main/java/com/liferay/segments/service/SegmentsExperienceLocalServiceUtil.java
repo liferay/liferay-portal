@@ -156,6 +156,15 @@ public class SegmentsExperienceLocalServiceUtil {
 		return getService().createSegmentsExperience(segmentsExperienceId);
 	}
 
+	public static void deleteCompanySegmentsEntrySegmentsExperiences(
+			long companyId, String segmentsEntryERC,
+			String segmentsEntryScopeERC)
+		throws PortalException {
+
+		getService().deleteCompanySegmentsEntrySegmentsExperiences(
+			companyId, segmentsEntryERC, segmentsEntryScopeERC);
+	}
+
 	/**
 	 * @throws PortalException
 	 */
@@ -172,14 +181,6 @@ public class SegmentsExperienceLocalServiceUtil {
 
 		getService().deleteSegmentsEntrySegmentsExperiences(
 			groupId, segmentsEntryERC, segmentsEntryScopeERC);
-	}
-
-	public static void deleteSegmentsEntrySegmentsExperiences(
-			String segmentsEntryERC, String segmentsEntryScopeERC)
-		throws PortalException {
-
-		getService().deleteSegmentsEntrySegmentsExperiences(
-			segmentsEntryERC, segmentsEntryScopeERC);
 	}
 
 	/**
@@ -634,4 +635,4 @@ public class SegmentsExperienceLocalServiceUtil {
 			SegmentsExperienceLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1858071132
+// LIFERAY-SERVICE-BUILDER-HASH:-1620986406
