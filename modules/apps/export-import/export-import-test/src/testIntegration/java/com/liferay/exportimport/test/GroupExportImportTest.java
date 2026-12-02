@@ -498,7 +498,6 @@ public class GroupExportImportTest {
 			ResourceConstants.SCOPE_INDIVIDUAL,
 			String.valueOf(fileEntry.getFileEntryId()), role.getRoleId(),
 			new String[0]);
-
 		_resourcePermissionLocalService.setResourcePermissions(
 			TestPropsValues.getCompanyId(), Group.class.getName(),
 			ResourceConstants.SCOPE_INDIVIDUAL,

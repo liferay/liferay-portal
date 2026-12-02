@@ -31,7 +31,7 @@ const SUBTITLES: Record<
 			'import-complete-sites-and-spaces-from-your-file,-including-all-their-pages,-content,-settings,-and-permissions'
 		),
 		spaces: Liferay.Language.get(
-			'import-complete-spaces-from-your-file,-including-all-their-content,-and-permissions'
+			'import-complete-spaces-from-your-file,-including-all-their-content-and-permissions'
 		),
 	},
 };

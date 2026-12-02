@@ -35,7 +35,7 @@ describe('getScopeSubtitle', () => {
 			'import',
 			false,
 			true,
-			'import-complete-spaces-from-your-file,-including-all-their-content,-and-permissions',
+			'import-complete-spaces-from-your-file,-including-all-their-content-and-permissions',
 		],
 		[
 			'import',
