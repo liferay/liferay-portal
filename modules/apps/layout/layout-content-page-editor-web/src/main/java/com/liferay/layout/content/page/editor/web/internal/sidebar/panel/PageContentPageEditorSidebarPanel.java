@@ -16,18 +16,20 @@ import com.liferay.portal.kernel.service.permission.LayoutPermission;
 
 import java.util.Locale;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author Eudaldo Alonso
  */
-@Component(
-	property = "service.ranking:Integer=400",
-	service = ContentPageEditorSidebarPanel.class
-)
 public class PageContentPageEditorSidebarPanel
 	implements ContentPageEditorSidebarPanel {
+
+	public PageContentPageEditorSidebarPanel(
+		Language language, LayoutPermission layoutPermission,
+		LayoutContentModelResourcePermission modelResourcePermission) {
+
+		_language = language;
+		_layoutPermission = layoutPermission;
+		_modelResourcePermission = modelResourcePermission;
+	}
 
 	@Override
 	public String getIcon() {
@@ -69,13 +71,8 @@ public class PageContentPageEditorSidebarPanel
 	private static final Log _log = LogFactoryUtil.getLog(
 		PageContentPageEditorSidebarPanel.class);
 
-	@Reference
-	private Language _language;
-
-	@Reference
-	private LayoutPermission _layoutPermission;
-
-	@Reference
-	private LayoutContentModelResourcePermission _modelResourcePermission;
+	private final Language _language;
+	private final LayoutPermission _layoutPermission;
+	private final LayoutContentModelResourcePermission _modelResourcePermission;
 
 }

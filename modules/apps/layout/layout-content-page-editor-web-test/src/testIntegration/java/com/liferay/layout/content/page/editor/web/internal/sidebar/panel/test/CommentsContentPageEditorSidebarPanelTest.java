@@ -11,6 +11,7 @@ import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -19,6 +20,9 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+
+import java.util.List;
+import java.util.Objects;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -43,6 +47,8 @@ public class CommentsContentPageEditorSidebarPanelTest {
 	@Before
 	public void setUp() throws Exception {
 		_group = GroupTestUtil.addGroup();
+		_commentsContentPageEditorSidebarPanel =
+			_getContentPageEditorSidebarPanel();
 	}
 
 	@Test
@@ -66,11 +72,33 @@ public class CommentsContentPageEditorSidebarPanelTest {
 				launchSetDraftLayout.getPlid(), -1));
 	}
 
-	@Inject(
-		filter = "component.name=com.liferay.layout.content.page.editor.web.internal.sidebar.panel.CommentsContentPageEditorSidebarPanel"
-	)
+	private ContentPageEditorSidebarPanel _getContentPageEditorSidebarPanel() {
+		List<ContentPageEditorSidebarPanel> contentPageEditorSidebarPanels =
+			ReflectionTestUtil.getFieldValue(
+				_contentPageEditorDisplayContextProvider,
+				"_contentPageEditorSidebarPanels");
+
+		for (ContentPageEditorSidebarPanel contentPageEditorSidebarPanel :
+				contentPageEditorSidebarPanels) {
+
+			if (Objects.equals(
+					contentPageEditorSidebarPanel.getId(), "comments")) {
+
+				return contentPageEditorSidebarPanel;
+			}
+		}
+
+		return null;
+	}
+
 	private ContentPageEditorSidebarPanel
 		_commentsContentPageEditorSidebarPanel;
+
+	@Inject(
+		filter = "component.name=com.liferay.layout.content.page.editor.web.internal.display.context.ContentPageEditorDisplayContextProvider",
+		type = Inject.NoType.class
+	)
+	private Object _contentPageEditorDisplayContextProvider;
 
 	@DeleteAfterTestRun
 	private Group _group;

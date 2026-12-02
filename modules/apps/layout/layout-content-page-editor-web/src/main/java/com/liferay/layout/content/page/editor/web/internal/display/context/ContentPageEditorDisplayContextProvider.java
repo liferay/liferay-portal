@@ -17,6 +17,13 @@ import com.liferay.layout.content.page.editor.sidebar.panel.ContentPageEditorSid
 import com.liferay.layout.content.page.editor.web.internal.configuration.PageEditorConfiguration;
 import com.liferay.layout.content.page.editor.web.internal.manager.FragmentCollectionManager;
 import com.liferay.layout.content.page.editor.web.internal.manager.FragmentEntryLinkManager;
+import com.liferay.layout.content.page.editor.web.internal.sidebar.panel.BrowserContentPageEditorSidebarPanel;
+import com.liferay.layout.content.page.editor.web.internal.sidebar.panel.CommentsContentPageEditorSidebarPanel;
+import com.liferay.layout.content.page.editor.web.internal.sidebar.panel.FragmentsContentPageEditorSidebarPanel;
+import com.liferay.layout.content.page.editor.web.internal.sidebar.panel.MappingContentPageEditorSidebarPanel;
+import com.liferay.layout.content.page.editor.web.internal.sidebar.panel.PageContentPageEditorSidebarPanel;
+import com.liferay.layout.content.page.editor.web.internal.sidebar.panel.PageDesignOptionsSidebarPanel;
+import com.liferay.layout.content.page.editor.web.internal.sidebar.panel.PageRulesPageEditorSidebarPanel;
 import com.liferay.layout.manager.ContentManager;
 import com.liferay.layout.manager.LayoutLockManager;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
@@ -26,9 +33,8 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureRelElementVariationLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureRelLocalService;
+import com.liferay.layout.security.permission.resource.LayoutContentModelResourcePermission;
 import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
-import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.language.Language;
@@ -54,14 +60,13 @@ import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
@@ -83,7 +88,7 @@ public class ContentPageEditorDisplayContextProvider {
 
 		if (Objects.equals(className, Layout.class.getName())) {
 			return new ContentPageLayoutEditorDisplayContext(
-				_getContentPageEditorSidebarPanels(), _contentManager,
+				_contentPageEditorSidebarPanels, _contentManager,
 				_fragmentCollectionManager, _fragmentEntryLinkManager,
 				_fragmentEntryLinkLocalService,
 				_frontendTokenDefinitionRegistry, _groupLocalService,
@@ -107,7 +112,7 @@ public class ContentPageEditorDisplayContextProvider {
 
 		if (Objects.equals(className, LayoutUtilityPageEntry.class.getName())) {
 			return new ContentPageEditorLayoutUtilityPageEntryDisplayContext(
-				_getContentPageEditorSidebarPanels(), _contentManager,
+				_contentPageEditorSidebarPanels, _contentManager,
 				_fragmentCollectionManager, _fragmentEntryLinkManager,
 				_fragmentEntryLinkLocalService,
 				_frontendTokenDefinitionRegistry, httpServletRequest,
@@ -143,7 +148,7 @@ public class ContentPageEditorDisplayContextProvider {
 		}
 
 		return new ContentPageEditorLayoutPageTemplateDisplayContext(
-			_getContentPageEditorSidebarPanels(), _contentManager,
+			_contentPageEditorSidebarPanels, _contentManager,
 			_fragmentCollectionManager, _fragmentEntryLinkManager,
 			_fragmentEntryLinkLocalService, _frontendTokenDefinitionRegistry,
 			httpServletRequest, _infoItemServiceRegistry,
@@ -161,18 +166,26 @@ public class ContentPageEditorDisplayContextProvider {
 	}
 
 	@Activate
-	protected void activate(
-		BundleContext bundleContext, Map<String, Object> properties) {
-
-		_serviceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext, ContentPageEditorSidebarPanel.class);
+	protected void activate(Map<String, Object> properties) {
+		_contentPageEditorSidebarPanels = Arrays.asList(
+			new FragmentsContentPageEditorSidebarPanel(
+				_language, _layoutPermission),
+			new BrowserContentPageEditorSidebarPanel(
+				_language, _layoutPermission,
+				_layoutContentModelResourcePermission),
+			new PageDesignOptionsSidebarPanel(_language, _layoutPermission),
+			new PageRulesPageEditorSidebarPanel(
+				_language, _layoutPermission,
+				_layoutContentModelResourcePermission),
+			new PageContentPageEditorSidebarPanel(
+				_language, _layoutPermission,
+				_layoutContentModelResourcePermission),
+			new MappingContentPageEditorSidebarPanel(
+				_language, _layoutLocalService, _layoutPermission),
+			new CommentsContentPageEditorSidebarPanel(
+				_language, _layoutLocalService, _layoutPermission));
 
 		modified(properties);
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerList.close();
 	}
 
 	@Modified
@@ -181,14 +194,10 @@ public class ContentPageEditorDisplayContextProvider {
 			PageEditorConfiguration.class, properties);
 	}
 
-	private List<ContentPageEditorSidebarPanel>
-		_getContentPageEditorSidebarPanels() {
-
-		return _serviceTrackerList.toList();
-	}
-
 	@Reference
 	private ContentManager _contentManager;
+
+	private List<ContentPageEditorSidebarPanel> _contentPageEditorSidebarPanels;
 
 	@Reference
 	private FragmentCollectionManager _fragmentCollectionManager;
@@ -219,6 +228,10 @@ public class ContentPageEditorDisplayContextProvider {
 
 	@Reference
 	private Language _language;
+
+	@Reference
+	private LayoutContentModelResourcePermission
+		_layoutContentModelResourcePermission;
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;
@@ -276,9 +289,6 @@ public class ContentPageEditorDisplayContextProvider {
 	@Reference
 	private SegmentsExperimentRelLocalService
 		_segmentsExperimentRelLocalService;
-
-	private volatile ServiceTrackerList<ContentPageEditorSidebarPanel>
-		_serviceTrackerList;
 
 	@Reference
 	private Staging _staging;
