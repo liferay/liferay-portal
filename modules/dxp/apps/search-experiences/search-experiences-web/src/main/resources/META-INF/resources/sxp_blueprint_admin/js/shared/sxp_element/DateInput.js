@@ -70,8 +70,8 @@ function DateInput({disabled, name, setFieldTouched, setFieldValue, value}) {
 				}
 				weekdaysShort={dateUtils.getWeekdaysShort()}
 				years={{
-					end: 2024,
-					start: 1997,
+					end: new Date().getFullYear() + 25,
+					start: new Date().getFullYear() - 50,
 				}}
 			/>
 
