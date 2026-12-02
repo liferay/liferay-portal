@@ -9,9 +9,11 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.UserGroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserGroupTestUtil;
@@ -22,6 +24,9 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.saml.opensaml.integration.field.expression.handler.registry.UserFieldExpressionHandlerRegistry;
 import com.liferay.saml.opensaml.integration.processor.UserProcessor;
 import com.liferay.saml.opensaml.integration.processor.factory.UserProcessorFactory;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -63,12 +68,62 @@ public class UserProcessorFactoryTest {
 	public void testMembershipUserGroups() throws Exception {
 		_user = UserTestUtil.addUser();
 
-		_userGroup = UserGroupTestUtil.addUserGroup();
+		UserGroup userGroup = UserGroupTestUtil.addUserGroup();
 
-		_assertProcess(_userGroup.getName());
+		_userGroups.add(userGroup);
+
+		_assertProcess(userGroup.getName());
 
 		_assertProcess(null);
 		_assertProcess();
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext();
+
+		serviceContext.setAttribute(
+			"SamlIdpEntityId", RandomTestUtil.randomString());
+
+		ServiceContextThreadLocal.pushServiceContext(serviceContext);
+
+		try {
+			User user1 = UserTestUtil.addUser();
+
+			_users.add(user1);
+
+			String userGroupName = RandomTestUtil.randomString();
+
+			_process(serviceContext, user1, userGroupName);
+
+			userGroup = _userGroupLocalService.getUserGroup(
+				user1.getCompanyId(), userGroupName);
+
+			_userGroups.add(userGroup);
+
+			User user2 = UserTestUtil.addUser();
+
+			_users.add(user2);
+
+			_process(serviceContext, user2, userGroupName);
+
+			Assert.assertTrue(
+				_userGroupLocalService.hasUserUserGroup(
+					user2.getUserId(), userGroup.getUserGroupId()));
+
+			_process(serviceContext, user1);
+
+			Assert.assertFalse(
+				_userGroupLocalService.hasUserUserGroup(
+					user1.getUserId(), userGroup.getUserGroupId()));
+
+			_process(serviceContext, user2);
+
+			Assert.assertFalse(
+				_userGroupLocalService.hasUserUserGroup(
+					user2.getUserId(), userGroup.getUserGroupId()));
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
 	}
 
 	private void _assertProcess(String... userGroupName) throws Exception {
@@ -131,6 +186,19 @@ public class UserProcessorFactoryTest {
 		_user = user2;
 	}
 
+	private void _process(
+			ServiceContext serviceContext, User user, String... userGroupNames)
+		throws Exception {
+
+		UserProcessor userProcessor = _userProcessorFactory.create(
+			user, _userFieldExpressionHandlerRegistry);
+
+		userProcessor.setValueArray(
+			String.class, "membership:userGroups", userGroupNames);
+
+		userProcessor.process(serviceContext);
+	}
+
 	private void _setValueArray(
 		UserProcessor userProcessor, String fieldExpression, String value) {
 
@@ -146,16 +214,19 @@ public class UserProcessorFactoryTest {
 	private UserFieldExpressionHandlerRegistry
 		_userFieldExpressionHandlerRegistry;
 
-	@DeleteAfterTestRun
-	private UserGroup _userGroup;
-
 	@Inject
 	private UserGroupLocalService _userGroupLocalService;
+
+	@DeleteAfterTestRun
+	private final List<UserGroup> _userGroups = new ArrayList<>();
 
 	@Inject
 	private UserLocalService _userLocalService;
 
 	@Inject
 	private UserProcessorFactory _userProcessorFactory;
+
+	@DeleteAfterTestRun
+	private final List<User> _users = new ArrayList<>();
 
 }

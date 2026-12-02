@@ -2193,6 +2193,17 @@ test('LPD-56047: Verify User Group membership deletions from the IdP only apply 
 	});
 
 	await test.step('LPD-56047 AC1 TC2: Verify the User Group membership from the Default IdP was not removed', async () => {
+		const spUserAccount =
+			await spApiHelpers.headlessAdminUser.getUserAccountByEmailAddress(
+				userAccount.emailAddress
+			);
+
+		expect(
+			spUserAccount.userGroupBriefs.map(
+				(userGroupBrief) => userGroupBrief.name
+			)
+		).toContain(userGroup.name);
+
 		await serverAdministrationPage.executeScript(script);
 
 		await expect(
@@ -2215,11 +2226,22 @@ test('LPD-56047: Verify User Group membership deletions from the IdP only apply 
 	});
 
 	await test.step('LPD-56047 AC1 TC1: Verify the User Group membership was removed', async () => {
+		const spUserAccount =
+			await spApiHelpers.headlessAdminUser.getUserAccountByEmailAddress(
+				userAccount.emailAddress
+			);
+
+		expect(
+			spUserAccount.userGroupBriefs.map(
+				(userGroupBrief) => userGroupBrief.name
+			)
+		).not.toContain(userGroup.name);
+
 		await serverAdministrationPage.executeScript(script);
 
 		await expect(
 			await localhostAdminPage.getByText(DEFAULT_IDP_NAME)
-		).toBeHidden();
+		).toBeVisible();
 	});
 });
 
