@@ -44,6 +44,7 @@ PageBarActionsDisplayContext pageBarActionsDisplayContext = new PageBarActionsDi
 	/>
 
 	<clay:dropdown-menu
+		aria-label="<%= user.getFullName() %>"
 		cssClass="border ml-2 rounded-circle text-secondary"
 		displayType="unstyled"
 		dropdownItems="<%= pageBarActionsDisplayContext.getUserDropdownItems() %>"
