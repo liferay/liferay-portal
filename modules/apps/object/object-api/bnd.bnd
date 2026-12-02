@@ -44,7 +44,6 @@ Export-Package:\
 	com.liferay.object.model.bag,\
 	com.liferay.object.model.listener,\
 	com.liferay.object.modifiable.system,\
-	com.liferay.object.odata.filter.expression.field.predicate.provider,\
 	com.liferay.object.petra.sql.dsl,\
 	com.liferay.object.related.models,\
 	com.liferay.object.relationship.util,\
