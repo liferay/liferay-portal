@@ -370,7 +370,7 @@ public class VerifyProcessTrackerOSGiCommands {
 
 		if (verifyProcessHolder == null) {
 			throw new IllegalArgumentException(
-				"No verify processes exists for " + bundleSymbolicName);
+				"No verify process exists for " + bundleSymbolicName);
 		}
 
 		return verifyProcessHolder.getVerifyProcess();
