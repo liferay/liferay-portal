@@ -336,6 +336,42 @@ describe('DesignLibraryAssetsFDSPropsTransformer', () => {
 		expect(screen.queryByText('default')).not.toBeInTheDocument();
 	});
 
+	it('shows the Draft label in the title of a draft design asset', () => {
+		renderTitleCell({
+			...DELETABLE_ITEM,
+			embedded: {...DELETABLE_ITEM.embedded, status: 'Draft'},
+		});
+
+		expect(screen.getByText('draft')).toBeInTheDocument();
+	});
+
+	it.each([['Approved'], [undefined]])(
+		'does not show the Draft label in the title when the status is %s',
+		(status) => {
+			renderTitleCell({
+				...DELETABLE_ITEM,
+				embedded: {...DELETABLE_ITEM.embedded, status},
+			});
+
+			expect(screen.getByText('Style Book')).toBeInTheDocument();
+			expect(screen.queryByText('draft')).not.toBeInTheDocument();
+		}
+	);
+
+	it('shows the default icon and the Draft label in the title of a default design asset with unpublished changes', () => {
+		renderTitleCell({
+			...DELETABLE_ITEM,
+			embedded: {
+				...DELETABLE_ITEM.embedded,
+				markedAsDefault: true,
+				status: 'Draft',
+			},
+		});
+
+		expect(screen.getByText('default')).toBeInTheDocument();
+		expect(screen.getByText('draft')).toBeInTheDocument();
+	});
+
 	it('enables the delete bulk action when every selected asset can be deleted', () => {
 		expect(
 			getBulkAction('delete').isDisabled({

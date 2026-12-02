@@ -17,11 +17,13 @@ const STYLE_BOOK_ENTRY_CLASS_NAME =
 
 const _renderLinkRenderer = ({
 	actions,
+	draft,
 	itemData,
 	markedAsDefault,
 	onRowClick,
 }: {
 	actions: any;
+	draft?: boolean;
 	itemData: any;
 	markedAsDefault?: boolean;
 	onRowClick?: () => void;
@@ -30,6 +32,7 @@ const _renderLinkRenderer = ({
 		<div onClick={onRowClick}>
 			<LinkRenderer
 				actions={actions as any}
+				draft={draft}
 				itemData={itemData as any}
 				markedAsDefault={markedAsDefault}
 				options={{actionId: 'edit'}}
@@ -194,5 +197,74 @@ describe('LinkRenderer', () => {
 
 		expect(href).toContain('_fragment_portlet_backURL=');
 		expect(href).toContain('_fragment_portlet_redirect=');
+	});
+
+	it.each([
+		[true, 'draft', 1],
+		[false, '', 0],
+	])(
+		'shows the Draft label next to the link only when draft is %s',
+		(draft, description, draftLabelCount) => {
+			_renderLinkRenderer({
+				actions: [
+					{
+						data: {id: 'edit'},
+						href: '/fragment',
+						label: 'edit',
+					},
+				],
+				draft,
+				itemData: {
+					entryClassName: FRAGMENT_COLLECTION_CLASS_NAME,
+					name: 'Set 1',
+				},
+			});
+
+			const link = screen.getByRole('link', {name: 'Set 1'});
+
+			expect(link).toHaveAccessibleDescription(description);
+			expect(within(link).queryByText('draft')).not.toBeInTheDocument();
+			expect(screen.queryAllByText('draft')).toHaveLength(
+				draftLabelCount
+			);
+		}
+	);
+
+	it('describes the link as draft and default when draft and markedAsDefault are true', () => {
+		_renderLinkRenderer({
+			actions: [
+				{
+					data: {id: 'edit'},
+					href: '/fragment',
+					label: 'edit',
+				},
+			],
+			draft: true,
+			itemData: {
+				entryClassName: FRAGMENT_COLLECTION_CLASS_NAME,
+				name: 'Set 1',
+			},
+			markedAsDefault: true,
+		});
+
+		expect(
+			screen.getByRole('link', {name: 'Set 1'})
+		).toHaveAccessibleDescription('draft default');
+	});
+
+	it('shows the Draft label next to the plain text when no action matches the actionId', () => {
+		_renderLinkRenderer({
+			actions: [],
+			draft: true,
+			itemData: {
+				entryClassName: FRAGMENT_COLLECTION_CLASS_NAME,
+				name: 'Set 1',
+			},
+		});
+
+		expect(screen.queryByRole('link')).not.toBeInTheDocument();
+		expect(screen.getByText('Set 1')).toBeInTheDocument();
+		expect(screen.getByText('draft')).toBeInTheDocument();
+		expect(screen.queryByText('default')).not.toBeInTheDocument();
 	});
 });
