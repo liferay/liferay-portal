@@ -456,6 +456,11 @@ function get_parent_playwright_project_dirs {
 		playwright_project_dir=$(get_playwright_project_dir)
 	fi
 
+	if [[ -z ${playwright_project_dir} ]]
+	then
+		return
+	fi
+
 	current_playwright_project_dir=${playwright_project_dir}
 
 	while [[ "${current_playwright_project_dir}" != "/" ]] && [[ "${current_playwright_project_dir}" != "${_PLAYWRIGHT_BASE_DIR}" ]]
