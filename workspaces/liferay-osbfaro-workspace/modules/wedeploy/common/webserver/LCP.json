@@ -57,7 +57,7 @@
 		}
 	},
 	"id": "webserver",
-	"image": "liferaycloud/nginx:1.24.0-6.1.1",
+	"image": "liferaycloud/nginx:1.31.9-6.15.0",
 	"kind": "Deployment",
 	"livenessProbe": {
 		"failureThreshold": 3,

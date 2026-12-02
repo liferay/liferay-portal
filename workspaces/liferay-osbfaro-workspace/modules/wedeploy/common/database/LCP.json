@@ -6,7 +6,7 @@
 		}
 	},
 	"id": "database",
-	"image": "liferaycloud/database:5.5.1",
+	"image": "liferaycloud/database:5.17.3",
 	"kind": "Deployment",
 	"livenessProbe": {
 		"failureThreshold": 3,

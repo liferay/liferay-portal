@@ -9,7 +9,7 @@
 		}
 	},
 	"id": "search",
-	"image": "liferaycloud/elasticsearch:8.19.12-5.7.0",
+	"image": "liferaycloud/elasticsearch:8.19.26-5.11.0",
 	"kind": "StatefulSet",
 	"livenessProbe": {
 		"httpGet": {

@@ -14,7 +14,7 @@
 		}
 	},
 	"id": "backup",
-	"image": "liferaycloud/backup:5.19.0",
+	"image": "liferaycloud/backup:5.43.1",
 	"kind": "Deployment",
 	"livenessProbe": {
 		"failureThreshold": 5,
