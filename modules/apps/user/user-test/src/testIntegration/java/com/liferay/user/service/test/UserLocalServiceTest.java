@@ -605,6 +605,7 @@ public class UserLocalServiceTest {
 				_userLocalService.authenticateByUserId(
 					_company.getCompanyId(), user.getUserId(),
 					RandomTestUtil.randomString(), null, null, resultsMap));
+
 			Assert.assertTrue(resultsMap.isEmpty());
 
 			Assert.assertEquals(
@@ -612,6 +613,7 @@ public class UserLocalServiceTest {
 				_userLocalService.authenticateByUserId(
 					user.getCompanyId(), user.getUserId(),
 					RandomTestUtil.randomString(), null, null, resultsMap));
+
 			Assert.assertEquals(user.getUserId(), resultsMap.get("userId"));
 		}
 		finally {
