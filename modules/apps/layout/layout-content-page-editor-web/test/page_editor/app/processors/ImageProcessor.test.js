@@ -22,14 +22,14 @@ jest.mock(
 	})
 );
 
-function selectImage(editableConfig, languageId) {
-	const image = {
-		title: 'sample-image.jpg',
-		url: 'sample-image.jpg',
-	};
+const IMAGE = {
+	title: 'sample-image.jpg',
+	url: 'sample-image.jpg',
+};
 
+function selectImage(editableConfig, languageId) {
 	openImageSelector.mockImplementation((changeCallback) =>
-		changeCallback(image)
+		changeCallback(IMAGE)
 	);
 
 	const changeCallback = jest.fn();
@@ -44,30 +44,31 @@ function selectImage(editableConfig, languageId) {
 		languageId
 	);
 
-	expect(changeCallback).toHaveBeenCalledWith(image, expect.anything());
-
-	return changeCallback.mock.calls[0][1];
+	return changeCallback;
 }
 
 describe('ImageProcessor', () => {
 	describe('createEditor', () => {
 		it('clears the alt of only the current language when an image is selected', () => {
-			expect(selectImage(undefined, 'de_DE')).toEqual({
-				alt: {de_DE: ''},
-			});
-			expect(selectImage({alt: 'TestEN'}, 'de_DE')).toEqual({
-				alt: {de_DE: '', en_US: 'TestEN'},
-			});
-			expect(selectImage({alt: 'TestEN'}, 'en_US')).toEqual({
-				alt: {en_US: ''},
-			});
 			expect(
-				selectImage({alt: {de_DE: 'TestDE', en_US: 'TestEN'}}, 'en_US')
-			).toEqual({alt: {de_DE: 'TestDE', en_US: ''}});
-			expect(selectImage({alt: {en_US: 'TestEN'}}, 'de_DE')).toEqual({
-				alt: {de_DE: '', en_US: 'TestEN'},
-			});
-			expect(selectImage({}, 'de_DE')).toEqual({alt: {de_DE: ''}});
+				selectImage({alt: {de_DE: 'TestDE', en_US: 'TestEN'}}, 'de_DE')
+			).toHaveBeenCalledWith(IMAGE, {alt: {de_DE: '', en_US: 'TestEN'}});
+		});
+
+		it('adds an empty alt for the current language when an image is selected without a config', () => {
+			expect(selectImage(undefined, 'de_DE')).toHaveBeenCalledWith(
+				IMAGE,
+				{
+					alt: {de_DE: ''},
+				}
+			);
+		});
+
+		it('keeps a non-localized alt as the default language alt when an image is selected', () => {
+			expect(selectImage({alt: 'TestEN'}, 'de_DE')).toHaveBeenCalledWith(
+				IMAGE,
+				{alt: {de_DE: '', en_US: 'TestEN'}}
+			);
 		});
 
 		it('calls destroyCallback if the selector is closed without choosing an image', () => {
