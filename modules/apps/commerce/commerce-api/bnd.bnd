@@ -2,7 +2,6 @@ Bundle-Name: Liferay Commerce API
 Bundle-SymbolicName: com.liferay.commerce.api
 Bundle-Version: 114.0.0
 Export-Package:\
-	com.liferay.commerce.address,\
 	com.liferay.commerce.checkout.helper,\
 	com.liferay.commerce.configuration,\
 	com.liferay.commerce.constants,\
