@@ -24,7 +24,7 @@ import com.liferay.dynamic.data.mapping.storage.DDMStorageAdapterSaveRequest;
 import com.liferay.dynamic.data.mapping.storage.DDMStorageAdapterSaveResponse;
 import com.liferay.dynamic.data.mapping.storage.StorageType;
 import com.liferay.dynamic.data.mapping.util.DDM;
-import com.liferay.dynamic.data.mapping.util.DDMBeanTranslator;
+import com.liferay.dynamic.data.mapping.util.DDMBeanTranslatorUtil;
 import com.liferay.dynamic.data.mapping.validator.DDMFormValuesValidator;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -47,7 +47,7 @@ public class StorageEngineManagerImpl implements StorageEngineManager {
 		throws PortalException {
 
 		com.liferay.dynamic.data.mapping.storage.DDMFormValues
-			translatedDDMFormValues = _ddmBeanTranslator.translate(
+			translatedDDMFormValues = DDMBeanTranslatorUtil.translate(
 				ddmFormValues);
 
 		_validate(translatedDDMFormValues, serviceContext);
@@ -103,7 +103,7 @@ public class StorageEngineManagerImpl implements StorageEngineManager {
 					classPK, ddmForm
 				).build());
 
-		return _ddmBeanTranslator.translate(
+		return DDMBeanTranslatorUtil.translate(
 			ddmStorageAdapterGetResponse.getDDMFormValues());
 	}
 
@@ -113,7 +113,7 @@ public class StorageEngineManagerImpl implements StorageEngineManager {
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		return _ddmBeanTranslator.translate(
+		return DDMBeanTranslatorUtil.translate(
 			_ddm.getDDMFormValues(
 				ddmStructureId, fieldNamespace, serviceContext));
 	}
@@ -125,7 +125,7 @@ public class StorageEngineManagerImpl implements StorageEngineManager {
 		throws PortalException {
 
 		com.liferay.dynamic.data.mapping.storage.DDMFormValues
-			translatedDDMFormValues = _ddmBeanTranslator.translate(
+			translatedDDMFormValues = DDMBeanTranslatorUtil.translate(
 				ddmFormValues);
 
 		_validate(translatedDDMFormValues, serviceContext);
@@ -177,9 +177,6 @@ public class StorageEngineManagerImpl implements StorageEngineManager {
 
 	@Reference
 	private DDM _ddm;
-
-	@Reference
-	private DDMBeanTranslator _ddmBeanTranslator;
 
 	@Reference
 	private DDMFormValuesValidator _ddmFormValuesValidator;

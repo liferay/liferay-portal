@@ -23,7 +23,7 @@ import com.liferay.dynamic.data.mapping.kernel.DDMFormValues;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMStructureService;
-import com.liferay.dynamic.data.mapping.util.DDMBeanTranslator;
+import com.liferay.dynamic.data.mapping.util.DDMBeanTranslatorUtil;
 import com.liferay.dynamic.data.mapping.util.DDMIndexer;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
 import com.liferay.expando.kernel.service.ExpandoTableLocalService;
@@ -779,7 +779,7 @@ public class DocumentResourceImpl extends BaseDocumentResourceImpl {
 				serviceContext.setAttribute(
 					DDMFormValues.class.getName() + StringPool.POUND +
 						ddmStructure.getStructureId(),
-					_ddmBeanTranslator.translate(ddmFormValues));
+					DDMBeanTranslatorUtil.translate(ddmFormValues));
 			}
 		}
 
@@ -1157,9 +1157,6 @@ public class DocumentResourceImpl extends BaseDocumentResourceImpl {
 
 	@Reference
 	private AssetTagLocalService _assetTagLocalService;
-
-	@Reference
-	private DDMBeanTranslator _ddmBeanTranslator;
 
 	@Reference
 	private DDMIndexer _ddmIndexer;

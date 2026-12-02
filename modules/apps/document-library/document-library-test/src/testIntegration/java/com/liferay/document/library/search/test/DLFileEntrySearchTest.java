@@ -31,7 +31,7 @@ import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.search.TestOrderHelper;
 import com.liferay.dynamic.data.mapping.util.DDM;
-import com.liferay.dynamic.data.mapping.util.DDMBeanTranslator;
+import com.liferay.dynamic.data.mapping.util.DDMBeanTranslatorUtil;
 import com.liferay.dynamic.data.mapping.util.DDMIndexer;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -349,7 +349,7 @@ public class DLFileEntrySearchTest extends BaseSearchTestCase {
 		String content = "Content: Enterprise. Open Source. For Life.";
 
 		DDMFormValues ddmFormValues = createDDMFormValues(
-			_ddmBeanTranslator.translate(ddmStructure.getDDMForm()));
+			DDMBeanTranslatorUtil.translate(ddmStructure.getDDMForm()));
 
 		for (String keyword : keywords) {
 			ddmFormValues.addDDMFormFieldValue(
@@ -635,9 +635,6 @@ public class DLFileEntrySearchTest extends BaseSearchTestCase {
 
 	@Inject
 	private DDM _ddm;
-
-	@Inject
-	private DDMBeanTranslator _ddmBeanTranslator;
 
 	@Inject
 	private DDMIndexer _ddmIndexer;

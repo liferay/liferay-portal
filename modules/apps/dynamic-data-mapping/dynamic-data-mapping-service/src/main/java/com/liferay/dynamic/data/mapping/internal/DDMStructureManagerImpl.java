@@ -10,7 +10,7 @@ import com.liferay.dynamic.data.mapping.kernel.DDMStructure;
 import com.liferay.dynamic.data.mapping.kernel.DDMStructureManager;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.util.DDM;
-import com.liferay.dynamic.data.mapping.util.DDMBeanTranslator;
+import com.liferay.dynamic.data.mapping.util.DDMBeanTranslatorUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -37,7 +37,7 @@ public class DDMStructureManagerImpl implements DDMStructureManager {
 		throws PortalException {
 
 		com.liferay.dynamic.data.mapping.model.DDMForm translatedDDMForm =
-			_ddmBeanTranslator.translate(ddmForm);
+			DDMBeanTranslatorUtil.translate(ddmForm);
 
 		com.liferay.dynamic.data.mapping.model.DDMStructure ddmStructure =
 			_ddmStructureLocalService.addStructure(
@@ -99,7 +99,7 @@ public class DDMStructureManagerImpl implements DDMStructureManager {
 		throws PortalException {
 
 		com.liferay.dynamic.data.mapping.model.DDMForm copyDDMForm =
-			_ddmBeanTranslator.translate(ddmForm);
+			DDMBeanTranslatorUtil.translate(ddmForm);
 
 		com.liferay.dynamic.data.mapping.model.DDMStructure ddmStructure =
 			_ddmStructureLocalService.updateStructure(
@@ -124,9 +124,6 @@ public class DDMStructureManagerImpl implements DDMStructureManager {
 
 	@Reference
 	private DDM _ddm;
-
-	@Reference
-	private DDMBeanTranslator _ddmBeanTranslator;
 
 	@Reference
 	private DDMStructureLocalService _ddmStructureLocalService;

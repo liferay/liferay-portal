@@ -17,7 +17,7 @@ import com.liferay.dynamic.data.mapping.kernel.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.kernel.DDMFormValues;
 import com.liferay.dynamic.data.mapping.kernel.LocalizedValue;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
-import com.liferay.dynamic.data.mapping.util.DDMBeanTranslator;
+import com.liferay.dynamic.data.mapping.util.DDMBeanTranslatorUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
@@ -244,7 +244,7 @@ public class DLVideoExternalShortcutResolverTest {
 		DDMStructure ddmStructure = ddmStructures.get(0);
 
 		DDMFormValues ddmFormValues = new DDMFormValues(
-			_ddmBeanTranslator.translate(ddmStructure.getDDMForm()));
+			DDMBeanTranslatorUtil.translate(ddmStructure.getDDMForm()));
 
 		ddmFormValues.addAvailableLocale(LocaleUtil.getSiteDefault());
 		ddmFormValues.addDDMFormFieldValue(
@@ -316,9 +316,6 @@ public class DLVideoExternalShortcutResolverTest {
 	}
 
 	private static final String _HOST = "localhost";
-
-	@Inject
-	private DDMBeanTranslator _ddmBeanTranslator;
 
 	@Inject
 	private DLAppLocalService _dlAppLocalService;

@@ -21,7 +21,7 @@ import com.liferay.document.library.util.DLFileEntryTypeUtil;
 import com.liferay.dynamic.data.mapping.kernel.DDMFormValues;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.storage.DDMStorageEngineManager;
-import com.liferay.dynamic.data.mapping.util.DDMBeanTranslator;
+import com.liferay.dynamic.data.mapping.util.DDMBeanTranslatorUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.repository.model.FileEntry;
@@ -113,7 +113,7 @@ public class FileEntryTypeDLAppServiceWrapper extends DLAppServiceWrapper {
 			serviceContext.setAttribute(
 				DDMFormValues.class.getName() + StringPool.POUND +
 					ddmStructure.getStructureId(),
-				_ddmBeanTranslator.translate(
+				DDMBeanTranslatorUtil.translate(
 					_ddmStorageEngineManager.getDDMFormValues(
 						dlFileEntryMetadata.getDDMStorageId())));
 		}
@@ -151,9 +151,6 @@ public class FileEntryTypeDLAppServiceWrapper extends DLAppServiceWrapper {
 				"the-document-type-does-not-exist-in-the-destination-site");
 		}
 	}
-
-	@Reference
-	private DDMBeanTranslator _ddmBeanTranslator;
 
 	@Reference
 	private DDMStorageEngineManager _ddmStorageEngineManager;

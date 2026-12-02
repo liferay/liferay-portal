@@ -33,7 +33,7 @@ import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
-import com.liferay.dynamic.data.mapping.util.DDMBeanTranslator;
+import com.liferay.dynamic.data.mapping.util.DDMBeanTranslatorUtil;
 import com.liferay.dynamic.data.mapping.util.DDMUtil;
 import com.liferay.exportimport.kernel.configuration.ExportImportConfigurationParameterMapFactoryUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
@@ -302,7 +302,7 @@ public class StagingImplTest {
 						dlFileEntryType.getFileEntryTypeId()))) {
 
 			DDMFormValues ddmFormValues = new DDMFormValues(
-				_ddmBeanTranslator.translate(ddmStructure.getDDMForm()));
+				DDMBeanTranslatorUtil.translate(ddmStructure.getDDMForm()));
 
 			ddmFormValues.addAvailableLocale(LocaleUtil.US);
 			ddmFormValues.setDefaultLocale(LocaleUtil.US);
@@ -348,7 +348,7 @@ public class StagingImplTest {
 		DDMStructure ddmStructure = ddmStructures.get(0);
 
 		DDMFormValues ddmFormValues = new DDMFormValues(
-			_ddmBeanTranslator.translate(ddmStructure.getDDMForm()));
+			DDMBeanTranslatorUtil.translate(ddmStructure.getDDMForm()));
 
 		ddmFormValues.addAvailableLocale(LocaleUtil.getSiteDefault());
 		ddmFormValues.addDDMFormFieldValue(
@@ -760,9 +760,6 @@ public class StagingImplTest {
 
 	@Inject
 	private AssetTagLocalService _assetTagLocalService;
-
-	@Inject
-	private DDMBeanTranslator _ddmBeanTranslator;
 
 	@Inject
 	private DDMStructureLocalService _ddmStructureLocalService;
