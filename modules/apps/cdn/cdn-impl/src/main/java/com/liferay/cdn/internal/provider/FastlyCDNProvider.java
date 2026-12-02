@@ -22,7 +22,9 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Gianmarco Brunialti Masera
  */
-@Component(service = CDNProvider.class)
+@Component(
+	property = "cdn.provider.key=fastly", service = CDNProvider.class
+)
 public class FastlyCDNProvider implements CDNProvider {
 
 	@Override

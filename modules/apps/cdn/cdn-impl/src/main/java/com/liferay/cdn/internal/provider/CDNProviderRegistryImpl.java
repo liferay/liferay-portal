@@ -8,7 +8,6 @@ package com.liferay.cdn.internal.provider;
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
-import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -57,9 +56,7 @@ public class CDNProviderRegistryImpl implements CDNProviderRegistry {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, CDNProvider.class, null,
-			ServiceReferenceMapperFactory.createFromFunction(
-				bundleContext, CDNProvider::getKey));
+			bundleContext, CDNProvider.class, "cdn.provider.key");
 	}
 
 	@Deactivate
