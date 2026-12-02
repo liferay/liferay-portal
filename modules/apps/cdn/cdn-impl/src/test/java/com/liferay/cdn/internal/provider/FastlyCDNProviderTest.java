@@ -92,16 +92,22 @@ public class FastlyCDNProviderTest {
 			endpoint
 		);
 
+		String cacheTag1 = RandomTestUtil.randomString();
+		String cacheTag2 = RandomTestUtil.randomString();
+
 		Assert.assertEquals(
 			_STATUS,
 			_fastlyCDNProvider.purgeByCacheTags(
-				Arrays.asList("a", "b"), _cdnConfiguration, _CREDENTIAL, true));
+				Arrays.asList(cacheTag1, cacheTag2), _cdnConfiguration,
+				_CREDENTIAL, true));
 
 		_assertOptions(
 			StringBundler.concat(endpoint, "/service/", _SERVICE_ID, "/purge"));
 
 		Assert.assertEquals("1", _options.getHeader("Fastly-Soft-Purge"));
-		Assert.assertEquals("a b", _options.getHeader("Surrogate-Key"));
+		Assert.assertEquals(
+			StringBundler.concat(cacheTag1, " ", cacheTag2),
+			_options.getHeader("Surrogate-Key"));
 
 		_fastlyCDNProvider.purgeByCacheTags(
 			Arrays.asList(RandomTestUtil.randomString()), _cdnConfiguration,
