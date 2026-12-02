@@ -121,7 +121,11 @@ public class PIMConnectorFieldMappingsUtilTest {
 			Collections.emptyList(),
 			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts("r_images/"));
 		Assert.assertEquals(
-			Collections.emptyList(),
+			Arrays.asList("r_images", "title"),
+			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts(
+				"/r_images/title"));
+		Assert.assertEquals(
+			Arrays.asList("r_images", "title"),
 			PIMConnectorFieldMappingsUtil.getSourceFieldPathParts(
 				"r_images//title"));
 		Assert.assertEquals(

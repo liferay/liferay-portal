@@ -43,6 +43,12 @@ describe('sourceFieldPath', () => {
 	it('parses and joins a source field path', () => {
 		expect(parseSourceFieldPath('')).toEqual([]);
 		expect(parseSourceFieldPath('sku')).toEqual(['sku']);
+		expect(parseSourceFieldPath('/sku')).toEqual([]);
+		expect(parseSourceFieldPath('r_images/')).toEqual([]);
+		expect(parseSourceFieldPath('r_images//caption')).toEqual([
+			'r_images',
+			'caption',
+		]);
 		expect(parseSourceFieldPath('r_images/r_sizes/width')).toEqual([
 			'r_images',
 			'r_sizes',
