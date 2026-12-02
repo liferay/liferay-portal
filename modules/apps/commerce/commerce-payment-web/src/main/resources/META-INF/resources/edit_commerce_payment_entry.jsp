@@ -132,12 +132,14 @@ portletDisplay.setURLBack(backURL);
 								<p class="mb-0"><%= commercePaymentEntryDisplayContext.getTotalAmountFormatted() %></p>
 							</commerce-ui:info-box>
 
-							<commerce-ui:info-box
-								elementClasses="py-3"
-								title='<%= LanguageUtil.get(request, "delivery") %>'
-							>
-								<p class="mb-0"><%= commercePaymentEntryDisplayContext.getDeliveryFormatted() %></p>
-							</commerce-ui:info-box>
+							<c:if test="<%= commercePaymentEntryDisplayContext.isRelatedToOrder() %>">
+								<commerce-ui:info-box
+									elementClasses="py-3"
+									title='<%= LanguageUtil.get(request, "delivery") %>'
+								>
+									<p class="mb-0"><%= commercePaymentEntryDisplayContext.getDeliveryFormatted() %></p>
+								</commerce-ui:info-box>
+							</c:if>
 
 							<commerce-ui:info-box
 								elementClasses="py-3"

@@ -17,7 +17,6 @@ import com.liferay.commerce.product.service.CommerceChannelService;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -66,8 +65,7 @@ public class CommercePaymentPortlet extends MVCPortlet {
 			CommercePaymentEntryDisplayContext
 				commercePaymentEntryDisplayContext =
 					new CommercePaymentEntryDisplayContext(
-						_classNameLocalService, _commerceChannelService,
-						_commerceCurrencyService,
+						_commerceChannelService, _commerceCurrencyService,
 						_commercePaymentEntryModelResourcePermission,
 						_commercePaymentEntryRefundTypeRegistry,
 						_commercePaymentEntryService,
@@ -86,9 +84,6 @@ public class CommercePaymentPortlet extends MVCPortlet {
 
 		super.render(renderRequest, renderResponse);
 	}
-
-	@Reference
-	private ClassNameLocalService _classNameLocalService;
 
 	@Reference
 	private CommerceChannelService _commerceChannelService;

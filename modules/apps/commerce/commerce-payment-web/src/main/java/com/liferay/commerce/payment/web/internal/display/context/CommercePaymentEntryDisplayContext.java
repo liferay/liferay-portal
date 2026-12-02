@@ -32,7 +32,6 @@ import com.liferay.portal.kernel.portlet.PortletProvider;
 import com.liferay.portal.kernel.portlet.PortletProviderUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
@@ -59,7 +58,6 @@ import java.util.List;
 public class CommercePaymentEntryDisplayContext {
 
 	public CommercePaymentEntryDisplayContext(
-			ClassNameLocalService classNameLocalService,
 			CommerceChannelService commerceChannelService,
 			CommerceCurrencyService commerceCurrencyService,
 			ModelResourcePermission<CommercePaymentEntry>
@@ -74,7 +72,6 @@ public class CommercePaymentEntryDisplayContext {
 			Portal portal)
 		throws PortalException {
 
-		_classNameLocalService = classNameLocalService;
 		_commerceChannelService = commerceChannelService;
 		_commerceCurrencyService = commerceCurrencyService;
 		_commercePaymentEntryModelResourcePermission =
@@ -190,6 +187,10 @@ public class CommercePaymentEntryDisplayContext {
 	}
 
 	public String getDeliveryFormatted() throws PortalException {
+		if (!isRelatedToOrder()) {
+			return StringPool.BLANK;
+		}
+
 		CommerceOrder commerceOrder =
 			CommerceOrderLocalServiceUtil.getCommerceOrder(
 				_relatedCommercePaymentEntry.getClassPK());
@@ -379,7 +380,7 @@ public class CommercePaymentEntryDisplayContext {
 			true, _commercePaymentRequestHelper.getLocale(),
 			_commercePaymentEntryService.getRefundedAmount(
 				_relatedCommercePaymentEntry.getCompanyId(),
-				_classNameLocalService.getClassNameId(CommerceOrder.class),
+				_relatedCommercePaymentEntry.getClassNameId(),
 				_relatedCommercePaymentEntry.getClassPK()));
 	}
 
@@ -481,7 +482,6 @@ public class CommercePaymentEntryDisplayContext {
 			_commercePaymentRequestHelper.getCompanyId(), currencyCode);
 	}
 
-	private final ClassNameLocalService _classNameLocalService;
 	private final CommerceChannelService _commerceChannelService;
 	private final CommerceCurrencyService _commerceCurrencyService;
 	private final CommercePaymentEntry _commercePaymentEntry;
