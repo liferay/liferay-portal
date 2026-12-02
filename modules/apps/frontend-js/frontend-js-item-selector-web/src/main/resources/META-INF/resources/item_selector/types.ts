@@ -52,10 +52,12 @@ export interface CMSFile {
 	description: string;
 	embedded: {
 		file?: {
+			id?: number;
 			link?: {
 				href?: string;
 			};
 			mimeType: string;
+			name?: string;
 			thumbnailURL: string;
 		};
 		id: number;
