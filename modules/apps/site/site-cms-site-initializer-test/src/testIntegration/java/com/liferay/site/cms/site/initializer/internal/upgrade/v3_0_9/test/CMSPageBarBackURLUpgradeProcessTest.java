@@ -117,12 +117,10 @@ public class CMSPageBarBackURLUpgradeProcessTest {
 		String layoutBackURL = "/web/guest";
 		String layoutBackURLTitle = RandomTestUtil.randomString();
 
+		_testUpgrade(fragmentEntryLink, group, "Back", layoutBackURL, null);
 		_testUpgrade(
 			fragmentEntryLink, group, "Go to " + layoutBackURLTitle,
 			layoutBackURL, layoutBackURLTitle);
-
-		_testUpgrade(fragmentEntryLink, group, "Back", layoutBackURL, null);
-
 		_testUpgrade(fragmentEntryLink, group, null, null, layoutBackURLTitle);
 	}
 
