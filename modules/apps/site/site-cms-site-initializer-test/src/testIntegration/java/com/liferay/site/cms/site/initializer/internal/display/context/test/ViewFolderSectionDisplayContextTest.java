@@ -475,7 +475,6 @@ public class ViewFolderSectionDisplayContextTest
 		String href = jsonObject.getString("href");
 
 		Assert.assertTrue(
-			href,
 			href.contains(
 				StringBundler.concat(
 					"/e/edit-folder/",
