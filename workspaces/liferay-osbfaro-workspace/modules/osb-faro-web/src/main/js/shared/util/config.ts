@@ -77,7 +77,7 @@ export function buildConfig({
 		urls[`${camelCase(pageFriendlyURL)}URL`] = url;
 	}
 
-	return Object.freeze({
+	const config = Object.freeze({
 		...urls,
 		channelId,
 		channels: channels ?? null,
@@ -92,5 +92,30 @@ export function buildConfig({
 		navigationItems: navigationItems ?? null,
 		params: Object.freeze(pageParams),
 		signOutURL,
+	});
+
+	// The page URLs come from the pages the server found. Reading one that is
+	// not there would silently link to the current page, so report it.
+
+	const reportedKeys = new Set<string>();
+
+	return new Proxy(config, {
+		get(target, key, receiver) {
+			if (
+				typeof key === 'string' &&
+				key.endsWith('URL') &&
+				!(key in target) &&
+				!reportedKeys.has(key)
+			) {
+				reportedKeys.add(key);
+
+				// eslint-disable-next-line no-console
+				console.error(
+					`Unable to find the page for config.${key}. Its links point to the current page.`
+				);
+			}
+
+			return Reflect.get(target, key, receiver);
+		},
 	}) as Config;
 }
