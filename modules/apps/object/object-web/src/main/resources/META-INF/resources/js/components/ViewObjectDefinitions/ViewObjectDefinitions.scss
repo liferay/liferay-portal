@@ -1,15 +1,21 @@
 @import 'atlas-custom-properties/_variables';
 
 .lfr__object-web-view-object-definitions {
+	// stylelint-disable-next-line property-no-unknown
+	container-type: inline-size;
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: center;
 
 	&-card {
-		min-width: 900px;
+		flex: 1 1 30rem;
+		min-width: 0;
 	}
 
 	&-card-header {
 		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
 		justify-content: space-between;
 		width: 100%;
 	}
@@ -18,6 +24,11 @@
 		&-container {
 			margin: 1.5rem;
 			width: 256px;
+
+			// stylelint-disable-next-line at-rule-no-unknown
+			@container (max-width: 52rem) {
+				width: calc(100% - 3rem);
+			}
 		}
 
 		&-header {
