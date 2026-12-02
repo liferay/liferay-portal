@@ -37,11 +37,20 @@ export async function navigateTo({
 	page: Page;
 	pageName: string;
 }) {
-	await page
+	const locator = page
 		.getByRole('link', {name: pageName})
 		.or(page.getByRole('menuitem', {name: pageName}))
-		.first()
-		.click();
+		.first();
+
+	const href = await locator.getAttribute('href');
+
+	await locator.click();
+
+	if (href && !href.startsWith('#')) {
+		const {pathname} = new URL(href, page.url());
+
+		await page.waitForURL((url) => url.pathname === pathname);
+	}
 
 	await waitForLoading(page);
 }
