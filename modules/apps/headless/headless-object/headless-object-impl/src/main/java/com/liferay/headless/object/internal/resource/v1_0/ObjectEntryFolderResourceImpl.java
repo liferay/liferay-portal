@@ -18,12 +18,14 @@ import com.liferay.object.constants.ObjectActionKeys;
 import com.liferay.object.constants.ObjectConstants;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
 import com.liferay.object.constants.ObjectPortletKeys;
+import com.liferay.object.entry.folder.subscription.util.ObjectEntryFolderSubscriptionUtil;
 import com.liferay.object.exception.NoSuchObjectEntryFolderException;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryFolderService;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.portal.kernel.exception.NoSuchGroupException;
 import com.liferay.portal.kernel.exception.NoSuchModelException;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -59,6 +61,7 @@ import com.liferay.portal.vulcan.util.SearchUtil;
 import com.liferay.sharing.configuration.SharingConfiguration;
 import com.liferay.sharing.configuration.SharingConfigurationFactory;
 import com.liferay.sharing.security.permission.SharingPermission;
+import com.liferay.subscription.service.SubscriptionLocalService;
 import com.liferay.trash.TrashHelper;
 
 import jakarta.ws.rs.NotSupportedException;
@@ -727,6 +730,27 @@ public class ObjectEntryFolderResourceImpl
 				serviceBuilderObjectEntryFolder)
 		throws Exception {
 
+		boolean featureFlagEnabled = FeatureFlagManagerUtil.isEnabled(
+			contextCompany.getCompanyId(), "LPD-103654");
+
+		boolean directlySubscribed =
+			featureFlagEnabled &&
+			_subscriptionLocalService.isSubscribed(
+				contextUser.getCompanyId(), contextUser.getUserId(),
+				com.liferay.object.model.ObjectEntryFolder.class.getName(),
+				serviceBuilderObjectEntryFolder.getObjectEntryFolderId());
+
+		boolean subscribed =
+			featureFlagEnabled &&
+			(directlySubscribed ||
+			 ObjectEntryFolderSubscriptionUtil.isSubscribedToObjectEntryFolder(
+				 contextUser.getCompanyId(),
+				 serviceBuilderObjectEntryFolder.getGroupId(),
+				 serviceBuilderObjectEntryFolder.getObjectEntryFolderId(),
+				 contextUser.getUserId()));
+
+		boolean root = serviceBuilderObjectEntryFolder.isRoot();
+
 		return _objectEntryFolderDTOConverter.toDTO(
 			new DefaultDTOConverterContext(
 				contextAcceptLanguage.isAcceptAllLanguages(),
@@ -857,6 +881,62 @@ public class ObjectEntryFolderResourceImpl
 							"getObjectEntryFolder");
 					}
 				).put(
+					"subscribe",
+					() -> {
+						if (!featureFlagEnabled || root || subscribed) {
+							return null;
+						}
+
+						return ActionUtil.addAction(
+							ActionKeys.SUBSCRIBE,
+							ObjectEntryFolderResourceImpl.class,
+							serviceBuilderObjectEntryFolder.
+								getObjectEntryFolderId(),
+							"postScopeScopeKeyObjectEntryFolderByExternal" +
+								"ReferenceCodeSubscribe",
+							null, _objectEntryFolderModelResourcePermission,
+							HashMapBuilder.put(
+								"externalReferenceCode",
+								serviceBuilderObjectEntryFolder.
+									getExternalReferenceCode()
+							).put(
+								"scopeKey",
+								String.valueOf(
+									serviceBuilderObjectEntryFolder.
+										getGroupId())
+							).build(),
+							contextUriInfo);
+					}
+				).put(
+					"unsubscribe",
+					() -> {
+						if (!featureFlagEnabled || root ||
+							!directlySubscribed) {
+
+							return null;
+						}
+
+						return ActionUtil.addAction(
+							ActionKeys.SUBSCRIBE,
+							ObjectEntryFolderResourceImpl.class,
+							serviceBuilderObjectEntryFolder.
+								getObjectEntryFolderId(),
+							"postScopeScopeKeyObjectEntryFolderByExternal" +
+								"ReferenceCodeUnsubscribe",
+							null, _objectEntryFolderModelResourcePermission,
+							HashMapBuilder.put(
+								"externalReferenceCode",
+								serviceBuilderObjectEntryFolder.
+									getExternalReferenceCode()
+							).put(
+								"scopeKey",
+								String.valueOf(
+									serviceBuilderObjectEntryFolder.
+										getGroupId())
+							).build(),
+							contextUriInfo);
+					}
+				).put(
 					"update",
 					addAction(
 						ActionKeys.UPDATE, serviceBuilderObjectEntryFolder,
@@ -958,6 +1038,9 @@ public class ObjectEntryFolderResourceImpl
 
 	@Reference
 	private SharingPermission _sharingPermission;
+
+	@Reference
+	private SubscriptionLocalService _subscriptionLocalService;
 
 	@Reference
 	private TrashHelper _trashHelper;
