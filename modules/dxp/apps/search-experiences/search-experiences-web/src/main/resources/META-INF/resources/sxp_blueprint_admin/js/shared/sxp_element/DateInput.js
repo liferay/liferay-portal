@@ -61,7 +61,7 @@ function DateInput({disabled, name, setFieldTouched, setFieldValue, value}) {
 					);
 				}}
 				placeholder="MM/DD/YYYY"
-				readOnly
+				readOnly={!disabled}
 				sizing="sm"
 				value={
 					value
