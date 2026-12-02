@@ -60,6 +60,15 @@ public class SegmentsExperienceAudienceEntryRelLocalServiceImpl
 
 	@Override
 	public List<SegmentsExperienceAudienceEntryRel>
+		getSegmentsExperienceAudienceEntryRelsByAudienceEntryERC(
+			long companyId, String audienceEntryERC) {
+
+		return segmentsExperienceAudienceEntryRelPersistence.findByC_AEERC(
+			companyId, audienceEntryERC);
+	}
+
+	@Override
+	public List<SegmentsExperienceAudienceEntryRel>
 			updateSegmentsExperienceAudienceEntryRels(
 				long userId, long groupId, String[] audienceEntryERCs,
 				String segmentsExperienceERC)

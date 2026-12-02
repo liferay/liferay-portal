@@ -420,6 +420,14 @@ public class SegmentsExperienceLocalServiceImpl
 	}
 
 	@Override
+	public List<SegmentsExperience> getCompanySegmentsEntrySegmentsExperiences(
+		long companyId, String segmentsEntryERC, String segmentsEntryScopeERC) {
+
+		return segmentsExperiencePersistence.findByC_SEERC_SESERC(
+			companyId, segmentsEntryERC, segmentsEntryScopeERC);
+	}
+
+	@Override
 	public int getLowestPriority(long groupId, long plid) {
 		SegmentsExperience segmentsExperience =
 			segmentsExperiencePersistence.fetchByG_P_First(
