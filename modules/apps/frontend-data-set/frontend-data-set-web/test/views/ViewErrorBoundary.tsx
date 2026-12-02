@@ -67,4 +67,39 @@ describe('ViewErrorBoundary', () => {
 		expect(screen.getByText('Sample view')).toBeInTheDocument();
 		expect(screen.queryByText(ERROR_MESSAGE)).not.toBeInTheDocument();
 	});
+
+	it('recovers when its reset key changes', () => {
+		const {rerender} = render(
+			<ViewErrorBoundary resetKey="page 1">
+				<BrokenView />
+			</ViewErrorBoundary>
+		);
+
+		expect(screen.getByText(ERROR_MESSAGE)).toBeInTheDocument();
+
+		rerender(
+			<ViewErrorBoundary resetKey="page 2">
+				<div>Sample view</div>
+			</ViewErrorBoundary>
+		);
+
+		expect(screen.getByText('Sample view')).toBeInTheDocument();
+		expect(screen.queryByText(ERROR_MESSAGE)).not.toBeInTheDocument();
+	});
+
+	it('keeps showing the error while its reset key stays the same', () => {
+		const {rerender} = render(
+			<ViewErrorBoundary resetKey="page 1">
+				<BrokenView />
+			</ViewErrorBoundary>
+		);
+
+		rerender(
+			<ViewErrorBoundary resetKey="page 1">
+				<div>Sample view</div>
+			</ViewErrorBoundary>
+		);
+
+		expect(screen.getByText(ERROR_MESSAGE)).toBeInTheDocument();
+	});
 });

@@ -9,6 +9,7 @@ import ViewErrorAlert from './ViewErrorAlert';
 
 interface IViewErrorBoundaryProps {
 	children: React.ReactNode;
+	resetKey?: unknown;
 }
 
 interface IViewErrorBoundaryState {
@@ -18,7 +19,9 @@ interface IViewErrorBoundaryState {
 /**
  * Keeps a view that throws while rendering from taking down the rest of the
  * data set (management bar, search, pagination, view picker). Render it with
- * a key that changes with the active view so that it recovers on a view switch.
+ * a key that changes with the active view so that it recovers on a view switch,
+ * and with a reset key that changes with the data so that it recovers on new
+ * data.
  */
 export default class ViewErrorBoundary extends React.Component<
 	IViewErrorBoundaryProps,
@@ -29,6 +32,12 @@ export default class ViewErrorBoundary extends React.Component<
 	}
 
 	state = {hasError: false};
+
+	componentDidUpdate(prevProps: IViewErrorBoundaryProps) {
+		if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+			this.setState({hasError: false});
+		}
+	}
 
 	componentDidCatch(error: unknown) {
 		console.error(

@@ -103,6 +103,10 @@ export default function ClientExtensionView({
 		onItemSelectionChangeRef.current = onItemSelectionChange;
 	});
 
+	useEffect(() => {
+		setError(false);
+	}, [items]);
+
 	const args = useMemo<FDSVisualizationModeArgs>(
 		() => ({
 			items,

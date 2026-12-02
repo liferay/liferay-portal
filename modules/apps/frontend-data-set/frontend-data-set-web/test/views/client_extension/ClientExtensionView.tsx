@@ -58,11 +58,13 @@ const checklistVisualizationMode: FDSVisualizationMode = (container) => {
 };
 
 const renderClientExtensionView = ({
+	items = ITEMS,
 	onItemSelectionChange = jest.fn(),
 	selectedItemsValue = [],
 	selectionType,
 	visualizationMode = checklistVisualizationMode,
 }: {
+	items?: typeof ITEMS;
 	onItemSelectionChange?: jest.Mock;
 	selectedItemsValue?: Array<unknown>;
 	selectionType?: 'multiple' | 'single';
@@ -73,7 +75,10 @@ const renderClientExtensionView = ({
 		`default from ${MODULE_URL}`
 	);
 
-	const getElement = (selectedItemsValue: Array<unknown>) => (
+	const getElement = (
+		selectedItemsValue: Array<unknown>,
+		currentItems = items
+	) => (
 		<FrontendDataSetContext.Provider
 			value={
 				{
@@ -86,7 +91,7 @@ const renderClientExtensionView = ({
 			}
 		>
 			<ClientExtensionView
-				items={ITEMS}
+				items={currentItems}
 				onItemSelectionChange={onItemSelectionChange}
 				schema={{title: 'name'}}
 			/>
@@ -96,6 +101,8 @@ const renderClientExtensionView = ({
 	const {rerender, unmount} = render(getElement(selectedItemsValue));
 
 	return {
+		rerenderWithItems: (items: typeof ITEMS) =>
+			rerender(getElement(selectedItemsValue, items)),
 		rerenderWithSelection: (selectedItemsValue: Array<unknown>) =>
 			rerender(getElement(selectedItemsValue)),
 		unmount,
@@ -207,6 +214,35 @@ describe('ClientExtensionView', () => {
 		expect(
 			screen.getByText('this-visualization-mode-could-not-be-displayed')
 		).toBeInTheDocument();
+	});
+
+	it('draws again when new items arrive after the client extension failed', () => {
+		jest.spyOn(console, 'error').mockImplementation(() => {});
+
+		const {rerenderWithItems} = renderClientExtensionView({
+			items: [{id: 1, name: 'Broken'}],
+			visualizationMode: (container) => ({
+				destroy: () => {},
+				update: ({items}) => {
+					if (items[0].name === 'Broken') {
+						throw new Error('Broken');
+					}
+
+					container.replaceChildren(String(items[0].name));
+				},
+			}),
+		});
+
+		expect(
+			screen.getByText('this-visualization-mode-could-not-be-displayed')
+		).toBeInTheDocument();
+
+		rerenderWithItems([{id: 2, name: 'Working'}]);
+
+		expect(
+			screen.queryByText('this-visualization-mode-could-not-be-displayed')
+		).not.toBeInTheDocument();
+		expect(screen.getByText('Working')).toBeInTheDocument();
 	});
 
 	describe('when an error escapes the client extension try/catch', () => {

@@ -1919,7 +1919,7 @@ const FrontendDataSetContent = ({
 				{items?.length ||
 				overrideEmptyResultView ||
 				inlineAddingSettings ? (
-					<ViewErrorBoundary key={activeViewName}>
+					<ViewErrorBoundary key={activeViewName} resetKey={items}>
 						<View
 							frontendDataSetContext={FrontendDataSetContext}
 							header={header}
