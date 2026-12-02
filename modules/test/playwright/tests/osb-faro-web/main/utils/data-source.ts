@@ -5,7 +5,6 @@
 
 import {Page, expect} from '@playwright/test';
 
-import {clickAndExpectToBeHidden} from '../../../../utils/clickAndExpectToBeHidden';
 import {clickAndExpectToBeVisible} from '../../../../utils/clickAndExpectToBeVisible';
 import {waitForAlert} from '../../../../utils/waitForAlert';
 import {faroConfig} from '../faro.config';
@@ -119,10 +118,7 @@ export async function gotoLatestLiferayDXPDataSource(page, project) {
 		trigger: page.getByRole('button', {name: 'Order'}),
 	});
 
-	await clickAndExpectToBeHidden({
-		target: page.getByText('Order By'),
-		trigger: page.getByRole('button', {name: 'Order'}),
-	});
+	await page.waitForURL(/field=createDate/);
 
 	await clickAndExpectToBeVisible({
 		target: page.getByText('Synced Data', {exact: true}),
