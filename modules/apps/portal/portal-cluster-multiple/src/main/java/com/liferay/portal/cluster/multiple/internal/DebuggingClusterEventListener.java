@@ -7,7 +7,7 @@ package com.liferay.portal.cluster.multiple.internal;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.cluster.multiple.configuration.ClusterExecutorConfiguration;
+import com.liferay.portal.cluster.multiple.configuration.ClusterEventDebugConfiguration;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.cluster.ClusterEvent;
 import com.liferay.portal.kernel.cluster.ClusterEventListener;
@@ -28,7 +28,7 @@ import org.osgi.service.component.annotations.Modified;
  * @author Tina Tian
  */
 @Component(
-	configurationPid = "com.liferay.portal.cluster.multiple.configuration.ClusterExecutorConfiguration",
+	configurationPid = "com.liferay.portal.cluster.multiple.configuration.ClusterEventDebugConfiguration",
 	configurationPolicy = ConfigurationPolicy.REQUIRE, enabled = false,
 	service = ClusterEventListener.class
 )
@@ -36,7 +36,7 @@ public class DebuggingClusterEventListener implements ClusterEventListener {
 
 	@Override
 	public void processClusterEvent(ClusterEvent clusterEvent) {
-		if (!_clusterExecutorConfiguration.debugEnabled() ||
+		if (!_clusterEventDebugConfiguration.debugEnabled() ||
 			!_log.isInfoEnabled()) {
 
 			return;
@@ -66,13 +66,14 @@ public class DebuggingClusterEventListener implements ClusterEventListener {
 	@Activate
 	@Modified
 	protected void activate(Map<String, Object> properties) {
-		_clusterExecutorConfiguration = ConfigurableUtil.createConfigurable(
-			ClusterExecutorConfiguration.class, properties);
+		_clusterEventDebugConfiguration = ConfigurableUtil.createConfigurable(
+			ClusterEventDebugConfiguration.class, properties);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		DebuggingClusterEventListener.class);
 
-	private volatile ClusterExecutorConfiguration _clusterExecutorConfiguration;
+	private volatile ClusterEventDebugConfiguration
+		_clusterEventDebugConfiguration;
 
 }

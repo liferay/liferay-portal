@@ -20,9 +20,6 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 )
 public interface ClusterExecutorConfiguration {
 
-	@Meta.AD(deflt = "false", name = "debug-enabled", required = false)
-	public boolean debugEnabled();
-
 	@Meta.AD(
 		deflt = "access_key|connection_password|connection_username|secret_access_key",
 		description = "excluded-property-keys-help",

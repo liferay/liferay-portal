@@ -47,14 +47,14 @@ public class ClusterExecutorConfigurationUpgradeProcessTest {
 
 	@Test
 	public void testUpgrade() throws Exception {
-		boolean debugEnabled = RandomTestUtil.randomBoolean();
+		String[] excludedPropertyKeys = {RandomTestUtil.randomString()};
 
 		ConfigurationTestUtil.saveConfiguration(
 			_PID,
 			HashMapDictionaryBuilder.<String, Object>put(
 				"clusterNodeAddressTimeout", RandomTestUtil.randomLong()
 			).put(
-				"debugEnabled", debugEnabled
+				"excludedPropertyKeys", excludedPropertyKeys
 			).build());
 
 		UpgradeProcess upgradeProcess = UpgradeTestUtil.getUpgradeStep(
@@ -70,7 +70,9 @@ public class ClusterExecutorConfigurationUpgradeProcessTest {
 		Dictionary<String, Object> properties = configuration.getProperties();
 
 		Assert.assertNull(properties.get("clusterNodeAddressTimeout"));
-		Assert.assertEquals(debugEnabled, properties.get("debugEnabled"));
+		Assert.assertArrayEquals(
+			excludedPropertyKeys,
+			(String[])properties.get("excludedPropertyKeys"));
 	}
 
 	private static final String _PID =

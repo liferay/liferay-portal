@@ -530,11 +530,6 @@ public class ClusterMasterExecutorImplTest extends BaseClusterTestCase {
 			new ClusterExecutorConfiguration() {
 
 				@Override
-				public boolean debugEnabled() {
-					return false;
-				}
-
-				@Override
 				public String[] excludedPropertyKeys() {
 					return new String[] {
 						"access_key", "connection_password",
