@@ -8,6 +8,7 @@ package com.liferay.adaptive.media.image.counter;
 import com.liferay.adaptive.media.image.mime.type.AMImageMimeTypeProvider;
 import com.liferay.adaptive.media.image.validator.AMImageValidator;
 import com.liferay.document.library.configuration.DLFileEntryConfigurationProvider;
+import com.liferay.document.library.kernel.model.DLFileEntryConstants;
 import com.liferay.document.library.kernel.model.DLFileEntryTable;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
@@ -82,8 +83,13 @@ public abstract class BaseAMImageCounter implements AMImageCounter {
 			DLFileEntryTable.INSTANCE
 		).leftJoinOn(
 			TrashEntryTable.INSTANCE,
-			TrashEntryTable.INSTANCE.classPK.eq(
-				DLFileEntryTable.INSTANCE.fileEntryId)
+			TrashEntryTable.INSTANCE.classNameId.eq(
+				classNameLocalService.getClassNameId(
+					DLFileEntryConstants.getClassName())
+			).and(
+				TrashEntryTable.INSTANCE.classPK.eq(
+					DLFileEntryTable.INSTANCE.fileEntryId)
+			)
 		).where(
 			DLFileEntryTable.INSTANCE.companyId.eq(
 				companyId
