@@ -214,9 +214,10 @@ public class ActivationScopeTest {
 
 			Throwable[] throwables = runtimeException3.getSuppressed();
 
+			Assert.assertSame(runtimeException1, throwables[0]);
+
 			Assert.assertEquals(
 				Arrays.toString(throwables), 1, throwables.length);
-			Assert.assertSame(runtimeException1, throwables[0]);
 		}
 
 		Assert.assertEquals(Arrays.asList("c", "b", "a"), closedObjects);
