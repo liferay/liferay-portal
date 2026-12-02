@@ -27,4 +27,13 @@ public interface LayoutPreviewRenderer {
 			ServiceContext serviceContext)
 		throws Exception;
 
+	public String renderContent(
+			Layout layout, Locale locale, long segmentsExperienceId)
+		throws Exception;
+
+	public String renderContent(
+			Layout layout, Locale locale, long segmentsExperienceId,
+			ServiceContext serviceContext)
+		throws Exception;
+
 }

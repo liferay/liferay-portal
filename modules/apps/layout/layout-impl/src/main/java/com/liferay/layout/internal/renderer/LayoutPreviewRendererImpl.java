@@ -9,6 +9,7 @@ import com.liferay.layout.constants.LayoutWebKeys;
 import com.liferay.layout.renderer.LayoutPreviewRenderer;
 import com.liferay.layout.util.LayoutServiceContextHelper;
 import com.liferay.layout.util.structure.LayoutStructure;
+import com.liferay.petra.function.UnsafeBiFunction;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
@@ -69,6 +70,81 @@ public class LayoutPreviewRendererImpl implements LayoutPreviewRenderer {
 	public String render(
 			Layout layout, Locale locale, long segmentsExperienceId,
 			ServiceContext serviceContext)
+		throws Exception {
+
+		return _render(
+			layout, locale, segmentsExperienceId, serviceContext,
+			(httpServletRequest, themeDisplay) -> {
+				httpServletRequest.setAttribute(
+					TilesUtil.DEFINITION, _definition);
+
+				Theme theme = themeDisplay.getTheme();
+
+				String html = ThemeUtil.include(
+					ServletContextPool.get(_portal.getServletContextName()),
+					httpServletRequest, themeDisplay.getResponse(),
+					"portal_normal.ftl", theme, false);
+
+				StringBundler sb =
+					(StringBundler)httpServletRequest.getAttribute(
+						WebKeys.LAYOUT_CONTENT);
+
+				if (sb == null) {
+					return html;
+				}
+
+				if (_log.isWarnEnabled()) {
+					_log.warn(
+						"Replacing all body content because theme " +
+							theme.getThemeId() + " lacks a content include");
+				}
+
+				return ThemeUtil.replaceBodyContent(html, sb.toString());
+			});
+	}
+
+	@Override
+	public String renderContent(
+			Layout layout, Locale locale, long segmentsExperienceId)
+		throws Exception {
+
+		try (AutoCloseable autoCloseable =
+				_layoutServiceContextHelper.getServiceContextAutoCloseable(
+					layout)) {
+
+			return renderContent(
+				layout, locale, segmentsExperienceId,
+				ServiceContextThreadLocal.getServiceContext());
+		}
+	}
+
+	@Override
+	public String renderContent(
+			Layout layout, Locale locale, long segmentsExperienceId,
+			ServiceContext serviceContext)
+		throws Exception {
+
+		return _render(
+			layout, locale, segmentsExperienceId, serviceContext,
+			(httpServletRequest, themeDisplay) -> {
+				StringBundler sb =
+					(StringBundler)httpServletRequest.getAttribute(
+						WebKeys.LAYOUT_CONTENT);
+
+				if (sb == null) {
+					return StringPool.BLANK;
+				}
+
+				return sb.toString();
+			});
+	}
+
+	private String _render(
+			Layout layout, Locale locale, long segmentsExperienceId,
+			ServiceContext serviceContext,
+			UnsafeBiFunction
+				<HttpServletRequest, ThemeDisplay, String, Exception>
+					unsafeBiFunction)
 		throws Exception {
 
 		HttpServletRequest httpServletRequest = serviceContext.getRequest();
@@ -135,9 +211,8 @@ public class LayoutPreviewRendererImpl implements LayoutPreviewRenderer {
 			themeDisplay.setLanguageId(LocaleUtil.toLanguageId(locale));
 			themeDisplay.setLocale(locale);
 
-			Theme theme = layout.getTheme();
-
-			themeDisplay.setLookAndFeel(theme, layout.getColorScheme());
+			themeDisplay.setLookAndFeel(
+				layout.getTheme(), layout.getColorScheme());
 
 			themeDisplay.setShowSignInIcon(true);
 			themeDisplay.setSignedIn(false);
@@ -171,27 +246,7 @@ public class LayoutPreviewRendererImpl implements LayoutPreviewRenderer {
 			layout.includeLayoutContent(
 				httpServletRequest, themeDisplay.getResponse());
 
-			httpServletRequest.setAttribute(TilesUtil.DEFINITION, _definition);
-
-			String html = ThemeUtil.include(
-				ServletContextPool.get(_portal.getServletContextName()),
-				httpServletRequest, themeDisplay.getResponse(),
-				"portal_normal.ftl", theme, false);
-
-			StringBundler sb = (StringBundler)httpServletRequest.getAttribute(
-				WebKeys.LAYOUT_CONTENT);
-
-			if (sb == null) {
-				return html;
-			}
-
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Replacing all body content because theme " +
-						theme.getThemeId() + " lacks a content include");
-			}
-
-			return ThemeUtil.replaceBodyContent(html, sb.toString());
+			return unsafeBiFunction.apply(httpServletRequest, themeDisplay);
 		}
 		finally {
 			httpServletRequest.setAttribute(
