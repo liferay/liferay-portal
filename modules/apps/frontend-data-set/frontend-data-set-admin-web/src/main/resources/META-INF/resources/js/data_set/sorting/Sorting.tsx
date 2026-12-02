@@ -10,12 +10,15 @@ import ClayLabel from '@clayui/label';
 import ClayLayout from '@clayui/layout';
 import ClayLoadingIndicator from '@clayui/loading-indicator';
 import ClayModal from '@clayui/modal';
-import {InputLocalized, openModal} from 'frontend-js-components-web';
+import {
+	InputLocalized,
+	OrderableTable,
+	openModal,
+} from 'frontend-js-components-web';
 import {fetch} from 'frontend-js-web';
 import fuzzy from 'fuzzy';
 import React, {useCallback, useEffect, useState} from 'react';
 
-import OrderableTable from '../../components/OrderableTable';
 import RequiredMark from '../../components/RequiredMark';
 import Toggle from '../../components/Toggle';
 import {
@@ -768,6 +771,7 @@ const Sorting = ({
 								name: 'active',
 							},
 						]}
+						getItemId={(item) => item.externalReferenceCode}
 						items={fdsSorts}
 						noItemsButtonLabel={Liferay.Language.get(
 							'new-sorting-option'
@@ -778,8 +782,8 @@ const Sorting = ({
 						noItemsTitle={Liferay.Language.get(
 							'no-sorting-created-yet'
 						)}
-						onOrderChange={({order}: {order: string}) => {
-							updateSortsOrder({sortsOrder: order});
+						onOrderChange={({order}) => {
+							updateSortsOrder({sortsOrder: order.join(',')});
 						}}
 						title={Liferay.Language.get('sorting')}
 					/>

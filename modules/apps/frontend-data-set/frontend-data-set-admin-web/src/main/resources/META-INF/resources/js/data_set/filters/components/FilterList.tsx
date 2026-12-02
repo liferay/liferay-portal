@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import {OrderableTable} from 'frontend-js-components-web';
 import React from 'react';
 
-import OrderableTable from '../../../components/OrderableTable';
 import Toggle from '../../../components/Toggle';
 import {
 	EFilterType,
@@ -85,6 +85,7 @@ const FilterList = ({
 					name: 'active',
 				},
 			]}
+			getItemId={(item) => item.externalReferenceCode}
 			items={filters}
 			noItemsButtonLabel={Liferay.Language.get('new-filter')}
 			noItemsDescription={Liferay.Language.get(
@@ -93,8 +94,8 @@ const FilterList = ({
 			noItemsTitle={Liferay.Language.get(
 				'no-default-filters-were-created'
 			)}
-			onOrderChange={({order}: {order: string}) => {
-				updateFiltersOrder({filtersOrder: order});
+			onOrderChange={({order}) => {
+				updateFiltersOrder({filtersOrder: order.join(',')});
 			}}
 			title={Liferay.Language.get('filters')}
 		/>

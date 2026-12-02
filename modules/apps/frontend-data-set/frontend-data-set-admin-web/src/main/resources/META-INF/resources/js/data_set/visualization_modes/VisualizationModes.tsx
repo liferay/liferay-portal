@@ -8,11 +8,11 @@ import {ClayButtonWithIcon} from '@clayui/button';
 import ClayIcon from '@clayui/icon';
 import ClayLabel from '@clayui/label';
 import ClayLayout from '@clayui/layout';
+import {OrderableTable} from 'frontend-js-components-web';
 import {escapeHTML, fetch} from 'frontend-js-web';
 import fuzzy from 'fuzzy';
 import React, {ComponentType, useEffect, useState} from 'react';
 
-import OrderableTable from '../../components/OrderableTable';
 import Toggle from '../../components/Toggle';
 import {
 	DEFAULT_FETCH_HEADERS,
@@ -408,14 +408,15 @@ export default function VisualizationModes(props: IDataSetSectionProps) {
 				<OrderableTable
 					className="mt-0"
 					fields={FIELDS}
+					getItemId={(item) => item.externalReferenceCode}
 					items={items}
 					noItemsButtonLabel=""
 					noItemsDescription={Liferay.Language.get(
 						'sorry,-no-results-were-found'
 					)}
 					noItemsTitle={Liferay.Language.get('no-results-found')}
-					onOrderChange={({order}: {order: string}) =>
-						updateVisualizationModesOrder(order)
+					onOrderChange={({order}) =>
+						updateVisualizationModesOrder(order.join(','))
 					}
 					onRowClick={({item}) => item.onEdit()}
 					title={Liferay.Language.get('visualization-modes')}

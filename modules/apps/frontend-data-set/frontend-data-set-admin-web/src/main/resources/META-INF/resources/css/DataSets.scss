@@ -2,6 +2,26 @@
 @import 'cadmin-variables';
 
 html#{$cadmin-selector} .cadmin.fds-admin {
+	.orderable-table-sheet {
+		margin-top: 1rem;
+
+		.orderable-table.table-autofit td.cell-active,
+		.orderable-table.table-autofit th.cell-active {
+			min-width: 150px;
+		}
+
+		&.fds-admin-filter-list {
+			margin-top: 0;
+		}
+	}
+
+	.tab-pane .orderable-table-sheet,
+	.visualization-mode-detail .orderable-table-sheet {
+		border-width: 0;
+		margin-top: 0;
+		padding: 0;
+	}
+
 	.dropdown-menu.fds-entries-dropdown-menu {
 		max-height: 500px;
 		max-width: 550px;

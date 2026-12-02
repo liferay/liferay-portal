@@ -4,9 +4,9 @@
  */
 
 import ClayIcon from '@clayui/icon';
+import {OrderableTable} from 'frontend-js-components-web';
 import React from 'react';
 
-import OrderableTable from '../../../components/OrderableTable';
 import Toggle from '../../../components/Toggle';
 import {IAction} from '../Actions';
 
@@ -120,15 +120,16 @@ const ActionList = ({
 					name: 'active',
 				},
 			]}
+			getItemId={(item) => item.externalReferenceCode}
 			items={actions}
 			noItemsButtonLabel={noItemsButtonLabel}
 			noItemsDescription={Liferay.Language.get(
 				'start-creating-an-action-to-interact-with-your-data'
 			)}
 			noItemsTitle={Liferay.Language.get('no-actions-were-created')}
-			onOrderChange={({order}: {order: string}) => {
+			onOrderChange={({order}) => {
 				updateActionsOrder({
-					order,
+					order: order.join(','),
 				});
 			}}
 		/>

@@ -15,13 +15,16 @@ import {
 	IClientExtensionRenderer,
 	IInternalRenderer,
 } from '@liferay/frontend-data-set-web';
-import {InputLocalized, openModal} from 'frontend-js-components-web';
+import {
+	InputLocalized,
+	OrderableTable,
+	openModal,
+} from 'frontend-js-components-web';
 import {fetch} from 'frontend-js-web';
 import fuzzy from 'fuzzy';
 import React, {useEffect, useState} from 'react';
 
 import FieldSelectModalContent from '../../../components/AddDataSourceFieldsModalContent';
-import OrderableTable from '../../../components/OrderableTable';
 import {
 	DEFAULT_FETCH_HEADERS,
 	FUZZY_OPTIONS,
@@ -753,15 +756,16 @@ function Table(props: IDataSetSectionProps & {title?: string}) {
 						name: 'sortable',
 					},
 				]}
+				getItemId={(item) => item.externalReferenceCode}
 				items={tableSections}
 				noItemsButtonLabel={Liferay.Language.get('add-fields')}
 				noItemsDescription={Liferay.Language.get(
 					'add-fields-to-show-in-your-view'
 				)}
 				noItemsTitle={Liferay.Language.get('no-fields-added-yet')}
-				onOrderChange={({order}: {order: string}) => {
+				onOrderChange={({order}) => {
 					updateFDSFieldsOrder({
-						tableSectionsOrder: order,
+						tableSectionsOrder: order.join(','),
 					});
 				}}
 				title={title}
