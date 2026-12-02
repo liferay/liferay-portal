@@ -425,6 +425,17 @@ public class SegmentsExperienceLocalServiceWrapper
 	}
 
 	@Override
+	public java.util.List<SegmentsExperience>
+		getCompanySegmentsEntrySegmentsExperiences(
+			long companyId, String segmentsEntryERC,
+			String segmentsEntryScopeERC) {
+
+		return _segmentsExperienceLocalService.
+			getCompanySegmentsEntrySegmentsExperiences(
+				companyId, segmentsEntryERC, segmentsEntryScopeERC);
+	}
+
+	@Override
 	public com.liferay.portal.kernel.dao.orm.ExportActionableDynamicQuery
 		getExportActionableDynamicQuery(
 			com.liferay.exportimport.kernel.lar.PortletDataContext
@@ -755,4 +766,4 @@ public class SegmentsExperienceLocalServiceWrapper
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1140703379
+// LIFERAY-SERVICE-BUILDER-HASH:-143408245

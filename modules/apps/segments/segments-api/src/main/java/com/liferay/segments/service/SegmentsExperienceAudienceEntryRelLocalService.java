@@ -302,6 +302,11 @@ public interface SegmentsExperienceAudienceEntryRelLocalService
 		getSegmentsExperienceAudienceEntryRels(
 			long groupId, String segmentsExperienceERC);
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<SegmentsExperienceAudienceEntryRel>
+		getSegmentsExperienceAudienceEntryRelsByAudienceEntryERC(
+			long companyId, String audienceEntryERC);
+
 	/**
 	 * Returns all the segments experience audience entry rels matching the UUID and company.
 	 *
@@ -378,4 +383,4 @@ public interface SegmentsExperienceAudienceEntryRelLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-956531629
+// LIFERAY-SERVICE-BUILDER-HASH:743291417

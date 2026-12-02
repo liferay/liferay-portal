@@ -306,6 +306,10 @@ public interface SegmentsExperienceLocalService
 	public ActionableDynamicQuery getActionableDynamicQuery();
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<SegmentsExperience> getCompanySegmentsEntrySegmentsExperiences(
+		long companyId, String segmentsEntryERC, String segmentsEntryScopeERC);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public ExportActionableDynamicQuery getExportActionableDynamicQuery(
 		PortletDataContext portletDataContext);
 
@@ -497,4 +501,4 @@ public interface SegmentsExperienceLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:867097706
+// LIFERAY-SERVICE-BUILDER-HASH:1140635860

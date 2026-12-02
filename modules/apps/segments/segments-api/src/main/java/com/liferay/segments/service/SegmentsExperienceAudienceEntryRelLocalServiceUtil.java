@@ -354,6 +354,15 @@ public class SegmentsExperienceAudienceEntryRelLocalServiceUtil {
 			groupId, segmentsExperienceERC);
 	}
 
+	public static List<SegmentsExperienceAudienceEntryRel>
+		getSegmentsExperienceAudienceEntryRelsByAudienceEntryERC(
+			long companyId, String audienceEntryERC) {
+
+		return getService().
+			getSegmentsExperienceAudienceEntryRelsByAudienceEntryERC(
+				companyId, audienceEntryERC);
+	}
+
 	/**
 	 * Returns all the segments experience audience entry rels matching the UUID and company.
 	 *
@@ -440,4 +449,4 @@ public class SegmentsExperienceAudienceEntryRelLocalServiceUtil {
 				SegmentsExperienceAudienceEntryRelLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1478478896
+// LIFERAY-SERVICE-BUILDER-HASH:-1884353374
