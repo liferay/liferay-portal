@@ -120,7 +120,7 @@ SCAN='
 	}
 
 	END {
-		size = split(lines, values, "\n")
+		size = split(lines, values, " ")
 
 		for (i = 1; i <= size; i++) {
 			added[values[i]] = 1
@@ -184,7 +184,7 @@ FINDINGS=$(
 
 		[[ -z ${LINES} ]] && continue
 
-		awk -v lines="${LINES}" "${SCAN}" "${FILE}"
+		awk -v lines="$(echo "${LINES}" | paste -d " " -s -)" "${SCAN}" "${FILE}"
 	done
 )
 
