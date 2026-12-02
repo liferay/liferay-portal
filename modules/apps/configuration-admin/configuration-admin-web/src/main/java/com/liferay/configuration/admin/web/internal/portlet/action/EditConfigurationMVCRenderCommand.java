@@ -6,7 +6,6 @@
 package com.liferay.configuration.admin.web.internal.portlet.action;
 
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
-import com.liferay.configuration.admin.menu.ConfigurationMenuItem;
 import com.liferay.configuration.admin.web.internal.constants.ConfigurationAdminWebKeys;
 import com.liferay.configuration.admin.web.internal.display.ConfigurationEntry;
 import com.liferay.configuration.admin.web.internal.display.ConfigurationModelConfigurationEntry;
@@ -18,8 +17,6 @@ import com.liferay.configuration.admin.web.internal.util.ConfigurationEntryRetri
 import com.liferay.configuration.admin.web.internal.util.ConfigurationFormRendererRetriever;
 import com.liferay.configuration.admin.web.internal.util.ConfigurationModelRetriever;
 import com.liferay.dynamic.data.mapping.form.renderer.DDMFormRenderer;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.resource.manager.ClassLoaderResourceManager;
 import com.liferay.portal.kernel.servlet.SessionErrors;
@@ -34,14 +31,10 @@ import jakarta.portlet.PortletException;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
 
-import java.util.List;
 import java.util.Map;
 
-import org.osgi.framework.BundleContext;
 import org.osgi.service.cm.Configuration;
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -121,15 +114,6 @@ public class EditConfigurationMVCRenderCommand implements MVCRenderCommand {
 					getConfigurationFormRenderer(
 						configurationModel.getBaseID()));
 
-			List<ConfigurationMenuItem> configurationMenuItems =
-				_serviceTrackerMap.getService(configurationModel.getBaseID());
-
-			if (configurationMenuItems != null) {
-				renderRequest.setAttribute(
-					ConfigurationAdminWebKeys.CONFIGURATION_MENU_ITEMS,
-					configurationMenuItems);
-			}
-
 			renderRequest.setAttribute(
 				ConfigurationAdminWebKeys.CONFIGURATION_MODEL,
 				configurationModel);
@@ -157,17 +141,6 @@ public class EditConfigurationMVCRenderCommand implements MVCRenderCommand {
 		return "/error.jsp";
 	}
 
-	@Activate
-	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-			bundleContext, ConfigurationMenuItem.class, "configuration.pid");
-	}
-
-	@Deactivate
-	protected void deactivate() {
-		_serviceTrackerMap.close();
-	}
-
 	@Reference
 	private ConfigurationEntryRetriever _configurationEntryRetriever;
 
@@ -180,9 +153,6 @@ public class EditConfigurationMVCRenderCommand implements MVCRenderCommand {
 
 	@Reference
 	private DDMFormRenderer _ddmFormRenderer;
-
-	private ServiceTrackerMap<String, List<ConfigurationMenuItem>>
-		_serviceTrackerMap;
 
 	@Reference
 	private SettingsLocatorHelper _settingsLocatorHelper;

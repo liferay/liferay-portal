@@ -150,7 +150,7 @@ renderResponse.setTitle(categoryDisplayName);
 							<clay:content-col>
 
 								<%
-								EditConfigurationDisplayContext editConfigurationDisplayContext = new EditConfigurationDisplayContext(request, renderRequest, renderResponse);
+								EditConfigurationDisplayContext editConfigurationDisplayContext = new EditConfigurationDisplayContext(request, renderResponse);
 								%>
 
 								<clay:dropdown-actions
