@@ -45,6 +45,16 @@ public class BaseTopLevelBuildTest
 				).put(
 					"buildURL", _BUILD_URL
 				)),
+			null, s3ObjectPath);
+		_testNewCachedDownstreamBuild(
+			false,
+			String.valueOf(
+				new JSONObject(
+				).put(
+					"buildURL", _BUILD_URL
+				).put(
+					"result", "SUCCESS"
+				)),
 			batchName, s3ObjectPath);
 		_testNewCachedDownstreamBuild(true, "", null, s3ObjectPath);
 		_testNewCachedDownstreamBuild(true, "{}", null, s3ObjectPath);
@@ -66,6 +76,26 @@ public class BaseTopLevelBuildTest
 						)
 					).put(
 						"buildURL", _BUILD_URL
+					)
+				)),
+			null, s3ObjectPath);
+		_testNewCachedDownstreamBuild(
+			false,
+			String.valueOf(
+				new JSONObject(
+				).put(
+					"producer_build_report",
+					new JSONObject(
+					).put(
+						"buildParameters",
+						new JSONObject(
+						).put(
+							"JOB_VARIANT", jobVariant
+						)
+					).put(
+						"buildURL", _BUILD_URL
+					).put(
+						"result", "SUCCESS"
 					)
 				)),
 			jobVariant, s3ObjectPath);
