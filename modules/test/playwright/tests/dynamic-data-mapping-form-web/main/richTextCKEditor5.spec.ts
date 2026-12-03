@@ -54,9 +54,7 @@ const addParagraphField = async (
 const saveAndReopenForm = async (formBuilderPage, formsPage, formTitle) => {
 	await formBuilderPage.clickSaveButton();
 
-	await expect(
-		formBuilderPage.page.getByText('Your request completed successfully.')
-	).toBeVisible();
+	await waitForAlert(formBuilderPage.page);
 
 	await formsPage.goTo();
 
@@ -276,7 +274,7 @@ test(
 		await paragraphEditor.pressSequentially('Test');
 		await paragraphEditor.press('ControlOrMeta+a');
 
-		await page.getByRole('button', {name: 'Link'}).click();
+		await page.getByRole('button', {exact: true, name: 'Link'}).click();
 
 		const linkDialog = page.getByRole('dialog', {name: 'Link'});
 
@@ -375,7 +373,7 @@ test(
 	async ({formBuilderPage, formBuilderSidePanelPage, formsPage, page}) => {
 		const formTitle = 'Form' + getRandomInt();
 
-		await addParagraphField(
+		const paragraphEditor = await addParagraphField(
 			formBuilderPage,
 			formBuilderSidePanelPage,
 			formTitle
@@ -396,10 +394,6 @@ test(
 		await expect(paragraphText.getByRole('cell')).toHaveCount(4);
 
 		await paragraphText.click();
-
-		const paragraphEditor = page.getByRole('textbox', {
-			name: 'Rich Text Editor. Editing area: main',
-		});
 
 		await paragraphEditor.locator('.ck-widget__selection-handle').click();
 
