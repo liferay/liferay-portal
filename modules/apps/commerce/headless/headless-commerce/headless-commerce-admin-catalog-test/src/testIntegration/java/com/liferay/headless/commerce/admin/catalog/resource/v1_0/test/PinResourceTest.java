@@ -75,10 +75,10 @@ public class PinResourceTest extends BasePinResourceTestCase {
 
 		BeanTestUtil.copyProperties(randomPatchPin, expectedPin);
 
-		Page<Pin> page = pinResource.getProductIdPinsPage(
+		Page<Pin> pinsPage = pinResource.getProductIdPinsPage(
 			_cpDefinition.getCProductId(), null, Pagination.of(1, 10), null);
 
-		assertContains(expectedPin, (List<Pin>)page.getItems());
+		assertContains(expectedPin, (List<Pin>)pinsPage.getItems());
 	}
 
 	@Override
