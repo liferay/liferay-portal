@@ -25,6 +25,7 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.permission.ModelPermissionsFactory;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -33,6 +34,8 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
+import com.liferay.portal.kernel.trash.TrashHandler;
+import com.liferay.portal.kernel.trash.TrashHandlerRegistryUtil;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
@@ -66,10 +69,12 @@ public class DLTrashServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPS-97708")
 	public void testMoveFileEntryFromTrash() throws Exception {
 		_testMoveFileEntryFromTrashToFolderWithAddPermission();
 		_testMoveFileEntryFromTrashToFolderWithoutAddPermission();
 		_testMoveFileEntryFromTrashToRootFolder();
+		_testMoveFileEntryFromTrashToRootFolderWithDeletedFolder();
 	}
 
 	@Test
@@ -200,6 +205,41 @@ public class DLTrashServiceTest {
 			_group.getGroupId(), folder.getFolderId());
 
 		DLTrashServiceUtil.moveFileEntryToTrash(fileEntry.getFileEntryId());
+
+		DLTrashServiceUtil.moveFileEntryFromTrash(
+			fileEntry.getFileEntryId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		DLFileEntry dlFileEntry = DLFileEntryLocalServiceUtil.getDLFileEntry(
+			fileEntry.getFileEntryId());
+
+		Assert.assertEquals(
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			dlFileEntry.getFolderId());
+		Assert.assertFalse(dlFileEntry.isInTrash());
+	}
+
+	private void _testMoveFileEntryFromTrashToRootFolderWithDeletedFolder()
+		throws Exception {
+
+		Folder folder = _addFolder(ActionKeys.ADD_DOCUMENT, ActionKeys.VIEW);
+
+		FileEntry fileEntry = DLAppTestUtil.addFileEntry(
+			TestPropsValues.getUserId(), _group.getGroupId(),
+			_group.getGroupId(), folder.getFolderId());
+
+		DLTrashServiceUtil.moveFileEntryToTrash(fileEntry.getFileEntryId());
+
+		DLTrashServiceUtil.moveFolderToTrash(folder.getFolderId());
+
+		TrashHandler trashHandler = TrashHandlerRegistryUtil.getTrashHandler(
+			DLFolder.class.getName());
+
+		trashHandler.deleteTrashEntry(folder.getFolderId());
+
+		Assert.assertNull(
+			DLFolderLocalServiceUtil.fetchDLFolder(folder.getFolderId()));
 
 		DLTrashServiceUtil.moveFileEntryFromTrash(
 			fileEntry.getFileEntryId(),

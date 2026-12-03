@@ -913,51 +913,6 @@ definition {
 			locator1 = "DocumentsAndMediaDocument#DOCUMENT_DETAILS_IMAGE_PREVIEW");
 	}
 
-	@description = "This case covers LPS-97708. It ensures that a document can be restored from the Recycle Bin even if its original folder no longer exists."
-	@priority = 3
-	@refactordone
-	test CanRestoreDocumentWithoutOriginalFolder {
-		JSONFolder.addFolder(
-			dmFolderDescription = "DM Folder Description",
-			dmFolderName = "DM Folder Name",
-			groupName = "Guest");
-
-		JSONDocument.addFileWithUploadedFile(
-			dmDocumentDescription = "DM Document Description1",
-			dmDocumentTitle = "DM Document Title",
-			folderName = "DM Folder Name",
-			groupName = "Guest",
-			mimeType = "application/msword",
-			sourceFileName = "Document_1.doc");
-
-		JSONDocument.moveToRecycleBin(
-			dmDocumentTitle = "DM Document Title",
-			folderName = "DM Folder Name",
-			groupName = "Guest");
-
-		JSONFolder.moveFolderToTrash(
-			folderName = "DM Folder Name",
-			groupName = "Guest");
-
-		RecycleBin.openRecycleBinAdmin(siteURLKey = "guest");
-
-		RecycleBin.deleteCP(
-			assetName = "DM Folder Name",
-			assetType = "Documents Folder",
-			multipleAssets = "true");
-
-		RecycleBin.restoreContentWithoutOriginalFolder(
-			assetName = "DM Document Title",
-			assetRestoreLocation = "Home",
-			assetType = "Document");
-
-		AssertTextNotPresent(value1 = "NoSuchFolderException");
-
-		DMNavigator.openDocumentsAndMediaAdmin(siteURLKey = "guest");
-
-		DMDocument.viewCardTitle(dmDocumentTitle = "DM Document Title");
-	}
-
 	@description = "This test ensures that the user can review a document when the date is changed."
 	@priority = 4
 	test CanReviewDocumentWhenDateIsChanged {
@@ -1474,39 +1429,6 @@ definition {
 		DMDocument.assertNoZipFileFromTempFolder(
 			appServer = "tomcat-10.1.61",
 			fileNamePattern = "*.zip");
-	}
-
-	@description = "This is a test for LPS-94829. It ensures that the wildcard can be defined with other file extensions."
-	@priority = 4
-	test WildcardCanBeDefinedWithOtherFileExtensions {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		DMDocument.updateFileExtensions(
-			fieldValue = ".doc",
-			indexNumber = 2);
-
-		JSONDocument.addFileWithUploadedFile(
-			dmDocumentDescription = "DM Document Description",
-			dmDocumentTitle = "Document_1.doc",
-			groupName = "Guest",
-			mimeType = "application/msword",
-			sourceFileName = "Document_1.doc");
-
-		JSONDocument.addFileWithUploadedFile(
-			dmDocumentDescription = "DM Document Description",
-			dmDocumentTitle = "Document_2.jpg",
-			groupName = "Guest",
-			mimeType = "image/jpeg",
-			sourceFileName = "Document_2.jpg");
-
-		DMNavigator.openDocumentsAndMediaAdmin(siteURLKey = "guest");
-
-		for (var dmDocumentTitleList : list "Document_2.jpg,Document_1.doc") {
-			DMDocument.viewStatus(
-				dmDocumentStatus = "Approved",
-				dmDocumentTitle = ${dmDocumentTitleList});
-		}
 	}
 
 }

@@ -16,6 +16,7 @@ import com.liferay.portal.configuration.module.configuration.ConfigurationProvid
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.upload.configuration.UploadServletRequestConfigurationProvider;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -392,6 +393,19 @@ public class DLValidatorImplTest {
 	@Test
 	public void testValidUpperCaseExtension() throws Exception {
 		_validateFileExtension("test.GIF");
+	}
+
+	@Test
+	@TestInfo("LPS-94829")
+	public void testValidWildcardExtension() throws Exception {
+		Mockito.when(
+			_dlConfiguration.fileExtensions()
+		).thenReturn(
+			new String[] {"*", ".doc"}
+		);
+
+		_dlValidator.validateFileExtension("test.doc");
+		_dlValidator.validateFileExtension("test.jpg");
 	}
 
 	@Test(expected = FileMimeTypeException.class)

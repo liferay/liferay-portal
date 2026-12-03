@@ -157,29 +157,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro restoreContentWithoutOriginalFolder(assetName = null, assetType = null, assetRestoreLocation = null) {
-		LexiconTable.viewTableEntryTitle(tableEntry = ${assetName});
-
-		RecycleBin.clickEllipsisItem(
-			assetName = ${assetName},
-			item = "Restore");
-
-		SelectFrame(locator1 = "RecycleBin#RECYCLE_BIN_FOLDER_WARNING_IFRAME");
-
-		AssertTextEquals(
-			locator1 = "RecycleBin#RECYCLE_BIN_WARNING_SELECT_RESTORE_FOLDER",
-			value1 = "The original Folder of this file does not exist anymore. Choose a different Folder to restore ${assetName}.");
-
-		Button.click(button = "Select Home");
-
-		SelectFrameTop();
-
-		AssertTextEquals.assertPartialText(
-			locator1 = "Message#RECYCLE_BIN_RESTORE_SUCCESS",
-			value1 = "The ${assetType} ${assetName} was restored to ${assetRestoreLocation}.");
-	}
-
-	@summary = "Default summary"
 	macro restoreCP(assetName = null, multipleAssets = null, assetType = null, assetRestoreLocation = null) {
 		var key_assetName = ${assetName};
 
