@@ -196,6 +196,11 @@ public class CommerceAddressImpl extends CommerceAddressBaseImpl {
 	}
 
 	@Override
+	public Region fetchRegion() {
+		return RegionLocalServiceUtil.fetchRegion(getRegionId());
+	}
+
+	@Override
 	public Country getCountry() throws PortalException {
 		return CountryLocalServiceUtil.getCountry(getCountryId());
 	}
