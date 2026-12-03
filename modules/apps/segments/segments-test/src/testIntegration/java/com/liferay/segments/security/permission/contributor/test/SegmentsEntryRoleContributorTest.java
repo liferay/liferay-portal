@@ -330,7 +330,7 @@ public class SegmentsEntryRoleContributorTest {
 				_organization.getOrganizationId(),
 				new long[] {_user.getUserId()});
 
-			_segmentsEntry = _addSegmentEntry(_organization);
+			_segmentsEntry = _addSegmentsEntry(_organization);
 
 			_groupLocalService.addOrganizationGroup(
 				_organization.getOrganizationId(), _group.getGroupId());
@@ -394,7 +394,7 @@ public class SegmentsEntryRoleContributorTest {
 		}
 	}
 
-	private SegmentsEntry _addSegmentEntry(Organization organization)
+	private SegmentsEntry _addSegmentsEntry(Organization organization)
 		throws Exception {
 
 		Criteria criteria = new Criteria();
