@@ -882,7 +882,13 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 			return Collections.emptyList();
 		}
 
-		return Collections.singletonList(matcher.group("databaseType"));
+		String databaseType = matcher.group("databaseType");
+
+		if (databaseType.equals("hsqldb")) {
+			return Collections.singletonList("hypersonic");
+		}
+
+		return Collections.singletonList(databaseType);
 	}
 
 	private File _getWorkspaceDir(File playwrightBaseDir) {
