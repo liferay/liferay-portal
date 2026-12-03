@@ -73,11 +73,11 @@ public class LayoutPageTemplateAIAssistantProductNavigationControlMenuEntry
 		if (!Objects.equals(
 				LayoutPageTemplateAdminPortletKeys.LAYOUT_PAGE_TEMPLATES,
 				portletDisplay.getPortletName()) ||
-			scopeGroup.isCompany() ||
 			!LayoutPageTemplatePermission.contains(
 				themeDisplay.getPermissionChecker(),
 				themeDisplay.getScopeGroupId(),
 				LayoutPageTemplateActionKeys.ADD_LAYOUT_PAGE_TEMPLATE_ENTRY) ||
+			scopeGroup.isCompany() ||
 			Validator.isNull(
 				httpServletRequest.getAttribute(
 					LayoutPageTemplateAdminWebKeys.
