@@ -525,11 +525,11 @@ definition {
 			AssertElementNotPresent(locator1 = "Portlet#ERROR");
 		}
 
-		task ("Assert that the indexNameCurrent field is still populated in the lportal.CompanyInfo database table") {
+		task ("Assert that the indexNameCurrent field is still populated in the CompanyInfo database table") {
 			var companyId = JSONCompany.getCompanyId();
 
 			SQL.assertTextInSQLStatementResult(
-				sqlStatement = "SELECT indexNameCurrent FROM lportal.CompanyInfo WHERE companyId LIKE '%${companyId}%'",
+				sqlStatement = "SELECT indexNameCurrent FROM CompanyInfo WHERE companyId = ${companyId}",
 				text = "liferay-${companyId}");
 		}
 	}
@@ -616,7 +616,7 @@ definition {
 			var companyId = JSONCompany.getCompanyId();
 
 			SQL.assertTextNotInSQLStatementResult(
-				sqlStatement = "SELECT indexNameCurrent,indexNameNext FROM lportal.CompanyInfo WHERE companyId LIKE '%${companyId}%'",
+				sqlStatement = "SELECT indexNameCurrent,indexNameNext FROM CompanyInfo WHERE companyId = ${companyId}",
 				text = "liferay-${companyId}");
 		}
 
@@ -632,7 +632,7 @@ definition {
 			var sqlResults = "";
 
 			while ((!(contains(${sqlResults}, "liferay-${companyId}"))) && (maxIterations = "10")) {
-				var sqlResults = SQL.executeSQLStatement(sqlStatement = "SELECT indexNameNext FROM lportal.CompanyInfo WHERE companyId LIKE '%${companyId}%'");
+				var sqlResults = SQL.executeSQLStatement(sqlStatement = "SELECT indexNameNext FROM CompanyInfo WHERE companyId = ${companyId}");
 			}
 
 			if (!(contains(${sqlResults}, "liferay-${companyId}"))) {
@@ -672,7 +672,7 @@ definition {
 			var companyId = JSONCompany.getCompanyId();
 
 			SQL.assertTextInSQLStatementResult(
-				sqlStatement = "SELECT indexNameCurrent FROM lportal.CompanyInfo WHERE companyId LIKE '%${companyId}%'",
+				sqlStatement = "SELECT indexNameCurrent FROM CompanyInfo WHERE companyId = ${companyId}",
 				text = "liferay-${companyId}");
 		}
 	}
