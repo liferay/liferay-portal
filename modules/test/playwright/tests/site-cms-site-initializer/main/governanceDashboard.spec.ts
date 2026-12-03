@@ -1554,7 +1554,7 @@ test.describe('Operations section', () => {
 
 				await expect(
 					list.getByText(
-						`${LONG_STANDING_DRAFT_AGE_DAYS} days in draft`
+						`${LONG_STANDING_DRAFT_AGE_DAYS} Days in Draft`
 					)
 				).toBeVisible();
 

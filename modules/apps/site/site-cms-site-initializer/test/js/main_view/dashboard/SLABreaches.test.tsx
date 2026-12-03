@@ -75,8 +75,8 @@ const LANGUAGE_KEYS: Record<string, string> = {
 	'these-are-workflow-tasks-that-exceeded-the-time-allowed-by-their-service-level-agreement':
 		'These are workflow tasks that exceeded the time allowed by their service level agreement.',
 	'view-all-x': 'View All {0}',
-	'x-day-past-sla': '{0} day past SLA',
-	'x-days-past-sla': '{0} days past SLA',
+	'x-day-past-sla': '{0} Day Past SLA',
+	'x-days-past-sla': '{0} Days Past SLA',
 	'x-of-x-workflow-tasks': '{0} of {1} Workflow Tasks',
 };
 
@@ -295,7 +295,7 @@ describe('[CMS Dashboard] SLABreaches', () => {
 			screen.getByRole('link', {name: 'Terms of Service Update'})
 		).toHaveAttribute('href', '/task?id=42');
 		expect(
-			screen.getByText('Legal Review · Iris Chen · 12 days past SLA')
+			screen.getByText('Legal Review · Iris Chen · 12 Days Past SLA')
 		).toBeInTheDocument();
 	});
 
@@ -316,7 +316,7 @@ describe('[CMS Dashboard] SLABreaches', () => {
 		});
 
 		expect(
-			screen.getByText('Legal Review · Iris Chen · 1 day past SLA')
+			screen.getByText('Legal Review · Iris Chen · 1 Day Past SLA')
 		).toBeInTheDocument();
 	});
 
