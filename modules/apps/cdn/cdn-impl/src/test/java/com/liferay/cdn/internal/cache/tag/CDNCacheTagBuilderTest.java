@@ -67,15 +67,16 @@ public class CDNCacheTagBuilderTest {
 	@TestInfo("LPD-118828")
 	public void testGet() {
 		String cacheTagNamespace = RandomTestUtil.randomString();
-		String className = RandomTestUtil.randomString();
-		String expectedCacheTag = RandomTestUtil.randomString();
 		long classPK = RandomTestUtil.randomLong();
+		String expectedCacheTag = RandomTestUtil.randomString();
 
 		Mockito.when(
 			_infoItemCDNCacheTagProvider.getCacheTag(cacheTagNamespace, classPK)
 		).thenReturn(
 			expectedCacheTag
 		);
+
+		String className = RandomTestUtil.randomString();
 
 		Mockito.when(
 			_infoItemServiceRegistry.getFirstInfoItemService(
