@@ -739,12 +739,6 @@
 		},
 		{
 			"properties": {
-				"cacheTagNamespace": {
-					"default": "lfr-",
-					"description": "Set the prefix of every cache tag, so the cache tags added by the portal never match the cache tags added by the CDN or by another environment that shares the CDN service.",
-					"title": "Cache Tag Namespace",
-					"type": "string"
-				},
 				"enabled": {
 					"default": false,
 					"title": "Enabled",
@@ -753,6 +747,12 @@
 				"endpoint": {
 					"description": "Set the URL that receives the purge requests. Leave it empty to use the selected CDN provider's default endpoint.",
 					"title": "Endpoint",
+					"type": "string"
+				},
+				"namespace": {
+					"default": "lfr-",
+					"description": "Set the prefix of every cache tag, so the cache tags added by the portal never match the cache tags added by the CDN or by another environment that shares the CDN service.",
+					"title": "Namespace",
 					"type": "string"
 				},
 				"pid": {
@@ -2427,6 +2427,28 @@
 				"pid"
 			],
 			"title": "Web Content"
+		},
+		{
+			"properties": {
+				"pid": {
+					"const": "com.liferay.layout.content.internal.configuration.LayoutContentVersionConfiguration"
+				},
+				"previewGenerationTimeout": {
+					"default": 300000,
+					"type": "number"
+				},
+				"previewGenerationWorkersCoreSize": {
+					"default": 2,
+					"type": "number"
+				},
+				"previewGenerationWorkersMaxSize": {
+					"default": 5,
+					"type": "number"
+				}
+			},
+			"required": [
+				"pid"
+			]
 		},
 		{
 			"properties": {
@@ -5546,6 +5568,7 @@
 				"com.liferay.frontend.js.web.internal.configuration.FrontendCachingConfiguration",
 				"com.liferay.frontend.js.web.internal.configuration.LiferayGlobalObjectConfiguration",
 				"com.liferay.journal.configuration.JournalServiceConfiguration",
+				"com.liferay.layout.content.internal.configuration.LayoutContentVersionConfiguration",
 				"com.liferay.layout.content.page.editor.web.internal.configuration.PageEditorConfiguration",
 				"com.liferay.layout.locked.layouts.web.internal.configuration.LockedLayoutsCompanyConfiguration",
 				"com.liferay.layout.reports.web.internal.configuration.LayoutReportsGooglePageSpeedCompanyConfiguration",
