@@ -29,6 +29,7 @@ import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -60,6 +61,8 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import java.io.ByteArrayInputStream;
 
 import java.math.BigDecimal;
+
+import java.util.Arrays;
 
 import org.junit.Assert;
 import org.junit.BeforeClass;
@@ -392,6 +395,126 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPD-118948")
+	public void testGetPendingCommerceOrders() throws Exception {
+		User user1 = UserTestUtil.addUser();
+
+		CommerceOrder commerceOrder = _addCommerceOrder(
+			CommerceOrderConstants.ORDER_STATUS_OPEN, user1);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user1, PermissionCheckerFactoryUtil.create(user1))) {
+
+			Assert.assertEquals(
+				Arrays.asList(commerceOrder),
+				_commerceOrderService.getPendingCommerceOrders(
+					_commerceChannel.getGroupId(),
+					commerceOrder.getCommerceAccountId(), StringPool.BLANK,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS));
+		}
+
+		User user2 = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user2, PermissionCheckerFactoryUtil.create(user2))) {
+
+			_commerceOrderService.getPendingCommerceOrders(
+				_commerceChannel.getGroupId(),
+				commerceOrder.getCommerceAccountId(), StringPool.BLANK,
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			_assertMessage(
+				ActionKeys.VIEW, principalException.getMessage(),
+				user2.getUserId());
+		}
+
+		Role role = RoleTestUtil.addRole(
+			RandomTestUtil.randomString(), RoleConstants.TYPE_REGULAR);
+
+		RoleTestUtil.addResourcePermission(
+			role, CommerceOrderConstants.RESOURCE_NAME,
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()),
+			CommerceOrderActionKeys.MANAGE_ALL_ACCOUNTS);
+
+		_roleLocalService.addUserRole(user2.getUserId(), role);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user2, PermissionCheckerFactoryUtil.create(user2))) {
+
+			Assert.assertEquals(
+				Arrays.asList(commerceOrder),
+				_commerceOrderService.getPendingCommerceOrders(
+					_commerceChannel.getGroupId(),
+					commerceOrder.getCommerceAccountId(), StringPool.BLANK,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS));
+		}
+	}
+
+	@Test
+	@TestInfo("LPD-118948")
+	public void testGetPlacedCommerceOrders() throws Exception {
+		User user1 = UserTestUtil.addUser();
+
+		CommerceOrder commerceOrder = _addCommerceOrder(
+			CommerceOrderConstants.ORDER_STATUS_PENDING, user1);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user1, PermissionCheckerFactoryUtil.create(user1))) {
+
+			Assert.assertEquals(
+				Arrays.asList(commerceOrder),
+				_commerceOrderService.getPlacedCommerceOrders(
+					_commerceChannel.getGroupId(),
+					commerceOrder.getCommerceAccountId(), StringPool.BLANK,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS));
+		}
+
+		User user2 = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user2, PermissionCheckerFactoryUtil.create(user2))) {
+
+			_commerceOrderService.getPlacedCommerceOrders(
+				_commerceChannel.getGroupId(),
+				commerceOrder.getCommerceAccountId(), StringPool.BLANK,
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			_assertMessage(
+				ActionKeys.VIEW, principalException.getMessage(),
+				user2.getUserId());
+		}
+
+		Role role = RoleTestUtil.addRole(
+			RandomTestUtil.randomString(), RoleConstants.TYPE_REGULAR);
+
+		RoleTestUtil.addResourcePermission(
+			role, CommerceOrderConstants.RESOURCE_NAME,
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()),
+			CommerceOrderActionKeys.MANAGE_ALL_ACCOUNTS);
+
+		_roleLocalService.addUserRole(user2.getUserId(), role);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user2, PermissionCheckerFactoryUtil.create(user2))) {
+
+			Assert.assertEquals(
+				Arrays.asList(commerceOrder),
+				_commerceOrderService.getPlacedCommerceOrders(
+					_commerceChannel.getGroupId(),
+					commerceOrder.getCommerceAccountId(), StringPool.BLANK,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS));
+		}
+	}
+
+	@Test
 	public void testUpdateCommerceOrder() throws Exception {
 		_testUpdateCommerceOrderWithAccountBuyerRole();
 		_testUpdateCommerceOrderWithInvalidCommercePaymentMethodKey();
@@ -449,6 +572,32 @@ public class CommerceOrderServiceTest {
 					commerceOrder.getCommerceOrderId(), 0, 0,
 					RandomTestUtil.randomString()));
 		}
+	}
+
+	private CommerceOrder _addCommerceOrder(int orderStatus, User user)
+		throws Exception {
+
+		AccountEntry accountEntry = _accountEntryLocalService.addAccountEntry(
+			StringPool.BLANK, TestPropsValues.getUserId(),
+			AccountConstants.PARENT_ACCOUNT_ENTRY_ID_DEFAULT,
+			RandomTestUtil.randomString(), null, null, null, null,
+			StringPool.BLANK, AccountConstants.ACCOUNT_ENTRY_TYPE_PERSON,
+			WorkflowConstants.STATUS_APPROVED,
+			ServiceContextTestUtil.getServiceContext(
+				TestPropsValues.getGroupId()));
+
+		_accountEntryUserRelLocalService.addAccountEntryUserRel(
+			accountEntry.getAccountEntryId(), user.getUserId());
+
+		CommerceOrder commerceOrder =
+			_commerceOrderLocalService.addCommerceOrder(
+				user.getUserId(), _commerceChannel.getGroupId(),
+				accountEntry.getAccountEntryId(), _commerceCurrency.getCode(),
+				0);
+
+		commerceOrder.setOrderStatus(orderStatus);
+
+		return _commerceOrderLocalService.updateCommerceOrder(commerceOrder);
 	}
 
 	private CommerceOrder _addCommerceOrder(
