@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.security.auth;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
@@ -18,14 +19,12 @@ import com.liferay.portal.kernel.util.PropsUtil;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.AbstractSet;
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
@@ -72,11 +71,7 @@ public abstract class BaseAuthTokenWhitelist implements AuthTokenWhitelist {
 	}
 
 	protected void destroy() {
-		serviceRegistrations.forEach(ServiceRegistration::unregister);
-
-		for (ServiceTrackerMap<?, ?> serviceTrackerMap : _serviceTrackerMaps) {
-			serviceTrackerMap.close();
-		}
+		_activationScope.close();
 	}
 
 	protected Set<String> openWhitelist(String whitelistName) {
@@ -90,11 +85,10 @@ public abstract class BaseAuthTokenWhitelist implements AuthTokenWhitelist {
 		ServiceReferenceMapper<String, Object> serviceReferenceMapper) {
 
 		ServiceTrackerMap<String, List<ServiceReference<Object>>>
-			serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-				_bundleContext, null, filterString, serviceReferenceMapper,
-				new ServiceReferenceServiceTrackerCustomizer());
-
-		_serviceTrackerMaps.add(serviceTrackerMap);
+			serviceTrackerMap = _activationScope.add(
+				ServiceTrackerMapFactory.openMultiValueMap(
+					_bundleContext, null, filterString, serviceReferenceMapper,
+					new ServiceReferenceServiceTrackerCustomizer()));
 
 		return new AbstractSet<String>() {
 
@@ -126,20 +120,16 @@ public abstract class BaseAuthTokenWhitelist implements AuthTokenWhitelist {
 		String[] values = PropsUtil.getArray(key);
 
 		if (values.length > 0) {
-			serviceRegistrations.add(
+			_activationScope.add(
 				_bundleContext.registerService(
 					Object.class, new Object(),
 					MapUtil.singletonDictionary(key, values)));
 		}
 	}
 
-	protected final List<ServiceRegistration<?>> serviceRegistrations =
-		new ArrayList<>();
-
+	private final ActivationScope _activationScope = new ActivationScope();
 	private final BundleContext _bundleContext =
 		SystemBundleUtil.getBundleContext();
-	private final List<ServiceTrackerMap<?, ?>> _serviceTrackerMaps =
-		new ArrayList<>();
 
 	private static class ServiceReferenceServiceTrackerCustomizer
 		implements ServiceTrackerCustomizer<Object, ServiceReference<Object>> {
