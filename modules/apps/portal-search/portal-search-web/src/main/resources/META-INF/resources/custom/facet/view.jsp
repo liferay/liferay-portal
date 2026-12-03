@@ -78,7 +78,7 @@ String aggregationType = customFacetDisplayContext.getAggregationType();
 						id='<%= liferayPortletResponse.getNamespace() + "facetCustomPanel" %>'
 						markupView="lexicon"
 						persistState="<%= true %>"
-						title="<%= customFacetDisplayContext.getDisplayCaption() %>"
+						title="<%= HtmlUtil.escapeAttribute(customFacetDisplayContext.getDisplayCaption()) %>"
 					>
 						<c:if test="<%= !customFacetDisplayContext.isNothingSelected() %>">
 							<clay:button

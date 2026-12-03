@@ -10,7 +10,7 @@
 		id="${namespace + 'facetCustomPanel'}"
 		markupView="lexicon"
 		persistState=true
-		title="${customFacetDisplayContext.getDisplayCaption()}"
+		title="${htmlUtil.escapeAttribute(customFacetDisplayContext.getDisplayCaption())}"
 	>
 		<#if !customFacetDisplayContext.isNothingSelected()>
 			<@clay.button
