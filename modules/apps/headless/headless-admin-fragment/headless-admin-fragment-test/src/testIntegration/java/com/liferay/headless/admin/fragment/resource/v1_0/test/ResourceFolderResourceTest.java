@@ -41,6 +41,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.HTTPTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -53,6 +54,7 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
@@ -175,7 +177,9 @@ public class ResourceFolderResourceTest
 
 	@Override
 	@Test
-	@TestInfo({"LPD-88395", "LPD-88489", "LPD-107754", "LPD-107755"})
+	@TestInfo(
+		{"LPD-88395", "LPD-88489", "LPD-107754", "LPD-107755", "LPD-118780"}
+	)
 	public void testPostSiteResourceFolder() throws Exception {
 		super.testPostSiteResourceFolder();
 
@@ -183,6 +187,7 @@ public class ResourceFolderResourceTest
 		_testPostSiteResourceFolderBatch();
 		_testPostSiteResourceFolderBatchFailedItems();
 		_testPostSiteResourceFolderBatchLazyReferencingParentResourceFolder();
+		_testPostSiteResourceFolderBatchWithMarketplaceFragmentSet();
 		_testPostSiteResourceFolderDuplicateExternalReferenceCodeProblemException();
 		_testPostSiteResourceFolderFragmentSetAndFragmentSetExternalReferenceCode();
 		_testPostSiteResourceFolderFragmentSetAndFragmentSetExternalReferenceCodeProblemException();
@@ -367,10 +372,17 @@ public class ResourceFolderResourceTest
 	private FragmentCollection _addFragmentCollection(long groupId)
 		throws Exception {
 
+		return _addFragmentCollection(groupId, false);
+	}
+
+	private FragmentCollection _addFragmentCollection(
+			long groupId, boolean marketplace)
+		throws Exception {
+
 		return _fragmentCollectionLocalService.addFragmentCollection(
 			RandomTestUtil.randomString(), TestPropsValues.getUserId(), groupId,
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(), null,
-			false, ServiceContextTestUtil.getServiceContext(groupId));
+			marketplace, ServiceContextTestUtil.getServiceContext(groupId));
 	}
 
 	private Folder _addPortletFolder() throws Exception {
@@ -447,15 +459,25 @@ public class ResourceFolderResourceTest
 			String siteExternalReferenceCode)
 		throws Exception {
 
+		return _exportResourceFoldersToJSON(null, siteExternalReferenceCode);
+	}
+
+	private String _exportResourceFoldersToJSON(
+			String filterString, String siteExternalReferenceCode)
+		throws Exception {
+
+		String endpoint = StringBundler.concat(
+			"headless-admin-fragment/v1.0/sites/", siteExternalReferenceCode,
+			"/resource-folders/export-batch?contentType=JSON",
+			"&batchNestedFields=fragmentSet,parentResourceFolder");
+
+		if (filterString != null) {
+			endpoint = StringBundler.concat(
+				endpoint, "&filter=", URLCodec.encodeURL(filterString));
+		}
+
 		JSONObject exportTaskJSONObject = _waitForFinish(
-			HTTPTestUtil.invokeToJSONObject(
-				null,
-				StringBundler.concat(
-					"headless-admin-fragment/v1.0/sites/",
-					siteExternalReferenceCode,
-					"/resource-folders/export-batch?contentType=JSON",
-					"&batchNestedFields=fragmentSet,parentResourceFolder"),
-				Http.Method.POST));
+			HTTPTestUtil.invokeToJSONObject(null, endpoint, Http.Method.POST));
 
 		try (InputStream inputStream = HTTPTestUtil.invokeToInputStream(
 				null,
@@ -1353,6 +1375,66 @@ public class ResourceFolderResourceTest
 			postParentResourceFolder.getExternalReferenceCode(),
 			importedResourceFolderParentResourceFolder.
 				getExternalReferenceCode());
+	}
+
+	private void _testPostSiteResourceFolderBatchWithMarketplaceFragmentSet()
+		throws Exception {
+
+		FragmentCollection marketplaceFragmentCollection =
+			_addFragmentCollection(testGroup.getGroupId(), true);
+
+		ResourceFolder marketplaceResourceFolder =
+			resourceFolderResource.postSiteResourceFolder(
+				testGroup.getExternalReferenceCode(),
+				_randomResourceFolder(
+					marketplaceFragmentCollection.getExternalReferenceCode()));
+
+		FragmentCollection nonmarketplaceFragmentCollection =
+			_addFragmentCollection(testGroup.getGroupId());
+
+		ResourceFolder nonmarketplaceResourceFolder =
+			resourceFolderResource.postSiteResourceFolder(
+				testGroup.getExternalReferenceCode(),
+				_randomResourceFolder(
+					nonmarketplaceFragmentCollection.
+						getExternalReferenceCode()));
+
+		Group group = GroupTestUtil.addGroup();
+
+		try (SafeCloseable safeCloseable =
+				LazyReferencingTestUtil.setLazyReferencingWithSafeCloseable(
+					true)) {
+
+			waitForFinish(
+				"COMPLETED",
+				HTTPTestUtil.invokeToJSONObject(
+					_exportResourceFoldersToJSON(
+						"marketplace ne true",
+						testGroup.getExternalReferenceCode()),
+					"headless-admin-fragment/v1.0/sites/" +
+						group.getExternalReferenceCode() +
+							"/resource-folders/batch?createStrategy=INSERT",
+					Http.Method.POST));
+		}
+
+		Assert.assertNull(
+			_dlAppLocalService.fetchFolderByExternalReferenceCode(
+				marketplaceResourceFolder.getExternalReferenceCode(),
+				group.getGroupId()));
+		Assert.assertNotNull(
+			_dlAppLocalService.fetchFolderByExternalReferenceCode(
+				nonmarketplaceResourceFolder.getExternalReferenceCode(),
+				group.getGroupId()));
+		Assert.assertNull(
+			_fragmentCollectionLocalService.
+				fetchFragmentCollectionByExternalReferenceCode(
+					marketplaceFragmentCollection.getExternalReferenceCode(),
+					group.getGroupId()));
+		Assert.assertNotNull(
+			_fragmentCollectionLocalService.
+				fetchFragmentCollectionByExternalReferenceCode(
+					nonmarketplaceFragmentCollection.getExternalReferenceCode(),
+					group.getGroupId()));
 	}
 
 	private void _testPostSiteResourceFolderDuplicateExternalReferenceCodeProblemException()
