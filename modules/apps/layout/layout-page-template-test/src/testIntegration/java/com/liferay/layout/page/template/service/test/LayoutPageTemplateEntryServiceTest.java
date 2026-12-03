@@ -190,6 +190,17 @@ public class LayoutPageTemplateEntryServiceTest {
 
 		Assert.assertEquals(name, persistedLayoutPageTemplateEntry.getName());
 
+		LayoutSetPrototype layoutSetPrototype =
+			LayoutTestUtil.addLayoutSetPrototype(RandomTestUtil.randomString());
+
+		LayoutPageTemplateCollection layoutPageTemplateCollection =
+			LayoutPageTemplateTestUtil.addLayoutPageTemplateCollection(
+				layoutSetPrototype.getGroupId());
+
+		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+			layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
+			name);
+
 		AssertUtils.assertFailure(
 			LayoutPageTemplateEntryNameException.MustNotBeDuplicate.class,
 			StringBundler.concat(
@@ -197,6 +208,15 @@ public class LayoutPageTemplateEntryServiceTest {
 				_group1.getGroupId(), " with name ", name),
 			() -> LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
 				_layoutPageTemplateCollection.
+					getLayoutPageTemplateCollectionId(),
+				name));
+		AssertUtils.assertFailure(
+			LayoutPageTemplateEntryNameException.MustNotBeDuplicate.class,
+			StringBundler.concat(
+				"Duplicate layout page template for group ",
+				layoutSetPrototype.getGroupId(), " with name ", name),
+			() -> LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
+				layoutPageTemplateCollection.
 					getLayoutPageTemplateCollectionId(),
 				name));
 		AssertUtils.assertFailure(
@@ -229,27 +249,6 @@ public class LayoutPageTemplateEntryServiceTest {
 			_layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
 			name, LayoutPageTemplateEntryTypeConstants.WIDGET_PAGE,
 			WorkflowConstants.STATUS_APPROVED);
-
-		LayoutSetPrototype layoutSetPrototype =
-			LayoutTestUtil.addLayoutSetPrototype(RandomTestUtil.randomString());
-
-		LayoutPageTemplateCollection layoutPageTemplateCollection =
-			LayoutPageTemplateTestUtil.addLayoutPageTemplateCollection(
-				layoutSetPrototype.getGroupId());
-
-		LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-			layoutPageTemplateCollection.getLayoutPageTemplateCollectionId(),
-			name);
-
-		AssertUtils.assertFailure(
-			LayoutPageTemplateEntryNameException.MustNotBeDuplicate.class,
-			StringBundler.concat(
-				"Duplicate layout page template for group ",
-				layoutSetPrototype.getGroupId(), " with name ", name),
-			() -> LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(
-				layoutPageTemplateCollection.
-					getLayoutPageTemplateCollectionId(),
-				name));
 	}
 
 	@Test
