@@ -740,6 +740,7 @@
 		{
 			"properties": {
 				"apiKey": {
+					"description": "Set the API key used to authenticate the purge requests sent to the selected CDN provider.",
 					"title": "API Key",
 					"type": "string"
 				},
@@ -2431,28 +2432,6 @@
 				"pid"
 			],
 			"title": "Web Content"
-		},
-		{
-			"properties": {
-				"pid": {
-					"const": "com.liferay.layout.content.internal.configuration.LayoutContentVersionConfiguration"
-				},
-				"previewGenerationTimeout": {
-					"default": 300000,
-					"type": "number"
-				},
-				"previewGenerationWorkersCoreSize": {
-					"default": 2,
-					"type": "number"
-				},
-				"previewGenerationWorkersMaxSize": {
-					"default": 5,
-					"type": "number"
-				}
-			},
-			"required": [
-				"pid"
-			]
 		},
 		{
 			"properties": {
@@ -5572,7 +5551,6 @@
 				"com.liferay.frontend.js.web.internal.configuration.FrontendCachingConfiguration",
 				"com.liferay.frontend.js.web.internal.configuration.LiferayGlobalObjectConfiguration",
 				"com.liferay.journal.configuration.JournalServiceConfiguration",
-				"com.liferay.layout.content.internal.configuration.LayoutContentVersionConfiguration",
 				"com.liferay.layout.content.page.editor.web.internal.configuration.PageEditorConfiguration",
 				"com.liferay.layout.locked.layouts.web.internal.configuration.LockedLayoutsCompanyConfiguration",
 				"com.liferay.layout.reports.web.internal.configuration.LayoutReportsGooglePageSpeedCompanyConfiguration",
