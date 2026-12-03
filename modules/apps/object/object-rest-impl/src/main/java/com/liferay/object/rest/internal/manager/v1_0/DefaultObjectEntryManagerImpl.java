@@ -1654,6 +1654,23 @@ public class DefaultObjectEntryManagerImpl
 	}
 
 	private Map<String, String> _addAction(
+			String actionName, String methodName,
+			ModelResourcePermission<?> modelResourcePermission,
+			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry,
+			Map<String, String> templateParameterMap, UriInfo uriInfo)
+		throws Exception {
+
+		if (serviceBuilderObjectEntry.isRootDescendantNode()) {
+			return null;
+		}
+
+		return ActionUtil.addAction(
+			actionName, ObjectEntryResourceImpl.class,
+			serviceBuilderObjectEntry.getHeadObjectEntryId(), methodName, null,
+			modelResourcePermission, templateParameterMap, uriInfo);
+	}
+
+	private Map<String, String> _addAction(
 		String actionName, String methodName, ObjectDefinition objectDefinition,
 		com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry,
 		Map<String, String> templateParameterMap, UriInfo uriInfo) {
@@ -1678,29 +1695,14 @@ public class DefaultObjectEntryManagerImpl
 	private Map<String, String> _addAction(
 			String actionName, String methodName,
 			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry,
-			Map<String, String> templateParameterMap, UriInfo uriInfo)
-		throws Exception {
-
-		if (serviceBuilderObjectEntry.isRootDescendantNode()) {
-			return null;
-		}
-
-		return ActionUtil.addAction(
-			actionName, ObjectEntryResourceImpl.class,
-			serviceBuilderObjectEntry.getHeadObjectEntryId(), methodName, null,
-			_objectEntryService.getModelResourcePermission(
-				serviceBuilderObjectEntry.getObjectDefinitionId()),
-			templateParameterMap, uriInfo);
-	}
-
-	private Map<String, String> _addAction(
-			String actionName, String methodName,
-			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry,
 			UriInfo uriInfo)
 		throws Exception {
 
 		return _addAction(
-			actionName, methodName, serviceBuilderObjectEntry, null, uriInfo);
+			actionName, methodName,
+			_objectEntryService.getModelResourcePermission(
+				serviceBuilderObjectEntry.getObjectDefinitionId()),
+			serviceBuilderObjectEntry, null, uriInfo);
 	}
 
 	private Map<String, String> _addAction(
@@ -1716,7 +1718,10 @@ public class DefaultObjectEntryManagerImpl
 
 		if (!objectScopeProvider.isGroupAware()) {
 			return _addAction(
-				actionName, methodNames[0], serviceBuilderObjectEntry,
+				actionName, methodNames[0],
+				_objectEntryService.getModelResourcePermission(
+					serviceBuilderObjectEntry.getObjectDefinitionId()),
+				serviceBuilderObjectEntry,
 				HashMapBuilder.put(
 					"externalReferenceCode",
 					serviceBuilderObjectEntry.getExternalReferenceCode()
@@ -1727,7 +1732,10 @@ public class DefaultObjectEntryManagerImpl
 		}
 
 		return _addAction(
-			actionName, methodNames[1], serviceBuilderObjectEntry,
+			actionName, methodNames[1],
+			_objectEntryService.getModelResourcePermission(
+				serviceBuilderObjectEntry.getObjectDefinitionId()),
+			serviceBuilderObjectEntry,
 			HashMapBuilder.put(
 				"externalReferenceCode",
 				serviceBuilderObjectEntry.getExternalReferenceCode()
@@ -4064,6 +4072,8 @@ public class DefaultObjectEntryManagerImpl
 				"duplicate",
 				() -> _addAction(
 					ActionKeys.UPDATE, "postObjectEntryByObjectEntryFolderCopy",
+					_objectEntryService.getModelResourcePermission(
+						serviceBuilderObjectEntry.getObjectDefinitionId()),
 					serviceBuilderObjectEntry,
 					HashMapBuilder.put(
 						"objectEntryFolderId",
