@@ -6,10 +6,12 @@
 package com.liferay.layout.content.page.editor.web.internal.portlet.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.fragment.model.FragmentEntryLink;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.layout.content.page.editor.constants.ContentPageEditorPortletKeys;
+import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
@@ -32,6 +34,7 @@ import com.liferay.portal.kernel.test.portlet.MockLiferayResourceRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayResourceResponse;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -89,6 +92,7 @@ public class ContentPageEditorPortletTest {
 	@Test
 	@TestInfo("LPD-117790")
 	public void testServeResource() throws Exception {
+		_testServeResourceWithLayoutContentModelResourcePermission();
 		_testServeResourceWithLayoutUpdatePermission();
 		_testServeResourceWithPublishedLayout();
 		_testServeResourceWithoutLayoutUpdatePermission();
@@ -187,6 +191,26 @@ public class ContentPageEditorPortletTest {
 		return themeDisplay;
 	}
 
+	private void _testServeResourceWithLayoutContentModelResourcePermission()
+		throws Exception {
+
+		User user = _addUser(
+			JournalArticle.class.getName(),
+			_journalArticle.getResourcePrimKey(), ActionKeys.UPDATE);
+
+		_assertServeResource(false, _draftLayout, user);
+
+		_layoutClassedModelUsageLocalService.addLayoutClassedModelUsage(
+			_group.getGroupId(), _journalArticle.getExternalReferenceCode(),
+			_portal.getClassNameId(JournalArticle.class),
+			_journalArticle.getResourcePrimKey(), RandomTestUtil.randomString(),
+			_portal.getClassNameId(FragmentEntryLink.class),
+			_draftLayout.getPlid(),
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		_assertServeResource(true, _draftLayout, user);
+	}
+
 	private void _testServeResourceWithLayoutUpdatePermission()
 		throws Exception {
 
@@ -227,6 +251,10 @@ public class ContentPageEditorPortletTest {
 	private Group _group;
 	private JournalArticle _journalArticle;
 	private Layout _layout;
+
+	@Inject
+	private LayoutClassedModelUsageLocalService
+		_layoutClassedModelUsageLocalService;
 
 	@Inject
 	private Portal _portal;
