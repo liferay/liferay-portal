@@ -58,4 +58,23 @@ describe('The StartNode component should', () => {
 		expect(label).toHaveTextContent('test label');
 		expect(description).toHaveTextContent('test description');
 	});
+
+	it('Be rendered without target handles', () => {
+		const renderResult = render(
+			<MockDefinitionBuilderContext>
+				<MockDiagramBuilderContext>
+					<StartNode />
+				</MockDiagramBuilderContext>
+			</MockDefinitionBuilderContext>
+		);
+
+		container = renderResult.container;
+
+		expect(
+			container.querySelectorAll('.react-flow__handle.source')
+		).toHaveLength(4);
+		expect(
+			container.querySelectorAll('.react-flow__handle.target')
+		).toHaveLength(0);
+	});
 });

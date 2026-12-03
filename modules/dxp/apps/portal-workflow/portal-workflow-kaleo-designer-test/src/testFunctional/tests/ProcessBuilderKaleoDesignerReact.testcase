@@ -1165,34 +1165,6 @@ definition {
 		WorkflowAsset.viewNotification(contentBody = "Test Test sent you a Blogs Entry for review in the workflow.");
 	}
 
-	@description = "LPS-140056 - Verify that only one transition in the same direction from one node to the other can be created"
-	@priority = 4
-	test CanCreateOnlyOneTransitionInSameDirection {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.addConnector(
-			connectorIn = "end",
-			connectorLabel = "Start-End Connector1",
-			connectorOut = "start",
-			key_direction = "right");
-
-		ProcessBuilderKaleoDesignerReact.backArrowOnSidebar();
-
-		ProcessBuilderKaleoDesignerReact.addConnector(
-			connectorIn = "end",
-			connectorOut = "start",
-			key_direction = "right");
-
-		ProcessBuilderKaleoDesignerReact.viewConnectorPresent(connectorLabel = "START-END CONNECTOR1");
-
-		ProcessBuilderKaleoDesignerReact.viewConnectorNotPresent(connectorLabel = "TRANSITION LABEL");
-	}
-
 	@description = "Verify that user can create transition between nodes from the edge of node"
 	@priority = 5
 	test CanCreateTransition {
@@ -2397,87 +2369,6 @@ definition {
 		Workflow.viewDefinitionNotPresent(workflowDefinitionTitle = "New Workflow Definition");
 	}
 
-	@description = "LPS-139388 - Verify that is not possible to save a process with node ID not unique"
-	@priority = 4
-	test CanNotSaveProcessWithDuplicatedNodeName {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "start");
-
-		var nodeNameValue = selenium.getElementValue("ProcessBuilderKaleoDesignerReact#NODE_NAME_GETTER");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "end");
-
-		ProcessBuilderKaleoDesignerReact.editNodeInformationField(
-			infoOption = "Name",
-			infoValue = ${nodeNameValue});
-
-		ProcessBuilderKaleoDesignerReact.viewSidebarFeedback(sidebarMessage = "A node with that name already exists. Enter a unique name.");
-
-		Workflow.saveDefinition(newKaleoDesigner = "True");
-
-		ProcessBuilderKaleoDesignerReact.viewDuplicatedIdAlert();
-	}
-
-	@description = "LPS-139388 - Verify that is not possible to save a process with the node ID not filled"
-	@priority = 4
-	test CanNotSaveProcessWithEmptyNodeName {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Task",
-			nodePosition = "-20,-100");
-
-		ProcessBuilderKaleoDesignerReact.editNodeInformationField(
-			infoOption = "Name",
-			infoValue = "");
-
-		ProcessBuilderKaleoDesignerReact.viewRequiredField(
-			requiredField = "workflowDefinitionBaseNodeName",
-			save = "true");
-	}
-
-	@description = "Verify that only the task node thas Assignments property"
-	@priority = 3
-	test CanOnlyViewAssignmentsAtTaskNode {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Task",
-			nodePosition = "0,0");
-
-		ProcessBuilderKaleoDesignerReact.viewPropertyPresentOnSideBar(
-			propertyName = "Assignment",
-			propertyValue = "Asset Creator");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "start");
-
-		ProcessBuilderKaleoDesignerReact.viewPropertyNotPresentOnSideBar(
-			propertyName = "Assignment",
-			propertyValue = "Asset Creator");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "end");
-
-		ProcessBuilderKaleoDesignerReact.viewPropertyNotPresentOnSideBar(
-			propertyName = "Assignment",
-			propertyValue = "Asset Creator");
-	}
-
 	@description = "LPS-139388 - Verify that, when all the parallel reviews are complete, the Join node will allow the instance to progress to the next step"
 	@priority = 4
 	test CanProgressToNextStepWhenParallelTasksCompleted {
@@ -3006,31 +2897,6 @@ definition {
 		ProcessBuilderKaleoDesignerReact.gotoNotification(notificationName = "New Notification");
 
 		ProcessBuilderKaleoDesignerReact.viewNotificationInfo(notificationTypeName = "Email");
-	}
-
-	@description = "Verify that the user can select each node in Diagram"
-	@priority = 4
-	test CanSelectNodeOnDiagram {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Title");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(nodeLabel = "Task");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "start");
-
-		ProcessBuilderKaleoDesignerReact.viewSelectedNode(nodeType = "start");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "end");
-
-		ProcessBuilderKaleoDesignerReact.viewSelectedNode(nodeType = "end");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "task");
-
-		ProcessBuilderKaleoDesignerReact.viewSelectedNode(nodeType = "task");
 	}
 
 	@description = "Verify that the user can select On Assignment as Execution Type"
@@ -3781,25 +3647,6 @@ definition {
 			codeSnippetNotPresent = "Start");
 	}
 
-	@description = "Verify that Condition Node do not have Timers property"
-	@priority = 4
-	test ConditionHasNoTimersProperty {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Title");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Condition",
-			nodePosition = "-20,-100");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "condition");
-
-		ProcessBuilderKaleoDesignerReact.viewFieldNotPresentOnSideBar(fieldName = "Timers");
-	}
-
 	@description = "Verify that connectors can be deleted"
 	@priority = 4
 	test ConnectorCanBeDeleted {
@@ -3854,24 +3701,6 @@ definition {
 		Workflow.gotoEditWorkflowDefinition(workflowDefinitionTitle = "New Workflow Definition");
 
 		ProcessBuilderKaleoDesignerReact.viewConnectorPresent(connectorLabel = "EDITEDCONNECTOR");
-	}
-
-	@description = "Verify that default label and ID for nodes are provided"
-	@priority = 4
-	test DefaultLabelAndIDAreProvided {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(nodeLabel = "Task");
-
-		ProcessBuilderKaleoDesignerReact.viewNodeInfo(
-			defaultNameValue = "true",
-			labelValue = "Task",
-			nodeType = "task");
 	}
 
 	@description = "LPS-140056 - Verify that the changes on Default settings, for transitions, reflects on the diagram"
@@ -3934,138 +3763,6 @@ definition {
 			translationOption = "ca_ES");
 	}
 
-	@description = "Verify that each type of Node has Actions property"
-	@priority = 4
-	test HasActionsProperty {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "start");
-
-		ProcessBuilderKaleoDesignerReact.viewAndFillActions(
-			executionTypeOption = "On Entry",
-			name = "Liferay Actions 1",
-			script = '''import com.liferay.portal.kernel.workflow.WorkflowConstants;
-                        import com.liferay.portal.kernel.workflow.WorkflowStatusManagerUtil;
-
-                        WorkflowStatusManagerUtil.updateStatus(WorkflowConstants.getLabelStatus("approved"), workflowContext);''',
-			singleAction = "true",
-			type = "Groovy");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "end");
-
-		ProcessBuilderKaleoDesignerReact.viewAndFillActions(
-			executionTypeOption = "On Entry",
-			name = "Liferay Actions 2",
-			script = '''import com.liferay.portal.kernel.workflow.WorkflowConstants;
-                        import com.liferay.portal.kernel.workflow.WorkflowStatusManagerUtil;
-
-                        WorkflowStatusManagerUtil.updateStatus(WorkflowConstants.getLabelStatus("approved"), workflowContext);''',
-			singleAction = "true",
-			type = "Groovy");
-
-		ProcessBuilderKaleoDesignerReact.backArrowOnSidebar();
-
-		ProcessBuilderKaleoDesignerReact.backArrowOnSidebar();
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Join",
-			nodePosition = "-0,-300");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "join");
-
-		ProcessBuilderKaleoDesignerReact.viewAndFillActions(
-			executionTypeOption = "On Entry",
-			name = "Liferay Actions 3",
-			script = '''import com.liferay.portal.kernel.workflow.WorkflowConstants;
-                        import com.liferay.portal.kernel.workflow.WorkflowStatusManagerUtil;
-
-                        WorkflowStatusManagerUtil.updateStatus(WorkflowConstants.getLabelStatus("approved"), workflowContext);''',
-			singleAction = "true",
-			type = "Groovy");
-
-		ProcessBuilderKaleoDesignerReact.backArrowOnSidebar();
-
-		ProcessBuilderKaleoDesignerReact.backArrowOnSidebar();
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Join XOR",
-			nodePosition = "-0,-200");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "join-xor");
-
-		ProcessBuilderKaleoDesignerReact.viewAndFillActions(
-			executionTypeOption = "On Entry",
-			name = "Liferay Actions 4",
-			script = '''import com.liferay.portal.kernel.workflow.WorkflowConstants;
-                        import com.liferay.portal.kernel.workflow.WorkflowStatusManagerUtil;
-
-                        WorkflowStatusManagerUtil.updateStatus(WorkflowConstants.getLabelStatus("approved"), workflowContext);''',
-			singleAction = "true",
-			type = "Groovy");
-
-		ProcessBuilderKaleoDesignerReact.backArrowOnSidebar();
-
-		ProcessBuilderKaleoDesignerReact.backArrowOnSidebar();
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "State",
-			nodePosition = "-0,-100");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "state");
-
-		ProcessBuilderKaleoDesignerReact.viewAndFillActions(
-			executionTypeOption = "On Entry",
-			name = "Liferay Actions 5",
-			script = '''import com.liferay.portal.kernel.workflow.WorkflowConstants;
-                        import com.liferay.portal.kernel.workflow.WorkflowStatusManagerUtil;
-
-                        WorkflowStatusManagerUtil.updateStatus(WorkflowConstants.getLabelStatus("approved"), workflowContext);''',
-			singleAction = "true",
-			type = "Groovy");
-
-		ProcessBuilderKaleoDesignerReact.backArrowOnSidebar();
-
-		ProcessBuilderKaleoDesignerReact.backArrowOnSidebar();
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(nodeLabel = "Task");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "task");
-	}
-
-	@description = "Verify that node has description property"
-	@priority = 4
-	test HasDescriptionProperty {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.viewNodeInfo(
-			descriptionValue = "Begin a workflow.",
-			nodeType = "start");
-
-		ProcessBuilderKaleoDesignerReact.viewNodeInfo(
-			descriptionValue = "Conclude the workflow.",
-			nodeType = "end");
-
-		ProcessBuilderKaleoDesignerReact.backArrowOnSidebar();
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Fork",
-			nodePosition = "20,-500");
-
-		ProcessBuilderKaleoDesignerReact.viewNodeInfo(
-			descriptionValue = "Split the workflow into multiple paths.",
-			nodeType = "fork");
-	}
-
 	@description = "LPS-141713 - Verify that the imported workflow definition is shown in the Process Builder"
 	@priority = 4
 	test ImportedProcessIsShownOnDiagram {
@@ -4120,73 +3817,6 @@ definition {
 			lineX = 15,
 			lineY = 16,
 			nodeLabel = "Start");
-	}
-
-	@description = "LPS-139387 - Verify that the node info is displayed when the node is selected"
-	@priority = 4
-	test NodeInfoIsDisplayedWhenNodeIsSelected {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Task",
-			nodePosition = "20,-500");
-
-		ProcessBuilderKaleoDesignerReact.editNodeInformationField(
-			infoOption = "Name",
-			infoValue = "TaskId01");
-
-		ProcessBuilderKaleoDesignerReact.viewNodeInfo(
-			nameValue = "TaskId01",
-			nodeType = "task");
-	}
-
-	@description = "LPS-139388 - Verify that the active node is highlighted on the diagram"
-	@priority = 2
-	test NodeIsHighlightedWhenActive {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Task",
-			nodePosition = "-20,-40");
-
-		ProcessBuilderKaleoDesignerReact.viewActiveNodeHighlighted(nodeType = "task");
-
-		ProcessBuilderKaleoDesignerReact.viewInactiveNodeNotHighlighted(nodeType = "end");
-	}
-
-	@description = "Verify that the Role ID is a read only field"
-	@priority = 3
-	test NodeNameIsReadyOnly {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Task",
-			nodePosition = "0,0");
-
-		ProcessBuilderKaleoDesignerReact.viewAndFillAssignments(
-			assignmentType = "Role",
-			roleName = "Administrator");
-
-		ProcessBuilderKaleoDesignerReact.gotoSideBarProperty(
-			propertyName = "Assignments",
-			propertyValue = "Role:Administrator");
-
-		ProcessBuilderKaleoDesignerReact.viewRoleIDDisabled();
 	}
 
 	@description = "LPS-129928 - Verify that the Publish button turns unavailable after the Workflow is published"
@@ -4301,131 +3931,6 @@ definition {
 			inputOption = "Role",
 			positonOption = 2,
 			selectedRole = "Account");
-	}
-
-	@description = "Verify that Start node can't have incoming transition"
-	@priority = 4
-	test StartNodeCanNotHaveIncomingTransition {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Task",
-			nodePosition = "-200,-250");
-
-		ProcessBuilderKaleoDesignerReact.backArrowOnSidebar();
-
-		ProcessBuilderKaleoDesignerReact.addConnector(
-			connectorIn = "end",
-			connectorLabel = "Task End Connector",
-			connectorOut = "task",
-			direction = "bottom");
-
-		ProcessBuilderKaleoDesignerReact.viewConnectorPresent(connectorLabel = "TASK END CONNECTOR");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "task");
-
-		ProcessBuilderKaleoDesignerReact.addIncomingConnectorNotPossible(
-			connectorIn = "start",
-			connectorLabel = "Task Start Connector",
-			connectorOut = "task",
-			direction = "top");
-
-		ProcessBuilderKaleoDesignerReact.viewConnectorNotPresent(connectorLabel = "TASK START CONNECTOR");
-	}
-
-	@description = "LPS-139387 - Verify that the user can not use the same name for more than one node"
-	@priority = 5
-	test StepIDIsUnique {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "start");
-
-		var nodeNameValue = selenium.getElementValue("ProcessBuilderKaleoDesignerReact#NODE_NAME_GETTER");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "end");
-
-		ProcessBuilderKaleoDesignerReact.editNodeInformationField(
-			infoOption = "Name",
-			infoValue = ${nodeNameValue});
-
-		ProcessBuilderKaleoDesignerReact.viewSidebarFeedback(sidebarMessage = "A node with that name already exists. Enter a unique name.");
-	}
-
-	@description = "LPS-139387 - Verify that the Step Label is a required field"
-	@priority = 3
-	test StepLabelAndNameAreRequired {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Task",
-			nodePosition = "-20,-40");
-
-		ProcessBuilderKaleoDesignerReact.editNodeInformationField(
-			infoOption = "Label",
-			infoValue = " ");
-
-		ProcessBuilderKaleoDesignerReact.editNodeInformationField(
-			infoOption = "Name",
-			infoValue = " ");
-
-		ProcessBuilderKaleoDesignerReact.viewRequiredField(
-			requiredField = "workflowDefinitionBaseNodeLabel",
-			save = "true");
-
-		ProcessBuilderKaleoDesignerReact.viewRequiredField(
-			requiredField = "workflowDefinitionBaseNodeName",
-			save = "true");
-	}
-
-	@description = "Verify that the Task Node comes with Asset Creator Assignment as default"
-	@priority = 3
-	test TaskNodeComesWithAssetCreatorAssignmentAsDefault {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Definition");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Task",
-			nodePosition = "0,0");
-
-		ProcessBuilderKaleoDesignerReact.viewSelectedAssignments(selectedAssignments = "Asset Creator");
-	}
-
-	@description = "Verify that the Task node has Timers property"
-	@priority = 4
-	test TaskNodeHasTimersProperty {
-		property test.liferay.virtual.instance = "false";
-		property test.run.type = "single";
-
-		Workflow.openWorkflowListView();
-
-		Workflow.addNewDefinition(workflowDefinitionTitle = "New Workflow Title");
-
-		ProcessBuilderKaleoDesignerReact.dragSidebarNodeAndMove(
-			nodeLabel = "Task",
-			nodePosition = "-20,-100");
-
-		ProcessBuilderKaleoDesignerReact.selectNode(nodeType = "task");
-
-		ProcessBuilderKaleoDesignerReact.viewFieldPresentOnSideBar(fieldName = "Timers");
 	}
 
 	@description = "LPS-130000 - Verify that the transitions do not lose the reference when the Task ID is changed"

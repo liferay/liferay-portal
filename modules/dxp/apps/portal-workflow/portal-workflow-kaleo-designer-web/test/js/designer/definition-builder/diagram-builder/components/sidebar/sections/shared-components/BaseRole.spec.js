@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {render, waitFor} from '@testing-library/react';
+import '@testing-library/jest-dom';
+import {render, screen, waitFor} from '@testing-library/react';
 import * as frontendJSWebModule from 'frontend-js-web';
 import React from 'react';
 
@@ -25,6 +26,10 @@ describe('The BaseRole component should', () => {
 		frontendJSWebFetchSpier.mockRestore();
 	});
 
+	beforeEach(() => {
+		frontendJSWebFetchSpier.mockClear();
+	});
+
 	it('Call /o/headless-admin-user/v1.0/roles endpoint with the desired arguments', async () => {
 		frontendJSWebFetchSpier.mockResolvedValue({
 			json: async () => ({items: []}),
@@ -40,5 +45,19 @@ describe('The BaseRole component should', () => {
 			'/o/headless-admin-user/v1.0/roles?fields=externalReferenceCode%2Cid%2Cname%2CroleType&pageSize=-1',
 			expect.any(Object)
 		);
+	});
+
+	it('Render the role ID field as read only', async () => {
+		frontendJSWebFetchSpier.mockResolvedValue({
+			json: async () => ({items: []}),
+		});
+
+		render(<BaseRole {...defaultProps} />);
+
+		await waitFor(() => {
+			expect(frontendJSWebFetchSpier).toHaveBeenCalled();
+		});
+
+		expect(screen.getByLabelText(/^input/)).toBeDisabled();
 	});
 });

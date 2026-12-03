@@ -4,7 +4,7 @@
  */
 
 import '@testing-library/jest-dom';
-import {render} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import React from 'react';
 
 import Sidebar, {
@@ -117,5 +117,68 @@ describe('The Sidebar component should', () => {
 			expect(sections[1]).toContain('notificationsSummary');
 			expect(sections[2]).toContain('actionsSummary');
 		});
+	});
+
+	it('Show the assignments and timers sections only for task nodes', () => {
+		const {unmount} = render(
+			<MockDefinitionBuilderContext>
+				<MockDiagramBuilderContext
+					mockSelectedNode={{
+						data: {
+							assignments: {assignmentType: ['user']},
+							label: {en_US: 'task node'},
+						},
+						id: 'node_0',
+						type: 'task',
+					}}
+				>
+					<Sidebar />
+				</MockDiagramBuilderContext>
+			</MockDefinitionBuilderContext>
+		);
+
+		expect(screen.getByText('asset-creator')).toBeInTheDocument();
+		expect(screen.getByText('assignments')).toBeInTheDocument();
+		expect(screen.getByText('timers')).toBeInTheDocument();
+
+		unmount();
+
+		render(
+			<MockDefinitionBuilderContext>
+				<MockDiagramBuilderContext
+					mockSelectedNode={{
+						data: {label: {en_US: 'condition node'}},
+						id: 'node_1',
+						type: 'condition',
+					}}
+				>
+					<Sidebar />
+				</MockDiagramBuilderContext>
+
+				<MockDiagramBuilderContext
+					mockSelectedNode={{
+						data: {label: {en_US: 'end node'}},
+						id: 'node_2',
+						type: 'end',
+					}}
+				>
+					<Sidebar />
+				</MockDiagramBuilderContext>
+
+				<MockDiagramBuilderContext
+					mockSelectedNode={{
+						data: {label: {en_US: 'start node'}},
+						id: 'node_3',
+						type: 'start',
+					}}
+				>
+					<Sidebar />
+				</MockDiagramBuilderContext>
+			</MockDefinitionBuilderContext>
+		);
+
+		expect(screen.getAllByText('actions')).toHaveLength(3);
+		expect(screen.queryByText('assignments')).not.toBeInTheDocument();
+		expect(screen.queryByText('timers')).not.toBeInTheDocument();
 	});
 });
