@@ -7,6 +7,7 @@ import {expect, mergeTests} from '@playwright/test';
 import path from 'path';
 
 import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
+import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import {getRandomInt} from '../../../utils/getRandomInt';
@@ -56,6 +57,43 @@ test(
 		await expect(
 			page.getByLabel(newFolderTitle, {exact: true})
 		).toBeVisible();
+	}
+);
+
+const testWithFolderDefaultValues = mergeTests(
+	test,
+	featureFlagsTest({'LPD-112761': {enabled: true}})
+);
+
+testWithFolderDefaultValues(
+	'Can edit the current folder from the breadcrumb',
+	{tag: '@LPD-118574'},
+	async ({apiHelpers, assetsPage, page}) => {
+		const parentFolder =
+			await apiHelpers.objectFolder.createObjectEntryFolder({
+				parentObjectEntryFolderExternalReferenceCode: 'L_CONTENTS',
+				scopeKey: 'Default',
+				title: getRandomString(),
+			});
+
+		const folder = await apiHelpers.objectFolder.createObjectEntryFolder({
+			parentObjectEntryFolderExternalReferenceCode:
+				parentFolder.externalReferenceCode,
+			scopeKey: 'Default',
+			title: getRandomString(),
+		});
+
+		await assetsPage.gotoFolder(String(folder.id), folder.title);
+
+		await clickAndExpectToBeVisible({
+			autoClick: true,
+			target: page.getByRole('menuitem', {name: 'Edit'}),
+			trigger: page
+				.locator('.cms-breadcrumb')
+				.getByRole('button', {name: 'More Actions'}),
+		});
+
+		await expect(page.getByLabel('Name')).toHaveValue(folder.title);
 	}
 );
 
