@@ -37,7 +37,7 @@ describe('generateWithAI', () => {
 		);
 	});
 
-	it('opens the master chatbot for masters', () => {
+	it('opens the master page chatbot for master pages', () => {
 		generateWithAI({
 			action: 'generateMasterWithAI',
 			siteExternalReferenceCode: 'site-erc',
@@ -47,6 +47,8 @@ describe('generateWithAI', () => {
 			expect.objectContaining({
 				chatbotExternalReferenceCode: 'L_GENERATE_MASTER_CHATBOT',
 				context: {siteExternalReferenceCode: 'site-erc'},
+				greeting: 'hi-i-can-help-you-generate-master-pages',
+				initialMessage: 'generate-master-page',
 			})
 		);
 	});
