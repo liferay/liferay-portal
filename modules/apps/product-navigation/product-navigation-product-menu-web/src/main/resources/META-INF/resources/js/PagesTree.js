@@ -425,7 +425,7 @@ function TreeItem({
 				item.paginated && (
 					<ClayButton
 						borderless
-						className="ml-3 text-light"
+						className="ml-3 text-secondary"
 						displayType="secondary"
 						onClick={() => load.loadMore(item.id, item)}
 					>
