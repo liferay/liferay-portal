@@ -18,6 +18,7 @@ import {PORTLET_URLS} from '../../../utils/portletUrls';
 import {
 	closeProductMenu,
 	expectTogglerToKeepItsBox,
+	getSidebarToggler,
 	openProductMenu,
 } from '../../../utils/productMenu';
 import getPageDefinition from '../../layout-content-page-editor-web/main/utils/getPageDefinition';
@@ -277,6 +278,51 @@ siteMenuTest(
 
 		try {
 			await expectTogglerToKeepItsBox(page);
+		}
+		finally {
+			await closeProductMenu(page);
+		}
+	}
+);
+
+siteMenuTest(
+	'The Page Tree header places Back between the toggle and the title',
+	{tag: '@LPD-118567'},
+	async ({page, site}) => {
+		await page.goto(
+			`/group${site.friendlyUrlPath}${PORTLET_URLS.fragments}`
+		);
+
+		await openProductMenu(page);
+
+		try {
+			const toggler = getSidebarToggler(page);
+
+			const togglerBox = (await toggler.boundingBox())!;
+
+			const panel = page.getByTestId('sideNavigation');
+
+			await panel.getByText('Page Tree', {exact: true}).click();
+
+			const label = panel.locator('[data-qa-id="unifiedSidebarLabel"]');
+
+			await expect(label).toHaveText('Page Tree');
+
+			const back = page.getByRole('button', {
+				exact: true,
+				name: 'Go Back',
+			});
+
+			await expect
+				.poll(async () => (await back.boundingBox())?.x)
+				.toBeGreaterThanOrEqual(togglerBox.x + togglerBox.width);
+
+			const backBox = (await back.boundingBox())!;
+
+			expect((await label.boundingBox())!.x).toBeGreaterThanOrEqual(
+				backBox.x + backBox.width
+			);
+			expect(await toggler.boundingBox()).toEqual(togglerBox);
 		}
 		finally {
 			await closeProductMenu(page);
