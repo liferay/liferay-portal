@@ -365,6 +365,14 @@ public class VirtualHostFilter extends BasePortalFilter {
 
 			group = GroupFriendlyURLUtil.fetchFriendlyURLGroup(
 				companyId, groupFriendlyURL);
+
+			if ((group != null) &&
+				(group.getGroupId() != layoutSet.getGroupId()) &&
+				_hasFriendlyURLLayout(
+					layoutSet.getGroupId(), groupFriendlyURL)) {
+
+				group = null;
+			}
 		}
 
 		if (group != null) {
