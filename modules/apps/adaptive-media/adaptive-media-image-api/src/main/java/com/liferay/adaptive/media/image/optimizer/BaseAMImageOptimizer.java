@@ -140,11 +140,12 @@ public abstract class BaseAMImageOptimizer implements AMImageOptimizer {
 				groupPreviewableProcessorMaxSizeMap.get(
 					dlFileEntry.getGroupId());
 
-			if ((previewableProcessorMaxSize == null) ||
-				(previewableProcessorMaxSize ==
-					DLFileEntryConfigurationConstants.
-						PREVIEWABLE_PROCESSOR_MAX_SIZE_UNLIMITED) ||
-				(dlFileEntry.getSize() <= previewableProcessorMaxSize)) {
+			if (((previewableProcessorMaxSize == null) ||
+				 (previewableProcessorMaxSize ==
+					 DLFileEntryConfigurationConstants.
+						 PREVIEWABLE_PROCESSOR_MAX_SIZE_UNLIMITED) ||
+				 (dlFileEntry.getSize() <= previewableProcessorMaxSize)) &&
+				!dlFileEntry.isInTrash()) {
 
 				_processDLFileEntry(
 					configurationEntryUuid, total, successCounter, errorCounter,
