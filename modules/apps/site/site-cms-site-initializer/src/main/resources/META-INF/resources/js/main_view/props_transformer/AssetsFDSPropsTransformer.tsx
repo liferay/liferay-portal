@@ -401,6 +401,27 @@ export default function AssetsFDSPropsTransformer({
 				} as IInternalRenderer,
 			],
 		},
+		getItemActionsHelpText: (item: ItemData) => {
+			const subscribedAncestorFolder =
+				item.embedded?.subscribedObjectEntryFolderBrief;
+
+			if (!subscribedAncestorFolder) {
+				return;
+			}
+
+			return sub(
+				Liferay.Language.get(
+					'this-folder-is-subscribed-through-x-folder-manage-subscription-from-there'
+				),
+				<a
+					className="text-decoration-underline"
+					href={`${additionalProps.baseFolderViewURL}${subscribedAncestorFolder.id}`}
+					key="link"
+				>
+					{subscribedAncestorFolder.title}
+				</a>
+			);
+		},
 		groupedFilters: getCMSItemSelectorGroupedFilters('scopeGroupId'),
 		hideManagementBarInEmptyState,
 		infoPanelComponent: (items: {items: ISearchAssetObjectEntry[]}) => (
