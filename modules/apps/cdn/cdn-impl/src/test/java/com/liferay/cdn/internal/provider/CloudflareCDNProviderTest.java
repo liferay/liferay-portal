@@ -7,6 +7,7 @@ package com.liferay.cdn.internal.provider;
 
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
@@ -47,9 +48,22 @@ public class CloudflareCDNProviderTest {
 	@Before
 	public void setUp() throws Exception {
 		Mockito.when(
+			_cdnConfiguration.apiKey()
+		).thenReturn(
+			_API_KEY
+		);
+
+		Mockito.when(
 			_cdnConfiguration.serviceId()
 		).thenReturn(
 			_SERVICE_ID
+		);
+
+		Mockito.when(
+			_configurationProvider.getCompanyConfiguration(
+				CDNConfiguration.class, _COMPANY_ID)
+		).thenReturn(
+			_cdnConfiguration
 		);
 
 		Mockito.when(
@@ -67,6 +81,9 @@ public class CloudflareCDNProviderTest {
 		);
 
 		ReflectionTestUtil.setFieldValue(
+			_cloudflareCDNProvider, "_configurationProvider",
+			_configurationProvider);
+		ReflectionTestUtil.setFieldValue(
 			_cloudflareCDNProvider, "_http", _http);
 	}
 
@@ -82,8 +99,7 @@ public class CloudflareCDNProviderTest {
 	@TestInfo("LPD-118899")
 	public void testPurgeAll() throws Exception {
 		Assert.assertEquals(
-			_RESPONSE_CODE,
-			_cloudflareCDNProvider.purgeAll(_cdnConfiguration, _CREDENTIAL));
+			_RESPONSE_CODE, _cloudflareCDNProvider.purgeAll(_COMPANY_ID));
 
 		_assertOptions(
 			"{\"purge_everything\":true}",
@@ -109,8 +125,8 @@ public class CloudflareCDNProviderTest {
 		Assert.assertEquals(
 			_RESPONSE_CODE,
 			_cloudflareCDNProvider.purgeByCacheTags(
-				Arrays.asList(cacheTag1, cacheTag2), _cdnConfiguration,
-				_CREDENTIAL, RandomTestUtil.randomBoolean()));
+				Arrays.asList(cacheTag1, cacheTag2), _COMPANY_ID,
+				RandomTestUtil.randomBoolean()));
 
 		_assertOptions(
 			StringBundler.concat(
@@ -121,7 +137,7 @@ public class CloudflareCDNProviderTest {
 
 	private void _assertOptions(String content, String location) {
 		Assert.assertEquals(
-			"Bearer " + _CREDENTIAL, _options.getHeader("Authorization"));
+			"Bearer " + _API_KEY, _options.getHeader("Authorization"));
 		Assert.assertEquals(location, _options.getLocation());
 		Assert.assertTrue(_options.isPost());
 
@@ -132,7 +148,9 @@ public class CloudflareCDNProviderTest {
 			ContentTypes.APPLICATION_JSON, body.getContentType());
 	}
 
-	private static final String _CREDENTIAL = RandomTestUtil.randomString();
+	private static final String _API_KEY = RandomTestUtil.randomString();
+
+	private static final long _COMPANY_ID = RandomTestUtil.randomLong();
 
 	private static final int _RESPONSE_CODE = RandomTestUtil.randomInt();
 
@@ -142,6 +160,8 @@ public class CloudflareCDNProviderTest {
 		CDNConfiguration.class);
 	private final CloudflareCDNProvider _cloudflareCDNProvider =
 		new CloudflareCDNProvider();
+	private final ConfigurationProvider _configurationProvider = Mockito.mock(
+		ConfigurationProvider.class);
 	private final Http _http = Mockito.mock(Http.class);
 	private Http.Options _options;
 

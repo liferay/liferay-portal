@@ -7,6 +7,7 @@ package com.liferay.cdn.internal.provider;
 
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -54,6 +55,13 @@ public class CustomCDNProviderTest {
 		);
 
 		Mockito.when(
+			_configurationProvider.getCompanyConfiguration(
+				CDNConfiguration.class, _COMPANY_ID)
+		).thenReturn(
+			_cdnConfiguration
+		);
+
+		Mockito.when(
 			_http.URLtoString(Mockito.any(Http.Options.class))
 		).thenAnswer(
 			invocation -> {
@@ -67,6 +75,9 @@ public class CustomCDNProviderTest {
 			}
 		);
 
+		ReflectionTestUtil.setFieldValue(
+			_customCDNProvider, "_configurationProvider",
+			_configurationProvider);
 		ReflectionTestUtil.setFieldValue(_customCDNProvider, "_http", _http);
 	}
 
@@ -82,8 +93,7 @@ public class CustomCDNProviderTest {
 	@TestInfo("LPD-118899")
 	public void testPurgeAll() throws Exception {
 		Assert.assertEquals(
-			_RESPONSE_CODE,
-			_customCDNProvider.purgeAll(_cdnConfiguration, null));
+			_RESPONSE_CODE, _customCDNProvider.purgeAll(_COMPANY_ID));
 
 		Assert.assertNull(_options.getHeader("Authorization"));
 
@@ -97,7 +107,13 @@ public class CustomCDNProviderTest {
 	@Test
 	@TestInfo("LPD-118899")
 	public void testPurgeByCacheTags() throws Exception {
-		String credential = RandomTestUtil.randomString();
+		String apiKey = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_cdnConfiguration.apiKey()
+		).thenReturn(
+			apiKey
+		);
 
 		String cacheTag1 = RandomTestUtil.randomString();
 		String cacheTag2 = RandomTestUtil.randomString();
@@ -105,11 +121,10 @@ public class CustomCDNProviderTest {
 		Assert.assertEquals(
 			_RESPONSE_CODE,
 			_customCDNProvider.purgeByCacheTags(
-				Arrays.asList(cacheTag1, cacheTag2), _cdnConfiguration,
-				credential, true));
+				Arrays.asList(cacheTag1, cacheTag2), _COMPANY_ID, true));
 
 		Assert.assertEquals(
-			"Bearer " + credential, _options.getHeader("Authorization"));
+			"Bearer " + apiKey, _options.getHeader("Authorization"));
 
 		JSONObject jsonObject = _assertOptions();
 
@@ -132,12 +147,16 @@ public class CustomCDNProviderTest {
 		return JSONFactoryUtil.createJSONObject(body.getContent());
 	}
 
+	private static final long _COMPANY_ID = RandomTestUtil.randomLong();
+
 	private static final String _ENDPOINT = RandomTestUtil.randomString();
 
 	private static final int _RESPONSE_CODE = RandomTestUtil.randomInt();
 
 	private final CDNConfiguration _cdnConfiguration = Mockito.mock(
 		CDNConfiguration.class);
+	private final ConfigurationProvider _configurationProvider = Mockito.mock(
+		ConfigurationProvider.class);
 	private final CustomCDNProvider _customCDNProvider =
 		new CustomCDNProvider();
 	private final Http _http = Mockito.mock(Http.class);

@@ -7,6 +7,7 @@ package com.liferay.cdn.internal.provider;
 
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -36,9 +37,22 @@ public class FastlyCDNProviderTest {
 	@Before
 	public void setUp() throws Exception {
 		Mockito.when(
+			_cdnConfiguration.apiKey()
+		).thenReturn(
+			_API_KEY
+		);
+
+		Mockito.when(
 			_cdnConfiguration.serviceId()
 		).thenReturn(
 			_SERVICE_ID
+		);
+
+		Mockito.when(
+			_configurationProvider.getCompanyConfiguration(
+				CDNConfiguration.class, _COMPANY_ID)
+		).thenReturn(
+			_cdnConfiguration
 		);
 
 		Mockito.when(
@@ -55,6 +69,9 @@ public class FastlyCDNProviderTest {
 			}
 		);
 
+		ReflectionTestUtil.setFieldValue(
+			_fastlyCDNProvider, "_configurationProvider",
+			_configurationProvider);
 		ReflectionTestUtil.setFieldValue(_fastlyCDNProvider, "_http", _http);
 	}
 
@@ -70,8 +87,7 @@ public class FastlyCDNProviderTest {
 	@TestInfo("LPD-115488")
 	public void testPurgeAll() throws Exception {
 		Assert.assertEquals(
-			_RESPONSE_CODE,
-			_fastlyCDNProvider.purgeAll(_cdnConfiguration, _CREDENTIAL));
+			_RESPONSE_CODE, _fastlyCDNProvider.purgeAll(_COMPANY_ID));
 
 		_assertOptions(
 			StringBundler.concat(
@@ -96,8 +112,7 @@ public class FastlyCDNProviderTest {
 		Assert.assertEquals(
 			_RESPONSE_CODE,
 			_fastlyCDNProvider.purgeByCacheTags(
-				Arrays.asList(cacheTag1, cacheTag2), _cdnConfiguration,
-				_CREDENTIAL, true));
+				Arrays.asList(cacheTag1, cacheTag2), _COMPANY_ID, true));
 
 		_assertOptions(
 			StringBundler.concat(endpoint, "/service/", _SERVICE_ID, "/purge"),
@@ -106,7 +121,7 @@ public class FastlyCDNProviderTest {
 		String cacheTag3 = RandomTestUtil.randomString();
 
 		_fastlyCDNProvider.purgeByCacheTags(
-			Arrays.asList(cacheTag3), _cdnConfiguration, _CREDENTIAL, false);
+			Arrays.asList(cacheTag3), _COMPANY_ID, false);
 
 		_assertOptions(
 			StringBundler.concat(endpoint, "/service/", _SERVICE_ID, "/purge"),
@@ -116,7 +131,7 @@ public class FastlyCDNProviderTest {
 	private void _assertOptions(
 		String location, String softPurgeHeader, String surrogateKeyHeader) {
 
-		Assert.assertEquals(_CREDENTIAL, _options.getHeader("Fastly-Key"));
+		Assert.assertEquals(_API_KEY, _options.getHeader("Fastly-Key"));
 		Assert.assertEquals(
 			softPurgeHeader, _options.getHeader("Fastly-Soft-Purge"));
 		Assert.assertEquals(
@@ -125,7 +140,9 @@ public class FastlyCDNProviderTest {
 		Assert.assertTrue(_options.isPost());
 	}
 
-	private static final String _CREDENTIAL = RandomTestUtil.randomString();
+	private static final String _API_KEY = RandomTestUtil.randomString();
+
+	private static final long _COMPANY_ID = RandomTestUtil.randomLong();
 
 	private static final int _RESPONSE_CODE = RandomTestUtil.randomInt();
 
@@ -133,6 +150,8 @@ public class FastlyCDNProviderTest {
 
 	private final CDNConfiguration _cdnConfiguration = Mockito.mock(
 		CDNConfiguration.class);
+	private final ConfigurationProvider _configurationProvider = Mockito.mock(
+		ConfigurationProvider.class);
 	private final FastlyCDNProvider _fastlyCDNProvider =
 		new FastlyCDNProvider();
 	private final Http _http = Mockito.mock(Http.class);
