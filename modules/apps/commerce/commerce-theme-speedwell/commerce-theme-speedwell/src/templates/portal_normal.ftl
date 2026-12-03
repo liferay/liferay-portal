@@ -17,12 +17,11 @@
 	</head>
 
 	<body class="speedwell ${css_class}">
-		<@liferay.control_menu />
+		<@liferay_ui["quick-access"] contentId="#main-content" />
 
-		<div class="liferay-top">
-			<@liferay_ui["quick-access"] contentId="#main-content" />
-			<@liferay_util["include"] page=body_top_include />
-		</div>
+		<@liferay_util["include"] page=body_top_include />
+
+		<@liferay.control_menu />
 
 		<div class="position-relative" id="wrapper">
 			<main class="speedwell-frame" id="speedwell">

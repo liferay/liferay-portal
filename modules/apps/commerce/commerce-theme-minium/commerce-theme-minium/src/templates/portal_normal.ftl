@@ -38,11 +38,9 @@
 <body class="${css_class}">
 	<@liferay_ui["quick-access"] contentId="#minium" />
 
-	<@liferay.control_menu />
+	<@liferay_util["include"] page=body_top_include />
 
-	<div class="liferay-top">
-		<@liferay_util["include"] page=body_top_include />
-	</div>
+	<@liferay.control_menu />
 
 	<div class="position-relative" id="wrapper">
 		<main class="minium minium-frame" id="minium">
