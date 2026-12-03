@@ -1,0 +1,3 @@
+Bundle-Name: Liferay Layout Markdown Converter Implementation
+Bundle-SymbolicName: com.liferay.layout.markdown.converter.impl
+Bundle-Version: 1.0.0

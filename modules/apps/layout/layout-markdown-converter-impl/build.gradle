@@ -1,0 +1,19 @@
+dependencies {
+	compileInclude group: "com.vladsch.flexmark", name: "flexmark", version: "0.62.2"
+	compileInclude group: "com.vladsch.flexmark", name: "flexmark-ext-emoji", version: "0.62.2"
+	compileInclude group: "com.vladsch.flexmark", name: "flexmark-html2md-converter", version: "0.62.2"
+	compileInclude group: "com.vladsch.flexmark", name: "flexmark-util-ast", version: "0.62.2"
+	compileInclude group: "com.vladsch.flexmark", name: "flexmark-util-builder", version: "0.62.2"
+	compileInclude group: "com.vladsch.flexmark", name: "flexmark-util-collection", version: "0.62.2"
+	compileInclude group: "com.vladsch.flexmark", name: "flexmark-util-data", version: "0.62.2"
+	compileInclude group: "com.vladsch.flexmark", name: "flexmark-util-dependency", version: "0.62.2"
+	compileInclude group: "com.vladsch.flexmark", name: "flexmark-util-format", version: "0.62.2"
+	compileInclude group: "com.vladsch.flexmark", name: "flexmark-util-html", version: "0.62.2"
+	compileInclude group: "com.vladsch.flexmark", name: "flexmark-util-misc", version: "0.62.2"
+	compileInclude group: "com.vladsch.flexmark", name: "flexmark-util-sequence", version: "0.62.2"
+	compileInclude group: "com.vladsch.flexmark", name: "flexmark-util-visitor", version: "0.62.2"
+	compileOnly group: "org.jsoup", name: "jsoup", version: "1.23.2"
+	compileOnly group: "org.osgi", name: "org.osgi.service.component.annotations", version: "1.4.0"
+	compileOnly project(":apps:layout:layout-markdown-converter-api")
+	compileOnly project(":core:petra:petra-string")
+}
