@@ -19,6 +19,8 @@ import com.liferay.portal.reports.engine.console.model.Entry;
 import com.liferay.portal.reports.engine.console.service.base.EntryServiceBaseImpl;
 import com.liferay.portal.reports.engine.console.service.permission.ReportsActionKeys;
 
+import java.io.InputStream;
+
 import java.util.Date;
 import java.util.List;
 
@@ -89,6 +91,21 @@ public class EntryServiceImpl extends EntryServiceBaseImpl {
 			getPermissionChecker(), entryId, ActionKeys.DELETE);
 
 		return entryLocalService.deleteEntry(entryId);
+	}
+
+	@Override
+	public InputStream getAttachmentAsStream(long entryId, String fileName)
+		throws PortalException {
+
+		Entry entry = entryPersistence.findByPrimaryKey(entryId);
+
+		_entryModelResourcePermission.check(
+			getPermissionChecker(), entry, ActionKeys.VIEW);
+
+		_validateAttachment(entry, fileName);
+
+		return entryLocalService.getAttachmentAsStream(
+			entry.getCompanyId(), fileName);
 	}
 
 	@Override
