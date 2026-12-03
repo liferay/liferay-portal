@@ -20,7 +20,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.comment.DiscussionPermission;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroup;
@@ -196,10 +195,7 @@ public class DefaultMentionsNotifier implements MentionsNotifier {
 					PermissionChecker permissionChecker =
 						_permissionCheckerFactory.create(mentionedUser);
 
-					if (FeatureFlagManagerUtil.isEnabled(
-							user.getCompanyId(), "LPD-104086") &&
-						Validator.isNull(themeDisplay.getPpid())) {
-
+					if (Validator.isNull(themeDisplay.getPpid())) {
 						if (!_hasDiscussionViewPermission(
 								classPK, permissionChecker)) {
 
@@ -282,10 +278,6 @@ public class DefaultMentionsNotifier implements MentionsNotifier {
 
 		Set<Long> mentionedUserGroupIds = new LinkedHashSet<>();
 
-		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPD-104086")) {
-			return mentionedUserGroupIds;
-		}
-
 		Matcher matcher = _mentionPattern.matcher(content);
 
 		while (matcher.find()) {
@@ -320,29 +312,25 @@ public class DefaultMentionsNotifier implements MentionsNotifier {
 				getSocialInteractionsConfiguration(
 					user.getCompanyId(), MentionsPortletKeys.MENTIONS);
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				user.getCompanyId(), "LPD-104086")) {
+		Matcher matcher = _mentionPattern.matcher(content);
 
-			Matcher matcher = _mentionPattern.matcher(content);
-
-			while (matcher.find()) {
-				if (!Objects.equals(matcher.group(1), "user")) {
-					continue;
-				}
-
-				User mentionedUser =
-					_userLocalService.fetchUserByExternalReferenceCode(
-						matcher.group(2), user.getCompanyId());
-
-				if (mentionedUser == null) {
-					continue;
-				}
-
-				mentionedUsersScreenNames.add(mentionedUser.getScreenName());
+		while (matcher.find()) {
+			if (!Objects.equals(matcher.group(1), "user")) {
+				continue;
 			}
 
-			content = matcher.replaceAll(StringPool.BLANK);
+			User mentionedUser =
+				_userLocalService.fetchUserByExternalReferenceCode(
+					matcher.group(2), user.getCompanyId());
+
+			if (mentionedUser == null) {
+				continue;
+			}
+
+			mentionedUsersScreenNames.add(mentionedUser.getScreenName());
 		}
+
+		content = matcher.replaceAll(StringPool.BLANK);
 
 		for (String mentionedUserScreenName :
 				MentionsMatcherUtil.match(content)) {

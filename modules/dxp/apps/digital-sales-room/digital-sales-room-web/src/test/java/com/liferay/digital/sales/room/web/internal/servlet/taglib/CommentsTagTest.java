@@ -12,7 +12,6 @@ import com.liferay.object.service.ObjectEntryServiceUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.editor.configuration.EditorConfiguration;
 import com.liferay.portal.kernel.editor.configuration.EditorConfigurationFactoryUtil;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
@@ -94,7 +93,6 @@ public class CommentsTagTest {
 	@After
 	public void tearDown() {
 		_editorConfigurationFactoryUtilMockedStatic.close();
-		_featureFlagManagerUtilMockedStatic.close();
 		_groupLocalServiceUtilMockedStatic.close();
 		_objectDefinitionLocalServiceUtilMockedStatic.close();
 		_objectEntryLocalServiceUtilMockedStatic.close();
@@ -103,32 +101,6 @@ public class CommentsTagTest {
 
 	@Test
 	public void testSetAttributes() {
-
-		// Feature flag disabled
-
-		MockHttpServletRequest mockHttpServletRequest =
-			_getMockHttpServletRequest(0);
-
-		Assert.assertNotNull(
-			mockHttpServletRequest.getAttribute(
-				"liferay-digital-sales-room-web:comments:getCommentsURL"));
-		Assert.assertNull(
-			mockHttpServletRequest.getAttribute(
-				"liferay-digital-sales-room-web:comments:getMentionUsersURL"));
-		Assert.assertNull(
-			mockHttpServletRequest.getAttribute(
-				"liferay-digital-sales-room-web:comments:" +
-					"highlightedCommentId"));
-
-		// Feature flag enabled
-
-		_featureFlagManagerUtilMockedStatic.when(
-			() -> FeatureFlagManagerUtil.isEnabled(
-				Mockito.anyLong(), Mockito.eq("LPD-104086"))
-		).thenReturn(
-			true
-		);
-
 		Mockito.when(
 			_group.getClassPK()
 		).thenReturn(
@@ -147,8 +119,12 @@ public class CommentsTagTest {
 			RandomTestUtil.randomString()
 		);
 
-		mockHttpServletRequest = _getMockHttpServletRequest(0);
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest(0);
 
+		Assert.assertNotNull(
+			mockHttpServletRequest.getAttribute(
+				"liferay-digital-sales-room-web:comments:getCommentsURL"));
 		Assert.assertEquals(
 			StringBundler.concat(
 				_themeDisplay.getPortalURL(), _themeDisplay.getPathMain(),
@@ -158,6 +134,10 @@ public class CommentsTagTest {
 				_group.getClassPK()),
 			mockHttpServletRequest.getAttribute(
 				"liferay-digital-sales-room-web:comments:getMentionUsersURL"));
+		Assert.assertNull(
+			mockHttpServletRequest.getAttribute(
+				"liferay-digital-sales-room-web:comments:" +
+					"highlightedCommentId"));
 	}
 
 	@Test
@@ -197,9 +177,6 @@ public class CommentsTagTest {
 	private final MockedStatic<EditorConfigurationFactoryUtil>
 		_editorConfigurationFactoryUtilMockedStatic = Mockito.mockStatic(
 			EditorConfigurationFactoryUtil.class);
-	private final MockedStatic<FeatureFlagManagerUtil>
-		_featureFlagManagerUtilMockedStatic = Mockito.mockStatic(
-			FeatureFlagManagerUtil.class);
 	private final Group _group = Mockito.mock(Group.class);
 	private final MockedStatic<GroupLocalServiceUtil>
 		_groupLocalServiceUtilMockedStatic = Mockito.mockStatic(

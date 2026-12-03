@@ -42,7 +42,6 @@ const mentionsTest = mergeTests(
 	digitalSalesRoomPagesTest,
 	featureFlagsTest({
 		'LPD-82960': {enabled: true},
-		'LPD-104086': {enabled: true},
 	}),
 	loginTest(),
 	notificationsPagesTest

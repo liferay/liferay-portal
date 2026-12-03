@@ -61,7 +61,6 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -83,7 +82,6 @@ import org.springframework.mock.web.MockHttpServletResponse;
 /**
  * @author Mikel Lorza
  */
-@FeatureFlag("LPD-104086")
 @RunWith(Arquillian.class)
 public class GetContentItemMentionUsersStrutsActionTest {
 
@@ -142,23 +140,6 @@ public class GetContentItemMentionUsersStrutsActionTest {
 
 		Assert.assertEquals(
 			objectDefinition.getClassName(), mustHavePermission.resourceName);
-	}
-
-	@FeatureFlag(enable = false, value = "LPD-104086")
-	@Test
-	public void testExecuteWithoutFeatureFlag() throws Exception {
-		DepotEntry depotEntry = _addDepotEntry();
-
-		ObjectEntry objectEntry = _addObjectEntry(depotEntry);
-
-		Layout layout = LayoutTestUtil.addTypeContentLayout(
-			_groupLocalService.getGroup(
-				TestPropsValues.getCompanyId(), GroupConstants.CMS));
-
-		Assert.assertThrows(
-			UnsupportedOperationException.class,
-			() -> _execute(
-				null, layout, objectEntry, TestPropsValues.getUser()));
 	}
 
 	@Test

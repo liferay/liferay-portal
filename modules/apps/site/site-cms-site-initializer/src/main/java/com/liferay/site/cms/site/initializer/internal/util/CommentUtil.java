@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.comment.DiscussionPermission;
 import com.liferay.portal.kernel.editor.configuration.EditorConfiguration;
 import com.liferay.portal.kernel.editor.configuration.EditorConfigurationFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -198,18 +197,10 @@ public class CommentUtil {
 				GroupConstants.CMS_FRIENDLY_URL, "/get_asset_comments")
 		).put(
 			"getMentionUsersURL",
-			() -> {
-				if (FeatureFlagManagerUtil.isEnabled(
-						themeDisplay.getCompanyId(), "LPD-104086")) {
-
-					return StringBundler.concat(
-						themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
-						GroupConstants.CMS_FRIENDLY_URL,
-						"/get_content_item_mention_users");
-				}
-
-				return null;
-			}
+			StringBundler.concat(
+				themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
+				GroupConstants.CMS_FRIENDLY_URL,
+				"/get_content_item_mention_users")
 		).build();
 	}
 
@@ -218,12 +209,6 @@ public class CommentUtil {
 			DiscussionPermission discussionPermission,
 			ThemeDisplay themeDisplay)
 		throws PortalException {
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-104086")) {
-
-			return body;
-		}
 
 		StringBundler sb = new StringBundler();
 
@@ -291,12 +276,6 @@ public class CommentUtil {
 
 		Function<String, ServiceContext> serviceContextFunction =
 			new ServiceContextFunction(httpServletRequest);
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-104086")) {
-
-			return serviceContextFunction;
-		}
 
 		String contentURL = _getContentURL(classPK, themeDisplay);
 

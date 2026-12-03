@@ -24,7 +24,6 @@ const test = mergeTests(
 	dataApiHelpersTest,
 	featureFlagsTest({
 		'LPD-11235': {enabled: false},
-		'LPD-104086': {enabled: true},
 	}),
 	loginTest(),
 	notificationsPagesTest

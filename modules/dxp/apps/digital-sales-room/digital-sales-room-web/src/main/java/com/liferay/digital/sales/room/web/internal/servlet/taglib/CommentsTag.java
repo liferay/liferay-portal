@@ -17,7 +17,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.editor.configuration.EditorConfiguration;
 import com.liferay.portal.kernel.editor.configuration.EditorConfigurationFactoryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -201,23 +200,15 @@ public class CommentsTag extends IncludeTag {
 					objectDefinition.getClassName(), StandardCharsets.UTF_8),
 				"&classPK=", group.getClassPK()));
 
-		String getMentionUsersURL = null;
-
-		if (FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-104086")) {
-
-			getMentionUsersURL = StringBundler.concat(
+		httpServletRequest.setAttribute(
+			"liferay-digital-sales-room-web:comments:getMentionUsersURL",
+			StringBundler.concat(
 				themeDisplay.getPortalURL(), themeDisplay.getPathMain(),
 				GroupConstants.CMS_FRIENDLY_URL,
 				"/get_content_item_mention_users?className=",
 				URLEncoder.encode(
 					objectDefinition.getClassName(), StandardCharsets.UTF_8),
-				"&classPK=", group.getClassPK());
-		}
-
-		httpServletRequest.setAttribute(
-			"liferay-digital-sales-room-web:comments:getMentionUsersURL",
-			getMentionUsersURL);
+				"&classPK=", group.getClassPK()));
 
 		String highlightedCommentId = null;
 
