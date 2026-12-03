@@ -196,6 +196,11 @@ public class FaroProjectLocalServiceImpl
 	}
 
 	@Override
+	public List<FaroProject> getFaroProjectsByCompanyId(long companyId) {
+		return faroProjectPersistence.findByCompanyId(companyId);
+	}
+
+	@Override
 	public List<FaroProject> getFaroProjectsByEmailAddressDomain(
 		String emailAddressDomains) {
 
