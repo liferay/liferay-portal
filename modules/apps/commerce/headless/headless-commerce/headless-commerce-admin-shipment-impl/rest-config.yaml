@@ -8,5 +8,6 @@ author: Andrea Sbarra
 clientDir: ../headless-commerce-admin-shipment-client/src/main/java
 compatibilityVersion: 18
 forcePredictableSchemaPropertyName: false
+generatePermissions: true
 javaEEPackage: jakarta
 testDir: ../headless-commerce-admin-shipment-test/src/testIntegration/java
