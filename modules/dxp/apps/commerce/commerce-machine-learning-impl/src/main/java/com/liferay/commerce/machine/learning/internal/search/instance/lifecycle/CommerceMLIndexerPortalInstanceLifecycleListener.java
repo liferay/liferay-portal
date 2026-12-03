@@ -5,9 +5,7 @@
 
 package com.liferay.commerce.machine.learning.internal.search.instance.lifecycle;
 
-import com.liferay.commerce.machine.learning.internal.search.constants.IndexMappingFileNames;
-import com.liferay.commerce.machine.learning.internal.search.constants.IndexNamePatterns;
-import com.liferay.commerce.machine.learning.internal.search.index.CommerceMLIndexer;
+import com.liferay.commerce.machine.learning.internal.search.index.CommerceMLIndexerUtil;
 import com.liferay.portal.instance.lifecycle.BasePortalInstanceLifecycleListener;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.log.Log;
@@ -18,10 +16,6 @@ import com.liferay.portal.search.capabilities.SearchCapabilities;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
 import com.liferay.portal.search.index.IndexNameBuilder;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -35,11 +29,9 @@ public class CommerceMLIndexerPortalInstanceLifecycleListener
 	@Override
 	public void portalInstanceRegistered(Company company) throws Exception {
 		try {
-			for (CommerceMLIndexer commerceMLIndexer : _commerceMLIndexers) {
-				commerceMLIndexer.createIndex(
-					_indexNameBuilder, _searchCapabilities,
-					_searchEngineAdapter, company.getCompanyId());
-			}
+			CommerceMLIndexerUtil.createIndexes(
+				company.getCompanyId(), _indexNameBuilder, _searchCapabilities,
+				_searchEngineAdapter);
 		}
 		catch (Exception exception) {
 			_log.error(
@@ -51,11 +43,9 @@ public class CommerceMLIndexerPortalInstanceLifecycleListener
 	@Override
 	public void portalInstanceUnregistered(Company company) throws Exception {
 		try {
-			for (CommerceMLIndexer commerceMLIndexer : _commerceMLIndexers) {
-				commerceMLIndexer.dropIndex(
-					_indexNameBuilder, _searchCapabilities,
-					_searchEngineAdapter, company.getCompanyId());
-			}
+			CommerceMLIndexerUtil.dropIndexes(
+				company.getCompanyId(), _indexNameBuilder, _searchCapabilities,
+				_searchEngineAdapter);
 		}
 		catch (Exception exception) {
 			_log.error(
@@ -65,34 +55,8 @@ public class CommerceMLIndexerPortalInstanceLifecycleListener
 		}
 	}
 
-	@Activate
-	protected void activate() {
-		_commerceMLIndexers.add(
-			new CommerceMLIndexer(
-				IndexMappingFileNames.FORECAST, IndexNamePatterns.FORECAST));
-		_commerceMLIndexers.add(
-			new CommerceMLIndexer(
-				IndexMappingFileNames.FREQUENT_PATTERN_RECOMMENDATION,
-				IndexNamePatterns.FREQUENT_PATTERN_RECOMMENDATION));
-		_commerceMLIndexers.add(
-			new CommerceMLIndexer(
-				IndexMappingFileNames.PRODUCT_RECOMMENDATION,
-				IndexNamePatterns.PRODUCT_CONTENT_RECOMMENDATION));
-		_commerceMLIndexers.add(
-			new CommerceMLIndexer(
-				IndexMappingFileNames.PRODUCT_RECOMMENDATION,
-				IndexNamePatterns.PRODUCT_INTERACTION_RECOMMENDATION));
-		_commerceMLIndexers.add(
-			new CommerceMLIndexer(
-				IndexMappingFileNames.USER_RECOMMENDATION,
-				IndexNamePatterns.USER_RECOMMENDATION));
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		CommerceMLIndexerPortalInstanceLifecycleListener.class);
-
-	private final List<CommerceMLIndexer> _commerceMLIndexers =
-		new ArrayList<>();
 
 	@Reference
 	private IndexNameBuilder _indexNameBuilder;
