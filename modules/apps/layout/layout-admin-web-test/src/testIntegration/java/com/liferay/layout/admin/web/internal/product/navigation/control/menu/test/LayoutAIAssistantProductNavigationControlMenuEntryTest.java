@@ -65,52 +65,10 @@ public class LayoutAIAssistantProductNavigationControlMenuEntryTest {
 	@Test
 	@TestInfo("LPD-116060")
 	public void testIsShow() throws Exception {
-		Assert.assertTrue(
-			_productNavigationControlMenuEntry.isShow(
-				_getMockHttpServletRequest(TestPropsValues.getUser())));
-	}
-
-	@Test
-	@TestInfo("LPD-116060")
-	public void testIsShowWithMVCRenderCommandName() throws Exception {
-		MockHttpServletRequest mockHttpServletRequest =
-			_getMockHttpServletRequest(TestPropsValues.getUser());
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)mockHttpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
-
-		mockHttpServletRequest.addParameter(
-			portletDisplay.getNamespace() + "mvcRenderCommandName",
-			RandomTestUtil.randomString());
-
-		Assert.assertFalse(
-			_productNavigationControlMenuEntry.isShow(mockHttpServletRequest));
-	}
-
-	@Test
-	@TestInfo("LPD-116060")
-	public void testIsShowWithoutLayoutsAdminDisplayContext() throws Exception {
-		MockHttpServletRequest mockHttpServletRequest =
-			_getMockHttpServletRequest(TestPropsValues.getUser());
-
-		mockHttpServletRequest.removeAttribute(
-			"LAYOUT_PAGE_LAYOUT_ADMIN_DISPLAY_CONTEXT");
-
-		Assert.assertFalse(
-			_productNavigationControlMenuEntry.isShow(mockHttpServletRequest));
-	}
-
-	@Test
-	@TestInfo("LPD-116060")
-	public void testIsShowWithoutPermission() throws Exception {
-		User user = UserTestUtil.addGroupUser(_group, RoleConstants.POWER_USER);
-
-		Assert.assertFalse(
-			_productNavigationControlMenuEntry.isShow(
-				_getMockHttpServletRequest(user)));
+		_testIsShow();
+		_testIsShowWithMVCRenderCommandName();
+		_testIsShowWithoutLayoutsAdminDisplayContext();
+		_testIsShowWithoutPermission();
 	}
 
 	private Object _getLayoutsAdminDisplayContext(ThemeDisplay themeDisplay)
@@ -165,6 +123,51 @@ public class LayoutAIAssistantProductNavigationControlMenuEntryTest {
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
 		return mockHttpServletRequest;
+	}
+
+	private void _testIsShow() throws Exception {
+		Assert.assertTrue(
+			_productNavigationControlMenuEntry.isShow(
+				_getMockHttpServletRequest(TestPropsValues.getUser())));
+	}
+
+	private void _testIsShowWithMVCRenderCommandName() throws Exception {
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest(TestPropsValues.getUser());
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)mockHttpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
+
+		mockHttpServletRequest.addParameter(
+			portletDisplay.getNamespace() + "mvcRenderCommandName",
+			RandomTestUtil.randomString());
+
+		Assert.assertFalse(
+			_productNavigationControlMenuEntry.isShow(mockHttpServletRequest));
+	}
+
+	private void _testIsShowWithoutLayoutsAdminDisplayContext()
+		throws Exception {
+
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest(TestPropsValues.getUser());
+
+		mockHttpServletRequest.removeAttribute(
+			"LAYOUT_PAGE_LAYOUT_ADMIN_DISPLAY_CONTEXT");
+
+		Assert.assertFalse(
+			_productNavigationControlMenuEntry.isShow(mockHttpServletRequest));
+	}
+
+	private void _testIsShowWithoutPermission() throws Exception {
+		User user = UserTestUtil.addGroupUser(_group, RoleConstants.POWER_USER);
+
+		Assert.assertFalse(
+			_productNavigationControlMenuEntry.isShow(
+				_getMockHttpServletRequest(user)));
 	}
 
 	@Inject
