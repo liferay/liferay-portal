@@ -119,11 +119,6 @@ public class SearchResultsPortletDisplayContext implements Serializable {
 			_themeDisplay.getCompanyId(), "LPD-98858");
 	}
 
-	public boolean isMaximumSearchDepthFeatureFlagEnabled() {
-		return FeatureFlagManagerUtil.isEnabled(
-			_themeDisplay.getCompanyId(), "LPD-64988");
-	}
-
 	public boolean isPaginationStartAdjusted() {
 		return _paginationStartAdjusted;
 	}

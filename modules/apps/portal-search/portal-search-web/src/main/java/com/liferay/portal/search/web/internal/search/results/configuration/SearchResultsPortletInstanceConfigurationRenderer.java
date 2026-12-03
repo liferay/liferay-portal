@@ -80,21 +80,10 @@ public class SearchResultsPortletInstanceConfigurationRenderer
 	}
 
 	private int _getMaximumSearchDepth(HttpServletRequest httpServletRequest) {
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
 		SearchResultsPortletInstanceConfiguration
 			searchResultsPortletInstanceConfiguration =
 				_getSearchResultsPortletInstanceConfiguration(
 					httpServletRequest);
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-64988")) {
-
-			return searchResultsPortletInstanceConfiguration.
-				maximumSearchDepth();
-		}
 
 		return ParamUtil.getInteger(
 			httpServletRequest, "maximumSearchDepth",

@@ -43,8 +43,6 @@ public class SearchResultsPortletSharedSearchContributor
 
 	public static final int FACET_SAMPLE_SIZE = 1000;
 
-	public static final int RESULT_COUNT_ACCURACY_LIMIT = 10000;
-
 	@Override
 	public void contribute(
 		PortletSharedSearchSettings portletSharedSearchSettings) {

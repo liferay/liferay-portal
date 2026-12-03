@@ -80,14 +80,9 @@ SearchResultsPortletPreferences searchResultsPortletPreferences = new SearchResu
 
 			<%
 			boolean limitResultCountAccuracyFeatureFlagEnabled = searchResultsPortletDisplayContext.isLimitResultCountAccuracyFeatureFlagEnabled();
-			boolean maximumSearchDepthFeatureFlagEnabled = searchResultsPortletDisplayContext.isMaximumSearchDepthFeatureFlagEnabled();
 
-			String limitResultCountAccuracyHelpMessage = LanguageUtil.format(request, "limit-result-count-accuracy-help", new Object[] {SearchResultsPortletSharedSearchContributor.RESULT_COUNT_ACCURACY_LIMIT, SearchResultsPortletSharedSearchContributor.FACET_SAMPLE_SIZE}, false);
+			String limitResultCountAccuracyHelpMessage = LanguageUtil.format(request, "limit-result-count-accuracy-help", SearchResultsPortletSharedSearchContributor.FACET_SAMPLE_SIZE, false);
 			String limitResultCountAccuracyInputName = SearchResultsPortletPreferences.PREFERENCE_KEY_LIMIT_RESULT_COUNT_ACCURACY;
-
-			if (maximumSearchDepthFeatureFlagEnabled) {
-				limitResultCountAccuracyHelpMessage = LanguageUtil.format(request, "limit-result-count-accuracy-maximum-search-depth-help", SearchResultsPortletSharedSearchContributor.FACET_SAMPLE_SIZE, false);
-			}
 
 			if (limitResultCountAccuracyFeatureFlagEnabled) {
 				limitResultCountAccuracyInputName = PortletPreferencesJspUtil.getInputName(limitResultCountAccuracyInputName);
@@ -99,19 +94,7 @@ SearchResultsPortletPreferences searchResultsPortletPreferences = new SearchResu
 
 			<aui:input disabled="<%= !limitResultCountAccuracyFeatureFlagEnabled %>" helpMessage="<%= limitResultCountAccuracyHelpMessage %>" label="limit-result-count-accuracy" name="<%= limitResultCountAccuracyInputName %>" type="checkbox" value="<%= searchResultsPortletDisplayContext.isLimitResultCountAccuracy() %>" />
 
-			<%
-			String maximumSearchDepthHelpMessage = LanguageUtil.get(request, "maximum-search-depth-help");
-			String maximumSearchDepthInputName = SearchResultsPortletPreferences.PREFERENCE_KEY_MAXIMUM_SEARCH_DEPTH;
-
-			if (!maximumSearchDepthFeatureFlagEnabled) {
-				maximumSearchDepthHelpMessage += StringPool.SPACE + LanguageUtil.format(request, "instance-settings-enable-feature-flag-help", LanguageUtil.get(request, "feature.flag.LPD-64988.title"), false);
-			}
-			else {
-				maximumSearchDepthInputName = PortletPreferencesJspUtil.getInputName(maximumSearchDepthInputName);
-			}
-			%>
-
-			<aui:input disabled="<%= !maximumSearchDepthFeatureFlagEnabled %>" helpMessage="<%= maximumSearchDepthHelpMessage %>" label="maximum-search-depth" name="<%= maximumSearchDepthInputName %>" type="number" value="<%= searchResultsPortletDisplayContext.getMaximumSearchDepth() %>">
+			<aui:input helpMessage="maximum-search-depth-help" label="maximum-search-depth" name="<%= PortletPreferencesJspUtil.getInputName(SearchResultsPortletPreferences.PREFERENCE_KEY_MAXIMUM_SEARCH_DEPTH) %>" type="number" value="<%= searchResultsPortletDisplayContext.getMaximumSearchDepth() %>">
 				<aui:validator name="digits" />
 				<aui:validator name="min">1</aui:validator>
 			</aui:input>
