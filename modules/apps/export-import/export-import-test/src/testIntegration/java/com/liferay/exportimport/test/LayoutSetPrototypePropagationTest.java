@@ -1554,6 +1554,48 @@ public class LayoutSetPrototypePropagationTest
 		}
 	}
 
+	@Test
+	@TestInfo("LPD-118981")
+	public void testUpdateParentLayoutIdWithLinkEnabled() throws Exception {
+		Layout prototypeChildLayout = LayoutTestUtil.addTypePortletLayout(
+			_layoutSetPrototypeGroup, true);
+
+		_layoutLocalService.updateParentLayoutId(
+			prototypeChildLayout.getPlid(), prototypeLayout.getPlid());
+
+		propagateChanges(group);
+
+		Layout childLayout = _getLinkedLayout(
+			group.getGroupId(), false, prototypeChildLayout);
+
+		Assert.assertEquals(layout.getPlid(), childLayout.getParentPlid());
+
+		childLayout = _layoutLocalService.updateParentLayoutId(
+			childLayout.getPlid(), LayoutConstants.DEFAULT_PLID);
+
+		Assert.assertEquals(
+			LayoutConstants.DEFAULT_PLID, childLayout.getParentPlid());
+
+		childLayout = _layoutLocalService.updateParentLayoutId(
+			childLayout.getPlid(), layout.getPlid());
+
+		Assert.assertEquals(layout.getPlid(), childLayout.getParentPlid());
+
+		try {
+			Layout siteLayout = LayoutTestUtil.addTypePortletLayout(group);
+
+			_layoutLocalService.updateParentLayoutId(
+				siteLayout.getPlid(), layout.getPlid());
+
+			Assert.fail();
+		}
+		catch (LayoutParentLayoutIdException layoutParentLayoutIdException) {
+			Assert.assertEquals(
+				LayoutParentLayoutIdException.NOT_SORTABLE,
+				layoutParentLayoutIdException.getType());
+		}
+	}
+
 	@Override
 	protected void doSetUp() throws Exception {
 
