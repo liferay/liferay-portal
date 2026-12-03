@@ -137,13 +137,21 @@ public class DepotEntryLocalServiceImpl extends DepotEntryLocalServiceBaseImpl {
 			GroupConstants.DEFAULT_MEMBERSHIP_RESTRICTION, friendlyURL, false,
 			false, true, serviceContext);
 
-		_groupLocalService.updateGroup(
+		group = _groupLocalService.updateGroup(
 			group.getGroupId(),
 			UnicodePropertiesBuilder.create(
 				group.getTypeSettingsProperties(), true
 			).put(
 				"depotEntryType", type
 			).buildString());
+
+		String depotEntryFriendlyURL = GetterUtil.getString(
+			serviceContext.getAttribute("depotEntryFriendlyURL"));
+
+		if (Validator.isNotNull(depotEntryFriendlyURL)) {
+			group = _groupLocalService.updateFriendlyURL(
+				group, depotEntryFriendlyURL);
+		}
 
 		_userLocalService.addGroupUsers(
 			group.getGroupId(), new long[] {serviceContext.getUserId()});

@@ -553,6 +553,11 @@ public class AssetLibraryResourceImpl
 			return updatedDepotEntry;
 		}
 
+		if (Validator.isNotNull(assetLibrary.getFriendlyURL())) {
+			serviceContext.setAttribute(
+				"depotEntryFriendlyURL", assetLibrary.getFriendlyURL());
+		}
+
 		if (Validator.isNotNull(externalReferenceCode)) {
 			serviceContext.setAttribute(
 				"groupExternalReferenceCode", externalReferenceCode);
@@ -571,7 +576,7 @@ public class AssetLibraryResourceImpl
 		if ((unicodeProperties != null) && !unicodeProperties.isEmpty()) {
 			_store(group, "googleMapsAPIKey", unicodeProperties);
 
-			_groupLocalService.updateGroup(
+			group = _groupLocalService.updateGroup(
 				group.getGroupId(),
 				UnicodePropertiesBuilder.create(
 					group.getTypeSettingsProperties(), true
@@ -579,8 +584,6 @@ public class AssetLibraryResourceImpl
 					unicodeProperties
 				).buildString());
 		}
-
-		_updateFriendlyURL(assetLibrary, group.getGroupId());
 
 		_updateDLSizeLimitConfiguration(
 			assetLibrary, group.getGroupId(), mimeTypeSizeLimits);
@@ -1027,16 +1030,6 @@ public class AssetLibraryResourceImpl
 
 		_dlSizeLimitConfigurationProvider.updateGroupSizeLimit(
 			groupId, 0L, 0L, mimeTypeSizeLimits);
-	}
-
-	private void _updateFriendlyURL(AssetLibrary assetLibrary, long groupId)
-		throws Exception {
-
-		String friendlyURL = assetLibrary.getFriendlyURL();
-
-		if (Validator.isNotNull(friendlyURL)) {
-			_groupLocalService.updateFriendlyURL(groupId, friendlyURL);
-		}
 	}
 
 	private static final AssetLibraryEntityModel _assetLibraryEntityModel =
