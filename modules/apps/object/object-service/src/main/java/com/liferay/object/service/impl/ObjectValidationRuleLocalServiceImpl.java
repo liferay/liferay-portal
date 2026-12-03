@@ -712,6 +712,8 @@ public class ObjectValidationRuleLocalServiceImpl
 					HashMapBuilder.put(
 						"entryDTO", variables.get("entryDTO")
 					).put(
+						"locale", locale
+					).put(
 						"originalEntryDTO", variables.get("originalEntryDTO")
 					).build(),
 					null);
@@ -724,7 +726,12 @@ public class ObjectValidationRuleLocalServiceImpl
 			String errorMessage = null;
 
 			if (!GetterUtil.getBoolean(results.get("validationCriteriaMet"))) {
-				errorMessage = objectValidationRule.getErrorLabel(locale);
+				errorMessage = GetterUtil.getString(
+					results.get("errorMessage"));
+
+				if (Validator.isNull(errorMessage)) {
+					errorMessage = objectValidationRule.getErrorLabel(locale);
+				}
 			}
 			else if (GetterUtil.getBoolean(results.get("invalidScript"))) {
 				errorMessage = _language.get(
