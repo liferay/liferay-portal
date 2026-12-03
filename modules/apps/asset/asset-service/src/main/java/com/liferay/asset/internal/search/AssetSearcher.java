@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.search.BaseSearcher;
 import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.search.BooleanQuery;
 import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.Query;
 import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.StringQuery;
@@ -43,11 +42,9 @@ import java.util.Objects;
  */
 public class AssetSearcher extends BaseSearcher {
 
-	public static Indexer<?> getInstance() {
-		return new AssetSearcher();
-	}
+	public AssetSearcher(AssetEntryQuery assetEntryQuery) {
+		_assetEntryQuery = assetEntryQuery;
 
-	public AssetSearcher() {
 		setDefaultSelectedFieldNames(
 			Field.ENTRY_CLASS_NAME, Field.ENTRY_CLASS_PK, Field.UID);
 		setFilterSearch(true);
@@ -67,10 +64,6 @@ public class AssetSearcher extends BaseSearcher {
 		}
 
 		return classNames;
-	}
-
-	public void setAssetEntryQuery(AssetEntryQuery assetEntryQuery) {
-		_assetEntryQuery = assetEntryQuery;
 	}
 
 	protected void addImpossibleTerm(
@@ -558,6 +551,6 @@ public class AssetSearcher extends BaseSearcher {
 		return categoryIdsTermsFilter;
 	}
 
-	private AssetEntryQuery _assetEntryQuery;
+	private final AssetEntryQuery _assetEntryQuery;
 
 }

@@ -19,12 +19,7 @@ public class AssetSearcherFactoryImpl implements AssetSearcherFactory {
 
 	@Override
 	public BaseSearcher createBaseSearcher(AssetEntryQuery assetEntryQuery) {
-		AssetSearcher assetSearcher =
-			(AssetSearcher)AssetSearcher.getInstance();
-
-		assetSearcher.setAssetEntryQuery(assetEntryQuery);
-
-		return assetSearcher;
+		return new AssetSearcher(assetEntryQuery);
 	}
 
 }
