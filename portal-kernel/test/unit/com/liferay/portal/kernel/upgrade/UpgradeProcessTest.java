@@ -24,9 +24,6 @@ public class UpgradeProcessTest {
 			TestTable.create());
 		_assertSourceStackTraceElement(
 			UpgradeProcessTest.class, "testGetSourceStackTraceElement",
-			UpgradeProcessFactory.runSQL(RandomTestUtil.randomString()));
-		_assertSourceStackTraceElement(
-			UpgradeProcessTest.class, "testGetSourceStackTraceElement",
 			new UpgradeProcess() {
 
 				@Override

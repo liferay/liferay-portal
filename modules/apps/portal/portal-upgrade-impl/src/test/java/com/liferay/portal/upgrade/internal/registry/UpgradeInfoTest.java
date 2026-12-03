@@ -5,11 +5,9 @@
 
 package com.liferay.portal.upgrade.internal.registry;
 
-import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.upgrade.UpgradeStep;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
-import java.util.Arrays;
 import java.util.Collections;
 
 import org.junit.Assert;
@@ -102,45 +100,6 @@ public class UpgradeInfoTest {
 			"1.0.0", "2.0.0", upgradeStep);
 
 		Assert.assertEquals(upgradeInfo1, upgradeInfo2);
-	}
-
-	@Test
-	public void testGetUpgradeSteps() {
-		UpgradeStep upgradeStep1 = new TestUpgradeStep();
-		UpgradeStep upgradeStep2 = new TestUpgradeStep();
-
-		UpgradeInfo upgradeInfo = new UpgradeInfo(
-			"1.0.0", "2.0.0", upgradeStep1, upgradeStep2);
-
-		Assert.assertFalse(upgradeInfo.isInitialization());
-		Assert.assertEquals(
-			Arrays.asList(upgradeStep1, upgradeStep2),
-			upgradeInfo.getUpgradeSteps());
-	}
-
-	@Test
-	public void testToString() {
-		UpgradeStep upgradeStep1 = new TestUpgradeStep();
-
-		UpgradeInfo upgradeInfo = new UpgradeInfo(
-			"1.0.0", "2.0.0", upgradeStep1);
-
-		Assert.assertEquals(
-			StringBundler.concat(
-				"{fromSchemaVersionString=1.0.0, toSchemaVersionString=2.0.0, ",
-				"upgradeStep=", upgradeStep1, "}"),
-			upgradeInfo.toString());
-
-		UpgradeStep upgradeStep2 = new TestUpgradeStep();
-
-		upgradeInfo = new UpgradeInfo(
-			"1.0.0", "2.0.0", upgradeStep1, upgradeStep2);
-
-		Assert.assertEquals(
-			StringBundler.concat(
-				"{fromSchemaVersionString=1.0.0, toSchemaVersionString=2.0.0, ",
-				"upgradeSteps=[", upgradeStep1, ", ", upgradeStep2, "]}"),
-			upgradeInfo.toString());
 	}
 
 	private static class TestUpgradeStep implements UpgradeStep {

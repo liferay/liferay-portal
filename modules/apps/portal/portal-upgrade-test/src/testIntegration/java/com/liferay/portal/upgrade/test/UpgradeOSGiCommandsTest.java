@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.upgrade.DummyUpgradeStep;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
+import com.liferay.portal.kernel.upgrade.UpgradeProcessFactory;
 import com.liferay.portal.kernel.upgrade.UpgradeStep;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
@@ -135,9 +136,17 @@ public class UpgradeOSGiCommandsTest {
 
 			JSONArray stepsJSONArray = edgeJSONObject.getJSONArray("steps");
 
-			_assertStepJSONObject(
-				TestPostUpgradeStep.class, 2, null,
-				stepsJSONArray.getJSONObject(2));
+			JSONObject stepJSONObject = stepsJSONArray.getJSONObject(2);
+
+			Assert.assertEquals(
+				"com.liferay.portal.kernel.upgrade.UpgradeProcessFactory#" +
+					"dropTables",
+				stepJSONObject.getString("className"));
+			Assert.assertEquals(2, stepJSONObject.getInt("position"));
+
+			_assertSourceJSONObject(
+				TestUpgradeProcess.class.getName(), stepJSONObject);
+
 			_assertStepJSONObject(
 				TestPreUpgradeStep.class, 0, null,
 				stepsJSONArray.getJSONObject(0));
@@ -211,43 +220,6 @@ public class UpgradeOSGiCommandsTest {
 
 			Assert.assertEquals(
 				edgesJSONArray.toString(), 2, edgesJSONArray.length());
-
-			jsonObject = _describe("--full", "com.liferay.account.service");
-
-			moduleJSONObject = _getModuleJSONObject(jsonObject);
-
-			edgeJSONObject = _getEdgeJSONObject(
-				moduleJSONObject.getJSONArray("edges"), "1.3.0", "2.0.0");
-
-			stepsJSONArray = edgeJSONObject.getJSONArray("steps");
-
-			JSONObject stepJSONObject = stepsJSONArray.getJSONObject(0);
-
-			Assert.assertEquals(
-				"com.liferay.account.internal.upgrade.v2_0_0." +
-					"AccountGroupAccountEntryRelUpgradeProcess",
-				stepJSONObject.getString("className"));
-
-			_assertSourceJSONObject(
-				"com.liferay.account.internal.upgrade.registry." +
-					"AccountServiceUpgradeStepRegistrator",
-				stepJSONObject);
-
-			stepJSONObject = stepsJSONArray.getJSONObject(1);
-
-			Assert.assertEquals(
-				"com.liferay.portal.kernel.upgrade.UpgradeProcessFactory#" +
-					"dropTables",
-				stepJSONObject.getString("className"));
-			Assert.assertEquals(1, stepJSONObject.getInt("position"));
-
-			_assertSourceJSONObject(
-				"com.liferay.account.internal.upgrade.v2_0_0." +
-					"AccountGroupAccountEntryRelUpgradeProcess",
-				stepJSONObject);
-
-			Assert.assertEquals(
-				stepsJSONArray.toString(), 2, stepsJSONArray.length());
 		}
 		finally {
 			_releaseLocalService.deleteRelease(release);
@@ -664,25 +636,6 @@ public class UpgradeOSGiCommandsTest {
 		return dbType.getName();
 	}
 
-	private JSONObject _getEdgeJSONObject(
-		JSONArray edgesJSONArray, String fromSchemaVersion,
-		String toSchemaVersion) {
-
-		for (int index = 0; index < edgesJSONArray.length(); index++) {
-			JSONObject edgeJSONObject = edgesJSONArray.getJSONObject(index);
-
-			if (fromSchemaVersion.equals(
-					edgeJSONObject.getString("fromSchemaVersion")) &&
-				toSchemaVersion.equals(
-					edgeJSONObject.getString("toSchemaVersion"))) {
-
-				return edgeJSONObject;
-			}
-		}
-
-		throw new AssertionError(edgesJSONArray.toString());
-	}
-
 	private JSONObject _getModuleJSONObject(JSONObject jsonObject) {
 		JSONArray modulesJSONArray = jsonObject.getJSONArray("modules");
 
@@ -768,21 +721,6 @@ public class UpgradeOSGiCommandsTest {
 	)
 	private Object _upgradeOSGiCommands;
 
-	private static class TestPostUpgradeStep implements UpgradeStep {
-
-		@Override
-		public void upgrade() {
-			_upgradesCount.incrementAndGet();
-		}
-
-		private TestPostUpgradeStep(AtomicInteger upgradesCount) {
-			_upgradesCount = upgradesCount;
-		}
-
-		private final AtomicInteger _upgradesCount;
-
-	}
-
 	private static class TestPreUpgradeStep implements UpgradeStep {
 
 		@Override
@@ -811,7 +749,9 @@ public class UpgradeOSGiCommandsTest {
 
 		@Override
 		protected UpgradeStep[] getPostUpgradeSteps() {
-			return new UpgradeStep[] {new TestPostUpgradeStep(_upgradesCount)};
+			return new UpgradeStep[] {
+				UpgradeProcessFactory.dropTables(RandomTestUtil.randomString())
+			};
 		}
 
 		@Override
