@@ -42,6 +42,4 @@ public class CommerceInventoryConstants {
 
 	public static final String RESOURCE_NAME = "com.liferay.commerce.inventory";
 
-	public static final String SERVICE_NAME = "com.liferay.commerce.inventory";
-
 }
