@@ -43,12 +43,7 @@ describe('ColorSchemeButton', () => {
 	});
 
 	const renderComponent = () => {
-		render(
-			<ColorSchemeButton
-				colorScheme="light"
-				colorSchemeSessionKey="colorScheme"
-			/>
-		);
+		render(<ColorSchemeButton />);
 
 		return userEvent.setup({advanceTimers: jest.advanceTimersByTime});
 	};
@@ -60,6 +55,10 @@ describe('ColorSchemeButton', () => {
 
 		expect(document.documentElement.dataset.colorScheme).toBe('dark');
 		expect(document.body).toHaveClass('c-prefers-reduced-motion');
+		expect(Liferay.Util.Session.set).toHaveBeenCalledWith(
+			'com_liferay_application_list_taglib_SideNavigationColorScheme',
+			'dark'
+		);
 
 		runAnimationFrames();
 

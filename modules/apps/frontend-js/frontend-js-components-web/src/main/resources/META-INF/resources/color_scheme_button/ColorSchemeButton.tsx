@@ -12,21 +12,11 @@ const COLOR_SCHEME_SESSION_KEY =
 
 const REDUCED_MOTION_CLASS_NAME = 'c-prefers-reduced-motion';
 
-function ColorSchemeButton({
-	className,
-	colorScheme: initialColorScheme = 'light',
-	colorSchemeSessionKey = COLOR_SCHEME_SESSION_KEY,
-}: {
-	className?: string;
-	colorScheme?: 'dark' | 'light';
-	colorSchemeSessionKey?: string;
-}) {
+function ColorSchemeButton({className}: {className?: string}) {
 	const [colorScheme, setColorScheme] = useState<'dark' | 'light'>(() => {
 		const current = document.documentElement.dataset.colorScheme;
 
-		return current === 'dark' || current === 'light'
-			? current
-			: initialColorScheme;
+		return current === 'dark' || current === 'light' ? current : 'light';
 	});
 
 	const reducedMotionAddedRef = useRef(false);
@@ -86,7 +76,10 @@ function ColorSchemeButton({
 
 		setColorScheme(nextColorScheme);
 
-		await Liferay.Util.Session.set(colorSchemeSessionKey, nextColorScheme);
+		await Liferay.Util.Session.set(
+			COLOR_SCHEME_SESSION_KEY,
+			nextColorScheme
+		);
 	};
 
 	const label =
