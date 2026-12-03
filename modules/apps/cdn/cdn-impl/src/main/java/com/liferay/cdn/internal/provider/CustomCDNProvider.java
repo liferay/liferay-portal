@@ -8,12 +8,14 @@ package com.liferay.cdn.internal.provider;
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -64,33 +66,34 @@ public class CustomCDNProvider implements CDNProvider {
 	}
 
 	@Override
-	public int purgeAll(CDNConfiguration cdnConfiguration, String credential)
-		throws Exception {
-
-		return _purge(
-			Collections.emptyList(), cdnConfiguration, credential, true, false);
+	public int purgeAll(long companyId) throws Exception {
+		return _purge(Collections.emptyList(), companyId, true, false);
 	}
 
 	@Override
 	public int purgeByCacheTags(
-			Collection<String> cacheTags, CDNConfiguration cdnConfiguration,
-			String credential, boolean softPurge)
+			Collection<String> cacheTags, long companyId, boolean softPurge)
 		throws Exception {
 
-		return _purge(
-			cacheTags, cdnConfiguration, credential, false, softPurge);
+		return _purge(cacheTags, companyId, false, softPurge);
 	}
 
 	private int _purge(
-			Collection<String> cacheTags, CDNConfiguration cdnConfiguration,
-			String credential, boolean purgeAll, boolean softPurge)
+			Collection<String> cacheTags, long companyId, boolean purgeAll,
+			boolean softPurge)
 		throws Exception {
+
+		CDNConfiguration cdnConfiguration =
+			_configurationProvider.getCompanyConfiguration(
+				CDNConfiguration.class, companyId);
+
+		String apiKey = SecretResolverUtil.resolve(
+			companyId, cdnConfiguration.apiKey());
 
 		Http.Options options = new Http.Options();
 
-		if (Validator.isNotNull(credential)) {
-			options.addHeader(
-				HttpHeaders.AUTHORIZATION, "Bearer " + credential);
+		if (Validator.isNotNull(apiKey)) {
+			options.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey);
 		}
 
 		options.setBody(
@@ -111,6 +114,9 @@ public class CustomCDNProvider implements CDNProvider {
 
 		return response.getResponseCode();
 	}
+
+	@Reference
+	private ConfigurationProvider _configurationProvider;
 
 	@Reference
 	private Http _http;

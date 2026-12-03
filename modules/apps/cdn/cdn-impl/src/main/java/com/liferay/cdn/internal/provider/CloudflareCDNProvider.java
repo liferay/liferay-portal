@@ -9,12 +9,14 @@ import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
 import java.util.Collection;
 import java.util.Locale;
@@ -66,29 +68,27 @@ public class CloudflareCDNProvider implements CDNProvider {
 	}
 
 	@Override
-	public int purgeAll(CDNConfiguration cdnConfiguration, String credential)
-		throws Exception {
-
-		return _purge(
-			cdnConfiguration, credential,
-			JSONUtil.put("purge_everything", true));
+	public int purgeAll(long companyId) throws Exception {
+		return _purge(companyId, JSONUtil.put("purge_everything", true));
 	}
 
 	@Override
 	public int purgeByCacheTags(
-			Collection<String> cacheTags, CDNConfiguration cdnConfiguration,
-			String credential, boolean softPurge)
+			Collection<String> cacheTags, long companyId, boolean softPurge)
 		throws Exception {
 
 		return _purge(
-			cdnConfiguration, credential,
+			companyId,
 			JSONUtil.put("tags", JSONUtil.putAll(cacheTags.toArray())));
 	}
 
-	private int _purge(
-			CDNConfiguration cdnConfiguration, String credential,
-			JSONObject jsonObject)
-		throws Exception {
+	private int _purge(long companyId, JSONObject jsonObject) throws Exception {
+		CDNConfiguration cdnConfiguration =
+			_configurationProvider.getCompanyConfiguration(
+				CDNConfiguration.class, companyId);
+
+		String apiKey = SecretResolverUtil.resolve(
+			companyId, cdnConfiguration.apiKey());
 
 		String endpoint = cdnConfiguration.endpoint();
 
@@ -98,7 +98,7 @@ public class CloudflareCDNProvider implements CDNProvider {
 
 		Http.Options options = new Http.Options();
 
-		options.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + credential);
+		options.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey);
 		options.setBody(
 			jsonObject.toString(), ContentTypes.APPLICATION_JSON,
 			StringPool.UTF8);
@@ -114,6 +114,9 @@ public class CloudflareCDNProvider implements CDNProvider {
 
 		return response.getResponseCode();
 	}
+
+	@Reference
+	private ConfigurationProvider _configurationProvider;
 
 	@Reference
 	private Http _http;
