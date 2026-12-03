@@ -52,7 +52,7 @@ export default function Attachment({
 			return;
 		}
 
-		const {fileEntryId, source} = attachment;
+		const {fileEntryId, groupId, source, uuid} = attachment;
 
 		if (!fileEntryId) {
 			return;
@@ -69,10 +69,11 @@ export default function Attachment({
 			return;
 		}
 
-		if (deleteURL) {
+		if (deleteURL && groupId && uuid) {
 			const formData = new FormData();
 
-			formData.append(`${portletNamespace}fileEntryId`, fileEntryId);
+			formData.append(`${portletNamespace}groupId`, groupId);
+			formData.append(`${portletNamespace}uuid`, uuid);
 
 			await fetch(deleteURL, {
 				body: formData,

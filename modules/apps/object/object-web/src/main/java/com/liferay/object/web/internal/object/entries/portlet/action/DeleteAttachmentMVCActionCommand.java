@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TempFileEntryUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
@@ -40,14 +41,15 @@ public class DeleteAttachmentMVCActionCommand extends BaseMVCActionCommand {
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		long fileEntryId = ParamUtil.getLong(actionRequest, "fileEntryId");
+		String uuid = ParamUtil.getString(actionRequest, "uuid");
 
-		if (fileEntryId == 0) {
+		if (Validator.isNull(uuid)) {
 			return;
 		}
 
-		DLFileEntry dlFileEntry = _dlFileEntryLocalService.fetchDLFileEntry(
-			fileEntryId);
+		DLFileEntry dlFileEntry =
+			_dlFileEntryLocalService.fetchDLFileEntryByUuidAndGroupId(
+				uuid, ParamUtil.getLong(actionRequest, "groupId"));
 
 		if (dlFileEntry == null) {
 			return;
@@ -79,7 +81,7 @@ public class DeleteAttachmentMVCActionCommand extends BaseMVCActionCommand {
 			return;
 		}
 
-		TempFileEntryUtil.deleteTempFileEntry(fileEntryId);
+		TempFileEntryUtil.deleteTempFileEntry(dlFileEntry.getFileEntryId());
 	}
 
 	private final DLFileEntryLocalService _dlFileEntryLocalService;

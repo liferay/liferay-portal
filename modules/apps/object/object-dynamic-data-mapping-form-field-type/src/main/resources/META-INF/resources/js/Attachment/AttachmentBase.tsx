@@ -32,17 +32,21 @@ export type AttachmentFile = {
 	contentURL: string;
 	fileEntryId: string;
 	formattedSize?: string;
+	groupId?: string;
 	source?: 'dm' | 'cms';
 	storageDepotGroup?: string;
 	title: string;
+	uuid?: string;
 };
 
 type DMUploadedFile = {
 	contentURL: string;
 	fileEntryId: string;
 	formattedSize?: string;
+	groupId: string;
 	readOnly: boolean;
 	title: string;
+	uuid: string;
 };
 
 type CMSUploadResponse = {

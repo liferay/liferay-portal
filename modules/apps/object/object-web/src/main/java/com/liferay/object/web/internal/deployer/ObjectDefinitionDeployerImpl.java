@@ -1143,9 +1143,13 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 							fileEntry.getSize(), themeDisplay.getLocale());
 					}
 				).put(
+					"groupId", fileEntry.getGroupId()
+				).put(
 					"title",
 					TempFileEntryUtil.getOriginalTempFileName(
 						fileEntry.getFileName())
+				).put(
+					"uuid", fileEntry.getUuid()
 				)
 			).put(
 				"success", Boolean.TRUE
