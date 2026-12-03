@@ -160,8 +160,8 @@ public class ProductTypesCMSStructureObjectFolderContributorTest {
 	public void testGetFDSActionDropdownItems() {
 		Assert.assertEquals(
 			List.of(
-				"actionLinkFolder", "editFolder", "edit", "permissions",
-				"delete"),
+				"actionLinkFolder", "editFolder", "edit", "generateVariants",
+				"permissions", "delete"),
 			TransformUtil.transform(
 				_cmsStructureObjectFolderContributor.getFDSActionDropdownItems(
 					_mockHttpServletRequest),

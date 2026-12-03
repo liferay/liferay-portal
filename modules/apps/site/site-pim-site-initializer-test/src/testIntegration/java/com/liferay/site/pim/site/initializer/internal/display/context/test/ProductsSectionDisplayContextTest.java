@@ -139,8 +139,8 @@ public class ProductsSectionDisplayContextTest {
 
 		Assert.assertEquals(
 			List.of(
-				"actionLinkFolder", "editFolder", "edit", "permissions",
-				"delete"),
+				"actionLinkFolder", "editFolder", "edit", "generateVariants",
+				"permissions", "delete"),
 			TransformUtil.transform(
 				fdsActionDropdownItems,
 				fdsActionDropdownItem -> {
