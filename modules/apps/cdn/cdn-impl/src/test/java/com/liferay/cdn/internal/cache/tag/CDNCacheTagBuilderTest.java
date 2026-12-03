@@ -45,11 +45,14 @@ public class CDNCacheTagBuilderTest {
 			_mockInfoSearchClassMapperRegistry());
 
 		long companyId = RandomTestUtil.randomLong();
-		long groupId = RandomTestUtil.randomLong();
 
 		cdnCacheTagBuilder.add(Company.class.getName(), companyId);
 		cdnCacheTagBuilder.add(Company.class.getName(), companyId);
+
+		long groupId = RandomTestUtil.randomLong();
+
 		cdnCacheTagBuilder.add(Group.class.getName(), groupId);
+
 		cdnCacheTagBuilder.add(
 			User.class.getName(), RandomTestUtil.randomLong());
 
