@@ -156,6 +156,222 @@ describe('FrontendDataSet', () => {
 		expect(container).toBeEmptyDOMElement();
 	});
 
+	it('opens the info panel on load', async () => {
+		const requests = mockPendingRequests();
+
+		const {container} = render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				defaultInfoPanelOpen
+				id={id}
+				infoPanelComponent={() => <p>Info panel content</p>}
+				views={VIEWS}
+			/>
+		);
+
+		await waitFor(() => expect(requests).toHaveLength(1));
+
+		act(() => requests[0].resolve(itemsResponse(['first'])));
+
+		expect(await screen.findByText('first')).toBeInTheDocument();
+
+		expect(container.querySelector('.fds-info-panel')).toHaveClass(
+			'c-slideout-show'
+		);
+	});
+
+	it('fills the default selected items with the loaded items', async () => {
+		const onSelectedItemsChange = jest.fn();
+		const requests = mockPendingRequests();
+
+		render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				defaultSelectedItems={[{id: 2}]}
+				id={id}
+				onSelectedItemsChange={onSelectedItemsChange}
+				selectionType="multiple"
+				views={VIEWS}
+			/>
+		);
+
+		await waitFor(() => expect(requests).toHaveLength(1));
+
+		act(() => requests[0].resolve(itemsResponse(['first', 'second'])));
+
+		await waitFor(() =>
+			expect(onSelectedItemsChange).toHaveBeenCalledWith([
+				expect.objectContaining({id: 2, name: 'second'}),
+			])
+		);
+	});
+
+	it('does not replace the controlled selected items with the loaded items', async () => {
+		const onSelectedItemsChange = jest.fn();
+		const requests = mockPendingRequests();
+
+		render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				id={id}
+				onSelectedItemsChange={onSelectedItemsChange}
+				selectedItems={[{id: 2}]}
+				selectionType="multiple"
+				views={VIEWS}
+			/>
+		);
+
+		await waitFor(() => expect(requests).toHaveLength(1));
+
+		act(() => requests[0].resolve(itemsResponse(['first', 'second'])));
+
+		expect(await screen.findByText('second')).toBeInTheDocument();
+
+		expect(onSelectedItemsChange).not.toHaveBeenCalled();
+	});
+
+	it('fills a default selected item when a later load brings it', async () => {
+		const onSelectedItemsChange = jest.fn();
+		const requests = mockPendingRequests();
+
+		const {rerender} = render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				defaultSelectedItems={[{id: 2}]}
+				id={id}
+				onSelectedItemsChange={onSelectedItemsChange}
+				selectionType="multiple"
+				views={VIEWS}
+			/>
+		);
+
+		await waitFor(() => expect(requests).toHaveLength(1));
+
+		act(() => requests[0].resolve(itemsResponse(['first'])));
+
+		expect(await screen.findByText('first')).toBeInTheDocument();
+
+		expect(onSelectedItemsChange).not.toHaveBeenCalled();
+
+		rerender(
+			<FrontendDataSet
+				apiURL="/o/products?page=2"
+				defaultSelectedItems={[{id: 2}]}
+				id={id}
+				onSelectedItemsChange={onSelectedItemsChange}
+				selectionType="multiple"
+				views={VIEWS}
+			/>
+		);
+
+		await waitFor(() => expect(requests).toHaveLength(2));
+
+		act(() => requests[1].resolve(itemsResponse(['first', 'second'])));
+
+		await waitFor(() =>
+			expect(onSelectedItemsChange).toHaveBeenCalledWith([
+				expect.objectContaining({id: 2, name: 'second'}),
+			])
+		);
+	});
+
+	it('does not fill the default selected items again on reload', async () => {
+		const onSelectedItemsChange = jest.fn();
+		const requests = mockPendingRequests();
+
+		const {rerender} = render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				defaultSelectedItems={[{id: 2}]}
+				id={id}
+				onSelectedItemsChange={onSelectedItemsChange}
+				selectionType="multiple"
+				views={VIEWS}
+			/>
+		);
+
+		await waitFor(() => expect(requests).toHaveLength(1));
+
+		act(() => requests[0].resolve(itemsResponse(['first', 'second'])));
+
+		await waitFor(() =>
+			expect(onSelectedItemsChange).toHaveBeenCalledTimes(1)
+		);
+
+		rerender(
+			<FrontendDataSet
+				apiURL="/o/products?reload=true"
+				defaultSelectedItems={[{id: 2}]}
+				id={id}
+				onSelectedItemsChange={onSelectedItemsChange}
+				selectionType="multiple"
+				views={VIEWS}
+			/>
+		);
+
+		await waitFor(() => expect(requests).toHaveLength(2));
+
+		act(() => requests[1].resolve(itemsResponse(['first', 'second'])));
+
+		await settle();
+
+		expect(onSelectedItemsChange).toHaveBeenCalledTimes(1);
+	});
+
+	it('does not change the default selected items passed as keys', async () => {
+		const onSelectedItemsChange = jest.fn();
+		const requests = mockPendingRequests();
+
+		render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				defaultSelectedItems={[2]}
+				id={id}
+				onSelectedItemsChange={onSelectedItemsChange}
+				selectionType="multiple"
+				views={VIEWS}
+			/>
+		);
+
+		await waitFor(() => expect(requests).toHaveLength(1));
+
+		act(() => requests[0].resolve(itemsResponse(['first', 'second'])));
+
+		expect(await screen.findByText('second')).toBeInTheDocument();
+
+		await settle();
+
+		expect(onSelectedItemsChange).not.toHaveBeenCalled();
+	});
+
+	it('does not request the items again when selecting one', async () => {
+		const requests = mockPendingRequests();
+
+		render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				defaultSelectedItems={[{id: 2}]}
+				id={id}
+				selectionType="multiple"
+				views={VIEWS}
+			/>
+		);
+
+		await waitFor(() => expect(requests).toHaveLength(1));
+
+		act(() => requests[0].resolve(itemsResponse(['first', 'second'])));
+
+		expect(await screen.findByText('first')).toBeInTheDocument();
+
+		const checkboxes = screen.getAllByRole('checkbox');
+
+		await userEvent.click(checkboxes[checkboxes.length - 2]);
+
+		await settle();
+
+		expect(requests).toHaveLength(1);
+	});
+
 	it('requests the initial delta items when the pagination is hidden', async () => {
 		const requests = mockPendingRequests();
 
