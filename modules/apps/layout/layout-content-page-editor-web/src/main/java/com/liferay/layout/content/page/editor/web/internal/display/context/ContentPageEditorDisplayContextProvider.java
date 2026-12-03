@@ -12,6 +12,7 @@ import com.liferay.frontend.token.definition.FrontendTokenDefinitionRegistry;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.item.selector.ItemSelector;
+import com.liferay.launch.entry.permission.LaunchEntryPermission;
 import com.liferay.layout.content.page.editor.constants.ContentPageEditorWebKeys;
 import com.liferay.layout.content.page.editor.sidebar.panel.ContentPageEditorSidebarPanel;
 import com.liferay.layout.content.page.editor.web.internal.configuration.PageEditorConfiguration;
@@ -94,8 +95,9 @@ public class ContentPageEditorDisplayContextProvider {
 				_frontendTokenDefinitionRegistry, _groupLocalService,
 				httpServletRequest, _infoItemServiceRegistry,
 				_infoSearchClassMapperRegistry, _itemSelector, _jsonFactory,
-				_language, _layoutLocalService, _layoutLockManager,
-				_layoutSetLocalService, _layoutPageTemplateEntryLocalService,
+				_language, _launchEntryPermission, _layoutLocalService,
+				_layoutLockManager, _layoutSetLocalService,
+				_layoutPageTemplateEntryLocalService,
 				_layoutPageTemplateEntryService,
 				_layoutPageTemplateStructureLocalService,
 				_layoutPageTemplateStructureRelElementVariationLocalService,
@@ -117,8 +119,8 @@ public class ContentPageEditorDisplayContextProvider {
 				_fragmentEntryLinkLocalService,
 				_frontendTokenDefinitionRegistry, httpServletRequest,
 				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
-				_itemSelector, _jsonFactory, _language, _layoutLocalService,
-				_layoutLockManager, _layoutSetLocalService,
+				_itemSelector, _jsonFactory, _language, _launchEntryPermission,
+				_layoutLocalService, _layoutLockManager, _layoutSetLocalService,
 				_layoutPageTemplateEntryLocalService,
 				_layoutPageTemplateEntryService, _layoutPermission,
 				_pageEditorConfiguration, _portal, portletRequest,
@@ -153,8 +155,9 @@ public class ContentPageEditorDisplayContextProvider {
 			_fragmentEntryLinkLocalService, _frontendTokenDefinitionRegistry,
 			httpServletRequest, _infoItemServiceRegistry,
 			_infoSearchClassMapperRegistry, _itemSelector, _jsonFactory,
-			_language, _layoutLocalService, _layoutLockManager,
-			_layoutSetLocalService, _layoutPageTemplateEntryLocalService,
+			_language, _launchEntryPermission, _layoutLocalService,
+			_layoutLockManager, _layoutSetLocalService,
+			_layoutPageTemplateEntryLocalService,
 			_layoutPageTemplateEntryService, _layoutPermission,
 			_pageEditorConfiguration, pageIsDisplayPage, _portal,
 			portletRequest, _portletResourcePermission, _portletURLFactory,
@@ -228,6 +231,9 @@ public class ContentPageEditorDisplayContextProvider {
 
 	@Reference
 	private Language _language;
+
+	@Reference
+	private LaunchEntryPermission _launchEntryPermission;
 
 	@Reference
 	private LayoutContentModelResourcePermission

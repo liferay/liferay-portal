@@ -25,6 +25,7 @@ import com.liferay.item.selector.ItemSelector;
 import com.liferay.item.selector.ItemSelectorCriterion;
 import com.liferay.item.selector.criteria.InfoItemItemSelectorReturnType;
 import com.liferay.item.selector.criteria.info.item.criterion.InfoItemItemSelectorCriterion;
+import com.liferay.launch.entry.permission.LaunchEntryPermission;
 import com.liferay.layout.content.page.editor.sidebar.panel.ContentPageEditorSidebarPanel;
 import com.liferay.layout.content.page.editor.web.internal.configuration.PageEditorConfiguration;
 import com.liferay.layout.content.page.editor.web.internal.manager.FragmentCollectionManager;
@@ -93,6 +94,7 @@ public class ContentPageEditorLayoutPageTemplateDisplayContext
 		InfoItemServiceRegistry infoItemServiceRegistry,
 		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry,
 		ItemSelector itemSelector, JSONFactory jsonFactory, Language language,
+		LaunchEntryPermission launchEntryPermission,
 		LayoutLocalService layoutLocalService,
 		LayoutLockManager layoutLockManager,
 		LayoutSetLocalService layoutSetLocalService,
@@ -117,7 +119,7 @@ public class ContentPageEditorLayoutPageTemplateDisplayContext
 			fragmentEntryLinkLocalService, frontendTokenDefinitionRegistry,
 			httpServletRequest, infoItemServiceRegistry,
 			infoSearchClassMapperRegistry, itemSelector, jsonFactory, language,
-			layoutLocalService, layoutLockManager,
+			launchEntryPermission, layoutLocalService, layoutLockManager,
 			layoutPageTemplateEntryLocalService, layoutPageTemplateEntryService,
 			layoutPermission, layoutSetLocalService, pageEditorConfiguration,
 			portal, portletRequest, portletResourcePermission,
