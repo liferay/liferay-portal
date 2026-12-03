@@ -85,6 +85,8 @@ public class OpenAPIResourceImpl {
 
 	private final Set<Class<?>> _resourceClasses = new HashSet<Class<?>>() {
 		{
+			add(AssetCreatorResourceImpl.class);
+
 			add(AssetPermissionActionResourceImpl.class);
 
 			add(AssetStatisticsResourceImpl.class);
@@ -102,4 +104,4 @@ public class OpenAPIResourceImpl {
 	};
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1768990341
+// LIFERAY-REST-BUILDER-HASH:1350593761

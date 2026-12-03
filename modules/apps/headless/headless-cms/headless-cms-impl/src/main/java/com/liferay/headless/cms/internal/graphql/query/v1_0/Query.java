@@ -5,11 +5,13 @@
 
 package com.liferay.headless.cms.internal.graphql.query.v1_0;
 
+import com.liferay.headless.cms.dto.v1_0.AssetCreator;
 import com.liferay.headless.cms.dto.v1_0.AssetStatistics;
 import com.liferay.headless.cms.dto.v1_0.AssetUsage;
 import com.liferay.headless.cms.dto.v1_0.BrokenLinkAsset;
 import com.liferay.headless.cms.dto.v1_0.MissingRequiredFieldsAsset;
 import com.liferay.headless.cms.dto.v1_0.UnlinkedAsset;
+import com.liferay.headless.cms.resource.v1_0.AssetCreatorResource;
 import com.liferay.headless.cms.resource.v1_0.AssetStatisticsResource;
 import com.liferay.headless.cms.resource.v1_0.AssetUsageResource;
 import com.liferay.headless.cms.resource.v1_0.BrokenLinkAssetResource;
@@ -47,6 +49,14 @@ import org.osgi.service.component.ComponentServiceObjects;
  */
 @Generated("")
 public class Query {
+
+	public static void setAssetCreatorResourceComponentServiceObjects(
+		ComponentServiceObjects<AssetCreatorResource>
+			assetCreatorResourceComponentServiceObjects) {
+
+		_assetCreatorResourceComponentServiceObjects =
+			assetCreatorResourceComponentServiceObjects;
+	}
 
 	public static void setAssetStatisticsResourceComponentServiceObjects(
 		ComponentServiceObjects<AssetStatisticsResource>
@@ -87,6 +97,29 @@ public class Query {
 
 		_unlinkedAssetResourceComponentServiceObjects =
 			unlinkedAssetResourceComponentServiceObjects;
+	}
+
+	/**
+	 * Invoke this method with the command line:
+	 *
+	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {assetCreators(filter: ___, page: ___, pageSize: ___, search: ___){items {__}, page, pageSize, totalCount}}"}' -u 'test@liferay.com:test'
+	 */
+	@GraphQLField
+	public AssetCreatorPage assetCreators(
+			@GraphQLName("search") String search,
+			@GraphQLName("filter") String filterString,
+			@GraphQLName("pageSize") int pageSize,
+			@GraphQLName("page") int page)
+		throws Exception {
+
+		return _applyComponentServiceObjects(
+			_assetCreatorResourceComponentServiceObjects,
+			this::_populateResourceContext,
+			assetCreatorResource -> new AssetCreatorPage(
+				assetCreatorResource.getAssetCreatorsPage(
+					search,
+					_filterBiFunction.apply(assetCreatorResource, filterString),
+					Pagination.of(page, pageSize))));
 	}
 
 	/**
@@ -209,6 +242,39 @@ public class Query {
 					Pagination.of(page, pageSize),
 					_sortsBiFunction.apply(
 						unlinkedAssetResource, sortsString))));
+	}
+
+	@GraphQLName("AssetCreatorPage")
+	public class AssetCreatorPage {
+
+		public AssetCreatorPage(Page assetCreatorPage) {
+			actions = assetCreatorPage.getActions();
+
+			items = assetCreatorPage.getItems();
+			lastPage = assetCreatorPage.getLastPage();
+			page = assetCreatorPage.getPage();
+			pageSize = assetCreatorPage.getPageSize();
+			totalCount = assetCreatorPage.getTotalCount();
+		}
+
+		@GraphQLField
+		protected Map<String, Map<String, String>> actions;
+
+		@GraphQLField
+		protected java.util.Collection<AssetCreator> items;
+
+		@GraphQLField
+		protected long lastPage;
+
+		@GraphQLField
+		protected long page;
+
+		@GraphQLField
+		protected long pageSize;
+
+		@GraphQLField
+		protected long totalCount;
+
 	}
 
 	@GraphQLName("AssetStatisticsPage")
@@ -398,6 +464,25 @@ public class Query {
 	}
 
 	private void _populateResourceContext(
+			AssetCreatorResource assetCreatorResource)
+		throws Exception {
+
+		assetCreatorResource.setContextAcceptLanguage(_acceptLanguage);
+		assetCreatorResource.setContextCompany(_company);
+		assetCreatorResource.setContextHttpServletRequest(_httpServletRequest);
+		assetCreatorResource.setContextHttpServletResponse(
+			_httpServletResponse);
+		assetCreatorResource.setContextUriInfo(_uriInfo);
+		assetCreatorResource.setContextUser(_user);
+		assetCreatorResource.setGroupLocalService(_groupLocalService);
+		assetCreatorResource.setResourceActionLocalService(
+			_resourceActionLocalService);
+		assetCreatorResource.setResourcePermissionLocalService(
+			_resourcePermissionLocalService);
+		assetCreatorResource.setRoleLocalService(_roleLocalService);
+	}
+
+	private void _populateResourceContext(
 			AssetStatisticsResource assetStatisticsResource)
 		throws Exception {
 
@@ -497,6 +582,8 @@ public class Query {
 		unlinkedAssetResource.setRoleLocalService(_roleLocalService);
 	}
 
+	private static ComponentServiceObjects<AssetCreatorResource>
+		_assetCreatorResourceComponentServiceObjects;
 	private static ComponentServiceObjects<AssetStatisticsResource>
 		_assetStatisticsResourceComponentServiceObjects;
 	private static ComponentServiceObjects<AssetUsageResource>
@@ -525,4 +612,4 @@ public class Query {
 	private com.liferay.portal.kernel.model.User _user;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1181188311
+// LIFERAY-REST-BUILDER-HASH:-418499076
