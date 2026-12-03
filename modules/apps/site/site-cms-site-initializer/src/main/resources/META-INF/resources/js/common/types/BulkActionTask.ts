@@ -147,6 +147,9 @@ export interface IBulkActionType {
 		targetLanguageIds: string[];
 		xliffMimeType: string;
 	};
+	GeneratePIMProductVariantsBulkSelectionAction: {
+		objectFieldNames: string[];
+	};
 	MoveObjectBulkSelectionAction: {
 		objectEntryFolderId: number;
 	};
@@ -187,6 +190,7 @@ export interface IBulkActionTaskType {
 	EditObjectTagsBulkSelectionAction: string;
 	ExpireObjectBulkSelectionAction: string;
 	ExportTranslationBulkAction: string;
+	GeneratePIMProductVariantsBulkSelectionAction: string;
 	MoveObjectBulkSelectionAction: string;
 	PermissionObjectBulkSelectionAction: string;
 	ResetPermissionObjectBulkSelectionAction: string;

@@ -185,6 +185,15 @@ public class PIMProductsSectionUtil {
 			).build(
 				"edit"
 			),
+			FDSActionDropdownItemBuilder.setIcon(
+				"plus"
+			).setLabel(
+				LanguageUtil.get(httpServletRequest, "generate-variants")
+			).setPermissionKey(
+				"update"
+			).build(
+				"generateVariants"
+			),
 			FDSActionDropdownItemBuilder.setHref(
 				PortletURLBuilder.create(
 					PortalUtil.getControlPanelPortletURL(

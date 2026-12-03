@@ -25,6 +25,7 @@ import {
 	BULK_ACTION_DUPLICATE,
 	BULK_ACTION_EXPIRE,
 	BULK_ACTION_EXPORT_TRANSLATION,
+	BULK_ACTION_GENERATE_PIM_PRODUCT_VARIANTS,
 	BULK_ACTION_MOVE,
 	BULK_ACTION_PERMISSIONS,
 	BULK_ACTION_RESET_PERMISSIONS,
@@ -303,6 +304,15 @@ const BULK_ACTION_MESSAGES: BulkActionMessage = {
 			singular: Liferay.Language.get(
 				'download-action-started-for-one-asset'
 			),
+		},
+	},
+	[BULK_ACTION_GENERATE_PIM_PRODUCT_VARIANTS]: {
+		info: {
+			singular: Liferay.Language.get('generating-the-variants-of-x'),
+		},
+		success: {
+			plural: Liferay.Language.get('x-variants-of-x-were-generated'),
+			singular: Liferay.Language.get('one-variant-of-x-was-generated'),
 		},
 	},
 	[BULK_ACTION_MOVE]: {
