@@ -250,6 +250,11 @@ public class CommerceAddressWrapper
 		return model.fetchCountry();
 	}
 
+	@Override
+	public com.liferay.portal.kernel.model.Region fetchRegion() {
+		return model.fetchRegion();
+	}
+
 	/**
 	 * Returns the city of this commerce address.
 	 *
@@ -930,4 +935,4 @@ public class CommerceAddressWrapper
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-814573995
+// LIFERAY-SERVICE-BUILDER-HASH:-1778316701

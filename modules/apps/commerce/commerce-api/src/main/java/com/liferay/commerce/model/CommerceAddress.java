@@ -50,6 +50,8 @@ public interface CommerceAddress extends CommerceAddressModel {
 
 	public com.liferay.portal.kernel.model.Country fetchCountry();
 
+	public com.liferay.portal.kernel.model.Region fetchRegion();
+
 	public com.liferay.portal.kernel.model.Country getCountry()
 		throws com.liferay.portal.kernel.exception.PortalException;
 
@@ -65,4 +67,4 @@ public interface CommerceAddress extends CommerceAddressModel {
 	public boolean isSameAddress(CommerceAddress commerceAddress);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1275177839
+// LIFERAY-SERVICE-BUILDER-HASH:923280631
