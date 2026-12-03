@@ -287,7 +287,7 @@ public class Channel implements Serializable {
 	private Supplier<Long> _siteGroupIdSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "Channel kind discriminator. Required on create. Filterable via the OData query parameter. The built-in value is `site`; additional values may be contributed by custom CommerceChannelType OSGi components and are accepted here as free-form strings.",
+		description = "Channel kind discriminator. Required on create. Filterable via the OData query parameter. The only value is `site`.",
 		example = "site"
 	)
 	public String getType() {
@@ -322,7 +322,7 @@ public class Channel implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "Channel kind discriminator. Required on create. Filterable via the OData query parameter. The built-in value is `site`; additional values may be contributed by custom CommerceChannelType OSGi components and are accepted here as free-form strings."
+		description = "Channel kind discriminator. Required on create. Filterable via the OData query parameter. The only value is `site`."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	@NotEmpty
@@ -568,4 +568,4 @@ public class Channel implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1065860656
+// LIFERAY-REST-BUILDER-HASH:425765804

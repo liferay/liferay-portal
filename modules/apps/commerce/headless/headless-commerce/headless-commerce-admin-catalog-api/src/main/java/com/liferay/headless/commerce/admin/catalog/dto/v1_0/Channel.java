@@ -280,7 +280,7 @@ public class Channel implements Serializable {
 	private Supplier<Long> _siteGroupIdSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "Channel type key; only keys registered at deployment time are accepted, and unknown values are rejected.",
+		description = "Channel type key; only `site` is accepted, and other values are rejected.",
 		example = "site"
 	)
 	public String getType() {
@@ -315,7 +315,7 @@ public class Channel implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "Channel type key; only keys registered at deployment time are accepted, and unknown values are rejected."
+		description = "Channel type key; only `site` is accepted, and other values are rejected."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	protected String type;
@@ -560,4 +560,4 @@ public class Channel implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-128958323
+// LIFERAY-REST-BUILDER-HASH:-850035385

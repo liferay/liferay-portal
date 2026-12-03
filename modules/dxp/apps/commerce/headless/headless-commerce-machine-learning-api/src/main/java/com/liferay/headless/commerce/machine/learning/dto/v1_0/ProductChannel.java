@@ -238,7 +238,7 @@ public class ProductChannel implements Serializable {
 	private Supplier<String> _nameSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "Channel type key. Resolved against the registered channel types.",
+		description = "Channel type key. The only value is `site`.",
 		example = "site"
 	)
 	public String getType() {
@@ -272,9 +272,7 @@ public class ProductChannel implements Serializable {
 		};
 	}
 
-	@GraphQLField(
-		description = "Channel type key. Resolved against the registered channel types."
-	)
+	@GraphQLField(description = "Channel type key. The only value is `site`.")
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	protected String type;
 
@@ -506,4 +504,4 @@ public class ProductChannel implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-633361410
+// LIFERAY-REST-BUILDER-HASH:-762081824
