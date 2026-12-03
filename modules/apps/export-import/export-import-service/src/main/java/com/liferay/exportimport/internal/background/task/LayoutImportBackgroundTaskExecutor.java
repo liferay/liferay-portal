@@ -77,11 +77,11 @@ public class LayoutImportBackgroundTaskExecutor
 		Map<String, Serializable> taskContextMap =
 			backgroundTask.getTaskContextMap();
 
-		File file = null;
-
 		for (ImportFileSource importFileSource :
 				ImportFileSourceUtil.getImportFileSources(
 					backgroundTask, getLocale(backgroundTask))) {
+
+			File file = null;
 
 			try {
 				file = FileUtil.createTempFile("lar");

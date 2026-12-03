@@ -63,11 +63,11 @@ public class PortletImportBackgroundTaskExecutor
 		ExportImportConfiguration exportImportConfiguration =
 			getExportImportConfiguration(backgroundTask);
 
-		File file = null;
-
 		for (ImportFileSource importFileSource :
 				ImportFileSourceUtil.getImportFileSources(
 					backgroundTask, getLocale(backgroundTask))) {
+
+			File file = null;
 
 			try {
 				file = FileUtil.createTempFile("lar");
