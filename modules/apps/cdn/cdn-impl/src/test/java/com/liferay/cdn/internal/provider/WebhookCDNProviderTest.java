@@ -5,33 +5,28 @@
 
 package com.liferay.cdn.internal.provider;
 
-import com.liferay.cdn.configuration.CDNConfiguration;
-import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.json.JSONFactoryImpl;
+import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
-import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
-import java.util.Arrays;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
-import org.junit.Test;
 
 import org.mockito.Mockito;
 
 /**
  * @author Gianmarco Brunialti Masera
  */
-public class WebhookCDNProviderTest {
+public class WebhookCDNProviderTest extends BaseCDNProviderTestCase {
 
 	@ClassRule
 	@Rule
@@ -39,103 +34,58 @@ public class WebhookCDNProviderTest {
 		LiferayUnitTestRule.INSTANCE;
 
 	@Before
+	@Override
 	public void setUp() throws Exception {
-		JSONFactoryUtil jsonFactoryUtil = new JSONFactoryUtil();
-
-		jsonFactoryUtil.setJSONFactory(new JSONFactoryImpl());
+		super.setUp();
 
 		Mockito.when(
-			_cdnConfiguration.endpoint()
+			cdnConfiguration.endpoint()
 		).thenReturn(
 			_ENDPOINT
 		);
-
-		Mockito.when(
-			_configurationProvider.getCompanyConfiguration(
-				CDNConfiguration.class, _COMPANY_ID)
-		).thenReturn(
-			_cdnConfiguration
-		);
-
-		Mockito.when(
-			_http.URLtoString(Mockito.any(Http.Options.class))
-		).thenAnswer(
-			invocation -> {
-				_options = invocation.getArgument(0);
-
-				Http.Response response = _options.getResponse();
-
-				response.setResponseCode(_RESPONSE_CODE);
-
-				return null;
-			}
-		);
-
-		ReflectionTestUtil.setFieldValue(
-			_webhookCDNProvider, "configurationProvider",
-			_configurationProvider);
-		ReflectionTestUtil.setFieldValue(_webhookCDNProvider, "http", _http);
 	}
 
-	@Test
-	@TestInfo("LPD-118899")
-	public void testGetCDNCacheControlHeaderName() {
-		Assert.assertEquals(
-			"CDN-Cache-Control",
-			_webhookCDNProvider.getCDNCacheControlHeaderName());
-	}
-
-	@Test
-	@TestInfo("LPD-118899")
-	public void testPurgeAll() throws Exception {
-		Assert.assertEquals(
-			_RESPONSE_CODE, _webhookCDNProvider.purgeAll(_COMPANY_ID));
-
-		Assert.assertNull(_options.getHeader("Authorization"));
-
-		JSONObject jsonObject = _assertOptions();
+	@Override
+	protected void assertPurgeOptions() throws Exception {
+		JSONObject jsonObject = _assertAuthorizedBody();
 
 		Assert.assertTrue(jsonObject.getBoolean("purgeAll"));
 		Assert.assertFalse(jsonObject.getBoolean("soft"));
 		Assert.assertEquals("[]", String.valueOf(jsonObject.get("tags")));
 	}
 
-	@Test
-	@TestInfo("LPD-118899")
-	public void testPurgeByCacheTags() throws Exception {
-		String apiKey = RandomTestUtil.randomString();
+	@Override
+	protected void assertPurgeOptions(List<String> cacheTags, boolean softPurge)
+		throws Exception {
 
-		Mockito.when(
-			_cdnConfiguration.apiKey()
-		).thenReturn(
-			apiKey
-		);
-
-		String cacheTag1 = RandomTestUtil.randomString();
-		String cacheTag2 = RandomTestUtil.randomString();
-
-		Assert.assertEquals(
-			_RESPONSE_CODE,
-			_webhookCDNProvider.purgeByCacheTags(
-				Arrays.asList(cacheTag1, cacheTag2), _COMPANY_ID, true));
-
-		Assert.assertEquals(
-			"Bearer " + apiKey, _options.getHeader("Authorization"));
-
-		JSONObject jsonObject = _assertOptions();
+		JSONObject jsonObject = _assertAuthorizedBody();
 
 		Assert.assertFalse(jsonObject.getBoolean("purgeAll"));
-		Assert.assertTrue(jsonObject.getBoolean("soft"));
+		Assert.assertEquals(softPurge, jsonObject.getBoolean("soft"));
 		Assert.assertEquals(
-			StringBundler.concat("[\"", cacheTag1, "\",\"", cacheTag2, "\"]"),
+			JSONUtil.putAll(
+				cacheTags.toArray()
+			).toString(),
 			String.valueOf(jsonObject.get("tags")));
 	}
 
-	private JSONObject _assertOptions() throws Exception {
-		Assert.assertEquals(_ENDPOINT, _options.getLocation());
-		Assert.assertTrue(_options.isPost());
+	@Override
+	protected CDNProvider getCDNProvider() {
+		return _webhookCDNProvider;
+	}
 
-		Http.Body body = _options.getBody();
+	@Override
+	protected String getExpectedCDNCacheControlHeaderName() {
+		return "CDN-Cache-Control";
+	}
+
+	private JSONObject _assertAuthorizedBody() throws Exception {
+		Assert.assertEquals(
+			"Bearer " + API_KEY, options.getHeader("Authorization"));
+		Assert.assertEquals(_ENDPOINT, options.getLocation());
+		Assert.assertTrue(options.isPost());
+
+		Http.Body body = options.getBody();
 
 		Assert.assertEquals(
 			ContentTypes.APPLICATION_JSON, body.getContentType());
@@ -143,18 +93,8 @@ public class WebhookCDNProviderTest {
 		return JSONFactoryUtil.createJSONObject(body.getContent());
 	}
 
-	private static final long _COMPANY_ID = RandomTestUtil.randomLong();
-
 	private static final String _ENDPOINT = RandomTestUtil.randomString();
 
-	private static final int _RESPONSE_CODE = RandomTestUtil.randomInt();
-
-	private final CDNConfiguration _cdnConfiguration = Mockito.mock(
-		CDNConfiguration.class);
-	private final ConfigurationProvider _configurationProvider = Mockito.mock(
-		ConfigurationProvider.class);
-	private final Http _http = Mockito.mock(Http.class);
-	private Http.Options _options;
 	private final WebhookCDNProvider _webhookCDNProvider =
 		new WebhookCDNProvider();
 
