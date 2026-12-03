@@ -5,6 +5,7 @@
 
 import '@testing-library/jest-dom';
 import {SidePanel} from '@clayui/core';
+import {FrontendDataSetContext} from '@liferay/frontend-data-set-web';
 import {act, cleanup, render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
@@ -397,6 +398,63 @@ describe('CMS Asset Type Info Panel', () => {
 		expect(
 			within(breadcrumb).getByRole('button', {name: 'content-folder'})
 		).toBeInTheDocument();
+	});
+
+	describe('folder selected before the data set loads it', () => {
+		const renderPlaceholder = (searching: boolean) =>
+			render(
+				<FrontendDataSetContext.Provider value={{searching} as any}>
+					<SidePanel containerRef={{current: null}}>
+						<AssetTypeInfoPanelContent
+							additionalProps={testAdditionalProps}
+							items={
+								[
+									{embedded: {id: 1234}, placeholder: true},
+								] as any
+							}
+						/>
+					</SidePanel>
+				</FrontendDataSetContext.Provider>
+			);
+
+		it('shows a loading indicator while the data set loads', () => {
+			const {container} = renderPlaceholder(true);
+
+			expect(
+				container.querySelector('.loading-animation')
+			).toBeInTheDocument();
+
+			expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+		});
+
+		it('shows the empty state when the data set does not load the folder', () => {
+			const {container} = renderPlaceholder(false);
+
+			expect(
+				container.querySelector('.loading-animation')
+			).not.toBeInTheDocument();
+
+			expect(screen.getByText('no-assets-selected')).toBeInTheDocument();
+		});
+	});
+
+	it('renders an asset without actions', () => {
+		const {container} = render(
+			<SidePanel containerRef={{current: null}}>
+				<AssetTypeInfoPanelContent
+					additionalProps={testAdditionalProps}
+					items={
+						[{...CONTENT_OBJECT_ENTRY, actions: undefined}] as any
+					}
+				/>
+			</SidePanel>
+		);
+
+		expect(
+			container.querySelector('.loading-animation')
+		).not.toBeInTheDocument();
+
+		expect(screen.getAllByRole('tab').length).toBeGreaterThan(0);
 	});
 
 	describe('subscription', () => {
