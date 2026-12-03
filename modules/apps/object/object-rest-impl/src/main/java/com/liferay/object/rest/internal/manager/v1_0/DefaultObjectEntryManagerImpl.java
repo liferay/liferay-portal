@@ -1708,6 +1708,7 @@ public class DefaultObjectEntryManagerImpl
 
 	private Map<String, String> _addAction(
 			String actionName, String[] methodNames,
+			ModelResourcePermission<?> modelResourcePermission,
 			ObjectDefinition objectDefinition,
 			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry,
 			Map<String, String> templateParameterMap, UriInfo uriInfo)
@@ -1719,9 +1720,7 @@ public class DefaultObjectEntryManagerImpl
 
 		if (!objectScopeProvider.isGroupAware()) {
 			return _addAction(
-				actionName, methodNames[0],
-				_objectEntryService.getModelResourcePermission(
-					serviceBuilderObjectEntry.getObjectDefinitionId()),
+				actionName, methodNames[0], modelResourcePermission,
 				serviceBuilderObjectEntry,
 				HashMapBuilder.put(
 					"externalReferenceCode",
@@ -1733,9 +1732,7 @@ public class DefaultObjectEntryManagerImpl
 		}
 
 		return _addAction(
-			actionName, methodNames[1],
-			_objectEntryService.getModelResourcePermission(
-				serviceBuilderObjectEntry.getObjectDefinitionId()),
+			actionName, methodNames[1], modelResourcePermission,
 			serviceBuilderObjectEntry,
 			HashMapBuilder.put(
 				"externalReferenceCode",
@@ -2961,6 +2958,8 @@ public class DefaultObjectEntryManagerImpl
 							"getByExternalReferenceCodeByVersion",
 							"getScopeScopeKeyByExternalReferenceCodeByVersion"
 						},
+						_objectEntryService.getModelResourcePermission(
+							serviceBuilderObjectEntry.getObjectDefinitionId()),
 						objectDefinition, serviceBuilderObjectEntry,
 						templateParameterMap, dtoConverterContext.getUriInfo());
 				}
@@ -3040,6 +3039,8 @@ public class DefaultObjectEntryManagerImpl
 							"deleteScopeScopeKeyByExternalReferenceCodeBy" +
 								"Version"
 						},
+						_objectEntryService.getModelResourcePermission(
+							serviceBuilderObjectEntry.getObjectDefinitionId()),
 						objectDefinition, serviceBuilderObjectEntry,
 						templateParameterMap, dtoConverterContext.getUriInfo());
 				}
@@ -3060,6 +3061,8 @@ public class DefaultObjectEntryManagerImpl
 							"postScopeScopeKeyByExternalReferenceCodeBy" +
 								"VersionExpire"
 						},
+						_objectEntryService.getModelResourcePermission(
+							serviceBuilderObjectEntry.getObjectDefinitionId()),
 						objectDefinition, serviceBuilderObjectEntry,
 						templateParameterMap, dtoConverterContext.getUriInfo());
 				}
@@ -3071,6 +3074,8 @@ public class DefaultObjectEntryManagerImpl
 						"getByExternalReferenceCodeByVersion",
 						"getScopeScopeKeyByExternalReferenceCodeByVersion"
 					},
+					_objectEntryService.getModelResourcePermission(
+						serviceBuilderObjectEntry.getObjectDefinitionId()),
 					objectDefinition, serviceBuilderObjectEntry,
 					templateParameterMap, dtoConverterContext.getUriInfo())
 			).put(
@@ -3089,6 +3094,8 @@ public class DefaultObjectEntryManagerImpl
 							"putScopeScopeKeyByExternalReferenceCodeBy" +
 								"VersionRestore"
 						},
+						_objectEntryService.getModelResourcePermission(
+							serviceBuilderObjectEntry.getObjectDefinitionId()),
 						objectDefinition, serviceBuilderObjectEntry,
 						templateParameterMap, dtoConverterContext.getUriInfo());
 				}
@@ -3461,6 +3468,8 @@ public class DefaultObjectEntryManagerImpl
 						"postByExternalReferenceCodeSubscribe",
 						"postScopeScopeKeyByExternalReferenceCodeSubscribe"
 					},
+					_objectEntryService.getModelResourcePermission(
+						serviceBuilderObjectEntry.getObjectDefinitionId()),
 					objectDefinition, serviceBuilderObjectEntry, null,
 					dtoConverterContext.getUriInfo()));
 		}
@@ -3473,6 +3482,8 @@ public class DefaultObjectEntryManagerImpl
 					"postByExternalReferenceCodeUnsubscribe",
 					"postScopeScopeKeyByExternalReferenceCodeUnsubscribe"
 				},
+				_objectEntryService.getModelResourcePermission(
+					serviceBuilderObjectEntry.getObjectDefinitionId()),
 				objectDefinition, serviceBuilderObjectEntry, null,
 				dtoConverterContext.getUriInfo()));
 	}
@@ -4104,6 +4115,8 @@ public class DefaultObjectEntryManagerImpl
 							"postByExternalReferenceCodeExpire",
 							"postScopeScopeKeyByExternalReferenceCodeExpire"
 						},
+						_objectEntryService.getModelResourcePermission(
+							serviceBuilderObjectEntry.getObjectDefinitionId()),
 						objectDefinition, serviceBuilderObjectEntry, null,
 						dtoConverterContext.getUriInfo());
 				}
@@ -4168,6 +4181,8 @@ public class DefaultObjectEntryManagerImpl
 							"putByExternalReferenceCodeRestore",
 							"putScopeScopeKeyByExternalReferenceCodeRestore"
 						},
+						_objectEntryService.getModelResourcePermission(
+							serviceBuilderObjectEntry.getObjectDefinitionId()),
 						objectDefinition, serviceBuilderObjectEntry, null,
 						dtoConverterContext.getUriInfo());
 				}
@@ -4217,6 +4232,8 @@ public class DefaultObjectEntryManagerImpl
 						"getByExternalReferenceCodeVersionsPage",
 						"getScopeScopeKeyByExternalReferenceCodeVersionsPage"
 					},
+					_objectEntryService.getModelResourcePermission(
+						serviceBuilderObjectEntry.getObjectDefinitionId()),
 					objectDefinition, serviceBuilderObjectEntry, null,
 					dtoConverterContext.getUriInfo())
 			).putAll(
@@ -4240,6 +4257,8 @@ public class DefaultObjectEntryManagerImpl
 							"putScopeScopeKeyByExternalReferenceCodeObject" +
 								"ActionObjectActionName"
 						},
+						_objectEntryService.getModelResourcePermission(
+							serviceBuilderObjectEntry.getObjectDefinitionId()),
 						objectDefinition, serviceBuilderObjectEntry,
 						Collections.singletonMap(
 							"objectActionName", objectAction.getName()),
