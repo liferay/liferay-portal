@@ -1,0 +1,25 @@
+release:
+    name: my-release
+    namespace: crossplane-system
+set:
+    database:
+        engine: postgresql
+suite: Storage Classes
+templates:
+    -   templates/storage-classes.yaml
+tests:
+    -   asserts:
+            -   equal:
+                    path: parameters.skuName
+                    value: PremiumV2_LRS
+        it: Backs the storage class with Premium SSD v2 disks
+    -   asserts:
+            -   equal:
+                    path: metadata.annotations["argocd.argoproj.io/sync-options"]
+                    value: Delete=false
+        it: Keeps the storage class when Argo CD deletes the application, so teardown can still delete the volumes
+    -   asserts:
+            -   equal:
+                    path: metadata.annotations["storageclass.kubernetes.io/is-default-class"]
+                    value: "true"
+        it: Makes premium-v2 the default storage class

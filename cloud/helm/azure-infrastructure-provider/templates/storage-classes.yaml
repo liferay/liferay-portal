@@ -1,0 +1,15 @@
+allowVolumeExpansion: true
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+    annotations:
+        argocd.argoproj.io/sync-options: Delete=false
+        storageclass.kubernetes.io/is-default-class: "true"
+    name: premium-v2
+parameters:
+    DiskIOPSReadWrite: "3000"
+    DiskMBpsReadWrite: "125"
+    skuName: PremiumV2_LRS
+provisioner: disk.csi.azure.com
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
