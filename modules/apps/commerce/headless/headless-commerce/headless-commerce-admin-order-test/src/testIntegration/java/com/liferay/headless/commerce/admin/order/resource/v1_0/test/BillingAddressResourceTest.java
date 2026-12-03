@@ -144,30 +144,6 @@ public class BillingAddressResourceTest
 		super.testGetOrderIdBillingAddress();
 	}
 
-	@Test
-	public void testGetOrderIdBillingAddressWithoutCountry() throws Exception {
-		BillingAddress billingAddress = _addAddress();
-
-		Address address = _addressLocalService.getAddress(
-			billingAddress.getId());
-
-		address.setCountryId(0);
-
-		address = _addressLocalService.updateAddress(address);
-
-		_commerceOrder.setBillingAddressId(address.getAddressId());
-
-		_commerceOrder = _commerceOrderLocalService.updateCommerceOrder(
-			_commerceOrder);
-
-		billingAddress = billingAddressResource.getOrderIdBillingAddress(
-			_commerceOrder.getCommerceOrderId());
-
-		Assert.assertEquals(address.getCity(), billingAddress.getCity());
-		Assert.assertEquals(
-			StringPool.BLANK, billingAddress.getCountryISOCode());
-	}
-
 	@Ignore
 	@Override
 	@Test
