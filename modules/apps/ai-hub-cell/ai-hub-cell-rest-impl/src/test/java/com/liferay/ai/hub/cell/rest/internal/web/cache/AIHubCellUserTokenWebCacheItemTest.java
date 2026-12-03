@@ -6,7 +6,10 @@
 package com.liferay.ai.hub.cell.rest.internal.web.cache;
 
 import com.liferay.oauth.client.LocalOAuthClient;
+import com.liferay.oauth2.provider.constants.OAuth2AuthorizationConstants;
 import com.liferay.oauth2.provider.model.OAuth2Application;
+import com.liferay.oauth2.provider.model.OAuth2Authorization;
+import com.liferay.oauth2.provider.service.OAuth2AuthorizationLocalService;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.webcache.WebCacheItem;
@@ -19,6 +22,8 @@ import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -64,22 +69,60 @@ public class AIHubCellUserTokenWebCacheItemTest {
 			_createAccessToken(System.currentTimeMillis() + Time.HOUR)
 		);
 
+		List<String> audiencesList = Collections.singletonList(
+			RandomTestUtil.randomString());
 		LocalOAuthClient localOAuthClient = Mockito.mock(
 			LocalOAuthClient.class);
+
+		OAuth2AuthorizationLocalService oAuth2AuthorizationLocalService =
+			Mockito.mock(OAuth2AuthorizationLocalService.class);
+
+		OAuth2Authorization oAuth2Authorization = Mockito.mock(
+			OAuth2Authorization.class);
+
+		Mockito.when(
+			oAuth2AuthorizationLocalService.
+				fetchOAuth2AuthorizationByAccessTokenContent(
+					Mockito.anyString())
+		).thenReturn(
+			oAuth2Authorization
+		);
+
 		long userId = RandomTestUtil.randomLong();
 
 		AIHubCellUserTokenWebCacheItem.get(
-			localOAuthClient, _createOAuth2Application(1), userId);
+			Arrays.asList(audiencesList.get(0), RandomTestUtil.randomString()),
+			localOAuthClient, _createOAuth2Application(1),
+			oAuth2AuthorizationLocalService, userId);
 		AIHubCellUserTokenWebCacheItem.get(
-			localOAuthClient, _createOAuth2Application(1), userId);
+			audiencesList, localOAuthClient, _createOAuth2Application(1),
+			oAuth2AuthorizationLocalService, userId);
 		AIHubCellUserTokenWebCacheItem.get(
-			localOAuthClient, _createOAuth2Application(2), userId);
+			audiencesList, localOAuthClient, _createOAuth2Application(1),
+			oAuth2AuthorizationLocalService, userId);
+		AIHubCellUserTokenWebCacheItem.get(
+			audiencesList, localOAuthClient, _createOAuth2Application(2),
+			oAuth2AuthorizationLocalService, userId);
 
 		List<String> keys = argumentCaptor.getAllValues();
 
-		Assert.assertEquals(keys.get(0), keys.get(1));
-		Assert.assertNotEquals(keys.get(0), keys.get(2));
-		Assert.assertEquals(keys.toString(), 3, keys.size());
+		Assert.assertNotEquals(keys.get(0), keys.get(1));
+		Assert.assertEquals(keys.get(1), keys.get(2));
+		Assert.assertNotEquals(keys.get(1), keys.get(3));
+		Assert.assertEquals(keys.toString(), 4, keys.size());
+
+		_webCachePoolUtilMockedStatic.verify(
+			() -> WebCachePoolUtil.remove(Mockito.anyString()),
+			Mockito.never());
+
+		Mockito.when(
+			oAuth2Authorization.getAccessTokenContent()
+		).thenReturn(
+			OAuth2AuthorizationConstants.ACCESS_TOKEN_CONTENT_EXPIRED_TOKEN
+		);
+
+		_testGetWithRevokedUserToken(null);
+		_testGetWithRevokedUserToken(oAuth2Authorization);
 	}
 
 	private String _createAccessToken(long expirationTime) throws Exception {
@@ -108,6 +151,46 @@ public class AIHubCellUserTokenWebCacheItemTest {
 		);
 
 		return oAuth2Application;
+	}
+
+	private void _testGetWithRevokedUserToken(
+			OAuth2Authorization oAuth2Authorization)
+		throws Exception {
+
+		_webCachePoolUtilMockedStatic.clearInvocations();
+
+		String accessToken = _createAccessToken(
+			System.currentTimeMillis() + (2 * Time.HOUR));
+		String revokedAccessToken = _createAccessToken(
+			System.currentTimeMillis() + Time.HOUR);
+
+		_webCachePoolUtilMockedStatic.when(
+			() -> WebCachePoolUtil.get(
+				Mockito.anyString(), Mockito.any(WebCacheItem.class))
+		).thenReturn(
+			revokedAccessToken, accessToken
+		);
+
+		OAuth2AuthorizationLocalService oAuth2AuthorizationLocalService =
+			Mockito.mock(OAuth2AuthorizationLocalService.class);
+
+		Mockito.when(
+			oAuth2AuthorizationLocalService.
+				fetchOAuth2AuthorizationByAccessTokenContent(revokedAccessToken)
+		).thenReturn(
+			oAuth2Authorization
+		);
+
+		Assert.assertEquals(
+			accessToken,
+			AIHubCellUserTokenWebCacheItem.get(
+				Collections.singletonList(RandomTestUtil.randomString()),
+				Mockito.mock(LocalOAuthClient.class),
+				_createOAuth2Application(1), oAuth2AuthorizationLocalService,
+				RandomTestUtil.randomLong()));
+
+		_webCachePoolUtilMockedStatic.verify(
+			() -> WebCachePoolUtil.remove(Mockito.anyString()));
 	}
 
 	private MockedStatic<WebCachePoolUtil> _webCachePoolUtilMockedStatic;

@@ -12,22 +12,32 @@ import com.liferay.oauth.client.LocalOAuthClient;
 import com.liferay.oauth2.provider.model.OAuth2Application;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationScopeAliasesLocalService;
+import com.liferay.oauth2.provider.service.OAuth2AuthorizationLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.VirtualHost;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.VirtualHostLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.PropsKeys;
+import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -53,21 +63,25 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 			_SERVICE_URL
 		);
 
-		Company company = Mockito.mock(Company.class);
-
-		Mockito.when(
-			company.getVirtualHostname()
-		).thenReturn(
-			_VIRTUAL_HOSTNAME
-		);
-
 		CompanyLocalService companyLocalService = Mockito.mock(
 			CompanyLocalService.class);
 
 		Mockito.when(
 			companyLocalService.getCompany(_COMPANY_ID)
 		).thenReturn(
-			company
+			_company
+		);
+
+		Mockito.when(
+			_company.getCompanyId()
+		).thenReturn(
+			_COMPANY_ID
+		);
+
+		Mockito.when(
+			_company.getVirtualHostname()
+		).thenReturn(
+			_VIRTUAL_HOSTNAME
 		);
 
 		ConfigurationProvider configurationProvider = Mockito.mock(
@@ -92,6 +106,12 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 		);
 
 		Mockito.when(
+			_oAuth2Application.getHomePageURL()
+		).thenReturn(
+			_HOME_PAGE_URL
+		);
+
+		Mockito.when(
 			_oAuth2Application.getOAuth2ApplicationScopeAliasesId()
 		).thenReturn(
 			_SCOPE_ALIASES_ID
@@ -106,6 +126,37 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 				_SCOPE_ALIASES_ID)
 		).thenReturn(
 			_scopeAliases
+		);
+
+		Mockito.when(
+			_portal.getPathContext()
+		).thenReturn(
+			StringPool.BLANK
+		);
+
+		Mockito.when(
+			_portal.getPortalServerPort(false)
+		).thenReturn(
+			_PORTAL_SERVER_PORT
+		);
+
+		Mockito.when(
+			_portal.getPortalServerPort(true)
+		).thenReturn(
+			_PORTAL_SERVER_PORT_SECURE
+		);
+
+		Mockito.when(
+			_portal.getPortalURL(_VIRTUAL_HOSTNAME, _PORTAL_SERVER_PORT, false)
+		).thenReturn(
+			_PORTAL_URL
+		);
+
+		Mockito.when(
+			_portal.getPortalURL(
+				_VIRTUAL_HOSTNAME, _PORTAL_SERVER_PORT_SECURE, true)
+		).thenReturn(
+			_PORTAL_URL_SECURE
 		);
 
 		ReflectionTestUtil.setFieldValue(
@@ -124,10 +175,30 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 			_aiHubCellAuthorizationTokenProviderImpl,
 			"_oAuth2ApplicationScopeAliasesLocalService",
 			oAuth2ApplicationScopeAliasesLocalService);
+		ReflectionTestUtil.setFieldValue(
+			_aiHubCellAuthorizationTokenProviderImpl,
+			"_oAuth2AuthorizationLocalService",
+			_oAuth2AuthorizationLocalService);
+		ReflectionTestUtil.setFieldValue(
+			_aiHubCellAuthorizationTokenProviderImpl, "_portal", _portal);
+		ReflectionTestUtil.setFieldValue(
+			_aiHubCellAuthorizationTokenProviderImpl,
+			"_virtualHostLocalService", _virtualHostLocalService);
+	}
+
+	@After
+	public void tearDown() {
+		_featureFlagManagerUtilMockedStatic.close();
 	}
 
 	@Test
 	public void testGetAuthorizationTokenJSONObject() throws Exception {
+		_featureFlagManagerUtilMockedStatic.when(
+			() -> FeatureFlagManagerUtil.isEnabled(_COMPANY_ID, "LPD-63311")
+		).thenReturn(
+			true
+		);
+
 		String accessToken = RandomTestUtil.randomString();
 		String scope = RandomTestUtil.randomString();
 		String userToken = RandomTestUtil.randomString();
@@ -152,7 +223,9 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 
 			aiHubCellUserTokenWebCacheItemMockedStatic.when(
 				() -> AIHubCellUserTokenWebCacheItem.get(
-					_localOAuthClient, _oAuth2Application, _USER_ID)
+					Collections.singletonList(_HOME_PAGE_URL),
+					_localOAuthClient, _oAuth2Application,
+					_oAuth2AuthorizationLocalService, _USER_ID)
 			).thenReturn(
 				userToken
 			);
@@ -207,7 +280,9 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 
 			aiHubCellUserTokenWebCacheItemMockedStatic.when(
 				() -> AIHubCellUserTokenWebCacheItem.get(
-					_localOAuthClient, _oAuth2Application, _USER_ID)
+					Collections.singletonList(_HOME_PAGE_URL),
+					_localOAuthClient, _oAuth2Application,
+					_oAuth2AuthorizationLocalService, _USER_ID)
 			).thenReturn(
 				userToken
 			);
@@ -249,7 +324,9 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 
 			aiHubCellUserTokenWebCacheItemMockedStatic.when(
 				() -> AIHubCellUserTokenWebCacheItem.get(
-					_localOAuthClient, _oAuth2Application, _USER_ID)
+					Collections.singletonList(_HOME_PAGE_URL),
+					_localOAuthClient, _oAuth2Application,
+					_oAuth2AuthorizationLocalService, _USER_ID)
 			).thenReturn(
 				userToken
 			);
@@ -286,7 +363,9 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 
 			aiHubCellUserTokenWebCacheItemMockedStatic.when(
 				() -> AIHubCellUserTokenWebCacheItem.get(
-					_localOAuthClient, _oAuth2Application, _USER_ID)
+					Collections.singletonList(_HOME_PAGE_URL),
+					_localOAuthClient, _oAuth2Application,
+					_oAuth2AuthorizationLocalService, _USER_ID)
 			).thenReturn(
 				null
 			);
@@ -317,7 +396,259 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 		}
 	}
 
+	@Test
+	public void testGetMCPAuthorizationTokenJSONObject() throws Exception {
+		VirtualHost virtualHost = _mockVirtualHost(_COMPANY_ID);
+
+		String localServiceURL = StringBundler.concat(
+			"http://", _VIRTUAL_HOSTNAME, ":", RandomTestUtil.randomInt());
+		String mcpServerURL = "http://" + virtualHost.getHostname() + "/o/mcp";
+
+		_testGetMCPAuthorizationTokenJSONObject(
+			false, Collections.singletonList(_HOME_PAGE_URL), mcpServerURL,
+			localServiceURL);
+		_testGetMCPAuthorizationTokenJSONObject(
+			true,
+			Arrays.asList(
+				_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
+				_PORTAL_URL + "/o/mcp", mcpServerURL),
+			mcpServerURL, "http://" + RandomTestUtil.randomString() + ".com");
+		_testGetMCPAuthorizationTokenJSONObject(
+			true,
+			Arrays.asList(
+				_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
+				_PORTAL_URL + "/o/mcp", mcpServerURL),
+			mcpServerURL, localServiceURL);
+
+		_testGetMCPAuthorizationTokenJSONObject(
+			true,
+			Arrays.asList(
+				_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
+				_PORTAL_URL + "/o/mcp"),
+			StringBundler.concat(
+				"http://", RandomTestUtil.randomString(), ".com/o/mcp"),
+			localServiceURL);
+		_testGetMCPAuthorizationTokenJSONObject(
+			true,
+			Arrays.asList(
+				_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
+				_PORTAL_URL + "/o/mcp"),
+			_PORTAL_URL + "/o/mcp", localServiceURL);
+		_testGetMCPAuthorizationTokenJSONObject(
+			true,
+			Arrays.asList(
+				_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
+				_PORTAL_URL + "/o/mcp"),
+			null, localServiceURL);
+
+		_testGetMCPAuthorizationTokenJSONObjectWithMCPServerURLOfAnotherCompany();
+		_testGetMCPAuthorizationTokenJSONObjectWithMCPServerURLOfAnotherPort();
+		_testGetMCPAuthorizationTokenJSONObjectWithMCPServerURLOfUpperCaseHostname();
+		_testGetMCPAuthorizationTokenJSONObjectWithPortalInstanceProtocol();
+		_testGetMCPAuthorizationTokenJSONObjectWithSecureMCPServerURL();
+		_testGetMCPAuthorizationTokenJSONObjectWithWebServerProtocol();
+	}
+
+	private VirtualHost _mockVirtualHost(long companyId) {
+		VirtualHost virtualHost = Mockito.mock(VirtualHost.class);
+
+		Mockito.when(
+			virtualHost.getCompanyId()
+		).thenReturn(
+			companyId
+		);
+
+		String hostname =
+			StringUtil.toLowerCase(RandomTestUtil.randomString()) + ".com";
+
+		Mockito.when(
+			virtualHost.getHostname()
+		).thenReturn(
+			hostname
+		);
+
+		Mockito.when(
+			_virtualHostLocalService.fetchVirtualHost(
+				Mockito.argThat(
+					virtualHostname -> StringUtil.equalsIgnoreCase(
+						hostname, virtualHostname)))
+		).thenReturn(
+			virtualHost
+		);
+
+		return virtualHost;
+	}
+
+	private void _testGetMCPAuthorizationTokenJSONObject(
+			boolean enabled, List<String> expectedAudiencesList,
+			String mcpServerURL, String serviceURL)
+		throws Exception {
+
+		Mockito.when(
+			_aiHubCellConfiguration.serviceURL()
+		).thenReturn(
+			serviceURL
+		);
+
+		_featureFlagManagerUtilMockedStatic.when(
+			() -> FeatureFlagManagerUtil.isEnabled(_COMPANY_ID, "LPD-63311")
+		).thenReturn(
+			enabled
+		);
+
+		try (MockedStatic<AIHubCellAccessTokenWebCacheItem>
+				aiHubCellAccessTokenWebCacheItemMockedStatic =
+					Mockito.mockStatic(AIHubCellAccessTokenWebCacheItem.class);
+			MockedStatic<AIHubCellUserTokenWebCacheItem>
+				aiHubCellUserTokenWebCacheItemMockedStatic = Mockito.mockStatic(
+					AIHubCellUserTokenWebCacheItem.class)) {
+
+			JSONObject accessTokenJSONObject = JSONUtil.put(
+				"access_token", RandomTestUtil.randomString());
+
+			aiHubCellAccessTokenWebCacheItemMockedStatic.when(
+				() -> AIHubCellAccessTokenWebCacheItem.get(
+					_aiHubCellConfiguration, _COMPANY_ID)
+			).thenReturn(
+				accessTokenJSONObject
+			);
+
+			String userToken = RandomTestUtil.randomString();
+
+			aiHubCellUserTokenWebCacheItemMockedStatic.when(
+				() -> AIHubCellUserTokenWebCacheItem.get(
+					expectedAudiencesList, _localOAuthClient,
+					_oAuth2Application, _oAuth2AuthorizationLocalService,
+					_USER_ID)
+			).thenReturn(
+				userToken
+			);
+
+			JSONObject jsonObject =
+				_aiHubCellAuthorizationTokenProviderImpl.
+					getMCPAuthorizationTokenJSONObject(
+						_COMPANY_ID, mcpServerURL, _USER_ID);
+
+			Assert.assertEquals(userToken, jsonObject.getString("userToken"));
+		}
+	}
+
+	private void _testGetMCPAuthorizationTokenJSONObjectWithMCPServerURL(
+			String mcpServerURL)
+		throws Exception {
+
+		_testGetMCPAuthorizationTokenJSONObject(
+			true,
+			Arrays.asList(
+				_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
+				_PORTAL_URL + "/o/mcp", mcpServerURL),
+			mcpServerURL,
+			StringBundler.concat(
+				"http://", _VIRTUAL_HOSTNAME, ":", RandomTestUtil.randomInt()));
+	}
+
+	private void _testGetMCPAuthorizationTokenJSONObjectWithMCPServerURLOfAnotherCompany()
+		throws Exception {
+
+		VirtualHost virtualHost = _mockVirtualHost(RandomTestUtil.randomLong());
+
+		_testGetMCPAuthorizationTokenJSONObject(
+			true,
+			Arrays.asList(
+				_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
+				_PORTAL_URL + "/o/mcp"),
+			StringBundler.concat(
+				"http://", virtualHost.getHostname(), "/o/mcp"),
+			StringBundler.concat(
+				"http://", _VIRTUAL_HOSTNAME, ":", RandomTestUtil.randomInt()));
+	}
+
+	private void _testGetMCPAuthorizationTokenJSONObjectWithMCPServerURLOfAnotherPort()
+		throws Exception {
+
+		VirtualHost virtualHost = _mockVirtualHost(_COMPANY_ID);
+
+		_testGetMCPAuthorizationTokenJSONObjectWithMCPServerURL(
+			StringBundler.concat(
+				"http://", virtualHost.getHostname(), ":",
+				RandomTestUtil.randomInt(), "/o/mcp"));
+	}
+
+	private void _testGetMCPAuthorizationTokenJSONObjectWithMCPServerURLOfUpperCaseHostname()
+		throws Exception {
+
+		VirtualHost virtualHost = _mockVirtualHost(_COMPANY_ID);
+
+		_testGetMCPAuthorizationTokenJSONObjectWithMCPServerURL(
+			StringBundler.concat(
+				"http://", StringUtil.toUpperCase(virtualHost.getHostname()),
+				"/o/mcp"));
+	}
+
+	private void _testGetMCPAuthorizationTokenJSONObjectWithPortalInstanceProtocol()
+		throws Exception {
+
+		PropsUtil.set(PropsKeys.PORTAL_INSTANCE_PROTOCOL, Http.HTTPS);
+
+		try {
+			_testGetMCPAuthorizationTokenJSONObject(
+				true,
+				Arrays.asList(
+					_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp",
+					_PORTAL_URL + "/o/mcp"),
+				null,
+				StringBundler.concat(
+					"http://", _VIRTUAL_HOSTNAME, ":",
+					RandomTestUtil.randomInt()));
+		}
+		finally {
+			PropsUtil.set(PropsKeys.PORTAL_INSTANCE_PROTOCOL, null);
+		}
+	}
+
+	private void _testGetMCPAuthorizationTokenJSONObjectWithSecureMCPServerURL()
+		throws Exception {
+
+		VirtualHost virtualHost = _mockVirtualHost(_COMPANY_ID);
+
+		_testGetMCPAuthorizationTokenJSONObjectWithMCPServerURL(
+			"https://" + virtualHost.getHostname() + "/o/mcp");
+	}
+
+	private void _testGetMCPAuthorizationTokenJSONObjectWithWebServerProtocol()
+		throws Exception {
+
+		PropsUtil.set(PropsKeys.WEB_SERVER_PROTOCOL, Http.HTTPS);
+
+		try {
+			_testGetMCPAuthorizationTokenJSONObject(
+				true,
+				Arrays.asList(_HOME_PAGE_URL, _PORTAL_URL_SECURE + "/o/mcp"),
+				null,
+				StringBundler.concat(
+					"http://", _VIRTUAL_HOSTNAME, ":",
+					RandomTestUtil.randomInt()));
+		}
+		finally {
+			PropsUtil.set(PropsKeys.WEB_SERVER_PROTOCOL, null);
+		}
+	}
+
 	private static final long _COMPANY_ID = RandomTestUtil.randomLong();
+
+	private static final String _HOME_PAGE_URL =
+		"http://" + RandomTestUtil.randomString();
+
+	private static final int _PORTAL_SERVER_PORT = RandomTestUtil.randomInt();
+
+	private static final int _PORTAL_SERVER_PORT_SECURE =
+		RandomTestUtil.randomInt();
+
+	private static final String _PORTAL_URL =
+		"http://" + RandomTestUtil.randomString();
+
+	private static final String _PORTAL_URL_SECURE =
+		"https://" + RandomTestUtil.randomString();
 
 	private static final long _SCOPE_ALIASES_ID = RandomTestUtil.randomLong();
 
@@ -336,9 +667,19 @@ public class AIHubCellAuthorizationTokenProviderImplTest {
 			new AIHubCellAuthorizationTokenProviderImpl();
 	private final AIHubCellConfiguration _aiHubCellConfiguration = Mockito.mock(
 		AIHubCellConfiguration.class);
+	private final Company _company = Mockito.mock(Company.class);
+	private final MockedStatic<FeatureFlagManagerUtil>
+		_featureFlagManagerUtilMockedStatic = Mockito.mockStatic(
+			FeatureFlagManagerUtil.class);
 	private final LocalOAuthClient _localOAuthClient = Mockito.mock(
 		LocalOAuthClient.class);
 	private final OAuth2Application _oAuth2Application = Mockito.mock(
 		OAuth2Application.class);
+	private final OAuth2AuthorizationLocalService
+		_oAuth2AuthorizationLocalService = Mockito.mock(
+			OAuth2AuthorizationLocalService.class);
+	private final Portal _portal = Mockito.mock(Portal.class);
+	private final VirtualHostLocalService _virtualHostLocalService =
+		Mockito.mock(VirtualHostLocalService.class);
 
 }

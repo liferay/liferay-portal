@@ -8,6 +8,7 @@ package com.liferay.portal.workflow.kaleo.runtime.node.test;
 import com.liferay.ai.hub.cell.authorization.AIHubCellAuthorizationTokenProvider;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.concurrent.NoticeableExecutorService;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -23,6 +24,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowDefinition;
@@ -138,12 +140,13 @@ public class AIHubAgentNodeExecutorTest {
 	public void testDoExecute() throws Exception {
 		List<Callable<?>> callables = new ArrayList<>();
 		Class<?> clazz = getClass();
+		List<String> mcpServerURLs = new ArrayList<>();
 		List<Http.Options> optionsList = new ArrayList<>();
 
 		try (AutoCloseable autoCloseable1 =
 				ReflectionTestUtil.setFieldValueWithAutoCloseable(
 					_nodeExecutor, "_aiHubCellAuthorizationTokenProvider",
-					_getAIHubCellAuthorizationTokenProvider());
+					_getAIHubCellAuthorizationTokenProvider(mcpServerURLs));
 			AutoCloseable autoCloseable2 =
 				ReflectionTestUtil.setFieldValueWithAutoCloseable(
 					_nodeExecutor, "_http", _getHttp(optionsList));
@@ -152,9 +155,13 @@ public class AIHubAgentNodeExecutorTest {
 					_nodeExecutor, "_noticeableExecutorService",
 					_getNoticeableExecutorService(callables))) {
 
+			ServiceContext serviceContext = new ServiceContext();
+
+			serviceContext.setPortalURL(RandomTestUtil.randomString());
+
 			WorkflowHandlerRegistryUtil.startWorkflowInstance(
 				TestPropsValues.getCompanyId(), 0, TestPropsValues.getUserId(),
-				clazz.getName(), 1, null, new ServiceContext());
+				clazz.getName(), 1, null, serviceContext);
 
 			WorkflowInstanceLink workflowInstanceLink =
 				_workflowInstanceLinkLocalService.getWorkflowInstanceLink(
@@ -184,6 +191,12 @@ public class AIHubAgentNodeExecutorTest {
 
 			Assert.assertEquals(_OUTPUT, workflowContext.get("output"));
 
+			Assert.assertEquals(
+				StringBundler.concat(
+					serviceContext.getPortalURL(), _portal.getPathContext(),
+					Portal.PATH_MODULE, "/mcp"),
+				mcpServerURLs.get(0));
+
 			Http.Options options = optionsList.get(0);
 
 			Assert.assertEquals(
@@ -208,14 +221,17 @@ public class AIHubAgentNodeExecutorTest {
 	}
 
 	private AIHubCellAuthorizationTokenProvider
-		_getAIHubCellAuthorizationTokenProvider() {
+		_getAIHubCellAuthorizationTokenProvider(List<String> mcpServerURLs) {
 
 		return (AIHubCellAuthorizationTokenProvider)ProxyUtil.newProxyInstance(
 			AIHubCellAuthorizationTokenProvider.class.getClassLoader(),
 			new Class<?>[] {AIHubCellAuthorizationTokenProvider.class},
 			(proxy, method, args) -> {
 				if (Objects.equals(
-						method.getName(), "getAuthorizationTokenJSONObject")) {
+						method.getName(),
+						"getMCPAuthorizationTokenJSONObject")) {
+
+					mcpServerURLs.add((String)args[1]);
 
 					return JSONUtil.put(
 						"accessToken", _ACCESS_TOKEN
@@ -286,6 +302,9 @@ public class AIHubAgentNodeExecutorTest {
 		filter = "component.name=com.liferay.portal.workflow.kaleo.runtime.internal.node.AIHubAgentNodeExecutor"
 	)
 	private NodeExecutor _nodeExecutor;
+
+	@Inject
+	private Portal _portal;
 
 	private ServiceRegistration<WorkflowHandler<?>> _serviceRegistration;
 	private WorkflowDefinition _workflowDefinition;
