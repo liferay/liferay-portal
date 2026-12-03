@@ -79,12 +79,15 @@ public class ImportPreviewUtil {
 						userId, UserIdStrategy.CURRENT_USER_ID),
 					zipReader);
 
+			List<ExportImportGroup> exportImportGroups = _getExportImportGroups(
+				scopeGroup.getCompanyId(), portletDataContext);
+
 			ManifestSummary manifestSummary =
 				ExportImportHelperUtil.getManifestSummary(portletDataContext);
 
-			boolean portletScoped = !Validator.isBlank(portletId);
-
 			List<Portlet> portlets = manifestSummary.getDataPortlets();
+
+			boolean portletScoped = !Validator.isBlank(portletId);
 
 			if (portletScoped) {
 				portlets = ListUtil.fromArray(
@@ -96,9 +99,6 @@ public class ImportPreviewUtil {
 				PortletDataHandlerUtil.getImportPortletDataHandlers(
 					true, scopeGroup, locale, manifestSummary, portlets,
 					portletScoped);
-
-			List<ExportImportGroup> exportImportGroups = _getExportImportGroups(
-				scopeGroup.getCompanyId(), portletDataContext);
 
 			return new ImportPreview() {
 				{

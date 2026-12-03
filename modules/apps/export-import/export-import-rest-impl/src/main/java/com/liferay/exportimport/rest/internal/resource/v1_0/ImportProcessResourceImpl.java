@@ -641,6 +641,12 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 						true)),
 			true);
 
+		String name = importProcessRequest.getName();
+
+		if (Validator.isBlank(name)) {
+			name = MapUtil.getString(fileTaskContextMap, "fileName");
+		}
+
 		Map<String, Serializable> settingsMap =
 			_exportImportConfigurationSettingsMapFactory.
 				buildImportPortletSettingsMap(
@@ -648,12 +654,6 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 					portletId, parameterMap,
 					contextAcceptLanguage.getPreferredLocale(),
 					contextUser.getTimeZone());
-
-		String name = importProcessRequest.getName();
-
-		if (Validator.isBlank(name)) {
-			name = MapUtil.getString(fileTaskContextMap, "fileName");
-		}
 
 		settingsMap.put("name", name);
 
