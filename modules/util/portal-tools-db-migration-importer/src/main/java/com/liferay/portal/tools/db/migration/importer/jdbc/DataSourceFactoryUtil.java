@@ -53,11 +53,11 @@ public class DataSourceFactoryUtil {
 
 		hikariConfig.setConnectionTimeout(30000);
 		hikariConfig.setDriverClassName(driverClassName);
-		hikariConfig.setIdleTimeout(600000);
+		hikariConfig.setIdleTimeout(10000);
 		hikariConfig.setJdbcUrl(jdbcURL);
 		hikariConfig.setMaxLifetime(0);
 		hikariConfig.setMaximumPoolSize(10);
-		hikariConfig.setMinimumIdle(10);
+		hikariConfig.setMinimumIdle(0);
 		hikariConfig.setPassword(password);
 
 		if (jdbcURL.startsWith("jdbc:oracle")) {
