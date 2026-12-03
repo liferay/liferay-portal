@@ -12,6 +12,7 @@ import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.document.library.configuration.DLFileEntryConfiguration;
 import com.liferay.document.library.kernel.model.DLFileEntryTable;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLAppHelperLocalService;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLTrashLocalService;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
@@ -20,8 +21,10 @@ import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.constants.TestDataConstants;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -78,6 +81,7 @@ public class DLAMImageCounterTest {
 		_testCountExpectedAMImageEntriesWithMultipleGroups();
 		_testCountExpectedAMImageEntriesWithPortletFileEntry();
 		_testCountExpectedAMImageEntriesWithTrashedFileEntry();
+		_testCountExpectedAMImageEntriesWithTrashedFolder();
 		_testCountExpectedAMImageEntriesWithUnsupportedMimeType();
 	}
 
@@ -345,6 +349,42 @@ public class DLAMImageCounterTest {
 				TestPropsValues.getCompanyId()));
 	}
 
+	private void _testCountExpectedAMImageEntriesWithTrashedFolder()
+		throws Exception {
+
+		int count = _amImageCounter.countExpectedAMImageEntries(
+			TestPropsValues.getCompanyId());
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				_group, TestPropsValues.getUserId());
+
+		Folder folder = _dlAppLocalService.addFolder(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			serviceContext);
+
+		_dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			folder.getFolderId(), RandomTestUtil.randomString() + ".jpg",
+			ContentTypes.IMAGE_JPEG, _getImageBytes(), null, null, null,
+			serviceContext);
+
+		Assert.assertEquals(
+			count + 1,
+			_amImageCounter.countExpectedAMImageEntries(
+				TestPropsValues.getCompanyId()));
+
+		_dlAppHelperLocalService.moveFolderToTrash(
+			TestPropsValues.getUserId(), folder);
+
+		Assert.assertEquals(
+			count,
+			_amImageCounter.countExpectedAMImageEntries(
+				TestPropsValues.getCompanyId()));
+	}
+
 	private void _testCountExpectedAMImageEntriesWithUnsupportedMimeType()
 		throws Exception {
 
@@ -376,6 +416,9 @@ public class DLAMImageCounterTest {
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
+
+	@Inject
+	private DLAppHelperLocalService _dlAppHelperLocalService;
 
 	@Inject
 	private DLAppLocalService _dlAppLocalService;
