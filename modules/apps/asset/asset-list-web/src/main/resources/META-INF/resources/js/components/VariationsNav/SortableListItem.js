@@ -114,7 +114,7 @@ const SortableListItem = ({
 
 				{sortableListItem.deprecated && (
 					<ClayLabel
-						className="align-self-start text-uppercase"
+						className="align-self-start mt-2 rounded-pill text-uppercase"
 						displayType="warning"
 						inverse
 					>
