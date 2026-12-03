@@ -145,8 +145,6 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [TransactionTestUtil Usage](validations/branch/transaction-test-util-usage.md) (static)
 
-1. [Own Bundle Context](validations/branch/own-bundle-context.md) (static)
-
 1. [XML Element Text](validations/branch/xml-element-text.md) (static)
 
 1. [Panel App Portlet ID](validations/branch/panel-app-portlet-id.md) (static)
