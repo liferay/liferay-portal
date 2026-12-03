@@ -95,13 +95,13 @@ public class GetInfoItemFieldValueMVCResourceCommand
 		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		Object value = _getFieldValue(
+		Object fieldValue = _getFieldValue(
 			classNameId, classPK, jsonObject, resourceRequest, resourceResponse,
 			themeDisplay);
 
-		jsonObject.put("fieldValue", value);
+		jsonObject.put("fieldValue", fieldValue);
 
-		if (value == null) {
+		if (fieldValue == null) {
 			JSONPortletResponseUtil.writeJSON(
 				resourceRequest, resourceResponse,
 				_jsonFactory.createJSONObject());
