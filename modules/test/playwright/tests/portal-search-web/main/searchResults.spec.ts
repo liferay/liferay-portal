@@ -447,6 +447,124 @@ approximateCountsTest.describe('Limit Result Count Accuracy', () => {
 	);
 
 	approximateCountsTest(
+		'Hides facet frequencies and lists terms alphabetically',
+		{tag: ['@LPD-117461', '@LPD-117462']},
+		async ({apiHelpers, page, searchPage, site}) => {
+			const suffix = getRandomString().toLowerCase();
+
+			const alphaTag = `alpha-${suffix}`;
+			const keyword = `blog-${suffix}`;
+			const zetaTag = `zeta-${suffix}`;
+
+			await test.step('Tag one blog with alpha and two blogs with zeta', async () => {
+				await apiHelpers.headlessDelivery.postBlog(site.id, {
+					headline: `${keyword} 1`,
+					keywords: [alphaTag],
+				});
+
+				for (let count = 2; count <= 3; count++) {
+					await apiHelpers.headlessDelivery.postBlog(site.id, {
+						headline: `${keyword} ${count}`,
+						keywords: [zetaTag],
+					});
+				}
+			});
+
+			let layoutURL: string;
+
+			await test.step('Build a search page with tag and modified facets', async () => {
+				await addSearchResultsPage(apiHelpers, page, searchPage, site);
+
+				layoutURL = page.url();
+
+				await searchPage.addPortlet('Search Bar', 'Search');
+				await searchPage.addPortlet('Tag Facet', 'Search');
+				await searchPage.addPortlet('Modified Facet', 'Search');
+			});
+
+			const modifiedFacet = page.locator('.portlet-modified-facet');
+			const searchURL = `${layoutURL}?modifiedFrom=2000-01-01&modifiedTo=2099-12-31&q=${keyword}`;
+			const tagFacet = page.locator('.portlet-tag-facet');
+
+			await test.step('Search with the custom range of the modified facet selected', async () => {
+				await page.goto(searchURL);
+
+				await reloadUntilVisible({
+					beforeReload: () => page.waitForTimeout(1000),
+					myLocator: tagFacet.getByText(zetaTag, {exact: true}),
+					page,
+				});
+			});
+
+			await test.step('Verify the facets show no frequencies and list terms alphabetically', async () => {
+				await expect(tagFacet.locator('.term-name')).toHaveText([
+					alphaTag,
+					zetaTag,
+				]);
+				await expect(tagFacet.locator('.term-count')).toHaveCount(0);
+
+				await expect(
+					modifiedFacet.locator('.facet-term-selected', {
+						hasText: 'Custom Range',
+					})
+				).toBeVisible();
+				await expect(modifiedFacet.locator('.term-count')).toHaveCount(
+					0
+				);
+			});
+
+			await test.step('Verify the display frequencies help message', async () => {
+				await searchPage.openSearchPortletConfiguration('Tag Facet');
+
+				await expect(
+					searchPage.modalIFrame
+						.locator('label', {hasText: 'Display Frequencies'})
+						.locator('.taglib-icon-help')
+				).toHaveAttribute(
+					'title',
+					'Frequencies are not displayed when the Search Results widget limits result count accuracy.'
+				);
+
+				await searchPage.modalIFrame
+					.getByRole('button', {name: 'Cancel'})
+					.click();
+			});
+
+			await test.step('Disable the limit in the search results widget', async () => {
+				await searchPage.openSearchPortletConfiguration(
+					'Search Results'
+				);
+
+				await searchPage.selectPortletConfigurationsCheckbox([
+					{
+						label: 'Limit Result Count Accuracy',
+						value: false,
+					},
+				]);
+
+				await searchPage.savePortletConfiguration();
+			});
+
+			await test.step('Verify the facets show frequencies in their configured order', async () => {
+				await page.goto(searchURL);
+
+				await expect(tagFacet.locator('.term-name')).toHaveText([
+					zetaTag,
+					alphaTag,
+				]);
+				await expect(tagFacet.locator('.term-count')).toHaveText([
+					'(2)',
+					'(1)',
+				]);
+
+				await expect(
+					modifiedFacet.locator('.term-count').last()
+				).toHaveText('(3)');
+			});
+		}
+	);
+
+	approximateCountsTest(
 		'Inherits the limit result count accuracy from the instance settings',
 		{tag: '@LPD-100860'},
 		async ({apiHelpers, instanceSettingsPage, page, searchPage, site}) => {
