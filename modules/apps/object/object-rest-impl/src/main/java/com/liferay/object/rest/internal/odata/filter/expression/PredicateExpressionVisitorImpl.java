@@ -781,6 +781,17 @@ public class PredicateExpressionVisitorImpl
 				return GetterUtil.getLong(right);
 			}
 
+			ObjectField objectField = _objectFieldLocalService.fetchObjectField(
+				objectDefinition.getObjectDefinitionId(),
+				entityField.getFilterableName(null));
+
+			if ((objectField != null) &&
+				objectField.compareBusinessType(
+					ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP)) {
+
+				return -1L;
+			}
+
 			return right;
 		}
 	}
