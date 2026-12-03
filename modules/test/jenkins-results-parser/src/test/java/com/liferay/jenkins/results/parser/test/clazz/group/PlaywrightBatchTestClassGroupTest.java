@@ -245,6 +245,12 @@ public class PlaywrightBatchTestClassGroupTest
 	@Test
 	public void testIsDatabaseTypeSupportedWorkspace() throws Exception {
 		_testIsDatabaseTypeSupportedWorkspace(
+			"playwright-js-tomcat101-hypersonic",
+			"jdbc:hsqldb:data/hypersonic/lportal", true);
+		_testIsDatabaseTypeSupportedWorkspace(
+			"playwright-js-tomcat101-mysql84",
+			"jdbc:hsqldb:data/hypersonic/lportal", false);
+		_testIsDatabaseTypeSupportedWorkspace(
 			"playwright-js-tomcat101-mysql84", "jdbc:mysql://database/lportal",
 			true);
 		_testIsDatabaseTypeSupportedWorkspace(
@@ -1141,8 +1147,9 @@ public class PlaywrightBatchTestClassGroupTest
 		JenkinsResultsParserUtil.write(
 			new File(workingDirectory, "test.properties"),
 			JenkinsResultsParserUtil.combine(
-				"database.db2.version=11.5\n", "database.mysql.version=8.4\n",
-				"database.oracle.version=19.3\n",
+				"database.db2.version=11.5\n",
+				"database.hypersonic.version=2.7.1\n",
+				"database.mysql.version=8.4\n", "database.oracle.version=19.3\n",
 				"database.postgresql.version=16.3"));
 	}
 
