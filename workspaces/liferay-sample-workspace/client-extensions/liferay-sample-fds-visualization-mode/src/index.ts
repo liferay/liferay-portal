@@ -134,54 +134,62 @@ const fdsVisualizationMode: FDSVisualizationMode = (container) => {
 
 	const getItems = () => [...(args?.items ?? []), ...loadedItems];
 
-	const observer = new IntersectionObserver((entries) => {
-		if (
-			!args ||
-			!entries.some((entry) => entry.isIntersecting) ||
-			!pagesLeft ||
-			loading ||
-			failed
-		) {
-			return;
-		}
-
-		loading = true;
-
-		args.loadPage(nextPage)
-			.then((page) => {
-				const itemsKey = args?.selection?.itemsKey;
-
-				const loadedValues = new Set(
-					getItems().map((item) => (itemsKey ? item[itemsKey] : item))
-				);
-
-				loadedItems.push(
-					...page.items.filter(
-						(item) => !itemsKey || !loadedValues.has(item[itemsKey])
-					)
-				);
-
-				nextPage = page.page + 1;
-				pagesLeft = !!page.items.length && page.page < page.lastPage;
-			})
-			.catch(() => {
-				failed = true;
-
-				sentinel.textContent = 'Could not load more items';
-			})
-			.finally(() => {
-				loading = false;
-
-				if (args && !destroyed) {
-					draw(args);
-				}
-			});
-	});
+	let observer: IntersectionObserver | undefined;
 
 	const draw = (nextArgs: FDSVisualizationModeArgs) => {
 		args = nextArgs;
 
 		const items = getItems();
+
+		// The observer is made here because loading a page draws again.
+
+		observer ??= new IntersectionObserver((entries) => {
+			if (
+				!args ||
+				!entries.some((entry) => entry.isIntersecting) ||
+				!pagesLeft ||
+				loading ||
+				failed
+			) {
+				return;
+			}
+
+			loading = true;
+
+			args.loadPage(nextPage)
+				.then((page) => {
+					const itemsKey = args?.selection?.itemsKey;
+
+					const loadedValues = new Set(
+						getItems().map((item) =>
+							itemsKey ? item[itemsKey] : item
+						)
+					);
+
+					loadedItems.push(
+						...page.items.filter(
+							(item) =>
+								!itemsKey || !loadedValues.has(item[itemsKey])
+						)
+					);
+
+					nextPage = page.page + 1;
+					pagesLeft =
+						!!page.items.length && page.page < page.lastPage;
+				})
+				.catch(() => {
+					failed = true;
+
+					sentinel.textContent = 'Could not load more items';
+				})
+				.finally(() => {
+					loading = false;
+
+					if (args && !destroyed) {
+						draw(args);
+					}
+				});
+		});
 
 		timeline.replaceChildren(
 			...items.map((item) =>
@@ -206,7 +214,7 @@ const fdsVisualizationMode: FDSVisualizationMode = (container) => {
 		destroy: () => {
 			destroyed = true;
 
-			observer.disconnect();
+			observer?.disconnect();
 		},
 		update: draw,
 	};
