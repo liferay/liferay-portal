@@ -56,7 +56,6 @@ public class KaleoInstanceServiceImpl extends KaleoInstanceServiceBaseImpl {
 			_portletResourcePermission.check(
 				getPermissionChecker(), kaleoDefinition.getGroupId(),
 				ActionKeys.ADD_INSTANCE);
-
 			_portletResourcePermission.check(
 				getPermissionChecker(), serviceContext.getScopeGroupId(),
 				ActionKeys.ADD_INSTANCE);
