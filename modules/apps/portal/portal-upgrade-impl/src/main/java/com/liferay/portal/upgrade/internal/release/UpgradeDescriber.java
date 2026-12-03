@@ -15,14 +15,17 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.model.ReleaseConstants;
+import com.liferay.portal.kernel.service.ReleaseLocalService;
 import com.liferay.portal.kernel.upgrade.UpgradeStep;
 import com.liferay.portal.kernel.util.ReleaseInfo;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.upgrade.internal.executor.UpgradeExecutor;
-import com.liferay.portal.upgrade.internal.executor.UpgradePlan;
 import com.liferay.portal.upgrade.internal.graph.ReleaseGraphManager;
 import com.liferay.portal.upgrade.internal.registry.UpgradeInfo;
 import com.liferay.portal.upgrade.internal.registry.UpgradeStepRegistry;
+import com.liferay.portal.upgrade.internal.release.util.ReleaseManagerUtil;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -57,14 +60,8 @@ public class UpgradeDescriber {
 			}
 
 			try {
-				if (full) {
-					modulesJSONArray.put(
-						_getFullModuleJSONObject(bundleSymbolicName));
-				}
-				else {
-					modulesJSONArray.put(
-						_getPendingModuleJSONObject(bundleSymbolicName));
-				}
+				modulesJSONArray.put(
+					_getModuleJSONObject(bundleSymbolicName, full));
 			}
 			catch (Throwable throwable) {
 				if (_log.isWarnEnabled()) {
@@ -74,6 +71,8 @@ public class UpgradeDescriber {
 				}
 			}
 		}
+
+		Instant instant = Instant.now();
 
 		JSONObject jsonObject = JSONUtil.put(
 			"description",
@@ -105,7 +104,9 @@ public class UpgradeDescriber {
 				"kind", "portal"
 			)
 		).put(
-			"timestamp", _getTimestamp()
+			"timestamp",
+			DateTimeFormatter.ISO_INSTANT.format(
+				instant.truncatedTo(ChronoUnit.SECONDS))
 		).put(
 			"types", _NULL
 		).put(
@@ -157,92 +158,95 @@ public class UpgradeDescriber {
 			enclosingMethod.getName());
 	}
 
-	private JSONObject _getEdgeJSONObject(
-		UpgradeInfo upgradeInfo, String upgradeStepRegistratorClassName) {
-
-		JSONObject jsonObject = JSONUtil.put(
-			"fromSchemaVersion", upgradeInfo.getFromSchemaVersionString());
-
-		if (upgradeInfo.isInitialization()) {
-			jsonObject.put("origin", "initialization");
-		}
-		else {
-			jsonObject.put("origin", _NULL);
-		}
-
-		return jsonObject.put(
-			"registratorClassName", upgradeStepRegistratorClassName
-		).put(
-			"steps",
-			_getStepsJSONArray(
-				upgradeInfo.getSourceStackTraceElements(),
-				upgradeInfo.getUpgradeSteps())
-		).put(
-			"toSchemaVersion", upgradeInfo.getToSchemaVersionString()
-		);
-	}
-
 	private JSONArray _getEdgesJSONArray(
 		List<UpgradeInfo> upgradeInfos,
-		UpgradeStepRegistry upgradeStepRegistry) {
+		String upgradeStepRegistratorClassName) {
 
 		JSONArray jsonArray = JSONUtil.putAll();
 
 		for (UpgradeInfo upgradeInfo : upgradeInfos) {
+			Object origin = _NULL;
+
+			if (upgradeInfo.isInitialization()) {
+				origin = "initialization";
+			}
+
 			jsonArray.put(
-				_getEdgeJSONObject(
-					upgradeInfo,
-					upgradeStepRegistry.getUpgradeStepRegistratorClassName()));
+				JSONUtil.put(
+					"fromSchemaVersion",
+					upgradeInfo.getFromSchemaVersionString()
+				).put(
+					"origin", origin
+				).put(
+					"registratorClassName", upgradeStepRegistratorClassName
+				).put(
+					"steps",
+					_getStepsJSONArray(
+						upgradeInfo.getSourceStackTraceElements(),
+						upgradeInfo.getUpgradeSteps())
+				).put(
+					"toSchemaVersion", upgradeInfo.getToSchemaVersionString()
+				));
 		}
 
 		return jsonArray;
 	}
 
-	private JSONObject _getFullModuleJSONObject(String bundleSymbolicName) {
-		List<UpgradeInfo> upgradeInfos = _upgradeExecutor.getUpgradeInfos(
-			bundleSymbolicName);
+	private JSONObject _getModuleJSONObject(
+		String bundleSymbolicName, boolean full) {
 
 		UpgradeStepRegistry upgradeStepRegistry =
 			_upgradeExecutor.getUpgradeStepRegistry(bundleSymbolicName);
 
-		JSONObject jsonObject = _getModuleJSONObject(
-			bundleSymbolicName,
-			_getEdgesJSONArray(upgradeInfos, upgradeStepRegistry),
-			_getStepsJSONArray(
-				upgradeStepRegistry.
-					getReleaseCreationSourceStackTraceElements(),
-				upgradeStepRegistry.getReleaseCreationUpgradeSteps())
-		).put(
-			"schemaVersion", _NULL
-		).put(
-			"state", _NULL
-		).put(
-			"updateIndexes", _NULL
-		);
+		List<UpgradeInfo> upgradeInfos = upgradeStepRegistry.getUpgradeInfos();
 
 		ReleaseGraphManager releaseGraphManager = new ReleaseGraphManager(
 			upgradeInfos);
 
-		List<String> endVertices = releaseGraphManager.getEndVertices();
+		JSONArray releaseCreationStepsJSONArray = _getStepsJSONArray(
+			upgradeStepRegistry.getReleaseCreationSourceStackTraceElements(),
+			upgradeStepRegistry.getReleaseCreationUpgradeSteps());
+		Object schemaVersion = _NULL;
+		Object state = _NULL;
+		Object targetSchemaVersion = _NULL;
+		Object updateIndexes = _NULL;
 
-		if (endVertices.size() == 1) {
-			return jsonObject.put("targetSchemaVersion", endVertices.get(0));
+		if (full) {
+			List<String> endVertices = releaseGraphManager.getEndVertices();
+
+			if (endVertices.size() == 1) {
+				targetSchemaVersion = endVertices.get(0);
+			}
 		}
+		else {
+			Release release = _releaseLocalService.fetchRelease(
+				bundleSymbolicName);
 
-		return jsonObject.put("targetSchemaVersion", _NULL);
-	}
+			if (release != null) {
+				releaseCreationStepsJSONArray = JSONUtil.putAll();
 
-	private Object _getJSONValue(Object value) {
-		if (value == null) {
-			return _NULL;
+				if (Validator.isNotNull(release.getSchemaVersion())) {
+					schemaVersion = release.getSchemaVersion();
+				}
+
+				state = _getStateLabel(release.getState());
+			}
+
+			upgradeInfos = releaseGraphManager.getUpgradeInfos(
+				ReleaseManagerUtil.getSchemaVersionString(release));
+
+			targetSchemaVersion = schemaVersion;
+
+			if (!upgradeInfos.isEmpty()) {
+				UpgradeInfo upgradeInfo = upgradeInfos.get(
+					upgradeInfos.size() - 1);
+
+				targetSchemaVersion = upgradeInfo.getToSchemaVersionString();
+			}
+
+			updateIndexes = _upgradeExecutor.isUpdateIndexesRequired(
+				upgradeStepRegistry.getBundle(), upgradeInfos);
 		}
-
-		return value;
-	}
-
-	private JSONObject _getModuleJSONObject(
-		String bundleSymbolicName, JSONArray edgesJSONArray,
-		JSONArray releaseCreationStepsJSONArray) {
 
 		return JSONUtil.put(
 			"buildNumber", _NULL
@@ -251,54 +255,28 @@ public class UpgradeDescriber {
 		).put(
 			"bundleSymbolicName", bundleSymbolicName
 		).put(
-			"edges", edgesJSONArray
+			"edges",
+			_getEdgesJSONArray(
+				upgradeInfos,
+				upgradeStepRegistry.getUpgradeStepRegistratorClassName())
 		).put(
 			"releaseCreationSteps", releaseCreationStepsJSONArray
 		).put(
 			"schema", _NULL
 		).put(
 			"schemaCreation", _NULL
+		).put(
+			"schemaVersion", schemaVersion
+		).put(
+			"state", state
+		).put(
+			"targetSchemaVersion", targetSchemaVersion
+		).put(
+			"updateIndexes", updateIndexes
 		);
 	}
 
-	private JSONObject _getPendingModuleJSONObject(String bundleSymbolicName) {
-		UpgradePlan upgradePlan = _upgradeExecutor.getUpgradePlan(
-			bundleSymbolicName);
-
-		UpgradeStepRegistry upgradeStepRegistry =
-			_upgradeExecutor.getUpgradeStepRegistry(bundleSymbolicName);
-
-		JSONArray releaseCreationStepsJSONArray = JSONUtil.putAll();
-
-		if (upgradePlan.getState() == null) {
-			releaseCreationStepsJSONArray = _getStepsJSONArray(
-				upgradeStepRegistry.
-					getReleaseCreationSourceStackTraceElements(),
-				upgradeStepRegistry.getReleaseCreationUpgradeSteps());
-		}
-
-		return _getModuleJSONObject(
-			bundleSymbolicName,
-			_getEdgesJSONArray(
-				upgradePlan.getUpgradeInfos(), upgradeStepRegistry),
-			releaseCreationStepsJSONArray
-		).put(
-			"schemaVersion", _getJSONValue(upgradePlan.getSchemaVersion())
-		).put(
-			"state", _getJSONValue(_getStateLabel(upgradePlan.getState()))
-		).put(
-			"targetSchemaVersion",
-			_getJSONValue(upgradePlan.getTargetSchemaVersion())
-		).put(
-			"updateIndexes", upgradePlan.isUpdateIndexes()
-		);
-	}
-
-	private String _getStateLabel(Integer state) {
-		if (state == null) {
-			return null;
-		}
-
+	private Object _getStateLabel(int state) {
 		if (state == ReleaseConstants.STATE_GOOD) {
 			return "good";
 		}
@@ -315,7 +293,7 @@ public class UpgradeDescriber {
 			return "verifyFailure";
 		}
 
-		return null;
+		return _NULL;
 	}
 
 	private JSONArray _getStepsJSONArray(
@@ -356,17 +334,13 @@ public class UpgradeDescriber {
 		return jsonArray;
 	}
 
-	private String _getTimestamp() {
-		Instant instant = Instant.now();
-
-		return DateTimeFormatter.ISO_INSTANT.format(
-			instant.truncatedTo(ChronoUnit.SECONDS));
-	}
-
 	private static final Object _NULL = org.json.JSONObject.NULL;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		UpgradeDescriber.class);
+
+	@Reference
+	private ReleaseLocalService _releaseLocalService;
 
 	@Reference
 	private UpgradeExecutor _upgradeExecutor;

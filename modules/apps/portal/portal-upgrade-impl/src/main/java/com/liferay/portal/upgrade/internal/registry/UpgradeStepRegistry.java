@@ -19,6 +19,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
 import org.osgi.framework.Version;
@@ -39,6 +40,10 @@ public class UpgradeStepRegistry implements UpgradeStepRegistrator.Registry {
 
 	public void destroy() {
 		_upgradeInfosDCLSingleton.destroy(null);
+	}
+
+	public Bundle getBundle() {
+		return _serviceReference.getBundle();
 	}
 
 	public List<StackTraceElement>

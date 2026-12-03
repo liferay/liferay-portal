@@ -59,17 +59,85 @@ import org.osgi.service.component.annotations.Reference;
 public class UpgradeExecutor {
 
 	public void execute(Bundle bundle, List<UpgradeInfo> upgradeInfos) {
-		_execute(bundle, _getUpgradePlan(bundle, upgradeInfos));
+		ReleaseGraphManager releaseGraphManager = new ReleaseGraphManager(
+			upgradeInfos);
+
+		Release release = _releaseLocalService.fetchRelease(
+			bundle.getSymbolicName());
+
+		List<UpgradeInfo> pendingUpgradeInfos =
+			releaseGraphManager.getUpgradeInfos(
+				ReleaseManagerUtil.getSchemaVersionString(release));
+
+		if (!pendingUpgradeInfos.isEmpty()) {
+			release = executeUpgradeInfos(bundle, pendingUpgradeInfos);
+		}
+
+		_failedBundleSymbolicNames.remove(bundle.getSymbolicName());
+
+		if (release != null) {
+			String schemaVersion = release.getSchemaVersion();
+
+			if (Validator.isNull(schemaVersion)) {
+				return;
+			}
+
+			Dictionary<String, String> headers = bundle.getHeaders(
+				StringPool.BLANK);
+
+			Version requiredVersion = Version.parseVersion(
+				headers.get("Liferay-Require-SchemaVersion"));
+
+			if (requiredVersion == null) {
+				return;
+			}
+
+			if (requiredVersion.compareTo(Version.parseVersion(schemaVersion)) >
+					0) {
+
+				throw new IllegalStateException(
+					StringBundler.concat(
+						"Unable to upgrade ", bundle.getSymbolicName(), " to ",
+						requiredVersion, " from ", schemaVersion));
+			}
+		}
 	}
 
 	public Release executeUpgradeInfos(
 		Bundle bundle, List<UpgradeInfo> upgradeInfos) {
 
-		return _executeUpgradePlan(
-			bundle,
-			new UpgradePlan(
-				_releaseLocalService.fetchRelease(bundle.getSymbolicName()),
-				_isSchemaBundle(bundle), upgradeInfos));
+		String bundleSymbolicName = bundle.getSymbolicName();
+
+		try {
+			UpgradeLogContext.setContext(bundleSymbolicName);
+
+			_executeUpgradeInfos(bundle, upgradeInfos);
+
+			_failedBundleSymbolicNames.remove(bundleSymbolicName);
+
+			Release release = _releaseLocalService.fetchRelease(
+				bundleSymbolicName);
+
+			if (release != null) {
+				_releasePublisher.publish(
+					release, _isInitialRelease(upgradeInfos));
+			}
+
+			return release;
+		}
+		catch (Exception exception) {
+			Release release = _releaseLocalService.fetchRelease(
+				bundleSymbolicName);
+
+			if (release != null) {
+				_releasePublisher.unpublish(release);
+			}
+
+			return ReflectionUtil.throwException(exception);
+		}
+		finally {
+			UpgradeLogContext.clearContext();
+		}
 	}
 
 	public Set<String> getBundleSymbolicNames() {
@@ -103,22 +171,27 @@ public class UpgradeExecutor {
 		}
 	}
 
-	public UpgradePlan getUpgradePlan(String bundleSymbolicName) {
-		List<UpgradeInfo> upgradeInfos = getUpgradeInfos(bundleSymbolicName);
-
-		if (upgradeInfos == null) {
-			return null;
-		}
-
-		return _getUpgradePlan(
-			BundleUtil.getBundle(_bundleContext, bundleSymbolicName),
-			upgradeInfos);
-	}
-
 	public UpgradeStepRegistry getUpgradeStepRegistry(
 		String bundleSymbolicName) {
 
 		return _serviceTrackerMap.getService(bundleSymbolicName);
+	}
+
+	public boolean isUpdateIndexesRequired(
+		Bundle bundle, List<UpgradeInfo> upgradeInfos) {
+
+		if (upgradeInfos.isEmpty() ||
+			(!BundleUtil.isLiferayRequireSchemaVersionBundle(bundle) &&
+			 !BundleUtil.isLiferayServiceBundle(bundle))) {
+
+			return false;
+		}
+
+		if (upgradeInfos.size() != 1) {
+			return true;
+		}
+
+		return !_isInitialRelease(upgradeInfos);
 	}
 
 	@Activate
@@ -148,109 +221,9 @@ public class UpgradeExecutor {
 		_serviceTrackerMap.close();
 	}
 
-	private void _execute(Bundle bundle, UpgradePlan upgradePlan) {
-		List<UpgradeInfo> upgradeInfos = upgradePlan.getUpgradeInfos();
-		String schemaVersion = upgradePlan.getSchemaVersion();
-
-		if (!upgradeInfos.isEmpty()) {
-			Release release = _executeUpgradePlan(bundle, upgradePlan);
-
-			schemaVersion = null;
-
-			if (release != null) {
-				schemaVersion = release.getSchemaVersion();
-			}
-		}
-
-		_failedBundleSymbolicNames.remove(bundle.getSymbolicName());
-
-		if (Validator.isNull(schemaVersion)) {
-			return;
-		}
-
-		Dictionary<String, String> headers = bundle.getHeaders(
-			StringPool.BLANK);
-
-		Version requiredVersion = Version.parseVersion(
-			headers.get("Liferay-Require-SchemaVersion"));
-
-		if (requiredVersion == null) {
-			return;
-		}
-
-		if (requiredVersion.compareTo(Version.parseVersion(schemaVersion)) >
-				0) {
-
-			throw new IllegalStateException(
-				StringBundler.concat(
-					"Unable to upgrade ", bundle.getSymbolicName(), " to ",
-					requiredVersion, " from ", schemaVersion));
-		}
-	}
-
-	private Release _executeUpgradePlan(
-		Bundle bundle, UpgradePlan upgradePlan) {
-
-		String bundleSymbolicName = bundle.getSymbolicName();
-
-		try {
-			UpgradeLogContext.setContext(bundleSymbolicName);
-
-			_runUpgradePlan(bundle, upgradePlan);
-
-			_failedBundleSymbolicNames.remove(bundleSymbolicName);
-
-			Release release = _releaseLocalService.fetchRelease(
-				bundleSymbolicName);
-
-			if (release != null) {
-				_releasePublisher.publish(
-					release, upgradePlan.isInitialRelease());
-			}
-
-			return release;
-		}
-		catch (Exception exception) {
-			Release release = _releaseLocalService.fetchRelease(
-				bundleSymbolicName);
-
-			if (release != null) {
-				_releasePublisher.unpublish(release);
-			}
-
-			return ReflectionUtil.throwException(exception);
-		}
-		finally {
-			UpgradeLogContext.clearContext();
-		}
-	}
-
-	private UpgradePlan _getUpgradePlan(
+	private void _executeUpgradeInfos(
 		Bundle bundle, List<UpgradeInfo> upgradeInfos) {
 
-		Release release = _releaseLocalService.fetchRelease(
-			bundle.getSymbolicName());
-
-		ReleaseGraphManager releaseGraphManager = new ReleaseGraphManager(
-			upgradeInfos);
-
-		return new UpgradePlan(
-			release, _isSchemaBundle(bundle),
-			releaseGraphManager.getUpgradeInfos(
-				ReleaseManagerUtil.getSchemaVersionString(release)));
-	}
-
-	private boolean _isSchemaBundle(Bundle bundle) {
-		if (BundleUtil.isLiferayRequireSchemaVersionBundle(bundle) ||
-			BundleUtil.isLiferayServiceBundle(bundle)) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private void _runUpgradePlan(Bundle bundle, UpgradePlan upgradePlan) {
 		int state = ReleaseConstants.STATE_GOOD;
 
 		String bundleSymbolicName = bundle.getSymbolicName();
@@ -278,7 +251,7 @@ public class UpgradeExecutor {
 				StartupHelperUtil.setRunOnPortalUpgradeVerifiers(true);
 			}
 
-			for (UpgradeInfo upgradeInfo : upgradePlan.getUpgradeInfos()) {
+			for (UpgradeInfo upgradeInfo : upgradeInfos) {
 				for (UpgradeStep upgradeStep : upgradeInfo.getUpgradeSteps()) {
 					upgradeStep.upgrade();
 				}
@@ -305,7 +278,7 @@ public class UpgradeExecutor {
 			}
 		}
 
-		if (upgradePlan.isUpdateIndexes()) {
+		if (isUpdateIndexesRequired(bundle, upgradeInfos)) {
 			try {
 				IndexUpdaterUtil.updateIndexes(bundle);
 			}
@@ -315,6 +288,14 @@ public class UpgradeExecutor {
 		}
 
 		CacheRegistryUtil.clear();
+	}
+
+	private boolean _isInitialRelease(List<UpgradeInfo> upgradeInfos) {
+		UpgradeInfo upgradeInfo = upgradeInfos.get(0);
+
+		String fromSchemaVersion = upgradeInfo.getFromSchemaVersionString();
+
+		return fromSchemaVersion.equals("0.0.0");
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
