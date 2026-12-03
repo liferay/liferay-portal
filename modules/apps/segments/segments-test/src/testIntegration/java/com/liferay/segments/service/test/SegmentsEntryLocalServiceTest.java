@@ -98,13 +98,13 @@ public class SegmentsEntryLocalServiceTest {
 	@Test
 	public void testAddSegmentsEntry() throws Exception {
 		_testAddSegmentsEntry();
-		_testAddSegmentsEntryWithoutSource();
-		_testAddSegmentsEntryWithReferredSource();
-		_testAddSegmentsEntryWithoutName();
 		_testAddSegmentsEntryWithExistingKey();
 		_testAddSegmentsEntryWithExistingKeyInAncestorGroup();
 		_testAddSegmentsEntryWithInvalidModelCriteria();
+		_testAddSegmentsEntryWithReferredSource();
 		_testAddSegmentsEntryWithType();
+		_testAddSegmentsEntryWithoutName();
+		_testAddSegmentsEntryWithoutSource();
 	}
 
 	@FeatureFlag(enable = false, value = "LPD-78863")
@@ -229,8 +229,8 @@ public class SegmentsEntryLocalServiceTest {
 	@Test
 	public void testDeleteSegmentsEntry() throws Exception {
 		_testDeleteSegmentsEntry();
-		_testDeleteSegmentsEntryWithSegmentsEntryRels();
 		_testDeleteSegmentsEntryReferencedBySegmentsExperiences();
+		_testDeleteSegmentsEntryWithSegmentsEntryRels();
 		_testDeleteSegmentsEntryWithSegmentsExperienceInDifferentCompany();
 		_testDeleteSegmentsEntryWithSegmentsExperienceInDifferentCompanyWhenDeleteInProcess();
 	}
