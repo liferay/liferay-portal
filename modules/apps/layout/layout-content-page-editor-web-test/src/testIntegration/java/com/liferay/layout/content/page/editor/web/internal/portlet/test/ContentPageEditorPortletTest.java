@@ -90,6 +90,7 @@ public class ContentPageEditorPortletTest {
 	@TestInfo("LPD-117790")
 	public void testServeResource() throws Exception {
 		_testServeResourceWithLayoutUpdatePermission();
+		_testServeResourceWithPublishedLayout();
 		_testServeResourceWithoutLayoutUpdatePermission();
 	}
 
@@ -196,6 +197,16 @@ public class ContentPageEditorPortletTest {
 			true, _draftLayout, _addUser(ActionKeys.UPDATE_LAYOUT_CONTENT));
 		_assertServeResource(
 			true, _draftLayout, _addUser(ActionKeys.UPDATE_LAYOUT_LIMITED));
+	}
+
+	private void _testServeResourceWithPublishedLayout() throws Exception {
+		_assertServeResource(true, _layout, _addUser(ActionKeys.UPDATE));
+		_assertServeResource(
+			true, _layout, _addUser(ActionKeys.UPDATE_LAYOUT_BASIC));
+		_assertServeResource(
+			true, _layout, _addUser(ActionKeys.UPDATE_LAYOUT_CONTENT));
+		_assertServeResource(
+			true, _layout, _addUser(ActionKeys.UPDATE_LAYOUT_LIMITED));
 	}
 
 	private void _testServeResourceWithoutLayoutUpdatePermission()
