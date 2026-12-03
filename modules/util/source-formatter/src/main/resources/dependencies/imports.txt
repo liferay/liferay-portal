@@ -427,7 +427,6 @@ com.liferay.portal.kernel.bi.reporting.ReportRequestContext=com.liferay.portal.r
 com.liferay.portal.kernel.bi.reporting.ReportResultContainer=com.liferay.portal.reports.engine.ReportResultContainer
 com.liferay.portal.kernel.bi.reporting.messaging.ReportCompilerRequestMessageListener=com.liferay.portal.reports.engine.messaging.ReportCompilerRequestMessageListener
 com.liferay.portal.kernel.bi.reporting.messaging.ReportRequestMessageListener=com.liferay.portal.reports.engine.messaging.ReportRequestMessageListener
-com.liferay.portal.kernel.bi.reporting.servlet.ServletContextReportDesignRetriever=com.liferay.portal.reports.engine.servlet.ServletContextReportDesignRetriever
 com.liferay.portal.kernel.bi.rules.Fact=com.liferay.portal.rules.engine.Fact
 com.liferay.portal.kernel.bi.rules.QueryType=com.liferay.portal.rules.engine.QueryType
 com.liferay.portal.kernel.bi.rules.RulesEngine=com.liferay.portal.rules.engine.RulesEngine
