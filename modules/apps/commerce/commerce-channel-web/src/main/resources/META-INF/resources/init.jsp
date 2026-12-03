@@ -35,7 +35,6 @@ page import="com.liferay.commerce.constants.CommerceAccountEntryValidationConsta
 page import="com.liferay.commerce.constants.CommerceOrderConstants" %><%@
 page import="com.liferay.commerce.currency.model.CommerceCurrency" %><%@
 page import="com.liferay.commerce.pricing.constants.CommercePricingConstants" %><%@
-page import="com.liferay.commerce.product.channel.CommerceChannelType" %><%@
 page import="com.liferay.commerce.product.constants.CommerceChannelConstants" %><%@
 page import="com.liferay.commerce.product.exception.CommerceChannelSiteGroupIdException" %><%@
 page import="com.liferay.commerce.product.exception.DuplicateCommerceChannelAccountEntryIdException" %><%@

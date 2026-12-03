@@ -8,7 +8,6 @@ package com.liferay.commerce.channel.web.internal.display.context;
 import com.liferay.account.service.AccountEntryService;
 import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.product.channel.CommerceChannelHealthStatusRegistry;
-import com.liferay.commerce.product.channel.CommerceChannelTypeRegistry;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPTaxCategoryLocalService;
 import com.liferay.commerce.product.service.CommerceChannelService;
@@ -37,7 +36,6 @@ public class SiteCommerceChannelTypeDisplayContext
 		ModelResourcePermission<CommerceChannel>
 			commerceChannelModelResourcePermission,
 		CommerceChannelService commerceChannelService,
-		CommerceChannelTypeRegistry commerceChannelTypeRegistry,
 		CommerceCurrencyLocalService commerceCurrencyLocalService,
 		ConfigurationProvider configurationProvider,
 		CPTaxCategoryLocalService cpTaxCategoryLocalService,
@@ -51,10 +49,10 @@ public class SiteCommerceChannelTypeDisplayContext
 		super(
 			accountEntryService, commerceChannelHealthStatusRegistry,
 			commerceChannelModelResourcePermission, commerceChannelService,
-			commerceChannelTypeRegistry, commerceCurrencyLocalService,
-			configurationProvider, cpTaxCategoryLocalService, dlAppLocalService,
-			httpServletRequest, itemSelector, portal,
-			workflowDefinitionLinkLocalService, workflowDefinitionManager);
+			commerceCurrencyLocalService, configurationProvider,
+			cpTaxCategoryLocalService, dlAppLocalService, httpServletRequest,
+			itemSelector, portal, workflowDefinitionLinkLocalService,
+			workflowDefinitionManager);
 
 		_dlAppLocalService = dlAppLocalService;
 		_groupLocalService = groupLocalService;

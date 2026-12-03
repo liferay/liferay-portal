@@ -9,7 +9,6 @@ import com.liferay.account.service.AccountEntryService;
 import com.liferay.commerce.channel.web.internal.display.context.SiteCommerceChannelTypeDisplayContext;
 import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.product.channel.CommerceChannelHealthStatusRegistry;
-import com.liferay.commerce.product.channel.CommerceChannelTypeRegistry;
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPTaxCategoryLocalService;
@@ -67,11 +66,10 @@ public class CommerceChannelSiteScreenNavigationEntry
 				new SiteCommerceChannelTypeDisplayContext(
 					_accountEntryService, _commerceChannelHealthStatusRegistry,
 					_commerceChannelModelResourcePermission,
-					_commerceChannelService, _commerceChannelTypeRegistry,
-					_commerceCurrencyLocalService, _configurationProvider,
-					_cpTaxCategoryLocalService, _dlAppLocalService,
-					_groupLocalService, httpServletRequest, _itemSelector,
-					_portal, _workflowDefinitionLinkLocalService,
+					_commerceChannelService, _commerceCurrencyLocalService,
+					_configurationProvider, _cpTaxCategoryLocalService,
+					_dlAppLocalService, _groupLocalService, httpServletRequest,
+					_itemSelector, _portal, _workflowDefinitionLinkLocalService,
 					_workflowDefinitionManager);
 
 		httpServletRequest.setAttribute(
@@ -98,9 +96,6 @@ public class CommerceChannelSiteScreenNavigationEntry
 
 	@Reference
 	private CommerceChannelService _commerceChannelService;
-
-	@Reference
-	private CommerceChannelTypeRegistry _commerceChannelTypeRegistry;
 
 	@Reference
 	private CommerceCurrencyLocalService _commerceCurrencyLocalService;

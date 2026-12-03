@@ -10,7 +10,6 @@
 <%
 CommerceChannelDisplayContext commerceChannelDisplayContext = (CommerceChannelDisplayContext)request.getAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT);
 
-List<CommerceChannelType> commerceChannelTypes = commerceChannelDisplayContext.getCommerceChannelTypes();
 List<CommerceCurrency> commerceCurrencies = commerceChannelDisplayContext.getCommerceCurrencies();
 
 String commerceCurrencyCode = ParamUtil.getString(request, "commerceCurrencyCode");
@@ -45,18 +44,7 @@ String type = ParamUtil.getString(request, "type");
 			</aui:select>
 
 			<aui:select name="type" showEmptyOption="<%= true %>">
-
-				<%
-				for (CommerceChannelType commerceChannelType : commerceChannelTypes) {
-					String commerceChannelTypeKey = commerceChannelType.getKey();
-				%>
-
-					<aui:option label="<%= commerceChannelType.getLabel(locale) %>" selected="<%= Validator.isNull(type) ? false : type.equals(commerceChannelTypeKey) %>" value="<%= commerceChannelTypeKey %>" />
-
-				<%
-				}
-				%>
-
+				<aui:option label="<%= LanguageUtil.get(request, CommerceChannelConstants.CHANNEL_TYPE_SITE) %>" selected="<%= CommerceChannelConstants.CHANNEL_TYPE_SITE.equals(type) %>" value="<%= CommerceChannelConstants.CHANNEL_TYPE_SITE %>" />
 			</aui:select>
 		</div>
 	</aui:form>

@@ -12,7 +12,6 @@ import com.liferay.account.model.AccountEntry;
 import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.commerce.constants.CommerceConstants;
 import com.liferay.commerce.pricing.constants.CommercePricingConstants;
-import com.liferay.commerce.product.channel.CommerceChannelTypeRegistry;
 import com.liferay.commerce.product.constants.CommerceChannelAccountEntryRelConstants;
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.commerce.product.exception.CommerceChannelNameException;
@@ -757,10 +756,7 @@ public class CommerceChannelLocalServiceImpl
 	}
 
 	private void _validateType(String type) throws PortalException {
-		if (Validator.isNull(type) ||
-			(_commerceChannelTypeRegistry.getCommerceChannelType(type) ==
-				null)) {
-
+		if (!CommerceChannelConstants.CHANNEL_TYPE_SITE.equals(type)) {
 			throw new CommerceChannelTypeException();
 		}
 	}
@@ -781,9 +777,6 @@ public class CommerceChannelLocalServiceImpl
 
 	@Reference
 	private CommerceChannelRelLocalService _commerceChannelRelLocalService;
-
-	@Reference
-	private CommerceChannelTypeRegistry _commerceChannelTypeRegistry;
 
 	@Reference
 	private CustomSQL _customSQL;

@@ -23,8 +23,6 @@ import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.product.channel.CommerceChannelHealthStatus;
 import com.liferay.commerce.product.channel.CommerceChannelHealthStatusRegistry;
-import com.liferay.commerce.product.channel.CommerceChannelType;
-import com.liferay.commerce.product.channel.CommerceChannelTypeRegistry;
 import com.liferay.commerce.product.constants.CPActionKeys;
 import com.liferay.commerce.product.constants.CPPortletKeys;
 import com.liferay.commerce.product.model.CPTaxCategory;
@@ -97,7 +95,6 @@ public class CommerceChannelDisplayContext
 		ModelResourcePermission<CommerceChannel>
 			commerceChannelModelResourcePermission,
 		CommerceChannelService commerceChannelService,
-		CommerceChannelTypeRegistry commerceChannelTypeRegistry,
 		CommerceCurrencyLocalService commerceCurrencyLocalService,
 		ConfigurationProvider configurationProvider,
 		CPTaxCategoryLocalService cpTaxCategoryLocalService,
@@ -115,7 +112,6 @@ public class CommerceChannelDisplayContext
 		_commerceChannelModelResourcePermission =
 			commerceChannelModelResourcePermission;
 		_commerceChannelService = commerceChannelService;
-		_commerceChannelTypeRegistry = commerceChannelTypeRegistry;
 		_commerceCurrencyLocalService = commerceCurrencyLocalService;
 		_configurationProvider = configurationProvider;
 		_cpTaxCategoryLocalService = cpTaxCategoryLocalService;
@@ -259,10 +255,6 @@ public class CommerceChannelDisplayContext
 		}
 
 		return commerceChannel.getCommerceChannelId();
-	}
-
-	public List<CommerceChannelType> getCommerceChannelTypes() {
-		return _commerceChannelTypeRegistry.getCommerceChannelTypes();
 	}
 
 	public List<CommerceCurrency> getCommerceCurrencies()
@@ -747,7 +739,6 @@ public class CommerceChannelDisplayContext
 		_commerceChannelModelResourcePermission;
 	private final CommerceChannelRequestHelper _commerceChannelRequestHelper;
 	private final CommerceChannelService _commerceChannelService;
-	private final CommerceChannelTypeRegistry _commerceChannelTypeRegistry;
 	private final CommerceCurrencyLocalService _commerceCurrencyLocalService;
 	private CommerceOrderFieldsConfiguration _commerceOrderFieldsConfiguration;
 	private final ConfigurationProvider _configurationProvider;
