@@ -781,7 +781,6 @@ com.liferay.portal.model.WorkflowInstanceLinkModel=com.liferay.portal.kernel.mod
 com.liferay.portal.model.WorkflowInstanceLinkWrapper=com.liferay.portal.kernel.model.WorkflowInstanceLinkWrapper
 com.liferay.portal.model.WorkflowedModel=com.liferay.portal.kernel.model.WorkflowedModel
 com.liferay.portal.rules.engine.RulesEngineConstants=com.liferay.portal.rules.engine.constants.RulesEngineConstants
-com.liferay.portal.search.contributor.ContributorConstants=com.liferay.portal.search.contributor.constants.ContributorConstants
 com.liferay.portal.security.auth.AccessControlContext=com.liferay.portal.kernel.security.auth.AccessControlContext
 com.liferay.portal.security.auth.AuthException=com.liferay.portal.kernel.security.auth.AuthException
 com.liferay.portal.security.auth.AuthFailure=com.liferay.portal.kernel.security.auth.AuthFailure
