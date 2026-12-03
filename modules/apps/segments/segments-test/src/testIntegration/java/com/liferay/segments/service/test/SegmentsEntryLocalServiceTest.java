@@ -266,6 +266,7 @@ public class SegmentsEntryLocalServiceTest {
 	@Test
 	public void testSearchSegmentsEntries() throws Exception {
 		_testSearchSegmentsEntries();
+		_testSearchSegmentsEntriesExcludesAudienceSource();
 		_testSearchSegmentsEntriesExcludesRealTimeType();
 	}
 
@@ -929,6 +930,35 @@ public class SegmentsEntryLocalServiceTest {
 
 		Assert.assertEquals(
 			segmentsEntries.toString(), 1, segmentsEntries.size());
+	}
+
+	private void _testSearchSegmentsEntriesExcludesAudienceSource()
+		throws Exception {
+
+		String name = RandomTestUtil.randomString();
+
+		SegmentsEntry audienceSegmentsEntry = SegmentsTestUtil.addSegmentsEntry(
+			RandomTestUtil.randomString(), name, RandomTestUtil.randomString(),
+			null, SegmentsEntryConstants.SOURCE_AUDIENCE,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		SegmentsEntry defaultSegmentsEntry = SegmentsTestUtil.addSegmentsEntry(
+			RandomTestUtil.randomString(), name, RandomTestUtil.randomString(),
+			CriteriaSerializer.serialize(new Criteria()),
+			SegmentsEntryConstants.SOURCE_DEFAULT,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		BaseModelSearchResult<SegmentsEntry> baseModelSearchResult =
+			_segmentsEntryLocalService.searchSegmentsEntries(
+				defaultSegmentsEntry.getCompanyId(), _group.getGroupId(), name,
+				new LinkedHashMap<>(), QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+				null);
+
+		List<SegmentsEntry> segmentsEntries =
+			baseModelSearchResult.getBaseModels();
+
+		Assert.assertFalse(segmentsEntries.contains(audienceSegmentsEntry));
+		Assert.assertTrue(segmentsEntries.contains(defaultSegmentsEntry));
 	}
 
 	private void _testSearchSegmentsEntriesExcludesRealTimeType()

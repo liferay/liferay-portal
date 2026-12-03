@@ -99,7 +99,15 @@ public class SegmentsEntryModelResourcePermissionWrapperTest {
 		Assert.assertFalse(
 			_segmentsEntryModelResourcePermission.contains(
 				_permissionCheckerFactory.create(TestPropsValues.getUser()),
+				segmentsEntry.getSegmentsEntryId(), ActionKeys.DELETE));
+		Assert.assertFalse(
+			_segmentsEntryModelResourcePermission.contains(
+				_permissionCheckerFactory.create(TestPropsValues.getUser()),
 				segmentsEntry.getSegmentsEntryId(), ActionKeys.UPDATE));
+		Assert.assertTrue(
+			_segmentsEntryModelResourcePermission.contains(
+				_permissionCheckerFactory.create(TestPropsValues.getUser()),
+				segmentsEntry.getSegmentsEntryId(), ActionKeys.VIEW));
 	}
 
 	@Test
