@@ -7,7 +7,6 @@ Export-Package:\
 	com.liferay.layout.constants,\
 	com.liferay.layout.content,\
 	com.liferay.layout.converter,\
-	com.liferay.layout.crawler,\
 	com.liferay.layout.exception,\
 	com.liferay.layout.exporter,\
 	com.liferay.layout.friendly.url,\
@@ -34,6 +33,5 @@ Export-Package:\
 	com.liferay.layout.util.constants,\
 	com.liferay.layout.util.structure,\
 	com.liferay.layout.util.structure.collection,\
-	com.liferay.layout.util.structure.exception,\
 	com.liferay.layout.util.template,\
 	com.liferay.layout.validator
