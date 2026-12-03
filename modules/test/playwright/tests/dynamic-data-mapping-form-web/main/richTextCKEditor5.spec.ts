@@ -250,7 +250,9 @@ test(
 
 		await formsPage.clickFormTitle(formTitle);
 
-		await expect(paragraphText.getByRole('heading', {level: 2})).toHaveCount(0);
+		await expect(
+			paragraphText.getByRole('heading', {level: 2})
+		).toHaveCount(0);
 		await expect(
 			paragraphText.getByRole('heading', {level: 3, name: 'Test'})
 		).toBeVisible();
@@ -327,19 +329,15 @@ test(
 			'.liferay-ddm-form-field-paragraph-text'
 		);
 
-		await expect(paragraphText.locator('ul').getByRole('listitem')).toHaveText([
-			'Test A',
-			'Test B',
-			'Test C',
-		]);
+		await expect(
+			paragraphText.locator('ul').getByRole('listitem')
+		).toHaveText(['Test A', 'Test B', 'Test C']);
 
 		await saveAndReopenForm(formBuilderPage, formsPage, formTitle);
 
-		await expect(paragraphText.locator('ul').getByRole('listitem')).toHaveText([
-			'Test A',
-			'Test B',
-			'Test C',
-		]);
+		await expect(
+			paragraphText.locator('ul').getByRole('listitem')
+		).toHaveText(['Test A', 'Test B', 'Test C']);
 
 		await paragraphText.click();
 
@@ -348,19 +346,15 @@ test(
 
 		await page.getByRole('button', {name: 'Numbered List'}).click();
 
-		await expect(paragraphText.locator('ol').getByRole('listitem')).toHaveText([
-			'Test A',
-			'Test B',
-			'Test C',
-		]);
+		await expect(
+			paragraphText.locator('ol').getByRole('listitem')
+		).toHaveText(['Test A', 'Test B', 'Test C']);
 
 		await saveAndReopenForm(formBuilderPage, formsPage, formTitle);
 
-		await expect(paragraphText.locator('ol').getByRole('listitem')).toHaveText([
-			'Test A',
-			'Test B',
-			'Test C',
-		]);
+		await expect(
+			paragraphText.locator('ol').getByRole('listitem')
+		).toHaveText(['Test A', 'Test B', 'Test C']);
 		await expect(paragraphText.locator('ul')).toHaveCount(0);
 	}
 );
