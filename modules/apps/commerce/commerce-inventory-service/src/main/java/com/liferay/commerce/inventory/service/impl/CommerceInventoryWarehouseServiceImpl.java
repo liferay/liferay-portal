@@ -12,6 +12,7 @@ import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -247,6 +248,35 @@ public class CommerceInventoryWarehouseServiceImpl
 		return commerceInventoryWarehouseLocalService.
 			getCommerceInventoryWarehousesCount(
 				companyId, active, commerceCountryCode);
+	}
+
+	@Override
+	public CommerceInventoryWarehouse getOrAddEmptyCommerceInventoryWarehouse(
+			String externalReferenceCode)
+		throws PortalException {
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		CommerceInventoryWarehouse commerceInventoryWarehouse =
+			commerceInventoryWarehouseService.
+				fetchCommerceInventoryWarehouseByExternalReferenceCode(
+					externalReferenceCode, permissionChecker.getCompanyId());
+
+		if (commerceInventoryWarehouse != null) {
+			return commerceInventoryWarehouse;
+		}
+
+		PortletResourcePermission portletResourcePermission =
+			_commerceInventoryWarehouseModelResourcePermission.
+				getPortletResourcePermission();
+
+		portletResourcePermission.check(
+			permissionChecker, null, CommerceInventoryActionKeys.ADD_WAREHOUSE);
+
+		return commerceInventoryWarehouseLocalService.
+			getOrAddEmptyCommerceInventoryWarehouse(
+				externalReferenceCode, permissionChecker.getCompanyId(),
+				permissionChecker.getUserId());
 	}
 
 	@Override

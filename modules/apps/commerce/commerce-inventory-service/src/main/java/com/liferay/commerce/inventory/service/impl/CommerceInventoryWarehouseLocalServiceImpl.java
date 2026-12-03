@@ -24,6 +24,7 @@ import com.liferay.commerce.inventory.service.base.CommerceInventoryWarehouseLoc
 import com.liferay.commerce.product.model.CommerceChannelRelTable;
 import com.liferay.commerce.product.model.CommerceChannelTable;
 import com.liferay.expando.kernel.service.ExpandoRowLocalService;
+import com.liferay.exportimport.kernel.empty.model.EmptyModelManager;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -54,6 +55,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
@@ -62,6 +64,7 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import java.io.Serializable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -120,7 +123,16 @@ public class CommerceInventoryWarehouseLocalServiceImpl
 			commerceCountryCode);
 		commerceInventoryWarehouse.setLatitude(latitude);
 		commerceInventoryWarehouse.setLongitude(longitude);
-		commerceInventoryWarehouse.setStatus(WorkflowConstants.STATUS_APPROVED);
+
+		if (_emptyModelManager.isEmptyModel()) {
+			commerceInventoryWarehouse.setStatus(
+				WorkflowConstants.STATUS_EMPTY);
+		}
+		else {
+			commerceInventoryWarehouse.setStatus(
+				WorkflowConstants.STATUS_APPROVED);
+		}
+
 		commerceInventoryWarehouse.setExpandoBridgeAttributes(serviceContext);
 
 		commerceInventoryWarehouse =
@@ -379,6 +391,32 @@ public class CommerceInventoryWarehouseLocalServiceImpl
 	}
 
 	@Override
+	public CommerceInventoryWarehouse getOrAddEmptyCommerceInventoryWarehouse(
+			String externalReferenceCode, long companyId, long userId)
+		throws PortalException {
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setCompanyId(companyId);
+		serviceContext.setUserId(userId);
+
+		return _emptyModelManager.getOrAddEmptyModel(
+			CommerceInventoryWarehouse.class, companyId,
+			() ->
+				commerceInventoryWarehouseLocalService.
+					addCommerceInventoryWarehouse(
+						externalReferenceCode,
+						Collections.singletonMap(
+							LocaleUtil.getSiteDefault(), externalReferenceCode),
+						null, false, null, null, null, null, null, null, null,
+						0, 0, serviceContext),
+			externalReferenceCode,
+			this::fetchCommerceInventoryWarehouseByExternalReferenceCode,
+			this::getCommerceInventoryWarehouseByExternalReferenceCode,
+			CommerceInventoryWarehouse.class.getName());
+	}
+
+	@Override
 	public List<CommerceInventoryWarehouse> search(
 			long companyId, Boolean active, String commerceCountryCode,
 			String keywords, int start, int end, Sort sort)
@@ -462,6 +500,13 @@ public class CommerceInventoryWarehouseLocalServiceImpl
 			commerceCountryCode);
 		commerceInventoryWarehouse.setLatitude(latitude);
 		commerceInventoryWarehouse.setLongitude(longitude);
+		commerceInventoryWarehouse.setStatus(
+			_emptyModelManager.solveEmptyModel(
+				commerceInventoryWarehouse.getExternalReferenceCode(),
+				commerceInventoryWarehouse.getModelClassName(),
+				commerceInventoryWarehouse.getCompanyId(), 0,
+				commerceInventoryWarehouse.getStatus(),
+				() -> WorkflowConstants.STATUS_APPROVED));
 		commerceInventoryWarehouse.setExpandoBridgeAttributes(serviceContext);
 
 		return commerceInventoryWarehousePersistence.update(
@@ -678,6 +723,9 @@ public class CommerceInventoryWarehouseLocalServiceImpl
 
 	@Reference
 	private CompanyLocalService _companyLocalService;
+
+	@Reference
+	private EmptyModelManager _emptyModelManager;
 
 	@Reference
 	private ExpandoRowLocalService _expandoRowLocalService;
