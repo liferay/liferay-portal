@@ -76,9 +76,9 @@ public class CustomCDNProviderTest {
 		);
 
 		ReflectionTestUtil.setFieldValue(
-			_customCDNProvider, "_configurationProvider",
+			_customCDNProvider, "configurationProvider",
 			_configurationProvider);
-		ReflectionTestUtil.setFieldValue(_customCDNProvider, "_http", _http);
+		ReflectionTestUtil.setFieldValue(_customCDNProvider, "http", _http);
 	}
 
 	@Test

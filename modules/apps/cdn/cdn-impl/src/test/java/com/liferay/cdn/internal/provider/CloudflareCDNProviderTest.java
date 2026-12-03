@@ -81,10 +81,9 @@ public class CloudflareCDNProviderTest {
 		);
 
 		ReflectionTestUtil.setFieldValue(
-			_cloudflareCDNProvider, "_configurationProvider",
+			_cloudflareCDNProvider, "configurationProvider",
 			_configurationProvider);
-		ReflectionTestUtil.setFieldValue(
-			_cloudflareCDNProvider, "_http", _http);
+		ReflectionTestUtil.setFieldValue(_cloudflareCDNProvider, "http", _http);
 	}
 
 	@Test

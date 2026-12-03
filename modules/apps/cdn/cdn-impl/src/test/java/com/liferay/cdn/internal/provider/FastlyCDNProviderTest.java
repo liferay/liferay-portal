@@ -70,9 +70,9 @@ public class FastlyCDNProviderTest {
 		);
 
 		ReflectionTestUtil.setFieldValue(
-			_fastlyCDNProvider, "_configurationProvider",
+			_fastlyCDNProvider, "configurationProvider",
 			_configurationProvider);
-		ReflectionTestUtil.setFieldValue(_fastlyCDNProvider, "_http", _http);
+		ReflectionTestUtil.setFieldValue(_fastlyCDNProvider, "http", _http);
 	}
 
 	@Test

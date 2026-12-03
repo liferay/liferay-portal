@@ -9,7 +9,6 @@ import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
@@ -22,7 +21,6 @@ import java.util.Collection;
 import java.util.Locale;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Gianmarco Brunialti Masera
@@ -30,7 +28,7 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	property = "cdn.provider.key=cloudflare", service = CDNProvider.class
 )
-public class CloudflareCDNProvider implements CDNProvider {
+public class CloudflareCDNProvider extends BaseCDNProvider {
 
 	@Override
 	public String getCDNCacheControlHeaderName() {
@@ -83,9 +81,7 @@ public class CloudflareCDNProvider implements CDNProvider {
 	}
 
 	private int _purge(long companyId, JSONObject jsonObject) throws Exception {
-		CDNConfiguration cdnConfiguration =
-			_configurationProvider.getCompanyConfiguration(
-				CDNConfiguration.class, companyId);
+		CDNConfiguration cdnConfiguration = getCDNConfiguration(companyId);
 
 		String apiKey = SecretResolverUtil.resolve(
 			companyId, cdnConfiguration.apiKey());
@@ -108,17 +104,7 @@ public class CloudflareCDNProvider implements CDNProvider {
 				"/purge_cache"));
 		options.setPost(true);
 
-		_http.URLtoString(options);
-
-		Http.Response response = options.getResponse();
-
-		return response.getResponseCode();
+		return purge(options);
 	}
-
-	@Reference
-	private ConfigurationProvider _configurationProvider;
-
-	@Reference
-	private Http _http;
 
 }

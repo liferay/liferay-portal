@@ -8,7 +8,6 @@ package com.liferay.cdn.internal.provider;
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
@@ -28,7 +27,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Gianmarco Brunialti Masera
  */
 @Component(property = "cdn.provider.key=custom", service = CDNProvider.class)
-public class CustomCDNProvider implements CDNProvider {
+public class CustomCDNProvider extends BaseCDNProvider {
 
 	@Override
 	public String getCDNCacheControlHeaderName() {
@@ -83,9 +82,7 @@ public class CustomCDNProvider implements CDNProvider {
 			boolean softPurge)
 		throws Exception {
 
-		CDNConfiguration cdnConfiguration =
-			_configurationProvider.getCompanyConfiguration(
-				CDNConfiguration.class, companyId);
+		CDNConfiguration cdnConfiguration = getCDNConfiguration(companyId);
 
 		String apiKey = SecretResolverUtil.resolve(
 			companyId, cdnConfiguration.apiKey());
@@ -108,18 +105,8 @@ public class CustomCDNProvider implements CDNProvider {
 		options.setLocation(cdnConfiguration.endpoint());
 		options.setPost(true);
 
-		_http.URLtoString(options);
-
-		Http.Response response = options.getResponse();
-
-		return response.getResponseCode();
+		return purge(options);
 	}
-
-	@Reference
-	private ConfigurationProvider _configurationProvider;
-
-	@Reference
-	private Http _http;
 
 	@Reference
 	private Language _language;
