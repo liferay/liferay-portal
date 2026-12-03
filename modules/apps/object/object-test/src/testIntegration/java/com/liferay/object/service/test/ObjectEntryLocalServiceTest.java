@@ -307,6 +307,7 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import javax.crypto.spec.SecretKeySpec;
 
@@ -3052,6 +3053,15 @@ public class ObjectEntryLocalServiceTest {
 
 		_workflowDefinitionLinkLocalService.deleteWorkflowDefinitionLink(
 			workflowDefinitionLink);
+	}
+
+	@Test
+	public void testAddObjectEntryWithJavaDelegateObjectValidationRule()
+		throws Exception {
+
+		_testAddObjectEntryWithJavaDelegateObjectValidationRule(null);
+		_testAddObjectEntryWithJavaDelegateObjectValidationRule(
+			RandomTestUtil.randomString());
 	}
 
 	@Test
@@ -12758,6 +12768,22 @@ public class ObjectEntryLocalServiceTest {
 			Consumer<Map<String, Object>> consumer, String key)
 		throws PortalException {
 
+		return _registerTestObjectValidationRuleEngine(
+			inputObjects -> {
+				consumer.accept(inputObjects);
+
+				return HashMapBuilder.<String, Object>put(
+					"validationCriteriaMet", true
+				).build();
+			},
+			key);
+	}
+
+	private Closeable _registerTestObjectValidationRuleEngine(
+			Function<Map<String, Object>, Map<String, Object>> function,
+			String key)
+		throws PortalException {
+
 		Bundle bundle = FrameworkUtil.getBundle(
 			ObjectEntryLocalServiceTest.class);
 
@@ -12769,7 +12795,7 @@ public class ObjectEntryLocalServiceTest {
 				new TestObjectValidationRuleEngine(
 					TestPropsValues.getCompanyId(),
 					Collections.singletonList(_objectDefinition.getName()),
-					consumer, key),
+					function, key),
 				null);
 
 		return serviceRegistration::unregister;
@@ -13054,6 +13080,68 @@ public class ObjectEntryLocalServiceTest {
 				parentObjectDefinition);
 			_objectDefinitionLocalService.deleteObjectDefinition(
 				childObjectDefinition);
+		}
+	}
+
+	private void _testAddObjectEntryWithJavaDelegateObjectValidationRule(
+			String errorMessage)
+		throws Exception {
+
+		String key =
+			ObjectValidationRuleConstants.ENGINE_TYPE_JAVA_DELEGATE_PREFIX +
+				RandomTestUtil.randomString();
+
+		try (Closeable closeable = _registerTestObjectValidationRuleEngine(
+				inputObjects -> {
+					Assert.assertEquals(
+						LocaleUtil.getDefault(), inputObjects.get("locale"));
+
+					return HashMapBuilder.<String, Object>put(
+						"errorMessage", errorMessage
+					).put(
+						"validationCriteriaMet", false
+					).build();
+				},
+				key)) {
+
+			String errorLabel = RandomTestUtil.randomString();
+
+			ObjectValidationRule objectValidationRule =
+				_addObjectValidationRule(
+					key, LocalizedMapUtil.getLocalizedMap(errorLabel), "");
+
+			try {
+				_addObjectEntry(
+					HashMapBuilder.<String, Serializable>put(
+						"emailAddressRequired", RandomTestUtil.randomString()
+					).put(
+						"listTypeEntryKeyRequired", "listTypeEntryKey1"
+					).build());
+
+				Assert.fail();
+			}
+			catch (ModelListenerException modelListenerException) {
+				ObjectValidationRuleEngineException
+					objectValidationRuleEngineException =
+						(ObjectValidationRuleEngineException)
+							modelListenerException.getCause();
+
+				List<ObjectValidationRuleResult> objectValidationRuleResults =
+					objectValidationRuleEngineException.
+						getObjectValidationRuleResults();
+
+				_assertObjectValidationRuleResult(
+					GetterUtil.getString(errorMessage, errorLabel), null,
+					objectValidationRuleResults.get(0));
+
+				Assert.assertEquals(
+					objectValidationRuleResults.toString(), 1,
+					objectValidationRuleResults.size());
+			}
+			finally {
+				_objectValidationRuleLocalService.deleteObjectValidationRule(
+					objectValidationRule);
+			}
 		}
 	}
 
@@ -15603,11 +15691,7 @@ public class ObjectEntryLocalServiceTest {
 		public Map<String, Object> execute(
 			Map<String, Object> inputObjects, String script) {
 
-			_consumer.accept(inputObjects);
-
-			return HashMapBuilder.<String, Object>put(
-				"validationCriteriaMet", true
-			).build();
+			return _function.apply(inputObjects);
 		}
 
 		@Override
@@ -15632,17 +15716,19 @@ public class ObjectEntryLocalServiceTest {
 
 		private TestObjectValidationRuleEngine(
 			long allowedCompanyId, List<String> allowedObjectDefinitionNames,
-			Consumer<Map<String, Object>> consumer, String key) {
+			Function<Map<String, Object>, Map<String, Object>> function,
+			String key) {
 
 			_allowedCompanyId = allowedCompanyId;
 			_allowedObjectDefinitionNames = allowedObjectDefinitionNames;
-			_consumer = consumer;
+			_function = function;
 			_key = key;
 		}
 
 		private final long _allowedCompanyId;
 		private final List<String> _allowedObjectDefinitionNames;
-		private final Consumer<Map<String, Object>> _consumer;
+		private final Function<Map<String, Object>, Map<String, Object>>
+			_function;
 		private final String _key;
 
 	}
