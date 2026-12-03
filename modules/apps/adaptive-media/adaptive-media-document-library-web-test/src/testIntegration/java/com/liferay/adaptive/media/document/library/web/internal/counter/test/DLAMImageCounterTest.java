@@ -10,10 +10,12 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.blogs.constants.BlogsConstants;
 import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.document.library.configuration.DLFileEntryConfiguration;
+import com.liferay.document.library.kernel.model.DLFileEntryTable;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLTrashLocalService;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
+import com.liferay.portal.kernel.dao.orm.FinderCacheUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
@@ -31,6 +33,9 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -65,6 +70,7 @@ public class DLAMImageCounterTest {
 
 	@Test
 	public void testCountExpectedAMImageEntries() throws Exception {
+		_testCountExpectedAMImageEntries();
 		_testCountExpectedAMImageEntriesWithGroupPreviewableProcessorMaxSize();
 		_testCountExpectedAMImageEntriesWithMultipleCompanies();
 		_testCountExpectedAMImageEntriesWithMultipleGroups();
@@ -100,9 +106,53 @@ public class DLAMImageCounterTest {
 			).build());
 	}
 
+	private int _getDLFileEntrySelectSQLsCount() throws Exception {
+		FinderCacheUtil.clearDSLQueryCache(
+			DLFileEntryTable.INSTANCE.getTableName());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"org.hibernate.SQL", LoggerTestUtil.DEBUG)) {
+
+			_amImageCounter.countExpectedAMImageEntries(
+				TestPropsValues.getCompanyId());
+
+			int count = 0;
+
+			for (LogEntry logEntry : logCapture.getLogEntries()) {
+				String message = logEntry.getMessage();
+
+				if (!message.startsWith("SELECT") ||
+					!message.contains("FROM DLFileEntry")) {
+
+					continue;
+				}
+
+				count++;
+			}
+
+			return count;
+		}
+	}
+
 	private byte[] _getImageBytes() throws Exception {
 		return FileUtil.getBytes(
 			DLAMImageCounterTest.class, "dependencies/image.jpg");
+	}
+
+	private void _testCountExpectedAMImageEntries() throws Exception {
+		int dlFileEntrySelectSQLsCount = _getDLFileEntrySelectSQLsCount();
+
+		Assert.assertTrue(dlFileEntrySelectSQLsCount > 0);
+
+		Group group = GroupTestUtil.addGroup();
+
+		try {
+			Assert.assertEquals(
+				dlFileEntrySelectSQLsCount, _getDLFileEntrySelectSQLsCount());
+		}
+		finally {
+			_groupLocalService.deleteGroup(group);
+		}
 	}
 
 	private void _testCountExpectedAMImageEntriesWithGroupPreviewableProcessorMaxSize()
