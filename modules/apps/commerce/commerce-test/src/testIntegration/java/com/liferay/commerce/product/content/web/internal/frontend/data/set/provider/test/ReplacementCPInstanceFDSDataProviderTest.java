@@ -105,10 +105,11 @@ public class ReplacementCPInstanceFDSDataProviderTest {
 
 		CPInstance cpInstance = CPTestUtil.addCPInstance(group.getGroupId());
 
-		_cpDefinition = cpInstance.getCPDefinition();
-
 		_mockHttpServletRequest.setParameter(
 			"cpInstanceUuid", cpInstance.getCPInstanceUuid());
+
+		_cpDefinition = cpInstance.getCPDefinition();
+
 		_mockHttpServletRequest.setParameter(
 			"cProductId", String.valueOf(_cpDefinition.getCProductId()));
 
