@@ -288,6 +288,11 @@ public class UploadAttachmentMVCActionCommandTest {
 		DLFileEntry dlFileEntry = _dlFileEntryLocalService.fetchDLFileEntry(
 			fileJSONObject.getLong("fileEntryId"));
 
+		Assert.assertEquals(
+			dlFileEntry.getGroupId(), fileJSONObject.getLong("groupId"));
+		Assert.assertEquals(
+			dlFileEntry.getUuid(), fileJSONObject.getString("uuid"));
+
 		Role role = _roleLocalService.getRole(
 			TestPropsValues.getCompanyId(), RoleConstants.GUEST);
 

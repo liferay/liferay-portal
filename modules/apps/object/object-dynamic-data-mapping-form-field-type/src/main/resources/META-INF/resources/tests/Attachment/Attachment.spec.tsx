@@ -4,7 +4,8 @@
  */
 
 import '@testing-library/jest-dom';
-import {act, render} from '@testing-library/react';
+import {act, render, screen, waitFor} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 
 import Attachment from '../../js/Attachment/Attachment';
@@ -43,7 +44,9 @@ function AttachmentField({fileEntryId}: {fileEntryId: string}) {
 			fileEntryProperties={{
 				contentURL: '',
 				fileEntryId,
+				groupId: '1',
 				title: `${fileEntryId}.pdf`,
+				uuid: `uuid-${fileEntryId}`,
 			}}
 			fileSource="userComputer"
 			handleDelete={() => {}}
@@ -69,6 +72,18 @@ function getDeletedFileEntryIds() {
 		.map(([resource]) => String(resource))
 		.filter((resource) => resource.includes('/delete/'))
 		.map((resource) => resource.split('/delete/')[1]);
+}
+
+/**
+ * Returns the group ID and the UUID of every request to the delete URL.
+ */
+function getDeleteRequestParameters() {
+	return (fetch as jest.Mock).mock.calls
+		.filter(([resource]) => String(resource).includes('/delete/'))
+		.map(([, {body}]) => ({
+			groupId: body.get('_portletNamespace1_groupId'),
+			uuid: body.get('_portletNamespace1_uuid'),
+		}));
 }
 
 function navigateToAnotherPage() {
@@ -144,6 +159,44 @@ describe('Attachment', () => {
 		});
 
 		expect(getDeletedFileEntryIds()).toEqual(['1']);
+	});
+
+	it('deletes the pending upload when the user removes it', async () => {
+		render(<AttachmentField fileEntryId="1" />);
+
+		await userEvent.click(screen.getByLabelText('delete'));
+
+		expect(getDeleteRequestParameters()).toEqual([
+			{groupId: '1', uuid: 'uuid-1'},
+		]);
+	});
+
+	it('deletes the previous pending upload when the user replaces it', async () => {
+		render(<AttachmentField fileEntryId="1" />);
+
+		(fetch as jest.Mock).mockResolvedValueOnce({
+			json: () =>
+				Promise.resolve({
+					file: {
+						contentURL: '',
+						fileEntryId: '2',
+						groupId: '2',
+						title: '2.pdf',
+						uuid: 'uuid-2',
+					},
+				}),
+		});
+
+		await userEvent.upload(
+			document.querySelector('input[type="file"]') as HTMLInputElement,
+			new File([''], '2.pdf')
+		);
+
+		await waitFor(() =>
+			expect(getDeleteRequestParameters()).toEqual([
+				{groupId: '1', uuid: 'uuid-1'},
+			])
+		);
 	});
 
 	it('keeps the submitted upload of an Attachment field when another field unmounts', () => {

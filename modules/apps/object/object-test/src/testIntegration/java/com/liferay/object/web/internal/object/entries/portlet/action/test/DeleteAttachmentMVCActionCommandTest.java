@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.TempFileEntryUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.Inject;
@@ -42,6 +43,7 @@ import java.io.ByteArrayInputStream;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -106,13 +108,19 @@ public class DeleteAttachmentMVCActionCommandTest {
 			new ByteArrayInputStream(RandomTestUtil.randomBytes()),
 			"text/plain");
 
-		_processAction(fileEntry, TestPropsValues.getUser());
+		Map<String, String> parameters = HashMapBuilder.put(
+			"groupId", String.valueOf(fileEntry.getGroupId())
+		).put(
+			"uuid", fileEntry.getUuid()
+		).build();
+
+		_processAction(parameters, TestPropsValues.getUser());
 
 		Assert.assertNotNull(
 			_dlFileEntryLocalService.fetchDLFileEntry(
 				fileEntry.getFileEntryId()));
 
-		_processAction(fileEntry, guestUser);
+		_processAction(parameters, guestUser);
 
 		Assert.assertNotNull(
 			_dlFileEntryLocalService.fetchDLFileEntry(
@@ -127,21 +135,41 @@ public class DeleteAttachmentMVCActionCommandTest {
 			String.valueOf(TestPropsValues.getCompanyId()), role.getRoleId(),
 			ObjectActionKeys.ADD_OBJECT_ENTRY);
 
-		_processAction(fileEntry, guestUser);
+		_processAction(
+			HashMapBuilder.put(
+				"fileEntryId", String.valueOf(fileEntry.getFileEntryId())
+			).build(),
+			guestUser);
+
+		Assert.assertNotNull(
+			_dlFileEntryLocalService.fetchDLFileEntry(
+				fileEntry.getFileEntryId()));
+
+		_processAction(
+			HashMapBuilder.put(
+				"groupId", String.valueOf(fileEntry.getGroupId())
+			).put(
+				"uuid", RandomTestUtil.randomString()
+			).build(),
+			guestUser);
+
+		Assert.assertNotNull(
+			_dlFileEntryLocalService.fetchDLFileEntry(
+				fileEntry.getFileEntryId()));
+
+		_processAction(parameters, guestUser);
 
 		Assert.assertNull(
 			_dlFileEntryLocalService.fetchDLFileEntry(
 				fileEntry.getFileEntryId()));
 	}
 
-	private void _processAction(FileEntry fileEntry, User user)
+	private void _processAction(Map<String, String> parameters, User user)
 		throws Exception {
 
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
 
-		mockHttpServletRequest.addParameter(
-			"fileEntryId", String.valueOf(fileEntry.getFileEntryId()));
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY,
 			new ThemeDisplay() {
@@ -154,6 +182,7 @@ public class DeleteAttachmentMVCActionCommandTest {
 					setUser(user);
 				}
 			});
+		mockHttpServletRequest.setParameters(parameters);
 
 		ReflectionTestUtil.invoke(
 			_mvcActionCommand, "doProcessAction",
