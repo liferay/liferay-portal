@@ -22,8 +22,8 @@ import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
-import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
@@ -199,15 +199,26 @@ public class GetCollectionVariationsMVCResourceCommandTest {
 	@Test
 	@TestInfo("LPD-117790")
 	public void testDoServeResourceWithoutViewPermission() throws Exception {
+		AudiencesEntry audiencesEntry = _addAudiencesEntry();
+
+		_addAssetListEntryAudienceEntryRel(
+			audiencesEntry.getExternalReferenceCode(), 0);
+
+		_addAssetListEntrySegmentsEntryRel();
+
+		JSONArray jsonArray = _getCollectionVariationsJSONArray();
+
+		Assert.assertEquals(2, jsonArray.length());
+
 		_removeResourcePermission(
 			_assetListEntry, RoleConstants.GUEST, RoleConstants.SITE_MEMBER);
 
 		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
 				UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER))) {
 
-			Assert.assertThrows(
-				PrincipalException.MustHavePermission.class,
-				() -> _getCollectionVariationsJSONArray());
+			jsonArray = _getCollectionVariationsJSONArray();
+
+			Assert.assertEquals(0, jsonArray.length());
 		}
 	}
 
@@ -256,6 +267,8 @@ public class GetCollectionVariationsMVCResourceCommandTest {
 		themeDisplay.setCompany(
 			_companyLocalService.getCompany(TestPropsValues.getCompanyId()));
 		themeDisplay.setLocale(LocaleUtil.US);
+		themeDisplay.setPermissionChecker(
+			PermissionThreadLocal.getPermissionChecker());
 
 		resourceRequest.setAttribute(WebKeys.THEME_DISPLAY, themeDisplay);
 
