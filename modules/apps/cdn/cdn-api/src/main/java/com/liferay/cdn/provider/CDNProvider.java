@@ -5,8 +5,6 @@
 
 package com.liferay.cdn.provider;
 
-import com.liferay.cdn.configuration.CDNConfiguration;
-
 import java.util.Collection;
 import java.util.Locale;
 
@@ -29,12 +27,10 @@ public interface CDNProvider {
 
 	public String getName(Locale locale);
 
-	public int purgeAll(CDNConfiguration cdnConfiguration, String credential)
-		throws Exception;
+	public int purgeAll(long companyId) throws Exception;
 
 	public int purgeByCacheTags(
-			Collection<String> cacheTags, CDNConfiguration cdnConfiguration,
-			String credential, boolean softPurge)
+			Collection<String> cacheTags, long companyId, boolean softPurge)
 		throws Exception;
 
 }
