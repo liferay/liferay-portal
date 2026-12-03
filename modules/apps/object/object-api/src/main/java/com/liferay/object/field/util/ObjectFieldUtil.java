@@ -405,7 +405,11 @@ public class ObjectFieldUtil {
 		throws PortalException {
 
 		for (ObjectField objectField : objectFields) {
-			if (!isImmutable(objectField)) {
+			if (!isImmutable(objectField) ||
+				(ObjectEntryThreadLocal.isDisassociateRelatedModels() &&
+				 objectField.compareBusinessType(
+					 ObjectFieldConstants.BUSINESS_TYPE_RELATIONSHIP))) {
+
 				continue;
 			}
 
