@@ -68,8 +68,6 @@ public class LayoutPageTemplateAIAssistantProductNavigationControlMenuEntry
 
 		Group scopeGroup = themeDisplay.getScopeGroup();
 
-		String namespace = portletDisplay.getNamespace();
-
 		if (!Objects.equals(
 				LayoutPageTemplateAdminPortletKeys.LAYOUT_PAGE_TEMPLATES,
 				portletDisplay.getPortletName()) ||
@@ -84,10 +82,12 @@ public class LayoutPageTemplateAIAssistantProductNavigationControlMenuEntry
 						LAYOUT_PAGE_TEMPLATES_ADMIN_DISPLAY_CONTEXT)) ||
 			Validator.isNotNull(
 				ParamUtil.getString(
-					httpServletRequest, namespace + "mvcPath")) ||
+					httpServletRequest,
+					portletDisplay.getNamespace() + "mvcPath")) ||
 			Validator.isNotNull(
 				ParamUtil.getString(
-					httpServletRequest, namespace + "mvcRenderCommandName"))) {
+					httpServletRequest,
+					portletDisplay.getNamespace() + "mvcRenderCommandName"))) {
 
 			return false;
 		}
