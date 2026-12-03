@@ -31,8 +31,8 @@ public interface CDNConfiguration {
 	public String endpoint();
 
 	@Meta.AD(
-		deflt = "lfr-", description = "cdn-cache-tag-namespace-help",
-		name = "cache-tag-namespace", required = false
+		deflt = "lfr-", description = "cdn-namespace-help", name = "namespace",
+		required = false
 	)
 	public String namespace();
 
