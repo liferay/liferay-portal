@@ -30,33 +30,8 @@ import org.osgi.service.component.annotations.Reference;
 public class CustomCDNProvider extends BaseCDNProvider {
 
 	@Override
-	public String getCDNCacheControlHeaderName() {
-		return "CDN-Cache-Control";
-	}
-
-	@Override
-	public int getCacheTagHeaderMaxBytes() {
-		return 16 * 1024;
-	}
-
-	@Override
-	public String getCacheTagHeaderName() {
-		return "Cache-Tag";
-	}
-
-	@Override
-	public String getCacheTagHeaderSeparator() {
-		return StringPool.COMMA;
-	}
-
-	@Override
 	public String getKey() {
 		return "custom";
-	}
-
-	@Override
-	public int getMaxCacheTagsPerRequest() {
-		return 256;
 	}
 
 	@Override

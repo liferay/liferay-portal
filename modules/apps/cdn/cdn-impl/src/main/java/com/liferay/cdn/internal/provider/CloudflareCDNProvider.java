@@ -31,26 +31,6 @@ import org.osgi.service.component.annotations.Component;
 public class CloudflareCDNProvider extends BaseCDNProvider {
 
 	@Override
-	public String getCDNCacheControlHeaderName() {
-		return "CDN-Cache-Control";
-	}
-
-	@Override
-	public int getCacheTagHeaderMaxBytes() {
-		return 16 * 1024;
-	}
-
-	@Override
-	public String getCacheTagHeaderName() {
-		return "Cache-Tag";
-	}
-
-	@Override
-	public String getCacheTagHeaderSeparator() {
-		return StringPool.COMMA;
-	}
-
-	@Override
 	public String getKey() {
 		return "cloudflare";
 	}

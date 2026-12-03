@@ -31,11 +31,6 @@ public class FastlyCDNProvider extends BaseCDNProvider {
 	}
 
 	@Override
-	public int getCacheTagHeaderMaxBytes() {
-		return 16 * 1024;
-	}
-
-	@Override
 	public String getCacheTagHeaderName() {
 		return "Surrogate-Key";
 	}
@@ -48,11 +43,6 @@ public class FastlyCDNProvider extends BaseCDNProvider {
 	@Override
 	public String getKey() {
 		return "fastly";
-	}
-
-	@Override
-	public int getMaxCacheTagsPerRequest() {
-		return 256;
 	}
 
 	@Override
