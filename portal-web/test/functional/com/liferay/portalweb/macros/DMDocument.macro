@@ -974,44 +974,6 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro checkinManagementBar(dmDocumentTitle = null, changeLog = null, allFiles = null, revision = null) {
-		var key_dmDocumentTitle = ${dmDocumentTitle};
-
-		if (${allFiles} == "true") {
-			PortletEntry.selectAll();
-		}
-		else {
-			Check(locator1 = "DocumentsAndMedia#DESCRIPTIVE_LIST_DOCUMENT_CHECKBOX");
-		}
-
-		Click(locator1 = "ManagementBar#ELLIPSIS");
-
-		MenuItem.click(menuItem = "Checkin");
-
-		if (IsElementPresent.isElementPresentAfterWait(locator1 = "DocumentsAndMedia#CHECKIN_DIALOG_TITLE")) {
-			if (${revision} == "Major") {
-				Click(locator1 = "Radio#MAJOR_VERSION");
-			}
-			else if (${revision} == "Minor") {
-				Click(locator1 = "Radio#MINOR_VERSION");
-			}
-			else if (${revision} == "Current") {
-				Click(locator1 = "Radio#CURRENT_VERSION");
-			}
-
-			if (isSet(changeLog)) {
-				Type(
-					locator1 = "TextArea#CHANGE_LOG",
-					value1 = ${changeLog});
-			}
-
-			Click(locator1 = "Button#SAVE");
-		}
-
-		Alert.viewSuccessMessage();
-	}
-
-	@summary = "Default summary"
 	macro checkinPG(dmDocumentTitle = null, changeLog = null, revision = null) {
 		var key_dmDocumentTitle = ${dmDocumentTitle};
 

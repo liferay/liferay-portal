@@ -74,7 +74,8 @@ public class EditEntryMVCActionCommandTest {
 	}
 
 	@Test
-	public void testCheckIn() throws PortalException, PortletException {
+	@TestInfo("LPS-82306")
+	public void testCheckIn() throws Exception {
 		FileEntry initialFileEntry = _dlAppLocalService.addFileEntry(
 			null, TestPropsValues.getUserId(), _group.getGroupId(),
 			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
@@ -112,9 +113,12 @@ public class EditEntryMVCActionCommandTest {
 		FileVersion fileVersion = actualFileEntry.getFileVersion();
 
 		Assert.assertEquals("New Version", fileVersion.getChangeLog());
+
+		_testCheckInWithoutVersionIncrease();
 	}
 
 	@Test
+	@TestInfo("LPS-101908")
 	public void testCheckInAll() throws PortalException, PortletException {
 		FileEntry initialFileEntry = _dlAppLocalService.addFileEntry(
 			null, TestPropsValues.getUserId(), _group.getGroupId(),
@@ -183,6 +187,7 @@ public class EditEntryMVCActionCommandTest {
 	}
 
 	@Test
+	@TestInfo("LPS-101908")
 	public void testCheckOutAll() throws PortalException, PortletException {
 		FileEntry initialFileEntry = _dlAppLocalService.addFileEntry(
 			null, TestPropsValues.getUserId(), _group.getGroupId(),
@@ -210,7 +215,7 @@ public class EditEntryMVCActionCommandTest {
 	}
 
 	@Test
-	@TestInfo("LPD-113588")
+	@TestInfo({"LPD-113588", "LPS-90736", "LPS-91597"})
 	public void testMoveEntries() throws Exception {
 		FileEntry fileEntry1 = _addFileEntry();
 		FileEntry fileEntry2 = _addFileEntry();
@@ -248,6 +253,9 @@ public class EditEntryMVCActionCommandTest {
 		Assert.assertEquals(
 			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
 			_getFolderId(fileEntry3));
+
+		_testMoveEntriesToTrash();
+		_testMoveEntriesToTrashAll();
 	}
 
 	private FileEntry _addFileEntry() throws Exception {
@@ -276,6 +284,91 @@ public class EditEntryMVCActionCommandTest {
 			"repositoryId",
 			new String[] {String.valueOf(tempFileEntry.getRepositoryId())}
 		).build();
+	}
+
+	private boolean _isInTrash(FileEntry fileEntry) throws Exception {
+		fileEntry = _dlAppLocalService.getFileEntry(fileEntry.getFileEntryId());
+
+		return fileEntry.isInTrash();
+	}
+
+	private void _testCheckInWithoutVersionIncrease() throws Exception {
+		FileEntry fileEntry = _addFileEntry();
+
+		_dlAppService.checkOutFileEntry(
+			fileEntry.getFileEntryId(),
+			ServiceContextTestUtil.getServiceContext());
+
+		Company company = _companyLocalService.getCompany(
+			TestPropsValues.getCompanyId());
+
+		_mvcActionCommand.processAction(
+			new MockActionRequest(
+				company, _group,
+				HashMapBuilder.putAll(
+					_getParameters(fileEntry, Constants.CHECKIN)
+				).put(
+					"rowIdsFileEntry",
+					new String[] {String.valueOf(fileEntry.getFileEntryId())}
+				).put(
+					"versionIncrease",
+					new String[] {String.valueOf(DLVersionNumberIncrease.NONE)}
+				).build()),
+			new MockActionResponse());
+
+		fileEntry = _dlAppLocalService.getFileEntry(fileEntry.getFileEntryId());
+
+		Assert.assertFalse(fileEntry.isCheckedOut());
+		Assert.assertEquals("1.0", fileEntry.getVersion());
+	}
+
+	private void _testMoveEntriesToTrash() throws Exception {
+		FileEntry fileEntry1 = _addFileEntry();
+		FileEntry fileEntry2 = _addFileEntry();
+		FileEntry fileEntry3 = _addFileEntry();
+
+		Company company = _companyLocalService.getCompany(
+			TestPropsValues.getCompanyId());
+
+		_mvcActionCommand.processAction(
+			new MockActionRequest(
+				company, _group,
+				HashMapBuilder.putAll(
+					_getParameters(fileEntry1, Constants.MOVE_TO_TRASH)
+				).put(
+					"rowIdsFileEntry",
+					new String[] {
+						StringBundler.concat(
+							fileEntry1.getFileEntryId(), StringPool.COMMA,
+							fileEntry2.getFileEntryId())
+					}
+				).build()),
+			new MockActionResponse());
+
+		Assert.assertTrue(_isInTrash(fileEntry1));
+		Assert.assertTrue(_isInTrash(fileEntry2));
+		Assert.assertFalse(_isInTrash(fileEntry3));
+	}
+
+	private void _testMoveEntriesToTrashAll() throws Exception {
+		FileEntry fileEntry1 = _addFileEntry();
+		FileEntry fileEntry2 = _addFileEntry();
+
+		Company company = _companyLocalService.getCompany(
+			TestPropsValues.getCompanyId());
+
+		_mvcActionCommand.processAction(
+			new MockActionRequest(
+				company, _group,
+				HashMapBuilder.putAll(
+					_getParameters(fileEntry1, Constants.MOVE_TO_TRASH)
+				).put(
+					"selectAll", new String[] {String.valueOf(Boolean.TRUE)}
+				).build()),
+			new MockActionResponse());
+
+		Assert.assertTrue(_isInTrash(fileEntry1));
+		Assert.assertTrue(_isInTrash(fileEntry2));
 	}
 
 	@Inject
