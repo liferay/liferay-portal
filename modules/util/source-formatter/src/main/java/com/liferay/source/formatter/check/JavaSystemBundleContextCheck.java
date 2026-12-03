@@ -15,7 +15,7 @@ import java.util.List;
 public class JavaSystemBundleContextCheck extends BaseFileCheck {
 
 	@Override
-	public boolean isLiferaySourceCheck() {
+	public boolean isModuleSourceCheck() {
 		return true;
 	}
 
@@ -23,10 +23,7 @@ public class JavaSystemBundleContextCheck extends BaseFileCheck {
 	protected String doProcess(
 		String fileName, String absolutePath, String content) {
 
-		if (!content.contains(_GET_BUNDLE_CONTEXT) ||
-			absolutePath.contains("/src/test/") ||
-			!isModulesFile(absolutePath)) {
-
+		if (absolutePath.contains("/src/test/")) {
 			return content;
 		}
 
