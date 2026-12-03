@@ -1602,7 +1602,9 @@ public class DefaultObjectEntryManagerImpl
 
 	private Map<String, String> _addAction(
 			String actionName, DTOConverterContext dtoConverterContext,
-			String methodNamePrefix, ObjectDefinition objectDefinition,
+			String methodNamePrefix,
+			ModelResourcePermission<?> modelResourcePermission,
+			ObjectDefinition objectDefinition,
 			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry,
 			com.liferay.object.model.ObjectEntry
 				serviceBuilderParentObjectEntry)
@@ -1611,9 +1613,8 @@ public class DefaultObjectEntryManagerImpl
 		if (serviceBuilderParentObjectEntry == null) {
 			return _addAction(
 				actionName, methodNamePrefix + "ObjectEntry",
-				_objectEntryService.getModelResourcePermission(
-					serviceBuilderObjectEntry.getObjectDefinitionId()),
-				serviceBuilderObjectEntry, dtoConverterContext.getUriInfo());
+				modelResourcePermission, serviceBuilderObjectEntry,
+				dtoConverterContext.getUriInfo());
 		}
 
 		String methodName = StringBundler.concat(
@@ -1633,8 +1634,7 @@ public class DefaultObjectEntryManagerImpl
 		return ActionUtil.addAction(
 			actionName, ObjectEntryRelatedObjectsResourceImpl.class,
 			serviceBuilderObjectEntry.getHeadObjectEntryId(), methodName, null,
-			_objectEntryService.getModelResourcePermission(
-				serviceBuilderObjectEntry.getObjectDefinitionId()),
+			modelResourcePermission,
 			HashMapBuilder.put(
 				"currentExternalReferenceCode",
 				serviceBuilderParentObjectEntry.getExternalReferenceCode()
@@ -4084,6 +4084,8 @@ public class DefaultObjectEntryManagerImpl
 				"delete",
 				() -> _addAction(
 					ActionKeys.DELETE, dtoConverterContext, "delete",
+					_objectEntryService.getModelResourcePermission(
+						serviceBuilderObjectEntry.getObjectDefinitionId()),
 					objectDefinition, serviceBuilderObjectEntry,
 					serviceBuilderParentObjectEntry)
 			).put(
@@ -4124,6 +4126,8 @@ public class DefaultObjectEntryManagerImpl
 				"get",
 				() -> _addAction(
 					ActionKeys.VIEW, dtoConverterContext, "get",
+					_objectEntryService.getModelResourcePermission(
+						serviceBuilderObjectEntry.getObjectDefinitionId()),
 					objectDefinition, serviceBuilderObjectEntry,
 					serviceBuilderParentObjectEntry)
 			).put(
@@ -4222,6 +4226,8 @@ public class DefaultObjectEntryManagerImpl
 				"update",
 				() -> _addAction(
 					ActionKeys.UPDATE, dtoConverterContext, "patch",
+					_objectEntryService.getModelResourcePermission(
+						serviceBuilderObjectEntry.getObjectDefinitionId()),
 					objectDefinition, serviceBuilderObjectEntry,
 					serviceBuilderParentObjectEntry)
 			).put(
