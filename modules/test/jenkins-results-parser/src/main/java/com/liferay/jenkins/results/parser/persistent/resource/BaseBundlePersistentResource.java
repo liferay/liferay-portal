@@ -245,6 +245,13 @@ public abstract class BaseBundlePersistentResource
 			_producerBuildReportJSONObject = dataJSONObject.optJSONObject(
 				"producer_build_report");
 
+			if ((_producerBuildReportJSONObject != null) &&
+				JenkinsResultsParserUtil.isNullOrEmpty(
+					_producerBuildReportJSONObject.optString("result"))) {
+
+				_producerBuildReportJSONObject = null;
+			}
+
 			if (_producerBuildReportJSONObject != null) {
 				_updateCachedBuild();
 			}
@@ -564,7 +571,7 @@ public abstract class BaseBundlePersistentResource
 
 			if (Objects.equals(result, "SUCCESS")) {
 				_producerBuildReportJSONObject =
-					_getProducerBuildReportJSONObject();
+					_getProducerBuildReportJSONObject(producerBuildURL);
 
 				setStatus(Status.SUCCESS);
 			}
@@ -640,14 +647,19 @@ public abstract class BaseBundlePersistentResource
 		return JenkinsCohort.getInstance(matcher.group("cohortName"));
 	}
 
-	private JSONObject _getProducerBuildReportJSONObject() {
+	private JSONObject _getProducerBuildReportJSONObject(
+		String producerBuildURL) {
+
 		if (_build == null) {
 			return null;
 		}
 
 		try {
+			Build producerBuild = BuildFactory.newBuild(
+				producerBuildURL, _topLevelBuild);
+
 			JSONObject buildReportJSONObject =
-				_build.getBuildReportJSONObject();
+				producerBuild.getBuildReportJSONObject();
 
 			if (buildReportJSONObject == null) {
 				return null;

@@ -2685,6 +2685,12 @@ public abstract class BaseTopLevelBuild
 				}
 			}
 
+			if (JenkinsResultsParserUtil.isNullOrEmpty(
+					buildReportJSONObject.optString("result"))) {
+
+				return _newCachedDownstreamBuild(buildURL);
+			}
+
 			DownstreamBuildReport cachedDownstreamBuildReport =
 				BuildReportFactory.newDownstreamBuildReport(
 					batchName, buildReportJSONObject, null);
