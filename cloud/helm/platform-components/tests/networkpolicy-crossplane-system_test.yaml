@@ -4,8 +4,9 @@ release:
 set:
     gitops.repository.url: https://git.example.com/gitops.git
     networkPolicy.apiServerSources:
-        -   ipBlock:
-                cidr: 10.0.0.0/16
+        kubernetes-endpoints:
+            -   ipBlock:
+                    cidr: 10.0.0.0/16
 suite: Crossplane System NetworkPolicies
 templates:
     -   templates/networkpolicy-crossplane-system.yaml
@@ -40,12 +41,6 @@ tests:
             observability.enabled: true
             observability.namespace: monitoring
     -   asserts:
-            -   failedTemplate:
-                    errorMessage: The value "networkPolicy.apiServerSources" must not be empty when "crossplane.enabled" is true
-        it: Fails without API server sources rather than admitting everyone
-        set:
-            networkPolicy.apiServerSources: []
-    -   asserts:
             -   documentSelector:
                     path: metadata.name
                     value: crossplane-function-grpc-ingress
@@ -73,7 +68,6 @@ tests:
         it: Omits every NetworkPolicy when Crossplane is disabled
         set:
             crossplane.enabled: false
-            networkPolicy.apiServerSources: []
     -   asserts:
             -   notEqual:
                     path: metadata.name

@@ -3,10 +3,23 @@ release:
     namespace: argocd-system
 set:
     gitops.repository.url: https://git.example.com/gitops.git
+    networkPolicy.apiServerSources:
+        kubernetes-endpoints:
+            -   ipBlock:
+                    cidr: 10.0.0.0/16
 suite: Values Schema
 templates:
     -   templates/operator-applications.yaml
 tests:
+    -   asserts:
+            -   notFailedTemplate: {}
+        it: Accepts no API server sources while Crossplane, the ECK operator, Envoy Gateway and KEDA are disabled
+        set:
+            crossplane.enabled: false
+            eckOperator.enabled: false
+            envoyGateway.enabled: false
+            keda.enabled: false
+            networkPolicy.apiServerSources: null
     -   asserts:
             -   failedTemplate:
                     errorPattern: keda.enabled
@@ -27,6 +40,12 @@ tests:
             argoWorkflows.chart: workflows
     -   asserts:
             -   failedTemplate:
+                    errorPattern: apiServerSources/kubernetes-endpoints
+        it: Rejects an empty group of API server sources
+        set:
+            networkPolicy.apiServerSources.kubernetes-endpoints: []
+    -   asserts:
+            -   failedTemplate:
                     errorPattern: argoWorkflows.gateway.*hostName
         it: Rejects an unknown setting in an operator gateway
         set:
@@ -43,3 +62,9 @@ tests:
         it: Rejects an unknown top level setting
         set:
             argocdd.enabled: true
+    -   asserts:
+            -   failedTemplate:
+                    errorPattern: apiServerSources
+        it: Requires API server sources while an operator that needs them is enabled
+        set:
+            networkPolicy.apiServerSources: null

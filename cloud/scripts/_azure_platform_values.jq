@@ -58,20 +58,22 @@ $configuration[0] as $configuration
 						}
 					end),
 				networkPolicy: {
-					apiServerSources: [
-						{
-							namespaceSelector: {
-								matchLabels: {
-									"kubernetes.io/metadata.name": "kube-system"
-								}
-							},
-							podSelector: {
-								matchLabels: {
-									app: "konnectivity-agent"
+					apiServerSources: {
+						"konnectivity-agent": [
+							{
+								namespaceSelector: {
+									matchLabels: {
+										"kubernetes.io/metadata.name": "kube-system"
+									}
+								},
+								podSelector: {
+									matchLabels: {
+										app: "konnectivity-agent"
+									}
 								}
 							}
-						}
-					]
+						]
+					}
 				},
 				observability: (
 					if $prometheus_workspace_id == "" then

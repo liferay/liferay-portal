@@ -1,6 +1,78 @@
 {
 	"$schema": "http://json-schema.org/draft-07/schema#",
 	"additionalProperties": false,
+	"if": {
+		"anyOf": [
+			{
+				"properties": {
+					"crossplane": {
+						"properties": {
+							"enabled": {
+								"const": true
+							}
+						},
+						"required": [
+							"enabled"
+						]
+					}
+				},
+				"required": [
+					"crossplane"
+				]
+			},
+			{
+				"properties": {
+					"eckOperator": {
+						"properties": {
+							"enabled": {
+								"const": true
+							}
+						},
+						"required": [
+							"enabled"
+						]
+					}
+				},
+				"required": [
+					"eckOperator"
+				]
+			},
+			{
+				"properties": {
+					"envoyGateway": {
+						"properties": {
+							"enabled": {
+								"const": true
+							}
+						},
+						"required": [
+							"enabled"
+						]
+					}
+				},
+				"required": [
+					"envoyGateway"
+				]
+			},
+			{
+				"properties": {
+					"keda": {
+						"properties": {
+							"enabled": {
+								"const": true
+							}
+						},
+						"required": [
+							"enabled"
+						]
+					}
+				},
+				"required": [
+					"keda"
+				]
+			}
+		]
+	},
 	"properties": {
 		"accessControl": {
 			"additionalProperties": false,
@@ -920,18 +992,26 @@
 			"description": "Network policies of the operator namespaces.",
 			"properties": {
 				"apiServerSources": {
-					"description": "Peers that reach the operators from the Kubernetes API server, such as webhooks. Required while Crossplane, the ECK operator, Envoy Gateway, External Secrets or KEDA is enabled.",
-					"items": {
-						"type": "object"
+					"additionalProperties": {
+						"items": {
+							"type": "object"
+						},
+						"minItems": 1,
+						"type": "array"
 					},
-					"type": "array"
+					"description": "Named groups of peers that reach the operators from the Kubernetes API server, such as webhooks. Required while Crossplane, the ECK operator, Envoy Gateway or KEDA is enabled. The groups are admitted in key order; add a group to admit more peers.",
+					"type": "object"
 				},
 				"metricsSources": {
-					"description": "Peers that scrape operator metrics.",
-					"items": {
-						"type": "object"
+					"additionalProperties": {
+						"items": {
+							"type": "object"
+						},
+						"minItems": 1,
+						"type": "array"
 					},
-					"type": "array"
+					"description": "Named groups of peers that scrape operator metrics. The groups are admitted in key order; add a group to admit more peers.",
+					"type": "object"
 				}
 			},
 			"type": "object"
@@ -970,6 +1050,23 @@
 			},
 			"type": "object"
 		}
+	},
+	"then": {
+		"properties": {
+			"networkPolicy": {
+				"properties": {
+					"apiServerSources": {
+						"minProperties": 1
+					}
+				},
+				"required": [
+					"apiServerSources"
+				]
+			}
+		},
+		"required": [
+			"networkPolicy"
+		]
 	},
 	"type": "object"
 }

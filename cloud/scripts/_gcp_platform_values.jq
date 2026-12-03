@@ -89,37 +89,41 @@ $configuration[0] as $configuration
 						end)
 				},
 				networkPolicy: {
-					apiServerSources: [
-						(
+					apiServerSources: {
+						"konnectivity-agent": [
+							{
+								namespaceSelector: {
+									matchLabels: {
+										"kubernetes.io/metadata.name": "kube-system"
+									}
+								},
+								podSelector: {
+									matchLabels: {
+										"k8s-app": "konnectivity-agent"
+									}
+								}
+							}
+						],
+						"kubernetes-endpoints": [
 							$outputs.kubernetes_endpoint_cidrs.value[]
 							| {
 								ipBlock: {
 									cidr: .
 								}
 							}
-						),
-						{
-							namespaceSelector: {
-								matchLabels: {
-									"kubernetes.io/metadata.name": "kube-system"
-								}
-							},
-							podSelector: {
-								matchLabels: {
-									"k8s-app": "konnectivity-agent"
-								}
-							}
-						}
-					],
-					metricsSources: [
-						{
-							namespaceSelector: {
-								matchLabels: {
-									"kubernetes.io/metadata.name": "gmp-system"
+						]
+					},
+					metricsSources: {
+						"managed-prometheus": [
+							{
+								namespaceSelector: {
+									matchLabels: {
+										"kubernetes.io/metadata.name": "gmp-system"
+									}
 								}
 							}
-						}
-					]
+						]
+					}
 				},
 				observability: (
 					if $observability_enabled | not then

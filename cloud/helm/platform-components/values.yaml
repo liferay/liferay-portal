@@ -353,8 +353,8 @@ liferay:
     targetRevision: ""
     valuesPrefix: liferay-default.
 networkPolicy:
-    apiServerSources: []
-    metricsSources: []
+    apiServerSources: {}
+    metricsSources: {}
 observability:
     enabled: false
     namespace: observability

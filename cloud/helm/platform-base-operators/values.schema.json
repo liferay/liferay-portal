@@ -42,12 +42,16 @@
 			"additionalProperties": false,
 			"properties": {
 				"apiServerSources": {
-					"description": "NetworkPolicy peers the Kubernetes API server connects from, allowed to reach the External Secrets webhook.",
-					"items": {
-						"type": "object"
+					"additionalProperties": {
+						"items": {
+							"type": "object"
+						},
+						"minItems": 1,
+						"type": "array"
 					},
-					"minItems": 1,
-					"type": "array"
+					"description": "Named groups of NetworkPolicy peers the Kubernetes API server connects from, allowed to reach the External Secrets webhook. The groups are admitted in key order.",
+					"minProperties": 1,
+					"type": "object"
 				}
 			},
 			"required": [

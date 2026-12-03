@@ -48,8 +48,8 @@ spec:
                 -   namespaceSelector:
                         matchLabels:
                             kubernetes.io/metadata.name: {{ .Values.observability.namespace }}
-                {{- with .Values.networkPolicy.metricsSources }}
-                {{- toYaml . | nindent 16 }}
+                {{- with include "liferay-platform.networkPolicyPeers" .Values.networkPolicy.metricsSources }}
+                {{- . | nindent 16 }}
                 {{- end }}
             ports:
                 -   port: metrics

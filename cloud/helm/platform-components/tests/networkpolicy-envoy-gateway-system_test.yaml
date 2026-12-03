@@ -4,8 +4,9 @@ release:
 set:
     gitops.repository.url: https://git.example.com/gitops.git
     networkPolicy.apiServerSources:
-        -   ipBlock:
-                cidr: 10.0.0.0/16
+        kubernetes-endpoints:
+            -   ipBlock:
+                    cidr: 10.0.0.0/16
 suite: Envoy Gateway System NetworkPolicies
 templates:
     -   templates/networkpolicy-envoy-gateway-system.yaml
@@ -23,6 +24,51 @@ tests:
             path: metadata.name
             value: envoy-gateway-ingress
         it: Admits Envoy proxies from any namespace to the xDS and Wasm ports
+    -   asserts:
+            -   equal:
+                    path: spec.ingress[0].from
+                    value:
+                        -   ipBlock:
+                                cidr: 10.0.0.0/16
+                        -   ipBlock:
+                                cidr: 192.168.0.0/16
+        documentSelector:
+            path: metadata.name
+            value: envoy-gateway-ingress
+        it: Admits every named group of API server sources in key order
+        set:
+            networkPolicy.apiServerSources.vpn:
+                -   ipBlock:
+                        cidr: 192.168.0.0/16
+    -   asserts:
+            -   equal:
+                    path: spec.ingress[0].from
+                    value:
+                        -   namespaceSelector:
+                                matchLabels:
+                                    kubernetes.io/metadata.name: monitoring
+                        -   namespaceSelector:
+                                matchLabels:
+                                    kubernetes.io/metadata.name: custom-monitoring
+                        -   namespaceSelector:
+                                matchLabels:
+                                    kubernetes.io/metadata.name: gmp-system
+        documentSelector:
+            path: metadata.name
+            value: envoy-gateway-metrics-ingress
+        it: Admits every named group of metrics sources in key order
+        set:
+            networkPolicy.metricsSources:
+                custom-monitoring:
+                    -   namespaceSelector:
+                            matchLabels:
+                                kubernetes.io/metadata.name: custom-monitoring
+                managed-prometheus:
+                    -   namespaceSelector:
+                            matchLabels:
+                                kubernetes.io/metadata.name: gmp-system
+            observability.enabled: true
+            observability.namespace: monitoring
     -   asserts:
             -   equal:
                     path: spec.ingress[0].from
@@ -52,17 +98,12 @@ tests:
         it: Admits the observability namespace and the metrics sources to the metrics port when observability is enabled
         set:
             networkPolicy.metricsSources:
-                -   namespaceSelector:
-                        matchLabels:
-                            kubernetes.io/metadata.name: gmp-system
+                managed-prometheus:
+                    -   namespaceSelector:
+                            matchLabels:
+                                kubernetes.io/metadata.name: gmp-system
             observability.enabled: true
             observability.namespace: monitoring
-    -   asserts:
-            -   failedTemplate:
-                    errorMessage: The value "networkPolicy.apiServerSources" must not be empty when "envoyGateway.enabled" is true
-        it: Fails without API server sources rather than admitting everyone
-        set:
-            networkPolicy.apiServerSources: []
     -   asserts:
             -   documentSelector:
                     path: metadata.name
@@ -85,7 +126,6 @@ tests:
         it: Omits every NetworkPolicy when Envoy Gateway is disabled
         set:
             envoyGateway.enabled: false
-            networkPolicy.apiServerSources: []
     -   asserts:
             -   notEqual:
                     path: metadata.name

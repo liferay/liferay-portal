@@ -134,14 +134,16 @@ $configuration[0] as $configuration
 					valuesPrefix: $values_prefix
 				},
 				networkPolicy: {
-					apiServerSources: [
-						$kubernetes_endpoint_cidrs[]
-						| {
-							ipBlock: {
-								cidr: .
+					apiServerSources: {
+						"kubernetes-endpoints": [
+							$kubernetes_endpoint_cidrs[]
+							| {
+								ipBlock: {
+									cidr: .
+								}
 							}
-						}
-					]
+						]
+					}
 				},
 				observability: (
 					if $prometheus_workspace_id == "" then

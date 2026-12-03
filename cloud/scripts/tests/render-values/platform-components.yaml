@@ -24,5 +24,6 @@ liferay:
     targetRevision: 1.0.0
 networkPolicy:
     apiServerSources:
-        -   ipBlock:
-                cidr: 10.0.0.0/16
+        kubernetes-endpoints:
+            -   ipBlock:
+                    cidr: 10.0.0.0/16

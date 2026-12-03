@@ -5,8 +5,9 @@ set:
     gitops.repository.url: https://git.example.com/gitops.git
     keda.enabled: true
     networkPolicy.apiServerSources:
-        -   ipBlock:
-                cidr: 10.0.0.0/16
+        kubernetes-endpoints:
+            -   ipBlock:
+                    cidr: 10.0.0.0/16
 suite: KEDA System NetworkPolicies
 templates:
     -   templates/networkpolicy-keda-system.yaml
@@ -30,12 +31,6 @@ tests:
                                 cidr: 10.0.0.0/16
         it: Admits the API server sources to the admission webhooks and the metrics API server
     -   asserts:
-            -   failedTemplate:
-                    errorMessage: The value "networkPolicy.apiServerSources" must not be empty when "keda.enabled" is true
-        it: Fails without API server sources rather than admitting everyone
-        set:
-            networkPolicy.apiServerSources: []
-    -   asserts:
             -   equal:
                     path: metadata.namespace
                     value: autoscaling
@@ -48,4 +43,3 @@ tests:
         it: Omits every NetworkPolicy when KEDA is disabled
         set:
             keda.enabled: false
-            networkPolicy.apiServerSources: []

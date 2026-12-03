@@ -133,7 +133,7 @@ function _test_aws_converts_kubernetes_endpoint_cidrs {
 
 	platform_values=$(_render "aws" "$(_get_aws_outputs)")
 
-	_assert "${platform_values}" '.networkPolicy.apiServerSources == [{ipBlock: {cidr: "10.0.1.0/24"}}, {ipBlock: {cidr: "10.0.2.0/24"}}]' &&
+	_assert "${platform_values}" '.networkPolicy.apiServerSources == {"kubernetes-endpoints": [{ipBlock: {cidr: "10.0.1.0/24"}}, {ipBlock: {cidr: "10.0.2.0/24"}}]}' &&
 	_assert "${platform_values}" '.liferay.parameters[] | select(.name == "liferay-default.networkPolicy.cluster.kubernetesEndpointCidrs") | .value == "10.0.1.0/24,10.0.2.0/24"'
 }
 
@@ -204,7 +204,7 @@ function _test_derives_the_gitops_repository_from_the_configuration {
 }
 
 function _test_derives_the_operator_and_node_pool_values_from_the_outputs {
-	_assert_bootstrap_values "$(_render "aws" "$(_get_aws_outputs)")" '.platformNodePools == {} and (.platformBaseOperators | ."external-secrets".serviceAccount.annotations."eks.amazonaws.com/role-arn" == "arn:aws:iam::111111111111:role/liferay-test-external-secrets" and .networkPolicy.apiServerSources == [{ipBlock: {cidr: "10.0.1.0/24"}}, {ipBlock: {cidr: "10.0.2.0/24"}}])' &&
+	_assert_bootstrap_values "$(_render "aws" "$(_get_aws_outputs)")" '.platformNodePools == {} and (.platformBaseOperators | ."external-secrets".serviceAccount.annotations."eks.amazonaws.com/role-arn" == "arn:aws:iam::111111111111:role/liferay-test-external-secrets" and .networkPolicy.apiServerSources == {"kubernetes-endpoints": [{ipBlock: {cidr: "10.0.1.0/24"}}, {ipBlock: {cidr: "10.0.2.0/24"}}]})' &&
 	_assert_bootstrap_values "$(_render "azure" "$(_get_azure_outputs)")" '.platformNodePools == {systemNodePoolVMSize: "Standard_D16s_v3"} and (.platformBaseOperators | ."external-secrets".serviceAccount.annotations."azure.workload.identity/client-id" == "external-secrets-client-id")' &&
 	_assert_bootstrap_values "$(_render "gcp" "$(_get_gcp_outputs)" '{"terraform": {"platform": {"observability_config": {"enabled": true}}}}')" '.platformNodePools == {} and (.platformBaseOperators | has("external-secrets") | not)' &&
 	_assert_bootstrap_values "$(_render "aws" "$(_get_aws_outputs)")" '.platformBaseConfig | (has("platformBaseOperators") | not) and (has("platformNodePools") | not) and (.platformComponents.values | has("externalSecrets") | not)' &&
@@ -214,7 +214,7 @@ function _test_derives_the_operator_and_node_pool_values_from_the_outputs {
 }
 
 function _test_gcp_admits_api_server_and_konnectivity_agent {
-	_assert "$(_render "gcp" "$(_get_gcp_outputs)")" '.networkPolicy.apiServerSources | any(.[]; .ipBlock.cidr == "172.16.0.0/28") and any(.[]; .podSelector.matchLabels."k8s-app" == "konnectivity-agent")'
+	_assert "$(_render "gcp" "$(_get_gcp_outputs)")" '.networkPolicy.apiServerSources | (."kubernetes-endpoints" == [{ipBlock: {cidr: "172.16.0.0/28"}}]) and (."konnectivity-agent"[0].podSelector.matchLabels."k8s-app" == "konnectivity-agent")'
 }
 
 function _test_gcp_enables_keda_with_namespace {
@@ -228,7 +228,7 @@ function _test_gcp_enables_observability_from_configuration {
 }
 
 function _test_ignores_customer_platform_components_values {
-	_assert "$(_render "aws" "$(_get_aws_outputs)" '{"platformComponents": {"values": {"networkPolicy": {"apiServerSources": [{"ipBlock": {"cidr": "192.0.2.0/24"}}]}}}}')" '.networkPolicy.apiServerSources == [{ipBlock: {cidr: "10.0.1.0/24"}}, {ipBlock: {cidr: "10.0.2.0/24"}}]'
+	_assert "$(_render "aws" "$(_get_aws_outputs)" '{"platformComponents": {"values": {"networkPolicy": {"apiServerSources": [{"ipBlock": {"cidr": "192.0.2.0/24"}}]}}}}')" '.networkPolicy.apiServerSources == {"kubernetes-endpoints": [{ipBlock: {cidr: "10.0.1.0/24"}}, {ipBlock: {cidr: "10.0.2.0/24"}}]}'
 }
 
 function _test_names_the_cluster_secret_store_after_the_deployment {

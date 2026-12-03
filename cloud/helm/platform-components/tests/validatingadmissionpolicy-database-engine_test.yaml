@@ -3,6 +3,10 @@ release:
     namespace: argocd-system
 set:
     gitops.repository.url: https://git.example.com/gitops.git
+    networkPolicy.apiServerSources:
+        kubernetes-endpoints:
+            -   ipBlock:
+                    cidr: 10.0.0.0/16
 suite: Database Engine ValidatingAdmissionPolicy
 templates:
     -   templates/validatingadmissionpolicy-database-engine.yaml

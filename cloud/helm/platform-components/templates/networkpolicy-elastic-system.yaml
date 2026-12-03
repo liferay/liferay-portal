@@ -1,6 +1,5 @@
 {{- $eckOperator := .Values.eckOperator -}}
 {{- if $eckOperator.enabled -}}
-{{- include "liferay-platform.requireAPIServerSources" (dict "apiServerSources" .Values.networkPolicy.apiServerSources "operatorApplication" "eckOperator") -}}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -23,7 +22,7 @@ metadata:
 spec:
     ingress:
         -   from:
-                {{- toYaml .Values.networkPolicy.apiServerSources | nindent 16 }}
+                {{- include "liferay-platform.networkPolicyPeers" .Values.networkPolicy.apiServerSources | nindent 16 }}
             ports:
                 -   port: https-webhook
                     protocol: TCP

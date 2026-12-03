@@ -67,6 +67,14 @@ type: LoadBalancer
 liferay.com/project: liferay-cloud-native
 {{- end -}}
 
+{{- define "liferay-platform.networkPolicyPeers" -}}
+{{- $peers := list -}}
+{{- range . -}}
+{{- $peers = concat $peers . -}}
+{{- end -}}
+{{- with $peers }}{{ toYaml . }}{{ end -}}
+{{- end -}}
+
 {{- define "liferay-platform.operators" -}}
 ackPrometheusService:
     name: ack-prometheusservice
@@ -94,12 +102,6 @@ keda:
     extraDestinationNamespaces:
         -   kube-system
     name: keda
-{{- end -}}
-
-{{- define "liferay-platform.requireAPIServerSources" -}}
-{{- if not .apiServerSources -}}
-{{- fail (printf "The value \"networkPolicy.apiServerSources\" must not be empty when \"%s.enabled\" is true" .operatorApplication) -}}
-{{- end -}}
 {{- end -}}
 
 {{- define "liferay-platform.sourceRepoBase" -}}

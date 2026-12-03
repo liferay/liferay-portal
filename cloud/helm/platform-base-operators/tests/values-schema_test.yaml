@@ -4,8 +4,9 @@ release:
 set:
     networkPolicy:
         apiServerSources:
-            -   ipBlock:
-                    cidr: 10.0.0.0/28
+            kubernetes-endpoints:
+                -   ipBlock:
+                        cidr: 10.0.0.0/28
 suite: Values Schema
 templates:
     -   templates/configmap-argocd-cm.yaml
