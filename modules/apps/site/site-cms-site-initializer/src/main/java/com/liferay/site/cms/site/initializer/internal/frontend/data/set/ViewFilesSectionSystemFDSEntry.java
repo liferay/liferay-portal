@@ -33,7 +33,8 @@ public class ViewFilesSectionSystemFDSEntry implements SystemFDSEntry {
 				httpServletRequest));
 
 		return SectionDisplayContextUtil.getAdditionalAPIURLParameters(
-			filterString, httpServletRequest, null);
+			filterString, httpServletRequest,
+			getRootObjectEntryFolderExternalReferenceCode());
 	}
 
 	@Override
@@ -94,6 +95,10 @@ public class ViewFilesSectionSystemFDSEntry implements SystemFDSEntry {
 	@Override
 	public String getTitle() {
 		return "Files Section";
+	}
+
+	protected String getRootObjectEntryFolderExternalReferenceCode() {
+		return null;
 	}
 
 }
