@@ -2673,7 +2673,7 @@ definition {
 
 		WorkflowMetricsAllItemsList.goToTrackWorkflowlink();
 
-		WorkflowMetricsAllItemsList.viewNodesDisplayed(nodesTrackWorkflow = "start,task1,task2,task3,end");
+		WorkflowMetricsAllItemsList.viewNodesDisplayed(nodesTrackWorkflow = "Start,task1,task2,task3,end");
 	}
 
 	@description = "LPS-108138 - Verify that, in All Items page, when the users select an instance that can't be transitioned by them, the option to transition is not available to be selected"

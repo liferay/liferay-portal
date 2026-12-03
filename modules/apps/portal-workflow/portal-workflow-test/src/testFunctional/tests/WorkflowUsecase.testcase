@@ -609,22 +609,22 @@ definition {
 		Workflow.viewTaskAssignedToMyRoles(
 			workflowAssetTitle = "WC With Legal Category",
 			workflowAssetType = "Web Content Article",
-			workflowTask = "legal-review");
+			workflowTask = "Legal Review");
 
 		Workflow.viewTaskAssignedToMyRoles(
 			workflowAssetTitle = "WC With Multiple Categories",
 			workflowAssetType = "Web Content Article",
-			workflowTask = "legal-review");
+			workflowTask = "Legal Review");
 
 		Workflow.viewTaskAssignedToMyRoles(
 			workflowAssetTitle = "WC With Other Category",
 			workflowAssetType = "Web Content Article",
-			workflowTask = "content-review");
+			workflowTask = "Content Review");
 
 		Workflow.viewTaskAssignedToMyRoles(
 			workflowAssetTitle = "WC With No Category",
 			workflowAssetType = "Web Content Article",
-			workflowTask = "content-review");
+			workflowTask = "Content Review");
 	}
 
 	@priority = 4
