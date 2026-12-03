@@ -16,7 +16,7 @@ public class ObjectEntryInfoItemCDNCacheTagProvider
 
 	@Override
 	public String getCacheTagPrefix() {
-		return "oe";
+		return "object-entry";
 	}
 
 }

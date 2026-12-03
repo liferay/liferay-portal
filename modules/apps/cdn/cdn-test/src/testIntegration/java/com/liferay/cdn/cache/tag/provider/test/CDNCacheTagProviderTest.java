@@ -66,18 +66,18 @@ public class CDNCacheTagProviderTest {
 	@Test
 	@TestInfo("LPD-118828")
 	public void testGetCacheTag() throws Exception {
-		_testGetCacheTag(BlogsEntry.class.getName(), "be");
-		_testGetCacheTag(Company.class.getName(), "co");
-		_testGetCacheTag(DLFileEntry.class.getName(), "fe");
-		_testGetCacheTag(FileEntry.class.getName(), "fe");
-		_testGetCacheTag(Group.class.getName(), "gr");
-		_testGetCacheTag(JournalArticle.class.getName(), "ja");
-		_testGetCacheTag(Layout.class.getName(), "la");
+		_testGetCacheTag(BlogsEntry.class.getName(), "blogs-entry");
+		_testGetCacheTag(Company.class.getName(), "company");
+		_testGetCacheTag(DLFileEntry.class.getName(), "file-entry");
+		_testGetCacheTag(FileEntry.class.getName(), "file-entry");
+		_testGetCacheTag(Group.class.getName(), "group");
+		_testGetCacheTag(JournalArticle.class.getName(), "journal-article");
+		_testGetCacheTag(Layout.class.getName(), "layout");
 
 		ObjectDefinition objectDefinition =
 			ObjectDefinitionTestUtil.publishObjectDefinition();
 
-		_testGetCacheTag(objectDefinition.getClassName(), "oe");
+		_testGetCacheTag(objectDefinition.getClassName(), "object-entry");
 
 		Assert.assertNull(
 			_cdnCacheTagProvider.getCacheTag(

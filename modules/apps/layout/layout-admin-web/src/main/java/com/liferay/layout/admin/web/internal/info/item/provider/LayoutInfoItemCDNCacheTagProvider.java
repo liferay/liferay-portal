@@ -19,7 +19,7 @@ public class LayoutInfoItemCDNCacheTagProvider
 
 	@Override
 	public String getCacheTagPrefix() {
-		return "la";
+		return "layout";
 	}
 
 }

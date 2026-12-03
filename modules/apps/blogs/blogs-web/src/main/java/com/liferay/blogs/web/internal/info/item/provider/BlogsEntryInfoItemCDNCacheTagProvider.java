@@ -19,7 +19,7 @@ public class BlogsEntryInfoItemCDNCacheTagProvider
 
 	@Override
 	public String getCacheTagPrefix() {
-		return "be";
+		return "blogs-entry";
 	}
 
 }

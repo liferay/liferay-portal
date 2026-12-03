@@ -19,7 +19,7 @@ public class FileEntryInfoItemCDNCacheTagProvider
 
 	@Override
 	public String getCacheTagPrefix() {
-		return "fe";
+		return "file-entry";
 	}
 
 }

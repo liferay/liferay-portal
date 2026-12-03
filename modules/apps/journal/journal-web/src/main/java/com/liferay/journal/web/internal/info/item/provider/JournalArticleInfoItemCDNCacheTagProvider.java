@@ -19,7 +19,7 @@ public class JournalArticleInfoItemCDNCacheTagProvider
 
 	@Override
 	public String getCacheTagPrefix() {
-		return "ja";
+		return "journal-article";
 	}
 
 }

@@ -69,9 +69,9 @@ public class CDNCacheTagBuilder {
 
 	private static final Map<String, String> _fixedCacheTagPrefixes =
 		HashMapBuilder.put(
-			Company.class.getName(), "co"
+			Company.class.getName(), "company"
 		).put(
-			Group.class.getName(), "gr"
+			Group.class.getName(), "group"
 		).build();
 
 	private final String _cacheTagNamespace;

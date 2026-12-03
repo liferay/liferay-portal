@@ -58,8 +58,8 @@ public class CDNCacheTagBuilderTest {
 
 		Assert.assertEquals(
 			Arrays.asList(
-				cacheTagNamespace + "co" + companyId,
-				cacheTagNamespace + "gr" + groupId),
+				cacheTagNamespace + "company" + companyId,
+				cacheTagNamespace + "group" + groupId),
 			new ArrayList<>(cdnCacheTagBuilder.build()));
 	}
 
