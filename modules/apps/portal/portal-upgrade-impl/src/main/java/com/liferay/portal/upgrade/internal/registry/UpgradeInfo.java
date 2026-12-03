@@ -104,13 +104,6 @@ public class UpgradeInfo {
 
 	@Override
 	public String toString() {
-		if (_upgradeSteps.size() == 1) {
-			return StringBundler.concat(
-				"{fromSchemaVersionString=", _fromSchemaVersionString,
-				", toSchemaVersionString=", _toSchemaVersionString,
-				", upgradeStep=", _upgradeSteps.get(0), "}");
-		}
-
 		return StringBundler.concat(
 			"{fromSchemaVersionString=", _fromSchemaVersionString,
 			", toSchemaVersionString=", _toSchemaVersionString,
