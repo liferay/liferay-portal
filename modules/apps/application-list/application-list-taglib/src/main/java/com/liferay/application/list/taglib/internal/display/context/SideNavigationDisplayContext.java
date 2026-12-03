@@ -72,10 +72,6 @@ public class SideNavigationDisplayContext {
 				"%s/product_icons/%s_sm.svg",
 				_themeDisplay.getPathThemeImages(), _panelCategory.getKey())
 		).put(
-			"colorScheme", _getColorScheme()
-		).put(
-			"colorSchemeSessionKey", _SESSION_KEY_COLOR_SCHEME
-		).put(
 			"expandedKeys", _getExpandedKeys()
 		).put(
 			"expandedKeysSessionKey", _getExpandedKeysSessionKey()
@@ -122,11 +118,6 @@ public class SideNavigationDisplayContext {
 			_httpServletRequest, _SESSION_KEY_SIDEBAR_STATE, "closed");
 
 		return Objects.equals(state, "open");
-	}
-
-	private String _getColorScheme() {
-		return SessionClicks.get(
-			_httpServletRequest, _SESSION_KEY_COLOR_SCHEME, "light");
 	}
 
 	private List<String> _getExpandedKeys() {
@@ -315,9 +306,6 @@ public class SideNavigationDisplayContext {
 
 		return scopePropsItems;
 	}
-
-	private static final String _SESSION_KEY_COLOR_SCHEME =
-		"com_liferay_application_list_taglib_SideNavigationColorScheme";
 
 	private static final String _SESSION_KEY_SIDEBAR_STATE =
 		"com.liferay.application.list_sidebarState";

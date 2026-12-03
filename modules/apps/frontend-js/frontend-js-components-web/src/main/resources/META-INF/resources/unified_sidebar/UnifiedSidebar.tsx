@@ -10,7 +10,6 @@ import {IPortalBaseProps} from '@clayui/shared';
 import {sub} from 'frontend-js-web';
 import React, {useRef} from 'react';
 
-import UnifiedSidebarColorSchemeButton from './UnifiedSidebarColorSchemeButton';
 import {useUnifiedSidebarPeek} from './useUnifiedSidebarPeek';
 
 import './UnifiedSidebar.scss';
@@ -26,8 +25,6 @@ export interface UnifiedSidebarProps {
 	canonicalName?: string;
 	categoryImageUrl: string;
 	children?: React.ReactNode;
-	colorScheme?: 'dark' | 'light';
-	colorSchemeSessionKey?: string;
 	containerRef?: React.RefObject<HTMLElement>;
 	headerMessages?: HeaderMessages;
 	label: string;
@@ -48,8 +45,6 @@ export default function UnifiedSidebar({
 	canonicalName,
 	categoryImageUrl,
 	children,
-	colorScheme,
-	colorSchemeSessionKey,
 	containerRef: externalContainerRef,
 	headerMessages,
 	label,
@@ -143,14 +138,6 @@ export default function UnifiedSidebar({
 					>
 						{label}
 					</span>
-
-					{Liferay.FeatureFlags['LPD-57922'] && !onBack && (
-						<UnifiedSidebarColorSchemeButton
-							className="c-ml-auto"
-							colorScheme={colorScheme}
-							colorSchemeSessionKey={colorSchemeSessionKey}
-						/>
-					)}
 				</SidePanel.Title>
 			</SidePanel.Header>
 

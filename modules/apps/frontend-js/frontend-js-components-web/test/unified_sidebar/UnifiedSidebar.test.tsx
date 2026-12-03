@@ -19,6 +19,7 @@ jest.mock('@clayui/shared', () => ({
 const DEFAULT_PROPS = {
 	categoryImageUrl: '/images/test-icon.svg',
 	label: 'Control Panel',
+	onOpenChange: () => {},
 };
 
 describe('UnifiedSidebar', () => {
@@ -44,54 +45,6 @@ describe('UnifiedSidebar', () => {
 		render(<UnifiedSidebar {...DEFAULT_PROPS} testId="my-sidebar" />);
 
 		expect(screen.getByTestId('my-sidebar')).toBeInTheDocument();
-	});
-
-	describe('when LPD-57922 is enabled', () => {
-		beforeEach(() => {
-			Liferay.FeatureFlags['LPD-57922'] = true;
-		});
-
-		afterEach(() => {
-			Liferay.FeatureFlags['LPD-57922'] = false;
-		});
-
-		it('hides the color scheme toggle button with a back button', () => {
-			render(
-				<UnifiedSidebar
-					{...DEFAULT_PROPS}
-					colorScheme="light"
-					colorSchemeSessionKey="colorScheme"
-					onBack={jest.fn()}
-				/>
-			);
-
-			expect(screen.getByLabelText('go-back')).toBeInTheDocument();
-			expect(
-				screen.queryByLabelText('switch-to-dark-mode')
-			).not.toBeInTheDocument();
-		});
-
-		it('shows the color scheme toggle button', () => {
-			render(
-				<UnifiedSidebar
-					{...DEFAULT_PROPS}
-					colorScheme="light"
-					colorSchemeSessionKey="colorScheme"
-				/>
-			);
-
-			expect(
-				screen.getByLabelText('switch-to-dark-mode')
-			).toBeInTheDocument();
-		});
-	});
-
-	it('does not show the color scheme toggle button when LPD-57922 is disabled', () => {
-		render(<UnifiedSidebar {...DEFAULT_PROPS} />);
-
-		expect(
-			screen.queryByLabelText('switch-to-dark-mode')
-		).not.toBeInTheDocument();
 	});
 
 	describe('when the pointer is over the toggle', () => {
