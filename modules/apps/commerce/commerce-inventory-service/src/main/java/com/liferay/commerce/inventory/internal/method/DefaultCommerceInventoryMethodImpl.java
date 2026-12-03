@@ -37,13 +37,7 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Alessio Antonio Rendina
  */
-@Component(
-	property = {
-		"commerce.inventory.method.key=" + CommerceInventoryConstants.DEFAULT_METHOD_KEY,
-		"commerce.inventory.method.order:Integer=100"
-	},
-	service = CommerceInventoryMethod.class
-)
+@Component(service = CommerceInventoryMethod.class)
 public class DefaultCommerceInventoryMethodImpl
 	implements CommerceInventoryMethod {
 
