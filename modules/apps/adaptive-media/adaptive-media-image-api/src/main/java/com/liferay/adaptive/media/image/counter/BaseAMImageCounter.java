@@ -14,7 +14,9 @@ import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.sql.dsl.query.DSLQuery;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
+import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.trash.model.TrashEntryTable;
@@ -39,7 +41,9 @@ public abstract class BaseAMImageCounter implements AMImageCounter {
 		}
 
 		int count = dlFileEntryLocalService.dslQueryCount(
-			_getCountDSLQuery(companyId, null, previewableProcessorMaxSize));
+			_getCountDSLQuery(
+				DLFileEntryTable.INSTANCE.companyId.eq(companyId),
+				previewableProcessorMaxSize));
 
 		Map<Long, Long> groupPreviewableProcessorMaxSizeMap =
 			dlFileEntryConfigurationProvider.
@@ -48,11 +52,22 @@ public abstract class BaseAMImageCounter implements AMImageCounter {
 		for (Map.Entry<Long, Long> entry :
 				groupPreviewableProcessorMaxSizeMap.entrySet()) {
 
+			long key = entry.getKey();
+
+			Group group = GroupLocalServiceUtil.fetchGroup(key);
+
+			if ((group == null) || (group.getCompanyId() != companyId)) {
+				continue;
+			}
+
 			count -= dlFileEntryLocalService.dslQueryCount(
 				_getCountDSLQuery(
-					companyId, entry.getKey(), previewableProcessorMaxSize));
-			count += dlFileEntryLocalService.dslQueryCount(
-				_getCountDSLQuery(companyId, entry.getKey(), entry.getValue()));
+					DLFileEntryTable.INSTANCE.groupId.eq(
+						key
+					).and(
+						DLFileEntryTable.INSTANCE.size.gt(entry.getValue())
+					),
+					previewableProcessorMaxSize));
 		}
 
 		return count;
@@ -76,7 +91,7 @@ public abstract class BaseAMImageCounter implements AMImageCounter {
 	protected DLFileEntryLocalService dlFileEntryLocalService;
 
 	private DSLQuery _getCountDSLQuery(
-		long companyId, Long groupId, long previewableProcessorMaxSize) {
+		Predicate predicate, long previewableProcessorMaxSize) {
 
 		return DSLQueryFactoryUtil.count(
 		).from(
@@ -91,17 +106,7 @@ public abstract class BaseAMImageCounter implements AMImageCounter {
 					DLFileEntryTable.INSTANCE.fileEntryId)
 			)
 		).where(
-			DLFileEntryTable.INSTANCE.companyId.eq(
-				companyId
-			).and(
-				() -> {
-					if (groupId == null) {
-						return null;
-					}
-
-					return DLFileEntryTable.INSTANCE.groupId.eq(groupId);
-				}
-			).and(
+			predicate.and(
 				() -> {
 					if (Validator.isNotNull(getClassName())) {
 						return DLFileEntryTable.INSTANCE.classNameId.eq(
