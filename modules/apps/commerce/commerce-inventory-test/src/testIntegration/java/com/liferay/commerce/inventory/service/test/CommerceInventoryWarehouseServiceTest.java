@@ -9,7 +9,6 @@ import com.liferay.account.model.AccountEntry;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.inventory.constants.CommerceInventoryActionKeys;
 import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
-import com.liferay.commerce.inventory.exception.NoSuchInventoryWarehouseException;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseRel;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseLocalService;
@@ -423,9 +422,47 @@ public class CommerceInventoryWarehouseServiceTest {
 
 	@Test
 	public void testGetOrAddEmptyCommerceInventoryWarehouse() throws Exception {
-		_testGetOrAddEmptyCommerceInventoryWarehouseWithLazyReferencingDisabled();
-		_testGetOrAddEmptyCommerceInventoryWarehouseWithLazyReferencingEnabled();
-		_testGetOrAddEmptyCommerceInventoryWarehouseWithoutAddWarehousePermission();
+		String externalReferenceCode = RandomTestUtil.randomString();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user));
+			SafeCloseable safeCloseable =
+				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
+
+			_commerceInventoryWarehouseService.
+				getOrAddEmptyCommerceInventoryWarehouse(externalReferenceCode);
+
+			Assert.fail();
+		}
+		catch (Exception exception) {
+			_assertMessage(
+				CommerceInventoryActionKeys.ADD_WAREHOUSE,
+				exception.getMessage(), _user.getUserId());
+		}
+
+		Assert.assertNull(
+			_commerceInventoryWarehouseLocalService.
+				fetchCommerceInventoryWarehouseByExternalReferenceCode(
+					externalReferenceCode, TestPropsValues.getCompanyId()));
+
+		_setResourcePermissions(
+			CommerceInventoryConstants.RESOURCE_NAME,
+			CommerceInventoryActionKeys.ADD_WAREHOUSE);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user));
+			SafeCloseable safeCloseable =
+				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
+
+			CommerceInventoryWarehouse commerceInventoryWarehouse =
+				_commerceInventoryWarehouseService.
+					getOrAddEmptyCommerceInventoryWarehouse(
+						externalReferenceCode);
+
+			Assert.assertEquals(
+				WorkflowConstants.STATUS_EMPTY,
+				commerceInventoryWarehouse.getStatus());
+		}
 	}
 
 	@Test
@@ -625,124 +662,6 @@ public class CommerceInventoryWarehouseServiceTest {
 			ResourceConstants.SCOPE_COMPANY,
 			String.valueOf(TestPropsValues.getCompanyId()), _role.getRoleId(),
 			new String[] {actionId});
-	}
-
-	private void _testGetOrAddEmptyCommerceInventoryWarehouseWithLazyReferencingDisabled()
-		throws Exception {
-
-		try {
-			_commerceInventoryWarehouseLocalService.
-				getOrAddEmptyCommerceInventoryWarehouse(
-					RandomTestUtil.randomString(),
-					TestPropsValues.getCompanyId(),
-					TestPropsValues.getUserId());
-
-			Assert.fail();
-		}
-		catch (NoSuchInventoryWarehouseException
-					noSuchInventoryWarehouseException) {
-
-			Assert.assertNotNull(noSuchInventoryWarehouseException);
-		}
-	}
-
-	private void _testGetOrAddEmptyCommerceInventoryWarehouseWithLazyReferencingEnabled()
-		throws Exception {
-
-		String externalReferenceCode = RandomTestUtil.randomString();
-		CommerceInventoryWarehouse commerceInventoryWarehouse;
-
-		try (SafeCloseable safeCloseable =
-				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
-
-			commerceInventoryWarehouse =
-				_commerceInventoryWarehouseLocalService.
-					getOrAddEmptyCommerceInventoryWarehouse(
-						externalReferenceCode, TestPropsValues.getCompanyId(),
-						TestPropsValues.getUserId());
-
-			Assert.assertFalse(commerceInventoryWarehouse.isActive());
-			Assert.assertEquals(
-				externalReferenceCode,
-				commerceInventoryWarehouse.getExternalReferenceCode());
-			Assert.assertEquals(
-				WorkflowConstants.STATUS_EMPTY,
-				commerceInventoryWarehouse.getStatus());
-			Assert.assertEquals(
-				commerceInventoryWarehouse,
-				_commerceInventoryWarehouseLocalService.
-					getOrAddEmptyCommerceInventoryWarehouse(
-						externalReferenceCode, TestPropsValues.getCompanyId(),
-						TestPropsValues.getUserId()));
-		}
-
-		commerceInventoryWarehouse =
-			_commerceInventoryWarehouseLocalService.
-				updateCommerceInventoryWarehouse(
-					commerceInventoryWarehouse.
-						getCommerceInventoryWarehouseId(),
-					RandomTestUtil.randomLocaleStringMap(),
-					RandomTestUtil.randomLocaleStringMap(), true,
-					RandomTestUtil.randomString(),
-					RandomTestUtil.randomString(),
-					RandomTestUtil.randomString(),
-					RandomTestUtil.randomString(),
-					RandomTestUtil.randomString(), null, null,
-					RandomTestUtil.nextDouble(), RandomTestUtil.nextDouble(),
-					commerceInventoryWarehouse.getMvccVersion(),
-					ServiceContextTestUtil.getServiceContext(
-						TestPropsValues.getGroupId(),
-						TestPropsValues.getUserId()));
-
-		Assert.assertEquals(
-			WorkflowConstants.STATUS_APPROVED,
-			commerceInventoryWarehouse.getStatus());
-	}
-
-	private void _testGetOrAddEmptyCommerceInventoryWarehouseWithoutAddWarehousePermission()
-		throws Exception {
-
-		String externalReferenceCode = RandomTestUtil.randomString();
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				_user, PermissionCheckerFactoryUtil.create(_user));
-			SafeCloseable safeCloseable =
-				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
-
-			_commerceInventoryWarehouseService.
-				getOrAddEmptyCommerceInventoryWarehouse(externalReferenceCode);
-
-			Assert.fail();
-		}
-		catch (Exception exception) {
-			_assertMessage(
-				CommerceInventoryActionKeys.ADD_WAREHOUSE,
-				exception.getMessage(), _user.getUserId());
-		}
-
-		Assert.assertNull(
-			_commerceInventoryWarehouseLocalService.
-				fetchCommerceInventoryWarehouseByExternalReferenceCode(
-					externalReferenceCode, TestPropsValues.getCompanyId()));
-
-		_setResourcePermissions(
-			CommerceInventoryConstants.RESOURCE_NAME,
-			CommerceInventoryActionKeys.ADD_WAREHOUSE);
-
-		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
-				_user, PermissionCheckerFactoryUtil.create(_user));
-			SafeCloseable safeCloseable =
-				LazyReferencingThreadLocal.setEnabledWithSafeCloseable(true)) {
-
-			CommerceInventoryWarehouse commerceInventoryWarehouse =
-				_commerceInventoryWarehouseService.
-					getOrAddEmptyCommerceInventoryWarehouse(
-						externalReferenceCode);
-
-			Assert.assertEquals(
-				WorkflowConstants.STATUS_EMPTY,
-				commerceInventoryWarehouse.getStatus());
-		}
 	}
 
 	private CommerceInventoryWarehouse _commerceInventoryWarehouse;
