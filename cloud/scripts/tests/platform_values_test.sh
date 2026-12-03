@@ -186,12 +186,12 @@ function _test_derives_argocd_access_from_the_configuration {
 	_assert_bootstrap_values "${bootstrap_values}" '.platformBaseOperators.argocd == {adminLoginEnabled: true, sso: {enabled: false}}' &&
 	_assert_bootstrap_values "${bootstrap_values}" '.platformBaseConfig.argocd.sso.credentialsSecretKey == ""' &&
 	_assert "${bootstrap_values}" '.argocd.gateway | has("enabled") or has("hostname") | not' &&
-	bootstrap_values=$(_render "gcp" "$(_get_gcp_outputs)" '{"argocd": {"admin_login_enabled": false, "hostname": "argocd.example.com", "sso_credentials_secret_key": "liferay-credentials-argocd-sso", "tls_external_secret_key": "liferay-certificates-argocd"}}') &&
+	bootstrap_values=$(_render "gcp" "$(_get_gcp_outputs)" '{"argocd": {"admin_login_enabled": false, "gateway": {"hostname": "argocd.example.com", "sso_credentials_secret_key": "liferay-credentials-argocd-sso", "tls_external_secret_key": "liferay-certificates-argocd"}}}') &&
 	_assert_bootstrap_values "${bootstrap_values}" '.platformBaseOperators.argocd == {adminLoginEnabled: false, sso: {enabled: true}, url: "https://argocd.example.com"}' &&
 	_assert_bootstrap_values "${bootstrap_values}" '.platformBaseConfig.argocd.sso.credentialsSecretKey == "liferay-credentials-argocd-sso"' &&
 	_assert "${bootstrap_values}" '.argocd.gateway | .enabled and .hostname == "argocd.example.com" and .tls.externalSecretKey == "liferay-certificates-argocd"' &&
-	_assert_bootstrap_values "$(_render "gcp" "$(_get_gcp_outputs)" '{"argocd": {"hostname": "argocd.example.com"}}')" '.platformBaseOperators.argocd.url == "http://argocd.example.com"' &&
-	_assert_bootstrap_values "$(_render "gcp" "$(_get_gcp_outputs)" '{"argocd": {"sso_credentials_secret_key": "liferay-credentials-argocd-sso"}}')" '.platformBaseOperators.argocd.adminLoginEnabled == false'
+	_assert_bootstrap_values "$(_render "gcp" "$(_get_gcp_outputs)" '{"argocd": {"gateway": {"hostname": "argocd.example.com"}}}')" '.platformBaseOperators.argocd.url == "http://argocd.example.com"' &&
+	_assert_bootstrap_values "$(_render "gcp" "$(_get_gcp_outputs)" '{"argocd": {"gateway": {"hostname": "argocd.example.com", "sso_credentials_secret_key": "liferay-credentials-argocd-sso"}}}')" '.platformBaseOperators.argocd.adminLoginEnabled == false'
 }
 
 function _test_derives_the_gitops_repository_from_the_configuration {

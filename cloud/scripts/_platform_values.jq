@@ -1,6 +1,7 @@
 def bootstrap_values($configuration; $infrastructure_provider_chart_name; $liferay_chart_name):
 	.platformBaseConfig.platformComponents.values.networkPolicy.apiServerSources as $api_server_sources
 	| ($configuration.argocd // {}) as $argocd
+	| $argocd.gateway as $gateway
 	| $configuration.artifacts as $artifacts
 	| "\($configuration.deployment_name)-secret-store" as $cluster_secret_store_name
 	| $configuration.gitops.repository as $repository
@@ -22,7 +23,7 @@ def bootstrap_values($configuration; $infrastructure_provider_chart_name; $lifer
 			* {
 				argocd: {
 					sso: {
-						credentialsSecretKey: ($argocd.sso_credentials_secret_key // "")
+						credentialsSecretKey: ($gateway.sso_credentials_secret_key // "")
 					}
 				},
 				clusterSecretStore: {
@@ -44,22 +45,22 @@ def bootstrap_values($configuration; $infrastructure_provider_chart_name; $lifer
 						values: (
 							{
 								argocd: (
-									if $argocd.hostname == null then
+									if $gateway == null then
 										{}
 									else
 										{
 											gateway: (
 												{
 													enabled: true,
-													hostname: $argocd.hostname
+													hostname: $gateway.hostname
 												}
 												+ (
-													if $argocd.tls_external_secret_key == null then
+													if $gateway.tls_external_secret_key == null then
 														{}
 													else
 														{
 															tls: {
-																externalSecretKey: $argocd.tls_external_secret_key
+																externalSecretKey: $gateway.tls_external_secret_key
 															}
 														}
 													end))
@@ -94,17 +95,17 @@ def bootstrap_values($configuration; $infrastructure_provider_chart_name; $lifer
 			* {
 				argocd: (
 					{
-						adminLoginEnabled: (if $argocd.admin_login_enabled == null then ($argocd.sso_credentials_secret_key // "") == "" else $argocd.admin_login_enabled end),
+						adminLoginEnabled: (if $argocd.admin_login_enabled == null then ($gateway.sso_credentials_secret_key // "") == "" else $argocd.admin_login_enabled end),
 						sso: {
-							enabled: (($argocd.sso_credentials_secret_key // "") != "")
+							enabled: (($gateway.sso_credentials_secret_key // "") != "")
 						}
 					}
 					+ (
-						if $argocd.hostname == null then
+						if $gateway == null then
 							{}
 						else
 							{
-								url: "\(if $argocd.tls_external_secret_key == null then "http" else "https" end)://\($argocd.hostname)"
+								url: "\(if $gateway.tls_external_secret_key == null then "http" else "https" end)://\($gateway.hostname)"
 							}
 						end)),
 				networkPolicy: {

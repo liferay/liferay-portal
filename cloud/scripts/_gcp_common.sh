@@ -83,5 +83,12 @@ function validate_config_json {
 		)
 	fi
 
+	if jq --exit-status ".argocd.gateway" "${configuration_json_file}" &> /dev/null
+	then
+		required_keys+=(
+			".argocd.gateway.hostname"
+		)
+	fi
+
 	check_config_json "${configuration_json_file}" "${required_keys[@]}"
 }
