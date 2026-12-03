@@ -22,12 +22,12 @@ const AudienceVariationsNav = ({
 	assetListEntryId,
 	assetListEntryValid,
 	audiences,
+	copyAssetListEntrySegmentsEntryRelURL,
 	createAudienceURL,
 	defaultVariation,
 	deprecatedVariations,
 	getAvailableAudiencesURL,
 	portletNamespace,
-	updateVariationURL,
 	updateVariationsPriorityURL,
 	variations,
 }) => {
@@ -136,6 +136,7 @@ const AudienceVariationsNav = ({
 			{manageDeprecatedVariationsModal.open && (
 				<ManageDeprecatedVariationsModal
 					audiences={audiences}
+					copyAssetListEntrySegmentsEntryRelURL={copyAssetListEntrySegmentsEntryRelURL}
 					createAudienceURL={createAudienceURL}
 					deprecatedVariations={deprecatedVariations}
 					getAvailableAudiencesURL={getAvailableAudiencesURL}
@@ -144,7 +145,6 @@ const AudienceVariationsNav = ({
 						manageDeprecatedVariationsModal.onOpenChange(false)
 					}
 					portletNamespace={portletNamespace}
-					updateVariationURL={updateVariationURL}
 				/>
 			)}
 
@@ -214,11 +214,11 @@ AudienceVariationsNav.propTypes = {
 	assetListEntryId: PropTypes.number.isRequired,
 	assetListEntryValid: PropTypes.bool.isRequired,
 	audiences: PropTypes.array.isRequired,
+	copyAssetListEntrySegmentsEntryRelURL: PropTypes.string.isRequired,
 	createAudienceURL: PropTypes.string.isRequired,
 	defaultVariation: PropTypes.object.isRequired,
 	deprecatedVariations: PropTypes.array.isRequired,
 	getAvailableAudiencesURL: PropTypes.string.isRequired,
-	updateVariationURL: PropTypes.string.isRequired,
 	updateVariationsPriorityURL: PropTypes.string.isRequired,
 	variations: PropTypes.array.isRequired,
 };

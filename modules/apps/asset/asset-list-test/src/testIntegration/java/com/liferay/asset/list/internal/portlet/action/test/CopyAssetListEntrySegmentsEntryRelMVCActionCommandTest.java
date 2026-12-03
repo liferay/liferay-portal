@@ -71,7 +71,7 @@ import org.junit.runner.RunWith;
 )
 @RunWith(Arquillian.class)
 @Sync
-public class UpdateAssetListEntryAudienceVariationMVCActionCommandTest {
+public class CopyAssetListEntrySegmentsEntryRelMVCActionCommandTest {
 
 	@ClassRule
 	@Rule
@@ -89,134 +89,10 @@ public class UpdateAssetListEntryAudienceVariationMVCActionCommandTest {
 	}
 
 	@Test
-	public void testUpdateAssetListEntryAudienceVariationWithDynamicAssetListEntry()
-		throws Exception {
-
-		AssetListEntry assetListEntry =
-			_assetListEntryLocalService.addDynamicAssetListEntry(
-				RandomTestUtil.randomString(), TestPropsValues.getUserId(),
-				_group.getGroupId(), RandomTestUtil.randomString(),
-				_getTypeSettings(), _serviceContext);
-
-		long segmentsEntryId = RandomTestUtil.randomLong();
-		String typeSettings = _getTypeSettings();
-
-		_assetListEntryLocalService.updateAssetListEntry(
-			assetListEntry.getAssetListEntryId(), segmentsEntryId, typeSettings,
-			_serviceContext);
-
-		AudiencesEntry audiencesEntry = _addAudiencesEntry();
-
-		_updateAssetListEntryAudienceVariation(
-			assetListEntry, audiencesEntry.getExternalReferenceCode(),
-			segmentsEntryId);
-
-		AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel =
-			_assetListEntryAudienceEntryRelLocalService.
-				fetchAssetListEntryAudienceEntryRel(
-					assetListEntry.getAssetListEntryId(),
-					audiencesEntry.getExternalReferenceCode());
-
-		Assert.assertEquals(
-			typeSettings, assetListEntryAudienceEntryRel.getTypeSettings());
-
-		Assert.assertNull(
-			_assetListEntrySegmentsEntryRelLocalService.
-				fetchAssetListEntrySegmentsEntryRel(
-					assetListEntry.getAssetListEntryId(), segmentsEntryId));
-	}
-
-	@Test
-	public void testUpdateAssetListEntryAudienceVariationWithExistingAssetListEntryAudienceEntryRel()
-		throws Exception {
-
-		AssetListEntry assetListEntry =
-			_assetListEntryLocalService.addDynamicAssetListEntry(
-				RandomTestUtil.randomString(), TestPropsValues.getUserId(),
-				_group.getGroupId(), RandomTestUtil.randomString(),
-				_getTypeSettings(), _serviceContext);
-
-		AudiencesEntry audiencesEntry = _addAudiencesEntry();
-		String audienceTypeSettings = _getTypeSettings();
-
-		_assetListEntryLocalService.updateAssetListEntry(
-			assetListEntry.getAssetListEntryId(),
-			audiencesEntry.getExternalReferenceCode(), audienceTypeSettings,
-			_serviceContext);
-
-		long segmentsEntryId = RandomTestUtil.randomLong();
-
-		_assetListEntryLocalService.updateAssetListEntry(
-			assetListEntry.getAssetListEntryId(), segmentsEntryId,
-			_getTypeSettings(), _serviceContext);
-
-		_updateAssetListEntryAudienceVariation(
-			assetListEntry, audiencesEntry.getExternalReferenceCode(),
-			segmentsEntryId);
-
-		AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel =
-			_assetListEntryAudienceEntryRelLocalService.
-				fetchAssetListEntryAudienceEntryRel(
-					assetListEntry.getAssetListEntryId(),
-					audiencesEntry.getExternalReferenceCode());
-
-		Assert.assertEquals(
-			audienceTypeSettings,
-			assetListEntryAudienceEntryRel.getTypeSettings());
-
-		Assert.assertNotNull(
-			_assetListEntrySegmentsEntryRelLocalService.
-				fetchAssetListEntrySegmentsEntryRel(
-					assetListEntry.getAssetListEntryId(), segmentsEntryId));
-	}
-
-	@Test
-	public void testUpdateAssetListEntryAudienceVariationWithManualAssetListEntry()
-		throws Exception {
-
-		AssetListEntry assetListEntry =
-			_assetListEntryLocalService.addAssetListEntry(
-				RandomTestUtil.randomString(), TestPropsValues.getUserId(),
-				_group.getGroupId(), RandomTestUtil.randomString(),
-				AssetListEntryTypeConstants.TYPE_MANUAL, null, _serviceContext);
-
-		AssetEntry assetEntry1 = _addAssetEntry();
-		AssetEntry assetEntry2 = _addAssetEntry();
-
-		long segmentsEntryId = RandomTestUtil.randomLong();
-
-		_assetListEntryLocalService.addAssetEntrySelections(
-			assetListEntry.getAssetListEntryId(),
-			new long[] {assetEntry2.getEntryId(), assetEntry1.getEntryId()},
-			segmentsEntryId, _serviceContext);
-
-		AudiencesEntry audiencesEntry = _addAudiencesEntry();
-
-		_updateAssetListEntryAudienceVariation(
-			assetListEntry, audiencesEntry.getExternalReferenceCode(),
-			segmentsEntryId);
-
-		Assert.assertArrayEquals(
-			new long[] {assetEntry2.getEntryId(), assetEntry1.getEntryId()},
-			TransformUtil.transformToLongArray(
-				_assetListEntryAssetEntryRelLocalService.
-					getAssetListEntryAssetEntryRels(
-						assetListEntry.getAssetListEntryId(),
-						audiencesEntry.getExternalReferenceCode(),
-						SegmentsEntryConstants.ID_DEFAULT, QueryUtil.ALL_POS,
-						QueryUtil.ALL_POS),
-				AssetListEntryAssetEntryRel::getAssetEntryId));
-
-		Assert.assertEquals(
-			0,
-			_assetListEntryAssetEntryRelLocalService.
-				getAssetListEntryAssetEntryRelsCount(
-					assetListEntry.getAssetListEntryId(), StringPool.BLANK,
-					segmentsEntryId));
-		Assert.assertNull(
-			_assetListEntrySegmentsEntryRelLocalService.
-				fetchAssetListEntrySegmentsEntryRel(
-					assetListEntry.getAssetListEntryId(), segmentsEntryId));
+	public void testDoProcessAction() throws Exception {
+		_testDoProcessActionWithDynamicAssetListEntry();
+		_testDoProcessActionWithExistingAssetListEntryAudienceEntryRel();
+		_testDoProcessActionWithManualAssetListEntry();
 	}
 
 	private AssetEntry _addAssetEntry() {
@@ -259,7 +135,7 @@ public class UpdateAssetListEntryAudienceVariationMVCActionCommandTest {
 		).buildString();
 	}
 
-	private void _updateAssetListEntryAudienceVariation(
+	private void _processAction(
 			AssetListEntry assetListEntry, String audienceEntryERC,
 			long segmentsEntryId)
 		throws Exception {
@@ -286,6 +162,134 @@ public class UpdateAssetListEntryAudienceVariationMVCActionCommandTest {
 			new MockLiferayPortletActionResponse());
 	}
 
+	private void _testDoProcessActionWithDynamicAssetListEntry()
+		throws Exception {
+
+		AssetListEntry assetListEntry =
+			_assetListEntryLocalService.addDynamicAssetListEntry(
+				RandomTestUtil.randomString(), TestPropsValues.getUserId(),
+				_group.getGroupId(), RandomTestUtil.randomString(),
+				_getTypeSettings(), _serviceContext);
+
+		long segmentsEntryId = RandomTestUtil.randomLong();
+		String typeSettings = _getTypeSettings();
+
+		_assetListEntryLocalService.updateAssetListEntry(
+			assetListEntry.getAssetListEntryId(), segmentsEntryId, typeSettings,
+			_serviceContext);
+
+		AudiencesEntry audiencesEntry = _addAudiencesEntry();
+
+		_processAction(
+			assetListEntry, audiencesEntry.getExternalReferenceCode(),
+			segmentsEntryId);
+
+		AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel =
+			_assetListEntryAudienceEntryRelLocalService.
+				fetchAssetListEntryAudienceEntryRel(
+					assetListEntry.getAssetListEntryId(),
+					audiencesEntry.getExternalReferenceCode());
+
+		Assert.assertEquals(
+			typeSettings, assetListEntryAudienceEntryRel.getTypeSettings());
+
+		Assert.assertNull(
+			_assetListEntrySegmentsEntryRelLocalService.
+				fetchAssetListEntrySegmentsEntryRel(
+					assetListEntry.getAssetListEntryId(), segmentsEntryId));
+	}
+
+	private void _testDoProcessActionWithExistingAssetListEntryAudienceEntryRel()
+		throws Exception {
+
+		AssetListEntry assetListEntry =
+			_assetListEntryLocalService.addDynamicAssetListEntry(
+				RandomTestUtil.randomString(), TestPropsValues.getUserId(),
+				_group.getGroupId(), RandomTestUtil.randomString(),
+				_getTypeSettings(), _serviceContext);
+
+		AudiencesEntry audiencesEntry = _addAudiencesEntry();
+		String audienceTypeSettings = _getTypeSettings();
+
+		_assetListEntryLocalService.updateAssetListEntry(
+			assetListEntry.getAssetListEntryId(),
+			audiencesEntry.getExternalReferenceCode(), audienceTypeSettings,
+			_serviceContext);
+
+		long segmentsEntryId = RandomTestUtil.randomLong();
+
+		_assetListEntryLocalService.updateAssetListEntry(
+			assetListEntry.getAssetListEntryId(), segmentsEntryId,
+			_getTypeSettings(), _serviceContext);
+
+		_processAction(
+			assetListEntry, audiencesEntry.getExternalReferenceCode(),
+			segmentsEntryId);
+
+		AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel =
+			_assetListEntryAudienceEntryRelLocalService.
+				fetchAssetListEntryAudienceEntryRel(
+					assetListEntry.getAssetListEntryId(),
+					audiencesEntry.getExternalReferenceCode());
+
+		Assert.assertEquals(
+			audienceTypeSettings,
+			assetListEntryAudienceEntryRel.getTypeSettings());
+
+		Assert.assertNotNull(
+			_assetListEntrySegmentsEntryRelLocalService.
+				fetchAssetListEntrySegmentsEntryRel(
+					assetListEntry.getAssetListEntryId(), segmentsEntryId));
+	}
+
+	private void _testDoProcessActionWithManualAssetListEntry()
+		throws Exception {
+
+		AssetListEntry assetListEntry =
+			_assetListEntryLocalService.addAssetListEntry(
+				RandomTestUtil.randomString(), TestPropsValues.getUserId(),
+				_group.getGroupId(), RandomTestUtil.randomString(),
+				AssetListEntryTypeConstants.TYPE_MANUAL, null, _serviceContext);
+
+		AssetEntry assetEntry1 = _addAssetEntry();
+		AssetEntry assetEntry2 = _addAssetEntry();
+
+		long segmentsEntryId = RandomTestUtil.randomLong();
+
+		_assetListEntryLocalService.addAssetEntrySelections(
+			assetListEntry.getAssetListEntryId(),
+			new long[] {assetEntry2.getEntryId(), assetEntry1.getEntryId()},
+			segmentsEntryId, _serviceContext);
+
+		AudiencesEntry audiencesEntry = _addAudiencesEntry();
+
+		_processAction(
+			assetListEntry, audiencesEntry.getExternalReferenceCode(),
+			segmentsEntryId);
+
+		Assert.assertArrayEquals(
+			new long[] {assetEntry2.getEntryId(), assetEntry1.getEntryId()},
+			TransformUtil.transformToLongArray(
+				_assetListEntryAssetEntryRelLocalService.
+					getAssetListEntryAssetEntryRels(
+						assetListEntry.getAssetListEntryId(),
+						audiencesEntry.getExternalReferenceCode(),
+						SegmentsEntryConstants.ID_DEFAULT, QueryUtil.ALL_POS,
+						QueryUtil.ALL_POS),
+				AssetListEntryAssetEntryRel::getAssetEntryId));
+
+		Assert.assertEquals(
+			0,
+			_assetListEntryAssetEntryRelLocalService.
+				getAssetListEntryAssetEntryRelsCount(
+					assetListEntry.getAssetListEntryId(), StringPool.BLANK,
+					segmentsEntryId));
+		Assert.assertNull(
+			_assetListEntrySegmentsEntryRelLocalService.
+				fetchAssetListEntrySegmentsEntryRel(
+					assetListEntry.getAssetListEntryId(), segmentsEntryId));
+	}
+
 	@Inject
 	private AssetListEntryAssetEntryRelLocalService
 		_assetListEntryAssetEntryRelLocalService;
@@ -310,7 +314,7 @@ public class UpdateAssetListEntryAudienceVariationMVCActionCommandTest {
 	private Group _group;
 
 	@Inject(
-		filter = "mvc.command.name=/asset_list/update_asset_list_entry_audience_variation"
+		filter = "mvc.command.name=/asset_list/copy_asset_list_entry_segments_entry_rel"
 	)
 	private MVCActionCommand _mvcActionCommand;
 

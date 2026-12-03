@@ -22,6 +22,8 @@ const DEFAULT_PROPS = {
 	assetListEntryId: 1,
 	assetListEntryValid: true,
 	audiences: [{label: 'Audience 1', value: 'audience-1'}],
+	copyAssetListEntrySegmentsEntryRelURL:
+		'copyAssetListEntrySegmentsEntryRelURL',
 	createAudienceURL: 'createAudienceURL',
 	defaultVariation: {
 		active: true,
@@ -32,7 +34,6 @@ const DEFAULT_PROPS = {
 	deprecatedVariations: [],
 	getAvailableAudiencesURL: 'getAvailableAudiencesURL',
 	portletNamespace: '_portletNamespace_',
-	updateVariationURL: 'updateVariationURL',
 	updateVariationsPriorityURL: 'updateVariationsPriorityURL',
 	variations: [],
 };
@@ -232,7 +233,7 @@ describe('AudienceVariationsNav', () => {
 
 		const form = replaceSegmentButton.closest('form');
 
-		expect(form).toHaveAttribute('action', 'updateVariationURL');
+		expect(form).toHaveAttribute('action', 'copyAssetListEntrySegmentsEntryRelURL');
 		expect(form).toHaveFormValues({
 			_portletNamespace_audienceEntryERC: 'audience-1',
 			_portletNamespace_segmentsEntryId: '1',
