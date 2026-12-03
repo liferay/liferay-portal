@@ -739,6 +739,10 @@
 		},
 		{
 			"properties": {
+				"apiKey": {
+					"title": "API Key",
+					"type": "string"
+				},
 				"enabled": {
 					"default": false,
 					"title": "Enabled",
