@@ -57,12 +57,12 @@ public class WebhookCDNProvider extends BaseCDNProvider {
 			boolean softPurge)
 		throws Exception {
 
+		Http.Options options = new Http.Options();
+
 		CDNConfiguration cdnConfiguration = getCDNConfiguration(companyId);
 
 		String apiKey = SecretResolverUtil.resolve(
 			companyId, cdnConfiguration.apiKey());
-
-		Http.Options options = new Http.Options();
 
 		if (Validator.isNotNull(apiKey)) {
 			options.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey);

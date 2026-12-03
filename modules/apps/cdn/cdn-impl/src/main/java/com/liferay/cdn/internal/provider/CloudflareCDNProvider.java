@@ -61,10 +61,18 @@ public class CloudflareCDNProvider extends BaseCDNProvider {
 	}
 
 	private int _purge(long companyId, JSONObject jsonObject) throws Exception {
+		Http.Options options = new Http.Options();
+
 		CDNConfiguration cdnConfiguration = getCDNConfiguration(companyId);
 
 		String apiKey = SecretResolverUtil.resolve(
 			companyId, cdnConfiguration.apiKey());
+
+		options.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey);
+
+		options.setBody(
+			jsonObject.toString(), ContentTypes.APPLICATION_JSON,
+			StringPool.UTF8);
 
 		String endpoint = cdnConfiguration.endpoint();
 
@@ -72,12 +80,6 @@ public class CloudflareCDNProvider extends BaseCDNProvider {
 			endpoint = "https://api.cloudflare.com";
 		}
 
-		Http.Options options = new Http.Options();
-
-		options.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey);
-		options.setBody(
-			jsonObject.toString(), ContentTypes.APPLICATION_JSON,
-			StringPool.UTF8);
 		options.setLocation(
 			StringBundler.concat(
 				endpoint, "/client/v4/zones/", cdnConfiguration.serviceId(),
