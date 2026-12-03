@@ -36,19 +36,23 @@ public class JavaSystemBundleContextCheck extends BaseFileCheck {
 			}
 		}
 
-		int x = content.indexOf(_GET_BUNDLE_CONTEXT);
+		int x = -1;
 
-		while (x != -1) {
-			if (!ToolsUtil.isInsideQuotes(content, x)) {
-				addMessage(
-					fileName, _getMessage(absolutePath, content),
-					getLineNumber(content, x));
+		while (true) {
+			x = content.indexOf("SystemBundleUtil.getBundleContext()", x + 1);
+
+			if (x == -1) {
+				return content;
 			}
 
-			x = content.indexOf(_GET_BUNDLE_CONTEXT, x + 1);
-		}
+			if (ToolsUtil.isInsideQuotes(content, x)) {
+				continue;
+			}
 
-		return content;
+			addMessage(
+				fileName, _getMessage(absolutePath, content),
+				getLineNumber(content, x));
+		}
 	}
 
 	private String _getMessage(String absolutePath, String content) {
@@ -67,8 +71,5 @@ public class JavaSystemBundleContextCheck extends BaseFileCheck {
 	}
 
 	private static final String _ALLOWED_FILE_NAMES_KEY = "allowedFileNames";
-
-	private static final String _GET_BUNDLE_CONTEXT =
-		"SystemBundleUtil.getBundleContext()";
 
 }
