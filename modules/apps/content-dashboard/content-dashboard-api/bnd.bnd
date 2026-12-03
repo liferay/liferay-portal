@@ -8,6 +8,5 @@ Export-Package:\
 	com.liferay.content.dashboard.item.action.exception,\
 	com.liferay.content.dashboard.item.action.provider,\
 	com.liferay.content.dashboard.item.filter,\
-	com.liferay.content.dashboard.item.filter.exception,\
 	com.liferay.content.dashboard.item.filter.provider,\
 	com.liferay.content.dashboard.item.type
