@@ -3440,6 +3440,7 @@ public class DefaultObjectEntryManagerImpl
 
 	private Map<String, Map<String, String>> _getSubscriptionActions(
 			DTOConverterContext dtoConverterContext,
+			ModelResourcePermission<?> modelResourcePermission,
 			ObjectDefinition objectDefinition,
 			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry)
 		throws Exception {
@@ -3468,9 +3469,8 @@ public class DefaultObjectEntryManagerImpl
 						"postByExternalReferenceCodeSubscribe",
 						"postScopeScopeKeyByExternalReferenceCodeSubscribe"
 					},
-					_objectEntryService.getModelResourcePermission(
-						serviceBuilderObjectEntry.getObjectDefinitionId()),
-					objectDefinition, serviceBuilderObjectEntry, null,
+					modelResourcePermission, objectDefinition,
+					serviceBuilderObjectEntry, null,
 					dtoConverterContext.getUriInfo()));
 		}
 
@@ -3482,9 +3482,8 @@ public class DefaultObjectEntryManagerImpl
 					"postByExternalReferenceCodeUnsubscribe",
 					"postScopeScopeKeyByExternalReferenceCodeUnsubscribe"
 				},
-				_objectEntryService.getModelResourcePermission(
-					serviceBuilderObjectEntry.getObjectDefinitionId()),
-				objectDefinition, serviceBuilderObjectEntry, null,
+				modelResourcePermission, objectDefinition,
+				serviceBuilderObjectEntry, null,
 				dtoConverterContext.getUriInfo()));
 	}
 
@@ -4244,8 +4243,10 @@ public class DefaultObjectEntryManagerImpl
 					dtoConverterContext.getUriInfo())
 			).putAll(
 				_getSubscriptionActions(
-					dtoConverterContext, objectDefinition,
-					serviceBuilderObjectEntry)
+					dtoConverterContext,
+					_objectEntryService.getModelResourcePermission(
+						serviceBuilderObjectEntry.getObjectDefinitionId()),
+					objectDefinition, serviceBuilderObjectEntry)
 			).build();
 
 			for (ObjectAction objectAction :
