@@ -21,4 +21,8 @@ public interface CDNPurgeCacheTagsContributor<T> {
 
 	public long getGroupId(T model);
 
+	public default boolean isHardPurge(T originalModel, T model) {
+		return false;
+	}
+
 }

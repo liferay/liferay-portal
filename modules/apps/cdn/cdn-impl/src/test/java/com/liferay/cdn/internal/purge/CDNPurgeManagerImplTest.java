@@ -596,6 +596,64 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
 	}
 
+	@Test
+	@TestInfo("LPD-118900")
+	public void testPurgeHard() throws Exception {
+		Mockito.when(
+			_cdnProvider.purgeByCacheTags(
+				Mockito.any(), Mockito.eq(_cdnConfiguration),
+				Mockito.eq(_CREDENTIAL), Mockito.anyBoolean())
+		).thenReturn(
+			200
+		);
+
+		long groupId = RandomTestUtil.randomLong();
+		long plid = RandomTestUtil.randomLong();
+
+		BaseModel<?> baseModel = _mockBaseModel(groupId, plid);
+
+		_cdnPurgeManagerImpl.purge(null, baseModel);
+
+		long hardPurgePlid = RandomTestUtil.randomLong();
+
+		BaseModel<?> hardPurgeBaseModel = _mockBaseModel(
+			groupId, hardPurgePlid);
+
+		Mockito.when(
+			_cdnPurgeCacheTagsContributor.isHardPurge(null, hardPurgeBaseModel)
+		).thenReturn(
+			true
+		);
+
+		_cdnPurgeManagerImpl.purge(null, hardPurgeBaseModel);
+
+		_cdnPurgeManagerImpl.purge(
+			null, _mockBaseModel(groupId, hardPurgePlid));
+
+		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+
+		Mockito.verify(
+			_cdnProvider
+		).purgeByCacheTags(
+			Arrays.asList(_NAMESPACE + "layout" + hardPurgePlid),
+			_cdnConfiguration, _CREDENTIAL, false
+		);
+
+		Mockito.verify(
+			_cdnProvider
+		).purgeByCacheTags(
+			Arrays.asList(_NAMESPACE + "layout" + plid), _cdnConfiguration,
+			_CREDENTIAL, true
+		);
+
+		Mockito.verify(
+			_cdnProvider, Mockito.times(2)
+		).purgeByCacheTags(
+			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyBoolean()
+		);
+	}
+
 	private BaseModel<?> _mockBaseModel(long groupId, long... plids)
 		throws Exception {
 
