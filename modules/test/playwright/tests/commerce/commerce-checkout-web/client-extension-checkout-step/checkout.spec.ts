@@ -42,12 +42,92 @@ test(
 	}) => {
 		test.setTimeout(180000);
 
-		// Add the channel, the product and the account
+		const layout = await apiHelpers.jsonWebServicesLayout.addLayout({
+			groupId: site.id,
+			title: getRandomString(),
+		});
+
+		await page.goto(`/web${site.friendlyUrlPath}${layout.friendlyURL}`);
+
+		await widgetPagePage.addPortlet('Checkout');
+
+		const checkoutStepName = getRandomString();
+
+		const clientExtension =
+			await apiHelpers.jsonWebServicesClientExtension.addClientExtension({
+				name: getRandomString(),
+				type: 'commerceCheckoutStep',
+				typeSettings: [
+					'active=true',
+					'baseURL=http://localhost:58081',
+					`checkoutStepLabel=${getRandomString()}`,
+					`checkoutStepName=${checkoutStepName}`,
+					'checkoutStepOrder=25',
+					'continueAfterPayment=false',
+					'oAuth2ApplicationExternalReferenceCode=liferay-sample-commerce-checkout-step-oaua',
+					'order=false',
+					`paymentMethodKey=${PAYMENT_METHOD_KEY}`,
+					'sennaDisabled=false',
+					'showControls=true',
+					'visible=true',
+				].join('\n'),
+			});
 
 		const channel =
 			await apiHelpers.headlessCommerceAdminChannel.postChannel({
 				siteGroupId: site.id,
 			});
+
+		await commerceAdminChannelsPage.goto();
+
+		await (
+			await commerceAdminChannelsPage.channelsTableRowLink(channel.name)
+		).click();
+
+		await commerceAdminChannelDetailsPage.activateChannelConfiguration(
+			'Liferay Sample Commerce Payment Integration',
+			'Payment Methods'
+		);
+
+		await (
+			await commerceAdminChannelDetailsPage.generalCommerceAdminChannelTableLink(
+				'Liferay Sample Commerce Payment Integration'
+			)
+		).click();
+
+		await (
+			await commerceAdminChannelDetailsPage.sidePanelFrameNavLink(
+				'Configuration',
+				'Payment Methods'
+			)
+		).click();
+
+		const clientId = `${getRandomString()}"${getRandomString()}`;
+
+		await (
+			await commerceAdminChannelDetailsPage.sidePanelFrameInput(
+				'Type Settings',
+				'Payment Methods'
+			)
+		).fill(`clientId=${clientId}\nmode=sandbox`);
+
+		await (
+			await commerceAdminChannelDetailsPage.frameSaveButton(
+				false,
+				'Payment Methods'
+			)
+		).click();
+
+		await waitForAlert(
+			await commerceAdminChannelDetailsPage.sidePanelFrame(
+				'Payment Methods'
+			)
+		);
+
+		const account = await apiHelpers.headlessAdminUser.postAccount({
+			name: getRandomString(),
+			type: 'business',
+		});
 
 		const catalog =
 			await apiHelpers.headlessCommerceAdminCatalog.postCatalog({
@@ -75,96 +155,6 @@ test(
 				return product.skus;
 			});
 
-		const account = await apiHelpers.headlessAdminUser.postAccount({
-			name: getRandomString(),
-			type: 'business',
-		});
-
-		// Add the checkout page
-
-		const layout = await apiHelpers.jsonWebServicesLayout.addLayout({
-			groupId: site.id,
-			title: getRandomString(),
-		});
-
-		await page.goto(`/web${site.friendlyUrlPath}${layout.friendlyURL}`);
-
-		await widgetPagePage.addPortlet('Checkout');
-
-		// Add a checkout step client extension bound to the payment method
-
-		const checkoutStepName = getRandomString();
-
-		const clientExtension =
-			await apiHelpers.jsonWebServicesClientExtension.addClientExtension({
-				name: getRandomString(),
-				type: 'commerceCheckoutStep',
-				typeSettings: [
-					'active=true',
-					'baseURL=http://localhost:58081',
-					`checkoutStepLabel=${getRandomString()}`,
-					`checkoutStepName=${checkoutStepName}`,
-					'checkoutStepOrder=25',
-					'continueAfterPayment=false',
-					'oAuth2ApplicationExternalReferenceCode=liferay-sample-commerce-checkout-step-oaua',
-					'order=false',
-					`paymentMethodKey=${PAYMENT_METHOD_KEY}`,
-					'sennaDisabled=false',
-					'showControls=true',
-					'visible=true',
-				].join('\n'),
-			});
-
-		// Configure the payment method on the channel
-
-		const clientId = `${getRandomString()}"${getRandomString()}`;
-
-		await commerceAdminChannelsPage.goto();
-
-		await (
-			await commerceAdminChannelsPage.channelsTableRowLink(channel.name)
-		).click();
-
-		await commerceAdminChannelDetailsPage.activateChannelConfiguration(
-			'Liferay Sample Commerce Payment Integration',
-			'Payment Methods'
-		);
-
-		await (
-			await commerceAdminChannelDetailsPage.generalCommerceAdminChannelTableLink(
-				'Liferay Sample Commerce Payment Integration'
-			)
-		).click();
-
-		await (
-			await commerceAdminChannelDetailsPage.sidePanelFrameNavLink(
-				'Configuration',
-				'Payment Methods'
-			)
-		).click();
-
-		await (
-			await commerceAdminChannelDetailsPage.sidePanelFrameInput(
-				'Type Settings',
-				'Payment Methods'
-			)
-		).fill(`clientId=${clientId}\nmode=sandbox`);
-
-		await (
-			await commerceAdminChannelDetailsPage.frameSaveButton(
-				false,
-				'Payment Methods'
-			)
-		).click();
-
-		await waitForAlert(
-			await commerceAdminChannelDetailsPage.sidePanelFrame(
-				'Payment Methods'
-			)
-		);
-
-		// Open the checkout step
-
 		const cart = await apiHelpers.headlessCommerceDeliveryCart.postCart(
 			{
 				accountId: account.id,
@@ -188,8 +178,6 @@ test(
 			'value',
 			`sb_${clientId}`
 		);
-
-		// Delete the checkout step client extension
 
 		await apiHelpers.jsonWebServicesClientExtension.deleteClientExtension(
 			clientExtension.clientExtensionEntryId
