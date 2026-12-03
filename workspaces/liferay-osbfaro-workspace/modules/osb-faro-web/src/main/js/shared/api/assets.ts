@@ -101,7 +101,7 @@ interface ISearchAssetTypes {
 	groupId: string;
 	page?: number;
 	pageSize?: number;
-	rangeKey?: number | null;
+	rangeKey?: number;
 }
 
 export async function searchTypes({
