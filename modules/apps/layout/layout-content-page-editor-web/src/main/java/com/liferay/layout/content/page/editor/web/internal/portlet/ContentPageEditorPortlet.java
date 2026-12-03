@@ -9,6 +9,7 @@ import com.liferay.layout.content.page.editor.constants.ContentPageEditorPortlet
 import com.liferay.layout.content.page.editor.web.internal.constants.ContentPageEditorWebKeys;
 import com.liferay.layout.content.page.editor.web.internal.display.context.ContentPageEditorDisplayContext;
 import com.liferay.layout.content.page.editor.web.internal.display.context.ContentPageEditorDisplayContextProvider;
+import com.liferay.layout.security.permission.resource.LayoutContentModelResourcePermission;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
@@ -124,8 +125,10 @@ public class ContentPageEditorPortlet extends MVCPortlet {
 
 		try {
 			if ((layout == null) ||
-				!_layoutPermission.containsLayoutUpdatePermission(
-					permissionChecker, layout)) {
+				(!_layoutPermission.containsLayoutUpdatePermission(
+					permissionChecker, layout) &&
+				 !_modelResourcePermission.contains(
+					 permissionChecker, layout.getPlid(), ActionKeys.UPDATE))) {
 
 				throw new PrincipalException.MustHavePermission(
 					permissionChecker, Layout.class.getName(),
@@ -143,6 +146,9 @@ public class ContentPageEditorPortlet extends MVCPortlet {
 
 	@Reference
 	private LayoutPermission _layoutPermission;
+
+	@Reference
+	private LayoutContentModelResourcePermission _modelResourcePermission;
 
 	@Reference
 	private Portal _portal;
