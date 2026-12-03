@@ -245,6 +245,9 @@ export function LocationInput({
 											placePrediction
 										)
 									}
+									onMouseDown={(event: React.MouseEvent) =>
+										event.preventDefault()
+									}
 								>
 									{String(placePrediction.text)}
 								</ClayAutocomplete.Item>
