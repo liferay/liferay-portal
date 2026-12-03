@@ -80,6 +80,11 @@ export interface IFrontendDataSetContext {
 	onViewChange: (viewName: string) => void;
 	openModal: Function;
 	openSidePanel: Function;
+	patchItem: (
+		item: any,
+		patch: object,
+		options?: {silent?: boolean}
+	) => Promise<any>;
 	portletId?: string;
 	requestPage?: (
 		page: number,

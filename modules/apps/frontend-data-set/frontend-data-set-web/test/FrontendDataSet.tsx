@@ -847,3 +847,267 @@ describe('FrontendDataSet', () => {
 		});
 	});
 });
+
+describe('FrontendDataSet pages and item updates for a view', () => {
+	const UPDATE = {href: '/o/items/1', method: 'PATCH'};
+
+	let id: string;
+	const contexts: Array<any> = [];
+	let patchBodies: Array<any>;
+	let title: string;
+	let patchStatus: number;
+	let patchResponse: string;
+
+	function EmbeddedItemsView({items}: {items: Array<any>}) {
+		contexts.push(useContext(FrontendDataSetContext));
+
+		return (
+			<ul>
+				{items.map((item) => (
+					<li key={item.id}>{item.embedded.title}</li>
+				))}
+			</ul>
+		);
+	}
+
+	// Like the items of a CMS data set: the fields live in "embedded"
+
+	function listResponse() {
+		return JSON.stringify({
+			items: [
+				{
+					embedded: {actions: {update: UPDATE}, title},
+					id: 1,
+				},
+			],
+			lastPage: 3,
+			page: 1,
+			pageSize: 20,
+			totalCount: 41,
+		});
+	}
+
+	async function renderDataSet() {
+		render(
+			<FrontendDataSet
+				apiURL="/o/items"
+				id={id}
+				views={[{...VIEWS[0], component: EmbeddedItemsView}]}
+			/>
+		);
+
+		expect(await screen.findByText('Old')).toBeInTheDocument();
+	}
+
+	beforeEach(() => {
+		jest.clearAllMocks();
+
+		contexts.length = 0;
+
+		id = `${ID}-pages-${++fdsCount}`;
+		patchBodies = [];
+		patchResponse = JSON.stringify({id: 1, title: 'New'});
+		patchStatus = 200;
+		title = 'Old';
+
+		window.history.pushState({}, '', '/');
+
+		fetch.mockResponse(async (request) => {
+			if (request.method === 'PATCH') {
+				patchBodies.push(await request.json());
+
+				title = 'New';
+
+				return {body: patchResponse, status: patchStatus};
+			}
+
+			return listResponse();
+		});
+	});
+
+	// Toasts outlive the test that opened them, so tests count them
+
+	function countSuccessToasts() {
+		return screen.queryAllByText('item-was-successfully-updated').length;
+	}
+
+	function getContext() {
+		return contexts[contexts.length - 1];
+	}
+
+	function getItem() {
+		return {
+			actions: {update: UPDATE},
+			embedded: {title},
+			id: 1,
+		};
+	}
+
+	it('updates an item and resolves with the item as the list shows it', async () => {
+		await renderDataSet();
+
+		const toasts = countSuccessToasts();
+
+		let updatedItem: any;
+
+		await act(async () => {
+			updatedItem = await getContext().patchItem(getItem(), {
+				title: 'New',
+			});
+		});
+
+		expect(patchBodies).toEqual([{title: 'New'}]);
+		expect(updatedItem.embedded.title).toBe('New');
+		expect(await screen.findByText('New')).toBeInTheDocument();
+		await waitFor(() => expect(countSuccessToasts()).toBe(toasts + 1));
+	});
+
+	it('keeps the view mounted while it refreshes the data after an update', async () => {
+		await renderDataSet();
+
+		const list = screen.getByText('Old').closest('ul');
+
+		await act(async () => {
+			await getContext().patchItem(getItem(), {title: 'New'});
+		});
+
+		expect(screen.getByText('New').closest('ul')).toBe(list);
+	});
+
+	it('shows no toast when the update is silent', async () => {
+		await renderDataSet();
+
+		const toasts = countSuccessToasts();
+
+		await act(async () => {
+			await getContext().patchItem(
+				getItem(),
+				{title: 'New'},
+				{silent: true}
+			);
+		});
+
+		await settle();
+
+		expect(countSuccessToasts()).toBe(toasts);
+	});
+
+	it('still resolves when the update answers without a body', async () => {
+		patchResponse = '';
+
+		await renderDataSet();
+
+		let updatedItem: any;
+
+		await act(async () => {
+			updatedItem = await getContext().patchItem(getItem(), {
+				title: 'New',
+			});
+		});
+
+		expect(updatedItem.embedded.title).toBe('New');
+	});
+
+	it('rejects without a request when the item has no update action', async () => {
+		await renderDataSet();
+
+		await expect(
+			getContext().patchItem({embedded: {title}, id: 1}, {title: 'New'})
+		).rejects.toThrow();
+
+		expect(patchBodies).toEqual([]);
+	});
+
+	it('rejects and shows an error toast when the update fails', async () => {
+		patchResponse = JSON.stringify({title: 'Not allowed'});
+		patchStatus = 403;
+
+		await renderDataSet();
+
+		await act(async () => {
+			await expect(
+				getContext().patchItem(getItem(), {title: 'New'})
+			).rejects.toThrow('Not allowed');
+		});
+
+		expect(await screen.findByText('Not allowed')).toBeInTheDocument();
+	});
+
+	it('does not show an error toast for a silent update that fails', async () => {
+		patchResponse = JSON.stringify({title: 'Silent failure'});
+		patchStatus = 500;
+
+		await renderDataSet();
+
+		await act(async () => {
+			await expect(
+				getContext().patchItem(
+					getItem(),
+					{title: 'New'},
+					{silent: true}
+				)
+			).rejects.toThrow();
+		});
+
+		await settle();
+
+		expect(screen.queryByText('Silent failure')).not.toBeInTheDocument();
+	});
+
+	it('requests a page of the size the view asks for', async () => {
+		await renderDataSet();
+
+		fetch.mockClear();
+
+		let page: any;
+
+		await act(async () => {
+			page = await getContext().requestPage(2, undefined, 100);
+		});
+
+		const url = new URL(fetch.mock.calls[0][0] as string, 'http://x');
+
+		expect(url.searchParams.get('page')).toBe('2');
+		expect(url.searchParams.get('pageSize')).toBe('100');
+		expect(page.totalCount).toBe(41);
+		expect(page.stale).toBe(false);
+		expect(page.items[0].embedded.title).toBe('Old');
+	});
+
+	it.each([0, -1, 1.5, NaN])(
+		'rejects the page size %p without a request',
+		async (pageSize) => {
+			await renderDataSet();
+
+			fetch.mockClear();
+
+			await expect(
+				getContext().requestPage(1, undefined, pageSize)
+			).rejects.toThrow();
+
+			expect(fetch).not.toHaveBeenCalled();
+		}
+	);
+
+	it('marks a page as stale when the data set reloads after it was requested', async () => {
+		await renderDataSet();
+
+		const requests = mockPendingRequests();
+
+		let page: Promise<any>;
+
+		act(() => {
+			page = getContext().requestPage(2);
+		});
+
+		await waitFor(() => expect(requests).toHaveLength(1));
+
+		await userEvent.type(screen.getByRole('searchbox'), 'a{Enter}');
+
+		await waitFor(() => expect(requests).toHaveLength(2));
+
+		act(() => requests[0].resolve(listResponse()));
+
+		expect((await page!).stale).toBe(true);
+	});
+});

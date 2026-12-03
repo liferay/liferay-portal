@@ -3,11 +3,17 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import {getObjectValueFromPath, navigate} from 'frontend-js-web';
 import React, {useContext, useEffect, useMemo, useRef, useState} from 'react';
 
 import FrontendDataSetContext, {
 	IFrontendDataSetContext,
 } from '../../FrontendDataSetContext';
+import filterItemActions from '../../utils/actionItems/filterItemActions';
+import formatActionURL from '../../utils/actionItems/formatActionURL';
+import handleActionClick from '../../utils/actionItems/handleActionClick';
+import canUpdateItem from '../../utils/canUpdateItem';
+import {EItemActionsType, IItemsActions} from '../../utils/types';
 import ViewErrorAlert from '../ViewErrorAlert';
 
 import type {
@@ -15,6 +21,7 @@ import type {
 	FDSVisualizationModeArgs,
 	FDSVisualizationModeInstance,
 	FDSVisualizationModeItem,
+	FDSVisualizationModeItemAction,
 	FDSVisualizationModeSchema,
 } from '@liferay/js-api/data-set';
 
@@ -77,6 +84,35 @@ function logError(
 	);
 }
 
+function flattenActions(actions: Array<IItemsActions>): Array<IItemsActions> {
+	return actions.flatMap((action) =>
+		action.type === EItemActionsType.GROUP ||
+		action.type === EItemActionsType.CONTEXTUAL
+			? flattenActions(action.items ?? [])
+			: [action]
+	);
+}
+
+function isItemSelected({
+	allItemsSelectedActive,
+	item,
+	selectedItemsKey,
+	selectedItemsValue,
+}: Pick<
+	IFrontendDataSetContext,
+	'allItemsSelectedActive' | 'selectedItemsKey' | 'selectedItemsValue'
+> & {item: FDSVisualizationModeItem}) {
+	const itemKey = getObjectValueFromPath({
+		object: item,
+		path: selectedItemsKey,
+	});
+
+	return (
+		allItemsSelectedActive ||
+		!!selectedItemsValue?.some((value) => String(value) === String(itemKey))
+	);
+}
+
 export default function ClientExtensionView({
 	items,
 	moduleURL,
@@ -84,6 +120,8 @@ export default function ClientExtensionView({
 	schema,
 	visualizationMode,
 }: IClientExtensionViewProps) {
+	const context: IFrontendDataSetContext = useContext(FrontendDataSetContext);
+
 	const {
 		loadData,
 		requestPage,
@@ -92,16 +130,18 @@ export default function ClientExtensionView({
 		selectedItemsValue,
 		selectionType,
 		total,
-	}: IFrontendDataSetContext = useContext(FrontendDataSetContext);
+	} = context;
 
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [error, setError] = useState(false);
 	const instanceRef = useRef<FDSVisualizationModeInstance | null>(null);
+	const contextRef = useRef(context);
 	const loadDataRef = useRef(loadData);
 	const requestPageRef = useRef(requestPage);
 	const onItemSelectionChangeRef = useRef(onItemSelectionChange);
 
 	useEffect(() => {
+		contextRef.current = context;
 		loadDataRef.current = loadData;
 		requestPageRef.current = requestPage;
 		onItemSelectionChangeRef.current = onItemSelectionChange;
@@ -113,6 +153,69 @@ export default function ClientExtensionView({
 
 	const args = useMemo<FDSVisualizationModeArgs>(
 		() => ({
+			canUpdateItem,
+			getItemActions: (item) => {
+				const current = contextRef.current;
+
+				const actions =
+					(current.itemsActions?.length && current.itemsActions) ||
+					item.actionDropdownItems;
+
+				if (!actions) {
+					return [];
+				}
+
+				const itemId = getObjectValueFromPath({
+					object: item,
+					path: current.selectedItemsKey,
+				});
+
+				return flattenActions(
+					filterItemActions({
+						actions: actions as Array<IItemsActions>,
+						infoPanelOpen: current.infoPanelOpen,
+						itemData: item,
+						selectable: current.selectable,
+						selectedItemsKey: current.selectedItemsKey,
+						selectedItemsValue: current.selectedItemsValue,
+					})
+				).map<FDSVisualizationModeItemAction>((action) => ({
+					disabled: !!action.disabled,
+					execute: () => {
+						handleActionClick({
+							...contextRef.current,
+							action,
+							event: new Event('click'),
+							fdsName: contextRef.current.id,
+							isItemSelected: isItemSelected({
+								...contextRef.current,
+								item,
+							}),
+							itemData: item,
+							itemId,
+							items,
+							onItemSelectionChange:
+								onItemSelectionChangeRef.current,
+						});
+
+						if (
+							(!action.target || action.target === 'link') &&
+							action.href &&
+							!action.data?.confirmationMessage
+						) {
+							navigate(
+								formatActionURL(
+									action.href,
+									item,
+									action.target
+								)
+							);
+						}
+					},
+					icon: action.icon,
+					label: action.label ?? '',
+				}));
+			},
 			items,
 			loadData: async () => {
 				await loadDataRef.current();
@@ -153,6 +256,8 @@ export default function ClientExtensionView({
 						}
 					: undefined,
 			total: total ?? items.length,
+			updateItem: (item, patch, options) =>
+				contextRef.current.patchItem(item, patch, options),
 		}),
 		[
 			items,

@@ -57,6 +57,7 @@ import Modal from './modal/Modal';
 
 import SidePanel from './side_panel/SidePanel';
 import filterCreationActions from './utils/actionItems/filterCreationActions';
+import canUpdateItem from './utils/canUpdateItem';
 import {readConfigFromURL} from './utils/configInURL';
 import {IConnectedFDSState} from './utils/connection/types';
 import {useOfferedCustomConfigs} from './utils/connection/useOfferedCustomConfigs';
@@ -1556,14 +1557,19 @@ const FrontendDataSetContent = ({
 	);
 
 	const refreshData = useCallback(
-		(successNotification?: ISuccessNotification) => {
+		(
+			successNotification?: ISuccessNotification,
+			{background}: {background?: boolean} = {}
+		) => {
 			const request = requestData();
 
 			if (!request) {
 				return Promise.resolve();
 			}
 
-			setDataLoading(true);
+			if (!background) {
+				setDataLoading(true);
+			}
 
 			return request
 				.then(({data, stale}) => {
@@ -1602,7 +1608,9 @@ const FrontendDataSetContent = ({
 					return data;
 				})
 				.catch((error) => {
-					setDataLoading(false);
+					if (!background) {
+						setDataLoading(false);
+					}
 
 					throw error;
 				});
@@ -2364,6 +2372,42 @@ const FrontendDataSetContent = ({
 			});
 	}
 
+	function requestItemUpdate(item: any, body: object) {
+		const {href, method} = item.actions.update;
+
+		return fetch(href, {
+			body: JSON.stringify(body),
+			headers: {
+				'Accept': 'application/json',
+				'Content-Type': 'application/json',
+			},
+			method,
+		}).then((response) => {
+			if (!response.ok) {
+				return response
+					.json()
+					.then((jsonResponse) =>
+						Promise.reject(new Error(jsonResponse.title))
+					);
+			}
+
+			return response;
+		});
+	}
+
+	function reportItemUpdateError(error: any, silent?: boolean): never {
+		logError(error);
+
+		if (!silent) {
+			openToast({
+				message: escapeHTML(String(error.message ?? '')),
+				type: 'danger',
+			});
+		}
+
+		throw error;
+	}
+
 	function applyItemInlineUpdates(itemKey: any) {
 		const itemToBeUpdated = items.find(
 			(item) =>
@@ -2375,28 +2419,13 @@ const FrontendDataSetContent = ({
 
 		const defaultBody = inlineEditingSettings?.defaultBodyContent || {};
 
-		return fetch(itemToBeUpdated.actions.update.href, {
-			body: JSON.stringify({
-				...defaultBody,
-				...formatItemChanges(itemsChanges[itemKey]),
-			}),
-			headers: {
-				'Accept': 'application/json',
-				'Content-Type': 'application/json',
-			},
-			method: itemToBeUpdated.actions.update.method,
+		return requestItemUpdate(itemToBeUpdated, {
+			...defaultBody,
+			...formatItemChanges(itemsChanges[itemKey]),
 		})
-			.then((response) => {
+			.then(() => {
 				if (!isMounted()) {
 					return;
-				}
-
-				if (!response.ok) {
-					return response
-						.json()
-						.then((jsonResponse) =>
-							Promise.reject(new Error(jsonResponse.title))
-						);
 				}
 
 				toggleItemInlineEdit(itemKey);
@@ -2408,15 +2437,54 @@ const FrontendDataSetContent = ({
 					showSuccessNotification: true,
 				});
 			})
-			.catch((error) => {
-				logError(error);
-				openToast({
-					message: escapeHTML(String(error.message ?? '')),
-					type: 'danger',
-				});
+			.catch(reportItemUpdateError);
+	}
 
-				throw error;
-			});
+	function patchItem(
+		item: any,
+		patch: object,
+		{silent}: {silent?: boolean} = {}
+	) {
+		if (!canUpdateItem(item)) {
+			return Promise.reject(new Error('The item cannot be updated'));
+		}
+
+		const itemKey = getObjectValueFromPath({
+			object: item,
+			path: selectedItemsKey,
+		});
+
+		return requestItemUpdate(item, patch)
+			.then(async (response) => {
+				const updatedItem = await response.json().catch(() => item);
+
+				const data = (await refreshData(undefined, {
+					background: true,
+				}).catch(() => undefined)) as IDataSetData | undefined;
+
+				return (
+					transformDataSetItems(data?.items ?? []).find(
+						(refreshedItem) =>
+							getObjectValueFromPath({
+								object: refreshedItem,
+								path: selectedItemsKey,
+							}) === itemKey
+					) ?? transformDataSetItems([updatedItem])[0]
+				);
+			})
+			.then((updatedItem) => {
+				if (isMounted() && !silent) {
+					openToast({
+						message: Liferay.Language.get(
+							'item-was-successfully-updated'
+						),
+						type: 'success',
+					});
+				}
+
+				return updatedItem;
+			})
+			.catch((error) => reportItemUpdateError(error, silent));
 	}
 
 	function forceSortsUpdate(sorts: TSort[]) {
@@ -2563,6 +2631,7 @@ const FrontendDataSetContent = ({
 				},
 				openModal,
 				openSidePanel,
+				patchItem,
 				portletId,
 				requestPage,
 				saveDataSetUserConfigurationURL,

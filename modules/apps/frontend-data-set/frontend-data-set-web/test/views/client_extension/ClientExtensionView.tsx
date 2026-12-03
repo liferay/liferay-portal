@@ -456,3 +456,151 @@ describe('ClientExtensionView page loading', () => {
 		expect(destroy).not.toHaveBeenCalled();
 	});
 });
+
+describe('ClientExtensionView item updates and actions', () => {
+	const UPDATABLE_ITEM = {
+		actions: {update: {href: '/o/items/1', method: 'PATCH'}},
+		id: 1,
+		name: 'Sample1',
+	};
+
+	const READ_ONLY_ITEM = {actions: {}, id: 2, name: 'Sample2'};
+
+	const onClick = jest.fn();
+
+	const renderItemsView = ({
+		patchItem = jest.fn(),
+	}: {
+		patchItem?: jest.Mock;
+	} = {}) => {
+		const update = jest.fn();
+		const visualizationMode = jest.fn(() => ({destroy, update}));
+
+		const ClientExtensionView = getClientExtensionViewComponent(
+			visualizationMode,
+			`default from ${MODULE_URL}`
+		);
+
+		render(
+			<FrontendDataSetContext.Provider
+				value={
+					{
+						itemsActions: [
+							{icon: 'pencil', label: 'Edit', onClick},
+							{
+								items: [
+									{
+										icon: 'trash',
+										isVisible: (item: any) => item.id === 1,
+										label: 'Delete',
+									},
+								],
+								label: 'More',
+								type: 'group',
+							},
+						],
+						loadData: jest.fn(),
+						onActionDropdownItemClick: jest.fn(),
+						patchItem,
+						selectedItemsKey: 'id',
+						selectedItemsValue: [],
+					} as any
+				}
+			>
+				<ClientExtensionView
+					items={[UPDATABLE_ITEM, READ_ONLY_ITEM]}
+					onItemSelectionChange={jest.fn()}
+				/>
+			</FrontendDataSetContext.Provider>
+		);
+
+		const args: FDSVisualizationModeArgs =
+			update.mock.calls[update.mock.calls.length - 1][0];
+
+		return args;
+	};
+
+	beforeEach(() => {
+		jest.clearAllMocks();
+	});
+
+	it('tells which items the user can update', () => {
+		const args = renderItemsView();
+
+		expect(args.canUpdateItem(UPDATABLE_ITEM)).toBe(true);
+		expect(args.canUpdateItem(READ_ONLY_ITEM)).toBe(false);
+	});
+
+	it('updates an item through the data set and resolves with its result', async () => {
+		const patchItem = jest
+			.fn()
+			.mockResolvedValue({...UPDATABLE_ITEM, name: 'Renamed'});
+
+		const args = renderItemsView({patchItem});
+
+		await expect(
+			args.updateItem(UPDATABLE_ITEM, {name: 'Renamed'})
+		).resolves.toEqual({...UPDATABLE_ITEM, name: 'Renamed'});
+
+		expect(patchItem).toHaveBeenCalledWith(
+			UPDATABLE_ITEM,
+			{name: 'Renamed'},
+			undefined
+		);
+	});
+
+	it('lets the client extension update an item silently', async () => {
+		const patchItem = jest.fn().mockResolvedValue(UPDATABLE_ITEM);
+
+		const args = renderItemsView({patchItem});
+
+		await args.updateItem(
+			UPDATABLE_ITEM,
+			{name: 'Renamed'},
+			{silent: true}
+		);
+
+		expect(patchItem).toHaveBeenCalledWith(
+			UPDATABLE_ITEM,
+			{name: 'Renamed'},
+			{silent: true}
+		);
+	});
+
+	it('rejects when the data set cannot update the item', async () => {
+		const args = renderItemsView({
+			patchItem: jest.fn().mockRejectedValue(new Error('Failed')),
+		});
+
+		await expect(
+			args.updateItem(READ_ONLY_ITEM, {name: 'Renamed'})
+		).rejects.toThrow('Failed');
+	});
+
+	it('lists the actions of an item as a flat list, without the ones hidden for it', () => {
+		const args = renderItemsView();
+
+		expect(
+			args
+				.getItemActions(UPDATABLE_ITEM)
+				.map(({icon, label}) => ({icon, label}))
+		).toEqual([
+			{icon: 'pencil', label: 'Edit'},
+			{icon: 'trash', label: 'Delete'},
+		]);
+
+		expect(
+			args.getItemActions(READ_ONLY_ITEM).map(({label}) => label)
+		).toEqual(['Edit']);
+	});
+
+	it('runs an action for its item', () => {
+		const args = renderItemsView();
+
+		args.getItemActions(UPDATABLE_ITEM)[0].execute();
+
+		expect(onClick).toHaveBeenCalledWith(
+			expect.objectContaining({itemData: UPDATABLE_ITEM})
+		);
+	});
+});
