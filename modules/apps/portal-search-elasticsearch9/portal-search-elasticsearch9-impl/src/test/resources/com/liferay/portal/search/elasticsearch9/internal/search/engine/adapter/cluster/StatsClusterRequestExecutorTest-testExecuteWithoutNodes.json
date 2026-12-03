@@ -1,0 +1,713 @@
+{
+	"_nodes": {
+		"failed": 0,
+		"successful": 0,
+		"total": 0
+	},
+	"ccs": {
+		"_search": {
+			"clients": {
+			},
+			"clusters": {
+			},
+			"failure_reasons": {
+			},
+			"features": {
+			},
+			"remotes_per_search_avg": 0.0,
+			"remotes_per_search_max": 0,
+			"skipped": 0,
+			"success": 0,
+			"took": {
+				"avg": 0,
+				"max": 0,
+				"p90": 0
+			},
+			"took_mrt_false": {
+				"avg": 0,
+				"max": 0,
+				"p90": 0
+			},
+			"took_mrt_true": {
+				"avg": 0,
+				"max": 0,
+				"p90": 0
+			},
+			"total": 0
+		}
+	},
+	"cluster_name": "LiferayElasticsearchCluster",
+	"cluster_uuid": "uDtEJK22RFiYlclHZ5fVHQ",
+	"indices": {
+		"analysis": {
+			"analyzer_types": [
+				{
+					"count": 60,
+					"index_count": 3,
+					"name": "custom"
+				}
+			],
+			"built_in_analyzers": [
+				{
+					"count": 9,
+					"index_count": 3,
+					"name": "1_10_ngram"
+				},
+				{
+					"count": 39,
+					"index_count": 5,
+					"name": "arabic"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "basque"
+				},
+				{
+					"count": 42,
+					"index_count": 5,
+					"name": "brazilian"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "bulgarian"
+				},
+				{
+					"count": 42,
+					"index_count": 5,
+					"name": "catalan"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "cjk"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "czech"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "danish"
+				},
+				{
+					"count": 42,
+					"index_count": 5,
+					"name": "dutch"
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "email_lowercase"
+				},
+				{
+					"count": 68,
+					"index_count": 5,
+					"name": "english"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "estonian"
+				},
+				{
+					"count": 39,
+					"index_count": 5,
+					"name": "finnish"
+				},
+				{
+					"count": 48,
+					"index_count": 5,
+					"name": "french"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "galician"
+				},
+				{
+					"count": 47,
+					"index_count": 5,
+					"name": "german"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "greek"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "hindi"
+				},
+				{
+					"count": 39,
+					"index_count": 5,
+					"name": "hungarian"
+				},
+				{
+					"count": 6,
+					"index_count": 1,
+					"name": "italian"
+				},
+				{
+					"count": 12,
+					"index_count": 3,
+					"name": "keyword_lowercase"
+				},
+				{
+					"count": 39,
+					"index_count": 5,
+					"name": "kuromoji"
+				},
+				{
+					"count": 34,
+					"index_count": 2,
+					"name": "liferay_analyzer_ar"
+				},
+				{
+					"count": 37,
+					"index_count": 2,
+					"name": "liferay_analyzer_ca"
+				},
+				{
+					"count": 42,
+					"index_count": 2,
+					"name": "liferay_analyzer_de"
+				},
+				{
+					"count": 63,
+					"index_count": 2,
+					"name": "liferay_analyzer_en"
+				},
+				{
+					"count": 47,
+					"index_count": 2,
+					"name": "liferay_analyzer_es"
+				},
+				{
+					"count": 34,
+					"index_count": 2,
+					"name": "liferay_analyzer_fi"
+				},
+				{
+					"count": 43,
+					"index_count": 2,
+					"name": "liferay_analyzer_fr"
+				},
+				{
+					"count": 34,
+					"index_count": 2,
+					"name": "liferay_analyzer_hu"
+				},
+				{
+					"count": 6,
+					"index_count": 1,
+					"name": "liferay_analyzer_it"
+				},
+				{
+					"count": 34,
+					"index_count": 2,
+					"name": "liferay_analyzer_ja"
+				},
+				{
+					"count": 37,
+					"index_count": 2,
+					"name": "liferay_analyzer_nl"
+				},
+				{
+					"count": 37,
+					"index_count": 2,
+					"name": "liferay_analyzer_pt_BR"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "liferay_analyzer_pt_PT"
+				},
+				{
+					"count": 34,
+					"index_count": 2,
+					"name": "liferay_analyzer_sv"
+				},
+				{
+					"count": 37,
+					"index_count": 2,
+					"name": "liferay_analyzer_zh"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "lithuanian"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "norwegian"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "persian"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "polish"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "portuguese"
+				},
+				{
+					"count": 9,
+					"index_count": 3,
+					"name": "reverse_keyword_lowercase"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "romanian"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "russian"
+				},
+				{
+					"count": 42,
+					"index_count": 5,
+					"name": "smartcn"
+				},
+				{
+					"count": 52,
+					"index_count": 5,
+					"name": "spanish"
+				},
+				{
+					"count": 39,
+					"index_count": 5,
+					"name": "swedish"
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "text_whitespace_lowercase"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "thai"
+				},
+				{
+					"count": 3,
+					"index_count": 1,
+					"name": "turkish"
+				}
+			],
+			"built_in_char_filters": [
+			],
+			"built_in_filters": [
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "arabic_normalization"
+				},
+				{
+					"count": 6,
+					"index_count": 3,
+					"name": "cjk_width"
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "decimal_digit"
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "german_normalization"
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "ja_stop"
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "kuromoji_baseform"
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "kuromoji_part_of_speech"
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "kuromoji_stemmer"
+				},
+				{
+					"count": 60,
+					"index_count": 3,
+					"name": "lowercase"
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "reverse"
+				}
+			],
+			"built_in_tokenizers": [
+				{
+					"count": 9,
+					"index_count": 3,
+					"name": "keyword"
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "kuromoji_tokenizer"
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "smartcn_tokenizer"
+				},
+				{
+					"count": 39,
+					"index_count": 3,
+					"name": "standard"
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "uax_url_email"
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "whitespace"
+				}
+			],
+			"char_filter_types": [
+			],
+			"filter_types": [
+				{
+					"count": 9,
+					"index_count": 3,
+					"name": "elision"
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "ngram"
+				},
+				{
+					"count": 42,
+					"index_count": 3,
+					"name": "stemmer"
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "stemmer_override"
+				},
+				{
+					"count": 42,
+					"index_count": 3,
+					"name": "stop"
+				},
+				{
+					"count": 45,
+					"index_count": 3,
+					"name": "synonym_graph"
+				}
+			],
+			"synonyms": {
+				"inline": {
+					"count": 45,
+					"index_count": 3
+				}
+			},
+			"tokenizer_types": [
+			]
+		},
+		"completion": {
+			"size_in_bytes": 0
+		},
+		"count": 0,
+		"dense_vector": {
+			"value_count": 0
+		},
+		"docs": {
+			"count": 0,
+			"deleted": 0,
+			"total_size_in_bytes": 0
+		},
+		"fielddata": {
+			"evictions": 0,
+			"global_ordinals": {
+				"build_time_in_millis": 0
+			},
+			"memory_size_in_bytes": 0
+		},
+		"mappings": {
+			"field_types": [
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "binary",
+					"script_count": 0
+				},
+				{
+					"count": 27,
+					"index_count": 10,
+					"name": "boolean",
+					"script_count": 0
+				},
+				{
+					"count": 78,
+					"index_count": 25,
+					"name": "date",
+					"script_count": 0
+				},
+				{
+					"count": 12,
+					"index_count": 3,
+					"name": "double",
+					"script_count": 0
+				},
+				{
+					"count": 24,
+					"index_count": 14,
+					"name": "float",
+					"script_count": 0
+				},
+				{
+					"count": 3,
+					"index_count": 3,
+					"name": "geo_point",
+					"script_count": 0
+				},
+				{
+					"count": 225,
+					"index_count": 2,
+					"name": "icu_collation_keyword",
+					"script_count": 0
+				},
+				{
+					"count": 37,
+					"index_count": 11,
+					"name": "integer",
+					"script_count": 0
+				},
+				{
+					"count": 828,
+					"index_count": 25,
+					"name": "keyword",
+					"script_count": 0
+				},
+				{
+					"count": 176,
+					"index_count": 22,
+					"name": "long",
+					"script_count": 0
+				},
+				{
+					"count": 10,
+					"index_count": 6,
+					"name": "nested",
+					"script_count": 0
+				},
+				{
+					"count": 1035,
+					"index_count": 10,
+					"name": "text",
+					"script_count": 0
+				}
+			],
+			"runtime_field_types": [
+			],
+			"source_modes": {
+				"stored": 25
+			},
+			"total_deduplicated_field_count": 2384,
+			"total_deduplicated_mapping_size_in_bytes": 26566,
+			"total_field_count": 2458
+		},
+		"query_cache": {
+			"cache_count": 0,
+			"cache_size": 0,
+			"evictions": 0,
+			"hit_count": 0,
+			"memory_size_in_bytes": 0,
+			"miss_count": 0,
+			"total_count": 0
+		},
+		"search": {
+			"queries": {
+			},
+			"rescorers": {
+			},
+			"retrievers": {
+			},
+			"sections": {
+			},
+			"total": 0
+		},
+		"segments": {
+			"count": 0,
+			"doc_values_memory_in_bytes": 0,
+			"file_sizes": {
+			},
+			"fixed_bit_set_memory_in_bytes": 0,
+			"index_writer_memory_in_bytes": 0,
+			"max_unsafe_auto_id_timestamp": -9223372036854775808,
+			"memory_in_bytes": 0,
+			"norms_memory_in_bytes": 0,
+			"points_memory_in_bytes": 0,
+			"stored_fields_memory_in_bytes": 0,
+			"term_vectors_memory_in_bytes": 0,
+			"terms_memory_in_bytes": 0,
+			"version_map_memory_in_bytes": 0
+		},
+		"shards": {
+		},
+		"sparse_vector": {
+			"value_count": 0
+		},
+		"store": {
+			"reserved_in_bytes": 0,
+			"size_in_bytes": 0,
+			"total_data_set_size_in_bytes": 0
+		},
+		"versions": [
+			{
+				"index_count": 25,
+				"primary_shard_count": 25,
+				"total_primary_bytes": 0,
+				"version": "8.19.9-8.19.23"
+			}
+		]
+	},
+	"nodes": {
+		"count": {
+			"coordinating_only": 0,
+			"data": 0,
+			"data_cold": 0,
+			"data_content": 0,
+			"data_frozen": 0,
+			"data_hot": 0,
+			"data_warm": 0,
+			"index": 0,
+			"ingest": 0,
+			"master": 0,
+			"ml": 0,
+			"remote_cluster_client": 0,
+			"search": 0,
+			"total": 0,
+			"transform": 0,
+			"voting_only": 0
+		},
+		"discovery_types": {
+		},
+		"fs": {
+			"available_in_bytes": 0,
+			"free_in_bytes": 0,
+			"total_in_bytes": 0
+		},
+		"indexing_pressure": {
+			"memory": {
+				"current": {
+					"all_in_bytes": 0,
+					"combined_coordinating_and_primary_in_bytes": 0,
+					"coordinating_in_bytes": 0,
+					"primary_in_bytes": 0,
+					"replica_in_bytes": 0
+				},
+				"limit_in_bytes": 0,
+				"total": {
+					"all_in_bytes": 0,
+					"combined_coordinating_and_primary_in_bytes": 0,
+					"coordinating_in_bytes": 0,
+					"coordinating_rejections": 0,
+					"primary_document_rejections": 0,
+					"primary_in_bytes": 0,
+					"primary_rejections": 0,
+					"replica_in_bytes": 0,
+					"replica_rejections": 0
+				}
+			}
+		},
+		"ingest": {
+			"number_of_pipelines": 0,
+			"processor_stats": {
+			}
+		},
+		"jvm": {
+			"max_uptime_in_millis": 0,
+			"mem": {
+				"heap_max_in_bytes": 0,
+				"heap_used_in_bytes": 0
+			},
+			"threads": 0,
+			"versions": [
+			]
+		},
+		"network_types": {
+			"http_types": {
+			},
+			"transport_types": {
+			}
+		},
+		"os": {
+			"allocated_processors": 0,
+			"architectures": [
+			],
+			"available_processors": 0,
+			"mem": {
+				"adjusted_total_in_bytes": 0,
+				"free_in_bytes": 0,
+				"free_percent": 0,
+				"total_in_bytes": 0,
+				"used_in_bytes": 0,
+				"used_percent": 0
+			},
+			"names": [
+			],
+			"pretty_names": [
+			]
+		},
+		"packaging_types": [
+		],
+		"plugins": [
+		],
+		"process": {
+			"cpu": {
+				"percent": 0
+			}
+		},
+		"versions": [
+		]
+	},
+	"repositories": {
+	},
+	"snapshots": {
+		"current_counts": {
+			"cleanups": 0,
+			"concurrent_operations": 0,
+			"shard_snapshots": 0,
+			"snapshot_deletions": 0,
+			"snapshots": 0
+		},
+		"repositories": {
+		}
+	},
+	"timestamp": 1796337772521
+}

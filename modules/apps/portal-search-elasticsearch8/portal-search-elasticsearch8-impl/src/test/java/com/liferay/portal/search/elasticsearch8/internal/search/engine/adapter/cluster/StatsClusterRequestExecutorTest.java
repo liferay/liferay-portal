@@ -11,10 +11,10 @@ import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import co.elastic.clients.transport.ElasticsearchTransport;
 import co.elastic.clients.transport.JsonEndpoint;
 
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchClientResolver;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchConnectionFixture;
-import com.liferay.portal.search.engine.adapter.cluster.ClusterHealthStatus;
 import com.liferay.portal.search.engine.adapter.cluster.StatsClusterRequest;
 import com.liferay.portal.search.engine.adapter.cluster.StatsClusterResponse;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -24,9 +24,7 @@ import jakarta.json.stream.JsonParser;
 
 import java.io.StringReader;
 
-import org.junit.After;
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
@@ -41,8 +39,9 @@ public class StatsClusterRequestExecutorTest {
 	public static LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
 
-	@Before
-	public void setUp() throws Exception {
+	@Test
+	@TestInfo("LPD-112597")
+	public void testClusterRequestExecution() {
 		ElasticsearchConnectionFixture elasticsearchConnectionFixture =
 			ElasticsearchConnectionFixture.builder(
 			).clusterName(
@@ -51,21 +50,11 @@ public class StatsClusterRequestExecutorTest {
 
 		elasticsearchConnectionFixture.createNode();
 
-		_elasticsearchConnectionFixture = elasticsearchConnectionFixture;
-	}
-
-	@After
-	public void tearDown() throws Exception {
-		_elasticsearchConnectionFixture.destroyNode();
-	}
-
-	@Test
-	public void testClusterRequestExecution() {
 		StatsClusterRequest statsClusterRequest = new StatsClusterRequest(
 			new String[] {_NODE_ID});
 
 		StatsClusterRequestExecutor statsClusterRequestExecutor =
-			new StatsClusterRequestExecutor(_elasticsearchConnectionFixture);
+			new StatsClusterRequestExecutor(elasticsearchConnectionFixture);
 
 		StatsClusterResponse statsClusterResponse =
 			statsClusterRequestExecutor.execute(statsClusterRequest);
@@ -75,13 +64,13 @@ public class StatsClusterRequestExecutorTest {
 			0, statsClusterResponse.getAvailableSpaceInBytes());
 		Assert.assertNotNull(statsClusterResponse.getClusterHealthStatus());
 		Assert.assertNotEquals(0, statsClusterResponse.getUsedSpaceInBytes());
+
+		elasticsearchConnectionFixture.destroyNode();
 	}
 
 	@Test
-	public void testExecuteWithoutOpenFileDescriptors() throws Exception {
-		ElasticsearchClientResolver elasticsearchClientResolver = Mockito.mock(
-			ElasticsearchClientResolver.class);
-
+	@TestInfo("LPD-112597")
+	public void testExecuteWithoutNodes() throws Exception {
 		ElasticsearchTransport elasticsearchTransport = Mockito.mock(
 			ElasticsearchTransport.class);
 		JacksonJsonpMapper jacksonJsonpMapper = new JacksonJsonpMapper();
@@ -92,22 +81,26 @@ public class StatsClusterRequestExecutorTest {
 			jacksonJsonpMapper
 		);
 
+		String json = StringUtil.read(
+			getClass(),
+			"StatsClusterRequestExecutorTest-testExecuteWithoutNodes.json");
+
 		Mockito.when(
 			elasticsearchTransport.performRequest(
 				Mockito.any(), Mockito.any(), Mockito.any())
 		).then(
 			invocation -> {
-				String json = StringUtil.read(
-					getClass(),
-					"StatsClusterRequestExecutorTest-clusterStats.json");
+				JsonEndpoint<StatsClusterRequest, ?, ?> jsonEndpoint =
+					invocation.getArgument(1);
+
+				Assert.assertEquals(
+					"/_cluster/stats",
+					jsonEndpoint.requestUrl(invocation.getArgument(0)));
 
 				JsonProvider jsonProvider = jacksonJsonpMapper.jsonProvider();
 
 				try (JsonParser jsonParser = jsonProvider.createParser(
 						new StringReader(json))) {
-
-					JsonEndpoint<?, ?, ?> jsonEndpoint = invocation.getArgument(
-						1);
 
 					JsonpDeserializer<?> jsonpDeserializer =
 						jsonEndpoint.responseDeserializer();
@@ -117,6 +110,9 @@ public class StatsClusterRequestExecutorTest {
 				}
 			}
 		);
+
+		ElasticsearchClientResolver elasticsearchClientResolver = Mockito.mock(
+			ElasticsearchClientResolver.class);
 
 		Mockito.when(
 			elasticsearchClientResolver.getElasticsearchClient(
@@ -132,17 +128,11 @@ public class StatsClusterRequestExecutorTest {
 			statsClusterRequestExecutor.execute(
 				new StatsClusterRequest(new String[0]));
 
-		Assert.assertEquals(
-			192573853696L, statsClusterResponse.getAvailableSpaceInBytes());
-		Assert.assertEquals(
-			ClusterHealthStatus.GREEN,
-			statsClusterResponse.getClusterHealthStatus());
-		Assert.assertEquals(
-			802036301824L, statsClusterResponse.getUsedSpaceInBytes());
+		Assert.assertEquals(0, statsClusterResponse.getAvailableSpaceInBytes());
+		Assert.assertNull(statsClusterResponse.getClusterHealthStatus());
+		Assert.assertEquals(0, statsClusterResponse.getUsedSpaceInBytes());
 	}
 
 	private static final String _NODE_ID = "liferay_sidecar";
-
-	private ElasticsearchConnectionFixture _elasticsearchConnectionFixture;
 
 }
