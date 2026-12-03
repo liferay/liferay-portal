@@ -3,16 +3,11 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {useIsMobileDevice} from '@clayui/shared';
 import {act, renderHook} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import {useUnifiedSidebarPeek} from '../../src/main/resources/META-INF/resources/unified_sidebar/useUnifiedSidebarPeek';
-
-jest.mock('@clayui/shared', () => ({
-	...jest.requireActual('@clayui/shared'),
-	useIsMobileDevice: jest.fn(),
-}));
+import {mockViewport} from '../__lib__/mockViewport';
 
 function movePointer(from: Element, to: Element) {
 	for (const [type, target, relatedTarget] of [
@@ -61,7 +56,7 @@ describe('useUnifiedSidebarPeek', () => {
 	beforeEach(() => {
 		jest.useFakeTimers();
 
-		(useIsMobileDevice as jest.Mock).mockReturnValue(false);
+		mockViewport(1440);
 
 		user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
 	});
@@ -175,7 +170,7 @@ describe('useUnifiedSidebarPeek', () => {
 	});
 
 	it('does nothing on a narrow screen', async () => {
-		(useIsMobileDevice as jest.Mock).mockReturnValue(true);
+		mockViewport(991);
 
 		const {result, toggle} = renderPeek();
 

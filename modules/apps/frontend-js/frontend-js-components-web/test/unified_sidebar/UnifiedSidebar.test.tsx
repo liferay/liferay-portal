@@ -10,6 +10,7 @@ import React from 'react';
 import '@testing-library/jest-dom';
 
 import UnifiedSidebar from '../../src/main/resources/META-INF/resources/unified_sidebar/UnifiedSidebar';
+import {mockViewport} from '../__lib__/mockViewport';
 
 jest.mock('@clayui/shared', () => ({
 	...jest.requireActual('@clayui/shared'),
@@ -22,7 +23,23 @@ const DEFAULT_PROPS = {
 	onOpenChange: () => {},
 };
 
+function renderWithToggler(
+	props: Partial<React.ComponentProps<typeof UnifiedSidebar>> = {}
+) {
+	return render(
+		<UnifiedSidebar
+			{...DEFAULT_PROPS}
+			navigationId="navigation"
+			{...props}
+		/>
+	);
+}
+
 describe('UnifiedSidebar', () => {
+	beforeEach(() => {
+		mockViewport(1440);
+	});
+
 	it('renders the label', () => {
 		render(<UnifiedSidebar {...DEFAULT_PROPS} />);
 
@@ -48,30 +65,14 @@ describe('UnifiedSidebar', () => {
 	});
 
 	describe('when the pointer is over the toggle', () => {
-		function renderWithToggle(
-			props: Partial<React.ComponentProps<typeof UnifiedSidebar>> = {}
-		) {
-			render(
-				<>
-					<button aria-controls="navigation">Toggle</button>
-
-					<UnifiedSidebar
-						{...DEFAULT_PROPS}
-						navigationId="navigation"
-						{...props}
-					/>
-				</>
-			);
-		}
-
 		it('shows the peek as an overlay without the backdrop', async () => {
-			renderWithToggle({backdrop: true});
+			renderWithToggler({backdrop: true});
 
 			const panel = screen.getByTestId('unified-sidebar');
 
 			expect(panel).not.toHaveClass('c-slideout-show');
 
-			await userEvent.hover(screen.getByText('Toggle'));
+			await userEvent.hover(screen.getByLabelText('pin-product-menu'));
 
 			expect(panel.closest('.c-slideout')).not.toHaveClass(
 				'c-slideout-push'
@@ -85,11 +86,11 @@ describe('UnifiedSidebar', () => {
 		it('hides the peek on Escape without unpinning the sidebar', async () => {
 			const onOpenChange = jest.fn();
 
-			renderWithToggle({onOpenChange});
+			renderWithToggler({onOpenChange});
 
 			const panel = screen.getByTestId('unified-sidebar');
 
-			await userEvent.hover(screen.getByText('Toggle'));
+			await userEvent.hover(screen.getByLabelText('pin-product-menu'));
 
 			expect(panel).toHaveClass('c-slideout-show');
 
@@ -102,22 +103,22 @@ describe('UnifiedSidebar', () => {
 			expect(onOpenChange).not.toHaveBeenCalled();
 		});
 
-		it('pins the sidebar from the header toggle of the peek', async () => {
+		it('pins the sidebar from the toggle of the peek', async () => {
 			const onOpenChange = jest.fn();
 
-			renderWithToggle({onOpenChange});
+			renderWithToggler({onOpenChange});
 
-			await userEvent.hover(screen.getByText('Toggle'));
+			const toggler = screen.getByLabelText('pin-product-menu');
 
-			const headerToggle = screen.getByLabelText('pin-product-menu');
+			await userEvent.hover(toggler);
 
-			expect(headerToggle).toHaveAttribute('aria-expanded', 'false');
-			expect(headerToggle.querySelector('img')).toHaveAttribute(
+			expect(toggler).toHaveAttribute('aria-expanded', 'false');
+			expect(toggler.querySelector('img')).toHaveAttribute(
 				'src',
 				'/images/test-icon.svg'
 			);
 
-			await userEvent.click(headerToggle);
+			await userEvent.click(toggler);
 
 			expect(onOpenChange).toHaveBeenCalledWith(true);
 		});
@@ -125,11 +126,11 @@ describe('UnifiedSidebar', () => {
 		it('hides the peek from the close button without unpinning the sidebar', async () => {
 			const onOpenChange = jest.fn();
 
-			renderWithToggle({onOpenChange});
+			renderWithToggler({onOpenChange});
 
 			const panel = screen.getByTestId('unified-sidebar');
 
-			await userEvent.hover(screen.getByText('Toggle'));
+			await userEvent.hover(screen.getByLabelText('pin-product-menu'));
 
 			expect(panel).toHaveClass('c-slideout-show');
 
@@ -143,25 +144,67 @@ describe('UnifiedSidebar', () => {
 		});
 	});
 
-	it('unpins the pinned sidebar from its header toggle', async () => {
-		const onOpenChange = jest.fn();
+	describe('with the toggler', () => {
+		it('renders no toggle without a navigation id', () => {
+			render(<UnifiedSidebar {...DEFAULT_PROPS} open />);
 
-		const {container} = render(
-			<UnifiedSidebar
-				{...DEFAULT_PROPS}
-				onOpenChange={onOpenChange}
-				open
-			/>
+			expect(
+				screen.queryByLabelText('unpin-product-menu')
+			).not.toBeInTheDocument();
+		});
+
+		it('renders the toggle inside the toggler container', () => {
+			const slot = document.body.appendChild(
+				document.createElement('div')
+			);
+
+			try {
+				const {container} = renderWithToggler({togglerContainer: slot});
+
+				expect(
+					slot.querySelector('.unified-sidebar-toggler')
+				).toBeInTheDocument();
+				expect(
+					container.querySelector('.unified-sidebar-toggler')
+				).not.toBeInTheDocument();
+			}
+			finally {
+				slot.remove();
+			}
+		});
+
+		it.each([undefined, null])(
+			'renders the toggle right before the panel when the toggler container is %s',
+			(togglerContainer) => {
+				const {container} = renderWithToggler({togglerContainer});
+
+				const layer = container.querySelector(
+					'.unified-sidebar-toggler'
+				)!;
+				const panel = screen.getByTestId('unified-sidebar');
+
+				expect(layer).toBeInTheDocument();
+				expect(
+					layer.compareDocumentPosition(
+						panel.closest('.c-slideout')!
+					) & Node.DOCUMENT_POSITION_FOLLOWING
+				).toBeTruthy();
+			}
 		);
 
-		const headerToggle = screen.getByLabelText('unpin-product-menu');
+		it('unpins the pinned sidebar from the toggle', async () => {
+			const onOpenChange = jest.fn();
 
-		expect(headerToggle).toHaveAttribute('aria-expanded', 'true');
-		expect(container.querySelector('img')).not.toBeInTheDocument();
+			renderWithToggler({onOpenChange, open: true});
 
-		await userEvent.click(headerToggle);
+			const toggler = screen.getByLabelText('unpin-product-menu');
 
-		expect(onOpenChange).toHaveBeenCalledWith(false);
+			expect(toggler).toHaveAttribute('aria-expanded', 'true');
+
+			await userEvent.click(toggler);
+
+			expect(onOpenChange).toHaveBeenCalledWith(false);
+		});
 	});
 
 	it('closes the pinned sidebar from a keyboard only close button', async () => {

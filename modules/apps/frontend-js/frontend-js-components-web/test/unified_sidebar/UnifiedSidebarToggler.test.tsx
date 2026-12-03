@@ -3,28 +3,15 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {
-	act,
-	fireEvent,
-	render,
-	screen,
-	waitFor,
-	within,
-} from '@testing-library/react';
+// eslint-disable-next-line @liferay/portal/no-cross-module-deep-import, @liferay/no-extraneous-dependencies
+import {checkAccessibility} from '@liferay/layout-js-components-web/test/__lib__/index';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
 import '@testing-library/jest-dom';
 
 import UnifiedSidebarToggler from '../../src/main/resources/META-INF/resources/unified_sidebar/UnifiedSidebarToggler';
-
-function changeState(visible: boolean) {
-	const [, handleStateChanged] = (Liferay.on as jest.Mock).mock.calls.find(
-		([eventName]) => eventName === 'stateChanged'
-	);
-
-	act(() => handleStateChanged({visible}));
-}
 
 function pressShortcut(
 	target: Element = document.body,
@@ -39,28 +26,42 @@ function pressShortcut(
 	});
 }
 
-function renderToggler(visible: boolean) {
-	const {container} = render(
-		<UnifiedSidebarToggler
-			navigationId="navigationId"
-			stateChangedEventName="stateChanged"
-			stateRequestedEventName="stateRequested"
-			visible={visible}
-		/>
-	);
+function renderToggler({
+	onOpenChange = jest.fn(),
+	state,
+}: {
+	onOpenChange?: jest.Mock;
+	state: string;
+}) {
+	function getElement(nextState: string) {
+		return (
+			<UnifiedSidebarToggler
+				categoryImageUrl="/images/test-icon.svg"
+				navigationId="navigationId"
+				onOpenChange={onOpenChange}
+				open={nextState === 'pinned'}
+				peek={nextState === 'peek'}
+			/>
+		);
+	}
 
-	return within(container).getByLabelText('pin-product-menu');
+	const {container, rerender} = render(getElement(state));
+
+	return {
+		container,
+		layer: container.querySelector('.unified-sidebar-toggler')!,
+		onOpenChange,
+		setState: (nextState: string) => rerender(getElement(nextState)),
+		toggler: screen.getByRole('button'),
+	};
 }
 
 describe('UnifiedSidebarToggler', () => {
 	let navigation: HTMLElement;
 
 	beforeEach(() => {
-		jest.clearAllMocks();
-
 		navigation = document.createElement('div');
 
-		navigation.classList.add('c-slideout-show');
 		navigation.id = 'navigationId';
 
 		document.body.appendChild(navigation);
@@ -73,19 +74,121 @@ describe('UnifiedSidebarToggler', () => {
 	});
 
 	it('advertises the shortcut', () => {
-		expect(renderToggler(true)).toHaveAttribute(
-			'aria-keyshortcuts',
-			'Control+Alt+M'
+		const {toggler} = renderToggler({state: 'closed'});
+
+		expect(toggler).toHaveAttribute('aria-keyshortcuts', 'Control+Alt+M');
+	});
+
+	it('controls the given navigation', () => {
+		const {toggler} = renderToggler({state: 'closed'});
+
+		expect(toggler).toHaveAttribute('aria-controls', 'navigationId');
+	});
+
+	it.each(['closed', 'peek', 'pinned'] as const)(
+		'has no accessibility violations in the %s state',
+		async (state) => {
+			const {container} = renderToggler({state});
+
+			await checkAccessibility({bestPractices: true, context: container});
+		}
+	);
+
+	it('follows the state when it changes', () => {
+		const {layer, setState} = renderToggler({state: 'closed'});
+
+		expect(layer).toHaveAttribute('data-state', 'closed');
+
+		setState('peek');
+
+		expect(layer).toHaveAttribute('data-state', 'peek');
+
+		setState('pinned');
+
+		expect(layer).toHaveAttribute('data-state', 'pinned');
+	});
+
+	it.each([
+		['closed', 'pin-product-menu', 'false'],
+		['peek', 'pin-product-menu', 'false'],
+		['pinned', 'unpin-product-menu', 'true'],
+	] as const)(
+		'labels the %s state as %s and expands it as %s',
+		(state, label, expanded) => {
+			const {toggler} = renderToggler({state});
+
+			expect(toggler).toHaveAccessibleName(label);
+			expect(toggler).toHaveAttribute('title', label);
+			expect(toggler).toHaveAttribute('aria-expanded', expanded);
+		}
+	);
+
+	it('draws the open menu icon only when pinned', () => {
+		const {container, setState} = renderToggler({state: 'closed'});
+
+		expect(container.querySelector('use')).toHaveAttribute(
+			'href',
+			expect.stringContaining('#product-menu-closed')
+		);
+
+		setState('pinned');
+
+		expect(container.querySelector('use')).toHaveAttribute(
+			'href',
+			expect.stringContaining('#product-menu-open')
 		);
 	});
 
-	it('announces the same state again after another change', () => {
-		renderToggler(true);
+	it('shows the category image only while peeking', () => {
+		const {container, setState} = renderToggler({state: 'closed'});
 
-		pressShortcut();
+		expect(container.querySelector('img')).not.toBeInTheDocument();
 
-		changeState(false);
-		changeState(true);
+		setState('peek');
+
+		expect(container.querySelector('img')).toHaveAttribute(
+			'src',
+			'/images/test-icon.svg'
+		);
+
+		setState('pinned');
+
+		expect(container.querySelector('img')).not.toBeInTheDocument();
+	});
+
+	it.each([
+		['closed', true],
+		['peek', true],
+		['pinned', false],
+	] as const)(
+		'requests the opposite of the %s state on click',
+		async (state, open) => {
+			const {onOpenChange, toggler} = renderToggler({state});
+
+			await userEvent.click(toggler);
+
+			expect(onOpenChange).toHaveBeenCalledWith(open);
+		}
+	);
+
+	it.each([
+		['closed', true],
+		['peek', true],
+		['pinned', false],
+	] as const)(
+		'requests the opposite of the %s state with the shortcut',
+		(state, open) => {
+			const {onOpenChange} = renderToggler({state});
+
+			pressShortcut();
+
+			expect(onOpenChange).toHaveBeenCalledTimes(1);
+			expect(onOpenChange).toHaveBeenCalledWith(open);
+		}
+	);
+
+	it('announces the state the shortcut changed', () => {
+		const {setState} = renderToggler({state: 'pinned'});
 
 		expect(
 			screen.queryByText('the-product-menu-is-closed')
@@ -93,128 +196,75 @@ describe('UnifiedSidebarToggler', () => {
 
 		pressShortcut();
 
-		changeState(false);
+		setState('closed');
+
+		expect(screen.getByText('the-product-menu-is-closed')).toHaveAttribute(
+			'aria-live',
+			'polite'
+		);
+
+		pressShortcut();
+
+		setState('pinned');
+
+		expect(
+			screen.getByText('the-product-menu-is-open')
+		).toBeInTheDocument();
+	});
+
+	it('does not announce a state change the shortcut did not cause', async () => {
+		const {setState, toggler} = renderToggler({state: 'pinned'});
+
+		await userEvent.click(toggler);
+
+		setState('closed');
+
+		expect(
+			screen.queryByText('the-product-menu-is-closed')
+		).not.toBeInTheDocument();
+	});
+
+	it('clears the announcement on a later change without the shortcut', async () => {
+		const {setState, toggler} = renderToggler({state: 'pinned'});
+
+		pressShortcut();
+
+		setState('closed');
 
 		expect(
 			screen.getByText('the-product-menu-is-closed')
 		).toBeInTheDocument();
-	});
 
-	it('announces the state the shortcut changed', () => {
-		renderToggler(true);
+		await userEvent.click(toggler);
 
-		changeState(false);
+		setState('pinned');
 
 		expect(
 			screen.queryByText('the-product-menu-is-closed')
 		).not.toBeInTheDocument();
-
-		pressShortcut();
-
-		changeState(true);
-
-		expect(screen.getByText('the-product-menu-is-open')).toHaveAttribute(
-			'aria-live',
-			'polite'
-		);
-	});
-
-	it('controls the given navigation', () => {
-		const toggler = renderToggler(true);
-
-		expect(toggler).toHaveAttribute('aria-controls', 'navigationId');
-		expect(toggler).toHaveAttribute('aria-expanded', 'true');
-	});
-
-	it('does not announce a click after the shortcut', async () => {
-		const toggler = renderToggler(true);
-
-		pressShortcut();
-
-		changeState(false);
-
-		const liveRegion = document.querySelector('[aria-live="polite"]')!;
-
-		const observer = new MutationObserver(() => {});
-
-		observer.observe(liveRegion, {
-			characterData: true,
-			characterDataOldValue: true,
-			childList: true,
-			subtree: true,
-		});
-
-		await userEvent.click(toggler);
-
-		changeState(true);
-
-		const texts = [
-			...observer
-				.takeRecords()
-				.flatMap(({addedNodes, oldValue, removedNodes}) => [
-					oldValue,
-					...Array.from(addedNodes, (node) => node.textContent),
-					...Array.from(removedNodes, (node) => node.textContent),
-				]),
-			liveRegion.textContent,
-		];
-
-		observer.disconnect();
-
-		expect(texts).not.toContain('the-product-menu-is-open');
-	});
-
-	it('does not take a peeking navigation for a pinned one', () => {
-		const overlay = document.createElement('div');
-
-		overlay.classList.add('c-slideout');
-
-		overlay.appendChild(navigation);
-
-		document.body.appendChild(overlay);
-
-		try {
-			expect(renderToggler(true)).toBeVisible();
-		}
-		finally {
-			overlay.remove();
-		}
-	});
-
-	it('follows a navigation that rendered before it', () => {
-		navigation.classList.remove('c-slideout-show');
-
-		expect(renderToggler(true)).toHaveAttribute('aria-expanded', 'false');
-	});
-
-	it('is hidden while the navigation is pinned', () => {
-		const toggler = renderToggler(true);
-
-		expect(toggler).not.toBeVisible();
-
-		changeState(false);
-
-		expect(toggler).toBeVisible();
+		expect(
+			screen.queryByText('the-product-menu-is-open')
+		).not.toBeInTheDocument();
 	});
 
 	it('ignores the shortcut on another key', () => {
-		renderToggler(true);
+		const {onOpenChange} = renderToggler({state: 'pinned'});
 
 		pressShortcut(document.body, {code: 'KeyN', key: 'n'});
 
-		expect(Liferay.fire).not.toHaveBeenCalled();
+		expect(onOpenChange).not.toHaveBeenCalled();
 	});
 
 	it('ignores the shortcut while held down', () => {
-		renderToggler(true);
+		const {onOpenChange} = renderToggler({state: 'pinned'});
 
 		pressShortcut(document.body, {repeat: true});
 
-		expect(Liferay.fire).not.toHaveBeenCalled();
+		expect(onOpenChange).not.toHaveBeenCalled();
 	});
 
 	it('ignores the shortcut while typing', () => {
-		renderToggler(true);
+		const {onOpenChange} = renderToggler({state: 'pinned'});
 
 		const editable = document.createElement('div');
 
@@ -228,7 +278,7 @@ describe('UnifiedSidebarToggler', () => {
 			pressShortcut(editable);
 			pressShortcut(input);
 
-			expect(Liferay.fire).not.toHaveBeenCalled();
+			expect(onOpenChange).not.toHaveBeenCalled();
 		}
 		finally {
 			editable.remove();
@@ -237,93 +287,26 @@ describe('UnifiedSidebarToggler', () => {
 	});
 
 	it('ignores the shortcut with other modifiers', () => {
-		renderToggler(true);
+		const {onOpenChange} = renderToggler({state: 'pinned'});
 
 		pressShortcut(document.body, {metaKey: true});
 		pressShortcut(document.body, {shiftKey: true});
 
-		expect(Liferay.fire).not.toHaveBeenCalled();
+		expect(onOpenChange).not.toHaveBeenCalled();
 	});
 
 	it('ignores the shortcut without a navigation', () => {
 		navigation.remove();
 
-		renderToggler(true);
+		const {onOpenChange} = renderToggler({state: 'pinned'});
 
 		pressShortcut();
 
-		expect(Liferay.fire).not.toHaveBeenCalled();
-	});
-
-	it('keeps the announcement when the navigation repeats its state', () => {
-		renderToggler(true);
-
-		pressShortcut();
-
-		changeState(false);
-		changeState(false);
-
-		expect(
-			screen.getByText('the-product-menu-is-closed')
-		).toBeInTheDocument();
-	});
-
-	it('moves the focus to itself when the navigation hides', async () => {
-		const link = document.createElement('a');
-
-		link.href = '#';
-
-		navigation.appendChild(link);
-
-		const toggler = renderToggler(true);
-
-		link.focus();
-
-		changeState(false);
-
-		await waitFor(() => expect(toggler).toHaveFocus());
-	});
-
-	it('refocuses itself when it has the focus as the navigation hides', async () => {
-		const toggler = renderToggler(true);
-
-		toggler.focus();
-
-		const blur = jest.spyOn(toggler, 'blur');
-		const focus = jest.spyOn(toggler, 'focus');
-
-		changeState(false);
-
-		await waitFor(() => expect(focus).toHaveBeenCalled());
-
-		expect(blur.mock.invocationCallOrder[0]).toBeLessThan(
-			focus.mock.invocationCallOrder[0]
-		);
-		expect(toggler).toHaveFocus();
-	});
-
-	it('requests the opposite state on click', async () => {
-		navigation.classList.remove('c-slideout-show');
-
-		await userEvent.click(renderToggler(false));
-
-		expect(Liferay.fire).toHaveBeenCalledWith('stateRequested', {
-			visible: true,
-		});
-	});
-
-	it('requests the opposite state with the shortcut', () => {
-		renderToggler(true);
-
-		pressShortcut();
-
-		expect(Liferay.fire).toHaveBeenCalledWith('stateRequested', {
-			visible: false,
-		});
+		expect(onOpenChange).not.toHaveBeenCalled();
 	});
 
 	it('responds to the shortcut in a non editable part of an editor', () => {
-		renderToggler(true);
+		const {onOpenChange} = renderToggler({state: 'pinned'});
 
 		const editable = document.createElement('div');
 
@@ -340,9 +323,7 @@ describe('UnifiedSidebarToggler', () => {
 		try {
 			pressShortcut(widget);
 
-			expect(Liferay.fire).toHaveBeenCalledWith('stateRequested', {
-				visible: false,
-			});
+			expect(onOpenChange).toHaveBeenCalledWith(false);
 		}
 		finally {
 			editable.remove();
@@ -350,22 +331,54 @@ describe('UnifiedSidebarToggler', () => {
 	});
 
 	it('responds to the shortcut on the key labeled M', () => {
-		renderToggler(true);
+		const {onOpenChange} = renderToggler({state: 'pinned'});
 
 		pressShortcut(document.body, {code: 'Semicolon', key: 'm'});
 
-		expect(Liferay.fire).toHaveBeenCalledWith('stateRequested', {
-			visible: false,
-		});
+		expect(onOpenChange).toHaveBeenCalledWith(false);
 	});
 
 	it('responds to the shortcut on the M key position', () => {
-		renderToggler(true);
+		const {onOpenChange} = renderToggler({state: 'pinned'});
 
 		pressShortcut(document.body, {key: 'µ'});
 		pressShortcut(document.body, {key: 'ь'});
 
-		expect(Liferay.fire).toHaveBeenCalledTimes(2);
+		expect(onOpenChange).toHaveBeenCalledTimes(2);
+	});
+
+	it('moves the focus to itself when the navigation hides with the focus inside', async () => {
+		const link = document.createElement('a');
+
+		link.href = '#';
+
+		navigation.appendChild(link);
+
+		const {setState, toggler} = renderToggler({state: 'pinned'});
+
+		link.focus();
+
+		setState('closed');
+
+		await waitFor(() => expect(toggler).toHaveFocus());
+	});
+
+	it('refocuses itself when it has the focus as the navigation hides', async () => {
+		const {setState, toggler} = renderToggler({state: 'pinned'});
+
+		toggler.focus();
+
+		const blur = jest.spyOn(toggler, 'blur');
+		const focus = jest.spyOn(toggler, 'focus');
+
+		setState('closed');
+
+		await waitFor(() => expect(focus).toHaveBeenCalled());
+
+		expect(blur.mock.invocationCallOrder[0]).toBeLessThan(
+			focus.mock.invocationCallOrder[0]
+		);
+		expect(toggler).toHaveFocus();
 	});
 
 	it('leaves the focus where it is when unpinning from outside the navigation', () => {
@@ -375,28 +388,30 @@ describe('UnifiedSidebarToggler', () => {
 
 		document.body.appendChild(input);
 
-		const toggler = renderToggler(true);
+		try {
+			const {setState, toggler} = renderToggler({state: 'pinned'});
 
-		input.focus();
+			input.focus();
 
-		changeState(false);
+			setState('closed');
 
-		jest.runAllTimers();
+			jest.runAllTimers();
 
-		expect(input).toHaveFocus();
-		expect(toggler).not.toHaveFocus();
+			expect(input).toHaveFocus();
+			expect(toggler).not.toHaveFocus();
+		}
+		finally {
+			input.remove();
+		}
 	});
 
-	it('does not take the focus when the navigation settles on load', () => {
+	it('does not take the focus when it mounts closed', () => {
 		jest.useFakeTimers();
 
-		navigation.classList.remove('c-slideout-show');
-
-		const toggler = renderToggler(true);
+		const {toggler} = renderToggler({state: 'closed'});
 
 		jest.runAllTimers();
 
-		expect(toggler).toBeVisible();
 		expect(toggler).not.toHaveFocus();
 	});
 });

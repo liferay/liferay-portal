@@ -8,6 +8,7 @@ import {act, renderHook} from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import {useUnifiedSidebarPageVisibility} from '../../src/main/resources/META-INF/resources/unified_sidebar/useUnifiedSidebarPageVisibility';
+import {mockViewport} from '../__lib__/mockViewport';
 
 function renderPageVisibility() {
 	return renderHook(() =>
@@ -25,19 +26,10 @@ function renderPageVisibility() {
 describe('useUnifiedSidebarPageVisibility', () => {
 	const util = Liferay.Util;
 
-	let overlay = false;
-
 	beforeEach(() => {
 		jest.clearAllMocks();
 
-		overlay = false;
-
-		(window as any).matchMedia = (query: string) => ({
-			addEventListener: () => {},
-			matches: overlay,
-			media: query,
-			removeEventListener: () => {},
-		});
+		mockViewport(1440);
 
 		document.body.classList.add('sidebar-open', 'sidebar-pushed');
 
@@ -91,7 +83,7 @@ describe('useUnifiedSidebarPageVisibility', () => {
 	});
 
 	it('closes on a narrow screen when the page loads', () => {
-		overlay = true;
+		mockViewport(991);
 
 		const {result} = renderPageVisibility();
 

@@ -3,32 +3,35 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {Page, expect} from '@playwright/test';
+import {Locator, Page, expect} from '@playwright/test';
 
-function isClosed(element: Element) {
-	return (
-		!element.classList.contains('open') &&
-		!element.classList.contains('c-slideout-show')
-	);
+type ProductMenuState = ReturnType<typeof getProductMenuState>;
+
+function getProductMenuState(element: Element) {
+	if (element.classList.contains('open')) {
+		return 'pinned';
+	}
+
+	if (!element.classList.contains('c-slideout-show')) {
+		return 'closed';
+	}
+
+	const state = document.querySelector<HTMLElement>(
+		'.unified-sidebar-toggler[data-state]'
+	)?.dataset.state;
+
+	return state === 'peek' || state === 'pinned' ? state : 'changing';
 }
 
-function isPeeking(element: Element) {
-	return (
-		element.classList.contains('c-slideout-show') &&
-		element
-			.querySelector('[data-qa-id="unifiedSidebarHeaderToggler"]')
-			?.getAttribute('aria-expanded') === 'false'
-	);
+async function isProductMenuState(
+	productMenu: Locator,
+	expectedState: ProductMenuState
+) {
+	return (await productMenu.evaluate(getProductMenuState)) === expectedState;
 }
 
-function isPinned(element: Element) {
-	return (
-		element.classList.contains('open') ||
-		(element.classList.contains('c-slideout-show') &&
-			element
-				.querySelector('[data-qa-id="unifiedSidebarHeaderToggler"]')
-				?.getAttribute('aria-expanded') === 'true')
-	);
+export function getSidebarToggler(page: Page) {
+	return page.locator('[data-qa-id="sideNavigationToggler"]');
 }
 
 export async function openProductMenu(page: Page) {
@@ -36,24 +39,26 @@ export async function openProductMenu(page: Page) {
 		.getByLabel('Product Menu', {exact: true})
 		.or(page.getByTestId('sideNavigation'));
 
-	if (await productMenu.evaluate(isPinned)) {
+	if (await isProductMenuState(productMenu, 'pinned')) {
 		return;
 	}
 
 	const openButton = page
 		.getByLabel('Open Product Menu')
-		.or(page.locator('[data-qa-id="sideNavigationToggler"]'));
-	const pinButton = productMenu.getByRole('button', {
+		.or(getSidebarToggler(page));
+	const pinButton = page.getByRole('button', {
 		exact: true,
 		name: 'Pin Product Menu',
 	});
 
 	await expect(async () => {
-		if (await productMenu.evaluate(isPinned)) {
+		const state = await productMenu.evaluate(getProductMenuState);
+
+		if (state === 'pinned') {
 			return;
 		}
 
-		if (await productMenu.evaluate(isPeeking)) {
+		if (state === 'peek') {
 			await pinButton.click({timeout: 2000});
 		}
 		else {
@@ -61,8 +66,10 @@ export async function openProductMenu(page: Page) {
 		}
 
 		await expect
-			.poll(() => productMenu.evaluate(isPinned), {timeout: 2000})
-			.toBeTruthy();
+			.poll(() => isProductMenuState(productMenu, 'pinned'), {
+				timeout: 2000,
+			})
+			.toBe(true);
 	}).toPass();
 }
 
@@ -71,7 +78,7 @@ export async function closeProductMenu(page: Page) {
 		.getByLabel('Product Menu', {exact: true})
 		.or(page.getByTestId('sideNavigation'));
 
-	if (await productMenu.evaluate(isClosed)) {
+	if (await isProductMenuState(productMenu, 'closed')) {
 		return;
 	}
 
@@ -84,16 +91,38 @@ export async function closeProductMenu(page: Page) {
 	);
 
 	await expect(async () => {
-		if (await productMenu.evaluate(isPinned)) {
+		if (await isProductMenuState(productMenu, 'pinned')) {
 			await closeButton.click({timeout: 2000});
 		}
 
 		await page.mouse.move(800, 500);
 
 		await expect
-			.poll(() => productMenu.evaluate(isClosed), {timeout: 2000})
-			.toBeTruthy();
+			.poll(() => isProductMenuState(productMenu, 'closed'), {
+				timeout: 2000,
+			})
+			.toBe(true);
 	}).toPass({
 		timeout: 5000,
 	});
+}
+
+export async function expectTogglerToKeepItsBox(page: Page) {
+	const toggler = getSidebarToggler(page);
+
+	await openProductMenu(page);
+
+	const pinnedBox = await toggler.boundingBox();
+
+	await closeProductMenu(page);
+
+	await expect.poll(() => toggler.boundingBox()).toEqual(pinnedBox);
+
+	await toggler.hover();
+
+	await expect(page.getByTestId('sideNavigation')).toHaveClass(
+		/c-slideout-show/
+	);
+
+	await expect.poll(() => toggler.boundingBox()).toEqual(pinnedBox);
 }
