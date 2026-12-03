@@ -6284,15 +6284,16 @@ public class ObjectEntryLocalServiceImpl
 			DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
 				true, objectDefinition, _objectFieldLocalService);
 
-		ObjectEntry objectEntry =
-			objectRelationship.isEdge() ? fetchObjectEntry(primaryKey) : null;
 		ObjectField objectField = _objectFieldPersistence.fetchByPrimaryKey(
 			objectRelationship.getObjectFieldId2());
 		Column<DynamicObjectDefinitionTable, Long> primaryKeyColumn =
 			dynamicObjectDefinitionTable.getPrimaryKeyColumn();
 
+		ObjectDefinition rootObjectDefinition = _getRootObjectDefinition(
+			primaryKey, objectRelationship);
+
 		DynamicObjectDefinitionTable rootDynamicObjectDefinitionTable =
-			_getRootDynamicObjectDefinitionTable(objectEntry);
+			_getRootDynamicObjectDefinitionTable(rootObjectDefinition);
 
 		return fromStep.from(
 			dynamicObjectDefinitionTable
@@ -6352,21 +6353,10 @@ public class ObjectEntryLocalServiceImpl
 						return null;
 					}
 
-					long rootObjectDefinitionId = 0L;
-
-					if ((objectEntry != null) &&
-						(objectEntry.getRootObjectEntryId() != 0)) {
-
-						ObjectEntry rootObjectEntry = fetchObjectEntry(
-							objectEntry.getRootObjectEntryId());
-
-						rootObjectDefinitionId =
-							rootObjectEntry.getObjectDefinitionId();
-					}
-
 					return _getPermissionWherePredicate(
 						dynamicObjectDefinitionTable, groupId,
-						rootObjectDefinitionId);
+						(rootObjectDefinition == null) ? 0 :
+							rootObjectDefinition.getObjectDefinitionId());
 				}
 			).and(
 				Predicate.withParentheses(
@@ -6467,23 +6457,12 @@ public class ObjectEntryLocalServiceImpl
 	}
 
 	private DynamicObjectDefinitionTable _getRootDynamicObjectDefinitionTable(
-			ObjectEntry objectEntry)
+			ObjectDefinition rootObjectDefinition)
 		throws PortalException {
 
-		if ((objectEntry == null) ||
-			(objectEntry.getRootObjectEntryId() == 0)) {
+		if ((rootObjectDefinition == null) ||
+			!rootObjectDefinition.isAccountEntryRestricted()) {
 
-			return null;
-		}
-
-		ObjectEntry rootObjectEntry = getObjectEntry(
-			objectEntry.getRootObjectEntryId());
-
-		ObjectDefinition rootObjectDefinition =
-			_objectDefinitionPersistence.findByPrimaryKey(
-				rootObjectEntry.getObjectDefinitionId());
-
-		if (!rootObjectDefinition.isAccountEntryRestricted()) {
 			return null;
 		}
 
@@ -6501,6 +6480,29 @@ public class ObjectEntryLocalServiceImpl
 
 		return DynamicObjectDefinitionTableUtil.getDynamicObjectDefinitionTable(
 			true, rootObjectDefinition, _objectFieldLocalService);
+	}
+
+	private ObjectDefinition _getRootObjectDefinition(
+			long objectEntryId, ObjectRelationship objectRelationship)
+		throws PortalException {
+
+		if (!objectRelationship.isEdge()) {
+			return null;
+		}
+
+		ObjectEntry objectEntry = fetchObjectEntry(objectEntryId);
+
+		if ((objectEntry == null) ||
+			(objectEntry.getRootObjectEntryId() == 0)) {
+
+			return null;
+		}
+
+		ObjectEntry rootObjectEntry = getObjectEntry(
+			objectEntry.getRootObjectEntryId());
+
+		return _objectDefinitionPersistence.findByPrimaryKey(
+			rootObjectEntry.getObjectDefinitionId());
 	}
 
 	private ObjectDefinition _getRootObjectDefinition(
