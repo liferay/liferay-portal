@@ -58,13 +58,13 @@ test(
 			page.getByRole('columnheader', {exact: true, name: 'Nombre'})
 		).toBeVisible();
 		await expect(
+			page.locator('#main-content').getByText('Planificador de tareas')
+		).toBeHidden();
+		await expect(
 			page
 				.locator('#main-content')
 				.getByText(siteTemplateName, {exact: true})
 				.first()
 		).toBeVisible();
-		await expect(
-			page.locator('#main-content').getByText('Planificador de tareas')
-		).toBeHidden();
 	}
 );

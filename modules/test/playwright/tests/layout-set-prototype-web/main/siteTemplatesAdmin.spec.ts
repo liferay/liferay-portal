@@ -23,11 +23,11 @@ test(
 	async ({apiHelpers, layoutSetPrototypePage, page}) => {
 		test.slow();
 
-		const siteTemplateName = 'SiteTemplate-' + getRandomString();
 		const bulkSiteTemplateNames = [
 			'SiteTemplate-' + getRandomString(),
 			'SiteTemplate-' + getRandomString(),
 		];
+		const siteTemplateName = 'SiteTemplate-' + getRandomString();
 
 		const activeCell = (name: string, active: 'No' | 'Yes') =>
 			page
@@ -88,10 +88,10 @@ test(
 
 			await layoutSetPrototypePage.goto();
 
+			await expect(activeCell(siteTemplateName, 'Yes')).toBeVisible();
 			await expect(
 				page.locator('tr', {hasText: siteTemplateName})
 			).toContainText(description);
-			await expect(activeCell(siteTemplateName, 'Yes')).toBeVisible();
 
 			// Edit its name and description
 

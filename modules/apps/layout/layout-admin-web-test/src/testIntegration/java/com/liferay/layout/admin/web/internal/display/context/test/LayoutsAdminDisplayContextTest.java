@@ -207,15 +207,15 @@ public class LayoutsAdminDisplayContextTest {
 		String friendlyURLWarningMessage = _getFriendlyURLWarningMessage(
 			layout);
 
+		Assert.assertTrue(friendlyURLWarningMessage.contains("alert-link"));
+		Assert.assertTrue(
+			friendlyURLWarningMessage.contains(
+				layoutSetPrototypeLayout.getName(LocaleUtil.getDefault())));
 		Assert.assertTrue(
 			friendlyURLWarningMessage.startsWith(
 				"The friendly URL of this page is conflicting with a " +
 					"friendly URL of a page in the site template, from which " +
 						"this site was created:"));
-		Assert.assertTrue(friendlyURLWarningMessage.contains("alert-link"));
-		Assert.assertTrue(
-			friendlyURLWarningMessage.contains(
-				layoutSetPrototypeLayout.getName(LocaleUtil.getDefault())));
 
 		friendlyURLWarningMessage = _getFriendlyURLWarningMessage(
 			layoutSetPrototypeLayout);
@@ -223,11 +223,6 @@ public class LayoutsAdminDisplayContextTest {
 		Assert.assertEquals(
 			friendlyURLWarningMessage, 2,
 			StringUtil.count(friendlyURLWarningMessage, "<li>"));
-		Assert.assertTrue(
-			friendlyURLWarningMessage.startsWith(
-				"The site template page friendly URL is conflicting with the " +
-					"page friendly URL in some of the sites created from " +
-						"this template."));
 		Assert.assertTrue(friendlyURLWarningMessage.contains("alert-link"));
 		Assert.assertTrue(
 			friendlyURLWarningMessage.contains(
@@ -238,6 +233,11 @@ public class LayoutsAdminDisplayContextTest {
 		Assert.assertTrue(
 			friendlyURLWarningMessage.contains(
 				layout.getName(LocaleUtil.getDefault())));
+		Assert.assertTrue(
+			friendlyURLWarningMessage.startsWith(
+				"The site template page friendly URL is conflicting with the " +
+					"page friendly URL in some of the sites created from " +
+						"this template."));
 	}
 
 	@FeatureFlag("LPS-174417")

@@ -151,14 +151,6 @@ export class LayoutSetPrototypePage {
 			`/group/template-${layoutSetPrototypeId}/~/control_panel/manage?p_p_id=com_liferay_layout_set_prototype_web_portlet_SiteTemplateSettingsPortlet`
 		);
 
-		if (name !== undefined) {
-			await this.nameBox.fill(name);
-		}
-
-		if (description !== undefined) {
-			await this.descriptionBox.fill(description);
-		}
-
 		if (active !== undefined) {
 			const activeCheckbox = this.page.locator('input[name$="_active"]');
 
@@ -167,6 +159,14 @@ export class LayoutSetPrototypePage {
 			}
 
 			await expect(activeCheckbox).toBeChecked({checked: active});
+		}
+
+		if (description !== undefined) {
+			await this.descriptionBox.fill(description);
+		}
+
+		if (name !== undefined) {
+			await this.nameBox.fill(name);
 		}
 
 		await this.saveButton.click();

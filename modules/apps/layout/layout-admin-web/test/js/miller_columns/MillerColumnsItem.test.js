@@ -83,10 +83,10 @@ describe('MillerColumnsItem', () => {
 			},
 		});
 
-		expect(screen.getByText('Draft')).toBeInTheDocument();
 		expect(
 			screen.getByRole('link', {name: `Page. ${SITE_TEMPLATE_WARNING}`})
 		).toBeInTheDocument();
+		expect(screen.getByText('Draft')).toBeInTheDocument();
 	});
 
 	it('does not warn when the friendly URL does not conflict', () => {
