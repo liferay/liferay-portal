@@ -5,10 +5,12 @@
 
 package com.liferay.layout.content.page.editor.web.internal.portlet;
 
+import com.liferay.layout.security.permission.resource.LayoutContentModelResourcePermission;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.service.permission.LayoutPermission;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
@@ -19,6 +21,7 @@ import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderResponse;
 import com.liferay.portal.kernel.test.portlet.MockLiferayResourceRequest;
 import com.liferay.portal.kernel.test.portlet.MockLiferayResourceResponse;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -49,6 +52,9 @@ public class ContentPageEditorPortletTest {
 
 		ReflectionTestUtil.setFieldValue(
 			_contentPageEditorPortlet, "_layoutPermission", _layoutPermission);
+		ReflectionTestUtil.setFieldValue(
+			_contentPageEditorPortlet, "_modelResourcePermission",
+			_modelResourcePermission);
 	}
 
 	@Test
@@ -101,6 +107,23 @@ public class ContentPageEditorPortletTest {
 		);
 
 		_assertPrincipalException(true, () -> unsafeConsumer.accept(layout));
+
+		long plid = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			layout.getPlid()
+		).thenReturn(
+			plid
+		);
+
+		Mockito.when(
+			_modelResourcePermission.contains(
+				_permissionChecker, plid, ActionKeys.UPDATE)
+		).thenReturn(
+			true
+		);
+
+		_assertPrincipalException(false, () -> unsafeConsumer.accept(layout));
 	}
 
 	private void _assertPrincipalException(
@@ -171,6 +194,9 @@ public class ContentPageEditorPortletTest {
 	private ContentPageEditorPortlet _contentPageEditorPortlet;
 	private final LayoutPermission _layoutPermission = Mockito.mock(
 		LayoutPermission.class);
+	private final LayoutContentModelResourcePermission
+		_modelResourcePermission = Mockito.mock(
+			LayoutContentModelResourcePermission.class);
 	private final PermissionChecker _permissionChecker = Mockito.mock(
 		PermissionChecker.class);
 
