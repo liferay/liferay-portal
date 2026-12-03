@@ -100,8 +100,6 @@ public class DownloadFileEntryMVCResourceCommandTest {
 
 	@Before
 	public void setUp() throws Exception {
-		_group = GroupTestUtil.addGroup();
-
 		DDMForm ddmForm = DDMFormTestUtil.createDDMForm(
 			_DDM_FORM_FIELD_NAME_TEXT);
 
@@ -110,6 +108,8 @@ public class DownloadFileEntryMVCResourceCommandTest {
 				ddmForm, _DDM_FORM_FIELD_NAME_DOCUMENT_LIBRARY);
 
 		ddmFormField.setRequired(false);
+
+		_group = GroupTestUtil.addGroup();
 
 		_ddmFormInstance = DDMFormInstanceTestUtil.addDDMFormInstance(
 			ddmForm, _group, TestPropsValues.getUserId());

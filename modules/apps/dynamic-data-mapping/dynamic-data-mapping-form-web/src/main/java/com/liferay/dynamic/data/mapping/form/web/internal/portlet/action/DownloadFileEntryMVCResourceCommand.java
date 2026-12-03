@@ -66,12 +66,11 @@ public class DownloadFileEntryMVCResourceCommand
 			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
 		throws Exception {
 
+		String ddmFormFieldName = ParamUtil.getString(
+			resourceRequest, "ddmFormFieldName");
 		DDMFormInstanceRecord ddmFormInstanceRecord =
 			_ddmFormInstanceRecordService.getFormInstanceRecord(
 				ParamUtil.getLong(resourceRequest, "ddmFormInstanceRecordId"));
-
-		String ddmFormFieldName = ParamUtil.getString(
-			resourceRequest, "ddmFormFieldName");
 		long fileEntryId = ParamUtil.getLong(resourceRequest, "fileEntryId");
 
 		if (!_hasFileEntryId(
