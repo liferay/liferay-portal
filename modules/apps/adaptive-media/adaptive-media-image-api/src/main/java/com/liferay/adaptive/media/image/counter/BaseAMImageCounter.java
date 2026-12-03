@@ -65,7 +65,12 @@ public abstract class BaseAMImageCounter implements AMImageCounter {
 					DLFileEntryTable.INSTANCE.groupId.eq(
 						key
 					).and(
-						DLFileEntryTable.INSTANCE.size.gt(entry.getValue())
+						Predicate.withParentheses(
+							DLFileEntryTable.INSTANCE.size.gte(
+								entry.getValue()
+							).or(
+								DLFileEntryTable.INSTANCE.size.eq(0L)
+							))
 					),
 					previewableProcessorMaxSize));
 		}
@@ -135,8 +140,11 @@ public abstract class BaseAMImageCounter implements AMImageCounter {
 
 	private Predicate _getPredicate(long previewableProcessorMaxSize) {
 		if (previewableProcessorMaxSize > 0) {
-			return DLFileEntryTable.INSTANCE.size.lte(
-				previewableProcessorMaxSize);
+			return DLFileEntryTable.INSTANCE.size.gt(
+				0L
+			).and(
+				DLFileEntryTable.INSTANCE.size.lt(previewableProcessorMaxSize)
+			);
 		}
 
 		return Predicate.withParentheses(null);
