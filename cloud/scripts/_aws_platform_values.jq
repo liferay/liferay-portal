@@ -76,10 +76,6 @@ $configuration[0] as $configuration
 							value: "true"
 						},
 						{
-							name: "persistence.storageClassName",
-							value: "gp3"
-						},
-						{
 							name: "search.supportedEngines",
 							value: "{elasticsearch,opensearch}"
 						}

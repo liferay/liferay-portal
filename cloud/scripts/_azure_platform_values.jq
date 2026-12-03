@@ -17,14 +17,6 @@ $configuration[0] as $configuration
 					engine: $configuration.setup.database.engine
 				},
 				deploymentContext: $deployment_context,
-				infrastructure: {
-					parameters: [
-						{
-							name: "persistence.storageClassName",
-							value: "managed-csi-premium-v2"
-						}
-					]
-				},
 				keda: (
 					($outputs.keda_identity_client_id.value // "") as $client_id
 					| if $client_id == "" then

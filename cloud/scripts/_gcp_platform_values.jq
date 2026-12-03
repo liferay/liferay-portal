@@ -49,10 +49,6 @@ $configuration[0] as $configuration
 						{
 							name: "databaseAppPassword.enabled",
 							value: "false"
-						},
-						{
-							name: "persistence.storageClassName",
-							value: "standard-rwo"
 						}
 					]
 				},
