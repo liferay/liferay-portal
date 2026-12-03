@@ -19,7 +19,7 @@ import com.liferay.calendar.exception.NoSuchCalendarException;
 import com.liferay.calendar.exporter.CalendarDataFormat;
 import com.liferay.calendar.exporter.CalendarDataHandler;
 import com.liferay.calendar.exporter.CalendarDataHandlerFactory;
-import com.liferay.calendar.internal.notification.EmailNotificationSender;
+import com.liferay.calendar.internal.notification.EmailNotificationSenderUtil;
 import com.liferay.calendar.internal.notification.NotificationTemplateContextFactory;
 import com.liferay.calendar.internal.recurrence.RecurrenceSplit;
 import com.liferay.calendar.internal.recurrence.RecurrenceSplitterUtil;
@@ -82,7 +82,6 @@ import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -116,7 +115,6 @@ import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -1640,11 +1638,6 @@ public class CalendarBookingLocalServiceImpl
 			userId, calendarBooking, status, serviceContext);
 	}
 
-	@Activate
-	protected void activate() {
-		_emailNotificationSender = new EmailNotificationSender(_localization);
-	}
-
 	@Reference
 	protected MBMessageLocalService mbMessageLocalService;
 
@@ -2347,7 +2340,7 @@ public class CalendarBookingLocalServiceImpl
 		throws Exception {
 
 		if (notificationType == NotificationType.EMAIL) {
-			_emailNotificationSender.sendNotification(
+			EmailNotificationSenderUtil.sendNotification(
 				fromAddress, fromName, notificationRecipient,
 				notificationTemplateContext);
 		}
@@ -2743,16 +2736,11 @@ public class CalendarBookingLocalServiceImpl
 	@Reference
 	private CompanyLocalService _companyLocalService;
 
-	private EmailNotificationSender _emailNotificationSender;
-
 	@Reference
 	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private HtmlParser _htmlParser;
-
-	@Reference
-	private Localization _localization;
 
 	@Reference
 	private RatingsStatsLocalService _ratingsStatsLocalService;

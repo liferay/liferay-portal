@@ -17,19 +17,15 @@ import com.liferay.calendar.service.impl.CalendarBookingLocalServiceImpl;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.portal.kernel.portlet.PortletProvider;
 import com.liferay.portal.kernel.portlet.PortletProviderUtil;
-import com.liferay.portal.kernel.util.Localization;
+import com.liferay.portal.kernel.util.LocalizationUtil;
 import com.liferay.portal.kernel.util.SubscriptionSender;
 
 /**
  * @author Eduardo Lundgren
  */
-public class EmailNotificationSender {
+public class EmailNotificationSenderUtil {
 
-	public EmailNotificationSender(Localization localization) {
-		_localization = localization;
-	}
-
-	public void sendNotification(
+	public static void sendNotification(
 			String fromAddress, String fromName,
 			NotificationRecipient notificationRecipient,
 			NotificationTemplateContext notificationTemplateContext)
@@ -63,7 +59,7 @@ public class EmailNotificationSender {
 		}
 	}
 
-	private void _sendNotification(
+	private static void _sendNotification(
 			NotificationRecipient notificationRecipient,
 			NotificationTemplateContext notificationTemplateContext)
 		throws NotificationSenderException {
@@ -131,10 +127,10 @@ public class EmailNotificationSender {
 				subscriptionSender.setCreatorUserId(
 					calendarNotificationTemplate.getUserId());
 				subscriptionSender.setLocalizedBodyMap(
-					_localization.getLocalizationMap(
+					LocalizationUtil.getLocalizationMap(
 						calendarNotificationTemplate.getBody()));
 				subscriptionSender.setLocalizedSubjectMap(
-					_localization.getLocalizationMap(
+					LocalizationUtil.getLocalizationMap(
 						calendarNotificationTemplate.getSubject()));
 			}
 			else {
@@ -155,7 +151,5 @@ public class EmailNotificationSender {
 				"Unable to send mail message", exception);
 		}
 	}
-
-	private final Localization _localization;
 
 }
