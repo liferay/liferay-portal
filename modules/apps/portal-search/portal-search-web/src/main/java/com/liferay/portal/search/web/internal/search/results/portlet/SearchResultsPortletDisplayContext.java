@@ -64,10 +64,6 @@ public class SearchResultsPortletDisplayContext implements Serializable {
 	}
 
 	public int getPaginationResultEnd() {
-		if (!isMaximumSearchDepthFeatureFlagEnabled()) {
-			return 0;
-		}
-
 		List<Document> results = _searchContainer.getResults();
 
 		return _searchContainer.getStart() + results.size();

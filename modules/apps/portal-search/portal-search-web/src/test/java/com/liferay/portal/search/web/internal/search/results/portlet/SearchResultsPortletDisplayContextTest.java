@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.search.web.internal.search.results.configuration.SearchResultsPortletInstanceConfiguration;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.util.PortalImpl;
 
@@ -101,7 +100,6 @@ public class SearchResultsPortletDisplayContextTest {
 			Mockito.times(1));
 	}
 
-	@FeatureFlag("LPD-64988")
 	@Test
 	public void testGetPaginationResultEnd() throws Exception {
 		SearchContainer<Document> searchContainer = Mockito.mock(
@@ -128,19 +126,6 @@ public class SearchResultsPortletDisplayContextTest {
 		Assert.assertEquals(
 			start + 2,
 			searchResultsPortletDisplayContext.getPaginationResultEnd());
-	}
-
-	@FeatureFlag(enable = false, value = "LPD-64988")
-	@Test
-	public void testGetPaginationResultEndWhenFeatureFlagIsDisabled()
-		throws Exception {
-
-		SearchResultsPortletDisplayContext searchResultsPortletDisplayContext =
-			_createSearchResultsPortletDisplayContext(
-				Mockito.mock(SearchContainer.class));
-
-		Assert.assertEquals(
-			0, searchResultsPortletDisplayContext.getPaginationResultEnd());
 	}
 
 	@Test

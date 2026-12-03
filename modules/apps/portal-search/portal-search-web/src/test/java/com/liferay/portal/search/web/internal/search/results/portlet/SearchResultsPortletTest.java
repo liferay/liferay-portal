@@ -35,7 +35,6 @@ import com.liferay.portal.search.web.internal.display.context.PortletURLFactory;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchRequest;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchResponse;
 import com.liferay.portal.search.web.search.request.SearchSettings;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import com.liferay.portal.util.PortalImpl;
 
@@ -112,7 +111,6 @@ public class SearchResultsPortletTest {
 		_assertDisplayContextDocuments(document);
 	}
 
-	@FeatureFlag("LPD-64988")
 	@Test
 	public void testGetCurWhenPastTotalHits() throws Exception {
 		SearchResultsPortletDisplayContext searchResultsPortletDisplayContext =
@@ -147,7 +145,6 @@ public class SearchResultsPortletTest {
 			String.valueOf(searchContainer.getIteratorURL()));
 	}
 
-	@FeatureFlag("LPD-64988")
 	@Test
 	public void testIsPaginationStartAdjusted() throws Exception {
 		_testIsPaginationStartAdjusted(5, false, 0, 0);
@@ -156,14 +153,6 @@ public class SearchResultsPortletTest {
 		_testIsPaginationStartAdjusted(
 			PropsValues.SEARCH_CONTAINER_PAGE_MAX_DELTA + 1, false,
 			PropsValues.SEARCH_CONTAINER_PAGE_MAX_DELTA, 2);
-	}
-
-	@FeatureFlag(enable = false, value = "LPD-64988")
-	@Test
-	public void testIsPaginationStartAdjustedWhenFeatureFlagIsDisabled()
-		throws Exception {
-
-		_testIsPaginationStartAdjusted(5, false, 15, 6);
 	}
 
 	@Test

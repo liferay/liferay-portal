@@ -7,10 +7,8 @@ package com.liferay.portal.search.web.internal.search.results.configuration.pers
 
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListener;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.module.service.Snapshot;
-import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
 import com.liferay.portal.search.engine.SearchEngineInformation;
@@ -38,10 +36,7 @@ public class SearchResultsPortletInstanceConfigurationModelListener
 		SearchEngineInformation searchEngineInformation =
 			_searchEngineInformationSnapshot.get();
 
-		if ((searchEngineInformation == null) ||
-			!FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-64988")) {
-
+		if (searchEngineInformation == null) {
 			return;
 		}
 

@@ -11,7 +11,6 @@ import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.search.engine.SearchEngineInformation;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Dictionary;
@@ -79,7 +78,6 @@ public class SearchResultsPortletInstanceConfigurationModelListenerTest {
 			"_language", language);
 	}
 
-	@FeatureFlag("LPD-64988")
 	@Test
 	public void testOnBeforeSave() throws Exception {
 		_testOnBeforeSave(
@@ -88,12 +86,6 @@ public class SearchResultsPortletInstanceConfigurationModelListenerTest {
 			501);
 		_testOnBeforeSave(null, 500);
 		_testOnBeforeSave(null, null);
-	}
-
-	@FeatureFlag(enable = false, value = "LPD-64988")
-	@Test
-	public void testOnBeforeSaveWhenFeatureFlagIsDisabled() throws Exception {
-		_testOnBeforeSave(null, 501);
 	}
 
 	private void _testOnBeforeSave(
