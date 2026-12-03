@@ -48,13 +48,12 @@ public class CDNCacheTagProviderTest {
 
 	@Before
 	public void setUp() throws Exception {
-		_cacheTagNamespace = RandomTestUtil.randomString();
 		_companyId = TestPropsValues.getCompanyId();
 
 		_configurationTemporarySwapper = new ConfigurationTemporarySwapper(
 			CDNConfiguration.class.getName(),
 			HashMapDictionaryBuilder.<String, Object>put(
-				"cacheTagNamespace", _cacheTagNamespace
+				"cacheTagNamespace", _CACHE_TAG_NAMESPACE
 			).build());
 	}
 
@@ -88,11 +87,12 @@ public class CDNCacheTagProviderTest {
 		long classPK = RandomTestUtil.randomLong();
 
 		Assert.assertEquals(
-			_cacheTagNamespace + expectedPrefix + classPK,
+			_CACHE_TAG_NAMESPACE + expectedPrefix + classPK,
 			_cdnCacheTagProvider.getCacheTag(className, classPK, _companyId));
 	}
 
-	private String _cacheTagNamespace;
+	private static final String _CACHE_TAG_NAMESPACE =
+		RandomTestUtil.randomString();
 
 	@Inject
 	private CDNCacheTagProvider _cdnCacheTagProvider;
