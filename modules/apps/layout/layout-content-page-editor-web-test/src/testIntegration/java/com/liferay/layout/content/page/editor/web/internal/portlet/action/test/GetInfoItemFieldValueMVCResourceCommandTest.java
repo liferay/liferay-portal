@@ -157,35 +157,20 @@ public class GetInfoItemFieldValueMVCResourceCommandTest {
 
 		ServiceContextThreadLocal.pushServiceContext(serviceContext);
 
-		MockLiferayResourceRequest mockLiferayResourceRequest =
-			new MockLiferayResourceRequest();
+		JournalArticle journalArticle = JournalTestUtil.addArticle(
+			_group.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
-		mockLiferayResourceRequest.setAttribute(
-			WebKeys.THEME_DISPLAY, themeDisplay);
-		mockLiferayResourceRequest.setParameter(
-			"classNameId",
-			String.valueOf(
-				_portal.getClassNameId(objectDefinition.getClassName())));
-		mockLiferayResourceRequest.setParameter(
-			"externalReferenceCode", objectEntry.getExternalReferenceCode());
-		mockLiferayResourceRequest.setParameter("fieldId", "firstName");
+		_testDoServeResourceWithExternalReferenceCode(
+			journalArticle.getTitle(), JournalArticle.class.getName(),
+			journalArticle.getExternalReferenceCode(), "title", themeDisplay);
 
-		MockLiferayResourceResponse mockLiferayResourceResponse =
-			new MockLiferayResourceResponse();
-
-		_mvcResourceCommand.serveResource(
-			mockLiferayResourceRequest, mockLiferayResourceResponse);
+		_testDoServeResourceWithExternalReferenceCode(
+			firstName, objectDefinition.getClassName(),
+			objectEntry.getExternalReferenceCode(), "firstName", themeDisplay);
 
 		ServiceContextThreadLocal.popServiceContext();
-
-		ByteArrayOutputStream byteArrayOutputStream =
-			(ByteArrayOutputStream)
-				mockLiferayResourceResponse.getPortletOutputStream();
-
-		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
-			byteArrayOutputStream.toString());
-
-		Assert.assertEquals(firstName, jsonObject.getString("fieldValue"));
 	}
 
 	private ThemeDisplay _getThemeDisplay() throws Exception {
@@ -215,6 +200,40 @@ public class GetInfoItemFieldValueMVCResourceCommandTest {
 		mockLiferayResourceRequest.setParameter(
 			"classPK", String.valueOf(journalArticle.getResourcePrimKey()));
 		mockLiferayResourceRequest.setParameter("fieldId", "title");
+
+		MockLiferayResourceResponse mockLiferayResourceResponse =
+			new MockLiferayResourceResponse();
+
+		_mvcResourceCommand.serveResource(
+			mockLiferayResourceRequest, mockLiferayResourceResponse);
+
+		ByteArrayOutputStream byteArrayOutputStream =
+			(ByteArrayOutputStream)
+				mockLiferayResourceResponse.getPortletOutputStream();
+
+		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
+			byteArrayOutputStream.toString());
+
+		Assert.assertEquals(
+			expectedFieldValue, jsonObject.getString("fieldValue"));
+	}
+
+	private void _testDoServeResourceWithExternalReferenceCode(
+			String expectedFieldValue, String className,
+			String externalReferenceCode, String fieldId,
+			ThemeDisplay themeDisplay)
+		throws Exception {
+
+		MockLiferayResourceRequest mockLiferayResourceRequest =
+			new MockLiferayResourceRequest();
+
+		mockLiferayResourceRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+		mockLiferayResourceRequest.setParameter(
+			"classNameId", String.valueOf(_portal.getClassNameId(className)));
+		mockLiferayResourceRequest.setParameter(
+			"externalReferenceCode", externalReferenceCode);
+		mockLiferayResourceRequest.setParameter("fieldId", fieldId);
 
 		MockLiferayResourceResponse mockLiferayResourceResponse =
 			new MockLiferayResourceResponse();
