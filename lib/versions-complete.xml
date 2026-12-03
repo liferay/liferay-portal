@@ -734,7 +734,7 @@
 			</library>
 			<library>
 				<file-name>com.liferay.document.library.google.docs.jar!org.freemarker.jar</file-name>
-				<version>2.3.33.LIFERAY-PATCHED-6</version>
+				<version>2.3.33.LIFERAY-PATCHED-7</version>
 				<project-name>org.freemarker.freemarker</project-name>
 				<licenses>
 					<license>
@@ -1718,6 +1718,149 @@
 				</licenses>
 			</library>
 			<library>
+				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-ext-emoji.jar</file-name>
+				<version>0.62.2</version>
+				<project-name>flexmark-java extension for emoji shortcuts</project-name>
+				<licenses>
+					<license>
+						<license-name>BSD 2-Clause License</license-name>
+						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
+				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-html2md-converter.jar</file-name>
+				<version>0.62.2</version>
+				<project-name>flexmark-java HTML to Markdown extensible converter</project-name>
+				<licenses>
+					<license>
+						<license-name>BSD 2-Clause License</license-name>
+						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
+				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-ast.jar</file-name>
+				<version>0.62.2</version>
+				<project-name>flexmark-java ast utilities</project-name>
+				<licenses>
+					<license>
+						<license-name>BSD 2-Clause License</license-name>
+						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
+				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-builder.jar</file-name>
+				<version>0.62.2</version>
+				<project-name>flexmark-java builder utilities</project-name>
+				<licenses>
+					<license>
+						<license-name>BSD 2-Clause License</license-name>
+						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
+				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-collection.jar</file-name>
+				<version>0.62.2</version>
+				<project-name>flexmark-java collection utilities</project-name>
+				<licenses>
+					<license>
+						<license-name>BSD 2-Clause License</license-name>
+						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
+				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-data.jar</file-name>
+				<version>0.62.2</version>
+				<project-name>flexmark-java data utilities</project-name>
+				<licenses>
+					<license>
+						<license-name>BSD 2-Clause License</license-name>
+						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
+				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-dependency.jar</file-name>
+				<version>0.62.2</version>
+				<project-name>flexmark-java dependency utilities</project-name>
+				<licenses>
+					<license>
+						<license-name>BSD 2-Clause License</license-name>
+						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
+				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-format.jar</file-name>
+				<version>0.62.2</version>
+				<project-name>flexmark-java format utilities</project-name>
+				<licenses>
+					<license>
+						<license-name>BSD 2-Clause License</license-name>
+						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
+				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-html.jar</file-name>
+				<version>0.62.2</version>
+				<project-name>flexmark-java html utilities</project-name>
+				<licenses>
+					<license>
+						<license-name>BSD 2-Clause License</license-name>
+						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
+				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-misc.jar</file-name>
+				<version>0.62.2</version>
+				<project-name>flexmark-java misc utilities</project-name>
+				<licenses>
+					<license>
+						<license-name>BSD 2-Clause License</license-name>
+						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
+				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-sequence.jar</file-name>
+				<version>0.62.2</version>
+				<project-name>flexmark-java sequence utilities</project-name>
+				<licenses>
+					<license>
+						<license-name>BSD 2-Clause License</license-name>
+						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
+				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark-util-visitor.jar</file-name>
+				<version>0.62.2</version>
+				<project-name>flexmark-java visitor utilities</project-name>
+				<licenses>
+					<license>
+						<license-name>BSD 2-Clause License</license-name>
+						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
+				<file-name>com.liferay.layout.markdown.converter.impl.jar!flexmark.jar</file-name>
+				<version>0.62.2</version>
+				<project-name>flexmark-java core</project-name>
+				<licenses>
+					<license>
+						<license-name>BSD 2-Clause License</license-name>
+						<license-url>http://opensource.org/licenses/BSD-2-Clause</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
 				<file-name>com.liferay.mail.outlook.auth.connector.provider.jar!msal4j.jar</file-name>
 				<version>1.16.2</version>
 				<project-name>msal4j</project-name>
@@ -1959,6 +2102,18 @@
 				<licenses>
 					<license>
 						<license-name>Apache License, Version 2.0</license-name>
+						<license-url>http://www.apache.org/licenses/LICENSE-2.0.txt</license-url>
+					</license>
+				</licenses>
+			</library>
+			<library>
+				<file-name>com.liferay.object.test.util.jar!jsonassert.jar</file-name>
+				<version>1.2.3</version>
+				<project-name>JSONassert</project-name>
+				<project-url>http://github.com/skyscreamer/yoga</project-url>
+				<licenses>
+					<license>
+						<license-name>The Apache Software License, Version 2.0</license-name>
 						<license-url>http://www.apache.org/licenses/LICENSE-2.0.txt</license-url>
 					</license>
 				</licenses>
@@ -4238,7 +4393,7 @@
 			</library>
 			<library>
 				<file-name>com.liferay.portal.template.freemarker.jar!org.freemarker.jar</file-name>
-				<version>2.3.33.LIFERAY-PATCHED-6</version>
+				<version>2.3.33.LIFERAY-PATCHED-7</version>
 				<project-name>org.freemarker.freemarker</project-name>
 				<licenses>
 					<license>
@@ -8181,7 +8336,7 @@
 			</library>
 			<library>
 				<file-name>lib/development/freemarker.jar</file-name>
-				<version>2.3.33.LIFERAY-PATCHED-6</version>
+				<version>2.3.33.LIFERAY-PATCHED-7</version>
 				<project-name>FreeMarker</project-name>
 				<project-url>http://www.freemarker.org</project-url>
 				<licenses>
