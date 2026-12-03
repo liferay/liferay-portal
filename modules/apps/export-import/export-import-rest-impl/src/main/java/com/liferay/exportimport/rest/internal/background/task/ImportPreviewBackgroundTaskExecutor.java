@@ -88,9 +88,9 @@ public class ImportPreviewBackgroundTaskExecutor
 		try {
 			file = FileUtil.createTempFile("lar");
 
-			long size = importUpload.getSize();
-
 			try {
+				long size = importUpload.getSize();
+
 				_importUploadManager.writeTo(
 					bytesWritten -> _setPercentage(
 						backgroundTask, (int)((bytesWritten * 80) / size)),
