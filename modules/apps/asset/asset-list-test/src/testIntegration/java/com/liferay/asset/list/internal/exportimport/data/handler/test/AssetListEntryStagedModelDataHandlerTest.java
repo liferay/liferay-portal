@@ -96,8 +96,8 @@ public class AssetListEntryStagedModelDataHandlerTest
 	public void testExportImportAssetListEntry() throws Exception {
 		_testExportImportAssetListEntryWithAnyClassType();
 		_testExportImportAssetListEntryWithAssetCategoryFilters();
-		_testExportImportAssetListEntryWithAudienceVariationAssetEntries();
-		_testExportImportAssetListEntryWithAudienceVariations();
+		_testExportImportAssetListEntryWithAssetListEntryAudienceEntryRelAssetEntries();
+		_testExportImportAssetListEntryWithAssetListEntryAudienceEntryRels();
 		_testExportImportAssetListEntryWithLegacyQueryRules();
 		_testExportImportAssetListEntryWithNonexistentClassName();
 		_testExportImportAssetListEntryWithNonexistentClassNames();
@@ -383,7 +383,7 @@ public class AssetListEntryStagedModelDataHandlerTest
 				"JSONObject/0", "Object/value"));
 	}
 
-	private void _testExportImportAssetListEntryWithAudienceVariationAssetEntries()
+	private void _testExportImportAssetListEntryWithAssetListEntryAudienceEntryRelAssetEntries()
 		throws Exception {
 
 		AssetListEntry assetListEntry = AssetListTestUtil.addAssetListEntry(
@@ -449,7 +449,7 @@ public class AssetListEntryStagedModelDataHandlerTest
 			assetListEntryAssetEntryRels.size());
 	}
 
-	private void _testExportImportAssetListEntryWithAudienceVariations()
+	private void _testExportImportAssetListEntryWithAssetListEntryAudienceEntryRels()
 		throws Exception {
 
 		AssetListEntry assetListEntry = (AssetListEntry)addStagedModel(

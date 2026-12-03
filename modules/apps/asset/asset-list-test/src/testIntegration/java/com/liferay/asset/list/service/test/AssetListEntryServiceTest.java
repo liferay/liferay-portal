@@ -891,7 +891,7 @@ public class AssetListEntryServiceTest {
 		}
 	)
 	@Test
-	public void testUpdateAssetListEntryTypeSettingsWithAudienceEntryERCAndSegmentsEntryVariation()
+	public void testUpdateAssetListEntryTypeSettingsWithAudienceEntryERCAndAssetListEntrySegmentsEntryRel()
 		throws PortalException {
 
 		String journalArticleTypeSettings = _getTypeSettings(
@@ -999,7 +999,7 @@ public class AssetListEntryServiceTest {
 
 	@FeatureFlag(enable = false, value = "LPD-109242")
 	@Test
-	public void testUpdateAssetListEntryWithSegmentsEntryIdAndAudienceEntryVariation()
+	public void testUpdateAssetListEntryWithSegmentsEntryIdAndAssetListEntryAudienceEntryRel()
 		throws PortalException {
 
 		String journalArticleTypeSettings = _getTypeSettings(

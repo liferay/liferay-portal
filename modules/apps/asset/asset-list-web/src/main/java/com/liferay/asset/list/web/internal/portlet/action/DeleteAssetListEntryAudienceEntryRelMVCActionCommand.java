@@ -7,7 +7,7 @@ package com.liferay.asset.list.web.internal.portlet.action;
 
 import com.liferay.asset.list.constants.AssetListPortletKeys;
 import com.liferay.asset.list.service.AssetListEntryAudienceEntryRelService;
-import com.liferay.asset.list.web.internal.util.AudienceVariationUtil;
+import com.liferay.asset.list.web.internal.util.AssetListEntryAudienceEntryRelUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -29,11 +29,11 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	property = {
 		"jakarta.portlet.name=" + AssetListPortletKeys.ASSET_LIST,
-		"mvc.command.name=/asset_list/delete_asset_list_entry_audience_variation"
+		"mvc.command.name=/asset_list/delete_asset_list_entry_audience_entry_rel"
 	},
 	service = MVCActionCommand.class
 )
-public class DeleteAssetListEntryAudienceVariationMVCActionCommand
+public class DeleteAssetListEntryAudienceEntryRelMVCActionCommand
 	extends BaseMVCActionCommand {
 
 	@Override
@@ -47,7 +47,8 @@ public class DeleteAssetListEntryAudienceVariationMVCActionCommand
 		_assetListEntryAudienceEntryRelService.
 			deleteAssetListEntryAudienceEntryRel(
 				assetListEntryId,
-				AudienceVariationUtil.getAudienceEntryERC(actionRequest));
+				AssetListEntryAudienceEntryRelUtil.getAudienceEntryERC(
+					actionRequest));
 
 		sendRedirect(
 			actionRequest, actionResponse,

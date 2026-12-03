@@ -18,7 +18,8 @@ jest.mock('frontend-js-web', () => ({
 }));
 
 const DEFAULT_PROPS = {
-	addVariationURL: 'addVariationURL',
+	addAssetListEntryAudienceEntryRelURL:
+		'addAssetListEntryAudienceEntryRelURL',
 	assetListEntryId: 1,
 	assetListEntryValid: true,
 	audiences: [{label: 'Audience 1', value: 'audience-1'}],
@@ -34,7 +35,8 @@ const DEFAULT_PROPS = {
 	deprecatedVariations: [],
 	getAvailableAudiencesURL: 'getAvailableAudiencesURL',
 	portletNamespace: '_portletNamespace_',
-	updateVariationsPriorityURL: 'updateVariationsPriorityURL',
+	updateAssetListEntryAudienceEntryRelPrioritiesURL:
+		'updateAssetListEntryAudienceEntryRelPrioritiesURL',
 	variations: [],
 };
 
@@ -233,7 +235,10 @@ describe('AudienceVariationsNav', () => {
 
 		const form = replaceSegmentButton.closest('form');
 
-		expect(form).toHaveAttribute('action', 'copyAssetListEntrySegmentsEntryRelURL');
+		expect(form).toHaveAttribute(
+			'action',
+			'copyAssetListEntrySegmentsEntryRelURL'
+		);
 		expect(form).toHaveFormValues({
 			_portletNamespace_audienceEntryERC: 'audience-1',
 			_portletNamespace_segmentsEntryId: '1',

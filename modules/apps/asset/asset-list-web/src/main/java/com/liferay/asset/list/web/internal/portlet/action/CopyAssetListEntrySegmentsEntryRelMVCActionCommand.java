@@ -13,7 +13,7 @@ import com.liferay.asset.list.service.AssetListEntryAssetEntryRelLocalService;
 import com.liferay.asset.list.service.AssetListEntryAudienceEntryRelLocalService;
 import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalService;
 import com.liferay.asset.list.service.AssetListEntryService;
-import com.liferay.asset.list.web.internal.util.AudienceVariationUtil;
+import com.liferay.asset.list.web.internal.util.AssetListEntryAudienceEntryRelUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
@@ -53,8 +53,9 @@ public class CopyAssetListEntrySegmentsEntryRelMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		String audienceEntryERC = AudienceVariationUtil.getAudienceEntryERC(
-			actionRequest);
+		String audienceEntryERC =
+			AssetListEntryAudienceEntryRelUtil.getAudienceEntryERC(
+				actionRequest);
 
 		if (Validator.isNull(audienceEntryERC)) {
 			return;

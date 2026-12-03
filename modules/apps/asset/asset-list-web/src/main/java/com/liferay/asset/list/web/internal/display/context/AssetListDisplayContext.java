@@ -22,7 +22,7 @@ import com.liferay.asset.list.util.AssetListPortletUtil;
 import com.liferay.asset.list.web.internal.security.permission.resource.AssetListEntryPermission;
 import com.liferay.asset.list.web.internal.security.permission.resource.AssetListPermission;
 import com.liferay.asset.list.web.internal.servlet.taglib.util.AssetListEntryActionDropdownItemsProvider;
-import com.liferay.asset.list.web.internal.util.AudienceVariationUtil;
+import com.liferay.asset.list.web.internal.util.AssetListEntryAudienceEntryRelUtil;
 import com.liferay.asset.util.AssetRendererFactoryClassProviderUtil;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
@@ -338,8 +338,9 @@ public class AssetListDisplayContext {
 			return _audienceEntryERC;
 		}
 
-		_audienceEntryERC = AudienceVariationUtil.getAudienceEntryERC(
-			_liferayPortletRequest);
+		_audienceEntryERC =
+			AssetListEntryAudienceEntryRelUtil.getAudienceEntryERC(
+				_liferayPortletRequest);
 
 		return _audienceEntryERC;
 	}

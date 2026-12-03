@@ -13,7 +13,7 @@ import PropTypes from 'prop-types';
 import React, {useState} from 'react';
 
 const AddAudienceVariationModal = ({
-	addVariationURL,
+	addAssetListEntryAudienceEntryRelURL,
 	audiences,
 	observer,
 	onClose,
@@ -32,7 +32,7 @@ const AddAudienceVariationModal = ({
 				)}
 			</ClayModal.Header>
 
-			<form action={addVariationURL} method="post">
+			<form action={addAssetListEntryAudienceEntryRelURL} method="post">
 				<ClayModal.Body>
 					<p>
 						{Liferay.Language.get(
@@ -97,7 +97,7 @@ const AddAudienceVariationModal = ({
 };
 
 AddAudienceVariationModal.propTypes = {
-	addVariationURL: PropTypes.string.isRequired,
+	addAssetListEntryAudienceEntryRelURL: PropTypes.string.isRequired,
 	audiences: PropTypes.arrayOf(
 		PropTypes.shape({
 			label: PropTypes.string.isRequired,

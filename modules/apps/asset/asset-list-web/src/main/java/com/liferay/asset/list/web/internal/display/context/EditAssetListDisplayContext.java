@@ -27,8 +27,8 @@ import com.liferay.asset.list.service.AssetListEntryLocalServiceUtil;
 import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalServiceUtil;
 import com.liferay.asset.list.util.comparator.ClassNameModelResourceComparator;
 import com.liferay.asset.list.web.internal.constants.AssetListWebKeys;
+import com.liferay.asset.list.web.internal.util.AssetListEntryAudienceEntryRelUtil;
 import com.liferay.asset.list.web.internal.util.AssetListTypePropertiesUtil;
-import com.liferay.asset.list.web.internal.util.AudienceVariationUtil;
 import com.liferay.asset.tags.item.selector.AssetTagsItemSelectorCriterion;
 import com.liferay.asset.tags.item.selector.AssetTagsItemSelectorReturnType;
 import com.liferay.asset.util.AssetRendererFactoryClassProviderUtil;
@@ -268,24 +268,25 @@ public class EditAssetListDisplayContext {
 			return _audienceEntryERC;
 		}
 
-		_audienceEntryERC = AudienceVariationUtil.getAudienceEntryERC(
-			_portletRequest);
+		_audienceEntryERC =
+			AssetListEntryAudienceEntryRelUtil.getAudienceEntryERC(
+				_portletRequest);
 
 		return _audienceEntryERC;
 	}
 
-	public Map<String, Object> getAudienceVariationsData()
+	public Map<String, Object> getAudienceVariationsNavProps()
 		throws PortalException {
 
 		return HashMapBuilder.<String, Object>put(
-			"addVariationURL",
+			"addAssetListEntryAudienceEntryRelURL",
 			() -> PortletURLBuilder.create(
 				PortalUtil.getControlPanelPortletURL(
 					_httpServletRequest, _themeDisplay.getScopeGroup(),
 					AssetListPortletKeys.ASSET_LIST, 0, 0,
 					PortletRequest.ACTION_PHASE)
 			).setActionName(
-				"/asset_list/add_asset_list_entry_audience_variation"
+				"/asset_list/add_asset_list_entry_audience_entry_rel"
 			).setBackURL(
 				getBackURL()
 			).setParameter(
@@ -297,7 +298,8 @@ public class EditAssetListDisplayContext {
 			"assetListEntryValid", _isAssetListEntryValid()
 		).put(
 			"audiences",
-			() -> AudienceVariationUtil.getAudiences(getAssetListEntry())
+			() -> AssetListEntryAudienceEntryRelUtil.getAudiences(
+				getAssetListEntry())
 		).put(
 			"copyAssetListEntrySegmentsEntryRelURL",
 			() -> PortletURLBuilder.create(
@@ -325,7 +327,7 @@ public class EditAssetListDisplayContext {
 				"active", Validator.isNull(getAudienceEntryERC())
 			).put(
 				"editAssetListEntryURL",
-				_getEditAssetListEntryAudienceVariationURL(StringPool.BLANK)
+				_getEditAssetListEntryAudienceEntryRelURL(StringPool.BLANK)
 			).put(
 				"id", "default"
 			).put(
@@ -338,14 +340,15 @@ public class EditAssetListDisplayContext {
 		).put(
 			"getAvailableAudiencesURL", _getAvailableAudiencesURL()
 		).put(
-			"updateVariationsPriorityURL",
+			"updateAssetListEntryAudienceEntryRelPrioritiesURL",
 			() -> PortletURLBuilder.create(
 				PortalUtil.getControlPanelPortletURL(
 					_httpServletRequest, _themeDisplay.getScopeGroup(),
 					AssetListPortletKeys.ASSET_LIST, 0, 0,
 					PortletRequest.ACTION_PHASE)
 			).setActionName(
-				"/asset_list/update_audience_variations_priority"
+				"/asset_list" +
+					"/update_asset_list_entry_audience_entry_rel_priorities"
 			).buildString()
 		).put(
 			"variations",
@@ -1321,11 +1324,11 @@ public class EditAssetListDisplayContext {
 					assetListEntryAudienceEntryRel.getAudienceEntryERC())
 			).put(
 				"deleteAssetListEntryVariationURL",
-				_getDeleteAssetListEntryAudienceVariationURL(
+				_getDeleteAssetListEntryAudienceEntryRelURL(
 					liferayPortletResponse, assetListEntryAudienceEntryRel)
 			).put(
 				"editAssetListEntryURL",
-				_getEditAssetListEntryAudienceVariationURL(
+				_getEditAssetListEntryAudienceEntryRelURL(
 					assetListEntryAudienceEntryRel.getAudienceEntryERC())
 			).put(
 				"id",
@@ -1507,7 +1510,7 @@ public class EditAssetListDisplayContext {
 			assetRendererFactories, AssetRendererFactory::getClassNameId);
 	}
 
-	private String _getDeleteAssetListEntryAudienceVariationURL(
+	private String _getDeleteAssetListEntryAudienceEntryRelURL(
 		LiferayPortletResponse liferayPortletResponse,
 		AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel) {
 
@@ -1518,7 +1521,7 @@ public class EditAssetListDisplayContext {
 		return PortletURLBuilder.createActionURL(
 			liferayPortletResponse
 		).setActionName(
-			"/asset_list/delete_asset_list_entry_audience_variation"
+			"/asset_list/delete_asset_list_entry_audience_entry_rel"
 		).setBackURL(
 			getBackURL()
 		).setParameter(
@@ -1577,7 +1580,7 @@ public class EditAssetListDisplayContext {
 			});
 	}
 
-	private String _getEditAssetListEntryAudienceVariationURL(
+	private String _getEditAssetListEntryAudienceEntryRelURL(
 		String audienceEntryERC) {
 
 		return PortletURLBuilder.createRenderURL(

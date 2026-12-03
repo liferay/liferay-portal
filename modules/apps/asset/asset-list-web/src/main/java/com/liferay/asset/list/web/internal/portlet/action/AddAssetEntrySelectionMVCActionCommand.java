@@ -7,7 +7,7 @@ package com.liferay.asset.list.web.internal.portlet.action;
 
 import com.liferay.asset.list.constants.AssetListPortletKeys;
 import com.liferay.asset.list.service.AssetListEntryService;
-import com.liferay.asset.list.web.internal.util.AudienceVariationUtil;
+import com.liferay.asset.list.web.internal.util.AssetListEntryAudienceEntryRelUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -44,8 +44,9 @@ public class AddAssetEntrySelectionMVCActionCommand
 
 		long[] assetEntryIds = ParamUtil.getLongValues(
 			actionRequest, "assetEntryIds");
-		String audienceEntryERC = AudienceVariationUtil.getAudienceEntryERC(
-			actionRequest);
+		String audienceEntryERC =
+			AssetListEntryAudienceEntryRelUtil.getAudienceEntryERC(
+				actionRequest);
 
 		ServiceContext serviceContext = ServiceContextFactory.getInstance(
 			actionRequest);

@@ -12,7 +12,7 @@ import com.liferay.asset.list.model.AssetListEntryAudienceEntryRel;
 import com.liferay.asset.list.service.AssetListEntryAudienceEntryRelLocalService;
 import com.liferay.asset.list.service.AssetListEntryLocalService;
 import com.liferay.asset.list.service.AssetListEntryService;
-import com.liferay.asset.list.web.internal.util.AudienceVariationUtil;
+import com.liferay.asset.list.web.internal.util.AssetListEntryAudienceEntryRelUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -38,11 +38,11 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	property = {
 		"jakarta.portlet.name=" + AssetListPortletKeys.ASSET_LIST,
-		"mvc.command.name=/asset_list/add_asset_list_entry_audience_variation"
+		"mvc.command.name=/asset_list/add_asset_list_entry_audience_entry_rel"
 	},
 	service = MVCActionCommand.class
 )
-public class AddAssetListEntryAudienceVariationMVCActionCommand
+public class AddAssetListEntryAudienceEntryRelMVCActionCommand
 	extends BaseMVCActionCommand {
 
 	@Override
@@ -50,8 +50,9 @@ public class AddAssetListEntryAudienceVariationMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		String audienceEntryERC = AudienceVariationUtil.getAudienceEntryERC(
-			actionRequest);
+		String audienceEntryERC =
+			AssetListEntryAudienceEntryRelUtil.getAudienceEntryERC(
+				actionRequest);
 
 		if (Validator.isNull(audienceEntryERC)) {
 			return;

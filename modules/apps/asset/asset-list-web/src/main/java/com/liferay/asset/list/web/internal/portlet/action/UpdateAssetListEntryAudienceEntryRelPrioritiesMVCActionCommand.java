@@ -23,11 +23,11 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	property = {
 		"jakarta.portlet.name=" + AssetListPortletKeys.ASSET_LIST,
-		"mvc.command.name=/asset_list/update_audience_variations_priority"
+		"mvc.command.name=/asset_list/update_asset_list_entry_audience_entry_rel_priorities"
 	},
 	service = MVCActionCommand.class
 )
-public class UpdateAudienceVariationsPriorityMVCActionCommand
+public class UpdateAssetListEntryAudienceEntryRelPrioritiesMVCActionCommand
 	extends BaseMVCActionCommand {
 
 	@Override

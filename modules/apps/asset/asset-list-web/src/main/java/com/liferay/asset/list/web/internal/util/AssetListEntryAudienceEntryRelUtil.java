@@ -30,7 +30,7 @@ import java.util.Map;
 /**
  * @author Víctor Galán
  */
-public class AudienceVariationUtil {
+public class AssetListEntryAudienceEntryRelUtil {
 
 	public static String getAudienceEntryERC(PortletRequest portletRequest) {
 		if (!FeatureFlagManagerUtil.isEnabled(

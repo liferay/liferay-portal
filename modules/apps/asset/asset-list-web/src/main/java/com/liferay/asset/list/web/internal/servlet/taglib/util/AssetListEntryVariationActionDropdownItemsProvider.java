@@ -97,7 +97,7 @@ public class AssetListEntryVariationActionDropdownItemsProvider {
 			return PortletURLBuilder.createActionURL(
 				_liferayPortletResponse
 			).setActionName(
-				"/asset_list/delete_asset_list_entry_audience_variation"
+				"/asset_list/delete_asset_list_entry_audience_entry_rel"
 			).setBackURL(
 				_editAssetListDisplayContext.getBackURL()
 			).setParameter(

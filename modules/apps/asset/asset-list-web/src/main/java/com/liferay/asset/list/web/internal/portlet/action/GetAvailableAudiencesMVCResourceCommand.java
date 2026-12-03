@@ -7,7 +7,7 @@ package com.liferay.asset.list.web.internal.portlet.action;
 
 import com.liferay.asset.list.constants.AssetListPortletKeys;
 import com.liferay.asset.list.service.AssetListEntryService;
-import com.liferay.asset.list.web.internal.util.AudienceVariationUtil;
+import com.liferay.asset.list.web.internal.util.AssetListEntryAudienceEntryRelUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
@@ -41,7 +41,7 @@ public class GetAvailableAudiencesMVCResourceCommand
 		JSONPortletResponseUtil.writeJSON(
 			resourceRequest, resourceResponse,
 			JSONUtil.toJSONArray(
-				AudienceVariationUtil.getAudiences(
+				AssetListEntryAudienceEntryRelUtil.getAudiences(
 					_assetListEntryService.getAssetListEntry(
 						ParamUtil.getLong(
 							resourceRequest, "assetListEntryId"))),
