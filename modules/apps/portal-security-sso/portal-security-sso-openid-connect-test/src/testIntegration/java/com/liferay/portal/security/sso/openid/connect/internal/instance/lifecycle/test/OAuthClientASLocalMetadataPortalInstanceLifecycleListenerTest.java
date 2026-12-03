@@ -16,8 +16,8 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.module.util.BundleUtil;
-import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.test.util.BundleContextTestUtil;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -156,7 +156,8 @@ public class OAuthClientASLocalMetadataPortalInstanceLifecycleListenerTest {
 		ComponentDescriptionDTO componentDescriptionDTO =
 			_serviceComponentRuntime.getComponentDescriptionDTO(
 				BundleUtil.getBundle(
-					SystemBundleUtil.getBundleContext(),
+					BundleContextTestUtil.getBundleContext(
+						OAuthClientASLocalMetadataPortalInstanceLifecycleListenerTest.class),
 					"com.liferay.portal.security.sso.openid.connect.impl"),
 				_CLASS_NAME);
 
@@ -344,7 +345,8 @@ public class OAuthClientASLocalMetadataPortalInstanceLifecycleListenerTest {
 		ComponentDescriptionDTO componentDescriptionDTO =
 			_serviceComponentRuntime.getComponentDescriptionDTO(
 				BundleUtil.getBundle(
-					SystemBundleUtil.getBundleContext(),
+					BundleContextTestUtil.getBundleContext(
+						OAuthClientASLocalMetadataPortalInstanceLifecycleListenerTest.class),
 					"com.liferay.portal.security.sso.openid.connect.impl"),
 				_CLASS_NAME);
 
