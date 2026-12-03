@@ -78,17 +78,7 @@ public class VulcanBatchEngineTaskItemDelegateRegistryImpl
 	public boolean isBatchPlannerImportEnabled(
 		long companyId, String entityClassName) {
 
-		Boolean batchPlannerImportEnabled = _batchPlannerImportEnableds.get(
-			entityClassName);
-
-		if (batchPlannerImportEnabled != null) {
-			return batchPlannerImportEnabled;
-		}
-
-		Map<String, Boolean> companyBatchPlannerImportEnableds =
-			_companyScopedBatchPlannerImportEnabledsMap.get(companyId);
-
-		return companyBatchPlannerImportEnableds.get(entityClassName);
+		return _isEnabled(companyId, entityClassName, 1);
 	}
 
 	@Activate
@@ -144,10 +134,6 @@ public class VulcanBatchEngineTaskItemDelegateRegistryImpl
 		return enableds[index];
 	}
 
-	private final Map<String, Boolean> _batchPlannerImportEnableds =
-		new HashMap<>();
-	private final Map<Long, Map<String, Boolean>>
-		_companyScopedBatchPlannerImportEnabledsMap = new HashMap<>();
 	private final Map
 		<Long,
 		 Map
@@ -170,8 +156,6 @@ public class VulcanBatchEngineTaskItemDelegateRegistryImpl
 			ServiceReference<VulcanBatchEngineTaskItemDelegate<?>>
 				serviceReference) {
 
-			boolean batchPlannerImportEnabled = GetterUtil.getBoolean(
-				serviceReference.getProperty("batch.planner.import.enabled"));
 			List<String> companyIdStrings = _getCompanyIdStrings(
 				serviceReference);
 			String entityClassName = (String)serviceReference.getProperty(
@@ -182,30 +166,19 @@ public class VulcanBatchEngineTaskItemDelegateRegistryImpl
 					new boolean[] {
 						GetterUtil.getBoolean(
 							serviceReference.getProperty(
-								"batch.planner.export.enabled"))
+								"batch.planner.export.enabled")),
+						GetterUtil.getBoolean(
+							serviceReference.getProperty(
+								"batch.planner.import.enabled"))
 					});
 
 			if (companyIdStrings == null) {
-				_batchPlannerImportEnableds.put(
-					entityClassName, batchPlannerImportEnabled);
 				_vulcanBatchEngineTaskItemDelegates.put(entityClassName, entry);
 			}
 			else {
 				for (String companyIdString : companyIdStrings) {
 					long companyId = GetterUtil.getLong(companyIdString);
 
-					_companyScopedBatchPlannerImportEnabledsMap.compute(
-						companyId,
-						(key, batchPlannerImportEnabledMap) -> {
-							if (batchPlannerImportEnabledMap == null) {
-								batchPlannerImportEnabledMap = new HashMap<>();
-							}
-
-							batchPlannerImportEnabledMap.put(
-								entityClassName, batchPlannerImportEnabled);
-
-							return batchPlannerImportEnabledMap;
-						});
 					_companyScopedVulcanBatchEngineTaskItemDelegatesMap.compute(
 						companyId,
 						(key, vulcanBatchEngineTaskItemDelegateMap) -> {
@@ -241,19 +214,6 @@ public class VulcanBatchEngineTaskItemDelegateRegistryImpl
 
 			String entityClassName = (String)serviceReference.getProperty(
 				"batch.engine.entity.class.name");
-
-			for (Map.Entry<Long, Map<String, Boolean>> entry :
-					_companyScopedBatchPlannerImportEnabledsMap.entrySet()) {
-
-				if (companyIdStrings.contains(String.valueOf(entry.getKey()))) {
-					continue;
-				}
-
-				Map<String, Boolean> companyBatchPlannerImportEnableds =
-					entry.getValue();
-
-				companyBatchPlannerImportEnableds.remove(entityClassName);
-			}
 
 			for (Map.Entry
 					<Long,
@@ -296,19 +256,11 @@ public class VulcanBatchEngineTaskItemDelegateRegistryImpl
 				"batch.engine.entity.class.name");
 
 			if (companyIdStrings == null) {
-				_batchPlannerImportEnableds.remove(entityClassName);
-
 				_vulcanBatchEngineTaskItemDelegates.remove(entityClassName);
 			}
 			else {
 				for (String companyIdString : companyIdStrings) {
 					long companyId = GetterUtil.getLong(companyIdString);
-
-					Map<String, Boolean> companyBatchPlannerImportEnableds =
-						_companyScopedBatchPlannerImportEnabledsMap.get(
-							companyId);
-
-					companyBatchPlannerImportEnableds.remove(entityClassName);
 
 					Map
 						<String,
