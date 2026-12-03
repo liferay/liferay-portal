@@ -5,18 +5,9 @@
 
 package com.liferay.commerce.inventory.internal.engine;
 
-import com.liferay.commerce.inventory.configuration.CommerceInventoryGroupConfiguration;
-import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
 import com.liferay.commerce.inventory.engine.CommerceInventoryEngine;
 import com.liferay.commerce.inventory.method.CommerceInventoryMethod;
-import com.liferay.commerce.inventory.method.CommerceInventoryMethodRegistry;
-import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.module.configuration.ConfigurationException;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.Transactional;
 
@@ -46,14 +37,7 @@ public class CommerceInventoryEngineImpl implements CommerceInventoryEngine {
 			Map<String, String> context)
 		throws PortalException {
 
-		CommerceInventoryMethod commerceInventoryMethod =
-			_getCommerceInventoryMethod(commerceCatalogGroupId);
-
-		if (commerceInventoryMethod == null) {
-			return;
-		}
-
-		commerceInventoryMethod.consumeQuantity(
+		_commerceInventoryMethod.consumeQuantity(
 			userId, commerceInventoryBookedQuantityId,
 			commerceInventoryWarehouseId, quantity, sku, unitOfMeasureKey,
 			context);
@@ -69,10 +53,7 @@ public class CommerceInventoryEngineImpl implements CommerceInventoryEngine {
 			String unitOfMeasureKey)
 		throws PortalException {
 
-		CommerceInventoryMethod commerceInventoryMethod =
-			_getCommerceInventoryMethod(commerceCatalogGroupId);
-
-		commerceInventoryMethod.decreaseStockQuantity(
+		_commerceInventoryMethod.decreaseStockQuantity(
 			userId, commerceInventoryWarehouseId, quantity, sku,
 			unitOfMeasureKey);
 	}
@@ -83,14 +64,7 @@ public class CommerceInventoryEngineImpl implements CommerceInventoryEngine {
 		long commerceChannelGroupId, BigDecimal minStockQuantity, String sku,
 		String unitOfMeasureKey) {
 
-		CommerceInventoryMethod commerceInventoryMethod =
-			_getCommerceInventoryMethod(commerceCatalogGroupId);
-
-		if (commerceInventoryMethod == null) {
-			return null;
-		}
-
-		return commerceInventoryMethod.getAvailabilityStatus(
+		return _commerceInventoryMethod.getAvailabilityStatus(
 			companyId, accountEntryId, commerceChannelGroupId, minStockQuantity,
 			sku, unitOfMeasureKey);
 	}
@@ -101,14 +75,7 @@ public class CommerceInventoryEngineImpl implements CommerceInventoryEngine {
 			long commerceChannelGroupId, String sku, String unitOfMeasureKey)
 		throws PortalException {
 
-		CommerceInventoryMethod commerceInventoryMethod =
-			_getCommerceInventoryMethod(commerceCatalogGroupId);
-
-		if (commerceInventoryMethod == null) {
-			return BigDecimal.ZERO;
-		}
-
-		return commerceInventoryMethod.getStockQuantity(
+		return _commerceInventoryMethod.getStockQuantity(
 			companyId, accountEntryId, commerceChannelGroupId, sku,
 			unitOfMeasureKey);
 	}
@@ -119,14 +86,7 @@ public class CommerceInventoryEngineImpl implements CommerceInventoryEngine {
 			String unitOfMeasureKey)
 		throws PortalException {
 
-		CommerceInventoryMethod commerceInventoryMethod =
-			_getCommerceInventoryMethod(commerceCatalogGroupId);
-
-		if (commerceInventoryMethod == null) {
-			return BigDecimal.ZERO;
-		}
-
-		return commerceInventoryMethod.getStockQuantity(
+		return _commerceInventoryMethod.getStockQuantity(
 			companyId, sku, unitOfMeasureKey);
 	}
 
@@ -140,56 +100,12 @@ public class CommerceInventoryEngineImpl implements CommerceInventoryEngine {
 			String unitOfMeasureKey)
 		throws PortalException {
 
-		CommerceInventoryMethod commerceInventoryMethod =
-			_getCommerceInventoryMethod(commerceCatalogGroupId);
-
-		commerceInventoryMethod.increaseStockQuantity(
+		_commerceInventoryMethod.increaseStockQuantity(
 			userId, commerceInventoryWarehouseId, quantity, sku,
 			unitOfMeasureKey);
 	}
 
-	private CommerceInventoryMethod _getCommerceInventoryMethod(
-		long commerceCatalogGroupId) {
-
-		try {
-			Group group = _groupLocalService.fetchGroup(commerceCatalogGroupId);
-
-			CommerceInventoryGroupConfiguration
-				commerceInventoryGroupConfiguration =
-					_configurationProvider.getGroupConfiguration(
-						CommerceInventoryGroupConfiguration.class,
-						group.getCompanyId(), commerceCatalogGroupId);
-
-			CommerceInventoryMethod commerceInventoryMethod =
-				_commerceInventoryMethodRegistry.getCommerceInventoryMethod(
-					commerceInventoryGroupConfiguration.inventoryMethodKey());
-
-			if (commerceInventoryMethod == null) {
-				return _commerceInventoryMethodRegistry.
-					getCommerceInventoryMethod(
-						CommerceInventoryConstants.DEFAULT_METHOD_KEY);
-			}
-
-			return commerceInventoryMethod;
-		}
-		catch (ConfigurationException configurationException) {
-			_log.error(configurationException);
-		}
-
-		return _commerceInventoryMethodRegistry.getCommerceInventoryMethod(
-			CommerceInventoryConstants.DEFAULT_METHOD_KEY);
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		CommerceInventoryEngineImpl.class);
-
 	@Reference
-	private CommerceInventoryMethodRegistry _commerceInventoryMethodRegistry;
-
-	@Reference
-	private ConfigurationProvider _configurationProvider;
-
-	@Reference
-	private GroupLocalService _groupLocalService;
+	private CommerceInventoryMethod _commerceInventoryMethod;
 
 }
