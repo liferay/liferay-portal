@@ -1,6 +1,6 @@
 import MetricCard from '../MetricCard';
 import React from 'react';
-import {render} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import {TrendClassification} from 'segment/types';
 
 describe('MetricCard', () => {
@@ -172,5 +172,49 @@ describe('MetricCard', () => {
 		);
 
 		expect(getByText('12.3%')).toBeInTheDocument();
+	});
+
+	it('should render the value only when there is no trend', () => {
+		const {getByTestId} = render(
+			<MetricCard
+				description={defaultProps.description}
+				title={defaultProps.title}
+				value={0}
+			/>
+		);
+
+		expect(screen.getByText('0')).toBeInTheDocument();
+		expect(getByTestId('metric-card-trend').textContent).toBe('\u00A0');
+	});
+
+	it('should not render an actions menu when there are no actions', () => {
+		render(<MetricCard {...defaultProps} />);
+
+		expect(
+			screen.queryByRole('button', {name: /actions.for.test.title/i})
+		).toBeNull();
+	});
+
+	it('should call the action when its menu item is clicked', async () => {
+		const onEdit = jest.fn();
+
+		render(
+			<MetricCard
+				{...defaultProps}
+				actions={[
+					{label: 'Edit Metric', onClick: onEdit, symbol: 'pencil'},
+				]}
+			/>
+		);
+
+		fireEvent.click(
+			screen.getByRole('button', {name: /actions.for.test.title/i})
+		);
+
+		fireEvent.click(
+			await screen.findByRole('menuitem', {name: /edit.metric/i})
+		);
+
+		expect(onEdit).toHaveBeenCalledTimes(1);
 	});
 });
