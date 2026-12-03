@@ -34,12 +34,12 @@ tests:
             platformComponents.targetRevision: 0.2.0
     -   asserts:
             -   equal:
+                    path: spec.sources[0].helm.ignoreMissingValueFiles
+                    value: true
+            -   equal:
                     path: spec.sources[0].helm.valueFiles
                     value:
                         -   $values/liferay/system/platform.yaml
-            -   equal:
-                    path: spec.sources[0].helm.ignoreMissingValueFiles
-                    value: true
             -   equal:
                     path: spec.sources[1]
                     value:
@@ -57,7 +57,7 @@ tests:
     -   asserts:
             -   failedTemplate:
                     errorPattern: "[Aa]dditional propert.*platformComponent.*not allowed"
-        it: Rejects unknown top-level values
+        it: Rejects unknown top level values
         set:
             platformComponent:
                 values: {}

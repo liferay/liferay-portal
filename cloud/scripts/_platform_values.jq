@@ -1,10 +1,10 @@
 def bootstrap_values($configuration; $infrastructure_provider_chart_name; $liferay_chart_name):
 	.platformBaseConfig.platformComponents.values.networkPolicy.apiServerSources as $api_server_sources
 	| ($configuration.argocd // {}) as $argocd
-	| $argocd.gateway as $gateway
 	| $configuration.artifacts as $artifacts
 	| "\($configuration.deployment_name)-secret-store" as $cluster_secret_store_name
 	| $configuration.gitops.repository as $repository
+	| $argocd.gateway as $gateway
 	| def field($type; $name; $key):
 		$artifacts[$type][$name][$key] // error("artifacts.\($type).\($name).\($key) is missing");
 	def chart($name):

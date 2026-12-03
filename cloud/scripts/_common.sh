@@ -160,7 +160,7 @@ function set_up {
 
 	_install_liferay_platform_base_config_chart "${bootstrap_values}"
 
-	echo "Liferay platform setup complete. Argo CD is now syncing the platform from the GitOps repository. Follow the liferay-platform-root-app application in Argo CD."
+	echo "Liferay platform setup is complete. Argo CD is now syncing the platform from the GitOps repository. Follow the liferay-platform-root-app application in Argo CD."
 }
 
 function tear_down {

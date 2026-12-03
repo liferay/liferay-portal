@@ -34,7 +34,7 @@ tests:
     -   asserts:
             -   failedTemplate:
                     errorPattern: provider
-        it: Rejects an unknown top-level value
+        it: Rejects an unknown top level value
         set:
             provider: aws
     -   asserts:

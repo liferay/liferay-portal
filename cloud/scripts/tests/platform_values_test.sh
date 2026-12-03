@@ -205,12 +205,12 @@ function _test_derives_the_gitops_repository_from_the_configuration {
 }
 
 function _test_derives_the_operator_and_node_pool_values_from_the_outputs {
-	_assert_bootstrap_values "$(_render "aws" "$(_get_aws_outputs)")" '.platformNodePools == {} and (.platformBaseOperators | ."external-secrets".serviceAccount.annotations."eks.amazonaws.com/role-arn" == "arn:aws:iam::111111111111:role/liferay-test-external-secrets" and .networkPolicy.apiServerSources == {"kubernetes-endpoints": [{ipBlock: {cidr: "10.0.1.0/24"}}, {ipBlock: {cidr: "10.0.2.0/24"}}]})' &&
-	_assert_bootstrap_values "$(_render "azure" "$(_get_azure_outputs)")" '.platformNodePools == {systemNodePoolVMSize: "Standard_D16s_v3"} and (.platformBaseOperators | ."external-secrets".serviceAccount.annotations."azure.workload.identity/client-id" == "external-secrets-client-id")' &&
-	_assert_bootstrap_values "$(_render "gcp" "$(_get_gcp_outputs)" '{"terraform": {"platform": {"observability_config": {"enabled": true}}}}')" '.platformNodePools == {} and (.platformBaseOperators | has("external-secrets") | not)' &&
 	_assert_bootstrap_values "$(_render "aws" "$(_get_aws_outputs)")" '.platformBaseConfig | (has("platformBaseOperators") | not) and (has("platformNodePools") | not) and (.platformComponents.values | has("externalSecrets") | not)' &&
+	_assert_bootstrap_values "$(_render "aws" "$(_get_aws_outputs)")" '.platformNodePools == {} and (.platformBaseOperators | ."external-secrets".serviceAccount.annotations."eks.amazonaws.com/role-arn" == "arn:aws:iam::111111111111:role/liferay-test-external-secrets" and .networkPolicy.apiServerSources == {"kubernetes-endpoints": [{ipBlock: {cidr: "10.0.1.0/24"}}, {ipBlock: {cidr: "10.0.2.0/24"}}]})' &&
 	_assert_bootstrap_values "$(_render "azure" "$(_get_azure_outputs)" '{"setup": {"database": {"engine": "mysql"}}}')" '.platformBaseConfig.platformComponents.values.database.engine == "mysql"' &&
+	_assert_bootstrap_values "$(_render "azure" "$(_get_azure_outputs)")" '.platformNodePools == {systemNodePoolVMSize: "Standard_D16s_v3"} and (.platformBaseOperators | ."external-secrets".serviceAccount.annotations."azure.workload.identity/client-id" == "external-secrets-client-id")' &&
 	_assert_bootstrap_values "$(_render "gcp" "$(_get_gcp_outputs)" '{"setup": {"database": {"engine": "mysql"}}}')" '.platformBaseConfig.platformComponents.values.database.engine == "mysql"' &&
+	_assert_bootstrap_values "$(_render "gcp" "$(_get_gcp_outputs)" '{"terraform": {"platform": {"observability_config": {"enabled": true}}}}')" '.platformNodePools == {} and (.platformBaseOperators | has("external-secrets") | not)' &&
 	_assert_bootstrap_values "$(_render "gcp" "$(_get_gcp_outputs)")" 'has("platform") | not'
 }
 

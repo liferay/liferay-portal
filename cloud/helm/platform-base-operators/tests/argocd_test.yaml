@@ -54,12 +54,12 @@ tests:
         it: Ignores the field managers that change resources outside Argo CD
         template: templates/configmap-argocd-cm.yaml
     -   asserts:
-            -   equal:
-                    path: data["policy.default"]
-                    value: role:liferay-guest
             -   matchRegex:
                     path: data["policy.csv"]
                     pattern: g,customer-idp:liferay-argocd-role-admin,role:liferay-admin
+            -   equal:
+                    path: data["policy.default"]
+                    value: role:liferay-guest
         it: Installs the Liferay RBAC policy when SSO is enabled
         set:
             argocd.sso.enabled: true
@@ -130,14 +130,14 @@ tests:
         template: templates/configmap-argocd-cm.yaml
     -   asserts:
             -   matchRegex:
-                    path: data["plugin.yaml"]
-                    pattern: "(?s)protocols:\\s*-\\s+cxdescriptor"
-            -   matchRegex:
                     path: data["cxdescriptor.sh"]
                     pattern: "^#!/bin/bash"
             -   matchRegex:
                     path: data["install.sh"]
                     pattern: /helm-plugins/cxdescriptor/bin
+            -   matchRegex:
+                    path: data["plugin.yaml"]
+                    pattern: "(?s)protocols:\\s*-\\s+cxdescriptor"
         it: Ships the cxdescriptor plugin files
         template: templates/configmap-argocd-repo-server-cxdescriptor.yaml
     -   asserts:
