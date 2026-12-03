@@ -3263,8 +3263,6 @@ com/liferay/commerce/pricing/service/persistence/impl/CommercePricingClassPersis
 com/liferay/commerce/pricing/service/persistence/impl/CommercePricingClassPersistenceImpl.getTableColumnsMap()Ljava/util/Map;:SAFE
 com/liferay/commerce/pricing/type/CommercePriceModifierType.getKey()Ljava/lang/String;:SAFE
 com/liferay/commerce/pricing/type/CommercePriceModifierType.getLabel(Ljava/util/Locale;)Ljava/lang/String;:SAFE
-com/liferay/commerce/pricing/util/comparator/CommercePricingClassCreateDateComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/pricing/util/comparator/CommercePricingClassCreateDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/pricing/web/internal/application/list/CommerceDiscountPanelApp.getPortletId()Ljava/lang/String;:SAFE
 com/liferay/commerce/pricing/web/internal/application/list/CommercePriceListPanelApp.getPortletId()Ljava/lang/String;:SAFE
 com/liferay/commerce/pricing/web/internal/application/list/CommercePricingClassPanelApp.getPortletId()Ljava/lang/String;:SAFE
