@@ -182,7 +182,7 @@ public class AssetDisplayPageFriendlyURLProviderImpl
 				ThemeDisplay clonedThemeDisplay =
 					(ThemeDisplay)themeDisplay.clone();
 
-				_setThemeDisplayI18n(clonedThemeDisplay, locale);
+				_setThemeDisplayI18n(group, locale, clonedThemeDisplay);
 
 				return _portal.getGroupFriendlyURL(
 					group.getPublicLayoutSet(), clonedThemeDisplay, false,
@@ -197,10 +197,11 @@ public class AssetDisplayPageFriendlyURLProviderImpl
 			group.getPublicLayoutSet(), themeDisplay, false, false);
 	}
 
-	private String _getI18nPath(Locale locale) {
-		Locale defaultLocale = _language.getLocale(locale.getLanguage());
+	private String _getI18nPath(Group group, Locale locale) {
+		Locale defaultLocale = _language.getLocale(
+			group.getGroupId(), locale.getLanguage());
 
-		if (LocaleUtil.equals(defaultLocale, locale)) {
+		if (locale.equals(defaultLocale)) {
 			return StringPool.SLASH + defaultLocale.getLanguage();
 		}
 
@@ -208,7 +209,7 @@ public class AssetDisplayPageFriendlyURLProviderImpl
 	}
 
 	private void _setThemeDisplayI18n(
-		ThemeDisplay themeDisplay, Locale locale) {
+		Group group, Locale locale, ThemeDisplay themeDisplay) {
 
 		String i18nPath = null;
 
@@ -223,7 +224,7 @@ public class AssetDisplayPageFriendlyURLProviderImpl
 			 !locale.equals(LocaleUtil.getDefault())) ||
 			(localePrependFriendlyURLStyle == 2)) {
 
-			i18nPath = _getI18nPath(locale);
+			i18nPath = _getI18nPath(group, locale);
 		}
 
 		themeDisplay.setI18nLanguageId(locale.toString());
