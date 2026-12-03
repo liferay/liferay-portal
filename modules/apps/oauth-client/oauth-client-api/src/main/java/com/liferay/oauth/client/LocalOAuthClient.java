@@ -9,6 +9,7 @@ import aQute.bnd.annotation.ProviderType;
 
 import com.liferay.oauth2.provider.model.OAuth2Application;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -20,6 +21,10 @@ public interface LocalOAuthClient {
 	public void consumeAccessToken(
 		Consumer<String> accessTokenConsumer,
 		OAuth2Application oAuth2Application, long userId);
+
+	public String requestTokens(
+		List<String> audiencesList, OAuth2Application oAuth2Application,
+		long userId);
 
 	public String requestTokens(
 		OAuth2Application oAuth2Application, long userId);

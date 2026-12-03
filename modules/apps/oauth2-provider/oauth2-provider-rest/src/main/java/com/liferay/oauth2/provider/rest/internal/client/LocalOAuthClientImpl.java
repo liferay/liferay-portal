@@ -38,6 +38,7 @@ public class LocalOAuthClientImpl implements LocalOAuthClient {
 		OAuth2Application oAuth2Application, long userId) {
 
 		ServerAccessToken serverAccessToken = _getServerAccessToken(
+			Collections.singletonList(oAuth2Application.getHomePageURL()),
 			oAuth2Application, userId);
 
 		accessTokenConsumer.accept(serverAccessToken.getTokenKey());
@@ -45,11 +46,12 @@ public class LocalOAuthClientImpl implements LocalOAuthClient {
 
 	@Override
 	public String requestTokens(
-		OAuth2Application oAuth2Application, long userId) {
+		List<String> audiencesList, OAuth2Application oAuth2Application,
+		long userId) {
 
 		try {
 			ServerAccessToken serverAccessToken = _getServerAccessToken(
-				oAuth2Application, userId);
+				audiencesList, oAuth2Application, userId);
 
 			return JSONUtil.put(
 				"access_token", serverAccessToken.getTokenKey()
@@ -74,8 +76,18 @@ public class LocalOAuthClientImpl implements LocalOAuthClient {
 		}
 	}
 
-	private ServerAccessToken _getServerAccessToken(
+	@Override
+	public String requestTokens(
 		OAuth2Application oAuth2Application, long userId) {
+
+		return requestTokens(
+			Collections.singletonList(oAuth2Application.getHomePageURL()),
+			oAuth2Application, userId);
+	}
+
+	private ServerAccessToken _getServerAccessToken(
+		List<String> audiencesList, OAuth2Application oAuth2Application,
+		long userId) {
 
 		AccessTokenRegistration accessTokenRegistration =
 			new AccessTokenRegistration();
@@ -84,8 +96,7 @@ public class LocalOAuthClientImpl implements LocalOAuthClient {
 
 		accessTokenRegistration.setApprovedScope(client.getRegisteredScopes());
 
-		accessTokenRegistration.setAudiences(
-			Collections.singletonList(oAuth2Application.getHomePageURL()));
+		accessTokenRegistration.setAudiences(audiencesList);
 		accessTokenRegistration.setClient(client);
 
 		List<GrantType> allowedGrantTypesList =
