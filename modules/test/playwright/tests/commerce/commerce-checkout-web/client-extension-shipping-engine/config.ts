@@ -4,8 +4,9 @@
  */
 
 export const config = {
-	name: 'commerce-checkout-web.client-extension',
-	testDir: 'tests/commerce/commerce-checkout-web/client-extension',
+	name: 'commerce-checkout-web.client-extension-shipping-engine',
+	testDir:
+		'tests/commerce/commerce-checkout-web/client-extension-shipping-engine',
 	use: {
 		testIdAttribute: 'data-qa-id',
 	},
