@@ -125,6 +125,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Transaction Usage](validations/branch/transaction-usage.md) (static)
 
+1. [Persistence Session Usage](validations/branch/persistence-session-usage.md) (static)
+
 1. [ConcurrentMapperHashMap Usage](validations/branch/concurrent-mapper-hash-map-usage.md) (static)
 
 1. [CacheField Usage](validations/branch/cache-field-usage.md) (static)
