@@ -3,6 +3,11 @@ import BaseLifecycle from '../BaseLifecycle';
 import React from 'react';
 import URLConstants from 'shared/util/url-constants';
 import {fireEvent, render, screen, waitFor, within} from 'test/render';
+import {IOverviewMetricDefinition} from 'shared/api/overview-metrics';
+import {
+	IOverviewMetricValue,
+	OverviewMetricSource,
+} from 'lifecycle/utils/types';
 import {mockCurrentUser, WorkspacePage} from 'test/mock-page-context';
 import {useDataSources} from 'shared/context/dataSources';
 import {useRequest} from 'shared/hooks/useRequest';
@@ -52,11 +57,6 @@ jest.mock('lifecycle/components/FilterPicker', () => {
 
 	return {__esModule: true, default: FilterPicker};
 });
-
-jest.mock('lifecycle/components/OverviewSection', () => ({
-	__esModule: true,
-	default: () => <div data-testid="overview-section" />,
-}));
 
 jest.mock('lifecycle/components/LifecycleChart', () => {
 	const {useLifecycle} = jest.requireActual(
@@ -119,6 +119,7 @@ const useRequestImpl =
 		lifecycleError = false,
 		metricsError = false,
 		metricsLoading = false,
+		overviewMetricValues = null,
 		processedDate = 1700000000000,
 		totalCount = 1,
 	}: {
@@ -126,11 +127,13 @@ const useRequestImpl =
 			defaultAccountLifecycle?: boolean;
 			id: string;
 			name?: string;
+			overviewMetrics?: IOverviewMetricDefinition[];
 			processedDate?: number | null;
 		} | null;
 		lifecycleError?: boolean;
 		metricsError?: boolean;
 		metricsLoading?: boolean;
+		overviewMetricValues?: IOverviewMetricValue[] | null;
 		processedDate?: number | null;
 		totalCount?: number;
 	} = {}) =>
@@ -152,6 +155,10 @@ const useRequestImpl =
 				loading: metricsLoading,
 				refetch: mockRefetchMetrics,
 			};
+		}
+
+		if (dataSourceFn === API.lifecycle.fetchOverviewMetricValues) {
+			return {data: overviewMetricValues, error: false, loading: false};
 		}
 
 		if (dataSourceFn === API.lifecycle.fetchLifecycles) {
@@ -214,6 +221,7 @@ describe('BaseLifecycle', () => {
 				Promise.resolve([{defaultAccountLifecycle: true, id: '1'}])
 			),
 			fetchLifecyclesPage: jest.fn(),
+			fetchOverviewMetricValues: jest.fn(),
 			setDefaultLifecycle: jest.fn(() => Promise.resolve()),
 		};
 
@@ -336,7 +344,7 @@ describe('BaseLifecycle', () => {
 			expect(
 				screen.getByText(/lifecycle dashboard you are looking for/i)
 			).toBeInTheDocument();
-			expect(screen.queryByTestId('overview-section')).toBeNull();
+			expect(screen.queryByText(/^overview$/i)).toBeNull();
 			expect(screen.queryByRole('heading', {level: 1})).toBeNull();
 		});
 
@@ -380,7 +388,7 @@ describe('BaseLifecycle', () => {
 		expect(
 			screen.queryByRole('button', {name: /switch.dashboard/i})
 		).toBeNull();
-		expect(screen.queryByTestId('overview-section')).toBeNull();
+		expect(screen.queryByText(/^overview$/i)).toBeNull();
 	});
 
 	it('renders neither an empty state nor content while loading', () => {
@@ -392,7 +400,7 @@ describe('BaseLifecycle', () => {
 			screen.queryByText(/^no data sources are connected$/i)
 		).toBeNull();
 		expect(screen.queryByText(/^no account data available$/i)).toBeNull();
-		expect(screen.queryByTestId('overview-section')).toBeNull();
+		expect(screen.queryByText(/^overview$/i)).toBeNull();
 	});
 
 	it('renders loading while account metrics are still loading', () => {
@@ -403,7 +411,7 @@ describe('BaseLifecycle', () => {
 		renderPage();
 
 		expect(screen.queryByText(/^no account data available$/i)).toBeNull();
-		expect(screen.queryByTestId('overview-section')).toBeNull();
+		expect(screen.queryByText(/^overview$/i)).toBeNull();
 	});
 
 	describe('when the account metrics fail to load', () => {
@@ -470,7 +478,7 @@ describe('BaseLifecycle', () => {
 					/^connect a data source to sync lifecycle stages\.$/i
 				)
 			).toBeInTheDocument();
-			expect(screen.queryByTestId('overview-section')).toBeNull();
+			expect(screen.queryByText(/^overview$/i)).toBeNull();
 			expect(screen.queryByTestId('filter-industryFilter')).toBeNull();
 		});
 
@@ -548,7 +556,7 @@ describe('BaseLifecycle', () => {
 					/^connect a data source containing account data\.$/i
 				)
 			).toBeInTheDocument();
-			expect(screen.queryByTestId('overview-section')).toBeNull();
+			expect(screen.queryByText(/^overview$/i)).toBeNull();
 			expect(screen.queryByTestId('filter-industryFilter')).toBeNull();
 		});
 
@@ -585,7 +593,7 @@ describe('BaseLifecycle', () => {
 			expect(
 				container.querySelectorAll('.c-empty-state-image img')
 			).toHaveLength(2);
-			expect(screen.queryByTestId('overview-section')).toBeNull();
+			expect(screen.queryByText(/^overview$/i)).toBeNull();
 			expect(screen.queryByTestId('filter-industryFilter')).toBeNull();
 		});
 	});
@@ -906,7 +914,7 @@ describe('BaseLifecycle', () => {
 	it('lays the dashboard out at full width', () => {
 		const {container} = renderPage();
 
-		expect(screen.getByTestId('overview-section')).toBeInTheDocument();
+		expect(screen.getByText(/^overview$/i)).toBeInTheDocument();
 		expect(container.querySelector('.page-container')).toBeNull();
 		expect(container.querySelector('.header-container')).toBeNull();
 	});
@@ -914,7 +922,7 @@ describe('BaseLifecycle', () => {
 	it('renders the lifecycle content when account data is available', () => {
 		renderPage();
 
-		expect(screen.getByTestId('overview-section')).toBeInTheDocument();
+		expect(screen.getByText(/^overview$/i)).toBeInTheDocument();
 		expect(screen.getByTestId('lifecycle-chart')).toBeInTheDocument();
 		expect(screen.getByTestId('accounts-dataset')).toBeInTheDocument();
 		expect(screen.getByTestId('filter-industryFilter')).toHaveAttribute(
@@ -1156,5 +1164,108 @@ describe('BaseLifecycle', () => {
 			.map(([{variables}]) => variables.lifecycleId);
 
 		expect(new Set(lifecycleIds)).toEqual(new Set(['erc-8']));
+	});
+
+	describe('overview metrics', () => {
+		const OVERVIEW_METRICS: IOverviewMetricDefinition[] = [
+			{
+				description: 'All accounts in this lifecycle.',
+				id: 'suggested-total-accounts',
+				key: 'total-accounts',
+				lifecycles: [],
+				name: '',
+				source: OverviewMetricSource.Suggested,
+			},
+			{
+				description: 'Accounts with signs of churn risk.',
+				id: '7',
+				lifecycles: [],
+				name: 'At Risk Accounts',
+				source: OverviewMetricSource.Custom,
+			},
+			{
+				description: 'Accounts with no activity.',
+				id: '8',
+				lifecycles: [],
+				name: 'Stalled Prospects',
+				source: OverviewMetricSource.Custom,
+			},
+		];
+
+		const OVERVIEW_METRIC_VALUES: IOverviewMetricValue[] = [
+			{
+				error: false,
+				metricId: 'suggested-total-accounts',
+				trend: null,
+				value: 512,
+			},
+			{error: false, metricId: '7', trend: null, value: 37},
+			{error: false, metricId: '8', trend: null, value: 4},
+		];
+
+		const getCard = (title: RegExp) =>
+			screen.getByText(title).closest('.card') as HTMLElement;
+
+		const renderWithOverviewMetrics = () => {
+			mockedUseRequest.mockImplementation(
+				useRequestImpl({
+					lifecycle: {id: '1', overviewMetrics: OVERVIEW_METRICS},
+					overviewMetricValues: OVERVIEW_METRIC_VALUES,
+					totalCount: 5,
+				})
+			);
+
+			renderPage();
+		};
+
+		it('shows the metrics of the lifecycle with their values', () => {
+			renderWithOverviewMetrics();
+
+			expect(
+				within(getCard(/total.accounts/i)).getByText('512')
+			).toBeInTheDocument();
+			expect(
+				within(getCard(/at.risk.accounts/i)).getByText('37')
+			).toBeInTheDocument();
+			expect(
+				within(getCard(/stalled.prospects/i)).getByText('4')
+			).toBeInTheDocument();
+		});
+
+		it('shows the default metrics when the lifecycle has none', () => {
+			renderPage();
+
+			expect(screen.getByText(/total.accounts/i)).toBeInTheDocument();
+			expect(screen.getByText(/new.accounts/i)).toBeInTheDocument();
+			expect(screen.getByText(/stalled.accounts/i)).toBeInTheDocument();
+		});
+
+		it('opens the overview metrics editor on the card to edit', async () => {
+			renderWithOverviewMetrics();
+
+			fireEvent.click(
+				within(getCard(/at.risk.accounts/i)).getByRole('button', {
+					name: /actions.for.at.risk.accounts/i,
+				})
+			);
+
+			fireEvent.click(
+				await screen.findByRole('menuitem', {name: /edit.metric/i})
+			);
+
+			expect(navigate).toHaveBeenCalledWith(
+				'/edit-lifecycle?card=2&lifecycleId=erc-1&view=overview-metrics'
+			);
+		});
+
+		it('offers no Edit Metric action to users who cannot edit the lifecycle', () => {
+			mockCurrentUser({roleName: UserRoleNames.Member});
+
+			renderWithOverviewMetrics();
+
+			expect(
+				screen.queryByRole('button', {name: /actions.for/i})
+			).toBeNull();
+		});
 	});
 });

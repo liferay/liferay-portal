@@ -6,10 +6,7 @@ import {
 	getMockOverviewMetricValues,
 	saveMockLifecycleOverviewMetrics,
 } from 'lifecycle/utils/lifecycleMetricsMock';
-import {
-	IOverviewMetricValue,
-	OverviewMetricSlots,
-} from 'lifecycle/utils/types';
+import {IOverviewMetricValue, OverviewMetricSlots} from 'lifecycle/utils/types';
 import {OrderByDirections} from 'shared/util/constants';
 
 export interface ILifecycle {
@@ -309,22 +306,6 @@ interface IFetchOverviewMetrics {
 	groupId?: string;
 	industry?: string;
 	lifecycleId: string;
-}
-
-export async function fetchOverviewMetrics({
-	country,
-	groupId,
-	industry,
-	lifecycleId,
-}: IFetchOverviewMetrics) {
-	return sendRequest({
-		data: {
-			...(country && {country}),
-			...(industry && {industry}),
-		},
-		method: 'GET',
-		path: `contacts/${groupId}/account-lifecycle/${lifecycleId}/overview`,
-	});
 }
 
 export async function fetchOverviewMetricValues({

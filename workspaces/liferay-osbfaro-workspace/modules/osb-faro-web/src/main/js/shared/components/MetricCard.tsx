@@ -28,6 +28,7 @@ interface IMetricCardProps {
 	actions?: IMetricCardAction[];
 	className?: string;
 	description: string;
+	errorMessage?: string;
 	loading?: boolean;
 	minHeight?: number;
 	renderTrendLabel?: (percentageNode: ReactNode) => ReactNode;
@@ -42,6 +43,7 @@ const MetricCard: React.FC<IMetricCardProps> = ({
 	actions = [],
 	className,
 	description,
+	errorMessage,
 	loading = false,
 	minHeight,
 	renderTrendLabel,
@@ -113,53 +115,71 @@ const MetricCard: React.FC<IMetricCardProps> = ({
 					</Text>
 				</div>
 
-				<div>
-					<div
-						className={classNames(
-							'mt-2 text-weight-semi-bold',
-							valueClassName
-						)}
-					>
-						<Text size={7}>{value}</Text>
+				{errorMessage ? (
+					<div className="align-items-start d-flex mt-2">
+						<ClayIcon
+							className="flex-shrink-0 mr-2 mt-1 text-danger"
+							symbol="exclamation-full"
+						/>
+
+						<Text color="secondary" size={3}>
+							{errorMessage}
+						</Text>
 					</div>
+				) : (
+					<div>
+						<div
+							className={classNames(
+								'mt-2 text-weight-semi-bold',
+								valueClassName
+							)}
+						>
+							<Text size={7}>{value}</Text>
+						</div>
 
-					<div
-						className={classNames('text-secondary', trendClassName)}
-						data-testid="metric-card-trend"
-					>
-						{renderTrendLabel ? (
-							<>
-								{!isNil(trend?.trendClassification) &&
-									trend?.trendClassification !==
-										TrendClassification.Neutral && (
-										<ClayIcon
-											style={{color: percentageColor}}
-											symbol={
-												getIcon(
-													trend?.percentage ?? 0
-												) ?? ''
-											}
-										/>
-									)}
-
-								{renderTrendLabel(
-									<span
-										className="mr-1"
-										key="percentage"
-										style={{color: percentageColor}}
-									>
-										{formatPercent(
-											Math.abs(trend?.percentage ?? 0),
-											1
+						<div
+							className={classNames(
+								'text-secondary',
+								trendClassName
+							)}
+							data-testid="metric-card-trend"
+						>
+							{renderTrendLabel ? (
+								<>
+									{!isNil(trend?.trendClassification) &&
+										trend?.trendClassification !==
+											TrendClassification.Neutral && (
+											<ClayIcon
+												style={{color: percentageColor}}
+												symbol={
+													getIcon(
+														trend?.percentage ?? 0
+													) ?? ''
+												}
+											/>
 										)}
-									</span>
-								)}
-							</>
-						) : (
-							TREND_PLACEHOLDER
-						)}
+
+									{renderTrendLabel(
+										<span
+											className="mr-1"
+											key="percentage"
+											style={{color: percentageColor}}
+										>
+											{formatPercent(
+												Math.abs(
+													trend?.percentage ?? 0
+												),
+												1
+											)}
+										</span>
+									)}
+								</>
+							) : (
+								TREND_PLACEHOLDER
+							)}
+						</div>
 					</div>
-				</div>
+				)}
 			</Card.Body>
 		</Card>
 	);
