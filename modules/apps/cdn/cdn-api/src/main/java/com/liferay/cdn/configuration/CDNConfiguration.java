@@ -22,6 +22,12 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 )
 public interface CDNConfiguration {
 
+	@Meta.AD(
+		description = "cdn-api-key-help", name = "api-key", required = false,
+		type = Meta.Type.Password
+	)
+	public String apiKey();
+
 	@Meta.AD(deflt = "false", name = "enabled", required = false)
 	public boolean enabled();
 
