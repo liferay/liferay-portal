@@ -8,6 +8,7 @@ package com.liferay.portal.search.opensearch2.internal.search.engine.adapter.clu
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.search.engine.adapter.cluster.ClusterHealthStatus;
 import com.liferay.portal.search.engine.adapter.cluster.StatsClusterRequest;
 import com.liferay.portal.search.engine.adapter.cluster.StatsClusterResponse;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManager;
@@ -70,14 +71,22 @@ public class StatsClusterRequestExecutor {
 			}
 
 			return new StatsClusterResponse(
-				availableInBytes,
-				ClusterHealthStatusTranslatorUtil.translate(
-					jsonObject.getString("status")),
+				availableInBytes, _getClusterHealthStatus(jsonObject),
 				jsonObject.toString(), totalInBytes - availableInBytes);
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
 		}
+	}
+
+	private ClusterHealthStatus _getClusterHealthStatus(JsonObject jsonObject) {
+		String status = jsonObject.getString("status", null);
+
+		if (status == null) {
+			return null;
+		}
+
+		return ClusterHealthStatusTranslatorUtil.translate(status);
 	}
 
 	private JsonObject _getClusterStatsJsonObject(
