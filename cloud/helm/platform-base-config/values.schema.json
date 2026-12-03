@@ -50,18 +50,6 @@
 							"description": "Name of the credential in the cloud store.",
 							"type": "string"
 						},
-						"githubAppIdProperty": {
-							"description": "Property holding the GitHub App ID.",
-							"type": "string"
-						},
-						"githubAppInstallationIdProperty": {
-							"description": "Property holding the GitHub App installation ID.",
-							"type": "string"
-						},
-						"githubAppPrivateKeyProperty": {
-							"description": "Property holding the GitHub App private key.",
-							"type": "string"
-						},
 						"method": {
 							"description": "How Argo CD authenticates to the repository.",
 							"enum": [
@@ -76,21 +64,9 @@
 							"minLength": 1,
 							"type": "string"
 						},
-						"sshPrivateKeyProperty": {
-							"description": "Property holding the SSH private key.",
-							"type": "string"
-						},
-						"tokenProperty": {
-							"description": "Property holding the HTTPS access token.",
-							"type": "string"
-						},
 						"url": {
 							"description": "GitOps repository URL.",
 							"minLength": 1,
-							"type": "string"
-						},
-						"usernameProperty": {
-							"description": "Property holding the HTTPS user name.",
 							"type": "string"
 						}
 					},
