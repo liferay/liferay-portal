@@ -94,7 +94,7 @@ def bootstrap_values($configuration; $infrastructure_provider_chart_name; $lifer
 			* {
 				argocd: (
 					{
-						adminLoginEnabled: (if $argocd.admin_login_enabled == null then true else $argocd.admin_login_enabled end),
+						adminLoginEnabled: (if $argocd.admin_login_enabled == null then ($argocd.sso_credentials_secret_key // "") == "" else $argocd.admin_login_enabled end),
 						sso: {
 							enabled: (($argocd.sso_credentials_secret_key // "") != "")
 						}
