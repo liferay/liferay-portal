@@ -70,87 +70,93 @@ export default function propsTransformer({
 
 	const views: Array<IView> = otherProps.views;
 
-	const cardView = views.find((view) => view.name === 'cards')!;
+	const cardView = views.find((view) => view.name === 'cards');
 
-	cardView.setItemComponentProps = ({
-		item,
-		props,
-	}: {
-		item: any;
-		props: any;
-	}) => {
-		if (item.title === 'Sample1') {
-			const schema = cardView.schema as ICardSchema;
+	if (cardView) {
+		cardView.setItemComponentProps = ({
+			item,
+			props,
+		}: {
+			item: any;
+			props: any;
+		}) => {
+			if (item.title === 'Sample1') {
+				const schema = cardView.schema as ICardSchema;
 
-			return {
-				...props,
-				imgProps: {
-					src: '/documents/d/guest/planet-png',
-				},
-				stickerProps: {
-					displayType: 'outline-7',
-					position: 'bottom-left',
-					shape: 'circle',
-				},
-				title: `${item[schema.title]} 🚀`,
-			};
-		}
+				return {
+					...props,
+					imgProps: {
+						src: '/documents/d/guest/planet-png',
+					},
+					stickerProps: {
+						displayType: 'outline-7',
+						position: 'bottom-left',
+						shape: 'circle',
+					},
+					title: `${item[schema.title]} 🚀`,
+				};
+			}
 
-		return props;
-	};
-
-	const listView = views.find((view) => view.name === 'list')!;
-
-	const listSchema = listView.schema as IListSchema;
-
-	listView.setItemComponentProps = ({
-		item,
-		props,
-	}: {
-		item: any;
-		props: any;
-	}) => {
-		const updatedProps = {
-			...props,
-			schema: {
-				...listSchema,
-				titleRendererName: 'customListTitleRenderer',
-			},
+			return props;
 		};
+	}
 
-		if (item.title === 'Sample1') {
-			return {
-				...updatedProps,
-				className: classNames(
-					'sample-css-class',
-					updatedProps.className
-				),
+	const listView = views.find((view) => view.name === 'list');
+
+	if (listView) {
+		const listSchema = listView.schema as IListSchema;
+
+		listView.setItemComponentProps = ({
+			item,
+			props,
+		}: {
+			item: any;
+			props: any;
+		}) => {
+			const updatedProps = {
+				...props,
+				schema: {
+					...listSchema,
+					titleRendererName: 'customListTitleRenderer',
+				},
 			};
-		}
 
-		return updatedProps;
-	};
+			if (item.title === 'Sample1') {
+				return {
+					...updatedProps,
+					className: classNames(
+						'sample-css-class',
+						updatedProps.className
+					),
+				};
+			}
+
+			return updatedProps;
+		};
+	}
 
 	const tableView = views.find((view) =>
 		view.name?.toLowerCase().includes('table')
-	)!;
+	);
 
-	tableView.setItemComponentProps = ({
-		item,
-		props,
-	}: {
-		item: any;
-		props: any;
-	}) => {
-		if (item.title === 'Sample1') {
-			return {
-				...props,
-				className: classNames('sample-css-class', props.className),
-			};
-		}
+	if (tableView) {
+		tableView.setItemComponentProps = ({
+			item,
+			props,
+		}: {
+			item: any;
+			props: any;
+		}) => {
+			if (item.title === 'Sample1') {
+				return {
+					...props,
+					className: classNames('sample-css-class', props.className),
+				};
+			}
 
-		return props;
-	};
+			return props;
+		};
+	}
 
 	return {
 		...otherProps,
