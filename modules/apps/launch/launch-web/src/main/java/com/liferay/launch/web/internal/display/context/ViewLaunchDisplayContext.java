@@ -67,7 +67,7 @@ public class ViewLaunchDisplayContext {
 	public String getAPIURL() {
 		String filterString = URLCodec.encodeURL(
 			StringBundler.concat(
-				"r_launchSetToLaunchEntries_c_launchSetId eq '",
+				"r_launchSetToLaunchEntries_l_launchSetId eq '",
 				getLaunchSetId(), "'"));
 
 		return "/o/launch-entries?filter=" + filterString;

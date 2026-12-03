@@ -256,7 +256,7 @@
 						"label": {
 							"en_US": "Launch Set to Launch Entries"
 						},
-						"name": "r_launchSetToLaunchEntries_c_launchSetId",
+						"name": "r_launchSetToLaunchEntries_l_launchSetId",
 						"objectFieldSettings": [
 							{
 								"name": "objectDefinition1ShortName",
@@ -264,7 +264,7 @@
 							},
 							{
 								"name": "objectRelationshipERCObjectFieldName",
-								"value": "r_launchSetToLaunchEntries_c_launchSetERC"
+								"value": "r_launchSetToLaunchEntries_l_launchSetERC"
 							}
 						],
 						"relationshipType": "oneToMany",

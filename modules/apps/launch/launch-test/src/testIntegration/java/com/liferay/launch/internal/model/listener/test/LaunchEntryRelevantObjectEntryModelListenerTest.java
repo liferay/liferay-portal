@@ -107,7 +107,7 @@ public class LaunchEntryRelevantObjectEntryModelListenerTest {
 				_journalArticle.getResourcePrimKey(),
 				MapUtil.getLong(
 					launchEntryObjectEntry1.getValues(),
-					"r_launchSetToLaunchEntries_c_launchSetId"));
+					"r_launchSetToLaunchEntries_l_launchSetId"));
 
 			Assert.fail();
 		}
@@ -234,7 +234,7 @@ public class LaunchEntryRelevantObjectEntryModelListenerTest {
 			).put(
 				"classPK", classPK
 			).put(
-				"r_launchSetToLaunchEntries_c_launchSetId", launchSetId
+				"r_launchSetToLaunchEntries_l_launchSetId", launchSetId
 			).build(),
 			WorkflowConstants.ACTION_PUBLISH);
 	}

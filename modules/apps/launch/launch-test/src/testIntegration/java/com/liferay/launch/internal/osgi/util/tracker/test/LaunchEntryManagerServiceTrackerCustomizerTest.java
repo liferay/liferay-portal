@@ -190,7 +190,7 @@ public class LaunchEntryManagerServiceTrackerCustomizerTest {
 			).put(
 				"classPK", classPK
 			).put(
-				"r_launchSetToLaunchEntries_c_launchSetId",
+				"r_launchSetToLaunchEntries_l_launchSetId",
 				launchSetObjectEntry.getObjectEntryId()
 			).build(),
 			WorkflowConstants.ACTION_PUBLISH);

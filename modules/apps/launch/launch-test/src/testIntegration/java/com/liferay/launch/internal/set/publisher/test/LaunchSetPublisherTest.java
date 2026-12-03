@@ -234,7 +234,7 @@ public class LaunchSetPublisherTest {
 			).put(
 				"classPK", classPK
 			).put(
-				"r_launchSetToLaunchEntries_c_launchSetId", launchSetId
+				"r_launchSetToLaunchEntries_l_launchSetId", launchSetId
 			).build());
 	}
 

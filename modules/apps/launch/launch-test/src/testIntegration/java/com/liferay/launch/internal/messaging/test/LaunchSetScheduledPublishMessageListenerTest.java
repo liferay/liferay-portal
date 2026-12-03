@@ -177,7 +177,7 @@ public class LaunchSetScheduledPublishMessageListenerTest {
 			).put(
 				"classPK", classPK
 			).put(
-				"r_launchSetToLaunchEntries_c_launchSetId",
+				"r_launchSetToLaunchEntries_l_launchSetId",
 				_launchSetObjectEntry.getObjectEntryId()
 			).build());
 	}

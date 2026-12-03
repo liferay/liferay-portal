@@ -95,7 +95,7 @@ function AddToLaunchModalContent({
 				const launchIds = new Set(
 					launchEntries.map(
 						(launchEntry) =>
-							launchEntry.r_launchSetToLaunchEntries_c_launchSetId
+							launchEntry.r_launchSetToLaunchEntries_l_launchSetId
 					)
 				);
 

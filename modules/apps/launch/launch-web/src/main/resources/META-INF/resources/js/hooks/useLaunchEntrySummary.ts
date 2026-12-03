@@ -25,7 +25,7 @@ export default function useLaunchEntrySummary(
 		className,
 		classPK,
 		draftId,
-		r_launchSetToLaunchEntries_c_launchSetId: launchSetId,
+		r_launchSetToLaunchEntries_l_launchSetId: launchSetId,
 		versionKey,
 	} = launchEntry;
 

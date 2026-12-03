@@ -106,10 +106,10 @@ public class LaunchEntryDuplicateObjectValidationRuleEngineImpl
 				GetterUtil.getLong(properties.get("classPK"))));
 		predicate = predicate.and(
 			LaunchUtil.getEqualsPredicate(
-				"r_launchSetToLaunchEntries_c_launchSetId", objectDefinitionId,
+				"r_launchSetToLaunchEntries_l_launchSetId", objectDefinitionId,
 				GetterUtil.getLong(
 					properties.get(
-						"r_launchSetToLaunchEntries_c_launchSetId"))));
+						"r_launchSetToLaunchEntries_l_launchSetId"))));
 
 		Group companyGroup = _groupLocalService.getCompanyGroup(companyId);
 

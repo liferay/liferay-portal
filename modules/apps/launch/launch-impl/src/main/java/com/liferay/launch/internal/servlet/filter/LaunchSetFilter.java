@@ -180,7 +180,7 @@ public class LaunchSetFilter extends BasePortalFilter {
 			companyGroup.getGroupId(), companyId, objectDefinition.getUserId(),
 			objectDefinition.getObjectDefinitionId(),
 			LaunchUtil.getEqualsPredicate(
-				"r_launchSetToLaunchEntries_c_launchSetId",
+				"r_launchSetToLaunchEntries_l_launchSetId",
 				objectDefinition.getObjectDefinitionId(), launchSetId),
 			null, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 	}

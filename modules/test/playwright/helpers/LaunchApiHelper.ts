@@ -11,7 +11,7 @@ export type LaunchEntry = {
 	classPK: number;
 	draftId: number;
 	id: number;
-	r_launchSetToLaunchEntries_c_launchSetId: number;
+	r_launchSetToLaunchEntries_l_launchSetId: number;
 	versionKey?: string;
 };
 
@@ -42,7 +42,7 @@ export class LaunchApiHelper {
 
 	async getLaunchEntries(launchSetId: number): Promise<LaunchEntry[]> {
 		const filter = encodeURIComponent(
-			`r_launchSetToLaunchEntries_c_launchSetId eq '${launchSetId}'`
+			`r_launchSetToLaunchEntries_l_launchSetId eq '${launchSetId}'`
 		);
 
 		const {items} = await this.apiHelpers.get(
