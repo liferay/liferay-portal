@@ -23,15 +23,122 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import org.junit.Assert;
 import org.junit.Test;
 
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 /**
  * @author Brittney Nguyen
  */
 public class BaseJobTest extends com.liferay.jenkins.results.parser.Test {
+
+	@Test
+	public void testGetBuildHistory() {
+		BaseJob baseJob = Mockito.mock(BaseJob.class);
+		JenkinsMaster jenkinsMaster = Mockito.mock(JenkinsMaster.class);
+
+		Mockito.doCallRealMethod(
+		).when(
+			baseJob
+		).getBuildHistory(
+			jenkinsMaster
+		);
+
+		Mockito.doReturn(
+			new JSONObject(
+			).put(
+				"builds",
+				new JSONArray(
+				).put(
+					new JSONObject(
+					).put(
+						"number", 3
+					)
+				).put(
+					new JSONObject(
+					).put(
+						"number", 2
+					)
+				).put(
+					new JSONObject(
+					).put(
+						"number", 1
+					)
+				)
+			)
+		).when(
+			baseJob
+		).getJobJSONObject(
+			jenkinsMaster, "builds[number]"
+		);
+
+		String jobName = RandomTestUtil.randomString();
+
+		Mockito.doReturn(
+			jobName
+		).when(
+			baseJob
+		).getJobName();
+
+		String jenkinsMasterURL = "https://" + RandomTestUtil.randomString();
+
+		Mockito.doReturn(
+			jenkinsMasterURL
+		).when(
+			jenkinsMaster
+		).getURL();
+
+		String jobURL = JenkinsResultsParserUtil.combine(
+			jenkinsMasterURL, "/job/", jobName, "/");
+
+		Build build1 = Mockito.mock(Build.class);
+		Build build3 = Mockito.mock(Build.class);
+
+		try (MockedStatic<BuildFactory> buildFactoryMockedStatic =
+				Mockito.mockStatic(BuildFactory.class);
+			MockedStatic<JenkinsAPIUtil> jenkinsAPIUtilMockedStatic =
+				Mockito.mockStatic(JenkinsAPIUtil.class)) {
+
+			buildFactoryMockedStatic.when(
+				() -> BuildFactory.newBuild(jobURL + "1", (Build)null)
+			).thenReturn(
+				build1
+			);
+
+			buildFactoryMockedStatic.when(
+				() -> BuildFactory.newBuild(jobURL + "3", (Build)null)
+			).thenReturn(
+				build3
+			);
+
+			jenkinsAPIUtilMockedStatic.when(
+				() -> JenkinsAPIUtil.isBuildAvailable(jobURL + "1")
+			).thenReturn(
+				true
+			);
+
+			jenkinsAPIUtilMockedStatic.when(
+				() -> JenkinsAPIUtil.isBuildAvailable(jobURL + "2")
+			).thenReturn(
+				false
+			);
+
+			jenkinsAPIUtilMockedStatic.when(
+				() -> JenkinsAPIUtil.isBuildAvailable(jobURL + "3")
+			).thenReturn(
+				true
+			);
+
+			Assert.assertEquals(
+				Arrays.asList(build3, build1),
+				baseJob.getBuildHistory(jenkinsMaster));
+		}
+	}
 
 	@Test
 	public void testGetJobHistory() {
