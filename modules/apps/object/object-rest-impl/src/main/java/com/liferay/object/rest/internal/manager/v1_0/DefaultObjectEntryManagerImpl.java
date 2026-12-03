@@ -1611,6 +1611,8 @@ public class DefaultObjectEntryManagerImpl
 		if (serviceBuilderParentObjectEntry == null) {
 			return _addAction(
 				actionName, methodNamePrefix + "ObjectEntry",
+				_objectEntryService.getModelResourcePermission(
+					serviceBuilderObjectEntry.getObjectDefinitionId()),
 				serviceBuilderObjectEntry, dtoConverterContext.getUriInfo());
 		}
 
@@ -1671,6 +1673,18 @@ public class DefaultObjectEntryManagerImpl
 	}
 
 	private Map<String, String> _addAction(
+			String actionName, String methodName,
+			ModelResourcePermission<?> modelResourcePermission,
+			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry,
+			UriInfo uriInfo)
+		throws Exception {
+
+		return _addAction(
+			actionName, methodName, modelResourcePermission,
+			serviceBuilderObjectEntry, null, uriInfo);
+	}
+
+	private Map<String, String> _addAction(
 		String actionName, String methodName, ObjectDefinition objectDefinition,
 		com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry,
 		Map<String, String> templateParameterMap, UriInfo uriInfo) {
@@ -1690,19 +1704,6 @@ public class DefaultObjectEntryManagerImpl
 				templateParameterMap
 			).build(),
 			uriInfo);
-	}
-
-	private Map<String, String> _addAction(
-			String actionName, String methodName,
-			com.liferay.object.model.ObjectEntry serviceBuilderObjectEntry,
-			UriInfo uriInfo)
-		throws Exception {
-
-		return _addAction(
-			actionName, methodName,
-			_objectEntryService.getModelResourcePermission(
-				serviceBuilderObjectEntry.getObjectDefinitionId()),
-			serviceBuilderObjectEntry, null, uriInfo);
 	}
 
 	private Map<String, String> _addAction(
@@ -4048,6 +4049,8 @@ public class DefaultObjectEntryManagerImpl
 
 					return _addAction(
 						ActionKeys.UPDATE, "getObjectEntry",
+						_objectEntryService.getModelResourcePermission(
+							serviceBuilderObjectEntry.getObjectDefinitionId()),
 						serviceBuilderObjectEntry,
 						dtoConverterContext.getUriInfo());
 				}
@@ -4055,12 +4058,16 @@ public class DefaultObjectEntryManagerImpl
 				"copy",
 				() -> _addAction(
 					ActionKeys.UPDATE, "postObjectEntryByObjectEntryFolderCopy",
+					_objectEntryService.getModelResourcePermission(
+						serviceBuilderObjectEntry.getObjectDefinitionId()),
 					serviceBuilderObjectEntry, dtoConverterContext.getUriInfo())
 			).put(
 				"copy-replace",
 				() -> _addAction(
 					ActionKeys.UPDATE,
 					"postObjectEntryByObjectEntryFolderCopyReplace",
+					_objectEntryService.getModelResourcePermission(
+						serviceBuilderObjectEntry.getObjectDefinitionId()),
 					serviceBuilderObjectEntry, dtoConverterContext.getUriInfo())
 			).put(
 				"delete",
@@ -4123,22 +4130,30 @@ public class DefaultObjectEntryManagerImpl
 				"move",
 				() -> _addAction(
 					ActionKeys.UPDATE, "postObjectEntryByObjectEntryFolderMove",
+					_objectEntryService.getModelResourcePermission(
+						serviceBuilderObjectEntry.getObjectDefinitionId()),
 					serviceBuilderObjectEntry, dtoConverterContext.getUriInfo())
 			).put(
 				"move-replace",
 				() -> _addAction(
 					ActionKeys.UPDATE,
 					"postObjectEntryByObjectEntryFolderMoveReplace",
+					_objectEntryService.getModelResourcePermission(
+						serviceBuilderObjectEntry.getObjectDefinitionId()),
 					serviceBuilderObjectEntry, dtoConverterContext.getUriInfo())
 			).put(
 				"permissions",
 				_addAction(
 					ActionKeys.PERMISSIONS, "getObjectEntryPermissionsPage",
+					_objectEntryService.getModelResourcePermission(
+						serviceBuilderObjectEntry.getObjectDefinitionId()),
 					serviceBuilderObjectEntry, dtoConverterContext.getUriInfo())
 			).put(
 				"replace",
 				_addAction(
 					ActionKeys.UPDATE, "putObjectEntry",
+					_objectEntryService.getModelResourcePermission(
+						serviceBuilderObjectEntry.getObjectDefinitionId()),
 					serviceBuilderObjectEntry, dtoConverterContext.getUriInfo())
 			).put(
 				"restore",
@@ -4183,6 +4198,8 @@ public class DefaultObjectEntryManagerImpl
 
 					return _addAction(
 						ActionKeys.UPDATE, "getObjectEntry",
+						_objectEntryService.getModelResourcePermission(
+							serviceBuilderObjectEntry.getObjectDefinitionId()),
 						serviceBuilderObjectEntry,
 						dtoConverterContext.getUriInfo());
 				}
