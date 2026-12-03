@@ -18,7 +18,7 @@ export enum CardSelectors {
 
 export enum SegmentConditions {
 	atMostOrAtLeast = '.operator-input:not(.criterion-input):not([data-testid])',
-	criteriaCondition = '.criterion-input:not([aria-label="Match Logic"])',
+	criteriaCondition = '.criterion-input:not([aria-label$="of these criteria are met."])',
 	selectedTime = '[data-testid="clay-select"]',
 	timeConjunction = '[data-testid="conjunction-input"]',
 }

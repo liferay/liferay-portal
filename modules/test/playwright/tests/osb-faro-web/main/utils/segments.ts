@@ -141,7 +141,10 @@ export async function editCriteriaConjunction({
 	index?: number;
 	page: Page;
 }) {
-	await page.getByRole('combobox', {name: 'Match Logic'}).nth(index).click();
+	await page
+		.getByRole('combobox', {name: 'All of these criteria are met.'})
+		.nth(index)
+		.click();
 
 	await page.getByRole('option', {name: 'Any'}).click();
 }
