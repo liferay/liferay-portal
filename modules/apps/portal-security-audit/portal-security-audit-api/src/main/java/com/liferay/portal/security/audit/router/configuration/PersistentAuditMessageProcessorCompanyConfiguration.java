@@ -15,8 +15,8 @@ import org.osgi.annotation.versioning.ProviderType;
  * @author Lucas Miranda
  */
 @ExtendedObjectClassDefinition(
-	category = "audit", featureFlagKey = "LPD-114718",
-	scope = ExtendedObjectClassDefinition.Scope.COMPANY, strictScope = true
+	category = "audit", scope = ExtendedObjectClassDefinition.Scope.COMPANY,
+	strictScope = true
 )
 @Meta.OCD(
 	id = "com.liferay.portal.security.audit.router.configuration.PersistentAuditMessageProcessorCompanyConfiguration",

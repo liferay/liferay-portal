@@ -10,7 +10,6 @@ import com.liferay.configuration.admin.util.ConfigurationFilterStringUtil;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -56,19 +55,16 @@ public class PersistentAuditMessageProcessorCompanyConfigurationFormRenderer
 	public Map<String, Object> getRequestParameters(
 		HttpServletRequest httpServletRequest) {
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		FeatureFlagManagerUtil.checkEnabled(
-			themeDisplay.getCompanyId(), "LPD-114718");
-
 		if (AuditConfigurationOverrideUtil.isOverridden(
 				PersistentAuditMessageProcessorCompanyConfiguration.class,
 				"enabled")) {
 
 			return Collections.emptyMap();
 		}
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
 
 		return HashMapBuilder.<String, Object>put(
 			"enabled",
