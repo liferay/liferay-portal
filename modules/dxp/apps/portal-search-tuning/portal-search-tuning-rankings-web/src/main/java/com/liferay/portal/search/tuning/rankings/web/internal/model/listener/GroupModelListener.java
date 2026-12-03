@@ -43,6 +43,10 @@ public class GroupModelListener extends BaseModelListener<Group> {
 				_rankingIndexNameBuilder.getRankingIndexName(
 					group.getCompanyId());
 
+			if (!_rankingIndexReader.isExists(rankingIndexName)) {
+				return;
+			}
+
 			List<Ranking> rankings =
 				_rankingIndexReader.fetchByGroupExternalReferenceCode(
 					group.getExternalReferenceCode(), rankingIndexName);
