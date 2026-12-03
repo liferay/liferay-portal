@@ -225,10 +225,10 @@ public class FileEntryWebServerTest extends BaseWebServerTestCase {
 			Method.GET, url, Collections.emptyMap(), Collections.emptyMap(),
 			TestPropsValues.getUser(), null);
 
-		Assert.assertEquals(
-			HttpServletResponse.SC_OK, mockHttpServletResponse.getStatus());
 		Assert.assertArrayEquals(
 			bytes, mockHttpServletResponse.getContentAsByteArray());
+		Assert.assertEquals(
+			HttpServletResponse.SC_OK, mockHttpServletResponse.getStatus());
 	}
 
 	private void _addDownloadResourcePermission(Role guestRole)
