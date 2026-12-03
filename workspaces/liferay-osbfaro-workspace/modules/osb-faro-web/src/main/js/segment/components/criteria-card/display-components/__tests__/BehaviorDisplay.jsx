@@ -1,3 +1,4 @@
+import * as API from 'shared/api';
 import * as data from 'test/data';
 import BehaviorDisplay from '../BehaviorDisplay';
 import React from 'react';
@@ -218,6 +219,9 @@ describe('BehaviorDisplay', () => {
 
 		expect(await findByText('Product Sheet')).toBeInTheDocument();
 		expect(queryByText('ObjectEntry')).toBeNull();
+		expect(API.assets.searchTypes).toHaveBeenCalledWith(
+			expect.objectContaining({rangeKey: -1})
+		);
 	});
 
 	it('renders the name of the object definition when its label is unknown', async () => {
