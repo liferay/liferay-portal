@@ -7,7 +7,6 @@ package com.liferay.layout.internal.content;
 
 import com.liferay.fragment.renderer.FragmentRendererController;
 import com.liferay.layout.content.LayoutContentProvider;
-import com.liferay.layout.crawler.LayoutCrawler;
 import com.liferay.layout.internal.search.util.LayoutPageTemplateStructureRenderUtil;
 import com.liferay.layout.page.template.model.LayoutPageTemplateStructure;
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocalService;
@@ -16,20 +15,12 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
-import com.liferay.portal.kernel.model.ResourceConstants;
-import com.liferay.portal.kernel.model.ResourcePermission;
-import com.liferay.portal.kernel.model.Role;
-import com.liferay.portal.kernel.model.role.RoleConstants;
-import com.liferay.portal.kernel.module.service.Snapshot;
-import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
-import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.servlet.DynamicServletRequest;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.RenderLayoutContentThreadLocal;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 
@@ -70,27 +61,6 @@ public class LayoutContentProviderImpl implements LayoutContentProvider {
 
 		try {
 			RenderLayoutContentThreadLocal.setRenderLayoutContent(true);
-
-			if (_isUseLayoutCrawler(layout)) {
-				String content = StringPool.BLANK;
-
-				try {
-					LayoutCrawler layoutCrawler = _layoutCrawlerSnapshot.get();
-
-					content = layoutCrawler.getLayoutContent(layout, locale);
-				}
-				catch (Exception exception) {
-					if (_log.isWarnEnabled()) {
-						_log.warn("Unable to get layout content", exception);
-					}
-				}
-
-				content = _getWrapper(content);
-
-				if (Validator.isNotNull(content)) {
-					return content;
-				}
-			}
 
 			httpServletRequest = DynamicServletRequest.addQueryString(
 				httpServletRequest,
@@ -178,54 +148,8 @@ public class LayoutContentProviderImpl implements LayoutContentProvider {
 		}
 	}
 
-	private String _getWrapper(String layoutContent) {
-		int wrapperIndex = layoutContent.indexOf(_WRAPPER_ELEMENT);
-
-		if (wrapperIndex == -1) {
-			return layoutContent;
-		}
-
-		return _htmlParser.extractText(
-			layoutContent.substring(wrapperIndex + _WRAPPER_ELEMENT.length()));
-	}
-
-	private boolean _isUseLayoutCrawler(Layout layout) {
-		LayoutCrawler layoutCrawler = _layoutCrawlerSnapshot.get();
-
-		if ((layoutCrawler == null) || layout.isPrivateLayout()) {
-			return false;
-		}
-
-		Role role = _roleLocalService.fetchRole(
-			layout.getCompanyId(), RoleConstants.GUEST);
-
-		if (role == null) {
-			return false;
-		}
-
-		ResourcePermission resourcePermission =
-			_resourcePermissionLocalService.fetchResourcePermission(
-				role.getCompanyId(), Layout.class.getName(),
-				ResourceConstants.SCOPE_INDIVIDUAL,
-				String.valueOf(layout.getPlid()), role.getRoleId());
-
-		if ((resourcePermission != null) &&
-			resourcePermission.isViewActionId()) {
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private static final String _WRAPPER_ELEMENT = "id=\"wrapper\">";
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		LayoutContentProviderImpl.class);
-
-	private static final Snapshot<LayoutCrawler> _layoutCrawlerSnapshot =
-		new Snapshot<>(
-			LayoutContentProviderImpl.class, LayoutCrawler.class, null, true);
 
 	@Reference
 	private FragmentRendererController _fragmentRendererController;
@@ -236,12 +160,6 @@ public class LayoutContentProviderImpl implements LayoutContentProvider {
 	@Reference
 	private LayoutPageTemplateStructureLocalService
 		_layoutPageTemplateStructureLocalService;
-
-	@Reference
-	private ResourcePermissionLocalService _resourcePermissionLocalService;
-
-	@Reference
-	private RoleLocalService _roleLocalService;
 
 	@Reference
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
