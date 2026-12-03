@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.constants.TestDataConstants;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -32,12 +31,12 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
-import com.liferay.trash.model.TrashEntry;
-import com.liferay.trash.service.TrashEntryLocalService;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -61,199 +60,27 @@ public class DLAMImageCounterTest {
 
 	@Before
 	public void setUp() throws Exception {
-		_count = _amImageCounter.countExpectedAMImageEntries(
-			TestPropsValues.getCompanyId());
 		_group = GroupTestUtil.addGroup();
 	}
 
 	@Test
-	public void testDLAMImageCounterCountsImagesWithGroupPreviewableProcessorMaxSize()
-		throws Exception {
-
-		_addFileEntry();
-
-		Group group1 = GroupTestUtil.addGroup();
-		Group group2 = GroupTestUtil.addGroup();
-
-		String pid1 = null;
-		String pid2 = null;
-
-		try {
-			_addFileEntry(group1);
-			_addFileEntry(group2);
-
-			byte[] imageBytes = _getImageBytes();
-
-			pid1 = _createGroupConfiguration(group1, imageBytes.length - 1);
-			pid2 = _createGroupConfiguration(group2, imageBytes.length);
-
-			Assert.assertEquals(
-				_count + 2,
-				_amImageCounter.countExpectedAMImageEntries(
-					TestPropsValues.getCompanyId()));
-		}
-		finally {
-			if (pid1 != null) {
-				ConfigurationTestUtil.deleteConfiguration(pid1);
-			}
-
-			if (pid2 != null) {
-				ConfigurationTestUtil.deleteConfiguration(pid2);
-			}
-
-			_groupLocalService.deleteGroup(group1);
-			_groupLocalService.deleteGroup(group2);
-		}
-	}
-
-	@Test
-	public void testDLAMImageCounterCountsImagesWithMultipleGroups()
-		throws Exception {
-
-		_addFileEntry();
-
-		Assert.assertEquals(
-			_count + 1,
-			_amImageCounter.countExpectedAMImageEntries(
-				TestPropsValues.getCompanyId()));
-
-		Group group = GroupTestUtil.addGroup();
-
-		try {
-			_addFileEntry(group);
-
-			Assert.assertEquals(
-				_count + 2,
-				_amImageCounter.countExpectedAMImageEntries(
-					TestPropsValues.getCompanyId()));
-		}
-		finally {
-			_groupLocalService.deleteGroup(group);
-		}
-	}
-
-	@Test
-	public void testDLAMImageCounterOnlyCountsDefaultRepositoryImages()
-		throws Exception {
-
-		_addFileEntry();
-
-		_addPortletFileEntry();
-
-		Assert.assertEquals(
-			_count + 1,
-			_amImageCounter.countExpectedAMImageEntries(
-				TestPropsValues.getCompanyId()));
-	}
-
-	@Test
-	public void testDLAMImageCounterOnlyCountsDefaultRepositoryImagesPerCompany()
-		throws Exception {
-
-		Company company = CompanyTestUtil.addCompany();
-
-		try {
-			int count = _amImageCounter.countExpectedAMImageEntries(
-				company.getCompanyId());
-
-			_addFileEntry();
-
-			_addPortletFileEntry();
-
-			Assert.assertEquals(
-				_count + 1,
-				_amImageCounter.countExpectedAMImageEntries(
-					TestPropsValues.getCompanyId()));
-			Assert.assertEquals(
-				count,
-				_amImageCounter.countExpectedAMImageEntries(
-					company.getCompanyId()));
-		}
-		finally {
-			_companyLocalService.deleteCompany(company);
-		}
-	}
-
-	@Test
-	public void testDLAMImageCounterOnlyCountsImagesNotInTrash()
-		throws Exception {
-
-		FileEntry fileEntry = _addFileEntry();
-
-		Assert.assertEquals(
-			_count + 1,
-			_amImageCounter.countExpectedAMImageEntries(
-				TestPropsValues.getCompanyId()));
-
-		TrashEntry trashEntry = _trashEntryLocalService.addTrashEntry(
-			TestPropsValues.getUserId(), _group.getGroupId(),
-			BlogsEntry.class.getName(), fileEntry.getFileEntryId(), null, null,
-			WorkflowConstants.STATUS_APPROVED, null, null);
-
-		try {
-			Assert.assertEquals(
-				_count + 1,
-				_amImageCounter.countExpectedAMImageEntries(
-					TestPropsValues.getCompanyId()));
-		}
-		finally {
-			_trashEntryLocalService.deleteTrashEntry(trashEntry);
-		}
-
-		_dlTrashLocalService.moveFileEntryToTrash(
-			TestPropsValues.getUserId(), _group.getGroupId(),
-			fileEntry.getFileEntryId());
-
-		Assert.assertEquals(
-			_count,
-			_amImageCounter.countExpectedAMImageEntries(
-				TestPropsValues.getCompanyId()));
-	}
-
-	@Test
-	public void testDLAMImageCounterOnlyCountsImagesWithSupportedMimeTypes()
-		throws Exception {
-
-		_addFileEntry();
-
-		_dlAppLocalService.addFileEntry(
-			null, TestPropsValues.getUserId(), _group.getGroupId(),
-			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
-			RandomTestUtil.randomString(),
-			ContentTypes.APPLICATION_OCTET_STREAM,
-			TestDataConstants.TEST_BYTE_ARRAY, null, null, null,
-			ServiceContextTestUtil.getServiceContext(
-				_group, TestPropsValues.getUserId()));
-
-		Assert.assertEquals(
-			_count + 1,
-			_amImageCounter.countExpectedAMImageEntries(
-				TestPropsValues.getCompanyId()));
-	}
-
-	private FileEntry _addFileEntry() throws Exception {
-		return _addFileEntry(_group);
+	public void testCountExpectedAMImageEntries() throws Exception {
+		_testCountExpectedAMImageEntriesWithGroupPreviewableProcessorMaxSize();
+		_testCountExpectedAMImageEntriesWithMultipleCompanies();
+		_testCountExpectedAMImageEntriesWithMultipleGroups();
+		_testCountExpectedAMImageEntriesWithPortletFileEntry();
+		_testCountExpectedAMImageEntriesWithTrashedFileEntry();
+		_testCountExpectedAMImageEntriesWithUnsupportedMimeType();
 	}
 
 	private FileEntry _addFileEntry(Group group) throws Exception {
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(
-				group, TestPropsValues.getUserId());
-
 		return _dlAppLocalService.addFileEntry(
 			null, TestPropsValues.getUserId(), group.getGroupId(),
 			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
 			RandomTestUtil.randomString() + ".jpg", ContentTypes.IMAGE_JPEG,
-			_getImageBytes(), null, null, null, serviceContext);
-	}
-
-	private void _addPortletFileEntry() throws Exception {
-		_portletFileRepository.addPortletFileEntry(
-			_group.getGroupId(), TestPropsValues.getUserId(),
-			BlogsEntry.class.getName(), RandomTestUtil.randomLong(),
-			BlogsConstants.SERVICE_NAME,
-			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, _getImageBytes(),
-			RandomTestUtil.randomString(), ContentTypes.IMAGE_JPEG, true);
+			_getImageBytes(), null, null, null,
+			ServiceContextTestUtil.getServiceContext(
+				group, TestPropsValues.getUserId()));
 	}
 
 	private String _createGroupConfiguration(
@@ -278,6 +105,168 @@ public class DLAMImageCounterTest {
 			DLAMImageCounterTest.class, "dependencies/image.jpg");
 	}
 
+	private void _testCountExpectedAMImageEntriesWithGroupPreviewableProcessorMaxSize()
+		throws Exception {
+
+		int count = _amImageCounter.countExpectedAMImageEntries(
+			TestPropsValues.getCompanyId());
+
+		Group group1 = GroupTestUtil.addGroup();
+		Group group2 = GroupTestUtil.addGroup();
+		Group group3 = GroupTestUtil.addGroup();
+
+		List<String> pids = new ArrayList<>();
+
+		try {
+			pids.add(
+				_createGroupConfiguration(group1, _getImageBytes().length));
+			pids.add(
+				_createGroupConfiguration(group2, _getImageBytes().length + 1));
+			pids.add(_createGroupConfiguration(group3, 0));
+
+			_addFileEntry(group1);
+			_addFileEntry(group2);
+			_addFileEntry(group3);
+
+			Assert.assertEquals(
+				count + 1,
+				_amImageCounter.countExpectedAMImageEntries(
+					TestPropsValues.getCompanyId()));
+		}
+		finally {
+			for (String pid : pids) {
+				ConfigurationTestUtil.deleteConfiguration(pid);
+			}
+
+			_groupLocalService.deleteGroup(group1);
+			_groupLocalService.deleteGroup(group2);
+			_groupLocalService.deleteGroup(group3);
+		}
+	}
+
+	private void _testCountExpectedAMImageEntriesWithMultipleCompanies()
+		throws Exception {
+
+		int count = _amImageCounter.countExpectedAMImageEntries(
+			TestPropsValues.getCompanyId());
+
+		Company company = CompanyTestUtil.addCompany();
+
+		try {
+			int companyCount = _amImageCounter.countExpectedAMImageEntries(
+				company.getCompanyId());
+
+			_addFileEntry(_group);
+
+			Assert.assertEquals(
+				count + 1,
+				_amImageCounter.countExpectedAMImageEntries(
+					TestPropsValues.getCompanyId()));
+			Assert.assertEquals(
+				companyCount,
+				_amImageCounter.countExpectedAMImageEntries(
+					company.getCompanyId()));
+		}
+		finally {
+			_companyLocalService.deleteCompany(company);
+		}
+	}
+
+	private void _testCountExpectedAMImageEntriesWithMultipleGroups()
+		throws Exception {
+
+		int count = _amImageCounter.countExpectedAMImageEntries(
+			TestPropsValues.getCompanyId());
+
+		_addFileEntry(_group);
+
+		Assert.assertEquals(
+			count + 1,
+			_amImageCounter.countExpectedAMImageEntries(
+				TestPropsValues.getCompanyId()));
+
+		Group group = GroupTestUtil.addGroup();
+
+		try {
+			_addFileEntry(group);
+
+			Assert.assertEquals(
+				count + 2,
+				_amImageCounter.countExpectedAMImageEntries(
+					TestPropsValues.getCompanyId()));
+		}
+		finally {
+			_groupLocalService.deleteGroup(group);
+		}
+	}
+
+	private void _testCountExpectedAMImageEntriesWithPortletFileEntry()
+		throws Exception {
+
+		int count = _amImageCounter.countExpectedAMImageEntries(
+			TestPropsValues.getCompanyId());
+
+		_addFileEntry(_group);
+
+		_portletFileRepository.addPortletFileEntry(
+			_group.getGroupId(), TestPropsValues.getUserId(),
+			BlogsEntry.class.getName(), RandomTestUtil.randomLong(),
+			BlogsConstants.SERVICE_NAME,
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, _getImageBytes(),
+			RandomTestUtil.randomString(), ContentTypes.IMAGE_JPEG, true);
+
+		Assert.assertEquals(
+			count + 1,
+			_amImageCounter.countExpectedAMImageEntries(
+				TestPropsValues.getCompanyId()));
+	}
+
+	private void _testCountExpectedAMImageEntriesWithTrashedFileEntry()
+		throws Exception {
+
+		int count = _amImageCounter.countExpectedAMImageEntries(
+			TestPropsValues.getCompanyId());
+
+		FileEntry fileEntry = _addFileEntry(_group);
+
+		Assert.assertEquals(
+			count + 1,
+			_amImageCounter.countExpectedAMImageEntries(
+				TestPropsValues.getCompanyId()));
+
+		_dlTrashLocalService.moveFileEntryToTrash(
+			TestPropsValues.getUserId(), _group.getGroupId(),
+			fileEntry.getFileEntryId());
+
+		Assert.assertEquals(
+			count,
+			_amImageCounter.countExpectedAMImageEntries(
+				TestPropsValues.getCompanyId()));
+	}
+
+	private void _testCountExpectedAMImageEntriesWithUnsupportedMimeType()
+		throws Exception {
+
+		int count = _amImageCounter.countExpectedAMImageEntries(
+			TestPropsValues.getCompanyId());
+
+		_addFileEntry(_group);
+
+		_dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString(),
+			ContentTypes.APPLICATION_OCTET_STREAM,
+			TestDataConstants.TEST_BYTE_ARRAY, null, null, null,
+			ServiceContextTestUtil.getServiceContext(
+				_group, TestPropsValues.getUserId()));
+
+		Assert.assertEquals(
+			count + 1,
+			_amImageCounter.countExpectedAMImageEntries(
+				TestPropsValues.getCompanyId()));
+	}
+
 	@Inject(
 		filter = "adaptive.media.key=document-library",
 		type = AMImageCounter.class
@@ -286,8 +275,6 @@ public class DLAMImageCounterTest {
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
-
-	private int _count;
 
 	@Inject
 	private DLAppLocalService _dlAppLocalService;
@@ -303,8 +290,5 @@ public class DLAMImageCounterTest {
 
 	@Inject
 	private PortletFileRepository _portletFileRepository;
-
-	@Inject
-	private TrashEntryLocalService _trashEntryLocalService;
 
 }
