@@ -30,7 +30,7 @@ import com.liferay.commerce.order.engine.CommerceOrderEngine;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceAddressService;
-import com.liferay.commerce.service.CommerceOrderNoteLocalService;
+import com.liferay.commerce.service.CommerceOrderNoteService;
 import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.commerce.service.CommerceOrderTypeService;
 import com.liferay.petra.string.StringPool;
@@ -541,13 +541,13 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 	}
 
 	private void _requestQuote(ActionRequest actionRequest) throws Exception {
-		_updateCommerceOrderNote(actionRequest);
-
 		long commerceOrderId = ParamUtil.getLong(
 			actionRequest, "commerceOrderId");
 
 		CommerceOrder commerceOrder = _commerceOrderService.getCommerceOrder(
 			commerceOrderId);
+
+		_updateCommerceOrderNote(actionRequest);
 
 		if (commerceOrder.isGuestOrder()) {
 			String emailAddress = ParamUtil.getString(
@@ -710,7 +710,7 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 			ServiceContext serviceContext = ServiceContextFactory.getInstance(
 				CommerceOrderNote.class.getName(), actionRequest);
 
-			_commerceOrderNoteLocalService.addCommerceOrderNote(
+			_commerceOrderNoteService.addCommerceOrderNote(
 				commerceOrderId, content, restricted, serviceContext);
 		}
 	}
@@ -819,7 +819,7 @@ public class EditCommerceOrderMVCActionCommand extends BaseMVCActionCommand {
 	private CommerceOrderHttpHelper _commerceOrderHttpHelper;
 
 	@Reference
-	private CommerceOrderNoteLocalService _commerceOrderNoteLocalService;
+	private CommerceOrderNoteService _commerceOrderNoteService;
 
 	@Reference
 	private CommerceOrderService _commerceOrderService;
