@@ -90,6 +90,7 @@ public class ContentPageEditorPortletTest {
 	@TestInfo("LPD-117790")
 	public void testServeResource() throws Exception {
 		_testServeResourceWithLayoutUpdatePermission();
+		_testServeResourceWithoutLayoutUpdatePermission();
 	}
 
 	private User _addUser(String actionId) throws Exception {
@@ -195,6 +196,15 @@ public class ContentPageEditorPortletTest {
 			true, _draftLayout, _addUser(ActionKeys.UPDATE_LAYOUT_CONTENT));
 		_assertServeResource(
 			true, _draftLayout, _addUser(ActionKeys.UPDATE_LAYOUT_LIMITED));
+	}
+
+	private void _testServeResourceWithoutLayoutUpdatePermission()
+		throws Exception {
+
+		User user = _addUser(ActionKeys.VIEW);
+
+		_assertServeResource(false, _draftLayout, user);
+		_assertServeResource(false, _layout, user);
 	}
 
 	private Company _company;
