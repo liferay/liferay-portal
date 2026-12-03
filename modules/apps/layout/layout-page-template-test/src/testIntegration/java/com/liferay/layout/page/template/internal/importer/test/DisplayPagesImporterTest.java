@@ -40,6 +40,7 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.LayoutJavaScriptException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -60,6 +61,8 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.zip.ZipWriter;
 import com.liferay.portal.test.rule.Inject;
@@ -328,6 +331,88 @@ public class DisplayPagesImporterTest {
 	}
 
 	@Test
+	@TestInfo("LPD-78878")
+	public void testExportImportDisplayPageWithJavaScript() throws Exception {
+		try {
+			ServiceContext serviceContext =
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+
+			ServiceContextThreadLocal.pushServiceContext(serviceContext);
+
+			DLFileEntryType dlFileEntryType =
+				_dlFileEntryTypeLocalService.fetchDLFileEntryType(
+					DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_BASIC_DOCUMENT);
+
+			LayoutPageTemplateEntry layoutPageTemplateEntry =
+				_layoutPageTemplateEntryLocalService.addLayoutPageTemplateEntry(
+					null, TestPropsValues.getUserId(), _group.getGroupId(), 0,
+					null, _portal.getClassNameId(FileEntry.class.getName()),
+					dlFileEntryType.getFileEntryTypeKey(),
+					RandomTestUtil.randomString(),
+					LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE, 0,
+					WorkflowConstants.STATUS_APPROVED, serviceContext);
+
+			String javaScript =
+				"window.onload = function() {\n\talert(\"" +
+					RandomTestUtil.randomString() + "\");\n};";
+			Layout layout = _layoutLocalService.getLayout(
+				layoutPageTemplateEntry.getPlid());
+
+			_layoutLocalService.updateTypeSettings(
+				layout,
+				UnicodePropertiesBuilder.create(
+					true
+				).fastLoad(
+					layout.getTypeSettings()
+				).setProperty(
+					"javascript", javaScript
+				).buildString());
+
+			File file = _layoutsExporter.exportLayoutPageTemplateEntries(
+				new long[] {
+					layoutPageTemplateEntry.getLayoutPageTemplateEntryId()
+				},
+				LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE);
+
+			_layoutPageTemplateEntryLocalService.deleteLayoutPageTemplateEntry(
+				layoutPageTemplateEntry.getLayoutPageTemplateEntryId());
+
+			_layoutsImporter.importFile(
+				TestPropsValues.getUserId(), _group.getGroupId(), file,
+				LayoutsImportStrategy.DO_NOT_OVERWRITE, true);
+
+			layoutPageTemplateEntry =
+				_layoutPageTemplateEntryLocalService.
+					fetchLayoutPageTemplateEntry(
+						_group.getGroupId(),
+						layoutPageTemplateEntry.
+							getLayoutPageTemplateEntryKey());
+
+			layout = _layoutLocalService.getLayout(
+				layoutPageTemplateEntry.getPlid());
+
+			UnicodeProperties typeSettingsUnicodeProperties =
+				layout.getTypeSettingsProperties();
+
+			Assert.assertEquals(
+				javaScript,
+				typeSettingsUnicodeProperties.getProperty("javascript"));
+
+			Layout draftLayout = layout.fetchDraftLayout();
+
+			UnicodeProperties draftTypeSettingsUnicodeProperties =
+				draftLayout.getTypeSettingsProperties();
+
+			Assert.assertEquals(
+				javaScript,
+				draftTypeSettingsUnicodeProperties.getProperty("javascript"));
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
+	}
+
+	@Test
 	@TestInfo("LPS-86193")
 	public void testExportImportDisplayPageWithMasterLayout() throws Exception {
 		ServiceContext serviceContext =
@@ -564,6 +649,34 @@ public class DisplayPagesImporterTest {
 				"Display Page Template One", "Display Page Template Two"
 			},
 			actualLayoutPageTemplateEntryNames.toArray(new String[0]));
+	}
+
+	@Test(expected = LayoutJavaScriptException.class)
+	@TestInfo("LPD-78878")
+	public void testImportLayoutSettingsWithInvalidJavaScript()
+		throws Exception {
+
+		DLFileEntryType dlFileEntryType =
+			_dlFileEntryTypeLocalService.fetchDLFileEntryType(
+				DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_BASIC_DOCUMENT);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_layoutPageTemplateEntryLocalService.addLayoutPageTemplateEntry(
+				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, null,
+				_portal.getClassNameId(FileEntry.class.getName()),
+				dlFileEntryType.getFileEntryTypeKey(),
+				RandomTestUtil.randomString(),
+				LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE, 0,
+				WorkflowConstants.STATUS_APPROVED,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		_layoutsImporter.importLayoutSettings(
+			TestPropsValues.getUserId(),
+			_layoutLocalService.getLayout(layoutPageTemplateEntry.getPlid()),
+			JSONUtil.put(
+				"javascript",
+				"<script>" + RandomTestUtil.randomString() + "</script>"
+			).toString());
 	}
 
 	private void _assertLayoutPageTemplateCollections(
