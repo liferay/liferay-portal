@@ -7,29 +7,21 @@ package com.liferay.portal.monitoring.internal.statistics.jmx;
 
 import com.liferay.portal.monitoring.internal.statistics.service.ServerStatisticsHelper;
 
-import javax.management.DynamicMBean;
 import javax.management.NotCompliantMBeanException;
 import javax.management.StandardMBean;
-
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Michael C. Han
  */
-@Component(
-	enabled = false,
-	property = {
-		"jmx.objectname=com.liferay.portal.monitoring:classification=service_statistic,name=ServiceManager",
-		"jmx.objectname.cache.key=ServiceManager"
-	},
-	service = DynamicMBean.class
-)
 public class ServiceManager
 	extends StandardMBean implements ServiceManagerMBean {
 
-	public ServiceManager() throws NotCompliantMBeanException {
+	public ServiceManager(ServerStatisticsHelper serverStatisticsHelper)
+		throws NotCompliantMBeanException {
+
 		super(ServiceManagerMBean.class);
+
+		_serverStatisticsHelper = serverStatisticsHelper;
 	}
 
 	@Override
@@ -64,7 +56,6 @@ public class ServiceManager
 			className, methodName, parameterTypes);
 	}
 
-	@Reference
-	private ServerStatisticsHelper _serverStatisticsHelper;
+	private final ServerStatisticsHelper _serverStatisticsHelper;
 
 }

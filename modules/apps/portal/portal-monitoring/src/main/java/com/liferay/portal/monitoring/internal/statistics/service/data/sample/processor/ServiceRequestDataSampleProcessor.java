@@ -7,11 +7,20 @@ package com.liferay.portal.monitoring.internal.statistics.service.data.sample.pr
 
 import com.liferay.portal.kernel.monitoring.DataSampleProcessor;
 import com.liferay.portal.kernel.monitoring.MethodSignature;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.monitoring.internal.statistics.jmx.ServiceManager;
 import com.liferay.portal.monitoring.internal.statistics.service.ServerStatisticsHelper;
 import com.liferay.portal.monitoring.internal.statistics.service.ServiceRequestDataSample;
 import com.liferay.portal.monitoring.internal.statistics.service.ServiceStatistics;
 
+import javax.management.DynamicMBean;
+import javax.management.NotCompliantMBeanException;
+
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.ServiceRegistration;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -46,7 +55,29 @@ public class ServiceRequestDataSampleProcessor
 		serviceStatistics.processDataSample(serviceRequestDataSample);
 	}
 
+	@Activate
+	protected void activate(BundleContext bundleContext)
+		throws NotCompliantMBeanException {
+
+		_serviceRegistration = bundleContext.registerService(
+			DynamicMBean.class, new ServiceManager(_serverStatisticsHelper),
+			HashMapDictionaryBuilder.<String, Object>put(
+				"jmx.objectname",
+				"com.liferay.portal.monitoring:" +
+					"classification=service_statistic,name=ServiceManager"
+			).put(
+				"jmx.objectname.cache.key", "ServiceManager"
+			).build());
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_serviceRegistration.unregister();
+	}
+
 	@Reference
 	private ServerStatisticsHelper _serverStatisticsHelper;
+
+	private ServiceRegistration<DynamicMBean> _serviceRegistration;
 
 }
