@@ -2034,6 +2034,9 @@ public interface GroupLocalService
 			String[] assetTagNames)
 		throws PortalException;
 
+	public Group updateFriendlyURL(Group group, String friendlyURL)
+		throws PortalException;
+
 	/**
 	 * Updates the group's friendly URL.
 	 *
@@ -2110,4 +2113,4 @@ public interface GroupLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1821390865
+// LIFERAY-SERVICE-BUILDER-HASH:126694219
