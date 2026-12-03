@@ -1136,6 +1136,13 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 				getPermissionChecker(), accountEntry.getAccountEntryGroup(),
 				action);
 		}
+		else if (!_portletResourcePermission.contains(
+					getPermissionChecker(), groupId,
+					CommerceOrderActionKeys.MANAGE_ALL_ACCOUNTS)) {
+
+			_accountEntryModelResourcePermission.check(
+				getPermissionChecker(), accountEntryId, ActionKeys.VIEW);
+		}
 	}
 
 	private void _checkManageCommerceOrderPaymentMethodsPermission(
