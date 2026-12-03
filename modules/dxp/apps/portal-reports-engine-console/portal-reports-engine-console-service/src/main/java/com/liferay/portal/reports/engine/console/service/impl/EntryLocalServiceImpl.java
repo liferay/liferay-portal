@@ -267,6 +267,14 @@ public class EntryLocalServiceImpl extends EntryLocalServiceBaseImpl {
 	}
 
 	@Override
+	public InputStream getAttachmentAsStream(long companyId, String fileName)
+		throws PortalException {
+
+		return _store.getFileAsStream(
+			companyId, CompanyConstants.SYSTEM, fileName, StringPool.BLANK);
+	}
+
+	@Override
 	public String[] getAttachmentsFileNames(Entry entry) {
 		String attachmentsDir = entry.getAttachmentsDir();
 
