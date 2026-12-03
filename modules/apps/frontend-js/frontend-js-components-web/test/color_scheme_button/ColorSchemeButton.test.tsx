@@ -9,7 +9,7 @@ import React from 'react';
 
 import '@testing-library/jest-dom';
 
-import UnifiedSidebarColorSchemeButton from '../../src/main/resources/META-INF/resources/unified_sidebar/UnifiedSidebarColorSchemeButton';
+import ColorSchemeButton from '../../src/main/resources/META-INF/resources/color_scheme_button/ColorSchemeButton';
 
 const runAnimationFrames = () =>
 	act(() => {
@@ -17,7 +17,7 @@ const runAnimationFrames = () =>
 		jest.runOnlyPendingTimers();
 	});
 
-describe('UnifiedSidebarColorSchemeButton', () => {
+describe('ColorSchemeButton', () => {
 	const util = Liferay.Util;
 
 	beforeEach(() => {
@@ -44,7 +44,7 @@ describe('UnifiedSidebarColorSchemeButton', () => {
 
 	const renderComponent = () => {
 		render(
-			<UnifiedSidebarColorSchemeButton
+			<ColorSchemeButton
 				colorScheme="light"
 				colorSchemeSessionKey="colorScheme"
 			/>

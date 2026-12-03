@@ -16,6 +16,7 @@ export {default as ChatFloatingContainer} from './ai-assistant-chat/containers/C
 export {default as ChatSidebarContainer} from './ai-assistant-chat/containers/ChatSidebarContainer';
 
 export {default as CodeMirrorKeyboardMessage} from './code_mirror_keyboard_message/CodeMirrorKeyboardMessage';
+export {default as ColorSchemeButton} from './color_scheme_button/ColorSchemeButton';
 export {default as FeatureIndicator} from './feature_indicator/FeatureIndicator';
 
 export {default as FieldBase} from './forms/common/FieldBase';
@@ -128,7 +129,6 @@ export type {
 	HeaderMessages as UnifiedSidebarHeaderMessages,
 	UnifiedSidebarProps,
 } from './unified_sidebar/UnifiedSidebar';
-export {default as UnifiedSidebarColorSchemeButton} from './unified_sidebar/UnifiedSidebarColorSchemeButton';
 export {default as UnifiedSidebarItemContent} from './unified_sidebar/UnifiedSidebarItemContent';
 export {default as UnifiedSidebarNavigation} from './unified_sidebar/UnifiedSidebarNavigation';
 export {default as UnifiedSidebarResultsSkeleton} from './unified_sidebar/UnifiedSidebarResultsSkeleton';
