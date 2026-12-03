@@ -6,7 +6,6 @@
 package com.liferay.taglib.ui;
 
 import com.liferay.portal.kernel.dao.search.ResultRowSplitter;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -92,8 +91,9 @@ public class SearchIteratorTag<R> extends SearchPaginatorTag<R> {
 
 		String displayStyle = _displayStyle;
 
-		if (!ArrayUtil.contains(
-				new String[] {"descriptive", "icon", "list"}, displayStyle)) {
+		if (!Objects.equals(displayStyle, "descriptive") &&
+			!Objects.equals(displayStyle, "icon") &&
+			!Objects.equals(displayStyle, "list")) {
 
 			displayStyle = DEFAULT_DISPLAY_STYLE;
 		}
