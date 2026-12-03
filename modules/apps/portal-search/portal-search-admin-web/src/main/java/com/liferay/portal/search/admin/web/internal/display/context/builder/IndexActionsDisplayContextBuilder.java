@@ -253,20 +253,26 @@ public class IndexActionsDisplayContextBuilder {
 	private Map<String, Object> _getSearchEngineDiskSpace() {
 		Map<String, Object> searchEngineDiskSpace = new HashMap<>();
 
-		if (_isStatsInformationAvailable()) {
-			StatsInformation statsInformation =
-				_statsInformationFactory.getStatsInformation();
-
-			searchEngineDiskSpace.put(
-				"availableDiskSpace", statsInformation.getAvailableDiskSpace());
-			searchEngineDiskSpace.put(
-				"isLowOnDiskSpace",
-				_isLowOnDiskSpace(
-					statsInformation.getAvailableDiskSpace(),
-					statsInformation.getSizeOfLargestIndex()));
-			searchEngineDiskSpace.put(
-				"usedDiskSpace", statsInformation.getUsedDiskSpace());
+		if (!_isStatsInformationAvailable()) {
+			return searchEngineDiskSpace;
 		}
+
+		StatsInformation statsInformation =
+			_statsInformationFactory.getStatsInformation();
+
+		if (statsInformation == null) {
+			return searchEngineDiskSpace;
+		}
+
+		searchEngineDiskSpace.put(
+			"availableDiskSpace", statsInformation.getAvailableDiskSpace());
+		searchEngineDiskSpace.put(
+			"isLowOnDiskSpace",
+			_isLowOnDiskSpace(
+				statsInformation.getAvailableDiskSpace(),
+				statsInformation.getSizeOfLargestIndex()));
+		searchEngineDiskSpace.put(
+			"usedDiskSpace", statsInformation.getUsedDiskSpace());
 
 		return searchEngineDiskSpace;
 	}
