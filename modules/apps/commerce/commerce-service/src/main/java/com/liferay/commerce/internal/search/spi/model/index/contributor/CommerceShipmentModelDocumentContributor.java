@@ -104,6 +104,9 @@ public class CommerceShipmentModelDocumentContributor
 					"expectedDate", commerceShipment.getExpectedDate());
 			}
 
+			document.addKeyword(
+				"externalReferenceCode",
+				commerceShipment.getExternalReferenceCode(), true);
 			document.addNumber(
 				"itemsCount",
 				_commerceShipmentItemLocalService.getCommerceShipmentItemsCount(
