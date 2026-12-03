@@ -22,7 +22,7 @@ import com.liferay.commerce.payment.model.CommercePaymentMethodGroupRel;
 import com.liferay.commerce.payment.service.CommercePaymentMethodGroupRelLocalService;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
-import com.liferay.commerce.service.CommerceOrderNoteLocalService;
+import com.liferay.commerce.service.CommerceOrderNoteService;
 import com.liferay.commerce.service.CommerceOrderService;
 import com.liferay.commerce.service.CommerceShippingMethodLocalService;
 import com.liferay.commerce.shipping.engine.fixed.model.CommerceShippingFixedOption;
@@ -178,7 +178,7 @@ public class CartTransitionResourceImpl extends BaseCartTransitionResourceImpl {
 				boolean restricted = GetterUtil.getBoolean(
 					cartTransition.getRestricted());
 
-				_commerceOrderNoteLocalService.addCommerceOrderNote(
+				_commerceOrderNoteService.addCommerceOrderNote(
 					commerceOrder.getCommerceOrderId(), comment, restricted,
 					_serviceContextHelper.getServiceContext(
 						commerceOrder.getGroupId()));
@@ -331,7 +331,7 @@ public class CartTransitionResourceImpl extends BaseCartTransitionResourceImpl {
 	private CommerceOrderEngine _commerceOrderEngine;
 
 	@Reference
-	private CommerceOrderNoteLocalService _commerceOrderNoteLocalService;
+	private CommerceOrderNoteService _commerceOrderNoteService;
 
 	@Reference
 	private CommerceOrderService _commerceOrderService;
