@@ -32,6 +32,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.Portal;
@@ -150,7 +151,9 @@ public class EntryLocalServiceImpl extends EntryLocalServiceBaseImpl {
 	public void deleteAttachment(long companyId, String fileName)
 		throws PortalException {
 
-		_store.deleteDirectory(companyId, CompanyConstants.SYSTEM, fileName);
+		_store.deleteFile(
+			companyId, CompanyConstants.SYSTEM, fileName,
+			Store.VERSION_DEFAULT);
 	}
 
 	@Override
@@ -265,9 +268,12 @@ public class EntryLocalServiceImpl extends EntryLocalServiceBaseImpl {
 
 	@Override
 	public String[] getAttachmentsFileNames(Entry entry) {
-		return _store.getFileNames(
-			entry.getCompanyId(), CompanyConstants.SYSTEM,
-			entry.getAttachmentsDir());
+		String attachmentsDir = entry.getAttachmentsDir();
+
+		return ArrayUtil.filter(
+			_store.getFileNames(
+				entry.getCompanyId(), CompanyConstants.SYSTEM, attachmentsDir),
+			fileName -> fileName.startsWith(attachmentsDir + StringPool.SLASH));
 	}
 
 	@Override
