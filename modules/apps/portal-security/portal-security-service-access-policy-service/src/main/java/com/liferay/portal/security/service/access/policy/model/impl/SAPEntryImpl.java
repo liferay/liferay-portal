@@ -49,7 +49,7 @@ public class SAPEntryImpl extends SAPEntryBaseImpl {
 				getName(), sapConfiguration.systemDefaultSAPEntryName()) ||
 			Objects.equals(
 				getName(), sapConfiguration.systemUserPasswordSAPEntryName()) ||
-			SAPSystemEntriesHolder._serviceTrackerMap.containsKey(getName())) {
+			_serviceTrackerMap.containsKey(getName())) {
 
 			return true;
 		}
@@ -57,41 +57,36 @@ public class SAPEntryImpl extends SAPEntryBaseImpl {
 		return false;
 	}
 
-	private static class SAPSystemEntriesHolder {
+	private static final ServiceTrackerMap
+		<String, List<ServiceReference<Object>>> _serviceTrackerMap;
 
-		private static final ServiceTrackerMap
-			<String, List<ServiceReference<Object>>> _serviceTrackerMap;
+	static {
+		Bundle bundle = FrameworkUtil.getBundle(SAPEntryImpl.class);
 
-		static {
-			Bundle bundle = FrameworkUtil.getBundle(SAPEntryImpl.class);
+		_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
+			bundle.getBundleContext(), null, "sap.system.entry",
+			new ServiceTrackerCustomizer<Object, ServiceReference<Object>>() {
 
-			_serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
-				bundle.getBundleContext(), null, "sap.system.entry",
-				new ServiceTrackerCustomizer
-					<Object, ServiceReference<Object>>() {
+				@Override
+				public ServiceReference<Object> addingService(
+					ServiceReference<Object> serviceReference) {
 
-					@Override
-					public ServiceReference<Object> addingService(
-						ServiceReference<Object> serviceReference) {
+					return serviceReference;
+				}
 
-						return serviceReference;
-					}
+				@Override
+				public void modifiedService(
+					ServiceReference<Object> serviceReference,
+					ServiceReference<Object> trackedServiceReference) {
+				}
 
-					@Override
-					public void modifiedService(
-						ServiceReference<Object> serviceReference,
-						ServiceReference<Object> trackedServiceReference) {
-					}
+				@Override
+				public void removedService(
+					ServiceReference<Object> serviceReference,
+					ServiceReference<Object> trackedServiceReference) {
+				}
 
-					@Override
-					public void removedService(
-						ServiceReference<Object> serviceReference,
-						ServiceReference<Object> trackedServiceReference) {
-					}
-
-				});
-		}
-
+			});
 	}
 
 }
