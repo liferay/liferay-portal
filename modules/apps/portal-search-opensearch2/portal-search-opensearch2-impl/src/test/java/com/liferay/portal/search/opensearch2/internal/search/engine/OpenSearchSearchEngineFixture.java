@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.opensearch2.internal.search.engine;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
@@ -94,8 +95,7 @@ public class OpenSearchSearchEngineFixture implements SearchEngineFixture {
 		}
 
 		if (_companyIndexHelper != null) {
-			ReflectionTestUtil.invoke(
-				_companyIndexHelper, "deactivate", new Class<?>[0]);
+			_activationScope.close();
 
 			_companyIndexHelper = null;
 		}
@@ -111,31 +111,11 @@ public class OpenSearchSearchEngineFixture implements SearchEngineFixture {
 		IndexNameBuilder indexNameBuilder,
 		OpenSearchConfigurationWrapper openSearchConfigurationWrapper) {
 
-		CompanyIndexHelper companyIndexHelper = new CompanyIndexHelper();
-
-		ReflectionTestUtil.setFieldValue(
-			companyIndexHelper, "_companyLocalService",
-			Mockito.mock(CompanyLocalService.class));
-		ReflectionTestUtil.setFieldValue(
-			companyIndexHelper, "_indexNameBuilder", indexNameBuilder);
-		ReflectionTestUtil.setFieldValue(
-			companyIndexHelper, "_jsonFactory", new JSONFactoryImpl());
-		ReflectionTestUtil.setFieldValue(
-			companyIndexHelper, "_openSearchConfigurationWrapper",
-			openSearchConfigurationWrapper);
-		ReflectionTestUtil.setFieldValue(
-			companyIndexHelper, "_openSearchConnectionManager",
-			_openSearchConnectionManager);
-		ReflectionTestUtil.setFieldValue(
-			companyIndexHelper, "_searchEngineInformation",
-			_createSearchEngineInformation());
-
-		ReflectionTestUtil.invoke(
-			companyIndexHelper, "activate",
-			new Class<?>[] {BundleContext.class},
-			SystemBundleUtil.getBundleContext());
-
-		return companyIndexHelper;
+		return new CompanyIndexHelper(
+			_activationScope, SystemBundleUtil.getBundleContext(),
+			Mockito.mock(CompanyLocalService.class), indexNameBuilder,
+			new JSONFactoryImpl(), openSearchConfigurationWrapper,
+			_openSearchConnectionManager, _createSearchEngineInformation());
 	}
 
 	private MockedStatic<FrameworkUtil> _createFrameworkUtil() {
@@ -222,6 +202,9 @@ public class OpenSearchSearchEngineFixture implements SearchEngineFixture {
 		_companyIndexHelper = _createCompanyIndexHelper(
 			indexNameBuilder, openSearchConfigurationWrapper);
 
+		ReflectionTestUtil.setFieldValue(
+			openSearchSearchEngine, "_companyIndexHelper", _companyIndexHelper);
+
 		_indexFactory = _createIndexFactory(
 			_companyIndexHelper, openSearchConfigurationWrapper);
 
@@ -268,6 +251,7 @@ public class OpenSearchSearchEngineFixture implements SearchEngineFixture {
 		return searchEngineInformation;
 	}
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private CompanyIndexHelper _companyIndexHelper;
 	private MockedStatic<FrameworkUtil> _frameworkUtilMockedStatic;
 	private IndexFactory _indexFactory;

@@ -18,7 +18,6 @@ import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchCo
 import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationWrapperImpl;
 import com.liferay.portal.search.opensearch2.internal.connection.IndexName;
 import com.liferay.portal.search.opensearch2.internal.document.SingleFieldFixture;
-import com.liferay.portal.search.opensearch2.internal.index.util.IndexFactoryCompanyIdRegistryUtil;
 import com.liferay.portal.search.opensearch2.internal.query.QueryFactories;
 import com.liferay.portal.search.opensearch2.internal.util.ResourceUtil;
 import com.liferay.portal.search.spi.index.configuration.contributor.CompanyIndexMappingsContributor;
@@ -82,12 +81,6 @@ public class IndexFactoryTest extends BaseOpenSearchTestCase {
 
 	@Before
 	public void setUp() throws Exception {
-		for (long companyId :
-				IndexFactoryCompanyIdRegistryUtil.getCompanyIds()) {
-
-			IndexFactoryCompanyIdRegistryUtil.unregisterCompanyId(companyId);
-		}
-
 		_indexFactoryFixture = new IndexFactoryFixture(
 			testName.getMethodName(), openSearchConnectionManager);
 
@@ -351,7 +344,10 @@ public class IndexFactoryTest extends BaseOpenSearchTestCase {
 	public void testContributeMappingsAfterFailedLatePut() throws Exception {
 		long companyId = RandomTestUtil.randomLong();
 
-		IndexFactoryCompanyIdRegistryUtil.registerCompanyId(companyId);
+		CompanyIndexHelper companyIndexHelper =
+			_indexFactoryFixture.getCompanyIndexHelper();
+
+		companyIndexHelper.registerCompanyId(companyId);
 
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
 				CompanyIndexHelper.class.getName(), LoggerTestUtil.ERROR)) {
@@ -380,11 +376,6 @@ public class IndexFactoryTest extends BaseOpenSearchTestCase {
 
 			Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
-			CompanyIndexHelper companyIndexHelper =
-				_indexFactoryFixture.getCompanyIndexHelper();
-
 			Assert.assertEquals(
 				StringBundler.concat(
 					"Unable to put mappings for index ",
@@ -397,9 +388,11 @@ public class IndexFactoryTest extends BaseOpenSearchTestCase {
 			String message = throwable.getMessage();
 
 			Assert.assertTrue(message.contains("index_not_found_exception"));
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 
-		IndexFactoryCompanyIdRegistryUtil.unregisterCompanyId(companyId);
+		companyIndexHelper.unregisterCompanyId(companyId);
 
 		initializeIndex();
 

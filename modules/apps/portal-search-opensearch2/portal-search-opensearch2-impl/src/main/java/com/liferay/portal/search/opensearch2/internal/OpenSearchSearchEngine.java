@@ -5,12 +5,14 @@
 
 package com.liferay.portal.search.opensearch2.internal;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.lang.ThreadContextClassLoaderUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.events.StartupHelperUtil;
 import com.liferay.portal.kernel.exception.SystemException;
+import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
@@ -19,6 +21,7 @@ import com.liferay.portal.kernel.search.IndexSearcher;
 import com.liferay.portal.kernel.search.IndexWriter;
 import com.liferay.portal.kernel.search.SearchEngine;
 import com.liferay.portal.kernel.search.SearchException;
+import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -42,10 +45,12 @@ import com.liferay.portal.search.engine.adapter.snapshot.DeleteSnapshotRequest;
 import com.liferay.portal.search.engine.adapter.snapshot.RestoreSnapshotRequest;
 import com.liferay.portal.search.engine.adapter.snapshot.SnapshotDetails;
 import com.liferay.portal.search.engine.adapter.snapshot.SnapshotState;
+import com.liferay.portal.search.index.ConcurrentReindexManager;
 import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationObserver;
 import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationWrapper;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManager;
+import com.liferay.portal.search.opensearch2.internal.index.CompanyConcurrentReindexManager;
 import com.liferay.portal.search.opensearch2.internal.index.CompanyIndexHelper;
 import com.liferay.portal.search.opensearch2.internal.index.IndexFactory;
 
@@ -72,6 +77,7 @@ import org.opensearch.client.opensearch.ingest.OpenSearchIngestClient;
 import org.opensearch.client.opensearch.ingest.Processor;
 import org.opensearch.client.opensearch.ingest.PutPipelineRequest;
 
+import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -168,7 +174,7 @@ public class OpenSearchSearchEngine
 		boolean created = _indexFactory.initializeIndex(
 			companyId, openSearchClient.indices());
 
-		_indexFactory.registerCompanyId(companyId);
+		_companyIndexHelper.registerCompanyId(companyId);
 
 		if (created) {
 			_waitForYellowStatus();
@@ -230,7 +236,7 @@ public class OpenSearchSearchEngine
 
 			_indexFactory.deleteIndex(companyId, openSearchClient.indices());
 
-			_indexFactory.unregisterCompanyId(companyId);
+			_companyIndexHelper.unregisterCompanyId(companyId);
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {
@@ -317,10 +323,16 @@ public class OpenSearchSearchEngine
 	}
 
 	@Activate
-	protected void activate() {
-		_indexFactory = new IndexFactory(
-			_companyIndexHelper, _openSearchConfigurationWrapper,
-			_openSearchConnectionManager);
+	protected void activate(BundleContext bundleContext) {
+		_companyIndexHelper = new CompanyIndexHelper(
+			_activationScope, bundleContext, _companyLocalService,
+			_indexNameBuilder, _jsonFactory, _openSearchConfigurationWrapper,
+			_openSearchConnectionManager, _searchEngineInformation);
+
+		_indexFactory = _activationScope.add(
+			new IndexFactory(
+				_companyIndexHelper, _openSearchConfigurationWrapper,
+				_openSearchConnectionManager));
 
 		_openSearchConfigurationWrapper.register(this);
 
@@ -341,11 +353,19 @@ public class OpenSearchSearchEngine
 
 			initialize(CompanyConstants.SYSTEM);
 		}
+
+		_activationScope.add(
+			bundleContext.registerService(
+				ConcurrentReindexManager.class,
+				new CompanyConcurrentReindexManager(
+					_companyIndexHelper, _companyLocalService,
+					_indexNameBuilder, _openSearchConnectionManager),
+				null));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_indexFactory.close();
+		_activationScope.close();
 	}
 
 	private void _checkNodeVersions() {
@@ -627,8 +647,11 @@ public class OpenSearchSearchEngine
 			OpenSearchSearchEngine.class, CrossClusterReplicationHelper.class,
 			null, true);
 
-	@Reference
+	private final ActivationScope _activationScope = new ActivationScope();
 	private CompanyIndexHelper _companyIndexHelper;
+
+	@Reference
+	private CompanyLocalService _companyLocalService;
 
 	private IndexFactory _indexFactory;
 
@@ -640,6 +663,9 @@ public class OpenSearchSearchEngine
 
 	@Reference(target = "(search.engine.impl=OpenSearch)")
 	private IndexWriter _indexWriter;
+
+	@Reference
+	private JSONFactory _jsonFactory;
 
 	@Reference
 	private OpenSearchConfigurationWrapper _openSearchConfigurationWrapper;

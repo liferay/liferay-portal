@@ -24,16 +24,24 @@ import java.util.Date;
 import org.opensearch.client.opensearch.OpenSearchClient;
 import org.opensearch.client.opensearch.indices.OpenSearchIndicesClient;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author João Victor Alves
  * @author Petteri Karttunen
  */
-@Component(service = ConcurrentReindexManager.class)
 public class CompanyConcurrentReindexManager
 	implements ConcurrentReindexManager {
+
+	public CompanyConcurrentReindexManager(
+		CompanyIndexHelper companyIndexHelper,
+		CompanyLocalService companyLocalService,
+		IndexNameBuilder indexNameBuilder,
+		OpenSearchConnectionManager openSearchConnectionManager) {
+
+		_companyIndexHelper = companyIndexHelper;
+		_companyLocalService = companyLocalService;
+		_indexNameBuilder = indexNameBuilder;
+		_openSearchConnectionManager = openSearchConnectionManager;
+	}
 
 	@Override
 	public void createNextIndex(long companyId) throws Exception {
@@ -154,16 +162,9 @@ public class CompanyConcurrentReindexManager
 			CompanyConcurrentReindexManager.class,
 			CrossClusterReplicationHelper.class, null, true);
 
-	@Reference
-	private CompanyIndexHelper _companyIndexHelper;
-
-	@Reference
-	private CompanyLocalService _companyLocalService;
-
-	@Reference
-	private IndexNameBuilder _indexNameBuilder;
-
-	@Reference
-	private OpenSearchConnectionManager _openSearchConnectionManager;
+	private final CompanyIndexHelper _companyIndexHelper;
+	private final CompanyLocalService _companyLocalService;
+	private final IndexNameBuilder _indexNameBuilder;
+	private final OpenSearchConnectionManager _openSearchConnectionManager;
 
 }

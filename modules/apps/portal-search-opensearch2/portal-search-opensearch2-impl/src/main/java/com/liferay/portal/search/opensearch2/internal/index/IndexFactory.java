@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationObserver;
 import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationWrapper;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManager;
-import com.liferay.portal.search.opensearch2.internal.index.util.IndexFactoryCompanyIdRegistryUtil;
 
 import java.io.Closeable;
 import java.io.IOException;
@@ -37,8 +36,6 @@ public class IndexFactory
 		_openSearchConnectionManager = openSearchConnectionManager;
 
 		_openSearchConfigurationWrapper.register(this);
-
-		_initializeCompanyIndexes();
 	}
 
 	@Override
@@ -103,18 +100,8 @@ public class IndexFactory
 		_initializeCompanyIndexes();
 	}
 
-	public synchronized void registerCompanyId(long companyId) {
-		IndexFactoryCompanyIdRegistryUtil.registerCompanyId(companyId);
-	}
-
-	public synchronized void unregisterCompanyId(long companyId) {
-		IndexFactoryCompanyIdRegistryUtil.unregisterCompanyId(companyId);
-	}
-
 	private synchronized void _initializeCompanyIndexes() {
-		for (long companyId :
-				IndexFactoryCompanyIdRegistryUtil.getCompanyIds()) {
-
+		for (long companyId : _companyIndexHelper.getCompanyIds()) {
 			_initializeIndex(companyId);
 		}
 	}

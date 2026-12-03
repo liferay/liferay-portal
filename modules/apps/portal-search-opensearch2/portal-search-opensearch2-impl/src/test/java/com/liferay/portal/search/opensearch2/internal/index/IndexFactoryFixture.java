@@ -5,10 +5,10 @@
 
 package com.liferay.portal.search.opensearch2.internal.index;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.index.IndexNameBuilder;
@@ -68,30 +68,11 @@ public class IndexFactoryFixture {
 			return _companyIndexHelper;
 		}
 
-		_companyIndexHelper = new CompanyIndexHelper();
-
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_companyLocalService",
-			Mockito.mock(CompanyLocalService.class));
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_indexNameBuilder",
-			new TestIndexNameBuilder());
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_jsonFactory", new JSONFactoryImpl());
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_openSearchConfigurationWrapper",
-			createOpenSearchConfigurationWrapper());
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_openSearchConnectionManager",
-			_openSearchConnectionManager);
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_searchEngineInformation",
-			_createSearchEngineInformation());
-
-		ReflectionTestUtil.invoke(
-			_companyIndexHelper, "activate",
-			new Class<?>[] {BundleContext.class},
-			SystemBundleUtil.getBundleContext());
+		_companyIndexHelper = new CompanyIndexHelper(
+			_activationScope, SystemBundleUtil.getBundleContext(),
+			Mockito.mock(CompanyLocalService.class), new TestIndexNameBuilder(),
+			new JSONFactoryImpl(), createOpenSearchConfigurationWrapper(),
+			_openSearchConnectionManager, _createSearchEngineInformation());
 
 		return _companyIndexHelper;
 	}
@@ -122,8 +103,7 @@ public class IndexFactoryFixture {
 		}
 
 		if (_companyIndexHelper != null) {
-			ReflectionTestUtil.invoke(
-				_companyIndexHelper, "deactivate", new Class<?>[0]);
+			_activationScope.close();
 
 			_companyIndexHelper = null;
 		}
@@ -187,6 +167,7 @@ public class IndexFactoryFixture {
 		return searchEngineInformation;
 	}
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private CompanyIndexHelper _companyIndexHelper;
 	private MockedStatic<FrameworkUtil> _frameworkUtilMockedStatic;
 	private IndexFactory _indexFactory;
