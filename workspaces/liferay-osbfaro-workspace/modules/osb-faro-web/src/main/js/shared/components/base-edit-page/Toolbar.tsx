@@ -1,16 +1,15 @@
 import BaseToolbar from 'shared/components/toolbar/BaseToolbar';
-import ClayButton from '@clayui/button';
+import ClayButton, {ClayButtonWithIcon} from '@clayui/button';
 import ClayIcon from 'shared/components/Icon';
 import ClayLink from '@clayui/link';
 import getCN from 'classnames';
 import React from 'react';
 
-interface IToolbarProps {
-	backURL: string;
+type ToolbarProps = {
 	children?: React.ReactNode;
 	className?: string;
 	title: string;
-}
+} & ({backURL: string; onBack?: never} | {backURL?: never; onBack: () => void});
 
 const Item = BaseToolbar.Item;
 
@@ -24,21 +23,37 @@ const Divider: React.FC = () => (
 	/>
 );
 
+type CancelProps =
+	| {href: string; onClick?: never}
+	| {href?: never; onClick: () => void};
+
 /**
  * Hidden below 992px, where the back link already leads back to the list.
  */
-const Cancel: React.FC<{href: string}> = ({href}) => (
+const Cancel: React.FC<CancelProps> = ({href, onClick}) => (
 	<BaseToolbar.Item className="d-lg-flex d-none">
-		<ClayLink
-			borderless
-			button
-			className="rounded-lg"
-			displayType="secondary"
-			href={href}
-			small
-		>
-			{Liferay.Language.get('cancel')}
-		</ClayLink>
+		{onClick ? (
+			<ClayButton
+				borderless
+				className="rounded-lg"
+				displayType="secondary"
+				onClick={onClick}
+				size="sm"
+			>
+				{Liferay.Language.get('cancel')}
+			</ClayButton>
+		) : (
+			<ClayLink
+				borderless
+				button
+				className="rounded-lg"
+				displayType="secondary"
+				href={href}
+				small
+			>
+				{Liferay.Language.get('cancel')}
+			</ClayLink>
+		)}
 	</BaseToolbar.Item>
 );
 
@@ -77,23 +92,37 @@ const Save: React.FC<ISaveProps> = ({
  * The actions stay right-aligned and move below the title, wrapping 24px
  * apart, when they run out of room, so do not give the header a fixed height.
  */
-const Toolbar: React.FC<IToolbarProps> & {
+const Toolbar: React.FC<ToolbarProps> & {
 	Cancel: typeof Cancel;
 	Divider: typeof Divider;
 	Item: typeof Item;
 	Save: typeof Save;
-} = ({backURL, children, className, title}) => (
+} = ({backURL, children, className, onBack, title}) => (
 	<BaseToolbar className={getCN('base-edit-page-toolbar', className)}>
 		<BaseToolbar.Item>
-			<ClayLink
-				aria-label={Liferay.Language.get('back')}
-				className="btn btn-monospaced btn-outline-borderless btn-outline-secondary btn-sm rounded-lg"
-				data-tooltip-align="bottom"
-				href={backURL}
-				title={Liferay.Language.get('back')}
-			>
-				<ClayIcon symbol="angle-left" />
-			</ClayLink>
+			{onBack ? (
+				<ClayButtonWithIcon
+					aria-label={Liferay.Language.get('back')}
+					borderless
+					className="rounded-lg"
+					data-tooltip-align="bottom"
+					displayType="secondary"
+					onClick={onBack}
+					size="sm"
+					symbol="angle-left"
+					title={Liferay.Language.get('back')}
+				/>
+			) : (
+				<ClayLink
+					aria-label={Liferay.Language.get('back')}
+					className="btn btn-monospaced btn-outline-borderless btn-outline-secondary btn-sm rounded-lg"
+					data-tooltip-align="bottom"
+					href={backURL}
+					title={Liferay.Language.get('back')}
+				>
+					<ClayIcon symbol="angle-left" />
+				</ClayLink>
+			)}
 		</BaseToolbar.Item>
 
 		<BaseToolbar.Item className="pl-0">

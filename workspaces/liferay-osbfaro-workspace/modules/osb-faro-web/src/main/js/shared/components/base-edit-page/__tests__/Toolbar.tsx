@@ -19,6 +19,20 @@ describe('BaseEditPage.Toolbar', () => {
 		);
 	});
 
+	it('calls onBack from a back button instead of linking away', () => {
+		const onBack = jest.fn();
+
+		render(<Toolbar onBack={onBack} title="Title" />);
+
+		expect(
+			screen.queryByRole('link', {name: /back/i})
+		).not.toBeInTheDocument();
+
+		fireEvent.click(screen.getByRole('button', {name: /back/i}));
+
+		expect(onBack).toHaveBeenCalledTimes(1);
+	});
+
 	it('renders the title as the page heading', () => {
 		renderToolbar();
 
@@ -74,6 +88,20 @@ describe('BaseEditPage.Toolbar', () => {
 			'href',
 			'/list'
 		);
+	});
+
+	it('renders Cancel as a button that calls onClick', () => {
+		const onClick = jest.fn();
+
+		renderToolbar(<Toolbar.Cancel onClick={onClick} />);
+
+		expect(
+			screen.queryByRole('link', {name: /cancel/i})
+		).not.toBeInTheDocument();
+
+		fireEvent.click(screen.getByRole('button', {name: /cancel/i}));
+
+		expect(onClick).toHaveBeenCalledTimes(1);
 	});
 
 	it('renders Save as a submit button when asked', () => {
