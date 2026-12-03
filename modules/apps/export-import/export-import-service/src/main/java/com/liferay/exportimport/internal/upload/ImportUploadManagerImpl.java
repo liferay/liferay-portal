@@ -210,15 +210,15 @@ public class ImportUploadManagerImpl implements ImportUploadManager {
 				"The chunk index " + chunkIndex + " is out of range");
 		}
 
-		long chunkLength = Math.min(
-			importUpload.getChunkSize(),
-			importUpload.getSize() -
-				(chunkIndex * importUpload.getChunkSize()));
-
 		File file = null;
 
 		try {
 			file = FileUtil.createTempFile();
+
+			long chunkLength = Math.min(
+				importUpload.getChunkSize(),
+				importUpload.getSize() -
+					(chunkIndex * importUpload.getChunkSize()));
 
 			if (_copy(file, inputStream, chunkLength) != chunkLength) {
 				throw new ImportUploadException(
