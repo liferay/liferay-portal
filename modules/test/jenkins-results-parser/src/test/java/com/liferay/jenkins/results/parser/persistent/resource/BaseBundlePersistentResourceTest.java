@@ -1349,10 +1349,10 @@ public class BaseBundlePersistentResourceTest
 		Assert.assertTrue(
 			producerBuildReportJSONObject.getBoolean("buildCached"));
 		Assert.assertEquals(
-			"SUCCESS", producerBuildReportJSONObject.getString("result"));
-		Assert.assertEquals(
 			producerBuildURL,
 			producerBuildReportJSONObject.getString("buildURL"));
+		Assert.assertEquals(
+			"SUCCESS", producerBuildReportJSONObject.getString("result"));
 		Assert.assertFalse(
 			producerBuildReportJSONObject.has("testrayCaseResultURL"));
 	}
