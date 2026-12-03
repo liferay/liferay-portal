@@ -9,7 +9,9 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.oauth.client.LocalOAuthClient;
 import com.liferay.oauth2.provider.constants.GrantType;
 import com.liferay.oauth2.provider.model.OAuth2Application;
+import com.liferay.oauth2.provider.model.OAuth2Authorization;
 import com.liferay.oauth2.provider.service.OAuth2ApplicationLocalService;
+import com.liferay.oauth2.provider.service.OAuth2AuthorizationLocalService;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.User;
@@ -23,6 +25,7 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -64,9 +67,33 @@ public class LocalOAuthClientTest {
 
 		Assert.assertTrue(
 			Validator.isNotNull(jsonObject.getString("access_token")));
+		_assertAudiences(
+			Collections.singletonList("http://client/homepage"), jsonObject);
+
+		List<String> audiencesList = Arrays.asList(
+			"http://client/homepage", "http://client/o/mcp");
+
+		_assertAudiences(
+			audiencesList,
+			JSONFactoryUtil.createJSONObject(
+				_localOAuthClient.requestTokens(
+					audiencesList, oAuth2Application, user.getUserId())));
 
 		_oAuth2ApplicationLocalService.deleteOAuth2Application(
 			oAuth2Application);
+	}
+
+	private void _assertAudiences(
+			List<String> expectedAudiencesList, JSONObject jsonObject)
+		throws Exception {
+
+		OAuth2Authorization oAuth2Authorization =
+			_oAuth2AuthorizationLocalService.
+				getOAuth2AuthorizationByAccessTokenContent(
+					jsonObject.getString("access_token"));
+
+		Assert.assertEquals(
+			expectedAudiencesList, oAuth2Authorization.getAudiencesList());
 	}
 
 	@Inject
@@ -74,5 +101,8 @@ public class LocalOAuthClientTest {
 
 	@Inject
 	private OAuth2ApplicationLocalService _oAuth2ApplicationLocalService;
+
+	@Inject
+	private OAuth2AuthorizationLocalService _oAuth2AuthorizationLocalService;
 
 }
