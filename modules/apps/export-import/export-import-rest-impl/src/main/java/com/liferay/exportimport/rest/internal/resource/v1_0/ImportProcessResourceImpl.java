@@ -582,6 +582,12 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 		ParameterMapUtil.putGroupExternalReferenceCodes(
 			parameterMap, groupExternalReferenceCodes);
 
+		String name = importProcessRequest.getName();
+
+		if (Validator.isBlank(name)) {
+			name = MapUtil.getString(fileTaskContextMap, "fileName");
+		}
+
 		Map<String, Serializable> settingsMap =
 			_exportImportConfigurationSettingsMapFactory.
 				buildImportLayoutSettingsMap(
@@ -589,12 +595,6 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 					group.isLayoutSetPrototype(), null, parameterMap,
 					contextAcceptLanguage.getPreferredLocale(),
 					contextUser.getTimeZone());
-
-		String name = importProcessRequest.getName();
-
-		if (Validator.isBlank(name)) {
-			name = MapUtil.getString(fileTaskContextMap, "fileName");
-		}
 
 		ExportImportConfiguration exportImportConfiguration =
 			_exportImportConfigurationLocalService.
