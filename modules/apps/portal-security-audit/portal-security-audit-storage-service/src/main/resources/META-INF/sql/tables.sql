@@ -16,7 +16,7 @@ create table Audit_AuditEvent (
 	eventType VARCHAR(75) null,
 	httpMethod VARCHAR(75) null,
 	impersonated BOOLEAN,
-	impersonatedUserEmailAddress VARCHAR(75) null,
+	impersonatedUserEmailAddress VARCHAR(254) null,
 	impersonatedUserId LONG,
 	impersonatedUserName VARCHAR(75) null,
 	message STRING null,
@@ -30,7 +30,7 @@ create table Audit_AuditEvent (
 	serverPort INTEGER,
 	sessionID VARCHAR(255) null,
 	userAgent VARCHAR(255) null,
-	userEmailAddress VARCHAR(75) null
+	userEmailAddress VARCHAR(254) null
 );
 
 create table Audit_AuditEventPseudonymField (
