@@ -30,7 +30,6 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
-import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -333,138 +332,115 @@ public class PersistentAuditMessageProcessorTest {
 	private void _testProcessWithCompanyConfiguration() throws Exception {
 		_company = CompanyTestUtil.addCompany();
 
-		try (SafeCloseable safeCloseable1 =
-				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					true, "LPD-114718")) {
+		try (ConfigurationTemporarySwapper configurationTemporarySwapper1 =
+				new ConfigurationTemporarySwapper(
+					PersistentAuditMessageProcessorConfiguration.class.
+						getName(),
+					HashMapDictionaryBuilder.<String, Object>put(
+						"bufferSize", 1
+					).build())) {
 
-			try (ConfigurationTemporarySwapper configurationTemporarySwapper1 =
+			String className =
+				PersistentAuditMessageProcessorCompanyConfiguration.class.
+					getName();
+
+			String factoryPid = className + ".scoped";
+
+			String pid = ConfigurationTestUtil.createFactoryConfiguration(
+				factoryPid,
+				HashMapDictionaryBuilder.<String, Object>put(
+					"companyId", _company.getCompanyId()
+				).put(
+					"enabled", false
+				).build());
+
+			String eventType = _createEventType();
+
+			_route(TestPropsValues.getCompanyId(), eventType);
+			_route(_company.getCompanyId(), eventType);
+
+			Assert.assertEquals(
+				1,
+				_getAuditEventsCount(
+					TestPropsValues.getCompanyId(), eventType));
+			Assert.assertEquals(
+				0, _getAuditEventsCount(_company.getCompanyId(), eventType));
+
+			ConfigurationTestUtil.deleteFactoryConfiguration(pid, factoryPid);
+
+			_route(_company.getCompanyId(), eventType);
+
+			Assert.assertEquals(
+				1, _getAuditEventsCount(_company.getCompanyId(), eventType));
+
+			try (ConfigurationTemporarySwapper configurationTemporarySwapper2 =
 					new ConfigurationTemporarySwapper(
-						PersistentAuditMessageProcessorConfiguration.class.
-							getName(),
+						className,
 						HashMapDictionaryBuilder.<String, Object>put(
-							"bufferSize", 1
+							"enabled", false
 						).build())) {
 
-				String className =
-					PersistentAuditMessageProcessorCompanyConfiguration.class.
-						getName();
+				_route(_company.getCompanyId(), eventType);
+			}
 
-				String factoryPid = className + ".scoped";
+			Assert.assertEquals(
+				2, _getAuditEventsCount(_company.getCompanyId(), eventType));
 
-				String pid = ConfigurationTestUtil.createFactoryConfiguration(
+			Map<String, Map<String, Object>> overridePropertiesMap =
+				ReflectionTestUtil.getFieldValue(
+					ConfigurationOverridePropertiesUtil.
+						getOverridePropertiesMap(),
+					"m");
+
+			overridePropertiesMap.put(
+				className,
+				HashMapBuilder.<String, Object>put(
+					"enabled", false
+				).build());
+
+			try {
+				pid = ConfigurationTestUtil.createFactoryConfiguration(
 					factoryPid,
 					HashMapDictionaryBuilder.<String, Object>put(
 						"companyId", _company.getCompanyId()
 					).put(
-						"enabled", false
+						"enabled", true
 					).build());
 
-				String eventType = _createEventType();
-
-				_route(TestPropsValues.getCompanyId(), eventType);
 				_route(_company.getCompanyId(), eventType);
-
-				Assert.assertEquals(
-					1,
-					_getAuditEventsCount(
-						TestPropsValues.getCompanyId(), eventType));
-				Assert.assertEquals(
-					0,
-					_getAuditEventsCount(_company.getCompanyId(), eventType));
-
-				try (SafeCloseable safeCloseable2 =
-						FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-							false, "LPD-114718")) {
-
-					_route(_company.getCompanyId(), eventType);
-				}
-
-				Assert.assertEquals(
-					1,
-					_getAuditEventsCount(_company.getCompanyId(), eventType));
 
 				ConfigurationTestUtil.deleteFactoryConfiguration(
 					pid, factoryPid);
+			}
+			finally {
+				overridePropertiesMap.remove(className);
+			}
 
-				_route(_company.getCompanyId(), eventType);
+			Assert.assertEquals(
+				2, _getAuditEventsCount(_company.getCompanyId(), eventType));
+		}
 
-				Assert.assertEquals(
-					2,
-					_getAuditEventsCount(_company.getCompanyId(), eventType));
-
-				try (ConfigurationTemporarySwapper
-						configurationTemporarySwapper2 =
-							new ConfigurationTemporarySwapper(
-								className,
-								HashMapDictionaryBuilder.<String, Object>put(
-									"enabled", false
-								).build())) {
-
-					_route(_company.getCompanyId(), eventType);
-				}
-
-				Assert.assertEquals(
-					3,
-					_getAuditEventsCount(_company.getCompanyId(), eventType));
-
-				Map<String, Map<String, Object>> overridePropertiesMap =
-					ReflectionTestUtil.getFieldValue(
-						ConfigurationOverridePropertiesUtil.
-							getOverridePropertiesMap(),
-						"m");
-
-				overridePropertiesMap.put(
-					className,
-					HashMapBuilder.<String, Object>put(
+		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
+				new ConfigurationTemporarySwapper(
+					PersistentAuditMessageProcessorConfiguration.class.
+						getName(),
+					HashMapDictionaryBuilder.<String, Object>put(
+						"bufferSize", 1
+					).put(
 						"enabled", false
-					).build());
+					).build())) {
 
-				try {
-					pid = ConfigurationTestUtil.createFactoryConfiguration(
-						factoryPid,
-						HashMapDictionaryBuilder.<String, Object>put(
-							"companyId", _company.getCompanyId()
-						).put(
-							"enabled", true
-						).build());
+			String eventType = _createEventType();
 
-					_route(_company.getCompanyId(), eventType);
+			_route(TestPropsValues.getCompanyId(), eventType);
+			_route(_company.getCompanyId(), eventType);
 
-					ConfigurationTestUtil.deleteFactoryConfiguration(
-						pid, factoryPid);
-				}
-				finally {
-					overridePropertiesMap.remove(className);
-				}
-
-				Assert.assertEquals(
-					3,
-					_getAuditEventsCount(_company.getCompanyId(), eventType));
-			}
-
-			try (ConfigurationTemporarySwapper configurationTemporarySwapper =
-					new ConfigurationTemporarySwapper(
-						PersistentAuditMessageProcessorConfiguration.class.
-							getName(),
-						HashMapDictionaryBuilder.<String, Object>put(
-							"bufferSize", 1
-						).put(
-							"enabled", false
-						).build())) {
-
-				String eventType = _createEventType();
-
-				_route(TestPropsValues.getCompanyId(), eventType);
-				_route(_company.getCompanyId(), eventType);
-
-				Assert.assertEquals(
-					0,
-					_getAuditEventsCount(
-						TestPropsValues.getCompanyId(), eventType));
-				Assert.assertEquals(
-					0,
-					_getAuditEventsCount(_company.getCompanyId(), eventType));
-			}
+			Assert.assertEquals(
+				0,
+				_getAuditEventsCount(
+					TestPropsValues.getCompanyId(), eventType));
+			Assert.assertEquals(
+				0, _getAuditEventsCount(_company.getCompanyId(), eventType));
 		}
 	}
 
