@@ -561,12 +561,6 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 		Map<String, Serializable> fileTaskContextMap = _getFileTaskContextMap(
 			groupId, importProcessRequest, groupId, 0, StringPool.BLANK);
 
-		String name = importProcessRequest.getName();
-
-		if (Validator.isBlank(name)) {
-			name = MapUtil.getString(fileTaskContextMap, "fileName");
-		}
-
 		Map<String, String[]> parameterMap = ParameterMapUtil.toParameterMap(
 			importProcessRequest,
 			_getImportPortletDataHandlers(
@@ -596,6 +590,12 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 					contextAcceptLanguage.getPreferredLocale(),
 					contextUser.getTimeZone());
 
+		String name = importProcessRequest.getName();
+
+		if (Validator.isBlank(name)) {
+			name = MapUtil.getString(fileTaskContextMap, "fileName");
+		}
+
 		ExportImportConfiguration exportImportConfiguration =
 			_exportImportConfigurationLocalService.
 				addDraftExportImportConfiguration(
@@ -624,12 +624,6 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 			groupId, importProcessRequest, importUploadGroupId,
 			layout.getPlid(), portletId);
 
-		String name = importProcessRequest.getName();
-
-		if (Validator.isBlank(name)) {
-			name = MapUtil.getString(fileTaskContextMap, "fileName");
-		}
-
 		Map<String, String[]> parameterMap = ParameterMapUtil.toParameterMap(
 			importProcessRequest,
 			_getImportPortletDataHandlers(
@@ -654,6 +648,12 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 					portletId, parameterMap,
 					contextAcceptLanguage.getPreferredLocale(),
 					contextUser.getTimeZone());
+
+		String name = importProcessRequest.getName();
+
+		if (Validator.isBlank(name)) {
+			name = MapUtil.getString(fileTaskContextMap, "fileName");
+		}
 
 		settingsMap.put("name", name);
 
