@@ -95,12 +95,12 @@ public class BaseTopLevelBuildTest
 			"CONTROLLER_BUILD_URL"
 		);
 
-		Build build = Mockito.mock(Build.class);
-
 		try (MockedStatic<BuildFactory> buildFactoryMockedStatic =
 				Mockito.mockStatic(BuildFactory.class);
 			MockedStatic<JenkinsAPIUtil> jenkinsAPIUtilMockedStatic =
 				Mockito.mockStatic(JenkinsAPIUtil.class)) {
+
+			Build build = Mockito.mock(Build.class);
 
 			buildFactoryMockedStatic.when(
 				() -> BuildFactory.newBuild(_BUILD_URL, (Build)null)

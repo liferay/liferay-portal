@@ -50,7 +50,7 @@ public class QAWebsitesControllerBuildRunnerTest
 				).put(
 					"url",
 					"https://test-1-0-aws.liferay.com/job/test-qa-websites-" +
-						"functional-daily-controller/12/"
+						"functional-daily-controller/12"
 				))
 		).when(
 			qaWebsitesControllerBuildRunner
@@ -84,7 +84,7 @@ public class QAWebsitesControllerBuildRunnerTest
 							}
 
 							throw new AssertionError(
-								"No output set for URL: " + url);
+								"No output was set for URL: " + url);
 						}
 
 						return invocation.callRealMethod();

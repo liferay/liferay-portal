@@ -198,7 +198,9 @@ public class BasePortalControllerBuildRunnerTest
 			basePortalControllerBuildRunner
 		).getPreviousBuildJSONObjects();
 
-		try (MockedStatic<JenkinsResultsParserUtil>
+		try (MockedStatic<JenkinsAPIUtil> jenkinsAPIUtilMockedStatic =
+				Mockito.mockStatic(JenkinsAPIUtil.class);
+			MockedStatic<JenkinsResultsParserUtil>
 				jenkinsResultsParserUtilMockedStatic = Mockito.mockStatic(
 					JenkinsResultsParserUtil.class,
 					invocation -> {
@@ -252,10 +254,7 @@ public class BasePortalControllerBuildRunnerTest
 						}
 
 						return invocation.callRealMethod();
-					});
-
-			MockedStatic<JenkinsAPIUtil> jenkinsAPIUtilMockedStatic =
-				Mockito.mockStatic(JenkinsAPIUtil.class)) {
+					})) {
 
 			jenkinsAPIUtilMockedStatic.when(
 				() -> JenkinsAPIUtil.isBuildAvailable(invocationBuildURL)
@@ -300,7 +299,7 @@ public class BasePortalControllerBuildRunnerTest
 
 		String invocationBuildURL =
 			"https://test-1-41.liferay.com/job/test-portal-testsuite-" +
-				"upstream(master-private)/34/";
+				"upstream(master-private)/34";
 
 		Mockito.doReturn(
 			Arrays.asList(
@@ -314,7 +313,7 @@ public class BasePortalControllerBuildRunnerTest
 					"url",
 					"https://test-1-0-aws.liferay.com/job/test-portal-" +
 						"testsuite-upstream-controller(master-private_" +
-							"stable)/12/"
+							"stable)/12"
 				))
 		).when(
 			basePortalControllerBuildRunner
