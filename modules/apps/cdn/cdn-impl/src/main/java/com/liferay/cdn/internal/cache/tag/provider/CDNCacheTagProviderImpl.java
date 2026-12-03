@@ -26,7 +26,7 @@ public class CDNCacheTagProviderImpl implements CDNCacheTagProvider {
 
 	@Override
 	public String getCacheTag(String className, long classPK, long companyId) {
-		CDNConfiguration cdnConfiguration;
+		CDNConfiguration cdnConfiguration = null;
 
 		try {
 			cdnConfiguration = _configurationProvider.getCompanyConfiguration(
