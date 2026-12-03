@@ -1,5 +1,5 @@
 {
-	"@generated": "4732712036c22fb923d395387d688f964581c8d7",
+	"@generated": "a115a9b947dba2f19d9e7b6ab81ff15b0a9759ea",
 	"@readonly": "** AUTO-GENERATED: DO NOT EDIT **",
 	"compilerOptions": {
 		"allowSyntheticDefaultImports": true,
@@ -34,6 +34,9 @@
 			],
 			"@liferay/frontend-js-state-web/react": [
 				"../../../frontend-js/frontend-js-state-web/src/main/resources/META-INF/resources/react/index.ts"
+			],
+			"@liferay/launch-web": [
+				"../../../launch/launch-web/src/main/resources/META-INF/resources/js/index.ts"
 			],
 			"@liferay/layout-js-components-web": [
 				"../../layout-js-components-web/src/main/resources/META-INF/resources/js/index.ts"
@@ -101,6 +104,9 @@
 		},
 		{
 			"path": "../../../frontend-js/frontend-js-state-web/src/main/resources/META-INF/resources/tsconfig.json"
+		},
+		{
+			"path": "../../../launch/launch-web/src/main/resources/META-INF/resources/tsconfig.json"
 		},
 		{
 			"path": "../../layout-js-components-web/src/main/resources/META-INF/resources/tsconfig.json"

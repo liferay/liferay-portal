@@ -33,6 +33,7 @@
 		"@liferay/frontend-js-codemirror-web": "*",
 		"@liferay/frontend-js-react-web": "*",
 		"@liferay/frontend-js-state-web": "*",
+		"@liferay/launch-web": "*",
 		"@liferay/layout-js-components-web": "*",
 		"@liferay/marketplace-js-components-web": "*",
 		"@liferay/object-js-components-web": "*",
