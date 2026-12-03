@@ -10,6 +10,7 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory
 import com.liferay.portal.kernel.util.ListUtil;
 
 import java.util.List;
+import java.util.Set;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -22,10 +23,10 @@ import org.osgi.service.component.annotations.Deactivate;
 @Component(service = FormNavigatorEntryConfigurationRetriever.class)
 public class FormNavigatorEntryConfigurationRetriever {
 
-	public List<String> getFormNavigatorEntryKeys(
+	public Set<String> getFormNavigatorEntryKeys(
 		String formNavigatorId, String categoryKey, String context) {
 
-		List<String> formNavigatorEntryKeys = null;
+		Set<String> formNavigatorEntryKeys = null;
 
 		List<FormNavigatorEntryConfigurationParser>
 			formNavigatorEntryConfigurationParsers = ListUtil.fromCollection(
@@ -35,7 +36,7 @@ public class FormNavigatorEntryConfigurationRetriever {
 				formNavigatorEntryConfigurationParser :
 					formNavigatorEntryConfigurationParsers) {
 
-			List<String> currentFormNavigatorEntryKeys =
+			Set<String> currentFormNavigatorEntryKeys =
 				formNavigatorEntryConfigurationParser.getFormNavigatorEntryKeys(
 					categoryKey, context);
 

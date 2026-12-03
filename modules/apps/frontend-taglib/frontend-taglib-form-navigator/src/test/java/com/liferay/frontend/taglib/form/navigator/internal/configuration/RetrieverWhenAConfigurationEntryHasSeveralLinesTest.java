@@ -9,7 +9,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Iterator;
-import java.util.List;
+import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -44,7 +44,7 @@ public class RetrieverWhenAConfigurationEntryHasSeveralLinesTest
 
 	@Test
 	public void testContainsValuesForLine1() {
-		List<String> formNavigatorEntryKeys =
+		Set<String> formNavigatorEntryKeys =
 			formNavigatorEntryConfigurationRetriever.getFormNavigatorEntryKeys(
 				"form1", "general", "add");
 
@@ -61,7 +61,7 @@ public class RetrieverWhenAConfigurationEntryHasSeveralLinesTest
 
 	@Test
 	public void testContainsValuesForLine2() {
-		List<String> formNavigatorEntryKeys =
+		Set<String> formNavigatorEntryKeys =
 			formNavigatorEntryConfigurationRetriever.getFormNavigatorEntryKeys(
 				"form1", "general", "update");
 

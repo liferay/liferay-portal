@@ -8,7 +8,7 @@ package com.liferay.frontend.taglib.form.navigator.internal.configuration;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Iterator;
-import java.util.List;
+import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -39,7 +39,7 @@ public class RetrieverWhenNeitherACategoryNorAContextAreSpecifiedInTheConfigTest
 
 	@Test
 	public void testContainsValuesForTheEmptyCategoryAndAnyContext() {
-		List<String> formNavigatorEntryKeys =
+		Set<String> formNavigatorEntryKeys =
 			formNavigatorEntryConfigurationRetriever.getFormNavigatorEntryKeys(
 				"form1", "", "add");
 
@@ -55,7 +55,7 @@ public class RetrieverWhenNeitherACategoryNorAContextAreSpecifiedInTheConfigTest
 
 	@Test
 	public void testContainsValuesForTheEmptyCategoryAndNoContext() {
-		List<String> formNavigatorEntryKeys =
+		Set<String> formNavigatorEntryKeys =
 			formNavigatorEntryConfigurationRetriever.getFormNavigatorEntryKeys(
 				"form1", "", null);
 

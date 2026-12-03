@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -50,7 +51,7 @@ public class FormNavigatorEntryProviderImpl
 
 		String context = _getContext(formNavigatorId, formModelBean);
 
-		List<String> formNavigatorEntryKeys =
+		Set<String> formNavigatorEntryKeys =
 			_formNavigatorEntryConfigurationRetriever.getFormNavigatorEntryKeys(
 				formNavigatorId, categoryKey, context);
 
@@ -224,7 +225,7 @@ public class FormNavigatorEntryProviderImpl
 	}
 
 	private <T> List<FormNavigatorEntry<T>> _getFormNavigatorEntries(
-		String formNavigatorId, List<String> formNavigatorEntryKeys) {
+		String formNavigatorId, Set<String> formNavigatorEntryKeys) {
 
 		if (formNavigatorEntryKeys == null) {
 			return null;

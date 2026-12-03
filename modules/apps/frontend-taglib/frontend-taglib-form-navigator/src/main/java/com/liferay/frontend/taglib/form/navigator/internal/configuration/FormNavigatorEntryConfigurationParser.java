@@ -10,10 +10,8 @@ import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -34,10 +32,10 @@ import org.osgi.service.component.annotations.Modified;
 )
 public class FormNavigatorEntryConfigurationParser {
 
-	public List<String> getFormNavigatorEntryKeys(
+	public Set<String> getFormNavigatorEntryKeys(
 		String categoryKey, String context) {
 
-		List<String> formNavigatorEntryKeys = null;
+		Set<String> formNavigatorEntryKeys = null;
 
 		if (Validator.isNotNull(categoryKey) && Validator.isNotNull(context)) {
 			formNavigatorEntryKeys = _formNavigatorEntryKeysMap.get(
@@ -86,20 +84,20 @@ public class FormNavigatorEntryConfigurationParser {
 		}
 	}
 
-	private List<String> _splitKeys(String formNavigatorEntryKeys) {
+	private Set<String> _splitKeys(String formNavigatorEntryKeys) {
 		Set<String> keys = new LinkedHashSet<>();
 
 		for (String key : StringUtil.split(formNavigatorEntryKeys)) {
 			keys.add(key.trim());
 		}
 
-		return new ArrayList<>(keys);
+		return keys;
 	}
 
 	private static final Pattern _pattern = Pattern.compile(
 		"^(?:(?<key>.*)=)?(?<value>.*)$", Pattern.MULTILINE);
 
 	private volatile FormNavigatorConfiguration _formNavigatorConfiguration;
-	private volatile Map<String, List<String>> _formNavigatorEntryKeysMap;
+	private volatile Map<String, Set<String>> _formNavigatorEntryKeysMap;
 
 }

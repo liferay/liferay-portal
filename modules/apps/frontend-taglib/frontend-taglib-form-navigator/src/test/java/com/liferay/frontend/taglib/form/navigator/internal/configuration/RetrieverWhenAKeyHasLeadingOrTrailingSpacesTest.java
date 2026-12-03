@@ -8,7 +8,7 @@ package com.liferay.frontend.taglib.form.navigator.internal.configuration;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Iterator;
-import java.util.List;
+import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -42,7 +42,7 @@ public class RetrieverWhenAKeyHasLeadingOrTrailingSpacesTest
 
 	@Test
 	public void testTheyAreTrimmed() {
-		List<String> formNavigatorEntryKeys =
+		Set<String> formNavigatorEntryKeys =
 			formNavigatorEntryConfigurationRetriever.getFormNavigatorEntryKeys(
 				"form1", "general", "add");
 
