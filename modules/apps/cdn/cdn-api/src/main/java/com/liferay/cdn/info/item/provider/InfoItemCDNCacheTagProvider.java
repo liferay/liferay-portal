@@ -10,10 +10,10 @@ package com.liferay.cdn.info.item.provider;
  */
 public interface InfoItemCDNCacheTagProvider<T> {
 
-	public default String getCacheTag(String cacheTagNamespace, long classPK) {
-		return cacheTagNamespace + getCacheTagPrefix() + classPK;
+	public default String get(long classPK, String namespace) {
+		return namespace + getPrefix() + classPK;
 	}
 
-	public String getCacheTagPrefix();
+	public String getPrefix();
 
 }

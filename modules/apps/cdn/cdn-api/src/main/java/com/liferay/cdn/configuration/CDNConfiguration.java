@@ -26,7 +26,7 @@ public interface CDNConfiguration {
 		deflt = "lfr-", description = "cdn-cache-tag-namespace-help",
 		name = "cache-tag-namespace", required = false
 	)
-	public String cacheTagNamespace();
+	public String namespace();
 
 	@Meta.AD(deflt = "false", name = "enabled", required = false)
 	public boolean enabled();

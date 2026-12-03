@@ -13,6 +13,6 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface CDNCacheTagProvider {
 
-	public String getCacheTag(String className, long classPK, long companyId);
+	public String get(String className, long classPK, long companyId);
 
 }
