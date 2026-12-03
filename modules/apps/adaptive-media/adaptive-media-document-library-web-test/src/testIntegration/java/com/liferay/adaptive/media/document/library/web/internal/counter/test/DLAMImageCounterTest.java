@@ -71,6 +71,8 @@ public class DLAMImageCounterTest {
 	@Test
 	public void testCountExpectedAMImageEntries() throws Exception {
 		_testCountExpectedAMImageEntries();
+		_testCountExpectedAMImageEntriesWithCompanyPreviewableProcessorMaxSize();
+		_testCountExpectedAMImageEntriesWithEmptyFileEntry();
 		_testCountExpectedAMImageEntriesWithGroupPreviewableProcessorMaxSize();
 		_testCountExpectedAMImageEntriesWithMultipleCompanies();
 		_testCountExpectedAMImageEntriesWithMultipleGroups();
@@ -153,6 +155,55 @@ public class DLAMImageCounterTest {
 		finally {
 			_groupLocalService.deleteGroup(group);
 		}
+	}
+
+	private void _testCountExpectedAMImageEntriesWithCompanyPreviewableProcessorMaxSize()
+		throws Exception {
+
+		String pid = ConfigurationTestUtil.createFactoryConfiguration(
+			DLFileEntryConfiguration.class.getName() + ".scoped",
+			HashMapDictionaryBuilder.<String, Object>put(
+				"companyId", TestPropsValues.getCompanyId()
+			).put(
+				"maxNumberOfPages", 1
+			).put(
+				"previewableProcessorMaxSize", _getImageBytes().length
+			).build());
+
+		try {
+			int count = _amImageCounter.countExpectedAMImageEntries(
+				TestPropsValues.getCompanyId());
+
+			_addFileEntry(_group);
+
+			Assert.assertEquals(
+				count,
+				_amImageCounter.countExpectedAMImageEntries(
+					TestPropsValues.getCompanyId()));
+		}
+		finally {
+			ConfigurationTestUtil.deleteConfiguration(pid);
+		}
+	}
+
+	private void _testCountExpectedAMImageEntriesWithEmptyFileEntry()
+		throws Exception {
+
+		int count = _amImageCounter.countExpectedAMImageEntries(
+			TestPropsValues.getCompanyId());
+
+		_dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".jpg", ContentTypes.IMAGE_JPEG,
+			new byte[0], null, null, null,
+			ServiceContextTestUtil.getServiceContext(
+				_group, TestPropsValues.getUserId()));
+
+		Assert.assertEquals(
+			count,
+			_amImageCounter.countExpectedAMImageEntries(
+				TestPropsValues.getCompanyId()));
 	}
 
 	private void _testCountExpectedAMImageEntriesWithGroupPreviewableProcessorMaxSize()
