@@ -41,7 +41,9 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 
 		String variableName = _getSizeVariableName(detailAST);
 
-		if (variableName == null) {
+		if ((variableName == null) ||
+			Character.isUpperCase(variableName.charAt(0))) {
+
 			return;
 		}
 
@@ -276,9 +278,10 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 
 		String methodName = methodNameDetailAST.getText();
 
-		if (methodName.equals("contains") || methodName.equals("length") ||
-			methodName.equals("size") || methodName.equals("toString") ||
-			methodName.startsWith("get") || methodName.startsWith("is")) {
+		if (methodName.equals("length") || methodName.equals("size") ||
+			methodName.equals("toString") ||
+			methodName.startsWith("contains") || methodName.startsWith("get") ||
+			methodName.startsWith("is")) {
 
 			return true;
 		}
@@ -315,7 +318,8 @@ public class SizeAssertionOrderCheck extends BaseCheck {
 		for (DetailAST methodCallDetailAST : methodCallDetailASTs) {
 			String methodName = getMethodName(methodCallDetailAST);
 
-			if (methodName.startsWith("get") &&
+			if ((methodName.startsWith("contains") ||
+				 methodName.startsWith("get")) &&
 				variableName.equals(
 					getClassOrVariableName(methodCallDetailAST))) {
 

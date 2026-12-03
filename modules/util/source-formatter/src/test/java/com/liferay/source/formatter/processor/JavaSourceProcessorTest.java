@@ -1398,6 +1398,10 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 					"line \"41\", where its elements are last used",
 				35
 			).addExpectedMessage(
+				"Move the size assertion of \"actions\" at line \"47\" after " +
+					"line \"49\", where its elements are last used",
+				47
+			).addExpectedMessage(
 				"Move the size assertion of \"values\" at line \"53\" after " +
 					"line \"58\", where its elements are last used",
 				53
@@ -1454,6 +1458,10 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 				"Move the size assertion of \"values\" at line \"195\" after " +
 					"line \"199\", where its elements are last used",
 				195
+			).addExpectedMessage(
+				"Move the size assertion of \"names\" at line \"207\" after " +
+					"line \"211\", where its elements are last used",
+				207
 			));
 	}
 

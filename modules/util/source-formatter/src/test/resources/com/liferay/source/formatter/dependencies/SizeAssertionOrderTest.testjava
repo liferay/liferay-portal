@@ -203,6 +203,14 @@ public class SizeAssertionOrderTest extends TestCase {
 		Assert.assertEquals("beta", value);
 	}
 
+	public void method18(List<String> expectedNames, List<String> names) {
+		Assert.assertEquals(names.toString(), 2, names.size());
+
+		for (String expectedName : expectedNames) {
+			Assert.assertTrue(names.contains(expectedName));
+		}
+	}
+
 	protected String method17(List<String> items) {
 		Assert.assertEquals(items.toString(), 1, items.size());
 
