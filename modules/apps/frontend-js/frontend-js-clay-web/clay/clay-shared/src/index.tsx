@@ -20,6 +20,8 @@ export {setElementFullHeight} from './setElementFullHeight';
 export {stack} from './stack';
 export {sub} from './sub';
 export {throttle} from './throttle';
+export {useBreakpoint} from './useBreakpoint';
+export type {Breakpoint} from './useBreakpoint';
 export {useControlledState} from './useControlledState';
 export type {InternalDispatch} from './useControlledState';
 export {useDebounce} from './useDebounce';
