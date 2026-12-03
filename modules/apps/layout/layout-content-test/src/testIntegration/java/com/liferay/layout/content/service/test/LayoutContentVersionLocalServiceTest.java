@@ -662,6 +662,25 @@ public class LayoutContentVersionLocalServiceTest {
 						throw new Exception();
 					}
 
+					@Override
+					public String renderContent(
+							Layout layout, Locale locale,
+							long segmentsExperienceId)
+						throws Exception {
+
+						throw new Exception();
+					}
+
+					@Override
+					public String renderContent(
+							Layout layout, Locale locale,
+							long segmentsExperienceId,
+							ServiceContext serviceContext)
+						throws Exception {
+
+						throw new Exception();
+					}
+
 				});
 
 		return () -> ReflectionTestUtil.setFieldValue(
