@@ -238,6 +238,7 @@ export function LocationInput({
 						>
 							{(placePrediction: any) => (
 								<ClayAutocomplete.Item
+									className="object-field__location-suggestion"
 									key={placePrediction.placeId}
 									onClick={(event: React.MouseEvent) =>
 										handleSuggestionClick(
