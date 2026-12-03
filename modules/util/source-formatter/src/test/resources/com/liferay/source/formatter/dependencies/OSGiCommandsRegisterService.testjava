@@ -1,0 +1,53 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import com.liferay.osgi.util.osgi.commands.OSGiCommands;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+
+import java.util.Dictionary;
+
+import org.osgi.framework.BundleContext;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class OSGiCommandsRegisterService {
+
+	public void register(BundleContext bundleContext) {
+		bundleContext.registerService(
+			OSGiCommands.class, new Object(),
+			HashMapDictionaryBuilder.put(
+				"osgi.command.function", "check"
+			).put(
+				"osgi.command.scope", "sample"
+			).build());
+
+		bundleContext.registerService(
+			Object.class, new Object(),
+			HashMapDictionaryBuilder.put(
+				"osgi.command.function", "check"
+			).put(
+				"osgi.command.scope", "sample"
+			).build());
+
+		Dictionary<String, Object> properties =
+			HashMapDictionaryBuilder.<String, Object>put(
+				"osgi.command.scope", "sample"
+			).build();
+
+		bundleContext.registerService(OSGiCommands.class, this, properties);
+		bundleContext.registerService(
+			OSGiCommandsRegisterService.class, this, properties);
+
+		bundleContext.registerService(
+			Object.class, new Object(),
+			HashMapDictionaryBuilder.put(
+				"service.ranking", 1
+			).build());
+	}
+
+}

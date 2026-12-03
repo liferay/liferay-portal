@@ -1035,6 +1035,41 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testOSGiCommands() throws Exception {
+		String message =
+			"Class declaring \"osgi.command.function\" or " +
+				"\"osgi.command.scope\" property should implement " +
+					"\"OSGiCommands\"";
+
+		test("OSGiCommandsMissingImplementation.testjava", message, 15);
+		test("OSGiCommandsMissingImplementationConstant.testjava", message, 13);
+
+		String serviceTypeMessage =
+			"Register services with \"osgi.command.function\" or " +
+				"\"osgi.command.scope\" property as \"OSGiCommands.class\"";
+
+		test(
+			SourceProcessorTestParameters.create(
+				"OSGiCommandsRegisterService.testjava"
+			).addExpectedMessage(
+				serviceTypeMessage, 29
+			).addExpectedMessage(
+				serviceTypeMessage, 43
+			));
+
+		test(
+			SourceProcessorTestParameters.create(
+				"osgi/commands/SampleOSGiCommands.testjava"
+			).addExpectedMessage(
+				"Missing a public method for implementing \"list\"", 15
+			).addExpectedMessage(
+				"Name of public method in *OSGiCommands class should be the " +
+					"value of \"osgi.command.function\" property",
+				29
+			));
+	}
+
+	@Test
 	public void testPackageName() throws Exception {
 		test(
 			"PackageName.testjava",

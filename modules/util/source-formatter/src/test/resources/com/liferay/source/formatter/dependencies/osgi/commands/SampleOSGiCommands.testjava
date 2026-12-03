@@ -1,0 +1,32 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.osgi.commands;
+
+import com.liferay.osgi.util.osgi.commands.OSGiCommands;
+
+import org.osgi.service.component.annotations.Component;
+
+/**
+ * @author Shuyang Zhou
+ */
+@Component(
+	property = {
+		"osgi.command.function=" + SampleOSGiCommands.CHECK,
+		"osgi.command.function=list", "osgi.command.scope=sample"
+	},
+	service = OSGiCommands.class
+)
+public class SampleOSGiCommands implements OSGiCommands {
+
+	public static final String CHECK = "check";
+
+	public void check() {
+	}
+
+	public void clean() {
+	}
+
+}
