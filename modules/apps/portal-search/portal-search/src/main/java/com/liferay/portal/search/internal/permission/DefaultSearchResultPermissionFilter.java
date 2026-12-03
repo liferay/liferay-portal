@@ -174,8 +174,6 @@ public class DefaultSearchResultPermissionFilter
 		List<Document> docs = new ArrayList<>();
 		List<Document> excludeDocs = new ArrayList<>();
 		List<Float> scores = new ArrayList<>();
-
-		boolean companyAdmin = _permissionChecker.isCompanyAdmin();
 		int status = GetterUtil.getInteger(
 			searchContext.getAttribute(Field.STATUS),
 			WorkflowConstants.STATUS_APPROVED);
@@ -185,7 +183,8 @@ public class DefaultSearchResultPermissionFilter
 		for (int i = 0; i < documents.length; i++) {
 			if (_isIncludeDocument(
 					documents[i], _permissionChecker.getCompanyId(),
-					companyAdmin, status, companyScopeViewPermissions)) {
+					_permissionChecker.isCompanyAdmin(), status,
+					companyScopeViewPermissions)) {
 
 				docs.add(documents[i]);
 				scores.add(hits.score(i));
