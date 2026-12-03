@@ -5072,25 +5072,6 @@
 		},
 		{
 			"properties": {
-				"checkInterval": {
-					"default": 15,
-					"description": "Set the check interval in minutes.",
-					"min": 1,
-					"title": "Check Interval",
-					"type": "number"
-				},
-				"pid": {
-					"const": "com.liferay.site.cms.site.initializer.configuration.BulkActionTaskConfiguration",
-					"title": "Bulk Action Task Configuration"
-				}
-			},
-			"required": [
-				"pid"
-			],
-			"title": "Bulk Action Task Configuration"
-		},
-		{
-			"properties": {
 				"content": {
 					"default": "",
 					"title": "llms.txt Content",
@@ -5595,7 +5576,6 @@
 				"com.liferay.sharepoint.rest.repository.internal.configuration.SharepointRepositoryConfiguration",
 				"com.liferay.sharing.configuration.SharingEntryCollaborationEmailConfiguration",
 				"com.liferay.sharing.internal.configuration.SharingCompanyConfiguration",
-				"com.liferay.site.cms.site.initializer.configuration.BulkActionTaskConfiguration",
 				"com.liferay.site.internal.configuration.LLMSCompanyConfiguration",
 				"com.liferay.site.internal.configuration.SiteVirtualHostConfiguration",
 				"com.liferay.site.internal.configuration.SitemapCompanyConfiguration",
