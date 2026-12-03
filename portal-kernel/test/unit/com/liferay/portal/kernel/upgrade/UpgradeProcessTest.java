@@ -18,6 +18,8 @@ public class UpgradeProcessTest {
 	@Test
 	public void testGetSourceStackTraceElement() {
 		_assertSourceStackTraceElement(
+			TestFactory.class, "create", TestFactory.create());
+		_assertSourceStackTraceElement(
 			UpgradeProcessTest.class, "testGetSourceStackTraceElement",
 			TestTable.create());
 		_assertSourceStackTraceElement(
@@ -59,6 +61,24 @@ public class UpgradeProcessTest {
 		Assert.assertTrue(stackTraceElement.getLineNumber() > 0);
 		Assert.assertEquals(
 			expectedMethodName, stackTraceElement.getMethodName());
+	}
+
+	private static class TestFactory {
+
+		public static UpgradeProcess create() {
+			return _create();
+		}
+
+		private static UpgradeProcess _create() {
+			return new UpgradeProcess() {
+
+				@Override
+				protected void doUpgrade() {
+				}
+
+			};
+		}
+
 	}
 
 	private static class TestTable {
