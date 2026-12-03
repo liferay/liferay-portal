@@ -998,3 +998,41 @@ test(
 		}
 	}
 );
+
+test(
+	'Can preview a PDF document from the recycle bin',
+	{tag: '@LPS-146237'},
+	async ({apiHelpers, page, site}) => {
+		const title = `${getRandomString()}.pdf`;
+
+		await createDocument(apiHelpers, site.id, title);
+
+		const documentLibraryPage = new DocumentLibraryPage(page);
+
+		await documentLibraryPage.goto(site.friendlyUrlPath);
+
+		await documentLibraryPage.moveToRecycleBin(title);
+
+		const recycleBinPage = new RecycleBinPage(page);
+
+		await recycleBinPage.goto(site.friendlyUrlPath);
+
+		await recycleBinPage.viewEntry(title);
+
+		await page.getByRole('link', {name: 'Go to Recycle Bin'}).waitFor();
+
+		const previewImage = page.locator('.preview-file-container img');
+
+		await expect(async () => {
+			await page.reload();
+
+			await expect(previewImage).toBeVisible();
+
+			expect(
+				await previewImage.evaluate(
+					(image: HTMLImageElement) => image.naturalWidth
+				)
+			).toBeGreaterThan(0);
+		}).toPass();
+	}
+);

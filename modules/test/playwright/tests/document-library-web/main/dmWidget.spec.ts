@@ -18,6 +18,7 @@ import {clickAndExpectToBeHidden} from '../../../utils/clickAndExpectToBeHidden'
 import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getRandomString from '../../../utils/getRandomString';
 import {openFieldset} from '../../../utils/openFieldset';
+import {performUserSwitch, userData} from '../../../utils/performLogin';
 import {waitForAlert} from '../../../utils/waitForAlert';
 import getPageDefinition from '../../layout-content-page-editor-web/main/utils/getPageDefinition';
 import getWidgetDefinition from '../../layout-content-page-editor-web/main/utils/getWidgetDefinition';
@@ -75,6 +76,55 @@ async function openInfoPanel(page: Page) {
 
 	return infoPanel;
 }
+
+test(
+	'A document checked out by another user cannot be edited from the widget',
+	{tag: '@LPD-118930'},
+	async ({apiHelpers, documentLibraryPage, page, site}) => {
+		const title = getRandomString();
+
+		await apiHelpers.headlessDelivery.postDocument(site.id, getDocFile(), {
+			title,
+		});
+
+		await documentLibraryPage.goto(site.friendlyUrlPath);
+
+		await documentLibraryPage.changeView('Cards');
+
+		await documentLibraryPage.goToFileEntryAction('Checkout', title);
+
+		await waitForAlert(page);
+
+		const pageURL = await addDMWidgetPage({apiHelpers, site});
+
+		const administrator =
+			await apiHelpers.headlessAdminUser.getRoleByName('Administrator');
+		const user = await apiHelpers.headlessAdminUser.postUserAccount();
+
+		await apiHelpers.headlessAdminUser.assignUserToRole(
+			administrator.externalReferenceCode,
+			user.id
+		);
+
+		userData[user.alternateName] = {
+			name: user.givenName,
+			password: 'test',
+			surname: user.familyName,
+		};
+
+		await performUserSwitch(page, user.alternateName);
+
+		await page.goto(pageURL);
+
+		await page.getByRole('link', {exact: true, name: title}).click();
+
+		await expect(
+			page.getByText(
+				'You cannot modify this document because it was locked by Test Test'
+			)
+		).toBeVisible();
+	}
+);
 
 test(
 	'Entries with slashes and special characters in the title can be published, downloaded, moved and deleted from the widget',

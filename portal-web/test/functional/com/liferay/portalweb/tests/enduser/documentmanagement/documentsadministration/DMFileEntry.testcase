@@ -236,47 +236,6 @@ definition {
 		DMDocument.assertFileNameFromTempFolder(fileName = "Site_1.zip");
 	}
 
-	@description = "This test edits the title and description of a document. It asserts minor version increment because only its metadata was updated."
-	@e2etest
-	@priority = 5
-	@refactordone
-	test CanEditDocument {
-		property app.server.types = "jboss,tomcat,weblogic,wildfly";
-		property database.types = "db2,hypersonic,mariadb,mysql,oracle,postgresql,sqlserver";
-		property environment.acceptance = "false";
-		property operating.system.types = "alpine,amazonlinux,centos,debian,fedora,orcllinux,osx,redhat,rockylinux,solaris,suse,ubuntu,windows";
-		property portal.acceptance = "true";
-
-		DMNavigator.openDocumentsAndMediaAdmin(siteURLKey = "guest");
-
-		DMDocument.addCP(
-			dmDocumentDescription = "DM Document Description",
-			dmDocumentFile = "Document_1.txt",
-			dmDocumentTitle = "DM Document Title");
-
-		DMNavigator.gotoDocumentCP(dmDocumentTitle = "DM Document Title");
-
-		DMDocument.viewCP(
-			dmDocumentFileName = "Document_1.txt",
-			dmDocumentSize = "259 B",
-			dmDocumentTitle = "DM Document Title");
-
-		DMNavigator.openDocumentsAndMediaAdmin(siteURLKey = "guest");
-
-		DMDocument.editCP(
-			dmDocumentDescription = "DM Document Description",
-			dmDocumentDescriptionEdit = "DM Document Description Edit",
-			dmDocumentFileName = "Document_1.txt",
-			dmDocumentFileNameEdit = "Document_1_Edit.txt",
-			dmDocumentTitle = "DM Document Title",
-			dmDocumentTitleEdit = "DM Document Title Edit");
-
-		DMDocument.viewEditCP(
-			dmDocumentFileName = "Document_1_Edit.txt",
-			dmDocumentTitleEdit = "DM Document Title Edit",
-			dmDocumentVersionNumber = "1.1");
-	}
-
 	@description = "This test ensures that users can filter documents by categories containing special characters."
 	@priority = 3
 	test CanFilterByCategoriesContainsSpecialCharacters {
@@ -704,97 +663,6 @@ definition {
 		}
 	}
 
-	@description = "This ensures that the entry can be moved to another folder via drag and drop."
-	@priority = 4
-	test CanMoveEntryToFolderViaDragAndDrop {
-		JSONFolder.addFolder(
-			dmFolderDescription = "DM Folder1 Description",
-			dmFolderName = "DM Folder Name",
-			groupName = "Guest");
-
-		JSONDocument.addFileWithUploadedFile(
-			dmDocumentDescription = "DM Document Description",
-			dmDocumentTitle = "DM Document Title",
-			groupName = "Guest",
-			mimeType = "application/msword",
-			sourceFileName = "Document_1.doc");
-
-		DMNavigator.openDocumentsAndMediaAdmin(siteURLKey = "guest");
-
-		LexiconEntry.changeDisplayStyle(displayStyle = "list");
-
-		DragAndDrop.dragAndDropToObject(
-			key_listEntry = "DM Document Title",
-			key_rowEntry = "DM Folder Name",
-			locator1 = "LexiconList#ANY_LIST",
-			locator2 = "ContentRow#ENTRY_CONTENT_ENTRY_NAME",
-			value1 = "DM Document Title");
-
-		Alert.viewSuccessMessage();
-
-		DMNavigator.openToFolderInAdmin(
-			dmFolderName = "DM Folder Name",
-			groupName = "Guest",
-			siteURLKey = "guest");
-
-		DMNavigator.gotoDocumentCP(dmDocumentTitle = "DM Document Title");
-
-		DMDocument.viewCP(dmDocumentTitle = "DM Document Title");
-	}
-
-	@description = "This test ensures that a checked out document cannot be edited by another user."
-	@priority = 5
-	@refactordone
-	test CannotEditCheckedOutDocument {
-		property custom.properties = "dl.actions.visible=true${line.separator}jsonws.web.service.paths.excludes=";
-		property portal.acceptance = "true";
-
-		JSONUser.addUser(
-			userEmailAddress = "userea@liferay.com",
-			userFirstName = "userfn",
-			userLastName = "userln",
-			userScreenName = "usersn");
-
-		JSONUser.setFirstPassword(
-			agreeToTermsAndAnswerReminderQuery = "true",
-			requireReset = "false",
-			userEmailAddress = "userea@liferay.com");
-
-		JSONRole.assignRoleToUser(
-			roleTitle = "Administrator",
-			userEmailAddress = "userea@liferay.com");
-
-		JSONUser.addUserToSite(
-			groupName = "Guest",
-			userEmailAddress = "userea@liferay.com");
-
-		JSONDocument.addFileWithUploadedFile(
-			dmDocumentDescription = "DM Document Description",
-			dmDocumentTitle = "DM Document Title",
-			groupName = "Guest",
-			mimeType = "application/msword",
-			sourceFileName = "Document_1.doc");
-
-		Navigator.gotoPage(pageName = "Documents and Media Page");
-
-		LexiconEntry.changeDisplayStyle(displayStyle = "list");
-
-		DMDocument.checkoutPG(dmDocumentTitle = "DM Document Title");
-
-		User.logoutPG();
-
-		User.loginUserPG(
-			password = PropsUtil.get("default.admin.password"),
-			userEmailAddress = "userea@liferay.com");
-
-		Navigator.gotoPage(pageName = "Documents and Media Page");
-
-		DMDocument.editCmdPG(
-			checkedOut = "true",
-			dmDocumentTitle = "DM Document Title",
-			userName = "Test Test");
-	}
-
 	@description = "This test ensures that the guest cannot see an expired document."
 	@priority = 4
 	test CannotViewExpiredDocumentAsGuest {
@@ -889,28 +757,6 @@ definition {
 		AssertVisible(
 			key_text = "caret-bottom",
 			locator1 = "Icon#ANY_ENABLED");
-	}
-
-	@description = "This test covers LPS-146237. It validates that a PDF can be previewed from the Recycle Bin."
-	@priority = 3
-	test CanPreviewPDFFromRecycleBin {
-		JSONDocument.addFileWithUploadedFile(
-			dmDocumentTitle = "Document_1.pdf",
-			groupName = "Guest",
-			mimeType = "application/pdf",
-			sourceFileName = "Document_1.pdf");
-
-		JSONDocument.moveToRecycleBin(
-			dmDocumentTitle = "Document_1.pdf",
-			groupName = "Guest");
-
-		RecycleBin.openRecycleBinAdmin(siteURLKey = "guest");
-
-		LexiconEntry.gotoEntry(rowEntry = "Document_1.pdf");
-
-		AssertVisible(
-			key_dmDocumentFileName = "Document_1.pdf",
-			locator1 = "DocumentsAndMediaDocument#DOCUMENT_DETAILS_IMAGE_PREVIEW");
 	}
 
 	@description = "This test ensures that the user can review a document when the date is changed."
@@ -1216,39 +1062,6 @@ definition {
 			siteURLKey = "guest");
 
 		DMDocument.viewCategories(categoryNameList = "Apple,Dragon Fruit");
-	}
-
-	@description = "This ensures that the document title can be displayed correctly in the different views."
-	@priority = 5
-	@refactordone
-	test CanViewInDifferentDisplayStyles {
-		property portal.acceptance = "true";
-
-		JSONDocument.addFileWithUploadedFile(
-			dmDocumentTitle = "Document_2",
-			groupName = "Guest",
-			mimeType = "application/msword",
-			sourceFileName = "Document_2.doc");
-
-		DMNavigator.openDocumentsAndMediaAdmin(siteURLKey = "guest");
-
-		LexiconEntry.changeDisplayStyle(displayStyle = "cards");
-
-		LexiconCard.viewCardTitle(card = "Document_2");
-
-		LexiconEntry.changeDisplayStyle(displayStyle = "table");
-
-		LexiconTable.viewTableEntryTitle(tableEntry = "Document_2");
-
-		LexiconEntry.changeDisplayStyle(displayStyle = "list");
-
-		LexiconList.viewListEntryTitleLink(listEntry = "Document_2");
-
-		DMNavigator.gotoDocumentCP(dmDocumentTitle = "Document_2");
-
-		DMDocument.viewCP(
-			dmDocumentFileName = "Document_2.doc",
-			dmDocumentTitle = "Document_2");
 	}
 
 	@description = "This test ensures that users can filter documents by exact tags."

@@ -1844,3 +1844,114 @@ test(
 		});
 	}
 );
+
+test(
+	'Can edit a document after viewing it in every display style',
+	{tag: '@LPD-118930'},
+	async ({
+		apiHelpers,
+		documentLibraryEditFilePage,
+		documentLibraryPage,
+		page,
+		site,
+	}) => {
+		const title = getRandomString();
+
+		await apiHelpers.headlessDelivery.postDocument(
+			site.id,
+			{
+				buffer: Buffer.from(getRandomString()),
+				mimeType: 'text/plain',
+				name: `${title}.txt`,
+			},
+			{title}
+		);
+
+		await documentLibraryPage.goto(site.friendlyUrlPath);
+
+		const entryLink = page.getByRole('link', {exact: true, name: title});
+
+		await documentLibraryPage.changeView('List');
+
+		await expect(entryLink).toBeVisible();
+
+		await documentLibraryPage.changeView('Table');
+
+		await expect(entryLink).toBeVisible();
+
+		await documentLibraryPage.changeView('Cards');
+
+		await expect(entryLink).toBeVisible();
+
+		await documentLibraryPage.goToFileEntryAction('Edit', title);
+
+		const editedTitle = getRandomString();
+
+		await documentLibraryEditFilePage.descriptionInput.fill(
+			getRandomString()
+		);
+		await documentLibraryEditFilePage.titleSelector.fill(editedTitle);
+
+		await page
+			.getByLabel('Automatically populate with the uploaded file name.')
+			.uncheck();
+
+		await page
+			.getByRole('textbox', {name: 'File Name'})
+			.fill(`${editedTitle}.txt`);
+
+		await documentLibraryEditFilePage.publishButton.click();
+
+		await waitForAlert(page);
+
+		await documentLibraryPage.goto(site.friendlyUrlPath);
+
+		await documentLibraryPage.goToViewHistoryFileEntry(editedTitle);
+
+		await expect(page.locator('td.lfr-version-column')).toHaveText([
+			'1.1',
+			'1.0',
+		]);
+	}
+);
+
+test(
+	'Can move a document to a folder by dragging it',
+	{tag: '@LPD-118930'},
+	async ({apiHelpers, documentLibraryPage, page, site}) => {
+		const folder = await apiHelpers.headlessDelivery.postDocumentFolder(
+			site.id
+		);
+
+		const title = getRandomString();
+
+		await apiHelpers.headlessDelivery.postDocument(
+			site.id,
+			{
+				buffer: Buffer.from(getRandomString()),
+				mimeType: 'text/plain',
+				name: `${title}.txt`,
+			},
+			{title}
+		);
+
+		await documentLibraryPage.goto(site.friendlyUrlPath);
+
+		await documentLibraryPage.changeView('List');
+
+		await page
+			.locator('.list-group-item', {hasText: title})
+			.dragTo(page.locator('.list-group-item', {hasText: folder.name}));
+
+		await waitForAlert(page);
+
+		await documentLibraryPage.gotoFolder({
+			folderId: folder.id,
+			siteUrl: site.friendlyUrlPath,
+		});
+
+		await expect(
+			page.getByRole('link', {exact: true, name: title})
+		).toBeVisible();
+	}
+);
