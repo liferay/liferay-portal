@@ -138,6 +138,7 @@ import com.liferay.petra.function.UnsafeBiFunction;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeTriConsumer;
 import com.liferay.petra.function.UnsafeTriFunction;
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -6445,6 +6446,56 @@ public class DefaultObjectEntryManagerImplTest
 				_objectRelationshipERCObjectFieldName,
 				parentObjectEntry.getExternalReferenceCode()),
 			linkedObjectEntry.getId());
+	}
+
+	@Test
+	@TestInfo("LPD-115089")
+	public void testGetObjectEntriesFilterBySystemObjectRelationshipExternalReferenceCode()
+		throws Exception {
+
+		ObjectDefinition objectDefinition = _addObjectDefinition();
+
+		ObjectRelationship objectRelationship =
+			_objectRelationshipLocalService.addObjectRelationship(
+				null, adminUser.getUserId(),
+				_accountEntryObjectDefinition.getObjectDefinitionId(),
+				objectDefinition.getObjectDefinitionId(), 0,
+				ObjectRelationshipConstants.DELETION_TYPE_CASCADE, null, false,
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+				"a" + RandomTestUtil.randomString(), false,
+				ObjectRelationshipConstants.TYPE_ONE_TO_MANY, null);
+
+		ObjectField objectField = _objectFieldLocalService.getObjectField(
+			objectRelationship.getObjectFieldId2());
+
+		AccountEntry accountEntry = _addAccountEntry();
+
+		ObjectEntry objectEntry = _addObjectEntry(
+			objectDefinition,
+			HashMapBuilder.<String, Object>put(
+				objectField.getName(), accountEntry.getAccountEntryId()
+			).build());
+
+		_addObjectEntry(objectDefinition, Collections.emptyMap());
+
+		String objectRelationshipERCObjectFieldName =
+			_getObjectRelationshipERCObjectFieldName(objectField);
+
+		_testGetObjectEntriesFilterBySystemObjectRelationshipExternalReferenceCode(
+			buildEqualsExpressionFilterString(
+				objectRelationshipERCObjectFieldName,
+				RandomTestUtil.randomString()),
+			objectDefinition);
+		_testGetObjectEntriesFilterBySystemObjectRelationshipExternalReferenceCode(
+			buildEqualsExpressionFilterString(
+				objectRelationshipERCObjectFieldName,
+				String.valueOf(accountEntry.getAccountEntryId())),
+			objectDefinition);
+		_testGetObjectEntriesFilterBySystemObjectRelationshipExternalReferenceCode(
+			buildEqualsExpressionFilterString(
+				objectRelationshipERCObjectFieldName,
+				accountEntry.getExternalReferenceCode()),
+			objectDefinition, objectEntry.getId());
 	}
 
 	@Test
@@ -14238,6 +14289,24 @@ public class DefaultObjectEntryManagerImplTest
 		for (ObjectEntry objectEntry : page.getItems()) {
 			actualObjectEntryIds.add(objectEntry.getId());
 		}
+
+		Assert.assertEquals(
+			page.toString(), Arrays.asList(expectedObjectEntryIds),
+			actualObjectEntryIds);
+	}
+
+	private void
+			_testGetObjectEntriesFilterBySystemObjectRelationshipExternalReferenceCode(
+				String filterString, ObjectDefinition objectDefinition,
+				Long... expectedObjectEntryIds)
+		throws Exception {
+
+		Page<ObjectEntry> page = _defaultObjectEntryManager.getObjectEntries(
+			companyId, objectDefinition, null, null, dtoConverterContext,
+			filterString, null, null, null);
+
+		List<Long> actualObjectEntryIds = TransformUtil.transform(
+			page.getItems(), ObjectEntry::getId);
 
 		Assert.assertEquals(
 			page.toString(), Arrays.asList(expectedObjectEntryIds),
