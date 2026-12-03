@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.search.IndexerRegistry;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.portlet.MockRenderRequest;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Portal;
@@ -26,6 +27,7 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Collections;
 import java.util.Map;
 
 import org.junit.After;
@@ -106,6 +108,26 @@ public class IndexActionsDisplayContextTest {
 
 		Assert.assertTrue(
 			(boolean)searchEngineDiskSpace.get("isLowOnDiskSpace"));
+	}
+
+	@Test
+	@TestInfo("LPD-112597")
+	public void testGetStatsInformationUnavailable() {
+		IndexActionsDisplayContextBuilder indexActionsDisplayContextBuilder =
+			new IndexActionsDisplayContextBuilder(
+				_language, _portal, _reindexConfiguration,
+				new MockRenderRequest(), _searchCapabilities);
+
+		indexActionsDisplayContextBuilder.setStatsInformationFactory(
+			Mockito.mock(StatsInformationFactory.class));
+
+		IndexActionsDisplayContext indexActionsDisplayContext =
+			indexActionsDisplayContextBuilder.build();
+
+		Map<String, Object> data = indexActionsDisplayContext.getData();
+
+		Assert.assertEquals(
+			Collections.emptyMap(), data.get("searchEngineDiskSpace"));
 	}
 
 	protected StatsInformationFactory getStatsInformationFactory(
