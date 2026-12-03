@@ -633,9 +633,7 @@ definition {
 
 		FormsAdminNavigator.gotoPublishedForm();
 
-		FormFields.viewLabel(
-			fieldLabel = "Text",
-			fieldName = "Text");
+		Form.validateNoFieldLabel(fieldLabel = "Text");
 
 		FormFields.editText(
 			fieldName = "Numeric",
@@ -716,9 +714,7 @@ definition {
 
 		Navigator.selectSpecificWindow(windowTitle = "Form - Forms");
 
-		FormFields.viewLabel(
-			fieldLabel = "Paragraph",
-			fieldName = "Paragraph");
+		Form.validateNoFieldLabel(fieldLabel = "Paragraph");
 
 		FormFields.editText(
 			fieldName = "Numeric",
