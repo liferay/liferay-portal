@@ -8,8 +8,8 @@ package com.liferay.adaptive.media.image.counter;
 import com.liferay.adaptive.media.image.mime.type.AMImageMimeTypeProvider;
 import com.liferay.adaptive.media.image.validator.AMImageValidator;
 import com.liferay.document.library.configuration.DLFileEntryConfigurationProvider;
-import com.liferay.document.library.kernel.model.DLFileEntryConstants;
 import com.liferay.document.library.kernel.model.DLFileEntryTable;
+import com.liferay.document.library.kernel.model.DLFileVersionTable;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.petra.sql.dsl.expression.Predicate;
@@ -19,7 +19,7 @@ import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.trash.model.TrashEntryTable;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import java.util.Map;
 
@@ -101,14 +101,13 @@ public abstract class BaseAMImageCounter implements AMImageCounter {
 		return DSLQueryFactoryUtil.count(
 		).from(
 			DLFileEntryTable.INSTANCE
-		).leftJoinOn(
-			TrashEntryTable.INSTANCE,
-			TrashEntryTable.INSTANCE.classNameId.eq(
-				classNameLocalService.getClassNameId(
-					DLFileEntryConstants.getClassName())
+		).innerJoinON(
+			DLFileVersionTable.INSTANCE,
+			DLFileVersionTable.INSTANCE.fileEntryId.eq(
+				DLFileEntryTable.INSTANCE.fileEntryId
 			).and(
-				TrashEntryTable.INSTANCE.classPK.eq(
-					DLFileEntryTable.INSTANCE.fileEntryId)
+				DLFileVersionTable.INSTANCE.version.eq(
+					DLFileEntryTable.INSTANCE.version)
 			)
 		).where(
 			predicate.and(
@@ -127,7 +126,8 @@ public abstract class BaseAMImageCounter implements AMImageCounter {
 			).and(
 				_getPredicate(previewableProcessorMaxSize)
 			).and(
-				TrashEntryTable.INSTANCE.entryId.isNull()
+				DLFileVersionTable.INSTANCE.status.neq(
+					WorkflowConstants.STATUS_IN_TRASH)
 			)
 		);
 	}
