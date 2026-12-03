@@ -15,8 +15,6 @@ Export-Package:\
 	com.liferay.portal.search.collapse,\
 	com.liferay.portal.search.configuration,\
 	com.liferay.portal.search.constants,\
-	com.liferay.portal.search.contributor,\
-	com.liferay.portal.search.contributor.constants,\
 	com.liferay.portal.search.contributor.sort,\
 	com.liferay.portal.search.document,\
 	com.liferay.portal.search.engine,\
@@ -58,7 +56,6 @@ Export-Package:\
 	com.liferay.portal.search.query.function,\
 	com.liferay.portal.search.query.function.score,\
 	com.liferay.portal.search.query.geolocation,\
-	com.liferay.portal.search.query.util,\
 	com.liferay.portal.search.reindexer,\
 	com.liferay.portal.search.rescore,\
 	com.liferay.portal.search.script,\
