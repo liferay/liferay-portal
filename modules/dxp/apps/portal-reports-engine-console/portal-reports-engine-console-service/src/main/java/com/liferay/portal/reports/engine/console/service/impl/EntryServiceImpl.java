@@ -57,14 +57,30 @@ public class EntryServiceImpl extends EntryServiceBaseImpl {
 			serviceContext);
 	}
 
+	/**
+	 * @deprecated As of Cavanaugh (7.4.x), replaced by {@link
+	 *             #deleteAttachment(long, String)}
+	 */
+	@Deprecated
 	@Override
 	public void deleteAttachment(long companyId, long entryId, String fileName)
 		throws PortalException {
 
-		_entryModelResourcePermission.check(
-			getPermissionChecker(), entryId, ActionKeys.DELETE);
+		deleteAttachment(entryId, fileName);
+	}
 
-		entryLocalService.deleteAttachment(companyId, fileName);
+	@Override
+	public void deleteAttachment(long entryId, String fileName)
+		throws PortalException {
+
+		Entry entry = entryPersistence.findByPrimaryKey(entryId);
+
+		_entryModelResourcePermission.check(
+			getPermissionChecker(), entry, ActionKeys.DELETE);
+
+		_validateAttachment(entry, fileName);
+
+		entryLocalService.deleteAttachment(entry.getCompanyId(), fileName);
 	}
 
 	@Override
