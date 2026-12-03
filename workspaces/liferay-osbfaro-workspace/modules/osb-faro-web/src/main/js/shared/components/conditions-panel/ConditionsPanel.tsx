@@ -55,13 +55,13 @@ const ConditionsDropArea: React.FC<IConditionsDropAreaProps> = ({
 
 interface IConditionsPanelProps {
 	children: React.ReactNode;
-	dragTypes: string[];
+	dragTypes?: string[];
 	title: string;
 }
 
 const ConditionsPanel: React.FC<IConditionsPanelProps> = ({
 	children,
-	dragTypes,
+	dragTypes = [],
 	title,
 }) => (
 	<DndProvider backend={HTML5Backend}>
