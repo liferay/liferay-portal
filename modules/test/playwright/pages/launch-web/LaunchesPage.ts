@@ -188,9 +188,21 @@ export class LaunchesPage {
 	async publishLaunch() {
 		this.page.once('dialog', (dialog) => dialog.accept());
 
+		const publishedResponsePromise = this.page.waitForResponse(
+			(response) =>
+				response.request().method() === 'POST' &&
+				response.url().includes('publish_launch')
+		);
+
 		await this.publishButton.click();
 
-		await expect(this.publishedButton).toBeDisabled();
+		await publishedResponsePromise;
+
+		await expect(async () => {
+			await this.page.reload();
+
+			await expect(this.publishedButton).toBeDisabled({timeout: 1000});
+		}).toPass();
 
 		await waitForPageToBeLoaded(this.page);
 	}
