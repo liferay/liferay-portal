@@ -6,6 +6,7 @@
 package com.liferay.jenkins.results.parser;
 
 import java.io.File;
+import java.io.IOException;
 
 import java.util.Objects;
 
@@ -72,23 +73,46 @@ public abstract class PortalGitRepositoryJob
 	private PortalGitWorkingDirectory _getPrivatePortalGitWorkingDirectory(
 		PortalGitWorkingDirectory portalGitWorkingDirectory) {
 
-		if (!JenkinsResultsParserUtil.isCINode() ||
-			!Objects.equals(
-				portalGitWorkingDirectory.getUpstreamBranchName(), "master")) {
-
+		if (!JenkinsResultsParserUtil.isCINode()) {
 			return null;
 		}
 
-		File privatePortalDir = new File(
-			JenkinsResultsParserUtil.getBaseGitRepositoryDir(),
-			"liferay-portal-master-private");
+		String upstreamBranchName =
+			portalGitWorkingDirectory.getUpstreamBranchName();
 
-		if (!privatePortalDir.exists()) {
-			return null;
+		try {
+			String portalBaseBranchName =
+				JenkinsResultsParserUtil.getBuildProperty(
+					"portal.base.branch.name", upstreamBranchName);
+
+			if (JenkinsResultsParserUtil.isNullOrEmpty(portalBaseBranchName) ||
+				Objects.equals(portalBaseBranchName, upstreamBranchName)) {
+
+				return null;
+			}
+
+			String portalDirPath = JenkinsResultsParserUtil.getBuildProperty(
+				"portal.dir", portalBaseBranchName);
+
+			if (JenkinsResultsParserUtil.isNullOrEmpty(portalDirPath)) {
+				return null;
+			}
+
+			File portalDir = new File(portalDirPath);
+
+			if (!portalDir.exists()) {
+				return null;
+			}
+
+			return GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
+				portalBaseBranchName);
 		}
-
-		return GitWorkingDirectoryFactory.newPortalGitWorkingDirectory(
-			"master-private");
+		catch (IOException ioException) {
+			throw new RuntimeException(
+				"Unable to get the portal base branch for " +
+					upstreamBranchName,
+				ioException);
+		}
 	}
 
 	private void _initialize(
