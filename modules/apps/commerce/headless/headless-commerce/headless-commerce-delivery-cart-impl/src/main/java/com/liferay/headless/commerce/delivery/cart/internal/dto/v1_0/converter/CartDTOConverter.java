@@ -34,6 +34,7 @@ import com.liferay.commerce.term.service.CommerceTermEntryLocalService;
 import com.liferay.commerce.util.CommerceShippingEngineRegistry;
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.friendly.url.provider.FriendlyURLSeparatorProvider;
+import com.liferay.headless.commerce.core.util.CommerceAddressUtil;
 import com.liferay.headless.commerce.delivery.cart.dto.v1_0.Address;
 import com.liferay.headless.commerce.delivery.cart.dto.v1_0.Attachment;
 import com.liferay.headless.commerce.delivery.cart.dto.v1_0.Cart;
@@ -51,7 +52,6 @@ import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.kernel.util.BigDecimalUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -814,28 +814,16 @@ public class CartDTOConverter implements DTOConverter<CommerceOrder, Cart> {
 				setCity(commerceAddress::getCity);
 				setCountry(
 					() -> {
-						Country commerceAddressCountry =
-							_countryLocalService.fetchCountry(
-								commerceAddress.getCountryId());
+						Country country = commerceAddress.fetchCountry();
 
-						if (commerceAddressCountry == null) {
+						if (country == null) {
 							return null;
 						}
 
-						return commerceAddressCountry.getName(locale);
+						return country.getName(locale);
 					});
 				setCountryISOCode(
-					() -> {
-						Country commerceAddressCountry =
-							_countryLocalService.fetchCountry(
-								commerceAddress.getCountryId());
-
-						if (commerceAddressCountry == null) {
-							return null;
-						}
-
-						return commerceAddressCountry.getA2();
-					});
+					() -> CommerceAddressUtil.getCountryA2(commerceAddress));
 				setDescription(commerceAddress::getDescription);
 				setExternalReferenceCode(
 					commerceAddress::getExternalReferenceCode);
@@ -846,27 +834,16 @@ public class CartDTOConverter implements DTOConverter<CommerceOrder, Cart> {
 				setPhoneNumber(commerceAddress::getPhoneNumber);
 				setRegion(
 					() -> {
-						Region commerceAddressRegion =
-							commerceAddress.getRegion();
+						Region region = commerceAddress.fetchRegion();
 
-						if (commerceAddressRegion == null) {
+						if (region == null) {
 							return null;
 						}
 
-						return commerceAddressRegion.getTitle(
-							_language.getLanguageId(locale));
+						return region.getTitle(_language.getLanguageId(locale));
 					});
 				setRegionISOCode(
-					() -> {
-						Region commerceAddressRegion =
-							commerceAddress.getRegion();
-
-						if (commerceAddressRegion == null) {
-							return null;
-						}
-
-						return commerceAddressRegion.getRegionCode();
-					});
+					() -> CommerceAddressUtil.getRegionCode(commerceAddress));
 				setStreet1(commerceAddress::getStreet1);
 				setStreet2(commerceAddress::getStreet2);
 				setStreet3(commerceAddress::getStreet3);
@@ -942,9 +919,6 @@ public class CartDTOConverter implements DTOConverter<CommerceOrder, Cart> {
 
 	@Reference
 	private CommerceTermEntryLocalService _commerceTermEntryLocalService;
-
-	@Reference
-	private CountryLocalService _countryLocalService;
 
 	@Reference
 	private Language _language;

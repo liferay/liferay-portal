@@ -7,11 +7,10 @@ package com.liferay.headless.commerce.delivery.order.internal.dto.v1_0.converter
 
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.service.CommerceAddressService;
+import com.liferay.headless.commerce.core.util.CommerceAddressUtil;
 import com.liferay.headless.commerce.delivery.order.dto.v1_0.PlacedOrderAddress;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
-import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
 
@@ -48,31 +47,22 @@ public class PlacedOrderAddressDTOConverter
 			return new PlacedOrderAddress();
 		}
 
-		Country addressCountry = _countryLocalService.fetchCountry(
-			commerceAddress.getCountryId());
-
-		Region addressRegion = commerceAddress.getRegion();
-
 		return new PlacedOrderAddress() {
 			{
 				setCity(commerceAddress::getCity);
 				setCountry(
 					() -> {
-						if (addressCountry == null) {
+						Country country = commerceAddress.fetchCountry();
+
+						if (country == null) {
 							return null;
 						}
 
-						return addressCountry.getTitle(
+						return country.getTitle(
 							dtoConverterContext.getLocale());
 					});
 				setCountryISOCode(
-					() -> {
-						if (addressCountry == null) {
-							return StringPool.BLANK;
-						}
-
-						return addressCountry.getA2();
-					});
+					() -> CommerceAddressUtil.getCountryA2(commerceAddress));
 				setDescription(commerceAddress::getDescription);
 				setExternalReferenceCode(
 					commerceAddress::getExternalReferenceCode);
@@ -83,20 +73,16 @@ public class PlacedOrderAddressDTOConverter
 				setPhoneNumber(commerceAddress::getPhoneNumber);
 				setRegion(
 					() -> {
-						if (addressRegion == null) {
+						Region region = commerceAddress.fetchRegion();
+
+						if (region == null) {
 							return null;
 						}
 
-						return addressRegion.getName();
+						return region.getName();
 					});
 				setRegionISOCode(
-					() -> {
-						if (addressRegion == null) {
-							return StringPool.BLANK;
-						}
-
-						return addressRegion.getRegionCode();
-					});
+					() -> CommerceAddressUtil.getRegionCode(commerceAddress));
 				setStreet1(commerceAddress::getStreet1);
 				setStreet2(commerceAddress::getStreet2);
 				setStreet3(commerceAddress::getStreet3);
@@ -109,8 +95,5 @@ public class PlacedOrderAddressDTOConverter
 
 	@Reference
 	private CommerceAddressService _commerceAddressService;
-
-	@Reference
-	private CountryLocalService _countryLocalService;
 
 }
