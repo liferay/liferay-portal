@@ -3489,8 +3489,6 @@ com/liferay/commerce/product/catalog/CPQuery.checkOrderByCol(Ljava/lang/String;)
 com/liferay/commerce/product/catalog/CPQuery.checkOrderByType(Ljava/lang/String;)Ljava/lang/String;:SAFE
 com/liferay/commerce/product/catalog/CPQuery.getOrderByType1()Ljava/lang/String;:SAFE
 com/liferay/commerce/product/catalog/CPQuery.getOrderByType2()Ljava/lang/String;:SAFE
-com/liferay/commerce/product/channel/CommerceChannelType.getKey()Ljava/lang/String;:SAFE
-com/liferay/commerce/product/channel/CommerceChannelType.getLabel(Ljava/util/Locale;)Ljava/lang/String;:SAFE
 com/liferay/commerce/product/configuration/AttachmentsConfiguration.imageExtensions()[Ljava/lang/String;:SAFE
 com/liferay/commerce/product/configuration/CPDefinitionLinkTypeSettings.getTypes()[Ljava/lang/String;:SAFE
 com/liferay/commerce/product/constants/CPConstants.CP_OPTION_SERVICE_NAME:SAFE
@@ -3875,8 +3873,6 @@ com/liferay/commerce/product/internal/catalog/CPSkuImpl.getPromoPrice()Ljava/mat
 com/liferay/commerce/product/internal/catalog/DatabaseCPCatalogEntryImpl.getCPSkus()Ljava/util/List;:SAFE
 com/liferay/commerce/product/internal/catalog/DatabaseCPCatalogEntryImpl.getDescription()Ljava/lang/String;:SAFE
 com/liferay/commerce/product/internal/catalog/IndexCPCatalogEntryImpl.getCPSkus()Ljava/util/List;:SAFE
-com/liferay/commerce/product/internal/channel/SiteCommerceChannelTypeImpl.getKey()Ljava/lang/String;:SAFE
-com/liferay/commerce/product/internal/channel/SiteCommerceChannelTypeImpl.getLabel(Ljava/util/Locale;)Ljava/lang/String;:SAFE
 com/liferay/commerce/product/internal/configuration/category/CatalogConfigurationCategory.getBundleSymbolicName()Ljava/lang/String;:SAFE
 com/liferay/commerce/product/internal/configuration/category/CatalogConfigurationCategory.getCategoryIcon()Ljava/lang/String;:SAFE
 com/liferay/commerce/product/internal/configuration/category/CatalogConfigurationCategory.getCategoryKey()Ljava/lang/String;:SAFE
