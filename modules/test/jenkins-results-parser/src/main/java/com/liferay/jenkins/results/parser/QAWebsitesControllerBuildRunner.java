@@ -319,6 +319,10 @@ public class QAWebsitesControllerBuildRunner
 
 			String buildURL = buildURLMatcher.group("buildURL");
 
+			if (!JenkinsAPIUtil.isBuildAvailable(buildURL)) {
+				continue;
+			}
+
 			try {
 				URIBuilder uriBuilder = JenkinsResultsParserUtil.newURIBuilder(
 					JenkinsResultsParserUtil.getLocalURL(

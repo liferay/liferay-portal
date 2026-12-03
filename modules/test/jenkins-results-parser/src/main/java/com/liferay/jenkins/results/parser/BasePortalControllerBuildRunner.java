@@ -335,6 +335,10 @@ public abstract class BasePortalControllerBuildRunner
 
 			String buildURL = buildURLMatcher.group();
 
+			if (!JenkinsAPIUtil.isBuildAvailable(buildURL)) {
+				continue;
+			}
+
 			try {
 				URIBuilder uriBuilder = JenkinsResultsParserUtil.newURIBuilder(
 					JenkinsResultsParserUtil.getLocalURL(
