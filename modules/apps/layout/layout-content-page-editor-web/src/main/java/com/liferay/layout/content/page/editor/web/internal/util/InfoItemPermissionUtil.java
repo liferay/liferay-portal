@@ -6,8 +6,11 @@
 package com.liferay.layout.content.page.editor.web.internal.util;
 
 import com.liferay.info.exception.InfoItemPermissionException;
+import com.liferay.info.exception.NoSuchInfoItemException;
+import com.liferay.info.item.InfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
+import com.liferay.info.item.provider.InfoItemObjectProvider;
 import com.liferay.info.item.provider.InfoItemPermissionProvider;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -24,7 +27,7 @@ public class InfoItemPermissionUtil {
 		InfoItemServiceRegistry infoItemServiceRegistry,
 		PermissionChecker permissionChecker) {
 
-		InfoItemPermissionProvider<?> infoItemPermissionProvider =
+		InfoItemPermissionProvider<Object> infoItemPermissionProvider =
 			infoItemServiceRegistry.getFirstInfoItemService(
 				InfoItemPermissionProvider.class,
 				infoItemReference.getClassName());
@@ -33,15 +36,39 @@ public class InfoItemPermissionUtil {
 			return true;
 		}
 
+		InfoItemIdentifier infoItemIdentifier =
+			infoItemReference.getInfoItemIdentifier();
+
+		InfoItemObjectProvider<Object> infoItemObjectProvider =
+			infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemObjectProvider.class, infoItemReference.getClassName(),
+				infoItemIdentifier.getInfoItemServiceFilter());
+
+		if (infoItemObjectProvider == null) {
+			return false;
+		}
+
 		try {
+			Object object = infoItemObjectProvider.getInfoItem(
+				infoItemIdentifier);
+
+			if (object == null) {
+				return false;
+			}
+
 			return infoItemPermissionProvider.hasPermission(
-				permissionChecker, infoItemReference, ActionKeys.VIEW);
+				permissionChecker, object, ActionKeys.VIEW);
 		}
 		catch (InfoItemPermissionException infoItemPermissionException) {
 			_log.error(infoItemPermissionException);
-
-			return false;
 		}
+		catch (NoSuchInfoItemException noSuchInfoItemException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(noSuchInfoItemException);
+			}
+		}
+
+		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
