@@ -644,7 +644,7 @@ components:
                     type: integer
                 type:
                     description:
-                        Channel kind discriminator. Required on create. Filterable via the OData query parameter. The built-in value is `site`; additional values may be contributed by custom CommerceChannelType OSGi components and are accepted here as free-form strings.
+                        Channel kind discriminator. Required on create. Filterable via the OData query parameter. The only value is `site`.
                     example: site
                     type: string
             required:

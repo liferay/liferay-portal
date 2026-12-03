@@ -796,7 +796,7 @@ components:
                     type: string
                 type:
                     description:
-                        Channel type key. Resolved against the registered channel types.
+                        Channel type key. The only value is `site`.
                     example: site
                     type: string
             required:

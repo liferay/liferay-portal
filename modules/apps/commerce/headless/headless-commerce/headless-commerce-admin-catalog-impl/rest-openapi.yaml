@@ -902,7 +902,7 @@ components:
                     type: integer
                 type:
                     description:
-                        Channel type key; only keys registered at deployment time are accepted, and unknown values are rejected.
+                        Channel type key; only `site` is accepted, and other values are rejected.
                     example: site
                     type: string
             type: object
