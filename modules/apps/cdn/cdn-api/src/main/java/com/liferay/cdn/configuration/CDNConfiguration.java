@@ -22,12 +22,6 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 )
 public interface CDNConfiguration {
 
-	@Meta.AD(
-		deflt = "lfr-", description = "cdn-cache-tag-namespace-help",
-		name = "cache-tag-namespace", required = false
-	)
-	public String namespace();
-
 	@Meta.AD(deflt = "false", name = "enabled", required = false)
 	public boolean enabled();
 
@@ -35,6 +29,12 @@ public interface CDNConfiguration {
 		description = "cdn-endpoint-help", name = "endpoint", required = false
 	)
 	public String endpoint();
+
+	@Meta.AD(
+		deflt = "lfr-", description = "cdn-cache-tag-namespace-help",
+		name = "cache-tag-namespace", required = false
+	)
+	public String namespace();
 
 	@Meta.AD(
 		deflt = "fastly", description = "cdn-provider-key-help",
