@@ -151,7 +151,7 @@ public class MasterLayoutManagementToolbarDisplayContext
 				dropdownItem.setIcon("stars");
 				dropdownItem.setLabel(
 					LanguageUtil.get(
-						httpServletRequest, "generate-master-with-ai"));
+						httpServletRequest, "generate-master-page-with-ai"));
 			}
 		).addDropdownItem(
 			dropdownItem -> {

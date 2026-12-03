@@ -35,7 +35,7 @@ export function getGreeting(type: TemplateType) {
 	}
 
 	if (type === 'master') {
-		return Liferay.Language.get('hi-i-can-help-you-generate-masters');
+		return Liferay.Language.get('hi-i-can-help-you-generate-master-pages');
 	}
 
 	return Liferay.Language.get('hi-i-can-help-you-generate-page-templates');
@@ -47,7 +47,7 @@ function getInitialMessage(type: TemplateType) {
 	}
 
 	if (type === 'master') {
-		return Liferay.Language.get('generate-master');
+		return Liferay.Language.get('generate-master-page');
 	}
 
 	return Liferay.Language.get('generate-page-template');
