@@ -281,12 +281,17 @@ public class UpgradeOSGiCommandsTest {
 						"UpgradeDescriber",
 					LoggerTestUtil.WARN)) {
 
-				JSONObject jsonObject = _describe(bundleSymbolicName);
-
-				JSONArray modulesJSONArray = jsonObject.getJSONArray("modules");
+				JSONObject moduleJSONObject = _getModuleJSONObject(
+					_describe(bundleSymbolicName));
 
 				Assert.assertEquals(
-					modulesJSONArray.toString(), 0, modulesJSONArray.length());
+					bundleSymbolicName,
+					moduleJSONObject.getString("bundleSymbolicName"));
+				Assert.assertEquals(
+					"There are 2 possible end nodes for 1.0.0",
+					moduleJSONObject.getString("error"));
+				Assert.assertEquals(
+					moduleJSONObject.toString(), 2, moduleJSONObject.length());
 
 				List<LogEntry> logEntries = logCapture.getLogEntries();
 
