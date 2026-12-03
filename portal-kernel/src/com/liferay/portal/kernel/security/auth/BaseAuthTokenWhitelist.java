@@ -17,7 +17,9 @@ import com.liferay.portal.kernel.util.PropsUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.AbstractSet;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
@@ -94,7 +96,30 @@ public abstract class BaseAuthTokenWhitelist implements AuthTokenWhitelist {
 
 		_serviceTrackerMaps.add(serviceTrackerMap);
 
-		return serviceTrackerMap.keySet();
+		return new AbstractSet<String>() {
+
+			@Override
+			public boolean contains(Object object) {
+				Set<String> keySet = serviceTrackerMap.keySet();
+
+				return keySet.contains(object);
+			}
+
+			@Override
+			public Iterator<String> iterator() {
+				Set<String> keySet = serviceTrackerMap.keySet();
+
+				return keySet.iterator();
+			}
+
+			@Override
+			public int size() {
+				Set<String> keySet = serviceTrackerMap.keySet();
+
+				return keySet.size();
+			}
+
+		};
 	}
 
 	protected void registerPortalProperty(String key) {
