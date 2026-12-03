@@ -67,21 +67,8 @@ public class WarehouseResourceTest extends BaseWarehouseResourceTestCase {
 	public void testGetWarehousesPage() throws Exception {
 		super.testGetWarehousesPage();
 
-		Warehouse warehouse1 = _addWarehouse(randomWarehouse());
-		Warehouse warehouse2 = _addWarehouse(randomWarehouse());
-
-		Map<String, String> name = warehouse1.getName();
-
-		Page<Warehouse> page = warehouseResource.getWarehousesPage(
-			name.get("en_US"), null, Pagination.of(1, 10), null);
-
-		Assert.assertNotEquals(warehouse2, page.fetchFirstItem());
-
-		assertContains(warehouse1, (List<Warehouse>)page.getItems());
-
-		Assert.assertEquals(1, page.getTotalCount());
-
 		_testGetWarehousesPageWithFilter();
+		_testGetWarehousesPageWithSearch();
 	}
 
 	@Override
@@ -290,6 +277,22 @@ public class WarehouseResourceTest extends BaseWarehouseResourceTestCase {
 		assertEquals(
 			Collections.singletonList(warehouse),
 			(List<Warehouse>)page.getItems());
+
+		Assert.assertEquals(1, page.getTotalCount());
+	}
+
+	private void _testGetWarehousesPageWithSearch() throws Exception {
+		Warehouse warehouse1 = _addWarehouse(randomWarehouse());
+		Warehouse warehouse2 = _addWarehouse(randomWarehouse());
+
+		Map<String, String> name = warehouse1.getName();
+
+		Page<Warehouse> page = warehouseResource.getWarehousesPage(
+			name.get("en_US"), null, Pagination.of(1, 10), null);
+
+		Assert.assertNotEquals(warehouse2, page.fetchFirstItem());
+
+		assertContains(warehouse1, (List<Warehouse>)page.getItems());
 
 		Assert.assertEquals(1, page.getTotalCount());
 	}
