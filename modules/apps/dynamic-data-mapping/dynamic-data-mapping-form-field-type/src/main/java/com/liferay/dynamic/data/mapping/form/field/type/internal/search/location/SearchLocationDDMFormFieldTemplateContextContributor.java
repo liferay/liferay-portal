@@ -132,7 +132,7 @@ public class SearchLocationDDMFormFieldTemplateContextContributor
 
 		try {
 			if (GroupPermissionUtil.contains(
-				permissionChecker, group, ActionKeys.VIEW)) {
+					permissionChecker, group, ActionKeys.VIEW)) {
 
 				return group.getGroupId();
 			}
@@ -158,8 +158,8 @@ public class SearchLocationDDMFormFieldTemplateContextContributor
 			}
 
 			if (_ddmFormInstanceModelResourcePermission.contains(
-				permissionChecker, ddmFormInstance,
-				DDMActionKeys.ADD_FORM_INSTANCE_RECORD) ||
+					permissionChecker, ddmFormInstance,
+					DDMActionKeys.ADD_FORM_INSTANCE_RECORD) ||
 				_ddmFormInstanceModelResourcePermission.contains(
 					permissionChecker, ddmFormInstance, ActionKeys.VIEW)) {
 

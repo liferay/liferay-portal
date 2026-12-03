@@ -116,7 +116,7 @@ public class SearchLocationDDMFormFieldTemplateContextContributorTest {
 			DDMFormInstanceTestUtil.createSettingsDDMFormValues();
 
 		for (DDMFormFieldValue ddmFormFieldValue :
-			settingsDDMFormValues.getDDMFormFieldValues()) {
+				settingsDDMFormValues.getDDMFormFieldValues()) {
 
 			if (!Objects.equals(ddmFormFieldValue.getName(), "published")) {
 				continue;
@@ -144,7 +144,7 @@ public class SearchLocationDDMFormFieldTemplateContextContributorTest {
 	}
 
 	private String _getGooglePlacesAPIKey(
-		long ddmFormInstanceId, PermissionChecker permissionChecker)
+			long ddmFormInstanceId, PermissionChecker permissionChecker)
 		throws Exception {
 
 		DDMFormFieldRenderingContext ddmFormFieldRenderingContext =
