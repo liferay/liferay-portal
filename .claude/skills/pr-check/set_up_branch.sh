@@ -14,7 +14,7 @@ function main {
 	local repository=liferay/liferay-portal
 
 	if git remote --verbose | grep --extended-regexp "[:/]liferay/liferay-portal-ee(\.git)? " > /dev/null &&
-	   { ! git rev-parse --quiet --verify master-private > /dev/null || git merge-base HEAD master-private > /dev/null; }
+	   git merge-base HEAD master-private > /dev/null 2>&1
 	then
 		base_branch=master-private
 		forward_target=""
@@ -112,7 +112,7 @@ function main {
 
 		added_commits=$(git rev-list --count "${base_ref}..HEAD")
 
-		if (( added_commits > 500 ))
+		if [ ${added_commits} -gt 500 ]
 		then
 			_exit_with_error "The branch adds ${added_commits} commits over ${base_ref}, so it did not start from ${base_branch}. \"pr-check\" runs only on a branch from ${base_branch}."
 		fi

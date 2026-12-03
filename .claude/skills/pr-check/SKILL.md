@@ -27,7 +27,7 @@ Every script but `record_run.sh` exits 0 to continue and 1 to stop. When one exi
 
 ## Repository Settings
 
-Use the column for the repository that a remote of this checkout points at (check `git remote --verbose`). A branch that shares no history with `master-private` uses the `liferay/liferay-portal` column, even in a `liferay-portal-ee` checkout.
+Use the column for the repository that a remote of this checkout points at (check `git remote --verbose`). A branch that shares no history with a local `master-private`, including in a checkout that has none, uses the `liferay/liferay-portal` column, even when a remote points at `liferay/liferay-portal-ee`.
 
 | Setting | `liferay/liferay-portal` | `liferay/liferay-portal-ee` |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ When it exits 0, the branch is ready. The last lines set `${BASE_BRANCH}`, `${BA
 Run [set_up_validations.sh](set_up_validations.sh) beside this document once, as one foreground Bash call with a timeout of 600000 milliseconds:
 
 ```bash
-bash <skill directory>/set_up_validations.sh "${MERGE_BASE}"
+bash <skill directory>/set_up_validations.sh "${MERGE_BASE}" "${BASE_BRANCH}"
 ```
 
 It keeps a line for every validation in `${REPO_ROOT}/build/pr-check/selection.txt`: `== <file> (<count> paths)` for one that is selected, followed by its `## Preconditions` and `## Time Estimate` sections, and `-- <file> (not selected)` for one that is not. It prints only the lines of the selected validations, with each file relative to `validations`, then how many were not selected. A workspace validation names its workspace after the file. A validation is selected when `select_paths.sh` prints a path, and a workspace validation is tried once for each workspace the branch changed, as [testing.md](references/testing.md) describes.
