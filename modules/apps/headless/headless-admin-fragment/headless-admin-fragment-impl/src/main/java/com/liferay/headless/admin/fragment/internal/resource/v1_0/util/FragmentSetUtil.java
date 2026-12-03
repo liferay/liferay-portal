@@ -5,13 +5,10 @@
 
 package com.liferay.headless.admin.fragment.internal.resource.v1_0.util;
 
-import com.liferay.document.library.kernel.model.DLFolder;
-import com.liferay.document.library.kernel.service.DLFolderLocalServiceUtil;
 import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.service.FragmentCollectionLocalServiceUtil;
 import com.liferay.fragment.service.FragmentCollectionServiceUtil;
 import com.liferay.headless.admin.fragment.dto.v1_0.FragmentSet;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -38,37 +35,6 @@ public class FragmentSetUtil {
 			fragmentSet.getName(), fragmentSet.getDescription(),
 			GetterUtil.getBoolean(fragmentSet.getMarketplace()),
 			serviceContext);
-	}
-
-	public static FragmentCollection getFragmentCollection(DLFolder dlFolder)
-		throws PortalException {
-
-		if (dlFolder == null) {
-			return null;
-		}
-
-		DLFolder parentDLFolder = DLFolderLocalServiceUtil.fetchDLFolder(
-			dlFolder.getParentFolderId());
-
-		while ((parentDLFolder != null) && !parentDLFolder.isMountPoint()) {
-			dlFolder = parentDLFolder;
-
-			parentDLFolder = DLFolderLocalServiceUtil.fetchDLFolder(
-				dlFolder.getParentFolderId());
-		}
-
-		FragmentCollection fragmentCollection =
-			FragmentCollectionLocalServiceUtil.fetchFragmentCollection(
-				dlFolder.getGroupId(), dlFolder.getName());
-
-		if ((fragmentCollection == null) ||
-			(fragmentCollection.getResourcesFolderId(false) !=
-				dlFolder.getFolderId())) {
-
-			return null;
-		}
-
-		return fragmentCollection;
 	}
 
 	public static FragmentCollection getOrAddFragmentCollection(

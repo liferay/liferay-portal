@@ -10,6 +10,7 @@ import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
 import com.liferay.exportimport.attachment.ExportImportAttachmentManager;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
+import com.liferay.fragment.helper.FragmentCollectionHelper;
 import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
@@ -18,7 +19,6 @@ import com.liferay.headless.admin.fragment.dto.v1_0.FragmentSet;
 import com.liferay.headless.admin.fragment.dto.v1_0.ResourceFile;
 import com.liferay.headless.admin.fragment.dto.v1_0.ResourceFolder;
 import com.liferay.headless.admin.fragment.internal.dto.v1_0.util.CreatorUtil;
-import com.liferay.headless.admin.fragment.internal.resource.v1_0.util.FragmentSetUtil;
 import com.liferay.headless.admin.fragment.internal.resource.v1_0.util.ResourceFolderUtil;
 import com.liferay.petra.function.UnsafeSupplierValue;
 import com.liferay.petra.string.StringPool;
@@ -65,7 +65,7 @@ public class ResourceFileDTOConverter
 
 		UnsafeSupplierValue<FragmentCollection, Exception>
 			fragmentCollectionUnsafeSupplierValue = new UnsafeSupplierValue<>(
-				() -> FragmentSetUtil.getFragmentCollection(
+				() -> _fragmentCollectionHelper.getFragmentCollection(
 					dlFolderUnsafeSupplierValue.getValue()));
 		UnsafeSupplierValue<DLFolder, Exception>
 			resourceDLFolderUnsafeSupplierValue = new UnsafeSupplierValue<>(
@@ -218,6 +218,9 @@ public class ResourceFileDTOConverter
 
 	@Reference
 	private File _file;
+
+	@Reference
+	private FragmentCollectionHelper _fragmentCollectionHelper;
 
 	@Reference(
 		target = "(component.name=com.liferay.headless.admin.fragment.internal.dto.v1_0.converter.FragmentSetDTOConverter)"
