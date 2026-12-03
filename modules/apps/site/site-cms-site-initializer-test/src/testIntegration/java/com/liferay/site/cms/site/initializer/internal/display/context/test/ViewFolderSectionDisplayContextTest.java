@@ -233,6 +233,12 @@ public class ViewFolderSectionDisplayContextTest
 			childObjectEntryFolder.getLabel(LocaleUtil.getDefault()));
 		_assertActionItems(breadcrumbProps, childObjectEntryFolder);
 
+		breadcrumbProps = _getBreadcrumbProps(
+			getMockHttpServletRequest(rootObjectEntryFolder));
+
+		Assert.assertNull(
+			breadcrumbProps.toString(), breadcrumbProps.get("actionItems"));
+
 		try (SafeCloseable safeCloseable =
 				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
 					false, "LPD-112761")) {
