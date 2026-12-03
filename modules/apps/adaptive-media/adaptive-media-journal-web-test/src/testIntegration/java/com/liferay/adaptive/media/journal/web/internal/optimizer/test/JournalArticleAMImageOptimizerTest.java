@@ -310,6 +310,34 @@ public class JournalArticleAMImageOptimizerTest {
 				amImageConfigurationEntry1.getUUID()));
 	}
 
+	@Test
+	public void testJournalArticleAMImageOptimizerSkipsTrashedImages()
+		throws Exception {
+
+		int count = _amImageCounter.countExpectedAMImageEntries(
+			TestPropsValues.getCompanyId());
+
+		_addPortletFileEntry();
+
+		FileEntry fileEntry = _addPortletFileEntry();
+
+		_portletFileRepository.movePortletFileEntryToTrash(
+			TestPropsValues.getUserId(), fileEntry.getFileEntryId());
+
+		AMImageConfigurationEntry amImageConfigurationEntry =
+			_addAMImageConfigurationEntry(TestPropsValues.getCompanyId());
+
+		_amImageOptimizer.optimize(
+			TestPropsValues.getCompanyId(),
+			amImageConfigurationEntry.getUUID());
+
+		Assert.assertEquals(
+			count + 1,
+			_amImageEntryLocalService.getAMImageEntriesCount(
+				TestPropsValues.getCompanyId(),
+				amImageConfigurationEntry.getUUID()));
+	}
+
 	private AMImageConfigurationEntry _addAMImageConfigurationEntry(
 			long companyId)
 		throws Exception {
@@ -343,14 +371,15 @@ public class JournalArticleAMImageOptimizerTest {
 			_getImageBytes(), null, null, null, serviceContext);
 	}
 
-	private void _addPortletFileEntry() throws Exception {
-		_addPortletFileEntry(_group.getGroupId(), TestPropsValues.getUserId());
+	private FileEntry _addPortletFileEntry() throws Exception {
+		return _addPortletFileEntry(
+			_group.getGroupId(), TestPropsValues.getUserId());
 	}
 
-	private void _addPortletFileEntry(long groupId, long userId)
+	private FileEntry _addPortletFileEntry(long groupId, long userId)
 		throws Exception {
 
-		_portletFileRepository.addPortletFileEntry(
+		return _portletFileRepository.addPortletFileEntry(
 			groupId, userId, JournalArticle.class.getName(),
 			RandomTestUtil.randomLong(), JournalConstants.SERVICE_NAME,
 			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID, _getImageBytes(),
