@@ -7,10 +7,10 @@ package com.liferay.portal.search.elasticsearch8.internal.index;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.search.elasticsearch8.internal.configuration.ElasticsearchConfigurationWrapper;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchClientResolver;
@@ -82,30 +82,12 @@ public class IndexFactoryFixture {
 			return _companyIndexHelper;
 		}
 
-		_companyIndexHelper = new CompanyIndexHelper();
-
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_companyLocalService",
-			Mockito.mock(CompanyLocalService.class));
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_elasticsearchConfigurationWrapper",
-			createElasticsearchConfigurationWrapper());
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_elasticsearchConnectionManager",
-			_elasticsearchConnectionManager);
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_indexNameBuilder",
-			new TestIndexNameBuilder());
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_jsonFactory", new JSONFactoryImpl());
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_searchEngineInformation",
-			_createSearchEngineInformation());
-
-		ReflectionTestUtil.invoke(
-			_companyIndexHelper, "activate",
-			new Class<?>[] {BundleContext.class},
-			SystemBundleUtil.getBundleContext());
+		_companyIndexHelper = new CompanyIndexHelper(
+			_activationScope, SystemBundleUtil.getBundleContext(),
+			Mockito.mock(CompanyLocalService.class),
+			createElasticsearchConfigurationWrapper(),
+			_elasticsearchConnectionManager, new TestIndexNameBuilder(),
+			new JSONFactoryImpl(), _createSearchEngineInformation());
 
 		return _companyIndexHelper;
 	}
@@ -136,8 +118,7 @@ public class IndexFactoryFixture {
 		}
 
 		if (_companyIndexHelper != null) {
-			ReflectionTestUtil.invoke(
-				_companyIndexHelper, "deactivate", new Class<?>[0]);
+			_activationScope.close();
 
 			_companyIndexHelper = null;
 		}
@@ -201,6 +182,7 @@ public class IndexFactoryFixture {
 		return searchEngineInformation;
 	}
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private CompanyIndexHelper _companyIndexHelper;
 	private final ElasticsearchClientResolver _elasticsearchClientResolver;
 	private final ElasticsearchConnectionManager

@@ -10,11 +10,11 @@ import co.elastic.clients.elasticsearch._types.ElasticsearchException;
 import co.elastic.clients.elasticsearch.indices.GetIndexResponse;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.elasticsearch8.configuration.ElasticsearchConfiguration;
@@ -91,8 +91,7 @@ public class CompanyIdIndexNameBuilderTest {
 		}
 
 		if (_companyIndexHelper != null) {
-			ReflectionTestUtil.invoke(
-				_companyIndexHelper, "deactivate", new Class<?>[0]);
+			_activationScope.close();
 
 			_companyIndexHelper = null;
 		}
@@ -205,27 +204,11 @@ public class CompanyIdIndexNameBuilderTest {
 
 		companyIdIndexNameBuilder.setIndexNamePrefix(indexNamePrefix);
 
-		_companyIndexHelper = new CompanyIndexHelper();
-
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_elasticsearchConfigurationWrapper",
-			createElasticsearchConfigurationWrapper());
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_elasticsearchConnectionManager",
-			createElasticsearchConnectionManager());
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_indexNameBuilder",
-			companyIdIndexNameBuilder);
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_jsonFactory", new JSONFactoryImpl());
-		ReflectionTestUtil.setFieldValue(
-			_companyIndexHelper, "_searchEngineInformation",
-			_createSearchEngineInformation());
-
-		ReflectionTestUtil.invoke(
-			_companyIndexHelper, "activate",
-			new Class<?>[] {BundleContext.class},
-			SystemBundleUtil.getBundleContext());
+		_companyIndexHelper = new CompanyIndexHelper(
+			_activationScope, SystemBundleUtil.getBundleContext(), null,
+			createElasticsearchConfigurationWrapper(),
+			createElasticsearchConnectionManager(), companyIdIndexNameBuilder,
+			new JSONFactoryImpl(), _createSearchEngineInformation());
 
 		_indexFactory = new IndexFactory(
 			_companyIndexHelper, createElasticsearchConfigurationWrapper(),
@@ -253,6 +236,7 @@ public class CompanyIdIndexNameBuilderTest {
 	private static final MockedStatic<FrameworkUtil>
 		_frameworkUtilMockedStatic = Mockito.mockStatic(FrameworkUtil.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private CompanyIndexHelper _companyIndexHelper;
 	private ElasticsearchFixture _elasticsearchFixture;
 	private IndexFactory _indexFactory;

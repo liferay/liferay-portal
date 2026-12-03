@@ -32,7 +32,6 @@ import com.liferay.portal.search.elasticsearch8.internal.configuration.Elasticse
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchFixture;
 import com.liferay.portal.search.elasticsearch8.internal.connection.IndexName;
 import com.liferay.portal.search.elasticsearch8.internal.document.SingleFieldFixture;
-import com.liferay.portal.search.elasticsearch8.internal.index.util.IndexFactoryCompanyIdRegistryUtil;
 import com.liferay.portal.search.elasticsearch8.internal.query.QueryFactories;
 import com.liferay.portal.search.elasticsearch8.internal.util.ResourceUtil;
 import com.liferay.portal.search.spi.index.configuration.contributor.CompanyIndexMappingsContributor;
@@ -91,12 +90,6 @@ public class IndexFactoryTest {
 
 	@Before
 	public void setUp() throws Exception {
-		for (long companyId :
-				IndexFactoryCompanyIdRegistryUtil.getCompanyIds()) {
-
-			IndexFactoryCompanyIdRegistryUtil.unregisterCompanyId(companyId);
-		}
-
 		_indexFactoryFixture = new IndexFactoryFixture(
 			_elasticsearchFixture, testName.getMethodName());
 
@@ -360,7 +353,10 @@ public class IndexFactoryTest {
 	public void testContributeMappingsAfterFailedLatePut() throws Exception {
 		long companyId = RandomTestUtil.randomLong();
 
-		IndexFactoryCompanyIdRegistryUtil.registerCompanyId(companyId);
+		CompanyIndexHelper companyIndexHelper =
+			_indexFactoryFixture.getCompanyIndexHelper();
+
+		companyIndexHelper.registerCompanyId(companyId);
 
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
 				CompanyIndexHelper.class.getName(), LoggerTestUtil.ERROR)) {
@@ -389,11 +385,6 @@ public class IndexFactoryTest {
 
 			Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
 
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
-			CompanyIndexHelper companyIndexHelper =
-				_indexFactoryFixture.getCompanyIndexHelper();
-
 			Assert.assertEquals(
 				StringBundler.concat(
 					"Unable to put mappings for index ",
@@ -406,9 +397,11 @@ public class IndexFactoryTest {
 			String message = throwable.getMessage();
 
 			Assert.assertTrue(message.contains("index_not_found_exception"));
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 
-		IndexFactoryCompanyIdRegistryUtil.unregisterCompanyId(companyId);
+		companyIndexHelper.unregisterCompanyId(companyId);
 
 		initializeIndex();
 

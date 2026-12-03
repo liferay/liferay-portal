@@ -18,12 +18,14 @@ import co.elastic.clients.elasticsearch.ingest.Processor;
 import co.elastic.clients.elasticsearch.ingest.PutPipelineRequest;
 import co.elastic.clients.json.JsonData;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.lang.ThreadContextClassLoaderUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.events.StartupHelperUtil;
 import com.liferay.portal.kernel.exception.SystemException;
+import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
@@ -32,6 +34,7 @@ import com.liferay.portal.kernel.search.IndexSearcher;
 import com.liferay.portal.kernel.search.IndexWriter;
 import com.liferay.portal.kernel.search.SearchEngine;
 import com.liferay.portal.kernel.search.SearchException;
+import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -40,6 +43,7 @@ import com.liferay.portal.search.ccr.CrossClusterReplicationHelper;
 import com.liferay.portal.search.elasticsearch8.internal.configuration.ElasticsearchConfigurationObserver;
 import com.liferay.portal.search.elasticsearch8.internal.configuration.ElasticsearchConfigurationWrapper;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchConnectionManager;
+import com.liferay.portal.search.elasticsearch8.internal.index.CompanyConcurrentReindexManager;
 import com.liferay.portal.search.elasticsearch8.internal.index.CompanyIndexHelper;
 import com.liferay.portal.search.elasticsearch8.internal.index.IndexFactory;
 import com.liferay.portal.search.engine.ConnectionInformation;
@@ -60,6 +64,7 @@ import com.liferay.portal.search.engine.adapter.snapshot.DeleteSnapshotRequest;
 import com.liferay.portal.search.engine.adapter.snapshot.RestoreSnapshotRequest;
 import com.liferay.portal.search.engine.adapter.snapshot.SnapshotDetails;
 import com.liferay.portal.search.engine.adapter.snapshot.SnapshotState;
+import com.liferay.portal.search.index.ConcurrentReindexManager;
 import com.liferay.portal.search.index.IndexNameBuilder;
 
 import jakarta.json.JsonObject;
@@ -76,6 +81,7 @@ import java.util.Set;
 
 import org.apache.http.HttpStatus;
 
+import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -171,7 +177,7 @@ public class ElasticsearchSearchEngine
 		boolean created = _indexFactory.initializeIndex(
 			companyId, elasticsearchClient.indices());
 
-		_indexFactory.registerCompanyId(companyId);
+		_companyIndexHelper.registerCompanyId(companyId);
 
 		if (created) {
 			_waitForYellowStatus();
@@ -233,7 +239,7 @@ public class ElasticsearchSearchEngine
 
 			_indexFactory.deleteIndex(companyId, elasticsearchClient.indices());
 
-			_indexFactory.unregisterCompanyId(companyId);
+			_companyIndexHelper.unregisterCompanyId(companyId);
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {
@@ -324,10 +330,16 @@ public class ElasticsearchSearchEngine
 	}
 
 	@Activate
-	protected void activate() {
-		_indexFactory = new IndexFactory(
-			_companyIndexHelper, _elasticsearchConfigurationWrapper,
-			_elasticsearchConnectionManager);
+	protected void activate(BundleContext bundleContext) {
+		_companyIndexHelper = new CompanyIndexHelper(
+			_activationScope, bundleContext, _companyLocalService,
+			_elasticsearchConfigurationWrapper, _elasticsearchConnectionManager,
+			_indexNameBuilder, _jsonFactory, _searchEngineInformation);
+
+		_indexFactory = _activationScope.add(
+			new IndexFactory(
+				_companyIndexHelper, _elasticsearchConfigurationWrapper,
+				_elasticsearchConnectionManager));
 
 		_elasticsearchConfigurationWrapper.register(this);
 
@@ -348,11 +360,19 @@ public class ElasticsearchSearchEngine
 
 			initialize(CompanyConstants.SYSTEM);
 		}
+
+		_activationScope.add(
+			bundleContext.registerService(
+				ConcurrentReindexManager.class,
+				new CompanyConcurrentReindexManager(
+					_companyIndexHelper, _companyLocalService,
+					_elasticsearchConnectionManager, _indexNameBuilder),
+				null));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_indexFactory.close();
+		_activationScope.close();
 	}
 
 	private void _checkNodeVersions() {
@@ -668,8 +688,11 @@ public class ElasticsearchSearchEngine
 			ElasticsearchSearchEngine.class,
 			CrossClusterReplicationHelper.class, null, true);
 
-	@Reference
+	private final ActivationScope _activationScope = new ActivationScope();
 	private CompanyIndexHelper _companyIndexHelper;
+
+	@Reference
+	private CompanyLocalService _companyLocalService;
 
 	@Reference
 	private ElasticsearchConfigurationWrapper
@@ -688,6 +711,9 @@ public class ElasticsearchSearchEngine
 
 	@Reference(target = "(search.engine.impl=Elasticsearch)")
 	private IndexWriter _indexWriter;
+
+	@Reference
+	private JSONFactory _jsonFactory;
 
 	@Reference(target = "(search.engine.impl=Elasticsearch)")
 	private SearchEngineAdapter _searchEngineAdapter;

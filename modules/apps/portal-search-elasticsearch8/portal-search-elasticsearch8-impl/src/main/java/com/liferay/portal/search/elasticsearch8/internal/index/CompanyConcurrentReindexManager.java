@@ -35,15 +35,23 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-
 /**
  * @author João Victor Alves
  */
-@Component(service = ConcurrentReindexManager.class)
 public class CompanyConcurrentReindexManager
 	implements ConcurrentReindexManager {
+
+	public CompanyConcurrentReindexManager(
+		CompanyIndexHelper companyIndexHelper,
+		CompanyLocalService companyLocalService,
+		ElasticsearchConnectionManager elasticsearchConnectionManager,
+		IndexNameBuilder indexNameBuilder) {
+
+		_companyIndexHelper = companyIndexHelper;
+		_companyLocalService = companyLocalService;
+		_elasticsearchConnectionManager = elasticsearchConnectionManager;
+		_indexNameBuilder = indexNameBuilder;
+	}
 
 	@Override
 	public void createNextIndex(long companyId) throws Exception {
@@ -229,16 +237,10 @@ public class CompanyConcurrentReindexManager
 			CompanyConcurrentReindexManager.class,
 			CrossClusterReplicationHelper.class, null, true);
 
-	@Reference
-	private CompanyIndexHelper _companyIndexHelper;
-
-	@Reference
-	private CompanyLocalService _companyLocalService;
-
-	@Reference
-	private ElasticsearchConnectionManager _elasticsearchConnectionManager;
-
-	@Reference
-	private IndexNameBuilder _indexNameBuilder;
+	private final CompanyIndexHelper _companyIndexHelper;
+	private final CompanyLocalService _companyLocalService;
+	private final ElasticsearchConnectionManager
+		_elasticsearchConnectionManager;
+	private final IndexNameBuilder _indexNameBuilder;
 
 }
