@@ -18,6 +18,6 @@ dependencies {
 	compileInclude group: "io.grpc", name: "grpc-xds", version: "1.75.0"
 	compileInclude group: "io.perfmark", name: "perfmark-api", version: "0.27.0"
 	compileInclude group: "org.codehaus.mojo", name: "animal-sniffer-annotations", version: "1.24"
-	compileInclude group: "org.conscrypt", name: "conscrypt-openjdk-uber", version: "2.5.2"
+	compileInclude group: "org.conscrypt", name: "conscrypt-openjdk-uber", version: "2.10.0"
 	compileOnly group: "com.google.guava", name: "guava", version: "33.8.0-jre"
 }
