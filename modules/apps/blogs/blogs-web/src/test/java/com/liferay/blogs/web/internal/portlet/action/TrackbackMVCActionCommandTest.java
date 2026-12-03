@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
@@ -27,6 +28,7 @@ import jakarta.portlet.ActionResponse;
 import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.PortletRequest;
 
+import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -66,6 +68,16 @@ public class TrackbackMVCActionCommandTest {
 		_setUpBlogsEntry();
 		_setUpPortalUtil();
 		_setUpPortletPreferencesFactoryUtil();
+
+		_originalBlogsTrackbackEnabled = ReflectionTestUtil.getAndSetFieldValue(
+			PropsValues.class, "BLOGS_TRACKBACK_ENABLED", true);
+	}
+
+	@After
+	public void tearDown() {
+		ReflectionTestUtil.setFieldValue(
+			PropsValues.class, "BLOGS_TRACKBACK_ENABLED",
+			_originalBlogsTrackbackEnabled);
 	}
 
 	@Test
@@ -158,6 +170,20 @@ public class TrackbackMVCActionCommandTest {
 		).thenReturn(
 			false
 		);
+
+		_initValidURL();
+
+		addTrackback();
+
+		_assertError("Trackbacks are not enabled");
+	}
+
+	@Test
+	public void testTrackbacksNotEnabledInPortal() throws Exception {
+		_whenGetEntryThenReturn(_blogsEntry);
+
+		ReflectionTestUtil.setFieldValue(
+			PropsValues.class, "BLOGS_TRACKBACK_ENABLED", false);
 
 		_initValidURL();
 
@@ -317,6 +343,7 @@ public class TrackbackMVCActionCommandTest {
 		new MockHttpServletRequest();
 	private final MockHttpServletResponse _mockHttpServletResponse =
 		new MockHttpServletResponse();
+	private boolean _originalBlogsTrackbackEnabled;
 	private final MockHttpServletRequest _originalMockHttpServletRequest =
 		new MockHttpServletRequest();
 	private final PortletPreferences _portletPreferences = Mockito.mock(

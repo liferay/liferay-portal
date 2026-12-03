@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -228,7 +229,9 @@ public class TrackbackMVCActionCommand extends BaseMVCActionCommand {
 	private void _validate(BlogsEntry entry)
 		throws TrackbackValidationException {
 
-		if (!entry.isAllowTrackbacks()) {
+		if (!PropsValues.BLOGS_TRACKBACK_ENABLED ||
+			!entry.isAllowTrackbacks()) {
+
 			throw new TrackbackValidationException(
 				"Trackbacks are not enabled");
 		}
