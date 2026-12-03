@@ -52,10 +52,10 @@ gh pr list \
 	--state open
 ```
 
-The validation fails in every other case, including when `gh` cannot resolve the login or list the pull requests, such as when it is not authenticated, so an unknown initiator never passes. When it fails, report the message below to the developer, with each removed key in `<keys>`, and return it as the failure note.
+The validation fails in every other case, including when `gh` cannot resolve the login or list the pull requests, such as when it is not authenticated, so an unknown initiator never passes. When it fails, report the message below to the developer, with each removed key in `<keys>` and each `@<github-login>` from `core-infra.txt` in `<reviewers>`, joined as `@<login>, @<login>, or @<login>`, and return it as the failure note.
 
 ```markdown
-**Feature flag removal requires Core Infrastructure review.** This branch removes the feature flags <keys> from `portal.properties`, which turns the code behind them on for every installation at once, so the branch requires a Core Infrastructure performance check before it lands. Please send this pull request to @liferay-core-infra and request review from @shuyangzhou or @tinatian; after the review, Core Infrastructure forwards it with `ci:forward`. For additional questions, use #t-core-infrastructure on Slack.
+**Feature flag removal requires Core Infrastructure review.** This branch removes the feature flags <keys> from `portal.properties`, which turns the code behind them on for every installation at once, so the branch requires a Core Infrastructure performance check before it lands. Please send this pull request to @liferay-core-infra and request review from <reviewers>; after the review, Core Infrastructure forwards it with `ci:forward`. For additional questions, use #t-core-infrastructure on Slack.
 ```
 
 ## Time Estimate
