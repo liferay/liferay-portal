@@ -189,6 +189,7 @@ public class SiteNavigationMenuItemServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPD-117357")
 	public void testGetSiteNavigationMenuItems() throws Exception {
 		try {
 			_testGetSiteNavigationMenuItems(_guestUser);
@@ -205,129 +206,11 @@ public class SiteNavigationMenuItemServiceTest {
 		}
 
 		_testGetSiteNavigationMenuItems(_user);
-	}
+		_testGetSiteNavigationMenuItemsWithSiteMemberUser();
 
-	@Test
-	@TestInfo("LPD-117357")
-	public void testGetSiteNavigationMenuItemsWithSiteMemberUser()
-		throws Exception {
+		_setUser(_user);
 
-		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
-
-		SiteNavigationMenuItem siteNavigationMenuItem =
-			_addSiteNavigationMenuItem(layout);
-
-		Layout restrictedLayout = LayoutTestUtil.addTypePortletLayout(_group);
-
-		RoleTestUtil.removeResourcePermission(
-			RoleConstants.GUEST, Layout.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(restrictedLayout.getPlid()), ActionKeys.VIEW);
-		RoleTestUtil.removeResourcePermission(
-			RoleConstants.SITE_MEMBER, Layout.class.getName(),
-			ResourceConstants.SCOPE_INDIVIDUAL,
-			String.valueOf(restrictedLayout.getPlid()), ActionKeys.VIEW);
-
-		SiteNavigationMenuItem restrictedSiteNavigationMenuItem =
-			_addSiteNavigationMenuItem(restrictedLayout);
-
-		_siteMemberUser = UserTestUtil.addGroupUser(
-			_group, RoleConstants.SITE_MEMBER);
-
-		_setUser(_siteMemberUser);
-
-		List<SiteNavigationMenuItem> siteNavigationMenuItems =
-			_siteNavigationMenuItemService.getSiteNavigationMenuItems(
-				_siteNavigationMenu.getSiteNavigationMenuId());
-
-		Assert.assertFalse(
-			siteNavigationMenuItems.contains(restrictedSiteNavigationMenuItem));
-		Assert.assertTrue(
-			siteNavigationMenuItems.contains(siteNavigationMenuItem));
-
-		try {
-			_siteNavigationMenuItemService.
-				getSiteNavigationMenuItemByExternalReferenceCode(
-					restrictedSiteNavigationMenuItem.getExternalReferenceCode(),
-					_group.getGroupId());
-
-			Assert.fail();
-		}
-		catch (PrincipalException.MustHavePermission principalException) {
-			String message = principalException.getMessage();
-
-			Assert.assertTrue(
-				message.contains(
-					"User " + _siteMemberUser.getUserId() +
-						" must have VIEW permission for"));
-		}
-	}
-
-	@Test
-	@TestInfo("LPD-117357")
-	public void testGetSiteNavigationMenuItemsWithTypeException()
-		throws Exception {
-
-		Bundle bundle = FrameworkUtil.getBundle(
-			SiteNavigationMenuItemServiceTest.class);
-
-		BundleContext bundleContext = bundle.getBundleContext();
-
-		String type = StringUtil.randomString();
-
-		ServiceRegistration<SiteNavigationMenuItemType> serviceRegistration =
-			bundleContext.registerService(
-				SiteNavigationMenuItemType.class,
-				new SiteNavigationMenuItemType() {
-
-					@Override
-					public String getLabel(Locale locale) {
-						return type;
-					}
-
-					@Override
-					public String getType() {
-						return type;
-					}
-
-					@Override
-					public boolean hasPermission(
-							PermissionChecker permissionChecker,
-							SiteNavigationMenuItem siteNavigationMenuItem)
-						throws PortalException {
-
-						throw new PortalException();
-					}
-
-				},
-				HashMapDictionaryBuilder.<String, Object>put(
-					"site.navigation.menu.item.type", type
-				).build());
-
-		SiteNavigationMenuItem siteNavigationMenuItem =
-			_addSiteNavigationMenuItem(
-				LayoutTestUtil.addTypePortletLayout(_group));
-
-		SiteNavigationMenuItem typeExceptionSiteNavigationMenuItem =
-			_siteNavigationMenuItemService.addSiteNavigationMenuItem(
-				StringUtil.randomString(), _group.getGroupId(),
-				_siteNavigationMenu.getSiteNavigationMenuId(), 0, type,
-				StringPool.BLANK,
-				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		_setUser(UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER));
-
-		List<SiteNavigationMenuItem> siteNavigationMenuItems =
-			_siteNavigationMenuItemService.getSiteNavigationMenuItems(
-				_siteNavigationMenu.getSiteNavigationMenuId());
-
-		Assert.assertTrue(
-			siteNavigationMenuItems.contains(siteNavigationMenuItem));
-		Assert.assertFalse(
-			siteNavigationMenuItems.contains(
-				typeExceptionSiteNavigationMenuItem));
-
-		serviceRegistration.unregister();
+		_testGetSiteNavigationMenuItemsWithTypeException();
 	}
 
 	@Test
@@ -468,6 +351,125 @@ public class SiteNavigationMenuItemServiceTest {
 		Assert.assertEquals(
 			siteNavigationMenuItems.toString(), 1,
 			siteNavigationMenuItems.size());
+	}
+
+	private void _testGetSiteNavigationMenuItemsWithSiteMemberUser()
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
+
+		SiteNavigationMenuItem siteNavigationMenuItem =
+			_addSiteNavigationMenuItem(layout);
+
+		Layout restrictedLayout = LayoutTestUtil.addTypePortletLayout(_group);
+
+		RoleTestUtil.removeResourcePermission(
+			RoleConstants.GUEST, Layout.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(restrictedLayout.getPlid()), ActionKeys.VIEW);
+		RoleTestUtil.removeResourcePermission(
+			RoleConstants.SITE_MEMBER, Layout.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(restrictedLayout.getPlid()), ActionKeys.VIEW);
+
+		SiteNavigationMenuItem restrictedSiteNavigationMenuItem =
+			_addSiteNavigationMenuItem(restrictedLayout);
+
+		_siteMemberUser = UserTestUtil.addGroupUser(
+			_group, RoleConstants.SITE_MEMBER);
+
+		_setUser(_siteMemberUser);
+
+		List<SiteNavigationMenuItem> siteNavigationMenuItems =
+			_siteNavigationMenuItemService.getSiteNavigationMenuItems(
+				_siteNavigationMenu.getSiteNavigationMenuId());
+
+		Assert.assertFalse(
+			siteNavigationMenuItems.contains(restrictedSiteNavigationMenuItem));
+		Assert.assertTrue(
+			siteNavigationMenuItems.contains(siteNavigationMenuItem));
+
+		try {
+			_siteNavigationMenuItemService.
+				getSiteNavigationMenuItemByExternalReferenceCode(
+					restrictedSiteNavigationMenuItem.getExternalReferenceCode(),
+					_group.getGroupId());
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			String message = principalException.getMessage();
+
+			Assert.assertTrue(
+				message.contains(
+					"User " + _siteMemberUser.getUserId() +
+						" must have VIEW permission for"));
+		}
+	}
+
+	private void _testGetSiteNavigationMenuItemsWithTypeException()
+		throws Exception {
+
+		Bundle bundle = FrameworkUtil.getBundle(
+			SiteNavigationMenuItemServiceTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
+		String type = StringUtil.randomString();
+
+		ServiceRegistration<SiteNavigationMenuItemType> serviceRegistration =
+			bundleContext.registerService(
+				SiteNavigationMenuItemType.class,
+				new SiteNavigationMenuItemType() {
+
+					@Override
+					public String getLabel(Locale locale) {
+						return type;
+					}
+
+					@Override
+					public String getType() {
+						return type;
+					}
+
+					@Override
+					public boolean hasPermission(
+							PermissionChecker permissionChecker,
+							SiteNavigationMenuItem siteNavigationMenuItem)
+						throws PortalException {
+
+						throw new PortalException();
+					}
+
+				},
+				HashMapDictionaryBuilder.<String, Object>put(
+					"site.navigation.menu.item.type", type
+				).build());
+
+		SiteNavigationMenuItem siteNavigationMenuItem =
+			_addSiteNavigationMenuItem(
+				LayoutTestUtil.addTypePortletLayout(_group));
+
+		SiteNavigationMenuItem typeExceptionSiteNavigationMenuItem =
+			_siteNavigationMenuItemService.addSiteNavigationMenuItem(
+				StringUtil.randomString(), _group.getGroupId(),
+				_siteNavigationMenu.getSiteNavigationMenuId(), 0, type,
+				StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		_setUser(UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER));
+
+		List<SiteNavigationMenuItem> siteNavigationMenuItems =
+			_siteNavigationMenuItemService.getSiteNavigationMenuItems(
+				_siteNavigationMenu.getSiteNavigationMenuId());
+
+		Assert.assertTrue(
+			siteNavigationMenuItems.contains(siteNavigationMenuItem));
+		Assert.assertFalse(
+			siteNavigationMenuItems.contains(
+				typeExceptionSiteNavigationMenuItem));
+
+		serviceRegistration.unregister();
 	}
 
 	private void _testUpdateSiteNavigationMenuItemOrder(User user)
