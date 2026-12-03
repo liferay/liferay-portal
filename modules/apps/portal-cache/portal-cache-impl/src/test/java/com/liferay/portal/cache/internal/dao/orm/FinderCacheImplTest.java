@@ -47,6 +47,7 @@ import org.junit.Test;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Filter;
+import org.osgi.framework.ServiceRegistration;
 
 /**
  * @author Preston Crary
@@ -302,6 +303,11 @@ public class FinderCacheImplTest {
 				(proxy, method, args) -> {
 					if (Objects.equals(method.getName(), "createFilter")) {
 						return ProxyFactory.newDummyInstance(Filter.class);
+					}
+
+					if (Objects.equals(method.getName(), "registerService")) {
+						return ProxyFactory.newDummyInstance(
+							ServiceRegistration.class);
 					}
 
 					return null;

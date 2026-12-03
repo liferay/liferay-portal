@@ -5,6 +5,7 @@
 
 package com.liferay.portal.cache.internal.dao.orm;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.concurrent.DCLSingleton;
@@ -70,7 +71,6 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -624,50 +624,54 @@ public class FinderCacheImpl
 
 		portalCacheManager.registerPortalCacheManagerListener(this);
 
-		_serviceRegistration = bundleContext.registerService(
-			CacheRegistryItem.class, new FinderCacheCacheRegistryItem(), null);
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, ArgumentsResolver.class, "class.name",
-			new ServiceTrackerCustomizer
-				<ArgumentsResolver, ArgumentsResolverHolder>() {
+		_activationScope.add(
+			bundleContext.registerService(
+				CacheRegistryItem.class, new FinderCacheCacheRegistryItem(),
+				null));
 
-				@Override
-				public ArgumentsResolverHolder addingService(
-					ServiceReference<ArgumentsResolver> serviceReference) {
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openSingleValueMap(
+				bundleContext, ArgumentsResolver.class, "class.name",
+				new ServiceTrackerCustomizer
+					<ArgumentsResolver, ArgumentsResolverHolder>() {
 
-					ArgumentsResolverHolder argumentsResolverHolder =
-						new ArgumentsResolverHolder(serviceReference);
+					@Override
+					public ArgumentsResolverHolder addingService(
+						ServiceReference<ArgumentsResolver> serviceReference) {
 
-					_argumentsResolverHolderMap.put(
-						argumentsResolverHolder.getTableName(),
-						argumentsResolverHolder);
+						ArgumentsResolverHolder argumentsResolverHolder =
+							new ArgumentsResolverHolder(serviceReference);
 
-					return argumentsResolverHolder;
-				}
+						_argumentsResolverHolderMap.put(
+							argumentsResolverHolder.getTableName(),
+							argumentsResolverHolder);
 
-				@Override
-				public void modifiedService(
-					ServiceReference<ArgumentsResolver> serviceReference,
-					ArgumentsResolverHolder argumentsResolverHolder) {
-				}
+						return argumentsResolverHolder;
+					}
 
-				@Override
-				public void removedService(
-					ServiceReference<ArgumentsResolver> serviceReference,
-					ArgumentsResolverHolder argumentsResolverHolder) {
+					@Override
+					public void modifiedService(
+						ServiceReference<ArgumentsResolver> serviceReference,
+						ArgumentsResolverHolder argumentsResolverHolder) {
+					}
 
-					_argumentsResolverHolderMap.remove(
-						argumentsResolverHolder.getTableName());
+					@Override
+					public void removedService(
+						ServiceReference<ArgumentsResolver> serviceReference,
+						ArgumentsResolverHolder argumentsResolverHolder) {
 
-					argumentsResolverHolder.ungetArgumentsResolver();
-				}
+						_argumentsResolverHolderMap.remove(
+							argumentsResolverHolder.getTableName());
 
-			});
+						argumentsResolverHolder.ungetArgumentsResolver();
+					}
+
+				}));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceRegistration.unregister();
+		_activationScope.close();
 	}
 
 	private void _addFinderPath(FinderPath finderPath) {
@@ -1278,6 +1282,7 @@ public class FinderCacheImpl
 	private static final MethodKey _clearDSLQueryCacheMethodKey = new MethodKey(
 		FinderCacheUtil.class, "clearDSLQueryCache", String.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private final Map<String, ArgumentsResolverHolder>
 		_argumentsResolverHolderMap = new ConcurrentHashMap<>();
 	private volatile CacheKeyGenerator _baseModelCacheKeyGenerator;
@@ -1353,7 +1358,6 @@ public class FinderCacheImpl
 
 		};
 
-	private ServiceRegistration<CacheRegistryItem> _serviceRegistration;
 	private ServiceTrackerMap<String, ArgumentsResolverHolder>
 		_serviceTrackerMap;
 	private boolean _valueObjectFinderCacheEnabled;
