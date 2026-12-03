@@ -126,7 +126,7 @@ public class FragmentEntryLinkDisplayContextTest {
 	}
 
 	@Test
-	@TestInfo({"LPD-99652", "LPD-112319"})
+	@TestInfo({"LPD-99652", "LPD-112319", "LPD-119189"})
 	public void testGetFragmentEntryLinkName() throws Exception {
 		FragmentEntry fragmentEntry = _addFragmentEntry();
 
@@ -186,7 +186,7 @@ public class FragmentEntryLinkDisplayContextTest {
 
 		String restrictedPageLabel = StringBundler.concat(
 			StringPool.OPEN_BRACKET,
-			LanguageUtil.get(LocaleUtil.getDefault(), "restricted-page"),
+			LanguageUtil.get(LocaleUtil.getDefault(), "restricted"),
 			StringPool.CLOSE_BRACKET);
 
 		Assert.assertEquals(

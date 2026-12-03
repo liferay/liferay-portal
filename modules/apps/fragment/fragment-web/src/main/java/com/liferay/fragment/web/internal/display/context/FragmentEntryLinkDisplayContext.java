@@ -163,7 +163,7 @@ public class FragmentEntryLinkDisplayContext {
 		if (!_hasPermission(layout, themeDisplay.getPermissionChecker())) {
 			return StringBundler.concat(
 				StringPool.OPEN_BRACKET,
-				LanguageUtil.get(themeDisplay.getLocale(), "restricted-page"),
+				LanguageUtil.get(themeDisplay.getLocale(), "restricted"),
 				StringPool.CLOSE_BRACKET);
 		}
 
