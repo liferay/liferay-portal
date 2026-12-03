@@ -62,7 +62,6 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	configurationPid = "com.liferay.antivirus.async.store.configuration.AntivirusAsyncConfiguration",
 	configurationPolicy = ConfigurationPolicy.REQUIRE,
-	property = {"osgi.command.function=scan", "osgi.command.scope=antivirus"},
 	service = SchedulerJobConfiguration.class
 )
 public class AntivirusAsyncFileStoreSchedulerJobConfiguration
