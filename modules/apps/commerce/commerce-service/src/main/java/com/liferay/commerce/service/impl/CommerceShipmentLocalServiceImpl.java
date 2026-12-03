@@ -57,8 +57,8 @@ import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.SystemEventLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
 import com.liferay.portal.kernel.transaction.Transactional;
@@ -214,7 +214,6 @@ public class CommerceShipmentLocalServiceImpl
 
 	@Indexable(type = IndexableType.DELETE)
 	@Override
-	@SystemEvent(type = SystemEventConstants.TYPE_DELETE)
 	public CommerceShipment deleteCommerceShipment(
 			CommerceShipment commerceShipment, boolean restoreStockQuantity)
 		throws PortalException {
@@ -235,6 +234,14 @@ public class CommerceShipmentLocalServiceImpl
 
 		_expandoRowLocalService.deleteRows(
 			commerceShipment.getCommerceShipmentId());
+
+		_systemEventLocalService.addSystemEvent(
+			commerceShipment.getCompanyId(),
+			commerceShipment.getExternalReferenceCode(),
+			CommerceShipment.class.getName(),
+			commerceShipment.getCommerceShipmentId(),
+			commerceShipment.getUuid(), null, SystemEventConstants.TYPE_DELETE,
+			StringPool.BLANK);
 
 		return commerceShipment;
 	}
@@ -959,6 +966,9 @@ public class CommerceShipmentLocalServiceImpl
 
 	@Reference
 	private ResourceLocalService _resourceLocalService;
+
+	@Reference
+	private SystemEventLocalService _systemEventLocalService;
 
 	@Reference
 	private UserLocalService _userLocalService;
