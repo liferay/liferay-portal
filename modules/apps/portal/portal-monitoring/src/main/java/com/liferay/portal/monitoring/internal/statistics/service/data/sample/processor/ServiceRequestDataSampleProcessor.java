@@ -9,9 +9,11 @@ import com.liferay.portal.kernel.monitoring.DataSampleProcessor;
 import com.liferay.portal.kernel.monitoring.MethodSignature;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.monitoring.internal.statistics.jmx.ServiceManager;
-import com.liferay.portal.monitoring.internal.statistics.service.ServerStatisticsHelper;
 import com.liferay.portal.monitoring.internal.statistics.service.ServiceRequestDataSample;
 import com.liferay.portal.monitoring.internal.statistics.service.ServiceStatistics;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.management.DynamicMBean;
 import javax.management.NotCompliantMBeanException;
@@ -21,7 +23,6 @@ import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Renan Vasconcelos
@@ -42,14 +43,12 @@ public class ServiceRequestDataSampleProcessor
 
 		String className = methodSignature.getClassName();
 
-		ServiceStatistics serviceStatistics =
-			_serverStatisticsHelper.getServiceStatistics(className);
+		ServiceStatistics serviceStatistics = _serviceStatistics.get(className);
 
 		if (serviceStatistics == null) {
 			serviceStatistics = new ServiceStatistics(className);
 
-			_serverStatisticsHelper.setServiceStatistics(
-				className, serviceStatistics);
+			_serviceStatistics.put(className, serviceStatistics);
 		}
 
 		serviceStatistics.processDataSample(serviceRequestDataSample);
@@ -60,7 +59,7 @@ public class ServiceRequestDataSampleProcessor
 		throws NotCompliantMBeanException {
 
 		_serviceRegistration = bundleContext.registerService(
-			DynamicMBean.class, new ServiceManager(_serverStatisticsHelper),
+			DynamicMBean.class, new ServiceManager(_serviceStatistics),
 			HashMapDictionaryBuilder.<String, Object>put(
 				"jmx.objectname",
 				"com.liferay.portal.monitoring:" +
@@ -75,9 +74,8 @@ public class ServiceRequestDataSampleProcessor
 		_serviceRegistration.unregister();
 	}
 
-	@Reference
-	private ServerStatisticsHelper _serverStatisticsHelper;
-
 	private ServiceRegistration<DynamicMBean> _serviceRegistration;
+	private final Map<String, ServiceStatistics> _serviceStatistics =
+		new ConcurrentHashMap<>();
 
 }

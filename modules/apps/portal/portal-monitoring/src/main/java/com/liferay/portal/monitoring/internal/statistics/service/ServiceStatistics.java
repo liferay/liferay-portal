@@ -23,20 +23,6 @@ public class ServiceStatistics
 		_className = className;
 	}
 
-	public long getAverageTime(String methodName, String[] parameterTypes) {
-		MethodSignature methodSignature = new MethodSignature(
-			_className, methodName, parameterTypes);
-
-		RequestStatistics requestStatistics = _methodRequestStatistics.get(
-			methodSignature);
-
-		if (requestStatistics != null) {
-			return requestStatistics.getAverageTime();
-		}
-
-		return -1;
-	}
-
 	public long getErrorCount(String methodName, String[] parameterTypes) {
 		MethodSignature methodSignature = new MethodSignature(
 			_className, methodName, parameterTypes);
