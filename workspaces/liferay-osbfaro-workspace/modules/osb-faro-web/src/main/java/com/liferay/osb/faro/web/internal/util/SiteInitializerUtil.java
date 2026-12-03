@@ -13,24 +13,20 @@ import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
-import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.site.initializer.SiteInitializer;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * @author Eudaldo Alonso
  */
 public class SiteInitializerUtil {
 
-	public static void initialize(
-			Group group, SiteInitializer siteInitializer, String version)
+	public static void initialize(Group group, SiteInitializer siteInitializer)
 		throws Exception {
 
 		String name = PrincipalThreadLocal.getName();
@@ -48,19 +44,6 @@ public class SiteInitializerUtil {
 
 		try {
 			siteInitializer.initialize(group.getGroupId());
-
-			group = GroupLocalServiceUtil.getGroup(group.getGroupId());
-
-			UnicodeProperties typeSettingsUnicodeProperties =
-				group.getTypeSettingsProperties();
-
-			typeSettingsUnicodeProperties.setProperty(
-				"siteInitializerKey", siteInitializer.getKey());
-			typeSettingsUnicodeProperties.setProperty(
-				"siteInitializerVersion", version);
-
-			GroupLocalServiceUtil.updateGroup(
-				group.getGroupId(), typeSettingsUnicodeProperties.toString());
 		}
 		finally {
 			PrincipalThreadLocal.setName(name);
@@ -69,30 +52,6 @@ public class SiteInitializerUtil {
 
 			ServiceContextThreadLocal.popServiceContext();
 		}
-	}
-
-	public static boolean isInitialized(
-		Group group, SiteInitializer siteInitializer, String version) {
-
-		if (version.startsWith("0.")) {
-			return false;
-		}
-
-		UnicodeProperties typeSettingsUnicodeProperties =
-			group.getTypeSettingsProperties();
-
-		if (Objects.equals(
-				typeSettingsUnicodeProperties.getProperty("siteInitializerKey"),
-				siteInitializer.getKey()) &&
-			Objects.equals(
-				typeSettingsUnicodeProperties.getProperty(
-					"siteInitializerVersion"),
-				version)) {
-
-			return true;
-		}
-
-		return false;
 	}
 
 	private static User _getUser(long companyId) throws Exception {

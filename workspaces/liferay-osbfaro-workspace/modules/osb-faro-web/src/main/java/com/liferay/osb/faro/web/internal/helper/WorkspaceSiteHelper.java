@@ -16,6 +16,7 @@ import com.liferay.osb.faro.web.internal.util.SiteInitializerUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.role.RoleConstants;
@@ -45,8 +46,15 @@ public class WorkspaceSiteHelper {
 
 		Group group = _groupLocalService.getGroup(faroProject.getGroupId());
 
-		SiteInitializerUtil.initialize(
-			group, _siteInitializer, _SITE_INITIALIZER_VERSION);
+		Layout layout = _layoutLocalService.fetchFirstLayout(
+			group.getGroupId(), false, LayoutConstants.DEFAULT_PARENT_LAYOUT_ID,
+			false);
+
+		if (layout != null) {
+			return;
+		}
+
+		SiteInitializerUtil.initialize(group, _siteInitializer);
 
 		boolean ldpEnabled = FaroNavigationUtil.isLDPEnabled(faroProject);
 
@@ -62,12 +70,6 @@ public class WorkspaceSiteHelper {
 
 			updateUserGroupRoles(faroUser);
 		}
-	}
-
-	public boolean isInitialized(FaroProject faroProject) throws Exception {
-		return SiteInitializerUtil.isInitialized(
-			_groupLocalService.getGroup(faroProject.getGroupId()),
-			_siteInitializer, _SITE_INITIALIZER_VERSION);
 	}
 
 	public void updateLayoutPermissions(
@@ -192,8 +194,6 @@ public class WorkspaceSiteHelper {
 
 		_layoutLocalService.updateLayout(layout);
 	}
-
-	private static final String _SITE_INITIALIZER_VERSION = "0.1";
 
 	@Reference
 	private FaroUserLocalService _faroUserLocalService;
