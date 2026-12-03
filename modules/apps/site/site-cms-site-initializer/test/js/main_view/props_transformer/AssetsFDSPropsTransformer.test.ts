@@ -11,6 +11,7 @@ import {
 } from '../../../../src/main/resources/META-INF/resources/js/common/utils/constants';
 import {getScopeExternalReferenceCode} from '../../../../src/main/resources/META-INF/resources/js/common/utils/getScopeExternalReferenceCode';
 import {openCMSModal} from '../../../../src/main/resources/META-INF/resources/js/common/utils/openCMSModal';
+import {storeSelectedFolder} from '../../../../src/main/resources/META-INF/resources/js/common/utils/selectedFolderStorage';
 import openResetAssetPermissionModal from '../../../../src/main/resources/META-INF/resources/js/main_view/default_permission/ResetPermissionModalContent';
 import AssetNavigationModalContent from '../../../../src/main/resources/META-INF/resources/js/main_view/modal/asset_navigation_view/AssetNavigationModalContent';
 import AssetsFDSPropsTransformer from '../../../../src/main/resources/META-INF/resources/js/main_view/props_transformer/AssetsFDSPropsTransformer';
@@ -19,7 +20,9 @@ import shareAction from '../../../../src/main/resources/META-INF/resources/js/ma
 import transformViewsItemProps from '../../../../src/main/resources/META-INF/resources/js/main_view/props_transformer/utils/transformViewsItemProps';
 
 jest.mock('@liferay/frontend-data-set-web', () => ({
+	getConfigParamName: (fdsName: string) => `${fdsName}_fdsConfig`,
 	replaceTokens: jest.fn(),
+	serializeFDSConfig: ({q}: {q: string}) => `SERIALIZED:${q}`,
 }));
 
 jest.mock('@liferay/frontend-js-item-selector-web', () => ({
@@ -276,6 +279,124 @@ describe('AssetsFDSPropsTransformer', () => {
 		});
 
 		expect(result.hideManagementBarInEmptyState).toBe(false);
+	});
+
+	describe('folder selected from the subscribed folder link', () => {
+		const FDS_NAME = 'com.liferay.site.cms.site.initializer-filesSection';
+
+		const transform = () =>
+			AssetsFDSPropsTransformer({
+				additionalProps: {
+					...mockAdditionalProps,
+					additionalAPIURLParameters:
+						'emptySearch=true&filter=folderId eq 10',
+				},
+				creationMenu: {primaryItems: []},
+				id: FDS_NAME,
+				views: [],
+			});
+
+		afterEach(() => {
+			sessionStorage.clear();
+
+			window.history.pushState({}, '', '/');
+		});
+
+		it('searches the folder, selects it and opens the info panel', () => {
+			storeSelectedFolder({
+				id: 1234,
+				parentObjectEntryFolderId: 10,
+				title: 'Brand Assets',
+			});
+
+			const result = transform();
+
+			expect(
+				new URLSearchParams(window.location.search).get(
+					`${FDS_NAME}_fdsConfig`
+				)
+			).toBe('SERIALIZED:Brand Assets');
+
+			expect(result.defaultSelectedItems).toEqual([
+				{embedded: {id: 1234}, placeholder: true},
+			]);
+
+			expect(result.defaultInfoPanelOpen).toBe(true);
+
+			expect(sessionStorage.length).toBe(0);
+		});
+
+		it('lists only the folder while its title is the search', () => {
+			storeSelectedFolder({
+				id: 1234,
+				parentObjectEntryFolderId: 10,
+				title: 'Brand Assets',
+			});
+
+			const result = transform();
+
+			expect(
+				result.additionalAPIURLParametersTransformer({
+					additionalAPIURLParameters:
+						'emptySearch=true&filter=folderId eq 10',
+					searchParam: 'Brand Assets',
+				})
+			).toBe(
+				"emptySearch=true&filter=entryClassPK eq 1234 and treePath/any(t:t eq '10')"
+			);
+		});
+
+		it('stops listing only the folder once the search changes', () => {
+			storeSelectedFolder({
+				id: 1234,
+				parentObjectEntryFolderId: 10,
+				title: 'Brand Assets',
+			});
+
+			const result = transform();
+
+			result.additionalAPIURLParametersTransformer({
+				additionalAPIURLParameters:
+					'emptySearch=true&filter=folderId eq 10',
+				searchParam: '',
+			});
+
+			expect(
+				result.additionalAPIURLParametersTransformer({
+					additionalAPIURLParameters:
+						'emptySearch=true&filter=folderId eq 10',
+					searchParam: 'Brand Assets',
+				})
+			).not.toContain('entryClassPK');
+		});
+
+		it('ignores and discards a folder stored for another listing', () => {
+			storeSelectedFolder({
+				id: 1234,
+				parentObjectEntryFolderId: 20,
+				title: 'Brand Assets',
+			});
+
+			const result = transform();
+
+			expect(window.location.search).toBe('');
+
+			expect(result.defaultSelectedItems).toBeUndefined();
+
+			expect(result.defaultInfoPanelOpen).toBe(false);
+
+			expect(sessionStorage.length).toBe(0);
+		});
+
+		it('selects nothing and keeps the info panel closed without a subscribed folder link', () => {
+			const result = transform();
+
+			expect(window.location.search).toBe('');
+
+			expect(result.defaultSelectedItems).toBeUndefined();
+
+			expect(result.defaultInfoPanelOpen).toBe(false);
+		});
 	});
 
 	it('marks the delete item action with the danger class', () => {
