@@ -5,8 +5,6 @@
 
 package com.liferay.portal.remote.cors.client.test;
 
-import com.liferay.portal.remote.cors.annotation.CORS;
-
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.core.Application;
@@ -17,7 +15,6 @@ import java.util.Set;
 /**
  * @author Marta Medio
  */
-@CORS
 @Path("/cors-app")
 public class CORSTestApplication extends Application {
 
