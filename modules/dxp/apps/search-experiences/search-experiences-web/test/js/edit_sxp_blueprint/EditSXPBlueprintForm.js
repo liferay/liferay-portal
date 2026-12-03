@@ -91,6 +91,19 @@ describe('EditSXPBlueprintForm', () => {
 		expect(titleElement).not.toBeNull();
 	});
 
+	it('renders the edit blueprint form when the configuration has no general configuration', async () => {
+		const {findByText} = renderEditSXPBlueprintForm({
+			initialConfiguration: {
+				...INITIAL_CONFIGURATION,
+				generalConfiguration: undefined,
+			},
+		});
+
+		const titleElement = await findByText('Test Title');
+
+		expect(titleElement).not.toBeNull();
+	});
+
 	it('renders the query elements', async () => {
 		const {container, findByText} = renderEditSXPBlueprintForm({
 			initialSXPElementInstances: QUERY_SXP_ELEMENTS.map(
