@@ -20,6 +20,7 @@ function main {
 	_run_test _test_aws_selects_liferay_chart_from_marketplace
 	_run_test _test_azure_enables_keda_with_identity
 	_run_test _test_azure_enables_observability_with_workspace
+	_run_test _test_defaults_the_envoy_proxy_service_annotations_by_cloud
 	_run_test _test_derives_argocd_access_from_the_configuration
 	_run_test _test_derives_the_gitops_repository_from_the_configuration
 	_run_test _test_derives_the_operator_and_node_pool_values_from_the_outputs
@@ -171,6 +172,12 @@ function _test_azure_enables_observability_with_workspace {
 	_assert "$(_render "azure" "$(_get_azure_outputs '{"prometheus_workspace_endpoint": {"value": "workspace-endpoint"}, "prometheus_workspace_id": {"value": "workspace-id"}}')")" '.observability.enabled and any(.observability.parameters[]; .name == "alloy.enabled" and .value == "true") and any(.observability.parameters[]; .name == "grafana-alloy.namespaceOverride" and .value == "observability") and any(.liferay.parameters[]; .name == "liferay-default.autoscaling.keda.prometheusTriggerMetadata.serverAddress" and .value == "workspace-endpoint")'
 }
 
+function _test_defaults_the_envoy_proxy_service_annotations_by_cloud {
+	_assert "$(_render "aws" "$(_get_aws_outputs)")" '.envoyProxyDefaults.serviceAnnotations == {"service.beta.kubernetes.io/aws-load-balancer-scheme": "internet-facing"} and ([.gateway, .argocd.gateway, .argoWorkflows.gateway] | all(.envoyProxy.serviceAnnotations | has("service.beta.kubernetes.io/aws-load-balancer-scheme") | not))' &&
+	_assert "$(_render "azure" "$(_get_azure_outputs)")" 'has("envoyProxyDefaults") | not' &&
+	_assert "$(_render "gcp" "$(_get_gcp_outputs)")" '.envoyProxyDefaults.serviceAnnotations == {"networking.gke.io/load-balancer-type": "External"} and (has("argocd") or has("argoWorkflows") | not)'
+}
+
 function _test_derives_argocd_access_from_the_configuration {
 	local bootstrap_values
 
@@ -182,7 +189,7 @@ function _test_derives_argocd_access_from_the_configuration {
 	bootstrap_values=$(_render "gcp" "$(_get_gcp_outputs)" '{"argocd": {"admin_login_enabled": false, "hostname": "argocd.example.com", "sso_credentials_secret_key": "liferay-credentials-argocd-sso", "tls_external_secret_key": "liferay-certificates-argocd"}}') &&
 	_assert_bootstrap_values "${bootstrap_values}" '.platformBaseOperators.argocd == {adminLoginEnabled: false, sso: {enabled: true}, url: "https://argocd.example.com"}' &&
 	_assert_bootstrap_values "${bootstrap_values}" '.platformBaseConfig.argocd.sso.credentialsSecretKey == "liferay-credentials-argocd-sso"' &&
-	_assert "${bootstrap_values}" '.argocd.gateway | .enabled and .hostname == "argocd.example.com" and .tls.externalSecretKey == "liferay-certificates-argocd" and (.envoyProxy.serviceAnnotations | length > 0)' &&
+	_assert "${bootstrap_values}" '.argocd.gateway | .enabled and .hostname == "argocd.example.com" and .tls.externalSecretKey == "liferay-certificates-argocd"' &&
 	_assert_bootstrap_values "$(_render "gcp" "$(_get_gcp_outputs)" '{"argocd": {"hostname": "argocd.example.com"}}')" '.platformBaseOperators.argocd.url == "http://argocd.example.com"'
 }
 

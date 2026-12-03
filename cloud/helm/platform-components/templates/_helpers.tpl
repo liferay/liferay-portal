@@ -46,6 +46,15 @@ liferay.com/observable: "true"
 pod-security.kubernetes.io/enforce: restricted
 {{- end -}}
 
+{{- define "liferay-platform.envoyService" -}}
+{{- with mergeOverwrite (dict) .root.Values.envoyProxyDefaults.serviceAnnotations .envoyProxy.serviceAnnotations -}}
+annotations:
+    {{- toYaml . | nindent 4 }}
+{{ end -}}
+externalTrafficPolicy: Local
+type: LoadBalancer
+{{- end -}}
+
 {{- define "liferay-platform.infrastructureRepositoryRevision" -}}
 {{- .Values.gitops.infrastructureRepository.revision | default .Values.gitops.repository.revision -}}
 {{- end -}}

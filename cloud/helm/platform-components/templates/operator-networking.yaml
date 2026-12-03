@@ -106,11 +106,7 @@ spec:
             envoyPDB:
                 maxUnavailable: 1
             envoyService:
-                {{- with $envoyProxy.serviceAnnotations }}
-                annotations:
-                    {{- toYaml . | nindent 20 }}
-                {{- end }}
-                externalTrafficPolicy: Local
+                {{- include "liferay-platform.envoyService" (dict "envoyProxy" $envoyProxy "root" $) | nindent 16 }}
         type: Kubernetes
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1

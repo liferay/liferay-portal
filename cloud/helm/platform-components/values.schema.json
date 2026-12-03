@@ -614,6 +614,20 @@
 			},
 			"type": "object"
 		},
+		"envoyProxyDefaults": {
+			"additionalProperties": false,
+			"description": "Defaults for every gateway's Envoy proxy, set by the bootstrap.",
+			"properties": {
+				"serviceAnnotations": {
+					"additionalProperties": {
+						"type": "string"
+					},
+					"description": "Annotations every gateway's proxy Service starts from. A gateway's envoyProxy.serviceAnnotations override them.",
+					"type": "object"
+				}
+			},
+			"type": "object"
+		},
 		"gateway": {
 			"additionalProperties": false,
 			"description": "Gateway for Liferay traffic.",

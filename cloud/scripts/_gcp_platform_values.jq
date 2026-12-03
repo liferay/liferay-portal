@@ -7,9 +7,6 @@ $configuration[0] as $configuration
 | $outputs.marketplace_filestore_ip.value as $marketplace_filestore_ip
 | $outputs.marketplace_volume_handle.value as $marketplace_volume_handle
 | ($configuration.terraform.platform.observability_config.enabled // false) as $observability_enabled
-| {
-	"networking.gke.io/load-balancer-type": "External"
-} as $operator_service_annotations
 | "https://monitoring.googleapis.com/v1/projects/\($deployment_context.projectId)/location/global/prometheus" as $prometheus_query_endpoint
 | {
 	platformBaseConfig: {
@@ -18,20 +15,6 @@ $configuration[0] as $configuration
 		},
 		platformComponents: {
 			values: {
-				argoWorkflows: {
-					gateway: {
-						envoyProxy: {
-							serviceAnnotations: $operator_service_annotations
-						}
-					}
-				},
-				argocd: {
-					gateway: {
-						envoyProxy: {
-							serviceAnnotations: $operator_service_annotations
-						}
-					}
-				},
 				database: {
 					engine: $configuration.setup.database.engine
 				},
@@ -54,6 +37,11 @@ $configuration[0] as $configuration
 							fsGroup: 1000,
 							fsGroupChangePolicy: "OnRootMismatch"
 						}
+					}
+				},
+				envoyProxyDefaults: {
+					serviceAnnotations: {
+						"networking.gke.io/load-balancer-type": "External"
 					}
 				},
 				infrastructure: {

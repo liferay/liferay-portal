@@ -12,7 +12,6 @@ $configuration[0] as $configuration
 | {
 	"service.beta.kubernetes.io/aws-load-balancer-healthcheck-protocol": "TCP",
 	"service.beta.kubernetes.io/aws-load-balancer-manage-backend-security-group-rules": "false",
-	"service.beta.kubernetes.io/aws-load-balancer-scheme": "internet-facing",
 	"service.beta.kubernetes.io/aws-load-balancer-type": "nlb"
 } as $operator_service_annotations
 | {
@@ -52,6 +51,11 @@ $configuration[0] as $configuration
 						}
 					}
 				},
+				envoyProxyDefaults: {
+					serviceAnnotations: {
+						"service.beta.kubernetes.io/aws-load-balancer-scheme": "internet-facing"
+					}
+				},
 				gateway: {
 					envoyProxy: {
 						serviceAnnotations: {
@@ -60,7 +64,6 @@ $configuration[0] as $configuration
 							"service.beta.kubernetes.io/aws-load-balancer-healthcheck-protocol": "TCP",
 							"service.beta.kubernetes.io/aws-load-balancer-manage-backend-security-group-rules": "false",
 							"service.beta.kubernetes.io/aws-load-balancer-nlb-target-type": "ip",
-							"service.beta.kubernetes.io/aws-load-balancer-scheme": "internet-facing",
 							"service.beta.kubernetes.io/aws-load-balancer-target-group-attributes": "proxy_protocol_v2.enabled=true",
 							"service.beta.kubernetes.io/aws-load-balancer-type": "external"
 						}

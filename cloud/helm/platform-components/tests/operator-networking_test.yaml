@@ -306,6 +306,36 @@ tests:
                     hostname: workflows.liferay.test
                 namespace: custom-workflows
     -   asserts:
+            -   documentSelector:
+                    path: metadata.name
+                    value: argocd-gateway-proxy-config
+                equal:
+                    path: spec.provider.kubernetes.envoyService.annotations
+                    value:
+                        example.com/scheme: internal
+            -   documentSelector:
+                    path: metadata.name
+                    value: argo-workflows-gateway-proxy-config
+                equal:
+                    path: spec.provider.kubernetes.envoyService.annotations
+                    value:
+                        example.com/scheme: external
+        it: Lets each gateway override the proxy defaults
+        set:
+            argoWorkflows:
+                gateway:
+                    enabled: true
+                    hostname: argo-workflows.liferay.test
+            argocd:
+                gateway:
+                    enabled: true
+                    envoyProxy:
+                        serviceAnnotations:
+                            example.com/scheme: internal
+                    hostname: argocd.liferay.test
+            envoyProxyDefaults.serviceAnnotations:
+                example.com/scheme: external
+    -   asserts:
             -   documentIndex: 4
                 isKind:
                     of: HTTPRoute

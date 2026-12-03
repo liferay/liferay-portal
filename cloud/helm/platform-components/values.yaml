@@ -270,6 +270,8 @@ envoyGateway:
             replicas: 2
         podDisruptionBudget:
             maxUnavailable: 1
+envoyProxyDefaults:
+    serviceAnnotations: {}
 gateway:
     className: liferay-gateway-class
     envoyProxy:
