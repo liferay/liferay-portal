@@ -141,6 +141,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Service Holder Usage](validations/branch/service-holder-usage.md) (static)
 
+1. [Strict Builder](validations/branch/strict-builder.md) (static)
+
 1. [BeanParamUtil Getter](validations/branch/bean-param-util-getter.md) (static)
 
 1. [HTML Escaping](validations/branch/html-escaping.md) (static)
