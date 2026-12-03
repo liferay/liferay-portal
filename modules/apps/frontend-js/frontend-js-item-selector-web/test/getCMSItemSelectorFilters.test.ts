@@ -76,7 +76,13 @@ describe('getCMSItemSelectorFilters', () => {
 		const authorFilter = filters.find(
 			(f) => f.id === 'creatorId'
 		) as ISelectionFilterConfig;
+		expect(authorFilter?.apiURL).toBe(
+			'/o/headless-cms/v1.0/asset-creators'
+		);
 		expect(authorFilter?.autocompleteEnabled).toBe(true);
+		expect(authorFilter?.entityFieldType).toBe(EEntityFieldType.INTEGER);
+		expect(authorFilter?.itemKey).toBe('id');
+		expect(authorFilter?.itemLabel).toBe('name');
 
 		const statusFilter = filters.find(
 			(f) => f.id === 'status'

@@ -167,7 +167,7 @@ describe('GovernanceService.getContributors', () => {
 		);
 	});
 
-	it('resolves each contributor name and marks deleted users', async () => {
+	it('resolves the contributor names from the content creators and marks deleted users', async () => {
 		mockContributorsSearch(
 			[
 				{frequency: 5, term: '1'},
@@ -176,28 +176,19 @@ describe('GovernanceService.getContributors', () => {
 			10
 		);
 
-		const getSpy = jest
-			.spyOn(ApiHelper, 'get')
-			.mockImplementation(async (url) =>
-				url.endsWith('/1')
-					? ({data: {name: 'Daniel Reyes'}, error: null} as any)
-					: ({
-							data: null,
-							error: 'an-unexpected-error-occurred',
-							status: 'NOT_FOUND',
-						} as any)
-			);
+		const getSpy = jest.spyOn(ApiHelper, 'get').mockResolvedValue({
+			data: {items: [{id: 1, name: 'Daniel Reyes'}], totalCount: 1},
+			error: null,
+		} as any);
 
 		const {data, error} = await GovernanceService.getContributors(
 			'someFilter',
 			[]
 		);
 
+		expect(getSpy).toHaveBeenCalledTimes(1);
 		expect(getSpy).toHaveBeenCalledWith(
-			'/o/headless-admin-user/v1.0/user-accounts/1'
-		);
-		expect(getSpy).toHaveBeenCalledWith(
-			'/o/headless-admin-user/v1.0/user-accounts/2'
+			'/o/headless-cms/v1.0/asset-creators?filter=id+in+%281%2C2%29'
 		);
 		expect(error).toBeNull();
 		expect(data).toEqual({
@@ -209,13 +200,13 @@ describe('GovernanceService.getContributors', () => {
 		});
 	});
 
-	it('returns the error when a contributor cannot be resolved', async () => {
+	it('returns the error when the creators cannot be retrieved', async () => {
 		mockContributorsSearch([{frequency: 5, term: '1'}], 5);
 
 		jest.spyOn(ApiHelper, 'get').mockResolvedValue({
 			data: null,
-			error: 'Forbidden',
-			status: 'FORBIDDEN',
+			error: 'an-unexpected-error-occurred',
+			status: 'INTERNAL_SERVER_ERROR',
 		} as any);
 
 		const {data, error} = await GovernanceService.getContributors(
@@ -224,7 +215,7 @@ describe('GovernanceService.getContributors', () => {
 		);
 
 		expect(data).toBeNull();
-		expect(error).toBe('Forbidden');
+		expect(error).toBe('an-unexpected-error-occurred');
 	});
 });
 

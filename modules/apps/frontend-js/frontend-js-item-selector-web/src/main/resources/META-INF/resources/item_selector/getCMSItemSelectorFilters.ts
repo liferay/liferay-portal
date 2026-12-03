@@ -54,7 +54,7 @@ export function getCMSItemSelectorFilters(
 			type: 'selection',
 		},
 		{
-			apiURL: `/o/headless-admin-user/v1.0/user-accounts`,
+			apiURL: '/o/headless-cms/v1.0/asset-creators',
 			autocompleteEnabled: true,
 			entityFieldType: EEntityFieldType.INTEGER,
 			id: 'creatorId',
