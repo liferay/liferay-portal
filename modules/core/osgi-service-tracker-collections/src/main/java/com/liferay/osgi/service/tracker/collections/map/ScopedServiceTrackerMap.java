@@ -5,6 +5,10 @@
 
 package com.liferay.osgi.service.tracker.collections.map;
 
+import java.util.Set;
+
+import org.osgi.annotation.versioning.ProviderType;
+
 /**
  * Represents a {@code ServiceTrackerMap} that also checks for portal instance
  * specialization. A best match is registered for both the portal instance and
@@ -15,10 +19,13 @@ package com.liferay.osgi.service.tracker.collections.map;
  * @author Carlos Sierra Andrés
  * @see    com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap
  */
+@ProviderType
 public interface ScopedServiceTrackerMap<T> {
 
 	public void close();
 
 	public T getService(long companyId, String key);
+
+	public Set<String> keySet(long companyId);
 
 }
