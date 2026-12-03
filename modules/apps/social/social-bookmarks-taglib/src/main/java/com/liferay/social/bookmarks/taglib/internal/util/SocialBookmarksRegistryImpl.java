@@ -5,6 +5,7 @@
 
 package com.liferay.social.bookmarks.taglib.internal.util;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerList;
 import com.liferay.osgi.service.tracker.collections.list.ServiceTrackerListFactory;
 import com.liferay.osgi.service.tracker.collections.map.PropertyServiceReferenceComparator;
@@ -58,19 +59,21 @@ public class SocialBookmarksRegistryImpl implements SocialBookmarksRegistry {
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_serviceTrackerList = ServiceTrackerListFactory.open(
-			bundleContext, SocialBookmark.class, "(social.bookmarks.type=*)",
-			new SocialBookmarkTypeServiceTrackerCustomizer(),
-			new PropertyServiceReferenceComparator<>(
-				"social.bookmarks.priority"));
-		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, SocialBookmark.class, "social.bookmarks.type");
+		_serviceTrackerList = _activationScope.add(
+			ServiceTrackerListFactory.open(
+				bundleContext, SocialBookmark.class,
+				"(social.bookmarks.type=*)",
+				new SocialBookmarkTypeServiceTrackerCustomizer(),
+				new PropertyServiceReferenceComparator<>(
+					"social.bookmarks.priority")));
+		_serviceTrackerMap = _activationScope.add(
+			ServiceTrackerMapFactory.openSingleValueMap(
+				bundleContext, SocialBookmark.class, "social.bookmarks.type"));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceTrackerList.close();
-		_serviceTrackerMap.close();
+		_activationScope.close();
 	}
 
 	private boolean _isDeprecatedSocialBookmark(String type) {
@@ -98,6 +101,7 @@ public class SocialBookmarksRegistryImpl implements SocialBookmarksRegistry {
 	private static final Log _log = LogFactoryUtil.getLog(
 		SocialBookmarksRegistryImpl.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private ServiceTrackerList<String> _serviceTrackerList;
 	private ServiceTrackerMap<String, SocialBookmark> _serviceTrackerMap;
 
