@@ -138,10 +138,11 @@ public class ImportPreviewUtil {
 		sb.append(jsonObject.getString("message"));
 
 		for (int i = 0; i < messageListItemsJSONArray.length(); i++) {
+			sb.append(StringPool.NEW_LINE);
+
 			JSONObject messageListItemJSONObject =
 				messageListItemsJSONArray.getJSONObject(i);
 
-			sb.append(StringPool.NEW_LINE);
 			sb.append(messageListItemJSONObject.getString("type"));
 
 			String site = messageListItemJSONObject.getString("site");
