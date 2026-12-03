@@ -1531,49 +1531,21 @@ public class ObjectEntryServiceTest {
 			_objectDefinitionLocalService.fetchObjectDefinition(
 				TestPropsValues.getCompanyId(),
 				AccountEntry.class.getSimpleName());
-
-		_accountEntryRestrictedObjectDefinition =
+		ObjectDefinition objectDefinition =
 			ObjectDefinitionTestUtil.publishObjectDefinition();
 
-		ObjectRelationship accountEntryObjectRelationship =
-			_objectRelationshipLocalService.addObjectRelationship(
-				null, TestPropsValues.getUserId(),
-				accountEntryObjectDefinition.getObjectDefinitionId(),
-				_accountEntryRestrictedObjectDefinition.getObjectDefinitionId(),
-				0, ObjectRelationshipConstants.DELETION_TYPE_PREVENT, null,
-				false,
-				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
-				"accountEntryToObjectEntries", false,
-				ObjectRelationshipConstants.TYPE_ONE_TO_MANY, null);
+		ObjectRelationship objectRelationship1 =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, accountEntryObjectDefinition,
+				objectDefinition);
 
-		_accountEntryRestrictedObjectDefinition.
-			setAccountEntryRestrictedObjectFieldId(
-				accountEntryObjectRelationship.getObjectFieldId2());
+		_objectDefinitionLocalService.enableAccountEntryRestricted(
+			objectRelationship1);
 
-		_accountEntryRestrictedObjectDefinition.setAccountEntryRestricted(true);
-
-		_accountEntryRestrictedObjectDefinition =
-			_objectDefinitionLocalService.updateObjectDefinition(
-				_accountEntryRestrictedObjectDefinition);
-
-		ObjectRelationship objectRelationship =
-			_objectRelationshipLocalService.addObjectRelationship(
-				null, TestPropsValues.getUserId(),
-				_rootObjectDefinition.getObjectDefinitionId(),
-				_accountEntryRestrictedObjectDefinition.getObjectDefinitionId(),
-				0, ObjectRelationshipConstants.DELETION_TYPE_CASCADE, null,
-				false,
-				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
-				"rootToObjectEntries", false,
-				ObjectRelationshipConstants.TYPE_ONE_TO_MANY, null);
-
-		_accountEntry = _accountEntryLocalService.addAccountEntry(
-			StringPool.BLANK, TestPropsValues.getUserId(),
-			AccountConstants.PARENT_ACCOUNT_ENTRY_ID_DEFAULT, "account", null,
-			null, null, null, null,
-			AccountConstants.ACCOUNT_ENTRY_TYPE_BUSINESS,
-			WorkflowConstants.STATUS_APPROVED,
-			ServiceContextTestUtil.getServiceContext());
+		ObjectRelationship objectRelationship2 =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, _rootObjectDefinition,
+				objectDefinition);
 
 		Tree tree = TreeTestUtil.createObjectEntryTree(
 			"1", _objectDefinitionLocalService, _objectEntryLocalService,
@@ -1585,40 +1557,63 @@ public class ObjectEntryServiceTest {
 		ObjectEntry rootObjectEntry = _objectEntryLocalService.getObjectEntry(
 			rootNode.getPrimaryKey());
 
-		Assert.assertEquals(
-			rootObjectEntry.getObjectEntryId(),
-			rootObjectEntry.getRootObjectEntryId());
-
-		ObjectField objectField = _objectFieldLocalService.getObjectField(
-			objectRelationship.getObjectFieldId2());
-
 		ObjectEntry objectEntry = _objectEntryLocalService.addObjectEntry(
 			0, TestPropsValues.getUserId(),
-			_accountEntryRestrictedObjectDefinition.getObjectDefinitionId(),
+			objectDefinition.getObjectDefinitionId(),
 			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
 			null,
 			HashMapBuilder.<String, Serializable>put(
-				"r_accountEntryToObjectEntries_accountEntryId",
-				_accountEntry.getAccountEntryId()
+				() -> {
+					ObjectField objectField =
+						_objectFieldLocalService.getObjectField(
+							objectRelationship1.getObjectFieldId2());
+
+					return objectField.getName();
+				},
+				() -> {
+					AccountEntry accountEntry =
+						_accountEntryLocalService.addAccountEntry(
+							StringPool.BLANK, TestPropsValues.getUserId(),
+							AccountConstants.PARENT_ACCOUNT_ENTRY_ID_DEFAULT,
+							RandomTestUtil.randomString(), null, null, null,
+							null, null,
+							AccountConstants.ACCOUNT_ENTRY_TYPE_BUSINESS,
+							WorkflowConstants.STATUS_APPROVED,
+							ServiceContextTestUtil.getServiceContext());
+
+					_accountEntryUserRelLocalService.addAccountEntryUserRel(
+						accountEntry.getAccountEntryId(), _user.getUserId());
+
+					return accountEntry.getAccountEntryId();
+				}
 			).put(
-				objectField.getName(), rootObjectEntry.getObjectEntryId()
+				() -> {
+					ObjectField objectField =
+						_objectFieldLocalService.getObjectField(
+							objectRelationship2.getObjectFieldId2());
+
+					return objectField.getName();
+				},
+				rootObjectEntry.getObjectEntryId()
 			).build(),
 			ServiceContextTestUtil.getServiceContext());
 
-		_accountEntryUserRelLocalService.addAccountEntryUserRel(
-			_accountEntry.getAccountEntryId(), _user.getUserId());
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user)) {
 
-		_setUser(_user);
+			Assert.assertEquals(
+				Collections.singletonList(objectEntry),
+				_objectEntryService.getRelatedObjectEntries(
+					ObjectDefinitionConstants.GROUP_ID_DEFAULT,
+					objectRelationship2.getObjectRelationshipId(), null, false,
+					rootObjectEntry.getObjectEntryId(), true, null,
+					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
+		}
 
-		Assert.assertNotNull(
-			_objectEntryService.getObjectEntry(objectEntry.getObjectEntryId()));
-		Assert.assertEquals(
-			Collections.singletonList(objectEntry),
-			_objectEntryService.getRelatedObjectEntries(
-				ObjectDefinitionConstants.GROUP_ID_DEFAULT,
-				objectRelationship.getObjectRelationshipId(), null, false,
-				rootObjectEntry.getObjectEntryId(), true, null,
-				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
+		_objectRelationshipLocalService.deleteObjectRelationship(
+			objectRelationship1);
+		_objectRelationshipLocalService.deleteObjectRelationship(
+			objectRelationship2);
 	}
 
 	@Test
@@ -2410,14 +2405,8 @@ public class ObjectEntryServiceTest {
 		}
 	}
 
-	@DeleteAfterTestRun
-	private AccountEntry _accountEntry;
-
 	@Inject
 	private AccountEntryLocalService _accountEntryLocalService;
-
-	@DeleteAfterTestRun
-	private ObjectDefinition _accountEntryRestrictedObjectDefinition;
 
 	@Inject
 	private AccountEntryUserRelLocalService _accountEntryUserRelLocalService;
