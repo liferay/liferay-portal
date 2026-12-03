@@ -334,6 +334,7 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purge(null, _mockBaseModel(otherGroupId, plid));
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
 			_cdnProvider
@@ -372,6 +373,7 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purgeAll(_COMPANY_ID);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
 			_cdnProvider
@@ -408,6 +410,7 @@ public class CDNPurgeManagerImplTest {
 
 		Mockito.verifyNoInteractions(_cdnProvider);
 
+		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
@@ -532,6 +535,67 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
 	}
 
+	@Test
+	@TestInfo("LPD-118900")
+	public void testPurgeCacheTagsWithLaterChanges() throws Exception {
+		Mockito.when(
+			_cdnProvider.purgeByCacheTags(
+				Mockito.any(), Mockito.eq(_cdnConfiguration),
+				Mockito.eq(_CREDENTIAL), Mockito.eq(true))
+		).thenReturn(
+			200
+		);
+
+		_cdnPurgeManagerImpl.purgeByCacheTags(_COMPANY_ID, Arrays.asList("a"));
+
+		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+
+		Mockito.verify(
+			_cdnProvider
+		).purgeByCacheTags(
+			Arrays.asList("a"), _cdnConfiguration, _CREDENTIAL, true
+		);
+
+		_cdnPurgeManagerImpl.purgeByCacheTags(_COMPANY_ID, Arrays.asList("b"));
+
+		Mockito.clearInvocations(_cdnProvider);
+
+		_cdnPurgeManagerImpl.purgeByCacheTags(_COMPANY_ID, Arrays.asList("a"));
+
+		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+
+		Mockito.verifyNoInteractions(_cdnProvider);
+
+		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+
+		Mockito.verify(
+			_cdnProvider
+		).purgeByCacheTags(
+			Arrays.asList("b", "a"), _cdnConfiguration, _CREDENTIAL, true
+		);
+
+		Mockito.verifyNoInteractions(_scheduledExecutorService);
+
+		Mockito.when(
+			_cdnConfiguration.coalesceWindowMs()
+		).thenReturn(
+			0L
+		);
+
+		_cdnPurgeManagerImpl.purgeByCacheTags(_COMPANY_ID, Arrays.asList("c"));
+		_cdnPurgeManagerImpl.purgeByCacheTags(_COMPANY_ID, Arrays.asList("d"));
+
+		_runScheduledRunnable(0);
+
+		Mockito.verify(
+			_cdnProvider
+		).purgeByCacheTags(
+			Arrays.asList("c", "d"), _cdnConfiguration, _CREDENTIAL, true
+		);
+
+		Mockito.verifyNoInteractions(_scheduledExecutorService);
+	}
+
 	private BaseModel<?> _mockBaseModel(long groupId, long... plids)
 		throws Exception {
 
@@ -599,7 +663,8 @@ public class CDNPurgeManagerImplTest {
 		runnable.run();
 	}
 
-	private static final long _COALESCE_WINDOW_MS = RandomTestUtil.randomLong();
+	private static final long _COALESCE_WINDOW_MS = RandomTestUtil.randomInt(
+		1000, 10000);
 
 	private static final long _COMPANY_ID = RandomTestUtil.randomLong();
 
