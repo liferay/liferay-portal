@@ -6,15 +6,27 @@
 package com.liferay.headless.commerce.admin.shipment.internal.dto.v1_0.converter;
 
 import com.liferay.commerce.constants.CommerceShipmentConstants;
+import com.liferay.commerce.model.CommerceOrder;
+import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.model.CommerceShipment;
+import com.liferay.commerce.model.CommerceShipmentItem;
+import com.liferay.commerce.service.CommerceOrderItemLocalService;
+import com.liferay.commerce.service.CommerceShipmentItemLocalService;
 import com.liferay.commerce.service.CommerceShipmentLocalService;
 import com.liferay.headless.commerce.admin.shipment.dto.v1_0.Shipment;
 import com.liferay.headless.commerce.admin.shipment.dto.v1_0.Status;
+import com.liferay.headless.commerce.admin.shipment.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.OrderByComparatorFactoryUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.language.LanguageResources;
 import com.liferay.portal.vulcan.custom.field.CustomFieldsUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
+import com.liferay.portal.vulcan.fields.NestedFieldsSupplier;
+
+import java.util.List;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -46,12 +58,22 @@ public class ShipmentDTOConverter
 			_commerceShipmentLocalService.getCommerceShipment(
 				(Long)dtoConverterContext.getId());
 
+		CommerceOrder commerceOrder = _getCommerceOrder(
+			commerceShipment.getCommerceShipmentId());
+
 		return new Shipment() {
 			{
 				setAccountId(commerceShipment::getCommerceAccountId);
 				setActions(dtoConverterContext::getActions);
 				setCarrier(commerceShipment::getCarrier);
 				setCreateDate(commerceShipment::getCreateDate);
+				setCreator(
+					() -> NestedFieldsSupplier.supply(
+						"creator",
+						fieldName -> CreatorUtil.toCreator(
+							_portal,
+							_userLocalService.fetchUser(
+								commerceShipment.getUserId()))));
 				setCustomFields(
 					() -> CustomFieldsUtil.toCustomFields(
 						dtoConverterContext.isAcceptAllLanguages(),
@@ -59,11 +81,29 @@ public class ShipmentDTOConverter
 						commerceShipment.getCommerceShipmentId(),
 						commerceShipment.getCompanyId(),
 						dtoConverterContext.getLocale()));
+				setDateCreated(commerceShipment::getCreateDate);
+				setDateModified(commerceShipment::getModifiedDate);
 				setExpectedDate(commerceShipment::getExpectedDate);
 				setExternalReferenceCode(
 					commerceShipment::getExternalReferenceCode);
 				setId(commerceShipment::getCommerceShipmentId);
 				setModifiedDate(commerceShipment::getModifiedDate);
+				setOrderExternalReferenceCode(
+					() -> {
+						if (commerceOrder == null) {
+							return null;
+						}
+
+						return commerceOrder.getExternalReferenceCode();
+					});
+				setOrderId(
+					() -> {
+						if (commerceOrder == null) {
+							return null;
+						}
+
+						return commerceOrder.getCommerceOrderId();
+					});
 				setShippingAddressId(commerceShipment::getCommerceAddressId);
 				setShippingDate(commerceShipment::getShippingDate);
 				setShippingMethodId(
@@ -94,10 +134,49 @@ public class ShipmentDTOConverter
 		};
 	}
 
+	private CommerceOrder _getCommerceOrder(long commerceShipmentId)
+		throws Exception {
+
+		List<CommerceShipmentItem> commerceShipmentItems =
+			_commerceShipmentItemLocalService.getCommerceShipmentItems(
+				commerceShipmentId, 0, 1,
+				OrderByComparatorFactoryUtil.create(
+					"CommerceShipmentItem", "commerceShipmentItemId", true));
+
+		if (commerceShipmentItems.isEmpty()) {
+			return null;
+		}
+
+		CommerceShipmentItem commerceShipmentItem = commerceShipmentItems.get(
+			0);
+
+		CommerceOrderItem commerceOrderItem =
+			_commerceOrderItemLocalService.fetchCommerceOrderItem(
+				commerceShipmentItem.getCommerceOrderItemId());
+
+		if (commerceOrderItem == null) {
+			return null;
+		}
+
+		return commerceOrderItem.getCommerceOrder();
+	}
+
+	@Reference
+	private CommerceOrderItemLocalService _commerceOrderItemLocalService;
+
+	@Reference
+	private CommerceShipmentItemLocalService _commerceShipmentItemLocalService;
+
 	@Reference
 	private CommerceShipmentLocalService _commerceShipmentLocalService;
 
 	@Reference
 	private Language _language;
+
+	@Reference
+	private Portal _portal;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }
