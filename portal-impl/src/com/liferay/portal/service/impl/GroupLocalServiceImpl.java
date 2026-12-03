@@ -3910,22 +3910,9 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 			null, null, null, 0, 0, null);
 	}
 
-	/**
-	 * Updates the group's friendly URL.
-	 *
-	 * @param  groupId the primary key of the group
-	 * @param  friendlyURL the group's new friendlyURL (optionally
-	 *         <code>null</code>)
-	 * @return the group
-	 * @throws PortalException if a portal exception occurred
-	 */
 	@Override
-	public Group updateFriendlyURL(long groupId, String friendlyURL)
+	public Group updateFriendlyURL(Group group, String friendlyURL)
 		throws PortalException {
-
-		groupPersistence.flush();
-
-		Group group = groupPersistence.findByPrimaryKey(groupId);
 
 		if (group.isUser()) {
 			User user = userPersistence.findByPrimaryKey(group.getClassPK());
@@ -3938,7 +3925,7 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 		}
 
 		friendlyURL = getFriendlyURL(
-			group.getCompanyId(), groupId, group.getClassNameId(),
+			group.getCompanyId(), group.getGroupId(), group.getClassNameId(),
 			group.getClassPK(), StringPool.BLANK, friendlyURL);
 
 		if (group.isUser()) {
@@ -3955,6 +3942,25 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 		group.setFriendlyURL(friendlyURL);
 
 		return groupPersistence.update(group);
+	}
+
+	/**
+	 * Updates the group's friendly URL.
+	 *
+	 * @param  groupId the primary key of the group
+	 * @param  friendlyURL the group's new friendlyURL (optionally
+	 *         <code>null</code>)
+	 * @return the group
+	 * @throws PortalException if a portal exception occurred
+	 */
+	@Override
+	public Group updateFriendlyURL(long groupId, String friendlyURL)
+		throws PortalException {
+
+		groupPersistence.flush();
+
+		return updateFriendlyURL(
+			groupPersistence.findByPrimaryKey(groupId), friendlyURL);
 	}
 
 	@Override
