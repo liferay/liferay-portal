@@ -68,7 +68,7 @@ public class
 	@TestInfo("LPD-116061")
 	public void testIsShow() throws Exception {
 		_testIsShow();
-		_testIsShowInCompanyGroup();
+		_testIsShowWithCompanyGroup();
 		_testIsShowWithMVCRenderCommandName();
 		_testIsShowWithoutLayoutPageTemplatesAdminDisplayContext();
 		_testIsShowWithoutPermission();
@@ -136,7 +136,7 @@ public class
 				_getMockHttpServletRequest(TestPropsValues.getUser())));
 	}
 
-	private void _testIsShowInCompanyGroup() throws Exception {
+	private void _testIsShowWithCompanyGroup() throws Exception {
 		MockHttpServletRequest mockHttpServletRequest =
 			_getMockHttpServletRequest(TestPropsValues.getUser());
 
