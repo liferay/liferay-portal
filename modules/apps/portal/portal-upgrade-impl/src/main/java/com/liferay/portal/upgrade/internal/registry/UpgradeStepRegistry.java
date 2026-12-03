@@ -74,8 +74,7 @@ public class UpgradeStepRegistry implements UpgradeStepRegistrator.Registry {
 			return;
 		}
 
-		StackTraceElement callerStackTraceElement =
-			_getCallerStackTraceElement();
+		StackTraceElement callerStackTraceElement = null;
 		List<StackTraceElement> sourceStackTraceElements = new ArrayList<>();
 		List<UpgradeStep> upgradeStepsList = new ArrayList<>();
 
@@ -92,6 +91,10 @@ public class UpgradeStepRegistry implements UpgradeStepRegistrator.Registry {
 				}
 			}
 			else {
+				if (callerStackTraceElement == null) {
+					callerStackTraceElement = _getCallerStackTraceElement();
+				}
+
 				sourceStackTraceElements.add(callerStackTraceElement);
 				upgradeStepsList.add(upgradeStep);
 			}
