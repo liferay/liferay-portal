@@ -9,6 +9,7 @@ import {loginTest} from '../../../fixtures/loginTest';
 import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import {getRandomInt} from '../../../utils/getRandomInt';
 import getRandomString from '../../../utils/getRandomString';
+import {waitForAlert} from '../../../utils/waitForAlert';
 import {cmsPagesTest} from '../../site-cms-site-initializer/main/fixtures/cmsPagesTest';
 import {structureBuilderPagesTest} from '../../site-cms-site-initializer/structure-builder/fixtures/structureBuilderPagesTest';
 import {pimPagesTest} from './fixtures/pimPagesTest';
@@ -37,28 +38,33 @@ async function createProduct(
 
 	if (type) {
 		await clickAndExpectToBeVisible({
-			target: productPage.title,
+			target: productPage.sku,
 			trigger: productPage.getTab('Details'),
 		});
 	}
 
-	await productPage.sku.fill(getRandomString());
+	const sku = getRandomString();
+
+	await productPage.sku.fill(sku);
 	await productPage.title.fill(title);
 
 	await productPage.save();
 
 	await expect(productsPage.getProduct(title)).toBeVisible();
+
+	return sku;
 }
 
 async function openRelationships(
 	title: string,
 	productPage: ProductPage,
 	productRelationshipsPage: ProductRelationshipsPage,
-	productsPage: ProductsPage
+	productsPage: ProductsPage,
+	filter: string = title
 ) {
 	await productsPage.goto();
 
-	await productsPage.openProductEditor(title);
+	await productsPage.openProductEditor(title, filter);
 
 	await clickAndExpectToBeVisible({
 		target: productRelationshipsPage.addRelationshipButton,
@@ -307,6 +313,121 @@ test(
 
 			await productsPage.deleteProduct(productTitle1);
 			await productsPage.deleteProduct(productTitle2);
+		}
+	}
+);
+
+test(
+	'Generate the variants of a product from the products list',
+	{tag: ['@LPD-115757']},
+	async ({
+		page,
+		picklistBuilderPage,
+		productPage,
+		productRelationshipsPage,
+		productStructuresPage,
+		productsPage,
+		structureBuilderPage,
+	}) => {
+		const productTitle = `Product${getRandomInt()}`;
+		const structureLabel = `ProductType${getRandomInt()}`;
+
+		try {
+			await test.step('Create a product type with two lists', async () => {
+				const fields = [
+					{
+						label: 'Color',
+						options: ['Black', 'White'],
+						picklist: getRandomString(),
+					},
+					{
+						label: 'Size',
+						options: ['S', 'M'],
+						picklist: getRandomString(),
+					},
+				];
+
+				for (const {options, picklist} of fields) {
+					await picklistBuilderPage.goto();
+
+					await picklistBuilderPage.nameInput.fill(picklist);
+
+					for (const option of options) {
+						await picklistBuilderPage.addOption(option);
+					}
+
+					await picklistBuilderPage.savePicklist();
+				}
+
+				await productStructuresPage.goto();
+
+				await structureBuilderPage.selectStructure();
+
+				await structureBuilderPage.changeStructureSettings({
+					label: structureLabel,
+				});
+
+				for (const {label, picklist} of fields) {
+					await structureBuilderPage.addField('Select from List');
+
+					await structureBuilderPage.changeFieldSettings({
+						label,
+						picklist,
+					});
+				}
+
+				await structureBuilderPage.saveStructure({timeout: 20000});
+
+				await structureBuilderPage.publishStructure();
+			});
+
+			const sku = await createProduct(
+				productTitle,
+				productPage,
+				productsPage,
+				structureLabel
+			);
+
+			await test.step('Generate the variants of every combination', async () => {
+				await productsPage.goto();
+
+				await productsPage.openGenerateVariants({
+					filter: productTitle,
+					optionLabels: ['Color', 'Size'],
+				});
+
+				await expect(productsPage.generateVariantsDialog).toContainText(
+					'Color (2) × Size (2) = 4 combinations: 4 new variants.'
+				);
+
+				await expect(productsPage.generateVariantsButton).toHaveText(
+					'Generate 4 Variants'
+				);
+
+				await productsPage.generateVariantsButton.click();
+
+				await waitForAlert(
+					page,
+					`Success:4 variants of ${productTitle} were generated.`
+				);
+			});
+
+			await test.step('The variants are related to the product', async () => {
+				await openRelationships(
+					productTitle,
+					productPage,
+					productRelationshipsPage,
+					productsPage,
+					sku
+				);
+
+				await expect(productRelationshipsPage.rows).toHaveCount(5);
+			});
+		}
+		finally {
+			await productsPage.goto();
+
+			await productsPage.deleteProducts(productTitle);
 		}
 	}
 );

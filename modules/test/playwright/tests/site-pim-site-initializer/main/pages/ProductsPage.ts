@@ -13,6 +13,8 @@ export class ProductsPage {
 	readonly dataSetFragmentPage: DataSetPage;
 	readonly deleteConfirmationButton: Locator;
 	readonly generalTab: Locator;
+	readonly generateVariantsButton: Locator;
+	readonly generateVariantsDialog: Locator;
 	readonly loadingAnimation: Locator;
 	readonly newButton: Locator;
 	readonly page: Page;
@@ -30,6 +32,12 @@ export class ProductsPage {
 			.locator('.modal-content')
 			.getByRole('button', {name: 'Delete'});
 		this.generalTab = page.getByRole('tab', {name: 'General'});
+		this.generateVariantsButton = page
+			.getByRole('dialog', {name: 'Generate Variants'})
+			.getByRole('button', {name: /^Generate/});
+		this.generateVariantsDialog = page.getByRole('dialog', {
+			name: 'Generate Variants',
+		});
 		this.loadingAnimation = page.locator('.loading-animation').nth(0);
 		this.newButton = page.getByTestId('fdsCreationActionButton');
 		this.page = page;
@@ -60,8 +68,43 @@ export class ProductsPage {
 		await this.getProduct(name).waitFor({state: 'hidden'});
 	}
 
-	getProduct(name: string) {
-		return this.dataSetFragmentPage.getRow(name).getByRole('link', {name});
+	async deleteProducts(name: string) {
+		await this.search(name);
+
+		await expect(
+			this.dataSetFragmentPage.table.bodyRows.filter({hasNotText: name})
+		).toHaveCount(0);
+
+		await this.page.getByLabel('Select All Items on the Page').check();
+
+		await this.dataSetFragmentPage.execBulkItemAction({action: 'Delete'});
+
+		await expect(this.dataSetFragmentPage.getRow(name)).toHaveCount(0);
+	}
+
+	getProduct(name: string, filter: string = name) {
+		return this.dataSetFragmentPage
+			.getRow(filter)
+			.getByRole('link', {name});
+	}
+
+	async openGenerateVariants({
+		filter,
+		optionLabels,
+	}: {
+		filter: string;
+		optionLabels: string[];
+	}) {
+		await this.dataSetFragmentPage.execItemAction({
+			action: 'Generate Variants',
+			filter,
+		});
+
+		for (const optionLabel of optionLabels) {
+			await this.generateVariantsDialog
+				.getByRole('checkbox', {name: `Select ${optionLabel}`})
+				.check();
+		}
 	}
 
 	getSpaceOption(space: string) {
@@ -138,8 +181,8 @@ export class ProductsPage {
 		}
 	}
 
-	async openProductEditor(name: string) {
-		await this.getProduct(name).click();
+	async openProductEditor(name: string, filter: string = name) {
+		await this.getProduct(name, filter).click();
 
 		await this.generalTab.waitFor();
 
