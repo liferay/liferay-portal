@@ -520,6 +520,19 @@ public class SegmentsEntryLocalServiceImpl
 					new BooleanClause<>(booleanQuery, BooleanClauseOccur.MUST)
 				});
 		}
+		else {
+			BooleanQuery booleanQuery = new BooleanQuery();
+
+			booleanQuery.addTerm(
+				"source",
+				StringUtil.toLowerCase(SegmentsEntryConstants.SOURCE_AUDIENCE));
+
+			searchContext.setBooleanClauses(
+				new BooleanClause[] {
+					new BooleanClause<>(
+						booleanQuery, BooleanClauseOccur.MUST_NOT)
+				});
+		}
 
 		searchContext.setCompanyId(companyId);
 		searchContext.setEnd(end);
