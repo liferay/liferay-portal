@@ -31,6 +31,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.ClassNameLocalServiceUtil;
+import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -200,6 +201,12 @@ public class NotificationUtil {
 			serviceBuilderNotificationTemplate =
 				NotificationTemplateLocalServiceUtil.createNotificationTemplate(
 					0L);
+
+			serviceBuilderNotificationTemplate.setUserId(user.getUserId());
+			serviceBuilderNotificationTemplate.setUserName(user.getFullName());
+		}
+		else if (serviceBuilderNotificationTemplate.getUserId() ==
+					UserLocalServiceUtil.getGuestUserId(user.getCompanyId())) {
 
 			serviceBuilderNotificationTemplate.setUserId(user.getUserId());
 			serviceBuilderNotificationTemplate.setUserName(user.getFullName());

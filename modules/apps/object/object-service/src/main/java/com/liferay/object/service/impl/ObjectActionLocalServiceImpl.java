@@ -7,6 +7,7 @@ package com.liferay.object.service.impl;
 
 import com.liferay.dynamic.data.mapping.expression.CreateExpressionRequest;
 import com.liferay.dynamic.data.mapping.expression.DDMExpressionFactory;
+import com.liferay.notification.constants.NotificationActionKeys;
 import com.liferay.notification.constants.NotificationConstants;
 import com.liferay.notification.model.NotificationTemplate;
 import com.liferay.notification.service.NotificationTemplateLocalService;
@@ -60,7 +61,9 @@ import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
+import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.security.permission.ResourceActions;
+import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ExceptionRetryAcceptor;
 import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -956,11 +959,20 @@ public class ObjectActionLocalServiceImpl
 					parametersUnicodeProperties.remove("type"));
 
 				if ((existingNotificationTemplate == null) && (type != null)) {
+					User user = _userLocalService.getUser(userId);
+
+					if (!_portletResourcePermission.contains(
+							_permissionCheckerFactory.create(user), null,
+							NotificationActionKeys.ADD_NOTIFICATION_TEMPLATE)) {
+
+						user = _userLocalService.getGuestUser(companyId);
+					}
+
 					existingNotificationTemplate =
 						_notificationTemplateLocalService.
 							addNotificationTemplate(
 								notificationTemplateExternalReferenceCode,
-								userId, type);
+								user.getUserId(), type);
 				}
 
 				if (existingNotificationTemplate != null) {
@@ -1157,7 +1169,15 @@ public class ObjectActionLocalServiceImpl
 	private ObjectScriptingValidator _objectScriptingValidator;
 
 	@Reference
+	private PermissionCheckerFactory _permissionCheckerFactory;
+
+	@Reference
 	private PortletLocalService _portletLocalService;
+
+	@Reference(
+		target = "(resource.name=" + NotificationConstants.RESOURCE_NAME_NOTIFICATION_TEMPLATE + ")"
+	)
+	private PortletResourcePermission _portletResourcePermission;
 
 	@Reference
 	private ResourceActions _resourceActions;
