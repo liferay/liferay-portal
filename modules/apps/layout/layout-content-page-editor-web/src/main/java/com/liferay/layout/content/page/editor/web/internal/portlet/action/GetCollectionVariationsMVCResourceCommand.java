@@ -5,11 +5,12 @@
 
 package com.liferay.layout.content.page.editor.web.internal.portlet.action;
 
+import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.model.AssetListEntryAudienceEntryRel;
 import com.liferay.asset.list.model.AssetListEntrySegmentsEntryRel;
 import com.liferay.asset.list.service.AssetListEntryAudienceEntryRelLocalService;
+import com.liferay.asset.list.service.AssetListEntryLocalService;
 import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalService;
-import com.liferay.asset.list.service.AssetListEntryService;
 import com.liferay.audiences.model.AudiencesEntry;
 import com.liferay.audiences.service.AudiencesEntryLocalService;
 import com.liferay.layout.content.page.editor.constants.ContentPageEditorPortletKeys;
@@ -21,6 +22,8 @@ import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -115,17 +118,22 @@ public class GetCollectionVariationsMVCResourceCommand
 			ResourceRequest resourceRequest)
 		throws Exception {
 
-		long assetListEntryId = ParamUtil.getLong(resourceRequest, "classPK");
+		AssetListEntry assetListEntry =
+			_assetListEntryLocalService.fetchAssetListEntry(
+				ParamUtil.getLong(resourceRequest, "classPK"));
 
-		if ((assetListEntryId <= 0) ||
-			(_assetListEntryService.fetchAssetListEntry(assetListEntryId) ==
-				null)) {
+		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		if ((assetListEntry == null) ||
+			!_assetListEntryModelResourcePermission.contains(
+				themeDisplay.getPermissionChecker(), assetListEntry,
+				ActionKeys.VIEW)) {
 
 			return _jsonFactory.createJSONArray();
 		}
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
+		long assetListEntryId = assetListEntry.getAssetListEntryId();
 
 		if (FeatureFlagManagerUtil.isEnabled(
 				themeDisplay.getCompanyId(), "LPD-109242") &&
@@ -180,11 +188,17 @@ public class GetCollectionVariationsMVCResourceCommand
 		_assetListEntryAudienceEntryRelLocalService;
 
 	@Reference
-	private AssetListEntrySegmentsEntryRelLocalService
-		_assetListEntrySegmentsEntryRelLocalService;
+	private AssetListEntryLocalService _assetListEntryLocalService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.asset.list.model.AssetListEntry)"
+	)
+	private ModelResourcePermission<AssetListEntry>
+		_assetListEntryModelResourcePermission;
 
 	@Reference
-	private AssetListEntryService _assetListEntryService;
+	private AssetListEntrySegmentsEntryRelLocalService
+		_assetListEntrySegmentsEntryRelLocalService;
 
 	@Reference
 	private AudiencesEntryLocalService _audiencesEntryLocalService;
