@@ -46,7 +46,6 @@ import com.liferay.portal.vulcan.internal.jaxrs.context.provider.UserContextProv
 import com.liferay.portal.vulcan.internal.jaxrs.context.resolver.EntityExtensionHandlerContextResolver;
 import com.liferay.portal.vulcan.internal.jaxrs.context.resolver.ObjectMapperContextResolver;
 import com.liferay.portal.vulcan.internal.jaxrs.context.resolver.XmlMapperContextResolver;
-import com.liferay.portal.vulcan.internal.jaxrs.dynamic.feature.StatusDynamicFeature;
 import com.liferay.portal.vulcan.internal.jaxrs.exception.mapper.DocumentFileExtensionExceptionMapper;
 import com.liferay.portal.vulcan.internal.jaxrs.exception.mapper.DocumentFileNameExceptionMapper;
 import com.liferay.portal.vulcan.internal.jaxrs.exception.mapper.DocumentFileSizeExceptionMapper;
@@ -149,7 +148,6 @@ public class VulcanFeature implements Feature {
 		featureContext.register(RestrictFieldsQueryParamContextProvider.class);
 		featureContext.register(
 			SQLIntegrityConstraintViolationExceptionMapper.class);
-		featureContext.register(StatusDynamicFeature.class);
 		featureContext.register(
 			TransactionContainerRequestFilter.class, Priorities.USER - 10);
 		featureContext.register(UnrecognizedPropertyExceptionMapper.class);
