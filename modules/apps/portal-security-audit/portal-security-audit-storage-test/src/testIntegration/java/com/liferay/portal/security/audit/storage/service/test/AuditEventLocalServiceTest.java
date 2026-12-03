@@ -64,7 +64,7 @@ public class AuditEventLocalServiceTest {
 		auditMessage.setHttpMethod(RandomTestUtil.randomString());
 		auditMessage.setImpersonated(RandomTestUtil.randomBoolean());
 		auditMessage.setImpersonatedUserEmailAddress(
-			RandomTestUtil.randomString());
+			RandomTestUtil.randomString(254));
 		auditMessage.setImpersonatedUserId(RandomTestUtil.randomLong());
 		auditMessage.setImpersonatedUserName(RandomTestUtil.randomString());
 		auditMessage.setObjectName(RandomTestUtil.randomString());
@@ -74,7 +74,7 @@ public class AuditEventLocalServiceTest {
 		auditMessage.setResourceType(RandomTestUtil.randomString());
 		auditMessage.setRoles(RandomTestUtil.randomString());
 		auditMessage.setUserAgent(RandomTestUtil.randomString());
-		auditMessage.setUserEmailAddress(RandomTestUtil.randomString());
+		auditMessage.setUserEmailAddress(RandomTestUtil.randomString(254));
 
 		AuditEvent auditEvent = _auditEventLocalService.addAuditEvent(
 			auditMessage);
