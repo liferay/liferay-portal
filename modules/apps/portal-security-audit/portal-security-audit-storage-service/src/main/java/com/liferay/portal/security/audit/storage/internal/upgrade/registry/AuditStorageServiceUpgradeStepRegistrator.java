@@ -82,6 +82,14 @@ public class AuditStorageServiceUpgradeStepRegistrator
 
 		registry.register(
 			"2.5.0", "2.6.0", AuditEventAccountEntryRelTable.create());
+
+		registry.register(
+			"2.6.0", "2.6.1",
+			UpgradeProcessFactory.alterColumnType(
+				"Audit_AuditEvent", "impersonatedUserEmailAddress",
+				"VARCHAR(254) null"),
+			UpgradeProcessFactory.alterColumnType(
+				"Audit_AuditEvent", "userEmailAddress", "VARCHAR(254) null"));
 	}
 
 	@Reference

@@ -29,7 +29,9 @@
 		<field name="eventType" type="String" />
 		<field name="httpMethod" type="String" />
 		<field name="impersonated" type="boolean" />
-		<field name="impersonatedUserEmailAddress" type="String" />
+		<field name="impersonatedUserEmailAddress" type="String">
+			<hint-collection name="EMAIL-ADDRESS" />
+		</field>
 		<field name="impersonatedUserId" type="long" />
 		<field name="impersonatedUserName" type="String" />
 		<field name="message" type="String">
@@ -55,7 +57,9 @@
 		<field name="userAgent" type="String">
 			<hint name="max-length">255</hint>
 		</field>
-		<field name="userEmailAddress" type="String" />
+		<field name="userEmailAddress" type="String">
+			<hint-collection name="EMAIL-ADDRESS" />
+		</field>
 	</model>
 	<model name="com.liferay.portal.security.audit.storage.model.AuditEventAccountEntryRel">
 		<field name="auditEventAccountEntryRelId" type="long" />
