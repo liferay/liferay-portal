@@ -3,7 +3,6 @@ Bundle-SymbolicName: com.liferay.site.cms.site.initializer.api
 Bundle-Version: 5.0.0
 Export-Package:\
 	com.liferay.site.cms.site.initializer.bulk.selection,\
-	com.liferay.site.cms.site.initializer.configuration,\
 	com.liferay.site.cms.site.initializer.constants,\
 	com.liferay.site.cms.site.initializer.contributor,\
 	com.liferay.site.cms.site.initializer.user.groups.provider,\
