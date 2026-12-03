@@ -1,6 +1,4 @@
 Bundle-Name: Liferay Portal Reports Engine API
 Bundle-SymbolicName: com.liferay.portal.reports.engine.api
-Bundle-Version: 10.0.3
-Export-Package:\
-	com.liferay.portal.reports.engine,\
-	com.liferay.portal.reports.engine.servlet
+Bundle-Version: 11.0.0
+Export-Package: com.liferay.portal.reports.engine
