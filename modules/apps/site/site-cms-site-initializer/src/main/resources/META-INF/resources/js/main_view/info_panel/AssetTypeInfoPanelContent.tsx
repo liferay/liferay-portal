@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import React from 'react';
+import React, {useContext} from 'react';
 
 import {ISearchAssetObjectEntry} from '../../common/types/AssetType';
 import {AssetTypeInfoPanelContext, IAssetTypeInfoPanelContext} from './context';
@@ -12,7 +12,9 @@ import '../../../css/components/AssetTypeInfoPanel.scss';
 
 import {SidePanel} from '@clayui/core';
 import ClayIcon from '@clayui/icon';
+import ClayLoadingIndicator from '@clayui/loading-indicator';
 import ClaySticker from '@clayui/sticker';
+import {FrontendDataSetContext} from '@liferay/frontend-data-set-web';
 import classNames from 'classnames';
 import {sub} from 'frontend-js-web';
 
@@ -33,12 +35,26 @@ const AssetTypeInfoPanelContent = ({
 		...otherProps
 	},
 	dataSetId,
-	items: selectedAssets = [],
+	items = [],
 }: {
 	additionalProps: any;
 	dataSetId?: string;
 	items: ISearchAssetObjectEntry[];
 }) => {
+	const {searching} = useContext(FrontendDataSetContext);
+
+	const selectedAssetNotLoaded = items.length === 1 && items[0].placeholder;
+
+	if (selectedAssetNotLoaded && searching) {
+		return (
+			<SidePanel.Body>
+				<ClayLoadingIndicator className="my-4" />
+			</SidePanel.Body>
+		);
+	}
+
+	const selectedAssets = selectedAssetNotLoaded ? [] : items;
+
 	if (selectedAssets?.length !== 1) {
 		return (
 			<>

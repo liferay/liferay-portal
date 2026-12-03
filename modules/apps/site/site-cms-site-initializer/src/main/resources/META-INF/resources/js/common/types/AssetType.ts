@@ -123,6 +123,7 @@ export interface ISearchAssetObjectEntry {
 	description?: string;
 	embedded: IAssetObjectEntry;
 	entryClassName: string;
+	placeholder?: boolean;
 	score: number;
 	systemProperties?: IAssetObjectDefinitionBrief &
 		IAssetScope &
