@@ -142,7 +142,7 @@ For `liferay-sample-etc-cron` and `liferay-sample-etc-spring-boot` the third typ
 
 	Build a custom filter in a frontend data set.
 
-- *liferay-sample-fds-visualization-mode*
+- *liferay-sample-fds-visualization-mode-1*
 
 	Build a custom visualization mode that shows the items of a frontend data set on a timeline.
 

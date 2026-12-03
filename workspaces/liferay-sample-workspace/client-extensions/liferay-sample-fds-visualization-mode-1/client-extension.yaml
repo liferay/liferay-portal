@@ -1,7 +1,7 @@
 assemble:
     -   from: build/static
         into: static
-liferay-sample-fds-visualization-mode:
+liferay-sample-fds-visualization-mode-1:
     icon: date-time
     name: Liferay Sample Frontend Data Set Timeline
     sections: "[{\"label\": \"Title\", \"name\": \"title\", \"required\": true}, {\"label\": \"Created Date\", \"name\": \"createdDate\"}, {\"label\": \"Modified Date\", \"name\": \"modifiedDate\"}, {\"label\": \"Description\", \"name\": \"description\"}]"

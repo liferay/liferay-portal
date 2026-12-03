@@ -35,7 +35,7 @@ const VIEW_SETTINGS: Record<string, TViewSettings> = {
 	// The timeline loads more items on scroll, so the data set hides its own
 	// pagination and gives it only the first page.
 
-	'LXC:liferay-sample-fds-visualization-mode': {
+	'LXC:liferay-sample-fds-visualization-mode-1': {
 		...DEFAULT_VIEW_SETTINGS,
 		showPagination: false,
 	},
