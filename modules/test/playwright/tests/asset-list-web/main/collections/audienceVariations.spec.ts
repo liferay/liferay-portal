@@ -297,7 +297,7 @@ test(
 
 test(
 	'Replaces the segment of a hidden dynamic collection variation with an audience',
-	{tag: '@LPD-118257'},
+	{tag: ['@LPD-118257', '@LPD-118974']},
 	async ({apiHelpers, collectionsPage, page, site}) => {
 		const audienceName = getRandomString() + ' Audience';
 		const collectionName = getRandomString();
@@ -371,8 +371,7 @@ test(
 
 		await replaceVariationSegment({audienceName, page, segmentName});
 
-		// The audience variation has the filter of the segment variation,
-		// which no longer exists
+		// The audience variation has the filter of the segment variation
 
 		await expect(
 			page.locator('.sortable-list-item').filter({hasText: audienceName})
@@ -382,10 +381,12 @@ test(
 			collectionsPage.conditionBuilder.getByRole('textbox')
 		).toHaveValue(segmentTitle);
 
+		// The segment variation is still available
+
 		await clickAndExpectToBeVisible({
-			target: page
-				.locator('.modal')
-				.filter({hasText: 'New Personalized Variation'}),
+			target: page.getByRole('menuitem', {
+				name: 'Manage Deprecated Personalized Variations',
+			}),
 			trigger: page.getByRole('button', {name: 'Create Variation'}),
 		});
 	}
@@ -393,7 +394,7 @@ test(
 
 test(
 	'Replaces the segment of a hidden manual collection variation with an audience',
-	{tag: '@LPD-118257'},
+	{tag: ['@LPD-118257', '@LPD-118974']},
 	async ({apiHelpers, collectionsPage, page, site}) => {
 		const audienceName = getRandomString() + ' Audience';
 		const collectionName = getRandomString();
@@ -513,7 +514,7 @@ test(
 		await replaceVariationSegment({audienceName, page, segmentName});
 
 		// The audience variation has the selected items of the segment
-		// variation, which no longer exists
+		// variation
 
 		await expect(
 			page.locator('.sortable-list-item').filter({hasText: audienceName})
@@ -523,10 +524,12 @@ test(
 			page.getByRole('cell', {name: webContentTitle}).first()
 		).toBeVisible();
 
+		// The segment variation is still available
+
 		await clickAndExpectToBeVisible({
-			target: page
-				.locator('.modal')
-				.filter({hasText: 'New Personalized Variation'}),
+			target: page.getByRole('menuitem', {
+				name: 'Manage Deprecated Personalized Variations',
+			}),
 			trigger: page.getByRole('button', {name: 'Create Variation'}),
 		});
 	}
