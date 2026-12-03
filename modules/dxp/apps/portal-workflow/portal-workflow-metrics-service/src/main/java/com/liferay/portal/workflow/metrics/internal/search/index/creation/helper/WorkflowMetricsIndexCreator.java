@@ -20,7 +20,7 @@ import com.liferay.portal.search.engine.adapter.search.CountSearchResponse;
 import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.search.query.QueriesUtil;
 import com.liferay.portal.workflow.metrics.internal.background.task.WorkflowMetricsReindexBackgroundTaskExecutor;
-import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndex;
+import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndexUtil;
 import com.liferay.portal.workflow.metrics.search.index.constants.WorkflowMetricsIndexNameConstants;
 
 import java.io.Serializable;
@@ -34,20 +34,6 @@ import org.osgi.service.component.annotations.Reference;
 @Component(service = WorkflowMetricsIndexCreator.class)
 public class WorkflowMetricsIndexCreator {
 
-	public void createIndex(Company company) {
-		for (WorkflowMetricsIndex workflowMetricsIndex :
-				WorkflowMetricsIndex.values()) {
-
-			boolean indexCreated = workflowMetricsIndex.createIndex(
-				_searchCapabilities, _searchEngineAdapter, _indexNameBuilder,
-				company.getCompanyId());
-
-			if (!indexCreated) {
-				return;
-			}
-		}
-	}
-
 	public void reindex(Company company) {
 		if (!_searchCapabilities.isWorkflowMetricsSupported()) {
 			return;
@@ -59,10 +45,9 @@ public class WorkflowMetricsIndexCreator {
 					new CountSearchRequest();
 
 				countSearchRequest.setIndexNames(
-					WorkflowMetricsIndex.getIndexName(
-						_indexNameBuilder,
-						WorkflowMetricsIndexNameConstants.SUFFIX_PROCESS,
-						company.getCompanyId()));
+					WorkflowMetricsIndexUtil.getIndexName(
+						company.getCompanyId(), _indexNameBuilder,
+						WorkflowMetricsIndexNameConstants.SUFFIX_PROCESS));
 				countSearchRequest.setQuery(QueriesUtil.booleanQuery());
 
 				CountSearchResponse countSearchResponse =
@@ -103,20 +88,6 @@ public class WorkflowMetricsIndexCreator {
 
 				return null;
 			});
-	}
-
-	public void removeIndex(Company company) {
-		for (WorkflowMetricsIndex workflowMetricsIndex :
-				WorkflowMetricsIndex.values()) {
-
-			boolean indexRemoved = workflowMetricsIndex.removeIndex(
-				_searchCapabilities, _searchEngineAdapter, _indexNameBuilder,
-				company.getCompanyId());
-
-			if (!indexRemoved) {
-				return;
-			}
-		}
 	}
 
 	@Reference

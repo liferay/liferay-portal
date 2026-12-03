@@ -91,9 +91,9 @@ public class TransitionWorkflowMetricsIndexerImpl
 
 	@Override
 	public String getIndexName(long companyId) {
-		return WorkflowMetricsIndex.getIndexName(
-			_indexNameBuilder,
-			WorkflowMetricsIndexNameConstants.SUFFIX_TRANSITION, companyId);
+		return WorkflowMetricsIndexUtil.getIndexName(
+			companyId, _indexNameBuilder,
+			WorkflowMetricsIndexNameConstants.SUFFIX_TRANSITION);
 	}
 
 	@Override

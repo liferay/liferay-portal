@@ -92,9 +92,9 @@ public class NodeWorkflowMetricsIndexerImpl
 
 	@Override
 	public String getIndexName(long companyId) {
-		return WorkflowMetricsIndex.getIndexName(
-			_indexNameBuilder, WorkflowMetricsIndexNameConstants.SUFFIX_NODE,
-			companyId);
+		return WorkflowMetricsIndexUtil.getIndexName(
+			companyId, _indexNameBuilder,
+			WorkflowMetricsIndexNameConstants.SUFFIX_NODE);
 	}
 
 	@Override
@@ -125,10 +125,9 @@ public class NodeWorkflowMetricsIndexerImpl
 
 			bulkDocumentRequest.addBulkableDocumentRequest(
 				new IndexDocumentRequest(
-					WorkflowMetricsIndex.getIndexName(
-						_indexNameBuilder,
-						WorkflowMetricsIndexNameConstants.SUFFIX_TASK,
-						document.getLong("companyId")),
+					WorkflowMetricsIndexUtil.getIndexName(
+						document.getLong("companyId"), _indexNameBuilder,
+						WorkflowMetricsIndexNameConstants.SUFFIX_TASK),
 					_createWorkflowMetricsTaskDocument(
 						document.getLong("companyId"),
 						document.getLong("processId"),
@@ -138,10 +137,9 @@ public class NodeWorkflowMetricsIndexerImpl
 
 		bulkDocumentRequest.addBulkableDocumentRequest(
 			new IndexDocumentRequest(
-				WorkflowMetricsIndex.getIndexName(
-					_indexNameBuilder,
-					WorkflowMetricsIndexNameConstants.SUFFIX_NODE,
-					document.getLong("companyId")),
+				WorkflowMetricsIndexUtil.getIndexName(
+					document.getLong("companyId"), _indexNameBuilder,
+					WorkflowMetricsIndexNameConstants.SUFFIX_NODE),
 				document));
 
 		if (PortalRunMode.isTestMode()) {

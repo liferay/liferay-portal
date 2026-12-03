@@ -160,10 +160,9 @@ public class TaskWorkflowMetricsIndexerImpl
 
 				UpdateDocumentRequest updateDocumentRequest =
 					new UpdateDocumentRequest(
-						WorkflowMetricsIndex.getIndexName(
-							_indexNameBuilder,
-							WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE,
-							addTaskRequest.getCompanyId()),
+						WorkflowMetricsIndexUtil.getIndexName(
+							addTaskRequest.getCompanyId(), _indexNameBuilder,
+							WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE),
 						WorkflowMetricsIndexerUtil.digest(
 							WorkflowMetricsIndexTypeConstants.INSTANCE_TYPE,
 							addTaskRequest.getCompanyId(),
@@ -292,9 +291,9 @@ public class TaskWorkflowMetricsIndexerImpl
 
 	@Override
 	public String getIndexName(long companyId) {
-		return WorkflowMetricsIndex.getIndexName(
-			_indexNameBuilder, WorkflowMetricsIndexNameConstants.SUFFIX_TASK,
-			companyId);
+		return WorkflowMetricsIndexUtil.getIndexName(
+			companyId, _indexNameBuilder,
+			WorkflowMetricsIndexNameConstants.SUFFIX_TASK);
 	}
 
 	@Override
@@ -406,10 +405,9 @@ public class TaskWorkflowMetricsIndexerImpl
 							QueriesUtil.term(
 								"tasks.taskId", updateTaskRequest.getTaskId())),
 						scriptBuilder.build(),
-						WorkflowMetricsIndex.getIndexName(
-							_indexNameBuilder,
-							WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE,
-							updateTaskRequest.getCompanyId()));
+						WorkflowMetricsIndexUtil.getIndexName(
+							updateTaskRequest.getCompanyId(), _indexNameBuilder,
+							WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE));
 
 				updateByQueryDocumentRequest.setProceedOnConflicts(true);
 
@@ -444,10 +442,9 @@ public class TaskWorkflowMetricsIndexerImpl
 				).scriptType(
 					ScriptType.INLINE
 				).build(),
-				WorkflowMetricsIndex.getIndexName(
-					_indexNameBuilder,
-					WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE,
-					companyId));
+				WorkflowMetricsIndexUtil.getIndexName(
+					companyId, _indexNameBuilder,
+					WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE));
 
 		updateByQueryDocumentRequest.setProceedOnConflicts(true);
 

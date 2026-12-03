@@ -192,10 +192,9 @@ public class SLAInstanceResultWorkflowMetricsIndexer
 				).scriptType(
 					ScriptType.INLINE
 				).build(),
-				WorkflowMetricsIndex.getIndexName(
-					_indexNameBuilder,
-					WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE,
-					companyId));
+				WorkflowMetricsIndexUtil.getIndexName(
+					companyId, _indexNameBuilder,
+					WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE));
 
 		if (PortalRunMode.isTestMode()) {
 			updateByQueryDocumentRequest.setRefresh(true);
@@ -206,10 +205,9 @@ public class SLAInstanceResultWorkflowMetricsIndexer
 
 	@Override
 	public String getIndexName(long companyId) {
-		return WorkflowMetricsIndex.getIndexName(
-			_indexNameBuilder,
-			WorkflowMetricsIndexNameConstants.SUFFIX_SLA_INSTANCE_RESULT,
-			companyId);
+		return WorkflowMetricsIndexUtil.getIndexName(
+			companyId, _indexNameBuilder,
+			WorkflowMetricsIndexNameConstants.SUFFIX_SLA_INSTANCE_RESULT);
 	}
 
 	@Override

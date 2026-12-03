@@ -136,10 +136,9 @@ public class SLATaskResultWorkflowMetricsIndexer
 
 	@Override
 	public String getIndexName(long companyId) {
-		return WorkflowMetricsIndex.getIndexName(
-			_indexNameBuilder,
-			WorkflowMetricsIndexNameConstants.SUFFIX_SLA_TASK_RESULT,
-			companyId);
+		return WorkflowMetricsIndexUtil.getIndexName(
+			companyId, _indexNameBuilder,
+			WorkflowMetricsIndexNameConstants.SUFFIX_SLA_TASK_RESULT);
 	}
 
 	@Override

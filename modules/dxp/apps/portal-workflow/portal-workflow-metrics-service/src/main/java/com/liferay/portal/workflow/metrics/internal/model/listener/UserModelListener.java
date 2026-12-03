@@ -23,7 +23,7 @@ import com.liferay.portal.search.script.ScriptBuilder;
 import com.liferay.portal.search.script.ScriptType;
 import com.liferay.portal.search.script.Scripts;
 import com.liferay.portal.workflow.metrics.internal.petra.executor.WorkflowMetricsPortalExecutor;
-import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndex;
+import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndexUtil;
 import com.liferay.portal.workflow.metrics.search.index.constants.WorkflowMetricsIndexNameConstants;
 
 import java.util.Objects;
@@ -92,11 +92,10 @@ public class UserModelListener extends BaseModelListener<User> {
 								).scriptType(
 									ScriptType.INLINE
 								).build(),
-								WorkflowMetricsIndex.getIndexName(
-									_indexNameBuilder,
+								WorkflowMetricsIndexUtil.getIndexName(
+									user.getCompanyId(), _indexNameBuilder,
 									WorkflowMetricsIndexNameConstants.
-										SUFFIX_INSTANCE,
-									user.getCompanyId())));
+										SUFFIX_INSTANCE)));
 					});
 
 				return null;

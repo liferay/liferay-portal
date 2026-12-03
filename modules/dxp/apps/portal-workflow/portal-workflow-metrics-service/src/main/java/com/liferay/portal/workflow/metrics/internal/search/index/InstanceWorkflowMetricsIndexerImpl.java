@@ -179,9 +179,9 @@ public class InstanceWorkflowMetricsIndexerImpl
 
 	@Override
 	public String getIndexName(long companyId) {
-		return WorkflowMetricsIndex.getIndexName(
-			_indexNameBuilder,
-			WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE, companyId);
+		return WorkflowMetricsIndexUtil.getIndexName(
+			companyId, _indexNameBuilder,
+			WorkflowMetricsIndexNameConstants.SUFFIX_INSTANCE);
 	}
 
 	@Override

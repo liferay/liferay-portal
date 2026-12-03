@@ -15,6 +15,7 @@ import com.liferay.portal.search.index.SyncReindexManager;
 import com.liferay.portal.search.spi.reindexer.IndexReindexer;
 import com.liferay.portal.workflow.metrics.internal.petra.executor.WorkflowMetricsPortalExecutor;
 import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndex;
+import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndexUtil;
 import com.liferay.portal.workflow.metrics.search.index.reindexer.WorkflowMetricsReindexer;
 
 import java.util.Collections;
@@ -51,14 +52,14 @@ public abstract class BaseWorkflowMetricsReindexer
 			return;
 		}
 
-		WorkflowMetricsIndex.createMissingIndexes(
-			searchCapabilities, searchEngineAdapter, indexNameBuilder,
-			companyId);
+		WorkflowMetricsIndexUtil.createIndexes(
+			companyId, indexNameBuilder, searchCapabilities,
+			searchEngineAdapter);
 
 		Date date = null;
 
 		WorkflowMetricsIndex workflowMetricsIndex =
-			WorkflowMetricsIndex.toWorkflowMetricsIndex(getKey());
+			WorkflowMetricsIndexUtil.toWorkflowMetricsIndex(getKey());
 
 		if (isExecuteSyncReindex(executionMode)) {
 			date = new Date();
@@ -68,13 +69,13 @@ public abstract class BaseWorkflowMetricsReindexer
 		else {
 			workflowMetricsPortalExecutor.await();
 
-			workflowMetricsIndex.removeIndex(
-				searchCapabilities, searchEngineAdapter, indexNameBuilder,
-				companyId);
+			WorkflowMetricsIndexUtil.removeIndex(
+				companyId, indexNameBuilder, searchCapabilities,
+				searchEngineAdapter, workflowMetricsIndex);
 
-			workflowMetricsIndex.createIndex(
-				searchCapabilities, searchEngineAdapter, indexNameBuilder,
-				companyId);
+			WorkflowMetricsIndexUtil.createIndex(
+				companyId, indexNameBuilder, searchCapabilities,
+				searchEngineAdapter, workflowMetricsIndex);
 		}
 
 		reindexEntities(companyId);
@@ -84,9 +85,9 @@ public abstract class BaseWorkflowMetricsReindexer
 				_syncReindexManagerSnapshot.get();
 
 			syncReindexManager.deleteStaleDocuments(
-				WorkflowMetricsIndex.getIndexName(
-					indexNameBuilder, workflowMetricsIndex.getIndexNameSuffix(),
-					companyId),
+				WorkflowMetricsIndexUtil.getIndexName(
+					companyId, indexNameBuilder,
+					workflowMetricsIndex.getIndexNameSuffix()),
 				date, Collections.emptySet());
 		}
 

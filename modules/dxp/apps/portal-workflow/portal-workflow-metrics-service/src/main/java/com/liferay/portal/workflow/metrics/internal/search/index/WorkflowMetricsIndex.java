@@ -5,20 +5,6 @@
 
 package com.liferay.portal.workflow.metrics.internal.search.index;
 
-import com.liferay.petra.string.CharPool;
-import com.liferay.portal.kernel.json.JSONException;
-import com.liferay.portal.kernel.json.JSONFactoryUtil;
-import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.search.capabilities.SearchCapabilities;
-import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
-import com.liferay.portal.search.engine.adapter.index.CreateIndexRequest;
-import com.liferay.portal.search.engine.adapter.index.DeleteIndexRequest;
-import com.liferay.portal.search.engine.adapter.index.IndicesExistsIndexRequest;
-import com.liferay.portal.search.engine.adapter.index.IndicesExistsIndexResponse;
-import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.workflow.metrics.internal.search.constants.WorkflowMetricsIndexTypeConstants;
 import com.liferay.portal.workflow.metrics.search.index.constants.WorkflowMetricsIndexNameConstants;
 
@@ -49,130 +35,18 @@ public enum WorkflowMetricsIndex {
 		WorkflowMetricsIndexNameConstants.SUFFIX_TRANSITION,
 		WorkflowMetricsIndexTypeConstants.TRANSITION_TYPE);
 
-	public static void createMissingIndexes(
-		SearchCapabilities searchCapabilities,
-		SearchEngineAdapter searchEngineAdapter,
-		IndexNameBuilder indexNameBuilder, long companyId) {
-
-		for (WorkflowMetricsIndex workflowMetricsIndex : values()) {
-			workflowMetricsIndex.createIndex(
-				searchCapabilities, searchEngineAdapter, indexNameBuilder,
-				companyId);
-		}
-	}
-
-	public static String getIndexName(
-		IndexNameBuilder indexNameBuilder, String indexNameSuffix,
-		long companyId) {
-
-		return indexNameBuilder.getIndexName(companyId) + indexNameSuffix;
-	}
-
-	public static WorkflowMetricsIndex toWorkflowMetricsIndex(
-		String indexEntityName) {
-
-		indexEntityName = StringUtil.toUpperCase(indexEntityName);
-
-		return WorkflowMetricsIndex.valueOf(
-			StringUtil.replace(
-				indexEntityName, CharPool.DASH, CharPool.UNDERLINE));
-	}
-
-	public boolean createIndex(
-		SearchCapabilities searchCapabilities,
-		SearchEngineAdapter searchEngineAdapter,
-		IndexNameBuilder indexNameBuilder, long companyId) {
-
-		if (!searchCapabilities.isWorkflowMetricsSupported() ||
-			_hasIndex(
-				searchEngineAdapter,
-				getIndexName(indexNameBuilder, _indexNameSuffix, companyId))) {
-
-			return false;
-		}
-
-		CreateIndexRequest createIndexRequest = new CreateIndexRequest(
-			getIndexName(indexNameBuilder, _indexNameSuffix, companyId));
-
-		createIndexRequest.setMappings(
-			_readJSON(_indexType + "-mappings.json"));
-		createIndexRequest.setSettings(_readJSON("settings.json"));
-
-		try {
-			searchEngineAdapter.execute(createIndexRequest);
-		}
-		catch (RuntimeException runtimeException) {
-			if (_hasIndex(
-					searchEngineAdapter,
-					getIndexName(
-						indexNameBuilder, _indexNameSuffix, companyId))) {
-
-				return false;
-			}
-
-			throw runtimeException;
-		}
-
-		return true;
-	}
-
 	public String getIndexNameSuffix() {
 		return _indexNameSuffix;
 	}
 
-	public boolean removeIndex(
-		SearchCapabilities searchCapabilities,
-		SearchEngineAdapter searchEngineAdapter,
-		IndexNameBuilder indexNameBuilder, long companyId) {
-
-		if (!searchCapabilities.isWorkflowMetricsSupported() ||
-			!_hasIndex(
-				searchEngineAdapter,
-				getIndexName(indexNameBuilder, _indexNameSuffix, companyId))) {
-
-			return false;
-		}
-
-		searchEngineAdapter.execute(
-			new DeleteIndexRequest(
-				getIndexName(indexNameBuilder, _indexNameSuffix, companyId)));
-
-		return true;
+	public String getIndexType() {
+		return _indexType;
 	}
 
 	private WorkflowMetricsIndex(String indexNameSuffix, String indexType) {
 		_indexNameSuffix = indexNameSuffix;
 		_indexType = indexType;
 	}
-
-	private boolean _hasIndex(
-		SearchEngineAdapter searchEngineAdapter, String indexName) {
-
-		IndicesExistsIndexRequest indicesExistsIndexRequest =
-			new IndicesExistsIndexRequest(indexName);
-
-		IndicesExistsIndexResponse indicesExistsIndexResponse =
-			searchEngineAdapter.execute(indicesExistsIndexRequest);
-
-		return indicesExistsIndexResponse.isExists();
-	}
-
-	private String _readJSON(String fileName) {
-		try {
-			JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
-				StringUtil.read(getClass(), "/META-INF/search/" + fileName));
-
-			return jsonObject.toString();
-		}
-		catch (JSONException jsonException) {
-			_log.error(jsonException);
-		}
-
-		return null;
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		WorkflowMetricsIndex.class);
 
 	private final String _indexNameSuffix;
 	private final String _indexType;

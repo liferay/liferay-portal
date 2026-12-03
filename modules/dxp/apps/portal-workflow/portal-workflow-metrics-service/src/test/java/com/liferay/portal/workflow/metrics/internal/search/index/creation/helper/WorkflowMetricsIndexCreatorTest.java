@@ -19,7 +19,7 @@ import com.liferay.portal.search.engine.adapter.search.CountSearchRequest;
 import com.liferay.portal.search.engine.adapter.search.CountSearchResponse;
 import com.liferay.portal.search.index.IndexNameBuilder;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
-import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndex;
+import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndexUtil;
 import com.liferay.portal.workflow.metrics.search.index.constants.WorkflowMetricsIndexNameConstants;
 
 import java.util.Map;
@@ -49,13 +49,13 @@ public class WorkflowMetricsIndexCreatorTest {
 		_setUpPrincipalThreadLocal();
 		_setUpSearchCapabilities();
 		_setUpSearchEngineAdapter();
-		_setUpWorkflowMetricsIndex();
+		_setUpWorkflowMetricsIndexUtil();
 	}
 
 	@After
 	public void tearDown() {
 		_principalThreadLocalMockedStatic.close();
-		_workflowMetricsIndexMockedStatic.close();
+		_workflowMetricsIndexUtilMockedStatic.close();
 	}
 
 	@Test
@@ -180,11 +180,11 @@ public class WorkflowMetricsIndexCreatorTest {
 			_searchEngineAdapter);
 	}
 
-	private void _setUpWorkflowMetricsIndex() {
-		_workflowMetricsIndexMockedStatic.when(
-			() -> WorkflowMetricsIndex.getIndexName(
-				_indexNameBuilder,
-				WorkflowMetricsIndexNameConstants.SUFFIX_PROCESS, _COMPANY_ID)
+	private void _setUpWorkflowMetricsIndexUtil() {
+		_workflowMetricsIndexUtilMockedStatic.when(
+			() -> WorkflowMetricsIndexUtil.getIndexName(
+				_COMPANY_ID, _indexNameBuilder,
+				WorkflowMetricsIndexNameConstants.SUFFIX_PROCESS)
 		).thenReturn(
 			RandomTestUtil.randomString()
 		);
@@ -201,9 +201,9 @@ public class WorkflowMetricsIndexCreatorTest {
 	private static final MockedStatic<PrincipalThreadLocal>
 		_principalThreadLocalMockedStatic = Mockito.mockStatic(
 			PrincipalThreadLocal.class);
-	private static final MockedStatic<WorkflowMetricsIndex>
-		_workflowMetricsIndexMockedStatic = Mockito.mockStatic(
-			WorkflowMetricsIndex.class);
+	private static final MockedStatic<WorkflowMetricsIndexUtil>
+		_workflowMetricsIndexUtilMockedStatic = Mockito.mockStatic(
+			WorkflowMetricsIndexUtil.class);
 
 	private final BackgroundTaskLocalService _backgroundTaskLocalService =
 		Mockito.mock(BackgroundTaskLocalService.class);

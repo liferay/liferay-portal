@@ -9,6 +9,11 @@ import com.liferay.portal.instance.lifecycle.InitialRequestPortalInstanceLifecyc
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.search.capabilities.SearchCapabilities;
+import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
+import com.liferay.portal.search.index.IndexNameBuilder;
+import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndex;
+import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndexUtil;
 import com.liferay.portal.workflow.metrics.internal.search.index.creation.helper.WorkflowMetricsIndexCreator;
 
 import org.osgi.framework.BundleContext;
@@ -25,12 +30,24 @@ public class WorkflowMetricsIndexInitialRequestPortalInstanceLifecycleListener
 
 	@Override
 	public void portalInstancePreregistered(Company company) throws Exception {
-		_workflowMetricsIndexCreator.createIndex(company);
+		for (WorkflowMetricsIndex workflowMetricsIndex :
+				WorkflowMetricsIndex.values()) {
+
+			boolean indexCreated = WorkflowMetricsIndexUtil.createIndex(
+				company.getCompanyId(), _indexNameBuilder, _searchCapabilities,
+				_searchEngineAdapter, workflowMetricsIndex);
+
+			if (!indexCreated) {
+				return;
+			}
+		}
 	}
 
 	@Override
 	public void portalInstanceUnregistered(Company company) throws Exception {
-		_workflowMetricsIndexCreator.removeIndex(company);
+		WorkflowMetricsIndexUtil.removeIndexes(
+			company.getCompanyId(), _indexNameBuilder, _searchCapabilities,
+			_searchEngineAdapter);
 	}
 
 	@Activate
@@ -47,6 +64,15 @@ public class WorkflowMetricsIndexInitialRequestPortalInstanceLifecycleListener
 
 	@Reference
 	private CompanyLocalService _companyLocalService;
+
+	@Reference
+	private IndexNameBuilder _indexNameBuilder;
+
+	@Reference
+	private SearchCapabilities _searchCapabilities;
+
+	@Reference
+	private SearchEngineAdapter _searchEngineAdapter;
 
 	@Reference
 	private WorkflowMetricsIndexCreator _workflowMetricsIndexCreator;
