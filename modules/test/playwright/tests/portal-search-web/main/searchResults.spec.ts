@@ -1021,7 +1021,6 @@ for (const reactPaginatorEnabled of [false, true]) {
 	const maximumSearchDepthTest = mergeTests(
 		test,
 		featureFlagsTest({
-			'LPD-64988': {enabled: true}, // Maximum Search Depth
 			'LPD-98858': {enabled: reactPaginatorEnabled}, // Limit Count Accuracy
 		})
 	);
