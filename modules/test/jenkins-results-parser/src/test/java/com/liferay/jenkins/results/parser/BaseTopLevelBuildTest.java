@@ -23,6 +23,12 @@ public class BaseTopLevelBuildTest
 	extends com.liferay.jenkins.results.parser.Test {
 
 	@Test
+	public void testGetControllerBuild() {
+		_testGetControllerBuild(false);
+		_testGetControllerBuild(true);
+	}
+
+	@Test
 	public void testNewCachedDownstreamBuild() {
 		String batchName = RandomTestUtil.randomLowerCaseString();
 
@@ -70,6 +76,55 @@ public class BaseTopLevelBuildTest
 		_testNewCachedDownstreamBuild(true, null, null, "");
 		_testNewCachedDownstreamBuild(true, null, null, null);
 		_testNewCachedDownstreamBuild(true, null, null, s3ObjectPath);
+	}
+
+	private void _testGetControllerBuild(boolean buildAvailable) {
+		BaseTopLevelBuild baseTopLevelBuild = Mockito.mock(
+			BaseTopLevelBuild.class);
+
+		Mockito.doCallRealMethod(
+		).when(
+			baseTopLevelBuild
+		).getControllerBuild();
+
+		Mockito.doReturn(
+			_BUILD_URL
+		).when(
+			baseTopLevelBuild
+		).getParameterValue(
+			"CONTROLLER_BUILD_URL"
+		);
+
+		Build build = Mockito.mock(Build.class);
+
+		try (MockedStatic<BuildFactory> buildFactoryMockedStatic =
+				Mockito.mockStatic(BuildFactory.class);
+			MockedStatic<JenkinsAPIUtil> jenkinsAPIUtilMockedStatic =
+				Mockito.mockStatic(JenkinsAPIUtil.class)) {
+
+			buildFactoryMockedStatic.when(
+				() -> BuildFactory.newBuild(_BUILD_URL, (Build)null)
+			).thenReturn(
+				build
+			);
+
+			jenkinsAPIUtilMockedStatic.when(
+				() -> JenkinsAPIUtil.isBuildAvailable(_BUILD_URL)
+			).thenReturn(
+				buildAvailable
+			);
+
+			if (buildAvailable) {
+				Assert.assertSame(
+					build, baseTopLevelBuild.getControllerBuild());
+
+				return;
+			}
+
+			Assert.assertNull(baseTopLevelBuild.getControllerBuild());
+
+			buildFactoryMockedStatic.verifyNoInteractions();
+		}
 	}
 
 	private void _testNewCachedDownstreamBuild(
