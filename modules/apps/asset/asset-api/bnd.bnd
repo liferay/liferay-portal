@@ -3,7 +3,6 @@ Bundle-SymbolicName: com.liferay.asset.api
 Bundle-Version: 12.0.0
 Export-Package:\
 	com.liferay.asset.constants,\
-	com.liferay.asset.exception,\
 	com.liferay.asset.model,\
 	com.liferay.asset.util,\
 	com.liferay.asset.util.comparator
