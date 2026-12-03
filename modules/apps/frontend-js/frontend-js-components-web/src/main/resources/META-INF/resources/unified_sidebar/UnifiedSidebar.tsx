@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import ClayButton from '@clayui/button';
 import {SidePanel} from '@clayui/core';
-import ClayIcon from '@clayui/icon';
 import {IPortalBaseProps} from '@clayui/shared';
+import classNames from 'classnames';
 import {sub} from 'frontend-js-web';
 import React, {useRef} from 'react';
 
+import UnifiedSidebarToggler from './UnifiedSidebarToggler';
 import {useUnifiedSidebarPeek} from './useUnifiedSidebarPeek';
 
 import './UnifiedSidebar.scss';
@@ -69,80 +69,66 @@ export default function UnifiedSidebar({
 		...headerMessages,
 	};
 
-	const togglerLabel = open
-		? Liferay.Language.get('unpin-product-menu')
-		: Liferay.Language.get('pin-product-menu');
+	const hasToggler = !!navigationId;
 
 	return (
-		<SidePanel
-			aria-label={sub(Liferay.Language.get('x-menu'), label)}
-			as="aside"
-			backdrop={backdrop && open}
-			backdropContainerProps={backdropContainerProps}
-			className="unified-sidebar"
-			closeOnEscape={peek}
-			containerRef={containerRef}
-			data-canonical-name={canonicalName}
-			data-qa-id={testId}
-			data-testid={testId}
-			direction="left"
-			displayType="light"
-			floating={peek}
-			fullHeight
-			id={navigationId}
-			onOpenChange={peek ? dismiss : onOpenChange}
-			open={open || peek}
-			position="fixed"
-		>
-			<SidePanel.Header
-				className="c-mx-1 c-px-2 unified-sidebar-header"
-				closeButtonVisibility="keyboard"
-				data-qa-id="unifiedSidebarHeader"
-				messages={mergedHeaderMessages}
-				onBack={onBack}
+		<>
+			{hasToggler && (
+				<UnifiedSidebarToggler
+					categoryImageUrl={categoryImageUrl}
+					navigationId={navigationId}
+					onOpenChange={onOpenChange}
+					open={open}
+					peek={peek}
+				/>
+			)}
+
+			<SidePanel
+				aria-label={sub(Liferay.Language.get('x-menu'), label)}
+				as="aside"
+				backdrop={backdrop && open}
+				backdropContainerProps={backdropContainerProps}
+				className={classNames('unified-sidebar', {
+					'unified-sidebar-has-toggler': hasToggler,
+				})}
+				closeOnEscape={peek}
+				containerRef={containerRef}
+				data-canonical-name={canonicalName}
+				data-qa-id={testId}
+				data-testid={testId}
+				direction="left"
+				displayType="light"
+				floating={peek}
+				fullHeight
+				id={navigationId}
+				onOpenChange={peek ? dismiss : onOpenChange}
+				open={open || peek}
+				position="fixed"
 			>
-				<SidePanel.Title className="align-items-center c-my-0 d-flex">
-					<ClayButton
-						aria-expanded={open}
-						aria-label={togglerLabel}
-						borderless
-						className="c-mr-1 unified-sidebar-header-toggler"
-						data-qa-id="unifiedSidebarHeaderToggler"
-						displayType="secondary"
-						monospaced
-						onClick={() => onOpenChange?.(!open)}
-						size="sm"
-						title={togglerLabel}
-					>
-						{peek && (
-							<img
-								alt=""
-								className="unified-sidebar-header-toggler-category-image"
-								src={categoryImageUrl}
-							/>
-						)}
+				<SidePanel.Header
+					className={classNames('unified-sidebar-header', {
+						'c-mr-1 c-pr-2': hasToggler,
+						'c-mx-1 c-px-2': !hasToggler,
+					})}
+					closeButtonVisibility="keyboard"
+					data-qa-id="unifiedSidebarHeader"
+					messages={mergedHeaderMessages}
+					onBack={onBack}
+				>
+					<SidePanel.Title className="align-items-center c-my-0 d-flex">
+						<span
+							className="c-ml-1 text-5 text-truncate"
+							data-qa-id="unifiedSidebarLabel"
+							title={label}
+						>
+							{label}
+						</span>
+					</SidePanel.Title>
+				</SidePanel.Header>
 
-						<ClayIcon
-							symbol={
-								open
-									? 'product-menu-open'
-									: 'product-menu-closed'
-							}
-						/>
-					</ClayButton>
-
-					<span
-						className="c-ml-2 text-5 text-truncate"
-						data-qa-id="unifiedSidebarLabel"
-						title={label}
-					>
-						{label}
-					</span>
-				</SidePanel.Title>
-			</SidePanel.Header>
-
-			{children}
-		</SidePanel>
+				{children}
+			</SidePanel>
+		</>
 	);
 }
 

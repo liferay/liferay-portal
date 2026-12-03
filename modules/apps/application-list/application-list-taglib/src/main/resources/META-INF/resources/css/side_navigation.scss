@@ -22,24 +22,6 @@ $side-navigation-scope-item-height: 2.5rem;
 }
 
 html#{$cadmin-selector} {
-	.cadmin {
-		.control-menu-level-1-nav {
-			> div,
-			> li {
-				> .control-menu-nav
-					> .control-menu-nav-item.sidebar-toggler-item {
-					margin-left: 0;
-				}
-			}
-		}
-
-		.control-menu-nav-item.sidebar-toggler-item:not(
-				:has(.control-menu-nav-link:not([hidden]))
-			) {
-			display: none;
-		}
-	}
-
 	.cadmin.side-navigation-container {
 		--cadmin-c-slideout-sidebar-width: 280px;
 		--skeleton-shimmer-color: #{$cadmin-light-l1};
@@ -116,6 +98,15 @@ html#{$cadmin-selector} {
 
 		.unified-sidebar-scroll:has(.side-navigation-scope-item) {
 			--unified-sidebar-shadow-offset: #{$side-navigation-scope-item-height};
+		}
+
+		.unified-sidebar-toggler-placeholder {
+			@include media-breakpoint-down(md, $cadmin-grid-breakpoints) {
+				top: calc(
+					var(--staging-indicator-height, 0px) +
+						var(--control-menu-padding, 12px)
+				);
+			}
 		}
 	}
 }

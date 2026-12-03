@@ -20,6 +20,12 @@ SideNavigationDisplayContext sideNavigationDisplayContext = new SideNavigationDi
 		</section>
 	</div>
 
+	<div aria-hidden="true" class="unified-sidebar-toggler unified-sidebar-toggler-placeholder" data-state="<%= sideNavigationDisplayContext.isVisible() ? "pinned" : "closed" %>">
+		<clay:icon
+			symbol='<%= sideNavigationDisplayContext.isVisible() ? "product-menu-open" : "product-menu-closed" %>'
+		/>
+	</div>
+
 	<react:component
 		module="{SideNavigation} from application-list-taglib"
 		props="<%= sideNavigationDisplayContext.getProps() %>"

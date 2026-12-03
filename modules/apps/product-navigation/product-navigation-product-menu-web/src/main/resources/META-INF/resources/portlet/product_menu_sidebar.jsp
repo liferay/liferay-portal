@@ -22,6 +22,12 @@ ProductMenuSidebarDisplayContext productMenuSidebarDisplayContext = new ProductM
 		</div>
 	</c:if>
 
+	<div aria-hidden="true" class="unified-sidebar-toggler unified-sidebar-toggler-placeholder" data-state="<%= productMenuSidebarDisplayContext.isVisible() ? "pinned" : "closed" %>">
+		<clay:icon
+			symbol='<%= productMenuSidebarDisplayContext.isVisible() ? "product-menu-open" : "product-menu-closed" %>'
+		/>
+	</div>
+
 	<react:component
 		module="{ProductMenuSidebar} from product-navigation-product-menu-web"
 		props="<%= productMenuSidebarDisplayContext.getProps() %>"
