@@ -94,7 +94,7 @@ public class HttpInvokerTest {
 			httpInvoker, "_openHttpURLConnection", new Class<?>[0]);
 
 		Assert.assertEquals(
-			"Liferay HTTP Invoker (com.liferay.petra.http.invoker)",
+			"Liferay Petra HTTP Invoker",
 			httpURLConnection.getRequestProperty("User-Agent"));
 
 		String userAgent = RandomTestUtil.randomString();
