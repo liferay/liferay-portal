@@ -504,10 +504,7 @@ function EditSXPBlueprintForm({
 				}
 			};
 
-			if (
-				initialConfiguration.generalConfiguration.scope &&
-				initialConfiguration.generalConfiguration.scope.length
-			) {
+			if (initialConfiguration.generalConfiguration?.scope?.length) {
 				const responses = await Promise.all(
 					initialConfiguration.generalConfiguration.scope.map(
 						fetchScope

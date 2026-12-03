@@ -28,7 +28,7 @@ export default function propsTransformer({itemsActions, ...otherProps}) {
 					...action,
 					isVisible: (item) =>
 						!!item.configuration.generalConfiguration
-							.collectionProvider,
+							?.collectionProvider,
 				};
 			}
 			else if (action?.data?.id === 'enableAsACollectionProvider') {
@@ -36,7 +36,7 @@ export default function propsTransformer({itemsActions, ...otherProps}) {
 					...action,
 					isVisible: (item) =>
 						!item.configuration.generalConfiguration
-							.collectionProvider,
+							?.collectionProvider,
 				};
 			}
 

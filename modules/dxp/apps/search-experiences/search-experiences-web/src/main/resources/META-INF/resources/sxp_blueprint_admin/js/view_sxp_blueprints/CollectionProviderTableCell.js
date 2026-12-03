@@ -8,7 +8,7 @@ import React from 'react';
 const CollectionProviderTableCell = ({itemData}) => {
 	return (
 		<span>
-			{!itemData.configuration.generalConfiguration.collectionProvider
+			{!itemData.configuration.generalConfiguration?.collectionProvider
 				? Liferay.Language.get('disabled')
 				: Liferay.Language.get('enabled')}
 		</span>
