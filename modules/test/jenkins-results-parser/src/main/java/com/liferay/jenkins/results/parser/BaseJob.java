@@ -212,12 +212,15 @@ public abstract class BaseJob implements Job {
 		for (int i = 0; i < buildsJSONArray.length(); i++) {
 			JSONObject buildJSONObject = buildsJSONArray.getJSONObject(i);
 
-			builds.add(
-				BuildFactory.newBuild(
-					JenkinsResultsParserUtil.combine(
-						jenkinsMaster.getURL(), "/job/", getJobName(), "/",
-						String.valueOf(buildJSONObject.getInt("number"))),
-					null));
+			String buildURL = JenkinsResultsParserUtil.combine(
+				jenkinsMaster.getURL(), "/job/", getJobName(), "/",
+				String.valueOf(buildJSONObject.getInt("number")));
+
+			if (!JenkinsAPIUtil.isBuildAvailable(buildURL)) {
+				continue;
+			}
+
+			builds.add(BuildFactory.newBuild(buildURL, null));
 		}
 
 		return builds;
