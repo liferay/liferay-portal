@@ -345,68 +345,55 @@ public abstract class UpgradeProcess
 		return false;
 	}
 
-	private String _getFactoryClassName() {
-		Class<?> clazz = getClass();
-
-		if (!clazz.isAnonymousClass()) {
-			return null;
-		}
-
-		Method enclosingMethod = clazz.getEnclosingMethod();
-
-		if ((enclosingMethod == null) ||
-			!Modifier.isStatic(enclosingMethod.getModifiers())) {
-
-			return null;
-		}
-
-		Class<?> enclosingClass = clazz.getEnclosingClass();
-
-		return enclosingClass.getName();
-	}
-
 	private StackTraceElement _getSourceStackTraceElement() {
-		Thread thread = Thread.currentThread();
-
-		String factoryClassName = _getFactoryClassName();
-
-		for (StackTraceElement stackTraceElement : thread.getStackTrace()) {
-			String className = stackTraceElement.getClassName();
-
-			if (!className.equals(factoryClassName) &&
-				!className.equals(Thread.class.getName()) &&
-				!className.equals(UpgradeProcess.class.getName()) &&
-				!_isConstructorStackTraceElement(stackTraceElement)) {
-
-				return stackTraceElement;
-			}
-		}
-
-		return null;
-	}
-
-	private boolean _isConstructorStackTraceElement(
-		StackTraceElement stackTraceElement) {
-
-		String methodName = stackTraceElement.getMethodName();
-
-		if (!methodName.equals("<init>")) {
-			return false;
-		}
+		Set<String> classNames = new HashSet<>();
 
 		Class<?> clazz = getClass();
 
 		while (clazz != UpgradeProcess.class) {
-			String className = clazz.getName();
-
-			if (className.equals(stackTraceElement.getClassName())) {
-				return true;
-			}
+			classNames.add(clazz.getName());
 
 			clazz = clazz.getSuperclass();
 		}
 
-		return false;
+		clazz = getClass();
+
+		Method factoryMethod = clazz.getEnclosingMethod();
+
+		if (!clazz.isAnonymousClass() || (factoryMethod == null) ||
+			!Modifier.isStatic(factoryMethod.getModifiers())) {
+
+			factoryMethod = null;
+		}
+
+		Thread thread = Thread.currentThread();
+
+		for (StackTraceElement stackTraceElement : thread.getStackTrace()) {
+			String className = stackTraceElement.getClassName();
+			String methodName = stackTraceElement.getMethodName();
+
+			if (className.equals(Thread.class.getName()) ||
+				className.equals(UpgradeProcess.class.getName()) ||
+				(methodName.equals("<init>") &&
+				 classNames.contains(className))) {
+
+				continue;
+			}
+
+			if (factoryMethod != null) {
+				Class<?> factoryClass = factoryMethod.getDeclaringClass();
+
+				if (className.equals(factoryClass.getName()) &&
+					methodName.equals(factoryMethod.getName())) {
+
+					continue;
+				}
+			}
+
+			return stackTraceElement;
+		}
+
+		return null;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(UpgradeProcess.class);
