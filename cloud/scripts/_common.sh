@@ -356,7 +356,7 @@ function _install_liferay_platform_base_config_chart {
 		--namespace argocd-system \
 		--values <(jq '.platformBaseConfig' <<< "${bootstrap_values}")
 
-	echo "Waiting for External Secrets to create the GitOps repository credentials."
+	echo "Waiting for External Secrets to create the GitOps repository credentials. If this times out, run \"kubectl describe externalsecret git-repo-gitops-credentials --namespace argocd-system\" to see why."
 
 	kubectl \
 		wait \
