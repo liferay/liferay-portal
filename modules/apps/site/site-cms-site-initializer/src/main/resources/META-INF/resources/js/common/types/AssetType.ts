@@ -74,10 +74,7 @@ export interface IAssetObjectEntry {
 		label: AssetStatus;
 		label_i18n: string;
 	};
-	subscribedObjectEntryFolderBrief?: {
-		id: number;
-		title: string;
-	};
+	subscribedObjectEntryFolderBrief?: ISubscribedAncestorFolder;
 	systemProperties: IAssetObjectDefinitionBrief & IAssetScope & IAssetVersion;
 	taxonomyCategoryBriefs: ITaxonomyCategoryBrief[];
 	taxonomyCategoryIds: number[];
@@ -106,6 +103,12 @@ export interface IAssetVersion {
 	version: {
 		number: number;
 	};
+}
+
+export interface ISubscribedAncestorFolder {
+	id: number;
+	parentObjectEntryFolderId?: number;
+	title: string;
 }
 
 export interface IBreadcrumbItem {

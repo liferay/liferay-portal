@@ -17,6 +17,7 @@ import React from 'react';
 
 import SharedIcon from '../../common/components/SharedIcon';
 import StatusLabel from '../../common/components/StatusLabel';
+import SubscribedAncestorFolderLink from '../../common/components/SubscribedAncestorFolderLink';
 import {openAssetUsageListModal} from '../../common/components/asset_usage/utils';
 import {AssetLibrary} from '../../common/types/AssetLibrary';
 import {
@@ -37,6 +38,7 @@ import {isSpaceMember} from '../../common/utils/isSpaceMember';
 import {openBulkActionConfirmationModal} from '../../common/utils/openBulkActionConfirmationModal';
 import {openCMSModal} from '../../common/utils/openCMSModal';
 import refreshOnContentChanged from '../../common/utils/refreshOnContentChanged';
+import {takeSelectedFolder} from '../../common/utils/selectedFolderStorage';
 import EditAssetCategoriesModalContent from '../categorization/modal/EditAssetCategoriesModalContent';
 import EditAssetTagsModalContent from '../categorization/modal/EditAssetTagsModalContent';
 import {defaultPermissionsBulkAction} from '../default_permission/BulkDefaultPermissionModalContent';
@@ -74,12 +76,15 @@ import {
 	openScheduleDateModal,
 } from './utils/createScheduleDateModalOpener';
 import {executeAsyncItemAction} from './utils/executeAsyncItemAction';
+import setFDSSearchInURL from './utils/setFDSSearchInURL';
 import styleDeleteAction from './utils/styleDeleteAction';
 import transformFDSBulkActions from './utils/transformFDSBulkActions';
 import transformViewsItemsProps from './utils/transformViewsItemProps';
 import GalleryView from './views/GalleryView';
 
 const FOLDER_ID_FILTER_REGEX = /^folderId eq (\d+)$/;
+
+const FOLDER_ID_PARAMETER_REGEX = /filter=folderId eq (\d+)\b/;
 
 export interface AdditionalAPIURLParametersTransformerArgs {
 	additionalAPIURLParameters: string;
@@ -253,6 +258,21 @@ export default function AssetsFDSPropsTransformer({
 	const {additionalAPIURLParameters, ...remainingAdditionalProps} =
 		additionalProps || {};
 
+	const folderIdMatches = additionalAPIURLParameters?.match(
+		FOLDER_ID_PARAMETER_REGEX
+	);
+
+	const selectedFolder =
+		otherProps.id && folderIdMatches
+			? takeSelectedFolder(Number(folderIdMatches[1]))
+			: null;
+
+	if (selectedFolder && otherProps.id) {
+		setFDSSearchInURL(otherProps.id, selectedFolder.title);
+	}
+
+	let selectedFolderSearchActive = Boolean(selectedFolder);
+
 	const bulkActionAPIURL =
 		additionalAPIURLParameters && otherProps.apiURL
 			? `${otherProps.apiURL}${
@@ -268,7 +288,27 @@ export default function AssetsFDSPropsTransformer({
 	return {
 		...otherProps,
 		additionalAPIURLParameters,
-		additionalAPIURLParametersTransformer,
+		additionalAPIURLParametersTransformer: (
+			args: AdditionalAPIURLParametersTransformerArgs
+		) => {
+			const transformedAPIURLParameters =
+				additionalAPIURLParametersTransformer(args);
+
+			if (!selectedFolder || !selectedFolderSearchActive) {
+				return transformedAPIURLParameters;
+			}
+
+			if (args.searchParam !== selectedFolder.title) {
+				selectedFolderSearchActive = false;
+
+				return transformedAPIURLParameters;
+			}
+
+			return transformedAPIURLParameters?.replace(
+				'filter=',
+				`filter=entryClassPK eq ${selectedFolder.id} and `
+			);
+		},
 		additionalProps: remainingAdditionalProps,
 		bulkActions: transformFDSBulkActions(bulkActions),
 		creationMenu: {
@@ -401,6 +441,10 @@ export default function AssetsFDSPropsTransformer({
 				} as IInternalRenderer,
 			],
 		},
+		defaultInfoPanelOpen: Boolean(selectedFolder),
+		defaultSelectedItems: selectedFolder
+			? [{embedded: {id: selectedFolder.id}, placeholder: true}]
+			: undefined,
 		getItemActionsHelpText: (item: ItemData) => {
 			const subscribedAncestorFolder =
 				item.embedded?.subscribedObjectEntryFolderBrief;
@@ -413,13 +457,11 @@ export default function AssetsFDSPropsTransformer({
 				Liferay.Language.get(
 					'this-folder-is-subscribed-through-x-folder-manage-subscription-from-there'
 				),
-				<a
-					className="text-decoration-underline"
-					href={`${additionalProps.baseFolderViewURL}${subscribedAncestorFolder.id}`}
+				<SubscribedAncestorFolderLink
+					baseFolderViewURL={additionalProps.baseFolderViewURL}
 					key="link"
-				>
-					{subscribedAncestorFolder.title}
-				</a>
+					subscribedAncestorFolder={subscribedAncestorFolder}
+				/>
 			);
 		},
 		groupedFilters: getCMSItemSelectorGroupedFilters('scopeGroupId'),

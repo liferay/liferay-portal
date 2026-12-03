@@ -8,6 +8,8 @@ import ClayPopover from '@clayui/popover';
 import {sub} from 'frontend-js-web';
 import React, {useContext, useState} from 'react';
 
+import SubscribedAncestorFolderLink from '../../../common/components/SubscribedAncestorFolderLink';
+import {ISubscribedAncestorFolder} from '../../../common/types/AssetType';
 import {FDS_EVENT_UPDATE_DISPLAY} from '../../../common/utils/constants';
 import {getFormattedLabel} from '../../../common/utils/getFormattedText';
 import {executeAsyncItemAction} from '../../props_transformer/utils/executeAsyncItemAction';
@@ -39,7 +41,7 @@ const BUTTON_PROPS = {
 const InheritedSubscriptionPopover = ({
 	subscribedAncestorFolder,
 }: {
-	subscribedAncestorFolder: {id: number; title: string};
+	subscribedAncestorFolder: ISubscribedAncestorFolder;
 }) => {
 	const {baseFolderViewURL} = useContext(AssetTypeInfoPanelContext);
 
@@ -72,12 +74,11 @@ const InheritedSubscriptionPopover = ({
 				Liferay.Language.get(
 					'this-folder-is-subscribed-through-x-folder-manage-subscription-from-there'
 				),
-				<a
-					href={`${baseFolderViewURL}${subscribedAncestorFolder.id}`}
+				<SubscribedAncestorFolderLink
+					baseFolderViewURL={baseFolderViewURL}
 					key="link"
-				>
-					{subscribedAncestorFolder.title}
-				</a>
+					subscribedAncestorFolder={subscribedAncestorFolder}
+				/>
 			)}
 		</ClayPopover>
 	);

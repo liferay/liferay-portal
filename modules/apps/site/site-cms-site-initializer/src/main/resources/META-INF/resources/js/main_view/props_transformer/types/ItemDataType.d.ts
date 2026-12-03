@@ -42,6 +42,7 @@ interface ItemData {
 		scopeId: number;
 		subscribedObjectEntryFolderBrief?: {
 			id: number;
+			parentObjectEntryFolderId?: number;
 			title: string;
 		};
 		systemProperties?: any;
