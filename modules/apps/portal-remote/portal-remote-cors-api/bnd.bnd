@@ -1,9 +1,7 @@
 Bundle-Name: Liferay Portal Remote CORS API
 Bundle-SymbolicName: com.liferay.portal.remote.cors.api
-Bundle-Version: 3.0.22
-Export-Package:\
-	com.liferay.portal.remote.cors.annotation,\
-	com.liferay.portal.remote.cors.configuration
+Bundle-Version: 4.0.0
+Export-Package: com.liferay.portal.remote.cors.configuration
 Require-Capability:\
 	osgi.extender;\
 		filter:="(&(osgi.extender=osgi.configurator)(version>=1.0)(!(version>=2.0)))"
