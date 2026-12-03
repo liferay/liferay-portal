@@ -67,13 +67,13 @@ public class CDNCacheTagBuilderTest {
 	@TestInfo("LPD-118828")
 	public void testGet() {
 		long classPK = RandomTestUtil.randomLong();
-		String expected = RandomTestUtil.randomString();
+		String expectedCacheTag = RandomTestUtil.randomString();
 		String namespace = RandomTestUtil.randomString();
 
 		Mockito.when(
 			_infoItemCDNCacheTagProvider.get(classPK, namespace)
 		).thenReturn(
-			expected
+			expectedCacheTag
 		);
 
 		String className = RandomTestUtil.randomString();
@@ -90,7 +90,7 @@ public class CDNCacheTagBuilderTest {
 			namespace);
 
 		Assert.assertEquals(
-			expected, cdnCacheTagBuilder.get(className, classPK));
+			expectedCacheTag, cdnCacheTagBuilder.get(className, classPK));
 		Assert.assertNull(
 			cdnCacheTagBuilder.get(
 				RandomTestUtil.randomString(), RandomTestUtil.randomLong()));
