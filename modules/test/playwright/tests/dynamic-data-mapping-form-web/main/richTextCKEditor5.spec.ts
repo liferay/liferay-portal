@@ -224,11 +224,15 @@ test(
 
 		await page.getByRole('menuitemradio', {name: 'Heading 2'}).click();
 
-		await expect(paragraphText.locator('h2')).toHaveText('Test');
+		await expect(
+			paragraphText.getByRole('heading', {level: 2, name: 'Test'})
+		).toBeVisible();
 
 		await saveAndReopenForm(formBuilderPage, formsPage, formTitle);
 
-		await expect(paragraphText.locator('h2')).toHaveText('Test');
+		await expect(
+			paragraphText.getByRole('heading', {level: 2, name: 'Test'})
+		).toBeVisible();
 
 		await paragraphText.click();
 
@@ -238,7 +242,9 @@ test(
 
 		await page.getByRole('menuitemradio', {name: 'Heading 3'}).click();
 
-		await expect(paragraphText.locator('h3')).toHaveText('Test');
+		await expect(
+			paragraphText.getByRole('heading', {level: 3, name: 'Test'})
+		).toBeVisible();
 
 		await formBuilderPage.clickPublishFormButton();
 
@@ -246,8 +252,10 @@ test(
 
 		await formsPage.clickFormTitle(formTitle);
 
-		await expect(paragraphText.locator('h2')).toHaveCount(0);
-		await expect(paragraphText.locator('h3')).toHaveText('Test');
+		await expect(paragraphText.getByRole('heading', {level: 2})).toHaveCount(0);
+		await expect(
+			paragraphText.getByRole('heading', {level: 3, name: 'Test'})
+		).toBeVisible();
 	}
 );
 
@@ -321,7 +329,7 @@ test(
 			'.liferay-ddm-form-field-paragraph-text'
 		);
 
-		await expect(paragraphText.locator('ul > li')).toHaveText([
+		await expect(paragraphText.locator('ul').getByRole('listitem')).toHaveText([
 			'Test A',
 			'Test B',
 			'Test C',
@@ -329,7 +337,7 @@ test(
 
 		await saveAndReopenForm(formBuilderPage, formsPage, formTitle);
 
-		await expect(paragraphText.locator('ul > li')).toHaveText([
+		await expect(paragraphText.locator('ul').getByRole('listitem')).toHaveText([
 			'Test A',
 			'Test B',
 			'Test C',
@@ -342,7 +350,7 @@ test(
 
 		await page.getByRole('button', {name: 'Numbered List'}).click();
 
-		await expect(paragraphText.locator('ol > li')).toHaveText([
+		await expect(paragraphText.locator('ol').getByRole('listitem')).toHaveText([
 			'Test A',
 			'Test B',
 			'Test C',
@@ -350,7 +358,7 @@ test(
 
 		await saveAndReopenForm(formBuilderPage, formsPage, formTitle);
 
-		await expect(paragraphText.locator('ol > li')).toHaveText([
+		await expect(paragraphText.locator('ol').getByRole('listitem')).toHaveText([
 			'Test A',
 			'Test B',
 			'Test C',
@@ -381,11 +389,11 @@ test(
 			'.liferay-ddm-form-field-paragraph-text'
 		);
 
-		await expect(paragraphText.locator('table td')).toHaveCount(4);
+		await expect(paragraphText.getByRole('cell')).toHaveCount(4);
 
 		await saveAndReopenForm(formBuilderPage, formsPage, formTitle);
 
-		await expect(paragraphText.locator('table td')).toHaveCount(4);
+		await expect(paragraphText.getByRole('cell')).toHaveCount(4);
 
 		await paragraphText.click();
 
@@ -399,12 +407,12 @@ test(
 		await paragraphEditor.pressSequentially('Test');
 
 		await expect(paragraphText).toHaveText('Test');
-		await expect(paragraphText.locator('table')).toHaveCount(0);
+		await expect(paragraphText.getByRole('table')).toHaveCount(0);
 
 		await saveAndReopenForm(formBuilderPage, formsPage, formTitle);
 
 		await expect(paragraphText).toHaveText('Test');
-		await expect(paragraphText.locator('table')).toHaveCount(0);
+		await expect(paragraphText.getByRole('table')).toHaveCount(0);
 	}
 );
 
@@ -433,13 +441,13 @@ test(
 
 		await boldButton.click();
 
-		await expect(paragraphText.locator('strong')).toHaveText('Test');
+		await expect(paragraphText.getByRole('strong')).toHaveText('Test');
 
 		await boldButton.click();
 		await italicButton.click();
 
 		await expect(paragraphText.locator('i')).toHaveText('Test');
-		await expect(paragraphText.locator('strong')).toHaveCount(0);
+		await expect(paragraphText.getByRole('strong')).toHaveCount(0);
 
 		await italicButton.click();
 
