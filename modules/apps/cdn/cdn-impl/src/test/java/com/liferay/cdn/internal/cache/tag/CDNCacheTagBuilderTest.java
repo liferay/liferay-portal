@@ -38,11 +38,11 @@ public class CDNCacheTagBuilderTest {
 	@Test
 	@TestInfo("LPD-118828")
 	public void testBuild() {
-		String cacheTagNamespace = RandomTestUtil.randomString();
+		String namespace = RandomTestUtil.randomString();
 
 		CDNCacheTagBuilder cdnCacheTagBuilder = new CDNCacheTagBuilder(
-			cacheTagNamespace, _infoItemServiceRegistry,
-			_mockInfoSearchClassMapperRegistry());
+			_infoItemServiceRegistry, _mockInfoSearchClassMapperRegistry(),
+			namespace);
 
 		long companyId = RandomTestUtil.randomLong();
 
@@ -58,22 +58,22 @@ public class CDNCacheTagBuilderTest {
 
 		Assert.assertEquals(
 			Arrays.asList(
-				cacheTagNamespace + "company" + companyId,
-				cacheTagNamespace + "group" + groupId),
+				namespace + "company" + companyId,
+				namespace + "group" + groupId),
 			new ArrayList<>(cdnCacheTagBuilder.build()));
 	}
 
 	@Test
 	@TestInfo("LPD-118828")
 	public void testGet() {
-		String cacheTagNamespace = RandomTestUtil.randomString();
 		long classPK = RandomTestUtil.randomLong();
-		String expectedCacheTag = RandomTestUtil.randomString();
+		String expected = RandomTestUtil.randomString();
+		String namespace = RandomTestUtil.randomString();
 
 		Mockito.when(
-			_infoItemCDNCacheTagProvider.getCacheTag(cacheTagNamespace, classPK)
+			_infoItemCDNCacheTagProvider.get(classPK, namespace)
 		).thenReturn(
-			expectedCacheTag
+			expected
 		);
 
 		String className = RandomTestUtil.randomString();
@@ -86,11 +86,11 @@ public class CDNCacheTagBuilderTest {
 		);
 
 		CDNCacheTagBuilder cdnCacheTagBuilder = new CDNCacheTagBuilder(
-			cacheTagNamespace, _infoItemServiceRegistry,
-			_mockInfoSearchClassMapperRegistry());
+			_infoItemServiceRegistry, _mockInfoSearchClassMapperRegistry(),
+			namespace);
 
 		Assert.assertEquals(
-			expectedCacheTag, cdnCacheTagBuilder.get(className, classPK));
+			expected, cdnCacheTagBuilder.get(className, classPK));
 		Assert.assertNull(
 			cdnCacheTagBuilder.get(
 				RandomTestUtil.randomString(), RandomTestUtil.randomLong()));

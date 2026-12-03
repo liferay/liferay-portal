@@ -53,7 +53,7 @@ public class CDNCacheTagProviderTest {
 		_configurationTemporarySwapper = new ConfigurationTemporarySwapper(
 			CDNConfiguration.class.getName(),
 			HashMapDictionaryBuilder.<String, Object>put(
-				"cacheTagNamespace", _CACHE_TAG_NAMESPACE
+				"namespace", _NAMESPACE
 			).build());
 	}
 
@@ -64,35 +64,34 @@ public class CDNCacheTagProviderTest {
 
 	@Test
 	@TestInfo("LPD-118828")
-	public void testGetCacheTag() throws Exception {
-		_testGetCacheTag(BlogsEntry.class.getName(), "blogs-entry");
-		_testGetCacheTag(Company.class.getName(), "company");
-		_testGetCacheTag(DLFileEntry.class.getName(), "file-entry");
-		_testGetCacheTag(FileEntry.class.getName(), "file-entry");
-		_testGetCacheTag(Group.class.getName(), "group");
-		_testGetCacheTag(JournalArticle.class.getName(), "journal-article");
-		_testGetCacheTag(Layout.class.getName(), "layout");
+	public void testGet() throws Exception {
+		_testGet(BlogsEntry.class.getName(), "blogs-entry");
+		_testGet(Company.class.getName(), "company");
+		_testGet(DLFileEntry.class.getName(), "file-entry");
+		_testGet(FileEntry.class.getName(), "file-entry");
+		_testGet(Group.class.getName(), "group");
+		_testGet(JournalArticle.class.getName(), "journal-article");
+		_testGet(Layout.class.getName(), "layout");
 
 		ObjectDefinition objectDefinition =
 			ObjectDefinitionTestUtil.publishObjectDefinition();
 
-		_testGetCacheTag(objectDefinition.getClassName(), "object-entry");
+		_testGet(objectDefinition.getClassName(), "object-entry");
 
 		Assert.assertNull(
-			_cdnCacheTagProvider.getCacheTag(
+			_cdnCacheTagProvider.get(
 				User.class.getName(), RandomTestUtil.randomLong(), _companyId));
 	}
 
-	private void _testGetCacheTag(String className, String expectedPrefix) {
+	private void _testGet(String className, String expectedPrefix) {
 		long classPK = RandomTestUtil.randomLong();
 
 		Assert.assertEquals(
-			_CACHE_TAG_NAMESPACE + expectedPrefix + classPK,
-			_cdnCacheTagProvider.getCacheTag(className, classPK, _companyId));
+			_NAMESPACE + expectedPrefix + classPK,
+			_cdnCacheTagProvider.get(className, classPK, _companyId));
 	}
 
-	private static final String _CACHE_TAG_NAMESPACE =
-		RandomTestUtil.randomString();
+	private static final String _NAMESPACE = RandomTestUtil.randomString();
 
 	@Inject
 	private CDNCacheTagProvider _cdnCacheTagProvider;

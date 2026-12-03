@@ -34,13 +34,13 @@ public class CDNCacheTagProviderImplTest {
 
 	@Test
 	@TestInfo("LPD-118828")
-	public void testGetCacheTag() throws Exception {
-		String cacheTagNamespace = RandomTestUtil.randomString();
+	public void testGet() throws Exception {
+		String namespace = RandomTestUtil.randomString();
 
 		Mockito.when(
-			_cdnConfiguration.cacheTagNamespace()
+			_cdnConfiguration.namespace()
 		).thenReturn(
-			cacheTagNamespace
+			namespace
 		);
 
 		long companyId = RandomTestUtil.randomLong();
@@ -56,7 +56,7 @@ public class CDNCacheTagProviderImplTest {
 		String expectedCacheTag = RandomTestUtil.randomString();
 
 		Mockito.when(
-			_infoItemCDNCacheTagProvider.getCacheTag(cacheTagNamespace, classPK)
+			_infoItemCDNCacheTagProvider.get(classPK, namespace)
 		).thenReturn(
 			expectedCacheTag
 		);
@@ -91,9 +91,9 @@ public class CDNCacheTagProviderImplTest {
 
 		Assert.assertEquals(
 			expectedCacheTag,
-			cdnCacheTagProviderImpl.getCacheTag(className, classPK, companyId));
+			cdnCacheTagProviderImpl.get(className, classPK, companyId));
 		Assert.assertNull(
-			cdnCacheTagProviderImpl.getCacheTag(
+			cdnCacheTagProviderImpl.get(
 				RandomTestUtil.randomString(), classPK, companyId));
 	}
 
