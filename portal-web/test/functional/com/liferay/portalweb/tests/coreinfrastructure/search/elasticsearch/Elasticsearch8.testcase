@@ -382,12 +382,12 @@ definition {
 			locator1 = "SearchAdmin#ACTIVE_CONNECTION_COUNT",
 			value1 = 2);
 
-		AssertTextEquals.assertPartialText(
+		AssertTextEquals(
 			key_connectionId = "__REMOTE__",
 			locator1 = "SearchAdmin#CLUSTER_NAME",
 			value1 = "LiferayElasticsearchCluster");
 
-		AssertTextEquals.assertPartialText(
+		AssertTextEquals(
 			key_connectionId = "connection2",
 			locator1 = "SearchAdmin#CLUSTER_NAME",
 			value1 = "LiferayElasticsearchClusterTwo");
