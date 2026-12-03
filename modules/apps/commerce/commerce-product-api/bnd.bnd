@@ -11,7 +11,6 @@ Export-Package:\
 	com.liferay.commerce.product.discovery,\
 	com.liferay.commerce.product.display.context,\
 	com.liferay.commerce.product.display.context.helper,\
-	com.liferay.commerce.product.display.context.util,\
 	com.liferay.commerce.product.exception,\
 	com.liferay.commerce.product.helper,\
 	com.liferay.commerce.product.importer,\
