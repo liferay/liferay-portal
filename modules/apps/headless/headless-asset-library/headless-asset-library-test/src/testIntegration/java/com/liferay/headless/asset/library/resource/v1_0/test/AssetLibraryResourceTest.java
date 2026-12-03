@@ -1193,6 +1193,16 @@ public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
 
 		Assert.assertEquals(
 			randomAssetLibrary.getFriendlyURL(), assetLibrary.getFriendlyURL());
+
+		randomAssetLibrary = _randomAssetLibrary(false);
+
+		randomAssetLibrary.setFriendlyURL(_randomFriendlyURL());
+		randomAssetLibrary.setType(AssetLibrary.Type.ASSET_LIBRARY);
+
+		assetLibrary = testPostAssetLibrary_addAssetLibrary(randomAssetLibrary);
+
+		Assert.assertEquals(
+			randomAssetLibrary.getFriendlyURL(), assetLibrary.getFriendlyURL());
 	}
 
 	private void _testPostAssetLibraryWithDuplicateExternalReferenceCode()
