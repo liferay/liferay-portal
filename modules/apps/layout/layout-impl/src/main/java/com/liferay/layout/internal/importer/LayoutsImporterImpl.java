@@ -134,6 +134,7 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.zip.ZipReader;
@@ -2227,7 +2228,8 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 	}
 
 	private Layout _updateLayoutSettings(
-		long userId, Layout layout, Settings settings) {
+			long userId, Layout layout, Settings settings)
+		throws Exception {
 
 		if (settings == null) {
 			layout.setThemeId(null);
@@ -2454,7 +2456,21 @@ public class LayoutsImporterImpl implements LayoutsImporter {
 				userId);
 		}
 
-		return _layoutLocalService.updateLayout(layout);
+		Layout updatedLayout = _layoutLocalService.updateLayout(layout);
+
+		if (Validator.isNull(settings.getJavascript())) {
+			return updatedLayout;
+		}
+
+		return _layoutLocalService.updateTypeSettings(
+			updatedLayout,
+			UnicodePropertiesBuilder.create(
+				true
+			).fastLoad(
+				updatedLayout.getTypeSettings()
+			).setProperty(
+				"javascript", settings.getJavascript()
+			).buildString());
 	}
 
 	private static final String _PAGE_TEMPLATE_COLLECTION_KEY_DEFAULT =
