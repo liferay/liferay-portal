@@ -18,7 +18,7 @@ public class JournalArticleInfoItemCDNCacheTagProvider
 	implements InfoItemCDNCacheTagProvider<JournalArticle> {
 
 	@Override
-	public String getCacheTagPrefix() {
+	public String getPrefix() {
 		return "journal-article";
 	}
 

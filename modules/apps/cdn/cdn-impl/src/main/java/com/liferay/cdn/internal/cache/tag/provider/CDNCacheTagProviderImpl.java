@@ -25,7 +25,7 @@ import org.osgi.service.component.annotations.Reference;
 public class CDNCacheTagProviderImpl implements CDNCacheTagProvider {
 
 	@Override
-	public String getCacheTag(String className, long classPK, long companyId) {
+	public String get(String className, long classPK, long companyId) {
 		CDNConfiguration cdnConfiguration = null;
 
 		try {
@@ -39,8 +39,8 @@ public class CDNCacheTagProviderImpl implements CDNCacheTagProvider {
 		}
 
 		CDNCacheTagBuilder cdnCacheTagBuilder = new CDNCacheTagBuilder(
-			cdnConfiguration.cacheTagNamespace(), _infoItemServiceRegistry,
-			_infoSearchClassMapperRegistry);
+			_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
+			cdnConfiguration.namespace());
 
 		return cdnCacheTagBuilder.get(className, classPK);
 	}

@@ -18,7 +18,7 @@ public class LayoutInfoItemCDNCacheTagProvider
 	implements InfoItemCDNCacheTagProvider<Layout> {
 
 	@Override
-	public String getCacheTagPrefix() {
+	public String getPrefix() {
 		return "layout";
 	}
 

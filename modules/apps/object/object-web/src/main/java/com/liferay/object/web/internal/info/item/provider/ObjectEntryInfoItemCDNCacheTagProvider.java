@@ -15,7 +15,7 @@ public class ObjectEntryInfoItemCDNCacheTagProvider
 	implements InfoItemCDNCacheTagProvider<ObjectEntry> {
 
 	@Override
-	public String getCacheTagPrefix() {
+	public String getPrefix() {
 		return "object-entry";
 	}
 

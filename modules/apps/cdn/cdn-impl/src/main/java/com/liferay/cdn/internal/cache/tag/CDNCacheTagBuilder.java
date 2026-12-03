@@ -23,13 +23,13 @@ import java.util.Set;
 public class CDNCacheTagBuilder {
 
 	public CDNCacheTagBuilder(
-		String cacheTagNamespace,
 		InfoItemServiceRegistry infoItemServiceRegistry,
-		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry) {
+		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry,
+		String namespace) {
 
-		_cacheTagNamespace = cacheTagNamespace;
 		_infoItemServiceRegistry = infoItemServiceRegistry;
 		_infoSearchClassMapperRegistry = infoSearchClassMapperRegistry;
+		_namespace = namespace;
 	}
 
 	public void add(String className, long classPK) {
@@ -47,11 +47,10 @@ public class CDNCacheTagBuilder {
 	}
 
 	public String get(String className, long classPK) {
-		String fixedCacheTagPrefix = _fixedCacheTagPrefixes.get(className);
+		String fixedPrefix = _fixedPrefixes.get(className);
 
-		if (fixedCacheTagPrefix != null) {
-			return StringBundler.concat(
-				_cacheTagNamespace, fixedCacheTagPrefix, classPK);
+		if (fixedPrefix != null) {
+			return StringBundler.concat(_namespace, fixedPrefix, classPK);
 		}
 
 		InfoItemCDNCacheTagProvider<?> infoItemCDNCacheTagProvider =
@@ -63,20 +62,19 @@ public class CDNCacheTagBuilder {
 			return null;
 		}
 
-		return infoItemCDNCacheTagProvider.getCacheTag(
-			_cacheTagNamespace, classPK);
+		return infoItemCDNCacheTagProvider.get(classPK, _namespace);
 	}
 
-	private static final Map<String, String> _fixedCacheTagPrefixes =
+	private static final Map<String, String> _fixedPrefixes =
 		HashMapBuilder.put(
 			Company.class.getName(), "company"
 		).put(
 			Group.class.getName(), "group"
 		).build();
 
-	private final String _cacheTagNamespace;
 	private final Set<String> _cacheTags = new LinkedHashSet<>();
 	private final InfoItemServiceRegistry _infoItemServiceRegistry;
 	private final InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
+	private final String _namespace;
 
 }
