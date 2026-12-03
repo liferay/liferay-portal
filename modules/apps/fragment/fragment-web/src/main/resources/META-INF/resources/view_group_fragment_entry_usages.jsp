@@ -29,10 +29,11 @@ renderResponse.setTitle(LanguageUtil.format(request, "usages-and-propagation-x",
 </c:if>
 
 <clay:container-fluid
-	cssClass="container-form-lg"
 	size="xxxl"
 >
-	<clay:sheet>
+	<clay:sheet
+		size="full"
+	>
 		<clay:row>
 			<clay:col
 				lg="12"
@@ -77,7 +78,7 @@ renderResponse.setTitle(LanguageUtil.format(request, "usages-and-propagation-x",
 							>
 								<clay:link
 									aria-label='<%= LanguageUtil.format(request, "view-x-usages", groupFragmentEntryLinkDisplayContext.getFragmentGroupUsageCount(group)) %>'
-									cssClass="lfr-portal-tooltip"
+									cssClass="lfr-portal-tooltip text-primary"
 									href="<%= viewPagesURL %>"
 									label="<%= String.valueOf(groupFragmentEntryLinkDisplayContext.getFragmentGroupUsageCount(group)) %>"
 									title='<%= LanguageUtil.get(request, "view-pages") %>'

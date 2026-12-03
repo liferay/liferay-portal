@@ -26,7 +26,6 @@ renderResponse.setTitle(LanguageUtil.format(request, "usages-and-propagation-x",
 %>
 
 <clay:container-fluid
-	cssClass="container-form-lg"
 	size="xxxl"
 >
 	<clay:row>
@@ -93,25 +92,29 @@ renderResponse.setTitle(LanguageUtil.format(request, "usages-and-propagation-x",
 							modelVar="fragmentEntryLink"
 						>
 							<liferay-ui:search-container-column-text
+								cssClass="table-cell-expand table-cell-minw-200"
 								name="name"
 								value="<%= HtmlUtil.escape(fragmentEntryLinkDisplayContext.getFragmentEntryLinkName(fragmentEntryLink)) %>"
 							/>
 
 							<liferay-ui:search-container-column-text
+								cssClass="table-cell-expand-small table-cell-minw-150"
 								name="type"
 								translate="<%= true %>"
 								value="<%= fragmentEntryLinkDisplayContext.getFragmentEntryLinkTypeLabel(fragmentEntryLink) %>"
 							/>
 
 							<liferay-ui:search-container-column-text
+								cssClass="table-cell-expand-smallest table-cell-minw-150"
 								name="using"
 							>
-								<span class="label <%= fragmentEntryLink.isLatestVersion() ? "label-success" : "label-info" %>">
+								<span class="label <%= fragmentEntryLink.isLatestVersion() ? "label-success" : "label-info" %> text-nowrap">
 									<liferay-ui:message key='<%= fragmentEntryLink.isLatestVersion() ? "latest-version" : "a-previous-version" %>' />
 								</span>
 							</liferay-ui:search-container-column-text>
 
 							<liferay-ui:search-container-column-date
+								cssClass="table-cell-expand-smallest table-cell-minw-150"
 								name="last-propagation"
 								value="<%= fragmentEntryLink.getLastPropagationDate() %>"
 							/>
@@ -122,20 +125,20 @@ renderResponse.setTitle(LanguageUtil.format(request, "usages-and-propagation-x",
 
 								<%
 								String previewURL = fragmentEntryLinkDisplayContext.getFragmentEntryLinkPreviewURL(fragmentEntryLink);
+
+								String viewLabel = LanguageUtil.format(request, "view-x", LanguageUtil.get(request, fragmentEntryLinkDisplayContext.getFragmentEntryLinkTypeLabel(fragmentEntryLink)), false);
 								%>
 
 								<c:choose>
 									<c:when test="<%= previewURL != null %>">
 										<clay:link
-											aria-label='<%= LanguageUtil.get(request, "view") %>'
+											aria-label="<%= viewLabel %>"
 											cssClass="lfr-portal-tooltip"
 											displayType="secondary"
 											href="<%= previewURL %>"
 											icon="view"
 											monospaced="<%= true %>"
-											small="<%= true %>"
-											title='<%= LanguageUtil.get(request, "view") %>'
-											type="button"
+											title="<%= viewLabel %>"
 										/>
 									</c:when>
 									<c:otherwise>
@@ -143,10 +146,9 @@ renderResponse.setTitle(LanguageUtil.format(request, "usages-and-propagation-x",
 											<clay:button
 												aria-label='<%= LanguageUtil.get(request, "no-preview-available") %>'
 												disabled="<%= true %>"
-												displayType="secondary"
+												displayType="unstyled"
 												icon="view"
 												monospaced="<%= true %>"
-												small="<%= true %>"
 											/>
 										</span>
 									</c:otherwise>
