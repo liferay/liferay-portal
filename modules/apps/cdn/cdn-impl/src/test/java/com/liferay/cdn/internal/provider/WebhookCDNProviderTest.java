@@ -32,7 +32,7 @@ import org.mockito.Mockito;
 /**
  * @author Gianmarco Brunialti Masera
  */
-public class CustomCDNProviderTest {
+public class WebhookCDNProviderTest {
 
 	@ClassRule
 	@Rule
@@ -76,9 +76,9 @@ public class CustomCDNProviderTest {
 		);
 
 		ReflectionTestUtil.setFieldValue(
-			_customCDNProvider, "configurationProvider",
+			_webhookCDNProvider, "configurationProvider",
 			_configurationProvider);
-		ReflectionTestUtil.setFieldValue(_customCDNProvider, "http", _http);
+		ReflectionTestUtil.setFieldValue(_webhookCDNProvider, "http", _http);
 	}
 
 	@Test
@@ -86,14 +86,14 @@ public class CustomCDNProviderTest {
 	public void testGetCDNCacheControlHeaderName() {
 		Assert.assertEquals(
 			"CDN-Cache-Control",
-			_customCDNProvider.getCDNCacheControlHeaderName());
+			_webhookCDNProvider.getCDNCacheControlHeaderName());
 	}
 
 	@Test
 	@TestInfo("LPD-118899")
 	public void testPurgeAll() throws Exception {
 		Assert.assertEquals(
-			_RESPONSE_CODE, _customCDNProvider.purgeAll(_COMPANY_ID));
+			_RESPONSE_CODE, _webhookCDNProvider.purgeAll(_COMPANY_ID));
 
 		Assert.assertNull(_options.getHeader("Authorization"));
 
@@ -120,7 +120,7 @@ public class CustomCDNProviderTest {
 
 		Assert.assertEquals(
 			_RESPONSE_CODE,
-			_customCDNProvider.purgeByCacheTags(
+			_webhookCDNProvider.purgeByCacheTags(
 				Arrays.asList(cacheTag1, cacheTag2), _COMPANY_ID, true));
 
 		Assert.assertEquals(
@@ -157,9 +157,9 @@ public class CustomCDNProviderTest {
 		CDNConfiguration.class);
 	private final ConfigurationProvider _configurationProvider = Mockito.mock(
 		ConfigurationProvider.class);
-	private final CustomCDNProvider _customCDNProvider =
-		new CustomCDNProvider();
 	private final Http _http = Mockito.mock(Http.class);
 	private Http.Options _options;
+	private final WebhookCDNProvider _webhookCDNProvider =
+		new WebhookCDNProvider();
 
 }

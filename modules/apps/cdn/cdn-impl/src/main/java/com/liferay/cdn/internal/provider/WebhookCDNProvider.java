@@ -26,17 +26,17 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Gianmarco Brunialti Masera
  */
-@Component(property = "cdn.provider.key=custom", service = CDNProvider.class)
-public class CustomCDNProvider extends BaseCDNProvider {
+@Component(property = "cdn.provider.key=webhook", service = CDNProvider.class)
+public class WebhookCDNProvider extends BaseCDNProvider {
 
 	@Override
 	public String getKey() {
-		return "custom";
+		return "webhook";
 	}
 
 	@Override
 	public String getName(Locale locale) {
-		return _language.get(locale, "custom");
+		return _language.get(locale, "webhook");
 	}
 
 	@Override
