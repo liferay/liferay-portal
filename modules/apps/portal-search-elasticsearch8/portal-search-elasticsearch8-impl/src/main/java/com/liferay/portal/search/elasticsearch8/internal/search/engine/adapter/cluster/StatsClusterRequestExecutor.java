@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.elasticsearch8.internal.connection.ElasticsearchClientResolver;
+import com.liferay.portal.search.engine.adapter.cluster.ClusterHealthStatus;
 import com.liferay.portal.search.engine.adapter.cluster.StatsClusterRequest;
 import com.liferay.portal.search.engine.adapter.cluster.StatsClusterResponse;
 
@@ -51,14 +52,22 @@ public class StatsClusterRequestExecutor {
 			long totalInBytes = _getLong(fsJsonObject, "total_in_bytes");
 
 			return new StatsClusterResponse(
-				availableInBytes,
-				ClusterHealthStatusTranslatorUtil.translate(
-					jsonObject.getString("status")),
+				availableInBytes, _getClusterHealthStatus(jsonObject),
 				jsonObject.toString(), totalInBytes - availableInBytes);
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
 		}
+	}
+
+	private ClusterHealthStatus _getClusterHealthStatus(JsonObject jsonObject) {
+		String status = jsonObject.getString("status", null);
+
+		if (status == null) {
+			return null;
+		}
+
+		return ClusterHealthStatusTranslatorUtil.translate(status);
 	}
 
 	private JsonObject _getClusterStatsJsonObject(
@@ -76,11 +85,12 @@ public class StatsClusterRequestExecutor {
 		JsonValue jsonValue = elasticsearchTransport.performRequest(
 			statsClusterRequest,
 			new SimpleEndpoint<StatsClusterRequest, JsonValue>(
-				"es/cluster.stats", clusterStatsRequest -> "GET",
-				clusterStatsRequest -> _getPath(clusterStatsRequest),
-				clusterStatsRequest -> Collections.emptyMap(),
-				clusterStatsRequest -> Collections.emptyMap(),
-				clusterStatsRequest -> Collections.emptyMap(), false,
+				"es/cluster.stats", statsClusterEndpointRequest -> "GET",
+				statsClusterEndpointRequest -> _getPath(
+					statsClusterEndpointRequest),
+				statsClusterEndpointRequest -> Collections.emptyMap(),
+				statsClusterEndpointRequest -> Collections.emptyMap(),
+				statsClusterEndpointRequest -> Collections.emptyMap(), false,
 				JsonpDeserializer.jsonValueDeserializer()),
 			null);
 
