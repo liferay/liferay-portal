@@ -997,7 +997,7 @@
 		</check>
 		<check name="JavaSystemBundleContextCheck">
 			<category name="Bug Prevention" />
-			<description name="Finds `SystemBundleUtil.getBundleContext()` in module code that has a `BundleContext` of its own." />
+			<description name="Finds cases where the bundle's own `BundleContext` should be used (instead of `SystemBundleUtil.getBundleContext()`)." />
 		</check>
 		<check name="JavaSystemEventAnnotationCheck">
 			<category name="Bug Prevention" />
