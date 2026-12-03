@@ -36,7 +36,7 @@ public class NodeExecutorRegistryUtil {
 			ServiceReferenceMapperFactory.create(
 				bundleContext,
 				(nodeExecutor, emitter) -> emitter.emit(
-					String.valueOf(nodeExecutor.getNodeType()))));
+					nodeExecutor.getKey())));
 	}
 
 }

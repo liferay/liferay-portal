@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.workflow.kaleo.definition.Action;
 import com.liferay.portal.workflow.kaleo.definition.Node;
-import com.liferay.portal.workflow.kaleo.definition.NodeType;
 import com.liferay.portal.workflow.kaleo.definition.Notification;
 import com.liferay.portal.workflow.kaleo.definition.Setting;
 import com.liferay.portal.workflow.kaleo.definition.State;
@@ -64,10 +63,7 @@ public class KaleoNodeLocalServiceImpl extends KaleoNodeLocalServiceBaseImpl {
 		kaleoNode.setLabelMap(node.getLabelMap());
 		kaleoNode.setMetadata(node.getMetadata());
 		kaleoNode.setDescription(node.getDescription());
-
-		NodeType nodeType = node.getNodeType();
-
-		kaleoNode.setType(nodeType.name());
+		kaleoNode.setType(node.getKey());
 
 		if (node instanceof State state) {
 			kaleoNode.setInitial(state.isInitial());

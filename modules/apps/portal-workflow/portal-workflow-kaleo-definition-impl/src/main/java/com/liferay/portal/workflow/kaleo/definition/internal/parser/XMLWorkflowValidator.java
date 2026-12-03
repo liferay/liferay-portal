@@ -15,7 +15,6 @@ import com.liferay.portal.workflow.kaleo.definition.Assignment;
 import com.liferay.portal.workflow.kaleo.definition.Condition;
 import com.liferay.portal.workflow.kaleo.definition.Definition;
 import com.liferay.portal.workflow.kaleo.definition.Node;
-import com.liferay.portal.workflow.kaleo.definition.NodeType;
 import com.liferay.portal.workflow.kaleo.definition.Notification;
 import com.liferay.portal.workflow.kaleo.definition.NotificationReceptionType;
 import com.liferay.portal.workflow.kaleo.definition.Recipient;
@@ -81,7 +80,11 @@ public class XMLWorkflowValidator implements WorkflowValidator {
 
 		for (Node node : nodes) {
 			NodeValidator<Node> nodeValidator = _serviceTrackerMap.getService(
-				node.getNodeType());
+				node.getKey());
+
+			if (nodeValidator == null) {
+				continue;
+			}
 
 			nodeValidator.validate(definition, node);
 		}
@@ -94,7 +97,7 @@ public class XMLWorkflowValidator implements WorkflowValidator {
 			ServiceReferenceMapperFactory.create(
 				bundleContext,
 				(nodeValidator, emitter) -> emitter.emit(
-					nodeValidator.getNodeType())));
+					nodeValidator.getKey())));
 	}
 
 	@Deactivate
@@ -241,6 +244,6 @@ public class XMLWorkflowValidator implements WorkflowValidator {
 	private ScriptManagementConfigurationHelper
 		_scriptManagementConfigurationHelper;
 
-	private ServiceTrackerMap<NodeType, NodeValidator<Node>> _serviceTrackerMap;
+	private ServiceTrackerMap<String, NodeValidator<Node>> _serviceTrackerMap;
 
 }
