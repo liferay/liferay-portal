@@ -394,6 +394,15 @@ public class CommerceInventoryWarehouseLocalServiceUtil {
 		return getService().getIndexableActionableDynamicQuery();
 	}
 
+	public static CommerceInventoryWarehouse
+			getOrAddEmptyCommerceInventoryWarehouse(
+				String externalReferenceCode, long companyId, long userId)
+		throws PortalException {
+
+		return getService().getOrAddEmptyCommerceInventoryWarehouse(
+			externalReferenceCode, companyId, userId);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -492,4 +501,4 @@ public class CommerceInventoryWarehouseLocalServiceUtil {
 			CommerceInventoryWarehouseLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-711762952
+// LIFERAY-SERVICE-BUILDER-HASH:-645551854

@@ -174,6 +174,16 @@ public class CommerceInventoryWarehouseServiceWrapper
 				companyId, active, commerceCountryCode);
 	}
 
+	@Override
+	public com.liferay.commerce.inventory.model.CommerceInventoryWarehouse
+			getOrAddEmptyCommerceInventoryWarehouse(
+				String externalReferenceCode)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _commerceInventoryWarehouseService.
+			getOrAddEmptyCommerceInventoryWarehouse(externalReferenceCode);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -265,4 +275,4 @@ public class CommerceInventoryWarehouseServiceWrapper
 		_commerceInventoryWarehouseService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-719022370
+// LIFERAY-SERVICE-BUILDER-HASH:1296441709

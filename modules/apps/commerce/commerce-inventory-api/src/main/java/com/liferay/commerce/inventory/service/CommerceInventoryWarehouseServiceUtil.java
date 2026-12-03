@@ -147,6 +147,15 @@ public class CommerceInventoryWarehouseServiceUtil {
 			companyId, active, commerceCountryCode);
 	}
 
+	public static CommerceInventoryWarehouse
+			getOrAddEmptyCommerceInventoryWarehouse(
+				String externalReferenceCode)
+		throws PortalException {
+
+		return getService().getOrAddEmptyCommerceInventoryWarehouse(
+			externalReferenceCode);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -219,4 +228,4 @@ public class CommerceInventoryWarehouseServiceUtil {
 			CommerceInventoryWarehouseService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-686729253
+// LIFERAY-SERVICE-BUILDER-HASH:-510156381

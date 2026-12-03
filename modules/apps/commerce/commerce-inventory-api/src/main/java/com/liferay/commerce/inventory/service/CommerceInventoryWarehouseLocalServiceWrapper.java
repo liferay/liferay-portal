@@ -457,6 +457,17 @@ public class CommerceInventoryWarehouseLocalServiceWrapper
 			getIndexableActionableDynamicQuery();
 	}
 
+	@Override
+	public com.liferay.commerce.inventory.model.CommerceInventoryWarehouse
+			getOrAddEmptyCommerceInventoryWarehouse(
+				String externalReferenceCode, long companyId, long userId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _commerceInventoryWarehouseLocalService.
+			getOrAddEmptyCommerceInventoryWarehouse(
+				externalReferenceCode, companyId, userId);
+	}
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -588,4 +599,4 @@ public class CommerceInventoryWarehouseLocalServiceWrapper
 		_commerceInventoryWarehouseLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1443348979
+// LIFERAY-SERVICE-BUILDER-HASH:1105182885

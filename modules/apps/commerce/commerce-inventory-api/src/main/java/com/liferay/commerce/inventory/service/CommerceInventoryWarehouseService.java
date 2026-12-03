@@ -113,6 +113,11 @@ public interface CommerceInventoryWarehouseService extends BaseService {
 			long companyId, boolean active, String commerceCountryCode)
 		throws PortalException;
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public CommerceInventoryWarehouse getOrAddEmptyCommerceInventoryWarehouse(
+			String externalReferenceCode)
+		throws PortalException;
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -151,4 +156,4 @@ public interface CommerceInventoryWarehouseService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1453113601
+// LIFERAY-SERVICE-BUILDER-HASH:-2127287935

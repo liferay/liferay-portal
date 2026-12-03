@@ -599,6 +599,50 @@ public class CommerceInventoryWarehouseServiceHttp {
 		}
 	}
 
+	public static
+		com.liferay.commerce.inventory.model.CommerceInventoryWarehouse
+				getOrAddEmptyCommerceInventoryWarehouse(
+					HttpPrincipal httpPrincipal, String externalReferenceCode)
+			throws com.liferay.portal.kernel.exception.PortalException {
+
+		try {
+			MethodKey methodKey = new MethodKey(
+				CommerceInventoryWarehouseServiceUtil.class,
+				"getOrAddEmptyCommerceInventoryWarehouse",
+				_getOrAddEmptyCommerceInventoryWarehouseParameterTypes12);
+
+			MethodHandler methodHandler = new MethodHandler(
+				methodKey, externalReferenceCode);
+
+			Object returnObj = null;
+
+			try {
+				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
+			}
+			catch (Exception exception) {
+				if (exception instanceof
+						com.liferay.portal.kernel.exception.PortalException) {
+
+					throw (com.liferay.portal.kernel.exception.PortalException)
+						exception;
+				}
+
+				throw new com.liferay.portal.kernel.exception.SystemException(
+					exception);
+			}
+
+			return (com.liferay.commerce.inventory.model.
+				CommerceInventoryWarehouse)returnObj;
+		}
+		catch (com.liferay.portal.kernel.exception.SystemException
+					systemException) {
+
+			_log.error(systemException, systemException);
+
+			throw systemException;
+		}
+	}
+
 	public static java.util.List
 		<com.liferay.commerce.inventory.model.CommerceInventoryWarehouse>
 				search(
@@ -610,7 +654,7 @@ public class CommerceInventoryWarehouseServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				CommerceInventoryWarehouseServiceUtil.class, "search",
-				_searchParameterTypes12);
+				_searchParameterTypes13);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, companyId, active, commerceCountryCode, keywords,
@@ -655,7 +699,7 @@ public class CommerceInventoryWarehouseServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceInventoryWarehouseServiceUtil.class,
 				"searchCommerceInventoryWarehousesCount",
-				_searchCommerceInventoryWarehousesCountParameterTypes13);
+				_searchCommerceInventoryWarehousesCountParameterTypes14);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, companyId, active, commerceCountryCode, keywords);
@@ -698,7 +742,7 @@ public class CommerceInventoryWarehouseServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				CommerceInventoryWarehouseServiceUtil.class, "setActive",
-				_setActiveParameterTypes14);
+				_setActiveParameterTypes15);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, commerceInventoryWarehouseId, active);
@@ -751,7 +795,7 @@ public class CommerceInventoryWarehouseServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceInventoryWarehouseServiceUtil.class,
 				"updateCommerceInventoryWarehouse",
-				_updateCommerceInventoryWarehouseParameterTypes15);
+				_updateCommerceInventoryWarehouseParameterTypes16);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, commerceInventoryWarehouseId, nameMap,
@@ -799,7 +843,7 @@ public class CommerceInventoryWarehouseServiceHttp {
 			MethodKey methodKey = new MethodKey(
 				CommerceInventoryWarehouseServiceUtil.class,
 				"updateCommerceInventoryWarehouseExternalReferenceCode",
-				_updateCommerceInventoryWarehouseExternalReferenceCodeParameterTypes16);
+				_updateCommerceInventoryWarehouseExternalReferenceCodeParameterTypes17);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, externalReferenceCode, commerceInventoryWarehouseId);
@@ -890,19 +934,23 @@ public class CommerceInventoryWarehouseServiceHttp {
 		_getCommerceInventoryWarehousesCountParameterTypes11 = new Class[] {
 			long.class, boolean.class, String.class
 		};
-	private static final Class<?>[] _searchParameterTypes12 = new Class[] {
+	private static final Class<?>[]
+		_getOrAddEmptyCommerceInventoryWarehouseParameterTypes12 = new Class[] {
+			String.class
+		};
+	private static final Class<?>[] _searchParameterTypes13 = new Class[] {
 		long.class, Boolean.class, String.class, String.class, int.class,
 		int.class, com.liferay.portal.kernel.search.Sort.class
 	};
 	private static final Class<?>[]
-		_searchCommerceInventoryWarehousesCountParameterTypes13 = new Class[] {
+		_searchCommerceInventoryWarehousesCountParameterTypes14 = new Class[] {
 			long.class, Boolean.class, String.class, String.class
 		};
-	private static final Class<?>[] _setActiveParameterTypes14 = new Class[] {
+	private static final Class<?>[] _setActiveParameterTypes15 = new Class[] {
 		long.class, boolean.class
 	};
 	private static final Class<?>[]
-		_updateCommerceInventoryWarehouseParameterTypes15 = new Class[] {
+		_updateCommerceInventoryWarehouseParameterTypes16 = new Class[] {
 			long.class, java.util.Map.class, java.util.Map.class, boolean.class,
 			String.class, String.class, String.class, String.class,
 			String.class, String.class, String.class, double.class,
@@ -910,8 +958,8 @@ public class CommerceInventoryWarehouseServiceHttp {
 			com.liferay.portal.kernel.service.ServiceContext.class
 		};
 	private static final Class<?>[]
-		_updateCommerceInventoryWarehouseExternalReferenceCodeParameterTypes16 =
+		_updateCommerceInventoryWarehouseExternalReferenceCodeParameterTypes17 =
 			new Class[] {String.class, long.class};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1758645771
+// LIFERAY-SERVICE-BUILDER-HASH:-1008753788

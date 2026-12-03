@@ -325,6 +325,11 @@ public interface CommerceInventoryWarehouseLocalService
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public IndexableActionableDynamicQuery getIndexableActionableDynamicQuery();
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public CommerceInventoryWarehouse getOrAddEmptyCommerceInventoryWarehouse(
+			String externalReferenceCode, long companyId, long userId)
+		throws PortalException;
+
 	/**
 	 * Returns the OSGi service identifier.
 	 *
@@ -388,4 +393,4 @@ public interface CommerceInventoryWarehouseLocalService
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-75231825
+// LIFERAY-SERVICE-BUILDER-HASH:-1151684375
