@@ -8,7 +8,6 @@ package com.liferay.commerce.catalog.web.internal.portlet.action;
 import com.liferay.account.constants.AccountConstants;
 import com.liferay.account.exception.AccountEntryStatusException;
 import com.liferay.account.exception.AccountEntryTypeException;
-import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
 import com.liferay.commerce.media.constants.CommerceMediaConstants;
 import com.liferay.commerce.price.list.constants.CommercePriceListConstants;
 import com.liferay.commerce.price.list.exception.NoSuchPriceListException;
@@ -39,12 +38,10 @@ import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.PropertiesParamUtil;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
-import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.Callable;
 
@@ -224,28 +221,6 @@ public class EditCommerceCatalogMVCActionCommand extends BaseMVCActionCommand {
 		modifiableSettings.store();
 	}
 
-	private void _updateInventoryMethodKey(
-			ActionRequest actionRequest, CommerceCatalog commerceCatalog)
-		throws Exception {
-
-		Settings settings = FallbackKeysSettingsUtil.getSettings(
-			new GroupServiceSettingsLocator(
-				commerceCatalog.getGroupId(),
-				CommerceInventoryConstants.SERVICE_NAME));
-
-		ModifiableSettings modifiableSettings =
-			settings.getModifiableSettings();
-
-		Map<String, String> parameterMap = PropertiesParamUtil.getProperties(
-			actionRequest, "inventorySettings--");
-
-		for (Map.Entry<String, String> entry : parameterMap.entrySet()) {
-			modifiableSettings.setValue(entry.getKey(), entry.getValue());
-		}
-
-		modifiableSettings.store();
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		EditCommerceCatalogMVCActionCommand.class);
 
@@ -271,7 +246,6 @@ public class EditCommerceCatalogMVCActionCommand extends BaseMVCActionCommand {
 
 			_updateBasePriceListAndPromotion(_actionRequest, commerceCatalog);
 			_updateDefaultImage(_actionRequest, commerceCatalog);
-			_updateInventoryMethodKey(_actionRequest, commerceCatalog);
 
 			return null;
 		}
