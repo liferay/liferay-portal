@@ -8,13 +8,20 @@ package com.liferay.ai.hub.cell.authorization;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
 
+import org.osgi.annotation.versioning.ProviderType;
+
 /**
  * @author Rafael Uen
  */
+@ProviderType
 public interface AIHubCellAuthorizationTokenProvider {
 
 	public JSONObject getAuthorizationTokenJSONObject(
 			long companyId, long userId)
+		throws PortalException;
+
+	public JSONObject getMCPAuthorizationTokenJSONObject(
+			long companyId, String mcpServerURL, long userId)
 		throws PortalException;
 
 }

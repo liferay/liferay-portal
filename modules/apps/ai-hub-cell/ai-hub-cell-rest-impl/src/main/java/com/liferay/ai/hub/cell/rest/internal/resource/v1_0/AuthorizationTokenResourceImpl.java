@@ -8,8 +8,13 @@ package com.liferay.ai.hub.cell.rest.internal.resource.v1_0;
 import com.liferay.ai.hub.cell.authorization.AIHubCellAuthorizationTokenProvider;
 import com.liferay.ai.hub.cell.rest.dto.v1_0.AuthorizationToken;
 import com.liferay.ai.hub.cell.rest.resource.v1_0.AuthorizationTokenResource;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Portal;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -32,10 +37,7 @@ public class AuthorizationTokenResourceImpl
 				contextUser.getUserId());
 		}
 
-		JSONObject jsonObject =
-			_aiHubCellAuthorizationTokenProvider.
-				getAuthorizationTokenJSONObject(
-					contextCompany.getCompanyId(), contextUser.getUserId());
+		JSONObject jsonObject = _getAuthorizationTokenJSONObject();
 
 		return new AuthorizationToken() {
 			{
@@ -47,8 +49,30 @@ public class AuthorizationTokenResourceImpl
 		};
 	}
 
+	private JSONObject _getAuthorizationTokenJSONObject() throws Exception {
+		String authType = GetterUtil.getString(
+			contextHttpServletRequest.getAuthType());
+
+		if (!authType.equals(HttpServletRequest.FORM_AUTH)) {
+			return _aiHubCellAuthorizationTokenProvider.
+				getAuthorizationTokenJSONObject(
+					contextCompany.getCompanyId(), contextUser.getUserId());
+		}
+
+		return _aiHubCellAuthorizationTokenProvider.
+			getMCPAuthorizationTokenJSONObject(
+				contextCompany.getCompanyId(),
+				StringBundler.concat(
+					_portal.getPortalURL(contextHttpServletRequest),
+					_portal.getPathContext(), Portal.PATH_MODULE, "/mcp"),
+				contextUser.getUserId());
+	}
+
 	@Reference
 	private AIHubCellAuthorizationTokenProvider
 		_aiHubCellAuthorizationTokenProvider;
+
+	@Reference
+	private Portal _portal;
 
 }
