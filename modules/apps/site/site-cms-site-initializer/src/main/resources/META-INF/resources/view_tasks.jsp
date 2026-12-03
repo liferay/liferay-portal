@@ -60,7 +60,7 @@ ViewTasksDisplayContext viewTasksDisplayContext = (ViewTasksDisplayContext)reque
 				/>
 			</div>
 
-			<div class="cms-section custom-empty-state">
+			<div class="cms-fds-full-bleed cms-section custom-empty-state">
 				<frontend-data-set:headless-display
 					apiURL="<%= viewTasksDisplayContext.getAPIURL() %>"
 					emptyState="<%= viewTasksDisplayContext.getEmptyState() %>"

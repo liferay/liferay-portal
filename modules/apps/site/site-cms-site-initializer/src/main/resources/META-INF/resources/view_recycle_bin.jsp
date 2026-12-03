@@ -11,7 +11,7 @@
 ViewRecycleBinSectionDisplayContext viewRecycleBinSectionDisplayContext = (ViewRecycleBinSectionDisplayContext)request.getAttribute(ViewRecycleBinSectionDisplayContext.class.getName());
 %>
 
-<div class="cms-section custom-empty-state">
+<div class="cms-fds-full-bleed cms-section custom-empty-state">
 	<div class="recycle-bin-section">
 		<div>
 			<react:component

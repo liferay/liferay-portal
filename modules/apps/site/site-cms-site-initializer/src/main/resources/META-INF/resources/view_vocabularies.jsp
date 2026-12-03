@@ -11,7 +11,7 @@
 ViewVocabulariesDisplayContext viewVocabulariesDisplayContext = (ViewVocabulariesDisplayContext)request.getAttribute(ViewVocabulariesDisplayContext.class.getName());
 %>
 
-<div class="cms-section">
+<div class="cms-fds-full-bleed cms-section">
 	<div>
 		<react:component
 			module="{CategorizationToolbar} from site-cms-site-initializer"

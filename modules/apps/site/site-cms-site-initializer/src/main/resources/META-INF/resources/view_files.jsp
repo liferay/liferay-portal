@@ -19,7 +19,7 @@ ViewFilesSectionDisplayContext viewFilesSectionDisplayContext = (ViewFilesSectio
 		/>
 	</div>
 
-	<div class="cms-section custom-empty-state">
+	<div class="cms-fds-full-bleed cms-section custom-empty-state">
 		<frontend-data-set:headless-display
 			additionalProps="<%= viewFilesSectionDisplayContext.getAdditionalProps() %>"
 			apiURL="<%= viewFilesSectionDisplayContext.getAPIURL() %>"

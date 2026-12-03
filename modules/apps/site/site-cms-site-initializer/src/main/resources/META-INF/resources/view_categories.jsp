@@ -11,7 +11,7 @@
 ViewCategoriesDisplayContext viewCategoriesDisplayContext = (ViewCategoriesDisplayContext)request.getAttribute(ViewCategoriesDisplayContext.class.getName());
 %>
 
-<div class="cms-section">
+<div class="cms-fds-full-bleed cms-section">
 	<div>
 		<react:component
 			module="{Breadcrumb} from site-cms-site-initializer"

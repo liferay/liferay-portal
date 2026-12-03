@@ -49,6 +49,18 @@
 	}
 }
 
+.cms-fds-full-bleed {
+	.data-set-pagination-wrapper {
+		padding-left: 1rem;
+		padding-right: 1rem;
+	}
+
+	.fds .visualization-mode-table .table-responsive {
+		border-left-width: 0;
+		border-right-width: 0;
+	}
+}
+
 .cms-find-and-replace {
 	.fds {
 		.management-bar-wrapper {
