@@ -309,6 +309,15 @@ public abstract class BaseTopLevelBuild
 			return null;
 		}
 
+		if (!JenkinsAPIUtil.isBuildAvailable(controllerBuildURL)) {
+			System.out.println(
+				JenkinsResultsParserUtil.combine(
+					"WARNING: Controller build ", controllerBuildURL,
+					" was discarded"));
+
+			return null;
+		}
+
 		_controllerBuild = BuildFactory.newBuild(controllerBuildURL, null);
 
 		return _controllerBuild;
