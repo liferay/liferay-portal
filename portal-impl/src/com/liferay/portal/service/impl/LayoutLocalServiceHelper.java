@@ -639,9 +639,9 @@ public class LayoutLocalServiceHelper implements IdentifiableOSGiService {
 		// Layout cannot become a child of a layout that is not sortable because
 		// it is linked to a layout set prototype
 
-		if ((Validator.isNull(layout.getLayoutSetPrototypeLayoutERC()) &&
-			 (layout instanceof VirtualLayout)) ||
-			!parentLayout.isLayoutSortable()) {
+		if (Validator.isNull(layout.getLayoutSetPrototypeLayoutERC()) &&
+			((layout instanceof VirtualLayout) ||
+			 !parentLayout.isLayoutSortable())) {
 
 			throw new LayoutParentLayoutIdException(
 				LayoutParentLayoutIdException.NOT_SORTABLE);
