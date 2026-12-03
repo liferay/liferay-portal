@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
@@ -51,8 +52,8 @@ public class SegmentsEntryRetrieverImpl implements SegmentsEntryRetriever {
 				return new long[] {SegmentsEntryConstants.ID_DEFAULT};
 			}
 		}
-		catch (PortalException portalException) {
-			_log.error(portalException);
+		catch (ConfigurationException configurationException) {
+			_log.error(configurationException);
 		}
 
 		return ArrayUtil.toLongArray(
@@ -62,7 +63,7 @@ public class SegmentsEntryRetrieverImpl implements SegmentsEntryRetriever {
 					SegmentsEntryConstants.ID_DEFAULT)));
 	}
 
-	private long _getCompanyId(long groupId) throws PortalException {
+	private long _getCompanyId(long groupId) {
 		if (groupId == 0) {
 			return _portal.getDefaultCompanyId();
 		}
