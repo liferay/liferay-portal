@@ -10,6 +10,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
+import com.puppycrawl.tools.checkstyle.api.FullIdent;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 import com.puppycrawl.tools.checkstyle.utils.AnnotationUtil;
 
@@ -32,19 +33,7 @@ public class OSGiCommandsCheck extends BaseCheck {
 			return;
 		}
 
-		DetailAST implementsClauseDetailAST = detailAST.findFirstToken(
-			TokenTypes.IMPLEMENTS_CLAUSE);
-
-		if (implementsClauseDetailAST == null) {
-			return;
-		}
-
-		List<String> implementedClassNames = getNames(
-			implementsClauseDetailAST, false);
-
-		if (!implementedClassNames.contains("OSGiCommands")) {
-			return;
-		}
+		_checkRegisterServiceCalls(detailAST);
 
 		DetailAST objBlockDetailAST = detailAST.findFirstToken(
 			TokenTypes.OBJBLOCK);
@@ -76,16 +65,28 @@ public class OSGiCommandsCheck extends BaseCheck {
 			return;
 		}
 
-		DetailAST annotationArrayInitDetailAST =
+		DetailAST propertyDetailAST =
 			annotationMemberValuePairDetailAST.findFirstToken(
 				TokenTypes.ANNOTATION_ARRAY_INIT);
 
-		if (annotationArrayInitDetailAST == null) {
-			return;
+		if (propertyDetailAST == null) {
+			propertyDetailAST = annotationMemberValuePairDetailAST;
 		}
 
+		List<String> osgiCommandFunctions = _getProperties(
+			detailAST, propertyDetailAST, "osgi.command.function");
 		List<String> osgiCommandScopes = _getProperties(
-			annotationArrayInitDetailAST, "osgi.command.scope");
+			detailAST, propertyDetailAST, "osgi.command.scope");
+
+		if (!_isOSGiCommands(detailAST)) {
+			if (!osgiCommandFunctions.isEmpty() ||
+				!osgiCommandScopes.isEmpty()) {
+
+				log(detailAST, _MSG_MISSING_OSGI_COMMANDS_IMPLEMENTATION);
+			}
+
+			return;
+		}
 
 		if (osgiCommandScopes.isEmpty() || (osgiCommandScopes.size() != 1)) {
 			return;
@@ -106,9 +107,6 @@ public class OSGiCommandsCheck extends BaseCheck {
 				return modifiersDetailAST.branchContains(
 					TokenTypes.LITERAL_PUBLIC);
 			});
-
-		List<String> osgiCommandFunctions = _getProperties(
-			annotationArrayInitDetailAST, "osgi.command.function");
 
 		_checkIncorrectPublicMethodName(
 			methodDefinitionDetailASTs, osgiCommandFunctions);
@@ -174,6 +172,38 @@ public class OSGiCommandsCheck extends BaseCheck {
 		}
 	}
 
+	private void _checkRegisterServiceCalls(DetailAST detailAST) {
+		for (DetailAST methodCallDetailAST :
+				getAllChildTokens(detailAST, true, TokenTypes.METHOD_CALL)) {
+
+			if (!StringUtil.equals(
+					getMethodName(methodCallDetailAST), "registerService")) {
+
+				continue;
+			}
+
+			List<DetailAST> parameterExprDetailASTs =
+				getParameterExprDetailASTs(methodCallDetailAST);
+
+			if ((parameterExprDetailASTs.size() != 3) ||
+				!_hasOSGiCommandProperty(parameterExprDetailASTs.get(2))) {
+
+				continue;
+			}
+
+			DetailAST serviceTypeExprDetailAST = parameterExprDetailASTs.get(0);
+
+			FullIdent fullIdent = FullIdent.createFullIdent(
+				serviceTypeExprDetailAST.getFirstChild());
+
+			if (StringUtil.equals(fullIdent.getText(), "OSGiCommands.class")) {
+				continue;
+			}
+
+			log(methodCallDetailAST, _MSG_INCORRECT_SERVICE_TYPE);
+		}
+	}
+
 	private void _checkVariableDeclaration(DetailAST detailAST) {
 		List<DetailAST> variableDefinitionDetailASTs = getAllChildTokens(
 			detailAST, false, TokenTypes.VARIABLE_DEF);
@@ -197,23 +227,69 @@ public class OSGiCommandsCheck extends BaseCheck {
 		}
 	}
 
-	private List<String> _getProperties(DetailAST detailAST, String name) {
+	private String _getConstantValue(
+		DetailAST classDefinitionDetailAST, String variableName) {
+
+		DetailAST objBlockDetailAST = classDefinitionDetailAST.findFirstToken(
+			TokenTypes.OBJBLOCK);
+
+		for (DetailAST variableDefinitionDetailAST :
+				getAllChildTokens(
+					objBlockDetailAST, false, TokenTypes.VARIABLE_DEF)) {
+
+			if (!variableName.equals(getName(variableDefinitionDetailAST))) {
+				continue;
+			}
+
+			DetailAST modifiersDetailAST =
+				variableDefinitionDetailAST.findFirstToken(
+					TokenTypes.MODIFIERS);
+
+			if (!modifiersDetailAST.branchContains(TokenTypes.FINAL) ||
+				!modifiersDetailAST.branchContains(TokenTypes.LITERAL_STATIC)) {
+
+				return null;
+			}
+
+			DetailAST assignDetailAST =
+				variableDefinitionDetailAST.findFirstToken(TokenTypes.ASSIGN);
+
+			if (assignDetailAST == null) {
+				return null;
+			}
+
+			DetailAST expressionDetailAST = assignDetailAST.findFirstToken(
+				TokenTypes.EXPR);
+
+			if (expressionDetailAST == null) {
+				return null;
+			}
+
+			return _getStringValue(
+				classDefinitionDetailAST, expressionDetailAST.getFirstChild());
+		}
+
+		return null;
+	}
+
+	private List<String> _getProperties(
+		DetailAST classDefinitionDetailAST, DetailAST detailAST, String name) {
+
 		List<String> osgiCommandProperties = new ArrayList<>();
 
 		for (DetailAST expressionDetailAST :
 				getAllChildTokens(detailAST, false, TokenTypes.EXPR)) {
 
-			DetailAST firstChildDetailAST = expressionDetailAST.getFirstChild();
+			String value = _getStringValue(
+				classDefinitionDetailAST, expressionDetailAST.getFirstChild());
 
-			if (firstChildDetailAST.getType() != TokenTypes.STRING_LITERAL) {
+			if (value == null) {
 				continue;
 			}
 
-			String[] property = StringUtil.split(
-				StringUtil.unquote(firstChildDetailAST.getText()),
-				CharPool.EQUAL);
+			String[] property = StringUtil.split(value, CharPool.EQUAL);
 
-			if (!property[0].equals(name)) {
+			if ((property.length < 2) || !property[0].equals(name)) {
 				continue;
 			}
 
@@ -221,6 +297,104 @@ public class OSGiCommandsCheck extends BaseCheck {
 		}
 
 		return osgiCommandProperties;
+	}
+
+	private String _getStringValue(
+		DetailAST classDefinitionDetailAST, DetailAST detailAST) {
+
+		if (detailAST.getType() == TokenTypes.DOT) {
+			FullIdent fullIdent = FullIdent.createFullIdent(detailAST);
+
+			String[] names = StringUtil.split(
+				fullIdent.getText(), CharPool.PERIOD);
+
+			if ((names.length != 2) ||
+				!names[0].equals(getName(classDefinitionDetailAST))) {
+
+				return null;
+			}
+
+			return _getConstantValue(classDefinitionDetailAST, names[1]);
+		}
+
+		if (detailAST.getType() == TokenTypes.IDENT) {
+			return _getConstantValue(
+				classDefinitionDetailAST, detailAST.getText());
+		}
+
+		if (detailAST.getType() == TokenTypes.STRING_LITERAL) {
+			return StringUtil.unquote(detailAST.getText());
+		}
+
+		if (detailAST.getType() != TokenTypes.PLUS) {
+			return null;
+		}
+
+		String leftValue = _getStringValue(
+			classDefinitionDetailAST, detailAST.getFirstChild());
+
+		if (leftValue == null) {
+			return null;
+		}
+
+		String rightValue = _getStringValue(
+			classDefinitionDetailAST, detailAST.getLastChild());
+
+		if (rightValue == null) {
+			return null;
+		}
+
+		return leftValue + rightValue;
+	}
+
+	private boolean _hasOSGiCommandProperty(DetailAST detailAST) {
+		for (DetailAST stringLiteralDetailAST :
+				getAllChildTokens(detailAST, true, TokenTypes.STRING_LITERAL)) {
+
+			String value = StringUtil.unquote(stringLiteralDetailAST.getText());
+
+			if (value.startsWith("osgi.command.function") ||
+				value.startsWith("osgi.command.scope")) {
+
+				return true;
+			}
+		}
+
+		DetailAST firstChildDetailAST = detailAST.getFirstChild();
+
+		if (firstChildDetailAST.getType() != TokenTypes.IDENT) {
+			return false;
+		}
+
+		DetailAST variableDefinitionDetailAST = getVariableDefinitionDetailAST(
+			firstChildDetailAST, firstChildDetailAST.getText(), false);
+
+		if (variableDefinitionDetailAST == null) {
+			return false;
+		}
+
+		DetailAST assignDetailAST = variableDefinitionDetailAST.findFirstToken(
+			TokenTypes.ASSIGN);
+
+		if (assignDetailAST == null) {
+			return false;
+		}
+
+		return _hasOSGiCommandProperty(assignDetailAST);
+	}
+
+	private boolean _isOSGiCommands(DetailAST detailAST) {
+		DetailAST implementsClauseDetailAST = detailAST.findFirstToken(
+			TokenTypes.IMPLEMENTS_CLAUSE);
+
+		if (implementsClauseDetailAST == null) {
+			return false;
+		}
+
+		List<String> implementedClassNames = getNames(
+			implementsClauseDetailAST, false);
+
+		return implementedClassNames.contains("OSGiCommands");
 	}
 
 	private static final String _MSG_AVOID_OSGI_REFERENCE =
@@ -232,7 +406,13 @@ public class OSGiCommandsCheck extends BaseCheck {
 	private static final String _MSG_INCORRECT_PUBLIC_METHOD_NAME =
 		"public.method.name.incorrect";
 
+	private static final String _MSG_INCORRECT_SERVICE_TYPE =
+		"service.type.incorrect";
+
 	private static final String _MSG_MISSING_IMPLEMENTED_COMMAND_FUNCTION =
 		"implemented.command.function.missing";
+
+	private static final String _MSG_MISSING_OSGI_COMMANDS_IMPLEMENTATION =
+		"osgi.commands.implementation.missing";
 
 }

@@ -745,12 +745,14 @@
 		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.OSGiCommandsCheck">
 			<property name="category" value="Bug Prevention" />
-			<property name="description" value="Perform several checks on `*OSGiCommands` classes." />
+			<property name="description" value="Performs several checks on Gogo commands and `*OSGiCommands` classes." />
 			<property name="enabled" value="false" />
 			<message key="class.name.incorrect" value="Name of class implementing &quot;OSGiCommands&quot; should be the value of &quot;osgi.command.scope&quot; property with &quot;OSGiCommands&quot;" />
 			<message key="implemented.command.function.missing" value="Missing a public method for implementing &quot;{0}&quot;" />
+			<message key="osgi.commands.implementation.missing" value="Class declaring &quot;osgi.command.function&quot; or &quot;osgi.command.scope&quot; property should implement &quot;OSGiCommands&quot;" />
 			<message key="osgi.reference.avoid" value="OSGi references to &quot;*OSGiCommands&quot; classes are not allowed" />
 			<message key="public.method.name.incorrect" value="Name of public method in *OSGiCommands class should be the value of &quot;osgi.command.function&quot; property" />
+			<message key="service.type.incorrect" value="Register services with &quot;osgi.command.function&quot; or &quot;osgi.command.scope&quot; property as &quot;OSGiCommands.class&quot;" />
 		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.OSGiResourceBuilderCheck">
 			<property name="category" value="Styling" />
