@@ -35,9 +35,9 @@ public class AnnotatedSettingsDescriptorTest {
 			"boolean", "long", "string", "stringArray1", "stringArray2",
 			"unrenamedProperty");
 
+		Assert.assertTrue(allKeys1.containsAll(expectedAllKeys));
 		Assert.assertEquals(
 			allKeys1.toString(), expectedAllKeys.size(), allKeys1.size());
-		Assert.assertTrue(allKeys1.containsAll(expectedAllKeys));
 
 		allKeys1.remove("long");
 
@@ -54,11 +54,11 @@ public class AnnotatedSettingsDescriptorTest {
 		Collection<String> expectedMultiValuedKeys = Arrays.asList(
 			"stringArray1", "stringArray2");
 
+		Assert.assertTrue(
+			multiValuedKeys1.containsAll(expectedMultiValuedKeys));
 		Assert.assertEquals(
 			multiValuedKeys1.toString(), expectedMultiValuedKeys.size(),
 			multiValuedKeys1.size());
-		Assert.assertTrue(
-			multiValuedKeys1.containsAll(expectedMultiValuedKeys));
 
 		multiValuedKeys1.remove("stringArray1");
 

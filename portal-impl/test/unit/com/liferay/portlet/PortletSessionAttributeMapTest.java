@@ -119,7 +119,6 @@ public class PortletSessionAttributeMapTest {
 		Set<Map.Entry<String, Object>> entrySet =
 			portletSessionAttributeMap.entrySet();
 
-		Assert.assertEquals(entrySet.toString(), 3, entrySet.size());
 		Assert.assertTrue(
 			entrySet.toString(),
 			entrySet.contains(new AbstractMap.SimpleEntry<>(_KEY_1, _value1)));
@@ -129,13 +128,13 @@ public class PortletSessionAttributeMapTest {
 		Assert.assertTrue(
 			entrySet.toString(),
 			entrySet.contains(new AbstractMap.SimpleEntry<>(_KEY_3, _value3)));
+		Assert.assertEquals(entrySet.toString(), 3, entrySet.size());
 
 		portletSessionAttributeMap = new PortletSessionAttributeMap(
 			_httpSession);
 
 		entrySet = portletSessionAttributeMap.entrySet();
 
-		Assert.assertEquals(entrySet.toString(), 5, entrySet.size());
 		Assert.assertTrue(
 			entrySet.toString(),
 			entrySet.contains(
@@ -157,6 +156,7 @@ public class PortletSessionAttributeMapTest {
 		Assert.assertTrue(
 			entrySet.toString(),
 			entrySet.contains(new AbstractMap.SimpleEntry<>(_KEY_5, _value5)));
+		Assert.assertEquals(entrySet.toString(), 5, entrySet.size());
 	}
 
 	@Test
@@ -290,7 +290,6 @@ public class PortletSessionAttributeMapTest {
 		Set<Map.Entry<String, Object>> entrySet =
 			portletSessionAttributeMap.entrySet();
 
-		Assert.assertEquals(entrySet.toString(), 3, entrySet.size());
 		Assert.assertTrue(
 			entrySet.toString(),
 			entrySet.contains(
@@ -306,6 +305,7 @@ public class PortletSessionAttributeMapTest {
 			entrySet.contains(
 				new AbstractMap.SimpleEntry<>(
 					encodeKey(portletScope, _KEY_3), _value3)));
+		Assert.assertEquals(entrySet.toString(), 3, entrySet.size());
 	}
 
 	protected void testEqualsAndHashCode(boolean portletScope) {
@@ -367,7 +367,6 @@ public class PortletSessionAttributeMapTest {
 
 		Set<String> keySet = portletSessionAttributeMap.keySet();
 
-		Assert.assertEquals(keySet.toString(), 3, keySet.size());
 		Assert.assertTrue(
 			keySet.toString(),
 			keySet.contains(encodeKey(portletScope, _KEY_1)));
@@ -377,6 +376,7 @@ public class PortletSessionAttributeMapTest {
 		Assert.assertTrue(
 			keySet.toString(),
 			keySet.contains(encodeKey(portletScope, _KEY_3)));
+		Assert.assertEquals(keySet.toString(), 3, keySet.size());
 	}
 
 	protected void testSize(boolean portletScope) {
@@ -399,10 +399,10 @@ public class PortletSessionAttributeMapTest {
 
 		Collection<Object> values = portletSessionAttributeMap.values();
 
-		Assert.assertEquals(values.toString(), 3, values.size());
 		Assert.assertTrue(values.toString(), values.contains(_value1));
 		Assert.assertTrue(values.toString(), values.contains(_value2));
 		Assert.assertTrue(values.toString(), values.contains(_value3));
+		Assert.assertEquals(values.toString(), 3, values.size());
 	}
 
 	private static final String _KEY_1 = "key1";

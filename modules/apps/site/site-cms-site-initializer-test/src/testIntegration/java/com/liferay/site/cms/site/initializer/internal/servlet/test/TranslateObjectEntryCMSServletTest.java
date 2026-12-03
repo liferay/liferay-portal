@@ -307,10 +307,10 @@ public class TranslateObjectEntryCMSServletTest extends BaseCMSServletTestCase {
 
 		List<String> entries = zipReader.getEntries();
 
-		Assert.assertEquals(entries.toString(), 2, entries.size());
 		Assert.assertTrue(
 			entries.contains("Basic Web Content Translations-en_US.zip"));
 		Assert.assertTrue(entries.contains("Blog Translations-en_US.zip"));
+		Assert.assertEquals(entries.toString(), 2, entries.size());
 	}
 
 	private ObjectDefinition _basicWebContentObjectDefinition;

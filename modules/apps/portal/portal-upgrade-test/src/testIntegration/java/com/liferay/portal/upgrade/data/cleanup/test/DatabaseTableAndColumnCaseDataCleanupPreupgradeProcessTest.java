@@ -130,8 +130,6 @@ public class DatabaseTableAndColumnCaseDataCleanupPreupgradeProcessTest
 
 			List<String> messages = logCapture.getMessages();
 
-			Assert.assertEquals(messages.toString(), 1, messages.size());
-
 			Assert.assertTrue(
 				messages.toString(),
 				messages.contains(
@@ -141,6 +139,7 @@ public class DatabaseTableAndColumnCaseDataCleanupPreupgradeProcessTest
 							invalidObjectDefinitionDBTableName),
 						" was renamed to ", objectDefinitionDBTableName,
 						" because it was incorrectly cased")));
+			Assert.assertEquals(messages.toString(), 1, messages.size());
 		}
 		finally {
 			_objectDefinitionLocalService.deleteObjectDefinition(
@@ -333,9 +332,6 @@ public class DatabaseTableAndColumnCaseDataCleanupPreupgradeProcessTest
 				partitionCount = PortalInstancePool.getCompanyIds().length;
 			}
 
-			Assert.assertEquals(
-				messages.toString(), 2 * partitionCount, messages.size());
-
 			Assert.assertTrue(
 				messages.contains(
 					StringBundler.concat(
@@ -349,6 +345,8 @@ public class DatabaseTableAndColumnCaseDataCleanupPreupgradeProcessTest
 						"Table ", testTableName, ", column ", invalidColumnName,
 						" was renamed to ", testColumnName,
 						" because it was incorrectly cased")));
+			Assert.assertEquals(
+				messages.toString(), 2 * partitionCount, messages.size());
 
 			DatabaseMetaData databaseMetaData = connection.getMetaData();
 

@@ -1116,14 +1116,14 @@ public class PortalImplAlternateURLTest {
 				canonicalURL),
 			layout);
 
-		Assert.assertEquals(
-			alternateURLs.toString(), groupAvailableLocales.size(),
-			alternateURLs.size());
-
 		for (Locale locale : groupAvailableLocales) {
 			Assert.assertTrue(
 				alternateURLs.toString(), alternateURLs.containsKey(locale));
 		}
+
+		Assert.assertEquals(
+			alternateURLs.toString(), groupAvailableLocales.size(),
+			alternateURLs.size());
 	}
 
 	private static Locale _defaultLocale;

@@ -127,18 +127,18 @@ public class LayoutStructureRulesHelperTest {
 		Set<String> displayedItemIds =
 			layoutStructureRulesResult.getDisplayedItemIds();
 
-		Assert.assertEquals(
-			displayedItemIds.toString(), 1, displayedItemIds.size());
 		Assert.assertTrue(
 			displayedItemIds.toString(),
 			displayedItemIds.contains("container2"));
+		Assert.assertEquals(
+			displayedItemIds.toString(), 1, displayedItemIds.size());
 
 		Set<String> hiddenItemIds =
 			layoutStructureRulesResult.getHiddenItemIds();
 
-		Assert.assertEquals(hiddenItemIds.toString(), 1, hiddenItemIds.size());
 		Assert.assertTrue(
 			hiddenItemIds.toString(), hiddenItemIds.contains("fragment1"));
+		Assert.assertEquals(hiddenItemIds.toString(), 1, hiddenItemIds.size());
 
 		Assert.assertTrue(
 			MapUtil.toString(layoutStructureRulesResult.getItemIdsMap()),
@@ -182,15 +182,15 @@ public class LayoutStructureRulesHelperTest {
 		Set<String> displayedItemIds =
 			layoutStructureRulesResult.getDisplayedItemIds();
 
+		Assert.assertTrue(displayedItemIds.contains("container2"));
 		Assert.assertEquals(
 			displayedItemIds.toString(), 1, displayedItemIds.size());
-		Assert.assertTrue(displayedItemIds.contains("container2"));
 
 		Set<String> hiddenItemIds =
 			layoutStructureRulesResult.getHiddenItemIds();
 
-		Assert.assertEquals(hiddenItemIds.toString(), 1, hiddenItemIds.size());
 		Assert.assertTrue(hiddenItemIds.contains("fragment1"));
+		Assert.assertEquals(hiddenItemIds.toString(), 1, hiddenItemIds.size());
 
 		Assert.assertTrue(
 			MapUtil.toString(layoutStructureRulesResult.getItemIdsMap()),
@@ -433,18 +433,18 @@ public class LayoutStructureRulesHelperTest {
 		Set<String> displayedItemIds =
 			layoutStructureRulesResult.getDisplayedItemIds();
 
-		Assert.assertEquals(
-			displayedItemIds.toString(), 1, displayedItemIds.size());
 		Assert.assertTrue(
 			displayedItemIds.toString(),
 			displayedItemIds.contains("fragment1"));
+		Assert.assertEquals(
+			displayedItemIds.toString(), 1, displayedItemIds.size());
 
 		Set<String> hiddenItemIds =
 			layoutStructureRulesResult.getHiddenItemIds();
 
-		Assert.assertEquals(hiddenItemIds.toString(), 1, hiddenItemIds.size());
 		Assert.assertTrue(
 			hiddenItemIds.toString(), hiddenItemIds.contains("container2"));
+		Assert.assertEquals(hiddenItemIds.toString(), 1, hiddenItemIds.size());
 
 		Assert.assertTrue(
 			MapUtil.toString(layoutStructureRulesResult.getItemIdsMap()),
@@ -665,18 +665,18 @@ public class LayoutStructureRulesHelperTest {
 		Set<String> displayedItemIds =
 			layoutStructureRulesResult.getDisplayedItemIds();
 
-		Assert.assertEquals(
-			displayedItemIds.toString(), 1, displayedItemIds.size());
 		Assert.assertTrue(
 			displayedItemIds.toString(),
 			displayedItemIds.contains("container2"));
+		Assert.assertEquals(
+			displayedItemIds.toString(), 1, displayedItemIds.size());
 
 		Set<String> hiddenItemIds =
 			layoutStructureRulesResult.getHiddenItemIds();
 
-		Assert.assertEquals(hiddenItemIds.toString(), 1, hiddenItemIds.size());
 		Assert.assertTrue(
 			hiddenItemIds.toString(), hiddenItemIds.contains("fragment1"));
+		Assert.assertEquals(hiddenItemIds.toString(), 1, hiddenItemIds.size());
 	}
 
 	private void _testWithMultiselectFieldCondition(
@@ -710,18 +710,18 @@ public class LayoutStructureRulesHelperTest {
 		Set<String> displayedItemIds =
 			layoutStructureRulesResult.getDisplayedItemIds();
 
-		Assert.assertEquals(
-			displayedItemIds.toString(), 1, displayedItemIds.size());
 		Assert.assertTrue(
 			displayedItemIds.toString(),
 			displayedItemIds.contains("container2"));
+		Assert.assertEquals(
+			displayedItemIds.toString(), 1, displayedItemIds.size());
 
 		Set<String> hiddenItemIds =
 			layoutStructureRulesResult.getHiddenItemIds();
 
-		Assert.assertEquals(hiddenItemIds.toString(), 1, hiddenItemIds.size());
 		Assert.assertTrue(
 			hiddenItemIds.toString(), hiddenItemIds.contains("fragment1"));
+		Assert.assertEquals(hiddenItemIds.toString(), 1, hiddenItemIds.size());
 	}
 
 	@DeleteAfterTestRun

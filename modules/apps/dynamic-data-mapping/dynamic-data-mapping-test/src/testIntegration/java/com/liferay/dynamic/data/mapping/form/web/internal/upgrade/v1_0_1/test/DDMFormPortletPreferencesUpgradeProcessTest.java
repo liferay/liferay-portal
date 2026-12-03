@@ -131,15 +131,15 @@ public class DDMFormPortletPreferencesUpgradeProcessTest {
 
 		Map<String, String[]> map = portletPreferences.getMap();
 
-		Assert.assertEquals(
-			MapUtil.toString(map), expectedMap.size(), map.size());
-
 		for (Map.Entry<String, String> entry : expectedMap.entrySet()) {
 			Assert.assertTrue(entry.getKey(), map.containsKey(entry.getKey()));
 
 			Assert.assertArrayEquals(
 				new String[] {entry.getValue()}, map.get(entry.getKey()));
 		}
+
+		Assert.assertEquals(
+			MapUtil.toString(map), expectedMap.size(), map.size());
 	}
 
 	private void _runUpgrade() throws Exception {

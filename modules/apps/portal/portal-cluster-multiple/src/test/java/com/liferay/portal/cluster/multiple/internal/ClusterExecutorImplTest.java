@@ -100,11 +100,12 @@ public class ClusterExecutorImplTest extends BaseClusterTestCase {
 		FutureClusterResponses futureClusterResponses =
 			clusterExecutorImpl.execute(clusterRequest);
 
-		Assert.assertEquals(
-			multicastMessages.toString(), 1, multicastMessages.size());
 		Assert.assertTrue(
 			multicastMessages.toString(),
 			multicastMessages.contains(clusterRequest));
+
+		Assert.assertEquals(
+			multicastMessages.toString(), 1, multicastMessages.size());
 		Assert.assertTrue(
 			unicastMessages.toString(), unicastMessages.isEmpty());
 
@@ -127,11 +128,12 @@ public class ClusterExecutorImplTest extends BaseClusterTestCase {
 
 		futureClusterResponses = clusterExecutorImpl.execute(clusterRequest);
 
-		Assert.assertEquals(
-			multicastMessages.toString(), 1, multicastMessages.size());
 		Assert.assertTrue(
 			multicastMessages.toString(),
 			multicastMessages.contains(clusterRequest));
+
+		Assert.assertEquals(
+			multicastMessages.toString(), 1, multicastMessages.size());
 		Assert.assertTrue(
 			unicastMessages.toString(), unicastMessages.isEmpty());
 

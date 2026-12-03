@@ -635,12 +635,12 @@ public class OrganizationServiceTest {
 				TestPropsValues.getCompanyId(), parentOrganizationId,
 				nameSearch, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 
-		Assert.assertEquals(
-			actualOrganizations.toString(), expectedOrganizations.size(),
-			actualOrganizations.size());
 		Assert.assertTrue(
 			actualOrganizations.toString(),
 			actualOrganizations.containsAll(expectedOrganizations));
+		Assert.assertEquals(
+			actualOrganizations.toString(), expectedOrganizations.size(),
+			actualOrganizations.size());
 
 		Assert.assertEquals(
 			expectedOrganizations.size(),

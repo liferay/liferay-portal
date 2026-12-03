@@ -160,13 +160,13 @@ public class DisplayPageTemplateServiceTest {
 				LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE,
 				WorkflowConstants.STATUS_APPROVED);
 
-		Assert.assertEquals(
-			layoutPageTemplateEntries.toString(), 2,
-			layoutPageTemplateEntries.size());
 		Assert.assertTrue(
 			layoutPageTemplateEntries.contains(layoutPageTemplateEntry1));
 		Assert.assertTrue(
 			layoutPageTemplateEntries.contains(layoutPageTemplateEntry2));
+		Assert.assertEquals(
+			layoutPageTemplateEntries.toString(), 2,
+			layoutPageTemplateEntries.size());
 
 		layoutPageTemplateEntries =
 			_layoutPageTemplateEntryService.getLayoutPageTemplateEntries(
@@ -176,11 +176,11 @@ public class DisplayPageTemplateServiceTest {
 				LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE,
 				WorkflowConstants.STATUS_ANY);
 
+		Assert.assertTrue(
+			layoutPageTemplateEntries.contains(layoutPageTemplateEntry3));
 		Assert.assertEquals(
 			layoutPageTemplateEntries.toString(), 3,
 			layoutPageTemplateEntries.size());
-		Assert.assertTrue(
-			layoutPageTemplateEntries.contains(layoutPageTemplateEntry3));
 
 		layoutPageTemplateEntries =
 			_layoutPageTemplateEntryService.getLayoutPageTemplateEntries(
@@ -243,13 +243,13 @@ public class DisplayPageTemplateServiceTest {
 				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, null);
 
-		Assert.assertEquals(
-			layoutPageTemplateEntries.toString(), 2,
-			layoutPageTemplateEntries.size());
 		Assert.assertTrue(
 			layoutPageTemplateEntries.contains(layoutPageTemplateEntry1));
 		Assert.assertTrue(
 			layoutPageTemplateEntries.contains(layoutPageTemplateEntry2));
+		Assert.assertEquals(
+			layoutPageTemplateEntries.toString(), 2,
+			layoutPageTemplateEntries.size());
 
 		layoutPageTemplateEntries =
 			_layoutPageTemplateEntryService.getLayoutPageTemplateEntries(
@@ -260,11 +260,11 @@ public class DisplayPageTemplateServiceTest {
 				WorkflowConstants.STATUS_ANY, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, null);
 
+		Assert.assertTrue(
+			layoutPageTemplateEntries.contains(layoutPageTemplateEntry3));
 		Assert.assertEquals(
 			layoutPageTemplateEntries.toString(), 3,
 			layoutPageTemplateEntries.size());
-		Assert.assertTrue(
-			layoutPageTemplateEntries.contains(layoutPageTemplateEntry3));
 
 		layoutPageTemplateEntries =
 			_layoutPageTemplateEntryService.getLayoutPageTemplateEntries(

@@ -36,9 +36,9 @@ public class ConfigurationBeanClassSettingsDescriptorTest {
 			"getBoolean", "getLong", "getString", "getStringArray1",
 			"getStringArray2", "toRemove");
 
+		Assert.assertTrue(allKeys1.containsAll(expectedAllKeys));
 		Assert.assertEquals(
 			allKeys1.toString(), expectedAllKeys.size(), allKeys1.size());
-		Assert.assertTrue(allKeys1.containsAll(expectedAllKeys));
 
 		allKeys1.remove("toRemove");
 
@@ -56,11 +56,11 @@ public class ConfigurationBeanClassSettingsDescriptorTest {
 		Collection<String> expectedMultiValuedKeys = Arrays.asList(
 			"getStringArray1", "getStringArray2");
 
+		Assert.assertTrue(
+			multiValuedKeys1.containsAll(expectedMultiValuedKeys));
 		Assert.assertEquals(
 			multiValuedKeys1.toString(), expectedMultiValuedKeys.size(),
 			multiValuedKeys1.size());
-		Assert.assertTrue(
-			multiValuedKeys1.containsAll(expectedMultiValuedKeys));
 
 		multiValuedKeys1.remove("getStringArray1");
 

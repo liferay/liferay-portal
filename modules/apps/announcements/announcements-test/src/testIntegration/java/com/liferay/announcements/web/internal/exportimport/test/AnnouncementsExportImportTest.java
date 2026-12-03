@@ -236,16 +236,16 @@ public class AnnouncementsExportImportTest {
 			JSONFactoryUtil.createJSONArray(
 				selectedScopeGroupExternalReferenceCodes));
 
-		Assert.assertEquals(
-			externalReferenceCodes.toString(), expectedScopeGroups.length,
-			externalReferenceCodes.size());
-
 		for (Group expectedScopeGroup : expectedScopeGroups) {
 			Assert.assertTrue(
 				selectedScopeGroupExternalReferenceCodes,
 				externalReferenceCodes.contains(
 					expectedScopeGroup.getExternalReferenceCode()));
 		}
+
+		Assert.assertEquals(
+			externalReferenceCodes.toString(), expectedScopeGroups.length,
+			externalReferenceCodes.size());
 	}
 
 	private void _publishLayouts(Group stagingGroup) throws Exception {

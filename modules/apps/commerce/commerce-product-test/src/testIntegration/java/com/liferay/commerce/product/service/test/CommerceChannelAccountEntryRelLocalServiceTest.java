@@ -141,27 +141,25 @@ public class CommerceChannelAccountEntryRelLocalServiceTest {
 
 		List<Long> accountEntryIds = _getAccountEntryIds(user1);
 
-		Assert.assertEquals(
-			accountEntryIds.toString(), 2, accountEntryIds.size());
-
 		Assert.assertTrue(
 			accountEntryIds.contains(account1.getAccountEntryId()));
 		Assert.assertTrue(
 			accountEntryIds.contains(account2.getAccountEntryId()));
 		Assert.assertFalse(
 			accountEntryIds.contains(account3.getAccountEntryId()));
+		Assert.assertEquals(
+			accountEntryIds.toString(), 2, accountEntryIds.size());
 
 		accountEntryIds = _getAccountEntryIds(user2);
 
-		Assert.assertEquals(
-			accountEntryIds.toString(), 2, accountEntryIds.size());
-
 		Assert.assertTrue(
 			accountEntryIds.contains(account1.getAccountEntryId()));
 		Assert.assertTrue(
 			accountEntryIds.contains(account2.getAccountEntryId()));
 		Assert.assertFalse(
 			accountEntryIds.contains(account3.getAccountEntryId()));
+		Assert.assertEquals(
+			accountEntryIds.toString(), 2, accountEntryIds.size());
 	}
 
 	@Test

@@ -108,9 +108,6 @@ public class OutboundLinksUtilTest {
 					"\"><img src=\"",
 					_getDocumentURL(otherExternalReferenceCode), "\">"));
 
-		Assert.assertEquals(
-			objectEntryExternalReferenceCodes.toString(), 2,
-			objectEntryExternalReferenceCodes.size());
 		Assert.assertTrue(
 			objectEntryExternalReferenceCodes.toString(),
 			objectEntryExternalReferenceCodes.contains(externalReferenceCode));
@@ -118,6 +115,9 @@ public class OutboundLinksUtilTest {
 			objectEntryExternalReferenceCodes.toString(),
 			objectEntryExternalReferenceCodes.contains(
 				otherExternalReferenceCode));
+		Assert.assertEquals(
+			objectEntryExternalReferenceCodes.toString(), 2,
+			objectEntryExternalReferenceCodes.size());
 	}
 
 	private void _testGetObjectEntryExternalReferenceCodesWithUnescapedQueryString() {

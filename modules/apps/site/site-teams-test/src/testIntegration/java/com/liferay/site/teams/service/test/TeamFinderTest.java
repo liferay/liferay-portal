@@ -73,11 +73,11 @@ public class TeamFinderTest {
 			TeamLocalServiceUtil.getUserOrUserGroupTeams(
 				_group.getGroupId(), _user.getUserId());
 
-		Assert.assertEquals(
-			userOrUserGroupTeams1.toString(), 1, userOrUserGroupTeams1.size());
 		Assert.assertTrue(
 			userOrUserGroupTeams1.toString(),
 			userOrUserGroupTeams1.contains(userTeam));
+		Assert.assertEquals(
+			userOrUserGroupTeams1.toString(), 1, userOrUserGroupTeams1.size());
 
 		Team groupTeam = TeamLocalServiceUtil.addTeam(
 			_user.getUserId(), _group.getGroupId(),
@@ -90,14 +90,14 @@ public class TeamFinderTest {
 			TeamLocalServiceUtil.getUserOrUserGroupTeams(
 				_group.getGroupId(), _user.getUserId());
 
-		Assert.assertEquals(
-			userOrUserGroupTeams2.toString(), 2, userOrUserGroupTeams2.size());
 		Assert.assertTrue(
 			userOrUserGroupTeams2.toString(),
 			userOrUserGroupTeams2.contains(userTeam));
 		Assert.assertTrue(
 			userOrUserGroupTeams2.toString(),
 			userOrUserGroupTeams2.contains(groupTeam));
+		Assert.assertEquals(
+			userOrUserGroupTeams2.toString(), 2, userOrUserGroupTeams2.size());
 	}
 
 	@Test

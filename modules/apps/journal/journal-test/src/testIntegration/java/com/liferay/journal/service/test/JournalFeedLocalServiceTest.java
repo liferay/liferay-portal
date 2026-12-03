@@ -156,11 +156,10 @@ public class JournalFeedLocalServiceTest {
 			QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 			FeedNameComparator.getInstance(false));
 
-		Assert.assertEquals(journalFeeds.toString(), 3, journalFeeds.size());
-
 		Assert.assertTrue(journalFeeds.contains(journalFeed1));
 		Assert.assertTrue(journalFeeds.contains(journalFeed2));
 		Assert.assertTrue(journalFeeds.contains(journalFeed3));
+		Assert.assertEquals(journalFeeds.toString(), 3, journalFeeds.size());
 	}
 
 	@Test
@@ -179,10 +178,9 @@ public class JournalFeedLocalServiceTest {
 			QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 			FeedNameComparator.getInstance(false));
 
-		Assert.assertEquals(journalFeeds.toString(), 2, journalFeeds.size());
-
 		Assert.assertTrue(journalFeeds.contains(journalFeed1));
 		Assert.assertTrue(journalFeeds.contains(journalFeed2));
+		Assert.assertEquals(journalFeeds.toString(), 2, journalFeeds.size());
 	}
 
 	private JournalFeed _addJournalFeed(

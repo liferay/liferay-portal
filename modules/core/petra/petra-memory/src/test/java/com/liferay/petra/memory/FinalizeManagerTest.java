@@ -119,10 +119,10 @@ public class FinalizeManagerTest {
 			ReflectionTestUtil.getFieldValue(
 				FinalizeManager.class, "_finalizeActions");
 
-		Assert.assertEquals(
-			finalizeActions.toString(), 1, finalizeActions.size());
 		Assert.assertTrue(
 			finalizeActions.containsKey(_newIdentityKey(reference1)));
+		Assert.assertEquals(
+			finalizeActions.toString(), 1, finalizeActions.size());
 
 		Reference<?> reference2 = FinalizeManager.register(
 			testString, markFinalizeAction,
@@ -131,37 +131,37 @@ public class FinalizeManagerTest {
 		Assert.assertEquals(reference1, reference2);
 		Assert.assertNotSame(reference1, reference2);
 
-		Assert.assertEquals(
-			finalizeActions.toString(), 2, finalizeActions.size());
 		Assert.assertTrue(
 			finalizeActions.containsKey(_newIdentityKey(reference1)));
 		Assert.assertTrue(
 			finalizeActions.containsKey(_newIdentityKey(reference2)));
+		Assert.assertEquals(
+			finalizeActions.toString(), 2, finalizeActions.size());
 
 		reference2.clear();
 
-		Assert.assertEquals(
-			finalizeActions.toString(), 1, finalizeActions.size());
 		Assert.assertTrue(
 			finalizeActions.containsKey(_newIdentityKey(reference1)));
+		Assert.assertEquals(
+			finalizeActions.toString(), 1, finalizeActions.size());
 
 		reference2 = FinalizeManager.register(
 			new String(testString), markFinalizeAction,
 			FinalizeManager.SOFT_REFERENCE_FACTORY);
 
-		Assert.assertEquals(
-			finalizeActions.toString(), 2, finalizeActions.size());
 		Assert.assertTrue(
 			finalizeActions.containsKey(_newIdentityKey(reference1)));
 		Assert.assertTrue(
 			finalizeActions.containsKey(_newIdentityKey(reference2)));
+		Assert.assertEquals(
+			finalizeActions.toString(), 2, finalizeActions.size());
 
 		reference2.clear();
 
-		Assert.assertEquals(
-			finalizeActions.toString(), 1, finalizeActions.size());
 		Assert.assertTrue(
 			finalizeActions.containsKey(_newIdentityKey(reference1)));
+		Assert.assertEquals(
+			finalizeActions.toString(), 1, finalizeActions.size());
 
 		reference1.clear();
 

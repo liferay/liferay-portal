@@ -201,8 +201,6 @@ public class DesignLibraryFragmentCollectionItemSelectorViewDescriptorTest {
 			}
 		}
 
-		Assert.assertEquals(
-			fragmentCollectionIds.toString(), 2, fragmentCollectionIds.size());
 		Assert.assertTrue(
 			fragmentCollectionIds.toString(),
 			fragmentCollectionIds.contains(
@@ -211,6 +209,8 @@ public class DesignLibraryFragmentCollectionItemSelectorViewDescriptorTest {
 			fragmentCollectionIds.toString(),
 			fragmentCollectionIds.contains(
 				fragmentCollection2.getFragmentCollectionId()));
+		Assert.assertEquals(
+			fragmentCollectionIds.toString(), 2, fragmentCollectionIds.size());
 	}
 
 	@Test

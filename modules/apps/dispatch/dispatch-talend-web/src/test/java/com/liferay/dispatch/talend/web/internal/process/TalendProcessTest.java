@@ -92,10 +92,6 @@ public class TalendProcessTest {
 		List<String> arguments = Arrays.asList(
 			talendProcess.getMainMethodArguments());
 
-		Assert.assertEquals(
-			arguments.toString(), unicodeProperties.size() + 3,
-			arguments.size());
-
 		Assert.assertTrue(
 			arguments.contains(
 				"--context_param companyId=".concat(
@@ -114,6 +110,10 @@ public class TalendProcessTest {
 						entry.getValue())));
 		}
 
+		Assert.assertEquals(
+			arguments.toString(), unicodeProperties.size() + 3,
+			arguments.size());
+
 		arguments.forEach(
 			argument -> Assert.assertFalse(
 				argument.startsWith("--context_param lastRunStartDate=")));
@@ -122,13 +122,12 @@ public class TalendProcessTest {
 
 		List<String> processConfigArguments = processConfig.getArguments();
 
-		Assert.assertEquals(
-			processConfigArguments.toString(), 3,
-			processConfigArguments.size());
-
 		Assert.assertTrue(processConfigArguments.contains("-Xint"));
 		Assert.assertTrue(processConfigArguments.contains("-Xms2G"));
 		Assert.assertTrue(processConfigArguments.contains("-Xmx512M"));
+		Assert.assertEquals(
+			processConfigArguments.toString(), 3,
+			processConfigArguments.size());
 
 		Assert.assertTrue(
 			Validator.isNotNull(processConfig.getRuntimeClassPath()));

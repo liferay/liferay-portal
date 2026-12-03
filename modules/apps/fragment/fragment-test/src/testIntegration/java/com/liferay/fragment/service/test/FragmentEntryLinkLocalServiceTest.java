@@ -1247,14 +1247,14 @@ public class FragmentEntryLinkLocalServiceTest {
 		List<FragmentEntryLink> actualFragmentEntryLinks,
 		FragmentEntryLink... expectedFragmentEntryLinks) {
 
-		Assert.assertEquals(
-			actualFragmentEntryLinks.toString(),
-			expectedFragmentEntryLinks.length, actualFragmentEntryLinks.size());
-
 		for (FragmentEntryLink fragmentEntryLink : expectedFragmentEntryLinks) {
 			Assert.assertTrue(
 				actualFragmentEntryLinks.contains(fragmentEntryLink));
 		}
+
+		Assert.assertEquals(
+			actualFragmentEntryLinks.toString(),
+			expectedFragmentEntryLinks.length, actualFragmentEntryLinks.size());
 	}
 
 	private void _assertFragmentEntryLinksDeleted(FragmentEntry fragmentEntry)

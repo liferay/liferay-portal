@@ -550,10 +550,10 @@ public class JournalArticleServiceTest {
 				_group.getGroupId(), journalFolder.getFolderId(),
 				LocaleUtil.getDefault());
 
-		Assert.assertEquals(
-			journalArticles.toString(), 2, journalArticles.size());
 		Assert.assertTrue(journalArticles.contains(approvedJournalArticle));
 		Assert.assertTrue(journalArticles.contains(expiredJournalArticle));
+		Assert.assertEquals(
+			journalArticles.toString(), 2, journalArticles.size());
 
 		journalArticles = _journalArticleService.getArticles(
 			_group.getGroupId(), journalFolder.getFolderId(),
@@ -851,10 +851,10 @@ public class JournalArticleServiceTest {
 				ddmStructure.getStructureId(), WorkflowConstants.STATUS_ANY,
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
-		Assert.assertEquals(
-			journalArticles.toString(), 2, journalArticles.size());
 		Assert.assertTrue(journalArticles.contains(approvedJournalArticle));
 		Assert.assertTrue(journalArticles.contains(expiredJournalArticle));
+		Assert.assertEquals(
+			journalArticles.toString(), 2, journalArticles.size());
 
 		journalArticles = _journalArticleService.getArticlesByStructureId(
 			_group.getGroupId(), JournalArticleConstants.CLASS_NAME_ID_DEFAULT,

@@ -357,9 +357,8 @@ public class DefaultMapToDDMFormValuesConverterStrategyTest {
 
 		Map<Locale, String> values = localizedValue.getValues();
 
-		Assert.assertEquals(values.toString(), 1, values.size());
-
 		Assert.assertTrue(values.containsKey(LocaleUtil.BRAZIL));
+		Assert.assertEquals(values.toString(), 1, values.size());
 	}
 
 	@Test
@@ -599,8 +598,6 @@ public class DefaultMapToDDMFormValuesConverterStrategyTest {
 		Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesMap =
 			ddmFormValues.getDDMFormFieldValuesMap();
 
-		Assert.assertEquals(
-			ddmFormFieldValuesMap.toString(), 2, ddmFormFieldValuesMap.size());
 		Assert.assertTrue(ddmFormFieldValuesMap.containsKey("field1"));
 		Assert.assertTrue(ddmFormFieldValuesMap.containsKey("field2"));
 
@@ -638,6 +635,9 @@ public class DefaultMapToDDMFormValuesConverterStrategyTest {
 			"Value 2", localizedValue.getString(LocaleUtil.ENGLISH));
 		Assert.assertEquals(
 			"Valor 2", localizedValue.getString(LocaleUtil.BRAZIL));
+
+		Assert.assertEquals(
+			ddmFormFieldValuesMap.toString(), 2, ddmFormFieldValuesMap.size());
 	}
 
 	@Test
@@ -675,8 +675,6 @@ public class DefaultMapToDDMFormValuesConverterStrategyTest {
 		Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesMap =
 			ddmFormValues.getDDMFormFieldValuesMap();
 
-		Assert.assertEquals(
-			ddmFormFieldValuesMap.toString(), 2, ddmFormFieldValuesMap.size());
 		Assert.assertTrue(ddmFormFieldValuesMap.containsKey("field1"));
 		Assert.assertTrue(ddmFormFieldValuesMap.containsKey("field2"));
 
@@ -717,6 +715,8 @@ public class DefaultMapToDDMFormValuesConverterStrategyTest {
 			availableLocales.toString(), 1, availableLocales.size());
 		Assert.assertEquals(
 			"Valor 2", localizedValue.getString(LocaleUtil.BRAZIL));
+		Assert.assertEquals(
+			ddmFormFieldValuesMap.toString(), 2, ddmFormFieldValuesMap.size());
 	}
 
 	private DDMFormField _createDDMFormField(

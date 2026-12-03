@@ -132,9 +132,9 @@ public class AssetCategoriesForAssetEntryRelatedInfoItemCollectionProviderTest {
 		List<? extends AssetCategory> pageItems =
 			relatedItemsInfoPage.getPageItems();
 
-		Assert.assertEquals(pageItems.toString(), 2, pageItems.size());
 		Assert.assertTrue(pageItems.contains(assetCategory1));
 		Assert.assertTrue(pageItems.contains(assetCategory2));
+		Assert.assertEquals(pageItems.toString(), 2, pageItems.size());
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
 			RandomTestUtil.randomLocaleStringMap(),
@@ -215,9 +215,9 @@ public class AssetCategoriesForAssetEntryRelatedInfoItemCollectionProviderTest {
 
 		pageItems = relatedItemsInfoPage.getPageItems();
 
-		Assert.assertEquals(pageItems.toString(), 2, pageItems.size());
 		Assert.assertTrue(pageItems.contains(assetCategory1));
 		Assert.assertTrue(pageItems.contains(assetCategory2));
+		Assert.assertEquals(pageItems.toString(), 2, pageItems.size());
 	}
 
 	@Inject

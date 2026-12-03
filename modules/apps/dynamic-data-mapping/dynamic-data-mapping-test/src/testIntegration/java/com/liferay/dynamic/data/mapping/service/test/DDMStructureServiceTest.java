@@ -423,11 +423,11 @@ public class DDMStructureServiceTest extends BaseDDMServiceTestCase {
 			DDMStructureConstants.TYPE_DEFAULT, WorkflowConstants.STATUS_ANY,
 			true, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
-		Assert.assertEquals(ddmStructures.toString(), 3, ddmStructures.size());
-
 		for (DDMStructure ddmStructure : expectedDDMStructures) {
 			Assert.assertTrue(ddmStructures.contains(ddmStructure));
 		}
+
+		Assert.assertEquals(ddmStructures.toString(), 3, ddmStructures.size());
 	}
 
 	@Test

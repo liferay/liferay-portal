@@ -168,9 +168,8 @@ public class ModelPermissionsFactoryTest {
 
 		Collection<String> roleNames = modelPermissions.getRoleNames();
 
-		Assert.assertEquals(roleNames.toString(), 1, roleNames.size());
-
 		Assert.assertTrue(roleNames.contains(RoleConstants.GUEST));
+		Assert.assertEquals(roleNames.toString(), 1, roleNames.size());
 
 		Assert.assertArrayEquals(
 			new String[] {ActionKeys.VIEW},
@@ -202,9 +201,8 @@ public class ModelPermissionsFactoryTest {
 
 		Collection<String> roleNames = modelPermissions.getRoleNames();
 
-		Assert.assertEquals(roleNames.toString(), 1, roleNames.size());
-
 		Assert.assertTrue(roleNames.contains(RoleConstants.GUEST));
+		Assert.assertEquals(roleNames.toString(), 1, roleNames.size());
 
 		Assert.assertArrayEquals(
 			new String[] {ActionKeys.UPDATE, ActionKeys.VIEW},
@@ -232,10 +230,9 @@ public class ModelPermissionsFactoryTest {
 
 		Collection<String> roleNames = modelPermissions.getRoleNames();
 
-		Assert.assertEquals(roleNames.toString(), 2, roleNames.size());
-
 		Assert.assertTrue(roleNames.contains(RoleConstants.GUEST));
 		Assert.assertTrue(roleNames.contains(RoleConstants.SITE_MEMBER));
+		Assert.assertEquals(roleNames.toString(), 2, roleNames.size());
 
 		Assert.assertArrayEquals(
 			new String[] {ActionKeys.VIEW},
@@ -278,10 +275,9 @@ public class ModelPermissionsFactoryTest {
 
 		Collection<String> roleNames = modelPermissions.getRoleNames();
 
-		Assert.assertEquals(roleNames.toString(), 2, roleNames.size());
-
 		Assert.assertTrue(roleNames.contains(RoleConstants.POWER_USER));
 		Assert.assertTrue(roleNames.contains(RoleConstants.ORGANIZATION_USER));
+		Assert.assertEquals(roleNames.toString(), 2, roleNames.size());
 
 		Assert.assertArrayEquals(
 			new String[] {ActionKeys.UPDATE, ActionKeys.VIEW},
@@ -340,12 +336,11 @@ public class ModelPermissionsFactoryTest {
 
 		Collection<String> roleNames = modelPermissions.getRoleNames();
 
-		Assert.assertEquals(roleNames.toString(), 2, roleNames.size());
-
 		Assert.assertTrue(roleNames.contains(RoleConstants.GUEST));
 
 		Assert.assertTrue(
 			roleNames.contains(RoleConstants.PLACEHOLDER_DEFAULT_GROUP_ROLE));
+		Assert.assertEquals(roleNames.toString(), 2, roleNames.size());
 
 		Assert.assertArrayEquals(
 			new String[] {ActionKeys.VIEW},

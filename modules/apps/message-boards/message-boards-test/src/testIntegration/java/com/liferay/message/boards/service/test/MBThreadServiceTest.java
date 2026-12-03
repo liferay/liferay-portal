@@ -265,10 +265,9 @@ public class MBThreadServiceTest {
 		List<MBThread> threads = MBThreadServiceUtil.getThreads(
 			_group.getGroupId(), _category.getCategoryId(), queryDefinition);
 
-		Assert.assertEquals(threads.toString(), 2, threads.size());
-
 		Assert.assertTrue(threads.contains(draftMessage.getThread()));
 		Assert.assertTrue(threads.contains(approvedMessage.getThread()));
+		Assert.assertEquals(threads.toString(), 2, threads.size());
 	}
 
 	@Test

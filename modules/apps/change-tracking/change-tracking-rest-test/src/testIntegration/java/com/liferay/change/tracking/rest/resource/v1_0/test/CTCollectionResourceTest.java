@@ -554,15 +554,12 @@ public class CTCollectionResourceTest extends BaseCTCollectionResourceTestCase {
 		Map<String, Map<String, String>> actions = ctCollection.getActions();
 
 		if (status == WorkflowConstants.STATUS_EXPIRED) {
-			Assert.assertEquals(actions.toString(), 3, actions.size());
-
 			Assert.assertTrue(actions.containsKey("delete"));
 			Assert.assertTrue(actions.containsKey("get"));
 			Assert.assertTrue(actions.containsKey("reactivate"));
+			Assert.assertEquals(actions.toString(), 3, actions.size());
 		}
 		else if (status == WorkflowConstants.STATUS_INCOMPLETE) {
-			Assert.assertEquals(actions.toString(), 7, actions.size());
-
 			Assert.assertTrue(actions.containsKey("checkout"));
 			Assert.assertTrue(actions.containsKey("delete"));
 			Assert.assertTrue(actions.containsKey("get"));
@@ -570,6 +567,7 @@ public class CTCollectionResourceTest extends BaseCTCollectionResourceTestCase {
 			Assert.assertTrue(actions.containsKey("publish"));
 			Assert.assertTrue(actions.containsKey("schedule"));
 			Assert.assertTrue(actions.containsKey("update"));
+			Assert.assertEquals(actions.toString(), 7, actions.size());
 		}
 	}
 

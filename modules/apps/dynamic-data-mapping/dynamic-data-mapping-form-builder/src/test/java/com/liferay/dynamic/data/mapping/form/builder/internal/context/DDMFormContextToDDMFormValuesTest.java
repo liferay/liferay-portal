@@ -100,9 +100,9 @@ public class DDMFormContextToDDMFormValuesTest {
 
 		Set<Locale> availableLocales = ddmFormValues.getAvailableLocales();
 
+		Assert.assertTrue(availableLocales.contains(LocaleUtil.BRAZIL));
 		Assert.assertEquals(
 			availableLocales.toString(), 1, availableLocales.size());
-		Assert.assertTrue(availableLocales.contains(LocaleUtil.BRAZIL));
 	}
 
 	@Test

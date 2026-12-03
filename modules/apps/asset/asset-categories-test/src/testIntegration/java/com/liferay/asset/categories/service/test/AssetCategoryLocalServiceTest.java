@@ -973,11 +973,10 @@ public class AssetCategoryLocalServiceTest {
 
 		Assert.assertNotNull(assetCategories);
 
-		Assert.assertEquals(
-			assetCategories.toString(), 2, assetCategories.size());
-
 		Assert.assertTrue(assetCategories.contains(assetCategory1));
 		Assert.assertTrue(assetCategories.contains(assetCategory2));
+		Assert.assertEquals(
+			assetCategories.toString(), 2, assetCategories.size());
 	}
 
 	@Test
@@ -1014,10 +1013,9 @@ public class AssetCategoryLocalServiceTest {
 
 		Assert.assertNotNull(assetCategories);
 
+		Assert.assertTrue(assetCategories.contains(assetCategory1));
 		Assert.assertEquals(
 			assetCategories.toString(), 1, assetCategories.size());
-
-		Assert.assertTrue(assetCategories.contains(assetCategory1));
 	}
 
 	@Test
@@ -1042,10 +1040,9 @@ public class AssetCategoryLocalServiceTest {
 
 		Assert.assertNotNull(assetCategories);
 
+		Assert.assertTrue(assetCategories.contains(assetCategory1));
 		Assert.assertEquals(
 			assetCategories.toString(), 1, assetCategories.size());
-
-		Assert.assertTrue(assetCategories.contains(assetCategory1));
 	}
 
 	@Test
@@ -1084,10 +1081,9 @@ public class AssetCategoryLocalServiceTest {
 
 		Assert.assertNotNull(assetCategories);
 
+		Assert.assertTrue(assetCategories.contains(assetCategory));
 		Assert.assertEquals(
 			assetCategories.toString(), 1, assetCategories.size());
-
-		Assert.assertTrue(assetCategories.contains(assetCategory));
 	}
 
 	@Test
@@ -1131,11 +1127,10 @@ public class AssetCategoryLocalServiceTest {
 
 		Assert.assertNotNull(assetCategories);
 
-		Assert.assertEquals(
-			assetCategories.toString(), 2, assetCategories.size());
-
 		Assert.assertTrue(assetCategories.contains(assetCategory1));
 		Assert.assertTrue(assetCategories.contains(assetCategory2));
+		Assert.assertEquals(
+			assetCategories.toString(), 2, assetCategories.size());
 	}
 
 	@Test
@@ -1167,11 +1162,10 @@ public class AssetCategoryLocalServiceTest {
 
 		Assert.assertNotNull(assetCategories);
 
-		Assert.assertEquals(
-			assetCategories.toString(), 2, assetCategories.size());
-
 		Assert.assertTrue(assetCategories.contains(assetCategory1));
 		Assert.assertTrue(assetCategories.contains(assetCategory2));
+		Assert.assertEquals(
+			assetCategories.toString(), 2, assetCategories.size());
 	}
 
 	@Test

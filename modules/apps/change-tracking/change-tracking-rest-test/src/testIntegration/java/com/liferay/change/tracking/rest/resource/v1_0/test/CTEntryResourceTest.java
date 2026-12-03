@@ -257,14 +257,13 @@ public class CTEntryResourceTest extends BaseCTEntryResourceTestCase {
 
 		Map<String, Map<String, String>> actions = ctEntry.getActions();
 
-		Assert.assertEquals(actions.toString(), 6, actions.size());
-
 		Assert.assertTrue(actions.containsKey("checkout"));
 		Assert.assertTrue(actions.containsKey("delete"));
 		Assert.assertTrue(actions.containsKey("get"));
 		Assert.assertTrue(actions.containsKey("move-changes"));
 		Assert.assertTrue(actions.containsKey("update"));
 		Assert.assertTrue(actions.containsKey("view-discard"));
+		Assert.assertEquals(actions.toString(), 6, actions.size());
 	}
 
 	@Override

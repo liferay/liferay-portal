@@ -182,11 +182,11 @@ public class DatabaseUtilTest extends BaseTestCase {
 
 		List<String> tableNames = liferayDatabase.getTableNames();
 
-		Assert.assertEquals(tableNames.toString(), 2, tableNames.size());
 		Assert.assertFalse(tableNames.contains("Company"));
 		Assert.assertFalse(tableNames.contains("Object_x_25000"));
 		Assert.assertTrue(tableNames.contains("Table1"));
 		Assert.assertTrue(tableNames.contains("Table2"));
+		Assert.assertEquals(tableNames.toString(), 2, tableNames.size());
 
 		Assert.assertEquals(
 			isDefault, liferayDatabase.isExportedCompanyDefault());

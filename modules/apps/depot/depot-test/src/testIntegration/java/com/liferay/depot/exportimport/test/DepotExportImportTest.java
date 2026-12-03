@@ -221,10 +221,10 @@ public class DepotExportImportTest {
 		List<DDMStructure> importedDDMStructures =
 			DLFileEntryTypeUtil.getDDMStructures(importedDLFileEntryType);
 
-		Assert.assertEquals(
-			importedDDMStructures.toString(), 2, importedDDMStructures.size());
 		Assert.assertTrue(
 			importedDDMStructures.contains(importedDDMStructure1));
+		Assert.assertEquals(
+			importedDDMStructures.toString(), 2, importedDDMStructures.size());
 
 		DDMStructure importedDDMStructure2 =
 			_ddmStructureLocalService.fetchDDMStructureByUuidAndGroupId(

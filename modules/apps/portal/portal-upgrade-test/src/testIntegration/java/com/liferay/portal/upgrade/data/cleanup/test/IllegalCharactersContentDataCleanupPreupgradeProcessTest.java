@@ -116,7 +116,6 @@ public class IllegalCharactersContentDataCleanupPreupgradeProcessTest
 
 			List<String> messages = logCapture.getMessages();
 
-			Assert.assertEquals(messages.toString(), 2, messages.size());
 			Assert.assertTrue(
 				messages.toString(),
 				messages.contains(
@@ -135,6 +134,7 @@ public class IllegalCharactersContentDataCleanupPreupgradeProcessTest
 						_dbInspector.normalizeName("content"),
 						" because it had invalid character sequence ",
 						"\"\\u0000\"")));
+			Assert.assertEquals(messages.toString(), 2, messages.size());
 		}
 
 		try (PreparedStatement preparedStatement = _connection.prepareStatement(
@@ -229,7 +229,6 @@ public class IllegalCharactersContentDataCleanupPreupgradeProcessTest
 
 				List<String> messages = logCapture.getMessages();
 
-				Assert.assertEquals(messages.toString(), 2, messages.size());
 				Assert.assertTrue(
 					messages.toString(),
 					messages.contains(
@@ -249,6 +248,7 @@ public class IllegalCharactersContentDataCleanupPreupgradeProcessTest
 							_dbInspector.normalizeName("content"),
 							" because it had invalid character ",
 							String.format("0x%02X", charCode))));
+				Assert.assertEquals(messages.toString(), 2, messages.size());
 			}
 
 			try (PreparedStatement preparedStatement =

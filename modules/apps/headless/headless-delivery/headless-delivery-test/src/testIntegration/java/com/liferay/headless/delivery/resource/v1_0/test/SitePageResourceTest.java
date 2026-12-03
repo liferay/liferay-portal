@@ -2045,13 +2045,13 @@ public class SitePageResourceTest extends BaseSitePageResourceTestCase {
 
 			String[] actionKeys = pagePermission.getActionKeys();
 
-			Assert.assertEquals(
-				actionIdsSet.toString(), actionKeys.length,
-				actionIdsSet.size());
-
 			for (String actionKey : actionKeys) {
 				Assert.assertTrue(actionIdsSet.contains(actionKey));
 			}
+
+			Assert.assertEquals(
+				actionIdsSet.toString(), actionKeys.length,
+				actionIdsSet.size());
 		}
 	}
 

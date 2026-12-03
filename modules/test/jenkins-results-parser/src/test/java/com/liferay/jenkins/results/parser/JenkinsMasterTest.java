@@ -463,10 +463,9 @@ public class JenkinsMasterTest extends com.liferay.jenkins.results.parser.Test {
 
 		List<String> buildURLs = jenkinsMaster.getBuildURLs();
 
-		Assert.assertEquals(buildURLs.toString(), 2, buildURLs.size());
-
 		Assert.assertFalse(
 			buildURLs.toString(), buildURLs.contains(_BUILD_URL_FLYWEIGHT));
+		Assert.assertEquals(buildURLs.toString(), 2, buildURLs.size());
 
 		JenkinsMaster.RunningBuild flyweightRunningBuild = _getRunningBuild(
 			_BUILD_URL_FLYWEIGHT, runningBuilds);

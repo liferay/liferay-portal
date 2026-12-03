@@ -61,8 +61,8 @@ public class SelectLayoutPageTemplateEntryDisplayContextTest {
 					"SelectLayoutPageTemplateEntryDisplayContext"),
 			"getTypes", new Class<?>[0]);
 
-		Assert.assertEquals(types.toString(), _TYPES.length, types.size());
 		Assert.assertTrue(types.containsAll(Arrays.asList(_TYPES)));
+		Assert.assertEquals(types.toString(), _TYPES.length, types.size());
 	}
 
 	@FeatureFlags(featureFlags = @FeatureFlag(value = "LPD-76864"))

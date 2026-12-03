@@ -362,14 +362,14 @@ public class DDMFormValuesJSONDeserializerTest extends BaseDDMTestCase {
 	protected void testAvailableLocales(DDMFormValues ddmFormValues) {
 		Set<Locale> availableLocales = ddmFormValues.getAvailableLocales();
 
-		Assert.assertEquals(
-			availableLocales.toString(), 2, availableLocales.size());
 		Assert.assertTrue(
 			availableLocales.toString(),
 			availableLocales.contains(LocaleUtil.US));
 		Assert.assertTrue(
 			availableLocales.toString(),
 			availableLocales.contains(LocaleUtil.BRAZIL));
+		Assert.assertEquals(
+			availableLocales.toString(), 2, availableLocales.size());
 	}
 
 	protected void testDefaultLocale(DDMFormValues ddmFormValues) {

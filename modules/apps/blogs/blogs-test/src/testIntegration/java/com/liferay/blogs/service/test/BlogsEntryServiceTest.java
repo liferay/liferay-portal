@@ -303,12 +303,11 @@ public class BlogsEntryServiceTest {
 					TestPropsValues.getCompanyId(), new Date(),
 					WorkflowConstants.STATUS_APPROVED, 100);
 
-			Assert.assertEquals(
-				blogsEntries.toString(), 3, blogsEntries.size());
-
 			Assert.assertTrue(blogsEntries.contains(entry3));
 			Assert.assertTrue(blogsEntries.contains(entry2));
 			Assert.assertTrue(blogsEntries.contains(entry1));
+			Assert.assertEquals(
+				blogsEntries.toString(), 3, blogsEntries.size());
 		}
 	}
 
@@ -343,11 +342,10 @@ public class BlogsEntryServiceTest {
 					TestPropsValues.getCompanyId(), calendar.getTime(),
 					WorkflowConstants.STATUS_APPROVED, 2);
 
-			Assert.assertEquals(
-				blogsEntries.toString(), 2, blogsEntries.size());
-
 			Assert.assertTrue(blogsEntries.contains(entry1));
 			Assert.assertTrue(blogsEntries.contains(entry2));
+			Assert.assertEquals(
+				blogsEntries.toString(), 2, blogsEntries.size());
 		}
 	}
 
@@ -368,11 +366,10 @@ public class BlogsEntryServiceTest {
 					TestPropsValues.getCompanyId(), new Date(),
 					WorkflowConstants.STATUS_APPROVED, 2);
 
-			Assert.assertEquals(
-				blogsEntries.toString(), 2, blogsEntries.size());
-
 			Assert.assertTrue(blogsEntries.contains(entry3));
 			Assert.assertTrue(blogsEntries.contains(entry2));
+			Assert.assertEquals(
+				blogsEntries.toString(), 2, blogsEntries.size());
 		}
 	}
 
@@ -392,11 +389,10 @@ public class BlogsEntryServiceTest {
 					TestPropsValues.getCompanyId(), new Date(),
 					WorkflowConstants.STATUS_APPROVED, 100);
 
-			Assert.assertEquals(
-				blogsEntries.toString(), 2, blogsEntries.size());
-
 			Assert.assertTrue(blogsEntries.contains(entry3));
 			Assert.assertTrue(blogsEntries.contains(entry1));
+			Assert.assertEquals(
+				blogsEntries.toString(), 2, blogsEntries.size());
 		}
 	}
 
@@ -433,10 +429,9 @@ public class BlogsEntryServiceTest {
 					TestPropsValues.getCompanyId(), calendar.getTime(),
 					WorkflowConstants.STATUS_APPROVED, 2);
 
+			Assert.assertTrue(blogsEntries.contains(entry1));
 			Assert.assertEquals(
 				blogsEntries.toString(), 1, blogsEntries.size());
-
-			Assert.assertTrue(blogsEntries.contains(entry1));
 		}
 	}
 
@@ -458,11 +453,10 @@ public class BlogsEntryServiceTest {
 					TestPropsValues.getCompanyId(), new Date(),
 					WorkflowConstants.STATUS_APPROVED, 2);
 
-			Assert.assertEquals(
-				blogsEntries.toString(), 2, blogsEntries.size());
-
 			Assert.assertTrue(blogsEntries.contains(entry3));
 			Assert.assertTrue(blogsEntries.contains(entry1));
+			Assert.assertEquals(
+				blogsEntries.toString(), 2, blogsEntries.size());
 		}
 	}
 
@@ -778,12 +772,11 @@ public class BlogsEntryServiceTest {
 				_group.getGroupId(), new Date(),
 				WorkflowConstants.STATUS_APPROVED, 100);
 
-			Assert.assertEquals(
-				blogsEntries.toString(), 3, blogsEntries.size());
-
 			Assert.assertTrue(blogsEntries.contains(entry3));
 			Assert.assertTrue(blogsEntries.contains(entry2));
 			Assert.assertTrue(blogsEntries.contains(entry1));
+			Assert.assertEquals(
+				blogsEntries.toString(), 3, blogsEntries.size());
 		}
 	}
 
@@ -817,11 +810,10 @@ public class BlogsEntryServiceTest {
 				_group.getGroupId(), calendar.getTime(),
 				WorkflowConstants.STATUS_APPROVED, 2);
 
-			Assert.assertEquals(
-				blogsEntries.toString(), 2, blogsEntries.size());
-
 			Assert.assertTrue(blogsEntries.contains(entry1));
 			Assert.assertTrue(blogsEntries.contains(entry2));
+			Assert.assertEquals(
+				blogsEntries.toString(), 2, blogsEntries.size());
 		}
 	}
 
@@ -839,11 +831,10 @@ public class BlogsEntryServiceTest {
 				_group.getGroupId(), new Date(),
 				WorkflowConstants.STATUS_APPROVED, 2);
 
-			Assert.assertEquals(
-				blogsEntries.toString(), 2, blogsEntries.size());
-
 			Assert.assertTrue(blogsEntries.contains(entry3));
 			Assert.assertTrue(blogsEntries.contains(entry2));
+			Assert.assertEquals(
+				blogsEntries.toString(), 2, blogsEntries.size());
 		}
 	}
 
@@ -904,11 +895,10 @@ public class BlogsEntryServiceTest {
 				_group.getGroupId(), new Date(),
 				WorkflowConstants.STATUS_APPROVED, 100);
 
-			Assert.assertEquals(
-				blogsEntries.toString(), 2, blogsEntries.size());
-
 			Assert.assertTrue(blogsEntries.contains(entry3));
 			Assert.assertTrue(blogsEntries.contains(entry1));
+			Assert.assertEquals(
+				blogsEntries.toString(), 2, blogsEntries.size());
 		}
 	}
 
@@ -944,10 +934,9 @@ public class BlogsEntryServiceTest {
 				_group.getGroupId(), calendar.getTime(),
 				WorkflowConstants.STATUS_APPROVED, 2);
 
+			Assert.assertTrue(blogsEntries.contains(entry1));
 			Assert.assertEquals(
 				blogsEntries.toString(), 1, blogsEntries.size());
-
-			Assert.assertTrue(blogsEntries.contains(entry1));
 		}
 	}
 
@@ -968,11 +957,10 @@ public class BlogsEntryServiceTest {
 				_group.getGroupId(), new Date(),
 				WorkflowConstants.STATUS_APPROVED, 2);
 
-			Assert.assertEquals(
-				blogsEntries.toString(), 2, blogsEntries.size());
-
 			Assert.assertTrue(blogsEntries.contains(entry3));
 			Assert.assertTrue(blogsEntries.contains(entry1));
+			Assert.assertEquals(
+				blogsEntries.toString(), 2, blogsEntries.size());
 		}
 	}
 
@@ -998,11 +986,10 @@ public class BlogsEntryServiceTest {
 					_organization.getOrganizationId(), new Date(),
 					WorkflowConstants.STATUS_APPROVED, 100);
 
-			Assert.assertEquals(
-				blogsEntries.toString(), 2, blogsEntries.size());
-
 			Assert.assertTrue(blogsEntries.contains(entry1));
 			Assert.assertTrue(blogsEntries.contains(entry2));
+			Assert.assertEquals(
+				blogsEntries.toString(), 2, blogsEntries.size());
 		}
 	}
 

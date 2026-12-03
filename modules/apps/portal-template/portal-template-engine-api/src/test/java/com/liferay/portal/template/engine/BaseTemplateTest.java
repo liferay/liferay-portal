@@ -273,8 +273,8 @@ public class BaseTemplateTest {
 
 		Set<String> keys = baseTemplate.keySet();
 
-		Assert.assertEquals(keys.toString(), 1, keys.size());
 		Assert.assertTrue(keys.contains("key2"));
+		Assert.assertEquals(keys.toString(), 1, keys.size());
 
 		baseTemplate.put("key1", "own1");
 

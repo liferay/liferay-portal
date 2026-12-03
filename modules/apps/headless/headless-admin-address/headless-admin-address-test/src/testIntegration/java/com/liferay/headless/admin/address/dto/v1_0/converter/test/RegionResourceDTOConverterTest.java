@@ -110,9 +110,9 @@ public class RegionResourceDTOConverterTest {
 
 		Map<String, String> titleMap = region.getTitle_i18n();
 
-		Assert.assertEquals(titleMap.toString(), 2, titleMap.size());
 		Assert.assertTrue(titleMap.containsKey("en_US"));
 		Assert.assertTrue(titleMap.containsKey("pt_BR"));
+		Assert.assertEquals(titleMap.toString(), 2, titleMap.size());
 
 		_companyLocalService.updatePreferences(
 			TestPropsValues.getCompanyId(),

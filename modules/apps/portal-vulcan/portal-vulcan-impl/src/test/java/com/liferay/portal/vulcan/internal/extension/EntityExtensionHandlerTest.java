@@ -202,10 +202,10 @@ public class EntityExtensionHandlerTest {
 			Mockito.eq(_COMPANY_ID), Mockito.eq(_OBJECT)
 		);
 
-		Assert.assertEquals(
-			filteredProperties.toString(), 2, filteredProperties.size());
 		Assert.assertTrue(filteredProperties.contains(propertyName1));
 		Assert.assertTrue(filteredProperties.contains(propertyName2));
+		Assert.assertEquals(
+			filteredProperties.toString(), 2, filteredProperties.size());
 	}
 
 	@Test

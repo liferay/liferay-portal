@@ -114,10 +114,9 @@ public class IndividualJSONObjectMapperTest {
 
 		List<String> individualPKs = dataSourceIndividualPK.getIndividualPKs();
 
-		Assert.assertEquals(individualPKs.toString(), 13, individualPKs.size());
-
 		Assert.assertTrue(
 			individualPKs.contains("bd537758-b907-f00f-91c2-b18dd46e3b32"));
+		Assert.assertEquals(individualPKs.toString(), 13, individualPKs.size());
 
 		Assert.assertEquals(
 			dataSourceIndividualPKs.toString(), 8,

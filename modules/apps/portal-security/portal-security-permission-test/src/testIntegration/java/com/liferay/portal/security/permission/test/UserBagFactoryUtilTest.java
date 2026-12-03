@@ -150,11 +150,11 @@ public class UserBagFactoryUtilTest {
 	public void testGetUserGroups() throws Exception {
 		Collection<Group> userGroups = getUserGroups();
 
-		Assert.assertEquals(userGroups.toString(), 2, userGroups.size());
 		Assert.assertTrue(
 			userGroups.toString(), userGroups.contains(_childGroup));
 		Assert.assertFalse(
 			userGroups.toString(), userGroups.contains(_parentGroup));
+		Assert.assertEquals(userGroups.toString(), 2, userGroups.size());
 	}
 
 	@Test
@@ -168,24 +168,24 @@ public class UserBagFactoryUtilTest {
 	public void testGetUserOrgGroups() throws Exception {
 		Collection<Group> groups = getUserOrgGroups();
 
-		Assert.assertEquals(groups.toString(), 2, groups.size());
 		Assert.assertTrue(
 			groups.toString(), groups.contains(_childOrganization.getGroup()));
 		Assert.assertTrue(
 			groups.toString(), groups.contains(_parentOrganization.getGroup()));
+		Assert.assertEquals(groups.toString(), 2, groups.size());
 	}
 
 	@Test
 	public void testGetUserOrgs() throws Exception {
 		Collection<Organization> organizations = getUserOrgs();
 
-		Assert.assertEquals(organizations.toString(), 2, organizations.size());
 		Assert.assertTrue(
 			organizations.toString(),
 			organizations.contains(_childOrganization));
 		Assert.assertTrue(
 			organizations.toString(),
 			organizations.contains(_parentOrganization));
+		Assert.assertEquals(organizations.toString(), 2, organizations.size());
 	}
 
 	@Test

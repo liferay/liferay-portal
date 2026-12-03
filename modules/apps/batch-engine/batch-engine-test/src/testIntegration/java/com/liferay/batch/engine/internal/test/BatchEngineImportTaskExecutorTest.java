@@ -488,10 +488,10 @@ public class BatchEngineImportTaskExecutorTest
 
 		Assert.assertEquals(
 			ROWS_COUNT, _batchEngineImportTask.getProcessedItemsCount());
+		Assert.assertFalse(processedHeadlines.contains(nestedHeadline));
 		Assert.assertEquals(
 			processedHeadlines.toString(), ROWS_COUNT,
 			processedHeadlines.size());
-		Assert.assertFalse(processedHeadlines.contains(nestedHeadline));
 
 		List<BlogsEntry> blogsEntries = new ArrayList<>(
 			blogsEntryLocalService.getGroupEntries(

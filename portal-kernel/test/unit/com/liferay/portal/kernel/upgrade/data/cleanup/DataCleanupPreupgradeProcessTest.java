@@ -105,15 +105,15 @@ public class DataCleanupPreupgradeProcessTest {
 		List<DataCleanupPreupgradeProcess> dataCleanupPreupgradeProcesses2 =
 			dataCleanupPreupgradeProcessesList.get(1);
 
-		Assert.assertEquals(
-			dataCleanupPreupgradeProcesses2.toString(), 2,
-			dataCleanupPreupgradeProcesses2.size());
 		Assert.assertTrue(
 			dataCleanupPreupgradeProcesses2.contains(
 				dataCleanupPreupgradeProcess2));
 		Assert.assertTrue(
 			dataCleanupPreupgradeProcesses2.contains(
 				dataCleanupPreupgradeProcess3));
+		Assert.assertEquals(
+			dataCleanupPreupgradeProcesses2.toString(), 2,
+			dataCleanupPreupgradeProcesses2.size());
 
 		List<DataCleanupPreupgradeProcess> dataCleanupPreupgradeProcesses3 =
 			dataCleanupPreupgradeProcessesList.get(2);

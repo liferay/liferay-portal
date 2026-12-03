@@ -1689,8 +1689,8 @@ public class UserLocalServiceTest {
 			QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 			(OrderByComparator<User>)null);
 
-		Assert.assertEquals(users.toString(), 1, users.size());
 		Assert.assertTrue(users.contains(user));
+		Assert.assertEquals(users.toString(), 1, users.size());
 	}
 
 	@Test

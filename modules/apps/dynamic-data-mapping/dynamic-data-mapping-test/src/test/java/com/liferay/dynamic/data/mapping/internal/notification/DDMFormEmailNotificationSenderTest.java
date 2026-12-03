@@ -58,15 +58,14 @@ public class DDMFormEmailNotificationSenderTest {
 			_ddmFormEmailNotificationSender.getFieldProperties(
 				ddmFormValues.getDDMFormFieldValues(), LocaleUtil.US);
 
-		Assert.assertEquals(
-			fieldProperties.toString(), 2, fieldProperties.size());
-
 		Assert.assertTrue(fieldProperties.containsKey("label"));
 		Assert.assertTrue(fieldProperties.containsKey("value"));
 		Assert.assertNull(fieldProperties.get("label"));
 
 		Assert.assertEquals(
 			"test", String.valueOf(fieldProperties.get("value")));
+		Assert.assertEquals(
+			fieldProperties.toString(), 2, fieldProperties.size());
 	}
 
 	@Test
@@ -79,15 +78,14 @@ public class DDMFormEmailNotificationSenderTest {
 			_ddmFormEmailNotificationSender.getFieldProperties(
 				ddmFormValues.getDDMFormFieldValues(), LocaleUtil.US);
 
-		Assert.assertEquals(
-			fieldProperties.toString(), 2, fieldProperties.size());
-
 		Assert.assertTrue(fieldProperties.containsKey("label"));
 		Assert.assertTrue(fieldProperties.containsKey("value"));
 		Assert.assertNull(fieldProperties.get("label"));
 
 		Assert.assertEquals(
 			StringPool.BLANK, String.valueOf(fieldProperties.get("value")));
+		Assert.assertEquals(
+			fieldProperties.toString(), 2, fieldProperties.size());
 	}
 
 	@Test

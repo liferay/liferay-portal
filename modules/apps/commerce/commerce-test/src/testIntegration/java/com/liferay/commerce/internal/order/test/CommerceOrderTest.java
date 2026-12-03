@@ -224,11 +224,10 @@ public class CommerceOrderTest {
 
 		commerceOrders = _getUserOrders(_commerceChannel.getGroupId(), false);
 
-		Assert.assertEquals(
-			commerceOrders.toString(), 2, commerceOrders.size());
-
 		Assert.assertTrue(commerceOrders.contains(commerceOrder));
 		Assert.assertTrue(commerceOrders.contains(secondCommerceOrder));
+		Assert.assertEquals(
+			commerceOrders.toString(), 2, commerceOrders.size());
 
 		_commerceOrderLocalService.deleteCommerceOrders(
 			_commerceChannel.getGroupId());
@@ -293,11 +292,10 @@ public class CommerceOrderTest {
 		List<CommerceOrder> commerceOrders = _getUserOrders(
 			commerceChannelGroupId, false);
 
-		Assert.assertEquals(
-			commerceOrders.toString(), 2, commerceOrders.size());
-
 		Assert.assertTrue(commerceOrders.contains(commerceOrder));
 		Assert.assertTrue(commerceOrders.contains(secondCommerceOrder));
+		Assert.assertEquals(
+			commerceOrders.toString(), 2, commerceOrders.size());
 
 		// Remove the user from the second account and get user's orders again
 
@@ -569,10 +567,6 @@ public class CommerceOrderTest {
 		commerceOrders = _getUserOrders(commerceChannelGroupId, false);
 
 		Assert.assertEquals(
-			"The Sales Agent should see the 2 Orders that were created", 2,
-			commerceOrders.size());
-
-		Assert.assertEquals(
 			"The first Order the Sales manager can see should match the " +
 				"first created",
 			true, commerceOrders.contains(commerceOrder1));
@@ -580,6 +574,9 @@ public class CommerceOrderTest {
 			"The second Order the Sales manager can see should match the " +
 				"second created",
 			true, commerceOrders.contains(commerceOrder2));
+		Assert.assertEquals(
+			"The Sales Agent should see the 2 Orders that were created", 2,
+			commerceOrders.size());
 
 		// Checkout the first order
 
@@ -610,10 +607,6 @@ public class CommerceOrderTest {
 		commerceOrders = _getUserOrders(commerceChannelGroupId, true);
 
 		Assert.assertEquals(
-			"The Sales Agent should see the 2 Placed Orders", 2,
-			commerceOrders.size());
-
-		Assert.assertEquals(
 			"The first Order the Sales manager can see should match the " +
 				"first created",
 			true, commerceOrders.contains(commerceOrder1));
@@ -621,6 +614,9 @@ public class CommerceOrderTest {
 			"The second Order the Sales manager can see should match the " +
 				"second created",
 			true, commerceOrders.contains(commerceOrder2));
+		Assert.assertEquals(
+			"The Sales Agent should see the 2 Placed Orders", 2,
+			commerceOrders.size());
 
 		// There shouldn't be any open orders
 

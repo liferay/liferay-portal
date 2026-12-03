@@ -262,12 +262,11 @@ public class SegmentsEntryServiceTest {
 				_segmentsEntryService.getSegmentsEntries(
 					_group.getGroupId(), 0, 100, null);
 
-			Assert.assertEquals(
-				segmentsEntries.toString(), 3, segmentsEntries.size());
-
 			Assert.assertTrue(segmentsEntries.contains(segmentsEntry1));
 			Assert.assertTrue(segmentsEntries.contains(segmentsEntry2));
 			Assert.assertTrue(segmentsEntries.contains(segmentsEntry3));
+			Assert.assertEquals(
+				segmentsEntries.toString(), 3, segmentsEntries.size());
 		}
 	}
 
@@ -292,11 +291,10 @@ public class SegmentsEntryServiceTest {
 			List<SegmentsEntry> segmentsEntries =
 				_segmentsEntryService.getSegmentsEntries(_group.getGroupId());
 
-			Assert.assertEquals(
-				segmentsEntries.toString(), 2, segmentsEntries.size());
-
 			Assert.assertTrue(segmentsEntries.contains(segmentsEntry1));
 			Assert.assertTrue(segmentsEntries.contains(segmentsEntry3));
+			Assert.assertEquals(
+				segmentsEntries.toString(), 2, segmentsEntries.size());
 		}
 	}
 

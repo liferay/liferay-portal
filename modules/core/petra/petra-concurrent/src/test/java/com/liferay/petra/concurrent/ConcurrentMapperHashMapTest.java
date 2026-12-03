@@ -299,12 +299,12 @@ public class ConcurrentMapperHashMapTest {
 
 		_assertEventQueue(Event.MAP_KEY, Event.MAP_VALUE);
 
-		Assert.assertEquals(entrySet.toString(), 1, entrySet.size());
 		Assert.assertTrue(
 			entrySet.toString(),
 			entrySet.contains(
 				new AbstractMap.SimpleEntry<Key, Value>(
 					_testKey, _testValue1)));
+		Assert.assertEquals(entrySet.toString(), 1, entrySet.size());
 
 		_assertEventQueue(Event.MAP_KEY_FOR_QUERY, Event.UNMAP_VALUE_FOR_QUERY);
 
@@ -458,8 +458,8 @@ public class ConcurrentMapperHashMapTest {
 
 		_assertEventQueue(Event.UNMAP_KEY_FOR_QUERY);
 
-		Assert.assertEquals(keySetString, 1, keySet.size());
 		Assert.assertTrue(keySetString, keySet.contains(_testKey));
+		Assert.assertEquals(keySetString, 1, keySet.size());
 
 		_assertEventQueue(Event.MAP_KEY_FOR_QUERY);
 
@@ -918,8 +918,8 @@ public class ConcurrentMapperHashMapTest {
 
 		_assertEventQueue(Event.UNMAP_VALUE_FOR_QUERY);
 
-		Assert.assertEquals(valuesString, 1, values.size());
 		Assert.assertTrue(valuesString, values.contains(_testValue1));
+		Assert.assertEquals(valuesString, 1, values.size());
 
 		_assertEventQueue(Event.MAP_VALUE_FOR_QUERY);
 

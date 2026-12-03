@@ -488,9 +488,9 @@ public class FrontendTokenDefinitionUtilTest {
 									"customPrimaryColor")),
 							RandomTestUtil.randomString()))));
 
+		Assert.assertTrue(frontendTokenNames.contains("customPrimaryColor"));
 		Assert.assertEquals(
 			frontendTokenNames.toString(), 1, frontendTokenNames.size());
-		Assert.assertTrue(frontendTokenNames.contains("customPrimaryColor"));
 	}
 
 	private void _testGetFrontendTokenNamesWithMalformedDefinition() {
@@ -533,11 +533,11 @@ public class FrontendTokenDefinitionUtilTest {
 								"customHeadingColor"),
 							RandomTestUtil.randomString()))));
 
-		Assert.assertEquals(
-			frontendTokenNames.toString(), 3, frontendTokenNames.size());
 		Assert.assertTrue(frontendTokenNames.contains("customPrimaryColor"));
 		Assert.assertTrue(frontendTokenNames.contains("customSecondaryColor"));
 		Assert.assertTrue(frontendTokenNames.contains("customHeadingColor"));
+		Assert.assertEquals(
+			frontendTokenNames.toString(), 3, frontendTokenNames.size());
 	}
 
 	private void _testMergeFrontendTokenDefinitionJSONObjectWithBlankOverrideCategories() {

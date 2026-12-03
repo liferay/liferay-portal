@@ -161,11 +161,11 @@ public class BasicFragmentEntryVerticalCardTest {
 			basicFragmentEntryVerticalCard.getLabels(),
 			labelItem -> GetterUtil.getString(labelItem.get("label"), null));
 
-		Assert.assertEquals(
-			labels.toString(), expectedLabels.length, labels.size());
 		Assert.assertTrue(
 			labels.toString(),
 			labels.containsAll(ListUtil.fromArray(expectedLabels)));
+		Assert.assertEquals(
+			labels.toString(), expectedLabels.length, labels.size());
 	}
 
 	private final FragmentEntry _fragmentEntry = Mockito.mock(

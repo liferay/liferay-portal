@@ -351,8 +351,8 @@ public class BaseEhcachePortalCacheTest {
 
 		List<String> keys = _ehcachePortalCache.getKeys();
 
-		Assert.assertEquals(keys.toString(), 1, keys.size());
 		Assert.assertTrue(keys.toString(), keys.contains(_KEY_1));
+		Assert.assertEquals(keys.toString(), 1, keys.size());
 	}
 
 	@Test

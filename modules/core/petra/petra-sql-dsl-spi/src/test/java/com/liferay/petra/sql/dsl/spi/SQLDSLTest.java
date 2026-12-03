@@ -1534,8 +1534,6 @@ public class SQLDSLTest {
 		Collection<Column<MainExampleTable, ?>> columns =
 			MainExampleTable.INSTANCE.getColumns();
 
-		Assert.assertEquals(columns.toString(), 4, columns.size());
-
 		Assert.assertTrue(
 			columns.contains(MainExampleTable.INSTANCE.mainExampleIdColumn));
 		Assert.assertTrue(
@@ -1544,6 +1542,7 @@ public class SQLDSLTest {
 			columns.contains(MainExampleTable.INSTANCE.descriptionColumn));
 		Assert.assertTrue(
 			columns.contains(MainExampleTable.INSTANCE.flagColumn));
+		Assert.assertEquals(columns.toString(), 4, columns.size());
 
 		try {
 			columns.remove(MainExampleTable.INSTANCE.mainExampleIdColumn);

@@ -419,8 +419,8 @@ public class SelectDDMFormFieldTemplateContextContributorTest
 
 		List<String> value = (List<String>)parameters.get("value");
 
-		Assert.assertEquals(value.toString(), 1, value.size());
 		Assert.assertTrue(value.toString(), value.contains("value 1"));
+		Assert.assertEquals(value.toString(), 1, value.size());
 	}
 
 	@Test
@@ -494,15 +494,15 @@ public class SelectDDMFormFieldTemplateContextContributorTest
 		List<String> predefinedValueParameter = (List<String>)parameters.get(
 			"predefinedValue");
 
-		Assert.assertEquals(
-			predefinedValueParameter.toString(), 2,
-			predefinedValueParameter.size());
 		Assert.assertTrue(
 			predefinedValueParameter.toString(),
 			predefinedValueParameter.contains("value 2"));
 		Assert.assertTrue(
 			predefinedValueParameter.toString(),
 			predefinedValueParameter.contains("value 3"));
+		Assert.assertEquals(
+			predefinedValueParameter.toString(), 2,
+			predefinedValueParameter.size());
 
 		Assert.assertFalse((boolean)parameters.get("showEmptyOption"));
 

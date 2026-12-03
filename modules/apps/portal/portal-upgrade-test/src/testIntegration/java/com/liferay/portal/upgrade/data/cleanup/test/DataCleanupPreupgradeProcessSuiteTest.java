@@ -152,12 +152,11 @@ public class DataCleanupPreupgradeProcessSuiteTest
 
 			cleanUp();
 
+			Assert.assertFalse(_cleanupMessages.contains(_SUCCESS_MESSAGE_1));
+			Assert.assertTrue(_cleanupMessages.contains(_SUCCESS_MESSAGE_2));
 			Assert.assertEquals(
 				_cleanupMessages.toString(), _companiesCount,
 				_cleanupMessages.size());
-
-			Assert.assertFalse(_cleanupMessages.contains(_SUCCESS_MESSAGE_1));
-			Assert.assertTrue(_cleanupMessages.contains(_SUCCESS_MESSAGE_2));
 
 			List<LogEntry> logEntries = new ArrayList<>();
 
@@ -224,12 +223,11 @@ public class DataCleanupPreupgradeProcessSuiteTest
 			Assert.assertTrue(message.contains(_EXCEPTION_MESSAGE));
 		}
 
+		Assert.assertFalse(_cleanupMessages.contains(_SUCCESS_MESSAGE_2));
+		Assert.assertTrue(_cleanupMessages.contains(_SUCCESS_MESSAGE_1));
 		Assert.assertEquals(
 			_cleanupMessages.toString(), _companiesCount,
 			_cleanupMessages.size());
-
-		Assert.assertFalse(_cleanupMessages.contains(_SUCCESS_MESSAGE_2));
-		Assert.assertTrue(_cleanupMessages.contains(_SUCCESS_MESSAGE_1));
 	}
 
 	@Test
@@ -330,12 +328,11 @@ public class DataCleanupPreupgradeProcessSuiteTest
 
 		cleanUp();
 
+		Assert.assertTrue(_cleanupMessages.contains(_SUCCESS_MESSAGE_1));
+		Assert.assertTrue(_cleanupMessages.contains(_SUCCESS_MESSAGE_2));
 		Assert.assertEquals(
 			_cleanupMessages.toString(), 2 * _companiesCount,
 			_cleanupMessages.size());
-
-		Assert.assertTrue(_cleanupMessages.contains(_SUCCESS_MESSAGE_1));
-		Assert.assertTrue(_cleanupMessages.contains(_SUCCESS_MESSAGE_2));
 	}
 
 	private static void _updatePortalSchemaVersion(String schemaVersion)

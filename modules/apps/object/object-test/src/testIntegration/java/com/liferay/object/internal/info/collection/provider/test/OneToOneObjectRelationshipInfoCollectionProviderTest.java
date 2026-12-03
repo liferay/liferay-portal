@@ -175,13 +175,13 @@ public class OneToOneObjectRelationshipInfoCollectionProviderTest {
 		List<ObjectEntry> objectEntries =
 			(List<ObjectEntry>)infoPage.getPageItems();
 
-		Assert.assertEquals(
-			objectEntries.toString(), expectedObjectEntries.length,
-			objectEntries.size());
-
 		for (ObjectEntry expectedObjectEntry : expectedObjectEntries) {
 			Assert.assertTrue(objectEntries.contains(expectedObjectEntry));
 		}
+
+		Assert.assertEquals(
+			objectEntries.toString(), expectedObjectEntries.length,
+			objectEntries.size());
 	}
 
 	@DeleteAfterTestRun

@@ -337,10 +337,10 @@ public class AWSKMSSystemCryptoProviderTest {
 			_awsKMSSystemCryptoProvider.getKeyIdentifiers(
 				CompanyConstants.SYSTEM);
 
-		Assert.assertEquals(
-			keyIdentifiers.toString(), 2, keyIdentifiers.size());
 		Assert.assertTrue(keyIdentifiers.contains(keyIdentifier1));
 		Assert.assertTrue(keyIdentifiers.contains(keyIdentifier2));
+		Assert.assertEquals(
+			keyIdentifiers.toString(), 2, keyIdentifiers.size());
 	}
 
 	@Test

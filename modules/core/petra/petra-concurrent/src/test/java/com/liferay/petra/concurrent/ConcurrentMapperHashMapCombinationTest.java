@@ -46,13 +46,13 @@ public class ConcurrentMapperHashMapCombinationTest {
 
 		Assert.assertNull(concurrentMap.put(testKey1, testValue1));
 		Assert.assertNull(concurrentMap.put(testKey2, testValue2));
-		Assert.assertEquals(concurrentMap.toString(), 2, concurrentMap.size());
 		Assert.assertTrue(concurrentMap.containsKey(testKey1));
 		Assert.assertTrue(concurrentMap.containsValue(testValue1));
 		Assert.assertTrue(concurrentMap.containsKey(testKey2));
 		Assert.assertTrue(concurrentMap.containsValue(testValue2));
 		Assert.assertSame(testValue1, concurrentMap.get(testKey1));
 		Assert.assertSame(testValue2, concurrentMap.get(testKey2));
+		Assert.assertEquals(concurrentMap.toString(), 2, concurrentMap.size());
 
 		testValue1 = null;
 
@@ -60,8 +60,8 @@ public class ConcurrentMapperHashMapCombinationTest {
 
 		FinalizeManagerUtil.drainPendingFinalizeActions();
 
-		Assert.assertEquals(concurrentMap.toString(), 1, concurrentMap.size());
 		Assert.assertTrue(concurrentMap.containsKey(testKey2));
+		Assert.assertEquals(concurrentMap.toString(), 1, concurrentMap.size());
 
 		testValue2 = null;
 
@@ -87,15 +87,15 @@ public class ConcurrentMapperHashMapCombinationTest {
 
 		Assert.assertNull(concurrentReferenceMap.put(testKey1, testValue1));
 		Assert.assertNull(concurrentReferenceMap.put(testKey2, testValue2));
-		Assert.assertEquals(
-			concurrentReferenceMap.toString(), 2,
-			concurrentReferenceMap.size());
 		Assert.assertTrue(concurrentReferenceMap.containsKey(testKey1));
 		Assert.assertTrue(concurrentReferenceMap.containsValue(testValue1));
 		Assert.assertSame(testValue1, concurrentReferenceMap.get(testKey1));
 		Assert.assertTrue(concurrentReferenceMap.containsKey(testKey2));
 		Assert.assertTrue(concurrentReferenceMap.containsValue(testValue2));
 		Assert.assertSame(testValue2, concurrentReferenceMap.get(testKey2));
+		Assert.assertEquals(
+			concurrentReferenceMap.toString(), 2,
+			concurrentReferenceMap.size());
 
 		testKey1 = null;
 
@@ -103,24 +103,24 @@ public class ConcurrentMapperHashMapCombinationTest {
 
 		FinalizeManagerUtil.drainPendingFinalizeActions();
 
-		Assert.assertEquals(
-			concurrentReferenceMap.toString(), 2,
-			concurrentReferenceMap.size());
 		Assert.assertTrue(concurrentReferenceMap.containsValue(testValue1));
 		Assert.assertTrue(concurrentReferenceMap.containsKey(testKey2));
 		Assert.assertTrue(concurrentReferenceMap.containsValue(testValue2));
 		Assert.assertSame(testValue2, concurrentReferenceMap.get(testKey2));
+		Assert.assertEquals(
+			concurrentReferenceMap.toString(), 2,
+			concurrentReferenceMap.size());
 
 		GCUtil.fullGC(true);
 
 		FinalizeManagerUtil.drainPendingFinalizeActions();
 
-		Assert.assertEquals(
-			concurrentReferenceMap.toString(), 1,
-			concurrentReferenceMap.size());
 		Assert.assertTrue(concurrentReferenceMap.containsKey(testKey2));
 		Assert.assertTrue(concurrentReferenceMap.containsValue(testValue2));
 		Assert.assertSame(testValue2, concurrentReferenceMap.get(testKey2));
+		Assert.assertEquals(
+			concurrentReferenceMap.toString(), 1,
+			concurrentReferenceMap.size());
 
 		testValue2 = null;
 

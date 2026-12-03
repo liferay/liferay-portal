@@ -123,12 +123,12 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 			_basePortletLayoutSetSEORobotsContributor.
 				contributeDisallowURLEntries(layoutSet);
 
-		Assert.assertEquals(
-			disallowURLEntries.toString(), 2, disallowURLEntries.size());
 		Assert.assertTrue(
 			disallowURLEntries.contains("/search-page*&categoryId="));
 		Assert.assertTrue(
 			disallowURLEntries.contains("/search-page*?categoryId="));
+		Assert.assertEquals(
+			disallowURLEntries.toString(), 2, disallowURLEntries.size());
 	}
 
 	@Test

@@ -96,15 +96,15 @@ public class DDMStructureImplTest extends BaseDDMTestCase {
 		List<String> actualChildrenFieldNames = structure.getChildrenFieldNames(
 			"field1");
 
-		Assert.assertEquals(
-			actualChildrenFieldNames.toString(), 2,
-			actualChildrenFieldNames.size());
 		Assert.assertTrue(
 			actualChildrenFieldNames.toString(),
 			actualChildrenFieldNames.contains("child1Field1"));
 		Assert.assertTrue(
 			actualChildrenFieldNames.toString(),
 			actualChildrenFieldNames.contains("child2Field1"));
+		Assert.assertEquals(
+			actualChildrenFieldNames.toString(), 2,
+			actualChildrenFieldNames.size());
 	}
 
 	@Test

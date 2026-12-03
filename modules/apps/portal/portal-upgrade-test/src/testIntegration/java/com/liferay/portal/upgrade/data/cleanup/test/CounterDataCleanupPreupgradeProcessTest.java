@@ -82,13 +82,13 @@ public class CounterDataCleanupPreupgradeProcessTest
 					"insert into CTCollection (mvccVersion, ctCollectionId) ",
 					"values (0, ", ctCollectionId, ")")),
 			(UnsafeConsumer<List<String>, Exception>)messages -> {
-				Assert.assertEquals(messages.toString(), 1, messages.size());
 				Assert.assertTrue(
 					messages.toString(),
 					messages.contains(
 						StringBundler.concat(
 							"Counter ", CTCollection.class.getName(),
 							" has been reset to value ", ctCollectionId)));
+				Assert.assertEquals(messages.toString(), 1, messages.size());
 			});
 	}
 
@@ -115,13 +115,13 @@ public class CounterDataCleanupPreupgradeProcessTest
 					companyId + ")"),
 			(UnsafeConsumer<List<String>, Exception>)messages -> {
 				if (PropsValues.COMPANY_PREDICTABLE_COMPANY_IDS_ENABLED) {
-					Assert.assertEquals(
-						messages.toString(), 1, messages.size());
 					Assert.assertTrue(
 						messages.contains(
 							StringBundler.concat(
 								"Counter ", Company.class.getName(),
 								" has been reset to value ", companyId)));
+					Assert.assertEquals(
+						messages.toString(), 1, messages.size());
 				}
 				else {
 					Assert.assertTrue(messages.toString(), messages.isEmpty());
@@ -273,7 +273,6 @@ public class CounterDataCleanupPreupgradeProcessTest
 					"fileEntryId, name) values (0, 0,", fileEntryId, ", '",
 					name, "')")),
 			(UnsafeConsumer<List<String>, Exception>)messages -> {
-				Assert.assertEquals(messages.toString(), 1, messages.size());
 				Assert.assertTrue(
 					messages.toString(),
 					messages.contains(
@@ -282,6 +281,7 @@ public class CounterDataCleanupPreupgradeProcessTest
 							" has been reset to value ", fileEntryId,
 							" due to table ",
 							_dbInspector.normalizeName("DLFileEntry"))));
+				Assert.assertEquals(messages.toString(), 1, messages.size());
 			});
 	}
 
@@ -301,13 +301,13 @@ public class CounterDataCleanupPreupgradeProcessTest
 					"fileEntryId, name) values (0, 0,", fileEntryId, ", '",
 					name, "')")),
 			(UnsafeConsumer<List<String>, Exception>)messages -> {
-				Assert.assertEquals(messages.toString(), 1, messages.size());
 				Assert.assertTrue(
 					messages.toString(),
 					messages.contains(
 						StringBundler.concat(
 							"Counter ", DLFileEntry.class.getName(),
 							" has been reset to value ", name)));
+				Assert.assertEquals(messages.toString(), 1, messages.size());
 			});
 	}
 
@@ -351,13 +351,13 @@ public class CounterDataCleanupPreupgradeProcessTest
 						", '99999999999999999999')"));
 			},
 			(UnsafeConsumer<List<String>, Exception>)messages -> {
-				Assert.assertEquals(messages.toString(), 1, messages.size());
 				Assert.assertTrue(
 					messages.toString(),
 					messages.contains(
 						StringBundler.concat(
 							"Counter ", DLFileEntry.class.getName(),
 							" has been reset to value ", name)));
+				Assert.assertEquals(messages.toString(), 1, messages.size());
 			});
 	}
 
@@ -375,7 +375,6 @@ public class CounterDataCleanupPreupgradeProcessTest
 					"insert into Role_ (mvccVersion, ctCollectionId, roleId) ",
 					"values (0, 0,", roleId, ")")),
 			(UnsafeConsumer<List<String>, Exception>)messages -> {
-				Assert.assertEquals(messages.toString(), 1, messages.size());
 				Assert.assertTrue(
 					messages.toString(),
 					messages.contains(
@@ -384,6 +383,7 @@ public class CounterDataCleanupPreupgradeProcessTest
 							" has been reset to value ", roleId,
 							" due to table ",
 							_dbInspector.normalizeName("Role_"))));
+				Assert.assertEquals(messages.toString(), 1, messages.size());
 			});
 	}
 
@@ -462,7 +462,6 @@ public class CounterDataCleanupPreupgradeProcessTest
 						"values (0, ", testId, ")"));
 			},
 			(UnsafeConsumer<List<String>, Exception>)messages -> {
-				Assert.assertEquals(messages.toString(), 1, messages.size());
 				Assert.assertTrue(
 					messages.toString(),
 					messages.contains(
@@ -471,6 +470,7 @@ public class CounterDataCleanupPreupgradeProcessTest
 							" has been reset to value ", testId,
 							" due to table ",
 							_dbInspector.normalizeName(tableName))));
+				Assert.assertEquals(messages.toString(), 1, messages.size());
 			});
 	}
 
@@ -487,13 +487,13 @@ public class CounterDataCleanupPreupgradeProcessTest
 					"insert into Region (mvccVersion, ctCollectionId, ",
 					"regionId) values (0, 0,", regionId, ")")),
 			(UnsafeConsumer<List<String>, Exception>)messages -> {
-				Assert.assertEquals(messages.toString(), 1, messages.size());
 				Assert.assertTrue(
 					messages.toString(),
 					messages.contains(
 						StringBundler.concat(
 							"Counter ", Region.class.getName(),
 							" has been reset to value ", regionId)));
+				Assert.assertEquals(messages.toString(), 1, messages.size());
 			});
 	}
 

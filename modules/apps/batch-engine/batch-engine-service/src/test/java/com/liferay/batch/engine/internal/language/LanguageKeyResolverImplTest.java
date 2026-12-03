@@ -99,9 +99,8 @@ public class LanguageKeyResolverImplTest {
 		Assert.assertEquals("Welcome", map.get("en_US"));
 		Assert.assertEquals("Bem-vindo", map.get("pt_BR"));
 
-		Assert.assertEquals(map.toString(), 2, map.size());
-
 		Assert.assertFalse(map.containsKey("es_ES"));
+		Assert.assertEquals(map.toString(), 2, map.size());
 	}
 
 	@Test

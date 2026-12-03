@@ -214,12 +214,12 @@ public class UserGroupServiceTest {
 			TestPropsValues.getCompanyId(), nameSearch, QueryUtil.ALL_POS,
 			QueryUtil.ALL_POS);
 
-		Assert.assertEquals(
-			actualUserGroups.toString(), expectedUserGroups.size(),
-			actualUserGroups.size());
 		Assert.assertTrue(
 			actualUserGroups.toString(),
 			actualUserGroups.containsAll(expectedUserGroups));
+		Assert.assertEquals(
+			actualUserGroups.toString(), expectedUserGroups.size(),
+			actualUserGroups.size());
 
 		Assert.assertEquals(
 			expectedUserGroups.size(),

@@ -91,14 +91,14 @@ public class LayoutSetPrototypeHelperTest {
 			_layoutSetPrototypeHelper.getDuplicatedFriendlyURLPlids(
 				_group.getPublicLayoutSet());
 
-		Assert.assertEquals(
-			duplicatedFriendlyURLPlids.toString(), 3,
-			duplicatedFriendlyURLPlids.size());
-
 		for (Layout layout : layouts) {
 			Assert.assertTrue(
 				duplicatedFriendlyURLPlids.contains(layout.getPlid()));
 		}
+
+		Assert.assertEquals(
+			duplicatedFriendlyURLPlids.toString(), 3,
+			duplicatedFriendlyURLPlids.size());
 	}
 
 	@Test
@@ -126,14 +126,14 @@ public class LayoutSetPrototypeHelperTest {
 			_layoutSetPrototypeHelper.getDuplicatedFriendlyURLPlids(
 				_layoutSetPrototype);
 
-		Assert.assertEquals(
-			duplicatedFriendlyURLPlids.toString(), 3,
-			duplicatedFriendlyURLPlids.size());
-
 		for (Layout layout : layouts) {
 			Assert.assertTrue(
 				duplicatedFriendlyURLPlids.contains(layout.getPlid()));
 		}
+
+		Assert.assertEquals(
+			duplicatedFriendlyURLPlids.toString(), 3,
+			duplicatedFriendlyURLPlids.size());
 	}
 
 	@Test

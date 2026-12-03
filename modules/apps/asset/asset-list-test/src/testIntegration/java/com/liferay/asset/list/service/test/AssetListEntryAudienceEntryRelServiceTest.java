@@ -320,15 +320,15 @@ public class AssetListEntryAudienceEntryRelServiceTest {
 					_assetListEntry.getAssetListEntryId(), QueryUtil.ALL_POS,
 					QueryUtil.ALL_POS);
 
-		Assert.assertEquals(
-			assetListEntryAudienceEntryRels.toString(), 2,
-			assetListEntryAudienceEntryRels.size());
 		Assert.assertTrue(
 			assetListEntryAudienceEntryRels.contains(
 				assetListEntryAudienceEntryRel1));
 		Assert.assertTrue(
 			assetListEntryAudienceEntryRels.contains(
 				assetListEntryAudienceEntryRel2));
+		Assert.assertEquals(
+			assetListEntryAudienceEntryRels.toString(), 2,
+			assetListEntryAudienceEntryRels.size());
 	}
 
 	@Test

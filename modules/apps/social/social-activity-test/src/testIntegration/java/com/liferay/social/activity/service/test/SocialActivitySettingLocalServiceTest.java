@@ -61,12 +61,12 @@ public class SocialActivitySettingLocalServiceTest
 		Assert.assertNotNull(activityDefinitions);
 		Assert.assertFalse(
 			activityDefinitions.toString(), activityDefinitions.isEmpty());
-		Assert.assertEquals(
-			activityDefinitions.toString(), defaultActivityDefinitions.size(),
-			activityDefinitions.size());
 		Assert.assertTrue(
 			activityDefinitions.toString(),
 			activityDefinitions.contains(defaultActivityDefinition));
+		Assert.assertEquals(
+			activityDefinitions.toString(), defaultActivityDefinitions.size(),
+			activityDefinitions.size());
 	}
 
 	@Test

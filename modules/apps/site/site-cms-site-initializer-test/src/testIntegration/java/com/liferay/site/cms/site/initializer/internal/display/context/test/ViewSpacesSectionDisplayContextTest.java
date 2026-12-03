@@ -102,10 +102,10 @@ public class ViewSpacesSectionDisplayContextTest
 
 		Collection<AssetLibrary> items = page.getItems();
 
-		Assert.assertEquals(
-			items.toString(), originalItems.size() + 2, items.size());
 		Assert.assertTrue(items.contains(assetLibrary1));
 		Assert.assertTrue(items.contains(assetLibrary2));
+		Assert.assertEquals(
+			items.toString(), originalItems.size() + 2, items.size());
 
 		Assert.assertEquals(originalTotalCount + 2, page.getTotalCount());
 
@@ -133,9 +133,9 @@ public class ViewSpacesSectionDisplayContextTest
 
 		items = page.getItems();
 
-		Assert.assertEquals(items.toString(), 5, items.size());
 		Assert.assertTrue(items.contains(pinnedByMeAssetLibrary1));
 		Assert.assertTrue(items.contains(pinnedByMeAssetLibrary2));
+		Assert.assertEquals(items.toString(), 5, items.size());
 
 		Assert.assertEquals(originalTotalCount + 8, page.getTotalCount());
 

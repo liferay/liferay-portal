@@ -91,12 +91,12 @@ public class ConfigurationCategoryMenuDisplayTest extends Mockito {
 		List<ConfigurationEntry> configurationEntries =
 			configurationScopeDisplay.getConfigurationEntries();
 
-		Assert.assertEquals(
-			configurationEntries.toString(), 2, configurationEntries.size());
 		Assert.assertTrue(
 			configurationEntries.contains(groupConfigurationEntry));
 		Assert.assertTrue(
 			configurationEntries.contains(systemConfigurationEntry));
+		Assert.assertEquals(
+			configurationEntries.toString(), 2, configurationEntries.size());
 	}
 
 }

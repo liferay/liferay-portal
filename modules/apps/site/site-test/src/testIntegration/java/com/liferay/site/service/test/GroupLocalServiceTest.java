@@ -810,14 +810,14 @@ public class GroupLocalServiceTest {
 
 		List<Group> actualDescendantGroups = parentGroup.getDescendants(true);
 
-		Assert.assertEquals(
-			actualDescendantGroups.toString(), expectedDescendantGroups.length,
-			actualDescendantGroups.size());
-
 		for (Group expectedDescendantGroup : expectedDescendantGroups) {
 			Assert.assertTrue(
 				actualDescendantGroups.contains(expectedDescendantGroup));
 		}
+
+		Assert.assertEquals(
+			actualDescendantGroups.toString(), expectedDescendantGroups.length,
+			actualDescendantGroups.size());
 	}
 
 	private void _assertGlobalGroup(long companyId, Group group)

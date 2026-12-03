@@ -282,9 +282,9 @@ public class TokenAudienceTest extends BaseClientTestCase {
 
 		List<String> audiences = _getAudiences(accessToken);
 
+		Assert.assertTrue(audiences.containsAll(resources));
 		Assert.assertEquals(
 			audiences.toString(), resources.size(), audiences.size());
-		Assert.assertTrue(audiences.containsAll(resources));
 	}
 
 	private void _testTokenRequestWithInvalidResource(String resource)

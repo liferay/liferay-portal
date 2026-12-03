@@ -840,10 +840,9 @@ public class LayoutLocalServiceTest {
 		List<Layout> layouts = _layoutLocalService.getPublishedLayouts(
 			_group.getGroupId(), QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
-		Assert.assertEquals(layouts.toString(), 2, layouts.size());
-
 		Assert.assertTrue(layouts.contains(publishedLayout));
 		Assert.assertTrue(layouts.contains(widgetLayout));
+		Assert.assertEquals(layouts.toString(), 2, layouts.size());
 	}
 
 	@Test

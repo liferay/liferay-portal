@@ -464,14 +464,14 @@ public class AssetListAssetEntryProviderFiltersTest {
 		List<Long> actualClassPKs = TransformUtil.transform(
 			infoPage.getPageItems(), AssetEntry::getClassPK);
 
-		Assert.assertEquals(
-			actualClassPKs.toString(), 2, actualClassPKs.size());
 		Assert.assertTrue(
 			actualClassPKs.toString(),
 			actualClassPKs.containsAll(
 				Arrays.asList(
 					objectEntry1.getObjectEntryId(),
 					journalArticle.getResourcePrimKey())));
+		Assert.assertEquals(
+			actualClassPKs.toString(), 2, actualClassPKs.size());
 	}
 
 	@Test
@@ -1307,15 +1307,15 @@ public class AssetListAssetEntryProviderFiltersTest {
 
 		List<Long> actualClassPKs = _getFilteredClassPKs(filtersJSONArray);
 
-		Assert.assertEquals(
-			actualClassPKs.toString(), expectedClassPKs.length,
-			actualClassPKs.size());
-
 		for (long expectedClassPK : expectedClassPKs) {
 			Assert.assertTrue(
 				actualClassPKs.toString(),
 				actualClassPKs.contains(expectedClassPK));
 		}
+
+		Assert.assertEquals(
+			actualClassPKs.toString(), expectedClassPKs.length,
+			actualClassPKs.size());
 	}
 
 	private void _assertFilteredJournalArticles(

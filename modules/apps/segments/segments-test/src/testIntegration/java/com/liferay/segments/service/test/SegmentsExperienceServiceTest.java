@@ -908,9 +908,6 @@ public class SegmentsExperienceServiceTest {
 					_group.getGroupId(), layout.getPlid(), true,
 					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
-			Assert.assertEquals(
-				segmentsExperiences.toString(), 4, segmentsExperiences.size());
-
 			Assert.assertTrue(
 				segmentsExperiences.contains(defaultSegmentsExperience));
 			Assert.assertTrue(
@@ -919,6 +916,8 @@ public class SegmentsExperienceServiceTest {
 				segmentsExperiences.contains(segmentsExperience2));
 			Assert.assertTrue(
 				segmentsExperiences.contains(segmentsExperience3));
+			Assert.assertEquals(
+				segmentsExperiences.toString(), 4, segmentsExperiences.size());
 		}
 	}
 
@@ -964,13 +963,12 @@ public class SegmentsExperienceServiceTest {
 					_group.getGroupId(), layout.getPlid(), true,
 					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
-			Assert.assertEquals(
-				segmentsEntries.toString(), 3, segmentsEntries.size());
-
 			Assert.assertTrue(
 				segmentsEntries.contains(defaultSegmentsExperience));
 			Assert.assertTrue(segmentsEntries.contains(segmentsExperience1));
 			Assert.assertTrue(segmentsEntries.contains(segmentsExperience3));
+			Assert.assertEquals(
+				segmentsEntries.toString(), 3, segmentsEntries.size());
 		}
 	}
 
@@ -1022,14 +1020,13 @@ public class SegmentsExperienceServiceTest {
 					_group.getGroupId(), layout.getPlid(), true,
 					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
-			Assert.assertEquals(
-				segmentsEntries.toString(), 4, segmentsEntries.size());
-
 			Assert.assertTrue(
 				segmentsEntries.contains(defaultSegmentsExperience));
 			Assert.assertTrue(segmentsEntries.contains(segmentsExperience1));
 			Assert.assertTrue(segmentsEntries.contains(segmentsExperience2));
 			Assert.assertTrue(segmentsEntries.contains(segmentsExperience3));
+			Assert.assertEquals(
+				segmentsEntries.toString(), 4, segmentsEntries.size());
 		}
 	}
 

@@ -29,11 +29,10 @@ public class LoadBalancerUtilTest
 			LoadBalancerUtil.getAvailableJenkinsMasters(
 				"TEST-9-2", "test-9", properties, false));
 
+		Assert.assertFalse(jenkinsJenkinsMasterNames.contains("test-9-2"));
 		Assert.assertEquals(
 			jenkinsJenkinsMasterNames.toString(), 4,
 			jenkinsJenkinsMasterNames.size());
-
-		Assert.assertFalse(jenkinsJenkinsMasterNames.contains("test-9-2"));
 
 		properties.setProperty(
 			"jenkins.load.balancer.blacklist", "test-9-3, test-9-4");
@@ -42,12 +41,11 @@ public class LoadBalancerUtilTest
 			LoadBalancerUtil.getAvailableJenkinsMasters(
 				null, "test-9", properties, false));
 
+		Assert.assertFalse(jenkinsJenkinsMasterNames.contains("test-9-3"));
+		Assert.assertFalse(jenkinsJenkinsMasterNames.contains("test-9-4"));
 		Assert.assertEquals(
 			jenkinsJenkinsMasterNames.toString(), 3,
 			jenkinsJenkinsMasterNames.size());
-
-		Assert.assertFalse(jenkinsJenkinsMasterNames.contains("test-9-3"));
-		Assert.assertFalse(jenkinsJenkinsMasterNames.contains("test-9-4"));
 	}
 
 	@Test

@@ -176,10 +176,10 @@ public class DLFileEntryTypeFinderTest {
 				_DL_FILE_ENTRY_TYPE_NAME, true, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, null);
 
-		Assert.assertEquals(
-			fileEntryTypes.toString(), 1, fileEntryTypes.size());
 		Assert.assertTrue(
 			fileEntryTypes.toString(), fileEntryTypes.contains(fileEntryType));
+		Assert.assertEquals(
+			fileEntryTypes.toString(), 1, fileEntryTypes.size());
 	}
 
 	@Test
@@ -205,11 +205,11 @@ public class DLFileEntryTypeFinderTest {
 					_DL_FILE_ENTRY_TYPE_NAME, true, QueryUtil.ALL_POS,
 					QueryUtil.ALL_POS, null);
 
-			Assert.assertEquals(
-				fileEntryTypes.toString(), 1, fileEntryTypes.size());
 			Assert.assertTrue(
 				fileEntryTypes.toString(),
 				fileEntryTypes.contains(fileEntryType));
+			Assert.assertEquals(
+				fileEntryTypes.toString(), 1, fileEntryTypes.size());
 		}
 		finally {
 			PermissionThreadLocal.setPermissionChecker(
@@ -241,11 +241,11 @@ public class DLFileEntryTypeFinderTest {
 					_DL_FILE_ENTRY_TYPE_NAME, true, QueryUtil.ALL_POS,
 					QueryUtil.ALL_POS, null);
 
-			Assert.assertEquals(
-				fileEntryTypes.toString(), 0, fileEntryTypes.size());
 			Assert.assertFalse(
 				fileEntryTypes.toString(),
 				fileEntryTypes.contains(fileEntryType));
+			Assert.assertEquals(
+				fileEntryTypes.toString(), 0, fileEntryTypes.size());
 		}
 		finally {
 			PermissionThreadLocal.setPermissionChecker(
@@ -265,10 +265,10 @@ public class DLFileEntryTypeFinderTest {
 				StringPool.BLANK, true, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 				null);
 
-		Assert.assertEquals(
-			fileEntryTypes.toString(), 2, fileEntryTypes.size());
 		Assert.assertTrue(
 			fileEntryTypes.toString(), fileEntryTypes.contains(fileEntryType));
+		Assert.assertEquals(
+			fileEntryTypes.toString(), 2, fileEntryTypes.size());
 
 		DLFileEntryType basicFileEntryType =
 			DLFileEntryTypeLocalServiceUtil.getFileEntryType(
@@ -315,10 +315,10 @@ public class DLFileEntryTypeFinderTest {
 				StringPool.BLANK, false, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 				null);
 
-		Assert.assertEquals(
-			fileEntryTypes.toString(), 1, fileEntryTypes.size());
 		Assert.assertTrue(
 			fileEntryTypes.toString(), fileEntryTypes.contains(fileEntryType));
+		Assert.assertEquals(
+			fileEntryTypes.toString(), 1, fileEntryTypes.size());
 	}
 
 	protected DLFileEntryType addFileEntryType(ServiceContext serviceContext)

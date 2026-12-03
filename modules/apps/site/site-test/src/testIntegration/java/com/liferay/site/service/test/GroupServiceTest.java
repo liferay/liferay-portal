@@ -1413,11 +1413,11 @@ public class GroupServiceTest {
 			TestPropsValues.getCompanyId(), parentGroupId, nameSearch, true,
 			QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 
+		Assert.assertTrue(
+			actualGroups.toString(), actualGroups.containsAll(expectedGroups));
 		Assert.assertEquals(
 			actualGroups.toString(), expectedGroups.size(),
 			actualGroups.size());
-		Assert.assertTrue(
-			actualGroups.toString(), actualGroups.containsAll(expectedGroups));
 
 		Assert.assertEquals(
 			expectedGroups.size(),

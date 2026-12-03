@@ -167,20 +167,19 @@ public class ListServiceTrackerMapTest {
 		// Getting the list of services should return a list with the affected
 		// changes
 
-		Assert.assertEquals(trackedOnes.toString(), 2, trackedOnes.size());
 		Assert.assertTrue(
 			trackedOnes.toString(), trackedOnes.contains(trackedOne1));
 		Assert.assertTrue(
 			trackedOnes.toString(), trackedOnes.contains(trackedOne3));
+		Assert.assertEquals(trackedOnes.toString(), 2, trackedOnes.size());
 
 		serviceRegistration3.unregister();
 
 		trackedOnes = _serviceTrackerMap.getService("aTarget");
 
-		Assert.assertEquals(trackedOnes.toString(), 1, trackedOnes.size());
-
 		Assert.assertTrue(
 			trackedOnes.toString(), trackedOnes.contains(trackedOne1));
+		Assert.assertEquals(trackedOnes.toString(), 1, trackedOnes.size());
 
 		serviceRegistration1.unregister();
 	}

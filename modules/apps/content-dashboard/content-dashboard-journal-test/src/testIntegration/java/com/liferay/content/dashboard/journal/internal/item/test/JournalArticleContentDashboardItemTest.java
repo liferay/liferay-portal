@@ -265,10 +265,10 @@ public class JournalArticleContentDashboardItemTest {
 		List<Locale> availableLocales =
 			contentDashboardItem.getAvailableLocales();
 
-		Assert.assertEquals(
-			availableLocales.toString(), 2, availableLocales.size());
 		Assert.assertTrue(availableLocales.contains(LocaleUtil.SPAIN));
 		Assert.assertTrue(availableLocales.contains(LocaleUtil.US));
+		Assert.assertEquals(
+			availableLocales.toString(), 2, availableLocales.size());
 	}
 
 	@Test

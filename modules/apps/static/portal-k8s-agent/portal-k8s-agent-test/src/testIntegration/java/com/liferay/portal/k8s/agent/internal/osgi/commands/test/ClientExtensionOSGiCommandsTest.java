@@ -266,9 +266,9 @@ public class ClientExtensionOSGiCommandsTest {
 
 			Assert.assertTrue(countDownLatch.await(5, TimeUnit.SECONDS));
 
-			Assert.assertEquals(types.toString(), 2, types.size());
 			Assert.assertTrue(types.contains(ConfigurationEvent.CM_DELETED));
 			Assert.assertTrue(types.contains(ConfigurationEvent.CM_UPDATED));
+			Assert.assertEquals(types.toString(), 2, types.size());
 		}
 		finally {
 			serviceRegistration.unregister();

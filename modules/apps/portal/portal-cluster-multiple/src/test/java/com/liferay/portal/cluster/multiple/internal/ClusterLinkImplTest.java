@@ -198,10 +198,11 @@ public class ClusterLinkImplTest extends BaseClusterTestCase {
 
 		clusterLinkImpl.sendMulticastMessage(message, Priority.LEVEL1);
 
-		Assert.assertEquals(
-			multicastMessages.toString(), 1, multicastMessages.size());
 		Assert.assertTrue(
 			multicastMessages.toString(), multicastMessages.contains(message));
+
+		Assert.assertEquals(
+			multicastMessages.toString(), 1, multicastMessages.size());
 		Assert.assertTrue(
 			unicastMessages.toString(), unicastMessages.isEmpty());
 	}

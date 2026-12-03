@@ -2576,13 +2576,13 @@ public class AssetListAssetEntryProviderTest {
 
 		assetEntries.addAll(infoPage.getPageItems());
 
-		Assert.assertEquals(
-			assetEntries.toString(), expectedAssetEntries.length,
-			assetEntries.size());
-
 		for (AssetEntry expectedAssetEntry : expectedAssetEntries) {
 			Assert.assertTrue(assetEntries.contains(expectedAssetEntry));
 		}
+
+		Assert.assertEquals(
+			assetEntries.toString(), expectedAssetEntries.length,
+			assetEntries.size());
 	}
 
 	private void _assertDynamicAssetEntriesCount(

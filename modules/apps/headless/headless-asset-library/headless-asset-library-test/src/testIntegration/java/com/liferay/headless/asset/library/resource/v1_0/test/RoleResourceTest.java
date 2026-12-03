@@ -291,12 +291,12 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 
 		Collection<Role> items = rolesPage.getItems();
 
-		Assert.assertEquals(
-			items.toString(), expectedRoles.length, items.size());
-
 		for (Role role : expectedRoles) {
 			Assert.assertTrue(items.contains(role));
 		}
+
+		Assert.assertEquals(
+			items.toString(), expectedRoles.length, items.size());
 	}
 
 	private RoleResource _getDepotEntryRoleResource(
@@ -436,10 +436,10 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 		List<String> roleNames = _getRoleNames(
 			_getDepotEntryRoleResource(ActionKeys.ASSIGN_MEMBERS));
 
-		Assert.assertEquals(roleNames.toString(), 1, roleNames.size());
 		Assert.assertTrue(
 			roleNames.toString(),
 			roleNames.contains(DepotRolesConstants.ASSET_LIBRARY_MEMBER));
+		Assert.assertEquals(roleNames.toString(), 1, roleNames.size());
 	}
 
 	private void _testGetAssetLibraryRolesPageWithSubtype() throws Exception {
@@ -521,10 +521,10 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 		List<String> roleNames = TransformUtil.transform(
 			rolesPage.getItems(), Role::getName);
 
-		Assert.assertEquals(roleNames.toString(), 1, roleNames.size());
 		Assert.assertTrue(
 			roleNames.toString(),
 			roleNames.contains(DepotRolesConstants.ASSET_LIBRARY_MEMBER));
+		Assert.assertEquals(roleNames.toString(), 1, roleNames.size());
 
 		com.liferay.portal.kernel.model.Role
 			assetLibraryContentReviewerServiceBuilderRole =
@@ -588,11 +588,11 @@ public class RoleResourceTest extends BaseRoleResourceTestCase {
 		List<String> roleNames = TransformUtil.transform(
 			rolesPage.getItems(), Role::getName);
 
-		Assert.assertEquals(roleNames.toString(), 1, roleNames.size());
 		Assert.assertTrue(
 			roleNames.toString(),
 			roleNames.contains(
 				DepotRolesConstants.ASSET_LIBRARY_CONTENT_REVIEWER));
+		Assert.assertEquals(roleNames.toString(), 1, roleNames.size());
 	}
 
 	private void _testPutAssetLibraryUserAccountRolesPageWithAssignUserRolesPermissionAndWithoutRoleViewPermission()

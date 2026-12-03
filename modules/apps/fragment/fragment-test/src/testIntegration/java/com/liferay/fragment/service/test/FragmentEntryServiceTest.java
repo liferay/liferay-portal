@@ -738,13 +738,13 @@ public class FragmentEntryServiceTest {
 		List<Object> expectedFragmentCompositionsAndFragmentEntries,
 		List<Object> fragmentCompositionsAndFragmentEntries) {
 
+		Assert.assertTrue(
+			fragmentCompositionsAndFragmentEntries.containsAll(
+				expectedFragmentCompositionsAndFragmentEntries));
 		Assert.assertEquals(
 			fragmentCompositionsAndFragmentEntries.toString(),
 			expectedFragmentCompositionsAndFragmentEntries.size(),
 			fragmentCompositionsAndFragmentEntries.size());
-		Assert.assertTrue(
-			fragmentCompositionsAndFragmentEntries.containsAll(
-				expectedFragmentCompositionsAndFragmentEntries));
 	}
 
 	private String _read(String fileName) throws Exception {

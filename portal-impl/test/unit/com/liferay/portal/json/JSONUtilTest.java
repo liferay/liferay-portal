@@ -54,8 +54,8 @@ public class JSONUtilTest {
 
 		JSONUtil.addToStringCollection(values, JSONUtil.put("gamma"));
 
-		Assert.assertEquals(values.toString(), 3, values.size());
 		Assert.assertTrue(values.contains("gamma"));
+		Assert.assertEquals(values.toString(), 3, values.size());
 
 		JSONUtil.addToStringCollection(values, null);
 
@@ -74,8 +74,8 @@ public class JSONUtilTest {
 		JSONUtil.addToStringCollection(
 			values, JSONUtil.put(JSONUtil.put("alpha", "3")), "alpha");
 
-		Assert.assertEquals(values.toString(), 3, values.size());
 		Assert.assertTrue(values.contains("3"));
+		Assert.assertEquals(values.toString(), 3, values.size());
 
 		JSONUtil.addToStringCollection(values, null, "alpha");
 

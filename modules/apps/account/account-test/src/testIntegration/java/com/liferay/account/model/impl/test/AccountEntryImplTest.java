@@ -157,11 +157,11 @@ public class AccountEntryImplTest {
 
 		List<Organization> organizations = accountEntry.fetchOrganizations();
 
+		Assert.assertTrue(
+			organizations.containsAll(Arrays.asList(expectedOrganizations)));
 		Assert.assertEquals(
 			organizations.toString(), expectedOrganizations.length,
 			organizations.size());
-		Assert.assertTrue(
-			organizations.containsAll(Arrays.asList(expectedOrganizations)));
 	}
 
 	private void _testFetchUsers(
@@ -169,9 +169,9 @@ public class AccountEntryImplTest {
 
 		List<User> users = accountEntry.fetchUsers();
 
+		Assert.assertTrue(users.containsAll(Arrays.asList(expectedUsers)));
 		Assert.assertEquals(
 			users.toString(), expectedUsers.length, users.size());
-		Assert.assertTrue(users.containsAll(Arrays.asList(expectedUsers)));
 	}
 
 	@Inject

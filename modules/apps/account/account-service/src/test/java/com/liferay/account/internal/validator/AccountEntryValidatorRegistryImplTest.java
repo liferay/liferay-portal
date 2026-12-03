@@ -283,12 +283,12 @@ public class AccountEntryValidatorRegistryImplTest {
 			_accountEntryValidatorRegistryImpl.
 				getLastAccountEntryValidatorResultsMap(accountEntry, null);
 
-		Assert.assertEquals(
-			accountEntryValidatorResultsMap.toString(), 1,
-			accountEntryValidatorResultsMap.size());
 		Assert.assertTrue(
 			accountEntryValidatorResultsMap.containsKey(className));
 		Assert.assertNull(accountEntryValidatorResultsMap.get(className));
+		Assert.assertEquals(
+			accountEntryValidatorResultsMap.toString(), 1,
+			accountEntryValidatorResultsMap.size());
 
 		String resultMessage = RandomTestUtil.randomString();
 

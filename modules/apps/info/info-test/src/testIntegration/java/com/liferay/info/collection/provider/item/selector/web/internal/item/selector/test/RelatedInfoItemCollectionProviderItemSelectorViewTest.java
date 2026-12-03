@@ -72,12 +72,12 @@ public class RelatedInfoItemCollectionProviderItemSelectorViewTest {
 					_getRelatedInfoItemCollectionProviderItemSelectorCriterion(
 						Collections.singletonList(TestItem.class.getName())));
 
-			Assert.assertEquals(
-				relatedInfoItemCollectionProviders.toString(), 1,
-				relatedInfoItemCollectionProviders.size());
 			Assert.assertTrue(
 				relatedInfoItemCollectionProviders.contains(
 					testInfoItemCollectionProvider));
+			Assert.assertEquals(
+				relatedInfoItemCollectionProviders.toString(), 1,
+				relatedInfoItemCollectionProviders.size());
 		}
 		finally {
 			serviceRegistration.unregister();

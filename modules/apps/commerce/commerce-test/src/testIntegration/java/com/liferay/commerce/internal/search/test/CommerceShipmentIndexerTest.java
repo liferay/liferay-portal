@@ -154,12 +154,12 @@ public class CommerceShipmentIndexerTest {
 		List<String> commerceOrderUserIds = ListUtil.fromArray(
 			document.getValues("commerceOrderUserIds"));
 
-		Assert.assertEquals(
-			commerceOrderUserIds.toString(), 2, commerceOrderUserIds.size());
 		Assert.assertTrue(
 			commerceOrderUserIds.contains(String.valueOf(_user.getUserId())));
 		Assert.assertTrue(
 			commerceOrderUserIds.contains(String.valueOf(user2.getUserId())));
+		Assert.assertEquals(
+			commerceOrderUserIds.toString(), 2, commerceOrderUserIds.size());
 	}
 
 	@Test

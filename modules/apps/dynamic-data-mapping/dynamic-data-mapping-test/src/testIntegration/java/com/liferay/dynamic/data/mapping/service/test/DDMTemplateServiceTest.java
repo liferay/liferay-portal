@@ -369,12 +369,12 @@ public class DDMTemplateServiceTest extends BaseDDMServiceTestCase {
 				WorkflowConstants.STATUS_ANY, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, null);
 
-		Assert.assertEquals(ddmTemplates.toString(), 3, ddmTemplates.size());
-
 		for (DDMTemplate newDDMTemplate : newDDMTemplates) {
 			Assert.assertTrue(
 				ddmTemplates.toString(), ddmTemplates.contains(newDDMTemplate));
 		}
+
+		Assert.assertEquals(ddmTemplates.toString(), 3, ddmTemplates.size());
 	}
 
 	@Test

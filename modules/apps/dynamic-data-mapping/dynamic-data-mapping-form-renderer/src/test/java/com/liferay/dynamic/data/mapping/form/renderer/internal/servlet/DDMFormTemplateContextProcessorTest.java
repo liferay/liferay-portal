@@ -152,16 +152,15 @@ public class DDMFormTemplateContextProcessorTest {
 			TransformUtil.transform(
 				ddmFormField.getNestedDDMFormFields(), DDMFormField::getName));
 
-		Assert.assertEquals(
-			nestedDDMFormFieldNames.toString(), 2,
-			nestedDDMFormFieldNames.size());
-
 		Assert.assertTrue(
 			nestedDDMFormFieldNames.toString(),
 			nestedDDMFormFieldNames.contains("nestedField1"));
 		Assert.assertTrue(
 			nestedDDMFormFieldNames.toString(),
 			nestedDDMFormFieldNames.contains("nestedField2"));
+		Assert.assertEquals(
+			nestedDDMFormFieldNames.toString(), 2,
+			nestedDDMFormFieldNames.size());
 
 		Assert.assertEquals(
 			ddmStructureId, ddmFormField.getProperty("ddmStructureId"));
@@ -211,12 +210,11 @@ public class DDMFormTemplateContextProcessorTest {
 
 		Set<String> optionsValues = ddmFormFieldOptions.getOptionsValues();
 
-		Assert.assertEquals(optionsValues.toString(), 2, optionsValues.size());
-
 		Assert.assertTrue(
 			optionsValues.toString(), optionsValues.contains("OptionValue1"));
 		Assert.assertTrue(
 			optionsValues.toString(), optionsValues.contains("OptionValue2"));
+		Assert.assertEquals(optionsValues.toString(), 2, optionsValues.size());
 
 		Assert.assertEquals(
 			"OptionReference1",

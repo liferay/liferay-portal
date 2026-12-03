@@ -197,16 +197,15 @@ public class DDMFormValuesMergerTest {
 		List<DDMFormFieldValue> mergedDDMFormFieldValues =
 			mergedDDMFormValues.getDDMFormFieldValues();
 
-		Assert.assertEquals(
-			mergedDDMFormFieldValues.toString(), 2,
-			mergedDDMFormFieldValues.size());
-
 		Assert.assertTrue(
 			mergedDDMFormFieldValues.toString(),
 			mergedDDMFormFieldValues.contains(text1DDMFormFieldValue));
 		Assert.assertTrue(
 			mergedDDMFormFieldValues.toString(),
 			mergedDDMFormFieldValues.contains(text2DDMFormFieldValue));
+		Assert.assertEquals(
+			mergedDDMFormFieldValues.toString(), 2,
+			mergedDDMFormFieldValues.size());
 	}
 
 	@Test

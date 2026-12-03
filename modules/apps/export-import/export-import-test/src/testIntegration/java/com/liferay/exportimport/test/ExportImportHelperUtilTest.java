@@ -1550,13 +1550,13 @@ public class ExportImportHelperUtilTest {
 			Map<String, MissingReference> dependencyMissingReferences =
 				missingReferences.getDependencyMissingReferences();
 
-			Assert.assertEquals(
-				dependencyMissingReferences.toString(), 1,
-				dependencyMissingReferences.size());
 			Assert.assertTrue(
 				dependencyMissingReferences.toString(),
 				dependencyMissingReferences.containsKey(
 					"my-custom-display-name"));
+			Assert.assertEquals(
+				dependencyMissingReferences.toString(), 1,
+				dependencyMissingReferences.size());
 		}
 
 		FileUtil.delete(zipWriter.getFile());

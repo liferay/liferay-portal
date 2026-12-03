@@ -272,13 +272,13 @@ public class OneToManyObjectRelationshipInfoCollectionProviderTest {
 
 		List<ObjectEntry> objectEntries = collectionInfoPage.getPageItems();
 
-		Assert.assertEquals(
-			objectEntries.toString(), expectedObjectEntries.length,
-			objectEntries.size());
-
 		for (ObjectEntry expectedObjectEntry : expectedObjectEntries) {
 			Assert.assertTrue(objectEntries.contains(expectedObjectEntry));
 		}
+
+		Assert.assertEquals(
+			objectEntries.toString(), expectedObjectEntries.length,
+			objectEntries.size());
 	}
 
 	private void _testOneToManyObjectRelationshipRelatedInfoCollectionProvider(
@@ -324,9 +324,9 @@ public class OneToManyObjectRelationshipInfoCollectionProviderTest {
 
 		List<ObjectEntry> objectEntries = collectionInfoPage.getPageItems();
 
-		Assert.assertEquals(objectEntries.toString(), 2, objectEntries.size());
 		Assert.assertTrue(objectEntries.contains(childObjectEntry1));
 		Assert.assertTrue(objectEntries.contains(childObjectEntry2));
+		Assert.assertEquals(objectEntries.toString(), 2, objectEntries.size());
 	}
 
 	@Inject

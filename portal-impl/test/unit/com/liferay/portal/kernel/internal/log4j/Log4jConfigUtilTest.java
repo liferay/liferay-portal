@@ -385,13 +385,13 @@ public class Log4jConfigUtilTest {
 		List<String> appenderRefs = TransformUtil.unsafeTransform(
 			loggerConfig.getAppenderRefs(), AppenderRef::getRef);
 
-		Assert.assertEquals(
-			appenderRefs.toString(), appenderTypes.length, appenderRefs.size());
-
 		for (String appenderType : appenderTypes) {
 			Assert.assertTrue(appenderRefs.contains(appenderType));
 			Assert.assertTrue(appenders.containsKey(appenderType));
 		}
+
+		Assert.assertEquals(
+			appenderRefs.toString(), appenderTypes.length, appenderRefs.size());
 	}
 
 	private void _assertPriority(Logger logger, String priority) {

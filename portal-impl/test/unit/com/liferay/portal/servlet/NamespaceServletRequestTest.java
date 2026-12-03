@@ -77,10 +77,10 @@ public class NamespaceServletRequestTest {
 		Set<String> attributeNames = SetUtil.fromEnumeration(
 			dynamicServletRequest.getAttributeNames());
 
-		Assert.assertEquals(
-			attributeNames.toString(), 1, attributeNames.size());
 		Assert.assertTrue(
 			attributeNames.toString(), attributeNames.contains(attributeName));
+		Assert.assertEquals(
+			attributeNames.toString(), 1, attributeNames.size());
 
 		Assert.assertEquals(
 			attributeValue, dynamicServletRequest.getAttribute(attributeName));

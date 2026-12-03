@@ -445,12 +445,12 @@ public class MoveFragmentEntryLinkMVCActionCommandTest {
 		List<String> curChildrenItemIds =
 			curParentLayoutStructureItem.getChildrenItemIds();
 
-		Assert.assertEquals(
-			curChildrenItemIds.toString(), childrenItemIds.size() + 1,
-			curChildrenItemIds.size());
 		Assert.assertTrue(
 			curChildrenItemIds.toString(),
 			curChildrenItemIds.contains(layoutStructureItem.getItemId()));
+		Assert.assertEquals(
+			curChildrenItemIds.toString(), childrenItemIds.size() + 1,
+			curChildrenItemIds.size());
 
 		originalParentLayoutStructureItem =
 			layoutStructure.getLayoutStructureItem(
@@ -459,12 +459,12 @@ public class MoveFragmentEntryLinkMVCActionCommandTest {
 		curChildrenItemIds =
 			originalParentLayoutStructureItem.getChildrenItemIds();
 
-		Assert.assertEquals(
-			curChildrenItemIds.toString(), originalChildrenItemIds.size() - 1,
-			curChildrenItemIds.size());
 		Assert.assertFalse(
 			curChildrenItemIds.toString(),
 			curChildrenItemIds.contains(layoutStructureItem.getItemId()));
+		Assert.assertEquals(
+			curChildrenItemIds.toString(), originalChildrenItemIds.size() - 1,
+			curChildrenItemIds.size());
 	}
 
 	private void _testDoTransactionalCommandWithException(

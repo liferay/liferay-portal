@@ -243,10 +243,6 @@ public class InputTagTest {
 			(String)mockHttpServletRequest.getAttribute(
 				"liferay-friendly-url:input:value"));
 
-		Assert.assertEquals(
-			friendlyURLMap.toString(), expectedFriendlyURLMap.size(),
-			friendlyURLMap.size());
-
 		for (Map.Entry<Locale, String> entry :
 				expectedFriendlyURLMap.entrySet()) {
 
@@ -255,6 +251,10 @@ public class InputTagTest {
 			Assert.assertEquals(
 				entry.getValue(), friendlyURLMap.get(entry.getKey()));
 		}
+
+		Assert.assertEquals(
+			friendlyURLMap.toString(), expectedFriendlyURLMap.size(),
+			friendlyURLMap.size());
 	}
 
 	private MockHttpServletRequest _getMockHttpServletRequest(InputTag inputTag)

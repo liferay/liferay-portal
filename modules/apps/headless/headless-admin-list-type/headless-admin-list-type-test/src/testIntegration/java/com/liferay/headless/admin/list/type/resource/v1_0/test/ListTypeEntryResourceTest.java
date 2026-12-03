@@ -130,23 +130,21 @@ public class ListTypeEntryResourceTest
 		Map<String, Map<String, String>> customListTypeEntryActions =
 			_getActions(listTypeEntries, customListTypeEntry.getId());
 
+		Assert.assertTrue(customListTypeEntryActions.containsKey("delete"));
+		Assert.assertTrue(customListTypeEntryActions.containsKey("get"));
+		Assert.assertTrue(customListTypeEntryActions.containsKey("update"));
 		Assert.assertEquals(
 			customListTypeEntryActions.toString(), 3,
 			customListTypeEntryActions.size());
 
-		Assert.assertTrue(customListTypeEntryActions.containsKey("delete"));
-		Assert.assertTrue(customListTypeEntryActions.containsKey("get"));
-		Assert.assertTrue(customListTypeEntryActions.containsKey("update"));
-
 		Map<String, Map<String, String>> systemListTypeEntryActions =
 			_getActions(listTypeEntries, systemListTypeEntry.getId());
 
+		Assert.assertTrue(systemListTypeEntryActions.containsKey("get"));
+		Assert.assertTrue(systemListTypeEntryActions.containsKey("update"));
 		Assert.assertEquals(
 			systemListTypeEntryActions.toString(), 2,
 			systemListTypeEntryActions.size());
-
-		Assert.assertTrue(systemListTypeEntryActions.containsKey("get"));
-		Assert.assertTrue(systemListTypeEntryActions.containsKey("update"));
 
 		listTypeEntryResource.deleteListTypeEntry(customListTypeEntry.getId());
 		listTypeEntryResource.deleteListTypeEntry(systemListTypeEntry.getId());

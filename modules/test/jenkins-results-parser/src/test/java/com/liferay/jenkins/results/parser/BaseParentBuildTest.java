@@ -170,10 +170,10 @@ public class BaseParentBuildTest
 		List<Callable<Object>> downstreamArchiveCallables =
 			baseParentBuild.getArchiveCallables();
 
+		Assert.assertTrue(downstreamArchiveCallables.contains(callable));
 		Assert.assertEquals(
 			downstreamArchiveCallables.toString(), archiveCallables.size() + 1,
 			downstreamArchiveCallables.size());
-		Assert.assertTrue(downstreamArchiveCallables.contains(callable));
 
 		Mockito.verify(
 			cachedBaseBuild, Mockito.never()

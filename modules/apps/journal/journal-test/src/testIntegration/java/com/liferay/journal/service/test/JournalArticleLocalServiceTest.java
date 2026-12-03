@@ -2868,9 +2868,9 @@ public class JournalArticleLocalServiceTest {
 
 		Set<Locale> availableLocales = ddmFormValues.getAvailableLocales();
 
+		Assert.assertFalse(availableLocales.contains(LocaleUtil.SPAIN));
 		Assert.assertEquals(
 			availableLocales.toString(), 1, availableLocales.size());
-		Assert.assertFalse(availableLocales.contains(LocaleUtil.SPAIN));
 
 		_validateDDMFormFieldValues(ddmFormValues.getDDMFormFieldValues());
 	}
@@ -2943,9 +2943,9 @@ public class JournalArticleLocalServiceTest {
 
 		Set<Locale> availableLocales = ddmFormValues.getAvailableLocales();
 
+		Assert.assertFalse(availableLocales.contains(LocaleUtil.SPAIN));
 		Assert.assertEquals(
 			availableLocales.toString(), 1, availableLocales.size());
-		Assert.assertFalse(availableLocales.contains(LocaleUtil.SPAIN));
 
 		_validateDDMFormFieldValues(ddmFormValues.getDDMFormFieldValues());
 	}
@@ -3951,11 +3951,11 @@ public class JournalArticleLocalServiceTest {
 			if (value != null) {
 				Set<Locale> valueAvailableLocales = value.getAvailableLocales();
 
+				Assert.assertFalse(
+					valueAvailableLocales.contains(LocaleUtil.SPAIN));
 				Assert.assertEquals(
 					valueAvailableLocales.toString(), 1,
 					valueAvailableLocales.size());
-				Assert.assertFalse(
-					valueAvailableLocales.contains(LocaleUtil.SPAIN));
 
 				Assert.assertEquals(
 					value.getString(value.getDefaultLocale()),

@@ -416,18 +416,16 @@ public class MBMessageLocalServiceTest {
 			MBMessageLocalServiceUtil.getChildMessages(
 				parentMessage.getMessageId(), WorkflowConstants.STATUS_ANY);
 
-		Assert.assertEquals(childMessages.toString(), 2, childMessages.size());
-
 		Assert.assertTrue(childMessages.contains(childMessage1));
 		Assert.assertTrue(childMessages.contains(childMessage2));
+		Assert.assertEquals(childMessages.toString(), 2, childMessages.size());
 
 		childMessages = MBMessageLocalServiceUtil.getChildMessages(
 			parentMessage.getMessageId(), WorkflowConstants.STATUS_ANY, 0, 100);
 
-		Assert.assertEquals(childMessages.toString(), 2, childMessages.size());
-
 		Assert.assertTrue(childMessages.contains(childMessage1));
 		Assert.assertTrue(childMessages.contains(childMessage2));
+		Assert.assertEquals(childMessages.toString(), 2, childMessages.size());
 	}
 
 	@Test
