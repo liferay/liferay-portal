@@ -480,6 +480,9 @@ public class ViewFolderSectionDisplayContext extends BaseSectionDisplayContext {
 
 		if (!FeatureFlagManagerUtil.isEnabled(
 				objectEntryFolder.getCompanyId(), "LPD-112761") ||
+			(objectEntryFolder.getParentObjectEntryFolderId() ==
+				ObjectEntryFolderConstants.
+					PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT) ||
 			!_objectEntryFolderModelResourcePermission.contains(
 				permissionChecker, objectEntryFolder, ActionKeys.UPDATE)) {
 
