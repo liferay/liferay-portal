@@ -34,7 +34,6 @@ import java.io.File;
 import java.io.IOException;
 import java.io.Serializable;
 
-import java.util.Map;
 import java.util.concurrent.Callable;
 
 import org.osgi.service.component.annotations.Component;
@@ -74,9 +73,6 @@ public class LayoutImportBackgroundTaskExecutor
 
 		setPhasesTotal(backgroundTask, exportImportConfiguration);
 
-		Map<String, Serializable> taskContextMap =
-			backgroundTask.getTaskContextMap();
-
 		for (ImportFileSource importFileSource :
 				ImportFileSourceUtil.getImportFileSources(
 					backgroundTask, getLocale(backgroundTask))) {
@@ -89,7 +85,8 @@ public class LayoutImportBackgroundTaskExecutor
 				importFileSource.write(file);
 
 				if (MapUtil.getBoolean(
-						taskContextMap, "resolvePrivateLayout")) {
+						backgroundTask.getTaskContextMap(),
+						"resolvePrivateLayout")) {
 
 					exportImportConfiguration = _updatePrivateLayout(
 						exportImportConfiguration, file);
