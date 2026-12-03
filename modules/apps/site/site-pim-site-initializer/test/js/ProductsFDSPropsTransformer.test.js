@@ -3,12 +3,26 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import GeneratePIMProductVariantsModal from '../../src/main/resources/META-INF/resources/js/GeneratePIMProductVariantsModal';
 import propsTransformer from '../../src/main/resources/META-INF/resources/js/ProductsFDSPropsTransformer';
 
 const mockDeleteAssetEntriesBulkAction = jest.fn();
 const mockDeleteItemAction = jest.fn();
 const mockExecuteBulkDeleteAction = jest.fn();
 const mockOpenAssetUsageListModal = jest.fn();
+const mockRender = jest.fn();
+
+jest.mock('@liferay/frontend-js-react-web', () => ({
+	render: (...args) => mockRender(...args),
+}));
+
+jest.mock(
+	'../../src/main/resources/META-INF/resources/js/GeneratePIMProductVariantsModal',
+	() => ({
+		__esModule: true,
+		default: () => null,
+	})
+);
 
 jest.mock('@liferay/site-cms-site-initializer', () => ({
 	ACTIONS: {},
@@ -67,23 +81,43 @@ describe('ProductsFDSPropsTransformer', () => {
 		expect(result.itemsActions[1].className).toBe('text-danger');
 	});
 
-	it('hides the product edit action on folder rows', () => {
+	it('hides the product edit and generate variants actions on folder rows', () => {
 		const result = propsTransformer({
-			itemsActions: [{data: {id: 'edit'}, icon: 'pencil'}],
+			itemsActions: [
+				{data: {id: 'edit'}, icon: 'pencil'},
+				{data: {id: 'generateVariants'}, icon: 'plus'},
+			],
 		});
 
-		const [editAction] = result.itemsActions;
+		result.itemsActions.forEach((itemsAction) => {
+			expect(
+				itemsAction.isVisible({
+					entryClassName:
+						'com.liferay.object.model.ObjectEntryFolder',
+				})
+			).toBe(false);
+			expect(
+				itemsAction.isVisible({
+					entryClassName: 'com.liferay.object.model.ObjectEntry',
+				})
+			).toBe(true);
+		});
+	});
 
-		expect(
-			editAction.isVisible({
-				entryClassName: 'com.liferay.object.model.ObjectEntryFolder',
-			})
-		).toBe(false);
-		expect(
-			editAction.isVisible({
-				entryClassName: 'com.liferay.object.model.ObjectEntry',
-			})
-		).toBe(true);
+	it('hides the generate variants action while several products are selected', () => {
+		const result = propsTransformer({
+			itemsActions: [{data: {id: 'generateVariants'}, icon: 'plus'}],
+		});
+
+		const item = {entryClassName: 'com.liferay.object.model.ObjectEntry'};
+
+		result.onSelectedItemsChange([{}, {}]);
+
+		expect(result.itemsActions[0].isVisible(item)).toBe(false);
+
+		result.onSelectedItemsChange([{}]);
+
+		expect(result.itemsActions[0].isVisible(item)).toBe(true);
 	});
 
 	it('scopes the bulk delete to the folder when the folder page passes its filter', () => {
@@ -207,6 +241,41 @@ describe('ProductsFDSPropsTransformer', () => {
 			loadData
 		);
 		expect(mockOpenAssetUsageListModal).not.toHaveBeenCalled();
+	});
+
+	it('opens the generate variants modal when the generate variants item action is clicked', async () => {
+		const event = {preventDefault: jest.fn()};
+		const itemData = {
+			embedded: {
+				externalReferenceCode: 'erc-1',
+				id: 1,
+				scopeKey: '123',
+				title: 'Shirt',
+			},
+			entryClassName: 'com.liferay.object.model.ObjectDefinition#P',
+		};
+
+		await propsTransformer({id: 'products'}).onActionDropdownItemClick({
+			action: {data: {id: 'generateVariants'}},
+			event,
+			itemData,
+			loadData: jest.fn(),
+		});
+
+		expect(event.preventDefault).toHaveBeenCalled();
+		expect(mockRender).toHaveBeenCalledWith(
+			GeneratePIMProductVariantsModal,
+			{
+				className: 'com.liferay.object.model.ObjectDefinition#P',
+				dataSetId: 'products',
+				externalReferenceCode: 'erc-1',
+				itemData,
+				scopeKey: '123',
+				title: 'Shirt',
+			},
+			expect.any(HTMLDivElement)
+		);
+		expect(mockDeleteItemAction).not.toHaveBeenCalled();
 	});
 
 	it('asks to confirm the deletion of a folder with the folder message', async () => {
