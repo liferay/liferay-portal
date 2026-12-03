@@ -6,8 +6,8 @@
 package com.liferay.asset.search.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.asset.kernel.search.AssetSearcherFactory;
 import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
+import com.liferay.asset.util.AssetHelper;
 import com.liferay.blogs.test.util.BlogsTestUtil;
 import com.liferay.bookmarks.constants.BookmarksFolderConstants;
 import com.liferay.bookmarks.service.BookmarksEntryLocalService;
@@ -148,14 +148,14 @@ public class AssetSearcherClassNameIdsTest {
 			AssetEntryQuery assetEntryQuery, SearchContext searchContext)
 		throws Exception {
 
-		BaseSearcher baseSearcher = _assetSearcherFactory.createBaseSearcher(
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
 		return baseSearcher.search(searchContext);
 	}
 
 	@Inject
-	private AssetSearcherFactory _assetSearcherFactory;
+	private AssetHelper _assetHelper;
 
 	@Inject
 	private BookmarksEntryLocalService _bookmarksEntryLocalService;

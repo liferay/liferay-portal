@@ -6,8 +6,8 @@
 package com.liferay.asset.search.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.asset.kernel.search.AssetSearcherFactory;
 import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
+import com.liferay.asset.util.AssetHelper;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.search.BaseSearcher;
@@ -96,7 +96,7 @@ public class AssetSearcherPermissionsTest {
 			AssetEntryQuery assetEntryQuery, SearchContext searchContext)
 		throws Exception {
 
-		BaseSearcher baseSearcher = _assetSearcherFactory.createBaseSearcher(
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
 		baseSearcher.search(searchContext);
@@ -108,7 +108,7 @@ public class AssetSearcherPermissionsTest {
 	}
 
 	@Inject
-	private AssetSearcherFactory _assetSearcherFactory;
+	private AssetHelper _assetHelper;
 
 	@DeleteAfterTestRun
 	private Group _group;

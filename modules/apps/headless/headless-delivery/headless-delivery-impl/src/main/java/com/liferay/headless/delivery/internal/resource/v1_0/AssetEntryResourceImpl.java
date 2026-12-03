@@ -6,9 +6,9 @@
 package com.liferay.headless.delivery.internal.resource.v1_0;
 
 import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
-import com.liferay.asset.kernel.search.AssetSearcherFactoryUtil;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
+import com.liferay.asset.util.AssetHelper;
 import com.liferay.headless.delivery.dto.v1_0.AssetEntry;
 import com.liferay.headless.delivery.internal.odata.entity.v1_0.AssetEntryEntityModel;
 import com.liferay.headless.delivery.resource.v1_0.AssetEntryResource;
@@ -61,8 +61,7 @@ public class AssetEntryResourceImpl extends BaseAssetEntryResourceImpl {
 			null,
 			booleanQuery -> {
 			},
-			filter,
-			AssetSearcherFactoryUtil.createBaseSearcher(assetEntryQuery),
+			filter, _assetHelper.createBaseSearcher(assetEntryQuery),
 			GetterUtil.getString(search), pagination,
 			queryConfig -> queryConfig.setSelectedFieldNames(
 				Field.ENTRY_CLASS_NAME, Field.ENTRY_CLASS_PK),
@@ -119,6 +118,9 @@ public class AssetEntryResourceImpl extends BaseAssetEntryResourceImpl {
 
 	@Reference
 	private AssetEntryLocalService _assetEntryLocalService;
+
+	@Reference
+	private AssetHelper _assetHelper;
 
 	@Reference
 	private DTOConverterRegistry _dtoConverterRegistry;

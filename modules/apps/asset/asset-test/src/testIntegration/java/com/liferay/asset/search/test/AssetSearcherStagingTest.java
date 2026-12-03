@@ -6,8 +6,8 @@
 package com.liferay.asset.search.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.asset.kernel.search.AssetSearcherFactory;
 import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
+import com.liferay.asset.util.AssetHelper;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -181,14 +181,14 @@ public class AssetSearcherStagingTest {
 			AssetEntryQuery assetEntryQuery, SearchContext searchContext)
 		throws Exception {
 
-		BaseSearcher baseSearcher = _assetSearcherFactory.createBaseSearcher(
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
 		return baseSearcher.search(searchContext);
 	}
 
 	@Inject
-	private AssetSearcherFactory _assetSearcherFactory;
+	private AssetHelper _assetHelper;
 
 	@DeleteAfterTestRun
 	private Group _group;

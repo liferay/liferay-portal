@@ -6,7 +6,6 @@
 package com.liferay.headless.delivery.internal.resource.v1_0;
 
 import com.liferay.asset.kernel.model.AssetEntry;
-import com.liferay.asset.kernel.search.AssetSearcherFactory;
 import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
 import com.liferay.asset.util.AssetHelper;
 import com.liferay.headless.delivery.dto.v1_0.ContentElement;
@@ -85,7 +84,7 @@ public class ContentElementResourceImpl extends BaseContentElementResourceImpl {
 
 		assetEntryQuery.setGroupIds(new long[] {siteId});
 
-		BaseSearcher baseSearcher = _assetSearcherFactory.createBaseSearcher(
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
 		return Page.of(
@@ -223,9 +222,6 @@ public class ContentElementResourceImpl extends BaseContentElementResourceImpl {
 
 	@Reference
 	private AssetHelper _assetHelper;
-
-	@Reference
-	private AssetSearcherFactory _assetSearcherFactory;
 
 	@Reference
 	private DTOConverterRegistry _dtoConverterRegistry;

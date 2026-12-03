@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
+import com.liferay.portal.kernel.search.BaseSearcher;
 import com.liferay.portal.kernel.search.BooleanQuery;
 import com.liferay.portal.kernel.search.Hits;
 import com.liferay.portal.kernel.search.SearchContext;
@@ -50,6 +51,8 @@ public interface AssetHelper {
 
 	public Set<String> addLayoutTags(
 		HttpServletRequest httpServletRequest, List<AssetTag> assetTags);
+
+	public BaseSearcher createBaseSearcher(AssetEntryQuery assetEntryQuery);
 
 	public PortletURL getAddPortletURL(
 			LiferayPortletRequest liferayPortletRequest,

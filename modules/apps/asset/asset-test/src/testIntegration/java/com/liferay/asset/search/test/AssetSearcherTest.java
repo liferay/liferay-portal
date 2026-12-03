@@ -10,10 +10,10 @@ import com.liferay.asset.categories.configuration.AssetCategoriesCompanyConfigur
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.model.AssetVocabularyConstants;
-import com.liferay.asset.kernel.search.AssetSearcherFactory;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
 import com.liferay.asset.test.util.AssetTestUtil;
+import com.liferay.asset.util.AssetHelper;
 import com.liferay.blogs.service.BlogsEntryLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
@@ -118,7 +118,7 @@ public class AssetSearcherTest {
 				_publicAssetCategory2.getCategoryId()
 			});
 
-		BaseSearcher baseSearcher = _assetSearcherFactory.createBaseSearcher(
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
 		SearchContext searchContext = SearchContextTestUtil.getSearchContext(
@@ -143,7 +143,7 @@ public class AssetSearcherTest {
 				_publicAssetCategory2.getCategoryId()
 			});
 
-		BaseSearcher baseSearcher = _assetSearcherFactory.createBaseSearcher(
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
 		SearchContext searchContext = SearchContextTestUtil.getSearchContext(
@@ -169,7 +169,7 @@ public class AssetSearcherTest {
 				_publicAssetCategory2.getCategoryId()
 			});
 
-		BaseSearcher baseSearcher = _assetSearcherFactory.createBaseSearcher(
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
 		SearchContext searchContext = SearchContextTestUtil.getSearchContext(
@@ -194,7 +194,7 @@ public class AssetSearcherTest {
 				_publicAssetCategory2.getCategoryId()
 			});
 
-		BaseSearcher baseSearcher = _assetSearcherFactory.createBaseSearcher(
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
 		SearchContext searchContext = SearchContextTestUtil.getSearchContext(
@@ -222,7 +222,7 @@ public class AssetSearcherTest {
 				_publicAssetCategory2.getCategoryId()
 			});
 
-		BaseSearcher baseSearcher = _assetSearcherFactory.createBaseSearcher(
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
 		SearchContext searchContext = SearchContextTestUtil.getSearchContext(
@@ -250,7 +250,7 @@ public class AssetSearcherTest {
 				_publicAssetCategory2.getCategoryId()
 			});
 
-		BaseSearcher baseSearcher = _assetSearcherFactory.createBaseSearcher(
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
 		SearchContext searchContext = SearchContextTestUtil.getSearchContext(
@@ -276,7 +276,7 @@ public class AssetSearcherTest {
 				_publicAssetCategory2.getCategoryId()
 			});
 
-		BaseSearcher baseSearcher = _assetSearcherFactory.createBaseSearcher(
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
 		SearchContext searchContext = SearchContextTestUtil.getSearchContext(
@@ -301,7 +301,7 @@ public class AssetSearcherTest {
 				_publicAssetCategory2.getCategoryId()
 			});
 
-		BaseSearcher baseSearcher = _assetSearcherFactory.createBaseSearcher(
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
 		SearchContext searchContext = SearchContextTestUtil.getSearchContext(
@@ -327,7 +327,7 @@ public class AssetSearcherTest {
 				_publicAssetCategory2.getCategoryId()
 			});
 
-		BaseSearcher baseSearcher = _assetSearcherFactory.createBaseSearcher(
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
 		SearchContext searchContext = SearchContextTestUtil.getSearchContext(
@@ -352,7 +352,7 @@ public class AssetSearcherTest {
 				_publicAssetCategory2.getCategoryId()
 			});
 
-		BaseSearcher baseSearcher = _assetSearcherFactory.createBaseSearcher(
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
 		SearchContext searchContext = SearchContextTestUtil.getSearchContext(
@@ -434,7 +434,7 @@ public class AssetSearcherTest {
 
 		assetEntryQuery.setAnyCategoryIds(assetCategoryIds);
 
-		BaseSearcher baseSearcher = _assetSearcherFactory.createBaseSearcher(
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
 			assetEntryQuery);
 
 		return baseSearcher.search(
@@ -442,7 +442,7 @@ public class AssetSearcherTest {
 	}
 
 	@Inject
-	private AssetSearcherFactory _assetSearcherFactory;
+	private AssetHelper _assetHelper;
 
 	@Inject
 	private AssetVocabularyLocalService _assetVocabularyLocalService;
