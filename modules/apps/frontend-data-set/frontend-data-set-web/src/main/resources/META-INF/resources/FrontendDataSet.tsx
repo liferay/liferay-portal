@@ -177,6 +177,7 @@ const FrontendDataSetContent = ({
 	currentURL,
 	customDataRenderers,
 	customRenderers,
+	defaultInfoPanelOpen = false,
 	defaultSelectedItems,
 	emptyState,
 	filters: initialFilters,
@@ -487,7 +488,8 @@ const FrontendDataSetContent = ({
 	);
 
 	const [highlightedItemsValue, setHighlightedItemsValue] = useState([]);
-	const [infoPanelOpen, setInfoPanelOpen] = useState<boolean>(false);
+	const [infoPanelOpen, setInfoPanelOpen] =
+		useState<boolean>(defaultInfoPanelOpen);
 	const [searching, setSearching] = useState(!!apiURL);
 	const [items, setItems] = useState(itemsProp || []);
 	const [itemsChanges, setItemsChanges] = useState<{[key: string]: any}>({});
@@ -515,6 +517,24 @@ const FrontendDataSetContent = ({
 			getObjectValueFromPath({object: item, path: selectedItemsKey})
 		);
 	}
+
+	const unloadedDefaultSelectedItemsRef = useRef<Array<any>>(
+		defaultSelectedItems?.filter(
+			(item) =>
+				getObjectValueFromPath({
+					object: item,
+					path: selectedItemsKey,
+				}) !== null
+		) ?? []
+	);
+
+	const selectedItemsRef = useRef(selectedItems);
+
+	selectedItemsRef.current = selectedItems;
+
+	const setSelectedItemsRef = useRef(setSelectedItems);
+
+	setSelectedItemsRef.current = setSelectedItems;
 
 	const [total, setTotal] = useState(0);
 
@@ -1050,6 +1070,42 @@ const FrontendDataSetContent = ({
 			const transformedItems = transformDataSetItems(dataSetData.items);
 
 			setItems(transformedItems);
+
+			const unloadedDefaultSelectedItems =
+				unloadedDefaultSelectedItemsRef.current;
+
+			if (unloadedDefaultSelectedItems.length) {
+				const getKey = (item: any) =>
+					getObjectValueFromPath({
+						object: item,
+						path: selectedItemsKey,
+					});
+
+				const nextSelectedItems = selectedItemsRef.current.map(
+					(selectedItem) =>
+						(unloadedDefaultSelectedItems.includes(selectedItem) &&
+							transformedItems.find(
+								(item: any) =>
+									getKey(item) === getKey(selectedItem)
+							)) ||
+						selectedItem
+				);
+
+				unloadedDefaultSelectedItemsRef.current =
+					unloadedDefaultSelectedItems.filter((item) =>
+						nextSelectedItems.includes(item)
+					);
+
+				if (
+					nextSelectedItems.some(
+						(item, index) =>
+							item !== selectedItemsRef.current[index]
+					)
+				) {
+					setSelectedItemsRef.current(nextSelectedItems);
+				}
+			}
+
 			setTotal(dataSetData.totalCount);
 
 			recordSearch(dataSetData.totalCount);
@@ -1060,7 +1116,7 @@ const FrontendDataSetContent = ({
 
 			return transformedItems;
 		},
-		[recordSearch, updatePageNumber, viewsDispatch]
+		[recordSearch, selectedItemsKey, updatePageNumber, viewsDispatch]
 	);
 
 	useEffect(() => {
