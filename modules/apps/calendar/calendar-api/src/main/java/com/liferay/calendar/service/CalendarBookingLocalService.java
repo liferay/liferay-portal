@@ -576,4 +576,4 @@ public interface CalendarBookingLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-211089781
+// LIFERAY-SERVICE-BUILDER-HASH:1265042963
