@@ -5,13 +5,14 @@
 
 import ClayButton from '@clayui/button';
 import ClayIcon from '@clayui/icon';
+import {ReactPortal} from '@liferay/frontend-js-react-web';
 import React, {useLayoutEffect, useRef} from 'react';
 
 import {useUnifiedSidebarAnnouncement} from './useUnifiedSidebarAnnouncement';
 import {useUnifiedSidebarFocusReturn} from './useUnifiedSidebarFocusReturn';
 import {useUnifiedSidebarShortcut} from './useUnifiedSidebarShortcut';
 
-interface Props {
+interface UnifiedSidebarTogglerContentProps {
 	categoryImageUrl: string;
 	navigationId: string;
 	onOpenChange?: (open: boolean) => void;
@@ -19,13 +20,17 @@ interface Props {
 	peek: boolean;
 }
 
-function UnifiedSidebarToggler({
+interface UnifiedSidebarTogglerProps extends UnifiedSidebarTogglerContentProps {
+	container?: Element | null;
+}
+
+function UnifiedSidebarTogglerContent({
 	categoryImageUrl,
 	navigationId,
 	onOpenChange,
 	open,
 	peek,
-}: Props) {
+}: UnifiedSidebarTogglerContentProps) {
 	const label = open
 		? Liferay.Language.get('unpin-product-menu')
 		: Liferay.Language.get('pin-product-menu');
@@ -87,6 +92,21 @@ function UnifiedSidebarToggler({
 			</span>
 		</div>
 	);
+}
+
+function UnifiedSidebarToggler({
+	container,
+	...otherProps
+}: UnifiedSidebarTogglerProps) {
+	if (container) {
+		return (
+			<ReactPortal container={container}>
+				<UnifiedSidebarTogglerContent {...otherProps} />
+			</ReactPortal>
+		);
+	}
+
+	return <UnifiedSidebarTogglerContent {...otherProps} />;
 }
 
 export default UnifiedSidebarToggler;

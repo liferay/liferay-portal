@@ -33,6 +33,7 @@ export interface UnifiedSidebarProps {
 	onOpenChange?: (open: boolean) => void;
 	open?: boolean;
 	testId?: string;
+	togglerContainer?: Element | null;
 }
 
 function UnifiedSidebarTop({children}: {children?: React.ReactNode}) {
@@ -53,6 +54,7 @@ export default function UnifiedSidebar({
 	onOpenChange,
 	open = false,
 	testId = 'unified-sidebar',
+	togglerContainer,
 }: UnifiedSidebarProps) {
 	const internalContainerRef = useRef<HTMLElement>(null);
 
@@ -76,6 +78,7 @@ export default function UnifiedSidebar({
 			{hasToggler && (
 				<UnifiedSidebarToggler
 					categoryImageUrl={categoryImageUrl}
+					container={togglerContainer}
 					navigationId={navigationId}
 					onOpenChange={onOpenChange}
 					open={open}

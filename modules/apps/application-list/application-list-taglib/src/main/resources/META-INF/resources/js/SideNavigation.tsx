@@ -57,6 +57,10 @@ function SideNavigation({
 		)
 	);
 
+	const togglerContainer = document.getElementById(
+		'com_liferay_application_list_taglib_side_navigation_toggler_container'
+	);
+
 	const baseId = useId();
 
 	const {
@@ -109,6 +113,7 @@ function SideNavigation({
 			onOpenChange={updateVisible}
 			open={visible}
 			testId="sideNavigation"
+			togglerContainer={togglerContainer}
 		>
 			<UnifiedSidebar.Top>
 				<UnifiedSidebarSearchInput
