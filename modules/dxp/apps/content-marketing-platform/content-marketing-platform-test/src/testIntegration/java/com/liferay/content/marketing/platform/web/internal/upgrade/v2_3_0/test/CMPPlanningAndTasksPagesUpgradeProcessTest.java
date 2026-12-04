@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -99,6 +100,8 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 		Assert.assertEquals(
 			planningSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
 			projectsSiteNavigationMenuItem.getParentSiteNavigationMenuItemId());
+
+		_companyLocalService.deleteCompany(company);
 	}
 
 	@Test
@@ -159,6 +162,8 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 		_assertTasksFragmentReplaced(layout, oldFragmentEntryLink);
 		_assertTasksFragmentReplaced(
 			layout.fetchDraftLayout(), oldDraftFragmentEntryLink);
+
+		_companyLocalService.deleteCompany(company);
 	}
 
 	private FragmentEntryLink _addOldTasksFragment(Layout layout)
@@ -245,6 +250,9 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 				"v2_3_0.CMPPlanningAndTasksPagesUpgradeProcess"
 		).upgrade();
 	}
+
+	@Inject
+	private CompanyLocalService _companyLocalService;
 
 	@Inject
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
