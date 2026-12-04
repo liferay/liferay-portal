@@ -10,7 +10,6 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 
 import java.util.Map;
-import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -410,10 +409,11 @@ public class HtmlUtil {
 			return link;
 		}
 
-		String protocol = StringUtil.toLowerCase(
-			link.substring(index - 10, index));
+		String scheme = StringUtil.removeChars(
+			link.substring(0, index), CharPool.NEW_LINE, CharPool.RETURN,
+			CharPool.TAB);
 
-		if (!Objects.equals(protocol, "javascript")) {
+		if (!StringUtil.endsWith(scheme, "javascript")) {
 			return link;
 		}
 
