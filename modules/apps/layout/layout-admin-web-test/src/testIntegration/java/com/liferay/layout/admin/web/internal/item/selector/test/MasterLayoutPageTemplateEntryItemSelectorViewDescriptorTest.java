@@ -135,15 +135,16 @@ public class MasterLayoutPageTemplateEntryItemSelectorViewDescriptorTest {
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
 
+		mockHttpServletRequest.setAttribute(
+			JavaConstants.JAKARTA_PORTLET_REQUEST,
+			new MockLiferayResourceRequest());
+
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setLocale(LocaleUtil.US);
 		themeDisplay.setRefererGroupId(refererGroupId);
 		themeDisplay.setScopeGroupId(group.getGroupId());
 
-		mockHttpServletRequest.setAttribute(
-			JavaConstants.JAKARTA_PORTLET_REQUEST,
-			new MockLiferayResourceRequest());
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
