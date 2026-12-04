@@ -74,6 +74,7 @@ import com.liferay.object.service.ObjectFilterLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.test.util.EncryptedObjectFieldTestUtil;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
+import com.liferay.object.test.util.ObjectRelationshipTestUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -935,6 +936,7 @@ public class ObjectFieldLocalServiceTest {
 
 		_testAddCustomObjectFieldReadOnly();
 		_testAddCustomObjectFieldWithDescription();
+		_testAddCustomObjectFieldWithPriority();
 	}
 
 	@Test
@@ -3937,6 +3939,56 @@ public class ObjectFieldLocalServiceTest {
 		Assert.assertEquals(
 			"This is the description of an object field.",
 			objectField.getDescription(LocaleUtil.US));
+	}
+
+	private void _testAddCustomObjectFieldWithPriority() throws Exception {
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.addCustomObjectDefinition();
+
+		ObjectField objectField1 = _addCustomObjectField(
+			new TextObjectFieldBuilder(
+			).labelMap(
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString())
+			).name(
+				"a" + RandomTestUtil.randomString()
+			).objectDefinitionId(
+				objectDefinition.getObjectDefinitionId()
+			).build());
+		ObjectField objectField2 = _addCustomObjectField(
+			new TextObjectFieldBuilder(
+			).labelMap(
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString())
+			).name(
+				"a" + RandomTestUtil.randomString()
+			).objectDefinitionId(
+				objectDefinition.getObjectDefinitionId()
+			).build());
+
+		Assert.assertEquals(
+			objectField1.getPriority() + 1000, objectField2.getPriority());
+
+		ObjectRelationship objectRelationship =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, objectDefinition,
+				ObjectDefinitionTestUtil.addCustomObjectDefinition());
+
+		Assert.assertEquals(
+			objectField2.getPriority() + 1000,
+			objectRelationship.getPriority());
+
+		ObjectField objectField3 = _addCustomObjectField(
+			new TextObjectFieldBuilder(
+			).labelMap(
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString())
+			).name(
+				"a" + RandomTestUtil.randomString()
+			).objectDefinitionId(
+				objectDefinition.getObjectDefinitionId()
+			).build());
+
+		Assert.assertEquals(
+			objectRelationship.getPriority() + 1000,
+			objectField3.getPriority());
 	}
 
 	private void _testAddOrUpdateCustomObjectField(

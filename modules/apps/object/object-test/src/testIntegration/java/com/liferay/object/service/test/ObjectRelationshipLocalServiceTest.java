@@ -205,6 +205,7 @@ public class ObjectRelationshipLocalServiceTest {
 		_testAddObjectRelationshipOneToOne(
 			_objectDefinition1, _objectDefinition2);
 		_testAddObjectRelationshipWithObjectField();
+		_testAddObjectRelationshipWithPriority();
 		_testCreateManyToManyObjectRelationshipTable(_objectDefinition1, false);
 		_testCreateManyToManyObjectRelationshipTable(_objectDefinition1, true);
 
@@ -2034,6 +2035,72 @@ public class ObjectRelationshipLocalServiceTest {
 
 		_objectRelationshipLocalService.deleteObjectRelationship(
 			objectRelationship);
+	}
+
+	private void _testAddObjectRelationshipWithPriority() throws Exception {
+		ObjectField objectField1 = ObjectFieldUtil.addCustomObjectField(
+			new TextObjectFieldBuilder(
+			).labelMap(
+				LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString())
+			).name(
+				"a" + RandomTestUtil.randomString()
+			).objectDefinitionId(
+				_objectDefinition1.getObjectDefinitionId()
+			).userId(
+				TestPropsValues.getUserId()
+			).build());
+		ObjectRelationship objectRelationship1 =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, _objectDefinition1,
+				_objectDefinition2);
+
+		Assert.assertEquals(
+			objectField1.getPriority() + 1000,
+			objectRelationship1.getPriority());
+
+		ObjectRelationship objectRelationship2 =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, _objectDefinition1,
+				_objectDefinition2);
+
+		Assert.assertEquals(
+			objectRelationship1.getPriority() + 1000,
+			objectRelationship2.getPriority());
+
+		ObjectField objectField2 = _objectFieldLocalService.getObjectField(
+			objectRelationship1.getObjectFieldId2());
+		ObjectField objectField3 = _objectFieldLocalService.getObjectField(
+			objectRelationship2.getObjectFieldId2());
+
+		Assert.assertEquals(
+			objectField2.getPriority() + 1000, objectField3.getPriority());
+
+		ObjectRelationship objectRelationship3 =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectRelationshipLocalService, _objectDefinition1,
+				_objectDefinition2,
+				ObjectRelationshipConstants.DELETION_TYPE_CASCADE,
+				StringUtil.randomId(),
+				ObjectRelationshipConstants.TYPE_MANY_TO_MANY);
+
+		Assert.assertEquals(
+			objectRelationship2.getPriority() + 1000,
+			objectRelationship3.getPriority());
+
+		ObjectRelationship reverseObjectRelationship =
+			_objectRelationshipLocalService.fetchReverseObjectRelationship(
+				objectRelationship3, true);
+
+		Assert.assertEquals(
+			objectField3.getPriority() + 1000,
+			reverseObjectRelationship.getPriority());
+
+		_objectRelationshipLocalService.deleteObjectRelationship(
+			objectRelationship1);
+		_objectRelationshipLocalService.deleteObjectRelationship(
+			objectRelationship2);
+		_objectRelationshipLocalService.deleteObjectRelationship(
+			objectRelationship3);
 	}
 
 	private void _testCreateManyToManyObjectRelationshipTable(
