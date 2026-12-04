@@ -3,6 +3,7 @@ Bundle-SymbolicName: com.liferay.cdn.api
 Bundle-Version: 1.0.0
 Export-Package:\
 	com.liferay.cdn.cache.tag,\
+	com.liferay.cdn.cache.tag.contributor,\
 	com.liferay.cdn.cache.tag.provider,\
 	com.liferay.cdn.configuration,\
 	com.liferay.cdn.info.item.provider,\
