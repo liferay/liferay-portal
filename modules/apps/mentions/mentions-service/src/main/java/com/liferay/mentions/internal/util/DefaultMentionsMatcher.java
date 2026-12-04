@@ -5,29 +5,87 @@
 
 package com.liferay.mentions.internal.util;
 
-import com.liferay.mentions.matcher.BaseRegularExpressionMentionsMatcher;
+import com.liferay.mentions.matcher.MentionsMatcher;
 import com.liferay.mentions.matcher.MentionsMatcherUtil;
+
+import java.util.Iterator;
+import java.util.NoSuchElementException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * @author Adolfo Pérez
  */
-public class DefaultMentionsMatcher
-	extends BaseRegularExpressionMentionsMatcher {
+public class DefaultMentionsMatcher implements MentionsMatcher {
 
 	@Override
-	protected String getRegularExpression() {
-		return _REGULAR_EXPRESSION;
+	public Iterable<String> match(String s) {
+		return new MentionsIterable(_pattern.matcher(s));
 	}
 
 	private static final String _MENTIONS_REGULAR_EXPRESSION_TEMPLATE =
 		"(?:\\s|^|\\]|>)(?:@|&#64;)(%s)(?=[<\\[\\s]|$)";
 
-	private static final String _REGULAR_EXPRESSION;
-
-	static {
-		_REGULAR_EXPRESSION = String.format(
+	private static final Pattern _pattern = Pattern.compile(
+		String.format(
 			_MENTIONS_REGULAR_EXPRESSION_TEMPLATE,
-			MentionsMatcherUtil.getScreenNameRegularExpression());
+			MentionsMatcherUtil.getScreenNameRegularExpression()));
+
+	private static class MentionsIterable implements Iterable<String> {
+
+		public MentionsIterable(Matcher matcher) {
+			_matcher = matcher;
+		}
+
+		@Override
+		public Iterator<String> iterator() {
+			_matcher.reset();
+
+			return new MentionsIterator(_matcher);
+		}
+
+		private final Matcher _matcher;
+
+	}
+
+	private static class MentionsIterator implements Iterator<String> {
+
+		public MentionsIterator(Matcher matcher) {
+			_matcher = matcher;
+		}
+
+		@Override
+		public boolean hasNext() {
+			if (_hasNext == null) {
+				_hasNext = _matcher.find();
+			}
+
+			return _hasNext;
+		}
+
+		@Override
+		public String next() {
+			if (_hasNext == null) {
+				_hasNext = hasNext();
+			}
+
+			if (!_hasNext) {
+				throw new NoSuchElementException();
+			}
+
+			_hasNext = null;
+
+			return _matcher.group(1);
+		}
+
+		@Override
+		public void remove() {
+			throw new UnsupportedOperationException();
+		}
+
+		private Boolean _hasNext;
+		private final Matcher _matcher;
+
 	}
 
 }
