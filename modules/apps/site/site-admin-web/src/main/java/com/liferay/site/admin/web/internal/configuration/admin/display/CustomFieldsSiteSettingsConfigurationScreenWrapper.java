@@ -53,7 +53,7 @@ public class CustomFieldsSiteSettingsConfigurationScreenWrapper
 
 		@Override
 		public String getCategoryKey() {
-			return "other";
+			return "site-configuration";
 		}
 
 		@Override
