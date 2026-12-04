@@ -1147,7 +1147,8 @@ public class PlaywrightBatchTestClassGroupTest
 			JenkinsResultsParserUtil.combine(
 				"database.db2.version=11.5\n",
 				"database.hypersonic.version=2.7.1\n",
-				"database.mysql.version=8.4\n", "database.oracle.version=19.3\n",
+				"database.mysql.version=8.4\n",
+				"database.oracle.version=19.3\n",
 				"database.postgresql.version=16.3"));
 	}
 
