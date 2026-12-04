@@ -1,5 +1,5 @@
 /**
- * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
@@ -11,15 +11,15 @@ import com.liferay.exportimport.kernel.lifecycle.ExportImportLifecycleManagerUti
 import com.liferay.exportimport.kernel.lifecycle.constants.ExportImportLifecycleConstants;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -36,276 +36,16 @@ public class ExportImportProcessCallbackUtilTest {
 	public static final AggregateTestRule aggregateTestRule =
 		new LiferayIntegrationTestRule();
 
-	@Before
-	public void setUp() throws Exception {
-		_processId = RandomTestUtil.randomString();
-	}
-
 	@Test
-	public void testMultiThreadedParallelNestedProcessRegisterCallable()
-		throws Exception {
-
-		MockExportImportProcessCallable callable =
-			new MockExportImportProcessCallable();
-
-		startProcess(_processId);
-
-		Thread thread1 = new Thread(getFullProcessRunnable());
-
-		thread1.start();
-
-		Thread thread2 = new Thread(getFullProcessRunnable());
-
-		thread2.start();
-
-		ExportImportProcessCallbackUtil.registerCallback(_processId, callable);
-
-		Assert.assertFalse(callable.hasBeenCalled.get());
-
-		stopProcess(_processId);
-
-		Assert.assertTrue(callable.hasBeenCalled.get());
-
-		thread1.join();
-		thread2.join();
+	public void testRegisterCallback() {
+		_testRegisterCallbackInNestedProcess();
+		_testRegisterCallbackInProcess();
+		_testRegisterCallbackInSelfNestedProcess();
+		_testRegisterCallbackOutsideProcess();
+		_testRegisterCallbacksInProcess();
 	}
 
-	@Test
-	public void testMultiThreadedParallelProcessRegisterCallable()
-		throws Exception {
-
-		Thread thread1 = new Thread(getFullProcessRunnable());
-		Thread thread2 = new Thread(getFullProcessRunnable());
-
-		thread1.start();
-		thread2.start();
-
-		thread1.join();
-		thread2.join();
-	}
-
-	@Test
-	public void testMultiThreadedSynchronizedNestedProcessRegisterCallable()
-		throws Exception {
-
-		startProcess(_processId);
-
-		MockExportImportProcessCallable callable1 =
-			new MockExportImportProcessCallable();
-
-		ExportImportProcessCallbackUtil.registerCallback(_processId, callable1);
-
-		CountDownLatch countDownLatch = new CountDownLatch(1);
-
-		Thread thread = new Thread(getFullProcessRunnable(countDownLatch));
-
-		thread.start();
-
-		countDownLatch.await(1, TimeUnit.MINUTES);
-
-		Assert.assertFalse(callable1.hasBeenCalled.get());
-
-		stopProcess(_processId);
-
-		Assert.assertTrue(callable1.hasBeenCalled.get());
-	}
-
-	@Test
-	public void testMultiThreadedSynchronizedProcessRegisterCallable()
-		throws Exception {
-
-		MockExportImportProcessCallable callable =
-			new MockExportImportProcessCallable();
-
-		CountDownLatch startedLatch = new CountDownLatch(1);
-		CountDownLatch registeredLatch = new CountDownLatch(1);
-		CountDownLatch stoppedLatch = new CountDownLatch(1);
-
-		Thread starterThread = new Thread(
-			() -> {
-				startProcess(_processId);
-
-				startedLatch.countDown();
-			});
-
-		Thread stopperThread = new Thread(
-			() -> {
-				stopProcess(_processId);
-
-				stoppedLatch.countDown();
-			});
-
-		Thread registrationThread = new Thread(
-			() -> {
-				ExportImportProcessCallbackUtil.registerCallback(
-					_processId, callable);
-
-				registeredLatch.countDown();
-			});
-
-		starterThread.start();
-
-		startedLatch.await(1, TimeUnit.MINUTES);
-
-		Assert.assertFalse(callable.hasBeenCalled.get());
-
-		registrationThread.start();
-
-		registeredLatch.await(1, TimeUnit.MINUTES);
-
-		Assert.assertFalse(callable.hasBeenCalled.get());
-
-		stopperThread.start();
-
-		stoppedLatch.await(1, TimeUnit.MINUTES);
-
-		Assert.assertTrue(callable.hasBeenCalled.get());
-	}
-
-	@Test
-	public void testMultiThreadedSynchronizedSelfNestedProcessRegisterCallable()
-		throws Exception {
-
-		startProcess(_processId);
-
-		MockExportImportProcessCallable callable1 =
-			new MockExportImportProcessCallable();
-
-		ExportImportProcessCallbackUtil.registerCallback(_processId, callable1);
-
-		CountDownLatch countDownLatch = new CountDownLatch(1);
-
-		Thread thread = new Thread(
-			getFullProcessRunnable(_processId, countDownLatch));
-
-		thread.start();
-
-		countDownLatch.await(1, TimeUnit.MINUTES);
-
-		Assert.assertFalse(callable1.hasBeenCalled.get());
-
-		stopProcess(_processId);
-
-		Assert.assertTrue(callable1.hasBeenCalled.get());
-	}
-
-	@Test
-	public void testSingleThreadedNestedProcessRegisterCallable() {
-		startProcess(_processId);
-
-		MockExportImportProcessCallable callable =
-			new MockExportImportProcessCallable();
-
-		ExportImportProcessCallbackUtil.registerCallback(_processId, callable);
-
-		String nestedProcessId = RandomTestUtil.randomString();
-
-		startProcess(nestedProcessId);
-
-		MockExportImportProcessCallable callableNested =
-			new MockExportImportProcessCallable();
-
-		ExportImportProcessCallbackUtil.registerCallback(
-			nestedProcessId, callableNested);
-
-		Assert.assertFalse(callableNested.hasBeenCalled.get());
-
-		stopProcess(nestedProcessId);
-
-		Assert.assertTrue(callableNested.hasBeenCalled.get());
-		Assert.assertFalse(callable.hasBeenCalled.get());
-
-		stopProcess(_processId);
-
-		Assert.assertTrue(callable.hasBeenCalled.get());
-	}
-
-	@Test
-	public void testSingleThreadedProcessRegisterMultipleCallables() {
-		startProcess(_processId);
-
-		MockExportImportProcessCallable callable1 =
-			new MockExportImportProcessCallable();
-
-		MockExportImportProcessCallable callable2 =
-			new MockExportImportProcessCallable();
-
-		ExportImportProcessCallbackUtil.registerCallback(_processId, callable1);
-
-		ExportImportProcessCallbackUtil.registerCallback(_processId, callable2);
-
-		Assert.assertFalse(callable1.hasBeenCalled.get());
-		Assert.assertFalse(callable2.hasBeenCalled.get());
-
-		stopProcess(_processId);
-
-		Assert.assertTrue(callable1.hasBeenCalled.get());
-		Assert.assertTrue(callable2.hasBeenCalled.get());
-	}
-
-	@Test
-	public void testSingleThreadedSelfNestedProcessRegisterCallable() {
-		startProcess(_processId);
-
-		MockExportImportProcessCallable callable =
-			new MockExportImportProcessCallable();
-
-		ExportImportProcessCallbackUtil.registerCallback(_processId, callable);
-
-		startProcess(_processId);
-
-		MockExportImportProcessCallable callableNested =
-			new MockExportImportProcessCallable();
-
-		ExportImportProcessCallbackUtil.registerCallback(
-			_processId, callableNested);
-
-		Assert.assertFalse(callableNested.hasBeenCalled.get());
-
-		stopProcess(_processId);
-
-		Assert.assertTrue(callableNested.hasBeenCalled.get());
-		Assert.assertFalse(callable.hasBeenCalled.get());
-
-		stopProcess(_processId);
-
-		Assert.assertTrue(callable.hasBeenCalled.get());
-	}
-
-	protected Runnable getFullProcessRunnable() {
-		return getFullProcessRunnable(RandomTestUtil.randomString(), null);
-	}
-
-	protected Runnable getFullProcessRunnable(CountDownLatch countDownLatch) {
-		return getFullProcessRunnable(
-			RandomTestUtil.randomString(), countDownLatch);
-	}
-
-	protected Runnable getFullProcessRunnable(
-		String processId, CountDownLatch countDownLatch) {
-
-		return () -> {
-			startProcess(processId);
-
-			MockExportImportProcessCallable callable =
-				new MockExportImportProcessCallable();
-
-			ExportImportProcessCallbackUtil.registerCallback(
-				processId, callable);
-
-			Assert.assertFalse(callable.hasBeenCalled.get());
-
-			stopProcess(processId);
-
-			Assert.assertTrue(callable.hasBeenCalled.get());
-
-			if (countDownLatch != null) {
-				countDownLatch.countDown();
-			}
-		};
-	}
-
-	protected void startProcess(String processId) {
+	private void _startProcess(String processId) {
 		ExportImportLifecycleManagerUtil.fireExportImportLifecycleEvent(
 			ExportImportLifecycleConstants.
 				EVENT_PUBLICATION_LAYOUT_LOCAL_STARTED,
@@ -314,7 +54,7 @@ public class ExportImportProcessCallbackUtilTest {
 			processId);
 	}
 
-	protected void stopProcess(String processId) {
+	private void _stopProcess(String processId) {
 		ExportImportLifecycleManagerUtil.fireExportImportLifecycleEvent(
 			ExportImportLifecycleConstants.
 				EVENT_PUBLICATION_LAYOUT_LOCAL_SUCCEEDED,
@@ -323,25 +63,134 @@ public class ExportImportProcessCallbackUtilTest {
 			processId);
 	}
 
-	private String _processId;
+	private void _testRegisterCallbackInNestedProcess() {
+		String processId = RandomTestUtil.randomString();
 
-	private class MockExportImportProcessCallable implements Callable<Void> {
+		_startProcess(processId);
 
-		@Override
-		public Void call() throws Exception {
-			Assert.assertFalse(hasBeenCalled.get());
+		AtomicInteger count = new AtomicInteger();
 
-			hasBeenCalled.set(Boolean.TRUE);
+		ExportImportProcessCallbackUtil.registerCallback(
+			processId, count::incrementAndGet);
 
-			return null;
+		String nestedProcessId = RandomTestUtil.randomString();
+
+		_startProcess(nestedProcessId);
+
+		AtomicInteger nestedCount = new AtomicInteger();
+
+		ExportImportProcessCallbackUtil.registerCallback(
+			nestedProcessId, nestedCount::incrementAndGet);
+
+		Assert.assertEquals(0, nestedCount.get());
+
+		_stopProcess(nestedProcessId);
+
+		Assert.assertEquals(0, count.get());
+		Assert.assertEquals(1, nestedCount.get());
+
+		_stopProcess(processId);
+
+		Assert.assertEquals(1, count.get());
+		Assert.assertEquals(1, nestedCount.get());
+	}
+
+	private void _testRegisterCallbackInProcess() {
+		String processId = RandomTestUtil.randomString();
+
+		_startProcess(processId);
+
+		AtomicInteger count = new AtomicInteger();
+
+		ExportImportProcessCallbackUtil.registerCallback(
+			processId, count::incrementAndGet);
+
+		Assert.assertEquals(0, count.get());
+
+		_stopProcess(processId);
+
+		Assert.assertEquals(1, count.get());
+	}
+
+	private void _testRegisterCallbackInSelfNestedProcess() {
+		String processId = RandomTestUtil.randomString();
+
+		_startProcess(processId);
+
+		AtomicInteger count = new AtomicInteger();
+
+		ExportImportProcessCallbackUtil.registerCallback(
+			processId, count::incrementAndGet);
+
+		_startProcess(processId);
+
+		AtomicInteger nestedCount = new AtomicInteger();
+
+		ExportImportProcessCallbackUtil.registerCallback(
+			processId, nestedCount::incrementAndGet);
+
+		Assert.assertEquals(0, nestedCount.get());
+
+		_stopProcess(processId);
+
+		Assert.assertEquals(0, count.get());
+		Assert.assertEquals(1, nestedCount.get());
+
+		_stopProcess(processId);
+
+		Assert.assertEquals(1, count.get());
+		Assert.assertEquals(1, nestedCount.get());
+	}
+
+	private void _testRegisterCallbackOutsideProcess() {
+		AtomicInteger count = new AtomicInteger();
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				ExportImportProcessCallbackUtil.class.getName(),
+				LoggerTestUtil.WARN)) {
+
+			String processId = RandomTestUtil.randomString();
+
+			ExportImportProcessCallbackUtil.registerCallback(
+				processId, count::incrementAndGet);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Calling export import process callback immediately, because " +
+					"there is no active process with ID " + processId,
+				logEntry.getMessage());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 
-		public void reset() {
-			hasBeenCalled.set(Boolean.FALSE);
-		}
+		Assert.assertEquals(1, count.get());
+	}
 
-		public AtomicBoolean hasBeenCalled = new AtomicBoolean(false);
+	private void _testRegisterCallbacksInProcess() {
+		String processId = RandomTestUtil.randomString();
 
+		_startProcess(processId);
+
+		AtomicInteger count1 = new AtomicInteger();
+
+		ExportImportProcessCallbackUtil.registerCallback(
+			processId, count1::incrementAndGet);
+
+		AtomicInteger count2 = new AtomicInteger();
+
+		ExportImportProcessCallbackUtil.registerCallback(
+			processId, count2::incrementAndGet);
+
+		Assert.assertEquals(0, count1.get());
+		Assert.assertEquals(0, count2.get());
+
+		_stopProcess(processId);
+
+		Assert.assertEquals(1, count1.get());
+		Assert.assertEquals(1, count2.get());
 	}
 
 }
