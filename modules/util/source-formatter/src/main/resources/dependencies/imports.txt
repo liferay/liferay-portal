@@ -521,6 +521,7 @@ com.liferay.portal.kernel.util.Digester=com.liferay.portal.kernel.util.DigesterU
 com.liferay.portal.kernel.util.HashUtil=com.liferay.petra.lang.HashUtil
 com.liferay.portal.kernel.util.Html=com.liferay.portal.kernel.util.HtmlUtil
 com.liferay.portal.kernel.util.ResourceBundleLoader=com.liferay.portal.kernel.resource.bundle.ResourceBundleLoader
+com.liferay.portal.kernel.util.StringBundler=com.liferay.petra.string.StringBundler
 com.liferay.portal.kernel.util.StringPool=com.liferay.petra.string.StringPool
 com.liferay.portal.kernel.util.UnsafeConsumer=com.liferay.petra.function.UnsafeConsumer
 com.liferay.portal.kernel.util.UnsafeFunction=com.liferay.petra.function.UnsafeFunction
