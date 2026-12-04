@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.servlet.ServletContextPool;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.HttpUtil;
+import com.liferay.portal.kernel.util.InetAddressUtil;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -218,11 +219,8 @@ public class StaticSiteExportResourceFetcher {
 
 	private boolean _isPublicHost(String hostName) throws Exception {
 		for (InetAddress inetAddress : InetAddress.getAllByName(hostName)) {
-			if (inetAddress.isAnyLocalAddress() ||
-				inetAddress.isLinkLocalAddress() ||
-				inetAddress.isLoopbackAddress() ||
-				inetAddress.isMulticastAddress() ||
-				inetAddress.isSiteLocalAddress()) {
+			if (InetAddressUtil.isLocalInetAddress(inetAddress) ||
+				inetAddress.isMulticastAddress()) {
 
 				return false;
 			}
