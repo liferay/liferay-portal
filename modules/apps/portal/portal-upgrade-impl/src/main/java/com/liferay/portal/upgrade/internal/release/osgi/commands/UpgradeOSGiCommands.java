@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.module.util.BundleUtil;
 import com.liferay.portal.kernel.service.ReleaseLocalService;
 import com.liferay.portal.kernel.upgrade.ReleaseManager;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.upgrade.internal.executor.UpgradeExecutor;
 import com.liferay.portal.upgrade.internal.graph.ReleaseGraphManager;
 import com.liferay.portal.upgrade.internal.registry.UpgradeInfo;
@@ -39,9 +40,9 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
 	property = {
 		"osgi.command.function=check", "osgi.command.function=checkAll",
-		"osgi.command.function=describe", "osgi.command.function=execute",
-		"osgi.command.function=executeAll", "osgi.command.function=list",
-		"osgi.command.scope=upgrade"
+		"osgi.command.function=describe", "osgi.command.function=describeAll",
+		"osgi.command.function=execute", "osgi.command.function=executeAll",
+		"osgi.command.function=list", "osgi.command.scope=upgrade"
 	},
 	service = OSGiCommands.class
 )
@@ -57,25 +58,20 @@ public class UpgradeOSGiCommands implements OSGiCommands {
 		return _releaseManager.getStatusMessage(true);
 	}
 
-	@Descriptor(
-		"List pending upgrades as JSON for all modules or specific modules, " +
-			"or all registered upgrade processes with --full"
-	)
-	public String describe(String... arguments) {
-		Set<String> bundleSymbolicNames = new HashSet<>();
-		boolean full = false;
-
-		for (String argument : arguments) {
-			if (argument.equals("--full")) {
-				full = true;
-			}
-			else {
-				bundleSymbolicNames.add(argument);
-			}
-		}
-
+	@Descriptor("List pending upgrades as JSON for all or specific modules")
+	public String describe(String... bundleSymbolicNames) {
 		return JSONUtil.toString(
-			_upgradeDescriber.describe(bundleSymbolicNames, full));
+			_upgradeDescriber.describe(
+				SetUtil.fromArray(bundleSymbolicNames), false));
+	}
+
+	@Descriptor(
+		"List registered upgrade processes as JSON for all or specific modules"
+	)
+	public String describeAll(String... bundleSymbolicNames) {
+		return JSONUtil.toString(
+			_upgradeDescriber.describe(
+				SetUtil.fromArray(bundleSymbolicNames), true));
 	}
 
 	@Descriptor("Execute upgrade for a specific module")

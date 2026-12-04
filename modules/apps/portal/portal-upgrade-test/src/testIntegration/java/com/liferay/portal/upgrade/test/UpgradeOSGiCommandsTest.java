@@ -219,7 +219,7 @@ public class UpgradeOSGiCommandsTest {
 			_registerDescribedUpgradeStepRegistrator(
 				bundle, new TestUpgradeProcess());
 
-			JSONObject jsonObject = _describe("--full", bundleSymbolicName);
+			JSONObject jsonObject = _describeAll(bundleSymbolicName);
 
 			Assert.assertTrue(jsonObject.isNull("database"));
 			Assert.assertEquals("full", jsonObject.getString("mode"));
@@ -658,12 +658,16 @@ public class UpgradeOSGiCommandsTest {
 		_assertSourceJSONObject(expectedSourceClassName, stepJSONObject);
 	}
 
-	private JSONObject _describe(String... arguments) throws Exception {
-		String json = ReflectionTestUtil.invoke(
-			_upgradeOSGiCommands, "describe", new Class<?>[] {String[].class},
-			new Object[] {arguments});
+	private JSONObject _describe(String... bundleSymbolicNames)
+		throws Exception {
 
-		return JSONFactoryUtil.createJSONObject(json);
+		return _invokeDescribe("describe", bundleSymbolicNames);
+	}
+
+	private JSONObject _describeAll(String... bundleSymbolicNames)
+		throws Exception {
+
+		return _invokeDescribe("describeAll", bundleSymbolicNames);
 	}
 
 	private String _getDBTypeName() {
@@ -681,6 +685,17 @@ public class UpgradeOSGiCommandsTest {
 			modulesJSONArray.toString(), 1, modulesJSONArray.length());
 
 		return modulesJSONArray.getJSONObject(0);
+	}
+
+	private JSONObject _invokeDescribe(
+			String methodName, String... bundleSymbolicNames)
+		throws Exception {
+
+		String json = ReflectionTestUtil.invoke(
+			_upgradeOSGiCommands, methodName, new Class<?>[] {String[].class},
+			new Object[] {bundleSymbolicNames});
+
+		return JSONFactoryUtil.createJSONObject(json);
 	}
 
 	private UpgradeStepRegistrator _registerDescribedUpgradeStepRegistrator(
