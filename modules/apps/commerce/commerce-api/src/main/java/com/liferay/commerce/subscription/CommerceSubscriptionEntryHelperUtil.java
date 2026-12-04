@@ -7,13 +7,10 @@ package com.liferay.commerce.subscription;
 
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceSubscriptionEntry;
-import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.module.service.Snapshot;
 
 import java.util.List;
-
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Alec Sloan
@@ -24,7 +21,7 @@ public class CommerceSubscriptionEntryHelperUtil {
 		throws PortalException {
 
 		CommerceSubscriptionEntryHelper commerceSubscriptionEntryHelper =
-			_serviceTracker.getService();
+			_commerceSubscriptionEntryHelperSnapshot.get();
 
 		commerceSubscriptionEntryHelper.checkCommerceSubscriptions(
 			commerceOrder);
@@ -35,7 +32,7 @@ public class CommerceSubscriptionEntryHelperUtil {
 		throws Exception {
 
 		CommerceSubscriptionEntryHelper commerceSubscriptionEntryHelper =
-			_serviceTracker.getService();
+			_commerceSubscriptionEntryHelperSnapshot.get();
 
 		commerceSubscriptionEntryHelper.checkSubscriptionEntriesStatus(
 			commerceSubscriptionEntries);
@@ -46,15 +43,15 @@ public class CommerceSubscriptionEntryHelperUtil {
 		throws Exception {
 
 		CommerceSubscriptionEntryHelper commerceSubscriptionEntryHelper =
-			_serviceTracker.getService();
+			_commerceSubscriptionEntryHelperSnapshot.get();
 
 		commerceSubscriptionEntryHelper.checkSubscriptionStatus(
 			commerceSubscriptionEntry);
 	}
 
-	private static final ServiceTracker<?, CommerceSubscriptionEntryHelper>
-		_serviceTracker = ServiceTrackerFactory.open(
-			FrameworkUtil.getBundle(CommerceSubscriptionEntry.class),
+	private static final Snapshot<CommerceSubscriptionEntryHelper>
+		_commerceSubscriptionEntryHelperSnapshot = new Snapshot<>(
+			CommerceSubscriptionEntryHelperUtil.class,
 			CommerceSubscriptionEntryHelper.class);
 
 }
