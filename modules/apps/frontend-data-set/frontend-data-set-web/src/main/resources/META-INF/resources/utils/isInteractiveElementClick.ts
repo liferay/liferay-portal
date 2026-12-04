@@ -25,8 +25,7 @@ const isInteractiveElementClick = function (
 
 	return (
 		!!interactiveElement &&
-		interactiveElement !== event.currentTarget &&
-		event.currentTarget.contains(interactiveElement)
+		!interactiveElement.contains(event.currentTarget)
 	);
 };
 
