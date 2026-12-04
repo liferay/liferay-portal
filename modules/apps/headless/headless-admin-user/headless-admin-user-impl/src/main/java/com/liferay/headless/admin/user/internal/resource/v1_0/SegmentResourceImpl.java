@@ -9,7 +9,6 @@ import com.liferay.headless.admin.user.dto.v1_0.Segment;
 import com.liferay.headless.admin.user.resource.v1_0.SegmentResource;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserService;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
@@ -21,6 +20,8 @@ import com.liferay.segments.service.SegmentsEntryService;
 
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
+
+import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -78,12 +79,22 @@ public class SegmentResourceImpl extends BaseSegmentResourceImpl {
 
 		return Page.of(
 			transformToList(
-				ArrayUtil.toArray(
-					_segmentsEntryProviderRegistry.getSegmentsEntryIds(
-						siteId, user.getModelClassName(), user.getPrimaryKey(),
-						_requestContextMapper.map(contextHttpServletRequest))),
-				segmentsEntryId -> _toSegment(
-					_segmentsEntryService.getSegmentsEntry(segmentsEntryId))));
+				_segmentsEntryProviderRegistry.getSegmentsEntryIds(
+					siteId, user.getModelClassName(), user.getPrimaryKey(),
+					_requestContextMapper.map(contextHttpServletRequest)),
+				segmentsEntryId -> {
+					SegmentsEntry segmentsEntry =
+						_segmentsEntryService.getSegmentsEntry(segmentsEntryId);
+
+					if (Objects.equals(
+							segmentsEntry.getSource(),
+							SegmentsEntryConstants.SOURCE_AUDIENCE)) {
+
+						return null;
+					}
+
+					return _toSegment(segmentsEntry);
+				}));
 	}
 
 	private Segment _toSegment(SegmentsEntry segmentsEntry) throws Exception {
