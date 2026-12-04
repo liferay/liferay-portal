@@ -11,10 +11,13 @@ import {ItemSelector} from '@liferay/frontend-js-item-selector-web';
 import {Form, Formik} from 'formik';
 import {FieldBase} from 'frontend-js-components-web';
 import {sub} from 'frontend-js-web';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 
 import {addRemoteImportProcess} from '../../services/remoteImportProcesses';
-import {REMOTE_INSTANCE_NAMES_API_URL} from '../../services/remoteInstances';
+import {
+	REMOTE_INSTANCE_NAMES_API_URL,
+	getRemoteInstancesCount,
+} from '../../services/remoteInstances';
 import {RemoteInstance} from '../../types/remoteInstance';
 
 type RemoteInstanceItem = Pick<RemoteInstance, 'id' | 'name'>;
@@ -29,6 +32,21 @@ export default function RemoteImportModal({
 	exportProcessId: number;
 }) {
 	const [errors, setErrors] = useState<string[]>([]);
+	const [loading, setLoading] = useState(true);
+	const [remoteInstancesCount, setRemoteInstancesCount] = useState(0);
+
+	useEffect(() => {
+		getRemoteInstancesCount().then((result) => {
+			if (result.error !== null) {
+				setErrors([result.error]);
+			}
+			else {
+				setRemoteInstancesCount(result.data);
+			}
+
+			setLoading(false);
+		});
+	}, []);
 
 	return (
 		<Formik
@@ -95,6 +113,8 @@ export default function RemoteImportModal({
 					</ClayModal.Header>
 
 					<ClayModal.Body>
+						{loading && <ClayLoadingIndicator />}
+
 						{!!errors.length && (
 							<ClayAlert
 								displayType="danger"
@@ -112,52 +132,66 @@ export default function RemoteImportModal({
 							</ClayAlert>
 						)}
 
-						<FieldBase
-							id={REMOTE_INSTANCES_FIELD_ID}
-							label={Liferay.Language.get('remote-environments')}
-							required
-						>
-							<ItemSelector<RemoteInstanceItem>
-								allowDuplicateValues={false}
-								apiURL={`${location.origin}${REMOTE_INSTANCE_NAMES_API_URL}`}
-								clearAllTitle={Liferay.Language.get(
-									'clear-all'
-								)}
-								closeButtonAriaLabel={Liferay.Language.get(
-									'remove-x'
-								)}
-								id={REMOTE_INSTANCES_FIELD_ID}
-								items={formik.values.remoteInstances}
-								locator={{
-									id: 'id',
-									label: 'name',
-									value: 'id',
-								}}
-								multiSelect
-								onItemsChange={(
-									remoteInstances: RemoteInstanceItem[]
-								) => {
-									setErrors([]);
+						{!loading &&
+							!remoteInstancesCount &&
+							!errors.length && (
+								<p className="text-secondary">
+									{Liferay.Language.get(
+										'no-remote-environments-have-been-added'
+									)}
+								</p>
+							)}
 
-									formik.setFieldValue(
-										'remoteInstances',
-										remoteInstances
-									);
-								}}
-								placeholder={Liferay.Language.get(
-									'select-remote-environments'
+						{!!remoteInstancesCount && (
+							<FieldBase
+								id={REMOTE_INSTANCES_FIELD_ID}
+								label={Liferay.Language.get(
+									'remote-environments'
 								)}
+								required
 							>
-								{(remoteInstance: RemoteInstanceItem) => (
-									<ItemSelector.Item
-										key={remoteInstance.id}
-										textValue={remoteInstance.name}
-									>
-										{remoteInstance.name}
-									</ItemSelector.Item>
-								)}
-							</ItemSelector>
-						</FieldBase>
+								<ItemSelector<RemoteInstanceItem>
+									allowDuplicateValues={false}
+									apiURL={`${location.origin}${REMOTE_INSTANCE_NAMES_API_URL}`}
+									clearAllTitle={Liferay.Language.get(
+										'clear-all'
+									)}
+									closeButtonAriaLabel={Liferay.Language.get(
+										'remove-x'
+									)}
+									id={REMOTE_INSTANCES_FIELD_ID}
+									items={formik.values.remoteInstances}
+									locator={{
+										id: 'id',
+										label: 'name',
+										value: 'id',
+									}}
+									multiSelect
+									onItemsChange={(
+										remoteInstances: RemoteInstanceItem[]
+									) => {
+										setErrors([]);
+
+										formik.setFieldValue(
+											'remoteInstances',
+											remoteInstances
+										);
+									}}
+									placeholder={Liferay.Language.get(
+										'select-remote-environments'
+									)}
+								>
+									{(remoteInstance: RemoteInstanceItem) => (
+										<ItemSelector.Item
+											key={remoteInstance.id}
+											textValue={remoteInstance.name}
+										>
+											{remoteInstance.name}
+										</ItemSelector.Item>
+									)}
+								</ItemSelector>
+							</FieldBase>
+						)}
 					</ClayModal.Body>
 
 					<ClayModal.Footer

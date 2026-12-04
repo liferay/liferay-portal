@@ -36,6 +36,20 @@ export async function deleteRemoteInstance(
 	return ApiHelper.delete(`${REMOTE_INSTANCES_URL}/${remoteInstanceId}`);
 }
 
+export async function getRemoteInstancesCount(): Promise<
+	RequestResult<number>
+> {
+	const {data, error, status} = await ApiHelper.get<{totalCount: number}>(
+		`${REMOTE_INSTANCES_URL}?fields=id&pageSize=1`
+	);
+
+	if (error !== null) {
+		return {data: null, error, status};
+	}
+
+	return {data: data.totalCount, error: null};
+}
+
 export async function updateRemoteInstance(
 	remoteInstanceId: number,
 	remoteInstanceRequest: RemoteInstanceRequest
