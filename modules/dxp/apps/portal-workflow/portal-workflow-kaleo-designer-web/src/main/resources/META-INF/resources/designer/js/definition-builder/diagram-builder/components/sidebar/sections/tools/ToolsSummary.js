@@ -49,7 +49,7 @@ const ToolsSummary = () => {
 				<ClayInput
 					component="textarea"
 					onChange={onToolsChanges()}
-					placeholder='[{"externalReferenceCode":"L_LIFERAY_AI_HUB_MCP_SERVER"}]'
+					placeholder='[{"externalReferenceCode":"L_LIFERAY_AI_HUB_MCP_SERVER","type":"mcpServer"}]'
 					type="text"
 					value={tools}
 				/>
