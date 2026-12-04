@@ -36,6 +36,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -54,6 +55,10 @@ import com.liferay.portal.kernel.util.TimeZoneUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowTask;
 import com.liferay.portal.kernel.workflow.WorkflowTaskManager;
+import com.liferay.portal.search.query.QueriesUtil;
+import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
+import com.liferay.portal.search.searcher.SearchResponse;
+import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.portal.search.test.rule.SearchTestRule;
 import com.liferay.portal.test.mail.MailMessage;
 import com.liferay.portal.test.mail.MailServiceTestUtil;
@@ -645,6 +650,25 @@ public class CalendarBookingLocalServiceTest {
 				calendarBookingInstance.getCalendarBookingId());
 
 		Assert.assertEquals(titleMap, calendarBookingInstance.getTitleMap());
+
+		Calendar invitedCalendar = CalendarTestUtil.addCalendar(
+			UserTestUtil.addUser(), serviceContext);
+
+		calendarBooking = CalendarBookingTestUtil.addMasterCalendarBooking(
+			calendarBooking.getCalendar(), invitedCalendar);
+
+		CalendarBooking childCalendarBooking = getChildCalendarBooking(
+			calendarBooking);
+
+		_calendarBookingLocalService.updateStatus(
+			_user.getUserId(), childCalendarBooking,
+			WorkflowConstants.STATUS_APPROVED, serviceContext);
+
+		_assertSearchCount(childCalendarBooking.getCalendarBookingId(), 1);
+
+		_calendarBookingLocalService.deleteCalendarBooking(calendarBooking);
+
+		_assertSearchCount(childCalendarBooking.getCalendarBookingId(), 0);
 	}
 
 	@Test
@@ -725,8 +749,12 @@ public class CalendarBookingLocalServiceTest {
 			CalendarBookingTestUtil.updateCalendarBookingInstance(
 				calendarBooking, 2, titleMap, serviceContext);
 
+		_assertSearchCount(calendarBookingInstance.getCalendarBookingId(), 1);
+
 		_calendarBookingLocalService.deleteCalendarBookingInstance(
 			_user.getUserId(), calendarBooking, 1, true, true);
+
+		_assertSearchCount(calendarBookingInstance.getCalendarBookingId(), 0);
 
 		calendarBookingInstance =
 			_calendarBookingLocalService.fetchCalendarBooking(
@@ -754,8 +782,12 @@ public class CalendarBookingLocalServiceTest {
 			CalendarBookingTestUtil.updateCalendarBookingInstance(
 				calendarBooking, 2, titleMap, serviceContext);
 
+		_assertSearchCount(calendarBookingInstance.getCalendarBookingId(), 1);
+
 		_calendarBookingLocalService.deleteCalendarBooking(
 			calendarBooking, true);
+
+		_assertSearchCount(calendarBookingInstance.getCalendarBookingId(), 0);
 
 		calendarBookingInstance =
 			_calendarBookingLocalService.fetchCalendarBooking(
@@ -3614,6 +3646,22 @@ public class CalendarBookingLocalServiceTest {
 			"Single Approver", 1);
 	}
 
+	private void _assertSearchCount(long calendarBookingId, int count) {
+		SearchResponse searchResponse = _searcher.search(
+			_searchRequestBuilderFactory.builder(
+			).companyId(
+				_user.getCompanyId()
+			).emptySearchEnabled(
+				true
+			).modelIndexerClasses(
+				CalendarBooking.class
+			).query(
+				QueriesUtil.term(Field.ENTRY_CLASS_PK, calendarBookingId)
+			).build());
+
+		Assert.assertEquals(count, searchResponse.getTotalHits());
+	}
+
 	private void _completeWorkflow(Group group) throws Exception {
 		for (WorkflowTask workflowTask : _getWorkflowTasks()) {
 			workflowTask = _workflowTaskManager.assignWorkflowTaskToUser(
@@ -3693,6 +3741,12 @@ public class CalendarBookingLocalServiceTest {
 
 	@Inject
 	private CalendarResourceLocalService _calendarResourceLocalService;
+
+	@Inject
+	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
+
+	@Inject
+	private Searcher _searcher;
 
 	private User _user;
 
