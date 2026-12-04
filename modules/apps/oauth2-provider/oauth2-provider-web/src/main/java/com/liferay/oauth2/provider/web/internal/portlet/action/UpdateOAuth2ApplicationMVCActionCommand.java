@@ -67,25 +67,26 @@ public class UpdateOAuth2ApplicationMVCActionCommand
 
 	@Override
 	public boolean processAction(
-		ActionRequest request, ActionResponse response) {
+		ActionRequest actionRequest, ActionResponse actionResponse) {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)request.getAttribute(
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
 		long oAuth2ApplicationId = ParamUtil.getLong(
-			request, "oAuth2ApplicationId");
+			actionRequest, "oAuth2ApplicationId");
 
-		int clientProfileId = ParamUtil.getInteger(request, "clientProfile");
+		int clientProfileId = ParamUtil.getInteger(
+			actionRequest, "clientProfile");
 
 		ClientProfile clientProfile = _getClientProfile(clientProfileId);
 
-		PortletPreferences portletPreferences = request.getPreferences();
+		PortletPreferences portletPreferences = actionRequest.getPreferences();
 
 		OAuth2AdminPortletDisplayContext oAuth2AdminPortletDisplayContext =
 			new OAuth2AdminPortletDisplayContext(
 				_dlurlHelper, _oAuth2ApplicationScopeAliasesLocalService,
 				_oAuth2ApplicationService, _oAuth2ProviderConfiguration,
-				request, themeDisplay);
+				actionRequest, themeDisplay);
 
 		String[] oAuth2Features =
 			oAuth2AdminPortletDisplayContext.getOAuth2Features(
@@ -94,7 +95,7 @@ public class UpdateOAuth2ApplicationMVCActionCommand
 		List<String> featuresList = new ArrayList<>();
 
 		for (String feature : oAuth2Features) {
-			if (!ParamUtil.getBoolean(request, "feature-" + feature)) {
+			if (!ParamUtil.getBoolean(actionRequest, "feature-" + feature)) {
 				continue;
 			}
 
@@ -107,7 +108,8 @@ public class UpdateOAuth2ApplicationMVCActionCommand
 
 		for (GrantType grantType : clientProfile.grantTypes()) {
 			if (!grantTypes.contains(grantType) ||
-				!ParamUtil.getBoolean(request, "grant-" + grantType.name())) {
+				!ParamUtil.getBoolean(
+					actionRequest, "grant-" + grantType.name())) {
 
 				continue;
 			}
@@ -116,23 +118,25 @@ public class UpdateOAuth2ApplicationMVCActionCommand
 		}
 
 		String clientAuthenticationMethod = ParamUtil.get(
-			request, "clientAuthenticationMethod", StringPool.BLANK);
+			actionRequest, "clientAuthenticationMethod", StringPool.BLANK);
 		long clientCredentialUserId = ParamUtil.get(
-			request, "clientCredentialUserId", themeDisplay.getUserId());
-		String clientId = ParamUtil.get(request, "clientId", StringPool.BLANK);
+			actionRequest, "clientCredentialUserId", themeDisplay.getUserId());
+		String clientId = ParamUtil.get(
+			actionRequest, "clientId", StringPool.BLANK);
 		String clientSecret = ParamUtil.get(
-			request, "clientSecret", StringPool.BLANK);
+			actionRequest, "clientSecret", StringPool.BLANK);
 		String description = ParamUtil.get(
-			request, "description", StringPool.BLANK);
+			actionRequest, "description", StringPool.BLANK);
 		String homePageURL = ParamUtil.get(
-			request, "homePageURL", StringPool.BLANK);
-		String jwks = ParamUtil.get(request, "jwks", StringPool.BLANK);
-		String name = ParamUtil.get(request, "name", StringPool.BLANK);
+			actionRequest, "homePageURL", StringPool.BLANK);
+		String jwks = ParamUtil.get(actionRequest, "jwks", StringPool.BLANK);
+		String name = ParamUtil.get(actionRequest, "name", StringPool.BLANK);
 		String privacyPolicyURL = ParamUtil.get(
-			request, "privacyPolicyURL", StringPool.BLANK);
+			actionRequest, "privacyPolicyURL", StringPool.BLANK);
 		List<String> redirectURIsList = Arrays.asList(
 			StringUtil.splitLines(
-				ParamUtil.get(request, "redirectURIs", StringPool.BLANK)));
+				ParamUtil.get(
+					actionRequest, "redirectURIs", StringPool.BLANK)));
 		List<String> scopeAliasesList = Collections.emptyList();
 
 		boolean rememberDevice = false;
@@ -142,11 +146,11 @@ public class UpdateOAuth2ApplicationMVCActionCommand
 			allowedGrantTypesList.contains(GrantType.AUTHORIZATION_CODE_PKCE)) {
 
 			trustedApplication = ParamUtil.getBoolean(
-				request, "trustedApplication");
+				actionRequest, "trustedApplication");
 
 			if (!trustedApplication) {
 				rememberDevice = ParamUtil.getBoolean(
-					request, "rememberDevice");
+					actionRequest, "rememberDevice");
 			}
 		}
 
@@ -167,7 +171,7 @@ public class UpdateOAuth2ApplicationMVCActionCommand
 
 				ServiceContext serviceContext =
 					ServiceContextFactory.getInstance(
-						OAuth2Application.class.getName(), request);
+						OAuth2Application.class.getName(), actionRequest);
 
 				OAuth2Application oAuth2Application =
 					_oAuth2ApplicationService.addOAuth2Application(
@@ -178,11 +182,11 @@ public class UpdateOAuth2ApplicationMVCActionCommand
 						rememberDevice, scopeAliasesList, trustedApplication,
 						serviceContext);
 
-				response.setRenderParameter(
+				actionResponse.setRenderParameter(
 					"oAuth2ApplicationId",
 					String.valueOf(oAuth2Application.getOAuth2ApplicationId()));
 
-				_addClientSecretSessionMessage(clientSecret, request);
+				_addClientSecretSessionMessage(clientSecret, actionRequest);
 			}
 			else {
 				if (PropsValues.FIPS_ENABLED &&
@@ -205,11 +209,12 @@ public class UpdateOAuth2ApplicationMVCActionCommand
 					privacyPolicyURL, redirectURIsList, rememberDevice,
 					trustedApplication);
 
-				_addClientSecretSessionMessage(clientSecret, request);
+				_addClientSecretSessionMessage(clientSecret, actionRequest);
 
-				long fileEntryId = ParamUtil.getLong(request, "fileEntryId");
+				long fileEntryId = ParamUtil.getLong(
+					actionRequest, "fileEntryId");
 
-				if (ParamUtil.getBoolean(request, "deleteLogo")) {
+				if (ParamUtil.getBoolean(actionRequest, "deleteLogo")) {
 					_oAuth2ApplicationService.updateIcon(
 						oAuth2ApplicationId, null);
 				}
@@ -233,12 +238,14 @@ public class UpdateOAuth2ApplicationMVCActionCommand
 
 			Class<?> peClass = portalException.getClass();
 
-			SessionErrors.add(request, peClass.getName(), portalException);
+			SessionErrors.add(
+				actionRequest, peClass.getName(), portalException);
 		}
 
-		String backURL = ParamUtil.get(request, "backURL", StringPool.BLANK);
+		String backURL = ParamUtil.get(
+			actionRequest, "backURL", StringPool.BLANK);
 
-		response.setRenderParameter("redirect", backURL);
+		actionResponse.setRenderParameter("redirect", backURL);
 
 		return true;
 	}
@@ -250,10 +257,10 @@ public class UpdateOAuth2ApplicationMVCActionCommand
 	}
 
 	private void _addClientSecretSessionMessage(
-		String clientSecret, ActionRequest request) {
+		String clientSecret, ActionRequest actionRequest) {
 
 		if (PropsValues.FIPS_ENABLED && Validator.isNotNull(clientSecret)) {
-			SessionMessages.add(request, "clientSecret", clientSecret);
+			SessionMessages.add(actionRequest, "clientSecret", clientSecret);
 		}
 	}
 
