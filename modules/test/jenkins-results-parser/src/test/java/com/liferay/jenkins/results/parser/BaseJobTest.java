@@ -61,19 +61,20 @@ public class BaseJobTest extends com.liferay.jenkins.results.parser.Test {
 			jenkinsMaster
 		);
 
-		Build build1 = Mockito.mock(Build.class);
-		Build build3 = Mockito.mock(Build.class);
-
 		try (MockedStatic<BuildFactory> buildFactoryMockedStatic =
 				Mockito.mockStatic(BuildFactory.class);
 			MockedStatic<JenkinsAPIUtil> jenkinsAPIUtilMockedStatic =
 				Mockito.mockStatic(JenkinsAPIUtil.class)) {
+
+			Build build1 = Mockito.mock(Build.class);
 
 			buildFactoryMockedStatic.when(
 				() -> BuildFactory.newBuild(buildURL1, (Build)null)
 			).thenReturn(
 				build1
 			);
+
+			Build build3 = Mockito.mock(Build.class);
 
 			buildFactoryMockedStatic.when(
 				() -> BuildFactory.newBuild(buildURL3, (Build)null)
@@ -165,16 +166,16 @@ public class BaseJobTest extends com.liferay.jenkins.results.parser.Test {
 			jenkinsMaster
 		).getURL();
 
-		String jobURL = JenkinsResultsParserUtil.combine(
-			jenkinsMasterURL, "/job/", jobName, "/");
-
 		try (MockedStatic<BuildFactory> buildFactoryMockedStatic =
 				Mockito.mockStatic(BuildFactory.class);
 			MockedStatic<JenkinsAPIUtil> jenkinsAPIUtilMockedStatic =
 				Mockito.mockStatic(JenkinsAPIUtil.class)) {
 
+			String jobURL = JenkinsResultsParserUtil.combine(
+				jenkinsMasterURL, "/job/", jobName);
+
 			Assert.assertEquals(
-				Arrays.asList(jobURL + "3", jobURL + "2", jobURL + "1"),
+				Arrays.asList(jobURL + "/3", jobURL + "/2", jobURL + "/1"),
 				baseJob.getBuildHistoryURLs(jenkinsMaster));
 
 			buildFactoryMockedStatic.verifyNoInteractions();
