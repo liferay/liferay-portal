@@ -21,6 +21,7 @@ import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.kernel.service.DLFileVersionLocalService;
 import com.liferay.document.library.kernel.store.Store;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -51,7 +52,6 @@ import java.util.Map;
 import java.util.Objects;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.ConfigurationPolicy;
@@ -285,10 +285,10 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 			ConfigurableUtil.createConfigurable(
 				AntivirusAsyncConfiguration.class, properties);
 
-		_antivirusAsyncRetrySchedulerImpl =
+		_antivirusAsyncRetrySchedulerImpl = _activationScope.add(
 			new AntivirusAsyncRetrySchedulerImpl(
 				bundleContext, this::receive,
-				antivirusAsyncConfiguration.retryCronExpression());
+				antivirusAsyncConfiguration.retryCronExpression()));
 
 		DestinationConfiguration destinationConfiguration =
 			DestinationConfiguration.createSerialDestinationConfiguration(
@@ -323,19 +323,16 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 		Destination destination = _destinationFactory.createDestination(
 			destinationConfiguration);
 
-		_destinationServiceRegistration = bundleContext.registerService(
-			Destination.class, destination,
-			MapUtil.singletonDictionary(
-				"destination.name", destination.getName()));
+		_activationScope.add(
+			bundleContext.registerService(
+				Destination.class, destination,
+				MapUtil.singletonDictionary(
+					"destination.name", destination.getName())));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		if (_destinationServiceRegistration != null) {
-			_destinationServiceRegistration.unregister();
-		}
-
-		_antivirusAsyncRetrySchedulerImpl.close();
+		_activationScope.close();
 	}
 
 	private long _getRepositoryId(
@@ -367,6 +364,8 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 	private static final Log _log = LogFactoryUtil.getLog(
 		AntivirusAsyncMessageListener.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
+
 	@Reference
 	private AntivirusAsyncEventListenerManager
 		_antivirusAsyncEventListenerManager;
@@ -381,8 +380,6 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 
 	@Reference
 	private DestinationFactory _destinationFactory;
-
-	private ServiceRegistration<Destination> _destinationServiceRegistration;
 
 	@Reference
 	private DLAppLocalService _dlAppLocalService;
