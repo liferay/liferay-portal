@@ -6,10 +6,7 @@
 package com.liferay.asset.display.page.info.display.contributor;
 
 import com.liferay.layout.display.page.LayoutDisplayPageProviderRegistry;
-
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
+import com.liferay.portal.kernel.module.service.Snapshot;
 
 /**
  * @author Jürgen Kappler
@@ -19,27 +16,12 @@ public class LayoutDisplayPageProviderRegistryUtil {
 	public static LayoutDisplayPageProviderRegistry
 		getLayoutDisplayPageProviderRegistry() {
 
-		return _serviceTracker.getService();
+		return _layoutDisplayPageProviderRegistrySnapshot.get();
 	}
 
-	private static final ServiceTracker
-		<LayoutDisplayPageProviderRegistry, LayoutDisplayPageProviderRegistry>
-			_serviceTracker;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(
+	private static final Snapshot<LayoutDisplayPageProviderRegistry>
+		_layoutDisplayPageProviderRegistrySnapshot = new Snapshot<>(
+			LayoutDisplayPageProviderRegistryUtil.class,
 			LayoutDisplayPageProviderRegistry.class);
-
-		ServiceTracker
-			<LayoutDisplayPageProviderRegistry,
-			 LayoutDisplayPageProviderRegistry> serviceTracker =
-				new ServiceTracker<>(
-					bundle.getBundleContext(),
-					LayoutDisplayPageProviderRegistry.class, null);
-
-		serviceTracker.open();
-
-		_serviceTracker = serviceTracker;
-	}
 
 }
