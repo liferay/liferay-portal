@@ -437,6 +437,8 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			"Unable to purge ", purgeAll ? "everything" : cacheTags,
 			" from the CDN of company ", companyId);
 
+		Exception exception1 = null;
+
 		try {
 			int status = 0;
 
@@ -464,16 +466,17 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 				return;
 			}
 		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-
-			message = StringBundler.concat(message, ": ", exception);
+		catch (Exception exception2) {
+			exception1 = exception2;
 		}
 
 		if (attempt >= _RETRY_COUNT_MAX) {
-			_log.error(message);
+			if (exception1 != null) {
+				_log.error(message, exception1);
+			}
+			else {
+				_log.error(message);
+			}
 
 			return;
 		}
@@ -481,8 +484,15 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 		long delay = _RETRY_DELAY_MS << attempt;
 
 		if (_log.isWarnEnabled()) {
-			_log.warn(
-				StringBundler.concat(message, ". Retrying in ", delay, " ms."));
+			String retryMessage = StringBundler.concat(
+				message, ". Retrying in ", delay, " ms.");
+
+			if (exception1 != null) {
+				_log.warn(retryMessage, exception1);
+			}
+			else {
+				_log.warn(retryMessage);
+			}
 		}
 
 		_schedule(
