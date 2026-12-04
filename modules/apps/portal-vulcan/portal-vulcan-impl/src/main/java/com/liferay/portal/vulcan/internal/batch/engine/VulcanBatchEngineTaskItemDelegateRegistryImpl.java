@@ -5,25 +5,20 @@
 
 package com.liferay.portal.vulcan.internal.batch.engine;
 
+import com.liferay.osgi.service.tracker.collections.map.ScopedServiceTrackerMap;
+import com.liferay.osgi.service.tracker.collections.map.ScopedServiceTrackerMapFactory;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.vulcan.batch.engine.VulcanBatchEngineTaskItemDelegate;
 import com.liferay.portal.vulcan.batch.engine.VulcanBatchEngineTaskItemDelegateRegistry;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.Filter;
-import org.osgi.framework.InvalidSyntaxException;
 import org.osgi.framework.ServiceReference;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.util.tracker.ServiceTracker;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
@@ -35,21 +30,7 @@ public class VulcanBatchEngineTaskItemDelegateRegistryImpl
 
 	@Override
 	public Set<String> getEntityClassNames(long companyId) {
-		Set<String> entityClassNames = new HashSet<>();
-
-		entityClassNames.addAll(_vulcanBatchEngineTaskItemDelegates.keySet());
-
-		Map<String, Map.Entry<VulcanBatchEngineTaskItemDelegate<?>, boolean[]>>
-			companyVulcanBatchEngineTaskItemDelegates =
-				_companyScopedVulcanBatchEngineTaskItemDelegatesMap.get(
-					companyId);
-
-		if (companyVulcanBatchEngineTaskItemDelegates != null) {
-			entityClassNames.addAll(
-				companyVulcanBatchEngineTaskItemDelegates.keySet());
-		}
-
-		return entityClassNames;
+		return _scopedServiceTrackerMap.keySet(companyId);
 	}
 
 	@Override
@@ -58,7 +39,7 @@ public class VulcanBatchEngineTaskItemDelegateRegistryImpl
 			long companyId, String entityClassName) {
 
 		Map.Entry<VulcanBatchEngineTaskItemDelegate<?>, boolean[]> entry =
-			_getEntry(companyId, entityClassName);
+			_scopedServiceTrackerMap.getService(companyId, entityClassName);
 
 		if (entry == null) {
 			return null;
@@ -82,219 +63,93 @@ public class VulcanBatchEngineTaskItemDelegateRegistryImpl
 	}
 
 	@Activate
-	protected void activate(BundleContext bundleContext)
-		throws InvalidSyntaxException {
-
-		Filter filter = bundleContext.createFilter(
-			"(batch.engine.task.item.delegate=true)");
-
-		_serviceTracker = new ServiceTracker<>(
-			bundleContext, filter,
+	protected void activate(BundleContext bundleContext) {
+		_scopedServiceTrackerMap = ScopedServiceTrackerMapFactory.create(
+			bundleContext, null, "batch.engine.entity.class.name",
+			"(batch.engine.task.item.delegate=true)",
 			new VulcanBatchEngineTaskItemDelegateServiceTrackerCustomizer(
-				bundleContext));
-
-		_serviceTracker.open();
+				bundleContext),
+			() -> null);
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_serviceTracker.close();
-	}
-
-	private Map.Entry<VulcanBatchEngineTaskItemDelegate<?>, boolean[]>
-		_getEntry(long companyId, String entityClassName) {
-
-		Map.Entry<VulcanBatchEngineTaskItemDelegate<?>, boolean[]> entry =
-			_vulcanBatchEngineTaskItemDelegates.get(entityClassName);
-
-		if (entry != null) {
-			return entry;
-		}
-
-		Map<String, Map.Entry<VulcanBatchEngineTaskItemDelegate<?>, boolean[]>>
-			companyVulcanBatchEngineTaskItemDelegates =
-				_companyScopedVulcanBatchEngineTaskItemDelegatesMap.get(
-					companyId);
-
-		if (companyVulcanBatchEngineTaskItemDelegates == null) {
-			return null;
-		}
-
-		return companyVulcanBatchEngineTaskItemDelegates.get(entityClassName);
+		_scopedServiceTrackerMap.close();
 	}
 
 	private boolean _isEnabled(
 		long companyId, String entityClassName, int index) {
 
 		Map.Entry<VulcanBatchEngineTaskItemDelegate<?>, boolean[]> entry =
-			_getEntry(companyId, entityClassName);
+			_scopedServiceTrackerMap.getService(companyId, entityClassName);
 
 		boolean[] enableds = entry.getValue();
 
 		return enableds[index];
 	}
 
-	private final Map
-		<Long,
-		 Map
-			 <String,
-			  Map.Entry<VulcanBatchEngineTaskItemDelegate<?>, boolean[]>>>
-				_companyScopedVulcanBatchEngineTaskItemDelegatesMap =
-					new HashMap<>();
-	private ServiceTracker<?, ?> _serviceTracker;
-	private final Map
-		<String, Map.Entry<VulcanBatchEngineTaskItemDelegate<?>, boolean[]>>
-			_vulcanBatchEngineTaskItemDelegates = new HashMap<>();
+	private ScopedServiceTrackerMap
+		<Map.Entry<VulcanBatchEngineTaskItemDelegate<?>, boolean[]>>
+			_scopedServiceTrackerMap;
 
 	private class VulcanBatchEngineTaskItemDelegateServiceTrackerCustomizer
 		implements ServiceTrackerCustomizer
 			<VulcanBatchEngineTaskItemDelegate<?>,
-			 VulcanBatchEngineTaskItemDelegate<?>> {
+			 Map.Entry<VulcanBatchEngineTaskItemDelegate<?>, boolean[]>> {
 
 		@Override
-		public VulcanBatchEngineTaskItemDelegate<?> addingService(
-			ServiceReference<VulcanBatchEngineTaskItemDelegate<?>>
-				serviceReference) {
+		public Map.Entry<VulcanBatchEngineTaskItemDelegate<?>, boolean[]>
+			addingService(
+				ServiceReference<VulcanBatchEngineTaskItemDelegate<?>>
+					serviceReference) {
 
-			List<String> companyIdStrings = _getCompanyIdStrings(
-				serviceReference);
-			String entityClassName = (String)serviceReference.getProperty(
-				"batch.engine.entity.class.name");
-			Map.Entry<VulcanBatchEngineTaskItemDelegate<?>, boolean[]> entry =
-				Map.entry(
-					_bundleContext.getService(serviceReference),
-					new boolean[] {
-						GetterUtil.getBoolean(
-							serviceReference.getProperty(
-								"batch.planner.export.enabled")),
-						GetterUtil.getBoolean(
-							serviceReference.getProperty(
-								"batch.planner.import.enabled"))
-					});
+			VulcanBatchEngineTaskItemDelegate<?>
+				vulcanBatchEngineTaskItemDelegate = _bundleContext.getService(
+					serviceReference);
 
-			if (companyIdStrings == null) {
-				_vulcanBatchEngineTaskItemDelegates.put(entityClassName, entry);
-			}
-			else {
-				for (String companyIdString : companyIdStrings) {
-					long companyId = GetterUtil.getLong(companyIdString);
-
-					_companyScopedVulcanBatchEngineTaskItemDelegatesMap.compute(
-						companyId,
-						(key, vulcanBatchEngineTaskItemDelegateMap) -> {
-							if (vulcanBatchEngineTaskItemDelegateMap == null) {
-								vulcanBatchEngineTaskItemDelegateMap =
-									new HashMap<>();
-							}
-
-							vulcanBatchEngineTaskItemDelegateMap.put(
-								entityClassName, entry);
-
-							return vulcanBatchEngineTaskItemDelegateMap;
-						});
-				}
+			if (vulcanBatchEngineTaskItemDelegate == null) {
+				return null;
 			}
 
-			return entry.getKey();
+			return Map.entry(
+				vulcanBatchEngineTaskItemDelegate,
+				new boolean[] {
+					GetterUtil.getBoolean(
+						serviceReference.getProperty(
+							"batch.planner.export.enabled")),
+					GetterUtil.getBoolean(
+						serviceReference.getProperty(
+							"batch.planner.import.enabled"))
+				});
 		}
 
 		@Override
 		public void modifiedService(
 			ServiceReference<VulcanBatchEngineTaskItemDelegate<?>>
 				serviceReference,
-			VulcanBatchEngineTaskItemDelegate<?>
-				vulcanBatchEngineTaskItemDelegate) {
+			Map.Entry<VulcanBatchEngineTaskItemDelegate<?>, boolean[]> entry) {
 
-			List<String> companyIdStrings = _getCompanyIdStrings(
-				serviceReference);
+			boolean[] enableds = entry.getValue();
 
-			if (companyIdStrings == null) {
-				return;
-			}
-
-			String entityClassName = (String)serviceReference.getProperty(
-				"batch.engine.entity.class.name");
-
-			for (Map.Entry
-					<Long,
-					 Map
-						 <String,
-						  Map.Entry
-							  <VulcanBatchEngineTaskItemDelegate<?>,
-							   boolean[]>>> entry :
-								_companyScopedVulcanBatchEngineTaskItemDelegatesMap.
-									entrySet()) {
-
-				if (companyIdStrings.contains(String.valueOf(entry.getKey()))) {
-					continue;
-				}
-
-				Map
-					<String,
-					 Map.Entry<VulcanBatchEngineTaskItemDelegate<?>, boolean[]>>
-						companyVulcanBatchEngineTaskItemDelegates =
-							entry.getValue();
-
-				companyVulcanBatchEngineTaskItemDelegates.remove(
-					entityClassName);
-			}
-
-			addingService(serviceReference);
+			enableds[0] = GetterUtil.getBoolean(
+				serviceReference.getProperty("batch.planner.export.enabled"));
+			enableds[1] = GetterUtil.getBoolean(
+				serviceReference.getProperty("batch.planner.import.enabled"));
 		}
 
 		@Override
 		public void removedService(
 			ServiceReference<VulcanBatchEngineTaskItemDelegate<?>>
 				serviceReference,
-			VulcanBatchEngineTaskItemDelegate<?>
-				vulcanBatchEngineTaskItemDelegate) {
+			Map.Entry<VulcanBatchEngineTaskItemDelegate<?>, boolean[]> entry) {
 
-			List<String> companyIdStrings = _getCompanyIdStrings(
-				serviceReference);
-
-			String entityClassName = (String)serviceReference.getProperty(
-				"batch.engine.entity.class.name");
-
-			if (companyIdStrings == null) {
-				_vulcanBatchEngineTaskItemDelegates.remove(entityClassName);
-			}
-			else {
-				for (String companyIdString : companyIdStrings) {
-					long companyId = GetterUtil.getLong(companyIdString);
-
-					Map
-						<String,
-						 Map.Entry
-							 <VulcanBatchEngineTaskItemDelegate<?>, boolean[]>>
-								companyVulcanBatchEngineTaskItemDelegates =
-									_companyScopedVulcanBatchEngineTaskItemDelegatesMap.
-										get(companyId);
-
-					companyVulcanBatchEngineTaskItemDelegates.remove(
-						entityClassName);
-				}
-			}
+			_bundleContext.ungetService(serviceReference);
 		}
 
 		private VulcanBatchEngineTaskItemDelegateServiceTrackerCustomizer(
 			BundleContext bundleContext) {
 
 			_bundleContext = bundleContext;
-		}
-
-		private List<String> _getCompanyIdStrings(
-			ServiceReference<?> serviceReference) {
-
-			Object companyIdObject = serviceReference.getProperty("companyId");
-
-			if (companyIdObject == null) {
-				return null;
-			}
-			else if (companyIdObject instanceof List) {
-				return (List<String>)companyIdObject;
-			}
-
-			return Collections.singletonList(String.valueOf(companyIdObject));
 		}
 
 		private final BundleContext _bundleContext;
