@@ -14,8 +14,11 @@ import com.liferay.fragment.service.FragmentCollectionServiceUtil;
 import com.liferay.fragment.util.FragmentCollectionUtil;
 import com.liferay.headless.admin.fragment.dto.v1_0.ResourceFolder;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.Validator;
@@ -152,5 +155,31 @@ public class ResourceFolderUtil {
 
 		return dlFolder;
 	}
+
+	public static boolean isResourceDLFolder(DLFolder dlFolder) {
+		if (getResourceDLFolder(dlFolder) == null) {
+			return false;
+		}
+
+		try {
+			if (FragmentCollectionUtil.getFragmentCollection(dlFolder) !=
+					null) {
+
+				return true;
+			}
+
+			return false;
+		}
+		catch (PortalException portalException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(portalException);
+			}
+
+			return false;
+		}
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		ResourceFolderUtil.class);
 
 }
