@@ -295,3 +295,28 @@ export const remove = (
 
 	return Promise.resolve({});
 };
+
+export const findMockMetric = (metricId: string) => {
+	const metric = getAllMetrics().find(({id}) => id === metricId);
+
+	return metric && withLifecycles(metric);
+};
+
+export const findMockLifecycleSlots = (lifecycleId: string) =>
+	state.lifecycles.find(({id}) => id === lifecycleId)?.slots;
+
+export const saveMockLifecycleSlots = ({
+	id,
+	name,
+	slots,
+}: Omit<IMockLifecycle, 'name'> & {name?: string}) => {
+	const existing = state.lifecycles.find((lifecycle) => lifecycle.id === id);
+
+	state = {
+		...state,
+		lifecycles: [
+			...state.lifecycles.filter((lifecycle) => lifecycle.id !== id),
+			{id, name: name ?? existing?.name ?? '', slots},
+		],
+	};
+};

@@ -22,8 +22,14 @@ export const fetchLifecyclesPage = jest.fn(() =>
 	})
 );
 
+export const fetchOverviewMetricValues = jest.fn(() => Promise.resolve([]));
+
 export const setDefaultLifecycle = jest.fn(() => Promise.resolve());
 
 export const updateLifecycle = jest.fn(() =>
 	Promise.resolve({accountLifecycleStages: []})
+);
+
+export const updateLifecycleOverviewMetrics = jest.fn(() =>
+	Promise.resolve([])
 );

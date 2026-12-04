@@ -1,4 +1,5 @@
-import {Metric} from '../../contacts/pages/account/utils/types';
+import {IOverviewMetricDefinition} from 'shared/api/overview-metrics';
+import {Metric, Trend} from '../../contacts/pages/account/utils/types';
 
 export enum AccountDataStatus {
 	Error = 'error',
@@ -27,6 +28,15 @@ export interface ILifecycleStage {
 	name: string;
 	percentage: number;
 	position: number;
+}
+
+export type OverviewMetricSlots<T = IOverviewMetricDefinition> = [T, T, T];
+
+export interface IOverviewMetricValue {
+	error: boolean;
+	metricId: string;
+	trend: Trend | null;
+	value: number;
 }
 
 export enum OverviewMetricSource {

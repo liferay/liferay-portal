@@ -1,3 +1,11 @@
+import {OverviewMetricKey} from './types';
+
+export const DEFAULT_OVERVIEW_METRIC_KEYS: OverviewMetricKey[] = [
+	'total-accounts',
+	'new-accounts',
+	'stalled-accounts',
+];
+
 export const LIFECYCLE_DESCRIPTION_MAX_LENGTH = 255;
 
 export const LIFECYCLE_METRIC_DESCRIPTION_MAX_LENGTH = 150;
