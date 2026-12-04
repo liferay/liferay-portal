@@ -7,7 +7,7 @@ import ClayButton from '@clayui/button';
 import ClayLayout from '@clayui/layout';
 import {ClayVerticalNav} from '@clayui/nav';
 import {openToast} from 'frontend-js-components-web';
-import {navigate} from 'frontend-js-web';
+import {escapeHTML, navigate} from 'frontend-js-web';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 
 import Toolbar from '../../common/components/Toolbar';
@@ -93,7 +93,7 @@ export default function Permissions({
 			.catch((error: Error) => {
 				requestedSectionKeysRef.current.delete(key);
 
-				openToast({message: error.message, type: 'danger'});
+				openToast({message: escapeHTML(error.message), type: 'danger'});
 
 				setFailedSectionKeys((previousFailedSectionKeys) => [
 					...previousFailedSectionKeys,
