@@ -198,7 +198,8 @@ public class CMPPlanningAndTasksPagesUpgradeProcess extends UpgradeProcess {
 				segmentsExperienceId, layout.getPlid(), StringPool.BLANK,
 				StringPool.BLANK, StringPool.BLANK, StringPool.BLANK,
 				JSONFactoryUtil.getNullJSON(), StringPool.BLANK, 0,
-				_VIEW_TASKS_FRAGMENT_RENDERER_KEY,
+				"com.liferay.site.cms.site.initializer.internal.fragment." +
+					"renderer.ViewTasksJSPSectionFragmentRenderer",
 				FragmentConstants.TYPE_COMPONENT, new ServiceContext());
 
 		layoutStructure.addFragmentStyledLayoutStructureItem(
@@ -263,10 +264,6 @@ public class CMPPlanningAndTasksPagesUpgradeProcess extends UpgradeProcess {
 			ServiceContextThreadLocal.popServiceContext();
 		}
 	}
-
-	private static final String _VIEW_TASKS_FRAGMENT_RENDERER_KEY =
-		"com.liferay.site.cms.site.initializer.internal.fragment.renderer." +
-			"ViewTasksJSPSectionFragmentRenderer";
 
 	private final CompanyLocalService _companyLocalService;
 	private final FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
