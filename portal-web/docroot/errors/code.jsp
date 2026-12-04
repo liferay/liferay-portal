@@ -61,7 +61,7 @@ String xRequestWith = request.getHeader(HttpHeaders.X_REQUESTED_WITH);
 				redirect = PortalUtil.getPathMain();
 			}
 			else {
-				redirect = PortalUtil.getPortalURL(PortalUtil.getValidPortalDomain(PortalUtil.getDefaultCompanyId(), request.getServerName()), request.getServerPort(), request.isSecure()) + PortalUtil.getPathContext() + PortalUtil.getRelativeHomeURL(request);
+				redirect = PortalUtil.getPortalURL(PortalUtil.getValidPortalDomain(PortalUtil.getDefaultCompanyId(), request.getServerName()), PortalUtil.getForwardedPort(request), PortalUtil.isForwardedSecure(request)) + PortalUtil.getPathContext() + PortalUtil.getRelativeHomeURL(request);
 			}
 
 			if (!request.isRequestedSessionIdFromCookie()) {
