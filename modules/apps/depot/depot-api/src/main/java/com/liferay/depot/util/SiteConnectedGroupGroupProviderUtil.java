@@ -7,10 +7,7 @@ package com.liferay.depot.util;
 
 import com.liferay.depot.group.provider.SiteConnectedGroupGroupProvider;
 import com.liferay.portal.kernel.exception.PortalException;
-
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
+import com.liferay.portal.kernel.module.service.Snapshot;
 
 /**
  * @author Adolfo Pérez
@@ -21,8 +18,7 @@ public class SiteConnectedGroupGroupProviderUtil {
 		throws PortalException {
 
 		SiteConnectedGroupGroupProvider siteConnectedGroupGroupProvider =
-			_siteConnectedGroupGroupProviderUtil.
-				_getSiteConnectedGroupGroupProvider();
+			_siteConnectedGroupGroupProviderSnapshot.get();
 
 		return siteConnectedGroupGroupProvider.getAncestorSiteAndDepotGroupIds(
 			groupId);
@@ -33,8 +29,7 @@ public class SiteConnectedGroupGroupProviderUtil {
 		throws PortalException {
 
 		SiteConnectedGroupGroupProvider siteConnectedGroupGroupProvider =
-			_siteConnectedGroupGroupProviderUtil.
-				_getSiteConnectedGroupGroupProvider();
+			_siteConnectedGroupGroupProviderSnapshot.get();
 
 		return siteConnectedGroupGroupProvider.getAncestorSiteAndDepotGroupIds(
 			groupId, ddmStructuresAvailable);
@@ -44,8 +39,7 @@ public class SiteConnectedGroupGroupProviderUtil {
 		throws PortalException {
 
 		SiteConnectedGroupGroupProvider siteConnectedGroupGroupProvider =
-			_siteConnectedGroupGroupProviderUtil.
-				_getSiteConnectedGroupGroupProvider();
+			_siteConnectedGroupGroupProviderSnapshot.get();
 
 		return siteConnectedGroupGroupProvider.
 			getCurrentAndAncestorSiteAndDepotGroupIds(groupId);
@@ -56,8 +50,7 @@ public class SiteConnectedGroupGroupProviderUtil {
 		throws PortalException {
 
 		SiteConnectedGroupGroupProvider siteConnectedGroupGroupProvider =
-			_siteConnectedGroupGroupProviderUtil.
-				_getSiteConnectedGroupGroupProvider();
+			_siteConnectedGroupGroupProviderSnapshot.get();
 
 		return siteConnectedGroupGroupProvider.
 			getCurrentAndAncestorSiteAndDepotGroupIds(
@@ -70,8 +63,7 @@ public class SiteConnectedGroupGroupProviderUtil {
 		throws PortalException {
 
 		SiteConnectedGroupGroupProvider siteConnectedGroupGroupProvider =
-			_siteConnectedGroupGroupProviderUtil.
-				_getSiteConnectedGroupGroupProvider();
+			_siteConnectedGroupGroupProviderSnapshot.get();
 
 		return siteConnectedGroupGroupProvider.
 			getCurrentAndAncestorSiteAndDepotGroupIds(
@@ -84,8 +76,7 @@ public class SiteConnectedGroupGroupProviderUtil {
 		throws PortalException {
 
 		SiteConnectedGroupGroupProvider siteConnectedGroupGroupProvider =
-			_siteConnectedGroupGroupProviderUtil.
-				_getSiteConnectedGroupGroupProvider();
+			_siteConnectedGroupGroupProviderSnapshot.get();
 
 		return siteConnectedGroupGroupProvider.
 			getCurrentAndAncestorSiteAndDepotGroupIds(groupIds);
@@ -96,8 +87,7 @@ public class SiteConnectedGroupGroupProviderUtil {
 		throws PortalException {
 
 		SiteConnectedGroupGroupProvider siteConnectedGroupGroupProvider =
-			_siteConnectedGroupGroupProviderUtil.
-				_getSiteConnectedGroupGroupProvider();
+			_siteConnectedGroupGroupProviderSnapshot.get();
 
 		return siteConnectedGroupGroupProvider.
 			getCurrentAndAncestorSiteAndDepotGroupIds(
@@ -105,28 +95,11 @@ public class SiteConnectedGroupGroupProviderUtil {
 	}
 
 	private SiteConnectedGroupGroupProviderUtil() {
-		Bundle bundle = FrameworkUtil.getBundle(
-			SiteConnectedGroupGroupProviderUtil.class);
-
-		_serviceTracker = new ServiceTracker<>(
-			bundle.getBundleContext(), SiteConnectedGroupGroupProvider.class,
-			null);
-
-		_serviceTracker.open();
 	}
 
-	private SiteConnectedGroupGroupProvider
-		_getSiteConnectedGroupGroupProvider() {
-
-		return _serviceTracker.getService();
-	}
-
-	private static final SiteConnectedGroupGroupProviderUtil
-		_siteConnectedGroupGroupProviderUtil =
-			new SiteConnectedGroupGroupProviderUtil();
-
-	private final ServiceTracker
-		<SiteConnectedGroupGroupProvider, SiteConnectedGroupGroupProvider>
-			_serviceTracker;
+	private static final Snapshot<SiteConnectedGroupGroupProvider>
+		_siteConnectedGroupGroupProviderSnapshot = new Snapshot<>(
+			SiteConnectedGroupGroupProviderUtil.class,
+			SiteConnectedGroupGroupProvider.class);
 
 }
