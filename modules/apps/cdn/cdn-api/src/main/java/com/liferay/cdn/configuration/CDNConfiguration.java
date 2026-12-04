@@ -29,10 +29,10 @@ public interface CDNConfiguration {
 	public String apiKey();
 
 	@Meta.AD(
-		deflt = "2000", description = "cdn-coalesce-window-ms-help",
-		name = "coalesce-window-ms", required = false
+		deflt = "2000", description = "cdn-coalesce-window-help",
+		name = "coalesce-window", required = false
 	)
-	public long coalesceWindowMs();
+	public long coalesceWindow();
 
 	@Meta.AD(deflt = "false", name = "enabled", required = false)
 	public boolean enabled();

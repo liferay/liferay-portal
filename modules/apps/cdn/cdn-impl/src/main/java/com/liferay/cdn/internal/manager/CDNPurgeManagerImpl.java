@@ -179,7 +179,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	}
 
 	private synchronized void _add(
-		Set<String> cacheTags, long coalesceWindowMs, long companyId,
+		Set<String> cacheTags, long coalesceWindow, long companyId,
 		long groupId, boolean hardPurge, boolean purgeAll) {
 
 		long changeCount = _changeCounts.merge(companyId, 1L, Long::sum);
@@ -194,8 +194,8 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			_coalesceStartTimes.put(companyId, System.currentTimeMillis());
 
 			_schedule(
-				coalesceWindowMs,
-				() -> _flush(changeCount, coalesceWindowMs, companyId));
+				coalesceWindow,
+				() -> _flush(changeCount, coalesceWindow, companyId));
 		}
 
 		if (hardPurge) {
@@ -214,7 +214,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	}
 
 	private void _flush(
-			long scheduledChangeCount, long coalesceWindowMs, long companyId)
+			long scheduledChangeCount, long coalesceWindow, long companyId)
 		throws ConfigurationException {
 
 		Map<Long, Set<String>> cacheTagsMap = null;
@@ -228,11 +228,11 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 			if ((changeCount != scheduledChangeCount) &&
 				(coalesceTime <
-					(coalesceWindowMs * _COALESCE_WINDOW_COUNT_MAX))) {
+					(coalesceWindow * _COALESCE_WINDOW_COUNT_MAX))) {
 
 				_schedule(
-					coalesceWindowMs,
-					() -> _flush(changeCount, coalesceWindowMs, companyId));
+					coalesceWindow,
+					() -> _flush(changeCount, coalesceWindow, companyId));
 
 				return;
 			}
@@ -362,8 +362,8 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			TransactionCallbackUtil.registerCommitCallback(
 				() -> {
 					_add(
-						cacheTags, cdnConfiguration.coalesceWindowMs(),
-						companyId, groupId, hardPurge, purgeAll);
+						cacheTags, cdnConfiguration.coalesceWindow(), companyId,
+						groupId, hardPurge, purgeAll);
 
 					return null;
 				});
