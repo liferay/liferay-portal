@@ -53,21 +53,21 @@ public class ViewTasksJSPSectionFragmentRenderer
 		}
 
 		try {
-			RequestDispatcher requestDispatcher =
-				servletContext.getRequestDispatcher(getJSPPath());
-
 			ViewTasksDisplayContext viewTasksDisplayContext = getDisplayContext(
 				httpServletRequest);
 
 			if (LicenseManagerUtil.isAppEnabled(App.CMP)) {
 				_setCMPTasksHTML(
-					viewTasksDisplayContext, httpServletRequest,
-					httpServletResponse);
+					httpServletRequest, httpServletResponse,
+					viewTasksDisplayContext);
 			}
 
 			httpServletRequest.setAttribute(
 				ViewTasksDisplayContext.class.getName(),
 				viewTasksDisplayContext);
+
+			RequestDispatcher requestDispatcher =
+				servletContext.getRequestDispatcher(getJSPPath());
 
 			requestDispatcher.include(httpServletRequest, httpServletResponse);
 		}
@@ -92,8 +92,8 @@ public class ViewTasksJSPSectionFragmentRenderer
 	}
 
 	private String _renderFragment(
-			String key, HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse)
+			HttpServletRequest httpServletRequest,
+			HttpServletResponse httpServletResponse, String key)
 		throws Exception {
 
 		FragmentRenderer fragmentRenderer =
@@ -117,9 +117,9 @@ public class ViewTasksJSPSectionFragmentRenderer
 	}
 
 	private void _setCMPTasksHTML(
-			ViewTasksDisplayContext viewTasksDisplayContext,
 			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse)
+			HttpServletResponse httpServletResponse,
+			ViewTasksDisplayContext viewTasksDisplayContext)
 		throws Exception {
 
 		FragmentRenderer allTasksFragmentRenderer =
@@ -133,24 +133,24 @@ public class ViewTasksJSPSectionFragmentRenderer
 
 		viewTasksDisplayContext.setCMPTasksHTML(
 			_renderFragment(
+				httpServletRequest, httpServletResponse,
 				"com.liferay.content.marketing.platform.web.internal." +
-					"fragment.renderer.ViewAllTasksJSPSectionFragmentRenderer",
-				httpServletRequest, httpServletResponse),
+					"fragment.renderer.ViewAllTasksJSPSectionFragmentRenderer"),
 			_renderFragment(
+				httpServletRequest, httpServletResponse,
 				"com.liferay.content.marketing.platform.web.internal." +
 					"fragment.renderer." +
-						"ViewProjectTasksJSPSectionFragmentRenderer",
-				httpServletRequest, httpServletResponse),
+						"ViewProjectTasksJSPSectionFragmentRenderer"),
 			_renderFragment(
+				httpServletRequest, httpServletResponse,
 				"com.liferay.content.marketing.platform.web.internal." +
 					"fragment.renderer." +
-						"ViewWorkflowTasksJSPSectionFragmentRenderer",
-				httpServletRequest, httpServletResponse),
+						"ViewWorkflowTasksJSPSectionFragmentRenderer"),
 			_renderFragment(
+				httpServletRequest, httpServletResponse,
 				"com.liferay.content.marketing.platform.web.internal." +
-					"fragment.renderer." +
-						"WorkflowTasksOverviewComponentSectionFragmentRenderer",
-				httpServletRequest, httpServletResponse));
+					"fragment.renderer.WorkflowTasksOverview" +
+						"ComponentSectionFragmentRenderer"));
 	}
 
 	@Reference

@@ -77,8 +77,6 @@ public class ViewTasksJSPSectionFragmentRendererTest {
 			"com.liferay.site.cms.site.initializer.internal.display.context." +
 				"ViewTasksDisplayContext");
 
-		Assert.assertNotNull(viewTasksDisplayContext);
-
 		boolean cmpEnabled = ReflectionTestUtil.invoke(
 			viewTasksDisplayContext, "isCMPEnabled", new Class<?>[0]);
 
