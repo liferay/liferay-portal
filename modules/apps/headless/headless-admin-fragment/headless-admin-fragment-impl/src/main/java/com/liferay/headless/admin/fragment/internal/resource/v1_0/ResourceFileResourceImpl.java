@@ -14,10 +14,10 @@ import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
 import com.liferay.fragment.constants.FragmentActionKeys;
 import com.liferay.fragment.constants.FragmentConstants;
-import com.liferay.fragment.helper.FragmentCollectionHelper;
 import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.service.FragmentCollectionLocalService;
 import com.liferay.fragment.service.FragmentCollectionService;
+import com.liferay.fragment.util.FragmentCollectionUtil;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.headless.admin.fragment.dto.v1_0.FileURLReference;
 import com.liferay.headless.admin.fragment.dto.v1_0.ResourceFile;
@@ -354,7 +354,7 @@ public class ResourceFileResourceImpl extends BaseResourceFileResourceImpl {
 			fileEntry.getFolderId());
 
 		FragmentCollection fragmentCollection =
-			_fragmentCollectionHelper.getFragmentCollection(dlFolder);
+			FragmentCollectionUtil.getFragmentCollection(dlFolder);
 
 		if (fragmentCollection == null) {
 			throw new NoSuchFileEntryException(
@@ -492,9 +492,6 @@ public class ResourceFileResourceImpl extends BaseResourceFileResourceImpl {
 
 	@Reference
 	private DTOConverterRegistry _dtoConverterRegistry;
-
-	@Reference
-	private FragmentCollectionHelper _fragmentCollectionHelper;
 
 	@Reference
 	private FragmentCollectionLocalService _fragmentCollectionLocalService;

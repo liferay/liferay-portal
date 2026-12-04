@@ -10,8 +10,8 @@ import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
 import com.liferay.exportimport.attachment.ExportImportAttachmentManager;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
-import com.liferay.fragment.helper.FragmentCollectionHelper;
 import com.liferay.fragment.model.FragmentCollection;
+import com.liferay.fragment.util.FragmentCollectionUtil;
 import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.headless.admin.fragment.dto.v1_0.FileURLReference;
@@ -65,7 +65,7 @@ public class ResourceFileDTOConverter
 
 		UnsafeSupplierValue<FragmentCollection, Exception>
 			fragmentCollectionUnsafeSupplierValue = new UnsafeSupplierValue<>(
-				() -> _fragmentCollectionHelper.getFragmentCollection(
+				() -> FragmentCollectionUtil.getFragmentCollection(
 					dlFolderUnsafeSupplierValue.getValue()));
 		UnsafeSupplierValue<DLFolder, Exception>
 			resourceDLFolderUnsafeSupplierValue = new UnsafeSupplierValue<>(
@@ -218,9 +218,6 @@ public class ResourceFileDTOConverter
 
 	@Reference
 	private File _file;
-
-	@Reference
-	private FragmentCollectionHelper _fragmentCollectionHelper;
 
 	@Reference(
 		target = "(component.name=com.liferay.headless.admin.fragment.internal.dto.v1_0.converter.FragmentSetDTOConverter)"

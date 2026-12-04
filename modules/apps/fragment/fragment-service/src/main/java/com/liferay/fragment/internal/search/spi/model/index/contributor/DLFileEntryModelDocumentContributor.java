@@ -7,8 +7,8 @@ package com.liferay.fragment.internal.search.spi.model.index.contributor;
 
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
-import com.liferay.fragment.helper.FragmentCollectionHelper;
 import com.liferay.fragment.model.FragmentCollection;
+import com.liferay.fragment.util.FragmentCollectionUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -32,7 +32,7 @@ public class DLFileEntryModelDocumentContributor
 	public void contribute(Document document, DLFileEntry dlFileEntry) {
 		try {
 			FragmentCollection fragmentCollection =
-				_fragmentCollectionHelper.getFragmentCollection(
+				FragmentCollectionUtil.getFragmentCollection(
 					_dlFolderLocalService.fetchDLFolder(
 						dlFileEntry.getFolderId()));
 
@@ -55,8 +55,5 @@ public class DLFileEntryModelDocumentContributor
 
 	@Reference
 	private DLFolderLocalService _dlFolderLocalService;
-
-	@Reference
-	private FragmentCollectionHelper _fragmentCollectionHelper;
 
 }

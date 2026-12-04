@@ -9,9 +9,9 @@ import com.liferay.document.library.kernel.exception.NoSuchFolderException;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLFolderLocalServiceUtil;
-import com.liferay.fragment.helper.FragmentCollectionHelperUtil;
 import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.service.FragmentCollectionServiceUtil;
+import com.liferay.fragment.util.FragmentCollectionUtil;
 import com.liferay.headless.admin.fragment.dto.v1_0.ResourceFolder;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -59,7 +59,7 @@ public class ResourceFolderUtil {
 
 	public static void checkResourceFolder(DLFolder dlFolder) throws Exception {
 		FragmentCollection fragmentCollection =
-			FragmentCollectionHelperUtil.getFragmentCollection(dlFolder);
+			FragmentCollectionUtil.getFragmentCollection(dlFolder);
 
 		if (fragmentCollection == null) {
 			throw new NoSuchFolderException(
@@ -124,7 +124,7 @@ public class ResourceFolderUtil {
 		}
 
 		FragmentCollection parentFragmentCollection =
-			FragmentCollectionHelperUtil.getFragmentCollection(parentDLFolder);
+			FragmentCollectionUtil.getFragmentCollection(parentDLFolder);
 
 		if (parentFragmentCollection == null) {
 			throw new IllegalArgumentException(

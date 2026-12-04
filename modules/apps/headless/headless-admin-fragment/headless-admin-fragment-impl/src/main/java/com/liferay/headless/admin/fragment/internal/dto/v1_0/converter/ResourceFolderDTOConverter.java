@@ -7,8 +7,8 @@ package com.liferay.headless.admin.fragment.internal.dto.v1_0.converter;
 
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
-import com.liferay.fragment.helper.FragmentCollectionHelper;
 import com.liferay.fragment.model.FragmentCollection;
+import com.liferay.fragment.util.FragmentCollectionUtil;
 import com.liferay.headless.admin.fragment.dto.v1_0.FragmentSet;
 import com.liferay.headless.admin.fragment.dto.v1_0.ResourceFolder;
 import com.liferay.headless.admin.fragment.internal.dto.v1_0.util.CreatorUtil;
@@ -40,8 +40,7 @@ public class ResourceFolderDTOConverter
 
 		UnsafeSupplierValue<FragmentCollection, Exception>
 			fragmentCollectionUnsafeSupplierValue = new UnsafeSupplierValue<>(
-				() -> _fragmentCollectionHelper.getFragmentCollection(
-					dlFolder));
+				() -> FragmentCollectionUtil.getFragmentCollection(dlFolder));
 		UnsafeSupplierValue<DLFolder, Exception>
 			parentDLFolderUnsafeSupplierValue = new UnsafeSupplierValue<>(
 				() -> ResourceFolderUtil.getResourceDLFolder(
@@ -112,9 +111,6 @@ public class ResourceFolderDTOConverter
 
 	@Reference
 	private DLFolderLocalService _dlFolderLocalService;
-
-	@Reference
-	private FragmentCollectionHelper _fragmentCollectionHelper;
 
 	@Reference(
 		target = "(component.name=com.liferay.headless.admin.fragment.internal.dto.v1_0.converter.FragmentSetDTOConverter)"
