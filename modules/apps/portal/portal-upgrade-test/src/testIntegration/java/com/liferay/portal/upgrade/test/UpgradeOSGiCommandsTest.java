@@ -520,7 +520,7 @@ public class UpgradeOSGiCommandsTest {
 
 			Assert.assertEquals(
 				StringBundler.concat(
-					"There is no upgrade path for ", bundleSymbolicName,
+					"No upgrade path was found for ", bundleSymbolicName,
 					" from 1.0.0 to ", toVersionString),
 				message);
 

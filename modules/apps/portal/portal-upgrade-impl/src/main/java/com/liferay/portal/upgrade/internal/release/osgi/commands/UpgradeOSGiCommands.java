@@ -58,8 +58,8 @@ public class UpgradeOSGiCommands implements OSGiCommands {
 	}
 
 	@Descriptor(
-		"Describe the pending upgrades as JSON, or every registered upgrade " +
-			"with --full, optionally only for the given modules"
+		"List pending upgrades as JSON for all modules or specific modules, " +
+			"or all registered upgrade processes with --full"
 	)
 	public String describe(String... arguments) {
 		Set<String> bundleSymbolicNames = new HashSet<>();
@@ -154,7 +154,7 @@ public class UpgradeOSGiCommands implements OSGiCommands {
 
 		if (pathUpgradeInfos.isEmpty()) {
 			return StringBundler.concat(
-				"There is no upgrade path for ", bundleSymbolicName, " from ",
+				"No upgrade path was found for ", bundleSymbolicName, " from ",
 				schemaVersionString, " to ", toVersionString);
 		}
 
