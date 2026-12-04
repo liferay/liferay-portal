@@ -75,11 +75,13 @@ public class LayoutSetPrototypeHelperTest {
 	public void testGetDuplicatedFriendlyURLLayoutsLayoutSetPrototypeLayoutBeforePropagate()
 		throws Exception {
 
+		String name = RandomTestUtil.randomString();
+
 		Layout siteLayout = LayoutTestUtil.addTypePortletLayout(
-			_group.getGroupId(), "test", false);
+			_group.getGroupId(), name, false);
 
 		Layout layoutSetPrototypeLayout = LayoutTestUtil.addTypePortletLayout(
-			_layoutSetPrototypeGroup.getGroupId(), "test", true);
+			_layoutSetPrototypeGroup.getGroupId(), name, true);
 
 		List<Layout> conflictLayouts =
 			_layoutSetPrototypeHelper.getDuplicatedFriendlyURLLayouts(
@@ -97,11 +99,13 @@ public class LayoutSetPrototypeHelperTest {
 	public void testGetDuplicatedFriendlyURLLayoutsSiteLayoutBeforePropagate()
 		throws Exception {
 
+		String name = RandomTestUtil.randomString();
+
 		Layout siteLayout = LayoutTestUtil.addTypePortletLayout(
-			_group.getGroupId(), "test", false);
+			_group.getGroupId(), name, false);
 
 		Layout layoutSetPrototypeLayout = LayoutTestUtil.addTypePortletLayout(
-			_layoutSetPrototypeGroup.getGroupId(), "test", true);
+			_layoutSetPrototypeGroup.getGroupId(), name, true);
 
 		List<Layout> conflicts =
 			_layoutSetPrototypeHelper.getDuplicatedFriendlyURLLayouts(
