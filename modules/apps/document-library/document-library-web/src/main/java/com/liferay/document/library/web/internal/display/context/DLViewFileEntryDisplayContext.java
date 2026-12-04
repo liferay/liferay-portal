@@ -21,7 +21,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.lock.Lock;
-import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.repository.capabilities.CommentCapability;
 import com.liferay.portal.kernel.repository.model.FileEntry;
@@ -156,11 +155,9 @@ public class DLViewFileEntryDisplayContext {
 		PermissionChecker permissionChecker =
 			_themeDisplay.getPermissionChecker();
 
-		User user = permissionChecker.getUser();
-
 		if ((_themeDisplay.getUserId() == fileEntry.getUserId()) ||
 			permissionChecker.isContentReviewer(
-				user.getCompanyId(), _themeDisplay.getScopeGroupId()) ||
+				fileEntry.getCompanyId(), fileEntry.getGroupId()) ||
 			DLFileEntryPermission.contains(
 				permissionChecker, fileEntry, ActionKeys.UPDATE)) {
 

@@ -44,7 +44,7 @@ fileEntry = fileEntry.toEscapedModel();
 
 FileVersion latestFileVersion = fileEntry.getFileVersion();
 
-if ((user.getUserId() == fileEntry.getUserId()) || permissionChecker.isContentReviewer(user.getCompanyId(), scopeGroupId) || DLFileEntryPermission.contains(permissionChecker, fileEntry, ActionKeys.UPDATE)) {
+if ((user.getUserId() == fileEntry.getUserId()) || permissionChecker.isContentReviewer(fileEntry.getCompanyId(), fileEntry.getGroupId()) || DLFileEntryPermission.contains(permissionChecker, fileEntry, ActionKeys.UPDATE)) {
 	latestFileVersion = fileEntry.getLatestFileVersion();
 }
 

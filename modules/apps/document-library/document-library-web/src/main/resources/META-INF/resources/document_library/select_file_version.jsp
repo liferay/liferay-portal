@@ -13,7 +13,7 @@ FileVersion fileVersion = (FileVersion)request.getAttribute(WebKeys.DOCUMENT_LIB
 
 int status = WorkflowConstants.STATUS_APPROVED;
 
-if ((user.getUserId() == fileEntry.getUserId()) || permissionChecker.isContentReviewer(user.getCompanyId(), scopeGroupId)) {
+if ((user.getUserId() == fileEntry.getUserId()) || permissionChecker.isContentReviewer(fileEntry.getCompanyId(), fileEntry.getGroupId())) {
 	status = WorkflowConstants.STATUS_ANY;
 }
 %>

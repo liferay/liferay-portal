@@ -135,8 +135,7 @@ public class DLViewEntryHistoryDisplayContext {
 
 		if ((user.getUserId() == _fileEntry.getUserId()) ||
 			permissionChecker.isContentReviewer(
-				_themeDisplay.getCompanyId(),
-				_themeDisplay.getScopeGroupId())) {
+				_fileEntry.getCompanyId(), _fileEntry.getGroupId())) {
 
 			status = WorkflowConstants.STATUS_ANY;
 		}
