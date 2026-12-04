@@ -44,13 +44,16 @@ import com.liferay.portal.template.react.renderer.ReactRenderer;
 import com.liferay.product.navigation.control.menu.BaseProductNavigationControlMenuEntry;
 import com.liferay.product.navigation.control.menu.ProductNavigationControlMenuEntry;
 import com.liferay.product.navigation.control.menu.constants.ProductNavigationControlMenuCategoryKeys;
+import com.liferay.segments.constants.SegmentsEntryConstants;
 import com.liferay.segments.constants.SegmentsPortletKeys;
 import com.liferay.segments.experiment.web.internal.constants.ProductNavigationControlMenuEntryConstants;
 import com.liferay.segments.experiment.web.internal.events.LogoutPreAction;
 import com.liferay.segments.experiment.web.internal.template.SegmentsExperimentTemplateContextContributor;
 import com.liferay.segments.manager.SegmentsExperienceManager;
+import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.model.SegmentsExperiment;
+import com.liferay.segments.service.SegmentsEntryLocalService;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 import com.liferay.segments.service.SegmentsExperimentService;
 import com.liferay.taglib.util.BodyBottomTag;
@@ -69,6 +72,7 @@ import java.io.Writer;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.ResourceBundle;
 
 import org.osgi.framework.BundleContext;
@@ -224,6 +228,24 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 			layoutMode.equals(Constants.HISTORY)) {
 
 			return false;
+		}
+
+		SegmentsExperience segmentsExperience =
+			_segmentsExperienceLocalService.fetchSegmentsExperience(
+				_getSelectedSegmentsExperienceId(httpServletRequest));
+
+		if (segmentsExperience != null) {
+			SegmentsEntry segmentsEntry =
+				_segmentsEntryLocalService.fetchSegmentsEntry(
+					segmentsExperience.getSegmentsEntryId());
+
+			if ((segmentsEntry != null) &&
+				Objects.equals(
+					segmentsEntry.getSource(),
+					SegmentsEntryConstants.SOURCE_AUDIENCE)) {
+
+				return false;
+			}
 		}
 
 		PortalPreferences portalPreferences =
@@ -510,6 +532,9 @@ public class SegmentsExperimentProductNavigationControlMenuEntry
 
 	@Reference
 	private ReactRenderer _reactRenderer;
+
+	@Reference
+	private SegmentsEntryLocalService _segmentsEntryLocalService;
 
 	@Reference
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
