@@ -10,6 +10,7 @@ import com.liferay.headless.admin.user.client.dto.v1_0.Segment;
 import com.liferay.headless.admin.user.client.pagination.Page;
 import com.liferay.headless.admin.user.client.pagination.Pagination;
 import com.liferay.headless.admin.user.client.resource.v1_0.SegmentResource;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -21,11 +22,15 @@ import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.search.test.rule.SearchTestRule;
 import com.liferay.portal.test.rule.SynchronousMailTestRule;
 import com.liferay.segments.constants.SegmentsEntryConstants;
@@ -146,6 +151,14 @@ public class SegmentResourceTest extends BaseSegmentResourceTestCase {
 		Assert.assertEquals(1, page.getTotalCount());
 	}
 
+	@Override
+	@Test
+	public void testGetSiteUserAccountSegmentsPage() throws Exception {
+		super.testGetSiteUserAccountSegmentsPage();
+
+		_testGetSiteUserAccountSegmentsPageWithAudienceSegmentsEntry();
+	}
+
 	@Rule
 	public SearchTestRule searchTestRule = new SearchTestRule();
 
@@ -207,6 +220,46 @@ public class SegmentResourceTest extends BaseSegmentResourceTestCase {
 				segment.getCriteria(), segment.getSource(),
 				ServiceContextTestUtil.getServiceContext(
 					siteId, _adminUser.getUserId())));
+	}
+
+	private void _testGetSiteUserAccountSegmentsPageWithAudienceSegmentsEntry()
+		throws Exception {
+
+		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(), null,
+			null, SegmentsEntryConstants.SOURCE_AUDIENCE,
+			ServiceContextTestUtil.getServiceContext(
+				testGroup.getGroupId(), _adminUser.getUserId()));
+
+		String cookieValue = URLCodec.encodeURL(
+			JSONUtil.put(
+				segmentsEntry.getExternalReferenceCode()
+			).toString());
+
+		User user = UserTestUtil.getAdminUser(testCompany.getCompanyId());
+
+		SegmentResource segmentResource = SegmentResource.builder(
+		).authentication(
+			user.getEmailAddress(), PropsValues.DEFAULT_ADMIN_PASSWORD
+		).endpoint(
+			testCompany.getVirtualHostname(),
+			PortalUtil.getPortalServerPort(false), "http"
+		).header(
+			"Cookie", "com.liferay.frontend.js.audiences=" + cookieValue
+		).locale(
+			LocaleUtil.getDefault()
+		).build();
+
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					false, "LPD-78863")) {
+
+			Page<Segment> segmentsPage =
+				segmentResource.getSiteUserAccountSegmentsPage(
+					testGroup.getGroupId(), _user.getUserId());
+
+			Assert.assertEquals(0, segmentsPage.getTotalCount());
+		}
 	}
 
 	private Segment _toSegment(SegmentsEntry segmentsEntry) {
