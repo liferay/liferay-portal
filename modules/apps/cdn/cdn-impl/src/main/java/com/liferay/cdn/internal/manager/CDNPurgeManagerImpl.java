@@ -351,6 +351,20 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	}
 
 	private void _purge(
+		CDNConfiguration cdnConfiguration, Set<String> cacheTags,
+		long companyId, long groupId, boolean hardPurge, boolean purgeAll) {
+
+		TransactionCallbackUtil.registerCommitCallback(
+			() -> {
+				_add(
+					cacheTags, cdnConfiguration.coalesceWindow(), companyId,
+					groupId, hardPurge, purgeAll);
+
+				return null;
+			});
+	}
+
+	private void _purge(
 		Set<String> cacheTags, long companyId, long groupId, boolean hardPurge,
 		boolean purgeAll) {
 
@@ -359,16 +373,9 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 		}
 
 		try {
-			CDNConfiguration cdnConfiguration = _getCDNConfiguration(companyId);
-
-			TransactionCallbackUtil.registerCommitCallback(
-				() -> {
-					_add(
-						cacheTags, cdnConfiguration.coalesceWindow(), companyId,
-						groupId, hardPurge, purgeAll);
-
-					return null;
-				});
+			_purge(
+				_getCDNConfiguration(companyId), cacheTags, companyId, groupId,
+				hardPurge, purgeAll);
 		}
 		catch (ConfigurationException configurationException) {
 			_log.error(configurationException);
