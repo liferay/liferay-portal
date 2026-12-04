@@ -4609,6 +4609,7 @@ public class Mutation {
 			});
 	}
 
+	@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-118650")
 	@GraphQLField(
 		description = "Deletes the navigation menu and returns a 204 if the operation succeeds"
 	)
@@ -4625,6 +4626,7 @@ public class Mutation {
 		return true;
 	}
 
+	@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-118650")
 	@GraphQLField
 	public Response deleteNavigationMenuBatch(
 			@GraphQLName("callbackURL") String callbackURL,
@@ -4639,6 +4641,7 @@ public class Mutation {
 					callbackURL, object));
 	}
 
+	@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-118650")
 	@GraphQLField(
 		description = "Deletes the navigation menu by external reference code and returns a 204 if the operation succeeds"
 	)
@@ -4658,6 +4661,7 @@ public class Mutation {
 		return true;
 	}
 
+	@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-118650")
 	@GraphQLField(description = "Creates a new navigation menu.")
 	public NavigationMenu createSiteNavigationMenu(
 			@GraphQLName("siteKey") @NotEmpty String siteKey,
@@ -4672,6 +4676,7 @@ public class Mutation {
 					Long.valueOf(siteKey), navigationMenu));
 	}
 
+	@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-118650")
 	@GraphQLField
 	public Response createSiteNavigationMenuBatch(
 			@GraphQLName("siteKey") @NotEmpty String siteKey,
@@ -4687,6 +4692,7 @@ public class Mutation {
 					Long.valueOf(siteKey), callbackURL, object));
 	}
 
+	@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-118650")
 	@GraphQLField
 	public Response createSiteNavigationMenusPageExportBatch(
 			@GraphQLName("siteKey") @NotEmpty String siteKey,
@@ -4710,6 +4716,7 @@ public class Mutation {
 					callbackURL, contentType, fieldNames));
 	}
 
+	@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-118650")
 	@GraphQLField(
 		description = "Replaces the navigation menu with the information sent in the request body. Any missing fields are deleted, unless they are required."
 	)
@@ -4725,6 +4732,7 @@ public class Mutation {
 				navigationMenuId, navigationMenu));
 	}
 
+	@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-118650")
 	@GraphQLField
 	public Response updateNavigationMenuBatch(
 			@GraphQLName("callbackURL") String callbackURL,
@@ -4739,6 +4747,7 @@ public class Mutation {
 					callbackURL, object));
 	}
 
+	@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-118650")
 	@GraphQLField
 	public java.util.Collection<com.liferay.portal.vulcan.permission.Permission>
 			updateNavigationMenuPermissionsPage(
@@ -4760,6 +4769,7 @@ public class Mutation {
 			});
 	}
 
+	@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-118650")
 	@GraphQLField(
 		description = "Updates the navigation menu with the given external reference code or creates it if it does not exist."
 	)
@@ -4779,6 +4789,7 @@ public class Mutation {
 						navigationMenu));
 	}
 
+	@com.liferay.portal.vulcan.feature.flag.FeatureFlag("LPD-118650")
 	@GraphQLField
 	public java.util.Collection<com.liferay.portal.vulcan.permission.Permission>
 			updateSiteNavigationMenuPermissionsPage(
@@ -6963,4 +6974,4 @@ public class Mutation {
 		_vulcanBatchEngineImportTaskResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1524934042
+// LIFERAY-REST-BUILDER-HASH:813874897
