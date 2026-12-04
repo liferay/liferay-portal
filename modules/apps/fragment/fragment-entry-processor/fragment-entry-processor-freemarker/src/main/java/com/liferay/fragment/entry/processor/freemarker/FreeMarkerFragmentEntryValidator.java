@@ -18,6 +18,8 @@ import com.liferay.portal.configuration.module.configuration.ConfigurationProvid
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
@@ -141,8 +143,12 @@ public class FreeMarkerFragmentEntryValidator
 			template.processTemplate(new DummyWriter());
 		}
 		catch (TemplateException templateException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(templateException);
+			}
+
 			throw new FragmentEntryContentException(
-				_getMessage(templateException, locale), templateException);
+				_getMessage(templateException, locale));
 		}
 		finally {
 			httpServletRequest.setAttribute(
@@ -173,6 +179,9 @@ public class FreeMarkerFragmentEntryValidator
 
 		return false;
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		FreeMarkerFragmentEntryValidator.class);
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
