@@ -49,6 +49,78 @@ public class BaseJobTest extends com.liferay.jenkins.results.parser.Test {
 			jenkinsMaster
 		);
 
+		String buildURL1 = RandomTestUtil.randomString();
+		String buildURL2 = RandomTestUtil.randomString();
+		String buildURL3 = RandomTestUtil.randomString();
+
+		Mockito.doReturn(
+			Arrays.asList(buildURL3, buildURL2, buildURL1)
+		).when(
+			baseJob
+		).getBuildHistoryURLs(
+			jenkinsMaster
+		);
+
+		Build build1 = Mockito.mock(Build.class);
+		Build build3 = Mockito.mock(Build.class);
+
+		try (MockedStatic<BuildFactory> buildFactoryMockedStatic =
+				Mockito.mockStatic(BuildFactory.class);
+			MockedStatic<JenkinsAPIUtil> jenkinsAPIUtilMockedStatic =
+				Mockito.mockStatic(JenkinsAPIUtil.class)) {
+
+			buildFactoryMockedStatic.when(
+				() -> BuildFactory.newBuild(buildURL1, (Build)null)
+			).thenReturn(
+				build1
+			);
+
+			buildFactoryMockedStatic.when(
+				() -> BuildFactory.newBuild(buildURL3, (Build)null)
+			).thenReturn(
+				build3
+			);
+
+			jenkinsAPIUtilMockedStatic.when(
+				() -> JenkinsAPIUtil.isBuildAvailable(buildURL1)
+			).thenReturn(
+				true
+			);
+
+			jenkinsAPIUtilMockedStatic.when(
+				() -> JenkinsAPIUtil.isBuildAvailable(buildURL2)
+			).thenReturn(
+				false
+			);
+
+			jenkinsAPIUtilMockedStatic.when(
+				() -> JenkinsAPIUtil.isBuildAvailable(buildURL3)
+			).thenReturn(
+				true
+			);
+
+			Assert.assertEquals(
+				Arrays.asList(build3, build1),
+				baseJob.getBuildHistory(jenkinsMaster));
+
+			buildFactoryMockedStatic.verify(
+				() -> BuildFactory.newBuild(buildURL2, (Build)null),
+				Mockito.never());
+		}
+	}
+
+	@Test
+	public void testGetBuildHistoryURLs() {
+		BaseJob baseJob = Mockito.mock(BaseJob.class);
+		JenkinsMaster jenkinsMaster = Mockito.mock(JenkinsMaster.class);
+
+		Mockito.doCallRealMethod(
+		).when(
+			baseJob
+		).getBuildHistoryURLs(
+			jenkinsMaster
+		);
+
 		Mockito.doReturn(
 			new JSONObject(
 			).put(
@@ -96,47 +168,17 @@ public class BaseJobTest extends com.liferay.jenkins.results.parser.Test {
 		String jobURL = JenkinsResultsParserUtil.combine(
 			jenkinsMasterURL, "/job/", jobName, "/");
 
-		Build build1 = Mockito.mock(Build.class);
-		Build build3 = Mockito.mock(Build.class);
-
 		try (MockedStatic<BuildFactory> buildFactoryMockedStatic =
 				Mockito.mockStatic(BuildFactory.class);
 			MockedStatic<JenkinsAPIUtil> jenkinsAPIUtilMockedStatic =
 				Mockito.mockStatic(JenkinsAPIUtil.class)) {
 
-			buildFactoryMockedStatic.when(
-				() -> BuildFactory.newBuild(jobURL + "1", (Build)null)
-			).thenReturn(
-				build1
-			);
-
-			buildFactoryMockedStatic.when(
-				() -> BuildFactory.newBuild(jobURL + "3", (Build)null)
-			).thenReturn(
-				build3
-			);
-
-			jenkinsAPIUtilMockedStatic.when(
-				() -> JenkinsAPIUtil.isBuildAvailable(jobURL + "1")
-			).thenReturn(
-				true
-			);
-
-			jenkinsAPIUtilMockedStatic.when(
-				() -> JenkinsAPIUtil.isBuildAvailable(jobURL + "2")
-			).thenReturn(
-				false
-			);
-
-			jenkinsAPIUtilMockedStatic.when(
-				() -> JenkinsAPIUtil.isBuildAvailable(jobURL + "3")
-			).thenReturn(
-				true
-			);
-
 			Assert.assertEquals(
-				Arrays.asList(build3, build1),
-				baseJob.getBuildHistory(jenkinsMaster));
+				Arrays.asList(jobURL + "3", jobURL + "2", jobURL + "1"),
+				baseJob.getBuildHistoryURLs(jenkinsMaster));
+
+			buildFactoryMockedStatic.verifyNoInteractions();
+			jenkinsAPIUtilMockedStatic.verifyNoInteractions();
 		}
 	}
 
