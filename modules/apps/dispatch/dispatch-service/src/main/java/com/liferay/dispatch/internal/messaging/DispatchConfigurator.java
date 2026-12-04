@@ -11,6 +11,7 @@ import com.liferay.dispatch.executor.DispatchTaskClusterMode;
 import com.liferay.dispatch.internal.util.DispatchTriggerSchedulerUtil;
 import com.liferay.dispatch.model.DispatchTrigger;
 import com.liferay.dispatch.service.DispatchTriggerLocalService;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.portal.kernel.cluster.BaseClusterMasterTokenTransitionListener;
 import com.liferay.portal.kernel.cluster.ClusterMasterExecutor;
 import com.liferay.portal.kernel.cluster.ClusterMasterTokenTransitionListener;
@@ -31,7 +32,6 @@ import java.util.List;
 import java.util.concurrent.ThreadPoolExecutor;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -46,11 +46,17 @@ public class DispatchConfigurator {
 	@Activate
 	protected void activate(BundleContext bundleContext) {
 		if (_clusterMasterExecutor.isEnabled()) {
-			_dispatchClusterMasterTokenTransitionListener =
-				new DispatchClusterMasterTokenTransitionListener();
+			ClusterMasterTokenTransitionListener
+				clusterMasterTokenTransitionListener =
+					new DispatchClusterMasterTokenTransitionListener();
 
 			_clusterMasterExecutor.addClusterMasterTokenTransitionListener(
-				_dispatchClusterMasterTokenTransitionListener);
+				clusterMasterTokenTransitionListener);
+
+			_activationScope.add(
+				clusterMasterTokenTransitionListener,
+				_clusterMasterExecutor::
+					removeClusterMasterTokenTransitionListener);
 		}
 
 		DestinationConfiguration destinationConfiguration =
@@ -81,11 +87,12 @@ public class DispatchConfigurator {
 		Destination destination = _destinationFactory.createDestination(
 			destinationConfiguration);
 
-		_serviceRegistration = bundleContext.registerService(
-			Destination.class, destination,
-			HashMapDictionaryBuilder.<String, Object>put(
-				"destination.name", destination.getName()
-			).build());
+		_activationScope.add(
+			bundleContext.registerService(
+				Destination.class, destination,
+				HashMapDictionaryBuilder.<String, Object>put(
+					"destination.name", destination.getName()
+				).build()));
 
 		_addScheduledJobs(_getDispatchTaskClusterModes());
 	}
@@ -94,12 +101,7 @@ public class DispatchConfigurator {
 	protected void deactivate() {
 		_deleteScheduledJobs(_getDispatchTaskClusterModes());
 
-		_serviceRegistration.unregister();
-
-		if (_clusterMasterExecutor.isEnabled()) {
-			_clusterMasterExecutor.removeClusterMasterTokenTransitionListener(
-				_dispatchClusterMasterTokenTransitionListener);
-		}
+		_activationScope.close();
 	}
 
 	private void _addScheduledJobs(
@@ -179,22 +181,19 @@ public class DispatchConfigurator {
 	private static final Log _log = LogFactoryUtil.getLog(
 		DispatchConfigurator.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
+
 	@Reference
 	private ClusterMasterExecutor _clusterMasterExecutor;
 
 	@Reference
 	private DestinationFactory _destinationFactory;
 
-	private ClusterMasterTokenTransitionListener
-		_dispatchClusterMasterTokenTransitionListener;
-
 	@Reference
 	private DispatchTriggerLocalService _dispatchTriggerLocalService;
 
 	@Reference
 	private SchedulerEngineHelper _schedulerEngineHelper;
-
-	private ServiceRegistration<Destination> _serviceRegistration;
 
 	@Reference
 	private TriggerFactory _triggerFactory;

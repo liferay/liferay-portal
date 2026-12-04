@@ -22,7 +22,6 @@ import com.liferay.portal.kernel.scheduler.StorageType;
 import com.liferay.portal.kernel.scheduler.Trigger;
 import com.liferay.portal.kernel.scheduler.TriggerFactory;
 import com.liferay.portal.kernel.scheduler.messaging.SchedulerResponse;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -45,7 +44,6 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceRegistration;
 
 /**
  * @author Vendel Toreki
@@ -306,12 +304,6 @@ public class DispatchConfiguratorTest {
 			true
 		);
 
-		ServiceRegistration<Destination> serviceRegistration = Mockito.mock(
-			ServiceRegistration.class);
-
-		ReflectionTestUtil.setFieldValue(
-			_dispatchConfigurator, "_serviceRegistration", serviceRegistration);
-
 		_dispatchConfigurator.deactivate();
 
 		Mockito.verify(
@@ -345,12 +337,6 @@ public class DispatchConfiguratorTest {
 		).thenReturn(
 			false
 		);
-
-		ServiceRegistration<Destination> serviceRegistration = Mockito.mock(
-			ServiceRegistration.class);
-
-		ReflectionTestUtil.setFieldValue(
-			_dispatchConfigurator, "_serviceRegistration", serviceRegistration);
 
 		_dispatchConfigurator.deactivate();
 
