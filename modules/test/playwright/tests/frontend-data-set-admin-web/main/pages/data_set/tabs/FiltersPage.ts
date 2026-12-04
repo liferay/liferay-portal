@@ -68,7 +68,6 @@ export class FiltersPage {
 	private readonly newFilterForm: NewFilterForm;
 	readonly newSelectionFilterForm: NewSelectionFilterForm;
 	readonly page: Page;
-	readonly searchButton: Locator;
 	readonly searchInput: Locator;
 
 	constructor(page: Page) {
@@ -158,7 +157,6 @@ export class FiltersPage {
 				.filter({hasText: 'SourceRequired'}),
 		};
 		this.page = page;
-		this.searchButton = page.getByRole('button', {name: 'Search'});
 		this.searchInput = page
 			.locator('.management-bar')
 			.getByPlaceholder('Search');

@@ -149,8 +149,6 @@ test('Can create and delete a selection filter from picklist source', async ({
 			SELECTION_PICKLIST_NO_PRESELECTED_VALUES_FILTER_NAME
 		);
 
-		await filtersPage.searchButton.click();
-
 		await expect(
 			page.getByRole('cell', {
 				exact: true,
@@ -167,8 +165,6 @@ test('Can create and delete a selection filter from picklist source', async ({
 
 		await filtersPage.searchInput.click();
 		await filtersPage.searchInput.fill('');
-
-		await filtersPage.searchButton.click();
 	});
 
 	await test.step('Delete the filter, but cancel action', async () => {
