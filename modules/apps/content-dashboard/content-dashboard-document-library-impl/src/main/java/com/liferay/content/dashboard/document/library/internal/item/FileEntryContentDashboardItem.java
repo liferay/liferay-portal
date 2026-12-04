@@ -141,7 +141,7 @@ public class FileEntryContentDashboardItem
 
 		if ((user.getUserId() == _fileEntry.getUserId()) ||
 			permissionChecker.isContentReviewer(
-				user.getCompanyId(), themeDisplay.getScopeGroupId())) {
+				_fileEntry.getCompanyId(), _fileEntry.getGroupId())) {
 
 			status = WorkflowConstants.STATUS_ANY;
 		}

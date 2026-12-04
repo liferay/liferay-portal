@@ -131,7 +131,7 @@ public class JournalArticleContentDashboardItem
 
 		if ((user.getUserId() == _journalArticle.getUserId()) ||
 			permissionChecker.isContentReviewer(
-				user.getCompanyId(), themeDisplay.getScopeGroupId())) {
+				_journalArticle.getCompanyId(), _journalArticle.getGroupId())) {
 
 			status = WorkflowConstants.STATUS_ANY;
 		}

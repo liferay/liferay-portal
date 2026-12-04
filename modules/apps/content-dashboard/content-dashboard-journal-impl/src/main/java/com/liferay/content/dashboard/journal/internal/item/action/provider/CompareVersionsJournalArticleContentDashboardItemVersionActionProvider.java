@@ -14,7 +14,6 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -76,14 +75,12 @@ public class
 		PermissionChecker permissionChecker =
 			themeDisplay.getPermissionChecker();
 
-		User user = themeDisplay.getUser();
-
 		int count = _journalArticleService.getArticlesCountByArticleId(
 			journalArticle.getGroupId(), journalArticle.getArticleId());
 
 		if ((count > 1) &&
 			permissionChecker.isContentReviewer(
-				user.getCompanyId(), themeDisplay.getScopeGroupId())) {
+				journalArticle.getCompanyId(), journalArticle.getGroupId())) {
 
 			return true;
 		}
