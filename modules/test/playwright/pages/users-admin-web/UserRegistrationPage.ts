@@ -5,10 +5,13 @@
 
 import {Locator, Page} from '@playwright/test';
 
+import {waitForPageToBeLoaded} from '../../utils/waitForPageToBeLoaded';
+
 export class UserRegistrationPage {
 	readonly createAccountLink: Locator;
 	readonly emailAddressInput: Locator;
 	readonly firstNameInput: Locator;
+	readonly languageSelect: Locator;
 	readonly lastNameInput: Locator;
 	readonly page: Page;
 	readonly passwordInput: Locator;
@@ -26,6 +29,7 @@ export class UserRegistrationPage {
 			.filter({hasText: 'Screen Name'})
 			.getByLabel('Email Address');
 		this.firstNameInput = page.getByLabel('First Name');
+		this.languageSelect = page.getByLabel('Language');
 		this.lastNameInput = page.getByLabel('Last Name');
 		this.page = page;
 		this.passwordInput = page.getByLabel('Password').first();
@@ -33,5 +37,17 @@ export class UserRegistrationPage {
 		this.saveButton = page.getByRole('button', {name: 'Save'});
 		this.screenNameInput = page.getByLabel('Screen Name');
 		this.signInButton = page.getByRole('button', {name: 'Sign In'});
+	}
+
+	async goto(currentURL?: string) {
+		let url = '/web/guest/create-account';
+
+		if (currentURL) {
+			url += `?${new URLSearchParams({currentURL})}`;
+		}
+
+		await this.page.goto(url);
+
+		await waitForPageToBeLoaded(this.page);
 	}
 }
