@@ -573,11 +573,14 @@ public class ObjectEntryResourceCategorizationTest
 		Company company = companyLocalService.getCompany(
 			TestPropsValues.getCompanyId());
 
+		String randomString = RandomTestUtil.randomString(
+			UniqueStringRandomizerBumper.INSTANCE);
+
 		AssetVocabulary companyAssetVocabulary =
 			assetVocabularyLocalService.addVocabulary(
 				TestPropsValues.getUserId(), company.getGroupId(),
-				RandomTestUtil.randomString(
-					UniqueStringRandomizerBumper.INSTANCE),
+				StringBundler.concat(
+					"<b>\"", randomString, "\" & '", randomString, "'</b>"),
 				new ServiceContext());
 
 		ObjectDefinition objectDefinition = getObjectDefinition1();
@@ -594,6 +597,10 @@ public class ObjectEntryResourceCategorizationTest
 			assetVocabularyLocalService.updateAssetVocabulary(
 				companyAssetVocabulary);
 
+		String escapedTitle = StringBundler.concat(
+			"&lt;b&gt;&#34;", randomString, "&#34; &amp; &#39;", randomString,
+			"&#39;&lt;/b&gt;");
+
 		JSONAssert.assertEquals(
 			JSONUtil.put(
 				"status", "BAD_REQUEST"
@@ -601,7 +608,7 @@ public class ObjectEntryResourceCategorizationTest
 				"title",
 				String.format(
 					"Please select at least one category for <em>%s</em>.",
-					companyAssetVocabulary.getName())
+					escapedTitle)
 			).put(
 				"type", "AssetCategoryException"
 			).toString(),
@@ -629,7 +636,7 @@ public class ObjectEntryResourceCategorizationTest
 				"title",
 				String.format(
 					"You cannot select more than one category for <em>%s</em>.",
-					companyAssetVocabulary.getName())
+					escapedTitle)
 			).put(
 				"type", "AssetCategoryException"
 			).toString(),
