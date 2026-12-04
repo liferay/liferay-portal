@@ -176,7 +176,7 @@ public class AssetDisplayPageFriendlyURLProviderImplTest {
 
 	@Test
 	public void testGetFriendlyURLWithSiteLocale() throws Exception {
-		Set<Locale> availableLocales = _language.getAvailableLocales(
+		Set<Locale> availableLocales = _language.getCompanyAvailableLocales(
 			_group.getCompanyId());
 		Locale defaultLocale = LocaleUtil.getDefault();
 

@@ -301,7 +301,8 @@ public class LayoutSEOLinkManagerTest {
 	public void testGetLocalizedLayoutSEOLinksWithSiteLocale()
 		throws Exception {
 
-		Set<Locale> availableLocales = LanguageUtil.getAvailableLocales();
+		Set<Locale> availableLocales = LanguageUtil.getCompanyAvailableLocales(
+			TestPropsValues.getCompanyId());
 		Locale defaultLocale = LocaleUtil.getDefault();
 
 		try (SafeCloseable safeCloseable =
