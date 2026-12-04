@@ -16,6 +16,7 @@ import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.layout.display.page.LayoutDisplayPageObjectProvider;
 import com.liferay.layout.display.page.LayoutDisplayPageProvider;
 import com.liferay.layout.display.page.LayoutDisplayPageProviderRegistry;
+import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -182,6 +183,10 @@ public class CustomAssetDisplayPageFriendlyURLResolverTest {
 			_customAssetDisplayPageFriendlyURLResolver, "layoutLocalService",
 			layoutLocalService);
 
+		ReflectionTestUtil.setFieldValue(
+			_customAssetDisplayPageFriendlyURLResolver,
+			"_layoutPageTemplateEntryLocalService",
+			Mockito.mock(LayoutPageTemplateEntryLocalService.class));
 		ReflectionTestUtil.setFieldValue(
 			_customAssetDisplayPageFriendlyURLResolver,
 			"layoutPageTemplateEntryService",
