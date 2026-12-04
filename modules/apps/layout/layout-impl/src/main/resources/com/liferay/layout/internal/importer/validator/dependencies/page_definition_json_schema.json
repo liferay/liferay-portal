@@ -610,6 +610,9 @@
 				"fragmentImageClassPKReference": {
 					"$ref": "#/definitions/FragmentImageClassPKReference"
 				},
+				"fragmentImageConfiguration": {
+					"$ref": "#/definitions/FragmentImageConfiguration"
+				},
 				"title": {
 					"oneOf": [
 						{
@@ -651,6 +654,10 @@
 		"FragmentImageConfiguration": {
 			"additionalProperties": false,
 			"properties": {
+				"desktop": {
+					"title": "The desktop Schema",
+					"type": "string"
+				},
 				"landscapeMobile": {
 					"title": "The landscapeMobile Schema",
 					"type": "string"
