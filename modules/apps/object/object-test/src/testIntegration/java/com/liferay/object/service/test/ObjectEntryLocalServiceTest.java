@@ -13108,40 +13108,37 @@ public class ObjectEntryLocalServiceTest {
 
 			ObjectValidationRule objectValidationRule =
 				_addObjectValidationRule(
-					key, LocalizedMapUtil.getLocalizedMap(errorLabel), "");
+					key, LocalizedMapUtil.getLocalizedMap(errorLabel),
+					StringPool.BLANK);
 
-			try {
-				_addObjectEntry(
+			ModelListenerException modelListenerException = Assert.assertThrows(
+				ModelListenerException.class,
+				() -> _addObjectEntry(
 					HashMapBuilder.<String, Serializable>put(
 						"emailAddressRequired", RandomTestUtil.randomString()
 					).put(
 						"listTypeEntryKeyRequired", "listTypeEntryKey1"
-					).build());
+					).build()));
 
-				Assert.fail();
-			}
-			catch (ModelListenerException modelListenerException) {
-				ObjectValidationRuleEngineException
-					objectValidationRuleEngineException =
-						(ObjectValidationRuleEngineException)
-							modelListenerException.getCause();
+			ObjectValidationRuleEngineException
+				objectValidationRuleEngineException =
+					(ObjectValidationRuleEngineException)
+						modelListenerException.getCause();
 
-				List<ObjectValidationRuleResult> objectValidationRuleResults =
-					objectValidationRuleEngineException.
-						getObjectValidationRuleResults();
+			List<ObjectValidationRuleResult> objectValidationRuleResults =
+				objectValidationRuleEngineException.
+					getObjectValidationRuleResults();
 
-				_assertObjectValidationRuleResult(
-					GetterUtil.getString(errorMessage, errorLabel), null,
-					objectValidationRuleResults.get(0));
+			_assertObjectValidationRuleResult(
+				GetterUtil.getString(errorMessage, errorLabel), null,
+				objectValidationRuleResults.get(0));
 
-				Assert.assertEquals(
-					objectValidationRuleResults.toString(), 1,
-					objectValidationRuleResults.size());
-			}
-			finally {
-				_objectValidationRuleLocalService.deleteObjectValidationRule(
-					objectValidationRule);
-			}
+			Assert.assertEquals(
+				objectValidationRuleResults.toString(), 1,
+				objectValidationRuleResults.size());
+
+			_objectValidationRuleLocalService.deleteObjectValidationRule(
+				objectValidationRule);
 		}
 	}
 
