@@ -121,6 +121,7 @@ public class GetInfoItemFieldValueMVCResourceCommandTest {
 	public void testDoServeResourceWithExternalReferenceCode()
 		throws Exception {
 
+		String firstName = RandomTestUtil.randomString();
 		ObjectDefinition objectDefinition =
 			ObjectDefinitionTestUtil.publishObjectDefinition(
 				Collections.singletonList(
@@ -128,8 +129,6 @@ public class GetInfoItemFieldValueMVCResourceCommandTest {
 						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
 						ObjectFieldConstants.DB_TYPE_STRING,
 						RandomTestUtil.randomString(), "firstName")));
-
-		String firstName = RandomTestUtil.randomString();
 
 		ObjectEntry objectEntry = _objectEntryLocalService.addObjectEntry(
 			0, TestPropsValues.getUserId(),

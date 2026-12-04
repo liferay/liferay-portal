@@ -48,8 +48,6 @@ public class ContentPageEditorPortletTest {
 
 	@Before
 	public void setUp() {
-		_contentPageEditorPortlet = new ContentPageEditorPortlet();
-
 		ReflectionTestUtil.setFieldValue(
 			_contentPageEditorPortlet, "_layoutPermission", _layoutPermission);
 		ReflectionTestUtil.setFieldValue(
@@ -191,7 +189,8 @@ public class ContentPageEditorPortletTest {
 		return themeDisplay;
 	}
 
-	private ContentPageEditorPortlet _contentPageEditorPortlet;
+	private ContentPageEditorPortlet _contentPageEditorPortlet =
+		new ContentPageEditorPortlet();
 	private final LayoutPermission _layoutPermission = Mockito.mock(
 		LayoutPermission.class);
 	private final LayoutContentModelResourcePermission
