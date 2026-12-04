@@ -11,6 +11,10 @@ import DateInput from '../../../../src/main/resources/META-INF/resources/sxp_blu
 import '@testing-library/jest-dom';
 
 describe('DateInput', () => {
+	afterEach(() => {
+		Liferay.ThemeDisplay.getBCP47LanguageId.mockReturnValue('en-US');
+	});
+
 	it('allows selecting the current year', () => {
 		render(
 			<DateInput
@@ -29,5 +33,22 @@ describe('DateInput', () => {
 				name: currentYear,
 			})
 		).toBeInTheDocument();
+	});
+
+	it('shows the date in Latin digits for an Arabic user', () => {
+		Liferay.ThemeDisplay.getBCP47LanguageId.mockReturnValue('ar-SA');
+
+		render(
+			<DateInput
+				name="start_date"
+				setFieldTouched={() => {}}
+				setFieldValue={() => {}}
+				value={1609459200}
+			/>
+		);
+
+		expect(screen.getByPlaceholderText('MM/DD/YYYY')).toHaveValue(
+			'01/01/2021'
+		);
 	});
 });

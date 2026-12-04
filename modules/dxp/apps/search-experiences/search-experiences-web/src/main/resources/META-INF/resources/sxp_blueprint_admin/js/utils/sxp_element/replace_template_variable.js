@@ -76,7 +76,8 @@ export default function replaceTemplateVariable({
 						try {
 							configValue = dateUtils.format(
 								new Date(initialConfigValue * 1000),
-								config.typeOptions?.format || 'yyyyMMddhhmmss'
+								config.typeOptions?.format || 'yyyyMMddhhmmss',
+								'en-US'
 							);
 						}
 						catch {

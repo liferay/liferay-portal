@@ -6,6 +6,10 @@
 import replaceTemplateVariable from '../../../../src/main/resources/META-INF/resources/sxp_blueprint_admin/js/utils/sxp_element/replace_template_variable';
 
 describe('replaceTemplateVariable', () => {
+	afterEach(() => {
+		Liferay.ThemeDisplay.getBCP47LanguageId.mockReturnValue('en-US');
+	});
+
 	it('gets configurationEntry of date', () => {
 		expect(
 			replaceTemplateVariable({
@@ -121,6 +125,40 @@ describe('replaceTemplateVariable', () => {
 					lte: '20210103000000',
 				},
 			},
+		});
+	});
+
+	it('gets configurationEntry of date in Latin digits for an Arabic user', () => {
+		Liferay.ThemeDisplay.getBCP47LanguageId.mockReturnValue('ar-SA');
+
+		expect(
+			replaceTemplateVariable({
+				sxpElement: {
+					elementDefinition: {
+						configuration: {
+							start_date: '${configuration.start_date}',
+						},
+						uiConfiguration: {
+							fieldSets: [
+								{
+									fields: [
+										{
+											label: 'Create Date: From',
+											name: 'start_date',
+											type: 'date',
+										},
+									],
+								},
+							],
+						},
+					},
+				},
+				uiConfigurationValues: {
+					start_date: 1609459200,
+				},
+			})
+		).toEqual({
+			start_date: '20210101000000',
 		});
 	});
 

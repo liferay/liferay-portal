@@ -65,7 +65,11 @@ function DateInput({disabled, name, setFieldTouched, setFieldValue, value}) {
 				sizing="sm"
 				value={
 					value
-						? dateUtils.format(new Date(value * 1000), 'MM/dd/yyyy')
+						? dateUtils.format(
+								new Date(value * 1000),
+								'MM/dd/yyyy',
+								'en-US'
+							)
 						: ''
 				}
 				weekdaysShort={dateUtils.getWeekdaysShort()}
