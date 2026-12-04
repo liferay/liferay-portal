@@ -5,7 +5,7 @@
 
 import ClayList from '@clayui/list';
 import {openConfirmModal, openToast} from 'frontend-js-components-web';
-import {sub} from 'frontend-js-web';
+import {escapeHTML, sub} from 'frontend-js-web';
 import PropTypes from 'prop-types';
 import React, {useState} from 'react';
 import {DndProvider} from 'react-dnd';
@@ -26,7 +26,7 @@ const savePriority = async ({itemIndex, itemName, url}) => {
 		openToast({
 			message: sub(
 				Liferay.Language.get('variation-x-moved-to-position-x'),
-				itemName,
+				escapeHTML(itemName),
 				itemIndex + 1
 			),
 			type: 'success',
