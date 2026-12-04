@@ -241,8 +241,7 @@ public class DefaultCommentTreeDisplayContext
 			_discussionRequestHelper.getPermissionChecker();
 
 		return permissionChecker.isContentReviewer(
-			_discussionRequestHelper.getCompanyId(),
-			_discussionRequestHelper.getScopeGroupId());
+			_discussionComment.getCompanyId(), _discussionComment.getGroupId());
 	}
 
 	private boolean _isGroupAdmin() {
