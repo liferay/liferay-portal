@@ -85,9 +85,8 @@ public abstract class BaseCDNProviderTestCase {
 	public void testPurgeByCacheTags() throws Exception {
 		List<String> cacheTags = Arrays.asList(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString());
-		boolean softPurge = RandomTestUtil.randomBoolean();
-
 		CDNProvider cdnProvider = getCDNProvider();
+		boolean softPurge = RandomTestUtil.randomBoolean();
 
 		int actualResponseCode = cdnProvider.purgeByCacheTags(
 			cacheTags, companyId, softPurge);
