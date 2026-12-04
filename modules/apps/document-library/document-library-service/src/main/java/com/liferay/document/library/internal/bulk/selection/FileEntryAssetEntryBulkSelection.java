@@ -27,11 +27,11 @@ public class FileEntryAssetEntryBulkSelection
 	implements BulkSelection<AssetEntry> {
 
 	public FileEntryAssetEntryBulkSelection(
-		BulkSelection<FileEntry> fileEntryBulkSelection,
-		AssetEntryLocalService assetEntryLocalService) {
+		AssetEntryLocalService assetEntryLocalService,
+		BulkSelection<FileEntry> fileEntryBulkSelection) {
 
-		_fileEntryBulkSelection = fileEntryBulkSelection;
 		_assetEntryLocalService = assetEntryLocalService;
+		_fileEntryBulkSelection = fileEntryBulkSelection;
 	}
 
 	@Override

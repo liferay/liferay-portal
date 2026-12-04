@@ -23,15 +23,15 @@ public class SingleFileEntryBulkSelection
 	extends BaseSingleEntryBulkSelection<FileEntry> {
 
 	public SingleFileEntryBulkSelection(
-		long fileEntryId, Map<String, String[]> parameterMap,
-		DLAppService dlAppService,
-		AssetEntryLocalService assetEntryLocalService) {
+		AssetEntryLocalService assetEntryLocalService,
+		DLAppService dlAppService, long fileEntryId,
+		Map<String, String[]> parameterMap) {
 
 		super(fileEntryId, parameterMap);
 
-		_fileEntryId = fileEntryId;
-		_dlAppService = dlAppService;
 		_assetEntryLocalService = assetEntryLocalService;
+		_dlAppService = dlAppService;
+		_fileEntryId = fileEntryId;
 	}
 
 	@Override
@@ -44,7 +44,7 @@ public class SingleFileEntryBulkSelection
 	@Override
 	public BulkSelection<AssetEntry> toAssetEntryBulkSelection() {
 		return new FileEntryAssetEntryBulkSelection(
-			this, _assetEntryLocalService);
+			_assetEntryLocalService, this);
 	}
 
 	@Override

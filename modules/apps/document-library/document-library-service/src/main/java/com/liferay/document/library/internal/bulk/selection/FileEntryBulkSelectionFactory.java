@@ -35,10 +35,11 @@ public class FileEntryBulkSelectionFactory
 	public BulkSelection<FileEntry> create(Map<String, String[]> parameterMap) {
 		if (BulkSelectionFactoryUtil.isSelectAll(parameterMap)) {
 			return new FolderFileEntryBulkSelection(
-				BulkSelectionFactoryUtil.getRepositoryId(parameterMap),
+				_assetEntryLocalService, _dlAppService,
 				BulkSelectionFactoryUtil.getFolderId(parameterMap),
-				parameterMap, _repositoryProvider, _dlAppService,
-				_assetEntryLocalService);
+				parameterMap,
+				BulkSelectionFactoryUtil.getRepositoryId(parameterMap),
+				_repositoryProvider);
 		}
 
 		if (!parameterMap.containsKey("rowIdsFileEntry")) {
@@ -61,12 +62,12 @@ public class FileEntryBulkSelectionFactory
 
 		if (fileEntryIds.length == 1) {
 			return new SingleFileEntryBulkSelection(
-				fileEntryIds[0], parameterMap, _dlAppService,
-				_assetEntryLocalService);
+				_assetEntryLocalService, _dlAppService, fileEntryIds[0],
+				parameterMap);
 		}
 
 		return new MultipleFileEntryBulkSelection(
-			fileEntryIds, parameterMap, _dlAppService, _assetEntryLocalService);
+			_assetEntryLocalService, _dlAppService, fileEntryIds, parameterMap);
 	}
 
 	@Reference

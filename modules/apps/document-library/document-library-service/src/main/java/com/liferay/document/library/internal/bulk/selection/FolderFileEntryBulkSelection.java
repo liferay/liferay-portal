@@ -26,16 +26,17 @@ public class FolderFileEntryBulkSelection
 	extends BaseFolderEntryBulkSelection<FileEntry> {
 
 	public FolderFileEntryBulkSelection(
-		long repositoryId, long folderId, Map<String, String[]> parameterMap,
-		RepositoryProvider repositoryProvider, DLAppService dlAppService,
-		AssetEntryLocalService assetEntryLocalService) {
+		AssetEntryLocalService assetEntryLocalService,
+		DLAppService dlAppService, long folderId,
+		Map<String, String[]> parameterMap, long repositoryId,
+		RepositoryProvider repositoryProvider) {
 
 		super(repositoryId, folderId, parameterMap, repositoryProvider);
 
-		_repositoryId = repositoryId;
-		_folderId = folderId;
-		_dlAppService = dlAppService;
 		_assetEntryLocalService = assetEntryLocalService;
+		_dlAppService = dlAppService;
+		_folderId = folderId;
+		_repositoryId = repositoryId;
 	}
 
 	@Override
@@ -53,7 +54,7 @@ public class FolderFileEntryBulkSelection
 	@Override
 	public BulkSelection<AssetEntry> toAssetEntryBulkSelection() {
 		return new FileEntryAssetEntryBulkSelection(
-			this, _assetEntryLocalService);
+			_assetEntryLocalService, this);
 	}
 
 	@Override
