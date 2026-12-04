@@ -242,10 +242,6 @@ public class CompanyLocalServiceDBPartitionSXPBlueprintTest
 					_layoutContentVersionLocalService.getLayoutContentVersions(
 						draftLayout.getPlid());
 
-				Assert.assertEquals(
-					layoutContentVersions.toString(), 1,
-					layoutContentVersions.size());
-
 				LayoutContentVersion copiedLayoutContentVersion =
 					layoutContentVersions.get(0);
 
@@ -267,6 +263,10 @@ public class CompanyLocalServiceDBPartitionSXPBlueprintTest
 								StringPool.UNDERLINE,
 								sxpBlueprint.getExternalReferenceCode())));
 				}
+
+				Assert.assertEquals(
+					layoutContentVersions.toString(), 1,
+					layoutContentVersions.size());
 
 				List<AssetListEntryUsage> assetListEntryUsages =
 					_assetListEntryUsageLocalService.
