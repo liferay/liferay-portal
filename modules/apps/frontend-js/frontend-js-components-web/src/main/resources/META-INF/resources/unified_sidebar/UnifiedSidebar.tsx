@@ -110,7 +110,7 @@ export default function UnifiedSidebar({
 			>
 				<SidePanel.Header
 					className={classNames('unified-sidebar-header', {
-						'c-mr-1 c-pr-2': hasToggler,
+						'c-mr-1 c-pr-2 c-py-0': hasToggler,
 						'c-mx-1 c-px-2': !hasToggler,
 					})}
 					closeButtonVisibility="keyboard"
@@ -118,7 +118,12 @@ export default function UnifiedSidebar({
 					messages={mergedHeaderMessages}
 					onBack={onBack}
 				>
-					<SidePanel.Title className="align-items-center c-my-0 d-flex">
+					<SidePanel.Title
+						className={classNames('align-items-center d-flex', {
+							'c-my-0': !hasToggler,
+							'c-my-auto': hasToggler,
+						})}
+					>
 						<span
 							className="c-ml-1 text-5 text-truncate"
 							data-qa-id="unifiedSidebarLabel"
