@@ -46,6 +46,8 @@ public interface Job {
 
 	public List<Build> getBuildHistory(JenkinsMaster jenkinsMaster);
 
+	public List<String> getBuildHistoryURLs(JenkinsMaster jenkinsMaster);
+
 	public BuildProfile getBuildProfile();
 
 	public String getCompanyDefaultLocale();
