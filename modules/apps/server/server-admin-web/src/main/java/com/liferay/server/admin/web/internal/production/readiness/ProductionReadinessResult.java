@@ -13,10 +13,6 @@ import com.liferay.petra.string.StringBundler;
  */
 public class ProductionReadinessResult {
 
-	public static Builder builder(String category, String key) {
-		return new Builder(category, key);
-	}
-
 	public String getCategory() {
 		return _category;
 	}
@@ -47,14 +43,20 @@ public class ProductionReadinessResult {
 
 	public static class Builder {
 
+		public Builder(String category, String key, boolean pass) {
+			_category = category;
+			_key = key;
+			_pass = pass;
+		}
+
+		public ProductionReadinessResult build() {
+			return new ProductionReadinessResult(this);
+		}
+
 		public Builder currentValue(String currentValue) {
 			_currentValue = currentValue;
 
 			return this;
-		}
-
-		public ProductionReadinessResult fail() {
-			return _build(false);
 		}
 
 		public Builder messageKeySuffix(String messageKeySuffix) {
@@ -69,38 +71,10 @@ public class ProductionReadinessResult {
 			return this;
 		}
 
-		public ProductionReadinessResult pass() {
-			return _build(true);
-		}
-
 		public Builder recommendedValue(String recommendedValue) {
 			_recommendedValue = recommendedValue;
 
 			return this;
-		}
-
-		private Builder(String category, String key) {
-			_category = category;
-			_key = key;
-		}
-
-		private ProductionReadinessResult _build(boolean pass) {
-			StringBundler sb = new StringBundler(6);
-
-			sb.append("production-readiness-rule-");
-			sb.append(_key);
-
-			if (_messageKeySuffix != null) {
-				sb.append(CharPool.DASH);
-				sb.append(_messageKeySuffix);
-			}
-
-			sb.append(CharPool.DASH);
-			sb.append(pass ? "pass" : "fail");
-
-			return new ProductionReadinessResult(
-				_category, _currentValue, _key, sb.toString(),
-				_messageParameters, pass, _recommendedValue);
 		}
 
 		private final String _category;
@@ -108,21 +82,33 @@ public class ProductionReadinessResult {
 		private final String _key;
 		private String _messageKeySuffix;
 		private Object[] _messageParameters = new Object[0];
+		private final boolean _pass;
 		private String _recommendedValue;
 
 	}
 
-	private ProductionReadinessResult(
-		String category, String currentValue, String key, String messageKey,
-		Object[] messageParameters, boolean pass, String recommendedValue) {
+	private ProductionReadinessResult(Builder builder) {
+		_category = builder._category;
+		_currentValue = builder._currentValue;
+		_key = builder._key;
+		_messageParameters = builder._messageParameters;
+		_pass = builder._pass;
+		_recommendedValue = builder._recommendedValue;
 
-		_category = category;
-		_currentValue = currentValue;
-		_key = key;
-		_messageKey = messageKey;
-		_messageParameters = messageParameters;
-		_pass = pass;
-		_recommendedValue = recommendedValue;
+		StringBundler sb = new StringBundler(6);
+
+		sb.append("production-readiness-rule-");
+		sb.append(_key);
+
+		if (builder._messageKeySuffix != null) {
+			sb.append(CharPool.DASH);
+			sb.append(builder._messageKeySuffix);
+		}
+
+		sb.append(CharPool.DASH);
+		sb.append(_pass ? "pass" : "fail");
+
+		_messageKey = sb.toString();
 	}
 
 	private final String _category;

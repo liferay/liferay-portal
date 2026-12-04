@@ -62,62 +62,43 @@ public class ProductionReadinessCheckUtil {
 		int counterIncrement = GetterUtil.getInteger(
 			PropsUtil.get(PropsKeys.COUNTER_INCREMENT));
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION, "counter-increment"
-			).currentValue(
-				String.valueOf(counterIncrement)
-			).messageParameters(
-				PropsKeys.COUNTER_INCREMENT
-			).recommendedValue(
-				PropsKeys.COUNTER_INCREMENT + ">=" + _MIN_COUNTER_INCREMENT
-			);
-
-		if (counterIncrement >= _MIN_COUNTER_INCREMENT) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION, "counter-increment",
+			counterIncrement >= _MIN_COUNTER_INCREMENT
+		).currentValue(
+			String.valueOf(counterIncrement)
+		).messageParameters(
+			PropsKeys.COUNTER_INCREMENT
+		).recommendedValue(
+			PropsKeys.COUNTER_INCREMENT + ">=" + _MIN_COUNTER_INCREMENT
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkDLImagePreviewDPI() {
 		int dpi = PropsValues.DL_FILE_ENTRY_PREVIEW_DOCUMENT_DPI;
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION,
-				"dl-image-preview-dpi"
-			).currentValue(
-				String.valueOf(dpi)
-			).recommendedValue(
-				String.valueOf(_MAX_DL_IMAGE_PREVIEW_DPI)
-			);
-
-		if (dpi <= _MAX_DL_IMAGE_PREVIEW_DPI) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION, "dl-image-preview-dpi",
+			dpi <= _MAX_DL_IMAGE_PREVIEW_DPI
+		).currentValue(
+			String.valueOf(dpi)
+		).recommendedValue(
+			String.valueOf(_MAX_DL_IMAGE_PREVIEW_DPI)
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkDLPreviewForking() {
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION, "dl-preview-forking"
-			).currentValue(
-				PropsKeys.DL_FILE_ENTRY_PREVIEW_FORK_PROCESS_ENABLED + "=" +
-					PropsValues.DL_FILE_ENTRY_PREVIEW_FORK_PROCESS_ENABLED
-			).messageParameters(
-				PropsKeys.DL_FILE_ENTRY_PREVIEW_FORK_PROCESS_ENABLED
-			).recommendedValue(
-				PropsKeys.DL_FILE_ENTRY_PREVIEW_FORK_PROCESS_ENABLED + "=true"
-			);
-
-		if (PropsValues.DL_FILE_ENTRY_PREVIEW_FORK_PROCESS_ENABLED) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION, "dl-preview-forking",
+			PropsValues.DL_FILE_ENTRY_PREVIEW_FORK_PROCESS_ENABLED
+		).currentValue(
+			PropsKeys.DL_FILE_ENTRY_PREVIEW_FORK_PROCESS_ENABLED + "=" +
+				PropsValues.DL_FILE_ENTRY_PREVIEW_FORK_PROCESS_ENABLED
+		).messageParameters(
+			PropsKeys.DL_FILE_ENTRY_PREVIEW_FORK_PROCESS_ENABLED
+		).recommendedValue(
+			PropsKeys.DL_FILE_ENTRY_PREVIEW_FORK_PROCESS_ENABLED + "=true"
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkExplicitGCDisabled() {
@@ -127,41 +108,28 @@ public class ProductionReadinessCheckUtil {
 
 		boolean disabled = inputArguments.contains("-XX:+DisableExplicitGC");
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
-				"explicit-gc-disabled"
-			).currentValue(
-				disabled ? "-XX:+DisableExplicitGC" : StringPool.BLANK
-			).recommendedValue(
-				"-XX:+DisableExplicitGC"
-			);
-
-		if (disabled) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION, "explicit-gc-disabled",
+			disabled
+		).currentValue(
+			disabled ? "-XX:+DisableExplicitGC" : StringPool.BLANK
+		).recommendedValue(
+			"-XX:+DisableExplicitGC"
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkFileStoreImplementation() {
 		String dlStoreImpl = PropsValues.DL_STORE_IMPL;
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION,
-				"file-store-implementation"
-			).currentValue(
-				dlStoreImpl
-			).recommendedValue(
-				StringUtil.merge(_recommendedDLStoreImplClassNames)
-			);
-
-		if (_recommendedDLStoreImplClassNames.contains(dlStoreImpl)) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION,
+			"file-store-implementation",
+			_recommendedDLStoreImplClassNames.contains(dlStoreImpl)
+		).currentValue(
+			dlStoreImpl
+		).recommendedValue(
+			StringUtil.merge(_recommendedDLStoreImplClassNames)
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkGarbageCollectorType() {
@@ -188,21 +156,14 @@ public class ProductionReadinessCheckUtil {
 			pass = true;
 		}
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
-				"garbage-collector-type"
-			).currentValue(
-				StringUtil.merge(gcNames, ", ")
-			).recommendedValue(
-				"G1, Shenandoah, ZGC"
-			);
-
-		if (pass) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
+			"garbage-collector-type", pass
+		).currentValue(
+			StringUtil.merge(gcNames, ", ")
+		).recommendedValue(
+			"G1, Shenandoah, ZGC"
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkHeapAllocationConsistency() {
@@ -211,21 +172,15 @@ public class ProductionReadinessCheckUtil {
 		long xmsBytes = heapMemoryUsage.getInit();
 		long xmxBytes = heapMemoryUsage.getMax();
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
-				"heap-allocation-consistency"
-			).currentValue(
-				StringBundler.concat(
-					"Xms=", _toUnit(xmsBytes, _BYTES_PER_MEGABYTE), "MB, Xmx=",
-					_toUnit(xmxBytes, _BYTES_PER_MEGABYTE), "MB")
-			);
-
-		if ((xmsBytes > 0) && (xmsBytes == xmxBytes)) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
+			"heap-allocation-consistency",
+			(xmsBytes > 0) && (xmsBytes == xmxBytes)
+		).currentValue(
+			StringBundler.concat(
+				"Xms=", _toUnit(xmsBytes, _BYTES_PER_MEGABYTE), "MB, Xmx=",
+				_toUnit(xmxBytes, _BYTES_PER_MEGABYTE), "MB")
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkHeapSizeUpperLimit() {
@@ -235,19 +190,12 @@ public class ProductionReadinessCheckUtil {
 
 		double maxMemoryGB = _toUnit(xmxBytes, _BYTES_PER_GIGABYTE);
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
-				"heap-size-upper-limit"
-			).currentValue(
-				maxMemoryGB + "GB"
-			);
-
-		if (maxMemoryGB <= 32.0) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
+			"heap-size-upper-limit", maxMemoryGB <= 32.0
+		).currentValue(
+			maxMemoryGB + "GB"
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkHugePagesConfiguration() {
@@ -257,15 +205,13 @@ public class ProductionReadinessCheckUtil {
 
 		double maxMemoryGB = _toUnit(xmxBytes, _BYTES_PER_GIGABYTE);
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
-				"huge-pages-configuration");
-
 		if (maxMemoryGB <= 4.0) {
-			return builder.messageKeySuffix(
+			return new ProductionReadinessResult.Builder(
+				_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
+				"huge-pages-configuration", true
+			).messageKeySuffix(
 				"heap-under-4gb"
-			).pass();
+			).build();
 		}
 
 		RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
@@ -288,17 +234,23 @@ public class ProductionReadinessCheckUtil {
 		}
 
 		if (!useLargePages) {
-			return builder.messageKeySuffix(
+			return new ProductionReadinessResult.Builder(
+				_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
+				"huge-pages-configuration", false
+			).messageKeySuffix(
 				"no-large-pages"
 			).recommendedValue(
 				"-XX:+UseLargePages"
-			).fail();
+			).build();
 		}
 
 		if (largePageSizeArgument == null) {
-			return builder.messageKeySuffix(
+			return new ProductionReadinessResult.Builder(
+				_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
+				"huge-pages-configuration", false
+			).messageKeySuffix(
 				"missing-large-page-size"
-			).fail();
+			).build();
 		}
 
 		long osHugePageSize = _getOSHugePageSize();
@@ -307,20 +259,26 @@ public class ProductionReadinessCheckUtil {
 			long configLargePageSize = _parseSize(largePageSizeArgument);
 
 			if (configLargePageSize != osHugePageSize) {
-				return builder.currentValue(
+				return new ProductionReadinessResult.Builder(
+					_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
+					"huge-pages-configuration", false
+				).currentValue(
 					StringBundler.concat(
 						"-XX:LargePageSizeInBytes=", largePageSizeArgument,
 						", OS HugePageSize=",
 						_toUnit(osHugePageSize, _BYTES_PER_KILOBYTE), "KB")
 				).messageKeySuffix(
 					"size-mismatch"
-				).fail();
+				).build();
 			}
 		}
 
-		return builder.messageKeySuffix(
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
+			"huge-pages-configuration", true
+		).messageKeySuffix(
 			"configured"
-		).pass();
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkJMXConfigurationDisabled() {
@@ -336,19 +294,12 @@ public class ProductionReadinessCheckUtil {
 			}
 		}
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
-				"jmx-configuration-disabled"
-			).currentValue(
-				enabledArgument
-			);
-
-		if (Validator.isNull(enabledArgument)) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
+			"jmx-configuration-disabled", Validator.isNull(enabledArgument)
+		).currentValue(
+			enabledArgument
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkJSPEngineSettings() {
@@ -411,23 +362,16 @@ public class ProductionReadinessCheckUtil {
 
 			boolean mappedFileEnabled = GetterUtil.getBoolean(mappedFile, true);
 
-			ProductionReadinessResult.Builder builder =
-				ProductionReadinessResult.builder(
-					_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
-					"jsp-engine-settings"
-				).currentValue(
-					StringBundler.concat(
-						"development=", developmentEnabled, ", mappedfile=",
-						mappedFileEnabled)
-				).recommendedValue(
-					"development=false, mappedfile=false"
-				);
-
-			if (!developmentEnabled && !mappedFileEnabled) {
-				return builder.pass();
-			}
-
-			return builder.fail();
+			return new ProductionReadinessResult.Builder(
+				_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
+				"jsp-engine-settings", !developmentEnabled && !mappedFileEnabled
+			).currentValue(
+				StringBundler.concat(
+					"development=", developmentEnabled, ", mappedfile=",
+					mappedFileEnabled)
+			).recommendedValue(
+				"development=false, mappedfile=false"
+			).build();
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {
@@ -442,23 +386,17 @@ public class ProductionReadinessCheckUtil {
 		boolean directServletContextReload = GetterUtil.getBoolean(
 			PropsUtil.get(PropsKeys.DIRECT_SERVLET_CONTEXT_RELOAD));
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION, "jsp-reloading"
-			).currentValue(
-				PropsKeys.DIRECT_SERVLET_CONTEXT_RELOAD + "=" +
-					directServletContextReload
-			).messageParameters(
-				PropsKeys.DIRECT_SERVLET_CONTEXT_RELOAD
-			).recommendedValue(
-				PropsKeys.DIRECT_SERVLET_CONTEXT_RELOAD + "=false"
-			);
-
-		if (!directServletContextReload) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION, "jsp-reloading",
+			!directServletContextReload
+		).currentValue(
+			PropsKeys.DIRECT_SERVLET_CONTEXT_RELOAD + "=" +
+				directServletContextReload
+		).messageParameters(
+			PropsKeys.DIRECT_SERVLET_CONTEXT_RELOAD
+		).recommendedValue(
+			PropsKeys.DIRECT_SERVLET_CONTEXT_RELOAD + "=false"
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkLocalesBeta() {
@@ -469,20 +407,14 @@ public class ProductionReadinessCheckUtil {
 
 		String enabledBetaLocalesString = StringUtil.merge(enabledBetaLocales);
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION, "locales-beta"
-			).currentValue(
-				enabledBetaLocalesString
-			).messageParameters(
-				enabledBetaLocalesString
-			);
-
-		if (enabledBetaLocales.isEmpty()) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION, "locales-beta",
+			enabledBetaLocales.isEmpty()
+		).currentValue(
+			enabledBetaLocalesString
+		).messageParameters(
+			enabledBetaLocalesString
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkLocalesUnused() {
@@ -494,41 +426,28 @@ public class ProductionReadinessCheckUtil {
 
 		String unusedLocalesString = StringUtil.merge(unusedLocales);
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION, "locales-unused"
-			).currentValue(
-				unusedLocalesString
-			).messageParameters(
-				unusedLocalesString
-			);
-
-		if (unusedLocales.isEmpty()) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION, "locales-unused",
+			unusedLocales.isEmpty()
+		).currentValue(
+			unusedLocalesString
+		).messageParameters(
+			unusedLocalesString
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkPasswordEncryption() {
 		String algorithm = PropsUtil.get(
 			PropsKeys.PASSWORDS_ENCRYPTION_ALGORITHM);
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION, "password-encryption"
-			).currentValue(
-				algorithm
-			).recommendedValue(
-				"PBKDF2WithHmacSHA1/160/" + _MIN_PBKDF2_ROUNDS +
-					", BCRYPT, SCRYPT"
-			);
-
-		if (_isStrongerAlgorithm(algorithm)) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION, "password-encryption",
+			_isStrongerAlgorithm(algorithm)
+		).currentValue(
+			algorithm
+		).recommendedValue(
+			"PBKDF2WithHmacSHA1/160/" + _MIN_PBKDF2_ROUNDS + ", BCRYPT, SCRYPT"
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkPoolVsThreadSize() {
@@ -541,22 +460,16 @@ public class ProductionReadinessCheckUtil {
 			return null;
 		}
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				"database-configuration", "pool-vs-thread-size"
-			).currentValue(
-				StringBundler.concat(
-					"jdbc.default.maximumPoolSize=", jdbcMaxPoolSize,
-					", Tomcat maxThreads=", tomcatMaxThreads)
-			).recommendedValue(
-				"jdbc.default.maximumPoolSize>=" + tomcatMaxThreads
-			);
-
-		if (jdbcMaxPoolSize >= tomcatMaxThreads) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			"database-configuration", "pool-vs-thread-size",
+			jdbcMaxPoolSize >= tomcatMaxThreads
+		).currentValue(
+			StringBundler.concat(
+				"jdbc.default.maximumPoolSize=", jdbcMaxPoolSize,
+				", Tomcat maxThreads=", tomcatMaxThreads)
+		).recommendedValue(
+			"jdbc.default.maximumPoolSize>=" + tomcatMaxThreads
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkPortalDeveloperProperties() {
@@ -564,19 +477,12 @@ public class ProductionReadinessCheckUtil {
 			PropsUtil.getArray("include-and-override"),
 			"portal-developer.properties");
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION,
-				"portal-developer-properties"
-			).currentValue(
-				included ? "portal-developer.properties" : StringPool.BLANK
-			);
-
-		if (!included) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION,
+			"portal-developer-properties", !included
+		).currentValue(
+			included ? "portal-developer.properties" : StringPool.BLANK
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkPreventDiagnosticOverhead() {
@@ -587,19 +493,12 @@ public class ProductionReadinessCheckUtil {
 		boolean unlocked = inputArguments.contains(
 			"-XX:+UnlockDiagnosticVMOptions");
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
-				"prevent-diagnostic-overhead"
-			).currentValue(
-				unlocked ? "-XX:+UnlockDiagnosticVMOptions" : StringPool.BLANK
-			);
-
-		if (!unlocked) {
-			return builder.pass();
-		}
-
-		return builder.fail();
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
+			"prevent-diagnostic-overhead", !unlocked
+		).currentValue(
+			unlocked ? "-XX:+UnlockDiagnosticVMOptions" : StringPool.BLANK
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkSidecarDetection() {
@@ -608,15 +507,10 @@ public class ProductionReadinessCheckUtil {
 
 		String vendorString = searchEngineInformation.getVendorString();
 
-		ProductionReadinessResult.Builder builder =
-			ProductionReadinessResult.builder(
-				"search-engine-connectivity-validation", "sidecar-detection");
-
-		if (vendorString.contains("Sidecar")) {
-			return builder.fail();
-		}
-
-		return builder.pass();
+		return new ProductionReadinessResult.Builder(
+			"search-engine-connectivity-validation", "sidecar-detection",
+			!vendorString.contains("Sidecar")
+		).build();
 	}
 
 	private static MemoryUsage _getHeapMemoryUsage() {
