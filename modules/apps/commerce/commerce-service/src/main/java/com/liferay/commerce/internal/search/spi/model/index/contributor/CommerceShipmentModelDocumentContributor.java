@@ -169,7 +169,6 @@ public class CommerceShipmentModelDocumentContributor
 
 		sb.append(commerceAddress.getStreet1());
 		sb.append(StringPool.COMMA_AND_SPACE);
-
 		sb.append(commerceAddress.getCity());
 		sb.append(StringPool.SPACE);
 
