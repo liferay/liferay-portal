@@ -48,7 +48,6 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutSetLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.SetUtil;
@@ -179,14 +178,13 @@ public class JournalArticleSitemapURLProvider implements SitemapURLProvider {
 		actionableDynamicQuery.performActions();
 	}
 
-	private Layout _fetchVisitedLayout(
-			long[] designLibraryGroupIds, long groupId, long plid)
+	private Layout _fetchVisitedLayout(long groupId, long plid)
 		throws PortalException {
 
 		Layout layout = _layoutLocalService.fetchLayout(plid);
 
 		if ((layout == null) || (layout.getGroupId() == groupId) ||
-			!ArrayUtil.contains(designLibraryGroupIds, layout.getGroupId())) {
+			!DesignLibraryUtil.isDesignLibraryScope(layout.getGroupId())) {
 
 			return layout;
 		}
@@ -329,8 +327,7 @@ public class JournalArticleSitemapURLProvider implements SitemapURLProvider {
 			}
 
 			return _fetchVisitedLayout(
-				designLibraryGroupIds, groupId,
-				layoutPageTemplateEntry.getPlid());
+				groupId, layoutPageTemplateEntry.getPlid());
 		}
 
 		if (assetDisplayPageEntry.getType() ==
@@ -339,8 +336,7 @@ public class JournalArticleSitemapURLProvider implements SitemapURLProvider {
 			return null;
 		}
 
-		return _fetchVisitedLayout(
-			designLibraryGroupIds, groupId, assetDisplayPageEntry.getPlid());
+		return _fetchVisitedLayout(groupId, assetDisplayPageEntry.getPlid());
 	}
 
 	private String _getFriendlyURLSeparator() {

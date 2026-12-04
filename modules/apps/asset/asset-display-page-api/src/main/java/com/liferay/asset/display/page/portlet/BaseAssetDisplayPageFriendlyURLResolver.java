@@ -347,8 +347,7 @@ public abstract class BaseAssetDisplayPageFriendlyURLResolver
 		throws PortalException {
 
 		if ((layout == null) || (layout.getGroupId() == groupId) ||
-			!DesignLibraryUtil.isConnectedDesignLibraryGroupId(
-				layout.getGroupId(), groupId)) {
+			!DesignLibraryUtil.isDesignLibraryScope(layout.getGroupId())) {
 
 			return layout;
 		}
