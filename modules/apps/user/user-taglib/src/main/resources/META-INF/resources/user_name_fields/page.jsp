@@ -25,7 +25,7 @@
 	componentId="UserNameFields"
 	context='<%=
 		HashMapBuilder.<String, Object>put(
-			"baseURL", themeDisplay.getURLCurrent()
+			"baseURL", String.valueOf(PortletURLUtil.getCurrent(liferayPortletRequest, liferayPortletResponse))
 		).put(
 			"formNode", "#" + liferayPortletResponse.getNamespace() + "fm"
 		).put(

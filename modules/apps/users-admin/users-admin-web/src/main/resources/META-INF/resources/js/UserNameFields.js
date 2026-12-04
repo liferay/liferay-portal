@@ -123,16 +123,19 @@ class UserNameFields extends PortletBase {
 	 *
 	 * @param {string} languageId The language id to be set on the URL.
 	 * @protected
-	 * @return {Promise} A promise to be resolved with the constructed URL
+	 * @return {Promise} A promise to be resolved with the constructed URL, or
+	 * rejected when the URL is not on the page's origin
 	 */
-	_getURL(languageId) {
-		return new Promise((resolve) => {
-			const url = createPortletURL(this.baseURL, {
-				languageId,
-			});
-
-			resolve(url);
+	async _getURL(languageId) {
+		const url = createPortletURL(this.baseURL, {
+			languageId,
 		});
+
+		if (url.origin !== window.location.origin) {
+			throw new Error(`Invalid base URL ${this.baseURL}`);
+		}
+
+		return url;
 	}
 
 	/**

@@ -27,7 +27,7 @@
 	Liferay.component(
 		'<portlet:namespace />UserNameFields',
 		new UserNameFields({
-			baseURL: '<%= HtmlUtil.escapeJS(themeDisplay.getURLCurrent()) %>',
+			baseURL: '<%= HtmlUtil.escapeJS(currentURL) %>',
 			formNode: <portlet:namespace />fm,
 			languageIdSelectNode: '#<portlet:namespace />languageId',
 			portletNamespace: '<portlet:namespace />',
