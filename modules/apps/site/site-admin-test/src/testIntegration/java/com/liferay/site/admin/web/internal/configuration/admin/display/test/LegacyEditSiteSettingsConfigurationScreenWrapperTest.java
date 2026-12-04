@@ -58,13 +58,12 @@ public class LegacyEditSiteSettingsConfigurationScreenWrapperTest {
 
 	@Before
 	public void setUp() throws Exception {
-		_group = GroupTestUtil.addGroup();
-
 		Bundle bundle = FrameworkUtil.getBundle(
 			LegacyEditSiteSettingsConfigurationScreenWrapperTest.class);
 
 		_bundleContext = bundle.getBundleContext();
 
+		_group = GroupTestUtil.addGroup();
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
 			_bundleContext, ConfigurationScreen.class, null,
 			(serviceReference, emitter) -> {
