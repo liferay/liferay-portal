@@ -1,0 +1,26 @@
+{
+	"pages": [
+		{
+			"rows": [
+				{
+					"columns": [
+						{
+							"fields": [
+								{
+									"fieldName": "neverExpire",
+									"value": true
+								},
+								{
+									"fieldName": "storageType",
+									"value": [
+										"[$STORAGE_TYPE$]"
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

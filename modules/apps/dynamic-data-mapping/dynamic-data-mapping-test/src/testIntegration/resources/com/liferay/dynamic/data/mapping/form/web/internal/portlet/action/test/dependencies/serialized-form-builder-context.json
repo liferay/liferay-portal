@@ -1,0 +1,78 @@
+{
+	"availableLanguageIds": [
+		"en_US"
+	],
+	"defaultLanguageId": "en_US",
+	"pages": [
+		{
+			"description": {
+				"en_US": ""
+			},
+			"rows": [
+				{
+					"columns": [
+						{
+							"fields": [
+								{
+									"fieldName": "Text1",
+									"name": "Text1",
+									"settingsContext": {
+										"pages": [
+											{
+												"rows": [
+													{
+														"columns": [
+															{
+																"fields": [
+																	{
+																		"dataType": "string",
+																		"fieldName": "label",
+																		"localizable": true,
+																		"localizedValue": {
+																			"en_US": "Question"
+																		},
+																		"type": "text"
+																	},
+																	{
+																		"dataType": "string",
+																		"fieldName": "name",
+																		"type": "text",
+																		"value": "Text1"
+																	},
+																	{
+																		"dataType": "string",
+																		"fieldName": "fieldReference",
+																		"type": "text",
+																		"value": "Text1"
+																	},
+																	{
+																		"dataType": "string",
+																		"fieldName": "dataType",
+																		"type": "text",
+																		"value": "string"
+																	}
+																]
+															}
+														]
+													}
+												]
+											}
+										]
+									},
+									"type": "text"
+								}
+							],
+							"size": 12
+						}
+					]
+				}
+			],
+			"title": {
+				"en_US": ""
+			}
+		}
+	],
+	"paginationMode": "wizard",
+	"rules": [
+	]
+}
