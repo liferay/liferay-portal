@@ -408,6 +408,18 @@ public class PageFragmentInstanceDefinitionMapper {
 		return rendererKey;
 	}
 
+	private String _getImageConfigurationValue(
+		JSONObject imageConfigurationJSONObject, String key) {
+
+		String value = imageConfigurationJSONObject.getString(key);
+
+		if (Validator.isNull(value)) {
+			return null;
+		}
+
+		return value;
+	}
+
 	private Function<Object, String> _getImageURLTransformerFunction() {
 		return object -> {
 			if (object instanceof JSONObject) {
@@ -994,6 +1006,9 @@ public class PageFragmentInstanceDefinitionMapper {
 										jsonObject.getJSONObject("config"),
 										localizedJSONObjects);
 								});
+							setFragmentImageConfiguration(
+								() -> _toFragmentImageConfiguration(
+									jsonObject.getJSONObject("config")));
 							setTitle(
 								() -> _toTitleFragmentInlineValue(
 									jsonObject, localizedValues));
@@ -1099,6 +1114,47 @@ public class PageFragmentInstanceDefinitionMapper {
 								});
 						}
 					});
+			}
+		};
+	}
+
+	private FragmentImageConfiguration _toFragmentImageConfiguration(
+		JSONObject configJSONObject) {
+
+		if (configJSONObject == null) {
+			return null;
+		}
+
+		JSONObject imageConfigurationJSONObject =
+			configJSONObject.getJSONObject("imageConfiguration");
+
+		if (imageConfigurationJSONObject == null) {
+			return null;
+		}
+
+		String desktopImageConfiguration = _getImageConfigurationValue(
+			imageConfigurationJSONObject, "desktop");
+		String landscapeMobileImageConfiguration = _getImageConfigurationValue(
+			imageConfigurationJSONObject, "landscapeMobile");
+		String portraitMobileImageConfiguration = _getImageConfigurationValue(
+			imageConfigurationJSONObject, "portraitMobile");
+		String tabletImageConfiguration = _getImageConfigurationValue(
+			imageConfigurationJSONObject, "tablet");
+
+		if ((desktopImageConfiguration == null) &&
+			(landscapeMobileImageConfiguration == null) &&
+			(portraitMobileImageConfiguration == null) &&
+			(tabletImageConfiguration == null)) {
+
+			return null;
+		}
+
+		return new FragmentImageConfiguration() {
+			{
+				setDesktop(() -> desktopImageConfiguration);
+				setLandscapeMobile(() -> landscapeMobileImageConfiguration);
+				setPortraitMobile(() -> portraitMobileImageConfiguration);
+				setTablet(() -> tabletImageConfiguration);
 			}
 		};
 	}
