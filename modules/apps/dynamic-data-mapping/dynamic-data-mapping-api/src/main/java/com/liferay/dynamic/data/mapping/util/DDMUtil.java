@@ -12,9 +12,9 @@ import com.liferay.dynamic.data.mapping.model.DDMStructureVersion;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.storage.Fields;
-import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.OrderByComparator;
@@ -24,9 +24,6 @@ import jakarta.portlet.PortletRequest;
 import java.io.Serializable;
 
 import java.util.Locale;
-
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Eduardo Lundgren
@@ -173,11 +170,10 @@ public class DDMUtil {
 	}
 
 	protected static DDM getDDM() {
-		return _serviceTracker.getService();
+		return _ddmSnapshot.get();
 	}
 
-	private static final ServiceTracker<DDM, DDM> _serviceTracker =
-		ServiceTrackerFactory.open(
-			FrameworkUtil.getBundle(DDMUtil.class), DDM.class);
+	private static final Snapshot<DDM> _ddmSnapshot = new Snapshot<>(
+		DDMUtil.class, DDM.class);
 
 }
