@@ -1,0 +1,1533 @@
+:root {
+	--liferay-border: #e7e7ed;
+	--liferay-border-strong: #cdced9;
+	--liferay-danger: #da1414;
+	--liferay-danger-d1: #c31212;
+	--liferay-dark: #272833;
+	--liferay-focus: #80acff;
+	--liferay-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--liferay-health-degraded: #e96d76;
+	--liferay-health-healthy: #18be94;
+	--liferay-health-missing: #f4c030;
+	--liferay-health-progressing: #0dadea;
+	--liferay-health-suspended: #766f94;
+	--liferay-health-unknown: #ccd6dd;
+	--liferay-light: #f1f2f5;
+	--liferay-light-l1: #f7f8f9;
+	--liferay-primary: #0b5fff;
+	--liferay-primary-a40: rgba(11, 95, 255, 0.4);
+	--liferay-primary-a50: rgba(11, 95, 255, 0.5);
+	--liferay-primary-d1: #0053f0;
+	--liferay-primary-dark: #004ad7;
+	--liferay-primary-l0: #5791ff;
+	--liferay-primary-l1: #80acff;
+	--liferay-primary-light: #f0f5ff;
+	--liferay-radius: 8px;
+	--liferay-radius-card: 16px;
+	--liferay-secondary: #6b6c7e;
+	--liferay-secondary-light: #9393a4;
+	--liferay-shadow-card: 0 4px 12px -4px rgba(0, 0, 0, 0.25);
+	--liferay-shadow-dropdown: 0 1px 5px -1px rgba(0, 0, 0, 0.3);
+	--liferay-shadow-row: 1px 2px 3px rgba(0, 0, 0, 0.1);
+	--liferay-sidebar-width: 320px;
+	--liferay-white: #ffffff;
+}
+
+/* The dark theme takes the dark values of the Clay admin color scheme (--cadmin-* in Clay CSS). They are set on the root, since ArgoCD renders the dropdown menus and the autocomplete suggestions outside the theme element. */
+
+:root:has(.theme-dark) {
+	--liferay-border: #495057;
+	--liferay-border-strong: #6b6c7e;
+	--liferay-danger: #f67474;
+	--liferay-danger-d1: #f69d9d;
+	--liferay-dark: #f1f2f5;
+	--liferay-light: #313240;
+	--liferay-light-l1: #262631;
+	--liferay-primary: #6198ff;
+	--liferay-primary-a40: rgba(97, 152, 255, 0.4);
+	--liferay-primary-a50: rgba(97, 152, 255, 0.5);
+	--liferay-primary-d1: #7aa8ff;
+	--liferay-primary-dark: #d6e4ff;
+	--liferay-primary-l0: #0f62ff;
+	--liferay-primary-l1: #004cdb;
+	--liferay-primary-light: #001a4d;
+	--liferay-secondary: #b3b3c6;
+	--liferay-secondary-light: #9a9cb2;
+	--liferay-shadow-card: 0 4px 12px -4px rgba(0, 0, 0, 0.6);
+	--liferay-shadow-dropdown: 0 1px 5px -1px rgba(0, 0, 0, 0.7);
+	--liferay-shadow-row: 1px 2px 3px rgba(0, 0, 0, 0.4);
+	--liferay-white: #1b1b23;
+
+	color-scheme: dark;
+}
+
+body {
+	font-family: var(--liferay-font);
+}
+
+:is(.theme-light, .theme-dark),
+:is(.theme-light, .theme-dark) .page,
+:is(.theme-light, .theme-dark) .application-details__tree {
+	background-color: var(--liferay-white);
+	color: var(--liferay-dark);
+}
+
+:is(.theme-light, .theme-dark) a {
+	color: var(--liferay-primary);
+}
+
+/* Sidebar: the expanded sidebar follows the DXP vertical menu (Clay menubar). */
+
+:is(.theme-light, .theme-dark) .sidebar {
+	background-color: var(--liferay-light-l1);
+	border-right: 1px solid var(--liferay-border);
+	color: var(--liferay-dark);
+	scrollbar-color: var(--liferay-border-strong) transparent;
+	scrollbar-width: thin;
+}
+
+:is(.theme-light, .theme-dark) .sidebar:not(.sidebar--collapsed) {
+	min-width: var(--liferay-sidebar-width);
+	padding: 0;
+	width: var(--liferay-sidebar-width);
+}
+
+:is(.theme-light, .theme-dark) .sb-page-wrapper:not(.sb-page-wrapper__sidebar-collapsed) {
+	padding-left: var(--liferay-sidebar-width);
+}
+
+:is(.theme-light, .theme-dark) .sb-page-wrapper:not(.sb-page-wrapper__sidebar-collapsed) .flex-top-bar {
+	left: var(--liferay-sidebar-width);
+}
+
+/* ArgoCD sets the top bar position with !important, so only !important overrides it. */
+
+:is(.theme-light, .theme-dark) .sb-page-wrapper:not(.sb-page-wrapper__sidebar-collapsed) .page__top-bar {
+	left: var(--liferay-sidebar-width) !important;
+}
+
+:is(.theme-light, .theme-dark) .sidebar:not(.sidebar--collapsed) .sidebar__container {
+	padding: 0;
+}
+
+:is(.theme-light, .theme-dark) .sidebar:not(.sidebar--collapsed) .sidebar__logo {
+	box-sizing: border-box;
+	gap: 8px;
+	margin: 0;
+	padding: 24px 16px 16px;
+}
+
+:is(.theme-light, .theme-dark) .sidebar__logo__character {
+	width: 32px;
+}
+
+:is(.theme-light, .theme-dark) .sidebar__logo__text-logo {
+	width: 48px;
+}
+
+.theme-light .sidebar__logo__text-logo {
+	filter: brightness(0) saturate(100%) invert(14%) sepia(9%) saturate(1096%) hue-rotate(198deg);
+}
+
+.theme-dark .sidebar__logo__text-logo {
+	filter: brightness(0) invert(95%);
+}
+
+:is(.theme-light, .theme-dark) .sidebar:not(.sidebar--collapsed) .sidebar__logo-container {
+	margin: 0;
+}
+
+:is(.theme-light, .theme-dark) .sidebar__version,
+:is(.theme-light, .theme-dark) .sidebar__collapse-button {
+	color: var(--liferay-secondary-light);
+	font-size: 12px;
+}
+
+:is(.theme-light, .theme-dark) .sidebar:not(.sidebar--collapsed) .sidebar__collapse-button {
+	margin-bottom: 0;
+}
+
+:is(.theme-light, .theme-dark) .sidebar__nav-item {
+	align-items: center;
+	color: var(--liferay-dark);
+	font-size: 14px;
+	font-weight: 400;
+}
+
+:is(.theme-light, .theme-dark) .sidebar__nav-item i {
+	color: var(--liferay-dark);
+	font-size: 16px;
+}
+
+:is(.theme-light, .theme-dark) .sidebar:not(.sidebar--collapsed) .sidebar__nav-item {
+	height: 44px;
+	line-height: 24px;
+	margin: 0;
+	padding: 0 16px;
+}
+
+:is(.theme-light, .theme-dark) .sidebar:not(.sidebar--collapsed) .sidebar__nav-item > div {
+	align-items: center;
+	display: flex;
+	height: 100%;
+}
+
+:is(.theme-light, .theme-dark) .sidebar:not(.sidebar--collapsed) .sidebar__nav-item i {
+	flex: 0 0 14px;
+	font-size: 14px;
+	height: 14px;
+	line-height: 14px;
+	margin: 0 8px 0 0;
+	padding-right: 0;
+	text-align: center;
+	width: 14px;
+}
+
+/* The collapsed sidebar is an icon rail with the same rhythm as the expanded menu: 44px items across the full width and centered 16px icons. */
+
+:is(.theme-light, .theme-dark) .sidebar--collapsed {
+	padding: 16px 0;
+}
+
+:is(.theme-light, .theme-dark) .sidebar--collapsed .sidebar__container {
+	padding: 0;
+}
+
+:is(.theme-light, .theme-dark) .sidebar--collapsed .sidebar__logo {
+	align-items: center;
+	gap: 16px;
+	margin: 0 0 16px;
+}
+
+:is(.theme-light, .theme-dark) .sidebar--collapsed .sidebar__collapse-button {
+	margin: 0;
+}
+
+:is(.theme-light, .theme-dark) .sidebar--collapsed .sidebar__nav-item {
+	height: 44px;
+	justify-content: center;
+	line-height: 44px;
+	margin: 0;
+	padding: 0;
+	width: 100%;
+}
+
+:is(.theme-light, .theme-dark) .sidebar--collapsed .sidebar__nav-item > div {
+	align-items: center;
+	display: flex;
+	height: 100%;
+	justify-content: center;
+	width: 100%;
+}
+
+:is(.theme-light, .theme-dark) .sidebar--collapsed .sidebar__nav-item i,
+:is(.theme-light, .theme-dark) .sidebar--collapsed .sidebar__nav-item i.fa,
+:is(.theme-light, .theme-dark) .sidebar--collapsed .sidebar__filter-button i {
+	font-size: 16px;
+	height: 16px;
+	line-height: 16px;
+	margin: 0;
+	padding: 0;
+	text-align: center;
+	width: 16px;
+}
+
+:is(.theme-light, .theme-dark) .sidebar--collapsed .sidebar__filter-button {
+	border-top: 1px solid var(--liferay-border);
+	margin-top: 8px;
+}
+
+:is(.theme-light, .theme-dark) .sidebar__nav-item:hover {
+	background-color: var(--liferay-primary-light);
+	box-shadow: inset 2px 0 0 var(--liferay-secondary-light);
+	color: var(--liferay-dark);
+}
+
+:is(.theme-light, .theme-dark) .sidebar__nav-item--active,
+:is(.theme-light, .theme-dark) .sidebar__nav-item--active:hover {
+	background-color: var(--liferay-primary-light);
+	box-shadow: inset 6px 0 0 var(--liferay-primary);
+	color: var(--liferay-dark);
+	font-weight: 600;
+}
+
+/* ---------- Filters ---------- */
+
+:is(.theme-light, .theme-dark) .sidebar .filters-group {
+	border-color: var(--liferay-border);
+	color: var(--liferay-dark);
+}
+
+:is(.theme-light, .theme-dark) .sidebar:not(.sidebar--collapsed) .filters-group {
+	border-top: 1px solid var(--liferay-border);
+	margin-top: 16px;
+	padding-bottom: 16px;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filters-group__title {
+	border-bottom: 0;
+	color: var(--liferay-secondary);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 44px;
+	margin: 0;
+	padding: 0 16px;
+	text-align: left;
+	text-transform: uppercase;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filter {
+	color: var(--liferay-dark);
+	font-size: 14px;
+	width: 100%;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filter__header {
+	align-items: center;
+	border-bottom: 0;
+	box-sizing: border-box;
+	color: var(--liferay-dark);
+	display: flex;
+	font-size: 12px;
+	font-weight: 600;
+	height: 44px;
+	margin: 0;
+	padding: 0 16px;
+	text-transform: uppercase;
+}
+
+:is(.theme-light, .theme-dark) .sidebar:not(.sidebar--collapsed) .filter .autocomplete {
+	padding: 0 16px;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filter__header__label {
+	margin-right: auto;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filter__collapse {
+	color: var(--liferay-dark);
+	font-size: 12px;
+	margin-left: 8px;
+	order: 2;
+	position: static;
+}
+
+/* The clear buttons follow the Clay link button, like the "Clear" of the DXP filter bar. ArgoCD sets a dark hover with !important, so only !important overrides it. */
+
+:is(.theme-light, .theme-dark) .sidebar .filters-group__header {
+	box-sizing: border-box;
+	height: 44px;
+	justify-content: flex-end;
+	margin-top: -44px;
+	padding: 0 16px;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filters-group__header .argo-button,
+:is(.theme-light, .theme-dark) .sidebar .filter__header .argo-button {
+	background: transparent !important;
+	border: 0;
+	color: var(--liferay-primary);
+	float: none;
+	font-size: 12px;
+	font-weight: 600;
+	height: 24px;
+	line-height: 24px;
+	margin: 0;
+	min-width: 0;
+	order: 1;
+	padding: 0 4px;
+	text-transform: lowercase;
+	width: auto;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filters-group__header .argo-button::first-letter,
+:is(.theme-light, .theme-dark) .sidebar .filter__header .argo-button::first-letter {
+	text-transform: uppercase;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filters-group__header .argo-button--base:not(.disabled):not([disabled]):hover,
+:is(.theme-light, .theme-dark) .sidebar .filter__header .argo-button--base:not(.disabled):not([disabled]):hover {
+	color: var(--liferay-primary-dark);
+	padding: 0 4px;
+	text-decoration: underline;
+	width: auto;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filters-group__header .argo-button i,
+:is(.theme-light, .theme-dark) .sidebar .filter__header .argo-button i {
+	display: none;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filter__item {
+	align-items: center;
+	border-radius: 0;
+	box-sizing: border-box;
+	color: var(--liferay-dark);
+	font-size: 14px;
+	margin: 0;
+	min-height: 36px;
+	padding: 4px 16px;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filter .filter__item > div:last-child:not(.filter__item__label) {
+	background-color: var(--liferay-primary);
+	border-radius: 999px;
+	color: var(--liferay-white);
+	flex: 0 0 auto;
+	font-size: 11px;
+	font-weight: 600;
+	height: 18px;
+	line-height: 18px;
+	margin-left: auto !important;
+	min-width: 18px;
+	order: 3;
+	padding: 0 5px;
+	text-align: center;
+}
+
+/* The hover and selected filter items follow the DXP vertical menu, like the nav items. */
+
+:is(.theme-light, .theme-dark) .sidebar .filter__item:hover {
+	background-color: var(--liferay-primary-light);
+	box-shadow: inset 2px 0 0 var(--liferay-secondary-light);
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filter__item--selected,
+:is(.theme-light, .theme-dark) .sidebar .filter__item--selected:hover {
+	background-color: var(--liferay-primary-light);
+	box-shadow: inset 6px 0 0 var(--liferay-primary);
+	color: var(--liferay-dark);
+	font-weight: 600;
+}
+
+/* The filter status icons become colored dots after the label, as in the design. */
+
+:is(.theme-light, .theme-dark) .sidebar .filter__item__label {
+	order: 1;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filter__item > div:nth-child(2) {
+	align-items: center;
+	display: flex;
+	margin: 0 0 0 8px !important;
+	order: 2;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filter__item > div:nth-child(2) > i {
+	animation: none;
+	display: flex;
+	font-size: 0;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filter__item > div:nth-child(2) > i::before {
+	background-color: currentColor;
+	border-radius: 50%;
+	content: "";
+	display: inline-block;
+	height: 8px;
+	vertical-align: middle;
+	width: 8px;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filter__collapse.fa-caret-up::before {
+	content: "\f077";
+}
+
+:is(.theme-light, .theme-dark) .sidebar .filter__collapse.fa-caret-down::before {
+	content: "\f078";
+}
+
+:is(.theme-light, .theme-dark) .sidebar .checkbox {
+	background-color: var(--liferay-white);
+	border: 1px solid var(--liferay-border-strong);
+	border-radius: 4px;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .checkbox i {
+	color: transparent;
+}
+
+:is(.theme-light, .theme-dark) .sidebar .checkbox--selected i {
+	color: var(--liferay-white);
+}
+
+/* The filter inputs set their colors as inline styles, so only !important overrides them. */
+
+:is(.theme-light, .theme-dark) .sidebar input {
+	background-color: var(--liferay-white) !important;
+	border: 1px solid var(--liferay-border-strong) !important;
+	border-radius: var(--liferay-radius);
+	color: var(--liferay-dark) !important;
+}
+
+:is(.theme-light, .theme-dark) .sidebar input::placeholder {
+	color: var(--liferay-secondary-light);
+}
+
+/* ---------- Top bar ---------- */
+
+:is(.theme-light, .theme-dark) .top-bar {
+	background-color: var(--liferay-white);
+	border-bottom: 1px solid var(--liferay-border);
+	box-shadow: none;
+}
+
+:is(.theme-light, .theme-dark) .page__top-bar .top-bar__title {
+	display: none;
+}
+
+:is(.theme-light, .theme-dark) .top-bar__breadcrumbs,
+:is(.theme-light, .theme-dark) .top-bar__breadcrumbs-last-item {
+	color: var(--liferay-dark);
+}
+
+:is(.theme-light, .theme-dark) .top-bar__breadcrumbs-last-item {
+	font-size: 18px;
+	font-weight: 600;
+}
+
+:is(.theme-light, .theme-dark) .top-bar__breadcrumbs a {
+	color: var(--liferay-secondary);
+	font-size: 14px;
+}
+
+:is(.theme-light, .theme-dark) .top-bar__breadcrumbs a ~ .top-bar__breadcrumbs-last-item {
+	font-size: 14px;
+	font-weight: 400;
+}
+
+:is(.theme-light, .theme-dark) .top-bar__breadcrumbs-last-item .argo-dropdown__anchor {
+	align-items: center;
+	background-color: var(--liferay-primary-light);
+	border-radius: 4px;
+	color: var(--liferay-primary);
+	display: inline-flex;
+	font-size: 14px;
+	gap: 4px;
+	height: auto;
+	line-height: 20px;
+	padding: 2px 8px;
+}
+
+:is(.theme-light, .theme-dark) .top-bar__right-side,
+:is(.theme-light, .theme-dark) .top-bar__right-side a,
+:is(.theme-light, .theme-dark) .login-logout-button {
+	color: var(--liferay-secondary);
+}
+
+:is(.theme-light, .theme-dark) .login-logout-button {
+	font-size: 13px;
+}
+
+/* Application list toolbar: the search comes first and the primary action comes last, as in the design. */
+
+:is(.theme-light, .theme-dark) .flex-top-bar {
+	align-items: center;
+	display: flex;
+	gap: 8px;
+}
+
+:is(.theme-light, .theme-dark) .flex-top-bar__tools {
+	display: contents;
+}
+
+:is(.theme-light, .theme-dark) .applications-list__search-wrapper {
+	flex: 0 1 340px;
+	margin-right: auto;
+	order: 1;
+}
+
+:is(.theme-light, .theme-dark) .flex-top-bar__actions {
+	display: flex;
+	flex-direction: row-reverse;
+	gap: 8px;
+	order: 2;
+}
+
+:is(.theme-light, .theme-dark) .applications-list__accordion {
+	border: 1px solid var(--liferay-border-strong) !important;
+	order: 3;
+}
+
+:is(.theme-light, .theme-dark) .applications-list__view-type {
+	order: 4;
+}
+
+:is(.theme-light, .theme-dark) .flex-top-bar .login-logout-button {
+	order: 5;
+}
+
+:is(.theme-light, .theme-dark) .applications-list__search {
+	align-items: center;
+	background-color: var(--liferay-light);
+	border: 0;
+	border-radius: var(--liferay-radius);
+	box-sizing: border-box;
+	display: flex;
+	height: 40px;
+	padding: 0 16px;
+}
+
+:is(.theme-light, .theme-dark) .applications-list__search .keyboard-hint {
+	display: none;
+}
+
+/* The view switchers are one grouped control, as in the design. */
+
+:is(.theme-light, .theme-dark) .applications-list__view-type,
+:is(.theme-light, .theme-dark) .application-details__view-type {
+	border: 1px solid var(--liferay-border-strong);
+	border-radius: var(--liferay-radius);
+	display: inline-flex;
+	overflow: hidden;
+}
+
+:is(.theme-light, .theme-dark) .applications-list__view-type i,
+:is(.theme-light, .theme-dark) .application-details__view-type i {
+	border: 0;
+	border-radius: 0;
+	color: var(--liferay-secondary);
+	font-size: 14px;
+	line-height: 14px;
+	margin: 0;
+	padding: 8px 10px;
+}
+
+:is(.theme-light, .theme-dark) .application-details__view-type {
+	margin-right: 12px;
+}
+
+:is(.theme-light, .theme-dark) .applications-list__view-type i + i,
+:is(.theme-light, .theme-dark) .application-details__view-type i + i {
+	border-left: 1px solid var(--liferay-border-strong);
+}
+
+:is(.theme-light, .theme-dark) .applications-list__view-type i.selected {
+	background-color: var(--liferay-light);
+	color: var(--liferay-dark);
+}
+
+:is(.theme-light, .theme-dark) .application-details__view-type i.selected {
+	background-color: var(--liferay-primary);
+	border-color: var(--liferay-primary);
+	color: var(--liferay-white);
+}
+
+:is(.theme-light, .theme-dark) .paginate__size-menu a {
+	color: var(--liferay-dark);
+	font-size: 13px;
+}
+
+/* The health distribution bar stays, as a thin rounded bar like the Clay progress bar. */
+
+:is(.theme-light, .theme-dark) .applications-list .status-bar {
+	border: 0;
+	border-radius: 999px;
+	box-sizing: border-box;
+	height: 8px;
+	margin: 0 16px 16px;
+	width: auto;
+}
+
+/* The rounded ends come from the first and last segments, because overflow: hidden would clip the segment tooltips. */
+
+:is(.theme-light, .theme-dark) .applications-list .status-bar__segment:first-child {
+	border-radius: 999px 0 0 999px;
+}
+
+:is(.theme-light, .theme-dark) .applications-list .status-bar__segment:last-child {
+	border-radius: 0 999px 999px 0;
+}
+
+:is(.theme-light, .theme-dark) .applications-list .status-bar__segment:only-child {
+	border-radius: 999px;
+}
+
+:is(.theme-light, .theme-dark) .applications-list .status-bar__segment:not(:first-child) {
+	border-left: 2px solid var(--liferay-white);
+}
+
+:is(.theme-light, .theme-dark) .applications-list .status-bar__segment__fill {
+	height: 8px;
+}
+
+/* Buttons follow the Clay button display types (Atlas, small size). ArgoCD to Clay:
+   argo-button--base, argo-button--base-o, split button -> secondary
+   creation and confirm actions -> primary
+   delete actions -> outline-danger, destructive confirm -> danger
+   argo-button--link -> link */
+
+:is(.theme-light, .theme-dark) .argo-button,
+:is(.theme-light, .theme-dark) .argo-split-button__primary,
+:is(.theme-light, .theme-dark) .argo-split-button__toggle {
+	border-radius: var(--liferay-radius);
+	font-family: var(--liferay-font);
+	font-size: 14px;
+	font-weight: 600;
+	height: auto;
+	letter-spacing: 0;
+	line-height: 16px;
+	padding: 7px 12px;
+	text-transform: none;
+	transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s, color 0.15s;
+}
+
+:is(.theme-light, .theme-dark) .argo-button:focus-visible,
+:is(.theme-light, .theme-dark) .argo-split-button__primary:focus-visible,
+:is(.theme-light, .theme-dark) .argo-split-button__toggle:focus-visible {
+	box-shadow: 0 0 0 2px var(--liferay-white), 0 0 0 4px var(--liferay-focus);
+	outline: 0;
+}
+
+/* ---------- Secondary ---------- */
+
+:is(.theme-light, .theme-dark) .argo-button--base,
+:is(.theme-light, .theme-dark) .argo-button--base-o,
+:is(.theme-light, .theme-dark) .argo-split-button__primary,
+:is(.theme-light, .theme-dark) .argo-split-button__toggle {
+	background-color: var(--liferay-white);
+	border: 1px solid var(--liferay-border-strong);
+	box-shadow: none;
+	color: var(--liferay-secondary);
+}
+
+:is(.theme-light, .theme-dark) .argo-button--base:not(.disabled):not([disabled]):hover,
+:is(.theme-light, .theme-dark) .argo-button--base-o:not(.disabled):not([disabled]):hover,
+:is(.theme-light, .theme-dark) .argo-split-button__primary:hover,
+:is(.theme-light, .theme-dark) .argo-split-button__toggle:hover {
+	background-color: var(--liferay-light-l1);
+	border-color: var(--liferay-border-strong);
+	color: var(--liferay-dark);
+}
+
+:is(.theme-light, .theme-dark) .argo-split-button__primary {
+	border-radius: var(--liferay-radius) 0 0 var(--liferay-radius);
+}
+
+:is(.theme-light, .theme-dark) .argo-split-button__toggle {
+	border-left: 0;
+	border-radius: 0 var(--liferay-radius) var(--liferay-radius) 0;
+}
+
+/* Primary: the creation actions (plus icon) in the toolbars, and the confirm action of the panels and dialogs. */
+
+:is(.theme-light, .theme-dark) .argo-button--base[qe-id="applications-list-button-new-app"],
+:is(.theme-light, .theme-dark) .top-bar__action-menu .argo-button--base:has(> .fa-plus),
+:is(.theme-light, .theme-dark) .sliding-panel__header > div > .argo-button--base:first-child,
+:is(.theme-light, .theme-dark) .popup-container [qe-id="prompt-popup-ok-button"] {
+	background-color: var(--liferay-primary);
+	border-color: var(--liferay-primary);
+	color: var(--liferay-white);
+}
+
+:is(.theme-light, .theme-dark) .argo-button--base[qe-id="applications-list-button-new-app"]:not(.disabled):not([disabled]):hover,
+:is(.theme-light, .theme-dark) .top-bar__action-menu .argo-button--base:has(> .fa-plus):not(.disabled):not([disabled]):hover,
+:is(.theme-light, .theme-dark) .sliding-panel__header > div > .argo-button--base:first-child:not(.disabled):not([disabled]):hover,
+:is(.theme-light, .theme-dark) .popup-container [qe-id="prompt-popup-ok-button"]:not(.disabled):not([disabled]):hover {
+	background-color: var(--liferay-primary-d1);
+	border-color: var(--liferay-primary-d1);
+	color: var(--liferay-white);
+}
+
+:is(.theme-light, .theme-dark) .argo-button--base[qe-id="applications-list-button-new-app"] i {
+	display: none;
+}
+
+/* Danger: the confirm action of a destructive dialog. */
+
+:is(.theme-light, .theme-dark) .popup-container:has(.popup-container__header__red) [qe-id="prompt-popup-ok-button"] {
+	background-color: var(--liferay-danger);
+	border-color: var(--liferay-danger);
+}
+
+:is(.theme-light, .theme-dark) .popup-container:has(.popup-container__header__red) [qe-id="prompt-popup-ok-button"]:not(.disabled):not([disabled]):hover {
+	background-color: var(--liferay-danger-d1);
+	border-color: var(--liferay-danger-d1);
+}
+
+/* Outline danger: the delete actions. */
+
+:is(.theme-light, .theme-dark) .argo-button--base[qe-id="applications-tiles-button-delete"],
+:is(.theme-light, .theme-dark) .top-bar__action-menu .argo-button--base:has(> .fa-times-circle) {
+	background-color: transparent;
+	border-color: var(--liferay-danger);
+	color: var(--liferay-danger);
+}
+
+:is(.theme-light, .theme-dark) .argo-button--base[qe-id="applications-tiles-button-delete"]:not(.disabled):not([disabled]):hover,
+:is(.theme-light, .theme-dark) .top-bar__action-menu .argo-button--base:has(> .fa-times-circle):not(.disabled):not([disabled]):hover {
+	background-color: var(--liferay-danger-d1);
+	border-color: var(--liferay-danger-d1);
+	color: var(--liferay-white);
+}
+
+/* ---------- Link and unstyled ---------- */
+
+:is(.theme-light, .theme-dark) .argo-button--link {
+	background-color: transparent;
+	border-color: transparent;
+	color: var(--liferay-primary);
+	font-weight: 400;
+}
+
+:is(.theme-light, .theme-dark) .argo-button--link:hover {
+	color: var(--liferay-primary-dark);
+}
+
+:is(.theme-light, .theme-dark) .argo-button--light,
+:is(.theme-light, .theme-dark) .argo-button--light i {
+	color: var(--liferay-secondary);
+}
+
+:is(.theme-light, .theme-dark) .argo-button--light:hover,
+:is(.theme-light, .theme-dark) .argo-button--light:hover i {
+	color: var(--liferay-dark);
+}
+
+/* ---------- Application details action bar ---------- */
+
+:is(.theme-light, .theme-dark) .top-bar__action-menu {
+	display: flex;
+	gap: 8px;
+	padding: 8px 0;
+}
+
+:is(.theme-light, .theme-dark) .top-bar__action-menu .argo-button,
+:is(.theme-light, .theme-dark) .top-bar__action-menu .argo-split-button {
+	margin: 0;
+}
+
+:is(.theme-light, .theme-dark) .top-bar__action-menu .argo-button:not(:first-child) i {
+	display: none;
+}
+
+/* ---------- Application tiles and list ---------- */
+
+:is(.theme-light, .theme-dark) .applications-tiles {
+	gap: 16px;
+	grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+	padding: 0 16px;
+}
+
+:is(.theme-light, .theme-dark) .applications-list__entry {
+	background-color: var(--liferay-white);
+	border: 1px solid var(--liferay-border);
+	border-radius: var(--liferay-radius);
+	box-shadow: none;
+	overflow: hidden;
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles__wrapper {
+	flex: 1 1 auto;
+	margin-left: 0;
+	margin-right: 0;
+	max-width: none;
+}
+
+:is(.theme-light, .theme-dark) .applications-list__entry .applications-list__title,
+:is(.theme-light, .theme-dark) .applications-list__entry .row:first-child {
+	color: var(--liferay-dark);
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles__item {
+	display: flex;
+	flex-direction: column;
+	font-size: 13px;
+	margin: 0;
+	padding: 16px 16px 0;
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles__item > .row:first-child .icon {
+	display: none;
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles .applications-list__title {
+	font-size: 20px;
+	font-weight: 600;
+	margin-left: 0;
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles__item > .row > .columns.small-3 {
+	color: var(--liferay-dark);
+	flex: 0 0 160px;
+	font-weight: 600;
+	max-width: 160px;
+	white-space: nowrap;
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles__item > .row > .columns.small-9 {
+	flex: 1 1 0;
+	max-width: none;
+	min-width: 0;
+	overflow: visible;
+	overflow-wrap: anywhere;
+	text-overflow: clip;
+	white-space: normal;
+}
+
+/* The wider sidebar leaves less room for the list, so the Source and Destination labels get a fixed width. */
+
+:is(.theme-light, .theme-dark) .applications-table .show-for-xxlarge.columns.small-2 {
+	flex: 0 0 120px;
+	max-width: 120px;
+}
+
+:is(.theme-light, .theme-dark) .applications-table .columns.xxlarge-10 {
+	flex: 1 1 0;
+	max-width: none;
+	min-width: 0;
+}
+
+/* The status row moves under the title, as in the design. */
+
+:is(.theme-light, .theme-dark) .applications-tiles__item > .row:first-child {
+	order: -2;
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles__item > .row:has([qe-id="applications-tiles-health-status"]) {
+	margin-bottom: 8px;
+	order: -1;
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles__item > .row:has([qe-id="applications-tiles-health-status"]) > .columns.small-3 {
+	display: none;
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles__item > .row:nth-last-child(2) {
+	margin-bottom: 16px;
+}
+
+:is(.theme-light, .theme-dark) [qe-id="applications-tiles-health-status"] {
+	font-size: 14px;
+	font-weight: 500;
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles__actions {
+	background-color: var(--liferay-light-l1);
+	border-top: 1px solid var(--liferay-border);
+	margin: auto -16px 0;
+	padding: 12px 16px;
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles__actions .applications-list__entry--actions {
+	display: flex;
+	flex: 1 1 auto;
+	gap: 8px;
+	max-width: none;
+	padding: 0;
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles__actions .argo-button {
+	margin: 0;
+	min-width: 0;
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles__actions [qe-id="applications-tiles-button-delete"] {
+	margin-left: auto;
+}
+
+/* The list view is one bordered table, as in DXP. */
+
+:is(.theme-light, .theme-dark) .applications-table {
+	border: 1px solid var(--liferay-border-strong);
+	border-radius: var(--liferay-radius);
+	margin: 0 16px;
+	overflow: hidden;
+}
+
+:is(.theme-light, .theme-dark) .applications-table .applications-list__entry {
+	border: 0;
+	border-bottom: 1px solid var(--liferay-border);
+	border-radius: 0;
+	margin: 0;
+	padding: 12px 16px;
+}
+
+:is(.theme-light, .theme-dark) .applications-table .applications-list__entry:last-child {
+	border-bottom: 0;
+}
+
+:is(.theme-light, .theme-dark) .applications-table .applications-list__entry:hover {
+	background-color: var(--liferay-light-l1);
+	box-shadow: none;
+}
+
+:is(.theme-light, .theme-dark) .argo-table-list__head {
+	color: var(--liferay-secondary);
+	font-weight: 600;
+}
+
+/* ---------- Application details ---------- */
+
+:is(.theme-light, .theme-dark) .application-status-panel {
+	background-color: var(--liferay-white);
+	border-bottom: 1px solid var(--liferay-border);
+}
+
+:is(.theme-light, .theme-dark) .application-status-panel__item {
+	border-right: 1px solid var(--liferay-border);
+}
+
+:is(.theme-light, .theme-dark) .application-status-panel__item label {
+	color: var(--liferay-secondary);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+:is(.theme-light, .theme-dark) .application-status-panel__item-value {
+	color: var(--liferay-dark);
+	font-size: 14px;
+}
+
+:is(.theme-light, .theme-dark) .application-status-panel__item:first-child .application-status-panel__item-value,
+:is(.theme-light, .theme-dark) .application-status-panel__item-value > div:first-child,
+:is(.theme-light, .theme-dark) .application-status-panel__item-value > a:first-child {
+	background-color: var(--liferay-light);
+	border-radius: 4px;
+	color: var(--liferay-dark);
+	display: inline-block;
+	font-size: 14px;
+	padding: 2px 6px;
+}
+
+:is(.theme-light, .theme-dark) .application-status-panel__item-value__revision {
+	color: var(--liferay-secondary);
+	font-size: 13px;
+}
+
+:is(.theme-light, .theme-dark) .application-status-panel__item-name {
+	color: var(--liferay-secondary);
+	font-weight: 400;
+}
+
+/* The graph toolbar is a flat bar across the page, as in the design. */
+
+:is(.theme-light, .theme-dark) .graph-options-panel {
+	background-color: var(--liferay-white);
+	border: 0;
+	border-bottom: 1px solid var(--liferay-border);
+	border-radius: 0;
+	box-shadow: none;
+	left: 0;
+	margin: 0;
+	padding: 4px 16px;
+	right: 0;
+}
+
+:is(.theme-light, .theme-dark) .graph-options-panel .zoom-value {
+	background-color: var(--liferay-light);
+	border: 0;
+	border-radius: 4px;
+	color: var(--liferay-dark);
+	display: inline-block;
+	float: none;
+	font-size: 13px;
+	padding: 2px 6px;
+	vertical-align: middle;
+	width: auto;
+}
+
+:is(.theme-light, .theme-dark) .graph-options-panel .group-nodes-button i {
+	color: var(--liferay-secondary);
+}
+
+:is(.theme-light, .theme-dark) .application-resource-tree__node {
+	background-color: var(--liferay-white);
+	border: 1px solid var(--liferay-border);
+	border-radius: var(--liferay-radius);
+	box-shadow: none;
+}
+
+:is(.theme-light, .theme-dark) .application-resource-tree__node:hover {
+	border-color: var(--liferay-primary);
+}
+
+:is(.theme-light, .theme-dark) .application-resource-tree__node-title {
+	color: var(--liferay-dark);
+	font-weight: 500;
+}
+
+:is(.theme-light, .theme-dark) .application-resource-tree__node-label {
+	background-color: var(--liferay-light);
+	border-color: var(--liferay-border);
+	border-radius: 4px;
+	color: var(--liferay-secondary);
+}
+
+:is(.theme-light, .theme-dark) .application-resource-tree__line {
+	border-color: var(--liferay-primary);
+}
+
+/* ArgoCD accent color (#00a2b3) replaced by the DXP primary blue. The selectors match the ArgoCD specificity so they win. */
+
+:is(.theme-light, .theme-dark) h1,
+:is(.theme-light, .theme-dark) h2,
+:is(.theme-light, .theme-dark) .argo-button--rectangle,
+:is(.theme-light, .theme-dark) .application-status-panel__item-value--highlight,
+:is(.theme-light, .theme-dark) .argo-field-container > .argo-field:focus + label.argo-label-placeholder,
+:is(.theme-light, .theme-dark) .argo-field-container > .argo-textarea:focus + label.argo-label-placeholder {
+	color: var(--liferay-primary);
+}
+
+:is(.theme-light, .theme-dark) a:hover {
+	color: var(--liferay-primary-dark);
+}
+
+:is(.theme-light, .theme-dark) .argo-button--radius-2::before,
+:is(.theme-light, .theme-dark) .argo-button--radius-2::after,
+:is(.theme-light, .theme-dark) .argo-checkbox input:checked + span {
+	background-color: var(--liferay-primary);
+}
+
+:is(.theme-light, .theme-dark) input[type="checkbox"],
+:is(.theme-light, .theme-dark) input[type="radio"] {
+	accent-color: var(--liferay-primary);
+}
+
+/* The search suggestions set their background as an inline style, so only !important overrides it. */
+
+:is(.theme-light, .theme-dark) .applications-list__search-wrapper > div:has(> .select__option) {
+	background-color: var(--liferay-white) !important;
+	border: 1px solid var(--liferay-border);
+	border-radius: var(--liferay-radius);
+	box-shadow: var(--liferay-shadow-dropdown);
+}
+
+:is(.theme-light, .theme-dark) .select__options {
+	background-color: var(--liferay-white);
+	border: 1px solid var(--liferay-border);
+	border-radius: var(--liferay-radius);
+	box-shadow: var(--liferay-shadow-dropdown);
+}
+
+:is(.theme-light, .theme-dark) .checkbox--selected {
+	background-color: var(--liferay-primary);
+	border-color: var(--liferay-primary);
+}
+
+:is(.theme-light, .theme-dark) .argo-field:focus,
+:is(.theme-light, .theme-dark) .argo-textarea:focus,
+:is(.theme-light, .theme-dark) .tags-input--focused,
+:is(.theme-light, .theme-dark) .application-resource-tree__node.active {
+	border-color: var(--liferay-primary);
+}
+
+:is(.theme-light, .theme-dark) .argo-button--base-o:not(.disabled):not([disabled]):focus {
+	background-color: var(--liferay-white);
+	color: var(--liferay-secondary);
+}
+
+/* The login page is outside :is(.theme-light, .theme-dark), so it needs its own rules. */
+
+.login .argo-field-container > .argo-field:focus + label.argo-label-placeholder {
+	color: var(--liferay-primary);
+}
+
+/* The SSO button is the primary action of the login page, and the password sign in is secondary. */
+
+.login .argo-button {
+	border: 1px solid var(--liferay-border-strong);
+	border-radius: var(--liferay-radius);
+	box-shadow: none;
+	font-family: var(--liferay-font);
+	font-size: 16px;
+	font-weight: 600;
+	text-transform: none;
+}
+
+.login .argo-button:not(.argo-button--base) {
+	background-color: var(--liferay-white);
+	color: var(--liferay-secondary);
+}
+
+.login .argo-button:not(.argo-button--base):hover {
+	background-color: var(--liferay-light-l1);
+	color: var(--liferay-dark);
+}
+
+.login .argo-button--base {
+	background-color: var(--liferay-primary);
+	border-color: var(--liferay-primary);
+	color: var(--liferay-white);
+}
+
+.login .argo-button--base:hover {
+	background-color: var(--liferay-primary-d1);
+	border-color: var(--liferay-primary-d1);
+	color: var(--liferay-white);
+}
+
+.login .argo-button:focus-visible {
+	box-shadow: 0 0 0 2px var(--liferay-white), 0 0 0 4px var(--liferay-focus);
+	outline: 0;
+}
+
+.login .argo-field:focus {
+	border-color: var(--liferay-primary);
+}
+
+/* ArgoCD teal and cyan tints replaced by the DXP blue scale. The status colors (success green, running cyan) keep their meaning. */
+
+:is(.theme-light, .theme-dark) .tabs__nav a.active,
+:is(.theme-light, .theme-dark) .tabs__nav.transparent a,
+:is(.theme-light, .theme-dark) .container-item,
+:is(.theme-light, .theme-dark) .application-details__container span,
+:is(.theme-light, .theme-dark) .applications-list__external-link button:hover,
+:is(.theme-light, .theme-dark) .applications-table .applications-list__external-link button:hover,
+:is(.theme-light, .theme-dark) .help-text a:hover,
+:is(.theme-light, .theme-dark) .login-logout-button:hover,
+:is(.theme-light, .theme-dark) .login-logout-button:focus {
+	color: var(--liferay-primary);
+}
+
+:is(.theme-light, .theme-dark) .top-bar__title,
+:is(.theme-light, .theme-dark) .editable-panel__collapsible-button__override,
+:is(.theme-light, .theme-dark) .editable-panel__subsection-title,
+:is(.theme-light, .theme-dark) .help-text a,
+:is(.theme-light, .theme-dark) .ui-banner,
+:is(.theme-light, .theme-dark) .ui-banner a {
+	color: var(--liferay-primary-dark);
+}
+
+:is(.theme-light, .theme-dark) .tabs__indicator,
+:is(.theme-light, .theme-dark) .argo-button--radius,
+:is(.theme-light, .theme-dark) .argo-button--special,
+:is(.theme-light, .theme-dark) .argo-checkbox-slide input:checked + span::before {
+	background-color: var(--liferay-primary);
+}
+
+/* ArgoCD sets the round button hover color with !important, so only !important overrides it. */
+
+:is(.theme-light, .theme-dark) .argo-button--radius:hover,
+:is(.theme-light, .theme-dark) .argo-button--radius:focus {
+	background-color: var(--liferay-primary-l0) !important;
+}
+
+/* ArgoCD sets white text on these buttons, which the dark theme turns light, so the text follows the white token of the theme. */
+
+:is(.theme-light, .theme-dark) .argo-button--radius,
+:is(.theme-light, .theme-dark) .argo-button--radius:not(.disabled):focus,
+:is(.theme-light, .theme-dark) .argo-button--radius:not(.disabled):hover,
+:is(.theme-light, .theme-dark) .argo-button--special,
+:is(.theme-light, .theme-dark) .argo-button--special:not(.disabled):focus,
+:is(.theme-light, .theme-dark) .argo-button--special:not(.disabled):hover,
+:is(.theme-light, .theme-dark) .argo-checkbox input:checked + span {
+	color: var(--liferay-white);
+}
+
+:is(.theme-light, .theme-dark) .ui-banner {
+	background-color: var(--liferay-primary-light);
+}
+
+:is(.theme-light, .theme-dark) .pod-view__node__pod__stat-icon-app,
+:is(.theme-light, .theme-dark) .pod-view__node__pod__stat__bar--fill,
+:is(.theme-light, .theme-dark) .application-resource-tree__node--lower-section__pod-group__pod__stat-icon-app,
+:is(.theme-light, .theme-dark) .application-resource-tree__node--lower-section__pod-group__pod__stat__bar--fill {
+	background-color: var(--liferay-primary-dark);
+}
+
+:is(.theme-light, .theme-dark) .argo-checkbox-slide input:checked + span {
+	background-color: var(--liferay-primary-l1);
+}
+
+:is(.theme-light, .theme-dark) .argo-radio input:checked + span {
+	background-color: var(--liferay-primary);
+	border-color: var(--liferay-primary);
+	box-shadow: inset 0 0 0 3px var(--liferay-white);
+}
+
+:is(.theme-light, .theme-dark) .nav-bar__item.active,
+:is(.theme-light, .theme-dark) .argo-field__with-action-btn,
+:is(.theme-light, .theme-dark) .argo-field__with-action-btn:focus,
+:is(.theme-light, .theme-dark) .application-details .graph-options-panel a.group-nodes-button:active,
+:is(.theme-light, .theme-dark) .applications-list__search:focus-within {
+	border-color: var(--liferay-primary);
+}
+
+:is(.theme-light, .theme-dark) .application-details .graph-options-panel a.group-nodes-button-on {
+	border-color: var(--liferay-primary-l1);
+}
+
+:is(.theme-light, .theme-dark) .argo-button--rectangle {
+	box-shadow: inset 0 0 0 1px var(--liferay-primary-a40);
+}
+
+:is(.theme-light, .theme-dark) .argo-button--radius-2 {
+	border-color: var(--liferay-primary-a50);
+}
+
+:is(.theme-light, .theme-dark) .login-logout-button:focus {
+	box-shadow: 0 0 0 0.1em var(--liferay-primary);
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles__selected {
+	box-shadow: 0 0 0 1px var(--liferay-primary);
+}
+
+:is(.theme-light, .theme-dark) .argo-table-list--clickable .argo-table-list__row:hover,
+:is(.theme-light, .theme-dark) .repos-list .argo-table-list .item-clickable:hover {
+	box-shadow: var(--liferay-shadow-row), 0 0 0 1px var(--liferay-primary-a50);
+}
+
+:is(.theme-light, .theme-dark) .application-resource-tree--network .application-resource-tree__line {
+	background-image: linear-gradient(90deg, var(--liferay-primary) 50%, transparent 50%);
+}
+
+/* ---------- Light cyan tints become the lightest DXP blue. ---------- */
+
+:is(.theme-light, .theme-dark) .argo-table-list__row.selected,
+:is(.theme-light, .theme-dark) .application-resource-tree__node--load-balancer,
+:is(.theme-light, .theme-dark) .application-deployment-history__item > .columns:first-child {
+	background-color: var(--liferay-primary-light);
+}
+
+/* ---------- Gray tints with a cyan cast become the DXP neutral grays. ---------- */
+
+:is(.theme-light, .theme-dark) .sliding-panel__header,
+:is(.theme-light, .theme-dark) .sliding-panel--off-canvas .sliding-panel__header,
+:is(.theme-light, .theme-dark) .sliding-panel__body,
+:is(.theme-light, .theme-dark) .popup-overlay .popup-container__header__normal,
+:is(.theme-light, .theme-dark) .application-resource-tree__node--orphaned,
+:is(.theme-light, .theme-dark) .top-bar__breadcrumbs a:hover {
+	background-color: var(--liferay-light);
+}
+
+:is(.theme-light, .theme-dark) .popup-overlay .popup-container__footer,
+:is(.theme-light, .theme-dark) .popup-overlay .popup-container__body,
+:is(.theme-light, .theme-dark) .application-details__action-menu:focus {
+	background-color: var(--liferay-light-l1);
+}
+
+:is(.theme-light, .theme-dark) .select__option {
+	color: var(--liferay-secondary);
+}
+
+:is(.theme-light, .theme-dark) .select__option:hover,
+:is(.theme-light, .theme-dark) .select__option.selected {
+	background-color: var(--liferay-primary-light);
+	color: var(--liferay-dark);
+}
+
+/* ---------- Dropdown menus ---------- */
+
+.argo-dropdown__content.is-menu {
+	background-color: var(--liferay-white);
+	border: 1px solid var(--liferay-border);
+	border-radius: var(--liferay-radius);
+	box-shadow: var(--liferay-shadow-dropdown);
+	overflow: hidden;
+	padding: 6px 0;
+}
+
+.argo-dropdown__content.is-menu ul li {
+	border-bottom: 0;
+	color: var(--liferay-secondary);
+	font-family: var(--liferay-font);
+	font-size: 14px;
+	line-height: 22px;
+	padding: 5px 16px;
+}
+
+.argo-dropdown__content.is-menu ul li:hover {
+	background-color: var(--liferay-primary-light);
+	color: var(--liferay-dark);
+}
+
+/* ---------- Autocomplete suggestions ---------- */
+
+.autocomplete__items {
+	background-color: var(--liferay-white);
+	border: 1px solid var(--liferay-border);
+	border-radius: var(--liferay-radius);
+	box-shadow: var(--liferay-shadow-dropdown);
+	color: var(--liferay-secondary);
+}
+
+.autocomplete__items .autocomplete__items__item {
+	border-bottom-color: var(--liferay-border);
+}
+
+.autocomplete__items .autocomplete__items__item:hover,
+.autocomplete__items .autocomplete__items__item--selected {
+	background-color: var(--liferay-primary-light);
+	color: var(--liferay-dark);
+}
+
+/* ArgoCD sets the pod node background with !important, so only !important overrides it. */
+
+:is(.theme-light, .theme-dark) .application-resource-tree__node--pod {
+	background-color: var(--liferay-primary-light) !important;
+}
+
+/* The Settings panels follow the Clay interactive card (card-horizontal card-interactive card-interactive-primary). */
+
+:is(.theme-light, .theme-dark) .settings-overview__redirect-panel {
+	background-color: var(--liferay-white);
+	border: 1px solid var(--liferay-border-strong);
+	border-radius: var(--liferay-radius-card);
+	box-shadow: none;
+	margin: 0 0 24px;
+	outline: 1px solid transparent;
+	padding: 16px;
+	position: relative;
+	transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s, outline-color 0.15s;
+}
+
+:is(.theme-light, .theme-dark) .settings-overview__redirect-panel:first-child {
+	margin-top: 24px;
+}
+
+:is(.theme-light, .theme-dark) .settings-overview__redirect-panel:hover,
+:is(.theme-light, .theme-dark) .settings-overview__redirect-panel:focus-visible {
+	background-color: var(--liferay-light-l1);
+	border-color: var(--liferay-focus);
+	box-shadow: var(--liferay-shadow-card);
+	outline-color: var(--liferay-focus);
+}
+
+:is(.theme-light, .theme-dark) .settings-overview__redirect-panel__title {
+	color: var(--liferay-dark);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 21px;
+}
+
+:is(.theme-light, .theme-dark) .settings-overview__redirect-panel__description {
+	color: var(--liferay-secondary);
+	font-size: 14px;
+	line-height: 21px;
+}
+
+:is(.theme-light, .theme-dark) .settings-overview__redirect-panel__arrow {
+	align-items: center;
+	color: var(--liferay-secondary);
+	display: flex;
+	font-size: 16px;
+}
+
+/* The content panels (white-box: User Info, summaries, editable panels; Appearance; deploy history items) follow the static Clay card. */
+
+:is(.theme-light, .theme-dark) .white-box,
+:is(.theme-light, .theme-dark) .appearance-list__panel,
+:is(.theme-light, .theme-dark) .application-deployment-history__item {
+	background-color: var(--liferay-white);
+	border: 1px solid var(--liferay-border-strong);
+	border-radius: var(--liferay-radius-card);
+	box-shadow: none;
+}
+
+:is(.theme-light, .theme-dark) .application-deployment-history__item > .columns:first-child {
+	border-radius: calc(var(--liferay-radius-card) - 1px) 0 0 calc(var(--liferay-radius-card) - 1px);
+}
+
+/* The application tiles are clickable, so they follow the interactive Clay card. */
+
+:is(.theme-light, .theme-dark) .applications-tiles .applications-list__entry {
+	border-color: var(--liferay-border-strong);
+	border-radius: var(--liferay-radius-card);
+	display: flex;
+	flex-direction: column;
+	outline: 1px solid transparent;
+	padding: 0;
+	transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s, outline-color 0.15s;
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles .applications-list__entry:hover {
+	background-color: var(--liferay-light-l1);
+	border-bottom-color: var(--liferay-focus);
+	border-left-color: var(--liferay-focus);
+	border-right-color: var(--liferay-focus);
+	box-shadow: var(--liferay-shadow-card);
+	outline-color: var(--liferay-focus);
+}
+
+/* ArgoCD sets these accent colors with !important, so only !important overrides them. */
+
+:is(.theme-light, .theme-dark) .argo-button--base:not(.disabled):not([disabled]):focus {
+	border-color: var(--liferay-border-strong) !important;
+}
+
+:is(.theme-light, .theme-dark) .argo-button--base[qe-id="applications-list-button-new-app"]:not(.disabled):not([disabled]):focus,
+:is(.theme-light, .theme-dark) .top-bar__action-menu .argo-button--base:has(> .fa-plus):not(.disabled):not([disabled]):focus,
+:is(.theme-light, .theme-dark) .sliding-panel__header > div > .argo-button--base:first-child:not(.disabled):not([disabled]):focus,
+:is(.theme-light, .theme-dark) .popup-container [qe-id="prompt-popup-ok-button"]:not(.disabled):not([disabled]):focus {
+	border-color: var(--liferay-primary) !important;
+}
+
+:is(.theme-light, .theme-dark) .popup-container:has(.popup-container__header__red) [qe-id="prompt-popup-ok-button"]:not(.disabled):not([disabled]):focus,
+:is(.theme-light, .theme-dark) .argo-button--base[qe-id="applications-tiles-button-delete"]:not(.disabled):not([disabled]):focus,
+:is(.theme-light, .theme-dark) .top-bar__action-menu .argo-button--base:has(> .fa-times-circle):not(.disabled):not([disabled]):focus {
+	border-color: var(--liferay-danger) !important;
+}
+
+:is(.theme-light, .theme-dark) .argo-checkbox input:focus {
+	outline-color: var(--liferay-primary) !important;
+}
+
+:is(.theme-light, .theme-dark) .repos-list .argo-container input.argo-field {
+	border-bottom-color: var(--liferay-border-strong) !important;
+}
+
+:is(.theme-light, .theme-dark) .repos-list .argo-container input.argo-field:focus {
+	border-bottom-color: var(--liferay-primary) !important;
+}
+
+/* The ArgoCD health accent stays: on the top border of the cards and on the left border of the table rows. */
+
+:is(.theme-light, .theme-dark) .applications-tiles .applications-list__entry[class*="applications-list__entry--health-"] {
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+
+:is(.theme-light, .theme-dark) .applications-table .applications-list__entry[class*="applications-list__entry--health-"] {
+	border-left-style: solid;
+	border-left-width: 2px;
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles .applications-list__entry.applications-list__entry--health-Healthy {
+	border-top-color: var(--liferay-health-healthy);
+}
+
+:is(.theme-light, .theme-dark) .applications-table .applications-list__entry.applications-list__entry--health-Healthy {
+	border-left-color: var(--liferay-health-healthy);
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles .applications-list__entry.applications-list__entry--health-Progressing {
+	border-top-color: var(--liferay-health-progressing);
+}
+
+:is(.theme-light, .theme-dark) .applications-table .applications-list__entry.applications-list__entry--health-Progressing {
+	border-left-color: var(--liferay-health-progressing);
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles .applications-list__entry.applications-list__entry--health-Suspended {
+	border-top-color: var(--liferay-health-suspended);
+}
+
+:is(.theme-light, .theme-dark) .applications-table .applications-list__entry.applications-list__entry--health-Suspended {
+	border-left-color: var(--liferay-health-suspended);
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles .applications-list__entry.applications-list__entry--health-Degraded {
+	border-top-color: var(--liferay-health-degraded);
+}
+
+:is(.theme-light, .theme-dark) .applications-table .applications-list__entry.applications-list__entry--health-Degraded {
+	border-left-color: var(--liferay-health-degraded);
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles .applications-list__entry.applications-list__entry--health-Unknown {
+	border-top-color: var(--liferay-health-unknown);
+}
+
+:is(.theme-light, .theme-dark) .applications-table .applications-list__entry.applications-list__entry--health-Unknown {
+	border-left-color: var(--liferay-health-unknown);
+}
+
+:is(.theme-light, .theme-dark) .applications-tiles .applications-list__entry.applications-list__entry--health-Missing {
+	border-top-color: var(--liferay-health-missing);
+}
+
+:is(.theme-light, .theme-dark) .applications-table .applications-list__entry.applications-list__entry--health-Missing {
+	border-left-color: var(--liferay-health-missing);
+}

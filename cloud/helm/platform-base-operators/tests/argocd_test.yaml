@@ -14,6 +14,7 @@ templates:
     -   templates/configmap-argocd-cm.yaml
     -   templates/configmap-argocd-rbac-cm.yaml
     -   templates/configmap-argocd-repo-server-cxdescriptor.yaml
+    -   templates/configmap-argocd-styles-cm.yaml
 tests:
     -   asserts:
             -   matchRegex:
@@ -115,6 +116,12 @@ tests:
         template: templates/configmap-argocd-cm.yaml
     -   asserts:
             -   equal:
+                    path: data["ui.cssurl"]
+                    value: ./custom/custom.styles.css
+        it: Points the UI at the Liferay styles
+        template: templates/configmap-argocd-cm.yaml
+    -   asserts:
+            -   equal:
                     path: data["helm.valuesFileSchemes"]
                     value: cxdescriptor, http, https
             -   matchRegex:
@@ -128,6 +135,12 @@ tests:
                     pattern: obj.status.conditions
         it: Registers the cxdescriptor scheme and the Liferay health checks
         template: templates/configmap-argocd-cm.yaml
+    -   asserts:
+            -   matchRegex:
+                    path: data["custom.styles.css"]
+                    pattern: "--liferay-primary:"
+        it: Ships the Liferay styles
+        template: templates/configmap-argocd-styles-cm.yaml
     -   asserts:
             -   matchRegex:
                     path: data["cxdescriptor.sh"]

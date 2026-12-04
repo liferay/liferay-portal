@@ -59,6 +59,7 @@ data:
                 -   apiextensions.crossplane.io
             kinds:
                 -   ManagedResourceDefinition
+    ui.cssurl: ./custom/custom.styles.css
     {{- with .Values.argocd.url }}
     url: {{ . | quote }}
     {{- end }}

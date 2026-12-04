@@ -1,0 +1,12 @@
+apiVersion: v1
+data:
+    custom.styles.css: |-
+        {{- .Files.Get "argocd/styles.css" | nindent 8 }}
+kind: ConfigMap
+metadata:
+    labels:
+        {{- include "liferay-platform-base-operators.labels" . | nindent 8 }}
+        app.kubernetes.io/name: argocd-styles-cm
+        app.kubernetes.io/part-of: argocd
+    name: argocd-styles-cm
+    namespace: {{ .Release.Namespace }}
