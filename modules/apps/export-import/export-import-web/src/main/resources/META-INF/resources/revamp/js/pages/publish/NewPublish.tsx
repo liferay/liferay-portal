@@ -169,19 +169,18 @@ export function NewPublish({
 			const scheduledTimeZoneId =
 				scheduledPublishProcessRequest?.timeZoneId ?? timeZoneId;
 
-			let scheduleStartDate = scheduledPublishProcess.scheduleStartDate;
+			const {nextFireDate, scheduleStartDate} = scheduledPublishProcess;
 
-			if (
-				scheduleStartDate &&
-				scheduledPublishProcess.nextFireDate &&
-				Date.parse(scheduleStartDate) < Date.now()
-			) {
-				scheduleStartDate = scheduledPublishProcess.nextFireDate;
-			}
-
-			const scheduleStartDateTime = scheduleStartDate
+			const storedStartDateTime = scheduleStartDate
 				? toWallClockDateTime(scheduleStartDate, scheduledTimeZoneId)
 				: '';
+
+			const startDateTime =
+				scheduleStartDate &&
+				nextFireDate &&
+				Date.parse(scheduleStartDate) < Date.now()
+					? toWallClockDateTime(nextFireDate, scheduledTimeZoneId)
+					: storedStartDateTime;
 
 			setInitialFormValues((currentInitialFormValues) => ({
 				contentSelection: toContentSelection(
@@ -208,12 +207,12 @@ export function NewPublish({
 							)
 						: '',
 					neverEnd: !scheduledPublishProcess.scheduleEndDate,
-					startDateTime: scheduleStartDateTime,
+					startDateTime,
 					timeZoneId: scheduledTimeZoneId,
 					...(scheduledPublishProcessRequest?.cronExpression
 						? fromCronExpression(
 								scheduledPublishProcessRequest.cronExpression,
-								scheduleStartDateTime
+								storedStartDateTime
 							)
 						: {}),
 				},
