@@ -45,19 +45,6 @@ import org.osgi.service.component.annotations.Reference;
 public class FormNavigatorEntryProviderImpl
 	implements FormNavigatorEntryProvider {
 
-	public <T> List<FormNavigatorEntry<T>> getFormNavigatorEntries(
-		String formNavigatorId, String categoryKey, T formModelBean) {
-
-		String context = _getContext(formNavigatorId, formModelBean);
-
-		Set<String> formNavigatorEntryKeys =
-			_formNavigatorEntryConfigurationRetriever.getFormNavigatorEntryKeys(
-				formNavigatorId, categoryKey, context);
-
-		return _getFormNavigatorEntries(
-			formNavigatorId, formNavigatorEntryKeys);
-	}
-
 	@Override
 	public <T> List<FormNavigatorEntry<T>> getFormNavigatorEntries(
 		String formNavigatorId, String categoryKey, User user,
@@ -203,8 +190,14 @@ public class FormNavigatorEntryProviderImpl
 		_getConfigurationFormNavigatorEntries(
 			String formNavigatorId, String categoryKey, T formModelBean) {
 
-		return getFormNavigatorEntries(
-			formNavigatorId, categoryKey, formModelBean);
+		String context = _getContext(formNavigatorId, formModelBean);
+
+		Set<String> formNavigatorEntryKeys =
+			_formNavigatorEntryConfigurationRetriever.getFormNavigatorEntryKeys(
+				formNavigatorId, categoryKey, context);
+
+		return _getFormNavigatorEntries(
+			formNavigatorId, formNavigatorEntryKeys);
 	}
 
 	private <T> String _getContext(String formNavigatorId, T formModelBean) {
