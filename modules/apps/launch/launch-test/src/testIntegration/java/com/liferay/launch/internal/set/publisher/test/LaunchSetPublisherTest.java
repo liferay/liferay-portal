@@ -1196,10 +1196,6 @@ public class LaunchSetPublisherTest {
 		List<ObjectEntry> launchSetErrorObjectEntries =
 			_getLaunchSetErrorObjectEntries(launchSetObjectEntry);
 
-		Assert.assertEquals(
-			launchSetErrorObjectEntries.toString(), 1,
-			launchSetErrorObjectEntries.size());
-
 		ObjectEntry launchSetErrorObjectEntry = launchSetErrorObjectEntries.get(
 			0);
 
@@ -1211,6 +1207,10 @@ public class LaunchSetPublisherTest {
 			MapUtil.getLong(values, "launchEntryId"));
 		Assert.assertEquals(
 			title, MapUtil.getString(values, "launchEntryTitle"));
+
+		Assert.assertEquals(
+			launchSetErrorObjectEntries.toString(), 1,
+			launchSetErrorObjectEntries.size());
 	}
 
 	private void _testPublishWithLaunchEntryWithoutLaunchEntryManager()
@@ -1574,10 +1574,6 @@ public class LaunchSetPublisherTest {
 
 			Throwable[] suppressedThrowables = throwable.getSuppressed();
 
-			Assert.assertEquals(
-				Arrays.toString(suppressedThrowables), 1,
-				suppressedThrowables.length);
-
 			Throwable suppressedThrowable = suppressedThrowables[0];
 
 			Assert.assertSame(
@@ -1585,6 +1581,10 @@ public class LaunchSetPublisherTest {
 			Assert.assertEquals(
 				modelListenerExceptionMessage,
 				suppressedThrowable.getMessage());
+
+			Assert.assertEquals(
+				Arrays.toString(suppressedThrowables), 1,
+				suppressedThrowables.length);
 		}
 		finally {
 			modelListenerServiceRegistration.unregister();

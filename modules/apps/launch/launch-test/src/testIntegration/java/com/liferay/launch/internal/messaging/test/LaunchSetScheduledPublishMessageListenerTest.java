@@ -276,10 +276,6 @@ public class LaunchSetScheduledPublishMessageListenerTest {
 		List<ObjectEntry> launchSetErrorObjectEntries =
 			_getLaunchSetErrorObjectEntries();
 
-		Assert.assertEquals(
-			launchSetErrorObjectEntries.toString(), 1,
-			launchSetErrorObjectEntries.size());
-
 		ObjectEntry launchSetErrorObjectEntry = launchSetErrorObjectEntries.get(
 			0);
 
@@ -291,6 +287,10 @@ public class LaunchSetScheduledPublishMessageListenerTest {
 		Assert.assertEquals(
 			expectedMessage, MapUtil.getString(values, "message"));
 		Assert.assertEquals("error", MapUtil.getString(values, "severity"));
+
+		Assert.assertEquals(
+			launchSetErrorObjectEntries.toString(), 1,
+			launchSetErrorObjectEntries.size());
 	}
 
 	private void _assertStatus(int expectedStatus) throws Exception {

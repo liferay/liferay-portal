@@ -127,14 +127,14 @@ public class PublishLaunchMVCActionCommandTest {
 			backgroundTask -> Objects.equals(
 				backgroundTask.getName(), String.valueOf(launchSetId)));
 
-		Assert.assertEquals(
-			backgroundTasks.toString(), 1, backgroundTasks.size());
-
 		BackgroundTask backgroundTask = backgroundTasks.get(0);
 
 		Assert.assertEquals(
 			BackgroundTaskConstants.STATUS_SUCCESSFUL,
 			backgroundTask.getStatus());
+
+		Assert.assertEquals(
+			backgroundTasks.toString(), 1, backgroundTasks.size());
 
 		launchSetObjectEntry = _objectEntryLocalService.getObjectEntry(
 			launchSetId);
@@ -233,6 +233,7 @@ public class PublishLaunchMVCActionCommandTest {
 				_portletLocalService.getPortletById(portletId), null));
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.PORTLET_ID, portletId);
+
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
 		mockLiferayPortletActionRequest.setParameter(
