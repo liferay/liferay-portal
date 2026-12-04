@@ -68,14 +68,15 @@ public class UserProcessorFactoryTest {
 	public void testMembershipUserGroups() throws Exception {
 		_user = UserTestUtil.addUser();
 
+
+		_assertProcess();
+		_assertProcess(null);
+
 		UserGroup userGroup = UserGroupTestUtil.addUserGroup();
 
 		_userGroups.add(userGroup);
 
 		_assertProcess(userGroup.getName());
-
-		_assertProcess(null);
-		_assertProcess();
 
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext();
