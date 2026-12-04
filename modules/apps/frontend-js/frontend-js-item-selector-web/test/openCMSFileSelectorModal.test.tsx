@@ -543,5 +543,125 @@ describe('openCMSFileSelectorModal', () => {
 				expect(breadcrumbWrapper).not.toHaveTextContent('files');
 			});
 		});
+
+		describe('URL source', () => {
+			it('hides URL source when only non-image extensions are allowed', async () => {
+				openModal({
+					allowedExtensions: 'mp4',
+					groupId: 123,
+					onSelect: jest.fn(),
+				});
+
+				await screen.findByRole('dialog');
+
+				await screen.findByText('spaces');
+
+				expect(screen.queryByText('url')).not.toBeInTheDocument();
+			});
+
+			it('shows URL source when no extension filter is set', async () => {
+				openModal({
+					groupId: 123,
+					onSelect: jest.fn(),
+				});
+
+				await screen.findByRole('dialog');
+
+				expect(await screen.findByText('url')).toBeInTheDocument();
+			});
+
+			it('shows URL source when image extensions are allowed', async () => {
+				openModal({
+					allowedExtensions: 'jpg,png',
+					groupId: 123,
+					onSelect: jest.fn(),
+				});
+
+				await screen.findByRole('dialog');
+
+				expect(await screen.findByText('url')).toBeInTheDocument();
+			});
+
+			it('disables the Select button when URL source is active with an empty URL', async () => {
+				const user = userEvent.setup();
+
+				openModal({
+					groupId: 123,
+					onSelect: jest.fn(),
+				});
+
+				await screen.findByRole('dialog');
+
+				await user.click(await screen.findByText('url'));
+
+				expect(
+					screen.getByRole('button', {name: 'select'})
+				).toBeDisabled();
+			});
+
+			it('enables Select and calls onSelect with the URL structure when a valid URL is typed', async () => {
+				const user = userEvent.setup();
+				const onSelect = jest.fn();
+
+				openModal({
+					groupId: 123,
+					onSelect,
+				});
+
+				await screen.findByRole('dialog');
+
+				await user.click(await screen.findByText('url'));
+
+				await user.type(
+					await screen.findByLabelText('external-image-url'),
+					'https://example.com/photo.jpg'
+				);
+
+				const selectButton = screen.getByRole('button', {
+					name: 'select',
+				});
+
+				expect(selectButton).not.toBeDisabled();
+
+				await user.click(selectButton);
+
+				expect(onSelect).toHaveBeenCalledWith([
+					{
+						description: '',
+						embedded: {
+							file: {
+								link: {href: 'https://example.com/photo.jpg'},
+								mimeType: '',
+								thumbnailURL: 'https://example.com/photo.jpg',
+							},
+							id: 0,
+							title: 'https://example.com/photo.jpg',
+						},
+						title: 'https://example.com/photo.jpg',
+					},
+				]);
+			});
+
+			it('shows the external URL label in the breadcrumb when URL source is active', async () => {
+				const user = userEvent.setup();
+
+				openModal({
+					groupId: 123,
+					onSelect: jest.fn(),
+				});
+
+				await screen.findByRole('dialog');
+
+				await user.click(await screen.findByText('url'));
+
+				await waitFor(() => {
+					expect(
+						document.querySelector(
+							'.item-selector-modal-breadcrumb-wrapper'
+						)
+					).toHaveTextContent('external-url');
+				});
+			});
+		});
 	});
 });
