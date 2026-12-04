@@ -17,17 +17,28 @@ public class StatsClusterResponse implements ClusterResponse {
 		_statsMessage = statsMessage;
 
 		_availableSpaceInBytes = 0;
+		_nodeStatsReported = false;
 		_usedSpaceInBytes = 0;
+	}
+
+	public StatsClusterResponse(
+		long availableSpaceInBytes, ClusterHealthStatus clusterHealthStatus,
+		boolean nodeStatsReported, String statsMessage, long usedSpaceInBytes) {
+
+		_availableSpaceInBytes = availableSpaceInBytes;
+		_clusterHealthStatus = clusterHealthStatus;
+		_nodeStatsReported = nodeStatsReported;
+		_statsMessage = statsMessage;
+		_usedSpaceInBytes = usedSpaceInBytes;
 	}
 
 	public StatsClusterResponse(
 		long availableSpaceInBytes, ClusterHealthStatus clusterHealthStatus,
 		String statsMessage, long usedSpaceInBytes) {
 
-		_availableSpaceInBytes = availableSpaceInBytes;
-		_clusterHealthStatus = clusterHealthStatus;
-		_statsMessage = statsMessage;
-		_usedSpaceInBytes = usedSpaceInBytes;
+		this(
+			availableSpaceInBytes, clusterHealthStatus, true, statsMessage,
+			usedSpaceInBytes);
 	}
 
 	public long getAvailableSpaceInBytes() {
@@ -46,8 +57,13 @@ public class StatsClusterResponse implements ClusterResponse {
 		return _usedSpaceInBytes;
 	}
 
+	public boolean isNodeStatsReported() {
+		return _nodeStatsReported;
+	}
+
 	private final long _availableSpaceInBytes;
 	private final ClusterHealthStatus _clusterHealthStatus;
+	private final boolean _nodeStatsReported;
 	private final String _statsMessage;
 	private final long _usedSpaceInBytes;
 
