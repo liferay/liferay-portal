@@ -211,6 +211,10 @@ public class UpgradeDescriber {
 	private JSONObject _getModuleJSONObject(
 		String bundleSymbolicName, boolean full) {
 
+		JSONArray releaseCreationStepsJSONArray = _getStepsJSONArray(
+			upgradeStepRegistry.getReleaseCreationSourceStackTraceElements(),
+			upgradeStepRegistry.getReleaseCreationUpgradeSteps());
+
 		UpgradeStepRegistry upgradeStepRegistry =
 			_upgradeExecutor.getUpgradeStepRegistry(bundleSymbolicName);
 
@@ -219,9 +223,6 @@ public class UpgradeDescriber {
 		ReleaseGraphManager releaseGraphManager = new ReleaseGraphManager(
 			upgradeInfos);
 
-		JSONArray releaseCreationStepsJSONArray = _getStepsJSONArray(
-			upgradeStepRegistry.getReleaseCreationSourceStackTraceElements(),
-			upgradeStepRegistry.getReleaseCreationUpgradeSteps());
 		Object schemaVersion = _NULL;
 		Object state = _NULL;
 		Object targetSchemaVersion = _NULL;
