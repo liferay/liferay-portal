@@ -126,6 +126,20 @@ public class SegmentsEntryRetrieverTest {
 	}
 
 	@Test
+	public void testGetSegmentsEntryIdsInSimulationModeWithoutSimulatePermission()
+		throws Exception {
+
+		long[] segmentsEntryIds = _getSegmentsEntryIdsInSimulationMode(
+			Constants.PREVIEW, RandomTestUtil.randomLong(), _user);
+
+		Assert.assertEquals(
+			SegmentsEntryConstants.ID_DEFAULT, segmentsEntryIds[0]);
+
+		Assert.assertEquals(
+			Arrays.toString(segmentsEntryIds), 1, segmentsEntryIds.length);
+	}
+
+	@Test
 	public void testGetSegmentsEntryIdsWithSegmentsEntryIdParameterInViewMode()
 		throws Exception {
 
