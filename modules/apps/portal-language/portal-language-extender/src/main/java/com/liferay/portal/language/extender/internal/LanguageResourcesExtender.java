@@ -5,6 +5,7 @@
 
 package com.liferay.portal.language.extender.internal;
 
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.dependency.manager.DependencyManagerSyncUtil;
 import com.liferay.portal.kernel.resource.bundle.CacheResourceBundleLoader;
@@ -85,8 +86,10 @@ public class LanguageResourcesExtender
 	protected void activate(BundleContext bundleContext) {
 		_bundleContext = bundleContext;
 
-		_bundleTracker = new BundleTracker<>(
+		BundleTracker<?> bundleTracker = new BundleTracker<>(
 			bundleContext, Bundle.ACTIVE, this);
+
+		_activationScope.add(bundleTracker, BundleTracker::close);
 
 		DependencyManagerSyncUtil.registerSyncCallable(
 			() -> {
@@ -96,21 +99,22 @@ public class LanguageResourcesExtender
 						"(&(!(jakarta.portlet.name=*))(language.id=*)",
 						"(objectClass=", ResourceBundle.class.getName(), "))"));
 
+				_activationScope.add(
+					_serviceListener, bundleContext::removeServiceListener);
+
 				return null;
 			});
 
-		_bundleTracker.open();
+		bundleTracker.open();
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_bundleContext.removeServiceListener(_serviceListener);
-
-		_bundleTracker.close();
+		_activationScope.close();
 	}
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private BundleContext _bundleContext;
-	private BundleTracker<?> _bundleTracker;
 	private final ServiceListener _serviceListener =
 		serviceEvent -> CacheResourceBundleLoader.clearCache();
 
