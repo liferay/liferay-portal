@@ -70,6 +70,18 @@ public class FrontendTokenDefinitionRegistryImplTest {
 	}
 
 	@Test
+	public void testAddingBundle() {
+		BundleTrackerCustomizer<List<FrontendTokenDefinitionImpl>>
+			bundleTrackerCustomizer = ReflectionTestUtil.getFieldValue(
+				new FrontendTokenDefinitionRegistryImpl(),
+				"_bundleTrackerCustomizer");
+
+		Assert.assertNull(
+			bundleTrackerCustomizer.addingBundle(
+				Mockito.mock(Bundle.class), null));
+	}
+
+	@Test
 	public void testGetFrontendTokenDefinition() throws Exception {
 		_withGlobalFrontendTokenDefinition(
 			false,
