@@ -203,6 +203,36 @@ definition {
 	}
 
 	@summary = "Default summary"
+	macro _getGroupExternalReferenceCodeByName(groupName = null, site = null, grandParentGroupName = null, parentGroupName = null) {
+		Variables.assertDefined(parameterList = "${groupName},${site}");
+
+		if (!(isSet(portalURL))) {
+			var portalURL = JSONCompany.getPortalURL();
+		}
+
+		var companyId = JSONCompany.getCompanyId(portalURL = ${portalURL});
+		var parentGroupId = JSONGroupSetter.setParentGroupId(
+			grandParentGroupName = ${grandParentGroupName},
+			parentGroupName = ${parentGroupName});
+		var userLoginInfo = JSONUtil2.formatJSONUser();
+
+		var curl = '''
+			${portalURL}/api/jsonws/group/get-groups/company-id/${companyId}/parent-group-id/${parentGroupId}/site/${site} \
+				-u ${userLoginInfo}
+		''';
+
+		var groupExternalReferenceCode = JSONCurlUtil.get(${curl}, "$.[?(@['nameCurrentValue'] == '${groupName}')]['externalReferenceCode']");
+
+		if (${groupExternalReferenceCode} == "") {
+			fail("FAIL. Cannot find group.");
+		}
+
+		echo("## * GroupExternalReferenceCode: ${groupExternalReferenceCode}");
+
+		return ${groupExternalReferenceCode};
+	}
+
+	@summary = "Default summary"
 	macro _getGroupIdByGroupKey(site = null, grandParentGroupName = null, parentGroupName = null, groupKey = null) {
 		Variables.assertDefined(parameterList = "${groupKey},${site}");
 

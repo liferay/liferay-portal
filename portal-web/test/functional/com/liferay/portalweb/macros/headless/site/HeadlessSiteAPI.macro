@@ -1,7 +1,7 @@
 definition {
 
 	@summary = "Default summary"
-	macro _addSite(templateType = null, membershipType = null, siteName = null, parentSiteKey = null, templateKey = null) {
+	macro _addSite(templateType = null, membershipType = null, siteName = null, parentSiteExternalReferenceCode = null, templateKey = null) {
 		if (!(isSet(portalURL))) {
 			var portalURL = JSONCompany.getPortalURL();
 		}
@@ -14,14 +14,14 @@ definition {
 			var userPassword = JSONUtil2.getDefaultUserPassword();
 		}
 
-		var data = "\"name\": \"${siteName}\"";
-
-		if (isSet(membershipType)) {
-			var data = StringUtil.add(${data}, ",\"membershipType\": \"${membershipType}\"", "");
+		if (!(isSet(membershipType))) {
+			var membershipType = "open";
 		}
 
-		if (isSet(parentSiteKey)) {
-			var data = StringUtil.add(${data}, ",\"parentSiteKey\": \"${parentSiteKey}\"", "");
+		var data = "\"membershipType\": \"${membershipType}\",\"name\": \"${siteName}\"";
+
+		if (isSet(parentSiteExternalReferenceCode)) {
+			var data = StringUtil.add(${data}, ",\"parentSiteExternalReferenceCode\": \"${parentSiteExternalReferenceCode}\"", "");
 		}
 
 		if (isSet(templateType)) {
@@ -29,7 +29,7 @@ definition {
 		}
 
 		var curl = '''
-			${portalURL}/o/headless-site/v1.0/sites \
+			${portalURL}/o/headless-admin-site/v1.0/sites \
 				-u ${userEmailAddress}:${userPassword} \
 				-H accept: application/json \
 				-H Content-Type: application/json \
@@ -45,18 +45,9 @@ definition {
 
 	@summary = "Default summary"
 	macro _getSiteExternalReferenceCode(siteName = null) {
-		var groupId = JSONGroupSetter.setGroupId(groupName = ${siteName});
-		var portalURL = JSONCompany.getPortalURL();
-		var userEmailAddress = JSONUtil2.getDefaultUserEmail();
-		var userPassword = JSONUtil2.getDefaultUserPassword();
-
-		var curl = '''
-			${portalURL}/o/headless-site/v1.0/sites/${groupId} \
-				-u ${userEmailAddress}:${userPassword} \
-				-H accept: application/json
-		''';
-
-		var siteExternalReferenceCode = JSONCurlUtil.get(${curl}, "$.externalReferenceCode");
+		var siteExternalReferenceCode = JSONGroupAPI._getGroupExternalReferenceCodeByName(
+			groupName = ${siteName},
+			site = "true");
 
 		return ${siteExternalReferenceCode};
 	}
