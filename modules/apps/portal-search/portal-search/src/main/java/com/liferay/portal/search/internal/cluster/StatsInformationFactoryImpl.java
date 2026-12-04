@@ -34,7 +34,7 @@ public class StatsInformationFactoryImpl implements StatsInformationFactory {
 		StatsClusterResponse statsClusterResponse =
 			_searchEngineAdapter.execute(new StatsClusterRequest(nodeIds));
 
-		if (statsClusterResponse.getClusterHealthStatus() == null) {
+		if (!statsClusterResponse.isNodeStatsReported()) {
 			return null;
 		}
 

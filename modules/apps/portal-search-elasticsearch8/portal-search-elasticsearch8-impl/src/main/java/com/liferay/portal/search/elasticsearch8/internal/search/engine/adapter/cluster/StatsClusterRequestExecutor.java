@@ -53,7 +53,8 @@ public class StatsClusterRequestExecutor {
 
 			return new StatsClusterResponse(
 				availableInBytes, _getClusterHealthStatus(jsonObject),
-				jsonObject.toString(), totalInBytes - availableInBytes);
+				_isNodeStatsReported(jsonObject), jsonObject.toString(),
+				totalInBytes - availableInBytes);
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
@@ -112,6 +113,16 @@ public class StatsClusterRequestExecutor {
 			statsClusterRequest.getNodeIds(), StringPool.COMMA);
 
 		return "/_cluster/stats/nodes/" + nodeIds;
+	}
+
+	private boolean _isNodeStatsReported(JsonObject jsonObject) {
+		JsonObject nodesHeaderJsonObject = jsonObject.getJsonObject("_nodes");
+
+		if (nodesHeaderJsonObject.getInt("successful") > 0) {
+			return true;
+		}
+
+		return false;
 	}
 
 	private final ElasticsearchClientResolver _elasticsearchClientResolver;
