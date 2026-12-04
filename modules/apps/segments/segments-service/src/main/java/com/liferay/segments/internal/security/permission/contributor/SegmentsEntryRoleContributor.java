@@ -6,6 +6,7 @@
 package com.liferay.segments.internal.security.permission.contributor;
 
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -21,12 +22,15 @@ import com.liferay.portal.kernel.security.permission.contributor.RoleContributor
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+import com.liferay.portal.kernel.util.Constants;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.segments.SegmentsEntryRetriever;
 import com.liferay.segments.configuration.provider.SegmentsConfigurationProvider;
 import com.liferay.segments.constants.SegmentsWebKeys;
 import com.liferay.segments.context.RequestContextMapper;
 import com.liferay.segments.model.SegmentsEntryRole;
+import com.liferay.segments.provider.SegmentsEntryProviderRegistry;
 import com.liferay.segments.service.SegmentsEntryRoleLocalService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -48,6 +52,8 @@ public class SegmentsEntryRoleContributor implements RoleContributor {
 	public void contribute(RoleCollection roleCollection) {
 		try {
 			if (!_segmentsConfigurationProvider.isRoleSegmentationEnabled(
+					roleCollection.getCompanyId()) ||
+				!_segmentsConfigurationProvider.isSegmentationEnabled(
 					roleCollection.getCompanyId())) {
 
 				return;
@@ -97,6 +103,27 @@ public class SegmentsEntryRoleContributor implements RoleContributor {
 			return new long[0];
 		}
 
+		String layoutMode = ParamUtil.getString(
+			httpServletRequest, "p_l_mode", Constants.VIEW);
+
+		if (layoutMode.equals(Constants.PREVIEW)) {
+			try {
+				User user = roleCollection.getUser();
+
+				return _segmentsEntryProviderRegistry.getSegmentsEntryIds(
+					roleCollection.getGroupId(), User.class.getName(),
+					user.getUserId(),
+					_requestContextMapper.map(httpServletRequest));
+			}
+			catch (PortalException portalException) {
+				if (_log.isWarnEnabled()) {
+					_log.warn(portalException);
+				}
+
+				return new long[0];
+			}
+		}
+
 		long[] cachedSegmentsEntryIds = (long[])httpServletRequest.getAttribute(
 			SegmentsWebKeys.SEGMENTS_ENTRY_IDS);
 
@@ -135,6 +162,9 @@ public class SegmentsEntryRoleContributor implements RoleContributor {
 
 	@Reference
 	private SegmentsConfigurationProvider _segmentsConfigurationProvider;
+
+	@Reference
+	private SegmentsEntryProviderRegistry _segmentsEntryProviderRegistry;
 
 	@Reference
 	private SegmentsEntryRetriever _segmentsEntryRetriever;
