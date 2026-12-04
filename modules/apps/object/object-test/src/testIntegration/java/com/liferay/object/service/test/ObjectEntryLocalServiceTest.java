@@ -3255,7 +3255,7 @@ public class ObjectEntryLocalServiceTest {
 
 		ObjectDefinition objectDefinition =
 			ObjectDefinitionTestUtil.publishObjectDefinition(
-				Collections.singletonList(
+				Arrays.asList(
 					new LocationObjectFieldBuilder(
 					).labelMap(
 						RandomTestUtil.randomLocaleStringMap()
@@ -3263,6 +3263,14 @@ public class ObjectEntryLocalServiceTest {
 						true
 					).name(
 						"location"
+					).build(),
+					new TextObjectFieldBuilder(
+					).labelMap(
+						RandomTestUtil.randomLocaleStringMap()
+					).localized(
+						true
+					).name(
+						"text"
 					).build()));
 
 		Map<String, Serializable> localizedValues =
@@ -3296,8 +3304,40 @@ public class ObjectEntryLocalServiceTest {
 		Map<String, Serializable> objectEntryValues = objectEntry.getValues();
 
 		AssertUtils.assertEquals(
-			(Map<String, Serializable>)objectEntryValues.get("location_i18n"),
-			localizedValues);
+			localizedValues,
+			(Map<String, Serializable>)objectEntryValues.get("location_i18n"));
+
+		localizedValues = HashMapBuilder.<String, Serializable>put(
+			"en_US",
+			HashMapBuilder.<String, Serializable>put(
+				"address", RandomTestUtil.randomString()
+			).put(
+				"latitude", RandomTestUtil.randomDouble()
+			).put(
+				"longitude", RandomTestUtil.randomDouble()
+			).build()
+		).build();
+
+		objectEntry = _addObjectEntry(
+			objectDefinition,
+			HashMapBuilder.<String, Serializable>put(
+				"location_i18n", (Serializable)localizedValues
+			).put(
+				"text_i18n",
+				HashMapBuilder.put(
+					"en_US", RandomTestUtil.randomString()
+				).put(
+					"pt_BR", RandomTestUtil.randomString()
+				).build()
+			).build(),
+			ServiceContextTestUtil.getServiceContext());
+
+		Map<String, Serializable> values = _objectEntryLocalService.getValues(
+			objectEntry);
+
+		AssertUtils.assertEquals(
+			localizedValues,
+			(Map<String, Serializable>)values.get("location_i18n"));
 	}
 
 	@Test
@@ -7917,6 +7957,14 @@ public class ObjectEntryLocalServiceTest {
 					).name(
 						"localizedLocation"
 					).build(),
+					new TextObjectFieldBuilder(
+					).labelMap(
+						RandomTestUtil.randomLocaleStringMap()
+					).localized(
+						true
+					).name(
+						"localizedText"
+					).build(),
 					new LocationObjectFieldBuilder(
 					).labelMap(
 						RandomTestUtil.randomLocaleStringMap()
@@ -7946,6 +7994,23 @@ public class ObjectEntryLocalServiceTest {
 			objectEntryValues.get("localizedLocation_i18n"));
 
 		_assertLoadValues(objectDefinition, objectEntry);
+
+		objectEntry = _addObjectEntry(
+			objectDefinition,
+			HashMapBuilder.<String, Serializable>put(
+				"localizedText_i18n",
+				HashMapBuilder.put(
+					"en_US", RandomTestUtil.randomString()
+				).build()
+			).build(),
+			ServiceContextTestUtil.getServiceContext());
+
+		values = _objectEntryLocalService.getValues(objectEntry);
+
+		Assert.assertEquals(
+			values.get("location"), values.get("localizedLocation"));
+		Assert.assertEquals(
+			Collections.emptyMap(), values.get("localizedLocation_i18n"));
 
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
 	}
@@ -8846,6 +8911,7 @@ public class ObjectEntryLocalServiceTest {
 		_testPartialUpdateObjectEntryExternalReferenceCode();
 		_testPartialUpdateObjectEntryObjectStateTransitions();
 		_testPartialUpdateObjectEntryWithAssetCategory();
+		_testPartialUpdateObjectEntryWithLocalizedLocationObjectField();
 		_testPartialUpdateObjectEntryWithObjectRelationship();
 	}
 
@@ -14188,6 +14254,78 @@ public class ObjectEntryLocalServiceTest {
 		Assert.assertArrayEquals(
 			new long[] {assetCategory.getCategoryId()},
 			assetEntry.getCategoryIds());
+	}
+
+	private void _testPartialUpdateObjectEntryWithLocalizedLocationObjectField()
+		throws Exception {
+
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.publishObjectDefinition(
+				Arrays.asList(
+					new LocationObjectFieldBuilder(
+					).labelMap(
+						RandomTestUtil.randomLocaleStringMap()
+					).localized(
+						true
+					).name(
+						"localizedLocation"
+					).build(),
+					new TextObjectFieldBuilder(
+					).labelMap(
+						RandomTestUtil.randomLocaleStringMap()
+					).localized(
+						true
+					).name(
+						"localizedText"
+					).build()));
+
+		Map<String, Serializable> localizedLocationValues =
+			HashMapBuilder.<String, Serializable>put(
+				"en_US",
+				HashMapBuilder.<String, Serializable>put(
+					"address", RandomTestUtil.randomString()
+				).put(
+					"latitude", RandomTestUtil.randomDouble()
+				).put(
+					"longitude", RandomTestUtil.randomDouble()
+				).build()
+			).build();
+
+		ObjectEntry objectEntry = _addObjectEntry(
+			objectDefinition,
+			HashMapBuilder.<String, Serializable>put(
+				"localizedLocation_i18n", (Serializable)localizedLocationValues
+			).put(
+				"localizedText_i18n",
+				HashMapBuilder.put(
+					"en_US", RandomTestUtil.randomString()
+				).build()
+			).build(),
+			ServiceContextTestUtil.getServiceContext());
+
+		Map<String, Serializable> localizedTextValues =
+			HashMapBuilder.<String, Serializable>put(
+				"en_US", RandomTestUtil.randomString()
+			).put(
+				"pt_BR", RandomTestUtil.randomString()
+			).build();
+
+		objectEntry = _objectEntryLocalService.partialUpdateObjectEntry(
+			TestPropsValues.getUserId(), objectEntry.getObjectEntryId(),
+			objectEntry.getObjectEntryFolderId(),
+			HashMapBuilder.<String, Serializable>put(
+				"localizedText_i18n", (Serializable)localizedTextValues
+			).build(),
+			ServiceContextTestUtil.getServiceContext());
+
+		Map<String, Serializable> values = _objectEntryLocalService.getValues(
+			objectEntry);
+
+		AssertUtils.assertEquals(
+			localizedLocationValues,
+			(Map<String, Serializable>)values.get("localizedLocation_i18n"));
+		Assert.assertEquals(
+			localizedTextValues, values.get("localizedText_i18n"));
 	}
 
 	private void _testPartialUpdateObjectEntryWithObjectRelationship()
