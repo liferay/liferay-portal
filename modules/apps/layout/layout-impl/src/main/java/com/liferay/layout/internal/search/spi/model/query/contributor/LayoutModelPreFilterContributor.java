@@ -6,6 +6,8 @@
 package com.liferay.layout.internal.search.spi.model.query.contributor;
 
 import com.liferay.portal.kernel.launch.LaunchSetThreadLocal;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.search.BooleanClauseOccur;
 import com.liferay.portal.kernel.search.Field;
@@ -14,6 +16,7 @@ import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.search.filter.TermFilter;
 import com.liferay.portal.kernel.search.filter.TermsFilter;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -39,6 +42,19 @@ public class LayoutModelPreFilterContributor
 	public void contribute(
 		BooleanFilter booleanFilter, ModelSearchSettings modelSearchSettings,
 		SearchContext searchContext) {
+
+		Group group = _groupLocalService.fetchGroup(
+			searchContext.getCompanyId(), GroupConstants.CMS);
+
+		if ((group != null) &&
+			!ArrayUtil.contains(
+				searchContext.getGroupIds(), group.getGroupId())) {
+
+			TermFilter groupIdTermFilter = new TermFilter(
+				Field.GROUP_ID, String.valueOf(group.getGroupId()));
+
+			booleanFilter.add(groupIdTermFilter, BooleanClauseOccur.MUST_NOT);
+		}
 
 		String[] types = GetterUtil.getStringValues(
 			searchContext.getAttribute(Field.TYPE),
@@ -131,6 +147,9 @@ public class LayoutModelPreFilterContributor
 
 		return booleanFilter;
 	}
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;
