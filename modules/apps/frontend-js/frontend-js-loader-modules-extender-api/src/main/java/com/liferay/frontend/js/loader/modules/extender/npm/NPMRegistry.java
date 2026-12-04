@@ -6,7 +6,6 @@
 package com.liferay.frontend.js.loader.modules.extender.npm;
 
 import java.util.Collection;
-import java.util.Map;
 
 import org.osgi.annotation.versioning.ProviderType;
 
@@ -21,8 +20,6 @@ public interface NPMRegistry {
 	 */
 	@Deprecated
 	public void addJSBundleTracker(JSBundleTracker jsBundleTracker);
-
-	public Map<String, String> getGlobalAliases();
 
 	public JSModule getJSModule(String identifier);
 

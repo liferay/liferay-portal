@@ -28,13 +28,7 @@ import com.liferay.petra.concurrent.DCLSingleton;
 import com.liferay.petra.lang.CentralizedThreadLocal;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.json.JSONFactory;
-import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ProxyFactory;
-import com.liferay.portal.kernel.util.URLUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.ServletContext;
@@ -44,7 +38,6 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.Dictionary;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -85,11 +78,6 @@ public class NPMRegistryImpl implements NPMRegistry {
 		_setDataBagSupplier(() -> _createDataBag(null));
 
 		JSLoaderModulesUtil.updateETag();
-	}
-
-	@Override
-	public Map<String, String> getGlobalAliases() {
-		return _globalAliases;
 	}
 
 	/**
@@ -211,18 +199,6 @@ public class NPMRegistryImpl implements NPMRegistry {
 
 		if (Validator.isNotNull(mappedModuleName)) {
 			return mapModuleName(mappedModuleName);
-		}
-
-		for (Map.Entry<String, String> entry : _globalAliases.entrySet()) {
-			String resolvedId = entry.getKey();
-
-			if (resolvedId.equals(moduleName) ||
-				moduleName.startsWith(resolvedId + StringPool.SLASH)) {
-
-				return mapModuleName(
-					entry.getValue() +
-						moduleName.substring(resolvedId.length()));
-			}
 		}
 
 		for (JSConfigGeneratorPackage jsConfigGeneratorPackage :
@@ -402,25 +378,6 @@ public class NPMRegistryImpl implements NPMRegistry {
 		return _dataBagDCLSingleton.getSingleton(_dataBagSupplier);
 	}
 
-	private JSONObject _getPackageJSONObject(Bundle bundle) {
-		try {
-			URL url = bundle.getEntry("package.json");
-
-			if (url == null) {
-				return null;
-			}
-
-			return _jsonFactory.createJSONObject(URLUtil.toString(url));
-		}
-		catch (Exception exception) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(exception);
-			}
-
-			return null;
-		}
-	}
-
 	private ServiceTrackerList<JSConfigGeneratorPackage>
 		_openServiceTrackerList() {
 
@@ -461,31 +418,6 @@ public class NPMRegistryImpl implements NPMRegistry {
 			});
 	}
 
-	private void _processLegacyBridges(Bundle bundle) {
-		Dictionary<String, String> headers = bundle.getHeaders(
-			StringPool.BLANK);
-
-		String jsSubmodulesBridge = GetterUtil.getString(
-			headers.get("Liferay-JS-Submodules-Bridge"));
-
-		if (Validator.isNotNull(jsSubmodulesBridge)) {
-			String[] bridges = jsSubmodulesBridge.split(",");
-
-			JSONObject packageJSONObject = _getPackageJSONObject(bundle);
-
-			for (String bridge : bridges) {
-				bridge = bridge.trim();
-
-				_globalAliases.put(
-					bridge,
-					StringBundler.concat(
-						packageJSONObject.getString("name"), StringPool.AT,
-						packageJSONObject.getString("version"), "/bridge/",
-						bridge));
-			}
-		}
-	}
-
 	private void _setDataBagSupplier(Supplier<DataBag> dataBagSupplier) {
 		_dataBagSupplier = dataBagSupplier;
 		_dataBagDCLSingleton.destroy(null);
@@ -493,9 +425,6 @@ public class NPMRegistryImpl implements NPMRegistry {
 
 	private static final JSPackage _NULL_JS_PACKAGE =
 		ProxyFactory.newDummyInstance(JSPackage.class);
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		NPMRegistryImpl.class);
 
 	private static final ThreadLocal<Boolean> _activation =
 		new CentralizedThreadLocal<>(
@@ -507,13 +436,9 @@ public class NPMRegistryImpl implements NPMRegistry {
 	private final DCLSingleton<DataBag> _dataBagDCLSingleton =
 		new DCLSingleton<>();
 	private volatile Supplier<DataBag> _dataBagSupplier;
-	private final Map<String, String> _globalAliases = new HashMap<>();
 
 	@Reference
 	private JSBundleProcessor _jsBundleProcessor;
-
-	@Reference
-	private JSONFactory _jsonFactory;
 
 	private ServiceTrackerList<JSConfigGeneratorPackage> _serviceTrackerList;
 
@@ -572,8 +497,6 @@ public class NPMRegistryImpl implements NPMRegistry {
 			if (jsBundle == null) {
 				return null;
 			}
-
-			_processLegacyBridges(bundle);
 
 			if (!_activation.get()) {
 				Map<Bundle, JSBundle> tracked = _bundleTracker.getTracked();
