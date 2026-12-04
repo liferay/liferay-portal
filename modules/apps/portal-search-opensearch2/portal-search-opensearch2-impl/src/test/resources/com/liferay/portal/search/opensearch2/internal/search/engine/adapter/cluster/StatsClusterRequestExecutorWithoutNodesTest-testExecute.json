@@ -1,0 +1,207 @@
+{
+	"_nodes": {
+		"failed": 0,
+		"successful": 0,
+		"total": 0
+	},
+	"cluster_name": "docker-cluster",
+	"cluster_uuid": "7QVhnP5aR9axAFb9LfepxQ",
+	"indices": {
+		"analysis": {
+			"analyzer_types": [
+			],
+			"built_in_analyzers": [
+				{
+					"count": 1,
+					"index_count": 1,
+					"name": "whitespace"
+				}
+			],
+			"built_in_char_filters": [
+			],
+			"built_in_filters": [
+			],
+			"built_in_tokenizers": [
+			],
+			"char_filter_types": [
+			],
+			"filter_types": [
+			],
+			"tokenizer_types": [
+			]
+		},
+		"completion": {
+			"size_in_bytes": 0
+		},
+		"count": 0,
+		"docs": {
+			"count": 0,
+			"deleted": 0
+		},
+		"fielddata": {
+			"evictions": 0,
+			"memory_size_in_bytes": 0
+		},
+		"mappings": {
+			"field_types": [
+				{
+					"count": 4,
+					"index_count": 2,
+					"name": "date"
+				},
+				{
+					"count": 1,
+					"index_count": 1,
+					"name": "flat_object"
+				},
+				{
+					"count": 1,
+					"index_count": 1,
+					"name": "integer"
+				},
+				{
+					"count": 21,
+					"index_count": 3,
+					"name": "keyword"
+				},
+				{
+					"count": 7,
+					"index_count": 2,
+					"name": "object"
+				},
+				{
+					"count": 14,
+					"index_count": 2,
+					"name": "text"
+				}
+			]
+		},
+		"query_cache": {
+			"cache_count": 0,
+			"cache_size": 0,
+			"evictions": 0,
+			"hit_count": 0,
+			"memory_size_in_bytes": 0,
+			"miss_count": 0,
+			"total_count": 0
+		},
+		"segments": {
+			"count": 0,
+			"doc_values_memory_in_bytes": 0,
+			"file_sizes": {
+			},
+			"fixed_bit_set_memory_in_bytes": 0,
+			"index_writer_memory_in_bytes": 0,
+			"max_unsafe_auto_id_timestamp": -9223372036854775808,
+			"memory_in_bytes": 0,
+			"norms_memory_in_bytes": 0,
+			"points_memory_in_bytes": 0,
+			"remote_store": {
+				"download": {
+					"total_download_size": {
+						"failed_bytes": 0,
+						"started_bytes": 0,
+						"succeeded_bytes": 0
+					},
+					"total_time_spent_in_millis": 0
+				},
+				"upload": {
+					"max_refresh_time_lag_in_millis": 0,
+					"pressure": {
+						"total_rejections": 0
+					},
+					"refresh_size_lag": {
+						"max_bytes": 0,
+						"total_bytes": 0
+					},
+					"total_time_spent_in_millis": 0,
+					"total_upload_size": {
+						"failed_bytes": 0,
+						"started_bytes": 0,
+						"succeeded_bytes": 0
+					}
+				}
+			},
+			"segment_replication": {
+				"max_bytes_behind": 0,
+				"max_replication_lag": 0,
+				"total_bytes_behind": 0
+			},
+			"stored_fields_memory_in_bytes": 0,
+			"term_vectors_memory_in_bytes": 0,
+			"terms_memory_in_bytes": 0,
+			"version_map_memory_in_bytes": 0
+		},
+		"shards": {
+		},
+		"store": {
+			"reserved_in_bytes": 0,
+			"size_in_bytes": 0
+		}
+	},
+	"nodes": {
+		"count": {
+			"cluster_manager": 0,
+			"coordinating_only": 0,
+			"data": 0,
+			"ingest": 0,
+			"master": 0,
+			"remote_cluster_client": 0,
+			"search": 0,
+			"total": 0
+		},
+		"discovery_types": {
+		},
+		"fs": {
+			"cache_utilized": 0
+		},
+		"ingest": {
+			"number_of_pipelines": 0,
+			"processor_stats": {
+			}
+		},
+		"jvm": {
+			"max_uptime_in_millis": 0,
+			"mem": {
+				"heap_max_in_bytes": 0,
+				"heap_used_in_bytes": 0
+			},
+			"threads": 0,
+			"versions": [
+			]
+		},
+		"network_types": {
+			"http_types": {
+			},
+			"transport_types": {
+			}
+		},
+		"os": {
+			"allocated_processors": 0,
+			"available_processors": 0,
+			"mem": {
+				"free_in_bytes": 0,
+				"free_percent": 0,
+				"total_in_bytes": 0,
+				"used_in_bytes": 0,
+				"used_percent": 0
+			},
+			"names": [
+			],
+			"pretty_names": [
+			]
+		},
+		"packaging_types": [
+		],
+		"plugins": [
+		],
+		"process": {
+			"cpu": {
+				"percent": 0
+			}
+		},
+		"versions": [
+		]
+	},
+	"timestamp": 1796414949204
+}
