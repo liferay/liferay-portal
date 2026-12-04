@@ -169,6 +169,44 @@ public class UpgradeOSGiCommandsTest {
 	}
 
 	@Test
+	public void testDescribeWithFailedRegistration() throws Exception {
+		Bundle bundle = FrameworkUtil.getBundle(UpgradeOSGiCommandsTest.class);
+
+		String bundleSymbolicName = bundle.getSymbolicName();
+
+		Release release = _releaseLocalService.addRelease(
+			bundleSymbolicName, "1.0.0");
+
+		try (SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"UPGRADE_DATABASE_AUTO_RUN", false, false)) {
+
+			_registerFailingUpgradeStepRegistrator(bundle);
+
+			try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+					"com.liferay.portal.upgrade.internal.release." +
+						"UpgradeDescriber",
+					LoggerTestUtil.OFF)) {
+
+				JSONObject moduleJSONObject = _getModuleJSONObject(
+					_describe(bundleSymbolicName));
+
+				Assert.assertEquals(
+					bundleSymbolicName,
+					moduleJSONObject.getString("bundleSymbolicName"));
+				Assert.assertEquals(
+					IllegalStateException.class.getName(),
+					moduleJSONObject.getString("error"));
+				Assert.assertEquals(
+					moduleJSONObject.toString(), 2, moduleJSONObject.length());
+			}
+		}
+		finally {
+			_releaseLocalService.deleteRelease(release);
+		}
+	}
+
+	@Test
 	public void testDescribeWithFull() throws Exception {
 		Bundle bundle = FrameworkUtil.getBundle(UpgradeOSGiCommandsTest.class);
 
