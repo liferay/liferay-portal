@@ -168,7 +168,7 @@ public class JSPortletExtender {
 		}
 	}
 
-	private void _registerConfigurationActionService(
+	private ServiceRegistration<?> _registerConfigurationActionService(
 		BundleContext bundleContext, JSONObject packageJSONObject,
 		JSONObject portletPreferencesJSONObject) {
 
@@ -184,7 +184,7 @@ public class JSPortletExtender {
 
 			properties.put("jakarta.portlet.name", portletName);
 
-			bundleContext.registerService(
+			return bundleContext.registerService(
 				new String[] {ConfigurationAction.class.getName()},
 				configurationAction, properties);
 		}
@@ -194,6 +194,8 @@ public class JSPortletExtender {
 					portletName,
 				portalException);
 		}
+
+		return null;
 	}
 
 	private ServiceRegistration<?> _registerJSPortletService(
@@ -237,14 +239,14 @@ public class JSPortletExtender {
 	private static final Log _log = LogFactoryUtil.getLog(
 		JSPortletExtender.class);
 
-	private BundleTracker<ServiceRegistration<?>> _bundleTracker;
+	private BundleTracker<List<ServiceRegistration<?>>> _bundleTracker;
 
-	private final BundleTrackerCustomizer<ServiceRegistration<?>>
+	private final BundleTrackerCustomizer<List<ServiceRegistration<?>>>
 		_bundleTrackerCustomizer =
-			new BundleTrackerCustomizer<ServiceRegistration<?>>() {
+			new BundleTrackerCustomizer<List<ServiceRegistration<?>>>() {
 
 				@Override
-				public ServiceRegistration<?> addingBundle(
+				public List<ServiceRegistration<?>> addingBundle(
 					Bundle bundle, BundleEvent bundleEvent) {
 
 					if (!_optIn(bundle)) {
@@ -278,43 +280,55 @@ public class JSPortletExtender {
 						}
 					}
 
-					ServiceRegistration<?> serviceRegistration =
+					List<ServiceRegistration<?>> serviceRegistrations =
+						new ArrayList<>();
+
+					serviceRegistrations.add(
 						_registerJSPortletService(
 							bundleContext, packageJSONObject,
-							portletPreferencesFieldNames);
+							portletPreferencesFieldNames));
 
 					if (portletPreferencesJSONObject != null) {
-						_registerConfigurationActionService(
-							bundleContext, packageJSONObject,
-							portletPreferencesJSONObject);
+						ServiceRegistration<?> serviceRegistration =
+							_registerConfigurationActionService(
+								bundleContext, packageJSONObject,
+								portletPreferencesJSONObject);
+
+						if (serviceRegistration != null) {
+							serviceRegistrations.add(serviceRegistration);
+						}
 					}
 
-					return serviceRegistration;
+					return serviceRegistrations;
 				}
 
 				@Override
 				public void modifiedBundle(
 					Bundle bundle, BundleEvent bundleEvent,
-					ServiceRegistration<?> serviceRegistration) {
+					List<ServiceRegistration<?>> serviceRegistrations) {
 				}
 
 				@Override
 				public void removedBundle(
 					Bundle bundle, BundleEvent bundleEvent,
-					ServiceRegistration<?> serviceRegistration) {
+					List<ServiceRegistration<?>> serviceRegistrations) {
 
-					ServiceReference<?> serviceReference =
-						serviceRegistration.getReference();
+					for (ServiceRegistration<?> serviceRegistration :
+							serviceRegistrations) {
 
-					String portletAlias = GetterUtil.getString(
-						serviceReference.getProperty(
-							_PROPERTY_KEY_PORTLET_ALIAS));
+						ServiceReference<?> serviceReference =
+							serviceRegistration.getReference();
 
-					if (Validator.isNotNull(portletAlias)) {
-						_portletRegistry.unregisterAlias(portletAlias);
+						String portletAlias = GetterUtil.getString(
+							serviceReference.getProperty(
+								_PROPERTY_KEY_PORTLET_ALIAS));
+
+						if (Validator.isNotNull(portletAlias)) {
+							_portletRegistry.unregisterAlias(portletAlias);
+						}
+
+						serviceRegistration.unregister();
 					}
-
-					serviceRegistration.unregister();
 				}
 
 			};
