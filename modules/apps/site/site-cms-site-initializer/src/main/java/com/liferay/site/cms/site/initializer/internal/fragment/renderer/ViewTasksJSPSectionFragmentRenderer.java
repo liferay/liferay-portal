@@ -124,7 +124,8 @@ public class ViewTasksJSPSectionFragmentRenderer
 
 		FragmentRenderer allTasksFragmentRenderer =
 			_fragmentRendererRegistry.getFragmentRenderer(
-				_FRAGMENT_RENDERER_KEY_ALL_TASKS);
+				"com.liferay.content.marketing.platform.web.internal." +
+					"fragment.renderer.ViewAllTasksJSPSectionFragmentRenderer");
 
 		if (allTasksFragmentRenderer == null) {
 			return;
@@ -132,38 +133,25 @@ public class ViewTasksJSPSectionFragmentRenderer
 
 		viewTasksDisplayContext.setCMPTasksHTML(
 			_renderFragment(
-				_FRAGMENT_RENDERER_KEY_ALL_TASKS, httpServletRequest,
-				httpServletResponse),
+				"com.liferay.content.marketing.platform.web.internal." +
+					"fragment.renderer.ViewAllTasksJSPSectionFragmentRenderer",
+				httpServletRequest, httpServletResponse),
 			_renderFragment(
-				_FRAGMENT_RENDERER_KEY_PROJECT_TASKS, httpServletRequest,
-				httpServletResponse),
+				"com.liferay.content.marketing.platform.web.internal." +
+					"fragment.renderer." +
+						"ViewProjectTasksJSPSectionFragmentRenderer",
+				httpServletRequest, httpServletResponse),
 			_renderFragment(
-				_FRAGMENT_RENDERER_KEY_WORKFLOW_TASKS, httpServletRequest,
-				httpServletResponse),
+				"com.liferay.content.marketing.platform.web.internal." +
+					"fragment.renderer." +
+						"ViewWorkflowTasksJSPSectionFragmentRenderer",
+				httpServletRequest, httpServletResponse),
 			_renderFragment(
-				_FRAGMENT_RENDERER_KEY_WORKFLOW_TASKS_OVERVIEW,
+				"com.liferay.content.marketing.platform.web.internal." +
+					"fragment.renderer." +
+						"WorkflowTasksOverviewComponentSectionFragmentRenderer",
 				httpServletRequest, httpServletResponse));
 	}
-
-	private static final String _FRAGMENT_RENDERER_KEY_ALL_TASKS =
-		ViewTasksJSPSectionFragmentRenderer._FRAGMENT_RENDERER_KEY_PREFIX +
-			"ViewAllTasksJSPSectionFragmentRenderer";
-
-	private static final String _FRAGMENT_RENDERER_KEY_PREFIX =
-		"com.liferay.content.marketing.platform.web.internal.fragment." +
-			"renderer.";
-
-	private static final String _FRAGMENT_RENDERER_KEY_PROJECT_TASKS =
-		_FRAGMENT_RENDERER_KEY_PREFIX +
-			"ViewProjectTasksJSPSectionFragmentRenderer";
-
-	private static final String _FRAGMENT_RENDERER_KEY_WORKFLOW_TASKS =
-		_FRAGMENT_RENDERER_KEY_PREFIX +
-			"ViewWorkflowTasksJSPSectionFragmentRenderer";
-
-	private static final String _FRAGMENT_RENDERER_KEY_WORKFLOW_TASKS_OVERVIEW =
-		_FRAGMENT_RENDERER_KEY_PREFIX +
-			"WorkflowTasksOverviewComponentSectionFragmentRenderer";
 
 	@Reference
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
