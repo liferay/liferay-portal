@@ -76,7 +76,8 @@
 
 	data[
 		'_<%= HtmlUtil.escapeJS(siteNavigationBreadcrumbDisplayContext.getPortletResource()) %>_displayStyle'
-	] = '<%= siteNavigationBreadcrumbDisplayContext.getDisplayStyle() %>';
+	] =
+		'<%= HtmlUtil.escapeJS(siteNavigationBreadcrumbDisplayContext.getDisplayStyle()) %>';
 	data[
 		'_<%= HtmlUtil.escapeJS(siteNavigationBreadcrumbDisplayContext.getPortletResource()) %>_showCurrentGroup'
 	] = <%= siteNavigationBreadcrumbDisplayContext.isShowCurrentGroup() %>;
