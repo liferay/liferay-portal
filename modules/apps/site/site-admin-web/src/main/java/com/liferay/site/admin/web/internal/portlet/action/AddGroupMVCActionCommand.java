@@ -6,7 +6,6 @@
 package com.liferay.site.admin.web.internal.portlet.action;
 
 import com.liferay.asset.kernel.exception.AssetCategoryException;
-import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
 import com.liferay.layout.seo.service.LayoutSEOSiteLocalService;
 import com.liferay.petra.string.StringBundler;
@@ -238,32 +237,8 @@ public class AddGroupMVCActionCommand extends BaseMVCActionCommand {
 			AssetCategoryException assetCategoryException =
 				(AssetCategoryException)exception;
 
-			AssetVocabulary assetVocabulary =
-				assetCategoryException.getVocabulary();
-
-			String assetVocabularyTitle = StringPool.BLANK;
-
-			if (assetVocabulary != null) {
-				assetVocabularyTitle = assetVocabulary.getTitle(
-					themeDisplay.getLocale());
-			}
-
-			if (assetCategoryException.getType() ==
-					AssetCategoryException.AT_LEAST_ONE_CATEGORY) {
-
-				errorMessage = _language.format(
-					themeDisplay.getRequest(),
-					"please-select-at-least-one-category-for-x",
-					assetVocabularyTitle);
-			}
-			else if (assetCategoryException.getType() ==
-						AssetCategoryException.TOO_MANY_CATEGORIES) {
-
-				errorMessage = _language.format(
-					themeDisplay.getRequest(),
-					"you-cannot-select-more-than-one-category-for-x",
-					assetVocabularyTitle);
-			}
+			errorMessage = assetCategoryException.getLocalizedMessage(
+				themeDisplay.getLocale());
 		}
 		else if (exception instanceof DataLimitExceededException) {
 			errorMessage = _language.get(
