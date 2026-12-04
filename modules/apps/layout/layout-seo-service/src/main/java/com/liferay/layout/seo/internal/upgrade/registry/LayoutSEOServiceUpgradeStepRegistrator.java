@@ -13,6 +13,7 @@ import com.liferay.layout.seo.internal.upgrade.v2_1_0.SchemaUpgradeProcess;
 import com.liferay.layout.seo.internal.upgrade.v2_2_0.LayoutSEODynamicRenderingConfigurationUpgradeProcess;
 import com.liferay.layout.seo.internal.upgrade.v3_0_0.LayoutSEOEntryCustomMetaTagUpgradeProcess;
 import com.liferay.layout.seo.internal.upgrade.v4_0_0.LayoutSEOEntryUpgradeProcess;
+import com.liferay.layout.seo.internal.upgrade.v4_1_0.util.LayoutSEOStructuredDataTable;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -64,6 +65,9 @@ public class LayoutSEOServiceUpgradeStepRegistrator
 				_groupLocalService));
 
 		registry.register("3.0.0", "4.0.0", new LayoutSEOEntryUpgradeProcess());
+
+		registry.register(
+			"4.0.0", "4.1.0", LayoutSEOStructuredDataTable.create());
 	}
 
 	@Reference
