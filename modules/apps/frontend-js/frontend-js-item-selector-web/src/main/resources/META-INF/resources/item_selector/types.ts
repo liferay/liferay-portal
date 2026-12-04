@@ -115,6 +115,7 @@ export type CMSFileItemSelectorModalConfig = {
 
 export type SourceSidebarProps = {
 	activeKey: ActiveKey;
+	extensionList: string[];
 	onActiveKeyChange: (key: ActiveKey) => void;
 	sites: Site[];
 };

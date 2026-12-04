@@ -39,6 +39,20 @@ import {
 
 const lastActiveKeyMap = new Map<string, ActiveKey>();
 
+const IMAGE_EXTENSIONS = new Set([
+	'avif',
+	'bmp',
+	'gif',
+	'ico',
+	'jpeg',
+	'jpg',
+	'png',
+	'svg',
+	'tif',
+	'tiff',
+	'webp',
+]);
+
 const CMS_FILE_ITEM_SELECTOR_CONFIG: CMSFileItemSelectorModalConfig = {
 	items: [],
 	locator: {
@@ -202,9 +216,14 @@ const FDS_PROPS: Omit<
 
 function SourceSidebar({
 	activeKey,
+	extensionList,
 	onActiveKeyChange,
 	sites,
 }: SourceSidebarProps) {
+	const showURLSource =
+		!extensionList.length ||
+		extensionList.some((ext) => IMAGE_EXTENSIONS.has(ext.toLowerCase()));
+
 	const sourceItems: Array<{icon: string; key: ActiveKey; label: string}> = [
 		{
 			icon: 'box-container',
@@ -216,11 +235,15 @@ function SourceSidebar({
 			key: `dm-${site.id}` as ActiveKey,
 			label: site.name,
 		})),
-		{
-			icon: 'link',
-			key: 'url',
-			label: Liferay.Language.get('url'),
-		},
+		...(showURLSource
+			? [
+					{
+						icon: 'link',
+						key: 'url' as ActiveKey,
+						label: Liferay.Language.get('url'),
+					},
+				]
+			: []),
 	];
 
 	const items = sourceItems.map((source) => ({
@@ -343,6 +366,7 @@ function CMSFileSelectorModal({
 	const sidebar = isSidebarEnabled ? (
 		<SourceSidebar
 			activeKey={activeKey}
+			extensionList={extensionList}
 			onActiveKeyChange={setActiveKey}
 			sites={sites}
 		/>
