@@ -8,7 +8,6 @@ package com.liferay.calendar.web.internal.portlet;
 import com.liferay.asset.kernel.exception.AssetCategoryException;
 import com.liferay.asset.kernel.exception.AssetTagException;
 import com.liferay.asset.kernel.model.AssetEntry;
-import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.link.model.AssetLink;
 import com.liferay.asset.link.service.AssetLinkLocalService;
@@ -654,8 +653,8 @@ public class CalendarPortlet extends MVCPortlet {
 				AssetCategoryException assetCategoryException =
 					(AssetCategoryException)portalException;
 
-				errorMessage = _getErrorMessageForException(
-					assetCategoryException, themeDisplay);
+				errorMessage = assetCategoryException.getLocalizedMessage(
+					themeDisplay.getLocale());
 			}
 
 			jsonObject = JSONUtil.put("exception", errorMessage);
@@ -876,39 +875,6 @@ public class CalendarPortlet extends MVCPortlet {
 			calendar.getCalendarId());
 
 		return editCalendarURL;
-	}
-
-	private String _getErrorMessageForException(
-		AssetCategoryException assetCategoryException,
-		ThemeDisplay themeDisplay) {
-
-		String errorMessage = "";
-
-		AssetVocabulary assetVocabulary =
-			assetCategoryException.getVocabulary();
-
-		String vocabularyTitle = StringPool.BLANK;
-
-		if (assetVocabulary != null) {
-			vocabularyTitle = assetVocabulary.getTitle(
-				themeDisplay.getLocale());
-		}
-
-		if (assetCategoryException.getType() ==
-				AssetCategoryException.AT_LEAST_ONE_CATEGORY) {
-
-			errorMessage = themeDisplay.translate(
-				"please-select-at-least-one-category-for-x", vocabularyTitle);
-		}
-		else if (assetCategoryException.getType() ==
-					AssetCategoryException.TOO_MANY_CATEGORIES) {
-
-			errorMessage = themeDisplay.translate(
-				"you-cannot-select-more-than-one-category-for-x",
-				vocabularyTitle);
-		}
-
-		return errorMessage;
 	}
 
 	private CalendarBooking _getFirstCalendarBookingInstance(
