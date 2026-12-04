@@ -295,6 +295,10 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	}
 
 	private boolean _isStagingGroup(long groupId) {
+		if (groupId <= 0) {
+			return false;
+		}
+
 		Group group = _groupLocalService.fetchGroup(groupId);
 
 		if ((group != null) && group.isStagingGroup()) {
