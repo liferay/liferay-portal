@@ -676,6 +676,38 @@ public class CDNPurgeManagerImplTest {
 
 	@Test
 	@TestInfo("LPD-118900")
+	public void testPurgeWithPurgeModeOverride() throws Exception {
+		Mockito.when(
+			_cdnProvider.purgeByCacheTags(
+				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.eq(false))
+		).thenReturn(
+			200
+		);
+
+		long groupId = RandomTestUtil.randomLong();
+		long plid = RandomTestUtil.randomLong();
+
+		BaseModel<?> baseModel = _mockBaseModel(groupId, plid);
+
+		_cdnPurgeManagerImpl.purge(baseModel, CDNPurgeMode.HARD, null);
+
+		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+
+		Mockito.verify(
+			_cdnProvider
+		).purgeByCacheTags(
+			Arrays.asList(_NAMESPACE + "layout" + plid), _COMPANY_ID, false
+		);
+
+		Mockito.verify(
+			_cdnCacheTagsContributor, Mockito.never()
+		).getCDNPurgeMode(
+			Mockito.any(), Mockito.any()
+		);
+	}
+
+	@Test
+	@TestInfo("LPD-118900")
 	public void testPurgeWithSkipMode() throws Exception {
 		BaseModel<?> baseModel = _mockBaseModel(RandomTestUtil.randomLong());
 
