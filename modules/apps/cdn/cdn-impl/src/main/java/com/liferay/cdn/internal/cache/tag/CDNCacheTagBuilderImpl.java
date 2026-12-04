@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -54,7 +55,7 @@ public class CDNCacheTagBuilderImpl implements CDNCacheTagBuilder {
 	}
 
 	public Set<String> build() {
-		return _cacheTags;
+		return Collections.unmodifiableSet(_cacheTags);
 	}
 
 	public String get(String className, long classPK) {
