@@ -70,11 +70,19 @@ public class UpgradeDescriber {
 						throwable);
 				}
 
+				String error = throwable.getMessage();
+
+				if (Validator.isNull(error)) {
+					Class<?> clazz = throwable.getClass();
+
+					error = clazz.getName();
+				}
+
 				modulesJSONArray.put(
 					JSONUtil.put(
 						"bundleSymbolicName", bundleSymbolicName
 					).put(
-						"error", throwable.getMessage()
+						"error", error
 					));
 			}
 		}
