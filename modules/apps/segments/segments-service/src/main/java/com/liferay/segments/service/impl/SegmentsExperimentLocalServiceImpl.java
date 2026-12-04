@@ -37,6 +37,7 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.segments.constants.SegmentsEntryConstants;
 import com.liferay.segments.constants.SegmentsExperienceConstants;
 import com.liferay.segments.constants.SegmentsExperimentConstants;
 import com.liferay.segments.constants.SegmentsPortletKeys;
@@ -51,12 +52,14 @@ import com.liferay.segments.exception.SegmentsExperimentRelSplitException;
 import com.liferay.segments.exception.SegmentsExperimentStatusException;
 import com.liferay.segments.exception.SegmentsExperimentTypeException;
 import com.liferay.segments.exception.WinnerSegmentsExperienceException;
+import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.model.SegmentsExperiment;
 import com.liferay.segments.model.SegmentsExperimentRel;
 import com.liferay.segments.service.SegmentsExperienceLocalService;
 import com.liferay.segments.service.SegmentsExperimentRelLocalService;
 import com.liferay.segments.service.base.SegmentsExperimentLocalServiceBaseImpl;
+import com.liferay.segments.service.persistence.SegmentsEntryPersistence;
 import com.liferay.segments.service.persistence.SegmentsExperiencePersistence;
 import com.liferay.segments.service.persistence.SegmentsExperimentRelPersistence;
 import com.liferay.segments.util.comparator.SegmentsExperiencePriorityComparator;
@@ -100,6 +103,7 @@ public class SegmentsExperimentLocalServiceImpl
 
 		_validateDuplicateSegmentsExperiment(
 			serviceContext.getScopeGroupId(), segmentsExperienceId, plid);
+		_validateSegmentsExperience(segmentsExperienceId);
 
 		SegmentsExperiment segmentsExperiment =
 			segmentsExperimentPersistence.create(segmentsExperimentId);
@@ -717,6 +721,31 @@ public class SegmentsExperimentLocalServiceImpl
 		}
 	}
 
+	private void _validateSegmentsExperience(long segmentsExperienceId)
+		throws PortalException {
+
+		SegmentsExperience segmentsExperience =
+			_segmentsExperiencePersistence.fetchByPrimaryKey(
+				segmentsExperienceId);
+
+		if (segmentsExperience == null) {
+			return;
+		}
+
+		SegmentsEntry segmentsEntry =
+			_segmentsEntryPersistence.fetchByPrimaryKey(
+				segmentsExperience.getSegmentsEntryId());
+
+		if ((segmentsEntry != null) &&
+			Objects.equals(
+				segmentsEntry.getSource(),
+				SegmentsEntryConstants.SOURCE_AUDIENCE)) {
+
+			throw new SegmentsExperimentTypeException(
+				"Invalid segments entry type");
+		}
+	}
+
 	private void _validateSegmentsExperimentRels(
 			Map<Long, Double> segmentsExperienceIdSplitMap)
 		throws PortalException {
@@ -786,6 +815,9 @@ public class SegmentsExperimentLocalServiceImpl
 
 	@Reference
 	private ResourceLocalService _resourceLocalService;
+
+	@Reference
+	private SegmentsEntryPersistence _segmentsEntryPersistence;
 
 	@Reference
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
