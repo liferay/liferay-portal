@@ -15,7 +15,6 @@ import com.liferay.commerce.constants.CommercePaymentMethodConstants;
 import com.liferay.commerce.constants.CommerceShipmentConstants;
 import com.liferay.commerce.context.CommerceContext;
 import com.liferay.commerce.context.CommerceContextFactory;
-import com.liferay.commerce.discount.exception.CommerceDiscountLimitationTimesException;
 import com.liferay.commerce.discount.model.CommerceDiscount;
 import com.liferay.commerce.discount.service.CommerceDiscountLocalService;
 import com.liferay.commerce.discount.service.CommerceDiscountUsageEntryLocalService;
@@ -701,14 +700,6 @@ public class CommerceOrderEngineImpl implements CommerceOrderEngine {
 			CommerceDiscount commerceDiscount =
 				_commerceDiscountLocalService.getActiveCommerceDiscount(
 					companyId, couponCode, true);
-
-			if (!_commerceDiscountUsageEntryLocalService.
-					validateDiscountLimitationUsage(
-						commerceAccountId,
-						commerceDiscount.getCommerceDiscountId())) {
-
-				throw new CommerceDiscountLimitationTimesException();
-			}
 
 			_commerceDiscountUsageEntryLocalService.
 				addCommerceDiscountUsageEntry(
