@@ -125,7 +125,6 @@ renderResponse.setTitle(LanguageUtil.format(request, "usages-and-propagation-x",
 
 								<%
 								String previewURL = fragmentEntryLinkDisplayContext.getFragmentEntryLinkPreviewURL(fragmentEntryLink);
-
 								String viewLabel = LanguageUtil.format(request, "view-x", LanguageUtil.get(request, fragmentEntryLinkDisplayContext.getFragmentEntryLinkTypeLabel(fragmentEntryLink)), false);
 								%>
 
