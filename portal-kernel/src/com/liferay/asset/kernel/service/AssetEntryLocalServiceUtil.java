@@ -471,86 +471,6 @@ public class AssetEntryLocalServiceUtil {
 		getService().reindex(entries);
 	}
 
-	public static com.liferay.portal.kernel.search.Hits search(
-		long companyId, long[] groupIds, long userId, long[] classNameIds,
-		long classTypeId, String keywords, boolean showNonindexable,
-		int[] statuses, int start, int end,
-		com.liferay.portal.kernel.search.Sort sort) {
-
-		return getService().search(
-			companyId, groupIds, userId, classNameIds, classTypeId, keywords,
-			showNonindexable, statuses, start, end, sort);
-	}
-
-	public static com.liferay.portal.kernel.search.Hits search(
-		long companyId, long[] groupIds, long userId, long[] classNameIds,
-		long classTypeId, String keywords, boolean showNonindexable,
-		int[] statuses, int start, int end,
-		com.liferay.portal.kernel.search.Sort[] sorts) {
-
-		return getService().search(
-			companyId, groupIds, userId, classNameIds, classTypeId, keywords,
-			showNonindexable, statuses, start, end, sorts);
-	}
-
-	public static com.liferay.portal.kernel.search.Hits search(
-		long companyId, long[] groupIds, long userId, String className,
-		long classTypeId, String keywords, boolean showNonindexable,
-		int[] statuses, int start, int end,
-		com.liferay.portal.kernel.search.Sort sort) {
-
-		return getService().search(
-			companyId, groupIds, userId, className, classTypeId, keywords,
-			showNonindexable, statuses, start, end, sort);
-	}
-
-	public static com.liferay.portal.kernel.search.Hits search(
-		long companyId, long[] groupIds, long userId, String className,
-		long classTypeId, String keywords, boolean showNonindexable,
-		int[] statuses, int start, int end,
-		com.liferay.portal.kernel.search.Sort[] sorts) {
-
-		return getService().search(
-			companyId, groupIds, userId, className, classTypeId, keywords,
-			showNonindexable, statuses, start, end, sorts);
-	}
-
-	public static com.liferay.portal.kernel.search.Hits search(
-		long companyId, long[] groupIds, long userId, String className,
-		long classTypeId, String userName, String title, String description,
-		String assetCategoryIds, String assetTagNames, boolean showNonindexable,
-		int status, boolean andSearch, int start, int end) {
-
-		return getService().search(
-			companyId, groupIds, userId, className, classTypeId, userName,
-			title, description, assetCategoryIds, assetTagNames,
-			showNonindexable, status, andSearch, start, end);
-	}
-
-	public static com.liferay.portal.kernel.search.Hits search(
-		long companyId, long[] groupIds, long userId, String className,
-		long classTypeId, String userName, String title, String description,
-		String assetCategoryIds, String assetTagNames, boolean showNonindexable,
-		int[] statuses, boolean andSearch, int start, int end) {
-
-		return getService().search(
-			companyId, groupIds, userId, className, classTypeId, userName,
-			title, description, assetCategoryIds, assetTagNames,
-			showNonindexable, statuses, andSearch, start, end);
-	}
-
-	public static long searchCount(
-		long companyId, long[] groupIds, long userId, String className,
-		long classTypeId, String keywords, String assetCategoryIds,
-		String assetTagNames, boolean showInvisible, boolean showNonindexable,
-		int[] statuses, boolean andSearch) {
-
-		return getService().searchCount(
-			companyId, groupIds, userId, className, classTypeId, keywords,
-			assetCategoryIds, assetTagNames, showInvisible, showNonindexable,
-			statuses, andSearch);
-	}
-
 	public static void setAssetTagAssetEntries(long tagId, long[] entryIds) {
 		getService().setAssetTagAssetEntries(tagId, entryIds);
 	}
@@ -669,4 +589,4 @@ public class AssetEntryLocalServiceUtil {
 	private static volatile AssetEntryLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1452686878
+// LIFERAY-SERVICE-BUILDER-HASH:1332789167
