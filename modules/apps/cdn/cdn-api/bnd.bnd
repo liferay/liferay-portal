@@ -5,5 +5,5 @@ Export-Package:\
 	com.liferay.cdn.cache.tag.provider,\
 	com.liferay.cdn.configuration,\
 	com.liferay.cdn.info.item.provider,\
-	com.liferay.cdn.provider,\
-	com.liferay.cdn.purge
+	com.liferay.cdn.manager,\
+	com.liferay.cdn.provider
