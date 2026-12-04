@@ -62,13 +62,13 @@ async function batchUpdateObjectEntry({
 	});
 }
 
-async function getObjectEntry({
+async function fetchObjectEntry({
 	classExternalReferenceCode,
 	className,
 }: {
 	classExternalReferenceCode: string;
 	className: string;
-}): Promise<CMSDefaultPermissionObjectEntryDTO> {
+}): Promise<CMSDefaultPermissionObjectEntryDTO | null> {
 	const url = `${BASE_PATH}?filter=(classExternalReferenceCode eq '${classExternalReferenceCode}') and (className eq '${className}')`;
 
 	const {data, error} = await ApiHelper.get<{
@@ -78,11 +78,30 @@ async function getObjectEntry({
 		totalCount: number;
 	}>(url);
 
-	if (data && data.items.length) {
-		return data.items[0];
+	if (!data) {
+		throw new Error(error || '');
 	}
 
-	throw new Error(error || '');
+	return data.items[0] || null;
+}
+
+async function getObjectEntry({
+	classExternalReferenceCode,
+	className,
+}: {
+	classExternalReferenceCode: string;
+	className: string;
+}): Promise<CMSDefaultPermissionObjectEntryDTO> {
+	const objectEntry = await fetchObjectEntry({
+		classExternalReferenceCode,
+		className,
+	});
+
+	if (!objectEntry) {
+		throw new Error('');
+	}
+
+	return objectEntry;
 }
 
 async function updateObjectEntry({
@@ -103,6 +122,7 @@ async function updateObjectEntry({
 export default {
 	addObjectEntry,
 	batchUpdateObjectEntry,
+	fetchObjectEntry,
 	getObjectEntry,
 	updateObjectEntry,
 };
