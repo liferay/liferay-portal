@@ -44,7 +44,6 @@
 			<forward name="portal.setup_wizard" path="portal.setup_wizard" />
 		</action>
 
-		<action forward="portal.status" path="/portal/status" />
 		<action forward="/portal/touch_protected.jsp" path="/portal/touch_protected" />
 
 		<action path="/portal/update_email_address" type="com.liferay.portal.action.UpdateEmailAddressAction">
