@@ -271,7 +271,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 		List<String> cacheTags = _getCacheTags(
 			cacheTagsMap, companyId, maxCacheTagsPerRequest);
 
-		cacheTags.removeAll(hardPurgeCacheTags);
+		cacheTags.removeAll(new HashSet<>(hardPurgeCacheTags));
 
 		CDNConfiguration cdnConfiguration = _getCDNConfiguration(companyId);
 
