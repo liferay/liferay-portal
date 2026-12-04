@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
@@ -82,7 +83,8 @@ public class CloudflareCDNProvider extends BaseCDNProvider {
 
 		options.setLocation(
 			StringBundler.concat(
-				endpoint, "/client/v4/zones/", cdnConfiguration.serviceId(),
+				endpoint, "/client/v4/zones/",
+				URLCodec.encodeURL(cdnConfiguration.serviceId()),
 				"/purge_cache"));
 
 		options.setPost(true);

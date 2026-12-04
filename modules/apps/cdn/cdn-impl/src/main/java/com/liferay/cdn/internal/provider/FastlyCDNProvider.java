@@ -11,6 +11,7 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.URLCodec;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.security.key.secret.SecretResolverUtil;
 
@@ -92,7 +93,8 @@ public class FastlyCDNProvider extends BaseCDNProvider {
 
 		options.setLocation(
 			StringBundler.concat(
-				endpoint, "/service/", cdnConfiguration.serviceId(), path));
+				endpoint, "/service/",
+				URLCodec.encodeURL(cdnConfiguration.serviceId()), path));
 
 		options.setPost(true);
 
