@@ -29,115 +29,50 @@ import java.util.Map;
  */
 public class PermissionUtil {
 
+	public static Map<String, Map<String, Object>[]> getActionsMap(
+		HttpServletRequest httpServletRequest, ThemeDisplay themeDisplay) {
+
+		return HashMapBuilder.<String, Map<String, Object>[]>put(
+			ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS,
+			() -> {
+				ObjectDefinition objectDefinition =
+					ObjectDefinitionLocalServiceUtil.
+						getObjectDefinitionByExternalReferenceCode(
+							"L_CMS_BASIC_WEB_CONTENT",
+							themeDisplay.getCompanyId());
+
+				return _getActions(
+					objectDefinition.getClassName(), httpServletRequest);
+			}
+		).put(
+			ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES,
+			() -> {
+				ObjectDefinition objectDefinition =
+					ObjectDefinitionLocalServiceUtil.
+						getObjectDefinitionByExternalReferenceCode(
+							"L_CMS_BASIC_DOCUMENT",
+							themeDisplay.getCompanyId());
+
+				return _getActions(
+					objectDefinition.getClassName(), httpServletRequest);
+			}
+		).put(
+			"OBJECT_ENTRY_FOLDERS",
+			() -> _getActions(
+				ObjectEntryFolder.class.getName(), httpServletRequest)
+		).build();
+	}
+
 	public static Map<String, Object> getDefaultPermissionAdditionalProps(
 		boolean allowPropagate, HttpServletRequest httpServletRequest,
 		ThemeDisplay themeDisplay) {
 
 		return HashMapBuilder.<String, Object>put(
-			"actions",
-			() -> HashMapBuilder.put(
-				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS,
-				() -> {
-					ObjectDefinition objectDefinition =
-						ObjectDefinitionLocalServiceUtil.
-							getObjectDefinitionByExternalReferenceCode(
-								"L_CMS_BASIC_WEB_CONTENT",
-								themeDisplay.getCompanyId());
-
-					List<String> guestUnsupportedActions =
-						ResourceActionsUtil.getResourceGuestUnsupportedActions(
-							null, objectDefinition.getClassName());
-
-					return TransformUtil.transformToArray(
-						ResourceActionsUtil.getResourceActions(
-							objectDefinition.getClassName()),
-						resourceAction -> HashMapBuilder.<String, Object>put(
-							"guestUnsupported",
-							guestUnsupportedActions.contains(resourceAction)
-						).put(
-							"key", resourceAction
-						).put(
-							"label",
-							ResourceActionsUtil.getAction(
-								httpServletRequest, resourceAction)
-						).build(),
-						Map.class);
-				}
-			).put(
-				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES,
-				() -> {
-					ObjectDefinition objectDefinition =
-						ObjectDefinitionLocalServiceUtil.
-							getObjectDefinitionByExternalReferenceCode(
-								"L_CMS_BASIC_DOCUMENT",
-								themeDisplay.getCompanyId());
-
-					List<String> guestUnsupportedActions =
-						ResourceActionsUtil.getResourceGuestUnsupportedActions(
-							null, objectDefinition.getClassName());
-
-					return TransformUtil.transformToArray(
-						ResourceActionsUtil.getResourceActions(
-							objectDefinition.getClassName()),
-						resourceAction -> HashMapBuilder.<String, Object>put(
-							"guestUnsupported",
-							guestUnsupportedActions.contains(resourceAction)
-						).put(
-							"key", resourceAction
-						).put(
-							"label",
-							ResourceActionsUtil.getAction(
-								httpServletRequest, resourceAction)
-						).build(),
-						Map.class);
-				}
-			).put(
-				"OBJECT_ENTRY_FOLDERS",
-				() -> {
-					List<String> guestUnsupportedActions =
-						ResourceActionsUtil.getResourceGuestUnsupportedActions(
-							null, ObjectEntryFolder.class.getName());
-
-					return TransformUtil.transformToArray(
-						ResourceActionsUtil.getResourceActions(
-							ObjectEntryFolder.class.getName()),
-						resourceAction -> HashMapBuilder.<String, Object>put(
-							"guestUnsupported",
-							guestUnsupportedActions.contains(resourceAction)
-						).put(
-							"key", resourceAction
-						).put(
-							"label",
-							ResourceActionsUtil.getAction(
-								httpServletRequest, resourceAction)
-						).build(),
-						Map.class);
-				}
-			).build()
+			"actions", () -> getActionsMap(httpServletRequest, themeDisplay)
 		).put(
 			"allowPropagate", allowPropagate
 		).put(
-			"roles",
-			() -> TransformUtil.transformToArray(
-				RoleLocalServiceUtil.getGroupRolesAndTeamRoles(
-					themeDisplay.getCompanyId(), null,
-					Arrays.asList(
-						RoleConstants.ADMINISTRATOR,
-						DepotRolesConstants.ASSET_LIBRARY_OWNER),
-					null, null,
-					new int[] {
-						RoleConstants.TYPE_REGULAR, RoleConstants.TYPE_DEPOT
-					},
-					DepotRolesConstants.SUBTYPE_SPACE, 0, 0, QueryUtil.ALL_POS,
-					QueryUtil.ALL_POS),
-				role -> HashMapBuilder.put(
-					"key", role.getName()
-				).put(
-					"name", role.getTitle(themeDisplay.getLocale())
-				).put(
-					"type", String.valueOf(role.getType())
-				).build(),
-				Map.class)
+			"roles", () -> getRoles(themeDisplay)
 		).build();
 	}
 
@@ -146,6 +81,51 @@ public class PermissionUtil {
 
 		return getDefaultPermissionAdditionalProps(
 			false, httpServletRequest, themeDisplay);
+	}
+
+	public static Map<String, Object>[] getRoles(ThemeDisplay themeDisplay) {
+		return TransformUtil.transformToArray(
+			RoleLocalServiceUtil.getGroupRolesAndTeamRoles(
+				themeDisplay.getCompanyId(), null,
+				Arrays.asList(
+					RoleConstants.ADMINISTRATOR,
+					DepotRolesConstants.ASSET_LIBRARY_OWNER),
+				null, null,
+				new int[] {
+					RoleConstants.TYPE_REGULAR, RoleConstants.TYPE_DEPOT
+				},
+				DepotRolesConstants.SUBTYPE_SPACE, 0, 0, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS),
+			role -> HashMapBuilder.<String, Object>put(
+				"key", role.getName()
+			).put(
+				"name", role.getTitle(themeDisplay.getLocale())
+			).put(
+				"type", String.valueOf(role.getType())
+			).build(),
+			Map.class);
+	}
+
+	private static Map<String, Object>[] _getActions(
+		String className, HttpServletRequest httpServletRequest) {
+
+		List<String> guestUnsupportedActions =
+			ResourceActionsUtil.getResourceGuestUnsupportedActions(
+				null, className);
+
+		return TransformUtil.transformToArray(
+			ResourceActionsUtil.getResourceActions(className),
+			resourceAction -> HashMapBuilder.<String, Object>put(
+				"guestUnsupported",
+				guestUnsupportedActions.contains(resourceAction)
+			).put(
+				"key", resourceAction
+			).put(
+				"label",
+				ResourceActionsUtil.getAction(
+					httpServletRequest, resourceAction)
+			).build(),
+			Map.class);
 	}
 
 }
