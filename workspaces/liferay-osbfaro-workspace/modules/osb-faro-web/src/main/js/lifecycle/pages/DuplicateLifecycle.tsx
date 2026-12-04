@@ -84,6 +84,7 @@ const DuplicateLifecycle = () => {
 				lifecycle.name ?? '',
 				lifecyclesPage?.items.map(({name}) => name ?? '')
 			)}
+			overviewMetrics={lifecycle.overviewMetrics}
 			segmentId={lifecycle.segmentId}
 			stageConfigs={() =>
 				duplicateStageConfigsFromLifecycle(

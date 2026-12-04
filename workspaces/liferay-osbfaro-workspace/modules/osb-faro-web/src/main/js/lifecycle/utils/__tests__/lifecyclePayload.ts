@@ -416,6 +416,29 @@ describe('buildCreateLifecyclePayload', () => {
 			}).segmentId
 		).toBe('456');
 	});
+
+	it('sends the overview metric ids only when they are given', () => {
+		const payload = buildCreateLifecyclePayload({
+			channelId: '123',
+			description: '',
+			groupId: '23',
+			name: 'My Lifecycle',
+			stageConfigs: [buildStage()],
+		});
+
+		expect(payload).not.toHaveProperty('overviewMetricIds');
+
+		expect(
+			buildCreateLifecyclePayload({
+				channelId: '123',
+				description: '',
+				groupId: '23',
+				name: 'My Lifecycle',
+				overviewMetricIds: ['total-accounts', 'new-accounts', '7'],
+				stageConfigs: [buildStage()],
+			}).overviewMetricIds
+		).toEqual(['total-accounts', 'new-accounts', '7']);
+	});
 });
 
 describe('buildUpdateLifecyclePayload', () => {

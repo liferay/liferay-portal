@@ -4,17 +4,28 @@ import LifecycleConditionsPanel from 'lifecycle/components/LifecycleConditionsPa
 import LifecycleErrorAlert from 'lifecycle/components/LifecycleErrorAlert';
 import LifecycleSummary from 'lifecycle/components/LifecycleSummary';
 import NavigationWarning from 'shared/components/NavigationWarning';
+import OverviewMetricsEditor from 'lifecycle/components/OverviewMetricsEditor';
 import React from 'react';
 import StageConfigurationPanel from 'lifecycle/components/StageConfigurationPanel';
+import {OverviewMetricSlots} from 'lifecycle/utils/types';
+import {
+	OverviewMetricSlot,
+	replaceDeletedOverviewMetric,
+} from 'lifecycle/utils/overviewMetrics';
 import {isAtStageLimit} from 'lifecycle/utils/lifecycleValidation';
 import {LIFECYCLE_STAGES_MAX_COUNT} from 'lifecycle/utils/constants';
 import {sub} from 'shared/util/lang';
 import {useLifecycleSettingsForm} from 'lifecycle/hooks/useLifecycleSettingsForm';
+import {useOverviewMetricsEditor} from 'lifecycle/hooks/useOverviewMetricsEditor';
 
 interface ILifecycleSettingsFormProps {
 	authorName: string;
 	form: ReturnType<typeof useLifecycleSettingsForm>;
+	lifecycleExternalReferenceCode?: string;
 	modifiedDate?: number | null;
+	onSaveOverviewMetrics?: (
+		slots: OverviewMetricSlots<OverviewMetricSlot>
+	) => Promise<OverviewMetricSlots>;
 	onSubmit: () => void;
 	submitLabel: string;
 	title: string;
@@ -23,11 +34,15 @@ interface ILifecycleSettingsFormProps {
 const LifecycleSettingsForm: React.FC<ILifecycleSettingsFormProps> = ({
 	authorName,
 	form,
+	lifecycleExternalReferenceCode,
 	modifiedDate,
+	onSaveOverviewMetrics,
 	onSubmit,
 	submitLabel,
 	title,
 }) => {
+	const overviewMetricsEditor = useOverviewMetricsEditor();
+
 	const {
 		addStage,
 		blurField,
@@ -40,9 +55,61 @@ const LifecycleSettingsForm: React.FC<ILifecycleSettingsFormProps> = ({
 		setSelectedKey,
 	} = form;
 
+	const navigationWarning = (
+		<NavigationWarning
+			when={form.changed || overviewMetricsEditor.changed}
+		/>
+	);
+
+	if (overviewMetricsEditor.isOpen) {
+		return (
+			<>
+				{navigationWarning}
+
+				<OverviewMetricsEditor
+					editor={overviewMetricsEditor}
+					lifecycleExternalReferenceCode={
+						lifecycleExternalReferenceCode
+					}
+					lifecycleName={
+						form.lifecycleName.trim() ||
+						Liferay.Language.get('new-lifecycle')
+					}
+					onCancel={() => overviewMetricsEditor.close()}
+					onMetricDeleted={(deletedId, replacement) =>
+						form.setOverviewMetrics((slots) =>
+							replaceDeletedOverviewMetric(
+								slots,
+								deletedId,
+								replacement
+							)
+						)
+					}
+					onSave={(slots) => {
+						if (!onSaveOverviewMetrics) {
+							form.setOverviewMetrics(slots);
+
+							overviewMetricsEditor.close();
+
+							return;
+						}
+
+						return onSaveOverviewMetrics(slots).then((saved) => {
+							form.setOverviewMetrics(saved);
+
+							overviewMetricsEditor.close();
+						});
+					}}
+					stages={form.stageConfigs.map(({name}) => name)}
+					title={Liferay.Language.get('configure-overview-metrics')}
+				/>
+			</>
+		);
+	}
+
 	return (
 		<BaseEditPage className="d-flex flex-column" documentTitle={title}>
-			<NavigationWarning when={form.changed} />
+			{navigationWarning}
 
 			<BaseEditPage.Toolbar backURL={form.backURL} title={title}>
 				<BaseEditPage.Toolbar.Cancel href={form.backURL} />
@@ -123,6 +190,12 @@ const LifecycleSettingsForm: React.FC<ILifecycleSettingsFormProps> = ({
 							onDescriptionChange={setLifecycleDescription}
 							onFieldBlur={blurField}
 							onNameChange={setLifecycleName}
+							onUpdateOverviewMetrics={() =>
+								overviewMetricsEditor.open({
+									slots: form.overviewMetrics,
+								})
+							}
+							overviewMetrics={form.overviewMetrics}
 							stageCount={form.stageConfigs.length}
 						/>
 					)}

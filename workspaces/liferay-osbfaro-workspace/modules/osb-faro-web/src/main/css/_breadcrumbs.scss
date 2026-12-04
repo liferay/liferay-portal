@@ -21,6 +21,7 @@
 			}
 		}
 
+		&:not(.active) > button,
 		&:not(.active) > span {
 			cursor: pointer;
 

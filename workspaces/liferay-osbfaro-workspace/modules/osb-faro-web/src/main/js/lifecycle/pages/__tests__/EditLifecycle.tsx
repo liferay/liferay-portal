@@ -557,4 +557,18 @@ describe('EditLifecycle', () => {
 		expect(screen.getByText(/enter a unique name/i)).toBeInTheDocument();
 		expect(API.lifecycle.updateLifecycle).not.toHaveBeenCalled();
 	});
+
+	it('opens the overview metrics editor on the same page when Update Metrics is clicked', () => {
+		renderPage();
+
+		fireEvent.click(screen.getByRole('button', {name: /update metrics/i}));
+
+		expect(navigate).not.toHaveBeenCalled();
+		expect(
+			screen.getByRole('heading', {
+				level: 1,
+				name: /overview metrics/i,
+			})
+		).toBeInTheDocument();
+	});
 });

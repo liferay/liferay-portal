@@ -1,4 +1,6 @@
 import BaseEditPage from 'shared/components/base-edit-page';
+import ClayButton from '@clayui/button';
+import ClayIcon from '@clayui/icon';
 import LifecycleFieldRow from 'lifecycle/components/LifecycleFieldRow';
 import React from 'react';
 import {ClayInput} from '@clayui/form';
@@ -9,7 +11,13 @@ import {
 	LIFECYCLE_DESCRIPTION_MAX_LENGTH,
 	LIFECYCLE_NAME_MAX_LENGTH,
 } from 'lifecycle/utils/constants';
+import {
+	getOverviewMetricSlotName,
+	OverviewMetricSlot,
+} from 'lifecycle/utils/overviewMetrics';
 import {noop} from 'lodash';
+import {OverviewMetricSlots} from 'lifecycle/utils/types';
+import {sub} from 'shared/util/lang';
 import {useTimeZone} from 'shared/hooks/useTimeZone';
 
 interface ILifecycleSummaryProps {
@@ -22,6 +30,8 @@ interface ILifecycleSummaryProps {
 	onDescriptionChange: (description: string) => void;
 	onFieldBlur?: (id: string) => void;
 	onNameChange: (name: string) => void;
+	onUpdateOverviewMetrics: () => void;
+	overviewMetrics: OverviewMetricSlots<OverviewMetricSlot>;
 	stageCount: number;
 }
 
@@ -35,6 +45,8 @@ const LifecycleSummary: React.FC<ILifecycleSummaryProps> = ({
 	onDescriptionChange,
 	onFieldBlur = noop,
 	onNameChange,
+	onUpdateOverviewMetrics,
+	overviewMetrics,
 	stageCount,
 }) => {
 	const {timeZoneId} = useTimeZone();
@@ -110,6 +122,38 @@ const LifecycleSummary: React.FC<ILifecycleSummaryProps> = ({
 					readOnly
 					value={getStageCountLabel(stageCount)}
 				/>
+			</LifecycleFieldRow>
+
+			<LifecycleFieldRow
+				icon="polls"
+				id="lifecycleOverviewMetric0"
+				label={Liferay.Language.get('overview-metrics')}
+				narrow
+			>
+				{overviewMetrics.map((metric, index) => (
+					<ClayInput
+						aria-label={
+							sub(Liferay.Language.get('metric-card-x'), [
+								index + 1,
+							]) as string
+						}
+						className="bg-white mb-2"
+						id={`lifecycleOverviewMetric${index}`}
+						key={index}
+						readOnly
+						value={getOverviewMetricSlotName(metric)}
+					/>
+				))}
+
+				<ClayButton
+					displayType="secondary"
+					onClick={onUpdateOverviewMetrics}
+					size="sm"
+				>
+					<ClayIcon className="mr-2" symbol="change" />
+
+					{Liferay.Language.get('update-metrics')}
+				</ClayButton>
 			</LifecycleFieldRow>
 
 			<LifecycleFieldRow

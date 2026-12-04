@@ -15,6 +15,7 @@ import {useLifecycleAccountData} from 'lifecycle/hooks/useLifecycleAccountData';
 import {useLifecycleSettingsForm} from 'lifecycle/hooks/useLifecycleSettingsForm';
 import {useRequest} from 'shared/hooks/useRequest';
 import {AccountDataStatus} from 'lifecycle/utils/types';
+import {saveLifecycleOverviewMetrics} from 'lifecycle/utils/overviewMetrics';
 import {usePageConfig} from 'shared/context/pageConfig';
 
 interface IEditLifecycleFormProps {
@@ -22,11 +23,12 @@ interface IEditLifecycleFormProps {
 }
 
 const EditLifecycleForm: React.FC<IEditLifecycleFormProps> = ({lifecycle}) => {
-	const {groupId} = usePageConfig();
+	const {channelId, groupId} = usePageConfig();
 
 	const form = useLifecycleSettingsForm({
 		description: lifecycle.description ?? '',
 		name: lifecycle.name ?? '',
+		overviewMetrics: lifecycle.overviewMetrics,
 		stageConfigs: () =>
 			stageConfigsFromLifecycle(lifecycle.accountLifecycleStages),
 	});
@@ -74,7 +76,16 @@ const EditLifecycleForm: React.FC<IEditLifecycleFormProps> = ({lifecycle}) => {
 		<LifecycleSettingsForm
 			authorName={lifecycle.authorName ?? ''}
 			form={form}
+			lifecycleExternalReferenceCode={lifecycle.externalReferenceCode}
 			modifiedDate={lifecycle.modifiedDate}
+			onSaveOverviewMetrics={(slots) =>
+				saveLifecycleOverviewMetrics({
+					channelId: channelId!,
+					groupId: groupId!,
+					lifecycleId: lifecycle.id,
+					slots,
+				})
+			}
 			onSubmit={handleSave}
 			submitLabel={Liferay.Language.get('save-lifecycle')}
 			title={Liferay.Language.get('edit-lifecycle')}

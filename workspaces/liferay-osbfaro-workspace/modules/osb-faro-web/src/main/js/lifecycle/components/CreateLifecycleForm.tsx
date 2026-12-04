@@ -5,6 +5,8 @@ import Loading from 'shared/components/Loading';
 import React from 'react';
 import {buildCreateLifecyclePayload} from 'lifecycle/utils/lifecyclePayload';
 import {IStageConfig} from 'lifecycle/utils/stageConfiguration';
+import {OverviewMetricSlots} from 'lifecycle/utils/types';
+import {persistOverviewMetrics} from 'lifecycle/utils/overviewMetrics';
 import {sub} from 'shared/util/lang';
 import {useLifecycleSettingsForm} from 'lifecycle/hooks/useLifecycleSettingsForm';
 import {usePageConfig} from 'shared/context/pageConfig';
@@ -13,6 +15,7 @@ import {setUriQueryValues} from 'shared/util/url';
 interface ICreateLifecycleFormProps {
 	description: string;
 	name: string;
+	overviewMetrics?: OverviewMetricSlots;
 	segmentId?: string;
 	stageConfigs: () => IStageConfig[];
 }
@@ -20,6 +23,7 @@ interface ICreateLifecycleFormProps {
 const CreateLifecycleForm: React.FC<ICreateLifecycleFormProps> = ({
 	description,
 	name,
+	overviewMetrics,
 	segmentId,
 	stageConfigs: initialStageConfigs,
 }) => {
@@ -28,6 +32,7 @@ const CreateLifecycleForm: React.FC<ICreateLifecycleFormProps> = ({
 	const form = useLifecycleSettingsForm({
 		description,
 		name,
+		overviewMetrics,
 		stageConfigs: initialStageConfigs,
 	});
 
@@ -68,15 +73,24 @@ const CreateLifecycleForm: React.FC<ICreateLifecycleFormProps> = ({
 				),
 			}),
 			run: () =>
-				API.lifecycle.createLifecycle(
-					buildCreateLifecyclePayload({
-						channelId: channelId!,
-						description: lifecycleDescription,
-						groupId: groupId!,
-						name: lifecycleName,
-						segmentId,
-						stageConfigs,
-					})
+				persistOverviewMetrics(
+					groupId!,
+					channelId!,
+					form.overviewMetrics
+				).then((metrics) =>
+					API.lifecycle.createLifecycle(
+						buildCreateLifecyclePayload({
+							channelId: channelId!,
+							description: lifecycleDescription,
+							groupId: groupId!,
+							name: lifecycleName,
+							overviewMetricIds: metrics.map(
+								({id}) => id
+							) as OverviewMetricSlots<string>,
+							segmentId,
+							stageConfigs,
+						})
+					)
 				),
 			successMessage: (lifecycle) =>
 				sub(Liferay.Language.get('x-was-created'), [

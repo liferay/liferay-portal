@@ -15,6 +15,11 @@ import {
 	isAtStageLimit,
 } from 'lifecycle/utils/lifecycleValidation';
 import {ILifecycleDetail} from 'shared/api/lifecycle';
+import {
+	getDefaultOverviewMetrics,
+	OverviewMetricSlot,
+} from 'lifecycle/utils/overviewMetrics';
+import {OverviewMetricSlots} from 'lifecycle/utils/types';
 import {moveItem} from 'shared/util/array';
 import {useAccountCatalogFields} from 'lifecycle/hooks/useAccountCatalogFields';
 import {useEffect, useMemo, useRef, useState} from 'react';
@@ -40,11 +45,13 @@ interface ISubmitOptions {
 const serializeLifecycle = (
 	name: string,
 	description: string,
-	stageConfigs: IStageConfig[]
+	stageConfigs: IStageConfig[],
+	overviewMetrics?: OverviewMetricSlots<OverviewMetricSlot>
 ) =>
 	JSON.stringify({
 		description,
 		name,
+		overviewMetrics,
 		stages: stageConfigs.map((stage) => ({
 			conditions: stage.conditions.map(
 				({conditionValue, field, operator}) => ({
@@ -65,10 +72,12 @@ const serializeLifecycle = (
 export const useLifecycleSettingsForm = ({
 	description: initialDescription,
 	name: initialName,
+	overviewMetrics: initialOverviewMetrics,
 	stageConfigs: initialStageConfigs,
 }: {
 	description: string;
 	name: string;
+	overviewMetrics?: OverviewMetricSlots<OverviewMetricSlot>;
 	stageConfigs: () => IStageConfig[];
 }) => {
 	const {
@@ -83,6 +92,12 @@ export const useLifecycleSettingsForm = ({
 		useState<IStageConfig[]>(initialStageConfigs);
 
 	const [lifecycleName, setLifecycleName] = useState(initialName);
+
+	const [overviewMetrics, setOverviewMetrics] = useState<
+		OverviewMetricSlots<OverviewMetricSlot>
+	>(() => initialOverviewMetrics ?? getDefaultOverviewMetrics());
+
+	const trackedOverviewMetrics = lifecycleId ? undefined : overviewMetrics;
 
 	const [lifecycleDescription, setLifecycleDescription] =
 		useState(initialDescription);
@@ -111,7 +126,8 @@ export const useLifecycleSettingsForm = ({
 		initialSnapshotRef.current = serializeLifecycle(
 			lifecycleName,
 			lifecycleDescription,
-			stageConfigs
+			stageConfigs,
+			trackedOverviewMetrics
 		);
 	}
 
@@ -220,9 +236,15 @@ export const useLifecycleSettingsForm = ({
 			serializeLifecycle(
 				lifecycleName,
 				lifecycleDescription,
-				stageConfigs
+				stageConfigs,
+				trackedOverviewMetrics
 			),
-		[lifecycleDescription, lifecycleName, stageConfigs]
+		[
+			lifecycleDescription,
+			lifecycleName,
+			stageConfigs,
+			trackedOverviewMetrics,
+		]
 	);
 
 	const changed = snapshot !== initialSnapshotRef.current;
@@ -331,12 +353,14 @@ export const useLifecycleSettingsForm = ({
 		lifecycleName,
 		moveStage,
 		nameTaken,
+		overviewMetrics,
 		refetchCatalog,
 		removeStage,
 		saving,
 		selectedStage,
 		setLifecycleDescription,
 		setLifecycleName: changeLifecycleName,
+		setOverviewMetrics,
 		setSelectedKey,
 		stageConfigs,
 		stageErrorKeys: stageConfigs

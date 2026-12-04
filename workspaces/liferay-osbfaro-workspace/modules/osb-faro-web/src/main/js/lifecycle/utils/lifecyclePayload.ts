@@ -11,6 +11,7 @@ import {
 	LIFECYCLE_STAGE_DEFAULT_MAX_DAYS,
 } from 'lifecycle/utils/constants';
 import {ILifecycleStage} from 'shared/api/lifecycle';
+import {OverviewMetricSlots} from 'lifecycle/utils/types';
 import {
 	Operator,
 	OperatorType,
@@ -38,6 +39,7 @@ export interface ICreateLifecyclePayload {
 	description: string;
 	groupId: string;
 	name: string;
+	overviewMetricIds?: OverviewMetricSlots<string>;
 	segmentId?: string;
 	stages: IStagePayload[];
 }
@@ -172,6 +174,7 @@ export const buildCreateLifecyclePayload = ({
 	description,
 	groupId,
 	name,
+	overviewMetricIds,
 	segmentId,
 	stageConfigs,
 }: {
@@ -179,6 +182,7 @@ export const buildCreateLifecyclePayload = ({
 	description: string;
 	groupId: string;
 	name: string;
+	overviewMetricIds?: OverviewMetricSlots<string>;
 	segmentId?: string;
 	stageConfigs: IStageConfig[];
 }): ICreateLifecyclePayload => ({
@@ -186,6 +190,7 @@ export const buildCreateLifecyclePayload = ({
 	description,
 	groupId,
 	name,
+	...(overviewMetricIds && {overviewMetricIds}),
 	...(segmentId && {segmentId}),
 	stages: buildStagePayloads(stageConfigs, name),
 });
