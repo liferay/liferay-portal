@@ -71,6 +71,7 @@ import {config as commerceShippingEngineWebConfig} from './tests/commerce/commer
 import {config as commerceSiteInitializerWebConfig} from './tests/commerce/commerce-site-initializer/main/config';
 import {config as commerceTaxEngineWebConfig} from './tests/commerce/commerce-tax-engine-web/main/config';
 import {config as commerceThemeMiniumWebConfig} from './tests/commerce/commerce-theme-minium/main/config';
+import {config as commerceThemeSpeedwellWebConfig} from './tests/commerce/commerce-theme-speedwell/main/config';
 import {config as commerceWishListWebConfig} from './tests/commerce/commerce-wish-list-web/main/config';
 import {config as configurationAdminWebConfig} from './tests/configuration-admin-web/main/config';
 import {config as systemSettingsOverrideConfig} from './tests/configuration-admin-web/override-properties-only/config';
@@ -370,6 +371,7 @@ export default defineConfig({
 		commerceSiteInitializerWebConfig,
 		commerceTaxEngineWebConfig,
 		commerceThemeMiniumWebConfig,
+		commerceThemeSpeedwellWebConfig,
 		commerceWishListWebConfig,
 		commerceWorkspaceConfig,
 		configurationAdminWebConfig,

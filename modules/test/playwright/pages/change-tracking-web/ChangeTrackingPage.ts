@@ -17,6 +17,7 @@ import {GlobalMenuPage} from '../product-navigation-applications-menu/GlobalMenu
 type CTCollection = {body: any; response?: Response};
 
 export class ChangeTrackingPage {
+	readonly changeTrackingIndicatorButton: Locator;
 	readonly frontendDataSetEntries: Locator;
 	readonly globalMenuPage: GlobalMenuPage;
 	readonly instanceSettingsPage: InstanceSettingsPage;
@@ -27,6 +28,9 @@ export class ChangeTrackingPage {
 	readonly sandboxOnlyCheckbox: Locator;
 
 	constructor(page: Page) {
+		this.changeTrackingIndicatorButton = page.locator(
+			'.change-tracking-indicator-button'
+		);
 		this.frontendDataSetEntries = page.locator(
 			'[data-testid="visualization-mode-table"]'
 		);
@@ -124,6 +128,25 @@ export class ChangeTrackingPage {
 		);
 
 		return user;
+	}
+
+	async assertChangeTrackingIndicatorAboveControlMenu() {
+		const controlMenu = this.page.getByRole('navigation', {
+			exact: true,
+			name: 'Control Menu',
+		});
+
+		await expect(controlMenu).toBeVisible();
+		await expect(this.changeTrackingIndicatorButton).toBeVisible();
+
+		const changeTrackingIndicatorButtonBox =
+			await this.changeTrackingIndicatorButton.boundingBox();
+		const controlMenuBox = await controlMenu.boundingBox();
+
+		expect(
+			changeTrackingIndicatorButtonBox!.y +
+				changeTrackingIndicatorButtonBox!.height
+		).toBeLessThanOrEqual(controlMenuBox!.y);
 	}
 
 	async assertPublicationCommentsCRUDPermissions() {
@@ -248,11 +271,7 @@ export class ChangeTrackingPage {
 			`${languageUrlPath}/group/guest${PORTLET_URLS.publications}`
 		);
 
-		const changeTrackingIndicatorButton = this.page.locator(
-			'.change-tracking-indicator-button'
-		);
-
-		if (!(await changeTrackingIndicatorButton.isVisible())) {
+		if (!(await this.changeTrackingIndicatorButton.isVisible())) {
 			await this.enablePublications(true);
 		}
 	}
