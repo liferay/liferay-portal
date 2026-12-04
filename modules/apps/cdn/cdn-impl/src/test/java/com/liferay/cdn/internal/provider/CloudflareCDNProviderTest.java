@@ -53,6 +53,12 @@ public class CloudflareCDNProviderTest extends BaseCDNProviderTestCase {
 	}
 
 	private void _assertOptions(String content) {
+		Http.Body body = options.getBody();
+
+		Assert.assertEquals(content, body.getContent());
+		Assert.assertEquals(
+			ContentTypes.APPLICATION_JSON, body.getContentType());
+
 		Assert.assertEquals(
 			"Bearer " + API_KEY, options.getHeader("Authorization"));
 		Assert.assertEquals(
@@ -61,12 +67,6 @@ public class CloudflareCDNProviderTest extends BaseCDNProviderTestCase {
 				"/purge_cache"),
 			options.getLocation());
 		Assert.assertTrue(options.isPost());
-
-		Http.Body body = options.getBody();
-
-		Assert.assertEquals(content, body.getContent());
-		Assert.assertEquals(
-			ContentTypes.APPLICATION_JSON, body.getContentType());
 	}
 
 	private final CloudflareCDNProvider _cloudflareCDNProvider =
