@@ -52,6 +52,7 @@ export default function DefinitionBuilder(props) {
 		functionActionExecutors: props.functionActionExecutors,
 		hadGroovyOrJavaScriptBefore,
 		hasGroovyOrJavaScript,
+		mcpServersURL: props.mcpServersURL,
 		scriptManagementConfigurationPortletURL:
 			props.scriptManagementConfigurationPortletURL,
 		selectedLanguageId,

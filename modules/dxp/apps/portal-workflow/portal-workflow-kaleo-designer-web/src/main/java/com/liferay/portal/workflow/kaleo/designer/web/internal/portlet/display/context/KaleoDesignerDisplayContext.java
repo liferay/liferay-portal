@@ -303,6 +303,13 @@ public class KaleoDesignerDisplayContext {
 			));
 	}
 
+	public String getMCPServersURL(RenderRequest renderRequest) {
+		RenderParameters renderParameters = renderRequest.getRenderParameters();
+
+		return PortalUtil.escapeRedirect(
+			renderParameters.getValue("mcpServersURL"));
+	}
+
 	public String getManageSubmissionsLink() {
 		return _buildErrorLink(
 			"configure-submissions", _getWorkflowInstancesPortletURL());

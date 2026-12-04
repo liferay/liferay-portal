@@ -56,6 +56,8 @@ export default function SidebarHeader({
 			(event.key === 'Backspace' || event.key === 'Delete') &&
 			contentName !== 'assignments' &&
 			!document.querySelectorAll('.form-control:focus').length &&
+			!document.querySelectorAll('.form-control-tag-group:focus-within')
+				.length &&
 			!document.querySelectorAll('.CodeMirror-focused').length
 		) {
 			setShowDeleteConfirmationModal(true);

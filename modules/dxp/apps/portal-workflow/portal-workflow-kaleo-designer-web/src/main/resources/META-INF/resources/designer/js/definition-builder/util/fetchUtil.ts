@@ -67,6 +67,37 @@ export function retrieveDefinitionRequest(
 	});
 }
 
+export function retrieveMCPServers(
+	accountEntryId: number,
+	externalReferenceCodes?: string[]
+) {
+	let filter = `r_accountToAIHubMCPServers_accountEntryId eq '${accountEntryId}'`;
+
+	if (externalReferenceCodes) {
+		filter = `${filter} and externalReferenceCode in (${externalReferenceCodes
+			.map(
+				(externalReferenceCode) =>
+					`'${externalReferenceCode.replace(/'/g, "''")}'`
+			)
+			.join(',')})`;
+	}
+
+	const searchParams = new URLSearchParams({
+		fields: 'active,externalReferenceCode,title',
+		filter,
+		pageSize: '-1',
+		sort: 'title:asc',
+	});
+
+	return fetch(
+		`${window.location.origin}${contextUrl}${aiHubBaseURL}/mcp-servers?${searchParams.toString()}`,
+		{
+			headers: HEADERS,
+			method: 'GET',
+		}
+	);
+}
+
 export function retrieveModelProviderModels(
 	modelProviderExternalReferenceCode: string
 ) {

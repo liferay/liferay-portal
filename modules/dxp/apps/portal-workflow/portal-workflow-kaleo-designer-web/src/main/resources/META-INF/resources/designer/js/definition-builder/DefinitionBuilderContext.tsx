@@ -25,6 +25,7 @@ interface DefinitionBuilderContextProviderProps {
 	functionActionExecutors: any[];
 	hadGroovyJavaScriptBefore: boolean;
 	hasGroovyJavaScript: boolean;
+	mcpServersURL: string;
 	scriptManagementConfigurationPortletURL: string;
 	setAccountEntryId: () => void;
 	setActive: () => void;

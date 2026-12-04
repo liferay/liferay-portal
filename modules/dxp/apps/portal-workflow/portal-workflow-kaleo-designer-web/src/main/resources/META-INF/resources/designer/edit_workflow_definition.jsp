@@ -50,6 +50,8 @@ renderResponse.setTitle(LanguageUtil.get(request, titleKey));
 		).put(
 			"languageIds", LocaleUtil.toLanguageIds(LanguageUtil.getAvailableLocales())
 		).put(
+			"mcpServersURL", kaleoDesignerDisplayContext.getMCPServersURL(renderRequest)
+		).put(
 			"portletNamespace", PortalUtil.getPortletNamespace(KaleoDesignerPortletKeys.KALEO_DESIGNER)
 		).put(
 			"scope", kaleoDesignerDisplayContext.getScope(renderRequest)

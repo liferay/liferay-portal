@@ -17,6 +17,7 @@ import ConnectionTimeout from './http-request/ConnectionTimeout';
 import HTTPEndpoint from './http-request/HTTPEndpoint';
 import Payload from './http-request/Payload';
 import Variables from './http-request/Variables';
+import MCPServers from './mcp-servers/MCPServers';
 import ModelSummary from './model/ModelSummary';
 import Notifications from './notifications/Notifications';
 import NotificationsSummary from './notifications/NotificationsSummary';
@@ -39,6 +40,7 @@ const sectionComponents = {
 	connectionTimeout: ConnectionTimeout,
 	edgeInformation: EdgeInformation,
 	httpEndpoint: HTTPEndpoint,
+	mcpServers: MCPServers,
 	modelSummary: ModelSummary,
 	nodeInformation: NodeInformation,
 	notifications: Notifications,

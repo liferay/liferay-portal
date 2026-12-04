@@ -11,6 +11,7 @@
 		"@clayui/link": "^3.167.0",
 		"@clayui/loading-indicator": "^3.167.0",
 		"@clayui/modal": "^3.167.0",
+		"@clayui/multi-select": "^3.167.0",
 		"@clayui/tabs": "^3.167.0",
 		"@clayui/toolbar": "^3.167.0",
 		"@liferay/object-js-components-web": "*",
