@@ -12601,6 +12601,7 @@ paths:
                         application/xml: {}
             tags:
                 -   NavigationMenu
+            x-feature-flag: LPD-118650
         get:
             deprecated: true
             operationId: getNavigationMenu
@@ -12634,6 +12635,7 @@ paths:
                                 $ref: "#/components/schemas/NavigationMenu"
             tags:
                 -   NavigationMenu
+            x-feature-flag: LPD-118650
         put:
             deprecated: true
             # @review
@@ -12666,6 +12668,7 @@ paths:
                                 $ref: "#/components/schemas/NavigationMenu"
             tags:
                 -   NavigationMenu
+            x-feature-flag: LPD-118650
     "/navigation-menus/{navigationMenuId}/permissions":
         get:
             deprecated: true
@@ -12700,6 +12703,7 @@ paths:
                         application/xml: {}
             tags:
                 -   NavigationMenu
+            x-feature-flag: LPD-118650
         put:
             deprecated: true
             operationId: putNavigationMenuPermissionsPage
@@ -12721,6 +12725,7 @@ paths:
                         application/xml: {}
             tags:
                 -   NavigationMenu
+            x-feature-flag: LPD-118650
     "/sites/{siteId}/blog-posting-images":
         get:
             description:
@@ -16377,6 +16382,7 @@ paths:
                                 type: array
             tags:
                 -   NavigationMenu
+            x-feature-flag: LPD-118650
         post:
             deprecated: true
             # @review
@@ -16409,6 +16415,7 @@ paths:
                                 $ref: "#/components/schemas/NavigationMenu"
             tags:
                 -   NavigationMenu
+            x-feature-flag: LPD-118650
     "/sites/{siteId}/navigation-menus/by-external-reference-code/{externalReferenceCode}":
         delete:
             deprecated: true
@@ -16435,6 +16442,7 @@ paths:
                         application/xml: {}
             tags:
                 -   NavigationMenu
+            x-feature-flag: LPD-118650
         get:
             deprecated: true
             # @review
@@ -16476,6 +16484,7 @@ paths:
                                 $ref: "#/components/schemas/NavigationMenu"
             tags:
                 -   NavigationMenu
+            x-feature-flag: LPD-118650
         put:
             deprecated: true
             # @review
@@ -16513,6 +16522,7 @@ paths:
                                 $ref: "#/components/schemas/NavigationMenu"
             tags:
                 -   NavigationMenu
+            x-feature-flag: LPD-118650
     "/sites/{siteId}/navigation-menus/permissions":
         get:
             deprecated: true
@@ -16547,6 +16557,7 @@ paths:
                         application/xml: {}
             tags:
                 -   NavigationMenu
+            x-feature-flag: LPD-118650
         put:
             deprecated: true
             operationId: putSiteNavigationMenuPermissionsPage
@@ -16568,6 +16579,7 @@ paths:
                         application/xml: {}
             tags:
                 -   NavigationMenu
+            x-feature-flag: LPD-118650
     "/sites/{siteId}/site-pages":
         get:
             # @review
