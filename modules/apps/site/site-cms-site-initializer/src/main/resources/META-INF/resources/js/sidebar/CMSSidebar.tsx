@@ -90,13 +90,12 @@ const TRIGGER_SELECTOR = '.cms-control-menu .sidebar-toggle';
 
 function getPageBar() {
 
-	// The sidebar shows the same logo and title as the page bar.
+	// The sidebar shows the same title as the page bar.
 
 	const pageBar = document.querySelector('.cms-control-menu');
 
 	return {
 		found: !!pageBar,
-		imageURL: pageBar?.querySelector('img')?.src ?? '',
 		label:
 			pageBar?.querySelector('.cms-title')?.textContent?.trim() ||
 			Liferay.Language.get('cms'),
@@ -364,6 +363,8 @@ export default function CMSSidebar({
 				return;
 			}
 
+			trigger.hidden = visible;
+
 			trigger.removeAttribute('disabled');
 
 			trigger.setAttribute('aria-controls', navigationId);
@@ -442,7 +443,7 @@ export default function CMSSidebar({
 			<UnifiedSidebar
 				backdrop={!preview && overlay}
 				backdropContainerProps={{className: 'cadmin'}}
-				categoryImageUrl={pageBar.imageURL}
+				categoryImageUrl={`${Liferay.ThemeDisplay.getPathThemeImages()}/product_icons/cms_sm.svg`}
 				label={pageBar.label}
 				navigationId={navigationId}
 				onOpenChange={changeVisible}

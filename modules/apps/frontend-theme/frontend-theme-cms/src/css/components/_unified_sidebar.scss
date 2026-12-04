@@ -12,6 +12,11 @@ body.cms-unified-sidebar:has(.cms-sidebar-container) {
 		}
 	}
 
+	.cms-control-menu .tbar-item:has(.sidebar-toggle[hidden]),
+	.cms-control-menu .tbar-item:has(> [data-lfr-editable-id='sidebarImage']) {
+		display: none;
+	}
+
 	.lfr-layout-structure-item-sidebar .sidebar-layout {
 		--sidebar-layout-height: 100vh;
 

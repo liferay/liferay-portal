@@ -7,11 +7,16 @@ import '@testing-library/jest-dom';
 
 // eslint-disable-next-line @liferay/portal/no-cross-module-deep-import
 import {checkAccessibility} from '@liferay/layout-js-components-web/test/__lib__/index';
-import {render, screen, within} from '@testing-library/react';
+import {render, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
 import CMSSidebar from '../../../src/main/resources/META-INF/resources/js/sidebar/CMSSidebar';
+
+jest.mock('@clayui/shared', () => ({
+	...jest.requireActual('@clayui/shared'),
+	useIsMobileDevice: () => false,
+}));
 
 const SECTIONS: React.ComponentProps<typeof CMSSidebar>['sections'] = [
 	{
@@ -62,6 +67,12 @@ const SECTIONS: React.ComponentProps<typeof CMSSidebar>['sections'] = [
 		type: 'spaces',
 	},
 ];
+
+function getTrigger() {
+	return document.querySelector<HTMLButtonElement>(
+		'.cms-control-menu .sidebar-toggle'
+	)!;
+}
 
 function renderComponent(
 	props: Partial<React.ComponentProps<typeof CMSSidebar>> = {}
@@ -143,6 +154,34 @@ describe('CMSSidebar', () => {
 		Liferay.Util = util;
 	});
 
+	it('has no accessibility violations', async () => {
+		const {container} = renderComponent();
+
+		await checkAccessibility({bestPractices: true, context: container});
+	});
+
+	it('hides the page bar trigger while pinned', async () => {
+		renderComponent();
+
+		expect(getTrigger()).not.toBeVisible();
+
+		await userEvent.click(screen.getByLabelText('unpin-product-menu'));
+
+		expect(getTrigger()).toBeVisible();
+	});
+
+	it('moves the focus to the page bar trigger when unpinned from the header', async () => {
+		renderComponent();
+
+		const headerToggle = screen.getByLabelText('unpin-product-menu');
+
+		headerToggle.focus();
+
+		await userEvent.keyboard('{Enter}');
+
+		await waitFor(() => expect(getTrigger()).toHaveFocus());
+	});
+
 	it('renders the navigation with the active item', () => {
 		renderComponent();
 
@@ -181,27 +220,32 @@ describe('CMSSidebar', () => {
 		).toBeInTheDocument();
 	});
 
-	it('toggles from the page bar trigger', async () => {
-		renderComponent();
+	it('shows the CMS product icon in the header of the peek', async () => {
+		renderComponent({visible: false});
 
-		const trigger = document.querySelector(
-			'.cms-control-menu .sidebar-toggle'
-		)!;
+		await userEvent.hover(getTrigger());
+
+		expect(
+			screen.getByLabelText('pin-product-menu').querySelector('img')
+		).toHaveAttribute(
+			'src',
+			`${Liferay.ThemeDisplay.getPathThemeImages()}/product_icons/cms_sm.svg`
+		);
+	});
+
+	it('toggles from the page bar trigger', async () => {
+		renderComponent({visible: false});
+
+		const trigger = getTrigger();
 
 		expect(trigger).not.toBeDisabled();
 		expect(trigger).toHaveAttribute('aria-controls', 'navigationId');
-		expect(trigger).toHaveAttribute('aria-expanded', 'true');
+		expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
 		await userEvent.click(trigger);
 
 		expect(Liferay.fire).toHaveBeenCalledWith('cmsSidebarStateRequested', {
-			visible: false,
+			visible: true,
 		});
-	});
-
-	it('has no accessibility violations', async () => {
-		const {container} = renderComponent();
-
-		await checkAccessibility({bestPractices: true, context: container});
 	});
 });
