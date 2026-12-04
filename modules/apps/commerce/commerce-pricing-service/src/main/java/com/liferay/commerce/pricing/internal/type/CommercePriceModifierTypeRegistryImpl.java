@@ -37,7 +37,8 @@ public class CommercePriceModifierTypeRegistryImpl
 		if (commercePriceModifierType == null) {
 			if (_log.isDebugEnabled()) {
 				_log.debug(
-					"No CommercePriceModifierType registered with key " + key);
+					"No commerce price modifier type registered with key " +
+						key);
 			}
 
 			return null;
