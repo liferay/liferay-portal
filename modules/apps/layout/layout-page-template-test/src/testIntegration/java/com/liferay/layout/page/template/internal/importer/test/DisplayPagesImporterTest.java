@@ -339,6 +339,10 @@ public class DisplayPagesImporterTest {
 
 			ServiceContextThreadLocal.pushServiceContext(serviceContext);
 
+			String javaScript =
+				"window.onload = function() {\n\talert(\"" +
+					RandomTestUtil.randomString() + "\");\n};";
+
 			DLFileEntryType dlFileEntryType =
 				_dlFileEntryTypeLocalService.fetchDLFileEntryType(
 					DLFileEntryTypeConstants.FILE_ENTRY_TYPE_ID_BASIC_DOCUMENT);
@@ -352,9 +356,6 @@ public class DisplayPagesImporterTest {
 					LayoutPageTemplateEntryTypeConstants.DISPLAY_PAGE, 0,
 					WorkflowConstants.STATUS_APPROVED, serviceContext);
 
-			String javaScript =
-				"window.onload = function() {\n\talert(\"" +
-					RandomTestUtil.randomString() + "\");\n};";
 			Layout layout = _layoutLocalService.getLayout(
 				layoutPageTemplateEntry.getPlid());
 
