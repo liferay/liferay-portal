@@ -144,7 +144,7 @@ public class AdvancedPermissionChecker extends BasePermissionChecker {
 		long companyId, String name, String primKey, long ownerId,
 		String actionId) {
 
-		if (ownerId != getUserId()) {
+		if ((ownerId != getUserId()) || (companyId != user.getCompanyId())) {
 			return false;
 		}
 
