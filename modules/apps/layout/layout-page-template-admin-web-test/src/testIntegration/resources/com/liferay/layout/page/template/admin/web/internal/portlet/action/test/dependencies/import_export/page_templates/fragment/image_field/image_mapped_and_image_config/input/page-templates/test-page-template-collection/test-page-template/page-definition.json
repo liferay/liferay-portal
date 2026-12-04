@@ -1,0 +1,61 @@
+{
+	"pageElement": {
+		"id": "item1",
+		"pageElements": [
+			{
+				"definition": {
+					"fragment": {
+						"key": "test-image-fragment"
+					},
+					"fragmentConfig": {
+					},
+					"fragmentFields": [
+						{
+							"id": "image-id",
+							"value": {
+								"fragmentImage": {
+									"fragmentImageConfiguration": {
+										"desktop": "Preview-1000x0",
+										"tablet": "Thumbnail-300x300"
+									},
+									"url": {
+										"mapping": {
+											"fieldKey": "authorProfileImage",
+											"itemReference": {
+												"className": "com.liferay.journal.model.JournalArticle",
+												"classPK": "${CLASS_PK}"
+											}
+										}
+									}
+								},
+								"fragmentLink": {
+									"value": {
+										"href": {
+											"mapping": {
+												"fieldKey": "displayPageURL",
+												"itemReference": {
+													"className": "com.liferay.journal.model.JournalArticle",
+													"classPK": "${CLASS_PK}"
+												}
+											}
+										},
+										"target": "Blank"
+									}
+								}
+							}
+						}
+					],
+					"indexed": true
+				},
+				"id": "item2",
+				"type": "Fragment"
+			}
+		],
+		"type": "Root"
+	},
+	"settings": {
+		"colorSchemeName": "01",
+		"themeName": "Classic"
+	},
+	"version": 1.1
+}
