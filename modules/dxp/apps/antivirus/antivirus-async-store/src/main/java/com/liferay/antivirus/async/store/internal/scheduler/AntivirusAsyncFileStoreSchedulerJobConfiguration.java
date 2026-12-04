@@ -25,6 +25,9 @@ import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.messaging.Destination;
+import com.liferay.portal.kernel.messaging.DestinationConfiguration;
+import com.liferay.portal.kernel.messaging.DestinationFactory;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.messaging.MessageBus;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
@@ -34,6 +37,7 @@ import com.liferay.portal.kernel.scheduler.TriggerConfiguration;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.File;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -54,9 +58,11 @@ import java.util.Map;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
+import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.ConfigurationPolicy;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -118,6 +124,20 @@ public class AntivirusAsyncFileStoreSchedulerJobConfiguration
 
 		_bundleContext = bundleContext;
 
+		DestinationConfiguration destinationConfiguration =
+			DestinationConfiguration.createSerialDestinationConfiguration(
+				AntivirusAsyncDestinationNames.ANTIVIRUS_BATCH);
+
+		destinationConfiguration.setMaximumQueueSize(1);
+
+		Destination destination = _destinationFactory.createDestination(
+			destinationConfiguration);
+
+		_destinationServiceRegistration = bundleContext.registerService(
+			Destination.class, destination,
+			MapUtil.singletonDictionary(
+				"destination.name", destination.getName()));
+
 		AntivirusAsyncConfiguration antivirusAsyncConfiguration =
 			ConfigurableUtil.createConfigurable(
 				AntivirusAsyncConfiguration.class, properties);
@@ -128,6 +148,11 @@ public class AntivirusAsyncFileStoreSchedulerJobConfiguration
 		_triggerConfiguration.setStartDate(
 			new Date(
 				System.currentTimeMillis() + TimeUnit.SECOND.toMillis(30)));
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_destinationServiceRegistration.unregister();
 	}
 
 	private void _scan(String rootDirAbsolutePathString) throws IOException {
@@ -347,6 +372,11 @@ public class AntivirusAsyncFileStoreSchedulerJobConfiguration
 		_antivirusAsyncEventListenerManager;
 
 	private BundleContext _bundleContext;
+
+	@Reference
+	private DestinationFactory _destinationFactory;
+
+	private ServiceRegistration<Destination> _destinationServiceRegistration;
 
 	@Reference
 	private DLFileVersionLocalService _dlFileVersionLocalService;
