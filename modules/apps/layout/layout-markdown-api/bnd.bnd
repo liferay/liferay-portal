@@ -1,0 +1,4 @@
+Bundle-Name: Liferay Layout Markdown API
+Bundle-SymbolicName: com.liferay.layout.markdown.api
+Bundle-Version: 1.0.0
+Export-Package: com.liferay.layout.markdown.renderer
