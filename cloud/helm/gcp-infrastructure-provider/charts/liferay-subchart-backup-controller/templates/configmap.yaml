@@ -1,8 +1,8 @@
 apiVersion: v1
 data:
-{{- range $key, $value := .Values.env }}
+    {{- range $key, $value := .Values.env }}
     {{ $key }}: {{ $value | quote }}
-{{- end }}
+    {{- end }}
 kind: ConfigMap
 metadata:
     name: backup-controller-configmap
