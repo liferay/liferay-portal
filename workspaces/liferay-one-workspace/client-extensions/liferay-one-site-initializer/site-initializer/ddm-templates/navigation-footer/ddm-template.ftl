@@ -1,5 +1,5 @@
 <#attempt>
-	<#assign navigationMenu = restClient.get("/headless-delivery/v1.0/sites/" + themeDisplay.getScopeGroupId()?c + "/navigation-menus/by-external-reference-code/LO_FOOTER_NAV?nestedFields=navigationMenuItems") />
+	<#assign navigationMenu = restClient.get("/headless-admin-site/v1.0/sites/" + themeDisplay.getScopeGroup().getExternalReferenceCode()?url("UTF-8") + "/navigation-menus/LO_FOOTER_NAV?nestedFields=navigationMenuItems") />
 <#recover>
 	<#assign navigationMenu = {} />
 </#attempt>
@@ -12,7 +12,7 @@
 			<ul class="c-p-0 d-flex flex-column list-unstyled text-decoration-none">
 				<#list (footerNavSection.navigationMenuItems)![] as footerNavItem>
 					<li<#if !footerNavItem?is_last> class="c-mb-3"</#if>>
-						<a class="c-p-0" href="${(footerNavItem.typeSettings.url)!""}"<#if stringUtil.equals((footerNavItem.typeSettings.useNewTab)!"", "true")> target="_blank"</#if>>${footerNavItem.name}</a>
+						<a class="c-p-0" href="${(footerNavItem.navigationMenuItemSettings.url)!""}"<#if (footerNavItem.navigationMenuItemSettings.useNewTab)!false> target="_blank"</#if>>${footerNavItem.name}</a>
 					</li>
 				</#list>
 			</ul>

@@ -15,7 +15,7 @@
 </#function>
 
 <#attempt>
-	<#assign navigationMenu = restClient.get("/headless-delivery/v1.0/sites/" + themeDisplay.getScopeGroupId()?c + "/navigation-menus/by-external-reference-code/LO_SITES_NAV?nestedFields=customFields,navigationMenuItems") />
+	<#assign navigationMenu = restClient.get("/headless-admin-site/v1.0/sites/" + themeDisplay.getScopeGroup().getExternalReferenceCode()?url("UTF-8") + "/navigation-menus/LO_SITES_NAV?nestedFields=customFields,navigationMenuItems") />
 <#recover>
 	<#assign navigationMenu = {} />
 </#attempt>
@@ -26,7 +26,7 @@
 			<#assign icon = getCustomFieldData(sitesNavItem, "Menu Item Icon") />
 
 			<div class="d-flex menu-item-wrapper">
-				<a class="d-flex justify-content-between menu-item mx-2 text-decoration-none" href="${(sitesNavItem.typeSettings.url)!""}"<#if stringUtil.equals((sitesNavItem.typeSettings.useNewTab)!"", "true")> target="_blank"</#if>>
+				<a class="d-flex justify-content-between menu-item mx-2 text-decoration-none" href="${(sitesNavItem.navigationMenuItemSettings.url)!""}"<#if (sitesNavItem.navigationMenuItemSettings.useNewTab)!false> target="_blank"</#if>>
 					<div class="d-flex menu-item-group">
 						<div class="menu-item-icon-${icon} mr-1 px-1 text-white">
 							<svg class="lexicon-icon lexicon-icon-sites sites-icon" role="presentation" viewBox="0 0 512 512"><use xlink:href="/o/admin-theme/images/clay/icons.svg#sites"></use></svg>

@@ -39,7 +39,7 @@
 </#attempt>
 
 <#attempt>
-	<#assign navigationMenu = restClient.get("/headless-delivery/v1.0/sites/" + themeDisplay.getScopeGroupId()?c + "/navigation-menus/by-external-reference-code/LO_PRIMARY_NAV?nestedFields=customFields,navigationMenuItems") />
+	<#assign navigationMenu = restClient.get("/headless-admin-site/v1.0/sites/" + themeDisplay.getScopeGroup().getExternalReferenceCode()?url("UTF-8") + "/navigation-menus/LO_PRIMARY_NAV?nestedFields=customFields,navigationMenuItems") />
 <#recover>
 	<#assign navigationMenu = {} />
 </#attempt>
@@ -84,7 +84,7 @@
 					<@renderNavigationDropdown navPrimaryItem />
 				</div>
 			<#else>
-				<a class="adt-nav-item<#if isActiveSection> selected</#if> w-100" href="${(navPrimaryItem.typeSettings.url)!""}"<#if stringUtil.equals((navPrimaryItem.typeSettings.useNewTab)!"", "true")> target="_blank"</#if>>
+				<a class="adt-nav-item<#if isActiveSection> selected</#if> w-100" href="${(navPrimaryItem.navigationMenuItemSettings.url)!""}"<#if (navPrimaryItem.navigationMenuItemSettings.useNewTab)!false> target="_blank"</#if>>
 					<div class="adt-nav-text d-flex pr-3" tabindex="4">
 						<span class="adt-nav-title text-truncate">
 							${navPrimaryItem.name}
@@ -137,7 +137,7 @@
 
 							<#if !(stringUtil.equals(navTertiaryItem.name, "Publisher Dashboard") && !hasMarketplacePublisherRole)>
 								<li class="adt-submenu-item-content ${menuItemType?lower_case}-type grid-column-span-${childColumns}">
-									<a class="adt-submenu-item-link" href="${(navTertiaryItem.typeSettings.url)!""}" tabindex="4">
+									<a class="adt-submenu-item-link" href="${(navTertiaryItem.navigationMenuItemSettings.url)!""}" tabindex="4">
 										<#if stringUtil.equals(menuItemType, "Image") && imageURL?has_content>
 											<img class="adt-submenu-item-image" loading="lazy" src="${imageURL}" />
 										</#if>
