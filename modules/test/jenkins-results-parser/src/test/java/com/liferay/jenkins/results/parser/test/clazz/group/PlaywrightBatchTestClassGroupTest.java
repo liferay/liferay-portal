@@ -76,24 +76,24 @@ public class PlaywrightBatchTestClassGroupTest
 
 	@Test
 	public void testGetPlaywrightBaseDir() throws Exception {
-		File portalDir = temporaryFolder.newFolder();
+		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup =
+			Mockito.mock(PlaywrightBatchTestClassGroup.class);
 
 		PortalGitWorkingDirectory portalGitWorkingDirectory = Mockito.mock(
 			PortalGitWorkingDirectory.class);
+
+		Mockito.doCallRealMethod(
+		).when(
+			playwrightBatchTestClassGroup
+		).getPlaywrightBaseDir();
+
+		File portalDir = temporaryFolder.newFolder();
 
 		Mockito.doReturn(
 			portalDir
 		).when(
 			portalGitWorkingDirectory
 		).getWorkingDirectory();
-
-		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup =
-			Mockito.mock(PlaywrightBatchTestClassGroup.class);
-
-		Mockito.doCallRealMethod(
-		).when(
-			playwrightBatchTestClassGroup
-		).getPlaywrightBaseDir();
 
 		ReflectionTestUtil.setFieldValue(
 			playwrightBatchTestClassGroup, "portalGitWorkingDirectory",
