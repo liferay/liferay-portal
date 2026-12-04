@@ -186,20 +186,6 @@ public class FormNavigatorEntryProviderImpl
 			});
 	}
 
-	private <T> List<FormNavigatorEntry<T>>
-		_getConfigurationFormNavigatorEntries(
-			String formNavigatorId, String categoryKey, T formModelBean) {
-
-		String context = _getContext(formNavigatorId, formModelBean);
-
-		Set<String> formNavigatorEntryKeys =
-			_formNavigatorEntryConfigurationRetriever.getFormNavigatorEntryKeys(
-				formNavigatorId, categoryKey, context);
-
-		return _getFormNavigatorEntries(
-			formNavigatorId, formNavigatorEntryKeys);
-	}
-
 	private <T> String _getContext(String formNavigatorId, T formModelBean) {
 		FormNavigatorContextProvider<T> formNavigatorContextProvider =
 			(FormNavigatorContextProvider<T>)
@@ -252,9 +238,14 @@ public class FormNavigatorEntryProviderImpl
 	private <T> List<FormNavigatorEntry<T>> _getFormNavigatorEntries(
 		String formNavigatorId, String categoryKey, T formModelBean) {
 
+		String context = _getContext(formNavigatorId, formModelBean);
+
+		Set<String> formNavigatorEntryKeys =
+			_formNavigatorEntryConfigurationRetriever.getFormNavigatorEntryKeys(
+				formNavigatorId, categoryKey, context);
+
 		List<FormNavigatorEntry<T>> formNavigatorEntries =
-			_getConfigurationFormNavigatorEntries(
-				formNavigatorId, categoryKey, formModelBean);
+			_getFormNavigatorEntries(formNavigatorId, formNavigatorEntryKeys);
 
 		if (formNavigatorEntries != null) {
 			return formNavigatorEntries;
