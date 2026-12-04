@@ -80,36 +80,25 @@ public class BatchPlannerPlanDisplay {
 
 	public static class Builder {
 
+		public Builder(
+			long batchPlannerPlanId, Date createDate, boolean export,
+			int status, String title) {
+
+			_batchPlannerPlanId = batchPlannerPlanId;
+			_createDate = createDate;
+			_export = export;
+			_status = status;
+			_title = title;
+		}
+
 		public Builder action(String action) {
 			_action = action;
 
 			return this;
 		}
 
-		public Builder batchPlannerPlanId(long batchPlannerPlanId) {
-			_batchPlannerPlanId = batchPlannerPlanId;
-
-			return this;
-		}
-
 		public BatchPlannerPlanDisplay build() {
-			return new BatchPlannerPlanDisplay(
-				_action, _batchPlannerPlanId, _createDate, _export,
-				_failedItemsCount, _internalClassNameKey, _modifiedDate,
-				_processedItemsCount, _status, _title, _totalItemsCount,
-				_userId);
-		}
-
-		public Builder createDate(Date createDate) {
-			_createDate = createDate;
-
-			return this;
-		}
-
-		public Builder export(boolean export) {
-			_export = export;
-
-			return this;
+			return new BatchPlannerPlanDisplay(this);
 		}
 
 		public Builder failedItemsCount(int failedItemsCount) {
@@ -136,18 +125,6 @@ public class BatchPlannerPlanDisplay {
 			return this;
 		}
 
-		public Builder status(int status) {
-			_status = status;
-
-			return this;
-		}
-
-		public Builder title(String title) {
-			_title = title;
-
-			return this;
-		}
-
 		public Builder totalItemsCount(int totalItemsCount) {
 			_totalItemsCount = totalItemsCount;
 
@@ -161,51 +138,46 @@ public class BatchPlannerPlanDisplay {
 		}
 
 		private String _action;
-		private long _batchPlannerPlanId;
-		private Date _createDate;
-		private boolean _export;
+		private final long _batchPlannerPlanId;
+		private final Date _createDate;
+		private final boolean _export;
 		private int _failedItemsCount;
 		private String _internalClassNameKey;
 		private Date _modifiedDate;
 		private int _processedItemsCount;
-		private int _status;
-		private String _title;
+		private final int _status;
+		private final String _title;
 		private int _totalItemsCount;
 		private long _userId;
 
 	}
 
-	private BatchPlannerPlanDisplay(
-		String action, long batchPlannerPlanId, Date createDate, boolean export,
-		int failedItemsCount, String internalClassNameKey, Date modifiedDate,
-		int processedItemsCount, int status, String title, int totalItemsCount,
-		long userId) {
-
-		_action = action;
-		_batchPlannerPlanId = batchPlannerPlanId;
-		_createDate = createDate;
-		_export = export;
-		_failedItemsCount = failedItemsCount;
-		_internalClassNameKey = internalClassNameKey;
-		_modifiedDate = modifiedDate;
-		_processedItemsCount = processedItemsCount;
-		_status = status;
-		_title = title;
-		_totalItemsCount = totalItemsCount;
-		_userId = userId;
+	private BatchPlannerPlanDisplay(Builder builder) {
+		_action = builder._action;
+		_batchPlannerPlanId = builder._batchPlannerPlanId;
+		_createDate = builder._createDate;
+		_export = builder._export;
+		_failedItemsCount = builder._failedItemsCount;
+		_internalClassNameKey = builder._internalClassNameKey;
+		_modifiedDate = builder._modifiedDate;
+		_processedItemsCount = builder._processedItemsCount;
+		_status = builder._status;
+		_title = builder._title;
+		_totalItemsCount = builder._totalItemsCount;
+		_userId = builder._userId;
 	}
 
-	private String _action;
-	private long _batchPlannerPlanId;
-	private Date _createDate;
-	private boolean _export;
-	private int _failedItemsCount;
-	private String _internalClassNameKey;
-	private Date _modifiedDate;
-	private int _processedItemsCount;
-	private int _status;
-	private String _title;
-	private int _totalItemsCount;
-	private long _userId;
+	private final String _action;
+	private final long _batchPlannerPlanId;
+	private final Date _createDate;
+	private final boolean _export;
+	private final int _failedItemsCount;
+	private final String _internalClassNameKey;
+	private final Date _modifiedDate;
+	private final int _processedItemsCount;
+	private final int _status;
+	private final String _title;
+	private final int _totalItemsCount;
+	private final long _userId;
 
 }

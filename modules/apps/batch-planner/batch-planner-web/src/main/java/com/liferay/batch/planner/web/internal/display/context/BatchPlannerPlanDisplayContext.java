@@ -174,34 +174,31 @@ public class BatchPlannerPlanDisplayContext extends BaseDisplayContext {
 			BatchPlannerPlan batchPlannerPlan)
 		throws PortalException {
 
+		int status = BatchPlannerPlanConstants.STATUS_INACTIVE;
+
+		if (batchPlannerPlan.isActive()) {
+			status = batchPlannerPlan.getStatus();
+		}
+
 		BatchPlannerPlanDisplay.Builder builder =
-			new BatchPlannerPlanDisplay.Builder();
+			new BatchPlannerPlanDisplay.Builder(
+				batchPlannerPlan.getBatchPlannerPlanId(),
+				batchPlannerPlan.getCreateDate(), batchPlannerPlan.isExport(),
+				status, batchPlannerPlan.getName());
 
 		builder.action(
 			_getAction(batchPlannerPlan.isExport())
-		).batchPlannerPlanId(
-			batchPlannerPlan.getBatchPlannerPlanId()
-		).createDate(
-			batchPlannerPlan.getCreateDate()
-		).export(
-			batchPlannerPlan.isExport()
 		).internalClassNameKey(
 			TaskItemUtil.getInternalClassNameKey(
 				batchPlannerPlan.getInternalClassName(),
 				batchPlannerPlan.getTaskItemDelegateName())
-		).title(
-			batchPlannerPlan.getName()
 		).userId(
 			batchPlannerPlan.getUserId()
-		).status(
-			BatchPlannerPlanConstants.STATUS_INACTIVE
 		);
 
 		if (!batchPlannerPlan.isActive()) {
 			return builder.build();
 		}
-
-		builder.status(batchPlannerPlan.getStatus());
 
 		if (batchPlannerPlan.isExport()) {
 			BatchEngineExportTask batchEngineExportTask =

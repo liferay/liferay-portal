@@ -66,27 +66,16 @@ public class ViewBatchPlannerPlanMVCRenderCommand implements MVCRenderCommand {
 			_batchPlannerPlanService.getBatchPlannerPlan(batchPlannerPlanId);
 
 		BatchPlannerPlanDisplay.Builder builder =
-			new BatchPlannerPlanDisplay.Builder();
+			new BatchPlannerPlanDisplay.Builder(
+				batchPlannerPlanId, batchPlannerPlan.getCreateDate(),
+				batchPlannerPlan.isExport(), batchPlannerPlan.getStatus(),
+				batchPlannerPlan.getName());
 
-		builder.batchPlannerPlanId(
-			batchPlannerPlanId
-		).status(
-			batchPlannerPlan.getStatus()
-		).createDate(
-			batchPlannerPlan.getCreateDate()
-		).export(
-			batchPlannerPlan.isExport()
-		).processedItemsCount(
-			0
+		return builder.modifiedDate(
+			batchPlannerPlan.getModifiedDate()
 		).totalItemsCount(
 			batchPlannerPlan.getTotal()
-		).title(
-			batchPlannerPlan.getName()
-		).modifiedDate(
-			batchPlannerPlan.getModifiedDate()
-		);
-
-		return builder.build();
+		).build();
 	}
 
 	@Reference
