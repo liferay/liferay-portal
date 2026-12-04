@@ -207,7 +207,7 @@ public class UpgradeOSGiCommandsTest {
 		String bundleSymbolicName = RandomTestUtil.randomString();
 
 		String expectedMessage =
-			"No upgrade processes registered for " + bundleSymbolicName;
+			"No upgrade processes were registered for " + bundleSymbolicName;
 
 		String message = ReflectionTestUtil.invoke(
 			_upgradeOSGiCommands, "execute", new Class<?>[] {String.class},
@@ -274,7 +274,7 @@ public class UpgradeOSGiCommandsTest {
 			bundleSymbolicName);
 
 		Assert.assertEquals(
-			"No upgrade processes registered for " + bundleSymbolicName,
+			"No upgrade processes were registered for " + bundleSymbolicName,
 			message);
 	}
 
