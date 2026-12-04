@@ -21,6 +21,7 @@ import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.messaging.MessageListener;
 import com.liferay.portal.kernel.messaging.MessageListenerException;
@@ -37,12 +38,14 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
 
 import java.util.Dictionary;
 import java.util.Objects;
@@ -62,6 +65,7 @@ import org.osgi.framework.ServiceReference;
 import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.cm.Configuration;
 import org.osgi.service.cm.ConfigurationAdmin;
+import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Istvan Sajtos
@@ -141,6 +145,59 @@ public class AntivirusAsyncFileStoreSchedulerJobConfigurationTest {
 				_updateAntivirusAsyncDLStoreWithSafeCloseable()) {
 
 			_testScan();
+		}
+	}
+
+	@Test
+	public void testScanAdvancedFileSystemStore() throws Exception {
+		File rootDir = FileUtil.createTempFolder();
+
+		ConfigurationTestUtil.saveConfiguration(
+			_PID_ADVANCED_FILE_SYSTEM_STORE_CONFIGURATION,
+			HashMapDictionaryBuilder.<String, Object>put(
+				"rootDir", rootDir.getAbsolutePath()
+			).build());
+
+		ServiceTracker<Store, Store> serviceTracker = new ServiceTracker<>(
+			_bundleContext,
+			_bundleContext.createFilter(
+				StringBundler.concat(
+					"(&(objectClass=", Store.class.getName(),
+					")(rootDir=*)(store.type=",
+					_CLASS_NAME_ADVANCED_FILE_SYSTEM_STORE, "))")),
+			null);
+
+		serviceTracker.open();
+
+		try (SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"DL_STORE_IMPL", _CLASS_NAME_ADVANCED_FILE_SYSTEM_STORE,
+					false)) {
+
+			Assert.assertNotNull(
+				serviceTracker.waitForService(
+					TestPropsValues.CI_TEST_TIMEOUT_TIME));
+
+			String fileName = RandomTestUtil.randomString();
+
+			FileUtil.write(
+				new File(
+					rootDir,
+					StringBundler.concat(
+						TestPropsValues.getCompanyId(), StringPool.SLASH,
+						RandomTestUtil.randomLong(), StringPool.SLASH, fileName,
+						"/1.0")),
+				TestDataConstants.TEST_BYTE_ARRAY);
+
+			_assertFileScanned(fileName);
+		}
+		finally {
+			serviceTracker.close();
+
+			ConfigurationTestUtil.deleteConfiguration(
+				_PID_ADVANCED_FILE_SYSTEM_STORE_CONFIGURATION);
+
+			FileUtil.deltree(rootDir);
 		}
 	}
 
@@ -252,8 +309,15 @@ public class AntivirusAsyncFileStoreSchedulerJobConfigurationTest {
 		return () -> ReflectionTestUtil.setFieldValue(dlStore, "_store", store);
 	}
 
+	private static final String _CLASS_NAME_ADVANCED_FILE_SYSTEM_STORE =
+		"com.liferay.portal.store.file.system.AdvancedFileSystemStore";
+
 	private static final String _CLASS_NAME_DB_STORE =
 		"com.liferay.portal.store.db.DBStore";
+
+	private static final String _PID_ADVANCED_FILE_SYSTEM_STORE_CONFIGURATION =
+		"com.liferay.portal.store.file.system.configuration." +
+			"AdvancedFileSystemStoreConfiguration";
 
 	private static final int _SLEEP_TIME = 2000;
 
