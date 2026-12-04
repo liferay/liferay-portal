@@ -49,20 +49,20 @@ public class LayoutPageTemplateEntryUtilTest {
 
 		long groupId = RandomTestUtil.randomLong();
 
-		Assert.assertNull(
-			LayoutPageTemplateEntryUtil.fetchDesignLibraryGroup(
-				groupId, _mockLayoutPageTemplateEntry(0)));
-		Assert.assertNull(
-			LayoutPageTemplateEntryUtil.fetchDesignLibraryGroup(
-				groupId,
-				_mockLayoutPageTemplateEntry(RandomTestUtil.randomLong())));
 		Assert.assertSame(
 			_designLibraryGroup,
 			LayoutPageTemplateEntryUtil.fetchDesignLibraryGroup(
 				groupId, _mockLayoutPageTemplateEntry(designLibraryGroupId)));
 		Assert.assertNull(
 			LayoutPageTemplateEntryUtil.fetchDesignLibraryGroup(
+				groupId, _mockLayoutPageTemplateEntry(0)));
+		Assert.assertNull(
+			LayoutPageTemplateEntryUtil.fetchDesignLibraryGroup(
 				groupId, _mockLayoutPageTemplateEntry(groupId)));
+		Assert.assertNull(
+			LayoutPageTemplateEntryUtil.fetchDesignLibraryGroup(
+				groupId,
+				_mockLayoutPageTemplateEntry(RandomTestUtil.randomLong())));
 	}
 
 	@Test
