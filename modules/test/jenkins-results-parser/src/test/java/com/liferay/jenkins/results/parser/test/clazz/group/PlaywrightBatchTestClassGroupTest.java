@@ -331,6 +331,8 @@ public class PlaywrightBatchTestClassGroupTest
 		JenkinsResultsParserUtil.write(
 			new File(playwrightBaseDir, "build.gradle"), "task runPlaywright");
 
+		List<Shell.ExecutionRequest> executionRequests = new ArrayList<>();
+
 		JSONObject reportJSONObject = new JSONObject(
 		).put(
 			"config",
@@ -339,8 +341,6 @@ public class PlaywrightBatchTestClassGroupTest
 				"rootDir", RandomTestUtil.randomString()
 			)
 		);
-
-		List<Shell.ExecutionRequest> executionRequests = new ArrayList<>();
 
 		Shell.setInstance(
 			Mockito.mock(
@@ -711,10 +711,10 @@ public class PlaywrightBatchTestClassGroupTest
 
 		_writeTestProperties(workingDirectory);
 
-		String portalProjectName = RandomTestUtil.randomString();
-
 		File playwrightBaseDir = new File(
 			workingDirectory, "modules/test/playwright");
+
+		String portalProjectName = RandomTestUtil.randomString();
 
 		JenkinsResultsParserUtil.write(
 			new File(playwrightBaseDir, "tests/config/config.ts"),
