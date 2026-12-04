@@ -365,15 +365,13 @@ public class PlaywrightBatchTestClassGroupTest
 					return new Shell.ExecutionResult(0, "", "");
 				}));
 
-		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup =
-			Mockito.mock(PlaywrightBatchTestClassGroup.class);
-
 		try (MockedStatic<AntUtil> antUtilMockedStatic = Mockito.mockStatic(
 				AntUtil.class)) {
 
 			JSONObject playwrightJSONObject = ReflectionTestUtil.invoke(
-				playwrightBatchTestClassGroup, "_loadPlaywrightJSONObject",
-				new Class<?>[] {File.class}, playwrightBaseDir);
+				Mockito.mock(PlaywrightBatchTestClassGroup.class),
+				"_loadPlaywrightJSONObject", new Class<?>[] {File.class},
+				playwrightBaseDir);
 
 			Assert.assertTrue(
 				playwrightJSONObject.toString(),
@@ -414,13 +412,11 @@ public class PlaywrightBatchTestClassGroupTest
 
 		Assert.assertTrue(playwrightBaseDir.mkdirs());
 
-		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup =
-			Mockito.mock(PlaywrightBatchTestClassGroup.class);
-
 		try {
 			ReflectionTestUtil.invoke(
-				playwrightBatchTestClassGroup, "_loadPlaywrightJSONObject",
-				new Class<?>[] {File.class}, playwrightBaseDir);
+				Mockito.mock(PlaywrightBatchTestClassGroup.class),
+				"_loadPlaywrightJSONObject", new Class<?>[] {File.class},
+				playwrightBaseDir);
 
 			Assert.fail();
 		}
