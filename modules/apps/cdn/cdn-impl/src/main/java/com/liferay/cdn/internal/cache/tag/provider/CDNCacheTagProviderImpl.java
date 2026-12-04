@@ -7,7 +7,7 @@ package com.liferay.cdn.internal.cache.tag.provider;
 
 import com.liferay.cdn.cache.tag.provider.CDNCacheTagProvider;
 import com.liferay.cdn.configuration.CDNConfiguration;
-import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilder;
+import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderImpl;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -38,11 +38,12 @@ public class CDNCacheTagProviderImpl implements CDNCacheTagProvider {
 			return null;
 		}
 
-		CDNCacheTagBuilder cdnCacheTagBuilder = new CDNCacheTagBuilder(
-			_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
-			cdnConfiguration.namespace());
+		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
+			new CDNCacheTagBuilderImpl(
+				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
+				cdnConfiguration.namespace());
 
-		return cdnCacheTagBuilder.get(className, classPK);
+		return cdnCacheTagBuilderImpl.get(className, classPK);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

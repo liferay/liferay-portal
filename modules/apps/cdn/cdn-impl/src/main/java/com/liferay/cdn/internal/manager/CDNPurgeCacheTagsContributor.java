@@ -5,7 +5,7 @@
 
 package com.liferay.cdn.internal.manager;
 
-import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilder;
+import com.liferay.cdn.cache.tag.CDNCacheTagBuilder;
 import com.liferay.portal.kernel.exception.PortalException;
 
 /**

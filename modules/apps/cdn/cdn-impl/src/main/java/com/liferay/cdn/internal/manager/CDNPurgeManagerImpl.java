@@ -6,7 +6,7 @@
 package com.liferay.cdn.internal.manager;
 
 import com.liferay.cdn.configuration.CDNConfiguration;
-import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilder;
+import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderImpl;
 import com.liferay.cdn.manager.CDNPurgeManager;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
@@ -112,14 +112,15 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 		try {
 			CDNConfiguration cdnConfiguration = _getCDNConfiguration(companyId);
 
-			CDNCacheTagBuilder cdnCacheTagBuilder = new CDNCacheTagBuilder(
-				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
-				cdnConfiguration.namespace());
+			CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
+				new CDNCacheTagBuilderImpl(
+					_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
+					cdnConfiguration.namespace());
 
 			cdnPurgeCacheTagsContributor.contribute(
-				cdnCacheTagBuilder, originalBaseModel, baseModel);
+				cdnCacheTagBuilderImpl, originalBaseModel, baseModel);
 
-			Set<String> cacheTags = cdnCacheTagBuilder.build();
+			Set<String> cacheTags = cdnCacheTagBuilderImpl.build();
 
 			if (cacheTags.isEmpty()) {
 				return;
@@ -300,9 +301,10 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 		CDNConfiguration cdnConfiguration = _getCDNConfiguration(companyId);
 
-		CDNCacheTagBuilder cdnCacheTagBuilder = new CDNCacheTagBuilder(
-			_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
-			cdnConfiguration.namespace());
+		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
+			new CDNCacheTagBuilderImpl(
+				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
+				cdnConfiguration.namespace());
 
 		for (Map.Entry<Long, Set<String>> entry : cacheTagsMap.entrySet()) {
 			long groupId = entry.getKey();
@@ -326,14 +328,14 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			Group group = _groupLocalService.fetchGroup(groupId);
 
 			if ((group != null) && (group.isCompany() || group.isDepot())) {
-				cdnCacheTagBuilder.add(Company.class.getName(), companyId);
+				cdnCacheTagBuilderImpl.add(Company.class.getName(), companyId);
 			}
 			else {
-				cdnCacheTagBuilder.add(Group.class.getName(), groupId);
+				cdnCacheTagBuilderImpl.add(Group.class.getName(), groupId);
 			}
 		}
 
-		cacheTags.addAll(cdnCacheTagBuilder.build());
+		cacheTags.addAll(cdnCacheTagBuilderImpl.build());
 
 		return new ArrayList<>(cacheTags);
 	}

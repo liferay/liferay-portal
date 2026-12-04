@@ -5,6 +5,7 @@
 
 package com.liferay.cdn.internal.cache.tag;
 
+import com.liferay.cdn.cache.tag.CDNCacheTagBuilder;
 import com.liferay.cdn.info.item.provider.InfoItemCDNCacheTagProvider;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.search.InfoSearchClassMapperRegistry;
@@ -20,9 +21,9 @@ import java.util.Set;
 /**
  * @author Gianmarco Brunialti Masera
  */
-public class CDNCacheTagBuilder {
+public class CDNCacheTagBuilderImpl implements CDNCacheTagBuilder {
 
-	public CDNCacheTagBuilder(
+	public CDNCacheTagBuilderImpl(
 		InfoItemServiceRegistry infoItemServiceRegistry,
 		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry,
 		String namespace) {
@@ -32,6 +33,7 @@ public class CDNCacheTagBuilder {
 		_namespace = namespace;
 	}
 
+	@Override
 	public void add(String className, long classPK) {
 		String cacheTag = get(className, classPK);
 
