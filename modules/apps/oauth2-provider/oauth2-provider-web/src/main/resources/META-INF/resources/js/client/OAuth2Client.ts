@@ -99,9 +99,9 @@ export class OAuth2Client {
 			);
 		}
 
-		const state = createState();
-
 		const ifrm = document.createElement('iframe');
+
+		const state = createState();
 
 		ifrm.src = `${oauth2Client.authorizeURL}?client_id=${
 			oauth2Client.clientId
