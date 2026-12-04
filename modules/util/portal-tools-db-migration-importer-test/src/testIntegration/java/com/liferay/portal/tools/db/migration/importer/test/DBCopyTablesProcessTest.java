@@ -1310,9 +1310,8 @@ public class DBCopyTablesProcessTest {
 	}
 
 	private void _testRunWithCustomTables() throws Exception {
-		DBType dbType = _sourceDB.getDBType();
-
 		String dateColumnSQL = "DATE default CURRENT_TIMESTAMP";
+		DBType dbType = _sourceDB.getDBType();
 		String identityColumnSQL = "LONG not null primary key IDENTITY";
 		String uuidColumnSQL = "VARCHAR(36)";
 
