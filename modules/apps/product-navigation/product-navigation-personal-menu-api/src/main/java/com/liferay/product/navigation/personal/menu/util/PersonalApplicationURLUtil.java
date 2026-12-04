@@ -18,6 +18,7 @@ import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.impl.VirtualLayout;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portlet.LiferayPortletURL;
 import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -38,10 +39,6 @@ import com.liferay.product.navigation.personal.menu.configuration.PersonalMenuCo
 import jakarta.portlet.PortletRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
-
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Samuel Trong Tran
@@ -181,30 +178,15 @@ public class PersonalApplicationURLUtil {
 	private static PersonalMenuConfigurationRegistry
 		_getPersonalMenuConfigurationTracker() {
 
-		return _serviceTracker.getService();
+		return _personalMenuConfigurationRegistrySnapshot.get();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		PersonalApplicationURLUtil.class);
 
-	private static final ServiceTracker
-		<PersonalMenuConfigurationRegistry, PersonalMenuConfigurationRegistry>
-			_serviceTracker;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(
+	private static final Snapshot<PersonalMenuConfigurationRegistry>
+		_personalMenuConfigurationRegistrySnapshot = new Snapshot<>(
+			PersonalApplicationURLUtil.class,
 			PersonalMenuConfigurationRegistry.class);
-
-		ServiceTracker
-			<PersonalMenuConfigurationRegistry,
-			 PersonalMenuConfigurationRegistry> serviceTracker =
-				new ServiceTracker<>(
-					bundle.getBundleContext(),
-					PersonalMenuConfigurationRegistry.class, null);
-
-		serviceTracker.open();
-
-		_serviceTracker = serviceTracker;
-	}
 
 }
