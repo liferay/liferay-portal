@@ -5,12 +5,9 @@
 
 package com.liferay.portal.workflow.instance.tracker.url.provider;
 
-import com.liferay.osgi.util.ServiceTrackerFactory;
+import com.liferay.portal.kernel.module.service.Snapshot;
 
 import jakarta.servlet.http.HttpServletRequest;
-
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Feliphe Marinho
@@ -23,17 +20,15 @@ public class WorkflowInstanceTrackerURLProviderUtil {
 		throws Exception {
 
 		WorkflowInstanceTrackerURLProvider workflowInstanceTrackerURLProvider =
-			_serviceTracker.getService();
+			_workflowInstanceTrackerURLProviderSnapshot.get();
 
 		return workflowInstanceTrackerURLProvider.getURL(
 			bean, httpServletRequest, modelClass, useDialog);
 	}
 
-	private static final ServiceTracker
-		<WorkflowInstanceTrackerURLProvider, WorkflowInstanceTrackerURLProvider>
-			_serviceTracker = ServiceTrackerFactory.open(
-				FrameworkUtil.getBundle(
-					WorkflowInstanceTrackerURLProviderUtil.class),
-				WorkflowInstanceTrackerURLProvider.class);
+	private static final Snapshot<WorkflowInstanceTrackerURLProvider>
+		_workflowInstanceTrackerURLProviderSnapshot = new Snapshot<>(
+			WorkflowInstanceTrackerURLProviderUtil.class,
+			WorkflowInstanceTrackerURLProvider.class);
 
 }
