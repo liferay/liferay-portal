@@ -113,7 +113,11 @@ export default function RemoteImportModal({
 					</ClayModal.Header>
 
 					<ClayModal.Body>
-						{loading && <ClayLoadingIndicator />}
+						{loading && (
+							<div className="py-4">
+								<ClayLoadingIndicator />
+							</div>
+						)}
 
 						{!!errors.length && (
 							<ClayAlert
