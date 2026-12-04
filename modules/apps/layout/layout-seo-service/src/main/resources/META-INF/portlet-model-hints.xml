@@ -55,4 +55,20 @@
 		<field localized="true" name="openGraphImageAlt" type="String" />
 		<field name="openGraphImageFileEntryId" type="long" />
 	</model>
+	<model name="com.liferay.layout.seo.model.LayoutSEOStructuredData">
+		<field name="mvccVersion" type="long" />
+		<field name="ctCollectionId" type="long" />
+		<field name="layoutSEOStructuredDataId" type="long" />
+		<field name="groupId" type="long" />
+		<field name="companyId" type="long" />
+		<field name="userId" type="long" />
+		<field name="userName" type="String" />
+		<field name="createDate" type="Date" />
+		<field name="modifiedDate" type="Date" />
+		<field name="classNameId" type="long" />
+		<field name="classPK" type="long" />
+		<field name="data" type="String">
+			<hint-collection name="CLOB" />
+		</field>
+	</model>
 </model-hints>
