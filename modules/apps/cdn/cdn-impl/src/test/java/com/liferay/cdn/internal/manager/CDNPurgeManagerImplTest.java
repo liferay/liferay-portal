@@ -5,8 +5,8 @@
 
 package com.liferay.cdn.internal.manager;
 
+import com.liferay.cdn.cache.tag.CDNCacheTagBuilder;
 import com.liferay.cdn.configuration.CDNConfiguration;
-import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilder;
 import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderTestUtil;
 import com.liferay.cdn.internal.provider.CDNProviderRegistryImpl;
 import com.liferay.cdn.provider.CDNProvider;

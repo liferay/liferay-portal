@@ -5,6 +5,7 @@
 
 package com.liferay.cdn.internal.cache.tag;
 
+import com.liferay.cdn.cache.tag.CDNCacheTagBuilder;
 import com.liferay.cdn.info.item.provider.InfoItemCDNCacheTagProvider;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.search.InfoSearchClassMapperRegistry;
@@ -21,7 +22,7 @@ import org.mockito.Mockito;
 public class CDNCacheTagBuilderTestUtil {
 
 	public static CDNCacheTagBuilder create(String namespace) {
-		return new CDNCacheTagBuilder(
+		return new CDNCacheTagBuilderImpl(
 			mockInfoItemServiceRegistry(), mockInfoSearchClassMapperRegistry(),
 			namespace);
 	}
