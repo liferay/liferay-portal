@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -33,6 +34,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.segments.constants.SegmentsEntryConstants;
 import com.liferay.segments.constants.SegmentsExperienceConstants;
 import com.liferay.segments.constants.SegmentsExperimentConstants;
 import com.liferay.segments.exception.DuplicateSegmentsExperimentException;
@@ -43,6 +45,7 @@ import com.liferay.segments.exception.SegmentsExperimentGoalException;
 import com.liferay.segments.exception.SegmentsExperimentNameException;
 import com.liferay.segments.exception.SegmentsExperimentRelSplitException;
 import com.liferay.segments.exception.SegmentsExperimentStatusException;
+import com.liferay.segments.exception.SegmentsExperimentTypeException;
 import com.liferay.segments.exception.WinnerSegmentsExperienceException;
 import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.model.SegmentsExperience;
@@ -83,9 +86,7 @@ public class SegmentsExperimentLocalServiceTest {
 
 		_group = GroupTestUtil.addGroup();
 
-		_layout = LayoutTestUtil.addTypeContentLayout(_group);
-
-		_draftLayout = _layout.fetchDraftLayout();
+		_setUpLayout();
 
 		ServiceContextThreadLocal.pushServiceContext(new ServiceContext());
 	}
@@ -97,178 +98,14 @@ public class SegmentsExperimentLocalServiceTest {
 
 	@Test
 	public void testAddSegmentsExperiment() throws Exception {
-		SegmentsExperience segmentsExperience = _addSegmentsExperience();
-
-		SegmentsExperiment expectedSegmentsExperiment =
-			_segmentsExperimentLocalService.addSegmentsExperiment(
-				segmentsExperience.getSegmentsExperienceId(),
-				segmentsExperience.getPlid(), RandomTestUtil.randomString(),
-				RandomTestUtil.randomString(),
-				SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
-				StringPool.BLANK,
-				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		SegmentsExperiment actualSegmentsExperiment =
-			_segmentsExperimentLocalService.getSegmentsExperiment(
-				expectedSegmentsExperiment.getSegmentsExperimentId());
-
-		Assert.assertNotNull(actualSegmentsExperiment);
-		Assert.assertEquals(
-			expectedSegmentsExperiment.getSegmentsExperimentKey(),
-			actualSegmentsExperiment.getSegmentsExperimentKey());
-		Assert.assertEquals(
-			expectedSegmentsExperiment.getSegmentsExperienceId(),
-			actualSegmentsExperiment.getSegmentsExperienceId());
-		Assert.assertEquals(
-			expectedSegmentsExperiment.getSegmentsEntryId(),
-			actualSegmentsExperiment.getSegmentsEntryId());
-		Assert.assertEquals(
-			expectedSegmentsExperiment.getName(),
-			actualSegmentsExperiment.getName());
-		Assert.assertEquals(
-			expectedSegmentsExperiment.getDescription(),
-			actualSegmentsExperiment.getDescription());
-		Assert.assertEquals(
-			expectedSegmentsExperiment.getStatus(),
-			actualSegmentsExperiment.getStatus());
-		Assert.assertEquals(0, actualSegmentsExperiment.getStatus());
-		Assert.assertEquals(
-			expectedSegmentsExperiment.getTypeSettings(),
-			actualSegmentsExperiment.getTypeSettings());
-
-		List<SegmentsExperimentRel> segmentsExperimentRels =
-			_segmentsExperimentRelLocalService.getSegmentsExperimentRels(
-				actualSegmentsExperiment.getSegmentsExperimentId());
-
-		SegmentsExperimentRel segmentsExperimentRel =
-			segmentsExperimentRels.get(0);
-
-		Assert.assertEquals(
-			actualSegmentsExperiment.getSegmentsExperienceId(),
-			segmentsExperimentRel.getSegmentsExperienceId());
-
-		Assert.assertEquals(
-			segmentsExperimentRels.toString(), 1,
-			segmentsExperimentRels.size());
-	}
-
-	@Test(expected = SegmentsExperimentNameException.class)
-	public void testAddSegmentsExperimentWithEmptyName() throws Exception {
-		SegmentsExperience segmentsExperience = _addSegmentsExperience();
-
-		_segmentsExperimentLocalService.addSegmentsExperiment(
-			segmentsExperience.getSegmentsExperienceId(),
-			segmentsExperience.getPlid(), StringPool.BLANK,
-			RandomTestUtil.randomString(),
-			SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
-			StringPool.BLANK,
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-	}
-
-	@Test(expected = DuplicateSegmentsExperimentException.class)
-	public void testAddSegmentsExperimentWithExistingExperimentInDraft()
-		throws Exception {
-
-		SegmentsExperience segmentsExperience = _addSegmentsExperience();
-
-		_segmentsExperimentLocalService.addSegmentsExperiment(
-			segmentsExperience.getSegmentsExperienceId(),
-			segmentsExperience.getPlid(), RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(),
-			SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
-			StringPool.BLANK,
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		_segmentsExperimentLocalService.addSegmentsExperiment(
-			segmentsExperience.getSegmentsExperienceId(),
-			segmentsExperience.getPlid(), RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(),
-			SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
-			StringPool.BLANK,
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-	}
-
-	@Test(expected = DuplicateSegmentsExperimentException.class)
-	public void testAddSegmentsExperimentWithExistingExperimentInPaused()
-		throws Exception {
-
-		SegmentsExperience segmentsExperience = _addSegmentsExperience();
-
-		SegmentsExperiment segmentsExperiment =
-			_segmentsExperimentLocalService.addSegmentsExperiment(
-				segmentsExperience.getSegmentsExperienceId(),
-				segmentsExperience.getPlid(), RandomTestUtil.randomString(),
-				RandomTestUtil.randomString(),
-				SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
-				StringPool.BLANK,
-				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
-			segmentsExperiment.getSegmentsExperimentId(),
-			SegmentsExperimentConstants.STATUS_RUNNING);
-
-		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
-			segmentsExperiment.getSegmentsExperimentId(),
-			SegmentsExperimentConstants.STATUS_PAUSED);
-
-		_segmentsExperimentLocalService.addSegmentsExperiment(
-			segmentsExperience.getSegmentsExperienceId(),
-			segmentsExperience.getPlid(), RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(),
-			SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
-			StringPool.BLANK,
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-	}
-
-	@Test(expected = DuplicateSegmentsExperimentException.class)
-	public void testAddSegmentsExperimentWithExistingExperimentInRunning()
-		throws Exception {
-
-		SegmentsExperience segmentsExperience = _addSegmentsExperience();
-
-		SegmentsExperiment segmentsExperiment =
-			_segmentsExperimentLocalService.addSegmentsExperiment(
-				segmentsExperience.getSegmentsExperienceId(),
-				segmentsExperience.getPlid(), RandomTestUtil.randomString(),
-				RandomTestUtil.randomString(),
-				SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
-				StringPool.BLANK,
-				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
-			segmentsExperiment.getSegmentsExperimentId(),
-			SegmentsExperimentConstants.STATUS_RUNNING);
-
-		_segmentsExperimentLocalService.addSegmentsExperiment(
-			segmentsExperience.getSegmentsExperienceId(),
-			segmentsExperience.getPlid(), RandomTestUtil.randomString(),
-			RandomTestUtil.randomString(),
-			SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
-			StringPool.BLANK,
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-	}
-
-	@Test(expected = SegmentsExperimentGoalException.class)
-	public void testAddSegmentsExperimentWithInvalidGoal() throws Exception {
-		SegmentsExperience segmentsExperience = _addSegmentsExperience();
-
-		_segmentsExperimentLocalService.addSegmentsExperiment(
-			segmentsExperience.getSegmentsExperienceId(),
-			segmentsExperience.getPlid(), StringPool.BLANK,
-			RandomTestUtil.randomString(), StringPool.BLANK, StringPool.BLANK,
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-	}
-
-	@Test(expected = SegmentsExperimentNameException.class)
-	public void testAddSegmentsExperimentWithNullName() throws Exception {
-		SegmentsExperience segmentsExperience = _addSegmentsExperience();
-
-		_segmentsExperimentLocalService.addSegmentsExperiment(
-			segmentsExperience.getSegmentsExperienceId(),
-			segmentsExperience.getPlid(), null, RandomTestUtil.randomString(),
-			SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
-			StringPool.BLANK,
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+		_testAddSegmentsExperiment();
+		_testAddSegmentsExperimentWithAudienceSegmentsEntry();
+		_testAddSegmentsExperimentWithEmptyName();
+		_testAddSegmentsExperimentWithExistingExperimentInDraft();
+		_testAddSegmentsExperimentWithExistingExperimentInPaused();
+		_testAddSegmentsExperimentWithExistingExperimentInRunning();
+		_testAddSegmentsExperimentWithInvalidGoal();
+		_testAddSegmentsExperimentWithNullName();
 	}
 
 	@Test
@@ -287,93 +124,11 @@ public class SegmentsExperimentLocalServiceTest {
 				segmentsExperience.getPlid()));
 	}
 
-	@Test(expected = LockedSegmentsExperimentException.class)
-	public void testDeleteSegmentsExperimentInStatusRunning() throws Exception {
-		SegmentsExperience segmentsExperience = _addSegmentsExperience();
-
-		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment(
-			segmentsExperience);
-
-		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
-			segmentsExperiment.getSegmentsExperimentId(),
-			SegmentsExperimentConstants.STATUS_RUNNING);
-
-		_segmentsExperimentLocalService.deleteSegmentsExperiment(
-			_group.getGroupId(), segmentsExperience.getSegmentsExperienceKey(),
-			segmentsExperience.getPlid());
-	}
-
 	@Test
-	public void testDeleteSegmentsExperiments() throws Exception {
-		SegmentsExperience segmentsExperience = _addSegmentsExperience();
-
-		_addSegmentsExperiment(segmentsExperience);
-
-		_segmentsExperimentLocalService.deleteSegmentsExperiment(
-			_group.getGroupId(), segmentsExperience.getSegmentsExperienceKey(),
-			segmentsExperience.getPlid());
-
-		Assert.assertNull(
-			_segmentsExperimentLocalService.fetchSegmentsExperiment(
-				_group.getGroupId(),
-				segmentsExperience.getSegmentsExperienceKey(),
-				segmentsExperience.getPlid()));
-	}
-
-	@Test
-	public void testDeleteSegmentsExperimentsWithVariantSegmentsExperience()
-		throws Exception {
-
-		SegmentsExperience segmentsExperience = _addSegmentsExperience();
-
-		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment(
-			segmentsExperience);
-
-		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
-			_group.getGroupId());
-
-		SegmentsExperience variantSegmentsExperience1 =
-			_segmentsExperienceLocalService.addSegmentsExperience(
-				null, TestPropsValues.getUserId(), _group.getGroupId(),
-				segmentsEntry.getExternalReferenceCode(), null,
-				_draftLayout.getPlid(), RandomTestUtil.randomLocaleStringMap(),
-				false, new UnicodeProperties(true),
-				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		variantSegmentsExperience1 = _publishSegmentsExperience(
-			variantSegmentsExperience1);
-
-		_segmentsExperimentRelLocalService.addSegmentsExperimentRel(
-			segmentsExperiment.getSegmentsExperimentId(),
-			variantSegmentsExperience1.getSegmentsExperienceId(),
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		SegmentsExperience variantSegmentsExperience2 =
-			_segmentsExperienceLocalService.addSegmentsExperience(
-				null, TestPropsValues.getUserId(), _group.getGroupId(),
-				segmentsEntry.getExternalReferenceCode(), null,
-				_draftLayout.getPlid(), RandomTestUtil.randomLocaleStringMap(),
-				false, new UnicodeProperties(true),
-				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		variantSegmentsExperience2 = _publishSegmentsExperience(
-			variantSegmentsExperience2);
-
-		_segmentsExperimentRelLocalService.addSegmentsExperimentRel(
-			segmentsExperiment.getSegmentsExperimentId(),
-			variantSegmentsExperience2.getSegmentsExperienceId(),
-			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
-
-		_segmentsExperimentLocalService.deleteSegmentsExperiment(
-			_group.getGroupId(), segmentsExperience.getSegmentsExperienceKey(),
-			segmentsExperience.getPlid());
-
-		Assert.assertNull(
-			_segmentsExperienceLocalService.fetchSegmentsExperience(
-				variantSegmentsExperience1.getSegmentsExperienceId()));
-		Assert.assertNull(
-			_segmentsExperienceLocalService.fetchSegmentsExperience(
-				variantSegmentsExperience2.getSegmentsExperienceId()));
+	public void testDeleteSegmentsExperiment() throws Exception {
+		_testDeleteSegmentsExperiment();
+		_testDeleteSegmentsExperimentInStatusRunning();
+		_testDeleteSegmentsExperimentWithVariantSegmentsExperience();
 	}
 
 	@Test
@@ -534,6 +289,411 @@ public class SegmentsExperimentLocalServiceTest {
 
 	@Test
 	public void testRunSegmentsExperiment() throws Exception {
+		_testRunSegmentsExperiment();
+		_testRunSegmentsExperimentWithClickGoalAndEmptyTarget();
+		_testRunSegmentsExperimentWithControlVariant();
+		_testRunSegmentsExperimentWithInvalidConfidenceLevel();
+		_testRunSegmentsExperimentWithInvalidSplit();
+		_testRunSegmentsExperimentWithRunningStatus();
+	}
+
+	@Test
+	public void testUpdateSegmentsExperiment() throws Exception {
+		_testUpdateSegmentsExperimentNameInStatusRunning();
+		_testUpdateSegmentsExperimentWithInvalidGoal();
+		_testUpdateSegmentsExperimentWithInvalidName();
+		_testUpdateSegmentsExperimentWithValidGoal();
+		_testUpdateSegmentsExperimentWithValidName();
+	}
+
+	@Test
+	public void testUpdateSegmentsExperimentStatus() throws Exception {
+		_testUpdateSegmentsExperimentStatus();
+		_testUpdateSegmentsExperimentStatusToCompletedWithWinnerSegmentsExperienceAndControlSegmentsExperienceWithPriorityMinusTwo();
+		_testUpdateSegmentsExperimentStatusToCompletedWithWinnerSegmentsExperienceAndControlSegmentsExperienceWithPriorityZero();
+		_testUpdateSegmentsExperimentStatusToCompletedWithWinnerSegmentsExperienceAndDefaultControlSegmentsExperience();
+		_testUpdateSegmentsExperimentStatusToFinishedWithNonexistingWinnerSegmentsExperience();
+		_testUpdateSegmentsExperimentStatusToFinishedWithWinnerSegmentsExperience();
+		_testUpdateSegmentsExperimentStatusToFinishedWithoutWinnerSegmentsExperience();
+		_testUpdateSegmentsExperimentStatusWithDeletedUser();
+		_testUpdateSegmentsExperimentStatusWithInvalidStatus();
+		_testUpdateSegmentsExperimentStatusWithInvalidStatusTransition();
+	}
+
+	private SegmentsExperience _addSegmentsExperience() throws Exception {
+		return _publishSegmentsExperience(
+			SegmentsTestUtil.addSegmentsExperience(
+				_group.getGroupId(), _draftLayout.getPlid()));
+	}
+
+	private SegmentsExperiment _addSegmentsExperiment() throws Exception {
+		SegmentsExperience segmentsExperience = _addSegmentsExperience();
+
+		return _addSegmentsExperiment(segmentsExperience);
+	}
+
+	private SegmentsExperiment _addSegmentsExperiment(
+			SegmentsExperience segmentsExperience)
+		throws Exception {
+
+		return SegmentsTestUtil.addSegmentsExperiment(
+			_group.getGroupId(), segmentsExperience.getSegmentsExperienceId(),
+			segmentsExperience.getPlid());
+	}
+
+	private SegmentsExperience _publishSegmentsExperience(
+			SegmentsExperience segmentsExperience)
+		throws Exception {
+
+		LayoutPageTemplateStructure layoutPageTemplateStructure =
+			_layoutPageTemplateStructureLocalService.
+				fetchLayoutPageTemplateStructure(
+					_group.getGroupId(), _draftLayout.getPlid());
+
+		_layoutPageTemplateStructureRelLocalService.
+			addLayoutPageTemplateStructureRel(
+				TestPropsValues.getUserId(), _group.getGroupId(),
+				layoutPageTemplateStructure.getLayoutPageTemplateStructureId(),
+				segmentsExperience.getSegmentsExperienceId(),
+				layoutPageTemplateStructure.getDefaultSegmentsExperienceData(),
+				ServiceContextTestUtil.getServiceContext(
+					_group.getGroupId(), TestPropsValues.getUserId()));
+
+		ContentLayoutTestUtil.publishLayout(_draftLayout, _layout);
+
+		return _segmentsExperienceLocalService.fetchSegmentsExperience(
+			_group.getGroupId(), segmentsExperience.getSegmentsExperienceKey(),
+			_layout.getPlid());
+	}
+
+	private void _setUpLayout() throws Exception {
+		_layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		_draftLayout = _layout.fetchDraftLayout();
+	}
+
+	private void _testAddSegmentsExperiment() throws Exception {
+		_setUpLayout();
+
+		SegmentsExperience segmentsExperience = _addSegmentsExperience();
+
+		SegmentsExperiment expectedSegmentsExperiment =
+			_segmentsExperimentLocalService.addSegmentsExperiment(
+				segmentsExperience.getSegmentsExperienceId(),
+				segmentsExperience.getPlid(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(),
+				SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
+				StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		SegmentsExperiment actualSegmentsExperiment =
+			_segmentsExperimentLocalService.getSegmentsExperiment(
+				expectedSegmentsExperiment.getSegmentsExperimentId());
+
+		Assert.assertNotNull(actualSegmentsExperiment);
+		Assert.assertEquals(
+			expectedSegmentsExperiment.getSegmentsExperimentKey(),
+			actualSegmentsExperiment.getSegmentsExperimentKey());
+		Assert.assertEquals(
+			expectedSegmentsExperiment.getSegmentsExperienceId(),
+			actualSegmentsExperiment.getSegmentsExperienceId());
+		Assert.assertEquals(
+			expectedSegmentsExperiment.getSegmentsEntryId(),
+			actualSegmentsExperiment.getSegmentsEntryId());
+		Assert.assertEquals(
+			expectedSegmentsExperiment.getName(),
+			actualSegmentsExperiment.getName());
+		Assert.assertEquals(
+			expectedSegmentsExperiment.getDescription(),
+			actualSegmentsExperiment.getDescription());
+		Assert.assertEquals(
+			expectedSegmentsExperiment.getStatus(),
+			actualSegmentsExperiment.getStatus());
+		Assert.assertEquals(0, actualSegmentsExperiment.getStatus());
+		Assert.assertEquals(
+			expectedSegmentsExperiment.getTypeSettings(),
+			actualSegmentsExperiment.getTypeSettings());
+
+		List<SegmentsExperimentRel> segmentsExperimentRels =
+			_segmentsExperimentRelLocalService.getSegmentsExperimentRels(
+				actualSegmentsExperiment.getSegmentsExperimentId());
+
+		SegmentsExperimentRel segmentsExperimentRel =
+			segmentsExperimentRels.get(0);
+
+		Assert.assertEquals(
+			actualSegmentsExperiment.getSegmentsExperienceId(),
+			segmentsExperimentRel.getSegmentsExperienceId());
+
+		Assert.assertEquals(
+			segmentsExperimentRels.toString(), 1,
+			segmentsExperimentRels.size());
+	}
+
+	private void _testAddSegmentsExperimentWithAudienceSegmentsEntry()
+		throws Exception {
+
+		_setUpLayout();
+
+		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), null,
+			SegmentsEntryConstants.SOURCE_AUDIENCE,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		SegmentsExperience audienceSegmentsExperience =
+			_publishSegmentsExperience(
+				SegmentsTestUtil.addSegmentsExperience(
+					_group.getGroupId(),
+					segmentsEntry.getExternalReferenceCode(), null,
+					_draftLayout.getPlid()));
+
+		AssertUtils.assertFailure(
+			SegmentsExperimentTypeException.class,
+			"Invalid segments entry type",
+			() -> _addSegmentsExperiment(audienceSegmentsExperience));
+	}
+
+	private void _testAddSegmentsExperimentWithEmptyName() throws Exception {
+		_setUpLayout();
+
+		SegmentsExperience segmentsExperience = _addSegmentsExperience();
+
+		AssertUtils.assertFailure(
+			SegmentsExperimentNameException.class, null,
+			() -> _segmentsExperimentLocalService.addSegmentsExperiment(
+				segmentsExperience.getSegmentsExperienceId(),
+				segmentsExperience.getPlid(), StringPool.BLANK,
+				RandomTestUtil.randomString(),
+				SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
+				StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId())));
+	}
+
+	private void _testAddSegmentsExperimentWithExistingExperimentInDraft()
+		throws Exception {
+
+		_setUpLayout();
+
+		SegmentsExperience segmentsExperience = _addSegmentsExperience();
+
+		_segmentsExperimentLocalService.addSegmentsExperiment(
+			segmentsExperience.getSegmentsExperienceId(),
+			segmentsExperience.getPlid(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(),
+			SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
+			StringPool.BLANK,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		AssertUtils.assertFailure(
+			DuplicateSegmentsExperimentException.class, null,
+			() -> _segmentsExperimentLocalService.addSegmentsExperiment(
+				segmentsExperience.getSegmentsExperienceId(),
+				segmentsExperience.getPlid(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(),
+				SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
+				StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId())));
+	}
+
+	private void _testAddSegmentsExperimentWithExistingExperimentInPaused()
+		throws Exception {
+
+		_setUpLayout();
+
+		SegmentsExperience segmentsExperience = _addSegmentsExperience();
+
+		SegmentsExperiment segmentsExperiment =
+			_segmentsExperimentLocalService.addSegmentsExperiment(
+				segmentsExperience.getSegmentsExperienceId(),
+				segmentsExperience.getPlid(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(),
+				SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
+				StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
+			segmentsExperiment.getSegmentsExperimentId(),
+			SegmentsExperimentConstants.STATUS_RUNNING);
+
+		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
+			segmentsExperiment.getSegmentsExperimentId(),
+			SegmentsExperimentConstants.STATUS_PAUSED);
+
+		AssertUtils.assertFailure(
+			DuplicateSegmentsExperimentException.class, null,
+			() -> _segmentsExperimentLocalService.addSegmentsExperiment(
+				segmentsExperience.getSegmentsExperienceId(),
+				segmentsExperience.getPlid(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(),
+				SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
+				StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId())));
+	}
+
+	private void _testAddSegmentsExperimentWithExistingExperimentInRunning()
+		throws Exception {
+
+		_setUpLayout();
+
+		SegmentsExperience segmentsExperience = _addSegmentsExperience();
+
+		SegmentsExperiment segmentsExperiment =
+			_segmentsExperimentLocalService.addSegmentsExperiment(
+				segmentsExperience.getSegmentsExperienceId(),
+				segmentsExperience.getPlid(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(),
+				SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
+				StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
+			segmentsExperiment.getSegmentsExperimentId(),
+			SegmentsExperimentConstants.STATUS_RUNNING);
+
+		AssertUtils.assertFailure(
+			DuplicateSegmentsExperimentException.class, null,
+			() -> _segmentsExperimentLocalService.addSegmentsExperiment(
+				segmentsExperience.getSegmentsExperienceId(),
+				segmentsExperience.getPlid(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(),
+				SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
+				StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId())));
+	}
+
+	private void _testAddSegmentsExperimentWithInvalidGoal() throws Exception {
+		_setUpLayout();
+
+		SegmentsExperience segmentsExperience = _addSegmentsExperience();
+
+		AssertUtils.assertFailure(
+			SegmentsExperimentGoalException.class, null,
+			() -> _segmentsExperimentLocalService.addSegmentsExperiment(
+				segmentsExperience.getSegmentsExperienceId(),
+				segmentsExperience.getPlid(), StringPool.BLANK,
+				RandomTestUtil.randomString(), StringPool.BLANK,
+				StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId())));
+	}
+
+	private void _testAddSegmentsExperimentWithNullName() throws Exception {
+		_setUpLayout();
+
+		SegmentsExperience segmentsExperience = _addSegmentsExperience();
+
+		AssertUtils.assertFailure(
+			SegmentsExperimentNameException.class, null,
+			() -> _segmentsExperimentLocalService.addSegmentsExperiment(
+				segmentsExperience.getSegmentsExperienceId(),
+				segmentsExperience.getPlid(), null,
+				RandomTestUtil.randomString(),
+				SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
+				StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId())));
+	}
+
+	private void _testDeleteSegmentsExperiment() throws Exception {
+		_setUpLayout();
+
+		SegmentsExperience segmentsExperience = _addSegmentsExperience();
+
+		_addSegmentsExperiment(segmentsExperience);
+
+		_segmentsExperimentLocalService.deleteSegmentsExperiment(
+			_group.getGroupId(), segmentsExperience.getSegmentsExperienceKey(),
+			segmentsExperience.getPlid());
+
+		Assert.assertNull(
+			_segmentsExperimentLocalService.fetchSegmentsExperiment(
+				_group.getGroupId(),
+				segmentsExperience.getSegmentsExperienceKey(),
+				segmentsExperience.getPlid()));
+	}
+
+	private void _testDeleteSegmentsExperimentInStatusRunning()
+		throws Exception {
+
+		_setUpLayout();
+
+		SegmentsExperience segmentsExperience = _addSegmentsExperience();
+
+		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment(
+			segmentsExperience);
+
+		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
+			segmentsExperiment.getSegmentsExperimentId(),
+			SegmentsExperimentConstants.STATUS_RUNNING);
+
+		AssertUtils.assertFailure(
+			LockedSegmentsExperimentException.class,
+			"Segments experiment is not deletable in status RUNNING",
+			() -> _segmentsExperimentLocalService.deleteSegmentsExperiment(
+				_group.getGroupId(),
+				segmentsExperience.getSegmentsExperienceKey(),
+				segmentsExperience.getPlid()));
+	}
+
+	private void _testDeleteSegmentsExperimentWithVariantSegmentsExperience()
+		throws Exception {
+
+		_setUpLayout();
+
+		SegmentsExperience segmentsExperience = _addSegmentsExperience();
+
+		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment(
+			segmentsExperience);
+
+		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
+			_group.getGroupId());
+
+		SegmentsExperience variantSegmentsExperience1 =
+			_segmentsExperienceLocalService.addSegmentsExperience(
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
+				segmentsEntry.getExternalReferenceCode(), null,
+				_draftLayout.getPlid(), RandomTestUtil.randomLocaleStringMap(),
+				false, new UnicodeProperties(true),
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		variantSegmentsExperience1 = _publishSegmentsExperience(
+			variantSegmentsExperience1);
+
+		_segmentsExperimentRelLocalService.addSegmentsExperimentRel(
+			segmentsExperiment.getSegmentsExperimentId(),
+			variantSegmentsExperience1.getSegmentsExperienceId(),
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		SegmentsExperience variantSegmentsExperience2 =
+			_segmentsExperienceLocalService.addSegmentsExperience(
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
+				segmentsEntry.getExternalReferenceCode(), null,
+				_draftLayout.getPlid(), RandomTestUtil.randomLocaleStringMap(),
+				false, new UnicodeProperties(true),
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		variantSegmentsExperience2 = _publishSegmentsExperience(
+			variantSegmentsExperience2);
+
+		_segmentsExperimentRelLocalService.addSegmentsExperimentRel(
+			segmentsExperiment.getSegmentsExperimentId(),
+			variantSegmentsExperience2.getSegmentsExperienceId(),
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		_segmentsExperimentLocalService.deleteSegmentsExperiment(
+			_group.getGroupId(), segmentsExperience.getSegmentsExperienceKey(),
+			segmentsExperience.getPlid());
+
+		Assert.assertNull(
+			_segmentsExperienceLocalService.fetchSegmentsExperience(
+				variantSegmentsExperience1.getSegmentsExperienceId()));
+		Assert.assertNull(
+			_segmentsExperienceLocalService.fetchSegmentsExperience(
+				variantSegmentsExperience2.getSegmentsExperienceId()));
+	}
+
+	private void _testRunSegmentsExperiment() throws Exception {
+		_setUpLayout();
+
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
 		SegmentsExperience variantSegmentsExperience =
@@ -585,9 +745,10 @@ public class SegmentsExperimentLocalServiceTest {
 			variantSegmentsExperimentRel.getSplit(), 0.001);
 	}
 
-	@Test(expected = RunSegmentsExperimentException.class)
-	public void testRunSegmentsExperimentWithClickGoalAndEmptyTarget()
+	private void _testRunSegmentsExperimentWithClickGoalAndEmptyTarget()
 		throws Exception {
+
+		_setUpLayout();
 
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
@@ -597,39 +758,51 @@ public class SegmentsExperimentLocalServiceTest {
 			SegmentsExperimentConstants.Goal.CLICK_RATE.getLabel(),
 			StringPool.BLANK);
 
-		_segmentsExperimentLocalService.runSegmentsExperiment(
-			segmentsExperiment.getSegmentsExperimentId(), 0.95,
-			HashMapBuilder.put(
-				segmentsExperiment.getSegmentsExperienceId(), 0.70
-			).put(
-				() -> {
-					SegmentsExperience variantSegmentsExperience =
-						SegmentsTestUtil.addSegmentsExperience(
-							segmentsExperiment.getGroupId(),
-							segmentsExperiment.getPlid());
+		AssertUtils.assertFailure(
+			RunSegmentsExperimentException.class,
+			"Target element needs to be set in click goal",
+			() -> _segmentsExperimentLocalService.runSegmentsExperiment(
+				segmentsExperiment.getSegmentsExperimentId(), 0.95,
+				HashMapBuilder.put(
+					segmentsExperiment.getSegmentsExperienceId(), 0.70
+				).put(
+					() -> {
+						SegmentsExperience variantSegmentsExperience =
+							SegmentsTestUtil.addSegmentsExperience(
+								segmentsExperiment.getGroupId(),
+								segmentsExperiment.getPlid());
 
-					return variantSegmentsExperience.getSegmentsExperienceId();
-				},
-				0.30
-			).build(),
-			SegmentsExperimentConstants.Type.AB.name());
+						return variantSegmentsExperience.
+							getSegmentsExperienceId();
+					},
+					0.30
+				).build(),
+				SegmentsExperimentConstants.Type.AB.name()));
 	}
 
-	@Test(expected = RunSegmentsExperimentException.class)
-	public void testRunSegmentsExperimentWithControlVariant() throws Exception {
+	private void _testRunSegmentsExperimentWithControlVariant()
+		throws Exception {
+
+		_setUpLayout();
+
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
-		_segmentsExperimentLocalService.runSegmentsExperiment(
-			segmentsExperiment.getSegmentsExperimentId(), 0.95,
-			HashMapBuilder.put(
-				segmentsExperiment.getSegmentsExperienceId(), 1.00
-			).build(),
-			SegmentsExperimentConstants.Type.AB.name());
+		AssertUtils.assertFailure(
+			RunSegmentsExperimentException.class,
+			"Segments experiment rels must be more than 1 to test against " +
+				"control",
+			() -> _segmentsExperimentLocalService.runSegmentsExperiment(
+				segmentsExperiment.getSegmentsExperimentId(), 0.95,
+				HashMapBuilder.put(
+					segmentsExperiment.getSegmentsExperienceId(), 1.00
+				).build(),
+				SegmentsExperimentConstants.Type.AB.name()));
 	}
 
-	@Test(expected = SegmentsExperimentConfidenceLevelException.class)
-	public void testRunSegmentsExperimentWithInvalidConfidenceLevel()
+	private void _testRunSegmentsExperimentWithInvalidConfidenceLevel()
 		throws Exception {
+
+		_setUpLayout();
 
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
@@ -642,18 +815,22 @@ public class SegmentsExperimentLocalServiceTest {
 			variantSegmentsExperience.getSegmentsExperienceId(),
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
-		_segmentsExperimentLocalService.runSegmentsExperiment(
-			segmentsExperiment.getSegmentsExperimentId(), 1.2,
-			HashMapBuilder.put(
-				segmentsExperiment.getSegmentsExperienceId(), 0.70
-			).put(
-				variantSegmentsExperience.getSegmentsExperienceId(), 0.30
-			).build(),
-			SegmentsExperimentConstants.Type.AB.name());
+		AssertUtils.assertFailure(
+			SegmentsExperimentConfidenceLevelException.class,
+			"Confidence level 1.2 is not a value between 0.8 and 0.99",
+			() -> _segmentsExperimentLocalService.runSegmentsExperiment(
+				segmentsExperiment.getSegmentsExperimentId(), 1.2,
+				HashMapBuilder.put(
+					segmentsExperiment.getSegmentsExperienceId(), 0.70
+				).put(
+					variantSegmentsExperience.getSegmentsExperienceId(), 0.30
+				).build(),
+				SegmentsExperimentConstants.Type.AB.name()));
 	}
 
-	@Test(expected = SegmentsExperimentRelSplitException.class)
-	public void testRunSegmentsExperimentWithInvalidSplit() throws Exception {
+	private void _testRunSegmentsExperimentWithInvalidSplit() throws Exception {
+		_setUpLayout();
+
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
 		SegmentsExperience variantSegmentsExperience =
@@ -667,18 +844,24 @@ public class SegmentsExperimentLocalServiceTest {
 
 		double confidenceLevel = 0.95;
 
-		_segmentsExperimentLocalService.runSegmentsExperiment(
-			segmentsExperiment.getSegmentsExperimentId(), confidenceLevel,
-			HashMapBuilder.put(
-				segmentsExperiment.getSegmentsExperienceId(), 0.70
-			).put(
-				variantSegmentsExperience.getSegmentsExperienceId(), 0.40
-			).build(),
-			SegmentsExperimentConstants.Type.AB.name());
+		AssertUtils.assertFailure(
+			SegmentsExperimentRelSplitException.class,
+			"Segments experiment rel splits must add up to 1",
+			() -> _segmentsExperimentLocalService.runSegmentsExperiment(
+				segmentsExperiment.getSegmentsExperimentId(), confidenceLevel,
+				HashMapBuilder.put(
+					segmentsExperiment.getSegmentsExperienceId(), 0.70
+				).put(
+					variantSegmentsExperience.getSegmentsExperienceId(), 0.40
+				).build(),
+				SegmentsExperimentConstants.Type.AB.name()));
 	}
 
-	@Test(expected = LockedSegmentsExperimentException.class)
-	public void testRunSegmentsExperimentWithRunningStatus() throws Exception {
+	private void _testRunSegmentsExperimentWithRunningStatus()
+		throws Exception {
+
+		_setUpLayout();
+
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
 		SegmentsExperience variantSegmentsExperience =
@@ -696,19 +879,23 @@ public class SegmentsExperimentLocalServiceTest {
 
 		double confidenceLevel = 0.95;
 
-		_segmentsExperimentLocalService.runSegmentsExperiment(
-			segmentsExperiment.getSegmentsExperimentId(), confidenceLevel,
-			HashMapBuilder.put(
-				segmentsExperiment.getSegmentsExperienceId(), 0.70
-			).put(
-				variantSegmentsExperience.getSegmentsExperienceId(), 0.30
-			).build(),
-			SegmentsExperimentConstants.Type.AB.name());
+		AssertUtils.assertFailure(
+			LockedSegmentsExperimentException.class,
+			"Segments experiment is not editable in status RUNNING",
+			() -> _segmentsExperimentLocalService.runSegmentsExperiment(
+				segmentsExperiment.getSegmentsExperimentId(), confidenceLevel,
+				HashMapBuilder.put(
+					segmentsExperiment.getSegmentsExperienceId(), 0.70
+				).put(
+					variantSegmentsExperience.getSegmentsExperienceId(), 0.30
+				).build(),
+				SegmentsExperimentConstants.Type.AB.name()));
 	}
 
-	@Test(expected = LockedSegmentsExperimentException.class)
-	public void testUpdateSegmentsExperimentNameInStatusRunning()
+	private void _testUpdateSegmentsExperimentNameInStatusRunning()
 		throws Exception {
+
+		_setUpLayout();
 
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
@@ -716,14 +903,33 @@ public class SegmentsExperimentLocalServiceTest {
 			segmentsExperiment.getSegmentsExperimentId(),
 			SegmentsExperimentConstants.STATUS_RUNNING);
 
-		_segmentsExperimentLocalService.updateSegmentsExperiment(
-			segmentsExperiment.getSegmentsExperimentId(),
-			RandomTestUtil.randomString(), null, null, null);
+		AssertUtils.assertFailure(
+			LockedSegmentsExperimentException.class,
+			"Segments experiment is not editable in status RUNNING",
+			() -> _segmentsExperimentLocalService.updateSegmentsExperiment(
+				segmentsExperiment.getSegmentsExperimentId(),
+				RandomTestUtil.randomString(), null, null, null));
 	}
 
-	@Test
-	public void testUpdateSegmentsExperimentStatusToCompletedWithWinnerSegmentsExperienceAndControlSegmentsExperienceWithPriorityMinusTwo()
+	private void _testUpdateSegmentsExperimentStatus() throws Exception {
+		_setUpLayout();
+
+		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
+
+		SegmentsExperiment updatedSegmentsExperiment =
+			_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
+				segmentsExperiment.getSegmentsExperimentId(),
+				SegmentsExperimentConstants.STATUS_RUNNING);
+
+		Assert.assertEquals(
+			SegmentsExperimentConstants.STATUS_RUNNING,
+			updatedSegmentsExperiment.getStatus());
+	}
+
+	private void _testUpdateSegmentsExperimentStatusToCompletedWithWinnerSegmentsExperienceAndControlSegmentsExperienceWithPriorityMinusTwo()
 		throws Exception {
+
+		_setUpLayout();
 
 		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 			_group.getGroupId());
@@ -818,9 +1024,10 @@ public class SegmentsExperimentLocalServiceTest {
 		Assert.assertEquals(-1, variantSegmentsExperience.getPriority());
 	}
 
-	@Test
-	public void testUpdateSegmentsExperimentStatusToCompletedWithWinnerSegmentsExperienceAndControlSegmentsExperienceWithPriorityZero()
+	private void _testUpdateSegmentsExperimentStatusToCompletedWithWinnerSegmentsExperienceAndControlSegmentsExperienceWithPriorityZero()
 		throws Exception {
+
+		_setUpLayout();
 
 		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 			_group.getGroupId());
@@ -915,9 +1122,10 @@ public class SegmentsExperimentLocalServiceTest {
 		Assert.assertEquals(1, variantSegmentsExperience.getPriority());
 	}
 
-	@Test
-	public void testUpdateSegmentsExperimentStatusToCompletedWithWinnerSegmentsExperienceAndDefaultControlSegmentsExperience()
+	private void _testUpdateSegmentsExperimentStatusToCompletedWithWinnerSegmentsExperienceAndDefaultControlSegmentsExperience()
 		throws Exception {
+
+		_setUpLayout();
 
 		SegmentsEntry segmentsEntry = SegmentsTestUtil.addSegmentsEntry(
 			_group.getGroupId());
@@ -1003,9 +1211,10 @@ public class SegmentsExperimentLocalServiceTest {
 		Assert.assertEquals(0, variantSegmentsExperience.getPriority());
 	}
 
-	@Test(expected = WinnerSegmentsExperienceException.class)
-	public void testUpdateSegmentsExperimentStatusToFinishedWithNonexistingWinnerSegmentsExperience()
+	private void _testUpdateSegmentsExperimentStatusToFinishedWithNonexistingWinnerSegmentsExperience()
 		throws Exception {
+
+		_setUpLayout();
 
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
@@ -1013,15 +1222,23 @@ public class SegmentsExperimentLocalServiceTest {
 			segmentsExperiment.getSegmentsExperimentId(),
 			SegmentsExperimentConstants.STATUS_RUNNING);
 
-		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
-			segmentsExperiment.getSegmentsExperimentId(),
-			RandomTestUtil.nextLong(),
-			SegmentsExperimentConstants.STATUS_FINISHED_WINNER);
+		long winnerSegmentsExperienceId = RandomTestUtil.nextLong();
+
+		AssertUtils.assertFailure(
+			WinnerSegmentsExperienceException.class,
+			"Winner segments experience " + winnerSegmentsExperienceId +
+				" does not exist",
+			() ->
+				_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
+					segmentsExperiment.getSegmentsExperimentId(),
+					winnerSegmentsExperienceId,
+					SegmentsExperimentConstants.STATUS_FINISHED_WINNER));
 	}
 
-	@Test
-	public void testUpdateSegmentsExperimentStatusToFinishedWithWinnerSegmentsExperience()
+	private void _testUpdateSegmentsExperimentStatusToFinishedWithWinnerSegmentsExperience()
 		throws Exception {
+
+		_setUpLayout();
 
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
@@ -1058,9 +1275,10 @@ public class SegmentsExperimentLocalServiceTest {
 			variantSegmentsExperience.getSegmentsExperienceKey());
 	}
 
-	@Test(expected = SegmentsExperimentStatusException.class)
-	public void testUpdateSegmentsExperimentStatusToFinishedWithoutWinnerSegmentsExperience()
+	private void _testUpdateSegmentsExperimentStatusToFinishedWithoutWinnerSegmentsExperience()
 		throws Exception {
+
+		_setUpLayout();
 
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
@@ -1083,14 +1301,20 @@ public class SegmentsExperimentLocalServiceTest {
 			segmentsExperiment.getSegmentsExperimentId(),
 			SegmentsExperimentConstants.STATUS_RUNNING);
 
-		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
-			segmentsExperiment.getSegmentsExperimentId(),
-			SegmentsExperimentConstants.STATUS_FINISHED_WINNER);
+		AssertUtils.assertFailure(
+			SegmentsExperimentStatusException.class,
+			"Status FINISHED_WINNER_DECLARED requires a winner segments " +
+				"experience",
+			() ->
+				_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
+					segmentsExperiment.getSegmentsExperimentId(),
+					SegmentsExperimentConstants.STATUS_FINISHED_WINNER));
 	}
 
-	@Test
-	public void testUpdateSegmentsExperimentStatusWithDeletedUser()
+	private void _testUpdateSegmentsExperimentStatusWithDeletedUser()
 		throws Exception {
+
+		_setUpLayout();
 
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
@@ -1114,89 +1338,76 @@ public class SegmentsExperimentLocalServiceTest {
 			segmentsExperiment.getStatus());
 	}
 
-	@Test(expected = SegmentsExperimentStatusException.class)
-	public void testUpdateSegmentsExperimentToRunningWithExistingExperimentInRunning()
+	private void _testUpdateSegmentsExperimentStatusWithInvalidStatus()
 		throws Exception {
 
-		SegmentsExperience segmentsExperience = _addSegmentsExperience();
+		_setUpLayout();
 
-		SegmentsExperiment segmentsExperiment1 = _addSegmentsExperiment(
-			segmentsExperience);
+		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
-		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
-			segmentsExperiment1.getSegmentsExperimentId(),
-			SegmentsExperimentConstants.STATUS_TERMINATED);
-
-		segmentsExperiment1 =
-			_segmentsExperimentLocalService.updateSegmentsExperiment(
-				segmentsExperiment1);
-
-		SegmentsExperiment segmentsExperiment2 = _addSegmentsExperiment(
-			segmentsExperience);
-
-		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
-			segmentsExperiment2.getSegmentsExperimentId(),
-			SegmentsExperimentConstants.STATUS_RUNNING);
-
-		segmentsExperiment1.setStatus(SegmentsExperimentConstants.STATUS_DRAFT);
-
-		segmentsExperiment1 =
-			_segmentsExperimentLocalService.updateSegmentsExperiment(
-				segmentsExperiment1);
-
-		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
-			segmentsExperiment1.getSegmentsExperimentId(),
-			SegmentsExperimentConstants.STATUS_RUNNING);
+		AssertUtils.assertFailure(
+			SegmentsExperimentStatusException.class,
+			"Invalid final status value " + Integer.MIN_VALUE,
+			() ->
+				_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
+					segmentsExperiment.getSegmentsExperimentId(),
+					Integer.MIN_VALUE));
 	}
 
-	@Test(expected = SegmentsExperimentGoalException.class)
-	public void testUpdateSegmentsExperimentWithInvalidGoal() throws Exception {
+	private void _testUpdateSegmentsExperimentStatusWithInvalidStatusTransition()
+		throws Exception {
+
+		_setUpLayout();
+
+		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
+
+		AssertUtils.assertFailure(
+			SegmentsExperimentStatusException.class,
+			"Invalid status transition: from DRAFT to TERMINATED",
+			() ->
+				_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
+					segmentsExperiment.getSegmentsExperimentId(),
+					SegmentsExperimentConstants.STATUS_TERMINATED));
+	}
+
+	private void _testUpdateSegmentsExperimentWithInvalidGoal()
+		throws Exception {
+
+		_setUpLayout();
+
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
 		String invalidGoal =
 			SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel() +
 				"_INVALID";
 
-		_segmentsExperimentLocalService.updateSegmentsExperiment(
-			segmentsExperiment.getSegmentsExperimentId(),
-			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-			invalidGoal, StringPool.BLANK);
+		AssertUtils.assertFailure(
+			SegmentsExperimentGoalException.class, null,
+			() -> _segmentsExperimentLocalService.updateSegmentsExperiment(
+				segmentsExperiment.getSegmentsExperimentId(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				invalidGoal, StringPool.BLANK));
 	}
 
-	@Test(expected = SegmentsExperimentNameException.class)
-	public void testUpdateSegmentsExperimentWithInvalidName() throws Exception {
-		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
-
-		_segmentsExperimentLocalService.updateSegmentsExperiment(
-			segmentsExperiment.getSegmentsExperimentId(), StringPool.BLANK,
-			RandomTestUtil.randomString(),
-			SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
-			StringPool.BLANK);
-	}
-
-	@Test(expected = SegmentsExperimentStatusException.class)
-	public void testUpdateSegmentsExperimentWithInvalidStatus()
+	private void _testUpdateSegmentsExperimentWithInvalidName()
 		throws Exception {
 
-		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
-
-		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
-			segmentsExperiment.getSegmentsExperimentId(), Integer.MIN_VALUE);
-	}
-
-	@Test(expected = SegmentsExperimentStatusException.class)
-	public void testUpdateSegmentsExperimentWithInvalidStatusTransition()
-		throws Exception {
+		_setUpLayout();
 
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
-		_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
-			segmentsExperiment.getSegmentsExperimentId(),
-			SegmentsExperimentConstants.STATUS_TERMINATED);
+		AssertUtils.assertFailure(
+			SegmentsExperimentNameException.class, null,
+			() -> _segmentsExperimentLocalService.updateSegmentsExperiment(
+				segmentsExperiment.getSegmentsExperimentId(), StringPool.BLANK,
+				RandomTestUtil.randomString(),
+				SegmentsExperimentConstants.Goal.BOUNCE_RATE.getLabel(),
+				StringPool.BLANK));
 	}
 
-	@Test
-	public void testUpdateSegmentsExperimentWithValidGoal() throws Exception {
+	private void _testUpdateSegmentsExperimentWithValidGoal() throws Exception {
+		_setUpLayout();
+
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
 		SegmentsExperiment updatedSegmentsExperiment =
@@ -1216,8 +1427,9 @@ public class SegmentsExperimentLocalServiceTest {
 			SegmentsExperimentConstants.Goal.MAX_SCROLL_DEPTH.getLabel(), goal);
 	}
 
-	@Test
-	public void testUpdateSegmentsExperimentWithValidName() throws Exception {
+	private void _testUpdateSegmentsExperimentWithValidName() throws Exception {
+		_setUpLayout();
+
 		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
 
 		String name = RandomTestUtil.randomString();
@@ -1232,66 +1444,6 @@ public class SegmentsExperimentLocalServiceTest {
 		Assert.assertEquals(name, updatedSegmentsExperiment.getName());
 		Assert.assertEquals(
 			description, updatedSegmentsExperiment.getDescription());
-	}
-
-	@Test
-	public void testUpdateSegmentsExperimentWithValidStatus() throws Exception {
-		SegmentsExperiment segmentsExperiment = _addSegmentsExperiment();
-
-		SegmentsExperiment updatedSegmentsExperiment =
-			_segmentsExperimentLocalService.updateSegmentsExperimentStatus(
-				segmentsExperiment.getSegmentsExperimentId(),
-				SegmentsExperimentConstants.STATUS_RUNNING);
-
-		Assert.assertEquals(
-			SegmentsExperimentConstants.STATUS_RUNNING,
-			updatedSegmentsExperiment.getStatus());
-	}
-
-	private SegmentsExperience _addSegmentsExperience() throws Exception {
-		return _publishSegmentsExperience(
-			SegmentsTestUtil.addSegmentsExperience(
-				_group.getGroupId(), _draftLayout.getPlid()));
-	}
-
-	private SegmentsExperiment _addSegmentsExperiment() throws Exception {
-		SegmentsExperience segmentsExperience = _addSegmentsExperience();
-
-		return _addSegmentsExperiment(segmentsExperience);
-	}
-
-	private SegmentsExperiment _addSegmentsExperiment(
-			SegmentsExperience segmentsExperience)
-		throws Exception {
-
-		return SegmentsTestUtil.addSegmentsExperiment(
-			_group.getGroupId(), segmentsExperience.getSegmentsExperienceId(),
-			segmentsExperience.getPlid());
-	}
-
-	private SegmentsExperience _publishSegmentsExperience(
-			SegmentsExperience segmentsExperience)
-		throws Exception {
-
-		LayoutPageTemplateStructure layoutPageTemplateStructure =
-			_layoutPageTemplateStructureLocalService.
-				fetchLayoutPageTemplateStructure(
-					_group.getGroupId(), _draftLayout.getPlid());
-
-		_layoutPageTemplateStructureRelLocalService.
-			addLayoutPageTemplateStructureRel(
-				TestPropsValues.getUserId(), _group.getGroupId(),
-				layoutPageTemplateStructure.getLayoutPageTemplateStructureId(),
-				segmentsExperience.getSegmentsExperienceId(),
-				layoutPageTemplateStructure.getDefaultSegmentsExperienceData(),
-				ServiceContextTestUtil.getServiceContext(
-					_group.getGroupId(), TestPropsValues.getUserId()));
-
-		ContentLayoutTestUtil.publishLayout(_draftLayout, _layout);
-
-		return _segmentsExperienceLocalService.fetchSegmentsExperience(
-			_group.getGroupId(), segmentsExperience.getSegmentsExperienceKey(),
-			_layout.getPlid());
 	}
 
 	@Inject
