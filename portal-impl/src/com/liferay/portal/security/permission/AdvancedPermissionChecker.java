@@ -760,24 +760,6 @@ public class AdvancedPermissionChecker extends BasePermissionChecker {
 		return value;
 	}
 
-	protected boolean isContentReviewerImpl(long groupId)
-		throws PortalException {
-
-		if (isCompanyAdmin() || isGroupAdmin(groupId)) {
-			return true;
-		}
-
-		Group group = GroupLocalServiceUtil.getGroup(groupId);
-
-		return RoleLocalServiceUtil.hasUserRole(
-			getUserId(), group.getCompanyId(),
-			RoleConstants.PORTAL_CONTENT_REVIEWER, true) ||
-			   (group.isSite() &&
-				UserGroupRoleLocalServiceUtil.hasUserGroupRole(
-					getUserId(), groupId, RoleConstants.SITE_CONTENT_REVIEWER,
-					true));
-	}
-
 	protected boolean isContentReviewerImpl(long companyId, long groupId)
 		throws Exception {
 
@@ -801,7 +783,20 @@ public class AdvancedPermissionChecker extends BasePermissionChecker {
 			getUserId(), groupId, RoleConstants.SITE_CONTENT_REVIEWER);
 
 		if (value == null) {
-			value = isContentReviewerImpl(groupId);
+			if (isCompanyAdmin() || isGroupAdmin(groupId)) {
+				value = true;
+			}
+			else {
+				Group group = GroupLocalServiceUtil.getGroup(groupId);
+
+				value = RoleLocalServiceUtil.hasUserRole(
+					getUserId(), group.getCompanyId(),
+					RoleConstants.PORTAL_CONTENT_REVIEWER, true) ||
+						(group.isSite() &&
+						 UserGroupRoleLocalServiceUtil.hasUserGroupRole(
+							 getUserId(), groupId,
+							 RoleConstants.SITE_CONTENT_REVIEWER, true));
+			}
 
 			PermissionCacheUtil.putUserPrimaryKeyRole(
 				getUserId(), groupId, RoleConstants.SITE_CONTENT_REVIEWER,
