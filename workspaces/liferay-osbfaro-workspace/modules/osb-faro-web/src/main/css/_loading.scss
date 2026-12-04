@@ -28,6 +28,10 @@
 		}
 	}
 
+	&.loading-animation.center {
+		margin: auto;
+	}
+
 	&.loading-animation:not(.center) {
 		margin: 0;
 	}

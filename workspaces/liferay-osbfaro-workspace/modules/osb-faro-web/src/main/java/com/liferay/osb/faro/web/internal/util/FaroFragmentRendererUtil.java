@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.taglib.aui.LinkTag;
 import com.liferay.taglib.aui.ScriptTag;
+import com.liferay.taglib.util.HtmlTopTag;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -58,13 +59,26 @@ public class FaroFragmentRendererUtil {
 			HttpServletResponse httpServletResponse, String uri)
 		throws JspException {
 
-		LinkTag linkTag = new LinkTag();
+		HtmlTopTag htmlTopTag = new HtmlTopTag();
 
-		linkTag.setHref(getStaticResourceURL(httpServletRequest, uri));
-		linkTag.setRel("stylesheet");
-		linkTag.setType("text/css");
+		htmlTopTag.setOutputKey(uri);
 
-		linkTag.doTag(httpServletRequest, httpServletResponse);
+		htmlTopTag.doBodyTag(
+			httpServletRequest, httpServletResponse,
+			pageContext -> {
+				LinkTag linkTag = new LinkTag();
+
+				linkTag.setHref(getStaticResourceURL(httpServletRequest, uri));
+				linkTag.setRel("stylesheet");
+				linkTag.setType("text/css");
+
+				try {
+					linkTag.doTag(pageContext);
+				}
+				catch (JspException jspException) {
+					ReflectionUtil.throwException(jspException);
+				}
+			});
 	}
 
 	public static void renderScriptTag(
