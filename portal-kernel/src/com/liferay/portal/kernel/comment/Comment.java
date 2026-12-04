@@ -26,6 +26,8 @@ public interface Comment {
 
 	public long getCommentId();
 
+	public long getCompanyId();
+
 	public Date getCreateDate();
 
 	public String getExternalReferenceCode();

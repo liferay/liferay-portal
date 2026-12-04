@@ -13,8 +13,6 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface WorkflowableComment extends Comment {
 
-	public long getCompanyId();
-
 	public long getPrimaryKey();
 
 	public int getStatus();
