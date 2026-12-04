@@ -2,14 +2,6 @@
 
 <tiles-definitions>
 
-	<!-- Common -->
-
-	<definition name="portlet" path="/common/themes/portlet.jsp">
-		<put name="portlet_content" value="" />
-		<put name="portlet_decorate" value="true" />
-		<put name="portlet_padding" value="true" />
-	</definition>
-
 	<!-- Portal -->
 
 	<definition name="portal" path="/common/themes/portal.jsp">
@@ -41,18 +33,6 @@
 	<definition extends="portal" name="portal.login_disabled">
 		<put name="title" value="sign-in-disabled" />
 		<put name="content" value="/portal/login_disabled.jsp" />
-	</definition>
-
-	<definition extends="portlet" name="portal.portlet_access_denied">
-		<put name="portlet_content" value="/portal/portlet_access_denied.jsp" />
-	</definition>
-
-	<definition extends="portlet" name="portal.portlet_inactive">
-		<put name="portlet_content" value="/portal/portlet_inactive.jsp" />
-	</definition>
-
-	<definition extends="portlet" name="portal.portlet_not_setup">
-		<put name="portlet_content" value="/portal/portlet_not_setup.jsp" />
 	</definition>
 
 	<definition extends="portal" name="portal.setup_wizard">

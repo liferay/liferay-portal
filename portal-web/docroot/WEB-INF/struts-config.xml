@@ -12,9 +12,6 @@
 		<forward name="/common/referer_js.jsp" path="/common/referer_js.jsp" />
 		<forward name="/common/referer_jsp.jsp" path="/common/referer_jsp.jsp" />
 		<forward name="/portal/error" path="portal.error" />
-		<forward name="/portal/portlet_access_denied" path="portal.portlet_access_denied" />
-		<forward name="/portal/portlet_inactive" path="portal.portlet_inactive" />
-		<forward name="/portal/portlet_not_setup" path="portal.portlet_not_setup" />
 	</global-forwards>
 
 	<!-- Action Mappings -->
