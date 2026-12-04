@@ -41,10 +41,6 @@ import java.util.function.BiFunction;
 public class OrganizationScreenNavigationEntry
 	implements ScreenNavigationEntry<Organization> {
 
-	public static Builder builder() {
-		return new Builder();
-	}
-
 	@Override
 	public String getCategoryKey() {
 		return _categoryKey;
@@ -170,55 +166,23 @@ public class OrganizationScreenNavigationEntry
 
 	public static class Builder {
 
-		public OrganizationScreenNavigationEntry build() {
-			return new OrganizationScreenNavigationEntry(
-				_jspRenderer, _organizationService, _entryKey, _categoryKey,
-				_itemSelector, _jspPath, _mvcActionCommandName, _showControls,
-				_showTitle, _visibleBiFunction);
-		}
-
-		public Builder categoryKey(String categoryKey) {
-			_categoryKey = categoryKey;
-
-			return this;
-		}
-
-		public Builder entryKey(String entryKey) {
-			_entryKey = entryKey;
-
-			return this;
-		}
-
-		public Builder itemSelector(ItemSelector itemSelector) {
-			_itemSelector = itemSelector;
-
-			return this;
-		}
-
-		public Builder jspPath(String jspPath) {
-			_jspPath = jspPath;
-
-			return this;
-		}
-
-		public Builder jspRenderer(JSPRenderer jspRenderer) {
-			_jspRenderer = jspRenderer;
-
-			return this;
-		}
-
-		public Builder mvcActionCommandName(String mvcActionCommandName) {
-			_mvcActionCommandName = mvcActionCommandName;
-
-			return this;
-		}
-
-		public Builder organizationService(
+		public Builder(
+			String categoryKey, String entryKey, ItemSelector itemSelector,
+			String jspPath, JSPRenderer jspRenderer,
+			String mvcActionCommandName,
 			OrganizationService organizationService) {
 
+			_categoryKey = categoryKey;
+			_entryKey = entryKey;
+			_itemSelector = itemSelector;
+			_jspPath = jspPath;
+			_jspRenderer = jspRenderer;
+			_mvcActionCommandName = mvcActionCommandName;
 			_organizationService = organizationService;
+		}
 
-			return this;
+		public OrganizationScreenNavigationEntry build() {
+			return new OrganizationScreenNavigationEntry(this);
 		}
 
 		public Builder showControls(boolean showControls) {
@@ -241,16 +205,13 @@ public class OrganizationScreenNavigationEntry
 			return this;
 		}
 
-		private Builder() {
-		}
-
-		private String _categoryKey;
-		private String _entryKey;
-		private ItemSelector _itemSelector;
-		private String _jspPath;
-		private JSPRenderer _jspRenderer;
-		private String _mvcActionCommandName;
-		private OrganizationService _organizationService;
+		private final String _categoryKey;
+		private final String _entryKey;
+		private final ItemSelector _itemSelector;
+		private final String _jspPath;
+		private final JSPRenderer _jspRenderer;
+		private final String _mvcActionCommandName;
+		private final OrganizationService _organizationService;
 		private boolean _showControls = true;
 		private boolean _showTitle = true;
 
@@ -265,23 +226,17 @@ public class OrganizationScreenNavigationEntry
 
 	}
 
-	private OrganizationScreenNavigationEntry(
-		JSPRenderer jspRenderer, OrganizationService organizationService,
-		String entryKey, String categoryKey, ItemSelector itemSelector,
-		String jspPath, String mvcActionCommandName, boolean showControls,
-		boolean showTitle,
-		BiFunction<User, Organization, Boolean> visibleBiFunction) {
-
-		_jspRenderer = jspRenderer;
-		_organizationService = organizationService;
-		_entryKey = entryKey;
-		_categoryKey = categoryKey;
-		_itemSelector = itemSelector;
-		_jspPath = jspPath;
-		_mvcActionCommandName = mvcActionCommandName;
-		_showControls = showControls;
-		_showTitle = showTitle;
-		_visibleBiFunction = visibleBiFunction;
+	private OrganizationScreenNavigationEntry(Builder builder) {
+		_categoryKey = builder._categoryKey;
+		_entryKey = builder._entryKey;
+		_itemSelector = builder._itemSelector;
+		_jspPath = builder._jspPath;
+		_jspRenderer = builder._jspRenderer;
+		_mvcActionCommandName = builder._mvcActionCommandName;
+		_organizationService = builder._organizationService;
+		_showControls = builder._showControls;
+		_showTitle = builder._showTitle;
+		_visibleBiFunction = builder._visibleBiFunction;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

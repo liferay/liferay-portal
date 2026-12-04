@@ -51,13 +51,8 @@ public class OrganizationScreenNavigationRegistrar {
 		_registerService(
 			ScreenNavigationEntry.class, 10,
 			_getBuilder(
-			).categoryKey(
-				UserScreenNavigationEntryConstants.CATEGORY_KEY_GENERAL
-			).entryKey(
-				"information"
-			).jspPath(
-				"/organization/information.jsp"
-			).mvcActionCommandName(
+				UserScreenNavigationEntryConstants.CATEGORY_KEY_GENERAL,
+				"information", "/organization/information.jsp",
 				"/users_admin/edit_organization"
 			).visibleBiFunction(
 				(user, organization) -> true
@@ -66,13 +61,8 @@ public class OrganizationScreenNavigationRegistrar {
 		_registerService(
 			ScreenNavigationEntry.class, 20,
 			_getBuilder(
-			).categoryKey(
-				UserScreenNavigationEntryConstants.CATEGORY_KEY_GENERAL
-			).entryKey(
-				"organization-site"
-			).jspPath(
-				"/organization/organization_site.jsp"
-			).mvcActionCommandName(
+				UserScreenNavigationEntryConstants.CATEGORY_KEY_GENERAL,
+				"organization-site", "/organization/organization_site.jsp",
 				"/users_admin/update_organization_organization_site"
 			).showControls(
 				false
@@ -105,26 +95,16 @@ public class OrganizationScreenNavigationRegistrar {
 		_registerService(
 			ScreenNavigationEntry.class, 30,
 			_getBuilder(
-			).categoryKey(
-				UserScreenNavigationEntryConstants.CATEGORY_KEY_GENERAL
-			).entryKey(
-				"security-questions"
-			).jspPath(
-				"/organization/reminder_queries.jsp"
-			).mvcActionCommandName(
+				UserScreenNavigationEntryConstants.CATEGORY_KEY_GENERAL,
+				"security-questions", "/organization/reminder_queries.jsp",
 				"/users_admin/update_organization_reminder_queries"
 			).build());
 
 		_registerService(
 			ScreenNavigationEntry.class, 10,
 			_getBuilder(
-			).categoryKey(
-				UserScreenNavigationEntryConstants.CATEGORY_KEY_CONTACT
-			).entryKey(
-				"addresses"
-			).jspPath(
-				"/organization/addresses.jsp"
-			).mvcActionCommandName(
+				UserScreenNavigationEntryConstants.CATEGORY_KEY_CONTACT,
+				"addresses", "/organization/addresses.jsp",
 				"/users_admin/update_contact_information"
 			).showControls(
 				false
@@ -135,13 +115,8 @@ public class OrganizationScreenNavigationRegistrar {
 		_registerService(
 			ScreenNavigationEntry.class, 20,
 			_getBuilder(
-			).categoryKey(
-				UserScreenNavigationEntryConstants.CATEGORY_KEY_CONTACT
-			).entryKey(
-				"contact-information"
-			).jspPath(
-				"/organization/contact_information.jsp"
-			).mvcActionCommandName(
+				UserScreenNavigationEntryConstants.CATEGORY_KEY_CONTACT,
+				"contact-information", "/organization/contact_information.jsp",
 				"/users_admin/update_contact_information"
 			).showControls(
 				false
@@ -150,13 +125,8 @@ public class OrganizationScreenNavigationRegistrar {
 		_registerService(
 			ScreenNavigationEntry.class, 30,
 			_getBuilder(
-			).categoryKey(
-				UserScreenNavigationEntryConstants.CATEGORY_KEY_CONTACT
-			).entryKey(
-				"opening-hours"
-			).jspPath(
-				"/organization/opening_hours.jsp"
-			).mvcActionCommandName(
+				UserScreenNavigationEntryConstants.CATEGORY_KEY_CONTACT,
+				"opening-hours", "/organization/opening_hours.jsp",
 				"/users_admin/update_contact_information"
 			).showControls(
 				false
@@ -172,15 +142,13 @@ public class OrganizationScreenNavigationRegistrar {
 		_serviceRegistrations.clear();
 	}
 
-	private OrganizationScreenNavigationEntry.Builder _getBuilder() {
-		return OrganizationScreenNavigationEntry.builder(
-		).itemSelector(
-			_itemSelector
-		).jspRenderer(
-			_jspRenderer
-		).organizationService(
-			_organizationService
-		);
+	private OrganizationScreenNavigationEntry.Builder _getBuilder(
+		String categoryKey, String entryKey, String jspPath,
+		String mvcActionCommandName) {
+
+		return new OrganizationScreenNavigationEntry.Builder(
+			categoryKey, entryKey, _itemSelector, jspPath, _jspRenderer,
+			mvcActionCommandName, _organizationService);
 	}
 
 	private <T> void _registerService(
