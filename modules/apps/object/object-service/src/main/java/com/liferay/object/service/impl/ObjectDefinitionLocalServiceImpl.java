@@ -1890,6 +1890,10 @@ public class ObjectDefinitionLocalServiceImpl
 			List<WorkflowDefinitionLink> workflowDefinitionLinks)
 		throws PortalException {
 
+		if (workflowDefinitionLinks == null) {
+			return;
+		}
+
 		Set<Long> oldWorkflowDefinitionLinkIds = new HashSet<>(
 			TransformUtil.transform(
 				_workflowDefinitionLinkLocalService.getWorkflowDefinitionLinks(
@@ -4072,6 +4076,10 @@ public class ObjectDefinitionLocalServiceImpl
 			List<ObjectDefinitionSetting> objectDefinitionSettings,
 			String scope, List<WorkflowDefinitionLink> workflowDefinitionLinks)
 		throws PortalException {
+
+		if (workflowDefinitionLinks == null) {
+			return;
+		}
 
 		for (WorkflowDefinitionLink workflowDefinitionLink :
 				workflowDefinitionLinks) {

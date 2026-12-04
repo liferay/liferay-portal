@@ -38,12 +38,12 @@ public class WorkflowDefinitionLinkUtil {
 				WorkflowDefinitionLink[] workflowDefinitionLinks)
 		throws Exception {
 
+		if (workflowDefinitionLinks == null) {
+			return null;
+		}
+
 		List<com.liferay.portal.kernel.model.WorkflowDefinitionLink>
 			serviceBuilderWorkflowDefinitionLinks = new ArrayList<>();
-
-		if (workflowDefinitionLinks == null) {
-			return serviceBuilderWorkflowDefinitionLinks;
-		}
 
 		for (WorkflowDefinitionLink workflowDefinitionLink :
 				workflowDefinitionLinks) {
