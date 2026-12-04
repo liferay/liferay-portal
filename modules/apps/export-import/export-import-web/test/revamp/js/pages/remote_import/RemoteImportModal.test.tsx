@@ -5,7 +5,7 @@
 
 // eslint-disable-next-line @liferay/portal/no-cross-module-deep-import
 import {checkAccessibility} from '@liferay/layout-js-components-web/test/__lib__/index';
-import {render, screen} from '@testing-library/react';
+import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import fetch from 'jest-fetch-mock';
 import React from 'react';
@@ -24,17 +24,27 @@ type MockResponse = {body: string; init?: {status: number}};
 function mockFetch({
 	remoteImportProcessResponses = [],
 	remoteInstances = REMOTE_INSTANCES,
+	remoteInstancesResponse,
 }: {
 	remoteImportProcessResponses?: MockResponse[];
 	remoteInstances?: typeof REMOTE_INSTANCES;
+	remoteInstancesResponse?: MockResponse;
 } = {}) {
 	fetch.mockResponse(async (request) => {
 		if (request.url.includes('/o/remote-instances')) {
+			if (remoteInstancesResponse) {
+				return {
+					body: remoteInstancesResponse.body,
+					...remoteInstancesResponse.init,
+				};
+			}
+
 			return {
 				body: JSON.stringify({
 					items: remoteInstances,
 					lastPage: 1,
 					page: 1,
+					totalCount: remoteInstances.length,
 				}),
 				headers: {'Content-Type': 'application/json'},
 			};
@@ -61,7 +71,7 @@ function renderModal() {
 }
 
 async function selectRemoteEnvironment(name: string) {
-	await userEvent.click(screen.getByLabelText(/^remote-environments/));
+	await userEvent.click(await screen.findByLabelText(/^remote-environments/));
 
 	await userEvent.click(
 		await screen.findByRole('option', {name}, {timeout: 2000})
@@ -104,7 +114,42 @@ describe('RemoteImportModal', () => {
 
 		const {container} = renderModal();
 
+		await screen.findByLabelText(/^remote-environments/);
+
 		await checkAccessibility({bestPractices: true, context: container});
+	});
+
+	it('explains when there are no remote environments', async () => {
+		mockFetch({remoteInstances: []});
+
+		renderModal();
+
+		expect(
+			await screen.findByText('no-remote-environments-have-been-added')
+		).toBeInTheDocument();
+		expect(
+			screen.queryByLabelText(/^remote-environments/)
+		).not.toBeInTheDocument();
+		expect(screen.getByRole('button', {name: 'execute'})).toBeDisabled();
+	});
+
+	it('shows the error when the remote environments cannot be loaded', async () => {
+		mockFetch({
+			remoteInstancesResponse: {
+				body: JSON.stringify({title: 'Forbidden'}),
+				init: {status: 403},
+			},
+		});
+
+		renderModal();
+
+		expect(await screen.findByRole('alert')).toHaveTextContent('Forbidden');
+		expect(
+			screen.queryByText('no-remote-environments-have-been-added')
+		).not.toBeInTheDocument();
+		expect(
+			screen.queryByLabelText(/^remote-environments/)
+		).not.toBeInTheDocument();
 	});
 
 	it('requires at least one remote environment', async () => {
@@ -112,11 +157,11 @@ describe('RemoteImportModal', () => {
 
 		renderModal();
 
-		expect(screen.getByText('execute').closest('button')).toBeDisabled();
+		expect(screen.getByRole('button', {name: 'execute'})).toBeDisabled();
 
 		await selectRemoteEnvironment('UAT');
 
-		expect(screen.getByText('execute').closest('button')).toBeEnabled();
+		expect(screen.getByRole('button', {name: 'execute'})).toBeEnabled();
 	});
 
 	it('sends the export once to the selected remote environment', async () => {
@@ -129,7 +174,7 @@ describe('RemoteImportModal', () => {
 		await selectRemoteEnvironment('UAT');
 		await selectRemoteEnvironment('UAT');
 
-		await userEvent.click(screen.getByText('execute'));
+		await userEvent.click(screen.getByRole('button', {name: 'execute'}));
 
 		expect(closeModal).toHaveBeenCalled();
 		expect(getRemoteImportProcessRequestBodies()).toEqual([
@@ -159,7 +204,7 @@ describe('RemoteImportModal', () => {
 		await selectRemoteEnvironment('Production');
 		await selectRemoteEnvironment('UAT');
 
-		await userEvent.click(screen.getByText('execute'));
+		await userEvent.click(screen.getByRole('button', {name: 'execute'}));
 
 		expect(closeModal).toHaveBeenCalled();
 		expect(getRemoteImportProcessRequestBodies()).toEqual([
@@ -198,7 +243,7 @@ describe('RemoteImportModal', () => {
 		await selectRemoteEnvironment('Production');
 		await selectRemoteEnvironment('UAT');
 
-		await userEvent.click(screen.getByText('execute'));
+		await userEvent.click(screen.getByRole('button', {name: 'execute'}));
 
 		expect(closeModal).not.toHaveBeenCalled();
 		expect(Liferay.Util.openToast).toHaveBeenCalledTimes(1);
@@ -210,6 +255,80 @@ describe('RemoteImportModal', () => {
 		expect(screen.getByRole('alert')).toBeInTheDocument();
 		expect(screen.getByText('Production')).toBeInTheDocument();
 		expect(screen.queryByText('UAT')).not.toBeInTheDocument();
+	});
+
+	it('sends the export again only to the remote environments that failed', async () => {
+		mockFetch({
+			remoteImportProcessResponses: [
+				{
+					body: JSON.stringify({
+						title: 'The remote instance does not exist',
+					}),
+					init: {status: 400},
+				},
+				{body: JSON.stringify({id: 8})},
+				{body: JSON.stringify({id: 9})},
+			],
+		});
+
+		const {closeModal} = renderModal();
+
+		await selectRemoteEnvironment('Production');
+		await selectRemoteEnvironment('UAT');
+
+		await userEvent.click(screen.getByRole('button', {name: 'execute'}));
+
+		expect(closeModal).not.toHaveBeenCalled();
+
+		await userEvent.click(screen.getByRole('button', {name: 'execute'}));
+
+		expect(closeModal).toHaveBeenCalled();
+		expect(getRemoteImportProcessRequestBodies()).toEqual([
+			{
+				exportProcessId: 99,
+				r_remoteInstanceToRemoteImportProcesses_c_remoteInstanceId: 1,
+			},
+			{
+				exportProcessId: 99,
+				r_remoteInstanceToRemoteImportProcesses_c_remoteInstanceId: 2,
+			},
+			{
+				exportProcessId: 99,
+				r_remoteInstanceToRemoteImportProcesses_c_remoteInstanceId: 1,
+			},
+		]);
+	});
+
+	it('lists every remote environment that failed', async () => {
+		mockFetch({
+			remoteImportProcessResponses: [
+				{
+					body: JSON.stringify({
+						title: 'The remote instance does not exist',
+					}),
+					init: {status: 400},
+				},
+				{
+					body: JSON.stringify({
+						title: 'The remote instance does not exist',
+					}),
+					init: {status: 400},
+				},
+			],
+		});
+
+		const {closeModal} = renderModal();
+
+		await selectRemoteEnvironment('Production');
+		await selectRemoteEnvironment('UAT');
+
+		await userEvent.click(screen.getByRole('button', {name: 'execute'}));
+
+		expect(closeModal).not.toHaveBeenCalled();
+		expect(Liferay.Util.openToast).not.toHaveBeenCalled();
+		expect(
+			within(screen.getByRole('alert')).getAllByRole('listitem')
+		).toHaveLength(2);
 	});
 
 	it('keeps the modal open when no remote import can be added', async () => {
@@ -228,7 +347,7 @@ describe('RemoteImportModal', () => {
 
 		await selectRemoteEnvironment('UAT');
 
-		await userEvent.click(screen.getByText('execute'));
+		await userEvent.click(screen.getByRole('button', {name: 'execute'}));
 
 		expect(closeModal).not.toHaveBeenCalled();
 		expect(Liferay.Util.openToast).not.toHaveBeenCalled();
