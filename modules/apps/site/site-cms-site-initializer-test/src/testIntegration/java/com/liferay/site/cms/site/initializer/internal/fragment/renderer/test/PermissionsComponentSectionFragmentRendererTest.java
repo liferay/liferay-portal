@@ -23,6 +23,7 @@ import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.test.util.ObjectEntryFolderTestUtil;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.User;
@@ -136,6 +137,9 @@ public class PermissionsComponentSectionFragmentRendererTest {
 
 		Assert.assertEquals(redirect, props.get("backURL"));
 		Assert.assertEquals(
+			objectEntryFolder.getExternalReferenceCode(),
+			props.get("classExternalReferenceCode"));
+		Assert.assertEquals(
 			ObjectEntryFolder.class.getName(), props.get("className"));
 		Assert.assertEquals(
 			objectEntryFolder.getObjectEntryFolderId(), props.get("classPK"));
@@ -184,6 +188,8 @@ public class PermissionsComponentSectionFragmentRendererTest {
 			RandomTestUtil.randomString());
 
 		Assert.assertEquals(Collections.emptyMap(), props.get("actions"));
+		Assert.assertEquals(
+			StringPool.BLANK, props.get("classExternalReferenceCode"));
 		Assert.assertEquals(
 			Collections.emptyList(), props.get("defaultSections"));
 		Assert.assertArrayEquals(

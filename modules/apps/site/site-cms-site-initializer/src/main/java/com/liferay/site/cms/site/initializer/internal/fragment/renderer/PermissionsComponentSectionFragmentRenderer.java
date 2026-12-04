@@ -11,6 +11,7 @@ import com.liferay.object.constants.ObjectEntryFolderConstants;
 import com.liferay.object.entry.folder.util.ObjectEntryFolderUtil;
 import com.liferay.object.model.ObjectEntryFolder;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
@@ -142,6 +143,21 @@ public class PermissionsComponentSectionFragmentRenderer
 			"backURL",
 			_portal.escapeRedirect(
 				ParamUtil.getString(httpServletRequest, "redirect"))
+		).put(
+			"classExternalReferenceCode",
+			() -> {
+				if (!Objects.equals(
+						className, ObjectEntryFolder.class.getName())) {
+
+					return StringPool.BLANK;
+				}
+
+				ObjectEntryFolder objectEntryFolder =
+					_objectEntryFolderLocalService.getObjectEntryFolder(
+						classPK);
+
+				return objectEntryFolder.getExternalReferenceCode();
+			}
 		).put(
 			"className", className
 		).put(
