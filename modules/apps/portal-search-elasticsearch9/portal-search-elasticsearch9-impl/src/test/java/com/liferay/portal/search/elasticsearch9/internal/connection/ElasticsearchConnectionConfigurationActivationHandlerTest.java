@@ -149,6 +149,30 @@ public class ElasticsearchConnectionConfigurationActivationHandlerTest {
 		Assert.assertEquals(proxyUserName, proxyConfig.getUserName());
 	}
 
+	@Test
+	public void testDeactivate() {
+		String connectionId = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_elasticsearchConnectionConfiguration.connectionId()
+		).thenReturn(
+			connectionId
+		);
+
+		_elasticsearchConnectionConfigurationActivationHandler.activate(
+			new HashMap<>());
+
+		Assert.assertNotNull(
+			_elasticsearchConnectionManager.getElasticsearchConnection(
+				connectionId));
+
+		_elasticsearchConnectionConfigurationActivationHandler.deactivate();
+
+		Assert.assertNull(
+			_elasticsearchConnectionManager.getElasticsearchConnection(
+				connectionId));
+	}
+
 	private ElasticsearchConnectionManager
 		_createElasticsearchConnectionManager() {
 
