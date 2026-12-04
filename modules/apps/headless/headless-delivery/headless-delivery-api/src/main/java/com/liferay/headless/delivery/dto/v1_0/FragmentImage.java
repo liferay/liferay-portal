@@ -152,6 +152,57 @@ public class FragmentImage implements Serializable {
 		_fragmentImageClassPKReferenceSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "The fragment image's Adaptive Media configuration for different viewports."
+	)
+	@Valid
+	public FragmentImageConfiguration getFragmentImageConfiguration() {
+		if (_fragmentImageConfigurationSupplier != null) {
+			fragmentImageConfiguration =
+				_fragmentImageConfigurationSupplier.get();
+
+			_fragmentImageConfigurationSupplier = null;
+		}
+
+		return fragmentImageConfiguration;
+	}
+
+	public void setFragmentImageConfiguration(
+		FragmentImageConfiguration fragmentImageConfiguration) {
+
+		this.fragmentImageConfiguration = fragmentImageConfiguration;
+
+		_fragmentImageConfigurationSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setFragmentImageConfiguration(
+		UnsafeSupplier<FragmentImageConfiguration, Exception>
+			fragmentImageConfigurationUnsafeSupplier) {
+
+		_fragmentImageConfigurationSupplier = () -> {
+			try {
+				return fragmentImageConfigurationUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "The fragment image's Adaptive Media configuration for different viewports."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected FragmentImageConfiguration fragmentImageConfiguration;
+
+	@JsonIgnore
+	private Supplier<FragmentImageConfiguration>
+		_fragmentImageConfigurationSupplier;
+
+	@io.swagger.v3.oas.annotations.media.Schema(
 		description = "The fragment image's title."
 	)
 	@Valid
@@ -289,6 +340,19 @@ public class FragmentImage implements Serializable {
 			sb.append("\"fragmentImageClassPKReference\": ");
 
 			sb.append(String.valueOf(fragmentImageClassPKReference));
+		}
+
+		FragmentImageConfiguration fragmentImageConfiguration =
+			getFragmentImageConfiguration();
+
+		if (fragmentImageConfiguration != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"fragmentImageConfiguration\": ");
+
+			sb.append(String.valueOf(fragmentImageConfiguration));
 		}
 
 		Object title = getTitle();
@@ -437,4 +501,4 @@ public class FragmentImage implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1922961201
+// LIFERAY-REST-BUILDER-HASH:-269642878

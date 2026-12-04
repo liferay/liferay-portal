@@ -25,6 +25,27 @@ public class FragmentImageConfiguration implements Cloneable, Serializable {
 		return FragmentImageConfigurationSerDes.toDTO(json);
 	}
 
+	public String getDesktop() {
+		return desktop;
+	}
+
+	public void setDesktop(String desktop) {
+		this.desktop = desktop;
+	}
+
+	public void setDesktop(
+		UnsafeSupplier<String, Exception> desktopUnsafeSupplier) {
+
+		try {
+			desktop = desktopUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected String desktop;
+
 	public String getLandscapeMobile() {
 		return landscapeMobile;
 	}
@@ -124,4 +145,4 @@ public class FragmentImageConfiguration implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:2010768767
+// LIFERAY-REST-BUILDER-HASH:-1905422830

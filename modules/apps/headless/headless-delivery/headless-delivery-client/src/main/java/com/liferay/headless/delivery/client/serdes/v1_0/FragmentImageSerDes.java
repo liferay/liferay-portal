@@ -69,6 +69,17 @@ public class FragmentImageSerDes {
 					fragmentImage.getFragmentImageClassPKReference()));
 		}
 
+		if (fragmentImage.getFragmentImageConfiguration() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"fragmentImageConfiguration\": ");
+
+			sb.append(
+				String.valueOf(fragmentImage.getFragmentImageConfiguration()));
+		}
+
 		if (fragmentImage.getTitle() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -126,6 +137,15 @@ public class FragmentImageSerDes {
 					fragmentImage.getFragmentImageClassPKReference()));
 		}
 
+		if (fragmentImage.getFragmentImageConfiguration() == null) {
+			map.put("fragmentImageConfiguration", null);
+		}
+		else {
+			map.put(
+				"fragmentImageConfiguration",
+				String.valueOf(fragmentImage.getFragmentImageConfiguration()));
+		}
+
 		if (fragmentImage.getTitle() == null) {
 			map.put("title", null);
 		}
@@ -166,6 +186,11 @@ public class FragmentImageSerDes {
 
 				return false;
 			}
+			else if (Objects.equals(
+						jsonParserFieldName, "fragmentImageConfiguration")) {
+
+				return false;
+			}
 			else if (Objects.equals(jsonParserFieldName, "title")) {
 				return false;
 			}
@@ -192,6 +217,15 @@ public class FragmentImageSerDes {
 				if (jsonParserFieldValue != null) {
 					fragmentImage.setFragmentImageClassPKReference(
 						FragmentImageClassPKReferenceSerDes.toDTO(
+							(String)jsonParserFieldValue));
+				}
+			}
+			else if (Objects.equals(
+						jsonParserFieldName, "fragmentImageConfiguration")) {
+
+				if (jsonParserFieldValue != null) {
+					fragmentImage.setFragmentImageConfiguration(
+						FragmentImageConfigurationSerDes.toDTO(
 							(String)jsonParserFieldValue));
 				}
 			}
@@ -292,4 +326,4 @@ public class FragmentImageSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:867080409
+// LIFERAY-REST-BUILDER-HASH:1105009798

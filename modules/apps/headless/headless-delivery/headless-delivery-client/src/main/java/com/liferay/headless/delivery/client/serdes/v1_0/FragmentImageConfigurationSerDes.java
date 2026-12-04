@@ -51,6 +51,20 @@ public class FragmentImageConfigurationSerDes {
 
 		sb.append("{");
 
+		if (fragmentImageConfiguration.getDesktop() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"desktop\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(fragmentImageConfiguration.getDesktop()));
+
+			sb.append("\"");
+		}
+
 		if (fragmentImageConfiguration.getLandscapeMobile() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -115,6 +129,15 @@ public class FragmentImageConfigurationSerDes {
 
 		Map<String, String> map = new TreeMap<>();
 
+		if (fragmentImageConfiguration.getDesktop() == null) {
+			map.put("desktop", null);
+		}
+		else {
+			map.put(
+				"desktop",
+				String.valueOf(fragmentImageConfiguration.getDesktop()));
+		}
+
 		if (fragmentImageConfiguration.getLandscapeMobile() == null) {
 			map.put("landscapeMobile", null);
 		}
@@ -161,7 +184,10 @@ public class FragmentImageConfigurationSerDes {
 
 		@Override
 		protected boolean parseMaps(String jsonParserFieldName) {
-			if (Objects.equals(jsonParserFieldName, "landscapeMobile")) {
+			if (Objects.equals(jsonParserFieldName, "desktop")) {
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "landscapeMobile")) {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "portraitMobile")) {
@@ -179,7 +205,13 @@ public class FragmentImageConfigurationSerDes {
 			FragmentImageConfiguration fragmentImageConfiguration,
 			String jsonParserFieldName, Object jsonParserFieldValue) {
 
-			if (Objects.equals(jsonParserFieldName, "landscapeMobile")) {
+			if (Objects.equals(jsonParserFieldName, "desktop")) {
+				if (jsonParserFieldValue != null) {
+					fragmentImageConfiguration.setDesktop(
+						(String)jsonParserFieldValue);
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "landscapeMobile")) {
 				if (jsonParserFieldValue != null) {
 					fragmentImageConfiguration.setLandscapeMobile(
 						(String)jsonParserFieldValue);
@@ -284,4 +316,4 @@ public class FragmentImageConfigurationSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1658999299
+// LIFERAY-REST-BUILDER-HASH:1424804416

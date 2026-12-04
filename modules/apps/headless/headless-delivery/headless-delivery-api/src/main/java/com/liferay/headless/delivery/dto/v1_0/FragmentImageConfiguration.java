@@ -58,6 +58,51 @@ public class FragmentImageConfiguration implements Serializable {
 	}
 
 	@io.swagger.v3.oas.annotations.media.Schema(
+		description = "The desktop configuration of the fragment image."
+	)
+	public String getDesktop() {
+		if (_desktopSupplier != null) {
+			desktop = _desktopSupplier.get();
+
+			_desktopSupplier = null;
+		}
+
+		return desktop;
+	}
+
+	public void setDesktop(String desktop) {
+		this.desktop = desktop;
+
+		_desktopSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setDesktop(
+		UnsafeSupplier<String, Exception> desktopUnsafeSupplier) {
+
+		_desktopSupplier = () -> {
+			try {
+				return desktopUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField(
+		description = "The desktop configuration of the fragment image."
+	)
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected String desktop;
+
+	@JsonIgnore
+	private Supplier<String> _desktopSupplier;
+
+	@io.swagger.v3.oas.annotations.media.Schema(
 		description = "The landscape mobile configuration of the fragment image."
 	)
 	public String getLandscapeMobile() {
@@ -220,6 +265,22 @@ public class FragmentImageConfiguration implements Serializable {
 		StringBundler sb = new StringBundler();
 
 		sb.append("{");
+
+		String desktop = getDesktop();
+
+		if (desktop != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"desktop\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(desktop));
+
+			sb.append("\"");
+		}
 
 		String landscapeMobile = getLandscapeMobile();
 
@@ -391,4 +452,4 @@ public class FragmentImageConfiguration implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-702313978
+// LIFERAY-REST-BUILDER-HASH:-432940704

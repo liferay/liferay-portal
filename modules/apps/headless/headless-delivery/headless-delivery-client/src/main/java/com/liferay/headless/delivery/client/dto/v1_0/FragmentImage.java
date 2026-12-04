@@ -71,6 +71,31 @@ public class FragmentImage implements Cloneable, Serializable {
 
 	protected FragmentImageClassPKReference fragmentImageClassPKReference;
 
+	public FragmentImageConfiguration getFragmentImageConfiguration() {
+		return fragmentImageConfiguration;
+	}
+
+	public void setFragmentImageConfiguration(
+		FragmentImageConfiguration fragmentImageConfiguration) {
+
+		this.fragmentImageConfiguration = fragmentImageConfiguration;
+	}
+
+	public void setFragmentImageConfiguration(
+		UnsafeSupplier<FragmentImageConfiguration, Exception>
+			fragmentImageConfigurationUnsafeSupplier) {
+
+		try {
+			fragmentImageConfiguration =
+				fragmentImageConfigurationUnsafeSupplier.get();
+		}
+		catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	protected FragmentImageConfiguration fragmentImageConfiguration;
+
 	public Object getTitle() {
 		return title;
 	}
@@ -143,4 +168,4 @@ public class FragmentImage implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1719945190
+// LIFERAY-REST-BUILDER-HASH:-1689697646
