@@ -616,7 +616,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.diff.impl.jar!html5diff.jar</file-name>
+				<file-name>com.liferay.diff.api.jar!html5diff.jar</file-name>
 				<version>1.4.5</version>
 				<project-name>HTML5Diff</project-name>
 				<project-url>https://github.com/SchweizerischeBundesbahnen/html5diff</project-url>
@@ -628,7 +628,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.diff.impl.jar!java-diff.jar</file-name>
+				<file-name>com.liferay.diff.api.jar!java-diff.jar</file-name>
 				<version>1.1</version>
 				<project-name>Java Diff</project-name>
 				<project-url>http://incava.org/projects/java/java-diff/</project-url>
@@ -640,7 +640,7 @@
 				</licenses>
 			</library>
 			<library>
-				<file-name>com.liferay.diff.impl.jar!neko-htmlunit.jar</file-name>
+				<file-name>com.liferay.diff.api.jar!neko-htmlunit.jar</file-name>
 				<version>4.21.0</version>
 				<project-name>HtmlUnit NekoHtml</project-name>
 				<project-url>https://www.htmlunit.org</project-url>
