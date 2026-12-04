@@ -154,7 +154,11 @@ public class FragmentResourceImpl
 				return HashMapBuilder.<String, Serializable>put(
 					"filter",
 					() -> {
-						if (ExportImportThreadLocal.isStagingInProcess()) {
+						if (ExportImportThreadLocal.isStagingInProcess() ||
+							Validator.isNull(
+								portletDataContext.
+									getExportImportProcessId())) {
+
 							return null;
 						}
 

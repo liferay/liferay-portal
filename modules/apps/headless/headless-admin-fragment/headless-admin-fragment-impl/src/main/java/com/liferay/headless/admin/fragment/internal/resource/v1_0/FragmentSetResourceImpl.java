@@ -34,6 +34,7 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.vulcan.crud.VulcanCRUDItemDelegate;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
@@ -167,7 +168,11 @@ public class FragmentSetResourceImpl
 				return HashMapBuilder.<String, Serializable>put(
 					"filter",
 					() -> {
-						if (ExportImportThreadLocal.isStagingInProcess()) {
+						if (ExportImportThreadLocal.isStagingInProcess() ||
+							Validator.isNull(
+								portletDataContext.
+									getExportImportProcessId())) {
+
 							return null;
 						}
 
