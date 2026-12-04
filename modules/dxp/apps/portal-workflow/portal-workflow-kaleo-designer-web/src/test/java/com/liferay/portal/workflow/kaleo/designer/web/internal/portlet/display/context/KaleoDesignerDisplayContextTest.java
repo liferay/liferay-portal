@@ -31,6 +31,7 @@ import com.liferay.portal.workflow.kaleo.model.KaleoDefinitionVersion;
 import com.liferay.portal.workflow.kaleo.runtime.action.ActionExecutorManager;
 import com.liferay.portal.workflow.kaleo.service.KaleoDefinitionVersionLocalService;
 
+import jakarta.portlet.RenderParameters;
 import jakarta.portlet.RenderRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -139,6 +140,27 @@ public class KaleoDesignerDisplayContextTest {
 	}
 
 	@Test
+	public void testGetMCPServersURL() {
+		String mcpServersURL = RandomTestUtil.randomString();
+		Portal portal = PortalUtil.getPortal();
+
+		Mockito.when(
+			portal.escapeRedirect(mcpServersURL)
+		).thenReturn(
+			mcpServersURL
+		);
+
+		Assert.assertEquals(
+			mcpServersURL,
+			_kaleoDesignerDisplayContext.getMCPServersURL(
+				_getRenderRequest(mcpServersURL)));
+
+		Assert.assertNull(
+			_kaleoDesignerDisplayContext.getMCPServersURL(
+				_getRenderRequest(RandomTestUtil.randomString())));
+	}
+
+	@Test
 	public void testIsReadOnly() throws Exception {
 		_isReadOnly(false);
 		_isReadOnly(true);
@@ -161,6 +183,27 @@ public class KaleoDesignerDisplayContextTest {
 				"version", "1.0"
 			)
 		);
+	}
+
+	private RenderRequest _getRenderRequest(String mcpServersURL) {
+		RenderRequest renderRequest = Mockito.mock(RenderRequest.class);
+
+		RenderParameters renderParameters = Mockito.mock(
+			RenderParameters.class);
+
+		Mockito.when(
+			renderParameters.getValue("mcpServersURL")
+		).thenReturn(
+			mcpServersURL
+		);
+
+		Mockito.when(
+			renderRequest.getRenderParameters()
+		).thenReturn(
+			renderParameters
+		);
+
+		return renderRequest;
 	}
 
 	private void _isReadOnly(boolean system) throws Exception {

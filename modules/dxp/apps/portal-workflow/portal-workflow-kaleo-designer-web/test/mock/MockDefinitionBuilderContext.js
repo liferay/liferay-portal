@@ -8,7 +8,11 @@ import {ReactFlowProvider} from 'react-flow-renderer';
 
 import {DefinitionBuilderContextProvider} from '../../src/main/resources/META-INF/resources/designer/js/definition-builder/DefinitionBuilderContext';
 
-export default function MockDefinitionBuilderContext({children}) {
+export default function MockDefinitionBuilderContext({
+	children,
+	mockAccountEntryId = 0,
+	mockMCPServersURL = '',
+}) {
 	const [blockingError, setBlockingError] = useState({});
 	const [selectedLanguageId, setSelectedLanguageId] = useState('');
 	const [translations, setTranslations] = useState({});
@@ -19,9 +23,11 @@ export default function MockDefinitionBuilderContext({children}) {
 		useState([{}]);
 
 	const contextProps = {
+		accountEntryId: mockAccountEntryId,
 		blockingError,
 		defaultLanguageId: themeDisplay.getLanguageId(),
 		definitionTitleTranslations,
+		mcpServersURL: mockMCPServersURL,
 		selectedLanguageId,
 		setBlockingError,
 		setDefinitionTitleTranslations,
