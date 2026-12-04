@@ -5,6 +5,7 @@
 
 import fg from 'fast-glob';
 import path from 'path';
+import {pathToFileURL} from 'url';
 
 import {MODULES_DIR} from '../../locations.mjs';
 import print from '../../print.mjs';
@@ -22,7 +23,9 @@ export default async function formatAPISubmodules() {
 
 	const configs = await Promise.all(
 		nodeScriptConfigs.map(async (configPath) => {
-			const module = await import(path.join(MODULES_DIR, configPath));
+			const module = await import(
+				pathToFileURL(path.join(MODULES_DIR, configPath)).href
+			);
 
 			return {config: module.default, path: configPath};
 		})
