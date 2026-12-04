@@ -11,6 +11,7 @@ import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
 import com.liferay.frontend.data.set.test.util.FrontendDataSetTestUtil;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
 import com.liferay.object.constants.ObjectFolderConstants;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -21,10 +22,10 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.Sync;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -184,33 +185,30 @@ public class ViewAllSectionDisplayContextTest
 			},
 			fdsActionDropdownItems);
 		assertUpdateDatesFDSActionDropdownItem(fdsActionDropdownItems.get(10));
-	}
 
-	@FeatureFlag("LPD-103654")
-	@Test
-	@TestInfo("LPD-118339")
-	public void testGetFDSActionDropdownItemsWithSubscriptionsEnabled()
-		throws Exception {
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					true, "LPD-103654")) {
 
-		List<FDSActionDropdownItem> fdsActionDropdownItems =
-			getFDSActionDropdownItems();
+			fdsActionDropdownItems = getFDSActionDropdownItems();
 
-		assertFDSActionDropdownItemIds(
-			new String[] {
-				"editFolder", "actionLink", "edit-image", "view-content",
-				"view-file", "actionLinkFolder", "show-details", "translate",
-				"download", "expire", "update-dates-menu", "subscribe",
-				"unsubscribe", "version-history", "move", "copy-menu",
-				"export-for-translation", "import-translation", "share",
-				"permissions-menu", "delete"
-			},
-			fdsActionDropdownItems);
-		FrontendDataSetTestUtil.assertFDSActionDropdownItem(
-			"bell-on", "subscribe", "Subscribe", "post",
-			fdsActionDropdownItems.get(11));
-		FrontendDataSetTestUtil.assertFDSActionDropdownItem(
-			"bell-off", "unsubscribe", "Unsubscribe", "post",
-			fdsActionDropdownItems.get(12));
+			assertFDSActionDropdownItemIds(
+				new String[] {
+					"editFolder", "actionLink", "edit-image", "view-content",
+					"view-file", "actionLinkFolder", "show-details",
+					"translate", "download", "expire", "update-dates-menu",
+					"subscribe", "unsubscribe", "version-history", "move",
+					"copy-menu", "export-for-translation", "import-translation",
+					"share", "permissions-menu", "delete"
+				},
+				fdsActionDropdownItems);
+			FrontendDataSetTestUtil.assertFDSActionDropdownItem(
+				"bell-on", "subscribe", "Subscribe", "post",
+				fdsActionDropdownItems.get(11));
+			FrontendDataSetTestUtil.assertFDSActionDropdownItem(
+				"bell-off", "unsubscribe", "Unsubscribe", "post",
+				fdsActionDropdownItems.get(12));
+		}
 	}
 
 	@Override

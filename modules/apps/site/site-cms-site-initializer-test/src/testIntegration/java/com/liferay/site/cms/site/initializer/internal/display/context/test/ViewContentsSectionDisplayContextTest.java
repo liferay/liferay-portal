@@ -12,6 +12,7 @@ import com.liferay.frontend.data.set.test.util.FrontendDataSetTestUtil;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
 import com.liferay.object.constants.ObjectFolderConstants;
 import com.liferay.object.model.ObjectEntryFolder;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -21,6 +22,7 @@ import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.Sync;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
 import com.liferay.portal.test.rule.FeatureFlag;
@@ -255,6 +257,30 @@ public class ViewContentsSectionDisplayContextTest
 		Assert.assertEquals(
 			fdsActionDropdownItems.toString(), 17,
 			fdsActionDropdownItems.size());
+
+		try (SafeCloseable safeCloseable =
+				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
+					true, "LPD-103654")) {
+
+			fdsActionDropdownItems = getFDSActionDropdownItems();
+
+			assertFDSActionDropdownItemIds(
+				new String[] {
+					"editFolder", "actionLink", "view-content", "view-file",
+					"actionLinkFolder", "show-details", "translate", "expire",
+					"update-dates-menu", "subscribe", "unsubscribe",
+					"version-history", "move", "copy-menu",
+					"export-for-translation", "import-translation", "share",
+					"permissions-menu", "delete"
+				},
+				fdsActionDropdownItems);
+			FrontendDataSetTestUtil.assertFDSActionDropdownItem(
+				"bell-on", "subscribe", "Subscribe", "post",
+				fdsActionDropdownItems.get(9));
+			FrontendDataSetTestUtil.assertFDSActionDropdownItem(
+				"bell-off", "unsubscribe", "Unsubscribe", "post",
+				fdsActionDropdownItems.get(10));
+		}
 	}
 
 	@FeatureFlags(
@@ -314,33 +340,6 @@ public class ViewContentsSectionDisplayContextTest
 		Assert.assertEquals(
 			fdsActionDropdownItems.toString(), 18,
 			fdsActionDropdownItems.size());
-	}
-
-	@FeatureFlag("LPD-103654")
-	@Test
-	@TestInfo("LPD-118339")
-	public void testGetFDSActionDropdownItemsWithSubscriptionsEnabled()
-		throws Exception {
-
-		List<FDSActionDropdownItem> fdsActionDropdownItems =
-			getFDSActionDropdownItems();
-
-		assertFDSActionDropdownItemIds(
-			new String[] {
-				"editFolder", "actionLink", "view-content", "view-file",
-				"actionLinkFolder", "show-details", "translate", "expire",
-				"update-dates-menu", "subscribe", "unsubscribe",
-				"version-history", "move", "copy-menu",
-				"export-for-translation", "import-translation", "share",
-				"permissions-menu", "delete"
-			},
-			fdsActionDropdownItems);
-		FrontendDataSetTestUtil.assertFDSActionDropdownItem(
-			"bell-on", "subscribe", "Subscribe", "post",
-			fdsActionDropdownItems.get(9));
-		FrontendDataSetTestUtil.assertFDSActionDropdownItem(
-			"bell-off", "unsubscribe", "Unsubscribe", "post",
-			fdsActionDropdownItems.get(10));
 	}
 
 	@Override
