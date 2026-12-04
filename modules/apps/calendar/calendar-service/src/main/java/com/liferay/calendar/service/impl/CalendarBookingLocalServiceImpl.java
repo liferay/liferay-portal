@@ -2164,7 +2164,7 @@ public class CalendarBookingLocalServiceImpl
 					notificationType, notificationTemplateType, calendarBooking,
 					recipientUser, serviceContext);
 
-			_sendNotificationByType(
+			_sendNotification(
 				senderUser.getEmailAddress(), resourceName,
 				notificationRecipient, notificationTemplateContext,
 				notificationType);
@@ -2187,7 +2187,7 @@ public class CalendarBookingLocalServiceImpl
 						notificationType, notificationTemplateType,
 						calendarBooking, user, serviceContext);
 
-				_sendNotificationByType(
+				_sendNotification(
 					senderUser.getEmailAddress(), senderUser.getFullName(),
 					notificationRecipient, notificationTemplateContext,
 					notificationType);
@@ -2239,7 +2239,7 @@ public class CalendarBookingLocalServiceImpl
 					calendarBooking, NotificationTemplateType.REMINDER,
 					notificationType, null, null, user);
 
-			_sendNotificationByType(
+			_sendNotification(
 				user.getEmailAddress(), user.getFullName(),
 				notificationRecipient, notificationTemplateContext,
 				notificationType);
@@ -2332,7 +2332,7 @@ public class CalendarBookingLocalServiceImpl
 		}
 	}
 
-	private void _sendNotificationByType(
+	private void _sendNotification(
 			String fromAddress, String fromName,
 			NotificationRecipient notificationRecipient,
 			NotificationTemplateContext notificationTemplateContext,
