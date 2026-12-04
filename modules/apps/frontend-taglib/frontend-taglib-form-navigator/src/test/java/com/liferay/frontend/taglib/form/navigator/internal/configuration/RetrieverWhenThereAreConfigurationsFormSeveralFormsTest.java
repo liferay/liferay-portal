@@ -38,7 +38,7 @@ public class RetrieverWhenThereAreConfigurationsFormSeveralFormsTest
 				"general=formNavigatorEntryKey1,formNavigatorEntryKey2," +
 					"formNavigatorEntryKey3"
 			});
-		createConfiguration(
+		_form2PID = createConfiguration(
 			"form2",
 			new String[] {
 				"general=formNavigatorEntryKey4,formNavigatorEntryKey5," +
@@ -82,11 +82,13 @@ public class RetrieverWhenThereAreConfigurationsFormSeveralFormsTest
 
 	@Test
 	public void testDoesContainValuesForEntry2IfItIsDeleted() {
-		deleteConfiguration("form2");
+		deleteConfiguration(_form2PID);
 
 		Assert.assertNull(
 			formNavigatorEntryConfigurationRetriever.getFormNavigatorEntryKeys(
 				"form2", "general", "update"));
 	}
+
+	private String _form2PID;
 
 }

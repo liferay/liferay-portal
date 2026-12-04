@@ -5,18 +5,20 @@
 
 package com.liferay.frontend.taglib.form.navigator.internal.configuration;
 
-import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
-import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.ProxyFactory;
+import com.liferay.portal.kernel.util.ProxyUtil;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.Objects;
 
 import org.junit.After;
 import org.junit.Before;
+
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.ServiceRegistration;
+import org.osgi.service.cm.ConfigurationException;
+import org.osgi.service.cm.ManagedServiceFactory;
 
 /**
  * @author Alejandro Tardín
@@ -25,101 +27,52 @@ public abstract class BaseFormNavigatorEntryConfigurationRetrieverTestCase {
 
 	@Before
 	public void setUp() throws Exception {
-		formNavigatorEntryConfigurationRetriever.setServiceTrackerMap(
-			_serviceTrackerMap);
+		formNavigatorEntryConfigurationRetriever.activate(
+			(BundleContext)ProxyUtil.newProxyInstance(
+				BundleContext.class.getClassLoader(),
+				new Class<?>[] {BundleContext.class},
+				(proxy, method, args) -> {
+					if (Objects.equals(method.getName(), "registerService")) {
+						_managedServiceFactory = (ManagedServiceFactory)args[1];
+
+						return ProxyFactory.newDummyInstance(
+							ServiceRegistration.class);
+					}
+
+					return null;
+				}));
 	}
 
 	@After
-	public final void tearDown() {
+	public void tearDown() {
 		formNavigatorEntryConfigurationRetriever.deactivate();
 	}
 
-	protected void createConfiguration(
-		String formNavigatorId, String[] formNavigatorEntryKeys) {
+	protected String createConfiguration(
+			String formNavigatorId, String[] formNavigatorEntryKeys)
+		throws ConfigurationException {
 
-		Map<String, Object> properties = HashMapBuilder.<String, Object>put(
-			"formNavigatorEntryKeys", formNavigatorEntryKeys
-		).put(
-			"formNavigatorId", formNavigatorId
-		).build();
+		String pid = RandomTestUtil.randomString();
 
-		FormNavigatorEntryConfigurationParser
-			formNavigatorEntryConfigurationParser =
-				new FormNavigatorEntryConfigurationParser();
+		_managedServiceFactory.updated(
+			pid,
+			HashMapDictionaryBuilder.<String, Object>put(
+				"formNavigatorEntryKeys", formNavigatorEntryKeys
+			).put(
+				"formNavigatorId", formNavigatorId
+			).build());
 
-		formNavigatorEntryConfigurationParser.activate(properties);
-
-		_serviceTrackerMap.register(
-			formNavigatorId, formNavigatorEntryConfigurationParser);
+		return pid;
 	}
 
-	protected void deleteConfiguration(String formNavigatorId) {
-		_serviceTrackerMap.unregister(formNavigatorId);
+	protected void deleteConfiguration(String pid) {
+		_managedServiceFactory.deleted(pid);
 	}
 
 	protected FormNavigatorEntryConfigurationRetriever
 		formNavigatorEntryConfigurationRetriever =
 			new FormNavigatorEntryConfigurationRetriever();
 
-	private final MockServiceTrackerMap _serviceTrackerMap =
-		new MockServiceTrackerMap();
-
-	private final class MockServiceTrackerMap
-		implements ServiceTrackerMap
-			<String, List<FormNavigatorEntryConfigurationParser>> {
-
-		@Override
-		public void close() {
-			_formNavigatorEntryConfigurationParserMap.clear();
-		}
-
-		@Override
-		public boolean containsKey(String formNavigatorId) {
-			return _formNavigatorEntryConfigurationParserMap.containsKey(
-				formNavigatorId);
-		}
-
-		@Override
-		public List<FormNavigatorEntryConfigurationParser> getService(
-			String formNavigatorId) {
-
-			return _formNavigatorEntryConfigurationParserMap.get(
-				formNavigatorId);
-		}
-
-		@Override
-		public Set<String> keySet() {
-			return _formNavigatorEntryConfigurationParserMap.keySet();
-		}
-
-		public void register(
-			String formNavigatorId,
-			FormNavigatorEntryConfigurationParser
-				formNavigatorEntryConfigurationParser) {
-
-			List<FormNavigatorEntryConfigurationParser>
-				formNavigatorEntryConfigurationParsers =
-					_formNavigatorEntryConfigurationParserMap.computeIfAbsent(
-						formNavigatorId, key -> new ArrayList<>());
-
-			formNavigatorEntryConfigurationParsers.add(
-				formNavigatorEntryConfigurationParser);
-		}
-
-		public void unregister(String formNavigatorId) {
-			_formNavigatorEntryConfigurationParserMap.remove(formNavigatorId);
-		}
-
-		@Override
-		public Collection<List<FormNavigatorEntryConfigurationParser>>
-			values() {
-
-			return _formNavigatorEntryConfigurationParserMap.values();
-		}
-
-		private final Map<String, List<FormNavigatorEntryConfigurationParser>>
-			_formNavigatorEntryConfigurationParserMap = new HashMap<>();
-
-	}
+	private ManagedServiceFactory _managedServiceFactory;
 
 }
