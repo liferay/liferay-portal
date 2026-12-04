@@ -9,16 +9,13 @@ import com.liferay.headless.admin.site.dto.v1_0.WidgetInstance;
 import com.liferay.headless.admin.site.dto.v1_0.WidgetPermission;
 import com.liferay.layout.exporter.PortletPermissionsExporter;
 import com.liferay.layout.exporter.PortletPreferencesPortletConfigurationExporter;
-import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 
 import java.util.Map;
-
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Mikel Lorza
@@ -45,8 +42,7 @@ public class WidgetInstanceUtil {
 
 		PortletPreferencesPortletConfigurationExporter
 			portletPreferencesPortletConfigurationExporter =
-				_portletPreferencesPortletConfigurationExporterServiceTracker.
-					getService();
+				_portletPreferencesPortletConfigurationExporterSnapshot.get();
 
 		if (portletPreferencesPortletConfigurationExporter == null) {
 			return null;
@@ -60,7 +56,7 @@ public class WidgetInstanceUtil {
 		long plid, String portletId) {
 
 		PortletPermissionsExporter portletPermissionsExporter =
-			_portletPermissionsExporterServiceTracker.getService();
+			_portletPermissionsExporterSnapshot.get();
 
 		if (portletPermissionsExporter == null) {
 			return null;
@@ -90,18 +86,14 @@ public class WidgetInstanceUtil {
 			WidgetPermission.class);
 	}
 
-	private static final ServiceTracker
-		<PortletPermissionsExporter, PortletPermissionsExporter>
-			_portletPermissionsExporterServiceTracker =
-				ServiceTrackerFactory.open(
-					FrameworkUtil.getBundle(WidgetInstanceUtil.class),
-					PortletPermissionsExporter.class);
-	private static final ServiceTracker
-		<PortletPreferencesPortletConfigurationExporter,
-		 PortletPreferencesPortletConfigurationExporter>
-			_portletPreferencesPortletConfigurationExporterServiceTracker =
-				ServiceTrackerFactory.open(
-					FrameworkUtil.getBundle(WidgetInstanceUtil.class),
+	private static final Snapshot<PortletPermissionsExporter>
+		_portletPermissionsExporterSnapshot = new Snapshot<>(
+			WidgetInstanceUtil.class, PortletPermissionsExporter.class);
+	private static final Snapshot
+		<PortletPreferencesPortletConfigurationExporter>
+			_portletPreferencesPortletConfigurationExporterSnapshot =
+				new Snapshot<>(
+					WidgetInstanceUtil.class,
 					PortletPreferencesPortletConfigurationExporter.class);
 
 }

@@ -56,7 +56,6 @@ import com.liferay.headless.admin.site.internal.dto.v1_0.util.LocalizedValueUtil
 import com.liferay.headless.admin.site.internal.resource.v1_0.layout.structure.item.importer.context.LayoutStructureItemImporterContext;
 import com.liferay.headless.admin.site.internal.util.LogUtil;
 import com.liferay.item.selector.criteria.VideoEmbeddableHTMLItemSelectorReturnType;
-import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -69,6 +68,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.site.navigation.model.SiteNavigationMenu;
@@ -80,9 +80,6 @@ import com.liferay.site.navigation.type.util.SiteNavigationMenuItemTypeRegistryU
 
 import java.util.Map;
 import java.util.Objects;
-
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Lourdes Fernández Besada
@@ -573,8 +570,7 @@ public class FragmentConfigurationFieldValuesUtil {
 
 				FragmentCollectionFilterRegistry
 					fragmentCollectionFilterRegistry =
-						_fragmentCollectionFilterRegistryServiceTracker.
-							getService();
+						_fragmentCollectionFilterRegistrySnapshot.get();
 
 				return CollectionFilterConfigurationUtil.
 					getConfigurationJSONObject(
@@ -1004,12 +1000,9 @@ public class FragmentConfigurationFieldValuesUtil {
 	private static final Log _log = LogFactoryUtil.getLog(
 		FragmentConfigurationFieldValuesUtil.class);
 
-	private static final ServiceTracker
-		<FragmentCollectionFilterRegistry, FragmentCollectionFilterRegistry>
-			_fragmentCollectionFilterRegistryServiceTracker =
-				ServiceTrackerFactory.open(
-					FrameworkUtil.getBundle(
-						FragmentConfigurationFieldValuesUtil.class),
-					FragmentCollectionFilterRegistry.class);
+	private static final Snapshot<FragmentCollectionFilterRegistry>
+		_fragmentCollectionFilterRegistrySnapshot = new Snapshot<>(
+			FragmentConfigurationFieldValuesUtil.class,
+			FragmentCollectionFilterRegistry.class);
 
 }

@@ -6,12 +6,11 @@
 package com.liferay.headless.admin.site.internal.resource.v1_0.util;
 
 import com.liferay.headless.admin.site.dto.v1_0.WidgetPermission;
-import com.liferay.headless.admin.site.internal.resource.v1_0.layout.structure.item.importer.WidgetInstanceLayoutStructureItemImporter;
 import com.liferay.layout.importer.PortletPermissionsImporter;
 import com.liferay.layout.importer.PortletPreferencesPortletConfigurationImporter;
-import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalServiceUtil;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -22,9 +21,6 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Mikel Lorza
@@ -37,7 +33,7 @@ public class PortletUtil {
 		throws Exception {
 
 		PortletPermissionsImporter portletPermissionsImporter =
-			_portletPermissionsImporterServiceTracker.getService();
+			_portletPermissionsImporterSnapshot.get();
 
 		if (portletPermissionsImporter == null) {
 			return;
@@ -64,8 +60,7 @@ public class PortletUtil {
 
 		PortletPreferencesPortletConfigurationImporter
 			portletPreferencesPortletConfigurationImporter =
-				_portletPreferencesPortletConfigurationImporterServiceTracker.
-					getService();
+				_portletPreferencesPortletConfigurationImporterSnapshot.get();
 
 		if (portletPreferencesPortletConfigurationImporter == null) {
 			return;
@@ -97,20 +92,14 @@ public class PortletUtil {
 		return widgetPermissionsMaps;
 	}
 
-	private static final ServiceTracker
-		<PortletPermissionsImporter, PortletPermissionsImporter>
-			_portletPermissionsImporterServiceTracker =
-				ServiceTrackerFactory.open(
-					FrameworkUtil.getBundle(
-						WidgetInstanceLayoutStructureItemImporter.class),
-					PortletPermissionsImporter.class);
-	private static final ServiceTracker
-		<PortletPreferencesPortletConfigurationImporter,
-		 PortletPreferencesPortletConfigurationImporter>
-			_portletPreferencesPortletConfigurationImporterServiceTracker =
-				ServiceTrackerFactory.open(
-					FrameworkUtil.getBundle(
-						WidgetInstanceLayoutStructureItemImporter.class),
+	private static final Snapshot<PortletPermissionsImporter>
+		_portletPermissionsImporterSnapshot = new Snapshot<>(
+			PortletUtil.class, PortletPermissionsImporter.class);
+	private static final Snapshot
+		<PortletPreferencesPortletConfigurationImporter>
+			_portletPreferencesPortletConfigurationImporterSnapshot =
+				new Snapshot<>(
+					PortletUtil.class,
 					PortletPreferencesPortletConfigurationImporter.class);
 
 }

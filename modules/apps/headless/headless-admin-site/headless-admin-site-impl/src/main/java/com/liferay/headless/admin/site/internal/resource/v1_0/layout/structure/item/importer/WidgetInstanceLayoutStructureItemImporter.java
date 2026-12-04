@@ -20,7 +20,6 @@ import com.liferay.headless.admin.site.internal.resource.v1_0.util.PortletUtil;
 import com.liferay.layout.util.structure.FragmentStyledLayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.layout.util.structure.LayoutStructureItem;
-import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -28,6 +27,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.service.PortletLocalServiceUtil;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalServiceUtil;
@@ -41,9 +41,6 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Arrays;
 import java.util.LinkedHashSet;
-
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Mikel Lorza
@@ -192,7 +189,7 @@ public class WidgetInstanceLayoutStructureItemImporter
 		JSONObject editableValuesJSONObject = null;
 
 		FragmentEntryProcessorRegistry fragmentEntryProcessorRegistry =
-			_fragmentEntryProcessorRegistryServiceTracker.getService();
+			_fragmentEntryProcessorRegistrySnapshot.get();
 
 		if (fragmentEntryLink != null) {
 			editableValuesJSONObject = JSONFactoryUtil.safeCreateJSONObject(
@@ -297,12 +294,9 @@ public class WidgetInstanceLayoutStructureItemImporter
 			fragmentEntryLink);
 	}
 
-	private static final ServiceTracker
-		<FragmentEntryProcessorRegistry, FragmentEntryProcessorRegistry>
-			_fragmentEntryProcessorRegistryServiceTracker =
-				ServiceTrackerFactory.open(
-					FrameworkUtil.getBundle(
-						WidgetInstanceLayoutStructureItemImporter.class),
-					FragmentEntryProcessorRegistry.class);
+	private static final Snapshot<FragmentEntryProcessorRegistry>
+		_fragmentEntryProcessorRegistrySnapshot = new Snapshot<>(
+			WidgetInstanceLayoutStructureItemImporter.class,
+			FragmentEntryProcessorRegistry.class);
 
 }

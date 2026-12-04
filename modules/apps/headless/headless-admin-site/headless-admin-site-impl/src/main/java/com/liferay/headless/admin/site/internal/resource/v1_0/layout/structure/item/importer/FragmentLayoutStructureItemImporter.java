@@ -35,7 +35,6 @@ import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.message.boards.model.MBMessage;
 import com.liferay.message.boards.service.MBMessageLocalService;
-import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.comment.Comment;
 import com.liferay.portal.kernel.comment.CommentManager;
@@ -47,6 +46,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalServiceUtil;
@@ -68,9 +68,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
-
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Eudaldo Alonso
@@ -110,8 +107,7 @@ public class FragmentLayoutStructureItemImporter
 				pageElementDefinition);
 		}
 		else {
-			PortletRegistry portletRegistry =
-				_portletRegistryServiceTracker.getService();
+			PortletRegistry portletRegistry = _portletRegistrySnapshot.get();
 
 			if (portletRegistry != null) {
 				fragmentEntryLinkPortletIds =
@@ -125,8 +121,7 @@ public class FragmentLayoutStructureItemImporter
 
 			FragmentEntryLinkListenerRegistry
 				fragmentEntryLinkListenerRegistry =
-					_fragmentEntryLinkListenerRegistryServiceTracker.
-						getService();
+					_fragmentEntryLinkListenerRegistrySnapshot.get();
 
 			if (fragmentEntryLinkListenerRegistry != null) {
 				for (FragmentEntryLinkListener fragmentEntryLinkListener :
@@ -380,8 +375,7 @@ public class FragmentLayoutStructureItemImporter
 			return;
 		}
 
-		CommentManager commentManager =
-			_commentManagerServiceTracker.getService();
+		CommentManager commentManager = _commentManagerSnapshot.get();
 
 		commentManager.deleteDiscussion(
 			FragmentEntryLink.class.getName(),
@@ -420,7 +414,7 @@ public class FragmentLayoutStructureItemImporter
 
 			if (copiedCommentId != 0) {
 				MBMessageLocalService mbMessageLocalService =
-					_mbMessageLocalServiceServiceTracker.getService();
+					_mbMessageLocalServiceSnapshot.get();
 
 				MBMessage copiedMBMessage = mbMessageLocalService.getMBMessage(
 					copiedCommentId);
@@ -629,26 +623,19 @@ public class FragmentLayoutStructureItemImporter
 			false);
 	}
 
-	private static final ServiceTracker<CommentManager, CommentManager>
-		_commentManagerServiceTracker = ServiceTrackerFactory.open(
-			FrameworkUtil.getBundle(FragmentLayoutStructureItemImporter.class),
-			CommentManager.class);
-	private static final ServiceTracker
-		<FragmentEntryLinkListenerRegistry, FragmentEntryLinkListenerRegistry>
-			_fragmentEntryLinkListenerRegistryServiceTracker =
-				ServiceTrackerFactory.open(
-					FrameworkUtil.getBundle(
-						FragmentLayoutStructureItemImporter.class),
-					FragmentEntryLinkListenerRegistry.class);
-	private static final ServiceTracker
-		<MBMessageLocalService, MBMessageLocalService>
-			_mbMessageLocalServiceServiceTracker = ServiceTrackerFactory.open(
-				FrameworkUtil.getBundle(
-					FragmentLayoutStructureItemImporter.class),
-				MBMessageLocalService.class);
-	private static final ServiceTracker<PortletRegistry, PortletRegistry>
-		_portletRegistryServiceTracker = ServiceTrackerFactory.open(
-			FrameworkUtil.getBundle(FragmentLayoutStructureItemImporter.class),
-			PortletRegistry.class);
+	private static final Snapshot<CommentManager> _commentManagerSnapshot =
+		new Snapshot<>(
+			FragmentLayoutStructureItemImporter.class, CommentManager.class);
+	private static final Snapshot<FragmentEntryLinkListenerRegistry>
+		_fragmentEntryLinkListenerRegistrySnapshot = new Snapshot<>(
+			FragmentLayoutStructureItemImporter.class,
+			FragmentEntryLinkListenerRegistry.class);
+	private static final Snapshot<MBMessageLocalService>
+		_mbMessageLocalServiceSnapshot = new Snapshot<>(
+			FragmentLayoutStructureItemImporter.class,
+			MBMessageLocalService.class);
+	private static final Snapshot<PortletRegistry> _portletRegistrySnapshot =
+		new Snapshot<>(
+			FragmentLayoutStructureItemImporter.class, PortletRegistry.class);
 
 }
