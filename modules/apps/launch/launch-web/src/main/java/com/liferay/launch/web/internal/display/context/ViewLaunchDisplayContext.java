@@ -92,7 +92,7 @@ public class ViewLaunchDisplayContext {
 		).put(
 			"launchSetId", getLaunchSetId()
 		).put(
-			"published", isPublished()
+			"published", _isPublished()
 		).put(
 			"resolveLaunchEntryURL",
 			_getResourceURL("/launch/resolve_launch_entry")
@@ -106,7 +106,7 @@ public class ViewLaunchDisplayContext {
 	}
 
 	public CreationMenu getCreationMenu() {
-		if (isPublished()) {
+		if (_isPublished()) {
 			return null;
 		}
 
@@ -126,7 +126,7 @@ public class ViewLaunchDisplayContext {
 	}
 
 	public List<FDSActionDropdownItem> getFDSActionDropdownItems() {
-		if (isPublished()) {
+		if (_isPublished()) {
 			return List.of();
 		}
 
@@ -298,10 +298,6 @@ public class ViewLaunchDisplayContext {
 		).buildString();
 	}
 
-	public boolean isPublished() {
-		return Objects.equals(getLaunchStatus(), "published");
-	}
-
 	private String _getItemSelectedEventName() {
 		String portletNamespace = PortalUtil.getPortletNamespace(
 			LaunchPortletKeys.LAUNCH);
@@ -387,6 +383,10 @@ public class ViewLaunchDisplayContext {
 	private ThemeDisplay _getThemeDisplay() {
 		return (ThemeDisplay)_httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
+	}
+
+	private boolean _isPublished() {
+		return Objects.equals(getLaunchStatus(), "published");
 	}
 
 	private final HttpServletRequest _httpServletRequest;

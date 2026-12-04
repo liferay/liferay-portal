@@ -233,10 +233,8 @@ public class PublishLaunchMVCActionCommandTest {
 				_portletLocalService.getPortletById(portletId), null));
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.PORTLET_ID, portletId);
-
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
-
 		mockLiferayPortletActionRequest.setParameter(
 			"launchSetId", String.valueOf(launchSetId));
 
