@@ -118,18 +118,14 @@ public class IndexerFixture<T> {
 		}
 	}
 
-	public Document searchOnlyOne(long userId, String keywords, Locale locale) {
-		return searchOnlyOne(userId, keywords, locale, null);
-	}
-
 	public Document searchOnlyOne(
-		long userId, String keywords, Locale locale,
+		long userId, long[] groupIds, String keywords, Locale locale,
 		Map<String, Serializable> attributes) {
 
 		try {
 			SearchContext searchContext =
 				SearchContextTestUtil.getSearchContext(
-					userId, null, keywords, locale, attributes);
+					userId, groupIds, keywords, locale, attributes);
 
 			Hits hits = _indexer.search(searchContext);
 
@@ -139,6 +135,17 @@ public class IndexerFixture<T> {
 		catch (PortalException portalException) {
 			throw new RuntimeException(portalException);
 		}
+	}
+
+	public Document searchOnlyOne(long userId, String keywords, Locale locale) {
+		return searchOnlyOne(userId, keywords, locale, null);
+	}
+
+	public Document searchOnlyOne(
+		long userId, String keywords, Locale locale,
+		Map<String, Serializable> attributes) {
+
+		return searchOnlyOne(userId, null, keywords, locale, attributes);
 	}
 
 	public Document searchOnlyOne(String keywords) {
