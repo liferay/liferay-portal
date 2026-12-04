@@ -5,11 +5,8 @@
 
 package com.liferay.commerce.media;
 
-import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.portal.kernel.exception.PortalException;
-
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
+import com.liferay.portal.kernel.module.service.Snapshot;
 
 /**
  * @author Alec Sloan
@@ -19,7 +16,7 @@ public class CommerceMediaResolverUtil {
 
 	public static String getDefaultURL(long groupId) {
 		CommerceMediaResolver commerceMediaResolver =
-			_serviceTracker.getService();
+			_commerceMediaResolverSnapshot.get();
 
 		return commerceMediaResolver.getDefaultURL(groupId);
 	}
@@ -29,7 +26,7 @@ public class CommerceMediaResolverUtil {
 		throws PortalException {
 
 		CommerceMediaResolver commerceMediaResolver =
-			_serviceTracker.getService();
+			_commerceMediaResolverSnapshot.get();
 
 		return commerceMediaResolver.getDownloadURL(
 			commerceAccountId, cpAttachmentFileEntryId);
@@ -49,7 +46,7 @@ public class CommerceMediaResolverUtil {
 		throws PortalException {
 
 		CommerceMediaResolver commerceMediaResolver =
-			_serviceTracker.getService();
+			_commerceMediaResolverSnapshot.get();
 
 		return commerceMediaResolver.getThumbnailURL(
 			commerceAccountId, cpAttachmentFileEntryId, secure);
@@ -60,15 +57,14 @@ public class CommerceMediaResolverUtil {
 		throws PortalException {
 
 		CommerceMediaResolver commerceMediaResolver =
-			_serviceTracker.getService();
+			_commerceMediaResolverSnapshot.get();
 
 		return commerceMediaResolver.getURL(
 			commerceAccountId, cpAttachmentFileEntryId);
 	}
 
-	private static final ServiceTracker<?, CommerceMediaResolver>
-		_serviceTracker = ServiceTrackerFactory.open(
-			FrameworkUtil.getBundle(CommerceMediaResolverUtil.class),
-			CommerceMediaResolver.class);
+	private static final Snapshot<CommerceMediaResolver>
+		_commerceMediaResolverSnapshot = new Snapshot<>(
+			CommerceMediaResolverUtil.class, CommerceMediaResolver.class);
 
 }
