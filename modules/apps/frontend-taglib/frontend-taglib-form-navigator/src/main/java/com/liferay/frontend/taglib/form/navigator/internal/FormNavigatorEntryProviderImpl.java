@@ -205,10 +205,6 @@ public class FormNavigatorEntryProviderImpl
 	private <T> List<FormNavigatorEntry<T>> _getFormNavigatorEntries(
 		String formNavigatorId, Set<String> formNavigatorEntryKeys) {
 
-		if (formNavigatorEntryKeys == null) {
-			return null;
-		}
-
 		Map<String, FormNavigatorEntry<T>> formNavigatorEntriesMap =
 			new HashMap<>();
 
