@@ -631,7 +631,20 @@ public class FinderCacheImpl
 
 		_serviceTrackerMap = _activationScope.add(
 			ServiceTrackerMapFactory.openSingleValueMap(
-				bundleContext, ArgumentsResolver.class, "class.name",
+				bundleContext, ArgumentsResolver.class, "(class.name=*)",
+				(serviceReference, emitter) -> {
+					String className = (String)serviceReference.getProperty(
+						"class.name");
+
+					emitter.emit(className);
+
+					String tableName = (String)serviceReference.getProperty(
+						"table.name");
+
+					if ((tableName != null) && !tableName.equals(className)) {
+						emitter.emit(tableName);
+					}
+				},
 				new ServiceTrackerCustomizer
 					<ArgumentsResolver, ArgumentsResolverHolder>() {
 
@@ -639,14 +652,7 @@ public class FinderCacheImpl
 					public ArgumentsResolverHolder addingService(
 						ServiceReference<ArgumentsResolver> serviceReference) {
 
-						ArgumentsResolverHolder argumentsResolverHolder =
-							new ArgumentsResolverHolder(serviceReference);
-
-						_argumentsResolverHolderMap.put(
-							argumentsResolverHolder.getTableName(),
-							argumentsResolverHolder);
-
-						return argumentsResolverHolder;
+						return new ArgumentsResolverHolder(serviceReference);
 					}
 
 					@Override
@@ -659,9 +665,6 @@ public class FinderCacheImpl
 					public void removedService(
 						ServiceReference<ArgumentsResolver> serviceReference,
 						ArgumentsResolverHolder argumentsResolverHolder) {
-
-						_argumentsResolverHolderMap.remove(
-							argumentsResolverHolder.getTableName());
 
 						argumentsResolverHolder.ungetArgumentsResolver();
 					}
@@ -1024,7 +1027,7 @@ public class FinderCacheImpl
 			String[] tableNames = FinderPath.decodeDSLQueryCacheName(className);
 
 			for (String tableName : tableNames) {
-				argumentsResolverHolder = _argumentsResolverHolderMap.get(
+				argumentsResolverHolder = _serviceTrackerMap.getService(
 					tableName);
 
 				if (argumentsResolverHolder == null) {
@@ -1283,8 +1286,6 @@ public class FinderCacheImpl
 		FinderCacheUtil.class, "clearDSLQueryCache", String.class);
 
 	private final ActivationScope _activationScope = new ActivationScope();
-	private final Map<String, ArgumentsResolverHolder>
-		_argumentsResolverHolderMap = new ConcurrentHashMap<>();
 	private volatile CacheKeyGenerator _baseModelCacheKeyGenerator;
 	private BundleContext _bundleContext;
 	private volatile CacheKeyGenerator _cacheKeyGenerator;
