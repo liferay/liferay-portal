@@ -389,10 +389,8 @@ public class KaleoFormsAdminPortlet extends MVCPortlet {
 		DDLExporter ddlExporter = _ddlExporterFactory.getDDLExporter(
 			fileExtension);
 
-		ddlExporter.setLocale(themeDisplay.getLocale());
-
 		byte[] bytes = ddlExporter.export(
-			kaleoProcess.getDDLRecordSetId(), status);
+			kaleoProcess.getDDLRecordSetId(), status, themeDisplay.getLocale());
 
 		PortletResponseUtil.sendFile(
 			resourceRequest, resourceResponse, fileName, bytes,

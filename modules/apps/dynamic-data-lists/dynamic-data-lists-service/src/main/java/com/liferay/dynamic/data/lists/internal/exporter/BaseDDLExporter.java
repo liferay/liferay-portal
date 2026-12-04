@@ -27,7 +27,6 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.HtmlUtil;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
@@ -52,51 +51,42 @@ import java.util.Objects;
 public abstract class BaseDDLExporter implements DDLExporter {
 
 	@Override
-	public byte[] export(long recordSetId) throws Exception {
-		return doExport(
-			recordSetId, WorkflowConstants.STATUS_ANY, QueryUtil.ALL_POS,
-			QueryUtil.ALL_POS, null);
-	}
-
-	@Override
-	public byte[] export(long recordSetId, int status) throws Exception {
-		return doExport(
-			recordSetId, status, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
-	}
-
-	@Override
-	public byte[] export(long recordSetId, int status, int start, int end)
+	public byte[] export(
+			long recordSetId, int status, int start, int end, Locale locale)
 		throws Exception {
 
-		return doExport(recordSetId, status, start, end, null);
+		return doExport(recordSetId, status, start, end, null, locale);
 	}
 
 	@Override
 	public byte[] export(
 			long recordSetId, int status, int start, int end,
-			OrderByComparator<DDLRecord> orderByComparator)
+			OrderByComparator<DDLRecord> orderByComparator, Locale locale)
 		throws Exception {
 
-		return doExport(recordSetId, status, start, end, orderByComparator);
+		return doExport(
+			recordSetId, status, start, end, orderByComparator, locale);
 	}
 
 	@Override
-	public Locale getLocale() {
-		if (_locale == null) {
-			_locale = LocaleUtil.getSiteDefault();
-		}
+	public byte[] export(long recordSetId, int status, Locale locale)
+		throws Exception {
 
-		return _locale;
+		return doExport(
+			recordSetId, status, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null,
+			locale);
 	}
 
 	@Override
-	public void setLocale(Locale locale) {
-		_locale = locale;
+	public byte[] export(long recordSetId, Locale locale) throws Exception {
+		return doExport(
+			recordSetId, WorkflowConstants.STATUS_ANY, QueryUtil.ALL_POS,
+			QueryUtil.ALL_POS, null, locale);
 	}
 
 	protected abstract byte[] doExport(
 			long recordSetId, int status, int start, int end,
-			OrderByComparator<DDLRecord> orderByComparator)
+			OrderByComparator<DDLRecord> orderByComparator, Locale locale)
 		throws Exception;
 
 	protected String formatDate(
@@ -115,11 +105,11 @@ public abstract class BaseDDLExporter implements DDLExporter {
 	protected abstract DDMFormFieldValueRendererRegistry
 		getDDMFormFieldValueRendererRegistry();
 
-	protected DateTimeFormatter getDateTimeFormatter() {
+	protected DateTimeFormatter getDateTimeFormatter(Locale locale) {
 		DateTimeFormatter dateTimeFormatter =
 			DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT);
 
-		return dateTimeFormatter.withLocale(getLocale());
+		return dateTimeFormatter.withLocale(locale);
 	}
 
 	protected Map<String, DDMFormField> getDistinctFields(long recordSetId)
@@ -146,8 +136,8 @@ public abstract class BaseDDLExporter implements DDLExporter {
 	}
 
 	protected Map<String, DDMFormFieldRenderedValue> getRenderedValues(
-			int scope, Collection<DDMFormField> ddmFormFields,
-			DDMFormValues ddmFormValues, HtmlParser htmlParser)
+			Collection<DDMFormField> ddmFormFields, DDMFormValues ddmFormValues,
+			HtmlParser htmlParser, Locale locale, int scope)
 		throws Exception {
 
 		Map<String, DDMFormFieldRenderedValue> values = new HashMap<>();
@@ -162,7 +152,8 @@ public abstract class BaseDDLExporter implements DDLExporter {
 
 			DDMFormFieldRenderedValue ddmFormFieldRenderedValue =
 				_getDDMFormFieldRenderedValue(
-					scope, ddmFormField, ddmFormFieldValuesMap, htmlParser);
+					ddmFormField, ddmFormFieldValuesMap, htmlParser, locale,
+					scope);
 
 			values.put(
 				ddmFormFieldRenderedValue.getFieldName(),
@@ -172,9 +163,9 @@ public abstract class BaseDDLExporter implements DDLExporter {
 		return values;
 	}
 
-	protected String getStatusMessage(int status) {
+	protected String getStatusMessage(Locale locale, int status) {
 		return LanguageUtil.get(
-			_locale, WorkflowConstants.getStatusLabel(status));
+			locale, WorkflowConstants.getStatusLabel(status));
 	}
 
 	protected static class DDMFormFieldRenderedValue {
@@ -206,9 +197,9 @@ public abstract class BaseDDLExporter implements DDLExporter {
 	}
 
 	private DDMFormFieldRenderedValue _getDDMFormFieldRenderedValue(
-		int scope, DDMFormField ddmFormField,
+		DDMFormField ddmFormField,
 		Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesMap,
-		HtmlParser htmlParser) {
+		HtmlParser htmlParser, Locale locale, int scope) {
 
 		List<DDMFormFieldValue> ddmFormFieldValues = ddmFormFieldValuesMap.get(
 			ddmFormField.getName());
@@ -223,7 +214,7 @@ public abstract class BaseDDLExporter implements DDLExporter {
 					getDDMFormFieldValueRenderer(ddmFormFieldValue.getType());
 
 			valueString = ddmFormFieldValueRenderer.render(
-				ddmFormFieldValue, getLocale());
+				ddmFormFieldValue, locale);
 		}
 		else {
 			DDMFormFieldValueRendererRegistry
@@ -241,11 +232,11 @@ public abstract class BaseDDLExporter implements DDLExporter {
 
 				Value value = ddmFormFieldValue.getValue();
 
-				valueString = HtmlUtil.escape(value.getString(getLocale()));
+				valueString = HtmlUtil.escape(value.getString(locale));
 			}
 			else {
 				valueString = ddmFormFieldValueRenderer.render(
-					ddmFormFieldValues, getLocale());
+					ddmFormFieldValues, locale);
 			}
 		}
 
@@ -254,7 +245,5 @@ public abstract class BaseDDLExporter implements DDLExporter {
 		return new DDMFormFieldRenderedValue(
 			ddmFormField.getName(), ddmFormField.getLabel(), valueString);
 	}
-
-	private Locale _locale;
 
 }

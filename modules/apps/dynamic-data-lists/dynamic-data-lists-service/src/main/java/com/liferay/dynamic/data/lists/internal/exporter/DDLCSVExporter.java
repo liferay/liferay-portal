@@ -54,7 +54,7 @@ public class DDLCSVExporter extends BaseDDLExporter {
 	@Override
 	protected byte[] doExport(
 			long recordSetId, int status, int start, int end,
-			OrderByComparator<DDLRecord> orderByComparator)
+			OrderByComparator<DDLRecord> orderByComparator, Locale locale)
 		throws Exception {
 
 		StringBundler sb = new StringBundler();
@@ -63,8 +63,6 @@ public class DDLCSVExporter extends BaseDDLExporter {
 
 		Map<String, DDMFormField> ddmFormFields = getDistinctFields(
 			recordSetId);
-
-		Locale locale = getLocale();
 
 		for (DDMFormField ddmFormField : ddmFormFields.values()) {
 			LocalizedValue label = ddmFormField.getLabel();
@@ -86,7 +84,7 @@ public class DDLCSVExporter extends BaseDDLExporter {
 
 		Iterator<DDLRecord> iterator = ddlRecords.iterator();
 
-		DateTimeFormatter dateTimeFormatter = getDateTimeFormatter();
+		DateTimeFormatter dateTimeFormatter = getDateTimeFormatter(locale);
 
 		while (iterator.hasNext()) {
 			DDLRecord record = iterator.next();
@@ -102,11 +100,11 @@ public class DDLCSVExporter extends BaseDDLExporter {
 					ddmStorageLink.getStructureVersionId());
 
 			Map<String, DDMFormFieldRenderedValue> values = getRenderedValues(
-				recordSet.getScope(), ddmFormFields.values(),
+				ddmFormFields.values(),
 				_ddmStorageEngineManager.getDDMFormValues(
 					recordVersion.getDDMStorageId(),
 					ddmStructureVersion.getDDMForm()),
-				_htmlParser);
+				_htmlParser, locale, recordSet.getScope());
 
 			for (Map.Entry<String, DDMFormField> entry :
 					ddmFormFields.entrySet()) {
@@ -125,7 +123,7 @@ public class DDLCSVExporter extends BaseDDLExporter {
 				sb.append(CharPool.COMMA);
 			}
 
-			sb.append(getStatusMessage(recordVersion.getStatus()));
+			sb.append(getStatusMessage(locale, recordVersion.getStatus()));
 
 			sb.append(CharPool.COMMA);
 

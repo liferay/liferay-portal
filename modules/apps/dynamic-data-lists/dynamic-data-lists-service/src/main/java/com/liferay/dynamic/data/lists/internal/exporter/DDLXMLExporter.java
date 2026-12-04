@@ -55,7 +55,7 @@ public class DDLXMLExporter extends BaseDDLExporter {
 	@Override
 	protected byte[] doExport(
 			long recordSetId, int status, int start, int end,
-			OrderByComparator<DDLRecord> orderByComparator)
+			OrderByComparator<DDLRecord> orderByComparator, Locale locale)
 		throws Exception {
 
 		DDLRecordSet recordSet = _ddlRecordSetService.getRecordSet(recordSetId);
@@ -70,7 +70,7 @@ public class DDLXMLExporter extends BaseDDLExporter {
 		List<DDLRecord> ddlRecords = _ddlRecordLocalService.getRecords(
 			recordSetId, status, start, end, orderByComparator);
 
-		DateTimeFormatter dateTimeFormatter = getDateTimeFormatter();
+		DateTimeFormatter dateTimeFormatter = getDateTimeFormatter(locale);
 
 		for (DDLRecord ddlRecord : ddlRecords) {
 			Element fieldsElement = rootElement.addElement("fields");
@@ -86,11 +86,11 @@ public class DDLXMLExporter extends BaseDDLExporter {
 					ddmStorageLink.getStructureVersionId());
 
 			Map<String, DDMFormFieldRenderedValue> values = getRenderedValues(
-				recordSet.getScope(), ddmFormFields.values(),
+				ddmFormFields.values(),
 				_ddmStorageEngineManager.getDDMFormValues(
 					recordVersion.getDDMStorageId(),
 					ddmStructureVersion.getDDMForm()),
-				_htmlParser);
+				_htmlParser, locale, recordSet.getScope());
 
 			for (Map.Entry<String, DDMFormField> entry :
 					ddmFormFields.entrySet()) {
@@ -99,14 +99,12 @@ public class DDLXMLExporter extends BaseDDLExporter {
 					values.get(entry.getKey());
 
 				_addFieldElement(
-					ddmFormFieldRenderedValue, fieldsElement, entry);
+					ddmFormFieldRenderedValue, fieldsElement, entry, locale);
 			}
-
-			Locale locale = getLocale();
 
 			_addFieldElement(
 				fieldsElement, _language.get(locale, "status"),
-				getStatusMessage(recordVersion.getStatus()));
+				getStatusMessage(locale, recordVersion.getStatus()));
 
 			_addFieldElement(
 				fieldsElement, _language.get(locale, "modified-date"),
@@ -143,7 +141,7 @@ public class DDLXMLExporter extends BaseDDLExporter {
 
 	private void _addFieldElement(
 		DDMFormFieldRenderedValue ddmFormFieldRenderedValue, Element element,
-		Map.Entry<String, DDMFormField> entry) {
+		Map.Entry<String, DDMFormField> entry, Locale locale) {
 
 		LocalizedValue label = null;
 		String value = null;
@@ -161,7 +159,7 @@ public class DDLXMLExporter extends BaseDDLExporter {
 			value = ddmFormFieldRenderedValue.getValue();
 		}
 
-		_addFieldElement(element, label.getString(getLocale()), value);
+		_addFieldElement(element, label.getString(locale), value);
 	}
 
 	private void _addFieldElement(

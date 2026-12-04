@@ -84,11 +84,10 @@ public class ExportRecordSetMVCResourceCommand extends BaseMVCResourceCommand {
 		DDLExporter exporter = _ddlExporterFactory.getDDLExporter(
 			fileExtension);
 
-		exporter.setLocale(themeDisplay.getLocale());
-
 		byte[] bytes = exporter.export(
 			recordSetId, WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
-			QueryUtil.ALL_POS, new DDLRecordModifiedDateComparator(true));
+			QueryUtil.ALL_POS, new DDLRecordModifiedDateComparator(true),
+			themeDisplay.getLocale());
 
 		PortletResponseUtil.sendFile(
 			resourceRequest, resourceResponse, fileName, bytes,

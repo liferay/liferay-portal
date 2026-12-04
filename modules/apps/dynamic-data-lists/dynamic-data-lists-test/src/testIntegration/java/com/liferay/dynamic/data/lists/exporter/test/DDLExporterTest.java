@@ -142,7 +142,8 @@ public class DDLExporterTest {
 
 		DDLExporter ddlExporter = _ddlExporterFactory.getDDLExporter("csv");
 
-		byte[] bytes = ddlExporter.export(recordSet.getRecordSetId());
+		byte[] bytes = ddlExporter.export(
+			recordSet.getRecordSetId(), LocaleUtil.getSiteDefault());
 
 		try (ByteArrayInputStream byteArrayInputStream =
 				new ByteArrayInputStream(bytes);
@@ -251,7 +252,8 @@ public class DDLExporterTest {
 
 		DDLExporter ddlExporter = _ddlExporterFactory.getDDLExporter("csv");
 
-		byte[] bytes = ddlExporter.export(recordSet.getRecordSetId());
+		byte[] bytes = ddlExporter.export(
+			recordSet.getRecordSetId(), LocaleUtil.getSiteDefault());
 
 		try (ByteArrayInputStream byteArrayInputStream =
 				new ByteArrayInputStream(bytes);
@@ -286,6 +288,34 @@ public class DDLExporterTest {
 	}
 
 	@Test
+	public void testExportWithDifferentLocales() throws Exception {
+		DDMForm ddmForm = DDMFormTestUtil.createDDMForm(
+			_availableLocales, _defaultLocale);
+
+		ddmForm.addDDMFormField(
+			DDMFormTestUtil.createTextDDMFormField(
+				"field0", false, false, false));
+
+		DDLRecordSetTestHelper recordSetTestHelper = new DDLRecordSetTestHelper(
+			_group);
+
+		DDLRecordSet recordSet = recordSetTestHelper.addRecordSet(ddmForm);
+
+		DDLExporter ddlExporter = _ddlExporterFactory.getDDLExporter("csv");
+
+		byte[] spainBytes = ddlExporter.export(
+			recordSet.getRecordSetId(), LocaleUtil.SPAIN);
+		byte[] usBytes = ddlExporter.export(
+			recordSet.getRecordSetId(), LocaleUtil.US);
+
+		Assert.assertEquals(
+			"field0,Estado,Fecha de modificación,Autor\n",
+			new String(spainBytes));
+		Assert.assertEquals(
+			"field0,Status,Modified Date,Author\n", new String(usBytes));
+	}
+
+	@Test
 	public void testExportWithSpecialCharacters() throws Exception {
 		DDMForm ddmForm = DDMFormTestUtil.createDDMForm(
 			_availableLocales, _defaultLocale);
@@ -316,7 +346,8 @@ public class DDLExporterTest {
 
 		DDLExporter ddlExporter = _ddlExporterFactory.getDDLExporter("csv");
 
-		byte[] bytes = ddlExporter.export(recordSet.getRecordSetId());
+		byte[] bytes = ddlExporter.export(
+			recordSet.getRecordSetId(), LocaleUtil.getSiteDefault());
 
 		try (ByteArrayInputStream byteArrayInputStream =
 				new ByteArrayInputStream(bytes);
@@ -371,7 +402,9 @@ public class DDLExporterTest {
 
 			ByteArrayInputStream byteArrayInputStream =
 				new ByteArrayInputStream(
-					ddlExporter.export(recordSet.getRecordSetId()));
+					ddlExporter.export(
+						recordSet.getRecordSetId(),
+						LocaleUtil.getSiteDefault()));
 
 			HSSFWorkbook hssfWorkbook = new HSSFWorkbook(byteArrayInputStream);
 
@@ -488,7 +521,8 @@ public class DDLExporterTest {
 
 		DDLExporter ddlExporter = _ddlExporterFactory.getDDLExporter("xml");
 
-		byte[] bytes = ddlExporter.export(recordSet.getRecordSetId());
+		byte[] bytes = ddlExporter.export(
+			recordSet.getRecordSetId(), LocaleUtil.getSiteDefault());
 
 		Document document = SAXReaderUtil.createDocument();
 

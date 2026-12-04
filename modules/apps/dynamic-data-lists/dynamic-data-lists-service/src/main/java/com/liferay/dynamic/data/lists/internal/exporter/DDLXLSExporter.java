@@ -66,7 +66,7 @@ public class DDLXLSExporter extends BaseDDLExporter {
 	@Override
 	protected byte[] doExport(
 			long recordSetId, int status, int start, int end,
-			OrderByComparator<DDLRecord> orderByComparator)
+			OrderByComparator<DDLRecord> orderByComparator, Locale locale)
 		throws Exception {
 
 		DDLRecordSet recordSet = _ddlRecordSetService.getRecordSet(recordSetId);
@@ -74,7 +74,7 @@ public class DDLXLSExporter extends BaseDDLExporter {
 		Map<String, DDMFormField> ddmFormFields = getDistinctFields(
 			recordSetId);
 
-		DateTimeFormatter dateTimeFormatter = getDateTimeFormatter();
+		DateTimeFormatter dateTimeFormatter = getDateTimeFormatter(locale);
 
 		try (ByteArrayOutputStream byteArrayOutputStream =
 				new ByteArrayOutputStream();
@@ -82,7 +82,7 @@ public class DDLXLSExporter extends BaseDDLExporter {
 
 			Sheet sheet = workbook.createSheet();
 
-			_createHeaderRow(ddmFormFields.values(), sheet, workbook);
+			_createHeaderRow(ddmFormFields.values(), locale, sheet, workbook);
 
 			List<DDLRecord> ddlRecords = _ddlRecordLocalService.getRecords(
 				recordSetId, status, start, end, orderByComparator);
@@ -109,16 +109,16 @@ public class DDLXLSExporter extends BaseDDLExporter {
 
 				Map<String, DDMFormFieldRenderedValue> values =
 					getRenderedValues(
-						recordSet.getScope(), ddmFormFields.values(),
+						ddmFormFields.values(),
 						_ddmStorageEngineManager.getDDMFormValues(
 							recordVersion.getDDMStorageId(),
 							ddmStructureVersion.getDDMForm()),
-						_htmlParser);
+						_htmlParser, locale, recordSet.getScope());
 
 				_createDataRow(
 					rowIndex++, sheet, dateTimeFormatter,
 					recordVersion.getUserName(),
-					getStatusMessage(recordVersion.getStatus()),
+					getStatusMessage(locale, recordVersion.getStatus()),
 					recordVersion.getStatusDate(), cellStyle, ddmFormFields,
 					values);
 			}
@@ -218,7 +218,7 @@ public class DDLXLSExporter extends BaseDDLExporter {
 	}
 
 	private void _createHeaderRow(
-		Collection<DDMFormField> ddmFormFields, Sheet sheet,
+		Collection<DDMFormField> ddmFormFields, Locale locale, Sheet sheet,
 		Workbook workbook) {
 
 		Row row = sheet.createRow(0);
@@ -229,8 +229,6 @@ public class DDLXLSExporter extends BaseDDLExporter {
 		int cellIndex = 0;
 
 		Cell cell;
-
-		Locale locale = getLocale();
 
 		for (DDMFormField ddmFormField : ddmFormFields) {
 			LocalizedValue label = ddmFormField.getLabel();
