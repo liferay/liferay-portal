@@ -5,10 +5,7 @@
 
 package com.liferay.saml.runtime.configuration;
 
-import com.liferay.osgi.util.ServiceTrackerFactory;
-
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
+import com.liferay.portal.kernel.module.service.Snapshot;
 
 /**
  * @author Mika Koivisto
@@ -25,7 +22,7 @@ public class SamlProviderConfigurationHelperUtil {
 	public static SamlProviderConfigurationHelper
 		getSamlProviderConfigurationHelper() {
 
-		return _serviceTracker.getService();
+		return _samlProviderConfigurationHelperSnapshot.get();
 	}
 
 	public static boolean isEnabled() {
@@ -56,11 +53,9 @@ public class SamlProviderConfigurationHelperUtil {
 		return samlProviderConfigurationHelper.isRoleSp();
 	}
 
-	private static final ServiceTracker
-		<SamlProviderConfigurationHelper, SamlProviderConfigurationHelper>
-			_serviceTracker = ServiceTrackerFactory.open(
-				FrameworkUtil.getBundle(
-					SamlProviderConfigurationHelperUtil.class),
-				SamlProviderConfigurationHelper.class);
+	private static final Snapshot<SamlProviderConfigurationHelper>
+		_samlProviderConfigurationHelperSnapshot = new Snapshot<>(
+			SamlProviderConfigurationHelperUtil.class,
+			SamlProviderConfigurationHelper.class);
 
 }
