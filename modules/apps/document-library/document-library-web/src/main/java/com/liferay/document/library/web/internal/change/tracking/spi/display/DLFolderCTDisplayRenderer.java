@@ -160,8 +160,7 @@ public class DLFolderCTDisplayRenderer extends BaseCTDisplayRenderer<DLFolder> {
 					themeDisplay.getPermissionChecker();
 
 				if (permissionChecker.isContentReviewer(
-						themeDisplay.getCompanyId(),
-						themeDisplay.getScopeGroupId())) {
+						dlFolder.getCompanyId(), dlFolder.getGroupId())) {
 
 					status = WorkflowConstants.STATUS_ANY;
 				}
