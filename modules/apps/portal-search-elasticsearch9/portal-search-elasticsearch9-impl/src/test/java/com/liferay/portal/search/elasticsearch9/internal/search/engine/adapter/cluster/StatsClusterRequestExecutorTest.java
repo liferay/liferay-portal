@@ -48,29 +48,35 @@ public class StatsClusterRequestExecutorTest {
 				StatsClusterRequestExecutorTest.class.getSimpleName()
 			).build();
 
-		elasticsearchConnectionFixture.createNode();
+		try {
+			elasticsearchConnectionFixture.createNode();
 
-		StatsClusterRequest statsClusterRequest = new StatsClusterRequest(
-			new String[] {_NODE_ID});
+			StatsClusterRequest statsClusterRequest = new StatsClusterRequest(
+				new String[] {_NODE_ID});
 
-		StatsClusterRequestExecutor statsClusterRequestExecutor =
-			new StatsClusterRequestExecutor(elasticsearchConnectionFixture);
+			StatsClusterRequestExecutor statsClusterRequestExecutor =
+				new StatsClusterRequestExecutor(elasticsearchConnectionFixture);
 
-		StatsClusterResponse statsClusterResponse =
-			statsClusterRequestExecutor.execute(statsClusterRequest);
+			StatsClusterResponse statsClusterResponse =
+				statsClusterRequestExecutor.execute(statsClusterRequest);
 
-		Assert.assertNotNull(statsClusterResponse);
-		Assert.assertNotEquals(
-			0, statsClusterResponse.getAvailableSpaceInBytes());
-		Assert.assertNotNull(statsClusterResponse.getClusterHealthStatus());
-		Assert.assertNotEquals(0, statsClusterResponse.getUsedSpaceInBytes());
-
-		elasticsearchConnectionFixture.destroyNode();
+			Assert.assertNotEquals(
+				0, statsClusterResponse.getAvailableSpaceInBytes());
+			Assert.assertNotNull(statsClusterResponse.getClusterHealthStatus());
+			Assert.assertTrue(statsClusterResponse.isNodeStatsReported());
+			Assert.assertTrue(statsClusterResponse.getUsedSpaceInBytes() > 0);
+		}
+		finally {
+			elasticsearchConnectionFixture.destroyNode();
+		}
 	}
 
 	@Test
 	@TestInfo("LPD-112597")
 	public void testExecuteWithoutNodes() throws Exception {
+		ElasticsearchClientResolver elasticsearchClientResolver = Mockito.mock(
+			ElasticsearchClientResolver.class);
+
 		ElasticsearchTransport elasticsearchTransport = Mockito.mock(
 			ElasticsearchTransport.class);
 		JacksonJsonpMapper jacksonJsonpMapper = new JacksonJsonpMapper();
@@ -111,9 +117,6 @@ public class StatsClusterRequestExecutorTest {
 			}
 		);
 
-		ElasticsearchClientResolver elasticsearchClientResolver = Mockito.mock(
-			ElasticsearchClientResolver.class);
-
 		Mockito.when(
 			elasticsearchClientResolver.getElasticsearchClient(
 				Mockito.any(), Mockito.anyBoolean())
@@ -130,6 +133,7 @@ public class StatsClusterRequestExecutorTest {
 
 		Assert.assertEquals(0, statsClusterResponse.getAvailableSpaceInBytes());
 		Assert.assertNull(statsClusterResponse.getClusterHealthStatus());
+		Assert.assertFalse(statsClusterResponse.isNodeStatsReported());
 		Assert.assertEquals(0, statsClusterResponse.getUsedSpaceInBytes());
 	}
 
