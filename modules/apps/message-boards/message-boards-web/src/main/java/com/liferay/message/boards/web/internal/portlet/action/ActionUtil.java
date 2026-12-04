@@ -124,6 +124,8 @@ public class ActionUtil {
 
 		long messageId = ParamUtil.getLong(httpServletRequest, "messageId");
 
+		MBMessage mbMessage = MBMessageLocalServiceUtil.getMessage(messageId);
+
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
@@ -132,10 +134,10 @@ public class ActionUtil {
 			themeDisplay.getPermissionChecker();
 
 		if (permissionChecker.isContentReviewer(
-				themeDisplay.getUserId(), themeDisplay.getScopeGroupId())) {
+				mbMessage.getCompanyId(), mbMessage.getGroupId())) {
 
 			messageDisplay = MBMessageLocalServiceUtil.getMessageDisplay(
-				themeDisplay.getUserId(), messageId,
+				themeDisplay.getUserId(), mbMessage,
 				WorkflowConstants.STATUS_ANY);
 		}
 		else {
