@@ -7,6 +7,7 @@ package com.liferay.document.library.util;
 
 import com.liferay.document.library.helper.DLURLHelper;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.repository.model.Folder;
@@ -14,17 +15,13 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 
 import jakarta.portlet.PortletRequest;
 
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
-
 /**
  * @author Adolfo Pérez
  */
 public class DLURLHelperUtil {
 
 	public static DLURLHelper getDLURLHelper() {
-		_dlURLHelper = _serviceTracker.getService();
+		_dlURLHelper = _dlURLHelperSnapshot.get();
 
 		if (_dlURLHelper == null) {
 			throw new NullPointerException("DL URL helper is null");
@@ -166,19 +163,7 @@ public class DLURLHelperUtil {
 	}
 
 	private static DLURLHelper _dlURLHelper;
-	private static final ServiceTracker<DLURLHelper, DLURLHelper>
-		_serviceTracker;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(DLURLHelperUtil.class);
-
-		ServiceTracker<DLURLHelper, DLURLHelper> serviceTracker =
-			new ServiceTracker<>(
-				bundle.getBundleContext(), DLURLHelper.class, null);
-
-		serviceTracker.open();
-
-		_serviceTracker = serviceTracker;
-	}
+	private static final Snapshot<DLURLHelper> _dlURLHelperSnapshot =
+		new Snapshot<>(DLURLHelperUtil.class, DLURLHelper.class);
 
 }
