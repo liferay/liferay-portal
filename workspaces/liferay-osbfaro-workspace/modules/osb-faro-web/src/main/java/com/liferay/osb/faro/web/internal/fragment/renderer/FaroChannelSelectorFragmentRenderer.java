@@ -61,6 +61,11 @@ public class FaroChannelSelectorFragmentRenderer extends BaseFragmentRenderer {
 	}
 
 	@Override
+	protected String getCssClass() {
+		return "channel-selector-fragment";
+	}
+
+	@Override
 	protected String getModule(HttpServletRequest httpServletRequest) {
 		return "{ChannelSelector} from osb-faro-web";
 	}

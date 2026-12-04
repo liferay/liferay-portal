@@ -1,5 +1,11 @@
 $c: '.channels-menu';
 
+.channel-selector-fragment {
+	display: flow-root;
+	min-height: 98px;
+	position: relative;
+}
+
 #{$c}-root {
 	margin-top: 20px;
 	position: relative;

@@ -75,7 +75,14 @@ public abstract class BaseFragmentRenderer implements FragmentRenderer {
 
 			JspWriter jspWriter = pageContext.getOut();
 
-			jspWriter.write("<div>");
+			String cssClass = getCssClass();
+
+			if (cssClass == null) {
+				jspWriter.write("<div>");
+			}
+			else {
+				jspWriter.write("<div class=\"" + cssClass + "\">");
+			}
 
 			ThemeDisplay themeDisplay =
 				(ThemeDisplay)httpServletRequest.getAttribute(
@@ -188,6 +195,10 @@ public abstract class BaseFragmentRenderer implements FragmentRenderer {
 
 			throw new RuntimeException(exception);
 		}
+	}
+
+	protected String getCssClass() {
+		return null;
 	}
 
 	protected abstract String getModule(HttpServletRequest httpServletRequest)
