@@ -10,6 +10,8 @@ import com.liferay.cdn.info.item.provider.InfoItemCDNCacheTagProvider;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -38,6 +40,13 @@ public class CDNCacheTagBuilderImpl implements CDNCacheTagBuilder {
 		String cacheTag = get(className, classPK);
 
 		if (cacheTag == null) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					StringBundler.concat(
+						"No CDN cache tag resolved for ", className, " ",
+						classPK));
+			}
+
 			return;
 		}
 
@@ -66,6 +75,9 @@ public class CDNCacheTagBuilderImpl implements CDNCacheTagBuilder {
 
 		return infoItemCDNCacheTagProvider.get(classPK, _namespace);
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		CDNCacheTagBuilderImpl.class);
 
 	private static final Map<String, String> _fixedPrefixes =
 		HashMapBuilder.put(
