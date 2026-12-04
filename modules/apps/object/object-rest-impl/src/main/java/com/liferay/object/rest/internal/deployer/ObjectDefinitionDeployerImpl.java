@@ -469,21 +469,7 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 
 		_applicationPropertiesMap.put(restContextPath, properties);
 
-		ServiceRegistration<Application> applicationServiceRegistration =
-			_applicationServiceRegistrationsMap.get(restContextPath);
-
-		if (applicationServiceRegistration == null) {
-			_applicationServiceRegistrationsMap.put(
-				restContextPath,
-				_bundleContext.registerService(
-					Application.class,
-					new ObjectEntryApplication(
-						_objectEntryOpenAPIResourceProvider),
-					properties));
-		}
-		else {
-			applicationServiceRegistration.setProperties(properties);
-		}
+		Dictionary<String, Object> applicationProperties = properties;
 
 		properties = HashMapDictionaryBuilder.<String, Object>put(
 			"api.version", "v1.0"
@@ -884,6 +870,25 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 							_getResourceLocatorKey(objectDefinition)
 						).build())),
 				_registerExceptionMappers(osgiJaxRsName)));
+
+		// Register the application after its resources and extensions so
+		// that the JAX-RS server starts once with all of them
+
+		ServiceRegistration<Application> applicationServiceRegistration =
+			_applicationServiceRegistrationsMap.get(restContextPath);
+
+		if (applicationServiceRegistration == null) {
+			_applicationServiceRegistrationsMap.put(
+				restContextPath,
+				_bundleContext.registerService(
+					Application.class,
+					new ObjectEntryApplication(
+						_objectEntryOpenAPIResourceProvider),
+					applicationProperties));
+		}
+		else {
+			applicationServiceRegistration.setProperties(applicationProperties);
+		}
 	}
 
 	private void _initSystemObjectDefinition(
