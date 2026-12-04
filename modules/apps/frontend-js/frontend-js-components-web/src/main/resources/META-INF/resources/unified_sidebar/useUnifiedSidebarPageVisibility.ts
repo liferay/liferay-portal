@@ -3,17 +3,10 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {
-	useCallback,
-	useEffect,
-	useRef,
-	useState,
-	useSyncExternalStore,
-} from 'react';
+import {useBreakpoint} from '@clayui/shared';
+import {useCallback, useEffect, useRef, useState} from 'react';
 
 import {useUnifiedSidebarVisibility} from './useUnifiedSidebarVisibility';
-
-const OVERLAY_MEDIA_QUERY = '(max-width: 991.98px)';
 
 const TRANSITION_CLASS_NAMES = [
 	'c-slideout-transition',
@@ -22,18 +15,6 @@ const TRANSITION_CLASS_NAMES = [
 ];
 
 const TRANSITION_TIMEOUT = 300;
-
-function isOverlay() {
-	return window.matchMedia(OVERLAY_MEDIA_QUERY).matches;
-}
-
-function subscribeToOverlay(onChange: () => void) {
-	const mediaQueryList = window.matchMedia(OVERLAY_MEDIA_QUERY);
-
-	mediaQueryList.addEventListener('change', onChange);
-
-	return () => mediaQueryList.removeEventListener('change', onChange);
-}
 
 export function useUnifiedSidebarPageVisibility({
 	bodyClassName,
@@ -50,11 +31,11 @@ export function useUnifiedSidebarPageVisibility({
 	stateChangedEventName: string;
 	stateRequestedEventName: string;
 }) {
-	const [closedAsOverlay] = useState(() => initialVisible && isOverlay());
+	const overlay = !useBreakpoint('lg');
+
+	const [closedAsOverlay] = useState(() => initialVisible && overlay);
 
 	const initiallyVisible = initialVisible && !closedAsOverlay;
-
-	const overlay = useSyncExternalStore(subscribeToOverlay, isOverlay);
 
 	const transitionControllerRef = useRef<AbortController | null>(null);
 
