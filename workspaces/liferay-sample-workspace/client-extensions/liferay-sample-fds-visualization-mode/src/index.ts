@@ -36,47 +36,75 @@ function getValue(
 	return item[schema?.[name] ?? name];
 }
 
+function isSelected(
+	item: FDSVisualizationModeItem,
+	selection: FDSVisualizationModeSelection
+) {
+	return selection.selectedValues.includes(item[selection.itemsKey]);
+}
+
 function createEntry(
 	dateTimeFormat: Intl.DateTimeFormat,
 	item: FDSVisualizationModeItem,
 	schema?: FDSVisualizationModeSchema,
-	selection?: FDSVisualizationModeSelection
+	selection?: FDSVisualizationModeSelection,
+	toggleItem?: () => void
 ) {
 	const entry = document.createElement('li');
 
 	entry.className = 'liferay-sample-fds-timeline-entry';
 
-	const dateValue = getValue(item, 'date', schema);
+	const dates = document.createElement('div');
 
-	const date = typeof dateValue === 'string' ? new Date(dateValue) : null;
+	dates.className = 'liferay-sample-fds-timeline-date small text-secondary';
 
-	if (date) {
+	[
+		['Created', 'createdDate'],
+		['Modified', 'modifiedDate'],
+	].forEach(([label, name]) => {
+		const dateValue = getValue(item, name, schema);
+
+		const date = typeof dateValue === 'string' ? new Date(dateValue) : null;
+
+		if (!date || isNaN(date.getTime())) {
+			return;
+		}
+
 		const time = document.createElement('time');
 
-		time.className =
-			'liferay-sample-fds-timeline-date small text-secondary';
+		time.className = 'd-block';
 		time.dateTime = date.toISOString();
-		time.textContent = dateTimeFormat.format(date);
 
-		entry.append(time);
+		// Items are created within the same second, so show milliseconds.
+
+		time.textContent = `${label}: ${dateTimeFormat.format(date)}.${String(
+			date.getMilliseconds()
+		).padStart(3, '0')}`;
+
+		dates.append(time);
+	});
+
+	if (dates.childElementCount) {
+		entry.append(dates);
 	}
+
+	let checkbox: HTMLInputElement | undefined;
 
 	const title = document.createElement(selection ? 'label' : 'div');
 
 	title.className = 'd-flex font-weight-semi-bold mb-1';
 
 	if (selection) {
-		const checkbox = document.createElement('input');
+		checkbox = document.createElement('input');
 
-		checkbox.checked = selection.selectedValues.includes(
-			item[selection.itemsKey]
-		);
 		checkbox.className = 'mr-2';
 		checkbox.type = 'checkbox';
 
-		checkbox.addEventListener('change', () => selection.toggleItem(item));
+		checkbox.addEventListener('change', () => toggleItem?.());
 
 		title.append(checkbox);
+
+		checkbox.checked = isSelected(item, selection);
 	}
 
 	title.append(String(getValue(item, 'title', schema) ?? ''));
@@ -94,13 +122,20 @@ function createEntry(
 		entry.append(description);
 	}
 
-	return entry;
+	return {checkbox, entry};
 }
 
 const fdsVisualizationMode: FDSVisualizationMode = (container) => {
 	const dateTimeFormat = new Intl.DateTimeFormat(
 		document.documentElement.lang || undefined,
-		{dateStyle: 'medium', timeZone: 'UTC'}
+		{
+			day: 'numeric',
+			hour: 'numeric',
+			minute: 'numeric',
+			month: 'short',
+			second: 'numeric',
+			year: 'numeric',
+		}
 	);
 
 	addStyle();
@@ -131,6 +166,13 @@ const fdsVisualizationMode: FDSVisualizationMode = (container) => {
 
 	sentinel.ariaHidden = 'true';
 	sentinel.className = 'liferay-sample-fds-timeline-sentinel';
+
+	const entries: Array<{
+		checkbox?: HTMLInputElement;
+		entry: HTMLElement;
+		hasSelection: boolean;
+		item: FDSVisualizationModeItem;
+	}> = [];
 
 	const getItems = () => [...(args?.items ?? []), ...loadedItems];
 
@@ -191,17 +233,68 @@ const fdsVisualizationMode: FDSVisualizationMode = (container) => {
 				});
 		});
 
-		timeline.replaceChildren(
-			...items.map((item) =>
-				createEntry(
-					dateTimeFormat,
-					item,
-					nextArgs.schema,
-					nextArgs.selection
-				)
-			),
-			...(pagesLeft && items.length < nextArgs.total ? [sentinel] : [])
-		);
+		// Entries are kept by position, which is stable within an instance
+		// because a reload creates a new one, so a page that loads adds only
+		// its own entries. An entry is made again only when its item or the
+		// presence of a selection changes; a selection change only toggles
+		// the checkboxes.
+
+		items.forEach((item, index) => {
+			const current = entries[index];
+
+			if (
+				current &&
+				current.item === item &&
+				current.hasSelection === !!nextArgs.selection
+			) {
+				if (current.checkbox && nextArgs.selection) {
+					current.checkbox.checked = isSelected(
+						item,
+						nextArgs.selection
+					);
+				}
+
+				return;
+			}
+
+			const {checkbox, entry} = createEntry(
+				dateTimeFormat,
+				item,
+				nextArgs.schema,
+				nextArgs.selection,
+				() => args?.selection?.toggleItem(item)
+			);
+
+			const created = {
+				checkbox,
+				entry,
+				hasSelection: !!nextArgs.selection,
+				item,
+			};
+
+			if (current) {
+				current.entry.replaceWith(entry);
+			}
+			else {
+				if (sentinel.parentNode === timeline) {
+					sentinel.before(entry);
+				}
+				else {
+					timeline.append(entry);
+				}
+			}
+
+			entries[index] = created;
+		});
+
+		entries.splice(items.length).forEach(({entry}) => entry.remove());
+
+		if (pagesLeft && items.length < nextArgs.total) {
+			timeline.append(sentinel);
+		}
+		else {
+			sentinel.remove();
+		}
 
 		// Observing again reports the sentinel even if it never left the view,
 		// which a page that does not fill the viewport needs.

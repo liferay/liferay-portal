@@ -37,8 +37,9 @@ export default function propsTransformer({
 				label: fdsVisualizationModeCET.label,
 				name: `clientExtension-${fdsVisualizationModeCET.externalReferenceCode}`,
 				schema: {
-					date: 'date',
+					createdDate: 'dateCreated',
 					description: 'description',
+					modifiedDate: 'dateModified',
 					title: 'title',
 				},
 				showPagination: false,

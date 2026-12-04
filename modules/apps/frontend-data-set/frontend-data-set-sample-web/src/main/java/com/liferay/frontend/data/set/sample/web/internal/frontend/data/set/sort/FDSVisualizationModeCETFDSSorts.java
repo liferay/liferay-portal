@@ -36,9 +36,19 @@ public class FDSVisualizationModeCETFDSSorts implements FDSSorts {
 			).setDirection(
 				"asc"
 			).setKey(
-				"date"
+				"dateCreated"
 			).setLabel(
-				"By Date"
+				"By Created Date"
+			).build()
+		).add(
+			FDSSortItemBuilder.setActive(
+				false
+			).setDirection(
+				"asc"
+			).setKey(
+				"dateModified"
+			).setLabel(
+				"By Modified Date"
 			).build()
 		).build();
 	}

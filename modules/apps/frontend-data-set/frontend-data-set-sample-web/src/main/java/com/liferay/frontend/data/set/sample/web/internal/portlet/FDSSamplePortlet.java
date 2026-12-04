@@ -16,6 +16,7 @@ import com.liferay.object.constants.ObjectFieldSettingConstants;
 import com.liferay.object.field.setting.builder.ObjectFieldSettingBuilder;
 import com.liferay.object.field.util.ObjectFieldUtil;
 import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.portal.kernel.log.Log;
@@ -38,9 +39,12 @@ import jakarta.portlet.RenderResponse;
 import java.io.IOException;
 import java.io.Serializable;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -173,12 +177,11 @@ public class FDSSamplePortlet extends MVCPortlet {
 		calendar.set(2020, 0, 1, 1, 1, 1);
 		calendar.set(Calendar.MILLISECOND, 0);
 
+		List<ObjectEntry> objectEntries = new ArrayList<>();
+		List<Map<String, Serializable>> valuesList = new ArrayList<>();
+
 		for (int i = 1; i <= 100; i++) {
-			_objectEntryLocalService.addObjectEntry(
-				0, user.getUserId(), objectDefinition.getObjectDefinitionId(),
-				ObjectEntryFolderConstants.
-					PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
-				null,
+			Map<String, Serializable> values =
 				HashMapBuilder.<String, Serializable>put(
 					"color", colors[i % 4]
 				).put(
@@ -193,14 +196,35 @@ public class FDSSamplePortlet extends MVCPortlet {
 					"size", sizes[i % 6]
 				).put(
 					"title", "Sample" + i
-				).build(),
-				new ServiceContext());
+				).build();
+
+			valuesList.add(values);
+
+			objectEntries.add(
+				_objectEntryLocalService.addObjectEntry(
+					0, user.getUserId(),
+					objectDefinition.getObjectDefinitionId(),
+					ObjectEntryFolderConstants.
+						PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
+					null, values, new ServiceContext()));
 
 			calendar.add(Calendar.MONTH, 1);
 			calendar.add(Calendar.DATE, 1);
 			calendar.add(Calendar.HOUR, 1);
 			calendar.add(Calendar.MINUTE, 1);
 			calendar.add(Calendar.SECOND, 1);
+		}
+
+		// Update the entries in reverse order so that sorting by modified
+		// date gives the opposite order to sorting by created date.
+
+		for (int i = objectEntries.size() - 1; i >= 0; i--) {
+			ObjectEntry objectEntry = objectEntries.get(i);
+
+			_objectEntryLocalService.updateObjectEntry(
+				user.getUserId(), objectEntry.getObjectEntryId(),
+				objectEntry.getObjectEntryFolderId(), valuesList.get(i),
+				new ServiceContext());
 		}
 	}
 
