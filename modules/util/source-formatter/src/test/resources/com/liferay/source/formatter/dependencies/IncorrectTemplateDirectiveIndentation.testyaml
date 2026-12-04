@@ -1,0 +1,40 @@
+apiVersion: v1
+data:
+{{- range $key, $value := .Values.env }}
+    {{ $key }}: {{ $value | quote }}
+{{- end }}
+    template: |
+        ALERT: {{ .CommonLabels.alertname }}
+        {{- if gt (len .CommonAnnotations) 0 }}
+          {{- if .CommonAnnotations.summary }}
+        Summary: {{ .CommonAnnotations.summary }}
+          {{- end }}
+        {{- end }}
+        {{- range $key, $value := .Values.items }}
+            {{- $enabled := true }}
+            {{- if hasKey $value "enabled" }}
+                {{- $enabled = $value.enabled }}
+            {{- end }}
+        {{- end }}
+kind: ConfigMap
+metadata:
+{{- range $key, $value := .Values.labels }}
+    {{- $name := $value.name }}
+    {{ $name }}: {{ $value.data | quote }}
+{{- end }}
+    {{- if .Values.enabled }}
+    enabled: "true"
+      {{- else }}
+    enabled: "false"
+        {{- end }}
+spec:
+    data:
+    {{- if eq .Values.method "github_app" }}
+    -   secretKey: github_app_id
+    {{- end }}
+    {{- if .Values.providers.enabled }}
+    {{- $providers := list
+        (dict "name" "provider-aws-backup")
+    }}
+    -   secretKey: github_token
+    {{- end }}
