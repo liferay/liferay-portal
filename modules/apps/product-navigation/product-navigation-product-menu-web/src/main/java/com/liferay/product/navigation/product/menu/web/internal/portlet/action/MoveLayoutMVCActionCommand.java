@@ -3,19 +3,25 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.layout.internal.struts;
+package com.liferay.product.navigation.product.menu.web.internal.portlet.action;
 
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.LayoutTypeException;
-import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
+import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
+import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutService;
-import com.liferay.portal.kernel.servlet.ServletResponseUtil;
-import com.liferay.portal.kernel.struts.StrutsAction;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
+import com.liferay.product.navigation.product.menu.constants.ProductNavigationProductMenuPortletKeys;
+
+import jakarta.portlet.ActionRequest;
+import jakarta.portlet.ActionResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -27,29 +33,37 @@ import org.osgi.service.component.annotations.Reference;
  * @author Ming-Gih Lam
  * @author Hugo Huijser
  */
-@Component(property = "path=/portal/edit_layout", service = StrutsAction.class)
-public class EditLayoutStrutsAction implements StrutsAction {
+@Component(
+	property = {
+		"jakarta.portlet.name=" + ProductNavigationProductMenuPortletKeys.PRODUCT_NAVIGATION_PRODUCT_MENU,
+		"mvc.command.name=/product_navigation_product_menu/move_layout"
+	},
+	service = MVCActionCommand.class
+)
+public class MoveLayoutMVCActionCommand extends BaseMVCActionCommand {
 
 	@Override
-	public String execute(
-			HttpServletRequest httpServletRequest,
-			HttpServletResponse httpServletResponse)
+	protected void doProcessAction(
+			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		JSONObject jsonObject = _jsonFactory.createJSONObject();
+		long plid = ParamUtil.getLong(actionRequest, "plid");
 
 		try {
-			_updateParentLayoutId(httpServletRequest);
+			_layoutService.updateParentLayoutIdAndPriority(
+				plid, ParamUtil.getLong(actionRequest, "parentPlid"),
+				ParamUtil.getInteger(actionRequest, "priority"));
 
-			jsonObject.put("status", HttpServletResponse.SC_OK);
+			JSONPortletResponseUtil.writeJSON(
+				actionRequest, actionResponse,
+				JSONUtil.put("status", HttpServletResponse.SC_OK));
 		}
 		catch (LayoutTypeException layoutTypeException) {
-			jsonObject.put(
+			JSONObject jsonObject = JSONUtil.put(
 				"message",
 				_getLayoutTypeExceptionMessage(
-					httpServletRequest, layoutTypeException));
-
-			long plid = ParamUtil.getLong(httpServletRequest, "plid");
+					_portal.getHttpServletRequest(actionRequest),
+					layoutTypeException));
 
 			if ((layoutTypeException.getType() ==
 					LayoutTypeException.FIRST_LAYOUT) &&
@@ -73,11 +87,12 @@ public class EditLayoutStrutsAction implements StrutsAction {
 					"status", HttpServletResponse.SC_BAD_REQUEST
 				);
 			}
+
+			JSONPortletResponseUtil.writeJSON(
+				actionRequest, actionResponse, jsonObject);
 		}
 
-		ServletResponseUtil.write(httpServletResponse, jsonObject.toString());
-
-		return null;
+		hideDefaultSuccessMessage(actionRequest);
 	}
 
 	private String _getLayoutTypeExceptionMessage(
@@ -112,20 +127,6 @@ public class EditLayoutStrutsAction implements StrutsAction {
 		return StringPool.BLANK;
 	}
 
-	private void _updateParentLayoutId(HttpServletRequest httpServletRequest)
-		throws Exception {
-
-		long plid = ParamUtil.getLong(httpServletRequest, "plid");
-		long parentPlid = ParamUtil.getLong(httpServletRequest, "parentPlid");
-		int priority = ParamUtil.getInteger(httpServletRequest, "priority");
-
-		_layoutService.updateParentLayoutIdAndPriority(
-			plid, parentPlid, priority);
-	}
-
-	@Reference
-	private JSONFactory _jsonFactory;
-
 	@Reference
 	private Language _language;
 
@@ -134,5 +135,8 @@ public class EditLayoutStrutsAction implements StrutsAction {
 
 	@Reference
 	private LayoutService _layoutService;
+
+	@Reference
+	private Portal _portal;
 
 }

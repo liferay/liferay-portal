@@ -103,9 +103,9 @@ export default function PagesTree({
 
 			return fetch(moveItemURL, {
 				body: Liferay.Util.objectToURLSearchParams({
-					parentPlid: parentItem.plid,
-					plid: item.plid,
-					priority,
+					[`${namespace}parentPlid`]: parentItem.plid,
+					[`${namespace}plid`]: item.plid,
+					[`${namespace}priority`]: priority,
 				}),
 				method: 'post',
 			})
@@ -119,7 +119,7 @@ export default function PagesTree({
 				})
 				.catch(() => openErrorToast());
 		},
-		[moveItemURL]
+		[moveItemURL, namespace]
 	);
 
 	const [expandedKeys, setExpandedKeys] = useState(selectedLayoutPath);

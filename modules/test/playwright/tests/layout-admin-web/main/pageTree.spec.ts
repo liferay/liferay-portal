@@ -840,7 +840,7 @@ test(
 			await pageTreePage.open();
 
 			const editLayoutResponsePromise = page.waitForResponse((response) =>
-				response.url().includes('/portal/edit_layout')
+				response.url().includes('move_layout')
 			);
 
 			await pageTreePage.dragItem(

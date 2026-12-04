@@ -296,15 +296,11 @@ public class LayoutsTreeDisplayContext {
 					PropsValues.LAYOUT_MANAGE_PAGES_INITIAL_CHILDREN)
 			).put(
 				"moveItemURL",
-				() -> {
-					StringBundler sb = new StringBundler(3);
-
-					sb.append(PortalUtil.getPortalURL(_httpServletRequest));
-					sb.append(_themeDisplay.getPathMain());
-					sb.append("/portal/edit_layout");
-
-					return sb.toString();
-				}
+				() -> PortletURLBuilder.createActionURL(
+					_mimeResponse
+				).setActionName(
+					"/product_navigation_product_menu/move_layout"
+				).buildString()
 			).put(
 				"stagingEnabled",
 				() -> {
