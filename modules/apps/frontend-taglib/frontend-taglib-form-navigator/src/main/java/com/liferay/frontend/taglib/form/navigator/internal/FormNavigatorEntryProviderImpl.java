@@ -244,15 +244,13 @@ public class FormNavigatorEntryProviderImpl
 			_formNavigatorEntryConfigurationRetriever.getFormNavigatorEntryKeys(
 				formNavigatorId, categoryKey, context);
 
-		List<FormNavigatorEntry<T>> formNavigatorEntries =
-			_getFormNavigatorEntries(formNavigatorId, formNavigatorEntryKeys);
-
-		if (formNavigatorEntries != null) {
-			return formNavigatorEntries;
+		if (formNavigatorEntryKeys == null) {
+			return (List)_formNavigatorEntries.getService(
+				_getKey(formNavigatorId, categoryKey));
 		}
 
-		return (List)_formNavigatorEntries.getService(
-			_getKey(formNavigatorId, categoryKey));
+		return _getFormNavigatorEntries(
+			formNavigatorId, formNavigatorEntryKeys);
 	}
 
 	private String _getKey(String formNavigatorId, String categoryKey) {
