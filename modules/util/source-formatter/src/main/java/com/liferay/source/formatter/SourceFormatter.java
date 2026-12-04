@@ -1505,8 +1505,12 @@ public class SourceFormatter {
 			_sourceFormatterArgs.getBaseDirName(),
 			_sourceFormatterArgs.getGitWorkingBranchName());
 
+		File ciPropertiesFile = SourceFormatterUtil.getFile(
+			_sourceFormatterArgs.getBaseDirName(), "ci.properties",
+			_sourceFormatterArgs.getMaxDirLevel());
+
 		JIRAUtil.validateJIRAProjectNames(
-			commitMessages, _getPropertyValues("jira.project.keys"));
+			commitMessages, JIRAUtil.getJIRAProjectKeys(ciPropertiesFile));
 
 		for (String commitMessage : commitMessages) {
 			String[] parts = commitMessage.split(":", 2);

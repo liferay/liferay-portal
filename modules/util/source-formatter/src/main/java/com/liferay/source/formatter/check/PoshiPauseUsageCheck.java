@@ -8,16 +8,13 @@ package com.liferay.source.formatter.check;
 import com.liferay.petra.io.unsync.UnsyncBufferedReader;
 import com.liferay.petra.io.unsync.UnsyncStringReader;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.source.formatter.util.JIRAUtil;
 
 import java.io.File;
-import java.io.FileInputStream;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -35,7 +32,10 @@ public class PoshiPauseUsageCheck extends BaseFileCheck {
 			return content;
 		}
 
-		List<String> jiraProjectKeys = _getJIRAProjectKeys();
+		File ciPropertiesFile = getFile("ci.properties", getMaxDirLevel());
+
+		List<String> jiraProjectKeys = JIRAUtil.getJIRAProjectKeys(
+			ciPropertiesFile);
 
 		if (jiraProjectKeys.isEmpty()) {
 			return content;
@@ -86,24 +86,6 @@ public class PoshiPauseUsageCheck extends BaseFileCheck {
 		}
 
 		return content;
-	}
-
-	private List<String> _getJIRAProjectKeys() throws Exception {
-		File propertiesFile = getFile("ci.properties", getMaxDirLevel());
-
-		if (propertiesFile != null) {
-			Properties properties = new Properties();
-
-			properties.load(new FileInputStream(propertiesFile));
-
-			if (properties.containsKey("jira.project.keys")) {
-				return ListUtil.fromString(
-					properties.getProperty("jira.project.keys"),
-					StringPool.COMMA);
-			}
-		}
-
-		return Collections.emptyList();
 	}
 
 	private String _getJIRATicketId(
