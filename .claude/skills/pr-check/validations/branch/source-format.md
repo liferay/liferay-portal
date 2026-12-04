@@ -10,7 +10,7 @@
 
 ## Command
 
-Run the source formatter in `current-branch` mode, with `LOG_DIR` and `LOG_CHECK` set as your **Logs** section describes, and capture its exit status on the very next line, before any grep, tail or commit:
+Run the source formatter in `current-branch` mode, with `LOG_DIR` and `LOG_CHECK` set as your **Logs** section describes, and capture its exit status on the very next line, before any grep, tail, or commit:
 
 ```bash
 (cd "${REPO_ROOT}/portal-impl" && ANT_OPTS="-Xmx2560m -Dgit.working.branch.name=${MERGE_BASE}" ant format-source-current-branch -Dvalidate.commit.messages=true) > "${LOG_CHECK}" 2>&1

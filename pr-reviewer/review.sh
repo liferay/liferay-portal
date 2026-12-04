@@ -423,8 +423,8 @@ $(cat ${work_dir}/review.diff)"
 
 	raw=$(echo "${prompt}" | CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 CLAUDE_CODE_DISABLE_CLAUDE_MDS=1 claude \
 		--add-dir ${repo_root} \
-		--append-system-prompt "${shared}" \
 		--allowed-tools "Bash(git grep:*)" Grep Read \
+		--append-system-prompt "${shared}" \
 		--disable-slash-commands \
 		--exclude-dynamic-system-prompt-sections \
 		--json-schema "${_JSON_SCHEMA}" \

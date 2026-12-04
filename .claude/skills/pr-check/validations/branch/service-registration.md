@@ -15,7 +15,7 @@ This check is static and needs no build. It runs from `${REPO_ROOT}`, since `git
 **Redeclared Interface.** REST Builder generates `Base<Tag>ResourceImpl` with the interfaces the resource needs and scaffolds `<Tag>ResourceImpl` to extend it. Redeclaring one of them on the subclass changes how the service is registered. For each changed `*ResourceImpl.java` under a `resource/v<major>_<minor>` package, other than a `Base` class or a file carrying `@generated`, the scan compares the raw type names of its `implements` clause with those of `Base<ClassName>.java` in the same directory.
 
 ```bash
-function _interfaces {
+function _get_interfaces {
 	sed -e '/^public .*class /,/{/p' -n "${1}" \
 		| tr '\n' ' ' \
 		| sed -E \
@@ -85,15 +85,29 @@ FINDINGS=$(
 
 	while IFS= read -r FILE
 	do
-		[[ -f ${FILE} ]] && [[ ${FILE} =~ /resource/v[0-9]+_[0-9]+/[^/]+ResourceImpl\.java$ ]] || continue
+		[[ -f ${FILE} ]] || continue
+
+		[[ ${FILE} =~ /resource/v[0-9]+_[0-9]+/[^/]+ResourceImpl\.java$ ]] || continue
 
 		NAME=$(basename "${FILE}" .java)
 
 		BASE_FILE=$(dirname "${FILE}")/Base${NAME}.java
 
-		[[ ${NAME} != Base* ]] && [[ -f ${BASE_FILE} ]] && ! command grep --fixed-strings --quiet '@generated' "${FILE}" || continue
+		[[ ${NAME} != Base* ]] || continue
 
-		comm -1 -2 <(_interfaces "${FILE}" | sort) <(_interfaces "${BASE_FILE}" | sort) \
+		[[ -f ${BASE_FILE} ]] || continue
+
+		if command grep \
+			--extended-regexp \
+			--ignore-case \
+			--quiet \
+			--regexp='^[[:space:]]*(\*[[:space:]]*@generated|@generated\()' \
+			"${FILE}"
+		then
+			continue
+		fi
+
+		comm -1 -2 <(_get_interfaces "${FILE}" | sort) <(_get_interfaces "${BASE_FILE}" | sort) \
 			| sed -e "s#^#${FILE}: ${NAME} redeclares #" -e "s#\$#, which Base${NAME} already implements#"
 	done <<< "${FILES}"
 )
