@@ -24,6 +24,7 @@ import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceService;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
+import com.liferay.dynamic.data.mapping.storage.DDMStorageAdapterRegistry;
 import com.liferay.dynamic.data.mapping.util.DDMFormFactory;
 import com.liferay.dynamic.data.mapping.validator.DDMFormValuesValidationException;
 import com.liferay.petra.string.StringPool;
@@ -510,6 +511,16 @@ public class SaveFormInstanceMVCCommandHelper {
 		String storageType = _getPropertyValue(
 			ddmFormFieldValuesMap, locale, "storageType");
 
+		if (Validator.isNotNull(storageType) &&
+			(_ddmStorageAdapterRegistry.getDDMStorageAdapter(storageType) ==
+				null)) {
+
+			throw new FormInstanceSettingsStorageTypeException(
+				_language.get(
+					httpServletRequest,
+					"the-selected-storage-type-is-not-available"));
+		}
+
 		if (!StringUtil.equals(storageType, "object")) {
 			return;
 		}
@@ -533,6 +544,9 @@ public class SaveFormInstanceMVCCommandHelper {
 
 	@Reference
 	private DDMFormFieldTypeServicesRegistry _ddmFormFieldTypeServicesRegistry;
+
+	@Reference
+	private DDMStorageAdapterRegistry _ddmStorageAdapterRegistry;
 
 	@Reference
 	private Language _language;
