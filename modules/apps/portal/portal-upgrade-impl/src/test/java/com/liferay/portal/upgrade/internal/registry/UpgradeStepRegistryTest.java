@@ -135,12 +135,12 @@ public class UpgradeStepRegistryTest {
 			sourceStackTraceElements.get(0));
 		Assert.assertNull(sourceStackTraceElements.get(1));
 		_assertStackTraceElement(
+			TestUpgradeProcess.class, "getPostUpgradeSteps",
+			sourceStackTraceElements.get(3));
+		_assertStackTraceElement(
 			UpgradeStepRegistryTest.class,
 			"testCreateUpgradeInfosWithSourceStackTraceElements",
 			sourceStackTraceElements.get(2));
-		_assertStackTraceElement(
-			TestUpgradeProcess.class, "getPostUpgradeSteps",
-			sourceStackTraceElements.get(3));
 
 		Assert.assertEquals(
 			sourceStackTraceElements.toString(), 4,
