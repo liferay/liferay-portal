@@ -5,9 +5,12 @@
 
 package com.liferay.headless.admin.taxonomy.internal.dto.v1_0.converter;
 
+import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetTag;
-import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.kernel.service.AssetTagGroupRelLocalService;
+import com.liferay.asset.kernel.service.AssetTagLocalService;
+import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
+import com.liferay.asset.util.AssetHelper;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.headless.admin.taxonomy.dto.v1_0.AssetLibrary;
 import com.liferay.headless.admin.taxonomy.dto.v1_0.Keyword;
@@ -15,7 +18,10 @@ import com.liferay.headless.admin.taxonomy.dto.v1_0.Project;
 import com.liferay.headless.admin.taxonomy.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.search.BaseSearcher;
 import com.liferay.portal.kernel.search.Hits;
+import com.liferay.portal.kernel.search.QueryConfig;
+import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.Portal;
@@ -85,22 +91,7 @@ public class KeywordDTOConverter implements DTOConverter<AssetTag, Keyword> {
 				setDateModified(assetTag::getModifiedDate);
 				setExternalReferenceCode(assetTag::getExternalReferenceCode);
 				setId(assetTag::getTagId);
-				setKeywordUsageCount(
-					() -> {
-						Hits hits = _assetEntryLocalService.search(
-							assetTag.getCompanyId(),
-							new long[] {assetTag.getGroupId()},
-							assetTag.getUserId(), null, -1, null, null, null,
-							null, assetTag.getName(), true,
-							new int[] {
-								WorkflowConstants.STATUS_APPROVED,
-								WorkflowConstants.STATUS_PENDING,
-								WorkflowConstants.STATUS_SCHEDULED
-							},
-							false, 0, 1);
-
-						return hits.getLength();
-					});
+				setKeywordUsageCount(() -> _getKeywordUsageCount(assetTag));
 				setName(assetTag::getName);
 				setProjects(
 					() -> TransformUtil.transformToArray(
@@ -134,6 +125,48 @@ public class KeywordDTOConverter implements DTOConverter<AssetTag, Keyword> {
 						AssetTag.class.getName(), assetTag.getTagId()));
 			}
 		};
+	}
+
+	private int _getKeywordUsageCount(AssetTag assetTag) throws Exception {
+		long[] groupIds = {assetTag.getGroupId()};
+
+		AssetEntryQuery assetEntryQuery = new AssetEntryQuery();
+
+		assetEntryQuery.setAnyTagIds(
+			_assetTagLocalService.getTagIds(groupIds, assetTag.getName()));
+		assetEntryQuery.setClassNameIds(
+			AssetRendererFactoryRegistryUtil.getClassNameIds(
+				assetTag.getCompanyId(), true));
+
+		SearchContext searchContext = new SearchContext();
+
+		searchContext.setAssetTagNames(new String[] {assetTag.getName()});
+		searchContext.setAttribute("paginationType", "regular");
+		searchContext.setAttribute("showNonindexable", Boolean.TRUE);
+		searchContext.setAttribute(
+			"status",
+			new int[] {
+				WorkflowConstants.STATUS_APPROVED,
+				WorkflowConstants.STATUS_PENDING,
+				WorkflowConstants.STATUS_SCHEDULED
+			});
+		searchContext.setCompanyId(assetTag.getCompanyId());
+		searchContext.setEnd(1);
+		searchContext.setGroupIds(groupIds);
+		searchContext.setStart(0);
+		searchContext.setUserId(assetTag.getUserId());
+
+		QueryConfig queryConfig = searchContext.getQueryConfig();
+
+		queryConfig.setHighlightEnabled(false);
+		queryConfig.setScoreEnabled(false);
+
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
+			assetEntryQuery);
+
+		Hits hits = baseSearcher.search(searchContext);
+
+		return hits.getLength();
 	}
 
 	private AssetLibrary _toAssetLibrary(
@@ -195,10 +228,13 @@ public class KeywordDTOConverter implements DTOConverter<AssetTag, Keyword> {
 	}
 
 	@Reference
-	private AssetEntryLocalService _assetEntryLocalService;
+	private AssetHelper _assetHelper;
 
 	@Reference
 	private AssetTagGroupRelLocalService _assetTagGroupRelLocalService;
+
+	@Reference
+	private AssetTagLocalService _assetTagLocalService;
 
 	@Reference
 	private GroupLocalService _groupLocalService;

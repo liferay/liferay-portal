@@ -10,7 +10,7 @@ import com.liferay.asset.browser.web.internal.search.AddAssetEntryChecker;
 import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
-import com.liferay.asset.kernel.service.AssetEntryLocalService;
+import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
 import com.liferay.asset.util.AssetHelper;
 import com.liferay.depot.util.SiteConnectedGroupGroupProviderUtil;
 import com.liferay.item.selector.criteria.asset.criterion.AssetEntryItemSelectorCriterion;
@@ -19,8 +19,11 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
+import com.liferay.portal.kernel.search.BaseSearcher;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Hits;
+import com.liferay.portal.kernel.search.QueryConfig;
+import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -44,13 +47,12 @@ import java.util.Objects;
 public class AssetBrowserDisplayContext {
 
 	public AssetBrowserDisplayContext(
-		AssetEntryLocalService assetEntryLocalService, AssetHelper assetHelper,
+		AssetHelper assetHelper,
 		AssetEntryItemSelectorCriterion assetEntryItemSelectorCriterion,
 		HttpServletRequest httpServletRequest, Portal portal,
 		PortletURL portletURL, RenderRequest renderRequest,
 		RenderResponse renderResponse) {
 
-		_assetEntryLocalService = assetEntryLocalService;
 		_assetHelper = assetHelper;
 		_assetEntryItemSelectorCriterion = assetEntryItemSelectorCriterion;
 		_httpServletRequest = httpServletRequest;
@@ -98,13 +100,10 @@ public class AssetBrowserDisplayContext {
 				Sort.STRING_TYPE, !orderByAsc);
 		}
 
-		Hits hits = _assetEntryLocalService.search(
-			themeDisplay.getCompanyId(), _getFilterGroupIds(),
-			themeDisplay.getUserId(), _getClassNameIds(),
-			getSubtypeSelectionId(), _getKeywords(),
-			_assetEntryItemSelectorCriterion.isShowNonindexable(),
-			_getStatuses(), assetEntrySearchContainer.getStart(),
-			assetEntrySearchContainer.getEnd(), sort);
+		Hits hits = _search(
+			themeDisplay.getCompanyId(), assetEntrySearchContainer.getEnd(),
+			sort, assetEntrySearchContainer.getStart(),
+			themeDisplay.getUserId());
 
 		assetEntrySearchContainer.setResultsAndTotal(
 			() -> _assetHelper.getAssetEntries(hits), hits.getLength());
@@ -290,12 +289,58 @@ public class AssetBrowserDisplayContext {
 		return statuses;
 	}
 
+	private Hits _search(
+			long companyId, int end, Sort sort, int start, long userId)
+		throws PortalException {
+
+		SearchContext searchContext = new SearchContext();
+
+		searchContext.setAttribute("paginationType", "regular");
+
+		if (_assetEntryItemSelectorCriterion.isShowNonindexable()) {
+			searchContext.setAttribute("showNonindexable", Boolean.TRUE);
+		}
+
+		searchContext.setAttribute("status", _getStatuses());
+
+		long subtypeSelectionId = getSubtypeSelectionId();
+
+		if (subtypeSelectionId >= 0) {
+			searchContext.setClassTypeIds(new long[] {subtypeSelectionId});
+		}
+
+		searchContext.setCompanyId(companyId);
+		searchContext.setEnd(end);
+		searchContext.setGroupIds(_getFilterGroupIds());
+		searchContext.setKeywords(_getKeywords());
+
+		if (sort != null) {
+			searchContext.setSorts(sort);
+		}
+
+		searchContext.setStart(start);
+		searchContext.setUserId(userId);
+
+		QueryConfig queryConfig = searchContext.getQueryConfig();
+
+		queryConfig.setHighlightEnabled(false);
+		queryConfig.setScoreEnabled(false);
+
+		AssetEntryQuery assetEntryQuery = new AssetEntryQuery();
+
+		assetEntryQuery.setClassNameIds(_getClassNameIds());
+
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
+			assetEntryQuery);
+
+		return baseSearcher.search(searchContext);
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		AssetBrowserDisplayContext.class);
 
 	private final AssetEntryItemSelectorCriterion
 		_assetEntryItemSelectorCriterion;
-	private final AssetEntryLocalService _assetEntryLocalService;
 	private SearchContainer<AssetEntry> _assetEntrySearchContainer;
 	private final AssetHelper _assetHelper;
 	private AssetRendererFactory<?> _assetRendererFactory;

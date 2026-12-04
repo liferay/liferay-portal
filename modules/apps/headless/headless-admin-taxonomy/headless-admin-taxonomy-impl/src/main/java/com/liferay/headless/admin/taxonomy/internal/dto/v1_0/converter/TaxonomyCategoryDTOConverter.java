@@ -7,12 +7,14 @@ package com.liferay.headless.admin.taxonomy.internal.dto.v1_0.converter;
 
 import com.liferay.asset.category.property.model.AssetCategoryProperty;
 import com.liferay.asset.category.property.service.AssetCategoryPropertyLocalService;
+import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetCategoryService;
-import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.kernel.service.AssetVocabularyService;
+import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
+import com.liferay.asset.util.AssetHelper;
 import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.headless.admin.taxonomy.dto.v1_0.ParentTaxonomyCategory;
@@ -21,10 +23,14 @@ import com.liferay.headless.admin.taxonomy.dto.v1_0.TaxonomyCategory;
 import com.liferay.headless.admin.taxonomy.dto.v1_0.TaxonomyCategoryProperty;
 import com.liferay.headless.admin.taxonomy.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.search.BaseSearcher;
+import com.liferay.portal.kernel.search.QueryConfig;
+import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -111,6 +117,46 @@ public class TaxonomyCategoryDTOConverter
 		}
 
 		return actions;
+	}
+
+	private int _getTaxonomyCategoryUsageCount(AssetCategory assetCategory)
+		throws Exception {
+
+		long[] assetCategoryIds = {assetCategory.getCategoryId()};
+
+		AssetEntryQuery assetEntryQuery = new AssetEntryQuery();
+
+		assetEntryQuery.setAllCategoryIds(assetCategoryIds);
+		assetEntryQuery.setClassNameIds(
+			AssetRendererFactoryRegistryUtil.getClassNameIds(
+				assetCategory.getCompanyId(), true));
+
+		SearchContext searchContext = new SearchContext();
+
+		searchContext.setAssetCategoryIds(assetCategoryIds);
+		searchContext.setAttribute("paginationType", "regular");
+		searchContext.setAttribute(
+			"status",
+			new int[] {
+				WorkflowConstants.STATUS_APPROVED,
+				WorkflowConstants.STATUS_PENDING,
+				WorkflowConstants.STATUS_SCHEDULED
+			});
+		searchContext.setCompanyId(assetCategory.getCompanyId());
+		searchContext.setEnd(QueryUtil.ALL_POS);
+		searchContext.setGroupIds(new long[] {assetCategory.getGroupId()});
+		searchContext.setStart(QueryUtil.ALL_POS);
+		searchContext.setUserId(assetCategory.getUserId());
+
+		QueryConfig queryConfig = searchContext.getQueryConfig();
+
+		queryConfig.setHighlightEnabled(false);
+		queryConfig.setScoreEnabled(false);
+
+		BaseSearcher baseSearcher = _assetHelper.createBaseSearcher(
+			assetEntryQuery);
+
+		return (int)baseSearcher.searchCount(searchContext);
 	}
 
 	private ParentTaxonomyCategory _toParentTaxonomyCategory(
@@ -293,18 +339,8 @@ public class TaxonomyCategoryDTOConverter
 								}
 							}
 
-							return (int)_assetEntryLocalService.searchCount(
-								assetCategory.getCompanyId(),
-								new long[] {assetCategory.getGroupId()},
-								assetCategory.getUserId(), null, -1, null,
-								String.valueOf(assetCategory.getCategoryId()),
-								null, false, false,
-								new int[] {
-									WorkflowConstants.STATUS_APPROVED,
-									WorkflowConstants.STATUS_PENDING,
-									WorkflowConstants.STATUS_SCHEDULED
-								},
-								false);
+							return _getTaxonomyCategoryUsageCount(
+								assetCategory);
 						}));
 				setTaxonomyVocabularyId(assetCategory::getVocabularyId);
 				setUuid(assetCategory::getUuid);
@@ -339,7 +375,7 @@ public class TaxonomyCategoryDTOConverter
 	private AssetCategoryService _assetCategoryService;
 
 	@Reference
-	private AssetEntryLocalService _assetEntryLocalService;
+	private AssetHelper _assetHelper;
 
 	@Reference
 	private AssetVocabularyService _assetVocabularyService;
