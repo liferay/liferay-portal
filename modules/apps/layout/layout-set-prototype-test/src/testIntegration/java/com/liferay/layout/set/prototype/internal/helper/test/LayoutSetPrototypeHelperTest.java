@@ -321,7 +321,7 @@ public class LayoutSetPrototypeHelperTest {
 	}
 
 	@Test
-	public void testLayoutSetPrototypeLayoutFriendlyURLConflictDetectionBeforeChange()
+	public void testHasDuplicatedFriendlyURLsLayoutSetPrototypeLayoutBeforeChange()
 		throws Exception {
 
 		LayoutTestUtil.addTypePortletLayout(_group.getGroupId(), "test", false);
@@ -339,7 +339,7 @@ public class LayoutSetPrototypeHelperTest {
 	}
 
 	@Test
-	public void testLayoutSetPrototypeLayoutFriendlyURLConflictDetectionBeforeCreate()
+	public void testHasDuplicatedFriendlyURLsLayoutSetPrototypeLayoutBeforeCreate()
 		throws Exception {
 
 		LayoutTestUtil.addTypePortletLayout(_group.getGroupId(), "test", false);
@@ -352,7 +352,7 @@ public class LayoutSetPrototypeHelperTest {
 	}
 
 	@Test
-	public void testLayoutSetPrototypeLayoutFriendlyURLConflictDetectionIgnorePropagated()
+	public void testHasDuplicatedFriendlyURLsLayoutSetPrototypeLayoutIgnorePropagated()
 		throws Exception {
 
 		boolean hasConflicts =
@@ -366,7 +366,7 @@ public class LayoutSetPrototypeHelperTest {
 	}
 
 	@Test
-	public void testSiteLayoutFriendlyURLConflictDetectionBeforeChange()
+	public void testHasDuplicatedFriendlyURLsSiteLayoutBeforeChange()
 		throws Exception {
 
 		Layout siteLayout = LayoutTestUtil.addTypePortletLayout(
@@ -384,7 +384,7 @@ public class LayoutSetPrototypeHelperTest {
 	}
 
 	@Test
-	public void testSiteLayoutFriendlyURLConflictDetectionBeforeCreate()
+	public void testHasDuplicatedFriendlyURLsSiteLayoutBeforeCreate()
 		throws Exception {
 
 		LayoutTestUtil.addTypePortletLayout(
@@ -398,7 +398,7 @@ public class LayoutSetPrototypeHelperTest {
 	}
 
 	@Test
-	public void testSiteLayoutFriendlyURLConflictDetectionIgnorePropagated()
+	public void testHasDuplicatedFriendlyURLsSiteLayoutIgnorePropagated()
 		throws Exception {
 
 		boolean hasConflicts =
