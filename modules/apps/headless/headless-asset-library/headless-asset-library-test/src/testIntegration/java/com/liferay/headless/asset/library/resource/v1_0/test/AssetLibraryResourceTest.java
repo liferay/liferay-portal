@@ -676,7 +676,7 @@ public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
 		).build();
 	}
 
-	private void _importAssetLibraries(
+	private void _importLayouts(
 			File larFile, String... groupExternalReferenceCodes)
 		throws Exception {
 
@@ -1324,8 +1324,7 @@ public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
 
 		assetLibraryResource.deleteAssetLibrary(externalReferenceCode2);
 
-		_importAssetLibraries(
-			larFile, externalReferenceCode1, externalReferenceCode2);
+		_importLayouts(larFile, externalReferenceCode1, externalReferenceCode2);
 
 		AssetLibrary assetLibrary3 = assetLibraryResource.getAssetLibrary(
 			externalReferenceCode1);
@@ -1376,7 +1375,7 @@ public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
 		assetLibraryResource.deleteAssetLibrary(externalReferenceCode2);
 		assetLibraryResource.deleteAssetLibrary(externalReferenceCode3);
 
-		_importAssetLibraries(
+		_importLayouts(
 			larFile, externalReferenceCode1, externalReferenceCode2,
 			externalReferenceCode3);
 
@@ -1407,7 +1406,7 @@ public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
 
 		assetLibraryResource.deleteAssetLibrary(externalReferenceCode);
 
-		_importAssetLibraries(larFile, externalReferenceCode);
+		_importLayouts(larFile, externalReferenceCode);
 
 		Assert.assertNull(
 			_groupLocalService.fetchGroupByExternalReferenceCode(
@@ -1433,7 +1432,7 @@ public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
 		assetLibraryResource.deleteAssetLibrary(externalReferenceCode1);
 		assetLibraryResource.deleteAssetLibrary(externalReferenceCode2);
 
-		_importAssetLibraries(larFile, externalReferenceCode1);
+		_importLayouts(larFile, externalReferenceCode1);
 
 		Assert.assertNotNull(
 			_groupLocalService.fetchGroupByExternalReferenceCode(
@@ -1442,8 +1441,7 @@ public class AssetLibraryResourceTest extends BaseAssetLibraryResourceTestCase {
 			_groupLocalService.fetchGroupByExternalReferenceCode(
 				externalReferenceCode2, TestPropsValues.getCompanyId()));
 
-		_importAssetLibraries(
-			larFile, externalReferenceCode1, externalReferenceCode2);
+		_importLayouts(larFile, externalReferenceCode1, externalReferenceCode2);
 
 		Assert.assertNotNull(
 			_groupLocalService.fetchGroupByExternalReferenceCode(
