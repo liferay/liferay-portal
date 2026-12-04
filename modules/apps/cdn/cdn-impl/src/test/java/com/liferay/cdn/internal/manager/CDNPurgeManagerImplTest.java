@@ -6,9 +6,11 @@
 package com.liferay.cdn.internal.manager;
 
 import com.liferay.cdn.cache.tag.CDNCacheTagBuilder;
+import com.liferay.cdn.cache.tag.contributor.CDNCacheTagsContributor;
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderTestUtil;
 import com.liferay.cdn.internal.provider.CDNProviderRegistryImpl;
+import com.liferay.cdn.manager.CDNPurgeMode;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.petra.lang.SafeCloseable;
@@ -29,6 +31,7 @@ import java.io.IOException;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
@@ -105,10 +108,10 @@ public class CDNPurgeManagerImplTest {
 		);
 
 		Mockito.when(
-			_cdnPurgeCacheTagsContributorServiceTrackerMap.getService(
+			_cdnCacheTagsContributorServiceTrackerMap.getService(
 				Layout.class.getName())
 		).thenReturn(
-			_cdnPurgeCacheTagsContributor
+			Collections.singletonList(_cdnCacheTagsContributor)
 		);
 
 		Mockito.when(
@@ -152,7 +155,7 @@ public class CDNPurgeManagerImplTest {
 			_scheduledExecutorService);
 		ReflectionTestUtil.setFieldValue(
 			_cdnPurgeManagerImpl, "_serviceTrackerMap",
-			_cdnPurgeCacheTagsContributorServiceTrackerMap);
+			_cdnCacheTagsContributorServiceTrackerMap);
 	}
 
 	@After
@@ -224,9 +227,9 @@ public class CDNPurgeManagerImplTest {
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
-			_cdnPurgeCacheTagsContributor
+			_cdnCacheTagsContributor
 		).contribute(
-			Mockito.any(), Mockito.eq(originalBaseModel), Mockito.eq(baseModel)
+			Mockito.any(), Mockito.eq(baseModel), Mockito.eq(originalBaseModel)
 		);
 
 		Mockito.verify(
@@ -604,9 +607,9 @@ public class CDNPurgeManagerImplTest {
 			groupId, hardPurgePlid);
 
 		Mockito.when(
-			_cdnPurgeCacheTagsContributor.isHardPurge(null, hardPurgeBaseModel)
+			_cdnCacheTagsContributor.getCDNPurgeMode(hardPurgeBaseModel, null)
 		).thenReturn(
-			true
+			CDNPurgeMode.HARD
 		);
 
 		_cdnPurgeManagerImpl.purge(hardPurgeBaseModel, null);
@@ -637,6 +640,62 @@ public class CDNPurgeManagerImplTest {
 		);
 	}
 
+	@Test
+	@TestInfo("LPD-118900")
+	public void testPurgeWithContributorCompanyIdFailure() throws Exception {
+		BaseModel<?> baseModel = _mockBaseModel(RandomTestUtil.randomLong());
+
+		Mockito.when(
+			_cdnCacheTagsContributor.getCompanyId(baseModel)
+		).thenThrow(
+			new RuntimeException()
+		);
+
+		_cdnPurgeManagerImpl.purge(baseModel, null);
+
+		Mockito.verifyNoInteractions(_scheduledExecutorService);
+	}
+
+	@Test
+	@TestInfo("LPD-118900")
+	public void testPurgeWithContributorFailure() throws Exception {
+		BaseModel<?> baseModel = _mockBaseModel(RandomTestUtil.randomLong());
+
+		Mockito.doThrow(
+			new RuntimeException()
+		).when(
+			_cdnCacheTagsContributor
+		).contribute(
+			Mockito.any(), Mockito.eq(baseModel), Mockito.any()
+		);
+
+		_cdnPurgeManagerImpl.purge(baseModel, null);
+
+		Mockito.verifyNoInteractions(_scheduledExecutorService);
+	}
+
+	@Test
+	@TestInfo("LPD-118900")
+	public void testPurgeWithSkipMode() throws Exception {
+		BaseModel<?> baseModel = _mockBaseModel(RandomTestUtil.randomLong());
+
+		Mockito.when(
+			_cdnCacheTagsContributor.getCDNPurgeMode(baseModel, null)
+		).thenReturn(
+			CDNPurgeMode.SKIP
+		);
+
+		_cdnPurgeManagerImpl.purge(baseModel, null);
+
+		Mockito.verify(
+			_cdnCacheTagsContributor, Mockito.never()
+		).contribute(
+			Mockito.any(), Mockito.any(), Mockito.any()
+		);
+
+		Mockito.verifyNoInteractions(_scheduledExecutorService);
+	}
+
 	private BaseModel<?> _mockBaseModel(long groupId, long... plids)
 		throws Exception {
 
@@ -660,21 +719,28 @@ public class CDNPurgeManagerImplTest {
 				return null;
 			}
 		).when(
-			_cdnPurgeCacheTagsContributor
+			_cdnCacheTagsContributor
 		).contribute(
-			Mockito.any(), Mockito.any(), Mockito.eq(baseModel)
+			Mockito.any(), Mockito.eq(baseModel), Mockito.any()
 		);
 
 		Mockito.when(
-			_cdnPurgeCacheTagsContributor.getCompanyId(baseModel)
+			_cdnCacheTagsContributor.getCompanyId(baseModel)
 		).thenReturn(
 			_COMPANY_ID
 		);
 
 		Mockito.when(
-			_cdnPurgeCacheTagsContributor.getGroupId(baseModel)
+			_cdnCacheTagsContributor.getGroupId(baseModel)
 		).thenReturn(
 			groupId
+		);
+
+		Mockito.when(
+			_cdnCacheTagsContributor.getCDNPurgeMode(
+				Mockito.eq(baseModel), Mockito.any())
+		).thenReturn(
+			CDNPurgeMode.SOFT
 		);
 
 		Mockito.when(
@@ -713,16 +779,14 @@ public class CDNPurgeManagerImplTest {
 
 	private static final String _PROVIDER_KEY = RandomTestUtil.randomString();
 
+	private final CDNCacheTagsContributor _cdnCacheTagsContributor =
+		Mockito.mock(CDNCacheTagsContributor.class);
+	private final ServiceTrackerMap<String, List<CDNCacheTagsContributor>>
+		_cdnCacheTagsContributorServiceTrackerMap = Mockito.mock(
+			ServiceTrackerMap.class);
 	private final CDNConfiguration _cdnConfiguration = Mockito.mock(
 		CDNConfiguration.class);
 	private final CDNProvider _cdnProvider = Mockito.mock(CDNProvider.class);
-	private final CDNPurgeCacheTagsContributor<BaseModel<?>>
-		_cdnPurgeCacheTagsContributor = Mockito.mock(
-			CDNPurgeCacheTagsContributor.class);
-	private final ServiceTrackerMap
-		<String, CDNPurgeCacheTagsContributor<BaseModel<?>>>
-			_cdnPurgeCacheTagsContributorServiceTrackerMap = Mockito.mock(
-				ServiceTrackerMap.class);
 	private final CDNPurgeManagerImpl _cdnPurgeManagerImpl =
 		new CDNPurgeManagerImpl();
 	private final ConfigurationProvider _configurationProvider = Mockito.mock(
