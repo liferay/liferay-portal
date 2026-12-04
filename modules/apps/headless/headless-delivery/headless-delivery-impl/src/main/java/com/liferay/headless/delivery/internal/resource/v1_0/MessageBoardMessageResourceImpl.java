@@ -170,7 +170,7 @@ public class MessageBoardMessageResourceImpl
 				PermissionThreadLocal.getPermissionChecker();
 
 			if (permissionChecker.isContentReviewer(
-					contextCompany.getCompanyId(), mbMessage.getGroupId())) {
+					mbMessage.getCompanyId(), mbMessage.getGroupId())) {
 
 				status = WorkflowConstants.STATUS_ANY;
 			}
@@ -256,7 +256,7 @@ public class MessageBoardMessageResourceImpl
 				PermissionThreadLocal.getPermissionChecker();
 
 			if (permissionChecker.isContentReviewer(
-					contextCompany.getCompanyId(), mbThread.getGroupId())) {
+					mbThread.getCompanyId(), mbThread.getGroupId())) {
 
 				status = WorkflowConstants.STATUS_ANY;
 			}

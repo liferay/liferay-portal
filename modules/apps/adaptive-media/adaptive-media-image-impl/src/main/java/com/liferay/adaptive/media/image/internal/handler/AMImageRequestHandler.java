@@ -139,7 +139,7 @@ public class AMImageRequestHandler
 		User user = permissionChecker.getUser();
 
 		if (!permissionChecker.isContentReviewer(
-				user.getCompanyId(), fileVersion.getGroupId()) &&
+				fileVersion.getCompanyId(), fileVersion.getGroupId()) &&
 			!Objects.equals(fileVersion.getUserId(), user.getUserId())) {
 
 			if (_log.isDebugEnabled()) {

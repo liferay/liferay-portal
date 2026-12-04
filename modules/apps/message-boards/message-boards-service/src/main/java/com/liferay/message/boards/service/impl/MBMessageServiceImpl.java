@@ -992,7 +992,7 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 			permissionChecker, parentMessage, ActionKeys.VIEW);
 
 		if (permissionChecker.isContentReviewer(
-				permissionChecker.getCompanyId(), parentMessage.getGroupId())) {
+				parentMessage.getCompanyId(), parentMessage.getGroupId())) {
 
 			return;
 		}
