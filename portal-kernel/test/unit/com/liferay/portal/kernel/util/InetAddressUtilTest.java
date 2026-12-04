@@ -80,6 +80,30 @@ public class InetAddressUtilTest {
 				InetAddress.getByName("2001:db8::1")));
 		Assert.assertFalse(
 			InetAddressUtil.isLocalInetAddress(
+				InetAddress.getByName("2002:808:808::1")));
+		Assert.assertTrue(
+			InetAddressUtil.isLocalInetAddress(
+				InetAddress.getByName("2002:a00:1::")));
+		Assert.assertTrue(
+			InetAddressUtil.isLocalInetAddress(
+				InetAddress.getByName("2002:a9fe:a9fe::1")));
+		Assert.assertFalse(
+			InetAddressUtil.isLocalInetAddress(
+				InetAddress.getByName("2003:a9fe:a9fe::1")));
+		Assert.assertFalse(
+			InetAddressUtil.isLocalInetAddress(
+				InetAddress.getByName("64:ff9b:1::a9fe:a9fe")));
+		Assert.assertTrue(
+			InetAddressUtil.isLocalInetAddress(
+				InetAddress.getByName("64:ff9b::10.0.0.1")));
+		Assert.assertFalse(
+			InetAddressUtil.isLocalInetAddress(
+				InetAddress.getByName("64:ff9b::808:808")));
+		Assert.assertTrue(
+			InetAddressUtil.isLocalInetAddress(
+				InetAddress.getByName("64:ff9b::a9fe:a9fe")));
+		Assert.assertFalse(
+			InetAddressUtil.isLocalInetAddress(
 				InetAddress.getByName("8.8.8.8")));
 		Assert.assertFalse(
 			InetAddressUtil.isLocalInetAddress(
