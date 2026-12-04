@@ -5,13 +5,17 @@
 
 package com.liferay.cdn.internal.manager;
 
+import com.liferay.cdn.cache.tag.contributor.CDNCacheTagsContributor;
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderImpl;
 import com.liferay.cdn.manager.CDNPurgeManager;
+import com.liferay.cdn.manager.CDNPurgeMode;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.search.InfoSearchClassMapperRegistry;
+import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
+import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.function.UnsafeRunnable;
@@ -21,7 +25,6 @@ import com.liferay.portal.configuration.module.configuration.ConfigurationProvid
 import com.liferay.portal.kernel.cache.thread.local.Lifecycle;
 import com.liferay.portal.kernel.cache.thread.local.ThreadLocalCacheManager;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
@@ -73,73 +76,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 	@Override
 	public void purge(BaseModel<?> baseModel, BaseModel<?> originalBaseModel) {
-		BaseModel<?> currentBaseModel = baseModel;
-
-		if (currentBaseModel == null) {
-			currentBaseModel = originalBaseModel;
-		}
-
-		if ((currentBaseModel == null) ||
-			!CTCollectionThreadLocal.isProductionMode()) {
-
-			return;
-		}
-
-		Class<?> modelClass = currentBaseModel.getModelClass();
-
-		CDNPurgeCacheTagsContributor<BaseModel<?>>
-			cdnPurgeCacheTagsContributor = _serviceTrackerMap.getService(
-				modelClass.getName());
-
-		if (cdnPurgeCacheTagsContributor == null) {
-			return;
-		}
-
-		long companyId = cdnPurgeCacheTagsContributor.getCompanyId(
-			currentBaseModel);
-
-		if (_cdnProviderRegistry.fetchCDNProvider(companyId) == null) {
-			return;
-		}
-
-		long groupId = cdnPurgeCacheTagsContributor.getGroupId(
-			currentBaseModel);
-
-		if (_isStagingGroup(groupId)) {
-			return;
-		}
-
-		try {
-			CDNConfiguration cdnConfiguration = _getCDNConfiguration(companyId);
-
-			CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
-				new CDNCacheTagBuilderImpl(
-					_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
-					cdnConfiguration.namespace());
-
-			cdnPurgeCacheTagsContributor.contribute(
-				cdnCacheTagBuilderImpl, originalBaseModel, baseModel);
-
-			Set<String> cacheTags = cdnCacheTagBuilderImpl.build();
-
-			if (cacheTags.isEmpty()) {
-				return;
-			}
-
-			_purge(
-				cacheTags, companyId, groupId,
-				cdnPurgeCacheTagsContributor.isHardPurge(
-					originalBaseModel, baseModel),
-				false);
-		}
-		catch (PortalException portalException) {
-			_log.error(
-				StringBundler.concat(
-					"Unable to purge the CDN cache tags of ",
-					currentBaseModel.getModelClassName(), " ",
-					currentBaseModel.getPrimaryKeyObj()),
-				portalException);
-		}
+		_purge(baseModel, originalBaseModel);
 	}
 
 	@Override
@@ -164,12 +101,21 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 				CDNPurgeManagerImpl.class.getClassLoader()));
 
 		_serviceTrackerMap =
-			(ServiceTrackerMap
-				<String, CDNPurgeCacheTagsContributor<BaseModel<?>>>)
-					(ServiceTrackerMap)
-						ServiceTrackerMapFactory.openSingleValueMap(
-							bundleContext, CDNPurgeCacheTagsContributor.class,
-							"model.class.name");
+			(ServiceTrackerMap<String, List<CDNCacheTagsContributor>>)
+				(ServiceTrackerMap)ServiceTrackerMapFactory.openMultiValueMap(
+					bundleContext, CDNCacheTagsContributor.class, null,
+					ServiceReferenceMapperFactory.create(
+						bundleContext,
+						(CDNCacheTagsContributor<?> cdnCacheTagsContributor,
+						 ServiceReferenceMapper.Emitter<String> emitter) -> {
+
+							Class<?> modelClass =
+								cdnCacheTagsContributor.getModelClass();
+
+							if (modelClass != null) {
+								emitter.emit(modelClass.getName());
+							}
+						}));
 	}
 
 	@Deactivate
@@ -348,6 +294,115 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 		}
 
 		return false;
+	}
+
+	private void _purge(
+		BaseModel<?> baseModel, BaseModel<?> originalBaseModel) {
+
+		BaseModel<?> currentBaseModel = baseModel;
+
+		if (currentBaseModel == null) {
+			currentBaseModel = originalBaseModel;
+		}
+
+		if ((currentBaseModel == null) ||
+			!CTCollectionThreadLocal.isProductionMode()) {
+
+			return;
+		}
+
+		try {
+			Class<?> modelClass = currentBaseModel.getModelClass();
+
+			List<CDNCacheTagsContributor> cdnCacheTagsContributors =
+				_serviceTrackerMap.getService(modelClass.getName());
+
+			if (cdnCacheTagsContributors == null) {
+				if (_log.isDebugEnabled()) {
+					_log.debug(
+						StringBundler.concat(
+							"Skipping the CDN purge of ",
+							currentBaseModel.getModelClassName(), " ",
+							currentBaseModel.getPrimaryKeyObj(),
+							" because no CDN cache tags contributor is ",
+							"registered for its model class"));
+				}
+
+				return;
+			}
+
+			for (CDNCacheTagsContributor cdnCacheTagsContributor :
+					cdnCacheTagsContributors) {
+
+				try {
+					_purge(
+						cdnCacheTagsContributor, currentBaseModel,
+						originalBaseModel, baseModel);
+				}
+				catch (Exception exception) {
+					_log.error(
+						StringBundler.concat(
+							"Unable to purge the CDN cache tags of ",
+							currentBaseModel.getModelClassName(), " ",
+							currentBaseModel.getPrimaryKeyObj()),
+						exception);
+				}
+			}
+		}
+		catch (Exception exception) {
+			_log.error(exception);
+		}
+	}
+
+	private void _purge(
+			CDNCacheTagsContributor cdnCacheTagsContributor,
+			BaseModel<?> currentBaseModel, BaseModel<?> originalBaseModel,
+			BaseModel<?> baseModel)
+		throws Exception {
+
+		long companyId = cdnCacheTagsContributor.getCompanyId(currentBaseModel);
+
+		if (_cdnProviderRegistry.fetchCDNProvider(companyId) == null) {
+			return;
+		}
+
+		long groupId = cdnCacheTagsContributor.getGroupId(currentBaseModel);
+
+		if (_isStagingGroup(groupId)) {
+			return;
+		}
+
+		CDNPurgeMode cdnPurgeMode = cdnCacheTagsContributor.getCDNPurgeMode(
+			baseModel, originalBaseModel);
+
+		if (cdnPurgeMode == CDNPurgeMode.SKIP) {
+			return;
+		}
+
+		CDNConfiguration cdnConfiguration = _getCDNConfiguration(companyId);
+
+		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
+			new CDNCacheTagBuilderImpl(
+				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
+				cdnConfiguration.namespace());
+
+		cdnCacheTagsContributor.contribute(
+			cdnCacheTagBuilderImpl, baseModel, originalBaseModel);
+
+		Set<String> cacheTags = cdnCacheTagBuilderImpl.build();
+
+		if (cacheTags.isEmpty()) {
+			return;
+		}
+
+		boolean hardPurge = false;
+
+		if (cdnPurgeMode == CDNPurgeMode.HARD) {
+			hardPurge = true;
+		}
+
+		_purge(
+			cdnConfiguration, cacheTags, companyId, groupId, hardPurge, false);
 	}
 
 	private void _purge(
@@ -548,7 +603,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 	private final Set<Long> _purgeAllCompanyIds = new HashSet<>();
 	private ScheduledExecutorService _scheduledExecutorService;
-	private ServiceTrackerMap
-		<String, CDNPurgeCacheTagsContributor<BaseModel<?>>> _serviceTrackerMap;
+	private ServiceTrackerMap<String, List<CDNCacheTagsContributor>>
+		_serviceTrackerMap;
 
 }
