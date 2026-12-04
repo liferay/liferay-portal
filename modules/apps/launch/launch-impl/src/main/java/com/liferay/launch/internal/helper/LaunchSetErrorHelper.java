@@ -119,7 +119,7 @@ public class LaunchSetErrorHelper {
 				HashMapBuilder.<String, Serializable>putAll(
 					launchSetErrorValues
 				).put(
-					"r_launchSetToLaunchSetErrors_c_launchSetId",
+					"r_launchSetToLaunchSetErrors_l_launchSetId",
 					launchSetObjectEntry.getObjectEntryId()
 				).build(),
 				serviceContext);

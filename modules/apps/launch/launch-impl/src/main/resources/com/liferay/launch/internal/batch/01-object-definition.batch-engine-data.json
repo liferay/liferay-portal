@@ -430,7 +430,7 @@
 						"label": {
 							"en_US": "Launch Set to Launch Set Errors"
 						},
-						"name": "r_launchSetToLaunchSetErrors_c_launchSetId",
+						"name": "r_launchSetToLaunchSetErrors_l_launchSetId",
 						"objectFieldSettings": [
 							{
 								"name": "objectDefinition1ShortName",
@@ -438,7 +438,7 @@
 							},
 							{
 								"name": "objectRelationshipERCObjectFieldName",
-								"value": "r_launchSetToLaunchSetErrors_c_launchSetERC"
+								"value": "r_launchSetToLaunchSetErrors_l_launchSetERC"
 							}
 						],
 						"relationshipType": "oneToMany",

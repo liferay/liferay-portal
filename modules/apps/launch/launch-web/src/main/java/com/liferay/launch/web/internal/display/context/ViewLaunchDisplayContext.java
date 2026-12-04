@@ -144,7 +144,7 @@ public class ViewLaunchDisplayContext {
 	public String getLaunchSetErrorsAPIURL() {
 		String filterString = URLCodec.encodeURL(
 			StringBundler.concat(
-				"r_launchSetToLaunchSetErrors_c_launchSetId eq '",
+				"r_launchSetToLaunchSetErrors_l_launchSetId eq '",
 				getLaunchSetId(), "'"));
 
 		return "/o/launch-set-errors?filter=" + filterString;
