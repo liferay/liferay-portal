@@ -15,6 +15,8 @@ public class LayoutTypeSettingsConstants {
 	public static final String KEY_DESIGN_CONFIGURATION_MODIFIED =
 		"designConfigurationModified";
 
+	public static final String KEY_MARKDOWN_ENABLED = "markdownEnabled";
+
 	public static final String KEY_PUBLISHED = "published";
 
 }
