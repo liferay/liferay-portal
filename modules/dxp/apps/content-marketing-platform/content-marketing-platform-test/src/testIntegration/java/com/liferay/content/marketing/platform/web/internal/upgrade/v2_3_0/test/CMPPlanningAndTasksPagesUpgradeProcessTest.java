@@ -108,9 +108,8 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 			projectsSiteNavigationMenuItem.getParentSiteNavigationMenuItemId());
 		Assert.assertEquals(1, projectsSiteNavigationMenuItem.getOrder());
 
-		_assertTasksFragmentReplaced(layout, oldFragmentEntryLink);
-		_assertTasksFragmentReplaced(
-			layout.fetchDraftLayout(), oldDraftFragmentEntryLink);
+		_testUpgrade(layout, oldFragmentEntryLink);
+		_testUpgrade(layout.fetchDraftLayout(), oldDraftFragmentEntryLink);
 
 		_companyLocalService.deleteCompany(company);
 	}
@@ -175,28 +174,6 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 				layout.getPlid()));
 	}
 
-	private void _assertTasksFragmentReplaced(
-		Layout layout, FragmentEntryLink oldFragmentEntryLink) {
-
-		Assert.assertNull(
-			_fragmentEntryLinkLocalService.fetchFragmentEntryLink(
-				oldFragmentEntryLink.getFragmentEntryLinkId()));
-
-		List<FragmentEntryLink> fragmentEntryLinks =
-			_fragmentEntryLinkLocalService.getFragmentEntryLinksByPlid(
-				layout.getGroupId(), layout.getPlid());
-
-		FragmentEntryLink fragmentEntryLink = fragmentEntryLinks.get(0);
-
-		Assert.assertEquals(
-			"com.liferay.site.cms.site.initializer.internal.fragment." +
-				"renderer.ViewTasksJSPSectionFragmentRenderer",
-			fragmentEntryLink.getRendererKey());
-
-		Assert.assertEquals(
-			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
-	}
-
 	private void _revertToOldPlanningNavigation(Group group) throws Exception {
 		SiteNavigationMenuItem planningSiteNavigationMenuItem =
 			_siteNavigationMenuItemLocalService.
@@ -241,6 +218,28 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 
 		_siteNavigationMenuItemLocalService.deleteSiteNavigationMenuItem(
 			"CMSPRIMARYNAVIGATION11", group.getGroupId());
+	}
+
+	private void _testUpgrade(
+		Layout layout, FragmentEntryLink oldFragmentEntryLink) {
+
+		Assert.assertNull(
+			_fragmentEntryLinkLocalService.fetchFragmentEntryLink(
+				oldFragmentEntryLink.getFragmentEntryLinkId()));
+
+		List<FragmentEntryLink> fragmentEntryLinks =
+			_fragmentEntryLinkLocalService.getFragmentEntryLinksByPlid(
+				layout.getGroupId(), layout.getPlid());
+
+		FragmentEntryLink fragmentEntryLink = fragmentEntryLinks.get(0);
+
+		Assert.assertEquals(
+			"com.liferay.site.cms.site.initializer.internal.fragment." +
+				"renderer.ViewTasksJSPSectionFragmentRenderer",
+			fragmentEntryLink.getRendererKey());
+
+		Assert.assertEquals(
+			fragmentEntryLinks.toString(), 1, fragmentEntryLinks.size());
 	}
 
 	private void _upgrade() throws Exception {
