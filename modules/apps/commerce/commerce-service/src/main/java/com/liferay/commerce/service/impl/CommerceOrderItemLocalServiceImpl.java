@@ -20,6 +20,7 @@ import com.liferay.commerce.exception.DuplicateCommerceOrderItemException;
 import com.liferay.commerce.exception.GuestCartItemMaxAllowedException;
 import com.liferay.commerce.exception.NoSuchOrderItemException;
 import com.liferay.commerce.exception.ProductBundleException;
+import com.liferay.commerce.internal.util.CommerceAddressUtil;
 import com.liferay.commerce.internal.util.CommercePriceConverterUtil;
 import com.liferay.commerce.inventory.constants.CommerceInventoryConstants;
 import com.liferay.commerce.inventory.exception.CommerceInventoryWarehouseItemUnitOfMeasureKeyException;
@@ -981,6 +982,8 @@ public class CommerceOrderItemLocalServiceImpl
 		CommerceOrderItem commerceOrderItem =
 			commerceOrderItemPersistence.findByPrimaryKey(commerceOrderItemId);
 
+		_validateShippingAddress(commerceOrderItem, shippingAddressId);
+
 		commerceOrderItem.setShippingAddressId(shippingAddressId);
 		commerceOrderItem.setDeliveryGroupName(deliveryGroupName);
 		commerceOrderItem.setPrintedNote(printedNote);
@@ -1003,6 +1006,8 @@ public class CommerceOrderItemLocalServiceImpl
 
 		CommerceOrderItem commerceOrderItem =
 			commerceOrderItemPersistence.findByPrimaryKey(commerceOrderItemId);
+
+		_validateShippingAddress(commerceOrderItem, shippingAddressId);
 
 		commerceOrderItem.setShippingAddressId(shippingAddressId);
 		commerceOrderItem.setDeliveryGroupName(deliveryGroupName);
@@ -3100,6 +3105,21 @@ public class CommerceOrderItemLocalServiceImpl
 					" because it is a child commerce order item ",
 					commerceOrderItem.getParentCommerceOrderItemId()));
 		}
+	}
+
+	private void _validateShippingAddress(
+			CommerceOrderItem commerceOrderItem, long shippingAddressId)
+		throws PortalException {
+
+		if (shippingAddressId == commerceOrderItem.getShippingAddressId()) {
+			return;
+		}
+
+		CommerceOrder commerceOrder = commerceOrderItem.getCommerceOrder();
+
+		CommerceAddressUtil.validateCommerceAddress(
+			commerceOrder.getCommerceAccountId(), shippingAddressId,
+			commerceOrder.getCommerceOrderId());
 	}
 
 	private static final String[] _SELECTED_FIELD_NAMES = {
