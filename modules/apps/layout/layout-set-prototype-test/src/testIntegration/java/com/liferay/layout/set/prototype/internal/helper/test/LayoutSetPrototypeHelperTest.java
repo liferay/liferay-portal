@@ -72,6 +72,50 @@ public class LayoutSetPrototypeHelperTest {
 	}
 
 	@Test
+	public void testGetDuplicatedFriendlyURLLayoutsLayoutSetPrototypeLayoutBeforePropagate()
+		throws Exception {
+
+		Layout siteLayout = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId(), "test", false);
+
+		Layout layoutSetPrototypeLayout = LayoutTestUtil.addTypePortletLayout(
+			_layoutSetPrototypeGroup.getGroupId(), "test", true);
+
+		List<Layout> conflictLayouts =
+			_layoutSetPrototypeHelper.getDuplicatedFriendlyURLLayouts(
+				layoutSetPrototypeLayout);
+
+		Layout conflictLayout = conflictLayouts.get(0);
+
+		Assert.assertEquals(conflictLayout.getPlid(), siteLayout.getPlid());
+
+		Assert.assertEquals(
+			conflictLayouts.toString(), 1, conflictLayouts.size());
+	}
+
+	@Test
+	public void testGetDuplicatedFriendlyURLLayoutsSiteLayoutBeforePropagate()
+		throws Exception {
+
+		Layout siteLayout = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId(), "test", false);
+
+		Layout layoutSetPrototypeLayout = LayoutTestUtil.addTypePortletLayout(
+			_layoutSetPrototypeGroup.getGroupId(), "test", true);
+
+		List<Layout> conflicts =
+			_layoutSetPrototypeHelper.getDuplicatedFriendlyURLLayouts(
+				siteLayout);
+
+		Layout conflictLayout = conflicts.get(0);
+
+		Assert.assertEquals(
+			conflictLayout.getPlid(), layoutSetPrototypeLayout.getPlid());
+
+		Assert.assertEquals(conflicts.toString(), 1, conflicts.size());
+	}
+
+	@Test
 	public void testGetDuplicatedFriendlyURLLayoutsWithMultipleSites()
 		throws Exception {
 
@@ -308,28 +352,6 @@ public class LayoutSetPrototypeHelperTest {
 	}
 
 	@Test
-	public void testLayoutSetPrototypeLayoutFriendlyURLConflictDetectionBeforePropagate()
-		throws Exception {
-
-		Layout siteLayout = LayoutTestUtil.addTypePortletLayout(
-			_group.getGroupId(), "test", false);
-
-		Layout layoutSetPrototypeLayout = LayoutTestUtil.addTypePortletLayout(
-			_layoutSetPrototypeGroup.getGroupId(), "test", true);
-
-		List<Layout> conflictLayouts =
-			_layoutSetPrototypeHelper.getDuplicatedFriendlyURLLayouts(
-				layoutSetPrototypeLayout);
-
-		Layout conflictLayout = conflictLayouts.get(0);
-
-		Assert.assertEquals(conflictLayout.getPlid(), siteLayout.getPlid());
-
-		Assert.assertEquals(
-			conflictLayouts.toString(), 1, conflictLayouts.size());
-	}
-
-	@Test
 	public void testLayoutSetPrototypeLayoutFriendlyURLConflictDetectionIgnorePropagated()
 		throws Exception {
 
@@ -373,28 +395,6 @@ public class LayoutSetPrototypeHelperTest {
 				null, _group.getGroupId(), false, "/test");
 
 		Assert.assertTrue(hasConflicts);
-	}
-
-	@Test
-	public void testSiteLayoutFriendlyURLConflictDetectionBeforePropagate()
-		throws Exception {
-
-		Layout siteLayout = LayoutTestUtil.addTypePortletLayout(
-			_group.getGroupId(), "test", false);
-
-		Layout layoutSetPrototypeLayout = LayoutTestUtil.addTypePortletLayout(
-			_layoutSetPrototypeGroup.getGroupId(), "test", true);
-
-		List<Layout> conflicts =
-			_layoutSetPrototypeHelper.getDuplicatedFriendlyURLLayouts(
-				siteLayout);
-
-		Layout conflictLayout = conflicts.get(0);
-
-		Assert.assertEquals(
-			conflictLayout.getPlid(), layoutSetPrototypeLayout.getPlid());
-
-		Assert.assertEquals(conflicts.toString(), 1, conflicts.size());
 	}
 
 	@Test
