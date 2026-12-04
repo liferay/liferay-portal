@@ -80,15 +80,15 @@ public class WebhookCDNProviderTest extends BaseCDNProviderTestCase {
 	}
 
 	private JSONObject _assertAuthorizedBody() throws Exception {
-		Assert.assertEquals(
-			"Bearer " + API_KEY, options.getHeader("Authorization"));
-		Assert.assertEquals(_ENDPOINT, options.getLocation());
-		Assert.assertTrue(options.isPost());
-
 		Http.Body body = options.getBody();
 
 		Assert.assertEquals(
 			ContentTypes.APPLICATION_JSON, body.getContentType());
+
+		Assert.assertEquals(
+			"Bearer " + API_KEY, options.getHeader("Authorization"));
+		Assert.assertEquals(_ENDPOINT, options.getLocation());
+		Assert.assertTrue(options.isPost());
 
 		return JSONFactoryUtil.createJSONObject(body.getContent());
 	}

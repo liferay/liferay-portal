@@ -84,6 +84,7 @@ public class CloudflareCDNProvider extends BaseCDNProvider {
 			StringBundler.concat(
 				endpoint, "/client/v4/zones/", cdnConfiguration.serviceId(),
 				"/purge_cache"));
+
 		options.setPost(true);
 
 		return purge(options);
