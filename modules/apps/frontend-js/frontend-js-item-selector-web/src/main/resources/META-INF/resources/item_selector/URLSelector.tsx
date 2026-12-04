@@ -6,6 +6,7 @@
 import {ClayInput} from '@clayui/form';
 import ClayIcon from '@clayui/icon';
 import classNames from 'classnames';
+import {sub} from 'frontend-js-web';
 import React, {useEffect, useState} from 'react';
 
 export function isValidURL(value: string): boolean {
@@ -58,8 +59,12 @@ export default function URLSelector({
 							symbol="times-circle-full"
 						/>
 
-						{Liferay.Language.get(
-							'enter-a-full-url-starting-with-http-or-https'
+						{sub(
+							Liferay.Language.get(
+								'enter-a-full-url-starting-with-x-or-x'
+							),
+							'http://',
+							'https://'
 						)}
 					</div>
 				</div>
