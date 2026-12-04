@@ -253,8 +253,8 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 		if (purgeAll) {
 			_send(
-				0, Collections.emptyList(), companyId, cdnProvider.getKey(),
-				true, false);
+				0, cdnProvider, Collections.emptyList(), companyId,
+				cdnProvider.getKey(), true, false);
 
 			return;
 		}
@@ -265,8 +265,8 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			hardPurgeCacheTagsMap, companyId, maxCacheTagsPerRequest);
 
 		_send(
-			hardPurgeCacheTags, companyId, maxCacheTagsPerRequest,
-			cdnProvider.getKey(), false);
+			cdnProvider, hardPurgeCacheTags, companyId, maxCacheTagsPerRequest,
+			false);
 
 		List<String> cacheTags = _getCacheTags(
 			cacheTagsMap, companyId, maxCacheTagsPerRequest);
@@ -276,7 +276,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 		CDNConfiguration cdnConfiguration = _getCDNConfiguration(companyId);
 
 		_send(
-			cacheTags, companyId, maxCacheTagsPerRequest, cdnProvider.getKey(),
+			cdnProvider, cacheTags, companyId, maxCacheTagsPerRequest,
 			cdnConfiguration.softPurge());
 	}
 
@@ -395,23 +395,42 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	}
 
 	private void _send(
-			int attempt, List<String> cacheTags, long companyId,
-			String providerKey, boolean purgeAll, boolean softPurge)
+			CDNProvider cdnProvider, List<String> cacheTags, long companyId,
+			int maxCacheTagsPerRequest, boolean softPurge)
 		throws ConfigurationException {
 
-		CDNProvider cdnProvider = _cdnProviderRegistry.fetchCDNProvider(
-			companyId);
+		for (int i = 0; i < cacheTags.size(); i += maxCacheTagsPerRequest) {
+			_send(
+				0, cdnProvider,
+				ListUtil.subList(cacheTags, i, i + maxCacheTagsPerRequest),
+				companyId, cdnProvider.getKey(), false, softPurge);
+		}
+	}
 
-		if ((cdnProvider == null) ||
-			!Objects.equals(cdnProvider.getKey(), providerKey)) {
+	private void _send(
+			int attempt, CDNProvider cdnProvider, List<String> cacheTags,
+			long companyId, String providerKey, boolean purgeAll,
+			boolean softPurge)
+		throws ConfigurationException {
 
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"Skipping the CDN purge because the CDN configuration " +
-						"changed for company " + companyId);
+		CDNProvider currentCDNProvider = cdnProvider;
+
+		if (currentCDNProvider == null) {
+			currentCDNProvider = _cdnProviderRegistry.fetchCDNProvider(
+				companyId);
+
+			if ((currentCDNProvider == null) ||
+				!Objects.equals(currentCDNProvider.getKey(), providerKey)) {
+
+				if (_log.isDebugEnabled()) {
+					_log.debug(
+						StringBundler.concat(
+							"Skipping the CDN purge because the CDN ",
+							"configuration changed for company ", companyId));
+				}
+
+				return;
 			}
-
-			return;
 		}
 
 		String message = StringBundler.concat(
@@ -422,10 +441,10 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			int status = 0;
 
 			if (purgeAll) {
-				status = cdnProvider.purgeAll(companyId);
+				status = currentCDNProvider.purgeAll(companyId);
 			}
 			else {
-				status = cdnProvider.purgeByCacheTags(
+				status = currentCDNProvider.purgeByCacheTags(
 					cacheTags, companyId, softPurge);
 			}
 
@@ -469,20 +488,8 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 		_schedule(
 			delay,
 			() -> _send(
-				attempt + 1, cacheTags, companyId, providerKey, purgeAll,
+				attempt + 1, null, cacheTags, companyId, providerKey, purgeAll,
 				softPurge));
-	}
-
-	private void _send(
-			List<String> cacheTags, long companyId, int maxCacheTagsPerRequest,
-			String providerKey, boolean softPurge)
-		throws ConfigurationException {
-
-		for (int i = 0; i < cacheTags.size(); i += maxCacheTagsPerRequest) {
-			_send(
-				0, ListUtil.subList(cacheTags, i, i + maxCacheTagsPerRequest),
-				companyId, providerKey, false, softPurge);
-		}
 	}
 
 	private static final int _COALESCE_WINDOW_COUNT_MAX = 5;
