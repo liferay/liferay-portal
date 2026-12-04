@@ -55,58 +55,7 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 
 	@Test
 	@TestInfo("LPD-112720")
-	public void testUpgradeCompanyWithNewPlanningStructure() throws Exception {
-		Company company = CompanyTestUtil.addCompany();
-
-		Group group = _groupLocalService.fetchGroup(
-			company.getCompanyId(), GroupConstants.CMS);
-
-		Assert.assertNull(
-			_siteNavigationMenuItemLocalService.
-				fetchSiteNavigationMenuItemByExternalReferenceCode(
-					"CMPPRIMARYNAVIGATION1", group.getGroupId()));
-
-		SiteNavigationMenuItem planningSiteNavigationMenuItem =
-			_siteNavigationMenuItemLocalService.
-				fetchSiteNavigationMenuItemByExternalReferenceCode(
-					"CMSPRIMARYNAVIGATION11", group.getGroupId());
-
-		SiteNavigationMenuItem projectsSiteNavigationMenuItem =
-			_siteNavigationMenuItemLocalService.
-				fetchSiteNavigationMenuItemByExternalReferenceCode(
-					"CMPPRIMARYNAVIGATION2", group.getGroupId());
-
-		Assert.assertEquals(
-			planningSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
-			projectsSiteNavigationMenuItem.getParentSiteNavigationMenuItemId());
-
-		_upgrade();
-
-		Assert.assertNull(
-			_siteNavigationMenuItemLocalService.
-				fetchSiteNavigationMenuItemByExternalReferenceCode(
-					"CMPPRIMARYNAVIGATION1", group.getGroupId()));
-
-		planningSiteNavigationMenuItem =
-			_siteNavigationMenuItemLocalService.
-				fetchSiteNavigationMenuItemByExternalReferenceCode(
-					"CMSPRIMARYNAVIGATION11", group.getGroupId());
-
-		projectsSiteNavigationMenuItem =
-			_siteNavigationMenuItemLocalService.
-				fetchSiteNavigationMenuItemByExternalReferenceCode(
-					"CMPPRIMARYNAVIGATION2", group.getGroupId());
-
-		Assert.assertEquals(
-			planningSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
-			projectsSiteNavigationMenuItem.getParentSiteNavigationMenuItemId());
-
-		_companyLocalService.deleteCompany(company);
-	}
-
-	@Test
-	@TestInfo("LPD-112720")
-	public void testUpgradeCompanyWithOldPlanningStructure() throws Exception {
+	public void testUpgrade() throws Exception {
 		Company company = CompanyTestUtil.addCompany();
 
 		Group group = _groupLocalService.fetchGroup(
@@ -162,6 +111,57 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 		_assertTasksFragmentReplaced(layout, oldFragmentEntryLink);
 		_assertTasksFragmentReplaced(
 			layout.fetchDraftLayout(), oldDraftFragmentEntryLink);
+
+		_companyLocalService.deleteCompany(company);
+	}
+
+	@Test
+	@TestInfo("LPD-112720")
+	public void testUpgradeWithoutOldPlanningNavigation() throws Exception {
+		Company company = CompanyTestUtil.addCompany();
+
+		Group group = _groupLocalService.fetchGroup(
+			company.getCompanyId(), GroupConstants.CMS);
+
+		Assert.assertNull(
+			_siteNavigationMenuItemLocalService.
+				fetchSiteNavigationMenuItemByExternalReferenceCode(
+					"CMPPRIMARYNAVIGATION1", group.getGroupId()));
+
+		SiteNavigationMenuItem planningSiteNavigationMenuItem =
+			_siteNavigationMenuItemLocalService.
+				fetchSiteNavigationMenuItemByExternalReferenceCode(
+					"CMSPRIMARYNAVIGATION11", group.getGroupId());
+
+		SiteNavigationMenuItem projectsSiteNavigationMenuItem =
+			_siteNavigationMenuItemLocalService.
+				fetchSiteNavigationMenuItemByExternalReferenceCode(
+					"CMPPRIMARYNAVIGATION2", group.getGroupId());
+
+		Assert.assertEquals(
+			planningSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
+			projectsSiteNavigationMenuItem.getParentSiteNavigationMenuItemId());
+
+		_upgrade();
+
+		Assert.assertNull(
+			_siteNavigationMenuItemLocalService.
+				fetchSiteNavigationMenuItemByExternalReferenceCode(
+					"CMPPRIMARYNAVIGATION1", group.getGroupId()));
+
+		planningSiteNavigationMenuItem =
+			_siteNavigationMenuItemLocalService.
+				fetchSiteNavigationMenuItemByExternalReferenceCode(
+					"CMSPRIMARYNAVIGATION11", group.getGroupId());
+
+		projectsSiteNavigationMenuItem =
+			_siteNavigationMenuItemLocalService.
+				fetchSiteNavigationMenuItemByExternalReferenceCode(
+					"CMPPRIMARYNAVIGATION2", group.getGroupId());
+
+		Assert.assertEquals(
+			planningSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
+			projectsSiteNavigationMenuItem.getParentSiteNavigationMenuItemId());
 
 		_companyLocalService.deleteCompany(company);
 	}
