@@ -1,7 +1,12 @@
 body.cms-unified-sidebar:has(.cms-sidebar-container) {
 	--product-menu-width: 0px;
 
-	&.sidenav-transition:not(.c-prefers-reduced-motion) #wrapper {
+	&.c-slideout-transition-in,
+	&.c-slideout-transition-out {
+		overflow: visible;
+	}
+
+	&.c-slideout-transition:not(.c-prefers-reduced-motion) #wrapper {
 		@media (prefers-reduced-motion: no-preference) {
 			transition: padding-left 0.14s ease-out;
 		}

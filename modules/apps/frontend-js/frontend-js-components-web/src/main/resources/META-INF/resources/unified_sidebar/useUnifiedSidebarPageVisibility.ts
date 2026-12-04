@@ -15,6 +15,12 @@ import {useUnifiedSidebarVisibility} from './useUnifiedSidebarVisibility';
 
 const OVERLAY_MEDIA_QUERY = '(max-width: 991.98px)';
 
+const TRANSITION_CLASS_NAMES = [
+	'c-slideout-transition',
+	'c-slideout-transition-in',
+	'c-slideout-transition-out',
+];
+
 const TRANSITION_TIMEOUT = 300;
 
 function isOverlay() {
@@ -63,7 +69,7 @@ export function useUnifiedSidebarPageVisibility({
 			const {body} = document;
 
 			const endTransition = () => {
-				body.classList.remove('sidenav-transition');
+				body.classList.remove(...TRANSITION_CLASS_NAMES);
 
 				transitionController.abort();
 			};
@@ -87,7 +93,9 @@ export function useUnifiedSidebarPageVisibility({
 				clearTimeout(timeoutId)
 			);
 
-			body.classList.add('sidenav-transition');
+			body.classList.add('c-slideout-transition');
+			body.classList.toggle('c-slideout-transition-in', visible);
+			body.classList.toggle('c-slideout-transition-out', !visible);
 
 			bodyClassName.split(' ').forEach((className) => {
 				body.classList.toggle(className, visible);
@@ -108,7 +116,7 @@ export function useUnifiedSidebarPageVisibility({
 		return () => {
 			transitionControllerRef.current?.abort();
 
-			document.body.classList.remove('sidenav-transition');
+			document.body.classList.remove(...TRANSITION_CLASS_NAMES);
 		};
 	}, []);
 

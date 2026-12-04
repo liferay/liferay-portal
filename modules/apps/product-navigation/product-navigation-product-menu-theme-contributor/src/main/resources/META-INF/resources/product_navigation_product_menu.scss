@@ -43,22 +43,29 @@ html#{$cadmin-selector} {
 			--product-menu-width: #{$product-menu-unified-sidebar-width};
 		}
 
-		&.product-menu-open {
-			#wrapper,
-			.cadmin.control-menu-container {
-				@include media-breakpoint-up(lg, $cadmin-grid-breakpoints) {
-					padding-left: $product-menu-unified-sidebar-width;
-				}
-			}
+		// Keep the scrollbar so the page does not shift while it animates.
+
+		&.c-slideout-transition-in,
+		&.c-slideout-transition-out {
+			overflow: visible;
 		}
 
-		&.sidenav-transition:not(.c-prefers-reduced-motion) {
+		&.c-slideout-transition:not(.c-prefers-reduced-motion) {
 			#wrapper,
 			.cadmin.control-menu-container {
 				@include media-breakpoint-up(sm, $cadmin-grid-breakpoints) {
 					@media (prefers-reduced-motion: no-preference) {
 						transition: $product-menu-unified-sidebar-transition;
 					}
+				}
+			}
+		}
+
+		&.product-menu-open {
+			#wrapper,
+			.cadmin.control-menu-container {
+				@include media-breakpoint-up(lg, $cadmin-grid-breakpoints) {
+					padding-left: $product-menu-unified-sidebar-width;
 				}
 			}
 		}

@@ -65,11 +65,21 @@ describe('useUnifiedSidebarPageVisibility', () => {
 
 		expect(document.body).not.toHaveClass('sidebar-open');
 		expect(document.body).not.toHaveClass('sidebar-pushed');
-		expect(document.body).toHaveClass('sidenav-transition');
+		expect(document.body).toHaveClass(
+			'c-slideout-transition',
+			'c-slideout-transition-out'
+		);
+		expect(document.body).not.toHaveClass('c-slideout-transition-in');
 
 		act(() => result.current.updateVisible(true));
 
-		expect(document.body).toHaveClass('sidebar-open', 'sidebar-pushed');
+		expect(document.body).toHaveClass(
+			'c-slideout-transition',
+			'c-slideout-transition-in',
+			'sidebar-open',
+			'sidebar-pushed'
+		);
+		expect(document.body).not.toHaveClass('c-slideout-transition-out');
 	});
 
 	it('announces that it listens for requests', () => {

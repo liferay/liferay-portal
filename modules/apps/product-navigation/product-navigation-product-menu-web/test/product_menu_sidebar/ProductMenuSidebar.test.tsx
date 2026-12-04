@@ -69,9 +69,11 @@ describe('ProductMenuSidebar', () => {
 		delete (window as any).matchMedia;
 
 		document.body.classList.remove(
+			'c-slideout-transition',
+			'c-slideout-transition-in',
+			'c-slideout-transition-out',
 			'open',
-			'product-menu-open',
-			'sidenav-transition'
+			'product-menu-open'
 		);
 
 		jest.useRealTimers();
@@ -201,14 +203,18 @@ describe('ProductMenuSidebar', () => {
 		await user.click(screen.getByLabelText('unpin-product-menu'));
 
 		await waitFor(() =>
-			expect(document.body).toHaveClass('sidenav-transition')
+			expect(document.body).toHaveClass(
+				'c-slideout-transition',
+				'c-slideout-transition-out'
+			)
 		);
 
 		act(() => {
 			jest.advanceTimersByTime(300);
 		});
 
-		expect(document.body).not.toHaveClass('sidenav-transition');
+		expect(document.body).not.toHaveClass('c-slideout-transition');
+		expect(document.body).not.toHaveClass('c-slideout-transition-out');
 	});
 
 	it('links to the other environment from the staging toggle', () => {

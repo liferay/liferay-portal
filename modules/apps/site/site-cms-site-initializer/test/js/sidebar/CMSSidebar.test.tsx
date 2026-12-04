@@ -130,8 +130,10 @@ describe('CMSSidebar', () => {
 		delete (window as any).matchMedia;
 
 		document.body.classList.remove(
-			'cms-sidebar-open',
-			'sidenav-transition'
+			'c-slideout-transition',
+			'c-slideout-transition-in',
+			'c-slideout-transition-out',
+			'cms-sidebar-open'
 		);
 
 		document.querySelector('.cms-control-menu')?.remove();
