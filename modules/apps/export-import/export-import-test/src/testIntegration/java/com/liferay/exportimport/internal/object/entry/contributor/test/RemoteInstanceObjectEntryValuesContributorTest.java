@@ -101,11 +101,12 @@ public class RemoteInstanceObjectEntryValuesContributorTest {
 
 		ObjectEntry objectEntry = _addObjectEntry(clientSecret);
 
-		String storedClientSecret = _getClientSecret(
+		String objectEntryValuesClientSecret = _getClientSecret(
 			objectEntry.getObjectEntryId());
 
-		Assert.assertNotEquals(clientSecret, storedClientSecret);
-		Assert.assertEquals(clientSecret, _decrypt(storedClientSecret));
+		Assert.assertNotEquals(clientSecret, objectEntryValuesClientSecret);
+		Assert.assertEquals(
+			clientSecret, _decrypt(objectEntryValuesClientSecret));
 
 		_objectEntryLocalService.deleteObjectEntry(objectEntry);
 	}
@@ -129,7 +130,7 @@ public class RemoteInstanceObjectEntryValuesContributorTest {
 		ObjectEntry objectEntry = _addObjectEntry(
 			RandomTestUtil.randomString());
 
-		String storedClientSecret = _getClientSecret(
+		String objectEntryValuesClientSecret = _getClientSecret(
 			objectEntry.getObjectEntryId());
 
 		_objectEntryLocalService.partialUpdateObjectEntry(
@@ -140,7 +141,7 @@ public class RemoteInstanceObjectEntryValuesContributorTest {
 			ServiceContextTestUtil.getServiceContext());
 
 		Assert.assertEquals(
-			storedClientSecret,
+			objectEntryValuesClientSecret,
 			_getClientSecret(objectEntry.getObjectEntryId()));
 
 		_objectEntryLocalService.deleteObjectEntry(objectEntry);
@@ -152,13 +153,13 @@ public class RemoteInstanceObjectEntryValuesContributorTest {
 		ObjectEntry objectEntry = _addObjectEntry(
 			RandomTestUtil.randomString());
 
-		String storedClientSecret = _getClientSecret(
+		String objectEntryValuesClientSecret = _getClientSecret(
 			objectEntry.getObjectEntryId());
 
-		_updateObjectEntry(objectEntry, storedClientSecret);
+		_updateObjectEntry(objectEntry, objectEntryValuesClientSecret);
 
 		Assert.assertEquals(
-			storedClientSecret,
+			objectEntryValuesClientSecret,
 			_getClientSecret(objectEntry.getObjectEntryId()));
 
 		_objectEntryLocalService.deleteObjectEntry(objectEntry);

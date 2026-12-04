@@ -142,7 +142,7 @@ public class UpdateOAuth2ApplicationMVCActionCommandTest {
 
 			OAuth2Application oAuth2Application = _addOAuth2Application();
 
-			String storedClientSecret = oAuth2Application.getClientSecret();
+			String originalClientSecret = oAuth2Application.getClientSecret();
 
 			MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 				_processAction(StringPool.BLANK, oAuth2Application);
@@ -156,7 +156,7 @@ public class UpdateOAuth2ApplicationMVCActionCommandTest {
 					oAuth2Application.getOAuth2ApplicationId());
 
 			Assert.assertEquals(
-				storedClientSecret, oAuth2Application.getClientSecret());
+				originalClientSecret, oAuth2Application.getClientSecret());
 
 			_oAuth2ApplicationLocalService.deleteOAuth2Application(
 				oAuth2Application);
@@ -170,7 +170,7 @@ public class UpdateOAuth2ApplicationMVCActionCommandTest {
 
 			OAuth2Application oAuth2Application = _addOAuth2Application();
 
-			String storedClientSecret = oAuth2Application.getClientSecret();
+			String originalClientSecret = oAuth2Application.getClientSecret();
 
 			String clientSecret = RandomTestUtil.randomString();
 
@@ -187,7 +187,7 @@ public class UpdateOAuth2ApplicationMVCActionCommandTest {
 					oAuth2Application.getOAuth2ApplicationId());
 
 			Assert.assertNotEquals(
-				storedClientSecret, oAuth2Application.getClientSecret());
+				originalClientSecret, oAuth2Application.getClientSecret());
 
 			_oAuth2ApplicationLocalService.deleteOAuth2Application(
 				oAuth2Application);

@@ -158,11 +158,10 @@ public class OAuth2ApplicationLocalServiceTest {
 				_oAuth2ApplicationLocalService.getPlaintextClientSecret(
 					oAuth2Application));
 
-			String storedClientSecret = oAuth2Application.getClientSecret();
-
 			Assert.assertTrue(
-				storedClientSecret,
-				KeyReferenceUtil.isKeyReference(storedClientSecret));
+				oAuth2Application.getClientSecret(),
+				KeyReferenceUtil.isKeyReference(
+					oAuth2Application.getClientSecret()));
 
 			_oAuth2ApplicationLocalService.deleteOAuth2Application(
 				oAuth2Application);
