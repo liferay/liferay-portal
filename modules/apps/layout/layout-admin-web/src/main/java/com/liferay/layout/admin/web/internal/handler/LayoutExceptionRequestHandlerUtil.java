@@ -6,9 +6,7 @@
 package com.liferay.layout.admin.web.internal.handler;
 
 import com.liferay.asset.kernel.exception.AssetCategoryException;
-import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.friendly.url.exception.DuplicateFriendlyURLEntryException;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.change.tracking.CTRequiredModelException;
 import com.liferay.portal.kernel.exception.LayoutNameException;
 import com.liferay.portal.kernel.exception.LayoutTypeException;
@@ -132,32 +130,8 @@ public class LayoutExceptionRequestHandlerUtil {
 			AssetCategoryException assetCategoryException =
 				(AssetCategoryException)portalException;
 
-			AssetVocabulary assetVocabulary =
-				assetCategoryException.getVocabulary();
-
-			String assetVocabularyTitle = StringPool.BLANK;
-
-			if (assetVocabulary != null) {
-				assetVocabularyTitle = assetVocabulary.getTitle(
-					themeDisplay.getLocale());
-			}
-
-			if (assetCategoryException.getType() ==
-					AssetCategoryException.AT_LEAST_ONE_CATEGORY) {
-
-				errorMessage = LanguageUtil.format(
-					themeDisplay.getRequest(),
-					"please-select-at-least-one-category-for-x",
-					assetVocabularyTitle);
-			}
-			else if (assetCategoryException.getType() ==
-						AssetCategoryException.TOO_MANY_CATEGORIES) {
-
-				errorMessage = LanguageUtil.format(
-					themeDisplay.getRequest(),
-					"you-cannot-select-more-than-one-category-for-x",
-					assetVocabularyTitle);
-			}
+			errorMessage = assetCategoryException.getLocalizedMessage(
+				themeDisplay.getLocale());
 		}
 		else if (portalException instanceof
 					DuplicateFriendlyURLEntryException) {
