@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.exception.NoSuchRoleException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -19,10 +20,6 @@ import com.liferay.roles.admin.role.type.contributor.RoleTypeContributor;
 import com.liferay.roles.admin.role.type.contributor.provider.RoleTypeContributorProvider;
 
 import java.util.List;
-
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Michael C. Han
@@ -73,7 +70,7 @@ public class RoleUtil {
 
 	public static int getRoleType(String roleType) {
 		RoleTypeContributorProvider roleTypeContributorProvider =
-			_serviceTracker.getService();
+			_roleTypeContributorProviderSnapshot.get();
 
 		for (RoleTypeContributor roleTypeContributor :
 				roleTypeContributorProvider.getRoleTypeContributors()) {
@@ -92,22 +89,8 @@ public class RoleUtil {
 
 	private static final String _LEGACY_TYPE_COMMUNITY_LABEL = "community";
 
-	private static final ServiceTracker
-		<RoleTypeContributorProvider, RoleTypeContributorProvider>
-			_serviceTracker;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(
-			RoleTypeContributorProvider.class);
-
-		ServiceTracker<RoleTypeContributorProvider, RoleTypeContributorProvider>
-			serviceTracker = new ServiceTracker<>(
-				bundle.getBundleContext(), RoleTypeContributorProvider.class,
-				null);
-
-		serviceTracker.open();
-
-		_serviceTracker = serviceTracker;
-	}
+	private static final Snapshot<RoleTypeContributorProvider>
+		_roleTypeContributorProviderSnapshot = new Snapshot<>(
+			RoleUtil.class, RoleTypeContributorProvider.class);
 
 }
