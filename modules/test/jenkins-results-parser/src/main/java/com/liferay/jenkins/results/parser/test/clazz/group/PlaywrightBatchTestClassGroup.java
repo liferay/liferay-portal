@@ -884,7 +884,7 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 
 		String databaseType = matcher.group("databaseType");
 
-		if (databaseType.equals("hsqldb")) {
+		if (Objects.equals(databaseType, "hsqldb")) {
 			return Collections.singletonList("hypersonic");
 		}
 
