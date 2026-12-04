@@ -6,12 +6,7 @@
 package com.liferay.adaptive.media.blogs.web.fragment.internal.content.transformer;
 
 import com.liferay.adaptive.media.content.transformer.ContentTransformerHandler;
-
-import java.util.function.Supplier;
-
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
+import com.liferay.portal.kernel.module.service.Snapshot;
 
 /**
  * @author Alejandro Tardín
@@ -19,22 +14,11 @@ import org.osgi.util.tracker.ServiceTracker;
 public class ContentTransformerUtil {
 
 	public static ContentTransformerHandler getContentTransformerHandler() {
-		return _supplier.get();
+		return _contentTransformerHandlerSnapshot.get();
 	}
 
-	private static final Supplier<ContentTransformerHandler> _supplier;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(ContentTransformerUtil.class);
-
-		ServiceTracker<ContentTransformerHandler, ContentTransformerHandler>
-			serviceTracker = new ServiceTracker<>(
-				bundle.getBundleContext(), ContentTransformerHandler.class,
-				null);
-
-		serviceTracker.open();
-
-		_supplier = serviceTracker::getService;
-	}
+	private static final Snapshot<ContentTransformerHandler>
+		_contentTransformerHandlerSnapshot = new Snapshot<>(
+			ContentTransformerUtil.class, ContentTransformerHandler.class);
 
 }
