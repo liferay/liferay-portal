@@ -55,23 +55,20 @@ public class OAuth2ApplicationServiceTest {
 				null, null, null, 0, null, RandomTestUtil.randomString(), null,
 				null, false, null, false, new ServiceContext());
 
-		OAuth2Application serviceOAuth2Application =
-			_oAuth2ApplicationService.getOAuth2Application(
-				oAuth2Application.getOAuth2ApplicationId());
+		oAuth2Application = _oAuth2ApplicationService.getOAuth2Application(
+			oAuth2Application.getOAuth2ApplicationId());
 
-		Assert.assertEquals(
-			clientSecret, serviceOAuth2Application.getClientSecret());
+		Assert.assertEquals(clientSecret, oAuth2Application.getClientSecret());
 
 		try (SafeCloseable safeCloseable =
 				PropsValuesTestUtil.swapWithSafeCloseable(
 					"FIPS_ENABLED", true)) {
 
-			serviceOAuth2Application =
-				_oAuth2ApplicationService.getOAuth2Application(
-					oAuth2Application.getOAuth2ApplicationId());
+			oAuth2Application = _oAuth2ApplicationService.getOAuth2Application(
+				oAuth2Application.getOAuth2ApplicationId());
 
 			Assert.assertEquals(
-				StringPool.BLANK, serviceOAuth2Application.getClientSecret());
+				StringPool.BLANK, oAuth2Application.getClientSecret());
 		}
 
 		oAuth2Application = _oAuth2ApplicationLocalService.getOAuth2Application(
