@@ -92,9 +92,9 @@ public interface SearchRequestBuilder {
 	public SearchRequestBuilder explain(boolean explain);
 
 	/**
-	 * Sets the number of top scoring documents per shard that facet counts
-	 * are computed on. The search engine connector limits this value to its
-	 * track total hits limit.
+	 * Sets the number of top scoring documents per shard that facet counts are
+	 * computed on. The search engine connector limits this value to its track
+	 * total hits limit.
 	 *
 	 * @param  facetSampleSize the facet sample size, or <code>null</code> to
 	 *         compute facets on every matching document
