@@ -178,6 +178,19 @@ public class HtmlUtilTest {
 		Assert.assertEquals(
 			"javascript%3aalert('hello');",
 			HtmlUtil.escapeJSLink("javascript:alert('hello');"));
+
+		Assert.assertEquals(
+			"Ja\rVa\tScR\niPt%3aalert(document.domain)",
+			HtmlUtil.escapeJSLink("Ja\rVa\tScR\niPt:alert(document.domain)"));
+		Assert.assertEquals(
+			"java\tscript%3aalert(document.domain)",
+			HtmlUtil.escapeJSLink("java\tscript:alert(document.domain)"));
+		Assert.assertEquals(
+			"java\nscript%3aalert(document.domain)",
+			HtmlUtil.escapeJSLink("java\nscript:alert(document.domain)"));
+		Assert.assertEquals(
+			"java\rscript%3aalert(document.domain)",
+			HtmlUtil.escapeJSLink("java\rscript:alert(document.domain)"));
 	}
 
 	@Test
