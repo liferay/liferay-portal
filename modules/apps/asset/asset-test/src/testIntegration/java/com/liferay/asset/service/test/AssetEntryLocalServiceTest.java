@@ -19,8 +19,6 @@ import com.liferay.portal.kernel.cache.CacheRegistryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.SystemEvent;
 import com.liferay.portal.kernel.model.SystemEventConstants;
-import com.liferay.portal.kernel.search.Hits;
-import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.SystemEventLocalService;
@@ -33,7 +31,6 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
-import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
@@ -152,18 +149,6 @@ public class AssetEntryLocalServiceTest {
 		_assetEntryLocalService.deleteAssetEntry(assetEntry2);
 		_assetEntryLocalService.deleteAssetEntry(assetEntry3);
 		_assetEntryLocalService.deleteAssetEntry(assetEntry4);
-	}
-
-	@Test
-	public void testSearch() throws Exception {
-		Hits hits = _assetEntryLocalService.search(
-			TestPropsValues.getCompanyId(),
-			new long[] {TestPropsValues.getGroupId()},
-			TestPropsValues.getUserId(), AssetEntry.class.getName(), 0,
-			StringPool.BLANK, false, new int[] {WorkflowConstants.STATUS_ANY},
-			0, 10, (Sort)null);
-
-		Assert.assertNotNull(hits);
 	}
 
 	@Test

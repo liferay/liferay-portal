@@ -5,13 +5,11 @@
 
 package com.liferay.portlet.asset.service.impl;
 
-import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetEntries_AssetTagsTable;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.asset.kernel.model.AssetTag;
-import com.liferay.asset.kernel.search.AssetSearcherFactoryUtil;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.asset.kernel.service.persistence.AssetEntryQuery;
@@ -30,24 +28,16 @@ import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.DefaultActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
-import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.orm.Session;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.mass.delete.MassDeleteCacheThreadLocal;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
-import com.liferay.portal.kernel.search.BaseSearcher;
-import com.liferay.portal.kernel.search.Field;
-import com.liferay.portal.kernel.search.Hits;
 import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
-import com.liferay.portal.kernel.search.QueryConfig;
-import com.liferay.portal.kernel.search.SearchContext;
-import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -67,7 +57,6 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.RenderLayoutContentThreadLocal;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.view.count.ViewCountManagerUtil;
 import com.liferay.portlet.asset.model.impl.AssetEntryModelImpl;
@@ -412,131 +401,6 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 	}
 
 	@Override
-	public Hits search(
-		long companyId, long[] groupIds, long userId, long[] classNameIds,
-		long classTypeId, String keywords, boolean showNonindexable,
-		int[] statuses, int start, int end, Sort sort) {
-
-		try {
-			SearchContext searchContext = buildSearchContext(
-				companyId, groupIds, userId, classTypeId, keywords, null, null,
-				showNonindexable, statuses, false, start, end, sort);
-
-			return doSearch(classNameIds, searchContext);
-		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
-	}
-
-	@Override
-	public Hits search(
-		long companyId, long[] groupIds, long userId, long[] classNameIds,
-		long classTypeId, String keywords, boolean showNonindexable,
-		int[] statuses, int start, int end, Sort[] sorts) {
-
-		try {
-			SearchContext searchContext = buildSearchContext(
-				companyId, groupIds, userId, classTypeId, keywords, null, null,
-				showNonindexable, statuses, false, start, end, sorts);
-
-			return doSearch(classNameIds, searchContext);
-		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
-	}
-
-	@Override
-	public Hits search(
-		long companyId, long[] groupIds, long userId, String className,
-		long classTypeId, String keywords, boolean showNonindexable,
-		int[] statuses, int start, int end, Sort sort) {
-
-		try {
-			SearchContext searchContext = buildSearchContext(
-				companyId, groupIds, userId, classTypeId, keywords, null, null,
-				showNonindexable, statuses, false, start, end, sort);
-
-			return doSearch(companyId, className, searchContext);
-		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
-	}
-
-	@Override
-	public Hits search(
-		long companyId, long[] groupIds, long userId, String className,
-		long classTypeId, String keywords, boolean showNonindexable,
-		int[] statuses, int start, int end, Sort[] sorts) {
-
-		try {
-			SearchContext searchContext = buildSearchContext(
-				companyId, groupIds, userId, classTypeId, keywords, null, null,
-				showNonindexable, statuses, false, start, end, sorts);
-
-			return doSearch(companyId, className, searchContext);
-		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
-	}
-
-	@Override
-	public Hits search(
-		long companyId, long[] groupIds, long userId, String className,
-		long classTypeId, String userName, String title, String description,
-		String assetCategoryIds, String assetTagNames, boolean showNonindexable,
-		int status, boolean andSearch, int start, int end) {
-
-		return search(
-			companyId, groupIds, userId, className, classTypeId, userName,
-			title, description, assetCategoryIds, assetTagNames,
-			showNonindexable, new int[] {status}, andSearch, start, end);
-	}
-
-	@Override
-	public Hits search(
-		long companyId, long[] groupIds, long userId, String className,
-		long classTypeId, String userName, String title, String description,
-		String assetCategoryIds, String assetTagNames, boolean showNonindexable,
-		int[] statuses, boolean andSearch, int start, int end) {
-
-		try {
-			SearchContext searchContext = buildSearchContext(
-				companyId, groupIds, userId, classTypeId, userName, title,
-				description, assetCategoryIds, assetTagNames, showNonindexable,
-				statuses, andSearch, start, end);
-
-			return doSearch(companyId, className, searchContext);
-		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
-	}
-
-	@Override
-	public long searchCount(
-		long companyId, long[] groupIds, long userId, String className,
-		long classTypeId, String keywords, String assetCategoryIds,
-		String assetTagNames, boolean showInvisible, boolean showNonindexable,
-		int[] statuses, boolean andSearch) {
-
-		try {
-			SearchContext searchContext = buildSearchContext(
-				companyId, groupIds, userId, classTypeId, keywords,
-				assetCategoryIds, assetTagNames, showNonindexable, statuses,
-				andSearch, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
-
-			return doSearchCount(companyId, className, searchContext);
-		}
-		catch (Exception exception) {
-			throw new SystemException(exception);
-		}
-	}
-
-	@Override
 	public AssetEntry updateEntry(
 			long userId, long groupId, Date createDate, Date modifiedDate,
 			String className, long classPK, String classUuid, long classTypeId,
@@ -874,125 +738,6 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 		validate(groupId, className, 0L, classTypePK, categoryIds, tagNames);
 	}
 
-	protected SearchContext buildSearchContext(
-		long companyId, long[] groupIds, long userId, long classTypeId,
-		String assetCategoryIds, String assetTagNames, boolean showNonindexable,
-		int[] statuses, boolean andSearch, int start, int end) {
-
-		return buildSearchContext(
-			companyId, groupIds, userId, classTypeId, assetCategoryIds,
-			assetTagNames, showNonindexable, statuses, andSearch, start, end,
-			(Sort)null);
-	}
-
-	protected SearchContext buildSearchContext(
-		long companyId, long[] groupIds, long userId, long classTypeId,
-		String assetCategoryIds, String assetTagNames, boolean showNonindexable,
-		int[] statuses, boolean andSearch, int start, int end, Sort sort) {
-
-		return buildSearchContext(
-			companyId, groupIds, userId, classTypeId, assetCategoryIds,
-			assetTagNames, showNonindexable, statuses, andSearch, start, end,
-			(sort == null) ? new Sort[0] : new Sort[] {sort});
-	}
-
-	protected SearchContext buildSearchContext(
-		long companyId, long[] groupIds, long userId, long classTypeId,
-		String assetCategoryIds, String assetTagNames, boolean showNonindexable,
-		int[] statuses, boolean andSearch, int start, int end, Sort[] sorts) {
-
-		SearchContext searchContext = new SearchContext();
-
-		searchContext.setAndSearch(andSearch);
-		searchContext.setAssetCategoryIds(
-			StringUtil.split(assetCategoryIds, 0L));
-		searchContext.setAssetTagNames(StringUtil.split(assetTagNames));
-		searchContext.setAttribute("paginationType", "regular");
-
-		if (showNonindexable) {
-			searchContext.setAttribute("showNonindexable", Boolean.TRUE);
-		}
-
-		searchContext.setAttribute("status", statuses);
-
-		if (classTypeId >= 0) {
-			searchContext.setClassTypeIds(new long[] {classTypeId});
-		}
-
-		searchContext.setCompanyId(companyId);
-		searchContext.setEnd(end);
-		searchContext.setGroupIds(groupIds);
-		searchContext.setSorts(sorts);
-		searchContext.setStart(start);
-		searchContext.setUserId(userId);
-
-		return searchContext;
-	}
-
-	protected SearchContext buildSearchContext(
-		long companyId, long[] groupIds, long userId, long classTypeId,
-		String keywords, String assetCategoryIds, String assetTagNames,
-		boolean showNonindexable, int[] statuses, boolean andSearch, int start,
-		int end) {
-
-		SearchContext searchContext = buildSearchContext(
-			companyId, groupIds, userId, classTypeId, assetCategoryIds,
-			assetTagNames, showNonindexable, statuses, andSearch, start, end);
-
-		searchContext.setKeywords(keywords);
-
-		return searchContext;
-	}
-
-	protected SearchContext buildSearchContext(
-		long companyId, long[] groupIds, long userId, long classTypeId,
-		String keywords, String assetCategoryIds, String assetTagNames,
-		boolean showNonindexable, int[] statuses, boolean andSearch, int start,
-		int end, Sort sort) {
-
-		SearchContext searchContext = buildSearchContext(
-			companyId, groupIds, userId, classTypeId, assetCategoryIds,
-			assetTagNames, showNonindexable, statuses, andSearch, start, end,
-			sort);
-
-		searchContext.setKeywords(keywords);
-
-		return searchContext;
-	}
-
-	protected SearchContext buildSearchContext(
-		long companyId, long[] groupIds, long userId, long classTypeId,
-		String keywords, String assetCategoryIds, String assetTagNames,
-		boolean showNonindexable, int[] statuses, boolean andSearch, int start,
-		int end, Sort[] sorts) {
-
-		SearchContext searchContext = buildSearchContext(
-			companyId, groupIds, userId, classTypeId, assetCategoryIds,
-			assetTagNames, showNonindexable, statuses, andSearch, start, end,
-			sorts);
-
-		searchContext.setKeywords(keywords);
-
-		return searchContext;
-	}
-
-	protected SearchContext buildSearchContext(
-		long companyId, long[] groupIds, long userId, long classTypeId,
-		String userName, String title, String description,
-		String assetCategoryIds, String assetTagNames, boolean showNonindexable,
-		int[] statuses, boolean andSearch, int start, int end) {
-
-		SearchContext searchContext = buildSearchContext(
-			companyId, groupIds, userId, classTypeId, assetCategoryIds,
-			assetTagNames, showNonindexable, statuses, andSearch, start, end);
-
-		searchContext.setAttribute(Field.DESCRIPTION, description);
-		searchContext.setAttribute(Field.TITLE, title);
-		searchContext.setAttribute(Field.USER_NAME, userName);
-
-		return searchContext;
-	}
-
 	protected long[] checkCategories(
 			String className, long classPK, long[] categoryIds)
 		throws PortalException {
@@ -1020,91 +765,6 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 		}
 
 		return categoryIds;
-	}
-
-	protected Hits doSearch(
-			long companyId, String className, SearchContext searchContext)
-		throws Exception {
-
-		return doSearch(getClassNameIds(companyId, className), searchContext);
-	}
-
-	protected Hits doSearch(long[] classNameIds, SearchContext searchContext)
-		throws Exception {
-
-		AssetEntryQuery assetEntryQuery = new AssetEntryQuery();
-
-		assetEntryQuery.setClassNameIds(classNameIds);
-
-		_setAssetCategoryIds(
-			searchContext.getAssetCategoryIds(), searchContext.isAndSearch(),
-			assetEntryQuery);
-		_setAssetTagNames(
-			searchContext.getGroupIds(), searchContext.getAssetTagNames(),
-			searchContext.isAndSearch(), assetEntryQuery);
-
-		BaseSearcher baseSearcher = AssetSearcherFactoryUtil.createBaseSearcher(
-			assetEntryQuery);
-
-		QueryConfig queryConfig = searchContext.getQueryConfig();
-
-		queryConfig.setHighlightEnabled(false);
-		queryConfig.setScoreEnabled(_hasScoreSort(searchContext));
-
-		return baseSearcher.search(searchContext);
-	}
-
-	protected long doSearchCount(
-			long companyId, String className, SearchContext searchContext)
-		throws Exception {
-
-		return doSearchCount(
-			getClassNameIds(companyId, className), searchContext);
-	}
-
-	protected long doSearchCount(
-			long[] classNameIds, SearchContext searchContext)
-		throws Exception {
-
-		AssetEntryQuery assetEntryQuery = new AssetEntryQuery();
-
-		assetEntryQuery.setClassNameIds(classNameIds);
-
-		_setAssetCategoryIds(
-			searchContext.getAssetCategoryIds(), searchContext.isAndSearch(),
-			assetEntryQuery);
-		_setAssetTagNames(
-			searchContext.getGroupIds(), searchContext.getAssetTagNames(),
-			searchContext.isAndSearch(), assetEntryQuery);
-
-		BaseSearcher baseSearcher = AssetSearcherFactoryUtil.createBaseSearcher(
-			assetEntryQuery);
-
-		QueryConfig queryConfig = searchContext.getQueryConfig();
-
-		queryConfig.setHighlightEnabled(false);
-		queryConfig.setScoreEnabled(false);
-
-		return baseSearcher.searchCount(searchContext);
-	}
-
-	protected long[] getClassNameIds(long companyId, String className) {
-		if (Validator.isNotNull(className)) {
-			return new long[] {
-				_classNameLocalService.getClassNameId(className)
-			};
-		}
-
-		return AssetRendererFactoryRegistryUtil.getClassNameIds(
-			companyId, true);
-	}
-
-	protected long[] getTagIds(long[] groupIds, String tagName) {
-		if (groupIds != null) {
-			return _assetTagLocalService.getTagIds(groupIds, tagName);
-		}
-
-		return _assetTagLocalService.getTagIds(tagName);
 	}
 
 	protected void reindex(AssetEntry entry) throws PortalException {
@@ -1260,53 +920,6 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 		}
 
 		return false;
-	}
-
-	private boolean _hasScoreSort(SearchContext searchContext) {
-		for (Sort sort : searchContext.getSorts()) {
-			if ((sort != null) && (sort.getType() == Sort.SCORE_TYPE)) {
-				return true;
-			}
-		}
-
-		return false;
-	}
-
-	private void _setAssetCategoryIds(
-		long[] assetCategoryIds, boolean andSearch,
-		AssetEntryQuery assetEntryQuery) {
-
-		if (ArrayUtil.isEmpty(assetCategoryIds)) {
-			return;
-		}
-
-		if (andSearch) {
-			assetEntryQuery.setAnyCategoryIds(assetCategoryIds);
-		}
-		else {
-			assetEntryQuery.setAllCategoryIds(assetCategoryIds);
-		}
-	}
-
-	private void _setAssetTagNames(
-		long[] groupIds, String[] assetTagNames, boolean andSearch,
-		AssetEntryQuery assetEntryQuery) {
-
-		if (andSearch) {
-			for (String assetTagName : assetTagNames) {
-				long[] allAssetTagIds = getTagIds(groupIds, assetTagName);
-
-				assetEntryQuery.addAllTagIdsArray(allAssetTagIds);
-			}
-		}
-		else {
-			if (ArrayUtil.isNotEmpty(assetTagNames)) {
-				long[] assetTagIds = getTagIds(
-					groupIds, StringUtil.merge(assetTagNames));
-
-				assetEntryQuery.setAnyTagIds(assetTagIds);
-			}
-		}
 	}
 
 	private static final CentralizedThreadLocal
