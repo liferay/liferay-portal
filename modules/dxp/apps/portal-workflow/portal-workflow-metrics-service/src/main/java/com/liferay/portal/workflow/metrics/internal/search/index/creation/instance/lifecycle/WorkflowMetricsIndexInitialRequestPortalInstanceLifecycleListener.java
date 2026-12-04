@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.search.capabilities.SearchCapabilities;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
 import com.liferay.portal.search.index.IndexNameBuilder;
-import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndex;
 import com.liferay.portal.workflow.metrics.internal.search.index.WorkflowMetricsIndexUtil;
 import com.liferay.portal.workflow.metrics.internal.search.index.creation.helper.WorkflowMetricsIndexCreator;
 
@@ -30,17 +29,9 @@ public class WorkflowMetricsIndexInitialRequestPortalInstanceLifecycleListener
 
 	@Override
 	public void portalInstancePreregistered(Company company) throws Exception {
-		for (WorkflowMetricsIndex workflowMetricsIndex :
-				WorkflowMetricsIndex.values()) {
-
-			boolean indexCreated = WorkflowMetricsIndexUtil.createIndex(
-				company.getCompanyId(), _indexNameBuilder, _searchCapabilities,
-				_searchEngineAdapter, workflowMetricsIndex);
-
-			if (!indexCreated) {
-				return;
-			}
-		}
+		WorkflowMetricsIndexUtil.createIndexes(
+			company.getCompanyId(), _indexNameBuilder, _searchCapabilities,
+			_searchEngineAdapter);
 	}
 
 	@Override

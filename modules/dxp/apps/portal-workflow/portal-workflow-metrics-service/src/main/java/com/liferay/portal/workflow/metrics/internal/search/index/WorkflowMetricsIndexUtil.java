@@ -25,14 +25,14 @@ import com.liferay.portal.search.index.IndexNameBuilder;
  */
 public class WorkflowMetricsIndexUtil {
 
-	public static boolean createIndex(
+	public static void createIndex(
 		long companyId, IndexNameBuilder indexNameBuilder,
 		SearchCapabilities searchCapabilities,
 		SearchEngineAdapter searchEngineAdapter,
 		WorkflowMetricsIndex workflowMetricsIndex) {
 
 		if (!searchCapabilities.isWorkflowMetricsSupported()) {
-			return false;
+			return;
 		}
 
 		String indexName = getIndexName(
@@ -40,7 +40,7 @@ public class WorkflowMetricsIndexUtil {
 			workflowMetricsIndex.getIndexNameSuffix());
 
 		if (_hasIndex(indexName, searchEngineAdapter)) {
-			return false;
+			return;
 		}
 
 		CreateIndexRequest createIndexRequest = new CreateIndexRequest(
@@ -54,14 +54,10 @@ public class WorkflowMetricsIndexUtil {
 			searchEngineAdapter.execute(createIndexRequest);
 		}
 		catch (RuntimeException runtimeException) {
-			if (_hasIndex(indexName, searchEngineAdapter)) {
-				return false;
+			if (!_hasIndex(indexName, searchEngineAdapter)) {
+				throw runtimeException;
 			}
-
-			throw runtimeException;
 		}
-
-		return true;
 	}
 
 	public static void createIndexes(
