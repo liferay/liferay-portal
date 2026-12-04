@@ -6,7 +6,6 @@
 package com.liferay.portal.lpkg.deployer.internal;
 
 import com.liferay.osgi.util.bundle.BundleStartLevelUtil;
-import com.liferay.petra.concurrent.DefaultNoticeableFuture;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -26,21 +25,16 @@ import java.net.URL;
 import java.util.Collections;
 import java.util.Dictionary;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
-import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.BundleException;
-import org.osgi.framework.FrameworkEvent;
-import org.osgi.framework.FrameworkListener;
 import org.osgi.framework.Version;
-import org.osgi.framework.wiring.FrameworkWiring;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -254,31 +248,6 @@ public class LPKGArtifactInstaller implements FileInstaller {
 		return null;
 	}
 
-	private FrameworkEvent _refreshBundles(Set<Bundle> bundles)
-		throws Exception {
-
-		Bundle systemBundle = _bundleContext.getBundle(0);
-
-		FrameworkWiring frameworkWiring = systemBundle.adapt(
-			FrameworkWiring.class);
-
-		final DefaultNoticeableFuture<FrameworkEvent> defaultNoticeableFuture =
-			new DefaultNoticeableFuture<>();
-
-		frameworkWiring.refreshBundles(
-			bundles,
-			new FrameworkListener() {
-
-				@Override
-				public void frameworkEvent(FrameworkEvent frameworkEvent) {
-					defaultNoticeableFuture.set(frameworkEvent);
-				}
-
-			});
-
-		return defaultNoticeableFuture.get();
-	}
-
 	private void _update(File file, Properties properties) throws Exception {
 		String canonicalPath = LPKGLocationUtil.getLPKGLocation(file);
 
@@ -302,42 +271,6 @@ public class LPKGArtifactInstaller implements FileInstaller {
 			_logRestartRequired(canonicalPath);
 
 			return;
-		}
-
-		Map<Bundle, List<Bundle>> deployedLPKGBundles =
-			_lpkgDeployer.getDeployedLPKGBundles();
-
-		List<Bundle> installedBundles = deployedLPKGBundles.get(bundle);
-
-		Set<Bundle> wrapperBundles = new HashSet<>();
-
-		for (Bundle installedBundle : installedBundles) {
-			Dictionary<String, String> headers = bundle.getHeaders(
-				StringPool.BLANK);
-
-			if (!Boolean.getBoolean(headers.get("Wrapper-Bundle"))) {
-				continue;
-			}
-
-			wrapperBundles.add(installedBundle);
-		}
-
-		if (!wrapperBundles.isEmpty()) {
-			if (_log.isInfoEnabled()) {
-				_log.info(
-					StringBundler.concat(
-						"Refreshing ", wrapperBundles, " to update ", bundle));
-			}
-
-			FrameworkEvent frameworkEvent = _refreshBundles(wrapperBundles);
-
-			if (frameworkEvent.getType() != FrameworkEvent.PACKAGES_REFRESHED) {
-				_log.error(
-					StringBundler.concat(
-						"Unable to refresh ", wrapperBundles,
-						" because of framework event ", frameworkEvent),
-					frameworkEvent.getThrowable());
-			}
 		}
 
 		bundle.update(_lpkgDeployer.toBundle(file));
