@@ -128,8 +128,8 @@ export default function RemoteImportModal({
 									errors[0]
 								) : (
 									<ul className="mb-0 pl-3">
-										{errors.map((error) => (
-											<li key={error}>{error}</li>
+										{errors.map((error, index) => (
+											<li key={index}>{error}</li>
 										))}
 									</ul>
 								)}
