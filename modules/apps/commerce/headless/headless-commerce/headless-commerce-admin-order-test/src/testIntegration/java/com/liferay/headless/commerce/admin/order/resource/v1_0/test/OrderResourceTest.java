@@ -724,6 +724,9 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 			accountEntry1.getExternalReferenceCode());
 		randomOrder1.setAccountId(accountEntry1.getAccountEntryId());
 
+		randomOrder1.setBillingAddressId(0L);
+		randomOrder1.setShippingAddressId(0L);
+
 		testGetOrdersPage_addOrder(randomOrder1);
 
 		Order randomOrder2 = randomOrder();
@@ -737,6 +740,9 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 		randomOrder2.setAccountExternalReferenceCode(
 			accountEntry2.getExternalReferenceCode());
 		randomOrder2.setAccountId(accountEntry2.getAccountEntryId());
+
+		randomOrder2.setBillingAddressId(0L);
+		randomOrder2.setShippingAddressId(0L);
 
 		testGetOrdersPage_addOrder(randomOrder2);
 
@@ -820,6 +826,9 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 		randomOrder.setAccountExternalReferenceCode(
 			accountEntry.getExternalReferenceCode());
 		randomOrder.setAccountId(accountEntry.getAccountEntryId());
+
+		randomOrder.setBillingAddressId(0L);
+		randomOrder.setShippingAddressId(0L);
 
 		Order order = testGetOrdersPage_addOrder(randomOrder);
 
