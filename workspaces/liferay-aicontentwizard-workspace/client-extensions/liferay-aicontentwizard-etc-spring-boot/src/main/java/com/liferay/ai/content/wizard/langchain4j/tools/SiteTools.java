@@ -6,8 +6,8 @@
 package com.liferay.ai.content.wizard.langchain4j.tools;
 
 import com.liferay.ai.content.wizard.langchain4j.descriptions.SiteDescriptions;
-import com.liferay.headless.site.client.dto.v1_0.Site;
-import com.liferay.headless.site.client.resource.v1_0.SiteResource;
+import com.liferay.headless.admin.site.client.dto.v1_0.Site;
+import com.liferay.headless.admin.site.client.resource.v1_0.SiteResource;
 
 import dev.langchain4j.agent.tool.Tool;
 

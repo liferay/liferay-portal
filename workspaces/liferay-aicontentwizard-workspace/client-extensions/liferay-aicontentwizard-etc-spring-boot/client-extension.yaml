@@ -8,6 +8,7 @@ liferay-aicontentwizard-etc-spring-boot-oaua:
         -   c_k9l6aicontentwizardsetting.everything
         -   Liferay.Bulk.REST.everything
         -   Liferay.Headless.Admin.Content.everything
+        -   Liferay.Headless.Admin.Site.everything
         -   Liferay.Headless.Admin.Taxonomy.everything
         -   Liferay.Headless.Admin.User.everything
         -   Liferay.Headless.Batch.Engine.everything
@@ -15,6 +16,5 @@ liferay-aicontentwizard-etc-spring-boot-oaua:
         -   Liferay.Headless.Commerce.Admin.Catalog.everything
         -   Liferay.Headless.Commerce.Admin.Inventory.everything
         -   Liferay.Headless.Delivery.everything
-        -   Liferay.Headless.Site.everything
         -   Liferay.Object.Admin.REST.everything
     type: oAuthApplicationUserAgent

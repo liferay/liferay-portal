@@ -21,10 +21,10 @@ apply plugin: "org.springframework.boot"
 
 dependencies {
 	implementation group: "com.liferay", name: "com.liferay.client.extension.util.spring.boot3", version: "latest.release"
+	implementation group: "com.liferay", name: "com.liferay.headless.admin.site.client", version: "1.0.38"
 	implementation group: "com.liferay", name: "com.liferay.headless.admin.taxonomy.client", version: "4.0.35"
 	implementation group: "com.liferay", name: "com.liferay.headless.admin.user.client", version: "4.0.50"
 	implementation group: "com.liferay", name: "com.liferay.headless.delivery.client", version: "4.0.87"
-	implementation group: "com.liferay", name: "com.liferay.headless.site.client", version: "1.0.18"
 	implementation group: "com.liferay", name: "com.liferay.petra.string", version: "latest.release"
 	implementation group: "com.liferay", name: "org.apache.commons.logging", version: "1.2.LIFERAY-PATCHED-4"
 	implementation group: "dev.langchain4j", name: "langchain4j", version: "0.35.0"
