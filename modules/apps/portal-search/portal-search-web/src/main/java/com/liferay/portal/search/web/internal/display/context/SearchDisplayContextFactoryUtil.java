@@ -5,14 +5,11 @@
 
 package com.liferay.portal.search.web.internal.display.context;
 
-import com.liferay.osgi.util.ServiceTrackerFactory;
+import com.liferay.portal.kernel.module.service.Snapshot;
 
 import jakarta.portlet.PortletPreferences;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
-
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Tina Tian
@@ -25,16 +22,15 @@ public class SearchDisplayContextFactoryUtil {
 		throws Exception {
 
 		SearchDisplayContextFactory searchDisplayContextFactory =
-			_serviceTracker.getService();
+			_searchDisplayContextFactorySnapshot.get();
 
 		return searchDisplayContextFactory.create(
 			renderRequest, renderResponse, portletPreferences);
 	}
 
-	private static final ServiceTracker
-		<SearchDisplayContextFactory, SearchDisplayContextFactory>
-			_serviceTracker = ServiceTrackerFactory.open(
-				FrameworkUtil.getBundle(SearchDisplayContextFactoryUtil.class),
-				SearchDisplayContextFactory.class);
+	private static final Snapshot<SearchDisplayContextFactory>
+		_searchDisplayContextFactorySnapshot = new Snapshot<>(
+			SearchDisplayContextFactoryUtil.class,
+			SearchDisplayContextFactory.class);
 
 }
