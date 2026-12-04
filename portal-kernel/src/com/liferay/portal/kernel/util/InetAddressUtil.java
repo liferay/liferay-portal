@@ -121,6 +121,20 @@ public class InetAddressUtil {
 			return true;
 		}
 
+		byte[] address = inetAddress.getAddress();
+
+		if (address.length == 4) {
+			if ((address[0] == 100) && ((address[1] & 0xc0) == 0x40)) {
+				return true;
+			}
+
+			return false;
+		}
+
+		if ((address[0] & 0xfe) == 0xfc) {
+			return true;
+		}
+
 		return false;
 	}
 
