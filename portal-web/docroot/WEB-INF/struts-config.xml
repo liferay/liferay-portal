@@ -37,11 +37,7 @@
 		<action layout-required="false" path="/portal/logout" type="com.liferay.portal.action.LogoutAction" />
 		<action forward="/portal/protected.jsp" path="/portal/protected" />
 		<action path="/portal/rate_entry" type="com.liferay.portal.action.RateEntryAction" />
-
-		<action path="/portal/render_portlet" type="com.liferay.portal.action.RenderPortletAction">
-			<forward name="/portal/render_portlet" path="/portal/render_portlet.jsp" />
-		</action>
-
+		<action path="/portal/render_portlet" type="com.liferay.portal.action.RenderPortletAction" />
 		<action layout-required="false" path="/portal/session_click" type="com.liferay.portal.action.SessionClickAction" />
 
 		<action path="/portal/setup_wizard" type="com.liferay.portal.action.SetupWizardAction">
