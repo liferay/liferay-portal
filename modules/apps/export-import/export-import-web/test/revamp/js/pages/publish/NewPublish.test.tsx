@@ -914,6 +914,36 @@ describe('NewPublish', () => {
 		);
 	});
 
+	it('keeps the yearly repeat of a schedule that already started', async () => {
+		const startDate = new Date(FUTURE_DATE);
+
+		startDate.setUTCFullYear(startDate.getUTCFullYear() - 1);
+
+		mockAPIRoutes({
+			scheduledPublishProcess: {
+				...SCHEDULED_PUBLISH_PROCESS,
+				nextFireDate: FUTURE_DATE.toISOString(),
+				scheduleStartDate: startDate.toISOString(),
+				scheduledPublishProcessRequest: {
+					...SCHEDULED_PUBLISH_PROCESS_REQUEST,
+					cronExpression: `0 30 15 ${startDate.getUTCDate()} ${
+						startDate.getUTCMonth() + 1
+					} ? ${startDate.getUTCFullYear()}/1`,
+				},
+			},
+		});
+
+		renderComponent({
+			scheduledPublishProcessId: SCHEDULED_PUBLISH_PROCESS.id,
+		});
+
+		await screen.findByRole('textbox', {name: /^name/i});
+
+		expect(
+			screen.getByRole('combobox', {name: 'repeat'})
+		).toHaveDisplayValue('yearly');
+	});
+
 	it('round trips a seeded date range through the portal time zone', async () => {
 		mockAPIRoutes({
 			scheduledPublishProcess: {
