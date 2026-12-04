@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {cleanup, fireEvent, render} from '@testing-library/react';
+import {cleanup, fireEvent, render, waitFor} from '@testing-library/react';
 import {openConfirmModal, openToast} from 'frontend-js-components-web';
+import {sub} from 'frontend-js-web';
 import React from 'react';
 
 import '@testing-library/jest-dom';
@@ -30,6 +31,7 @@ jest.mock('frontend-js-components-web', () => ({
 }));
 
 jest.mock('frontend-js-web', () => ({
+	...jest.requireActual('frontend-js-web'),
 	sub: jest.fn((str) => str),
 }));
 
@@ -290,6 +292,42 @@ describe('VariationsNav', () => {
 		expect(nodes[1].innerHTML).toContain('Anyone');
 
 		expect(await saveVariationsListPriorityService).toHaveBeenCalled();
+	});
+
+	it('shows the escaped variation name in the toast after reordering', async () => {
+		saveVariationsListPriorityService.mockReturnValue({
+			ok: true,
+			status: 200,
+		});
+
+		const {getAllByText} = render(
+			_getComponent({
+				...listWithTwoVariations,
+				assetListEntrySegmentsEntryRels: [
+					listWithTwoVariations.assetListEntrySegmentsEntryRels[0],
+					{
+						...listWithTwoVariations
+							.assetListEntrySegmentsEntryRels[1],
+						name: '<b>Liferayers</b>',
+					},
+				],
+			})
+		);
+
+		fireEvent.click(getAllByText('prioritize')[1]);
+
+		await waitFor(() =>
+			expect(openToast).toHaveBeenCalledWith({
+				message: 'variation-x-moved-to-position-x',
+				type: 'success',
+			})
+		);
+
+		expect(sub).toHaveBeenCalledWith(
+			'variation-x-moved-to-position-x',
+			'&lt;b&gt;Liferayers&lt;&#047;b&gt;',
+			1
+		);
 	});
 
 	it('throws an error if the API call fails', async () => {
