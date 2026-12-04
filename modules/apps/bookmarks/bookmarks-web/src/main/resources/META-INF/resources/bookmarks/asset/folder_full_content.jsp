@@ -16,7 +16,7 @@ BookmarksFolder folder = (BookmarksFolder)request.getAttribute(BookmarksWebKeys.
 	<%
 	int status = WorkflowConstants.STATUS_APPROVED;
 
-	if (permissionChecker.isContentReviewer(user.getCompanyId(), scopeGroupId)) {
+	if (permissionChecker.isContentReviewer(folder.getCompanyId(), folder.getGroupId())) {
 		status = WorkflowConstants.STATUS_ANY;
 	}
 

@@ -57,13 +57,17 @@ public class JournalFolderDisplayContext {
 	}
 
 	private int _getDefaultStatus() {
+		if (_isNavigationMine()) {
+			return WorkflowConstants.STATUS_ANY;
+		}
+
 		PermissionChecker permissionChecker =
 			_themeDisplay.getPermissionChecker();
 
+		JournalFolder journalFolder = getFolder();
+
 		if (permissionChecker.isContentReviewer(
-				_themeDisplay.getCompanyId(),
-				_themeDisplay.getScopeGroupId()) ||
-			_isNavigationMine()) {
+				journalFolder.getCompanyId(), journalFolder.getGroupId())) {
 
 			return WorkflowConstants.STATUS_ANY;
 		}

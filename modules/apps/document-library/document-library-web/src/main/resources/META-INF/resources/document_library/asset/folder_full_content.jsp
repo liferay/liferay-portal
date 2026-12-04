@@ -39,7 +39,7 @@ Folder folder = (Folder)request.getAttribute(WebKeys.DOCUMENT_LIBRARY_FOLDER);
 	<%
 	int status = WorkflowConstants.STATUS_APPROVED;
 
-	if (permissionChecker.isContentReviewer(user.getCompanyId(), scopeGroupId)) {
+	if (permissionChecker.isContentReviewer(folder.getCompanyId(), folder.getGroupId())) {
 		status = WorkflowConstants.STATUS_ANY;
 	}
 
