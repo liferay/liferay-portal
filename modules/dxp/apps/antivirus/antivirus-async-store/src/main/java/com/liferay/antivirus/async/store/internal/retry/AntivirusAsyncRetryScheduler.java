@@ -5,7 +5,6 @@
 
 package com.liferay.antivirus.async.store.internal.retry;
 
-import com.liferay.antivirus.async.store.retry.AntivirusAsyncRetryScheduler;
 import com.liferay.antivirus.async.store.util.AntivirusAsyncUtil;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.string.StringBundler;
@@ -34,10 +33,9 @@ import org.osgi.framework.ServiceRegistration;
 /**
  * @author Raymond Augé
  */
-public class AntivirusAsyncRetrySchedulerImpl
-	implements AntivirusAsyncRetryScheduler, Closeable {
+public class AntivirusAsyncRetryScheduler implements Closeable {
 
-	public AntivirusAsyncRetrySchedulerImpl(
+	public AntivirusAsyncRetryScheduler(
 		BundleContext bundleContext, Consumer<Message> messageConsumer,
 		String retryCronExpression) {
 
@@ -63,7 +61,6 @@ public class AntivirusAsyncRetrySchedulerImpl
 		_serviceRegistration.unregister();
 	}
 
-	@Override
 	public void schedule(Message message) {
 		Message retryMessage = _createRetryMessage(message);
 
@@ -98,7 +95,6 @@ public class AntivirusAsyncRetrySchedulerImpl
 		_messages.putIfAbsent(retryMessage.getString("jobName"), retryMessage);
 	}
 
-	@Override
 	public void unschedule(Message message) {
 		_messages.remove(message.getString("jobName"));
 	}
@@ -134,7 +130,7 @@ public class AntivirusAsyncRetrySchedulerImpl
 	};
 
 	private static final Log _log = LogFactoryUtil.getLog(
-		AntivirusAsyncRetrySchedulerImpl.class);
+		AntivirusAsyncRetryScheduler.class);
 
 	private final Consumer<Message> _messageConsumer;
 	private final Map<String, Message> _messages = new ConcurrentHashMap<>();

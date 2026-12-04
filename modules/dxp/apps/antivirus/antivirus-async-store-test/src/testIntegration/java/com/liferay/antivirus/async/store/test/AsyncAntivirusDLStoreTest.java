@@ -718,7 +718,7 @@ public class AsyncAntivirusDLStoreTest {
 				"messaging.AntivirusAsyncMessageListener)");
 
 		return ReflectionTestUtil.getFieldValue(
-			messageListener, "_antivirusAsyncRetrySchedulerImpl");
+			messageListener, "_antivirusAsyncRetryScheduler");
 	}
 
 	private <T> T _getService(String className, String filterString)
