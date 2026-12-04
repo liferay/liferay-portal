@@ -137,7 +137,7 @@ public class CustomAssetDisplayPageFriendlyURLResolverTest {
 
 	@FeatureFlag("LPD-57283")
 	@Test
-	@TestInfo({"LPD-104244", "LPD-107030", "LPD-119207"})
+	@TestInfo({"LPD-104244", "LPD-107030", "LPD-119204", "LPD-119207"})
 	public void testGetLayoutDisplayPageObjectProviderLayout()
 		throws Exception {
 
@@ -147,17 +147,19 @@ public class CustomAssetDisplayPageFriendlyURLResolverTest {
 		_testGetLayoutDisplayPageObjectProviderLayout();
 		_testGetLayoutDisplayPageObjectProviderLayoutWhenDesignLibraryGroup();
 		_testGetLayoutDisplayPageObjectProviderLayoutWhenDisconnected();
+		_testGetLayoutDisplayPageObjectProviderLayoutWhenLayoutPageTemplateEntryIsDraft();
 		_testGetLayoutDisplayPageObjectProviderLayoutWhenVirtualLayout();
 	}
 
-	private Layout _addDisplayPageTemplateLayout(long groupId, String name)
+	private Layout _addDisplayPageTemplateLayout(
+			long groupId, String name, int status)
 		throws Exception {
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			DisplayPageTemplateTestUtil.addDisplayPageTemplate(
 				groupId,
 				_portal.getClassNameId(_objectDefinition.getClassName()), null,
-				false, null, name, WorkflowConstants.STATUS_APPROVED);
+				false, null, name, status);
 
 		return _layoutLocalService.getLayout(layoutPageTemplateEntry.getPlid());
 	}
@@ -241,7 +243,8 @@ public class CustomAssetDisplayPageFriendlyURLResolverTest {
 		String name = RandomTestUtil.randomString();
 
 		Layout designLibraryLayout = _addDisplayPageTemplateLayout(
-			designLibraryGroup.getGroupId(), name);
+			designLibraryGroup.getGroupId(), name,
+			WorkflowConstants.STATUS_APPROVED);
 
 		String layoutFriendlyURL = designLibraryLayout.getFriendlyURL();
 
@@ -250,7 +253,7 @@ public class CustomAssetDisplayPageFriendlyURLResolverTest {
 			objectEntry);
 
 		Layout layout = _addDisplayPageTemplateLayout(
-			_group.getGroupId(), name);
+			_group.getGroupId(), name, WorkflowConstants.STATUS_APPROVED);
 
 		_assertLayout(
 			layout, _group.getGroupId(), layoutFriendlyURL, objectEntry);
@@ -264,7 +267,8 @@ public class CustomAssetDisplayPageFriendlyURLResolverTest {
 		ObjectEntry objectEntry = _addObjectEntry();
 
 		Layout designLibraryLayout = _addDisplayPageTemplateLayout(
-			designLibraryGroup.getGroupId(), RandomTestUtil.randomString());
+			designLibraryGroup.getGroupId(), RandomTestUtil.randomString(),
+			WorkflowConstants.STATUS_APPROVED);
 
 		_assertLayout(
 			null, designLibraryGroup.getGroupId(),
@@ -280,10 +284,56 @@ public class CustomAssetDisplayPageFriendlyURLResolverTest {
 			_group.getGroupId(), false);
 
 		Layout designLibraryLayout = _addDisplayPageTemplateLayout(
-			designLibraryGroup.getGroupId(), RandomTestUtil.randomString());
+			designLibraryGroup.getGroupId(), RandomTestUtil.randomString(),
+			WorkflowConstants.STATUS_APPROVED);
 
 		_assertLayout(
 			null, _group.getGroupId(), designLibraryLayout.getFriendlyURL(),
+			objectEntry);
+	}
+
+	private void _testGetLayoutDisplayPageObjectProviderLayoutWhenLayoutPageTemplateEntryIsDraft()
+		throws Exception {
+
+		Group approvedDesignLibraryGroup =
+			DesignLibraryTestUtil.addDesignLibraryGroup(
+				_group.getGroupId(), true);
+		Group draftDesignLibraryGroup =
+			DesignLibraryTestUtil.addDesignLibraryGroup(
+				_group.getGroupId(), true);
+
+		String name = RandomTestUtil.randomString();
+
+		_addDisplayPageTemplateLayout(
+			_group.getGroupId(), name, WorkflowConstants.STATUS_DRAFT);
+		_addDisplayPageTemplateLayout(
+			draftDesignLibraryGroup.getGroupId(), name,
+			WorkflowConstants.STATUS_DRAFT);
+
+		Layout approvedDesignLibraryLayout = _addDisplayPageTemplateLayout(
+			approvedDesignLibraryGroup.getGroupId(), name,
+			WorkflowConstants.STATUS_APPROVED);
+
+		ObjectEntry objectEntry = _addObjectEntry();
+
+		_assertLayout(
+			approvedDesignLibraryLayout, _group.getGroupId(),
+			approvedDesignLibraryLayout.getFriendlyURL(), objectEntry);
+
+		Layout draftDesignLibraryLayout = _addDisplayPageTemplateLayout(
+			draftDesignLibraryGroup.getGroupId(), RandomTestUtil.randomString(),
+			WorkflowConstants.STATUS_DRAFT);
+
+		_assertLayout(
+			null, _group.getGroupId(),
+			draftDesignLibraryLayout.getFriendlyURL(), objectEntry);
+
+		Layout draftLayout = _addDisplayPageTemplateLayout(
+			_group.getGroupId(), RandomTestUtil.randomString(),
+			WorkflowConstants.STATUS_DRAFT);
+
+		_assertLayout(
+			null, _group.getGroupId(), draftLayout.getFriendlyURL(),
 			objectEntry);
 	}
 
@@ -295,7 +345,8 @@ public class CustomAssetDisplayPageFriendlyURLResolverTest {
 		ObjectEntry objectEntry = _addObjectEntry();
 
 		Layout designLibraryLayout = _addDisplayPageTemplateLayout(
-			designLibraryGroup.getGroupId(), RandomTestUtil.randomString());
+			designLibraryGroup.getGroupId(), RandomTestUtil.randomString(),
+			WorkflowConstants.STATUS_APPROVED);
 
 		Layout layout = _getLayout(
 			_group.getGroupId(), designLibraryLayout.getFriendlyURL(),
