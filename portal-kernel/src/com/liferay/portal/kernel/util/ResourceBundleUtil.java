@@ -126,6 +126,18 @@ public class ResourceBundleUtil {
 	}
 
 	public static String getString(ResourceBundle resourceBundle, String key) {
+		if (resourceBundle instanceof
+				AggregateResourceBundle aggregateResourceBundle) {
+
+			String value = (String)aggregateResourceBundle.handleGetObject(key);
+
+			if (value == null) {
+				return null;
+			}
+
+			return LanguageBuilderUtil.fixValue(value);
+		}
+
 		if (!resourceBundle.containsKey(key)) {
 			return null;
 		}
