@@ -9,18 +9,15 @@ import com.liferay.dispatch.model.DispatchLog;
 import com.liferay.dispatch.model.DispatchTrigger;
 import com.liferay.dispatch.service.DispatchLogLocalService;
 import com.liferay.dispatch.service.DispatchTriggerLocalService;
-import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.io.IOException;
 
 import java.util.Date;
-
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Matija Petanjek
@@ -37,10 +34,10 @@ public abstract class BaseDispatchTaskExecutor implements DispatchTaskExecutor {
 		throws IOException, PortalException {
 
 		DispatchLogLocalService dispatchLogLocalService =
-			_dispatchLogLocalServiceTracker.getService();
+			_dispatchLogLocalServiceSnapshot.get();
 
 		DispatchTriggerLocalService dispatchTriggerLocalService =
-			_dispatchTriggerLocalServiceTracker.getService();
+			_dispatchTriggerLocalServiceSnapshot.get();
 
 		DispatchTrigger dispatchTrigger =
 			dispatchTriggerLocalService.getDispatchTrigger(dispatchTriggerId);
@@ -89,13 +86,11 @@ public abstract class BaseDispatchTaskExecutor implements DispatchTaskExecutor {
 	private static final Log _log = LogFactoryUtil.getLog(
 		BaseDispatchTaskExecutor.class);
 
-	private static final ServiceTracker<?, DispatchLogLocalService>
-		_dispatchLogLocalServiceTracker = ServiceTrackerFactory.open(
-			FrameworkUtil.getBundle(DispatchLogLocalService.class),
-			DispatchLogLocalService.class);
-	private static final ServiceTracker<?, DispatchTriggerLocalService>
-		_dispatchTriggerLocalServiceTracker = ServiceTrackerFactory.open(
-			FrameworkUtil.getBundle(DispatchTriggerLocalService.class),
-			DispatchTriggerLocalService.class);
+	private static final Snapshot<DispatchLogLocalService>
+		_dispatchLogLocalServiceSnapshot = new Snapshot<>(
+			BaseDispatchTaskExecutor.class, DispatchLogLocalService.class);
+	private static final Snapshot<DispatchTriggerLocalService>
+		_dispatchTriggerLocalServiceSnapshot = new Snapshot<>(
+			BaseDispatchTaskExecutor.class, DispatchTriggerLocalService.class);
 
 }
