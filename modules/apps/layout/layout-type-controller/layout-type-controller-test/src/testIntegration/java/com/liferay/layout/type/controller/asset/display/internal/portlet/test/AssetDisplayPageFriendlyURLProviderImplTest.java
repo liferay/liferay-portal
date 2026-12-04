@@ -113,118 +113,11 @@ public class AssetDisplayPageFriendlyURLProviderImplTest {
 
 	@Test
 	public void testGetFriendlyURL() throws Exception {
-		_setUpThemeDisplay(
-			_layoutLocalService.getLayout(_assetDisplayPageEntry.getPlid()));
-
-		_assertGetFriendlyURL(
-			FriendlyURLResolverConstants.URL_SEPARATOR_JOURNAL_ARTICLE);
-	}
-
-	@Test
-	public void testGetFriendlyURLPreventsCrossSiteCircularCall()
-		throws Exception {
-
-		Group group = GroupTestUtil.addGroup();
-
-		JournalArticle journalArticle = JournalTestUtil.addArticle(
-			group.getGroupId(),
-			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
-
-		DisplayPageTemplateTestUtil.addDisplayPageTemplate(
-			_group.getGroupId(),
-			_portal.getClassNameId(JournalArticle.class.getName()),
-			journalArticle.getDDMStructureKey(), true,
-			WorkflowConstants.STATUS_APPROVED);
-
-		_setUpThemeDisplay(
-			_layoutLocalService.getLayout(_assetDisplayPageEntry.getPlid()));
-
-		Assert.assertNull(
-			_assetDisplayPageFriendlyURLProvider.getFriendlyURL(
-				new InfoItemReference(
-					JournalArticle.class.getName(),
-					journalArticle.getResourcePrimKey()),
-				LocaleUtil.getSiteDefault(), _themeDisplay));
-	}
-
-	@Test
-	public void testGetFriendlyURLWithLayoutUUIDBasedAssetDisplayPage()
-		throws Exception {
-
-		Layout layout = LayoutTestUtil.addTypePortletLayout(
-			_group.getGroupId());
-
-		_setUpThemeDisplay(layout);
-
-		JournalArticle journalArticle = JournalTestUtil.addArticle(
-			_group.getGroupId(),
-			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID,
-			JournalArticleConstants.CLASS_NAME_ID_DEFAULT, StringPool.BLANK,
-			true, RandomTestUtil.randomLocaleStringMap(),
-			RandomTestUtil.randomLocaleStringMap(),
-			RandomTestUtil.randomLocaleStringMap(), layout.getUuid(),
-			LocaleUtil.getSiteDefault(), null, false, false,
-			ServiceContextThreadLocal.getServiceContext());
-
-		Assert.assertNull(
-			_assetDisplayPageFriendlyURLProvider.getFriendlyURL(
-				new InfoItemReference(
-					JournalArticle.class.getName(),
-					journalArticle.getResourcePrimKey()),
-				LocaleUtil.getSiteDefault(), _themeDisplay));
-	}
-
-	@Test
-	public void testGetFriendlyURLWithSiteLocale() throws Exception {
-		Set<Locale> availableLocales = _language.getCompanyAvailableLocales(
-			_group.getCompanyId());
-		Locale defaultLocale = LocaleUtil.getDefault();
-
-		try (SafeCloseable safeCloseable =
-				PrefsPropsTestUtil.swapWithSafeCloseable(
-					_group.getCompanyId(),
-					PropsKeys.LOCALE_PREPEND_FRIENDLY_URL_STYLE, 2)) {
-
-			CompanyTestUtil.resetCompanyLocales(
-				_group.getCompanyId(),
-				Arrays.asList(
-					LocaleUtil.US, LocaleUtil.FRANCE, LocaleUtil.CANADA_FRENCH),
-				LocaleUtil.US);
-
-			GroupTestUtil.updateDisplaySettings(
-				_group.getGroupId(),
-				Arrays.asList(LocaleUtil.CANADA_FRENCH, LocaleUtil.US),
-				LocaleUtil.US);
-
-			_setUpThemeDisplay(
-				_layoutLocalService.getLayout(
-					_assetDisplayPageEntry.getPlid()));
-
-			_assertGetFriendlyURL("/fr", LocaleUtil.CANADA_FRENCH);
-		}
-		finally {
-			CompanyTestUtil.resetCompanyLocales(
-				_group.getCompanyId(), availableLocales, defaultLocale);
-		}
-	}
-
-	@Test
-	public void testGetFriendlyURLWithUnavailableLocale() throws Exception {
-		try (SafeCloseable safeCloseable =
-				PrefsPropsTestUtil.swapWithSafeCloseable(
-					_group.getCompanyId(),
-					PropsKeys.LOCALE_PREPEND_FRIENDLY_URL_STYLE, 2)) {
-
-			GroupTestUtil.updateDisplaySettings(
-				_group.getGroupId(),
-				Collections.singletonList(LocaleUtil.SPAIN), LocaleUtil.SPAIN);
-
-			_setUpThemeDisplay(
-				_layoutLocalService.getLayout(
-					_assetDisplayPageEntry.getPlid()));
-
-			_assertGetFriendlyURL(StringPool.BLANK, LocaleUtil.US);
-		}
+		_testGetFriendlyURL();
+		_testGetFriendlyURLPreventsCrossSiteCircularCall();
+		_testGetFriendlyURLWithLayoutUUIDBasedAssetDisplayPage();
+		_testGetFriendlyURLWithSiteLocale();
+		_testGetFriendlyURLWithUnavailableLocale();
 	}
 
 	private void _assertGetFriendlyURL(String urlSeparator) throws Exception {
@@ -266,6 +159,117 @@ public class AssetDisplayPageFriendlyURLProviderImplTest {
 			"http://localhost:" + PortalUtil.getPortalServerPort(false));
 		_themeDisplay.setServerName("localhost");
 		_themeDisplay.setServerPort(PortalUtil.getPortalServerPort(false));
+	}
+
+	private void _testGetFriendlyURL() throws Exception {
+		_setUpThemeDisplay(
+			_layoutLocalService.getLayout(_assetDisplayPageEntry.getPlid()));
+
+		_assertGetFriendlyURL(
+			FriendlyURLResolverConstants.URL_SEPARATOR_JOURNAL_ARTICLE);
+	}
+
+	private void _testGetFriendlyURLPreventsCrossSiteCircularCall()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		JournalArticle journalArticle = JournalTestUtil.addArticle(
+			group.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
+
+		DisplayPageTemplateTestUtil.addDisplayPageTemplate(
+			_group.getGroupId(),
+			_portal.getClassNameId(JournalArticle.class.getName()),
+			journalArticle.getDDMStructureKey(), true,
+			WorkflowConstants.STATUS_APPROVED);
+
+		_setUpThemeDisplay(
+			_layoutLocalService.getLayout(_assetDisplayPageEntry.getPlid()));
+
+		Assert.assertNull(
+			_assetDisplayPageFriendlyURLProvider.getFriendlyURL(
+				new InfoItemReference(
+					JournalArticle.class.getName(),
+					journalArticle.getResourcePrimKey()),
+				LocaleUtil.getSiteDefault(), _themeDisplay));
+	}
+
+	private void _testGetFriendlyURLWithLayoutUUIDBasedAssetDisplayPage()
+		throws Exception {
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(
+			_group.getGroupId());
+
+		_setUpThemeDisplay(layout);
+
+		JournalArticle journalArticle = JournalTestUtil.addArticle(
+			_group.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			JournalArticleConstants.CLASS_NAME_ID_DEFAULT, StringPool.BLANK,
+			true, RandomTestUtil.randomLocaleStringMap(),
+			RandomTestUtil.randomLocaleStringMap(),
+			RandomTestUtil.randomLocaleStringMap(), layout.getUuid(),
+			LocaleUtil.getSiteDefault(), null, false, false,
+			ServiceContextThreadLocal.getServiceContext());
+
+		Assert.assertNull(
+			_assetDisplayPageFriendlyURLProvider.getFriendlyURL(
+				new InfoItemReference(
+					JournalArticle.class.getName(),
+					journalArticle.getResourcePrimKey()),
+				LocaleUtil.getSiteDefault(), _themeDisplay));
+	}
+
+	private void _testGetFriendlyURLWithSiteLocale() throws Exception {
+		Set<Locale> availableLocales = _language.getCompanyAvailableLocales(
+			_group.getCompanyId());
+		Locale defaultLocale = LocaleUtil.getDefault();
+
+		try (SafeCloseable safeCloseable =
+				PrefsPropsTestUtil.swapWithSafeCloseable(
+					_group.getCompanyId(),
+					PropsKeys.LOCALE_PREPEND_FRIENDLY_URL_STYLE, 2)) {
+
+			CompanyTestUtil.resetCompanyLocales(
+				_group.getCompanyId(),
+				Arrays.asList(
+					LocaleUtil.US, LocaleUtil.FRANCE, LocaleUtil.CANADA_FRENCH),
+				LocaleUtil.US);
+
+			GroupTestUtil.updateDisplaySettings(
+				_group.getGroupId(),
+				Arrays.asList(LocaleUtil.CANADA_FRENCH, LocaleUtil.US),
+				LocaleUtil.US);
+
+			_setUpThemeDisplay(
+				_layoutLocalService.getLayout(
+					_assetDisplayPageEntry.getPlid()));
+
+			_assertGetFriendlyURL("/fr", LocaleUtil.CANADA_FRENCH);
+		}
+		finally {
+			CompanyTestUtil.resetCompanyLocales(
+				_group.getCompanyId(), availableLocales, defaultLocale);
+		}
+	}
+
+	private void _testGetFriendlyURLWithUnavailableLocale() throws Exception {
+		try (SafeCloseable safeCloseable =
+				PrefsPropsTestUtil.swapWithSafeCloseable(
+					_group.getCompanyId(),
+					PropsKeys.LOCALE_PREPEND_FRIENDLY_URL_STYLE, 2)) {
+
+			GroupTestUtil.updateDisplaySettings(
+				_group.getGroupId(),
+				Collections.singletonList(LocaleUtil.SPAIN), LocaleUtil.SPAIN);
+
+			_setUpThemeDisplay(
+				_layoutLocalService.getLayout(
+					_assetDisplayPageEntry.getPlid()));
+
+			_assertGetFriendlyURL(StringPool.BLANK, LocaleUtil.US);
+		}
 	}
 
 	private AssetDisplayPageEntry _assetDisplayPageEntry;
