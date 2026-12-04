@@ -5,10 +5,7 @@
 	<!-- Global Forwards -->
 
 	<global-forwards>
-		<forward name="/common/forward_js.jsp" path="/common/forward_js.jsp" />
 		<forward name="/common/forward_jsp.jsp" path="/common/forward_jsp.jsp" />
-		<forward name="/common/null.html" path="/common/null.html" />
-		<forward name="/common/null.jsp" path="/common/null.jsp" />
 		<forward name="/common/referer_js.jsp" path="/common/referer_js.jsp" />
 		<forward name="/common/referer_jsp.jsp" path="/common/referer_jsp.jsp" />
 		<forward name="/portal/error" path="portal.error" />

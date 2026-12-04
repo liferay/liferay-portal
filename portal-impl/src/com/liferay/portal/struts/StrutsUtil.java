@@ -8,7 +8,6 @@ package com.liferay.portal.struts;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.DirectRequestDispatcherFactoryUtil;
-import com.liferay.portal.struts.constants.ActionConstants;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletContext;
@@ -34,10 +33,6 @@ public class StrutsUtil {
 
 		if (_log.isDebugEnabled()) {
 			_log.debug("Forward URI " + uri);
-		}
-
-		if (uri.equals(ActionConstants.COMMON_NULL)) {
-			return;
 		}
 
 		if (!httpServletResponse.isCommitted()) {
