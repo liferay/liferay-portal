@@ -1483,6 +1483,36 @@ public class FragmentLayoutStructureItemImporter
 							}
 						}
 					}
+
+					if (
+							fragmentImageMap.get(
+								"fragmentImageConfiguration") instanceof
+									Map<?, ?> fragmentImageConfigurationMap) {
+
+						JSONObject imageConfigurationJSONObject =
+							JSONFactoryUtil.createJSONObject();
+
+						for (Map.Entry<?, ?> entry :
+								fragmentImageConfigurationMap.entrySet()) {
+
+							imageConfigurationJSONObject.put(
+								GetterUtil.getString(entry.getKey()),
+								GetterUtil.getString(entry.getValue()));
+						}
+
+						try {
+							editableFieldConfigJSONObject = JSONUtil.merge(
+								editableFieldConfigJSONObject,
+								JSONUtil.put(
+									"imageConfiguration",
+									imageConfigurationJSONObject));
+						}
+						catch (JSONException jsonException) {
+							if (_log.isWarnEnabled()) {
+								_log.warn(jsonException);
+							}
+						}
+					}
 				}
 
 				try {
