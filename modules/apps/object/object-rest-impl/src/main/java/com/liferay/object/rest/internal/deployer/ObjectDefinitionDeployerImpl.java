@@ -988,12 +988,12 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 
 		return TransformUtil.transform(
 			Arrays.<Supplier<ExceptionMapper<?>>>asList(
-				ObjectEntryManagerHttpExceptionMapper::new,
-				() -> new ObjectAssetCategoryExceptionMapper(_language),
+				ObjectAssetCategoryExceptionMapper::new,
 				ObjectDefinitionScopeExceptionMapper::new,
 				() -> new ObjectEntryCountExceptionMapper(_language),
 				() -> new ObjectEntryExpirationDateExceptionMapper(_language),
 				() -> new ObjectEntryGroupIdExceptionMapper(_language),
+				ObjectEntryManagerHttpExceptionMapper::new,
 				ObjectEntryScopeExceptionMapper::new,
 				() -> new ObjectEntryStatusExceptionMapper(_language),
 				() -> new ObjectEntryValuesExceptionMapper(_language),

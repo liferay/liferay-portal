@@ -6,9 +6,6 @@
 package com.liferay.object.rest.internal.jaxrs.exception.mapper;
 
 import com.liferay.asset.kernel.exception.AssetCategoryException;
-import com.liferay.asset.kernel.model.AssetVocabulary;
-import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.vulcan.accept.language.AcceptLanguage;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.BaseExceptionMapper;
 import com.liferay.portal.vulcan.jaxrs.exception.mapper.Problem;
@@ -26,49 +23,18 @@ import jakarta.ws.rs.ext.Provider;
 public class ObjectAssetCategoryExceptionMapper
 	extends BaseExceptionMapper<AssetCategoryException> {
 
-	public ObjectAssetCategoryExceptionMapper(Language language) {
-		_language = language;
-	}
-
 	@Override
 	protected Problem getProblem(
 		AssetCategoryException assetCategoryException) {
 
-		String errorMessage = StringPool.BLANK;
-
-		String vocabularyName = StringPool.BLANK;
-
-		AssetVocabulary assetVocabulary =
-			assetCategoryException.getVocabulary();
-
-		if (assetVocabulary != null) {
-			vocabularyName = assetVocabulary.getName();
-		}
-
-		if (assetCategoryException.getType() ==
-				AssetCategoryException.AT_LEAST_ONE_CATEGORY) {
-
-			errorMessage = _language.format(
-				_acceptLanguage.getPreferredLocale(),
-				"please-select-at-least-one-category-for-x", vocabularyName);
-		}
-		else if (assetCategoryException.getType() ==
-					AssetCategoryException.TOO_MANY_CATEGORIES) {
-
-			errorMessage = _language.format(
-				_acceptLanguage.getPreferredLocale(),
-				"you-cannot-select-more-than-one-category-for-x",
-				vocabularyName);
-		}
-
 		return new Problem(
-			null, Response.Status.BAD_REQUEST, errorMessage,
+			null, Response.Status.BAD_REQUEST,
+			assetCategoryException.getLocalizedMessage(
+				_acceptLanguage.getPreferredLocale()),
 			AssetCategoryException.class.getName());
 	}
 
 	@Context
 	private AcceptLanguage _acceptLanguage;
-
-	private final Language _language;
 
 }
