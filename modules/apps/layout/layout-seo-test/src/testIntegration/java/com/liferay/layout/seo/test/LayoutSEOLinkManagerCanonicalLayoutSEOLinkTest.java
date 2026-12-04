@@ -228,7 +228,7 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 
 		_pushServiceContext(themeDisplay, url);
 
-		_testWithLayoutSEOCompanyConfiguration(
+		_withLayoutSEOCompanyConfiguration(
 			() -> {
 				LayoutSEOLink canonicalLayoutSEOLink =
 					_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
@@ -258,7 +258,7 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 
 		_pushServiceContext(themeDisplay, url);
 
-		_testWithLayoutSEOCompanyConfiguration(
+		_withLayoutSEOCompanyConfiguration(
 			() -> {
 				LayoutSEOLink canonicalLayoutSEOLink =
 					_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
@@ -294,7 +294,7 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 
 		_pushServiceContext(themeDisplay, url);
 
-		_testWithLayoutSEOCompanyConfiguration(
+		_withLayoutSEOCompanyConfiguration(
 			() -> {
 				LayoutSEOLink canonicalLayoutSEOLink =
 					_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
@@ -308,7 +308,7 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 	@Test
 	@TestInfo("LPD-108942")
 	public void testGetCanonicalLayoutSEOLink() throws Exception {
-		_testWithLayoutSEOCompanyConfiguration(
+		_withLayoutSEOCompanyConfiguration(
 			() -> {
 				_testGetCanonicalLayoutSEOLink(
 					true, _group,
@@ -448,7 +448,7 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 		Map<Locale, String> alternateURLs = _portal.getAlternateURLs(
 			canonicalURL, _themeDisplay, _layout);
 
-		_testWithLayoutSEOCompanyConfiguration(
+		_withLayoutSEOCompanyConfiguration(
 			() -> {
 				LayoutSEOLink canonicalLayoutSEOLink =
 					_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
@@ -542,7 +542,7 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 			FriendlyURLResolverConstants.URL_SEPARATOR_X_CUSTOM_ASSET +
 				layout.getFriendlyURL(LocaleUtil.US);
 
-		_testWithLayoutSEOCompanyConfiguration(
+		_withLayoutSEOCompanyConfiguration(
 			() -> {
 				List<LayoutSEOLink> layoutSEOLinks =
 					_layoutSEOLinkManager.getLocalizedLayoutSEOLinks(
@@ -762,7 +762,7 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 		}
 	}
 
-	private void _testWithLayoutSEOCompanyConfiguration(
+	private void _withLayoutSEOCompanyConfiguration(
 			UnsafeRunnable<Exception> unsafeRunnable)
 		throws Exception {
 

@@ -10,7 +10,6 @@ import com.liferay.document.library.kernel.model.DLFileEntryConstants;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
-import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.lock.LockListener;
@@ -57,93 +56,73 @@ public class DLFileEntryLockListenerTest {
 
 	@Test
 	public void testOnAfterExpireWithCancelCheckOutPolicy() throws Exception {
-		_testWithCancelCheckOutAsPolicy(
-			() -> {
-				FileEntry fileEntry = _dlAppLocalService.addFileEntry(
-					null, TestPropsValues.getUserId(), _group.getGroupId(),
-					DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
-					RandomTestUtil.randomString(), ContentTypes.TEXT_PLAIN,
-					TestDataConstants.TEST_BYTE_ARRAY, null, null, null,
-					ServiceContextTestUtil.getServiceContext(
-						_group, TestPropsValues.getUserId()));
-
-				_dlFileEntryLocalService.checkOutFileEntry(
-					TestPropsValues.getUserId(), fileEntry.getFileEntryId(),
-					StringPool.BLANK, DLFileEntryConstants.LOCK_EXPIRATION_TIME,
-					ServiceContextTestUtil.getServiceContext());
-
-				_lockListener.onAfterExpire(
-					String.valueOf(fileEntry.getFileEntryId()));
-
-				FileEntry finalFileEntry = _dlAppLocalService.getFileEntry(
-					fileEntry.getFileEntryId());
-
-				Assert.assertFalse(finalFileEntry.isCheckedOut());
-
-				FileVersion latestFileVersion =
-					finalFileEntry.getLatestFileVersion();
-
-				Assert.assertEquals(
-					fileEntry.getVersion(), latestFileVersion.getVersion());
-			});
-	}
-
-	@Test
-	public void testOnAfterExpireWithCheckInPolicy() throws Exception {
-		_testWithCheckInAsPolicy(
-			() -> {
-				FileEntry fileEntry = _dlAppLocalService.addFileEntry(
-					null, TestPropsValues.getUserId(), _group.getGroupId(),
-					DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
-					RandomTestUtil.randomString(), ContentTypes.TEXT_PLAIN,
-					TestDataConstants.TEST_BYTE_ARRAY, null, null, null,
-					ServiceContextTestUtil.getServiceContext(
-						_group, TestPropsValues.getUserId()));
-
-				fileEntry.getVersion();
-
-				_dlFileEntryLocalService.checkOutFileEntry(
-					TestPropsValues.getUserId(), fileEntry.getFileEntryId(),
-					StringPool.BLANK, DLFileEntryConstants.LOCK_EXPIRATION_TIME,
-					ServiceContextTestUtil.getServiceContext());
-
-				_lockListener.onAfterExpire(
-					String.valueOf(fileEntry.getFileEntryId()));
-
-				FileEntry finalFileEntry = _dlAppLocalService.getFileEntry(
-					fileEntry.getFileEntryId());
-
-				Assert.assertFalse(finalFileEntry.isCheckedOut());
-
-				FileVersion latestFileVersion =
-					finalFileEntry.getLatestFileVersion();
-
-				Assert.assertNotEquals(
-					fileEntry.getVersion(), latestFileVersion.getVersion());
-			});
-	}
-
-	private void _testWithCancelCheckOutAsPolicy(
-			UnsafeRunnable<Exception> unsafeRunnable)
-		throws Exception {
-
 		try (SafeCloseable safeCloseable =
 				PropsValuesTestUtil.swapWithSafeCloseable(
 					"DL_FILE_ENTRY_LOCK_POLICY", 0)) {
 
-			unsafeRunnable.run();
+			FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
+				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+				RandomTestUtil.randomString(), ContentTypes.TEXT_PLAIN,
+				TestDataConstants.TEST_BYTE_ARRAY, null, null, null,
+				ServiceContextTestUtil.getServiceContext(
+					_group, TestPropsValues.getUserId()));
+
+			_dlFileEntryLocalService.checkOutFileEntry(
+				TestPropsValues.getUserId(), fileEntry.getFileEntryId(),
+				StringPool.BLANK, DLFileEntryConstants.LOCK_EXPIRATION_TIME,
+				ServiceContextTestUtil.getServiceContext());
+
+			_lockListener.onAfterExpire(
+				String.valueOf(fileEntry.getFileEntryId()));
+
+			FileEntry finalFileEntry = _dlAppLocalService.getFileEntry(
+				fileEntry.getFileEntryId());
+
+			Assert.assertFalse(finalFileEntry.isCheckedOut());
+
+			FileVersion latestFileVersion =
+				finalFileEntry.getLatestFileVersion();
+
+			Assert.assertEquals(
+				fileEntry.getVersion(), latestFileVersion.getVersion());
 		}
 	}
 
-	private void _testWithCheckInAsPolicy(
-			UnsafeRunnable<Exception> unsafeRunnable)
-		throws Exception {
-
+	@Test
+	public void testOnAfterExpireWithCheckInPolicy() throws Exception {
 		try (SafeCloseable safeCloseable =
 				PropsValuesTestUtil.swapWithSafeCloseable(
 					"DL_FILE_ENTRY_LOCK_POLICY", 1)) {
 
-			unsafeRunnable.run();
+			FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
+				DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+				RandomTestUtil.randomString(), ContentTypes.TEXT_PLAIN,
+				TestDataConstants.TEST_BYTE_ARRAY, null, null, null,
+				ServiceContextTestUtil.getServiceContext(
+					_group, TestPropsValues.getUserId()));
+
+			fileEntry.getVersion();
+
+			_dlFileEntryLocalService.checkOutFileEntry(
+				TestPropsValues.getUserId(), fileEntry.getFileEntryId(),
+				StringPool.BLANK, DLFileEntryConstants.LOCK_EXPIRATION_TIME,
+				ServiceContextTestUtil.getServiceContext());
+
+			_lockListener.onAfterExpire(
+				String.valueOf(fileEntry.getFileEntryId()));
+
+			FileEntry finalFileEntry = _dlAppLocalService.getFileEntry(
+				fileEntry.getFileEntryId());
+
+			Assert.assertFalse(finalFileEntry.isCheckedOut());
+
+			FileVersion latestFileVersion =
+				finalFileEntry.getLatestFileVersion();
+
+			Assert.assertNotEquals(
+				fileEntry.getVersion(), latestFileVersion.getVersion());
 		}
 	}
 

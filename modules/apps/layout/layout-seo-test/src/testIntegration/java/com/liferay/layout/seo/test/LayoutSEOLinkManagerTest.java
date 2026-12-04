@@ -112,9 +112,9 @@ public class LayoutSEOLinkManagerTest {
 
 		_setupForTestingContentLocalizedLayoutSEOLinks();
 
-		_testWithLayoutSEOCompanyConfiguration(
+		_withLayoutSEOCompanyConfiguration(
 			"default-language-url",
-			() -> _testWithSiteDefaultLanguage(
+			() -> _withSiteDefaultLanguage(
 				_layout.getGroupId(), LocaleUtil.US,
 				() -> _assertContentLocalizedLayoutSEOLinks(
 					LocaleUtil.US, "default-language-url")));
@@ -126,9 +126,9 @@ public class LayoutSEOLinkManagerTest {
 
 		_setupForTestingContentLocalizedLayoutSEOLinks();
 
-		_testWithLayoutSEOCompanyConfiguration(
+		_withLayoutSEOCompanyConfiguration(
 			"default-language-url",
-			() -> _testWithSiteDefaultLanguage(
+			() -> _withSiteDefaultLanguage(
 				_layout.getGroupId(), LocaleUtil.US,
 				() -> _assertContentLocalizedLayoutSEOLinks(
 					LocaleUtil.SPAIN, "default-language-url")));
@@ -140,9 +140,9 @@ public class LayoutSEOLinkManagerTest {
 
 		_setUpForTestingLayoutLocalizedLayoutSEOLinks();
 
-		_testWithLayoutSEOCompanyConfiguration(
+		_withLayoutSEOCompanyConfiguration(
 			"default-language-url",
-			() -> _testWithSiteDefaultLanguage(
+			() -> _withSiteDefaultLanguage(
 				_layout.getGroupId(), LocaleUtil.US,
 				() -> _assertLayoutLocalizedLayoutSEOLinks(
 					LocaleUtil.US, "default-language-url")));
@@ -154,9 +154,9 @@ public class LayoutSEOLinkManagerTest {
 
 		_setUpForTestingLayoutLocalizedLayoutSEOLinks();
 
-		_testWithLayoutSEOCompanyConfiguration(
+		_withLayoutSEOCompanyConfiguration(
 			"default-language-url",
-			() -> _testWithSiteDefaultLanguage(
+			() -> _withSiteDefaultLanguage(
 				_layout.getGroupId(), LocaleUtil.US,
 				() -> _assertLayoutLocalizedLayoutSEOLinks(
 					LocaleUtil.SPAIN, "default-language-url")));
@@ -168,9 +168,9 @@ public class LayoutSEOLinkManagerTest {
 
 		_setupForTestingContentLocalizedLayoutSEOLinks();
 
-		_testWithLayoutSEOCompanyConfiguration(
+		_withLayoutSEOCompanyConfiguration(
 			"localized-url",
-			() -> _testWithSiteDefaultLanguage(
+			() -> _withSiteDefaultLanguage(
 				_layout.getGroupId(), LocaleUtil.US,
 				() -> _assertContentLocalizedLayoutSEOLinks(
 					LocaleUtil.US, "localized-url")));
@@ -182,9 +182,9 @@ public class LayoutSEOLinkManagerTest {
 
 		_setupForTestingContentLocalizedLayoutSEOLinks();
 
-		_testWithLayoutSEOCompanyConfiguration(
+		_withLayoutSEOCompanyConfiguration(
 			"localized-url",
-			() -> _testWithSiteDefaultLanguage(
+			() -> _withSiteDefaultLanguage(
 				_layout.getGroupId(), LocaleUtil.US,
 				() -> _assertContentLocalizedLayoutSEOLinks(
 					LocaleUtil.SPAIN, "localized-url")));
@@ -196,9 +196,9 @@ public class LayoutSEOLinkManagerTest {
 
 		_setUpForTestingLayoutLocalizedLayoutSEOLinks();
 
-		_testWithLayoutSEOCompanyConfiguration(
+		_withLayoutSEOCompanyConfiguration(
 			"localized-url",
-			() -> _testWithSiteDefaultLanguage(
+			() -> _withSiteDefaultLanguage(
 				_layout.getGroupId(), LocaleUtil.US,
 				() -> _assertLayoutLocalizedLayoutSEOLinks(
 					LocaleUtil.US, "localized-url")));
@@ -210,9 +210,9 @@ public class LayoutSEOLinkManagerTest {
 
 		_setUpForTestingLayoutLocalizedLayoutSEOLinks();
 
-		_testWithLayoutSEOCompanyConfiguration(
+		_withLayoutSEOCompanyConfiguration(
 			"localized-url",
-			() -> _testWithSiteDefaultLanguage(
+			() -> _withSiteDefaultLanguage(
 				_layout.getGroupId(), LocaleUtil.US,
 				() -> _assertLayoutLocalizedLayoutSEOLinks(
 					LocaleUtil.SPAIN, "localized-url")));
@@ -681,7 +681,7 @@ public class LayoutSEOLinkManagerTest {
 			_expectedFriendlyURLs.get(LocaleUtil.US));
 	}
 
-	private void _testWithLayoutSEOCompanyConfiguration(
+	private void _withLayoutSEOCompanyConfiguration(
 			String canonicalURL, UnsafeRunnable<Exception> unsafeRunnable)
 		throws Exception {
 
@@ -696,7 +696,7 @@ public class LayoutSEOLinkManagerTest {
 		}
 	}
 
-	private void _testWithSiteDefaultLanguage(
+	private void _withSiteDefaultLanguage(
 			long groupId, Locale locale,
 			UnsafeRunnable<Exception> unsafeRunnable)
 		throws Exception {
