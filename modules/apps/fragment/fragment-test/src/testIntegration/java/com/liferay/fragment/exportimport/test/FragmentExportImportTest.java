@@ -257,8 +257,9 @@ public class FragmentExportImportTest extends BasePortletExportImportTestCase {
 
 		FragmentCollection importedFragmentCollection =
 			_fragmentCollectionLocalService.
-				getFragmentCollectionByUuidAndGroupId(
-					fragmentCollection.getUuid(), importedGroup.getGroupId());
+				getFragmentCollectionByExternalReferenceCode(
+					fragmentCollection.getExternalReferenceCode(),
+					importedGroup.getGroupId());
 
 		List<FragmentEntry> fragmentEntries =
 			_fragmentEntryLocalService.getFragmentEntries(

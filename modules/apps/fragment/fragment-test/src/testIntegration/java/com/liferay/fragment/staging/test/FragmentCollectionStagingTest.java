@@ -98,8 +98,9 @@ public class FragmentCollectionStagingTest {
 
 		FragmentCollection stagingFragmentCollection =
 			_fragmentCollectionLocalService.
-				fetchFragmentCollectionByUuidAndGroupId(
-					fragmentCollection.getUuid(), _stagingGroup.getGroupId());
+				fetchFragmentCollectionByExternalReferenceCode(
+					fragmentCollection.getExternalReferenceCode(),
+					_stagingGroup.getGroupId());
 
 		Assert.assertNotNull(stagingFragmentCollection);
 
@@ -135,8 +136,9 @@ public class FragmentCollectionStagingTest {
 
 		FragmentCollection stagingFragmentCollection =
 			_fragmentCollectionLocalService.
-				fetchFragmentCollectionByUuidAndGroupId(
-					fragmentCollection.getUuid(), _stagingGroup.getGroupId());
+				fetchFragmentCollectionByExternalReferenceCode(
+					fragmentCollection.getExternalReferenceCode(),
+					_stagingGroup.getGroupId());
 
 		Assert.assertNotNull(stagingFragmentCollection);
 
@@ -166,8 +168,9 @@ public class FragmentCollectionStagingTest {
 
 		FragmentCollection stagingFragmentCollection =
 			_fragmentCollectionLocalService.
-				fetchFragmentCollectionByUuidAndGroupId(
-					fragmentCollection.getUuid(), _stagingGroup.getGroupId());
+				fetchFragmentCollectionByExternalReferenceCode(
+					fragmentCollection.getExternalReferenceCode(),
+					_stagingGroup.getGroupId());
 
 		Assert.assertNotNull(stagingFragmentCollection);
 

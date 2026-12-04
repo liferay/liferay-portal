@@ -145,8 +145,8 @@ public class FragmentEntryLinkStagingTest {
 
 		FragmentCollection stagingFragmentCollection =
 			_fragmentCollectionLocalService.
-				getFragmentCollectionByUuidAndGroupId(
-					liveFragmentCollection.getUuid(),
+				getFragmentCollectionByExternalReferenceCode(
+					liveFragmentCollection.getExternalReferenceCode(),
 					_stagingGroup.getGroupId());
 
 		FragmentEntry newStagingFragmentEntry =
