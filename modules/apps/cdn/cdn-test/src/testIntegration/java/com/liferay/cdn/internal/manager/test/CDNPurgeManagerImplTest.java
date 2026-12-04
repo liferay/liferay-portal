@@ -157,7 +157,7 @@ public class CDNPurgeManagerImplTest {
 		return new CompanyConfigurationTemporarySwapper(
 			companyId, "com.liferay.cdn.configuration.CDNConfiguration",
 			HashMapDictionaryBuilder.<String, Object>put(
-				"coalesceWindowMs", 100L
+				"coalesceWindow", 100L
 			).put(
 				"enabled", true
 			).put(

@@ -62,7 +62,7 @@ public class CDNPurgeManagerImplTest {
 		);
 
 		Mockito.when(
-			_cdnConfiguration.coalesceWindowMs()
+			_cdnConfiguration.coalesceWindow()
 		).thenReturn(
 			_COALESCE_WINDOW_MS
 		);
@@ -562,7 +562,7 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
 
 		Mockito.when(
-			_cdnConfiguration.coalesceWindowMs()
+			_cdnConfiguration.coalesceWindow()
 		).thenReturn(
 			0L
 		);
