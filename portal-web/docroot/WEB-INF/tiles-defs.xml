@@ -41,11 +41,6 @@
 		<put name="content" value="/portal/setup_wizard.jsp" />
 	</definition>
 
-	<definition extends="portal" name="portal.test">
-		<put name="title" value="test" />
-		<put name="content" value="/portal/test.jsp" />
-	</definition>
-
 	<definition extends="portal" name="portal.update_email_address">
 		<put name="title" value="email-address" />
 		<put name="content" value="/portal/update_email_address.jsp" />

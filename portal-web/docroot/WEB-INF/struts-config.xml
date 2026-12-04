@@ -45,15 +45,6 @@
 		</action>
 
 		<action forward="portal.status" path="/portal/status" />
-
-		<!--<action path="/portal/test" type="com.liferay.portal.action.TestAction">
-			<forward name="portal.test" path="portal.test" />
-		</action>
-
-		<action path="/portal/test_redirect" type="com.liferay.portal.action.TestRedirectAction">
-			<forward name="portal.test_redirect" path="/c/portal/test" redirect="true" />
-		</action>-->
-
 		<action forward="/portal/touch_protected.jsp" path="/portal/touch_protected" />
 
 		<action path="/portal/update_email_address" type="com.liferay.portal.action.UpdateEmailAddressAction">
