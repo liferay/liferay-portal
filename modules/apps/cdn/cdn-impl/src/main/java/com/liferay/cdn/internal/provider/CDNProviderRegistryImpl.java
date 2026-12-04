@@ -51,14 +51,17 @@ public class CDNProviderRegistryImpl implements CDNProviderRegistry {
 			CDNProvider cdnProvider = _serviceTrackerMap.getService(
 				cdnConfiguration.providerKey());
 
-			if ((cdnProvider == null) && _log.isWarnEnabled() &&
-				_warnedCompanyIds.add(companyId)) {
-
-				_log.warn(
-					StringBundler.concat(
-						"No CDN provider is registered with key ",
-						cdnConfiguration.providerKey(), " for company ",
-						companyId));
+			if (cdnProvider == null) {
+				if (_log.isWarnEnabled() && _warnedCompanyIds.add(companyId)) {
+					_log.warn(
+						StringBundler.concat(
+							"No CDN provider is registered with key ",
+							cdnConfiguration.providerKey(), " for company ",
+							companyId));
+				}
+			}
+			else {
+				_warnedCompanyIds.remove(companyId);
 			}
 
 			return cdnProvider;
