@@ -219,7 +219,7 @@ public class CDNPurgeManagerImplTest {
 
 		BaseModel<?> originalBaseModel = Mockito.mock(BaseModel.class);
 
-		_cdnPurgeManagerImpl.purge(originalBaseModel, baseModel);
+		_cdnPurgeManagerImpl.purge(baseModel, originalBaseModel);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 
@@ -247,13 +247,13 @@ public class CDNPurgeManagerImplTest {
 
 		_cdnPurgeManagerImpl.purge(userBaseModel, userBaseModel);
 
-		_cdnPurgeManagerImpl.purge(null, _mockBaseModel(groupId));
+		_cdnPurgeManagerImpl.purge(_mockBaseModel(groupId), null);
 
 		try (SafeCloseable safeCloseable =
 				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
 					RandomTestUtil.randomLong())) {
 
-			_cdnPurgeManagerImpl.purge(originalBaseModel, baseModel);
+			_cdnPurgeManagerImpl.purge(baseModel, originalBaseModel);
 		}
 
 		Group group = _groupLocalService.fetchGroup(groupId);
@@ -264,7 +264,7 @@ public class CDNPurgeManagerImplTest {
 			true
 		);
 
-		_cdnPurgeManagerImpl.purge(baseModel, null);
+		_cdnPurgeManagerImpl.purge(null, baseModel);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
 	}
@@ -311,18 +311,18 @@ public class CDNPurgeManagerImplTest {
 		long plid = RandomTestUtil.randomLong();
 
 		_cdnPurgeManagerImpl.purge(
-			null,
 			_mockBaseModel(
 				groupId, RandomTestUtil.randomLong(),
-				RandomTestUtil.randomLong(), RandomTestUtil.randomLong()));
-		_cdnPurgeManagerImpl.purge(null, depotGroupBaseModel);
-		_cdnPurgeManagerImpl.purge(null, companyGroupBaseModel);
+				RandomTestUtil.randomLong(), RandomTestUtil.randomLong()),
+			null);
+		_cdnPurgeManagerImpl.purge(depotGroupBaseModel, null);
+		_cdnPurgeManagerImpl.purge(companyGroupBaseModel, null);
 		_cdnPurgeManagerImpl.purgeByCacheTags(
-			_COMPANY_ID, Arrays.asList("a", "b", "c"));
+			Arrays.asList("a", "b", "c"), _COMPANY_ID);
 
 		long otherGroupId = RandomTestUtil.randomLong();
 
-		_cdnPurgeManagerImpl.purge(null, _mockBaseModel(otherGroupId, plid));
+		_cdnPurgeManagerImpl.purge(_mockBaseModel(otherGroupId, plid), null);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
@@ -359,7 +359,7 @@ public class CDNPurgeManagerImplTest {
 		);
 
 		_cdnPurgeManagerImpl.purgeByCacheTags(
-			_COMPANY_ID, Arrays.asList("a", "b"));
+			Arrays.asList("a", "b"), _COMPANY_ID);
 		_cdnPurgeManagerImpl.purgeAll(_COMPANY_ID);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
@@ -391,11 +391,11 @@ public class CDNPurgeManagerImplTest {
 		);
 
 		_cdnPurgeManagerImpl.purgeByCacheTags(
-			_COMPANY_ID, Arrays.asList("a", "b"));
+			Arrays.asList("a", "b"), _COMPANY_ID);
 		_cdnPurgeManagerImpl.purgeByCacheTags(
-			_COMPANY_ID, Arrays.asList("b", "c"));
+			Arrays.asList("b", "c"), _COMPANY_ID);
 		_cdnPurgeManagerImpl.purgeByCacheTags(
-			_COMPANY_ID, Collections.emptyList());
+			Collections.emptyList(), _COMPANY_ID);
 
 		Mockito.verifyNoInteractions(_cdnProvider);
 
@@ -416,7 +416,7 @@ public class CDNPurgeManagerImplTest {
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(_COMPANY_ID, Arrays.asList("d"));
+		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("d"), _COMPANY_ID);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 
@@ -437,7 +437,7 @@ public class CDNPurgeManagerImplTest {
 			503
 		);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(_COMPANY_ID, Arrays.asList("a"));
+		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("a"), _COMPANY_ID);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 		_runScheduledRunnable(1000);
@@ -463,7 +463,7 @@ public class CDNPurgeManagerImplTest {
 			403
 		);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(_COMPANY_ID, Arrays.asList("b"));
+		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("b"), _COMPANY_ID);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 		_runScheduledRunnable(1000);
@@ -484,7 +484,7 @@ public class CDNPurgeManagerImplTest {
 			503
 		);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(_COMPANY_ID, Arrays.asList("c"));
+		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("c"), _COMPANY_ID);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 
@@ -516,7 +516,7 @@ public class CDNPurgeManagerImplTest {
 
 		_cdnPurgeManagerImpl.purgeAll(_COMPANY_ID);
 		_cdnPurgeManagerImpl.purgeByCacheTags(
-			_COMPANY_ID, Arrays.asList("a", "b"));
+			Arrays.asList("a", "b"), _COMPANY_ID);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
 	}
@@ -531,7 +531,7 @@ public class CDNPurgeManagerImplTest {
 			200
 		);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(_COMPANY_ID, Arrays.asList("a"));
+		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("a"), _COMPANY_ID);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 
@@ -541,11 +541,11 @@ public class CDNPurgeManagerImplTest {
 			Arrays.asList("a"), _COMPANY_ID, true
 		);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(_COMPANY_ID, Arrays.asList("b"));
+		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("b"), _COMPANY_ID);
 
 		Mockito.clearInvocations(_cdnProvider);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(_COMPANY_ID, Arrays.asList("a"));
+		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("a"), _COMPANY_ID);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 
@@ -567,8 +567,8 @@ public class CDNPurgeManagerImplTest {
 			0L
 		);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(_COMPANY_ID, Arrays.asList("c"));
-		_cdnPurgeManagerImpl.purgeByCacheTags(_COMPANY_ID, Arrays.asList("d"));
+		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("c"), _COMPANY_ID);
+		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("d"), _COMPANY_ID);
 
 		_runScheduledRunnable(0);
 
@@ -596,7 +596,7 @@ public class CDNPurgeManagerImplTest {
 
 		BaseModel<?> baseModel = _mockBaseModel(groupId, plid);
 
-		_cdnPurgeManagerImpl.purge(null, baseModel);
+		_cdnPurgeManagerImpl.purge(baseModel, null);
 
 		long hardPurgePlid = RandomTestUtil.randomLong();
 
@@ -609,10 +609,10 @@ public class CDNPurgeManagerImplTest {
 			true
 		);
 
-		_cdnPurgeManagerImpl.purge(null, hardPurgeBaseModel);
+		_cdnPurgeManagerImpl.purge(hardPurgeBaseModel, null);
 
 		_cdnPurgeManagerImpl.purge(
-			null, _mockBaseModel(groupId, hardPurgePlid));
+			_mockBaseModel(groupId, hardPurgePlid), null);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);

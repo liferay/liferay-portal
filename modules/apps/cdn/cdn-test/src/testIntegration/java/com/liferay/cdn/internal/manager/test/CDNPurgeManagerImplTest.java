@@ -96,9 +96,9 @@ public class CDNPurgeManagerImplTest {
 				_transactionConfig,
 				() -> {
 					_cdnPurgeManager.purgeByCacheTags(
-						companyId, Arrays.asList("p1"));
+						Arrays.asList("p1"), companyId);
 					_cdnPurgeManager.purgeByCacheTags(
-						companyId, Arrays.asList("p2"));
+						Arrays.asList("p2"), companyId);
 
 					Assert.assertNull(_bodies.poll(1, TimeUnit.SECONDS));
 
@@ -121,7 +121,7 @@ public class CDNPurgeManagerImplTest {
 					_transactionConfig,
 					() -> {
 						_cdnPurgeManager.purgeByCacheTags(
-							companyId, Arrays.asList("p3"));
+							Arrays.asList("p3"), companyId);
 
 						throw new IllegalStateException();
 					}));
@@ -142,7 +142,7 @@ public class CDNPurgeManagerImplTest {
 
 			Assert.assertFalse(_cdnPurgeManager.isEnabled(companyId));
 
-			_cdnPurgeManager.purgeByCacheTags(companyId, Arrays.asList("p1"));
+			_cdnPurgeManager.purgeByCacheTags(Arrays.asList("p1"), companyId);
 
 			Assert.assertNull(_bodies.poll(2, TimeUnit.SECONDS));
 		}
