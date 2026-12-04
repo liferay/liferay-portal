@@ -217,19 +217,13 @@ public class DirectoryWatcher extends Thread implements BundleListener {
 		int type = bundleEvent.getType();
 
 		if (type == BundleEvent.UNINSTALLED) {
-			List<Artifact> artifacts = _getArtifacts();
+			Bundle bundle = bundleEvent.getBundle();
 
-			Iterator<?> iterator = artifacts.iterator();
+			long bundleId = bundle.getBundleId();
 
-			while (iterator.hasNext()) {
-				Artifact artifact = (Artifact)iterator.next();
-
-				Bundle bundle = bundleEvent.getBundle();
-
-				long bundleId = bundle.getBundleId();
-
+			for (Artifact artifact : _getArtifacts()) {
 				if (artifact.getBundleId() == bundleId) {
-					iterator.remove();
+					_removeArtifact(artifact.getFile());
 
 					break;
 				}
