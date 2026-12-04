@@ -12,6 +12,21 @@ import java.util.Date;
  */
 public class BatchPlannerPlanTemplateDisplay {
 
+	public BatchPlannerPlanTemplateDisplay(
+		String action, long batchPlannerPlanId, Date createDate, boolean export,
+		String externalType, String internalClassNameKey, String title,
+		String userName) {
+
+		_action = action;
+		_batchPlannerPlanId = batchPlannerPlanId;
+		_createDate = createDate;
+		_export = export;
+		_externalType = externalType;
+		_internalClassNameKey = internalClassNameKey;
+		_title = title;
+		_userName = userName;
+	}
+
 	public String getAction() {
 		return _action;
 	}
@@ -44,95 +59,13 @@ public class BatchPlannerPlanTemplateDisplay {
 		return _export;
 	}
 
-	public static class Builder {
-
-		public Builder action(String action) {
-			_action = action;
-
-			return this;
-		}
-
-		public Builder batchPlannerPlanId(long batchPlannerPlanId) {
-			_batchPlannerPlanId = batchPlannerPlanId;
-
-			return this;
-		}
-
-		public BatchPlannerPlanTemplateDisplay build() {
-			return new BatchPlannerPlanTemplateDisplay(
-				_action, _batchPlannerPlanId, _createDate, _export,
-				_externalType, _internalClassNameKey, _title, _userName);
-		}
-
-		public Builder createDate(Date createDate) {
-			_createDate = createDate;
-
-			return this;
-		}
-
-		public Builder export(boolean export) {
-			_export = export;
-
-			return this;
-		}
-
-		public Builder externalType(String externalType) {
-			_externalType = externalType;
-
-			return this;
-		}
-
-		public Builder internalClassNameKey(String internalClassNameKey) {
-			_internalClassNameKey = internalClassNameKey;
-
-			return this;
-		}
-
-		public Builder title(String title) {
-			_title = title;
-
-			return this;
-		}
-
-		public Builder userName(String userName) {
-			_userName = userName;
-
-			return this;
-		}
-
-		private String _action;
-		private long _batchPlannerPlanId;
-		private Date _createDate;
-		private boolean _export;
-		private String _externalType;
-		private String _internalClassNameKey;
-		private String _title;
-		private String _userName;
-
-	}
-
-	private BatchPlannerPlanTemplateDisplay(
-		String action, long batchPlannerPlanId, Date createDate, boolean export,
-		String externalType, String internalClassNameKey, String title,
-		String userName) {
-
-		_action = action;
-		_batchPlannerPlanId = batchPlannerPlanId;
-		_createDate = createDate;
-		_export = export;
-		_externalType = externalType;
-		_internalClassNameKey = internalClassNameKey;
-		_title = title;
-		_userName = userName;
-	}
-
-	private String _action;
-	private long _batchPlannerPlanId;
-	private Date _createDate;
-	private boolean _export;
-	private String _externalType;
-	private String _internalClassNameKey;
-	private String _title;
-	private String _userName;
+	private final String _action;
+	private final long _batchPlannerPlanId;
+	private final Date _createDate;
+	private final boolean _export;
+	private final String _externalType;
+	private final String _internalClassNameKey;
+	private final String _title;
+	private final String _userName;
 
 }

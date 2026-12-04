@@ -167,26 +167,15 @@ public class BatchPlannerPlanTemplateDisplayContext extends BaseDisplayContext {
 			BatchPlannerPlan batchPlannerPlan)
 		throws PortalException {
 
-		return new BatchPlannerPlanTemplateDisplay.Builder(
-		).action(
-			_getAction(batchPlannerPlan.isExport())
-		).batchPlannerPlanId(
-			batchPlannerPlan.getBatchPlannerPlanId()
-		).createDate(
-			batchPlannerPlan.getCreateDate()
-		).export(
-			batchPlannerPlan.isExport()
-		).externalType(
-			batchPlannerPlan.getExternalType()
-		).internalClassNameKey(
+		return new BatchPlannerPlanTemplateDisplay(
+			_getAction(batchPlannerPlan.isExport()),
+			batchPlannerPlan.getBatchPlannerPlanId(),
+			batchPlannerPlan.getCreateDate(), batchPlannerPlan.isExport(),
+			batchPlannerPlan.getExternalType(),
 			TaskItemUtil.getInternalClassNameKey(
 				batchPlannerPlan.getInternalClassName(),
-				batchPlannerPlan.getTaskItemDelegateName())
-		).title(
-			batchPlannerPlan.getName()
-		).userName(
-			batchPlannerPlan.getUserName()
-		).build();
+				batchPlannerPlan.getTaskItemDelegateName()),
+			batchPlannerPlan.getName(), batchPlannerPlan.getUserName());
 	}
 
 	private String _orderByCol;
