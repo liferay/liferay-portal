@@ -156,7 +156,7 @@ export default function RemoteImportModal({
 							>
 								<ItemSelector<RemoteInstanceItem>
 									allowDuplicateValues={false}
-									apiURL={`${location.origin}${REMOTE_INSTANCE_NAMES_API_URL}`}
+									apiURL={`${location.origin}${Liferay.ThemeDisplay.getPathContext()}${REMOTE_INSTANCE_NAMES_API_URL}`}
 									clearAllTitle={Liferay.Language.get(
 										'clear-all'
 									)}
