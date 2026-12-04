@@ -7115,6 +7115,12 @@ public class ObjectEntryLocalServiceImpl
 							localizedValue, StringPool.BLANK);
 					}
 
+					if (objectField.hasMultipleDBColumns() &&
+						Objects.equals(localizedValue, StringPool.BLANK)) {
+
+						localizedValue = Collections.emptyMap();
+					}
+
 					for (String dbColumnName : objectField.getDBColumnNames()) {
 						_setColumn(
 							dynamicObjectDefinitionLocalizationTable.getColumn(
