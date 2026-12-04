@@ -234,7 +234,8 @@ public class DLFileEntryModelResourcePermissionWrapper
 			}
 			else if (fileVersion.isPending()) {
 				Boolean hasPermission = WorkflowPermissionUtil.hasPermission(
-					permissionChecker, fileVersion.getGroupId(), name,
+					permissionChecker, fileVersion.getCompanyId(),
+					fileVersion.getGroupId(), name,
 					fileVersion.getFileVersionId(), actionId);
 
 				if (hasPermission != null) {

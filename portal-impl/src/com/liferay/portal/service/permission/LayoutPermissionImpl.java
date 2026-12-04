@@ -617,8 +617,8 @@ public class LayoutPermissionImpl implements LayoutPermission {
 			(!actionId.equals(ActionKeys.VIEW) || !layout.isPublished())) {
 
 			Boolean hasPermission = WorkflowPermissionUtil.hasPermission(
-				permissionChecker, layout.getGroupId(), Layout.class.getName(),
-				layout.getPlid(), actionId);
+				permissionChecker, layout.getCompanyId(), layout.getGroupId(),
+				Layout.class.getName(), layout.getPlid(), actionId);
 
 			if (hasPermission != null) {
 				return hasPermission;

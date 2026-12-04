@@ -453,8 +453,8 @@ public class DefaultAssetDisplayPageFriendlyURLResolver
 			if ((journalArticle != null) &&
 				!GetterUtil.getBoolean(
 					WorkflowPermissionUtil.hasPermission(
-						permissionChecker, groupId,
-						"com.liferay.journal.model.JournalArticle",
+						permissionChecker, journalArticle.getCompanyId(),
+						groupId, "com.liferay.journal.model.JournalArticle",
 						journalArticle.getId(), ActionKeys.VIEW))) {
 
 				throw new PrincipalException();
@@ -502,8 +502,8 @@ public class DefaultAssetDisplayPageFriendlyURLResolver
 
 			if (!GetterUtil.getBoolean(
 					WorkflowPermissionUtil.hasPermission(
-						permissionChecker, groupId,
-						"com.liferay.journal.model.JournalArticle",
+						permissionChecker, journalArticle.getCompanyId(),
+						groupId, "com.liferay.journal.model.JournalArticle",
 						journalArticle.getId(), ActionKeys.VIEW))) {
 
 				throw new PrincipalException();

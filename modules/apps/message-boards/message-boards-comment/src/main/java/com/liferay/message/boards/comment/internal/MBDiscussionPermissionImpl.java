@@ -206,7 +206,7 @@ public class MBDiscussionPermissionImpl extends BaseDiscussionPermission {
 
 		if (message.isPending()) {
 			Boolean hasPermission = WorkflowPermissionUtil.hasPermission(
-				permissionChecker, message.getGroupId(),
+				permissionChecker, message.getCompanyId(), message.getGroupId(),
 				message.getWorkflowClassName(), message.getMessageId(),
 				actionId);
 

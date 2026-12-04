@@ -25,12 +25,13 @@ import java.util.Objects;
 public class WorkflowPermissionUtil {
 
 	public static Boolean hasPermission(
-		PermissionChecker permissionChecker, long groupId, String className,
-		long classPK, String actionId) {
+		PermissionChecker permissionChecker, long companyId, long groupId,
+		String className, long classPK, String actionId) {
 
 		try {
 			return _hasPermission(
-				permissionChecker, groupId, className, classPK, actionId);
+				permissionChecker, companyId, groupId, className, classPK,
+				actionId);
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
@@ -65,11 +66,9 @@ public class WorkflowPermissionUtil {
 	}
 
 	private static Boolean _hasPermission(
-			PermissionChecker permissionChecker, long groupId, String className,
-			long classPK, String actionId)
+			PermissionChecker permissionChecker, long companyId, long groupId,
+			String className, long classPK, String actionId)
 		throws PortalException {
-
-		long companyId = permissionChecker.getCompanyId();
 
 		if (permissionChecker.isContentReviewer(companyId, groupId)) {
 			return Boolean.TRUE;

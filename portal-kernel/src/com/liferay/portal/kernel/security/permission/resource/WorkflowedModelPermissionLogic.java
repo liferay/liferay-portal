@@ -93,8 +93,8 @@ public class WorkflowedModelPermissionLogic<T extends GroupedModel>
 		}
 		else if (workflowedModel.isPending()) {
 			return WorkflowPermissionUtil.hasPermission(
-				permissionChecker, model.getGroupId(), name,
-				_primKeyToLongFunction.applyAsLong(model), actionId);
+				permissionChecker, model.getCompanyId(), model.getGroupId(),
+				name, _primKeyToLongFunction.applyAsLong(model), actionId);
 		}
 
 		return null;

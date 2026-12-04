@@ -66,9 +66,9 @@ public class KaleoInstanceModelResourcePermission
 
 		return GetterUtil.getBoolean(
 			WorkflowPermissionUtil.hasPermission(
-				permissionChecker, kaleoInstance.getGroupId(),
-				kaleoInstance.getClassName(), kaleoInstance.getClassPK(),
-				actionId));
+				permissionChecker, kaleoInstance.getCompanyId(),
+				kaleoInstance.getGroupId(), kaleoInstance.getClassName(),
+				kaleoInstance.getClassPK(), actionId));
 	}
 
 	@Override

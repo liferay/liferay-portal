@@ -49,7 +49,8 @@ public class CommerceOrderWorkflowedModelPermissionLogic
 		}
 		else if (commerceOrder.isPending()) {
 			return WorkflowPermissionUtil.hasPermission(
-				permissionChecker, commerceOrder.getGroupId(), name,
+				permissionChecker, commerceOrder.getCompanyId(),
+				commerceOrder.getGroupId(), name,
 				_primKeyToLongFunction.applyAsLong(commerceOrder), actionId);
 		}
 
