@@ -32,11 +32,11 @@ public class ServiceManager
 
 		ServiceStatistics serviceStatistics = _serviceStatistics.get(className);
 
-		if (serviceStatistics != null) {
-			return serviceStatistics.getErrorCount(methodName, parameterTypes);
+		if (serviceStatistics == null) {
+			return -1;
 		}
 
-		return -1;
+		return serviceStatistics.getErrorCount(methodName, parameterTypes);
 	}
 
 	@Override
@@ -45,11 +45,11 @@ public class ServiceManager
 
 		ServiceStatistics serviceStatistics = _serviceStatistics.get(className);
 
-		if (serviceStatistics != null) {
-			return serviceStatistics.getMaxTime(methodName, parameterTypes);
+		if (serviceStatistics == null) {
+			return -1;
 		}
 
-		return -1;
+		return serviceStatistics.getMaxTime(methodName, parameterTypes);
 	}
 
 	@Override
@@ -58,11 +58,11 @@ public class ServiceManager
 
 		ServiceStatistics serviceStatistics = _serviceStatistics.get(className);
 
-		if (serviceStatistics != null) {
-			return serviceStatistics.getMinTime(methodName, parameterTypes);
+		if (serviceStatistics == null) {
+			return -1;
 		}
 
-		return -1;
+		return serviceStatistics.getMinTime(methodName, parameterTypes);
 	}
 
 	@Override
@@ -71,12 +71,11 @@ public class ServiceManager
 
 		ServiceStatistics serviceStatistics = _serviceStatistics.get(className);
 
-		if (serviceStatistics != null) {
-			return serviceStatistics.getRequestCount(
-				methodName, parameterTypes);
+		if (serviceStatistics == null) {
+			return -1;
 		}
 
-		return -1;
+		return serviceStatistics.getRequestCount(methodName, parameterTypes);
 	}
 
 	private final Map<String, ServiceStatistics> _serviceStatistics;
