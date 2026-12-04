@@ -53,6 +53,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PropsValues;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
@@ -183,8 +184,10 @@ public class FragmentExportImportTest extends BasePortletExportImportTestCase {
 			Group stagingGroup = _group.getStagingGroup();
 
 			FragmentEntry importedGroupFragmentEntry =
-				_fragmentEntryLocalService.fetchFragmentEntryByUuidAndGroupId(
-					fragmentEntry.getUuid(), stagingGroup.getGroupId());
+				_fragmentEntryLocalService.
+					fetchFragmentEntryByExternalReferenceCode(
+						fragmentEntry.getExternalReferenceCode(),
+						stagingGroup.getGroupId());
 
 			_assertContains(
 				"Original HTML Fragment", importedGroupFragmentEntry.getHtml());
@@ -268,7 +271,8 @@ public class FragmentExportImportTest extends BasePortletExportImportTestCase {
 		FragmentEntry actualFragmentEntry = fragmentEntries.get(0);
 
 		Assert.assertEquals(
-			fragmentEntry.getUuid(), actualFragmentEntry.getUuid());
+			fragmentEntry.getExternalReferenceCode(),
+			actualFragmentEntry.getExternalReferenceCode());
 
 		Assert.assertEquals(
 			fragmentEntries.toString(), 1, fragmentEntries.size());
@@ -281,7 +285,7 @@ public class FragmentExportImportTest extends BasePortletExportImportTestCase {
 	}
 
 	@Test
-	@TestInfo("LPD-93455")
+	@TestInfo({"LPD-93455", "LPD-117534"})
 	public void testExportImportPortletWithValidation() throws Exception {
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
@@ -330,8 +334,10 @@ public class FragmentExportImportTest extends BasePortletExportImportTestCase {
 			exportImportPortlet(FragmentPortletKeys.FRAGMENT, false);
 
 			FragmentEntry importedGroupFragmentEntry =
-				_fragmentEntryLocalService.fetchFragmentEntryByUuidAndGroupId(
-					fragmentEntry.getUuid(), importedGroup.getGroupId());
+				_fragmentEntryLocalService.
+					fetchFragmentEntryByExternalReferenceCode(
+						fragmentEntry.getExternalReferenceCode(),
+						importedGroup.getGroupId());
 
 			Assert.assertEquals(
 				_configuration, importedGroupFragmentEntry.getConfiguration());
@@ -433,18 +439,21 @@ public class FragmentExportImportTest extends BasePortletExportImportTestCase {
 		}
 	}
 
-	private void _assertFragmentEntryContentException(Exception exception) {
-		Throwable throwable = exception;
+	private void _assertFragmentEntryContentException(Throwable throwable) {
+		Throwable currentThrowable = throwable;
 
-		while (throwable != null) {
-			if (throwable instanceof FragmentEntryContentException) {
+		while (currentThrowable != null) {
+			if (StringUtil.startsWith(
+					currentThrowable.toString(),
+					FragmentEntryContentException.class.getName())) {
+
 				return;
 			}
 
-			throwable = throwable.getCause();
+			currentThrowable = currentThrowable.getCause();
 		}
 
-		throw new AssertionError(exception);
+		throw new AssertionError(throwable);
 	}
 
 	private Layout _getGuestLayout() throws Exception {
@@ -496,8 +505,10 @@ public class FragmentExportImportTest extends BasePortletExportImportTestCase {
 		exportImportLayouts(new long[0], getImportParameterMap());
 
 		FragmentEntry importedGroupFragmentEntry =
-			_fragmentEntryLocalService.fetchFragmentEntryByUuidAndGroupId(
-				fragmentEntry.getUuid(), importedGroup.getGroupId());
+			_fragmentEntryLocalService.
+				fetchFragmentEntryByExternalReferenceCode(
+					fragmentEntry.getExternalReferenceCode(),
+					importedGroup.getGroupId());
 
 		Assert.assertEquals(
 			fragmentEntry.getHtml(), importedGroupFragmentEntry.getHtml());
@@ -518,43 +529,47 @@ public class FragmentExportImportTest extends BasePortletExportImportTestCase {
 		exportImportPortlet(FragmentPortletKeys.FRAGMENT, false);
 
 		FragmentEntry importedGroupFragmentEntry =
-			_fragmentEntryLocalService.fetchFragmentEntryByUuidAndGroupId(
-				fragmentEntry.getUuid(), importedGroup.getGroupId());
+			_fragmentEntryLocalService.
+				fetchFragmentEntryByExternalReferenceCode(
+					fragmentEntry.getExternalReferenceCode(),
+					importedGroup.getGroupId());
 
 		Assert.assertEquals(
 			fragmentEntry.getHtml(), importedGroupFragmentEntry.getHtml());
 	}
 
-	private void _testExportImportPortletWithValidationWithFragmentEntryContentException() {
+	private void _testExportImportPortletWithValidationWithFragmentEntryContentException()
+		throws Exception {
+
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
-				"com.liferay.exportimport.internal.lifecycle." +
-					"LoggerExportImportLifecycleListener",
+				"com.liferay.batch.engine.internal." +
+					"BatchEngineImportTaskExecutorImpl",
 				LoggerTestUtil.ERROR)) {
 
-			try {
-				exportImportPortlet(FragmentPortletKeys.FRAGMENT, false);
-
-				Assert.fail();
-			}
-			catch (Exception exception) {
-				_assertFragmentEntryContentException(exception);
-			}
+			exportImportPortlet(FragmentPortletKeys.FRAGMENT, false);
 
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
-			Assert.assertFalse(logEntries.toString(), logEntries.isEmpty());
+			LogEntry logEntry = logEntries.get(0);
+
+			_assertFragmentEntryContentException(logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
 		}
 	}
 
 	private void
-		_testExportImportPortletWithValidationWithFragmentEntryContentException(
-			FragmentEntry fragmentEntry) {
+			_testExportImportPortletWithValidationWithFragmentEntryContentException(
+				FragmentEntry fragmentEntry)
+		throws Exception {
 
 		String expectedHTML = null;
 
 		FragmentEntry importedGroupFragmentEntry =
-			_fragmentEntryLocalService.fetchFragmentEntryByUuidAndGroupId(
-				fragmentEntry.getUuid(), importedGroup.getGroupId());
+			_fragmentEntryLocalService.
+				fetchFragmentEntryByExternalReferenceCode(
+					fragmentEntry.getExternalReferenceCode(),
+					importedGroup.getGroupId());
 
 		if (importedGroupFragmentEntry != null) {
 			expectedHTML = importedGroupFragmentEntry.getHtml();
@@ -563,8 +578,10 @@ public class FragmentExportImportTest extends BasePortletExportImportTestCase {
 		_testExportImportPortletWithValidationWithFragmentEntryContentException();
 
 		importedGroupFragmentEntry =
-			_fragmentEntryLocalService.fetchFragmentEntryByUuidAndGroupId(
-				fragmentEntry.getUuid(), importedGroup.getGroupId());
+			_fragmentEntryLocalService.
+				fetchFragmentEntryByExternalReferenceCode(
+					fragmentEntry.getExternalReferenceCode(),
+					importedGroup.getGroupId());
 
 		if (expectedHTML == null) {
 			Assert.assertNull(importedGroupFragmentEntry);
