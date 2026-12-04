@@ -1713,6 +1713,22 @@ export class PageEditorPage {
 		await this.waitForChangesSaved();
 	}
 
+	async prioritizeExperience(name: string) {
+		await this.openExperienceSelector();
+
+		const experience = this.page.locator('.dropdown-menu__experience', {
+			hasText: name,
+		});
+
+		await experience
+			.getByLabel('Prioritize Experience', {exact: true})
+			.click();
+
+		await expect(experience).toContainText('Active');
+
+		await this.closeExperienceSelector();
+	}
+
 	async publishPage() {
 		const isMaster = await this.isMaster();
 
