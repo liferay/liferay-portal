@@ -487,6 +487,10 @@ public class FrontendTokenDefinitionRegistryImpl
 						frontendTokenDefinitionImpls =
 							getFrontendTokenDefinitionImpls(bundle);
 
+					if (frontendTokenDefinitionImpls.isEmpty()) {
+						return null;
+					}
+
 					for (FrontendTokenDefinitionImpl
 							frontendTokenDefinitionImpl :
 								frontendTokenDefinitionImpls) {
