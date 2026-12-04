@@ -20,6 +20,7 @@ import {
 } from '../utils/normalize';
 import {buildDLApiURL, buildSpacesApiURL} from '../utils/searchApiURL';
 import DetachedCMSFilesItemSelectorModal from './DetachedCMSFilesItemSelectorModal';
+import URLSelector from './URLSelector';
 import {
 	getCMSItemSelectorFilters,
 	getCMSItemSelectorGroupedFilters,
@@ -215,6 +216,11 @@ function SourceSidebar({
 			key: `dm-${site.id}` as ActiveKey,
 			label: site.name,
 		})),
+		{
+			icon: 'link',
+			key: 'url',
+			label: Liferay.Language.get('url'),
+		},
 	];
 
 	const items = sourceItems.map((source) => ({
@@ -266,6 +272,8 @@ function CMSFileSelectorModal({
 		() =>
 			(folderMemoryKey && lastActiveKeyMap.get(folderMemoryKey)) || 'cms'
 	);
+	const [pendingURL, setPendingURL] = useState('');
+	const [isURLValid, setIsURLValid] = useState(false);
 	const [sites, setSites] = useState<Site[]>([]);
 
 	const fdsBaseId = useId();
@@ -307,13 +315,17 @@ function CMSFileSelectorModal({
 		[activeSiteId, cmsFdsFilters, extensionList]
 	);
 
-	const rootLabel = useMemo(
-		() =>
-			activeSiteId !== null
-				? sites.find((site) => site.id === activeSiteId)?.name
-				: undefined,
-		[activeSiteId, sites]
-	);
+	const rootLabel = useMemo(() => {
+		if (activeKey === 'url') {
+			return Liferay.Language.get('external-url');
+		}
+
+		if (activeSiteId !== null) {
+			return sites.find((site) => site.id === activeSiteId)?.name;
+		}
+
+		return undefined;
+	}, [activeKey, activeSiteId, sites]);
 
 	const {fdsFilters, fdsGroupedFilters} = useMemo(
 		() =>
@@ -336,12 +348,60 @@ function CMSFileSelectorModal({
 		/>
 	) : undefined;
 
+	const isURLActive = activeKey === 'url';
+
+	const handleURLChange = useCallback((url: string, valid: boolean) => {
+		setPendingURL(url);
+		setIsURLValid(valid);
+	}, []);
+
+	const handleItemsChange = useCallback(
+		(items: Array<CMSFile>) => {
+			if (isURLActive) {
+				const url = pendingURL.trim();
+
+				onSelect([
+					{
+						description: '',
+						embedded: {
+							file: {
+								link: {href: url},
+								mimeType: '',
+								thumbnailURL: url,
+							},
+							id: 0,
+							title: url,
+						},
+						title: url,
+					},
+				]);
+			}
+			else {
+				onSelect(
+					(items as Array<AnyFileItem>).map((item) =>
+						item.embedded.contentUrl !== undefined
+							? normalizeDLItem(item as DLFile)
+							: (item as CMSFile)
+					)
+				);
+			}
+		},
+		[isURLActive, onSelect, pendingURL]
+	);
+
+	const customBody = isURLActive ? (
+		<URLSelector onURLChange={handleURLChange} url={pendingURL} />
+	) : undefined;
+
 	return (
 		<DetachedCMSFilesItemSelectorModal
 			{...finalConfig}
 			activeKey={activeKey}
+			allowEmptySelection={isURLValid}
 			allowedExtensions={allowedExtensions}
 			buildApiURL={buildApiURL}
+			customBody={customBody}
+			emptySelectionLabel={Liferay.Language.get('image')}
 			fdsProps={{
 				...FDS_PROPS,
 				emptyState: allowDragAndDrop
@@ -370,15 +430,7 @@ function CMSFileSelectorModal({
 			groupId={activeSiteId ?? groupId}
 			itemTypeLabel={itemTypeLabel ?? Liferay.Language.get('files')}
 			maxFileSize={maxFileSize}
-			onItemsChange={(items) =>
-				onSelect(
-					(items as Array<AnyFileItem>).map((item) =>
-						item.embedded.contentUrl !== undefined
-							? normalizeDLItem(item as DLFile)
-							: (item as CMSFile)
-					)
-				)
-			}
+			onItemsChange={handleItemsChange}
 			rootLabel={rootLabel}
 			sidebar={sidebar}
 		/>
