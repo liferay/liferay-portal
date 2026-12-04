@@ -9,6 +9,7 @@ import com.liferay.antivirus.async.store.configuration.AntivirusAsyncConfigurati
 import com.liferay.antivirus.async.store.constants.AntivirusAsyncConstants;
 import com.liferay.antivirus.async.store.constants.AntivirusAsyncDestinationNames;
 import com.liferay.antivirus.async.store.constants.AntivirusAsyncPortletKeys;
+import com.liferay.antivirus.async.store.internal.AntivirusAsyncDLStore;
 import com.liferay.antivirus.async.store.internal.event.AntivirusAsyncEventListenerManager;
 import com.liferay.antivirus.async.store.internal.retry.AntivirusAsyncRetrySchedulerImpl;
 import com.liferay.antivirus.async.store.util.AntivirusAsyncUtil;
@@ -20,7 +21,9 @@ import com.liferay.document.library.kernel.model.DLFileEntryConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.kernel.service.DLFileVersionLocalService;
+import com.liferay.document.library.kernel.store.DLStore;
 import com.liferay.document.library.kernel.store.Store;
+import com.liferay.document.library.kernel.util.DLValidator;
 import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -34,6 +37,7 @@ import com.liferay.portal.kernel.messaging.Destination;
 import com.liferay.portal.kernel.messaging.DestinationConfiguration;
 import com.liferay.portal.kernel.messaging.DestinationFactory;
 import com.liferay.portal.kernel.messaging.Message;
+import com.liferay.portal.kernel.messaging.MessageBus;
 import com.liferay.portal.kernel.messaging.MessageListener;
 import com.liferay.portal.kernel.messaging.MessageRunnable;
 import com.liferay.portal.kernel.model.User;
@@ -41,6 +45,7 @@ import com.liferay.portal.kernel.model.UserNotificationDeliveryConstants;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
+import com.liferay.portal.kernel.util.File;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -328,6 +333,14 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 				Destination.class, destination,
 				MapUtil.singletonDictionary(
 					"destination.name", destination.getName())));
+
+		_activationScope.add(
+			bundleContext.registerService(
+				DLStore.class,
+				new AntivirusAsyncDLStore(
+					_antivirusAsyncEventListenerManager, _dlValidator, _file,
+					_messageBus, _store),
+				MapUtil.singletonDictionary("service.ranking", 1000)));
 	}
 
 	@Deactivate
@@ -389,6 +402,15 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 
 	@Reference
 	private DLFileVersionLocalService _dlFileVersionLocalService;
+
+	@Reference
+	private DLValidator _dlValidator;
+
+	@Reference
+	private File _file;
+
+	@Reference
+	private MessageBus _messageBus;
 
 	@Reference(target = "(default=true)")
 	private Store _store;

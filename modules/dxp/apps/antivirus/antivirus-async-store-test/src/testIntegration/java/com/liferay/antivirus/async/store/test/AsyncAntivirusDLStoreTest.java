@@ -714,17 +714,15 @@ public class AsyncAntivirusDLStoreTest {
 	private Object _getAntivirusAsyncRetryScheduler() throws Exception {
 		MessageListener messageListener = _getService(
 			MessageListener.class.getName(),
-			"com.liferay.antivirus.async.store.internal.messaging." +
-				"AntivirusAsyncMessageListener");
+			"(component.name=com.liferay.antivirus.async.store.internal." +
+				"messaging.AntivirusAsyncMessageListener)");
 
 		return ReflectionTestUtil.getFieldValue(
 			messageListener, "_antivirusAsyncRetrySchedulerImpl");
 	}
 
-	private <T> T _getService(String className, String componentName)
+	private <T> T _getService(String className, String filterString)
 		throws Exception {
-
-		String filterString = "(component.name=" + componentName + ")";
 
 		ServiceReference<T>[] serviceReferences = null;
 
@@ -884,6 +882,13 @@ public class AsyncAntivirusDLStoreTest {
 	private SafeCloseable _updateAntivirusAsyncDLStoreWithSafeCloseable()
 		throws Exception {
 
+		_registerService(
+			AntivirusScanner.class,
+			new MockAntivirusScanner(
+				() -> {
+				}),
+			null);
+
 		_configuration = _configurationAdmin.getConfiguration(
 			AntivirusAsyncConfiguration.class.getName(), "?");
 
@@ -897,8 +902,7 @@ public class AsyncAntivirusDLStoreTest {
 			).build());
 
 		DLStore dlStore = _getService(
-			DLStore.class.getName(),
-			"com.liferay.antivirus.async.store.internal.AntivirusAsyncDLStore");
+			DLStore.class.getName(), "(service.ranking=1000)");
 
 		Store store = ReflectionTestUtil.getAndSetFieldValue(
 			dlStore, "_store", _dbStore);

@@ -115,8 +115,8 @@ public class AntivirusAsyncFileStoreSchedulerJobConfigurationTest {
 		_group = GroupTestUtil.addGroup();
 		_schedulerJobConfiguration = _getService(
 			SchedulerJobConfiguration.class.getName(),
-			"com.liferay.antivirus.async.store.internal.scheduler." +
-				"AntivirusAsyncFileStoreSchedulerJobConfiguration");
+			"(component.name=com.liferay.antivirus.async.store.internal." +
+				"scheduler.AntivirusAsyncFileStoreSchedulerJobConfiguration)");
 	}
 
 	@After
@@ -231,10 +231,8 @@ public class AntivirusAsyncFileStoreSchedulerJobConfigurationTest {
 		}
 	}
 
-	private <T> T _getService(String className, String componentName)
+	private <T> T _getService(String className, String filterString)
 		throws Exception {
-
-		String filterString = "(component.name=" + componentName + ")";
 
 		ServiceReference<T>[] serviceReferences = null;
 
@@ -300,8 +298,7 @@ public class AntivirusAsyncFileStoreSchedulerJobConfigurationTest {
 		throws Exception {
 
 		DLStore dlStore = _getService(
-			DLStore.class.getName(),
-			"com.liferay.antivirus.async.store.internal.AntivirusAsyncDLStore");
+			DLStore.class.getName(), "(service.ranking=1000)");
 
 		Store store = ReflectionTestUtil.getAndSetFieldValue(
 			dlStore, "_store", _dbStore);
