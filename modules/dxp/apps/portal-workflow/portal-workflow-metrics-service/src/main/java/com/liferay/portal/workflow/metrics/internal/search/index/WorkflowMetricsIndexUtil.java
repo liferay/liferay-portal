@@ -81,14 +81,14 @@ public class WorkflowMetricsIndexUtil {
 		return indexNameBuilder.getIndexName(companyId) + indexNameSuffix;
 	}
 
-	public static boolean removeIndex(
+	public static void removeIndex(
 		long companyId, IndexNameBuilder indexNameBuilder,
 		SearchCapabilities searchCapabilities,
 		SearchEngineAdapter searchEngineAdapter,
 		WorkflowMetricsIndex workflowMetricsIndex) {
 
 		if (!searchCapabilities.isWorkflowMetricsSupported()) {
-			return false;
+			return;
 		}
 
 		String indexName = getIndexName(
@@ -96,12 +96,10 @@ public class WorkflowMetricsIndexUtil {
 			workflowMetricsIndex.getIndexNameSuffix());
 
 		if (!_hasIndex(indexName, searchEngineAdapter)) {
-			return false;
+			return;
 		}
 
 		searchEngineAdapter.execute(new DeleteIndexRequest(indexName));
-
-		return true;
 	}
 
 	public static void removeIndexes(
@@ -112,13 +110,9 @@ public class WorkflowMetricsIndexUtil {
 		for (WorkflowMetricsIndex workflowMetricsIndex :
 				WorkflowMetricsIndex.values()) {
 
-			boolean indexRemoved = removeIndex(
+			removeIndex(
 				companyId, indexNameBuilder, searchCapabilities,
 				searchEngineAdapter, workflowMetricsIndex);
-
-			if (!indexRemoved) {
-				return;
-			}
 		}
 	}
 
