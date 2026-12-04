@@ -571,6 +571,40 @@ public class JournalArticleStagedModelDataHandlerTest
 	}
 
 	@Test
+	@TestInfo("LPD-118779")
+	public void testExpiredArticleWithApprovedVersion() throws Exception {
+		JournalArticle article = JournalTestUtil.addArticle(
+			stagingGroup.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
+
+		_publishArticle(article);
+
+		JournalArticle latestArticle = JournalTestUtil.updateArticle(article);
+
+		_publishArticle(latestArticle);
+
+		latestArticle = JournalTestUtil.expireArticle(
+			stagingGroup.getGroupId(), latestArticle,
+			latestArticle.getVersion());
+
+		try {
+			ExportImportThreadLocal.setPortletStagingInProcess(true);
+
+			_publishArticle(latestArticle);
+		}
+		finally {
+			ExportImportThreadLocal.setPortletStagingInProcess(false);
+		}
+
+		JournalArticle liveArticle = _journalArticleLocalService.getArticle(
+			liveGroup.getGroupId(), article.getArticleId(),
+			article.getVersion());
+
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_APPROVED, liveArticle.getStatus());
+	}
+
+	@Test
 	public void testExpiredArticleWithLastVersionDraftStatus()
 		throws Exception {
 
@@ -657,6 +691,56 @@ public class JournalArticleStagedModelDataHandlerTest
 			Assert.assertEquals(
 				WorkflowConstants.STATUS_EXPIRED,
 				importJournalArticle.getStatus());
+		}
+	}
+
+	@Test
+	@TestInfo("LPD-118779")
+	public void testExpiredArticleWithoutApprovedVersion() throws Exception {
+		JournalArticle article = JournalTestUtil.addArticle(
+			stagingGroup.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
+
+		_publishArticle(article);
+
+		JournalArticle updatedArticle = JournalTestUtil.updateArticle(article);
+
+		_publishArticle(updatedArticle);
+
+		JournalArticle scheduledLiveArticle =
+			_journalArticleLocalService.getArticle(
+				liveGroup.getGroupId(), article.getArticleId(),
+				updatedArticle.getVersion());
+
+		scheduledLiveArticle.setStatus(WorkflowConstants.STATUS_SCHEDULED);
+
+		_journalArticleLocalService.updateJournalArticle(scheduledLiveArticle);
+
+		JournalTestUtil.updateArticle(updatedArticle);
+
+		JournalTestUtil.expireArticle(stagingGroup.getGroupId(), article);
+
+		try {
+			ExportImportThreadLocal.setPortletStagingInProcess(true);
+
+			_publishArticle(
+				_journalArticleLocalService.getLatestArticle(
+					stagingGroup.getGroupId(), article.getArticleId()));
+		}
+		finally {
+			ExportImportThreadLocal.setPortletStagingInProcess(false);
+		}
+
+		List<JournalArticle> liveArticles =
+			_journalArticleLocalService.getArticles(
+				liveGroup.getGroupId(), article.getArticleId());
+
+		Assert.assertEquals(liveArticles.toString(), 3, liveArticles.size());
+
+		for (JournalArticle liveArticle : liveArticles) {
+			Assert.assertEquals(
+				String.valueOf(liveArticle.getVersion()),
+				WorkflowConstants.STATUS_EXPIRED, liveArticle.getStatus());
 		}
 	}
 
@@ -796,13 +880,6 @@ public class JournalArticleStagedModelDataHandlerTest
 				journalArticle.getArticleResourceUuid(),
 				importJournalArticle.getArticleResourceUuid());
 		}
-	}
-
-	@Test
-	@TestInfo("LPD-118779")
-	public void testPublishExpiredArticle() throws Exception {
-		_testPublishExpiredArticle();
-		_testPublishExpiredArticleWithApprovedVersion();
 	}
 
 	@Test
@@ -1291,88 +1368,6 @@ public class JournalArticleStagedModelDataHandlerTest
 			ExportImportThreadLocal.setPortletImportInProcess(
 				portletImportInProcess);
 		}
-	}
-
-	private void _testPublishExpiredArticle() throws Exception {
-		JournalArticle article = JournalTestUtil.addArticle(
-			stagingGroup.getGroupId(),
-			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
-
-		_publishArticle(article);
-
-		JournalArticle updatedArticle = JournalTestUtil.updateArticle(article);
-
-		_publishArticle(updatedArticle);
-
-		JournalArticle scheduledLiveArticle =
-			_journalArticleLocalService.getArticle(
-				liveGroup.getGroupId(), article.getArticleId(),
-				updatedArticle.getVersion());
-
-		scheduledLiveArticle.setStatus(WorkflowConstants.STATUS_SCHEDULED);
-
-		_journalArticleLocalService.updateJournalArticle(scheduledLiveArticle);
-
-		JournalTestUtil.updateArticle(updatedArticle);
-
-		JournalTestUtil.expireArticle(stagingGroup.getGroupId(), article);
-
-		try {
-			ExportImportThreadLocal.setPortletStagingInProcess(true);
-
-			_publishArticle(
-				_journalArticleLocalService.getLatestArticle(
-					stagingGroup.getGroupId(), article.getArticleId()));
-		}
-		finally {
-			ExportImportThreadLocal.setPortletStagingInProcess(false);
-		}
-
-		List<JournalArticle> liveArticles =
-			_journalArticleLocalService.getArticles(
-				liveGroup.getGroupId(), article.getArticleId());
-
-		Assert.assertEquals(liveArticles.toString(), 3, liveArticles.size());
-
-		for (JournalArticle liveArticle : liveArticles) {
-			Assert.assertEquals(
-				String.valueOf(liveArticle.getVersion()),
-				WorkflowConstants.STATUS_EXPIRED, liveArticle.getStatus());
-		}
-	}
-
-	private void _testPublishExpiredArticleWithApprovedVersion()
-		throws Exception {
-
-		JournalArticle article = JournalTestUtil.addArticle(
-			stagingGroup.getGroupId(),
-			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
-
-		_publishArticle(article);
-
-		JournalArticle latestArticle = JournalTestUtil.updateArticle(article);
-
-		_publishArticle(latestArticle);
-
-		latestArticle = JournalTestUtil.expireArticle(
-			stagingGroup.getGroupId(), latestArticle,
-			latestArticle.getVersion());
-
-		try {
-			ExportImportThreadLocal.setPortletStagingInProcess(true);
-
-			_publishArticle(latestArticle);
-		}
-		finally {
-			ExportImportThreadLocal.setPortletStagingInProcess(false);
-		}
-
-		JournalArticle liveArticle = _journalArticleLocalService.getArticle(
-			liveGroup.getGroupId(), article.getArticleId(),
-			article.getVersion());
-
-		Assert.assertEquals(
-			WorkflowConstants.STATUS_APPROVED, liveArticle.getStatus());
 	}
 
 	private void _validateDDMStructureId(
