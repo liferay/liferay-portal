@@ -5,8 +5,8 @@
 
 package com.liferay.cdn.internal.model.listener;
 
-import com.liferay.cdn.internal.purge.CDNPurgeCacheTagsContributor;
-import com.liferay.cdn.purge.CDNPurgeManager;
+import com.liferay.cdn.internal.manager.CDNPurgeCacheTagsContributor;
+import com.liferay.cdn.manager.CDNPurgeManager;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.GroupedModel;
