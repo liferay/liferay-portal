@@ -248,7 +248,9 @@ public class AssetStatisticsResourceImpl
 		};
 	}
 
-	private Predicate _getAssignedWorkflowTasksPredicate(Long[] groupIds) {
+	private Predicate _getAssignedOrSupervisedWorkflowTasksPredicate(
+		Long[] groupIds) {
+
 		PermissionChecker permissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
 
@@ -260,6 +262,13 @@ public class AssetStatisticsResourceImpl
 			User.class.getName(), new Long[] {contextUser.getUserId()});
 
 		for (Long groupId : groupIds) {
+			if (permissionChecker.isGroupAdmin(groupId)) {
+				predicate = predicate.or(
+					KaleoTaskInstanceTokenTable.INSTANCE.groupId.eq(groupId));
+
+				continue;
+			}
+
 			predicate = predicate.or(
 				KaleoTaskInstanceTokenTable.INSTANCE.groupId.eq(
 					groupId
@@ -397,7 +406,8 @@ public class AssetStatisticsResourceImpl
 				).where(
 					predicate.and(
 						Predicate.not(
-							_getAssignedWorkflowTasksPredicate(groupIds))
+							_getAssignedOrSupervisedWorkflowTasksPredicate(
+								groupIds))
 					).and(
 						_getNotifiableWorkflowTasksPredicate()
 					)
@@ -477,7 +487,9 @@ public class AssetStatisticsResourceImpl
 				).from(
 					KaleoTaskInstanceTokenTable.INSTANCE
 				).where(
-					predicate.and(_getAssignedWorkflowTasksPredicate(groupIds))
+					predicate.and(
+						_getAssignedOrSupervisedWorkflowTasksPredicate(
+							groupIds))
 				)));
 
 		kaleoTaskInstanceTokenIds.addAll(
@@ -580,7 +592,8 @@ public class AssetStatisticsResourceImpl
 			).from(
 				KaleoTaskInstanceTokenTable.INSTANCE
 			).where(
-				predicate.and(_getAssignedWorkflowTasksPredicate(groupIds))
+				predicate.and(
+					_getAssignedOrSupervisedWorkflowTasksPredicate(groupIds))
 			));
 
 		return count + notifiableWorkflowTaskIds.size();
