@@ -15,6 +15,8 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.CompanyInheritableThreadLocalCallable;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
@@ -82,7 +84,7 @@ public class LayoutServiceContextHelperTest {
 	@TestInfo(
 		{
 			"LPD-79722", "LPD-99386", "LPD-102690", "LPD-103697", "LPD-103742",
-			"LPD-105674", "LPD-105885", "LPD-117934"
+			"LPD-105674", "LPD-105885", "LPD-117934", "LPD-119225"
 		}
 	)
 	public void testGetServiceContextAutoCloseable() throws Exception {
@@ -93,6 +95,7 @@ public class LayoutServiceContextHelperTest {
 		_testGetServiceContextAutoCloseableWithCallerRequest();
 		_testGetServiceContextAutoCloseableWithCallerRequestValues();
 		_testGetServiceContextAutoCloseableWithConcurrentSwaps();
+		_testGetServiceContextAutoCloseableWithGroupAndUser();
 		_testGetServiceContextAutoCloseableWithLocale();
 		_testGetServiceContextAutoCloseableWithNullParameterValues();
 		_testGetServiceContextAutoCloseableWithRequestAttributes();
@@ -647,6 +650,38 @@ public class LayoutServiceContextHelperTest {
 
 		futureTask1.get();
 		futureTask2.get();
+	}
+
+	private void _testGetServiceContextAutoCloseableWithGroupAndUser()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(group);
+
+		User user = TestPropsValues.getUser();
+
+		try (AutoCloseable autoCloseable =
+				_layoutServiceContextHelper.getServiceContextAutoCloseable(
+					group, user)) {
+
+			PermissionChecker permissionChecker =
+				PermissionThreadLocal.getPermissionChecker();
+
+			Assert.assertEquals(
+				user.getUserId(), permissionChecker.getUserId());
+
+			ServiceContext serviceContext =
+				ServiceContextThreadLocal.getServiceContext();
+
+			ThemeDisplay themeDisplay = serviceContext.getThemeDisplay();
+
+			Assert.assertEquals(layout.getPlid(), themeDisplay.getPlid());
+			Assert.assertEquals(
+				group.getGroupId(), themeDisplay.getScopeGroupId());
+			Assert.assertTrue(themeDisplay.isSignedIn());
+			Assert.assertEquals(user.getUserId(), themeDisplay.getUserId());
+		}
 	}
 
 	private void _testGetServiceContextAutoCloseableWithLocale()
