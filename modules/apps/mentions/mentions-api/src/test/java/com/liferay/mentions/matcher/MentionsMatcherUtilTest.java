@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.mentions.internal.util;
+package com.liferay.mentions.matcher;
 
-import com.liferay.mentions.matcher.MentionsMatcher;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Arrays;
@@ -13,7 +12,6 @@ import java.util.Collections;
 import java.util.Iterator;
 
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
@@ -21,54 +19,50 @@ import org.junit.Test;
 /**
  * @author Adolfo Pérez
  */
-public class DefaultMentionsMatcherTest {
+public class MentionsMatcherUtilTest {
 
 	@ClassRule
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
 
-	@Before
-	public void setUp() throws Exception {
-		_mentionsMatcher = new DefaultMentionsMatcher();
-	}
-
 	@Test
 	public void testMatchBBCodeAtMention() {
-		_assertEquals("user1", _mentionsMatcher.match("[span]@user1[span]"));
+		_assertEquals("user1", MentionsMatcherUtil.match("[span]@user1[span]"));
 	}
 
 	@Test
 	public void testMatchBBCodeSpecialCharacters() {
 		_assertEquals(
 			_SCREEN_NAME_WITH_SPECIAL_CHARS,
-			_mentionsMatcher.match(
+			MentionsMatcherUtil.match(
 				"[span]@" + _SCREEN_NAME_WITH_SPECIAL_CHARS + "[span]"));
 	}
 
 	@Test
 	public void testMatchBBCodeXMLEntityMention() {
 		_assertEquals(
-			"user1", _mentionsMatcher.match("[span]&#64;user1[span]"));
+			"user1", MentionsMatcherUtil.match("[span]&#64;user1[span]"));
 	}
 
 	@Test
 	public void testMatchHTMLAtMention() {
-		_assertEquals("user1", _mentionsMatcher.match("<span>@user1</span>"));
+		_assertEquals(
+			"user1", MentionsMatcherUtil.match("<span>@user1</span>"));
 	}
 
 	@Test
 	public void testMatchHTMLSpecialCharacters() {
 		_assertEquals(
 			_SCREEN_NAME_WITH_SPECIAL_CHARS,
-			_mentionsMatcher.match(
+			MentionsMatcherUtil.match(
 				"<span>@" + _SCREEN_NAME_WITH_SPECIAL_CHARS + "</span>"));
 	}
 
 	@Test
 	public void testMatchHTMLXMLEntityMention() {
 		_assertEquals(
-			"user1", _mentionsMatcher.match("<span>&#64;user1</span>"));
+			"user1", MentionsMatcherUtil.match("<span>&#64;user1</span>"));
 	}
 
 	@Test
@@ -80,31 +74,31 @@ public class DefaultMentionsMatcherTest {
 
 		_assertEquals(
 			Arrays.asList("user1", "user2", "user3", "user4"),
-			_mentionsMatcher.match(content));
+			MentionsMatcherUtil.match(content));
 	}
 
 	@Test
 	public void testMatchSimpleAtMention() {
-		_assertEquals("user1", _mentionsMatcher.match("@user1"));
+		_assertEquals("user1", MentionsMatcherUtil.match("@user1"));
 	}
 
 	@Test
 	public void testMatchSimpleAtMentions() {
 		_assertEquals(
 			Arrays.asList("user1", "user2"),
-			_mentionsMatcher.match("@user1 @user2"));
+			MentionsMatcherUtil.match("@user1 @user2"));
 	}
 
 	@Test
 	public void testMatchSimpleXMLEntityMention() {
-		_assertEquals("user1", _mentionsMatcher.match("&#64;user1"));
+		_assertEquals("user1", MentionsMatcherUtil.match("&#64;user1"));
 	}
 
 	@Test
 	public void testMatchSimpleXMLEntityMentions() {
 		_assertEquals(
 			Arrays.asList("user1", "user2"),
-			_mentionsMatcher.match("&#64;user1 &#64;user2"));
+			MentionsMatcherUtil.match("&#64;user1 &#64;user2"));
 	}
 
 	private <T> void _assertEquals(
@@ -152,7 +146,5 @@ public class DefaultMentionsMatcherTest {
 
 	private static final String _SCREEN_NAME_WITH_SPECIAL_CHARS =
 		"user" + _SCREEN_NAME_SPECIAL_CHARS;
-
-	private MentionsMatcher _mentionsMatcher;
 
 }

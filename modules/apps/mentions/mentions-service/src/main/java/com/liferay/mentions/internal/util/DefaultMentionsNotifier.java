@@ -10,7 +10,7 @@ import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.mentions.configuration.MentionsGroupServiceConfiguration;
 import com.liferay.mentions.constants.MentionsConstants;
 import com.liferay.mentions.constants.MentionsPortletKeys;
-import com.liferay.mentions.matcher.MentionsMatcher;
+import com.liferay.mentions.matcher.MentionsMatcherUtil;
 import com.liferay.mentions.util.MentionsNotifier;
 import com.liferay.mentions.util.MentionsUserFinder;
 import com.liferay.message.boards.model.MBMessage;
@@ -345,7 +345,7 @@ public class DefaultMentionsNotifier implements MentionsNotifier {
 		}
 
 		for (String mentionedUserScreenName :
-				_defaultMentionsMatcher.match(content)) {
+				MentionsMatcherUtil.match(content)) {
 
 			List<User> users = _mentionsUserFinder.getUsers(
 				user.getCompanyId(), userId, mentionedUserScreenName,
@@ -399,8 +399,6 @@ public class DefaultMentionsNotifier implements MentionsNotifier {
 		}
 	}
 
-	private static final MentionsMatcher _defaultMentionsMatcher =
-		new DefaultMentionsMatcher();
 	private static final Pattern _mentionPattern = Pattern.compile(
 		"<span\\s+class=\"mention mention-(user|usergroup)-([^\"\\s]+)\">" +
 			"[^<]*</span>");
