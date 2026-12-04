@@ -19,10 +19,10 @@ public interface CDNPurgeManager {
 
 	public boolean isEnabled(long companyId);
 
-	public void purge(BaseModel<?> originalBaseModel, BaseModel<?> baseModel);
+	public void purge(BaseModel<?> baseModel, BaseModel<?> originalBaseModel);
 
 	public void purgeAll(long companyId);
 
-	public void purgeByCacheTags(long companyId, Collection<String> cacheTags);
+	public void purgeByCacheTags(Collection<String> cacheTags, long companyId);
 
 }

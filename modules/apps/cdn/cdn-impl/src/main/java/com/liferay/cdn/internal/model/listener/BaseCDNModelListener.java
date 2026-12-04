@@ -36,17 +36,17 @@ public abstract class BaseCDNModelListener<T extends BaseModel<T>>
 
 	@Override
 	public void onAfterCreate(T model) {
-		cdnPurgeManager.purge(null, model);
-	}
-
-	@Override
-	public void onAfterRemove(T model) {
 		cdnPurgeManager.purge(model, null);
 	}
 
 	@Override
+	public void onAfterRemove(T model) {
+		cdnPurgeManager.purge(null, model);
+	}
+
+	@Override
 	public void onAfterUpdate(T originalModel, T model) {
-		cdnPurgeManager.purge(originalModel, model);
+		cdnPurgeManager.purge(model, originalModel);
 	}
 
 	@Reference

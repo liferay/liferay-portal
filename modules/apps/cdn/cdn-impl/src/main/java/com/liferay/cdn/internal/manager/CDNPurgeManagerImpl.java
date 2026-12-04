@@ -72,7 +72,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	}
 
 	@Override
-	public void purge(BaseModel<?> originalBaseModel, BaseModel<?> baseModel) {
+	public void purge(BaseModel<?> baseModel, BaseModel<?> originalBaseModel) {
 		BaseModel<?> currentBaseModel = baseModel;
 
 		if (currentBaseModel == null) {
@@ -147,7 +147,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	}
 
 	@Override
-	public void purgeByCacheTags(long companyId, Collection<String> cacheTags) {
+	public void purgeByCacheTags(Collection<String> cacheTags, long companyId) {
 		if (cacheTags.isEmpty()) {
 			return;
 		}
