@@ -2197,6 +2197,11 @@ components:
                     # @review
                     description:
                         A reference to a fragment image class primary key.
+                fragmentImageConfiguration:
+                    $ref: "#/components/schemas/FragmentImageConfiguration"
+                    # @review
+                    description:
+                        The fragment image's Adaptive Media configuration for different viewports.
                 title:
                     # @review
                     description:
@@ -2234,6 +2239,11 @@ components:
             description:
                 Represents the Adaptive Media fragment image configuration for different viewports.
             properties:
+                desktop:
+                    # @review
+                    description:
+                        The desktop configuration of the fragment image.
+                    type: string
                 landscapeMobile:
                     # @review
                     description:
