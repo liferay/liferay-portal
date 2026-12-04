@@ -124,14 +124,14 @@ public class ActionUtil {
 
 		long messageId = ParamUtil.getLong(httpServletRequest, "messageId");
 
-		MBMessage mbMessage = MBMessageLocalServiceUtil.getMessage(messageId);
-
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
 		PermissionChecker permissionChecker =
 			themeDisplay.getPermissionChecker();
+
+		MBMessage mbMessage = MBMessageLocalServiceUtil.getMessage(messageId);
 
 		if (permissionChecker.isContentReviewer(
 				mbMessage.getCompanyId(), mbMessage.getGroupId())) {
