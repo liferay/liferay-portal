@@ -164,29 +164,40 @@ export default function ConfirmationModalBody({
 							executionMode={executionMode}
 						/>
 
-						<div className="c-mb-0 panel" style={{height: '120px'}}>
-							<ClayButton
-								className="c-pb-0 c-pl-0"
-								displayType="link"
-								onClick={() => setExpand(!expand)}
+						{availableDiskSpace !== undefined && (
+							<div
+								className="c-mb-0 panel"
+								style={{height: '120px'}}
 							>
-								{expand
-									? Liferay.Language.get('hide-disk-space')
-									: Liferay.Language.get('view-disk-space')}
-							</ClayButton>
+								<ClayButton
+									className="c-pb-0 c-pl-0"
+									displayType="link"
+									onClick={() => setExpand(!expand)}
+								>
+									{expand
+										? Liferay.Language.get(
+												'hide-disk-space'
+											)
+										: Liferay.Language.get(
+												'view-disk-space'
+											)}
+								</ClayButton>
 
-							{expand && (
-								<div className="c-pl-0 c-pr-0 panel-body">
-									<DiskSpaceUsageBar
-										availableDiskSpace={availableDiskSpace}
-										isLowOnDiskSpace={isLowOnDiskSpace}
-										totalDiskSpace={totalDiskSpace}
-										usedDiskSpace={usedDiskSpace}
-										usedPercentage={usedPercentage}
-									/>
-								</div>
-							)}
-						</div>
+								{expand && (
+									<div className="c-pl-0 c-pr-0 panel-body">
+										<DiskSpaceUsageBar
+											availableDiskSpace={
+												availableDiskSpace
+											}
+											isLowOnDiskSpace={isLowOnDiskSpace}
+											totalDiskSpace={totalDiskSpace}
+											usedDiskSpace={usedDiskSpace}
+											usedPercentage={usedPercentage}
+										/>
+									</div>
+								)}
+							</div>
+						)}
 
 						<HideModalCheckBox
 							portletNamespace={portletNamespace}
