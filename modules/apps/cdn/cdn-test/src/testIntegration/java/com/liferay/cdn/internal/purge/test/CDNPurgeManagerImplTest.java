@@ -165,7 +165,7 @@ public class CDNPurgeManagerImplTest {
 				StringBundler.concat(
 					"http://127.0.0.1:", inetSocketAddress.getPort(), "/purge")
 			).put(
-				"providerKey", "custom"
+				"providerKey", "webhook"
 			).build());
 	}
 

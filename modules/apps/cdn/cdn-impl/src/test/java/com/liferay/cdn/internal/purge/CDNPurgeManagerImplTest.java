@@ -68,12 +68,6 @@ public class CDNPurgeManagerImplTest {
 		);
 
 		Mockito.when(
-			_cdnConfiguration.credential()
-		).thenReturn(
-			_CREDENTIAL
-		);
-
-		Mockito.when(
 			_cdnConfiguration.enabled()
 		).thenReturn(
 			true
@@ -213,8 +207,7 @@ public class CDNPurgeManagerImplTest {
 	public void testPurge() throws Exception {
 		Mockito.when(
 			_cdnProvider.purgeByCacheTags(
-				Mockito.any(), Mockito.eq(_cdnConfiguration),
-				Mockito.eq(_CREDENTIAL), Mockito.eq(true))
+				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.eq(true))
 		).thenReturn(
 			200
 		);
@@ -239,8 +232,7 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList(_NAMESPACE + "layout" + plid), _cdnConfiguration,
-			_CREDENTIAL, true
+			Arrays.asList(_NAMESPACE + "layout" + plid), _COMPANY_ID, true
 		);
 
 		_cdnPurgeManagerImpl.purge(null, null);
@@ -282,8 +274,7 @@ public class CDNPurgeManagerImplTest {
 	public void testPurgeAboveMaxCacheTagsPerRequest() throws Exception {
 		Mockito.when(
 			_cdnProvider.purgeByCacheTags(
-				Mockito.any(), Mockito.eq(_cdnConfiguration),
-				Mockito.eq(_CREDENTIAL), Mockito.eq(true))
+				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.eq(true))
 		).thenReturn(
 			200
 		);
@@ -339,14 +330,13 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("a", "b"), _cdnConfiguration, _CREDENTIAL, true
+			Arrays.asList("a", "b"), _COMPANY_ID, true
 		);
 
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("c", _NAMESPACE + "layout" + plid), _cdnConfiguration,
-			_CREDENTIAL, true
+			Arrays.asList("c", _NAMESPACE + "layout" + plid), _COMPANY_ID, true
 		);
 
 		Mockito.verify(
@@ -355,7 +345,7 @@ public class CDNPurgeManagerImplTest {
 			Arrays.asList(
 				_NAMESPACE + "group" + groupId,
 				_NAMESPACE + "company" + _COMPANY_ID),
-			_cdnConfiguration, _CREDENTIAL, true
+			_COMPANY_ID, true
 		);
 	}
 
@@ -363,7 +353,7 @@ public class CDNPurgeManagerImplTest {
 	@TestInfo("LPD-118900")
 	public void testPurgeAll() throws Exception {
 		Mockito.when(
-			_cdnProvider.purgeAll(_cdnConfiguration, _CREDENTIAL)
+			_cdnProvider.purgeAll(_COMPANY_ID)
 		).thenReturn(
 			200
 		);
@@ -378,13 +368,13 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider
 		).purgeAll(
-			_cdnConfiguration, _CREDENTIAL
+			_COMPANY_ID
 		);
 
 		Mockito.verify(
 			_cdnProvider, Mockito.never()
 		).purgeByCacheTags(
-			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyBoolean()
+			Mockito.any(), Mockito.anyLong(), Mockito.anyBoolean()
 		);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
@@ -395,8 +385,7 @@ public class CDNPurgeManagerImplTest {
 	public void testPurgeCacheTags() throws Exception {
 		Mockito.when(
 			_cdnProvider.purgeByCacheTags(
-				Mockito.any(), Mockito.eq(_cdnConfiguration),
-				Mockito.eq(_CREDENTIAL), Mockito.eq(true))
+				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.eq(true))
 		).thenReturn(
 			200
 		);
@@ -416,13 +405,13 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("a", "b"), _cdnConfiguration, _CREDENTIAL, true
+			Arrays.asList("a", "b"), _COMPANY_ID, true
 		);
 
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("c"), _cdnConfiguration, _CREDENTIAL, true
+			Arrays.asList("c"), _COMPANY_ID, true
 		);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
@@ -434,7 +423,7 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("d"), _cdnConfiguration, _CREDENTIAL, true
+			Arrays.asList("d"), _COMPANY_ID, true
 		);
 	}
 
@@ -443,8 +432,7 @@ public class CDNPurgeManagerImplTest {
 	public void testPurgeCacheTagsWithFailure() throws Exception {
 		Mockito.when(
 			_cdnProvider.purgeByCacheTags(
-				Mockito.any(), Mockito.any(), Mockito.any(),
-				Mockito.anyBoolean())
+				Mockito.any(), Mockito.anyLong(), Mockito.anyBoolean())
 		).thenReturn(
 			503
 		);
@@ -459,15 +447,14 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider, Mockito.times(4)
 		).purgeByCacheTags(
-			Arrays.asList("a"), _cdnConfiguration, _CREDENTIAL, true
+			Arrays.asList("a"), _COMPANY_ID, true
 		);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
 
 		Mockito.when(
 			_cdnProvider.purgeByCacheTags(
-				Mockito.any(), Mockito.any(), Mockito.any(),
-				Mockito.anyBoolean())
+				Mockito.any(), Mockito.anyLong(), Mockito.anyBoolean())
 		).thenThrow(
 			new IOException()
 		).thenReturn(
@@ -485,15 +472,14 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider, Mockito.times(3)
 		).purgeByCacheTags(
-			Arrays.asList("b"), _cdnConfiguration, _CREDENTIAL, true
+			Arrays.asList("b"), _COMPANY_ID, true
 		);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
 
 		Mockito.when(
 			_cdnProvider.purgeByCacheTags(
-				Mockito.any(), Mockito.any(), Mockito.any(),
-				Mockito.anyBoolean())
+				Mockito.any(), Mockito.anyLong(), Mockito.anyBoolean())
 		).thenReturn(
 			503
 		);
@@ -513,7 +499,7 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("c"), _cdnConfiguration, _CREDENTIAL, true
+			Arrays.asList("c"), _COMPANY_ID, true
 		);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
@@ -540,8 +526,7 @@ public class CDNPurgeManagerImplTest {
 	public void testPurgeCacheTagsWithLaterChanges() throws Exception {
 		Mockito.when(
 			_cdnProvider.purgeByCacheTags(
-				Mockito.any(), Mockito.eq(_cdnConfiguration),
-				Mockito.eq(_CREDENTIAL), Mockito.eq(true))
+				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.eq(true))
 		).thenReturn(
 			200
 		);
@@ -553,7 +538,7 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("a"), _cdnConfiguration, _CREDENTIAL, true
+			Arrays.asList("a"), _COMPANY_ID, true
 		);
 
 		_cdnPurgeManagerImpl.purgeByCacheTags(_COMPANY_ID, Arrays.asList("b"));
@@ -571,7 +556,7 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("b", "a"), _cdnConfiguration, _CREDENTIAL, true
+			Arrays.asList("b", "a"), _COMPANY_ID, true
 		);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
@@ -590,7 +575,7 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("c", "d"), _cdnConfiguration, _CREDENTIAL, true
+			Arrays.asList("c", "d"), _COMPANY_ID, true
 		);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
@@ -601,8 +586,7 @@ public class CDNPurgeManagerImplTest {
 	public void testPurgeHard() throws Exception {
 		Mockito.when(
 			_cdnProvider.purgeByCacheTags(
-				Mockito.any(), Mockito.eq(_cdnConfiguration),
-				Mockito.eq(_CREDENTIAL), Mockito.anyBoolean())
+				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.anyBoolean())
 		).thenReturn(
 			200
 		);
@@ -636,21 +620,20 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList(_NAMESPACE + "layout" + hardPurgePlid),
-			_cdnConfiguration, _CREDENTIAL, false
+			Arrays.asList(_NAMESPACE + "layout" + hardPurgePlid), _COMPANY_ID,
+			false
 		);
 
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList(_NAMESPACE + "layout" + plid), _cdnConfiguration,
-			_CREDENTIAL, true
+			Arrays.asList(_NAMESPACE + "layout" + plid), _COMPANY_ID, true
 		);
 
 		Mockito.verify(
 			_cdnProvider, Mockito.times(2)
 		).purgeByCacheTags(
-			Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyBoolean()
+			Mockito.any(), Mockito.anyLong(), Mockito.anyBoolean()
 		);
 	}
 
@@ -725,8 +708,6 @@ public class CDNPurgeManagerImplTest {
 		1000, 10000);
 
 	private static final long _COMPANY_ID = RandomTestUtil.randomLong();
-
-	private static final String _CREDENTIAL = RandomTestUtil.randomString();
 
 	private static final String _NAMESPACE = RandomTestUtil.randomString();
 
