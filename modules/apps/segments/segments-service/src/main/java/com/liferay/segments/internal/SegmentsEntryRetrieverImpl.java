@@ -59,7 +59,7 @@ public class SegmentsEntryRetrieverImpl implements SegmentsEntryRetriever {
 		return ArrayUtil.toLongArray(
 			SetUtil.fromArray(
 				ArrayUtil.append(
-					_getSegmentEntryIds(groupId, userId, context),
+					_getSegmentsEntryIds(groupId, userId, context),
 					SegmentsEntryConstants.ID_DEFAULT)));
 	}
 
@@ -75,28 +75,6 @@ public class SegmentsEntryRetrieverImpl implements SegmentsEntryRetriever {
 		}
 
 		return group.getCompanyId();
-	}
-
-	private long[] _getSegmentEntryIds(
-		long groupId, long userId, Context context) {
-
-		long segmentsEntryId = _getSegmentsEntryId(groupId);
-
-		if (segmentsEntryId >= 0) {
-			return new long[] {segmentsEntryId};
-		}
-
-		try {
-			return _segmentsEntryProviderRegistry.getSegmentsEntryIds(
-				groupId, User.class.getName(), userId, context);
-		}
-		catch (PortalException portalException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(portalException);
-			}
-
-			return new long[0];
-		}
 	}
 
 	private long _getSegmentsEntryId(long groupId) {
@@ -139,6 +117,28 @@ public class SegmentsEntryRetrieverImpl implements SegmentsEntryRetriever {
 		}
 
 		return segmentsEntryId;
+	}
+
+	private long[] _getSegmentsEntryIds(
+		long groupId, long userId, Context context) {
+
+		long segmentsEntryId = _getSegmentsEntryId(groupId);
+
+		if (segmentsEntryId >= 0) {
+			return new long[] {segmentsEntryId};
+		}
+
+		try {
+			return _segmentsEntryProviderRegistry.getSegmentsEntryIds(
+				groupId, User.class.getName(), userId, context);
+		}
+		catch (PortalException portalException) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(portalException);
+			}
+
+			return new long[0];
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
