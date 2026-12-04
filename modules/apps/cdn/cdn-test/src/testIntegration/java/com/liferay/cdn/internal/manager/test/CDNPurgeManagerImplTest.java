@@ -83,7 +83,7 @@ public class CDNPurgeManagerImplTest {
 	@FeatureFlag("LPD-107638")
 	@Test
 	@TestInfo("LPD-118900")
-	public void testPurgeCacheTags() throws Throwable {
+	public void testPurgeByCacheTags() throws Throwable {
 		long companyId = TestPropsValues.getCompanyId();
 
 		try (CompanyConfigurationTemporarySwapper
@@ -133,7 +133,7 @@ public class CDNPurgeManagerImplTest {
 	@FeatureFlag(enable = false, value = "LPD-107638")
 	@Test
 	@TestInfo("LPD-118900")
-	public void testPurgeCacheTagsWithFeatureFlagDisabled() throws Exception {
+	public void testPurgeByCacheTagsWithFeatureFlagDisabled() throws Exception {
 		long companyId = TestPropsValues.getCompanyId();
 
 		try (CompanyConfigurationTemporarySwapper

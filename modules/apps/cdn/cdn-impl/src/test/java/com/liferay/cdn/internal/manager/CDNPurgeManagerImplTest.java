@@ -385,7 +385,7 @@ public class CDNPurgeManagerImplTest {
 
 	@Test
 	@TestInfo("LPD-118900")
-	public void testPurgeCacheTags() throws Exception {
+	public void testPurgeByCacheTags() throws Exception {
 		Mockito.when(
 			_cdnProvider.purgeByCacheTags(
 				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.eq(true))
@@ -432,7 +432,7 @@ public class CDNPurgeManagerImplTest {
 
 	@Test
 	@TestInfo("LPD-118900")
-	public void testPurgeCacheTagsWithFailure() throws Exception {
+	public void testPurgeByCacheTagsWithFailure() throws Exception {
 		Mockito.when(
 			_cdnProvider.purgeByCacheTags(
 				Mockito.any(), Mockito.anyLong(), Mockito.anyBoolean())
@@ -510,7 +510,7 @@ public class CDNPurgeManagerImplTest {
 
 	@Test
 	@TestInfo("LPD-118900")
-	public void testPurgeCacheTagsWithFeatureFlagDisabled() {
+	public void testPurgeByCacheTagsWithFeatureFlagDisabled() {
 		_featureFlagManagerUtilMockedStatic.when(
 			() -> FeatureFlagManagerUtil.isEnabled(_COMPANY_ID, "LPD-107638")
 		).thenReturn(
@@ -526,7 +526,7 @@ public class CDNPurgeManagerImplTest {
 
 	@Test
 	@TestInfo("LPD-118900")
-	public void testPurgeCacheTagsWithLaterChanges() throws Exception {
+	public void testPurgeByCacheTagsWithLaterChanges() throws Exception {
 		Mockito.when(
 			_cdnProvider.purgeByCacheTags(
 				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.eq(true))
@@ -586,7 +586,41 @@ public class CDNPurgeManagerImplTest {
 
 	@Test
 	@TestInfo("LPD-118900")
-	public void testPurgeHard() throws Exception {
+	public void testPurgeWithContributorCompanyIdFailure() throws Exception {
+		BaseModel<?> baseModel = _mockBaseModel(RandomTestUtil.randomLong());
+
+		Mockito.when(
+			_cdnCacheTagsContributor.getCompanyId(baseModel)
+		).thenThrow(
+			new RuntimeException()
+		);
+
+		_cdnPurgeManagerImpl.purge(baseModel, null);
+
+		Mockito.verifyNoInteractions(_scheduledExecutorService);
+	}
+
+	@Test
+	@TestInfo("LPD-118900")
+	public void testPurgeWithContributorFailure() throws Exception {
+		BaseModel<?> baseModel = _mockBaseModel(RandomTestUtil.randomLong());
+
+		Mockito.doThrow(
+			new RuntimeException()
+		).when(
+			_cdnCacheTagsContributor
+		).contribute(
+			Mockito.any(), Mockito.eq(baseModel), Mockito.any()
+		);
+
+		_cdnPurgeManagerImpl.purge(baseModel, null);
+
+		Mockito.verifyNoInteractions(_scheduledExecutorService);
+	}
+
+	@Test
+	@TestInfo("LPD-118900")
+	public void testPurgeWithHardMode() throws Exception {
 		Mockito.when(
 			_cdnProvider.purgeByCacheTags(
 				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.anyBoolean())
@@ -638,40 +672,6 @@ public class CDNPurgeManagerImplTest {
 		).purgeByCacheTags(
 			Mockito.any(), Mockito.anyLong(), Mockito.anyBoolean()
 		);
-	}
-
-	@Test
-	@TestInfo("LPD-118900")
-	public void testPurgeWithContributorCompanyIdFailure() throws Exception {
-		BaseModel<?> baseModel = _mockBaseModel(RandomTestUtil.randomLong());
-
-		Mockito.when(
-			_cdnCacheTagsContributor.getCompanyId(baseModel)
-		).thenThrow(
-			new RuntimeException()
-		);
-
-		_cdnPurgeManagerImpl.purge(baseModel, null);
-
-		Mockito.verifyNoInteractions(_scheduledExecutorService);
-	}
-
-	@Test
-	@TestInfo("LPD-118900")
-	public void testPurgeWithContributorFailure() throws Exception {
-		BaseModel<?> baseModel = _mockBaseModel(RandomTestUtil.randomLong());
-
-		Mockito.doThrow(
-			new RuntimeException()
-		).when(
-			_cdnCacheTagsContributor
-		).contribute(
-			Mockito.any(), Mockito.eq(baseModel), Mockito.any()
-		);
-
-		_cdnPurgeManagerImpl.purge(baseModel, null);
-
-		Mockito.verifyNoInteractions(_scheduledExecutorService);
 	}
 
 	@Test
