@@ -76,7 +76,15 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 	@Override
 	public void purge(BaseModel<?> baseModel, BaseModel<?> originalBaseModel) {
-		_purge(baseModel, originalBaseModel);
+		_purge(baseModel, originalBaseModel, null);
+	}
+
+	@Override
+	public void purge(
+		BaseModel<?> baseModel, CDNPurgeMode cdnPurgeMode,
+		BaseModel<?> originalBaseModel) {
+
+		_purge(baseModel, originalBaseModel, cdnPurgeMode);
 	}
 
 	@Override
@@ -297,7 +305,12 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	}
 
 	private void _purge(
-		BaseModel<?> baseModel, BaseModel<?> originalBaseModel) {
+		BaseModel<?> baseModel, BaseModel<?> originalBaseModel,
+		CDNPurgeMode cdnPurgeModeOverride) {
+
+		if (cdnPurgeModeOverride == CDNPurgeMode.SKIP) {
+			return;
+		}
 
 		BaseModel<?> currentBaseModel = baseModel;
 
@@ -337,7 +350,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 				try {
 					_purge(
 						cdnCacheTagsContributor, currentBaseModel,
-						originalBaseModel, baseModel);
+						originalBaseModel, baseModel, cdnPurgeModeOverride);
 				}
 				catch (Exception exception) {
 					_log.error(
@@ -357,7 +370,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	private void _purge(
 			CDNCacheTagsContributor cdnCacheTagsContributor,
 			BaseModel<?> currentBaseModel, BaseModel<?> originalBaseModel,
-			BaseModel<?> baseModel)
+			BaseModel<?> baseModel, CDNPurgeMode cdnPurgeModeOverride)
 		throws Exception {
 
 		long companyId = cdnCacheTagsContributor.getCompanyId(currentBaseModel);
@@ -372,8 +385,12 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			return;
 		}
 
-		CDNPurgeMode cdnPurgeMode = cdnCacheTagsContributor.getCDNPurgeMode(
-			baseModel, originalBaseModel);
+		CDNPurgeMode cdnPurgeMode = cdnPurgeModeOverride;
+
+		if (cdnPurgeMode == null) {
+			cdnPurgeMode = cdnCacheTagsContributor.getCDNPurgeMode(
+				baseModel, originalBaseModel);
+		}
 
 		if (cdnPurgeMode == CDNPurgeMode.SKIP) {
 			return;
