@@ -769,18 +769,13 @@ public class AdvancedPermissionChecker extends BasePermissionChecker {
 
 		Group group = GroupLocalServiceUtil.getGroup(groupId);
 
-		if (RoleLocalServiceUtil.hasUserRole(
-				getUserId(), group.getCompanyId(),
-				RoleConstants.PORTAL_CONTENT_REVIEWER, true) ||
-			(group.isSite() &&
-			 UserGroupRoleLocalServiceUtil.hasUserGroupRole(
-				 getUserId(), groupId, RoleConstants.SITE_CONTENT_REVIEWER,
-				 true))) {
-
-			return true;
-		}
-
-		return false;
+		return RoleLocalServiceUtil.hasUserRole(
+			getUserId(), group.getCompanyId(),
+			RoleConstants.PORTAL_CONTENT_REVIEWER, true) ||
+			   (group.isSite() &&
+				UserGroupRoleLocalServiceUtil.hasUserGroupRole(
+					getUserId(), groupId, RoleConstants.SITE_CONTENT_REVIEWER,
+					true));
 	}
 
 	protected boolean isContentReviewerImpl(long companyId, long groupId)
