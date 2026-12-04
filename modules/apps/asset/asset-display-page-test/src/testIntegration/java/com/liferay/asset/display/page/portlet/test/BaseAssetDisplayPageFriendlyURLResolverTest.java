@@ -87,7 +87,9 @@ public class BaseAssetDisplayPageFriendlyURLResolverTest {
 
 	@FeatureFlag("LPD-57283")
 	@Test
-	@TestInfo({"LPD-104242", "LPD-107030", "LPD-107075", "LPD-119207"})
+	@TestInfo(
+		{"LPD-104242", "LPD-107030", "LPD-107075", "LPD-119191", "LPD-119207"}
+	)
 	public void testGetLayoutFriendlyURLComposite() throws Exception {
 		_testGetLayoutFriendlyURLComposite();
 		_testGetLayoutFriendlyURLCompositeLookAndFeel();
@@ -433,10 +435,31 @@ public class BaseAssetDisplayPageFriendlyURLResolverTest {
 		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
 			group.getGroupId(), true);
 
-		_addDisplayPageTemplate(
-			designLibraryGroup.getGroupId(), journalArticle);
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_addDisplayPageTemplate(
+				designLibraryGroup.getGroupId(), journalArticle);
 
 		_assertLayoutFriendlyURLComposite(true, null, journalArticle);
+
+		_updateLookAndFeel(designLibraryGroup, _THEME_ID_MINIUM);
+
+		LayoutSet layoutSet = _updateLookAndFeel(_group, _THEME_ID_SPEEDWELL);
+
+		AssetDisplayPageEntryTestUtil.addAssetDisplayPageEntry(
+			_group.getGroupId(), _getClassNameId(),
+			journalArticle.getResourcePrimKey(),
+			layoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
+			AssetDisplayPageConstants.TYPE_SPECIFIC);
+
+		_assertLayoutFriendlyURLComposite(
+			true, layoutPageTemplateEntry, journalArticle);
+
+		Layout layout = _getLayout(_group.getGroupId(), journalArticle);
+
+		Assert.assertTrue(layout instanceof VirtualLayout);
+		Assert.assertEquals(_group.getGroupId(), layout.getGroupId());
+
+		_assertLookAndFeel(layout, layoutSet);
 	}
 
 	private void _testGetLayoutFriendlyURLCompositeWhenNoDisplayPage()

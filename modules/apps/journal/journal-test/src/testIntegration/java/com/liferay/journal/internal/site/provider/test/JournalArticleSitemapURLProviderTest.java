@@ -6,6 +6,8 @@
 package com.liferay.journal.internal.site.provider.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.asset.display.page.constants.AssetDisplayPageConstants;
+import com.liferay.asset.display.page.service.AssetDisplayPageEntryLocalService;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
@@ -18,6 +20,7 @@ import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.test.util.DisplayPageTemplateTestUtil;
 import com.liferay.layout.seo.service.LayoutSEOEntryLocalService;
+import com.liferay.layout.test.util.DesignLibraryTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -43,6 +46,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
@@ -62,6 +66,7 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReader;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -454,6 +459,75 @@ public class JournalArticleSitemapURLProviderTest {
 		Assert.assertTrue(xml.contains(article2.getUrlTitle() + "</loc>"));
 	}
 
+	@FeatureFlag("LPD-57283")
+	@Test
+	@TestInfo("LPD-119191")
+	public void testJournalArticleSitemapURLProviderWhenDisconnected()
+		throws Exception {
+
+		FeatureFlagTestUtil.invokeFeatureFlagListeners(
+			TestPropsValues.getCompanyId(), true, "LPD-57283");
+
+		Group designLibraryGroup = DesignLibraryTestUtil.addDesignLibraryGroup(
+			_group.getGroupId(), true);
+
+		try {
+			JournalArticle article = JournalTestUtil.addArticleWithWorkflow(
+				_group.getGroupId(), true);
+
+			LayoutPageTemplateEntry layoutPageTemplateEntry =
+				DisplayPageTemplateTestUtil.addDisplayPageTemplate(
+					designLibraryGroup.getGroupId(),
+					_portal.getClassNameId(JournalArticle.class.getName()),
+					article.getDDMStructureKey(), false,
+					WorkflowConstants.STATUS_APPROVED);
+
+			_assetDisplayPageEntryLocalService.addAssetDisplayPageEntry(
+				TestPropsValues.getUserId(), _group.getGroupId(),
+				_portal.getClassNameId(JournalArticle.class.getName()),
+				article.getResourcePrimKey(),
+				layoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
+				AssetDisplayPageConstants.TYPE_SPECIFIC,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+			PermissionChecker permissionChecker =
+				PermissionCheckerFactoryUtil.create(TestPropsValues.getUser());
+			Element rootElement = _getRootElement();
+
+			_visitLayoutSet(permissionChecker, rootElement);
+
+			Assert.assertTrue(rootElement.hasContent());
+
+			_depotEntryGroupRelLocalService.deleteDepotEntryGroupRel(
+				_depotEntryGroupRelLocalService.
+					fetchDepotEntryGroupRelByDepotEntryIdToGroupId(
+						designLibraryGroup.getClassPK(), _group.getGroupId()));
+
+			rootElement = _getRootElement();
+
+			_visitLayoutSet(permissionChecker, rootElement);
+
+			Assert.assertTrue(rootElement.hasContent());
+
+			String friendlyURL = StringUtil.toLowerCase(
+				StringBundler.concat(
+					StringPool.SLASH, _group.getGroupKey(),
+					FriendlyURLResolverConstants.URL_SEPARATOR_JOURNAL_ARTICLE,
+					article.getTitle()));
+
+			for (Element element : rootElement.elements()) {
+				String journalArticleLocalizedURL = element.elementText("loc");
+
+				Assert.assertTrue(
+					journalArticleLocalizedURL.endsWith(friendlyURL));
+			}
+		}
+		finally {
+			_depotEntryLocalService.deleteDepotEntry(
+				designLibraryGroup.getClassPK());
+		}
+	}
+
 	@Test
 	public void testJournalArticleSitemapWithADisabledLanguageId()
 		throws Exception {
@@ -703,6 +777,10 @@ public class JournalArticleSitemapURLProviderTest {
 				originalPermissionChecker);
 		}
 	}
+
+	@Inject
+	private AssetDisplayPageEntryLocalService
+		_assetDisplayPageEntryLocalService;
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
