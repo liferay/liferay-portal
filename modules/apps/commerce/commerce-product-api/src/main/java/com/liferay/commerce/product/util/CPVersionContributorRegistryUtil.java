@@ -5,12 +5,9 @@
 
 package com.liferay.commerce.product.util;
 
-import com.liferay.osgi.util.ServiceTrackerFactory;
+import com.liferay.portal.kernel.module.service.Snapshot;
 
 import java.util.List;
-
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Ethan Bustad
@@ -19,21 +16,21 @@ public class CPVersionContributorRegistryUtil {
 
 	public static CPVersionContributor getCPVersionContributor(String key) {
 		CPVersionContributorRegistry cpVersionContributorRegistry =
-			_serviceTracker.getService();
+			_cpVersionContributorRegistrySnapshot.get();
 
 		return cpVersionContributorRegistry.getCPVersionContributor(key);
 	}
 
 	public static List<CPVersionContributor> getCPVersionContributors() {
 		CPVersionContributorRegistry cpVersionContributorRegistry =
-			_serviceTracker.getService();
+			_cpVersionContributorRegistrySnapshot.get();
 
 		return cpVersionContributorRegistry.getCPVersionContributors();
 	}
 
-	private static final ServiceTracker<?, CPVersionContributorRegistry>
-		_serviceTracker = ServiceTrackerFactory.open(
-			FrameworkUtil.getBundle(CPVersionContributorRegistryUtil.class),
+	private static final Snapshot<CPVersionContributorRegistry>
+		_cpVersionContributorRegistrySnapshot = new Snapshot<>(
+			CPVersionContributorRegistryUtil.class,
 			CPVersionContributorRegistry.class);
 
 }
