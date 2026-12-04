@@ -77,7 +77,7 @@ public class SiteInitializerClientExtension
 
 		if (Validator.isNull(
 				headers.get("Liferay-Client-Extension-Site-Initializer")) ||
-			_isAlreadyProcessed(bundle)) {
+			_isProcessed(bundle)) {
 
 			return null;
 		}
@@ -88,6 +88,8 @@ public class SiteInitializerClientExtension
 
 		try {
 			_initialize(bundle, headers);
+
+			_markProcessed(bundle);
 		}
 		catch (Throwable throwable) {
 			throw new RuntimeException(throwable);
@@ -208,30 +210,35 @@ public class SiteInitializerClientExtension
 		}
 	}
 
-	private boolean _isAlreadyProcessed(Bundle bundle) {
-		String lastModifiedString = String.valueOf(bundle.getLastModified());
-
+	private boolean _isProcessed(Bundle bundle) {
 		File file = bundle.getDataFile(
 			".liferay-client-extension-site-initializer");
 
 		try {
 			if ((file != null) && file.exists() &&
-				Objects.equals(FileUtil.read(file), lastModifiedString)) {
+				Objects.equals(
+					FileUtil.read(file),
+					String.valueOf(bundle.getLastModified()))) {
 
 				return true;
 			}
-
-			if (!file.exists()) {
-				file.createNewFile();
-			}
-
-			FileUtil.write(file, lastModifiedString, true);
 		}
 		catch (IOException ioException) {
 			ReflectionUtil.throwException(ioException);
 		}
 
 		return false;
+	}
+
+	private void _markProcessed(Bundle bundle) throws IOException {
+		File file = bundle.getDataFile(
+			".liferay-client-extension-site-initializer");
+
+		if (!file.exists()) {
+			file.createNewFile();
+		}
+
+		FileUtil.write(file, String.valueOf(bundle.getLastModified()), true);
 	}
 
 	private static final ObjectMapper _objectMapper = new ObjectMapper();
