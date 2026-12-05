@@ -745,9 +745,6 @@
 		</finder>
 	</entity>
 	<exceptions>
-		<exception>Content</exception>
-		<exception>ContentData</exception>
-		<exception>ContentName</exception>
 		<exception>DataProviderInstanceName</exception>
 		<exception>DataProviderInstanceURL</exception>
 		<exception>DuplicateDataProviderInstanceInputParameterName</exception>
