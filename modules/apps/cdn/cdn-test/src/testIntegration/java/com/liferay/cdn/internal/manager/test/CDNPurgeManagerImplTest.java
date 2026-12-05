@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionConfig;
@@ -92,13 +93,17 @@ public class CDNPurgeManagerImplTest {
 
 			Assert.assertTrue(_cdnPurgeManager.isEnabled(companyId));
 
+			String cacheTag1 = RandomTestUtil.randomString();
+			String cacheTag2 = RandomTestUtil.randomString();
+			String cacheTag3 = RandomTestUtil.randomString();
+
 			TransactionInvokerUtil.invoke(
 				_transactionConfig,
 				() -> {
 					_cdnPurgeManager.purgeByCacheTags(
-						Arrays.asList("p1"), companyId);
+						Arrays.asList(cacheTag1), companyId);
 					_cdnPurgeManager.purgeByCacheTags(
-						Arrays.asList("p2"), companyId);
+						Arrays.asList(cacheTag2), companyId);
 
 					Assert.assertNull(_bodies.poll(1, TimeUnit.SECONDS));
 
@@ -110,8 +115,8 @@ public class CDNPurgeManagerImplTest {
 
 			JSONArray jsonArray = jsonObject.getJSONArray("tags");
 
-			Assert.assertEquals("p1", jsonArray.getString(0));
-			Assert.assertEquals("p2", jsonArray.getString(1));
+			Assert.assertEquals(cacheTag1, jsonArray.getString(0));
+			Assert.assertEquals(cacheTag2, jsonArray.getString(1));
 
 			Assert.assertNull(_bodies.poll(2, TimeUnit.SECONDS));
 
@@ -121,7 +126,7 @@ public class CDNPurgeManagerImplTest {
 					_transactionConfig,
 					() -> {
 						_cdnPurgeManager.purgeByCacheTags(
-							Arrays.asList("p3"), companyId);
+							Arrays.asList(cacheTag3), companyId);
 
 						throw new IllegalStateException();
 					}));
@@ -142,7 +147,8 @@ public class CDNPurgeManagerImplTest {
 
 			Assert.assertFalse(_cdnPurgeManager.isEnabled(companyId));
 
-			_cdnPurgeManager.purgeByCacheTags(Arrays.asList("p1"), companyId);
+			_cdnPurgeManager.purgeByCacheTags(
+				Arrays.asList(RandomTestUtil.randomString()), companyId);
 
 			Assert.assertNull(_bodies.poll(2, TimeUnit.SECONDS));
 		}

@@ -320,8 +320,13 @@ public class CDNPurgeManagerImplTest {
 			null);
 		_cdnPurgeManagerImpl.purge(depotGroupBaseModel, null);
 		_cdnPurgeManagerImpl.purge(companyGroupBaseModel, null);
+
+		String cacheTag1 = RandomTestUtil.randomString();
+		String cacheTag2 = RandomTestUtil.randomString();
+		String cacheTag3 = RandomTestUtil.randomString();
+
 		_cdnPurgeManagerImpl.purgeByCacheTags(
-			Arrays.asList("a", "b", "c"), _COMPANY_ID);
+			Arrays.asList(cacheTag1, cacheTag2, cacheTag3), _COMPANY_ID);
 
 		long otherGroupId = RandomTestUtil.randomLong();
 
@@ -333,13 +338,14 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("a", "b"), _COMPANY_ID, true
+			Arrays.asList(cacheTag1, cacheTag2), _COMPANY_ID, true
 		);
 
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("c", _NAMESPACE + "layout" + plid), _COMPANY_ID, true
+			Arrays.asList(cacheTag3, _NAMESPACE + "layout" + plid), _COMPANY_ID,
+			true
 		);
 
 		Mockito.verify(
@@ -393,10 +399,14 @@ public class CDNPurgeManagerImplTest {
 			200
 		);
 
+		String cacheTag1 = RandomTestUtil.randomString();
+		String cacheTag2 = RandomTestUtil.randomString();
+		String cacheTag3 = RandomTestUtil.randomString();
+
 		_cdnPurgeManagerImpl.purgeByCacheTags(
-			Arrays.asList("a", "b"), _COMPANY_ID);
+			Arrays.asList(cacheTag1, cacheTag2), _COMPANY_ID);
 		_cdnPurgeManagerImpl.purgeByCacheTags(
-			Arrays.asList("b", "c"), _COMPANY_ID);
+			Arrays.asList(cacheTag2, cacheTag3), _COMPANY_ID);
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Collections.emptyList(), _COMPANY_ID);
 
@@ -408,25 +418,28 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("a", "b"), _COMPANY_ID, true
+			Arrays.asList(cacheTag1, cacheTag2), _COMPANY_ID, true
 		);
 
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("c"), _COMPANY_ID, true
+			Arrays.asList(cacheTag3), _COMPANY_ID, true
 		);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("d"), _COMPANY_ID);
+		String cacheTag4 = RandomTestUtil.randomString();
+
+		_cdnPurgeManagerImpl.purgeByCacheTags(
+			Arrays.asList(cacheTag4), _COMPANY_ID);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("d"), _COMPANY_ID, true
+			Arrays.asList(cacheTag4), _COMPANY_ID, true
 		);
 	}
 
@@ -440,7 +453,10 @@ public class CDNPurgeManagerImplTest {
 			503
 		);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("a"), _COMPANY_ID);
+		String cacheTag1 = RandomTestUtil.randomString();
+
+		_cdnPurgeManagerImpl.purgeByCacheTags(
+			Arrays.asList(cacheTag1), _COMPANY_ID);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 		_runScheduledRunnable(1000);
@@ -450,7 +466,7 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider, Mockito.times(4)
 		).purgeByCacheTags(
-			Arrays.asList("a"), _COMPANY_ID, true
+			Arrays.asList(cacheTag1), _COMPANY_ID, true
 		);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
@@ -466,7 +482,10 @@ public class CDNPurgeManagerImplTest {
 			403
 		);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("b"), _COMPANY_ID);
+		String cacheTag2 = RandomTestUtil.randomString();
+
+		_cdnPurgeManagerImpl.purgeByCacheTags(
+			Arrays.asList(cacheTag2), _COMPANY_ID);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 		_runScheduledRunnable(1000);
@@ -475,7 +494,7 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider, Mockito.times(3)
 		).purgeByCacheTags(
-			Arrays.asList("b"), _COMPANY_ID, true
+			Arrays.asList(cacheTag2), _COMPANY_ID, true
 		);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
@@ -487,7 +506,10 @@ public class CDNPurgeManagerImplTest {
 			503
 		);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("c"), _COMPANY_ID);
+		String cacheTag3 = RandomTestUtil.randomString();
+
+		_cdnPurgeManagerImpl.purgeByCacheTags(
+			Arrays.asList(cacheTag3), _COMPANY_ID);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 
@@ -502,7 +524,7 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("c"), _COMPANY_ID, true
+			Arrays.asList(cacheTag3), _COMPANY_ID, true
 		);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
@@ -519,7 +541,9 @@ public class CDNPurgeManagerImplTest {
 
 		_cdnPurgeManagerImpl.purgeAll(_COMPANY_ID);
 		_cdnPurgeManagerImpl.purgeByCacheTags(
-			Arrays.asList("a", "b"), _COMPANY_ID);
+			Arrays.asList(
+				RandomTestUtil.randomString(), RandomTestUtil.randomString()),
+			_COMPANY_ID);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
 	}
@@ -534,21 +558,28 @@ public class CDNPurgeManagerImplTest {
 			200
 		);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("a"), _COMPANY_ID);
+		String cacheTag1 = RandomTestUtil.randomString();
+
+		_cdnPurgeManagerImpl.purgeByCacheTags(
+			Arrays.asList(cacheTag1), _COMPANY_ID);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("a"), _COMPANY_ID, true
+			Arrays.asList(cacheTag1), _COMPANY_ID, true
 		);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("b"), _COMPANY_ID);
+		String cacheTag2 = RandomTestUtil.randomString();
+
+		_cdnPurgeManagerImpl.purgeByCacheTags(
+			Arrays.asList(cacheTag2), _COMPANY_ID);
 
 		Mockito.clearInvocations(_cdnProvider);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("a"), _COMPANY_ID);
+		_cdnPurgeManagerImpl.purgeByCacheTags(
+			Arrays.asList(cacheTag1), _COMPANY_ID);
 
 		_runScheduledRunnable(_COALESCE_WINDOW_MS);
 
@@ -559,7 +590,7 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("b", "a"), _COMPANY_ID, true
+			Arrays.asList(cacheTag2, cacheTag1), _COMPANY_ID, true
 		);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
@@ -570,15 +601,20 @@ public class CDNPurgeManagerImplTest {
 			0L
 		);
 
-		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("c"), _COMPANY_ID);
-		_cdnPurgeManagerImpl.purgeByCacheTags(Arrays.asList("d"), _COMPANY_ID);
+		String cacheTag3 = RandomTestUtil.randomString();
+		String cacheTag4 = RandomTestUtil.randomString();
+
+		_cdnPurgeManagerImpl.purgeByCacheTags(
+			Arrays.asList(cacheTag3), _COMPANY_ID);
+		_cdnPurgeManagerImpl.purgeByCacheTags(
+			Arrays.asList(cacheTag4), _COMPANY_ID);
 
 		_runScheduledRunnable(0);
 
 		Mockito.verify(
 			_cdnProvider
 		).purgeByCacheTags(
-			Arrays.asList("c", "d"), _COMPANY_ID, true
+			Arrays.asList(cacheTag3, cacheTag4), _COMPANY_ID, true
 		);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
