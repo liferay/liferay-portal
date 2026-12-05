@@ -6,7 +6,7 @@
 package com.liferay.cdn.internal.osgi.util.tracker;
 
 import com.liferay.cdn.cache.tag.contributor.CDNCacheTagsContributor;
-import com.liferay.cdn.internal.model.listener.CDNModelListener;
+import com.liferay.cdn.internal.model.listener.CDNPurgeModelListener;
 import com.liferay.cdn.manager.CDNPurgeManager;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.ModelListener;
@@ -68,7 +68,7 @@ public class CDNCacheTagsContributorServiceTrackerCustomizerTest {
 			_bundleContext, Mockito.times(1)
 		).registerService(
 			Mockito.eq(ModelListener.class.getName()),
-			Mockito.any(CDNModelListener.class), Mockito.isNull()
+			Mockito.any(CDNPurgeModelListener.class), Mockito.isNull()
 		);
 
 		_testAddingServiceWithInvalidModelClass(null);
@@ -87,7 +87,7 @@ public class CDNCacheTagsContributorServiceTrackerCustomizerTest {
 			_bundleContext
 		).registerService(
 			Mockito.eq(ModelListener.class.getName()),
-			Mockito.any(CDNModelListener.class), Mockito.isNull()
+			Mockito.any(CDNPurgeModelListener.class), Mockito.isNull()
 		);
 
 		ServiceReference<CDNCacheTagsContributor<?>> firstServiceReference =

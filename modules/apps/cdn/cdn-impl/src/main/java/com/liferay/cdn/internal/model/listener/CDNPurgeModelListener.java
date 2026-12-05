@@ -12,10 +12,10 @@ import com.liferay.portal.kernel.model.BaseModelListener;
 /**
  * @author Gianmarco Brunialti Masera
  */
-public class CDNModelListener<T extends BaseModel<T>>
+public class CDNPurgeModelListener<T extends BaseModel<T>>
 	extends BaseModelListener<T> {
 
-	public CDNModelListener(
+	public CDNPurgeModelListener(
 		CDNPurgeManager cdnPurgeManager, Class<T> modelClass) {
 
 		_cdnPurgeManager = cdnPurgeManager;

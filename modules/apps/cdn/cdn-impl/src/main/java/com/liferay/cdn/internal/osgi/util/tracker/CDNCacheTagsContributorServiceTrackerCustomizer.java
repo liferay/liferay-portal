@@ -6,7 +6,7 @@
 package com.liferay.cdn.internal.osgi.util.tracker;
 
 import com.liferay.cdn.cache.tag.contributor.CDNCacheTagsContributor;
-import com.liferay.cdn.internal.model.listener.CDNModelListener;
+import com.liferay.cdn.internal.model.listener.CDNPurgeModelListener;
 import com.liferay.cdn.manager.CDNPurgeManager;
 import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.petra.string.StringBundler;
@@ -69,7 +69,8 @@ public class CDNCacheTagsContributorServiceTrackerCustomizer
 				modelClassName,
 				_bundleContext.registerService(
 					ModelListener.class.getName(),
-					_createCDNModelListener(cdnCacheTagsContributor), null));
+					_createCDNPurgeModelListener(cdnCacheTagsContributor),
+					null));
 		}
 
 		return modelClassName;
@@ -113,11 +114,11 @@ public class CDNCacheTagsContributorServiceTrackerCustomizer
 		_serviceTracker.close();
 	}
 
-	private <T extends BaseModel<T>> CDNModelListener<T>
-		_createCDNModelListener(
+	private <T extends BaseModel<T>> CDNPurgeModelListener<T>
+		_createCDNPurgeModelListener(
 			CDNCacheTagsContributor<T> cdnCacheTagsContributor) {
 
-		return new CDNModelListener<>(
+		return new CDNPurgeModelListener<>(
 			_cdnPurgeManager, cdnCacheTagsContributor.getModelClass());
 	}
 
