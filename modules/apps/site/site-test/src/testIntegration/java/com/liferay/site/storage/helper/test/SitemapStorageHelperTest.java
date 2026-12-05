@@ -6,7 +6,10 @@
 package com.liferay.site.storage.helper.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.document.library.kernel.store.DLStore;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -14,6 +17,7 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -143,6 +147,76 @@ public class SitemapStorageHelperTest {
 				companyId, _group2.getGroupId()));
 	}
 
+	@Test
+	public void testGetSitemapInputStream() throws Exception {
+		long companyId = TestPropsValues.getCompanyId();
+
+		String xml1 = RandomTestUtil.randomString();
+
+		_sitemapStorageHelper.storeSitemapFile(
+			companyId, _group1.getGroupId(), xml1);
+
+		Assert.assertEquals(
+			xml1,
+			StringUtil.read(
+				_sitemapStorageHelper.getSitemapInputStream(
+					companyId, _group1.getGroupId())));
+
+		_dlStore.deleteFile(
+			companyId, CompanyConstants.SYSTEM,
+			_getSitemapFileName(_group1.getGroupId()));
+
+		Assert.assertTrue(
+			_sitemapStorageHelper.hasSitemapFile(
+				companyId, _group1.getGroupId()));
+		Assert.assertEquals(
+			xml1,
+			StringUtil.read(
+				_sitemapStorageHelper.getSitemapInputStream(
+					companyId, _group1.getGroupId())));
+
+		String xml2 = RandomTestUtil.randomString();
+
+		_sitemapStorageHelper.storeSitemapFile(
+			companyId, _group1.getGroupId(), xml2);
+
+		Assert.assertEquals(
+			xml2,
+			StringUtil.read(
+				_sitemapStorageHelper.getSitemapInputStream(
+					companyId, _group1.getGroupId())));
+
+		_sitemapStorageHelper.deleteSitemaps(companyId, _group1.getGroupId());
+
+		Assert.assertFalse(
+			_sitemapStorageHelper.hasSitemapFile(
+				companyId, _group1.getGroupId()));
+	}
+
+	@Test
+	public void testGetSitemapInputStreamWithLargeFile() throws Exception {
+		long companyId = TestPropsValues.getCompanyId();
+
+		String xml = RandomTestUtil.randomString((1024 * 1024) + 1);
+
+		_sitemapStorageHelper.storeSitemapFile(
+			companyId, _group1.getGroupId(), xml);
+
+		Assert.assertEquals(
+			xml,
+			StringUtil.read(
+				_sitemapStorageHelper.getSitemapInputStream(
+					companyId, _group1.getGroupId())));
+
+		_dlStore.deleteFile(
+			companyId, CompanyConstants.SYSTEM,
+			_getSitemapFileName(_group1.getGroupId()));
+
+		Assert.assertFalse(
+			_sitemapStorageHelper.hasSitemapFile(
+				companyId, _group1.getGroupId()));
+	}
+
 	private void _assertHasSitemapFiles(
 			boolean expected, long companyId, long groupId)
 		throws Exception {
@@ -163,6 +237,10 @@ public class SitemapStorageHelperTest {
 		}
 	}
 
+	private String _getSitemapFileName(long groupId) {
+		return StringBundler.concat("sitemaps/", groupId, "/sitemap-index.xml");
+	}
+
 	private void _storeSitemapFiles(long companyId, long groupId)
 		throws Exception {
 
@@ -180,6 +258,9 @@ public class SitemapStorageHelperTest {
 
 		_assertHasSitemapFiles(true, companyId, groupId);
 	}
+
+	@Inject
+	private DLStore _dlStore;
 
 	@DeleteAfterTestRun
 	private Group _group1;
