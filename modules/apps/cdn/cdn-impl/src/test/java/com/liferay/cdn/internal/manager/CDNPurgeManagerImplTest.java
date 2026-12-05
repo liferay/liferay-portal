@@ -165,7 +165,7 @@ public class CDNPurgeManagerImplTest {
 
 		_cdnPurgeManagerImpl.purge(baseModel, originalBaseModel);
 
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
 			_cdnCacheTagsContributor
@@ -240,8 +240,8 @@ public class CDNPurgeManagerImplTest {
 
 		_cdnPurgeManagerImpl.purge(_mockBaseModel(otherGroupId, plid), null);
 
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
 			_cdnProvider
@@ -311,7 +311,7 @@ public class CDNPurgeManagerImplTest {
 
 		_cdnPurgeManagerImpl.purge(depotGroupBaseModel, null);
 
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
 			_cdnProvider
@@ -362,7 +362,7 @@ public class CDNPurgeManagerImplTest {
 
 		_cdnPurgeManagerImpl.purge(otherDepotGroupBaseModel, null);
 
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
 			_cdnProvider
@@ -385,8 +385,8 @@ public class CDNPurgeManagerImplTest {
 			Arrays.asList("a", "b"), _COMPANY_ID);
 		_cdnPurgeManagerImpl.purgeAll(_COMPANY_ID);
 
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
 			_cdnProvider
@@ -426,8 +426,8 @@ public class CDNPurgeManagerImplTest {
 
 		Mockito.verifyNoInteractions(_cdnProvider);
 
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
 			_cdnProvider
@@ -448,7 +448,7 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag4), _COMPANY_ID);
 
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
 			_cdnProvider
@@ -472,10 +472,10 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag1), _COMPANY_ID);
 
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
-		_runScheduledRunnable(1000);
-		_runScheduledRunnable(2000);
-		_runScheduledRunnable(4000);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(1000);
+		_flushScheduledPurge(2000);
+		_flushScheduledPurge(4000);
 
 		Mockito.verify(
 			_cdnProvider, Mockito.times(4)
@@ -501,9 +501,9 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag2), _COMPANY_ID);
 
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
-		_runScheduledRunnable(1000);
-		_runScheduledRunnable(2000);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(1000);
+		_flushScheduledPurge(2000);
 
 		Mockito.verify(
 			_cdnProvider, Mockito.times(3)
@@ -525,7 +525,7 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag3), _COMPANY_ID);
 
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
 
 		Mockito.when(
 			_cdnProvider.getKey()
@@ -533,7 +533,7 @@ public class CDNPurgeManagerImplTest {
 			RandomTestUtil.randomString()
 		);
 
-		_runScheduledRunnable(1000);
+		_flushScheduledPurge(1000);
 
 		Mockito.verify(
 			_cdnProvider
@@ -572,7 +572,7 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag1), _COMPANY_ID);
 
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
 			_cdnProvider
@@ -590,11 +590,11 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag1), _COMPANY_ID);
 
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
 
 		Mockito.verifyNoInteractions(_cdnProvider);
 
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
 			_cdnProvider
@@ -618,7 +618,7 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag4), _COMPANY_ID);
 
-		_runScheduledRunnable(0);
+		_flushScheduledPurge(0);
 
 		Mockito.verify(
 			_cdnProvider
@@ -771,8 +771,8 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purge(
 			_mockBaseModel(groupId, hardPurgePlid), null);
 
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
 			_cdnProvider
@@ -811,7 +811,7 @@ public class CDNPurgeManagerImplTest {
 
 		_cdnPurgeManagerImpl.purge(baseModel, CDNPurgeMode.HARD, null);
 
-		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW_MS);
 
 		Mockito.verify(
 			_cdnProvider
@@ -846,6 +846,24 @@ public class CDNPurgeManagerImplTest {
 		);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
+	}
+
+	private void _flushScheduledPurge(long delay) {
+		ArgumentCaptor<Runnable> argumentCaptor = ArgumentCaptor.forClass(
+			Runnable.class);
+
+		Mockito.verify(
+			_scheduledExecutorService
+		).schedule(
+			argumentCaptor.capture(), Mockito.eq(delay),
+			Mockito.eq(TimeUnit.MILLISECONDS)
+		);
+
+		Mockito.clearInvocations(_scheduledExecutorService);
+
+		Runnable runnable = argumentCaptor.getValue();
+
+		runnable.run();
 	}
 
 	private BaseModel<?> _mockBaseModel(long groupId, long... plids)
@@ -943,24 +961,6 @@ public class CDNPurgeManagerImplTest {
 		);
 
 		return infoSearchClassMapperRegistry;
-	}
-
-	private void _runScheduledRunnable(long delay) {
-		ArgumentCaptor<Runnable> argumentCaptor = ArgumentCaptor.forClass(
-			Runnable.class);
-
-		Mockito.verify(
-			_scheduledExecutorService
-		).schedule(
-			argumentCaptor.capture(), Mockito.eq(delay),
-			Mockito.eq(TimeUnit.MILLISECONDS)
-		);
-
-		Mockito.clearInvocations(_scheduledExecutorService);
-
-		Runnable runnable = argumentCaptor.getValue();
-
-		runnable.run();
 	}
 
 	private void _setUpCDNConfiguration() throws Exception {
