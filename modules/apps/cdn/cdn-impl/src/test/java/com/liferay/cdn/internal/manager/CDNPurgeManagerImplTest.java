@@ -125,15 +125,15 @@ public class CDNPurgeManagerImplTest {
 		Assert.assertFalse(_cdnPurgeManagerImpl.isEnabled(_COMPANY_ID));
 
 		Mockito.when(
-			_cdnConfiguration.providerKey()
-		).thenReturn(
-			_PROVIDER_KEY
-		);
-
-		Mockito.when(
 			_cdnConfiguration.enabled()
 		).thenReturn(
 			false
+		);
+
+		Mockito.when(
+			_cdnConfiguration.providerKey()
+		).thenReturn(
+			_PROVIDER_KEY
 		);
 
 		Assert.assertFalse(_cdnPurgeManagerImpl.isEnabled(_COMPANY_ID));
@@ -156,10 +156,10 @@ public class CDNPurgeManagerImplTest {
 			200
 		);
 
-		long groupId = RandomTestUtil.randomLong();
 		long plid = RandomTestUtil.randomLong();
 
-		BaseModel<?> baseModel = _mockBaseModel(groupId, plid);
+		BaseModel<?> baseModel = _mockBaseModel(
+			RandomTestUtil.randomLong(), plid);
 
 		BaseModel<?> originalBaseModel = Mockito.mock(BaseModel.class);
 
@@ -178,39 +178,6 @@ public class CDNPurgeManagerImplTest {
 		).purgeByCacheTags(
 			Arrays.asList(_NAMESPACE + "layout" + plid), _COMPANY_ID, true
 		);
-
-		_cdnPurgeManagerImpl.purge(null, null);
-
-		BaseModel<?> userBaseModel = Mockito.mock(BaseModel.class);
-
-		Mockito.doReturn(
-			User.class
-		).when(
-			userBaseModel
-		).getModelClass();
-
-		_cdnPurgeManagerImpl.purge(userBaseModel, userBaseModel);
-
-		_cdnPurgeManagerImpl.purge(_mockBaseModel(groupId), null);
-
-		try (SafeCloseable safeCloseable =
-				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
-					RandomTestUtil.randomLong())) {
-
-			_cdnPurgeManagerImpl.purge(baseModel, originalBaseModel);
-		}
-
-		Group group = _groupLocalService.fetchGroup(groupId);
-
-		Mockito.when(
-			group.isStagingGroup()
-		).thenReturn(
-			true
-		);
-
-		_cdnPurgeManagerImpl.purge(null, baseModel);
-
-		Mockito.verifyNoInteractions(_scheduledExecutorService);
 	}
 
 	@Test
@@ -658,6 +625,81 @@ public class CDNPurgeManagerImplTest {
 		).purgeByCacheTags(
 			Arrays.asList(cacheTag3, cacheTag4), _COMPANY_ID, true
 		);
+
+		Mockito.verifyNoInteractions(_scheduledExecutorService);
+	}
+
+	@Test
+	@TestInfo("LPD-118900")
+	public void testPurgeSkipsOutsideProductionMode() throws Exception {
+		BaseModel<?> baseModel = _mockBaseModel(
+			RandomTestUtil.randomLong(), RandomTestUtil.randomLong());
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					RandomTestUtil.randomLong())) {
+
+			_cdnPurgeManagerImpl.purge(baseModel, null);
+		}
+
+		Mockito.verifyNoInteractions(_scheduledExecutorService);
+	}
+
+	@Test
+	@TestInfo("LPD-118900")
+	public void testPurgeSkipsStagingGroups() throws Exception {
+		long groupId = RandomTestUtil.randomLong();
+
+		BaseModel<?> baseModel = _mockBaseModel(
+			groupId, RandomTestUtil.randomLong());
+
+		Group group = _groupLocalService.fetchGroup(groupId);
+
+		Mockito.when(
+			group.isStagingGroup()
+		).thenReturn(
+			true
+		);
+
+		_cdnPurgeManagerImpl.purge(baseModel, null);
+
+		Mockito.verifyNoInteractions(_scheduledExecutorService);
+	}
+
+	@Test
+	@TestInfo("LPD-118900")
+	public void testPurgeSkipsWhenBothModelsAreNull() throws Exception {
+		_cdnPurgeManagerImpl.purge(null, null);
+
+		Mockito.verifyNoInteractions(_scheduledExecutorService);
+	}
+
+	@Test
+	@TestInfo("LPD-118900")
+	public void testPurgeSkipsWhenNoContributorIsRegisteredForModelClass()
+		throws Exception {
+
+		BaseModel<?> userBaseModel = Mockito.mock(BaseModel.class);
+
+		Mockito.doReturn(
+			User.class
+		).when(
+			userBaseModel
+		).getModelClass();
+
+		_cdnPurgeManagerImpl.purge(userBaseModel, null);
+
+		Mockito.verifyNoInteractions(_scheduledExecutorService);
+	}
+
+	@Test
+	@TestInfo("LPD-118900")
+	public void testPurgeSkipsWhenTheContributorEmitsNoCacheTags()
+		throws Exception {
+
+		BaseModel<?> baseModel = _mockBaseModel(RandomTestUtil.randomLong());
+
+		_cdnPurgeManagerImpl.purge(baseModel, null);
 
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
 	}
