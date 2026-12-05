@@ -189,7 +189,7 @@ public class ContentPageEditorPortletTest {
 		return themeDisplay;
 	}
 
-	private ContentPageEditorPortlet _contentPageEditorPortlet =
+	private final ContentPageEditorPortlet _contentPageEditorPortlet =
 		new ContentPageEditorPortlet();
 	private final LayoutPermission _layoutPermission = Mockito.mock(
 		LayoutPermission.class);
