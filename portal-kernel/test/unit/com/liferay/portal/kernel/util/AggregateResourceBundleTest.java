@@ -5,8 +5,11 @@
 
 package com.liferay.portal.kernel.util;
 
+import java.util.Collections;
+import java.util.Enumeration;
 import java.util.ListResourceBundle;
 import java.util.ResourceBundle;
+import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -41,6 +44,44 @@ public class AggregateResourceBundleTest {
 
 		Assert.assertEquals(
 			"valueB", aggregateResourceBundle.getString("keyB"));
+	}
+
+	@Test
+	public void testHandleGetObject() {
+		ResourceBundle keyOnlyResourceBundle = new ResourceBundle() {
+
+			@Override
+			public Enumeration<String> getKeys() {
+				return Collections.enumeration(handleKeySet());
+			}
+
+			@Override
+			protected Object handleGetObject(String key) {
+				return null;
+			}
+
+			@Override
+			protected Set<String> handleKeySet() {
+				return SetUtil.fromArray("keyC");
+			}
+
+		};
+
+		AggregateResourceBundle aggregateResourceBundle =
+			new AggregateResourceBundle(
+				new AggregateResourceBundle(
+					keyOnlyResourceBundle,
+					createResourceBundle("keyA", "valueA")),
+				createResourceBundle(
+					"keyA", "valueA2", "keyB", "valueB", "keyC", "valueC"));
+
+		Assert.assertEquals(
+			"valueA", aggregateResourceBundle.handleGetObject("keyA"));
+		Assert.assertEquals(
+			"valueB", aggregateResourceBundle.handleGetObject("keyB"));
+		Assert.assertEquals(
+			"valueC", aggregateResourceBundle.handleGetObject("keyC"));
+		Assert.assertNull(aggregateResourceBundle.handleGetObject("keyD"));
 	}
 
 	@Test
