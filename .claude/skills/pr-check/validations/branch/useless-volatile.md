@@ -1,6 +1,6 @@
 # Useless Volatile
 
-Flags a `volatile` that the branch adds to a private instance field of an OSGi Declarative Services `@Component` class when the field is written only while the component activates. SCR publishes the activated instance safely to every thread that obtains the component, so a field assigned only in its initializer, a constructor, or an `@Activate` method needs no `volatile`, and the modifier only costs a memory barrier on every read. A field that a `@Modified` method assigns is the opposite case: it changes while other threads use the component, so it needs `volatile`, and Source Formatter's `JavaVariableTypeCheck` adds the modifier there and keeps it.
+Flags a `volatile` that the branch adds to a private instance field of an OSGi Declarative Services `@Component` class when the field is written only while the component activates. SCR publishes the activated instance safely to every thread that obtains the component, so a field assigned only in its initializer, a constructor, or an `@Activate` method needs no `volatile`, and the modifier does nothing but add a memory barrier to every read. A field that a `@Modified` method assigns is the opposite case: it changes while other threads use the component, so it needs `volatile`, and Source Formatter's `JavaVariableTypeCheck` adds the modifier there and keeps it.
 
 ## Source Formatter Candidate
 
@@ -16,7 +16,7 @@ This validation stands in for a Source Formatter check. Source Formatter catches
 
 ## Command
 
-This check is static and needs no build. It walks each changed Java file, skips generated files and files without a class level `@Component` annotation, and prints each line the branch adds that declares a `volatile` field without `static` or `final`. A field whose declaration the branch leaves alone can still turn useless when the branch deletes the last assignment outside activation, so for a file whose diff removes a `@Modified` line, it also prints every such `volatile` field of the file. It uses `command grep` so each file is searched by the system grep rather than the shell's `grep` wrapper, which some environments route to another tool with its own defaults.
+This check is static and needs no build. It walks each changed Java file, skips generated files and files without a class level `@Component` annotation, and prints each line the branch adds that declares a `volatile` field without `static` or `final`. The pattern allows exactly one whitespace character before `private`, so it matches only the fields of the top level class, which Source Formatter indents with one tab, and skips the fields of nested classes. A field whose declaration the branch leaves alone can still turn useless when the branch deletes the last assignment outside activation, so for a file whose diff removes a `@Modified` line, it also prints every such `volatile` field of the file. It uses `command grep` so each file is searched by the system grep rather than the shell's `grep` wrapper, which some environments route to another tool with its own defaults.
 
 A generated file carries the `@generated` Javadoc marker that Service Builder and the other code generators stamp on every file they produce. The scan matches it case insensitively, so the `@Generated` annotation on REST Builder output is covered too, and any file carrying it is excluded before the scan.
 
@@ -102,7 +102,7 @@ Report every finding as a FAIL and return the block below as the failure note.
 ```markdown
 **A component field is written only during activation but is declared `volatile`.** SCR publishes the activated instance safely to every thread that obtains the component, so the field needs no `volatile`. Remove the modifier. Keep it only when a `@Modified` method, a `@Deactivate` method, a bind method, or code that runs after activation assigns the field.
 
-| File | Line | Field | Assigned in |
+| File | Line | Field | Assigned In |
 | --- | --- | --- | --- |
 | <file> | <line> | <field> | <methods> |
 ```
