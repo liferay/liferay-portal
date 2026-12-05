@@ -71,7 +71,7 @@ public class VulcanPropertyFilter
 			_restrictFieldNames = restrictFieldNames;
 
 			for (String restrictFieldName : restrictFieldNames) {
-				_restrictFieldNameLastSegments.add(
+				_restrictPropertyNames.add(
 					restrictFieldName.substring(
 						restrictFieldName.lastIndexOf(CharPool.PERIOD) + 1));
 			}
@@ -145,7 +145,7 @@ public class VulcanPropertyFilter
 		String name = propertyWriter.getName();
 
 		if (_fieldNames.isEmpty() && (name.indexOf(CharPool.PERIOD) == -1) &&
-			!_restrictFieldNameLastSegments.contains(name)) {
+			!_restrictPropertyNames.contains(name)) {
 
 			return _hasUnsafeSupplierValue(propertyWriter);
 		}
@@ -203,7 +203,7 @@ public class VulcanPropertyFilter
 	}
 
 	private final Set<String> _fieldNames;
-	private final Set<String> _restrictFieldNameLastSegments = new HashSet<>();
 	private final Set<String> _restrictFieldNames;
+	private final Set<String> _restrictPropertyNames = new HashSet<>();
 
 }
