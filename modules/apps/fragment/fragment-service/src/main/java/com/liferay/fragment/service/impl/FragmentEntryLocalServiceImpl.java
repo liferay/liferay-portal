@@ -5,6 +5,7 @@
 
 package com.liferay.fragment.service.impl;
 
+import com.liferay.batch.engine.thread.local.BatchEngineThreadLocal;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.model.DepotEntryGroupRel;
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
@@ -332,7 +333,9 @@ public class FragmentEntryLocalServiceImpl
 	public FragmentEntry deleteFragmentEntry(FragmentEntry fragmentEntry)
 		throws PortalException {
 
-		if (!GroupThreadLocal.isDeleteInProcess() &&
+		if ((!BatchEngineThreadLocal.isBatchImportInProcess() ||
+			 !ExportImportThreadLocal.isLayoutDataDeletionImportInProcess()) &&
+			!GroupThreadLocal.isDeleteInProcess() &&
 			(fragmentEntry.getUsageCount() > 0)) {
 
 			throw new RequiredFragmentEntryException();
