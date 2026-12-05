@@ -5,9 +5,11 @@
 
 package com.liferay.portal.kernel.util;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
@@ -19,7 +21,7 @@ import java.util.Set;
 public class AggregateResourceBundle extends ResourceBundle {
 
 	public AggregateResourceBundle(ResourceBundle... resourceBundles) {
-		_resourceBundles = resourceBundles;
+		_resourceBundles = _flatten(resourceBundles);
 	}
 
 	@Override
@@ -89,6 +91,39 @@ public class AggregateResourceBundle extends ResourceBundle {
 		}
 
 		return _keys;
+	}
+
+	private ResourceBundle[] _flatten(ResourceBundle[] resourceBundles) {
+		List<ResourceBundle> flatResourceBundles = null;
+
+		for (int i = 0; i < resourceBundles.length; i++) {
+			ResourceBundle resourceBundle = resourceBundles[i];
+
+			if (resourceBundle instanceof
+					AggregateResourceBundle aggregateResourceBundle) {
+
+				if (flatResourceBundles == null) {
+					flatResourceBundles = new ArrayList<>();
+
+					for (int j = 0; j < i; j++) {
+						flatResourceBundles.add(resourceBundles[j]);
+					}
+				}
+
+				Collections.addAll(
+					flatResourceBundles,
+					aggregateResourceBundle._resourceBundles);
+			}
+			else if (flatResourceBundles != null) {
+				flatResourceBundles.add(resourceBundle);
+			}
+		}
+
+		if (flatResourceBundles == null) {
+			return resourceBundles;
+		}
+
+		return flatResourceBundles.toArray(new ResourceBundle[0]);
 	}
 
 	private volatile Set<String> _keys;
