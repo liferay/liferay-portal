@@ -43,7 +43,6 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.users.admin.test.util.search.OrganizationBlueprint.OrganizationBlueprintBuilder;
-import com.liferay.users.admin.test.util.search.UserBlueprintImpl.UserBlueprintBuilderImpl;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -187,10 +186,8 @@ public class UserSearchFixture {
 		return user;
 	}
 
-	public User addUser(
-		UserBlueprint.UserBlueprintBuilder userBlueprintBuilder) {
-
-		User user = _addUser(userBlueprintBuilder);
+	public User addUser(UserBlueprint.Builder builder) {
+		User user = _addUser(builder);
 
 		_users.add(user);
 
@@ -240,9 +237,26 @@ public class UserSearchFixture {
 		return searchContext;
 	}
 
-	public UserBlueprint.UserBlueprintBuilder getTestUserBlueprintBuilder() {
-		UserBlueprint.UserBlueprintBuilder userBlueprintBuilder =
-			new UserBlueprintBuilderImpl();
+	public String getTestEmailAddress() {
+		return RandomTestUtil.randomString() + RandomTestUtil.nextLong() +
+			"@liferay.com";
+	}
+
+	public String getTestScreenName() {
+		return RandomTestUtil.randomString(
+			NumericStringRandomizerBumper.INSTANCE,
+			UniqueStringRandomizerBumper.INSTANCE);
+	}
+
+	public UserBlueprint.Builder getTestUserBlueprintBuilder() {
+		return getTestUserBlueprintBuilder(
+			getTestEmailAddress(), RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), getTestScreenName());
+	}
+
+	public UserBlueprint.Builder getTestUserBlueprintBuilder(
+		String emailAddress, String firstName, String lastName,
+		String screenName) {
 
 		long companyId = getTestCompanyId();
 		long groupId = getTestGroupId();
@@ -258,31 +272,14 @@ public class UserSearchFixture {
 			}
 		};
 
-		return userBlueprintBuilder.autoPassword(
+		UserBlueprint.Builder builder = new UserBlueprint.Builder(
+			1, Calendar.JANUARY, 1970, companyId, emailAddress, firstName,
+			lastName, screenName);
+
+		return builder.autoPassword(
 			true
-		).birthdayMonth(
-			Calendar.JANUARY
-		).birthdayDay(
-			1
-		).birthdayYear(
-			1970
-		).companyId(
-			companyId
-		).emailAddress(
-			RandomTestUtil.randomString() + RandomTestUtil.nextLong() +
-				"@liferay.com"
-		).userId(
-			userId
-		).screenName(
-			RandomTestUtil.randomString(
-				NumericStringRandomizerBumper.INSTANCE,
-				UniqueStringRandomizerBumper.INSTANCE)
 		).locale(
 			LocaleUtil.getDefault()
-		).firstName(
-			RandomTestUtil.randomString()
-		).lastName(
-			RandomTestUtil.randomString()
 		).serviceContext(
 			serviceContext
 		);
@@ -445,26 +442,22 @@ public class UserSearchFixture {
 			firstName, lastName, groupIds, serviceContext);
 	}
 
-	private User _addUser(
-		UserBlueprint.UserBlueprintBuilder userBlueprintBuilder) {
-
-		UserBlueprint userBlueprint = userBlueprintBuilder.build();
+	private User _addUser(UserBlueprint.Builder builder) {
+		UserBlueprint userBlueprint = builder.build();
 
 		try {
 			return _userLocalService.addUserWithWorkflow(
-				userBlueprint.getCreatorUserId(), userBlueprint.getCompanyId(),
-				userBlueprint.isAutoPassword(), userBlueprint.getPassword1(),
-				userBlueprint.getPassword2(), userBlueprint.isAutoScreenName(),
-				userBlueprint.getScreenName(), userBlueprint.getEmailAddress(),
-				userBlueprint.getLocale(), userBlueprint.getFirstName(),
-				userBlueprint.getMiddleName(), userBlueprint.getLastName(),
-				userBlueprint.getPrefixId(), userBlueprint.getSuffixId(),
-				userBlueprint.isMale(), userBlueprint.getBirthdayMonth(),
+				0, userBlueprint.getCompanyId(), userBlueprint.isAutoPassword(),
+				userBlueprint.getPassword1(), userBlueprint.getPassword2(),
+				false, userBlueprint.getScreenName(),
+				userBlueprint.getEmailAddress(), userBlueprint.getLocale(),
+				userBlueprint.getFirstName(), userBlueprint.getMiddleName(),
+				userBlueprint.getLastName(), 0, 0, false,
+				userBlueprint.getBirthdayMonth(),
 				userBlueprint.getBirthdayDay(), userBlueprint.getBirthdayYear(),
 				userBlueprint.getJobTitle(), UserConstants.TYPE_REGULAR,
-				userBlueprint.getGroupIds(), userBlueprint.getOrganizationIds(),
-				userBlueprint.getRoleIds(), userBlueprint.getUserGroupIds(),
-				userBlueprint.isSendMail(), userBlueprint.getServiceContext());
+				userBlueprint.getGroupIds(), null, null, null, false,
+				userBlueprint.getServiceContext());
 		}
 		catch (PortalException portalException) {
 			throw new RuntimeException(portalException);

@@ -12,101 +12,194 @@ import java.util.Locale;
 /**
  * @author André de Oliveira
  */
-public interface UserBlueprint {
+public class UserBlueprint {
 
-	public int getBirthdayDay();
+	public int getBirthdayDay() {
+		return _birthdayDay;
+	}
 
-	public int getBirthdayMonth();
+	public int getBirthdayMonth() {
+		return _birthdayMonth;
+	}
 
-	public int getBirthdayYear();
+	public int getBirthdayYear() {
+		return _birthdayYear;
+	}
 
-	public long getCompanyId();
+	public long getCompanyId() {
+		return _companyId;
+	}
 
-	public long getCreatorUserId();
+	public String getEmailAddress() {
+		return _emailAddress;
+	}
 
-	public String getEmailAddress();
+	public String getFirstName() {
+		return _firstName;
+	}
 
-	public long getFacebookId();
+	public long[] getGroupIds() {
+		return _groupIds;
+	}
 
-	public String getFirstName();
+	public String getJobTitle() {
+		return _jobTitle;
+	}
 
-	public long[] getGroupIds();
+	public String getLastName() {
+		return _lastName;
+	}
 
-	public String getJobTitle();
+	public Locale getLocale() {
+		return _locale;
+	}
 
-	public String getLastName();
+	public String getMiddleName() {
+		return _middleName;
+	}
 
-	public Locale getLocale();
+	public String getPassword1() {
+		return _password1;
+	}
 
-	public String getMiddleName();
+	public String getPassword2() {
+		return _password2;
+	}
 
-	public String getOpenId();
+	public String getScreenName() {
+		return _screenName;
+	}
 
-	public long[] getOrganizationIds();
+	public ServiceContext getServiceContext() {
+		return _serviceContext;
+	}
 
-	public String getPassword1();
+	public boolean isAutoPassword() {
+		return _autoPassword;
+	}
 
-	public String getPassword2();
+	public static class Builder {
 
-	public long getPrefixId();
+		public Builder(
+			int birthdayDay, int birthdayMonth, int birthdayYear,
+			long companyId, String emailAddress, String firstName,
+			String lastName, String screenName) {
 
-	public long[] getRoleIds();
+			_birthdayDay = birthdayDay;
+			_birthdayMonth = birthdayMonth;
+			_birthdayYear = birthdayYear;
+			_companyId = companyId;
+			_emailAddress = emailAddress;
+			_firstName = firstName;
+			_lastName = lastName;
+			_screenName = screenName;
+		}
 
-	public String getScreenName();
+		public Builder autoPassword(boolean autoPassword) {
+			_autoPassword = autoPassword;
 
-	public ServiceContext getServiceContext();
+			return this;
+		}
 
-	public long getSuffixId();
+		public UserBlueprint build() {
+			return new UserBlueprint(this);
+		}
 
-	public long[] getUserGroupIds();
+		public Builder groupIds(long... groupIds) {
+			_groupIds = groupIds;
 
-	public boolean isAutoPassword();
+			return this;
+		}
 
-	public boolean isAutoScreenName();
+		public Builder jobTitle(String jobTitle) {
+			_jobTitle = jobTitle;
 
-	public boolean isMale();
+			return this;
+		}
 
-	public boolean isSendMail();
+		public Builder locale(Locale locale) {
+			_locale = locale;
 
-	public interface UserBlueprintBuilder {
+			return this;
+		}
 
-		public UserBlueprintBuilder autoPassword(boolean autoPassword);
+		public Builder middleName(String middleName) {
+			_middleName = middleName;
 
-		public UserBlueprintBuilder birthdayDay(int birthdayDay);
+			return this;
+		}
 
-		public UserBlueprintBuilder birthdayMonth(int birthdayMonth);
+		public Builder password1(String password1) {
+			_password1 = password1;
 
-		public UserBlueprintBuilder birthdayYear(int birthdayYear);
+			return this;
+		}
 
-		public UserBlueprint build();
+		public Builder password2(String password2) {
+			_password2 = password2;
 
-		public UserBlueprintBuilder companyId(long companyId);
+			return this;
+		}
 
-		public UserBlueprintBuilder emailAddress(String emailAddress);
+		public Builder serviceContext(ServiceContext serviceContext) {
+			_serviceContext = serviceContext;
 
-		public UserBlueprintBuilder firstName(String firstName);
+			return this;
+		}
 
-		public UserBlueprintBuilder groupIds(long... groupIds);
-
-		public UserBlueprintBuilder jobTitle(String jobTitle);
-
-		public UserBlueprintBuilder lastName(String lastName);
-
-		public UserBlueprintBuilder locale(Locale locale);
-
-		public UserBlueprintBuilder middleName(String middleName);
-
-		public UserBlueprintBuilder password1(String password1);
-
-		public UserBlueprintBuilder password2(String password2);
-
-		public UserBlueprintBuilder screenName(String screenName);
-
-		public UserBlueprintBuilder serviceContext(
-			ServiceContext serviceContext);
-
-		public UserBlueprintBuilder userId(long userId);
+		private boolean _autoPassword;
+		private final int _birthdayDay;
+		private final int _birthdayMonth;
+		private final int _birthdayYear;
+		private final long _companyId;
+		private final String _emailAddress;
+		private final String _firstName;
+		private long[] _groupIds;
+		private String _jobTitle;
+		private final String _lastName;
+		private Locale _locale;
+		private String _middleName;
+		private String _password1;
+		private String _password2;
+		private final String _screenName;
+		private ServiceContext _serviceContext;
 
 	}
+
+	private UserBlueprint(Builder builder) {
+		_autoPassword = builder._autoPassword;
+		_birthdayDay = builder._birthdayDay;
+		_birthdayMonth = builder._birthdayMonth;
+		_birthdayYear = builder._birthdayYear;
+		_companyId = builder._companyId;
+		_emailAddress = builder._emailAddress;
+		_firstName = builder._firstName;
+		_groupIds = builder._groupIds;
+		_jobTitle = builder._jobTitle;
+		_lastName = builder._lastName;
+		_locale = builder._locale;
+		_middleName = builder._middleName;
+		_password1 = builder._password1;
+		_password2 = builder._password2;
+		_screenName = builder._screenName;
+		_serviceContext = builder._serviceContext;
+	}
+
+	private final boolean _autoPassword;
+	private final int _birthdayDay;
+	private final int _birthdayMonth;
+	private final int _birthdayYear;
+	private final long _companyId;
+	private final String _emailAddress;
+	private final String _firstName;
+	private final long[] _groupIds;
+	private final String _jobTitle;
+	private final String _lastName;
+	private final Locale _locale;
+	private final String _middleName;
+	private final String _password1;
+	private final String _password2;
+	private final String _screenName;
+	private final ServiceContext _serviceContext;
 
 }

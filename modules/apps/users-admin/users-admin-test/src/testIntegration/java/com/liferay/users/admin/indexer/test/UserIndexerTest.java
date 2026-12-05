@@ -184,15 +184,7 @@ public class UserIndexerTest {
 		String middleName = "Joanne";
 		String lastName = "Parker";
 
-		_userSearchFixture.addUser(
-			getUserBlueprintBuilder(
-			).firstName(
-				firstName
-			).middleName(
-				middleName
-			).lastName(
-				lastName
-			));
+		addUserWithNameFields(firstName, middleName, lastName);
 
 		assertFirstNameFieldValue(
 			firstName, byAttribute("firstName_en_US", "Mary \"Jane Watson\""));
@@ -615,7 +607,7 @@ public class UserIndexerTest {
 	}
 
 	protected User addUser() {
-		return _userSearchFixture.addUser(getUserBlueprintBuilder());
+		return _userSearchFixture.addUser(_getUserBlueprintBuilder());
 	}
 
 	protected UserGroup addUserGroup() {
@@ -624,34 +616,29 @@ public class UserIndexerTest {
 	}
 
 	protected void addUserWithEmailAddress(String emailAddress) {
-		UserBlueprint.UserBlueprintBuilder userBlueprintBuilder =
-			getUserBlueprintBuilder();
-
 		_userSearchFixture.addUser(
-			userBlueprintBuilder.emailAddress(emailAddress));
+			_getUserBlueprintBuilder(
+				emailAddress, RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(),
+				_userSearchFixture.getTestScreenName()));
 	}
 
 	protected User addUserWithNameFields(
 		String firstName, String middleName, String lastName) {
 
-		UserBlueprint.UserBlueprintBuilder userBlueprintBuilder =
-			getUserBlueprintBuilder();
+		UserBlueprint.Builder builder = _getUserBlueprintBuilder(
+			_userSearchFixture.getTestEmailAddress(), firstName, lastName,
+			_userSearchFixture.getTestScreenName());
 
-		return _userSearchFixture.addUser(
-			userBlueprintBuilder.firstName(
-				firstName
-			).middleName(
-				middleName
-			).lastName(
-				lastName
-			));
+		return _userSearchFixture.addUser(builder.middleName(middleName));
 	}
 
 	protected void addUserWithScreenName(String screenName) {
-		UserBlueprint.UserBlueprintBuilder userBlueprintBuilder =
-			getUserBlueprintBuilder();
-
-		_userSearchFixture.addUser(userBlueprintBuilder.screenName(screenName));
+		_userSearchFixture.addUser(
+			_getUserBlueprintBuilder(
+				_userSearchFixture.getTestEmailAddress(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				screenName));
 	}
 
 	protected void assertEmailAddressFieldValue(
@@ -785,17 +772,6 @@ public class UserIndexerTest {
 		return role.getRoleId();
 	}
 
-	protected UserBlueprint.UserBlueprintBuilder getUserBlueprintBuilder() {
-		UserBlueprint.UserBlueprintBuilder userBlueprintBuilder =
-			_userSearchFixture.getTestUserBlueprintBuilder();
-
-		return userBlueprintBuilder.groupIds(
-			_group.getGroupId()
-		).jobTitle(
-			testName.getMethodName()
-		);
-	}
-
 	protected Object getUsersRolesParamValue(List<Long> roleIds) {
 		if (roleIds.size() == 1) {
 			return roleIds.get(0);
@@ -896,6 +872,28 @@ public class UserIndexerTest {
 
 	@Inject
 	protected UserLocalService userLocalService;
+
+	private UserBlueprint.Builder _getUserBlueprintBuilder() {
+		return _getUserBlueprintBuilder(
+			_userSearchFixture.getTestEmailAddress(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+			_userSearchFixture.getTestScreenName());
+	}
+
+	private UserBlueprint.Builder _getUserBlueprintBuilder(
+		String emailAddress, String firstName, String lastName,
+		String screenName) {
+
+		UserBlueprint.Builder builder =
+			_userSearchFixture.getTestUserBlueprintBuilder(
+				emailAddress, firstName, lastName, screenName);
+
+		return builder.groupIds(
+			_group.getGroupId()
+		).jobTitle(
+			testName.getMethodName()
+		);
+	}
 
 	private Long[] _toArrayOfLong(List<Long> list) {
 		return list.toArray(new Long[0]);

@@ -49,7 +49,6 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.users.admin.test.util.search.GroupBlueprint;
 import com.liferay.users.admin.test.util.search.GroupSearchFixture;
 import com.liferay.users.admin.test.util.search.UserBlueprint;
-import com.liferay.users.admin.test.util.search.UserBlueprintImpl.UserBlueprintBuilderImpl;
 import com.liferay.users.admin.test.util.search.UserSearchFixture;
 
 import java.time.Month;
@@ -239,36 +238,22 @@ public class IndexerClausesPermissionTest {
 	protected User addUser(
 		String screenName, Group group, UserSearchFixture userSearchFixture) {
 
-		UserBlueprint.UserBlueprintBuilder userBlueprintBuilder =
-			new UserBlueprintBuilderImpl();
+		UserBlueprint.Builder builder = new UserBlueprint.Builder(
+			1, Month.JANUARY.getValue(), 1970, group.getCompanyId(),
+			screenName + "@example.com", RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), screenName);
 
 		String password = RandomTestUtil.randomString();
 
 		return userSearchFixture.addUser(
-			userBlueprintBuilder.birthdayDay(
-				1
-			).birthdayMonth(
-				Month.JANUARY.getValue()
-			).birthdayYear(
-				1970
-			).companyId(
-				group.getCompanyId()
-			).emailAddress(
-				screenName + "@example.com"
-			).firstName(
-				RandomTestUtil.randomString()
-			).groupIds(
+			builder.groupIds(
 				group.getGroupId()
-			).lastName(
-				RandomTestUtil.randomString()
 			).locale(
 				LocaleUtil.US
 			).password1(
 				password
 			).password2(
 				password
-			).screenName(
-				screenName
 			));
 	}
 
