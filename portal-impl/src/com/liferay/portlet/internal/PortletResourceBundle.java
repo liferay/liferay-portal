@@ -6,13 +6,13 @@
 package com.liferay.portlet.internal;
 
 import com.liferay.portal.kernel.model.PortletInfo;
+import com.liferay.portal.kernel.util.AggregateResourceBundle;
 import com.liferay.portal.kernel.util.JavaConstants;
 
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Set;
@@ -22,7 +22,7 @@ import java.util.Set;
  * @author Eduardo Lundgren
  * @author Shuyang Zhou
  */
-public class PortletResourceBundle extends ResourceBundle {
+public class PortletResourceBundle extends AggregateResourceBundle {
 
 	public static Map<String, String> getPortletInfos(PortletInfo portletInfo) {
 		if (portletInfo == null) {
@@ -63,7 +63,9 @@ public class PortletResourceBundle extends ResourceBundle {
 	public PortletResourceBundle(
 		ResourceBundle parentResourceBundle, Map<String, String> portletInfos) {
 
-		parent = parentResourceBundle;
+		super(_getResourceBundles(parentResourceBundle, portletInfos));
+
+		_parentResourceBundle = parentResourceBundle;
 		_portletInfos = portletInfos;
 	}
 
@@ -77,53 +79,58 @@ public class PortletResourceBundle extends ResourceBundle {
 			return true;
 		}
 
-		if (parent != null) {
-			return parent.containsKey(key);
+		if (_parentResourceBundle != null) {
+			return _parentResourceBundle.containsKey(key);
 		}
 
 		return false;
 	}
 
 	@Override
-	public Enumeration<String> getKeys() {
-		if (parent == null) {
-			return Collections.enumeration(_portletInfos.keySet());
+	protected Set<String> handleKeySet() {
+		if (_parentResourceBundle == null) {
+			return _portletInfos.keySet();
 		}
 
-		Set<String> keys = new HashSet<>(parent.keySet());
+		Set<String> keys = new HashSet<>(_parentResourceBundle.keySet());
 
 		keys.addAll(_portletInfos.keySet());
 
-		return Collections.enumeration(keys);
+		return keys;
 	}
 
-	@Override
-	public Locale getLocale() {
-		if (parent == null) {
-			return null;
+	private static ResourceBundle[] _getResourceBundles(
+		ResourceBundle parentResourceBundle, Map<String, String> portletInfos) {
+
+		ResourceBundle portletInfosResourceBundle = new ResourceBundle() {
+
+			@Override
+			public Enumeration<String> getKeys() {
+				return Collections.enumeration(portletInfos.keySet());
+			}
+
+			@Override
+			protected Object handleGetObject(String key) {
+				return portletInfos.get(key);
+			}
+
+			@Override
+			protected Set<String> handleKeySet() {
+				return portletInfos.keySet();
+			}
+
+		};
+
+		if (parentResourceBundle == null) {
+			return new ResourceBundle[] {portletInfosResourceBundle};
 		}
 
-		return parent.getLocale();
+		return new ResourceBundle[] {
+			parentResourceBundle, portletInfosResourceBundle
+		};
 	}
 
-	@Override
-	protected Object handleGetObject(String key) {
-		if (key == null) {
-			throw new NullPointerException();
-		}
-
-		if ((parent != null) && parent.containsKey(key)) {
-			return parent.getString(key);
-		}
-
-		return _portletInfos.get(key);
-	}
-
-	@Override
-	protected Set<String> handleKeySet() {
-		return _portletInfos.keySet();
-	}
-
+	private final ResourceBundle _parentResourceBundle;
 	private final Map<String, String> _portletInfos;
 
 }
