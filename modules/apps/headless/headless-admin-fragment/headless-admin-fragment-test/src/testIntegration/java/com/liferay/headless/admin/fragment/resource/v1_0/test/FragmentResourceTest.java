@@ -17,6 +17,7 @@ import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
+import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.test.util.LazyReferencingTestUtil;
 import com.liferay.fragment.constants.FragmentPortletKeys;
 import com.liferay.fragment.model.FragmentCollection;
@@ -61,6 +62,7 @@ import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.io.StreamUtil;
+import com.liferay.petra.lang.CentralizedThreadLocal;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -80,6 +82,7 @@ import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -135,6 +138,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import java.util.zip.ZipInputStream;
 
 import org.junit.AfterClass;
@@ -240,7 +244,7 @@ public class FragmentResourceTest extends BaseFragmentResourceTestCase {
 			"LPD-88395", "LPD-88489", "LPD-95281", "LPD-103947", "LPD-107082",
 			"LPD-107083", "LPD-107084", "LPD-107085", "LPD-107086",
 			"LPD-107087", "LPD-107088", "LPD-107185", "LPD-107186",
-			"LPD-107187", "LPD-107188", "LPD-107189"
+			"LPD-107187", "LPD-107188", "LPD-107189", "LPD-119423"
 		}
 	)
 	public void testGetSiteFragment() throws Exception {
@@ -252,6 +256,7 @@ public class FragmentResourceTest extends BaseFragmentResourceTestCase {
 		_testGetSiteFragmentApprovedConfigurationMalformedProblemException();
 		_testGetSiteFragmentDraft();
 		_testGetSiteFragmentFragmentSet();
+		_testGetSiteFragmentMarketplace();
 		_testGetSiteFragmentThumbnailURLReference();
 		_testGetSiteFragmentWithFormFragment();
 		_testGetSiteFragmentWithoutPermissionsProblemException();
@@ -1589,6 +1594,28 @@ public class FragmentResourceTest extends BaseFragmentResourceTestCase {
 		return StringUtil.replace(configuration, "${", "}", valuesMap);
 	}
 
+	private <T> SafeCloseable _setExportImportThreadLocalWithSafeCloseable(
+		String fieldName, T value) {
+
+		CentralizedThreadLocal<T> centralizedThreadLocal =
+			ReflectionTestUtil.getFieldValue(
+				ExportImportThreadLocal.class, fieldName);
+
+		T originalValue = centralizedThreadLocal.get();
+
+		centralizedThreadLocal.set(value);
+
+		Supplier<T> originalSupplier = ReflectionTestUtil.getAndSetFieldValue(
+			centralizedThreadLocal, "_supplier", () -> value);
+
+		return () -> {
+			centralizedThreadLocal.set(originalValue);
+
+			ReflectionTestUtil.setFieldValue(
+				centralizedThreadLocal, "_supplier", originalSupplier);
+		};
+	}
+
 	private void _testBatchEngineDeleteImportTask() throws Exception {
 		BasicFragment basicFragment1 =
 			(BasicFragment)_postSiteFragmentSetFragment(randomFragment());
@@ -1919,6 +1946,56 @@ public class FragmentResourceTest extends BaseFragmentResourceTestCase {
 		Assert.assertEquals(
 			_fragmentCollection.getExternalReferenceCode(),
 			fragmentSet.getExternalReferenceCode());
+	}
+
+	private void _testGetSiteFragmentMarketplace() throws Exception {
+		Fragment fragment = _randomFragment(true, false);
+
+		fragment.setMarketplace(true);
+
+		Fragment postFragment = _postSiteFragmentSetFragment(fragment);
+
+		Fragment getFragment = fragmentResource.getSiteFragment(
+			testGroup.getExternalReferenceCode(),
+			postFragment.getExternalReferenceCode());
+
+		for (FragmentVersion fragmentVersion :
+				getFragment.getFragmentVersions()) {
+
+			Assert.assertNull(fragmentVersion.getCss());
+			Assert.assertNull(fragmentVersion.getHtml());
+			Assert.assertNull(fragmentVersion.getJs());
+		}
+
+		try (SafeCloseable safeCloseable =
+				_setExportImportThreadLocalWithSafeCloseable(
+					"_layoutStagingInProcess", true)) {
+
+			getFragment = fragmentResource.getSiteFragment(
+				testGroup.getExternalReferenceCode(),
+				postFragment.getExternalReferenceCode());
+		}
+
+		FragmentVersion[] fragmentVersions = fragment.getFragmentVersions();
+
+		for (FragmentVersion fragmentVersion : fragmentVersions) {
+			FragmentVersion getFragmentVersion = _getFragmentVersion(
+				getFragment, fragmentVersion.getStatus());
+
+			Assert.assertEquals(
+				fragmentVersion.getCss(), getFragmentVersion.getCss());
+			Assert.assertEquals(
+				fragmentVersion.getHtml(), getFragmentVersion.getHtml());
+			Assert.assertEquals(
+				fragmentVersion.getJs(), getFragmentVersion.getJs());
+		}
+
+		FragmentVersion[] getFragmentVersions =
+			getFragment.getFragmentVersions();
+
+		Assert.assertEquals(
+			Arrays.toString(getFragmentVersions), fragmentVersions.length,
+			getFragmentVersions.length);
 	}
 
 	private void _testGetSiteFragmentSetFragmentsPageWithNonexistentFragmentSet()
