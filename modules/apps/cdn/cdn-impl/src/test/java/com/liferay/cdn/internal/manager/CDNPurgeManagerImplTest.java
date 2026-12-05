@@ -190,19 +190,13 @@ public class CDNPurgeManagerImplTest {
 			200
 		);
 
-		long companyGroupId = RandomTestUtil.randomLong();
+		long groupId = RandomTestUtil.randomLong();
 
-		BaseModel<?> companyGroupBaseModel = _mockBaseModel(
-			companyGroupId, RandomTestUtil.randomLong(),
-			RandomTestUtil.randomLong(), RandomTestUtil.randomLong());
-
-		Group companyGroup = _groupLocalService.fetchGroup(companyGroupId);
-
-		Mockito.when(
-			companyGroup.isCompany()
-		).thenReturn(
-			true
-		);
+		_cdnPurgeManagerImpl.purge(
+			_mockBaseModel(
+				groupId, RandomTestUtil.randomLong(),
+				RandomTestUtil.randomLong(), RandomTestUtil.randomLong()),
+			null);
 
 		long depotGroupId = RandomTestUtil.randomLong();
 
@@ -218,15 +212,22 @@ public class CDNPurgeManagerImplTest {
 			true
 		);
 
-		long groupId = RandomTestUtil.randomLong();
-		long plid = RandomTestUtil.randomLong();
-
-		_cdnPurgeManagerImpl.purge(
-			_mockBaseModel(
-				groupId, RandomTestUtil.randomLong(),
-				RandomTestUtil.randomLong(), RandomTestUtil.randomLong()),
-			null);
 		_cdnPurgeManagerImpl.purge(depotGroupBaseModel, null);
+
+		long companyGroupId = RandomTestUtil.randomLong();
+
+		BaseModel<?> companyGroupBaseModel = _mockBaseModel(
+			companyGroupId, RandomTestUtil.randomLong(),
+			RandomTestUtil.randomLong(), RandomTestUtil.randomLong());
+
+		Group companyGroup = _groupLocalService.fetchGroup(companyGroupId);
+
+		Mockito.when(
+			companyGroup.isCompany()
+		).thenReturn(
+			true
+		);
+
 		_cdnPurgeManagerImpl.purge(companyGroupBaseModel, null);
 
 		String cacheTag1 = RandomTestUtil.randomString();
@@ -236,9 +237,10 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag1, cacheTag2, cacheTag3), _COMPANY_ID);
 
-		long otherGroupId = RandomTestUtil.randomLong();
+		long plid = RandomTestUtil.randomLong();
 
-		_cdnPurgeManagerImpl.purge(_mockBaseModel(otherGroupId, plid), null);
+		_cdnPurgeManagerImpl.purge(
+			_mockBaseModel(RandomTestUtil.randomLong(), plid), null);
 
 		_flushScheduledPurge(_COALESCE_WINDOW_MS);
 		_flushScheduledPurge(_COALESCE_WINDOW_MS);
@@ -382,7 +384,9 @@ public class CDNPurgeManagerImplTest {
 		);
 
 		_cdnPurgeManagerImpl.purgeByCacheTags(
-			Arrays.asList("a", "b"), _COMPANY_ID);
+			Arrays.asList(
+				RandomTestUtil.randomString(), RandomTestUtil.randomString()),
+			_COMPANY_ID);
 		_cdnPurgeManagerImpl.purgeAll(_COMPANY_ID);
 
 		_flushScheduledPurge(_COALESCE_WINDOW_MS);
@@ -804,10 +808,10 @@ public class CDNPurgeManagerImplTest {
 			200
 		);
 
-		long groupId = RandomTestUtil.randomLong();
 		long plid = RandomTestUtil.randomLong();
 
-		BaseModel<?> baseModel = _mockBaseModel(groupId, plid);
+		BaseModel<?> baseModel = _mockBaseModel(
+			RandomTestUtil.randomLong(), plid);
 
 		_cdnPurgeManagerImpl.purge(baseModel, CDNPurgeMode.HARD, null);
 
