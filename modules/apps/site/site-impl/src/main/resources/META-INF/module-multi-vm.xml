@@ -1,0 +1,16 @@
+<config
+	xmlns="http://www.ehcache.org/v3"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.ehcache.org/v3 https://www.ehcache.org/schema/ehcache-core-3.10.xsd"
+>
+	<cache
+		alias="com.liferay.site.internal.storage.helper.SitemapStorageHelperImpl"
+	>
+		<key-type>java.io.Serializable</key-type>
+		<value-type>java.io.Serializable</value-type>
+		<expiry>
+			<ttl>3600</ttl>
+		</expiry>
+		<heap>20</heap>
+	</cache>
+</config>

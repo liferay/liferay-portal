@@ -11,15 +11,20 @@ import com.liferay.document.library.kernel.store.Store;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.cache.MultiVMPool;
+import com.liferay.portal.kernel.cache.PortalCache;
+import com.liferay.portal.kernel.cache.PortalCacheHelperUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.site.storage.helper.SitemapStorageHelper;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -29,7 +34,9 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -43,9 +50,8 @@ public class SitemapStorageHelperImpl implements SitemapStorageHelper {
 			long companyId, long groupId, String childSitemapKey, int page)
 		throws PortalException {
 
-		_dlStore.deleteFile(
-			companyId, CompanyConstants.SYSTEM,
-			_getSitemapFileName(groupId, childSitemapKey, page));
+		_deleteFile(
+			companyId, _getSitemapFileName(groupId, childSitemapKey, page));
 	}
 
 	@Override
@@ -136,9 +142,7 @@ public class SitemapStorageHelperImpl implements SitemapStorageHelper {
 	public InputStream getSitemapInputStream(long companyId, long groupId)
 		throws PortalException {
 
-		return _dlStore.getFileAsStream(
-			companyId, CompanyConstants.SYSTEM, _getSitemapFileName(groupId),
-			Store.VERSION_DEFAULT);
+		return _getFileInputStream(companyId, _getSitemapFileName(groupId));
 	}
 
 	@Override
@@ -146,19 +150,15 @@ public class SitemapStorageHelperImpl implements SitemapStorageHelper {
 			long companyId, long groupId, String childSitemapKey, int page)
 		throws PortalException {
 
-		return _dlStore.getFileAsStream(
-			companyId, CompanyConstants.SYSTEM,
-			_getSitemapFileName(groupId, childSitemapKey, page),
-			Store.VERSION_DEFAULT);
+		return _getFileInputStream(
+			companyId, _getSitemapFileName(groupId, childSitemapKey, page));
 	}
 
 	@Override
 	public boolean hasSitemapFile(long companyId, long groupId)
 		throws PortalException {
 
-		return _dlStore.hasFile(
-			companyId, CompanyConstants.SYSTEM, _getSitemapFileName(groupId),
-			Store.VERSION_DEFAULT);
+		return _hasFile(companyId, _getSitemapFileName(groupId));
 	}
 
 	@Override
@@ -166,10 +166,8 @@ public class SitemapStorageHelperImpl implements SitemapStorageHelper {
 			long companyId, long groupId, String childSitemapKey, int page)
 		throws PortalException {
 
-		return _dlStore.hasFile(
-			companyId, CompanyConstants.SYSTEM,
-			_getSitemapFileName(groupId, childSitemapKey, page),
-			Store.VERSION_DEFAULT);
+		return _hasFile(
+			companyId, _getSitemapFileName(groupId, childSitemapKey, page));
 	}
 
 	@Override
@@ -218,6 +216,26 @@ public class SitemapStorageHelperImpl implements SitemapStorageHelper {
 			xml);
 	}
 
+	@Activate
+	protected void activate() {
+		_portalCache = (PortalCache<String, byte[]>)_multiVMPool.getPortalCache(
+			SitemapStorageHelperImpl.class.getName());
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_multiVMPool.removePortalCache(
+			SitemapStorageHelperImpl.class.getName());
+	}
+
+	private void _deleteFile(long companyId, String fileName)
+		throws PortalException {
+
+		_dlStore.deleteFile(companyId, CompanyConstants.SYSTEM, fileName);
+
+		_portalCache.remove(_getPortalCacheKey(companyId, fileName));
+	}
+
 	private void _deleteFiles(long companyId, String dirName)
 		throws PortalException {
 
@@ -226,8 +244,7 @@ public class SitemapStorageHelperImpl implements SitemapStorageHelper {
 					companyId, CompanyConstants.SYSTEM, dirName)) {
 
 			try {
-				_dlStore.deleteFile(
-					companyId, CompanyConstants.SYSTEM, fileName);
+				_deleteFile(companyId, fileName);
 			}
 			catch (Exception exception) {
 				if (_log.isWarnEnabled()) {
@@ -250,8 +267,47 @@ public class SitemapStorageHelperImpl implements SitemapStorageHelper {
 			"sitemaps/", groupId, StringPool.SLASH, childSitemapKey);
 	}
 
+	private InputStream _getFileInputStream(long companyId, String fileName)
+		throws PortalException {
+
+		String portalCacheKey = _getPortalCacheKey(companyId, fileName);
+
+		byte[] bytes = _portalCache.get(portalCacheKey);
+
+		if (bytes != null) {
+			return new ByteArrayInputStream(bytes);
+		}
+
+		if (_dlStore.getFileSize(companyId, CompanyConstants.SYSTEM, fileName) >
+				_MAX_PORTAL_CACHE_FILE_SIZE) {
+
+			return _dlStore.getFileAsStream(
+				companyId, CompanyConstants.SYSTEM, fileName,
+				Store.VERSION_DEFAULT);
+		}
+
+		try (InputStream inputStream = _dlStore.getFileAsStream(
+				companyId, CompanyConstants.SYSTEM, fileName,
+				Store.VERSION_DEFAULT)) {
+
+			bytes = FileUtil.getBytes(inputStream);
+		}
+		catch (IOException ioException) {
+			throw new PortalException(ioException);
+		}
+
+		PortalCacheHelperUtil.putWithoutReplicator(
+			_portalCache, portalCacheKey, bytes);
+
+		return new ByteArrayInputStream(bytes);
+	}
+
 	private String _getLastRegenerateSitemapDateFileName() {
 		return "sitemap-metadata/last-regenerate-sitemap-date";
+	}
+
+	private String _getPortalCacheKey(long companyId, String fileName) {
+		return StringBundler.concat(companyId, StringPool.SLASH, fileName);
 	}
 
 	private String _getSitemapFileName(long groupId) {
@@ -264,6 +320,18 @@ public class SitemapStorageHelperImpl implements SitemapStorageHelper {
 		return StringBundler.concat(
 			"sitemaps/", groupId, StringPool.SLASH, childSitemapKey,
 			StringPool.SLASH, page, ".xml");
+	}
+
+	private boolean _hasFile(long companyId, String fileName)
+		throws PortalException {
+
+		if (_portalCache.get(_getPortalCacheKey(companyId, fileName)) != null) {
+			return true;
+		}
+
+		return _dlStore.hasFile(
+			companyId, CompanyConstants.SYSTEM, fileName,
+			Store.VERSION_DEFAULT);
 	}
 
 	private void _storeSitemapFile(long companyId, String fileName, String xml)
@@ -280,12 +348,21 @@ public class SitemapStorageHelperImpl implements SitemapStorageHelper {
 		).build();
 
 		_dlStore.addFile(dlStoreRequest, bytes);
+
+		_portalCache.remove(_getPortalCacheKey(companyId, fileName));
 	}
+
+	private static final long _MAX_PORTAL_CACHE_FILE_SIZE = 1024 * 1024;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		SitemapStorageHelperImpl.class);
 
 	@Reference
 	private DLStore _dlStore;
+
+	@Reference
+	private MultiVMPool _multiVMPool;
+
+	private PortalCache<String, byte[]> _portalCache;
 
 }
