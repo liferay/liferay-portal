@@ -40,39 +40,35 @@ public class VulcanISO8601DateFormatTest {
 
 	@Test
 	public void testFormat() {
-		_assertFormat();
-	}
-
-	private void _assertFormat() {
-		_assertFormat(-1);
-		_assertFormat(0);
-		_assertFormat(Long.MAX_VALUE);
-		_assertFormat(Long.MIN_VALUE);
-		_assertFormat(_toTime("+10000-01-01T00:00:00.000Z"));
-		_assertFormat(_toTime("+10000-06-15T08:30:00.000Z"));
-		_assertFormat(_toTime("-0500-03-01T00:00:00.000Z"));
-		_assertFormat(_toTime("0001-01-01T00:00:00.000Z"));
-		_assertFormat(_toTime("0999-06-15T08:30:00.000Z"));
-		_assertFormat(_toTime("1582-10-04T23:59:59.999Z"));
-		_assertFormat(_toTime("1582-10-15T00:00:00.000Z"));
-		_assertFormat(_toTime("1582-12-31T23:59:59.999Z"));
-		_assertFormat(_toTime("1583-01-01T00:00:00.000Z"));
-		_assertFormat(_toTime("2023-12-31T23:59:59.999Z"));
-		_assertFormat(_toTime("2024-02-29T12:34:56.789Z"));
-		_assertFormat(_toTime("9999-06-15T08:30:00.000Z"));
-		_assertFormat(_toTime("9999-12-31T23:59:59.999Z"));
+		_testFormat(-1);
+		_testFormat(0);
+		_testFormat(Long.MAX_VALUE);
+		_testFormat(Long.MIN_VALUE);
+		_testFormat(_toTime("+10000-01-01T00:00:00.000Z"));
+		_testFormat(_toTime("+10000-06-15T08:30:00.000Z"));
+		_testFormat(_toTime("-0500-03-01T00:00:00.000Z"));
+		_testFormat(_toTime("0001-01-01T00:00:00.000Z"));
+		_testFormat(_toTime("0999-06-15T08:30:00.000Z"));
+		_testFormat(_toTime("1582-10-04T23:59:59.999Z"));
+		_testFormat(_toTime("1582-10-15T00:00:00.000Z"));
+		_testFormat(_toTime("1582-12-31T23:59:59.999Z"));
+		_testFormat(_toTime("1583-01-01T00:00:00.000Z"));
+		_testFormat(_toTime("2023-12-31T23:59:59.999Z"));
+		_testFormat(_toTime("2024-02-29T12:34:56.789Z"));
+		_testFormat(_toTime("9999-06-15T08:30:00.000Z"));
+		_testFormat(_toTime("9999-12-31T23:59:59.999Z"));
 
 		long maxTime = _toTime("+12000-01-01T00:00:00.000Z");
 		long minTime = _toTime("-2000-01-01T00:00:00.000Z");
 		Random random = new Random(1127);
 
 		for (int i = 0; i < 5000; i++) {
-			_assertFormat(
+			_testFormat(
 				minTime + Math.floorMod(random.nextLong(), maxTime - minTime));
 		}
 	}
 
-	private void _assertFormat(long time) {
+	private void _testFormat(long time) {
 		Date date = new Date(time);
 		DateFormat vulcanISO8601DateFormat = new VulcanISO8601DateFormat();
 
