@@ -7,6 +7,7 @@ package com.liferay.cdn.internal.cache.tag;
 
 import com.liferay.cdn.info.item.provider.InfoItemCDNCacheTagProvider;
 import com.liferay.info.item.InfoItemServiceRegistry;
+import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
@@ -41,8 +42,7 @@ public class CDNCacheTagBuilderImplTest {
 
 		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
 			new CDNCacheTagBuilderImpl(
-				_infoItemServiceRegistry,
-				CDNCacheTagBuilderTestUtil.mockInfoSearchClassMapperRegistry(),
+				_infoItemServiceRegistry, _mockInfoSearchClassMapperRegistry(),
 				namespace);
 
 		long companyId = RandomTestUtil.randomLong();
@@ -88,8 +88,7 @@ public class CDNCacheTagBuilderImplTest {
 
 		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
 			new CDNCacheTagBuilderImpl(
-				_infoItemServiceRegistry,
-				CDNCacheTagBuilderTestUtil.mockInfoSearchClassMapperRegistry(),
+				_infoItemServiceRegistry, _mockInfoSearchClassMapperRegistry(),
 				namespace);
 
 		Assert.assertEquals(
@@ -97,6 +96,19 @@ public class CDNCacheTagBuilderImplTest {
 		Assert.assertNull(
 			cdnCacheTagBuilderImpl.get(
 				RandomTestUtil.randomString(), RandomTestUtil.randomLong()));
+	}
+
+	private InfoSearchClassMapperRegistry _mockInfoSearchClassMapperRegistry() {
+		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry =
+			Mockito.mock(InfoSearchClassMapperRegistry.class);
+
+		Mockito.when(
+			infoSearchClassMapperRegistry.getClassName(Mockito.anyString())
+		).thenAnswer(
+			invocation -> invocation.getArgument(0)
+		);
+
+		return infoSearchClassMapperRegistry;
 	}
 
 	private final InfoItemCDNCacheTagProvider<?> _infoItemCDNCacheTagProvider =
