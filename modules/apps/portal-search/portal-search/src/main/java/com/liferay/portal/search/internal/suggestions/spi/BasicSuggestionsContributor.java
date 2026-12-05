@@ -157,12 +157,13 @@ public class BasicSuggestionsContributor implements SuggestionsContributor {
 		LiferayPortletResponse liferayPortletResponse, Locale locale,
 		SearchHit searchHit) {
 
+		String assetSearchSummary = null;
+		String assetURL = null;
+
 		Document document = searchHit.getDocument();
 
 		String entryClassName = document.getString(Field.ENTRY_CLASS_NAME);
 
-		String assetSearchSummary = null;
-		String assetURL = null;
 		String text = null;
 
 		try {
