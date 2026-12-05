@@ -264,12 +264,13 @@ public class FragmentResourceTest extends BaseFragmentResourceTestCase {
 
 	@Override
 	@Test
-	@TestInfo("LPD-88395")
+	@TestInfo({"LPD-88395", "LPD-119424"})
 	public void testGetSiteFragmentSetFragmentsPage() throws Exception {
 		super.testGetSiteFragmentSetFragmentsPage();
 
 		_testGetSiteFragmentSetFragmentsPageWithNonexistentFragmentSet();
 		_testGetSiteFragmentSetFragmentsPageWithoutPermissions();
+		_testGetSiteFragmentSetFragmentsPageWithStagingPublication();
 		_testGetSiteFragmentSetFragmentsPageWithStatus();
 	}
 
@@ -2013,6 +2014,51 @@ public class FragmentResourceTest extends BaseFragmentResourceTestCase {
 
 			Assert.assertEquals("NOT_FOUND", problem.getStatus());
 		}
+	}
+
+	private void _testGetSiteFragmentSetFragmentsPageWithStagingPublication()
+		throws Exception {
+
+		FragmentCollection fragmentCollection = _addFragmentCollection();
+
+		Fragment approvedAndDraftFragment = _postSiteFragmentSetFragment(
+			_randomFragment(true, true, fragmentCollection),
+			fragmentCollection.getExternalReferenceCode());
+		Fragment approvedFragment = _postSiteFragmentSetFragment(
+			_randomFragment(true, false, fragmentCollection),
+			fragmentCollection.getExternalReferenceCode());
+
+		_postSiteFragmentSetFragment(
+			_randomFragment(false, true, fragmentCollection),
+			fragmentCollection.getExternalReferenceCode());
+
+		Page<Fragment> fragmentsPage = null;
+
+		try (SafeCloseable safeCloseable =
+				_setExportImportThreadLocalWithSafeCloseable(
+					"_layoutStagingInProcess", true)) {
+
+			fragmentsPage = fragmentResource.getSiteFragmentSetFragmentsPage(
+				testGroup.getExternalReferenceCode(),
+				fragmentCollection.getExternalReferenceCode(),
+				Pagination.of(1, 10));
+		}
+
+		FragmentVersion[] fragmentVersions =
+			approvedAndDraftFragment.getFragmentVersions();
+
+		approvedAndDraftFragment.setFragmentVersions(
+			ArrayUtil.filter(
+				fragmentVersions,
+				fragmentVersion ->
+					fragmentVersion.getStatus() ==
+						FragmentVersion.Status.APPROVED));
+
+		List<Fragment> items = (List<Fragment>)fragmentsPage.getItems();
+
+		assertContains(approvedAndDraftFragment, items);
+		assertContains(approvedFragment, items);
+		Assert.assertEquals(items.toString(), 2, items.size());
 	}
 
 	private void _testGetSiteFragmentSetFragmentsPageWithStatus()
