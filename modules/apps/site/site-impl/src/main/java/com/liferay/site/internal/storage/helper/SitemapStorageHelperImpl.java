@@ -279,7 +279,7 @@ public class SitemapStorageHelperImpl implements SitemapStorageHelper {
 		}
 
 		if (_dlStore.getFileSize(companyId, CompanyConstants.SYSTEM, fileName) >
-				1024 * 1024) {
+				(1024 * 1024)) {
 
 			return _dlStore.getFileAsStream(
 				companyId, CompanyConstants.SYSTEM, fileName,
