@@ -5,14 +5,9 @@
 
 package com.liferay.portal.kernel.session.timeout;
 
-import com.liferay.portal.kernel.module.util.SystemBundleUtil;
+import com.liferay.portal.kernel.module.service.Snapshot;
 
 import jakarta.servlet.http.HttpServletRequest;
-
-import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceReference;
-import org.osgi.util.tracker.ServiceTracker;
-import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
  * @author Iván Zaera Avellón
@@ -26,61 +21,26 @@ public class SessionTimeoutUtil {
 	public static int getAutoExtendOffset(
 		HttpServletRequest httpServletRequest) {
 
-		if (_sessionTimeout == null) {
+		SessionTimeout sessionTimeout = _sessionTimeoutSnapshot.get();
+
+		if (sessionTimeout == null) {
 			return AUTO_EXTEND_OFFSET;
 		}
 
-		return _sessionTimeout.getAutoExtendOffset(httpServletRequest);
+		return sessionTimeout.getAutoExtendOffset(httpServletRequest);
 	}
 
 	public static boolean isAutoExtend(HttpServletRequest httpServletRequest) {
-		if (_sessionTimeout == null) {
+		SessionTimeout sessionTimeout = _sessionTimeoutSnapshot.get();
+
+		if (sessionTimeout == null) {
 			return AUTO_EXTEND;
 		}
 
-		return _sessionTimeout.isAutoExtend(httpServletRequest);
+		return sessionTimeout.isAutoExtend(httpServletRequest);
 	}
 
-	private static final ServiceTracker<SessionTimeout, SessionTimeout>
-		_serviceTracker;
-	private static volatile SessionTimeout _sessionTimeout;
-
-	static {
-		BundleContext bundleContext = SystemBundleUtil.getBundleContext();
-
-		_serviceTracker = new ServiceTracker<>(
-			bundleContext, SessionTimeout.class,
-			new ServiceTrackerCustomizer<SessionTimeout, SessionTimeout>() {
-
-				@Override
-				public SessionTimeout addingService(
-					ServiceReference<SessionTimeout> serviceReference) {
-
-					_sessionTimeout = bundleContext.getService(
-						serviceReference);
-
-					return _sessionTimeout;
-				}
-
-				@Override
-				public void modifiedService(
-					ServiceReference<SessionTimeout> serviceReference,
-					SessionTimeout sessionTimeout) {
-				}
-
-				@Override
-				public void removedService(
-					ServiceReference<SessionTimeout> serviceReference,
-					SessionTimeout sessionTimeout) {
-
-					_sessionTimeout = null;
-
-					bundleContext.ungetService(serviceReference);
-				}
-
-			});
-
-		_serviceTracker.open();
-	}
+	private static final Snapshot<SessionTimeout> _sessionTimeoutSnapshot =
+		new Snapshot<>(SessionTimeoutUtil.class, SessionTimeout.class);
 
 }
