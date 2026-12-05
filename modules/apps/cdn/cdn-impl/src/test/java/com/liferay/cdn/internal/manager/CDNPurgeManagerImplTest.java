@@ -165,7 +165,7 @@ public class CDNPurgeManagerImplTest {
 
 		_cdnPurgeManagerImpl.purge(baseModel, originalBaseModel);
 
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW);
 
 		Mockito.verify(
 			_cdnCacheTagsContributor
@@ -242,8 +242,8 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purge(
 			_mockBaseModel(RandomTestUtil.randomLong(), plid), null);
 
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW);
+		_flushScheduledPurge(_COALESCE_WINDOW);
 
 		Mockito.verify(
 			_cdnProvider
@@ -313,7 +313,7 @@ public class CDNPurgeManagerImplTest {
 
 		_cdnPurgeManagerImpl.purge(depotGroupBaseModel, null);
 
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW);
 
 		Mockito.verify(
 			_cdnProvider
@@ -364,7 +364,7 @@ public class CDNPurgeManagerImplTest {
 
 		_cdnPurgeManagerImpl.purge(otherDepotGroupBaseModel, null);
 
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW);
 
 		Mockito.verify(
 			_cdnProvider
@@ -389,8 +389,8 @@ public class CDNPurgeManagerImplTest {
 			_COMPANY_ID);
 		_cdnPurgeManagerImpl.purgeAll(_COMPANY_ID);
 
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW);
+		_flushScheduledPurge(_COALESCE_WINDOW);
 
 		Mockito.verify(
 			_cdnProvider
@@ -430,8 +430,8 @@ public class CDNPurgeManagerImplTest {
 
 		Mockito.verifyNoInteractions(_cdnProvider);
 
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW);
+		_flushScheduledPurge(_COALESCE_WINDOW);
 
 		Mockito.verify(
 			_cdnProvider
@@ -452,7 +452,7 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag4), _COMPANY_ID);
 
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW);
 
 		Mockito.verify(
 			_cdnProvider
@@ -476,7 +476,7 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag1), _COMPANY_ID);
 
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW);
 		_flushScheduledPurge(1000);
 		_flushScheduledPurge(2000);
 		_flushScheduledPurge(4000);
@@ -505,7 +505,7 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag2), _COMPANY_ID);
 
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW);
 		_flushScheduledPurge(1000);
 		_flushScheduledPurge(2000);
 
@@ -529,7 +529,7 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag3), _COMPANY_ID);
 
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW);
 
 		Mockito.when(
 			_cdnProvider.getKey()
@@ -576,7 +576,7 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag1), _COMPANY_ID);
 
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW);
 
 		Mockito.verify(
 			_cdnProvider
@@ -594,11 +594,11 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag1), _COMPANY_ID);
 
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW);
 
 		Mockito.verifyNoInteractions(_cdnProvider);
 
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW);
 
 		Mockito.verify(
 			_cdnProvider
@@ -775,8 +775,8 @@ public class CDNPurgeManagerImplTest {
 		_cdnPurgeManagerImpl.purge(
 			_mockBaseModel(groupId, hardPurgePlid), null);
 
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW);
+		_flushScheduledPurge(_COALESCE_WINDOW);
 
 		Mockito.verify(
 			_cdnProvider
@@ -815,7 +815,7 @@ public class CDNPurgeManagerImplTest {
 
 		_cdnPurgeManagerImpl.purge(baseModel, CDNPurgeMode.HARD, null);
 
-		_flushScheduledPurge(_COALESCE_WINDOW_MS);
+		_flushScheduledPurge(_COALESCE_WINDOW);
 
 		Mockito.verify(
 			_cdnProvider
@@ -971,7 +971,7 @@ public class CDNPurgeManagerImplTest {
 		Mockito.when(
 			_cdnConfiguration.coalesceWindow()
 		).thenReturn(
-			_COALESCE_WINDOW_MS
+			_COALESCE_WINDOW
 		);
 
 		Mockito.when(
@@ -1026,7 +1026,7 @@ public class CDNPurgeManagerImplTest {
 		);
 	}
 
-	private static final long _COALESCE_WINDOW_MS = RandomTestUtil.randomInt(
+	private static final long _COALESCE_WINDOW = RandomTestUtil.randomInt(
 		1000, 10000);
 
 	private static final long _COMPANY_ID = RandomTestUtil.randomLong();
