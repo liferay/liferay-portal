@@ -18,16 +18,13 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Objects;
-
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
 
 /**
  * @author Víctor Galán
@@ -165,7 +162,7 @@ public class FragmentConfigurationField {
 
 				LayoutDisplayPageProviderRegistry
 					layoutDisplayPageProviderRegistry =
-						_serviceTracker.getService();
+						_layoutDisplayPageProviderRegistrySnapshot.get();
 
 				LayoutDisplayPageProvider<?> layoutDisplayPageProvider =
 					layoutDisplayPageProviderRegistry.
@@ -215,20 +212,10 @@ public class FragmentConfigurationField {
 	private static final Log _log = LogFactoryUtil.getLog(
 		FragmentConfigurationField.class);
 
-	private static final ServiceTracker
-		<LayoutDisplayPageProviderRegistry, LayoutDisplayPageProviderRegistry>
-			_serviceTracker;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(
-			FragmentConfigurationField.class);
-
-		_serviceTracker = new ServiceTracker<>(
-			bundle.getBundleContext(), LayoutDisplayPageProviderRegistry.class,
-			null);
-
-		_serviceTracker.open();
-	}
+	private static final Snapshot<LayoutDisplayPageProviderRegistry>
+		_layoutDisplayPageProviderRegistrySnapshot = new Snapshot<>(
+			FragmentConfigurationField.class,
+			LayoutDisplayPageProviderRegistry.class);
 
 	private final String _dataType;
 	private final String _defaultValue;
