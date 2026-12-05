@@ -33,14 +33,13 @@ public class BaseBuildRunnerTest
 		String buildURL2 = jobURL + "2/";
 		String buildURL3 = jobURL + "3/";
 
-		JSONObject buildJSONObject1 = _newBuildJSONObject(buildURL1);
-		JSONObject buildJSONObject3 = _newBuildJSONObject(buildURL3);
-
 		BaseBuildRunner<?> baseBuildRunner = _newBaseBuildRunner(jobURL);
 
 		try (MockedStatic<JenkinsResultsParserUtil>
 				jenkinsResultsParserUtilMockedStatic = _mockStatic(
 					jobURL, buildURL3, buildURL2, buildURL1)) {
+
+			JSONObject buildJSONObject1 = _newBuildJSONObject(buildURL1);
 
 			jenkinsResultsParserUtilMockedStatic.when(
 				() -> JenkinsResultsParserUtil.toJSONObject(
@@ -55,6 +54,8 @@ public class BaseBuildRunnerTest
 			).thenThrow(
 				new FileNotFoundException(buildURL2)
 			);
+
+			JSONObject buildJSONObject3 = _newBuildJSONObject(buildURL3);
 
 			jenkinsResultsParserUtilMockedStatic.when(
 				() -> JenkinsResultsParserUtil.toJSONObject(
@@ -129,10 +130,6 @@ public class BaseBuildRunnerTest
 			baseBuildRunner
 		).getPreviousBuildJSONObjects();
 
-		int buildNumber = RandomTestUtil.randomInt();
-		String hostname = RandomTestUtil.randomString();
-		String jobName = RandomTestUtil.randomString();
-
 		try (MockedStatic<JenkinsAPIUtil> jenkinsAPIUtilMockedStatic =
 				Mockito.mockStatic(JenkinsAPIUtil.class);
 			MockedStatic<JenkinsResultsParserUtil>
@@ -143,6 +140,10 @@ public class BaseBuildRunnerTest
 			).thenReturn(
 				false
 			);
+
+			int buildNumber = RandomTestUtil.randomInt();
+			String hostname = RandomTestUtil.randomString();
+			String jobName = RandomTestUtil.randomString();
 
 			jenkinsResultsParserUtilMockedStatic.when(
 				() -> JenkinsResultsParserUtil.toJSONObject(
@@ -294,16 +295,16 @@ public class BaseBuildRunnerTest
 			buildData
 		).getJobURL();
 
-		Mockito.doCallRealMethod(
-		).when(
-			baseBuildRunner
-		).getPreviousBuildJSONObjects();
-
 		Mockito.doReturn(
 			buildData
 		).when(
 			baseBuildRunner
 		).getBuildData();
+
+		Mockito.doCallRealMethod(
+		).when(
+			baseBuildRunner
+		).getPreviousBuildJSONObjects();
 
 		return baseBuildRunner;
 	}
@@ -311,7 +312,7 @@ public class BaseBuildRunnerTest
 	private JSONObject _newBuildJSONObject(String buildURL) {
 		return new JSONObject(
 		).put(
-			"timestamp", 0L
+			"timestamp", 0
 		).put(
 			"url", buildURL
 		);
@@ -319,8 +320,8 @@ public class BaseBuildRunnerTest
 
 	private String _newJobURL() {
 		return JenkinsResultsParserUtil.combine(
-			"https://test-1-1.liferay.com/job/", RandomTestUtil.randomString(),
-			"/");
+			"https://", RandomTestUtil.randomString(), "/job/",
+			RandomTestUtil.randomString(), "/");
 	}
 
 }
