@@ -10,6 +10,8 @@ package com.liferay.cdn.cache.tag;
  */
 public interface CDNCacheTagBuilder {
 
+	public void add(String cacheTag);
+
 	public void add(String className, long classPK);
 
 }

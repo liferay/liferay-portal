@@ -37,6 +37,11 @@ public class CDNCacheTagBuilderImpl implements CDNCacheTagBuilder {
 	}
 
 	@Override
+	public void add(String cacheTag) {
+		_cacheTags.add(_namespace + cacheTag);
+	}
+
+	@Override
 	public void add(String className, long classPK) {
 		String cacheTag = get(className, classPK);
 
