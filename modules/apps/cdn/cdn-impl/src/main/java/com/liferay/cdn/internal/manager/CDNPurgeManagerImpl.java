@@ -12,6 +12,10 @@ import com.liferay.cdn.manager.CDNPurgeManager;
 import com.liferay.cdn.manager.CDNPurgeMode;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
+import com.liferay.depot.model.DepotEntry;
+import com.liferay.depot.model.DepotEntryGroupRel;
+import com.liferay.depot.service.DepotEntryGroupRelLocalService;
+import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
@@ -168,6 +172,34 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 		}
 	}
 
+	private void _addDepotCacheTags(
+		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl, long companyId,
+		long depotGroupId, int maxCacheTagsPerRequest) {
+
+		DepotEntry depotEntry = _depotEntryLocalService.fetchGroupDepotEntry(
+			depotGroupId);
+
+		if (depotEntry == null) {
+			cdnCacheTagBuilderImpl.add(Company.class.getName(), companyId);
+
+			return;
+		}
+
+		List<DepotEntryGroupRel> depotEntryGroupRels =
+			_depotEntryGroupRelLocalService.getDepotEntryGroupRels(depotEntry);
+
+		if (depotEntryGroupRels.size() > maxCacheTagsPerRequest) {
+			cdnCacheTagBuilderImpl.add(Company.class.getName(), companyId);
+
+			return;
+		}
+
+		for (DepotEntryGroupRel depotEntryGroupRel : depotEntryGroupRels) {
+			cdnCacheTagBuilderImpl.add(
+				Group.class.getName(), depotEntryGroupRel.getToGroupId());
+		}
+	}
+
 	private void _flush(
 			long scheduledChangeCount, long coalesceWindow, long companyId)
 		throws ConfigurationException {
@@ -281,8 +313,13 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 			Group group = _groupLocalService.fetchGroup(groupId);
 
-			if ((group != null) && (group.isCompany() || group.isDepot())) {
+			if ((group != null) && group.isCompany()) {
 				cdnCacheTagBuilderImpl.add(Company.class.getName(), companyId);
+			}
+			else if ((group != null) && group.isDepot()) {
+				_addDepotCacheTags(
+					cdnCacheTagBuilderImpl, companyId, groupId,
+					maxCacheTagsPerRequest);
 			}
 			else {
 				cdnCacheTagBuilderImpl.add(Group.class.getName(), groupId);
@@ -609,6 +646,12 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
+
+	@Reference
+	private DepotEntryGroupRelLocalService _depotEntryGroupRelLocalService;
+
+	@Reference
+	private DepotEntryLocalService _depotEntryLocalService;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
