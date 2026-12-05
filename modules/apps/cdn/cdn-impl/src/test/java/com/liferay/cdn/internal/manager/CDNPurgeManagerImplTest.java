@@ -22,7 +22,6 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
@@ -31,6 +30,7 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.io.IOException;
@@ -41,7 +41,6 @@ import java.util.List;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -49,12 +48,12 @@ import org.junit.Rule;
 import org.junit.Test;
 
 import org.mockito.ArgumentCaptor;
-import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 /**
  * @author Gianmarco Brunialti Masera
  */
+@FeatureFlag("LPD-107638")
 public class CDNPurgeManagerImplTest {
 
 	@ClassRule
@@ -64,72 +63,14 @@ public class CDNPurgeManagerImplTest {
 
 	@Before
 	public void setUp() throws Exception {
-		Mockito.when(
-			_cdnConfiguration.namespace()
-		).thenReturn(
-			_NAMESPACE
-		);
-
-		Mockito.when(
-			_cdnConfiguration.coalesceWindow()
-		).thenReturn(
-			_COALESCE_WINDOW_MS
-		);
-
-		Mockito.when(
-			_cdnConfiguration.enabled()
-		).thenReturn(
-			true
-		);
-
-		Mockito.when(
-			_cdnConfiguration.softPurge()
-		).thenReturn(
-			true
-		);
-
-		Mockito.when(
-			_cdnConfiguration.providerKey()
-		).thenReturn(
-			_PROVIDER_KEY
-		);
-
-		Mockito.when(
-			_cdnProvider.getKey()
-		).thenReturn(
-			_PROVIDER_KEY
-		);
-
-		Mockito.when(
-			_cdnProvider.getMaxCacheTagsPerRequest()
-		).thenReturn(
-			2
-		);
-
-		Mockito.when(
-			_configurationProvider.getCompanyConfiguration(
-				CDNConfiguration.class, _COMPANY_ID)
-		).thenReturn(
-			_cdnConfiguration
-		);
+		_setUpCDNConfiguration();
+		_setUpCDNProvider();
 
 		Mockito.when(
 			_cdnCacheTagsContributorServiceTrackerMap.getService(
 				Layout.class.getName())
 		).thenReturn(
 			Collections.singletonList(_cdnCacheTagsContributor)
-		);
-
-		Mockito.when(
-			_serviceTrackerMap.getService(_PROVIDER_KEY)
-		).thenReturn(
-			_cdnProvider
-		);
-
-		_featureFlagManagerUtilMockedStatic.when(
-			() -> FeatureFlagManagerUtil.isEnabled(_COMPANY_ID, "LPD-107638")
-		).thenReturn(
-			true
 		);
 
 		CDNProviderRegistryImpl cdnProviderRegistryImpl =
@@ -170,11 +111,6 @@ public class CDNPurgeManagerImplTest {
 			_cdnCacheTagsContributorServiceTrackerMap);
 	}
 
-	@After
-	public void tearDown() {
-		_featureFlagManagerUtilMockedStatic.close();
-	}
-
 	@Test
 	@TestInfo("LPD-118900")
 	public void testIsEnabled() {
@@ -201,19 +137,12 @@ public class CDNPurgeManagerImplTest {
 		);
 
 		Assert.assertFalse(_cdnPurgeManagerImpl.isEnabled(_COMPANY_ID));
+	}
 
-		Mockito.when(
-			_cdnConfiguration.enabled()
-		).thenReturn(
-			true
-		);
-
-		_featureFlagManagerUtilMockedStatic.when(
-			() -> FeatureFlagManagerUtil.isEnabled(_COMPANY_ID, "LPD-107638")
-		).thenReturn(
-			false
-		);
-
+	@FeatureFlag(enable = false, value = "LPD-107638")
+	@Test
+	@TestInfo("LPD-118900")
+	public void testIsEnabledWithFeatureFlagDisabled() {
 		Assert.assertFalse(_cdnPurgeManagerImpl.isEnabled(_COMPANY_ID));
 	}
 
@@ -648,15 +577,10 @@ public class CDNPurgeManagerImplTest {
 		Mockito.verifyNoInteractions(_scheduledExecutorService);
 	}
 
+	@FeatureFlag(enable = false, value = "LPD-107638")
 	@Test
 	@TestInfo("LPD-118900")
 	public void testPurgeByCacheTagsWithFeatureFlagDisabled() {
-		_featureFlagManagerUtilMockedStatic.when(
-			() -> FeatureFlagManagerUtil.isEnabled(_COMPANY_ID, "LPD-107638")
-		).thenReturn(
-			false
-		);
-
 		_cdnPurgeManagerImpl.purgeAll(_COMPANY_ID);
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(
@@ -997,6 +921,65 @@ public class CDNPurgeManagerImplTest {
 		runnable.run();
 	}
 
+	private void _setUpCDNConfiguration() throws Exception {
+		Mockito.when(
+			_cdnConfiguration.coalesceWindow()
+		).thenReturn(
+			_COALESCE_WINDOW_MS
+		);
+
+		Mockito.when(
+			_cdnConfiguration.enabled()
+		).thenReturn(
+			true
+		);
+
+		Mockito.when(
+			_cdnConfiguration.namespace()
+		).thenReturn(
+			_NAMESPACE
+		);
+
+		Mockito.when(
+			_cdnConfiguration.providerKey()
+		).thenReturn(
+			_PROVIDER_KEY
+		);
+
+		Mockito.when(
+			_cdnConfiguration.softPurge()
+		).thenReturn(
+			true
+		);
+
+		Mockito.when(
+			_configurationProvider.getCompanyConfiguration(
+				CDNConfiguration.class, _COMPANY_ID)
+		).thenReturn(
+			_cdnConfiguration
+		);
+	}
+
+	private void _setUpCDNProvider() throws Exception {
+		Mockito.when(
+			_cdnProvider.getKey()
+		).thenReturn(
+			_PROVIDER_KEY
+		);
+
+		Mockito.when(
+			_cdnProvider.getMaxCacheTagsPerRequest()
+		).thenReturn(
+			2
+		);
+
+		Mockito.when(
+			_serviceTrackerMap.getService(_PROVIDER_KEY)
+		).thenReturn(
+			_cdnProvider
+		);
+	}
+
 	private static final long _COALESCE_WINDOW_MS = RandomTestUtil.randomInt(
 		1000, 10000);
 
@@ -1023,9 +1006,6 @@ public class CDNPurgeManagerImplTest {
 			DepotEntryGroupRelLocalService.class);
 	private final DepotEntryLocalService _depotEntryLocalService = Mockito.mock(
 		DepotEntryLocalService.class);
-	private final MockedStatic<FeatureFlagManagerUtil>
-		_featureFlagManagerUtilMockedStatic = Mockito.mockStatic(
-			FeatureFlagManagerUtil.class);
 	private final GroupLocalService _groupLocalService = Mockito.mock(
 		GroupLocalService.class);
 	private final ScheduledExecutorService _scheduledExecutorService =
