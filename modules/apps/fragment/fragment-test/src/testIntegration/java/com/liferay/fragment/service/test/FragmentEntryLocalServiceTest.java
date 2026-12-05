@@ -6,6 +6,7 @@
 package com.liferay.fragment.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.batch.engine.thread.local.BatchEngineThreadLocal;
 import com.liferay.change.tracking.configuration.CTSettingsConfiguration;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
@@ -13,12 +14,14 @@ import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
+import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.fragment.configuration.FragmentEntryVersionConfiguration;
 import com.liferay.fragment.configuration.FragmentServiceConfiguration;
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.exception.DuplicateFragmentEntryExternalReferenceCodeException;
 import com.liferay.fragment.exception.FragmentEntryPreviewFileEntryIdException;
 import com.liferay.fragment.exception.NoSuchEntryException;
+import com.liferay.fragment.exception.RequiredFragmentEntryException;
 import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.model.FragmentEntryLink;
@@ -31,6 +34,7 @@ import com.liferay.fragment.util.comparator.FragmentEntryCreateDateComparator;
 import com.liferay.fragment.util.comparator.FragmentEntryNameComparator;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
+import com.liferay.petra.lang.CentralizedThreadLocal;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
@@ -45,6 +49,8 @@ import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.test.AssertUtils;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -129,10 +135,12 @@ public class FragmentEntryLocalServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPD-119425")
 	public void testDeleteFragmentEntry() throws Exception {
 		_testDeleteFragmentEntry();
 		_testDeleteFragmentEntryByExternalReferenceCode();
 		_testDeleteFragmentEntryDraftByExternalReferenceCode();
+		_testDeleteFragmentEntryInUse();
 		_testDeleteFragmentEntryNonexistentByExternalReferenceCode();
 	}
 
@@ -306,9 +314,38 @@ public class FragmentEntryLocalServiceTest {
 		}
 	}
 
+	private void _deleteFragmentEntry(
+			boolean batchImportInProcess, FragmentEntry fragmentEntry,
+			boolean layoutDataDeletionImportInProcess)
+		throws Exception {
+
+		try (SafeCloseable safeCloseable1 =
+				BatchEngineThreadLocal.setBatchImportInProcessWithSafeCloseable(
+					batchImportInProcess);
+			SafeCloseable safeCloseable2 =
+				_setLayoutDataDeletionImportInProcessWithSafeCloseable(
+					layoutDataDeletionImportInProcess)) {
+
+			_fragmentEntryLocalService.deleteFragmentEntry(fragmentEntry);
+		}
+	}
+
 	private String _read(String fileName) throws Exception {
 		return new String(
 			FileUtil.getBytes(getClass(), "dependencies/" + fileName));
+	}
+
+	private SafeCloseable
+		_setLayoutDataDeletionImportInProcessWithSafeCloseable(
+			boolean layoutDataDeletionImportInProcess) {
+
+		CentralizedThreadLocal<Boolean> centralizedThreadLocal =
+			ReflectionTestUtil.getFieldValue(
+				ExportImportThreadLocal.class,
+				"_layoutDataDeletionImportInProcess");
+
+		return centralizedThreadLocal.setWithSafeCloseable(
+			layoutDataDeletionImportInProcess);
 	}
 
 	private void _testAddFragmentEntry() throws Exception {
@@ -876,6 +913,38 @@ public class FragmentEntryLocalServiceTest {
 		_fragmentEntryLocalService.deleteFragmentEntry(
 			fragmentEntry.getExternalReferenceCode(),
 			fragmentEntry.getGroupId());
+
+		Assert.assertNull(
+			_fragmentEntryLocalService.fetchFragmentEntry(
+				fragmentEntry.getFragmentEntryId()));
+	}
+
+	private void _testDeleteFragmentEntryInUse() throws Exception {
+		FragmentEntry fragmentEntry = FragmentEntryTestUtil.addFragmentEntry(
+			_fragmentCollection.getFragmentCollectionId());
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		_addFragmentEntryLink(
+			fragmentEntry, layout,
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				layout.getPlid()));
+
+		AssertUtils.assertFailure(
+			RequiredFragmentEntryException.class, null,
+			() -> _deleteFragmentEntry(false, fragmentEntry, false));
+		AssertUtils.assertFailure(
+			RequiredFragmentEntryException.class, null,
+			() -> _deleteFragmentEntry(false, fragmentEntry, true));
+		AssertUtils.assertFailure(
+			RequiredFragmentEntryException.class, null,
+			() -> _deleteFragmentEntry(true, fragmentEntry, false));
+
+		Assert.assertNotNull(
+			_fragmentEntryLocalService.fetchFragmentEntry(
+				fragmentEntry.getFragmentEntryId()));
+
+		_deleteFragmentEntry(true, fragmentEntry, true);
 
 		Assert.assertNull(
 			_fragmentEntryLocalService.fetchFragmentEntry(
