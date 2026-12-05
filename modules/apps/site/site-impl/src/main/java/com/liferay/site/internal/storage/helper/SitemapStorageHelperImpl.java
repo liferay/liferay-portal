@@ -279,7 +279,7 @@ public class SitemapStorageHelperImpl implements SitemapStorageHelper {
 		}
 
 		if (_dlStore.getFileSize(companyId, CompanyConstants.SYSTEM, fileName) >
-				_MAX_PORTAL_CACHE_FILE_SIZE) {
+				1024 * 1024) {
 
 			return _dlStore.getFileAsStream(
 				companyId, CompanyConstants.SYSTEM, fileName,
@@ -351,8 +351,6 @@ public class SitemapStorageHelperImpl implements SitemapStorageHelper {
 
 		_portalCache.remove(_getPortalCacheKey(companyId, fileName));
 	}
-
-	private static final long _MAX_PORTAL_CACHE_FILE_SIZE = 1024 * 1024;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		SitemapStorageHelperImpl.class);
