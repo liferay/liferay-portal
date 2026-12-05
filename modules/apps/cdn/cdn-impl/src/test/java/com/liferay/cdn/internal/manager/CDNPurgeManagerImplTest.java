@@ -12,6 +12,10 @@ import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderTestUtil;
 import com.liferay.cdn.internal.provider.CDNProviderRegistryImpl;
 import com.liferay.cdn.manager.CDNPurgeMode;
 import com.liferay.cdn.provider.CDNProvider;
+import com.liferay.depot.model.DepotEntry;
+import com.liferay.depot.model.DepotEntryGroupRel;
+import com.liferay.depot.service.DepotEntryGroupRelLocalService;
+import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -142,6 +146,12 @@ public class CDNPurgeManagerImplTest {
 		ReflectionTestUtil.setFieldValue(
 			_cdnPurgeManagerImpl, "_configurationProvider",
 			_configurationProvider);
+		ReflectionTestUtil.setFieldValue(
+			_cdnPurgeManagerImpl, "_depotEntryGroupRelLocalService",
+			_depotEntryGroupRelLocalService);
+		ReflectionTestUtil.setFieldValue(
+			_cdnPurgeManagerImpl, "_depotEntryLocalService",
+			_depotEntryLocalService);
 		ReflectionTestUtil.setFieldValue(
 			_cdnPurgeManagerImpl, "_groupLocalService", _groupLocalService);
 		ReflectionTestUtil.setFieldValue(
@@ -355,6 +365,112 @@ public class CDNPurgeManagerImplTest {
 				_NAMESPACE + "group" + groupId,
 				_NAMESPACE + "company" + _COMPANY_ID),
 			_COMPANY_ID, true
+		);
+	}
+
+	@Test
+	@TestInfo("LPD-118900")
+	public void testPurgeAboveMaxCacheTagsPerRequestWithDepot()
+		throws Exception {
+
+		Mockito.when(
+			_cdnProvider.purgeByCacheTags(
+				Mockito.any(), Mockito.eq(_COMPANY_ID), Mockito.eq(true))
+		).thenReturn(
+			200
+		);
+
+		long depotGroupId = RandomTestUtil.randomLong();
+
+		BaseModel<?> depotGroupBaseModel = _mockBaseModel(
+			depotGroupId, RandomTestUtil.randomLong(),
+			RandomTestUtil.randomLong(), RandomTestUtil.randomLong());
+
+		Group depotGroup = _groupLocalService.fetchGroup(depotGroupId);
+
+		Mockito.when(
+			depotGroup.isDepot()
+		).thenReturn(
+			true
+		);
+
+		DepotEntry depotEntry = Mockito.mock(DepotEntry.class);
+
+		Mockito.when(
+			_depotEntryLocalService.fetchGroupDepotEntry(depotGroupId)
+		).thenReturn(
+			depotEntry
+		);
+
+		DepotEntryGroupRel depotEntryGroupRel1 = _mockDepotEntryGroupRel();
+		DepotEntryGroupRel depotEntryGroupRel2 = _mockDepotEntryGroupRel();
+
+		Mockito.when(
+			_depotEntryGroupRelLocalService.getDepotEntryGroupRels(depotEntry)
+		).thenReturn(
+			Arrays.asList(depotEntryGroupRel1, depotEntryGroupRel2)
+		);
+
+		_cdnPurgeManagerImpl.purge(depotGroupBaseModel, null);
+
+		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+
+		Mockito.verify(
+			_cdnProvider
+		).purgeByCacheTags(
+			Arrays.asList(
+				_NAMESPACE + "group" + depotEntryGroupRel1.getToGroupId(),
+				_NAMESPACE + "group" + depotEntryGroupRel2.getToGroupId()),
+			_COMPANY_ID, true
+		);
+
+		Mockito.clearInvocations(_cdnProvider);
+
+		long otherDepotGroupId = RandomTestUtil.randomLong();
+
+		BaseModel<?> otherDepotGroupBaseModel = _mockBaseModel(
+			otherDepotGroupId, RandomTestUtil.randomLong(),
+			RandomTestUtil.randomLong(), RandomTestUtil.randomLong());
+
+		Group otherDepotGroup = _groupLocalService.fetchGroup(
+			otherDepotGroupId);
+
+		Mockito.when(
+			otherDepotGroup.isDepot()
+		).thenReturn(
+			true
+		);
+
+		DepotEntry otherDepotEntry = Mockito.mock(DepotEntry.class);
+
+		Mockito.when(
+			_depotEntryLocalService.fetchGroupDepotEntry(otherDepotGroupId)
+		).thenReturn(
+			otherDepotEntry
+		);
+
+		DepotEntryGroupRel otherDepotEntryGroupRel1 = _mockDepotEntryGroupRel();
+		DepotEntryGroupRel otherDepotEntryGroupRel2 = _mockDepotEntryGroupRel();
+		DepotEntryGroupRel otherDepotEntryGroupRel3 = _mockDepotEntryGroupRel();
+
+		Mockito.when(
+			_depotEntryGroupRelLocalService.getDepotEntryGroupRels(
+				otherDepotEntry)
+		).thenReturn(
+			Arrays.asList(
+				otherDepotEntryGroupRel1, otherDepotEntryGroupRel2,
+				otherDepotEntryGroupRel3)
+		);
+
+		_cdnPurgeManagerImpl.purge(otherDepotGroupBaseModel, null);
+
+		_runScheduledRunnable(_COALESCE_WINDOW_MS);
+
+		Mockito.verify(
+			_cdnProvider
+		).purgeByCacheTags(
+			Arrays.asList(_NAMESPACE + "company" + _COMPANY_ID), _COMPANY_ID,
+			true
 		);
 	}
 
@@ -820,6 +936,19 @@ public class CDNPurgeManagerImplTest {
 		return baseModel;
 	}
 
+	private DepotEntryGroupRel _mockDepotEntryGroupRel() {
+		DepotEntryGroupRel depotEntryGroupRel = Mockito.mock(
+			DepotEntryGroupRel.class);
+
+		Mockito.when(
+			depotEntryGroupRel.getToGroupId()
+		).thenReturn(
+			RandomTestUtil.randomLong()
+		);
+
+		return depotEntryGroupRel;
+	}
+
 	private void _runScheduledRunnable(long delay) {
 		ArgumentCaptor<Runnable> argumentCaptor = ArgumentCaptor.forClass(
 			Runnable.class);
@@ -859,6 +988,11 @@ public class CDNPurgeManagerImplTest {
 		new CDNPurgeManagerImpl();
 	private final ConfigurationProvider _configurationProvider = Mockito.mock(
 		ConfigurationProvider.class);
+	private final DepotEntryGroupRelLocalService
+		_depotEntryGroupRelLocalService = Mockito.mock(
+			DepotEntryGroupRelLocalService.class);
+	private final DepotEntryLocalService _depotEntryLocalService = Mockito.mock(
+		DepotEntryLocalService.class);
 	private final MockedStatic<FeatureFlagManagerUtil>
 		_featureFlagManagerUtilMockedStatic = Mockito.mockStatic(
 			FeatureFlagManagerUtil.class);
