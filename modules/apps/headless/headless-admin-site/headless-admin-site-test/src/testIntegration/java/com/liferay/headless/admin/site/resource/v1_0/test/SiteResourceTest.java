@@ -90,7 +90,6 @@ import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LanguageIds;
-import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.site.initializer.SiteInitializer;
 import com.liferay.staging.StagingGroupHelper;
@@ -134,7 +133,7 @@ public class SiteResourceTest extends BaseSiteResourceTestCase {
 	@Rule
 	public static final AggregateTestRule aggregateTestRule =
 		new AggregateTestRule(
-			LazyReferencingTestRule.INSTANCE, new LiferayIntegrationTestRule(),
+			LazyReferencingTestRule.INSTANCE,
 			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@After

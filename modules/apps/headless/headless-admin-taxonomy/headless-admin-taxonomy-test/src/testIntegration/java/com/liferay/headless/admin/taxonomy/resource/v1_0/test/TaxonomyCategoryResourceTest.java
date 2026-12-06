@@ -68,7 +68,6 @@ import com.liferay.portal.odata.entity.EntityField;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
-import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portal.vulcan.scope.Scope;
 
@@ -99,7 +98,7 @@ public class TaxonomyCategoryResourceTest
 	@Rule
 	public static final AggregateTestRule aggregateTestRule =
 		new AggregateTestRule(
-			LazyReferencingTestRule.INSTANCE, new LiferayIntegrationTestRule(),
+			LazyReferencingTestRule.INSTANCE,
 			PermissionCheckerMethodTestRule.INSTANCE);
 
 	@Before
