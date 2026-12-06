@@ -12,12 +12,21 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.CompanyInheritableThreadLocalCallable;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
@@ -682,6 +691,34 @@ public class LayoutServiceContextHelperTest {
 			Assert.assertTrue(themeDisplay.isSignedIn());
 			Assert.assertEquals(user.getUserId(), themeDisplay.getUserId());
 		}
+
+		Role role = _roleLocalService.getRole(
+			group.getCompanyId(), RoleConstants.GUEST);
+
+		_resourcePermissionLocalService.removeResourcePermission(
+			group.getCompanyId(), Layout.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(layout.getPlid()), role.getRoleId(),
+			ActionKeys.VIEW);
+
+		try (AutoCloseable autoCloseable =
+				_layoutServiceContextHelper.getServiceContextAutoCloseable(
+					group, user)) {
+
+			Group guestGroup = _groupLocalService.getGroup(
+				group.getCompanyId(), GroupConstants.GUEST);
+
+			ServiceContext serviceContext =
+				ServiceContextThreadLocal.getServiceContext();
+
+			ThemeDisplay themeDisplay = serviceContext.getThemeDisplay();
+
+			Layout themeDisplayLayout = _layoutLocalService.getLayout(
+				themeDisplay.getPlid());
+
+			Assert.assertEquals(
+				guestGroup.getGroupId(), themeDisplayLayout.getGroupId());
+		}
 	}
 
 	private void _testGetServiceContextAutoCloseableWithLocale()
@@ -889,6 +926,12 @@ public class LayoutServiceContextHelperTest {
 	private CompanyLocalService _companyLocalService;
 
 	@Inject
+	private GroupLocalService _groupLocalService;
+
+	@Inject
+	private LayoutLocalService _layoutLocalService;
+
+	@Inject
 	private LayoutServiceContextHelper _layoutServiceContextHelper;
 
 	@Inject
@@ -896,5 +939,11 @@ public class LayoutServiceContextHelperTest {
 
 	@Inject
 	private RequestContextMapper _requestContextMapper;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private RoleLocalService _roleLocalService;
 
 }
