@@ -5,8 +5,13 @@
 
 package com.liferay.asset.categories.admin.web.internal.display.context;
 
+import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.model.AssetVocabularyConstants;
+import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -41,6 +46,38 @@ public class AssetCategoriesDisplayContextTest {
 
 		_assetCategoriesDisplayContext = new AssetCategoriesDisplayContext(
 			mockHttpServletRequest, null, null);
+	}
+
+	@Test
+	@TestInfo("LPD-119260")
+	public void testGetSelectedLanguageId() {
+		LanguageUtil languageUtil = new LanguageUtil();
+
+		languageUtil.setLanguage(Mockito.mock(Language.class));
+
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, Mockito.mock(ThemeDisplay.class));
+		mockHttpServletRequest.setParameter(
+			"languageId", RandomTestUtil.randomString());
+
+		AssetCategoriesDisplayContext assetCategoriesDisplayContext =
+			new AssetCategoriesDisplayContext(
+				mockHttpServletRequest, null, null);
+
+		AssetCategory assetCategory = Mockito.mock(AssetCategory.class);
+
+		Mockito.when(
+			assetCategory.getDefaultLanguageId()
+		).thenReturn(
+			"en_US"
+		);
+
+		Assert.assertEquals(
+			"en_US",
+			assetCategoriesDisplayContext.getSelectedLanguageId(assetCategory));
 	}
 
 	@Test

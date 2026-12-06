@@ -365,6 +365,25 @@ public class JournalEditArticleDisplayContextTest {
 			selectAssetDisplayPageContext.get("defaultDisplayPageName"));
 	}
 
+	@Test
+	@TestInfo("LPD-119260")
+	public void testGetSelectedLanguageId() throws Exception {
+		Object journalEditArticleDisplayContext =
+			_getJournalEditArticleDisplayContext(
+				HashMapBuilder.put(
+					"languageId", RandomTestUtil.randomString()
+				).build());
+
+		String defaultArticleLanguageId = ReflectionTestUtil.invoke(
+			journalEditArticleDisplayContext, "getDefaultArticleLanguageId",
+			new Class<?>[0]);
+		String selectedLanguageId = ReflectionTestUtil.invoke(
+			journalEditArticleDisplayContext, "getSelectedLanguageId",
+			new Class<?>[0]);
+
+		Assert.assertEquals(defaultArticleLanguageId, selectedLanguageId);
+	}
+
 	@FeatureFlag("LPD-11228")
 	@Test
 	public void testIsShowPublishModal() throws Exception {
