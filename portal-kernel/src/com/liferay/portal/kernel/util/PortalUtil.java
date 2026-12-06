@@ -1871,16 +1871,6 @@ public class PortalUtil {
 	}
 
 	public static void updateImageId(
-			BaseModel<?> baseModel, boolean hasImage, byte[] bytes,
-			String fieldName, long maxSize, int maxHeight, int maxWidth)
-		throws PortalException {
-
-		_portal.updateImageId(
-			baseModel, hasImage, bytes, fieldName, maxSize, maxHeight,
-			maxWidth);
-	}
-
-	public static void updateImageId(
 			long companyId, long imageId, LongConsumer imageIdConsumer,
 			boolean hasImage, byte[] bytes, long maxSize, int maxHeight,
 			int maxWidth)

@@ -25,7 +25,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.dao.orm.common.SQLTransformer;
 import com.liferay.portal.events.StartupHelperUtil;
 import com.liferay.portal.image.ImageToolUtil;
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.change.tracking.CTCollectionPreviewThreadLocal;
 import com.liferay.portal.kernel.cluster.ClusterExecutorUtil;
 import com.liferay.portal.kernel.cluster.ClusterInvokeThreadLocal;
@@ -6402,20 +6401,6 @@ public class PortalImpl implements Portal {
 	@Override
 	public String transformSQL(String sql) {
 		return SQLTransformer.transform(sql);
-	}
-
-	@Override
-	public void updateImageId(
-			BaseModel<?> baseModel, boolean hasImage, byte[] bytes,
-			String fieldName, long maxSize, int maxHeight, int maxWidth)
-		throws PortalException {
-
-		updateImageId(
-			BeanPropertiesUtil.getLong(baseModel, "companyId"),
-			BeanPropertiesUtil.getLong(baseModel, fieldName),
-			imageId -> BeanPropertiesUtil.setProperty(
-				baseModel, fieldName, imageId),
-			hasImage, bytes, maxSize, maxHeight, maxWidth);
 	}
 
 	@Override
