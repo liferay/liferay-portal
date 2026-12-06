@@ -7,13 +7,11 @@ package com.liferay.portal.kernel.util;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 
 import java.util.Date;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * @author Brian Wing Shun Chan
@@ -36,71 +34,43 @@ public class OrderByComparatorFactoryUtil {
 
 		@Override
 		public int compare(T object1, T object2) {
+			Map<String, Function<T, Object>> attributeGetterFunctions =
+				object1.getAttributeGetterFunctions();
+
 			for (int i = 0; i < _columns.length; i += 2) {
-				String columnName = String.valueOf(_columns[i]);
+				Function<T, Object> attributeGetterFunction =
+					attributeGetterFunctions.get(String.valueOf(_columns[i]));
+
+				Object columnValue1 = attributeGetterFunction.apply(object1);
+				Object columnValue2 = attributeGetterFunction.apply(object2);
+
+				int value = 0;
+
+				if ((columnValue1 instanceof Date) ||
+					(columnValue2 instanceof Date)) {
+
+					value = DateUtil.compareTo(
+						(Date)columnValue1, (Date)columnValue2);
+				}
+				else if (columnValue1 instanceof Comparable<?>) {
+					Comparable<Object> columnValueComparable1 =
+						(Comparable<Object>)columnValue1;
+
+					value = columnValueComparable1.compareTo(columnValue2);
+				}
+
+				if (value == 0) {
+					continue;
+				}
+
 				boolean columnAscending = Boolean.valueOf(
 					String.valueOf(_columns[i + 1]));
 
-				Object columnInstance = null;
-
-				Class<?> columnClass = BeanPropertiesUtil.getObjectTypeSilent(
-					object1, columnName);
-
-				if (columnClass.isPrimitive()) {
-					columnInstance = _primitiveObjects.get(columnClass);
-				}
-				else {
-					try {
-						columnInstance = columnClass.newInstance();
-					}
-					catch (Exception exception) {
-						if (_log.isDebugEnabled()) {
-							_log.debug(exception);
-						}
-					}
+				if (columnAscending) {
+					return value;
 				}
 
-				Object columnValue1 = BeanPropertiesUtil.getObjectSilent(
-					object1, columnName);
-				Object columnValue2 = BeanPropertiesUtil.getObjectSilent(
-					object2, columnName);
-
-				if (columnInstance instanceof Date) {
-					Date columnValueDate1 = (Date)columnValue1;
-					Date columnValueDate2 = (Date)columnValue2;
-
-					int value = DateUtil.compareTo(
-						columnValueDate1, columnValueDate2);
-
-					if (value == 0) {
-						continue;
-					}
-
-					if (columnAscending) {
-						return value;
-					}
-
-					return -value;
-				}
-				else if (columnInstance instanceof Comparable<?>) {
-					Comparable<Object> columnValueComparable1 =
-						(Comparable<Object>)columnValue1;
-					Comparable<Object> columnValueComparable2 =
-						(Comparable<Object>)columnValue2;
-
-					int value = columnValueComparable1.compareTo(
-						columnValueComparable2);
-
-					if (value == 0) {
-						continue;
-					}
-
-					if (columnAscending) {
-						return value;
-					}
-
-					return -value;
-				}
+				return -value;
 			}
 
 			return 0;
@@ -174,31 +144,9 @@ public class OrderByComparatorFactoryUtil {
 
 		private static final String _ORDER_BY_DESC = " DESC";
 
-		private static final Map<Class<?>, Object> _primitiveObjects =
-			HashMapBuilder.<Class<?>, Object>put(
-				boolean.class, Boolean.TRUE
-			).put(
-				byte.class, Byte.valueOf("0")
-			).put(
-				char.class, Character.valueOf('0')
-			).put(
-				double.class, Double.valueOf(0)
-			).put(
-				float.class, Float.valueOf(0)
-			).put(
-				int.class, Integer.valueOf(0)
-			).put(
-				long.class, Long.valueOf(0)
-			).put(
-				short.class, Short.valueOf("0")
-			).build();
-
 		private final Object[] _columns;
 		private final String _tableName;
 
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		OrderByComparatorFactoryUtil.class);
 
 }
