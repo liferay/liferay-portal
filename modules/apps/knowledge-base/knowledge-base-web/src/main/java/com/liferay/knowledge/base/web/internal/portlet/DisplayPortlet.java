@@ -205,9 +205,8 @@ public class DisplayPortlet extends BaseKBPortlet {
 				return new KBArticleSelection(null, false);
 			}
 
-			KBArticle latestKBArticle =
-				_kbArticleLocalService.getLatestKBArticle(
-					resourcePrimKey, WorkflowConstants.STATUS_ANY);
+			KBArticle latestKBArticle = _kbArticleService.getLatestKBArticle(
+				resourcePrimKey, WorkflowConstants.STATUS_ANY);
 
 			return new KBArticleSelection(latestKBArticle, true);
 		}
