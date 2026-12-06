@@ -92,6 +92,16 @@ public class FragmentDTOConverter
 			fragmentEntry.getHeadId());
 	}
 
+	private boolean _isStagingPublication() {
+		if (ExportImportThreadLocal.isStagingInProcess() &&
+			!ExportImportThreadLocal.isInitialLayoutStagingInProcess()) {
+
+			return true;
+		}
+
+		return false;
+	}
+
 	private BasicFragment _toBasicFragment(
 		FragmentEntry fragmentEntry, List<FragmentVersion> fragmentVersions) {
 
@@ -226,19 +236,21 @@ public class FragmentDTOConverter
 					fragmentEntry, FragmentVersion.Status.APPROVED));
 		}
 
-		FragmentEntry draftFragmentEntry =
-			_fragmentEntryLocalService.fetchDraft(
-				fragmentEntry.getPrimaryKey());
+		if (!_isStagingPublication()) {
+			FragmentEntry draftFragmentEntry =
+				_fragmentEntryLocalService.fetchDraft(
+					fragmentEntry.getPrimaryKey());
 
-		if (draftFragmentEntry != null) {
-			fragmentVersions.add(
-				_toFragmentVersion(
-					draftFragmentEntry, FragmentVersion.Status.DRAFT));
-		}
-		else if (!fragmentEntry.isHead()) {
-			fragmentVersions.add(
-				_toFragmentVersion(
-					fragmentEntry, FragmentVersion.Status.DRAFT));
+			if (draftFragmentEntry != null) {
+				fragmentVersions.add(
+					_toFragmentVersion(
+						draftFragmentEntry, FragmentVersion.Status.DRAFT));
+			}
+			else if (!fragmentEntry.isHead()) {
+				fragmentVersions.add(
+					_toFragmentVersion(
+						fragmentEntry, FragmentVersion.Status.DRAFT));
+			}
 		}
 
 		if (fragmentEntry.isTypeInput()) {

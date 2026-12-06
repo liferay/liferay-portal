@@ -42,6 +42,7 @@ import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -346,7 +347,13 @@ public class FragmentResourceImpl extends BaseFragmentResourceImpl {
 					return null;
 				}
 
-				return _toFragment(fragmentEntry);
+				Fragment fragment = _toFragment(fragmentEntry);
+
+				if (ArrayUtil.isEmpty(fragment.getFragmentVersions())) {
+					return null;
+				}
+
+				return fragment;
 			});
 	}
 
