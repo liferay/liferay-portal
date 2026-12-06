@@ -7,7 +7,6 @@ package com.liferay.users.admin.web.internal.display.context;
 
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.model.OrgLabor;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.CalendarUtil;
@@ -19,8 +18,10 @@ import java.text.Format;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * @author Drew Brokke
@@ -107,6 +108,12 @@ public class OrgLaborFormDisplay {
 
 		String[] days = CalendarUtil.getDays(locale);
 
+		Map<String, Object> modelAttributes = Collections.emptyMap();
+
+		if (orgLabor != null) {
+			modelAttributes = orgLabor.getModelAttributes();
+		}
+
 		for (int i = 0; i < _SHORT_DAY_NAMES.length; i++) {
 			String longDayName = days[i];
 
@@ -115,13 +122,13 @@ public class OrgLaborFormDisplay {
 			List<SelectOptionDisplay> closeSelectOptionDisplays =
 				_buildSelectOptionDisplays(
 					locale,
-					BeanPropertiesUtil.getInteger(
-						orgLabor, shortDayName + "Close", -1));
+					GetterUtil.getInteger(
+						modelAttributes.get(shortDayName + "Close"), -1));
 			List<SelectOptionDisplay> openSelectOptionDisplays =
 				_buildSelectOptionDisplays(
 					locale,
-					BeanPropertiesUtil.getInteger(
-						orgLabor, shortDayName + "Open", -1));
+					GetterUtil.getInteger(
+						modelAttributes.get(shortDayName + "Open"), -1));
 
 			dayRowDisplays.add(
 				new DayRowDisplay(

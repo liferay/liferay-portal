@@ -5,7 +5,6 @@
 
 package com.liferay.users.admin.web.internal.display.context;
 
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.ListType;
 import com.liferay.portal.kernel.model.OrgLabor;
@@ -20,6 +19,7 @@ import java.text.Format;
 
 import java.util.Calendar;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * @author Drew Brokke
@@ -50,10 +50,13 @@ public class OrgLaborDisplay {
 
 		String[] longDayNames = CalendarUtil.getDays(locale);
 
+		Map<String, Object> modelAttributes = orgLabor.getModelAttributes();
+
 		for (int i = 0; i < _SHORT_DAY_NAMES.length; i++) {
 			dayKeyValuePairs[i] = new KeyValuePair(
 				longDayNames[i],
-				_getHoursDisplayValue(locale, orgLabor, _SHORT_DAY_NAMES[i]));
+				_getHoursDisplayValue(
+					locale, modelAttributes, _SHORT_DAY_NAMES[i]));
 		}
 
 		return dayKeyValuePairs;
@@ -99,15 +102,13 @@ public class OrgLaborDisplay {
 	}
 
 	private String _getHoursDisplayValue(
-		Locale locale, OrgLabor orgLabor, String shortDayName) {
+		Locale locale, Map<String, Object> modelAttributes,
+		String shortDayName) {
 
 		String closeHourAndMinuteString = _formatHourAndMinute(
-			locale,
-			BeanPropertiesUtil.getInteger(
-				orgLabor, shortDayName + "Close", -1));
+			locale, (Integer)modelAttributes.get(shortDayName + "Close"));
 		String openHourAndMinuteString = _formatHourAndMinute(
-			locale,
-			BeanPropertiesUtil.getInteger(orgLabor, shortDayName + "Open", -1));
+			locale, (Integer)modelAttributes.get(shortDayName + "Open"));
 
 		if (Validator.isNull(closeHourAndMinuteString) &&
 			Validator.isNull(openHourAndMinuteString)) {
