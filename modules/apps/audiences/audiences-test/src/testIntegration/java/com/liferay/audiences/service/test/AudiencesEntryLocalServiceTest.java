@@ -10,15 +10,19 @@ import com.liferay.audiences.exception.AudiencesEntryJSONException;
 import com.liferay.audiences.exception.AudiencesEntryNameException;
 import com.liferay.audiences.exception.DuplicateAudiencesEntryExternalReferenceCodeException;
 import com.liferay.audiences.model.AudiencesEntry;
+import com.liferay.audiences.model.AudiencesEntryGroupRel;
+import com.liferay.audiences.service.AudiencesEntryGroupRelLocalService;
 import com.liferay.audiences.service.AudiencesEntryLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.test.AssertUtils;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -140,6 +144,25 @@ public class AudiencesEntryLocalServiceTest {
 	@Test
 	@TestInfo({"LPD-94450", "LPD-95291"})
 	public void testUpdateAudiencesEntry() throws Exception {
+		_testUpdateAudiencesEntry();
+		_testUpdateAudiencesEntryWithGroupERCs();
+	}
+
+	private AudiencesEntry _addAudiencesEntry(
+			String externalReferenceCode, String json, String name)
+		throws Exception {
+
+		AudiencesEntry audiencesEntry =
+			_audiencesEntryLocalService.addAudiencesEntry(
+				externalReferenceCode, TestPropsValues.getUserId(), json, name,
+				null);
+
+		_audiencesEntries.add(audiencesEntry);
+
+		return audiencesEntry;
+	}
+
+	private void _testUpdateAudiencesEntry() throws Exception {
 		AudiencesEntry audiencesEntry = _addAudiencesEntry(
 			null, StringPool.BLANK, RandomTestUtil.randomString());
 
@@ -199,22 +222,58 @@ public class AudiencesEntryLocalServiceTest {
 				RandomTestUtil.randomString(), null));
 	}
 
-	private AudiencesEntry _addAudiencesEntry(
-			String externalReferenceCode, String json, String name)
-		throws Exception {
+	private void _testUpdateAudiencesEntryWithGroupERCs() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		String[] groupERCs = {group.getExternalReferenceCode()};
 
 		AudiencesEntry audiencesEntry =
 			_audiencesEntryLocalService.addAudiencesEntry(
-				externalReferenceCode, TestPropsValues.getUserId(), json, name,
-				null);
+				null, TestPropsValues.getUserId(), StringPool.BLANK,
+				RandomTestUtil.randomString(), groupERCs);
 
 		_audiencesEntries.add(audiencesEntry);
 
-		return audiencesEntry;
+		String originalExternalReferenceCode =
+			audiencesEntry.getExternalReferenceCode();
+
+		audiencesEntry = _audiencesEntryLocalService.updateAudiencesEntry(
+			RandomTestUtil.randomString(), TestPropsValues.getUserId(),
+			audiencesEntry.getAudiencesEntryId(), audiencesEntry.getJSON(),
+			audiencesEntry.getName(), groupERCs);
+
+		List<AudiencesEntryGroupRel> audiencesEntryGroupRels =
+			_audiencesEntryGroupRelLocalService.
+				getAudiencesEntryGroupRelsByAudienceEntryERC(
+					TestPropsValues.getCompanyId(),
+					originalExternalReferenceCode);
+
+		Assert.assertTrue(audiencesEntryGroupRels.isEmpty());
+
+		audiencesEntryGroupRels =
+			_audiencesEntryGroupRelLocalService.
+				getAudiencesEntryGroupRelsByAudienceEntryERC(
+					TestPropsValues.getCompanyId(),
+					audiencesEntry.getExternalReferenceCode());
+
+		AudiencesEntryGroupRel audiencesEntryGroupRel =
+			audiencesEntryGroupRels.get(0);
+
+		Assert.assertEquals(
+			group.getExternalReferenceCode(),
+			audiencesEntryGroupRel.getGroupERC());
+
+		Assert.assertEquals(
+			audiencesEntryGroupRels.toString(), 1,
+			audiencesEntryGroupRels.size());
 	}
 
 	@DeleteAfterTestRun
 	private final List<AudiencesEntry> _audiencesEntries = new ArrayList<>();
+
+	@Inject
+	private AudiencesEntryGroupRelLocalService
+		_audiencesEntryGroupRelLocalService;
 
 	@Inject
 	private AudiencesEntryLocalService _audiencesEntryLocalService;
