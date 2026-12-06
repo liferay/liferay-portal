@@ -104,10 +104,10 @@ public class SPATopHeadJSPDynamicInclude extends BaseDynamicInclude {
 			}
 		}
 
+		String initScript = null;
+
 		ResourceBundle resourceBundle = _getLanguageResourceBundle(
 			"frontend-js-spa-web", themeDisplay.getLocale());
-
-		String initScript;
 
 		if (Validator.isNull(_getLoginRedirect(httpServletRequest))) {
 			initScript = _initScripts.computeIfAbsent(
