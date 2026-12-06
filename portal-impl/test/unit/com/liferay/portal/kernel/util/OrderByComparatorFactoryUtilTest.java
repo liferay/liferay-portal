@@ -89,6 +89,47 @@ public class OrderByComparatorFactoryUtilTest {
 	}
 
 	@Test
+	public void testCollectionsSortNullDate() throws Exception {
+		EmailAddress emailAddress1 = newEmailAddress(
+			1, newDate(0, 1, 2012), "def@liferay.com");
+		EmailAddress emailAddress2 = newEmailAddress(
+			2, null, "abc@liferay.com");
+		EmailAddress emailAddress3 = newEmailAddress(
+			3, null, "def@liferay.com");
+
+		List<EmailAddress> expectedList = new ArrayList<>();
+
+		expectedList.add(emailAddress1);
+		expectedList.add(emailAddress2);
+		expectedList.add(emailAddress3);
+
+		List<EmailAddress> actualList = new ArrayList<>();
+
+		actualList.add(emailAddress3);
+		actualList.add(emailAddress2);
+		actualList.add(emailAddress1);
+
+		OrderByComparator<EmailAddress> orderByComparator =
+			OrderByComparatorFactoryUtil.create(
+				EmailAddressModelImpl.TABLE_NAME, "createDate", true, "address",
+				true);
+
+		Collections.sort(actualList, orderByComparator);
+
+		Assert.assertEquals(expectedList.toString(), actualList.toString());
+
+		Collections.reverse(expectedList);
+
+		orderByComparator = OrderByComparatorFactoryUtil.create(
+			EmailAddressModelImpl.TABLE_NAME, "createDate", false, "address",
+			false);
+
+		Collections.sort(actualList, orderByComparator);
+
+		Assert.assertEquals(expectedList.toString(), actualList.toString());
+	}
+
+	@Test
 	public void testCollectionsSortSingleColumnAscending() throws Exception {
 		EmailAddress emailAddress1 = newEmailAddress(
 			1, newDate(0, 1, 2012), "abc@liferay.com");
