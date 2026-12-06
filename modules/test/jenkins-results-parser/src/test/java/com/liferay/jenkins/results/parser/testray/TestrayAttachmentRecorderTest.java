@@ -33,22 +33,22 @@ public class TestrayAttachmentRecorderTest
 		File portalDir = temporaryFolder.newFolder();
 
 		_testRecordPlaywrightReportFile(
-			"modules/test/playwright", portalDir, null);
+			"modules/test/playwright", null, portalDir);
 
 		String playwrightTestDirPath = JenkinsResultsParserUtil.combine(
 			"workspaces/", RandomTestUtil.randomString(),
 			"/playwright-liferay");
 
 		_testRecordPlaywrightReportFile(
-			playwrightTestDirPath, portalDir, playwrightTestDirPath);
+			playwrightTestDirPath, playwrightTestDirPath, portalDir);
 	}
 
 	@Rule
 	public TemporaryFolder temporaryFolder = new TemporaryFolder();
 
 	private void _testRecordPlaywrightReportFile(
-			String expectedPlaywrightTestDirPath, File portalDir,
-			String playwrightTestDirPath)
+			String expectedPlaywrightTestDirPath, String playwrightTestDirPath,
+			File portalDir)
 		throws IOException {
 
 		mockEnvironment(
