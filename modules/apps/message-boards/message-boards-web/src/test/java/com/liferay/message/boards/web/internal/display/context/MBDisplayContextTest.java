@@ -6,8 +6,6 @@
 package com.liferay.message.boards.web.internal.display.context;
 
 import com.liferay.message.boards.model.MBMessage;
-import com.liferay.portal.kernel.bean.BeanProperties;
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -38,10 +36,6 @@ public class MBDisplayContextTest {
 
 	@Before
 	public void setUp() {
-		BeanPropertiesUtil beanPropertiesUtil = new BeanPropertiesUtil();
-
-		beanPropertiesUtil.setBeanProperties(_beanProperties);
-
 		_setUpLanguageUtil();
 	}
 
@@ -130,8 +124,6 @@ public class MBDisplayContextTest {
 			mbDisplayContext.getModifiedLabel(mbMessage));
 	}
 
-	private final BeanProperties _beanProperties = Mockito.mock(
-		BeanProperties.class);
 	private final Language _language = Mockito.mock(Language.class);
 
 }
