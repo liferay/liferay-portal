@@ -299,6 +299,11 @@ public interface AssetListEntryAudienceEntryRelLocalService
 		getAssetListEntryAudienceEntryRels(
 			long assetListEntryId, int start, int end);
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<AssetListEntryAudienceEntryRel>
+		getAssetListEntryAudienceEntryRelsByAudienceEntryERC(
+			long companyId, String audienceEntryERC);
+
 	/**
 	 * Returns all the asset list entry audience entry rels matching the UUID and company.
 	 *
@@ -404,4 +409,4 @@ public interface AssetListEntryAudienceEntryRelLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1048104250
+// LIFERAY-SERVICE-BUILDER-HASH:-1511716220

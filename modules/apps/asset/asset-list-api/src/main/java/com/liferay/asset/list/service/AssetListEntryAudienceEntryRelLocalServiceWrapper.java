@@ -404,6 +404,16 @@ public class AssetListEntryAudienceEntryRelLocalServiceWrapper
 			getAssetListEntryAudienceEntryRels(assetListEntryId, start, end);
 	}
 
+	@Override
+	public java.util.List<AssetListEntryAudienceEntryRel>
+		getAssetListEntryAudienceEntryRelsByAudienceEntryERC(
+			long companyId, String audienceEntryERC) {
+
+		return _assetListEntryAudienceEntryRelLocalService.
+			getAssetListEntryAudienceEntryRelsByAudienceEntryERC(
+				companyId, audienceEntryERC);
+	}
+
 	/**
 	 * Returns all the asset list entry audience entry rels matching the UUID and company.
 	 *
@@ -592,4 +602,4 @@ public class AssetListEntryAudienceEntryRelLocalServiceWrapper
 		_assetListEntryAudienceEntryRelLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:337904325
+// LIFERAY-SERVICE-BUILDER-HASH:-1798812728
