@@ -12,11 +12,40 @@ import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * @author Brian Wing Shun Chan
  */
 public class Autocomplete {
+
+	public static <T> JSONArray arrayToJSONArray(
+		List<? extends T> list, Function<T, ?> textFunction,
+		Function<T, ?> valueFunction) {
+
+		String[][] array = new String[list.size()][2];
+
+		for (int i = 0; i < list.size(); i++) {
+			T bean = list.get(i);
+
+			Object text = textFunction.apply(bean);
+
+			if (text == null) {
+				text = StringPool.BLANK;
+			}
+
+			Object value = valueFunction.apply(bean);
+
+			if (value == null) {
+				value = StringPool.BLANK;
+			}
+
+			array[i][0] = text.toString();
+			array[i][1] = value.toString();
+		}
+
+		return arrayToJSONArray(array, -1);
+	}
 
 	public static JSONArray arrayToJSONArray(
 		List<?> list, String textParam, String valueParam) {
