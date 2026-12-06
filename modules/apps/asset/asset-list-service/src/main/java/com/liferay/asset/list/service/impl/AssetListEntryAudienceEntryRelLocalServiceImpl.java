@@ -187,6 +187,15 @@ public class AssetListEntryAudienceEntryRelLocalServiceImpl
 	}
 
 	@Override
+	public List<AssetListEntryAudienceEntryRel>
+		getAssetListEntryAudienceEntryRelsByAudienceEntryERC(
+			long companyId, String audienceEntryERC) {
+
+		return assetListEntryAudienceEntryRelPersistence.findByC_AEERC(
+			companyId, audienceEntryERC);
+	}
+
+	@Override
 	public int getAssetListEntryAudienceEntryRelsCount(long assetListEntryId) {
 		return assetListEntryAudienceEntryRelPersistence.
 			countByAssetListEntryId(assetListEntryId);
