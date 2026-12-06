@@ -17,13 +17,20 @@ import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.model.impl.ContactImpl;
+import com.liferay.portal.model.impl.UserImpl;
+import com.liferay.portal.security.ldap.ContactConverterKeys;
+import com.liferay.portal.security.ldap.UserConverterKeys;
 import com.liferay.portal.security.ldap.configuration.ConfigurationProvider;
 import com.liferay.portal.security.ldap.configuration.LDAPServerConfiguration;
 import com.liferay.portal.security.ldap.exportimport.LDAPUser;
 import com.liferay.portal.security.ldap.exportimport.configuration.LDAPImportConfiguration;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.util.Collections;
 import java.util.Date;
+import java.util.Properties;
+import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -105,6 +112,94 @@ public class LDAPUserImporterImplTest {
 		}
 
 		_verifyAddUser(true, null, userLocalService);
+	}
+
+	@Test
+	public void testUpdateLDAPUser() throws Exception {
+		Contact contact = new ContactImpl();
+
+		contact.setPrefixListTypeId(RandomTestUtil.randomLong());
+		contact.setSuffixListTypeId(RandomTestUtil.randomLong());
+		contact.setMale(true);
+		contact.setBirthday(new Date(RandomTestUtil.randomLong()));
+		contact.setSmsSn(RandomTestUtil.randomString());
+		contact.setFacebookSn(RandomTestUtil.randomString());
+		contact.setJabberSn(RandomTestUtil.randomString());
+		contact.setSkypeSn(RandomTestUtil.randomString());
+		contact.setTwitterSn(RandomTestUtil.randomString());
+		contact.setEmployeeNumber(RandomTestUtil.randomString());
+
+		User user = new UserImpl() {
+
+			@Override
+			public Contact getContact() {
+				return contact;
+			}
+
+		};
+
+		user.setEmailAddress(RandomTestUtil.randomString());
+		user.setOpenId(RandomTestUtil.randomString());
+		user.setPortraitId(RandomTestUtil.randomLong());
+		user.setLanguageId("pt_BR");
+		user.setTimeZoneId("Asia/Tokyo");
+		user.setGreeting(RandomTestUtil.randomString());
+		user.setComments(RandomTestUtil.randomString());
+		user.setFirstName(RandomTestUtil.randomString());
+		user.setMiddleName(RandomTestUtil.randomString());
+		user.setLastName(RandomTestUtil.randomString());
+		user.setJobTitle(RandomTestUtil.randomString());
+		user.setStatus(RandomTestUtil.randomInt());
+
+		Contact ldapContact = new ContactImpl();
+		User ldapUser = new UserImpl();
+
+		Properties contactMappings = new Properties();
+
+		contactMappings.setProperty(
+			ContactConverterKeys.SMS_SN, RandomTestUtil.randomString());
+
+		Properties userMappings = new Properties();
+
+		userMappings.setProperty(
+			UserConverterKeys.PORTRAIT, RandomTestUtil.randomString());
+
+		ReflectionTestUtil.invoke(
+			_ldapUserImporterImpl, "_updateLDAPUser",
+			new Class<?>[] {
+				User.class, Contact.class, User.class, Properties.class,
+				Properties.class, Set.class
+			},
+			ldapUser, ldapContact, user, userMappings, contactMappings,
+			Collections.emptySet());
+
+		Assert.assertEquals(contact.getBirthday(), ldapContact.getBirthday());
+		Assert.assertEquals(
+			contact.getEmployeeNumber(), ldapContact.getEmployeeNumber());
+		Assert.assertEquals(
+			contact.getFacebookSn(), ldapContact.getFacebookSn());
+		Assert.assertEquals(contact.getJabberSn(), ldapContact.getJabberSn());
+		Assert.assertTrue(ldapContact.isMale());
+		Assert.assertEquals(
+			contact.getPrefixListTypeId(), ldapContact.getPrefixListTypeId());
+		Assert.assertEquals(contact.getSkypeSn(), ldapContact.getSkypeSn());
+		Assert.assertEquals("", ldapContact.getSmsSn());
+		Assert.assertEquals(
+			contact.getSuffixListTypeId(), ldapContact.getSuffixListTypeId());
+		Assert.assertEquals(contact.getTwitterSn(), ldapContact.getTwitterSn());
+
+		Assert.assertEquals(user.getComments(), ldapUser.getComments());
+		Assert.assertEquals(user.getEmailAddress(), ldapUser.getEmailAddress());
+		Assert.assertEquals(user.getFirstName(), ldapUser.getFirstName());
+		Assert.assertEquals(user.getGreeting(), ldapUser.getGreeting());
+		Assert.assertEquals(user.getJobTitle(), ldapUser.getJobTitle());
+		Assert.assertEquals(user.getLastName(), ldapUser.getLastName());
+		Assert.assertEquals(LocaleUtil.BRAZIL, ldapUser.getLocale());
+		Assert.assertEquals(user.getMiddleName(), ldapUser.getMiddleName());
+		Assert.assertEquals(user.getOpenId(), ldapUser.getOpenId());
+		Assert.assertEquals(0, ldapUser.getPortraitId());
+		Assert.assertEquals(user.getStatus(), ldapUser.getStatus());
+		Assert.assertEquals(user.getTimeZone(), ldapUser.getTimeZone());
 	}
 
 	@Test
