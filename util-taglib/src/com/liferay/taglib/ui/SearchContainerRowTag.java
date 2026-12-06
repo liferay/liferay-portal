@@ -6,7 +6,6 @@
 package com.liferay.taglib.ui;
 
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.dao.search.ResultRow;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.model.BaseModel;
@@ -14,6 +13,7 @@ import com.liferay.portal.kernel.repository.model.RepositoryModel;
 import com.liferay.portal.kernel.util.FriendlyURLNormalizerUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.taglib.util.BeanGetterUtil;
 import com.liferay.taglib.util.ParamAndPropertyAncestorTagImpl;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -323,11 +323,11 @@ public class SearchContainerRowTag<R>
 			primaryKey = String.valueOf(model);
 		}
 		else if (isStringKey()) {
-			primaryKey = BeanPropertiesUtil.getStringSilent(
+			primaryKey = BeanGetterUtil.getStringSilent(
 				model, _keyPropertyName);
 		}
 		else {
-			Object primaryKeyObject = BeanPropertiesUtil.getObjectSilent(
+			Object primaryKeyObject = BeanGetterUtil.getObjectSilent(
 				model, _keyPropertyName);
 
 			primaryKey = String.valueOf(primaryKeyObject);
@@ -339,7 +339,7 @@ public class SearchContainerRowTag<R>
 			rowId = String.valueOf(_rowIndex + 1);
 		}
 		else {
-			Object rowIdObject = BeanPropertiesUtil.getObjectSilent(
+			Object rowIdObject = BeanGetterUtil.getObjectSilent(
 				model, _rowIdProperty);
 
 			if (Validator.isNull(rowIdObject)) {

@@ -6,12 +6,12 @@
 package com.liferay.taglib.ui;
 
 import com.liferay.petra.string.StringBundler;
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.dao.search.ResultRow;
 import com.liferay.portal.kernel.dao.search.SearchEntry;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.taglib.search.TextSearchEntry;
+import com.liferay.taglib.util.BeanGetterUtil;
 import com.liferay.taglib.util.TagResourceBundleUtil;
 
 import jakarta.portlet.PortletURL;
@@ -41,8 +41,7 @@ public class SearchContainerColumnTextTag<R>
 
 			if (Validator.isNotNull(_property)) {
 				_value = String.valueOf(
-					BeanPropertiesUtil.getObject(
-						resultRow.getObject(), _property));
+					BeanGetterUtil.getObject(resultRow.getObject(), _property));
 			}
 			else if (Validator.isNotNull(_buffer)) {
 				_value = _sb.toString();
@@ -55,7 +54,7 @@ public class SearchContainerColumnTextTag<R>
 				}
 				else {
 					_value = String.valueOf(
-						BeanPropertiesUtil.getObject(
+						BeanGetterUtil.getObject(
 							resultRow.getObject(), getName()));
 				}
 			}
