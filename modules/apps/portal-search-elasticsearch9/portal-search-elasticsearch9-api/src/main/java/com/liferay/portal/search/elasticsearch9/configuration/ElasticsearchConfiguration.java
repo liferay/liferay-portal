@@ -18,7 +18,7 @@ import org.osgi.annotation.versioning.ProviderType;
 @Meta.OCD(
 	id = "com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConfiguration",
 	localization = "content/Language",
-	name = "elasticsearch8-configuration-name"
+	name = "elasticsearch9-configuration-name"
 )
 @ProviderType
 public interface ElasticsearchConfiguration {

@@ -1,5 +1,5 @@
 Bundle-Activator: com.liferay.portal.search.elasticsearch9.internal.sidecar.activator.SearchElasticsearch9ImplBundleActivator
-Bundle-Name: Liferay Portal Search Elasticsearch 8 Implementation
+Bundle-Name: Liferay Portal Search Elasticsearch 9 Implementation
 Bundle-SymbolicName: com.liferay.portal.search.elasticsearch9.impl
 Bundle-Version: 1.0.0
 Import-Package:\

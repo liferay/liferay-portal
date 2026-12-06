@@ -1,6 +1,6 @@
-Bundle-Name: Liferay Portal Search Elasticsearch 8 API
+Bundle-Name: Liferay Portal Search Elasticsearch 9 API
 Bundle-SymbolicName: com.liferay.portal.search.elasticsearch9.api
-Bundle-Version: 1.2.0
+Bundle-Version: 1.0.0
 Export-Package:\
 	com.liferay.portal.search.elasticsearch9.configuration,\
 	com.liferay.portal.search.elasticsearch9.constants

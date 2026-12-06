@@ -52,7 +52,7 @@ dependencies {
 	compileInclude group: "org.locationtech.jts", name: "jts-core", version: "1.20.0"
 	compileInclude group: "org.locationtech.spatial4j", name: "spatial4j", version: "0.8"
 	compileInclude group: "org.yaml", name: "snakeyaml", version: "2.3"
-	compileInclude project(":apps:portal-search-elasticsearch8:portal-search-elasticsearch8-sidecar-agent")
+	compileInclude project(":apps:portal-search-elasticsearch9:portal-search-elasticsearch9-sidecar-agent")
 	compileOnly group: "com.fasterxml.jackson.core", name: "jackson-core", version: "2.18.12"
 	compileOnly group: "com.fasterxml.jackson.dataformat", name: "jackson-dataformat-cbor", version: "2.18.12"
 	compileOnly group: "com.fasterxml.woodstox", name: "woodstox-core", version: "6.4.0"
@@ -81,7 +81,7 @@ dependencies {
 	compileOnly group: "org.reactivestreams", name: "reactive-streams", version: "1.0.4"
 	compileOnly project(":apps:configuration-admin:configuration-admin-api")
 	compileOnly project(":apps:portal-configuration:portal-configuration-module-configuration-api")
-	compileOnly project(":apps:portal-search-elasticsearch8:portal-search-elasticsearch8-api")
+	compileOnly project(":apps:portal-search-elasticsearch9:portal-search-elasticsearch9-api")
 	compileOnly project(":apps:portal-search:portal-search-api")
 	compileOnly project(":apps:portal-search:portal-search-engine-adapter-api")
 	compileOnly project(":apps:portal-search:portal-search-spi")
