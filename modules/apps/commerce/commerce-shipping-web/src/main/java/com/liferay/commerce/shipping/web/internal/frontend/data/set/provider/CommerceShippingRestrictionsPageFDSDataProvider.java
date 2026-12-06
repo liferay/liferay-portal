@@ -20,7 +20,6 @@ import com.liferay.frontend.data.set.provider.search.FDSKeywords;
 import com.liferay.frontend.data.set.provider.search.FDSPagination;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.bean.BeanProperties;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Country;
@@ -75,16 +74,15 @@ public class CommerceShippingRestrictionsPageFDSDataProvider
 				QueryUtil.ALL_POS,
 				CommerceShippingMethodPriorityComparator.getInstance(false));
 
-		String orderByFieldName = _beanProperties.getString(
-			sort, "fieldName", StringPool.BLANK);
-
+		String orderByFieldName = StringPool.BLANK;
 		String orderByType = "asc";
 
-		boolean reverse = _beanProperties.getBooleanSilent(
-			sort, "reverse", false);
+		if (sort != null) {
+			orderByFieldName = sort.getFieldName();
 
-		if (reverse) {
-			orderByType = "desc";
+			if (sort.isReverse()) {
+				orderByType = "desc";
+			}
 		}
 
 		BaseModelSearchResult<Country> baseModelSearchResult =
@@ -136,9 +134,6 @@ public class CommerceShippingRestrictionsPageFDSDataProvider
 						commerceShippingMethod.getCommerceShippingMethodId(),
 						countryId)));
 	}
-
-	@Reference
-	private BeanProperties _beanProperties;
 
 	@Reference
 	private CommerceAddressRestrictionLocalService
