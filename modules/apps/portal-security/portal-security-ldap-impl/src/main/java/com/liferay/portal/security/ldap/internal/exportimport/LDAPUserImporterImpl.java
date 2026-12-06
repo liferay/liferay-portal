@@ -17,7 +17,6 @@ import com.liferay.expando.kernel.service.ExpandoValueLocalService;
 import com.liferay.expando.util.ExpandoConverterUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.bean.BeanProperties;
 import com.liferay.portal.kernel.cache.PortalCache;
 import com.liferay.portal.kernel.cache.SingleVMPool;
 import com.liferay.portal.kernel.exception.GroupFriendlyURLException;
@@ -29,6 +28,7 @@ import com.liferay.portal.kernel.lock.Lock;
 import com.liferay.portal.kernel.lock.LockManager;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Contact;
@@ -109,6 +109,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 import javax.naming.Binding;
 import javax.naming.NameNotFoundException;
@@ -1728,10 +1730,23 @@ public class LDAPUserImporterImpl implements LDAPUserImporter {
 		}
 	}
 
-	private void _setProperty(Object bean1, Object bean2, String propertyName) {
-		Object value = _beanProperties.getObject(bean2, propertyName);
+	private <T extends BaseModel<T>> void _setProperty(
+		T baseModel1, T baseModel2, String propertyName) {
 
-		_beanProperties.setProperty(bean1, propertyName, value);
+		Map<String, BiConsumer<T, Object>> attributeSetterBiConsumers =
+			baseModel1.getAttributeSetterBiConsumers();
+
+		BiConsumer<T, Object> attributeSetterBiConsumer =
+			attributeSetterBiConsumers.get(propertyName);
+
+		Map<String, Function<T, Object>> attributeGetterFunctions =
+			baseModel2.getAttributeGetterFunctions();
+
+		Function<T, Object> attributeGetterFunction =
+			attributeGetterFunctions.get(propertyName);
+
+		attributeSetterBiConsumer.accept(
+			baseModel1, attributeGetterFunction.apply(baseModel2));
 	}
 
 	private void _updateLDAPUser(
@@ -2139,9 +2154,6 @@ public class LDAPUserImporterImpl implements LDAPUserImporter {
 		policyOption = ReferencePolicyOption.GREEDY
 	)
 	private volatile AttributesTransformer _attributesTransformer;
-
-	@Reference
-	private BeanProperties _beanProperties;
 
 	@Reference
 	private ClassNameLocalService _classNameLocalService;
