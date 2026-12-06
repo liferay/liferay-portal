@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -472,6 +473,23 @@ public class ListUtilTest {
 			});
 
 		Assert.assertArrayEquals(new long[0], array);
+	}
+
+	@Test
+	public void testToStringFunction() {
+		List<String> list = Arrays.asList("a", "bb", "ccc");
+
+		Assert.assertEquals("1,2,3", ListUtil.toString(list, String::length));
+
+		Map<String, String> map = HashMapBuilder.put(
+			"a", "x"
+		).put(
+			"ccc", "z"
+		).build();
+
+		Assert.assertEquals(
+			"x, , z",
+			ListUtil.toString(list, map::get, StringPool.COMMA_AND_SPACE));
 	}
 
 	@Test
