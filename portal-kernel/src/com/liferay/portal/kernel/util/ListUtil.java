@@ -654,6 +654,38 @@ public class ListUtil {
 		return sb.toString();
 	}
 
+	public static <T> String toString(
+		List<? extends T> list, Function<T, ?> function) {
+
+		return toString(list, function, StringPool.COMMA);
+	}
+
+	public static <T> String toString(
+		List<? extends T> list, Function<T, ?> function, String delimiter) {
+
+		if (isEmpty(list)) {
+			return StringPool.BLANK;
+		}
+
+		StringBundler sb = new StringBundler((2 * list.size()) - 1);
+
+		for (int i = 0; i < list.size(); i++) {
+			Object value = function.apply(list.get(i));
+
+			if (value != null) {
+				sb.append(value);
+			}
+
+			if ((i + 1) == list.size()) {
+				continue;
+			}
+
+			sb.append(delimiter);
+		}
+
+		return sb.toString();
+	}
+
 	/**
 	 * @see ArrayUtil#toString(Object[], String)
 	 */
