@@ -18,4 +18,5 @@ CommercePaymentEntryDisplayContext commercePaymentEntryDisplayContext = (Commerc
 	id="<%= CommercePaymentsFDSNames.PAYMENTS %>"
 	propsTransformer="{commercePaymentPropsTransformer} from commerce-payment-web"
 	style="fluid"
+	uniformActionsDisplay="<%= true %>"
 />
