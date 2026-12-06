@@ -343,6 +343,24 @@ public class FragmentEntryLinkDisplayContextTest {
 	}
 
 	@Test
+	@TestInfo("LPD-119249")
+	public void testGetNavigation() throws Exception {
+		Assert.assertEquals(
+			"all",
+			ReflectionTestUtil.invoke(
+				_getFragmentEntryLinkDisplayContext(
+					_fragmentEntry.getFragmentEntryId(),
+					RandomTestUtil.randomString()),
+				"getNavigation", new Class<?>[0]));
+		Assert.assertEquals(
+			"pages",
+			ReflectionTestUtil.invoke(
+				_getFragmentEntryLinkDisplayContext(
+					_fragmentEntry.getFragmentEntryId(), "pages"),
+				"getNavigation", new Class<?>[0]));
+	}
+
+	@Test
 	@TestInfo("LPD-104425")
 	public void testGetPageTemplatesUsageCount() throws Exception {
 		Assert.assertEquals(1, _getUsageCount("getPageTemplatesUsageCount"));
