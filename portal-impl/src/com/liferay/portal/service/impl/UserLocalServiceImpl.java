@@ -2081,7 +2081,9 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 	public void deletePortrait(long userId) throws PortalException {
 		User user = userPersistence.findByPrimaryKey(userId);
 
-		PortalUtil.updateImageId(user, false, null, "portraitId", 0, 0, 0);
+		PortalUtil.updateImageId(
+			user.getCompanyId(), user.getPortraitId(), user::setPortraitId,
+			false, null, 0, 0, 0);
 	}
 
 	/**
@@ -5386,8 +5388,8 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 			_userFileUploadsSettingsSnapshot.get();
 
 		PortalUtil.updateImageId(
-			user, true, bytes, "portraitId",
-			userFileUploadsSettings.getImageMaxSize(),
+			user.getCompanyId(), user.getPortraitId(), user::setPortraitId,
+			true, bytes, userFileUploadsSettings.getImageMaxSize(),
 			userFileUploadsSettings.getImageMaxHeight(),
 			userFileUploadsSettings.getImageMaxWidth());
 
@@ -5674,7 +5676,8 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 			_userFileUploadsSettingsSnapshot.get();
 
 		PortalUtil.updateImageId(
-			user, hasPortrait, portraitBytes, "portraitId",
+			user.getCompanyId(), user.getPortraitId(), user::setPortraitId,
+			hasPortrait, portraitBytes,
 			userFileUploadsSettings.getImageMaxSize(),
 			userFileUploadsSettings.getImageMaxHeight(),
 			userFileUploadsSettings.getImageMaxWidth());

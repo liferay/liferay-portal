@@ -350,7 +350,8 @@ public class LayoutSetLocalServiceImpl extends LayoutSetLocalServiceBaseImpl {
 
 		if (layoutSetBranch == null) {
 			PortalUtil.updateImageId(
-				layoutSet, hasLogo, bytes, "logoId", 0, 0, 0);
+				layoutSet.getCompanyId(), layoutSet.getLogoId(),
+				layoutSet::setLogoId, hasLogo, bytes, 0, 0, 0);
 
 			long logoId = layoutSet.getLogoId();
 
@@ -364,7 +365,8 @@ public class LayoutSetLocalServiceImpl extends LayoutSetLocalServiceBaseImpl {
 		}
 
 		PortalUtil.updateImageId(
-			layoutSetBranch, hasLogo, bytes, "logoId", 0, 0, 0);
+			layoutSetBranch.getCompanyId(), layoutSetBranch.getLogoId(),
+			layoutSetBranch::setLogoId, hasLogo, bytes, 0, 0, 0);
 
 		long logoId = layoutSetBranch.getLogoId();
 

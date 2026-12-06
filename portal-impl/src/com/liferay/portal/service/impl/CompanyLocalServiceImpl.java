@@ -732,7 +732,9 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 	public Company deleteLogo(long companyId) throws PortalException {
 		Company company = companyPersistence.findByPrimaryKey(companyId);
 
-		PortalUtil.updateImageId(company, false, null, "logoId", 0, 0, 0);
+		PortalUtil.updateImageId(
+			company.getCompanyId(), company.getLogoId(), company::setLogoId,
+			false, null, 0, 0, 0);
 
 		return company;
 	}
@@ -1198,7 +1200,8 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 		company.setHomeURL(homeURL);
 
 		PortalUtil.updateImageId(
-			company, hasLogo, logoBytes, "logoId", 0, 0, 0);
+			company.getCompanyId(), company.getLogoId(), company::setLogoId,
+			hasLogo, logoBytes, 0, 0, 0);
 
 		company.setName(name);
 		company.setLegalName(legalName);

@@ -179,7 +179,8 @@ public class AccountEntryLocalServiceImpl
 		accountEntry.setEmailAddress(emailAddress);
 
 		_portal.updateImageId(
-			accountEntry, true, logoBytes, "logoId",
+			accountEntry.getCompanyId(), accountEntry.getLogoId(),
+			accountEntry::setLogoId, true, logoBytes,
 			_userFileUploadsSettings.getImageMaxSize(),
 			_userFileUploadsSettings.getImageMaxHeight(),
 			_userFileUploadsSettings.getImageMaxWidth());
@@ -644,7 +645,8 @@ public class AccountEntryLocalServiceImpl
 		accountEntry.setEmailAddress(emailAddress);
 
 		_portal.updateImageId(
-			accountEntry, !deleteLogo, logoBytes, "logoId",
+			accountEntry.getCompanyId(), accountEntry.getLogoId(),
+			accountEntry::setLogoId, !deleteLogo, logoBytes,
 			_userFileUploadsSettings.getImageMaxSize(),
 			_userFileUploadsSettings.getImageMaxHeight(),
 			_userFileUploadsSettings.getImageMaxWidth());

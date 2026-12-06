@@ -285,6 +285,7 @@ import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.LongConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -6409,13 +6410,26 @@ public class PortalImpl implements Portal {
 			String fieldName, long maxSize, int maxHeight, int maxWidth)
 		throws PortalException {
 
-		long imageId = BeanPropertiesUtil.getLong(baseModel, fieldName);
+		updateImageId(
+			BeanPropertiesUtil.getLong(baseModel, "companyId"),
+			BeanPropertiesUtil.getLong(baseModel, fieldName),
+			imageId -> BeanPropertiesUtil.setProperty(
+				baseModel, fieldName, imageId),
+			hasImage, bytes, maxSize, maxHeight, maxWidth);
+	}
+
+	@Override
+	public void updateImageId(
+			long companyId, long imageId, LongConsumer imageIdConsumer,
+			boolean hasImage, byte[] bytes, long maxSize, int maxHeight,
+			int maxWidth)
+		throws PortalException {
 
 		if (!hasImage) {
 			if (imageId > 0) {
 				ImageLocalServiceUtil.deleteImage(imageId);
 
-				BeanPropertiesUtil.setProperty(baseModel, fieldName, 0);
+				imageIdConsumer.accept(0);
 			}
 
 			return;
@@ -6457,12 +6471,10 @@ public class PortalImpl implements Portal {
 		}
 		else {
 			image = ImageLocalServiceUtil.updateImage(
-				BeanPropertiesUtil.getLong(baseModel, "companyId"),
-				CounterLocalServiceUtil.increment(), bytes);
+				companyId, CounterLocalServiceUtil.increment(), bytes);
 		}
 
-		BeanPropertiesUtil.setProperty(
-			baseModel, fieldName, image.getImageId());
+		imageIdConsumer.accept(image.getImageId());
 	}
 
 	@Override

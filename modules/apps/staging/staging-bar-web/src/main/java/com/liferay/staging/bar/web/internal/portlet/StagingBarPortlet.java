@@ -513,7 +513,9 @@ public class StagingBarPortlet extends MVCPortlet {
 		if ((layoutRevisionIconImageId > 0) && (sameImageCount < 1)) {
 			layout.setIconImageId(layoutRevisionIconImageId);
 
-			_portal.updateImageId(layout, false, null, "iconImageId", 0, 0, 0);
+			_portal.updateImageId(
+				layout.getCompanyId(), layout.getIconImageId(),
+				layout::setIconImageId, false, null, 0, 0, 0);
 		}
 	}
 

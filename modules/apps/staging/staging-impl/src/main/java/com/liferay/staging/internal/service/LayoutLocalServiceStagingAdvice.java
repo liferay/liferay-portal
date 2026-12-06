@@ -219,7 +219,8 @@ public class LayoutLocalServiceStagingAdvice {
 		}
 		else {
 			_portal.updateImageId(
-				layout, hasIconImage, iconBytes, "iconImageId", 0, 0, 0);
+				layout.getCompanyId(), layout.getIconImageId(),
+				layout::setIconImageId, hasIconImage, iconBytes, 0, 0, 0);
 		}
 
 		layout.setPortletLayoutPageTemplateEntryLinkEnabled(
