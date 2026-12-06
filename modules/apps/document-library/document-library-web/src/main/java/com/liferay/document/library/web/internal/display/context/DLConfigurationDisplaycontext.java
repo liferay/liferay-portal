@@ -61,8 +61,20 @@ public class DLConfigurationDisplaycontext {
 			return _navigation;
 		}
 
-		_navigation = ParamUtil.getString(
+		String navigation = ParamUtil.getString(
 			_renderRequest, "navigation", "email-from");
+
+		if (Objects.equals(navigation, "document-added-email") ||
+			Objects.equals(navigation, "document-expired-email") ||
+			Objects.equals(navigation, "document-needs-review-email") ||
+			Objects.equals(navigation, "document-updated-email") ||
+			Objects.equals(navigation, "email-from")) {
+
+			_navigation = navigation;
+		}
+		else {
+			_navigation = "email-from";
+		}
 
 		return _navigation;
 	}
