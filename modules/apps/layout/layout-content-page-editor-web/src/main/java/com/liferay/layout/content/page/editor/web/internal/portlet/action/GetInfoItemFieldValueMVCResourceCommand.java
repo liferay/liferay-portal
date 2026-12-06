@@ -119,19 +119,6 @@ public class GetInfoItemFieldValueMVCResourceCommand
 			ThemeDisplay themeDisplay)
 		throws Exception {
 
-		if (!InfoItemPermissionUtil.hasViewPermission(
-				new InfoItemReference(
-					_portal.getClassName(classNameId),
-					_getInfoItemIdentifier(
-						classPK,
-						jsonObject.getString("externalReferenceCode"))),
-				_infoItemServiceRegistry,
-				themeDisplay.getPermissionChecker())) {
-
-			return _language.get(
-				themeDisplay.getLocale(), "restricted-content");
-		}
-
 		String languageId = ParamUtil.getString(
 			resourceRequest, "languageId", themeDisplay.getLanguageId());
 
@@ -144,8 +131,23 @@ public class GetInfoItemFieldValueMVCResourceCommand
 				FragmentEntryLinkConstants.EDIT,
 				themeDisplay.getScopeGroupId());
 
-		return _fragmentEntryProcessorHelper.getFieldValue(
+		Object fieldValue = _fragmentEntryProcessorHelper.getFieldValue(
 			jsonObject, new HashMap<>(), fragmentEntryProcessorContext);
+
+		if ((fieldValue == null) ||
+			InfoItemPermissionUtil.hasViewPermission(
+				new InfoItemReference(
+					_portal.getClassName(classNameId),
+					_getInfoItemIdentifier(
+						classPK,
+						jsonObject.getString("externalReferenceCode"))),
+				_infoItemServiceRegistry,
+				themeDisplay.getPermissionChecker())) {
+
+			return fieldValue;
+		}
+
+		return _language.get(themeDisplay.getLocale(), "restricted-content");
 	}
 
 	private InfoItemIdentifier _getInfoItemIdentifier(
