@@ -44,6 +44,7 @@ import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LoggingTimer;
@@ -113,7 +114,7 @@ public class GetLayoutsStrutsActionTest {
 	}
 
 	@Test
-	@TestInfo({"LPD-112154", "LPD-116822"})
+	@TestInfo({"LPD-112154", "LPD-116822", "LPD-119256"})
 	public void testGetLayoutsStrutsActionWithIncludeDraftLayouts()
 		throws Exception {
 
@@ -370,6 +371,10 @@ public class GetLayoutsStrutsActionTest {
 
 			_themeDisplay.setPermissionChecker(originalPermissionChecker);
 		}
+
+		Assert.assertEquals(
+			ContentTypes.APPLICATION_JSON,
+			mockHttpServletResponse.getContentType());
 
 		return _jsonFactory.createJSONObject(
 			mockHttpServletResponse.getContentAsString());
