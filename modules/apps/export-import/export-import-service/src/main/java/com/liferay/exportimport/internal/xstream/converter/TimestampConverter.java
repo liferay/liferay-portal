@@ -5,7 +5,7 @@
 
 package com.liferay.exportimport.internal.xstream.converter;
 
-import com.liferay.exportimport.kernel.xstream.BaseXStreamConverter;
+import com.liferay.exportimport.kernel.xstream.XStreamConverter;
 import com.liferay.exportimport.kernel.xstream.XStreamHierarchicalStreamReader;
 import com.liferay.exportimport.kernel.xstream.XStreamHierarchicalStreamWriter;
 import com.liferay.exportimport.kernel.xstream.XStreamMarshallingContext;
@@ -15,12 +15,10 @@ import com.thoughtworks.xstream.converters.extended.SqlTimestampConverter;
 
 import java.sql.Timestamp;
 
-import java.util.List;
-
 /**
  * @author Rodrigo Paulino
  */
-public class TimestampConverter extends BaseXStreamConverter {
+public class TimestampConverter implements XStreamConverter {
 
 	@Override
 	public boolean canConvert(Class<?> clazz) {
@@ -52,11 +50,6 @@ public class TimestampConverter extends BaseXStreamConverter {
 
 		return _converter.fromString(
 			xStreamHierarchicalStreamReader.getValue());
-	}
-
-	@Override
-	protected List<String> getFields() {
-		return null;
 	}
 
 	private final SqlTimestampConverter _converter =
