@@ -600,7 +600,10 @@ public class AssetCategoriesDisplayContext {
 		String selectedLanguageId = ParamUtil.getString(
 			_httpServletRequest, "languageId");
 
-		if (Validator.isNull(selectedLanguageId)) {
+		if (Validator.isNull(selectedLanguageId) ||
+			!LanguageUtil.isAvailableLocale(
+				_themeDisplay.getScopeGroupId(), selectedLanguageId)) {
+
 			selectedLanguageId = getDefaultLanguageId(assetCategory);
 		}
 

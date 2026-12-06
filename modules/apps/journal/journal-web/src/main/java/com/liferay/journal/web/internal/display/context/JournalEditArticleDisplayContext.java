@@ -1245,7 +1245,9 @@ public class JournalEditArticleDisplayContext {
 		String selectedLanguageId = ParamUtil.getString(
 			_httpServletRequest, "languageId");
 
-		if (Validator.isNull(selectedLanguageId)) {
+		if (Validator.isNull(selectedLanguageId) ||
+			!LanguageUtil.isAvailableLocale(getGroupId(), selectedLanguageId)) {
+
 			selectedLanguageId = getDefaultArticleLanguageId();
 		}
 
