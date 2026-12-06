@@ -6,7 +6,6 @@
 package com.liferay.commerce.product.internal.discovery;
 
 import com.liferay.account.service.AccountGroupLocalService;
-import com.liferay.commerce.product.constants.CPConfigurationListConstants;
 import com.liferay.commerce.product.discovery.CPConfigurationListDiscovery;
 import com.liferay.commerce.product.model.CPConfigurationList;
 import com.liferay.commerce.product.service.CPConfigurationListLocalService;
@@ -45,11 +44,6 @@ public class CPConfigurationListHierarchyDiscoveryImpl
 		}
 
 		return cpConfigurationLists.get(0);
-	}
-
-	@Override
-	public String getCPConfigurationListDiscoveryKey() {
-		return CPConfigurationListConstants.ORDER_BY_HIERARCHY;
 	}
 
 	@Reference

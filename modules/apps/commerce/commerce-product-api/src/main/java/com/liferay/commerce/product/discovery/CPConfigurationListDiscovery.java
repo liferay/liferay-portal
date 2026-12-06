@@ -21,6 +21,4 @@ public interface CPConfigurationListDiscovery {
 			long commerceChannelId, long commerceOrderTypeId)
 		throws PortalException;
 
-	public String getCPConfigurationListDiscoveryKey();
-
 }
