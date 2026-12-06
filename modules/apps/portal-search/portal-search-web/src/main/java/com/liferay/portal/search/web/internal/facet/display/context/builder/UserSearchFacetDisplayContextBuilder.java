@@ -73,6 +73,7 @@ public class UserSearchFacetDisplayContextBuilder {
 
 		userSearchFacetDisplayContext.setBucketDisplayContexts(
 			bucketDisplayContexts);
+
 		userSearchFacetDisplayContext.setDisplayStyleGroupId(
 			getDisplayStyleGroupId());
 		userSearchFacetDisplayContext.setNothingSelected(nothingSelected);

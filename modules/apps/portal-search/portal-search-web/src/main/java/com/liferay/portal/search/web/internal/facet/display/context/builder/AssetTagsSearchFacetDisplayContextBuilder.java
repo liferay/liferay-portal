@@ -62,6 +62,7 @@ public class AssetTagsSearchFacetDisplayContextBuilder {
 
 		assetTagsSearchFacetDisplayContext.setBucketDisplayContexts(
 			bucketDisplayContexts);
+
 		assetTagsSearchFacetDisplayContext.setCloudWithCount(
 			_isCloudWithCount());
 		assetTagsSearchFacetDisplayContext.setDisplayStyleGroupId(

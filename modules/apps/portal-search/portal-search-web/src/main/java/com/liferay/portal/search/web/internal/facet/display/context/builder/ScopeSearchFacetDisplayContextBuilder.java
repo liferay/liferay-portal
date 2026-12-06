@@ -66,6 +66,7 @@ public class ScopeSearchFacetDisplayContextBuilder {
 
 		scopeSearchFacetDisplayContext.setBucketDisplayContexts(
 			bucketDisplayContexts);
+
 		scopeSearchFacetDisplayContext.setDisplayStyleGroupId(
 			getDisplayStyleGroupId());
 		scopeSearchFacetDisplayContext.setNothingSelected(isNothingSelected());
