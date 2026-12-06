@@ -57,6 +57,53 @@ public class AudiencesEntryModelListenerTest {
 	}
 
 	@Test
+	public void testOnAfterUpdate() throws Exception {
+		AudiencesEntry audiencesEntry =
+			_audiencesEntryLocalService.addAudiencesEntry(
+				null, _serviceContext.getUserId(), StringPool.BLANK,
+				RandomTestUtil.randomString(), null);
+		String externalReferenceCode = RandomTestUtil.randomString();
+
+		_layoutPageTemplateStructureRelElementVariationLocalService.
+			addOrUpdateLayoutPageTemplateStructureRelElementVariation(
+				externalReferenceCode, TestPropsValues.getUserId(),
+				_group.getGroupId(), true, RandomTestUtil.randomString(),
+				Collections.emptyMap(), Collections.emptyMap(),
+				RandomTestUtil.randomString(), _layout.getPlid(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				new String[] {audiencesEntry.getExternalReferenceCode()},
+				_serviceContext);
+
+		audiencesEntry = _audiencesEntryLocalService.updateAudiencesEntry(
+			RandomTestUtil.randomString(), TestPropsValues.getUserId(),
+			audiencesEntry.getAudiencesEntryId(), audiencesEntry.getJSON(),
+			audiencesEntry.getName(), null);
+
+		List<LayoutPageTemplateStructureRelElementVariationAudienceEntryRel>
+			layoutPageTemplateStructureRelElementVariationAudienceEntryRels =
+				_layoutPageTemplateStructureRelElementVariationAudienceEntryRelLocalService.
+					getLayoutPageTemplateStructureRelElementVariationAudienceEntryRels(
+						_group.getGroupId(), externalReferenceCode);
+
+		LayoutPageTemplateStructureRelElementVariationAudienceEntryRel
+			layoutPageTemplateStructureRelElementVariationAudienceEntryRel =
+				layoutPageTemplateStructureRelElementVariationAudienceEntryRels.
+					get(0);
+
+		Assert.assertEquals(
+			audiencesEntry.getExternalReferenceCode(),
+			layoutPageTemplateStructureRelElementVariationAudienceEntryRel.
+				getAudienceEntryERC());
+
+		Assert.assertEquals(
+			layoutPageTemplateStructureRelElementVariationAudienceEntryRels.
+				toString(),
+			1,
+			layoutPageTemplateStructureRelElementVariationAudienceEntryRels.
+				size());
+	}
+
+	@Test
 	@TestInfo("LPD-98435")
 	public void testOnBeforeRemove() throws Exception {
 		AudiencesEntry audiencesEntry =
