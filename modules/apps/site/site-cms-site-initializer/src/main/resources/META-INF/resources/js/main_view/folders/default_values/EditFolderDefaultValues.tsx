@@ -143,7 +143,9 @@ const EditFolderDefaultValues: React.FC<EditFolderDefaultValuesProps> = ({
 			}));
 		}
 
-		if (!error && defaultValues && overrideAll !== undefined) {
+		const applyToItems = overrideAll !== undefined;
+
+		if (!error && defaultValues && applyToItems) {
 			({error} = await AssetBulkActionTaskService.createTask(
 				{
 					bulkActionItems: [
@@ -178,7 +180,7 @@ const EditFolderDefaultValues: React.FC<EditFolderDefaultValuesProps> = ({
 				type: 'success',
 			});
 
-			if (overrideAll !== undefined) {
+			if (applyToItems) {
 				openToast({
 					message: sub(
 						Liferay.Language.get(

@@ -108,11 +108,11 @@ export default function ApplyDefaultValuesModal({
 						title={Liferay.Language.get('warning-colon')}
 						variant="feedback"
 					>
-						{' '}
-
-						{Liferay.Language.get(
-							'overridden-values-will-be-replaced-by-the-default-values-of-this-folder'
-						)}
+						<span className="component-text">
+							{Liferay.Language.get(
+								'overridden-values-will-be-replaced-by-the-default-values-of-this-folder'
+							)}
+						</span>
 					</ClayAlert>
 				)}
 
