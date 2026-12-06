@@ -734,7 +734,9 @@ test('LPD-41539 Returns Manager users are missing permissions to manage refunds'
 	await performLoginViaApi({page, screenName: 'demo.unprivileged'});
 
 	await commercePaymentsPage.goto();
-	await commercePaymentsPage.makeRefundButton.click();
+	await commercePaymentsPage.searchInput.fill(String(payment.id));
+	await commercePaymentsPage.searchInput.press('Enter');
+	await commercePaymentsPage.makeRefund(payment.id);
 	await commercePaymentsPage.reasonInput.selectOption('return');
 	await commercePaymentsPage.saveButton.click();
 

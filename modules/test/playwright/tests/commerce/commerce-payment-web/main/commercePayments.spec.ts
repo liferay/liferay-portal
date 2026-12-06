@@ -89,7 +89,7 @@ test('LPD-5742 Can view payments list admin page', async ({
 
 	await expect(page.getByText(String(payment.id)).first()).toBeVisible();
 
-	await commercePaymentsPage.paymentMakeRefundButton(payment.id).click();
+	await commercePaymentsPage.makeRefund(payment.id);
 
 	await expect(commercePaymentsPage.deliveryTitle).toBeVisible();
 
@@ -207,7 +207,7 @@ test(
 		await commercePaymentsPage.searchInput.fill(String(payment.id));
 		await commercePaymentsPage.searchInput.press('Enter');
 
-		await commercePaymentsPage.paymentMakeRefundButton(payment.id).click();
+		await commercePaymentsPage.makeRefund(payment.id);
 
 		await expect(
 			commercePaymentsPage.relatedItemIdText(objectEntry.id)
@@ -231,7 +231,7 @@ test(
 		await commercePaymentsPage.searchInput.fill(refundId);
 		await commercePaymentsPage.searchInput.press('Enter');
 
-		await commercePaymentsPage.paymentViewButton(Number(refundId)).click();
+		await commercePaymentsPage.viewPayment(Number(refundId));
 
 		await expect(commercePaymentsPage.headerDetailsTitle).toHaveText(
 			refundId
