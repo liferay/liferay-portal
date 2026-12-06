@@ -18,7 +18,6 @@ import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.headless.commerce.admin.shipment.client.dto.v1_0.ShippingAddress;
 import com.liferay.headless.commerce.admin.shipment.client.serdes.v1_0.ShippingAddressSerDes;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
@@ -160,9 +159,6 @@ public class ShippingAddressResourceTest
 		ShippingAddress expectedPatchShippingAddress =
 			randomPatchShippingAddress.clone();
 
-		BeanPropertiesUtil.copyProperties(
-			expectedPatchShippingAddress, randomPatchShippingAddress);
-
 		ShippingAddress getShippingAddress =
 			shippingAddressResource.getShipmentShippingAddress(
 				_commerceShipment.getCommerceShipmentId());
@@ -183,9 +179,6 @@ public class ShippingAddressResourceTest
 
 		ShippingAddress expectedPatchShippingAddress =
 			randomPatchShippingAddress.clone();
-
-		BeanPropertiesUtil.copyProperties(
-			expectedPatchShippingAddress, randomPatchShippingAddress);
 
 		ShippingAddress getShippingAddress =
 			shippingAddressResource.getShipmentShippingAddress(
