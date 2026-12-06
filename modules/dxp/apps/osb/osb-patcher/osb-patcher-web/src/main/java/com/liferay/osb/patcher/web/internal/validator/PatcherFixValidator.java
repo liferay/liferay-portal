@@ -445,7 +445,7 @@ public class PatcherFixValidator {
 					newPatcherFixPackId);
 
 			String patcherFixesNames = ListUtil.toString(
-				patcherFixPackPatcherFixes, "name");
+				patcherFixPackPatcherFixes, PatcherFix::getName);
 
 			patcherFixTokens.retainAll(
 				PatcherUtil.getTokens(patcherFixesNames));

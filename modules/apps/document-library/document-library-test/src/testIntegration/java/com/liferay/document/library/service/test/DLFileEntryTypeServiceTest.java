@@ -537,7 +537,8 @@ public class DLFileEntryTypeServiceTest {
 			"defaultFileEntryTypeId", dlFileEntryTypes[0].getPrimaryKey());
 		serviceContext.setAttribute(
 			"dlFileEntryTypesSearchContainerPrimaryKeys",
-			ArrayUtil.toString(dlFileEntryTypes, "primaryKey"));
+			ArrayUtil.toString(
+				dlFileEntryTypes, DLFileEntryType.FILE_ENTRY_TYPE_ID_ACCESSOR));
 		serviceContext.setAttribute(
 			"restrictionType",
 			DLFolderConstants.RESTRICTION_TYPE_FILE_ENTRY_TYPES_AND_WORKFLOW);

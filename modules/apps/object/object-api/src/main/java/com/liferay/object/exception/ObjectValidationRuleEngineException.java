@@ -22,7 +22,8 @@ public class ObjectValidationRuleEngineException extends PortalException {
 		_objectValidationRuleResults = objectValidationRuleResults;
 
 		_message = ListUtil.toString(
-			objectValidationRuleResults, "errorMessage");
+			objectValidationRuleResults,
+			ObjectValidationRuleResult::getErrorMessage);
 	}
 
 	public String getMessage() {

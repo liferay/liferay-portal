@@ -18,7 +18,7 @@
 			<liferay-ui:message arguments="<%= HtmlUtil.escape(amImageConfigurationEntries.get(0).getName()) %>" key="x-was-deleted-successfully" translateArguments="<%= false %>" />
 		</c:when>
 		<c:otherwise>
-			<liferay-ui:message arguments='<%= HtmlUtil.escape(ListUtil.toString(amImageConfigurationEntries, "name")) %>' key="x-were-deleted-successfully" translateArguments="<%= false %>" />
+			<liferay-ui:message arguments="<%= HtmlUtil.escape(ListUtil.toString(amImageConfigurationEntries, AMImageConfigurationEntry::getName)) %>" key="x-were-deleted-successfully" translateArguments="<%= false %>" />
 		</c:otherwise>
 	</c:choose>
 </liferay-ui:success>

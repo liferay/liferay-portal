@@ -90,7 +90,9 @@ public class KBArticleAssetEntriesUtil {
 			KBArticle.class.getName(), kbArticle.getClassPK());
 
 		long[] tagIds = AssetTagLocalServiceUtil.getTagIds(
-			groupIds, StringUtil.split(ListUtil.toString(assetTags, "name")));
+			groupIds,
+			StringUtil.split(
+				ListUtil.toString(assetTags, AssetTag.NAME_ACCESSOR)));
 
 		Set<Long> filteredTagIds = new LinkedHashSet<>();
 
