@@ -5,9 +5,6 @@
 
 package com.liferay.document.library.internal.xstream.configurator;
 
-import com.liferay.document.library.internal.lar.xstream.FileEntryConverter;
-import com.liferay.document.library.internal.lar.xstream.FileVersionConverter;
-import com.liferay.document.library.internal.lar.xstream.FolderConverter;
 import com.liferay.exportimport.kernel.xstream.XStreamAlias;
 import com.liferay.exportimport.kernel.xstream.XStreamConverter;
 import com.liferay.exportimport.kernel.xstream.XStreamType;
@@ -43,7 +40,7 @@ public class DocumentLibraryXStreamConfigurator implements XStreamConfigurator {
 
 	@Override
 	public List<XStreamConverter> getXStreamConverters() {
-		return ListUtil.fromArray(_xStreamConverters);
+		return null;
 	}
 
 	@Activate
@@ -56,14 +53,8 @@ public class DocumentLibraryXStreamConfigurator implements XStreamConfigurator {
 			new XStreamAlias(RepositoryImpl.class, "Repository"),
 			new XStreamAlias(RepositoryEntryImpl.class, "RepositoryEntry")
 		};
-
-		_xStreamConverters = new XStreamConverter[] {
-			new FileEntryConverter(), new FileVersionConverter(),
-			new FolderConverter()
-		};
 	}
 
 	private XStreamAlias[] _xStreamAliases;
-	private XStreamConverter[] _xStreamConverters;
 
 }
