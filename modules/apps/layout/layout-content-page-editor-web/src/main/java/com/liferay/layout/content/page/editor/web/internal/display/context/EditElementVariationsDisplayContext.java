@@ -180,6 +180,8 @@ public class EditElementVariationsDisplayContext {
 			ContentPageEditorPortletKeys.CONTENT_PAGE_EDITOR_PORTLET
 		).setActionName(
 			actionName
+		).setParameter(
+			"plid", _getPlid()
 		).buildString();
 	}
 

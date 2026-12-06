@@ -16,8 +16,10 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.permission.LayoutPermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
@@ -120,6 +122,11 @@ public class ContentPageEditorPortlet extends MVCPortlet {
 
 		Layout layout = themeDisplay.getLayout();
 
+		if ((layout != null) && layout.isTypeControlPanel()) {
+			layout = _layoutLocalService.fetchLayout(
+				ParamUtil.getLong(portletRequest, "plid"));
+		}
+
 		PermissionChecker permissionChecker =
 			themeDisplay.getPermissionChecker();
 
@@ -143,6 +150,9 @@ public class ContentPageEditorPortlet extends MVCPortlet {
 	@Reference
 	private ContentPageEditorDisplayContextProvider
 		_contentPageEditorDisplayContextProvider;
+
+	@Reference
+	private LayoutLocalService _layoutLocalService;
 
 	@Reference
 	private LayoutPermission _layoutPermission;
