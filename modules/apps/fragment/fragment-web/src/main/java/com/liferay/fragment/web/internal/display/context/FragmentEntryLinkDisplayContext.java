@@ -311,7 +311,19 @@ public class FragmentEntryLinkDisplayContext {
 			return _navigation;
 		}
 
-		_navigation = ParamUtil.getString(_renderRequest, "navigation", "all");
+		String navigation = ParamUtil.getString(
+			_renderRequest, "navigation", "all");
+
+		if (Objects.equals(navigation, "display-page-templates") ||
+			Objects.equals(navigation, "master-pages") ||
+			Objects.equals(navigation, "page-templates") ||
+			Objects.equals(navigation, "pages")) {
+
+			_navigation = navigation;
+		}
+		else {
+			_navigation = "all";
+		}
 
 		return _navigation;
 	}
