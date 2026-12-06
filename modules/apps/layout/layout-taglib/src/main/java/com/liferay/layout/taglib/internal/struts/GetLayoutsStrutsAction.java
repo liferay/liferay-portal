@@ -12,6 +12,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
 import com.liferay.portal.kernel.struts.StrutsAction;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.PropsValues;
@@ -72,6 +73,8 @@ public class GetLayoutsStrutsAction implements StrutsAction {
 			checkDisplayPage, enableCurrentPage, groupId, httpServletRequest,
 			includeDraftLayouts, itemSelectorReturnType, privateLayout,
 			parentLayoutId, selectedLayoutUuids, selPlid, start, end);
+
+		httpServletResponse.setContentType(ContentTypes.APPLICATION_JSON);
 
 		ServletResponseUtil.write(
 			httpServletResponse,
