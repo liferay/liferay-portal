@@ -56,7 +56,8 @@ public class SearchLocationDDMFormFieldValueRenderer
 		try {
 			JSONObject jsonObject = _jsonFactory.createJSONObject(valueString);
 
-			return jsonObject.getString(ddmFormFieldName, StringPool.BLANK);
+			return HtmlUtil.escape(
+				jsonObject.getString(ddmFormFieldName, StringPool.BLANK));
 		}
 		catch (JSONException jsonException) {
 			if (_log.isDebugEnabled()) {
