@@ -29,6 +29,9 @@ public interface LayoutServiceContextHelper {
 	public AutoCloseable getServiceContextAutoCloseable(Group group)
 		throws PortalException;
 
+	public AutoCloseable getServiceContextAutoCloseable(Group group, User user)
+		throws PortalException;
+
 	public AutoCloseable getServiceContextAutoCloseable(Layout layout)
 		throws PortalException;
 

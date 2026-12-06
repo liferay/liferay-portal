@@ -111,6 +111,15 @@ public class LayoutServiceContextHelperImpl
 	}
 
 	@Override
+	public AutoCloseable getServiceContextAutoCloseable(Group group, User user)
+		throws PortalException {
+
+		return new ServiceContextTemporarySwapper(
+			_companyLocalService.getCompany(group.getCompanyId()), group, null,
+			user);
+	}
+
+	@Override
 	public AutoCloseable getServiceContextAutoCloseable(Layout layout)
 		throws PortalException {
 
@@ -215,7 +224,10 @@ public class LayoutServiceContextHelperImpl
 
 				if ((layout == null) ||
 					!_layoutPermission.contains(
-						_permissionChecker, layout, ActionKeys.VIEW)) {
+						PermissionCheckerFactoryUtil.create(
+							_userLocalService.fetchGuestUser(
+								company.getCompanyId())),
+						layout, ActionKeys.VIEW)) {
 
 					layout = _fetchGuestLayout(company);
 				}
