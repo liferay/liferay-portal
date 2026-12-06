@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -92,6 +93,7 @@ public class ContentPageEditorPortletTest {
 	@Test
 	@TestInfo("LPD-117790")
 	public void testServeResource() throws Exception {
+		_testServeResourceWithControlPanelLayout();
 		_testServeResourceWithLayoutContentModelResourcePermission();
 		_testServeResourceWithLayoutUpdatePermission();
 		_testServeResourceWithPublishedLayout();
@@ -120,7 +122,7 @@ public class ContentPageEditorPortletTest {
 	}
 
 	private void _assertServeResource(
-			boolean permitted, Layout layout, User user)
+			boolean permitted, Layout layout, long plid, User user)
 		throws Exception {
 
 		MockLiferayResourceResponse mockLiferayResourceResponse =
@@ -131,7 +133,7 @@ public class ContentPageEditorPortletTest {
 
 		try {
 			resourceServingPortlet.serveResource(
-				_getMockLiferayResourceRequest(layout, user),
+				_getMockLiferayResourceRequest(layout, plid, user),
 				mockLiferayResourceResponse);
 
 			Assert.assertTrue(permitted);
@@ -156,8 +158,15 @@ public class ContentPageEditorPortletTest {
 			_journalArticle.getTitle(), jsonObject.getString("fieldValue"));
 	}
 
+	private void _assertServeResource(
+			boolean permitted, Layout layout, User user)
+		throws Exception {
+
+		_assertServeResource(permitted, layout, 0, user);
+	}
+
 	private MockLiferayResourceRequest _getMockLiferayResourceRequest(
-			Layout layout, User user)
+			Layout layout, long plid, User user)
 		throws Exception {
 
 		MockLiferayResourceRequest mockLiferayResourceRequest =
@@ -171,6 +180,7 @@ public class ContentPageEditorPortletTest {
 		mockLiferayResourceRequest.setParameter(
 			"classPK", String.valueOf(_journalArticle.getResourcePrimKey()));
 		mockLiferayResourceRequest.setParameter("fieldId", "title");
+		mockLiferayResourceRequest.setParameter("plid", String.valueOf(plid));
 		mockLiferayResourceRequest.setResourceID(
 			"/layout_content_page_editor/get_info_item_field_value");
 
@@ -189,6 +199,20 @@ public class ContentPageEditorPortletTest {
 		themeDisplay.setUser(user);
 
 		return themeDisplay;
+	}
+
+	private void _testServeResourceWithControlPanelLayout() throws Exception {
+		Layout controlPanelLayout = _layoutLocalService.getLayout(
+			_portal.getControlPanelPlid(_company.getCompanyId()));
+		User user = _addUser(ActionKeys.UPDATE);
+
+		_assertServeResource(false, controlPanelLayout, 0, user);
+		_assertServeResource(
+			true, controlPanelLayout, _draftLayout.getPlid(), user);
+
+		_assertServeResource(
+			false, controlPanelLayout, _draftLayout.getPlid(),
+			_addUser(ActionKeys.VIEW));
 	}
 
 	private void _testServeResourceWithLayoutContentModelResourcePermission()
@@ -255,6 +279,9 @@ public class ContentPageEditorPortletTest {
 	@Inject
 	private LayoutClassedModelUsageLocalService
 		_layoutClassedModelUsageLocalService;
+
+	@Inject
+	private LayoutLocalService _layoutLocalService;
 
 	@Inject
 	private Portal _portal;
