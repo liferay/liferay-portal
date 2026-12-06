@@ -101,6 +101,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Source Format](validations/branch/source-format.md)
 
+1. [Integration Test Rule Once](validations/branch/integration-test-rule-once.md) (static)
+
 1. [Redundant Assert Message](validations/branch/redundant-assert-message.md) (static)
 
 1. [Redundant Contains on Race Receivers](validations/branch/redundant-contains-race-receivers.md) (static)
