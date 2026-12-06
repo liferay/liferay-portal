@@ -11,6 +11,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
@@ -70,6 +71,24 @@ public class SearchLocationDDMFormFieldValueRendererTest {
 
 		Assert.assertEquals(
 			"Recife",
+			_searchLocationDDMFormFieldValueRenderer.render(
+				"city", ddmFormFieldValue, LocaleUtil.US));
+	}
+
+	@Test
+	@TestInfo("LPD-119298")
+	public void testRenderWithDDMFormFieldNameAndMarkupValue() {
+		DDMFormFieldValue ddmFormFieldValue =
+			DDMFormValuesTestUtil.createDDMFormFieldValue(
+				"field",
+				DDMFormValuesTestUtil.createLocalizedValue(
+					JSONUtil.put(
+						"city", "<b>Recife</b>"
+					).toString(),
+					LocaleUtil.US));
+
+		Assert.assertEquals(
+			"&lt;b&gt;Recife&lt;/b&gt;",
 			_searchLocationDDMFormFieldValueRenderer.render(
 				"city", ddmFormFieldValue, LocaleUtil.US));
 	}
