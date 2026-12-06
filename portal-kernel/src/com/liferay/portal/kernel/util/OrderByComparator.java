@@ -7,11 +7,13 @@ package com.liferay.portal.kernel.util;
 
 import com.liferay.petra.sql.dsl.query.sort.OrderByInfo;
 import com.liferay.petra.string.CharPool;
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
+import com.liferay.portal.kernel.model.BaseModel;
 
 import java.io.Serializable;
 
 import java.util.Comparator;
+import java.util.Map;
+import java.util.function.Function;
 
 /**
  * @author Brian Wing Shun Chan
@@ -33,8 +35,18 @@ public abstract class OrderByComparator<T>
 
 		Object[] values = new Object[fields.length];
 
+		BaseModel<?> baseModel = (BaseModel<?>)object;
+
+		Map<String, Function<?, Object>> attributeGetterFunctions =
+			(Map<String, Function<?, Object>>)
+				baseModel.getAttributeGetterFunctions();
+
 		for (int i = 0; i < fields.length; i++) {
-			values[i] = BeanPropertiesUtil.getObject(object, fields[i]);
+			Function<Object, Object> attributeGetterFunction =
+				(Function<Object, Object>)attributeGetterFunctions.get(
+					fields[i]);
+
+			values[i] = attributeGetterFunction.apply(baseModel);
 		}
 
 		return values;
