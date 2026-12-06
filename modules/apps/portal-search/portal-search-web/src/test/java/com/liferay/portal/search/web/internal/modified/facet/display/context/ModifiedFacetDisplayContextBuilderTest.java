@@ -358,14 +358,12 @@ public class ModifiedFacetDisplayContextBuilderTest
 				"past-hour", "past-week", "past-month", "past-24-hours"
 			},
 			frequencies, "count:asc", terms);
-
 		testOrderBy(
 			new int[] {0, 0, 0, 0},
 			new String[] {
 				"past-hour", "past-week", "past-month", "past-24-hours"
 			},
 			frequencies, "count:desc", terms);
-
 		testOrderBy(
 			new int[] {0, 0, 0, 0},
 			new String[] {
