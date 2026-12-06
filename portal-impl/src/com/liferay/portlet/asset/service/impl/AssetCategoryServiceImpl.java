@@ -532,7 +532,8 @@ public class AssetCategoryServiceImpl extends AssetCategoryServiceBaseImpl {
 
 		categories = filterCategories(categories);
 
-		return Autocomplete.arrayToJSONArray(categories, "name", "name");
+		return Autocomplete.arrayToJSONArray(
+			categories, AssetCategory::getName, AssetCategory::getName);
 	}
 
 	@Override

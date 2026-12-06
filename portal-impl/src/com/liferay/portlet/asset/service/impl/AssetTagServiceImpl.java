@@ -293,7 +293,8 @@ public class AssetTagServiceImpl extends AssetTagServiceBaseImpl {
 	@Override
 	public JSONArray search(long[] groupIds, String name, int start, int end) {
 		return Autocomplete.arrayToJSONArray(
-			getTags(groupIds, name, start, end), "name", "name");
+			getTags(groupIds, name, start, end), AssetTag::getName,
+			AssetTag::getName);
 	}
 
 	@Override
