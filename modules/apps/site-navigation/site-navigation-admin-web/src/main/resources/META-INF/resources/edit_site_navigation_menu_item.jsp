@@ -67,7 +67,7 @@ SiteNavigationMenuItem siteNavigationMenuItem = SiteNavigationMenuItemLocalServi
 		<c:otherwise>
 			<clay:alert
 				displayType="warning"
-				message='<%= LanguageUtil.format(request, "this-navigation-menu-item-references-x,-which-is-currently-missing-or-unavailable", siteNavigationMenuItem.getType()) %>'
+				message='<%= LanguageUtil.format(request, "this-navigation-menu-item-references-x,-which-is-currently-missing-or-unavailable", HtmlUtil.escape(siteNavigationMenuItem.getType())) %>'
 			/>
 		</c:otherwise>
 	</c:choose>
