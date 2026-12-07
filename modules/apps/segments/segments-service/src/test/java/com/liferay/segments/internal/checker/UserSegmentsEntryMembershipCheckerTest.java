@@ -58,6 +58,13 @@ public class UserSegmentsEntryMembershipCheckerTest {
 				"(contains(customField/_00001_test, 'tes'))", _userAttributes));
 		Assert.assertTrue(
 			UserSegmentsEntryMembershipChecker.isMember(
+				"(contains(customField/_00003_test, '$1'))", _userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(contains(customField/_00004_test, 'c:\\users'))",
+				_userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
 				"(contains(emailAddress, '@liferay.com'))", _userAttributes));
 		Assert.assertTrue(
 			UserSegmentsEntryMembershipChecker.isMember(
@@ -106,6 +113,13 @@ public class UserSegmentsEntryMembershipCheckerTest {
 		Assert.assertTrue(
 			UserSegmentsEntryMembershipChecker.isMember(
 				"(customField/_00002_test eq true)", _userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00003_test eq 'price $1')", _userAttributes));
+		Assert.assertTrue(
+			UserSegmentsEntryMembershipChecker.isMember(
+				"(customField/_00004_test eq 'c:\\users\\test')",
+				_userAttributes));
 		Assert.assertTrue(
 			UserSegmentsEntryMembershipChecker.isMember(
 				"(dateModified eq " +
@@ -410,6 +424,10 @@ public class UserSegmentsEntryMembershipCheckerTest {
 			"customField/_00001_test", "custom test"
 		).put(
 			"customField/_00002_test", true
+		).put(
+			"customField/_00003_test", "price $1"
+		).put(
+			"customField/_00004_test", "c:\\users\\test"
 		).put(
 			"emailAddress", "test@liferay.com"
 		).put(
