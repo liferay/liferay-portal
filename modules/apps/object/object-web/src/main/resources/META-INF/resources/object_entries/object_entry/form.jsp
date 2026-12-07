@@ -344,9 +344,9 @@ if (ParamUtil.getBoolean(request, "showHeader", true)) {
 
 							const autoRelatedValue = {
 								['relationshipField']:
-									'<%= objectEntryDisplayContext.getObjectRelationshipERCObjectFieldName() %>',
+									'<%= HtmlUtil.escapeJS(objectEntryDisplayContext.getObjectRelationshipERCObjectFieldName()) %>',
 								['parentObjectEntryERC']:
-									'<%= objectEntryDisplayContext.getParentObjectEntryERC() %>',
+									'<%= HtmlUtil.escapeJS(objectEntryDisplayContext.getParentObjectEntryERC()) %>',
 							};
 
 							if (autoRelatedValue['relationshipField'] !== 'null') {
@@ -393,7 +393,7 @@ if (ParamUtil.getBoolean(request, "showHeader", true)) {
 							}
 
 							return Liferay.Util.fetch(
-								'<%= objectEntryDisplayContext.getAPIURL() %>',
+								'<%= HtmlUtil.escapeJS(objectEntryDisplayContext.getAPIURL()) %>',
 								{
 									body: JSON.stringify(values),
 									headers: new Headers({
@@ -432,7 +432,7 @@ if (ParamUtil.getBoolean(request, "showHeader", true)) {
 												) {
 													const portletURL =
 														Liferay.Util.PortletURL.createPortletURL(
-															'<%= currentURLObj %>',
+															'<%= HtmlUtil.escapeJS(String.valueOf(currentURLObj)) %>',
 															{
 																externalReferenceCode:
 																	payload.externalReferenceCode,
@@ -445,7 +445,7 @@ if (ParamUtil.getBoolean(request, "showHeader", true)) {
 												}
 												else {
 													Liferay.Util.navigate(
-														'<%= currentURLObj %>'
+														'<%= HtmlUtil.escapeJS(String.valueOf(currentURLObj)) %>'
 													);
 												}
 											});
