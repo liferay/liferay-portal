@@ -11,6 +11,7 @@ import com.liferay.oauth2.provider.jsonws.internal.instance.lifecycle.OAuth2JSON
 import com.liferay.oauth2.provider.jsonws.internal.service.access.policy.model.listener.SAPEntryModelListener;
 import com.liferay.oauth2.provider.scope.spi.scope.descriptor.ScopeDescriptor;
 import com.liferay.oauth2.provider.scope.spi.scope.finder.ScopeFinder;
+import com.liferay.osgi.service.tracker.collections.ActivationScope;
 import com.liferay.osgi.util.ServiceTrackerFactory;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
@@ -42,7 +43,6 @@ import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
-import org.osgi.util.tracker.ServiceTracker;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
@@ -123,46 +123,49 @@ public class SAPEntryScopeDescriptorFinderRegistrator {
 
 		_bundleContext = bundleContext;
 
-		_serviceTracker = ServiceTrackerFactory.open(
-			bundleContext,
-			"(&(objectClass=" + ScopeFinder.class.getName() +
-				")(osgi.jaxrs.name=*)(sap.scope.finder=true))",
-			new ServiceTrackerCustomizer<ScopeFinder, ScopeFinder>() {
+		_activationScope.add(
+			ServiceTrackerFactory.open(
+				bundleContext,
+				"(&(objectClass=" + ScopeFinder.class.getName() +
+					")(osgi.jaxrs.name=*)(sap.scope.finder=true))",
+				new ServiceTrackerCustomizer<ScopeFinder, ScopeFinder>() {
 
-				@Override
-				public ScopeFinder addingService(
-					ServiceReference<ScopeFinder> serviceReference) {
+					@Override
+					public ScopeFinder addingService(
+						ServiceReference<ScopeFinder> serviceReference) {
 
-					_jaxRsApplicationNames.add(
-						GetterUtil.getString(
-							serviceReference.getProperty("osgi.jaxrs.name")));
+						_jaxRsApplicationNames.add(
+							GetterUtil.getString(
+								serviceReference.getProperty(
+									"osgi.jaxrs.name")));
 
-					_resetProperties();
+						_resetProperties();
 
-					return bundleContext.getService(serviceReference);
-				}
+						return bundleContext.getService(serviceReference);
+					}
 
-				@Override
-				public void modifiedService(
-					ServiceReference<ScopeFinder> serviceReference,
-					ScopeFinder scopeFinder) {
-				}
+					@Override
+					public void modifiedService(
+						ServiceReference<ScopeFinder> serviceReference,
+						ScopeFinder scopeFinder) {
+					}
 
-				@Override
-				public void removedService(
-					ServiceReference<ScopeFinder> serviceReference,
-					ScopeFinder scopeFinder) {
+					@Override
+					public void removedService(
+						ServiceReference<ScopeFinder> serviceReference,
+						ScopeFinder scopeFinder) {
 
-					bundleContext.ungetService(serviceReference);
+						bundleContext.ungetService(serviceReference);
 
-					_jaxRsApplicationNames.remove(
-						GetterUtil.getString(
-							serviceReference.getProperty("osgi.jaxrs.name")));
+						_jaxRsApplicationNames.remove(
+							GetterUtil.getString(
+								serviceReference.getProperty(
+									"osgi.jaxrs.name")));
 
-					_resetProperties();
-				}
+						_resetProperties();
+					}
 
-			});
+				}));
 
 		OAuth2JSONWSConfiguration oAuth2JSONWSConfiguration =
 			ConfigurableUtil.createConfigurable(
@@ -178,19 +181,18 @@ public class SAPEntryScopeDescriptorFinderRegistrator {
 			companyId -> register(companyId),
 			ArrayUtil.toLongArray(_scopeFinderServiceRegistrations.keySet()));
 
-		_portalInstanceLifecycleListenerServiceRegistration =
+		_activationScope.add(
 			bundleContext.registerService(
 				PortalInstanceLifecycleListener.class,
-				new OAuth2JSONWSPortalInstanceLifecycleListener(this), null);
-		_sapEntryModelListenerServiceRegistration =
+				new OAuth2JSONWSPortalInstanceLifecycleListener(this), null));
+		_activationScope.add(
 			bundleContext.registerService(
-				ModelListener.class, new SAPEntryModelListener(this), null);
+				ModelListener.class, new SAPEntryModelListener(this), null));
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_portalInstanceLifecycleListenerServiceRegistration.unregister();
-		_sapEntryModelListenerServiceRegistration.unregister();
+		_activationScope.close();
 
 		for (ServiceRegistration<ScopeFinder> serviceRegistration :
 				_scopeFinderServiceRegistrations.values()) {
@@ -207,8 +209,6 @@ public class SAPEntryScopeDescriptorFinderRegistrator {
 		}
 
 		_scopeDescriptorServiceRegistrations.clear();
-
-		_serviceTracker.close();
 
 		_jaxRsApplicationNames.clear();
 	}
@@ -280,6 +280,7 @@ public class SAPEntryScopeDescriptorFinderRegistrator {
 	private static final Log _log = LogFactoryUtil.getLog(
 		SAPEntryScopeDescriptorFinderRegistrator.class);
 
+	private final ActivationScope _activationScope = new ActivationScope();
 	private BundleContext _bundleContext;
 
 	@Reference
@@ -290,8 +291,6 @@ public class SAPEntryScopeDescriptorFinderRegistrator {
 
 	private final Set<String> _jaxRsApplicationNames =
 		Collections.newSetFromMap(new ConcurrentHashMap<>());
-	private ServiceRegistration<?>
-		_portalInstanceLifecycleListenerServiceRegistration;
 	private final Map<Long, SAPEntryScopeFinder>
 		_registeredSAPEntryScopeFinders = new ConcurrentHashMap<>();
 	private boolean _removeSAPEntryOAuth2Prefix = true;
@@ -299,12 +298,10 @@ public class SAPEntryScopeDescriptorFinderRegistrator {
 	@Reference
 	private SAPEntryLocalService _sapEntryLocalService;
 
-	private ServiceRegistration<?> _sapEntryModelListenerServiceRegistration;
 	private String _sapEntryOAuth2Prefix = "OAUTH2_";
 	private final Map<Long, ServiceRegistration<ScopeDescriptor>>
 		_scopeDescriptorServiceRegistrations = new ConcurrentHashMap<>();
 	private final Map<Long, ServiceRegistration<ScopeFinder>>
 		_scopeFinderServiceRegistrations = new ConcurrentHashMap<>();
-	private ServiceTracker<ScopeFinder, ScopeFinder> _serviceTracker;
 
 }
