@@ -121,6 +121,60 @@ public class OpenAPIUtilTest {
 			userGroupBriefPropertySchemas.keySet());
 	}
 
+	@Test
+	public void testGetAllExternalSchemasWithDuplicateSchemaName()
+		throws Exception {
+
+		File file = _writeOpenAPIFile(
+			"duplicate-reference", "duplicate-reference-rest-openapi.yaml");
+
+		_writeOpenAPIFile("reference-a", "shared-schema-rest-openapi.yaml");
+		_writeOpenAPIFile("reference-b", "shared-schema-rest-openapi.yaml");
+
+		ConfigYAML configYAML = _createConfigYAML(file);
+
+		try {
+			OpenAPIUtil.getAllExternalSchemas(
+				configYAML,
+				OpenAPIParserUtil.loadOpenAPIYAML(FileUtil.read(file)));
+
+			Assert.fail();
+		}
+		catch (IllegalStateException illegalStateException) {
+			String message = illegalStateException.getMessage();
+
+			Assert.assertTrue(
+				message,
+				message.contains("External schema Shared is declared in both"));
+		}
+	}
+
+	@Test
+	public void testGetAllExternalSchemasWithUndeclaredSchema()
+		throws Exception {
+
+		File file = _writeOpenAPIFile(
+			"undeclared-reference", "undeclared-reference-rest-openapi.yaml");
+
+		_writeOpenAPIFile("reference-a", "shared-schema-rest-openapi.yaml");
+
+		ConfigYAML configYAML = _createConfigYAML(file);
+
+		try {
+			OpenAPIUtil.getAllExternalSchemas(
+				configYAML,
+				OpenAPIParserUtil.loadOpenAPIYAML(FileUtil.read(file)));
+
+			Assert.fail();
+		}
+		catch (IllegalStateException illegalStateException) {
+			String message = illegalStateException.getMessage();
+
+			Assert.assertTrue(
+				message, message.contains("Schema Missing is not declared in"));
+		}
+	}
+
 	@Rule
 	public TemporaryFolder temporaryFolder = new TemporaryFolder();
 

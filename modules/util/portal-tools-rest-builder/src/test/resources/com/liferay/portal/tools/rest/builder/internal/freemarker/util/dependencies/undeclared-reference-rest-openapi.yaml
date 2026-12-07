@@ -1,0 +1,11 @@
+components:
+    schemas:
+        UndeclaredReference:
+            properties:
+                missing:
+                    $ref: ../reference-a/rest-openapi.yaml#Missing
+            type: object
+info:
+    title: Undeclared Reference
+    version: v1.0
+openapi: 3.0.1

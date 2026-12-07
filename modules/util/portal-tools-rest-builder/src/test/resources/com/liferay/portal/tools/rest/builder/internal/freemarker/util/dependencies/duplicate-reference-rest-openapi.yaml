@@ -1,0 +1,13 @@
+components:
+    schemas:
+        DuplicateReference:
+            properties:
+                first:
+                    $ref: ../reference-a/rest-openapi.yaml#Shared
+                second:
+                    $ref: ../reference-b/rest-openapi.yaml#Shared
+            type: object
+info:
+    title: Duplicate Reference
+    version: v1.0
+openapi: 3.0.1

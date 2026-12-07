@@ -230,65 +230,6 @@ public class OpenAPIParserUtil {
 			});
 	}
 
-	public static Map<String, Schema> getExternalSchemas(
-			ConfigYAML configYAML, OpenAPIYAML openAPIYAML)
-		throws Exception {
-
-		Map<String, Schema> externalReferencesMap = new TreeMap<>();
-
-		String baseDir = configYAML.getBaseDir();
-		String externalReference = null;
-		List<String> externalReferences = getExternalReferences(openAPIYAML);
-		Map<String, Map<String, Schema>> externalSchemasMap = new HashMap<>();
-
-		Queue<String> queue = new LinkedList<>(externalReferences);
-
-		while ((externalReference = queue.poll()) != null) {
-			File externalFile = resolveExternalFile(baseDir, externalReference);
-
-			if (externalSchemasMap.containsKey(externalFile.getPath())) {
-				continue;
-			}
-
-			openAPIYAML = YAMLUtil.loadOpenAPIYAML(externalFile);
-
-			Map<String, Schema> externalSchemas = OpenAPIUtil.getAllSchemas(
-				configYAML, openAPIYAML);
-
-			externalSchemasMap.put(externalFile.getPath(), externalSchemas);
-
-			externalReferencesMap.putAll(externalSchemas);
-
-			String parentPath = externalFile.getParent() + "/";
-
-			for (String curExternalReference :
-					getExternalReferences(openAPIYAML)) {
-
-				queue.add(parentPath + curExternalReference);
-			}
-		}
-
-		for (String curExternalReference : externalReferences) {
-			File externalFile = resolveExternalFile(
-				baseDir, curExternalReference);
-
-			Map<String, Schema> externalSchemas = externalSchemasMap.get(
-				externalFile.getPath());
-
-			String referenceName = getReferenceName(curExternalReference);
-
-			Schema schema = externalSchemas.get(referenceName);
-
-			if (schema == null) {
-				continue;
-			}
-
-			externalReferencesMap.put(referenceName, schema);
-		}
-
-		return externalReferencesMap;
-	}
-
 	public static String getHTTPMethod(Operation operation) {
 		Class<? extends Operation> clazz = operation.getClass();
 

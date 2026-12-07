@@ -5,10 +5,12 @@
 
 package com.liferay.portal.tools.rest.builder.internal.freemarker.util;
 
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TextFormatter;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.tools.rest.builder.internal.freemarker.tool.java.parser.util.OpenAPIParserUtil;
+import com.liferay.portal.tools.rest.builder.internal.yaml.YAMLUtil;
 import com.liferay.portal.tools.rest.builder.internal.yaml.config.ConfigYAML;
 import com.liferay.portal.tools.rest.builder.internal.yaml.openapi.Components;
 import com.liferay.portal.tools.rest.builder.internal.yaml.openapi.Discriminator;
@@ -17,7 +19,10 @@ import com.liferay.portal.tools.rest.builder.internal.yaml.openapi.Items;
 import com.liferay.portal.tools.rest.builder.internal.yaml.openapi.OpenAPIYAML;
 import com.liferay.portal.tools.rest.builder.internal.yaml.openapi.Schema;
 
+import java.io.File;
+
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -74,28 +79,26 @@ public class OpenAPIUtil {
 
 		Map<String, Schema> allExternalSchemas = new TreeMap<>();
 
-		Map<String, Schema> externalSchemas =
-			OpenAPIParserUtil.getExternalSchemas(configYAML, openAPIYAML);
+		Map<String, Map<String, Schema>> externalSchemasMap = new HashMap<>();
 
-		List<String> externalReferences =
-			OpenAPIParserUtil.getExternalReferences(openAPIYAML);
+		Map<String, String> externalSchemaDocumentPaths = new HashMap<>();
 
-		for (String externalReference : externalReferences) {
-			String referenceName = OpenAPIParserUtil.getReferenceName(
-				externalReference);
+		Queue<DocumentSchemasHolder> queue = new LinkedList<>();
 
-			allExternalSchemas.put(
-				referenceName, externalSchemas.get(referenceName));
+		for (String externalReference :
+				OpenAPIParserUtil.getExternalReferences(openAPIYAML)) {
+
+			_addReferencedSchema(
+				allExternalSchemas, configYAML, externalSchemaDocumentPaths,
+				externalSchemasMap, queue, externalReference, null);
 		}
 
-		Queue<Map<String, Schema>> queue = new LinkedList<>();
+		DocumentSchemasHolder documentSchemasHolder = null;
 
-		queue.add(new TreeMap<>(allExternalSchemas));
+		while ((documentSchemasHolder = queue.poll()) != null) {
+			for (Map.Entry<String, Schema> entry :
+					documentSchemasHolder._schemas.entrySet()) {
 
-		Map<String, Schema> map = null;
-
-		while ((map = queue.poll()) != null) {
-			for (Map.Entry<String, Schema> entry : map.entrySet()) {
 				Schema schema = entry.getValue();
 
 				Discriminator discriminator = schema.getDiscriminator();
@@ -106,9 +109,11 @@ public class OpenAPIUtil {
 					Map<String, String> mapping = discriminator.getMapping();
 
 					for (String mappingReference : mapping.values()) {
-						_addExternalReference(
-							allExternalSchemas, externalSchemas, queue,
-							mappingReference);
+						_addReferencedSchema(
+							allExternalSchemas, configYAML,
+							externalSchemaDocumentPaths, externalSchemasMap,
+							queue, mappingReference,
+							documentSchemasHolder._path);
 					}
 				}
 
@@ -118,32 +123,38 @@ public class OpenAPIUtil {
 
 				if (items != null) {
 					if (items.getReference() != null) {
-						_addExternalReference(
-							allExternalSchemas, externalSchemas, queue,
-							items.getReference());
+						_addReferencedSchema(
+							allExternalSchemas, configYAML,
+							externalSchemaDocumentPaths, externalSchemasMap,
+							queue, items.getReference(),
+							documentSchemasHolder._path);
 					}
 					else {
 						propertySchemas = items.getPropertySchemas();
 					}
 				}
 				else if (schema.getAllOfSchemas() != null) {
-					List<Schema> allOfSchemas = schema.getAllOfSchemas();
-
-					for (Schema allOfSchema : allOfSchemas) {
+					for (Schema allOfSchema : schema.getAllOfSchemas()) {
 						if (allOfSchema.getReference() != null) {
-							_addExternalReference(
-								allExternalSchemas, externalSchemas, queue,
-								allOfSchema.getReference());
+							_addReferencedSchema(
+								allExternalSchemas, configYAML,
+								externalSchemaDocumentPaths, externalSchemasMap,
+								queue, allOfSchema.getReference(),
+								documentSchemasHolder._path);
 						}
 						else if (allOfSchema.getPropertySchemas() != null) {
-							queue.add(allOfSchema.getPropertySchemas());
+							queue.add(
+								new DocumentSchemasHolder(
+									documentSchemasHolder._path,
+									allOfSchema.getPropertySchemas()));
 						}
 					}
 				}
 				else if (schema.getReference() != null) {
-					_addExternalReference(
-						allExternalSchemas, externalSchemas, queue,
-						schema.getReference());
+					_addReferencedSchema(
+						allExternalSchemas, configYAML,
+						externalSchemaDocumentPaths, externalSchemasMap, queue,
+						schema.getReference(), documentSchemasHolder._path);
 				}
 				else {
 					propertySchemas = schema.getPropertySchemas();
@@ -160,9 +171,13 @@ public class OpenAPIUtil {
 					schemaName = formatSingular(configYAML, schemaName);
 				}
 
-				allExternalSchemas.put(schemaName, schema);
+				_putSchema(
+					allExternalSchemas, documentSchemasHolder._path,
+					externalSchemaDocumentPaths, schema, schemaName);
 
-				queue.add(propertySchemas);
+				queue.add(
+					new DocumentSchemasHolder(
+						documentSchemasHolder._path, propertySchemas));
 			}
 		}
 
@@ -341,22 +356,47 @@ public class OpenAPIUtil {
 		return getEnumSchemas(configYAML, components.getSchemas());
 	}
 
-	private static void _addExternalReference(
-		Map<String, Schema> allExternalSchemas,
-		Map<String, Schema> externalSchemas, Queue<Map<String, Schema>> queue,
-		String reference) {
+	private static void _addReferencedSchema(
+			Map<String, Schema> allExternalSchemas, ConfigYAML configYAML,
+			Map<String, String> externalSchemaDocumentPaths,
+			Map<String, Map<String, Schema>> externalSchemasMap,
+			Queue<DocumentSchemasHolder> queue, String reference,
+			String referencingDocumentPath)
+		throws Exception {
+
+		String documentPath = _resolveDocumentPath(
+			configYAML, reference, referencingDocumentPath);
 
 		String referenceName = OpenAPIParserUtil.getReferenceName(reference);
 
-		if (allExternalSchemas.get(referenceName) == null) {
-			Schema externalSchema = externalSchemas.get(referenceName);
+		Map<String, Schema> externalSchemas =
+			externalSchemasMap.computeIfAbsent(
+				documentPath,
+				path -> getAllSchemas(
+					configYAML, YAMLUtil.loadOpenAPIYAML(new File(path))));
 
-			Map<String, Schema> externalSchemaMap = Collections.singletonMap(
-				referenceName, externalSchema);
+		Schema schema = externalSchemas.get(referenceName);
 
-			allExternalSchemas.putAll(externalSchemaMap);
-			queue.add(externalSchemaMap);
+		if (schema == null) {
+			throw new IllegalStateException(
+				StringBundler.concat(
+					"Schema ", referenceName, " is not declared in ",
+					documentPath));
 		}
+
+		if (documentPath.equals(
+				externalSchemaDocumentPaths.get(referenceName))) {
+
+			return;
+		}
+
+		_putSchema(
+			allExternalSchemas, documentPath, externalSchemaDocumentPaths,
+			schema, referenceName);
+
+		queue.add(
+			new DocumentSchemasHolder(
+				documentPath, Collections.singletonMap(referenceName, schema)));
 	}
 
 	private static String _format(String s, Function<String, String> function) {
@@ -455,8 +495,67 @@ public class OpenAPIUtil {
 		return false;
 	}
 
+	private static void _putSchema(
+		Map<String, Schema> allExternalSchemas, String documentPath,
+		Map<String, String> externalSchemaDocumentPaths, Schema schema,
+		String schemaName) {
+
+		String existingDocumentPath = externalSchemaDocumentPaths.get(
+			schemaName);
+
+		if ((existingDocumentPath != null) &&
+			!existingDocumentPath.equals(documentPath)) {
+
+			throw new IllegalStateException(
+				StringBundler.concat(
+					"External schema ", schemaName, " is declared in both ",
+					existingDocumentPath, " and ", documentPath));
+		}
+
+		externalSchemaDocumentPaths.put(schemaName, documentPath);
+
+		allExternalSchemas.put(schemaName, schema);
+	}
+
+	private static String _resolveDocumentPath(
+			ConfigYAML configYAML, String reference,
+			String referencingDocumentPath)
+		throws Exception {
+
+		String baseDir = configYAML.getBaseDir();
+
+		if (referencingDocumentPath != null) {
+			if (reference.startsWith("#")) {
+				return referencingDocumentPath;
+			}
+
+			File referencingDocument = new File(referencingDocumentPath);
+
+			baseDir = referencingDocument.getParent();
+		}
+
+		File externalFile = OpenAPIParserUtil.resolveExternalFile(
+			baseDir, reference);
+
+		return externalFile.getCanonicalPath();
+	}
+
 	private static final Pattern _leadingUnderscorePattern = Pattern.compile(
 		"^_+");
 	private static final Pattern _nondigitPattern = Pattern.compile("\\D");
+
+	private static final class DocumentSchemasHolder {
+
+		private DocumentSchemasHolder(
+			String path, Map<String, Schema> schemas) {
+
+			_path = path;
+			_schemas = schemas;
+		}
+
+		private final String _path;
+		private final Map<String, Schema> _schemas;
+
+	}
 
 }
