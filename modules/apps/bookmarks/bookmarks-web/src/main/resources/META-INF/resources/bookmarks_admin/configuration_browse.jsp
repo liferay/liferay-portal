@@ -43,7 +43,7 @@ portletDisplay.setURLBackTitle("bookmarks");
 			lg="9"
 		>
 			<h2>
-				<%= bookmarksConfigurationDisplayContext.getTitle() %>
+				<%= HtmlUtil.escape(bookmarksConfigurationDisplayContext.getTitle()) %>
 			</h2>
 
 			<liferay-portlet:actionURL portletConfiguration="<%= true %>" var="configurationActionURL">
