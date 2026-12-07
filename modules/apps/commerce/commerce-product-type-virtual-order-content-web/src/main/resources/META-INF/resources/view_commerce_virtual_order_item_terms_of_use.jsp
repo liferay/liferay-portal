@@ -19,7 +19,7 @@ JournalArticleDisplay articleDisplay = commerceVirtualOrderItemContentDisplayCon
 			<%= articleDisplay.getContent() %>
 		</c:when>
 		<c:otherwise>
-			<%= commerceVirtualOrderItemContentDisplayContext.getTermsOfUseContent() %>
+			<%= SanitizerUtil.sanitize(themeDisplay.getCompanyId(), themeDisplay.getScopeGroupId(), themeDisplay.getUserId(), CommerceVirtualOrderItem.class.getName(), ParamUtil.getLong(request, "commerceVirtualOrderItemId"), ContentTypes.TEXT_HTML, commerceVirtualOrderItemContentDisplayContext.getTermsOfUseContent()) %>
 		</c:otherwise>
 	</c:choose>
 </div>
