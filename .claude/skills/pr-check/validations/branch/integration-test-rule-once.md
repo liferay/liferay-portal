@@ -1,10 +1,10 @@
 # Integration Test Rule Once
 
-Flags a test class whose own rule field applies `LiferayIntegrationTestRule` a second time. JUnit applies every `@ClassRule` and `@Rule` field of a test class and of its superclasses, and it skips a superclass field only when a subclass declares a rule field of the same name. Every `Base*ResourceTestCase` that REST Builder generates declares `liferayIntegrationTestRule`, so a resource test that adds a rule field under another name, such as an `aggregateTestRule` holding `new LiferayIntegrationTestRule()`, runs the whole rule chain twice. Nested, `LanguageIdsTestRule` restored the wrong company locales after the headless-admin-site `SiteResourceTest` and `NavigationMenuResourceTest`, which broke later test classes.
+Flags a test class whose own rule field applies `LiferayIntegrationTestRule` a second time. JUnit applies every `@ClassRule` and `@Rule` field of a test class and of its superclasses, and it skips a superclass field only when a subclass declares a rule field of the same name. Every `Base*ResourceTestCase` that REST Builder generates declares `liferayIntegrationTestRule`, so a resource test that adds a rule field under another name, such as an `aggregateTestRule` holding `new LiferayIntegrationTestRule()`, runs the whole rule chain twice. With one chain nested inside the other, `LanguageIdsTestRule` restored the wrong company locales after the headless-admin-site `SiteResourceTest` and `NavigationMenuResourceTest`, which broke later test classes.
 
 It also flags a rule field that adds one of the rules `LiferayIntegrationTestRule` chains, such as `SynchronousDestinationTestRule.INSTANCE`, in a class that applies `LiferayIntegrationTestRule`, since the chain already runs that same instance. A rule passed to `skipTestRule` in the body of an anonymous `LiferayIntegrationTestRule` subclass switches that rule off, so it is not flagged.
 
-The validation judges the branch, not the repository. It reads each test class the branch changes as a whole, so a branch that touches any line of an offender fails, and an offender on the base that the branch leaves alone does not.
+The validation judges the branch, not the repository. It reads each test class the branch changes as a whole, so a branch that touches any line of an offender fails, and an offender on the merge base that the branch leaves alone does not.
 
 ## Match
 
@@ -402,7 +402,7 @@ Otherwise, the validation fails. Report the message below to the developer with 
 ```markdown
 **A test class applies `LiferayIntegrationTestRule` or a rule it chains twice.** JUnit runs every rule field of a test class and of its superclasses, and skips a superclass field only when a subclass field has the same name. Remove the repeated rule from each field below. Keep the other rules, as one field such as `permissionCheckerMethodTestRule = PermissionCheckerMethodTestRule.INSTANCE` when only one is left, and delete the field when none is left. When the class needs its own `LiferayIntegrationTestRule`, such as one that calls `skipTestRule`, give its field the name of the superclass field instead, so that only the subclass field runs. For additional questions, use #t-core-infrastructure on Slack.
 
-| File | Line | Repeated Rule | Already Applied By |
+| File | Line | Repeated Rule | Already Applied by |
 | --- | --- | --- | --- |
 | <file> | <line> | <rule> | <the path and field that already declare LiferayIntegrationTestRule, or LiferayIntegrationTestRule for a chained rule> |
 ```
