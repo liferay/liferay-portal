@@ -9,9 +9,11 @@ import com.liferay.commerce.punchout.oauth2.provider.PunchOutAccessTokenProvider
 import com.liferay.commerce.punchout.oauth2.provider.model.PunchOutAccessToken;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auto.login.AutoLogin;
 import com.liferay.portal.kernel.security.auto.login.BaseAutoLogin;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -63,6 +65,19 @@ public class PunchOutAccessTokenAutoLoginSupport extends BaseAutoLogin {
 			return null;
 		}
 
+		long companyId = _portal.getCompanyId(httpServletRequest);
+
+		Group group = _groupLocalService.fetchGroup(
+			punchOutAccessToken.getGroupId());
+
+		if ((group == null) || (group.getCompanyId() != companyId)) {
+			if (_log.isWarnEnabled()) {
+				_log.warn("Punch out access token was not found");
+			}
+
+			return null;
+		}
+
 		String userEmailAddress = punchOutAccessToken.getUserEmailAddress();
 
 		if (Validator.isBlank(userEmailAddress)) {
@@ -76,7 +91,7 @@ public class PunchOutAccessTokenAutoLoginSupport extends BaseAutoLogin {
 		}
 
 		User punchOutUser = _userLocalService.getUserByEmailAddress(
-			_portal.getCompanyId(httpServletRequest), userEmailAddress);
+			companyId, userEmailAddress);
 
 		if (punchOutUser == null) {
 			if (_log.isWarnEnabled()) {
@@ -108,6 +123,9 @@ public class PunchOutAccessTokenAutoLoginSupport extends BaseAutoLogin {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		PunchOutAccessTokenAutoLoginSupport.class);
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private Portal _portal;
