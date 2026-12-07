@@ -18,12 +18,14 @@ import com.liferay.dynamic.data.lists.service.DDLRecordLocalServiceUtil;
 import com.liferay.dynamic.data.lists.service.DDLRecordService;
 import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
+import com.liferay.dynamic.data.mapping.model.DDMFormFieldType;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
 import com.liferay.dynamic.data.mapping.model.Value;
 import com.liferay.dynamic.data.mapping.storage.DDMFormFieldValue;
 import com.liferay.dynamic.data.mapping.storage.DDMFormValues;
 import com.liferay.dynamic.data.mapping.storage.StorageType;
+import com.liferay.dynamic.data.mapping.storage.constants.FieldConstants;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormValuesTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestHelper;
@@ -41,6 +43,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
@@ -276,6 +279,67 @@ public class DDLRecordServiceTest {
 	}
 
 	@Test
+	public void testAddRecordWithTextHTMLField() throws Exception {
+		DDMForm ddmForm = createDDMForm();
+
+		ddmForm.addDDMFormField(_createTextHTMLDDMFormField("Content"));
+
+		DDMFormField separatorDDMFormField = createSeparatorDDMFormField(
+			"Separator");
+
+		separatorDDMFormField.addNestedDDMFormField(
+			_createTextHTMLDDMFormField("NestedContent"));
+
+		ddmForm.addDDMFormField(separatorDDMFormField);
+
+		DDLRecordSet recordSet = addRecordSet(ddmForm);
+
+		DDMFormValues ddmFormValues = createDDMFormValues(ddmForm);
+
+		String html = "<p>" + RandomTestUtil.randomString() + "</p>";
+
+		ddmFormValues.addDDMFormFieldValue(
+			createLocalizedDDMFormFieldValue(
+				"Content", html + "<script>alert(1)</script>"));
+
+		DDMFormFieldValue separatorDDMFormFieldValue =
+			createSeparatorDDMFormFieldValue("Separator");
+
+		String nestedHTML = "<p>" + RandomTestUtil.randomString() + "</p>";
+
+		separatorDDMFormFieldValue.addNestedDDMFormFieldValue(
+			createLocalizedDDMFormFieldValue(
+				"NestedContent", nestedHTML + "<script>alert(1)</script>"));
+
+		ddmFormValues.addDDMFormFieldValue(separatorDDMFormFieldValue);
+
+		DDLRecordTestHelper recordTestHelper = new DDLRecordTestHelper(
+			_group, recordSet);
+
+		DDLRecord record = recordTestHelper.addRecord(
+			ddmFormValues, WorkflowConstants.ACTION_PUBLISH);
+
+		record = DDLRecordLocalServiceUtil.getRecord(record.getRecordId());
+
+		assertRecordFieldValue(record, "Content", html);
+
+		DDMFormValues recordDDMFormValues = record.getDDMFormValues();
+
+		Map<String, List<DDMFormFieldValue>> ddmFormFieldValuesMap =
+			recordDDMFormValues.getDDMFormFieldValuesMap(true);
+
+		List<DDMFormFieldValue> nestedDDMFormFieldValues =
+			ddmFormFieldValuesMap.get("NestedContent");
+
+		DDMFormFieldValue nestedDDMFormFieldValue =
+			nestedDDMFormFieldValues.get(0);
+
+		Value nestedValue = nestedDDMFormFieldValue.getValue();
+
+		Assert.assertEquals(nestedHTML, nestedValue.getString(_defaultLocale));
+	}
+
+	@Test
 	public void testAddRecordWithUnlocalizedAndUnrepeatableTextField()
 		throws Exception {
 
@@ -420,6 +484,7 @@ public class DDLRecordServiceTest {
 	public void testUpdateRecord() throws Exception {
 		DDMForm ddmForm = createDDMForm();
 
+		ddmForm.addDDMFormField(_createTextHTMLDDMFormField("Content"));
 		ddmForm.addDDMFormField(createTextDDMFormField("Name", true, false));
 		ddmForm.addDDMFormField(createTextDDMFormField("Phone", true, false));
 
@@ -432,6 +497,12 @@ public class DDLRecordServiceTest {
 
 		DDMFormValues ddmFormValues = createDDMFormValues(ddmForm);
 
+		String html = "<p>" + RandomTestUtil.randomString() + "</p>";
+
+		ddmFormValues.addDDMFormFieldValue(
+			createLocalizedDDMFormFieldValue(
+				"Content", html + "<script>alert(1)</script>"));
+
 		ddmFormValues.addDDMFormFieldValue(
 			createLocalizedDDMFormFieldValue("Name", "Joe Bloggs"));
 		ddmFormValues.addDDMFormFieldValue(
@@ -443,6 +514,7 @@ public class DDLRecordServiceTest {
 
 		record = DDLRecordLocalServiceUtil.getRecord(record.getRecordId());
 
+		assertRecordFieldValue(record, "Content", html);
 		assertRecordFieldValue(record, "Name", "Joe Bloggs");
 		assertRecordFieldValue(record, "Phone", "123456");
 	}
@@ -599,6 +671,20 @@ public class DDLRecordServiceTest {
 			TestPropsValues.getUserId(), recordId, false,
 			DDLRecordConstants.DISPLAY_INDEX_DEFAULT, ddmFormValues,
 			DDLRecordTestUtil.getServiceContext(workflowAction));
+	}
+
+	private DDMFormField _createTextHTMLDDMFormField(String name) {
+		DDMFormField ddmFormField = new DDMFormField(
+			name, DDMFormFieldType.TEXT_HTML);
+
+		ddmFormField.setDataType(FieldConstants.HTML);
+		ddmFormField.setLocalizable(true);
+
+		LocalizedValue label = ddmFormField.getLabel();
+
+		label.addString(LocaleUtil.US, name);
+
+		return ddmFormField;
 	}
 
 	private static Group _group;
