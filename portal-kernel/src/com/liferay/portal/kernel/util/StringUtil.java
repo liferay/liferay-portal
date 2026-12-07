@@ -4395,51 +4395,7 @@ public class StringUtil {
 			return null;
 		}
 
-		int len = s.length();
-
-		if (len == 0) {
-			return s;
-		}
-
-		int x = 0;
-
-		while (x < len) {
-			char c = s.charAt(x);
-
-			if (((c > CharPool.SPACE) && (c < 128)) ||
-				!Character.isWhitespace(c)) {
-
-				break;
-			}
-
-			x++;
-		}
-
-		if (x == len) {
-			return StringPool.BLANK;
-		}
-
-		int y = len - 1;
-
-		while (x < y) {
-			char c = s.charAt(y);
-
-			if (((c > CharPool.SPACE) && (c < 128)) ||
-				!Character.isWhitespace(c)) {
-
-				break;
-			}
-
-			y--;
-		}
-
-		y++;
-
-		if ((x > 0) || (y < len)) {
-			return s.substring(x, y);
-		}
-
-		return s;
+		return s.strip();
 	}
 
 	/**
@@ -4540,32 +4496,7 @@ public class StringUtil {
 			return null;
 		}
 
-		if (s.length() == 0) {
-			return s;
-		}
-
-		int len = s.length();
-
-		int x = len;
-
-		for (int i = 0; i < len; i++) {
-			char c = s.charAt(i);
-
-			if (!Character.isWhitespace(c)) {
-				x = i;
-
-				break;
-			}
-		}
-
-		if (x == len) {
-			return StringPool.BLANK;
-		}
-		else if (x == 0) {
-			return s;
-		}
-
-		return s.substring(x);
+		return s.stripLeading();
 	}
 
 	/**
@@ -4641,31 +4572,7 @@ public class StringUtil {
 			return null;
 		}
 
-		if (s.length() == 0) {
-			return s;
-		}
-
-		int len = s.length();
-		int x = 0;
-
-		for (int i = len - 1; i >= 0; i--) {
-			char c = s.charAt(i);
-
-			if (!Character.isWhitespace(c)) {
-				x = i + 1;
-
-				break;
-			}
-		}
-
-		if (x == 0) {
-			return StringPool.BLANK;
-		}
-		else if (x == len) {
-			return s;
-		}
-
-		return s.substring(0, x);
+		return s.stripTrailing();
 	}
 
 	/**
