@@ -118,7 +118,8 @@ public class UserFaroControllerTest {
 					_GROUP_ID, otherGroupFaroUser.getFaroUserId()));
 
 			FaroUser ownerFaroUser = _mockFaroUser(
-				_GROUP_ID, RandomTestUtil.randomLong(), RoleConstants.SITE_OWNER);
+				_GROUP_ID, RandomTestUtil.randomLong(),
+				RoleConstants.SITE_OWNER);
 
 			_assertFails(
 				() -> _userFaroController.delete(
