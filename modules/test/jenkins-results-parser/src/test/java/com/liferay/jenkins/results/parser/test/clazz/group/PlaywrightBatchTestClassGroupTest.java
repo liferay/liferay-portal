@@ -125,6 +125,14 @@ public class PlaywrightBatchTestClassGroupTest
 	}
 
 	@Test
+	public void testHasRunPlaywrightGradleTask() throws Exception {
+		_testHasRunPlaywrightGradleTask("", false);
+		_testHasRunPlaywrightGradleTask("apply plugin: \"base\"", false);
+		_testHasRunPlaywrightGradleTask("task runPlaywright", true);
+		_testHasRunPlaywrightGradleTask(null, false);
+	}
+
+	@Test
 	public void testIsDatabaseTypeSupported() throws Exception {
 		_testIsDatabaseTypeSupported(
 			"playwright-js-tomcat101", "database.types=mysql", false, null);
@@ -609,6 +617,25 @@ public class PlaywrightBatchTestClassGroupTest
 		playwrightJSONObjects.put(playwrightBaseDir, playwrightJSONObject);
 	}
 
+	private void _testHasRunPlaywrightGradleTask(
+			String buildGradle, boolean expected)
+		throws Exception {
+
+		File playwrightBaseDir = temporaryFolder.newFolder();
+
+		if (buildGradle != null) {
+			JenkinsResultsParserUtil.write(
+				new File(playwrightBaseDir, "build.gradle"), buildGradle);
+		}
+
+		Assert.assertEquals(
+			String.valueOf(buildGradle), expected,
+			ReflectionTestUtil.invoke(
+				Mockito.mock(PlaywrightBatchTestClassGroup.class),
+				"_hasRunPlaywrightGradleTask", new Class<?>[] {File.class},
+				playwrightBaseDir));
+	}
+
 	private void _testIsDatabaseTypeSupported(
 			String batchName, String configDirTestProperties, boolean expected,
 			String specDirTestProperties)
@@ -814,6 +841,7 @@ public class PlaywrightBatchTestClassGroupTest
 					RandomTestUtil.randomString(), "(release)/",
 					String.valueOf(RandomTestUtil.randomInt()))));
 
+		List<JSONObject> loadedPlaywrightJSONObjects = new ArrayList<>();
 		List<RuntimeException> runtimeExceptions = new ArrayList<>();
 
 		try (MockedStatic<AntUtil> antUtilMockedStatic = Mockito.mockStatic(
@@ -833,12 +861,15 @@ public class PlaywrightBatchTestClassGroupTest
 			for (PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup :
 					playwrightBatchTestClassGroups) {
 
+				File playwrightBaseDir =
+					playwrightBatchTestClassGroup.getPlaywrightBaseDir();
+
 				try {
-					ReflectionTestUtil.invoke(
-						playwrightBatchTestClassGroup,
-						"_loadPlaywrightJSONObject",
-						new Class<?>[] {File.class},
-						playwrightBatchTestClassGroup.getPlaywrightBaseDir());
+					loadedPlaywrightJSONObjects.add(
+						ReflectionTestUtil.invoke(
+							playwrightBatchTestClassGroup,
+							"_loadPlaywrightJSONObject",
+							new Class<?>[] {File.class}, playwrightBaseDir));
 				}
 				catch (RuntimeException runtimeException) {
 					InvocationTargetException invocationTargetException =
@@ -929,6 +960,16 @@ public class PlaywrightBatchTestClassGroupTest
 		Assert.assertTrue(
 			playwrightJSONObject.toString(),
 			expectedPlaywrightJSONObject.similar(playwrightJSONObject));
+
+		Assert.assertEquals(
+			loadedPlaywrightJSONObjects.toString(), 2,
+			loadedPlaywrightJSONObjects.size());
+
+		for (JSONObject loadedPlaywrightJSONObject :
+				loadedPlaywrightJSONObjects) {
+
+			Assert.assertSame(playwrightJSONObject, loadedPlaywrightJSONObject);
+		}
 	}
 
 	private static final Pattern _playwrightJSONOutputNamePattern =
