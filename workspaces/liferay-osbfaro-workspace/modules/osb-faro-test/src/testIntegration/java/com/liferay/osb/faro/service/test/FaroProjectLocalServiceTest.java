@@ -43,6 +43,33 @@ public class FaroProjectLocalServiceTest {
 
 	@Test
 	public void testAddFaroProject() throws Exception {
+		_testAddFaroProject();
+		_testAddFaroProjectWithLDPPlan();
+	}
+
+	@Test
+	public void testUpdateFaroProject() throws Exception {
+		_testUpdateFaroProject();
+		_testUpdateSubscription();
+	}
+
+	private void _assertFaviconFileEntryERC(
+			String faviconFileEntryERC, long groupId,
+			String layoutPageTemplateEntryKey)
+		throws Exception {
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(
+				groupId, layoutPageTemplateEntryKey);
+
+		Layout layout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		Assert.assertEquals(
+			faviconFileEntryERC, layout.getFaviconFileEntryERC());
+	}
+
+	private void _testAddFaroProject() throws Exception {
 		FaroProject faroProject = _faroProjectLocalService.addFaroProject(
 			TestPropsValues.getUserId(), RandomTestUtil.randomString(), null,
 			null, null, null, Collections.emptyList(), null, null, null, null,
@@ -60,8 +87,7 @@ public class FaroProjectLocalServiceTest {
 			"liferay-data-platform-settings-master");
 	}
 
-	@Test
-	public void testAddFaroProjectWithLDPPlan() throws Exception {
+	private void _testAddFaroProjectWithLDPPlan() throws Exception {
 		FaroProject faroProject = _faroProjectLocalService.addFaroProject(
 			TestPropsValues.getUserId(), RandomTestUtil.randomString(), null,
 			null, null, null, Collections.emptyList(), null, null, null, null,
@@ -82,8 +108,7 @@ public class FaroProjectLocalServiceTest {
 			"liferay-data-platform-settings-master");
 	}
 
-	@Test
-	public void testUpdateFaroProject() throws Exception {
+	private void _testUpdateFaroProject() throws Exception {
 		FaroProject faroProject = _faroProjectLocalService.addFaroProject(
 			TestPropsValues.getUserId(), RandomTestUtil.randomString(), null,
 			null, null, null, Collections.emptyList(), null, null, null, null,
@@ -132,8 +157,7 @@ public class FaroProjectLocalServiceTest {
 			"liferay-data-platform-settings-master");
 	}
 
-	@Test
-	public void testUpdateSubscription() throws Exception {
+	private void _testUpdateSubscription() throws Exception {
 		FaroProject faroProject = _faroProjectLocalService.addFaroProject(
 			TestPropsValues.getUserId(), RandomTestUtil.randomString(), null,
 			null, null, null, Collections.emptyList(), null, null, null, null,
@@ -155,22 +179,6 @@ public class FaroProjectLocalServiceTest {
 		_assertFaviconFileEntryERC(
 			"LDP_FAVICON", faroProject.getGroupId(),
 			"liferay-data-platform-settings-master");
-	}
-
-	private void _assertFaviconFileEntryERC(
-			String faviconFileEntryERC, long groupId,
-			String layoutPageTemplateEntryKey)
-		throws Exception {
-
-		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			_layoutPageTemplateEntryLocalService.fetchLayoutPageTemplateEntry(
-				groupId, layoutPageTemplateEntryKey);
-
-		Layout layout = _layoutLocalService.getLayout(
-			layoutPageTemplateEntry.getPlid());
-
-		Assert.assertEquals(
-			faviconFileEntryERC, layout.getFaviconFileEntryERC());
 	}
 
 	@Inject
