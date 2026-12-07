@@ -1609,9 +1609,10 @@ public class LaunchSetPublisherTest {
 			new Date(System.currentTimeMillis() + Time.DAY), launchSetId,
 			TestPropsValues.getUserId());
 
+		String message = RandomTestUtil.randomString();
+
 		AtomicReference<PortalException> portalExceptionAtomicReference =
 			new AtomicReference<>();
-		String message = RandomTestUtil.randomString();
 
 		ServiceRegistration<LaunchEntryManager> serviceRegistration =
 			_registerLaunchEntryManager(
