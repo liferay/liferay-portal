@@ -267,13 +267,6 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			cdnConfiguration.softPurge());
 	}
 
-	private CDNConfiguration _getCDNConfiguration(long companyId)
-		throws ConfigurationException {
-
-		return _configurationProvider.getCompanyConfiguration(
-			CDNConfiguration.class, companyId);
-	}
-
 	private List<String> _getCacheTags(
 			Map<Long, Set<String>> cacheTagsMap, long companyId,
 			int maxCacheTagsPerRequest)
@@ -327,6 +320,13 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 		cacheTags.addAll(cdnCacheTagBuilderImpl.build());
 
 		return new ArrayList<>(cacheTags);
+	}
+
+	private CDNConfiguration _getCDNConfiguration(long companyId)
+		throws ConfigurationException {
+
+		return _configurationProvider.getCompanyConfiguration(
+			CDNConfiguration.class, companyId);
 	}
 
 	private boolean _isStagingGroup(long groupId) {
@@ -579,7 +579,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			exception1 = exception2;
 		}
 
-		if (attempt >= _RETRIES_COUNT_MAX) {
+		if (attempt >= _RETRY_COUNT_MAX) {
 			if (exception1 != null) {
 				_log.error(message, exception1);
 			}
@@ -625,7 +625,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 	private static final int _COALESCE_WINDOWS_COUNT_MAX = 5;
 
-	private static final int _RETRIES_COUNT_MAX = 3;
+	private static final int _RETRY_COUNT_MAX = 3;
 
 	private static final long _RETRY_DELAY_MS = 1000;
 
