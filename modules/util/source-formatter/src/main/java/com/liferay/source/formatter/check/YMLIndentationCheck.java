@@ -33,9 +33,9 @@ public class YMLIndentationCheck extends BaseFileCheck {
 	private void _checkTemplateDirectiveIndentation(
 		String fileName, String content) {
 
-		List<String> openTemplateDirectiveLeadingSpacesList = new ArrayList<>();
-
 		String[] lines = content.split("\n");
+
+		List<String> openTemplateDirectiveLeadingSpacesList = new ArrayList<>();
 
 		for (int i = 0; i < lines.length; i++) {
 			String line = lines[i];
