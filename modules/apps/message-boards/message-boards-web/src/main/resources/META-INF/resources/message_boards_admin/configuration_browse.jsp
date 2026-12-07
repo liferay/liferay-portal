@@ -47,7 +47,7 @@ portletDisplay.setURLBackTitle("message-boards");
 			lg="9"
 		>
 			<h2>
-				<%= mbConfigurationDisplayContext.getTitle() %>
+				<%= HtmlUtil.escape(mbConfigurationDisplayContext.getTitle()) %>
 			</h2>
 
 			<liferay-portlet:actionURL portletConfiguration="<%= true %>" var="configurationActionURL">
