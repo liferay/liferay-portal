@@ -7,6 +7,7 @@ package com.liferay.object.storage.salesforce.configuration;
 
 import aQute.bnd.annotation.metatype.Meta;
 
+import com.liferay.portal.configuration.metatype.annotations.ExtendedAttributeDefinition;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 
 import org.osgi.annotation.versioning.ProviderType;
@@ -32,6 +33,7 @@ public interface SalesforceConfiguration {
 	)
 	public String consumerSecret();
 
+	@ExtendedAttributeDefinition(requiredInput = true)
 	@Meta.AD(
 		deflt = "password", name = "grant-type",
 		optionLabels = {"CLIENT_CREDENTIALS", "RESOURCE_OWNER_PASSWORD"},
