@@ -73,8 +73,8 @@ public class CDNCacheTagsContributorServiceTrackerCustomizerTest {
 			Mockito.any(CDNPurgeModelListener.class), Mockito.isNull()
 		);
 
-		_testAddingServiceWithInvalidModelClass(null);
 		_testAddingServiceWithInvalidModelClass(Object.class);
+		_testAddingServiceWithInvalidModelClass(null);
 	}
 
 	@Test

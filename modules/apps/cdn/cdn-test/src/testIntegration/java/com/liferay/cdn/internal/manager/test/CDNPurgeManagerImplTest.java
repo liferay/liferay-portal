@@ -304,7 +304,7 @@ public class CDNPurgeManagerImplTest {
 		Assert.assertEquals(1, jsonArray.length());
 	}
 
-	private static final String _NAMESPACE = "lfr-test-";
+	private static final String _NAMESPACE = RandomTestUtil.randomString();
 
 	private static final TransactionConfig _transactionConfig =
 		TransactionConfig.Factory.create(
