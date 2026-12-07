@@ -267,6 +267,13 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			cdnConfiguration.softPurge());
 	}
 
+	private CDNConfiguration _getCDNConfiguration(long companyId)
+		throws ConfigurationException {
+
+		return _configurationProvider.getCompanyConfiguration(
+			CDNConfiguration.class, companyId);
+	}
+
 	private List<String> _getCacheTags(
 			Map<Long, Set<String>> cacheTagsMap, long companyId,
 			int maxCacheTagsPerRequest)
@@ -320,13 +327,6 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 		cacheTags.addAll(cdnCacheTagBuilderImpl.build());
 
 		return new ArrayList<>(cacheTags);
-	}
-
-	private CDNConfiguration _getCDNConfiguration(long companyId)
-		throws ConfigurationException {
-
-		return _configurationProvider.getCompanyConfiguration(
-			CDNConfiguration.class, companyId);
 	}
 
 	private boolean _isStagingGroup(long groupId) {
