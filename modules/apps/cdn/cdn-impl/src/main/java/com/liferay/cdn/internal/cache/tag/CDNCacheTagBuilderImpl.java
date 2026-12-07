@@ -49,7 +49,7 @@ public class CDNCacheTagBuilderImpl implements CDNCacheTagBuilder {
 			if (_log.isDebugEnabled()) {
 				_log.debug(
 					StringBundler.concat(
-						"No CDN cache tag resolved for ", className, " ",
+						"No CDN cache tag was resolved for ", className, " ",
 						classPK));
 			}
 

@@ -51,12 +51,14 @@ public class CDNCacheTagsContributorServiceTrackerCustomizerTest {
 	public void testAddingService() {
 		ServiceReference<CDNCacheTagsContributor<?>> firstServiceReference =
 			_mockServiceReference(Layout.class);
-		ServiceReference<CDNCacheTagsContributor<?>> secondServiceReference =
-			_mockServiceReference(Layout.class);
 
 		String firstModelClassName =
 			_cdnCacheTagsContributorServiceTrackerCustomizer.addingService(
 				firstServiceReference);
+
+		ServiceReference<CDNCacheTagsContributor<?>> secondServiceReference =
+			_mockServiceReference(Layout.class);
+
 		String secondModelClassName =
 			_cdnCacheTagsContributorServiceTrackerCustomizer.addingService(
 				secondServiceReference);
@@ -92,11 +94,13 @@ public class CDNCacheTagsContributorServiceTrackerCustomizerTest {
 
 		ServiceReference<CDNCacheTagsContributor<?>> firstServiceReference =
 			_mockServiceReference(Layout.class);
-		ServiceReference<CDNCacheTagsContributor<?>> secondServiceReference =
-			_mockServiceReference(Layout.class);
 
 		_cdnCacheTagsContributorServiceTrackerCustomizer.addingService(
 			firstServiceReference);
+
+		ServiceReference<CDNCacheTagsContributor<?>> secondServiceReference =
+			_mockServiceReference(Layout.class);
+
 		_cdnCacheTagsContributorServiceTrackerCustomizer.addingService(
 			secondServiceReference);
 

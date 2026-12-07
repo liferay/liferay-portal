@@ -114,7 +114,6 @@ public class CDNPurgeManagerImplTest {
 
 		String cacheTag1 = RandomTestUtil.randomString();
 		String cacheTag2 = RandomTestUtil.randomString();
-		String cacheTag3 = RandomTestUtil.randomString();
 
 		TransactionInvokerUtil.invoke(
 			_transactionConfig,
@@ -138,6 +137,8 @@ public class CDNPurgeManagerImplTest {
 		Assert.assertEquals(cacheTag2, jsonArray.getString(1));
 
 		Assert.assertNull(_bodies.poll(2, TimeUnit.SECONDS));
+
+		String cacheTag3 = RandomTestUtil.randomString();
 
 		Assert.assertThrows(
 			IllegalStateException.class,
@@ -193,9 +194,9 @@ public class CDNPurgeManagerImplTest {
 		_testPurgeOnLayoutUpdate(privateContentLayout, false);
 
 		_testPurgeOnLayoutUpdate(
-			LayoutTestUtil.addTypePortletLayout(group, true), false);
-		_testPurgeOnLayoutUpdate(
 			LayoutTestUtil.addTypePortletLayout(group), true);
+		_testPurgeOnLayoutUpdate(
+			LayoutTestUtil.addTypePortletLayout(group, true), false);
 
 		LayoutPageTemplateEntry basicLayoutPageTemplateEntry =
 			LayoutPageTemplateTestUtil.addLayoutPageTemplateEntry(

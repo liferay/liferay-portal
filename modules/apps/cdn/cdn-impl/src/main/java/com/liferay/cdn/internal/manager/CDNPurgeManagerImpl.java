@@ -141,7 +141,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 		Set<String> cacheTags, long coalesceWindow, long companyId,
 		long groupId, boolean hardPurge, boolean purgeAll) {
 
-		long changeCount = _changeCounts.merge(companyId, 1L, Long::sum);
+		long changesCount = _changesCounts.merge(companyId, 1L, Long::sum);
 
 		Map<Long, Set<String>> cacheTagsMap = _cacheTagsMaps.get(companyId);
 
@@ -154,7 +154,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 
 			_schedule(
 				coalesceWindow,
-				() -> _flush(coalesceWindow, companyId, changeCount));
+				() -> _flush(coalesceWindow, companyId, changesCount));
 		}
 
 		if (hardPurge) {
@@ -201,7 +201,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	}
 
 	private void _flush(
-			long coalesceWindow, long companyId, long scheduledChangeCount)
+			long coalesceWindow, long companyId, long scheduledChangesCount)
 		throws ConfigurationException {
 
 		Map<Long, Set<String>> cacheTagsMap = null;
@@ -209,23 +209,23 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 		boolean purgeAll = false;
 
 		synchronized (this) {
-			long changeCount = _changeCounts.get(companyId);
+			long changesCount = _changesCounts.get(companyId);
 			long coalesceTime =
 				System.currentTimeMillis() - _coalesceStartTimes.get(companyId);
 
-			if ((changeCount != scheduledChangeCount) &&
+			if ((changesCount != scheduledChangesCount) &&
 				(coalesceTime <
-					(coalesceWindow * _COALESCE_WINDOW_COUNT_MAX))) {
+					(coalesceWindow * _COALESCE_WINDOWS_COUNT_MAX))) {
 
 				_schedule(
 					coalesceWindow,
-					() -> _flush(coalesceWindow, companyId, changeCount));
+					() -> _flush(coalesceWindow, companyId, changesCount));
 
 				return;
 			}
 
 			cacheTagsMap = _cacheTagsMaps.remove(companyId);
-			_changeCounts.remove(companyId);
+			_changesCounts.remove(companyId);
 			_coalesceStartTimes.remove(companyId);
 			hardPurgeCacheTagsMap = _hardPurgeCacheTagsMaps.remove(companyId);
 			purgeAll = _purgeAllCompanyIds.remove(companyId);
@@ -283,8 +283,6 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			return new ArrayList<>();
 		}
 
-		Set<String> cacheTags = new LinkedHashSet<>();
-
 		CDNConfiguration cdnConfiguration = _getCDNConfiguration(companyId);
 
 		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
@@ -292,14 +290,14 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
 				cdnConfiguration.namespace());
 
+		Set<String> cacheTags = new LinkedHashSet<>();
+
 		for (Map.Entry<Long, Set<String>> entry : cacheTagsMap.entrySet()) {
-			long groupId = entry.getKey();
-			Set<String> groupCacheTags = entry.getValue();
+			long key = entry.getKey();
+			Set<String> value = entry.getValue();
 
-			if ((groupId == 0) ||
-				(groupCacheTags.size() <= maxCacheTagsPerRequest)) {
-
-				cacheTags.addAll(groupCacheTags);
+			if ((key == 0) || (value.size() <= maxCacheTagsPerRequest)) {
+				cacheTags.addAll(value);
 
 				continue;
 			}
@@ -307,22 +305,22 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			if (_log.isDebugEnabled()) {
 				_log.debug(
 					StringBundler.concat(
-						"Purging group ", groupId, " instead of ",
-						groupCacheTags.size(), " cache tags"));
+						"Purging group ", key, " instead of ", value.size(),
+						" cache tags"));
 			}
 
-			Group group = _groupLocalService.fetchGroup(groupId);
+			Group group = _groupLocalService.fetchGroup(key);
 
 			if ((group != null) && group.isCompany()) {
 				cdnCacheTagBuilderImpl.add(Company.class.getName(), companyId);
 			}
 			else if ((group != null) && group.isDepot()) {
 				_addDepotCacheTags(
-					cdnCacheTagBuilderImpl, companyId, groupId,
+					cdnCacheTagBuilderImpl, companyId, key,
 					maxCacheTagsPerRequest);
 			}
 			else {
-				cdnCacheTagBuilderImpl.add(Group.class.getName(), groupId);
+				cdnCacheTagBuilderImpl.add(Group.class.getName(), key);
 			}
 		}
 
@@ -581,7 +579,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			exception1 = exception2;
 		}
 
-		if (attempt >= _RETRY_COUNT_MAX) {
+		if (attempt >= _RETRIES_COUNT_MAX) {
 			if (exception1 != null) {
 				_log.error(message, exception1);
 			}
@@ -625,9 +623,9 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 		}
 	}
 
-	private static final int _COALESCE_WINDOW_COUNT_MAX = 5;
+	private static final int _COALESCE_WINDOWS_COUNT_MAX = 5;
 
-	private static final int _RETRY_COUNT_MAX = 3;
+	private static final int _RETRIES_COUNT_MAX = 3;
 
 	private static final long _RETRY_DELAY_MS = 1000;
 
@@ -642,7 +640,7 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 	@Reference
 	private CDNProviderRegistry _cdnProviderRegistry;
 
-	private final Map<Long, Long> _changeCounts = new HashMap<>();
+	private final Map<Long, Long> _changesCounts = new HashMap<>();
 	private final Map<Long, Long> _coalesceStartTimes = new HashMap<>();
 
 	@Reference
