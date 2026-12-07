@@ -3,7 +3,12 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {APIResponse, expect as baseExpect, mergeTests} from '@playwright/test';
+import {
+	APIResponse,
+	Frame,
+	expect as baseExpect,
+	mergeTests,
+} from '@playwright/test';
 
 import {apiHelpersTest} from '../../../fixtures/apiHelpersTest';
 import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
@@ -3504,5 +3509,120 @@ baseTest(
 		await expect(
 			page.getByTestId('row').filter({hasText: updatedArticleTitle})
 		).toContainText('Draft');
+	}
+);
+
+baseTest(
+	'Ensure selecting a web content notifies the opener with the given event name',
+	{
+		tag: '@LPD-119252',
+	},
+	async ({apiHelpers, journalEditArticlePage, page, site}) => {
+		const eventName = `it's ${getRandomString()}`;
+		const fieldName = 'WebContentSelector';
+		const structureName = getRandomString();
+		const webContentTitle = getRandomString();
+
+		await baseTest.step(
+			'Create a structure with a web content field and a web content',
+			async () => {
+				await apiHelpers.dataEngine.createStructure(
+					site.id,
+					getDataStructureDefinition({
+						defaultLanguageId: 'en_US',
+						fields: [
+							{fieldType: 'journal_article', name: fieldName},
+						],
+						name: structureName,
+					})
+				);
+
+				await apiHelpers.jsonWebServicesJournal.addWebContent({
+					ddmStructureId:
+						await getBasicWebContentStructureId(apiHelpers),
+					groupId: site.id,
+					titleMap: {en_US: webContentTitle},
+				});
+			}
+		);
+
+		const iframe = page.locator('iframe[title="Web Content"]');
+
+		let itemSelectorFrame: Frame;
+		let itemSelectorURL: URL;
+
+		await baseTest.step(
+			'Open the web content item selector with the event name',
+			async () => {
+				await journalEditArticlePage.goto({
+					siteUrl: site.friendlyUrlPath,
+					structureName,
+				});
+
+				await page
+					.getByTestId(fieldName)
+					.getByRole('button', {name: 'Select'})
+					.click();
+
+				await expect(iframe).toHaveAttribute('src', /\/select\//);
+
+				itemSelectorURL = new URL(
+					await iframe.getAttribute('src'),
+					page.url()
+				);
+
+				const pathSegments = itemSelectorURL.pathname.split('/');
+
+				pathSegments[pathSegments.length - 1] =
+					encodeURIComponent(eventName);
+
+				itemSelectorURL.pathname = pathSegments.join('/');
+
+				itemSelectorURL.searchParams.set(
+					'_com_liferay_item_selector_web_portlet_ItemSelectorPortlet_displayStyle',
+					'icon'
+				);
+
+				await page.evaluate((itemSelectedEventName) => {
+					Liferay.once(itemSelectedEventName, (event) => {
+						(window as any).selectedWebContent = event.data.value;
+					});
+				}, eventName);
+
+				itemSelectorFrame = await (
+					await iframe.elementHandle()
+				).contentFrame();
+
+				await itemSelectorFrame.goto(itemSelectorURL.toString());
+			}
+		);
+
+		await baseTest.step(
+			'Ensure the selected web content is sent with the event name',
+			async () => {
+				await page
+					.frameLocator('iframe[title="Web Content"]')
+					.getByText(webContentTitle)
+					.click();
+
+				await expect.soft
+					.poll(() =>
+						page.evaluate(() => (window as any).selectedWebContent)
+					)
+					.toContain(webContentTitle);
+			}
+		);
+
+		await baseTest.step(
+			'Show the web content as a list again',
+			async () => {
+				itemSelectorURL.searchParams.set(
+					'_com_liferay_item_selector_web_portlet_ItemSelectorPortlet_displayStyle',
+					'descriptive'
+				);
+
+				await page.request.get(itemSelectorURL.toString());
+			}
+		);
 	}
 );
