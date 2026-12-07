@@ -9,7 +9,9 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.template.TemplateContextContributor;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.product.navigation.control.menu.ProductNavigationControlMenuEntry;
 import com.liferay.segments.experiment.web.internal.constants.ProductNavigationControlMenuEntryConstants;
 
@@ -36,6 +38,20 @@ public class SegmentsExperimentTemplateContextContributor
 		Map<String, Object> contextObjects,
 		HttpServletRequest httpServletRequest) {
 
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		if (!themeDisplay.isSignedIn() ||
+			!_segmentsExperimentProductNavigationControlMenuEntry.
+				isPanelStateOpen(
+					httpServletRequest,
+					ProductNavigationControlMenuEntryConstants.
+						SESSION_CLICKS_KEY)) {
+
+			return;
+		}
+
 		try {
 			if (!_segmentsExperimentProductNavigationControlMenuEntry.isShow(
 					httpServletRequest)) {
@@ -49,20 +65,13 @@ public class SegmentsExperimentTemplateContextContributor
 			return;
 		}
 
-		if (_segmentsExperimentProductNavigationControlMenuEntry.
-				isPanelStateOpen(
-					httpServletRequest,
-					ProductNavigationControlMenuEntryConstants.
-						SESSION_CLICKS_KEY)) {
+		String cssClass = GetterUtil.getString(
+			contextObjects.get("bodyCssClass"));
 
-			String cssClass = GetterUtil.getString(
-				contextObjects.get("bodyCssClass"));
-
-			contextObjects.put(
-				"bodyCssClass",
-				cssClass +
-					" lfr-has-segments-experiment-panel open-admin-panel open");
-		}
+		contextObjects.put(
+			"bodyCssClass",
+			cssClass +
+				" lfr-has-segments-experiment-panel open-admin-panel open");
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
