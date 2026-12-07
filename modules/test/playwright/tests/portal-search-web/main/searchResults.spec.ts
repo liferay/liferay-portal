@@ -376,9 +376,13 @@ approximateCountsTest.describe('Limit Result Count Accuracy', () => {
 			title: getRandomString(),
 		});
 
-		await page.goto(`/web${site.friendlyUrlPath}${siteLayout.friendlyURL}`);
+		const layoutURL = `/web${site.friendlyUrlPath}${siteLayout.friendlyURL}`;
+
+		await page.goto(layoutURL);
 
 		await searchPage.addPortlet('Search Results', 'Search');
+
+		return layoutURL;
 	}
 
 	approximateCountsTest(
@@ -473,9 +477,12 @@ approximateCountsTest.describe('Limit Result Count Accuracy', () => {
 			let layoutURL: string;
 
 			await test.step('Build a search page with tag and modified facets', async () => {
-				await addSearchResultsPage(apiHelpers, page, searchPage, site);
-
-				layoutURL = page.url();
+				layoutURL = await addSearchResultsPage(
+					apiHelpers,
+					page,
+					searchPage,
+					site
+				);
 
 				await searchPage.addPortlet('Search Bar', 'Search');
 				await searchPage.addPortlet('Tag Facet', 'Search');
