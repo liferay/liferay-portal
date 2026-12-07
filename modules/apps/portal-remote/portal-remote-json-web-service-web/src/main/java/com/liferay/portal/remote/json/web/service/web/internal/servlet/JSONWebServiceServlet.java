@@ -30,6 +30,8 @@ import java.io.IOException;
 
 import java.net.URLDecoder;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -110,11 +112,9 @@ public class JSONWebServiceServlet extends JSONServlet {
 		return jsonWebServiceServiceAction;
 	}
 
-	private String _getPathInfo(HttpServletRequest httpServletRequest)
-		throws IOException {
-
+	private String _getPathInfo(HttpServletRequest httpServletRequest) {
 		String currentURL = URLDecoder.decode(
-			_portal.getCurrentURL(httpServletRequest), StringPool.UTF8);
+			_portal.getCurrentURL(httpServletRequest), StandardCharsets.UTF_8);
 
 		Matcher matcher = _pathInfoPattern.matcher(currentURL);
 

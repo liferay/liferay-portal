@@ -7,7 +7,6 @@ package com.liferay.frontend.css.rtl.servlet.internal;
 
 import com.liferay.frontend.css.rtl.servlet.internal.converter.CSSRTLConverter;
 import com.liferay.petra.io.StreamUtil;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.RequestDispatcherUtil;
@@ -94,7 +93,7 @@ public class RTLServlet extends HttpServlet {
 
 		String path = URLDecoder.decode(
 			RequestDispatcherUtil.getEffectivePath(httpServletRequest),
-			StringPool.UTF8);
+			StandardCharsets.UTF_8);
 
 		URL url = _servletContextHelper.getResource(path);
 

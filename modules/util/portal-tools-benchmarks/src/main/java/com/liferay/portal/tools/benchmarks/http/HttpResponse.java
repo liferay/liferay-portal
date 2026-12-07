@@ -12,6 +12,8 @@ import com.liferay.portal.kernel.util.ListUtil;
 
 import java.net.URLDecoder;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -51,7 +53,7 @@ public class HttpResponse {
 		String location = _getHeaderValue("Location");
 
 		if (location.contains(StringPool.PERCENT)) {
-			location = URLDecoder.decode(location, StringPool.UTF8);
+			location = URLDecoder.decode(location, StandardCharsets.UTF_8);
 		}
 
 		return location;

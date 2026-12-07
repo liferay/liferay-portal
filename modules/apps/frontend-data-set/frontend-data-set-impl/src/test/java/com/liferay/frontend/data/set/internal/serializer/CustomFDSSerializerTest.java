@@ -56,6 +56,8 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.net.URLDecoder;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -1933,7 +1935,8 @@ public class CustomFDSSerializerTest extends BaseFDSSerializerTestCase {
 				String value = "";
 
 				if (keyValuePair.length > 1) {
-					value = URLDecoder.decode(keyValuePair[1], "UTF-8");
+					value = URLDecoder.decode(
+						keyValuePair[1], StandardCharsets.UTF_8);
 				}
 
 				parameterMap.put(key, value);

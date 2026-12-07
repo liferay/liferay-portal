@@ -35,6 +35,8 @@ import com.liferay.segments.asah.connector.internal.client.util.OrderByField;
 import java.net.HttpURLConnection;
 import java.net.URLDecoder;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -396,7 +398,7 @@ public class AsahFaroBackendClientTest {
 		Http.Options httpOptions = argumentCaptor.getValue();
 
 		String location = URLDecoder.decode(
-			httpOptions.getLocation(), StringPool.UTF8);
+			httpOptions.getLocation(), StandardCharsets.UTF_8);
 
 		Assert.assertTrue(
 			location,

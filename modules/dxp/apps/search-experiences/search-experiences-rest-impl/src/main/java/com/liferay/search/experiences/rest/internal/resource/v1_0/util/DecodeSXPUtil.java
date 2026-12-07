@@ -15,6 +15,8 @@ import jakarta.validation.Valid;
 
 import java.net.URLDecoder;
 
+import java.nio.charset.StandardCharsets;
+
 /**
  * @author Gustavo Lima
  */
@@ -42,7 +44,9 @@ public class DecodeSXPUtil {
 
 		sxpElement.setElementDefinition(
 			() -> ElementDefinition.toDTO(
-				URLDecoder.decode(String.valueOf(elementDefinition), "UTF-8")));
+				URLDecoder.decode(
+					String.valueOf(elementDefinition),
+					StandardCharsets.UTF_8)));
 	}
 
 }

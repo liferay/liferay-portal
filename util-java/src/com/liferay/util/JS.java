@@ -43,7 +43,7 @@ public class JS {
 		// Decode URL
 
 		try {
-			s = URLDecoder.decode(s, StringPool.UTF8);
+			s = URLDecoder.decode(s, StandardCharsets.UTF_8);
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {
