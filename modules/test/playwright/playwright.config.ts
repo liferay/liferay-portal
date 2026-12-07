@@ -27,6 +27,7 @@ import {config as assetTagsAdminWebConfig} from './tests/asset-tags-admin-web/ma
 import {config as audiencesWebConfig} from './tests/audiences-web/main/config';
 import {config as batchPlannerConfig} from './tests/batch-planner/main/config';
 import {config as blogsWebConfig} from './tests/blogs-web/main/config';
+import {config as bookmarksWebConfig} from './tests/bookmarks-web/main/config';
 import {config as calendarWebConfig} from './tests/calendar-web/main/config';
 import {config as captchaWebClientExtensionConfig} from './tests/captcha-web/client-extension/config';
 import {config as captchaWebConfig} from './tests/captcha-web/main/config';
@@ -326,6 +327,7 @@ export default defineConfig({
 		audiencesWebConfig,
 		batchPlannerConfig,
 		blogsWebConfig,
+		bookmarksWebConfig,
 		calendarWebConfig,
 		captchaWebClientExtensionConfig,
 		captchaWebConfig,
