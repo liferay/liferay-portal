@@ -112,7 +112,7 @@
 </tr>
 <tr>
 	<td>NEXT_PAGINATION_BUTTON</td>
-	<td>//div[@class='modal-footer']//button[contains(text(),'Next')] | //div[@class='modal-body']//a[contains(@aria-label,'next')]</td>
+	<td>//div[@class='modal-footer']//button[contains(text(),'Next')] | //div[contains(@class,'modal-content')][not(.//div[@class='modal-footer']//button[contains(text(),'Next')])]//div[contains(@class,'modal-body')]//*[@data-testid='nextArrow']</td>
 	<td></td>
 </tr>
 <tr>
