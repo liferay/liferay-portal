@@ -46,6 +46,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.io.Serializable;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Locale;
@@ -1438,7 +1440,8 @@ public class LocalizationImpl implements Localization {
 				value = ResourceBundleUtil.getString(resourceBundle, key);
 
 				value = new String(
-					value.getBytes(StringPool.ISO_8859_1), StringPool.UTF8);
+					value.getBytes(StandardCharsets.ISO_8859_1),
+					StringPool.UTF8);
 			}
 			catch (Exception exception) {
 				if (_log.isDebugEnabled()) {

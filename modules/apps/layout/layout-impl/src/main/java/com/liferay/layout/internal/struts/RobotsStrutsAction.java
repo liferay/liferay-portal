@@ -6,7 +6,6 @@
 package com.liferay.layout.internal.struts;
 
 import com.liferay.layout.seo.provider.LayoutSetSEORobotsProvider;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
@@ -26,6 +25,8 @@ import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
+import java.nio.charset.StandardCharsets;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -77,7 +78,8 @@ public class RobotsStrutsAction implements StrutsAction {
 
 			ServletResponseUtil.sendFile(
 				httpServletRequest, httpServletResponse, null,
-				robots.getBytes(StringPool.UTF8), ContentTypes.TEXT_PLAIN_UTF8);
+				robots.getBytes(StandardCharsets.UTF_8),
+				ContentTypes.TEXT_PLAIN_UTF8);
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {

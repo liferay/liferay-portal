@@ -19,6 +19,8 @@ import java.net.URLConnection;
 import java.net.URLStreamHandler;
 import java.net.URLStreamHandlerFactory;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
@@ -467,7 +469,8 @@ public class ConfigurationImplTest {
 
 			URL url = new URL("test://" + String.valueOf(UUID.randomUUID()));
 
-			_testURLResources.put(url, content.getBytes(StringPool.UTF8));
+			_testURLResources.put(
+				url, content.getBytes(StandardCharsets.UTF_8));
 
 			_resources.put(name.concat(".properties"), url);
 		}

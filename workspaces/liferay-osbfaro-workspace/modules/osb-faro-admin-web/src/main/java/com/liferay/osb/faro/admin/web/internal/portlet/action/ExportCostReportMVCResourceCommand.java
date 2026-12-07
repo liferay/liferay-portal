@@ -35,6 +35,8 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
 
+import java.nio.charset.StandardCharsets;
+
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -177,7 +179,7 @@ public class ExportCostReportMVCResourceCommand extends BaseMVCResourceCommand {
 
 		PortletResponseUtil.sendFile(
 			resourceRequest, resourceResponse, "cost-report.csv",
-			csv.getBytes(StringPool.UTF8), ContentTypes.TEXT_CSV_UTF8);
+			csv.getBytes(StandardCharsets.UTF_8), ContentTypes.TEXT_CSV_UTF8);
 	}
 
 	private String _encode(String value) {

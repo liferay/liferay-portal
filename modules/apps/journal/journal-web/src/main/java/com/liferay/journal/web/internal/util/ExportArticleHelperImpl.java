@@ -40,6 +40,8 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
+import java.nio.charset.StandardCharsets;
+
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -112,7 +114,7 @@ public class ExportArticleHelperImpl implements ExportArticleHelper {
 		String s = sb.toString();
 
 		InputStream inputStream = new UnsyncByteArrayInputStream(
-			s.getBytes(StringPool.UTF8));
+			s.getBytes(StandardCharsets.UTF_8));
 
 		String title = articleDisplay.getTitle();
 		String sourceExtension = "html";

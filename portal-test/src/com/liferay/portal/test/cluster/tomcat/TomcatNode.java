@@ -55,6 +55,7 @@ import java.net.URL;
 import java.net.URLClassLoader;
 
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -427,7 +428,7 @@ public class TomcatNode {
 
 		Files.write(
 			_portalExtPropertiesPath,
-			portalExtPropertiesContent.getBytes(StringPool.UTF8),
+			portalExtPropertiesContent.getBytes(StandardCharsets.UTF_8),
 			StandardOpenOption.CREATE, StandardOpenOption.WRITE);
 
 		String serverXMLContent = StringUtil.replace(
@@ -443,7 +444,7 @@ public class TomcatNode {
 
 		Files.write(
 			confPath.resolve("server.xml"),
-			serverXMLContent.getBytes(StringPool.UTF8),
+			serverXMLContent.getBytes(StandardCharsets.UTF_8),
 			StandardOpenOption.CREATE, StandardOpenOption.WRITE);
 
 		Path localhostPath = confPath.resolve("Catalina/localhost");

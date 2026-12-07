@@ -19,6 +19,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -45,7 +46,7 @@ public class CharacterEncodingTest {
 			_JAPANESE_TEST.getBytes(_CHARSET), StringPool.UTF8);
 
 		String clientSideString = new String(
-			serverSideString.getBytes(StringPool.UTF8), _CHARSET);
+			serverSideString.getBytes(StandardCharsets.UTF_8), _CHARSET);
 
 		Assert.assertEquals(clientSideString, output);
 	}

@@ -5,7 +5,6 @@
 
 package com.liferay.portal.tools.wsdd.builder;
 
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.tools.wsdd.builder.util.Java2WsddTask;
 import com.liferay.portal.xml.SAXReaderFactory;
@@ -13,6 +12,7 @@ import com.liferay.portal.xml.SAXReaderFactory;
 import java.io.File;
 import java.io.IOException;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
 import java.util.List;
@@ -96,7 +96,8 @@ public class WSDDMerger {
 			content = StringUtil.replace(content, "\"/>", "\" />");
 
 			Files.write(
-				destinationFile.toPath(), content.getBytes(StringPool.UTF8));
+				destinationFile.toPath(),
+				content.getBytes(StandardCharsets.UTF_8));
 		}
 	}
 

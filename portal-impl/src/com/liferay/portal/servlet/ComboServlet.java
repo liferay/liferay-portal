@@ -52,6 +52,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.Serializable;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -629,7 +631,7 @@ public class ComboServlet extends HttpServlet {
 
 			fileContentBag = new FileContentBag(
 				!cacheControl.contains(HttpHeaders.CACHE_CONTROL_PRIVATE_VALUE),
-				stringFileContent.getBytes(StringPool.UTF8),
+				stringFileContent.getBytes(StandardCharsets.UTF_8),
 				GetterUtil.getLong(
 					bufferCacheServletResponse.getHeader(
 						HttpHeaders.LAST_MODIFIED),

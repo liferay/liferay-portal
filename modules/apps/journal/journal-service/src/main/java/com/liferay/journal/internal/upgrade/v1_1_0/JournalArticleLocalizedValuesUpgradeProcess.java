@@ -19,6 +19,8 @@ import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
+import java.nio.charset.StandardCharsets;
+
 import java.sql.SQLException;
 
 import java.util.HashMap;
@@ -104,7 +106,7 @@ public class JournalArticleLocalizedValuesUpgradeProcess
 	}
 
 	private String _truncate(String text, int maxBytes) throws Exception {
-		byte[] valueBytes = text.getBytes(StringPool.UTF8);
+		byte[] valueBytes = text.getBytes(StandardCharsets.UTF_8);
 
 		if (valueBytes.length <= maxBytes) {
 			return text;

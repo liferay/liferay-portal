@@ -47,6 +47,8 @@ import com.liferay.users.admin.test.util.search.UserSearchFixture;
 
 import java.io.InputStream;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -211,7 +213,7 @@ public class MultiLanguageSearchFieldsSharedAcrossIndexersTest {
 
 	protected FileEntry addFileEntryWithEnglishWords() throws Exception {
 		try (InputStream inputStream = new UnsyncByteArrayInputStream(
-				US_CONTENT.getBytes(StringPool.UTF8))) {
+				US_CONTENT.getBytes(StandardCharsets.UTF_8))) {
 
 			return _fileEntrySearchFixture.addFileEntry(
 				new FileEntryBlueprint() {

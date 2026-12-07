@@ -39,6 +39,8 @@ import java.io.OutputStream;
 
 import java.net.URI;
 
+import java.nio.charset.StandardCharsets;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -393,7 +395,8 @@ public class ConfigurationPersistenceManager
 					return new HashMapDictionary<>(
 						(Map<Object, Object>)ConfigurationHandler.read(
 							new UnsyncByteArrayInputStream(
-								dictionaryString.getBytes(StringPool.UTF8))));
+								dictionaryString.getBytes(
+									StandardCharsets.UTF_8))));
 				}
 			}
 
@@ -612,7 +615,7 @@ public class ConfigurationPersistenceManager
 		Dictionary<Object, Object> dictionary = new HashMapDictionary<>(
 			(Map<Object, Object>)ConfigurationHandler.read(
 				new UnsyncByteArrayInputStream(
-					dictionaryString.getBytes(StringPool.UTF8))));
+					dictionaryString.getBytes(StandardCharsets.UTF_8))));
 
 		String felixFileInstallFileName = (String)dictionary.get(
 			FileInstallConstants.FELIX_FILE_INSTALL_FILENAME);

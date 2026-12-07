@@ -6,7 +6,6 @@
 package com.liferay.portal.kernel.portlet;
 
 import com.liferay.petra.io.StreamUtil;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.servlet.ContentDispositionUtil;
@@ -30,6 +29,7 @@ import java.io.OutputStream;
 
 import java.nio.channels.Channels;
 import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 
 /**
  * @author Brian Wing Shun Chan
@@ -244,7 +244,7 @@ public class PortletResponseUtil {
 	public static void write(MimeResponse mimeResponse, String s)
 		throws IOException {
 
-		write(mimeResponse, s.getBytes(StringPool.UTF8));
+		write(mimeResponse, s.getBytes(StandardCharsets.UTF_8));
 	}
 
 	protected static void setContentLength(

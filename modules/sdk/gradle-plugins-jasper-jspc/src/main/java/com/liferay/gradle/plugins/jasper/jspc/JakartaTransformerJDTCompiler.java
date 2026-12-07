@@ -7,6 +7,7 @@ package com.liferay.gradle.plugins.jasper.jspc;
 
 import java.io.File;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
 
@@ -39,7 +40,7 @@ public class JakartaTransformerJDTCompiler extends JDTCompiler {
 
 		if (!newContent.equals(content)) {
 			Files.write(
-				javaFile.toPath(), newContent.getBytes("UTF-8"),
+				javaFile.toPath(), newContent.getBytes(StandardCharsets.UTF_8),
 				StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
 		}
 

@@ -37,6 +37,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.OutputStream;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Set;
 
 /**
@@ -122,7 +124,7 @@ public abstract class JSONAction implements Action {
 			try (OutputStream outputStream =
 					httpServletResponse.getOutputStream()) {
 
-				outputStream.write(json.getBytes(StringPool.UTF8));
+				outputStream.write(json.getBytes(StandardCharsets.UTF_8));
 			}
 		}
 

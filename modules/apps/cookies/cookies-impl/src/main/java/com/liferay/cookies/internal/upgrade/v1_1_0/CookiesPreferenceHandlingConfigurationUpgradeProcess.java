@@ -9,10 +9,11 @@ import com.liferay.cookies.configuration.CookiesPreferenceHandlingConfiguration;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.io.unsync.UnsyncByteArrayOutputStream;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.Validator;
+
+import java.nio.charset.StandardCharsets;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -59,7 +60,7 @@ public class CookiesPreferenceHandlingConfigurationUpgradeProcess
 				Dictionary<String, Object> dictionary =
 					ConfigurationHandler.read(
 						new UnsyncByteArrayInputStream(
-							dictionaryString.getBytes(StringPool.UTF8)));
+							dictionaryString.getBytes(StandardCharsets.UTF_8)));
 
 				dictionary.put("floatingIcon", "cookie");
 				dictionary.put("floatingIconEnabled", true);

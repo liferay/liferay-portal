@@ -6,7 +6,6 @@
 package com.liferay.portal.upgrade.test;
 
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.FileUtil;
 
 import java.io.File;
@@ -17,6 +16,8 @@ import java.io.OutputStream;
 
 import java.net.URI;
 import java.net.URL;
+
+import java.nio.charset.StandardCharsets;
 
 import java.sql.Types;
 
@@ -120,8 +121,8 @@ public class WabBuildAutoUpgradeTest extends BaseBuildAutoUpgradeTestCase {
 			addEmptyResource("WEB-INF/sql/sequences.sql", jarOutputStream);
 
 			addResource(
-				"WEB-INF/sql/tables.sql", createSQL.getBytes(StringPool.UTF8),
-				jarOutputStream);
+				"WEB-INF/sql/tables.sql",
+				createSQL.getBytes(StandardCharsets.UTF_8), jarOutputStream);
 
 			addServiceProperties(
 				version, "WEB-INF/classes/service.properties", jarOutputStream);

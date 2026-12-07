@@ -29,6 +29,7 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.nio.LongBuffer;
 import java.nio.ShortBuffer;
+import java.nio.charset.StandardCharsets;
 
 import java.util.Date;
 import java.util.List;
@@ -349,7 +350,7 @@ public class DeserializerTest {
 		byteBuffer.putInt(0);
 		byteBuffer.put((byte)1);
 		byteBuffer.putInt(className.length());
-		byteBuffer.put(className.getBytes(StringPool.UTF8));
+		byteBuffer.put(className.getBytes(StandardCharsets.UTF_8));
 
 		byteBuffer.flip();
 
@@ -379,10 +380,10 @@ public class DeserializerTest {
 		byteBuffer.put(SerializationConstants.TC_CLASS);
 		byteBuffer.put((byte)1);
 		byteBuffer.putInt(contextName.length());
-		byteBuffer.put(contextName.getBytes(StringPool.UTF8));
+		byteBuffer.put(contextName.getBytes(StandardCharsets.UTF_8));
 		byteBuffer.put((byte)1);
 		byteBuffer.putInt(className.length());
-		byteBuffer.put(className.getBytes(StringPool.UTF8));
+		byteBuffer.put(className.getBytes(StandardCharsets.UTF_8));
 
 		byteBuffer.flip();
 

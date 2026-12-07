@@ -7,12 +7,13 @@ package com.liferay.dynamic.data.mapping.internal.webdav;
 
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.webdav.BaseResourceImpl;
 import com.liferay.portal.kernel.webdav.WebDAVException;
 
 import java.io.InputStream;
+
+import java.nio.charset.StandardCharsets;
 
 /**
  * @author Juan Fernández
@@ -37,15 +38,10 @@ public class DDMStructureResourceImpl extends BaseResourceImpl {
 
 	@Override
 	public InputStream getContentAsStream() throws WebDAVException {
-		try {
-			String definition = _structure.getDefinition();
+		String definition = _structure.getDefinition();
 
-			return new UnsyncByteArrayInputStream(
-				definition.getBytes(StringPool.UTF8));
-		}
-		catch (Exception exception) {
-			throw new WebDAVException(exception);
-		}
+		return new UnsyncByteArrayInputStream(
+			definition.getBytes(StandardCharsets.UTF_8));
 	}
 
 	@Override

@@ -33,6 +33,8 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLDecoder;
 
+import java.nio.charset.StandardCharsets;
+
 import org.osgi.framework.Bundle;
 import org.osgi.service.http.context.ServletContextHelper;
 
@@ -139,7 +141,7 @@ public class RTLServlet extends HttpServlet {
 		String rtl = cssRTLConverter.process(URLUtil.toString(url));
 
 		InputStream inputStream = new ByteArrayInputStream(
-			rtl.getBytes(StringPool.UTF8));
+			rtl.getBytes(StandardCharsets.UTF_8));
 
 		try {
 			File parentFile = dataFile.getParentFile();

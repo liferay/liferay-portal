@@ -33,6 +33,8 @@ import java.io.InputStream;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -276,7 +278,7 @@ public class JGroupsClusterChannelFactory implements ClusterChannelFactory {
 			ProtocolStackConfigurator protocolStackConfigurator =
 				ConfiguratorFactory.getStackConfigurator(
 					new UnsyncByteArrayInputStream(
-						configXML.getBytes(StringPool.UTF8)));
+						configXML.getBytes(StandardCharsets.UTF_8)));
 
 			if (channelPropertiesLocation.startsWith(
 					"jgroups/secure/sym_encrypt/")) {

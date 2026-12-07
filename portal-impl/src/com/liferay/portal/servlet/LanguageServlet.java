@@ -28,6 +28,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Locale;
 
 /**
@@ -129,7 +131,7 @@ public class LanguageServlet extends HttpServlet {
 			HttpHeaders.CONTENT_DISPOSITION, _CONTENT_DISPOSITION);
 
 		ServletResponseUtil.write(
-			httpServletResponse, value.getBytes(StringPool.UTF8));
+			httpServletResponse, value.getBytes(StandardCharsets.UTF_8));
 	}
 
 	private static final String _CONTENT_DISPOSITION =

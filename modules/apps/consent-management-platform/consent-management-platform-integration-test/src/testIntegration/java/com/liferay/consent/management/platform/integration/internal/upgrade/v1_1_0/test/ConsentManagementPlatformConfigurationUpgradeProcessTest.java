@@ -23,6 +23,8 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
 import com.liferay.portal.upgrade.test.util.UpgradeTestUtil;
 
+import java.nio.charset.StandardCharsets;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -114,7 +116,7 @@ public class ConsentManagementPlatformConfigurationUpgradeProcessTest {
 
 			Dictionary<String, Object> dictionary = ConfigurationHandler.read(
 				new UnsyncByteArrayInputStream(
-					dictionaryString.getBytes(StringPool.UTF8)));
+					dictionaryString.getBytes(StandardCharsets.UTF_8)));
 
 			Assert.assertEquals(
 				StringPool.BLANK, dictionary.get("consentMappingScript"));

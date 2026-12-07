@@ -26,6 +26,8 @@ import com.liferay.rss.util.RSSUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.nio.charset.StandardCharsets;
+
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -157,7 +159,7 @@ public class RSSStrutsAction implements StrutsAction {
 				version, displayStyle, feedURL, entryURL, themeDisplay);
 		}
 
-		return rss.getBytes(StringPool.UTF8);
+		return rss.getBytes(StandardCharsets.UTF_8);
 	}
 
 	private boolean _isRSSFeedsEnabled(HttpServletRequest httpServletRequest)

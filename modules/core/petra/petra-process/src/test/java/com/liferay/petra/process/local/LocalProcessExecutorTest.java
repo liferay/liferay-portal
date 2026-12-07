@@ -50,6 +50,7 @@ import java.net.URLClassLoader;
 
 import java.nio.channels.ClosedChannelException;
 import java.nio.channels.ServerSocketChannel;
+import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -1550,7 +1551,8 @@ public class LocalProcessExecutorTest {
 				FileOutputStream fileOutputStream = new FileOutputStream(
 					FileDescriptor.out);
 
-				fileOutputStream.write("Leading log".getBytes(StringPool.UTF8));
+				fileOutputStream.write(
+					"Leading log".getBytes(StandardCharsets.UTF_8));
 
 				fileOutputStream.flush();
 

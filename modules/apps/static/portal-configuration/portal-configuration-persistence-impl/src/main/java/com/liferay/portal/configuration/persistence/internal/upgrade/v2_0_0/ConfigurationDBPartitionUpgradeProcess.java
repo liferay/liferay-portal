@@ -7,7 +7,6 @@ package com.liferay.portal.configuration.persistence.internal.upgrade.v2_0_0;
 
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 import com.liferay.portal.db.partition.util.DBPartitionUtil;
 import com.liferay.portal.kernel.instance.PortalInstancePool;
@@ -19,6 +18,8 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 
 import java.io.Serializable;
+
+import java.nio.charset.StandardCharsets;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -157,7 +158,7 @@ public class ConfigurationDBPartitionUpgradeProcess extends UpgradeProcess {
 
 		Dictionary<String, String> dictionaryMap = ConfigurationHandler.read(
 			new UnsyncByteArrayInputStream(
-				dictionary.getBytes(StringPool.UTF8)));
+				dictionary.getBytes(StandardCharsets.UTF_8)));
 
 		Object value = dictionaryMap.get(
 			ExtendedObjectClassDefinition.Scope.GROUP.getPropertyKey());

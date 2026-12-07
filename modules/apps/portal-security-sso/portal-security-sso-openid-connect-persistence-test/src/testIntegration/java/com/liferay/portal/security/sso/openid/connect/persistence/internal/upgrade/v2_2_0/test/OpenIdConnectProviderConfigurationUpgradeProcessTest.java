@@ -30,6 +30,8 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
 import com.liferay.portal.upgrade.test.util.UpgradeTestUtil;
 
+import java.nio.charset.StandardCharsets;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -188,7 +190,7 @@ public class OpenIdConnectProviderConfigurationUpgradeProcessTest {
 				Dictionary<String, Object> dictionary =
 					ConfigurationHandler.read(
 						new UnsyncByteArrayInputStream(
-							dictionaryString.getBytes(StringPool.UTF8)));
+							dictionaryString.getBytes(StandardCharsets.UTF_8)));
 
 				Assert.assertEquals(
 					_properties.get("authorizationEndPoint"),

@@ -20,6 +20,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
 import java.util.Arrays;
@@ -149,7 +150,7 @@ public class StreamUtilTest {
 
 		String s = "Hello World";
 
-		byte[] uft8EncodedBytes = s.getBytes(StringPool.UTF8);
+		byte[] uft8EncodedBytes = s.getBytes(StandardCharsets.UTF_8);
 
 		// Input stream with untrustable available
 

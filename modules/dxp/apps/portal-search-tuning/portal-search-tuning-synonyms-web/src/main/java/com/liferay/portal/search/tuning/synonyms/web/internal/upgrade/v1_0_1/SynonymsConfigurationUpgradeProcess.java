@@ -7,11 +7,12 @@ package com.liferay.portal.search.tuning.synonyms.web.internal.upgrade.v1_0_1;
 
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.io.unsync.UnsyncByteArrayOutputStream;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.Validator;
+
+import java.nio.charset.StandardCharsets;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -54,7 +55,7 @@ public class SynonymsConfigurationUpgradeProcess extends UpgradeProcess {
 				Dictionary<String, Object> dictionary =
 					ConfigurationHandler.read(
 						new UnsyncByteArrayInputStream(
-							dictionaryString.getBytes(StringPool.UTF8)));
+							dictionaryString.getBytes(StandardCharsets.UTF_8)));
 
 				Set<String> synonymFilterNameSet = SetUtil.fromArray(
 					(String[])dictionary.get("filterNames"));

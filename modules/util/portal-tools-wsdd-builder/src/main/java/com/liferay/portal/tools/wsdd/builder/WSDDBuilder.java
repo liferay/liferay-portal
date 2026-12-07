@@ -7,7 +7,6 @@ package com.liferay.portal.tools.wsdd.builder;
 
 import com.liferay.petra.io.unsync.UnsyncStringReader;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.tools.ArgumentsUtil;
@@ -17,6 +16,7 @@ import com.liferay.portal.xml.SAXReaderFactory;
 
 import java.io.File;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -185,7 +185,7 @@ public class WSDDBuilder {
 		}
 
 		if (!content.equals(oldContent)) {
-			Files.write(path, content.getBytes(StringPool.UTF8));
+			Files.write(path, content.getBytes(StandardCharsets.UTF_8));
 		}
 	}
 

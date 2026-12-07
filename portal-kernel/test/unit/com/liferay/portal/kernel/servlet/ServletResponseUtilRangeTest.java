@@ -27,6 +27,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -315,7 +317,8 @@ public class ServletResponseUtilRangeTest {
 
 			byte[] bytes = ArrayUtil.subset(content, start, end + 1);
 
-			Assert.assertArrayEquals(bytes, lines[3].getBytes("UTF-8"));
+			Assert.assertArrayEquals(
+				bytes, lines[3].getBytes(StandardCharsets.UTF_8));
 
 			Assert.assertEquals(StringPool.DOUBLE_DASH, lines[4]);
 		}

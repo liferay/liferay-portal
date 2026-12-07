@@ -13,6 +13,8 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Collection;
 
 /**
@@ -35,7 +37,7 @@ public class DynamicJSModule extends BaseBuiltInJSModule implements JSModule {
 
 	@Override
 	public InputStream getInputStream() throws IOException {
-		return new ByteArrayInputStream(_js.getBytes("UTF-8"));
+		return new ByteArrayInputStream(_js.getBytes(StandardCharsets.UTF_8));
 	}
 
 	@Override
@@ -44,7 +46,7 @@ public class DynamicJSModule extends BaseBuiltInJSModule implements JSModule {
 			return null;
 		}
 
-		return new ByteArrayInputStream(_map.getBytes("UTF-8"));
+		return new ByteArrayInputStream(_map.getBytes(StandardCharsets.UTF_8));
 	}
 
 	private final String _js;

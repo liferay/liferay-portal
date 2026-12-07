@@ -45,6 +45,8 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 
+import java.nio.charset.StandardCharsets;
+
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -170,7 +172,7 @@ public class ExportPageMVCActionCommand extends BaseMVCActionCommand {
 		String s = sb.toString();
 
 		InputStream inputStream = new UnsyncByteArrayInputStream(
-			s.getBytes(StringPool.UTF8));
+			s.getBytes(StandardCharsets.UTF_8));
 
 		String sourceExtension = "html";
 

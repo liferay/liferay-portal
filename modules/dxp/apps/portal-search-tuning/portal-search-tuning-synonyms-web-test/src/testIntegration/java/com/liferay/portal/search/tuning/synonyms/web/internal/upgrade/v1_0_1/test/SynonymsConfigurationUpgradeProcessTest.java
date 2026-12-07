@@ -8,7 +8,6 @@ package com.liferay.portal.search.tuning.synonyms.web.internal.upgrade.v1_0_1.te
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.io.unsync.UnsyncByteArrayOutputStream;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.db.DB;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.jdbc.DataAccess;
@@ -20,6 +19,8 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
 import com.liferay.portal.upgrade.test.util.UpgradeTestUtil;
+
+import java.nio.charset.StandardCharsets;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -105,7 +106,8 @@ public class SynonymsConfigurationUpgradeProcessTest {
 					Dictionary<String, Object> dictionary =
 						ConfigurationHandler.read(
 							new UnsyncByteArrayInputStream(
-								dictionaryString.getBytes(StringPool.UTF8)));
+								dictionaryString.getBytes(
+									StandardCharsets.UTF_8)));
 
 					String[] filterNameValues = (String[])dictionary.get(
 						"filterNames");

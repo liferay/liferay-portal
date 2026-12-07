@@ -29,6 +29,8 @@ import java.net.URI;
 import java.net.URL;
 import java.net.URLClassLoader;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -96,7 +98,7 @@ public class LocalProcessLauncher {
 				StringPool.CLOSE_BRACKET
 			);
 
-			byte[] logPrefix = logPrefixString.getBytes(StringPool.UTF8);
+			byte[] logPrefix = logPrefixString.getBytes(StandardCharsets.UTF_8);
 
 			outProcessOutputStream._setLogPrefix(logPrefix);
 			errProcessOutputStream._setLogPrefix(logPrefix);

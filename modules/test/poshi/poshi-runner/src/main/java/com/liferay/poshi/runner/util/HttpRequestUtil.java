@@ -18,6 +18,8 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLEncoder;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -239,7 +241,8 @@ public class HttpRequestUtil {
 					try (OutputStream outputStream =
 							httpURLConnection.getOutputStream()) {
 
-						outputStream.write(requestBody.getBytes("UTF-8"));
+						outputStream.write(
+							requestBody.getBytes(StandardCharsets.UTF_8));
 
 						outputStream.flush();
 					}

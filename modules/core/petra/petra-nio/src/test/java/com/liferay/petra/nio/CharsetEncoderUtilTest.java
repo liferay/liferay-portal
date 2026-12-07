@@ -15,6 +15,7 @@ import java.nio.CharBuffer;
 import java.nio.charset.Charset;
 import java.nio.charset.CharsetEncoder;
 import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.nio.charset.UnmappableCharacterException;
 
 import org.junit.Assert;
@@ -41,7 +42,7 @@ public class CharsetEncoderUtilTest {
 	@Test
 	public void testEncode() throws Exception {
 		Assert.assertEquals(
-			ByteBuffer.wrap("abc".getBytes("US-ASCII")),
+			ByteBuffer.wrap("abc".getBytes(StandardCharsets.US_ASCII)),
 			CharsetEncoderUtil.encode(
 				"US-ASCII", CodingErrorAction.REPORT, CharBuffer.wrap("abc")));
 

@@ -25,6 +25,8 @@ import com.liferay.portal.workflow.kaleo.model.KaleoDefinitionVersion;
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
+import java.nio.charset.StandardCharsets;
+
 import java.text.DateFormat;
 
 import java.util.Date;
@@ -76,7 +78,7 @@ public class RevertKaleoDefinitionVersionMVCActionCommand
 
 		if (kaleoDefinition.isActive()) {
 			validateWorkflowDefinition(
-				actionRequest, content.getBytes("UTF-8"),
+				actionRequest, content.getBytes(StandardCharsets.UTF_8),
 				themeDisplay.getLocale(),
 				kaleoDefinitionVersion.getModifiedDate());
 

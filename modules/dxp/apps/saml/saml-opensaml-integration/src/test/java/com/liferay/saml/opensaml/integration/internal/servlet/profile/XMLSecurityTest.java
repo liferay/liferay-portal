@@ -25,6 +25,8 @@ import com.liferay.saml.persistence.service.SamlSpSessionLocalServiceUtil;
 
 import java.io.ByteArrayOutputStream;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.zip.Deflater;
@@ -337,7 +339,7 @@ public class XMLSecurityTest extends BaseSamlTestCase {
 		DeflaterOutputStream deflaterOutputStream = new DeflaterOutputStream(
 			byteArrayOutputStream, deflater);
 
-		deflaterOutputStream.write(requestXML.getBytes("UTF-8"));
+		deflaterOutputStream.write(requestXML.getBytes(StandardCharsets.UTF_8));
 
 		deflaterOutputStream.finish();
 
@@ -353,7 +355,7 @@ public class XMLSecurityTest extends BaseSamlTestCase {
 
 		byte[] signatureBytes = SigningUtil.sign(
 			signingCredential, JCEMapper.translateURItoJCEID(algorithmURI),
-			false, queryString.getBytes("UTF-8"));
+			false, queryString.getBytes(StandardCharsets.UTF_8));
 
 		return encoder.encodeToString(signatureBytes);
 	}

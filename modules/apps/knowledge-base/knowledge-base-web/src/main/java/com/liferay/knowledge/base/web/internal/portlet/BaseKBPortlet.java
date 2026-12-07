@@ -24,7 +24,6 @@ import com.liferay.knowledge.base.service.KBFolderService;
 import com.liferay.knowledge.base.service.KBTemplateService;
 import com.liferay.knowledge.base.util.AdminHelper;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.PortletResponseUtil;
@@ -54,6 +53,8 @@ import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
 
 import java.io.IOException;
+
+import java.nio.charset.StandardCharsets;
 
 import org.osgi.service.component.annotations.Reference;
 
@@ -116,8 +117,8 @@ public abstract class BaseKBPortlet extends MVCPortlet {
 
 		PortletResponseUtil.sendFile(
 			resourceRequest, resourceResponse, null,
-			rss.getBytes(StringPool.UTF8), ContentTypes.TEXT_XML_UTF8, null,
-			HttpHeaders.CACHE_CONTROL_NO_CACHE_VALUE);
+			rss.getBytes(StandardCharsets.UTF_8), ContentTypes.TEXT_XML_UTF8,
+			null, HttpHeaders.CACHE_CONTROL_NO_CACHE_VALUE);
 	}
 
 	@Override

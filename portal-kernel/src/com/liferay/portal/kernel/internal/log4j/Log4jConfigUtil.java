@@ -7,13 +7,14 @@ package com.liferay.portal.kernel.internal.log4j;
 
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.io.unsync.UnsyncStringReader;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.io.File;
+
+import java.nio.charset.StandardCharsets;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -81,7 +82,7 @@ public class Log4jConfigUtil {
 				_loggerContext,
 				new ConfigurationSource(
 					new UnsyncByteArrayInputStream(
-						xmlContent.getBytes(StringPool.UTF8)))) {
+						xmlContent.getBytes(StandardCharsets.UTF_8)))) {
 
 				@Override
 				protected void setToDefault() {

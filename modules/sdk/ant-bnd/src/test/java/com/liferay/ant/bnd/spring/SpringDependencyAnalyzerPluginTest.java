@@ -17,9 +17,10 @@ import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.io.unsync.UnsyncByteArrayOutputStream;
 import com.liferay.petra.string.CharPool;
-import com.liferay.petra.string.StringPool;
 
 import java.io.InputStream;
+
+import java.nio.charset.StandardCharsets;
 
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -138,7 +139,7 @@ public class SpringDependencyAnalyzerPluginTest {
 						new ZipEntry("META-INF/spring/context.dependencies"));
 
 					zipOutputStream.write(
-						dependenciesContent.getBytes(StringPool.UTF8));
+						dependenciesContent.getBytes(StandardCharsets.UTF_8));
 
 					zipOutputStream.closeEntry();
 				}

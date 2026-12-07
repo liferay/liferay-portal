@@ -5,7 +5,6 @@
 
 package com.liferay.site.llms.web.internal.struts;
 
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -23,6 +22,8 @@ import com.liferay.site.configuration.manager.LLMSConfigurationManager;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
+import java.nio.charset.StandardCharsets;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -86,7 +87,7 @@ public class LLMSStrutsAction implements StrutsAction {
 
 			ServletResponseUtil.sendFile(
 				httpServletRequest, httpServletResponse, null,
-				content.getBytes(StringPool.UTF8),
+				content.getBytes(StandardCharsets.UTF_8),
 				ContentTypes.TEXT_PLAIN_UTF8);
 		}
 		catch (Exception exception) {

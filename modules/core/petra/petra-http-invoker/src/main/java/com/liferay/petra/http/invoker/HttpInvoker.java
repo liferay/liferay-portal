@@ -21,6 +21,8 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLEncoder;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Base64;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -146,7 +148,9 @@ public class HttpInvoker {
 		Base64.Encoder encoder = Base64.getEncoder();
 
 		_encodedUserNameAndPassword = new String(
-			encoder.encode(userNameAndPassword.getBytes("UTF-8")), "UTF-8");
+			encoder.encode(
+				userNameAndPassword.getBytes(StandardCharsets.UTF_8)),
+			"UTF-8");
 
 		return this;
 	}

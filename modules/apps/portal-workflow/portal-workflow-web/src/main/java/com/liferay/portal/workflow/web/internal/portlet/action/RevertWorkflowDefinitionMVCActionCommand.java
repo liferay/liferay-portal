@@ -22,6 +22,8 @@ import com.liferay.portal.workflow.manager.WorkflowDefinitionManager;
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 
+import java.nio.charset.StandardCharsets;
+
 import java.text.DateFormat;
 
 import java.util.Date;
@@ -79,7 +81,7 @@ public class RevertWorkflowDefinitionMVCActionCommand
 
 		if (previousWorkflowDefinition.isActive()) {
 			validateWorkflowDefinition(
-				actionRequest, content.getBytes("UTF-8"),
+				actionRequest, content.getBytes(StandardCharsets.UTF_8),
 				themeDisplay.getLocale(),
 				previousWorkflowDefinition.getModifiedDate());
 

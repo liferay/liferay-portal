@@ -16,6 +16,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.MalformedInputException;
+import java.nio.charset.StandardCharsets;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -44,7 +45,7 @@ public class CharsetDecoderUtilTest {
 			CharBuffer.wrap("abc"),
 			CharsetDecoderUtil.decode(
 				"US-ASCII", CodingErrorAction.REPORT,
-				ByteBuffer.wrap("abc".getBytes("US-ASCII"))));
+				ByteBuffer.wrap("abc".getBytes(StandardCharsets.US_ASCII))));
 
 		try {
 			CharsetDecoderUtil.decode(

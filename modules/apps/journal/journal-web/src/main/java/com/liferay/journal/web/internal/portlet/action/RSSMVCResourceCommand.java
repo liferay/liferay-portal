@@ -76,6 +76,8 @@ import jakarta.portlet.ResourceURL;
 
 import java.io.Serializable;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -137,7 +139,7 @@ public class RSSMVCResourceCommand extends BaseRSSMVCResourceCommand {
 			resourceRequest, resourceResponse, feed,
 			_language.getLanguageId(resourceRequest), themeDisplay);
 
-		return rss.getBytes(StringPool.UTF8);
+		return rss.getBytes(StandardCharsets.UTF_8);
 	}
 
 	private String _exportToRSS(

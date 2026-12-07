@@ -92,6 +92,8 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.Serializable;
 
+import java.nio.charset.StandardCharsets;
+
 import java.text.DateFormat;
 
 import java.util.ArrayList;
@@ -767,7 +769,7 @@ public class AssetPublisherPortlet extends MVCPortlet {
 					"assetLinkBehavior", "showFullContent"),
 				_getAssetEntries(resourceRequest, portletPreferences));
 
-			outputStream.write(rss.getBytes(StringPool.UTF8));
+			outputStream.write(rss.getBytes(StandardCharsets.UTF_8));
 		}
 		catch (Exception exception) {
 			_log.error("Unable to get RSS feed", exception);

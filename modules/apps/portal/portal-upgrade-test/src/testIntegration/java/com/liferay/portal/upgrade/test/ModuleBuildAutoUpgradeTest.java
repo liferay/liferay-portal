@@ -7,9 +7,10 @@ package com.liferay.portal.upgrade.test;
 
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
 import com.liferay.petra.io.unsync.UnsyncByteArrayOutputStream;
-import com.liferay.petra.string.StringPool;
 
 import java.io.InputStream;
+
+import java.nio.charset.StandardCharsets;
 
 import java.sql.Types;
 
@@ -99,8 +100,8 @@ public class ModuleBuildAutoUpgradeTest extends BaseBuildAutoUpgradeTestCase {
 			addEmptyResource("META-INF/sql/sequences.sql", jarOutputStream);
 
 			addResource(
-				"META-INF/sql/tables.sql", createSQL.getBytes(StringPool.UTF8),
-				jarOutputStream);
+				"META-INF/sql/tables.sql",
+				createSQL.getBytes(StandardCharsets.UTF_8), jarOutputStream);
 
 			addServiceProperties(
 				version, "service.properties", jarOutputStream);

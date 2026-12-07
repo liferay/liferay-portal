@@ -54,6 +54,8 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.ByteArrayOutputStream;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -1612,7 +1614,8 @@ public class WebSsoProfileIntegrationTest extends BaseSamlTestCase {
 		try (DeflaterOutputStream deflaterOutputStream =
 				new DeflaterOutputStream(byteArrayOutputStream, deflater)) {
 
-			deflaterOutputStream.write(authnRequestXML.getBytes("UTF-8"));
+			deflaterOutputStream.write(
+				authnRequestXML.getBytes(StandardCharsets.UTF_8));
 		}
 		finally {
 			deflater.end();

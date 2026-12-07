@@ -25,6 +25,8 @@ import com.liferay.wiki.web.internal.util.WikiUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.nio.charset.StandardCharsets;
+
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -70,7 +72,7 @@ public class RSSStrutsAction implements StrutsAction {
 		long nodeId = ParamUtil.getLong(httpServletRequest, "nodeId");
 
 		if (nodeId <= 0) {
-			return rss.getBytes(StringPool.UTF8);
+			return rss.getBytes(StandardCharsets.UTF_8);
 		}
 
 		ThemeDisplay themeDisplay =
@@ -107,7 +109,7 @@ public class RSSStrutsAction implements StrutsAction {
 				attachmentURLPrefix);
 		}
 
-		return rss.getBytes(StringPool.UTF8);
+		return rss.getBytes(StandardCharsets.UTF_8);
 	}
 
 	private boolean _isRSSFeedsEnabled(HttpServletRequest httpServletRequest)
