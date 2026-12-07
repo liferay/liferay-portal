@@ -281,3 +281,25 @@ html#{$cadmin-selector} {
 		--control-menu-padding: 8px;
 	}
 }
+
+html#{$cadmin-selector} {
+	&:has(.unified-sidebar-toggler) {
+		.cadmin .control-menu-level-1 > .container-fluid {
+			@include media-breakpoint-down(md, $cadmin-grid-breakpoints) {
+				padding-inline-start: var(--unified-sidebar-toggler-clearance);
+			}
+
+			@include media-breakpoint-up(lg, $cadmin-grid-breakpoints) {
+				@include transition(padding-inline-start 0.14s ease-out);
+			}
+		}
+	}
+
+	&:has(.unified-sidebar-toggler:not([data-state='pinned'])) {
+		.cadmin .control-menu-level-1 > .container-fluid {
+			@include media-breakpoint-up(lg, $cadmin-grid-breakpoints) {
+				padding-inline-start: var(--unified-sidebar-toggler-clearance);
+			}
+		}
+	}
+}

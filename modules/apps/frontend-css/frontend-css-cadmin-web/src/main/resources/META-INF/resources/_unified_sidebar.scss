@@ -1,3 +1,10 @@
+.has-control-menu {
+	--unified-sidebar-toggler-clearance: calc(
+		var(--control-menu-padding, 12px) + #{$cadmin-btn-monospaced-size-sm} + 2 *
+			var(--control-menu-item-margin, 4px)
+	);
+}
+
 html#{$cadmin-selector} {
 	.unified-sidebar-toggler {
 		align-items: center;
