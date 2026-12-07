@@ -6,10 +6,8 @@
 package com.liferay.frontend.taglib.servlet.taglib;
 
 import com.liferay.frontend.js.loader.modules.extender.npm.NPMResolvedPackageNameUtil;
-import com.liferay.frontend.js.web.internal.servlet.taglib.aui.PortletDataRendererImpl;
 import com.liferay.frontend.taglib.internal.util.ServicesProvider;
 import com.liferay.petra.lang.ClassLoaderPool;
-import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.portlet.LiferayPortletConfig;
 import com.liferay.portal.kernel.servlet.taglib.aui.ScriptData;
@@ -25,8 +23,6 @@ import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.StringWriter;
-
-import java.lang.reflect.Field;
 
 import java.net.URL;
 
@@ -67,11 +63,6 @@ public class ComponentTagTest {
 		PortalUtil portalUtil = new PortalUtil();
 
 		portalUtil.setPortal(new PortalImpl());
-
-		Field portletDataRendererField = ReflectionUtil.getDeclaredField(
-			ScriptData.class, "_portletDataRenderer");
-
-		portletDataRendererField.set(null, new PortletDataRendererImpl());
 
 		BundleContext bundleContext = SystemBundleUtil.getBundleContext();
 

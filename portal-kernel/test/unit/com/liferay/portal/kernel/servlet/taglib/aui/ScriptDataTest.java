@@ -3,48 +3,59 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.frontend.js.web.internal.servlet.taglib.aui;
+package com.liferay.portal.kernel.servlet.taglib.aui;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.servlet.taglib.aui.AMDRequire;
-import com.liferay.portal.kernel.servlet.taglib.aui.ESImport;
-import com.liferay.portal.kernel.servlet.taglib.aui.JSFragment;
-import com.liferay.portal.kernel.servlet.taglib.aui.PortletData;
-import com.liferay.portal.test.rule.LiferayUnitTestRule;
+import com.liferay.portal.kernel.content.security.policy.ContentSecurityPolicyNonceProvider;
+import com.liferay.portal.kernel.module.util.SystemBundleUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 
 import java.io.CharArrayWriter;
 import java.io.Writer;
 
 import java.util.Arrays;
-import java.util.Collections;
 
+import org.junit.After;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
+
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.ServiceRegistration;
 
 /**
  * @author Iván Zaera Avellón
  */
-public class PortletDataRendererImplTest {
+public class ScriptDataTest {
 
-	public static final LiferayUnitTestRule liferayUnitTestRule =
-		LiferayUnitTestRule.INSTANCE;
+	@Before
+	public void setUp() {
+		BundleContext bundleContext = SystemBundleUtil.getBundleContext();
+
+		_serviceRegistration = bundleContext.registerService(
+			ContentSecurityPolicyNonceProvider.class,
+			httpServletRequest -> StringPool.BLANK, null);
+	}
+
+	@After
+	public void tearDown() {
+		_serviceRegistration.unregister();
+	}
 
 	@Test
 	public void testAMDCodeIsWrappedInIIFE() throws Exception {
-		PortletDataRendererImpl portletDataRendererImpl =
-			new PortletDataRendererImpl();
+		ScriptData scriptData = new ScriptData();
 
-		PortletData portletData = new PortletData();
-
-		portletData.add(
+		scriptData.append(
+			RandomTestUtil.randomString(),
 			new JSFragment(
 				Arrays.asList(new AMDRequire("frontend-js-web")), null,
 				"content", null));
 
 		Writer writer = new CharArrayWriter();
 
-		portletDataRendererImpl.write(Arrays.asList(portletData), writer);
+		scriptData.writeTo(writer);
 
 		String code = writer.toString();
 
@@ -53,19 +64,17 @@ public class PortletDataRendererImplTest {
 
 	@Test
 	public void testAUICodeIsWrappedInIIFE() throws Exception {
-		PortletDataRendererImpl portletDataRendererImpl =
-			new PortletDataRendererImpl();
+		ScriptData scriptData = new ScriptData();
 
-		PortletData portletData = new PortletData();
-
-		portletData.add(
+		scriptData.append(
+			RandomTestUtil.randomString(),
 			new JSFragment(
 				null, Arrays.asList("aui-use-1", "aui-use-2"), "content",
 				null));
 
 		Writer writer = new CharArrayWriter();
 
-		portletDataRendererImpl.write(Arrays.asList(portletData), writer);
+		scriptData.writeTo(writer);
 
 		String code = writer.toString();
 
@@ -74,19 +83,17 @@ public class PortletDataRendererImplTest {
 
 	@Test
 	public void testAliasedESImports() throws Exception {
-		PortletDataRendererImpl portletDataRendererImpl =
-			new PortletDataRendererImpl();
+		ScriptData scriptData = new ScriptData();
 
-		PortletData portletData = new PortletData();
-
-		portletData.add(
+		scriptData.append(
+			RandomTestUtil.randomString(),
 			new JSFragment(
 				null, null, "content",
 				Arrays.asList(new ESImport("alias", "module", "symbol"))));
 
 		Writer writer = new CharArrayWriter();
 
-		portletDataRendererImpl.write(Arrays.asList(portletData), writer);
+		scriptData.writeTo(writer);
 
 		String code = writer.toString();
 
@@ -96,19 +103,17 @@ public class PortletDataRendererImplTest {
 
 	@Test
 	public void testESCodeIsWrappedInBlock() throws Exception {
-		PortletDataRendererImpl portletDataRendererImpl =
-			new PortletDataRendererImpl();
+		ScriptData scriptData = new ScriptData();
 
-		PortletData portletData = new PortletData();
-
-		portletData.add(
+		scriptData.append(
+			RandomTestUtil.randomString(),
 			new JSFragment(
 				null, null, "content",
 				Arrays.asList(new ESImport("frontend-js-web", "openDialog"))));
 
 		Writer writer = new CharArrayWriter();
 
-		portletDataRendererImpl.write(Arrays.asList(portletData), writer);
+		scriptData.writeTo(writer);
 
 		String code = writer.toString();
 
@@ -117,19 +122,17 @@ public class PortletDataRendererImplTest {
 
 	@Test
 	public void testESImports() throws Exception {
-		PortletDataRendererImpl portletDataRendererImpl =
-			new PortletDataRendererImpl();
+		ScriptData scriptData = new ScriptData();
 
-		PortletData portletData = new PortletData();
-
-		portletData.add(
+		scriptData.append(
+			RandomTestUtil.randomString(),
 			new JSFragment(
 				null, null, "content",
 				Arrays.asList(new ESImport("module", "symbol"))));
 
 		Writer writer = new CharArrayWriter();
 
-		portletDataRendererImpl.write(Arrays.asList(portletData), writer);
+		scriptData.writeTo(writer);
 
 		String code = writer.toString();
 
@@ -141,12 +144,10 @@ public class PortletDataRendererImplTest {
 	public void testGenerateVariableReplacesInvalidFirstCharacter()
 		throws Exception {
 
-		PortletDataRendererImpl portletDataRendererImpl =
-			new PortletDataRendererImpl();
+		ScriptData scriptData = new ScriptData();
 
-		PortletData portletData = new PortletData();
-
-		portletData.add(
+		scriptData.append(
+			RandomTestUtil.randomString(),
 			new JSFragment(
 				Arrays.asList(
 					new AMDRequire("_Var"), new AMDRequire("1Var"),
@@ -155,20 +156,17 @@ public class PortletDataRendererImplTest {
 
 		Writer writer = new CharArrayWriter();
 
-		portletDataRendererImpl.write(
-			Collections.singleton(portletData), writer);
+		scriptData.writeTo(writer);
 
 		_assertAliases(writer.toString(), "_Var", "_Var1", "_Var2", "_Var3");
 	}
 
 	@Test
 	public void testGenerateVariableStripsInvalidCharacters() throws Exception {
-		PortletDataRendererImpl portletDataRendererImpl =
-			new PortletDataRendererImpl();
+		ScriptData scriptData = new ScriptData();
 
-		PortletData portletData = new PortletData();
-
-		portletData.add(
+		scriptData.append(
+			RandomTestUtil.randomString(),
 			new JSFragment(
 				Arrays.asList(
 					new AMDRequire("var"), new AMDRequire("V ar"),
@@ -177,8 +175,7 @@ public class PortletDataRendererImplTest {
 
 		Writer writer = new CharArrayWriter();
 
-		portletDataRendererImpl.write(
-			Collections.singleton(portletData), writer);
+		scriptData.writeTo(writer);
 
 		_assertAliases(writer.toString(), "_var", "vAr", "vaR", "var1");
 	}
@@ -187,31 +184,28 @@ public class PortletDataRendererImplTest {
 	public void testGenerateVariableStripsLastInvalidCharacter()
 		throws Exception {
 
-		PortletDataRendererImpl portletDataRendererImpl =
-			new PortletDataRendererImpl();
+		ScriptData scriptData = new ScriptData();
 
-		PortletData portletData = new PortletData();
-
-		portletData.add(
+		scriptData.append(
+			RandomTestUtil.randomString(),
 			new JSFragment(
 				Arrays.asList(new AMDRequire("var!")), null, "content", null));
 
 		Writer writer = new CharArrayWriter();
 
-		portletDataRendererImpl.write(
-			Collections.singleton(portletData), writer);
+		scriptData.writeTo(writer);
 
 		_assertAliases(writer.toString(), "_var");
 	}
 
 	@Test
 	public void testRepeatedVariablesOfAllKind() throws Exception {
-		PortletDataRendererImpl portletDataRendererImpl =
-			new PortletDataRendererImpl();
+		ScriptData scriptData = new ScriptData();
 
-		PortletData portletData1 = new PortletData();
+		String portletId = RandomTestUtil.randomString();
 
-		portletData1.add(
+		scriptData.append(
+			portletId,
 			new JSFragment(
 				Arrays.asList(new AMDRequire("frontend-js-web")), null,
 				"content1",
@@ -221,7 +215,8 @@ public class PortletDataRendererImplTest {
 						"myOpenDialog", "frontend-js-web", "openDialog"),
 					new ESImport("react", "react"))));
 
-		portletData1.add(
+		scriptData.append(
+			portletId,
 			new JSFragment(
 				Arrays.asList(new AMDRequire("frontend-js-web")), null,
 				"content2",
@@ -231,9 +226,8 @@ public class PortletDataRendererImplTest {
 						"myOpenDialog2", "frontend-js-web", "openDialog"),
 					new ESImport("react", "react"))));
 
-		PortletData portletData2 = new PortletData();
-
-		portletData2.add(
+		scriptData.append(
+			RandomTestUtil.randomString(),
 			new JSFragment(
 				Arrays.asList(
 					new AMDRequire("frontend-js-web"), new AMDRequire("react")),
@@ -245,8 +239,7 @@ public class PortletDataRendererImplTest {
 
 		Writer writer = new CharArrayWriter();
 
-		portletDataRendererImpl.write(
-			Arrays.asList(portletData1, portletData2), writer);
+		scriptData.writeTo(writer);
 
 		String code = writer.toString();
 
@@ -288,19 +281,17 @@ public class PortletDataRendererImplTest {
 
 	@Test
 	public void testSameAliasAndSymbolOmitsAlias() throws Exception {
-		PortletDataRendererImpl portletDataRendererImpl =
-			new PortletDataRendererImpl();
+		ScriptData scriptData = new ScriptData();
 
-		PortletData portletData = new PortletData();
-
-		portletData.add(
+		scriptData.append(
+			RandomTestUtil.randomString(),
 			new JSFragment(
 				null, null, "content",
 				Arrays.asList(new ESImport("symbol", "module", "symbol"))));
 
 		Writer writer = new CharArrayWriter();
 
-		portletDataRendererImpl.write(Arrays.asList(portletData), writer);
+		scriptData.writeTo(writer);
 
 		String code = writer.toString();
 
@@ -312,19 +303,17 @@ public class PortletDataRendererImplTest {
 	public void testScriptTypeIsModuleWhenESMImportsArePresent()
 		throws Exception {
 
-		PortletDataRendererImpl portletDataRendererImpl =
-			new PortletDataRendererImpl();
+		ScriptData scriptData = new ScriptData();
 
-		PortletData portletData = new PortletData();
-
-		portletData.add(
+		scriptData.append(
+			RandomTestUtil.randomString(),
 			new JSFragment(
 				null, null, "content",
 				Arrays.asList(new ESImport("frontend-js-web", "openDialog"))));
 
 		Writer writer = new CharArrayWriter();
 
-		portletDataRendererImpl.write(Arrays.asList(portletData), writer);
+		scriptData.writeTo(writer);
 
 		String code = writer.toString();
 
@@ -335,19 +324,17 @@ public class PortletDataRendererImplTest {
 	public void testScriptTypeIsOmittedWhenOnlyAMDRequiresArePresent()
 		throws Exception {
 
-		PortletDataRendererImpl portletDataRendererImpl =
-			new PortletDataRendererImpl();
+		ScriptData scriptData = new ScriptData();
 
-		PortletData portletData = new PortletData();
-
-		portletData.add(
+		scriptData.append(
+			RandomTestUtil.randomString(),
 			new JSFragment(
 				Arrays.asList(new AMDRequire("frontend-js-web")), null,
 				"content", null));
 
 		Writer writer = new CharArrayWriter();
 
-		portletDataRendererImpl.write(Arrays.asList(portletData), writer);
+		scriptData.writeTo(writer);
 
 		String code = writer.toString();
 
@@ -358,16 +345,15 @@ public class PortletDataRendererImplTest {
 	public void testScriptTypeIsTextJavaScriptWhenESMImportsAreMissing()
 		throws Exception {
 
-		PortletDataRendererImpl portletDataRendererImpl =
-			new PortletDataRendererImpl();
+		ScriptData scriptData = new ScriptData();
 
-		PortletData portletData = new PortletData();
-
-		portletData.add(new JSFragment(null, null, "content", null));
+		scriptData.append(
+			RandomTestUtil.randomString(),
+			new JSFragment(null, null, "content", null));
 
 		Writer writer = new CharArrayWriter();
 
-		portletDataRendererImpl.write(Arrays.asList(portletData), writer);
+		scriptData.writeTo(writer);
 
 		String code = writer.toString();
 
@@ -376,12 +362,10 @@ public class PortletDataRendererImplTest {
 
 	@Test
 	public void testSymbolLessESImports() throws Exception {
-		PortletDataRendererImpl portletDataRendererImpl =
-			new PortletDataRendererImpl();
+		ScriptData scriptData = new ScriptData();
 
-		PortletData portletData = new PortletData();
-
-		portletData.add(
+		scriptData.append(
+			RandomTestUtil.randomString(),
 			new JSFragment(
 				null, null, "content",
 				Arrays.asList(
@@ -389,7 +373,7 @@ public class PortletDataRendererImplTest {
 
 		Writer writer = new CharArrayWriter();
 
-		portletDataRendererImpl.write(Arrays.asList(portletData), writer);
+		scriptData.writeTo(writer);
 
 		String code = writer.toString();
 
@@ -401,5 +385,8 @@ public class PortletDataRendererImplTest {
 			Assert.assertTrue(alias + " was not found", code.contains(alias));
 		}
 	}
+
+	private ServiceRegistration<ContentSecurityPolicyNonceProvider>
+		_serviceRegistration;
 
 }
