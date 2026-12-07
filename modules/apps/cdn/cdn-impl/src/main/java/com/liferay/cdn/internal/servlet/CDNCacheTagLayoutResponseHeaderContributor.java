@@ -11,6 +11,7 @@ import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.search.InfoSearchClassMapperRegistry;
+import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.model.Company;
@@ -19,8 +20,10 @@ import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.servlet.HttpMethods;
 import com.liferay.portal.kernel.servlet.LayoutResponseHeaderContributor;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.segments.service.SegmentsExperienceLocalService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -44,7 +47,6 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 		throws Exception {
 
 		if (!Objects.equals(httpServletRequest.getMethod(), HttpMethods.GET) ||
-			layout.isDraftLayout() || layout.isPrivateLayout() ||
 			!CTCollectionThreadLocal.isProductionMode()) {
 
 			return;
@@ -54,7 +56,7 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
-		if (themeDisplay.isSignedIn()) {
+		if (themeDisplay.isSignedIn() || !_isCacheable(layout)) {
 			return;
 		}
 
@@ -86,7 +88,8 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 		long masterLayoutPlid = layout.getMasterLayoutPlid();
 
 		if (masterLayoutPlid > 0) {
-			cdnCacheTagBuilderImpl.add(Layout.class.getName(), masterLayoutPlid);
+			cdnCacheTagBuilderImpl.add(
+				Layout.class.getName(), masterLayoutPlid);
 		}
 
 		httpServletResponse.setHeader(
@@ -94,6 +97,33 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 			StringUtil.merge(
 				cdnCacheTagBuilderImpl.build(),
 				cdnProvider.getCacheTagHeaderSeparator()));
+	}
+
+	private boolean _isCacheable(Layout layout) {
+		if (layout.isDraftLayout() || layout.isPrivateLayout() ||
+			(!layout.isTypeContent() && !layout.isTypeAssetDisplay())) {
+
+			return false;
+		}
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		if (!GetterUtil.getBoolean(
+				draftLayout.getTypeSettingsProperty(
+					LayoutTypeSettingsConstants.KEY_PUBLISHED))) {
+
+			return false;
+		}
+
+		int segmentsExperiencesCount =
+			_segmentsExperienceLocalService.getSegmentsExperiencesCount(
+				layout.getGroupId(), layout.getPlid());
+
+		if (segmentsExperiencesCount == 1) {
+			return true;
+		}
+
+		return false;
 	}
 
 	@Reference
@@ -107,5 +137,8 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 
 	@Reference
 	private InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
+
+	@Reference
+	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 }
