@@ -402,3 +402,40 @@ test('Assert CRUD with created custom object using Salesforce storage type in fo
 		});
 	});
 });
+
+test(
+	'Assert Grant Type is required in Salesforce Integration',
+	{tag: '@LPD-119478'},
+	async ({instanceSettingsPage, page}) => {
+		await instanceSettingsPage.goToInstanceSetting(
+			'Third Party',
+			'Salesforce Integration'
+		);
+
+		const grantTypeCombobox = page.getByRole('combobox', {
+			name: 'Grant Type',
+		});
+
+		const chooseAnOption = page.getByRole('option', {
+			name: 'Choose an Option',
+		});
+
+		await clickAndExpectToBeVisible({
+			target: chooseAnOption,
+			trigger: grantTypeCombobox,
+		});
+
+		await chooseAnOption.click();
+
+		await instanceSettingsPage.saveButton.click();
+
+		await expect(page.getByText('This field is required.')).toBeVisible();
+
+		await instanceSettingsPage.goToInstanceSetting(
+			'Third Party',
+			'Salesforce Integration'
+		);
+
+		await expect(grantTypeCombobox).toHaveText('Client Credentials');
+	}
+);
