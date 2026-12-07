@@ -1,0 +1,29 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.upgrade;
+
+import org.osgi.service.component.annotations.Reference;
+
+/**
+ * @author Érico Chen
+ */
+public class LPD_119613 {
+
+	public void method(
+		long companyId, long commerceChannelGroupId, long userId, long orderId,
+		long commerceAccountId) {
+
+		_commerceContextFactory.create(
+			123, commerceChannelGroupId, userId, orderId, commerceAccountId);
+		_commerceContextFactory.create(
+			companyId, commerceChannelGroupId, userId, orderId,
+			commerceAccountId);
+	}
+
+	@Reference
+	private CommerceContextFactory _commerceContextFactory;
+
+}
