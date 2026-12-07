@@ -442,7 +442,7 @@ JournalArticleItemSelectorViewDisplayContext journalArticleItemSelectorViewDispl
 				});
 
 				Liferay.Util.getOpener().Liferay.fire(
-					'<%= journalArticleItemSelectorViewDisplayContext.getItemSelectedEventName() %>',
+					'<%= HtmlUtil.escapeJS(journalArticleItemSelectorViewDisplayContext.getItemSelectedEventName()) %>',
 					{
 						data: {
 							returnType:
@@ -494,7 +494,7 @@ JournalArticleItemSelectorViewDisplayContext journalArticleItemSelectorViewDispl
 					}
 
 					Liferay.Util.getOpener().Liferay.fire(
-						'<%= journalArticleItemSelectorViewDisplayContext.getItemSelectedEventName() %>',
+						'<%= HtmlUtil.escapeJS(journalArticleItemSelectorViewDisplayContext.getItemSelectedEventName()) %>',
 						{
 							data: {
 								returnType:
