@@ -26,7 +26,7 @@ test.afterEach(async ({apiHelpers}) => {
 
 test(
 	'List the channel fields of a connector and their mapping status',
-	{tag: ['@LPD-106220']},
+	{tag: ['@LPD-106220', '@LPD-115359']},
 	async ({connectorsPage, fieldMappingsPage, page}) => {
 		const connectorName = getRandomString();
 
@@ -44,10 +44,16 @@ test(
 
 			await expect(
 				fieldMappingsPage.dataSetFragmentPage.table.bodyRows
-			).toHaveCount(16);
+			).toHaveCount(20);
 		});
 
 		await test.step('Every channel field of a new connector is unmapped', async () => {
+			await expect(fieldMappingsPage.status('Attachment')).toHaveText(
+				'Not Mapped'
+			);
+			await expect(
+				fieldMappingsPage.status('Attachment Title')
+			).toHaveText('Not Mapped');
 			await expect(
 				fieldMappingsPage.status('Catalog External Reference Code')
 			).toHaveText('Required - Not Mapped');
@@ -55,6 +61,12 @@ test(
 				'Not Mapped'
 			);
 			await expect(fieldMappingsPage.status('Description')).toHaveText(
+				'Not Mapped'
+			);
+			await expect(fieldMappingsPage.status('Image')).toHaveText(
+				'Not Mapped'
+			);
+			await expect(fieldMappingsPage.status('Image Title')).toHaveText(
 				'Not Mapped'
 			);
 			await expect(fieldMappingsPage.status('Name')).toHaveText(
