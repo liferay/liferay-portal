@@ -45,7 +45,7 @@ portletDisplay.setURLBackTitle("web-content");
 			lg="9"
 		>
 			<h2>
-				<%= journalConfigurationDisplayContext.getTitle() %>
+				<%= HtmlUtil.escape(journalConfigurationDisplayContext.getTitle()) %>
 			</h2>
 
 			<liferay-portlet:actionURL portletConfiguration="<%= true %>" var="configurationActionURL">
