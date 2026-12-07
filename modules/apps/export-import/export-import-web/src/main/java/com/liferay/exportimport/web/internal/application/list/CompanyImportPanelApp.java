@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.staging.StagingGroupHelper;
 
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.osgi.service.component.annotations.Component;
@@ -37,6 +38,11 @@ public class CompanyImportPanelApp extends BasePanelApp {
 	}
 
 	@Override
+	public String getIconURL() {
+		return _servletContext.getContextPath() + "/images/import/app_icon.svg";
+	}
+
+	@Override
 	public Portlet getPortlet() {
 		return _portlet;
 	}
@@ -54,6 +60,9 @@ public class CompanyImportPanelApp extends BasePanelApp {
 		target = "(jakarta.portlet.name=" + PortletKeys.COMPANY_IMPORT + ")"
 	)
 	private Portlet _portlet;
+
+	@Reference(target = "(osgi.web.symbolicname=com.liferay.exportimport.web)")
+	private ServletContext _servletContext;
 
 	@Reference
 	private StagingGroupHelper _stagingGroupHelper;

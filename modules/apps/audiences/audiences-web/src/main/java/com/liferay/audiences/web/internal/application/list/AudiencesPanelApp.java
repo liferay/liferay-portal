@@ -15,6 +15,8 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 
+import jakarta.servlet.ServletContext;
+
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -33,6 +35,12 @@ public class AudiencesPanelApp extends BasePanelApp {
 	@Override
 	public String getIcon() {
 		return "community";
+	}
+
+	@Override
+	public String getIconURL() {
+		return _servletContext.getContextPath() +
+			"/images/audiences/app_icon.svg";
 	}
 
 	@Override
@@ -57,5 +65,8 @@ public class AudiencesPanelApp extends BasePanelApp {
 		target = "(jakarta.portlet.name=" + AudiencesPortletKeys.AUDIENCES + ")"
 	)
 	private Portlet _portlet;
+
+	@Reference(target = "(osgi.web.symbolicname=com.liferay.audiences.web)")
+	private ServletContext _servletContext;
 
 }
