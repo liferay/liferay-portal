@@ -524,10 +524,11 @@ public class CommerceOrderServiceTest {
 	@Test
 	@TestInfo("LPD-119281")
 	public void testUpdateBillingAddress() throws Exception {
+		User user = UserTestUtil.addUser();
+
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
 				TestPropsValues.getGroupId());
-		User user = UserTestUtil.addUser();
 
 		AccountEntry accountEntry1 =
 			CommerceAccountTestUtil.addBusinessAccountEntry(
@@ -632,10 +633,11 @@ public class CommerceOrderServiceTest {
 	@Test
 	@TestInfo("LPD-119281")
 	public void testUpdateShippingAddress() throws Exception {
+		User user = UserTestUtil.addUser();
+
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
 				TestPropsValues.getGroupId());
-		User user = UserTestUtil.addUser();
 
 		AccountEntry accountEntry1 =
 			CommerceAccountTestUtil.addBusinessAccountEntry(
@@ -1268,10 +1270,11 @@ public class CommerceOrderServiceTest {
 	private void _testUpdateCommerceOrderWithCommerceAddress()
 		throws Exception {
 
+		User user = UserTestUtil.addUser();
+
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
 				TestPropsValues.getGroupId());
-		User user = UserTestUtil.addUser();
 
 		AccountEntry accountEntry1 =
 			CommerceAccountTestUtil.addBusinessAccountEntry(
