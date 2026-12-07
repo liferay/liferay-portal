@@ -57,16 +57,14 @@ public class PortletDataRendererImpl implements PortletDataRenderer {
 		Map<ESImport, ESImport> esImportsMap = _computeESImportsMap(
 			portletDatas, usedAliases);
 
+		writer.write("<script");
+		writer.write(
+			ContentSecurityPolicyNonceProviderUtil.getNonceAttribute(null));
+
 		if (esImportsMap.isEmpty()) {
-			writer.write("<script");
-			writer.write(
-				ContentSecurityPolicyNonceProviderUtil.getNonceAttribute(null));
 			writer.write(">\n");
 		}
 		else {
-			writer.write("<script");
-			writer.write(
-				ContentSecurityPolicyNonceProviderUtil.getNonceAttribute(null));
 			writer.write(" type=\"module\">\n");
 		}
 
