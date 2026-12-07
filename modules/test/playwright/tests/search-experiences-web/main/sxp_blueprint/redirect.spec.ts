@@ -65,3 +65,18 @@ test(
 		);
 	}
 );
+
+test(
+	'Edit element cancel link stays on the portal',
+	{tag: '@LPD-118315'},
+	async ({apiHelpers, page}) => {
+		const sxpElement =
+			await apiHelpers.searchExperiences.createSXPElement();
+
+		await assertRedirectStaysOnPortal(
+			page,
+			'/sxp_blueprint_admin/edit_sxp_element',
+			{sxpElementId: String(sxpElement.id)}
+		);
+	}
+);
