@@ -89,6 +89,8 @@ import java.io.Serializable;
 
 import java.net.URLEncoder;
 
+import java.nio.charset.StandardCharsets;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -718,7 +720,8 @@ public class SearchResultResourceTest extends BaseSearchResultResourceTestCase {
 			sb.append("=");
 			sb.append(
 				URLEncoder.encode(
-					GetterUtil.getString(entry.getValue()), StringPool.UTF8));
+					GetterUtil.getString(entry.getValue()),
+					StandardCharsets.UTF_8));
 		}
 
 		return sb.toString();

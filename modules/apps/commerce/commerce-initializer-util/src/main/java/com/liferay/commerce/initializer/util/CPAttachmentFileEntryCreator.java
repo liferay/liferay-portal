@@ -35,6 +35,8 @@ import java.io.InputStream;
 import java.net.URI;
 import java.net.URLEncoder;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Calendar;
 import java.util.Locale;
 import java.util.Map;
@@ -72,7 +74,8 @@ public class CPAttachmentFileEntryCreator {
 		InputStream inputStream = null;
 
 		String uriString =
-			dependenciesPath + URLEncoder.encode(fileName, "UTF-8");
+			dependenciesPath +
+				URLEncoder.encode(fileName, StandardCharsets.UTF_8);
 
 		URI uri = new URI(uriString);
 

@@ -62,6 +62,8 @@ import java.math.BigDecimal;
 
 import java.net.URLEncoder;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
@@ -212,7 +214,7 @@ public class PunchOutSessionResourceImpl
 
 				String url = URLEncoder.encode(
 					Base64.encodeToURL(punchOutAccessToken.getToken()),
-					"UTF-8");
+					StandardCharsets.UTF_8);
 
 				punchOutStartURL +=
 					StringPool.QUESTION + _PUNCH_OUT_ACCESS_TOKEN_PARAMETER +

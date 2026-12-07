@@ -46,6 +46,8 @@ import java.math.RoundingMode;
 
 import java.net.URLEncoder;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -223,7 +225,7 @@ public class AuthorizeNetCommercePaymentMethod
 			String url = StringBundler.concat(
 				_getServletUrl(authorizeNetCommercePaymentRequest),
 				"?redirectURL=", URLCodec.encodeURL(redirectURL), "&token=",
-				URLEncoder.encode(token, StringPool.UTF8));
+				URLEncoder.encode(token, StandardCharsets.UTF_8));
 
 			MessagesType messagesType =
 				getHostedPaymentPageResponse.getMessages();

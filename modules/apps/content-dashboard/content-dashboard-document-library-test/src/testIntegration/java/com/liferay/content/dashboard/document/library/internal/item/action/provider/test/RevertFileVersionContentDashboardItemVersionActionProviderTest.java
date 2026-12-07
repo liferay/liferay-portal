@@ -47,6 +47,8 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.net.URLEncoder;
 
+import java.nio.charset.StandardCharsets;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -107,7 +109,7 @@ public class RevertFileVersionContentDashboardItemVersionActionProviderTest {
 		Assert.assertNotNull(url);
 
 		String actionName = URLEncoder.encode(
-			"/document_library/edit_file_entry", "UTF-8");
+			"/document_library/edit_file_entry", StandardCharsets.UTF_8);
 
 		Assert.assertTrue(
 			url.contains(ActionRequest.ACTION_NAME + "=" + actionName));

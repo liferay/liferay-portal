@@ -76,6 +76,8 @@ import java.io.Serializable;
 import java.net.URL;
 import java.net.URLEncoder;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -679,7 +681,8 @@ public class FileEntryContentDashboardItemTest {
 		Assert.assertNotNull(viewVersionsURL);
 
 		String mvcRenderCommandNameEncoded = URLEncoder.encode(
-			"/document_library/view_file_entry_history", "UTF-8");
+			"/document_library/view_file_entry_history",
+			StandardCharsets.UTF_8);
 
 		Assert.assertTrue(
 			viewVersionsURL.contains(

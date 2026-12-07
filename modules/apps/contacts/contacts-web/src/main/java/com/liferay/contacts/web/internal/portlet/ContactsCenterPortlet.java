@@ -239,7 +239,8 @@ public class ContactsCenterPortlet extends MVCPortlet {
 
 		PortletResponseUtil.sendFile(
 			resourceRequest, resourceResponse,
-			URLEncoder.encode(user.getFullName(), "UTF-8") + ".vcf",
+			URLEncoder.encode(user.getFullName(), StandardCharsets.UTF_8) +
+				".vcf",
 			vCard.getBytes(StandardCharsets.UTF_8),
 			"text/x-vcard; charset=UTF-8");
 	}

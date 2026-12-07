@@ -45,6 +45,8 @@ import java.math.BigDecimal;
 import java.net.URL;
 import java.net.URLEncoder;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -232,10 +234,11 @@ public class MercanetCommercePaymentMethod implements CommercePaymentMethod {
 				String.valueOf(initializationResponse.getRedirectionUrl())),
 			"&redirectionData=",
 			URLEncoder.encode(
-				initializationResponse.getRedirectionData(), StringPool.UTF8),
+				initializationResponse.getRedirectionData(),
+				StandardCharsets.UTF_8),
 			"&seal=",
 			URLEncoder.encode(
-				initializationResponse.getSeal(), StringPool.UTF8));
+				initializationResponse.getSeal(), StandardCharsets.UTF_8));
 
 		return new CommercePaymentResult(
 			transactionId, commerceOrder.getCommerceOrderId(),

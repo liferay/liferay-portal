@@ -310,13 +310,15 @@ public class HttpInvoker {
 			String[] values = entry.getValue();
 
 			for (int i = 0; i < values.length; i++) {
-				String name = URLEncoder.encode(entry.getKey(), "UTF-8");
+				String name = URLEncoder.encode(
+					entry.getKey(), StandardCharsets.UTF_8);
 
 				sb.append(name);
 
 				sb.append("=");
 
-				String value = URLEncoder.encode(values[i], "UTF-8");
+				String value = URLEncoder.encode(
+					values[i], StandardCharsets.UTF_8);
 
 				sb.append(value);
 

@@ -51,6 +51,8 @@ import java.io.InputStream;
 import java.net.URI;
 import java.net.URLEncoder;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
@@ -237,7 +239,8 @@ public class CommerceUsersImporter {
 
 			try {
 				String uriString =
-					dependenciesPath + URLEncoder.encode(portrait, "UTF-8");
+					dependenciesPath +
+						URLEncoder.encode(portrait, StandardCharsets.UTF_8);
 
 				URI uri = new URI(uriString);
 
