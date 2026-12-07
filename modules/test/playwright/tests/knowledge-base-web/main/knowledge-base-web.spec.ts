@@ -16,7 +16,7 @@ import {KnowledgeBaseEditArticlePage} from '../../../pages/knowledge-base-web/Kn
 import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getLoggedInPage from '../../../utils/getLoggedInPage';
 import getRandomString from '../../../utils/getRandomString';
-import {performLogout} from '../../../utils/performLogin';
+import {performLoginViaApi, performLogout} from '../../../utils/performLogin';
 import {waitForAlert} from '../../../utils/waitForAlert';
 import getPageDefinition from '../../layout-content-page-editor-web/main/utils/getPageDefinition';
 import getWidgetDefinition from '../../layout-content-page-editor-web/main/utils/getWidgetDefinition';
@@ -143,6 +143,100 @@ test('LPD-23801 error message is shown when an admin user tries to publish an ar
 		await browserContext.close();
 	}
 });
+
+test(
+	'Ensure the lock owner name is shown as text',
+	{tag: '@LPD-119183'},
+	async ({apiHelpers, browser, knowledgeBaseEditArticlePage, page, site}) => {
+		const content = getRandomString();
+		const title = getRandomString();
+
+		const knowledgeBaseArticle =
+			await apiHelpers.headlessDelivery.postSiteKnowledgeBaseArticle({
+				articleBody: content,
+				siteId: site.id,
+				title,
+			});
+		const knowledgeBaseUrls = new KnowledgeBaseUrls(site.friendlyUrlPath);
+
+		const randomString = getRandomString();
+
+		const userAccount = await apiHelpers.headlessAdminUser.postUserAccount({
+			givenName: `<b>${randomString}</b>`,
+		});
+
+		const administratorRole =
+			await apiHelpers.headlessAdminUser.getRoleByName('Administrator');
+
+		await apiHelpers.headlessAdminUser.assignUserToRole(
+			administratorRole.externalReferenceCode,
+			userAccount.id
+		);
+
+		const browserContext = await browser.newContext();
+
+		try {
+			await test.step('Open the article as the test admin', async () => {
+				await page.goto(
+					knowledgeBaseUrls.getEditKBArticleUrl(
+						knowledgeBaseArticle.id
+					)
+				);
+
+				await expect(
+					page.getByPlaceholder('Untitled Article')
+				).toHaveValue(title);
+			});
+
+			const otherUserPage = await browserContext.newPage();
+
+			await test.step('Take over the article as the other user', async () => {
+				await performLoginViaApi({
+					page: otherUserPage,
+					password: 'test',
+					screenName: userAccount.alternateName,
+				});
+
+				await otherUserPage.goto(
+					knowledgeBaseUrls.getEditKBArticleUrl(
+						knowledgeBaseArticle.id,
+						true,
+						knowledgeBaseUrls.home
+					)
+				);
+
+				await expect(
+					otherUserPage.getByPlaceholder('Untitled Article')
+				).toHaveValue(title);
+			});
+
+			await test.step('Ensure the lock owner name is shown as text', async () => {
+				await knowledgeBaseEditArticlePage.publishNewKnowledgeBaseArticle(
+					`${content} test`,
+					`${title} test`
+				);
+
+				const alert = page
+					.locator('.alert')
+					.filter({hasText: 'This article is now under control of'});
+
+				await expect(alert).toContainText(`<b>${randomString}</b>`);
+				await expect(
+					alert.locator('b', {hasText: randomString})
+				).toHaveCount(0);
+			});
+
+			await new KnowledgeBaseEditArticlePage(otherUserPage).cancel();
+		}
+		finally {
+			await browserContext.close();
+
+			await apiHelpers.headlessAdminUser.deleteUserAccount(
+				Number(userAccount.id)
+			);
+		}
+	}
+);
 
 test('can publish and delete an article', async ({
 	knowledgeBaseEditArticlePage,
