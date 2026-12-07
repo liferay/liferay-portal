@@ -191,7 +191,7 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Workspace JavaScript Unit Tests](validations/workspaces/workspace-javascript-unit-test.md)
 
-1. [Helm Unit Test Order](validations/portal/helm-unit-test-order.md)
+1. [Helm Unit Test Order](validations/portal/helm-unit-test-order.md) (static)
 
 The rules below divide in two. Dispatch, ordering, handoffs, the selection, and the overall state belong to this runner. Reading a log, judging a result, and reporting a note belong to the subagent, which never sees this document and takes those rules from its definition.
 
