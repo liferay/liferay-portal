@@ -88,7 +88,7 @@ Simplicity never outranks safety: when the two trade off, choose the safer form.
 - In a `*ResourceTest` that extends a generated `Base*ResourceTestCase`, override every base test method with `@Override @Test`, call `super.testX()` first, and add new scenarios as private `_testX*` helpers called from the override. A new top-level `@Test` method whose name does not match a base test is a violation. [605]
 - Remove an `assertNotNull` whose next line already dereferences or asserts something stronger. [501]
 - Name a test helper after what it asserts. A method called from one place is `private`. [801]
-- Consolidate sibling `@Ignore`d test methods on one subject into one `@Test` with private `_test*` helpers [606], set up state in `@Before` and `@After` rather than their class level counterparts [607], and compare a boxed actual value against a boxed expected value instead of unboxing it [608].
+- Consolidate sibling `@Ignore`d test methods on one subject into one `@Test` with private `_test*` helpers [606], set up state in `@Before` and `@After` rather than their class level counterparts [607], give a test field a value that needs nothing from setup at its declaration rather than in `@Before` [610], and compare a boxed actual value against a boxed expected value instead of unboxing it [608].
 - Set up the opposite state before asserting an absence [611], assert the expected value rather than one it should not be [612], restore every thread local a test sets [613], and add a case to the existing test of a method rather than a new test method beside it [614].
 
 ## Prose and user facing text ("Wordsmith")
