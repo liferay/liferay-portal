@@ -6,9 +6,11 @@
 package com.liferay.cdn.internal.servlet;
 
 import com.liferay.cdn.configuration.CDNConfiguration;
-import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderTestUtil;
+import com.liferay.cdn.info.item.provider.InfoItemCDNCacheTagProvider;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
+import com.liferay.info.item.InfoItemServiceRegistry;
+import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.model.Layout;
@@ -99,18 +101,18 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		);
 
 		ReflectionTestUtil.setFieldValue(
-			_cdnLayoutResponseHeaderContributor, "_infoItemServiceRegistry",
-			CDNCacheTagBuilderTestUtil.mockInfoItemServiceRegistry());
-		ReflectionTestUtil.setFieldValue(
-			_cdnLayoutResponseHeaderContributor,
-			"_infoSearchClassMapperRegistry",
-			CDNCacheTagBuilderTestUtil.mockInfoSearchClassMapperRegistry());
-		ReflectionTestUtil.setFieldValue(
-			_cdnLayoutResponseHeaderContributor, "_cdnProviderRegistry",
+			_cdnCacheTagLayoutResponseHeaderContributor, "_cdnProviderRegistry",
 			_cdnProviderRegistry);
 		ReflectionTestUtil.setFieldValue(
-			_cdnLayoutResponseHeaderContributor, "_configurationProvider",
-			_configurationProvider);
+			_cdnCacheTagLayoutResponseHeaderContributor,
+			"_configurationProvider", _configurationProvider);
+		ReflectionTestUtil.setFieldValue(
+			_cdnCacheTagLayoutResponseHeaderContributor,
+			"_infoItemServiceRegistry", _mockInfoItemServiceRegistry());
+		ReflectionTestUtil.setFieldValue(
+			_cdnCacheTagLayoutResponseHeaderContributor,
+			"_infoSearchClassMapperRegistry",
+			_mockInfoSearchClassMapperRegistry());
 	}
 
 	@Test
@@ -197,10 +199,37 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();
 
-		_cdnLayoutResponseHeaderContributor.contribute(
+		_cdnCacheTagLayoutResponseHeaderContributor.contribute(
 			mockHttpServletRequest, mockHttpServletResponse, _layout);
 
 		return mockHttpServletResponse.getHeader(_CACHE_TAG_HEADER_NAME);
+	}
+
+	private InfoItemServiceRegistry _mockInfoItemServiceRegistry() {
+		InfoItemServiceRegistry infoItemServiceRegistry = Mockito.mock(
+			InfoItemServiceRegistry.class);
+
+		Mockito.when(
+			infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemCDNCacheTagProvider.class, Layout.class.getName())
+		).thenAnswer(
+			invocation -> (InfoItemCDNCacheTagProvider<?>)() -> "layout"
+		);
+
+		return infoItemServiceRegistry;
+	}
+
+	private InfoSearchClassMapperRegistry _mockInfoSearchClassMapperRegistry() {
+		InfoSearchClassMapperRegistry infoSearchClassMapperRegistry =
+			Mockito.mock(InfoSearchClassMapperRegistry.class);
+
+		Mockito.when(
+			infoSearchClassMapperRegistry.getClassName(Mockito.anyString())
+		).thenAnswer(
+			invocation -> invocation.getArgument(0)
+		);
+
+		return infoSearchClassMapperRegistry;
 	}
 
 	private static final String _CACHE_TAG_HEADER_NAME =
@@ -214,11 +243,11 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	private static final long _PLID = RandomTestUtil.randomLong();
 
+	private final CDNCacheTagLayoutResponseHeaderContributor
+		_cdnCacheTagLayoutResponseHeaderContributor =
+			new CDNCacheTagLayoutResponseHeaderContributor();
 	private final CDNConfiguration _cdnConfiguration = Mockito.mock(
 		CDNConfiguration.class);
-	private final CDNCacheTagLayoutResponseHeaderContributor
-		_cdnLayoutResponseHeaderContributor =
-			new CDNCacheTagLayoutResponseHeaderContributor();
 	private final CDNProvider _cdnProvider = Mockito.mock(CDNProvider.class);
 	private final CDNProviderRegistry _cdnProviderRegistry = Mockito.mock(
 		CDNProviderRegistry.class);
