@@ -198,6 +198,18 @@ components:
                     type: string
                 status:
                     $ref: "#/components/schemas/Status"
+                subscribed:
+                    # @review
+                    description:
+                        Whether the object entry folder is subscribed to, directly or through an ancestor folder.
+                    readOnly: true
+                    type: boolean
+                subscribedObjectEntryFolderBrief:
+                    $ref: "#/components/schemas/ParentObjectEntryFolderBrief"
+                    # @review
+                    description:
+                        The ancestor object entry folder this folder's subscription is inherited from, if any.
+                    readOnly: true
                 systemProperties:
                     $ref: "#/components/schemas/SystemProperties"
                 title:
@@ -240,6 +252,12 @@ components:
                     description:
                         The localized parent object entry folder's label.
                     type: object
+                parentObjectEntryFolderId:
+                    # @review
+                    description:
+                        The ID of the parent object entry folder's parent, if it exists.
+                    format: int64
+                    type: integer
                 title:
                     description:
                         The parent object entry folder's main title/name.
