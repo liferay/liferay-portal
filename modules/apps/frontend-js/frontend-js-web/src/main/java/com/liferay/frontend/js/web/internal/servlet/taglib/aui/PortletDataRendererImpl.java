@@ -68,8 +68,6 @@ public class PortletDataRendererImpl implements PortletDataRenderer {
 			writer.write(" type=\"module\">\n");
 		}
 
-		// Write ES prologue
-
 		for (ESImport esImport : esImportsMap.values()) {
 			writer.write("import ");
 
@@ -99,8 +97,6 @@ public class PortletDataRendererImpl implements PortletDataRenderer {
 			writer.write("';\n");
 		}
 
-		// Write AMD prologue
-
 		Map<AMDRequire, AMDRequire> amdRequiresMap = _computeAMDRequiresMap(
 			portletDatas, usedAliases);
 
@@ -127,8 +123,6 @@ public class PortletDataRendererImpl implements PortletDataRenderer {
 			writer.write(") {\ntry {\n");
 		}
 
-		// Write AUI prologue
-
 		Set<String> auiUses = _computeAUIUseSet(portletDatas);
 
 		if (!auiUses.isEmpty()) {
@@ -143,17 +137,11 @@ public class PortletDataRendererImpl implements PortletDataRenderer {
 			writer.write("function(A) {\n");
 		}
 
-		// Write actual JS code
-
 		_writeNonrawCode(amdRequiresMap, esImportsMap, portletDatas, writer);
-
-		// Write AUI epilogue
 
 		if (!auiUses.isEmpty()) {
 			writer.write("});\n");
 		}
-
-		// Write AMD epilogue
 
 		if (!amdRequiresMap.isEmpty()) {
 			writer.write("} catch (err) {\n\tconsole.error(err);\n}\n});\n");
@@ -302,8 +290,6 @@ public class PortletDataRendererImpl implements PortletDataRenderer {
 					writer.write("{\n");
 				}
 
-				// Map AMD requires to their requested aliases
-
 				for (AMDRequire fragmentAMDRequire : amdRequires) {
 					AMDRequire amdRequire = amdRequiresMap.get(
 						fragmentAMDRequire);
@@ -321,8 +307,6 @@ public class PortletDataRendererImpl implements PortletDataRenderer {
 					writer.write(amdRequire.getAlias());
 					writer.write(";\n");
 				}
-
-				// Map ES imports to their requested aliases
 
 				for (ESImport fragmentESImport : jsFragment.getESImports()) {
 					ESImport esImport = esImportsMap.get(fragmentESImport);
