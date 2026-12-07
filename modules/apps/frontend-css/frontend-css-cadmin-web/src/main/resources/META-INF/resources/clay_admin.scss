@@ -1120,6 +1120,13 @@ html#{$cadmin-selector} {
 		display: block;
 		position: static;
 	}
+
+	// A focused quick access link rises above the full height panels, such as
+	// the unified sidebar, that cover the top left corner where it shows.
+
+	.quick-access-nav:focus-within {
+		z-index: calc(#{$cadmin-zindex-c-slideout-height-full} + 1);
+	}
 }
 
 body {
