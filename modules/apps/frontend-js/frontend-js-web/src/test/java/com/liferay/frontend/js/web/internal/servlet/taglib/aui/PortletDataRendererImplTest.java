@@ -332,6 +332,29 @@ public class PortletDataRendererImplTest {
 	}
 
 	@Test
+	public void testScriptTypeIsOmittedWhenOnlyAMDRequiresArePresent()
+		throws Exception {
+
+		PortletDataRendererImpl portletDataRendererImpl =
+			new PortletDataRendererImpl();
+
+		PortletData portletData = new PortletData();
+
+		portletData.add(
+			new JSFragment(
+				Arrays.asList(new AMDRequire("frontend-js-web")), null,
+				"content", null));
+
+		Writer writer = new CharArrayWriter();
+
+		portletDataRendererImpl.write(Arrays.asList(portletData), writer);
+
+		String code = writer.toString();
+
+		Assert.assertTrue(code.startsWith("<script>\n"));
+	}
+
+	@Test
 	public void testScriptTypeIsTextJavaScriptWhenESMImportsAreMissing()
 		throws Exception {
 
