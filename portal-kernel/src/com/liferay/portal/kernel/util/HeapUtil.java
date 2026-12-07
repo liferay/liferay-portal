@@ -8,13 +8,9 @@ package com.liferay.portal.kernel.util;
 import com.liferay.petra.process.CollectorOutputProcessor;
 import com.liferay.petra.process.OutputProcessor;
 import com.liferay.petra.process.ProcessUtil;
-import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-
-import java.lang.management.ManagementFactory;
-import java.lang.management.RuntimeMXBean;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -129,23 +125,9 @@ public class HeapUtil {
 	}
 
 	private static int _getProcessId() {
-		RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
+		ProcessHandle processHandle = ProcessHandle.current();
 
-		String name = runtimeMXBean.getName();
-
-		int index = name.indexOf(CharPool.AT);
-
-		if (index == -1) {
-			throw new RuntimeException("Unable to parse process name " + name);
-		}
-
-		int pid = GetterUtil.getInteger(name.substring(0, index));
-
-		if (pid == 0) {
-			throw new RuntimeException("Unable to parse process name " + name);
-		}
-
-		return pid;
+		return (int)processHandle.pid();
 	}
 
 	private static final int _PROCESS_ID;
