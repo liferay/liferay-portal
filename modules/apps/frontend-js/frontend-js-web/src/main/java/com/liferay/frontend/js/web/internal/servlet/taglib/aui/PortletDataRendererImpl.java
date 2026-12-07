@@ -170,14 +170,7 @@ public class PortletDataRendererImpl implements PortletDataRenderer {
 
 		for (PortletData portletData : portletDatas) {
 			for (JSFragment jsFragment : portletData.getJSFragments()) {
-				Collection<AMDRequire> amdRequires =
-					jsFragment.getAMDRequires();
-
-				if ((amdRequires == null) || amdRequires.isEmpty()) {
-					continue;
-				}
-
-				for (AMDRequire amdRequire : amdRequires) {
+				for (AMDRequire amdRequire : jsFragment.getAMDRequires()) {
 					if (amdRequiresMap.containsKey(amdRequire)) {
 						continue;
 					}
@@ -227,13 +220,7 @@ public class PortletDataRendererImpl implements PortletDataRenderer {
 
 		for (PortletData portletData : portletDatas) {
 			for (JSFragment jsFragment : portletData.getJSFragments()) {
-				Collection<ESImport> esImports = jsFragment.getESImports();
-
-				if ((esImports == null) || esImports.isEmpty()) {
-					continue;
-				}
-
-				for (ESImport esImport : esImports) {
+				for (ESImport esImport : jsFragment.getESImports()) {
 					if (esImportsMap.containsKey(esImport)) {
 						continue;
 					}
