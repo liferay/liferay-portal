@@ -53,6 +53,9 @@ public class ViewTasksJSPSectionFragmentRenderer
 		}
 
 		try {
+			RequestDispatcher requestDispatcher =
+				servletContext.getRequestDispatcher(getJSPPath());
+
 			ViewTasksDisplayContext viewTasksDisplayContext = getDisplayContext(
 				httpServletRequest);
 
@@ -65,9 +68,6 @@ public class ViewTasksJSPSectionFragmentRenderer
 			httpServletRequest.setAttribute(
 				ViewTasksDisplayContext.class.getName(),
 				viewTasksDisplayContext);
-
-			RequestDispatcher requestDispatcher =
-				servletContext.getRequestDispatcher(getJSPPath());
 
 			requestDispatcher.include(httpServletRequest, httpServletResponse);
 		}
@@ -103,10 +103,10 @@ public class ViewTasksJSPSectionFragmentRenderer
 			return StringPool.BLANK;
 		}
 
+		UnsyncStringWriter unsyncStringWriter = new UnsyncStringWriter();
+
 		FragmentEntryLink fragmentEntryLink =
 			_fragmentEntryLinkLocalService.createFragmentEntryLink(0);
-
-		UnsyncStringWriter unsyncStringWriter = new UnsyncStringWriter();
 
 		fragmentRenderer.render(
 			new DefaultFragmentRendererContext(fragmentEntryLink),

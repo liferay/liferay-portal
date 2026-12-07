@@ -50,6 +50,8 @@ public class ViewTasksJSPSectionFragmentRendererTest {
 	@Test
 	@TestInfo("LPD-112720")
 	public void testRender() throws Exception {
+		HttpServletRequest httpServletRequest = new MockHttpServletRequest();
+
 		Group group = CMPTestUtil.getOrAddGroup(
 			ViewTasksJSPSectionFragmentRendererTest.class);
 
@@ -63,8 +65,6 @@ public class ViewTasksJSPSectionFragmentRendererTest {
 				setUser(TestPropsValues.getUser());
 			}
 		};
-
-		HttpServletRequest httpServletRequest = new MockHttpServletRequest();
 
 		httpServletRequest.setAttribute(WebKeys.THEME_DISPLAY, themeDisplay);
 
