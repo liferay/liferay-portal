@@ -1,3 +1,3 @@
-<Context crossContext="true">
+<Context>
 	<JarScanner className="com.liferay.support.tomcat.util.scan.NOPJarScanner" />
 </Context>
