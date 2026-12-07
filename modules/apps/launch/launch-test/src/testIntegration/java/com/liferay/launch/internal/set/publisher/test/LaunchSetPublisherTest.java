@@ -139,11 +139,6 @@ public class LaunchSetPublisherTest {
 				backgroundTask.getBackgroundTaskId());
 		}
 
-		if (_failedLaunchSetObjectEntry != null) {
-			_launchSetPublisher.unschedulePublish(
-				_failedLaunchSetObjectEntry.getObjectEntryId());
-		}
-
 		_launchSetPublisher.unschedulePublish(
 			_launchSetObjectEntry.getObjectEntryId());
 
@@ -170,267 +165,20 @@ public class LaunchSetPublisherTest {
 
 	@Test
 	public void testSchedulePublish() throws Throwable {
-		long launchSetId = _launchSetObjectEntry.getObjectEntryId();
-
-		ObjectEntry launchEntryObjectEntry = _addLaunchEntryObjectEntry(
-			launchSetId, RandomTestUtil.randomString(),
-			RandomTestUtil.randomInt(), RandomTestUtil.randomString());
-
-		Assert.assertThrows(
-			PortalException.class,
-			() -> _launchSetPublisher.schedulePublish(
-				new Date(System.currentTimeMillis() + Time.DAY),
-				launchEntryObjectEntry.getObjectEntryId(),
-				TestPropsValues.getUserId()));
-
-		Assert.assertThrows(
-			SchedulerException.class,
-			() -> _launchSetPublisher.schedulePublish(
-				new Date(System.currentTimeMillis() + (Time.SECOND * 30)),
-				launchSetId, TestPropsValues.getUserId()));
-		Assert.assertThrows(
-			SchedulerException.class,
-			() -> _launchSetPublisher.schedulePublish(
-				new Date(System.currentTimeMillis() - Time.MINUTE), launchSetId,
-				TestPropsValues.getUserId()));
-		Assert.assertThrows(
-			SchedulerException.class,
-			() -> _launchSetPublisher.schedulePublish(
-				null, launchSetId, TestPropsValues.getUserId()));
-
-		_assertScheduledDateAndStatus(
-			null, WorkflowConstants.STATUS_DRAFT, launchSetId);
-
-		Date date = new Date(System.currentTimeMillis() + (Time.MINUTE * 2));
-
-		_launchSetPublisher.schedulePublish(
-			date, launchSetId, TestPropsValues.getUserId());
-
-		_assertScheduledDateAndStatus(
-			date, WorkflowConstants.STATUS_SCHEDULED, launchSetId);
-
-		Assert.assertThrows(
-			PortalException.class,
-			() -> _launchSetPublisher.schedulePublish(
-				new Date(System.currentTimeMillis() + Time.DAY), launchSetId,
-				TestPropsValues.getUserId()));
-		_assertScheduledDateAndStatus(
-			date, WorkflowConstants.STATUS_SCHEDULED, launchSetId);
-
-		// Failed launch set
-
-		_failedLaunchSetObjectEntry = _addFailedLaunchSetObjectEntry();
-
-		long failedLaunchSetId = _failedLaunchSetObjectEntry.getObjectEntryId();
-
-		Assert.assertThrows(
-			PortalException.class,
-			() -> _launchSetPublisher.schedulePublish(
-				new Date(System.currentTimeMillis() - Time.DAY),
-				failedLaunchSetId, TestPropsValues.getUserId()));
-
-		_assertPublishErrorsCount(1, failedLaunchSetId);
-		_assertScheduledDateAndStatus(
-			null, WorkflowConstants.STATUS_DRAFT, failedLaunchSetId);
-
-		date = new Date(System.currentTimeMillis() + Time.DAY);
-
-		_launchSetPublisher.schedulePublish(
-			date, failedLaunchSetId, TestPropsValues.getUserId());
-
-		_assertPublishErrorsCount(0, failedLaunchSetId);
-		_assertScheduledDateAndStatus(
-			date, WorkflowConstants.STATUS_SCHEDULED, failedLaunchSetId);
-
-		// Failed launch set that was scheduled
-
-		ObjectEntry rescheduledLaunchSetObjectEntry =
-			_addLaunchSetObjectEntry();
-
-		long rescheduledLaunchSetId =
-			rescheduledLaunchSetObjectEntry.getObjectEntryId();
-
-		String className = RandomTestUtil.randomString();
-
-		ObjectEntry rescheduledLaunchEntryObjectEntry =
-			_addLaunchEntryObjectEntry(
-				rescheduledLaunchSetId, className, RandomTestUtil.randomInt(),
-				RandomTestUtil.randomString());
-
-		_launchSetPublisher.schedulePublish(
-			new Date(System.currentTimeMillis() + Time.DAY),
-			rescheduledLaunchSetId, TestPropsValues.getUserId());
-
-		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
-				_BACKGROUND_TASK_EXECUTOR_CLASS_NAME, LoggerTestUtil.WARN)) {
-
-			_launchSetPublisher.publish(
-				rescheduledLaunchSetId, TestPropsValues.getUserId());
-
-			_assertLogEntries(
-				PortalException.class,
-				"No launch entry manager exists for " + className,
-				rescheduledLaunchEntryObjectEntry, rescheduledLaunchSetId,
-				logCapture);
-		}
-
-		_assertPublishErrorsCount(1, rescheduledLaunchSetId);
-
-		date = new Date(System.currentTimeMillis() + (2 * Time.DAY));
-
-		_launchSetPublisher.schedulePublish(
-			date, rescheduledLaunchSetId, TestPropsValues.getUserId());
-
-		_assertScheduledDateAndStatus(
-			date, WorkflowConstants.STATUS_SCHEDULED, rescheduledLaunchSetId);
-
-		_launchSetPublisher.unschedulePublish(rescheduledLaunchSetId);
-
-		_assertScheduledDateAndStatus(
-			null, WorkflowConstants.STATUS_DRAFT, rescheduledLaunchSetId);
-
-		// Launch set that is being published
-
-		ObjectEntry publishingLaunchSetObjectEntry = _addLaunchSetObjectEntry();
-
-		long publishingLaunchSetId =
-			publishingLaunchSetObjectEntry.getObjectEntryId();
-
-		TransactionInvokerUtil.invoke(
-			_transactionConfig,
-			() -> {
-				_launchSetPublisher.publish(
-					publishingLaunchSetId, TestPropsValues.getUserId());
-
-				PortalException portalException = Assert.assertThrows(
-					PortalException.class,
-					() -> _launchSetPublisher.schedulePublish(
-						new Date(System.currentTimeMillis() + Time.DAY),
-						publishingLaunchSetId, TestPropsValues.getUserId()));
-
-				Assert.assertEquals(
-					"Launch set " + publishingLaunchSetId +
-						" is already being published",
-					portalException.getMessage());
-
-				_assertScheduledDateAndStatus(
-					null, WorkflowConstants.STATUS_DRAFT,
-					publishingLaunchSetId);
-
-				return null;
-			});
+		_testSchedulePublishWithDraftLaunchSet();
+		_testSchedulePublishWithFailedLaunchSet();
+		_testSchedulePublishWithLaunchEntryObjectEntry();
+		_testSchedulePublishWithLaunchSetBeingPublished();
+		_testSchedulePublishWithScheduledFailedLaunchSet();
 	}
 
 	@Test
 	public void testUnschedulePublish() throws Exception {
-		long launchSetId = _launchSetObjectEntry.getObjectEntryId();
-
-		ObjectEntry launchEntryObjectEntry = _addLaunchEntryObjectEntry(
-			launchSetId, RandomTestUtil.randomString(),
-			RandomTestUtil.randomInt(), RandomTestUtil.randomString());
-
-		Assert.assertThrows(
-			PortalException.class,
-			() -> _launchSetPublisher.unschedulePublish(
-				launchEntryObjectEntry.getObjectEntryId()));
-
-		_launchSetPublisher.unschedulePublish(launchSetId);
-
-		_assertScheduledDateAndStatus(
-			null, WorkflowConstants.STATUS_DRAFT, launchSetId);
-
-		_launchSetPublisher.schedulePublish(
-			new Date(System.currentTimeMillis() + Time.DAY), launchSetId,
-			TestPropsValues.getUserId());
-
-		_launchSetPublisher.unschedulePublish(launchSetId);
-
-		_assertScheduledDateAndStatus(
-			null, WorkflowConstants.STATUS_DRAFT, launchSetId);
-
-		Date date = new Date(System.currentTimeMillis() + Time.WEEK);
-
-		_launchSetPublisher.schedulePublish(
-			date, launchSetId, TestPropsValues.getUserId());
-
-		_assertScheduledDateAndStatus(
-			date, WorkflowConstants.STATUS_SCHEDULED, launchSetId);
-
-		// Failed launch set
-
-		ObjectEntry failedLaunchSetObjectEntry =
-			_addFailedLaunchSetObjectEntry();
-
-		long failedLaunchSetId = failedLaunchSetObjectEntry.getObjectEntryId();
-
-		_launchSetPublisher.schedulePublish(
-			new Date(System.currentTimeMillis() + Time.DAY), failedLaunchSetId,
-			TestPropsValues.getUserId());
-
-		_launchSetPublisher.unschedulePublish(failedLaunchSetId);
-
-		_assertPublishErrorsCount(0, failedLaunchSetId);
-		_assertScheduledDateAndStatus(
-			null, WorkflowConstants.STATUS_DRAFT, failedLaunchSetId);
-
-		// Launch set that is being published
-
-		ObjectEntry publishingLaunchSetObjectEntry = _addLaunchSetObjectEntry();
-
-		long publishingLaunchSetId =
-			publishingLaunchSetObjectEntry.getObjectEntryId();
-
-		String publishingClassName = RandomTestUtil.randomString();
-
-		ObjectEntry publishingLaunchEntryObjectEntry =
-			_addLaunchEntryObjectEntry(
-				publishingLaunchSetId, publishingClassName,
-				RandomTestUtil.randomInt(), null);
-
-		_launchSetPublisher.schedulePublish(
-			new Date(System.currentTimeMillis() + Time.DAY),
-			publishingLaunchSetId, TestPropsValues.getUserId());
-
-		AtomicReference<PortalException> portalExceptionAtomicReference =
-			new AtomicReference<>();
-		String publishingMessage = RandomTestUtil.randomString();
-
-		ServiceRegistration<LaunchEntryManager> serviceRegistration =
-			_registerLaunchEntryManager(
-				publishingClassName,
-				() -> {
-					portalExceptionAtomicReference.set(
-						Assert.assertThrows(
-							PortalException.class,
-							() -> _launchSetPublisher.unschedulePublish(
-								publishingLaunchSetId)));
-
-					throw new PortalException(publishingMessage);
-				});
-
-		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
-				_BACKGROUND_TASK_EXECUTOR_CLASS_NAME, LoggerTestUtil.WARN)) {
-
-			_launchSetPublisher.publish(
-				publishingLaunchSetId, TestPropsValues.getUserId());
-
-			_assertLogEntries(
-				PortalException.class, publishingMessage,
-				publishingLaunchEntryObjectEntry, publishingLaunchSetId,
-				logCapture);
-		}
-		finally {
-			serviceRegistration.unregister();
-		}
-
-		PortalException portalException = portalExceptionAtomicReference.get();
-
-		Assert.assertEquals(
-			"Launch set " + publishingLaunchSetId +
-				" is already being published",
-			portalException.getMessage());
-
-		_launchSetPublisher.unschedulePublish(publishingLaunchSetId);
+		_testUnschedulePublishWithDraftLaunchSet();
+		_testUnschedulePublishWithFailedLaunchSet();
+		_testUnschedulePublishWithLaunchEntryObjectEntry();
+		_testUnschedulePublishWithLaunchSetBeingPublished();
+		_testUnschedulePublishWithScheduledLaunchSet();
 	}
 
 	private ObjectEntry _addFailedLaunchSetObjectEntry() throws Exception {
@@ -1648,6 +1396,282 @@ public class LaunchSetPublisherTest {
 		_assertBackgroundTaskStatuses(launchSetId);
 	}
 
+	private void _testSchedulePublishWithDraftLaunchSet() throws Exception {
+		long launchSetId = _launchSetObjectEntry.getObjectEntryId();
+
+		Assert.assertThrows(
+			SchedulerException.class,
+			() -> _launchSetPublisher.schedulePublish(
+				new Date(System.currentTimeMillis() + (Time.SECOND * 30)),
+				launchSetId, TestPropsValues.getUserId()));
+		Assert.assertThrows(
+			SchedulerException.class,
+			() -> _launchSetPublisher.schedulePublish(
+				new Date(System.currentTimeMillis() - Time.MINUTE), launchSetId,
+				TestPropsValues.getUserId()));
+		Assert.assertThrows(
+			SchedulerException.class,
+			() -> _launchSetPublisher.schedulePublish(
+				null, launchSetId, TestPropsValues.getUserId()));
+
+		_assertScheduledDateAndStatus(
+			null, WorkflowConstants.STATUS_DRAFT, launchSetId);
+
+		Date date = new Date(System.currentTimeMillis() + (Time.MINUTE * 2));
+
+		_launchSetPublisher.schedulePublish(
+			date, launchSetId, TestPropsValues.getUserId());
+
+		_assertScheduledDateAndStatus(
+			date, WorkflowConstants.STATUS_SCHEDULED, launchSetId);
+
+		Assert.assertThrows(
+			PortalException.class,
+			() -> _launchSetPublisher.schedulePublish(
+				new Date(System.currentTimeMillis() + Time.DAY), launchSetId,
+				TestPropsValues.getUserId()));
+		_assertScheduledDateAndStatus(
+			date, WorkflowConstants.STATUS_SCHEDULED, launchSetId);
+	}
+
+	private void _testSchedulePublishWithFailedLaunchSet() throws Exception {
+		ObjectEntry launchSetObjectEntry = _addFailedLaunchSetObjectEntry();
+
+		long launchSetId = launchSetObjectEntry.getObjectEntryId();
+
+		Assert.assertThrows(
+			PortalException.class,
+			() -> _launchSetPublisher.schedulePublish(
+				new Date(System.currentTimeMillis() - Time.DAY), launchSetId,
+				TestPropsValues.getUserId()));
+
+		_assertPublishErrorsCount(1, launchSetId);
+		_assertScheduledDateAndStatus(
+			null, WorkflowConstants.STATUS_DRAFT, launchSetId);
+
+		Date date = new Date(System.currentTimeMillis() + Time.DAY);
+
+		_launchSetPublisher.schedulePublish(
+			date, launchSetId, TestPropsValues.getUserId());
+
+		_assertPublishErrorsCount(0, launchSetId);
+		_assertScheduledDateAndStatus(
+			date, WorkflowConstants.STATUS_SCHEDULED, launchSetId);
+
+		_launchSetPublisher.unschedulePublish(launchSetId);
+	}
+
+	private void _testSchedulePublishWithLaunchEntryObjectEntry()
+		throws Exception {
+
+		long launchSetId = _launchSetObjectEntry.getObjectEntryId();
+
+		ObjectEntry launchEntryObjectEntry = _addLaunchEntryObjectEntry(
+			launchSetId, RandomTestUtil.randomString(),
+			RandomTestUtil.randomInt(), RandomTestUtil.randomString());
+
+		Assert.assertThrows(
+			PortalException.class,
+			() -> _launchSetPublisher.schedulePublish(
+				new Date(System.currentTimeMillis() + Time.DAY),
+				launchEntryObjectEntry.getObjectEntryId(),
+				TestPropsValues.getUserId()));
+	}
+
+	private void _testSchedulePublishWithLaunchSetBeingPublished()
+		throws Throwable {
+
+		ObjectEntry launchSetObjectEntry = _addLaunchSetObjectEntry();
+
+		long launchSetId = launchSetObjectEntry.getObjectEntryId();
+
+		TransactionInvokerUtil.invoke(
+			_transactionConfig,
+			() -> {
+				_launchSetPublisher.publish(
+					launchSetId, TestPropsValues.getUserId());
+
+				PortalException portalException = Assert.assertThrows(
+					PortalException.class,
+					() -> _launchSetPublisher.schedulePublish(
+						new Date(System.currentTimeMillis() + Time.DAY),
+						launchSetId, TestPropsValues.getUserId()));
+
+				Assert.assertEquals(
+					"Launch set " + launchSetId + " is already being published",
+					portalException.getMessage());
+
+				_assertScheduledDateAndStatus(
+					null, WorkflowConstants.STATUS_DRAFT, launchSetId);
+
+				return null;
+			});
+	}
+
+	private void _testSchedulePublishWithScheduledFailedLaunchSet()
+		throws Exception {
+
+		ObjectEntry launchSetObjectEntry = _addLaunchSetObjectEntry();
+
+		long launchSetId = launchSetObjectEntry.getObjectEntryId();
+
+		String className = RandomTestUtil.randomString();
+
+		ObjectEntry launchEntryObjectEntry = _addLaunchEntryObjectEntry(
+			launchSetId, className, RandomTestUtil.randomInt(),
+			RandomTestUtil.randomString());
+
+		_launchSetPublisher.schedulePublish(
+			new Date(System.currentTimeMillis() + Time.DAY), launchSetId,
+			TestPropsValues.getUserId());
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				_BACKGROUND_TASK_EXECUTOR_CLASS_NAME, LoggerTestUtil.WARN)) {
+
+			_launchSetPublisher.publish(
+				launchSetId, TestPropsValues.getUserId());
+
+			_assertLogEntries(
+				PortalException.class,
+				"No launch entry manager exists for " + className,
+				launchEntryObjectEntry, launchSetId, logCapture);
+		}
+
+		_assertPublishErrorsCount(1, launchSetId);
+
+		Date date = new Date(System.currentTimeMillis() + (2 * Time.DAY));
+
+		_launchSetPublisher.schedulePublish(
+			date, launchSetId, TestPropsValues.getUserId());
+
+		_assertScheduledDateAndStatus(
+			date, WorkflowConstants.STATUS_SCHEDULED, launchSetId);
+
+		_launchSetPublisher.unschedulePublish(launchSetId);
+
+		_assertScheduledDateAndStatus(
+			null, WorkflowConstants.STATUS_DRAFT, launchSetId);
+	}
+
+	private void _testUnschedulePublishWithDraftLaunchSet() throws Exception {
+		long launchSetId = _launchSetObjectEntry.getObjectEntryId();
+
+		_launchSetPublisher.unschedulePublish(launchSetId);
+
+		_assertScheduledDateAndStatus(
+			null, WorkflowConstants.STATUS_DRAFT, launchSetId);
+	}
+
+	private void _testUnschedulePublishWithFailedLaunchSet() throws Exception {
+		ObjectEntry launchSetObjectEntry = _addFailedLaunchSetObjectEntry();
+
+		long launchSetId = launchSetObjectEntry.getObjectEntryId();
+
+		_launchSetPublisher.schedulePublish(
+			new Date(System.currentTimeMillis() + Time.DAY), launchSetId,
+			TestPropsValues.getUserId());
+
+		_launchSetPublisher.unschedulePublish(launchSetId);
+
+		_assertPublishErrorsCount(0, launchSetId);
+		_assertScheduledDateAndStatus(
+			null, WorkflowConstants.STATUS_DRAFT, launchSetId);
+	}
+
+	private void _testUnschedulePublishWithLaunchEntryObjectEntry()
+		throws Exception {
+
+		long launchSetId = _launchSetObjectEntry.getObjectEntryId();
+
+		ObjectEntry launchEntryObjectEntry = _addLaunchEntryObjectEntry(
+			launchSetId, RandomTestUtil.randomString(),
+			RandomTestUtil.randomInt(), RandomTestUtil.randomString());
+
+		Assert.assertThrows(
+			PortalException.class,
+			() -> _launchSetPublisher.unschedulePublish(
+				launchEntryObjectEntry.getObjectEntryId()));
+	}
+
+	private void _testUnschedulePublishWithLaunchSetBeingPublished()
+		throws Exception {
+
+		ObjectEntry launchSetObjectEntry = _addLaunchSetObjectEntry();
+
+		long launchSetId = launchSetObjectEntry.getObjectEntryId();
+
+		String className = RandomTestUtil.randomString();
+
+		ObjectEntry launchEntryObjectEntry = _addLaunchEntryObjectEntry(
+			launchSetId, className, RandomTestUtil.randomInt(), null);
+
+		_launchSetPublisher.schedulePublish(
+			new Date(System.currentTimeMillis() + Time.DAY), launchSetId,
+			TestPropsValues.getUserId());
+
+		AtomicReference<PortalException> portalExceptionAtomicReference =
+			new AtomicReference<>();
+		String message = RandomTestUtil.randomString();
+
+		ServiceRegistration<LaunchEntryManager> serviceRegistration =
+			_registerLaunchEntryManager(
+				className,
+				() -> {
+					portalExceptionAtomicReference.set(
+						Assert.assertThrows(
+							PortalException.class,
+							() -> _launchSetPublisher.unschedulePublish(
+								launchSetId)));
+
+					throw new PortalException(message);
+				});
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				_BACKGROUND_TASK_EXECUTOR_CLASS_NAME, LoggerTestUtil.WARN)) {
+
+			_launchSetPublisher.publish(
+				launchSetId, TestPropsValues.getUserId());
+
+			_assertLogEntries(
+				PortalException.class, message, launchEntryObjectEntry,
+				launchSetId, logCapture);
+		}
+		finally {
+			serviceRegistration.unregister();
+		}
+
+		PortalException portalException = portalExceptionAtomicReference.get();
+
+		Assert.assertEquals(
+			"Launch set " + launchSetId + " is already being published",
+			portalException.getMessage());
+
+		_launchSetPublisher.unschedulePublish(launchSetId);
+	}
+
+	private void _testUnschedulePublishWithScheduledLaunchSet()
+		throws Exception {
+
+		long launchSetId = _launchSetObjectEntry.getObjectEntryId();
+
+		_launchSetPublisher.schedulePublish(
+			new Date(System.currentTimeMillis() + Time.DAY), launchSetId,
+			TestPropsValues.getUserId());
+
+		_launchSetPublisher.unschedulePublish(launchSetId);
+
+		_assertScheduledDateAndStatus(
+			null, WorkflowConstants.STATUS_DRAFT, launchSetId);
+
+		Date date = new Date(System.currentTimeMillis() + Time.WEEK);
+
+		_launchSetPublisher.schedulePublish(
+			date, launchSetId, TestPropsValues.getUserId());
+
+		_assertScheduledDateAndStatus(
+			date, WorkflowConstants.STATUS_SCHEDULED, launchSetId);
+	}
+
 	private long _updateLaunchSetDraft(
 			ObjectEntry launchEntryObjectEntry, String title)
 		throws Exception {
@@ -1694,7 +1718,6 @@ public class LaunchSetPublisherTest {
 	@Inject
 	private BackgroundTaskManager _backgroundTaskManager;
 
-	private ObjectEntry _failedLaunchSetObjectEntry;
 	private Group _group;
 
 	@Inject
