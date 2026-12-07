@@ -22,7 +22,7 @@ export interface AssetLibrary {
 	url: string;
 }
 
-interface SpacesNavigationProps {
+export interface SpacesNavigationProps {
 	allSpacesActive: boolean;
 	allSpacesURL: string;
 	assetLibraries: AssetLibrary[];

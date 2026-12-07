@@ -120,12 +120,9 @@ describe('CMSSidebar', () => {
 					<span class="inline-item">open</span>
 					<span class="hide inline-item">closed</span>
 				</button>
-				<img alt="" src="/logo.svg" />
 				<h1 class="cms-title">Liferay CMS</h1>
 			</nav>`
 		);
-
-		jest.spyOn(Liferay, 'fire');
 
 		Liferay.Util = {
 			...Liferay.Util,
@@ -148,8 +145,6 @@ describe('CMSSidebar', () => {
 		);
 
 		document.querySelector('.cms-control-menu')?.remove();
-
-		jest.restoreAllMocks();
 
 		Liferay.Util = util;
 	});
@@ -244,8 +239,6 @@ describe('CMSSidebar', () => {
 
 		await userEvent.click(trigger);
 
-		expect(Liferay.fire).toHaveBeenCalledWith('cmsSidebarStateRequested', {
-			visible: true,
-		});
+		expect(trigger).toHaveAttribute('aria-expanded', 'true');
 	});
 });

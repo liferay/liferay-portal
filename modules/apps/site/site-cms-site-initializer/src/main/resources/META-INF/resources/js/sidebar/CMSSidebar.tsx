@@ -20,11 +20,13 @@ import {
 	useUnifiedSidebarShortcut,
 } from 'frontend-js-components-web';
 import {navigate, sub} from 'frontend-js-web';
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 
 import EnterpriseProductMenuBanner from '../common/components/EnterpriseProductMenuBanner';
 import SpaceSticker from '../common/components/SpaceSticker';
 import {LogoColor} from '../common/types/Space';
+
+import type {SpacesNavigationProps} from '../main_view/spaces_navigation/SpacesNavigation';
 
 interface CMSSidebarItem extends UnifiedSidebarItem {
 	items?: Array<CMSSidebarItem>;
@@ -52,22 +54,7 @@ type Section =
 	  }
 	| {
 			key: string;
-			props: {
-				allSpacesActive: boolean;
-				allSpacesURL: string;
-				assetLibraries: Array<{
-					active?: boolean;
-					id: number;
-					name: string;
-					settings?: {
-						logoColor?: string;
-					};
-					url: string;
-				}>;
-				assetLibrariesCount: number;
-				newSpaceURL: string;
-				showAddButton: boolean;
-			};
+			props: SpacesNavigationProps;
 			type: 'spaces';
 	  };
 
@@ -83,8 +70,6 @@ type Props = {
 };
 
 const SPACES_ITEM_ID = 'spaces';
-
-const STATE_REQUESTED_EVENT_NAME = 'cmsSidebarStateRequested';
 
 const TRIGGER_SELECTOR = '.cms-control-menu .sidebar-toggle';
 
@@ -105,6 +90,12 @@ function getPageBar() {
 function getTrigger() {
 	return document.querySelector<HTMLButtonElement>(TRIGGER_SELECTOR);
 }
+
+const TRIGGER_REF = {
+	get current() {
+		return getTrigger();
+	},
+};
 
 function usePageBar() {
 	const [pageBar, setPageBar] = useState(getPageBar);
@@ -152,6 +143,55 @@ function toNavigationItems(
 	}));
 }
 
+function getSpacesItem(
+	{
+		allSpacesURL,
+		assetLibraries,
+		assetLibrariesCount,
+		newSpaceURL,
+		showAddButton,
+	}: SpacesNavigationProps,
+	preview: boolean
+): CMSSidebarItem {
+	return {
+		id: SPACES_ITEM_ID,
+		items: [
+			...assetLibraries.map((assetLibrary) => ({
+				href: assetLibrary.url,
+				id: `space-${assetLibrary.id}`,
+				label: assetLibrary.name,
+				logoColor: assetLibrary.settings?.logoColor as LogoColor,
+			})),
+			{
+				href: allSpacesURL,
+				id: 'all-spaces',
+				label: sub(
+					Liferay.Language.get('all-spaces-x'),
+					assetLibrariesCount
+				),
+				leadingIcon: 'box-container',
+			},
+		],
+		label: Liferay.Language.get('spaces'),
+		menubarAction: showAddButton
+			? {
+					'aria-label': Liferay.Language.get('add-space'),
+					'onClick': (event) => {
+						event.preventDefault();
+						event.stopPropagation();
+
+						if (!preview) {
+							navigate(newSpaceURL);
+						}
+					},
+					'role': 'menuitem',
+					'symbol': 'plus',
+					'title': Liferay.Language.get('add-space'),
+				}
+			: undefined,
+	};
+}
+
 function getNavigation(sections: Array<Section>, preview: boolean) {
 	let active = '';
 	const expandedKeys: Array<string> = [];
@@ -159,65 +199,22 @@ function getNavigation(sections: Array<Section>, preview: boolean) {
 
 	sections.forEach((section) => {
 		if (section.type === 'spaces') {
-			const {
-				allSpacesActive,
-				allSpacesURL,
-				assetLibraries,
-				assetLibrariesCount,
-				newSpaceURL,
-				showAddButton,
-			} = section.props;
+			const {allSpacesActive, assetLibraries} = section.props;
 
-			assetLibraries.forEach((assetLibrary) => {
-				if (assetLibrary.active) {
-					active = `space-${assetLibrary.id}`;
-				}
-			});
+			const activeAssetLibrary = assetLibraries.find(
+				(assetLibrary) => assetLibrary.active
+			);
 
 			if (allSpacesActive) {
 				active = 'all-spaces';
 			}
+			else if (activeAssetLibrary) {
+				active = `space-${activeAssetLibrary.id}`;
+			}
 
 			expandedKeys.push(SPACES_ITEM_ID);
 
-			items.push({
-				id: SPACES_ITEM_ID,
-				items: [
-					...assetLibraries.map((assetLibrary) => ({
-						href: assetLibrary.url,
-						id: `space-${assetLibrary.id}`,
-						label: assetLibrary.name,
-						logoColor: assetLibrary.settings
-							?.logoColor as LogoColor,
-					})),
-					{
-						href: allSpacesURL,
-						id: 'all-spaces',
-						label: sub(
-							Liferay.Language.get('all-spaces-x'),
-							assetLibrariesCount
-						),
-						leadingIcon: 'box-container',
-					},
-				],
-				label: Liferay.Language.get('spaces'),
-				menubarAction: showAddButton
-					? {
-							'aria-label': Liferay.Language.get('add-space'),
-							'onClick': (event) => {
-								event.preventDefault();
-								event.stopPropagation();
-
-								if (!preview) {
-									navigate(newSpaceURL);
-								}
-							},
-							'role': 'menuitem',
-							'symbol': 'plus',
-							'title': Liferay.Language.get('add-space'),
-						}
-					: undefined,
-			});
+			items.push(getSpacesItem(section.props, preview));
 
 			return;
 		}
@@ -260,21 +257,10 @@ export default function CMSSidebar({
 		readyEventName: 'cmsSidebarReady',
 		sessionKey: sidebarStateSessionKey,
 		stateChangedEventName: 'cmsSidebarStateChanged',
-		stateRequestedEventName: STATE_REQUESTED_EVENT_NAME,
+		stateRequestedEventName: 'cmsSidebarStateRequested',
 	});
 
 	const pageBar = usePageBar();
-
-	const triggerRef = useMemo(
-		() => ({
-			get current() {
-				return getTrigger();
-			},
-		}),
-		[]
-	);
-
-	const visibleRef = useRef(visible);
 
 	useEffect(function removeSkeleton() {
 		document.querySelector('.cms-sidebar-skeleton')?.remove();
@@ -338,9 +324,7 @@ export default function CMSSidebar({
 
 				event.stopPropagation();
 
-				Liferay.fire(STATE_REQUESTED_EVENT_NAME, {
-					visible: !visibleRef.current,
-				});
+				updateVisible(!visible);
 			};
 
 			document.addEventListener('click', handleClick, {capture: true});
@@ -350,13 +334,11 @@ export default function CMSSidebar({
 					capture: true,
 				});
 		},
-		[preview]
+		[preview, updateVisible, visible]
 	);
 
 	useEffect(
 		function syncTrigger() {
-			visibleRef.current = visible;
-
 			const trigger = getTrigger();
 
 			if (!trigger || preview) {
@@ -389,7 +371,7 @@ export default function CMSSidebar({
 	);
 
 	const trackFocus = useUnifiedSidebarFocusReturn({
-		buttonRef: triggerRef,
+		buttonRef: TRIGGER_REF,
 		navigationId,
 		visible,
 	});
@@ -464,11 +446,8 @@ export default function CMSSidebar({
 					empty={!numberOfResults}
 					expandedKeys={expandedKeys}
 					footer={
-						showBanner && (
-							<div hidden={isFilterActive}>
-								<EnterpriseProductMenuBanner />
-							</div>
-						)
+						showBanner &&
+						!isFilterActive && <EnterpriseProductMenuBanner />
 					}
 					initialExpandedKeys={initialExpandedKeys}
 					items={items}
