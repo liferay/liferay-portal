@@ -185,9 +185,9 @@ public class PlaywrightBatchTestClassGroupTest
 	public void testLoadPlaywrightJSONObjectCachesEachBaseDir()
 		throws Exception {
 
-		File failedPlaywrightBaseDir = temporaryFolder.newFolder();
-
 		Set<File> playwrightBaseDirs = _getPlaywrightBaseDirs();
+
+		File failedPlaywrightBaseDir = temporaryFolder.newFolder();
 
 		playwrightBaseDirs.add(failedPlaywrightBaseDir);
 
@@ -271,11 +271,11 @@ public class PlaywrightBatchTestClassGroupTest
 			playwrightBatchTestClassGroup, "portalGitWorkingDirectory",
 			Mockito.mock(PortalGitWorkingDirectory.class));
 
+		List<Throwable> throwables = new ArrayList<>();
+
 		AntException antException = new AntException();
 
 		File playwrightBaseDir = temporaryFolder.getRoot();
-
-		List<Throwable> throwables = new ArrayList<>();
 
 		try (MockedStatic<AntUtil> antUtilMockedStatic = Mockito.mockStatic(
 				AntUtil.class)) {
@@ -470,16 +470,16 @@ public class PlaywrightBatchTestClassGroupTest
 		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup =
 			Mockito.mock(PlaywrightBatchTestClassGroup.class);
 
+		Mockito.doCallRealMethod(
+		).when(
+			playwrightBatchTestClassGroup
+		).setTestClasses();
+
 		Mockito.doReturn(
 			playwrightBaseDir
 		).when(
 			playwrightBatchTestClassGroup
 		).getPlaywrightBaseDir();
-
-		Mockito.doCallRealMethod(
-		).when(
-			playwrightBatchTestClassGroup
-		).setTestClasses();
 
 		try {
 			playwrightBatchTestClassGroup.setTestClasses();

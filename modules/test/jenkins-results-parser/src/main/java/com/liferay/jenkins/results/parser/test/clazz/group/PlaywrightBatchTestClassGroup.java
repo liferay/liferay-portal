@@ -1016,9 +1016,9 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 				throw runtimeException;
 			}
 
-			String playwrightArgs = "test --list --reporter=json";
-
 			JSONObject playwrightJSONObject = null;
+
+			String playwrightArgs = "test --list --reporter=json";
 
 			if (_hasRunPlaywrightGradleTask(playwrightBaseDir)) {
 				Retryable<JSONObject> retryable = new Retryable<JSONObject>(
