@@ -6702,6 +6702,14 @@
 	},
 	{
 		"classNames": [
+			"MailMessage"
+		],
+		"from": "addFileAttachment(File paramName)",
+		"hasMessage": true,
+		"issueKey": "LPD-119589"
+	},
+	{
+		"classNames": [
 			"ClassNameLocalService",
 			"ClassNameLocalServiceUtil",
 			"ClassNameLocalServiceWrapper",
