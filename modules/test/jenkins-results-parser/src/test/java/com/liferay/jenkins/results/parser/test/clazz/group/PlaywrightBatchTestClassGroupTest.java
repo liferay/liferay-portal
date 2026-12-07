@@ -283,8 +283,6 @@ public class PlaywrightBatchTestClassGroupTest
 
 		AntException antException = new AntException();
 
-		File playwrightBaseDir = temporaryFolder.getRoot();
-
 		try (MockedStatic<AntUtil> antUtilMockedStatic = Mockito.mockStatic(
 				AntUtil.class)) {
 
@@ -296,6 +294,8 @@ public class PlaywrightBatchTestClassGroupTest
 
 			for (int i = 0; i < 2; i++) {
 				try {
+					File playwrightBaseDir = temporaryFolder.getRoot();
+
 					ReflectionTestUtil.invoke(
 						playwrightBatchTestClassGroup,
 						"_loadPlaywrightJSONObject",
@@ -861,10 +861,10 @@ public class PlaywrightBatchTestClassGroupTest
 			for (PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup :
 					playwrightBatchTestClassGroups) {
 
-				File playwrightBaseDir =
-					playwrightBatchTestClassGroup.getPlaywrightBaseDir();
-
 				try {
+					File playwrightBaseDir =
+						playwrightBatchTestClassGroup.getPlaywrightBaseDir();
+
 					loadedPlaywrightJSONObjects.add(
 						ReflectionTestUtil.invoke(
 							playwrightBatchTestClassGroup,
