@@ -85,6 +85,7 @@ public class CDNPurgeManagerImplTest {
 		ReflectionTestUtil.setFieldValue(
 			_cdnPurgeManagerImpl, "_cdnProviderRegistry",
 			cdnProviderRegistryImpl);
+
 		ReflectionTestUtil.setFieldValue(
 			_cdnPurgeManagerImpl, "_configurationProvider",
 			_configurationProvider);
