@@ -282,7 +282,7 @@ if (editKBArticleDisplayContext.isPortletTitleBasedNavigation()) {
 					LockedKBArticleException lockedKBArticleException = (LockedKBArticleException)errorException;
 					%>
 
-					<liferay-ui:message arguments="<%= lockedKBArticleException.getUserName() %>" key="this-article-is-now-under-control-of-x" translateArguments="<%= false %>" />
+					<liferay-ui:message arguments="<%= HtmlUtil.escape(lockedKBArticleException.getUserName()) %>" key="this-article-is-now-under-control-of-x" translateArguments="<%= false %>" />
 				</liferay-ui:error>
 
 				<liferay-ui:error exception="<%= KBArticleDisplayDateException.class %>" message="please-enter-a-valid-schedule-date" />
