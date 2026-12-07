@@ -122,11 +122,10 @@ public class PIMConnectorFieldMappingsUtil {
 			ObjectEntry pimProductObjectEntry, Map<String, Serializable> values)
 		throws PortalException {
 
+		List<String> pimConnectorChannelFieldValues = new ArrayList<>();
 		ObjectEntry pimFieldMappingRuleObjectEntry =
 			pimFieldMappingRuleObjectEntriesMap.get(
 				pimConnectorChannelField.getName());
-
-		List<String> pimConnectorChannelFieldValues = new ArrayList<>();
 
 		for (ObjectEntry pimFieldMappingObjectEntry :
 				filterObjectEntries(
@@ -594,10 +593,11 @@ public class PIMConnectorFieldMappingsUtil {
 			return null;
 		}
 
+		List<ObjectRelationship> objectRelationships = new ArrayList<>();
+
 		long objectDefinitionId = objectDefinition.getObjectDefinitionId();
 		ObjectFolder objectFolder = _fetchRepeatableGroupsObjectFolder(
 			objectDefinition.getCompanyId());
-		List<ObjectRelationship> objectRelationships = new ArrayList<>();
 
 		for (String name :
 				sourceFieldPathParts.subList(
