@@ -8,6 +8,7 @@ import {Page, expect, mergeTests} from '@playwright/test';
 import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
 import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
+import {systemSettingsPageTest} from '../../../fixtures/systemSettingsPageTest';
 import {createCategories} from '../../../helpers/CreateCategories';
 import {changeManagementToolbarView} from '../../../utils/changeManagementToolbarView';
 import {checkAccessibility} from '../../../utils/checkAccessibility';
@@ -24,7 +25,8 @@ const test = mergeTests(
 	dataApiHelpersTest,
 	isolatedSiteTest,
 	journalPagesTest,
-	loginTest()
+	loginTest(),
+	systemSettingsPageTest
 );
 
 test(
@@ -1043,5 +1045,46 @@ test(
 		await expect(
 			structuresFrame.getByRole('row', {name: `Select ${structureName}`})
 		).toContainText('Asset Library or Space');
+	}
+);
+
+test(
+	'Ensure the new feed form shows the given feed ID',
+	{tag: '@LPD-119250'},
+	async ({journalPage, page, site, systemSettingsPage}) => {
+		await test.step('Allow custom feed IDs', async () => {
+			await systemSettingsPage.goToConfiguration(
+				'com.liferay.journal.web.internal.configuration.JournalWebConfiguration'
+			);
+
+			await systemSettingsPage.checkOption(
+				'Journal Feed Force Autogenerate ID',
+				false
+			);
+
+			await systemSettingsPage.saveAndWaitForAlert();
+		});
+
+		const feedId = '&lt;' + getRandomString() + '&gt;';
+
+		try {
+			await test.step('Ensure the feed ID is shown as given', async () => {
+				await journalPage.gotoAddFeed({
+					newFeedId: feedId,
+					siteUrl: site.friendlyUrlPath,
+				});
+
+				await expect(page.getByLabel('ID', {exact: true})).toHaveValue(
+					feedId
+				);
+			});
+		}
+		finally {
+			await systemSettingsPage.goToConfiguration(
+				'com.liferay.journal.web.internal.configuration.JournalWebConfiguration'
+			);
+
+			await systemSettingsPage.resetToDefaultValues();
+		}
 	}
 );

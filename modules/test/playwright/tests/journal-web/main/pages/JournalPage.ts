@@ -60,6 +60,18 @@ export class JournalPage {
 		);
 	}
 
+	async gotoAddFeed({
+		newFeedId,
+		siteUrl,
+	}: {
+		newFeedId: string;
+		siteUrl: Site['friendlyUrlPath'];
+	}) {
+		await this.page.goto(
+			`/group${siteUrl}${PORTLET_URLS.journal}&${JOURNAL_NAMESPACE}mvcPath=${encodeURIComponent('/edit_feed.jsp')}&${JOURNAL_NAMESPACE}newFeedId=${encodeURIComponent(newFeedId)}`
+		);
+	}
+
 	async gotoFolder({
 		folderId,
 		siteUrl,
