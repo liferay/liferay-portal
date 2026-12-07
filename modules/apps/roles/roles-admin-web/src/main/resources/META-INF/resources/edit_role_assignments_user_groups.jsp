@@ -19,7 +19,7 @@ String displayStyle = (String)request.getAttribute("edit_role_assignments.jsp-di
 	<liferay-ui:search-container-row
 		className="com.liferay.portal.kernel.model.UserGroup"
 		escapedModel="<%= true %>"
-		keyPropertyName="group.groupId"
+		keyPropertyName="groupId"
 		modelVar="userGroup"
 	>
 		<%@ include file="/user_group_columns.jspf" %>
