@@ -7,7 +7,6 @@ package com.liferay.portal.kernel.language;
 
 import com.liferay.petra.concurrent.ConcurrentReferenceKeyHashMap;
 import com.liferay.petra.memory.FinalizeManager;
-import com.liferay.petra.string.StringPool;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -16,6 +15,8 @@ import java.io.Reader;
 
 import java.net.URL;
 import java.net.URLConnection;
+
+import java.nio.charset.StandardCharsets;
 
 import java.util.Locale;
 import java.util.Map;
@@ -69,7 +70,7 @@ public class UTF8Control extends ResourceBundle.Control {
 		try (InputStream inputStream = urlConnection.getInputStream();
 
 			Reader reader = new InputStreamReader(
-				inputStream, StringPool.UTF8)) {
+				inputStream, StandardCharsets.UTF_8)) {
 
 			ResourceBundle resourceBundle = new PropertyResourceBundle(reader);
 
