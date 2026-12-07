@@ -8,6 +8,7 @@ import {
 	ObjectDefinitionAPI,
 	ObjectField,
 	ObjectFieldAPI,
+	ObjectLayoutAPI,
 	ObjectRelationship,
 	ObjectRelationshipAPI,
 } from '@liferay/object-admin-rest-client-js/v1_0';
@@ -4260,6 +4261,158 @@ test.describe('Manage object relationship entries', () => {
 				await expect(
 					page.getByRole('row', {name: /Entry B/})
 				).not.toBeVisible();
+			});
+		}
+	);
+
+	test(
+		'keeps the parent external reference code of a new related entry',
+		{tag: '@LPD-119258'},
+		async ({apiHelpers, page, viewObjectEntriesPage}) => {
+			const parentExternalReferenceCode = `<b>it's ${getRandomString()}</b>`;
+
+			const objectRelationshipTabName = getRandomString();
+
+			const childTextFieldValue = getRandomString();
+
+			const {childObjectDefinition, parentObjectEntry} =
+				await test.step('Add a parent entry with a related object layout tab', async () => {
+					const parentObjectDefinition =
+						await apiHelpers.objectAdmin.postRandomObjectDefinition(
+							{
+								panelCategoryKey: 'control_panel.object',
+								status: {code: 0},
+								titleObjectFieldName: 'textField',
+							}
+						);
+
+					apiHelpers.data.push({
+						id: parentObjectDefinition.id,
+						type: 'objectDefinition',
+					});
+
+					const childObjectDefinition =
+						await apiHelpers.objectAdmin.postRandomObjectDefinition(
+							{
+								panelCategoryKey: 'control_panel.object',
+								status: {code: 0},
+								titleObjectFieldName: 'textField',
+							}
+						);
+
+					apiHelpers.data.push({
+						id: childObjectDefinition.id,
+						type: 'objectDefinition',
+					});
+
+					const objectRelationship = await postObjectRelationship({
+						apiHelpers,
+						objectDefinition1: parentObjectDefinition,
+						objectDefinition2: childObjectDefinition,
+						type: 'oneToMany',
+					});
+
+					const objectLayoutAPIClient =
+						await apiHelpers.buildRestClient(ObjectLayoutAPI);
+
+					await objectLayoutAPIClient.postObjectDefinitionObjectLayout(
+						parentObjectDefinition.id,
+						{
+							defaultObjectLayout: true,
+							name: {en_US: getRandomString()},
+							objectLayoutTabs: [
+								{
+									name: {en_US: getRandomString()},
+									objectLayoutBoxes: [
+										{
+											collapsable: false,
+											name: {en_US: getRandomString()},
+											objectLayoutRows: [
+												{
+													objectLayoutColumns: [
+														{
+															objectFieldName:
+																'textField',
+															priority: 0,
+															size: 12,
+														},
+													],
+													priority: 0,
+												},
+											],
+											priority: 0,
+											type: 'regular',
+										},
+									],
+									priority: 0,
+								},
+								{
+									name: {en_US: objectRelationshipTabName},
+									objectLayoutBoxes: [],
+									objectRelationshipId: objectRelationship.id,
+									priority: 1,
+								},
+							],
+						}
+					);
+
+					const parentObjectEntry =
+						await apiHelpers.objectEntry.postObjectEntry(
+							{
+								externalReferenceCode:
+									parentExternalReferenceCode,
+								textField: getRandomString(),
+							},
+							'c/' +
+								parentObjectDefinition.name.toLowerCase() +
+								's'
+						);
+
+					await viewObjectEntriesPage.goto(
+						parentObjectDefinition.className
+					);
+
+					return {childObjectDefinition, parentObjectEntry};
+				});
+
+			await test.step('Add a related entry from the relationship tab', async () => {
+				await page
+					.getByRole('link', {name: parentObjectEntry.id.toString()})
+					.click();
+
+				await page
+					.getByRole('link', {name: objectRelationshipTabName})
+					.click();
+
+				await clickAndExpectToBeVisible({
+					autoClick: true,
+					target: page.getByRole('menuitem', {name: 'Create New'}),
+					trigger: page.getByRole('button', {name: 'New'}).first(),
+				});
+
+				await viewObjectEntriesPage.fillObjectEntry({
+					objectFieldLabel: 'textField',
+					objectFieldValue: childTextFieldValue,
+				});
+
+				await viewObjectEntriesPage.saveObjectEntryButton.click();
+			});
+
+			await test.step('Ensure the related entry stores the parent external reference code as text', async () => {
+				await waitForAlert(page);
+
+				const {items} =
+					await apiHelpers.objectEntry.getObjectDefinitionObjectEntries(
+						'c/' + childObjectDefinition.name.toLowerCase() + 's'
+					);
+
+				expect(items).toHaveLength(1);
+
+				expect(items[0].textField).toBe(childTextFieldValue);
+
+				expect(Object.values(items[0])).toContain(
+					parentExternalReferenceCode
+				);
 			});
 		}
 	);
