@@ -28,6 +28,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.settings.LocalizedValuesMap;
 import com.liferay.portal.kernel.util.EscapableObject;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PwdGenerator;
 
@@ -170,7 +171,8 @@ public class SendMFAEmailOTPMVCResourceCommand implements MVCResourceCommand {
 			mfaEmailOTPConfiguration.otpSize());
 
 		httpSession.setAttribute(
-			MFAEmailOTPWebKeys.MFA_EMAIL_OTP, generatedMFAEmailOTP);
+			MFAEmailOTPWebKeys.MFA_EMAIL_OTP,
+			new ObjectValuePair<>(mfaEmailOTPUserId, generatedMFAEmailOTP));
 
 		httpSession.setAttribute(
 			MFAEmailOTPWebKeys.MFA_EMAIL_OTP_SET_AT_TIME,
