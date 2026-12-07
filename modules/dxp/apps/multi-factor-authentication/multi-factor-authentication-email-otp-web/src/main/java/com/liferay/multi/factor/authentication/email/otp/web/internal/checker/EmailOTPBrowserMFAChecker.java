@@ -227,9 +227,9 @@ public class EmailOTPBrowserMFAChecker implements BrowserMFAChecker {
 		String alias = emailAddress.substring(0, emailAddress.indexOf('@'));
 
 		int maskLength = Math.max(
-			(int)Math.ceil(alias.length() / 2.0), Math.min(3, alias.length()));
+			Math.ceilDiv(alias.length(), 2), Math.min(3, alias.length()));
 
-		int startIndex = (int)Math.ceil((alias.length() - maskLength) / 2.0);
+		int startIndex = Math.ceilDiv(alias.length() - maskLength, 2);
 
 		int endIndex = startIndex + maskLength;
 

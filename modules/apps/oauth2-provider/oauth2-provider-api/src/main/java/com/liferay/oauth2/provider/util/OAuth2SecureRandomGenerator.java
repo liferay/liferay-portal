@@ -32,7 +32,7 @@ public class OAuth2SecureRandomGenerator {
 	protected static String generateSecureRandomString() {
 		int size = 16;
 
-		int count = (int)Math.ceil((double)size / 8);
+		int count = Math.ceilDiv(size, 8);
 
 		byte[] buffer = new byte[count * 8];
 

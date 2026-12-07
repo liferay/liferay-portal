@@ -69,7 +69,7 @@ public class DefaultBearerTokenProvider implements BearerTokenProvider {
 			throw new IllegalArgumentException("Token key size is less than 0");
 		}
 
-		int count = (int)Math.ceil((double)size / 8);
+		int count = Math.ceilDiv(size, 8);
 
 		byte[] buffer = new byte[count * 8];
 

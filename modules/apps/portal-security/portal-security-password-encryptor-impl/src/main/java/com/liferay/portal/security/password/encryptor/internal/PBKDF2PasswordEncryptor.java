@@ -138,8 +138,7 @@ public class PBKDF2PasswordEncryptor implements PasswordEncryptor {
 
 			System.arraycopy(saltBytes, 0, blockBytes, 0, saltBytes.length);
 
-			int blockCount = (int)Math.ceil(
-				(double)derivedKeyLength / macLength);
+			int blockCount = Math.ceilDiv(derivedKeyLength, macLength);
 			int offset = 0;
 
 			nextMacBytes = new byte[macLength];
@@ -236,9 +235,8 @@ public class PBKDF2PasswordEncryptor implements PasswordEncryptor {
 					_keySize = byteBuffer.getInt();
 					_rounds = byteBuffer.getInt();
 
-					_saltBytes = new byte
-						[length - (2 * 4) -
-							(int)Math.ceil((double)_keySize / 8)];
+					_saltBytes =
+						new byte[length - (2 * 4) - Math.ceilDiv(_keySize, 8)];
 
 					byteBuffer.get(_saltBytes);
 				}

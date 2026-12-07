@@ -46,7 +46,7 @@ public class MFATimeBasedOTPUtil {
 				MFA_TIMEBASED_OTP_FIPS_ALGORITHM_KEY_SIZE_MIN);
 		}
 
-		int count = (int)Math.ceil((double)algorithmKeySize / 8);
+		int count = Math.ceilDiv(algorithmKeySize, 8);
 
 		byte[] buffer = new byte[count * 8];
 

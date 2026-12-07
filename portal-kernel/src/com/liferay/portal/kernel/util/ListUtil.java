@@ -171,8 +171,8 @@ public class ListUtil {
 		int count = countSupplier.get();
 		int delta = end - start;
 
-		int pageCount = (count / delta) + (((count % delta) == 0) ? 0 : 1);
-		int pageIndex = (int)Math.ceil((double)start / delta);
+		int pageCount = Math.ceilDiv(count, delta);
+		int pageIndex = Math.ceilDiv(start, delta);
 
 		int pageSize = end - start;
 

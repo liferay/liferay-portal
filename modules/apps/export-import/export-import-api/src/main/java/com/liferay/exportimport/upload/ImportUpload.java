@@ -54,7 +54,7 @@ public class ImportUpload {
 	}
 
 	public int getTotalChunksCount() {
-		return (int)((_size + _chunkSize - 1) / _chunkSize);
+		return (int)Math.ceilDiv(_size, _chunkSize);
 	}
 
 	public int getUploadedChunksCount() {

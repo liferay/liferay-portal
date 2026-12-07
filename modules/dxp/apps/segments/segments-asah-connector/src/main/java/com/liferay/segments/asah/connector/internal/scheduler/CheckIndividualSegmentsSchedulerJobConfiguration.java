@@ -384,7 +384,7 @@ public class CheckIndividualSegmentsSchedulerJobConfiguration
 			_analyticsSettingsManager.getAnalyticsConfiguration(
 				segmentsEntry.getCompanyId());
 
-		int totalPages = (int)Math.ceil((double)totalElements / _DELTA);
+		int totalPages = Math.ceilDiv(totalElements, _DELTA);
 
 		int curPage = 1;
 

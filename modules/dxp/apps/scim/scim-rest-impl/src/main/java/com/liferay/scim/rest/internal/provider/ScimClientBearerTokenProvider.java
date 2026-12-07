@@ -33,7 +33,7 @@ public class ScimClientBearerTokenProvider implements BearerTokenProvider {
 			throw new IllegalArgumentException("Size is less than 0");
 		}
 
-		int count = (int)Math.ceil((double)size / 8);
+		int count = Math.ceilDiv(size, 8);
 
 		byte[] bytes = new byte[count * 8];
 
