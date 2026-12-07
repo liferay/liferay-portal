@@ -736,6 +736,8 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 			company.getCompanyId(), company.getLogoId(), company::setLogoId,
 			false, null, 0, 0, 0);
 
+		_companyInfoPersistence.update(company.getCompanyInfo());
+
 		return company;
 	}
 

@@ -2084,6 +2084,8 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 		PortalUtil.updateImageId(
 			user.getCompanyId(), user.getPortraitId(), user::setPortraitId,
 			false, null, 0, 0, 0);
+
+		userPersistence.update(user);
 	}
 
 	/**

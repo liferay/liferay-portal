@@ -656,6 +656,8 @@ public class OrganizationLocalServiceImpl
 		PortalUtil.updateImageId(
 			organization.getCompanyId(), organization.getLogoId(),
 			organization::setLogoId, false, null, 0, 0, 0);
+
+		organizationPersistence.update(organization);
 	}
 
 	/**
