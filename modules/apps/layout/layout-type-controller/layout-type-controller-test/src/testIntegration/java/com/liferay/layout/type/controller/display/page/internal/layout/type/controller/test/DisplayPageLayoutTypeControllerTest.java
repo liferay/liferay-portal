@@ -287,6 +287,7 @@ public class DisplayPageLayoutTypeControllerTest {
 	}
 
 	@Test
+	@TestInfo("LPD-119282")
 	public void testDisplayPageTypeControllerWithInfoItem() throws Exception {
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			_layoutPageTemplateEntryService.addLayoutPageTemplateEntry(
@@ -312,6 +313,8 @@ public class DisplayPageLayoutTypeControllerTest {
 
 		_assertIncludeLayoutContent(
 			HttpServletResponse.SC_OK, false, layout.getPlid(), _guestUser);
+
+		_testDisplayPageTypeControllerWithInfoItemWithoutViewPermission();
 	}
 
 	@Test
@@ -795,6 +798,55 @@ public class DisplayPageLayoutTypeControllerTest {
 			_infoItemPermissionProvider.hasPermission(
 				_permissionCheckerFactory.create(_guestUser), _assetCategory,
 				ActionKeys.VIEW));
+	}
+
+	private void _testDisplayPageTypeControllerWithInfoItemWithoutViewPermission()
+		throws Exception {
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			_layoutPageTemplateEntryService.addLayoutPageTemplateEntry(
+				null, _group.getGroupId(), 0, null,
+				_portal.getClassNameId(AssetCategory.class.getName()), null,
+				RandomTestUtil.randomString(), 0,
+				WorkflowConstants.STATUS_DRAFT, _serviceContext);
+
+		Layout layout = _layoutLocalService.getLayout(
+			layoutPageTemplateEntry.getPlid());
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		Assert.assertNotNull(draftLayout);
+
+		_setUpInfoItem(false);
+
+		_addFragmentEntryLink(draftLayout);
+
+		ContentLayoutTestUtil.publishLayout(draftLayout, layout);
+
+		Assert.assertTrue(layout.isPublished());
+
+		MockHttpServletRequest mockHttpServletRequest =
+			_getMockHttpServletRequest(layout, _guestUser);
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.LOGIN_REQUEST, Boolean.TRUE);
+
+		_serviceContext.setRequest(mockHttpServletRequest);
+
+		_serviceContext.setUserId(_guestUser.getUserId());
+
+		LayoutTypeController layoutTypeController =
+			LayoutTypeControllerTracker.getLayoutTypeController(
+				LayoutConstants.TYPE_ASSET_DISPLAY);
+
+		layoutTypeController.includeLayoutContent(
+			mockHttpServletRequest, new MockHttpServletResponse(), layout);
+
+		Assert.assertNull(
+			mockHttpServletRequest.getAttribute(InfoDisplayWebKeys.INFO_ITEM));
+		Assert.assertNull(
+			mockHttpServletRequest.getAttribute(
+				InfoDisplayWebKeys.INFO_ITEM_DETAILS));
 	}
 
 	private void _testDisplayPageTypeControllerWithoutContextInfoItem(
