@@ -31,6 +31,7 @@ import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.SystemProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
@@ -85,6 +86,7 @@ public class TranslationManagerTest {
 	}
 
 	@Test
+	@TestInfo("LPD-119581")
 	public void testGetXLIFFFile() throws Exception {
 		File xliff12File = _translationManager.getXLIFFFile(
 			JournalArticle.class.getName(),
@@ -110,6 +112,7 @@ public class TranslationManagerTest {
 
 		_testGetXLIFFFile("test-journal-article-v12.xlf", _MIMETYPE_XLIFF_1_2);
 		_testGetXLIFFFile("test-journal-article.xlf", _MIMETYPE_XLIFF_2_0);
+		_testGetXLIFFFileWithPathInTitle();
 	}
 
 	@Test(expected = XLIFFFileException.MustBeSupportedLanguage.class)
@@ -393,6 +396,44 @@ public class TranslationManagerTest {
 				xliffZipFile.delete();
 			}
 		}
+	}
+
+	private void _testGetXLIFFFileWithPathInTitle() throws Exception {
+		String name = RandomTestUtil.randomString(10);
+
+		JournalArticle journalArticle = JournalTestUtil.addArticle(
+			_group.getGroupId(), "..././" + name,
+			RandomTestUtil.randomString());
+
+		File xliffFile = _translationManager.getXLIFFFile(
+			JournalArticle.class.getName(), journalArticle.getResourcePrimKey(),
+			_MIMETYPE_XLIFF_1_2, LocaleUtil.US,
+			LocaleUtil.toLanguageId(LocaleUtil.US), _TARGET_LANGUAGE_IDS[0]);
+
+		File xliffParentFile = xliffFile.getParentFile();
+
+		File xliffGrandparentFile = xliffParentFile.getParentFile();
+
+		File tempDirectory = new File(
+			SystemProperties.get(SystemProperties.TMP_DIR));
+
+		Assert.assertEquals(
+			tempDirectory.getCanonicalFile(),
+			xliffGrandparentFile.getCanonicalFile());
+
+		File xliffZipFile = _translationManager.getXLIFFZipFile(
+			JournalArticle.class.getName(),
+			new long[] {journalArticle.getResourcePrimKey()},
+			_MIMETYPE_XLIFF_1_2, LocaleUtil.US,
+			LocaleUtil.toLanguageId(LocaleUtil.US), _TARGET_LANGUAGE_IDS);
+
+		File xliffZipParentFile = xliffZipFile.getParentFile();
+
+		File xliffZipGrandparentFile = xliffZipParentFile.getParentFile();
+
+		Assert.assertEquals(
+			tempDirectory.getCanonicalFile(),
+			xliffZipGrandparentFile.getCanonicalFile());
 	}
 
 	private void _testObjectEntryGetTitle(
