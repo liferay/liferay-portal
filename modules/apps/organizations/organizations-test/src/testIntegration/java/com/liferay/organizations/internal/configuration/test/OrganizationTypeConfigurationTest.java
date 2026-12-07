@@ -37,8 +37,25 @@ public class OrganizationTypeConfigurationTest {
 		new LiferayIntegrationTestRule();
 
 	@Test
+	public void testUpdateConfiguration() throws Exception {
+		String name = RandomTestUtil.randomString();
+
+		Configuration configuration = _addOrganizationTypeConfiguration(
+			name + RandomTestUtil.randomString());
+
+		try {
+			_testUpdateConfiguration(name + "(");
+			_testUpdateConfiguration(name + "*");
+		}
+		finally {
+			configuration.delete();
+		}
+	}
+
+	@Test
 	public void testUpdateConfigurationName() throws Exception {
-		Configuration configuration = _addOrganizationTypeConfiguration();
+		Configuration configuration = _addOrganizationTypeConfiguration(
+			RandomTestUtil.randomString());
 
 		Dictionary<String, Object> properties = configuration.getProperties();
 
@@ -65,10 +82,12 @@ public class OrganizationTypeConfigurationTest {
 		}
 	}
 
-	private Configuration _addOrganizationTypeConfiguration() throws Exception {
+	private Configuration _addOrganizationTypeConfiguration(String name)
+		throws Exception {
+
 		Dictionary<String, Object> properties =
 			HashMapDictionaryBuilder.<String, Object>put(
-				"name", RandomTestUtil.randomString()
+				"name", name
 			).build();
 
 		Configuration configuration =
@@ -78,6 +97,16 @@ public class OrganizationTypeConfigurationTest {
 		configuration.update(properties);
 
 		return configuration;
+	}
+
+	private void _testUpdateConfiguration(String name) throws Exception {
+		Configuration configuration = _addOrganizationTypeConfiguration(name);
+
+		Dictionary<String, Object> properties = configuration.getProperties();
+
+		Assert.assertEquals(name, properties.get("name"));
+
+		configuration.delete();
 	}
 
 	private static final String _ORGANIZATION_TYPE_CONFIGURATION_PID =
