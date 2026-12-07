@@ -355,10 +355,10 @@ public class FaroProjectLocalServiceWrapper
 
 	@Override
 	public java.util.List<com.liferay.osb.faro.model.FaroProject>
-		getFaroProjectsByEmailAddressDomain(String emailAddressDomains) {
+		getFaroProjectsByEmailAddressDomain(String emailAddressDomain) {
 
 		return _faroProjectLocalService.getFaroProjectsByEmailAddressDomain(
-			emailAddressDomains);
+			emailAddressDomain);
 	}
 
 	@Override

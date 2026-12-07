@@ -264,7 +264,7 @@ public interface FaroProjectLocalService
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FaroProject> getFaroProjectsByEmailAddressDomain(
-		String emailAddressDomains);
+		String emailAddressDomain);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<FaroProject> getFaroProjectsByUserId(long userId);

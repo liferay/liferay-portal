@@ -301,10 +301,10 @@ public class FaroProjectLocalServiceUtil {
 	}
 
 	public static List<FaroProject> getFaroProjectsByEmailAddressDomain(
-		String emailAddressDomains) {
+		String emailAddressDomain) {
 
 		return getService().getFaroProjectsByEmailAddressDomain(
-			emailAddressDomains);
+			emailAddressDomain);
 	}
 
 	public static List<FaroProject> getFaroProjectsByUserId(long userId) {
