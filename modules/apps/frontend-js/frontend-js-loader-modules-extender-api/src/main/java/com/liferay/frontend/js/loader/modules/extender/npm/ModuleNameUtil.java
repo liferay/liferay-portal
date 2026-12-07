@@ -121,7 +121,7 @@ public class ModuleNameUtil {
 						"Invalid dependency " + dependency);
 				}
 
-				moduleDirNameParts.remove(moduleDirNameParts.size() - 1);
+				moduleDirNameParts.removeLast();
 			}
 			else {
 				moduleDirNameParts.add(dependencyDirNamePart);
@@ -278,7 +278,7 @@ public class ModuleNameUtil {
 		List<String> modulePathParts = new ArrayList<>(
 			Arrays.asList(modulePath.split(StringPool.SLASH)));
 
-		modulePathParts.remove(modulePathParts.size() - 1);
+		modulePathParts.removeLast();
 
 		return modulePathParts;
 	}

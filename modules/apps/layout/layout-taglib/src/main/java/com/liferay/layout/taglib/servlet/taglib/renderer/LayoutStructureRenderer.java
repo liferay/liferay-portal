@@ -365,8 +365,7 @@ public class LayoutStructureRenderer {
 
 			jspWriter.write("</div>");
 
-			collectionStyledLayoutStructureItemIds.remove(
-				collectionStyledLayoutStructureItemIds.size() - 1);
+			collectionStyledLayoutStructureItemIds.removeLast();
 
 			return;
 		}
@@ -420,8 +419,7 @@ public class LayoutStructureRenderer {
 
 				jspWriter.write("</div>");
 
-				collectionStyledLayoutStructureItemIds.remove(
-					collectionStyledLayoutStructureItemIds.size() - 1);
+				collectionStyledLayoutStructureItemIds.removeLast();
 
 				return;
 			}
@@ -527,8 +525,7 @@ public class LayoutStructureRenderer {
 
 		jspWriter.write("</div>");
 
-		collectionStyledLayoutStructureItemIds.remove(
-			collectionStyledLayoutStructureItemIds.size() - 1);
+		collectionStyledLayoutStructureItemIds.removeLast();
 	}
 
 	private void _renderCollectionStyledLayoutStructureItem(

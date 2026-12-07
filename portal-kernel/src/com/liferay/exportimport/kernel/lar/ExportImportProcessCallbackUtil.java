@@ -30,7 +30,7 @@ public class ExportImportProcessCallbackUtil {
 			return Collections.<Callable<?>>emptyList();
 		}
 
-		return callbackListList.remove(callbackListList.size() - 1);
+		return callbackListList.removeLast();
 	}
 
 	public static void pushCallbackList(String processId) {

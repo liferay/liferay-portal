@@ -48,7 +48,7 @@ public class IndexerRequestBuffer {
 			return null;
 		}
 
-		return indexerRequestBuffers.remove(indexerRequestBuffers.size() - 1);
+		return indexerRequestBuffers.removeLast();
 	}
 
 	public void add(

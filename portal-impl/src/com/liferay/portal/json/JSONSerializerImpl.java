@@ -212,7 +212,7 @@ public class JSONSerializerImpl implements JSONSerializer {
 
 		sb.append(CharPool.CLOSE_BRACKET);
 
-		ancestors.remove(ancestors.size() - 1);
+		ancestors.removeLast();
 
 		return true;
 	}
@@ -250,7 +250,7 @@ public class JSONSerializerImpl implements JSONSerializer {
 
 		sb.append(CharPool.CLOSE_CURLY_BRACE);
 
-		ancestors.remove(ancestors.size() - 1);
+		ancestors.removeLast();
 
 		return true;
 	}

@@ -603,7 +603,7 @@ public class HttpComponentsUtil {
 				if ((prevUriPart != null) &&
 					!prevUriPart.equals(StringPool.PERIOD)) {
 
-					parts.remove(parts.size() - 1);
+					parts.removeLast();
 				}
 			}
 			else if ((curUriPart.length() > 0) &&

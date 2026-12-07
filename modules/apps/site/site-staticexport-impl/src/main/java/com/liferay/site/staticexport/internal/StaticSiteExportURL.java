@@ -309,7 +309,7 @@ public class StaticSiteExportURL {
 					return null;
 				}
 
-				names.remove(names.size() - 1);
+				names.removeLast();
 
 				continue;
 			}

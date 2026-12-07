@@ -452,7 +452,7 @@ public class ComboServlet extends HttpServlet {
 					return null;
 				}
 
-				canonicalParts.remove(canonicalParts.size() - 1);
+				canonicalParts.removeLast();
 
 				continue;
 			}

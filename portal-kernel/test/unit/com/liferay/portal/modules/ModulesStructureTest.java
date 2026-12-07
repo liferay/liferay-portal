@@ -371,7 +371,7 @@ public class ModulesStructureTest {
 
 			while ((dependencyId = scanDeque.pollFirst()) != null) {
 				if (Objects.equals(dependencyId, "REMOVE_LAST_HOLDER")) {
-					pathsList.remove(pathsList.size() - 1);
+					pathsList.removeLast();
 
 					continue;
 				}

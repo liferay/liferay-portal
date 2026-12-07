@@ -61,9 +61,7 @@ public class TransactionalPortalCacheUtil {
 					List<List<PortalCacheMap>> backupPortalCacheMaps =
 						_backupPortalCacheMaps.get();
 
-					_portalCacheMaps.set(
-						backupPortalCacheMaps.remove(
-							backupPortalCacheMaps.size() - 1));
+					_portalCacheMaps.set(backupPortalCacheMaps.removeLast());
 				}
 				else if (transactionStatus.isNewTransaction()) {
 					commit(transactionAttribute.isReadOnly());
@@ -114,9 +112,7 @@ public class TransactionalPortalCacheUtil {
 					List<List<PortalCacheMap>> backupPortalCacheMaps =
 						_backupPortalCacheMaps.get();
 
-					_portalCacheMaps.set(
-						backupPortalCacheMaps.remove(
-							backupPortalCacheMaps.size() - 1));
+					_portalCacheMaps.set(backupPortalCacheMaps.removeLast());
 				}
 				else if (transactionStatus.isNewTransaction()) {
 					rollback();
@@ -472,7 +468,7 @@ public class TransactionalPortalCacheUtil {
 	private static PortalCacheMap _popPortalCacheMap() {
 		List<PortalCacheMap> portalCacheMaps = _portalCacheMaps.get();
 
-		return portalCacheMaps.remove(portalCacheMaps.size() - 1);
+		return portalCacheMaps.removeLast();
 	}
 
 	private static final Serializable _NULL_HOLDER = "NULL_HOLDER";

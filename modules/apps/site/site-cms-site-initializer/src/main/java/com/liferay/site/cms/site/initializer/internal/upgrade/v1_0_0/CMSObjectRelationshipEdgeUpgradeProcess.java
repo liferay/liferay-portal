@@ -88,7 +88,7 @@ public class CMSObjectRelationshipEdgeUpgradeProcess extends UpgradeProcess {
 
 			_checkMaxDepth(objectDefinitionPath);
 
-			objectDefinitionPath.remove(objectDefinitionPath.size() - 1);
+			objectDefinitionPath.removeLast();
 		}
 	}
 

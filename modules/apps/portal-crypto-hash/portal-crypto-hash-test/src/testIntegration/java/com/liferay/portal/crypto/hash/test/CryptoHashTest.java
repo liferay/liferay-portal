@@ -219,8 +219,7 @@ public class CryptoHashTest {
 				"message.digest.salt.size", "32"
 			).build());
 
-		AutoCloseable autoCloseable1 = _autoCloseables.remove(
-			_autoCloseables.size() - 1);
+		AutoCloseable autoCloseable1 = _autoCloseables.removeLast();
 
 		_addFactoryConfiguration(
 			"com.liferay.portal.crypto.hash.provider.bcrypt.internal." +
@@ -232,8 +231,7 @@ public class CryptoHashTest {
 				"test-message-digest-2"
 			).build());
 
-		AutoCloseable autoCloseable2 = _autoCloseables.remove(
-			_autoCloseables.size() - 1);
+		AutoCloseable autoCloseable2 = _autoCloseables.removeLast();
 
 		byte[] randomBytes = RandomTestUtil.randomBytes();
 

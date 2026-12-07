@@ -142,7 +142,7 @@ public abstract class URLResourceParser implements TemplateResourceParser {
 						"Unable to parse path " + path);
 				}
 
-				elements.remove(elements.size() - 1);
+				elements.removeLast();
 
 				continue;
 			}
