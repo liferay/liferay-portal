@@ -752,7 +752,7 @@
 				},
 				"emitCacheTags": {
 					"default": false,
-					"description": "Add cache tags to the guest page responses, so the CDN can purge the pages by cache tag.",
+					"description": "The guest page responses carry cache tags that let the CDN purge each page by any of them.",
 					"title": "Emit Cache Tags",
 					"type": "boolean"
 				},
