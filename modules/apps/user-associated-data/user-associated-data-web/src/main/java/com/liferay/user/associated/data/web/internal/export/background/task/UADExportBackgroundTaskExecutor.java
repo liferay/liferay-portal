@@ -19,8 +19,6 @@ import com.liferay.portal.kernel.backgroundtask.BaseBackgroundTaskExecutor;
 import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
 import com.liferay.portal.kernel.backgroundtask.display.BackgroundTaskDisplay;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -35,9 +33,10 @@ import com.liferay.user.associated.data.web.internal.registry.UADRegistry;
 import java.io.File;
 import java.io.IOException;
 import java.io.Serializable;
-import java.io.UnsupportedEncodingException;
 
 import java.net.URLEncoder;
+
+import java.nio.charset.StandardCharsets;
 
 import java.util.List;
 import java.util.Map;
@@ -180,20 +179,8 @@ public class UADExportBackgroundTaskExecutor
 		sb.append("UAD_");
 
 		if (user != null) {
-			String userName = null;
-
-			try {
-				userName = URLEncoder.encode(user.getFullName(), "UTF-8");
-			}
-			catch (UnsupportedEncodingException unsupportedEncodingException) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(unsupportedEncodingException);
-				}
-
-				userName = String.valueOf(userId);
-			}
-
-			sb.append(userName);
+			sb.append(
+				URLEncoder.encode(user.getFullName(), StandardCharsets.UTF_8));
 		}
 		else {
 			sb.append(userId);
@@ -241,9 +228,6 @@ public class UADExportBackgroundTaskExecutor
 		_backgroundTaskStatusMessageSender.sendBackgroundTaskStatusMessage(
 			message);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		UADExportBackgroundTaskExecutor.class);
 
 	@Reference
 	private BackgroundTaskManager _backgroundTaskManager;

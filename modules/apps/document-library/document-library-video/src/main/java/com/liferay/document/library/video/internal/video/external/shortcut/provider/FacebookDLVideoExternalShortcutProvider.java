@@ -8,15 +8,12 @@ package com.liferay.document.library.video.internal.video.external.shortcut.prov
 import com.liferay.document.library.video.external.shortcut.DLVideoExternalShortcut;
 import com.liferay.document.library.video.external.shortcut.provider.DLVideoExternalShortcutProvider;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.io.UnsupportedEncodingException;
-
 import java.net.URLEncoder;
+
+import java.nio.charset.StandardCharsets;
 
 import java.util.Arrays;
 import java.util.List;
@@ -47,26 +44,15 @@ public class FacebookDLVideoExternalShortcutProvider
 
 			@Override
 			public String renderHTML(HttpServletRequest httpServletRequest) {
-				try {
-					return StringBundler.concat(
-						"<iframe allowFullScreen=\"true\" allowTransparency=",
-						"\"true\" frameborder=\"0\" height=\"315\" ",
-						"src=\"https://www.facebook.com/plugins/video.php?",
-						"height=315&href=",
-						URLEncoder.encode(url, StringPool.UTF8),
-						"&show_text=0&width=560\" scrolling=\"no\" ",
-						"style=\"border: none; overflow: hidden;\" ",
-						"width=\"560\"></iframe>");
-				}
-				catch (UnsupportedEncodingException
-							unsupportedEncodingException) {
-
-					if (_log.isDebugEnabled()) {
-						_log.debug(unsupportedEncodingException);
-					}
-
-					return null;
-				}
+				return StringBundler.concat(
+					"<iframe allowFullScreen=\"true\" allowTransparency=",
+					"\"true\" frameborder=\"0\" height=\"315\" ",
+					"src=\"https://www.facebook.com/plugins/video.php?",
+					"height=315&href=",
+					URLEncoder.encode(url, StandardCharsets.UTF_8),
+					"&show_text=0&width=560\" scrolling=\"no\" ",
+					"style=\"border: none; overflow: hidden;\" ",
+					"width=\"560\"></iframe>");
 			}
 
 		};
@@ -83,9 +69,6 @@ public class FacebookDLVideoExternalShortcutProvider
 
 		return false;
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		FacebookDLVideoExternalShortcutProvider.class);
 
 	private static final List<Pattern> _urlPatterns = Arrays.asList(
 		Pattern.compile(

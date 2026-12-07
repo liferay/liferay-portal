@@ -5,15 +5,12 @@
 
 package com.liferay.wiki.engine.html.internal.processor;
 
-import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.wiki.processor.BaseWikiPageRenameContentProcessor;
 import com.liferay.wiki.processor.WikiPageRenameContentProcessor;
 
-import java.io.UnsupportedEncodingException;
-
 import java.net.URLEncoder;
+
+import java.nio.charset.StandardCharsets;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -43,21 +40,9 @@ public class WikiPageRenameHTMLContentProcessor
 
 	@Override
 	protected String runRegexps(String content, String title, String newTitle) {
-		try {
-			return super.runRegexps(
-				content, URLEncoder.encode(title, StringPool.UTF8),
-				URLEncoder.encode(newTitle, StringPool.UTF8));
-		}
-		catch (UnsupportedEncodingException unsupportedEncodingException) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(unsupportedEncodingException);
-			}
-		}
-
-		return content;
+		return super.runRegexps(
+			content, URLEncoder.encode(title, StandardCharsets.UTF_8),
+			URLEncoder.encode(newTitle, StandardCharsets.UTF_8));
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		WikiPageRenameHTMLContentProcessor.class);
 
 }

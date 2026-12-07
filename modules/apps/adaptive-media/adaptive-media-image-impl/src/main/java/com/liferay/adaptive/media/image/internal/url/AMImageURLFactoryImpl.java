@@ -6,7 +6,6 @@
 package com.liferay.adaptive.media.image.internal.url;
 
 import com.liferay.adaptive.media.AMURIResolver;
-import com.liferay.adaptive.media.exception.AMRuntimeException;
 import com.liferay.adaptive.media.image.configuration.AMImageConfigurationEntry;
 import com.liferay.adaptive.media.image.url.AMImageURLFactory;
 import com.liferay.adaptive.media.image.util.AMImageAdaptationUtil;
@@ -21,8 +20,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.Validator;
-
-import java.io.UnsupportedEncodingException;
 
 import java.net.URI;
 import java.net.URLEncoder;
@@ -127,13 +124,7 @@ public class AMImageURLFactoryImpl implements AMImageURLFactory {
 	}
 
 	private String _encode(String s) {
-		try {
-			return URLEncoder.encode(s, StandardCharsets.UTF_8.name());
-		}
-		catch (UnsupportedEncodingException unsupportedEncodingException) {
-			throw new AMRuntimeException.UnsupportedEncodingException(
-				unsupportedEncodingException);
-		}
+		return URLEncoder.encode(s, StandardCharsets.UTF_8);
 	}
 
 	private String _getCDNHost(long companyId) {
