@@ -208,9 +208,9 @@ public class FaroProjectLocalServiceImpl
 
 	@Override
 	public List<FaroProject> getFaroProjectsByEmailAddressDomain(
-		String emailAddressDomains) {
+		String emailAddressDomain) {
 
-		return faroProjectFinder.findByEmailAddressDomain(emailAddressDomains);
+		return faroProjectFinder.findByEmailAddressDomain(emailAddressDomain);
 	}
 
 	@Override
