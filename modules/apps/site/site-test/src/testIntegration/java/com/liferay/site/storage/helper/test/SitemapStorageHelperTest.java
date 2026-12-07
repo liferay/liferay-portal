@@ -150,7 +150,6 @@ public class SitemapStorageHelperTest {
 	@Test
 	public void testGetSitemapInputStream() throws Exception {
 		long companyId = TestPropsValues.getCompanyId();
-
 		String xml1 = RandomTestUtil.randomString();
 
 		_sitemapStorageHelper.storeSitemapFile(
@@ -196,7 +195,6 @@ public class SitemapStorageHelperTest {
 	@Test
 	public void testGetSitemapInputStreamWithLargeFile() throws Exception {
 		long companyId = TestPropsValues.getCompanyId();
-
 		String xml = RandomTestUtil.randomString((1024 * 1024) + 1);
 
 		_sitemapStorageHelper.storeSitemapFile(
