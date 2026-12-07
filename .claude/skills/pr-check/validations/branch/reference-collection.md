@@ -14,7 +14,7 @@ This validation stands in for a Source Formatter check. Source Formatter catches
 
 ## Command
 
-This check is static and needs no build. It reads each changed Java file under `src/main/java` in `modules` that the branch keeps, drops comments and string literals, and reports each `@Reference` annotation, with or without attributes, that annotates a field that is not `static` and whose type is `Collection`, `List`, `NavigableSet`, `Set`, or `SortedSet`, when the branch adds a line of the annotation or of the field. A `Map` field is not reported. The **Match** leaves out `DynamicGreedyFieldReplaceComponent.java` under `modules/test/scr-reference-dynamic-greedy-test-impl`, which tests how Declarative Services replaces such a field. Each finding prints as `<path>:<line>: uses @Reference on a collection field`.
+This check is static and needs no build. It reads each changed Java file under `src/main/java` in `modules` that the branch keeps, drops comments and string literals, and reports each `@Reference` annotation, with or without attributes, that annotates a field that is not `static` and whose type is `Collection`, `List`, `NavigableSet`, `Set`, or `SortedSet`, with or without an initializer, when the branch adds a line of the annotation or of the field. A `Map` field is not reported. The **Match** leaves out `DynamicGreedyFieldReplaceComponent.java` under `modules/test/scr-reference-dynamic-greedy-test-impl`, which tests how Declarative Services replaces such a field. Each finding prints as `<path>:<line>: uses @Reference on a collection field`.
 
 ```bash
 ADDED='
@@ -155,7 +155,7 @@ SCAN='
 
 			gsub(/[[:space:]]+/, " ", declaration)
 
-			if (declaration !~ /^ ?((final|private|protected|public|transient|volatile) )*(java\.util\.)?(Collection|List|NavigableSet|Set|SortedSet)( ?<.*>)? [A-Za-z_$][A-Za-z0-9_$]* ?;$/) {
+			if (declaration !~ /^ ?((final|private|protected|public|transient|volatile) )*(java\.util\.)?(Collection|List|NavigableSet|Set|SortedSet)( ?<.*>)? [A-Za-z_$][A-Za-z0-9_$]* ?(= ?[^;]*)?;$/) {
 				continue
 			}
 
