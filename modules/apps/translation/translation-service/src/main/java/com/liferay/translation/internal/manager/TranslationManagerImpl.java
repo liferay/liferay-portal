@@ -153,9 +153,10 @@ public class TranslationManagerImpl implements TranslationManager {
 		}
 
 		String fileName = StringBundler.concat(
-			StringUtil.removeSubstrings(
-				_getPrefixName(className, classPKs, locale),
-				PropsValues.DL_CHAR_BLACKLIST),
+			FileUtil.getShortFileName(
+				StringUtil.removeSubstrings(
+					_getPrefixName(className, classPKs, locale),
+					PropsValues.DL_CHAR_BLACKLIST)),
 			StringPool.DASH, sourceLanguageId, ".zip");
 
 		ZipWriter zipWriter = new ZipWriter(
@@ -356,7 +357,9 @@ public class TranslationManagerImpl implements TranslationManager {
 
 		return StringBundler.concat(
 			StringPool.FORWARD_SLASH,
-			StringUtil.removeSubstrings(title, PropsValues.DL_CHAR_BLACKLIST),
+			FileUtil.getShortFileName(
+				StringUtil.removeSubstrings(
+					title, PropsValues.DL_CHAR_BLACKLIST)),
 			StringPool.DASH, sourceLanguageId, StringPool.DASH,
 			targetLanguageId, ".xlf");
 	}
