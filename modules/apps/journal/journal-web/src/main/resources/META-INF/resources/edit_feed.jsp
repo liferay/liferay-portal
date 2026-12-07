@@ -57,7 +57,7 @@ renderResponse.setTitle(editJournalFeedDisplayContext.getTitle());
 							<aui:input name="autoFeedId" type="hidden" value="<%= true %>" />
 						</c:when>
 						<c:otherwise>
-							<aui:input cssClass="lfr-input-text-container" field="feedId" fieldParam="newFeedId" label="id" name="newFeedId" value="<%= editJournalFeedDisplayContext.getNewFeedId() %>" />
+							<aui:input cssClass="lfr-input-text-container" field="feedId" fieldParam="newFeedId" label="id" maxlength='<%= ModelHintsUtil.getMaxLength(JournalFeed.class.getName(), "feedId") %>' name="newFeedId" type="text" value="<%= editJournalFeedDisplayContext.getNewFeedId() %>" />
 
 							<aui:input label="autogenerate-id" name="autoFeedId" type="checkbox" />
 						</c:otherwise>
