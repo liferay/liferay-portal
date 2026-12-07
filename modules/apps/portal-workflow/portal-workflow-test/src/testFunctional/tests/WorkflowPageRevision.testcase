@@ -301,7 +301,7 @@ definition {
 
 		Portlet.addPG(
 			pageName = ${pageName},
-			portletName = "Message Boards");
+			portletName = "Asset Publisher");
 
 		AssertElementPresent(locator1 = "Staging#STAGING_MENU_SUBMIT_FOR_WORKFLOW");
 	}
