@@ -269,7 +269,7 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 			_getOrCreateFolderId(
 				folderIdsMap, folderPath, repository.getRepositoryId(), userId),
 			_getInputStream(zipFile, zipEntryName), fileName,
-			MimeTypesUtil.getContentType(fileName), false);
+			MimeTypesUtil.getContentType(fileName), true);
 	}
 
 	private FragmentCollection _addFragmentCollection(
