@@ -40,6 +40,7 @@ import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
@@ -685,9 +686,10 @@ public class LayoutsTreeDisplayContext {
 		String url = StringPool.BLANK;
 
 		try {
-			url = siteNavigationMenuItemType.getRegularURL(
-				_liferayPortletRequest.getHttpServletRequest(),
-				siteNavigationMenuItem);
+			url = HtmlUtil.escapeJSLink(
+				siteNavigationMenuItemType.getRegularURL(
+					_liferayPortletRequest.getHttpServletRequest(),
+					siteNavigationMenuItem));
 		}
 		catch (Exception exception) {
 			_log.error(
