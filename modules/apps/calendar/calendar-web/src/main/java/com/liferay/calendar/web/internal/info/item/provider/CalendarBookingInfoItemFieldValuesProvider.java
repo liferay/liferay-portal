@@ -11,6 +11,7 @@ import com.liferay.calendar.model.CalendarBooking;
 import com.liferay.calendar.service.CalendarBookingService;
 import com.liferay.calendar.util.RecurrenceUtil;
 import com.liferay.calendar.web.internal.info.item.CalendarBookingInfoItemFields;
+import com.liferay.calendar.web.internal.util.CalendarUtil;
 import com.liferay.calendar.workflow.constants.CalendarBookingWorkflowConstants;
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.item.InfoItemFieldValues;
@@ -44,6 +45,7 @@ import jakarta.portlet.WindowState;
 
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -176,7 +178,7 @@ public class CalendarBookingInfoItemFieldValuesProvider
 					LocaleUtil.fromLanguageId(
 						calendarBooking.getDefaultLanguageId())
 				).values(
-					calendarBooking.getDescriptionMap()
+					_getSanitizedDescriptionMap(calendarBooking)
 				).build()),
 			new InfoFieldValue<>(
 				CalendarBookingInfoItemFields.locationInfoField,
@@ -260,6 +262,23 @@ public class CalendarBookingInfoItemFieldValuesProvider
 				maybeCalendarBookings.size()
 			},
 			false);
+	}
+
+	private Map<Locale, String> _getSanitizedDescriptionMap(
+		CalendarBooking calendarBooking) {
+
+		Map<Locale, String> sanitizedDescriptionMap = new HashMap<>();
+
+		Map<Locale, String> descriptionMap =
+			calendarBooking.getDescriptionMap();
+
+		for (Locale locale : descriptionMap.keySet()) {
+			sanitizedDescriptionMap.put(
+				locale,
+				CalendarUtil.getSanitizedDescription(calendarBooking, locale));
+		}
+
+		return sanitizedDescriptionMap;
 	}
 
 	private ThemeDisplay _getThemeDisplay() {

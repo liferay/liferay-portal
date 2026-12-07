@@ -14,12 +14,12 @@ String languageId = LanguageUtil.getLanguageId(request);
 <div class="calendar-asset-full-content">
 
 	<%
-	String description = calendarBooking.getDescription(languageId);
+	String sanitizedDescription = CalendarUtil.getSanitizedDescription(calendarBooking, LocaleUtil.fromLanguageId(languageId));
 	%>
 
-	<c:if test="<%= Validator.isNotNull(description) %>">
+	<c:if test="<%= Validator.isNotNull(sanitizedDescription) %>">
 		<div>
-			<%= description %>
+			<%= sanitizedDescription %>
 		</div>
 	</c:if>
 

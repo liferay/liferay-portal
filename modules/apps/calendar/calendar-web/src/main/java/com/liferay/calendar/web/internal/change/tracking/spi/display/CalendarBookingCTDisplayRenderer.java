@@ -10,6 +10,7 @@ import com.liferay.calendar.model.CalendarBooking;
 import com.liferay.calendar.model.CalendarResource;
 import com.liferay.calendar.recurrence.Frequency;
 import com.liferay.calendar.recurrence.Recurrence;
+import com.liferay.calendar.web.internal.util.CalendarUtil;
 import com.liferay.change.tracking.spi.display.BaseCTDisplayRenderer;
 import com.liferay.change.tracking.spi.display.CTDisplayRenderer;
 import com.liferay.change.tracking.spi.display.context.DisplayContext;
@@ -125,7 +126,9 @@ public class CalendarBookingCTDisplayRenderer
 			"title", calendarBooking.getTitle(displayBuilder.getLocale())
 		).display(
 			"description",
-			calendarBooking.getDescription(displayBuilder.getLocale()), false
+			CalendarUtil.getSanitizedDescription(
+				calendarBooking, displayBuilder.getLocale()),
+			false
 		).display(
 			"status", calendarBooking.getStatus()
 		).display(

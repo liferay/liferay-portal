@@ -145,7 +145,7 @@ portletDisplay.setShowBackIcon(Validator.isNotNull(backURL));
 					</liferay-expando:custom-attributes-available>
 
 					<p>
-						<%= calendarBooking.getDescription(locale) %>
+						<%= CalendarUtil.getSanitizedDescription(calendarBooking, locale) %>
 					</p>
 
 					<div class="entry-categories">

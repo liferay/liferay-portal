@@ -20,17 +20,24 @@ import com.liferay.calendar.workflow.constants.CalendarBookingWorkflowConstants;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.module.service.Snapshot;
+import com.liferay.portal.kernel.sanitizer.Sanitizer;
+import com.liferay.portal.kernel.sanitizer.SanitizerException;
+import com.liferay.portal.kernel.sanitizer.SanitizerUtil;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
 import com.liferay.portal.kernel.service.WorkflowInstanceLinkLocalService;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TimeZoneUtil;
@@ -42,6 +49,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
@@ -144,6 +152,32 @@ public class CalendarUtil {
 		}
 
 		return calendarResources;
+	}
+
+	public static String getSanitizedDescription(
+		CalendarBooking calendarBooking, Locale locale) {
+
+		String description = calendarBooking.getDescription(locale);
+
+		if (Validator.isNull(description) ||
+			FeatureFlagManagerUtil.isEnabled(
+				calendarBooking.getCompanyId(), "LPD-31212")) {
+
+			return description;
+		}
+
+		try {
+			return SanitizerUtil.sanitize(
+				calendarBooking.getCompanyId(), calendarBooking.getGroupId(),
+				calendarBooking.getUserId(), CalendarBooking.class.getName(),
+				calendarBooking.getCalendarBookingId(), ContentTypes.TEXT_HTML,
+				Sanitizer.MODE_ALL, description, null);
+		}
+		catch (SanitizerException sanitizerException) {
+			_log.error(sanitizerException);
+
+			return HtmlUtil.escape(description);
+		}
 	}
 
 	public static String getStatusLabel(int status) {
@@ -467,6 +501,8 @@ public class CalendarUtil {
 				CalendarActionKeys.VIEW_BOOKING_DETAILS)
 		);
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(CalendarUtil.class);
 
 	private static final Snapshot<CalendarBookingService>
 		_calendarBookingServiceSnapshot = new Snapshot<>(
