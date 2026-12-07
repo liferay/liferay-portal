@@ -9,7 +9,13 @@ import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderImpl;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
+import com.liferay.info.constants.InfoDisplayWebKeys;
+import com.liferay.info.item.ClassPKInfoItemIdentifier;
+import com.liferay.info.item.InfoItemDetails;
+import com.liferay.info.item.InfoItemIdentifier;
+import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
+import com.liferay.info.item.provider.InfoItemDetailsProvider;
 import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.layout.model.LayoutClassedModelUsage;
@@ -103,11 +109,53 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 				layoutClassedModelUsage.getClassPK());
 		}
 
+		if (layout.isTypeAssetDisplay()) {
+			_addInfoItemCacheTag(
+				cdnCacheTagBuilderImpl, layout.getGroupId(),
+				httpServletRequest);
+		}
+
 		httpServletResponse.setHeader(
 			cdnProvider.getCacheTagHeaderName(),
 			StringUtil.merge(
 				cdnCacheTagBuilderImpl.build(),
 				cdnProvider.getCacheTagHeaderSeparator()));
+	}
+
+	private void _addInfoItemCacheTag(
+		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl, long groupId,
+		HttpServletRequest httpServletRequest) {
+
+		Object infoItem = httpServletRequest.getAttribute(
+			InfoDisplayWebKeys.INFO_ITEM);
+		InfoItemDetails infoItemDetails =
+			(InfoItemDetails)httpServletRequest.getAttribute(
+				InfoDisplayWebKeys.INFO_ITEM_DETAILS);
+
+		if ((infoItem == null) || (infoItemDetails == null)) {
+			return;
+		}
+
+		InfoItemDetailsProvider<Object> infoItemDetailsProvider =
+			_infoItemServiceRegistry.getFirstInfoItemService(
+				InfoItemDetailsProvider.class, infoItemDetails.getClassName());
+
+		InfoItemDetails classPKInfoItemDetails =
+			infoItemDetailsProvider.getInfoItemDetails(
+				groupId, ClassPKInfoItemIdentifier.class, infoItem);
+
+		InfoItemReference infoItemReference =
+			classPKInfoItemDetails.getInfoItemReference();
+
+		InfoItemIdentifier infoItemIdentifier =
+			infoItemReference.getInfoItemIdentifier();
+
+		ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
+			(ClassPKInfoItemIdentifier)infoItemIdentifier;
+
+		cdnCacheTagBuilderImpl.add(
+			classPKInfoItemDetails.getClassName(),
+			classPKInfoItemIdentifier.getClassPK());
 	}
 
 	private boolean _isCacheable(Layout layout) {
