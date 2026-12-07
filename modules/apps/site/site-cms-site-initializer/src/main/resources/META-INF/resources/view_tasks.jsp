@@ -28,15 +28,15 @@ ViewTasksDisplayContext viewTasksDisplayContext = (ViewTasksDisplayContext)reque
 					/>
 				</div>
 
-				<div class="tab-panel-item" hidden id="cmsAllTasksPanel">
+				<div class="tab-panel-item" hidden id="cmsAllTasksPanel" role="tabpanel">
 					<%= viewTasksDisplayContext.getAllTasksHTML() %>
 				</div>
 
-				<div class="tab-panel-item" hidden id="cmsProjectTasksPanel">
+				<div class="tab-panel-item" hidden id="cmsProjectTasksPanel" role="tabpanel">
 					<%= viewTasksDisplayContext.getProjectTasksHTML() %>
 				</div>
 
-				<div class="tab-panel-item" hidden id="cmsWorkflowTasksPanel">
+				<div class="tab-panel-item" hidden id="cmsWorkflowTasksPanel" role="tabpanel">
 					<%= viewTasksDisplayContext.getWorkflowTasksOverviewHTML() %>
 
 					<%= viewTasksDisplayContext.getWorkflowTasksHTML() %>
