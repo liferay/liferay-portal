@@ -115,50 +115,47 @@ public class CMSSidebarDisplayContext {
 	private JSONArray _getNavItemsJSONArray(int level, List<NavItem> navItems)
 		throws Exception {
 
-		JSONArray jsonArray = _jsonFactory.createJSONArray();
-
-		if (level > _DISPLAY_DEPTH) {
-			return jsonArray;
+		if (level > 2) {
+			return JSONUtil.putAll();
 		}
 
 		Layout layout = _themeDisplay.getLayout();
 
-		for (NavItem navItem : navItems) {
-			Layout navLayout = navItem.getLayout();
+		return JSONUtil.toJSONArray(
+			navItems,
+			navItem -> {
+				Layout navLayout = navItem.getLayout();
 
-			if ((navLayout != null) && navLayout.isHidden()) {
-				continue;
-			}
+				if ((navLayout != null) && navLayout.isHidden()) {
+					return null;
+				}
 
-			JSONObject jsonObject = JSONUtil.put(
-				"icon", navItem.getDisplayIcon()
-			).put(
-				"id", String.valueOf(navItem.getLayoutId())
-			).put(
-				"label", navItem.getUnescapedName()
-			).put(
-				"selected",
-				navItem.isChildSelected() || navItem.isSelected() ||
-				((navLayout != null) && navLayout.isChildSelected(true, layout))
-			);
+				JSONObject jsonObject = JSONUtil.put(
+					"icon", navItem.getDisplayIcon()
+				).put(
+					"id", String.valueOf(navItem.getLayoutId())
+				).put(
+					"label", navItem.getUnescapedName()
+				).put(
+					"selected",
+					navItem.isChildSelected() || navItem.isSelected() ||
+					((navLayout != null) &&
+					 navLayout.isChildSelected(true, layout))
+				);
 
-			if (navItem.isBrowsable()) {
-				jsonArray.put(jsonObject.put("href", navItem.getRegularURL()));
+				if (navItem.isBrowsable()) {
+					return jsonObject.put("href", navItem.getRegularURL());
+				}
 
-				continue;
-			}
+				JSONArray itemsJSONArray = _getNavItemsJSONArray(
+					level + 1, navItem.getChildren());
 
-			JSONArray itemsJSONArray = _getNavItemsJSONArray(
-				level + 1, navItem.getChildren());
+				if (itemsJSONArray.length() == 0) {
+					return null;
+				}
 
-			if (itemsJSONArray.length() == 0) {
-				continue;
-			}
-
-			jsonArray.put(jsonObject.put("items", itemsJSONArray));
-		}
-
-		return jsonArray;
+				return jsonObject.put("items", itemsJSONArray);
+			});
 	}
 
 	private String _getNavigationActiveKey(JSONArray navItemsJSONArray) {
@@ -271,8 +268,6 @@ public class CMSSidebarDisplayContext {
 
 		return sections;
 	}
-
-	private static final int _DISPLAY_DEPTH = 2;
 
 	private static final String _SESSION_KEY_SIDEBAR_EXPANDED_KEYS =
 		"com.liferay.site.cms.site.initializer_sidebarExpandedKeys";

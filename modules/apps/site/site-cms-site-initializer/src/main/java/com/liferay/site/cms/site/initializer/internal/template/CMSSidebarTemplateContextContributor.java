@@ -30,7 +30,9 @@ public class CMSSidebarTemplateContextContributor
 		Map<String, Object> contextObjects,
 		HttpServletRequest httpServletRequest) {
 
-		if (!CMSSidebarUtil.isUnifiedSidebar(httpServletRequest)) {
+		if (!CMSSidebarUtil.isUnifiedSidebarLayout(httpServletRequest) ||
+			!CMSSidebarUtil.isViewMode(httpServletRequest)) {
+
 			return;
 		}
 

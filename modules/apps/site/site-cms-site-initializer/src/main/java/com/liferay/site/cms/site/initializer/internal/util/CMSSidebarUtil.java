@@ -39,16 +39,6 @@ public class CMSSidebarUtil {
 		return Objects.equals(sidebarState, "open");
 	}
 
-	public static boolean isUnifiedSidebar(
-		HttpServletRequest httpServletRequest) {
-
-		if (!isViewMode(httpServletRequest)) {
-			return false;
-		}
-
-		return isUnifiedSidebarLayout(httpServletRequest);
-	}
-
 	public static boolean isUnifiedSidebarLayout(
 		HttpServletRequest httpServletRequest) {
 

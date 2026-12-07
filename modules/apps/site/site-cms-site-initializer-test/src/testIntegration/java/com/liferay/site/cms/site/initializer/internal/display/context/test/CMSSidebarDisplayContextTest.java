@@ -116,11 +116,11 @@ public class CMSSidebarDisplayContextTest extends BaseDisplayContextTestCase {
 			_getProps(
 				primaryNavigationSource, secondaryNavigationSource, false));
 		_assertSectionKeys(
-			Arrays.asList("spaces", "secondary"),
-			_getProps(StringPool.BLANK, secondaryNavigationSource, true));
-		_assertSectionKeys(
 			Arrays.asList("primary", "spaces"),
 			_getProps(primaryNavigationSource, StringPool.BLANK, true));
+		_assertSectionKeys(
+			Arrays.asList("spaces", "secondary"),
+			_getProps(StringPool.BLANK, secondaryNavigationSource, true));
 	}
 
 	@Test
@@ -136,7 +136,7 @@ public class CMSSidebarDisplayContextTest extends BaseDisplayContextTestCase {
 
 		Layout layout1 = LayoutTestUtil.addTypeContentLayout(group);
 
-		_addLayoutSiteNavigationMenuItem(0, layout1, serviceContext);
+		_addLayoutSiteNavigationMenuItem(layout1, 0, serviceContext);
 
 		Layout hiddenLayout = LayoutTestUtil.addTypeContentLayout(group);
 
@@ -144,36 +144,38 @@ public class CMSSidebarDisplayContextTest extends BaseDisplayContextTestCase {
 
 		hiddenLayout = _layoutLocalService.updateLayout(hiddenLayout);
 
-		_addLayoutSiteNavigationMenuItem(0, hiddenLayout, serviceContext);
+		_addLayoutSiteNavigationMenuItem(hiddenLayout, 0, serviceContext);
 
 		SiteNavigationMenuItem emptySiteNavigationMenuItem =
 			_addNodeSiteNavigationMenuItem(
-				0, RandomTestUtil.randomString(), serviceContext);
+				RandomTestUtil.randomString(), 0, serviceContext);
 
 		_addLayoutSiteNavigationMenuItem(
+			hiddenLayout,
 			emptySiteNavigationMenuItem.getSiteNavigationMenuItemId(),
-			hiddenLayout, serviceContext);
+			serviceContext);
 
 		String name = RandomTestUtil.randomString();
 
 		SiteNavigationMenuItem siteNavigationMenuItem =
-			_addNodeSiteNavigationMenuItem(0, name, serviceContext);
+			_addNodeSiteNavigationMenuItem(name, 0, serviceContext);
 
 		Layout layout2 = LayoutTestUtil.addTypeContentLayout(group);
 
 		_addLayoutSiteNavigationMenuItem(
-			siteNavigationMenuItem.getSiteNavigationMenuItemId(), layout2,
+			layout2, siteNavigationMenuItem.getSiteNavigationMenuItemId(),
 			serviceContext);
 
 		SiteNavigationMenuItem nestedSiteNavigationMenuItem =
 			_addNodeSiteNavigationMenuItem(
+				RandomTestUtil.randomString(),
 				siteNavigationMenuItem.getSiteNavigationMenuItemId(),
-				RandomTestUtil.randomString(), serviceContext);
+				serviceContext);
 
 		Layout layout3 = LayoutTestUtil.addTypeContentLayout(group);
 
 		_addLayoutSiteNavigationMenuItem(
-			nestedSiteNavigationMenuItem.getSiteNavigationMenuItemId(), layout3,
+			layout3, nestedSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
 			serviceContext);
 
 		ThemeDisplay themeDisplay =
@@ -213,10 +215,10 @@ public class CMSSidebarDisplayContextTest extends BaseDisplayContextTestCase {
 		JSONObject itemJSONObject = itemsJSONArray.getJSONObject(0);
 
 		Assert.assertEquals(
+			itemJSONObject.getString("id"), sectionProps.get("active"));
+		Assert.assertEquals(
 			layout2.getName(LocaleUtil.getDefault()),
 			itemJSONObject.getString("label"));
-		Assert.assertEquals(
-			itemJSONObject.getString("id"), sectionProps.get("active"));
 
 		Assert.assertEquals(
 			itemsJSONArray.toString(), 1, itemsJSONArray.length());
@@ -229,7 +231,7 @@ public class CMSSidebarDisplayContextTest extends BaseDisplayContextTestCase {
 	}
 
 	private void _addLayoutSiteNavigationMenuItem(
-			long parentSiteNavigationMenuItemId, Layout layout,
+			Layout layout, long parentSiteNavigationMenuItemId,
 			ServiceContext serviceContext)
 		throws Exception {
 
@@ -247,7 +249,7 @@ public class CMSSidebarDisplayContextTest extends BaseDisplayContextTestCase {
 	}
 
 	private SiteNavigationMenuItem _addNodeSiteNavigationMenuItem(
-			long parentSiteNavigationMenuItemId, String name,
+			String name, long parentSiteNavigationMenuItemId,
 			ServiceContext serviceContext)
 		throws Exception {
 
@@ -271,8 +273,7 @@ public class CMSSidebarDisplayContextTest extends BaseDisplayContextTestCase {
 
 		JSONArray navItemsJSONArray = (JSONArray)sectionProps.get("navItems");
 
-		Assert.assertTrue(
-			navItemsJSONArray.toString(), navItemsJSONArray.length() > 0);
+		Assert.assertTrue(navItemsJSONArray.length() > 0);
 	}
 
 	private void _assertSectionKeys(

@@ -113,7 +113,8 @@ public class CMSSidebarFragmentRenderer extends BaseSectionFragmentRenderer {
 		throws IOException {
 
 		if (fragmentRendererContext.isDisablePortletRender() ||
-			!CMSSidebarUtil.isUnifiedSidebar(httpServletRequest)) {
+			!CMSSidebarUtil.isViewMode(httpServletRequest) ||
+			!CMSSidebarUtil.isUnifiedSidebarLayout(httpServletRequest)) {
 
 			return;
 		}
