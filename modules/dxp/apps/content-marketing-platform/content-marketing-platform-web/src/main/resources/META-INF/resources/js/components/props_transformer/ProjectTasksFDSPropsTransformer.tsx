@@ -18,10 +18,6 @@ import {
 import React from 'react';
 
 import {styleActions, styleBulkActions} from '../../utils/actionStyles';
-import {
-	installCMPTabPersistence,
-	registerTabFDS,
-} from '../../utils/cmpTabPersistence';
 import {SUBTASKS_NESTED_FIELDS} from '../../utils/constants';
 import deleteTasksBulkAction from '../../utils/deleteTasksBulkAction';
 import getCMPProjectObjectEntryIds from '../../utils/getCMPProjectObjectEntryIds';
@@ -69,9 +65,6 @@ export default function ProjectTasksFDSPropsTransformer({
 		default: false,
 		initialPaginationDelta: 20,
 	}));
-
-	registerTabFDS(id, 1);
-	installCMPTabPersistence();
 
 	const calendarView: IView = {
 		component: (props: any) =>
