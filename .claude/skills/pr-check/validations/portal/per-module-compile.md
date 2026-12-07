@@ -116,7 +116,7 @@ Report **NO COVERAGE** naming every such path, and also when that tooling expand
 
 ## Notes
 
-[per_module_compile.sh](per_module_compile.sh) carries out the steps of this **Command** and **Autocommit** that need no judgment. Change it in the same commit as those steps, or the two give different results.
+[per_module_compile.sh](per_module_compile.sh) carries out the steps of this **Command** that need no judgment. Change it in the same commit as those steps, or the two give different results.
 
 ## Checklist
 

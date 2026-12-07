@@ -62,6 +62,10 @@ PASS when every selected scanner reports `failures="0" errors="0"` with `tests` 
 
 A `.lfrbuild*` change selects `ModulesStructureTest` but is not asserted on by it. The only `.lfrbuild-portal` rule forbids the marker in archived modules and asserts nothing about live ones, so the scanner runs, checks the module tree's other invariants, and says nothing about the marker itself. Report the scanner's own result, and say that the marker change went unexamined here. [module-registration.md](module-registration.md) is what reports that case.
 
+## Notes
+
+Only these three scanners belong here. Do not add `Log4jConfigUtilTest` or `SampleSQLBuilderTest` — they do not run in CI, and **Java Unit Tests** skips them.
+
 ## Checklist
 
 One subitem per selected scanner:
@@ -71,10 +75,6 @@ One subitem per selected scanner:
 - [ ] portal-kernel: LibraryReferenceTest
 - [ ] portal-kernel: ModulesStructureTest
 ```
-
-## Notes
-
-Only these three scanners belong here. Do not add `Log4jConfigUtilTest` or `SampleSQLBuilderTest` — they do not run in CI, and **Java Unit Tests** skips them.
 
 ## Time Estimate
 

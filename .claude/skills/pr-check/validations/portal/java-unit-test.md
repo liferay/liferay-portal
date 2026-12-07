@@ -95,7 +95,7 @@ Selecting by parallel name reaches tests no CI batch runs, since `modules-unit` 
 
 ## Notes
 
-[java_unit_test.sh](java_unit_test.sh) carries out the steps of this **Command** and **Autocommit** that need no judgment. Change it in the same commit as those steps, or the two give different results.
+[java_unit_test.sh](java_unit_test.sh) carries out the steps of this **Command** that need no judgment. Change it in the same commit as those steps, or the two give different results.
 
 ## Checklist
 
