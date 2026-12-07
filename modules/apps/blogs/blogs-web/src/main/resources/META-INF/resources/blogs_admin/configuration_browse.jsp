@@ -47,7 +47,7 @@ portletDisplay.setURLBackTitle("blogs");
 			lg="9"
 		>
 			<h2>
-				<%= blogsConfigurationDisplayContext.getTitle() %>
+				<%= HtmlUtil.escape(blogsConfigurationDisplayContext.getTitle()) %>
 			</h2>
 
 			<liferay-portlet:actionURL portletConfiguration="<%= true %>" var="configurationActionURL">
