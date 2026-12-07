@@ -1,0 +1,18 @@
+components:
+    schemas:
+        UserGroupBrief:
+            properties:
+                id:
+                    format: int64
+                    type: integer
+                name:
+                    type: string
+                roleBriefs:
+                    items:
+                        $ref: ../colliding-schema/rest-openapi.yaml#RoleBrief
+                    type: array
+            type: object
+info:
+    title: Referenced Schema
+    version: v1.0
+openapi: 3.0.1

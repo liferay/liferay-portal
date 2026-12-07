@@ -1,0 +1,25 @@
+components:
+    schemas:
+        Creator:
+            properties:
+                givenName:
+                    type: string
+            type: object
+        RoleBrief:
+            properties:
+                id:
+                    format: int64
+                    type: integer
+                name:
+                    type: string
+            type: object
+        UserGroupBrief:
+            properties:
+                userId:
+                    format: int64
+                    type: integer
+            type: object
+info:
+    title: Colliding Schema
+    version: v1.0
+openapi: 3.0.1

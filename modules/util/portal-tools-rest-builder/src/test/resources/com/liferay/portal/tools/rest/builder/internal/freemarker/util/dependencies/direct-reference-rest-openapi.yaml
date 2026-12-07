@@ -1,0 +1,12 @@
+components:
+    schemas:
+        DirectReference:
+            properties:
+                creator:
+                    $ref: ../transitive-reference/rest-openapi.yaml#Creator
+                    readOnly: true
+            type: object
+info:
+    title: Direct Reference
+    version: v1.0
+openapi: 3.0.1

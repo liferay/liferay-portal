@@ -1,0 +1,15 @@
+components:
+    schemas:
+        Creator:
+            properties:
+                name:
+                    type: string
+                userGroups:
+                    items:
+                        $ref: ../referenced-schema/rest-openapi.yaml#UserGroupBrief
+                    type: array
+            type: object
+info:
+    title: Transitive Reference
+    version: v1.0
+openapi: 3.0.1

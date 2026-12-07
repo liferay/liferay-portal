@@ -6,13 +6,27 @@
 package com.liferay.portal.tools.rest.builder.internal.freemarker.util;
 
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.tools.rest.builder.internal.freemarker.tool.java.parser.util.OpenAPIParserUtil;
+import com.liferay.portal.tools.rest.builder.internal.util.FileUtil;
 import com.liferay.portal.tools.rest.builder.internal.yaml.config.ConfigYAML;
+import com.liferay.portal.tools.rest.builder.internal.yaml.openapi.Schema;
+
+import java.io.File;
+
+import java.net.URL;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Map;
 
 import org.junit.Assert;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 /**
  * @author Adolfo Pérez
+ * @author Petteri Karttunen
  */
 public class OpenAPIUtilTest {
 
@@ -73,6 +87,58 @@ public class OpenAPIUtilTest {
 		_testFormatSingular(6, "statu", "status");
 	}
 
+	@Test
+	public void testGetAllExternalSchemas() throws Exception {
+		File file = _writeOpenAPIFile(
+			"direct-reference", "direct-reference-rest-openapi.yaml");
+
+		_writeOpenAPIFile(
+			"transitive-reference", "transitive-reference-rest-openapi.yaml");
+		_writeOpenAPIFile(
+			"referenced-schema", "referenced-schema-rest-openapi.yaml");
+		_writeOpenAPIFile(
+			"colliding-schema", "colliding-schema-rest-openapi.yaml");
+
+		ConfigYAML configYAML = _createConfigYAML(file);
+
+		Map<String, Schema> schemas = OpenAPIUtil.getAllExternalSchemas(
+			configYAML, OpenAPIParserUtil.loadOpenAPIYAML(FileUtil.read(file)));
+
+		Schema creator = schemas.get("Creator");
+
+		Map<String, Schema> creatorPropertySchemas =
+			creator.getPropertySchemas();
+
+		Assert.assertTrue(creatorPropertySchemas.containsKey("userGroups"));
+
+		Schema userGroupBrief = schemas.get("UserGroupBrief");
+
+		Map<String, Schema> userGroupBriefPropertySchemas =
+			userGroupBrief.getPropertySchemas();
+
+		Assert.assertEquals(
+			new HashSet<>(Arrays.asList("id", "name", "roleBriefs")),
+			userGroupBriefPropertySchemas.keySet());
+	}
+
+	@Rule
+	public TemporaryFolder temporaryFolder = new TemporaryFolder();
+
+	private ConfigYAML _createConfigYAML(File file) {
+		ConfigYAML configYAML = new ConfigYAML();
+
+		configYAML.setBaseDir(file.getParent());
+		configYAML.setCompatibilityVersion(16);
+
+		return configYAML;
+	}
+
+	private String _read(String fileName) throws Exception {
+		URL url = OpenAPIUtilTest.class.getResource("dependencies/" + fileName);
+
+		return FileUtil.read(new File(url.toURI()));
+	}
+
 	private void _testFormatPlural(
 		int compatibilityVersion, String expected, String s) {
 
@@ -92,6 +158,18 @@ public class OpenAPIUtilTest {
 
 		Assert.assertEquals(
 			expected, OpenAPIUtil.formatSingular(configYAML, s));
+	}
+
+	private File _writeOpenAPIFile(String moduleName, String resourceName)
+		throws Exception {
+
+		File moduleDir = temporaryFolder.newFolder(moduleName);
+
+		File file = new File(moduleDir, "rest-openapi.yaml");
+
+		FileUtil.write(file, _read(resourceName));
+
+		return file;
 	}
 
 }
