@@ -1708,7 +1708,8 @@ public class WebSsoProfileImpl extends BaseProfile implements WebSsoProfile {
 
 				_sendFailureResponse(
 					samlProviderConfiguration.
-						authnRequestSigningAllowsDynamicACSURL(),
+						authnRequestSigningAllowsDynamicACSURL() &&
+					samlProviderConfiguration.authnRequestSignatureRequired(),
 					httpServletResponse, samlSsoRequestContext,
 					StatusCode.NO_PASSIVE);
 
@@ -1769,7 +1770,8 @@ public class WebSsoProfileImpl extends BaseProfile implements WebSsoProfile {
 
 			_sendSuccessResponse(
 				samlProviderConfiguration.
-					authnRequestSigningAllowsDynamicACSURL(),
+					authnRequestSigningAllowsDynamicACSURL() &&
+				samlProviderConfiguration.authnRequestSignatureRequired(),
 				httpServletRequest, httpServletResponse, samlSsoRequestContext);
 
 			HttpSession httpSession = httpServletRequest.getSession(false);
