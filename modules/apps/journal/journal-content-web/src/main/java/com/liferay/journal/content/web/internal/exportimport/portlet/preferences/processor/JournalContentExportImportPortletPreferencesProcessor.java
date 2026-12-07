@@ -102,6 +102,15 @@ public class JournalContentExportImportPortletPreferencesProcessor
 				PortletDataException.EXPORT_PORTLET_PERMISSIONS);
 		}
 
+		try {
+			_updateLegacyPortletPreferences(portletPreferences);
+		}
+		catch (Exception exception) {
+			throw _getPortletDataException(
+				exception, "Unable to update portlet preferences during export",
+				PortletDataException.EXPORT_PORTLET_DATA);
+		}
+
 		Group articleGroup = _getArticleGroup(
 			portletDataContext, portletPreferences);
 
@@ -358,6 +367,46 @@ public class JournalContentExportImportPortletPreferencesProcessor
 		portletDataException.setType(type);
 
 		return portletDataException;
+	}
+
+	private void _updateLegacyPortletPreferences(
+			PortletPreferences portletPreferences)
+		throws Exception {
+
+		if (Validator.isNotNull(
+				portletPreferences.getValue(
+					"articleExternalReferenceCode", null))) {
+
+			return;
+		}
+
+		String articleId = portletPreferences.getValue("articleId", null);
+		long groupId = GetterUtil.getLong(
+			portletPreferences.getValue("groupId", null));
+
+		if (Validator.isNull(articleId) || (groupId <= 0)) {
+			return;
+		}
+
+		Group group = _groupLocalService.fetchGroup(groupId);
+
+		if (group == null) {
+			return;
+		}
+
+		JournalArticle article = _journalArticleLocalService.fetchArticle(
+			groupId, articleId);
+
+		if (article == null) {
+			return;
+		}
+
+		portletPreferences.reset("articleId");
+		portletPreferences.reset("groupId");
+		portletPreferences.setValue(
+			"articleExternalReferenceCode", article.getExternalReferenceCode());
+		portletPreferences.setValue(
+			"groupExternalReferenceCode", group.getExternalReferenceCode());
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
