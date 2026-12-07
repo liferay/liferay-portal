@@ -15,6 +15,7 @@ import {messageBoardsPagesTest} from '../../../fixtures/messageBoardsTest';
 import {objectPagesTest} from '../../../fixtures/objectPagesTest';
 import {userPersonalBarPagesTest} from '../../../fixtures/userPersonalBarPagesTest';
 import {workflowPagesTest} from '../../../fixtures/workflowPagesTest';
+import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import {getRandomInt} from '../../../utils/getRandomInt';
 import getRandomString from '../../../utils/getRandomString';
 import performLogin, {
@@ -24,6 +25,7 @@ import performLogin, {
 } from '../../../utils/performLogin';
 import {PORTLET_URLS} from '../../../utils/portletUrls';
 import getBasicWebContentStructureId from '../../../utils/structured-content/getBasicWebContentStructureId';
+import {waitForAlert} from '../../../utils/waitForAlert';
 import {blogsPagesTest} from '../../blogs-web/main/fixtures/blogsPagesTest';
 import {generateObjectEntryValues} from '../../object-web/utils/generateObjectEntry';
 
@@ -605,6 +607,93 @@ test('stay on Assigned to My Roles after updating a due date', async ({
 		page.getByRole('row').filter({hasText: webContent.title})
 	).toBeVisible();
 });
+
+test(
+	'assign dialog assigns the task with any assign mode',
+	{tag: '@LPD-119299'},
+	async ({apiHelpers, page, site, workflowPage, workflowTasksPage}) => {
+		const assignMode = `it's ${getRandomString()}`;
+		const webContentTitle = 'Web content ' + getRandomString();
+
+		await test.step('Submit a web content to the Single Approver workflow', async () => {
+			await workflowPage.goto(site.friendlyUrlPath);
+
+			await workflowPage.changeWorkflow(
+				'Web Content Article',
+				'Single Approver'
+			);
+
+			const webContent =
+				await apiHelpers.jsonWebServicesJournal.addWebContent({
+					ddmStructureId:
+						await getBasicWebContentStructureId(apiHelpers),
+					groupId: site.id,
+					titleMap: {en_US: webContentTitle},
+				});
+
+			apiHelpers.data.push({
+				id: `${site.id}_${webContent.articleId}`,
+				type: 'webContent',
+			});
+		});
+
+		const iframe = page.locator('iframe[title="Assign to Me"]');
+
+		await test.step('Open the assign dialog with the assign mode', async () => {
+			await workflowTasksPage.goToAssignedToMyRoles();
+
+			await workflowTasksPage.waitForTask(webContentTitle);
+
+			await clickAndExpectToBeVisible({
+				autoClick: true,
+				target: page
+					.locator('.dropdown-menu:visible')
+					.getByText('Assign to Me', {exact: true}),
+				trigger: page
+					.getByRole('row')
+					.filter({hasText: webContentTitle})
+					.locator('.dropdown-toggle'),
+			});
+
+			await expect(iframe).toHaveAttribute('src', /assignMode/);
+
+			const assignURL = new URL(
+				await iframe.getAttribute('src'),
+				page.url()
+			);
+
+			const assignModeParameterName = [
+				...assignURL.searchParams.keys(),
+			].find((name) => name.endsWith('_assignMode'));
+
+			assignURL.searchParams.set(assignModeParameterName, assignMode);
+
+			const frame = page.frame({url: /assignMode/});
+
+			await frame.goto(assignURL.toString());
+		});
+
+		await test.step('Ensure the assign dialog is shown and assigns the task', async () => {
+			const doneButton = page
+				.frameLocator('iframe[title="Assign to Me"]')
+				.getByRole('button', {name: 'Done'});
+
+			await expect(doneButton).toBeVisible();
+
+			await doneButton.click();
+
+			await waitForAlert(page);
+
+			await workflowTasksPage.goto();
+
+			await workflowTasksPage.assignedToMeLink.click();
+
+			await expect(
+				page.getByRole('row').filter({hasText: webContentTitle})
+			).toBeVisible();
+		});
+	}
+);
 
 test(
 	'workflow status is pending when a message board thread is submitted for workflow',
