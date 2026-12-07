@@ -9,6 +9,7 @@ import com.liferay.organizations.internal.configuration.OrganizationTypeConfigur
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListener;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
+import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -98,7 +99,8 @@ public class OrganizationTypeConfigurationModelListener
 
 		String filterString = String.format(
 			"(&(service.factoryPid=%s)(name=%s))",
-			OrganizationTypeConfiguration.class.getName(), name);
+			OrganizationTypeConfiguration.class.getName(),
+			SystemBundleUtil.escapeFilterValue(name));
 
 		Configuration[] configurations = _configurationAdmin.listConfigurations(
 			filterString);
