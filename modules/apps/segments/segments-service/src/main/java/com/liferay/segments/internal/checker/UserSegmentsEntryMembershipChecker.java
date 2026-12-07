@@ -5,6 +5,7 @@
 
 package com.liferay.segments.internal.checker;
 
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -189,7 +190,9 @@ public class UserSegmentsEntryMembershipChecker {
 
 		while (matcher.find()) {
 			String fieldName = matcher.group(1);
-			String value = StringUtil.lowerCase(matcher.group(2));
+			String value = StringUtil.replace(
+				StringUtil.lowerCase(matcher.group(2)), CharPool.BACK_SLASH,
+				StringPool.DOUBLE_BACK_SLASH);
 
 			String replacement = StringBundler.concat(
 				"((user['", _getFieldName(fieldName),
@@ -197,7 +200,8 @@ public class UserSegmentsEntryMembershipChecker {
 				_getFieldName(fieldName), "'].toLowerCase().indexOf('", value,
 				"') : -1) >= 0)");
 
-			matcher.appendReplacement(sb, replacement);
+			matcher.appendReplacement(
+				sb, Matcher.quoteReplacement(replacement));
 		}
 
 		matcher.appendTail(sb);
@@ -300,7 +304,9 @@ public class UserSegmentsEntryMembershipChecker {
 						"\")");
 				}
 				else if (!StringUtil.equals(value, "CLASS_PK")) {
-					value = StringUtil.lowerCase(value);
+					value = StringUtil.replace(
+						StringUtil.lowerCase(value), CharPool.BACK_SLASH,
+						StringPool.DOUBLE_BACK_SLASH);
 				}
 			}
 			catch (Exception exception) {
@@ -309,13 +315,14 @@ public class UserSegmentsEntryMembershipChecker {
 
 			matcher.appendReplacement(
 				sb,
-				StringBundler.concat(
-					"(user['", _getFieldName(fieldName),
-					"'] instanceof Object[] ? ", value, " in user['",
-					_getFieldName(fieldName), "'] : user['",
-					_getFieldName(fieldName), "'] ",
-					_operators.getOrDefault(operator, operator), " ", value,
-					")"));
+				Matcher.quoteReplacement(
+					StringBundler.concat(
+						"(user['", _getFieldName(fieldName),
+						"'] instanceof Object[] ? ", value, " in user['",
+						_getFieldName(fieldName), "'] : user['",
+						_getFieldName(fieldName), "'] ",
+						_operators.getOrDefault(operator, operator), " ", value,
+						")")));
 		}
 
 		matcher.appendTail(sb);
