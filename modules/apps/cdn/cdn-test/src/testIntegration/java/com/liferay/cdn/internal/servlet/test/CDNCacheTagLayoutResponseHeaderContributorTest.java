@@ -7,9 +7,12 @@ package com.liferay.cdn.internal.servlet.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.fragment.entry.processor.constants.FragmentEntryProcessorConstants;
+import com.liferay.friendly.url.provider.FriendlyURLSeparatorProvider;
 import com.liferay.journal.constants.JournalContentPortletKeys;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.test.util.JournalTestUtil;
+import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
+import com.liferay.layout.page.template.test.util.DisplayPageTemplateTestUtil;
 import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.layout.utility.page.kernel.constants.LayoutUtilityPageEntryConstants;
@@ -23,6 +26,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.PortletLayoutListener;
+import com.liferay.portal.kernel.portlet.constants.FriendlyURLResolverConstants;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.test.TestInfo;
@@ -41,6 +45,7 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
@@ -98,8 +103,9 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	@Test
 	@TestInfo("LPD-115489")
 	public void testContribute() throws Exception {
-		_testContributeContentPage();
-		_testContributeUtilityPage();
+		_testContributeAssetDisplayLayout();
+		_testContributeContentLayout();
+		_testContributeUtilityLayout();
 	}
 
 	@FeatureFlag(enable = false, value = "LPD-107638")
@@ -116,13 +122,20 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	private Set<String> _getCacheTags(Layout layout, boolean signedIn)
 		throws Exception {
 
+		return _getCacheTags(
+			StringBundler.concat(
+				"http://localhost:", PortalUtil.getPortalServerPort(false),
+				"/web", _group.getFriendlyURL(), layout.getFriendlyURL()),
+			signedIn);
+	}
+
+	private Set<String> _getCacheTags(String location, boolean signedIn)
+		throws Exception {
+
 		Http.Options options = new Http.Options();
 
 		options.setCookieSpec(Http.CookieSpec.IGNORE_COOKIES);
-		options.setLocation(
-			StringBundler.concat(
-				"http://localhost:", PortalUtil.getPortalServerPort(false),
-				"/web", _group.getFriendlyURL(), layout.getFriendlyURL()));
+		options.setLocation(location);
 
 		if (signedIn) {
 			options.addHeader(
@@ -143,14 +156,46 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		return SetUtil.fromArray(StringUtil.split(cacheTagHeaderValue));
 	}
 
-	private void _testContributeContentPage() throws Exception {
+	private void _testContributeAssetDisplayLayout() throws Exception {
+		JournalArticle journalArticle = JournalTestUtil.addArticle(
+			_group.getGroupId(), 0);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			DisplayPageTemplateTestUtil.addDisplayPageTemplate(
+				_group.getGroupId(),
+				_portal.getClassNameId(JournalArticle.class.getName()),
+				journalArticle.getDDMStructureKey(), true,
+				WorkflowConstants.STATUS_APPROVED);
+
+		String friendlyURLSeparator =
+			_friendlyURLSeparatorProvider.getFriendlyURLSeparator(
+				TestPropsValues.getCompanyId(), JournalArticle.class.getName());
+
+		if (Validator.isNull(friendlyURLSeparator)) {
+			friendlyURLSeparator =
+				FriendlyURLResolverConstants.URL_SEPARATOR_JOURNAL_ARTICLE;
+		}
+
+		Assert.assertEquals(
+			SetUtil.fromArray(
+				"lfr-company" + TestPropsValues.getCompanyId(),
+				"lfr-group" + _group.getGroupId(),
+				"lfr-journal-article" + journalArticle.getResourcePrimKey(),
+				"lfr-layout" + layoutPageTemplateEntry.getPlid()),
+			_getCacheTags(
+				StringBundler.concat(
+					"http://localhost:", PortalUtil.getPortalServerPort(false),
+					"/web", _group.getFriendlyURL(), friendlyURLSeparator,
+					journalArticle.getUrlTitle()),
+				false));
+	}
+
+	private void _testContributeContentLayout() throws Exception {
 		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
 
 		Layout draftLayout = layout.fetchDraftLayout();
 
-		JournalArticle fragmentArticle = JournalTestUtil.addArticle(
-			_group.getGroupId(), 0);
-		JournalArticle portletArticle = JournalTestUtil.addArticle(
+		JournalArticle journalArticle1 = JournalTestUtil.addArticle(
 			_group.getGroupId(), 0);
 
 		long segmentsExperienceId =
@@ -171,7 +216,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 								JournalArticle.class.getName())
 						).put(
 							"classPK",
-							String.valueOf(fragmentArticle.getResourcePrimKey())
+							String.valueOf(journalArticle1.getResourcePrimKey())
 						)))
 			).toString(),
 			draftLayout, segmentsExperienceId);
@@ -191,13 +236,16 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			editableValuesJSONObject.getString("portletId"),
 			editableValuesJSONObject.getString("instanceId"));
 
+		JournalArticle journalArticle2 = JournalTestUtil.addArticle(
+			_group.getGroupId(), 0);
 		PortletPreferences portletPreferences =
 			LayoutTestUtil.getPortletPreferences(draftLayout, portletId);
 
 		portletPreferences.setValue(
 			"articleExternalReferenceCode",
-			portletArticle.getExternalReferenceCode());
-		portletPreferences.setValue("articleId", portletArticle.getArticleId());
+			journalArticle2.getExternalReferenceCode());
+		portletPreferences.setValue(
+			"articleId", journalArticle2.getArticleId());
 		portletPreferences.setValue(
 			"groupId", String.valueOf(_group.getGroupId()));
 
@@ -226,13 +274,13 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			SetUtil.fromArray(
 				"lfr-company" + TestPropsValues.getCompanyId(),
 				"lfr-group" + _group.getGroupId(),
-				"lfr-journal-article" + fragmentArticle.getResourcePrimKey(),
-				"lfr-journal-article" + portletArticle.getResourcePrimKey(),
+				"lfr-journal-article" + journalArticle1.getResourcePrimKey(),
+				"lfr-journal-article" + journalArticle2.getResourcePrimKey(),
 				"lfr-layout" + layout.getPlid()),
 			_getCacheTags(layout, false));
 
 		try (CompanyConfigurationTemporarySwapper
-				basicAuthCompanyConfigurationTemporarySwapper =
+				companyConfigurationTemporarySwapper =
 					new CompanyConfigurationTemporarySwapper(
 						TestPropsValues.getCompanyId(),
 						"com.liferay.portal.security.auto.login.basic.auth." +
@@ -245,7 +293,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		}
 	}
 
-	private void _testContributeUtilityPage() throws Exception {
+	private void _testContributeUtilityLayout() throws Exception {
 		LayoutUtilityPageEntry layoutUtilityPageEntry =
 			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
 				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
@@ -267,6 +315,9 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	private CompanyConfigurationTemporarySwapper
 		_companyConfigurationTemporarySwapper;
+
+	@Inject
+	private FriendlyURLSeparatorProvider _friendlyURLSeparatorProvider;
 
 	@DeleteAfterTestRun
 	private Group _group;
