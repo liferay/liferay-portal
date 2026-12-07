@@ -210,7 +210,7 @@ public class SiteNavigationMenuItemServiceTest {
 
 		_setUser(_user);
 
-		_testGetSiteNavigationMenuItemsWithTypeException();
+		_testGetSiteNavigationMenuItemsWithTypeThrowsPortalException();
 	}
 
 	@Test
@@ -407,7 +407,7 @@ public class SiteNavigationMenuItemServiceTest {
 		}
 	}
 
-	private void _testGetSiteNavigationMenuItemsWithTypeException()
+	private void _testGetSiteNavigationMenuItemsWithTypeThrowsPortalException()
 		throws Exception {
 
 		Bundle bundle = FrameworkUtil.getBundle(
@@ -450,7 +450,7 @@ public class SiteNavigationMenuItemServiceTest {
 			_addSiteNavigationMenuItem(
 				LayoutTestUtil.addTypePortletLayout(_group));
 
-		SiteNavigationMenuItem typeExceptionSiteNavigationMenuItem =
+		SiteNavigationMenuItem typeThrowsPortalExceptionSiteNavigationMenuItem =
 			_siteNavigationMenuItemService.addSiteNavigationMenuItem(
 				StringUtil.randomString(), _group.getGroupId(),
 				_siteNavigationMenu.getSiteNavigationMenuId(), 0, type,
@@ -467,7 +467,7 @@ public class SiteNavigationMenuItemServiceTest {
 			siteNavigationMenuItems.contains(siteNavigationMenuItem));
 		Assert.assertFalse(
 			siteNavigationMenuItems.contains(
-				typeExceptionSiteNavigationMenuItem));
+				typeThrowsPortalExceptionSiteNavigationMenuItem));
 
 		serviceRegistration.unregister();
 	}
