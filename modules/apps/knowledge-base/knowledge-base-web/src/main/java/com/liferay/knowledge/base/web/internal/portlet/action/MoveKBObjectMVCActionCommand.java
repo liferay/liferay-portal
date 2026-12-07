@@ -234,7 +234,7 @@ public class MoveKBObjectMVCActionCommand extends BaseMVCActionCommand {
 			return kbArticle.getPriority();
 		}
 
-		KBArticle nextKBArticle = kbArticles.get(kbArticles.size() - 1);
+		KBArticle nextKBArticle = kbArticles.getLast();
 
 		if (position == 0) {
 			return _getNearestPriority(nextKBArticle.getPriority(), 0);

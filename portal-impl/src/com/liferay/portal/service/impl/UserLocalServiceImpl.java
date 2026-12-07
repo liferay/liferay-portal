@@ -2507,7 +2507,7 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 					" and facebook ID ", facebookId));
 		}
 
-		return users.get(users.size() - 1);
+		return users.getLast();
 	}
 
 	/**
@@ -2545,7 +2545,7 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 			_log.warn("More than one user uses portrait ID " + portraitId);
 		}
 
-		return users.get(users.size() - 1);
+		return users.getLast();
 	}
 
 	/**

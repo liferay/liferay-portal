@@ -1221,7 +1221,7 @@ public class CommerceOrderEngineTest {
 			_commerceOrder, CommerceOrderConstants.ORDER_STATUS_ON_HOLD,
 			_user.getUserId(), true);
 
-		Message message = messages.get(messages.size() - 1);
+		Message message = messages.getLast();
 
 		Assert.assertEquals(
 			_commerceOrder.getCompanyId(), message.getLong("companyId"));
@@ -1233,7 +1233,7 @@ public class CommerceOrderEngineTest {
 			_commerceOrder, CommerceOrderConstants.ORDER_STATUS_ON_HOLD, 0,
 			true);
 
-		message = messages.get(messages.size() - 1);
+		message = messages.getLast();
 
 		Assert.assertNull(message.get("principalName"));
 
@@ -1243,7 +1243,7 @@ public class CommerceOrderEngineTest {
 			_commerceOrder, CommerceOrderConstants.ORDER_STATUS_ON_HOLD,
 			_user.getUserId(), true);
 
-		message = messages.get(messages.size() - 1);
+		message = messages.getLast();
 
 		Assert.assertEquals(
 			String.valueOf(TestPropsValues.getUserId()),
@@ -1259,7 +1259,7 @@ public class CommerceOrderEngineTest {
 				_commerceOrder, CommerceOrderConstants.ORDER_STATUS_ON_HOLD,
 				_user.getUserId(), true);
 
-			message = messages.get(messages.size() - 1);
+			message = messages.getLast();
 
 			Assert.assertNull(message.get("principalName"));
 		}

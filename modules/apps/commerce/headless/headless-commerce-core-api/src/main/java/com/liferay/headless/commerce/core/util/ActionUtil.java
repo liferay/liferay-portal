@@ -60,7 +60,7 @@ public class ActionUtil {
 			return "";
 		}
 
-		return matchedURIs.get(matchedURIs.size() - 1);
+		return matchedURIs.getLast();
 	}
 
 }

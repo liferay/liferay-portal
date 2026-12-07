@@ -839,7 +839,7 @@ public class MBMessageServiceImpl extends MBMessageServiceBaseImpl {
 			}
 
 			if (!messages.isEmpty()) {
-				MBMessage message = messages.get(messages.size() - 1);
+				MBMessage message = messages.getLast();
 
 				name = message.getSubject();
 				description = message.getSubject();

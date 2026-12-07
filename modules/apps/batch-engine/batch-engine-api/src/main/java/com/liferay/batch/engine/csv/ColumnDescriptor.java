@@ -92,8 +92,7 @@ public class ColumnDescriptor {
 			throw new UnsupportedOperationException();
 		}
 
-		ColumnDescriptor columnDescriptor = _parentColumnDescriptors.get(
-			_parentColumnDescriptors.size() - 1);
+		ColumnDescriptor columnDescriptor = _parentColumnDescriptors.getLast();
 
 		return columnDescriptor.hashCode();
 	}

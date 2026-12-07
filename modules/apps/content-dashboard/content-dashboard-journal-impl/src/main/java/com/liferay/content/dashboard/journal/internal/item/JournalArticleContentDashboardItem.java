@@ -522,8 +522,7 @@ public class JournalArticleContentDashboardItem
 		List<ContentDashboardItemVersion> contentDashboardItemVersions =
 			getLatestContentDashboardItemVersions(locale);
 
-		return contentDashboardItemVersions.get(
-			contentDashboardItemVersions.size() - 1);
+		return contentDashboardItemVersions.getLast();
 	}
 
 	private String _getStringValue(String infoFieldName, Locale locale) {

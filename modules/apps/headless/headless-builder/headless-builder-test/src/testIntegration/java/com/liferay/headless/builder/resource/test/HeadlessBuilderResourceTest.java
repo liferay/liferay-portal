@@ -3205,7 +3205,7 @@ public class HeadlessBuilderResourceTest extends BaseTestCase {
 				0, _objectDefinition1.getObjectDefinitionId(),
 				QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 
-		ObjectEntry objectEntry = objectEntries.get(objectEntries.size() - 1);
+		ObjectEntry objectEntry = objectEntries.getLast();
 
 		Map<String, Serializable> values = objectEntry.getValues();
 

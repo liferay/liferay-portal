@@ -614,7 +614,7 @@ public class PredicateExpressionVisitorImpl
 				objectValuePair.getValue(), objectValuePairs,
 				objectValuePair.getKey(),
 				unsafeBiFunction.apply(
-					leftParts.get(leftParts.size() - 1),
+					leftParts.getLast(),
 					ObjectRelationshipUtil.getRelatedObjectDefinition(
 						objectValuePair.getValue(), objectValuePair.getKey())));
 		}

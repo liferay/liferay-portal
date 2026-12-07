@@ -1275,7 +1275,7 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 					" and launch set ID ", launchSetId));
 		}
 
-		return layouts.get(layouts.size() - 1);
+		return layouts.getLast();
 	}
 
 	@Override
@@ -1383,7 +1383,7 @@ public class LayoutLocalServiceImpl extends LayoutLocalServiceBaseImpl {
 			_log.warn("More than one layout uses icon image ID " + iconImageId);
 		}
 
-		return layouts.get(layouts.size() - 1);
+		return layouts.getLast();
 	}
 
 	/**

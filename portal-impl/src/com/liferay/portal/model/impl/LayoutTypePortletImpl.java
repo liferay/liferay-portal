@@ -1256,7 +1256,7 @@ public class LayoutTypePortletImpl
 	public void reorganizePortlets(
 		List<String> newColumns, List<String> oldColumns) {
 
-		String lastNewColumnId = newColumns.get(newColumns.size() - 1);
+		String lastNewColumnId = newColumns.getLast();
 
 		String lastNewColumnValue = getTypeSettingsProperty(lastNewColumnId);
 

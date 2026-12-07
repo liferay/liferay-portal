@@ -404,7 +404,7 @@ public class DynamicRegistrationServiceContainerRequestFilter
 		List<PathSegment> pathSegments = uriInfo.getPathSegments();
 
 		if (pathSegments.size() > 1) {
-			PathSegment pathSegment = pathSegments.get(pathSegments.size() - 1);
+			PathSegment pathSegment = pathSegments.getLast();
 
 			if (!Validator.isBlank(pathSegment.getPath())) {
 				return pathSegment.getPath();

@@ -640,7 +640,7 @@ public class IndexFactoryTest {
 				firstDynamicTemplateNamedValue.name());
 
 			NamedValue<DynamicTemplate> lastDynamicTemplateNamedValue =
-				dynamicTemplatesList.get(dynamicTemplatesList.size() - 1);
+				dynamicTemplatesList.getLast();
 
 			Assert.assertEquals(
 				"template_", lastDynamicTemplateNamedValue.name());

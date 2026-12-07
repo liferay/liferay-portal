@@ -340,8 +340,7 @@ public class BlogsEntryContentDashboardItem
 		List<ContentDashboardItemVersion> contentDashboardItemVersions =
 			getLatestContentDashboardItemVersions(locale);
 
-		return contentDashboardItemVersions.get(
-			contentDashboardItemVersions.size() - 1);
+		return contentDashboardItemVersions.getLast();
 	}
 
 	private ContentDashboardItemAction _toContentDashboardItemAction(

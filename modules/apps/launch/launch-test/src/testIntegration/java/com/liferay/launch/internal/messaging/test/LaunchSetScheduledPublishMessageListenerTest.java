@@ -251,8 +251,7 @@ public class LaunchSetScheduledPublishMessageListenerTest {
 			_getBackgroundTasks(),
 			Comparator.comparingLong(BackgroundTask::getBackgroundTaskId));
 
-		BackgroundTask backgroundTask = backgroundTasks.get(
-			backgroundTasks.size() - 1);
+		BackgroundTask backgroundTask = backgroundTasks.getLast();
 
 		Assert.assertEquals(expectedStatus, backgroundTask.getStatus());
 
@@ -410,7 +409,7 @@ public class LaunchSetScheduledPublishMessageListenerTest {
 					throwable.getMessage());
 			}
 
-			LogEntry logEntry = logEntries.get(logEntries.size() - 1);
+			LogEntry logEntry = logEntries.getLast();
 
 			Assert.assertEquals(
 				"Unable to publish launch set " +

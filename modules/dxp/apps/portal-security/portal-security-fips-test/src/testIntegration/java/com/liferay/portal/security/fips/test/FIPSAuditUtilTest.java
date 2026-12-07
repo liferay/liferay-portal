@@ -376,7 +376,7 @@ public class FIPSAuditUtilTest {
 	private long _getLastEventSequence() throws Exception {
 		List<JSONObject> jsonObjects = FIPSTestUtil.getAuditLogJSONObjects();
 
-		JSONObject jsonObject = jsonObjects.get(jsonObjects.size() - 1);
+		JSONObject jsonObject = jsonObjects.getLast();
 
 		return jsonObject.getLong("event-sequence");
 	}

@@ -587,8 +587,7 @@ public class WorkflowMetricsSLAProcessBackgroundTaskExecutor
 		}
 
 		Document firstInstanceDocument = instanceDocuments.get(0);
-		Document lastInstanceDocument = instanceDocuments.get(
-			instanceDocuments.size() - 1);
+		Document lastInstanceDocument = instanceDocuments.getLast();
 
 		Map<Long, WorkflowMetricsSLAInstanceResult>
 			workflowMetricsSLAInstanceResults =

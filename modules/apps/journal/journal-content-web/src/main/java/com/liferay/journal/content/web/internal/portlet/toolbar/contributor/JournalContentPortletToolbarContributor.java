@@ -196,7 +196,7 @@ public class JournalContentPortletToolbarContributor
 			_portal.getClassNameId(JournalArticle.class));
 
 		if (count > _DEFAULT_MAX_DISPLAY_ITEMS) {
-			MenuItem menuItem = menuItems.get(menuItems.size() - 1);
+			MenuItem menuItem = menuItems.getLast();
 
 			menuItem.setSeparator(true);
 

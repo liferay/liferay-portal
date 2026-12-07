@@ -255,8 +255,7 @@ public class UpgradeDescriber {
 			targetSchemaVersion = schemaVersion;
 
 			if (!upgradeInfos.isEmpty()) {
-				UpgradeInfo upgradeInfo = upgradeInfos.get(
-					upgradeInfos.size() - 1);
+				UpgradeInfo upgradeInfo = upgradeInfos.getLast();
 
 				targetSchemaVersion = upgradeInfo.getToSchemaVersionString();
 			}

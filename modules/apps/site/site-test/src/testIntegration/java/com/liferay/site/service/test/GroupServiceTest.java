@@ -701,7 +701,7 @@ public class GroupServiceTest {
 
 		Assert.assertFalse(groups.isEmpty());
 
-		Group lastGroup = groups.get(groups.size() - 1);
+		Group lastGroup = groups.getLast();
 
 		Assert.assertEquals(groups.toString(), size, groups.size());
 

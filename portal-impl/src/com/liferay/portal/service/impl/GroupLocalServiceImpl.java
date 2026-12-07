@@ -1728,7 +1728,7 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 						liveGroupId);
 			}
 
-			return groups.get(groups.size() - 1);
+			return groups.getLast();
 		}
 
 		Map<Long, Long> stagingGroupIds =

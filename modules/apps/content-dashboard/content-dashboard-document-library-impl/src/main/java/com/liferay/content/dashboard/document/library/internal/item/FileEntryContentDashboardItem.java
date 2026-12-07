@@ -671,8 +671,7 @@ public class FileEntryContentDashboardItem
 			return null;
 		}
 
-		return contentDashboardItemVersions.get(
-			contentDashboardItemVersions.size() - 1);
+		return contentDashboardItemVersions.getLast();
 	}
 
 	private URL _getLatestVersionURL() {

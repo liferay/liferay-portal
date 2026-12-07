@@ -520,7 +520,7 @@ public class OpenSearchIndexSearcher extends BaseIndexSearcher {
 			return null;
 		}
 
-		return searchHitList.get(searchHitList.size() - 1);
+		return searchHitList.getLast();
 	}
 
 	private SearchRequest _getSearchRequest(SearchContext searchContext) {

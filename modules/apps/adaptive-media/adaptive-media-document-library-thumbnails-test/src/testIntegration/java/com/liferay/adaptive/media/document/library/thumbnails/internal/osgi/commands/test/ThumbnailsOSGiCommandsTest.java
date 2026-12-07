@@ -174,7 +174,7 @@ public class ThumbnailsOSGiCommandsTest {
 		List<String> lines = _getCheckOutputLines();
 
 		int count = GetterUtil.getInteger(
-			StringUtil.removeSubstring(lines.get(lines.size() - 1), "Total: "));
+			StringUtil.removeSubstring(lines.getLast(), "Total: "));
 
 		_addPNGFileEntry();
 		_addPNGFileEntry();

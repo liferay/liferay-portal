@@ -248,7 +248,7 @@ public class BrokenLinkAssetSearcherTest {
 		).thenAnswer(
 			invocation -> {
 				IncludeExcludeClause includeExcludeClause =
-					includeExcludeClauses.get(includeExcludeClauses.size() - 1);
+					includeExcludeClauses.getLast();
 
 				List<Bucket> buckets = new ArrayList<>();
 

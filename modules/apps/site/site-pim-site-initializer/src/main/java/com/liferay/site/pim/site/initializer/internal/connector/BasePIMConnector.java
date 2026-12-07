@@ -226,7 +226,7 @@ public abstract class BasePIMConnector implements PIMConnector {
 				break;
 			}
 
-			Document document = documents.get(documents.size() - 1);
+			Document document = documents.getLast();
 
 			entryClassPK = GetterUtil.getLong(
 				document.getLong(Field.ENTRY_CLASS_PK));

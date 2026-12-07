@@ -746,7 +746,7 @@ public class PDFProcessorTest {
 					throws Exception {
 
 					byte[] bytes = FileUtil.getBytes(
-						new File(arguments.get(arguments.size() - 1)));
+						new File(arguments.getLast()));
 
 					ghostscriptInputHeaders.add(
 						new String(

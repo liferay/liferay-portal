@@ -303,8 +303,7 @@ public class TrashDisplayContext {
 	public String getLastElementBreadcrumbTitle(
 		List<BreadcrumbEntry> breadcrumbEntries) {
 
-		BreadcrumbEntry breadcrumbEntry = breadcrumbEntries.get(
-			breadcrumbEntries.size() - 1);
+		BreadcrumbEntry breadcrumbEntry = breadcrumbEntries.getLast();
 
 		return breadcrumbEntry.getTitle();
 	}

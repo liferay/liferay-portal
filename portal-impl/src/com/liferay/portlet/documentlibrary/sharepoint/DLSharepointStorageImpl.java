@@ -198,7 +198,7 @@ public class DLSharepointStorageImpl extends BaseSharepointStorageImpl {
 			return;
 		}
 
-		long parentFolderId = folderIds.get(folderIds.size() - 1);
+		long parentFolderId = folderIds.getLast();
 
 		Folder folder = DLAppServiceUtil.getFolder(
 			groupId, parentFolderId,

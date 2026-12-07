@@ -87,7 +87,7 @@ public class DraftExportImportConfigurationSchedulerJobConfiguration
 					return;
 				}
 
-				lastCreateDate = createDates.get(createDates.size() - 1);
+				lastCreateDate = createDates.getLast();
 			}
 
 			ActionableDynamicQuery actionableDynamicQuery =

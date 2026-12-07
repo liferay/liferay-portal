@@ -53,7 +53,7 @@ public class DummyContainerUADDisplay
 		List<Long> tree = _buildTree((UserAssociatedEntity)childObject);
 
 		if (parentDummyContainerId == 0) {
-			return get(tree.get(tree.size() - 1));
+			return get(tree.getLast());
 		}
 
 		if (tree.contains(parentDummyContainerId)) {

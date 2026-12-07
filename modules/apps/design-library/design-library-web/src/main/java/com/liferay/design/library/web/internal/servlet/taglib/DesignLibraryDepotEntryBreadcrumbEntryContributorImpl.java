@@ -108,8 +108,7 @@ public class DesignLibraryDepotEntryBreadcrumbEntryContributorImpl
 
 			breadcrumbEntries.addAll(originalBreadcrumbEntries);
 
-			BreadcrumbEntry lastBreadcrumbEntry = breadcrumbEntries.get(
-				breadcrumbEntries.size() - 1);
+			BreadcrumbEntry lastBreadcrumbEntry = breadcrumbEntries.getLast();
 
 			lastBreadcrumbEntry.setBrowsable(false);
 			lastBreadcrumbEntry.setURL(null);

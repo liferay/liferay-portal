@@ -349,8 +349,7 @@ public class DefaultActionableDynamicQuery implements ActionableDynamicQuery {
 		long lastPrimaryKey = -1L;
 
 		if (objects.size() >= _interval) {
-			BaseModel<?> baseModel = (BaseModel<?>)objects.get(
-				objects.size() - 1);
+			BaseModel<?> baseModel = (BaseModel<?>)objects.getLast();
 
 			lastPrimaryKey = (Long)baseModel.getPrimaryKeyObj();
 		}

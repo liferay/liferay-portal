@@ -382,8 +382,7 @@ public class RecurrenceUtil {
 			calendarBooking, calendarBooking.getStartTime(), Long.MAX_VALUE, 0);
 
 		if (!calendarBookingInstances.isEmpty()) {
-			return calendarBookingInstances.get(
-				calendarBookingInstances.size() - 1);
+			return calendarBookingInstances.getLast();
 		}
 
 		return calendarBooking;

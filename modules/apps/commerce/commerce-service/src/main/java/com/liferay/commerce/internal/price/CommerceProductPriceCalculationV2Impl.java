@@ -947,7 +947,7 @@ public class CommerceProductPriceCalculationV2Impl
 		totalTierCounter = quantity.subtract(totalTierCounter);
 
 		CommerceTierPriceEntry commerceTierPriceEntry2 =
-			commerceTierPriceEntries.get(commerceTierPriceEntries.size() - 1);
+			commerceTierPriceEntries.getLast();
 
 		currentPrice = commerceTierPriceEntry2.getPrice();
 

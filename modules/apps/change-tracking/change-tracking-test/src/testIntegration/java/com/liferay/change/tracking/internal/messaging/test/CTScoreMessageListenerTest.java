@@ -123,7 +123,7 @@ public class CTScoreMessageListenerTest {
 		List<JSONObject> jsonObjects =
 			_getSizeClassificationNotificationJSONObjects(ctCollectionId);
 
-		JSONObject jsonObject = jsonObjects.get(jsonObjects.size() - 1);
+		JSONObject jsonObject = jsonObjects.getLast();
 
 		Assert.assertEquals(
 			"medium", jsonObject.getString("originalSizeClassification"));
@@ -170,7 +170,7 @@ public class CTScoreMessageListenerTest {
 		List<JSONObject> jsonObjects =
 			_getSizeClassificationNotificationJSONObjects(ctCollectionId);
 
-		JSONObject jsonObject = jsonObjects.get(jsonObjects.size() - 1);
+		JSONObject jsonObject = jsonObjects.getLast();
 
 		Assert.assertEquals(
 			"small", jsonObject.getString("originalSizeClassification"));

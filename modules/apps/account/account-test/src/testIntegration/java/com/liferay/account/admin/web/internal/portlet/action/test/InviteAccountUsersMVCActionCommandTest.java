@@ -157,7 +157,7 @@ public class InviteAccountUsersMVCActionCommandTest {
 				-1, -1);
 
 		NotificationQueueEntry notificationQueueEntry =
-			notificationQueueEntries.get(notificationQueueEntries.size() - 1);
+			notificationQueueEntries.getLast();
 
 		Assert.assertEquals(
 			notificationTemplate.getNotificationTemplateId(),

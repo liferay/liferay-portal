@@ -137,7 +137,7 @@ public class DLFolderUADDisplay extends BaseDLFolderUADDisplay {
 			List<Long> ancestorFolderIds = childFolder.getAncestorFolderIds();
 
 			if (parentFolderId == DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
-				return get(ancestorFolderIds.get(ancestorFolderIds.size() - 1));
+				return get(ancestorFolderIds.getLast());
 			}
 
 			if (ancestorFolderIds.contains(parentFolderId)) {

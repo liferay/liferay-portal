@@ -684,7 +684,7 @@ public class JspServlet extends HttpServlet {
 
 			List<URL> urls = Collections.list(enumeration);
 
-			return urls.get(urls.size() - 1);
+			return urls.getLast();
 		}
 
 		private final String _contextPath;

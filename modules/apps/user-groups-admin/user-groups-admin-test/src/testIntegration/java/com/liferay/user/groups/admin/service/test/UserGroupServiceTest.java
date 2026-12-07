@@ -142,7 +142,7 @@ public class UserGroupServiceTest {
 		List<UserGroup> userGroups1 = _userGroupService.getGtUserGroups(
 			0, TestPropsValues.getCompanyId(), parentUserGroupId, size);
 
-		UserGroup lastUserGroup = userGroups1.get(userGroups1.size() - 1);
+		UserGroup lastUserGroup = userGroups1.getLast();
 
 		List<UserGroup> userGroups2 = _userGroupService.getGtUserGroups(
 			lastUserGroup.getUserGroupId(), TestPropsValues.getCompanyId(),

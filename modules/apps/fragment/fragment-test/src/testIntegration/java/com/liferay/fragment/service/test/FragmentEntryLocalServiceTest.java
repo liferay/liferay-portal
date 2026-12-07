@@ -1058,8 +1058,7 @@ public class FragmentEntryLocalServiceTest {
 			"Entry", QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 			FragmentEntryCreateDateComparator.getInstance(false));
 
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
+		FragmentEntry lastFragmentEntry = fragmentEntries.getLast();
 
 		Assert.assertEquals(
 			fragmentEntries.toString(), fragmentEntry.getName(),
@@ -1098,8 +1097,7 @@ public class FragmentEntryLocalServiceTest {
 			"Entry", QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 			FragmentEntryNameComparator.getInstance(false));
 
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
+		FragmentEntry lastFragmentEntry = fragmentEntries.getLast();
 
 		Assert.assertEquals(
 			fragmentEntries.toString(), fragmentEntry.getName(),

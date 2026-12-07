@@ -79,8 +79,7 @@ public class KBArticleLayoutDisplayPageProvider
 
 			KBArticle kbArticle =
 				_kbArticleLocalService.fetchKBArticleByUrlTitle(
-					groupId, _getKBFolderId(groupId, parts),
-					parts.get(parts.size() - 1));
+					groupId, _getKBFolderId(groupId, parts), parts.getLast());
 
 			if (kbArticle == null) {
 				return null;

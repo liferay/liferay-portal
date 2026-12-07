@@ -466,7 +466,7 @@ public class TransactionalPortalCacheUtil {
 	private static PortalCacheMap _peekPortalCacheMap() {
 		List<PortalCacheMap> portalCacheMaps = _portalCacheMaps.get();
 
-		return portalCacheMaps.get(portalCacheMaps.size() - 1);
+		return portalCacheMaps.getLast();
 	}
 
 	private static PortalCacheMap _popPortalCacheMap() {

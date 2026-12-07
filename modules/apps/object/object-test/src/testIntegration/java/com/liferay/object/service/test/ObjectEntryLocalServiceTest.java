@@ -3920,9 +3920,7 @@ public class ObjectEntryLocalServiceTest {
 
 			_assertObjectValidationRuleResult(
 				objectValidationRule6.getErrorLabel(LocaleUtil.getDefault()),
-				null,
-				objectValidationRuleResults.get(
-					objectValidationRuleResults.size() - 1));
+				null, objectValidationRuleResults.getLast());
 		}
 
 		_objectValidationRuleLocalService.deleteObjectValidationRule(
@@ -15666,7 +15664,7 @@ public class ObjectEntryLocalServiceTest {
 		extends BaseModelListener<DLFileEntry> {
 
 		public long getLastFileEntryId() {
-			return _fileEntryIds.get(_fileEntryIds.size() - 1);
+			return _fileEntryIds.getLast();
 		}
 
 		@Override

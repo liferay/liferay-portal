@@ -91,7 +91,7 @@ public class VirtualHostLocalServiceImpl
 					companyId);
 		}
 
-		return defaultVirtualHosts.get(defaultVirtualHosts.size() - 1);
+		return defaultVirtualHosts.getLast();
 	}
 
 	@Override

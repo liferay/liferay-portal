@@ -113,7 +113,7 @@ public class UserServiceWhenCallingGetGtUsersMethodsTest {
 
 		Assert.assertFalse(users.isEmpty());
 
-		User lastUser = users.get(users.size() - 1);
+		User lastUser = users.getLast();
 
 		Assert.assertEquals(users.toString(), size, users.size());
 

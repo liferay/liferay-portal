@@ -53,7 +53,7 @@ public class TreePathUtil {
 			if (treeModels.size() ==
 					_MODEL_TREE_REBUILD_QUERY_RESULTS_BATCH_SIZE) {
 
-				TreeModel treeModel = treeModels.get(treeModels.size() - 1);
+				TreeModel treeModel = treeModels.getLast();
 
 				trace[2] = treeModel.getPrimaryKeyObj();
 

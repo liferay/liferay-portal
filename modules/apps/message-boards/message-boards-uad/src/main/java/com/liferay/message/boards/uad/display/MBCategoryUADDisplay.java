@@ -150,8 +150,7 @@ public class MBCategoryUADDisplay extends BaseMBCategoryUADDisplay {
 			if (parentCategoryId ==
 					MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID) {
 
-				return get(
-					ancestorCategoryIds.get(ancestorCategoryIds.size() - 1));
+				return get(ancestorCategoryIds.getLast());
 			}
 
 			if (ancestorCategoryIds.contains(parentCategoryId)) {

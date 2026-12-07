@@ -80,8 +80,7 @@ public class DDMFormDisplayContextUtil {
 		List<DDMFormLayoutPage> ddmFormLayoutPages =
 			ddmFormLayout.getDDMFormLayoutPages();
 
-		DDMFormLayoutPage ddmFormLayoutPage = ddmFormLayoutPages.get(
-			ddmFormLayoutPages.size() - 1);
+		DDMFormLayoutPage ddmFormLayoutPage = ddmFormLayoutPages.getLast();
 
 		DDMFormLayoutRow ddmFormLayoutRow = new DDMFormLayoutRow();
 

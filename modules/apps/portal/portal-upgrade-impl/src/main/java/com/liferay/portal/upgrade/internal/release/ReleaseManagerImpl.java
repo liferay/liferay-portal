@@ -241,8 +241,7 @@ public class ReleaseManagerImpl implements ReleaseManager {
 
 			List<UpgradeInfo> upgradeInfos = upgradeInfosList.get(0);
 
-			UpgradeInfo lastUpgradeInfo = upgradeInfos.get(
-				upgradeInfos.size() - 1);
+			UpgradeInfo lastUpgradeInfo = upgradeInfos.getLast();
 
 			sb.append(
 				_getModulePendingUpgradeMessage(

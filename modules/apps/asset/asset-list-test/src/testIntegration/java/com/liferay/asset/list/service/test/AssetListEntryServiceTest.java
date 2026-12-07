@@ -614,8 +614,7 @@ public class AssetListEntryServiceTest {
 			_group.getGroupId(), QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 			orderByComparator);
 
-		AssetListEntry lastAssetListEntry = assetListEntries.get(
-			assetListEntries.size() - 1);
+		AssetListEntry lastAssetListEntry = assetListEntries.getLast();
 
 		Assert.assertEquals(lastAssetListEntry, assetListEntry);
 	}
@@ -659,8 +658,7 @@ public class AssetListEntryServiceTest {
 			_group.getGroupId(), QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 			orderByComparator);
 
-		AssetListEntry lastAssetListEntry = assetListEntries.get(
-			assetListEntries.size() - 1);
+		AssetListEntry lastAssetListEntry = assetListEntries.getLast();
 
 		Assert.assertEquals(lastAssetListEntry, assetListEntry);
 	}

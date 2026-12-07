@@ -267,8 +267,7 @@ public class ElasticsearchSearchEngineAdapterSearchRequestTest {
 
 			List<SearchHit> searchHitList = searchHits.getSearchHits();
 
-			SearchHit lastSearchHit = searchHitList.get(
-				searchHitList.size() - 1);
+			SearchHit lastSearchHit = searchHitList.getLast();
 
 			searchSearchRequest.setSearchAfter(lastSearchHit.getSortValues());
 

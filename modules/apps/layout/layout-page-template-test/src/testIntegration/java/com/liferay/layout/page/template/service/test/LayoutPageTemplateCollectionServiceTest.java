@@ -619,8 +619,7 @@ public class LayoutPageTemplateCollectionServiceTest {
 					QueryUtil.ALL_POS, QueryUtil.ALL_POS, orderByComparator);
 
 		LayoutPageTemplateCollection lastLayoutPageTemplateCollection =
-			layoutPageTemplateCollections.get(
-				layoutPageTemplateCollections.size() - 1);
+			layoutPageTemplateCollections.getLast();
 
 		Assert.assertEquals(
 			lastLayoutPageTemplateCollection, layoutPageTemplateCollection);
@@ -724,8 +723,7 @@ public class LayoutPageTemplateCollectionServiceTest {
 					QueryUtil.ALL_POS, QueryUtil.ALL_POS, orderByComparator);
 
 		LayoutPageTemplateCollection lastLayoutPageTemplateCollection =
-			layoutPageTemplateCollections.get(
-				layoutPageTemplateCollections.size() - 1);
+			layoutPageTemplateCollections.getLast();
 
 		Assert.assertEquals(
 			lastLayoutPageTemplateCollection, layoutPageTemplateCollection);

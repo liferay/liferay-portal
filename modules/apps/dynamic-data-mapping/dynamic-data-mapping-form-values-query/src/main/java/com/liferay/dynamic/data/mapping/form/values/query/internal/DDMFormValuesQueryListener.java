@@ -111,8 +111,8 @@ public class DDMFormValuesQueryListener extends DDMFormValuesQueryBaseListener {
 		DDMFormFieldValueMatcher ddmFormFieldValueMatcher =
 			ddmFormFieldValueMatchers.pop();
 
-		DDMFormValuesFilter lastDDMFormValuesFilter = ddmFormValuesFilters.get(
-			ddmFormValuesFilters.size() - 1);
+		DDMFormValuesFilter lastDDMFormValuesFilter =
+			ddmFormValuesFilters.getLast();
 
 		lastDDMFormValuesFilter.setDDMFormFieldValueMatcher(
 			ddmFormFieldValueMatcher);
@@ -207,8 +207,8 @@ public class DDMFormValuesQueryListener extends DDMFormValuesQueryBaseListener {
 
 		String text = stepTypeContext.getText();
 
-		DDMFormValuesFilter lastDDMFormValuesFilter = ddmFormValuesFilters.get(
-			ddmFormValuesFilters.size() - 1);
+		DDMFormValuesFilter lastDDMFormValuesFilter =
+			ddmFormValuesFilters.getLast();
 
 		if (text.equals(StringPool.SLASH)) {
 			lastDDMFormValuesFilter.setGreedy(false);

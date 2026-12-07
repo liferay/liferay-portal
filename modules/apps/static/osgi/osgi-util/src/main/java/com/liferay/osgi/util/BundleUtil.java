@@ -76,7 +76,7 @@ public class BundleUtil {
 
 		List<URL> list = Collections.list(enumeration);
 
-		return list.get(list.size() - 1);
+		return list.getLast();
 	}
 
 	public static void installBundle(

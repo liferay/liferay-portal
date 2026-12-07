@@ -296,8 +296,7 @@ public class FragmentEntryServiceTest {
 			"Entry", QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 			fragmentEntryCreateDateComparatorDesc);
 
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
+		FragmentEntry lastFragmentEntry = fragmentEntries.getLast();
 
 		Assert.assertEquals(
 			fragmentEntries.toString(), fragmentEntry.getName(),
@@ -380,8 +379,7 @@ public class FragmentEntryServiceTest {
 				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, fragmentEntryNameComparatorDesc);
 
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
+		FragmentEntry lastFragmentEntry = fragmentEntries.getLast();
 
 		Assert.assertEquals(
 			fragmentEntries.toString(), fragmentEntry.getName(),
@@ -1515,8 +1513,7 @@ public class FragmentEntryServiceTest {
 			"Entry", QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 			fragmentEntryCreateDateComparatorDesc);
 
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
+		FragmentEntry lastFragmentEntry = fragmentEntries.getLast();
 
 		Assert.assertEquals(
 			fragmentEntries.toString(), fragmentEntry.getName(),
@@ -1562,8 +1559,7 @@ public class FragmentEntryServiceTest {
 			"Entry", QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 			fragmentEntryNameComparatorDesc);
 
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
+		FragmentEntry lastFragmentEntry = fragmentEntries.getLast();
 
 		Assert.assertEquals(
 			fragmentEntries.toString(), fragmentEntry.getName(),
@@ -1622,8 +1618,7 @@ public class FragmentEntryServiceTest {
 			WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
 			QueryUtil.ALL_POS, fragmentEntryCreateDateComparatorDesc);
 
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
+		FragmentEntry lastFragmentEntry = fragmentEntries.getLast();
 
 		Assert.assertEquals(
 			fragmentEntries.toString(), fragmentEntry.getName(),
@@ -1659,8 +1654,7 @@ public class FragmentEntryServiceTest {
 				WorkflowConstants.STATUS_APPROVED, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, fragmentEntryNameComparatorAsc);
 
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
+		FragmentEntry lastFragmentEntry = fragmentEntries.getLast();
 
 		Assert.assertEquals(
 			fragmentEntries.toString(), fragmentEntry.getName(),
@@ -1777,8 +1771,7 @@ public class FragmentEntryServiceTest {
 			FragmentConstants.TYPE_COMPONENT, QueryUtil.ALL_POS,
 			QueryUtil.ALL_POS, fragmentEntryCreateDateComparatorDesc);
 
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
+		FragmentEntry lastFragmentEntry = fragmentEntries.getLast();
 
 		Assert.assertEquals(
 			fragmentEntries.toString(), fragmentEntry.getName(),
@@ -1814,8 +1807,7 @@ public class FragmentEntryServiceTest {
 				FragmentConstants.TYPE_COMPONENT, QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, fragmentEntryNameComparatorAsc);
 
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
+		FragmentEntry lastFragmentEntry = fragmentEntries.getLast();
 
 		Assert.assertEquals(
 			fragmentEntries.toString(), fragmentEntry.getName(),
@@ -1878,8 +1870,7 @@ public class FragmentEntryServiceTest {
 			QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 			fragmentEntryCreateDateComparatorDesc);
 
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
+		FragmentEntry lastFragmentEntry = fragmentEntries.getLast();
 
 		Assert.assertEquals(
 			fragmentEntries.toString(), fragmentEntry.getName(),
@@ -1907,8 +1898,7 @@ public class FragmentEntryServiceTest {
 				fragmentCollection.getFragmentCollectionId(), QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS, fragmentEntryNameComparatorAsc);
 
-		FragmentEntry lastFragmentEntry = fragmentEntries.get(
-			fragmentEntries.size() - 1);
+		FragmentEntry lastFragmentEntry = fragmentEntries.getLast();
 
 		Assert.assertEquals(
 			fragmentEntries.toString(), fragmentEntry.getName(),

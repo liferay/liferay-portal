@@ -281,8 +281,7 @@ public class ExpressionVisitorImpl implements ExpressionVisitor<Expression> {
 		else if ((uriResources.size() > 1) &&
 				 (uriResource instanceof UriResourcePrimitiveProperty)) {
 
-			UriResource lambdaUriResource = uriResources.get(
-				uriResources.size() - 1);
+			UriResource lambdaUriResource = uriResources.getLast();
 
 			if (lambdaUriResource instanceof UriResourceLambdaAny) {
 				UriResourceLambdaAny uriResourceLambdaAny =

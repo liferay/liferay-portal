@@ -3371,8 +3371,7 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 		List<FileVersion> fileVersions = fileEntry.getFileVersions(
 			WorkflowConstants.STATUS_ANY);
 
-		FileVersion latestFileVersion = fileVersions.get(
-			fileVersions.size() - 1);
+		FileVersion latestFileVersion = fileVersions.getLast();
 
 		String sourceFileName = latestFileVersion.getFileName();
 

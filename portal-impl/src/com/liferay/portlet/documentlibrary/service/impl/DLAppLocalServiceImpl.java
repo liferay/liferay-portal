@@ -1376,8 +1376,7 @@ public class DLAppLocalServiceImpl extends DLAppLocalServiceBaseImpl {
 		List<FileVersion> sourceFileVersions = sourceFileEntry.getFileVersions(
 			WorkflowConstants.STATUS_ANY);
 
-		FileVersion sourceLatestFileVersion = sourceFileVersions.get(
-			sourceFileVersions.size() - 1);
+		FileVersion sourceLatestFileVersion = sourceFileVersions.getLast();
 
 		String sourceFileName = DLAppUtil.getSourceFileName(
 			sourceLatestFileVersion);

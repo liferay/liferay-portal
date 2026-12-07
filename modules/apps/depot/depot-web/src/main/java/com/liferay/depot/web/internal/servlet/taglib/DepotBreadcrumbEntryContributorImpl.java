@@ -124,8 +124,7 @@ public class DepotBreadcrumbEntryContributorImpl
 
 		breadcrumbEntries.addAll(originalBreadcrumbEntries);
 
-		BreadcrumbEntry breadcrumbEntry = breadcrumbEntries.get(
-			breadcrumbEntries.size() - 1);
+		BreadcrumbEntry breadcrumbEntry = breadcrumbEntries.getLast();
 
 		breadcrumbEntry.setBrowsable(false);
 		breadcrumbEntry.setURL(null);

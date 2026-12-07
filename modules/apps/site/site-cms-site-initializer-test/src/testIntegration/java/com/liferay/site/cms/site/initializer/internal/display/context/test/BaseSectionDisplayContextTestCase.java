@@ -684,7 +684,7 @@ public abstract class BaseSectionDisplayContextTestCase
 			depotEntries.toString(), originalDepotEntriesSize + 1,
 			depotEntries.size());
 
-		DepotEntry depotEntry = depotEntries.get(depotEntries.size() - 1);
+		DepotEntry depotEntry = depotEntries.getLast();
 
 		Group depotGroup = groupLocalService.fetchGroup(
 			depotEntry.getGroupId());

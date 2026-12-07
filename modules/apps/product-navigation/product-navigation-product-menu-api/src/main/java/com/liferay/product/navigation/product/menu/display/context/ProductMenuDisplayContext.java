@@ -72,8 +72,8 @@ public class ProductMenuDisplayContext {
 		List<PanelCategory> childPanelCategories = getChildPanelCategories();
 
 		if (!childPanelCategories.isEmpty()) {
-			PanelCategory lastChildPanelCategory = childPanelCategories.get(
-				childPanelCategories.size() - 1);
+			PanelCategory lastChildPanelCategory =
+				childPanelCategories.getLast();
 
 			_rootPanelCategoryKey = lastChildPanelCategory.getKey();
 

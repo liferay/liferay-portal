@@ -1205,8 +1205,7 @@ public class CommercePriceEntryLocalServiceTest {
 			Objects.equals(
 				unitOfMeasureKey1, commercePriceEntry1.getUnitOfMeasureKey()));
 
-		CommercePriceEntry commercePriceEntry2 = commercePriceEntries.get(
-			commercePriceEntries.size() - 1);
+		CommercePriceEntry commercePriceEntry2 = commercePriceEntries.getLast();
 
 		Assert.assertTrue(
 			"The last commercePriceEntry is not " + unitOfMeasureKey2,

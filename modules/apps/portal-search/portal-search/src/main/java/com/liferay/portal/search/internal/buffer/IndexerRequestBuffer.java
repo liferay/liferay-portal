@@ -37,7 +37,7 @@ public class IndexerRequestBuffer {
 			return null;
 		}
 
-		return indexerRequestBuffers.get(indexerRequestBuffers.size() - 1);
+		return indexerRequestBuffers.getLast();
 	}
 
 	public static IndexerRequestBuffer remove() {

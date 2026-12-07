@@ -279,7 +279,7 @@ public class PIMConnectorFieldMappingsUtil {
 
 		ObjectField objectField = ObjectFieldLocalServiceUtil.fetchObjectField(
 			relatedObjectDefinition.getObjectDefinitionId(),
-			sourceFieldPathParts.get(sourceFieldPathParts.size() - 1));
+			sourceFieldPathParts.getLast());
 
 		if ((objectField == null) ||
 			(!objectRelationships.isEmpty() &&
@@ -430,15 +430,13 @@ public class PIMConnectorFieldMappingsUtil {
 			return Collections.emptyList();
 		}
 
-		ObjectRelationship objectRelationship = objectRelationships.get(
-			objectRelationships.size() - 1);
+		ObjectRelationship objectRelationship = objectRelationships.getLast();
 
 		ObjectDefinition relatedObjectDefinition =
 			ObjectDefinitionLocalServiceUtil.fetchObjectDefinition(
 				objectRelationship.getObjectDefinitionId2());
 
-		String objectFieldName = sourceFieldPathParts.get(
-			sourceFieldPathParts.size() - 1);
+		String objectFieldName = sourceFieldPathParts.getLast();
 
 		ObjectField objectField = ObjectFieldLocalServiceUtil.fetchObjectField(
 			relatedObjectDefinition.getObjectDefinitionId(), objectFieldName);

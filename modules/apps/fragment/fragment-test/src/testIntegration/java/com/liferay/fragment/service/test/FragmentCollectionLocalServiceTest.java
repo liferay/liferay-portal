@@ -950,8 +950,8 @@ public class FragmentCollectionLocalServiceTest {
 				_group.getGroupId(), QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 				fragmentCollectionCreateDateComparator);
 
-		FragmentCollection lastFragmentCollection = fragmentCollections.get(
-			fragmentCollections.size() - 1);
+		FragmentCollection lastFragmentCollection =
+			fragmentCollections.getLast();
 
 		Assert.assertEquals(fragmentCollection, lastFragmentCollection);
 	}
@@ -1001,8 +1001,8 @@ public class FragmentCollectionLocalServiceTest {
 				_group.getGroupId(), QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 				fragmentCollectionNameComparator);
 
-		FragmentCollection lastFragmentCollection = fragmentCollections.get(
-			fragmentCollections.size() - 1);
+		FragmentCollection lastFragmentCollection =
+			fragmentCollections.getLast();
 
 		Assert.assertEquals(
 			fragmentCollections.toString(), fragmentCollection.getName(),
@@ -1026,8 +1026,8 @@ public class FragmentCollectionLocalServiceTest {
 
 		FragmentCollection firstFragmentCollection = fragmentCollections.get(0);
 
-		FragmentCollection lastFragmentCollection = fragmentCollections.get(
-			fragmentCollections.size() - 1);
+		FragmentCollection lastFragmentCollection =
+			fragmentCollections.getLast();
 
 		Assert.assertEquals(
 			"Fragment Collection 1", firstFragmentCollection.getName());

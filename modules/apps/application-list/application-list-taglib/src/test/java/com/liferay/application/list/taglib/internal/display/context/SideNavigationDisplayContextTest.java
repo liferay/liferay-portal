@@ -142,7 +142,7 @@ public class SideNavigationDisplayContextTest {
 
 		List<Map<String, Object>> propsItems = _getPropsItems();
 
-		Map<String, Object> propsItem = propsItems.get(propsItems.size() - 1);
+		Map<String, Object> propsItem = propsItems.getLast();
 
 		Assert.assertEquals(
 			PanelCategoryKeys.CONTROL_PANEL_USERS, propsItem.get("id"));

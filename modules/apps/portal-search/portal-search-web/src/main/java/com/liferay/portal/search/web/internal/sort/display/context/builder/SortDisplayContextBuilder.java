@@ -118,7 +118,7 @@ public class SortDisplayContextBuilder {
 
 	protected String getParameterValue() {
 		if (!_selectedFields.isEmpty()) {
-			return _selectedFields.get(_selectedFields.size() - 1);
+			return _selectedFields.getLast();
 		}
 
 		return null;

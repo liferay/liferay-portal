@@ -630,7 +630,7 @@ public class IndexFactoryTest extends BaseOpenSearchTestCase {
 					"template_additional_mapping"));
 
 			Map<String, DynamicTemplate> lastDynamicTemplateMap =
-				dynamicTemplatesList.get(dynamicTemplatesList.size() - 1);
+				dynamicTemplatesList.getLast();
 
 			Assert.assertTrue(lastDynamicTemplateMap.containsKey("template_"));
 

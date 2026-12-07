@@ -813,7 +813,7 @@ public class StagingImplTest {
 
 		larFileNames.sort(null);
 
-		File larFile = new File(larFileNames.get(larFileNames.size() - 1));
+		File larFile = new File(larFileNames.getLast());
 
 		try (ZipReader zipReader = new ZipReader(larFile)) {
 			PortletDataContext portletDataContext =

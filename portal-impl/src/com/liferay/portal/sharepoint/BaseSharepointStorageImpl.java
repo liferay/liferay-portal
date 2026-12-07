@@ -219,7 +219,7 @@ public abstract class BaseSharepointStorageImpl implements SharepointStorage {
 			getParentFolderIds(groupId, path, folderIds);
 		}
 
-		return folderIds.get(folderIds.size() - 1);
+		return folderIds.getLast();
 	}
 
 	protected String getParentFolderPath(String path) {

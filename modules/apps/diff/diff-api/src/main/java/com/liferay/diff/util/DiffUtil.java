@@ -370,7 +370,7 @@ public class DiffUtil {
 			return margin;
 		}
 
-		DiffResult lastDiff = results.get(results.size() - 1);
+		DiffResult lastDiff = results.getLast();
 
 		List<String> changedLines = lastDiff.getChangedLines();
 

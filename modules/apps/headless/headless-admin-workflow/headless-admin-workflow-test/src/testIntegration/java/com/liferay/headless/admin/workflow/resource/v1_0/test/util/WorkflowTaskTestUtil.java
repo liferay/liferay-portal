@@ -24,7 +24,7 @@ public class WorkflowTaskTestUtil {
 
 		List<WorkflowTask> workflowTasks = getWorkflowTasks(workflowInstanceId);
 
-		return workflowTasks.get(workflowTasks.size() - 1);
+		return workflowTasks.getLast();
 	}
 
 	public static List<WorkflowTask> getWorkflowTasks(long workflowInstanceId)

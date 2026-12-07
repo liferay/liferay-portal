@@ -59,8 +59,8 @@ public class CMSObjectRelationshipEdgeUpgradeProcess extends UpgradeProcess {
 				_getExceptionMessage(objectDefinitionPath));
 		}
 
-		ObjectDefinition currentObjectDefinition = objectDefinitionPath.get(
-			objectDefinitionPath.size() - 1);
+		ObjectDefinition currentObjectDefinition =
+			objectDefinitionPath.getLast();
 
 		for (ObjectRelationship objectRelationship :
 				_objectRelationshipLocalService.getObjectRelationships(

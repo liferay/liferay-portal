@@ -190,7 +190,7 @@ public class LayoutSetLocalServiceImpl extends LayoutSetLocalServiceBaseImpl {
 			_log.error("More than one layout set uses logo ID " + logoId);
 		}
 
-		return layoutSets.get(layoutSets.size() - 1);
+		return layoutSets.getLast();
 	}
 
 	@Override

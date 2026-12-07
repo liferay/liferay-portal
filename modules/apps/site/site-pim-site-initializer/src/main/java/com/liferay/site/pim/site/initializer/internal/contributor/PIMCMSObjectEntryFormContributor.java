@@ -316,7 +316,7 @@ public class PIMCMSObjectEntryFormContributor
 			return null;
 		}
 
-		return childrenItemIds.get(childrenItemIds.size() - 1);
+		return childrenItemIds.getLast();
 	}
 
 	private LayoutStructure _getLayoutStructure(

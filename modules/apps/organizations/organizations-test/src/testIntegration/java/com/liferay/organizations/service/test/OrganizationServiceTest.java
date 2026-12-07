@@ -319,8 +319,7 @@ public class OrganizationServiceTest {
 			_organizationService.getGtOrganizations(
 				0, TestPropsValues.getCompanyId(), parentOrganizationId, size);
 
-		Organization lastOrganization = organizations.get(
-			organizations.size() - 1);
+		Organization lastOrganization = organizations.getLast();
 
 		Assert.assertEquals(
 			organizations.toString(), size, organizations.size());

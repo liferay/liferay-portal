@@ -88,14 +88,12 @@ public class FormItemManager {
 			formStepContainerStyledLayoutStructureItem.getChildrenItemIds();
 
 		LayoutStructureItem lastFormStepLayoutStructureItem =
-			layoutStructure.getLayoutStructureItem(
-				childrenItemIds.get(childrenItemIds.size() - 1));
+			layoutStructure.getLayoutStructureItem(childrenItemIds.getLast());
 
 		_addFormStepLayoutStructureItems(
 			addedFragmentEntryLinks, formStepContainerStyledLayoutStructureItem,
 			httpServletRequest, httpServletResponse,
-			layoutStructure.getLayoutStructureItem(
-				childrenItemIds.get(childrenItemIds.size() - 1)),
+			layoutStructure.getLayoutStructureItem(childrenItemIds.getLast()),
 			layout, layoutStructure, layoutStructureItemChanges,
 			numberOfSteps - childrenItemIds.size(), segmentsExperienceId,
 			serviceContext);
@@ -103,7 +101,7 @@ public class FormItemManager {
 		childrenItemIds =
 			formStepContainerStyledLayoutStructureItem.getChildrenItemIds();
 
-		String parentItemId = childrenItemIds.get(childrenItemIds.size() - 1);
+		String parentItemId = childrenItemIds.getLast();
 
 		for (String childrenItemId :
 				new ArrayList<>(
@@ -190,8 +188,7 @@ public class FormItemManager {
 			formStepContainerStyledLayoutStructureItem.getChildrenItemIds();
 
 		LayoutStructureItem lastFormStepLayoutStructureItem =
-			layoutStructure.getLayoutStructureItem(
-				childrenItemIds.get(childrenItemIds.size() - 1));
+			layoutStructure.getLayoutStructureItem(childrenItemIds.getLast());
 
 		for (String childrenItemId : originalChildrenItemIds) {
 			LayoutStructureItem layoutStructureItem =

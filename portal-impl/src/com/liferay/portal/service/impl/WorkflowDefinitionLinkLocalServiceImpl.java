@@ -413,7 +413,7 @@ public class WorkflowDefinitionLinkLocalServiceImpl
 					typePK));
 		}
 
-		return workflowDefinitionLinks.get(workflowDefinitionLinks.size() - 1);
+		return workflowDefinitionLinks.getLast();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

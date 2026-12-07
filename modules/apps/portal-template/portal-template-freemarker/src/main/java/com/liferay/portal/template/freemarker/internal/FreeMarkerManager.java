@@ -796,7 +796,7 @@ public class FreeMarkerManager extends BaseTemplateManager {
 
 			List<URL> urls = Collections.list(enumeration);
 
-			return urls.get(urls.size() - 1);
+			return urls.getLast();
 		}
 
 		private URL _getResource(String path) {

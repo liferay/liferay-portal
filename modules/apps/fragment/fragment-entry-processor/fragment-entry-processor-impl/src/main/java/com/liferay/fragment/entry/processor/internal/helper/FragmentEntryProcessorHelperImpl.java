@@ -1185,7 +1185,7 @@ public class FragmentEntryProcessorHelperImpl
 			return null;
 		}
 		else if (Objects.equals(iterationType, _ITERATION_TYPE_LAST)) {
-			return list.get(list.size() - 1);
+			return list.getLast();
 		}
 
 		return list.get(0);

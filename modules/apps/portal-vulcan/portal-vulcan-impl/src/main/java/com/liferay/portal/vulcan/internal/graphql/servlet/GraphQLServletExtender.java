@@ -2570,7 +2570,7 @@ public class GraphQLServletExtender {
 			}
 
 			return StringUtil.containsIgnoreCase(
-				(String)path.get(path.size() - 1), "parent");
+				(String)path.getLast(), "parent");
 		}
 
 		private boolean _isStatusException(GraphQLError graphQLError) {

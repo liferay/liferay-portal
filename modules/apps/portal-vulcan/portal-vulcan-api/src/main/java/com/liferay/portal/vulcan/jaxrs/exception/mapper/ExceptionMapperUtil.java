@@ -27,8 +27,7 @@ public class ExceptionMapperUtil {
 		}
 
 		return StringUtil.replace(
-			segments.get(segments.size() - 1), CharPool.DOLLAR,
-			CharPool.PERIOD);
+			segments.getLast(), CharPool.DOLLAR, CharPool.PERIOD);
 	}
 
 }

@@ -272,7 +272,7 @@ public class QueryUtilTest {
 
 			if (expectedSize > 0) {
 				Object[] firstRow = result.get(0);
-				Object[] lastRow = result.get(result.size() - 1);
+				Object[] lastRow = result.getLast();
 
 				Number firstId = (Number)firstRow[0];
 				Number lastId = (Number)lastRow[0];
@@ -332,7 +332,7 @@ public class QueryUtilTest {
 
 			Assert.assertEquals(expectedFirstValue, firstId.intValue());
 
-			Object[] lastRow = result.get(result.size() - 1);
+			Object[] lastRow = result.getLast();
 
 			Number lastId = (Number)lastRow[0];
 
@@ -362,7 +362,7 @@ public class QueryUtilTest {
 				sqlQuery, _sessionFactory.getDialect(), start, end, true);
 
 			Number firstId = result.get(0);
-			Number lastId = result.get(result.size() - 1);
+			Number lastId = result.getLast();
 
 			Assert.assertEquals(expectedFirstValue, firstId.intValue());
 			Assert.assertEquals(expectedLastValue, lastId.intValue());
@@ -402,7 +402,7 @@ public class QueryUtilTest {
 			}
 
 			Object[] firstRow = result.get(0);
-			Object[] lastRow = result.get(result.size() - 1);
+			Object[] lastRow = result.getLast();
 
 			Assert.assertEquals(
 				firstType, StringUtil.trim((String)firstRow[0]));

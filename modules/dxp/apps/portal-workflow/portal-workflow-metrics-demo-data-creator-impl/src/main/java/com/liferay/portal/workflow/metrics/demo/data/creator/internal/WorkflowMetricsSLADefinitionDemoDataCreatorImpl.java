@@ -216,8 +216,7 @@ public class WorkflowMetricsSLADefinitionDemoDataCreatorImpl
 				getWorkflowMetricsSLADefinitions(companyId, name, processId);
 
 		if (ListUtil.isNotEmpty(workflowMetricsSLADefinitions)) {
-			return workflowMetricsSLADefinitions.get(
-				workflowMetricsSLADefinitions.size() - 1);
+			return workflowMetricsSLADefinitions.getLast();
 		}
 
 		return _workflowMetricsSLADefinitionLocalService.

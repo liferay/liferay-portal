@@ -501,8 +501,7 @@ public class MediaWikiImporter {
 			List<Element> revisionElements = pageElement.elements("revision");
 
 			if (importLatestVersion) {
-				Element lastRevisionElement = revisionElements.get(
-					revisionElements.size() - 1);
+				Element lastRevisionElement = revisionElements.getLast();
 
 				revisionElements = new ArrayList<>();
 

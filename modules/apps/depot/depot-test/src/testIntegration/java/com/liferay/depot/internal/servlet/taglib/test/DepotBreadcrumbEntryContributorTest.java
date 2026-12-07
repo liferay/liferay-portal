@@ -93,8 +93,7 @@ public class DepotBreadcrumbEntryContributorTest {
 			_language.get(mockHttpServletRequest, "home"),
 			homeBreadcrumbEntry.getTitle());
 
-		_assertBreadcrumbEntryNotBrowsable(
-			breadcrumbEntries.get(breadcrumbEntries.size() - 1));
+		_assertBreadcrumbEntryNotBrowsable(breadcrumbEntries.getLast());
 	}
 
 	@Test
@@ -158,8 +157,7 @@ public class DepotBreadcrumbEntryContributorTest {
 				previousBreadcrumbEntry.getTitle());
 		}
 
-		_assertBreadcrumbEntryNotBrowsable(
-			breadcrumbEntries.get(breadcrumbEntries.size() - 1));
+		_assertBreadcrumbEntryNotBrowsable(breadcrumbEntries.getLast());
 	}
 
 	private DepotEntry _addDepotEntry(String name, String description)

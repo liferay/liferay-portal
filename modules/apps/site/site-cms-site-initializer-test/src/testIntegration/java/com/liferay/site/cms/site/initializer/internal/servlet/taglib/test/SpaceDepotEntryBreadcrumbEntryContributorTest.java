@@ -202,8 +202,7 @@ public class SpaceDepotEntryBreadcrumbEntryContributorTest {
 			breadcrumbEntries.subList(1, breadcrumbEntries.size()),
 			originalBreadcrumbEntries);
 
-		_assertBreadcrumbEntryNotBrowsable(
-			breadcrumbEntries.get(breadcrumbEntries.size() - 1));
+		_assertBreadcrumbEntryNotBrowsable(breadcrumbEntries.getLast());
 
 		Assert.assertEquals(
 			breadcrumbEntries.toString(), originalBreadcrumbEntries.size() + 1,
@@ -232,8 +231,7 @@ public class SpaceDepotEntryBreadcrumbEntryContributorTest {
 			_language.get(mockHttpServletRequest, "home"),
 			homeBreadcrumbEntry.getTitle());
 
-		_assertBreadcrumbEntryNotBrowsable(
-			breadcrumbEntries.get(breadcrumbEntries.size() - 1));
+		_assertBreadcrumbEntryNotBrowsable(breadcrumbEntries.getLast());
 
 		Assert.assertEquals(
 			breadcrumbEntries.toString(), 2, breadcrumbEntries.size());

@@ -1120,7 +1120,7 @@ public class GetEntryRenderDataMVCResourceCommand
 			Comparator.comparingInt(SegmentsExperienceModel::getPriority));
 
 		SegmentsExperience highestPrioritySegmentsExperience =
-			segmentsExperiences.get(segmentsExperiences.size() - 1);
+			segmentsExperiences.getLast();
 
 		long highestPrioritySegmentsExperienceId =
 			highestPrioritySegmentsExperience.getSegmentsExperienceId();

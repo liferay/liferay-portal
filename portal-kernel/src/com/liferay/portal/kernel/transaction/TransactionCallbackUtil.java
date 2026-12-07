@@ -173,7 +173,7 @@ public class TransactionCallbackUtil {
 			return null;
 		}
 
-		return callbacksList.get(callbacksList.size() - 1);
+		return callbacksList.getLast();
 	}
 
 	private static List<Callbacks> _getWritableCallbacksList() {
@@ -249,7 +249,7 @@ public class TransactionCallbackUtil {
 
 		Callbacks callbacks = callbacksList.remove(callbacksList.size() - 1);
 
-		Callbacks parentCallbacks = callbacksList.get(callbacksList.size() - 1);
+		Callbacks parentCallbacks = callbacksList.getLast();
 
 		parentCallbacks._merge(callbacks);
 	}

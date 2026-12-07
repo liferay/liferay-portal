@@ -3991,8 +3991,7 @@ public class ObjectEntryLocalServiceImpl
 			}
 		}
 
-		ObjectEntry lastObjectEntry = objectEntries.get(
-			objectEntries.size() - 1);
+		ObjectEntry lastObjectEntry = objectEntries.getLast();
 
 		ReviewCheckpoint nextReviewCheckpoint = new ReviewCheckpoint(
 			lastObjectEntry.getReviewDate(),

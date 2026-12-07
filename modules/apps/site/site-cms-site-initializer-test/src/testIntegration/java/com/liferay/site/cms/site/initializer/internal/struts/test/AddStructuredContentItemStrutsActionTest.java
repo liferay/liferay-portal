@@ -303,7 +303,7 @@ public class AddStructuredContentItemStrutsActionTest {
 				_objectDefinition.getObjectDefinitionId(), QueryUtil.ALL_POS,
 				QueryUtil.ALL_POS);
 
-		ObjectEntry objectEntry = objectEntries.get(objectEntries.size() - 1);
+		ObjectEntry objectEntry = objectEntries.getLast();
 
 		Assert.assertTrue(objectEntry.isDraft());
 		Assert.assertNull(

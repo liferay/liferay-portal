@@ -460,7 +460,7 @@ public class ElasticsearchIndexSearcher extends BaseIndexSearcher {
 			return null;
 		}
 
-		return searchHitList.get(searchHitList.size() - 1);
+		return searchHitList.getLast();
 	}
 
 	private int _getPointInTimeKeepAliveSeconds(long companyId) {

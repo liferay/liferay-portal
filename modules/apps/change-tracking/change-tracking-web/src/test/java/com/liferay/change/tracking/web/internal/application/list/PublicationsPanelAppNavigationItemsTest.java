@@ -73,8 +73,7 @@ public class PublicationsPanelAppNavigationItemsTest
 			"/change_tracking/view_publications", panelAppNavigationItem,
 			"mvcRenderCommandName");
 
-		panelAppNavigationItem = panelAppNavigationItems.get(
-			panelAppNavigationItems.size() - 1);
+		panelAppNavigationItem = panelAppNavigationItems.getLast();
 
 		assertCanonicalName("history[record]", panelAppNavigationItem);
 		assertParameterValue(

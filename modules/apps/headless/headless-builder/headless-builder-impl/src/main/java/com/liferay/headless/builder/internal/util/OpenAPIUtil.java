@@ -52,8 +52,7 @@ public class OpenAPIUtil {
 					retrieveType,
 					APIApplication.Endpoint.RetrieveType.COLLECTION)) {
 
-				String previousMethodNamePart = methodNameParts.get(
-					methodNameParts.size() - 1);
+				String previousMethodNamePart = methodNameParts.getLast();
 
 				if ((schemaName != null) &&
 					!pathName.endsWith(pluralSchemaName) &&
@@ -69,8 +68,7 @@ public class OpenAPIUtil {
 				methodNameParts.add(pathName + "Page");
 			}
 			else if (pathPart.contains("{") && (schemaName != null)) {
-				String previousMethodNameSegment = methodNameParts.get(
-					methodNameParts.size() - 1);
+				String previousMethodNameSegment = methodNameParts.getLast();
 
 				if (!previousMethodNameSegment.endsWith(pathName) &&
 					!previousMethodNameSegment.endsWith(schemaName)) {
