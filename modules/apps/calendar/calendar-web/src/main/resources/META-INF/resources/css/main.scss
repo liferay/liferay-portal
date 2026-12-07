@@ -1,5 +1,23 @@
 @import 'atlas-variables';
 
+.calendar-asset-full-content,
+.calendar-booking-description {
+	div[data-oembed-url] > div {
+		height: auto !important;
+		padding-bottom: 0 !important;
+
+		> iframe {
+			aspect-ratio: 16 / 9;
+		}
+
+		> video {
+			aspect-ratio: 16 / 9;
+			display: block;
+			height: auto !important;
+		}
+	}
+}
+
 .calendar-booking-invitations {
 	min-height: 110px;
 
