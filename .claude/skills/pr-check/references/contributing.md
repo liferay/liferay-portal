@@ -184,7 +184,7 @@ The script [select_paths.sh](../select_paths.sh) beside SKILL.md applies the rou
 
 The script [find_modules.sh](../find_modules.sh) beside SKILL.md takes the merge base as its argument, reads paths relative to the repository root on standard input, and runs from any directory inside it. It reads a deleted module's marker files from the merge base. For each path, it finds the module and writes one line, `<module> <path>`, such as `modules/apps/blogs/blogs-api modules/apps/blogs/blogs-api/src/main/java/Foo.java`. A **Command** that works on modules pipes its paths through it.
 
-- **Module** is the outermost directory above the path that the path's build root builds as a project. In a workspace, that is a directory holding `bnd.bnd` or `client-extension.yaml`, the rule the workspace Gradle plugin uses. The plugin also builds themes, wars, and JavaScript portlets, which no validation selects yet. Everywhere else, it is a directory holding `bnd.bnd`, `build.xml`, `gulpfile.js`, `src/main/resources/application.properties`, or a `package.json` with a `liferayTheme` key, not counting `modules` itself, the rule the Gradle settings plugin uses. It is `-` when there is none. A module under `modules` also has a Gradle project path, the directory without `modules/` and with `:` for `/`, such as `apps:blogs:blogs-api`.
+- **Module** is the outermost directory above the path that the path's build root builds as a project. In a workspace, that is a directory holding `bnd.bnd` or `client-extension.yaml`, the rule the workspace Gradle plugin uses. The plugin also builds themes, wars, and JavaScript portlets, which no validation selects yet. Everywhere else, it is a directory holding `bnd.bnd`, `build.xml`, `gulpfile.js`, `src/main/resources/application.properties`, or a `package.json` with a `liferayTheme` key, not counting `modules` itself, the rule the Gradle settings plugin uses. It is `-` when there is none. A module under `modules` also has a Gradle project path, the directory without the leading `modules` and with `:` for `/`, such as `apps:blogs:blogs-api`.
 
 ### Build Root
 
@@ -316,7 +316,7 @@ To test the rules as the private repository runs them, copy `pr`, `pr-check`, an
 
 A change that can alter how long a run takes or how many tokens it uses, such as a new precondition, a narrower `## Match`, a different **Command**, or a change to a script, the runner's steps, or `pr-reviewer`, comes with numbers. Run `/pr-check` twice on each reference case below, once with the rules on the base branch and once with the change, and put both sets of numbers side by side in the pull request description. A number without its base run says nothing about the change.
 
-The reference cases keep every contributor's numbers comparable. Each is the commits of a merged ticket, cherry-picked onto `d62339a47ed32`, and each reaches a different part of a run:
+The reference cases keep every contributor's numbers comparable. Each is the commits of a merged ticket, copied with `git cherry-pick` onto `d62339a47ed32`, and each reaches a different part of a run:
 
 | Ticket | What It Reaches |
 | --- | --- |
