@@ -15,7 +15,7 @@ import com.liferay.portal.kernel.util.DigesterUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -49,7 +49,7 @@ public class SSHAPasswordEncryptor implements PasswordEncryptor {
 					DigesterUtil.SHA_1);
 
 			plaintextPasswordBytes = plaintextPassword.getBytes(
-				DigesterUtil.ENCODING);
+				StandardCharsets.UTF_8);
 
 			if (upgradeHashSecurity) {
 				encryptedPassword = null;
@@ -70,11 +70,6 @@ public class SSHAPasswordEncryptor implements PasswordEncryptor {
 			throw new PwdEncryptorException.InvalidAlgorithm(
 				noSuchAlgorithmException.getMessage(),
 				noSuchAlgorithmException);
-		}
-		catch (UnsupportedEncodingException unsupportedEncodingException) {
-			throw new PwdEncryptorException.UnsupportedEncoding(
-				unsupportedEncodingException.getMessage(),
-				unsupportedEncodingException);
 		}
 		finally {
 			if (plaintextPasswordBytes != null) {

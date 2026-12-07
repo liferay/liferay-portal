@@ -12,9 +12,9 @@ import com.liferay.portal.kernel.exception.SystemException;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.UnsupportedEncodingException;
 
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -196,14 +196,12 @@ public class DigesterUtil {
 
 			String s = sb.toString();
 
-			messageDigest.update(s.getBytes(ENCODING));
+			messageDigest.update(s.getBytes(StandardCharsets.UTF_8));
 
 			return messageDigest.digest();
 		}
-		catch (NoSuchAlgorithmException | UnsupportedEncodingException
-					exception) {
-
-			throw new SystemException(exception);
+		catch (NoSuchAlgorithmException noSuchAlgorithmException) {
+			throw new SystemException(noSuchAlgorithmException);
 		}
 	}
 

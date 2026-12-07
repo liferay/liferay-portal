@@ -5,7 +5,6 @@
 
 package com.liferay.portal.security.pwd;
 
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PwdEncryptorException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.log.Log;
@@ -16,8 +15,6 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.Validator;
-
-import java.io.UnsupportedEncodingException;
 
 import java.nio.charset.StandardCharsets;
 
@@ -73,7 +70,7 @@ public class PwdAuthenticator {
 				MessageDigest digester = MessageDigest.getInstance(
 					PropsUtil.get(PropsKeys.AUTH_MAC_ALGORITHM));
 
-				digester.update(login.getBytes(StringPool.UTF8));
+				digester.update(login.getBytes(StandardCharsets.UTF_8));
 
 				String shardKey = PropsUtil.get(PropsKeys.AUTH_MAC_SHARED_KEY);
 
@@ -88,7 +85,7 @@ public class PwdAuthenticator {
 				}
 
 				encryptedPassword = Base64.encode(
-					digester.digest(shardKey.getBytes(StringPool.UTF8)));
+					digester.digest(shardKey.getBytes(StandardCharsets.UTF_8)));
 
 				return MessageDigest.isEqual(
 					clearTextPassword.getBytes(StandardCharsets.UTF_8),
@@ -96,9 +93,6 @@ public class PwdAuthenticator {
 			}
 			catch (NoSuchAlgorithmException noSuchAlgorithmException) {
 				throw new SystemException(noSuchAlgorithmException);
-			}
-			catch (UnsupportedEncodingException unsupportedEncodingException) {
-				throw new SystemException(unsupportedEncodingException);
 			}
 		}
 

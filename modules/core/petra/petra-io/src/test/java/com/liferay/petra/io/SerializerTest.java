@@ -35,6 +35,7 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.nio.LongBuffer;
 import java.nio.ShortBuffer;
+import java.nio.charset.StandardCharsets;
 
 import java.util.Arrays;
 import java.util.Date;
@@ -684,7 +685,7 @@ public class SerializerTest {
 
 		String contextName = StringPool.NULL;
 
-		byte[] contextNameBytes = contextName.getBytes(StringPool.UTF8);
+		byte[] contextNameBytes = contextName.getBytes(StandardCharsets.UTF_8);
 
 		Assert.assertEquals(
 			className.length() + contextName.length() + 11, byteBuffer.limit());

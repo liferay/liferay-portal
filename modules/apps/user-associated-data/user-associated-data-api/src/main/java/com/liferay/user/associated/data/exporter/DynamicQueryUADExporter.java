@@ -22,7 +22,8 @@ import com.liferay.portal.kernel.zip.ZipWriter;
 import com.liferay.user.associated.data.util.UADDynamicQueryUtil;
 
 import java.io.File;
-import java.io.UnsupportedEncodingException;
+
+import java.nio.charset.StandardCharsets;
 
 /**
  * Provides the base implementation of {@link UADExporter} for entities
@@ -49,12 +50,7 @@ public abstract class DynamicQueryUADExporter<T extends BaseModel>
 
 		xml = formatXML(xml);
 
-		try {
-			return xml.getBytes(StringPool.UTF8);
-		}
-		catch (UnsupportedEncodingException unsupportedEncodingException) {
-			throw new PortalException(unsupportedEncodingException);
-		}
+		return xml.getBytes(StandardCharsets.UTF_8);
 	}
 
 	@Override

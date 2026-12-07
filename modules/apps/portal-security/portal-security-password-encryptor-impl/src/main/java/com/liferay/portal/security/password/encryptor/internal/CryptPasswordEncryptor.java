@@ -9,10 +9,9 @@ import com.liferay.portal.kernel.exception.PwdEncryptorException;
 import com.liferay.portal.kernel.security.SecureRandom;
 import com.liferay.portal.kernel.security.pwd.PasswordEncryptor;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.DigesterUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 
 import java.util.Arrays;
 import java.util.Random;
@@ -47,14 +46,9 @@ public class CryptPasswordEncryptor implements PasswordEncryptor {
 
 		try {
 			plaintextPasswordBytes = plaintextPassword.getBytes(
-				DigesterUtil.ENCODING);
+				StandardCharsets.UTF_8);
 
 			return Crypt.crypt(saltBytes, plaintextPasswordBytes);
-		}
-		catch (UnsupportedEncodingException unsupportedEncodingException) {
-			throw new PwdEncryptorException.UnsupportedEncoding(
-				unsupportedEncodingException.getMessage(),
-				unsupportedEncodingException);
 		}
 		finally {
 			if (plaintextPasswordBytes != null) {
@@ -66,33 +60,20 @@ public class CryptPasswordEncryptor implements PasswordEncryptor {
 	protected byte[] getSalt(String encryptedPassword)
 		throws PwdEncryptorException {
 
-		byte[] saltBytes = null;
+		if (Validator.isNull(encryptedPassword)) {
+			Random random = new SecureRandom();
 
-		try {
-			if (Validator.isNull(encryptedPassword)) {
-				Random random = new SecureRandom();
+			int x = random.nextInt(Integer.MAX_VALUE) % _SALT.length;
+			int y = random.nextInt(Integer.MAX_VALUE) % _SALT.length;
 
-				int x = random.nextInt(Integer.MAX_VALUE) % _SALT.length;
-				int y = random.nextInt(Integer.MAX_VALUE) % _SALT.length;
+			String salt = _SALT[x].concat(_SALT[y]);
 
-				String salt = _SALT[x].concat(_SALT[y]);
-
-				saltBytes = salt.getBytes(DigesterUtil.ENCODING);
-			}
-			else {
-				String salt = encryptedPassword.substring(0, 2);
-
-				saltBytes = salt.getBytes(DigesterUtil.ENCODING);
-			}
-		}
-		catch (UnsupportedEncodingException unsupportedEncodingException) {
-			throw new PwdEncryptorException.UnsupportedEncoding(
-				"Unable to extract salt from encrypted password " +
-					unsupportedEncodingException.getMessage(),
-				unsupportedEncodingException);
+			return salt.getBytes(StandardCharsets.UTF_8);
 		}
 
-		return saltBytes;
+		String salt = encryptedPassword.substring(0, 2);
+
+		return salt.getBytes(StandardCharsets.UTF_8);
 	}
 
 	private static final String[] _SALT = ArrayUtil.toStringArray(

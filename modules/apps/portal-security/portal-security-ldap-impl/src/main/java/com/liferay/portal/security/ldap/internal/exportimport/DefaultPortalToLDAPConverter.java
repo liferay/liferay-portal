@@ -43,7 +43,8 @@ import com.liferay.portal.security.ldap.exportimport.Modifications;
 import com.liferay.portal.security.ldap.exportimport.PortalToLDAPConverter;
 
 import java.io.Serializable;
-import java.io.UnsupportedEncodingException;
+
+import java.nio.charset.StandardCharsets;
 
 import java.util.HashMap;
 import java.util.List;
@@ -569,14 +570,10 @@ public class DefaultPortalToLDAPConverter implements PortalToLDAPConverter {
 			String quotedPassword = StringBundler.concat(
 				StringPool.QUOTE, password, StringPool.QUOTE);
 
-			try {
-				byte[] unicodePassword = quotedPassword.getBytes("UTF-16LE");
+			byte[] unicodePassword = quotedPassword.getBytes(
+				StandardCharsets.UTF_16LE);
 
-				return new String(unicodePassword);
-			}
-			catch (UnsupportedEncodingException unsupportedEncodingException) {
-				throw new SystemException(unsupportedEncodingException);
-			}
+			return new String(unicodePassword);
 		}
 
 		return password;
