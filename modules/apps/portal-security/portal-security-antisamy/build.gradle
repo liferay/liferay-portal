@@ -1,6 +1,7 @@
 import com.liferay.gradle.util.FileUtil
 
 task processBlogsSanitizerConfiguration(type: Copy)
+task processCalendarSanitizerConfiguration(type: Copy)
 task processDefaultSanitizerConfiguration(type: Copy)
 task processFragmentSanitizerConfiguration(type: Copy)
 task processKnowledgeBaseSanitizerConfiguration(type: Copy)
@@ -10,6 +11,7 @@ String sanitizerConfigurationUrl = "https://storage.googleapis.com/google-code-a
 
 copyCSS {
 	mustRunAfter processBlogsSanitizerConfiguration
+	mustRunAfter processCalendarSanitizerConfiguration
 	mustRunAfter processDefaultSanitizerConfiguration
 	mustRunAfter processFragmentSanitizerConfiguration
 	mustRunAfter processKnowledgeBaseSanitizerConfiguration
@@ -43,6 +45,7 @@ dependencies {
 
 jarSources {
 	mustRunAfter processBlogsSanitizerConfiguration
+	mustRunAfter processCalendarSanitizerConfiguration
 	mustRunAfter processDefaultSanitizerConfiguration
 	mustRunAfter processFragmentSanitizerConfiguration
 	mustRunAfter processKnowledgeBaseSanitizerConfiguration
@@ -115,9 +118,39 @@ processBlogsSanitizerConfiguration {
 	}
 }
 
+processCalendarSanitizerConfiguration {
+	dependsOn processDefaultSanitizerConfiguration
+	mustRunAfter processBlogsSanitizerConfiguration
+
+	File calendarSanitizerConfigurationFile = new File("src/main/resources/META-INF/resources/calendar-sanitizer-configuration.xml")
+
+	ext {
+		autoClean = false
+	}
+
+	filter {
+		return _filterCalendarSanitizer(it)
+	}
+
+	from {
+		sanitizerConfigurationFile
+	}
+
+	into calendarSanitizerConfigurationFile.parentFile
+
+	onlyIf {
+		!calendarSanitizerConfigurationFile.exists()
+	}
+
+	rename {
+		calendarSanitizerConfigurationFile.name
+	}
+}
+
 processFragmentSanitizerConfiguration {
 	dependsOn processDefaultSanitizerConfiguration
 	mustRunAfter processBlogsSanitizerConfiguration
+	mustRunAfter processCalendarSanitizerConfiguration
 
 	File fragmentSanitizerConfigurationFile = new File("src/main/resources/META-INF/resources/fragment-sanitizer-configuration.xml")
 
@@ -147,6 +180,7 @@ processFragmentSanitizerConfiguration {
 processKnowledgeBaseSanitizerConfiguration {
 	dependsOn processDefaultSanitizerConfiguration
 	mustRunAfter processBlogsSanitizerConfiguration
+	mustRunAfter processCalendarSanitizerConfiguration
 	mustRunAfter processFragmentSanitizerConfiguration
 
 	File knowledgeBaseSanitizerConfigurationFile = new File("src/main/resources/META-INF/resources/knowledge-base-sanitizer-configuration.xml")
@@ -176,6 +210,7 @@ processKnowledgeBaseSanitizerConfiguration {
 
 processResources {
 	dependsOn processBlogsSanitizerConfiguration
+	dependsOn processCalendarSanitizerConfiguration
 	dependsOn processDefaultSanitizerConfiguration
 	dependsOn processFragmentSanitizerConfiguration
 	dependsOn processKnowledgeBaseSanitizerConfiguration
@@ -268,6 +303,101 @@ private String _filterBlogsSanitizer(String line) {
 		|		<attribute name="width"/>
 		|	</tag>""".stripMargin()
 	}
+	return line
+}
+
+private String _filterCalendarSanitizer(String line) {
+	if (line.contains('<literal value="hr"/>')) {
+		line = """\
+			|${line}
+			|				<literal value="iframe"/>""".stripMargin()
+	}
+	else if (line.contains('<tag name="div" action="validate">')) {
+		line = """\
+			|${line}
+			|			<attribute name="data-embed-id">
+			|				<regexp-list>
+			|					<regexp name="onsiteURL"/>
+			|					<regexp name="offsiteURL"/>
+			|				</regexp-list>
+			|			</attribute>
+			|			<attribute name="data-embed-url">
+			|				<regexp-list>
+			|					<regexp name="onsiteURL"/>
+			|					<regexp name="offsiteURL"/>
+			|				</regexp-list>
+			|			</attribute>
+			|			<attribute name="data-oembed-url">
+			|				<regexp-list>
+			|					<regexp name="onsiteURL"/>
+			|					<regexp name="offsiteURL"/>
+			|				</regexp-list>
+			|			</attribute>
+			|			<attribute name="data-styles">
+			|				<regexp-list>
+			|					<regexp name="anything"/>
+			|				</regexp-list>
+			|			</attribute>""".stripMargin()
+	}
+	else if (line.contains('<tag name="iframe" action="remove"/>')) {
+		line = """\
+			|		<tag name="iframe" action="validate">
+			|			<attribute name="allow">
+			|				<regexp-list>
+			|					<regexp name="anything"/>
+			|				</regexp-list>
+			|			</attribute>
+			|			<attribute name="allowfullscreen">
+			|				<regexp-list>
+			|					<regexp name="anything"/>
+			|				</regexp-list>
+			|			</attribute>
+			|			<attribute name="allowTransparency">
+			|				<regexp-list>
+			|					<regexp name="boolean"/>
+			|				</regexp-list>
+			|			</attribute>
+			|			<attribute name="data-video-liferay">
+			|				<regexp-list>
+			|					<regexp name="anything"/>
+			|				</regexp-list>
+			|			</attribute>
+			|			<attribute name="frameborder">
+			|				<regexp-list>
+			|					<regexp name="integer"/>
+			|				</regexp-list>
+			|			</attribute>
+			|			<attribute name="height"/>
+			|			<attribute name="mozallowfullscreen">
+			|				<regexp-list>
+			|					<regexp name="anything"/>
+			|				</regexp-list>
+			|			</attribute>
+			|			<attribute name="sandbox">
+			|				<regexp-list>
+			|					<regexp name="anything"/>
+			|				</regexp-list>
+			|			</attribute>
+			|			<attribute name="scrolling">
+			|				<regexp-list>
+			|					<regexp name="anything"/>
+			|				</regexp-list>
+			|			</attribute>
+			|			<attribute name="src">
+			|				<regexp-list>
+			|					<regexp name="onsiteURL"/>
+			|					<regexp name="offsiteURL"/>
+			|				</regexp-list>
+			|			</attribute>
+			|			<attribute name="webkitallowfullscreen">
+			|				<regexp-list>
+			|					<regexp name="boolean"/>
+			|				</regexp-list>
+			|			</attribute>
+			|			<attribute name="width"/>
+			|		</tag>""".stripMargin()
+	}
+
 	return line
 }
 

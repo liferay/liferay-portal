@@ -3,6 +3,10 @@
 		"className": "com.liferay.blogs.model.BlogsEntry",
 		"configurationFileURL": "/META-INF/resources/blogs-sanitizer-configuration.xml"
 	},
+	"com.liferay.portal.security.antisamy.configuration.AntiSamyClassNameConfiguration~calendar": {
+		"className": "com.liferay.calendar.model.CalendarBooking",
+		"configurationFileURL": "/META-INF/resources/calendar-sanitizer-configuration.xml"
+	},
 	"com.liferay.portal.security.antisamy.configuration.AntiSamyClassNameConfiguration~fragment": {
 		"className": "com.liferay.fragment.model.FragmentEntryLink",
 		"configurationFileURL": "/META-INF/resources/fragment-sanitizer-configuration.xml"
