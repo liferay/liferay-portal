@@ -16,7 +16,7 @@ Anchor that match to a Javadoc tag or an annotation rather than searching the wh
 
 The scan numbers each added line with its line number in the file and keeps the lines that contain any of these:
 
-- `Persistence.flush(` or `Persistence().flush(`, which covers `groupPersistence.flush()` and `getPersistence().flush()`.
+- `Persistence.flush(` or `Persistence().flush(`, with the `P` in either case, which covers `groupPersistence.flush()`, `getPersistence().flush()`, and `_persistence.flush()`.
 - `session.clear(`, `session.evict(`, `session.flush(`, or `session.refresh(` on any receiver whose name ends in `session` or `Session`, and the same calls on a `getCurrentSession()` or any other method whose name ends in `Session`.
 
 Each candidate prints as `<path>:<line>:<added line>`.
@@ -60,7 +60,7 @@ FINDINGS=$(
 
 		command grep \
 			--extended-regexp \
-			--regexp='Persistence(\(\))?\.flush\(' \
+			--regexp='[Pp]ersistence(\(\))?\.flush\(' \
 			--regexp='[Ss]ession(\(\))?\.(clear|evict|flush|refresh)\(' \
 			<<< "${CHANGED_LINES}"
 	done
