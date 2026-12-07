@@ -39,6 +39,8 @@ import java.io.Serializable;
 
 import java.net.HttpURLConnection;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -187,7 +189,8 @@ public class EntityExtensionTest {
 		OutputStream outputStream = httpURLConnection.getOutputStream();
 
 		try (PrintWriter printWriter = new PrintWriter(
-				new OutputStreamWriter(outputStream, "UTF-8"), true)) {
+				new OutputStreamWriter(outputStream, StandardCharsets.UTF_8),
+				true)) {
 
 			printWriter.append("{\"groupId\": " + _group.getGroupId() + "}");
 

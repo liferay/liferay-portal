@@ -882,7 +882,7 @@ public class FileImpl implements com.liferay.portal.kernel.util.File {
 		}
 
 		try (Writer writer = new OutputStreamWriter(
-				new FileOutputStream(file, append), StringPool.UTF8)) {
+				new FileOutputStream(file, append), StandardCharsets.UTF_8)) {
 
 			writer.write(s);
 		}

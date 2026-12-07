@@ -435,7 +435,8 @@ public class HttpInvoker {
 		OutputStream outputStream = httpURLConnection.getOutputStream();
 
 		try (PrintWriter printWriter = new PrintWriter(
-				new OutputStreamWriter(outputStream, "UTF-8"), true)) {
+				new OutputStreamWriter(outputStream, StandardCharsets.UTF_8),
+				true)) {
 
 			if (_contentType.startsWith("multipart/form-data")) {
 				for (Map.Entry<String, String> entry : _parts.entrySet()) {

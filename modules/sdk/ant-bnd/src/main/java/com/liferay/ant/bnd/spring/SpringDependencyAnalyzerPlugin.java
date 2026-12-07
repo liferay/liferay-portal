@@ -25,6 +25,8 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Map;
@@ -145,7 +147,7 @@ public class SpringDependencyAnalyzerPlugin implements AnalyzerPlugin {
 		@Override
 		public void write(OutputStream outputStream) throws Exception {
 			PrintWriter printWriter = new PrintWriter(
-				new OutputStreamWriter(outputStream, "UTF-8"));
+				new OutputStreamWriter(outputStream, StandardCharsets.UTF_8));
 
 			String contextDependencies = "";
 

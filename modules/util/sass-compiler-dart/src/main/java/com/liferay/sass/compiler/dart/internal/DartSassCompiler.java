@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
 import java.util.ArrayList;
@@ -200,7 +201,7 @@ public class DartSassCompiler implements SassCompiler {
 		}
 
 		try (Writer writer = new OutputStreamWriter(
-				new FileOutputStream(file, false), "UTF-8")) {
+				new FileOutputStream(file, false), StandardCharsets.UTF_8)) {
 
 			writer.write(string);
 		}
