@@ -220,12 +220,6 @@ public class WorkflowDefinitionLinkDisplayContextTest {
 		).thenReturn(
 			_WORKFLOW_DEFINITION_NAME
 		);
-
-		Mockito.when(
-			_workflowDefinitionLink.getWorkflowDefinitionVersion()
-		).thenReturn(
-			_WORKFLOW_DEFINITION_VERSION
-		);
 	}
 
 	private void _setUpWorkflowDefinitionLinkLocalService() {
@@ -239,9 +233,10 @@ public class WorkflowDefinitionLinkDisplayContextTest {
 
 	private void _setUpWorkflowDefinitionManagerUtil() {
 		_workflowDefinitionManagerUtilMockedStatic.when(
-			() -> WorkflowDefinitionManagerUtil.liberalGetWorkflowDefinition(
-				_COMPANY_ID, _WORKFLOW_DEFINITION_NAME,
-				_WORKFLOW_DEFINITION_VERSION)
+			() ->
+				WorkflowDefinitionManagerUtil.
+					liberalGetLatestWorkflowDefinition(
+						_COMPANY_ID, _WORKFLOW_DEFINITION_NAME)
 		).thenReturn(
 			_workflowDefinition
 		);
@@ -264,9 +259,6 @@ public class WorkflowDefinitionLinkDisplayContextTest {
 
 	private static final String _WORKFLOW_DEFINITION_NAME =
 		RandomTestUtil.randomString();
-
-	private static final int _WORKFLOW_DEFINITION_VERSION =
-		RandomTestUtil.randomInt();
 
 	private final HttpServletRequest _httpServletRequest = Mockito.mock(
 		HttpServletRequest.class);
