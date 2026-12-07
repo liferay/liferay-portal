@@ -15,7 +15,7 @@ Run the source formatter in `current-branch` mode, with `LOG_DIR` and `LOG_CHECK
 ```bash
 BASE=${MERGE_BASE}
 
-if [ -f "${REPO_ROOT}/build-working-dir.xml" ]
+if [[ -f ${REPO_ROOT}/build-working-dir.xml ]]
 then
 	BASE=pr-check-base-private
 
@@ -26,7 +26,7 @@ fi
 SOURCE_FORMAT_EXIT_CODE=${?}
 echo "SOURCE_FORMAT_EXIT_CODE=${SOURCE_FORMAT_EXIT_CODE}"
 
-if [ -f "${REPO_ROOT}/build-working-dir.xml" ]
+if [[ -f ${REPO_ROOT}/build-working-dir.xml ]]
 then
 	git branch --delete --force "${BASE}"
 fi
