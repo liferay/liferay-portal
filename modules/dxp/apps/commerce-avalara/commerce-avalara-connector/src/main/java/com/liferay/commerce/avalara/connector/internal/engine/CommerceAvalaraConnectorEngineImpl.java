@@ -15,9 +15,6 @@ import com.liferay.commerce.tax.engine.fixed.service.CommerceTaxFixedRateAddress
 import com.liferay.commerce.tax.model.CommerceTaxMethod;
 import com.liferay.commerce.tax.service.CommerceTaxMethodLocalService;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.exception.NoSuchRegionException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.service.CountryLocalService;
@@ -140,17 +137,10 @@ public class CommerceAvalaraConnectorEngineImpl
 			String zip, double rate)
 		throws Exception {
 
-		Region region;
+		Region region = _regionLocalService.fetchRegion(
+			country.getCountryId(), regionCode);
 
-		try {
-			region = _regionLocalService.getRegion(
-				country.getCountryId(), regionCode);
-		}
-		catch (NoSuchRegionException noSuchRegionException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchRegionException);
-			}
-
+		if (region == null) {
 			ServiceContext serviceContext = new ServiceContext();
 
 			serviceContext.setUserId(userId);
@@ -184,9 +174,6 @@ public class CommerceAvalaraConnectorEngineImpl
 					commerceTaxFixedRateAddressRel);
 		}
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		CommerceAvalaraConnectorEngineImpl.class);
 
 	@Reference
 	private CommerceAvalaraConnector _commerceAvalaraConnector;
