@@ -33,8 +33,6 @@ public class BaseBuildRunnerTest
 		String buildURL2 = jobURL + "2/";
 		String buildURL3 = jobURL + "3/";
 
-		BaseBuildRunner<?> baseBuildRunner = _newBaseBuildRunner(jobURL);
-
 		try (MockedStatic<JenkinsResultsParserUtil>
 				jenkinsResultsParserUtilMockedStatic = _mockStatic(
 					jobURL, buildURL3, buildURL2, buildURL1)) {
@@ -64,6 +62,8 @@ public class BaseBuildRunnerTest
 				buildJSONObject3
 			);
 
+			BaseBuildRunner<?> baseBuildRunner = _newBaseBuildRunner(jobURL);
+
 			Assert.assertEquals(
 				Arrays.asList(buildJSONObject3, buildJSONObject1),
 				baseBuildRunner.getPreviousBuildJSONObjects());
@@ -75,8 +75,6 @@ public class BaseBuildRunnerTest
 		String jobURL = _newJobURL();
 
 		String buildURL = jobURL + "1/";
-
-		BaseBuildRunner<?> baseBuildRunner = _newBaseBuildRunner(jobURL);
 
 		try (MockedStatic<JenkinsResultsParserUtil>
 				jenkinsResultsParserUtilMockedStatic = _mockStatic(
@@ -91,6 +89,8 @@ public class BaseBuildRunnerTest
 			).thenThrow(
 				ioException
 			);
+
+			BaseBuildRunner<?> baseBuildRunner = _newBaseBuildRunner(jobURL);
 
 			try {
 				baseBuildRunner.getPreviousBuildJSONObjects();
