@@ -68,7 +68,7 @@ public class LocalProcessLauncher {
 			ProcessContext._setProcessOutputStream(outProcessOutputStream);
 
 			PrintStream newOutPrintStream = new PrintStream(
-				outProcessOutputStream, true, StringPool.UTF8);
+				outProcessOutputStream, true, StandardCharsets.UTF_8);
 
 			System.setOut(newOutPrintStream);
 		}
@@ -77,7 +77,7 @@ public class LocalProcessLauncher {
 			objectOutputStream, true);
 
 		PrintStream errPrintStream = new PrintStream(
-			errProcessOutputStream, true, StringPool.UTF8);
+			errProcessOutputStream, true, StandardCharsets.UTF_8);
 
 		System.setErr(errPrintStream);
 
