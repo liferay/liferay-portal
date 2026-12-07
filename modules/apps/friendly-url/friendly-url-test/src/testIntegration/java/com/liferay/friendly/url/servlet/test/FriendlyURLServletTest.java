@@ -1076,6 +1076,9 @@ public class FriendlyURLServletTest {
 
 	@Test
 	public void testServiceLinkToURLRedirect() throws Throwable {
+		_testServiceLinkToURLRedirect("/c/%2e%2e/", null, "/c/%2e%2e/");
+		_testServiceLinkToURLRedirect("/c/../", null, "/c/../");
+		_testServiceLinkToURLRedirect("/c/..;/", null, "/c/..;/");
 		_testServiceLinkToURLRedirect(
 			"?param=true",
 			HashMapBuilder.put(
