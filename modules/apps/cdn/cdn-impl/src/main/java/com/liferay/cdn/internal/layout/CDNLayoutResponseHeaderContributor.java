@@ -83,9 +83,10 @@ public class CDNLayoutResponseHeaderContributor
 		cdnCacheTagBuilderImpl.add(Group.class.getName(), layout.getGroupId());
 		cdnCacheTagBuilderImpl.add(Layout.class.getName(), layout.getPlid());
 
-		if (layout.getMasterLayoutPlid() > 0) {
-			cdnCacheTagBuilderImpl.add(
-				Layout.class.getName(), layout.getMasterLayoutPlid());
+		long masterLayoutPlid = layout.getMasterLayoutPlid();
+
+		if (masterLayoutPlid > 0) {
+			cdnCacheTagBuilderImpl.add(Layout.class.getName(), masterLayoutPlid);
 		}
 
 		httpServletResponse.setHeader(
