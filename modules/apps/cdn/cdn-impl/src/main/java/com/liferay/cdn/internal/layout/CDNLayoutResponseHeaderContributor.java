@@ -6,7 +6,7 @@
 package com.liferay.cdn.internal.layout;
 
 import com.liferay.cdn.configuration.CDNConfiguration;
-import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilder;
+import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderImpl;
 import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
 import com.liferay.info.item.InfoItemServiceRegistry;
@@ -73,23 +73,25 @@ public class CDNLayoutResponseHeaderContributor
 			return;
 		}
 
-		CDNCacheTagBuilder cdnCacheTagBuilder = new CDNCacheTagBuilder(
-			_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
-			cdnConfiguration.namespace());
+		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
+			new CDNCacheTagBuilderImpl(
+				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
+				cdnConfiguration.namespace());
 
-		cdnCacheTagBuilder.add(Company.class.getName(), layout.getCompanyId());
-		cdnCacheTagBuilder.add(Group.class.getName(), layout.getGroupId());
-		cdnCacheTagBuilder.add(Layout.class.getName(), layout.getPlid());
+		cdnCacheTagBuilderImpl.add(
+			Company.class.getName(), layout.getCompanyId());
+		cdnCacheTagBuilderImpl.add(Group.class.getName(), layout.getGroupId());
+		cdnCacheTagBuilderImpl.add(Layout.class.getName(), layout.getPlid());
 
 		if (layout.getMasterLayoutPlid() > 0) {
-			cdnCacheTagBuilder.add(
+			cdnCacheTagBuilderImpl.add(
 				Layout.class.getName(), layout.getMasterLayoutPlid());
 		}
 
 		httpServletResponse.setHeader(
 			cdnProvider.getCacheTagHeaderName(),
 			StringUtil.merge(
-				cdnCacheTagBuilder.build(),
+				cdnCacheTagBuilderImpl.build(),
 				cdnProvider.getCacheTagHeaderSeparator()));
 	}
 
