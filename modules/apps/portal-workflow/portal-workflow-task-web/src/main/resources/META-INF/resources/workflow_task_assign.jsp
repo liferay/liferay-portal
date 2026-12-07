@@ -95,18 +95,18 @@ boolean hasAssignableUsers = workflowTaskDisplayContext.hasAssignableUsers(workf
 						.then((response) => response.json())
 						.then((json) => {
 							const assignMode =
-								'<%= ParamUtil.getString(request, "assignMode") %>';
+								'<%= HtmlUtil.escapeJS(ParamUtil.getString(request, "assignMode")) %>';
 
 							if (assignMode === 'assignToMe') {
 								Liferay.Util.getOpener().<portlet:namespace />refreshPortlet(
-									'<%= PortalUtil.escapeRedirect(redirect) %>'
+									'<%= HtmlUtil.escapeJS(PortalUtil.escapeRedirect(redirect)) %>'
 								);
 							}
 							else {
 								Liferay.Util.getOpener().<portlet:namespace />refreshPortlet(
 									json.hasPermission
-										? '<%= PortalUtil.escapeRedirect(backURL) %>'
-										: '<%= PortalUtil.escapeRedirect(redirect) %>'
+										? '<%= HtmlUtil.escapeJS(PortalUtil.escapeRedirect(backURL)) %>'
+										: '<%= HtmlUtil.escapeJS(PortalUtil.escapeRedirect(redirect)) %>'
 								);
 							}
 
