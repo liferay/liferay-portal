@@ -9,7 +9,8 @@
 
 <%@ taglib uri="http://liferay.com/tld/ui" prefix="liferay-ui" %>
 
-<%@ page import="com.liferay.portal.kernel.util.WebKeys" %><%@
+<%@ page import="com.liferay.portal.kernel.util.HtmlUtil" %><%@
+page import="com.liferay.portal.kernel.util.WebKeys" %><%@
 page import="com.liferay.portal.search.web.internal.suggestions.display.context.SuggestionDisplayContext" %><%@
 page import="com.liferay.portal.search.web.internal.suggestions.display.context.SuggestionsPortletDisplayContext" %>
 
@@ -29,7 +30,7 @@ SuggestionsPortletDisplayContext suggestionsPortletDisplayContext = (Suggestions
 				SuggestionDisplayContext suggestionDisplayContext = suggestionsPortletDisplayContext.getSpellCheckSuggestion();
 				%>
 
-				<a href="<%= suggestionDisplayContext.getURL() %>">
+				<a href="<%= HtmlUtil.escapeHREF(suggestionDisplayContext.getURL()) %>">
 					<%= suggestionDisplayContext.getSuggestedKeywordsFormatted() %>
 				</a>
 			</li>
@@ -47,7 +48,7 @@ SuggestionsPortletDisplayContext suggestionsPortletDisplayContext = (Suggestions
 			%>
 
 				<li>
-					<a href="<%= suggestionDisplayContext.getURL() %>">
+					<a href="<%= HtmlUtil.escapeHREF(suggestionDisplayContext.getURL()) %>">
 						<%= suggestionDisplayContext.getSuggestedKeywordsFormatted() %>
 					</a>
 				</li>
