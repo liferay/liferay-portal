@@ -58,6 +58,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Localization;
 import com.liferay.portal.kernel.util.Portal;
@@ -219,7 +220,8 @@ public class JournalArticleModelValidator
 	public void validate(String articleId) throws PortalException {
 		if (Validator.isNull(articleId) ||
 			(articleId.indexOf(CharPool.COMMA) != -1) ||
-			(articleId.indexOf(CharPool.SPACE) != -1)) {
+			(articleId.indexOf(CharPool.SPACE) != -1) ||
+			!articleId.equals(HtmlUtil.escape(articleId))) {
 
 			throw new ArticleIdException("Invalid article ID: " + articleId);
 		}
