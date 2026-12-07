@@ -50,81 +50,8 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	@Before
 	public void setUp() throws Exception {
-		Mockito.when(
-			_cdnConfiguration.namespace()
-		).thenReturn(
-			_NAMESPACE
-		);
-
-		Mockito.when(
-			_cdnConfiguration.emitCacheTags()
-		).thenReturn(
-			true
-		);
-
-		Mockito.when(
-			_cdnProvider.getCacheTagHeaderName()
-		).thenReturn(
-			_CACHE_TAG_HEADER_NAME
-		);
-
-		Mockito.when(
-			_cdnProvider.getCacheTagHeaderSeparator()
-		).thenReturn(
-			" "
-		);
-
-		Mockito.when(
-			_cdnProviderRegistry.fetchCDNProvider(_COMPANY_ID)
-		).thenReturn(
-			_cdnProvider
-		);
-
-		Mockito.when(
-			_configurationProvider.getCompanyConfiguration(
-				CDNConfiguration.class, _COMPANY_ID)
-		).thenReturn(
-			_cdnConfiguration
-		);
-
-		Mockito.when(
-			_layout.getCompanyId()
-		).thenReturn(
-			_COMPANY_ID
-		);
-
-		Mockito.when(
-			_layout.getGroupId()
-		).thenReturn(
-			_GROUP_ID
-		);
-
-		Mockito.when(
-			_layout.getPlid()
-		).thenReturn(
-			_PLID
-		);
-
-		Mockito.when(
-			_layout.isTypeContent()
-		).thenReturn(
-			true
-		);
-
-		Layout draftLayout = Mockito.mock(Layout.class);
-
-		Mockito.when(
-			draftLayout.getTypeSettingsProperty(
-				LayoutTypeSettingsConstants.KEY_PUBLISHED)
-		).thenReturn(
-			"true"
-		);
-
-		Mockito.when(
-			_layout.fetchDraftLayout()
-		).thenReturn(
-			draftLayout
-		);
+		_setCDNConfiguration();
+		_setUpLayout();
 
 		Mockito.when(
 			_layoutClassedModelUsageLocalService.
@@ -331,6 +258,86 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		);
 
 		return infoSearchClassMapperRegistry;
+	}
+
+	private void _setCDNConfiguration() throws Exception {
+		Mockito.when(
+			_cdnConfiguration.emitCacheTags()
+		).thenReturn(
+			true
+		);
+
+		Mockito.when(
+			_cdnConfiguration.namespace()
+		).thenReturn(
+			_NAMESPACE
+		);
+
+		Mockito.when(
+			_cdnProvider.getCacheTagHeaderName()
+		).thenReturn(
+			_CACHE_TAG_HEADER_NAME
+		);
+
+		Mockito.when(
+			_cdnProvider.getCacheTagHeaderSeparator()
+		).thenReturn(
+			" "
+		);
+
+		Mockito.when(
+			_cdnProviderRegistry.fetchCDNProvider(_COMPANY_ID)
+		).thenReturn(
+			_cdnProvider
+		);
+
+		Mockito.when(
+			_configurationProvider.getCompanyConfiguration(
+				CDNConfiguration.class, _COMPANY_ID)
+		).thenReturn(
+			_cdnConfiguration
+		);
+	}
+
+	private void _setUpLayout() {
+		Mockito.when(
+			_layout.getCompanyId()
+		).thenReturn(
+			_COMPANY_ID
+		);
+
+		Mockito.when(
+			_layout.getGroupId()
+		).thenReturn(
+			_GROUP_ID
+		);
+
+		Mockito.when(
+			_layout.getPlid()
+		).thenReturn(
+			_PLID
+		);
+
+		Mockito.when(
+			_layout.isTypeContent()
+		).thenReturn(
+			true
+		);
+
+		Layout draftLayout = Mockito.mock(Layout.class);
+
+		Mockito.when(
+			draftLayout.getTypeSettingsProperty(
+				LayoutTypeSettingsConstants.KEY_PUBLISHED)
+		).thenReturn(
+			"true"
+		);
+
+		Mockito.when(
+			_layout.fetchDraftLayout()
+		).thenReturn(
+			draftLayout
+		);
 	}
 
 	private static final String _CACHE_TAG_HEADER_NAME =
