@@ -329,8 +329,8 @@ public class ScriptDataTest {
 		scriptData.append(
 			RandomTestUtil.randomString(),
 			new JSFragment(
-				Arrays.asList(new AMDRequire("frontend-js-web")), null,
-				"content", null));
+				Arrays.asList(new AMDRequire(RandomTestUtil.randomString())),
+				null, RandomTestUtil.randomString(), null));
 
 		Writer writer = new CharArrayWriter();
 
