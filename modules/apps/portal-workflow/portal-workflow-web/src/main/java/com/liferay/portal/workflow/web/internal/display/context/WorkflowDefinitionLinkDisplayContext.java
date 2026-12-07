@@ -343,10 +343,9 @@ public class WorkflowDefinitionLinkDisplayContext {
 		}
 
 		WorkflowDefinition workflowDefinition =
-			WorkflowDefinitionManagerUtil.liberalGetWorkflowDefinition(
+			WorkflowDefinitionManagerUtil.liberalGetLatestWorkflowDefinition(
 				_workflowDefinitionLinkRequestHelper.getCompanyId(),
-				workflowDefinitionLink.getWorkflowDefinitionName(),
-				workflowDefinitionLink.getWorkflowDefinitionVersion());
+				workflowDefinitionLink.getWorkflowDefinitionName());
 
 		return workflowDefinition.isActive();
 	}
@@ -478,10 +477,10 @@ public class WorkflowDefinitionLinkDisplayContext {
 
 		if (workflowDefinitionLink != null) {
 			WorkflowDefinition workflowDefinition =
-				WorkflowDefinitionManagerUtil.liberalGetWorkflowDefinition(
-					_workflowDefinitionLinkRequestHelper.getCompanyId(),
-					workflowDefinitionLink.getWorkflowDefinitionName(),
-					workflowDefinitionLink.getWorkflowDefinitionVersion());
+				WorkflowDefinitionManagerUtil.
+					liberalGetLatestWorkflowDefinition(
+						_workflowDefinitionLinkRequestHelper.getCompanyId(),
+						workflowDefinitionLink.getWorkflowDefinitionName());
 
 			if (!workflowDefinition.isActive()) {
 				return workflowDefinition.getTitle(
