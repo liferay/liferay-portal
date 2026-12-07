@@ -13,6 +13,10 @@ import com.liferay.petra.string.StringPool;
 import java.io.IOException;
 import java.io.InputStream;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+
 import java.net.URL;
 
 import java.nio.charset.StandardCharsets;
@@ -237,14 +241,14 @@ public class StringUtil {
 	 * @return the string representing the bytes in hexadecimal form
 	 */
 	public static String bytesToHexString(byte[] bytes) {
-		char[] chars = new char[bytes.length * 2];
+		byte[] hexBytes = new byte[bytes.length * 2];
 
 		for (int i = 0; i < bytes.length; i++) {
-			chars[i * 2] = HEX_DIGITS[(bytes[i] & 0xFF) >> 4];
-			chars[(i * 2) + 1] = HEX_DIGITS[bytes[i] & 0x0F];
+			hexBytes[i * 2] = HEX_DIGITS[(bytes[i] & 0xFF) >> 4];
+			hexBytes[(i * 2) + 1] = HEX_DIGITS[bytes[i] & 0x0F];
 		}
 
-		return new String(chars);
+		return _createString(hexBytes);
 	}
 
 	/**
@@ -4190,18 +4194,18 @@ public class StringUtil {
 	 *         integer
 	 */
 	public static String toHexString(int i) {
-		char[] buffer = new char[8];
+		int index = Math.max(
+			((Integer.SIZE - Integer.numberOfLeadingZeros(i)) + 3) >> 2, 1);
 
-		int index = 8;
+		byte[] bytes = new byte[index];
 
-		do {
-			buffer[--index] = HEX_DIGITS[i & 15];
+		while (index > 0) {
+			bytes[--index] = HEX_DIGITS[i & 15];
 
 			i >>>= 4;
 		}
-		while (i != 0);
 
-		return new String(buffer, index, 8 - index);
+		return _createString(bytes);
 	}
 
 	/**
@@ -4224,18 +4228,18 @@ public class StringUtil {
 	 *         integer
 	 */
 	public static String toHexString(long l) {
-		char[] buffer = new char[16];
+		int index = Math.max(
+			((Long.SIZE - Long.numberOfLeadingZeros(l)) + 3) >> 2, 1);
 
-		int index = 16;
+		byte[] bytes = new byte[index];
 
-		do {
-			buffer[--index] = HEX_DIGITS[(int)(l & 15)];
+		while (index > 0) {
+			bytes[--index] = HEX_DIGITS[(int)(l & 15)];
 
 			l >>>= 4;
 		}
-		while (l != 0);
 
-		return new String(buffer, index, 16 - index);
+		return _createString(bytes);
 	}
 
 	/**
@@ -4868,10 +4872,23 @@ public class StringUtil {
 		return false;
 	}
 
-	protected static final char[] HEX_DIGITS = {
+	protected static final byte[] HEX_DIGITS = {
 		'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd',
 		'e', 'f'
 	};
+
+	private static String _createString(byte[] bytes) {
+		if (_stringMethodHandle == null) {
+			return new String(bytes, StandardCharsets.ISO_8859_1);
+		}
+
+		try {
+			return (String)_stringMethodHandle.invokeExact(bytes, _LATIN1);
+		}
+		catch (Throwable throwable) {
+			return ReflectionUtil.throwException(throwable);
+		}
+	}
 
 	/**
 	 * Returns <code>false</code> if the character is not whitespace or is equal
@@ -4968,6 +4985,8 @@ public class StringUtil {
 
 	private static final String[] _EMPTY_STRING_ARRAY = new String[0];
 
+	private static final byte _LATIN1 = 0;
+
 	private static final String[] _PREPOSITIONS = {
 		"a", "an", "as", "at", "but", "by", "for", "in", "of", "off", "on",
 		"per", "to", "up", "via", "vs"
@@ -4980,5 +4999,29 @@ public class StringUtil {
 		'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't',
 		'u', 'v', 'w', 'x', 'y', 'z'
 	};
+
+	private static final MethodHandle _stringMethodHandle;
+
+	static {
+		try {
+			MethodHandles.Lookup lookup = ReflectionUtil.getImplLookup();
+
+			MethodHandle methodHandle = lookup.findStaticGetter(
+				String.class, "COMPACT_STRINGS", boolean.class);
+
+			if ((boolean)methodHandle.invokeExact()) {
+				_stringMethodHandle = lookup.findConstructor(
+					String.class,
+					MethodType.methodType(
+						void.class, byte[].class, byte.class));
+			}
+			else {
+				_stringMethodHandle = null;
+			}
+		}
+		catch (Throwable throwable) {
+			throw new ExceptionInInitializerError(throwable);
+		}
+	}
 
 }
