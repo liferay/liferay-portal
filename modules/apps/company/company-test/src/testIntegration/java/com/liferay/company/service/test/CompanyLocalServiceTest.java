@@ -27,6 +27,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.db.partition.db.DBPartitionDB;
 import com.liferay.portal.db.partition.util.DBPartitionUtil;
 import com.liferay.portal.events.StartupHelperUtil;
+import com.liferay.portal.image.ImageToolUtil;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskThreadLocal;
 import com.liferay.portal.kernel.dao.db.DB;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
@@ -118,6 +119,8 @@ import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.sites.kernel.util.Sites;
 
 import jakarta.portlet.Portlet;
+
+import java.awt.image.BufferedImage;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -891,6 +894,27 @@ public class CompanyLocalServiceTest {
 	public void testDeleteDefaultCompany() throws Exception {
 		_companyLocalService.deleteCompany(
 			PortalInstancePool.getDefaultCompanyId());
+	}
+
+	@Test
+	public void testDeleteLogo() throws Exception {
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					_company.getCompanyId())) {
+
+			_companyLocalService.updateLogo(
+				_company.getCompanyId(),
+				ImageToolUtil.getBytes(
+					new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB),
+					"png"));
+
+			_companyLocalService.deleteLogo(_company.getCompanyId());
+
+			Company company = _companyLocalService.getCompany(
+				_company.getCompanyId());
+
+			Assert.assertEquals(0, company.getLogoId());
+		}
 	}
 
 	@Test

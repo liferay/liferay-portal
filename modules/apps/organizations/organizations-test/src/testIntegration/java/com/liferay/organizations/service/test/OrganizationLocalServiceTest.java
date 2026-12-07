@@ -18,6 +18,7 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
+import com.liferay.portal.image.ImageToolUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.DuplicateOrganizationException;
 import com.liferay.portal.kernel.exception.GroupFriendlyURLException;
@@ -67,6 +68,8 @@ import com.liferay.portal.search.test.rule.SearchTestRule;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
+
+import java.awt.image.BufferedImage;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -267,6 +270,23 @@ public class OrganizationLocalServiceTest {
 
 		_assertSearchUser(
 			false, "inheritUsersGroups", group.getGroupId(), user);
+	}
+
+	@Test
+	public void testDeleteLogo() throws Exception {
+		Organization organization = OrganizationTestUtil.addOrganization();
+
+		_organizationLocalService.updateLogo(
+			organization.getOrganizationId(),
+			ImageToolUtil.getBytes(
+				new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png"));
+
+		_organizationLocalService.deleteLogo(organization.getOrganizationId());
+
+		organization = _organizationLocalService.getOrganization(
+			organization.getOrganizationId());
+
+		Assert.assertEquals(0, organization.getLogoId());
 	}
 
 	@Test
