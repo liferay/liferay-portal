@@ -834,6 +834,29 @@ public class StringUtilTest {
 	}
 
 	@Test
+	public void testToHexString() {
+		Assert.assertEquals("ffffffff", StringUtil.toHexString(-1));
+		Assert.assertEquals("0", StringUtil.toHexString(0));
+		Assert.assertEquals("f", StringUtil.toHexString(15));
+		Assert.assertEquals("10", StringUtil.toHexString(16));
+		Assert.assertEquals(
+			"7fffffff", StringUtil.toHexString(Integer.MAX_VALUE));
+		Assert.assertEquals(
+			"80000000", StringUtil.toHexString(Integer.MIN_VALUE));
+
+		Assert.assertEquals("ffffffffffffffff", StringUtil.toHexString(-1L));
+		Assert.assertEquals("0", StringUtil.toHexString(0L));
+		Assert.assertEquals("2dfdc1c3e", StringUtil.toHexString(12345678910L));
+		Assert.assertEquals(
+			"7fffffffffffffff", StringUtil.toHexString(Long.MAX_VALUE));
+		Assert.assertEquals(
+			"8000000000000000", StringUtil.toHexString(Long.MIN_VALUE));
+
+		Assert.assertEquals("a", StringUtil.toHexString((Object)10));
+		Assert.assertEquals("a", StringUtil.toHexString((Object)10L));
+	}
+
+	@Test
 	public void testToLowerCase() {
 		Assert.assertEquals(
 			"hello world", StringUtil.toLowerCase("hello world"));
