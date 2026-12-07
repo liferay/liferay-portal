@@ -47,7 +47,7 @@ portletDisplay.setURLBackTitle("knowledge-base");
 			lg="9"
 		>
 			<h2>
-				<%= kbConfigurationDisplayContext.getTitle() %>
+				<%= HtmlUtil.escape(kbConfigurationDisplayContext.getTitle()) %>
 			</h2>
 
 			<liferay-portlet:actionURL portletConfiguration="<%= true %>" varImpl="configurationActionURL">
