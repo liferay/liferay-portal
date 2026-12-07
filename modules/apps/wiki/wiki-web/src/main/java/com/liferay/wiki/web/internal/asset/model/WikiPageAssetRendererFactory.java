@@ -20,7 +20,6 @@ import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.trash.TrashHelper;
 import com.liferay.wiki.constants.WikiPortletKeys;
 import com.liferay.wiki.engine.WikiEngineRenderer;
-import com.liferay.wiki.exception.NoSuchPageException;
 import com.liferay.wiki.model.WikiPage;
 import com.liferay.wiki.service.WikiPageLocalService;
 import com.liferay.wiki.web.internal.security.permission.resource.WikiPagePermission;
@@ -66,14 +65,9 @@ public class WikiPageAssetRendererFactory
 
 		if (page == null) {
 			if (type == TYPE_LATEST_APPROVED) {
-				try {
-					page = _wikiPageLocalService.getPage(classPK, Boolean.TRUE);
-				}
-				catch (NoSuchPageException noSuchPageException) {
-					if (_log.isDebugEnabled()) {
-						_log.debug(noSuchPageException);
-					}
+				page = _wikiPageLocalService.fetchPage(classPK, Boolean.TRUE);
 
+				if (page == null) {
 					page = _wikiPageLocalService.getPage(
 						classPK, (Boolean)null);
 				}
