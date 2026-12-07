@@ -15,6 +15,7 @@ export class KnowledgeBasePage {
 	readonly foldersAndArticlesPanel: Locator;
 	readonly foldersAndArticlesTab: Locator;
 	readonly newButton: Locator;
+	readonly optionsMenu: Locator;
 	readonly page: Page;
 	readonly recycleBinAlert: Locator;
 	readonly selectAllCheckBox: Locator;
@@ -36,6 +37,10 @@ export class KnowledgeBasePage {
 		this.newButton = page
 			.locator('.management-bar')
 			.getByText('New', {exact: true});
+		this.optionsMenu = page.getByRole('button', {
+			exact: true,
+			name: 'Options',
+		});
 		this.page = page;
 		this.recycleBinAlert = page.locator(
 			'[id="_com_liferay_knowledge_base_web_portlet_AdminPortlet_recycleBinAlert"]'
@@ -122,6 +127,16 @@ export class KnowledgeBasePage {
 		await this.page.goto(
 			`/group${siteUrl || '/guest'}${PORTLET_URLS.knowledgeBase}`
 		);
+	}
+
+	async goToConfiguration(siteUrl?: Site['friendlyUrlPath']) {
+		await this.goto(siteUrl);
+
+		await clickAndExpectToBeVisible({
+			autoClick: true,
+			target: this.page.getByRole('menuitem', {name: 'Configuration'}),
+			trigger: this.optionsMenu,
+		});
 	}
 
 	async goToCreateNewArticle() {
