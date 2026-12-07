@@ -897,11 +897,20 @@ public class FriendlyURLServlet extends HttpServlet {
 
 			String path = getPath();
 
-			if (path.equals(Portal.PATH_MAIN) || path.startsWith("/c/")) {
-				return true;
+			if (!path.equals(Portal.PATH_MAIN) && !path.startsWith("/c/")) {
+				return false;
 			}
 
-			return false;
+			int index = path.indexOf(CharPool.QUESTION);
+
+			if (index != -1) {
+				path = path.substring(0, index);
+			}
+
+			return Validator.isFilePath(
+				HttpComponentsUtil.decodeURL(
+					HttpComponentsUtil.removePathParameters(path)),
+				false);
 		}
 
 		private final boolean _force;
