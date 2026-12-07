@@ -6670,6 +6670,11 @@
 		"issueKey": "LPD-118572"
 	},
 	{
+		"from": "new NavItem(HttpServletRequest paramName, Layout paramName, Map<String, Object> paramName)",
+		"issueKey": "LPD-119092",
+		"to": "new NavItem(param#0#, param#1#)"
+	},
+	{
 		"classNames": [
 			"ClassNameLocalService",
 			"ClassNameLocalServiceUtil",
