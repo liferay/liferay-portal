@@ -75,6 +75,59 @@ public class PlaywrightBatchTestClassGroupTest
 	}
 
 	@Test
+	public void testGetPlaywrightBaseDir() throws Exception {
+		File portalDir = temporaryFolder.newFolder();
+
+		PortalGitWorkingDirectory portalGitWorkingDirectory = Mockito.mock(
+			PortalGitWorkingDirectory.class);
+
+		Mockito.doReturn(
+			portalDir
+		).when(
+			portalGitWorkingDirectory
+		).getWorkingDirectory();
+
+		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup =
+			Mockito.mock(PlaywrightBatchTestClassGroup.class);
+
+		Mockito.doCallRealMethod(
+		).when(
+			playwrightBatchTestClassGroup
+		).getPlaywrightBaseDir();
+
+		ReflectionTestUtil.setFieldValue(
+			playwrightBatchTestClassGroup, "portalGitWorkingDirectory",
+			portalGitWorkingDirectory);
+
+		String workspaceName = RandomTestUtil.randomString();
+
+		_writePlaywrightConfig(portalDir, workspaceName);
+
+		String workspaceNameWithoutConfig = RandomTestUtil.randomString();
+
+		File workspaceWithoutConfigDir = new File(
+			portalDir,
+			"workspaces/" + workspaceNameWithoutConfig + "/playwright-liferay");
+
+		Assert.assertTrue(workspaceWithoutConfigDir.mkdirs());
+
+		File playwrightBaseDir = new File(portalDir, "modules/test/playwright");
+
+		_assertGetPlaywrightBaseDir(
+			playwrightBatchTestClassGroup,
+			new File(
+				portalDir,
+				"workspaces/" + workspaceName + "/playwright-liferay"),
+			workspaceName);
+		_assertGetPlaywrightBaseDir(
+			playwrightBatchTestClassGroup, playwrightBaseDir,
+			RandomTestUtil.randomString());
+		_assertGetPlaywrightBaseDir(
+			playwrightBatchTestClassGroup, playwrightBaseDir,
+			workspaceNameWithoutConfig);
+	}
+
+	@Test
 	public void testGetPlaywrightJSONObjectMissingReport() throws Exception {
 		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup =
 			Mockito.mock(PlaywrightBatchTestClassGroup.class);
@@ -187,6 +240,21 @@ public class PlaywrightBatchTestClassGroupTest
 		_testIsDatabaseTypeSupportedFailure(
 			"playwright-js-tomcat101-postgresql163",
 			"database.types=MySQL,postgresql");
+	}
+
+	@Test
+	public void testIsDatabaseTypeSupportedWorkspace() throws Exception {
+		_testIsDatabaseTypeSupportedWorkspace(
+			"playwright-js-tomcat101-mysql84", "jdbc:mysql://database/lportal",
+			true);
+		_testIsDatabaseTypeSupportedWorkspace(
+			"playwright-js-tomcat101-mysql84",
+			"jdbc:postgresql://database/lportal", false);
+		_testIsDatabaseTypeSupportedWorkspace(
+			"playwright-js-tomcat101-mysql84", null, true);
+		_testIsDatabaseTypeSupportedWorkspace(
+			"playwright-js-tomcat101-postgresql163",
+			"jdbc:postgresql://database/lportal", true);
 	}
 
 	@Test
@@ -506,6 +574,17 @@ public class PlaywrightBatchTestClassGroupTest
 	@Rule
 	public TemporaryFolder temporaryFolder = new TemporaryFolder();
 
+	private void _assertGetPlaywrightBaseDir(
+		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup,
+		File expectedPlaywrightBaseDir, String projectName) {
+
+		Assert.assertEquals(
+			projectName, expectedPlaywrightBaseDir,
+			ReflectionTestUtil.invoke(
+				playwrightBatchTestClassGroup, "_getPlaywrightBaseDir",
+				new Class<?>[] {String.class}, projectName));
+	}
+
 	private Set<File> _getPlaywrightBaseDirs() {
 		return ReflectionTestUtil.getFieldValue(
 			PlaywrightBatchTestClassGroup.class, "_playwrightBaseDirs");
@@ -537,6 +616,33 @@ public class PlaywrightBatchTestClassGroupTest
 		}
 
 		return testNames;
+	}
+
+	private JSONObject _newPlaywrightJSONObject(
+		String projectName, File rootDir, String specFilePath) {
+
+		return new JSONObject(
+		).put(
+			"config",
+			new JSONObject(
+			).put(
+				"rootDir", rootDir.getPath()
+			)
+		).put(
+			"suites",
+			new JSONArray(
+			).put(
+				_newSuiteJSONObject(
+					specFilePath,
+					new JSONArray(
+					).put(
+						_newSpecJSONObject(
+							RandomTestUtil.randomString(), projectName,
+							specFilePath, RandomTestUtil.randomString())
+					),
+					specFilePath)
+			)
+		);
 	}
 
 	private JSONObject _newSpecJSONObject(
@@ -654,12 +760,7 @@ public class PlaywrightBatchTestClassGroupTest
 
 		File workingDirectory = temporaryFolder.newFolder();
 
-		JenkinsResultsParserUtil.write(
-			new File(workingDirectory, "test.properties"),
-			JenkinsResultsParserUtil.combine(
-				"database.db2.version=11.5\n", "database.mysql.version=8.4\n",
-				"database.oracle.version=19.3\n",
-				"database.postgresql.version=16.3"));
+		_writeTestProperties(workingDirectory);
 
 		File playwrightDir = new File(
 			workingDirectory, "modules/test/playwright");
@@ -751,6 +852,58 @@ public class PlaywrightBatchTestClassGroupTest
 			Assert.assertTrue(
 				message, message.startsWith("Invalid database type \"MySQL\""));
 		}
+	}
+
+	private void _testIsDatabaseTypeSupportedWorkspace(
+			String batchName, String jdbcDefaultURL, boolean expected)
+		throws Exception {
+
+		File workingDirectory = temporaryFolder.newFolder();
+
+		_writeTestProperties(workingDirectory);
+
+		String workspaceName = RandomTestUtil.randomString();
+
+		_writePlaywrightConfig(workingDirectory, workspaceName);
+
+		File workspaceDir = new File(
+			workingDirectory, "workspaces/" + workspaceName);
+
+		if (jdbcDefaultURL != null) {
+			JenkinsResultsParserUtil.write(
+				new File(workspaceDir, "configs/local/portal-env.properties"),
+				"jdbc.default.url=" + jdbcDefaultURL);
+		}
+
+		_setPlaywrightJSONObject(
+			new File(workingDirectory, "modules/test/playwright"),
+			_newPlaywrightJSONObject(
+				workspaceName, new File(workspaceDir, "playwright-custom"),
+				RandomTestUtil.randomString()));
+
+		setShellCommandOutput(
+			"git remote -v", mockShell(),
+			"upstream\tgit@github.com:liferay/liferay-portal.git (fetch)\n" +
+				"upstream\tgit@github.com:liferay/liferay-portal.git (push)\n");
+
+		mockEnvironment(
+			Collections.singletonMap("PLAYWRIGHT_PROJECT_NAME", workspaceName));
+
+		Properties jobProperties = new Properties();
+
+		jobProperties.setProperty("test.relevant.changes", "false");
+
+		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup =
+			new PlaywrightBatchTestClassGroup(
+				batchName,
+				BatchTestClassGroupTestUtil.getPortalTestClassJob(
+					jobProperties, Collections.emptyList(), workingDirectory));
+
+		List<TestClass> testClasses =
+			playwrightBatchTestClassGroup.getTestClasses();
+
+		Assert.assertEquals(
+			batchName + " " + jdbcDefaultURL, expected, !testClasses.isEmpty());
 	}
 
 	private void _testLoadPlaywrightJSONObjects(
@@ -970,6 +1123,27 @@ public class PlaywrightBatchTestClassGroupTest
 
 			Assert.assertSame(playwrightJSONObject, loadedPlaywrightJSONObject);
 		}
+	}
+
+	private void _writePlaywrightConfig(File portalDir, String workspaceName)
+		throws Exception {
+
+		JenkinsResultsParserUtil.write(
+			new File(
+				portalDir,
+				JenkinsResultsParserUtil.combine(
+					"workspaces/", workspaceName,
+					"/playwright-liferay/playwright.config.ts")),
+			RandomTestUtil.randomString());
+	}
+
+	private void _writeTestProperties(File workingDirectory) throws Exception {
+		JenkinsResultsParserUtil.write(
+			new File(workingDirectory, "test.properties"),
+			JenkinsResultsParserUtil.combine(
+				"database.db2.version=11.5\n", "database.mysql.version=8.4\n",
+				"database.oracle.version=19.3\n",
+				"database.postgresql.version=16.3"));
 	}
 
 	private static final Pattern _playwrightJSONOutputNamePattern =

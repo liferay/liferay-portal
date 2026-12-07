@@ -639,6 +639,13 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 	private List<String> _getDatabaseTypes(String projectName)
 		throws IOException {
 
+		File workspaceDir = _getWorkspaceDir(
+			_getPlaywrightBaseDir(projectName));
+
+		if (workspaceDir != null) {
+			return _getWorkspaceDatabaseTypes(workspaceDir);
+		}
+
 		File configFile = _getConfigFile(projectName);
 
 		if (configFile == null) {
@@ -699,6 +706,20 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 
 		return new File(
 			portalGitWorkingDirectory.getWorkingDirectory(), "modules");
+	}
+
+	private File _getPlaywrightBaseDir(String projectName) {
+		File playwrightConfigFile = new File(
+			portalGitWorkingDirectory.getWorkingDirectory(),
+			JenkinsResultsParserUtil.combine(
+				"workspaces/", projectName,
+				"/playwright-liferay/playwright.config.ts"));
+
+		if (playwrightConfigFile.exists()) {
+			return playwrightConfigFile.getParentFile();
+		}
+
+		return getPlaywrightBaseDir();
 	}
 
 	private JSONObject _getPlaywrightJSONObject(
@@ -842,6 +863,51 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 			projectName, Collections.emptyMap());
 
 		return new ArrayList<>(testClassesMap.values());
+	}
+
+	private List<String> _getWorkspaceDatabaseTypes(File workspaceDir) {
+		Properties portalEnvProperties = JenkinsResultsParserUtil.getProperties(
+			new File(workspaceDir, "configs/local/portal-env.properties"));
+
+		String jdbcDefaultURL = JenkinsResultsParserUtil.getProperty(
+			portalEnvProperties, "jdbc.default.url");
+
+		if (JenkinsResultsParserUtil.isNullOrEmpty(jdbcDefaultURL)) {
+			return Collections.emptyList();
+		}
+
+		Matcher matcher = _jdbcURLPattern.matcher(jdbcDefaultURL);
+
+		if (!matcher.find()) {
+			return Collections.emptyList();
+		}
+
+		return Collections.singletonList(matcher.group("databaseType"));
+	}
+
+	private File _getWorkspaceDir(File playwrightBaseDir) {
+		if ((playwrightBaseDir == null) ||
+			!Objects.equals(
+				playwrightBaseDir.getName(), "playwright-liferay")) {
+
+			return null;
+		}
+
+		File workspaceDir = playwrightBaseDir.getParentFile();
+
+		if (workspaceDir == null) {
+			return null;
+		}
+
+		File workspacesDir = workspaceDir.getParentFile();
+
+		if ((workspacesDir == null) ||
+			!Objects.equals(workspacesDir.getName(), "workspaces")) {
+
+			return null;
+		}
+
+		return workspaceDir;
 	}
 
 	private boolean _hasRunPlaywrightGradleTask(File playwrightBaseDir) {
@@ -1306,6 +1372,8 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 		"testDir:\\s*'(?<testDir>[^']+)'");
 	private static final Pattern _databaseVersionPropertyNamePattern =
 		Pattern.compile("database\\.(?<databaseType>[^.]+)\\.version");
+	private static final Pattern _jdbcURLPattern = Pattern.compile(
+		"^jdbc:(?<databaseType>[^:]+):");
 	private static final Pattern _npmCommandOutputPattern = Pattern.compile(
 		"^\\s*(\\{)", Pattern.MULTILINE);
 	private static final Set<File> _playwrightBaseDirs = new HashSet<>();
