@@ -13,7 +13,7 @@ Runs the unit tests that exercise a changed class. An integration test under `sr
 
 ## Command
 
-A change that alters no code, such as a comment, Javadoc, an import, or whitespace, needs no unit test, since the compile step and Structural Smoke cover it. When every line the diff changes in a Java file, ignoring whitespace, is a comment, an import, a `package` line, or blank, run nothing and report **NOT APPLICABLE**, naming the change as surface only. A rename changes code, so it is not surface only.
+A change that alters no code, such as a comment, Javadoc, an import, or whitespace, needs no unit test, since the compile step and Structural Smoke cover it. When every line the diff changes in a Java file, ignoring whitespace, is a comment, an import, a `package` line, or blank, run nothing and report **NOT APPLICABLE**. A rename changes code, so it is not surface only.
 
 Take the changed Java files:
 

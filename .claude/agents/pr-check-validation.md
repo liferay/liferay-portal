@@ -29,7 +29,7 @@ Return one of five results:
 
 - **`PASS`**: it examined the change and found nothing wrong.
 
-`NO COVERAGE`, `NOT APPLICABLE`, and `NOT VERIFIED` each carry a reason naming what went unexamined.
+`FAIL`, `NO COVERAGE`, and `NOT VERIFIED` each carry a note naming what failed or what went unexamined. `NOT APPLICABLE` carries none, since the Results Summary names it on one line without a note.
 
 ## Commits
 
