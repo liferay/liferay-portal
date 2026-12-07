@@ -11,6 +11,8 @@ import com.liferay.cdn.provider.CDNProvider;
 import com.liferay.cdn.provider.CDNProviderRegistry;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.search.InfoSearchClassMapperRegistry;
+import com.liferay.layout.constants.LayoutTypeSettingsConstants;
+import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.model.Layout;
@@ -21,6 +23,9 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+import com.liferay.segments.service.SegmentsExperienceLocalService;
+
+import java.util.Collections;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -100,6 +105,41 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			_PLID
 		);
 
+		Mockito.when(
+			_layout.isTypeContent()
+		).thenReturn(
+			true
+		);
+
+		Layout draftLayout = Mockito.mock(Layout.class);
+
+		Mockito.when(
+			draftLayout.getTypeSettingsProperty(
+				LayoutTypeSettingsConstants.KEY_PUBLISHED)
+		).thenReturn(
+			"true"
+		);
+
+		Mockito.when(
+			_layout.fetchDraftLayout()
+		).thenReturn(
+			draftLayout
+		);
+
+		Mockito.when(
+			_layoutClassedModelUsageLocalService.
+				getLayoutClassedModelUsagesByPlid(_PLID)
+		).thenReturn(
+			Collections.emptyList()
+		);
+
+		Mockito.when(
+			_segmentsExperienceLocalService.getSegmentsExperiencesCount(
+				_GROUP_ID, _PLID)
+		).thenReturn(
+			1
+		);
+
 		ReflectionTestUtil.setFieldValue(
 			_cdnCacheTagLayoutResponseHeaderContributor, "_cdnProviderRegistry",
 			_cdnProviderRegistry);
@@ -113,6 +153,13 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			_cdnCacheTagLayoutResponseHeaderContributor,
 			"_infoSearchClassMapperRegistry",
 			_mockInfoSearchClassMapperRegistry());
+		ReflectionTestUtil.setFieldValue(
+			_cdnCacheTagLayoutResponseHeaderContributor,
+			"_layoutClassedModelUsageLocalService",
+			_layoutClassedModelUsageLocalService);
+		ReflectionTestUtil.setFieldValue(
+			_cdnCacheTagLayoutResponseHeaderContributor,
+			"_segmentsExperienceLocalService", _segmentsExperienceLocalService);
 	}
 
 	@Test
@@ -159,7 +206,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	@Test
 	@TestInfo("LPD-115489")
-	public void testContributeWithPrivateOrDraftLayout() throws Exception {
+	public void testContributeWithUncacheableLayout() throws Exception {
 		Mockito.when(
 			_layout.isPrivateLayout()
 		).thenReturn(
@@ -169,15 +216,69 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		Assert.assertNull(_contribute(HttpMethods.GET, false));
 
 		Mockito.when(
+			_layout.isPrivateLayout()
+		).thenReturn(
+			false
+		);
+
+		Mockito.when(
 			_layout.isDraftLayout()
 		).thenReturn(
 			true
 		);
 
+		Assert.assertNull(_contribute(HttpMethods.GET, false));
+
 		Mockito.when(
-			_layout.isPrivateLayout()
+			_layout.isDraftLayout()
 		).thenReturn(
 			false
+		);
+
+		Mockito.when(
+			_layout.isTypeContent()
+		).thenReturn(
+			false
+		);
+
+		Assert.assertNull(_contribute(HttpMethods.GET, false));
+
+		Mockito.when(
+			_layout.isTypeContent()
+		).thenReturn(
+			true
+		);
+
+		Layout unpublishedDraftLayout = Mockito.mock(Layout.class);
+
+		Mockito.when(
+			_layout.fetchDraftLayout()
+		).thenReturn(
+			unpublishedDraftLayout
+		);
+
+		Assert.assertNull(_contribute(HttpMethods.GET, false));
+
+		Layout publishedDraftLayout = Mockito.mock(Layout.class);
+
+		Mockito.when(
+			publishedDraftLayout.getTypeSettingsProperty(
+				LayoutTypeSettingsConstants.KEY_PUBLISHED)
+		).thenReturn(
+			"true"
+		);
+
+		Mockito.when(
+			_layout.fetchDraftLayout()
+		).thenReturn(
+			publishedDraftLayout
+		);
+
+		Mockito.when(
+			_segmentsExperienceLocalService.getSegmentsExperiencesCount(
+				_GROUP_ID, _PLID)
+		).thenReturn(
+			2
 		);
 
 		Assert.assertNull(_contribute(HttpMethods.GET, false));
@@ -254,5 +355,11 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	private final ConfigurationProvider _configurationProvider = Mockito.mock(
 		ConfigurationProvider.class);
 	private final Layout _layout = Mockito.mock(Layout.class);
+	private final LayoutClassedModelUsageLocalService
+		_layoutClassedModelUsageLocalService = Mockito.mock(
+			LayoutClassedModelUsageLocalService.class);
+	private final SegmentsExperienceLocalService
+		_segmentsExperienceLocalService = Mockito.mock(
+			SegmentsExperienceLocalService.class);
 
 }
