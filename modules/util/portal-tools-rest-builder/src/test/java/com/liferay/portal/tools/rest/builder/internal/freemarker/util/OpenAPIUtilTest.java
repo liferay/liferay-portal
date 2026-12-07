@@ -93,11 +93,11 @@ public class OpenAPIUtilTest {
 			"direct-reference", "direct-reference-rest-openapi.yaml");
 
 		_writeOpenAPIFile(
-			"transitive-reference", "transitive-reference-rest-openapi.yaml");
+			"colliding-schema", "colliding-schema-rest-openapi.yaml");
 		_writeOpenAPIFile(
 			"referenced-schema", "referenced-schema-rest-openapi.yaml");
 		_writeOpenAPIFile(
-			"colliding-schema", "colliding-schema-rest-openapi.yaml");
+			"transitive-reference", "transitive-reference-rest-openapi.yaml");
 
 		ConfigYAML configYAML = _createConfigYAML(file);
 
@@ -144,7 +144,6 @@ public class OpenAPIUtilTest {
 			String message = illegalStateException.getMessage();
 
 			Assert.assertTrue(
-				message,
 				message.contains("External schema Shared is declared in both"));
 		}
 	}
@@ -171,7 +170,7 @@ public class OpenAPIUtilTest {
 			String message = illegalStateException.getMessage();
 
 			Assert.assertTrue(
-				message, message.contains("Schema Missing is not declared in"));
+				message.contains("Schema Missing is not declared in"));
 		}
 	}
 

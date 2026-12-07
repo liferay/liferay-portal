@@ -80,9 +80,7 @@ public class OpenAPIUtil {
 		Map<String, Schema> allExternalSchemas = new TreeMap<>();
 
 		Map<String, Map<String, Schema>> externalSchemasMap = new HashMap<>();
-
 		Map<String, String> externalSchemaDocumentPaths = new HashMap<>();
-
 		Queue<DocumentSchemasHolder> queue = new LinkedList<>();
 
 		for (String externalReference :
@@ -513,7 +511,6 @@ public class OpenAPIUtil {
 		}
 
 		externalSchemaDocumentPaths.put(schemaName, documentPath);
-
 		allExternalSchemas.put(schemaName, schema);
 	}
 
