@@ -28,10 +28,11 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.Closeable;
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
 import java.io.Writer;
 
 import java.net.URLDecoder;
+
+import java.nio.charset.StandardCharsets;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -335,45 +336,39 @@ public class LiferayDispatchTargets {
 			return new HashMap<>();
 		}
 
-		try {
-			Map<String, String[]> parameterMap = new LinkedHashMap<>();
+		Map<String, String[]> parameterMap = new LinkedHashMap<>();
 
-			String[] parameters = StringUtil.split(
-				queryString, CharPool.AMPERSAND);
+		String[] parameters = StringUtil.split(queryString, CharPool.AMPERSAND);
 
-			for (String parameter : parameters) {
-				int index = parameter.indexOf(CharPool.EQUAL);
+		for (String parameter : parameters) {
+			int index = parameter.indexOf(CharPool.EQUAL);
 
-				String name = parameter;
+			String name = parameter;
 
-				if (index > 0) {
-					name = URLDecoder.decode(
-						parameter.substring(0, index), StringPool.UTF8);
-				}
-
-				String[] values = parameterMap.get(name);
-
-				if (values == null) {
-					values = new String[0];
-				}
-
-				String value = null;
-
-				if ((index > 0) && (parameter.length() > (index + 1))) {
-					value = URLDecoder.decode(
-						parameter.substring(index + 1), StringPool.UTF8);
-				}
-
-				values = _append(values, value);
-
-				parameterMap.put(name, values);
+			if (index > 0) {
+				name = URLDecoder.decode(
+					parameter.substring(0, index), StandardCharsets.UTF_8);
 			}
 
-			return parameterMap;
+			String[] values = parameterMap.get(name);
+
+			if (values == null) {
+				values = new String[0];
+			}
+
+			String value = null;
+
+			if ((index > 0) && (parameter.length() > (index + 1))) {
+				value = URLDecoder.decode(
+					parameter.substring(index + 1), StandardCharsets.UTF_8);
+			}
+
+			values = _append(values, value);
+
+			parameterMap.put(name, values);
 		}
-		catch (UnsupportedEncodingException unsupportedEncodingException) {
-			throw new RuntimeException(unsupportedEncodingException);
-		}
+
+		return parameterMap;
 	}
 
 	private static final String _SIMPLE_NAME =

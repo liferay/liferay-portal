@@ -51,9 +51,9 @@ import com.liferay.saml.util.PortletPropsKeys;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.io.UnsupportedEncodingException;
-
 import java.net.URLDecoder;
+
+import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -202,13 +202,9 @@ public abstract class BaseSamlTestCase {
 		for (String parameter : parameters) {
 			String[] kvp = StringUtil.split(parameter, StringPool.EQUAL);
 
-			try {
-				String value = URLDecoder.decode(kvp[1], StringPool.UTF8);
+			String value = URLDecoder.decode(kvp[1], StandardCharsets.UTF_8);
 
-				mockHttpServletRequest.setParameter(kvp[0], value);
-			}
-			catch (UnsupportedEncodingException unsupportedEncodingException) {
-			}
+			mockHttpServletRequest.setParameter(kvp[0], value);
 		}
 
 		return mockHttpServletRequest;
