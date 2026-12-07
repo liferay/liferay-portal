@@ -42,6 +42,7 @@ public class StatsClusterRequestExecutorTest extends BaseOpenSearchTestCase {
 		Assert.assertNotNull(statsClusterResponse);
 
 		Assert.assertNotNull(statsClusterResponse.getClusterHealthStatus());
+		Assert.assertTrue(statsClusterResponse.isNodeStatsReported());
 	}
 
 }
