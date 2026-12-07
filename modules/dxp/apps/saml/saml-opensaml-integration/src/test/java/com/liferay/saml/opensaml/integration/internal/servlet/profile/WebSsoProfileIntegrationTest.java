@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.security.fips.FIPSAuditUtil;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.Base64;
@@ -863,7 +864,8 @@ public class WebSsoProfileIntegrationTest extends BaseSamlTestCase {
 		MockHttpServletRequest mockHttpServletRequest =
 			getMockHttpServletRequest(
 				StringBundler.concat(
-					SSO_URL, "?SAMLRequest=", _buildEncodedSamlRequest()));
+					SSO_URL, "?SAMLRequest=",
+					_buildEncodedSamlRequest(ACS_URL)));
 
 		mockHttpServletRequest.setAttribute(
 			SamlWebKeys.SAML_SP_IDP_CONNECTION, samlSpIdpConnection);
@@ -876,6 +878,57 @@ public class WebSsoProfileIntegrationTest extends BaseSamlTestCase {
 
 		String content = mockHttpServletResponse.getContentAsString();
 
+		Assert.assertTrue(content.contains("SAMLResponse"));
+	}
+
+	@Test
+	@TestInfo("LPD-119279")
+	public void testProcessAuthnRequestWhenIsPassiveIsTrueWithUnsignedRequest()
+		throws Exception {
+
+		SamlSpIdpConnection samlSpIdpConnection = new SamlSpIdpConnectionImpl();
+
+		samlSpIdpConnection.setSamlIdpEntityId(IDP_ENTITY_ID);
+		samlSpIdpConnection.setForceAuthn(false);
+
+		_setUpWebSsoProfilerImpl(samlSpIdpConnection);
+
+		prepareIdentityProvider(IDP_ENTITY_ID);
+
+		Mockito.when(
+			samlProviderConfiguration.authnRequestSignatureRequired()
+		).thenReturn(
+			false
+		);
+
+		Mockito.when(
+			samlProviderConfiguration.authnRequestSigningAllowsDynamicACSURL()
+		).thenReturn(
+			true
+		);
+
+		String host = RandomTestUtil.randomString();
+
+		String acsURL = StringBundler.concat("http://", host, ".com");
+
+		MockHttpServletRequest mockHttpServletRequest =
+			getMockHttpServletRequest(
+				StringBundler.concat(
+					SSO_URL, "?SAMLRequest=",
+					_buildEncodedSamlRequest(acsURL)));
+
+		mockHttpServletRequest.setAttribute(
+			SamlWebKeys.SAML_SP_IDP_CONNECTION, samlSpIdpConnection);
+
+		MockHttpServletResponse mockHttpServletResponse =
+			new MockHttpServletResponse();
+
+		_webSsoProfileImpl.processAuthnRequest(
+			mockHttpServletRequest, mockHttpServletResponse);
+
+		String content = mockHttpServletResponse.getContentAsString();
+
+		Assert.assertFalse(content.contains(host));
 		Assert.assertTrue(content.contains("SAMLResponse"));
 	}
 
@@ -1594,11 +1647,11 @@ public class WebSsoProfileIntegrationTest extends BaseSamlTestCase {
 			samlSsoRequestContexts.size());
 	}
 
-	private String _buildEncodedSamlRequest() throws Exception {
+	private String _buildEncodedSamlRequest(String acsURL) throws Exception {
 		AuthnRequest authnRequest = OpenSamlUtil.buildAuthnRequest(
 			SP_ENTITY_ID,
 			OpenSamlUtil.buildAssertionConsumerService(
-				SAMLConstants.SAML2_POST_BINDING_URI, -1, false, ACS_URL),
+				SAMLConstants.SAML2_POST_BINDING_URI, -1, false, acsURL),
 			OpenSamlUtil.buildSingleSignOnService(
 				SAMLConstants.SAML2_POST_BINDING_URI, SSO_URL),
 			OpenSamlUtil.buildNameIdPolicy());
