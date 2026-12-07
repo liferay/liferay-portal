@@ -12,9 +12,6 @@ import com.liferay.exportimport.kernel.staging.MergeLayoutPrototypesThreadLocal;
 import com.liferay.exportimport.lar.PermissionImporter;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.lang.CentralizedThreadLocal;
-import com.liferay.portal.kernel.exception.NoSuchTeamException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.Team;
@@ -153,20 +150,10 @@ public class PermissionImporterImpl implements PermissionImporter {
 			name = name.substring(
 				ExportImportPermissionUtil.ROLE_TEAM_PREFIX.length());
 
-			String description = roleElement.attributeValue("description");
+			Team team = _teamLocalService.fetchTeam(groupId, name);
 
-			Team team = null;
-
-			try {
-				team = _teamLocalService.getTeam(groupId, name);
-			}
-			catch (NoSuchTeamException noSuchTeamException) {
-
-				// LPS-52675
-
-				if (_log.isDebugEnabled()) {
-					_log.debug(noSuchTeamException);
-				}
+			if (team == null) {
+				String description = roleElement.attributeValue("description");
 
 				team = _teamLocalService.addTeam(
 					userId, groupId, name, description, new ServiceContext());
@@ -251,9 +238,6 @@ public class PermissionImporterImpl implements PermissionImporter {
 			companyId, groupId, resourceName, resourcePrimKey,
 			roleIdsToActionIds);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		PermissionImporterImpl.class);
 
 	private CentralizedThreadLocal<LayoutCache> _layoutCacheThreadLocal;
 

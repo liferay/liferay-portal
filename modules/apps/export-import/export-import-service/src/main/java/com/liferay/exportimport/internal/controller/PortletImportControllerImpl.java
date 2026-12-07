@@ -6,7 +6,6 @@
 package com.liferay.exportimport.internal.controller;
 
 import com.liferay.asset.link.model.adapter.StagedAssetLink;
-import com.liferay.expando.kernel.exception.NoSuchTableException;
 import com.liferay.expando.kernel.model.ExpandoColumn;
 import com.liferay.expando.kernel.model.ExpandoTable;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
@@ -725,20 +724,11 @@ public class PortletImportControllerImpl implements PortletImportController {
 		for (Element expandoTableElement : expandoTableElements) {
 			String className = expandoTableElement.attributeValue("class-name");
 
-			ExpandoTable expandoTable = null;
-
-			try {
-				expandoTable = _expandoTableLocalService.getDefaultTable(
+			ExpandoTable expandoTable =
+				_expandoTableLocalService.fetchDefaultTable(
 					portletDataContext.getCompanyId(), className);
-			}
-			catch (NoSuchTableException noSuchTableException) {
 
-				// LPS-52675
-
-				if (_log.isDebugEnabled()) {
-					_log.debug(noSuchTableException);
-				}
-
+			if (expandoTable == null) {
 				expandoTable = _expandoTableLocalService.addDefaultTable(
 					portletDataContext.getCompanyId(), className);
 			}
