@@ -124,7 +124,7 @@ public class InetAddressUtil {
 
 		byte[] address = inetAddress.getAddress();
 
-		if (address.length == 4) {
+		if (inetAddress instanceof Inet4Address) {
 			if ((address[0] == 100) && ((address[1] & 0xc0) == 0x40)) {
 				return true;
 			}
