@@ -73,13 +73,12 @@ public class WorkspaceSiteHelper {
 	public void updateLayoutPermissions(FaroProject faroProject)
 		throws PortalException {
 
-		List<Layout> layouts = _layoutLocalService.getLayouts(
-			faroProject.getGroupId(), false);
-
 		boolean dataPlatform = faroProject.isDataPlatform();
-
 		Role role = _roleLocalService.getRole(
 			faroProject.getCompanyId(), RoleConstants.SITE_MEMBER);
+
+		List<Layout> layouts = _layoutLocalService.getLayouts(
+			faroProject.getGroupId(), false);
 
 		for (Layout layout : layouts) {
 			if (layout.isDraftLayout()) {
