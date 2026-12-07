@@ -34,6 +34,12 @@ public class UserModelListener extends BaseModelListener<User> {
 			user.getUserId());
 	}
 
+	@Override
+	public void onBeforeRemove(User user) {
+		_rememberMeTokenLocalService.deleteUserRememberMeTokens(
+			user.getUserId());
+	}
+
 	@Reference
 	private RememberMeTokenLocalService _rememberMeTokenLocalService;
 
