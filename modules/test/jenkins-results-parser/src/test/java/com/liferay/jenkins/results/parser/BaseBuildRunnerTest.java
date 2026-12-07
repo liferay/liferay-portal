@@ -284,10 +284,10 @@ public class BaseBuildRunnerTest
 	}
 
 	private BaseBuildRunner<?> _newBaseBuildRunner(String jobURL) {
+		BuildData buildData = Mockito.mock(BuildData.class);
+
 		BaseBuildRunner<?> baseBuildRunner = Mockito.mock(
 			BaseBuildRunner.class);
-
-		BuildData buildData = Mockito.mock(BuildData.class);
 
 		Mockito.doCallRealMethod(
 		).when(
