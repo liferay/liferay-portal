@@ -126,7 +126,7 @@ public class ThreadUtil {
 			sb.append(", priority=");
 			sb.append(thread.getPriority());
 			sb.append(", id=");
-			sb.append(thread.getId());
+			sb.append(thread.threadId());
 			sb.append(", state=");
 			sb.append(thread.getState());
 			sb.append("\n");
