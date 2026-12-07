@@ -77,14 +77,6 @@ public class UserFaroControllerTest {
 
 	@Test
 	public void testDelete() throws Exception {
-		FaroUser currentFaroUser = _mockFaroUser(
-			_GROUP_ID, _USER_ID, RoleConstants.SITE_ADMINISTRATOR);
-		FaroUser otherGroupFaroUser = _mockFaroUser(
-			RandomTestUtil.randomLong(), RandomTestUtil.randomLong(),
-			RoleConstants.SITE_MEMBER);
-		FaroUser ownerFaroUser = _mockFaroUser(
-			_GROUP_ID, RandomTestUtil.randomLong(), RoleConstants.SITE_OWNER);
-
 		FaroUser faroUser = _mockFaroUser(
 			_GROUP_ID, RandomTestUtil.randomLong(), RoleConstants.SITE_MEMBER);
 
@@ -110,12 +102,24 @@ public class UserFaroControllerTest {
 				_permissionChecker
 			);
 
+			FaroUser currentFaroUser = _mockFaroUser(
+				_GROUP_ID, _USER_ID, RoleConstants.SITE_ADMINISTRATOR);
+
 			_assertFails(
 				() -> _userFaroController.delete(
 					_GROUP_ID, currentFaroUser.getFaroUserId()));
+
+			FaroUser otherGroupFaroUser = _mockFaroUser(
+				RandomTestUtil.randomLong(), RandomTestUtil.randomLong(),
+				RoleConstants.SITE_MEMBER);
+
 			_assertFails(
 				() -> _userFaroController.delete(
 					_GROUP_ID, otherGroupFaroUser.getFaroUserId()));
+
+			FaroUser ownerFaroUser = _mockFaroUser(
+				_GROUP_ID, RandomTestUtil.randomLong(), RoleConstants.SITE_OWNER);
+
 			_assertFails(
 				() -> _userFaroController.delete(
 					_GROUP_ID, ownerFaroUser.getFaroUserId()));
@@ -149,12 +153,6 @@ public class UserFaroControllerTest {
 
 	@Test
 	public void testUpdate() throws Exception {
-		FaroUser currentFaroUser = _mockFaroUser(
-			_GROUP_ID, _USER_ID, RoleConstants.SITE_ADMINISTRATOR);
-		FaroUser otherGroupFaroUser = _mockFaroUser(
-			RandomTestUtil.randomLong(), RandomTestUtil.randomLong(),
-			RoleConstants.SITE_MEMBER);
-
 		try (MockedStatic<PermissionThreadLocal>
 				permissionThreadLocalMockedStatic = Mockito.mockStatic(
 					PermissionThreadLocal.class)) {
@@ -165,10 +163,18 @@ public class UserFaroControllerTest {
 				_permissionChecker
 			);
 
+			FaroUser currentFaroUser = _mockFaroUser(
+				_GROUP_ID, _USER_ID, RoleConstants.SITE_ADMINISTRATOR);
+
 			_assertFails(
 				() -> _userFaroController.update(
 					_GROUP_ID, currentFaroUser.getFaroUserId(),
 					RoleConstants.SITE_MEMBER, RandomTestUtil.randomString()));
+
+			FaroUser otherGroupFaroUser = _mockFaroUser(
+				RandomTestUtil.randomLong(), RandomTestUtil.randomLong(),
+				RoleConstants.SITE_MEMBER);
+
 			_assertFails(
 				() -> _userFaroController.update(
 					_GROUP_ID, otherGroupFaroUser.getFaroUserId(),
