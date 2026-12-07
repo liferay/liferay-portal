@@ -118,14 +118,22 @@ else {
 						value="<%= LanguageUtil.get(request, organization.getType()) %>"
 					/>
 
+					<%
+					Address address = organization.getAddress();
+					%>
+
 					<liferay-ui:search-container-column-text
 						name="city"
-						property="address.city"
+						value="<%= address.getCity() %>"
 					/>
+
+					<%
+					Region region = address.getRegion();
+					%>
 
 					<liferay-ui:search-container-column-text
 						name="region"
-						property="address.region.name"
+						value="<%= region.getName() %>"
 					/>
 
 					<liferay-ui:search-container-column-text
