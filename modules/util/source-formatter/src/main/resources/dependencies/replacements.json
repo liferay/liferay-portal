@@ -6694,6 +6694,14 @@
 	},
 	{
 		"classNames": [
+			"CommerceContextFactory"
+		],
+		"from": "create(long paramName, long paramName, long paramName, long paramName, long paramName)",
+		"issueKey": "LPD-119613",
+		"to": "create(param#4#, param#1#, null, param#3#, param#0#)"
+	},
+	{
+		"classNames": [
 			"ClassNameLocalService",
 			"ClassNameLocalServiceUtil",
 			"ClassNameLocalServiceWrapper",
