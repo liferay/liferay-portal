@@ -34,7 +34,7 @@ CustomFilterPortletInstanceConfiguration customFilterPortletInstanceConfiguratio
 %>
 
 <c:if test="<%= !customFilterDisplayContext.isRenderNothing() %>">
-	<form action="<%= customFilterDisplayContext.getSearchURL() %>" id="<portlet:namespace />fm" method="get" name="<portlet:namespace />fm">
+	<form action="<%= HtmlUtil.escapeAttribute(customFilterDisplayContext.getSearchURL()) %>" id="<portlet:namespace />fm" method="get" name="<portlet:namespace />fm">
 		<liferay-ddm:template-renderer
 			className="<%= CustomFilterDisplayContext.class.getName() %>"
 			contextObjects='<%=
