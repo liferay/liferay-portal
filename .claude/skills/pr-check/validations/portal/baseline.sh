@@ -59,7 +59,7 @@ function _run_baselines {
 
 			((++modules_count))
 		elif [[ ${module} == *-api ]] &&
-		     git diff "${MERGE_BASE}...HEAD" -- "${module}/src/main/java" | grep --extended-regexp "^[-+][[:space:]]*(public|protected)\b" > /dev/null
+			 git diff "${MERGE_BASE}...HEAD" -- "${module}/src/main/java" | grep --extended-regexp "^[-+][[:space:]]*(public|protected)\b" > /dev/null
 		then
 			return 1
 		fi
