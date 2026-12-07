@@ -116,16 +116,21 @@ public class DLOpenerGoogleDriveDLPortletToolbarContributorContext
 				"/document_library/edit_in_google_docs");
 			liferayPortletURL.setParameter(Constants.CMD, Constants.ADD);
 
-			long folderId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
 			long repositoryId = _portal.getScopeGroupId(portletRequest);
 
 			if (folder != null) {
-				folderId = folder.getFolderId();
 				repositoryId = folder.getRepositoryId();
 			}
 
 			liferayPortletURL.setParameter(
 				"repositoryId", String.valueOf(repositoryId));
+
+			long folderId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
+
+			if (folder != null) {
+				folderId = folder.getFolderId();
+			}
+
 			liferayPortletURL.setParameter(
 				"folderId", String.valueOf(folderId));
 
