@@ -363,7 +363,8 @@ describe('EditFolderDefaultValues', () => {
 		expect(addOrUpdateObjectEntrySpy).toHaveBeenCalled();
 		expect(mockNavigate).toHaveBeenCalledWith('/back');
 		expect(openToast).toHaveBeenCalledWith({
-			message: 'the-default-values-are-being-applied-to-the-items-inside-x',
+			message:
+				'the-default-values-are-being-applied-to-the-items-inside-x',
 			type: 'info',
 		});
 	});
