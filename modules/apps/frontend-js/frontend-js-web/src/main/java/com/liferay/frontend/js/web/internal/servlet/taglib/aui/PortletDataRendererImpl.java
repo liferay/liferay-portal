@@ -260,6 +260,21 @@ public class PortletDataRendererImpl implements PortletDataRenderer {
 		return sb;
 	}
 
+	private void _writeAliasConstant(
+			String alias, String requestedAlias, Writer writer)
+		throws IOException {
+
+		if (Objects.equals(alias, requestedAlias)) {
+			return;
+		}
+
+		writer.write("const ");
+		writer.write(requestedAlias);
+		writer.write(" = ");
+		writer.write(alias);
+		writer.write(";\n");
+	}
+
 	private void _writeNonrawCode(
 			Map<AMDRequire, AMDRequire> amdRequiresMap,
 			Map<ESImport, ESImport> esImportsMap,
@@ -294,34 +309,17 @@ public class PortletDataRendererImpl implements PortletDataRenderer {
 					AMDRequire amdRequire = amdRequiresMap.get(
 						fragmentAMDRequire);
 
-					if (Objects.equals(
-							amdRequire.getAlias(),
-							fragmentAMDRequire.getAlias())) {
-
-						continue;
-					}
-
-					writer.write("const ");
-					writer.write(fragmentAMDRequire.getAlias());
-					writer.write(" = ");
-					writer.write(amdRequire.getAlias());
-					writer.write(";\n");
+					_writeAliasConstant(
+						amdRequire.getAlias(), fragmentAMDRequire.getAlias(),
+						writer);
 				}
 
 				for (ESImport fragmentESImport : jsFragment.getESImports()) {
 					ESImport esImport = esImportsMap.get(fragmentESImport);
 
-					if (Objects.equals(
-							esImport.getAlias(), fragmentESImport.getAlias())) {
-
-						continue;
-					}
-
-					writer.write("const ");
-					writer.write(fragmentESImport.getAlias());
-					writer.write(" = ");
-					writer.write(esImport.getAlias());
-					writer.write(";\n");
+					_writeAliasConstant(
+						esImport.getAlias(), fragmentESImport.getAlias(),
+						writer);
 				}
 
 				writer.write(code);
