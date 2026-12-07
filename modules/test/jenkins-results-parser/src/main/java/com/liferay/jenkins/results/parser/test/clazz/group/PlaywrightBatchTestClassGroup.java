@@ -353,127 +353,7 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 	protected void setTestClasses() {
 		long start = System.currentTimeMillis();
 
-		File playwrightBaseDir = getPlaywrightBaseDir();
-
-		JSONObject playwrightJSONObject = _loadPlaywrightJSONObject(
-			playwrightBaseDir);
-
-		JSONObject configJSONObject = playwrightJSONObject.optJSONObject(
-			"config");
-
-		if (configJSONObject == null) {
-			throw new RuntimeException(
-				"Unable to set test classes because the Playwright test " +
-					"listing \"test --list --reporter=json\" did not return " +
-						"a \"config\"");
-		}
-
-		File rootDir = new File(configJSONObject.getString("rootDir"));
-
-		Map<String, Map<File, TestClass>> testClassesMaps = new HashMap<>();
-
-		synchronized (_playwrightJSONObjects) {
-			_parsePlaywrightJSONObjects(
-				rootDir, playwrightJSONObject.optJSONArray("suites"),
-				testClassesMaps);
-		}
-
-		for (String projectName : _projectNames) {
-			if (!_isDatabaseTypeSupported(projectName)) {
-				System.out.println(
-					JenkinsResultsParserUtil.combine(
-						"[", getBatchName(), "] Skipping Playwright project \"",
-						projectName,
-						"\" because its database types do not include the ",
-						"batch database type"));
-
-				continue;
-			}
-
-			List<TestClass> testClasses = _getTestClasses(
-				projectName, rootDir, testClassesMaps);
-
-			if (testClasses.isEmpty()) {
-				continue;
-			}
-
-			SegmentTestClassGroup segmentTestClassGroup =
-				TestClassGroupFactory.newSegmentTestClassGroup(this);
-
-			if (!(segmentTestClassGroup instanceof
-					PlaywrightSegmentTestClassGroup)) {
-
-				continue;
-			}
-
-			PlaywrightSegmentTestClassGroup playwrightSegmentTestClassGroup =
-				(PlaywrightSegmentTestClassGroup)segmentTestClassGroup;
-
-			playwrightSegmentTestClassGroup.setProjectName(projectName);
-
-			int axisCount = getAxisCount(testClasses);
-
-			if (axisCount >= 1) {
-				for (int axisIndex = 0; axisIndex < axisCount; axisIndex++) {
-					AxisTestClassGroup axisTestClassGroup =
-						TestClassGroupFactory.newAxisTestClassGroup(this);
-
-					playwrightSegmentTestClassGroup.addAxisTestClassGroup(
-						axisTestClassGroup);
-
-					if (axisCount > 1) {
-						StringBuilder sb = new StringBuilder();
-
-						sb.append("test --project=");
-						sb.append(projectName);
-						sb.append(" --shard=");
-						sb.append(axisIndex + 1);
-						sb.append("/");
-						sb.append(axisCount);
-						sb.append(" --list");
-
-						String result;
-
-						if (_hasRunPlaywrightGradleTask(playwrightBaseDir)) {
-							result = _callGradleCommand(
-								playwrightBaseDir,
-								JenkinsResultsParserUtil.combine(
-									"runPlaywright -Pplaywright.args=\"",
-									sb.toString(), "\""),
-								null, 1000 * 60 * 10);
-						}
-						else {
-							result = _callNPMCommand(
-								playwrightBaseDir, "npx playwright " + sb);
-						}
-
-						for (TestClass testClass : testClasses) {
-							if (!result.contains(testClass.getName())) {
-								continue;
-							}
-
-							axisTestClassGroup.addTestClass(testClass);
-						}
-					}
-					else {
-						for (TestClass testClass : testClasses) {
-							axisTestClassGroup.addTestClass(testClass);
-						}
-					}
-
-					addAxisTestClassGroup(axisTestClassGroup);
-
-					playwrightSegmentTestClassGroup.setBaseSlaveLabel(
-						axisTestClassGroup.getBaseSlaveLabel());
-				}
-			}
-
-			for (TestClass testClass : testClasses) {
-				addTestClass(testClass);
-			}
-
-			addSegmentTestClassGroup(playwrightSegmentTestClassGroup);
-		}
+		_setTestClasses(getPlaywrightBaseDir(), new ArrayList<>(_projectNames));
 
 		List<TestClass> testClasses = getTestClasses();
 
@@ -1370,6 +1250,130 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 		NotificationUtil.sendSlackNotification(
 			sb.toString(), "#ci-notifications", ":playwright:",
 			"Playwright batch creation failure", "Liferay Playwright");
+	}
+
+	private void _setTestClasses(
+		File playwrightBaseDir, List<String> projectNames) {
+
+		JSONObject playwrightJSONObject = _loadPlaywrightJSONObject(
+			playwrightBaseDir);
+
+		JSONObject configJSONObject = playwrightJSONObject.optJSONObject(
+			"config");
+
+		if (configJSONObject == null) {
+			throw new RuntimeException(
+				"Unable to set test classes because the Playwright test " +
+					"listing \"test --list --reporter=json\" did not return " +
+						"a \"config\"");
+		}
+
+		File rootDir = new File(configJSONObject.getString("rootDir"));
+
+		Map<String, Map<File, TestClass>> testClassesMaps = new HashMap<>();
+
+		synchronized (_playwrightJSONObjects) {
+			_parsePlaywrightJSONObjects(
+				rootDir, playwrightJSONObject.optJSONArray("suites"),
+				testClassesMaps);
+		}
+
+		for (String projectName : projectNames) {
+			if (!_isDatabaseTypeSupported(projectName)) {
+				System.out.println(
+					JenkinsResultsParserUtil.combine(
+						"[", getBatchName(), "] Skipping Playwright project \"",
+						projectName,
+						"\" because its database types do not include the ",
+						"batch database type"));
+
+				continue;
+			}
+
+			List<TestClass> testClasses = _getTestClasses(
+				projectName, rootDir, testClassesMaps);
+
+			if (testClasses.isEmpty()) {
+				continue;
+			}
+
+			SegmentTestClassGroup segmentTestClassGroup =
+				TestClassGroupFactory.newSegmentTestClassGroup(this);
+
+			if (!(segmentTestClassGroup instanceof
+					PlaywrightSegmentTestClassGroup)) {
+
+				continue;
+			}
+
+			PlaywrightSegmentTestClassGroup playwrightSegmentTestClassGroup =
+				(PlaywrightSegmentTestClassGroup)segmentTestClassGroup;
+
+			playwrightSegmentTestClassGroup.setProjectName(projectName);
+
+			int axisCount = getAxisCount(testClasses);
+
+			if (axisCount >= 1) {
+				for (int axisIndex = 0; axisIndex < axisCount; axisIndex++) {
+					AxisTestClassGroup axisTestClassGroup =
+						TestClassGroupFactory.newAxisTestClassGroup(this);
+
+					playwrightSegmentTestClassGroup.addAxisTestClassGroup(
+						axisTestClassGroup);
+
+					if (axisCount > 1) {
+						StringBuilder sb = new StringBuilder();
+
+						sb.append("test --project=");
+						sb.append(projectName);
+						sb.append(" --shard=");
+						sb.append(axisIndex + 1);
+						sb.append("/");
+						sb.append(axisCount);
+						sb.append(" --list");
+
+						String result;
+
+						if (_hasRunPlaywrightGradleTask(playwrightBaseDir)) {
+							result = _callGradleCommand(
+								playwrightBaseDir,
+								JenkinsResultsParserUtil.combine(
+									"runPlaywright -Pplaywright.args=\"",
+									sb.toString(), "\""),
+								null, 1000 * 60 * 10);
+						}
+						else {
+							result = _callNPMCommand(
+								playwrightBaseDir, "npx playwright " + sb);
+						}
+
+						for (TestClass testClass : testClasses) {
+							if (!result.contains(testClass.getName())) {
+								continue;
+							}
+
+							axisTestClassGroup.addTestClass(testClass);
+						}
+					}
+					else {
+						for (TestClass testClass : testClasses) {
+							axisTestClassGroup.addTestClass(testClass);
+						}
+					}
+
+					addAxisTestClassGroup(axisTestClassGroup);
+
+					playwrightSegmentTestClassGroup.setBaseSlaveLabel(
+						axisTestClassGroup.getBaseSlaveLabel());
+				}
+			}
+
+			for (TestClass testClass : testClasses) {
+				addTestClass(testClass);
+			}
+
+			addSegmentTestClassGroup(playwrightSegmentTestClassGroup);
+		}
 	}
 
 	private static final Pattern _configProjectNamePattern = Pattern.compile(

@@ -566,6 +566,11 @@ public class PlaywrightBatchTestClassGroupTest
 			playwrightBatchTestClassGroup
 		).getPlaywrightBaseDir();
 
+		ReflectionTestUtil.setFieldValue(
+			playwrightBatchTestClassGroup, "_projectNames",
+			new HashSet<>(
+				Collections.singleton(RandomTestUtil.randomString())));
+
 		try {
 			playwrightBatchTestClassGroup.setTestClasses();
 
