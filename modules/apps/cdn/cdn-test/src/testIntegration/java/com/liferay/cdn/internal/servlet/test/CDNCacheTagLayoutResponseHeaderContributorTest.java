@@ -7,7 +7,6 @@ package com.liferay.cdn.internal.servlet.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.test.util.LayoutTestUtil;
-import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.model.Group;
@@ -21,17 +20,14 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.FeatureFlag;
+import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
-
-import java.io.InputStream;
-
-import java.net.HttpURLConnection;
-import java.net.URL;
 
 import java.util.Set;
 
@@ -121,38 +117,31 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	private Set<String> _getCacheTags(Layout layout, boolean signedIn)
 		throws Exception {
 
-		URL url = new URL(
+		Http.Options options = new Http.Options();
+
+		options.setCookieSpec(Http.CookieSpec.IGNORE_COOKIES);
+		options.setLocation(
 			StringBundler.concat(
 				"http://localhost:", PortalUtil.getPortalServerPort(false),
 				"/web", _group.getFriendlyURL(), layout.getFriendlyURL()));
 
-		HttpURLConnection httpURLConnection =
-			(HttpURLConnection)url.openConnection();
-
 		if (signedIn) {
-			httpURLConnection.setRequestProperty(
+			options.addHeader(
 				"Authorization",
 				"Basic " + Base64.encode("test@liferay.com:test".getBytes()));
 		}
 
-		try (InputStream inputStream = httpURLConnection.getInputStream()) {
-			Assert.assertEquals(
-				HttpURLConnection.HTTP_OK, httpURLConnection.getResponseCode());
+		_http.URLtoString(options);
 
-			StreamUtil.toByteArray(inputStream);
+		Http.Response response = options.getResponse();
 
-			String cacheTagHeaderValue = httpURLConnection.getHeaderField(
-				"Cache-Tag");
+		String cacheTagHeaderValue = response.getHeader("Cache-Tag");
 
-			if (cacheTagHeaderValue == null) {
-				return null;
-			}
-
-			return SetUtil.fromArray(StringUtil.split(cacheTagHeaderValue));
+		if (cacheTagHeaderValue == null) {
+			return null;
 		}
-		finally {
-			httpURLConnection.disconnect();
-		}
+
+		return SetUtil.fromArray(StringUtil.split(cacheTagHeaderValue));
 	}
 
 	private CompanyConfigurationTemporarySwapper
@@ -160,5 +149,8 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	@DeleteAfterTestRun
 	private Group _group;
+
+	@Inject
+	private Http _http;
 
 }
