@@ -49,7 +49,6 @@ import com.liferay.wiki.constants.WikiConstants;
 import com.liferay.wiki.constants.WikiPageConstants;
 import com.liferay.wiki.constants.WikiWebKeys;
 import com.liferay.wiki.exception.ImportFilesException;
-import com.liferay.wiki.exception.NoSuchPageException;
 import com.liferay.wiki.internal.translator.MediaWikiToCreoleTranslator;
 import com.liferay.wiki.model.WikiNode;
 import com.liferay.wiki.model.WikiPage;
@@ -207,16 +206,10 @@ public class MediaWikiImporter {
 			serviceContext.setAssetTagNames(
 				_readAssetTagNames(userId, node, content));
 
-			WikiPage page = null;
+			WikiPage page = _wikiPageLocalService.fetchPage(
+				node.getNodeId(), title);
 
-			try {
-				page = _wikiPageLocalService.getPage(node.getNodeId(), title);
-			}
-			catch (NoSuchPageException noSuchPageException) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(noSuchPageException);
-				}
-
+			if (page == null) {
 				page = _wikiPageLocalService.addPage(
 					authorUserId, node.getNodeId(), title,
 					WikiPageConstants.NEW, null, true, serviceContext);
@@ -353,16 +346,10 @@ public class MediaWikiImporter {
 			int total = entries.size();
 
 			if (total > 0) {
-				try {
-					_wikiPageLocalService.getPage(
-						node.getNodeId(),
-						WikiPageConstants.SHARED_IMAGES_TITLE);
-				}
-				catch (NoSuchPageException noSuchPageException) {
-					if (_log.isDebugEnabled()) {
-						_log.debug(noSuchPageException);
-					}
+				WikiPage sharedImagesPage = _wikiPageLocalService.fetchPage(
+					node.getNodeId(), WikiPageConstants.SHARED_IMAGES_TITLE);
 
+				if (sharedImagesPage == null) {
 					ServiceContext serviceContext = new ServiceContext();
 
 					serviceContext.setAddGroupPermissions(true);
