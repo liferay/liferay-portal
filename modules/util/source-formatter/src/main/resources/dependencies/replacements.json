@@ -6676,6 +6676,24 @@
 	},
 	{
 		"classNames": [
+			"GroupSubscriptionCheckSubscriptionSender",
+			"SubscriptionSender"
+		],
+		"from": "addFileAttachment(File paramName)",
+		"hasMessage": true,
+		"issueKey": "LPD-119594"
+	},
+	{
+		"classNames": [
+			"GroupSubscriptionCheckSubscriptionSender",
+			"SubscriptionSender"
+		],
+		"from": "addFileAttachment(File paramName, String paramName)",
+		"hasMessage": true,
+		"issueKey": "LPD-119594"
+	},
+	{
+		"classNames": [
 			"ClassNameLocalService",
 			"ClassNameLocalServiceUtil",
 			"ClassNameLocalServiceWrapper",
