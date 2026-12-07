@@ -34,13 +34,14 @@ public class Autocomplete {
 				text = StringPool.BLANK;
 			}
 
+			array[i][0] = text.toString();
+
 			Object value = valueFunction.apply(bean);
 
 			if (value == null) {
 				value = StringPool.BLANK;
 			}
 
-			array[i][0] = text.toString();
 			array[i][1] = value.toString();
 		}
 
