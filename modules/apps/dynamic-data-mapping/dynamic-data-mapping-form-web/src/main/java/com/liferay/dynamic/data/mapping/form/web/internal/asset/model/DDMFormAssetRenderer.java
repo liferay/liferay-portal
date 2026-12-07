@@ -7,7 +7,6 @@ package com.liferay.dynamic.data.mapping.form.web.internal.asset.model;
 
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.model.BaseJSPAssetRenderer;
-import com.liferay.dynamic.data.mapping.constants.DDMActionKeys;
 import com.liferay.dynamic.data.mapping.constants.DDMPortletKeys;
 import com.liferay.dynamic.data.mapping.form.renderer.DDMFormRenderer;
 import com.liferay.dynamic.data.mapping.form.values.factory.DDMFormValuesFactory;
@@ -221,17 +220,8 @@ public class DDMFormAssetRenderer
 		throws PortalException {
 
 		try {
-			if (_ddmFormInstanceRecordModelResourcePermission.contains(
-					permissionChecker, _ddmFormInstanceRecord,
-					ActionKeys.UPDATE) ||
-				_ddmFormInstanceRecordModelResourcePermission.contains(
-					permissionChecker, _ddmFormInstanceRecord,
-					DDMActionKeys.ADD_FORM_INSTANCE_RECORD)) {
-
-				return true;
-			}
-
-			return false;
+			return _ddmFormInstanceRecordModelResourcePermission.contains(
+				permissionChecker, _ddmFormInstanceRecord, ActionKeys.UPDATE);
 		}
 		catch (PortalException portalException) {
 			_log.error(portalException);
