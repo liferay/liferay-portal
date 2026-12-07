@@ -42,9 +42,9 @@ public class PublishLaunchMVCActionCommand
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		long launchSetId = ParamUtil.getLong(actionRequest, "launchSetId");
-
 		try {
+			long launchSetId = ParamUtil.getLong(actionRequest, "launchSetId");
+
 			_objectEntryService.checkModelResourcePermission(
 				_objectEntryLocalService.getObjectEntry(launchSetId),
 				ActionKeys.UPDATE);

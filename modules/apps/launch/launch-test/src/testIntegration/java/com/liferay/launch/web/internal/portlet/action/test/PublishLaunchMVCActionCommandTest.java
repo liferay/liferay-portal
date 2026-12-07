@@ -218,13 +218,6 @@ public class PublishLaunchMVCActionCommandTest {
 		MockLiferayPortletActionRequest mockLiferayPortletActionRequest =
 			new MockLiferayPortletActionRequest();
 
-		ThemeDisplay themeDisplay = new ThemeDisplay();
-
-		themeDisplay.setLayout(
-			_layoutLocalService.getLayout(
-				_portal.getControlPanelPlid(TestPropsValues.getCompanyId())));
-		themeDisplay.setUser(TestPropsValues.getUser());
-
 		String portletId = "com_liferay_launch_web_portlet_LaunchPortlet";
 
 		mockLiferayPortletActionRequest.setAttribute(
@@ -234,8 +227,16 @@ public class PublishLaunchMVCActionCommandTest {
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.PORTLET_ID, portletId);
 
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		themeDisplay.setLayout(
+			_layoutLocalService.getLayout(
+				_portal.getControlPanelPlid(TestPropsValues.getCompanyId())));
+		themeDisplay.setUser(TestPropsValues.getUser());
+
 		mockLiferayPortletActionRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
+
 		mockLiferayPortletActionRequest.setParameter(
 			"launchSetId", String.valueOf(launchSetId));
 
