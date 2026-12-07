@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.cdn.internal.layout;
+package com.liferay.cdn.internal.servlet;
 
 import com.liferay.cdn.configuration.CDNConfiguration;
 import com.liferay.cdn.internal.cache.tag.CDNCacheTagBuilderTestUtil;
@@ -34,7 +34,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 /**
  * @author Gianmarco Brunialti Masera
  */
-public class CDNLayoutResponseHeaderContributorTest {
+public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	@ClassRule
 	@Rule
@@ -216,9 +216,9 @@ public class CDNLayoutResponseHeaderContributorTest {
 
 	private final CDNConfiguration _cdnConfiguration = Mockito.mock(
 		CDNConfiguration.class);
-	private final CDNLayoutResponseHeaderContributor
+	private final CDNCacheTagLayoutResponseHeaderContributor
 		_cdnLayoutResponseHeaderContributor =
-			new CDNLayoutResponseHeaderContributor();
+			new CDNCacheTagLayoutResponseHeaderContributor();
 	private final CDNProvider _cdnProvider = Mockito.mock(CDNProvider.class);
 	private final CDNProviderRegistry _cdnProviderRegistry = Mockito.mock(
 		CDNProviderRegistry.class);

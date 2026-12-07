@@ -34,7 +34,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Gianmarco Brunialti Masera
  */
 @Component(service = LayoutResponseHeaderContributor.class)
-public class CDNLayoutResponseHeaderContributor
+public class CDNCacheTagLayoutResponseHeaderContributor
 	implements LayoutResponseHeaderContributor {
 
 	@Override

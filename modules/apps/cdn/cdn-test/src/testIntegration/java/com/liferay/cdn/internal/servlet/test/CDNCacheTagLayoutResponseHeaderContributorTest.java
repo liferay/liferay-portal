@@ -46,7 +46,7 @@ import org.junit.runner.RunWith;
  * @author Gianmarco Brunialti Masera
  */
 @RunWith(Arquillian.class)
-public class CDNLayoutResponseHeaderContributorTest {
+public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	@ClassRule
 	@Rule
