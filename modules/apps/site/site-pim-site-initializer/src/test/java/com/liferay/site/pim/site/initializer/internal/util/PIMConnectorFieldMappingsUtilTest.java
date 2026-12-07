@@ -5,11 +5,20 @@
 
 package com.liferay.site.pim.site.initializer.internal.util;
 
+import com.liferay.object.constants.ObjectFolderConstants;
+import com.liferay.object.constants.ObjectRelationshipConstants;
+import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectField;
+import com.liferay.object.model.ObjectFolder;
+import com.liferay.object.model.ObjectRelationship;
+import com.liferay.object.service.ObjectDefinitionLocalServiceUtil;
 import com.liferay.object.service.ObjectEntryLocalServiceUtil;
 import com.liferay.object.service.ObjectFieldLocalServiceUtil;
+import com.liferay.object.service.ObjectFolderLocalServiceUtil;
+import com.liferay.object.service.ObjectRelationshipLocalServiceUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -111,6 +120,172 @@ public class PIMConnectorFieldMappingsUtilTest {
 	}
 
 	@Test
+	public void testGetRepeatableGroupObjectEntries() throws Exception {
+		ObjectDefinition objectDefinition = Mockito.mock(
+			ObjectDefinition.class);
+		ObjectEntry pimProductObjectEntry = Mockito.mock(ObjectEntry.class);
+
+		Assert.assertEquals(
+			Collections.singletonList(pimProductObjectEntry),
+			PIMConnectorFieldMappingsUtil.getRepeatableGroupObjectEntries(
+				objectDefinition,
+				_mockFieldMappingObjectEntry("title", "dynamicValue"),
+				pimProductObjectEntry));
+
+		try (MockedStatic<ObjectDefinitionLocalServiceUtil>
+				objectDefinitionLocalServiceUtilMockedStatic =
+					Mockito.mockStatic(ObjectDefinitionLocalServiceUtil.class);
+			MockedStatic<ObjectEntryLocalServiceUtil>
+				objectEntryLocalServiceUtilMockedStatic = Mockito.mockStatic(
+					ObjectEntryLocalServiceUtil.class);
+			MockedStatic<ObjectFolderLocalServiceUtil>
+				objectFolderLocalServiceUtilMockedStatic = Mockito.mockStatic(
+					ObjectFolderLocalServiceUtil.class);
+			MockedStatic<ObjectRelationshipLocalServiceUtil>
+				objectRelationshipLocalServiceUtilMockedStatic =
+					Mockito.mockStatic(
+						ObjectRelationshipLocalServiceUtil.class)) {
+
+			ObjectEntry pimFieldMappingObjectEntry =
+				_mockFieldMappingObjectEntry("r_images/image", "dynamicValue");
+
+			Assert.assertEquals(
+				Collections.emptyList(),
+				PIMConnectorFieldMappingsUtil.getRepeatableGroupObjectEntries(
+					objectDefinition, pimFieldMappingObjectEntry,
+					pimProductObjectEntry));
+
+			long companyId = RandomTestUtil.randomLong();
+
+			Mockito.when(
+				objectDefinition.getCompanyId()
+			).thenReturn(
+				companyId
+			);
+
+			long objectDefinitionId = RandomTestUtil.randomLong();
+
+			Mockito.when(
+				objectDefinition.getObjectDefinitionId()
+			).thenReturn(
+				objectDefinitionId
+			);
+
+			ObjectFolder objectFolder = Mockito.mock(ObjectFolder.class);
+
+			long objectFolderId = RandomTestUtil.randomLong();
+
+			Mockito.when(
+				objectFolder.getObjectFolderId()
+			).thenReturn(
+				objectFolderId
+			);
+
+			objectFolderLocalServiceUtilMockedStatic.when(
+				() ->
+					ObjectFolderLocalServiceUtil.
+						fetchObjectFolderByExternalReferenceCode(
+							ObjectFolderConstants.
+								EXTERNAL_REFERENCE_CODE_STRUCTURE_REPEATABLE_GROUPS,
+							companyId)
+			).thenReturn(
+				objectFolder
+			);
+
+			ObjectRelationship objectRelationship = Mockito.mock(
+				ObjectRelationship.class);
+
+			long repeatableGroupObjectDefinitionId =
+				RandomTestUtil.randomLong();
+
+			Mockito.when(
+				objectRelationship.getObjectDefinitionId2()
+			).thenReturn(
+				repeatableGroupObjectDefinitionId
+			);
+
+			long objectRelationshipId = RandomTestUtil.randomLong();
+
+			Mockito.when(
+				objectRelationship.getObjectRelationshipId()
+			).thenReturn(
+				objectRelationshipId
+			);
+
+			Mockito.when(
+				objectRelationship.getType()
+			).thenReturn(
+				ObjectRelationshipConstants.TYPE_ONE_TO_MANY
+			);
+
+			Mockito.when(
+				objectRelationship.isEdge()
+			).thenReturn(
+				true
+			);
+
+			objectRelationshipLocalServiceUtilMockedStatic.when(
+				() ->
+					ObjectRelationshipLocalServiceUtil.
+						fetchObjectRelationshipByObjectDefinitionId1(
+							objectDefinitionId, "r_images")
+			).thenReturn(
+				objectRelationship
+			);
+
+			ObjectDefinition repeatableGroupObjectDefinition = Mockito.mock(
+				ObjectDefinition.class);
+
+			Mockito.when(
+				repeatableGroupObjectDefinition.getObjectFolderId()
+			).thenReturn(
+				objectFolderId
+			);
+
+			objectDefinitionLocalServiceUtilMockedStatic.when(
+				() -> ObjectDefinitionLocalServiceUtil.fetchObjectDefinition(
+					repeatableGroupObjectDefinitionId)
+			).thenReturn(
+				repeatableGroupObjectDefinition
+			);
+
+			long groupId = RandomTestUtil.randomLong();
+
+			Mockito.when(
+				pimProductObjectEntry.getGroupId()
+			).thenReturn(
+				groupId
+			);
+
+			long pimProductObjectEntryId = RandomTestUtil.randomLong();
+
+			Mockito.when(
+				pimProductObjectEntry.getObjectEntryId()
+			).thenReturn(
+				pimProductObjectEntryId
+			);
+
+			ObjectEntry objectEntry1 = _mockObjectEntry(1);
+			ObjectEntry objectEntry2 = _mockObjectEntry(2);
+
+			objectEntryLocalServiceUtilMockedStatic.when(
+				() -> ObjectEntryLocalServiceUtil.getRelatedObjectEntries(
+					groupId, objectRelationshipId, null, false,
+					pimProductObjectEntryId, true, null, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null)
+			).thenReturn(
+				Arrays.asList(objectEntry2, objectEntry1)
+			);
+
+			Assert.assertEquals(
+				Arrays.asList(objectEntry1, objectEntry2),
+				PIMConnectorFieldMappingsUtil.getRepeatableGroupObjectEntries(
+					objectDefinition, pimFieldMappingObjectEntry,
+					pimProductObjectEntry));
+		}
+	}
+
+	@Test
 	public void testGetSourceFieldPathParts() {
 		Assert.assertEquals(
 			Collections.emptyList(),
@@ -173,6 +348,18 @@ public class PIMConnectorFieldMappingsUtilTest {
 			).put(
 				"type", type
 			).build()
+		);
+
+		return objectEntry;
+	}
+
+	private ObjectEntry _mockObjectEntry(long objectEntryId) {
+		ObjectEntry objectEntry = Mockito.mock(ObjectEntry.class);
+
+		Mockito.when(
+			objectEntry.getObjectEntryId()
+		).thenReturn(
+			objectEntryId
 		);
 
 		return objectEntry;

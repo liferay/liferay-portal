@@ -301,35 +301,6 @@ public class PIMConnectorFieldMappingsUtil {
 			MapUtil.getString(objectEntry.getValues(), "sourceFieldName"));
 	}
 
-	public static List<ObjectEntry> getLeafObjectEntries(
-			ObjectDefinition objectDefinition,
-			ObjectEntry pimFieldMappingObjectEntry,
-			ObjectEntry pimProductObjectEntry)
-		throws PortalException {
-
-		if (pimProductObjectEntry == null) {
-			return Collections.emptyList();
-		}
-
-		if (!isRepeatableGroupPath(pimFieldMappingObjectEntry)) {
-			return Collections.singletonList(pimProductObjectEntry);
-		}
-
-		List<ObjectRelationship> objectRelationships = _getObjectRelationships(
-			objectDefinition,
-			getSourceFieldPathParts(
-				MapUtil.getString(
-					pimFieldMappingObjectEntry.getValues(),
-					"sourceFieldName")));
-
-		if (objectRelationships == null) {
-			return Collections.emptyList();
-		}
-
-		return _getLeafObjectEntries(
-			objectRelationships, pimProductObjectEntry);
-	}
-
 	public static List<ObjectEntry> getObjectEntries(ObjectEntry objectEntry)
 		throws PortalException {
 
@@ -386,6 +357,31 @@ public class PIMConnectorFieldMappingsUtil {
 		}
 
 		return values;
+	}
+
+	public static List<ObjectEntry> getRepeatableGroupObjectEntries(
+			ObjectDefinition objectDefinition,
+			ObjectEntry pimFieldMappingObjectEntry,
+			ObjectEntry pimProductObjectEntry)
+		throws PortalException {
+
+		if (!isRepeatableGroupPath(pimFieldMappingObjectEntry)) {
+			return Collections.singletonList(pimProductObjectEntry);
+		}
+
+		List<ObjectRelationship> objectRelationships = _getObjectRelationships(
+			objectDefinition,
+			getSourceFieldPathParts(
+				MapUtil.getString(
+					pimFieldMappingObjectEntry.getValues(),
+					"sourceFieldName")));
+
+		if (objectRelationships == null) {
+			return Collections.emptyList();
+		}
+
+		return _getRepeatableGroupObjectEntries(
+			objectRelationships, pimProductObjectEntry);
 	}
 
 	public static List<ObjectRelationship>
@@ -475,7 +471,8 @@ public class PIMConnectorFieldMappingsUtil {
 		}
 
 		return TransformUtil.transform(
-			_getLeafObjectEntries(objectRelationships, pimProductObjectEntry),
+			_getRepeatableGroupObjectEntries(
+				objectRelationships, pimProductObjectEntry),
 			objectEntry -> _getValue(
 				relatedObjectDefinition, objectFieldName,
 				getObjectEntryValues(objectEntry)));
@@ -595,37 +592,6 @@ public class PIMConnectorFieldMappingsUtil {
 				companyId);
 	}
 
-	private static List<ObjectEntry> _getLeafObjectEntries(
-			List<ObjectRelationship> objectRelationships,
-			ObjectEntry pimProductObjectEntry)
-		throws PortalException {
-
-		List<ObjectEntry> objectEntries = Collections.singletonList(
-			pimProductObjectEntry);
-
-		for (ObjectRelationship objectRelationship : objectRelationships) {
-			List<ObjectEntry> repeatableGroupObjectEntries = new ArrayList<>();
-
-			for (ObjectEntry objectEntry : objectEntries) {
-				List<ObjectEntry> childObjectEntries = new ArrayList<>(
-					ObjectEntryLocalServiceUtil.getRelatedObjectEntries(
-						objectEntry.getGroupId(),
-						objectRelationship.getObjectRelationshipId(), null,
-						false, objectEntry.getObjectEntryId(), true, null,
-						QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
-
-				childObjectEntries.sort(
-					Comparator.comparingLong(ObjectEntry::getObjectEntryId));
-
-				repeatableGroupObjectEntries.addAll(childObjectEntries);
-			}
-
-			objectEntries = repeatableGroupObjectEntries;
-		}
-
-		return objectEntries;
-	}
-
 	private static List<ObjectRelationship> _getObjectRelationships(
 		ObjectDefinition objectDefinition, List<String> sourceFieldPathParts) {
 
@@ -661,6 +627,37 @@ public class PIMConnectorFieldMappingsUtil {
 		}
 
 		return objectRelationships;
+	}
+
+	private static List<ObjectEntry> _getRepeatableGroupObjectEntries(
+			List<ObjectRelationship> objectRelationships,
+			ObjectEntry pimProductObjectEntry)
+		throws PortalException {
+
+		List<ObjectEntry> objectEntries = Collections.singletonList(
+			pimProductObjectEntry);
+
+		for (ObjectRelationship objectRelationship : objectRelationships) {
+			List<ObjectEntry> repeatableGroupObjectEntries = new ArrayList<>();
+
+			for (ObjectEntry objectEntry : objectEntries) {
+				List<ObjectEntry> childObjectEntries = new ArrayList<>(
+					ObjectEntryLocalServiceUtil.getRelatedObjectEntries(
+						objectEntry.getGroupId(),
+						objectRelationship.getObjectRelationshipId(), null,
+						false, objectEntry.getObjectEntryId(), true, null,
+						QueryUtil.ALL_POS, QueryUtil.ALL_POS, null));
+
+				childObjectEntries.sort(
+					Comparator.comparingLong(ObjectEntry::getObjectEntryId));
+
+				repeatableGroupObjectEntries.addAll(childObjectEntries);
+			}
+
+			objectEntries = repeatableGroupObjectEntries;
+		}
+
+		return objectEntries;
 	}
 
 	private static String _getValue(

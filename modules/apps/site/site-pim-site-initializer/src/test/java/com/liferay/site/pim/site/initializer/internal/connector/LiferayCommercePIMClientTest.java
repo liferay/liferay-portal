@@ -213,8 +213,8 @@ public class LiferayCommercePIMClientTest {
 
 		String content = body.getContent();
 
-		Assert.assertTrue(content, content.contains(attachment));
-		Assert.assertTrue(content, content.contains(image));
+		Assert.assertTrue(content.contains(attachment));
+		Assert.assertTrue(content.contains(image));
 
 		JSONArray jsonArray = JSONFactoryUtil.createJSONArray(content);
 
@@ -224,12 +224,11 @@ public class LiferayCommercePIMClientTest {
 
 		String logString = jsonArray.toString();
 
-		Assert.assertFalse(logString, logString.contains(attachment));
-		Assert.assertFalse(logString, logString.contains(image));
+		Assert.assertFalse(logString.contains(attachment));
 		Assert.assertTrue(
-			logString,
 			logString.contains(
 				"<Base64, " + attachment.length() + " characters>"));
+		Assert.assertFalse(logString.contains(image));
 	}
 
 	@Test

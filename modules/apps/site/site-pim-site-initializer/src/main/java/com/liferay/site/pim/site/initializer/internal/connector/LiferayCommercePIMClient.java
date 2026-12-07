@@ -101,7 +101,7 @@ public class LiferayCommercePIMClient {
 				"?createStrategy=UPSERT&importStrategy=ON_ERROR_CONTINUE"),
 			jsonArray);
 
-		String responseString = _invoke(options, jsonArray);
+		String responseString = _invoke(options, _toLogJSONArray(jsonArray));
 
 		_validateResponse(options.getResponse());
 
@@ -186,20 +186,6 @@ public class LiferayCommercePIMClient {
 	private String _invoke(Http.Options options, Object requestBody)
 		throws Exception {
 
-		if (requestBody instanceof JSONArray) {
-			JSONArray jsonArray = _jsonFactory.createJSONArray(
-				requestBody.toString());
-
-			for (int i = 0; i < jsonArray.length(); i++) {
-				JSONObject jsonObject = jsonArray.getJSONObject(i);
-
-				_stripAttachments(jsonObject.getJSONArray("attachments"));
-				_stripAttachments(jsonObject.getJSONArray("images"));
-			}
-
-			requestBody = jsonArray;
-		}
-
 		JSONObject jsonObject = JSONUtil.put(
 			"request",
 			JSONUtil.put(
@@ -247,25 +233,47 @@ public class LiferayCommercePIMClient {
 		return false;
 	}
 
-	private void _stripAttachments(JSONArray jsonArray) {
-		if (jsonArray == null) {
-			return;
-		}
+	private JSONArray _toLogJSONArray(JSONArray jsonArray) {
+		JSONArray logJSONArray = _jsonFactory.createJSONArray();
 
 		for (int i = 0; i < jsonArray.length(); i++) {
-			JSONObject jsonObject = jsonArray.getJSONObject(i);
+			Object value = jsonArray.get(i);
 
-			String attachment = jsonObject.getString("attachment");
-
-			if (attachment.isEmpty()) {
-				continue;
+			if (value instanceof JSONObject) {
+				value = _toLogJSONObject((JSONObject)value);
 			}
 
-			jsonObject.put(
-				"attachment",
-				StringBundler.concat(
-					"<Base64, ", attachment.length(), " characters>"));
+			logJSONArray.put(value);
 		}
+
+		return logJSONArray;
+	}
+
+	private JSONObject _toLogJSONObject(JSONObject jsonObject) {
+		JSONObject logJSONObject = _jsonFactory.createJSONObject();
+
+		for (String key : jsonObject.keySet()) {
+			Object value = jsonObject.get(key);
+
+			if (key.equals("attachment") && (value instanceof String)) {
+				String attachment = (String)value;
+
+				if (!attachment.isEmpty()) {
+					value = StringBundler.concat(
+						"<Base64, ", attachment.length(), " characters>");
+				}
+			}
+			else if (value instanceof JSONArray) {
+				value = _toLogJSONArray((JSONArray)value);
+			}
+			else if (value instanceof JSONObject) {
+				value = _toLogJSONObject((JSONObject)value);
+			}
+
+			logJSONObject.put(key, value);
+		}
+
+		return logJSONObject;
 	}
 
 	private Object _toLogValue(String responseString) throws Exception {
