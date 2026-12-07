@@ -19,7 +19,7 @@ A strict builder is a `public static class Builder` nested in the class it build
 
 This check is static and needs no build. It walks each changed Java file, skips generated files, and reports each added line of the branch diff that declares, implements, creates, or hands out something that may be a builder, after it drops the lines a static test can prove are not one. Whether a candidate is a real builder is decided in the judgment below, not by the command. A name such as `FooBuilderTest` or `FooBuilderRegistry`, or a mere reference to an existing `XxxBuilderFactory` in an import, a field, or an argument, is not a candidate. It uses `command grep` so the generated file test runs on the system grep rather than the shell's `grep` wrapper, which some environments route to another tool with its own defaults.
 
-A generated file carries the `@generated` Javadoc marker that Service Builder and the other code generators stamp on every file they produce (for example every `*ModelImpl` class with its `*CacheModel`). The scan matches it case-insensitively, so the `@Generated` annotation on REST Builder output is covered too. That annotation is machine written boilerplate, not hand written builder code, so any file carrying it is excluded before the scan.
+A generated file carries the `@generated` Javadoc marker that Service Builder and the other code generators stamp on every file they produce (for example every `*ModelImpl` class with its `*CacheModel`). The scan matches it case insensitively, so the `@Generated` annotation on REST Builder output is covered too. That annotation is machine written boilerplate, not hand written builder code, so any file carrying it is excluded before the scan.
 
 Anchor that match to a Javadoc tag or an annotation rather than searching the whole file for the bare word, or a class that only mentions `@generated` in prose drops out of the scan entirely.
 
@@ -251,26 +251,26 @@ Second, check each real builder against the known mistakes below. A candidate is
 
 1. **A builder interface and its implementation.** The branch adds a builder interface, an implementation of one, or a class that extends a builder base class declared in this repository, instead of one concrete nested `Builder`.
 
-1. **A builder factory.** The branch adds a `XxxBuilderFactory`, or a static method such as `builder()`, `newBuilder()`, or `create()` that hands out a builder, instead of the public `Builder` constructor.
+1. **A builder factory.** The branch adds an `XxxBuilderFactory`, or a static method such as `builder()`, `newBuilder()`, or `create()` that hands out a builder, instead of the public `Builder` constructor.
 
-1. **Mutable or not private final built fields.** A field of the built class is not `private final`, so the built instance can change after `build()` returns.
+1. **Built fields that are not `private final`.** A field of the built class is not `private final`, so the built instance can change after `build()` returns.
 
 1. **A public outer constructor or setters.** The built class keeps a public or package private constructor, or setters, so callers can bypass the builder or change the built instance.
 
-1. **No mandatory parameter Builder constructor.** The `Builder` constructor is missing, is not public, takes an optional parameter, or leaves a mandatory parameter to a setter, so a caller can build an instance without it.
+1. **No mandatory parameter `Builder` constructor.** The `Builder` constructor is missing, is not public, takes an optional parameter, or leaves a mandatory parameter to a setter, so a caller can build an instance without it.
 
 1. **A builder for an all mandatory class.** Every field of the built class is mandatory, so the `Builder` only carries `build()`. The class takes a public constructor with all of its fields instead, and has no builder.
 
-1. **A build() not through a private constructor.** `build()` does not return `new T(this)` through a `private` outer constructor that takes the `Builder` as its only argument, for example because it copies the fields through a public constructor or setters.
+1. **A `build()` not through a private constructor.** `build()` does not return `new T(this)` through a `private` outer constructor that takes the `Builder` as its only argument, for example because it copies the fields through a public constructor or setters.
 
 1. **A non fluent optional setter.** A setter for an optional parameter does not return `this`, or the `Builder` does not hold every field of the built class.
 
-1. **An instance not named builder.** A variable or field that holds a `Xxx.Builder` instance is named anything other than `builder`.
+1. **An instance not named `builder`.** A variable or field that holds an `Xxx.Builder` instance is named anything other than `builder`.
 
 When any candidate repeats a known mistake, the validation fails. Report the message below to the developer with one row for each mistake, giving the path and the line as the candidate prints them, and return it as the failure note.
 
 ```markdown
-**Builder usage does not follow the strict builder pattern.** Fix each line below before requesting review.
+**Builder usage does not follow the strict builder pattern.** Fix each line below before requesting review. For additional questions, use #t-core-infrastructure on Slack.
 
 | File | Line | Mistake |
 | --- | --- | --- |
