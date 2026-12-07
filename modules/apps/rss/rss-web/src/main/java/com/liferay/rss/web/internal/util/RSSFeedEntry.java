@@ -170,6 +170,8 @@ public class RSSFeedEntry {
 			if (_log.isDebugEnabled()) {
 				_log.debug(sanitizerException);
 			}
+
+			return HtmlUtil.escape(value);
 		}
 
 		return value;
