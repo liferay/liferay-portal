@@ -66,7 +66,8 @@ import com.liferay.portal.workflow.kaleo.service.KaleoTaskInstanceTokenLocalServ
 
 import java.io.InputStream;
 import java.io.Serializable;
-import java.io.UnsupportedEncodingException;
+
+import java.nio.charset.StandardCharsets;
 
 import java.util.List;
 import java.util.Map;
@@ -599,14 +600,9 @@ public class DefaultWorkflowEngineImpl
 				_log.debug(workflowDefinitionFileException);
 			}
 
-			try {
-				return new Definition(
-					StringPool.BLANK, StringPool.BLANK,
-					new String(bytes, "UTF-8"), 0);
-			}
-			catch (UnsupportedEncodingException unsupportedEncodingException) {
-				throw new WorkflowException(unsupportedEncodingException);
-			}
+			return new Definition(
+				StringPool.BLANK, StringPool.BLANK,
+				new String(bytes, StandardCharsets.UTF_8), 0);
 		}
 		catch (WorkflowException workflowException) {
 			throw workflowException;

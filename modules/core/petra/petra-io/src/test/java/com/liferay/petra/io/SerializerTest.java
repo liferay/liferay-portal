@@ -20,7 +20,6 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
-import java.io.UnsupportedEncodingException;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -635,9 +634,7 @@ public class SerializerTest {
 	}
 
 	@Test
-	public void testWriteObjectClassWithBlankContextName()
-		throws UnsupportedEncodingException {
-
+	public void testWriteObjectClassWithBlankContextName() {
 		Serializer serializer = new Serializer();
 
 		Class<?> clazz = getClass();
@@ -666,13 +663,11 @@ public class SerializerTest {
 			className,
 			new String(
 				byteBuffer.array(), byteBuffer.position(),
-				byteBuffer.remaining(), StringPool.UTF8));
+				byteBuffer.remaining(), StandardCharsets.UTF_8));
 	}
 
 	@Test
-	public void testWriteObjectClassWithNullContextName()
-		throws UnsupportedEncodingException {
-
+	public void testWriteObjectClassWithNullContextName() {
 		Serializer serializer = new Serializer();
 
 		Class<?> clazz = getClass();
@@ -697,7 +692,7 @@ public class SerializerTest {
 			contextName,
 			new String(
 				byteBuffer.array(), byteBuffer.position(),
-				contextNameBytes.length, StringPool.UTF8));
+				contextNameBytes.length, StandardCharsets.UTF_8));
 
 		byteBuffer.position(byteBuffer.position() + contextNameBytes.length);
 
@@ -707,7 +702,7 @@ public class SerializerTest {
 			className,
 			new String(
 				byteBuffer.array(), byteBuffer.position(),
-				byteBuffer.remaining(), StringPool.UTF8));
+				byteBuffer.remaining(), StandardCharsets.UTF_8));
 	}
 
 	@Test
