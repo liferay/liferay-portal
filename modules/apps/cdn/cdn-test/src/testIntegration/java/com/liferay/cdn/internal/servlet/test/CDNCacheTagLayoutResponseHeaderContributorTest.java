@@ -35,6 +35,7 @@ import java.net.URL;
 
 import java.util.Set;
 
+import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
@@ -58,6 +59,23 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		_group = GroupTestUtil.addGroup();
 
 		UserTestUtil.setUser(TestPropsValues.getUser());
+
+		_companyConfigurationTemporarySwapper =
+			new CompanyConfigurationTemporarySwapper(
+				TestPropsValues.getCompanyId(),
+				"com.liferay.cdn.configuration.CDNConfiguration",
+				HashMapDictionaryBuilder.<String, Object>put(
+					"emitCacheTags", true
+				).put(
+					"enabled", true
+				).put(
+					"providerKey", "webhook"
+				).build());
+	}
+
+	@After
+	public void tearDown() throws Exception {
+		_companyConfigurationTemporarySwapper.close();
 	}
 
 	@FeatureFlag("LPD-107638")
@@ -68,27 +86,23 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			_group, RandomTestUtil.randomString(),
 			WorkflowConstants.STATUS_APPROVED);
 
-		long companyId = TestPropsValues.getCompanyId();
+		Assert.assertEquals(
+			SetUtil.fromArray(
+				"lfr-company" + TestPropsValues.getCompanyId(),
+				"lfr-group" + _group.getGroupId(),
+				"lfr-layout" + layout.getPlid()),
+			_getCacheTags(layout, false));
 
 		try (CompanyConfigurationTemporarySwapper
-				companyConfigurationTemporarySwapper =
-					_getCompanyConfigurationTemporarySwapper(companyId);
-			CompanyConfigurationTemporarySwapper
 				basicAuthCompanyConfigurationTemporarySwapper =
 					new CompanyConfigurationTemporarySwapper(
-						companyId,
+						TestPropsValues.getCompanyId(),
 						"com.liferay.portal.security.auto.login.basic.auth." +
 							"header",
 						HashMapDictionaryBuilder.<String, Object>put(
 							"enabled", true
 						).build())) {
 
-			Assert.assertEquals(
-				SetUtil.fromArray(
-					"lfr-company" + companyId,
-					"lfr-group" + _group.getGroupId(),
-					"lfr-layout" + layout.getPlid()),
-				_getCacheTags(layout, false));
 			Assert.assertNull(_getCacheTags(layout, true));
 		}
 	}
@@ -101,13 +115,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			_group, RandomTestUtil.randomString(),
 			WorkflowConstants.STATUS_APPROVED);
 
-		try (CompanyConfigurationTemporarySwapper
-				companyConfigurationTemporarySwapper =
-					_getCompanyConfigurationTemporarySwapper(
-						TestPropsValues.getCompanyId())) {
-
-			Assert.assertNull(_getCacheTags(layout, false));
-		}
+		Assert.assertNull(_getCacheTags(layout, false));
 	}
 
 	private Set<String> _getCacheTags(Layout layout, boolean signedIn)
@@ -148,19 +156,7 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	}
 
 	private CompanyConfigurationTemporarySwapper
-			_getCompanyConfigurationTemporarySwapper(long companyId)
-		throws Exception {
-
-		return new CompanyConfigurationTemporarySwapper(
-			companyId, "com.liferay.cdn.configuration.CDNConfiguration",
-			HashMapDictionaryBuilder.<String, Object>put(
-				"emitCacheTags", true
-			).put(
-				"enabled", true
-			).put(
-				"providerKey", "webhook"
-			).build());
-	}
+		_companyConfigurationTemporarySwapper;
 
 	@DeleteAfterTestRun
 	private Group _group;
