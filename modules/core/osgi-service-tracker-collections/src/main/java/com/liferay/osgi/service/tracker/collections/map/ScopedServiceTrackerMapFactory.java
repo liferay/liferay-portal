@@ -117,6 +117,7 @@ public class ScopedServiceTrackerMapFactory<T> {
 		@Override
 		public Set<String> keySet(long companyId) {
 			Set<String> keys = new HashSet<>(_servicesByKey.keySet());
+
 			String prefix = companyId + "-";
 
 			for (String key : _servicesByCompanyAndKey.keySet()) {
