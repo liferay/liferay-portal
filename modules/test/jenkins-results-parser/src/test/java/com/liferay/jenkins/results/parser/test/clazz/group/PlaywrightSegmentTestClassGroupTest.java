@@ -5,6 +5,7 @@
 
 package com.liferay.jenkins.results.parser.test.clazz.group;
 
+import com.liferay.jenkins.results.parser.JenkinsResultsParserUtil;
 import com.liferay.jenkins.results.parser.Job;
 import com.liferay.jenkins.results.parser.RandomTestUtil;
 import com.liferay.jenkins.results.parser.job.property.JobProperty;
@@ -30,8 +31,12 @@ public class PlaywrightSegmentTestClassGroupTest
 		String projectName = RandomTestUtil.randomString();
 
 		String testCasePropertiesContent = _getTestCasePropertiesContent(
-			projectName, null);
+			null, projectName, null, null);
 
+		Assert.assertFalse(
+			testCasePropertiesContent.contains("PLAYWRIGHT_TEST_DIR"));
+		Assert.assertFalse(
+			testCasePropertiesContent.contains("PLAYWRIGHT_VERSION"));
 		Assert.assertFalse(
 			testCasePropertiesContent.contains("PLAYWRIGHT_WORKSPACE_NAME"));
 		Assert.assertTrue(
@@ -43,11 +48,23 @@ public class PlaywrightSegmentTestClassGroupTest
 		testEquals(
 			testCasePropertiesContent + "\nPLAYWRIGHT_WORKSPACE_NAME=" +
 				workspaceName,
-			_getTestCasePropertiesContent(projectName, workspaceName));
+			_getTestCasePropertiesContent(
+				null, projectName, null, workspaceName));
 
 		testEquals(
 			testCasePropertiesContent,
-			_getTestCasePropertiesContent(projectName, ""));
+			_getTestCasePropertiesContent("", projectName, "", ""));
+
+		String playwrightVersion = RandomTestUtil.randomString();
+		String testDirPath = RandomTestUtil.randomString();
+
+		testEquals(
+			JenkinsResultsParserUtil.combine(
+				testCasePropertiesContent, "\nPLAYWRIGHT_TEST_DIR=",
+				testDirPath, "\nPLAYWRIGHT_VERSION=", playwrightVersion,
+				"\nPLAYWRIGHT_WORKSPACE_NAME=", workspaceName),
+			_getTestCasePropertiesContent(
+				playwrightVersion, projectName, testDirPath, workspaceName));
 	}
 
 	@Test
@@ -67,7 +84,8 @@ public class PlaywrightSegmentTestClassGroupTest
 	}
 
 	private String _getTestCasePropertiesContent(
-		String projectName, String workspaceName) {
+		String playwrightVersion, String projectName, String testDirPath,
+		String workspaceName) {
 
 		PlaywrightBatchTestClassGroup playwrightBatchTestClassGroup =
 			Mockito.mock(PlaywrightBatchTestClassGroup.class);
@@ -96,11 +114,27 @@ public class PlaywrightSegmentTestClassGroupTest
 			playwrightSegmentTestClassGroup
 		).getJob();
 
+		if (playwrightVersion != null) {
+			Mockito.doReturn(
+				playwrightVersion
+			).when(
+				playwrightSegmentTestClassGroup
+			).getPlaywrightVersion();
+		}
+
 		Mockito.doReturn(
 			projectName
 		).when(
 			playwrightSegmentTestClassGroup
 		).getProjectName();
+
+		if (testDirPath != null) {
+			Mockito.doReturn(
+				testDirPath
+			).when(
+				playwrightSegmentTestClassGroup
+			).getTestDirPath();
+		}
 
 		if (workspaceName != null) {
 			Mockito.doReturn(

@@ -22,11 +22,23 @@ public class PlaywrightSegmentTestClassGroup extends SegmentTestClassGroup {
 	public JSONObject getJSONObject() {
 		JSONObject jsonObject = super.getJSONObject();
 
+		if (_playwrightVersion != null) {
+			jsonObject.put("playwright_version", _playwrightVersion);
+		}
+
 		if (_projectName != null) {
 			jsonObject.put("project_name", _projectName);
 		}
 
+		if (_testDirPath != null) {
+			jsonObject.put("test_dir_path", _testDirPath);
+		}
+
 		return jsonObject;
+	}
+
+	public String getPlaywrightVersion() {
+		return _playwrightVersion;
 	}
 
 	public String getProjectName() {
@@ -90,6 +102,20 @@ public class PlaywrightSegmentTestClassGroup extends SegmentTestClassGroup {
 		sb.append("PLAYWRIGHT_PROJECT_NAME=");
 		sb.append(getProjectName());
 
+		String testDirPath = getTestDirPath();
+
+		if (!JenkinsResultsParserUtil.isNullOrEmpty(testDirPath)) {
+			sb.append("\nPLAYWRIGHT_TEST_DIR=");
+			sb.append(testDirPath);
+		}
+
+		String playwrightVersion = getPlaywrightVersion();
+
+		if (!JenkinsResultsParserUtil.isNullOrEmpty(playwrightVersion)) {
+			sb.append("\nPLAYWRIGHT_VERSION=");
+			sb.append(playwrightVersion);
+		}
+
 		String workspaceName = getWorkspaceName();
 
 		if (!JenkinsResultsParserUtil.isNullOrEmpty(workspaceName)) {
@@ -98,6 +124,10 @@ public class PlaywrightSegmentTestClassGroup extends SegmentTestClassGroup {
 		}
 
 		return sb.toString();
+	}
+
+	public String getTestDirPath() {
+		return _testDirPath;
 	}
 
 	public String getWorkspaceName() {
@@ -138,8 +168,16 @@ public class PlaywrightSegmentTestClassGroup extends SegmentTestClassGroup {
 		return _testAnalyticsCloud;
 	}
 
+	public void setPlaywrightVersion(String playwrightVersion) {
+		_playwrightVersion = playwrightVersion;
+	}
+
 	public void setProjectName(String projectName) {
 		_projectName = projectName;
+	}
+
+	public void setTestDirPath(String testDirPath) {
+		_testDirPath = testDirPath;
 	}
 
 	protected PlaywrightSegmentTestClassGroup(
@@ -153,8 +191,16 @@ public class PlaywrightSegmentTestClassGroup extends SegmentTestClassGroup {
 
 		super(parentBatchTestClassGroup, jsonObject);
 
+		if (jsonObject.has("playwright_version")) {
+			_playwrightVersion = jsonObject.getString("playwright_version");
+		}
+
 		if (jsonObject.has("project_name")) {
 			_projectName = jsonObject.getString("project_name");
+		}
+
+		if (jsonObject.has("test_dir_path")) {
+			_testDirPath = jsonObject.getString("test_dir_path");
 		}
 	}
 
@@ -218,7 +264,9 @@ public class PlaywrightSegmentTestClassGroup extends SegmentTestClassGroup {
 	}
 
 	private String _baseSlaveLabel;
+	private String _playwrightVersion;
 	private String _projectName;
 	private Boolean _testAnalyticsCloud;
+	private String _testDirPath;
 
 }
