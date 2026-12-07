@@ -5,7 +5,7 @@
 
 package com.liferay.asset.list.internal.exportimport.data.handler;
 
-import com.liferay.asset.list.model.AssetListEntry;
+import com.liferay.asset.list.internal.util.AssetListEntryRelImportUtil;
 import com.liferay.asset.list.model.AssetListEntrySegmentsEntryRel;
 import com.liferay.exportimport.content.processor.ExportImportContentProcessor;
 import com.liferay.exportimport.data.handler.base.BaseStagedModelDataHandler;
@@ -137,14 +137,15 @@ public class AssetListEntrySegmentsEntryRelStagedModelDataHandler
 			AssetListEntrySegmentsEntryRel assetListEntrySegmentsEntryRel)
 		throws Exception {
 
-		Map<Long, Long> assetListEntryIds =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				AssetListEntry.class);
+		AssetListEntrySegmentsEntryRel existingAssetListEntrySegmentsEntryRel =
+			_stagedModelRepository.fetchStagedModelByUuidAndGroupId(
+				assetListEntrySegmentsEntryRel.getUuid(),
+				portletDataContext.getScopeGroupId());
 
-		long assetListEntryId = MapUtil.getLong(
-			assetListEntryIds,
-			assetListEntrySegmentsEntryRel.getAssetListEntryId(),
-			assetListEntrySegmentsEntryRel.getAssetListEntryId());
+		long assetListEntryId = AssetListEntryRelImportUtil.getAssetListEntryId(
+			existingAssetListEntrySegmentsEntryRel,
+			assetListEntrySegmentsEntryRel, portletDataContext,
+			AssetListEntrySegmentsEntryRel::getAssetListEntryId);
 
 		Map<Long, Long> segmentsEntryIds =
 			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
@@ -166,11 +167,6 @@ public class AssetListEntrySegmentsEntryRelStagedModelDataHandler
 		importedAssetListEntrySegmentsEntryRel.setSegmentsEntryId(
 			segmentsEntryId);
 
-		AssetListEntrySegmentsEntryRel existingAssetListEntrySegmentsEntryRel =
-			_stagedModelRepository.fetchStagedModelByUuidAndGroupId(
-				assetListEntrySegmentsEntryRel.getUuid(),
-				portletDataContext.getScopeGroupId());
-
 		String typeSettings =
 			_assetListEntryExportImportContentProcessor.
 				replaceImportContentReferences(
@@ -187,9 +183,6 @@ public class AssetListEntrySegmentsEntryRelStagedModelDataHandler
 					portletDataContext, importedAssetListEntrySegmentsEntryRel);
 		}
 		else {
-			importedAssetListEntrySegmentsEntryRel.setAssetListEntryId(
-				existingAssetListEntrySegmentsEntryRel.getAssetListEntryId());
-
 			importedAssetListEntrySegmentsEntryRel =
 				_stagedModelRepository.updateStagedModel(
 					portletDataContext, importedAssetListEntrySegmentsEntryRel);

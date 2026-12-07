@@ -7,7 +7,7 @@ package com.liferay.asset.list.internal.exportimport.data.handler;
 
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
-import com.liferay.asset.list.model.AssetListEntry;
+import com.liferay.asset.list.internal.util.AssetListEntryRelImportUtil;
 import com.liferay.asset.list.model.AssetListEntryAssetEntryRel;
 import com.liferay.asset.util.StagingAssetEntryHelper;
 import com.liferay.exportimport.data.handler.base.BaseStagedModelDataHandler;
@@ -18,7 +18,6 @@ import com.liferay.exportimport.staged.model.repository.StagedModelRepository;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.segments.model.SegmentsEntry;
@@ -117,14 +116,15 @@ public class AssetListEntryAssetEntryRelStagedModelDataHandler
 			AssetListEntryAssetEntryRel assetListEntryAssetEntryRel)
 		throws Exception {
 
-		Map<Long, Long> assetListEntryIds =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				AssetListEntry.class);
+		AssetListEntryAssetEntryRel existingAssetListEntryAssetEntryRel =
+			_stagedModelRepository.fetchStagedModelByUuidAndGroupId(
+				assetListEntryAssetEntryRel.getUuid(),
+				portletDataContext.getScopeGroupId());
 
-		long assetListEntryId = MapUtil.getLong(
-			assetListEntryIds,
-			assetListEntryAssetEntryRel.getAssetListEntryId(),
-			assetListEntryAssetEntryRel.getAssetListEntryId());
+		long assetListEntryId = AssetListEntryRelImportUtil.getAssetListEntryId(
+			existingAssetListEntryAssetEntryRel, assetListEntryAssetEntryRel,
+			portletDataContext,
+			AssetListEntryAssetEntryRel::getAssetListEntryId);
 
 		AssetListEntryAssetEntryRel importedAssetListEntryAssetEntryRel =
 			(AssetListEntryAssetEntryRel)assetListEntryAssetEntryRel.clone();
@@ -155,11 +155,6 @@ public class AssetListEntryAssetEntryRelStagedModelDataHandler
 				newSegmentsEntryId);
 		}
 
-		AssetListEntryAssetEntryRel existingAssetListEntryAssetEntryRel =
-			_stagedModelRepository.fetchStagedModelByUuidAndGroupId(
-				assetListEntryAssetEntryRel.getUuid(),
-				portletDataContext.getScopeGroupId());
-
 		if ((existingAssetListEntryAssetEntryRel == null) ||
 			!portletDataContext.isDataStrategyMirror()) {
 
@@ -168,9 +163,6 @@ public class AssetListEntryAssetEntryRelStagedModelDataHandler
 					portletDataContext, importedAssetListEntryAssetEntryRel);
 		}
 		else {
-			importedAssetListEntryAssetEntryRel.setAssetListEntryId(
-				existingAssetListEntryAssetEntryRel.getAssetListEntryId());
-
 			importedAssetListEntryAssetEntryRel =
 				_stagedModelRepository.updateStagedModel(
 					portletDataContext, importedAssetListEntryAssetEntryRel);

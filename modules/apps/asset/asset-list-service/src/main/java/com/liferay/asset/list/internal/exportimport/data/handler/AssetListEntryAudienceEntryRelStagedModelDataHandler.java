@@ -5,7 +5,7 @@
 
 package com.liferay.asset.list.internal.exportimport.data.handler;
 
-import com.liferay.asset.list.model.AssetListEntry;
+import com.liferay.asset.list.internal.util.AssetListEntryRelImportUtil;
 import com.liferay.asset.list.model.AssetListEntryAudienceEntryRel;
 import com.liferay.exportimport.content.processor.ExportImportContentProcessor;
 import com.liferay.exportimport.data.handler.base.BaseStagedModelDataHandler;
@@ -14,7 +14,6 @@ import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
 import com.liferay.exportimport.staged.model.repository.StagedModelRepository;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.xml.Element;
 
 import java.util.Map;
@@ -111,14 +110,15 @@ public class AssetListEntryAudienceEntryRelStagedModelDataHandler
 			AssetListEntryAudienceEntryRel assetListEntryAudienceEntryRel)
 		throws Exception {
 
-		Map<Long, Long> assetListEntryIds =
-			(Map<Long, Long>)portletDataContext.getNewPrimaryKeysMap(
-				AssetListEntry.class);
+		AssetListEntryAudienceEntryRel existingAssetListEntryAudienceEntryRel =
+			_stagedModelRepository.fetchStagedModelByUuidAndGroupId(
+				assetListEntryAudienceEntryRel.getUuid(),
+				portletDataContext.getScopeGroupId());
 
-		long assetListEntryId = MapUtil.getLong(
-			assetListEntryIds,
-			assetListEntryAudienceEntryRel.getAssetListEntryId(),
-			assetListEntryAudienceEntryRel.getAssetListEntryId());
+		long assetListEntryId = AssetListEntryRelImportUtil.getAssetListEntryId(
+			existingAssetListEntryAudienceEntryRel,
+			assetListEntryAudienceEntryRel, portletDataContext,
+			AssetListEntryAudienceEntryRel::getAssetListEntryId);
 
 		AssetListEntryAudienceEntryRel importedAssetListEntryAudienceEntryRel =
 			(AssetListEntryAudienceEntryRel)
@@ -137,11 +137,6 @@ public class AssetListEntryAudienceEntryRelStagedModelDataHandler
 
 		importedAssetListEntryAudienceEntryRel.setTypeSettings(typeSettings);
 
-		AssetListEntryAudienceEntryRel existingAssetListEntryAudienceEntryRel =
-			_stagedModelRepository.fetchStagedModelByUuidAndGroupId(
-				assetListEntryAudienceEntryRel.getUuid(),
-				portletDataContext.getScopeGroupId());
-
 		if ((existingAssetListEntryAudienceEntryRel == null) ||
 			!portletDataContext.isDataStrategyMirror()) {
 
@@ -150,9 +145,6 @@ public class AssetListEntryAudienceEntryRelStagedModelDataHandler
 					portletDataContext, importedAssetListEntryAudienceEntryRel);
 		}
 		else {
-			importedAssetListEntryAudienceEntryRel.setAssetListEntryId(
-				existingAssetListEntryAudienceEntryRel.getAssetListEntryId());
-
 			importedAssetListEntryAudienceEntryRel =
 				_stagedModelRepository.updateStagedModel(
 					portletDataContext, importedAssetListEntryAudienceEntryRel);
