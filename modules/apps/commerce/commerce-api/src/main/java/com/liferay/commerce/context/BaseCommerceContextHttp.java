@@ -9,7 +9,6 @@ import com.liferay.account.model.AccountEntry;
 import com.liferay.account.service.AccountGroupLocalService;
 import com.liferay.commerce.configuration.CommerceAccountGroupServiceConfiguration;
 import com.liferay.commerce.constants.CommerceConstants;
-import com.liferay.commerce.currency.exception.NoSuchCurrencyException;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
 import com.liferay.commerce.currency.util.comparator.CommerceCurrencyPriorityComparator;
@@ -370,18 +369,9 @@ public class BaseCommerceContextHttp implements CommerceContext {
 	private CommerceCurrency _getCommerceCurrency(
 		long companyId, String currencyCode) {
 
-		CommerceCurrency commerceCurrency = null;
-
-		try {
-			commerceCurrency =
-				_commerceCurrencyLocalService.getCommerceCurrency(
-					companyId, currencyCode);
-		}
-		catch (NoSuchCurrencyException noSuchCurrencyException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchCurrencyException);
-			}
-		}
+		CommerceCurrency commerceCurrency =
+			_commerceCurrencyLocalService.fetchCommerceCurrency(
+				companyId, currencyCode);
 
 		if ((commerceCurrency != null) && commerceCurrency.isActive()) {
 			return commerceCurrency;
