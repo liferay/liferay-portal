@@ -85,8 +85,9 @@ public class CDNLayoutResponseHeaderContributorTest {
 
 			Assert.assertEquals(
 				SetUtil.fromArray(
-					"lfr-c" + companyId, "lfr-s" + _group.getGroupId(),
-					"lfr-p" + layout.getPlid()),
+					"lfr-company" + companyId,
+					"lfr-group" + _group.getGroupId(),
+					"lfr-layout" + layout.getPlid()),
 				_getCacheTags(layout, false));
 			Assert.assertNull(_getCacheTags(layout, true));
 		}
@@ -157,7 +158,7 @@ public class CDNLayoutResponseHeaderContributorTest {
 			).put(
 				"enabled", true
 			).put(
-				"providerKey", "custom"
+				"providerKey", "webhook"
 			).build());
 	}
 
