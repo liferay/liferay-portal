@@ -1,5 +1,6 @@
 @import 'cadmin';
 @import 'sidebar';
+@import 'unified_sidebar';
 
 $table-responsive-margin-left-md: 375px !default;
 $user-icon-color-0: #6b6c7e !default;
@@ -1132,8 +1133,10 @@ html#{$cadmin-selector} {
 body {
 	/* stylelint-disable */
 	--control-menu-container-height: calc(
+		var(--control-menu-top) + var(--control-menu-height, 0px)
+	);
+	--control-menu-top: calc(
 		var(--change-tracking-indicator-height, 0px) +
-			var(--control-menu-height, 0px) +
 			var(--staging-indicator-height, 0px)
 	);
 	/* stylelint-enable */

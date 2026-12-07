@@ -1,0 +1,17 @@
+html#{$cadmin-selector} {
+	.unified-sidebar-toggler {
+		align-items: center;
+		display: flex;
+		height: $cadmin-btn-monospaced-size-sm;
+		inset-inline-start: var(--control-menu-padding, 12px);
+		justify-content: center;
+		position: fixed;
+		top: calc(var(--control-menu-top) + var(--control-menu-padding, 12px));
+		width: $cadmin-btn-monospaced-size-sm;
+		z-index: calc(#{$cadmin-zindex-c-slideout-height-full} + 1);
+
+		@include media-breakpoint-down(md, $cadmin-grid-breakpoints) {
+			position: absolute;
+		}
+	}
+}
