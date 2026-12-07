@@ -427,7 +427,7 @@ public class CommerceOrderModelResourcePermissionLogic
 		User user = permissionChecker.getUser();
 
 		if (user.isGuestUser() && commerceOrder.isGuestOrder()) {
-			return true;
+			return commerceOrder.isOpen();
 		}
 
 		AccountEntry accountEntry = commerceOrder.getAccountEntry();
