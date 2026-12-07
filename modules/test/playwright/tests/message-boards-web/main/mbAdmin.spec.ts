@@ -138,3 +138,44 @@ test(
 		).toBeVisible();
 	}
 );
+
+test(
+	'Ensure the configuration heading is shown as text',
+	{
+		tag: '@LPD-119257',
+	},
+	async ({messageBoardsPage, page, site}) => {
+		const randomString = getRandomString();
+
+		const navigation = `<b>${randomString}</b>`;
+
+		await test.step('Open the configuration with the navigation value', async () => {
+			await messageBoardsPage.goToConfigurationTab(
+				'Email From',
+				site.friendlyUrlPath
+			);
+
+			await expect(page).toHaveURL(/_navigation=email-from/);
+
+			const url = new URL(page.url());
+
+			for (const key of [...url.searchParams.keys()]) {
+				if (key.endsWith('_navigation')) {
+					url.searchParams.set(key, navigation);
+				}
+			}
+
+			await page.goto(url.toString());
+		});
+
+		await test.step('Ensure the configuration heading is shown as text', async () => {
+			await expect(
+				page.locator('h2', {hasText: randomString})
+			).toHaveText(navigation);
+
+			await expect(
+				page.locator('b', {hasText: randomString})
+			).toHaveCount(0);
+		});
+	}
+);
