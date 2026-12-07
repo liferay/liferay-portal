@@ -17,7 +17,7 @@ portletDisplay.setURLBackTitle(portletDisplay.getPortletDisplayName());
 renderResponse.setTitle(siteNavigationAdminDisplayContext.getSiteNavigationMenuName());
 %>
 
-<liferay-ui:success key="siteNavigationMenuItemsAdded" message='<%= GetterUtil.getString(SessionMessages.get(renderRequest, "siteNavigationMenuItemsAdded")) %>' />
+<liferay-ui:success key="siteNavigationMenuItemsAdded" message='<%= HtmlUtil.escape(GetterUtil.getString(SessionMessages.get(renderRequest, "siteNavigationMenuItemsAdded"))) %>' />
 
 <c:if test="<%= siteNavigationAdminDisplayContext.hasUpdatePermission() %>">
 	<react:component
