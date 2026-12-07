@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
 import com.liferay.depot.service.DepotEntryLocalService;
+import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.fragment.configuration.FragmentServiceConfiguration;
 import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.constants.FragmentExportImportConstants;
@@ -35,12 +36,18 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.search.Field;
+import com.liferay.portal.kernel.search.Hits;
+import com.liferay.portal.kernel.search.Indexer;
+import com.liferay.portal.kernel.search.IndexerRegistryUtil;
+import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.SearchContextTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -54,6 +61,7 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.URLUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.zip.ZipWriter;
+import com.liferay.portal.search.test.util.DocumentsAssert;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -64,6 +72,7 @@ import java.io.InputStream;
 import java.net.URL;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -336,7 +345,7 @@ public class FragmentsImporterTest {
 	}
 
 	@Test
-	@TestInfo("LPD-83633")
+	@TestInfo({"LPD-83633", "LPD-119806"})
 	public void testImportFragmentEntriesWithFolderResources()
 		throws Exception {
 
@@ -966,6 +975,29 @@ public class FragmentsImporterTest {
 		}
 	}
 
+	private void _assertSearchableFileEntries(
+			Collection<FileEntry> fileEntries, long groupId)
+		throws Exception {
+
+		SearchContext searchContext = SearchContextTestUtil.getSearchContext(
+			groupId);
+
+		searchContext.setFolderIds(
+			TransformUtil.transformToLongArray(
+				fileEntries, FileEntry::getFolderId));
+
+		Indexer<DLFileEntry> indexer = IndexerRegistryUtil.nullSafeGetIndexer(
+			DLFileEntry.class);
+
+		Hits hits = indexer.search(searchContext);
+
+		DocumentsAssert.assertValuesIgnoreRelevance(
+			String.valueOf(hits), hits.getDocs(), Field.ENTRY_CLASS_PK,
+			TransformUtil.transform(
+				fileEntries,
+				fileEntry -> String.valueOf(fileEntry.getFileEntryId())));
+	}
+
 	private void _deleteFragmentCollections(
 			List<FragmentCollection> fragmentCollections)
 		throws Exception {
@@ -1169,6 +1201,8 @@ public class FragmentsImporterTest {
 		Assert.assertEquals(
 			resourcesMap.toString(), expectedResourcesMap.size(),
 			resourcesMap.size());
+		_assertSearchableFileEntries(
+			resourcesMap.values(), _group.getGroupId());
 	}
 
 	private void _testImportFragmentEntriesWithFolderResources(
