@@ -22,6 +22,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
@@ -287,7 +289,8 @@ public class ScopedCSSVariablesTopHeadDynamicIncludeTest {
 
 			StreamUtil.transfer(inputStream, byteArrayOutputStream);
 
-			String content = byteArrayOutputStream.toString("UTF-8");
+			String content = byteArrayOutputStream.toString(
+				StandardCharsets.UTF_8);
 
 			if (addNewLine) {
 				content += StringPool.NEW_LINE;

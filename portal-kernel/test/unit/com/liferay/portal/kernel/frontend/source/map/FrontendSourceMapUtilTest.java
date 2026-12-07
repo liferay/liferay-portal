@@ -5,8 +5,6 @@
 
 package com.liferay.portal.kernel.frontend.source.map;
 
-import com.liferay.petra.string.StringPool;
-
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -60,7 +58,8 @@ public class FrontendSourceMapUtilTest {
 			byteArrayInputStream, byteArrayOutputStream);
 
 		Assert.assertEquals(
-			"Hello World!", byteArrayOutputStream.toString(StringPool.UTF8));
+			"Hello World!",
+			byteArrayOutputStream.toString(StandardCharsets.UTF_8));
 	}
 
 	@Test
@@ -76,7 +75,8 @@ public class FrontendSourceMapUtilTest {
 			byteArrayInputStream, byteArrayOutputStream);
 
 		Assert.assertEquals(
-			"Hello World!", byteArrayOutputStream.toString(StringPool.UTF8));
+			"Hello World!",
+			byteArrayOutputStream.toString(StandardCharsets.UTF_8));
 	}
 
 }
