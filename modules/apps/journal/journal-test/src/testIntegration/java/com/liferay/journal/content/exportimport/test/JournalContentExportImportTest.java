@@ -122,6 +122,26 @@ public class JournalContentExportImportTest
 			portletPreferences.getValue("groupExternalReferenceCode", null));
 		Assert.assertNull(portletPreferences.getValue("groupId", null));
 
+		portletPreferences = getImportedPortletPreferences(
+			HashMapBuilder.put(
+				"articleExternalReferenceCode",
+				new String[] {RandomTestUtil.randomString()}
+			).put(
+				"articleId", new String[] {article.getArticleId()}
+			).put(
+				"groupId",
+				new String[] {String.valueOf(stagingGroup.getGroupId())}
+			).build());
+
+		Assert.assertEquals(
+			article.getExternalReferenceCode(),
+			portletPreferences.getValue("articleExternalReferenceCode", null));
+		Assert.assertNull(portletPreferences.getValue("articleId", null));
+		Assert.assertEquals(
+			group.getExternalReferenceCode(),
+			portletPreferences.getValue("groupExternalReferenceCode", null));
+		Assert.assertNull(portletPreferences.getValue("groupId", null));
+
 		String articleId = RandomTestUtil.randomString();
 
 		portletPreferences = getImportedPortletPreferences(
@@ -320,7 +340,7 @@ public class JournalContentExportImportTest
 	}
 
 	@Test
-	@TestInfo("LPD-103207")
+	@TestInfo({"LPD-103207", "LPD-119516"})
 	public void testExportImportSelectedArticleWithoutStaging()
 		throws Exception {
 
@@ -328,6 +348,20 @@ public class JournalContentExportImportTest
 			group.getGroupId(), 0);
 
 		_exportImportSelectedArticle(article, false);
+
+		Assert.assertNotNull(_fetchImportedArticle(article));
+
+		article = JournalTestUtil.addArticle(group.getGroupId(), 0);
+
+		exportImportPortlet(
+			LayoutTestUtil.addPortletToLayout(
+				TestPropsValues.getUserId(), layout, getPortletId(), "column-1",
+				HashMapBuilder.put(
+					"articleId", new String[] {article.getArticleId()}
+				).put(
+					"groupId", new String[] {String.valueOf(group.getGroupId())}
+				).build()),
+			false);
 
 		Assert.assertNotNull(_fetchImportedArticle(article));
 	}
@@ -352,7 +386,7 @@ public class JournalContentExportImportTest
 	}
 
 	@Test
-	@TestInfo("LPD-98716")
+	@TestInfo({"LPD-98716", "LPD-119516"})
 	public void testGetPortletConfigurationWithLocalStaging() throws Exception {
 		StagingLocalServiceUtil.enableLocalStaging(
 			TestPropsValues.getUserId(), group, false, false,
@@ -367,6 +401,27 @@ public class JournalContentExportImportTest
 				group.getExternalReferenceCode(),
 				_getExportedGroupExternalReferenceCode(
 					stagingGroup.getExternalReferenceCode()));
+
+			JournalArticle article = JournalTestUtil.addArticle(
+				stagingGroup.getGroupId(), 0);
+
+			Map<String, Object> portletConfiguration =
+				_getExportedPortletConfiguration(
+					HashMapBuilder.put(
+						"articleId", new String[] {article.getArticleId()}
+					).put(
+						"groupId",
+						new String[] {String.valueOf(stagingGroup.getGroupId())}
+					).build());
+
+			Assert.assertEquals(
+				article.getExternalReferenceCode(),
+				portletConfiguration.get("articleExternalReferenceCode"));
+			Assert.assertNull(portletConfiguration.get("articleId"));
+			Assert.assertEquals(
+				group.getExternalReferenceCode(),
+				portletConfiguration.get("groupExternalReferenceCode"));
+			Assert.assertNull(portletConfiguration.get("groupId"));
 		}
 		finally {
 			ExportImportThreadLocal.setPortletStagingInProcess(false);
@@ -549,18 +604,26 @@ public class JournalContentExportImportTest
 			String groupExternalReferenceCode)
 		throws Exception {
 
-		String portletId = LayoutTestUtil.addPortletToLayout(
-			TestPropsValues.getUserId(), layout, getPortletId(), "column-1",
-			HashMapBuilder.put(
-				"groupExternalReferenceCode",
-				new String[] {groupExternalReferenceCode}
-			).build());
-
 		Map<String, Object> portletConfiguration =
-			_portletPreferencesPortletConfigurationExporter.
-				getPortletConfiguration(layout.getPlid(), portletId);
+			_getExportedPortletConfiguration(
+				HashMapBuilder.put(
+					"groupExternalReferenceCode",
+					new String[] {groupExternalReferenceCode}
+				).build());
 
 		return portletConfiguration.get("groupExternalReferenceCode");
+	}
+
+	private Map<String, Object> _getExportedPortletConfiguration(
+			Map<String, String[]> preferenceMap)
+		throws Exception {
+
+		String portletId = LayoutTestUtil.addPortletToLayout(
+			TestPropsValues.getUserId(), layout, getPortletId(), "column-1",
+			preferenceMap);
+
+		return _portletPreferencesPortletConfigurationExporter.
+			getPortletConfiguration(layout.getPlid(), portletId);
 	}
 
 	private long _getImportedPlid(Layout exportedLayout) throws Exception {
