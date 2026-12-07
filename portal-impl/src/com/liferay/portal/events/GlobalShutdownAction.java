@@ -105,9 +105,7 @@ public class GlobalShutdownAction extends SimpleAction {
 
 			Thread currentThread = Thread.currentThread();
 
-			ThreadGroup threadGroup = getThreadGroup();
-
-			Thread[] threads = getThreads(threadGroup);
+			Thread[] threads = getThreads(getThreadGroup());
 
 			for (Thread thread : threads) {
 				if ((thread == null) || (thread == currentThread)) {
@@ -123,8 +121,6 @@ public class GlobalShutdownAction extends SimpleAction {
 					}
 				}
 			}
-
-			threadGroup.destroy();
 		}
 	}
 
