@@ -33,7 +33,7 @@ public class YMLIndentationCheck extends BaseFileCheck {
 	private void _checkTemplateDirectiveIndentation(
 		String fileName, String content) {
 
-		List<String> openingLeadingSpacesList = new ArrayList<>();
+		List<String> openTemplateDirectiveLeadingSpacesList = new ArrayList<>();
 
 		String[] lines = content.split("\n");
 
@@ -55,14 +55,15 @@ public class YMLIndentationCheck extends BaseFileCheck {
 			String leadingSpaces = SourceUtil.getLeadingSpaces(line);
 
 			if (matcher.group(1) == null) {
-				if (openingLeadingSpacesList.isEmpty()) {
+				if (openTemplateDirectiveLeadingSpacesList.isEmpty()) {
 					continue;
 				}
 
-				String openingLeadingSpaces = openingLeadingSpacesList.get(
-					openingLeadingSpacesList.size() - 1);
+				String openTemplateDirectiveLeadingSpaces =
+					openTemplateDirectiveLeadingSpacesList.get(
+						openTemplateDirectiveLeadingSpacesList.size() - 1);
 
-				if (!leadingSpaces.equals(openingLeadingSpaces)) {
+				if (!leadingSpaces.equals(openTemplateDirectiveLeadingSpaces)) {
 					addMessage(
 						fileName,
 						"Template directive should be aligned with its " +
@@ -71,14 +72,14 @@ public class YMLIndentationCheck extends BaseFileCheck {
 				}
 
 				if (matcher.group(2) != null) {
-					openingLeadingSpacesList.remove(
-						openingLeadingSpacesList.size() - 1);
+					openTemplateDirectiveLeadingSpacesList.remove(
+						openTemplateDirectiveLeadingSpacesList.size() - 1);
 				}
 
 				continue;
 			}
 
-			openingLeadingSpacesList.add(leadingSpaces);
+			openTemplateDirectiveLeadingSpacesList.add(leadingSpaces);
 
 			String nextContentLeadingSpaces = _getNextContentLeadingSpaces(
 				lines, i);
