@@ -20,7 +20,7 @@ List<BreadcrumbEntry> breadcrumbEntries = (List<BreadcrumbEntry>)request.getAttr
 		<c:choose>
 			<c:when test="<%= Validator.isNotNull(breadcrumbEntry.getURL()) %>">
 				<li class="breadcrumb-item">
-					<a class="breadcrumb-link" href="<%= breadcrumbEntry.getURL() %>">
+					<a class="breadcrumb-link" href="<%= HtmlUtil.escapeHREF(breadcrumbEntry.getURL()) %>">
 						<span class="breadcrumb-text-truncate"><%= HtmlUtil.escape(breadcrumbEntry.getTitle()) %></span>
 					</a>
 				</li>
