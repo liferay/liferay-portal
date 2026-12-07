@@ -330,9 +330,9 @@ public class UsersAdminUtil {
 
 		List<Organization> ancestorOrganizations = organization.getAncestors();
 
-		Collections.reverse(ancestorOrganizations);
+		for (Organization ancestorOrganization :
+				ancestorOrganizations.reversed()) {
 
-		for (Organization ancestorOrganization : ancestorOrganizations) {
 			portletURL.setParameter(
 				"organizationId",
 				String.valueOf(ancestorOrganization.getOrganizationId()));

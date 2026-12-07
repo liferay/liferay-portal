@@ -101,7 +101,6 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -199,9 +198,7 @@ public class JournalArticleStagedModelDataHandler
 			StringBundler sb = new StringBundler(
 				(4 * ancestorFolders.size()) + 5);
 
-			Collections.reverse(ancestorFolders);
-
-			for (JournalFolder ancestorFolder : ancestorFolders) {
+			for (JournalFolder ancestorFolder : ancestorFolders.reversed()) {
 				sb.append(ancestorFolder.getName());
 				sb.append(StringPool.SPACE);
 				sb.append(StringPool.GREATER_THAN);

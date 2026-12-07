@@ -349,9 +349,7 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 
 		StringBundler sb = new StringBundler((ancestorGroups.size() * 2) + 1);
 
-		Collections.reverse(ancestorGroups);
-
-		for (Group ancestorGroup : ancestorGroups) {
+		for (Group ancestorGroup : ancestorGroups.reversed()) {
 			sb.append(ancestorGroup.getDescriptiveName(locale));
 			sb.append(" / ");
 		}

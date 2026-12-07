@@ -25,7 +25,6 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -67,9 +66,7 @@ public class DLBreadcrumbUtil {
 		if (folder != null) {
 			List<Folder> ancestorFolders = folder.getAncestors();
 
-			Collections.reverse(ancestorFolders);
-
-			for (Folder ancestorFolder : ancestorFolders) {
+			for (Folder ancestorFolder : ancestorFolders.reversed()) {
 				_addPortletBreadcrumbEntry(
 					ancestorFolder.getFolderId(), httpServletRequest,
 					portletURL, ancestorFolder.getRepositoryId(),

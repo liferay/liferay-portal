@@ -30,7 +30,6 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -211,9 +210,7 @@ public class FindLayoutsStrutsAction implements StrutsAction {
 
 		List<Layout> ancestorLayouts = layout.getAncestors();
 
-		Collections.reverse(ancestorLayouts);
-
-		for (Layout ancestorLayout : ancestorLayouts) {
+		for (Layout ancestorLayout : ancestorLayouts.reversed()) {
 			jsonArray.put(HtmlUtil.escape(ancestorLayout.getName(locale)));
 		}
 

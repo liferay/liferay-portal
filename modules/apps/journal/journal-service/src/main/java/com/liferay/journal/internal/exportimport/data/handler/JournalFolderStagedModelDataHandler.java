@@ -31,7 +31,6 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.xml.Element;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -103,9 +102,7 @@ public class JournalFolderStagedModelDataHandler
 			StringBundler sb = new StringBundler(
 				(4 * ancestorFolders.size()) + 1);
 
-			Collections.reverse(ancestorFolders);
-
-			for (JournalFolder ancestorFolder : ancestorFolders) {
+			for (JournalFolder ancestorFolder : ancestorFolders.reversed()) {
 				sb.append(ancestorFolder.getName());
 				sb.append(StringPool.SPACE);
 				sb.append(StringPool.GREATER_THAN);

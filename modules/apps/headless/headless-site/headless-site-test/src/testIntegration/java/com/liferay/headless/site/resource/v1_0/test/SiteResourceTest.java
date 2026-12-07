@@ -116,9 +116,7 @@ public class SiteResourceTest extends BaseSiteResourceTestCase {
 	public void tearDown() throws Exception {
 		super.tearDown();
 
-		Collections.reverse(_sites);
-
-		for (Site site : _sites) {
+		for (Site site : _sites.reversed()) {
 			Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
 				site.getExternalReferenceCode(),
 				TestPropsValues.getCompanyId());

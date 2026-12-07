@@ -168,9 +168,7 @@ public class DLBreadcrumbUtil {
 			}
 		}
 
-		Collections.reverse(ancestorFolders);
-
-		for (Folder ancestorFolder : ancestorFolders) {
+		for (Folder ancestorFolder : ancestorFolders.reversed()) {
 			portletURL.setParameter(
 				"folderId", String.valueOf(ancestorFolder.getFolderId()));
 

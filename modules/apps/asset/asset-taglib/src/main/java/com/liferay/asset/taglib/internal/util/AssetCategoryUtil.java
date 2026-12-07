@@ -23,7 +23,6 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -76,9 +75,9 @@ public class AssetCategoryUtil {
 		List<AssetCategory> ancestorAssetCategories =
 			assetCategory.getAncestors();
 
-		Collections.reverse(ancestorAssetCategories);
+		for (AssetCategory ancestorAssetCategory :
+				ancestorAssetCategories.reversed()) {
 
-		for (AssetCategory ancestorAssetCategory : ancestorAssetCategories) {
 			portletURL.setParameter(
 				"categoryId",
 				String.valueOf(ancestorAssetCategory.getCategoryId()));

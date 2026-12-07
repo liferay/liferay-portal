@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -48,9 +47,7 @@ public class BookmarksUtil {
 		sb.append(themeDisplay.translate("home"));
 		sb.append(StringPool.SPACE);
 
-		Collections.reverse(folders);
-
-		for (BookmarksFolder curFolder : folders) {
+		for (BookmarksFolder curFolder : folders.reversed()) {
 			sb.append(StringPool.RAQUO_CHAR);
 			sb.append(StringPool.SPACE);
 			sb.append(curFolder.getName());

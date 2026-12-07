@@ -41,7 +41,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -66,9 +65,7 @@ public class LayoutRevisionImpl extends LayoutRevisionBaseImpl {
 		sb.append(StringPool.GREATER_THAN);
 		sb.append(StringPool.SPACE);
 
-		Collections.reverse(layouts);
-
-		for (Layout layout : layouts) {
+		for (Layout layout : layouts.reversed()) {
 			sb.append(HtmlUtil.escape(_getLayoutName(layout, locale)));
 			sb.append(StringPool.SPACE);
 			sb.append(StringPool.GREATER_THAN);

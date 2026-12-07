@@ -47,7 +47,6 @@ import jakarta.portlet.PortletURL;
 import java.io.IOException;
 import java.io.InputStream;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -83,9 +82,7 @@ public class KnowledgeBaseUtil {
 		sb.append(kbFolderAbsolutePath);
 		sb.append(StringPool.SPACE);
 
-		Collections.reverse(kbArticles);
-
-		for (KBArticle currentKBArticle : kbArticles) {
+		for (KBArticle currentKBArticle : kbArticles.reversed()) {
 			sb.append(StringPool.RAQUO_CHAR);
 			sb.append(StringPool.SPACE);
 			sb.append(currentKBArticle.getTitle());
@@ -275,9 +272,7 @@ public class KnowledgeBaseUtil {
 		sb.append(themeDisplay.translate("home"));
 		sb.append(StringPool.SPACE);
 
-		Collections.reverse(kbFolders);
-
-		for (KBFolder currrentKBFolder : kbFolders) {
+		for (KBFolder currrentKBFolder : kbFolders.reversed()) {
 			sb.append(StringPool.RAQUO_CHAR);
 			sb.append(StringPool.SPACE);
 			sb.append(currrentKBFolder.getName());

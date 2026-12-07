@@ -31,7 +31,6 @@ import jakarta.portlet.ResourceResponse;
 
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -141,9 +140,7 @@ public class FindLayoutsMVCResourceCommand extends BaseMVCResourceCommand {
 
 		List<Layout> ancestorLayouts = layout.getAncestors();
 
-		Collections.reverse(ancestorLayouts);
-
-		for (Layout ancestorLayout : ancestorLayouts) {
+		for (Layout ancestorLayout : ancestorLayouts.reversed()) {
 			jsonArray.put(HtmlUtil.escape(ancestorLayout.getName(locale)));
 		}
 

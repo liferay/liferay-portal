@@ -31,7 +31,6 @@ import jakarta.portlet.PortletURL;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -160,9 +159,7 @@ public class MySitesItemSelectorViewDisplayContext
 
 		List<Group> ancestorGroups = group.getAncestors();
 
-		Collections.reverse(ancestorGroups);
-
-		for (Group ancestorGroup : ancestorGroups) {
+		for (Group ancestorGroup : ancestorGroups.reversed()) {
 			portletURL.setParameter(
 				"groupId", String.valueOf(ancestorGroup.getGroupId()));
 

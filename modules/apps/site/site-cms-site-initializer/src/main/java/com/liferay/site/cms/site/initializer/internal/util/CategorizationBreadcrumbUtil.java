@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -79,9 +78,7 @@ public class CategorizationBreadcrumbUtil {
 
 		List<AssetCategory> ancestorCategories = assetCategory.getAncestors();
 
-		Collections.reverse(ancestorCategories);
-
-		for (AssetCategory category : ancestorCategories) {
+		for (AssetCategory category : ancestorCategories.reversed()) {
 			jsonArray.put(
 				JSONUtil.put(
 					"active", false

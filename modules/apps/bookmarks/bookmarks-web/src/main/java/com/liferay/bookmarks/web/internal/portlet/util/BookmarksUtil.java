@@ -45,7 +45,6 @@ import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -107,9 +106,7 @@ public class BookmarksUtil {
 
 		List<BookmarksFolder> ancestorFolders = folder.getAncestors();
 
-		Collections.reverse(ancestorFolders);
-
-		for (BookmarksFolder ancestorFolder : ancestorFolders) {
+		for (BookmarksFolder ancestorFolder : ancestorFolders.reversed()) {
 			portletURL.setParameter(
 				"folderId", String.valueOf(ancestorFolder.getFolderId()));
 

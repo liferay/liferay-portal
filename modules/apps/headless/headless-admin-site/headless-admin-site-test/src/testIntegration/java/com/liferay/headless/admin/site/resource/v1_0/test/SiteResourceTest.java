@@ -98,7 +98,6 @@ import java.io.File;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -141,9 +140,7 @@ public class SiteResourceTest extends BaseSiteResourceTestCase {
 	public void tearDown() throws Exception {
 		super.tearDown();
 
-		Collections.reverse(_sites);
-
-		for (Site site : _sites) {
+		for (Site site : _sites.reversed()) {
 			Group group = _groupLocalService.fetchGroupByExternalReferenceCode(
 				site.getExternalReferenceCode(),
 				TestPropsValues.getCompanyId());

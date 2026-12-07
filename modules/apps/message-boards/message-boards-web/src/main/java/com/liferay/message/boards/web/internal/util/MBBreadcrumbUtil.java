@@ -21,7 +21,6 @@ import jakarta.portlet.RenderResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -89,9 +88,7 @@ public class MBBreadcrumbUtil {
 
 		List<MBCategory> ancestorCategories = category.getAncestors();
 
-		Collections.reverse(ancestorCategories);
-
-		for (MBCategory curCategory : ancestorCategories) {
+		for (MBCategory curCategory : ancestorCategories.reversed()) {
 			portletURL.setParameter(
 				"mbCategoryId", String.valueOf(curCategory.getCategoryId()));
 

@@ -36,7 +36,6 @@ import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -82,9 +81,7 @@ public class ItemSelectorRepositoryEntryBrowserUtil {
 
 			List<Folder> ancestorFolders = folder.getAncestors();
 
-			Collections.reverse(ancestorFolders);
-
-			for (Folder ancestorFolder : ancestorFolders) {
+			for (Folder ancestorFolder : ancestorFolders.reversed()) {
 				_addPortletBreadcrumbEntry(
 					ancestorFolder.getFolderId(), httpServletRequest,
 					ancestorFolder.getName(), portletURL);

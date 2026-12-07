@@ -345,9 +345,7 @@ public class LayoutImpl extends LayoutBaseImpl {
 		sb.append(StringPool.GREATER_THAN);
 		sb.append(StringPool.SPACE);
 
-		Collections.reverse(layouts);
-
-		for (Layout layout : layouts) {
+		for (Layout layout : layouts.reversed()) {
 			sb.append(HtmlUtil.escape(layout.getName(locale)));
 			sb.append(StringPool.SPACE);
 			sb.append(StringPool.GREATER_THAN);
