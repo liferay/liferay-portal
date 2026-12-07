@@ -12,6 +12,8 @@ import com.liferay.cdn.provider.CDNProviderRegistry;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.layout.constants.LayoutTypeSettingsConstants;
+import com.liferay.layout.model.LayoutClassedModelUsage;
+import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.model.Company;
@@ -92,6 +94,15 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 				Layout.class.getName(), masterLayoutPlid);
 		}
 
+		for (LayoutClassedModelUsage layoutClassedModelUsage :
+				_layoutClassedModelUsageLocalService.
+					getLayoutClassedModelUsagesByPlid(layout.getPlid())) {
+
+			cdnCacheTagBuilderImpl.add(
+				layoutClassedModelUsage.getClassName(),
+				layoutClassedModelUsage.getClassPK());
+		}
+
 		httpServletResponse.setHeader(
 			cdnProvider.getCacheTagHeaderName(),
 			StringUtil.merge(
@@ -137,6 +148,10 @@ public class CDNCacheTagLayoutResponseHeaderContributor
 
 	@Reference
 	private InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
+
+	@Reference
+	private LayoutClassedModelUsageLocalService
+		_layoutClassedModelUsageLocalService;
 
 	@Reference
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
