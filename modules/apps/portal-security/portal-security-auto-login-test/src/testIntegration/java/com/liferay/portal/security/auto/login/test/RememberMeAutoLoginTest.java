@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auto.login.AutoLogin;
 import com.liferay.portal.kernel.security.auto.login.AutoLoginException;
 import com.liferay.portal.kernel.service.RememberMeTokenLocalService;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -52,6 +53,67 @@ public class RememberMeAutoLoginTest {
 	@Before
 	public void setUp() throws Exception {
 		_user = UserTestUtil.addUser();
+	}
+
+	@Test
+	public void testDeleteRememberMeTokensOnUserStatus() throws Exception {
+		User user = UserTestUtil.addUser();
+
+		// An update that keeps the password keeps the tokens
+
+		RememberMeToken rememberMeToken =
+			_rememberMeTokenLocalService.addRememberMeToken(
+				user.getCompanyId(), user.getUserId(),
+				RandomTestUtil.nextDate(),
+				value -> {
+				});
+
+		user.setJobTitle(RandomTestUtil.randomString());
+
+		user = _userLocalService.updateUser(user);
+
+		Assert.assertNotNull(
+			_rememberMeTokenLocalService.fetchRememberMeToken(
+				rememberMeToken.getRememberMeTokenId()));
+
+		// An update of the password deletes the tokens
+
+		String password = RandomTestUtil.randomString();
+
+		user = _userLocalService.updatePassword(
+			user.getUserId(), password, password, false, true);
+
+		Assert.assertNull(
+			_rememberMeTokenLocalService.fetchRememberMeToken(
+				rememberMeToken.getRememberMeTokenId()));
+
+		// An update of whether the password is encrypted deletes the tokens
+
+		rememberMeToken = _rememberMeTokenLocalService.addRememberMeToken(
+			user.getCompanyId(), user.getUserId(), RandomTestUtil.nextDate(),
+			value -> {
+			});
+
+		user.setPasswordEncrypted(false);
+
+		user = _userLocalService.updateUser(user);
+
+		Assert.assertNull(
+			_rememberMeTokenLocalService.fetchRememberMeToken(
+				rememberMeToken.getRememberMeTokenId()));
+
+		// A delete of the user deletes the tokens
+
+		rememberMeToken = _rememberMeTokenLocalService.addRememberMeToken(
+			user.getCompanyId(), user.getUserId(), RandomTestUtil.nextDate(),
+			value -> {
+			});
+
+		_userLocalService.deleteUser(user);
+
+		Assert.assertNull(
+			_rememberMeTokenLocalService.fetchRememberMeToken(
+				rememberMeToken.getRememberMeTokenId()));
 	}
 
 	@Test
@@ -214,5 +276,8 @@ public class RememberMeAutoLoginTest {
 
 	@DeleteAfterTestRun
 	private User _user;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }
