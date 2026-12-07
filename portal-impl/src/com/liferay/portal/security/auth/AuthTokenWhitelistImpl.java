@@ -30,15 +30,18 @@ public class AuthTokenWhitelistImpl extends BaseAuthTokenWhitelist {
 
 	public AuthTokenWhitelistImpl() {
 		registerPortalProperty(PropsKeys.AUTH_TOKEN_IGNORE_ORIGINS);
+
 		_originCSRFWhitelist = openWhitelist(
 			PropsKeys.AUTH_TOKEN_IGNORE_ORIGINS);
 
 		registerPortalProperty(PropsKeys.AUTH_TOKEN_IGNORE_PORTLETS);
+
 		_portletCSRFWhitelist = openWhitelist(
 			PropsKeys.AUTH_TOKEN_IGNORE_PORTLETS);
 
 		registerPortalProperty(
 			PropsKeys.PORTLET_ADD_DEFAULT_RESOURCE_CHECK_WHITELIST);
+
 		_portletInvocationWhitelist = openWhitelist(
 			PropsKeys.PORTLET_ADD_DEFAULT_RESOURCE_CHECK_WHITELIST);
 	}

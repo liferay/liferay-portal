@@ -30,11 +30,13 @@ public class StrutsPortletAuthTokenWhitelist extends BaseAuthTokenWhitelist {
 
 	public StrutsPortletAuthTokenWhitelist() {
 		registerPortalProperty(PropsKeys.AUTH_TOKEN_IGNORE_ACTIONS);
+
 		_portletCSRFWhitelist = openWhitelist(
 			PropsKeys.AUTH_TOKEN_IGNORE_ACTIONS);
 
 		registerPortalProperty(
 			PropsKeys.PORTLET_ADD_DEFAULT_RESOURCE_CHECK_WHITELIST_ACTIONS);
+
 		_portletInvocationWhitelist = openWhitelist(
 			PropsKeys.PORTLET_ADD_DEFAULT_RESOURCE_CHECK_WHITELIST_ACTIONS);
 	}
