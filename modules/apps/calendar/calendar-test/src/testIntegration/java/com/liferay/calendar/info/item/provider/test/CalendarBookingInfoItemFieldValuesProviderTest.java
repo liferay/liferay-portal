@@ -65,6 +65,11 @@ public class CalendarBookingInfoItemFieldValuesProviderTest {
 		CalendarBooking calendarBooking =
 			CalendarBookingTestUtil.addRegularCalendarBooking(calendar);
 
+		calendarBooking.setDescription(
+			"<iframe src=\"https://www.example.com\"></iframe>" +
+				"<script>alert(1);</script>",
+			LocaleUtil.getDefault());
+
 		LayoutTestUtil.addTypeContentLayout(group);
 
 		ServiceContext serviceContext =
@@ -128,7 +133,7 @@ public class CalendarBookingInfoItemFieldValuesProviderTest {
 			infoItemFieldValues.getInfoFieldValue("description");
 
 		Assert.assertEquals(
-			calendarBooking.getDescription(LocaleUtil.getDefault()),
+			"<iframe src=\"https://www.example.com\" sandbox=\"\"></iframe>",
 			descriptionInfoFieldValue.getValue(LocaleUtil.getDefault()));
 
 		InfoFieldValue<Object> endDateInfoFieldValue =
