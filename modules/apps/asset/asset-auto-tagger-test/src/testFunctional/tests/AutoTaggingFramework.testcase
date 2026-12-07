@@ -186,7 +186,7 @@ definition {
 
 		GogoShell.executeCommand(commandName = "assetAutoTagger:untagAll ${companyId}");
 
-		GogoShell.viewOutput(outputContent = "Deleted 1 tags to asset entry DM Document JPG");
+		GogoShell.viewOutput(outputContent = "Deleted 1 tags from asset entry DM Document JPG");
 
 		DMNavigator.openToEntryInAdmin(
 			dmDocumentTitle = "DM Document JPG",

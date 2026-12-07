@@ -109,7 +109,7 @@ definition {
 
 		GogoShell.executeCommand(commandName = "assetAutoTagger:untagAll ${companyId}");
 
-		GogoShell.viewOutput(outputContent = "Deleted 2 tags to asset entry Digital Transformation or Digital Experience?");
+		GogoShell.viewOutput(outputContent = "Deleted 2 tags from asset entry Digital Transformation or Digital Experience?");
 
 		BlogsNavigator.openToBlogEntry(
 			entryTitle = "digital-transformation-or-digital-experience-?",
