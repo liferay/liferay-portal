@@ -34,10 +34,10 @@ Use the column for the repository that a remote of this checkout points at (chec
 | **Base Branch** | `master` | `master-private` |
 | **Forward Target** | `brianchandotcom/liferay-portal` | |
 | **Scopes** | branch, portal, workspaces | branch, workspaces |
-| **Skipped Validations** | Workspace Source Format | Source Format |
+| **Skipped Validations** | Workspace Source Format | Workspace Source Format |
 | **Rules Commit** | `HEAD` | `master` |
 
-`liferay-portal` skips Workspace Source Format because Source Format already formats every changed file, workspace files included. `liferay-portal-ee` skips Source Format because the repository has no `portal-impl` to run the formatter from, and Workspace Source Format formats each workspace instead.
+Both skip Workspace Source Format because Source Format already formats every changed file, workspace files included, as CI's `ci:test:sf` does. `liferay-portal-ee` has no `portal-impl` of its own, so Source Format runs from the one that the **SDK** precondition lays over the checkout.
 
 In `liferay-portal-ee`, this skill and its validations are copied from local `master`, so local `master` is the rules commit there.
 
@@ -77,7 +77,7 @@ A validation names the setup it needs under `## Preconditions`, and its **Comman
 
 - **Portal Classpath** deploys the jars a module's test classpath reads from the app server. It leaves out CI's `unzip-tomcat` step, which deletes the bundle every checkout shares.
 
-- **SDK** sets up the SDK the source formatter runs from.
+- **SDK** sets up the SDK the source formatter runs from. In a checkout with a `build-working-dir.xml`, as in `liferay-portal-ee`, it first runs that file to lay `liferay-portal` over the checkout, as CI does.
 
 After each build it restores any tracked file the build rewrote as a side effect, such as a `bnd.bnd` or `packageinfo` version bump, and prints a line naming them. Relay each one in one line.
 

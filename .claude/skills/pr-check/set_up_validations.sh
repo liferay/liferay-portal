@@ -16,7 +16,7 @@ function main {
 
 	if [[ ${2} == master-private ]]
 	then
-		skipped_validations_regex="/(branch/source-format\.md|portal/[^/]*)$"
+		skipped_validations_regex="/(portal/[^/]*|workspaces/source-format\.md)$"
 	fi
 
 	mkdir -p build/pr-check
@@ -135,6 +135,11 @@ function main {
 
 	if grep --line-regexp -- "- SDK" build/pr-check/selection.txt > /dev/null
 	then
+		if [ -f build-working-dir.xml ]
+		then
+			_run "${log_dir}/working-dir.log" ant -buildfile build-working-dir.xml
+		fi
+
 		_run "${log_dir}/sdk.log" ant setup-sdk
 	fi
 }

@@ -5,9 +5,23 @@ source "$(dirname "${0}")/../../_common.sh"
 function main {
 	_set_up "${1}"
 
-	(cd "${REPO_ROOT}/portal-impl" && ANT_OPTS="-Xmx2560m -Dgit.working.branch.name=${MERGE_BASE}" ant format-source-current-branch -Dvalidate.commit.messages=true) > "${LOG_DIR}/check.log" 2>&1
+	local base=${MERGE_BASE}
+
+	if [ -f build-working-dir.xml ]
+	then
+		base=pr-check-base-private
+
+		git branch --force "${base}" "${MERGE_BASE}"
+	fi
+
+	(cd "${REPO_ROOT}/portal-impl" && ANT_OPTS="-Xmx2560m -Dgit.working.branch.name=${base} -Dworking.dir.private.branch.name=${base}" ant format-source-current-branch -Dvalidate.commit.messages=true) > "${LOG_DIR}/check.log" 2>&1
 
 	local source_format_exit_code=${?}
+
+	if [ -f build-working-dir.xml ]
+	then
+		git branch --delete --force "${base}" > /dev/null
+	fi
 
 	grep --extended-regexp "\[java\] [0-9]+: |ERROR: Dependency|The commit message" "${LOG_DIR}/check.log" > "${LOG_DIR}/violations.txt"
 

@@ -13,9 +13,23 @@
 Run the source formatter in `current-branch` mode, with `LOG_DIR` and `LOG_CHECK` set as your **Logs** section describes, and capture its exit status on the very next line, before any grep, tail, or commit:
 
 ```bash
-(cd "${REPO_ROOT}/portal-impl" && ANT_OPTS="-Xmx2560m -Dgit.working.branch.name=${MERGE_BASE}" ant format-source-current-branch -Dvalidate.commit.messages=true) > "${LOG_CHECK}" 2>&1
+BASE=${MERGE_BASE}
+
+if [ -f "${REPO_ROOT}/build-working-dir.xml" ]
+then
+	BASE=pr-check-base-private
+
+	git branch --force "${BASE}" "${MERGE_BASE}"
+fi
+
+(cd "${REPO_ROOT}/portal-impl" && ANT_OPTS="-Xmx2560m -Dgit.working.branch.name=${BASE} -Dworking.dir.private.branch.name=${BASE}" ant format-source-current-branch -Dvalidate.commit.messages=true) > "${LOG_CHECK}" 2>&1
 SOURCE_FORMAT_EXIT_CODE=${?}
 echo "SOURCE_FORMAT_EXIT_CODE=${SOURCE_FORMAT_EXIT_CODE}"
+
+if [ -f "${REPO_ROOT}/build-working-dir.xml" ]
+then
+	git branch --delete --force "${BASE}"
+fi
 ```
 
 **The verdict is `SOURCE_FORMAT_EXIT_CODE`, and nothing else in the log changes it:**
@@ -44,6 +58,8 @@ A violation on a line that the `<TICKET> Apply pr-reviewer rules` commit changed
 `-Dvalidate.commit.messages=true` is passed explicitly because `format-source-current-branch` never sets it and only the `format-source` target does, so the commit message rules CI enforces go unchecked without it. A violation of those rules also exits nonzero.
 
 Pass `git.working.branch.name` in `ANT_OPTS` rather than on the command line, since the yarn side lists its files through a separate `ant git-util` call that inherits nothing else. Pass `${MERGE_BASE}` rather than a branch tip, since the formatter compares the working tree with that commit, and a tip newer than the branch shows its later changes as reversed.
+
+In `liferay-portal-ee`, the **SDK** precondition first lays `liferay-portal` over the checkout with `build-working-dir.xml`, which is how CI gets the `portal-impl` it runs this same command from. There, `portal-impl` reads the base from `working.dir.private.branch.name` rather than `git.working.branch.name`, and the formatter rejects every changed file unless the base is a branch whose name ends in `-private`, so the command passes a temporary branch at `${MERGE_BASE}` in both properties.
 
 ## Autocommit
 
