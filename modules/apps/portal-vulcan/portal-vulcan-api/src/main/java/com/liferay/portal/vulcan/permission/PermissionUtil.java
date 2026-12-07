@@ -6,10 +6,7 @@
 package com.liferay.portal.vulcan.permission;
 
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.portal.kernel.exception.NoSuchRoleException;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Resource;
@@ -210,16 +207,14 @@ public class PermissionUtil {
 		List<String> invalidRoleNames = new ArrayList<>();
 
 		for (String roleName : roleNames) {
-			try {
-				roles.add(
-					roleLocalService.getRole(company.getCompanyId(), roleName));
-			}
-			catch (NoSuchRoleException noSuchRoleException) {
-				if (_log.isDebugEnabled()) {
-					_log.debug(roleName, noSuchRoleException);
-				}
+			Role role = roleLocalService.fetchRole(
+				company.getCompanyId(), roleName);
 
+			if (role == null) {
 				invalidRoleNames.add(roleName);
+			}
+			else {
+				roles.add(role);
 			}
 		}
 
@@ -296,7 +291,5 @@ public class PermissionUtil {
 				String.valueOf(resourceId), false, true, true);
 		}
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(PermissionUtil.class);
 
 }
