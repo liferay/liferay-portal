@@ -1,6 +1,6 @@
 ---
 
-description: Runs one pr-check validation from the sections the pr-check runner hands it and returns FAIL, NO COVERAGE, NOT APPLICABLE, NOT VERIFIED, or PASS. Use only when the pr-check skill dispatches a validation.
+description: Runs one or more pr-check validations from the sections the pr-check runner hands it and returns FAIL, NO COVERAGE, NOT APPLICABLE, NOT VERIFIED, or PASS. Use only when the pr-check skill dispatches a validation.
 model: sonnet
 name: pr-check-validation
 tools: Bash, Glob, Grep, Read

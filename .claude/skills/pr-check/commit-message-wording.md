@@ -1,6 +1,6 @@
 # Commit Message Wording
 
-The **Commit message wording** precondition in [SKILL.md](SKILL.md) follows these rules. It flags a commit message on the branch that reveals a vulnerability the change fixes, and notes one that names a protection the change adds. The message of a security fix reads like any other change to the same code, and the details stay in the private ticket, because a commit message stays in Git history for good and is public once the branch is pushed. The check is advisory. Nothing it finds reaches the Results Summary, so the published result never marks a security fix.
+The wording check under **Preconditions** in [SKILL.md](SKILL.md) follows these rules. It flags a commit message on the branch that reveals a vulnerability the change fixes, and notes one that names a protection the change adds. The message of a security fix reads like any other change to the same code, and the details stay in the private ticket, because a commit message stays in Git history for good and is public once the branch is pushed. The check is advisory. Nothing it finds reaches the Results Summary, so the published result never marks a security fix.
 
 ## Check
 
