@@ -332,13 +332,13 @@ public class UserFaroController extends BaseFaroController {
 			FaroUser faroUser = _faroUserLocalService.fetchFaroUser(id);
 
 			if (faroUser == null) {
-				throw new FaroException("No such user with id: " + id);
+				throw new FaroException("No such user with ID: " + id);
 			}
 
 			validateGroup(faroUser.getGroupId(), groupId);
 
 			if (faroUser.getLiveUserId() == getUserId()) {
-				throw new FaroException("Invalid user id: " + id);
+				throw new FaroException("Invalid user ID: " + id);
 			}
 
 			Role role = _roleLocalService.getRole(faroUser.getRoleId());
@@ -355,7 +355,7 @@ public class UserFaroController extends BaseFaroController {
 
 	protected void validateLanguageId(String languageId) {
 		if (!_language.isAvailableLocale(languageId)) {
-			throw new FaroException("Invalid language id: " + languageId);
+			throw new FaroException("Invalid language ID: " + languageId);
 		}
 	}
 
