@@ -41,6 +41,8 @@ import java.io.InputStream;
 
 import java.net.URL;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -96,7 +98,8 @@ public class HeadlessDiscoveryAPIApplication extends Application {
 
 			try (InputStream urlInputStream = url.openStream();
 
-				Scanner scanner = new Scanner(urlInputStream, "UTF-8")) {
+				Scanner scanner = new Scanner(
+					urlInputStream, StandardCharsets.UTF_8)) {
 
 				scanner.useDelimiter("\\A");
 

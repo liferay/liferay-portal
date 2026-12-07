@@ -14,6 +14,8 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 
+import java.nio.charset.StandardCharsets;
+
 import java.time.Instant;
 
 import java.util.Date;
@@ -92,7 +94,7 @@ public class JWTAssertionUtil {
 		try (Scanner scanner = new Scanner(
 				JWTAssertionUtil.class.getResourceAsStream(
 					"dependencies/jwks.json"),
-				"UTF-8")) {
+				StandardCharsets.UTF_8)) {
 
 			scanner.useDelimiter("\\A");
 
