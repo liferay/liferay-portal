@@ -746,8 +746,8 @@
 				},
 				"coalesceWindow": {
 					"default": 2000,
-					"description": "Purges requested within this many milliseconds are sent to the CDN together.",
-					"title": "Coalesce Window (ms)",
+					"description": "Set the window, in milliseconds, within which purge requests are batched and sent to the CDN together.",
+					"title": "Coalesce Window",
 					"type": "number"
 				},
 				"enabled": {
@@ -783,7 +783,7 @@
 				},
 				"softPurge": {
 					"default": true,
-					"description": "Mark purged content as stale instead of removing it, where the CDN supports it. The CDN stale window must be short, or the old content stays visible after the purge.",
+					"description": "A CDN that supports soft purges marks purged content as stale instead of removing it.",
 					"title": "Soft Purge",
 					"type": "boolean"
 				}
