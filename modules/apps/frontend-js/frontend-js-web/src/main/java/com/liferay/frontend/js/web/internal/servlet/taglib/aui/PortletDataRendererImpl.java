@@ -304,10 +304,7 @@ public class PortletDataRendererImpl implements PortletDataRenderer {
 
 				// Map AMD requires to their requested aliases
 
-				List<AMDRequire> fragmentAMDRequires =
-					jsFragment.getAMDRequires();
-
-				for (AMDRequire fragmentAMDRequire : fragmentAMDRequires) {
+				for (AMDRequire fragmentAMDRequire : amdRequires) {
 					AMDRequire amdRequire = amdRequiresMap.get(
 						fragmentAMDRequire);
 
@@ -327,9 +324,7 @@ public class PortletDataRendererImpl implements PortletDataRenderer {
 
 				// Map ES imports to their requested aliases
 
-				List<ESImport> fragmentESImports = jsFragment.getESImports();
-
-				for (ESImport fragmentESImport : fragmentESImports) {
+				for (ESImport fragmentESImport : jsFragment.getESImports()) {
 					ESImport esImport = esImportsMap.get(fragmentESImport);
 
 					if (Objects.equals(
