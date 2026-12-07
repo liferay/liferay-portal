@@ -283,14 +283,14 @@ public class CDNPurgeManagerImpl implements CDNPurgeManager {
 			return new ArrayList<>();
 		}
 
+		Set<String> cacheTags = new LinkedHashSet<>();
+
 		CDNConfiguration cdnConfiguration = _getCDNConfiguration(companyId);
 
 		CDNCacheTagBuilderImpl cdnCacheTagBuilderImpl =
 			new CDNCacheTagBuilderImpl(
 				_infoItemServiceRegistry, _infoSearchClassMapperRegistry,
 				cdnConfiguration.namespace());
-
-		Set<String> cacheTags = new LinkedHashSet<>();
 
 		for (Map.Entry<Long, Set<String>> entry : cacheTagsMap.entrySet()) {
 			long key = entry.getKey();

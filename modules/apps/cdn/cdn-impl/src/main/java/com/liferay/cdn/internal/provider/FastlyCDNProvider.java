@@ -77,9 +77,9 @@ public class FastlyCDNProvider extends BaseCDNProvider {
 	private Http.Options _getOptions(long companyId, String path)
 		throws Exception {
 
-		Http.Options options = new Http.Options();
-
 		CDNConfiguration cdnConfiguration = getCDNConfiguration(companyId);
+
+		Http.Options options = new Http.Options();
 
 		options.addHeader(
 			"Fastly-Key",

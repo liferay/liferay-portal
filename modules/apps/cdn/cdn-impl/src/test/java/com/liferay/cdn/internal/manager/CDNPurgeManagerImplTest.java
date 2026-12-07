@@ -419,12 +419,15 @@ public class CDNPurgeManagerImplTest {
 
 		String cacheTag1 = RandomTestUtil.randomString();
 		String cacheTag2 = RandomTestUtil.randomString();
-		String cacheTag3 = RandomTestUtil.randomString();
 
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag1, cacheTag2), _COMPANY_ID);
+
+		String cacheTag3 = RandomTestUtil.randomString();
+
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag2, cacheTag3), _COMPANY_ID);
+
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Collections.emptyList(), _COMPANY_ID);
 
@@ -615,10 +618,12 @@ public class CDNPurgeManagerImplTest {
 		);
 
 		String cacheTag3 = RandomTestUtil.randomString();
-		String cacheTag4 = RandomTestUtil.randomString();
 
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag3), _COMPANY_ID);
+
+		String cacheTag4 = RandomTestUtil.randomString();
+
 		_cdnPurgeManagerImpl.purgeByCacheTags(
 			Arrays.asList(cacheTag4), _COMPANY_ID);
 
