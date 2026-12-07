@@ -6,21 +6,38 @@
 package com.liferay.cdn.internal.servlet.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.fragment.entry.processor.constants.FragmentEntryProcessorConstants;
+import com.liferay.journal.constants.JournalContentPortletKeys;
+import com.liferay.journal.model.JournalArticle;
+import com.liferay.journal.test.util.JournalTestUtil;
+import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
+import com.liferay.layout.utility.page.kernel.constants.LayoutUtilityPageEntryConstants;
+import com.liferay.layout.utility.page.model.LayoutUtilityPageEntry;
+import com.liferay.layout.utility.page.service.LayoutUtilityPageEntryLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.portlet.PortletIdCodec;
+import com.liferay.portal.kernel.portlet.PortletLayoutListener;
+import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -28,6 +45,9 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
+import com.liferay.segments.service.SegmentsExperienceLocalService;
+
+import jakarta.portlet.PortletPreferences;
 
 import java.util.Set;
 
@@ -78,29 +98,8 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 	@Test
 	@TestInfo("LPD-115489")
 	public void testContribute() throws Exception {
-		Layout layout = LayoutTestUtil.addTypeContentPublishedLayout(
-			_group, RandomTestUtil.randomString(),
-			WorkflowConstants.STATUS_APPROVED);
-
-		Assert.assertEquals(
-			SetUtil.fromArray(
-				"lfr-company" + TestPropsValues.getCompanyId(),
-				"lfr-group" + _group.getGroupId(),
-				"lfr-layout" + layout.getPlid()),
-			_getCacheTags(layout, false));
-
-		try (CompanyConfigurationTemporarySwapper
-				basicAuthCompanyConfigurationTemporarySwapper =
-					new CompanyConfigurationTemporarySwapper(
-						TestPropsValues.getCompanyId(),
-						"com.liferay.portal.security.auto.login.basic.auth." +
-							"header",
-						HashMapDictionaryBuilder.<String, Object>put(
-							"enabled", true
-						).build())) {
-
-			Assert.assertNull(_getCacheTags(layout, true));
-		}
+		_testContributeContentPage();
+		_testContributeUtilityPage();
 	}
 
 	@FeatureFlag(enable = false, value = "LPD-107638")
@@ -144,6 +143,128 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		return SetUtil.fromArray(StringUtil.split(cacheTagHeaderValue));
 	}
 
+	private void _testContributeContentPage() throws Exception {
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		JournalArticle fragmentArticle = JournalTestUtil.addArticle(
+			_group.getGroupId(), 0);
+		JournalArticle portletArticle = JournalTestUtil.addArticle(
+			_group.getGroupId(), 0);
+
+		long segmentsExperienceId =
+			_segmentsExperienceLocalService.fetchDefaultSegmentsExperienceId(
+				draftLayout.getPlid());
+
+		ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+			JSONUtil.put(
+				FragmentEntryProcessorConstants.
+					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR,
+				JSONUtil.put(
+					RandomTestUtil.randomString(),
+					JSONUtil.put(
+						LocaleUtil.toLanguageId(LocaleUtil.US),
+						JSONUtil.put(
+							"classNameId",
+							_portal.getClassNameId(
+								JournalArticle.class.getName())
+						).put(
+							"classPK",
+							String.valueOf(fragmentArticle.getResourcePrimKey())
+						)))
+			).toString(),
+			draftLayout, segmentsExperienceId);
+
+		JSONObject addPortletJSONObject =
+			ContentLayoutTestUtil.addPortletToLayout(
+				draftLayout, JournalContentPortletKeys.JOURNAL_CONTENT);
+
+		JSONObject editableValuesJSONObject =
+			addPortletJSONObject.getJSONObject(
+				"fragmentEntryLink"
+			).getJSONObject(
+				"editableValues"
+			);
+
+		String portletId = PortletIdCodec.encode(
+			editableValuesJSONObject.getString("portletId"),
+			editableValuesJSONObject.getString("instanceId"));
+
+		PortletPreferences portletPreferences =
+			LayoutTestUtil.getPortletPreferences(draftLayout, portletId);
+
+		portletPreferences.setValue(
+			"articleExternalReferenceCode",
+			portletArticle.getExternalReferenceCode());
+		portletPreferences.setValue("articleId", portletArticle.getArticleId());
+		portletPreferences.setValue(
+			"groupId", String.valueOf(_group.getGroupId()));
+
+		portletPreferences.store();
+
+		ServiceContextThreadLocal.pushServiceContext(
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId()));
+
+		try {
+			_journalContentPortletLayoutListener.onSetup(
+				portletId, draftLayout.getPlid());
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
+
+		Assert.assertNull(_getCacheTags(layout, false));
+		Assert.assertNull(_getCacheTags(draftLayout, false));
+
+		ContentLayoutTestUtil.publishLayout(draftLayout, layout);
+
+		layout = _layoutLocalService.getLayout(layout.getPlid());
+
+		Assert.assertEquals(
+			SetUtil.fromArray(
+				"lfr-company" + TestPropsValues.getCompanyId(),
+				"lfr-group" + _group.getGroupId(),
+				"lfr-journal-article" + fragmentArticle.getResourcePrimKey(),
+				"lfr-journal-article" + portletArticle.getResourcePrimKey(),
+				"lfr-layout" + layout.getPlid()),
+			_getCacheTags(layout, false));
+
+		try (CompanyConfigurationTemporarySwapper
+				basicAuthCompanyConfigurationTemporarySwapper =
+					new CompanyConfigurationTemporarySwapper(
+						TestPropsValues.getCompanyId(),
+						"com.liferay.portal.security.auto.login.basic.auth." +
+							"header",
+						HashMapDictionaryBuilder.<String, Object>put(
+							"enabled", true
+						).build())) {
+
+			Assert.assertNull(_getCacheTags(layout, true));
+		}
+	}
+
+	private void _testContributeUtilityPage() throws Exception {
+		LayoutUtilityPageEntry layoutUtilityPageEntry =
+			_layoutUtilityPageEntryLocalService.addLayoutUtilityPageEntry(
+				null, TestPropsValues.getUserId(), _group.getGroupId(), 0, 0,
+				true, RandomTestUtil.randomString(),
+				LayoutUtilityPageEntryConstants.TYPE_SC_NOT_FOUND, null,
+				ServiceContextTestUtil.getServiceContext(
+					_group.getGroupId(), TestPropsValues.getUserId()));
+
+		Layout layout = _layoutLocalService.getLayout(
+			layoutUtilityPageEntry.getPlid());
+
+		Assert.assertEquals(
+			SetUtil.fromArray(
+				"lfr-company" + TestPropsValues.getCompanyId(),
+				"lfr-group" + _group.getGroupId(),
+				"lfr-layout" + layout.getPlid()),
+			_getCacheTags(layout, false));
+	}
+
 	private CompanyConfigurationTemporarySwapper
 		_companyConfigurationTemporarySwapper;
 
@@ -152,5 +273,23 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 
 	@Inject
 	private Http _http;
+
+	@Inject(
+		filter = "(&(component.name=com.liferay.journal.content.web.internal.JournalContentPortletLayoutListener))"
+	)
+	private PortletLayoutListener _journalContentPortletLayoutListener;
+
+	@Inject
+	private LayoutLocalService _layoutLocalService;
+
+	@Inject
+	private LayoutUtilityPageEntryLocalService
+		_layoutUtilityPageEntryLocalService;
+
+	@Inject
+	private Portal _portal;
+
+	@Inject
+	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 }
