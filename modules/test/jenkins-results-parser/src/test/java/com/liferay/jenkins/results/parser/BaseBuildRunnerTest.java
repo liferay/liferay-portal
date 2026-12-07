@@ -107,9 +107,6 @@ public class BaseBuildRunnerTest
 	public void testRetirePreviousBuilds() {
 		String jobURL = _newJobURL();
 
-		String buildURL1 = jobURL + "1/";
-		String buildURL2 = jobURL + "2/";
-
 		BaseBuildRunner<?> baseBuildRunner = _newBaseBuildRunner(jobURL);
 
 		Mockito.doCallRealMethod(
@@ -122,6 +119,9 @@ public class BaseBuildRunnerTest
 		).when(
 			baseBuildRunner
 		).getAllowedBuildStartTime();
+
+		String buildURL1 = jobURL + "1/";
+		String buildURL2 = jobURL + "2/";
 
 		Mockito.doReturn(
 			Arrays.asList(
@@ -186,8 +186,6 @@ public class BaseBuildRunnerTest
 	public void testRetirePreviousBuildsMissingInjectedEnvVars() {
 		String jobURL = _newJobURL();
 
-		String buildURL = jobURL + "1/";
-
 		BaseBuildRunner<?> baseBuildRunner = _newBaseBuildRunner(jobURL);
 
 		Mockito.doCallRealMethod(
@@ -200,6 +198,8 @@ public class BaseBuildRunnerTest
 		).when(
 			baseBuildRunner
 		).getAllowedBuildStartTime();
+
+		String buildURL = jobURL + "1/";
 
 		Mockito.doReturn(
 			Arrays.asList(_newBuildJSONObject(buildURL))
@@ -289,11 +289,10 @@ public class BaseBuildRunnerTest
 
 		BuildData buildData = Mockito.mock(BuildData.class);
 
-		Mockito.doReturn(
-			jobURL
+		Mockito.doCallRealMethod(
 		).when(
-			buildData
-		).getJobURL();
+			baseBuildRunner
+		).getPreviousBuildJSONObjects();
 
 		Mockito.doReturn(
 			buildData
@@ -301,10 +300,11 @@ public class BaseBuildRunnerTest
 			baseBuildRunner
 		).getBuildData();
 
-		Mockito.doCallRealMethod(
+		Mockito.doReturn(
+			jobURL
 		).when(
-			baseBuildRunner
-		).getPreviousBuildJSONObjects();
+			buildData
+		).getJobURL();
 
 		return baseBuildRunner;
 	}
