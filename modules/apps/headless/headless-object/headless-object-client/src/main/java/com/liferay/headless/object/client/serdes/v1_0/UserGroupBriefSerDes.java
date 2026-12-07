@@ -47,34 +47,6 @@ public class UserGroupBriefSerDes {
 
 		sb.append("{");
 
-		if (userGroupBrief.getDescription() != null) {
-			if (sb.length() > 1) {
-				sb.append(", ");
-			}
-
-			sb.append("\"description\": ");
-
-			sb.append("\"");
-
-			sb.append(_escape(userGroupBrief.getDescription()));
-
-			sb.append("\"");
-		}
-
-		if (userGroupBrief.getExternalReferenceCode() != null) {
-			if (sb.length() > 1) {
-				sb.append(", ");
-			}
-
-			sb.append("\"externalReferenceCode\": ");
-
-			sb.append("\"");
-
-			sb.append(_escape(userGroupBrief.getExternalReferenceCode()));
-
-			sb.append("\"");
-		}
-
 		if (userGroupBrief.getId() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -118,23 +90,6 @@ public class UserGroupBriefSerDes {
 
 		Map<String, String> map = new TreeMap<>();
 
-		if (userGroupBrief.getDescription() == null) {
-			map.put("description", null);
-		}
-		else {
-			map.put(
-				"description", String.valueOf(userGroupBrief.getDescription()));
-		}
-
-		if (userGroupBrief.getExternalReferenceCode() == null) {
-			map.put("externalReferenceCode", null);
-		}
-		else {
-			map.put(
-				"externalReferenceCode",
-				String.valueOf(userGroupBrief.getExternalReferenceCode()));
-		}
-
 		if (userGroupBrief.getId() == null) {
 			map.put("id", null);
 		}
@@ -167,15 +122,7 @@ public class UserGroupBriefSerDes {
 
 		@Override
 		protected boolean parseMaps(String jsonParserFieldName) {
-			if (Objects.equals(jsonParserFieldName, "description")) {
-				return false;
-			}
-			else if (Objects.equals(
-						jsonParserFieldName, "externalReferenceCode")) {
-
-				return false;
-			}
-			else if (Objects.equals(jsonParserFieldName, "id")) {
+			if (Objects.equals(jsonParserFieldName, "id")) {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "name")) {
@@ -190,20 +137,7 @@ public class UserGroupBriefSerDes {
 			UserGroupBrief userGroupBrief, String jsonParserFieldName,
 			Object jsonParserFieldValue) {
 
-			if (Objects.equals(jsonParserFieldName, "description")) {
-				if (jsonParserFieldValue != null) {
-					userGroupBrief.setDescription((String)jsonParserFieldValue);
-				}
-			}
-			else if (Objects.equals(
-						jsonParserFieldName, "externalReferenceCode")) {
-
-				if (jsonParserFieldValue != null) {
-					userGroupBrief.setExternalReferenceCode(
-						(String)jsonParserFieldValue);
-				}
-			}
-			else if (Objects.equals(jsonParserFieldName, "id")) {
+			if (Objects.equals(jsonParserFieldName, "id")) {
 				if (jsonParserFieldValue != null) {
 					userGroupBrief.setId(
 						Long.valueOf((String)jsonParserFieldValue));
@@ -301,4 +235,4 @@ public class UserGroupBriefSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-857650096
+// LIFERAY-REST-BUILDER-HASH:-2086206364
