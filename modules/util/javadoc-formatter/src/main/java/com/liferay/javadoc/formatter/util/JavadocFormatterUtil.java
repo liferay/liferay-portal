@@ -26,6 +26,7 @@ import com.thoughtworks.qdox.model.JavaType;
 import java.io.File;
 import java.io.IOException;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.FileVisitResult;
@@ -101,7 +102,7 @@ public class JavadocFormatterUtil {
 
 	public static String read(File file) throws IOException {
 		String s = new String(
-			Files.readAllBytes(file.toPath()), StringPool.UTF8);
+			Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
 
 		return StringUtil.replace(
 			s, StringPool.RETURN_NEW_LINE, StringPool.NEW_LINE);

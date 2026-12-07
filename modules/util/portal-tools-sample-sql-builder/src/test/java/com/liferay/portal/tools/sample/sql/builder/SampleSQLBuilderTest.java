@@ -54,7 +54,7 @@ public class SampleSQLBuilderTest {
 				"/sample.ftl");
 
 		String fileContent = new String(
-			Files.readAllBytes(Paths.get(url.toURI())), StringPool.UTF8);
+			Files.readAllBytes(Paths.get(url.toURI())), StandardCharsets.UTF_8);
 
 		Assert.assertTrue(
 			"sample.ftl must end with " + _SAMPLE_FTL_END,

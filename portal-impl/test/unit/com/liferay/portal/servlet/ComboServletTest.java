@@ -39,6 +39,8 @@ import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Objects;
 
 import org.junit.AfterClass;
@@ -237,7 +239,7 @@ public class ComboServletTest {
 			Assert.assertNotNull(bytesArray);
 			Assert.assertEquals(
 				responseContent + StringPool.NEW_LINE,
-				new String(bytesArray[0], StringPool.UTF8));
+				new String(bytesArray[0], StandardCharsets.UTF_8));
 		}
 	}
 
@@ -290,7 +292,7 @@ public class ComboServletTest {
 			Assert.assertNotNull(bytesArray);
 			Assert.assertEquals(
 				responseContent + StringPool.NEW_LINE,
-				new String(bytesArray[0], StringPool.UTF8));
+				new String(bytesArray[0], StandardCharsets.UTF_8));
 		}
 	}
 

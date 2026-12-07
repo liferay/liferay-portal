@@ -14,6 +14,7 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import java.net.URLEncoder;
 
 import java.nio.charset.CharsetEncoder;
+import java.nio.charset.StandardCharsets;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -182,7 +183,7 @@ public class FriendlyURLNormalizerImplTest {
 			StringPool.UTF8);
 
 		String encodedReplacement = URLEncoder.encode(
-			new String(charsetEncoder.replacement(), StringPool.UTF8),
+			new String(charsetEncoder.replacement(), StandardCharsets.UTF_8),
 			StringPool.UTF8);
 
 		Assert.assertEquals(

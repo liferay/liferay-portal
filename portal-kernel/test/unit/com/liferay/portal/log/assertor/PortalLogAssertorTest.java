@@ -15,6 +15,7 @@ import java.io.File;
 import java.io.IOException;
 
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
@@ -126,7 +127,8 @@ public class PortalLogAssertorTest {
 
 	protected void scanXMLLogFile(Path path) throws IOException {
 		String content = StringUtil.removeSubstring(
-			new String(Files.readAllBytes(path), StringPool.UTF8), "log4j:");
+			new String(Files.readAllBytes(path), StandardCharsets.UTF_8),
+			"log4j:");
 
 		int index = content.lastIndexOf("</event>");
 

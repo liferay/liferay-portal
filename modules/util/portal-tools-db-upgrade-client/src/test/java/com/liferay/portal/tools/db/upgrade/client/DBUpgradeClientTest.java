@@ -19,6 +19,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.PrintStream;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -786,12 +787,12 @@ public class DBUpgradeClientTest {
 		Assert.assertEquals(exitCode, process.waitFor());
 
 		String errorFileContent = new String(
-			Files.readAllBytes(errorFile.toPath()), StringPool.UTF8);
+			Files.readAllBytes(errorFile.toPath()), StandardCharsets.UTF_8);
 
 		Assert.assertEquals(errorMessage, errorFileContent.trim());
 
 		String outputFileContent = new String(
-			Files.readAllBytes(outputFile.toPath()), StringPool.UTF8);
+			Files.readAllBytes(outputFile.toPath()), StandardCharsets.UTF_8);
 
 		for (String outputMessage : outputMessages) {
 			Assert.assertTrue(outputFileContent.contains(outputMessage));

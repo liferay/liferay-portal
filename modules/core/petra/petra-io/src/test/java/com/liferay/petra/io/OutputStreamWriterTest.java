@@ -22,6 +22,7 @@ import java.nio.charset.CharsetEncoder;
 import java.nio.charset.CoderResult;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.MalformedInputException;
+import java.nio.charset.StandardCharsets;
 import java.nio.charset.UnmappableCharacterException;
 
 import java.util.Arrays;
@@ -591,7 +592,7 @@ public class OutputStreamWriterTest {
 		outputStreamWriter.flush();
 
 		String decodedString = new String(
-			unsyncByteArrayOutputStream.toByteArray(), "UTF-8");
+			unsyncByteArrayOutputStream.toByteArray(), StandardCharsets.UTF_8);
 
 		Assert.assertArrayEquals(surrogatePair, decodedString.toCharArray());
 	}

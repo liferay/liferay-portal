@@ -23,6 +23,7 @@ import java.io.FileReader;
 
 import java.net.URL;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -209,7 +210,7 @@ public class DBPartitionMigrationValidatorTest extends BaseTestCase {
 			1, _validate("source-failure.json", "target-failure.json"));
 
 		String outputFileContent = new String(
-			Files.readAllBytes(_outputFile.toPath()), StringPool.UTF8);
+			Files.readAllBytes(_outputFile.toPath()), StandardCharsets.UTF_8);
 
 		for (String message : messages) {
 			Assert.assertTrue(outputFileContent.contains(message));
@@ -231,7 +232,7 @@ public class DBPartitionMigrationValidatorTest extends BaseTestCase {
 			1, _validate("source-success.json", "target-nondefault.json"));
 
 		String errorFileContent = new String(
-			Files.readAllBytes(_errorFile.toPath()), StringPool.UTF8);
+			Files.readAllBytes(_errorFile.toPath()), StandardCharsets.UTF_8);
 
 		Assert.assertTrue(
 			errorFileContent.contains("Target is not the default partition"));
@@ -377,7 +378,8 @@ public class DBPartitionMigrationValidatorTest extends BaseTestCase {
 			Assert.assertEquals(1, exitCode);
 
 			String errorFileContent = new String(
-				Files.readAllBytes(_errorFile.toPath()), StringPool.UTF8);
+				Files.readAllBytes(_errorFile.toPath()),
+				StandardCharsets.UTF_8);
 
 			Assert.assertTrue(
 				errorFileContent.contains(
@@ -446,12 +448,12 @@ public class DBPartitionMigrationValidatorTest extends BaseTestCase {
 		Assert.assertEquals(exitCode, _execute(args, jvmArgs));
 
 		String errorFileContent = new String(
-			Files.readAllBytes(_errorFile.toPath()), StringPool.UTF8);
+			Files.readAllBytes(_errorFile.toPath()), StandardCharsets.UTF_8);
 
 		Assert.assertEquals(errorMessage, errorFileContent.trim());
 
 		String outputFileContent = new String(
-			Files.readAllBytes(_outputFile.toPath()), StringPool.UTF8);
+			Files.readAllBytes(_outputFile.toPath()), StandardCharsets.UTF_8);
 
 		for (String outputMessage : outputMessages) {
 			Assert.assertTrue(outputFileContent.contains(outputMessage));

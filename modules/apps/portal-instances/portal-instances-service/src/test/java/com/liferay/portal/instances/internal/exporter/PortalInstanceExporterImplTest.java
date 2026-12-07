@@ -7,7 +7,6 @@ package com.liferay.portal.instances.internal.exporter;
 
 import com.liferay.petra.io.unsync.UnsyncByteArrayOutputStream;
 import com.liferay.petra.lang.SafeCloseable;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 import com.liferay.portal.db.partition.util.DBPartitionUtil;
 import com.liferay.portal.kernel.model.CompanyConstants;
@@ -21,6 +20,8 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+
+import java.nio.charset.StandardCharsets;
 
 import java.sql.SQLException;
 
@@ -311,7 +312,7 @@ public class PortalInstanceExporterImplTest {
 		ConfigurationHandler.write(unsyncByteArrayOutputStream, dictionary);
 
 		return new String(
-			unsyncByteArrayOutputStream.toByteArray(), StringPool.UTF8);
+			unsyncByteArrayOutputStream.toByteArray(), StandardCharsets.UTF_8);
 	}
 
 	private String _getDictionaryString(

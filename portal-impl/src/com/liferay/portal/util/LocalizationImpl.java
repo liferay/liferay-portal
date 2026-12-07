@@ -1441,7 +1441,7 @@ public class LocalizationImpl implements Localization {
 
 				value = new String(
 					value.getBytes(StandardCharsets.ISO_8859_1),
-					StringPool.UTF8);
+					StandardCharsets.UTF_8);
 			}
 			catch (Exception exception) {
 				if (_log.isDebugEnabled()) {

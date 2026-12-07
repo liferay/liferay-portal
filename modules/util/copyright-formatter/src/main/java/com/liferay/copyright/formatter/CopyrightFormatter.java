@@ -13,6 +13,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -75,7 +76,8 @@ public class CopyrightFormatter {
 	}
 
 	private void _formatCopyright(File file) throws Exception {
-		String content = new String(Files.readAllBytes(file.toPath()), "UTF-8");
+		String content = new String(
+			Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
 
 		content = _replaceCopyright(content);
 
@@ -142,7 +144,8 @@ public class CopyrightFormatter {
 
 					if (Files.exists(gitRepoPath)) {
 						String content = new String(
-							Files.readAllBytes(gitRepoPath), "UTF-8");
+							Files.readAllBytes(gitRepoPath),
+							StandardCharsets.UTF_8);
 
 						if (content.contains("autopull = true")) {
 							return FileVisitResult.SKIP_SUBTREE;

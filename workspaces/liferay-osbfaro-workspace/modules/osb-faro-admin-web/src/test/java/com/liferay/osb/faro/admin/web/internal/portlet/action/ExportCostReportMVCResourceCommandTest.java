@@ -12,7 +12,6 @@ import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
 import com.liferay.osb.faro.service.FaroProjectUsageLocalService;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.ProjectionFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
@@ -26,6 +25,8 @@ import jakarta.portlet.ResourceRequest;
 import jakarta.portlet.ResourceResponse;
 
 import java.math.BigDecimal;
+
+import java.nio.charset.StandardCharsets;
 
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -291,7 +292,8 @@ public class ExportCostReportMVCResourceCommandTest {
 					Mockito.eq(ContentTypes.TEXT_CSV_UTF8)));
 		}
 
-		return new String(bytesArgumentCaptor.getValue(), StringPool.UTF8);
+		return new String(
+			bytesArgumentCaptor.getValue(), StandardCharsets.UTF_8);
 	}
 
 	private static final String _HEADER = StringBundler.concat(

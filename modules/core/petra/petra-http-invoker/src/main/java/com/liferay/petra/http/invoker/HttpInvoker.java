@@ -150,7 +150,7 @@ public class HttpInvoker {
 		_encodedUserNameAndPassword = new String(
 			encoder.encode(
 				userNameAndPassword.getBytes(StandardCharsets.UTF_8)),
-			"UTF-8");
+			StandardCharsets.UTF_8);
 
 		return this;
 	}

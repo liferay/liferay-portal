@@ -8,6 +8,8 @@ package com.liferay.gradle.plugins.poshi.runner.internal.util;
 import java.io.IOException;
 import java.io.InputStream;
 
+import java.nio.charset.StandardCharsets;
+
 /**
  * @author Kenji Heigel
  */
@@ -42,7 +44,7 @@ public class StringUtil extends com.liferay.gradle.util.StringUtil {
 			return "";
 		}
 
-		return new String(buffer, 0, offset, "UTF-8");
+		return new String(buffer, 0, offset, StandardCharsets.UTF_8);
 	}
 
 }

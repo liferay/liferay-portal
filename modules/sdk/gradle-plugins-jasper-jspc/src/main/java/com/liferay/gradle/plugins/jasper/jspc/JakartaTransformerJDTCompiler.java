@@ -28,7 +28,7 @@ public class JakartaTransformerJDTCompiler extends JDTCompiler {
 		File javaFile = new File(ctxt.getServletJavaFileName());
 
 		String content = new String(
-			Files.readAllBytes(javaFile.toPath()), "UTF-8");
+			Files.readAllBytes(javaFile.toPath()), StandardCharsets.UTF_8);
 
 		String newContent = content;
 

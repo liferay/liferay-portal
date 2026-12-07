@@ -41,6 +41,7 @@ import java.io.Writer;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -605,7 +606,7 @@ public class FileImpl implements com.liferay.portal.kernel.util.File {
 			return null;
 		}
 
-		String s = new String(bytes, StringPool.UTF8);
+		String s = new String(bytes, StandardCharsets.UTF_8);
 
 		if (raw) {
 			return s;

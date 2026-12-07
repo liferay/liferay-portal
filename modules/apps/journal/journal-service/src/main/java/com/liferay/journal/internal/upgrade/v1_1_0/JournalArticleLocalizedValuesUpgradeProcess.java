@@ -7,7 +7,6 @@ package com.liferay.journal.internal.upgrade.v1_1_0;
 
 import com.liferay.counter.kernel.service.CounterLocalService;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
@@ -116,7 +115,7 @@ public class JournalArticleLocalizedValuesUpgradeProcess
 
 		System.arraycopy(valueBytes, 0, convertedValue, 0, maxBytes);
 
-		String returnValue = new String(convertedValue, StringPool.UTF8);
+		String returnValue = new String(convertedValue, StandardCharsets.UTF_8);
 
 		return StringUtil.shorten(returnValue, returnValue.length() - 1);
 	}

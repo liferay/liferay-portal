@@ -11,6 +11,8 @@ import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URL;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -168,7 +170,7 @@ public class StringUtil {
 			return "";
 		}
 
-		return new String(buffer, 0, offset, "UTF-8");
+		return new String(buffer, 0, offset, StandardCharsets.UTF_8);
 	}
 
 	public static List<String> split(String s) {

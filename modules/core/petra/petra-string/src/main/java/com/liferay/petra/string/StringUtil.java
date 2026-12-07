@@ -10,6 +10,8 @@ import java.io.InputStream;
 
 import java.net.URL;
 
+import java.nio.charset.StandardCharsets;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -664,7 +666,7 @@ public class StringUtil {
 			return StringPool.BLANK;
 		}
 
-		return new String(buffer, 0, offset, StringPool.UTF8);
+		return new String(buffer, 0, offset, StandardCharsets.UTF_8);
 	}
 
 	private static void _split(List<String> values, String s, char delimiter) {

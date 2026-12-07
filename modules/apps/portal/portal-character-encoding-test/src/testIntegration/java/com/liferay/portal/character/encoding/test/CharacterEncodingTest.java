@@ -43,7 +43,7 @@ public class CharacterEncodingTest {
 		Assert.assertNotEquals(_JAPANESE_TEST, output);
 
 		String serverSideString = new String(
-			_JAPANESE_TEST.getBytes(_CHARSET), StringPool.UTF8);
+			_JAPANESE_TEST.getBytes(_CHARSET), StandardCharsets.UTF_8);
 
 		String clientSideString = new String(
 			serverSideString.getBytes(StandardCharsets.UTF_8), _CHARSET);
