@@ -12,6 +12,7 @@ export class BlogsPage {
 	readonly blogName: (title: string) => Locator;
 	readonly deleteAllBlogEntriesButton: Locator;
 	readonly moreActionsButton: (title: string) => Locator;
+	readonly optionsMenu: Locator;
 	readonly page: Page;
 	readonly permissionsFrameLocator: FrameLocator;
 	readonly searchInput: Locator;
@@ -28,6 +29,7 @@ export class BlogsPage {
 				.locator('.card')
 				.filter({hasText: title})
 				.getByLabel('More actions');
+		this.optionsMenu = page.getByLabel('Options');
 		this.page = page;
 		this.permissionsFrameLocator = page.frameLocator(
 			'iframe[title="Permissions"]'
@@ -43,6 +45,18 @@ export class BlogsPage {
 		await this.page.goto(
 			`/group${siteUrl || '/guest'}${PORTLET_URLS.blogs}`
 		);
+	}
+
+	async goToConfiguration(siteUrl?: Site['friendlyUrlPath']) {
+		await this.goto(siteUrl);
+
+		await clickAndExpectToBeVisible({
+			autoClick: true,
+			target: this.page
+				.locator('.dropdown-menu')
+				.getByRole('menuitem', {name: 'Configuration'}),
+			trigger: this.optionsMenu,
+		});
 	}
 
 	async goToCreateBlogEntry() {
