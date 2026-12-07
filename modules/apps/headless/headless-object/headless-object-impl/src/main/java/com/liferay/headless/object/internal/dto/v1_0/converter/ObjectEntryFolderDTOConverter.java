@@ -11,9 +11,12 @@ import com.liferay.headless.object.dto.v1_0.ObjectEntryFolder;
 import com.liferay.headless.object.dto.v1_0.ParentObjectEntryFolderBrief;
 import com.liferay.headless.object.dto.v1_0.Status;
 import com.liferay.headless.object.dto.v1_0.SystemProperties;
+import com.liferay.object.constants.ObjectEntryFolderConstants;
+import com.liferay.object.entry.folder.subscription.util.ObjectEntryFolderSubscriptionUtil;
 import com.liferay.object.service.ObjectEntryFolderLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
@@ -31,6 +34,7 @@ import com.liferay.portal.vulcan.util.LocalizedMapUtil;
 import com.liferay.sharing.model.SharingEntry;
 import com.liferay.sharing.security.permission.SharingEntryAction;
 import com.liferay.sharing.service.SharingEntryLocalService;
+import com.liferay.subscription.service.SubscriptionLocalService;
 import com.liferay.trash.model.TrashEntry;
 import com.liferay.trash.service.TrashEntryLocalService;
 
@@ -68,6 +72,39 @@ public class ObjectEntryFolderDTOConverter
 			objectEntryFolder.getGroupId());
 		com.liferay.object.model.ObjectEntryFolder parentObjectEntryFolder =
 			_getParentObjectEntryFolder(objectEntryFolder);
+
+		boolean featureFlagEnabled = FeatureFlagManagerUtil.isEnabled(
+			objectEntryFolder.getCompanyId(), "LPD-103654");
+
+		boolean directlySubscribed = false;
+
+		if (featureFlagEnabled &&
+			_subscriptionLocalService.isSubscribed(
+				objectEntryFolder.getCompanyId(),
+				dtoConverterContext.getUserId(),
+				com.liferay.object.model.ObjectEntryFolder.class.getName(),
+				objectEntryFolder.getObjectEntryFolderId())) {
+
+			directlySubscribed = true;
+		}
+
+		com.liferay.object.model.ObjectEntryFolder
+			subscribedAncestorObjectEntryFolder = null;
+
+		if (featureFlagEnabled && !directlySubscribed) {
+			subscribedAncestorObjectEntryFolder =
+				ObjectEntryFolderSubscriptionUtil.
+					fetchSubscribedAncestorObjectEntryFolder(
+						objectEntryFolder.getCompanyId(), objectEntryFolder,
+						dtoConverterContext.getUserId());
+		}
+
+		boolean subscribed =
+			directlySubscribed || (subscribedAncestorObjectEntryFolder != null);
+
+		com.liferay.object.model.ObjectEntryFolder
+			finalSubscribedAncestorObjectEntryFolder =
+				subscribedAncestorObjectEntryFolder;
 
 		TrashEntry trashEntry = null;
 
@@ -200,6 +237,11 @@ public class ObjectEntryFolderDTOConverter
 										objectEntryFolder.getStatus())));
 						}
 					});
+				setSubscribed(() -> subscribed);
+				setSubscribedObjectEntryFolderBrief(
+					() -> _getParentObjectEntryFolderBrief(
+						dtoConverterContext,
+						finalSubscribedAncestorObjectEntryFolder));
 				setSystemProperties(
 					() -> {
 						SharingEntry sharingEntry = NestedFieldsSupplier.supply(
@@ -261,6 +303,21 @@ public class ObjectEntryFolderDTOConverter
 				setLabel_i18n(
 					() -> LocalizedMapUtil.getLanguageIdMap(
 						parentObjectEntryFolder.getLabelMap()));
+				setParentObjectEntryFolderId(
+					() -> {
+						long parentParentObjectEntryFolderId =
+							parentObjectEntryFolder.
+								getParentObjectEntryFolderId();
+
+						if (parentParentObjectEntryFolderId ==
+								ObjectEntryFolderConstants.
+									PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT) {
+
+							return null;
+						}
+
+						return parentParentObjectEntryFolderId;
+					});
 				setTitle(parentObjectEntryFolder::getName);
 			}
 		};
@@ -300,6 +357,9 @@ public class ObjectEntryFolderDTOConverter
 
 	@Reference
 	private SharingEntryLocalService _sharingEntryLocalService;
+
+	@Reference
+	private SubscriptionLocalService _subscriptionLocalService;
 
 	@Reference
 	private TrashEntryLocalService _trashEntryLocalService;
