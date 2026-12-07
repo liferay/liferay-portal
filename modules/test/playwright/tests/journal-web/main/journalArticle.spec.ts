@@ -52,6 +52,11 @@ const translateNameAndMetadataFields = async (
 	);
 };
 
+const getFieldsGroupContentField = (value: string) => ({
+	name: 'FieldsGroup',
+	nestedContentFields: [{contentFieldValue: {data: value}, name: 'Text'}],
+});
+
 const setWebContentScope = async (iframe, scope) => {
 	await clickAndExpectToBeVisible({
 		autoClick: true,
@@ -98,6 +103,13 @@ const assetPublisherDeprecationTest = mergeTests(
 	})
 );
 
+const autosaveDisabledTest = mergeTests(
+	baseTest,
+	featureFlagsTest({
+		'LPD-11228': {enabled: false},
+	})
+);
+
 const ckeditor4Test = mergeTests(
 	baseTest,
 	featureFlagsTest({
@@ -124,6 +136,151 @@ const translationAndAutosaveTest = mergeTests(
 );
 
 const privateContentIconTest = mergeTests(baseTest);
+
+autosaveDisabledTest(
+	'Can reorder repeatable fields groups and cancel the reorder',
+	{
+		tag: '@LPD-119827',
+	},
+	async ({apiHelpers, journalEditArticlePage, journalPage, page, site}) => {
+		const structure = await apiHelpers.dataEngine.createStructure(site.id, {
+			availableLanguageIds: ['en_US'],
+			dataDefinitionFields: [
+				{
+					customProperties: {
+						fieldReference: 'FieldsGroup',
+						rows: [{columns: [{fields: ['Text'], size: 12}]}],
+					},
+					defaultValue: {},
+					fieldType: 'fieldset',
+					indexType: 'none',
+					label: {en_US: 'Group'},
+					localizable: false,
+					name: 'FieldsGroup',
+					nestedDataDefinitionFields: [
+						{
+							customProperties: {
+								dataType: 'string',
+								fieldReference: 'Text',
+							},
+							defaultValue: {},
+							fieldType: 'text',
+							indexType: 'keyword',
+							label: {en_US: 'Text'},
+							localizable: true,
+							name: 'Text',
+							repeatable: false,
+							showLabel: true,
+						},
+					],
+					repeatable: true,
+					showLabel: true,
+				},
+			],
+			defaultDataLayout: {
+				dataLayoutPages: [
+					{
+						dataLayoutRows: [
+							{
+								dataLayoutColumns: [
+									{
+										columnSize: 12,
+										fieldNames: ['FieldsGroup'],
+									},
+								],
+							},
+						],
+						description: {en_US: ''},
+						title: {en_US: ''},
+					},
+				],
+				name: {en_US: getRandomString()},
+				paginationMode: 'single-page',
+			},
+			defaultLanguageId: 'en_US',
+			id: '',
+			name: {en_US: getRandomString()},
+		});
+
+		const title = getRandomString();
+
+		await apiHelpers.headlessDelivery.postStructuredContent({
+			contentFields: [
+				getFieldsGroupContentField('Entry 1'),
+				getFieldsGroupContentField('Entry 2'),
+			],
+			contentStructureId: Number(structure.id),
+			datePublished: null,
+			siteId: site.id,
+			title,
+		});
+
+		const textFields = page.getByRole('textbox', {
+			exact: true,
+			name: 'Text',
+		});
+
+		const moveSecondFieldsGroupToTheTop = async () => {
+			const fieldsGroup = page
+				.locator('.lfr-forms__form-view-field-repeatable-dnd')
+				.nth(1);
+
+			await fieldsGroup.hover();
+
+			const dragHandle = fieldsGroup.locator(
+				'.lfr-forms__form-view-field-topbar .inline-item-before'
+			);
+
+			await dragHandle.hover();
+
+			await page.mouse.down();
+
+			const dragHandleBox = await dragHandle.boundingBox();
+
+			await page.mouse.move(dragHandleBox.x, dragHandleBox.y - 20, {
+				steps: 5,
+			});
+
+			const dropTarget = page
+				.locator('.lfr-forms__form-view-ddm-target')
+				.first();
+
+			await dropTarget.hover();
+			await dropTarget.hover({position: {x: 100, y: 8}});
+
+			await page.mouse.up();
+
+			await expect(textFields.first()).toHaveValue('Entry 2');
+			await expect(textFields.nth(1)).toHaveValue('Entry 1');
+		};
+
+		await autosaveDisabledTest.step('Cancel a reorder', async () => {
+			await journalPage.goto(site.friendlyUrlPath);
+
+			await journalEditArticlePage.editArticle(title);
+
+			await moveSecondFieldsGroupToTheTop();
+
+			await page.getByRole('link', {name: 'Cancel'}).click();
+
+			await journalEditArticlePage.editArticle(title);
+
+			await expect(textFields.first()).toHaveValue('Entry 1');
+			await expect(textFields.nth(1)).toHaveValue('Entry 2');
+		});
+
+		await autosaveDisabledTest.step('Publish a reorder', async () => {
+			await moveSecondFieldsGroupToTheTop();
+
+			await journalEditArticlePage.publishArticle(true);
+
+			await journalEditArticlePage.editArticle(title);
+
+			await expect(textFields.first()).toHaveValue('Entry 2');
+			await expect(textFields.nth(1)).toHaveValue('Entry 1');
+		});
+	}
+);
 
 baseTest(
 	'Check permissions when only Owner was given permissions',

@@ -16,15 +16,17 @@ type DataDefinition = {
 
 type DefinitionField = {
 	customProperties: {
-		dataType: 'boolean' | 'double' | 'html' | 'integer' | 'string';
+		dataType?: 'boolean' | 'double' | 'html' | 'integer' | 'string';
 		displayStyle?: 'singleline' | 'multiline';
 		fieldReference: string;
 		options?: Options;
+		rows?: {columns: {fields: string[]; size: number}[]}[];
 	};
 	defaultValue: {[keys: string]: string};
 	fieldType:
 		| 'checkbox'
 		| 'document_library'
+		| 'fieldset'
 		| 'geolocation'
 		| 'image'
 		| 'journal_article'
@@ -36,6 +38,7 @@ type DefinitionField = {
 	label: {[keys: string]: string};
 	localizable: boolean;
 	name: string;
+	nestedDataDefinitionFields?: DefinitionField[];
 	repeatable: boolean;
 	required?: boolean;
 	showLabel: boolean;

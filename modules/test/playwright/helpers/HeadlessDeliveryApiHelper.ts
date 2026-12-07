@@ -539,12 +539,16 @@ export class HeadlessDeliveryApiHelper {
 	}: {
 		categoryIds?: number[];
 		contentFields?: {
-			contentFieldValue:
+			contentFieldValue?:
 				| {data: string}
 				| {geo: {latitude: number; longitude: number}}
 				| {image: {id: number}};
 			contentFieldValue_i18n?: {[key: string]: {data: string}};
 			name: string;
+			nestedContentFields?: {
+				contentFieldValue: {data: string};
+				name: string;
+			}[];
 		}[];
 		contentStructureId: number;
 		datePublished: string;
