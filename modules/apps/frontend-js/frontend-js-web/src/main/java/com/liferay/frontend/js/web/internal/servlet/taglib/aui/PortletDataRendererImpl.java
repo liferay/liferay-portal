@@ -70,35 +70,33 @@ public class PortletDataRendererImpl implements PortletDataRenderer {
 
 		// Write ES prologue
 
-		if (!esImportsMap.isEmpty()) {
-			for (ESImport esImport : esImportsMap.values()) {
-				writer.write("import ");
+		for (ESImport esImport : esImportsMap.values()) {
+			writer.write("import ");
 
-				String symbol = esImport.getSymbol();
-				String alias = esImport.getAlias();
+			String symbol = esImport.getSymbol();
+			String alias = esImport.getAlias();
 
-				if (!Validator.isBlank(symbol)) {
-					writer.write(StringPool.OPEN_CURLY_BRACE);
-					writer.write(symbol);
+			if (!Validator.isBlank(symbol)) {
+				writer.write(StringPool.OPEN_CURLY_BRACE);
+				writer.write(symbol);
 
-					if (!Validator.isBlank(alias) &&
-						!Objects.equals(alias, symbol)) {
+				if (!Validator.isBlank(alias) &&
+					!Objects.equals(alias, symbol)) {
 
-						writer.write(" as ");
-						writer.write(alias);
-					}
-
-					writer.write("} from ");
-				}
-				else if (!Validator.isBlank(alias)) {
+					writer.write(" as ");
 					writer.write(alias);
-					writer.write(" from ");
 				}
 
-				writer.write(StringPool.APOSTROPHE);
-				writer.write(esImport.getModule());
-				writer.write("';\n");
+				writer.write("} from ");
 			}
+			else if (!Validator.isBlank(alias)) {
+				writer.write(alias);
+				writer.write(" from ");
+			}
+
+			writer.write(StringPool.APOSTROPHE);
+			writer.write(esImport.getModule());
+			writer.write("';\n");
 		}
 
 		// Write AMD prologue
