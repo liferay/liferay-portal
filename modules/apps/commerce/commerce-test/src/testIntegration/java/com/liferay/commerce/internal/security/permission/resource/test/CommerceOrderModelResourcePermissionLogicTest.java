@@ -11,6 +11,7 @@ import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.account.service.AccountEntryUserRelLocalService;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.constants.CommerceOrderActionKeys;
+import com.liferay.commerce.constants.CommerceOrderConstants;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
 import com.liferay.commerce.model.CommerceOrder;
@@ -29,6 +30,7 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -84,6 +86,7 @@ public class CommerceOrderModelResourcePermissionLogicTest {
 	}
 
 	@Test
+	@TestInfo("LPD-119529")
 	public void testContains() throws Exception {
 		AccountEntry accountEntry1 = _addAccountEntry(
 			AccountConstants.ACCOUNT_ENTRY_TYPE_GUEST);
@@ -242,6 +245,8 @@ public class CommerceOrderModelResourcePermissionLogicTest {
 				commerceOrder4,
 				_createMockHttpServletRequest(commerceOrder4, null, null), user,
 				ActionKeys.VIEW));
+
+		_testContainsWithPlacedGuestOrder(commerceOrder1, guestUser);
 	}
 
 	private AccountEntry _addAccountEntry(String type) throws Exception {
@@ -334,6 +339,35 @@ public class CommerceOrderModelResourcePermissionLogicTest {
 
 				return null;
 			});
+	}
+
+	private void _testContainsWithPlacedGuestOrder(
+			CommerceOrder commerceOrder, User guestUser)
+		throws Exception {
+
+		MockHttpServletRequest mockHttpServletRequest =
+			_createMockHttpServletRequest(
+				commerceOrder, commerceOrder.getUuid(), null);
+
+		Assert.assertTrue(
+			_contains(
+				commerceOrder, mockHttpServletRequest, guestUser,
+				ActionKeys.UPDATE));
+
+		commerceOrder.setOrderStatus(
+			CommerceOrderConstants.ORDER_STATUS_PENDING);
+
+		commerceOrder = _commerceOrderLocalService.updateCommerceOrder(
+			commerceOrder);
+
+		Assert.assertFalse(
+			_contains(
+				commerceOrder, mockHttpServletRequest, guestUser,
+				ActionKeys.UPDATE));
+		Assert.assertTrue(
+			_contains(
+				commerceOrder, mockHttpServletRequest, guestUser,
+				ActionKeys.VIEW));
 	}
 
 	@Inject
