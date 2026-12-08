@@ -183,11 +183,11 @@ public class SAPEntryScopeDescriptorFinderRegistrator {
 
 		_activationScope.add(
 			bundleContext.registerService(
-				PortalInstanceLifecycleListener.class,
-				new OAuth2JSONWSPortalInstanceLifecycleListener(this), null));
+				ModelListener.class, new SAPEntryModelListener(this), null));
 		_activationScope.add(
 			bundleContext.registerService(
-				ModelListener.class, new SAPEntryModelListener(this), null));
+				PortalInstanceLifecycleListener.class,
+				new OAuth2JSONWSPortalInstanceLifecycleListener(this), null));
 	}
 
 	@Deactivate
