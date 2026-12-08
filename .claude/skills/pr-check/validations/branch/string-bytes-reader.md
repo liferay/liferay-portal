@@ -19,7 +19,7 @@ This validation stands in for a Source Formatter check. Source Formatter catches
 This check is static and needs no build. It reads each changed Java file the branch keeps, drops comments and string literals, and reports each `new ByteArrayInputStream` or `new UnsyncByteArrayInputStream` that starts on a line the branch adds when both of these hold:
 
 - Its argument is the `getBytes` result of a `String`, or a local `byte[]` assigned from one. The receiver of `getBytes` counts as a `String` when it is a literal, a method call on an instance, or a name the file declares as a `String` or does not declare at all. A class name such as `FileUtil` and a name declared with another type do not count.
-- The stream is passed, directly or through the local variable it is assigned to, to a call on this list, matched by the type of its receiver, its name, and its number of arguments, so that only the overloads with a `Reader` or `String` counterpart are reported: `new InputSource(InputStream)`, `Jalopy.setInput(InputStream, String)`, `Json.createParser(InputStream)`, `Json.createReader(InputStream)`, `JsonProvider.createParser(InputStream)`, `JsonProvider.createReader(InputStream)`, `PortletResponseUtil.write(MimeResponse, InputStream)`, `PropertiesUtil.load(InputStream, String)`, `SAXReader.read` and `SAXReaderUtil.read` with one or two arguments, `new StreamSource(InputStream)`, `new StreamSource(InputStream, String)`, `UnsecureSAXReaderUtil.read` with one or two arguments, `WorkflowModelParser.parse(InputStream)`, and `WorkflowModelParser.parse(long, InputStream)`. The type of a receiver is its own name when it starts with an upper case letter, and otherwise the type of its declaration in the file.
+- The stream is passed, directly or through the local variable it is assigned to, to a call on this list, matched by the type of its receiver, its name, and its number of arguments, so that only the overloads with a `Reader` or `String` counterpart are reported: `new InputSource(InputStream)`, `Jalopy.setInput(InputStream, String)`, `Json.createParser(InputStream)`, `Json.createReader(InputStream)`, `JsonProvider.createParser(InputStream)`, `JsonProvider.createReader(InputStream)`, `PortletResponseUtil.write(MimeResponse, InputStream)`, `PropertiesUtil.load(InputStream, String)`, `SAXReader.read` and `SAXReaderUtil.read` with one or two arguments, `new StreamSource(InputStream)`, `new StreamSource(InputStream, String)`, `UnsecureSAXReaderUtil.read` with one or two arguments, `WorkflowModelParser.parse(InputStream)`, and `WorkflowModelParser.parse(long, InputStream)`. The type of a receiver is its own name when it starts with an uppercase letter, and otherwise the type of its declaration in the file.
 
 Consumers that only take an `InputStream`, such as `ConfigurationHandler.read` or `DLAppService.addFileEntry`, are not reported, and neither is a test that feeds a stream on purpose to an API outside the list, such as `StringUtil.read(InputStream)`. Each finding prints as `<path>:<line>: wraps the bytes of a String in an InputStream for <call>, which also takes a Reader or a String`.
 
@@ -204,7 +204,7 @@ SCAN='
 
 			sub(/[[:space:]]*\.[[:space:]]*getBytes.*$/, "", receiver)
 
-			if ((receiver == "") || (receiver ~ /\)$/ && receiver !~ /^[A-Z]/)) {
+			if ((receiver == "") || ((receiver ~ /\)$/) && (receiver !~ /^[A-Z]/))) {
 				return 1
 			}
 
