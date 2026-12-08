@@ -5,6 +5,7 @@
 
 package com.liferay.portal.kernel.model;
 
+import com.liferay.portal.kernel.template.TemplateRestricted;
 import com.liferay.portal.kernel.theme.ThemeCompanyLimit;
 import com.liferay.portal.kernel.theme.ThemeGroupLimit;
 
@@ -23,6 +24,7 @@ import org.osgi.annotation.versioning.ProviderType;
  * @author Raymond Augé
  */
 @ProviderType
+@TemplateRestricted
 public interface Theme extends Comparable<Theme>, Plugin, Serializable {
 
 	public void addSetting(
