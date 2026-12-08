@@ -13,12 +13,16 @@ import com.liferay.commerce.payment.model.CommercePaymentEntry;
 import com.liferay.commerce.payment.service.CommercePaymentEntryService;
 import com.liferay.headless.commerce.admin.payment.dto.v1_0.Payment;
 import com.liferay.headless.commerce.admin.payment.dto.v1_0.Status;
+import com.liferay.headless.commerce.admin.payment.internal.dto.v1_0.util.CreatorUtil;
 import com.liferay.headless.commerce.core.util.LanguageUtils;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.language.LanguageResources;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
+import com.liferay.portal.vulcan.fields.NestedFieldsSupplier;
 
 import java.math.BigDecimal;
 
@@ -80,10 +84,19 @@ public class PaymentDTOConverter
 				setChannelId(commercePaymentEntry::getCommerceChannelId);
 				setComment(commercePaymentEntry::getNote);
 				setCreateDate(commercePaymentEntry::getCreateDate);
+				setCreator(
+					() -> NestedFieldsSupplier.supply(
+						"creator",
+						fieldName -> CreatorUtil.toCreator(
+							_portal,
+							_userLocalService.fetchUser(
+								commercePaymentEntry.getUserId()))));
 				setCurrencyCode(commercePaymentEntry::getCurrencyCode);
 				setCurrencyExternalReferenceCode(
 					commerceCurrency::getExternalReferenceCode);
 				setCurrencyId(commerceCurrency::getCommerceCurrencyId);
+				setDateCreated(commercePaymentEntry::getCreateDate);
+				setDateModified(commercePaymentEntry::getModifiedDate);
 				setErrorMessages(commercePaymentEntry::getErrorMessages);
 				setExternalReferenceCode(
 					commercePaymentEntry::getExternalReferenceCode);
@@ -163,5 +176,11 @@ public class PaymentDTOConverter
 
 	@Reference
 	private Language _language;
+
+	@Reference
+	private Portal _portal;
+
+	@Reference
+	private UserLocalService _userLocalService;
 
 }
