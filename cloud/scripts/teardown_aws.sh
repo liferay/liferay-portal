@@ -36,10 +36,38 @@ function main {
 
 	tear_down "aws" "eks" "${configuration_json_file}"
 
+	_delete_container_insights_log_groups "${configuration_json_file}"
+
 	if has_remote_tfstate "${configuration_json_file}"
 	then
 		_delete_tfstate_bucket "${configuration_json_file}"
 	fi
+}
+
+function _delete_container_insights_log_groups {
+	local configuration_json_file="${1}"
+
+	local region
+
+	region=$(jq --raw-output '.region' "${configuration_json_file}")
+
+	local log_group_names
+
+	log_group_names=$( \
+		aws logs describe-log-groups \
+			--log-group-name-prefix "/aws/containerinsights/$(get_cluster_name "eks" "${configuration_json_file}")/" \
+			--output text \
+			--query 'logGroups[].logGroupName' \
+			--region "${region}")
+
+	local log_group_name
+
+	for log_group_name in ${log_group_names}
+	do
+		echo "Deleting log group ${log_group_name}."
+
+		aws logs delete-log-group --log-group-name "${log_group_name}" --region "${region}"
+	done
 }
 
 function _delete_object_versions {
