@@ -36,7 +36,7 @@ renderResponse.setTitle(userName);
 		<div class="panel-group panel-group-flush">
 			<aui:fieldset>
 				<div class="h4 text-default">
-					<liferay-ui:message arguments="<%= userName %>" key="requested-by-x" />
+					<liferay-ui:message arguments="<%= HtmlUtil.escape(userName) %>" key="requested-by-x" />
 				</div>
 
 				<div class="nameplate">
