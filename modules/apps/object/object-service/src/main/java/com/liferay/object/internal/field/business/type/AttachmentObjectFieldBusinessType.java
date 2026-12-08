@@ -254,19 +254,8 @@ public class AttachmentObjectFieldBusinessType
 			Map<String, Object> values)
 		throws PortalException {
 
-		Map<String, Object> localizedValues = super.getLocalizedValues(
-			groupId, objectField, userId, values);
-
-		if (localizedValues == null) {
-			return null;
-		}
-
-		for (Map.Entry<String, Object> entry : localizedValues.entrySet()) {
-			localizedValues.put(
-				entry.getKey(), _getFileEntryId(entry.getValue()));
-		}
-
-		return localizedValues;
+		return getLocalizedValues(
+			groupId, objectField, userId, values, this::_getFileEntryId);
 	}
 
 	@Override

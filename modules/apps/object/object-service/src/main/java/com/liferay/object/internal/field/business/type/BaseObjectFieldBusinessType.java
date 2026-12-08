@@ -18,6 +18,7 @@ import com.liferay.object.field.setting.util.ObjectFieldSettingUtil;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.model.ObjectFieldSetting;
 import com.liferay.object.service.ObjectFieldSettingLocalService;
+import com.liferay.petra.function.UnsafeFunction;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.petra.string.StringUtil;
@@ -89,6 +90,28 @@ public abstract class BaseObjectFieldBusinessType
 			ObjectFieldBusinessType.super.getProperties(
 				objectField, objectFieldRenderingContext)
 		).build();
+	}
+
+	protected Map<String, Object> getLocalizedValues(
+			Long groupId, ObjectField objectField, Long userId,
+			Map<String, Object> values,
+			UnsafeFunction<Object, Object, PortalException> unsafeFunction)
+		throws PortalException {
+
+		Map<String, Object> localizedValues =
+			ObjectFieldBusinessType.super.getLocalizedValues(
+				groupId, objectField, userId, values);
+
+		if (localizedValues == null) {
+			return null;
+		}
+
+		for (Map.Entry<String, Object> entry : localizedValues.entrySet()) {
+			localizedValues.put(
+				entry.getKey(), unsafeFunction.apply(entry.getValue()));
+		}
+
+		return localizedValues;
 	}
 
 	protected Map<String, String> getObjectFieldSettingsValues(

@@ -75,19 +75,9 @@ public class RichTextObjectFieldBusinessType
 			Map<String, Object> values)
 		throws PortalException {
 
-		Map<String, Object> localizedValues = super.getLocalizedValues(
-			groupId, objectField, userId, values);
-
-		if (localizedValues == null) {
-			return null;
-		}
-
-		for (Map.Entry<String, Object> entry : localizedValues.entrySet()) {
-			localizedValues.put(
-				entry.getKey(), _getValue(objectField, entry.getValue()));
-		}
-
-		return localizedValues;
+		return getLocalizedValues(
+			groupId, objectField, userId, values,
+			value -> _getValue(objectField, value));
 	}
 
 	@Override

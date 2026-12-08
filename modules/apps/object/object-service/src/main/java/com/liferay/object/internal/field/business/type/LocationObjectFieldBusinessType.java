@@ -131,19 +131,8 @@ public class LocationObjectFieldBusinessType
 		throws PortalException {
 
 		if (objectField.isLocalized()) {
-			Map<String, Object> localizedValues = super.getLocalizedValues(
-				null, objectField, userId, values);
-
-			if (localizedValues == null) {
-				return null;
-			}
-
-			for (Map.Entry<String, Object> entry : localizedValues.entrySet()) {
-				localizedValues.put(
-					entry.getKey(), String.valueOf(entry.getValue()));
-			}
-
-			return localizedValues;
+			return getLocalizedValues(
+				null, objectField, userId, values, String::valueOf);
 		}
 
 		return GetterUtil.getObject(
@@ -161,20 +150,9 @@ public class LocationObjectFieldBusinessType
 			Map<String, Object> values)
 		throws PortalException {
 
-		Map<String, Object> localizedValues = super.getLocalizedValues(
-			groupId, objectField, userId, values);
-
-		if (localizedValues == null) {
-			return null;
-		}
-
-		for (Map.Entry<String, Object> entry : localizedValues.entrySet()) {
-			localizedValues.put(
-				entry.getKey(),
-				_getValue(groupId, objectField, entry.getValue()));
-		}
-
-		return localizedValues;
+		return getLocalizedValues(
+			groupId, objectField, userId, values,
+			value -> _getValue(groupId, objectField, value));
 	}
 
 	@Override
