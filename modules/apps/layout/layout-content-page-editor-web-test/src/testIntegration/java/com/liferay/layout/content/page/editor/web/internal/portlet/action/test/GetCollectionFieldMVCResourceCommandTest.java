@@ -419,6 +419,47 @@ public class GetCollectionFieldMVCResourceCommandTest {
 
 		Assert.assertEquals("text1tres", itemJSONObject3.getString("Text1"));
 		Assert.assertEquals("text2tres", itemJSONObject3.getString("Text2"));
+
+		_removeResourcePermission(
+			journalArticle, RoleConstants.GUEST, RoleConstants.SITE_MEMBER);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER))) {
+
+			mockHttpServletRequest =
+				(MockHttpServletRequest)_getHttpServletRequest();
+
+			mockHttpServletRequest.setParameter(
+				"classNameId",
+				String.valueOf(
+					_portal.getClassNameId(JournalArticle.class.getName())));
+			mockHttpServletRequest.setParameter(
+				"classPK", String.valueOf(journalArticle.getResourcePrimKey()));
+
+			jsonObject = _getCollectionFieldsJSONObject(
+				0, false, false, mockHttpServletRequest,
+				LocaleUtil.toLanguageId(LocaleUtil.SPAIN),
+				JSONUtil.put(
+					"fieldName", "Fieldset"
+				).put(
+					"itemSubType", String.valueOf(ddmStructure.getStructureId())
+				).put(
+					"itemType", JournalArticle.class.getName()
+				).put(
+					"key",
+					RepeatableFieldInfoItemCollectionProvider.class.getName()
+				).put(
+					"type",
+					InfoListProviderItemSelectorReturnType.class.getName()
+				).toString(),
+				StringPool.BLANK, StringPool.BLANK, 3, 3, 1, "regular",
+				_segmentsExperienceLocalService.
+					fetchDefaultSegmentsExperienceId(_layout.getPlid()),
+				StringPool.BLANK);
+
+			Assert.assertEquals(0, jsonObject.getInt("length"));
+			Assert.assertEquals(0, jsonObject.getInt("totalNumberOfItems"));
+		}
 	}
 
 	@Test
@@ -707,7 +748,7 @@ public class GetCollectionFieldMVCResourceCommandTest {
 						mockObject, _portal)) {
 
 			MockHttpServletRequest mockHttpServletRequest =
-				new MockHttpServletRequest();
+				(MockHttpServletRequest)_getHttpServletRequest();
 
 			mockHttpServletRequest.setParameter(
 				"classNameId",
@@ -845,6 +886,22 @@ public class GetCollectionFieldMVCResourceCommandTest {
 				_group.getCompanyId(), AssetListEntry.class.getName(),
 				ResourceConstants.SCOPE_INDIVIDUAL,
 				String.valueOf(assetListEntry.getAssetListEntryId()),
+				role.getRoleId(), ActionKeys.VIEW);
+		}
+	}
+
+	private void _removeResourcePermission(
+			JournalArticle journalArticle, String... roleNames)
+		throws Exception {
+
+		for (String roleName : roleNames) {
+			Role role = _roleLocalService.getRole(
+				_group.getCompanyId(), roleName);
+
+			_resourcePermissionLocalService.removeResourcePermission(
+				_group.getCompanyId(), JournalArticle.class.getName(),
+				ResourceConstants.SCOPE_INDIVIDUAL,
+				String.valueOf(journalArticle.getResourcePrimKey()),
 				role.getRoleId(), ActionKeys.VIEW);
 		}
 	}
