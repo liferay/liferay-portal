@@ -1875,6 +1875,10 @@
 		</check>
 	</source-processor>
 	<source-processor name="SHSourceProcessor">
+		<check name="SHMultilineConditionIndentationCheck">
+			<category name="Styling" />
+			<description name="Aligns the continuation lines of multiline conditions under the first test." />
+		</check>
 		<check name="SHSubshellCheck">
 			<category name="Bug Prevention" />
 			<description name="Checks that local variables are not assigned via subshells." />

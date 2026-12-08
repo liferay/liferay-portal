@@ -15,6 +15,11 @@ import org.junit.Test;
 public class SHSourceProcessorTest extends BaseSourceProcessorTestCase {
 
 	@Test
+	public void testIncorrectMultilineConditionIndentation() throws Exception {
+		test("IncorrectMultilineConditionIndentation.testsh");
+	}
+
+	@Test
 	public void testLocalVariablesAssignedViaSubshells() throws Exception {
 		test(
 			SourceProcessorTestParameters.create(

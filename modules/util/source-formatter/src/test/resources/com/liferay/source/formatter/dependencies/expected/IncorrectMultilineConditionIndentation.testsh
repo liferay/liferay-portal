@@ -1,0 +1,30 @@
+#!/bin/bash
+
+function main {
+	if [ -z "${1}" ] ||
+	   [ "${1}" == "--help" ] ||
+	   [ "${1}" == "-h" ]
+	then
+		return
+	fi
+
+	local file
+
+	for file in "${@}"
+	do
+		if [ -f "${file}" ]
+		then
+			echo "${file}"
+		elif [ -d "${file}" ] &&
+			 [ -r "${file}" ]
+		then
+			while [ ! -z "${file}" ] &&
+				  [ "${file}" != "/" ]
+			do
+				file=$(dirname "${file}")
+			done
+		fi
+	done
+}
+
+main "${@}"

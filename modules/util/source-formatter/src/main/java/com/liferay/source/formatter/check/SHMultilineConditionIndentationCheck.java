@@ -1,0 +1,81 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.check;
+
+import com.liferay.petra.string.CharPool;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.util.StringUtil;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * @author Alan Huang
+ */
+public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
+
+	@Override
+	protected String doProcess(
+		String fileName, String absolutePath, String content) {
+
+		StringBundler sb = new StringBundler();
+
+		String indent = null;
+
+		for (String line : content.split(StringPool.NEW_LINE)) {
+			if (indent != null) {
+				sb.append(indent);
+				sb.append(StringUtil.trimLeading(line));
+				sb.append("\n");
+
+				Matcher matcher = _continuationPattern.matcher(line);
+
+				if (!matcher.find()) {
+					indent = null;
+				}
+
+				continue;
+			}
+
+			sb.append(line);
+			sb.append("\n");
+
+			Matcher matcher = _openingLinePattern.matcher(line);
+
+			if (!matcher.find()) {
+				continue;
+			}
+
+			indent = _getIndent(
+				matcher.group(1), matcher.end(2) - matcher.start(2));
+		}
+
+		sb.setIndex(sb.index() - 1);
+
+		return sb.toString();
+	}
+
+	private String _getIndent(String tabs, int width) {
+		StringBundler sb = new StringBundler(tabs);
+
+		for (int i = 0; i < (width / 4); i++) {
+			sb.append(CharPool.TAB);
+		}
+
+		for (int i = 0; i < (width % 4); i++) {
+			sb.append(CharPool.SPACE);
+		}
+
+		return sb.toString();
+	}
+
+	private static final Pattern _continuationPattern = Pattern.compile(
+		"(&&|\\|\\|)( \\\\)?$");
+	private static final Pattern _openingLinePattern = Pattern.compile(
+		"^(\t*)((elif|if|until|while) ).*(&&|\\|\\|)( \\\\)?$");
+
+}
