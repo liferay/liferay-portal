@@ -100,6 +100,16 @@ public class ShipmentSerDes {
 			sb.append("\"");
 		}
 
+		if (shipment.getCreator() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"creator\": ");
+
+			sb.append(String.valueOf(shipment.getCreator()));
+		}
+
 		if (shipment.getCustomFields() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -118,6 +128,36 @@ public class ShipmentSerDes {
 			}
 
 			sb.append("]");
+		}
+
+		if (shipment.getDateCreated() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"dateCreated\": ");
+
+			sb.append("\"");
+
+			sb.append(
+				liferayToJSONDateFormat.format(shipment.getDateCreated()));
+
+			sb.append("\"");
+		}
+
+		if (shipment.getDateModified() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"dateModified\": ");
+
+			sb.append("\"");
+
+			sb.append(
+				liferayToJSONDateFormat.format(shipment.getDateModified()));
+
+			sb.append("\"");
 		}
 
 		if (shipment.getExpectedDate() != null) {
@@ -196,6 +236,26 @@ public class ShipmentSerDes {
 			sb.append("\"orderId\": ");
 
 			sb.append(shipment.getOrderId());
+		}
+
+		if (shipment.getPermissions() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"permissions\": ");
+
+			sb.append("[");
+
+			for (int i = 0; i < shipment.getPermissions().length; i++) {
+				sb.append(shipment.getPermissions()[i]);
+
+				if ((i + 1) < shipment.getPermissions().length) {
+					sb.append(", ");
+				}
+			}
+
+			sb.append("]");
 		}
 
 		if (shipment.getShipmentItems() != null) {
@@ -380,11 +440,36 @@ public class ShipmentSerDes {
 				liferayToJSONDateFormat.format(shipment.getCreateDate()));
 		}
 
+		if (shipment.getCreator() == null) {
+			map.put("creator", null);
+		}
+		else {
+			map.put("creator", String.valueOf(shipment.getCreator()));
+		}
+
 		if (shipment.getCustomFields() == null) {
 			map.put("customFields", null);
 		}
 		else {
 			map.put("customFields", String.valueOf(shipment.getCustomFields()));
+		}
+
+		if (shipment.getDateCreated() == null) {
+			map.put("dateCreated", null);
+		}
+		else {
+			map.put(
+				"dateCreated",
+				liferayToJSONDateFormat.format(shipment.getDateCreated()));
+		}
+
+		if (shipment.getDateModified() == null) {
+			map.put("dateModified", null);
+		}
+		else {
+			map.put(
+				"dateModified",
+				liferayToJSONDateFormat.format(shipment.getDateModified()));
 		}
 
 		if (shipment.getExpectedDate() == null) {
@@ -435,6 +520,13 @@ public class ShipmentSerDes {
 		}
 		else {
 			map.put("orderId", String.valueOf(shipment.getOrderId()));
+		}
+
+		if (shipment.getPermissions() == null) {
+			map.put("permissions", null);
+		}
+		else {
+			map.put("permissions", String.valueOf(shipment.getPermissions()));
 		}
 
 		if (shipment.getShipmentItems() == null) {
@@ -548,7 +640,16 @@ public class ShipmentSerDes {
 			else if (Objects.equals(jsonParserFieldName, "createDate")) {
 				return false;
 			}
+			else if (Objects.equals(jsonParserFieldName, "creator")) {
+				return false;
+			}
 			else if (Objects.equals(jsonParserFieldName, "customFields")) {
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateCreated")) {
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateModified")) {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "expectedDate")) {
@@ -571,6 +672,9 @@ public class ShipmentSerDes {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "orderId")) {
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "permissions")) {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "shipmentItems")) {
@@ -637,6 +741,12 @@ public class ShipmentSerDes {
 						toDate((String)jsonParserFieldValue));
 				}
 			}
+			else if (Objects.equals(jsonParserFieldName, "creator")) {
+				if (jsonParserFieldValue != null) {
+					shipment.setCreator(
+						CreatorSerDes.toDTO((String)jsonParserFieldValue));
+				}
+			}
 			else if (Objects.equals(jsonParserFieldName, "customFields")) {
 				if (jsonParserFieldValue != null) {
 					Object[] jsonParserFieldValues =
@@ -656,6 +766,18 @@ public class ShipmentSerDes {
 					}
 
 					shipment.setCustomFields(customFieldsArray);
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateCreated")) {
+				if (jsonParserFieldValue != null) {
+					shipment.setDateCreated(
+						toDate((String)jsonParserFieldValue));
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateModified")) {
+				if (jsonParserFieldValue != null) {
+					shipment.setDateModified(
+						toDate((String)jsonParserFieldValue));
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "expectedDate")) {
@@ -695,6 +817,26 @@ public class ShipmentSerDes {
 				if (jsonParserFieldValue != null) {
 					shipment.setOrderId(
 						Long.valueOf((String)jsonParserFieldValue));
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "permissions")) {
+				if (jsonParserFieldValue != null) {
+					Object[] jsonParserFieldValues =
+						(Object[])jsonParserFieldValue;
+
+					com.liferay.headless.commerce.admin.shipment.client.
+						permission.Permission[] permissionsArray = new
+						com.liferay.headless.commerce.admin.shipment.client.
+							permission.Permission[jsonParserFieldValues.length];
+
+					for (int i = 0; i < permissionsArray.length; i++) {
+						permissionsArray[i] =
+							com.liferay.headless.commerce.admin.shipment.client.
+								permission.Permission.toDTO(
+									(String)jsonParserFieldValues[i]);
+					}
+
+					shipment.setPermissions(permissionsArray);
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "shipmentItems")) {
@@ -854,4 +996,4 @@ public class ShipmentSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-93113132
+// LIFERAY-REST-BUILDER-HASH:-716453659

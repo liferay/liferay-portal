@@ -158,6 +158,11 @@ public class ServletDataImpl implements ServletData {
 							ShipmentResourceImpl.class,
 							"putShipmentByExternalReferenceCode"));
 					put(
+						"mutation#updateShipmentPermissionsPage",
+						new ObjectValuePair<>(
+							ShipmentResourceImpl.class,
+							"putShipmentPermissionsPage"));
+					put(
 						"mutation#deleteShipmentItem",
 						new ObjectValuePair<>(
 							ShipmentItemResourceImpl.class,
@@ -217,6 +222,11 @@ public class ServletDataImpl implements ServletData {
 						new ObjectValuePair<>(
 							ShipmentResourceImpl.class,
 							"getShipmentByExternalReferenceCode"));
+					put(
+						"query#shipmentPermissions",
+						new ObjectValuePair<>(
+							ShipmentResourceImpl.class,
+							"getShipmentPermissionsPage"));
 					put(
 						"query#shipments",
 						new ObjectValuePair<>(
@@ -296,4 +306,4 @@ public class ServletDataImpl implements ServletData {
 		_shippingAddressResourceComponentServiceObjects;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-8521105
+// LIFERAY-REST-BUILDER-HASH:65090371

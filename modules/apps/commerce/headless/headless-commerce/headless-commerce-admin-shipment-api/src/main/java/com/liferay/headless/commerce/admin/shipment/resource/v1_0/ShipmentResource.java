@@ -61,6 +61,10 @@ public interface ShipmentResource {
 			String externalReferenceCode)
 		throws Exception;
 
+	public Page<com.liferay.portal.vulcan.permission.Permission>
+			getShipmentPermissionsPage(Long shipmentId, String roleNames)
+		throws Exception;
+
 	public Page<Shipment> getShipmentsPage(
 			String search,
 			com.liferay.portal.kernel.search.filter.Filter filter,
@@ -109,6 +113,12 @@ public interface ShipmentResource {
 
 	public Shipment putShipmentByExternalReferenceCode(
 			String externalReferenceCode, Shipment shipment)
+		throws Exception;
+
+	public Page<com.liferay.portal.vulcan.permission.Permission>
+			putShipmentPermissionsPage(
+				Long shipmentId,
+				com.liferay.portal.vulcan.permission.Permission[] permissions)
 		throws Exception;
 
 	public default void setContextAcceptLanguage(
@@ -207,4 +217,4 @@ public interface ShipmentResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1920639001
+// LIFERAY-REST-BUILDER-HASH:-1154816633

@@ -19,6 +19,7 @@ import com.liferay.headless.commerce.admin.shipment.client.dto.v1_0.Shipment;
 import com.liferay.headless.commerce.admin.shipment.client.http.HttpInvoker;
 import com.liferay.headless.commerce.admin.shipment.client.pagination.Page;
 import com.liferay.headless.commerce.admin.shipment.client.pagination.Pagination;
+import com.liferay.headless.commerce.admin.shipment.client.permission.Permission;
 import com.liferay.headless.commerce.admin.shipment.client.resource.v1_0.ShipmentResource;
 import com.liferay.headless.commerce.admin.shipment.client.serdes.v1_0.ShipmentSerDes;
 import com.liferay.oauth2.provider.scope.ScopeChecker;
@@ -32,6 +33,7 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.RoleConstants;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourceActionLocalService;
@@ -41,6 +43,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.JAXRSWhiteboardTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.DateUtil;
@@ -157,6 +160,19 @@ public abstract class BaseShipmentResourceTestCase {
 			PortalUtil.getPortalServerPort(false), "http"
 		).locale(
 			LocaleUtil.getDefault()
+		).build();
+
+		permissionsShipmentResource = ShipmentResource.builder(
+		).authentication(
+			_testCompanyAdminUser.getEmailAddress(),
+			PropsValues.DEFAULT_ADMIN_PASSWORD
+		).endpoint(
+			testCompany.getVirtualHostname(),
+			PortalUtil.getPortalServerPort(false), "http"
+		).locale(
+			LocaleUtil.getDefault()
+		).parameter(
+			"nestedFields", "permissions"
 		).build();
 	}
 
@@ -532,6 +548,13 @@ public abstract class BaseShipmentResourceTestCase {
 
 		assertEquals(postShipment, getShipment);
 		assertValid(getShipment);
+
+		Assert.assertNull(getShipment.getPermissions());
+
+		getShipment = permissionsShipmentResource.getShipment(
+			postShipment.getId());
+
+		Assert.assertNotNull(getShipment.getPermissions());
 	}
 
 	@Test
@@ -839,6 +862,14 @@ public abstract class BaseShipmentResourceTestCase {
 
 		assertEquals(postShipment, getShipment);
 		assertValid(getShipment);
+
+		Assert.assertNull(getShipment.getPermissions());
+
+		getShipment =
+			permissionsShipmentResource.getShipmentByExternalReferenceCode(
+				postShipment.getExternalReferenceCode());
+
+		Assert.assertNotNull(getShipment.getPermissions());
 	}
 
 	protected Shipment testGetShipmentByExternalReferenceCode_addShipment()
@@ -963,6 +994,53 @@ public abstract class BaseShipmentResourceTestCase {
 	}
 
 	@Test
+	public void testGetShipmentPermissionsPage() throws Exception {
+		@SuppressWarnings("PMD.UnusedLocalVariable")
+		Shipment postShipment = testGetShipmentPermissionsPage_addShipment();
+
+		Page<Permission> page = shipmentResource.getShipmentPermissionsPage(
+			postShipment.getId(), RoleConstants.GUEST);
+
+		Assert.assertNotNull(page);
+	}
+
+	protected Shipment testGetShipmentPermissionsPage_addShipment()
+		throws Exception {
+
+		throw new UnsupportedOperationException(
+			"This method needs to be implemented");
+	}
+
+	@Test
+	public void testGraphQLGetShipmentPermissionsPage() throws Exception {
+		@SuppressWarnings("PMD.UnusedLocalVariable")
+		Shipment postShipment =
+			testGraphQLGetShipmentPermissionsPage_addShipment();
+
+		GraphQLField graphQLField = new GraphQLField(
+			"shipmentPermissions",
+			new HashMap<String, Object>() {
+				{
+					put("shipmentId", postShipment.getId());
+				}
+			},
+			new GraphQLField("page"), new GraphQLField("totalCount"));
+
+		JSONObject shipmentPermissionsJSONObject =
+			JSONUtil.getValueAsJSONObject(
+				invokeGraphQLQuery(graphQLField), "JSONObject/data",
+				"JSONObject/shipmentPermissions");
+
+		Assert.assertNotNull(shipmentPermissionsJSONObject);
+	}
+
+	protected Shipment testGraphQLGetShipmentPermissionsPage_addShipment()
+		throws Exception {
+
+		return testGraphQLShipment_addShipment();
+	}
+
+	@Test
 	public void testGetShipmentsPage() throws Exception {
 		Page<Shipment> page = shipmentResource.getShipmentsPage(
 			null, null, Pagination.of(1, 10), null);
@@ -981,6 +1059,17 @@ public abstract class BaseShipmentResourceTestCase {
 		assertContains(shipment1, (List<Shipment>)page.getItems());
 		assertContains(shipment2, (List<Shipment>)page.getItems());
 		assertValid(page, testGetShipmentsPage_getExpectedActions());
+
+		for (Shipment shipment : page.getItems()) {
+			Assert.assertNull(shipment.getPermissions());
+		}
+
+		page = permissionsShipmentResource.getShipmentsPage(
+			null, null, Pagination.of(1, 10), null);
+
+		for (Shipment shipment : page.getItems()) {
+			Assert.assertNotNull(shipment.getPermissions());
+		}
 
 		shipmentResource.deleteShipment(shipment1.getId());
 
@@ -1414,9 +1503,31 @@ public abstract class BaseShipmentResourceTestCase {
 
 		assertEquals(randomShipment, postShipment);
 		assertValid(postShipment);
+
+		Shipment randomPermissionsShipment1 = randomPermissionsShipment();
+
+		Shipment postPermissionsShipment1 = testPostShipment_addShipment(
+			randomPermissionsShipment1);
+
+		Assert.assertNull(postPermissionsShipment1.getPermissions());
+
+		Shipment randomPermissionsShipment2 = randomPermissionsShipment();
+
+		Shipment postPermissionsShipment2 =
+			testPostShipment_addPermissionsShipment(randomPermissionsShipment2);
+
+		Assert.assertNotNull(postPermissionsShipment2.getPermissions());
 	}
 
 	protected Shipment testPostShipment_addShipment(Shipment shipment)
+		throws Exception {
+
+		throw new UnsupportedOperationException(
+			"This method needs to be implemented");
+	}
+
+	protected Shipment testPostShipment_addPermissionsShipment(
+			Shipment shipment)
 		throws Exception {
 
 		throw new UnsupportedOperationException(
@@ -1634,12 +1745,31 @@ public abstract class BaseShipmentResourceTestCase {
 		assertEquals(randomShipment, putShipment);
 		assertValid(putShipment);
 
+		Assert.assertNull(putShipment.getPermissions());
+
 		Shipment getShipment =
 			shipmentResource.getShipmentByExternalReferenceCode(
 				putShipment.getExternalReferenceCode());
 
 		assertEquals(randomShipment, getShipment);
 		assertValid(getShipment);
+
+		Shipment randomPermissionsShipment = randomPermissionsShipment();
+
+		putShipment = shipmentResource.putShipmentByExternalReferenceCode(
+			postShipment.getExternalReferenceCode(), randomPermissionsShipment);
+
+		assertEquals(randomPermissionsShipment, putShipment);
+		assertValid(putShipment);
+
+		Assert.assertNull(putShipment.getPermissions());
+
+		putShipment =
+			permissionsShipmentResource.putShipmentByExternalReferenceCode(
+				postShipment.getExternalReferenceCode(),
+				randomPermissionsShipment);
+
+		Assert.assertNotNull(putShipment.getPermissions());
 
 		Shipment newShipment =
 			testPutShipmentByExternalReferenceCode_createShipment();
@@ -1671,6 +1801,49 @@ public abstract class BaseShipmentResourceTestCase {
 		throws Exception {
 
 		return randomShipment();
+	}
+
+	@Test
+	public void testPutShipmentPermissionsPage() throws Exception {
+		@SuppressWarnings("PMD.UnusedLocalVariable")
+		Shipment shipment = testPutShipmentPermissionsPage_addShipment();
+
+		@SuppressWarnings("PMD.UnusedLocalVariable")
+		com.liferay.portal.kernel.model.Role role = RoleTestUtil.addRole(
+			RoleConstants.TYPE_REGULAR);
+
+		assertHttpResponseStatusCode(
+			200,
+			shipmentResource.putShipmentPermissionsPageHttpResponse(
+				shipment.getId(),
+				new Permission[] {
+					new Permission() {
+						{
+							setActionIds(new String[] {"VIEW"});
+							setRoleName(role.getName());
+						}
+					}
+				}));
+
+		assertHttpResponseStatusCode(
+			404,
+			shipmentResource.putShipmentPermissionsPageHttpResponse(
+				0L,
+				new Permission[] {
+					new Permission() {
+						{
+							setActionIds(new String[] {"-"});
+							setRoleName("-");
+						}
+					}
+				}));
+	}
+
+	protected Shipment testPutShipmentPermissionsPage_addShipment()
+		throws Exception {
+
+		throw new UnsupportedOperationException(
+			"This method needs to be implemented");
 	}
 
 	@Test
@@ -1945,6 +2118,14 @@ public abstract class BaseShipmentResourceTestCase {
 	protected void assertValid(Shipment shipment) throws Exception {
 		boolean valid = true;
 
+		if (shipment.getDateCreated() == null) {
+			valid = false;
+		}
+
+		if (shipment.getDateModified() == null) {
+			valid = false;
+		}
+
 		if (shipment.getId() == null) {
 			valid = false;
 		}
@@ -1978,6 +2159,14 @@ public abstract class BaseShipmentResourceTestCase {
 
 			if (Objects.equals("createDate", additionalAssertFieldName)) {
 				if (shipment.getCreateDate() == null) {
+					valid = false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("creator", additionalAssertFieldName)) {
+				if (shipment.getCreator() == null) {
 					valid = false;
 				}
 
@@ -2030,6 +2219,14 @@ public abstract class BaseShipmentResourceTestCase {
 
 			if (Objects.equals("orderId", additionalAssertFieldName)) {
 				if (shipment.getOrderId() == null) {
+					valid = false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("permissions", additionalAssertFieldName)) {
+				if (shipment.getPermissions() == null) {
 					valid = false;
 				}
 
@@ -2281,10 +2478,42 @@ public abstract class BaseShipmentResourceTestCase {
 				continue;
 			}
 
+			if (Objects.equals("creator", additionalAssertFieldName)) {
+				if (!Objects.deepEquals(
+						shipment1.getCreator(), shipment2.getCreator())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
 			if (Objects.equals("customFields", additionalAssertFieldName)) {
 				if (!Objects.deepEquals(
 						shipment1.getCustomFields(),
 						shipment2.getCustomFields())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("dateCreated", additionalAssertFieldName)) {
+				if (!Objects.deepEquals(
+						shipment1.getDateCreated(),
+						shipment2.getDateCreated())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("dateModified", additionalAssertFieldName)) {
+				if (!Objects.deepEquals(
+						shipment1.getDateModified(),
+						shipment2.getDateModified())) {
 
 					return false;
 				}
@@ -2351,6 +2580,17 @@ public abstract class BaseShipmentResourceTestCase {
 			if (Objects.equals("orderId", additionalAssertFieldName)) {
 				if (!Objects.deepEquals(
 						shipment1.getOrderId(), shipment2.getOrderId())) {
+
+					return false;
+				}
+
+				continue;
+			}
+
+			if (Objects.equals("permissions", additionalAssertFieldName)) {
+				if (!Objects.deepEquals(
+						shipment1.getPermissions(),
+						shipment2.getPermissions())) {
 
 					return false;
 				}
@@ -2662,9 +2902,72 @@ public abstract class BaseShipmentResourceTestCase {
 			return sb.toString();
 		}
 
+		if (entityFieldName.equals("creator")) {
+			throw new IllegalArgumentException(
+				"Invalid entity field " + entityFieldName);
+		}
+
 		if (entityFieldName.equals("customFields")) {
 			throw new IllegalArgumentException(
 				"Invalid entity field " + entityFieldName);
+		}
+
+		if (entityFieldName.equals("dateCreated")) {
+			if (operator.equals("between")) {
+				Date date = shipment.getDateCreated();
+
+				sb = new StringBundler();
+
+				sb.append("(");
+				sb.append(entityFieldName);
+				sb.append(" gt ");
+				sb.append(_format.format(date.getTime() - (2 * Time.SECOND)));
+				sb.append(" and ");
+				sb.append(entityFieldName);
+				sb.append(" lt ");
+				sb.append(_format.format(date.getTime() + (2 * Time.SECOND)));
+				sb.append(")");
+			}
+			else {
+				sb.append(entityFieldName);
+
+				sb.append(" ");
+				sb.append(operator);
+				sb.append(" ");
+
+				sb.append(_format.format(shipment.getDateCreated()));
+			}
+
+			return sb.toString();
+		}
+
+		if (entityFieldName.equals("dateModified")) {
+			if (operator.equals("between")) {
+				Date date = shipment.getDateModified();
+
+				sb = new StringBundler();
+
+				sb.append("(");
+				sb.append(entityFieldName);
+				sb.append(" gt ");
+				sb.append(_format.format(date.getTime() - (2 * Time.SECOND)));
+				sb.append(" and ");
+				sb.append(entityFieldName);
+				sb.append(" lt ");
+				sb.append(_format.format(date.getTime() + (2 * Time.SECOND)));
+				sb.append(")");
+			}
+			else {
+				sb.append(entityFieldName);
+
+				sb.append(" ");
+				sb.append(operator);
+				sb.append(" ");
+
+				sb.append(_format.format(shipment.getDateModified()));
+			}
+
+			return sb.toString();
 		}
 
 		if (entityFieldName.equals("expectedDate")) {
@@ -2823,6 +3126,11 @@ public abstract class BaseShipmentResourceTestCase {
 		}
 
 		if (entityFieldName.equals("orderId")) {
+			throw new IllegalArgumentException(
+				"Invalid entity field " + entityFieldName);
+		}
+
+		if (entityFieldName.equals("permissions")) {
 			throw new IllegalArgumentException(
 				"Invalid entity field " + entityFieldName);
 		}
@@ -3115,6 +3423,8 @@ public abstract class BaseShipmentResourceTestCase {
 				accountId = RandomTestUtil.randomLong();
 				carrier = StringUtil.toLowerCase(RandomTestUtil.randomString());
 				createDate = RandomTestUtil.nextDate();
+				dateCreated = RandomTestUtil.nextDate();
+				dateModified = RandomTestUtil.nextDate();
 				expectedDate = RandomTestUtil.nextDate();
 				externalReferenceCode = StringUtil.toLowerCase(
 					RandomTestUtil.randomString());
@@ -3148,6 +3458,25 @@ public abstract class BaseShipmentResourceTestCase {
 		return randomShipment();
 	}
 
+	protected Shipment randomPermissionsShipment() throws Exception {
+		Shipment shipment = randomShipment();
+
+		com.liferay.portal.kernel.model.Role role = RoleTestUtil.addRole(
+			RoleConstants.TYPE_REGULAR);
+
+		shipment.setPermissions(
+			new Permission[] {
+				new Permission() {
+					{
+						setActionIds(new String[] {"VIEW"});
+						setRoleName(role.getName());
+					}
+				}
+			});
+
+		return shipment;
+	}
+
 	protected final JSONObject waitForFinish(
 			String expectedExecuteStatus, JSONObject jsonObject)
 		throws Exception {
@@ -3173,6 +3502,7 @@ public abstract class BaseShipmentResourceTestCase {
 	protected ShipmentResource shipmentResource;
 	protected ImportTaskResource importTaskResource;
 	protected com.liferay.portal.kernel.model.Group irrelevantGroup;
+	protected ShipmentResource permissionsShipmentResource;
 	protected com.liferay.portal.kernel.model.Company testCompany;
 	protected com.liferay.portal.kernel.model.Group testGroup;
 
@@ -3401,4 +3731,4 @@ public abstract class BaseShipmentResourceTestCase {
 		_vulcanCRUDItemDelegateBuilderRegistry;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2052971496
+// LIFERAY-REST-BUILDER-HASH:-289359511
