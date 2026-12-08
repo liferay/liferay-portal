@@ -276,12 +276,14 @@ public class InfoCollectionProviderSXPBlueprintModelListener
 
 		String assetEntryClassName =
 			AssetEntrySXPBlueprintInfoCollectionProvider.class.getName();
-		String sxpBlueprintClassName = SXPBlueprint.class.getName();
 
 		String assetEntryFromKey = SXPBlueprintInfoCollectionProvider.getKey(
 			assetEntryClassName, fromCompanyId, StringPool.BLANK);
 		String assetEntryToKey = SXPBlueprintInfoCollectionProvider.getKey(
 			assetEntryClassName, toCompanyId, StringPool.BLANK);
+
+		String sxpBlueprintClassName = SXPBlueprint.class.getName();
+
 		String sxpBlueprintFromKey = SXPBlueprintInfoCollectionProvider.getKey(
 			sxpBlueprintClassName, fromCompanyId, StringPool.BLANK);
 		String sxpBlueprintToKey = SXPBlueprintInfoCollectionProvider.getKey(

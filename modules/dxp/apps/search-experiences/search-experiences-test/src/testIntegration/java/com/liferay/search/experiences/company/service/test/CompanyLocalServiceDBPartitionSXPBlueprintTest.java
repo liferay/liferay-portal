@@ -250,17 +250,17 @@ public class CompanyLocalServiceDBPartitionSXPBlueprintTest
 				for (SXPBlueprint sxpBlueprint :
 						Arrays.asList(sxpBlueprint1, sxpBlueprint2)) {
 
-					Assert.assertTrue(
-						data.contains(
-							_fetchInfoCollectionProviderKey(
-								copiedCompanyId,
-								sxpBlueprint.getExternalReferenceCode())));
 					Assert.assertFalse(
 						data.contains(
 							StringBundler.concat(
 								StringPool.UNDERLINE,
 								TestPropsValues.getCompanyId(),
 								StringPool.UNDERLINE,
+								sxpBlueprint.getExternalReferenceCode())));
+					Assert.assertTrue(
+						data.contains(
+							_fetchInfoCollectionProviderKey(
+								copiedCompanyId,
 								sxpBlueprint.getExternalReferenceCode())));
 				}
 
