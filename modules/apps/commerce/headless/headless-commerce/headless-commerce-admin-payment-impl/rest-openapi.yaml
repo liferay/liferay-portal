@@ -17,7 +17,7 @@ components:
         filterQueryParam:
             in: query
             description:
-                OData v4 filter expression that narrows the payment result set. Filterable fields sourced from the payment entity model -- paymentStatus, type, reasonKey, and relatedItemId (the FK to the parent order or subscription, indexed as classPK). Example -- filter=paymentStatus eq 0 and type eq 1.
+                OData v4 filter expression that narrows the payment result set. The filterable fields on Payment are dateCreated, dateModified, externalReferenceCode, paymentStatus, reasonKey, relatedItemId (the FK to the parent order or subscription, indexed as classPK), and type. Example -- filter=paymentStatus eq 0 and type eq 1.
             explode: true
             name: filter
             required: false
@@ -59,6 +59,21 @@ components:
             schema:
                 type: integer
             style: form
+        paymentIdPathParam:
+            in: path
+            description:
+                Internal numeric identifier of the target payment on the permissions paths. It is server assigned and stable across the payment's lifetime.
+            explode: false
+            name: paymentId
+            required: true
+            schema:
+                description:
+                    The payment resource Id
+                example: 30130
+                format: int64
+                minimum: 0
+                type: integer
+            style: simple
         searchQueryParam:
             in: query
             description:
@@ -72,7 +87,7 @@ components:
         sortQueryParam:
             in: query
             description:
-                Sort expression of the form `field:asc` or `field:desc`, comma-separated for multi-field sorting. Sortable fields sourced from the payment entity model -- createDate, id, paymentStatus, reasonKey, relatedItemId, and type.
+                Sort expression of the form `field:asc` or `field:desc`, comma separated for multifield sorting. The sortable fields on Payment are createDate, dateCreated, dateModified, externalReferenceCode, id, paymentStatus, reasonKey, relatedItemId, and type.
             explode: true
             name: sort
             required: false
@@ -80,6 +95,68 @@ components:
                 type: string
             style: form
     schemas:
+        Creator:
+            description:
+                User account that created the entity. Properties follow the [creator](https://schema.org/creator) specification; the batch engine uses `externalReferenceCode` and `id` to keep the original creator on import.
+            properties:
+                additionalName:
+                    description:
+                        The user's additional name, which can be used as a middle name. Read only; taken from the user's middle name.
+                    example: Paul
+                    readOnly: true
+                    type: string
+                contentType:
+                    description:
+                        The type of the referenced content. Read only; always UserAccount, because the creator is always a user.
+                    example: UserAccount
+                    readOnly: true
+                    type: string
+                externalReferenceCode:
+                    description:
+                        The user's external reference code. Read only; the batch engine matches the creator by this code on import.
+                    example: AB-34098-789-N
+                    readOnly: true
+                    type: string
+                familyName:
+                    description:
+                        The user's surname (last name).
+                    example: Smith
+                    readOnly: true
+                    type: string
+                givenName:
+                    description:
+                        The user's first name.
+                    example: John
+                    readOnly: true
+                    type: string
+                id:
+                    description:
+                        The user's ID. Read only; the batch engine falls back to this identifier when the external reference code does not match a user on import.
+                    example: 20132
+                    format: int64
+                    readOnly: true
+                    type: integer
+                image:
+                    description:
+                        A relative URL to the user's profile image. Read only; omitted when the user has no portrait.
+                    example: /image/user_portrait?screenName=john.smith
+                    format: uri
+                    readOnly: true
+                    type: string
+                name:
+                    description:
+                        The user's full name.
+                    example: John Smith
+                    readOnly: true
+                    type: string
+                profileURL:
+                    description:
+                        A relative URL to the user's profile. Read only; resolved from the user's personal site.
+                    example: /web/john.smith
+                    format: uri
+                    readOnly: true
+                    type: string
+            type: object
         Error:
             description:
                 Error envelope returned by the API when a request fails. Carries the HTTP status, an internal error code, a developer-facing error description, and a human-readable message that names the offending input.
@@ -175,6 +252,12 @@ components:
                     format: date-time
                     readOnly: true
                     type: string
+                creator:
+                    allOf:
+                        -   $ref: "#/components/schemas/Creator"
+                    description:
+                        This is the user who created the payment. It is read only and embedded through the `creator` nested field.
+                    readOnly: true
                 currencyCode:
                     description:
                         ISO 4217 three-letter currency code. One of `currencyCode`, `currencyExternalReferenceCode`, or `currencyId` resolves the currency on write.
@@ -192,6 +275,20 @@ components:
                     format: int64
                     minimum: 0
                     type: integer
+                dateCreated:
+                    description:
+                        This is the creation timestamp of the payment in ISO 8601 (UTC). It is read only and set when the payment is first persisted. The OData query parameter can filter and sort by it.
+                    example: 2017-07-21T19:30:00Z
+                    format: date-time
+                    readOnly: true
+                    type: string
+                dateModified:
+                    description:
+                        This is the last modification timestamp of the payment in ISO 8601 (UTC). It is read only and updated on each save. The OData query parameter can filter and sort by it.
+                    example: 2017-07-21T19:30:00Z
+                    format: date-time
+                    readOnly: true
+                    type: string
                 errorMessages:
                     description:
                         Error message returned by the payment gateway when the transaction fails. Populated by the integration on a failed authorization, capture, or refund.
@@ -243,6 +340,10 @@ components:
                 paymentStatusStatus:
                     $ref: "#/components/schemas/Status"
                     readOnly: true
+                permissions:
+                    items:
+                        type: permission
+                    type: array
                 reasonKey:
                     description:
                         Reason code for a refund, or, on a failed payment, the gateway-reported decline reason. Free text driven by the integration vocabulary; on a refund record the value must resolve to a registered refund type. Filterable and sortable via the OData query parameter.
@@ -333,7 +434,7 @@ paths:
     /payments:
         get:
             description:
-                Lists payments visible to the authenticated user as a permission-filtered page. Searches the CommercePaymentEntry index for the current company and applies the OData filter, full-text search, and sort expression. Filterable fields -- paymentStatus, type, reasonKey, relatedItemId. Sortable fields -- createDate, id, paymentStatus, reasonKey, relatedItemId, type. Search is matched against the indexed fields of the entry.
+                Lists payments visible to the authenticated user as a permission filtered page. Searches the CommercePaymentEntry index for the current company and applies the OData filter, full text search, and sort expression. The filterable fields are dateCreated, dateModified, externalReferenceCode, paymentStatus, reasonKey, relatedItemId, and type. The sortable fields are createDate, dateCreated, dateModified, externalReferenceCode, id, paymentStatus, reasonKey, relatedItemId, and type. Search is matched against the indexed fields of the entry.
             operationId: getPaymentsPage
             parameters:
                 -   $ref: "#/components/parameters/filterQueryParam"
@@ -1016,6 +1117,55 @@ paths:
                     description:
                         Unexpected error
             summary: Makes a refund from an existing payment by ID.
+            tags:
+                -   Payment
+    /payments/{paymentId}/permissions:
+        get:
+            description:
+                Lists the role permissions granted on the payment identified by ID. Requires the PERMISSIONS action on the payment.
+            operationId: getPaymentPermissionsPage
+            parameters:
+                -   $ref: "#/components/parameters/paymentIdPathParam"
+                -   in: query
+                    name: fields
+                    schema:
+                        type: string
+                -   in: query
+                    name: restrictFields
+                    schema:
+                        type: string
+                -   in: query
+                    name: roleNames
+                    schema:
+                        type: string
+            responses:
+                204:
+                    content:
+                        application/json: {}
+                        application/xml: {}
+                    description:
+                        The role permissions of the payment.
+            summary: Lists the permissions of a payment by ID.
+            tags:
+                -   Payment
+        put:
+            description:
+                Replaces the role permissions granted on the payment identified by ID. Roles missing from the request lose their individual permissions. Requires the PERMISSIONS action on the payment.
+            operationId: putPaymentPermissionsPage
+            parameters:
+                -   $ref: "#/components/parameters/paymentIdPathParam"
+            requestBody:
+                content:
+                    application/json: {}
+                    application/xml: {}
+            responses:
+                204:
+                    content:
+                        application/json: {}
+                        application/xml: {}
+                    description:
+                        The updated role permissions of the payment.
+            summary: Replaces the permissions of a payment by ID.
             tags:
                 -   Payment
 tags:
