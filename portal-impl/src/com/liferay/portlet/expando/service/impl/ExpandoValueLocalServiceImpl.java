@@ -1690,14 +1690,14 @@ public class ExpandoValueLocalServiceImpl
 			List<ExpandoColumn> columns, List<ExpandoValue> values)
 		throws PortalException {
 
-		Map<Long, ExpandoValue> valuesMap = new HashMap<>();
+		Map<Long, ExpandoValue> valuesMap = HashMap.newHashMap(values.size());
 
 		for (ExpandoValue value : values) {
 			valuesMap.put(value.getColumnId(), value);
 		}
 
-		Map<String, Serializable> attributeValues = new HashMap<>(
-			(int)(columns.size() * 1.4));
+		Map<String, Serializable> attributeValues = HashMap.newHashMap(
+			columns.size());
 
 		for (ExpandoColumn column : columns) {
 			attributeValues.put(
