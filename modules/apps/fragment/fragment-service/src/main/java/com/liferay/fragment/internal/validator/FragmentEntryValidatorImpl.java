@@ -226,7 +226,7 @@ public class FragmentEntryValidatorImpl implements FragmentEntryValidator {
 			JSONArray fieldsJSONArray = fieldSetJSONObject.getJSONArray(
 				"fields");
 
-			Map<String, JSONObject> fieldJSONObjects = new HashMap<>(
+			Map<String, JSONObject> fieldJSONObjects = HashMap.newHashMap(
 				fieldsJSONArray.length());
 
 			for (int j = 0; j < fieldsJSONArray.length(); j++) {

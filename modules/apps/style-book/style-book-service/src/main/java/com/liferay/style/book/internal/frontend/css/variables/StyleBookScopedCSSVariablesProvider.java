@@ -149,7 +149,7 @@ public class StyleBookScopedCSSVariablesProvider
 
 		List<String> keys = ListUtil.fromCollection(jsonObject.keySet());
 
-		Map<String, Integer> priorities = new HashMap<>(keys.size());
+		Map<String, Integer> priorities = HashMap.newHashMap(keys.size());
 
 		for (String key : keys) {
 			JSONObject tokenValueJSONObject = jsonObject.getJSONObject(key);

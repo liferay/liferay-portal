@@ -195,7 +195,8 @@ public class DLAppServiceWhenCopyingAFolderTest extends BaseDLAppTestCase {
 	}
 
 	private Map<String, List<String>> _createFileNamesMap(int foldersCount) {
-		Map<String, List<String>> fileNamesMap = new HashMap<>(foldersCount);
+		Map<String, List<String>> fileNamesMap = HashMap.newHashMap(
+			foldersCount);
 
 		List<String> folderNames = ListUtil.fromArray(
 			RandomTestUtil.randomStrings(foldersCount));

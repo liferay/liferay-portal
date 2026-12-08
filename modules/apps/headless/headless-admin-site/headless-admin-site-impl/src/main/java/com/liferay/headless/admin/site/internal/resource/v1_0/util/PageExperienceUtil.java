@@ -58,7 +58,8 @@ public class PageExperienceUtil {
 			throw new IllegalArgumentException("A page experience is required");
 		}
 
-		Set<String> pageExperienceKeys = new HashSet<>(pageExperiences.length);
+		Set<String> pageExperienceKeys = HashSet.newHashSet(
+			pageExperiences.length);
 
 		PageExperience defaultPageExperience = null;
 

@@ -527,7 +527,7 @@ public class CookiesManagerImpl implements CookiesManager {
 			cookiesMap = new HashMap<>();
 		}
 		else {
-			cookiesMap = new HashMap<>(cookies.length * 4 / 3);
+			cookiesMap = HashMap.newHashMap(cookies.length);
 
 			for (Cookie cookie : cookies) {
 				String cookieName = GetterUtil.getString(cookie.getName());

@@ -64,7 +64,7 @@ public class DDMFormValuesToMapConverterImpl
 		Map<String, DDMFormField> ddmFormFieldsMap =
 			ddmStructure.getFullHierarchyDDMFormFieldsMap(true);
 
-		Map<String, Object> values = new LinkedHashMap<>(
+		Map<String, Object> values = LinkedHashMap.newLinkedHashMap(
 			ddmFormFieldsMap.size());
 
 		for (DDMFormFieldValue ddmFormFieldValue : ddmFormFieldValues) {

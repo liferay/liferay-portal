@@ -87,7 +87,8 @@ public class DisplayContextUtil {
 
 		List<Document> documents = searchResponse.getDocuments();
 
-		Map<Long, Document> ctEntryDocuments = new HashMap<>(documents.size());
+		Map<Long, Document> ctEntryDocuments = HashMap.newHashMap(
+			documents.size());
 
 		for (Document document : documents) {
 			ctEntryDocuments.put(

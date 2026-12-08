@@ -887,7 +887,7 @@ public class SitePageResourceImpl
 			return;
 		}
 
-		Map<String, String[]> modelPermissionsParameterMap = new HashMap<>(
+		Map<String, String[]> modelPermissionsParameterMap = HashMap.newHashMap(
 			pagePermissions.length);
 
 		for (PagePermission pagePermission : pagePermissions) {
