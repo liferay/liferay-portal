@@ -40,7 +40,8 @@ String itemSelectedEventName = commerceAccountItemSelectorViewDisplayContext.get
 
 			<liferay-ui:search-container-column-text
 				cssClass="table-cell-expand"
-				property="name"
+				name="name"
+				value="<%= HtmlUtil.escape(accountEntry.getName()) %>"
 			/>
 
 			<liferay-ui:search-container-column-text
