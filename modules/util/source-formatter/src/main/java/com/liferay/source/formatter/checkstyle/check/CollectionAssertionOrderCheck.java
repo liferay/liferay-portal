@@ -5,6 +5,8 @@
 
 package com.liferay.source.formatter.checkstyle.check;
 
+import com.liferay.petra.string.StringBundler;
+
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 
@@ -39,7 +41,7 @@ public class CollectionAssertionOrderCheck extends BaseCheck {
 			return;
 		}
 
-		String variableName = _getSizeVariableName(detailAST);
+		String variableName = _getCollectionVariableName(detailAST);
 
 		if ((variableName == null) ||
 			Character.isUpperCase(variableName.charAt(0))) {
@@ -56,9 +58,9 @@ public class CollectionAssertionOrderCheck extends BaseCheck {
 		}
 
 		log(
-			detailAST, _MSG_MOVE_SIZE_ASSERTION, variableName,
-			String.valueOf(getStartLineNumber(parentDetailAST)),
-			String.valueOf(lastLineNumber));
+			detailAST, _MSG_MOVE_COLLECTION_ASSERTION,
+			_getCollectionExpression(detailAST, variableName),
+			getStartLineNumber(parentDetailAST), lastLineNumber);
 	}
 
 	private DetailAST _getAssignedValueDetailAST(DetailAST detailAST) {
@@ -93,6 +95,57 @@ public class CollectionAssertionOrderCheck extends BaseCheck {
 		}
 
 		return firstChildDetailAST.getText();
+	}
+
+	private String _getCollectionExpression(
+		DetailAST detailAST, String variableName) {
+
+		DetailAST elistDetailAST = detailAST.findFirstToken(TokenTypes.ELIST);
+
+		DetailAST childDetailAST = elistDetailAST.getLastChild();
+
+		childDetailAST = childDetailAST.getFirstChild();
+
+		if (childDetailAST.getType() == TokenTypes.DOT) {
+			return variableName + ".length";
+		}
+
+		return StringBundler.concat(
+			variableName, ".", getMethodName(childDetailAST), "()");
+	}
+
+	private String _getCollectionVariableName(DetailAST detailAST) {
+		DetailAST elistDetailAST = detailAST.findFirstToken(TokenTypes.ELIST);
+
+		DetailAST childDetailAST = elistDetailAST.getLastChild();
+
+		if (childDetailAST == null) {
+			return null;
+		}
+
+		childDetailAST = childDetailAST.getFirstChild();
+
+		if (childDetailAST.getType() == TokenTypes.DOT) {
+			DetailAST firstChildDetailAST = childDetailAST.getFirstChild();
+			DetailAST lastChildDetailAST = childDetailAST.getLastChild();
+
+			if ((firstChildDetailAST.getType() == TokenTypes.IDENT) &&
+				Objects.equals(lastChildDetailAST.getText(), "length")) {
+
+				return firstChildDetailAST.getText();
+			}
+		}
+		else if (childDetailAST.getType() == TokenTypes.METHOD_CALL) {
+			String methodName = getMethodName(childDetailAST);
+
+			if (methodName.equals("keySet") || methodName.equals("length") ||
+				methodName.equals("size")) {
+
+				return getClassOrVariableName(childDetailAST);
+			}
+		}
+
+		return null;
 	}
 
 	private int _getLastLineNumber(DetailAST detailAST, String variableName) {
@@ -166,38 +219,6 @@ public class CollectionAssertionOrderCheck extends BaseCheck {
 		}
 
 		return lastLineNumber;
-	}
-
-	private String _getSizeVariableName(DetailAST detailAST) {
-		DetailAST elistDetailAST = detailAST.findFirstToken(TokenTypes.ELIST);
-
-		DetailAST childDetailAST = elistDetailAST.getLastChild();
-
-		if (childDetailAST == null) {
-			return null;
-		}
-
-		childDetailAST = childDetailAST.getFirstChild();
-
-		if (childDetailAST.getType() == TokenTypes.DOT) {
-			DetailAST firstChildDetailAST = childDetailAST.getFirstChild();
-			DetailAST lastChildDetailAST = childDetailAST.getLastChild();
-
-			if ((firstChildDetailAST.getType() == TokenTypes.IDENT) &&
-				Objects.equals(lastChildDetailAST.getText(), "length")) {
-
-				return firstChildDetailAST.getText();
-			}
-		}
-		else if (childDetailAST.getType() == TokenTypes.METHOD_CALL) {
-			String methodName = getMethodName(childDetailAST);
-
-			if (methodName.equals("length") || methodName.equals("size")) {
-				return getClassOrVariableName(childDetailAST);
-			}
-		}
-
-		return null;
 	}
 
 	private List<DetailAST> _getTokens(DetailAST detailAST, int tokenType) {
@@ -343,7 +364,7 @@ public class CollectionAssertionOrderCheck extends BaseCheck {
 		return false;
 	}
 
-	private static final String _MSG_MOVE_SIZE_ASSERTION =
-		"size.assertion.move";
+	private static final String _MSG_MOVE_COLLECTION_ASSERTION =
+		"collection.assertion.move";
 
 }

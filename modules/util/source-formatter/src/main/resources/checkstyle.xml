@@ -303,8 +303,8 @@
 		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.CollectionAssertionOrderCheck">
 			<property name="category" value="Styling" />
-			<property name="description" value="Checks that a size assertion in a test comes after the last statement that uses the elements it guards." />
-			<message key="size.assertion.move" value="Move the size assertion of &quot;{0}&quot; at line &quot;{1}&quot; after line &quot;{2}&quot;, where its elements are last used" />
+			<property name="description" value="Checks that an assertion on a whole collection in a test comes after the last statement that uses its elements." />
+			<message key="collection.assertion.move" value="Move the assertion on &quot;{0}&quot; at line &quot;{1}&quot; after line &quot;{2}&quot;, where the elements are last used" />
 		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.CompanyIterationCheck">
 			<property name="category" value="Bug Prevention" />

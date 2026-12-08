@@ -211,6 +211,14 @@ public class CollectionAssertionOrderTest extends TestCase {
 		}
 	}
 
+	public void method19(Map<String, List<String>> actions, boolean indexed) {
+		Assert.assertEquals(Collections.singleton("delete"), actions.keySet());
+
+		_assertNames(actions.get("delete"), "delete");
+
+		Assert.assertTrue(indexed);
+	}
+
 	protected String method17(List<String> items) {
 		Assert.assertEquals(items.toString(), 1, items.size());
 
@@ -219,6 +227,10 @@ public class CollectionAssertionOrderTest extends TestCase {
 
 	private void _assertFile(File file, String name) {
 		Assert.assertEquals(name, file.getName());
+	}
+
+	private void _assertNames(List<String> names, String name) {
+		Assert.assertEquals(name, names.get(0));
 	}
 
 }
