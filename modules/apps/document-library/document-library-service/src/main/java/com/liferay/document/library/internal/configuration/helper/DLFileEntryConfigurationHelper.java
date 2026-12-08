@@ -83,9 +83,6 @@ public class DLFileEntryConfigurationHelper {
 		if (companyId != null) {
 			_companyConfigurationBeans.remove(companyId);
 
-			_groupConfigurationBeans.clear();
-			_groupKeys.clear();
-
 			return;
 		}
 
