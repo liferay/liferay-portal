@@ -42,11 +42,6 @@ public class NodeExecutorRegistryUtilTest {
 
 	@Test
 	public void testGetNodeExecutor() throws Exception {
-		Bundle bundle = FrameworkUtil.getBundle(
-			NodeExecutorRegistryUtilTest.class);
-
-		BundleContext bundleContext = bundle.getBundleContext();
-
 		String key = RandomTestUtil.randomString();
 
 		NodeExecutor nodeExecutor = new NodeExecutor() {
@@ -76,6 +71,11 @@ public class NodeExecutorRegistryUtilTest {
 			}
 
 		};
+
+		Bundle bundle = FrameworkUtil.getBundle(
+			NodeExecutorRegistryUtilTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
 
 		ServiceRegistration<NodeExecutor> serviceRegistration =
 			bundleContext.registerService(
