@@ -1057,10 +1057,10 @@ public class MBMessageLocalServiceImpl extends MBMessageLocalServiceBaseImpl {
 			int status, Comparator<MBMessage> comparator)
 		throws PortalException {
 
-		ClassName classNameObject = _classNameLocalService.fetchClassName(
+		ClassName classNameModel = _classNameLocalService.fetchClassName(
 			className);
 
-		long classNameId = classNameObject.getClassNameId();
+		long classNameId = classNameModel.getClassNameId();
 
 		if (classNameId == 0) {
 			throw new NoSuchClassNameException(
