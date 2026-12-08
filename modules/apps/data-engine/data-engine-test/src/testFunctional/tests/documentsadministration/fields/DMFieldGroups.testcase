@@ -90,6 +90,12 @@ definition {
 			locator1 = "TextInput#TEXT_SPECIFIC",
 			value1 = "Test Text");
 
+		MouseOver(locator1 = "TextInput#TEXT_SPECIFIC");
+
+		WaitForElementNotPresent(
+			key_type = "success",
+			locator1 = "ClayAlertToast#ALERT_TOAST");
+
 		Button.clickPublish();
 
 		Navigator.gotoNavItem(navItem = "Document Types");
@@ -381,15 +387,21 @@ definition {
 
 		DataEngine.addRepeatableField(fieldLabel = "Fields Group");
 
+		WaitForElementPresent(
+			index = 2,
+			key_fieldLabel = "Text",
+			locator1 = "DataEngineRenderer#TEXT_INPUT_INDEXED");
+
 		PortletEntry.publish();
 
 		LexiconEntry.gotoEntryMenuItem(
 			menuItem = "Edit",
 			rowEntry = ${dmDocumentTitle});
 
-		WebContent.viewDuplicatedField(
-			fieldLabel = "Fields Group",
-			totalPortletCount = 2);
+		AssertElementPresent(
+			index = 2,
+			key_fieldLabel = "Text",
+			locator1 = "DataEngineRenderer#TEXT_INPUT_INDEXED");
 	}
 
 }
