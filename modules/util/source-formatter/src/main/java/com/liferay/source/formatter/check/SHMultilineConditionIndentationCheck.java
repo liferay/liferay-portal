@@ -22,11 +22,13 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 	protected String doProcess(
 		String fileName, String absolutePath, String content) {
 
-		StringBundler sb = new StringBundler();
+		String[] lines = content.split(StringPool.NEW_LINE);
+
+		StringBundler sb = new StringBundler(lines.length * 3);
 
 		String expectedIndent = null;
 
-		for (String line : content.split(StringPool.NEW_LINE)) {
+		for (String line : lines) {
 			if (expectedIndent != null) {
 				sb.append(expectedIndent);
 				sb.append(StringUtil.trimLeading(line));
