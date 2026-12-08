@@ -180,8 +180,8 @@ public class LiferayFileItemTest {
 
 		String name = tempFile.getName();
 
-		Assert.assertFalse(name, name.contains(StringPool.PERIOD));
-		Assert.assertTrue(name, name.startsWith("upload_"));
+		Assert.assertFalse(name.contains(StringPool.PERIOD));
+		Assert.assertTrue(name.startsWith("upload_"));
 	}
 
 	@Test
