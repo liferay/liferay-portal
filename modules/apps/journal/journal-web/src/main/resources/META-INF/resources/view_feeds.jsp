@@ -108,7 +108,7 @@ renderResponse.setTitle(LanguageUtil.get(request, "feeds"));
 				<c:when test='<%= Objects.equals(journalFeedsDisplayContext.getDisplayStyle(), "list") %>'>
 					<liferay-ui:search-container-column-text
 						name="id"
-						property="feedId"
+						value="<%= HtmlUtil.escape(feed.getFeedId()) %>"
 					/>
 
 					<liferay-ui:search-container-column-text
