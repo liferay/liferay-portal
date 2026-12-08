@@ -42,6 +42,30 @@ function main {
 	fi
 }
 
+function _delete_tfstate_resource_group {
+	local resource_group_name="${1}"
+
+	if [[ $(az group exists --name "${resource_group_name}") != true ]]
+	then
+		return
+	fi
+
+	local resources_count
+
+	resources_count=$(az resource list --output tsv --query "length(@)" --resource-group "${resource_group_name}")
+
+	if [ ${resources_count} -eq 0 ]
+	then
+		echo "Deleting resource group ${resource_group_name}."
+
+		az group delete --name "${resource_group_name}" --yes
+
+		echo "Resource group ${resource_group_name} was deleted successfully."
+	else
+		echo "Resource group ${resource_group_name} was kept because it still holds other resources."
+	fi
+}
+
 function _delete_tfstate_storage {
 	local configuration_json_file="${1}"
 
@@ -60,6 +84,8 @@ function _delete_tfstate_storage {
 	if ! has_tfstate_storage "${configuration_json_file}"
 	then
 		echo "Storage account ${storage_account_name} does not exist. Skipping the deletion process."
+
+		_delete_tfstate_resource_group "${resource_group_name}"
 
 		return
 	fi
@@ -112,20 +138,7 @@ function _delete_tfstate_storage {
 
 	echo "Storage account ${storage_account_name} was deleted successfully."
 
-	local resource_count
-
-	resource_count=$(az resource list --output tsv --query "length(@)" --resource-group "${resource_group_name}")
-
-	if [ ${resource_count} -eq 0 ]
-	then
-		echo "Deleting resource group ${resource_group_name}."
-
-		az group delete --name "${resource_group_name}" --yes
-
-		echo "Resource group ${resource_group_name} was deleted successfully."
-	else
-		echo "Resource group ${resource_group_name} was kept because it still holds other resources."
-	fi
+	_delete_tfstate_resource_group "${resource_group_name}"
 }
 
 main "${@}"

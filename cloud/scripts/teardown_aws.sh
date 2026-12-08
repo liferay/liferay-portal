@@ -120,7 +120,9 @@ function _delete_tfstate_bucket {
 
 	if ! has_tfstate_storage "${configuration_json_file}"
 	then
-		echo "Bucket ${bucket_name} does not exist. Skipping the deletion process."
+		echo "Bucket ${bucket_name} does not exist. Cleaning up its KMS key."
+
+		_delete_tfstate_kms_key "${bucket_name}" "${region}"
 
 		return
 	fi
