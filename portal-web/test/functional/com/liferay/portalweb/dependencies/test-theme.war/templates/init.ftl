@@ -6,7 +6,6 @@
 
 	layoutSet = layout.getLayoutSet()
 
-	theme_timestamp = themeDisplay.getTheme().getTimestamp()
 	theme_settings = themeDisplay.getThemeSettings()
 
 	root_css_class = languageUtil.get(locale, "lang.dir")
