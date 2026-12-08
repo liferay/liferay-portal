@@ -69,16 +69,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			Long objectEntryId, String emailAddress)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
-
-		CollaboratorUtil.deleteCollaboratorByEmailAddress(
-			objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), contextCompany.getCompanyId(),
-			emailAddress, _sharingEntryService, _ticketLocalService,
-			contextUser, _userLocalService);
+		_deleteCollaboratorByEmailAddress(
+			emailAddress,
+			_objectEntryLocalService.getObjectEntry(objectEntryId));
 	}
 
 	@Override
@@ -103,19 +96,8 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 				String emailAddress)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			externalReferenceCode,
-			CollaboratorUtil.getGroupId(
-				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
-			_objectDefinition.getObjectDefinitionId());
-
-		CollaboratorUtil.deleteCollaboratorByEmailAddress(
-			objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), contextCompany.getCompanyId(),
-			emailAddress, _sharingEntryService, _ticketLocalService,
-			contextUser, _userLocalService);
+		_deleteCollaboratorByEmailAddress(
+			emailAddress, _getObjectEntry(externalReferenceCode, scopeKey));
 	}
 
 	@Override
@@ -372,6 +354,19 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 
 	public void setObjectDefinition(ObjectDefinition objectDefinition) {
 		_objectDefinition = objectDefinition;
+	}
+
+	private void _deleteCollaboratorByEmailAddress(
+			String emailAddress, ObjectEntry objectEntry)
+		throws Exception {
+
+		CollaboratorUtil.deleteCollaboratorByEmailAddress(
+			objectEntry.getModelClassName(),
+			_classNameLocalService.getClassNameId(
+				objectEntry.getModelClassName()),
+			objectEntry.getObjectEntryId(), contextCompany.getCompanyId(),
+			emailAddress, _sharingEntryService, _ticketLocalService,
+			contextUser, _userLocalService);
 	}
 
 	private Collaborator _getCollaborator(
