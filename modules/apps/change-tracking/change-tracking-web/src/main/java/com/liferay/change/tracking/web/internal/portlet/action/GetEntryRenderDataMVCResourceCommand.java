@@ -709,7 +709,8 @@ public class GetEntryRenderDataMVCResourceCommand
 			if (ctCollection.isInProgress()) {
 				JSONArray workflowActionsJSONArray =
 					_getWorkflowActionsJSONArray(
-						ctEntry, rightModel, themeDisplay, resourceResponse);
+						ctCollection, ctEntry, rightModel, resourceResponse,
+						themeDisplay);
 
 				if (workflowActionsJSONArray != null) {
 					jsonObject.put("workflowActions", workflowActionsJSONArray);
@@ -717,7 +718,8 @@ public class GetEntryRenderDataMVCResourceCommand
 			}
 
 			JSONObject workflowDataJSONObject = _getWorkflowDataJSONObject(
-				ctEntry, rightModel, resourceResponse, themeDisplay);
+				ctCollection, ctEntry, rightModel, resourceResponse,
+				themeDisplay);
 
 			if (workflowDataJSONObject != null) {
 				jsonObject.put("workflowData", workflowDataJSONObject);
@@ -1166,11 +1168,12 @@ public class GetEntryRenderDataMVCResourceCommand
 	}
 
 	private <T extends BaseModel<T>> JSONArray _getWorkflowActionsJSONArray(
-			CTEntry ctEntry, T model, ThemeDisplay themeDisplay,
-			ResourceResponse resourceResponse)
+			CTCollection ctCollection, CTEntry ctEntry, T model,
+			ResourceResponse resourceResponse, ThemeDisplay themeDisplay)
 		throws Exception {
 
-		WorkflowTask workflowTask = _getWorkflowTask(ctEntry, model);
+		WorkflowTask workflowTask = _getWorkflowTask(
+			ctCollection, ctEntry, model);
 
 		if (workflowTask == null) {
 			return null;
@@ -1274,15 +1277,12 @@ public class GetEntryRenderDataMVCResourceCommand
 	}
 
 	private <T extends BaseModel<T>> JSONObject _getWorkflowDataJSONObject(
-			CTEntry ctEntry, T model, ResourceResponse resourceResponse,
-			ThemeDisplay themeDisplay)
+			CTCollection ctCollection, CTEntry ctEntry, T model,
+			ResourceResponse resourceResponse, ThemeDisplay themeDisplay)
 		throws Exception {
 
 		long currentCTCollectionId =
 			CTCollectionThreadLocal.getCTCollectionId();
-
-		CTCollection ctCollection = _ctCollectionLocalService.getCTCollection(
-			ctEntry.getCtCollectionId());
 
 		long safeCloseableCTCollectionId = ctEntry.getCtCollectionId();
 
@@ -1302,7 +1302,7 @@ public class GetEntryRenderDataMVCResourceCommand
 					safeCloseableCTCollectionId)) {
 
 			WorkflowInstanceLink workflowInstanceLink =
-				_getWorkflowInstanceLink(ctEntry, model);
+				_getWorkflowInstanceLink(ctCollection, ctEntry, model);
 
 			WorkflowTask workflowTask = _getWorkflowTask(
 				workflowInstanceLink, null);
@@ -1524,7 +1524,8 @@ public class GetEntryRenderDataMVCResourceCommand
 	}
 
 	private <T extends BaseModel<T>> WorkflowInstanceLink
-			_getWorkflowInstanceLink(CTEntry ctEntry, T model)
+			_getWorkflowInstanceLink(
+				CTCollection ctCollection, CTEntry ctEntry, T model)
 		throws Exception {
 
 		long groupId = 0;
@@ -1544,9 +1545,30 @@ public class GetEntryRenderDataMVCResourceCommand
 				modelAttributes.get("resourcePrimKey"));
 		}
 
-		return _workflowInstanceLinkLocalService.fetchWorkflowInstanceLink(
-			ctEntry.getCompanyId(), groupId,
-			_portal.getClassName(ctEntry.getModelClassNameId()), classPK);
+		String className = _portal.getClassName(ctEntry.getModelClassNameId());
+
+		if (ctCollection.getStatus() != WorkflowConstants.STATUS_APPROVED) {
+			return _workflowInstanceLinkLocalService.fetchWorkflowInstanceLink(
+				ctEntry.getCompanyId(), groupId, className, classPK);
+		}
+
+		for (WorkflowInstanceLink workflowInstanceLink :
+				_workflowInstanceLinkLocalService.getWorkflowInstanceLinks(
+					ctEntry.getCompanyId(), groupId, className, classPK)) {
+
+			CTEntry workflowInstanceLinkCTEntry =
+				_ctEntryLocalService.fetchCTEntry(
+					ctCollection.getCtCollectionId(),
+					_classNameLocalService.getClassNameId(
+						WorkflowInstanceLink.class),
+					workflowInstanceLink.getWorkflowInstanceLinkId());
+
+			if (workflowInstanceLinkCTEntry != null) {
+				return workflowInstanceLink;
+			}
+		}
+
+		return null;
 	}
 
 	private String _getWorkflowLogDescriptions(
@@ -1655,11 +1677,11 @@ public class GetEntryRenderDataMVCResourceCommand
 	}
 
 	private <T extends BaseModel<T>> WorkflowTask _getWorkflowTask(
-			CTEntry ctEntry, T model)
+			CTCollection ctCollection, CTEntry ctEntry, T model)
 		throws Exception {
 
 		return _getWorkflowTask(
-			_getWorkflowInstanceLink(ctEntry, model), false);
+			_getWorkflowInstanceLink(ctCollection, ctEntry, model), false);
 	}
 
 	private WorkflowTask _getWorkflowTask(
