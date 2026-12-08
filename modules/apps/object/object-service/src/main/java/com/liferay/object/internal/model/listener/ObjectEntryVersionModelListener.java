@@ -15,8 +15,8 @@ import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectEntryVersionLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
-import com.liferay.object.service.persistence.ObjectEntryPersistence;
 import com.liferay.object.util.comparator.ObjectEntryVersionVersionComparator;
+import com.liferay.petra.function.UnsafeBiConsumer;
 import com.liferay.portal.kernel.audit.AuditMessage;
 import com.liferay.portal.kernel.audit.AuditRouter;
 import com.liferay.portal.kernel.exception.ModelListenerException;
@@ -100,16 +100,11 @@ public class ObjectEntryVersionModelListener
 
 		ObjectEntry headObjectEntry = _objectEntryLocalService.fetchObjectEntry(
 			headObjectEntryId);
-
-		if (headObjectEntry == null) {
-			return;
-		}
-
 		ObjectEntry latestApprovedObjectEntry =
 			_objectEntryLocalService.fetchObjectEntryByHeadObjectEntryId(
 				headObjectEntryId);
 
-		if (!headObjectEntry.isApproved() &&
+		if (((headObjectEntry == null) || !headObjectEntry.isApproved()) &&
 			(latestApprovedObjectEntry == null)) {
 
 			_objectEntryLocalService.addLatestApprovedObjectEntry(
@@ -117,10 +112,158 @@ public class ObjectEntryVersionModelListener
 				headObjectEntryId, objectDefinition, objectEntryFolderId,
 				defaultLanguageId, version, (Map<String, Serializable>)values);
 		}
+	}
+
+	private void _addOrUpdateLatestApprovedObjectEntry(
+			ObjectEntryVersion objectEntryVersion)
+		throws Exception {
+
+		ObjectEntry objectEntry = _objectEntryLocalService.fetchObjectEntry(
+			objectEntryVersion.getObjectEntryId());
+
+		if (objectEntry == null) {
+			if (FeatureFlagManagerUtil.isEnabled(
+					objectEntryVersion.getCompanyId(), "LPD-116183")) {
+
+				_deleteLatestApprovedObjectEntry(objectEntryVersion);
+			}
+
+			return;
+		}
+
+		if (FeatureFlagManagerUtil.isEnabled(
+				objectEntry.getCompanyId(), "LPD-116183") &&
+			objectEntry.isRootDescendantNode()) {
+
+			return;
+		}
+
+		if (objectEntry.isApproved()) {
+			_deleteLatestApprovedObjectEntry(objectEntryVersion);
+
+			return;
+		}
+
+		ObjectEntryVersion latestApprovedObjectEntryVersion =
+			_objectEntryVersionLocalService.
+				fetchLatestApprovedObjectEntryVersion(
+					objectEntry.getObjectEntryId(),
+					ObjectEntryVersionVersionComparator.getInstance(false));
+
+		if (latestApprovedObjectEntryVersion == null) {
+			_deleteLatestApprovedObjectEntry(objectEntryVersion);
+
+			return;
+		}
+
+		ObjectEntry latestApprovedObjectEntry =
+			_objectEntryLocalService.fetchObjectEntryByHeadObjectEntryId(
+				objectEntryVersion.getObjectEntryId());
+
+		if ((latestApprovedObjectEntry != null) &&
+			(latestApprovedObjectEntry.getVersion() !=
+				latestApprovedObjectEntryVersion.getVersion())) {
+
+			_deleteLatestApprovedObjectEntry(objectEntryVersion);
+		}
+
+		ObjectDefinition objectDefinition =
+			_objectDefinitionLocalService.getObjectDefinition(
+				objectEntryVersion.getObjectDefinitionId());
+		Map<String, ?> values = _getValues(latestApprovedObjectEntryVersion);
+
+		_addLatestApprovedObjectEntry(
+			objectEntry.getDefaultLanguageId(), objectEntry.getObjectEntryId(),
+			objectDefinition, objectEntry.getObjectEntryFolderId(), objectEntry,
+			values, latestApprovedObjectEntryVersion.getVersion());
 
 		if (!FeatureFlagManagerUtil.isEnabled(
-				rootObjectEntry.getCompanyId(), "LPD-116183")) {
+				objectEntry.getCompanyId(), "LPD-116183")) {
 
+			return;
+		}
+
+		_forEachRootDescendantNodeObjectEntry(
+			objectDefinition,
+			(relatedObjectDefinition, dtoObjectEntry) -> {
+				Map<String, Object> properties = dtoObjectEntry.getProperties();
+
+				_addLatestApprovedObjectEntry(
+					dtoObjectEntry.getDefaultLanguageId(),
+					GetterUtil.getLong(dtoObjectEntry.getId()),
+					relatedObjectDefinition,
+					GetterUtil.getLong(dtoObjectEntry.getObjectEntryFolderId()),
+					objectEntry, (Map<String, ?>)properties.get("properties"),
+					latestApprovedObjectEntryVersion.getVersion());
+			},
+			values);
+	}
+
+	private void _deleteLatestApprovedObjectEntry(
+			ObjectEntryVersion objectEntryVersion)
+		throws Exception {
+
+		ObjectEntry latestApprovedObjectEntry =
+			_objectEntryLocalService.fetchObjectEntryByHeadObjectEntryId(
+				objectEntryVersion.getObjectEntryId());
+
+		if (latestApprovedObjectEntry == null) {
+			return;
+		}
+
+		ObjectDefinition objectDefinition =
+			_objectDefinitionLocalService.getObjectDefinition(
+				latestApprovedObjectEntry.getObjectDefinitionId());
+
+		if (FeatureFlagManagerUtil.isEnabled(
+				latestApprovedObjectEntry.getCompanyId(), "LPD-116183") &&
+			objectDefinition.isRootNode()) {
+
+			if (latestApprovedObjectEntry.getVersion() !=
+					objectEntryVersion.getVersion()) {
+
+				objectEntryVersion =
+					_objectEntryVersionLocalService.fetchObjectEntryVersion(
+						objectEntryVersion.getObjectEntryId(),
+						latestApprovedObjectEntry.getVersion());
+			}
+
+			if (objectEntryVersion != null) {
+				_forEachRootDescendantNodeObjectEntry(
+					objectDefinition,
+					(relatedObjectDefinition, dtoObjectEntry) -> {
+						ObjectEntry
+							rootDescendantNodeLatestApprovedObjectEntry =
+								_objectEntryLocalService.
+									fetchObjectEntryByHeadObjectEntryId(
+										GetterUtil.getLong(
+											dtoObjectEntry.getId()));
+
+						if (rootDescendantNodeLatestApprovedObjectEntry ==
+								null) {
+
+							return;
+						}
+
+						_objectEntryLocalService.deleteObjectEntry(
+							rootDescendantNodeLatestApprovedObjectEntry);
+					},
+					_getValues(objectEntryVersion));
+			}
+		}
+
+		_objectEntryLocalService.deleteObjectEntry(latestApprovedObjectEntry);
+	}
+
+	private void _forEachRootDescendantNodeObjectEntry(
+			ObjectDefinition objectDefinition,
+			UnsafeBiConsumer
+				<ObjectDefinition, com.liferay.object.rest.dto.v1_0.ObjectEntry,
+				 Exception> unsafeBiConsumer,
+			Map<String, ?> values)
+		throws Exception {
+
+		if (values == null) {
 			return;
 		}
 
@@ -141,131 +284,31 @@ public class ObjectEntryVersionModelListener
 								relatedObjectDefinition.getCompanyId(),
 								objectRelationship.getType());
 
-			for (com.liferay.object.rest.dto.v1_0.ObjectEntry
-					nestedObjectEntry :
-						objectRelationshipElementsParser.parse(
-							objectRelationship,
-							values.get(objectRelationship.getName()))) {
+			for (com.liferay.object.rest.dto.v1_0.ObjectEntry dtoObjectEntry :
+					objectRelationshipElementsParser.parse(
+						objectRelationship,
+						values.get(objectRelationship.getName()))) {
 
-				Map<String, Object> properties =
-					nestedObjectEntry.getProperties();
+				unsafeBiConsumer.accept(
+					relatedObjectDefinition, dtoObjectEntry);
 
-				_addLatestApprovedObjectEntry(
-					nestedObjectEntry.getDefaultLanguageId(),
-					GetterUtil.getLong(nestedObjectEntry.getId()),
-					relatedObjectDefinition,
-					GetterUtil.getLong(
-						nestedObjectEntry.getObjectEntryFolderId()),
-					rootObjectEntry,
-					(Map<String, ?>)properties.get("properties"), version);
+				Map<String, Object> properties = dtoObjectEntry.getProperties();
+
+				_forEachRootDescendantNodeObjectEntry(
+					relatedObjectDefinition, unsafeBiConsumer,
+					(Map<String, ?>)properties.get("properties"));
 			}
 		}
 	}
 
-	private void _addOrUpdateLatestApprovedObjectEntry(
-			ObjectEntryVersion objectEntryVersion)
-		throws Exception {
-
-		ObjectEntry objectEntry = _objectEntryLocalService.fetchObjectEntry(
-			objectEntryVersion.getObjectEntryId());
-
-		if ((objectEntry == null) ||
-			(FeatureFlagManagerUtil.isEnabled(
-				objectEntry.getCompanyId(), "LPD-116183") &&
-			 objectEntry.isRootDescendantNode())) {
-
-			return;
-		}
-
-		if (objectEntry.isApproved()) {
-			_deleteLatestApprovedObjectEntry(
-				objectEntryVersion.getObjectEntryId());
-
-			return;
-		}
-
-		ObjectEntryVersion latestApprovedObjectEntryVersion =
-			_objectEntryVersionLocalService.
-				fetchLatestApprovedObjectEntryVersion(
-					objectEntry.getObjectEntryId(),
-					ObjectEntryVersionVersionComparator.getInstance(false));
-
-		if (latestApprovedObjectEntryVersion == null) {
-			_deleteLatestApprovedObjectEntry(
-				objectEntryVersion.getObjectEntryId());
-
-			return;
-		}
-
-		ObjectEntry latestApprovedObjectEntry =
-			_objectEntryLocalService.fetchObjectEntryByHeadObjectEntryId(
-				objectEntryVersion.getObjectEntryId());
-
-		if ((latestApprovedObjectEntry != null) &&
-			(latestApprovedObjectEntry.getVersion() !=
-				latestApprovedObjectEntryVersion.getVersion())) {
-
-			_deleteLatestApprovedObjectEntry(
-				objectEntryVersion.getObjectEntryId());
-		}
-
-		com.liferay.object.rest.dto.v1_0.ObjectEntry contentObjectEntry =
+	private Map<String, ?> _getValues(ObjectEntryVersion objectEntryVersion) {
+		com.liferay.object.rest.dto.v1_0.ObjectEntry dtoObjectEntry =
 			com.liferay.object.rest.dto.v1_0.ObjectEntry.unsafeToDTO(
-				latestApprovedObjectEntryVersion.getContent());
+				objectEntryVersion.getContent());
 
-		Map<String, Object> properties = contentObjectEntry.getProperties();
+		Map<String, Object> properties = dtoObjectEntry.getProperties();
 
-		_addLatestApprovedObjectEntry(
-			objectEntry.getDefaultLanguageId(), objectEntry.getObjectEntryId(),
-			_objectDefinitionLocalService.getObjectDefinition(
-				objectEntryVersion.getObjectDefinitionId()),
-			objectEntry.getObjectEntryFolderId(), objectEntry,
-			(Map<String, ?>)properties.get("properties"),
-			latestApprovedObjectEntryVersion.getVersion());
-	}
-
-	private void _deleteLatestApprovedObjectEntry(long headObjectEntryId)
-		throws Exception {
-
-		ObjectEntry latestApprovedObjectEntry =
-			_objectEntryLocalService.fetchObjectEntryByHeadObjectEntryId(
-				headObjectEntryId);
-
-		if (latestApprovedObjectEntry == null) {
-			return;
-		}
-
-		ObjectDefinition objectDefinition =
-			_objectDefinitionLocalService.getObjectDefinition(
-				latestApprovedObjectEntry.getObjectDefinitionId());
-
-		if (FeatureFlagManagerUtil.isEnabled(
-				latestApprovedObjectEntry.getCompanyId(), "LPD-116183") &&
-			objectDefinition.isRootNode()) {
-
-			for (ObjectEntry rootDescendantNodeObjectEntry :
-					_objectEntryPersistence.findByRootObjectEntryId(
-						headObjectEntryId)) {
-
-				if (!rootDescendantNodeObjectEntry.isRootDescendantNode()) {
-					continue;
-				}
-
-				ObjectEntry rootDescendantNodeLatestApprovedObjectEntry =
-					_objectEntryLocalService.
-						fetchObjectEntryByHeadObjectEntryId(
-							rootDescendantNodeObjectEntry.getObjectEntryId());
-
-				if (rootDescendantNodeLatestApprovedObjectEntry == null) {
-					continue;
-				}
-
-				_objectEntryLocalService.deleteObjectEntry(
-					rootDescendantNodeLatestApprovedObjectEntry);
-			}
-		}
-
-		_objectEntryLocalService.deleteObjectEntry(latestApprovedObjectEntry);
+		return (Map<String, ?>)properties.get("properties");
 	}
 
 	private void _onAfterRemove(ObjectEntryVersion objectEntryVersion)
@@ -310,9 +353,6 @@ public class ObjectEntryVersionModelListener
 
 	@Reference
 	private ObjectEntryLocalService _objectEntryLocalService;
-
-	@Reference
-	private ObjectEntryPersistence _objectEntryPersistence;
 
 	@Reference
 	private ObjectEntryVersionLocalService _objectEntryVersionLocalService;
