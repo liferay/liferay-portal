@@ -245,21 +245,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			Long objectEntryId, String emailAddress, Collaborator collaborator)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
-
-		_initThemeDisplay(objectEntry.getGroupId());
-
-		return CollaboratorUtil.addOrUpdateCollaboratorByEmailAddress(
-			contextAcceptLanguage, objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaborator,
-			contextCompany.getCompanyId(), _configurationProvider,
-			_collaboratorDTOConverter, _dtoConverterRegistry, emailAddress,
-			objectEntry.getGroupId(), contextHttpServletRequest,
-			_sharingEntryService, _ticketLocalService, contextUriInfo,
-			contextUser, _userGroupLocalService, _userLocalService);
+		return _addOrUpdateCollaboratorByEmailAddress(
+			collaborator, emailAddress,
+			_objectEntryLocalService.getObjectEntry(objectEntryId));
 	}
 
 	@Override
@@ -292,24 +280,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 				String emailAddress, Collaborator collaborator)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			externalReferenceCode,
-			CollaboratorUtil.getGroupId(
-				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
-			_objectDefinition.getObjectDefinitionId());
-
-		_initThemeDisplay(objectEntry.getGroupId());
-
-		return CollaboratorUtil.addOrUpdateCollaboratorByEmailAddress(
-			contextAcceptLanguage, objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaborator,
-			contextCompany.getCompanyId(), _configurationProvider,
-			_collaboratorDTOConverter, _dtoConverterRegistry, emailAddress,
-			objectEntry.getGroupId(), contextHttpServletRequest,
-			_sharingEntryService, _ticketLocalService, contextUriInfo,
-			contextUser, _userGroupLocalService, _userLocalService);
+		return _addOrUpdateCollaboratorByEmailAddress(
+			collaborator, emailAddress,
+			_getObjectEntry(externalReferenceCode, scopeKey));
 	}
 
 	@Override
@@ -341,6 +314,25 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 
 	public void setObjectDefinition(ObjectDefinition objectDefinition) {
 		_objectDefinition = objectDefinition;
+	}
+
+	private Collaborator _addOrUpdateCollaboratorByEmailAddress(
+			Collaborator collaborator, String emailAddress,
+			ObjectEntry objectEntry)
+		throws Exception {
+
+		_initThemeDisplay(objectEntry.getGroupId());
+
+		return CollaboratorUtil.addOrUpdateCollaboratorByEmailAddress(
+			contextAcceptLanguage, objectEntry.getModelClassName(),
+			_classNameLocalService.getClassNameId(
+				objectEntry.getModelClassName()),
+			objectEntry.getObjectEntryId(), collaborator,
+			contextCompany.getCompanyId(), _configurationProvider,
+			_collaboratorDTOConverter, _dtoConverterRegistry, emailAddress,
+			objectEntry.getGroupId(), contextHttpServletRequest,
+			_sharingEntryService, _ticketLocalService, contextUriInfo,
+			contextUser, _userGroupLocalService, _userLocalService);
 	}
 
 	private void _deleteCollaborator(
