@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HashMapDictionary;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
@@ -36,6 +37,7 @@ import java.lang.management.RuntimeMXBean;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Dictionary;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -47,6 +49,9 @@ import javax.management.MBeanServer;
 import javax.management.MalformedObjectNameException;
 import javax.management.ObjectName;
 import javax.management.ReflectionException;
+
+import org.osgi.service.cm.Configuration;
+import org.osgi.service.cm.ConfigurationAdmin;
 
 /**
  * @author Lily Chi
@@ -362,15 +367,34 @@ public class ProductionReadinessCheckUtil {
 
 			boolean mappedFileEnabled = GetterUtil.getBoolean(mappedFile, true);
 
+			Dictionary<String, Object> properties =
+				_getServletContextHelperFactoryProperties();
+
+			boolean jspServletDevelopmentEnabled = GetterUtil.getBoolean(
+				properties.get("jsp.servlet.init.param.development"),
+				GetterUtil.getBoolean(
+					PropsUtil.get("jsp.servlet.init.param.development"), true));
+			boolean jspServletMappedFileEnabled = GetterUtil.getBoolean(
+				properties.get("jsp.servlet.init.param.mappedfile"),
+				GetterUtil.getBoolean(
+					PropsUtil.get("jsp.servlet.init.param.mappedfile"), true));
+
 			return new ProductionReadinessResult.Builder(
 				_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
-				"jsp-engine-settings", !developmentEnabled && !mappedFileEnabled
+				"jsp-engine-settings",
+				!developmentEnabled && !mappedFileEnabled &&
+				!jspServletDevelopmentEnabled && !jspServletMappedFileEnabled
 			).currentValue(
 				StringBundler.concat(
 					"development=", developmentEnabled, ", mappedfile=",
-					mappedFileEnabled)
+					mappedFileEnabled, ", jsp.servlet.init.param.development=",
+					jspServletDevelopmentEnabled,
+					", jsp.servlet.init.param.mappedfile=",
+					jspServletMappedFileEnabled)
 			).recommendedValue(
-				"development=false, mappedfile=false"
+				"development=false, mappedfile=false, " +
+					"jsp.servlet.init.param.development=false, " +
+						"jsp.servlet.init.param.mappedfile=false"
 			).build();
 		}
 		catch (Exception exception) {
@@ -550,6 +574,32 @@ public class ProductionReadinessCheckUtil {
 		return -1;
 	}
 
+	private static Dictionary<String, Object>
+		_getServletContextHelperFactoryProperties() {
+
+		try {
+			ConfigurationAdmin configurationAdmin =
+				_configurationAdminSnapshot.get();
+
+			Configuration[] configurations =
+				configurationAdmin.listConfigurations(
+					"(service.pid=com.liferay.portal.osgi.web.servlet." +
+						"context.helper.internal." +
+							"ServletContextHelperFactoryImpl)");
+
+			if (configurations != null) {
+				return configurations[0].getProperties();
+			}
+		}
+		catch (Exception exception) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(exception);
+			}
+		}
+
+		return new HashMapDictionary<>();
+	}
+
 	private static int _getTomcatMaxThreads() {
 		try {
 			MBeanServer mBeanServer =
@@ -670,6 +720,9 @@ public class ProductionReadinessCheckUtil {
 	private static final Log _log = LogFactoryUtil.getLog(
 		ProductionReadinessCheckUtil.class);
 
+	private static final Snapshot<ConfigurationAdmin>
+		_configurationAdminSnapshot = new Snapshot<>(
+			ProductionReadinessCheckUtil.class, ConfigurationAdmin.class);
 	private static final List<Supplier<ProductionReadinessResult>>
 		_productionReadinessResultSuppliers = List.of(
 			ProductionReadinessCheckUtil::_checkCounterIncrement,
