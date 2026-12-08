@@ -492,6 +492,8 @@ function _uninstall_liferay_platform_base_config_chart {
 		if [ $(date +%s) -ge ${timeout} ]
 		then
 			echo "Argo CD did not delete the Liferay platform root application within ${timeout_minutes} minutes." >&2
+			echo "The teardown stopped before destroying the Kubernetes cluster, so nothing was orphaned." >&2
+			echo "Resolve what blocks the deletion, then run this script again to resume." >&2
 
 			return 1
 		fi
