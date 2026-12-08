@@ -5,14 +5,12 @@ import { APIProvider, Map as GoogleMap } from '@vis.gl/react-google-maps';
 import AdvancedMarkerWithInfoWindow from './AdvancedMarkerWithInfoWindow';
 
 const Map = ({ promoCodeStore }) => {
-	const [activeMarker, setActiveMarker] = useState(null);
 	const [center, setCenter] = useState(null);
 	const [hoveredMarker, setHoveredMarker] = useState(null);
 	const [distributors, setDistributors] = useState(null);
 
 	const handleMarkerClick = (distributorId) => {
-		setActiveMarker(markerId);
-		Liferay.fire('selectDistributor', distributors.find(distributor => distributor.id === distributorId));
+		window.Liferay?.fire('selectDistributor', distributors.find(distributor => distributor.id === distributorId));
 	};
 	const handleMouseOut = () => {
 		setHoveredMarker(null);
@@ -39,7 +37,7 @@ const Map = ({ promoCodeStore }) => {
 	}, []);
 
 	return (
-		distributors && <APIProvider apiKey="YOUR_API_KEY">
+		distributors && center && <APIProvider apiKey="YOUR_API_KEY">
 			<GoogleMap
 				defaultCenter={center}
 				defaultZoom={5}
@@ -53,7 +51,6 @@ const Map = ({ promoCodeStore }) => {
 							hoveredMarker={hoveredMarker}
 							key={distributor.id}
 							onClick={handleMarkerClick}
-							onClose={setActiveMarker}
 							onMouseOver={handleMouseOver}
 							onMouseOut={handleMouseOut}
 							promoCodeStore={promoCodeStore}
