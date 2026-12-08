@@ -62,7 +62,7 @@ public class CPDefinitionOptionValueRelServiceImpl
 				cpDefinitionOptionRelId);
 
 		_checkCommerceCatalog(
-			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.VIEW);
+			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.UPDATE);
 
 		return cpDefinitionOptionValueRelLocalService.
 			addCPDefinitionOptionValueRel(
@@ -83,7 +83,7 @@ public class CPDefinitionOptionValueRelServiceImpl
 				cpDefinitionOptionRelId);
 
 		_checkCommerceCatalog(
-			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.VIEW);
+			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.UPDATE);
 
 		return cpDefinitionOptionValueRelLocalService.
 			addCPDefinitionOptionValueRel(
@@ -105,7 +105,7 @@ public class CPDefinitionOptionValueRelServiceImpl
 				cpDefinitionOptionValueRel.getCPDefinitionOptionRelId());
 
 		_checkCommerceCatalog(
-			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.VIEW);
+			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.UPDATE);
 
 		return cpDefinitionOptionValueRelLocalService.
 			deleteCPDefinitionOptionValueRel(cpDefinitionOptionValueRelId);
@@ -270,7 +270,7 @@ public class CPDefinitionOptionValueRelServiceImpl
 				cpDefinitionOptionRelId);
 
 		_checkCommerceCatalog(
-			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.VIEW);
+			cpDefinitionOptionRel.getCPDefinitionId(), ActionKeys.UPDATE);
 
 		PermissionChecker permissionChecker = getPermissionChecker();
 
