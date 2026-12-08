@@ -19,6 +19,7 @@ import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.change.tracking.sql.CTSQLModeThreadLocal;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -90,21 +91,8 @@ public class ViewRelatedEntriesDisplayContext {
 	public <T extends BaseModel<T>> Map<String, Object> getReactData()
 		throws Exception {
 
-		List<Long> ctEntryIds = ListUtil.fromArray(_ctEntryIds);
-
-		if ((_modelClassNameId > 0) && (_modelClassPK > 0)) {
-			CTEntry ctEntry = _ctEntryLocalService.fetchCTEntry(
-				_ctCollectionId, _modelClassNameId, _modelClassPK);
-
-			if (ctEntry != null) {
-				ctEntryIds.add(ctEntry.getCtEntryId());
-			}
-		}
-
 		Map<Long, List<CTEntry>> relatedCTEntriesMap =
-			_ctCollectionLocalService.getRelatedCTEntriesMap(
-				_ctCollectionId,
-				ListUtil.toLongArray(ctEntryIds, GetterUtil::getLong));
+			_getRelatedCTEntriesMap();
 
 		Set<CTEntry> ctEntries = new HashSet<>();
 
@@ -171,9 +159,11 @@ public class ViewRelatedEntriesDisplayContext {
 				));
 		}
 
+		long[] ctEntryIds = _getSelectedCTEntryIds();
+
 		boolean showWarning = false;
 
-		if ((ctEntryIds.size() == 1) && (nonsystemCTEntriesCount > 1)) {
+		if ((ctEntryIds.length == 1) && (nonsystemCTEntriesCount > 1)) {
 			showWarning = true;
 		}
 
@@ -309,6 +299,34 @@ public class ViewRelatedEntriesDisplayContext {
 		return predicate;
 	}
 
+	private Map<Long, List<CTEntry>> _getRelatedCTEntriesMap()
+		throws PortalException {
+
+		if (_relatedCTEntriesMap != null) {
+			return _relatedCTEntriesMap;
+		}
+
+		_relatedCTEntriesMap = _ctCollectionLocalService.getRelatedCTEntriesMap(
+			_ctCollectionId, _getSelectedCTEntryIds());
+
+		return _relatedCTEntriesMap;
+	}
+
+	private long[] _getSelectedCTEntryIds() {
+		List<Long> ctEntryIds = ListUtil.fromArray(_ctEntryIds);
+
+		if ((_modelClassNameId > 0) && (_modelClassPK > 0)) {
+			CTEntry ctEntry = _ctEntryLocalService.fetchCTEntry(
+				_ctCollectionId, _modelClassNameId, _modelClassPK);
+
+			if (ctEntry != null) {
+				ctEntryIds.add(ctEntry.getCtEntryId());
+			}
+		}
+
+		return ListUtil.toLongArray(ctEntryIds, GetterUtil::getLong);
+	}
+
 	private static final int _BATCH_SIZE = 1000;
 
 	private final long _ctCollectionId;
@@ -319,6 +337,7 @@ public class ViewRelatedEntriesDisplayContext {
 	private final HttpServletRequest _httpServletRequest;
 	private final long _modelClassNameId;
 	private final long _modelClassPK;
+	private Map<Long, List<CTEntry>> _relatedCTEntriesMap;
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;
 	private final ThemeDisplay _themeDisplay;
