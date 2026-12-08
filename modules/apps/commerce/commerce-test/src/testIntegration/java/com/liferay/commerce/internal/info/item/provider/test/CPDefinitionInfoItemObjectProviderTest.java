@@ -10,7 +10,6 @@ import com.liferay.commerce.product.model.CPAttachmentFileEntry;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.model.CommerceCatalog;
-import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.commerce.product.type.simple.constants.SimpleCPTypeConstants;
@@ -120,9 +119,6 @@ public class CPDefinitionInfoItemObjectProviderTest {
 	)
 	private InfoItemObjectProvider<CPAttachmentFileEntry>
 		_cpDefinitionInfoItemObjectProvider;
-
-	@Inject
-	private CPDefinitionLocalService _cpDefinitionLocalService;
 
 	private Group _group;
 

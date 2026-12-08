@@ -34,7 +34,6 @@ import com.liferay.commerce.price.list.test.util.CommercePriceListTestUtil;
 import com.liferay.commerce.pricing.constants.CommercePriceModifierConstants;
 import com.liferay.commerce.pricing.model.CommercePriceModifier;
 import com.liferay.commerce.pricing.model.CommercePricingClass;
-import com.liferay.commerce.pricing.service.CommercePriceModifierLocalService;
 import com.liferay.commerce.pricing.service.CommercePriceModifierRelLocalService;
 import com.liferay.commerce.pricing.service.CommercePricingClassCPDefinitionRelLocalService;
 import com.liferay.commerce.pricing.service.CommercePricingClassLocalService;
@@ -1354,10 +1353,6 @@ public class CommercePricingTest {
 	@Inject
 	private CommercePriceListAccountRelLocalService
 		_commercePriceListAccountRelLocalService;
-
-	@Inject
-	private CommercePriceModifierLocalService
-		_commercePriceModifierLocalService;
 
 	@Inject
 	private CommercePriceModifierRelLocalService

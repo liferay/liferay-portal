@@ -13,7 +13,6 @@ import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPDefinitionTable;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CPDefinitionLocalService;
-import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalServiceUtil;
 import com.liferay.object.constants.ObjectDefinitionConstants;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
@@ -476,9 +475,6 @@ public class ObjectDefinitionUpgradeProcessTest {
 	@Inject
 	private static SystemObjectDefinitionManagerRegistry
 		_systemObjectDefinitionManagerRegistry;
-
-	@Inject
-	private CommerceCatalogLocalService _commerceCatalogLocalService;
 
 	private Company _company;
 

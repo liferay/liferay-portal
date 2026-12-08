@@ -6,7 +6,6 @@
 package com.liferay.commerce.shipment.test;
 
 import com.liferay.account.constants.AccountConstants;
-import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.constants.CommerceShipmentConstants;
 import com.liferay.commerce.context.CommerceContext;
@@ -424,9 +423,6 @@ public class CommerceShipmentItemTest {
 
 	@Rule
 	public FrutillaRule frutillaRule = new FrutillaRule();
-
-	@Inject
-	private AccountEntryLocalService _accountEntryLocalService;
 
 	@DeleteAfterTestRun
 	private CommerceChannel _commerceChannel;

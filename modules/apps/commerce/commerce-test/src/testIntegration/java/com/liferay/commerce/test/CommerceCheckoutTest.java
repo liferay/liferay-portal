@@ -29,8 +29,6 @@ import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.order.engine.CommerceOrderEngine;
-import com.liferay.commerce.price.list.service.CommercePriceEntryLocalService;
-import com.liferay.commerce.price.list.service.CommercePriceListLocalService;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CommerceCatalog;
@@ -843,12 +841,6 @@ public class CommerceCheckoutTest {
 
 	@Inject
 	private CommerceOrderItemLocalService _commerceOrderItemLocalService;
-
-	@Inject
-	private CommercePriceEntryLocalService _commercePriceEntryLocalService;
-
-	@Inject
-	private CommercePriceListLocalService _commercePriceListLocalService;
 
 	private Company _company;
 

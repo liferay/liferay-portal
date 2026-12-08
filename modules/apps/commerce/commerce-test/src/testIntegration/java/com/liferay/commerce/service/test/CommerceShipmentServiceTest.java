@@ -39,7 +39,6 @@ import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -520,9 +519,6 @@ public class CommerceShipmentServiceTest {
 
 	@Inject
 	private CommerceShipmentService _commerceShipmentService;
-
-	@Inject
-	private CompanyLocalService _companyLocalService;
 
 	@Inject
 	private ResourcePermissionLocalService _resourcePermissionLocalService;

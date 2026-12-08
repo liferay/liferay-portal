@@ -18,7 +18,6 @@ import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.order.engine.CommerceOrderEngine;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CommerceChannel;
-import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.shipment.test.util.CommerceShipmentTestUtil;
@@ -27,7 +26,6 @@ import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.rule.Sync;
@@ -409,10 +407,6 @@ public class OrderStockManagementTest {
 	public FrutillaRule frutillaRule = new FrutillaRule();
 
 	private CommerceChannel _commerceChannel;
-
-	@Inject
-	private CommerceChannelLocalService _commerceChannelLocalService;
-
 	private CommerceCurrency _commerceCurrency;
 
 	@Inject
@@ -434,8 +428,5 @@ public class OrderStockManagementTest {
 	private Group _group;
 
 	private User _user;
-
-	@Inject
-	private UserLocalService _userLocalService;
 
 }

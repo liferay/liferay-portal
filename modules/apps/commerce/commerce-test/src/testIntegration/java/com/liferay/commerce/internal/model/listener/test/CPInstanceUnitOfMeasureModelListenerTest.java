@@ -11,7 +11,6 @@ import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
-import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
 import com.liferay.commerce.product.model.CommerceCatalog;
@@ -371,9 +370,6 @@ public class CPInstanceUnitOfMeasureModelListenerTest {
 
 	@Inject
 	private CommerceOrderLocalService _commerceOrderLocalService;
-
-	@DeleteAfterTestRun
-	private CommercePriceList _commercePriceList;
 
 	@DeleteAfterTestRun
 	private CPInstance _cpInstance;

@@ -28,7 +28,6 @@ import com.liferay.commerce.discount.test.util.CommerceDiscountTestUtil;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.order.engine.CommerceOrderEngine;
-import com.liferay.commerce.price.CommerceOrderPriceCalculation;
 import com.liferay.commerce.price.CommerceProductPrice;
 import com.liferay.commerce.price.CommerceProductPriceCalculation;
 import com.liferay.commerce.price.list.model.CommercePriceEntry;
@@ -866,9 +865,6 @@ public class CommerceDiscountUsageTest {
 
 	@Inject
 	private CommerceOrderLocalService _commerceOrderLocalService;
-
-	@Inject
-	private CommerceOrderPriceCalculation _commerceOrderPriceCalculation;
 
 	private final List<CommerceOrder> _commerceOrders = new ArrayList<>();
 

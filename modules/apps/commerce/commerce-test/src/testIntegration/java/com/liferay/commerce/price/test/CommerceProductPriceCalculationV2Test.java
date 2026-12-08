@@ -26,7 +26,6 @@ import com.liferay.commerce.price.list.test.util.CommercePriceEntryTestUtil;
 import com.liferay.commerce.price.list.test.util.CommercePriceListTestUtil;
 import com.liferay.commerce.pricing.constants.CommercePriceModifierConstants;
 import com.liferay.commerce.pricing.model.CommercePriceModifier;
-import com.liferay.commerce.pricing.service.CommercePriceModifierLocalService;
 import com.liferay.commerce.pricing.service.CommercePriceModifierRelLocalService;
 import com.liferay.commerce.product.constants.CPConstants;
 import com.liferay.commerce.product.model.CPDefinition;
@@ -35,7 +34,6 @@ import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.option.CommerceOptionValue;
-import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.commerce.product.test.util.CommerceProductTestUtil;
@@ -2039,19 +2037,11 @@ public class CommerceProductPriceCalculationV2Test {
 	private CommercePriceListLocalService _commercePriceListLocalService;
 
 	@Inject
-	private CommercePriceModifierLocalService
-		_commercePriceModifierLocalService;
-
-	@Inject
 	private CommercePriceModifierRelLocalService
 		_commercePriceModifierRelLocalService;
 
 	@Inject
 	private CommerceProductPriceCalculation _commerceProductPriceCalculation;
-
-	@Inject
-	private CPInstanceUnitOfMeasureLocalService
-		_cpInstanceUnitOfMeasureLocalService;
 
 	private Group _group;
 	private ServiceContext _serviceContext;

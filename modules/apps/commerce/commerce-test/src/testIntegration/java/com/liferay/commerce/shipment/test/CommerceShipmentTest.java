@@ -34,8 +34,6 @@ import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CommerceChannel;
 import com.liferay.commerce.product.service.CPConfigurationEntryLocalService;
-import com.liferay.commerce.product.service.CPDefinitionLocalService;
-import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.service.CommerceChannelRelLocalService;
 import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.commerce.service.CommerceOrderItemLocalService;
@@ -59,7 +57,6 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.settings.FallbackKeysSettingsUtil;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.settings.ModifiableSettings;
@@ -1213,20 +1210,11 @@ public class CommerceShipmentTest {
 	@Inject
 	private CPConfigurationEntryLocalService _cpConfigurationEntryLocalService;
 
-	@Inject
-	private CPDefinitionLocalService _cpDefinitionLocalService;
-
-	@Inject
-	private CPInstanceLocalService _cpInstanceLocalService;
-
 	private Group _group;
 
 	@Inject
 	private Portal _portal;
 
 	private User _user;
-
-	@Inject
-	private UserLocalService _userLocalService;
 
 }

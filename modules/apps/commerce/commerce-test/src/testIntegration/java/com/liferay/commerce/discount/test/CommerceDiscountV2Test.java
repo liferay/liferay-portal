@@ -7,7 +7,6 @@ package com.liferay.commerce.discount.test;
 
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountGroup;
-import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.commerce.account.test.util.CommerceAccountTestUtil;
@@ -51,7 +50,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -1878,9 +1876,6 @@ public class CommerceDiscountV2Test {
 	@DeleteAfterTestRun
 	private AccountEntry _accountEntry;
 
-	@Inject
-	private AccountEntryLocalService _accountEntryLocalService;
-
 	@DeleteAfterTestRun
 	private AccountEntry _businessAccountEntry;
 
@@ -1919,8 +1914,5 @@ public class CommerceDiscountV2Test {
 
 	private Group _group;
 	private User _user;
-
-	@Inject
-	private UserLocalService _userLocalService;
 
 }

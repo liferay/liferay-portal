@@ -14,7 +14,6 @@ import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.commerce.product.model.CommerceChannel;
-import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
@@ -195,9 +194,6 @@ public class CommerceOrderLayoutDisplayPageProviderTest {
 						_commerceOrder.getExternalReferenceCode(),
 						groupExternalReferenceCode))));
 	}
-
-	@Inject
-	private CommerceCatalogLocalService _commerceCatalogLocalService;
 
 	@Inject
 	private CommerceChannelLocalService _commerceChannelLocalService;

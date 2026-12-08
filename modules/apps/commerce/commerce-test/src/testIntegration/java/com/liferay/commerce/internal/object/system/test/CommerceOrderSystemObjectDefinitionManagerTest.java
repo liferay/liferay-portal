@@ -8,12 +8,10 @@ package com.liferay.commerce.internal.object.system.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
-import com.liferay.commerce.inventory.service.CommerceInventoryBookedQuantityLocalService;
 import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.attributes.provider.CommerceModelAttributesProvider;
 import com.liferay.commerce.order.engine.CommerceOrderEngine;
 import com.liferay.commerce.product.model.CommerceChannel;
-import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.service.CommerceOrderLocalService;
 import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.object.model.ObjectDefinition;
@@ -177,15 +175,8 @@ public class CommerceOrderSystemObjectDefinitionManagerTest {
 	@DeleteAfterTestRun
 	private CommerceChannel _commerceChannel;
 
-	@Inject
-	private CommerceChannelLocalService _commerceChannelLocalService;
-
 	@DeleteAfterTestRun
 	private CommerceCurrency _commerceCurrency;
-
-	@Inject
-	private CommerceInventoryBookedQuantityLocalService
-		_commerceInventoryBookedQuantityLocalService;
 
 	@Inject
 	private CommerceModelAttributesProvider _commerceModelAttributesProvider;

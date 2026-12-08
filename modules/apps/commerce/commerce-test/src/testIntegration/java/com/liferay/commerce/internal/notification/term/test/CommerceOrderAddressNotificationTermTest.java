@@ -16,7 +16,6 @@ import com.liferay.commerce.test.util.CommerceTestUtil;
 import com.liferay.notification.context.NotificationContextBuilder;
 import com.liferay.notification.term.evaluator.NotificationTermEvaluatorTracker;
 import com.liferay.notification.type.util.NotificationTypeUtil;
-import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
@@ -170,8 +169,5 @@ public class CommerceOrderAddressNotificationTermTest {
 
 	@Inject
 	private NotificationTermEvaluatorTracker _notificationTermEvaluatorTracker;
-
-	@Inject
-	private ObjectDefinitionLocalService _objectDefinitionLocalService;
 
 }

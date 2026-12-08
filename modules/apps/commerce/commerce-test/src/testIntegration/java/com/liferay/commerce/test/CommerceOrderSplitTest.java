@@ -50,7 +50,6 @@ import com.liferay.commerce.shipment.test.util.CommerceShipmentTestUtil;
 import com.liferay.commerce.test.util.CommerceInventoryTestUtil;
 import com.liferay.commerce.test.util.CommerceShipmentItemTestUtil;
 import com.liferay.commerce.test.util.CommerceTestUtil;
-import com.liferay.object.action.trigger.ObjectActionTriggerRegistry;
 import com.liferay.object.constants.ObjectActionConstants;
 import com.liferay.object.model.ObjectAction;
 import com.liferay.object.model.ObjectDefinition;
@@ -1151,9 +1150,6 @@ public class CommerceOrderSplitTest {
 
 	@Inject
 	private ObjectActionLocalService _objectActionLocalService;
-
-	@Inject
-	private ObjectActionTriggerRegistry _objectActionTriggerRegistry;
 
 	private final List<ObjectAction> _objectActions = new ArrayList<>();
 
