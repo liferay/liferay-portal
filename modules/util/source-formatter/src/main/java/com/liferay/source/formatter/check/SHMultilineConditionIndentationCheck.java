@@ -46,14 +46,22 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 			sb.append(line);
 			sb.append(StringPool.NEW_LINE);
 
-			Matcher matcher = _multilineConditionPattern.matcher(line);
+			Matcher matcher = _conditionContinuationPattern.matcher(line);
 
 			if (!matcher.find()) {
 				continue;
 			}
 
+			matcher = _conditionKeywordPattern.matcher(line);
+
+			if (!matcher.find()) {
+				continue;
+			}
+
+			String keyword = matcher.group(2);
+
 			expectedIndent = _getExpectedIndent(
-				matcher.group(1), matcher.end(2) - matcher.start(2));
+				matcher.group(1), keyword.length() + 1);
 		}
 
 		if (sb.index() > 0) {
@@ -79,7 +87,7 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 
 	private static final Pattern _conditionContinuationPattern =
 		Pattern.compile("(&&|\\|\\|)( \\\\)?$");
-	private static final Pattern _multilineConditionPattern = Pattern.compile(
-		"^(\t*)((elif|if|until|while) ).*(&&|\\|\\|)( \\\\)?$");
+	private static final Pattern _conditionKeywordPattern = Pattern.compile(
+		"^(\t*)(elif|if|until|while) ");
 
 }
