@@ -199,6 +199,34 @@ public class DLFileEntryConfigurationProviderTest {
 	}
 
 	@Test
+	public void testGetGroupMaxNumberOfPagesAfterCompanyConfigurationDeletion()
+		throws Exception {
+
+		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
+				new ConfigurationTemporarySwapper(
+					_CONFIGURATION_CLASS_NAME, _createDictionary(10, 1000))) {
+
+			_withGroupConfiguration(
+				2, 10,
+				() -> {
+					_withCompanyConfiguration(
+						5, 100,
+						() -> Assert.assertEquals(
+							2,
+							_dlFileEntryConfigurationProvider.
+								getGroupMaxNumberOfPages(
+									TestPropsValues.getGroupId())));
+
+					Assert.assertEquals(
+						2,
+						_dlFileEntryConfigurationProvider.
+							getGroupMaxNumberOfPages(
+								TestPropsValues.getGroupId()));
+				});
+		}
+	}
+
+	@Test
 	public void testGetGroupValuesCompanyLimited() throws Exception {
 		try (ConfigurationTemporarySwapper configurationTemporarySwapper =
 				new ConfigurationTemporarySwapper(
