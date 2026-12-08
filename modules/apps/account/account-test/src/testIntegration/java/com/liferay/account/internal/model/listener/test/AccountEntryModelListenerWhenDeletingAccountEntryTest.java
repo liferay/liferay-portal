@@ -20,7 +20,6 @@ import com.liferay.account.service.test.util.AccountGroupTestUtil;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DataGuard;
 import com.liferay.portal.kernel.test.util.OrganizationTestUtil;
@@ -163,8 +162,5 @@ public class AccountEntryModelListenerWhenDeletingAccountEntryTest {
 
 	@Inject
 	private AccountRoleLocalService _accountRoleLocalService;
-
-	@Inject
-	private RoleLocalService _roleLocalService;
 
 }

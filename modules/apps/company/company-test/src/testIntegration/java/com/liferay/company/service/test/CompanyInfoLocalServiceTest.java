@@ -6,7 +6,6 @@
 package com.liferay.company.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.counter.kernel.service.CounterLocalService;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.encryptor.Encryptor;
 import com.liferay.portal.kernel.model.Company;
@@ -121,9 +120,6 @@ public class CompanyInfoLocalServiceTest {
 
 	@Inject
 	private CompanyInfoLocalService _companyInfoLocalService;
-
-	@Inject
-	private CounterLocalService _counterLocalService;
 
 	@Inject
 	private Encryptor _encryptor;

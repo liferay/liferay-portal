@@ -9,10 +9,7 @@ import com.liferay.account.constants.AccountActionKeys;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountGroup;
 import com.liferay.account.model.AccountRole;
-import com.liferay.account.service.AccountEntryLocalService;
-import com.liferay.account.service.AccountEntryUserRelLocalService;
 import com.liferay.account.service.AccountGroupLocalService;
-import com.liferay.account.service.AccountGroupRelLocalService;
 import com.liferay.account.service.AccountRoleLocalService;
 import com.liferay.account.service.test.util.AccountEntryArgs;
 import com.liferay.account.service.test.util.AccountEntryTestUtil;
@@ -25,7 +22,6 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
@@ -140,12 +136,6 @@ public class AccountGroupModelResourcePermissionTest {
 	}
 
 	@Inject
-	private AccountEntryLocalService _accountEntryLocalService;
-
-	@Inject
-	private AccountEntryUserRelLocalService _accountEntryUserRelLocalService;
-
-	@Inject
 	private AccountGroupLocalService _accountGroupLocalService;
 
 	@Inject(filter = "model.class.name=com.liferay.account.model.AccountGroup")
@@ -153,12 +143,6 @@ public class AccountGroupModelResourcePermissionTest {
 		_accountGroupModelResourcePermission;
 
 	@Inject
-	private AccountGroupRelLocalService _accountGroupRelLocalService;
-
-	@Inject
 	private AccountRoleLocalService _accountRoleLocalService;
-
-	@Inject
-	private UserLocalService _userLocalService;
 
 }

@@ -8,7 +8,6 @@ package com.liferay.account.service.test;
 import com.liferay.account.constants.AccountActionKeys;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.service.AccountEntryLocalService;
-import com.liferay.account.service.AccountEntryOrganizationRelLocalService;
 import com.liferay.account.service.AccountEntryService;
 import com.liferay.account.service.AccountEntryUserRelLocalService;
 import com.liferay.account.service.test.util.AccountEntryArgs;
@@ -361,10 +360,6 @@ public class AccountEntryServiceWhenSearchingAccountEntriesTest {
 
 	@Inject
 	private static AccountEntryLocalService _accountEntryLocalService;
-
-	@Inject
-	private AccountEntryOrganizationRelLocalService
-		_accountEntryOrganizationRelLocalService;
 
 	@Inject
 	private AccountEntryService _accountEntryService;

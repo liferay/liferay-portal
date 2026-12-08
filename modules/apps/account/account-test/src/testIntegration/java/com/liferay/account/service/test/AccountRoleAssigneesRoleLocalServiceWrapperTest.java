@@ -8,7 +8,6 @@ package com.liferay.account.service.test;
 import com.liferay.account.constants.AccountConstants;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountRole;
-import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.account.service.AccountRoleLocalService;
 import com.liferay.account.service.test.util.AccountEntryTestUtil;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
@@ -108,9 +107,6 @@ public class AccountRoleAssigneesRoleLocalServiceWrapperTest {
 			RandomTestUtil.randomString(), TestPropsValues.getUserId(),
 			accountEntryId, name, null, null);
 	}
-
-	@Inject
-	private AccountEntryLocalService _accountEntryLocalService;
 
 	@Inject
 	private AccountRoleLocalService _accountRoleLocalService;

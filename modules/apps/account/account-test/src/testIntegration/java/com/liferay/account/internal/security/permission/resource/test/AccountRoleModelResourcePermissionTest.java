@@ -10,7 +10,6 @@ import com.liferay.account.constants.AccountConstants;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.account.model.AccountRole;
 import com.liferay.account.role.AccountRolePermissionThreadLocal;
-import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.account.service.AccountEntryUserRelLocalService;
 import com.liferay.account.service.AccountRoleLocalService;
 import com.liferay.account.service.test.util.AccountEntryTestUtil;
@@ -267,9 +266,6 @@ public class AccountRoleModelResourcePermissionTest {
 			_accountRoleModelResourcePermission.contains(
 				permissionChecker, accountRole, ActionKeys.UPDATE));
 	}
-
-	@Inject
-	private AccountEntryLocalService _accountEntryLocalService;
 
 	@Inject
 	private AccountEntryUserRelLocalService _accountEntryUserRelLocalService;

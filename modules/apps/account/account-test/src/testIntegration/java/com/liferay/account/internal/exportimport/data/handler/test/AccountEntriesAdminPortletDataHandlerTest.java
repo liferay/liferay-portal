@@ -35,7 +35,6 @@ import com.liferay.object.system.SystemObjectDefinitionManager;
 import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Organization;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -378,9 +377,6 @@ public class AccountEntriesAdminPortletDataHandlerTest {
 
 	@Inject
 	private AccountGroupRelLocalService _accountGroupRelLocalService;
-
-	@Inject
-	private CompanyLocalService _companyLocalService;
 
 	@Inject
 	private ExportImportConfigurationLocalService

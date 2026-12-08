@@ -8,7 +8,6 @@ package com.liferay.roles.service.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.Company;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -174,9 +173,6 @@ public class RoleLocalServiceSystemRolesTest {
 
 	@Inject
 	private AuditEventService _auditEventService;
-
-	@DeleteAfterTestRun
-	private Group _group;
 
 	@Inject
 	private GroupService _groupService;

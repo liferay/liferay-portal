@@ -34,7 +34,6 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
 import com.liferay.portal.search.searcher.SearchResponse;
@@ -909,9 +908,6 @@ public class UserIndexerTest {
 
 	@DeleteAfterTestRun
 	private List<Organization> _organizations;
-
-	@Inject
-	private SearchEngineInformation _searchEngineInformation;
 
 	private UserGroupSearchFixture _userGroupSearchFixture;
 
