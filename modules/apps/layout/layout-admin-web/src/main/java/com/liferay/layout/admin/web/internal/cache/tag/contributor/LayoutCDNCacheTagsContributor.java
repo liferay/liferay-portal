@@ -5,6 +5,7 @@
 
 package com.liferay.layout.admin.web.internal.cache.tag.contributor;
 
+import com.liferay.cdn.cache.tag.CDNCacheTagBuilder;
 import com.liferay.cdn.cache.tag.contributor.BaseCDNCacheTagsContributor;
 import com.liferay.cdn.cache.tag.contributor.CDNCacheTagsContributor;
 import com.liferay.cdn.manager.CDNPurgeMode;
@@ -12,6 +13,8 @@ import com.liferay.layout.constants.LayoutTypeSettingsConstants;
 import com.liferay.layout.page.template.constants.LayoutPageTemplateEntryTypeConstants;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.util.GetterUtil;
 
@@ -28,8 +31,28 @@ public class LayoutCDNCacheTagsContributor
 	extends BaseCDNCacheTagsContributor<Layout> {
 
 	@Override
+	public void contribute(
+			CDNCacheTagBuilder cdnCacheTagBuilder, Layout layout,
+			Layout originalLayout)
+		throws PortalException {
+
+		super.contribute(cdnCacheTagBuilder, layout, originalLayout);
+
+		if (_isNavigationChange(layout, originalLayout)) {
+			Layout currentLayout = (layout != null) ? layout : originalLayout;
+
+			cdnCacheTagBuilder.add(
+				Group.class.getName(), currentLayout.getGroupId());
+		}
+	}
+
+	@Override
 	public CDNPurgeMode getCDNPurgeMode(Layout layout, Layout originalLayout) {
 		if (originalLayout == null) {
+			if (_isNavigationLayout(layout)) {
+				return super.getCDNPurgeMode(layout, originalLayout);
+			}
+
 			return CDNPurgeMode.SKIP;
 		}
 
@@ -69,6 +92,47 @@ public class LayoutCDNCacheTagsContributor
 	@Override
 	public Class<Layout> getModelClass() {
 		return Layout.class;
+	}
+
+	private CDNPurgeMode _getCDNPurgeMode(Layout layout, Layout originalLayout) {
+		if (layout == null) {
+			return CDNPurgeMode.HARD;
+		}
+
+		return super.getCDNPurgeMode(layout, originalLayout);
+	}
+
+	private boolean _isNavigationChange(Layout layout, Layout originalLayout) {
+		boolean navigationLayout = _isNavigationLayout(layout);
+		boolean originalNavigationLayout = _isNavigationLayout(originalLayout);
+
+		if (!navigationLayout && !originalNavigationLayout) {
+			return false;
+		}
+
+		if ((navigationLayout != originalNavigationLayout) ||
+			(layout.getParentLayoutId() !=
+				originalLayout.getParentLayoutId()) ||
+			(layout.getPriority() != originalLayout.getPriority()) ||
+			!Objects.equals(
+				layout.getFriendlyURL(), originalLayout.getFriendlyURL()) ||
+			!Objects.equals(layout.getName(), originalLayout.getName())) {
+
+			return true;
+		}
+
+		return false;
+	}
+
+	private boolean _isNavigationLayout(Layout layout) {
+		if ((layout == null) || !layout.isApproved() ||
+			layout.isDraftLayout() || layout.isHidden() ||
+			layout.isPrivateLayout() || layout.isSystem()) {
+
+			return false;
+		}
+
+		return true;
 	}
 
 	private boolean _isPublishedLayout(Layout layout) {
