@@ -16,7 +16,9 @@ import com.liferay.portal.workflow.kaleo.definition.NodeType;
 public interface NodeValidator<T extends Node> {
 
 	public default String getKey() {
-		return String.valueOf(getNodeType());
+		NodeType nodeType = getNodeType();
+
+		return nodeType.name();
 	}
 
 	public default NodeType getNodeType() {
