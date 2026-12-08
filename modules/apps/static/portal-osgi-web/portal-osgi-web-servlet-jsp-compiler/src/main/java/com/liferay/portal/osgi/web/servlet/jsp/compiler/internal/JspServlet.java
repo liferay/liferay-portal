@@ -204,8 +204,6 @@ public class JspServlet extends HttpServlet {
 		).put(
 			"compilerTargetVM", "1.8"
 		).put(
-			"development", "false"
-		).put(
 			"keepgenerated", "false"
 		).put(
 			"strictQuoteEscaping", "false"
