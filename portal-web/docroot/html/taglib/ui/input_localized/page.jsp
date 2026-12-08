@@ -401,7 +401,7 @@ Map<String, Map<String, String>> languagesTranslationsAriaLabelsMap = new HashMa
 				lazy: <%= !type.equals("editor") %>,
 				name: '<%= HtmlUtil.escapeJS(name) %>',
 				namespace: '<%= namespace %>',
-				selectedLanguageId: '<%= selectedLanguageId %>',
+				selectedLanguageId: '<%= HtmlUtil.escapeJS(selectedLanguageId) %>',
 				toggleSelection: false,
 				translatedLanguages: '<%= StringUtil.merge(languageIds) %>',
 			};

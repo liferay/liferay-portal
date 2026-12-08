@@ -30,15 +30,15 @@ if (Validator.isNull(icon)) {
 	<c:choose>
 		<c:when test='<%= triggerType.equals("button") %>'>
 			<button aria-expanded="false" aria-haspopup="true" class="btn btn-monospaced btn-secondary direction-<%= direction %> dropdown-toggle <%= triggerCssClass %>" id="<%= id %>" <%= ((message != null) && !message.isEmpty()) ? "title=\"" + message + "\"" : StringPool.BLANK %> type="button">
-				<aui:icon cssClass="inline-item" image="<%= icon %>" markupView="lexicon" />
+				<aui:icon cssClass="inline-item" image="<%= HtmlUtil.escapeAttribute(icon) %>" markupView="lexicon" />
 
 				<c:if test="<%= Validator.isNotNull(triggerLabel) %>">
 					<c:choose>
 						<c:when test="<%= Validator.isNotNull(triggerAriaLabel) %>">
-							<span aria-label="<%= triggerAriaLabel %>" class="btn-section"><%= triggerLabel %></span>
+							<span aria-label="<%= HtmlUtil.escapeAttribute(triggerAriaLabel) %>" class="btn-section"><%= HtmlUtil.escape(triggerLabel) %></span>
 						</c:when>
 						<c:otherwise>
-							<span class="btn-section"><%= triggerLabel %></span>
+							<span class="btn-section"><%= HtmlUtil.escape(triggerLabel) %></span>
 						</c:otherwise>
 					</c:choose>
 				</c:if>
@@ -46,7 +46,7 @@ if (Validator.isNull(icon)) {
 		</c:when>
 		<c:otherwise>
 			<a aria-expanded="false" aria-haspopup="true" class="component-action direction-<%= direction %> dropdown-toggle <%= triggerCssClass %>" href="javascript:void(0);" id="<%= id %>" role="button" <%= ((message != null) && !message.isEmpty()) ? "title=\"" + message + "\"" : StringPool.BLANK %>>
-				<aui:icon image="<%= icon %>" markupView="lexicon" />
+				<aui:icon image="<%= HtmlUtil.escapeAttribute(icon) %>" markupView="lexicon" />
 			</a>
 		</c:otherwise>
 	</c:choose>
