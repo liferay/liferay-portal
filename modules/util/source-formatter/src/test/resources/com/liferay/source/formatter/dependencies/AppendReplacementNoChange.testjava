@@ -1,0 +1,130 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import java.io.IOException;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * @author Shuyang Zhou
+ */
+public class AppendReplacementNoChange {
+
+	public String replaceFirst(String content) {
+		Matcher matcher = _pattern.matcher(content);
+
+		StringBuffer sb = new StringBuffer();
+
+		if (matcher.find()) {
+			matcher.appendReplacement(sb, "[$1]");
+		}
+
+		matcher.appendTail(sb);
+
+		return sb.toString();
+	}
+
+	public String replaceUntilBreak(String content) {
+		Matcher matcher = _pattern.matcher(content);
+
+		StringBuffer sb = new StringBuffer();
+
+		while (matcher.find()) {
+			if (matcher.start() > 100) {
+				break;
+			}
+
+			matcher.appendReplacement(sb, "[$1]");
+		}
+
+		matcher.appendTail(sb);
+
+		return sb.toString();
+	}
+
+	public String replaceWithAppend(String content) {
+		Matcher matcher = _pattern.matcher(content);
+
+		StringBuffer sb = new StringBuffer();
+
+		sb.append("<prefix>");
+
+		while (matcher.find()) {
+			matcher.appendReplacement(sb, "[$1]");
+		}
+
+		matcher.appendTail(sb);
+
+		return sb.toString();
+	}
+
+	public String replaceWithFindFrom(String content) {
+		Matcher matcher = _pattern.matcher(content);
+
+		StringBuffer sb = new StringBuffer();
+
+		while (matcher.find()) {
+			String name = matcher.group(1);
+
+			if (name.isEmpty()) {
+				matcher.find(matcher.end() + 1);
+			}
+
+			matcher.appendReplacement(sb, "[$1]");
+		}
+
+		matcher.appendTail(sb);
+
+		return sb.toString();
+	}
+
+	public String replaceWithStatementAfterAppend(String content) {
+		Matcher matcher = _pattern.matcher(content);
+
+		StringBuffer sb = new StringBuffer();
+
+		while (matcher.find()) {
+			matcher.appendReplacement(sb, "[$1]");
+
+			_names.add(matcher.group(1));
+		}
+
+		matcher.appendTail(sb);
+
+		return sb.toString();
+	}
+
+	public String replaceWithThrows(String content) throws IOException {
+		Matcher matcher = _pattern.matcher(content);
+
+		StringBuffer sb = new StringBuffer();
+
+		while (matcher.find()) {
+			matcher.appendReplacement(sb, _read(matcher.group(1)));
+		}
+
+		matcher.appendTail(sb);
+
+		return sb.toString();
+	}
+
+	private String _read(String name) throws IOException {
+		if (name.isEmpty()) {
+			throw new IOException();
+		}
+
+		return name;
+	}
+
+	private static final Pattern _pattern = Pattern.compile("\\$\\{(\\w+)\\}");
+
+	private final List<String> _names = new ArrayList<>();
+
+}

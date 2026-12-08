@@ -25,6 +25,42 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testAppendReplacement() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"AppendReplacement.testjava"
+			).addExpectedMessage(
+				"Use Matcher.replaceAll(Function) instead of the " +
+					"appendReplacement loop",
+				26
+			).addExpectedMessage(
+				"Use Matcher.replaceAll(Function) instead of the " +
+					"appendReplacement loop",
+				40
+			).addExpectedMessage(
+				"Use Matcher.replaceAll(Function) instead of the " +
+					"appendReplacement loop",
+				55
+			));
+	}
+
+	@Test
+	public void testAppendReplacementBelowJava9() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"appendreplacementbelowjava9" +
+					"/AppendReplacementBelowJava9.testjava"
+			).addDependentFileName(
+				"appendreplacementbelowjava9/build.testgradle"
+			));
+	}
+
+	@Test
+	public void testAppendReplacementNoChange() throws Exception {
+		test("AppendReplacementNoChange.testjava");
+	}
+
+	@Test
 	public void testAssertUsage() throws Exception {
 		test(
 			"AssertUsage.testjava",
