@@ -486,6 +486,28 @@ public class ObjectEntryUtil {
 		return properties;
 	}
 
+	private static void _addChildProperties(
+		Map<String, Object> childPropertiesMap,
+		Map<String, Map<String, Object>> fieldsMap,
+		ObjectDefinition relatedObjectDefinition,
+		List<Map<String, Object>> relatedProperties) {
+
+		for (Map.Entry<String, Object> entry : childPropertiesMap.entrySet()) {
+			Map<String, Object> childProperties =
+				(Map<String, Object>)entry.getValue();
+			String externalReferenceCode = GetterUtil.getString(entry.getKey());
+
+			childProperties.putIfAbsent(
+				"externalReferenceCode", externalReferenceCode);
+
+			_addRelatedProperties(
+				fieldsMap, relatedObjectDefinition, externalReferenceCode,
+				childProperties);
+
+			relatedProperties.add(childProperties);
+		}
+	}
+
 	private static void _addPropertyValue(
 		InfoField<?> infoField, InfoFieldValue<Object> infoFieldValue,
 		Map<String, Serializable> originalValues,
@@ -559,27 +581,9 @@ public class ObjectEntryUtil {
 				for (Map.Entry<String, Object> entry :
 						objectRelationshipValues.entrySet()) {
 
-					Map<String, Object> values =
-						(Map<String, Object>)entry.getValue();
-
-					for (Map.Entry<String, Object> childEntry :
-							values.entrySet()) {
-
-						Map<String, Object> childProperties =
-							(Map<String, Object>)childEntry.getValue();
-
-						String externalReferenceCode = GetterUtil.getString(
-							childEntry.getKey());
-
-						childProperties.putIfAbsent(
-							"externalReferenceCode", externalReferenceCode);
-
-						_addRelatedProperties(
-							fieldsMap, relatedObjectDefinition,
-							externalReferenceCode, childProperties);
-
-						relatedProperties.add(childProperties);
-					}
+					_addChildProperties(
+						(Map<String, Object>)entry.getValue(), fieldsMap,
+						relatedObjectDefinition, relatedProperties);
 				}
 			}
 			else {
@@ -591,24 +595,9 @@ public class ObjectEntryUtil {
 					continue;
 				}
 
-				for (Map.Entry<String, Object> entry :
-						propertiesByParentExternalReferenceCode.entrySet()) {
-
-					Map<String, Object> childProperties =
-						(Map<String, Object>)entry.getValue();
-
-					String externalReferenceCode = GetterUtil.getString(
-						entry.getKey());
-
-					childProperties.putIfAbsent(
-						"externalReferenceCode", externalReferenceCode);
-
-					_addRelatedProperties(
-						fieldsMap, relatedObjectDefinition,
-						externalReferenceCode, childProperties);
-
-					relatedProperties.add(childProperties);
-				}
+				_addChildProperties(
+					propertiesByParentExternalReferenceCode, fieldsMap,
+					relatedObjectDefinition, relatedProperties);
 			}
 		}
 	}
