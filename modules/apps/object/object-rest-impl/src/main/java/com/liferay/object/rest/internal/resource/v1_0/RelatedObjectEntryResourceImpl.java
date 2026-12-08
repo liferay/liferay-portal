@@ -69,7 +69,7 @@ public class RelatedObjectEntryResourceImpl
 					systemObjectDefinition.getObjectDefinitionId(),
 					objectRelationshipName);
 
-		_checkRelatedObjectEntry(
+		_getRelatedObjectEntry(
 			objectRelationship, relatedObjectEntryId, systemObjectDefinition);
 
 		_checkSystemObjectEntry(objectEntryId, systemObjectDefinition);
@@ -122,7 +122,7 @@ public class RelatedObjectEntryResourceImpl
 
 		return (Page)defaultObjectEntryManager.getRelatedObjectEntries(
 			_getDefaultDTOConverterContext(
-				systemObjectDefinition, objectEntryId, _uriInfo),
+				systemObjectDefinition, objectEntryId),
 			objectEntryId, objectRelationship, pagination);
 	}
 
@@ -157,15 +157,6 @@ public class RelatedObjectEntryResourceImpl
 			objectRelationship, relatedObjectEntryId, systemObjectDefinition);
 	}
 
-	private void _checkRelatedObjectEntry(
-			ObjectRelationship objectRelationship, long relatedObjectEntryId,
-			ObjectDefinition systemObjectDefinition)
-		throws Exception {
-
-		_getRelatedObjectEntry(
-			objectRelationship, relatedObjectEntryId, systemObjectDefinition);
-	}
-
 	private void _checkSystemObjectEntry(
 			long objectEntryId, ObjectDefinition systemObjectDefinition)
 		throws Exception {
@@ -179,15 +170,14 @@ public class RelatedObjectEntryResourceImpl
 	}
 
 	private DefaultDTOConverterContext _getDefaultDTOConverterContext(
-		ObjectDefinition objectDefinition, Long objectEntryId,
-		UriInfo uriInfo) {
+		ObjectDefinition objectDefinition, Long objectEntryId) {
 
 		DefaultDTOConverterContext defaultDTOConverterContext =
 			new DefaultDTOConverterContext(
 				_dtoConverterRegistry, objectEntryId,
 				LocaleUtil.fromLanguageId(
 					objectDefinition.getDefaultLanguageId(), true, false),
-				uriInfo, null);
+				_uriInfo, null);
 
 		defaultDTOConverterContext.setAttribute("addActions", Boolean.FALSE);
 
@@ -254,7 +244,7 @@ public class RelatedObjectEntryResourceImpl
 
 		return defaultObjectEntryManager.getObjectEntry(
 			_getDefaultDTOConverterContext(
-				relatedObjectDefinition, relatedObjectEntryId, _uriInfo),
+				relatedObjectDefinition, relatedObjectEntryId),
 			relatedObjectDefinition, relatedObjectEntryId);
 	}
 
