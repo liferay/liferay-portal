@@ -7,7 +7,6 @@ package com.liferay.calendar.info.item.provider.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.calendar.model.CalendarBooking;
-import com.liferay.calendar.service.CalendarBookingLocalService;
 import com.liferay.calendar.test.util.CalendarBookingTestUtil;
 import com.liferay.calendar.test.util.CalendarTestUtil;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
@@ -75,9 +74,6 @@ public class CalendarBookingInfoItemObjectProviderTest {
 	}
 
 	private CalendarBooking _calendarBooking;
-
-	@Inject
-	private CalendarBookingLocalService _calendarBookingLocalService;
 
 	@DeleteAfterTestRun
 	private Group _group;

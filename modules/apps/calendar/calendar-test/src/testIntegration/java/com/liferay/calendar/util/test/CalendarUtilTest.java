@@ -14,7 +14,6 @@ import com.liferay.calendar.recurrence.RecurrenceSerializer;
 import com.liferay.calendar.service.CalendarBookingLocalService;
 import com.liferay.calendar.service.CalendarLocalService;
 import com.liferay.calendar.service.CalendarResourceLocalService;
-import com.liferay.calendar.service.CalendarResourceService;
 import com.liferay.calendar.test.util.CalendarBookingTestUtil;
 import com.liferay.calendar.test.util.CalendarTestUtil;
 import com.liferay.calendar.test.util.RecurrenceTestUtil;
@@ -450,9 +449,6 @@ public class CalendarUtilTest {
 
 	@Inject
 	private CalendarResourceLocalService _calendarResourceLocalService;
-
-	@Inject
-	private CalendarResourceService _calendarResourceService;
 
 	@Inject
 	private ClassNameLocalService _classNameLocalService;

@@ -41,7 +41,6 @@ import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.ResourceActions;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -1491,9 +1490,6 @@ public class DataDefinitionResourceTest
 
 	@Inject
 	private static ResourceActions _resourceActions;
-
-	@Inject
-	private CompanyLocalService _companyLocalService;
 
 	@Inject
 	private DDMStructureLocalService _ddmStructureLocalService;

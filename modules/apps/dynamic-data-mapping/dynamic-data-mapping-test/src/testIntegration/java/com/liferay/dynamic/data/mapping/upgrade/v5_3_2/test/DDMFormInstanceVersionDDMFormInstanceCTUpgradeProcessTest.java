@@ -9,10 +9,8 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstance;
 import com.liferay.dynamic.data.mapping.model.DDMFormInstanceVersion;
 import com.liferay.dynamic.data.mapping.service.DDMFormInstanceVersionLocalService;
-import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.change.tracking.CTModel;
 import com.liferay.portal.kernel.service.change.tracking.CTService;
-import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.test.rule.Inject;
 
 import org.junit.runner.RunWith;
@@ -57,14 +55,8 @@ public class DDMFormInstanceVersionDDMFormInstanceCTUpgradeProcessTest
 			ddmFormInstanceVersion);
 	}
 
-	@DeleteAfterTestRun
-	private DDMFormInstance _ddmFormInstance;
-
 	@Inject
 	private DDMFormInstanceVersionLocalService
 		_ddmFormInstanceVersionLocalService;
-
-	@DeleteAfterTestRun
-	private Group _group;
 
 }

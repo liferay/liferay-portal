@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.service.GroupLocalService;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.settings.LocalizedValuesMap;
 import com.liferay.portal.kernel.test.rule.DataGuard;
 import com.liferay.portal.kernel.test.rule.Sync;
@@ -216,8 +215,5 @@ public class CalendarIndexerIndexedFieldsTest
 
 	@Inject
 	private GroupLocalService _groupLocalService;
-
-	@Inject
-	private UserLocalService _userLocalService;
 
 }

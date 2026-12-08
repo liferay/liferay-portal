@@ -16,7 +16,6 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.StagedModel;
-import com.liferay.portal.kernel.portletfilerepository.PortletFileRepository;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ClassNameLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -313,8 +312,5 @@ public class KBArticleStagedModelDataHandlerTest
 
 	@Inject
 	private KBArticleLocalService _kbArticleLocalService;
-
-	@Inject
-	private PortletFileRepository _portletFileRepository;
 
 }

@@ -7,7 +7,6 @@ package com.liferay.image.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.counter.kernel.service.CounterLocalService;
-import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.kernel.store.Store;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.Image;
@@ -81,9 +80,6 @@ public class ImageLocalServiceTest {
 
 	@Inject
 	private CounterLocalService _counterLocalService;
-
-	@Inject
-	private DLFileEntryLocalService _dlFileEntryLocalService;
 
 	@Inject
 	private ImageLocalService _imageLocalService;
