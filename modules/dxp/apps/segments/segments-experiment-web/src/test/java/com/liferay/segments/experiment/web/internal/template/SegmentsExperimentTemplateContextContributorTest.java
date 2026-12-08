@@ -38,12 +38,14 @@ public class SegmentsExperimentTemplateContextContributorTest {
 		_themeDisplay.setSignedIn(false);
 
 		Assert.assertNull(_prepare());
+
 		Assert.assertEquals(0, _panelStateOpenCount);
 		Assert.assertEquals(0, _showCount);
 
 		_themeDisplay.setSignedIn(true);
 
 		Assert.assertNull(_prepare());
+
 		Assert.assertEquals(1, _panelStateOpenCount);
 		Assert.assertEquals(0, _showCount);
 
@@ -52,6 +54,7 @@ public class SegmentsExperimentTemplateContextContributorTest {
 		Assert.assertEquals(
 			" lfr-has-segments-experiment-panel open-admin-panel open",
 			_prepare());
+
 		Assert.assertEquals(2, _panelStateOpenCount);
 		Assert.assertEquals(1, _showCount);
 	}
