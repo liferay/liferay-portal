@@ -52,6 +52,12 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 			ElasticsearchConfiguration.class.getName());
 
 		_originalProperties = configuration.getProperties();
+
+		_updateConfiguration(
+			_CLUSTER_NAME, _CLASS_NAME_ELASTICSEARCH8_CONFIGURATION);
+		_updateConnectionConfiguration(
+			_CLASS_NAME_ELASTICSEARCH8_CONNECTION_CONFIGURATION,
+			_NETWORK_HOST_ADDRESS);
 	}
 
 	@After
@@ -66,60 +72,82 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 			configuration.update(_originalProperties);
 		}
 
-		configuration = _getConfiguration(
-			_PID_ELASTICSEARCH_CONNECTION_CONFIGURATION);
+		Configuration[] configurations = _configurationAdmin.listConfigurations(
+			StringBundler.concat(
+				"(|(service.pid=", _CLASS_NAME_ELASTICSEARCH7_CONFIGURATION,
+				")(service.pid=",
+				_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION, "~",
+				_CONNECTION_ID, ")(service.pid=",
+				_CLASS_NAME_ELASTICSEARCH8_CONFIGURATION, ")(service.pid=",
+				_CLASS_NAME_ELASTICSEARCH8_CONNECTION_CONFIGURATION, "~",
+				_CONNECTION_ID, ")(service.pid=",
+				ElasticsearchConnectionConfiguration.class.getName(), "~",
+				_CONNECTION_ID, "))"));
 
-		configuration.delete();
+		if (configurations == null) {
+			return;
+		}
+
+		for (Configuration curConfiguration : configurations) {
+			curConfiguration.delete();
+		}
 	}
 
 	@Test
 	public void testUpgrade() throws Exception {
+		_upgrade(_CLASS_NAME_ELASTICSEARCH8_UPGRADE_PROCESS);
+
+		_assertConfigurations();
+	}
+
+	@Test
+	public void testUpgradeWithElasticsearch7Configuration() throws Exception {
 		_updateConfiguration(
 			RandomTestUtil.randomString(),
 			_CLASS_NAME_ELASTICSEARCH7_CONFIGURATION);
-		_updateConfiguration("beta", _CLASS_NAME_ELASTICSEARCH_CONFIGURATION);
-
-		Configuration configuration =
-			_configurationAdmin.getFactoryConfiguration(
-				_CLASS_NAME_ELASTICSEARCH_CONNECTION_CONFIGURATION, "remote",
-				StringPool.QUESTION);
-
-		configuration.update(
-			HashMapDictionaryBuilder.<String, Object>put(
-				"connectionId", "remote"
-			).put(
-				"networkHostAddresses", new String[] {"http://localhost:9201"}
-			).build());
+		_updateConnectionConfiguration(
+			_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION,
+			"http://localhost:9202");
 
 		_upgrade(
 			_CLASS_NAME_ELASTICSEARCH7_UPGRADE_PROCESS,
 			_CLASS_NAME_ELASTICSEARCH8_UPGRADE_PROCESS);
 
-		configuration = _getConfiguration(
+		_assertConfigurations();
+	}
+
+	private void _assertConfigurations() throws Exception {
+		Configuration configuration = _getConfiguration(
 			ElasticsearchConfiguration.class.getName());
 
 		Dictionary<String, Object> properties = configuration.getProperties();
 
 		Assert.assertEquals(
-			"beta", GetterUtil.getString(properties.get("clusterName")));
-
-		Assert.assertNull(
-			_configurationAdmin.listConfigurations(
-				StringBundler.concat(
-					"(|(service.pid=", _CLASS_NAME_ELASTICSEARCH_CONFIGURATION,
-					")(service.factoryPid=",
-					_CLASS_NAME_ELASTICSEARCH_CONNECTION_CONFIGURATION, "))")));
+			_CLUSTER_NAME, GetterUtil.getString(properties.get("clusterName")));
 
 		configuration = _getConfiguration(
-			_PID_ELASTICSEARCH_CONNECTION_CONFIGURATION);
+			ElasticsearchConnectionConfiguration.class.getName() + "~" +
+				_CONNECTION_ID);
 
 		properties = configuration.getProperties();
 
 		Assert.assertEquals(
-			"remote", GetterUtil.getString(properties.get("connectionId")));
+			_CONNECTION_ID,
+			GetterUtil.getString(properties.get("connectionId")));
 		Assert.assertArrayEquals(
-			new String[] {"http://localhost:9201"},
+			new String[] {_NETWORK_HOST_ADDRESS},
 			GetterUtil.getStringValues(properties.get("networkHostAddresses")));
+
+		Assert.assertNull(
+			_configurationAdmin.listConfigurations(
+				StringBundler.concat(
+					"(|(service.factoryPid=",
+					_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION,
+					")(service.factoryPid=",
+					_CLASS_NAME_ELASTICSEARCH8_CONNECTION_CONFIGURATION,
+					")(service.pid=", _CLASS_NAME_ELASTICSEARCH7_CONFIGURATION,
+					")(service.pid=", _CLASS_NAME_ELASTICSEARCH8_CONFIGURATION,
+					"))")));
 	}
 
 	private Configuration _getConfiguration(String pid) throws Exception {
@@ -139,55 +167,78 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 			).build());
 	}
 
+	private void _updateConnectionConfiguration(
+			String factoryPid, String networkHostAddress)
+		throws Exception {
+
+		Configuration configuration =
+			_configurationAdmin.getFactoryConfiguration(
+				factoryPid, _CONNECTION_ID, StringPool.QUESTION);
+
+		configuration.update(
+			HashMapDictionaryBuilder.<String, Object>put(
+				"connectionId", _CONNECTION_ID
+			).put(
+				"networkHostAddresses", new String[] {networkHostAddress}
+			).build());
+	}
+
 	private void _upgrade(String... classNames) throws Exception {
-		List<UpgradeStep> upgradeSteps = new ArrayList<>();
+		List<UpgradeStep> upgradeProcesses = new ArrayList<>();
 
 		_upgradeStepRegistrator.register(
-			(fromSchemaVersionString, toSchemaVersionString,
-			 registeredUpgradeSteps) -> {
-
-				for (UpgradeStep upgradeStep : registeredUpgradeSteps) {
+			(fromSchemaVersionString, toSchemaVersionString, upgradeSteps) -> {
+				for (UpgradeStep upgradeStep : upgradeSteps) {
 					Class<? extends UpgradeStep> clazz = upgradeStep.getClass();
 
 					if (!ArrayUtil.contains(classNames, clazz.getName())) {
 						continue;
 					}
 
-					upgradeSteps.add(upgradeStep);
+					upgradeProcesses.add(upgradeStep);
 				}
 			});
 
 		Assert.assertEquals(
-			upgradeSteps.toString(), classNames.length, upgradeSteps.size());
+			upgradeProcesses.toString(), classNames.length,
+			upgradeProcesses.size());
 
-		for (UpgradeStep upgradeStep : upgradeSteps) {
+		for (UpgradeStep upgradeStep : upgradeProcesses) {
 			upgradeStep.upgrade();
 		}
 	}
-
-	private static final String _CLASS_NAME_ELASTICSEARCH_CONFIGURATION =
-		"com.liferay.portal.search.elasticsearch8.configuration." +
-			"ElasticsearchConfiguration";
-
-	private static final String
-		_CLASS_NAME_ELASTICSEARCH_CONNECTION_CONFIGURATION =
-			"com.liferay.portal.search.elasticsearch8.configuration." +
-				"ElasticsearchConnectionConfiguration";
 
 	private static final String _CLASS_NAME_ELASTICSEARCH7_CONFIGURATION =
 		"com.liferay.portal.search.elasticsearch7.configuration." +
 			"ElasticsearchConfiguration";
 
+	private static final String
+		_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION =
+			"com.liferay.portal.search.elasticsearch7.configuration." +
+				"ElasticsearchConnectionConfiguration";
+
 	private static final String _CLASS_NAME_ELASTICSEARCH7_UPGRADE_PROCESS =
 		"com.liferay.portal.search.elasticsearch9.internal.upgrade.v1_0_0." +
 			"Elasticsearch7ConfigurationUpgradeProcess";
+
+	private static final String _CLASS_NAME_ELASTICSEARCH8_CONFIGURATION =
+		"com.liferay.portal.search.elasticsearch8.configuration." +
+			"ElasticsearchConfiguration";
+
+	private static final String
+		_CLASS_NAME_ELASTICSEARCH8_CONNECTION_CONFIGURATION =
+			"com.liferay.portal.search.elasticsearch8.configuration." +
+				"ElasticsearchConnectionConfiguration";
 
 	private static final String _CLASS_NAME_ELASTICSEARCH8_UPGRADE_PROCESS =
 		"com.liferay.portal.search.elasticsearch9.internal.upgrade.v1_1_0." +
 			"Elasticsearch8ConfigurationUpgradeProcess";
 
-	private static final String _PID_ELASTICSEARCH_CONNECTION_CONFIGURATION =
-		ElasticsearchConnectionConfiguration.class.getName() + "~remote";
+	private static final String _CLUSTER_NAME = RandomTestUtil.randomString();
+
+	private static final String _CONNECTION_ID = RandomTestUtil.randomString();
+
+	private static final String _NETWORK_HOST_ADDRESS = "http://localhost:9201";
 
 	@Inject
 	private ConfigurationAdmin _configurationAdmin;
