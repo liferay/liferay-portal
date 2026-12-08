@@ -35,6 +35,8 @@ public class IsEmptyFunction
 					return false;
 				}
 			}
+
+			return true;
 		}
 
 		if (parameter instanceof JSONArray) {
