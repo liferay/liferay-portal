@@ -20,6 +20,30 @@ function get_tfstate_path_setting {
 	echo "prefix=${1}"
 }
 
+function has_tfstate_storage {
+	local configuration_json_file="${1}"
+
+	local bucket_name
+
+	bucket_name=$(jq --raw-output '.tfstate.bucket_name' "${configuration_json_file}")
+
+	local describe_bucket_error
+
+	if describe_bucket_error=$(gcloud storage buckets describe "gs://${bucket_name}" 2>&1 > /dev/null)
+	then
+		return 0
+	fi
+
+	if [[ ${describe_bucket_error} == *"not found: 404"* ]]
+	then
+		return 1
+	fi
+
+	echo "${describe_bucket_error}" >&2
+
+	exit 1
+}
+
 function log_in {
 	local configuration_json_file="${1}"
 

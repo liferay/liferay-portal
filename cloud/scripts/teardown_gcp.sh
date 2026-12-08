@@ -49,6 +49,13 @@ function main {
 
 	project_id=$(jq --raw-output '.project_id' "${configuration_json_file}")
 
+	if ! has_tfstate_storage "${configuration_json_file}"
+	then
+		echo "Bucket ${bucket_name} does not exist. Skipping the deletion process."
+
+		return
+	fi
+
 	local tfstate_prefix
 
 	tfstate_prefix=$(get_tfstate_prefix "${configuration_json_file}")

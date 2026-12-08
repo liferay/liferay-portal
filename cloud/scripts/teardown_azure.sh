@@ -57,7 +57,7 @@ function _delete_tfstate_storage {
 
 	storage_account_name=$(jq --raw-output '.tfstate.storage_account_name' "${configuration_json_file}")
 
-	if ! az storage account show --name "${storage_account_name}" --resource-group "${resource_group_name}" &> /dev/null
+	if ! has_tfstate_storage "${configuration_json_file}"
 	then
 		echo "Storage account ${storage_account_name} does not exist. Skipping the deletion process."
 

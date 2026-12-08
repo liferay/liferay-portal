@@ -90,7 +90,7 @@ function _delete_tfstate_bucket {
 
 	region=$(jq --raw-output '.region' "${configuration_json_file}")
 
-	if ! aws s3api head-bucket --bucket "${bucket_name}" --region "${region}" &> /dev/null
+	if ! has_tfstate_storage "${configuration_json_file}"
 	then
 		echo "Bucket ${bucket_name} does not exist. Skipping the deletion process."
 

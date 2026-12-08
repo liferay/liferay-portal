@@ -177,6 +177,14 @@ function tear_down {
 
 	_export_terraform_options "${configuration_json_file}"
 
+	if has_remote_tfstate "${configuration_json_file}" && ! has_tfstate_storage "${configuration_json_file}"
+	then
+		echo "The Terraform state storage does not exist. Skipping the Liferay platform and Kubernetes cluster teardown." >&2
+		echo "If the storage was deleted before they were destroyed, delete their cloud resources by hand." >&2
+
+		return
+	fi
+
 	local tfstate_prefix
 
 	tfstate_prefix=$(get_tfstate_prefix "${configuration_json_file}")

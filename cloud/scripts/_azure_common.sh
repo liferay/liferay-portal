@@ -31,6 +31,34 @@ function get_tfstate_path_setting {
 	echo "key=${1}/terraform.tfstate"
 }
 
+function has_tfstate_storage {
+	local configuration_json_file="${1}"
+
+	local resource_group_name
+
+	resource_group_name=$(jq --raw-output '.tfstate.resource_group_name' "${configuration_json_file}")
+
+	local storage_account_name
+
+	storage_account_name=$(jq --raw-output '.tfstate.storage_account_name' "${configuration_json_file}")
+
+	local show_storage_account_error
+
+	if show_storage_account_error=$(az storage account show --name "${storage_account_name}" --resource-group "${resource_group_name}" 2>&1 > /dev/null)
+	then
+		return 0
+	fi
+
+	if [[ ${show_storage_account_error} == *"(ResourceGroupNotFound)"* ]] || [[ ${show_storage_account_error} == *"(ResourceNotFound)"* ]]
+	then
+		return 1
+	fi
+
+	echo "${show_storage_account_error}" >&2
+
+	exit 1
+}
+
 function log_in {
 	local configuration_json_file="${1}"
 
