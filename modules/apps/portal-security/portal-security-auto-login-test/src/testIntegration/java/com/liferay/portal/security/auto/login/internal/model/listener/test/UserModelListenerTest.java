@@ -35,9 +35,10 @@ public class UserModelListenerTest {
 
 	@Test
 	public void testOnAfterUpdate() throws Exception {
-		User user = UserTestUtil.addUser();
 
 		// An update that keeps the password keeps the tokens
+
+		User user = UserTestUtil.addUser();
 
 		RememberMeToken rememberMeToken = _addRememberMeToken(user);
 
