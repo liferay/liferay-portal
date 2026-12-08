@@ -17,6 +17,8 @@ portletDisplay.setURLBack(backURL);
 portletDisplay.setShowBackIcon(true);
 
 renderResponse.setTitle(LanguageUtil.get(request, "discard-changes"));
+
+boolean discardable = viewRelatedEntriesDisplayContext.isDiscardable();
 %>
 
 <div class="publications-related-entries-container">
@@ -34,20 +36,32 @@ renderResponse.setTitle(LanguageUtil.get(request, "discard-changes"));
 				</clay:content-col>
 			</clay:content-row>
 
-			<div class="sheet-text">
-				<liferay-ui:message key="the-following-changes-will-be-discarded" />
-			</div>
+			<c:choose>
+				<c:when test="<%= discardable %>">
+					<div class="sheet-text">
+						<liferay-ui:message key="the-following-changes-will-be-discarded" />
+					</div>
 
-			<div>
-				<react:component
-					data="<%= viewRelatedEntriesDisplayContext.getReactData() %>"
-					module="{ChangeTrackingRelatedEntriesView} from change-tracking-web"
-				/>
-			</div>
+					<div>
+						<react:component
+							data="<%= viewRelatedEntriesDisplayContext.getReactData() %>"
+							module="{ChangeTrackingRelatedEntriesView} from change-tracking-web"
+						/>
+					</div>
+				</c:when>
+				<c:otherwise>
+					<clay:alert
+						displayType="warning"
+						message="one-or-more-of-the-selected-changes-cannot-be-discarded-because-they-are-related-to-other-changes-in-this-publication.-revert-them-manually"
+					/>
+				</c:otherwise>
+			</c:choose>
 		</clay:sheet-section>
 
 		<clay:sheet-footer>
-			<aui:button href="<%= viewRelatedEntriesDisplayContext.getSubmitDiscardURL() %>" primary="true" value="discard" />
+			<c:if test="<%= discardable %>">
+				<aui:button href="<%= viewRelatedEntriesDisplayContext.getSubmitDiscardURL() %>" primary="true" value="discard" />
+			</c:if>
 
 			<aui:button href="<%= backURL %>" type="cancel" />
 		</clay:sheet-footer>

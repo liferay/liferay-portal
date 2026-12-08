@@ -278,6 +278,26 @@ public class ViewRelatedEntriesDisplayContext {
 		).buildString();
 	}
 
+	public boolean isDiscardable() throws PortalException {
+		Map<Long, List<CTEntry>> relatedCTEntriesMap =
+			_getRelatedCTEntriesMap();
+
+		for (CTEntry ctEntry :
+				_ctEntryLocalService.getCTEntries(_getSelectedCTEntryIds())) {
+
+			List<CTEntry> relatedCTEntries = relatedCTEntriesMap.get(
+				ctEntry.getModelClassNameId());
+
+			if ((relatedCTEntries == null) ||
+				!relatedCTEntries.contains(ctEntry)) {
+
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 	public boolean isShowHideable() {
 		return ParamUtil.getBoolean(_renderRequest, "showHideable");
 	}
