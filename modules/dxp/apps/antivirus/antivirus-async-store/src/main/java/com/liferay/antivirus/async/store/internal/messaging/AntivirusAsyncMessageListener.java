@@ -77,202 +77,7 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 	@Override
 	public void receive(Message message) {
 		try {
-			long classPK = message.getLong("classPK");
-			long companyId = message.getLong("companyId");
-			long repositoryId = message.getLong("repositoryId");
-			String fileName = message.getString("fileName");
-			String versionLabel = message.getString("versionLabel");
-
-			if (classPK > 0) {
-				repositoryId = _getRepositoryId(
-					companyId, fileName, repositoryId, versionLabel);
-			}
-
-			boolean fileExists = _store.hasFile(
-				companyId, repositoryId, fileName, versionLabel);
-
-			if (!fileExists) {
-				if (_log.isWarnEnabled()) {
-					_log.warn(
-						StringBundler.concat(
-							AntivirusAsyncUtil.getFileIdentifier(message),
-							" is no longer present: ", message.getValues()));
-				}
-
-				_antivirusAsyncEventListenerManager.onMissing(message);
-
-				_antivirusAsyncRetryScheduler.unschedule(message);
-
-				return;
-			}
-
-			try (InputStream inputStream = _store.getFileAsStream(
-					companyId, repositoryId, fileName, versionLabel)) {
-
-				_antivirusScanner.scan(inputStream);
-
-				if (_log.isDebugEnabled()) {
-					_log.debug(
-						StringBundler.concat(
-							AntivirusAsyncUtil.getFileIdentifier(message),
-							" was scanned successfully: ",
-							message.getValues()));
-				}
-
-				_antivirusAsyncEventListenerManager.onSuccess(message);
-
-				_antivirusAsyncRetryScheduler.unschedule(message);
-			}
-			catch (AntivirusScannerException antivirusScannerException) {
-				int type = antivirusScannerException.getType();
-
-				if (antivirusScannerException instanceof
-						AntivirusVirusFoundException) {
-
-					AntivirusVirusFoundException antivirusVirusFoundException =
-						(AntivirusVirusFoundException)antivirusScannerException;
-
-					if (classPK <= 0) {
-						if (_log.isDebugEnabled()) {
-							_log.debug(
-								StringBundler.concat(
-									"Antivirus scanner detected a virus in ",
-									"the file ", fileName),
-								antivirusScannerException);
-						}
-
-						// Quarantine original file
-
-						_store.addFile(
-							companyId,
-							AntivirusAsyncConstants.REPOSITORY_ID_QUARANTINE,
-							fileName, versionLabel,
-							_store.getFileAsStream(
-								companyId, repositoryId, fileName,
-								versionLabel));
-
-						// Delete original file
-
-						_store.deleteFile(
-							companyId, repositoryId, fileName, versionLabel);
-					}
-					else {
-						String sourceFileName = message.getString(
-							"sourceFileName");
-
-						if (_log.isDebugEnabled()) {
-							_log.debug(
-								StringBundler.concat(
-									"Antivirus scanner detected a virus in ",
-									"the file ", fileName),
-								antivirusScannerException);
-						}
-
-						int fileVersionsCount =
-							_dlFileVersionLocalService.getFileVersionsCount(
-								classPK, WorkflowConstants.STATUS_ANY);
-
-						DLFileEntry dlFileEntry =
-							_dlFileEntryLocalService.getDLFileEntry(classPK);
-
-						String version = _getVersion(versionLabel);
-
-						if (fileVersionsCount <= 1) {
-							_dlAppLocalService.deleteFileEntry(classPK);
-						}
-						else if (!Objects.equals(
-									version,
-									DLFileEntryConstants.
-										PRIVATE_WORKING_COPY_VERSION)) {
-
-							_dlFileEntryLocalService.deleteFileVersion(
-								dlFileEntry.getUserId(),
-								dlFileEntry.getFileEntryId(), version);
-						}
-
-						_store.deleteFile(
-							companyId, repositoryId, fileName, versionLabel);
-
-						String userEmailAddress = StringPool.BLANK;
-						long userId = message.getLong("userId");
-						String userName = StringPool.BLANK;
-
-						if (userId != 0) {
-							User user = _userLocalService.getUser(userId);
-
-							userEmailAddress = user.getEmailAddress();
-							userName = user.getFullName();
-						}
-
-						_auditRouter.route(
-							new AuditMessage(
-								companyId, 0, StringPool.BLANK,
-								JSONUtil.put(
-									"fileEntryId", classPK
-								).put(
-									"fileName", sourceFileName
-								).put(
-									"userEmailAddress", userEmailAddress
-								).put(
-									"userId", userId
-								).put(
-									"userName", userName
-								).put(
-									"virusName",
-									antivirusVirusFoundException.getVirusName()
-								),
-								DLFileEntry.class.getName(),
-								String.valueOf(classPK), EventTypes.DELETE,
-								null));
-
-						ServiceContext serviceContext = new ServiceContext();
-
-						serviceContext.setCompanyId(companyId);
-						serviceContext.setUuid(dlFileEntry.getUuid());
-
-						_userNotificationEventLocalService.
-							addUserNotificationEvent(
-								userId,
-								AntivirusAsyncPortletKeys.
-									ANTIVIRUS_ASYNC_NOTIFICATION,
-								System.currentTimeMillis(),
-								UserNotificationDeliveryConstants.TYPE_WEBSITE,
-								0,
-								JSONUtil.put(
-									"companyId", companyId
-								).put(
-									"fileName", sourceFileName
-								).put(
-									"repositoryId", repositoryId
-								).put(
-									"version", version
-								).put(
-									"versionLabel", versionLabel
-								).put(
-									"virusName",
-									antivirusVirusFoundException.getVirusName()
-								).toString(),
-								false, serviceContext);
-					}
-
-					_antivirusAsyncEventListenerManager.onVirusFound(
-						message, antivirusVirusFoundException,
-						antivirusVirusFoundException.getVirusName());
-
-					_antivirusAsyncRetryScheduler.unschedule(message);
-				}
-				else if (type ==
-							AntivirusScannerException.SIZE_LIMIT_EXCEEDED) {
-
-					_antivirusAsyncEventListenerManager.onSizeExceeded(
-						message, antivirusScannerException);
-
-					_antivirusAsyncRetryScheduler.unschedule(message);
-				}
-				else {
-					throw antivirusScannerException;
-				}
-			}
+			_receive(message);
 		}
 		catch (Exception exception) {
 			_antivirusAsyncEventListenerManager.onProcessingError(
@@ -372,6 +177,196 @@ public class AntivirusAsyncMessageListener implements MessageListener {
 		}
 
 		return StringUtil.split(versionLabel, StringPool.TILDE)[0];
+	}
+
+	private void _receive(Message message) throws Exception {
+		long classPK = message.getLong("classPK");
+		long companyId = message.getLong("companyId");
+		long repositoryId = message.getLong("repositoryId");
+		String fileName = message.getString("fileName");
+		String versionLabel = message.getString("versionLabel");
+
+		if (classPK > 0) {
+			repositoryId = _getRepositoryId(
+				companyId, fileName, repositoryId, versionLabel);
+		}
+
+		boolean fileExists = _store.hasFile(
+			companyId, repositoryId, fileName, versionLabel);
+
+		if (!fileExists) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					StringBundler.concat(
+						AntivirusAsyncUtil.getFileIdentifier(message),
+						" is no longer present: ", message.getValues()));
+			}
+
+			_antivirusAsyncEventListenerManager.onMissing(message);
+
+			_antivirusAsyncRetryScheduler.unschedule(message);
+
+			return;
+		}
+
+		try (InputStream inputStream = _store.getFileAsStream(
+				companyId, repositoryId, fileName, versionLabel)) {
+
+			_antivirusScanner.scan(inputStream);
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					StringBundler.concat(
+						AntivirusAsyncUtil.getFileIdentifier(message),
+						" was scanned successfully: ", message.getValues()));
+			}
+
+			_antivirusAsyncEventListenerManager.onSuccess(message);
+
+			_antivirusAsyncRetryScheduler.unschedule(message);
+		}
+		catch (AntivirusScannerException antivirusScannerException) {
+			int type = antivirusScannerException.getType();
+
+			if (antivirusScannerException instanceof
+					AntivirusVirusFoundException) {
+
+				AntivirusVirusFoundException antivirusVirusFoundException =
+					(AntivirusVirusFoundException)antivirusScannerException;
+
+				if (classPK <= 0) {
+					if (_log.isDebugEnabled()) {
+						_log.debug(
+							StringBundler.concat(
+								"Antivirus scanner detected a virus in the ",
+								"file ", fileName),
+							antivirusScannerException);
+					}
+
+					// Quarantine original file
+
+					_store.addFile(
+						companyId,
+						AntivirusAsyncConstants.REPOSITORY_ID_QUARANTINE,
+						fileName, versionLabel,
+						_store.getFileAsStream(
+							companyId, repositoryId, fileName, versionLabel));
+
+					// Delete original file
+
+					_store.deleteFile(
+						companyId, repositoryId, fileName, versionLabel);
+				}
+				else {
+					String sourceFileName = message.getString("sourceFileName");
+
+					if (_log.isDebugEnabled()) {
+						_log.debug(
+							StringBundler.concat(
+								"Antivirus scanner detected a virus in the ",
+								"file ", fileName),
+							antivirusScannerException);
+					}
+
+					int fileVersionsCount =
+						_dlFileVersionLocalService.getFileVersionsCount(
+							classPK, WorkflowConstants.STATUS_ANY);
+
+					DLFileEntry dlFileEntry =
+						_dlFileEntryLocalService.getDLFileEntry(classPK);
+
+					String version = _getVersion(versionLabel);
+
+					if (fileVersionsCount <= 1) {
+						_dlAppLocalService.deleteFileEntry(classPK);
+					}
+					else if (!Objects.equals(
+								version,
+								DLFileEntryConstants.
+									PRIVATE_WORKING_COPY_VERSION)) {
+
+						_dlFileEntryLocalService.deleteFileVersion(
+							dlFileEntry.getUserId(),
+							dlFileEntry.getFileEntryId(), version);
+					}
+
+					_store.deleteFile(
+						companyId, repositoryId, fileName, versionLabel);
+
+					String userEmailAddress = StringPool.BLANK;
+					long userId = message.getLong("userId");
+					String userName = StringPool.BLANK;
+
+					if (userId != 0) {
+						User user = _userLocalService.getUser(userId);
+
+						userEmailAddress = user.getEmailAddress();
+						userName = user.getFullName();
+					}
+
+					_auditRouter.route(
+						new AuditMessage(
+							companyId, 0, StringPool.BLANK,
+							JSONUtil.put(
+								"fileEntryId", classPK
+							).put(
+								"fileName", sourceFileName
+							).put(
+								"userEmailAddress", userEmailAddress
+							).put(
+								"userId", userId
+							).put(
+								"userName", userName
+							).put(
+								"virusName",
+								antivirusVirusFoundException.getVirusName()
+							),
+							DLFileEntry.class.getName(),
+							String.valueOf(classPK), EventTypes.DELETE, null));
+
+					ServiceContext serviceContext = new ServiceContext();
+
+					serviceContext.setCompanyId(companyId);
+					serviceContext.setUuid(dlFileEntry.getUuid());
+
+					_userNotificationEventLocalService.addUserNotificationEvent(
+						userId,
+						AntivirusAsyncPortletKeys.ANTIVIRUS_ASYNC_NOTIFICATION,
+						System.currentTimeMillis(),
+						UserNotificationDeliveryConstants.TYPE_WEBSITE, 0,
+						JSONUtil.put(
+							"companyId", companyId
+						).put(
+							"fileName", sourceFileName
+						).put(
+							"repositoryId", repositoryId
+						).put(
+							"version", version
+						).put(
+							"versionLabel", versionLabel
+						).put(
+							"virusName",
+							antivirusVirusFoundException.getVirusName()
+						).toString(),
+						false, serviceContext);
+				}
+
+				_antivirusAsyncEventListenerManager.onVirusFound(
+					message, antivirusVirusFoundException,
+					antivirusVirusFoundException.getVirusName());
+
+				_antivirusAsyncRetryScheduler.unschedule(message);
+			}
+			else if (type == AntivirusScannerException.SIZE_LIMIT_EXCEEDED) {
+				_antivirusAsyncEventListenerManager.onSizeExceeded(
+					message, antivirusScannerException);
+
+				_antivirusAsyncRetryScheduler.unschedule(message);
+			}
+			else {
+				throw antivirusScannerException;
+			}
+		}
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
