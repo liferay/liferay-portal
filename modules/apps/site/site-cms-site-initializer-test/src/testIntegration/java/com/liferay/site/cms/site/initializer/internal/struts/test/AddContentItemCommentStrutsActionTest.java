@@ -60,6 +60,8 @@ import com.liferay.portal.kernel.test.util.UserGroupTestUtil;
 import com.liferay.portal.kernel.test.util.UserNotificationEventTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -105,6 +107,7 @@ public class AddContentItemCommentStrutsActionTest {
 
 	@Test
 	public void testExecute() throws Exception {
+		_testExecuteWithJSONContentType();
 		_testExecuteWithMentionedAuthor();
 		_testExecuteWithMentionedUser();
 		_testExecuteWithMentionedUserGroup();
@@ -194,6 +197,17 @@ public class AddContentItemCommentStrutsActionTest {
 			String body, Layout layout, ObjectEntry objectEntry, User user)
 		throws Exception {
 
+		MockHttpServletResponse mockHttpServletResponse = _executeAction(
+			body, layout, objectEntry, user);
+
+		return _jsonFactory.createJSONObject(
+			mockHttpServletResponse.getContentAsString());
+	}
+
+	private MockHttpServletResponse _executeAction(
+			String body, Layout layout, ObjectEntry objectEntry, User user)
+		throws Exception {
+
 		MockHttpServletRequest mockHttpServletRequest =
 			ContentLayoutTestUtil.getMockHttpServletRequest(
 				_companyLocalService.getCompany(TestPropsValues.getCompanyId()),
@@ -233,8 +247,7 @@ public class AddContentItemCommentStrutsActionTest {
 				mockHttpServletRequest, mockHttpServletResponse);
 		}
 
-		return _jsonFactory.createJSONObject(
-			mockHttpServletResponse.getContentAsString());
+		return mockHttpServletResponse;
 	}
 
 	private String _getMentionHTML(User user) {
@@ -271,6 +284,31 @@ public class AddContentItemCommentStrutsActionTest {
 			ResourceConstants.SCOPE_INDIVIDUAL,
 			String.valueOf(objectEntry.getObjectEntryId()), role.getRoleId(),
 			new String[0]);
+	}
+
+	private void _testExecuteWithJSONContentType() throws Exception {
+		Layout layout = LayoutTestUtil.addTypeContentLayout(
+			_groupLocalService.getGroup(
+				TestPropsValues.getCompanyId(), GroupConstants.CMS));
+
+		DepotEntry depotEntry = _addDepotEntry();
+
+		ObjectEntry objectEntry = _addObjectEntry(
+			depotEntry, RandomTestUtil.randomString());
+
+		MockHttpServletResponse mockHttpServletResponse = _executeAction(
+			RandomTestUtil.randomString(), layout, objectEntry,
+			TestPropsValues.getUser());
+
+		String contentType = GetterUtil.getString(
+			mockHttpServletResponse.getContentType());
+
+		Assert.assertTrue(
+			contentType.startsWith(ContentTypes.APPLICATION_JSON));
+
+		_depotEntryLocalService.deleteDepotEntry(depotEntry);
+		_layoutLocalService.deleteLayout(layout);
+		_objectEntryLocalService.deleteObjectEntry(objectEntry);
 	}
 
 	private void _testExecuteWithMentionedAuthor() throws Exception {
