@@ -274,24 +274,6 @@ test(
 );
 
 test(
-	'View License Manager',
-	{tag: ['@LPD-61776', '@LPS-99031']},
-	async ({licenseManagerPage}) => {
-		await licenseManagerPage.goto();
-
-		await expect(licenseManagerPage.frameHostNameCell).toBeVisible();
-		await expect(licenseManagerPage.frameIPAddressCell).toBeVisible();
-		await expect(
-			licenseManagerPage.frameLicensesRegisteredCell
-		).toBeVisible();
-		await expect(licenseManagerPage.frameOwnerCell).toBeVisible();
-		await expect(licenseManagerPage.frameServerInfoCell).toBeVisible();
-		await expect(licenseManagerPage.frameStartDateCell).toBeVisible();
-		await expect(licenseManagerPage.headerTitle).toHaveCount(1);
-	}
-);
-
-test(
 	'App Manager do not display in non default instances',
 	{tag: ['@LPD-61776']},
 	async ({browser, globalMenuPage, page, virtualInstancesPage}) => {
@@ -299,7 +281,7 @@ test(
 
 		const DEFAULT_VIRTUAL_INSTANCE_NAME = 'www.able.com';
 
-		const links = ['App Manager', 'License Manager', 'Purchased', 'Store'];
+		const links = ['App Manager', 'Purchased', 'Store'];
 
 		await globalMenuPage.goToControlPanel();
 

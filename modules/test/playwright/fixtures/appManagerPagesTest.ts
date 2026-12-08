@@ -7,21 +7,16 @@ import {test} from '@playwright/test';
 
 import {AppManagerPage} from '../pages/marketplace-app-manager-web/AppManagerPage';
 import {BundleBlacklistPage} from '../pages/marketplace-app-manager-web/BundleBlacklistPage';
-import {LicenseManagerPage} from '../pages/marketplace-app-manager-web/LicenseManagerPage';
 
 const appManagerPagesTest = test.extend<{
 	appManagerPage: AppManagerPage;
 	bundleBlacklistPage: BundleBlacklistPage;
-	licenseManagerPage: LicenseManagerPage;
 }>({
 	appManagerPage: async ({page}, use) => {
 		await use(new AppManagerPage(page));
 	},
 	bundleBlacklistPage: async ({page}, use) => {
 		await use(new BundleBlacklistPage(page));
-	},
-	licenseManagerPage: async ({page}, use) => {
-		await use(new LicenseManagerPage(page));
 	},
 });
 
