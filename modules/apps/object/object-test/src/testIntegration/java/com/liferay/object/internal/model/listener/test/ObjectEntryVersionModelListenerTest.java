@@ -351,6 +351,34 @@ public class ObjectEntryVersionModelListenerTest {
 		_assertNullLatestApprovedObjectEntry(
 			objectEntryAAA1.getObjectEntryId());
 
+		_updateObjectEntry(
+			objectEntryA1, ServiceContextTestUtil.getServiceContext());
+
+		_updateObjectEntry(
+			objectEntryAA1,
+			HashMapBuilder.<String, Serializable>put(
+				"r_objectRelationship1_" +
+					objectDefinitionA.getPKObjectFieldName(),
+				objectEntryA1.getObjectEntryId()
+			).put(
+				"textObjectFieldName", RandomTestUtil.randomString()
+			).build(),
+			serviceContext);
+
+		_objectEntryLocalService.deleteObjectEntry(
+			objectEntryAAA1.getObjectEntryId());
+
+		_assertLatestApprovedObjectEntry(
+			values4, 5, objectEntryAAA1.getObjectEntryId());
+
+		_objectEntryLocalService.deleteObjectEntry(
+			objectEntryA1.getObjectEntryId());
+
+		_assertNullLatestApprovedObjectEntry(objectEntryA1.getObjectEntryId());
+		_assertNullLatestApprovedObjectEntry(objectEntryAA1.getObjectEntryId());
+		_assertNullLatestApprovedObjectEntry(
+			objectEntryAAA1.getObjectEntryId());
+
 		TreeTestUtil.deleteObjectDefinitionHierarchy(
 			_objectDefinitionLocalService,
 			new String[] {
@@ -524,6 +552,16 @@ public class ObjectEntryVersionModelListenerTest {
 				"textObjectFieldName", RandomTestUtil.randomString()
 			).build(),
 			serviceContext);
+
+		_assertLatestApprovedObjectEntry(
+			values1, 3, objectEntryA1.getObjectEntryId());
+		_assertLatestApprovedObjectEntry(
+			values2, 3, objectEntryAA1.getObjectEntryId());
+		_assertLatestApprovedObjectEntry(
+			values3, 3, objectEntryAAA1.getObjectEntryId());
+
+		_objectEntryLocalService.deleteObjectEntry(
+			objectEntryAAA1.getObjectEntryId());
 
 		_assertLatestApprovedObjectEntry(
 			values1, 3, objectEntryA1.getObjectEntryId());
