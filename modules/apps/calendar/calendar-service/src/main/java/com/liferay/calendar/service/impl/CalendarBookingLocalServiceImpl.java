@@ -2261,22 +2261,14 @@ public class CalendarBookingLocalServiceImpl
 			return htmlEntry;
 		}
 
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _htmlTagWithOnAttributePattern.matcher(htmlEntry);
 
-		while (matcher.find()) {
-			matcher.appendReplacement(
-				sb,
-				matcher.group(
-				).replaceAll(
-					_onAttributePattern.pattern(), ""
-				));
-		}
+		String string = matcher.replaceAll(
+			matchResult -> {
+				String group = matchResult.group();
 
-		matcher.appendTail(sb);
-
-		String string = sb.toString();
+				return group.replaceAll(_onAttributePattern.pattern(), "");
+			});
 
 		return string.replaceAll(
 			_alertPattern.pattern(), ""

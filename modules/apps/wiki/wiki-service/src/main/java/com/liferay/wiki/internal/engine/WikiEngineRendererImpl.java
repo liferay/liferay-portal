@@ -190,27 +190,17 @@ public class WikiEngineRendererImpl implements WikiEngineRenderer {
 	}
 
 	private String _convertURLs(String url, Matcher matcher) {
-		StringBuffer sb = new StringBuffer();
+		return matcher.replaceAll(
+			matchResult -> {
+				if (matchResult.groupCount() >= 1) {
+					String encodedTitle = URLCodec.encodeURL(
+						HtmlUtil.unescape(matchResult.group(1)));
 
-		while (matcher.find()) {
-			String replacement = null;
+					return StringUtil.replace(url, "$1", encodedTitle);
+				}
 
-			if (matcher.groupCount() >= 1) {
-				String encodedTitle = URLCodec.encodeURL(
-					HtmlUtil.unescape(matcher.group(1)));
-
-				replacement = StringUtil.replace(url, "$1", encodedTitle);
-			}
-			else {
-				replacement = url;
-			}
-
-			matcher.appendReplacement(sb, replacement);
-		}
-
-		sb = matcher.appendTail(sb);
-
-		return sb.toString();
+				return url;
+			});
 	}
 
 	private String _replaceAttachments(

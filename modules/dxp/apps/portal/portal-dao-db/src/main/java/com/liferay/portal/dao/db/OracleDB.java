@@ -219,16 +219,10 @@ public class OracleDB extends BaseDB {
 	protected String[] buildColumnTypeTokens(String line) {
 		Matcher matcher = _varchar2CharPattern.matcher(line);
 
-		StringBuffer sb = new StringBuffer();
-
-		while (matcher.find()) {
-			matcher.appendReplacement(
-				sb, "VARCHAR2(" + matcher.group(1) + "%20CHAR)");
-		}
-
-		matcher.appendTail(sb);
-
-		String[] template = super.buildColumnTypeTokens(sb.toString());
+		String[] template = super.buildColumnTypeTokens(
+			matcher.replaceAll(
+				matchResult ->
+					"VARCHAR2(" + matchResult.group(1) + "%20CHAR)"));
 
 		template[3] = StringUtil.replace(template[3], "%20", StringPool.SPACE);
 
@@ -489,23 +483,17 @@ public class OracleDB extends BaseDB {
 
 		Matcher matcher = _varcharPattern.matcher(template);
 
-		StringBuffer sb = new StringBuffer();
+		return super.replaceTemplate(
+			matcher.replaceAll(
+				matchResult -> {
+					int size = GetterUtil.getInteger(matchResult.group(1));
 
-		while (matcher.find()) {
-			int size = GetterUtil.getInteger(matcher.group(1));
+					if (size > 4000) {
+						size = 4000;
+					}
 
-			if (size > 4000) {
-				size = 4000;
-			}
-
-			matcher.appendReplacement(sb, "VARCHAR2(" + size + " CHAR)");
-		}
-
-		matcher.appendTail(sb);
-
-		template = sb.toString();
-
-		return super.replaceTemplate(template);
+					return "VARCHAR2(" + size + " CHAR)";
+				}));
 	}
 
 	@Override

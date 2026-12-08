@@ -281,20 +281,13 @@ public class NewEnvTestRule implements TestRule {
 	protected String resolveSystemProperty(String value) {
 		Matcher matcher = _systemPropertyReplacePattern.matcher(value);
 
-		StringBuffer sb = new StringBuffer();
+		return matcher.replaceAll(
+			matchResult -> {
+				String key = matchResult.group(1);
 
-		while (matcher.find()) {
-			String key = matcher.group(1);
-
-			matcher.appendReplacement(
-				sb,
-				Matcher.quoteReplacement(
-					GetterUtil.getString(System.getProperty(key))));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+				return Matcher.quoteReplacement(
+					GetterUtil.getString(System.getProperty(key)));
+			});
 	}
 
 	protected void setEnvironment(

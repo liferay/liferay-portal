@@ -43,25 +43,19 @@ public class ClientExtensionPortletIdBatchEngineContentProcessorImpl
 
 		Matcher matcher = _pattern.matcher(content);
 
-		StringBuilder sb = new StringBuilder(content.length());
+		return matcher.replaceAll(
+			matchResult -> {
+				String replacement = matchResult.group();
 
-		while (matcher.find()) {
-			String replacement = matcher.group();
+				long companyId2 = GetterUtil.getLong(matchResult.group(1));
 
-			long companyId2 = GetterUtil.getLong(matcher.group(1));
+				if ((companyId2 > 0) && (companyId2 != companyId1)) {
+					replacement = StringBundler.concat(
+						_PORTLET_ID_PREFIX, companyId1, StringPool.UNDERLINE);
+				}
 
-			if ((companyId2 > 0) && (companyId2 != companyId1)) {
-				replacement = StringBundler.concat(
-					_PORTLET_ID_PREFIX, companyId1, StringPool.UNDERLINE);
-			}
-
-			matcher.appendReplacement(
-				sb, Matcher.quoteReplacement(replacement));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+				return Matcher.quoteReplacement(replacement);
+			});
 	}
 
 	private static final String _PORTLET_ID_PREFIX =

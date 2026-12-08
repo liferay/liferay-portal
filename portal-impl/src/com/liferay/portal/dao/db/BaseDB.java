@@ -1770,24 +1770,17 @@ public abstract class BaseDB implements DB {
 			return matcher.replaceAll("$1");
 		}
 
-		StringBuffer sb = new StringBuffer();
+		return matcher.replaceAll(
+			matchResult -> {
+				int length = Integer.valueOf(matchResult.group(2));
 
-		while (matcher.find()) {
-			int length = Integer.valueOf(matcher.group(2));
+				if (length > stringIndexMaxLength) {
+					return limitColumnLength(
+						matchResult.group(1), stringIndexMaxLength);
+				}
 
-			if (length > stringIndexMaxLength) {
-				matcher.appendReplacement(
-					sb,
-					limitColumnLength(matcher.group(1), stringIndexMaxLength));
-			}
-			else {
-				matcher.appendReplacement(sb, matcher.group(1));
-			}
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+				return matchResult.group(1);
+			});
 	}
 
 	private List<Index> _getIndexes(Connection connection, String tableName)

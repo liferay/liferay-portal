@@ -9,6 +9,7 @@ import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -66,7 +67,7 @@ public class RedactUtil {
 	}
 
 	private static String _getReplacement(
-		long deadline, Matcher matcher, Pattern replacementPattern,
+		long deadline, MatchResult matchResult, Pattern replacementPattern,
 		String replacementValue) {
 
 		if (replacementPattern == null) {
@@ -74,7 +75,7 @@ public class RedactUtil {
 		}
 
 		Matcher replacementMatcher = replacementPattern.matcher(
-			new DeadlineCharSequence(matcher.group(), deadline));
+			new DeadlineCharSequence(matchResult.group(), deadline));
 
 		return replacementMatcher.replaceAll(replacementValue);
 	}
@@ -108,31 +109,14 @@ public class RedactUtil {
 		long deadline, Pattern detectionPattern, Pattern replacementPattern,
 		String replacementValue, String text) {
 
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = detectionPattern.matcher(
 			new DeadlineCharSequence(text, deadline));
 
-		boolean found = false;
-
-		while (matcher.find()) {
-			found = true;
-
-			matcher.appendReplacement(
-				sb,
-				Matcher.quoteReplacement(
-					_getReplacement(
-						deadline, matcher, replacementPattern,
-						replacementValue)));
-		}
-
-		if (!found) {
-			return text;
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+		return matcher.replaceAll(
+			matchResult -> Matcher.quoteReplacement(
+				_getReplacement(
+					deadline, matchResult, replacementPattern,
+					replacementValue)));
 	}
 
 	private static final int _DEADLINE_CHECK_INTERVAL = 1024;

@@ -42,15 +42,7 @@ public abstract class BaseTranslator {
 
 		Matcher matcher = pattern.matcher(content);
 
-		StringBuffer sb = new StringBuffer();
-
-		while (matcher.find()) {
-			matcher.appendReplacement(sb, replacement);
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+		return matcher.replaceAll(replacement);
 	}
 
 	protected String runRegexps(String content) {

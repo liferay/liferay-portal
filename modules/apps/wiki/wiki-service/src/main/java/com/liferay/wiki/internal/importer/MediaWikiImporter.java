@@ -710,8 +710,6 @@ public class MediaWikiImporter {
 
 	private String _translateMediaLinks(WikiNode node, String content) {
 		try {
-			StringBuffer sb = new StringBuffer();
-
 			WikiPage sharedImagesPage = _wikiPageLocalService.getPage(
 				node.getNodeId(), WikiPageConstants.SHARED_IMAGES_TITLE);
 
@@ -722,39 +720,33 @@ public class MediaWikiImporter {
 
 			Matcher matcher = _mediaLinkPattern.matcher(content);
 
-			while (matcher.find()) {
-				String fileName = matcher.group(2);
+			return matcher.replaceAll(
+				matchResult -> {
+					String fileName = matchResult.group(2);
 
-				FileEntry fileEntry =
-					_portletFileRepository.fetchPortletFileEntry(
-						node.getGroupId(),
-						sharedImagesPage.getAttachmentsFolderId(), fileName);
+					FileEntry fileEntry =
+						_portletFileRepository.fetchPortletFileEntry(
+							node.getGroupId(),
+							sharedImagesPage.getAttachmentsFolderId(),
+							fileName);
 
-				if (fileEntry == null) {
-					matcher.appendReplacement(sb, matcher.group());
+					if (fileEntry == null) {
+						return matchResult.group();
+					}
 
-					continue;
-				}
+					String fileEntryURL =
+						_portletFileRepository.getPortletFileEntryURL(
+							null, fileEntry, StringPool.BLANK);
 
-				String fileEntryURL =
-					_portletFileRepository.getPortletFileEntryURL(
-						null, fileEntry, StringPool.BLANK);
+					String linkLabel = matchResult.group(3);
 
-				String linkLabel = matcher.group(3);
+					if (linkLabel == null) {
+						linkLabel = StringPool.PIPE + fileName;
+					}
 
-				if (linkLabel == null) {
-					linkLabel = StringPool.PIPE + fileName;
-				}
-
-				matcher.appendReplacement(
-					sb,
-					StringBundler.concat(
-						"[[", portalURL, fileEntryURL, linkLabel, "]]"));
-			}
-
-			matcher.appendTail(sb);
-
-			return sb.toString();
+					return StringBundler.concat(
+						"[[", portalURL, fileEntryURL, linkLabel, "]]");
+				});
 		}
 		catch (PortalException portalException) {
 			if (_log.isWarnEnabled()) {

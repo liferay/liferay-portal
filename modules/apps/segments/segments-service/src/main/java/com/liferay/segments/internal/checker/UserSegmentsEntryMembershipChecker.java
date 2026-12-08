@@ -184,150 +184,115 @@ public class UserSegmentsEntryMembershipChecker {
 	}
 
 	private static String _processContainsOperations(String filterString) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _containsOperationPattern.matcher(filterString);
 
-		while (matcher.find()) {
-			String fieldName = matcher.group(1);
-			String value = StringUtil.replace(
-				StringUtil.lowerCase(matcher.group(2)), CharPool.BACK_SLASH,
-				StringPool.DOUBLE_BACK_SLASH);
+		return matcher.replaceAll(
+			matchResult -> {
+				String fieldName = matchResult.group(1);
+				String value = StringUtil.replace(
+					StringUtil.lowerCase(matchResult.group(2)),
+					CharPool.BACK_SLASH, StringPool.DOUBLE_BACK_SLASH);
 
-			String replacement = StringBundler.concat(
-				"((user['", _getFieldName(fieldName),
-				"']?.toLowerCase()?.indexOf('", value, "') != null ? user['",
-				_getFieldName(fieldName), "'].toLowerCase().indexOf('", value,
-				"') : -1) >= 0)");
-
-			matcher.appendReplacement(
-				sb, Matcher.quoteReplacement(replacement));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+				return Matcher.quoteReplacement(
+					StringBundler.concat(
+						"((user['", _getFieldName(fieldName),
+						"']?.toLowerCase()?.indexOf('", value,
+						"') != null ? user['", _getFieldName(fieldName),
+						"'].toLowerCase().indexOf('", value, "') : -1) >= 0)"));
+			});
 	}
 
 	private static String _processInOperations(String filterString) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _inOperationPattern.matcher(filterString);
 
-		while (matcher.find()) {
-			String fieldName = matcher.group(1);
+		return matcher.replaceAll(
+			matchResult -> {
+				String fieldName = matchResult.group(1);
 
-			String values = matcher.group(2);
+				String values = matchResult.group(2);
 
-			String[] valueArray = values.split("\\s*,\\s*");
+				String[] valueArray = values.split("\\s*,\\s*");
 
-			StringBundler replacementSB = new StringBundler(
-				(4 * valueArray.length) + 1);
+				StringBundler replacementSB = new StringBundler(
+					(4 * valueArray.length) + 1);
 
-			replacementSB.append("(");
+				replacementSB.append("(");
 
-			for (int i = 0; i < valueArray.length; i++) {
-				if (i > 0) {
-					replacementSB.append(" or ");
+				for (int i = 0; i < valueArray.length; i++) {
+					if (i > 0) {
+						replacementSB.append(" or ");
+					}
+
+					replacementSB.append(fieldName);
+					replacementSB.append(" eq ");
+					replacementSB.append(valueArray[i]);
 				}
 
-				replacementSB.append(fieldName);
-				replacementSB.append(" eq ");
-				replacementSB.append(valueArray[i]);
-			}
+				replacementSB.append(")");
 
-			replacementSB.append(")");
-
-			matcher.appendReplacement(
-				sb, Matcher.quoteReplacement(replacementSB.toString()));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+				return Matcher.quoteReplacement(replacementSB.toString());
+			});
 	}
 
 	private static String _processLogicalOperations(String filterString) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _logicalOperationPattern.matcher(filterString);
 
-		while (matcher.find()) {
-			String group = matcher.group();
+		return matcher.replaceAll(
+			matchResult -> {
+				String group = matchResult.group();
 
-			matcher.appendReplacement(
-				sb,
-				StringUtil.quote(
-					_operators.get(StringUtil.trim(group)), StringPool.SPACE));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+				return StringUtil.quote(
+					_operators.get(StringUtil.trim(group)), StringPool.SPACE);
+			});
 	}
 
 	private static String _processNotOperations(String filterString) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _notOperationPattern.matcher(filterString);
 
-		while (matcher.find()) {
-			matcher.appendReplacement(sb, "!");
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+		return matcher.replaceAll("!");
 	}
 
 	private static String _processOperations(String filterString) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _operationPattern.matcher(filterString);
 
-		while (matcher.find()) {
-			String fieldName = matcher.group(1);
-			String operator = matcher.group(2);
+		return matcher.replaceAll(
+			matchResult -> {
+				String fieldName = matchResult.group(1);
+				String operator = matchResult.group(2);
 
-			String value = _getValue(String.valueOf(matcher.group(3)));
+				String value = _getValue(String.valueOf(matchResult.group(3)));
 
-			if ((value == null) || Validator.isBlank(operator) ||
-				Validator.isBlank(value)) {
+				if ((value == null) || Validator.isBlank(operator) ||
+					Validator.isBlank(value)) {
 
-				continue;
-			}
-
-			try {
-				if (_getDateValueString(value) != null) {
-					value = StringBundler.concat(
-						"Date.parse(\"yyyy-MM-dd'T'HH:mm:ss.SSSX\", \"", value,
-						"\")");
+					return Matcher.quoteReplacement(matchResult.group());
 				}
-				else if (!StringUtil.equals(value, "CLASS_PK")) {
-					value = StringUtil.replace(
-						StringUtil.lowerCase(value), CharPool.BACK_SLASH,
-						StringPool.DOUBLE_BACK_SLASH);
-				}
-			}
-			catch (Exception exception) {
-				throw new RuntimeException(exception);
-			}
 
-			matcher.appendReplacement(
-				sb,
-				Matcher.quoteReplacement(
+				try {
+					if (_getDateValueString(value) != null) {
+						value = StringBundler.concat(
+							"Date.parse(\"yyyy-MM-dd'T'HH:mm:ss.SSSX\", \"",
+							value, "\")");
+					}
+					else if (!StringUtil.equals(value, "CLASS_PK")) {
+						value = StringUtil.replace(
+							StringUtil.lowerCase(value), CharPool.BACK_SLASH,
+							StringPool.DOUBLE_BACK_SLASH);
+					}
+				}
+				catch (Exception exception) {
+					throw new RuntimeException(exception);
+				}
+
+				return Matcher.quoteReplacement(
 					StringBundler.concat(
 						"(user['", _getFieldName(fieldName),
 						"'] instanceof Object[] ? ", value, " in user['",
 						_getFieldName(fieldName), "'] : user['",
 						_getFieldName(fieldName), "'] ",
 						_operators.getOrDefault(operator, operator), " ", value,
-						")")));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+						")"));
+			});
 	}
 
 	private static final String[] _DATE_PATTERNS = {

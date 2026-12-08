@@ -147,21 +147,13 @@ public class CSSCompressor {
 	}
 
 	private String _collapseCharsetDirectives(String css) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _collapseCharsetDirectivesPattern.matcher(css);
 
-		while (matcher.find()) {
-			matcher.appendReplacement(
-				sb,
-				StringBundler.concat(
-					matcher.group(2), StringUtil.toLowerCase(matcher.group(3)),
-					matcher.group(4)));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+		return matcher.replaceAll(
+			matchResult -> StringBundler.concat(
+				matchResult.group(2),
+				StringUtil.toLowerCase(matchResult.group(3)),
+				matchResult.group(4)));
 	}
 
 	private String _collapseMultipleZeroes(String css) {
@@ -177,88 +169,51 @@ public class CSSCompressor {
 	}
 
 	private String _hoistCharsetDirectives(String css) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _hoistCharsetDirectivesPattern.matcher(css);
 
-		while (matcher.find()) {
-			String s = matcher.group(1);
+		return matcher.replaceAll(
+			matchResult -> {
+				String s = matchResult.group(1);
 
-			s = s.replaceAll("\\\\", "\\\\\\\\");
+				s = s.replaceAll("\\\\", "\\\\\\\\");
 
-			s = s.replaceAll("\\$", "\\\\\\$");
+				s = s.replaceAll("\\$", "\\\\\\$");
 
-			matcher.appendReplacement(
-				sb,
-				StringUtil.toLowerCase(matcher.group(2)) + matcher.group(3) +
-					s);
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+				return StringUtil.toLowerCase(matchResult.group(2)) +
+					matchResult.group(3) + s;
+			});
 	}
 
 	private String _lowercaseDirectives(String css) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _lowercaseDirectivesPattern.matcher(css);
 
-		while (matcher.find()) {
-			matcher.appendReplacement(
-				sb, '@' + StringUtil.toLowerCase(matcher.group(1)));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+		return matcher.replaceAll(
+			matchResult -> '@' + StringUtil.toLowerCase(matchResult.group(1)));
 	}
 
 	private String _lowercaseFunctions(String css) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _lowercaseFunctionsPattern.matcher(css);
 
-		while (matcher.find()) {
-			matcher.appendReplacement(
-				sb, ':' + StringUtil.toLowerCase(matcher.group(1)) + '(');
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+		return matcher.replaceAll(
+			matchResult ->
+				':' + StringUtil.toLowerCase(matchResult.group(1)) + '(');
 	}
 
 	private String _lowercaseFunctionsThatCanBeValues(String css) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _lowercaseFunctionsThatCanBeValuesPattern.matcher(
 			css);
 
-		while (matcher.find()) {
-			matcher.appendReplacement(
-				sb,
-				matcher.group(1) + StringUtil.toLowerCase(matcher.group(2)));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+		return matcher.replaceAll(
+			matchResult ->
+				matchResult.group(1) +
+					StringUtil.toLowerCase(matchResult.group(2)));
 	}
 
 	private String _lowercasePseudoElements(String css) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _lowercasePseudoElementsPattern.matcher(css);
 
-		while (matcher.find()) {
-			matcher.appendReplacement(
-				sb, ':' + StringUtil.toLowerCase(matcher.group(1)));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+		return matcher.replaceAll(
+			matchResult -> ':' + StringUtil.toLowerCase(matchResult.group(1)));
 	}
 
 	private String _preserveCandidateCommments(
@@ -348,42 +303,39 @@ public class CSSCompressor {
 	private String _preserveStrings(
 		String css, List<String> comments, List<String> preservedTokens) {
 
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _preserveStringsPattern.matcher(css);
 
-		while (matcher.find()) {
-			String token = matcher.group();
+		return matcher.replaceAll(
+			matchResult -> {
+				String token = matchResult.group();
 
-			char quote = token.charAt(0);
+				char quote = token.charAt(0);
 
-			token = token.substring(1, token.length() - 1);
+				token = token.substring(1, token.length() - 1);
 
-			if (token.contains("___YUICSSMIN_PRESERVE_CANDIDATE_COMMENT_")) {
-				for (int i = 0; i < comments.size(); i++) {
-					token = StringUtil.replace(
-						token,
-						"___YUICSSMIN_PRESERVE_CANDIDATE_COMMENT_" + i + "___",
-						comments.get(i));
+				if (token.contains(
+						"___YUICSSMIN_PRESERVE_CANDIDATE_COMMENT_")) {
+
+					for (int i = 0; i < comments.size(); i++) {
+						token = StringUtil.replace(
+							token,
+							"___YUICSSMIN_PRESERVE_CANDIDATE_COMMENT_" + i +
+								"___",
+							comments.get(i));
+					}
 				}
-			}
 
-			token = token.replaceAll(
-				"(?i)progid:DXImageTransform.Microsoft.Alpha\\(Opacity=",
-				"alpha(opacity=");
+				token = token.replaceAll(
+					"(?i)progid:DXImageTransform.Microsoft.Alpha\\(Opacity=",
+					"alpha(opacity=");
 
-			preservedTokens.add(token);
+				preservedTokens.add(token);
 
-			String preserver = StringBundler.concat(
-				Character.toString(quote), "___YUICSSMIN_PRESERVED_TOKEN_",
-				preservedTokens.size() - 1, "___", Character.toString(quote));
-
-			matcher.appendReplacement(sb, preserver);
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+				return StringBundler.concat(
+					Character.toString(quote), "___YUICSSMIN_PRESERVED_TOKEN_",
+					preservedTokens.size() - 1, "___",
+					Character.toString(quote));
+			});
 	}
 
 	private String _preserveToken(
@@ -556,25 +508,19 @@ public class CSSCompressor {
 	}
 
 	private String _removeUnneededLeadingSpaces(String css) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _removeUnneededLeadingSpacesPattern.matcher(css);
 
-		while (matcher.find()) {
-			String group = matcher.group();
+		css = matcher.replaceAll(
+			matchResult -> {
+				String group = matchResult.group();
 
-			group = group.replaceAll(":", "___YUICSSMIN_PSEUDOCLASSCOLON___");
+				group = group.replaceAll(
+					":", "___YUICSSMIN_PSEUDOCLASSCOLON___");
 
-			group = group.replaceAll("\\\\", "\\\\\\\\");
+				group = group.replaceAll("\\\\", "\\\\\\\\");
 
-			group = group.replaceAll("\\$", "\\\\\\$");
-
-			matcher.appendReplacement(sb, group);
-		}
-
-		matcher.appendTail(sb);
-
-		css = sb.toString();
+				return group.replaceAll("\\$", "\\\\\\$");
+			});
 
 		css = css.replaceAll("\\s+([!{};:>+\\(\\)\\],])", "$1");
 
@@ -622,40 +568,23 @@ public class CSSCompressor {
 	}
 
 	private String _replaceBorderNone(String css) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _replaceBorderNonePattern.matcher(css);
 
-		while (matcher.find()) {
-			matcher.appendReplacement(
-				sb,
-				StringUtil.toLowerCase(matcher.group(1)) + ":0" +
-					matcher.group(2));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+		return matcher.replaceAll(
+			matchResult ->
+				StringUtil.toLowerCase(matchResult.group(1)) + ":0" +
+					matchResult.group(2));
 	}
 
 	private String _restoreContainerQuerySpaces(String css) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _restoreContainerQuerySpacesPattern.matcher(css);
 
-		while (matcher.find()) {
-			String group = matcher.group();
+		return matcher.replaceAll(
+			matchResult -> {
+				String group = matchResult.group();
 
-			group = group.substring(0, group.length() - 1);
-
-			group += " (";
-
-			matcher.appendReplacement(sb, group);
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+				return group.substring(0, group.length() - 1) + " (";
+			});
 	}
 
 	private String _restorePreservedTokens(
@@ -675,36 +604,19 @@ public class CSSCompressor {
 	private String _restoreSomeMultipleZeroes(String css) {
 		Matcher matcher = _restoreSomeMultipleZeroesPattern.matcher(css);
 
-		StringBuffer sb = new StringBuffer();
-
-		while (matcher.find()) {
-			matcher.appendReplacement(
-				sb,
-				StringUtil.toLowerCase(matcher.group(1)) + ":0 0" +
-					matcher.group(2));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+		return matcher.replaceAll(
+			matchResult ->
+				StringUtil.toLowerCase(matchResult.group(1)) + ":0 0" +
+					matchResult.group(2));
 	}
 
 	private String _retainSpaceForSpecialIE6Cases(String css) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _retainSpaceForSpecialIE6CasesPattern.matcher(css);
 
-		while (matcher.find()) {
-			matcher.appendReplacement(
-				sb,
-				StringBundler.concat(
-					":first-", StringUtil.toLowerCase(matcher.group(1)), " ",
-					matcher.group(2)));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+		return matcher.replaceAll(
+			matchResult -> StringBundler.concat(
+				":first-", StringUtil.toLowerCase(matchResult.group(1)), " ",
+				matchResult.group(2)));
 	}
 
 	private String _shortenIEOpacityFilter(String css) {
@@ -714,37 +626,32 @@ public class CSSCompressor {
 	}
 
 	private String _shortenRGBColors(String css) {
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _shortenRGBColorsPattern.matcher(css);
 
-		while (matcher.find()) {
-			String group = matcher.group(1);
+		return matcher.replaceAll(
+			matchResult -> {
+				String group = matchResult.group(1);
 
-			String[] rgbColors = group.split(",");
+				String[] rgbColors = group.split(",");
 
-			StringBuffer hexColor = new StringBuffer("#");
+				StringBuffer hexColor = new StringBuffer("#");
 
-			for (String rgbColor : rgbColors) {
-				int val = GetterUtil.getInteger(rgbColor);
+				for (String rgbColor : rgbColors) {
+					int val = GetterUtil.getInteger(rgbColor);
 
-				if (val < 16) {
-					hexColor.append("0");
+					if (val < 16) {
+						hexColor.append("0");
+					}
+
+					if (val > 255) {
+						val = 255;
+					}
+
+					hexColor.append(Integer.toHexString(val));
 				}
 
-				if (val > 255) {
-					val = 255;
-				}
-
-				hexColor.append(Integer.toHexString(val));
-			}
-
-			matcher.appendReplacement(sb, hexColor.toString());
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+				return hexColor.toString();
+			});
 	}
 
 	private String _shortenSymbolicNameColors(String css) {
