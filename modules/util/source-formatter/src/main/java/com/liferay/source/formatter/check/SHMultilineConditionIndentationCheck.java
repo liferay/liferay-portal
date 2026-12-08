@@ -24,18 +24,18 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 
 		StringBundler sb = new StringBundler();
 
-		String indent = null;
+		String expectedIndent = null;
 
 		for (String line : content.split(StringPool.NEW_LINE)) {
-			if (indent != null) {
-				sb.append(indent);
+			if (expectedIndent != null) {
+				sb.append(expectedIndent);
 				sb.append(StringUtil.trimLeading(line));
 				sb.append(StringPool.NEW_LINE);
 
 				Matcher matcher = _conditionContinuationPattern.matcher(line);
 
 				if (!matcher.find()) {
-					indent = null;
+					expectedIndent = null;
 				}
 
 				continue;
@@ -50,7 +50,7 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 				continue;
 			}
 
-			indent = _getIndent(
+			expectedIndent = _getExpectedIndent(
 				matcher.group(1), matcher.end(2) - matcher.start(2));
 		}
 
@@ -59,7 +59,7 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 		return sb.toString();
 	}
 
-	private String _getIndent(String tabs, int width) {
+	private String _getExpectedIndent(String tabs, int width) {
 		StringBundler sb = new StringBundler(tabs);
 
 		for (int i = 0; i < (width / 4); i++) {
