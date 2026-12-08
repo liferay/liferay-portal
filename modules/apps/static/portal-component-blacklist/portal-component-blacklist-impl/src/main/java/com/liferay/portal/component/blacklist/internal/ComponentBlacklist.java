@@ -16,6 +16,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
@@ -142,7 +143,7 @@ public class ComponentBlacklist {
 
 	private void _performComponentDescriptionDTOOperation(
 		Bundle bundle, Set<String> componentNames,
-		ComponentDescriptionDTOOperator componentDescriptionDTOOperator) {
+		Consumer<ComponentDescriptionDTO> consumer) {
 
 		componentNames.forEach(
 			componentName -> {
@@ -151,8 +152,7 @@ public class ComponentBlacklist {
 						bundle, componentName);
 
 				if (componentDescriptionDTO != null) {
-					componentDescriptionDTOOperator.operate(
-						componentDescriptionDTO);
+					consumer.accept(componentDescriptionDTO);
 				}
 			});
 	}
@@ -174,12 +174,6 @@ public class ComponentBlacklist {
 	private BundleContext _bundleContext;
 	private BundleListener _bundleListener;
 	private final Set<String> _disabledComponentNames = new HashSet<>();
-
-	private interface ComponentDescriptionDTOOperator {
-
-		public void operate(ComponentDescriptionDTO componentDescriptionDTO);
-
-	}
 
 	private class ComponentDisablingBundleListener implements BundleListener {
 
