@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 
 import java.io.File;
 import java.io.IOException;
@@ -176,7 +177,7 @@ public class LiferayFileItem extends DiskFileItem implements FileItem {
 			return _tempFile;
 		}
 
-		String tempFileName = "upload_" + _getUniqueId();
+		String tempFileName = "upload_" + PortalUUIDUtil.generate();
 
 		if (_fileName != null) {
 			String extension = FileUtil.getExtension(
@@ -197,26 +198,8 @@ public class LiferayFileItem extends DiskFileItem implements FileItem {
 		return _tempFile;
 	}
 
-	private String _getUniqueId() {
-		int current = 0;
-
-		synchronized (LiferayFileItem.class) {
-			current = _counter++;
-		}
-
-		String id = String.valueOf(current);
-
-		if (current < 100000000) {
-			return "00000000".substring(id.length()) + id;
-		}
-
-		return id;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		LiferayFileItem.class);
-
-	private static int _counter;
 
 	private final String _encoding;
 	private final String _fileName;
