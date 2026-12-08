@@ -5716,6 +5716,10 @@ information. Make sure to commit in all build-lib-versions results.
 		<run-db-migration-container-test database.type="mysql" database.version="8.4" />
 	</target>
 
+	<target name="db-migration-container-oracle26ai">
+		<run-db-migration-container-test database.type="oracle" database.version="23.26.1.0.0" />
+	</target>
+
 	<target name="db-migration-container-oracle193">
 		<run-db-migration-container-test database.type="oracle" database.version="19.3.0.0.0" />
 	</target>
@@ -7222,6 +7226,10 @@ information. Make sure to commit in all format-javadoc results.
 		<run-functional-test app.server.type="tomcat" database.type="oracle" test.portal.log.assert="true" />
 	</target>
 
+	<target name="functional-smoke-tomcat101-oracle26ai">
+		<run-functional-test app.server.type="tomcat" database.type="oracle" database.version="23.26.1.0.0" test.portal.log.assert="true" />
+	</target>
+
 	<target name="functional-smoke-tomcat101-oracle193">
 		<run-functional-test app.server.type="tomcat" database.type="oracle" database.version="19.3.0.0.0" test.portal.log.assert="true" />
 	</target>
@@ -7946,6 +7954,10 @@ information. Make sure to commit in all format-javadoc results.
 		<run-functional-test app.server.type="tomcat" database.type="oracle" />
 	</target>
 
+	<target name="functional-tomcat101-oracle26ai">
+		<run-functional-test app.server.type="tomcat" database.type="oracle" database.version="23.26.1.0.0" />
+	</target>
+
 	<target name="functional-tomcat101-oracle193">
 		<run-functional-test app.server.type="tomcat" database.type="oracle" database.version="19.3.0.0.0" />
 	</target>
@@ -8220,6 +8232,10 @@ information. Make sure to commit in all format-javadoc results.
 
 	<target name="functional-upgrade-tomcat101-oracle">
 		<run-functional-test app.server.type="tomcat" database.type="oracle" />
+	</target>
+
+	<target name="functional-upgrade-tomcat101-oracle26ai">
+		<run-functional-test app.server.type="tomcat" database.type="oracle" database.version="23.26.1.0.0" />
 	</target>
 
 	<target name="functional-upgrade-tomcat101-oracle193">
@@ -9688,6 +9704,10 @@ information. Make sure to commit in all format-javadoc results.
 		<run-modules-integration-test database.type="oracle" />
 	</target>
 
+	<target name="modules-integration-oracle26ai">
+		<run-modules-integration-test database.type="oracle" database.version="23.26.1.0.0" />
+	</target>
+
 	<target name="modules-integration-oracle193">
 		<run-modules-integration-test database.type="oracle" database.version="19.3.0.0.0" />
 	</target>
@@ -10031,6 +10051,10 @@ ${output.content}</echo>
 		<run-playwright-js-test database.type="mysql" />
 	</target>
 
+	<target name="playwright-js-smoke-tomcat101-oracle26ai">
+		<run-playwright-js-test database.type="oracle" />
+	</target>
+
 	<target name="playwright-js-smoke-tomcat101-oracle193">
 		<run-playwright-js-test database.type="oracle" />
 	</target>
@@ -10109,6 +10133,10 @@ ${output.content}</echo>
 
 	<target name="playwright-js-upgrade-tomcat101-mysql84">
 		<run-playwright-js-test database.type="mysql" />
+	</target>
+
+	<target name="playwright-js-upgrade-tomcat101-oracle26ai">
+		<run-playwright-js-test database.type="oracle" />
 	</target>
 
 	<target name="playwright-js-upgrade-tomcat101-oracle193">
