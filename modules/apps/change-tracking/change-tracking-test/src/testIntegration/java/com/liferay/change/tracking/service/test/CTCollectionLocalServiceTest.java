@@ -32,6 +32,8 @@ import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.fragment.model.FragmentEntryLink;
+import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.journal.constants.JournalArticleConstants;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.model.JournalArticle;
@@ -39,6 +41,7 @@ import com.liferay.journal.model.JournalFolder;
 import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.journal.service.JournalFolderLocalService;
 import com.liferay.journal.test.util.JournalTestUtil;
+import com.liferay.layout.test.util.ContentLayoutTestUtil;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
@@ -49,12 +52,17 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.ResourcePermission;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.WorkflowDefinitionLink;
+import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.WorkflowDefinitionLinkLocalService;
@@ -76,6 +84,7 @@ import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
+import com.liferay.segments.service.SegmentsExperienceLocalService;
 
 import java.awt.image.BufferedImage;
 
@@ -657,6 +666,289 @@ public class CTCollectionLocalServiceTest {
 	}
 
 	@Test
+	public void testDiscardCTEntryWithAddedLayouts() throws Exception {
+		Layout layout1 = null;
+		Layout layout2 = null;
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					_ctCollection1.getCtCollectionId())) {
+
+			layout1 = LayoutTestUtil.addTypeContentLayout(_group);
+
+			layout2 = LayoutTestUtil.addTypeContentLayout(
+				_group, layout1.getPlid());
+		}
+
+		_ctCollectionLocalService.discardCTEntry(
+			_ctCollection1.getCtCollectionId(), _layoutClassNameId,
+			layout1.getPlid(), false);
+
+		Assert.assertEquals(
+			0,
+			_ctEntryLocalService.getCTCollectionCTEntriesCount(
+				_ctCollection1.getCtCollectionId()));
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					_ctCollection1.getCtCollectionId())) {
+
+			Assert.assertNull(
+				_layoutLocalService.fetchLayout(layout1.getPlid()));
+			Assert.assertNull(
+				_layoutLocalService.fetchLayout(layout2.getPlid()));
+		}
+	}
+
+	@Test
+	public void testDiscardCTEntryWithConflict() throws Exception {
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					_ctCollection1.getCtCollectionId())) {
+
+			_layoutLocalService.updateName(
+				layout.getPlid(), RandomTestUtil.randomString(),
+				LocaleUtil.toLanguageId(LocaleUtil.getDefault()));
+		}
+
+		_ctCollection2 = _ctCollectionLocalService.addCTCollection(
+			null, TestPropsValues.getCompanyId(), TestPropsValues.getUserId(),
+			0, RandomTestUtil.randomString(), null);
+
+		_ctCollections.add(_ctCollection2);
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					_ctCollection2.getCtCollectionId())) {
+
+			_layoutLocalService.updateName(
+				layout.getPlid(), RandomTestUtil.randomString(),
+				LocaleUtil.toLanguageId(LocaleUtil.getDefault()));
+		}
+
+		_ctProcessLocalService.addCTProcess(
+			_ctCollection1.getUserId(), _ctCollection1.getCtCollectionId());
+
+		Map<Long, List<ConflictInfo>> conflictInfosMap =
+			_ctCollectionLocalService.checkConflicts(_ctCollection2);
+
+		Assert.assertFalse(conflictInfosMap.isEmpty());
+
+		_ctCollectionLocalService.discardCTEntry(
+			_ctCollection2.getCtCollectionId(), _layoutClassNameId,
+			layout.getPlid(), false);
+
+		conflictInfosMap = _ctCollectionLocalService.checkConflicts(
+			_ctCollection2);
+
+		Assert.assertTrue(
+			conflictInfosMap.toString(), conflictInfosMap.isEmpty());
+
+		Assert.assertEquals(
+			0,
+			_ctEntryLocalService.getCTCollectionCTEntriesCount(
+				_ctCollection2.getCtCollectionId()));
+	}
+
+	@Test
+	public void testDiscardCTEntryWithFileEntryVersion() throws Exception {
+		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".txt", ContentTypes.TEXT_PLAIN,
+			RandomTestUtil.randomBytes(), null, null, null,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		FileVersion fileVersion = fileEntry.getFileVersion();
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					_ctCollection1.getCtCollectionId())) {
+
+			fileEntry = _dlAppLocalService.updateFileEntry(
+				TestPropsValues.getUserId(), fileEntry.getFileEntryId(),
+				RandomTestUtil.randomString(), fileEntry.getMimeType(),
+				fileEntry.getTitle(), null, fileEntry.getDescription(), null,
+				null, RandomTestUtil.randomBytes(), null, null, null,
+				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+			Assert.assertNotEquals(
+				fileVersion.getVersion(), fileEntry.getVersion());
+		}
+
+		_ctCollectionLocalService.discardCTEntry(
+			_ctCollection1.getCtCollectionId(),
+			_classNameLocalService.getClassNameId(DLFileEntry.class),
+			fileEntry.getFileEntryId(), false);
+
+		Assert.assertEquals(
+			0,
+			_ctEntryLocalService.getCTCollectionCTEntriesCount(
+				_ctCollection1.getCtCollectionId()));
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					_ctCollection1.getCtCollectionId())) {
+
+			fileEntry = _dlAppLocalService.getFileEntry(
+				fileEntry.getFileEntryId());
+
+			Assert.assertEquals(
+				fileVersion.getVersion(), fileEntry.getVersion());
+
+			FileVersion latestFileVersion = fileEntry.getLatestFileVersion();
+
+			Assert.assertEquals(
+				fileVersion.getFileVersionId(),
+				latestFileVersion.getFileVersionId());
+		}
+	}
+
+	@Test
+	public void testDiscardCTEntryWithFragmentEntryLink() throws Exception {
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					_ctCollection1.getCtCollectionId())) {
+
+			ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
+				"{}", draftLayout,
+				_segmentsExperienceLocalService.
+					fetchDefaultSegmentsExperienceId(draftLayout.getPlid()));
+
+			ContentLayoutTestUtil.publishLayout(draftLayout, layout);
+		}
+
+		long fragmentEntryLinkClassNameId =
+			_classNameLocalService.getClassNameId(FragmentEntryLink.class);
+
+		List<CTEntry> ctEntries = _ctEntryLocalService.getCTEntries(
+			_ctCollection1.getCtCollectionId(), fragmentEntryLinkClassNameId);
+
+		Assert.assertFalse(ctEntries.isEmpty());
+
+		_ctCollectionLocalService.discardCTEntry(
+			_ctCollection1.getCtCollectionId(), _layoutClassNameId,
+			layout.getPlid(), false);
+
+		ctEntries = _ctEntryLocalService.getCTEntries(
+			_ctCollection1.getCtCollectionId(), fragmentEntryLinkClassNameId);
+
+		Assert.assertTrue(ctEntries.toString(), ctEntries.isEmpty());
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					_ctCollection1.getCtCollectionId())) {
+
+			List<FragmentEntryLink> fragmentEntryLinks =
+				_fragmentEntryLinkLocalService.getFragmentEntryLinksByPlid(
+					_group.getGroupId(), draftLayout.getPlid());
+
+			Assert.assertTrue(
+				fragmentEntryLinks.toString(), fragmentEntryLinks.isEmpty());
+
+			fragmentEntryLinks =
+				_fragmentEntryLinkLocalService.getFragmentEntryLinksByPlid(
+					_group.getGroupId(), layout.getPlid());
+
+			Assert.assertTrue(
+				fragmentEntryLinks.toString(), fragmentEntryLinks.isEmpty());
+		}
+	}
+
+	@Test
+	public void testDiscardCTEntryWithJournalArticleVersion() throws Exception {
+		JournalArticle journalArticle1 = null;
+		JournalArticle journalArticle2 = null;
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					_ctCollection1.getCtCollectionId())) {
+
+			journalArticle1 = JournalTestUtil.addArticle(
+				_group.getGroupId(),
+				JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
+
+			journalArticle2 = JournalTestUtil.updateArticle(journalArticle1);
+		}
+
+		_ctCollectionLocalService.discardCTEntry(
+			_ctCollection1.getCtCollectionId(), _journalArticleClassNameId,
+			journalArticle2.getId(), false);
+
+		Assert.assertNotNull(
+			_ctEntryLocalService.fetchCTEntry(
+				_ctCollection1.getCtCollectionId(), _journalArticleClassNameId,
+				journalArticle1.getId()));
+		Assert.assertNull(
+			_ctEntryLocalService.fetchCTEntry(
+				_ctCollection1.getCtCollectionId(), _journalArticleClassNameId,
+				journalArticle2.getId()));
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					_ctCollection1.getCtCollectionId())) {
+
+			Assert.assertNotNull(
+				_assetEntryLocalService.fetchEntry(
+					JournalArticle.class.getName(),
+					journalArticle1.getResourcePrimKey()));
+			Assert.assertEquals(
+				journalArticle1,
+				_journalArticleLocalService.getLatestArticle(
+					journalArticle1.getResourcePrimKey()));
+
+			List<ResourcePermission> resourcePermissions =
+				_resourcePermissionLocalService.getResourcePermissions(
+					TestPropsValues.getCompanyId(),
+					JournalArticle.class.getName(),
+					ResourceConstants.SCOPE_INDIVIDUAL,
+					String.valueOf(journalArticle1.getResourcePrimKey()));
+
+			Assert.assertFalse(resourcePermissions.isEmpty());
+		}
+	}
+
+	@Test
+	public void testDiscardCTEntryWithModifiedLayout() throws Exception {
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		String name = layout.getName(LocaleUtil.getDefault());
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					_ctCollection1.getCtCollectionId())) {
+
+			_layoutLocalService.updateName(
+				layout.getPlid(), RandomTestUtil.randomString(),
+				LocaleUtil.toLanguageId(LocaleUtil.getDefault()));
+		}
+
+		_ctCollectionLocalService.discardCTEntry(
+			_ctCollection1.getCtCollectionId(), _layoutClassNameId,
+			layout.getPlid(), false);
+
+		Assert.assertEquals(
+			0,
+			_ctEntryLocalService.getCTCollectionCTEntriesCount(
+				_ctCollection1.getCtCollectionId()));
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					_ctCollection1.getCtCollectionId())) {
+
+			layout = _layoutLocalService.getLayout(layout.getPlid());
+
+			Assert.assertEquals(name, layout.getName(LocaleUtil.getDefault()));
+		}
+	}
+
+	@Test
 	public void testMoveCTEntryFromExpiredCTCollection() throws Exception {
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
@@ -996,6 +1288,9 @@ public class CTCollectionLocalServiceTest {
 	@Inject
 	private DLAppLocalService _dlAppLocalService;
 
+	@Inject
+	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
+
 	private Group _group;
 	private long _journalArticleClassNameId;
 
@@ -1011,6 +1306,12 @@ public class CTCollectionLocalServiceTest {
 
 	@Inject
 	private LayoutLocalService _layoutLocalService;
+
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@Inject
+	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 	@Inject
 	private UserLocalService _userLocalService;
