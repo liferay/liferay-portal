@@ -1001,7 +1001,7 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 
 			Pattern batchNameDatabaseTypePattern = Pattern.compile(
 				JenkinsResultsParserUtil.combine(
-					"-", databaseType, "\\d*(?=[-_]|$)"));
+					"-", databaseType, "\\d*(ai)?(?=[-_]|$)"));
 
 			Matcher matcher = batchNameDatabaseTypePattern.matcher(
 				getBatchName());
