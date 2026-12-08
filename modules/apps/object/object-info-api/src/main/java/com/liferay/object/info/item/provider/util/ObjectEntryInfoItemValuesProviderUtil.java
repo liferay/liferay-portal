@@ -13,6 +13,7 @@ import com.liferay.info.field.InfoField;
 import com.liferay.info.field.InfoFieldValue;
 import com.liferay.info.field.type.ActionInfoFieldType;
 import com.liferay.info.field.type.ImageInfoFieldType;
+import com.liferay.info.field.type.InfoFieldType;
 import com.liferay.info.field.type.TextInfoFieldType;
 import com.liferay.info.field.type.URLInfoFieldType;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
@@ -610,89 +611,41 @@ public class ObjectEntryInfoItemValuesProviderUtil {
 				if (fileURLSupplier != null) {
 					infoFieldValues.add(
 						new InfoFieldValue<>(
-							InfoField.builder(
-							).infoFieldType(
-								ImageInfoFieldType.INSTANCE
-							).namespace(
-								objectFieldNamespace
-							).name(
-								objectField.getObjectFieldId() + "#fileURL"
-							).labelInfoLocalizedValue(
-								InfoLocalizedValue.localize(
-									ObjectEntryInfoItemFields.class, "file-url")
-							).build(),
+							_getAttachmentInfoField(
+								ImageInfoFieldType.INSTANCE, "file-url",
+								"fileURL", objectFieldNamespace, objectField),
 							fileURLSupplier));
 				}
 
 				infoFieldValues.add(
 					new InfoFieldValue<>(
-						InfoField.builder(
-						).infoFieldType(
-							URLInfoFieldType.INSTANCE
-						).namespace(
-							objectFieldNamespace
-						).name(
-							objectField.getObjectFieldId() + "#downloadURL"
-						).labelInfoLocalizedValue(
-							InfoLocalizedValue.localize(
-								ObjectEntryInfoItemFields.class, "download-url")
-						).build(),
+						_getAttachmentInfoField(
+							URLInfoFieldType.INSTANCE, "download-url",
+							"downloadURL", objectFieldNamespace, objectField),
 						downloadURLSupplier));
 				infoFieldValues.add(
 					new InfoFieldValue<>(
-						InfoField.builder(
-						).infoFieldType(
-							TextInfoFieldType.INSTANCE
-						).namespace(
-							objectFieldNamespace
-						).name(
-							objectField.getObjectFieldId() + "#fileName"
-						).labelInfoLocalizedValue(
-							InfoLocalizedValue.localize(
-								ObjectEntryInfoItemFields.class, "file-name")
-						).build(),
+						_getAttachmentInfoField(
+							TextInfoFieldType.INSTANCE, "file-name", "fileName",
+							objectFieldNamespace, objectField),
 						fileNameInfoFieldValue));
 				infoFieldValues.add(
 					new InfoFieldValue<>(
-						InfoField.builder(
-						).infoFieldType(
-							TextInfoFieldType.INSTANCE
-						).namespace(
-							objectFieldNamespace
-						).name(
-							objectField.getObjectFieldId() + "#mimeType"
-						).labelInfoLocalizedValue(
-							InfoLocalizedValue.localize(
-								ObjectEntryInfoItemFields.class, "mime-type")
-						).build(),
+						_getAttachmentInfoField(
+							TextInfoFieldType.INSTANCE, "mime-type", "mimeType",
+							objectFieldNamespace, objectField),
 						mimeTypeInfoFieldValue));
 				infoFieldValues.add(
 					new InfoFieldValue<>(
-						InfoField.builder(
-						).infoFieldType(
-							ImageInfoFieldType.INSTANCE
-						).namespace(
-							objectFieldNamespace
-						).name(
-							objectField.getObjectFieldId() + "#previewURL"
-						).labelInfoLocalizedValue(
-							InfoLocalizedValue.localize(
-								ObjectEntryInfoItemFields.class, "preview-url")
-						).build(),
+						_getAttachmentInfoField(
+							ImageInfoFieldType.INSTANCE, "preview-url",
+							"previewURL", objectFieldNamespace, objectField),
 						previewURLSupplier));
 				infoFieldValues.add(
 					new InfoFieldValue<>(
-						InfoField.builder(
-						).infoFieldType(
-							TextInfoFieldType.INSTANCE
-						).namespace(
-							objectFieldNamespace
-						).name(
-							objectField.getObjectFieldId() + "#size"
-						).labelInfoLocalizedValue(
-							InfoLocalizedValue.localize(
-								ObjectEntryInfoItemFields.class, "size")
-						).build(),
+						_getAttachmentInfoField(
+							TextInfoFieldType.INSTANCE, "size", "size",
+							objectFieldNamespace, objectField),
 						sizeInfoFieldValue));
 			}
 			catch (Exception exception) {
@@ -793,6 +746,24 @@ public class ObjectEntryInfoItemValuesProviderUtil {
 		}
 
 		return builder.build();
+	}
+
+	private static <T extends InfoFieldType> InfoField<T>
+		_getAttachmentInfoField(
+			T infoFieldType, String labelKey, String name, String namespace,
+			ObjectField objectField) {
+
+		return InfoField.builder(
+		).infoFieldType(
+			infoFieldType
+		).namespace(
+			namespace
+		).name(
+			objectField.getObjectFieldId() + StringPool.POUND + name
+		).labelInfoLocalizedValue(
+			InfoLocalizedValue.localize(
+				ObjectEntryInfoItemFields.class, labelKey)
+		).build();
 	}
 
 	private static KeyLocalizedLabelPair _getKeyLocalizedLabelPair(

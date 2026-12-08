@@ -10,6 +10,7 @@ import com.liferay.info.field.InfoField;
 import com.liferay.info.field.InfoFieldSet;
 import com.liferay.info.field.type.ActionInfoFieldType;
 import com.liferay.info.field.type.ImageInfoFieldType;
+import com.liferay.info.field.type.InfoFieldType;
 import com.liferay.info.field.type.RelationshipInfoFieldType;
 import com.liferay.info.field.type.TextInfoFieldType;
 import com.liferay.info.field.type.URLInfoFieldType;
@@ -131,81 +132,29 @@ public class ObjectEntryInfoItemFormProviderUtil {
 					unsafeConsumer.accept(
 						InfoFieldSet.builder(
 						).infoFieldSetEntry(
-							InfoField.builder(
-							).infoFieldType(
-								URLInfoFieldType.INSTANCE
-							).namespace(
-								ObjectField.class.getSimpleName()
-							).name(
-								objectField.getObjectFieldId() + "#downloadURL"
-							).labelInfoLocalizedValue(
-								InfoLocalizedValue.localize(
-									ObjectEntryInfoItemFields.class,
-									"download-url")
-							).build()
+							_getAttachmentInfoField(
+								URLInfoFieldType.INSTANCE, "download-url",
+								"downloadURL", objectField)
 						).infoFieldSetEntry(
-							InfoField.builder(
-							).infoFieldType(
-								TextInfoFieldType.INSTANCE
-							).namespace(
-								ObjectField.class.getSimpleName()
-							).name(
-								objectField.getObjectFieldId() + "#fileName"
-							).labelInfoLocalizedValue(
-								InfoLocalizedValue.localize(
-									ObjectEntryInfoItemFields.class,
-									"file-name")
-							).build()
+							_getAttachmentInfoField(
+								TextInfoFieldType.INSTANCE, "file-name",
+								"fileName", objectField)
 						).infoFieldSetEntry(
-							InfoField.builder(
-							).infoFieldType(
-								ImageInfoFieldType.INSTANCE
-							).namespace(
-								ObjectField.class.getSimpleName()
-							).name(
-								objectField.getObjectFieldId() + "#fileURL"
-							).labelInfoLocalizedValue(
-								InfoLocalizedValue.localize(
-									ObjectEntryInfoItemFields.class, "file-url")
-							).build()
+							_getAttachmentInfoField(
+								ImageInfoFieldType.INSTANCE, "file-url",
+								"fileURL", objectField)
 						).infoFieldSetEntry(
-							InfoField.builder(
-							).infoFieldType(
-								TextInfoFieldType.INSTANCE
-							).namespace(
-								ObjectField.class.getSimpleName()
-							).name(
-								objectField.getObjectFieldId() + "#mimeType"
-							).labelInfoLocalizedValue(
-								InfoLocalizedValue.localize(
-									ObjectEntryInfoItemFields.class,
-									"mime-type")
-							).build()
+							_getAttachmentInfoField(
+								TextInfoFieldType.INSTANCE, "mime-type",
+								"mimeType", objectField)
 						).infoFieldSetEntry(
-							InfoField.builder(
-							).infoFieldType(
-								ImageInfoFieldType.INSTANCE
-							).namespace(
-								ObjectField.class.getSimpleName()
-							).name(
-								objectField.getObjectFieldId() + "#previewURL"
-							).labelInfoLocalizedValue(
-								InfoLocalizedValue.localize(
-									ObjectEntryInfoItemFields.class,
-									"preview-url")
-							).build()
+							_getAttachmentInfoField(
+								ImageInfoFieldType.INSTANCE, "preview-url",
+								"previewURL", objectField)
 						).infoFieldSetEntry(
-							InfoField.builder(
-							).infoFieldType(
-								TextInfoFieldType.INSTANCE
-							).namespace(
-								ObjectField.class.getSimpleName()
-							).name(
-								objectField.getObjectFieldId() + "#size"
-							).labelInfoLocalizedValue(
-								InfoLocalizedValue.localize(
-									ObjectEntryInfoItemFields.class, "size")
-							).build()
+							_getAttachmentInfoField(
+								TextInfoFieldType.INSTANCE, "size", "size",
+								objectField)
 						).labelInfoLocalizedValue(
 							InfoLocalizedValue.<String>builder(
 							).defaultLocale(
@@ -336,6 +285,24 @@ public class ObjectEntryInfoItemFormProviderUtil {
 			).build()
 		).name(
 			modelClassName
+		).build();
+	}
+
+	private static <T extends InfoFieldType> InfoField<T>
+		_getAttachmentInfoField(
+			T infoFieldType, String labelKey, String name,
+			ObjectField objectField) {
+
+		return InfoField.builder(
+		).infoFieldType(
+			infoFieldType
+		).namespace(
+			ObjectField.class.getSimpleName()
+		).name(
+			objectField.getObjectFieldId() + StringPool.POUND + name
+		).labelInfoLocalizedValue(
+			InfoLocalizedValue.localize(
+				ObjectEntryInfoItemFields.class, labelKey)
 		).build();
 	}
 
