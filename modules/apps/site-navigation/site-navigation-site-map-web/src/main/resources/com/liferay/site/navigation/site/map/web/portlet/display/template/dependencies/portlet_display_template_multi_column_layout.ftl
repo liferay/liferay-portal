@@ -13,7 +13,7 @@
 								href="${portalUtil.getLayoutURL(entry, themeDisplay)}"
 							</#if>
 
-							>${entry.getName(locale)}</a>
+							>${htmlUtil.escape(entry.getName(locale))}</a>
 						</h3>
 					</div>
 
@@ -44,7 +44,7 @@
 							href="${portalUtil.getLayoutURL(page, themeDisplay)}"
 						</#if>
 
-						>${page.getName(locale)}</a>
+						>${htmlUtil.escape(page.getName(locale))}</a>
 
 						<@displayPages
 							depth = depth + 1
