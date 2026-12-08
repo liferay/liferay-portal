@@ -16,6 +16,13 @@ function main {
 		return
 	fi
 
+	if [ -n "${2}" ] ||
+	   [[ ("${2}" != "commit") &&
+	   ("${2}" != "display") ]]
+	then
+		return
+	fi
+
 	local file
 
 	for file in "${@}"
