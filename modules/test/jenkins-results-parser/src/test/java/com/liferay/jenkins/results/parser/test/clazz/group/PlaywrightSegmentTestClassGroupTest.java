@@ -102,6 +102,11 @@ public class PlaywrightSegmentTestClassGroupTest
 		PlaywrightSegmentTestClassGroup playwrightSegmentTestClassGroup =
 			Mockito.mock(PlaywrightSegmentTestClassGroup.class);
 
+		Mockito.doCallRealMethod(
+		).when(
+			playwrightSegmentTestClassGroup
+		).getTestCasePropertiesContent();
+
 		Mockito.doReturn(
 			playwrightBatchTestClassGroup
 		).when(
@@ -127,11 +132,6 @@ public class PlaywrightSegmentTestClassGroupTest
 		).when(
 			playwrightSegmentTestClassGroup
 		).getProjectName();
-
-		Mockito.doCallRealMethod(
-		).when(
-			playwrightSegmentTestClassGroup
-		).getTestCasePropertiesContent();
 
 		if (testDirPath != null) {
 			Mockito.doReturn(
