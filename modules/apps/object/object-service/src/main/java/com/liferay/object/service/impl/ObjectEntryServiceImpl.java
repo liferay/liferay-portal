@@ -132,8 +132,10 @@ public class ObjectEntryServiceImpl extends ObjectEntryServiceBaseImpl {
 			ServiceContext serviceContext)
 		throws PortalException {
 
+		User user = getUser();
+
 		ObjectEntry objectEntry = objectEntryPersistence.fetchByERC_G_C_ODI(
-			externalReferenceCode, groupId, serviceContext.getCompanyId(),
+			externalReferenceCode, groupId, user.getCompanyId(),
 			objectDefinitionId);
 
 		if (objectEntry == null) {
