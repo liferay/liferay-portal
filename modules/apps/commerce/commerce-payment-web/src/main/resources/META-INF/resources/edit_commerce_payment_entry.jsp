@@ -211,7 +211,7 @@ portletDisplay.setURLBack(backURL);
 				>
 					<div class="row">
 						<div class="col-12">
-							<aui:input disabled="<%= commercePaymentEntryDisplayContext.isDisabled() %>" ignoreRequestValue="<%= true %>" name="amount" required="<%= true %>" suffix="<%= commercePaymentEntryDisplayContext.getCurrencyCode() %>" type="text" value="<%= commercePaymentEntryDisplayContext.getFormattedValue(commercePaymentEntryDisplayContext.getAmount()) %>" />
+							<aui:input disabled="<%= commercePaymentEntryDisplayContext.isDisabled() %>" ignoreRequestValue="<%= true %>" name="amount" required="<%= true %>" suffix="<%= HtmlUtil.escape(commercePaymentEntryDisplayContext.getCurrencyCode()) %>" type="text" value="<%= commercePaymentEntryDisplayContext.getFormattedValue(commercePaymentEntryDisplayContext.getAmount()) %>" />
 						</div>
 					</div>
 				</commerce-ui:panel>
