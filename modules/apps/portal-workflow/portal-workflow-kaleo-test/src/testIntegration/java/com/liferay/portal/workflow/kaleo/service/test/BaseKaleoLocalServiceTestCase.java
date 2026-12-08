@@ -25,6 +25,7 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.SynchronousMailTestRule;
 import com.liferay.portal.workflow.constants.WorkflowDefinitionConstants;
 import com.liferay.portal.workflow.kaleo.definition.Assignment;
+import com.liferay.portal.workflow.kaleo.definition.Node;
 import com.liferay.portal.workflow.kaleo.definition.ScriptAction;
 import com.liferay.portal.workflow.kaleo.definition.Task;
 import com.liferay.portal.workflow.kaleo.model.KaleoAction;
@@ -169,12 +170,12 @@ public abstract class BaseKaleoLocalServiceTestCase {
 			serviceContext);
 	}
 
-	protected KaleoNode addKaleoNode(KaleoInstance kaleoInstance, Task task)
+	protected KaleoNode addKaleoNode(KaleoInstance kaleoInstance, Node node)
 		throws Exception {
 
 		return _kaleoNodeLocalService.addKaleoNode(
 			kaleoInstance.getKaleoDefinitionId(),
-			kaleoInstance.getKaleoDefinitionVersionId(), task, serviceContext);
+			kaleoInstance.getKaleoDefinitionVersionId(), node, serviceContext);
 	}
 
 	protected KaleoTaskAssignment addKaleoTaskAssignment(
