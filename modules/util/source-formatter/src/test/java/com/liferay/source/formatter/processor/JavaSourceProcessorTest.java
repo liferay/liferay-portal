@@ -117,6 +117,83 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testCollectionAssertionOrder() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"CollectionAssertionOrderTest.testjava"
+			).addExpectedMessage(
+				"Move the size assertion of \"files\" at line \"35\" after " +
+					"line \"41\", where its elements are last used",
+				35
+			).addExpectedMessage(
+				"Move the size assertion of \"actions\" at line \"47\" after " +
+					"line \"49\", where its elements are last used",
+				47
+			).addExpectedMessage(
+				"Move the size assertion of \"values\" at line \"53\" after " +
+					"line \"58\", where its elements are last used",
+				53
+			).addExpectedMessage(
+				"Move the size assertion of \"filters\" at line \"64\" after " +
+					"line \"67\", where its elements are last used",
+				64
+			).addExpectedMessage(
+				"Move the size assertion of \"filters\" at line \"71\" after " +
+					"line \"73\", where its elements are last used",
+				71
+			).addExpectedMessage(
+				"Move the size assertion of \"mappingTypes\" at line \"86\" " +
+					"after line \"94\", where its elements are last used",
+				86
+			).addExpectedMessage(
+				"Move the size assertion of \"subtypes\" at line \"90\" " +
+					"after line \"94\", where its elements are last used",
+				90
+			).addExpectedMessage(
+				"Move the size assertion of \"primaryDropdownItems\" at line " +
+					"\"101\" after line \"107\", where its elements are last " +
+						"used",
+				101
+			).addExpectedMessage(
+				"Move the size assertion of \"tags\" at line \"125\" after " +
+					"line \"133\", where its elements are last used",
+				125
+			).addExpectedMessage(
+				"Move the size assertion of \"logRecords\" at line \"143\" " +
+					"after line \"145\", where its elements are last used",
+				143
+			).addExpectedMessage(
+				"Move the size assertion of \"values\" at line \"149\" after " +
+					"line \"153\", where its elements are last used",
+				149
+			).addExpectedMessage(
+				"Move the size assertion of \"roles\" at line \"165\" after " +
+					"line \"167\", where its elements are last used",
+				165
+			).addExpectedMessage(
+				"Move the size assertion of \"headers\" at line \"173\" " +
+					"after line \"174\", where its elements are last used",
+				173
+			).addExpectedMessage(
+				"Move the size assertion of \"filters\" at line \"182\" " +
+					"after line \"185\", where its elements are last used",
+				182
+			).addExpectedMessage(
+				"Move the size assertion of \"filters\" at line \"189\" " +
+					"after line \"191\", where its elements are last used",
+				189
+			).addExpectedMessage(
+				"Move the size assertion of \"values\" at line \"195\" after " +
+					"line \"199\", where its elements are last used",
+				195
+			).addExpectedMessage(
+				"Move the size assertion of \"names\" at line \"207\" after " +
+					"line \"211\", where its elements are last used",
+				207
+			));
+	}
+
+	@Test
 	public void testCombineIfStatementAndReturn() throws Exception {
 		test("CombineIfStatementAndReturn.testjava");
 	}
@@ -1421,83 +1498,6 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	@Test
 	public void testSimplifyListUtilCalls() throws Exception {
 		test("SimplifyListUtilCalls.testjava");
-	}
-
-	@Test
-	public void testSizeAssertionOrder() throws Exception {
-		test(
-			SourceProcessorTestParameters.create(
-				"SizeAssertionOrderTest.testjava"
-			).addExpectedMessage(
-				"Move the size assertion of \"files\" at line \"35\" after " +
-					"line \"41\", where its elements are last used",
-				35
-			).addExpectedMessage(
-				"Move the size assertion of \"actions\" at line \"47\" after " +
-					"line \"49\", where its elements are last used",
-				47
-			).addExpectedMessage(
-				"Move the size assertion of \"values\" at line \"53\" after " +
-					"line \"58\", where its elements are last used",
-				53
-			).addExpectedMessage(
-				"Move the size assertion of \"filters\" at line \"64\" after " +
-					"line \"67\", where its elements are last used",
-				64
-			).addExpectedMessage(
-				"Move the size assertion of \"filters\" at line \"71\" after " +
-					"line \"73\", where its elements are last used",
-				71
-			).addExpectedMessage(
-				"Move the size assertion of \"mappingTypes\" at line \"86\" " +
-					"after line \"94\", where its elements are last used",
-				86
-			).addExpectedMessage(
-				"Move the size assertion of \"subtypes\" at line \"90\" " +
-					"after line \"94\", where its elements are last used",
-				90
-			).addExpectedMessage(
-				"Move the size assertion of \"primaryDropdownItems\" at line " +
-					"\"101\" after line \"107\", where its elements are last " +
-						"used",
-				101
-			).addExpectedMessage(
-				"Move the size assertion of \"tags\" at line \"125\" after " +
-					"line \"133\", where its elements are last used",
-				125
-			).addExpectedMessage(
-				"Move the size assertion of \"logRecords\" at line \"143\" " +
-					"after line \"145\", where its elements are last used",
-				143
-			).addExpectedMessage(
-				"Move the size assertion of \"values\" at line \"149\" after " +
-					"line \"153\", where its elements are last used",
-				149
-			).addExpectedMessage(
-				"Move the size assertion of \"roles\" at line \"165\" after " +
-					"line \"167\", where its elements are last used",
-				165
-			).addExpectedMessage(
-				"Move the size assertion of \"headers\" at line \"173\" " +
-					"after line \"174\", where its elements are last used",
-				173
-			).addExpectedMessage(
-				"Move the size assertion of \"filters\" at line \"182\" " +
-					"after line \"185\", where its elements are last used",
-				182
-			).addExpectedMessage(
-				"Move the size assertion of \"filters\" at line \"189\" " +
-					"after line \"191\", where its elements are last used",
-				189
-			).addExpectedMessage(
-				"Move the size assertion of \"values\" at line \"195\" after " +
-					"line \"199\", where its elements are last used",
-				195
-			).addExpectedMessage(
-				"Move the size assertion of \"names\" at line \"207\" after " +
-					"line \"211\", where its elements are last used",
-				207
-			));
 	}
 
 	@Test

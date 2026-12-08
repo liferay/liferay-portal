@@ -19,7 +19,7 @@ import org.junit.Assert;
 /**
  * @author Alan Huang
  */
-public class SizeAssertionOrderTest extends TestCase {
+public class CollectionAssertionOrderTest extends TestCase {
 
 	public void method1(List<String> names) {
 		Assert.assertEquals(names.toString(), 1, names.size());

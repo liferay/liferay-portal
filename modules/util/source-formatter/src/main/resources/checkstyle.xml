@@ -301,6 +301,11 @@
 			<property name="enabled" value="false" />
 			<message key="variable.name.avoid" value="Avoid using variable name &quot;{0}&quot;, see LPD-29718" />
 		</module>
+		<module name="com.liferay.source.formatter.checkstyle.check.CollectionAssertionOrderCheck">
+			<property name="category" value="Styling" />
+			<property name="description" value="Checks that a size assertion in a test comes after the last statement that uses the elements it guards." />
+			<message key="size.assertion.move" value="Move the size assertion of &quot;{0}&quot; at line &quot;{1}&quot; after line &quot;{2}&quot;, where its elements are last used" />
+		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.CompanyIterationCheck">
 			<property name="category" value="Bug Prevention" />
 			<property name="description" value="Checks that `CompanyLocalService.forEachCompany` or `CompanyLocalService.forEachCompanyId` is used when iterating over companies." />
@@ -952,11 +957,6 @@
 			<property name="category" value="Bug Prevention" />
 			<property name="description" value="Checks illegal call to `ServletResponseUtil.sendFile`." />
 			<message key="method.call.avoid" value="Use &quot;PortletResponseUtil.sendFile&quot; instead of &quot;ServletResponseUtil.sendFile&quot;, see LPS-65229" />
-		</module>
-		<module name="com.liferay.source.formatter.checkstyle.check.SizeAssertionOrderCheck">
-			<property name="category" value="Styling" />
-			<property name="description" value="Checks that a size assertion in a test comes after the last statement that uses the elements it guards." />
-			<message key="size.assertion.move" value="Move the size assertion of &quot;{0}&quot; at line &quot;{1}&quot; after line &quot;{2}&quot;, where its elements are last used" />
 		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.SizeIsZeroCheck">
 			<property name="category" value="Styling" />

@@ -16,7 +16,7 @@ import java.util.Set;
 /**
  * @author Alan Huang
  */
-public class SizeAssertionOrderCheck extends BaseCheck {
+public class CollectionAssertionOrderCheck extends BaseCheck {
 
 	@Override
 	public int[] getDefaultTokens() {
