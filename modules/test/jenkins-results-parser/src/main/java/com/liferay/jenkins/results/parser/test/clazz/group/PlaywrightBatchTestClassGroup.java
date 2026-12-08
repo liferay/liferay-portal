@@ -672,10 +672,10 @@ public class PlaywrightBatchTestClassGroup extends BatchTestClassGroup {
 				StringUtils.split(playwrightProjectName, ", "));
 		}
 
+		List<String> projectNames = new ArrayList<>();
+
 		JSONObject playwrightJSONObject = _loadPlaywrightJSONObject(
 			getPlaywrightBaseDir());
-
-		List<String> projectNames = new ArrayList<>();
 
 		JSONObject configJSONObject = playwrightJSONObject.getJSONObject(
 			"config");
