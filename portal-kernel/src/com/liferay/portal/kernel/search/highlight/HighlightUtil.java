@@ -85,21 +85,8 @@ public class HighlightUtil {
 
 		Matcher matcher = pattern.matcher(s);
 
-		if (!matcher.find()) {
-			return s;
-		}
-
-		StringBuffer sb = new StringBuffer();
-
-		do {
-			matcher.appendReplacement(
-				sb, highlight1 + matcher.group() + highlight2);
-		}
-		while (matcher.find());
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+		return matcher.replaceAll(
+			matchResult -> highlight1 + matchResult.group() + highlight2);
 	}
 
 	private static final String _REGEXP_WORD_BOUNDARY = "\\b";

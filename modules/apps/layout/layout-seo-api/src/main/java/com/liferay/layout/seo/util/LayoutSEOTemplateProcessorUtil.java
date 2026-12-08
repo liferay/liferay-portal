@@ -26,31 +26,22 @@ public class LayoutSEOTemplateProcessorUtil {
 			return null;
 		}
 
-		StringBuffer sb = new StringBuffer();
-
 		Matcher matcher = _pattern.matcher(template);
 
-		while (matcher.find()) {
-			String variableName = matcher.group(1);
+		return matcher.replaceAll(
+			matchResult -> {
+				String variableName = matchResult.group(1);
 
-			InfoFieldValue<Object> infoFieldValue =
-				infoItemFieldValues.getInfoFieldValue(variableName);
+				InfoFieldValue<Object> infoFieldValue =
+					infoItemFieldValues.getInfoFieldValue(variableName);
 
-			if (infoFieldValue != null) {
-				matcher.appendReplacement(
-					sb,
-					Matcher.quoteReplacement(
-						String.valueOf(infoFieldValue.getValue(locale))));
-			}
-			else {
-				matcher.appendReplacement(
-					sb, Matcher.quoteReplacement(variableName));
-			}
-		}
+				if (infoFieldValue == null) {
+					return Matcher.quoteReplacement(variableName);
+				}
 
-		matcher.appendTail(sb);
-
-		return sb.toString();
+				return Matcher.quoteReplacement(
+					String.valueOf(infoFieldValue.getValue(locale)));
+			});
 	}
 
 	private static final Pattern _pattern = Pattern.compile(

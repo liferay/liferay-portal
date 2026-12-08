@@ -84,59 +84,47 @@ public class ObjectDefinitionClassNameProcessorImpl
 	}
 
 	private String _updateObjectDefinitionJSONClassNameId(String json) {
-		StringBuilder sb = new StringBuilder();
-
 		Matcher matcher = _jsonClassNameIdPattern.matcher(json);
 
-		while (matcher.find()) {
-			ObjectDefinition objectDefinition = _getObjectDefinition(
-				ObjectDefinitionSettingConstants.NAME_OLD_CLASS_NAME_ID,
-				matcher.group(2));
+		return matcher.replaceAll(
+			matchResult -> {
+				ObjectDefinition objectDefinition = _getObjectDefinition(
+					ObjectDefinitionSettingConstants.NAME_OLD_CLASS_NAME_ID,
+					matchResult.group(2));
 
-			if (objectDefinition == null) {
-				continue;
-			}
+				if (objectDefinition == null) {
+					return Matcher.quoteReplacement(matchResult.group());
+				}
 
-			long classNameId = classNameLocalService.getClassNameId(
-				objectDefinition.getClassName());
+				long classNameId = classNameLocalService.getClassNameId(
+					objectDefinition.getClassName());
 
-			matcher.appendReplacement(
-				sb,
-				Matcher.quoteReplacement(
-					matcher.group(1) + classNameId + matcher.group(3)));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+				return Matcher.quoteReplacement(
+					matchResult.group(1) + classNameId + matchResult.group(3));
+			});
 	}
 
 	private String _updateObjectDefinitionReferences(
 		Function<ObjectDefinition, String> function, Pattern pattern,
 		String value) {
 
-		StringBuilder sb = new StringBuilder();
-
 		Matcher matcher = pattern.matcher(value);
 
-		while (matcher.find()) {
-			ObjectDefinition objectDefinition = _getObjectDefinition(
-				ObjectDefinitionSettingConstants.NAME_OLD_CLASS_NAME,
-				ObjectDefinitionConstants.
-					CLASS_NAME_PREFIX_CUSTOM_OBJECT_DEFINITION +
-						matcher.group(2));
+		return matcher.replaceAll(
+			matchResult -> {
+				ObjectDefinition objectDefinition = _getObjectDefinition(
+					ObjectDefinitionSettingConstants.NAME_OLD_CLASS_NAME,
+					ObjectDefinitionConstants.
+						CLASS_NAME_PREFIX_CUSTOM_OBJECT_DEFINITION +
+							matchResult.group(2));
 
-			if (objectDefinition == null) {
-				continue;
-			}
+				if (objectDefinition == null) {
+					return Matcher.quoteReplacement(matchResult.group());
+				}
 
-			matcher.appendReplacement(
-				sb, Matcher.quoteReplacement(function.apply(objectDefinition)));
-		}
-
-		matcher.appendTail(sb);
-
-		return sb.toString();
+				return Matcher.quoteReplacement(
+					function.apply(objectDefinition));
+			});
 	}
 
 	private static final Pattern _classNamePattern = Pattern.compile(
