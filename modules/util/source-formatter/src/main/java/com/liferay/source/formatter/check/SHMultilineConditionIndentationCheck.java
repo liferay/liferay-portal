@@ -24,7 +24,7 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 
 		String[] lines = content.split(StringPool.NEW_LINE);
 
-		StringBundler sb = new StringBundler(lines.length * 3);
+		StringBundler sb = new StringBundler(lines.length * 2);
 
 		int bracketColumn = -1;
 		int conditionColumn = -1;
