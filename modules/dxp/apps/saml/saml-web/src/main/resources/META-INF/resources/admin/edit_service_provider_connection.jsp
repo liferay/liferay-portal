@@ -80,15 +80,15 @@ boolean metadataXmlUploaded = (samlIdpSpConnection != null) && Validator.isNull(
 
 	<aui:fieldset label="name-identifier">
 		<aui:select label="name-identifier-format" name="nameIdFormat">
-			<aui:option label="email-address" value="<%= nameIdTypeValues.getEmail() %>" />
-			<aui:option label="encrypted" value="<%= nameIdTypeValues.getEncrypted() %>" />
-			<aui:option label="entity" value="<%= nameIdTypeValues.getEntity() %>" />
-			<aui:option label="kerberos" value="<%= nameIdTypeValues.getKerberos() %>" />
-			<aui:option label="persistent" value="<%= nameIdTypeValues.getPersistent() %>" />
-			<aui:option label="transient" value="<%= nameIdTypeValues.getTransient() %>" />
-			<aui:option label="unspecified" value="<%= nameIdTypeValues.getUnspecified() %>" />
-			<aui:option label="windows-domain-qualified-name" value="<%= nameIdTypeValues.getWinDomainQualified() %>" />
-			<aui:option label="x509-subject-name" value="<%= nameIdTypeValues.getX509Subject() %>" />
+			<aui:option label="email-address" value="<%= NameIdTypeConstants.EMAIL %>" />
+			<aui:option label="encrypted" value="<%= NameIdTypeConstants.ENCRYPTED %>" />
+			<aui:option label="entity" value="<%= NameIdTypeConstants.ENTITY %>" />
+			<aui:option label="kerberos" value="<%= NameIdTypeConstants.KERBEROS %>" />
+			<aui:option label="persistent" value="<%= NameIdTypeConstants.PERSISTENT %>" />
+			<aui:option label="transient" value="<%= NameIdTypeConstants.TRANSIENT %>" />
+			<aui:option label="unspecified" value="<%= NameIdTypeConstants.UNSPECIFIED %>" />
+			<aui:option label="windows-domain-qualified-name" value="<%= NameIdTypeConstants.WIN_DOMAIN_QUALIFIED %>" />
+			<aui:option label="x509-subject-name" value="<%= NameIdTypeConstants.X509_SUBJECT %>" />
 		</aui:select>
 
 		<aui:input helpMessage="name-identifier-attribute-name-help" label="name-identifier-attribute-name" name="nameIdAttribute" required="<%= true %>" />

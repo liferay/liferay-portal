@@ -10658,15 +10658,6 @@ com/liferay/saml/opensaml/integration/internal/credential/BaseKeyStoreManagerImp
 com/liferay/saml/opensaml/integration/internal/profile/SamlSloContext.<init>(Lcom/liferay/saml/persistence/model/SamlIdpSsoSession;Lcom/liferay/saml/persistence/service/SamlIdpSpConnectionLocalService;Lcom/liferay/saml/persistence/service/SamlIdpSpSessionLocalService;Lcom/liferay/portal/kernel/service/UserLocalService;)V:SAFE
 com/liferay/saml/opensaml/integration/internal/profile/SamlSloContext.<init>(Lcom/liferay/saml/persistence/model/SamlIdpSsoSession;Lorg/opensaml/common/binding/SAMLMessageContext;Lcom/liferay/saml/persistence/service/SamlIdpSpConnectionLocalService;Lcom/liferay/saml/persistence/service/SamlIdpSpSessionLocalService;Lcom/liferay/portal/kernel/service/UserLocalService;)V:SAFE
 com/liferay/saml/persistence/model/SamlSpSession.getSamlSpSessionKey()Ljava/lang/String;:SAFE
-com/liferay/saml/util/NameIdTypeValues.getEmail()Ljava/lang/String;:SAFE
-com/liferay/saml/util/NameIdTypeValues.getEncrypted()Ljava/lang/String;:SAFE
-com/liferay/saml/util/NameIdTypeValues.getEntity()Ljava/lang/String;:SAFE
-com/liferay/saml/util/NameIdTypeValues.getKerberos()Ljava/lang/String;:SAFE
-com/liferay/saml/util/NameIdTypeValues.getPersistent()Ljava/lang/String;:SAFE
-com/liferay/saml/util/NameIdTypeValues.getTransient()Ljava/lang/String;:SAFE
-com/liferay/saml/util/NameIdTypeValues.getUnspecified()Ljava/lang/String;:SAFE
-com/liferay/saml/util/NameIdTypeValues.getWinDomainQualified()Ljava/lang/String;:SAFE
-com/liferay/saml/util/NameIdTypeValues.getX509Subject()Ljava/lang/String;:SAFE
 com/liferay/saml/util/SamlHttpRequestUtil.getEntityDescriptorString(UNKNOWN):SAFE@com/liferay/saml/web/internal/portlet/action/MetadataAction
 com/liferay/taglib/aui/InputTag.setValue(Ljava/lang/Object;)V:0
 com/liferay/taglib/aui/base/BaseInputTag.setValue(Ljava/lang/Object;)V:0#0

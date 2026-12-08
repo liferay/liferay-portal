@@ -57,13 +57,12 @@ page import="com.liferay.saml.runtime.configuration.SamlProviderConfiguration" %
 page import="com.liferay.saml.runtime.configuration.SamlProviderConfigurationHelper" %><%@
 page import="com.liferay.saml.runtime.exception.CertificateKeyPasswordException" %><%@
 page import="com.liferay.saml.runtime.metadata.LocalEntityManager" %><%@
-page import="com.liferay.saml.util.NameIdTypeValues" %><%@
 page import="com.liferay.saml.util.PortletPropsKeys" %><%@
+page import="com.liferay.saml.web.internal.constants.NameIdTypeConstants" %><%@
 page import="com.liferay.saml.web.internal.display.context.AttributeMappingDisplayContext" %><%@
 page import="com.liferay.saml.web.internal.display.context.GeneralTabDefaultViewDisplayContext" %><%@
 page import="com.liferay.saml.web.internal.exception.UserAttributeMappingException" %><%@
 page import="com.liferay.saml.web.internal.exception.UserIdentifierExpressionException" %><%@
-page import="com.liferay.saml.web.internal.util.NameIdTypeValuesUtil" %><%@
 page import="com.liferay.saml.web.internal.util.SamlTempFileEntryUtil" %><%@
 page import="com.liferay.taglib.search.ResultRow" %>
 
@@ -91,7 +90,6 @@ page import="java.util.Objects" %>
 String currentURL = PortalUtil.getCurrentURL(request);
 
 LocalEntityManager localEntityManager = (LocalEntityManager)request.getAttribute(LocalEntityManager.class.getName());
-NameIdTypeValues nameIdTypeValues = NameIdTypeValuesUtil.getNameIdTypeValues();
 GeneralTabDefaultViewDisplayContext generalTabDefaultViewDisplayContext = (GeneralTabDefaultViewDisplayContext)renderRequest.getAttribute(GeneralTabDefaultViewDisplayContext.class.getName());
 SamlProviderConfigurationHelper samlProviderConfigurationHelper = (SamlProviderConfigurationHelper)request.getAttribute(SamlProviderConfigurationHelper.class.getName());
 
