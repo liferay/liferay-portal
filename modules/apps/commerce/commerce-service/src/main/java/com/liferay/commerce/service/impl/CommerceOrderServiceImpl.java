@@ -616,6 +616,8 @@ public class CommerceOrderServiceImpl extends CommerceOrderServiceBaseImpl {
 		throws PortalException {
 
 		_commerceOrderModelResourcePermission.check(
+			getPermissionChecker(), guestCommerceOrderId, ActionKeys.DELETE);
+		_commerceOrderModelResourcePermission.check(
 			getPermissionChecker(), guestCommerceOrderId, ActionKeys.VIEW);
 		_commerceOrderModelResourcePermission.check(
 			getPermissionChecker(), userCommerceOrderId, ActionKeys.UPDATE);
