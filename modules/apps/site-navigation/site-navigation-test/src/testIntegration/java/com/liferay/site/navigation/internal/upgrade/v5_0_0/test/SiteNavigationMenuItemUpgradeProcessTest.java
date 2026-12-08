@@ -16,7 +16,6 @@ import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CProduct;
 import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.document.library.test.util.DLAppTestUtil;
-import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.test.util.JournalTestUtil;
 import com.liferay.knowledge.base.model.KBArticle;
@@ -34,7 +33,6 @@ import com.liferay.portal.kernel.dao.orm.EntityCacheUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -766,12 +764,6 @@ public class SiteNavigationMenuItemUpgradeProcessTest {
 
 	@Inject
 	private BlogsEntryLocalService _blogsEntryLocalService;
-
-	@Inject
-	private ClassNameLocalService _classNameLocalService;
-
-	@Inject
-	private DDMStructureLocalService _ddmStructureLocalService;
 
 	private Group _group1;
 	private Group _group2;

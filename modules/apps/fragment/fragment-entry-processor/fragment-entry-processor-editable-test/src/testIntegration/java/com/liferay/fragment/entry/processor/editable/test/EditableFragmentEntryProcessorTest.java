@@ -44,7 +44,6 @@ import com.liferay.fragment.constants.FragmentEntryLinkConstants;
 import com.liferay.fragment.contributor.FragmentCollectionContributorRegistry;
 import com.liferay.fragment.entry.processor.analytics.AnalyticsAttributesContributor;
 import com.liferay.fragment.entry.processor.constants.FragmentEntryProcessorConstants;
-import com.liferay.fragment.entry.processor.helper.FragmentEntryProcessorHelper;
 import com.liferay.fragment.entry.processor.util.AnalyticsAttributesUtil;
 import com.liferay.fragment.exception.FragmentEntryContentException;
 import com.liferay.fragment.model.FragmentCollection;
@@ -106,11 +105,8 @@ import com.liferay.portal.kernel.repository.LocalRepository;
 import com.liferay.portal.kernel.repository.RepositoryProviderUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.kernel.service.LayoutLocalService;
-import com.liferay.portal.kernel.service.LayoutSetLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
-import com.liferay.portal.kernel.service.ThemeLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -3374,9 +3370,6 @@ public class EditableFragmentEntryProcessorTest {
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
 
 	@Inject
-	private FragmentEntryProcessorHelper _fragmentEntryProcessorHelper;
-
-	@Inject
 	private FragmentEntryProcessorRegistry _fragmentEntryProcessorRegistry;
 
 	@Inject
@@ -3404,12 +3397,6 @@ public class EditableFragmentEntryProcessorTest {
 		_layoutClassedModelUsageLocalService;
 
 	@Inject
-	private LayoutLocalService _layoutLocalService;
-
-	@Inject
-	private LayoutSetLocalService _layoutSetLocalService;
-
-	@Inject
 	private ObjectActionLocalService _objectActionLocalService;
 
 	@Inject
@@ -3433,8 +3420,5 @@ public class EditableFragmentEntryProcessorTest {
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 	private ServiceContext _serviceContext;
-
-	@Inject
-	private ThemeLocalService _themeLocalService;
 
 }

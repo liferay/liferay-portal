@@ -10,7 +10,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.configuration.admin.util.ConfigurationFilterStringUtil;
-import com.liferay.fragment.helper.DefaultInputFragmentEntryConfigurationProvider;
 import com.liferay.info.field.type.BooleanInfoFieldType;
 import com.liferay.info.field.type.TextInfoFieldType;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -188,10 +187,6 @@ public class UpdateDefaultInputFragmentsMVCActionCommandMVCActionCommandTest {
 
 	@Inject
 	private ConfigurationAdmin _configurationAdmin;
-
-	@Inject
-	private DefaultInputFragmentEntryConfigurationProvider
-		_defaultInputFragmentEntryConfigurationProvider;
 
 	@DeleteAfterTestRun
 	private Group _group;

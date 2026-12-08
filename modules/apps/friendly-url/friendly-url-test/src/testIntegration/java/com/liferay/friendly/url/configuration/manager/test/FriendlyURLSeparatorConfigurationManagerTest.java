@@ -32,8 +32,6 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import org.osgi.service.cm.ConfigurationAdmin;
-
 /**
  * @author Mikel Lorza
  */
@@ -134,9 +132,6 @@ public class FriendlyURLSeparatorConfigurationManagerTest {
 	}
 
 	private long _companyId;
-
-	@Inject
-	private ConfigurationAdmin _configurationAdmin;
 
 	@Inject
 	private ConfigurationProvider _configurationProvider;

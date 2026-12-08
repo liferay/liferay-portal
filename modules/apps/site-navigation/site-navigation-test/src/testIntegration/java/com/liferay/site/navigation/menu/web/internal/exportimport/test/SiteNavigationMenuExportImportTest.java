@@ -46,7 +46,6 @@ import com.liferay.site.navigation.service.SiteNavigationMenuItemLocalService;
 import com.liferay.site.navigation.service.SiteNavigationMenuLocalService;
 import com.liferay.site.navigation.test.util.SiteNavigationMenuItemTestUtil;
 import com.liferay.site.navigation.test.util.SiteNavigationMenuTestUtil;
-import com.liferay.sites.kernel.util.Sites;
 
 import jakarta.portlet.PortletPreferences;
 
@@ -967,9 +966,6 @@ public class SiteNavigationMenuExportImportTest
 
 	@Inject
 	private SiteNavigationMenuLocalService _siteNavigationMenuLocalService;
-
-	@Inject
-	private Sites _sites;
 
 	private Group _stagingGroup;
 
