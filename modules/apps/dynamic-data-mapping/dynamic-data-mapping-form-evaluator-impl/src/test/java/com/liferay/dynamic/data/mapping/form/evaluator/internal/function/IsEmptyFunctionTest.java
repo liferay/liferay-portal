@@ -10,6 +10,8 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.math.BigDecimal;
+
 import java.util.Collections;
 
 import org.junit.Assert;
@@ -41,6 +43,8 @@ public class IsEmptyFunctionTest {
 					RandomTestUtil.randomString(), RandomTestUtil.randomString()
 				).build()));
 		Assert.assertTrue(isEmptyFunction.apply(" "));
+		Assert.assertTrue(isEmptyFunction.apply(new BigDecimal[0]));
+		Assert.assertTrue(isEmptyFunction.apply(new String[] {null, " "}));
 		Assert.assertTrue(isEmptyFunction.apply(null));
 		Assert.assertTrue(
 			isEmptyFunction.apply(
