@@ -153,17 +153,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			Long objectEntryId, String type, Long collaboratorId)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
-
-		return CollaboratorUtil.getCollaborator(
-			contextAcceptLanguage,
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaboratorId,
-			contextCompany.getCompanyId(), _collaboratorDTOConverter,
-			_dtoConverterRegistry, _sharingEntryService, type, contextUriInfo,
-			contextUser);
+		return _getCollaborator(
+			collaboratorId,
+			_objectEntryLocalService.getObjectEntry(objectEntryId), type);
 	}
 
 	@Override
@@ -202,20 +194,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 				Long collaboratorId)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			externalReferenceCode,
-			CollaboratorUtil.getGroupId(
-				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
-			_objectDefinition.getObjectDefinitionId());
-
-		return CollaboratorUtil.getCollaborator(
-			contextAcceptLanguage,
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaboratorId,
-			contextCompany.getCompanyId(), _collaboratorDTOConverter,
-			_dtoConverterRegistry, _sharingEntryService, type, contextUriInfo,
-			contextUser);
+		return _getCollaborator(
+			collaboratorId, _getObjectEntry(externalReferenceCode, scopeKey),
+			type);
 	}
 
 	@Override
@@ -391,6 +372,20 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 
 	public void setObjectDefinition(ObjectDefinition objectDefinition) {
 		_objectDefinition = objectDefinition;
+	}
+
+	private Collaborator _getCollaborator(
+			Long collaboratorId, ObjectEntry objectEntry, String type)
+		throws Exception {
+
+		return CollaboratorUtil.getCollaborator(
+			contextAcceptLanguage,
+			_classNameLocalService.getClassNameId(
+				objectEntry.getModelClassName()),
+			objectEntry.getObjectEntryId(), collaboratorId,
+			contextCompany.getCompanyId(), _collaboratorDTOConverter,
+			_dtoConverterRegistry, _sharingEntryService, type, contextUriInfo,
+			contextUser);
 	}
 
 	private Collaborator _getCollaboratorByEmailAddress(
