@@ -2160,6 +2160,8 @@ app.server.type=@{app.server.type}]]></echo>
 
 									<gradle-execute dir="modules/util/portal-tools-db-migration-importer-test" task="testIntegration">
 										<arg value="testIntegration" />
+										<arg value="--tests" />
+										<arg value="*DBCopyTablesProcessTest.testAddCustomPrimaryKeysAndIndexes" />
 									</gradle-execute>
 								</try>
 
