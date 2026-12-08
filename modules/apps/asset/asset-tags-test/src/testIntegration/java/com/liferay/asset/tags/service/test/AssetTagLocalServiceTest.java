@@ -314,17 +314,17 @@ public class AssetTagLocalServiceTest {
 			_assetTagLocalService.getEntryTagsMap(assetEntryIds);
 
 		Assert.assertEquals(
-			SetUtil.fromArray(
-				new long[] {
-					assetEntry1.getEntryId(), assetEntry2.getEntryId()
-				}),
-			assetEntryTagsMap.keySet());
-		Assert.assertEquals(
 			Arrays.asList(assetTag1, assetTag2, assetTag3),
 			assetEntryTagsMap.get(assetEntry1.getEntryId()));
 		Assert.assertEquals(
 			Collections.singletonList(assetTag2),
 			assetEntryTagsMap.get(assetEntry2.getEntryId()));
+		Assert.assertEquals(
+			SetUtil.fromArray(
+				new long[] {
+					assetEntry1.getEntryId(), assetEntry2.getEntryId()
+				}),
+			assetEntryTagsMap.keySet());
 
 		_assertAssetEntryTagsMap(assetEntryIds, assetEntryTagsMap);
 

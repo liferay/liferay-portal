@@ -187,10 +187,6 @@ public class MCPToolIndexWriterTest {
 
 		Map<String, Document> documents = _getIndexedDocuments();
 
-		Assert.assertEquals(
-			_getToolKeys(_TOOL_SET_NAME_1, _TOOL_SET_NAME_2),
-			documents.keySet());
-
 		Document document = documents.get(
 			ToolSetUtil.getToolKey(_TOOL_NAME_1, _TOOL_SET_NAME_1));
 
@@ -200,6 +196,10 @@ public class MCPToolIndexWriterTest {
 		Assert.assertEquals(
 			_getToolSetHash(_openAPIDocument1),
 			document.getString(MCPToolFields.TOOL_SET_HASH));
+
+		Assert.assertEquals(
+			_getToolKeys(_TOOL_SET_NAME_1, _TOOL_SET_NAME_2),
+			documents.keySet());
 	}
 
 	@Test

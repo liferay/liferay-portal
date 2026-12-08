@@ -300,8 +300,6 @@ public class DDMFormValuesExportImportContentProcessorTest {
 
 		expectedKeySet.remove("html");
 
-		Assert.assertEquals(expectedKeySet, jsonObject2.keySet());
-
 		Assert.assertEquals(alt, jsonObject2.getString("alt"));
 		Assert.assertEquals(
 			ClassNameLocalServiceUtil.getClassNameId(FileEntry.class),
@@ -335,6 +333,7 @@ public class DDMFormValuesExportImportContentProcessorTest {
 		Assert.assertEquals(previewURL, jsonObject2.getString("url"));
 		Assert.assertEquals(
 			newDLFileEntry.getUuid(), jsonObject2.getString("uuid"));
+		Assert.assertEquals(expectedKeySet, jsonObject2.keySet());
 	}
 
 	@Test

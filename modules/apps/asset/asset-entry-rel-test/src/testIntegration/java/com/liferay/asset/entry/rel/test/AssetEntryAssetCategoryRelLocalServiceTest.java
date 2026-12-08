@@ -342,10 +342,6 @@ public class AssetEntryAssetCategoryRelLocalServiceTest {
 					getAssetEntryAssetCategoryRelsMapByAssetEntryIds(
 						assetEntryIds);
 
-		Assert.assertEquals(
-			SetUtil.fromArray(new long[] {assetEntryId1, assetEntryId2}),
-			assetEntryAssetCategoryRelsMap.keySet());
-
 		for (long assetEntryId : assetEntryIds) {
 			List<AssetEntryAssetCategoryRel> assetEntryAssetCategoryRels =
 				new ArrayList<>(
@@ -362,6 +358,10 @@ public class AssetEntryAssetCategoryRelLocalServiceTest {
 				assetEntryAssetCategoryRelsMap.getOrDefault(
 					assetEntryId, Collections.emptyList()));
 		}
+
+		Assert.assertEquals(
+			SetUtil.fromArray(new long[] {assetEntryId1, assetEntryId2}),
+			assetEntryAssetCategoryRelsMap.keySet());
 
 		Arrays.sort(assetCategoryIds);
 

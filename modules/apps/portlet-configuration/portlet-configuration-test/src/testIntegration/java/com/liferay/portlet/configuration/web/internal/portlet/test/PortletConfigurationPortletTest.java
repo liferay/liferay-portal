@@ -544,9 +544,6 @@ public class PortletConfigurationPortletTest {
 
 		Map<String, String[]> preferenceMap = portletPreferences.getMap();
 
-		Assert.assertEquals(
-			expectedPreferenceMap.keySet(), preferenceMap.keySet());
-
 		for (Map.Entry<String, String[]> entry :
 				expectedPreferenceMap.entrySet()) {
 
@@ -554,6 +551,9 @@ public class PortletConfigurationPortletTest {
 				entry.getKey(), entry.getValue(),
 				preferenceMap.get(entry.getKey()));
 		}
+
+		Assert.assertEquals(
+			expectedPreferenceMap.keySet(), preferenceMap.keySet());
 	}
 
 	private void _assertResourcePermissions(

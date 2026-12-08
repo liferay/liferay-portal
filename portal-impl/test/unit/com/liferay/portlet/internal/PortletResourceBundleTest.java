@@ -121,11 +121,11 @@ public class PortletResourceBundleTest {
 		Assert.assertEquals(
 			SetUtil.fromArray(
 				"keyA", "keyB", JavaConstants.JAKARTA_PORTLET_TITLE),
-			portletResourceBundle.keySet());
+			SetUtil.fromEnumeration(portletResourceBundle.getKeys()));
 		Assert.assertEquals(
 			SetUtil.fromArray(
 				"keyA", "keyB", JavaConstants.JAKARTA_PORTLET_TITLE),
-			SetUtil.fromEnumeration(portletResourceBundle.getKeys()));
+			portletResourceBundle.keySet());
 	}
 
 }

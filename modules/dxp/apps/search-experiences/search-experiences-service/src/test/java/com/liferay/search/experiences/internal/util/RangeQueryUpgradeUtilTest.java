@@ -356,14 +356,14 @@ public class RangeQueryUpgradeUtilTest {
 	private void _assertRangeQueryParameters(
 		JSONObject expectedJSONObject, JSONObject fieldJSONObject) {
 
-		Assert.assertEquals(
-			fieldJSONObject.toString(), expectedJSONObject.keySet(),
-			fieldJSONObject.keySet());
-
 		for (String key : expectedJSONObject.keySet()) {
 			Assert.assertEquals(
 				key, expectedJSONObject.get(key), fieldJSONObject.get(key));
 		}
+
+		Assert.assertEquals(
+			fieldJSONObject.toString(), expectedJSONObject.keySet(),
+			fieldJSONObject.keySet());
 	}
 
 	private JSONObject _createRangeQueryJSONObject(JSONObject fieldJSONObject) {
