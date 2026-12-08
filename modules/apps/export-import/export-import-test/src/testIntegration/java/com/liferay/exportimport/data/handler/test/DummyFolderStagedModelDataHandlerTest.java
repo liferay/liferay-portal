@@ -6,7 +6,6 @@
 package com.liferay.exportimport.data.handler.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerRegistryUtil;
 import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerUtil;
 import com.liferay.exportimport.staged.model.repository.StagedModelRepository;
@@ -25,7 +24,6 @@ import com.liferay.portal.kernel.service.PersistedModelLocalService;
 import com.liferay.portal.kernel.service.persistence.BasePersistence;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.util.MapUtil;
-import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.io.Serializable;
@@ -298,8 +296,5 @@ public class DummyFolderStagedModelDataHandlerTest
 	private StagedModelRepository<DummyFolder>
 		_dummyFolderStagedModelRepository;
 	private ServiceRegistration<?> _serviceRegistration;
-
-	@Inject
-	private StagedModelDataHandler<DummyFolder> _stagedModelDataHandler;
 
 }

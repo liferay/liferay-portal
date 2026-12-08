@@ -11,7 +11,6 @@ import com.liferay.change.tracking.service.CTProcessLocalService;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -86,9 +85,6 @@ public class CTProcessResourceUpgradeProcessTest {
 
 	@Inject
 	private CTProcessLocalService _ctProcessLocalService;
-
-	@Inject
-	private ResourceLocalService _resourceLocalService;
 
 	private UpgradeProcess _upgradeProcess;
 

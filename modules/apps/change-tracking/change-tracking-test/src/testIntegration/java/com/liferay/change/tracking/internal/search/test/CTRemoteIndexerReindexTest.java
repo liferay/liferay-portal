@@ -9,7 +9,6 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.model.CTRemote;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
-import com.liferay.change.tracking.service.CTRemoteLocalService;
 import com.liferay.portal.kernel.search.IndexWriterHelper;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -80,9 +79,6 @@ public class CTRemoteIndexerReindexTest {
 
 	@Inject
 	private CTCollectionLocalService _ctCollectionLocalService;
-
-	@Inject
-	private CTRemoteLocalService _ctRemoteLocalService;
 
 	@Inject
 	private IndexWriterHelper _indexWriterHelper;

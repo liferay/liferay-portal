@@ -132,7 +132,4 @@ public class KaleoDefinitionVersionCTTest {
 
 	private ServiceContext _serviceContext;
 
-	@DeleteAfterTestRun
-	private KaleoDefinition _serviceContext_kaleoDefinition;
-
 }

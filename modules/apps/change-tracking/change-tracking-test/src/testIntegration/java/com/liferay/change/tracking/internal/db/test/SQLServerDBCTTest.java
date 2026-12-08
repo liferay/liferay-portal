@@ -11,18 +11,13 @@ import com.liferay.change.tracking.sample.model.CTSChild;
 import com.liferay.change.tracking.sample.service.CTSChildLocalService;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.change.tracking.service.CTCollectionService;
-import com.liferay.change.tracking.service.CTEntryLocalService;
 import com.liferay.change.tracking.test.util.CTSampleTestUtil;
-import com.liferay.document.library.kernel.service.DLAppLocalService;
-import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
-import com.liferay.document.library.kernel.service.DLFolderLocalService;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.dao.db.DB;
 import com.liferay.portal.kernel.dao.db.DBManagerUtil;
 import com.liferay.portal.kernel.dao.jdbc.DataAccess;
-import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DataGuard;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -246,9 +241,6 @@ public class SQLServerDBCTTest {
 
 	private static final int _BATCH_SIZE_QUERY_PROCESSOR = 65536;
 
-	@Inject
-	private ClassNameLocalService _classNameLocalService;
-
 	private CTCollection _ctCollection;
 
 	@Inject
@@ -258,20 +250,8 @@ public class SQLServerDBCTTest {
 	private CTCollectionService _ctCollectionService;
 
 	@Inject
-	private CTEntryLocalService _ctEntryLocalService;
-
-	@Inject
 	private CTSChildLocalService _ctsChildLocalService;
 
 	private DB _db;
-
-	@Inject
-	private DLAppLocalService _dlAppLocalService;
-
-	@Inject
-	private DLFileEntryLocalService _dlFileEntryLocalService;
-
-	@Inject
-	private DLFolderLocalService _dlFolderLocalService;
 
 }

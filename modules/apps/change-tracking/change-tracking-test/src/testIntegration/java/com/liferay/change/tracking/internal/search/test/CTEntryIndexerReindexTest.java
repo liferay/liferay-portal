@@ -6,7 +6,6 @@
 package com.liferay.change.tracking.internal.search.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.blogs.service.BlogsEntryLocalService;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.model.CTEntry;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
@@ -22,8 +21,6 @@ import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
-import com.liferay.portal.search.searcher.SearchRequestBuilderFactory;
-import com.liferay.portal.search.searcher.Searcher;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
@@ -109,9 +106,6 @@ public class CTEntryIndexerReindexTest {
 		}
 	}
 
-	@Inject
-	private BlogsEntryLocalService _blogsEntryLocalService;
-
 	@DeleteAfterTestRun
 	private CTCollection _ctCollection1;
 
@@ -125,11 +119,5 @@ public class CTEntryIndexerReindexTest {
 
 	@Inject
 	private IndexWriterHelper _indexWriterHelper;
-
-	@Inject
-	private SearchRequestBuilderFactory _searchRequestBuilderFactory;
-
-	@Inject
-	private Searcher _searcher;
 
 }

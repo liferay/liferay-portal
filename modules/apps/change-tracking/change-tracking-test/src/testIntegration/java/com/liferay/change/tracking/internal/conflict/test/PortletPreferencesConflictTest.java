@@ -10,7 +10,6 @@ import com.liferay.change.tracking.conflict.ConflictInfo;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.change.tracking.service.CTProcessLocalService;
-import com.liferay.counter.kernel.service.CounterLocalService;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
@@ -277,9 +276,6 @@ public class PortletPreferencesConflictTest {
 			publishedJavaxPortletPreferences.getValue(
 				_ctCollection2.getName(), null));
 	}
-
-	@Inject
-	private CounterLocalService _counterLocalService;
 
 	@DeleteAfterTestRun
 	private CTCollection _ctCollection1;
