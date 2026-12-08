@@ -8,6 +8,14 @@ function main {
 		return
 	fi
 
+	if [[ ${1} != "json" &&
+		${1} != "sh" &&
+		  ${1} != "yaml" ]] ||
+		  [[ ! ${2} == *${1}* ]]
+	then
+		return
+	fi
+
 	local file
 
 	for file in "${@}"

@@ -26,21 +26,19 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 
 		StringBundler sb = new StringBundler(lines.length * 3);
 
-		String expectedIndent = null;
+		int bracketColumn = -1;
+		int conditionColumn = -1;
 
 		for (String line : lines) {
-			if (expectedIndent != null) {
-				sb.append(expectedIndent);
-				sb.append(StringUtil.trimLeading(line));
-				sb.append(StringPool.NEW_LINE);
+			if (conditionColumn != -1) {
+				int column = conditionColumn;
 
-				Matcher matcher = _conditionContinuationPattern.matcher(line);
-
-				if (!matcher.find()) {
-					expectedIndent = null;
+				if (bracketColumn != -1) {
+					column = bracketColumn;
 				}
 
-				continue;
+				line =
+					_getExpectedIndent(column) + StringUtil.trimLeading(line);
 			}
 
 			sb.append(line);
@@ -49,19 +47,32 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 			Matcher matcher = _conditionContinuationPattern.matcher(line);
 
 			if (!matcher.find()) {
+				bracketColumn = -1;
+				conditionColumn = -1;
+
 				continue;
 			}
 
-			matcher = _conditionKeywordPattern.matcher(line);
+			if (conditionColumn == -1) {
+				matcher = _conditionKeywordPattern.matcher(line);
 
-			if (!matcher.find()) {
-				continue;
+				if (!matcher.find()) {
+					continue;
+				}
+
+				conditionColumn = _getColumn(line, matcher.end());
 			}
 
-			String keyword = matcher.group(2);
+			matcher = _doubleBracketPattern.matcher(line);
 
-			expectedIndent = _getExpectedIndent(
-				matcher.group(1), keyword.length() + 1);
+			while (matcher.find()) {
+				if (matcher.group(1) == null) {
+					bracketColumn = -1;
+				}
+				else {
+					bracketColumn = _getColumn(line, matcher.end());
+				}
+			}
 		}
 
 		if (sb.index() > 0) {
@@ -71,14 +82,29 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 		return sb.toString();
 	}
 
-	private String _getExpectedIndent(String tabs, int width) {
-		StringBundler sb = new StringBundler(tabs);
+	private int _getColumn(String line, int index) {
+		int column = 0;
 
-		for (int i = 0; i < (width / 4); i++) {
+		for (int i = 0; i < index; i++) {
+			if (line.charAt(i) == CharPool.TAB) {
+				column = ((column / 4) + 1) * 4;
+			}
+			else {
+				column++;
+			}
+		}
+
+		return column;
+	}
+
+	private String _getExpectedIndent(int column) {
+		StringBundler sb = new StringBundler((column / 4) + (column % 4));
+
+		for (int i = 0; i < (column / 4); i++) {
 			sb.append(CharPool.TAB);
 		}
 
-		for (int i = 0; i < (width % 4); i++) {
+		for (int i = 0; i < (column % 4); i++) {
 			sb.append(CharPool.SPACE);
 		}
 
@@ -88,6 +114,8 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 	private static final Pattern _conditionContinuationPattern =
 		Pattern.compile("(&&|\\|\\|)( \\\\)?$");
 	private static final Pattern _conditionKeywordPattern = Pattern.compile(
-		"^(\t*)(elif|if|until|while) ");
+		"^\t*(elif|if|until|while) ");
+	private static final Pattern _doubleBracketPattern = Pattern.compile(
+		"(\\[\\[ )|\\]\\]");
 
 }
