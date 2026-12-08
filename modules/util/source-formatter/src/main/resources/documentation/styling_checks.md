@@ -169,6 +169,7 @@ PythonClassesAndMethodsOrderCheck | .py | Checks the order of classes and method
 PythonImportsCheck | .py | Sorts and groups imports in `.py` files. |
 PythonStylingCheck | .py | Applies rules to enforce consistency in code style. |
 PythonWhitespaceCheck | .py | Finds missing and unnecessary whitespace. |
+SHMultilineConditionIndentationCheck | .expect, .sh, or .tpl | Aligns the continuation lines of multiline conditions under the first test. |
 SQLEmptyLinesCheck | .sql | Finds missing and unnecessary empty lines. |
 SQLStylingCheck | .sql | Applies rules to enforce consistency in code style. |
 SemiColonCheck | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Finds cases of unnecessary semicolon. |
