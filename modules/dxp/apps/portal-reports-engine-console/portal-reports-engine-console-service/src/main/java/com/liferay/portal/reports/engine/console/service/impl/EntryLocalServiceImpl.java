@@ -49,6 +49,7 @@ import com.liferay.portal.reports.engine.console.constants.ReportsEngineConsoleC
 import com.liferay.portal.reports.engine.console.exception.DefinitionNameException;
 import com.liferay.portal.reports.engine.console.exception.EntryEmailDeliveryException;
 import com.liferay.portal.reports.engine.console.exception.EntryEmailNotificationsException;
+import com.liferay.portal.reports.engine.console.exception.NoSuchEntryException;
 import com.liferay.portal.reports.engine.console.internal.constants.ReportsEngineDestinationNames;
 import com.liferay.portal.reports.engine.console.internal.util.ReportsEngineConsoleSubscriptionSender;
 import com.liferay.portal.reports.engine.console.internal.util.SourceDriverPasswordUtil;
@@ -291,6 +292,15 @@ public class EntryLocalServiceImpl extends EntryLocalServiceBaseImpl {
 		throws PortalException {
 
 		Entry entry = entryPersistence.findByPrimaryKey(entryId);
+
+		if (!notification &&
+			!ArrayUtil.contains(getAttachmentsFileNames(entry), fileName)) {
+
+			throw new NoSuchEntryException(
+				StringBundler.concat(
+					"Attachment ", fileName, " was not found for entry ",
+					entryId));
+		}
 
 		try {
 			_notifySubscribers(entry, emailAddresses, fileName, notification);
