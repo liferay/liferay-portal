@@ -2238,4 +2238,4 @@ public abstract class BaseAuditEventResourceTestCase {
 			_auditEventResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1293842916
+// LIFERAY-REST-BUILDER-HASH:-386014218

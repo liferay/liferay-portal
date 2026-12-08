@@ -3135,4 +3135,4 @@ public abstract class BaseDisplayPageTemplateFolderResourceTestCase {
 		DisplayPageTemplateFolderResource _displayPageTemplateFolderResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:297175983
+// LIFERAY-REST-BUILDER-HASH:-1872144961

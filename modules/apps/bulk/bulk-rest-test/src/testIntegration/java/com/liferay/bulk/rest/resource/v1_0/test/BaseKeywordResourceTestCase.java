@@ -812,4 +812,4 @@ public abstract class BaseKeywordResourceTestCase {
 		_keywordResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:115246682
+// LIFERAY-REST-BUILDER-HASH:-138753250

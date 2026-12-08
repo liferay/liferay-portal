@@ -2121,4 +2121,4 @@ public abstract class BaseERCSiteTestEntityResourceTestCase {
 		ERCSiteTestEntityResource _ercSiteTestEntityResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1962523912
+// LIFERAY-REST-BUILDER-HASH:-1711631980

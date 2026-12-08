@@ -2065,4 +2065,4 @@ public abstract class BaseOrderRuleAccountGroupResourceTestCase {
 		OrderRuleAccountGroupResource _orderRuleAccountGroupResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:2082478009
+// LIFERAY-REST-BUILDER-HASH:1547665445

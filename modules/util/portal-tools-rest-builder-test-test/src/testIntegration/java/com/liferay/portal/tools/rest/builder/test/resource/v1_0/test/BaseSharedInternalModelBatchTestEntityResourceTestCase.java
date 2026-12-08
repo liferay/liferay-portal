@@ -1759,4 +1759,4 @@ public abstract class BaseSharedInternalModelBatchTestEntityResourceTestCase {
 			_sharedInternalModelBatchTestEntityResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1440885556
+// LIFERAY-REST-BUILDER-HASH:-420656368

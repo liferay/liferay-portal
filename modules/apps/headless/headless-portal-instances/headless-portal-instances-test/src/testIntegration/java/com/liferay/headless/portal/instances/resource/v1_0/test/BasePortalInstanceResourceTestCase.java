@@ -1469,4 +1469,4 @@ public abstract class BasePortalInstanceResourceTestCase {
 			PortalInstanceResource _portalInstanceResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:431227000
+// LIFERAY-REST-BUILDER-HASH:-1834520540

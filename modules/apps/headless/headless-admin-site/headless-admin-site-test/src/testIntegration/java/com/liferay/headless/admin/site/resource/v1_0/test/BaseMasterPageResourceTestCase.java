@@ -3086,4 +3086,4 @@ public abstract class BaseMasterPageResourceTestCase {
 		_masterPageResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1870742234
+// LIFERAY-REST-BUILDER-HASH:-1444657566

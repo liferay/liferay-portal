@@ -881,4 +881,4 @@ public abstract class BaseTaskStatisticsResourceTestCase {
 		TaskStatisticsResource _taskStatisticsResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-958220252
+// LIFERAY-REST-BUILDER-HASH:706264388

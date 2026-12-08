@@ -1272,4 +1272,4 @@ public abstract class BaseSkuResourceTestCase {
 			_skuResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1395276319
+// LIFERAY-REST-BUILDER-HASH:-1698958275

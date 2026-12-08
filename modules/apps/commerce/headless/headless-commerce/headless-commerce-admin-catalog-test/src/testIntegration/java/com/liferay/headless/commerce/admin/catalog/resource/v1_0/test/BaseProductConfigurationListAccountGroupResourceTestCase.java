@@ -2259,4 +2259,4 @@ public abstract class BaseProductConfigurationListAccountGroupResourceTestCase {
 			_productConfigurationListAccountGroupResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-295785322
+// LIFERAY-REST-BUILDER-HASH:1028390076

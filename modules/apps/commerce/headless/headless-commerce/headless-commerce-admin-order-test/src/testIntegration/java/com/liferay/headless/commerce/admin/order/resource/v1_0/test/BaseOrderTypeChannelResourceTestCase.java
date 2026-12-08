@@ -1875,4 +1875,4 @@ public abstract class BaseOrderTypeChannelResourceTestCase {
 		OrderTypeChannelResource _orderTypeChannelResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-318652600
+// LIFERAY-REST-BUILDER-HASH:-621444712

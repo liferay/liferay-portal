@@ -1972,4 +1972,4 @@ public abstract class BaseDiscountChannelResourceTestCase {
 		DiscountChannelResource _discountChannelResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-931095196
+// LIFERAY-REST-BUILDER-HASH:-918000738

@@ -2149,4 +2149,4 @@ public abstract class BasePriceModifierCategoryResourceTestCase {
 		PriceModifierCategoryResource _priceModifierCategoryResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:2044265827
+// LIFERAY-REST-BUILDER-HASH:-445897203

@@ -1306,4 +1306,4 @@ public abstract class BasePortalInstanceCopyResourceTestCase {
 		PortalInstanceCopyResource _portalInstanceCopyResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2036398937
+// LIFERAY-REST-BUILDER-HASH:1509224221

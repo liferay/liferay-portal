@@ -942,4 +942,4 @@ public abstract class BaseCalendarResourceTestCase {
 			_calendarResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1469130730
+// LIFERAY-REST-BUILDER-HASH:-2034638358

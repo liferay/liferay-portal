@@ -830,4 +830,4 @@ public abstract class BaseSyncPreviewResourceTestCase {
 		_syncPreviewResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-405118315
+// LIFERAY-REST-BUILDER-HASH:-1668015247

@@ -2077,4 +2077,4 @@ public abstract class BaseNavigationMenuResourceTestCase {
 		_navigationMenuResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-777106815
+// LIFERAY-REST-BUILDER-HASH:1467784399

@@ -972,4 +972,4 @@ public abstract class BaseFeatureFlagApplicationTestEntityResourceTestCase {
 			_featureFlagApplicationTestEntityResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1620538023
+// LIFERAY-REST-BUILDER-HASH:-1435855447

@@ -2247,4 +2247,4 @@ public abstract class BaseResourceFolderResourceTestCase {
 			_resourceFolderResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1568591368
+// LIFERAY-REST-BUILDER-HASH:824612874

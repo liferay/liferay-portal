@@ -2066,4 +2066,4 @@ public abstract class BaseWarehouseAccountGroupResourceTestCase {
 		WarehouseAccountGroupResource _warehouseAccountGroupResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-184049683
+// LIFERAY-REST-BUILDER-HASH:93302693

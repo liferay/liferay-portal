@@ -784,4 +784,4 @@ public abstract class BaseSelectionResourceTestCase {
 		_selectionResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1597415927
+// LIFERAY-REST-BUILDER-HASH:1085081433

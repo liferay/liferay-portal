@@ -2007,4 +2007,4 @@ public abstract class BasePriceListChannelResourceTestCase {
 		PriceListChannelResource _priceListChannelResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1901812699
+// LIFERAY-REST-BUILDER-HASH:-1327057209

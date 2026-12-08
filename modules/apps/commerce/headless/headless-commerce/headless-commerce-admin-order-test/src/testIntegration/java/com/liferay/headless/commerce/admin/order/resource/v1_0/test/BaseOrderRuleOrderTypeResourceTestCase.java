@@ -1758,4 +1758,4 @@ public abstract class BaseOrderRuleOrderTypeResourceTestCase {
 		OrderRuleOrderTypeResource _orderRuleOrderTypeResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1000434496
+// LIFERAY-REST-BUILDER-HASH:-744759708

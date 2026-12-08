@@ -649,4 +649,4 @@ public abstract class BaseSyncProcessResourceTestCase {
 		_syncProcessResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-15068012
+// LIFERAY-REST-BUILDER-HASH:-1367250234

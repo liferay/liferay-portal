@@ -2182,4 +2182,4 @@ public abstract class BaseScheduledPublishProcessResourceTestCase {
 			ScheduledPublishProcessResource _scheduledPublishProcessResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1541891983
+// LIFERAY-REST-BUILDER-HASH:-1423689123

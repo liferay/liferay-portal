@@ -886,4 +886,4 @@ public abstract class BaseSearchIndexResourceTestCase {
 			_searchIndexResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1362973179
+// LIFERAY-REST-BUILDER-HASH:1666016505

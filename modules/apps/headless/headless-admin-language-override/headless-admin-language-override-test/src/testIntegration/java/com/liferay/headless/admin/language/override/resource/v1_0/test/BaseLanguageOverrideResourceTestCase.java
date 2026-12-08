@@ -2226,4 +2226,4 @@ public abstract class BaseLanguageOverrideResourceTestCase {
 		LanguageOverrideResource _languageOverrideResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1863567974
+// LIFERAY-REST-BUILDER-HASH:785623440

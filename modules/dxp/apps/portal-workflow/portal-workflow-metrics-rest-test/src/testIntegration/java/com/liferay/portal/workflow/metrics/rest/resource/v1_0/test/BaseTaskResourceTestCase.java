@@ -2170,4 +2170,4 @@ public abstract class BaseTaskResourceTestCase {
 		_taskResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2032589361
+// LIFERAY-REST-BUILDER-HASH:1160943563

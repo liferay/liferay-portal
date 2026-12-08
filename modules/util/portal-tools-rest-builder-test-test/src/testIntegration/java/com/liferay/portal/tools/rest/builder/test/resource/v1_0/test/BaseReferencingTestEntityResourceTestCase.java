@@ -927,4 +927,4 @@ public abstract class BaseReferencingTestEntityResourceTestCase {
 		ReferencingTestEntityResource _referencingTestEntityResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:544712264
+// LIFERAY-REST-BUILDER-HASH:-714990636

@@ -1911,4 +1911,4 @@ public abstract class BaseUserResourceTestCase {
 	private com.liferay.scim.rest.resource.v1_0.UserResource _userResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1041622432
+// LIFERAY-REST-BUILDER-HASH:1509068520

@@ -2788,4 +2788,4 @@ public abstract class BasePageTemplateSetResourceTestCase {
 			_pageTemplateSetResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1878755257
+// LIFERAY-REST-BUILDER-HASH:-1667073065

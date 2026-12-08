@@ -1784,4 +1784,4 @@ public abstract class BasePaymentMethodGroupRelTermResourceTestCase {
 		PaymentMethodGroupRelTermResource _paymentMethodGroupRelTermResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:164805378
+// LIFERAY-REST-BUILDER-HASH:786308516

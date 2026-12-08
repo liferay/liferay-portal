@@ -1911,4 +1911,4 @@ public abstract class BaseOAuthClientEntryResourceTestCase {
 		_oAuthClientEntryResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1963948790
+// LIFERAY-REST-BUILDER-HASH:321173780

@@ -969,4 +969,4 @@ public abstract class BaseToolSummaryResourceTestCase {
 		_toolSummaryResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1309172933
+// LIFERAY-REST-BUILDER-HASH:1098900849

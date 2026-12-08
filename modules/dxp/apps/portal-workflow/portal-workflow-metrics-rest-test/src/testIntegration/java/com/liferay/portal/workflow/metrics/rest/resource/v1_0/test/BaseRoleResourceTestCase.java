@@ -893,4 +893,4 @@ public abstract class BaseRoleResourceTestCase {
 		_roleResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1048630098
+// LIFERAY-REST-BUILDER-HASH:-312086242

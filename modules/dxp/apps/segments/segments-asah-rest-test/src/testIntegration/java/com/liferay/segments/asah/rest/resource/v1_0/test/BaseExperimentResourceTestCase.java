@@ -1511,4 +1511,4 @@ public abstract class BaseExperimentResourceTestCase {
 		_experimentResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2017995634
+// LIFERAY-REST-BUILDER-HASH:-1615516054

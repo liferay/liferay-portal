@@ -1759,4 +1759,4 @@ public abstract class BaseShippingFixedOptionTermResourceTestCase {
 		ShippingFixedOptionTermResource _shippingFixedOptionTermResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2085627214
+// LIFERAY-REST-BUILDER-HASH:232594284

@@ -1581,4 +1581,4 @@ public abstract class BaseNodeResourceTestCase {
 		_nodeResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1875069268
+// LIFERAY-REST-BUILDER-HASH:1202130460

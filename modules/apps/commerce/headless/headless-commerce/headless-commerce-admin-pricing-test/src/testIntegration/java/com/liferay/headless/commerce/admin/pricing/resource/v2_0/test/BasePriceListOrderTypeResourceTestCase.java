@@ -1785,4 +1785,4 @@ public abstract class BasePriceListOrderTypeResourceTestCase {
 		PriceListOrderTypeResource _priceListOrderTypeResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-624435638
+// LIFERAY-REST-BUILDER-HASH:-112979112

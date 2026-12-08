@@ -826,4 +826,4 @@ public abstract class BaseFilterResourceTestCase {
 			_filterResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-408972068
+// LIFERAY-REST-BUILDER-HASH:-1608804990

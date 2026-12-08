@@ -951,4 +951,4 @@ public abstract class BaseRoomResourceTestCase {
 		_roomResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1328110422
+// LIFERAY-REST-BUILDER-HASH:1433816232

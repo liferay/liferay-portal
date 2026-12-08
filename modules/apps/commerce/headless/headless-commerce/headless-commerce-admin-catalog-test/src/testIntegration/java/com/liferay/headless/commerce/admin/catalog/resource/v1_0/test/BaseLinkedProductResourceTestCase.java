@@ -1308,4 +1308,4 @@ public abstract class BaseLinkedProductResourceTestCase {
 		LinkedProductResource _linkedProductResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-451935502
+// LIFERAY-REST-BUILDER-HASH:-2060598242

@@ -1239,4 +1239,4 @@ public abstract class BaseImportPreviewResourceTestCase {
 		_importPreviewResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-684061790
+// LIFERAY-REST-BUILDER-HASH:67859144

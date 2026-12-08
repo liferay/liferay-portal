@@ -1520,4 +1520,4 @@ public abstract class BaseBrokenLinkAssetResourceTestCase {
 		_brokenLinkAssetResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1268995652
+// LIFERAY-REST-BUILDER-HASH:1510764872

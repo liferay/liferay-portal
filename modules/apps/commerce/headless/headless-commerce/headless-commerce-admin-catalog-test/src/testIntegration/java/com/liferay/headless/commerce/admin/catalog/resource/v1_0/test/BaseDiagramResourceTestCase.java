@@ -1542,4 +1542,4 @@ public abstract class BaseDiagramResourceTestCase {
 			DiagramResource _diagramResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1142077525
+// LIFERAY-REST-BUILDER-HASH:1339120755

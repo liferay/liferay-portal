@@ -1674,4 +1674,4 @@ public abstract class BaseTermOrderTypeResourceTestCase {
 		TermOrderTypeResource _termOrderTypeResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1185251800
+// LIFERAY-REST-BUILDER-HASH:1762137668

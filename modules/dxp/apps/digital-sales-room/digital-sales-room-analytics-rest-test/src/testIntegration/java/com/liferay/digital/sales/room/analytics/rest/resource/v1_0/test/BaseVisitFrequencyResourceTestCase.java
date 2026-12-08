@@ -809,4 +809,4 @@ public abstract class BaseVisitFrequencyResourceTestCase {
 		VisitFrequencyResource _visitFrequencyResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1315752883
+// LIFERAY-REST-BUILDER-HASH:-871222599

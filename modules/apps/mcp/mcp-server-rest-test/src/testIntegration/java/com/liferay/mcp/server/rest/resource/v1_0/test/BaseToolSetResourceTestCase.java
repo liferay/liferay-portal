@@ -910,4 +910,4 @@ public abstract class BaseToolSetResourceTestCase {
 		_toolSetResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:2069166585
+// LIFERAY-REST-BUILDER-HASH:-2106644545

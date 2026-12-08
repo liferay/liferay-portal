@@ -863,4 +863,4 @@ public abstract class BaseIdentityActivityResourceTestCase {
 		IdentityActivityResource _identityActivityResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:658321380
+// LIFERAY-REST-BUILDER-HASH:232141198

@@ -3625,4 +3625,4 @@ public abstract class BaseERCScopedTestEntityResourceTestCase {
 		ERCScopedTestEntityResource _ercScopedTestEntityResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-308819724
+// LIFERAY-REST-BUILDER-HASH:-953301982

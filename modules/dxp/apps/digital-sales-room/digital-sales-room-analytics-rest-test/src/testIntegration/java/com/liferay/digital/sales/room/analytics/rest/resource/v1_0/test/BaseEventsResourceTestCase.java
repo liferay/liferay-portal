@@ -766,4 +766,4 @@ public abstract class BaseEventsResourceTestCase {
 			EventsResource _eventsResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-304502044
+// LIFERAY-REST-BUILDER-HASH:-241521474

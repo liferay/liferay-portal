@@ -2149,4 +2149,4 @@ public abstract class BaseWorkflowDefinitionLinkResourceTestCase {
 		WorkflowDefinitionLinkResource _workflowDefinitionLinkResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1008400779
+// LIFERAY-REST-BUILDER-HASH:1243572617

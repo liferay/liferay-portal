@@ -798,4 +798,4 @@ public abstract class BaseSortResourceTestCase {
 			_sortResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:350848523
+// LIFERAY-REST-BUILDER-HASH:-1049803367

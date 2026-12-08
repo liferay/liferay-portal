@@ -1650,4 +1650,4 @@ public abstract class BasePageSpecificationVersionResourceTestCase {
 		PageSpecificationVersionResource _pageSpecificationVersionResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:44405612
+// LIFERAY-REST-BUILDER-HASH:2121732756

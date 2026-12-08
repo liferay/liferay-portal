@@ -2206,4 +2206,4 @@ public abstract class BaseProductConfigurationListChannelResourceTestCase {
 			_productConfigurationListChannelResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1482103721
+// LIFERAY-REST-BUILDER-HASH:903446745

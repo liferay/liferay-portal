@@ -961,4 +961,4 @@ public abstract class BaseDataSourceResourceTestCase {
 		_dataSourceResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1700447543
+// LIFERAY-REST-BUILDER-HASH:154360795

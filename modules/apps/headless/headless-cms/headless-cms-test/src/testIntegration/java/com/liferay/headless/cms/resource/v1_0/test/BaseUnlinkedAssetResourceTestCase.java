@@ -1289,4 +1289,4 @@ public abstract class BaseUnlinkedAssetResourceTestCase {
 		_unlinkedAssetResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1143220566
+// LIFERAY-REST-BUILDER-HASH:-791672422

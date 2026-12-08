@@ -1650,4 +1650,4 @@ public abstract class BaseDiscountCategoryResourceTestCase {
 		DiscountCategoryResource _discountCategoryResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-679597982
+// LIFERAY-REST-BUILDER-HASH:-165807886

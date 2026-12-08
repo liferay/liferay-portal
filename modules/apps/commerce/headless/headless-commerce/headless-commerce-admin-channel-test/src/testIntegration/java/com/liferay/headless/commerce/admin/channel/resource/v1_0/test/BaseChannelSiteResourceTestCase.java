@@ -1361,4 +1361,4 @@ public abstract class BaseChannelSiteResourceTestCase {
 		ChannelSiteResource _channelSiteResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-141484118
+// LIFERAY-REST-BUILDER-HASH:316874690

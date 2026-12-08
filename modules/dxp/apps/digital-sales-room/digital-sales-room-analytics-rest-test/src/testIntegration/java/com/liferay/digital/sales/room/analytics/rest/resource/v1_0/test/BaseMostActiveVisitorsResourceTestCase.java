@@ -829,4 +829,4 @@ public abstract class BaseMostActiveVisitorsResourceTestCase {
 		MostActiveVisitorsResource _mostActiveVisitorsResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:303899082
+// LIFERAY-REST-BUILDER-HASH:1905573112

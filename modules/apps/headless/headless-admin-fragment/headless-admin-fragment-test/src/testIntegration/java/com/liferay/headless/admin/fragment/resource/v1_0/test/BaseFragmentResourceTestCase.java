@@ -2244,4 +2244,4 @@ public abstract class BaseFragmentResourceTestCase {
 		_fragmentResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:2004684821
+// LIFERAY-REST-BUILDER-HASH:-1774992049

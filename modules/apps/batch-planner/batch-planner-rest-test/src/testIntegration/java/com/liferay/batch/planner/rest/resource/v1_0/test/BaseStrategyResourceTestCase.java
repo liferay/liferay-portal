@@ -965,4 +965,4 @@ public abstract class BaseStrategyResourceTestCase {
 		_strategyResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:134747977
+// LIFERAY-REST-BUILDER-HASH:1189234977

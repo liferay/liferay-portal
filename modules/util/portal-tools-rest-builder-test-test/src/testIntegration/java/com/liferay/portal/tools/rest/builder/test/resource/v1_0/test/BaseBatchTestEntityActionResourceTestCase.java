@@ -915,4 +915,4 @@ public abstract class BaseBatchTestEntityActionResourceTestCase {
 		BatchTestEntityActionResource _batchTestEntityActionResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1298246518
+// LIFERAY-REST-BUILDER-HASH:-2085266018

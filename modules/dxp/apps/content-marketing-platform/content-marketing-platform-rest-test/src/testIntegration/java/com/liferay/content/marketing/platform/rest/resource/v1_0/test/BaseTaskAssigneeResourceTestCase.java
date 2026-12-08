@@ -1169,4 +1169,4 @@ public abstract class BaseTaskAssigneeResourceTestCase {
 		TaskAssigneeResource _taskAssigneeResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:340138945
+// LIFERAY-REST-BUILDER-HASH:-1372211727

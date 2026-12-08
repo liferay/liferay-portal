@@ -1697,4 +1697,4 @@ public abstract class BaseImportUploadResourceTestCase {
 		_importUploadResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-150233200
+// LIFERAY-REST-BUILDER-HASH:-2143154048

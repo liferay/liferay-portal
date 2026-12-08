@@ -1855,4 +1855,4 @@ public abstract class BasePaymentMethodGroupRelOrderTypeResourceTestCase {
 			_paymentMethodGroupRelOrderTypeResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:644487527
+// LIFERAY-REST-BUILDER-HASH:-1670776559

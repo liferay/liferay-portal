@@ -2424,4 +2424,4 @@ public abstract class BaseAttachmentResourceTestCase {
 			AttachmentResource _attachmentResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:618014621
+// LIFERAY-REST-BUILDER-HASH:1113194773

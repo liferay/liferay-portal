@@ -1099,4 +1099,4 @@ public abstract class BaseInvitedMemberResourceTestCase {
 			_invitedMemberResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:779008270
+// LIFERAY-REST-BUILDER-HASH:643007404

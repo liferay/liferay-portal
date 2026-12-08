@@ -1531,4 +1531,4 @@ public abstract class BasePageExperienceResourceTestCase {
 		_pageExperienceResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:54178489
+// LIFERAY-REST-BUILDER-HASH:35758281

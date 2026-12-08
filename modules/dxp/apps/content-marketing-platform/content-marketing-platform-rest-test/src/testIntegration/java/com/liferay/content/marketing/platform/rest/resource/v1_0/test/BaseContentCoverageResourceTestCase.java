@@ -877,4 +877,4 @@ public abstract class BaseContentCoverageResourceTestCase {
 		ContentCoverageResource _contentCoverageResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:1359802433
+// LIFERAY-REST-BUILDER-HASH:-2142148311

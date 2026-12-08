@@ -1250,4 +1250,4 @@ public abstract class BaseSiteResourceTestCase {
 		_siteResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1927757686
+// LIFERAY-REST-BUILDER-HASH:-359532202

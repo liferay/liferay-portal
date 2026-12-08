@@ -813,4 +813,4 @@ public abstract class BaseDocumentsMetricResourceTestCase {
 		DocumentsMetricResource _documentsMetricResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-557056369
+// LIFERAY-REST-BUILDER-HASH:-1878760791
