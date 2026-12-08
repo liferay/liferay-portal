@@ -1,0 +1,116 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import com.liferay.portal.kernel.theme.PortletDisplay;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.WebKeys;
+
+import java.net.HttpURLConnection;
+
+import junit.framework.TestCase;
+
+import org.springframework.mock.web.MockHttpServletRequest;
+
+/**
+ * @author Alan Huang
+ */
+public class TestClassGetterSetterCallOrderTest extends TestCase {
+
+	public void method1(long groupId) {
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		themeDisplay.setScopeGroupId(groupId);
+		themeDisplay.setSiteGroupId(groupId);
+
+		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
+
+		portletDisplay.setPortletName("portletName");
+	}
+
+	public void method2(MockHttpServletRequest mockHttpServletRequest) {
+		mockHttpServletRequest.setParameter("name", "value");
+		mockHttpServletRequest.setRequestURI("/uri");
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)mockHttpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		themeDisplay.setLanguageId("en_US");
+	}
+
+	public void method3(long groupId) {
+		ThemeDisplay themeDisplay = new ThemeDisplay();
+
+		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
+
+		portletDisplay.setPortletName("portletName");
+
+		themeDisplay.setScopeGroupId(groupId);
+	}
+
+	public void method4(
+		MockHttpServletRequest mockHttpServletRequest,
+		ThemeDisplay themeDisplay) {
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		ThemeDisplay curThemeDisplay =
+			(ThemeDisplay)mockHttpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		curThemeDisplay.setLanguageId("en_US");
+	}
+
+	public void method5(HttpURLConnection httpURLConnection) throws Exception {
+		httpURLConnection.setRequestMethod("GET");
+
+		int responseCode = httpURLConnection.getResponseCode();
+
+		if (responseCode != 200) {
+			fail(String.valueOf(responseCode));
+		}
+	}
+
+	public void method6(MockHttpServletRequest mockHttpServletRequest) {
+		mockHttpServletRequest.setAttribute(
+			"ORIGINAL_HTTP_SERVLET_REQUEST", mockHttpServletRequest);
+		mockHttpServletRequest.setMethod("GET");
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)mockHttpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		themeDisplay.setLanguageId("en_US");
+	}
+
+	public void method7(
+		String key, MockHttpServletRequest mockHttpServletRequest,
+		Object value) {
+
+		mockHttpServletRequest.setAttribute(key, value);
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)mockHttpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		themeDisplay.setLanguageId("en_US");
+	}
+
+	public void method8(
+		MockHttpServletRequest mockHttpServletRequest,
+		ThemeDisplay themeDisplay) {
+
+		mockHttpServletRequest.setAttribute("THEME_DISPLAY", themeDisplay);
+
+		ThemeDisplay curThemeDisplay =
+			(ThemeDisplay)mockHttpServletRequest.getAttribute("THEME_DISPLAY");
+
+		curThemeDisplay.setLanguageId("en_US");
+	}
+
+}

@@ -1015,6 +1015,11 @@
 			<message key="parameter.incorrect" value="Do not pass &quot;DataAccess.getConnection()&quot; directly as parameter, use variable instead" />
 			<message key="try.with.resources.use" value="Use try-with-resources statement to declare variable &quot;{0}&quot;" />
 		</module>
+		<module name="com.liferay.source.formatter.checkstyle.check.TestClassGetterSetterCallOrderCheck">
+			<property name="category" value="Styling" />
+			<property name="description" value="Checks that a variable assigned from a getter call on a `ThemeDisplay` or mock request in a test comes before the setter calls on the same object right above it." />
+			<message key="getter.call.move" value="Move the call to &quot;{0}&quot; at line &quot;{1}&quot; before the setter calls starting at line &quot;{2}&quot;" />
+		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.TestClassHardcodedPortCheck">
 			<property name="category" value="Bug Prevention" />
 			<property name="description" value="Checks usages of `PortalUtil.getPortalServerPort()` in test classes." />

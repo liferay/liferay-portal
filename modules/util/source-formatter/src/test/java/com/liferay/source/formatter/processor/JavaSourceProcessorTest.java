@@ -1584,6 +1584,28 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testTestClassGetterSetterCallOrder() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"TestClassGetterSetterCallOrderTest.testjava"
+			).addExpectedMessage(
+				"Move the call to \"themeDisplay.getPortletDisplay\" at line " +
+					"\"29\" before the setter calls starting at line \"26\"",
+				29
+			).addExpectedMessage(
+				"Move the call to \"mockHttpServletRequest.getAttribute\" at " +
+					"line \"38\" before the setter calls starting at line " +
+						"\"35\"",
+				38
+			).addExpectedMessage(
+				"Move the call to \"mockHttpServletRequest.getAttribute\" at " +
+					"line \"84\" before the setter calls starting at line " +
+						"\"80\"",
+				84
+			));
+	}
+
+	@Test
 	public void testTestClassStaticInitializer() throws Exception {
 		test(
 			SourceProcessorTestParameters.create(
