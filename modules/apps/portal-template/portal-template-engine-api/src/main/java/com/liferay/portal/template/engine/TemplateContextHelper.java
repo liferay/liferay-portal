@@ -727,7 +727,6 @@ public class TemplateContextHelper {
 		lazyContextFunctions.put(
 			"siteSpritemap",
 			_getThemeDisplayFunction(ThemeDisplay::getPathThemeSpritemap));
-		lazyContextFunctions.put("theme", TemplateContextHelper::_getTheme);
 		lazyContextFunctions.put(
 			"themeDisplay",
 			httpServletRequest -> httpServletRequest.getAttribute(
@@ -803,24 +802,6 @@ public class TemplateContextHelper {
 		}
 
 		return null;
-	}
-
-	private static Object _getTheme(HttpServletRequest httpServletRequest) {
-		Object theme = httpServletRequest.getAttribute(WebKeys.THEME);
-
-		if (theme != null) {
-			return theme;
-		}
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		if (themeDisplay == null) {
-			return null;
-		}
-
-		return themeDisplay.getTheme();
 	}
 
 	private static Object _getUser(ThemeDisplay themeDisplay) {
