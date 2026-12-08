@@ -40,7 +40,8 @@ SearchContainer<AccountGroup> commerceAccountGroupSearchContainer = commerceAcco
 
 			<liferay-ui:search-container-column-text
 				cssClass="table-cell-expand"
-				property="name"
+				name="name"
+				value="<%= HtmlUtil.escape(accountGroup.getName()) %>"
 			/>
 
 			<liferay-ui:search-container-column-date
