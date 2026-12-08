@@ -524,6 +524,70 @@ public class CommerceOrderServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPD-119781")
+	public void testMergeGuestCommerceOrder() throws Exception {
+		User user1 = UserTestUtil.addUser();
+		User user2 = UserTestUtil.addUser();
+
+		AccountEntry accountEntry =
+			CommerceAccountTestUtil.addBusinessAccountEntry(
+				TestPropsValues.getUserId(), RandomTestUtil.randomString(),
+				null, StringPool.BLANK,
+				new long[] {user1.getUserId(), user2.getUserId()}, null,
+				ServiceContextTestUtil.getServiceContext(
+					TestPropsValues.getGroupId()));
+
+		Role role = _roleLocalService.getRole(
+			TestPropsValues.getCompanyId(),
+			AccountRoleConstants.ROLE_NAME_ACCOUNT_BUYER);
+
+		_userGroupRoleLocalService.addUserGroupRole(
+			user1.getUserId(), accountEntry.getAccountEntryGroupId(),
+			role.getRoleId());
+		_userGroupRoleLocalService.addUserGroupRole(
+			user2.getUserId(), accountEntry.getAccountEntryGroupId(),
+			role.getRoleId());
+
+		CommerceOrder commerceOrder1 =
+			_commerceOrderLocalService.addCommerceOrder(
+				user2.getUserId(), _commerceChannel.getGroupId(),
+				accountEntry.getAccountEntryId(), _commerceCurrency.getCode(),
+				0);
+
+		commerceOrder1.setOrderStatus(
+			CommerceOrderConstants.ORDER_STATUS_PENDING);
+
+		commerceOrder1 = _commerceOrderLocalService.updateCommerceOrder(
+			commerceOrder1);
+
+		CommerceOrder commerceOrder2 =
+			_commerceOrderLocalService.addCommerceOrder(
+				user1.getUserId(), _commerceChannel.getGroupId(),
+				accountEntry.getAccountEntryId(), _commerceCurrency.getCode(),
+				0);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user1, PermissionCheckerFactoryUtil.create(user1))) {
+
+			_commerceOrderService.mergeGuestCommerceOrder(
+				commerceOrder1.getCommerceOrderId(),
+				commerceOrder2.getCommerceOrderId(), null,
+				ServiceContextTestUtil.getServiceContext(
+					TestPropsValues.getGroupId()));
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			Assert.assertArrayEquals(
+				new String[] {ActionKeys.DELETE}, principalException.actionId);
+		}
+
+		Assert.assertNotNull(
+			_commerceOrderLocalService.fetchCommerceOrder(
+				commerceOrder1.getCommerceOrderId()));
+	}
+
+	@Test
 	@TestInfo("LPD-119800")
 	public void testReorderCommerceOrder() throws Exception {
 		CommerceOrder commerceOrder1 = _addCommerceOrder(
