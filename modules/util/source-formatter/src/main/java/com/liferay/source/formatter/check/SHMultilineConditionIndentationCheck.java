@@ -61,7 +61,7 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 					continue;
 				}
 
-				conditionIndentWidth = _getWidth(line, matcher.end());
+				conditionIndentWidth = _getWidth(matcher.end(), line);
 			}
 
 			matcher = _doubleBracketPattern.matcher(line);
@@ -71,7 +71,7 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 					bracketIndentWidth = -1;
 				}
 				else {
-					bracketIndentWidth = _getWidth(line, matcher.end());
+					bracketIndentWidth = _getWidth(matcher.end(), line);
 				}
 			}
 		}
@@ -97,7 +97,7 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 		return sb.toString();
 	}
 
-	private int _getWidth(String line, int index) {
+	private int _getWidth(int index, String line) {
 		int width = 0;
 
 		for (int i = 0; i < index; i++) {
