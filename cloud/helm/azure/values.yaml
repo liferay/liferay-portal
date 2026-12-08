@@ -110,8 +110,6 @@ liferay-default:
             request: 300s
     overlay:
         type: azureblob
-    persistence:
-        defaultStorageClassName: managed-csi
     podLabels:
         azure.workload.identity/use: "true"
     podSecurityContext:

@@ -139,8 +139,6 @@ liferay-default:
         copy: []
         enabled: false
         type: gcs
-    persistence:
-        defaultStorageClassName: standard-rwo
     podSecurityContext:
         fsGroup: 1000
         runAsNonRoot: true

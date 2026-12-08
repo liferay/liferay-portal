@@ -11,9 +11,8 @@ tests:
             -   equal:
                     path: spec.volumeClaimTemplates[0].spec.resources.requests.storage
                     value: 10Gi
-            -   equal:
+            -   notExists:
                     path: spec.volumeClaimTemplates[0].spec.storageClassName
-                    value: managed-csi
         documentSelector:
             path: kind
             skipEmptyTemplates: true
