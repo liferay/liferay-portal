@@ -132,17 +132,8 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			Long objectEntryId, Pagination pagination)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
-
-		return CollaboratorUtil.getCollaborators(
-			contextAcceptLanguage,
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), _collaboratorDTOConverter,
-			_dtoConverterRegistry, objectEntry.getGroupId(), pagination,
-			_sharingEntryLocalService, _sharingEntryService, contextUriInfo,
-			contextUser);
+		return _getCollaborators(
+			_objectEntryLocalService.getObjectEntry(objectEntryId), pagination);
 	}
 
 	@Override
@@ -175,20 +166,8 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 				Pagination pagination)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			externalReferenceCode,
-			CollaboratorUtil.getGroupId(
-				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
-			_objectDefinition.getObjectDefinitionId());
-
-		return CollaboratorUtil.getCollaborators(
-			contextAcceptLanguage,
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), _collaboratorDTOConverter,
-			_dtoConverterRegistry, objectEntry.getGroupId(), pagination,
-			_sharingEntryLocalService, _sharingEntryService, contextUriInfo,
-			contextUser);
+		return _getCollaborators(
+			_getObjectEntry(externalReferenceCode, scopeKey), pagination);
 	}
 
 	@Override
@@ -377,6 +356,20 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			_collaboratorDTOConverter, _dtoConverterRegistry, emailAddress,
 			_sharingEntryService, _ticketLocalService, contextUriInfo,
 			contextUser, _userLocalService);
+	}
+
+	private Page<Collaborator> _getCollaborators(
+			ObjectEntry objectEntry, Pagination pagination)
+		throws Exception {
+
+		return CollaboratorUtil.getCollaborators(
+			contextAcceptLanguage,
+			_classNameLocalService.getClassNameId(
+				objectEntry.getModelClassName()),
+			objectEntry.getObjectEntryId(), _collaboratorDTOConverter,
+			_dtoConverterRegistry, objectEntry.getGroupId(), pagination,
+			_sharingEntryLocalService, _sharingEntryService, contextUriInfo,
+			contextUser);
 	}
 
 	private ObjectEntry _getObjectEntry(
