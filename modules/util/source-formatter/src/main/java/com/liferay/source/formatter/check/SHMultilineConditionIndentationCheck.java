@@ -26,19 +26,20 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 
 		StringBundler sb = new StringBundler(lines.length * 2);
 
-		int bracketColumn = -1;
-		int conditionColumn = -1;
+		int bracketIndentWidth = -1;
+		int conditionIndentWidth = -1;
 
 		for (String line : lines) {
-			if (conditionColumn != -1) {
-				int column = conditionColumn;
+			if (conditionIndentWidth != -1) {
+				int indentWidth = conditionIndentWidth;
 
-				if (bracketColumn != -1) {
-					column = bracketColumn;
+				if (bracketIndentWidth != -1) {
+					indentWidth = bracketIndentWidth;
 				}
 
 				line =
-					_getExpectedIndent(column) + StringUtil.trimLeading(line);
+					_getExpectedIndent(indentWidth) +
+						StringUtil.trimLeading(line);
 			}
 
 			sb.append(line);
@@ -47,30 +48,30 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 			Matcher matcher = _conditionContinuationPattern.matcher(line);
 
 			if (!matcher.find()) {
-				bracketColumn = -1;
-				conditionColumn = -1;
+				bracketIndentWidth = -1;
+				conditionIndentWidth = -1;
 
 				continue;
 			}
 
-			if (conditionColumn == -1) {
+			if (conditionIndentWidth == -1) {
 				matcher = _conditionKeywordPattern.matcher(line);
 
 				if (!matcher.find()) {
 					continue;
 				}
 
-				conditionColumn = _getColumn(line, matcher.end());
+				conditionIndentWidth = _getWidth(line, matcher.end());
 			}
 
 			matcher = _doubleBracketPattern.matcher(line);
 
 			while (matcher.find()) {
 				if (matcher.group(1) == null) {
-					bracketColumn = -1;
+					bracketIndentWidth = -1;
 				}
 				else {
-					bracketColumn = _getColumn(line, matcher.end());
+					bracketIndentWidth = _getWidth(line, matcher.end());
 				}
 			}
 		}
@@ -82,33 +83,33 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 		return sb.toString();
 	}
 
-	private int _getColumn(String line, int index) {
-		int column = 0;
+	private String _getExpectedIndent(int width) {
+		StringBundler sb = new StringBundler((width / 4) + (width % 4));
 
-		for (int i = 0; i < index; i++) {
-			if (line.charAt(i) == CharPool.TAB) {
-				column = ((column / 4) + 1) * 4;
-			}
-			else {
-				column++;
-			}
-		}
-
-		return column;
-	}
-
-	private String _getExpectedIndent(int column) {
-		StringBundler sb = new StringBundler((column / 4) + (column % 4));
-
-		for (int i = 0; i < (column / 4); i++) {
+		for (int i = 0; i < (width / 4); i++) {
 			sb.append(CharPool.TAB);
 		}
 
-		for (int i = 0; i < (column % 4); i++) {
+		for (int i = 0; i < (width % 4); i++) {
 			sb.append(CharPool.SPACE);
 		}
 
 		return sb.toString();
+	}
+
+	private int _getWidth(String line, int index) {
+		int width = 0;
+
+		for (int i = 0; i < index; i++) {
+			if (line.charAt(i) == CharPool.TAB) {
+				width = ((width / 4) + 1) * 4;
+			}
+			else {
+				width++;
+			}
+		}
+
+		return width;
 	}
 
 	private static final Pattern _conditionContinuationPattern =
