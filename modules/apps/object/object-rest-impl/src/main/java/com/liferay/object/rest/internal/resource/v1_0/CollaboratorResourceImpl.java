@@ -175,21 +175,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			Long objectEntryId, Collaborator[] collaborators)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
-
-		_initThemeDisplay(objectEntry.getGroupId());
-
-		return CollaboratorUtil.addOrUpdateCollaborators(
-			contextAcceptLanguage, objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaborators,
-			contextCompany.getCompanyId(), _configurationProvider,
-			_collaboratorDTOConverter, _dtoConverterRegistry,
-			objectEntry.getGroupId(), contextHttpServletRequest,
-			_sharingEntryService, _ticketLocalService, contextUriInfo,
-			contextUser, _userGroupLocalService, _userLocalService);
+		return _addOrUpdateCollaborators(
+			collaborators,
+			_objectEntryLocalService.getObjectEntry(objectEntryId));
 	}
 
 	@Override
@@ -199,24 +187,8 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 				Collaborator[] collaborators)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			externalReferenceCode,
-			CollaboratorUtil.getGroupId(
-				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
-			_objectDefinition.getObjectDefinitionId());
-
-		_initThemeDisplay(objectEntry.getGroupId());
-
-		return CollaboratorUtil.addOrUpdateCollaborators(
-			contextAcceptLanguage, objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaborators,
-			contextCompany.getCompanyId(), _configurationProvider,
-			_collaboratorDTOConverter, _dtoConverterRegistry,
-			objectEntry.getGroupId(), contextHttpServletRequest,
-			_sharingEntryService, _ticketLocalService, contextUriInfo,
-			contextUser, _userGroupLocalService, _userLocalService);
+		return _addOrUpdateCollaborators(
+			collaborators, _getObjectEntry(externalReferenceCode, scopeKey));
 	}
 
 	@Override
@@ -301,6 +273,24 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			objectEntry.getObjectEntryId(), collaborator,
 			contextCompany.getCompanyId(), _configurationProvider,
 			_collaboratorDTOConverter, _dtoConverterRegistry, emailAddress,
+			objectEntry.getGroupId(), contextHttpServletRequest,
+			_sharingEntryService, _ticketLocalService, contextUriInfo,
+			contextUser, _userGroupLocalService, _userLocalService);
+	}
+
+	private Page<Collaborator> _addOrUpdateCollaborators(
+			Collaborator[] collaborators, ObjectEntry objectEntry)
+		throws Exception {
+
+		_initThemeDisplay(objectEntry.getGroupId());
+
+		return CollaboratorUtil.addOrUpdateCollaborators(
+			contextAcceptLanguage, objectEntry.getModelClassName(),
+			_classNameLocalService.getClassNameId(
+				objectEntry.getModelClassName()),
+			objectEntry.getObjectEntryId(), collaborators,
+			contextCompany.getCompanyId(), _configurationProvider,
+			_collaboratorDTOConverter, _dtoConverterRegistry,
 			objectEntry.getGroupId(), contextHttpServletRequest,
 			_sharingEntryService, _ticketLocalService, contextUriInfo,
 			contextUser, _userGroupLocalService, _userLocalService);
