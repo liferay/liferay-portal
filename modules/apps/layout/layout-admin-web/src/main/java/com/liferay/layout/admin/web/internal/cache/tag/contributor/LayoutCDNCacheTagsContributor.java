@@ -42,7 +42,7 @@ public class LayoutCDNCacheTagsContributor
 		if (currentLayout.isTypeAssetDisplay() ||
 			currentLayout.isTypeUtility()) {
 
-			return super.getCDNPurgeMode(layout, originalLayout);
+			return _getCDNPurgeMode(layout, originalLayout);
 		}
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
@@ -63,7 +63,7 @@ public class LayoutCDNCacheTagsContributor
 			return CDNPurgeMode.SKIP;
 		}
 
-		return super.getCDNPurgeMode(layout, originalLayout);
+		return _getCDNPurgeMode(layout, originalLayout);
 	}
 
 	@Override
