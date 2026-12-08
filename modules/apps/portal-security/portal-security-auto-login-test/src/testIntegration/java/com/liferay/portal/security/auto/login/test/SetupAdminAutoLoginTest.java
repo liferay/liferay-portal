@@ -170,13 +170,13 @@ public class SetupAdminAutoLoginTest {
 
 		TicketLocalServiceUtil.updateTicket(ticket);
 
-		mockHttpServletRequest.setAttribute(
-			WebKeys.COMPANY_ID, _company.getCompanyId());
-
 		HttpSession httpSession = mockHttpServletRequest.getSession();
 
 		httpSession.setAttribute(
 			"LIFERAY_SHARED_AUTHENTICATION_TOKEN#CSRF", "test");
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.COMPANY_ID, _company.getCompanyId());
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 

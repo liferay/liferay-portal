@@ -223,6 +223,10 @@ public class CommerceShipmentContentDisplayContextTest {
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
+		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
+
+		portletDisplay.setId(CommercePortletKeys.COMMERCE_SHIPMENT_CONTENT);
+
 		themeDisplay.setCompany(
 			_companyLocalService.getCompany(_group.getCompanyId()));
 		themeDisplay.setLocale(LocaleUtil.getDefault());
@@ -231,10 +235,6 @@ public class CommerceShipmentContentDisplayContextTest {
 		themeDisplay.setSignedIn(!user.isGuestUser());
 		themeDisplay.setSiteGroupId(_group.getGroupId());
 		themeDisplay.setUser(user);
-
-		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
-
-		portletDisplay.setId(CommercePortletKeys.COMMERCE_SHIPMENT_CONTENT);
 
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);

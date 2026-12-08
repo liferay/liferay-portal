@@ -96,14 +96,14 @@ public class RenderFragmentEntryLinkMVCResourceCommandTest {
 				_companyLocalService.getCompany(_group.getCompanyId()), _group,
 				layout);
 
-		mockHttpServletRequest.setAttribute(
-			"ORIGINAL_HTTP_SERVLET_REQUEST", mockHttpServletRequest);
-
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)mockHttpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
 		themeDisplay.setRequest(mockHttpServletRequest);
+
+		mockHttpServletRequest.setAttribute(
+			"ORIGINAL_HTTP_SERVLET_REQUEST", mockHttpServletRequest);
 
 		MockLiferayResourceRequest mockLiferayResourceRequest =
 			new MockLiferayResourceRequest(mockHttpServletRequest);

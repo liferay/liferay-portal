@@ -4549,16 +4549,16 @@ public class RenderLayoutStructureTagTest {
 				_companyLocalService.getCompany(layout.getCompanyId()), _group,
 				layout);
 
-		mockHttpServletRequest.setAttribute(
-			"ORIGINAL_HTTP_SERVLET_REQUEST", mockHttpServletRequest);
-		mockHttpServletRequest.setMethod(HttpMethods.GET);
-
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)mockHttpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
 		themeDisplay.setLanguageId(LocaleUtil.toLanguageId(locale));
 		themeDisplay.setLocale(locale);
+
+		mockHttpServletRequest.setAttribute(
+			"ORIGINAL_HTTP_SERVLET_REQUEST", mockHttpServletRequest);
+		mockHttpServletRequest.setMethod(HttpMethods.GET);
 
 		themeDisplay.setRequest(mockHttpServletRequest);
 

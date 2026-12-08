@@ -103,14 +103,14 @@ public class UpdateEmailAddressActionTest {
 		themeDisplay.setScopeGroupId(TestPropsValues.getGroupId());
 		themeDisplay.setUser(TestPropsValues.getUser());
 
+		RequestDispatcher requestDispatcher =
+			mockHttpServletRequest.getRequestDispatcher(
+				"/html/portal/update_email_address.jsp");
+
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
 
 		mockHttpServletRequest.setParameter(WebKeys.REFERER, referURL);
-
-		RequestDispatcher requestDispatcher =
-			mockHttpServletRequest.getRequestDispatcher(
-				"/html/portal/update_email_address.jsp");
 
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();

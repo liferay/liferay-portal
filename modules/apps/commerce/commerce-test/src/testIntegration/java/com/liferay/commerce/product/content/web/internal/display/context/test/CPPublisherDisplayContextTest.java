@@ -340,6 +340,10 @@ public class CPPublisherDisplayContextTest {
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
+		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
+
+		portletDisplay.setId(CPPortletKeys.CP_PUBLISHER_WEB);
+
 		themeDisplay.setCompany(
 			_companyLocalService.getCompany(commerceChannel.getCompanyId()));
 		themeDisplay.setLayout(
@@ -347,10 +351,6 @@ public class CPPublisherDisplayContextTest {
 				commerceChannel.getSiteGroupId()));
 		themeDisplay.setScopeGroupId(commerceChannel.getSiteGroupId());
 		themeDisplay.setSiteGroupId(commerceChannel.getSiteGroupId());
-
-		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
-
-		portletDisplay.setId(CPPortletKeys.CP_PUBLISHER_WEB);
 
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);

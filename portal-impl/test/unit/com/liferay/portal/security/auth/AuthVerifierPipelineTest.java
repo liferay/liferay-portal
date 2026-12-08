@@ -342,12 +342,12 @@ public class AuthVerifierPipelineTest {
 			mockHttpServletRequest.setRequestURI(requestURI);
 
 			if (impersonated) {
-				mockHttpServletRequest.setAttribute(
-					WebKeys.USER_ID, _DO_AS_USER_ID);
-
 				HttpSession httpSession = mockHttpServletRequest.getSession();
 
 				httpSession.setAttribute(WebKeys.USER_ID, _REAL_USER_ID);
+
+				mockHttpServletRequest.setAttribute(
+					WebKeys.USER_ID, _DO_AS_USER_ID);
 
 				accessControlContext.setRequest(
 					_getWrappedHttpServletRequest(mockHttpServletRequest));

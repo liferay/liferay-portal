@@ -109,11 +109,6 @@ public class StatusStrutsActionTest {
 				_groupLocalService.getGroup(TestPropsValues.getGroupId()),
 				_layoutLocalService.getLayout(TestPropsValues.getPlid()));
 
-		mockHttpServletRequest.setAttribute(
-			WebKeys.CTX,
-			ServletContextPool.get(PortalUtil.getServletContextName()));
-		mockHttpServletRequest.setMethod(HttpMethods.GET);
-
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)mockHttpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
@@ -122,6 +117,11 @@ public class StatusStrutsActionTest {
 			PermissionCheckerFactoryUtil.create(user));
 		themeDisplay.setRequest(mockHttpServletRequest);
 		themeDisplay.setUser(user);
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.CTX,
+			ServletContextPool.get(PortalUtil.getServletContextName()));
+		mockHttpServletRequest.setMethod(HttpMethods.GET);
 
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();

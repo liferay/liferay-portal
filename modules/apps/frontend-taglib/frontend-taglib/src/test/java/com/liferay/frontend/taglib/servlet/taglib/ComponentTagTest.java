@@ -106,11 +106,11 @@ public class ComponentTagTest {
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
-		themeDisplay.setPathThemeSpritemap("/clay/icons.svg");
-
 		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
 
 		portletDisplay.setNamespace("namespace");
+
+		themeDisplay.setPathThemeSpritemap("/clay/icons.svg");
 
 		LiferayPortletConfig liferayPortletConfig = Mockito.mock(
 			LiferayPortletConfig.class);

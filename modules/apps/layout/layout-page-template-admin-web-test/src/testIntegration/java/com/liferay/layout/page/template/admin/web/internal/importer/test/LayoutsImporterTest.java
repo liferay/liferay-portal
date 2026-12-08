@@ -1046,15 +1046,15 @@ public class LayoutsImporterTest {
 				_companyLocalService.getCompany(_group1.getCompanyId()),
 				_group1, layout);
 
-		mockHttpServletRequest.setParameter(
-			"p_l_id", String.valueOf(layout.getPlid()));
-
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)mockHttpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
 		themeDisplay.setRequest(mockHttpServletRequest);
 		themeDisplay.setResponse(new MockHttpServletResponse());
+
+		mockHttpServletRequest.setParameter(
+			"p_l_id", String.valueOf(layout.getPlid()));
 
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(

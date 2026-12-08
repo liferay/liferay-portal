@@ -236,16 +236,16 @@ public class AuditMessageTest {
 
 		Company company = _companyLocalService.getCompany(_user.getCompanyId());
 
+		HttpSession httpSession = mockHttpServletRequest.getSession();
+
+		httpSession.setAttribute(WebKeys.USER_ID, _user.getUserId());
+
 		mockHttpServletRequest.setParameter(
 			"doAsUserId",
 			StringUtil.bytesToHexString(
 				ChecksumUtil.appendChecksum(
 					EncryptorUtil.encryptUnencoded(
 						company.getKeyObj(), doAsUserIdBytes))));
-
-		HttpSession httpSession = mockHttpServletRequest.getSession();
-
-		httpSession.setAttribute(WebKeys.USER_ID, _user.getUserId());
 
 		return mockHttpServletRequest;
 	}

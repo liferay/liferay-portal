@@ -102,6 +102,14 @@ public class EmbeddedPortletWhenEmbeddingPortletInLayoutTemplateTest
 			(MockHttpServletRequest)
 				PortletContainerTestUtil.getHttpServletRequest(group, layout);
 
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)mockHttpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		themeDisplay.setLayoutTypePortlet(
+			(LayoutTypePortlet)layout.getLayoutType());
+		themeDisplay.setLocale(LocaleUtil.getDefault());
+
 		mockHttpServletRequest.setAttribute(
 			JavaConstants.JAKARTA_PORTLET_RESPONSE,
 			new MockLiferayPortletRenderResponse());
@@ -110,14 +118,6 @@ public class EmbeddedPortletWhenEmbeddingPortletInLayoutTemplateTest
 		mockHttpServletRequest.setAttribute(
 			WebKeys.CURRENT_URL, RandomTestUtil.randomString());
 		mockHttpServletRequest.setMethod(HttpMethods.GET);
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)mockHttpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		themeDisplay.setLayoutTypePortlet(
-			(LayoutTypePortlet)layout.getLayoutType());
-		themeDisplay.setLocale(LocaleUtil.getDefault());
 
 		LayoutSet layoutSet = group.getPublicLayoutSet();
 

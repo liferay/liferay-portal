@@ -112,11 +112,11 @@ public class SharepointDocumentWorkspaceServletTest {
 			"/", RandomTestUtil.randomString(),
 			"</document><minimal>true</minimal></GetDwsMetaData>");
 
-		mockHttpServletRequest.setContent(xml.getBytes());
-
 		HttpSession httpSession = mockHttpServletRequest.getSession();
 
 		httpSession.setAttribute(WebKeys.USER, user);
+
+		mockHttpServletRequest.setContent(xml.getBytes());
 
 		MockHttpServletResponse mockHttpServletResponse =
 			new MockHttpServletResponse();

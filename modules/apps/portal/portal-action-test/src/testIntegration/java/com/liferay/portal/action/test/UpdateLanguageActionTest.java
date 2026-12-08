@@ -440,11 +440,11 @@ public class UpdateLanguageActionTest {
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
 
-		mockHttpServletRequest.setContextPath(contextPath);
-
 		HttpSession httpSession = mockHttpServletRequest.getSession();
 
 		httpSession.setAttribute(WebKeys.LOCALE, targetLocale);
+
+		mockHttpServletRequest.setContextPath(contextPath);
 
 		mockHttpServletRequest.setParameter("redirect", url);
 

@@ -227,6 +227,10 @@ public class EditContentItemCommentStrutsActionTest {
 			_objectDefinitionLocalService.getObjectDefinition(
 				objectEntry.getObjectDefinitionId());
 
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)mockHttpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
 		mockHttpServletRequest.setParameter(
 			"className", objectDefinition.getClassName());
 
@@ -235,10 +239,6 @@ public class EditContentItemCommentStrutsActionTest {
 		mockHttpServletRequest.setParameter(
 			"commentId", String.valueOf(commentId));
 		mockHttpServletRequest.setRequestURI(layout.getFriendlyURL());
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)mockHttpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
 
 		PermissionChecker permissionChecker =
 			PermissionCheckerFactoryUtil.create(user);

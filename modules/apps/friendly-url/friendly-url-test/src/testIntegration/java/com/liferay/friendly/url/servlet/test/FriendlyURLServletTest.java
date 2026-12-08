@@ -1369,12 +1369,12 @@ public class FriendlyURLServletTest {
 		_doAsUser = UserTestUtil.addUser();
 		_user = UserTestUtil.addUser();
 
-		mockHttpServletRequest.setAttribute(
-			WebKeys.USER_ID, _doAsUser.getUserId());
-
 		HttpSession httpSession = mockHttpServletRequest.getSession();
 
 		httpSession.setAttribute(WebKeys.USER_ID, _user.getUserId());
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.USER_ID, _doAsUser.getUserId());
 
 		Company company = _companyLocalService.getCompany(
 			_doAsUser.getCompanyId());

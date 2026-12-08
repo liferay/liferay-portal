@@ -135,13 +135,13 @@ public class LoginPostActionTest {
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
 
-		mockHttpServletRequest.setAttribute(
-			WebKeys.COMPANY_ID, TestPropsValues.getCompanyId());
-		mockHttpServletRequest.setAttribute(WebKeys.USER, _user);
-
 		HttpSession httpSession = mockHttpServletRequest.getSession();
 
 		httpSession.setAttribute(WebKeys.USER_ID, _user.getUserId());
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.COMPANY_ID, TestPropsValues.getCompanyId());
+		mockHttpServletRequest.setAttribute(WebKeys.USER, _user);
 
 		return mockHttpServletRequest;
 	}

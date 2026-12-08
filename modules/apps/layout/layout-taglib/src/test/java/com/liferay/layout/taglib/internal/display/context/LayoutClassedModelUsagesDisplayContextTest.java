@@ -55,11 +55,11 @@ public class LayoutClassedModelUsagesDisplayContextTest {
 		themeDisplay.setPathMain(pathMain);
 		themeDisplay.setPlid(plid);
 
-		mockLiferayPortletRenderRequest.setAttribute(
-			WebKeys.THEME_DISPLAY, themeDisplay);
-
 		HttpServletRequest httpServletRequest =
 			mockLiferayPortletRenderRequest.getHttpServletRequest();
+
+		mockLiferayPortletRenderRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
 
 		Mockito.when(
 			PortalUtil.getHttpServletRequest(mockLiferayPortletRenderRequest)

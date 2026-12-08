@@ -284,6 +284,14 @@ public class UpdateConfigurationValuesMVCActionCommandTest {
 				_companyLocalService.getCompany(group.getCompanyId()), group,
 				draftLayout);
 
+		MockHttpServletRequest mockHttpServletRequest =
+			(MockHttpServletRequest)
+				mockLiferayPortletActionRequest.getAttribute(
+					PortletServlet.PORTLET_SERVLET_REQUEST);
+
+		mockHttpServletRequest.setParameter(
+			"languageId", LocaleUtil.toLanguageId(locale));
+
 		mockLiferayPortletActionRequest.setParameter(
 			"editableValues",
 			JSONUtil.put(
@@ -295,14 +303,6 @@ public class UpdateConfigurationValuesMVCActionCommandTest {
 			"fragmentEntryLinkId",
 			String.valueOf(fragmentEntryLink.getFragmentEntryLinkId()));
 		mockLiferayPortletActionRequest.setParameter(
-			"languageId", LocaleUtil.toLanguageId(locale));
-
-		MockHttpServletRequest mockHttpServletRequest =
-			(MockHttpServletRequest)
-				mockLiferayPortletActionRequest.getAttribute(
-					PortletServlet.PORTLET_SERVLET_REQUEST);
-
-		mockHttpServletRequest.setParameter(
 			"languageId", LocaleUtil.toLanguageId(locale));
 
 		JSONObject jsonObject = ReflectionTestUtil.invoke(

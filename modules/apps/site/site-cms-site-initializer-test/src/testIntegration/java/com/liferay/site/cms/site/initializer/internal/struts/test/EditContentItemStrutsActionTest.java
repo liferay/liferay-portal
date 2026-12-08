@@ -247,6 +247,10 @@ public class EditContentItemStrutsActionTest {
 				_companyLocalService.getCompany(TestPropsValues.getCompanyId()),
 				layout.getGroup(), layout);
 
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)mockHttpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
 		mockHttpServletRequest.setParameter(
 			"messageId", String.valueOf(messageId));
 		mockHttpServletRequest.setParameter(
@@ -256,10 +260,6 @@ public class EditContentItemStrutsActionTest {
 			"p_l_back_url_title", layoutBackURLTitle);
 		mockHttpServletRequest.setParameter("p_l_mode", Constants.READ);
 		mockHttpServletRequest.setRequestURI(layout.getFriendlyURL());
-
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)mockHttpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
 
 		PermissionChecker permissionChecker =
 			PermissionCheckerFactoryUtil.create(user);

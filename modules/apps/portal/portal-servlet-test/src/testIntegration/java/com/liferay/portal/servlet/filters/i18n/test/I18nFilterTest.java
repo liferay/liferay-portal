@@ -488,12 +488,12 @@ public class I18nFilterTest {
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
 
-		mockHttpServletRequest.setParameter(
-			"doAsUserLanguageId", LocaleUtil.toLanguageId(LocaleUtil.SPAIN));
-
 		HttpSession httpSession = mockHttpServletRequest.getSession();
 
 		httpSession.setAttribute(WebKeys.LOCALE, LocaleUtil.US);
+
+		mockHttpServletRequest.setParameter(
+			"doAsUserLanguageId", LocaleUtil.toLanguageId(LocaleUtil.SPAIN));
 
 		_user = UserTestUtil.addUser(
 			null, LocaleUtil.US, RandomTestUtil.randomString(),

@@ -600,6 +600,11 @@ public class ContentDashboardAdminPortletGetPropsTest {
 
 		String path = "/view.jsp";
 
+		PortletPreferences portletPreferences =
+			mockLiferayPortletRenderRequest.getPreferences();
+
+		portletPreferences.setValues("assetVocabularyIds", assetVocabularyIds);
+
 		mockLiferayPortletRenderRequest.setParameter("mvcPath", path);
 		mockLiferayPortletRenderRequest.setAttribute(
 			MVCRenderConstants.
@@ -608,11 +613,6 @@ public class ContentDashboardAdminPortletGetPropsTest {
 
 		mockLiferayPortletRenderRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, _getThemeDisplay());
-
-		PortletPreferences portletPreferences =
-			mockLiferayPortletRenderRequest.getPreferences();
-
-		portletPreferences.setValues("assetVocabularyIds", assetVocabularyIds);
 
 		return mockLiferayPortletRenderRequest;
 	}

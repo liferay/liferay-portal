@@ -125,15 +125,15 @@ public class SelectLayoutPageTemplateEntryDisplayContextTest {
 		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
 			_getMockLiferayPortletRenderRequest();
 
-		mockLiferayPortletRenderRequest.setAttribute(
-			JavaConstants.JAKARTA_PORTLET_CONFIG, null);
-
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)mockLiferayPortletRenderRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
 		themeDisplay.setLocale(LocaleUtil.US);
 		themeDisplay.setScopeGroupId(scopeGroupId);
+
+		mockLiferayPortletRenderRequest.setAttribute(
+			JavaConstants.JAKARTA_PORTLET_CONFIG, null);
 
 		List<LayoutPageTemplateEntry> masterLayoutPageTemplateEntries =
 			ReflectionTestUtil.invoke(
