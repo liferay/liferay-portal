@@ -216,6 +216,12 @@ public class PlaywrightBatchTestClassGroupTest
 			"playwright-js-tomcat101-oracle193",
 			"database.types=db2,mysql,oracle", true, null);
 		_testIsDatabaseTypeSupported(
+			"playwright-js-tomcat101-oracle26ai",
+			"database.types=db2,mysql,oracle", true, null);
+		_testIsDatabaseTypeSupported(
+			"playwright-js-tomcat101-oracle26ai", "database.types=mysql", false,
+			null);
+		_testIsDatabaseTypeSupported(
 			"playwright-js-tomcat101-postgresql163", "database.types=db2",
 			false, "database.types=mysql,postgresql");
 		_testIsDatabaseTypeSupported(
