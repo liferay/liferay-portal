@@ -97,10 +97,7 @@ public class AccountRoleServiceImpl extends AccountRoleServiceBaseImpl {
 	public AccountRole deleteAccountRole(AccountRole accountRole)
 		throws PortalException {
 
-		_accountRoleModelResourcePermission.check(
-			getPermissionChecker(), accountRole, ActionKeys.DELETE);
-
-		return accountRoleLocalService.deleteAccountRole(accountRole);
+		return deleteAccountRole(accountRole.getAccountRoleId());
 	}
 
 	@Override
