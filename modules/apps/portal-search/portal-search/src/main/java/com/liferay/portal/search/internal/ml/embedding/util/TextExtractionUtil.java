@@ -79,11 +79,11 @@ public class TextExtractionUtil {
 
 		int offset = text.length() - maxCharacters;
 
-		int startOffset = (int)Math.ceil(offset / 2);
+		int startOffset = offset / 2;
 
 		int start = breakIterator.following(startOffset);
 
-		int endOffset = text.length() - (int)Math.floor(offset / 2);
+		int endOffset = text.length() - (offset / 2);
 
 		int end = breakIterator.preceding(endOffset);
 
