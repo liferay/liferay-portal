@@ -54,7 +54,9 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 				matcher.group(1), matcher.end(2) - matcher.start(2));
 		}
 
-		sb.setIndex(sb.index() - 1);
+		if (sb.index() > 0) {
+			sb.setIndex(sb.index() - 1);
+		}
 
 		return sb.toString();
 	}
