@@ -7,6 +7,7 @@ package com.liferay.headless.commerce.admin.payment.internal.resource.v1_0;
 
 import com.liferay.commerce.constants.CommerceOrderPaymentConstants;
 import com.liferay.commerce.constants.CommercePaymentEntryConstants;
+import com.liferay.commerce.constants.CommercePortletKeys;
 import com.liferay.commerce.currency.exception.NoSuchCurrencyException;
 import com.liferay.commerce.currency.model.CommerceCurrency;
 import com.liferay.commerce.currency.service.CommerceCurrencyLocalService;
@@ -20,6 +21,7 @@ import com.liferay.commerce.payment.method.CommercePaymentMethod;
 import com.liferay.commerce.payment.method.CommercePaymentMethodRegistry;
 import com.liferay.commerce.payment.model.CommercePaymentEntry;
 import com.liferay.commerce.payment.service.CommercePaymentEntryService;
+import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
 import com.liferay.headless.commerce.admin.payment.dto.v1_0.Payment;
 import com.liferay.headless.commerce.admin.payment.internal.odata.entity.v1_0.PaymentEntityModel;
 import com.liferay.headless.commerce.admin.payment.resource.v1_0.PaymentResource;
@@ -56,6 +58,7 @@ import jakarta.ws.rs.core.UriInfo;
 import java.math.BigDecimal;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -68,9 +71,12 @@ import org.osgi.service.component.annotations.ServiceScope;
  */
 @Component(
 	properties = "OSGI-INF/liferay/rest/v1_0/payment.properties",
+	property = "export.import.vulcan.batch.engine.task.item.delegate=true",
 	scope = ServiceScope.PROTOTYPE, service = PaymentResource.class
 )
-public class PaymentResourceImpl extends BasePaymentResourceImpl {
+public class PaymentResourceImpl
+	extends BasePaymentResourceImpl
+	implements ExportImportVulcanBatchEngineTaskItemDelegate<Payment> {
 
 	@Override
 	public Response deletePayment(Long id) throws Exception {
@@ -111,62 +117,47 @@ public class PaymentResourceImpl extends BasePaymentResourceImpl {
 	}
 
 	@Override
-	public Payment getPayment(Long id) throws Exception {
-		return _toPayment(
-			GetterUtil.getLong(id), contextAcceptLanguage.getPreferredLocale(),
-			contextAcceptLanguage.isAcceptAllLanguages(), contextUser,
-			contextUriInfo,
-			_getActions(
-				_commercePaymentEntryService.getCommercePaymentEntry(
-					GetterUtil.getLong(id))));
-	}
+	public ExportImportDescriptor<CommercePaymentEntry>
+		getExportImportDescriptor() {
 
-	@Override
-	public Payment getPaymentByExternalReferenceCode(
-			String externalReferenceCode)
-		throws Exception {
+		return new ExportImportDescriptor<>() {
 
-		CommercePaymentEntry commercePaymentEntry =
-			_commercePaymentEntryService.
-				fetchCommercePaymentEntryByExternalReferenceCode(
-					externalReferenceCode, contextCompany.getCompanyId());
+			@Override
+			public String getKey() {
+				return PaymentResourceImpl.class.getName();
+			}
 
-		if (commercePaymentEntry == null) {
-			throw new NoSuchPaymentEntryException(
-				"Unable to find payment with external reference code " +
-					externalReferenceCode);
-		}
+			@Override
+			public String getLabelLanguageKey() {
+				return "payments";
+			}
 
-		return _toPayment(
-			commercePaymentEntry.getCommercePaymentEntryId(),
-			contextAcceptLanguage.getPreferredLocale(),
-			contextAcceptLanguage.isAcceptAllLanguages(), contextUser,
-			contextUriInfo, _getActions(commercePaymentEntry));
-	}
+			@Override
+			public Class<CommercePaymentEntry> getModelClass() {
+				return CommercePaymentEntry.class;
+			}
 
-	@Override
-	public Page<Payment> getPaymentsPage(
-			String search, Filter filter, Pagination pagination, Sort[] sorts)
-		throws Exception {
+			@Override
+			public List<String> getNestedFields() {
+				return List.of("creator");
+			}
 
-		return SearchUtil.search(
-			null, booleanQuery -> booleanQuery.getPreBooleanFilter(), filter,
-			CommercePaymentEntry.class.getName(), search, pagination,
-			queryConfig -> queryConfig.setSelectedFieldNames(
-				Field.ENTRY_CLASS_PK),
-			searchContext -> searchContext.setCompanyId(
-				contextCompany.getCompanyId()),
-			sorts,
-			document -> _toPayment(
-				GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK)),
-				contextAcceptLanguage.getPreferredLocale(),
-				contextAcceptLanguage.isAcceptAllLanguages(), contextUser,
-				contextUriInfo,
-				_getActions(
-					_commercePaymentEntryService.getCommercePaymentEntry(
-						GetterUtil.getLong(
-							GetterUtil.getLong(
-								document.get(Field.ENTRY_CLASS_PK)))))));
+			@Override
+			public String getPortletId() {
+				return CommercePortletKeys.COMMERCE_PAYMENT;
+			}
+
+			@Override
+			public Scope getScope() {
+				return Scope.COMPANY;
+			}
+
+			@Override
+			public String getSectionKey() {
+				return "category.commerce.order_management";
+			}
+
+		};
 	}
 
 	@Override
@@ -198,18 +189,6 @@ public class PaymentResourceImpl extends BasePaymentResourceImpl {
 		}
 
 		commercePaymentEntry = _updatePayment(commercePaymentEntry, payment);
-
-		return _toPayment(
-			commercePaymentEntry.getCommercePaymentEntryId(),
-			contextAcceptLanguage.getPreferredLocale(),
-			contextAcceptLanguage.isAcceptAllLanguages(), contextUser,
-			contextUriInfo, _getActions(commercePaymentEntry));
-	}
-
-	@Override
-	public Payment postPayment(Payment payment) throws Exception {
-		CommercePaymentEntry commercePaymentEntry = _addOrUpdatePayment(
-			payment.getExternalReferenceCode(), payment);
 
 		return _toPayment(
 			commercePaymentEntry.getCommercePaymentEntryId(),
@@ -272,7 +251,78 @@ public class PaymentResourceImpl extends BasePaymentResourceImpl {
 	}
 
 	@Override
-	public Payment putPaymentByExternalReferenceCode(
+	protected Payment doGetPayment(Long id) throws Exception {
+		return _toPayment(
+			GetterUtil.getLong(id), contextAcceptLanguage.getPreferredLocale(),
+			contextAcceptLanguage.isAcceptAllLanguages(), contextUser,
+			contextUriInfo,
+			_getActions(
+				_commercePaymentEntryService.getCommercePaymentEntry(
+					GetterUtil.getLong(id))));
+	}
+
+	@Override
+	protected Payment doGetPaymentByExternalReferenceCode(
+			String externalReferenceCode)
+		throws Exception {
+
+		CommercePaymentEntry commercePaymentEntry =
+			_commercePaymentEntryService.
+				fetchCommercePaymentEntryByExternalReferenceCode(
+					externalReferenceCode, contextCompany.getCompanyId());
+
+		if (commercePaymentEntry == null) {
+			throw new NoSuchPaymentEntryException(
+				"Unable to find payment with external reference code " +
+					externalReferenceCode);
+		}
+
+		return _toPayment(
+			commercePaymentEntry.getCommercePaymentEntryId(),
+			contextAcceptLanguage.getPreferredLocale(),
+			contextAcceptLanguage.isAcceptAllLanguages(), contextUser,
+			contextUriInfo, _getActions(commercePaymentEntry));
+	}
+
+	@Override
+	protected Page<Payment> doGetPaymentsPage(
+			String search, Filter filter, Pagination pagination, Sort[] sorts)
+		throws Exception {
+
+		return SearchUtil.search(
+			null, booleanQuery -> booleanQuery.getPreBooleanFilter(), filter,
+			CommercePaymentEntry.class.getName(), search, pagination,
+			queryConfig -> queryConfig.setSelectedFieldNames(
+				Field.ENTRY_CLASS_PK),
+			searchContext -> searchContext.setCompanyId(
+				contextCompany.getCompanyId()),
+			sorts,
+			document -> _toPayment(
+				GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK)),
+				contextAcceptLanguage.getPreferredLocale(),
+				contextAcceptLanguage.isAcceptAllLanguages(), contextUser,
+				contextUriInfo,
+				_getActions(
+					_commercePaymentEntryService.getCommercePaymentEntry(
+						GetterUtil.getLong(
+							GetterUtil.getLong(
+								document.get(Field.ENTRY_CLASS_PK)))))));
+	}
+
+	@Override
+	protected Payment doPostPayment(Payment payment) throws Exception {
+		CommercePaymentEntry commercePaymentEntry = _addOrUpdatePayment(
+			payment.getExternalReferenceCode(), payment);
+
+		return _toPayment(
+			commercePaymentEntry.getCommercePaymentEntryId(),
+			contextAcceptLanguage.getPreferredLocale(),
+			contextAcceptLanguage.isAcceptAllLanguages(), contextUser,
+			contextUriInfo, _getActions(commercePaymentEntry));
+	}
+
+	@Override
+	protected Payment doPutPaymentByExternalReferenceCode(
 			String externalReferenceCode, Payment payment)
 		throws Exception {
 
@@ -284,6 +334,16 @@ public class PaymentResourceImpl extends BasePaymentResourceImpl {
 			contextAcceptLanguage.getPreferredLocale(),
 			contextAcceptLanguage.isAcceptAllLanguages(), contextUser,
 			contextUriInfo, _getActions(commercePaymentEntry));
+	}
+
+	@Override
+	protected Long getPermissionCheckerGroupId(Object id) {
+		return 0L;
+	}
+
+	@Override
+	protected String getPermissionCheckerResourceName(Object id) {
+		return CommercePaymentEntry.class.getName();
 	}
 
 	private Map<String, String> _addAction(
