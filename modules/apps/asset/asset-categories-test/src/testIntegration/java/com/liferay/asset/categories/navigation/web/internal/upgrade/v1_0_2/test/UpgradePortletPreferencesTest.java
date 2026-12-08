@@ -12,7 +12,6 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.asset.categories.navigation.constants.AssetCategoriesNavigationPortletKeys;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.test.util.AssetTestUtil;
-import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.cache.MultiVMPool;
@@ -25,7 +24,6 @@ import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
@@ -276,9 +274,6 @@ public class UpgradePortletPreferencesTest {
 			"UpgradePortletPreferences";
 
 	@Inject
-	private DepotEntryLocalService _depotEntryLocalService;
-
-	@Inject
 	private EntityCache _entityCache;
 
 	@DeleteAfterTestRun
@@ -291,9 +286,6 @@ public class UpgradePortletPreferencesTest {
 
 	@Inject
 	private MultiVMPool _multiVMPool;
-
-	@Inject
-	private Portal _portal;
 
 	@Inject(
 		filter = "(&(component.name=com.liferay.asset.categories.navigation.web.internal.upgrade.registry.AssetCategoriesNavigationWebUpgradeStepRegistrator))"

@@ -35,7 +35,6 @@ import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemDetailsProvider;
 import com.liferay.info.list.provider.item.selector.criterion.InfoListProviderItemSelectorReturnType;
-import com.liferay.info.search.InfoSearchClassMapperRegistry;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.service.JournalArticleLocalService;
@@ -689,9 +688,6 @@ public class RelatedAssetsRelatedInfoItemCollectionProviderTest {
 
 	@Inject
 	private InfoItemServiceRegistry _infoItemServiceRegistry;
-
-	@Inject
-	private InfoSearchClassMapperRegistry _infoSearchClassMapperRegistry;
 
 	private JournalArticle _journalArticle;
 	private AssetEntry _journalArticleAssetEntry;
