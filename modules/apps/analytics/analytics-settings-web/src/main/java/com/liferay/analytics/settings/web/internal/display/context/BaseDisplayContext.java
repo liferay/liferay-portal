@@ -11,7 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 /**
  * @author Riccardo Ferrari
  */
-public abstract class BaseDisplayContext implements DisplayContext {
+public abstract class BaseDisplayContext {
 
 	public BaseDisplayContext(
 		HttpServletRequest httpServletRequest,
