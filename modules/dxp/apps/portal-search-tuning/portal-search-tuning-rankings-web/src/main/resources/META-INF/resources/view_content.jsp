@@ -53,7 +53,7 @@ RankingResultContentDisplayContext rankingResultContentDisplayContext = rankingR
 						expand="<%= true %>"
 					>
 						<div class="sheet-title">
-							<%= rankingResultContentDisplayContext.getHeaderTitle() %>
+							<%= HtmlUtil.escape(rankingResultContentDisplayContext.getHeaderTitle()) %>
 						</div>
 					</clay:content-col>
 
