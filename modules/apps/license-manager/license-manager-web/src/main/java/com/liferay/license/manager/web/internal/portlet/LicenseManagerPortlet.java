@@ -6,11 +6,19 @@
 package com.liferay.license.manager.web.internal.portlet;
 
 import com.liferay.license.manager.web.internal.constants.LicenseManagerPortletKeys;
+import com.liferay.license.manager.web.internal.constants.LicenseManagerWebKeys;
 import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
+import com.liferay.portal.kernel.struts.StrutsAction;
 
 import jakarta.portlet.Portlet;
+import jakarta.portlet.PortletException;
+import jakarta.portlet.RenderRequest;
+import jakarta.portlet.RenderResponse;
 
+import java.io.IOException;
+
+import org.osgi.framework.ServiceReference;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -39,9 +47,24 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class LicenseManagerPortlet extends MVCPortlet {
 
+	@Override
+	public void render(
+			RenderRequest renderRequest, RenderResponse renderResponse)
+		throws IOException, PortletException {
+
+		renderRequest.setAttribute(
+			LicenseManagerWebKeys.ENTITLEMENT_ACTIVATION_PATH,
+			_strutsActionServiceReference.getProperty("path"));
+
+		super.render(renderRequest, renderResponse);
+	}
+
 	@Reference(
 		target = "(&(release.bundle.symbolic.name=com.liferay.license.manager.web)(&(release.schema.version>=1.0.0)(!(release.schema.version>=2.0.0))))"
 	)
 	private Release _release;
+
+	@Reference(target = "(path=/portal/entitlement_activation)")
+	private ServiceReference<StrutsAction> _strutsActionServiceReference;
 
 }
