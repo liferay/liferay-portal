@@ -1306,6 +1306,18 @@ jdbc.default.connectionProperties=oracle.jdbc.ReadTimeout=0;oracle.net.CONNECT_T
 		</sequential>
 	</macrodef>
 
+	<macrodef name="get-oracle-admin-connect-identifier">
+		<sequential>
+			<var name="oracle.admin.connect.identifier" unset="true" />
+
+			<get-database-property property.name="database.pdb.name" />
+
+			<condition else="" property="oracle.admin.connect.identifier" value="@//localhost:1521/${database.pdb.name}">
+				<isset property="database.pdb.name" />
+			</condition>
+		</sequential>
+	</macrodef>
+
 	<macrodef name="get-patch-name">
 		<attribute name="patch.file.url" />
 
@@ -6248,11 +6260,13 @@ ${custom.upgrade.properties}</echo>
 								<elseif>
 									<equals arg1="${database.type}" arg2="oracle" />
 									<then>
+										<get-oracle-admin-connect-identifier />
+
 										<echo file="${create.sh.file.path}">
 											<![CDATA[
 												#!/bin/bash
 
-												sqlplus ${oracle.admin.user}/${oracle.admin.password} @/tmp/create.sql ${database.username} ${database.password}
+												sqlplus ${oracle.admin.user}/${oracle.admin.password}${oracle.admin.connect.identifier} @/tmp/create.sql ${database.username} ${database.password}
 											]]>
 										</echo>
 									</then>
@@ -15850,15 +15864,21 @@ cluster.link.bind.addr["cluster-link-udp"]=127.0.0.1</echo>
 					<elseif>
 						<equals arg1="${database.type}" arg2="oracle" />
 						<then>
+							<get-oracle-admin-connect-identifier />
+
+							<condition else="DATA_PUMP_DIR" property="oracle.data.pump.directory" value="LIFERAY_DATA_PUMP_DIR">
+								<isset property="database.pdb.name" />
+							</condition>
+
 							<property location="${project.dir}/import-database.sql" name="oracle.setup.file.path" />
 
 							<echo file="${oracle.setup.file.path}">
 								<![CDATA[
 									drop user lportal cascade;
 
-									create or replace directory DATA_PUMP_DIR as '/tmp/data_pump_dir';
+									create or replace directory ${oracle.data.pump.directory} as '/tmp/data_pump_dir';
 
-									select directory_name, directory_path from dba_directories where directory_name='DATA_PUMP_DIR';
+									select directory_name, directory_path from dba_directories where directory_name='${oracle.data.pump.directory}';
 
 									quit;
 								]]>
@@ -15868,11 +15888,11 @@ cluster.link.bind.addr["cluster-link-udp"]=127.0.0.1</echo>
 								<![CDATA[
 									#!/bin/bash
 
-									impdp ${oracle.admin.user}/${oracle.admin.password} dumpfile=oracle.dmp table_exists_action=replace
+									impdp ${oracle.admin.user}/${oracle.admin.password}${oracle.admin.connect.identifier} directory=${oracle.data.pump.directory} dumpfile=oracle.dmp table_exists_action=replace
 
 									sqlplus /nolog <<-'EOF'
 									whenever sqlerror exit failure
-									connect sys/"${oracle.admin.password}" as sysdba
+									connect sys/"${oracle.admin.password}"${oracle.admin.connect.identifier} as sysdba
 									grant select on sys.v_$session to ${database.username};
 									grant select on sys.v_$sql to ${database.username};
 									exit
@@ -15888,7 +15908,7 @@ cluster.link.bind.addr["cluster-link-udp"]=127.0.0.1</echo>
 
 									docker cp ${oracle.setup.file.path} ${database.host}:/tmp/import-database.sql
 
-									docker exec ${database.host} sqlplus ${oracle.admin.user}/${oracle.admin.password} @/tmp/import-database.sql
+									docker exec ${database.host} sqlplus ${oracle.admin.user}/${oracle.admin.password}${oracle.admin.connect.identifier} @/tmp/import-database.sql
 								]]>
 							</execute>
 
