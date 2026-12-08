@@ -526,6 +526,11 @@
 			<category name="Bug Prevention" />
 			<description name="Performs several checks on annotations." />
 		</check>
+		<check name="JavaAppendReplacementCheck">
+			<category name="Styling" />
+			<description name="Finds `Matcher.appendReplacement` loops that `Matcher.replaceAll(Function)` can replace." />
+			<property name="enabled" value="false" />
+		</check>
 		<check name="JavaAssertEqualsCheck">
 			<category name="Styling" />
 			<description name="Validates `Assert.assertEquals` calls." />
