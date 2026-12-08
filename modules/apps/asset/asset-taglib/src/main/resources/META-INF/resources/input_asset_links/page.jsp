@@ -63,7 +63,7 @@
 			</div>
 
 			<p class="list-group-subtitle">
-				<%= inputAssetLinksDisplayContext.getAssetType(assetLinkEntry) %>
+				<%= HtmlUtil.escape(inputAssetLinksDisplayContext.getAssetType(assetLinkEntry)) %>
 			</p>
 
 			<p class="list-group-subtitle">
