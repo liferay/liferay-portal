@@ -618,7 +618,7 @@ public class ObjectEntryServiceTest {
 	}
 
 	@Test
-	@TestInfo("LPD-110139")
+	@TestInfo({"LPD-110139", "LPD-119789"})
 	public void testAddOrUpdateObjectEntryWithAttachmentObjectField()
 		throws Exception {
 
@@ -649,7 +649,7 @@ public class ObjectEntryServiceTest {
 				ServiceContextTestUtil.getServiceContext(
 					_group.getGroupId(), _user.getUserId())));
 
-		ObjectEntry objectEntry = _addObjectEntry(_user);
+		ObjectEntry objectEntry1 = _addObjectEntry(_user);
 
 		AssertUtils.assertFailure(
 			PrincipalException.MustHavePermission.class,
@@ -658,7 +658,7 @@ public class ObjectEntryServiceTest {
 				" permission for ", DLFileEntry.class.getName(),
 				StringPool.SPACE, fileEntry.getFileEntryId()),
 			() -> _objectEntryService.addOrUpdateObjectEntry(
-				objectEntry.getExternalReferenceCode(), _group.getGroupId(),
+				objectEntry1.getExternalReferenceCode(), _group.getGroupId(),
 				_objectDefinition.getObjectDefinitionId(),
 				ObjectEntryFolderConstants.
 					PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
@@ -667,6 +667,31 @@ public class ObjectEntryServiceTest {
 				).build(),
 				ServiceContextTestUtil.getServiceContext(
 					_group.getGroupId(), _user.getUserId())));
+
+		ObjectEntry objectEntry2 = _addObjectEntry(_adminUser);
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), _user.getUserId());
+
+		serviceContext.setCompanyId(RandomTestUtil.randomLong());
+
+		PrincipalException.MustHavePermission principalException =
+			Assert.assertThrows(
+				PrincipalException.MustHavePermission.class,
+				() -> _objectEntryService.addOrUpdateObjectEntry(
+					objectEntry2.getExternalReferenceCode(),
+					_group.getGroupId(),
+					_objectDefinition.getObjectDefinitionId(),
+					ObjectEntryFolderConstants.
+						PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
+					HashMapBuilder.<String, Serializable>put(
+						"firstName", RandomTestUtil.randomString()
+					).build(),
+					serviceContext));
+
+		Assert.assertArrayEquals(
+			new String[] {ActionKeys.UPDATE}, principalException.actionId);
 	}
 
 	@Test
