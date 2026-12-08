@@ -279,24 +279,17 @@ public class ObjectLayoutLocalServiceImpl
 		newObjectLayoutBox = _objectLayoutBoxPersistence.update(
 			newObjectLayoutBox);
 
+		long objectLayoutBoxId = newObjectLayoutBox.getObjectLayoutBoxId();
+
 		newObjectLayoutBox.setObjectLayoutRows(
-			_addObjectLayoutRows(
-				user, objectDefinitionId,
-				newObjectLayoutBox.getObjectLayoutBoxId(),
-				newObjectLayoutBox.getObjectLayoutRows()));
+			TransformUtil.unsafeTransform(
+				newObjectLayoutBox.getObjectLayoutRows(),
+				objectLayoutRow -> _addObjectLayoutRow(
+					user, objectDefinitionId, objectLayoutBoxId,
+					objectLayoutRow.getPriority(),
+					objectLayoutRow.getObjectLayoutColumns())));
 
 		return newObjectLayoutBox;
-	}
-
-	private List<ObjectLayoutBox> _addObjectLayoutBoxes(
-			User user, long objectDefinitionId, long objectLayoutTabId,
-			List<ObjectLayoutBox> objectLayoutBoxes)
-		throws PortalException {
-
-		return TransformUtil.unsafeTransform(
-			objectLayoutBoxes,
-			objectLayoutBox -> _addObjectLayoutBox(
-				user, objectDefinitionId, objectLayoutTabId, objectLayoutBox));
 	}
 
 	private ObjectLayoutColumn _addObjectLayoutColumn(
@@ -347,19 +340,6 @@ public class ObjectLayoutLocalServiceImpl
 		return _objectLayoutColumnPersistence.update(objectLayoutColumn);
 	}
 
-	private List<ObjectLayoutColumn> _addObjectLayoutColumns(
-			User user, long objectDefinitionId, long objectLayoutRowId,
-			List<ObjectLayoutColumn> objectLayoutColumns)
-		throws PortalException {
-
-		return TransformUtil.unsafeTransform(
-			objectLayoutColumns,
-			objectLayoutColumn -> _addObjectLayoutColumn(
-				user, objectDefinitionId, objectLayoutColumn.getObjectFieldId(),
-				objectLayoutRowId, objectLayoutColumn.getPriority(),
-				objectLayoutColumn.getSize()));
-	}
-
 	private ObjectLayoutRow _addObjectLayoutRow(
 			User user, long objectDefinitionId, long objectLayoutBoxId,
 			int priority, List<ObjectLayoutColumn> objectLayoutColumns)
@@ -376,25 +356,18 @@ public class ObjectLayoutLocalServiceImpl
 
 		objectLayoutRow = _objectLayoutRowPersistence.update(objectLayoutRow);
 
+		long objectLayoutRowId = objectLayoutRow.getObjectLayoutRowId();
+
 		objectLayoutRow.setObjectLayoutColumns(
-			_addObjectLayoutColumns(
-				user, objectDefinitionId,
-				objectLayoutRow.getObjectLayoutRowId(), objectLayoutColumns));
+			TransformUtil.unsafeTransform(
+				objectLayoutColumns,
+				objectLayoutColumn -> _addObjectLayoutColumn(
+					user, objectDefinitionId,
+					objectLayoutColumn.getObjectFieldId(), objectLayoutRowId,
+					objectLayoutColumn.getPriority(),
+					objectLayoutColumn.getSize())));
 
 		return objectLayoutRow;
-	}
-
-	private List<ObjectLayoutRow> _addObjectLayoutRows(
-			User user, long objectDefinitionId, long objectLayoutBoxId,
-			List<ObjectLayoutRow> objectLayoutRows)
-		throws PortalException {
-
-		return TransformUtil.unsafeTransform(
-			objectLayoutRows,
-			objectLayoutRow -> _addObjectLayoutRow(
-				user, objectDefinitionId, objectLayoutBoxId,
-				objectLayoutRow.getPriority(),
-				objectLayoutRow.getObjectLayoutColumns()));
 	}
 
 	private ObjectLayoutTab _addObjectLayoutTab(
@@ -409,9 +382,11 @@ public class ObjectLayoutLocalServiceImpl
 				priority);
 
 		objectLayoutTab.setObjectLayoutBoxes(
-			_addObjectLayoutBoxes(
-				user, objectDefinitionId,
-				objectLayoutTab.getObjectLayoutTabId(), objectLayoutBoxes));
+			TransformUtil.unsafeTransform(
+				objectLayoutBoxes,
+				objectLayoutBox -> _addObjectLayoutBox(
+					user, objectDefinitionId,
+					objectLayoutTab.getObjectLayoutTabId(), objectLayoutBox)));
 
 		return objectLayoutTab;
 	}
