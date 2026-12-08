@@ -256,21 +256,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			Collaborator collaborator)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
-
-		_initThemeDisplay(objectEntry.getGroupId());
-
-		return CollaboratorUtil.addOrUpdateCollaborator(
-			contextAcceptLanguage, objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaborator, collaboratorId,
-			contextCompany.getCompanyId(), _configurationProvider,
-			_collaboratorDTOConverter, _dtoConverterRegistry,
-			objectEntry.getGroupId(), contextHttpServletRequest,
-			_sharingEntryService, _ticketLocalService, type, contextUriInfo,
-			contextUser, _userGroupLocalService, _userLocalService);
+		return _addOrUpdateCollaborator(
+			collaborator, collaboratorId,
+			_objectEntryLocalService.getObjectEntry(objectEntryId), type);
 	}
 
 	@Override
@@ -292,11 +280,19 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 				Long collaboratorId, Collaborator collaborator)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			externalReferenceCode,
-			CollaboratorUtil.getGroupId(
-				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
-			_objectDefinition.getObjectDefinitionId());
+		return _addOrUpdateCollaborator(
+			collaborator, collaboratorId,
+			_getObjectEntry(externalReferenceCode, scopeKey), type);
+	}
+
+	public void setObjectDefinition(ObjectDefinition objectDefinition) {
+		_objectDefinition = objectDefinition;
+	}
+
+	private Collaborator _addOrUpdateCollaborator(
+			Collaborator collaborator, Long collaboratorId,
+			ObjectEntry objectEntry, String type)
+		throws Exception {
 
 		_initThemeDisplay(objectEntry.getGroupId());
 
@@ -310,10 +306,6 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			objectEntry.getGroupId(), contextHttpServletRequest,
 			_sharingEntryService, _ticketLocalService, type, contextUriInfo,
 			contextUser, _userGroupLocalService, _userLocalService);
-	}
-
-	public void setObjectDefinition(ObjectDefinition objectDefinition) {
-		_objectDefinition = objectDefinition;
 	}
 
 	private Collaborator _addOrUpdateCollaboratorByEmailAddress(
