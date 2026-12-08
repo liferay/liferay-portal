@@ -29,7 +29,7 @@ import org.osgi.service.component.annotations.Component;
  * @author Norbert Kocsis
  */
 @Component(service = NodeValidator.class)
-public class ForkNodeValidator extends BaseNodeValidator<Fork> {
+public class ForkNodeValidator implements NodeValidator<Fork> {
 
 	@Override
 	public NodeType getNodeType() {
@@ -37,7 +37,7 @@ public class ForkNodeValidator extends BaseNodeValidator<Fork> {
 	}
 
 	@Override
-	protected void doValidate(Definition definition, Fork fork)
+	public void validate(Definition definition, Fork fork)
 		throws KaleoDefinitionValidationException {
 
 		if (fork.getIncomingTransitionsCount() == 0) {

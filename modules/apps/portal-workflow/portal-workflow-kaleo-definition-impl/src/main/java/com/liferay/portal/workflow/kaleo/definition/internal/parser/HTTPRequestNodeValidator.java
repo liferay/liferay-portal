@@ -25,7 +25,7 @@ import org.osgi.service.component.annotations.Component;
  */
 @Component(service = NodeValidator.class)
 public class HTTPRequestNodeValidator
-	extends BaseNodeValidator<HTTPRequestNode> {
+	implements NodeValidator<HTTPRequestNode> {
 
 	@Override
 	public NodeType getNodeType() {
@@ -33,8 +33,7 @@ public class HTTPRequestNodeValidator
 	}
 
 	@Override
-	protected void doValidate(
-			Definition definition, HTTPRequestNode httpRequestNode)
+	public void validate(Definition definition, HTTPRequestNode httpRequestNode)
 		throws KaleoDefinitionValidationException {
 
 		String httpMethod = null;

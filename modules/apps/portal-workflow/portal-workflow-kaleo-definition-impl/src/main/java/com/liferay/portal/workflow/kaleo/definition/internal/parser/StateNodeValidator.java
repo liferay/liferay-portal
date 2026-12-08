@@ -20,7 +20,7 @@ import org.osgi.service.component.annotations.Component;
  * @author Marcellus Tavares
  */
 @Component(service = NodeValidator.class)
-public class StateNodeValidator extends BaseNodeValidator<State> {
+public class StateNodeValidator implements NodeValidator<State> {
 
 	@Override
 	public NodeType getNodeType() {
@@ -28,7 +28,7 @@ public class StateNodeValidator extends BaseNodeValidator<State> {
 	}
 
 	@Override
-	protected void doValidate(Definition definition, State state)
+	public void validate(Definition definition, State state)
 		throws KaleoDefinitionValidationException {
 
 		if (state.isInitial()) {

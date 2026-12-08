@@ -26,7 +26,7 @@ import org.osgi.service.component.annotations.Component;
  * @author Marcellus Tavares
  */
 @Component(service = NodeValidator.class)
-public class TaskNodeValidator extends BaseNodeValidator<Task> {
+public class TaskNodeValidator implements NodeValidator<Task> {
 
 	@Override
 	public NodeType getNodeType() {
@@ -34,7 +34,7 @@ public class TaskNodeValidator extends BaseNodeValidator<Task> {
 	}
 
 	@Override
-	protected void doValidate(Definition definition, Task task)
+	public void validate(Definition definition, Task task)
 		throws KaleoDefinitionValidationException {
 
 		if (task.getIncomingTransitionsCount() == 0) {

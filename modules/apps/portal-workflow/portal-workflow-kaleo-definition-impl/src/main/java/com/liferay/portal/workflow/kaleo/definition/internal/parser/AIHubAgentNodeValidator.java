@@ -22,7 +22,7 @@ import org.osgi.service.component.annotations.Component;
  * @author Carolina Barbosa
  */
 @Component(service = NodeValidator.class)
-public class AIHubAgentNodeValidator extends BaseNodeValidator<AIHubAgent> {
+public class AIHubAgentNodeValidator implements NodeValidator<AIHubAgent> {
 
 	@Override
 	public NodeType getNodeType() {
@@ -30,7 +30,7 @@ public class AIHubAgentNodeValidator extends BaseNodeValidator<AIHubAgent> {
 	}
 
 	@Override
-	protected void doValidate(Definition definition, AIHubAgent aiHubAgent)
+	public void validate(Definition definition, AIHubAgent aiHubAgent)
 		throws KaleoDefinitionValidationException {
 
 		String agentDefinitionExternalReferenceCode = null;

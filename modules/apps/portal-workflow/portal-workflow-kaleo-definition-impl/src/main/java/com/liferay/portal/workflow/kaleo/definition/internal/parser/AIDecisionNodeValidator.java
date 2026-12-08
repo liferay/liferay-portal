@@ -17,7 +17,7 @@ import org.osgi.service.component.annotations.Component;
  * @author João Victor Alves
  */
 @Component(service = NodeValidator.class)
-public class AIDecisionNodeValidator extends BaseNodeValidator<AIDecision> {
+public class AIDecisionNodeValidator implements NodeValidator<AIDecision> {
 
 	@Override
 	public NodeType getNodeType() {
@@ -25,7 +25,7 @@ public class AIDecisionNodeValidator extends BaseNodeValidator<AIDecision> {
 	}
 
 	@Override
-	protected void doValidate(Definition definition, AIDecision aiDecision)
+	public void validate(Definition definition, AIDecision aiDecision)
 		throws KaleoDefinitionValidationException {
 
 		if (aiDecision.getIncomingTransitionsCount() == 0) {

@@ -22,7 +22,7 @@ import org.osgi.service.component.annotations.Component;
  * @author Guilherme Camacho
  */
 @Component(service = NodeValidator.class)
-public class AskAHumanNodeValidator extends BaseNodeValidator<AskAHuman> {
+public class AskAHumanNodeValidator implements NodeValidator<AskAHuman> {
 
 	@Override
 	public NodeType getNodeType() {
@@ -30,7 +30,7 @@ public class AskAHumanNodeValidator extends BaseNodeValidator<AskAHuman> {
 	}
 
 	@Override
-	protected void doValidate(Definition definition, AskAHuman askAHuman)
+	public void validate(Definition definition, AskAHuman askAHuman)
 		throws KaleoDefinitionValidationException {
 
 		String question = null;

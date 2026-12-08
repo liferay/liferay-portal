@@ -17,7 +17,7 @@ import org.osgi.service.component.annotations.Component;
  * @author Feliphe Marinho
  */
 @Component(service = NodeValidator.class)
-public class LLMNodeValidator extends BaseNodeValidator<LLM> {
+public class LLMNodeValidator implements NodeValidator<LLM> {
 
 	@Override
 	public NodeType getNodeType() {
@@ -25,7 +25,7 @@ public class LLMNodeValidator extends BaseNodeValidator<LLM> {
 	}
 
 	@Override
-	protected void doValidate(Definition definition, LLM llm)
+	public void validate(Definition definition, LLM llm)
 		throws KaleoDefinitionValidationException {
 
 		if (llm.getOutgoingTransitionsCount() > 1) {

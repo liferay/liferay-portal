@@ -12,6 +12,7 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.workflow.kaleo.definition.Definition;
 import com.liferay.portal.workflow.kaleo.definition.Node;
+import com.liferay.portal.workflow.kaleo.definition.exception.KaleoDefinitionValidationException;
 import com.liferay.portal.workflow.kaleo.definition.parser.NodeValidator;
 import com.liferay.portal.workflow.kaleo.definition.parser.WorkflowModelParser;
 import com.liferay.portal.workflow.kaleo.definition.parser.WorkflowValidator;
@@ -51,51 +52,41 @@ public class XMLWorkflowValidatorTest {
 			classLoader.getResourceAsStream(
 				"com/liferay/portal/workflow/kaleo/dependencies" +
 					"/single-approver-workflow-definition.xml"));
-
-		_node = new Node(
-			null, RandomTestUtil.randomString(),
-			RandomTestUtil.randomString()) {
-
-			@Override
-			public String getKey() {
-				return _KEY;
-			}
-
-		};
-
-		_definition.addNode(_node);
 	}
 
 	@Test
 	public void testValidateNodeWithNodeValidator() throws Exception {
-		Bundle bundle = FrameworkUtil.getBundle(XMLWorkflowValidatorTest.class);
-
-		BundleContext bundleContext = bundle.getBundleContext();
+		Node node = _addNode(RandomTestUtil.randomString());
 
 		AtomicReference<Node> nodeAtomicReference = new AtomicReference<>();
 
 		ServiceRegistration<NodeValidator<Node>> serviceRegistration =
-			bundleContext.registerService(
-				(Class<NodeValidator<Node>>)(Class<?>)NodeValidator.class,
-				new NodeValidator<Node>() {
-
-					@Override
-					public String getKey() {
-						return _KEY;
-					}
-
-					@Override
-					public void validate(Definition definition, Node node) {
-						nodeAtomicReference.set(node);
-					}
-
-				},
-				null);
+			_registerNodeValidator(nodeAtomicReference);
 
 		try {
 			_workflowValidator.validate(_definition);
 
-			Assert.assertSame(_node, nodeAtomicReference.get());
+			Assert.assertSame(node, nodeAtomicReference.get());
+		}
+		finally {
+			serviceRegistration.unregister();
+		}
+	}
+
+	@Test
+	public void testValidateNodeWithNodeValidatorWhenNodeNameIsTooLong()
+		throws Exception {
+
+		_addNode(RandomTestUtil.randomString(201));
+
+		ServiceRegistration<NodeValidator<Node>> serviceRegistration =
+			_registerNodeValidator(new AtomicReference<>());
+
+		try {
+			Assert.assertThrows(
+				KaleoDefinitionValidationException.MustSetValidNodeNameLength.
+					class,
+				() -> _workflowValidator.validate(_definition));
 		}
 		finally {
 			serviceRegistration.unregister();
@@ -104,13 +95,59 @@ public class XMLWorkflowValidatorTest {
 
 	@Test
 	public void testValidateNodeWithoutNodeValidator() throws Exception {
-		_workflowValidator.validate(_definition);
+		_addNode(RandomTestUtil.randomString());
+
+		KaleoDefinitionValidationException.InvalidNodeType invalidNodeType =
+			Assert.assertThrows(
+				KaleoDefinitionValidationException.InvalidNodeType.class,
+				() -> _workflowValidator.validate(_definition));
+
+		Assert.assertEquals(_KEY, invalidNodeType.getNodeType());
+	}
+
+	private Node _addNode(String name) throws Exception {
+		Node node = new Node(null, name, RandomTestUtil.randomString()) {
+
+			@Override
+			public String getKey() {
+				return _KEY;
+			}
+
+		};
+
+		_definition.addNode(node);
+
+		return node;
+	}
+
+	private ServiceRegistration<NodeValidator<Node>> _registerNodeValidator(
+		AtomicReference<Node> nodeAtomicReference) {
+
+		Bundle bundle = FrameworkUtil.getBundle(XMLWorkflowValidatorTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
+		return bundleContext.registerService(
+			(Class<NodeValidator<Node>>)(Class<?>)NodeValidator.class,
+			new NodeValidator<Node>() {
+
+				@Override
+				public String getKey() {
+					return _KEY;
+				}
+
+				@Override
+				public void validate(Definition definition, Node node) {
+					nodeAtomicReference.set(node);
+				}
+
+			},
+			null);
 	}
 
 	private static final String _KEY = RandomTestUtil.randomString();
 
 	private Definition _definition;
-	private Node _node;
 
 	@Inject
 	private WorkflowModelParser _workflowModelParser;

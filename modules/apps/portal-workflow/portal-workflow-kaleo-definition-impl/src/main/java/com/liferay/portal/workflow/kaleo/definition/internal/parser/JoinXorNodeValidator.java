@@ -17,7 +17,7 @@ import org.osgi.service.component.annotations.Component;
  * @author Michael C. Han
  */
 @Component(service = NodeValidator.class)
-public class JoinXorNodeValidator extends BaseNodeValidator<JoinXor> {
+public class JoinXorNodeValidator implements NodeValidator<JoinXor> {
 
 	@Override
 	public NodeType getNodeType() {
@@ -25,7 +25,7 @@ public class JoinXorNodeValidator extends BaseNodeValidator<JoinXor> {
 	}
 
 	@Override
-	protected void doValidate(Definition definition, JoinXor joinXor)
+	public void validate(Definition definition, JoinXor joinXor)
 		throws KaleoDefinitionValidationException {
 
 		if (joinXor.getIncomingTransitionsCount() == 0) {
