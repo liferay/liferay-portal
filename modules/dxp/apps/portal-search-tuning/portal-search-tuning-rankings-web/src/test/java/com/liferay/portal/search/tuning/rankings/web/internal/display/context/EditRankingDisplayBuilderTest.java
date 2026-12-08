@@ -8,7 +8,10 @@ package com.liferay.portal.search.tuning.rankings.web.internal.display.context;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
+import com.liferay.portal.kernel.test.TestInfo;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.webcache.WebCachePoolUtil;
 import com.liferay.portal.model.impl.GroupImpl;
 import com.liferay.portal.search.tuning.rankings.constants.ResultRankingsConstants;
@@ -16,6 +19,7 @@ import com.liferay.portal.search.tuning.rankings.index.RankingIndexReader;
 import com.liferay.portal.search.tuning.rankings.web.internal.BaseRankingsWebTestCase;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import jakarta.portlet.PortletURL;
 import jakarta.portlet.RenderResponse;
 import jakarta.portlet.ResourceURL;
 
@@ -55,12 +59,20 @@ public class EditRankingDisplayBuilderTest extends BaseRankingsWebTestCase {
 	@After
 	public void tearDown() {
 		_groupLocalServiceUtilMockedStatic.close();
+		_portalUtilMockedStatic.close();
+		_webCachePoolUtilMockedStatic.close();
 	}
 
 	@Test
 	public void testBuild() throws Exception {
 		_setUpRenderResponse();
 		_setUpThemeDisplay();
+
+		_portalUtilMockedStatic.when(
+			() -> PortalUtil.escapeRedirect("redirect")
+		).thenReturn(
+			"redirect"
+		);
 
 		setUpHttpServletRequestParamValue(
 			httpServletRequest, "backURL", "backURL");
@@ -92,6 +104,44 @@ public class EditRankingDisplayBuilderTest extends BaseRankingsWebTestCase {
 		Assert.assertNotNull(editRankingDisplayContext.getData());
 	}
 
+	@Test
+	@TestInfo("LPD-119837")
+	public void testGetRedirect() throws Exception {
+		_setUpRenderResponse();
+		_setUpThemeDisplay();
+
+		String redirect = RandomTestUtil.randomString();
+
+		setUpHttpServletRequestParamValue(
+			httpServletRequest, "redirect", redirect);
+
+		_portalUtilMockedStatic.when(
+			() -> PortalUtil.escapeRedirect(redirect)
+		).thenReturn(
+			null
+		);
+
+		PortletURL portletURL = Mockito.mock(PortletURL.class);
+		String renderURL = RandomTestUtil.randomString();
+
+		Mockito.when(
+			portletURL.toString()
+		).thenReturn(
+			renderURL
+		);
+
+		Mockito.doReturn(
+			portletURL
+		).when(
+			_renderResponse
+		).createRenderURL();
+
+		EditRankingDisplayContext editRankingDisplayContext =
+			_editRankingDisplayBuilder.build();
+
+		Assert.assertEquals(renderURL, editRankingDisplayContext.getRedirect());
+	}
+
 	protected HttpServletRequest httpServletRequest = Mockito.mock(
 		HttpServletRequest.class);
 	protected ThemeDisplay themeDisplay = Mockito.mock(ThemeDisplay.class);
@@ -118,10 +168,10 @@ public class EditRankingDisplayBuilderTest extends BaseRankingsWebTestCase {
 	}
 
 	private void _setUpLearnMessages() {
-		MockedStatic<WebCachePoolUtil> mockedStatic = Mockito.mockStatic(
+		_webCachePoolUtilMockedStatic = Mockito.mockStatic(
 			WebCachePoolUtil.class);
 
-		mockedStatic.when(
+		_webCachePoolUtilMockedStatic.when(
 			() -> WebCachePoolUtil.get(Mockito.anyString(), Mockito.any())
 		).thenReturn(
 			JSONUtil.put(
@@ -156,9 +206,12 @@ public class EditRankingDisplayBuilderTest extends BaseRankingsWebTestCase {
 	private final MockedStatic<GroupLocalServiceUtil>
 		_groupLocalServiceUtilMockedStatic = Mockito.mockStatic(
 			GroupLocalServiceUtil.class);
+	private final MockedStatic<PortalUtil> _portalUtilMockedStatic =
+		Mockito.mockStatic(PortalUtil.class);
 	private final RankingIndexReader _rankingIndexReader = Mockito.mock(
 		RankingIndexReader.class);
 	private final RenderResponse _renderResponse = Mockito.mock(
 		RenderResponse.class);
+	private MockedStatic<WebCachePoolUtil> _webCachePoolUtilMockedStatic;
 
 }
