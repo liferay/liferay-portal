@@ -87,7 +87,7 @@ public class InfoItemFieldValues {
 	}
 
 	public Map<String, Object> getMap(Locale locale) {
-		Map<String, Object> map = new HashMap<>(
+		Map<String, Object> map = HashMap.newHashMap(
 			_builder._infoFieldValues.size());
 
 		for (InfoFieldValue<Object> infoFieldValue :
