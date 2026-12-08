@@ -84,7 +84,7 @@ public class SearchElasticsearch9ImplBundleActivator
 			StringBundler.concat(
 				"(&(objectClass=", Release.class.getName(),
 				")(release.bundle.symbolic.name=", bundle.getSymbolicName(),
-				")(release.schema.version>=1.0.0))"));
+				")(release.schema.version>=1.1.0))"));
 
 		serviceLatch.openOn(
 			() -> _publishElasticsearchConfigurationReady(bundleContext));
