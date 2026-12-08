@@ -1249,10 +1249,9 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 	}
 
 	private void _testPostOrderWithCreator() throws Exception {
-		User user = UserTestUtil.addUser(testCompany, _PASSWORD);
-
 		Role role = _roleLocalService.getRole(
 			testCompany.getCompanyId(), RoleConstants.ADMINISTRATOR);
+		User user = UserTestUtil.addUser(testCompany, _PASSWORD);
 
 		_roleLocalService.addUserRole(user.getUserId(), role.getRoleId());
 
@@ -1321,11 +1320,13 @@ public class OrderResourceTest extends BaseOrderResourceTestCase {
 	private void _testPostOrderWithInvalidCommerceAddressIds()
 		throws Exception {
 
-		CommerceAddress commerceAddress1 = _addInvalidCommerceAddress();
-		OrderResource orderResource = _getOrderResource();
 		Order order = randomOrder();
 
+		CommerceAddress commerceAddress1 = _addInvalidCommerceAddress();
+
 		order.setBillingAddressId(commerceAddress1.getCommerceAddressId());
+
+		OrderResource orderResource = _getOrderResource();
 
 		_assertProblemException("NOT_FOUND", order, orderResource::postOrder);
 
