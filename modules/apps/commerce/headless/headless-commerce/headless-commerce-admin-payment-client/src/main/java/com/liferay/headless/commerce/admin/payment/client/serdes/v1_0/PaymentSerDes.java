@@ -167,6 +167,16 @@ public class PaymentSerDes {
 			sb.append("\"");
 		}
 
+		if (payment.getCreator() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"creator\": ");
+
+			sb.append(String.valueOf(payment.getCreator()));
+		}
+
 		if (payment.getCurrencyCode() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
@@ -203,6 +213,35 @@ public class PaymentSerDes {
 			sb.append("\"currencyId\": ");
 
 			sb.append(payment.getCurrencyId());
+		}
+
+		if (payment.getDateCreated() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"dateCreated\": ");
+
+			sb.append("\"");
+
+			sb.append(liferayToJSONDateFormat.format(payment.getDateCreated()));
+
+			sb.append("\"");
+		}
+
+		if (payment.getDateModified() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"dateModified\": ");
+
+			sb.append("\"");
+
+			sb.append(
+				liferayToJSONDateFormat.format(payment.getDateModified()));
+
+			sb.append("\"");
 		}
 
 		if (payment.getErrorMessages() != null) {
@@ -313,6 +352,26 @@ public class PaymentSerDes {
 			sb.append("\"paymentStatusStatus\": ");
 
 			sb.append(String.valueOf(payment.getPaymentStatusStatus()));
+		}
+
+		if (payment.getPermissions() != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"permissions\": ");
+
+			sb.append("[");
+
+			for (int i = 0; i < payment.getPermissions().length; i++) {
+				sb.append(payment.getPermissions()[i]);
+
+				if ((i + 1) < payment.getPermissions().length) {
+					sb.append(", ");
+				}
+			}
+
+			sb.append("]");
 		}
 
 		if (payment.getReasonKey() != null) {
@@ -517,6 +576,13 @@ public class PaymentSerDes {
 				liferayToJSONDateFormat.format(payment.getCreateDate()));
 		}
 
+		if (payment.getCreator() == null) {
+			map.put("creator", null);
+		}
+		else {
+			map.put("creator", String.valueOf(payment.getCreator()));
+		}
+
 		if (payment.getCurrencyCode() == null) {
 			map.put("currencyCode", null);
 		}
@@ -538,6 +604,24 @@ public class PaymentSerDes {
 		}
 		else {
 			map.put("currencyId", String.valueOf(payment.getCurrencyId()));
+		}
+
+		if (payment.getDateCreated() == null) {
+			map.put("dateCreated", null);
+		}
+		else {
+			map.put(
+				"dateCreated",
+				liferayToJSONDateFormat.format(payment.getDateCreated()));
+		}
+
+		if (payment.getDateModified() == null) {
+			map.put("dateModified", null);
+		}
+		else {
+			map.put(
+				"dateModified",
+				liferayToJSONDateFormat.format(payment.getDateModified()));
 		}
 
 		if (payment.getErrorMessages() == null) {
@@ -611,6 +695,13 @@ public class PaymentSerDes {
 			map.put(
 				"paymentStatusStatus",
 				String.valueOf(payment.getPaymentStatusStatus()));
+		}
+
+		if (payment.getPermissions() == null) {
+			map.put("permissions", null);
+		}
+		else {
+			map.put("permissions", String.valueOf(payment.getPermissions()));
 		}
 
 		if (payment.getReasonKey() == null) {
@@ -727,6 +818,9 @@ public class PaymentSerDes {
 			else if (Objects.equals(jsonParserFieldName, "createDate")) {
 				return false;
 			}
+			else if (Objects.equals(jsonParserFieldName, "creator")) {
+				return false;
+			}
 			else if (Objects.equals(jsonParserFieldName, "currencyCode")) {
 				return false;
 			}
@@ -736,6 +830,12 @@ public class PaymentSerDes {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "currencyId")) {
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateCreated")) {
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateModified")) {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "errorMessages")) {
@@ -771,6 +871,9 @@ public class PaymentSerDes {
 			else if (Objects.equals(
 						jsonParserFieldName, "paymentStatusStatus")) {
 
+				return false;
+			}
+			else if (Objects.equals(jsonParserFieldName, "permissions")) {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "reasonKey")) {
@@ -859,6 +962,12 @@ public class PaymentSerDes {
 					payment.setCreateDate(toDate((String)jsonParserFieldValue));
 				}
 			}
+			else if (Objects.equals(jsonParserFieldName, "creator")) {
+				if (jsonParserFieldValue != null) {
+					payment.setCreator(
+						CreatorSerDes.toDTO((String)jsonParserFieldValue));
+				}
+			}
 			else if (Objects.equals(jsonParserFieldName, "currencyCode")) {
 				if (jsonParserFieldValue != null) {
 					payment.setCurrencyCode((String)jsonParserFieldValue);
@@ -876,6 +985,18 @@ public class PaymentSerDes {
 				if (jsonParserFieldValue != null) {
 					payment.setCurrencyId(
 						Long.valueOf((String)jsonParserFieldValue));
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateCreated")) {
+				if (jsonParserFieldValue != null) {
+					payment.setDateCreated(
+						toDate((String)jsonParserFieldValue));
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "dateModified")) {
+				if (jsonParserFieldValue != null) {
+					payment.setDateModified(
+						toDate((String)jsonParserFieldValue));
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "errorMessages")) {
@@ -934,6 +1055,26 @@ public class PaymentSerDes {
 				if (jsonParserFieldValue != null) {
 					payment.setPaymentStatusStatus(
 						StatusSerDes.toDTO((String)jsonParserFieldValue));
+				}
+			}
+			else if (Objects.equals(jsonParserFieldName, "permissions")) {
+				if (jsonParserFieldValue != null) {
+					Object[] jsonParserFieldValues =
+						(Object[])jsonParserFieldValue;
+
+					com.liferay.headless.commerce.admin.payment.client.
+						permission.Permission[] permissionsArray = new
+						com.liferay.headless.commerce.admin.payment.client.
+							permission.Permission[jsonParserFieldValues.length];
+
+					for (int i = 0; i < permissionsArray.length; i++) {
+						permissionsArray[i] =
+							com.liferay.headless.commerce.admin.payment.client.
+								permission.Permission.toDTO(
+									(String)jsonParserFieldValues[i]);
+					}
+
+					payment.setPermissions(permissionsArray);
 				}
 			}
 			else if (Objects.equals(jsonParserFieldName, "reasonKey")) {
@@ -1074,4 +1215,4 @@ public class PaymentSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-353619485
+// LIFERAY-REST-BUILDER-HASH:-295823212

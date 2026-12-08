@@ -124,6 +124,11 @@ public class ServletDataImpl implements ServletData {
 						new ObjectValuePair<>(
 							PaymentResourceImpl.class,
 							"putPaymentByExternalReferenceCode"));
+					put(
+						"mutation#updatePaymentPermissionsPage",
+						new ObjectValuePair<>(
+							PaymentResourceImpl.class,
+							"putPaymentPermissionsPage"));
 
 					put(
 						"query#payment",
@@ -134,6 +139,11 @@ public class ServletDataImpl implements ServletData {
 						new ObjectValuePair<>(
 							PaymentResourceImpl.class,
 							"getPaymentByExternalReferenceCode"));
+					put(
+						"query#paymentPermissions",
+						new ObjectValuePair<>(
+							PaymentResourceImpl.class,
+							"getPaymentPermissionsPage"));
 					put(
 						"query#payments",
 						new ObjectValuePair<>(
@@ -146,4 +156,4 @@ public class ServletDataImpl implements ServletData {
 		_paymentResourceComponentServiceObjects;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-566630788
+// LIFERAY-REST-BUILDER-HASH:-1451320446

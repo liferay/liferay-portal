@@ -16,6 +16,7 @@ import com.liferay.portal.vulcan.batch.engine.resource.VulcanBatchEngineExportTa
 import com.liferay.portal.vulcan.batch.engine.resource.VulcanBatchEngineImportTaskResource;
 import com.liferay.portal.vulcan.graphql.annotation.GraphQLField;
 import com.liferay.portal.vulcan.graphql.annotation.GraphQLName;
+import com.liferay.portal.vulcan.pagination.Page;
 
 import jakarta.annotation.Generated;
 
@@ -198,6 +199,28 @@ public class Mutation {
 					externalReferenceCode, payment));
 	}
 
+	@GraphQLField(
+		description = "Replaces the role permissions granted on the payment identified by ID. Roles missing from the request lose their individual permissions. Requires the PERMISSIONS action on the payment."
+	)
+	public java.util.Collection<com.liferay.portal.vulcan.permission.Permission>
+			updatePaymentPermissionsPage(
+				@GraphQLName("paymentId") Long paymentId,
+				@GraphQLName("permissions")
+					com.liferay.portal.vulcan.permission.Permission[]
+						permissions)
+		throws Exception {
+
+		return _applyComponentServiceObjects(
+			_paymentResourceComponentServiceObjects,
+			this::_populateResourceContext,
+			paymentResource -> {
+				Page paginationPage = paymentResource.putPaymentPermissionsPage(
+					paymentId, permissions);
+
+				return paginationPage.getItems();
+			});
+	}
+
 	private <T, R, E1 extends Throwable, E2 extends Throwable> R
 			_applyComponentServiceObjects(
 				ComponentServiceObjects<T> componentServiceObjects,
@@ -277,4 +300,4 @@ public class Mutation {
 		_vulcanBatchEngineImportTaskResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:764367135
+// LIFERAY-REST-BUILDER-HASH:-1200735180

@@ -61,6 +61,10 @@ public interface PaymentResource {
 			String externalReferenceCode)
 		throws Exception;
 
+	public Page<com.liferay.portal.vulcan.permission.Permission>
+			getPaymentPermissionsPage(Long paymentId, String roleNames)
+		throws Exception;
+
 	public Page<Payment> getPaymentsPage(
 			String search,
 			com.liferay.portal.kernel.search.filter.Filter filter,
@@ -94,6 +98,12 @@ public interface PaymentResource {
 
 	public Payment putPaymentByExternalReferenceCode(
 			String externalReferenceCode, Payment payment)
+		throws Exception;
+
+	public Page<com.liferay.portal.vulcan.permission.Permission>
+			putPaymentPermissionsPage(
+				Long paymentId,
+				com.liferay.portal.vulcan.permission.Permission[] permissions)
 		throws Exception;
 
 	public default void setContextAcceptLanguage(
@@ -192,4 +202,4 @@ public interface PaymentResource {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-818689703
+// LIFERAY-REST-BUILDER-HASH:-1239194825
