@@ -7,7 +7,6 @@ package com.liferay.content.marketing.platform.web.internal.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.content.marketing.platform.test.util.CMPTestUtil;
-import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.object.exception.ObjectEntryValuesException;
 import com.liferay.object.exception.ObjectValidationRuleEngineException;
 import com.liferay.object.model.ObjectDefinition;
@@ -352,9 +351,6 @@ public class ObjectEntryLocalServiceTest {
 	}
 
 	private ObjectDefinition _cmpTaskObjectDefinition;
-
-	@Inject
-	private DepotEntryLocalService _depotEntryLocalService;
 
 	@Inject
 	private ObjectDefinitionLocalService _objectDefinitionLocalService;

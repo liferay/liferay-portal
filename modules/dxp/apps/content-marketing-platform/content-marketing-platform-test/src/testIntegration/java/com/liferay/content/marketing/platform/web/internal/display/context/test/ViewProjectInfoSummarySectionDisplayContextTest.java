@@ -11,8 +11,6 @@ import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.service.ClassNameLocalService;
-import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.Sync;
@@ -166,9 +164,6 @@ public class ViewProjectInfoSummarySectionDisplayContextTest
 				"context.ViewProjectInfoSummarySectionDisplayContext");
 	}
 
-	@Inject
-	private ClassNameLocalService _classNameLocalService;
-
 	@Inject(
 		filter = "component.name=com.liferay.content.marketing.platform.web.internal.fragment.renderer.ViewProjectInfoSummaryJSPSectionFragmentRenderer"
 	)
@@ -179,8 +174,5 @@ public class ViewProjectInfoSummarySectionDisplayContextTest
 
 	@Inject
 	private ObjectEntryLocalService _objectEntryLocalService;
-
-	@Inject
-	private RoleLocalService _roleLocalService;
 
 }

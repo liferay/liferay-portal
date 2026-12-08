@@ -11,9 +11,6 @@ import com.fasterxml.jackson.databind.cfg.MapperConfig;
 import com.fasterxml.jackson.databind.introspect.AnnotatedField;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
-import com.liferay.expando.kernel.service.ExpandoTableLocalService;
-import com.liferay.expando.kernel.service.ExpandoValueLocalService;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.json.JSONArray;
@@ -24,7 +21,6 @@ import com.liferay.portal.kernel.model.ListType;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.service.AddressLocalService;
-import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.EmailAddressLocalService;
 import com.liferay.portal.kernel.service.ListTypeLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -827,19 +823,7 @@ public class UserResourceTest extends BaseUserResourceTestCase {
 	private AddressLocalService _addressLocalService;
 
 	@Inject
-	private ClassNameLocalService _classNameLocalService;
-
-	@Inject
 	private EmailAddressLocalService _emailAddressLocalService;
-
-	@Inject
-	private ExpandoColumnLocalService _expandoColumnLocalService;
-
-	@Inject
-	private ExpandoTableLocalService _expandoTableLocalService;
-
-	@Inject
-	private ExpandoValueLocalService _expandoValueLocalService;
 
 	@Inject
 	private JSONFactory _jsonFactory;
