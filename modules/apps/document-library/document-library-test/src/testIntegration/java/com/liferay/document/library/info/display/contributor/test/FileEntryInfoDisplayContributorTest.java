@@ -20,8 +20,6 @@ import com.liferay.document.library.test.util.DLTestUtil;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.InfoItemReference;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
-import com.liferay.layout.page.template.service.LayoutPageTemplateCollectionService;
-import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
 import com.liferay.layout.page.template.test.util.DisplayPageTemplateTestUtil;
 import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.string.StringBundler;
@@ -379,13 +377,6 @@ public class FileEntryInfoDisplayContributorTest {
 
 	@DeleteAfterTestRun
 	private Group _group;
-
-	@Inject
-	private LayoutPageTemplateCollectionService
-		_layoutPageTemplateCollectionService;
-
-	@Inject
-	private LayoutPageTemplateEntryService _layoutPageTemplateEntryService;
 
 	@Inject
 	private Portal _portal;

@@ -7,9 +7,7 @@ package com.liferay.adaptive.media.image.internal.configuration.test;
 
 import com.liferay.adaptive.media.image.configuration.AMImageConfigurationEntry;
 import com.liferay.adaptive.media.image.configuration.AMImageConfigurationHelper;
-import com.liferay.portal.kernel.messaging.MessageBus;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
-import com.liferay.portal.test.rule.Inject;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -127,8 +125,5 @@ public abstract class BaseAMImageConfigurationTestCase {
 	}
 
 	private Set<String> _initialAMImageConfigurationEntryUUIDs;
-
-	@Inject
-	private MessageBus _messageBus;
 
 }

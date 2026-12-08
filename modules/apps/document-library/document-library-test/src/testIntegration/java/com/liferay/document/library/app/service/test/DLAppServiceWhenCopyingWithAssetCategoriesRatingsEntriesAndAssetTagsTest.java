@@ -18,7 +18,6 @@ import com.liferay.document.library.kernel.model.DLFileEntryTypeConstants;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.test.util.BaseDLAppTestCase;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManager;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
@@ -697,9 +696,6 @@ public class
 
 	@DeleteAfterTestRun
 	private Group _childGroup;
-
-	@Inject
-	private FeatureFlagManager _featureFlagManager;
 
 	private Folder _newParentFolder;
 

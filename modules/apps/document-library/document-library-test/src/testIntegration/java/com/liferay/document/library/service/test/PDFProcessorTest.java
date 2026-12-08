@@ -21,7 +21,6 @@ import com.liferay.petra.process.ProcessConfig;
 import com.liferay.petra.string.CharPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.messaging.DestinationNames;
-import com.liferay.portal.kernel.messaging.MessageBus;
 import com.liferay.portal.kernel.messaging.MessageListener;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.FileEntry;
@@ -878,9 +877,6 @@ public class PDFProcessorTest {
 
 	@DeleteAfterTestRun
 	private Group _group;
-
-	@Inject
-	private MessageBus _messageBus;
 
 	private ServiceRegistration<MessageListener>
 		_messageListenerServiceRegistration;

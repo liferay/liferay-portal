@@ -8,14 +8,10 @@ package com.liferay.document.library.opener.uad.exporter.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.document.library.opener.model.DLOpenerFileEntryReference;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
-import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.user.associated.data.exporter.UADExporter;
 import com.liferay.user.associated.data.test.util.BaseUADExporterTestCase;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import org.junit.AssumptionViolatedException;
 import org.junit.ClassRule;
@@ -45,10 +41,6 @@ public class DLOpenerFileEntryReferenceUADExporterTest
 	protected UADExporter<DLOpenerFileEntryReference> getUADExporter() {
 		return _uadExporter;
 	}
-
-	@DeleteAfterTestRun
-	private final List<DLOpenerFileEntryReference>
-		_dlOpenerFileEntryReferences = new ArrayList<>();
 
 	@Inject(
 		filter = "component.name=com.liferay.document.library.opener.uad.exporter.DLOpenerFileEntryReferenceUADExporter"

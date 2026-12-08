@@ -9,7 +9,6 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetTag;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
-import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.document.library.kernel.model.DLFileEntryConstants;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppServiceUtil;
@@ -160,9 +159,6 @@ public class DLFileEntryAutoTaggerTest {
 
 	@Inject
 	private AssetEntryLocalService _assetEntryLocalService;
-
-	@Inject
-	private AssetTagLocalService _assetTagLocalService;
 
 	@DeleteAfterTestRun
 	private Group _group;

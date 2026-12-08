@@ -14,7 +14,6 @@ import com.liferay.document.library.kernel.model.DLFileEntryConstants;
 import com.liferay.document.library.test.util.BaseDLAppTestCase;
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.expando.kernel.model.ExpandoColumnConstants;
-import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
 import com.liferay.expando.kernel.util.ExpandoBridgeFactoryUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
@@ -83,8 +82,5 @@ public class DLAppServiceWhenDeletingAFileEntryTest extends BaseDLAppTestCase {
 
 	@Inject
 	private CTCollectionLocalService _ctCollectionLocalService;
-
-	@Inject
-	private ExpandoColumnLocalService _expandoColumnLocalService;
 
 }

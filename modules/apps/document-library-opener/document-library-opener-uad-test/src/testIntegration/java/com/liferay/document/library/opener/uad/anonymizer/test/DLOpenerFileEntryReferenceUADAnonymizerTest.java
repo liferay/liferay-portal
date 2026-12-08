@@ -10,14 +10,10 @@ import com.liferay.document.library.opener.model.DLOpenerFileEntryReference;
 import com.liferay.document.library.opener.service.DLOpenerFileEntryReferenceLocalService;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
-import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.user.associated.data.anonymizer.UADAnonymizer;
 import com.liferay.user.associated.data.test.util.BaseUADAnonymizerTestCase;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import org.junit.AssumptionViolatedException;
 import org.junit.ClassRule;
@@ -91,10 +87,6 @@ public class DLOpenerFileEntryReferenceUADAnonymizerTest
 	@Inject
 	private DLOpenerFileEntryReferenceLocalService
 		_dlOpenerFileEntryReferenceLocalService;
-
-	@DeleteAfterTestRun
-	private final List<DLOpenerFileEntryReference>
-		_dlOpenerFileEntryReferences = new ArrayList<>();
 
 	@Inject(
 		filter = "component.name=com.liferay.document.library.opener.uad.anonymizer.DLOpenerFileEntryReferenceUADAnonymizer"

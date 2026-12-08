@@ -16,10 +16,8 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Tuple;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.webdav.WebDAVStorage;
 import com.liferay.portal.kernel.webdav.WebDAVUtil;
 import com.liferay.portal.kernel.webdav.methods.Method;
-import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.webdav.WebDAVServlet;
 
 import java.util.HashMap;
@@ -340,8 +338,5 @@ public class BaseWebDAVTestCase {
 			"<D:propfind xmlns:D=\"DAV:\">\n", "<D:allprop/>\n",
 			"</D:propfind>");
 	}
-
-	@Inject
-	private WebDAVStorage _webDAVStorage;
 
 }
