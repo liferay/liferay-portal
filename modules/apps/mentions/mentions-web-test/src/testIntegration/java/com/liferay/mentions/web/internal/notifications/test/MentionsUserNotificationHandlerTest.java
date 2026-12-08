@@ -111,6 +111,7 @@ public class MentionsUserNotificationHandlerTest {
 		themeDisplay.setLayoutSet(layout.getLayoutSet());
 
 		themeDisplay.setRequest(mockHttpServletRequest);
+		themeDisplay.setSiteGroupId(group.getGroupId());
 
 		mockHttpServletRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
