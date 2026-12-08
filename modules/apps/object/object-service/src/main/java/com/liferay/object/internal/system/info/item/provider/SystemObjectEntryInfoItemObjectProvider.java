@@ -17,6 +17,9 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.BaseModel;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -35,10 +38,11 @@ public class SystemObjectEntryInfoItemObjectProvider
 	extends BaseInfoItemObjectProvider<SystemObjectEntry> {
 
 	public SystemObjectEntryInfoItemObjectProvider(
-		DTOConverterRegistry dtoConverterRegistry,
+		DTOConverterRegistry dtoConverterRegistry, long objectDefinitionId,
 		SystemObjectDefinitionManager systemObjectDefinitionManager) {
 
 		_dtoConverterRegistry = dtoConverterRegistry;
+		_objectDefinitionId = objectDefinitionId;
 		_systemObjectDefinitionManager = systemObjectDefinitionManager;
 	}
 
@@ -87,6 +91,11 @@ public class SystemObjectEntryInfoItemObjectProvider
 						StringPool.BLANK, Collections.emptyMap());
 				}
 
+				_systemObjectDefinitionManager.checkModelResourcePermission(
+					_objectDefinitionId,
+					PermissionThreadLocal.getPermissionChecker(),
+					classPKInfoItemIdentifier.getClassPK(), ActionKeys.VIEW);
+
 				return new SystemObjectEntry(
 					classPKInfoItemIdentifier.getClassPK(), StringPool.BLANK,
 					ObjectMapperUtil.readValue(Map.class, dto.toString()));
@@ -106,13 +115,21 @@ public class SystemObjectEntryInfoItemObjectProvider
 			(ERCInfoItemIdentifier)infoItemIdentifier;
 
 		try {
-			Object dto = ObjectEntryDTOConverterUtil.toDTO(
+			BaseModel<?> baseModel =
 				_systemObjectDefinitionManager.
 					getBaseModelByExternalReferenceCode(
 						ercInfoItemIdentifier.getExternalReferenceCode(),
-						serviceContext.getCompanyId()),
-				_dtoConverterRegistry, _systemObjectDefinitionManager,
-				themeDisplay.getUser());
+						serviceContext.getCompanyId());
+
+			_systemObjectDefinitionManager.checkModelResourcePermission(
+				_objectDefinitionId,
+				PermissionThreadLocal.getPermissionChecker(),
+				_systemObjectDefinitionManager.getPrimaryKey(baseModel),
+				ActionKeys.VIEW);
+
+			Object dto = ObjectEntryDTOConverterUtil.toDTO(
+				baseModel, _dtoConverterRegistry,
+				_systemObjectDefinitionManager, themeDisplay.getUser());
 
 			return new SystemObjectEntry(
 				0L, ercInfoItemIdentifier.getExternalReferenceCode(),
@@ -137,6 +154,7 @@ public class SystemObjectEntryInfoItemObjectProvider
 		SystemObjectEntryInfoItemObjectProvider.class);
 
 	private final DTOConverterRegistry _dtoConverterRegistry;
+	private final long _objectDefinitionId;
 	private final SystemObjectDefinitionManager _systemObjectDefinitionManager;
 
 }

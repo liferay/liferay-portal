@@ -304,7 +304,9 @@ public class SystemObjectDefinitionManagerPortalInstanceLifecycleListener
 			_bundleContext.registerService(
 				InfoItemObjectProvider.class,
 				new SystemObjectEntryInfoItemObjectProvider(
-					_dtoConverterRegistry, systemObjectDefinitionManager),
+					_dtoConverterRegistry,
+					objectDefinition.getObjectDefinitionId(),
+					systemObjectDefinitionManager),
 				HashMapDictionaryBuilder.<String, Object>put(
 					Constants.SERVICE_RANKING, 100
 				).put(
