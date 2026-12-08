@@ -764,7 +764,6 @@ definition {
 	@priority = 3
 	test ViewTxtaiSystemSettingsTestConfiguration {
 		property custom.properties = "feature.flag.LPD-35013=true${line.separator}feature.flag.LPS-122920=true";
-		property portal.acceptance = "quarantine";
 		property test.liferay.virtual.instance = "false";
 		property test.run.type = "single";
 		property txtai.enabled = "true";
@@ -797,9 +796,15 @@ definition {
 			fieldLabel = "Host Address",
 			text = "");
 
-		Button.click(button = "Test Configuration");
+		AssertElementPresent(
+			key_text = "Test Configuration",
+			locator1 = "Button#ANY_DISABLED_CLASS");
 
-		Alert.viewWarningSpecific(warningMessage = "Unable to connect to txtai. Connection failed with: java.lang.IllegalArgumentException: Host name may not be null.");
+		Button.clickSave();
+
+		AssertElementNotPresent(locator1 = "Message#SUCCESS_DISMISSIBLE");
+
+		FormPortlet.viewValidationErrorMessage(validationErrorMessage = "This field is required.");
 
 		AntCommands.runCommand("build-test-semantic-search.xml", "stop-txtai");
 
@@ -807,7 +812,7 @@ definition {
 
 		Button.click(button = "Test Configuration");
 
-		Alert.viewWarningSpecific(warningMessage = "Unable to connect to txtai. Connection failed");
+		Alert.viewWarningSpecific(warningMessage = "Unable to connect to txtai (Beta). Connection failed");
 	}
 
 }
