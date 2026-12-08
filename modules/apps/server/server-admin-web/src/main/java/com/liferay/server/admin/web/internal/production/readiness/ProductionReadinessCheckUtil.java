@@ -19,12 +19,8 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PropsKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
 import com.liferay.portal.kernel.util.PropsValues;
-import com.liferay.portal.kernel.util.ServerDetector;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.xml.Document;
-import com.liferay.portal.kernel.xml.Element;
-import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 
 import java.io.File;
@@ -308,102 +304,40 @@ public class ProductionReadinessCheckUtil {
 	}
 
 	private static ProductionReadinessResult _checkJSPEngineSettings() {
-		if (!ServerDetector.isTomcat()) {
-			return null;
-		}
+		boolean developmentEnabled = GetterUtil.getBoolean(
+			PropsUtil.get("jsp.engine.development"), true);
+		boolean mappedFileEnabled = GetterUtil.getBoolean(
+			PropsUtil.get("jsp.engine.mappedfile"), true);
 
-		String catalinaBase = System.getProperty("catalina.base");
+		Dictionary<String, Object> properties =
+			_getServletContextHelperFactoryProperties();
 
-		if (Validator.isNull(catalinaBase)) {
-			catalinaBase = System.getProperty("catalina.home");
-		}
+		boolean jspServletDevelopmentEnabled = GetterUtil.getBoolean(
+			properties.get("jsp.servlet.init.param.development"),
+			GetterUtil.getBoolean(
+				PropsUtil.get("jsp.servlet.init.param.development"), true));
+		boolean jspServletMappedFileEnabled = GetterUtil.getBoolean(
+			properties.get("jsp.servlet.init.param.mappedfile"),
+			GetterUtil.getBoolean(
+				PropsUtil.get("jsp.servlet.init.param.mappedfile"), true));
 
-		if (Validator.isNull(catalinaBase)) {
-			return null;
-		}
-
-		File webXmlFile = new File(catalinaBase, "conf/web.xml");
-
-		if (!webXmlFile.exists()) {
-			return null;
-		}
-
-		try {
-			String content = FileUtil.read(webXmlFile);
-
-			Document document = SAXReaderUtil.read(content);
-
-			Element rootElement = document.getRootElement();
-
-			Boolean development = null;
-			Boolean mappedFile = null;
-
-			for (Element element : rootElement.elements("servlet")) {
-				String servletName = element.elementText("servlet-name");
-
-				if (!servletName.equals("jsp")) {
-					continue;
-				}
-
-				for (Element initParamElement :
-						element.elements("init-param")) {
-
-					String paramName = initParamElement.elementText(
-						"param-name");
-					String paramValue = initParamElement.elementText(
-						"param-value");
-
-					if (paramName.equals("development")) {
-						development = GetterUtil.getBoolean(paramValue);
-					}
-					else if (paramName.equals("mappedFile")) {
-						mappedFile = GetterUtil.getBoolean(paramValue);
-					}
-				}
-			}
-
-			boolean developmentEnabled = GetterUtil.getBoolean(
-				development, true);
-
-			boolean mappedFileEnabled = GetterUtil.getBoolean(mappedFile, true);
-
-			Dictionary<String, Object> properties =
-				_getServletContextHelperFactoryProperties();
-
-			boolean jspServletDevelopmentEnabled = GetterUtil.getBoolean(
-				properties.get("jsp.servlet.init.param.development"),
-				GetterUtil.getBoolean(
-					PropsUtil.get("jsp.servlet.init.param.development"), true));
-			boolean jspServletMappedFileEnabled = GetterUtil.getBoolean(
-				properties.get("jsp.servlet.init.param.mappedfile"),
-				GetterUtil.getBoolean(
-					PropsUtil.get("jsp.servlet.init.param.mappedfile"), true));
-
-			return new ProductionReadinessResult.Builder(
-				_CATEGORY_JVM_AND_INFRASTRUCTURE_VALIDATION,
-				"jsp-engine-settings",
-				!developmentEnabled && !mappedFileEnabled &&
-				!jspServletDevelopmentEnabled && !jspServletMappedFileEnabled
-			).currentValue(
-				StringBundler.concat(
-					"development=", developmentEnabled, ", mappedfile=",
-					mappedFileEnabled, ", jsp.servlet.init.param.development=",
-					jspServletDevelopmentEnabled,
-					", jsp.servlet.init.param.mappedfile=",
-					jspServletMappedFileEnabled)
-			).recommendedValue(
-				"development=false, mappedfile=false, " +
-					"jsp.servlet.init.param.development=false, " +
-						"jsp.servlet.init.param.mappedfile=false"
-			).build();
-		}
-		catch (Exception exception) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(exception);
-			}
-		}
-
-		return null;
+		return new ProductionReadinessResult.Builder(
+			_CATEGORY_PORTAL_PROPERTIES_CONFIGURATION, "jsp-engine-settings",
+			!developmentEnabled && !mappedFileEnabled &&
+			!jspServletDevelopmentEnabled && !jspServletMappedFileEnabled
+		).currentValue(
+			StringBundler.concat(
+				"jsp.engine.development=", developmentEnabled,
+				", jsp.engine.mappedfile=", mappedFileEnabled,
+				", jsp.servlet.init.param.development=",
+				jspServletDevelopmentEnabled,
+				", jsp.servlet.init.param.mappedfile=",
+				jspServletMappedFileEnabled)
+		).recommendedValue(
+			"jsp.engine.development=false, jsp.engine.mappedfile=false, " +
+				"jsp.servlet.init.param.development=false, " +
+					"jsp.servlet.init.param.mappedfile=false"
+		).build();
 	}
 
 	private static ProductionReadinessResult _checkJSPReloading() {
