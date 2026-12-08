@@ -26,9 +26,9 @@ import org.osgi.service.cm.ConfigurationAdmin;
 /**
  * @author Bryan Engler
  */
-public class ElasticsearchConfigurationUpgradeProcess extends UpgradeProcess {
+public class Elasticsearch7ConfigurationUpgradeProcess extends UpgradeProcess {
 
-	public ElasticsearchConfigurationUpgradeProcess(
+	public Elasticsearch7ConfigurationUpgradeProcess(
 		ConfigurationAdmin configurationAdmin,
 		ConfigurationUpgradeStepFactory configurationUpgradeStepFactory) {
 
@@ -112,7 +112,7 @@ public class ElasticsearchConfigurationUpgradeProcess extends UpgradeProcess {
 		if (_log.isWarnEnabled()) {
 			_log.warn(
 				"Elasticsearch 7 configuration detected. Attempting to " +
-					"migrate properties to Elasticsearch 8. Manual updates " +
+					"migrate properties to Elasticsearch 9. Manual updates " +
 						"to the configuration may be required.");
 		}
 
@@ -125,15 +125,15 @@ public class ElasticsearchConfigurationUpgradeProcess extends UpgradeProcess {
 
 		upgradeStep.upgrade();
 
-		Configuration elasticsearch8configuration =
+		Configuration elasticsearch9configuration =
 			_configurationAdmin.getConfiguration(
 				ElasticsearchConfiguration.class.getName(),
 				StringPool.QUESTION);
 
-		Dictionary<String, Object> elasticsearch8properties =
-			elasticsearch8configuration.getProperties();
+		Dictionary<String, Object> elasticsearch9properties =
+			elasticsearch9configuration.getProperties();
 
-		updateProperties(elasticsearch8properties);
+		updateProperties(elasticsearch9properties);
 
 		Enumeration<String> enumeration = elasticsearch7properties.keys();
 
@@ -146,11 +146,11 @@ public class ElasticsearchConfigurationUpgradeProcess extends UpgradeProcess {
 				continue;
 			}
 
-			elasticsearch8properties.put(
+			elasticsearch9properties.put(
 				key, elasticsearch7properties.get(key));
 		}
 
-		elasticsearch8configuration.update(elasticsearch8properties);
+		elasticsearch9configuration.update(elasticsearch9properties);
 	}
 
 	private void _upgradeElasticsearchConnectionConfigurations()
@@ -174,7 +174,7 @@ public class ElasticsearchConfigurationUpgradeProcess extends UpgradeProcess {
 				"ElasticsearchConnectionConfiguration";
 
 	private static final Log _log = LogFactoryUtil.getLog(
-		ElasticsearchConfigurationUpgradeProcess.class);
+		Elasticsearch7ConfigurationUpgradeProcess.class);
 
 	private final ConfigurationAdmin _configurationAdmin;
 	private final ConfigurationUpgradeStepFactory

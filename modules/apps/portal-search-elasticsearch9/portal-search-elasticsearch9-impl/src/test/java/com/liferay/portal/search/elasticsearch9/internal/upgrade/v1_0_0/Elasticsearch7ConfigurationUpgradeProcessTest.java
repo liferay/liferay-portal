@@ -18,7 +18,7 @@ import org.junit.Test;
 /**
  * @author Joshua Cords
  */
-public class ElasticsearchConfigurationUpgradeProcessTest {
+public class Elasticsearch7ConfigurationUpgradeProcessTest {
 
 	@ClassRule
 	@Rule
@@ -32,7 +32,7 @@ public class ElasticsearchConfigurationUpgradeProcessTest {
 				"operationMode", "EMBEDDED"
 			).build();
 
-		ElasticsearchConfigurationUpgradeProcess.updateProperties(properties);
+		Elasticsearch7ConfigurationUpgradeProcess.updateProperties(properties);
 
 		Assert.assertNull(properties.get("operationMode"));
 		Assert.assertNull(properties.get("productionModeEnabled"));
@@ -45,7 +45,7 @@ public class ElasticsearchConfigurationUpgradeProcessTest {
 				"operationMode", "REMOTE"
 			).build();
 
-		ElasticsearchConfigurationUpgradeProcess.updateProperties(properties);
+		Elasticsearch7ConfigurationUpgradeProcess.updateProperties(properties);
 
 		Assert.assertNull(properties.get("operationMode"));
 		Assert.assertEquals(
@@ -61,7 +61,7 @@ public class ElasticsearchConfigurationUpgradeProcessTest {
 				"productionModeEnabled", Boolean.FALSE
 			).build();
 
-		ElasticsearchConfigurationUpgradeProcess.updateProperties(properties);
+		Elasticsearch7ConfigurationUpgradeProcess.updateProperties(properties);
 
 		Assert.assertNull(properties.get("operationMode"));
 		Assert.assertEquals(
@@ -77,7 +77,7 @@ public class ElasticsearchConfigurationUpgradeProcessTest {
 				"productionModeEnabled", Boolean.TRUE
 			).build();
 
-		ElasticsearchConfigurationUpgradeProcess.updateProperties(properties);
+		Elasticsearch7ConfigurationUpgradeProcess.updateProperties(properties);
 
 		Assert.assertNull(properties.get("operationMode"));
 		Assert.assertEquals(
