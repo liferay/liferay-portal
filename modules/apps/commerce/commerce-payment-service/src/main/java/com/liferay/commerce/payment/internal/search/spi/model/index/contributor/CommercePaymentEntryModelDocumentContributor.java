@@ -42,7 +42,7 @@ public class CommercePaymentEntryModelDocumentContributor
 				"currencyCode", commercePaymentEntry.getCurrencyCode());
 			document.addKeyword(
 				"externalReferenceCode",
-				commercePaymentEntry.getExternalReferenceCode());
+				commercePaymentEntry.getExternalReferenceCode(), true);
 			document.addText("note", commercePaymentEntry.getNote());
 			document.addKeyword(
 				"paymentIntegrationKey",
