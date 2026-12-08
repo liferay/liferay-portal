@@ -655,7 +655,7 @@ public abstract class BasePortletPreferencesUpgradeProcess
 			PortletPreferencesFactoryUtil.fromDefaultXML(newPreferences);
 
 		Map<String, Map.Entry<PreferenceValues, PreferenceValues>>
-			preferenceEntries = new HashMap<>(preferenceMap.size());
+			preferenceEntries = HashMap.newHashMap(preferenceMap.size());
 
 		int newCount = 0;
 
