@@ -723,28 +723,24 @@ public class OpenAPIResourceTest {
 				ObjectDefinitionConstants.SCOPE_COMPANY, null, 1,
 				Collections.emptyList());
 
-		try {
-			ObjectRelationship objectRelationship =
-				ObjectRelationshipTestUtil.addObjectRelationship(
-					_objectDefinition, unmodifiableSystemObjectDefinition,
-					TestPropsValues.getUserId(),
-					ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
+		ObjectRelationship objectRelationship =
+			ObjectRelationshipTestUtil.addObjectRelationship(
+				_objectDefinition, unmodifiableSystemObjectDefinition,
+				TestPropsValues.getUserId(),
+				ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
 
-			JSONObject propertiesJSONObject = JSONUtil.getValueAsJSONObject(
-				HTTPTestUtil.invokeToJSONObject(
-					null,
-					_objectDefinition.getRESTContextPath() + "/openapi.json",
-					Http.Method.GET),
-				"JSONObject/components", "JSONObject/schemas",
-				"JSONObject/Object1", "JSONObject/properties");
+		JSONObject propertiesJSONObject = JSONUtil.getValueAsJSONObject(
+			HTTPTestUtil.invokeToJSONObject(
+				null, _objectDefinition.getRESTContextPath() + "/openapi.json",
+				Http.Method.GET),
+			"JSONObject/components", "JSONObject/schemas", "JSONObject/Object1",
+			"JSONObject/properties");
 
-			Assert.assertFalse(
-				propertiesJSONObject.has(objectRelationship.getName()));
-		}
-		finally {
-			_objectDefinitionLocalService.deleteObjectDefinition(
-				unmodifiableSystemObjectDefinition);
-		}
+		Assert.assertFalse(
+			propertiesJSONObject.has(objectRelationship.getName()));
+
+		_objectDefinitionLocalService.deleteObjectDefinition(
+			unmodifiableSystemObjectDefinition);
 	}
 
 	@Test

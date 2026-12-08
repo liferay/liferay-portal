@@ -2895,19 +2895,16 @@ public class ObjectDefinitionResourceTest
 					ObjectDefinitionConstants.SCOPE_COMPANY, null, 1,
 					Collections.emptyList());
 
-		try {
-			ObjectDefinition objectDefinition =
-				objectDefinitionResource.getObjectDefinition(
-					serviceBuilderObjectDefinition.getObjectDefinitionId());
+		ObjectDefinition objectDefinition =
+			objectDefinitionResource.getObjectDefinition(
+				serviceBuilderObjectDefinition.getObjectDefinitionId());
 
-			Assert.assertEquals(
-				serviceBuilderObjectDefinition.getExternalReferenceCode(),
-				objectDefinition.getExternalReferenceCode());
-		}
-		finally {
-			_objectDefinitionLocalService.deleteObjectDefinition(
-				serviceBuilderObjectDefinition);
-		}
+		Assert.assertEquals(
+			serviceBuilderObjectDefinition.getExternalReferenceCode(),
+			objectDefinition.getExternalReferenceCode());
+
+		_objectDefinitionLocalService.deleteObjectDefinition(
+			serviceBuilderObjectDefinition);
 	}
 
 	@TestInfo("LPD-63538")
