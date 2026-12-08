@@ -80,18 +80,13 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
 		_checkCurrentObjectEntry(
 			defaultObjectEntryManager, currentObjectEntryId);
 
-		ObjectRelationship objectRelationship =
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName);
+		ObjectRelationship objectRelationship = _getObjectRelationship(
+			objectRelationshipName);
 
 		ObjectDefinition relatedObjectDefinition =
 			_objectDefinitionLocalService.getObjectDefinition(
@@ -161,16 +156,11 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
 		return defaultObjectEntryManager.getRelatedObjectEntry(
 			_getDTOConverterContext(null), relatedExternalReferenceCode,
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName),
+			_getObjectRelationship(objectRelationshipName),
 			currentExternalReferenceCode, null);
 	}
 
@@ -181,15 +171,10 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
-		ObjectRelationship objectRelationship =
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName);
+		ObjectRelationship objectRelationship = _getObjectRelationship(
+			objectRelationshipName);
 
 		ObjectDefinition relatedObjectDefinition =
 			_objectDefinitionLocalService.getObjectDefinition(
@@ -219,11 +204,9 @@ public class ObjectEntryRelatedObjectsResourceImpl
 	public EntityModel getEntityModel(MultivaluedMap multivaluedMap)
 		throws Exception {
 
-		ObjectRelationship objectRelationship =
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				GetterUtil.getString(
-					multivaluedMap.getFirst("objectRelationshipName")));
+		ObjectRelationship objectRelationship = _getObjectRelationship(
+			GetterUtil.getString(
+				multivaluedMap.getFirst("objectRelationshipName")));
 
 		return _entityModelProvider.getEntityModel(
 			_objectDefinitionLocalService.getObjectDefinition(
@@ -237,16 +220,11 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
 		return defaultObjectEntryManager.getRelatedObjectEntry(
 			_getDTOConverterContext(currentObjectEntryId), relatedObjectEntryId,
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName),
+			_getObjectRelationship(objectRelationshipName),
 			currentObjectEntryId);
 	}
 
@@ -273,16 +251,11 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
 		return defaultObjectEntryManager.getRelatedObjectEntry(
 			_getDTOConverterContext(null), relatedExternalReferenceCode,
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName),
+			_getObjectRelationship(objectRelationshipName),
 			currentExternalReferenceCode, scopeKey);
 	}
 
@@ -295,17 +268,11 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
 		return defaultObjectEntryManager.partialUpdateRelatedObjectEntry(
 			_getDTOConverterContext(null), relatedExternalReferenceCode,
-			objectEntry,
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName),
+			objectEntry, _getObjectRelationship(objectRelationshipName),
 			currentExternalReferenceCode, null);
 	}
 
@@ -316,17 +283,12 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
 		return defaultObjectEntryManager.partialUpdateRelatedObjectEntry(
 			_getDTOConverterContext(currentObjectEntryId), objectEntry,
 			relatedObjectEntryId,
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName),
+			_getObjectRelationship(objectRelationshipName),
 			currentObjectEntryId);
 	}
 
@@ -339,17 +301,11 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
 		return defaultObjectEntryManager.partialUpdateRelatedObjectEntry(
 			_getDTOConverterContext(null), relatedExternalReferenceCode,
-			objectEntry,
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName),
+			objectEntry, _getObjectRelationship(objectRelationshipName),
 			currentExternalReferenceCode, scopeKey);
 	}
 
@@ -362,17 +318,11 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
 		defaultObjectEntryManager.disassociateRelatedModel(
 			_getDTOConverterContext(null), currentExternalReferenceCode,
-			_objectDefinition,
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName),
+			_objectDefinition, _getObjectRelationship(objectRelationshipName),
 			relatedExternalReferenceCode, null);
 	}
 
@@ -383,18 +333,11 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
 		return defaultObjectEntryManager.addRelatedObjectEntry(
 			_getDTOConverterContext(null), currentExternalReferenceCode,
-			objectEntry,
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName),
-			null);
+			objectEntry, _getObjectRelationship(objectRelationshipName), null);
 	}
 
 	@Override
@@ -404,16 +347,11 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
 		return defaultObjectEntryManager.addRelatedObjectEntry(
 			_getDTOConverterContext(null), objectEntry, currentObjectEntryId,
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName));
+			_getObjectRelationship(objectRelationshipName));
 	}
 
 	@Override
@@ -425,17 +363,11 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
 		defaultObjectEntryManager.disassociateRelatedModel(
 			_getDTOConverterContext(null), currentExternalReferenceCode,
-			_objectDefinition,
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName),
+			_objectDefinition, _getObjectRelationship(objectRelationshipName),
 			relatedExternalReferenceCode, scopeKey);
 	}
 
@@ -447,17 +379,11 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
 		return defaultObjectEntryManager.addRelatedObjectEntry(
 			_getDTOConverterContext(null), currentExternalReferenceCode,
-			objectEntry,
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName),
+			objectEntry, _getObjectRelationship(objectRelationshipName),
 			scopeKey);
 	}
 
@@ -475,14 +401,10 @@ public class ObjectEntryRelatedObjectsResourceImpl
 				ObjectDefinitionConstants.GROUP_ID_DEFAULT,
 				_objectDefinition.getObjectDefinitionId());
 
-		ObjectRelationship objectRelationship =
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName);
-
 		ObjectDefinition relatedObjectDefinition =
 			ObjectRelationshipUtil.getRelatedObjectDefinition(
-				_objectDefinition, objectRelationship);
+				_objectDefinition,
+				_getObjectRelationship(objectRelationshipName));
 
 		com.liferay.object.model.ObjectEntry relatedObjectEntry =
 			_objectEntryLocalService.getObjectEntry(
@@ -502,15 +424,10 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
-		ObjectRelationship objectRelationship =
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName);
+		ObjectRelationship objectRelationship = _getObjectRelationship(
+			objectRelationshipName);
 
 		ObjectDefinition relatedObjectDefinition =
 			_objectDefinitionLocalService.getObjectDefinition(
@@ -540,17 +457,11 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
 		return defaultObjectEntryManager.updateRelatedObjectEntry(
 			_getDTOConverterContext(null), relatedExternalReferenceCode,
-			objectEntry,
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName),
+			objectEntry, _getObjectRelationship(objectRelationshipName),
 			currentExternalReferenceCode, scopeKey);
 	}
 
@@ -573,9 +484,7 @@ public class ObjectEntryRelatedObjectsResourceImpl
 			_getDTOConverterContext(relatedObjectEntryId),
 			ObjectRelationshipUtil.getRelatedObjectDefinition(
 				_objectDefinition,
-				_objectRelationshipLocalService.getObjectRelationship(
-					_objectDefinition.getObjectDefinitionId(),
-					objectRelationshipName)),
+				_getObjectRelationship(objectRelationshipName)),
 			relatedObjectEntryId);
 	}
 
@@ -597,16 +506,11 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
 		defaultObjectEntryManager.deleteRelatedObjectEntry(
 			relatedExternalReferenceCode,
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName),
+			_getObjectRelationship(objectRelationshipName),
 			currentExternalReferenceCode, scopeKey);
 	}
 
@@ -618,6 +522,13 @@ public class ObjectEntryRelatedObjectsResourceImpl
 			contextHttpServletRequest, objectEntryId,
 			contextAcceptLanguage.getPreferredLocale(), contextUriInfo,
 			contextUser);
+	}
+
+	private DefaultObjectEntryManager _getDefaultObjectEntryManager() {
+		return DefaultObjectEntryManagerProvider.provide(
+			_objectEntryManagerRegistry.getObjectEntryManager(
+				_objectDefinition.getCompanyId(),
+				_objectDefinition.getStorageType()));
 	}
 
 	private String _getFilterString() {
@@ -635,6 +546,14 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		return queryParameters.getFirst("filter");
 	}
 
+	private ObjectRelationship _getObjectRelationship(
+			String objectRelationshipName)
+		throws Exception {
+
+		return _objectRelationshipLocalService.getObjectRelationship(
+			_objectDefinition.getObjectDefinitionId(), objectRelationshipName);
+	}
+
 	private Page<Object> _getRelatedObjectEntries(
 			Aggregation aggregation, String externalReferenceCode,
 			String objectRelationshipName, Pagination pagination,
@@ -642,15 +561,10 @@ public class ObjectEntryRelatedObjectsResourceImpl
 		throws Exception {
 
 		DefaultObjectEntryManager defaultObjectEntryManager =
-			DefaultObjectEntryManagerProvider.provide(
-				_objectEntryManagerRegistry.getObjectEntryManager(
-					_objectDefinition.getCompanyId(),
-					_objectDefinition.getStorageType()));
+			_getDefaultObjectEntryManager();
 
-		ObjectRelationship objectRelationship =
-			_objectRelationshipLocalService.getObjectRelationship(
-				_objectDefinition.getObjectDefinitionId(),
-				objectRelationshipName);
+		ObjectRelationship objectRelationship = _getObjectRelationship(
+			objectRelationshipName);
 
 		Page<ObjectEntry> page =
 			defaultObjectEntryManager.getRelatedObjectEntries(
