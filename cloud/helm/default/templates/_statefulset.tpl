@@ -214,14 +214,9 @@ spec:
         {{- toYaml . | nindent 8 }}
     {{- end }}
     {{- if or .statefulset.volumeClaimTemplates .statefulset.customVolumeClaimTemplates }}
-    {{- $defaultStorageClassName := .statefulset.persistence.defaultStorageClassName }}
     volumeClaimTemplates:
         {{- range .statefulset.volumeClaimTemplates }}
-        {{- $volumeClaimTemplate := . }}
-        {{- if and $defaultStorageClassName (not (hasKey .spec "storageClassName")) }}
-        {{- $volumeClaimTemplate = merge (deepCopy .) (dict "spec" (dict "storageClassName" $defaultStorageClassName)) }}
-        {{- end }}
-        {{- list $volumeClaimTemplate | toYaml | nindent 8 }}
+        {{- list . | toYaml | nindent 8 }}
         {{- end }}
         {{- range $k, $v := .statefulset.customVolumeClaimTemplates }}
         {{- toYaml $v | nindent 8 }}

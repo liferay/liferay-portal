@@ -71,38 +71,6 @@ tests:
         it: Creates the patching directory on the persistent volume
     -   asserts:
             -   equal:
-                    path: spec.volumeClaimTemplates[0].spec.storageClassName
-                    value: hyperdisk-balanced-rwo
-        documentSelector:
-            path: kind
-            skipEmptyTemplates: true
-            value: StatefulSet
-        it: Fills the chart storage class into volume claim templates that omit it
-        set:
-            persistence.defaultStorageClassName: hyperdisk-balanced-rwo
-    -   asserts:
-            -   equal:
-                    path: spec.volumeClaimTemplates[0].spec.storageClassName
-                    value: premium-rwo
-        documentSelector:
-            path: kind
-            skipEmptyTemplates: true
-            value: StatefulSet
-        it: Keeps an explicit volume claim storage class over the chart value
-        set:
-            persistence.defaultStorageClassName: hyperdisk-balanced-rwo
-            volumeClaimTemplates:
-                -   metadata:
-                        name: liferay-persistent-volume
-                    spec:
-                        accessModes:
-                            -   ReadWriteOnce
-                        resources:
-                            requests:
-                                storage: 1Gi
-                        storageClassName: premium-rwo
-    -   asserts:
-            -   equal:
                     path: metadata.labels.workloadClass
                     value: standard
             -   equal:
