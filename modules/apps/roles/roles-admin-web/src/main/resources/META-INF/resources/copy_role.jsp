@@ -31,7 +31,7 @@
 <liferay-frontend:component
 	context='<%=
 		HashMapBuilder.<String, Object>put(
-			"redirectURL", ParamUtil.getString(request, "redirectURL")
+			"redirectURL", PortalUtil.escapeRedirect(ParamUtil.getString(request, "redirectURL"))
 		).build()
 	%>'
 	module="{copyRoleRedirect} from roles-admin-web"
