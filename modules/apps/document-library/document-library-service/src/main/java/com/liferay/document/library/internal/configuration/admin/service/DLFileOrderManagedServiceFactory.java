@@ -152,9 +152,6 @@ public class DLFileOrderManagedServiceFactory implements ManagedServiceFactory {
 		if (companyId != null) {
 			_companyDLFileOrderConfigurations.remove(companyId);
 
-			_groupDLFileOrderConfigurations.clear();
-			_groupKeys.clear();
-
 			return;
 		}
 
