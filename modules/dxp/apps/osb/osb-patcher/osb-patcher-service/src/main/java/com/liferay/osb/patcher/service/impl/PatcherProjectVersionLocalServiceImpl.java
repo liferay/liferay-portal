@@ -107,13 +107,6 @@ public class PatcherProjectVersionLocalServiceImpl
 	}
 
 	@Override
-	public PatcherProjectVersion getPatcherProjectVersionByName(String name)
-		throws PortalException {
-
-		return patcherProjectVersionPersistence.findByName(name);
-	}
-
-	@Override
 	public List<PatcherProjectVersion> getPatcherProjectVersions() {
 		return patcherProjectVersionPersistence.findAll(
 			QueryUtil.ALL_POS, QueryUtil.ALL_POS,
