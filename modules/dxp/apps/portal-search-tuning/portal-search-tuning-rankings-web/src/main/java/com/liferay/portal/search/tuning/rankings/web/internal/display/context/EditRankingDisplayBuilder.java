@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -189,7 +190,8 @@ public class EditRankingDisplayBuilder {
 	}
 
 	private String _getRedirect() {
-		String redirect = ParamUtil.getString(_httpServletRequest, "redirect");
+		String redirect = PortalUtil.escapeRedirect(
+			ParamUtil.getString(_httpServletRequest, "redirect"));
 
 		if (Validator.isNull(redirect)) {
 			redirect = String.valueOf(_renderResponse.createRenderURL());

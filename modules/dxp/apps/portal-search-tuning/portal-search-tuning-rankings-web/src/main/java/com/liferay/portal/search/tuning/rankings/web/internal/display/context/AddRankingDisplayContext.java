@@ -14,6 +14,8 @@ import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.experiences.SXPBlueprintTitleProvider;
 import com.liferay.site.item.selector.SiteItemSelectorCriterion;
 
@@ -38,7 +40,7 @@ public class AddRankingDisplayContext {
 
 	public Map<String, Object> getProps() {
 		return HashMapBuilder.<String, Object>put(
-			"cancelURL", ParamUtil.getString(_renderRequest, "redirect")
+			"cancelURL", _getRedirect()
 		).put(
 			"enterpriseSearchEnabled", getEnterpriseSearchEnabled()
 		).put(
@@ -78,6 +80,17 @@ public class AddRankingDisplayContext {
 		}
 
 		return true;
+	}
+
+	private String _getRedirect() {
+		String redirect = PortalUtil.escapeRedirect(
+			ParamUtil.getString(_renderRequest, "redirect"));
+
+		if (Validator.isNull(redirect)) {
+			redirect = String.valueOf(_renderResponse.createRenderURL());
+		}
+
+		return redirect;
 	}
 
 	private static final Snapshot<SXPBlueprintTitleProvider>
