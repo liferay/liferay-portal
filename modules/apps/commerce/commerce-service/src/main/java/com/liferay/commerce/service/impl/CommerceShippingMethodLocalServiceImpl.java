@@ -7,6 +7,7 @@ package com.liferay.commerce.service.impl;
 
 import com.liferay.commerce.exception.CommerceShippingMethodEngineKeyException;
 import com.liferay.commerce.exception.CommerceShippingMethodNameException;
+import com.liferay.commerce.exception.NoSuchShippingMethodException;
 import com.liferay.commerce.model.CommerceAddressRestriction;
 import com.liferay.commerce.model.CommerceShippingMethod;
 import com.liferay.commerce.service.CommerceAddressRestrictionLocalService;
@@ -50,6 +51,17 @@ public class CommerceShippingMethodLocalServiceImpl
 			long userId, long groupId, long commerceShippingMethodId,
 			long countryId)
 		throws PortalException {
+
+		CommerceShippingMethod commerceShippingMethod =
+			commerceShippingMethodPersistence.fetchByPrimaryKey(
+				commerceShippingMethodId);
+
+		if ((commerceShippingMethod == null) ||
+			(commerceShippingMethod.getGroupId() != groupId)) {
+
+			throw new NoSuchShippingMethodException(
+				"{commerceShippingMethodId=" + commerceShippingMethodId + "}");
+		}
 
 		return _commerceAddressRestrictionLocalService.
 			addCommerceAddressRestriction(
