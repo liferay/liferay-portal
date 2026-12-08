@@ -272,13 +272,6 @@ public class PatcherProjectVersionLocalServiceUtil {
 		return getService().getPatcherProjectVersion(patcherProjectVersionId);
 	}
 
-	public static PatcherProjectVersion getPatcherProjectVersionByName(
-			String name)
-		throws PortalException {
-
-		return getService().getPatcherProjectVersionByName(name);
-	}
-
 	public static List<PatcherProjectVersion> getPatcherProjectVersions() {
 		return getService().getPatcherProjectVersions();
 	}
@@ -374,4 +367,4 @@ public class PatcherProjectVersionLocalServiceUtil {
 			PatcherProjectVersionLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-313167317
+// LIFERAY-SERVICE-BUILDER-HASH:1148874061

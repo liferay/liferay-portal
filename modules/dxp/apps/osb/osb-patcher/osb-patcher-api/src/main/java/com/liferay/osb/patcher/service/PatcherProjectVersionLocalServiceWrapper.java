@@ -312,15 +312,6 @@ public class PatcherProjectVersionLocalServiceWrapper
 	}
 
 	@Override
-	public com.liferay.osb.patcher.model.PatcherProjectVersion
-			getPatcherProjectVersionByName(String name)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _patcherProjectVersionLocalService.
-			getPatcherProjectVersionByName(name);
-	}
-
-	@Override
 	public java.util.List<com.liferay.osb.patcher.model.PatcherProjectVersion>
 		getPatcherProjectVersions() {
 
@@ -453,4 +444,4 @@ public class PatcherProjectVersionLocalServiceWrapper
 		_patcherProjectVersionLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1683120176
+// LIFERAY-SERVICE-BUILDER-HASH:1440114836

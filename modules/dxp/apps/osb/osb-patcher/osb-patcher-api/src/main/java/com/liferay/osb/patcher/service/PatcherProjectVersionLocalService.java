@@ -236,10 +236,6 @@ public interface PatcherProjectVersionLocalService
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public PatcherProjectVersion getPatcherProjectVersionByName(String name)
-		throws PortalException;
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<PatcherProjectVersion> getPatcherProjectVersions();
 
 	/**
@@ -307,4 +303,4 @@ public interface PatcherProjectVersionLocalService
 		PatcherProjectVersion patcherProjectVersion);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1634318637
+// LIFERAY-SERVICE-BUILDER-HASH:-2085959144
