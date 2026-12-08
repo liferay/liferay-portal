@@ -5,7 +5,13 @@
 
 package com.liferay.portal.security.audit.event.generators.util;
 
-import com.liferay.portal.kernel.bean.BeanPropertiesUtil;
+import com.liferay.petra.reflect.ReflectionUtil;
+import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.StringUtil;
+
+import java.lang.reflect.Method;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,10 +28,8 @@ public class AttributesBuilder {
 	}
 
 	public void add(String name) {
-		String newValue = String.valueOf(
-			BeanPropertiesUtil.getObject(_newBean, name));
-		String oldValue = String.valueOf(
-			BeanPropertiesUtil.getObject(_oldBean, name));
+		String newValue = String.valueOf(_getValue(_newBean, name));
+		String oldValue = String.valueOf(_getValue(_oldBean, name));
 
 		if (!Objects.equals(newValue, oldValue)) {
 			Attribute attribute = new Attribute(name, newValue, oldValue);
@@ -37,6 +41,38 @@ public class AttributesBuilder {
 	public List<Attribute> getAttributes() {
 		return _attributes;
 	}
+
+	private Object _getValue(Object bean, String name) {
+		Class<?> clazz = bean.getClass();
+		String suffix = StringUtil.upperCaseFirstLetter(name);
+
+		Method method = ReflectionUtil.fetchMethod(clazz, "get" + suffix);
+
+		if (method == null) {
+			method = ReflectionUtil.fetchMethod(clazz, "is" + suffix);
+		}
+
+		if (method == null) {
+			_log.error(
+				StringBundler.concat(
+					"Unable to find a getter for ", name, " in ",
+					clazz.getName()));
+
+			return null;
+		}
+
+		try {
+			return method.invoke(bean);
+		}
+		catch (ReflectiveOperationException reflectiveOperationException) {
+			_log.error(reflectiveOperationException);
+		}
+
+		return null;
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		AttributesBuilder.class);
 
 	private final List<Attribute> _attributes = new ArrayList<>();
 	private final Object _newBean;
