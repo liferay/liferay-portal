@@ -41,6 +41,7 @@ import com.liferay.item.selector.ItemSelector;
 import com.liferay.item.selector.ItemSelectorCriterion;
 import com.liferay.item.selector.criteria.InfoListItemSelectorReturnType;
 import com.liferay.layout.content.page.editor.constants.ContentPageEditorPortletKeys;
+import com.liferay.layout.content.page.editor.web.internal.util.InfoItemPermissionUtil;
 import com.liferay.layout.content.page.editor.web.internal.util.LayoutObjectReferenceUtil;
 import com.liferay.layout.list.permission.provider.LayoutListPermissionProvider;
 import com.liferay.layout.list.permission.provider.LayoutListPermissionProviderRegistry;
@@ -643,6 +644,18 @@ public class GetCollectionFieldMVCResourceCommand
 		}
 
 		if (infoItemObjectProvider == null) {
+			return null;
+		}
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		if (!InfoItemPermissionUtil.hasViewPermission(
+				new InfoItemReference(className, infoItemIdentifier),
+				_infoItemServiceRegistry,
+				themeDisplay.getPermissionChecker())) {
+
 			return null;
 		}
 
