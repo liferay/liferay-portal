@@ -161,6 +161,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Reference Collection](validations/branch/reference-collection.md) (static)
 
+1. [Sized Hash Collection](validations/branch/sized-hash-collection.md) (static)
+
 1. [Tracker Factory Raw Class](validations/branch/tracker-factory-raw-class.md) (static)
 
 1. [Activation Scope](validations/branch/activation-scope.md) (static)
