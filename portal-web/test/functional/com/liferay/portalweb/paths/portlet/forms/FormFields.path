@@ -46,6 +46,11 @@
 	<td></td>
 </tr>
 <tr>
+	<td>FIELD_GROUP_ON_PAGE</td>
+	<td>//div[@data-ddm-field-page='${key_formPageNumber}']//div[@class='ddm-field-types-fieldset__nested']//label[text()='${key_fieldsGroupLabel}']</td>
+	<td></td>
+</tr>
+<tr>
 	<td>FIELD_ADD</td>
 	<td>//div[contains(@class,'form-field-repeatable-toolbar')]//a[contains(@class,'add-button')]</td>
 	<td></td>

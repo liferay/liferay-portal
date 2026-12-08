@@ -99,7 +99,10 @@ definition {
 			key_currentPage = 2,
 			key_lastPage = 2);
 
-		FormFields.assertFieldsGroup(fieldName = "Fields Group");
+		AssertVisible(
+			key_fieldsGroupLabel = "Fields Group",
+			key_formPageNumber = 1,
+			locator1 = "FormFields#FIELD_GROUP_ON_PAGE");
 
 		Form.viewPageEmptyField(pageIndex = 0);
 	}
