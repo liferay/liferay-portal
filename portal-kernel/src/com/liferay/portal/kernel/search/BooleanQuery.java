@@ -303,7 +303,7 @@ public class BooleanQuery extends Query {
 			fields = new String[0];
 		}
 
-		Map<String, Query> queries = new HashMap<>((int)(fields.length / .75));
+		Map<String, Query> queries = HashMap.newHashMap(fields.length);
 
 		for (String field : fields) {
 			Query query = addTerm(field, values);
@@ -322,7 +322,7 @@ public class BooleanQuery extends Query {
 			return Collections.emptyMap();
 		}
 
-		Map<String, Query> queries = new HashMap<>((int)(fields.length / .75));
+		Map<String, Query> queries = HashMap.newHashMap(fields.length);
 
 		for (String field : fields) {
 			Query query = addTerm(field, value, like);
@@ -367,8 +367,7 @@ public class BooleanQuery extends Query {
 			String[] fields, Map<String, List<String>> termFieldsValuesMap)
 		throws ParseException {
 
-		Map<String, List<Query>> queries = new HashMap<>(
-			(int)(fields.length / .75));
+		Map<String, List<Query>> queries = HashMap.newHashMap(fields.length);
 
 		for (String field : fields) {
 			List<String> valuesList = termFieldsValuesMap.get(field);
