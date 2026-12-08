@@ -54,6 +54,11 @@ public class DLConfigurationDisplaycontextTest {
 			"com.liferay.document.library.web.internal.display.context." +
 				"DLConfigurationDisplaycontext");
 
+		Constructor<?> constructor =
+			dlConfigurationDisplaycontextClass.getConstructor(
+				HttpServletRequest.class, RenderRequest.class,
+				RenderResponse.class);
+
 		MockHttpServletRequest mockHttpServletRequest =
 			new MockHttpServletRequest();
 
@@ -62,11 +67,6 @@ public class DLConfigurationDisplaycontextTest {
 
 		mockLiferayPortletRenderRequest.setParameter(
 			"navigation", "<" + RandomTestUtil.randomString() + ">");
-
-		Constructor<?> constructor =
-			dlConfigurationDisplaycontextClass.getConstructor(
-				HttpServletRequest.class, RenderRequest.class,
-				RenderResponse.class);
 
 		Object dlConfigurationDisplaycontext = constructor.newInstance(
 			mockHttpServletRequest, mockLiferayPortletRenderRequest, null);
