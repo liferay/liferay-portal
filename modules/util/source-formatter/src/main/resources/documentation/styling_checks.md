@@ -20,6 +20,7 @@ CSSPropertiesOrderCheck | .css or .scss | Sorts properties in `.css` files. |
 ChainingCheck | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks that method chaining can be used when possible. |
 CodeownersOrderCheck | CODEOWNERS | Sorts code owners in `CODEOWNERS` files. |
 CodeownersWhitespaceCheck | CODEOWNERS | Finds missing and unnecessary whitespace in `CODEOWNERS` files. |
+[CollectionAssertionOrderCheck](check/collection_assertion_order_check.md#collectionassertionordercheck) | .java | Checks that an assertion on a whole collection in a test comes after the last statement that uses its elements. |
 ConfigDefinitionKeysCheck | .cfg or .config | Sorts definition keys in `.config` files. |
 ConfigStylingCheck | .cfg or .config | Applies rules to enforce consistency in code style. |
 ConfigWhitespaceCheck | .cfg or .config | Finds missing and unnecessary whitespace. |
@@ -173,7 +174,6 @@ SHMultilineConditionIndentationCheck | .expect, .sh, or .tpl | Aligns the contin
 SQLEmptyLinesCheck | .sql | Finds missing and unnecessary empty lines. |
 SQLStylingCheck | .sql | Applies rules to enforce consistency in code style. |
 SemiColonCheck | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Finds cases of unnecessary semicolon. |
-SizeAssertionOrderCheck | .java | Checks that a size assertion in a test comes after the last statement that uses the elements it guards. |
 SizeIsZeroCheck | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Finds cases of calls like `list.size() == 0` (use `list.isEmpty()` instead). |
 SlantedQuotesCheck | | Finds `slanted quote` (`\u201a`, `\u201b`, `\u201c`, `\u201d`, `\u201e`, `\u201f`, `\u2018` or `\u2019`) characters. |
 SoyEmptyLinesCheck | .soy | Finds missing and unnecessary empty lines. |
