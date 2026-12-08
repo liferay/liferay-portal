@@ -79,14 +79,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			Long objectEntryId, String type, Long collaboratorId)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
-
-		CollaboratorUtil.deleteCollaborator(
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaboratorId,
-			contextCompany.getCompanyId(), _sharingEntryService, type);
+		_deleteCollaborator(
+			collaboratorId,
+			_objectEntryLocalService.getObjectEntry(objectEntryId), type);
 	}
 
 	@Override
@@ -107,17 +102,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 				Long collaboratorId)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			externalReferenceCode,
-			CollaboratorUtil.getGroupId(
-				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
-			_objectDefinition.getObjectDefinitionId());
-
-		CollaboratorUtil.deleteCollaborator(
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), collaboratorId,
-			contextCompany.getCompanyId(), _sharingEntryService, type);
+		_deleteCollaborator(
+			collaboratorId, _getObjectEntry(externalReferenceCode, scopeKey),
+			type);
 	}
 
 	@Override
@@ -354,6 +341,17 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 
 	public void setObjectDefinition(ObjectDefinition objectDefinition) {
 		_objectDefinition = objectDefinition;
+	}
+
+	private void _deleteCollaborator(
+			Long collaboratorId, ObjectEntry objectEntry, String type)
+		throws Exception {
+
+		CollaboratorUtil.deleteCollaborator(
+			_classNameLocalService.getClassNameId(
+				objectEntry.getModelClassName()),
+			objectEntry.getObjectEntryId(), collaboratorId,
+			contextCompany.getCompanyId(), _sharingEntryService, type);
 	}
 
 	private void _deleteCollaboratorByEmailAddress(
