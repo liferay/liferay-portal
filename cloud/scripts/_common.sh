@@ -62,6 +62,13 @@ function confirm_teardown {
 	fi
 }
 
+function get_cluster_name {
+	local cluster_terraform_stack="${1}"
+	local configuration_json_file="${2}"
+
+	echo "$(jq --raw-output '.deployment_name' "${configuration_json_file}")-${cluster_terraform_stack}"
+}
+
 function get_database_engine {
 	jq --raw-output '.setup.database.engine // error("setup.database.engine is missing")' "${1}"
 }
@@ -138,7 +145,7 @@ function set_up {
 
 	local cluster_name
 
-	cluster_name=$(run_terraform "${cloud}" "${cluster_terraform_stack}" output -raw cluster_name)
+	cluster_name=$(get_cluster_name "${cluster_terraform_stack}" "${configuration_json_file}")
 
 	_connect_to_cluster "${cluster_name}" "${cluster_terraform_stack}"
 
@@ -176,13 +183,13 @@ function tear_down {
 
 	_init_terraform "${cloud}" "${cluster_terraform_stack}" "${tfstate_prefix}"
 
-	local cluster_name
+	local cluster_outputs_json
 
-	cluster_name=$(run_terraform "${cloud}" "${cluster_terraform_stack}" output -json | jq --raw-output '.cluster_name.value // empty')
+	cluster_outputs_json=$(run_terraform "${cloud}" "${cluster_terraform_stack}" output -json)
 
-	if [[ -n ${cluster_name} ]]
+	if jq --exit-status '.cluster_name' <<< "${cluster_outputs_json}" > /dev/null
 	then
-		_connect_to_cluster "${cluster_name}" "${cluster_terraform_stack}"
+		_connect_to_cluster "$(get_cluster_name "${cluster_terraform_stack}" "${configuration_json_file}")" "${cluster_terraform_stack}"
 
 		_uninstall_liferay_platform_base_config_chart
 
