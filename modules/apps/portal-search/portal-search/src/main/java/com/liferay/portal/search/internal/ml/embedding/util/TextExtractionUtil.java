@@ -36,8 +36,9 @@ public class TextExtractionUtil {
 		else if (truncationStrategy.equals("middle")) {
 			sentences = _extractSentencesFromMiddle(maxCharacterCount, text);
 		}
-
-		sentences = _extractSentencesFromBeginning(maxCharacterCount, text);
+		else {
+			sentences = _extractSentencesFromBeginning(maxCharacterCount, text);
+		}
 
 		if ((sentences.length() == 0) ||
 			(sentences.length() >= maxCharacterCount)) {
