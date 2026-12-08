@@ -30,7 +30,7 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 			if (indent != null) {
 				sb.append(indent);
 				sb.append(StringUtil.trimLeading(line));
-				sb.append("\n");
+				sb.append(StringPool.NEW_LINE);
 
 				Matcher matcher = _continuationPattern.matcher(line);
 
@@ -42,7 +42,7 @@ public class SHMultilineConditionIndentationCheck extends BaseFileCheck {
 			}
 
 			sb.append(line);
-			sb.append("\n");
+			sb.append(StringPool.NEW_LINE);
 
 			Matcher matcher = _openingLinePattern.matcher(line);
 
