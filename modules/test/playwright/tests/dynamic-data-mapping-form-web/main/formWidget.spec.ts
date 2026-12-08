@@ -17,6 +17,7 @@ import getRandomString from '../../../utils/getRandomString';
 import getLoremIpsumText from '../../../utils/lorem-ipsum-util/getLoremIpsumText';
 import {performLoginViaApi} from '../../../utils/performLogin';
 import {waitForAlert} from '../../../utils/waitForAlert';
+import getContainerDefinition from '../../layout-content-page-editor-web/main/utils/getContainerDefinition';
 import getGridDefinition from '../../layout-content-page-editor-web/main/utils/getGridDefinition';
 import getPageDefinition from '../../layout-content-page-editor-web/main/utils/getPageDefinition';
 import getWidgetDefinition from '../../layout-content-page-editor-web/main/utils/getWidgetDefinition';
@@ -53,6 +54,65 @@ test.afterEach(async ({formsPage}) => {
 });
 
 test.describe('Forms widget', () => {
+	test(
+		'keeps the page scrolled to the top on reload when the form is below other content',
+		{tag: ['@LPS-177877']},
+		async ({
+			apiHelpers,
+			formBuilderPage,
+			formWidgetPage,
+			page,
+			pageEditorPage,
+			site,
+		}) => {
+			const formName = 'Form' + getRandomInt();
+
+			await formBuilderPage.publishNewForm({
+				fieldTypes: ['Text'],
+				siteUrl: site.friendlyUrlPath,
+				title: formName,
+			});
+
+			const layout = await apiHelpers.headlessDelivery.createSitePage({
+				pageDefinition: getPageDefinition([
+					getContainerDefinition({
+						fragmentStyle: {minHeight: '2000px'},
+						id: getRandomString(),
+					}),
+					getWidgetDefinition({
+						id: getRandomString(),
+						widgetName:
+							'com_liferay_dynamic_data_mapping_form_web_portlet_DDMFormPortlet',
+					}),
+				]),
+				siteId: site.id,
+				title: getRandomString(),
+			});
+
+			await test.step('select the form in the widget and publish the page', async () => {
+				await pageEditorPage.goto(layout, site.friendlyUrlPath);
+
+				await formWidgetPage.setFormWidgetConfiguration(formName);
+
+				await pageEditorPage.publishPage();
+			});
+
+			await test.step('open the page and reload it', async () => {
+				await page.goto(
+					`/web${site.friendlyUrlPath}${layout.friendlyUrlPath}`
+				);
+
+				await page.reload();
+
+				await expect(page.getByText(formName)).toBeVisible();
+
+				await expect(page.getByLabel('Text')).toBeAttached();
+			});
+
+			expect(await page.evaluate(() => window.scrollY)).toBe(0);
+		}
+	);
+
 	test('renders in the page builder phone preview and automatically scrolls to the first field when navigating to the next form page', async ({
 		apiHelpers,
 		formBuilderPage,
