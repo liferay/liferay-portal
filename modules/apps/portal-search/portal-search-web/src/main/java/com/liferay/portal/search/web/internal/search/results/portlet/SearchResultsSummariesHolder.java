@@ -22,7 +22,7 @@ import java.util.Objects;
 public class SearchResultsSummariesHolder implements Serializable {
 
 	public SearchResultsSummariesHolder(int capacity) {
-		_map = new LinkedHashMap<>(capacity);
+		_map = LinkedHashMap.newLinkedHashMap(capacity);
 	}
 
 	public SearchResultSummaryDisplayContext get(Document document) {

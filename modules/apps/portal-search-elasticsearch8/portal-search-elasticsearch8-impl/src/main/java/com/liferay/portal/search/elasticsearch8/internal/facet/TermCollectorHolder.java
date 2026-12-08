@@ -20,7 +20,7 @@ public class TermCollectorHolder {
 
 	public TermCollectorHolder(int size) {
 		_termCollectors = new ArrayList<>(size);
-		_termCollectorsByName = new HashMap<>(size);
+		_termCollectorsByName = HashMap.newHashMap(size);
 	}
 
 	public void add(String term, int frequency) {
