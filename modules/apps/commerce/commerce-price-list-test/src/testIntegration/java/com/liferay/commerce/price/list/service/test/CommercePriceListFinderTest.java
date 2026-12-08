@@ -18,8 +18,6 @@ import com.liferay.commerce.price.list.constants.CommercePriceListConstants;
 import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.price.list.model.CommercePriceListAccountRel;
 import com.liferay.commerce.price.list.model.CommercePriceListChannelRel;
-import com.liferay.commerce.price.list.service.CommercePriceListAccountRelLocalService;
-import com.liferay.commerce.price.list.service.CommercePriceListChannelRelLocalService;
 import com.liferay.commerce.price.list.service.CommercePriceListCommerceAccountGroupRelLocalService;
 import com.liferay.commerce.price.list.service.CommercePriceListLocalService;
 import com.liferay.commerce.price.list.service.persistence.CommercePriceListAccountRelUtil;
@@ -525,14 +523,6 @@ public class CommercePriceListFinderTest {
 	private CommerceCatalog _commerceCatalog;
 	private CommerceChannel _commerceChannel;
 	private CommerceCurrency _commerceCurrency;
-
-	@Inject
-	private CommercePriceListAccountRelLocalService
-		_commercePriceListAccountRelLocalService;
-
-	@Inject
-	private CommercePriceListChannelRelLocalService
-		_commercePriceListChannelRelLocalService;
 
 	@Inject
 	private CommercePriceListCommerceAccountGroupRelLocalService

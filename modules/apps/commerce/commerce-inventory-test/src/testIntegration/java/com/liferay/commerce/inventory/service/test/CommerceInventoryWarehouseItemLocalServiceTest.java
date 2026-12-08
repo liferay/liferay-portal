@@ -14,7 +14,6 @@ import com.liferay.commerce.product.exception.CPInstanceUnitOfMeasureKeyExceptio
 import com.liferay.commerce.product.exception.NoSuchCPInstanceUnitOfMeasureException;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CPInstanceUnitOfMeasure;
-import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.service.CPInstanceUnitOfMeasureLocalService;
 import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.commerce.test.util.CommerceInventoryTestUtil;
@@ -405,10 +404,6 @@ public class CommerceInventoryWarehouseItemLocalServiceTest {
 		_commerceInventoryWarehouseLocalService;
 
 	private CPInstance _cpInstance;
-
-	@Inject
-	private CPInstanceLocalService _cpInstanceLocalService;
-
 	private CPInstanceUnitOfMeasure _cpInstanceUnitOfMeasure;
 
 	@Inject

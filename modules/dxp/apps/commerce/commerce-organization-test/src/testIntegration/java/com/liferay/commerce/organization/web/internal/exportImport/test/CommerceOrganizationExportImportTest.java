@@ -10,10 +10,7 @@ import com.liferay.commerce.organization.constants.CommerceOrganizationPortletKe
 import com.liferay.exportimport.test.util.lar.BasePortletExportImportTestCase;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
-import com.liferay.portal.kernel.portlet.PortletPreferencesFactory;
-import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
-import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.OrganizationTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -118,15 +115,6 @@ public class CommerceOrganizationExportImportTest
 	}
 
 	@Inject
-	private LayoutLocalService _layoutLocalService;
-
-	@Inject
 	private OrganizationLocalService _organizationLocalService;
-
-	@Inject
-	private PortletPreferencesFactory _portletPreferencesFactory;
-
-	@Inject
-	private PortletPreferencesLocalService _portletPreferencesLocalService;
 
 }

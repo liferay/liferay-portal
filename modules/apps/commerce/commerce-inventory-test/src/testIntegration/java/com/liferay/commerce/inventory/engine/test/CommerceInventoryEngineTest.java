@@ -22,7 +22,6 @@ import com.liferay.commerce.inventory.model.CommerceInventoryAudit;
 import com.liferay.commerce.inventory.model.CommerceInventoryBookedQuantity;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
 import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
-import com.liferay.commerce.inventory.service.CommerceInventoryAuditLocalService;
 import com.liferay.commerce.inventory.service.CommerceInventoryBookedQuantityLocalService;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseItemLocalService;
 import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseLocalService;
@@ -37,7 +36,6 @@ import com.liferay.commerce.product.constants.CommerceChannelConstants;
 import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CommerceChannel;
-import com.liferay.commerce.product.service.CPInstanceLocalService;
 import com.liferay.commerce.product.service.CommerceChannelLocalService;
 import com.liferay.commerce.product.service.CommerceChannelRelLocalServiceUtil;
 import com.liferay.commerce.product.test.util.CPTestUtil;
@@ -1438,10 +1436,6 @@ public class CommerceInventoryEngineTest {
 	private CommerceCurrency _commerceCurrency;
 
 	@Inject
-	private CommerceInventoryAuditLocalService
-		_commerceInventoryAuditLocalService;
-
-	@Inject
 	private CommerceInventoryAuditTypeRegistry
 		_commerceInventoryAuditTypeRegistry;
 
@@ -1477,10 +1471,6 @@ public class CommerceInventoryEngineTest {
 
 	private CPInstance _cpInstance1;
 	private CPInstance _cpInstance2;
-
-	@Inject
-	private CPInstanceLocalService _cpInstanceLocalService;
-
 	private Group _group;
 	private ServiceContext _serviceContext;
 	private User _user;

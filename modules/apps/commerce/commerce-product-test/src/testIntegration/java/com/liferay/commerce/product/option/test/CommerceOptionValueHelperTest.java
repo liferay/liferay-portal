@@ -14,10 +14,8 @@ import com.liferay.commerce.product.model.CPInstance;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.option.CommerceOptionValue;
 import com.liferay.commerce.product.option.CommerceOptionValueHelper;
-import com.liferay.commerce.product.service.CPDefinitionLocalService;
 import com.liferay.commerce.product.service.CPDefinitionOptionRelLocalServiceUtil;
 import com.liferay.commerce.product.service.CPDefinitionOptionValueRelLocalServiceUtil;
-import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalServiceUtil;
 import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.petra.string.StringBundler;
@@ -289,12 +287,6 @@ public class CommerceOptionValueHelperTest {
 	private CommerceCatalog _commerceCatalog;
 
 	@Inject
-	private CommerceCatalogLocalService _commerceCatalogLocalService;
-
-	@Inject
 	private CommerceOptionValueHelper _commerceOptionValueHelper;
-
-	@Inject
-	private CPDefinitionLocalService _cpDefinitionLocalService;
 
 }

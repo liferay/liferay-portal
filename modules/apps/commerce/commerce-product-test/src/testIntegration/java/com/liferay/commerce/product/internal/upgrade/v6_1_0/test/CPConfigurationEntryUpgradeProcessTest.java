@@ -12,8 +12,6 @@ import com.liferay.commerce.product.model.CPDefinition;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CPConfigurationEntryLocalService;
 import com.liferay.commerce.product.service.CPConfigurationListLocalService;
-import com.liferay.commerce.product.service.CPDefinitionSpecificationOptionValueLocalService;
-import com.liferay.commerce.product.service.CPSpecificationOptionLocalService;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
 import com.liferay.commerce.product.test.util.CPTestUtil;
 import com.liferay.commerce.product.type.simple.constants.SimpleCPTypeConstants;
@@ -143,14 +141,6 @@ public class CPConfigurationEntryUpgradeProcessTest {
 
 	@Inject
 	private CPConfigurationListLocalService _cpConfigurationListLocalService;
-
-	@Inject
-	private CPDefinitionSpecificationOptionValueLocalService
-		_cpDefinitionSpecificationOptionValueLocalService;
-
-	@Inject
-	private CPSpecificationOptionLocalService
-		_cpSpecificationOptionLocalService;
 
 	@Inject
 	private Portal _portal;

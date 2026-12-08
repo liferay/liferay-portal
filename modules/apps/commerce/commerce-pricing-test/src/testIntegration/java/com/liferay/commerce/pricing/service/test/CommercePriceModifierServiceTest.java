@@ -11,7 +11,6 @@ import com.liferay.commerce.currency.test.util.CommerceCurrencyTestUtil;
 import com.liferay.commerce.price.list.model.CommercePriceList;
 import com.liferay.commerce.pricing.constants.CommercePriceModifierConstants;
 import com.liferay.commerce.pricing.model.CommercePriceModifier;
-import com.liferay.commerce.pricing.service.CommercePriceModifierLocalService;
 import com.liferay.commerce.pricing.service.CommercePriceModifierService;
 import com.liferay.commerce.product.model.CommerceCatalog;
 import com.liferay.commerce.product.service.CommerceCatalogLocalService;
@@ -518,10 +517,6 @@ public class CommercePriceModifierServiceTest {
 
 	private CommerceCurrency _commerceCurrency;
 	private CommercePriceList _commercePriceList;
-
-	@Inject
-	private CommercePriceModifierLocalService
-		_commercePriceModifierLocalService;
 
 	@Inject
 	private CommercePriceModifierService _commercePriceModifierService;

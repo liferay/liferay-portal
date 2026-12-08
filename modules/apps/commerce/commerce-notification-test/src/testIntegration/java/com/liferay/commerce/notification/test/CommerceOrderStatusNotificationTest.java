@@ -20,7 +20,6 @@ import com.liferay.commerce.model.CommerceOrder;
 import com.liferay.commerce.model.CommerceOrderItem;
 import com.liferay.commerce.model.CommerceShipment;
 import com.liferay.commerce.notification.model.CommerceNotificationTemplate;
-import com.liferay.commerce.notification.service.CommerceNotificationQueueEntryLocalService;
 import com.liferay.commerce.notification.service.CommerceNotificationTemplateLocalService;
 import com.liferay.commerce.notification.service.CommerceNotificationTemplateLocalServiceUtil;
 import com.liferay.commerce.notification.test.util.CommerceNotificationQueueEntryTestUtil;
@@ -297,10 +296,6 @@ public class CommerceOrderStatusNotificationTest {
 	@Inject
 	private CommerceInventoryWarehouseLocalService
 		_commerceInventoryWarehouseLocalService;
-
-	@Inject
-	private CommerceNotificationQueueEntryLocalService
-		_commerceNotificationQueueEntryLocalService;
 
 	private List<CommerceNotificationTemplate>
 		_commerceNotificationTemplateList;
