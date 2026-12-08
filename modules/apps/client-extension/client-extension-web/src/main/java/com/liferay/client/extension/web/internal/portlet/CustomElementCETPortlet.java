@@ -33,6 +33,8 @@ import java.io.PrintWriter;
 import java.util.Dictionary;
 import java.util.Map;
 import java.util.Properties;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * @author Iván Zaera Avellón
@@ -139,8 +141,14 @@ public class CustomElementCETPortlet extends BaseCETPortlet<CustomElementCET> {
 		}
 
 		for (Map.Entry<Object, Object> entry : properties.entrySet()) {
+			String name = (String)entry.getKey();
+
+			if (!_isValidAttributeName(name)) {
+				continue;
+			}
+
 			printWriter.print(StringPool.SPACE);
-			printWriter.print(entry.getKey());
+			printWriter.print(name);
 			printWriter.print("=\"");
 			printWriter.print(
 				StringUtil.replace(
@@ -153,6 +161,18 @@ public class CustomElementCETPortlet extends BaseCETPortlet<CustomElementCET> {
 		printWriter.print(StringPool.GREATER_THAN);
 
 		printWriter.flush();
+	}
+
+	private boolean _isValidAttributeName(String name) {
+		Matcher matcher = _attributeNamePattern.matcher(name);
+
+		if (!matcher.matches() ||
+			StringUtil.startsWith(StringUtil.toLowerCase(name), "on")) {
+
+			return false;
+		}
+
+		return true;
 	}
 
 	private String[] _prepareURLs(long lastModified, String[] urls) {
@@ -183,6 +203,9 @@ public class CustomElementCETPortlet extends BaseCETPortlet<CustomElementCET> {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		CustomElementCETPortlet.class);
+
+	private static final Pattern _attributeNamePattern = Pattern.compile(
+		"[a-zA-Z_][a-zA-Z0-9_.:-]*");
 
 	private final String _panelCategoryKey;
 	private final Portal _portal;
