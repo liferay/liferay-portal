@@ -9,12 +9,14 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.mail.kernel.model.FileAttachment;
 import com.liferay.mail.kernel.model.MailMessage;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.messaging.BaseMessageListener;
 import com.liferay.portal.kernel.messaging.DestinationNames;
 import com.liferay.portal.kernel.messaging.Message;
 import com.liferay.portal.kernel.messaging.MessageListener;
 import com.liferay.portal.kernel.test.AssertUtils;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -22,7 +24,9 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.reports.engine.console.exception.NoSuchEntryException;
 import com.liferay.portal.reports.engine.console.model.Definition;
+import com.liferay.portal.reports.engine.console.model.Entry;
 import com.liferay.portal.reports.engine.console.service.DefinitionLocalServiceUtil;
 import com.liferay.portal.reports.engine.console.service.EntryLocalServiceUtil;
 import com.liferay.portal.test.mail.MailServiceTestUtil;
@@ -115,6 +119,31 @@ public class EntryLocalServiceTest {
 		finally {
 			serviceRegistration.unregister();
 		}
+	}
+
+	@Test
+	@TestInfo("LPD-119774")
+	public void testSendEmails() throws Exception {
+		Definition definition = _addDefinition();
+
+		Entry entry = EntryLocalServiceUtil.addEntry(
+			TestPropsValues.getUserId(), TestPropsValues.getGroupId(),
+			definition.getDefinitionId(), "txt", false, null, null, false,
+			StringPool.BLANK, StringPool.BLANK, StringPool.BLANK,
+			StringPool.BLANK, StringPool.BLANK, RandomTestUtil.randomString(),
+			StringPool.BLANK, ServiceContextTestUtil.getServiceContext());
+
+		String fileName = RandomTestUtil.randomString();
+
+		AssertUtils.assertFailure(
+			NoSuchEntryException.class,
+			StringBundler.concat(
+				"Attachment ", fileName, " was not found for entry ",
+				entry.getEntryId()),
+			() -> EntryLocalServiceUtil.sendEmails(
+				entry.getEntryId(), fileName,
+				new String[] {RandomTestUtil.randomString() + "@liferay.com"},
+				false));
 	}
 
 	private Definition _addDefinition() throws Exception {
