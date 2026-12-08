@@ -143,17 +143,9 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 			Long objectEntryId, String emailAddress)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			objectEntryId);
-
-		return CollaboratorUtil.getCollaboratorByEmailAddress(
-			contextAcceptLanguage, objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), contextCompany.getCompanyId(),
-			_collaboratorDTOConverter, _dtoConverterRegistry, emailAddress,
-			_sharingEntryService, _ticketLocalService, contextUriInfo,
-			contextUser, _userLocalService);
+		return _getCollaboratorByEmailAddress(
+			emailAddress,
+			_objectEntryLocalService.getObjectEntry(objectEntryId));
 	}
 
 	@Override
@@ -199,20 +191,8 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 				String emailAddress)
 		throws Exception {
 
-		ObjectEntry objectEntry = _objectEntryLocalService.getObjectEntry(
-			externalReferenceCode,
-			CollaboratorUtil.getGroupId(
-				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
-			_objectDefinition.getObjectDefinitionId());
-
-		return CollaboratorUtil.getCollaboratorByEmailAddress(
-			contextAcceptLanguage, objectEntry.getModelClassName(),
-			_classNameLocalService.getClassNameId(
-				objectEntry.getModelClassName()),
-			objectEntry.getObjectEntryId(), contextCompany.getCompanyId(),
-			_collaboratorDTOConverter, _dtoConverterRegistry, emailAddress,
-			_sharingEntryService, _ticketLocalService, contextUriInfo,
-			contextUser, _userLocalService);
+		return _getCollaboratorByEmailAddress(
+			emailAddress, _getObjectEntry(externalReferenceCode, scopeKey));
 	}
 
 	@Override
@@ -411,6 +391,31 @@ public class CollaboratorResourceImpl extends BaseCollaboratorResourceImpl {
 
 	public void setObjectDefinition(ObjectDefinition objectDefinition) {
 		_objectDefinition = objectDefinition;
+	}
+
+	private Collaborator _getCollaboratorByEmailAddress(
+			String emailAddress, ObjectEntry objectEntry)
+		throws Exception {
+
+		return CollaboratorUtil.getCollaboratorByEmailAddress(
+			contextAcceptLanguage, objectEntry.getModelClassName(),
+			_classNameLocalService.getClassNameId(
+				objectEntry.getModelClassName()),
+			objectEntry.getObjectEntryId(), contextCompany.getCompanyId(),
+			_collaboratorDTOConverter, _dtoConverterRegistry, emailAddress,
+			_sharingEntryService, _ticketLocalService, contextUriInfo,
+			contextUser, _userLocalService);
+	}
+
+	private ObjectEntry _getObjectEntry(
+			String externalReferenceCode, String scopeKey)
+		throws Exception {
+
+		return _objectEntryLocalService.getObjectEntry(
+			externalReferenceCode,
+			CollaboratorUtil.getGroupId(
+				contextCompany.getCompanyId(), _groupLocalService, scopeKey),
+			_objectDefinition.getObjectDefinitionId());
 	}
 
 	private void _initThemeDisplay(long groupId) throws Exception {
