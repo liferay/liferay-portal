@@ -6,6 +6,7 @@
 package com.liferay.object.internal.system.info.item.provider.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.info.exception.NoSuchInfoItemException;
 import com.liferay.info.item.ClassPKInfoItemIdentifier;
 import com.liferay.info.item.ERCInfoItemIdentifier;
 import com.liferay.info.item.InfoItemServiceRegistry;
@@ -21,10 +22,13 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -72,6 +76,7 @@ public class SystemObjectEntryInfoItemObjectProviderTest {
 	}
 
 	@Test
+	@TestInfo("LPD-119778")
 	public void testGetInfoItem() throws Exception {
 		ObjectDefinition objectDefinition =
 			_objectDefinitionLocalService.fetchObjectDefinition(
@@ -122,6 +127,22 @@ public class SystemObjectEntryInfoItemObjectProviderTest {
 				externalReferenceCode, _group.getExternalReferenceCode()));
 
 		_assertValues(systemObjectEntry.getValues());
+
+		User user = UserTestUtil.addUser();
+
+		UserTestUtil.setUser(user);
+
+		Assert.assertThrows(
+			NoSuchInfoItemException.class,
+			() -> infoItemObjectProvider.getInfoItem(
+				new ClassPKInfoItemIdentifier(userId)));
+		Assert.assertThrows(
+			NoSuchInfoItemException.class,
+			() -> infoItemObjectProvider.getInfoItem(
+				_group.getGroupId(),
+				new ERCInfoItemIdentifier(externalReferenceCode)));
+
+		_userLocalService.deleteUser(user);
 	}
 
 	private void _assertValues(Map<String, Object> values) {
@@ -166,5 +187,8 @@ public class SystemObjectEntryInfoItemObjectProviderTest {
 	@Inject
 	private SystemObjectDefinitionManagerRegistry
 		_systemObjectDefinitionManagerRegistry;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }
