@@ -28,3 +28,9 @@ rules:
         verbs:
             -   get
             -   list
+    -   apiGroups:
+            -   liferay.com
+        resources:
+            -   liferayinfrastructures/finalizers
+        verbs:
+            -   update
