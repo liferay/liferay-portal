@@ -27,7 +27,6 @@ import com.liferay.portal.kernel.scheduler.Trigger;
 import com.liferay.portal.kernel.scheduler.TriggerFactory;
 import com.liferay.portal.kernel.scheduler.messaging.SchedulerResponse;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -318,9 +317,6 @@ public class QuartzUpgradeProcessTest {
 
 	@DeleteAfterTestRun
 	private Company _company;
-
-	@Inject
-	private CompanyLocalService _companyLocalService;
 
 	@DeleteAfterTestRun
 	private CTCollection _ctCollection;

@@ -11,7 +11,6 @@ import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.util.PropsValues;
-import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.nio.charset.Charset;
@@ -34,7 +33,6 @@ import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.service.cm.Configuration;
-import org.osgi.service.cm.ConfigurationAdmin;
 
 /**
  * @author Matthew Tambara
@@ -119,10 +117,6 @@ public class FileInstallCfgTest {
 	private static boolean _originalModuleFrameworkFileInstallCfgEnabled;
 
 	private Configuration _configuration;
-
-	@Inject
-	private ConfigurationAdmin _configurationAdmin;
-
 	private Path _configurationPath;
 
 }

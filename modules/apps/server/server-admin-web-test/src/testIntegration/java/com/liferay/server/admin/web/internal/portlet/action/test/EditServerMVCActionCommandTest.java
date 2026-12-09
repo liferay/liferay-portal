@@ -37,14 +37,11 @@ import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
-import com.liferay.portal.kernel.security.permission.PermissionCheckerFactory;
 import com.liferay.portal.kernel.security.permission.wrapper.PermissionCheckerWrapper;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutBranchLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.LayoutRevisionLocalService;
 import com.liferay.portal.kernel.service.LayoutSetBranchLocalService;
-import com.liferay.portal.kernel.service.PortalPreferencesLocalService;
 import com.liferay.portal.kernel.service.PortletPreferenceValueLocalService;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.servlet.HttpMethods;
@@ -665,9 +662,6 @@ public class EditServerMVCActionCommandTest {
 		"updatePortalProperties", "verifyDatabaseState"
 	};
 
-	@Inject
-	private CompanyLocalService _companyLocalService;
-
 	@DeleteAfterTestRun
 	private CTCollection _ctCollection;
 
@@ -703,13 +697,7 @@ public class EditServerMVCActionCommandTest {
 	private MVCActionCommand _mvcActionCommand;
 
 	@Inject
-	private PermissionCheckerFactory _permissionCheckerFactory;
-
-	@Inject
 	private Portal _portal;
-
-	@Inject
-	private PortalPreferencesLocalService _portalPreferencesLocalService;
 
 	@Inject
 	private PortletPreferenceValueLocalService

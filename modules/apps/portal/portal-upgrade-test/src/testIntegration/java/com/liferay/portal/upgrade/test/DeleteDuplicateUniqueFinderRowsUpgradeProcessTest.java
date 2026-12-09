@@ -18,7 +18,6 @@ import com.liferay.portal.kernel.model.PortalPreferences;
 import com.liferay.portal.kernel.model.PortletItem;
 import com.liferay.portal.kernel.model.Ticket;
 import com.liferay.portal.kernel.service.ClassNameLocalServiceUtil;
-import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.PortalPreferencesLocalService;
 import com.liferay.portal.kernel.service.PortletItemLocalService;
 import com.liferay.portal.kernel.service.TicketLocalService;
@@ -297,9 +296,6 @@ public class DeleteDuplicateUniqueFinderRowsUpgradeProcessTest {
 	private static Connection _connection;
 	private static DB _db;
 	private static DBInspector _dbInspector;
-
-	@Inject
-	private CompanyLocalService _companyLocalService;
 
 	@Inject
 	private PortalPreferencesLocalService _portalPreferencesLocalService;

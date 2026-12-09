@@ -9,7 +9,6 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
@@ -312,9 +311,6 @@ public class PortalImplTest {
 
 	@Inject
 	private GroupLocalService _groupLocalService;
-
-	@Inject
-	private Language _language;
 
 	@Inject
 	private LayoutLocalService _layoutLocalService;

@@ -6,12 +6,10 @@
 package com.liferay.portal.osgi.web.portlet.container.embedded.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
-import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.LayoutTypePortlet;
 import com.liferay.portal.kernel.portlet.PortletURLFactory;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
-import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -243,9 +241,6 @@ public class EmbeddedPortletWhenEmbeddingPortletUsingRuntimeTagTest
 		}
 	}
 
-	@Inject
-	private Language _language;
-
 	private String[] _layoutStaticPortletsAll;
 	private LayoutTypePortlet _layoutTypePortlet;
 
@@ -254,8 +249,5 @@ public class EmbeddedPortletWhenEmbeddingPortletUsingRuntimeTagTest
 
 	@Inject
 	private PortletURLFactory _portletURLFactory;
-
-	@Inject
-	private UserLocalService _userLocalService;
 
 }

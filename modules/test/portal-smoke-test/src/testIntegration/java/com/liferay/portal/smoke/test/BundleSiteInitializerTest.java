@@ -91,7 +91,6 @@ import com.liferay.headless.admin.workflow.dto.v1_0.WorkflowDefinition;
 import com.liferay.headless.admin.workflow.resource.v1_0.WorkflowDefinitionResource;
 import com.liferay.headless.commerce.admin.account.dto.v1_0.AdminAccountGroup;
 import com.liferay.headless.commerce.admin.account.resource.v1_0.AdminAccountGroupResource;
-import com.liferay.headless.commerce.admin.catalog.resource.v1_0.ProductSpecificationResource;
 import com.liferay.headless.commerce.admin.order.dto.v1_0.OrderType;
 import com.liferay.headless.commerce.admin.order.resource.v1_0.OrderTypeResource;
 import com.liferay.headless.delivery.dto.v1_0.BlogPosting;
@@ -238,8 +237,6 @@ import com.liferay.style.book.model.StyleBookEntry;
 import com.liferay.style.book.service.StyleBookEntryLocalService;
 import com.liferay.template.model.TemplateEntry;
 import com.liferay.template.service.TemplateEntryLocalService;
-
-import jakarta.servlet.ServletContext;
 
 import java.io.File;
 import java.io.IOException;
@@ -5287,10 +5284,6 @@ public class BundleSiteInitializerTest {
 	private Portal _portal;
 
 	@Inject
-	private ProductSpecificationResource.Factory
-		_productSpecificationResourceFactory;
-
-	@Inject
 	private ResourceActionLocalService _resourceActionLocalService;
 
 	@Inject
@@ -5309,9 +5302,6 @@ public class BundleSiteInitializerTest {
 	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 	private ServiceContext _serviceContext;
-
-	@Inject
-	private ServletContext _servletContext;
 
 	@Inject
 	private SiteInitializerFactory _siteInitializerFactory;

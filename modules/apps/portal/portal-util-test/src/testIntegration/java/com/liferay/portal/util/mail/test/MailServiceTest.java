@@ -10,9 +10,6 @@ import com.liferay.mail.kernel.service.MailService;
 import com.liferay.mail.settings.configuration.MailSettingCompanyConfiguration;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporarySwapper;
-import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
-import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.kernel.service.PortalPreferencesLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
@@ -148,21 +145,12 @@ public class MailServiceTest {
 	}
 
 	@Inject
-	private CompanyLocalService _companyLocalService;
-
-	@Inject
 	private ConfigurationProvider _configurationProvider;
 
 	@Inject
 	private MailService _mailService;
 
-	@Inject(filter = "mvc.command.name=/server_admin/edit_server")
-	private MVCActionCommand _mvcActionCommand;
-
 	@Inject
 	private Portal _portal;
-
-	@Inject
-	private PortalPreferencesLocalService _portalPreferencesLocalService;
 
 }

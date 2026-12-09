@@ -56,7 +56,6 @@ import org.osgi.framework.Constants;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.Version;
 import org.osgi.service.cm.Configuration;
-import org.osgi.service.cm.ConfigurationAdmin;
 
 /**
  * @author Matthew Tambara
@@ -540,9 +539,6 @@ public class FileInstallDeployTest {
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
-
-	@Inject
-	private ConfigurationAdmin _configurationAdmin;
 
 	private Group _group;
 

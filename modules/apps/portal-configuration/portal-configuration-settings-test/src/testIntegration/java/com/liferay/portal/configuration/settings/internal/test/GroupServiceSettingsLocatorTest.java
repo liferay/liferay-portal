@@ -7,14 +7,9 @@ package com.liferay.portal.configuration.settings.internal.test;
 
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 import com.liferay.portal.configuration.settings.internal.constants.SettingsLocatorTestConstants;
-import com.liferay.portal.kernel.model.PortletPreferences;
 import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
-import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -79,9 +74,5 @@ public class GroupServiceSettingsLocatorTest
 			groupPortletPreferencesValue,
 			getSettingsValue(SettingsLocatorTestConstants.TEST_KEY));
 	}
-
-	@DeleteAfterTestRun
-	private final List<PortletPreferences> _portletPreferencesList =
-		new ArrayList<>();
 
 }
