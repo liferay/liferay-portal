@@ -88,7 +88,8 @@ export interface IFrontendDataSetContext {
 	portletId?: string;
 	requestPage?: (
 		page: number,
-		signal?: AbortSignal
+		signal?: AbortSignal,
+		pageSize?: number
 	) => Promise<IDataSetPageData>;
 	saveDataSetUserConfigurationURL?: string;
 	searchAsYouType: boolean;

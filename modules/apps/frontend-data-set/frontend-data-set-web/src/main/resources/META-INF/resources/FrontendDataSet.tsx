@@ -788,7 +788,8 @@ const FrontendDataSetContent = ({
 		(
 			signal?: AbortSignal,
 			page = pageNumber,
-			trackedIdRef = requestIdRef
+			trackedIdRef = requestIdRef,
+			pageSize?: number
 		) => {
 			if (!apiURL) {
 				return;
@@ -809,7 +810,7 @@ const FrontendDataSetContent = ({
 				additionalAPIURLParameters,
 				apiURL,
 				currentURL,
-				delta: paginationDelta,
+				delta: pageSize ?? paginationDelta,
 				odataFiltersStrings: activeFiltersOdataStrings,
 				page,
 				searchParam: unfrozenGlobalFDSState.search.query,
@@ -1542,8 +1543,26 @@ const FrontendDataSetContent = ({
 	// stale whether a newer page request or a reload superseded the page.
 
 	const requestPage = useCallback(
-		(page: number, signal?: AbortSignal): Promise<IDataSetPageData> => {
-			const request = requestData(signal, page, requestPageIdRef);
+		(
+			page: number,
+			signal?: AbortSignal,
+			pageSize?: number
+		): Promise<IDataSetPageData> => {
+			if (
+				pageSize !== undefined &&
+				(!Number.isInteger(pageSize) || pageSize < 1)
+			) {
+				return Promise.reject(
+					new Error('The page size must be a positive integer')
+				);
+			}
+
+			const request = requestData(
+				signal,
+				page,
+				requestPageIdRef,
+				pageSize
+			);
 
 			return request
 				? request.then(({data, stale}) => ({

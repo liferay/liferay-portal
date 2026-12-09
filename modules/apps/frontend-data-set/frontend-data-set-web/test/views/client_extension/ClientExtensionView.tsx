@@ -362,7 +362,11 @@ describe('ClientExtensionView page loading', () => {
 	const renderPageView = ({
 		requestPage,
 	}: {
-		requestPage?: (page: number) => Promise<typeof PAGE>;
+		requestPage?: (
+			page: number,
+			signal?: AbortSignal,
+			pageSize?: number
+		) => Promise<typeof PAGE>;
 	}) => {
 		const update = jest.fn();
 		const visualizationMode = jest.fn(() => ({destroy, update}));
@@ -421,7 +425,7 @@ describe('ClientExtensionView page loading', () => {
 
 		const page = await getLastArgs(update).loadPage(2);
 
-		expect(requestPage).toHaveBeenCalledWith(2);
+		expect(requestPage).toHaveBeenCalledWith(2, undefined, undefined);
 		expect(page).toEqual({
 			items: PAGE.items,
 			lastPage: 2,
@@ -429,6 +433,16 @@ describe('ClientExtensionView page loading', () => {
 			total: 3,
 		});
 		expect(getLastArgs(update).items).toEqual(ITEMS);
+	});
+
+	it('lets the client extension ask for a page size of its own', async () => {
+		const requestPage = jest.fn().mockResolvedValue(PAGE);
+
+		const {update} = renderPageView({requestPage});
+
+		await getLastArgs(update).loadPage(1, {pageSize: 100});
+
+		expect(requestPage).toHaveBeenCalledWith(1, undefined, 100);
 	});
 
 	it('rejects when the data set cannot load pages', async () => {
