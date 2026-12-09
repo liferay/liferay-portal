@@ -134,7 +134,7 @@ public class MappingsHelper {
 							indexName)));
 
 			Map<String, IndexMappingRecord> indexMappingRecords =
-				getMappingResponse.result();
+				getMappingResponse.mappings();
 
 			IndexMappingRecord indexMappingRecord = indexMappingRecords.get(
 				indexName);

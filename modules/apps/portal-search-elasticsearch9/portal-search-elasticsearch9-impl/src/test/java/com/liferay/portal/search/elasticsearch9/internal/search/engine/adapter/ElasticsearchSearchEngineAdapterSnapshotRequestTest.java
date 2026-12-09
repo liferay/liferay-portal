@@ -158,7 +158,8 @@ public class ElasticsearchSearchEngineAdapterSnapshotRequestTest {
 		GetRepositoryResponse getRepositoryResponse = _getGetRepositoryResponse(
 			new String[] {repositoryName});
 
-		Map<String, Repository> repositories = getRepositoryResponse.result();
+		Map<String, Repository> repositories =
+			getRepositoryResponse.repositories();
 
 		Assert.assertEquals(
 			"Expected 1 RepositoryMetadata", 1, repositories.size());

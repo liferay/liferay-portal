@@ -11,9 +11,9 @@ import co.elastic.clients.elasticsearch.core.MsearchResponse;
 import co.elastic.clients.elasticsearch.core.SearchRequest;
 import co.elastic.clients.elasticsearch.core.msearch.MultiSearchItem;
 import co.elastic.clients.elasticsearch.core.msearch.MultiSearchResponseItem;
-import co.elastic.clients.elasticsearch.core.msearch.MultisearchBody;
 import co.elastic.clients.elasticsearch.core.msearch.MultisearchHeader;
 import co.elastic.clients.elasticsearch.core.msearch.RequestItem;
+import co.elastic.clients.elasticsearch.core.search.SearchRequestBody;
 import co.elastic.clients.json.JsonData;
 
 import com.liferay.petra.string.StringBundler;
@@ -153,7 +153,7 @@ public class MultisearchSearchRequestExecutor {
 	}
 
 	private RequestItem _toRequestItem(SearchRequest searchRequest) {
-		MultisearchBody.Builder builder = new MultisearchBody.Builder();
+		SearchRequestBody.Builder builder = new SearchRequestBody.Builder();
 
 		builder.aggregations(searchRequest.aggregations());
 		builder.from(searchRequest.from());

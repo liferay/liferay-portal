@@ -129,6 +129,8 @@ public class HitsMetadataTranslatorUtil {
 	private static SearchHit _translate(
 		String alternateUidFieldName, Hit<JsonData> hit) {
 
+		Map<String, Double> matchedQueries = hit.matchedQueries();
+
 		SearchHitBuilder searchHitBuilder = new SearchHitBuilder();
 
 		return searchHitBuilder.addHighlightFields(
@@ -142,7 +144,7 @@ public class HitsMetadataTranslatorUtil {
 		).id(
 			hit.id()
 		).matchedQueries(
-			ArrayUtil.toStringArray(hit.matchedQueries())
+			ArrayUtil.toStringArray(matchedQueries.keySet())
 		).score(
 			ConversionUtil.toFloat(hit.score(), 0.0F)
 		).sortValues(

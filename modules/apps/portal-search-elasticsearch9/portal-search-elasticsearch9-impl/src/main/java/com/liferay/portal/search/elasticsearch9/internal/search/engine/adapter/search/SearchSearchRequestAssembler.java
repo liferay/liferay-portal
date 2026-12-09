@@ -111,7 +111,7 @@ public class SearchSearchRequestAssembler {
 			innerHit -> {
 				InnerHits.Builder innerHitBuilder = new InnerHits.Builder(
 				).fields(
-					innerHit.getName()
+					fieldAndFormat -> fieldAndFormat.field(innerHit.getName())
 				);
 
 				InnerCollapse innerCollapse = innerHit.getInnerCollapse();

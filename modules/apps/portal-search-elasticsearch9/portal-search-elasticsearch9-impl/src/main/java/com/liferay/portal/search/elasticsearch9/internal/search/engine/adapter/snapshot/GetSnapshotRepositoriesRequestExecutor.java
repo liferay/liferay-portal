@@ -51,7 +51,7 @@ public class GetSnapshotRepositoriesRequestExecutor {
 			getSnapshotRepositoriesRequest);
 
 		MapUtil.isNotEmptyForEach(
-			getRepositoryResponse.result(),
+			getRepositoryResponse.repositories(),
 			(name, repository) -> {
 				Repository.Kind kind = repository._kind();
 				SharedFileSystemRepository sharedFileSystemRepository =

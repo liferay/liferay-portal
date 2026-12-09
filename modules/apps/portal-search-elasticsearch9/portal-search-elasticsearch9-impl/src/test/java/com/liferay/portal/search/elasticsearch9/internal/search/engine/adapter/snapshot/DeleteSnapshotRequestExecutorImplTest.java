@@ -10,6 +10,8 @@ import com.liferay.portal.search.elasticsearch9.internal.search.engine.adapter.i
 import com.liferay.portal.search.engine.adapter.snapshot.DeleteSnapshotRequest;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.util.Arrays;
+
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
@@ -55,7 +57,7 @@ public class DeleteSnapshotRequestExecutorImplTest {
 			deleteSnapshotRequest.getRepositoryName(),
 			elasticsearchDeleteSnapshotRequest.repository());
 		Assert.assertEquals(
-			deleteSnapshotRequest.getSnapshotName(),
+			Arrays.asList(deleteSnapshotRequest.getSnapshotName()),
 			elasticsearchDeleteSnapshotRequest.snapshot());
 	}
 

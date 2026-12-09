@@ -179,7 +179,7 @@ public class CompanyIndexHelper {
 				)));
 
 		List<String> indexNames = ListUtil.fromMapKeys(
-			getAliasResponse.result());
+			getAliasResponse.aliases());
 
 		if (indexNames.isEmpty()) {
 			return null;

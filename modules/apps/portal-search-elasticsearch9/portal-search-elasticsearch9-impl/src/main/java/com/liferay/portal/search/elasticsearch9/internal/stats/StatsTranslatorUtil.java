@@ -18,6 +18,7 @@ import co.elastic.clients.elasticsearch._types.aggregations.SumAggregate;
 import co.elastic.clients.elasticsearch._types.aggregations.ValueCountAggregate;
 import co.elastic.clients.elasticsearch.core.SearchRequest;
 
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.search.stats.StatsRequest;
 import com.liferay.portal.search.stats.StatsResponse;
 import com.liferay.portal.search.stats.StatsResponseBuilder;
@@ -137,7 +138,8 @@ public class StatsTranslatorUtil {
 
 			ValueCountAggregate valueCountAggregate = aggregate.valueCount();
 
-			statsResponseBuilder.count((long)valueCountAggregate.value());
+			statsResponseBuilder.count(
+				GetterUtil.getLong(valueCountAggregate.value()));
 		}
 
 		statsResponseBuilder.field(field);

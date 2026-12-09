@@ -44,7 +44,7 @@ public class GetIndexIndexRequestExecutor {
 		GetIndexResponse getIndexResponse = _getGetIndexResponse(
 			getIndexIndexRequest, createGetIndexRequest(getIndexIndexRequest));
 
-		Map<String, IndexState> indexStates = getIndexResponse.result();
+		Map<String, IndexState> indexStates = getIndexResponse.indices();
 
 		getIndexIndexResponse.setIndexNames(
 			ArrayUtil.toStringArray(indexStates.keySet()));

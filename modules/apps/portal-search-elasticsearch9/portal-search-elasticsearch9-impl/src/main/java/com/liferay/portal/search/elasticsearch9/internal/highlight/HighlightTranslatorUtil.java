@@ -13,6 +13,7 @@ import co.elastic.clients.elasticsearch.core.search.HighlighterFragmenter;
 import co.elastic.clients.elasticsearch.core.search.HighlighterOrder;
 import co.elastic.clients.elasticsearch.core.search.HighlighterTagsSchema;
 import co.elastic.clients.elasticsearch.core.search.HighlighterType;
+import co.elastic.clients.util.NamedValue;
 
 import com.liferay.portal.kernel.search.highlight.HighlightUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -62,8 +63,9 @@ public class HighlightTranslatorUtil {
 
 		for (FieldConfig fieldConfig : highlight.getFieldConfigs()) {
 			builder.fields(
-				fieldConfig.getFieldName(),
-				_translateFieldConfigs(fieldConfig));
+				NamedValue.of(
+					fieldConfig.getFieldName(),
+					_translateFieldConfigs(fieldConfig)));
 		}
 
 		if (highlight.getFragmenter() != null) {
@@ -137,13 +139,14 @@ public class HighlightTranslatorUtil {
 
 		for (String highlightFieldName : highlightFieldNames) {
 			builder.fields(
-				highlightFieldName,
-				HighlightField.of(
-					highlightField -> highlightField.fragmentSize(
-						highlightFragmentSize
-					).numberOfFragments(
-						numberOfFragments
-					)));
+				NamedValue.of(
+					highlightFieldName,
+					HighlightField.of(
+						highlightField -> highlightField.fragmentSize(
+							highlightFragmentSize
+						).numberOfFragments(
+							numberOfFragments
+						))));
 		}
 
 		if (highlightQuery != null) {

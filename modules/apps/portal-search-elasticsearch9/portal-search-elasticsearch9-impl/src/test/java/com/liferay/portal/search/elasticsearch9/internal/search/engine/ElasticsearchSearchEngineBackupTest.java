@@ -168,7 +168,7 @@ public class ElasticsearchSearchEngineBackupTest {
 				elasticsearchCatClient.repositories();
 
 			List<RepositoriesRecord> repositoriesRecords =
-				repositoriesResponse.valueBody();
+				repositoriesResponse.repositories();
 
 			for (RepositoriesRecord repositoriesRecord : repositoriesRecords) {
 				if (Objects.equals(

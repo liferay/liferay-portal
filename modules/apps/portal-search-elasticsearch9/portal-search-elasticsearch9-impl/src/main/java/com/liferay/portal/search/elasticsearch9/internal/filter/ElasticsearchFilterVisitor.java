@@ -25,6 +25,7 @@ import co.elastic.clients.elasticsearch._types.query_dsl.TermRangeQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.TermsSetQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.UntypedRangeQuery;
 
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.search.BooleanClause;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.DateRangeTermFilter;
@@ -322,7 +323,9 @@ public class ElasticsearchFilterVisitor implements FilterVisitor<QueryVariant> {
 			builder::minimumShouldMatchField,
 			termsSetFilter.getMinimumShouldMatchField());
 
-		builder.terms(termsSetFilter.getValues());
+		builder.terms(
+			TransformUtil.transform(
+				termsSetFilter.getValues(), FieldValue::of));
 
 		return builder.build();
 	}

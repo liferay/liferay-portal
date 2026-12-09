@@ -52,7 +52,7 @@ public class ElasticsearchIndexInformation implements IndexInformation {
 				GetIndexRequest.of(
 					getIndexRequest -> getIndexRequest.index(indexName)));
 
-			Map<String, IndexState> indexStates = getIndexResponse.result();
+			Map<String, IndexState> indexStates = getIndexResponse.indices();
 
 			for (Map.Entry<String, IndexState> entry : indexStates.entrySet()) {
 				IndexState indexState = entry.getValue();
@@ -82,7 +82,7 @@ public class ElasticsearchIndexInformation implements IndexInformation {
 				GetIndexRequest.of(
 					getIndexRequest -> getIndexRequest.index(StringPool.STAR)));
 
-			Map<String, IndexState> indexStates = getIndexResponse.result();
+			Map<String, IndexState> indexStates = getIndexResponse.indices();
 
 			Set<String> indexNames = indexStates.keySet();
 

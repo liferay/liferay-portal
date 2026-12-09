@@ -12,6 +12,7 @@ import co.elastic.clients.elasticsearch.core.search.HighlightField;
 import co.elastic.clients.elasticsearch.core.search.HighlighterEncoder;
 import co.elastic.clients.elasticsearch.core.search.HighlighterFragmenter;
 import co.elastic.clients.elasticsearch.core.search.HighlighterOrder;
+import co.elastic.clients.util.NamedValue;
 
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -394,7 +395,14 @@ public class HighlightTranslatorUtilTest {
 			elasticSearchHighlight,
 		Highlight highlight) {
 
-		Map<String, HighlightField> fields = elasticSearchHighlight.fields();
+		Map<String, HighlightField> fields = new HashMap<>();
+
+		for (NamedValue<HighlightField> namedValue :
+				elasticSearchHighlight.fields()) {
+
+			fields.put(namedValue.name(), namedValue.value());
+		}
+
 		List<FieldConfig> fieldConfigs = highlight.getFieldConfigs();
 
 		Assert.assertEquals(

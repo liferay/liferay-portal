@@ -27,7 +27,8 @@ public class ScriptTranslatorUtil {
 		if (scriptType == null) {
 			return co.elastic.clients.elasticsearch._types.Script.of(
 				elasticsearchScript -> elasticsearchScript.source(
-					script.getIdOrCode()));
+					scriptSource -> scriptSource.scriptString(
+						script.getIdOrCode())));
 		}
 
 		if (scriptType == ScriptType.INLINE) {
@@ -39,7 +40,8 @@ public class ScriptTranslatorUtil {
 				).params(
 					_translateParams(script.getParameters())
 				).source(
-					script.getIdOrCode()
+					scriptSource -> scriptSource.scriptString(
+						script.getIdOrCode())
 				));
 		}
 

@@ -241,10 +241,11 @@ public class ElasticsearchSuggesterTranslator
 		builder.query(
 			PhraseSuggestCollateQuery.of(
 				phraseSuggestCollateQuery -> phraseSuggestCollateQuery.source(
-					JsonpUtil.toString(
-						new Query(
-							ElasticsearchQueryVisitor.INSTANCE.translate(
-								collate.getQuery()))))));
+					scriptSource -> scriptSource.scriptString(
+						JsonpUtil.toString(
+							new Query(
+								ElasticsearchQueryVisitor.INSTANCE.translate(
+									collate.getQuery())))))));
 
 		return builder.build();
 	}

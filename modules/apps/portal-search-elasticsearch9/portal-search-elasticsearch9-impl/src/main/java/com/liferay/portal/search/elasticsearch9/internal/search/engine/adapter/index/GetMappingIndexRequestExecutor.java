@@ -41,7 +41,7 @@ public class GetMappingIndexRequestExecutor {
 			createGetMappingRequest(getMappingIndexRequest));
 
 		Map<String, IndexMappingRecord> indexMappingRecords =
-			getMappingResponse.result();
+			getMappingResponse.mappings();
 
 		Map<String, String> indexMappings = new HashMap<>();
 

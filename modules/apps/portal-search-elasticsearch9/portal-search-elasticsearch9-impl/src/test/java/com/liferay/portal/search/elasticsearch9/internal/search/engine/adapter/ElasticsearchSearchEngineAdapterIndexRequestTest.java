@@ -557,7 +557,7 @@ public class ElasticsearchSearchEngineAdapterIndexRequestTest {
 			_INDEX_NAME);
 
 		Map<String, IndexMappingRecord> indexMappingsRecords =
-			getMappingResponse.result();
+			getMappingResponse.mappings();
 
 		IndexMappingRecord indexMappingRecord = indexMappingsRecords.get(
 			_INDEX_NAME);
@@ -600,7 +600,7 @@ public class ElasticsearchSearchEngineAdapterIndexRequestTest {
 			_getGetIndicesSettingsResponse("test_index_2");
 
 		Map<String, IndexState> indexStates =
-			getIndicesSettingsResponse.result();
+			getIndicesSettingsResponse.settings();
 
 		IndexState indexState = indexStates.get("test_index_2");
 

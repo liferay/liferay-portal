@@ -50,7 +50,7 @@ public class GetFieldMappingIndexRequestExecutor {
 				createGetFieldMappingRequest(getFieldMappingIndexRequest));
 
 		Map<String, TypeFieldMappings> typeFieldMappingsMap =
-			getFieldMappingResponse.result();
+			getFieldMappingResponse.fieldMappings();
 
 		for (Map.Entry<String, TypeFieldMappings> entry :
 				typeFieldMappingsMap.entrySet()) {

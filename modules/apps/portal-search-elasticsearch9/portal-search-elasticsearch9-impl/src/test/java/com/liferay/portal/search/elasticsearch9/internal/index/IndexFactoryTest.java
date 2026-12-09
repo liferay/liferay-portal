@@ -622,10 +622,11 @@ public class IndexFactoryTest {
 						getMappingRequest -> getMappingRequest.index(
 							indexName)));
 
-			Map<String, IndexMappingRecord> result =
-				getMappingResponse.result();
+			Map<String, IndexMappingRecord> indexMappingRecords =
+				getMappingResponse.mappings();
 
-			IndexMappingRecord indexMappingRecord = result.get(indexName);
+			IndexMappingRecord indexMappingRecord = indexMappingRecords.get(
+				indexName);
 
 			TypeMapping typeMapping = indexMappingRecord.mappings();
 
@@ -872,9 +873,10 @@ public class IndexFactoryTest {
 					getMappingRequest -> getMappingRequest.index(
 						_indexFactoryFixture.getIndexName())));
 
-		Map<String, IndexMappingRecord> result = getMappingResponse.result();
+		Map<String, IndexMappingRecord> indexMappingRecords =
+			getMappingResponse.mappings();
 
-		IndexMappingRecord indexMappingRecord = result.get(
+		IndexMappingRecord indexMappingRecord = indexMappingRecords.get(
 			_indexFactoryFixture.getIndexName());
 
 		TypeMapping typeMapping = indexMappingRecord.mappings();

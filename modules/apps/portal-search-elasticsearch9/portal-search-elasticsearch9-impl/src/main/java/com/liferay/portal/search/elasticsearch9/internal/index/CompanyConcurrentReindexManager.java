@@ -160,7 +160,7 @@ public class CompanyConcurrentReindexManager
 			GetAliasRequest.of(
 				getAliasRequest -> getAliasRequest.index(baseIndexName)));
 
-		Map<String, IndexAliases> aliases = getAliasResponse.result();
+		Map<String, IndexAliases> aliases = getAliasResponse.aliases();
 
 		if (MapUtil.isNotEmpty(aliases)) {
 			baseIndexAliasIndexNames.addAll(aliases.keySet());
