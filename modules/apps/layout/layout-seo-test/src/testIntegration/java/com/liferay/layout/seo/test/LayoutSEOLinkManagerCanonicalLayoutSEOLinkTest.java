@@ -25,6 +25,7 @@ import com.liferay.layout.display.page.constants.LayoutDisplayPageWebKeys;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
 import com.liferay.layout.page.template.test.util.DisplayPageTemplateTestUtil;
+import com.liferay.layout.seo.canonical.url.LayoutSEOCanonicalURLProvider;
 import com.liferay.layout.seo.kernel.LayoutSEOLink;
 import com.liferay.layout.seo.kernel.LayoutSEOLinkManager;
 import com.liferay.layout.seo.service.LayoutSEOEntryLocalService;
@@ -38,6 +39,8 @@ import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.model.VirtualLayoutConstants;
 import com.liferay.portal.kernel.model.impl.VirtualLayout;
 import com.liferay.portal.kernel.portlet.constants.FriendlyURLResolverConstants;
@@ -55,6 +58,8 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserGroupTestUtil;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
@@ -505,6 +510,17 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 	}
 
 	@Test
+	public void testGetCanonicalLayoutURLUserGroupCustomCanonicalURLEnabled()
+		throws Exception {
+
+		_user = UserTestUtil.addUser();
+		_userGroup = UserGroupTestUtil.addUserGroup();
+
+		_testGetCanonicalLayoutURLUserGroupCustomCanonicalURLEnabled(false);
+		_testGetCanonicalLayoutURLUserGroupCustomCanonicalURLEnabled(true);
+	}
+
+	@Test
 	@TestInfo("LPD-108942")
 	public void testGetLocalizedLayoutSEOLinks() throws Exception {
 		GroupTestUtil.updateDisplaySettings(
@@ -762,6 +778,51 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 		}
 	}
 
+	private void _testGetCanonicalLayoutURLUserGroupCustomCanonicalURLEnabled(
+			boolean privateLayout)
+		throws Exception {
+
+		Group group = _userGroup.getGroup();
+
+		Layout layout = LayoutTestUtil.addTypePortletLayout(
+			group, privateLayout);
+
+		String canonicalURL = "https://" + RandomTestUtil.randomString();
+
+		_layoutSEOEntryLocalService.updateLayoutSEOEntry(
+			TestPropsValues.getUserId(), group.getGroupId(), privateLayout,
+			layout.getLayoutId(), true,
+			Collections.singletonMap(LocaleUtil.getDefault(), canonicalURL),
+			ServiceContextTestUtil.getServiceContext(group.getGroupId()));
+
+		Layout virtualLayout = new VirtualLayout(layout, _user.getGroup());
+
+		String url = _portal.getCanonicalURL(
+			RandomTestUtil.randomString(), _themeDisplay, virtualLayout, false,
+			false);
+
+		LayoutSEOLink canonicalLayoutSEOLink =
+			_layoutSEOLinkManager.getCanonicalLayoutSEOLink(
+				virtualLayout, LocaleUtil.getDefault(), url, _themeDisplay);
+
+		Assert.assertEquals(canonicalURL, canonicalLayoutSEOLink.getHref());
+
+		Map<Locale, String> canonicalURLMap =
+			_layoutSEOCanonicalURLProvider.getCanonicalURLMap(
+				virtualLayout, _themeDisplay);
+
+		Assert.assertEquals(
+			canonicalURL, canonicalURLMap.get(LocaleUtil.getDefault()));
+
+		for (LayoutSEOLink layoutSEOLink :
+				_layoutSEOLinkManager.getLocalizedLayoutSEOLinks(
+					virtualLayout, LocaleUtil.getDefault(), url,
+					Collections.singleton(LocaleUtil.getDefault()))) {
+
+			Assert.assertEquals(canonicalURL, layoutSEOLink.getHref());
+		}
+	}
+
 	private void _withLayoutSEOCompanyConfiguration(
 			UnsafeRunnable<Exception> unsafeRunnable)
 		throws Exception {
@@ -834,6 +895,9 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 		_layoutPageTemplateEntryLocalService;
 
 	@Inject
+	private LayoutSEOCanonicalURLProvider _layoutSEOCanonicalURLProvider;
+
+	@Inject
 	private LayoutSEOEntryLocalService _layoutSEOEntryLocalService;
 
 	@Inject
@@ -844,5 +908,11 @@ public class LayoutSEOLinkManagerCanonicalLayoutSEOLinkTest {
 
 	private ServiceContext _serviceContext;
 	private ThemeDisplay _themeDisplay;
+
+	@DeleteAfterTestRun
+	private User _user;
+
+	@DeleteAfterTestRun
+	private UserGroup _userGroup;
 
 }
