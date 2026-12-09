@@ -106,9 +106,8 @@ public class CMPPlanningAndTasksPagesUpgradeProcess extends UpgradeProcess {
 	}
 
 	private void _mergePlanningNavigation(
-			Group group,
-			SiteNavigationMenuItem oldPlanningSiteNavigationMenuItem,
-			ServiceContext serviceContext)
+			Group group, ServiceContext serviceContext,
+			SiteNavigationMenuItem siteNavigationMenuItem)
 		throws Exception {
 
 		SiteNavigationMenuItem planningSiteNavigationMenuItem =
@@ -116,8 +115,8 @@ public class CMPPlanningAndTasksPagesUpgradeProcess extends UpgradeProcess {
 				addOrUpdateSiteNavigationMenuItem(
 					"CMSPRIMARYNAVIGATION11", serviceContext.getUserId(),
 					group.getGroupId(),
-					oldPlanningSiteNavigationMenuItem.getSiteNavigationMenuId(),
-					0, SiteNavigationMenuItemTypeConstants.NODE,
+					siteNavigationMenuItem.getSiteNavigationMenuId(), 0,
+					SiteNavigationMenuItemTypeConstants.NODE,
 					_getNodeTypeSettings(serviceContext.getCompanyId()),
 					serviceContext);
 
@@ -142,7 +141,7 @@ public class CMPPlanningAndTasksPagesUpgradeProcess extends UpgradeProcess {
 					"CMPPRIMARYNAVIGATION2", group.getGroupId());
 
 		if (projectsSiteNavigationMenuItem != null) {
-			List<SiteNavigationMenuItem> planningChildSiteNavigationMenuItems =
+			List<SiteNavigationMenuItem> siteNavigationMenuItems =
 				_siteNavigationMenuItemLocalService.getSiteNavigationMenuItems(
 					planningSiteNavigationMenuItem.getSiteNavigationMenuId(),
 					planningSiteNavigationMenuItem.
@@ -151,12 +150,11 @@ public class CMPPlanningAndTasksPagesUpgradeProcess extends UpgradeProcess {
 			_siteNavigationMenuItemLocalService.updateSiteNavigationMenuItem(
 				projectsSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
 				planningSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
-				planningChildSiteNavigationMenuItems.size());
+				siteNavigationMenuItems.size());
 		}
 
 		_siteNavigationMenuItemLocalService.deleteSiteNavigationMenuItem(
-			oldPlanningSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
-			true);
+			siteNavigationMenuItem.getSiteNavigationMenuItemId(), true);
 	}
 
 	private void _replaceTasksFragmentEntryLink(Layout layout)
@@ -210,7 +208,7 @@ public class CMPPlanningAndTasksPagesUpgradeProcess extends UpgradeProcess {
 				segmentsExperienceId, layoutStructure.toString());
 	}
 
-	private void _replaceTasksFragments(Group group) throws Exception {
+	private void _replaceTasksFragmentEntryLinks(Group group) throws Exception {
 		Layout layout = _layoutLocalService.fetchLayoutByFriendlyURL(
 			group.getGroupId(), false, "/tasks");
 
@@ -235,12 +233,12 @@ public class CMPPlanningAndTasksPagesUpgradeProcess extends UpgradeProcess {
 			return;
 		}
 
-		SiteNavigationMenuItem oldPlanningSiteNavigationMenuItem =
+		SiteNavigationMenuItem siteNavigationMenuItem =
 			_siteNavigationMenuItemLocalService.
 				fetchSiteNavigationMenuItemByExternalReferenceCode(
 					"CMPPRIMARYNAVIGATION1", group.getGroupId());
 
-		if (oldPlanningSiteNavigationMenuItem == null) {
+		if (siteNavigationMenuItem == null) {
 			return;
 		}
 
@@ -254,9 +252,9 @@ public class CMPPlanningAndTasksPagesUpgradeProcess extends UpgradeProcess {
 
 		try {
 			_mergePlanningNavigation(
-				group, oldPlanningSiteNavigationMenuItem, serviceContext);
+				group, serviceContext, siteNavigationMenuItem);
 
-			_replaceTasksFragments(group);
+			_replaceTasksFragmentEntryLinks(group);
 		}
 		finally {
 			ServiceContextThreadLocal.popServiceContext();

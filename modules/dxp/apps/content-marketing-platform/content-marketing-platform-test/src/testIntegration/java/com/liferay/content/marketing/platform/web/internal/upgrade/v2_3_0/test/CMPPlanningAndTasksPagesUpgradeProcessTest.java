@@ -62,14 +62,14 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 		Group group = _groupLocalService.fetchGroup(
 			company.getCompanyId(), GroupConstants.CMS);
 
-		_revertToOldPlanningNavigation(group);
+		_revertToCMPPlanningNavigation(group);
 
 		Layout layout = _layoutLocalService.fetchLayoutByFriendlyURL(
 			group.getGroupId(), false, "/tasks");
 
-		FragmentEntryLink oldFragmentEntryLink = _addOldTasksFragment(layout);
-		FragmentEntryLink oldDraftFragmentEntryLink = _addOldTasksFragment(
+		FragmentEntryLink draftFragmentEntryLink = _addFragmentEntryLink(
 			layout.fetchDraftLayout());
+		FragmentEntryLink fragmentEntryLink = _addFragmentEntryLink(layout);
 
 		_upgrade();
 
@@ -87,16 +87,6 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 				fetchSiteNavigationMenuItemByExternalReferenceCode(
 					"CMSPRIMARYNAVIGATION11", group.getGroupId());
 
-		SiteNavigationMenuItem tasksSiteNavigationMenuItem =
-			_siteNavigationMenuItemLocalService.
-				fetchSiteNavigationMenuItemByExternalReferenceCode(
-					"CMSPRIMARYNAVIGATION12", group.getGroupId());
-
-		Assert.assertEquals(
-			planningSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
-			tasksSiteNavigationMenuItem.getParentSiteNavigationMenuItemId());
-		Assert.assertEquals(0, tasksSiteNavigationMenuItem.getOrder());
-
 		SiteNavigationMenuItem projectsSiteNavigationMenuItem =
 			_siteNavigationMenuItemLocalService.
 				fetchSiteNavigationMenuItemByExternalReferenceCode(
@@ -107,15 +97,27 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 			projectsSiteNavigationMenuItem.getParentSiteNavigationMenuItemId());
 		Assert.assertEquals(1, projectsSiteNavigationMenuItem.getOrder());
 
-		_testUpgrade(layout, oldFragmentEntryLink);
-		_testUpgrade(layout.fetchDraftLayout(), oldDraftFragmentEntryLink);
+		SiteNavigationMenuItem tasksSiteNavigationMenuItem =
+			_siteNavigationMenuItemLocalService.
+				fetchSiteNavigationMenuItemByExternalReferenceCode(
+					"CMSPRIMARYNAVIGATION12", group.getGroupId());
+
+		Assert.assertEquals(
+			planningSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
+			tasksSiteNavigationMenuItem.getParentSiteNavigationMenuItemId());
+		Assert.assertEquals(0, tasksSiteNavigationMenuItem.getOrder());
+
+		_testUpgrade(
+			draftFragmentEntryLink.getFragmentEntryLinkId(),
+			layout.fetchDraftLayout());
+		_testUpgrade(fragmentEntryLink.getFragmentEntryLinkId(), layout);
 
 		_companyLocalService.deleteCompany(company);
 	}
 
 	@Test
 	@TestInfo("LPD-112720")
-	public void testUpgradeWithoutOldPlanningNavigation() throws Exception {
+	public void testUpgradeWithoutCMPPlanningNavigation() throws Exception {
 		Company company = CompanyTestUtil.addCompany();
 
 		Group group = _groupLocalService.fetchGroup(
@@ -166,13 +168,13 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 
 	@Test
 	@TestInfo("LPD-112720")
-	public void testUpgradeWithoutOldTasksNavigation() throws Exception {
+	public void testUpgradeWithoutCMPTasksNavigation() throws Exception {
 		Company company = CompanyTestUtil.addCompany();
 
 		Group group = _groupLocalService.fetchGroup(
 			company.getCompanyId(), GroupConstants.CMS);
 
-		_revertToOldPlanningNavigation(group);
+		_revertToCMPPlanningNavigation(group);
 
 		_siteNavigationMenuItemLocalService.deleteSiteNavigationMenuItem(
 			"CMPPRIMARYNAVIGATION3", group.getGroupId());
@@ -201,7 +203,7 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 		_companyLocalService.deleteCompany(company);
 	}
 
-	private FragmentEntryLink _addOldTasksFragment(Layout layout)
+	private FragmentEntryLink _addFragmentEntryLink(Layout layout)
 		throws Exception {
 
 		return ContentLayoutTestUtil.addFragmentEntryLinkToLayout(
@@ -210,42 +212,37 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 				layout.getPlid()));
 	}
 
-	private void _revertToOldPlanningNavigation(Group group) throws Exception {
-		SiteNavigationMenuItem planningSiteNavigationMenuItem =
-			_siteNavigationMenuItemLocalService.
-				fetchSiteNavigationMenuItemByExternalReferenceCode(
-					"CMSPRIMARYNAVIGATION11", group.getGroupId());
-
-		ServiceContext serviceContext =
-			ServiceContextTestUtil.getServiceContext(group.getGroupId());
-
-		SiteNavigationMenuItem oldPlanningSiteNavigationMenuItem =
-			_siteNavigationMenuItemLocalService.addSiteNavigationMenuItem(
-				"CMPPRIMARYNAVIGATION1", serviceContext.getUserId(),
-				group.getGroupId(),
-				planningSiteNavigationMenuItem.getSiteNavigationMenuId(), 0,
-				SiteNavigationMenuItemTypeConstants.NODE, StringPool.BLANK,
-				serviceContext);
-
+	private void _revertToCMPPlanningNavigation(Group group) throws Exception {
 		SiteNavigationMenuItem projectsSiteNavigationMenuItem =
 			_siteNavigationMenuItemLocalService.
 				fetchSiteNavigationMenuItemByExternalReferenceCode(
 					"CMPPRIMARYNAVIGATION2", group.getGroupId());
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(group.getGroupId());
+
+		SiteNavigationMenuItem siteNavigationMenuItem =
+			_siteNavigationMenuItemLocalService.addSiteNavigationMenuItem(
+				"CMPPRIMARYNAVIGATION1", serviceContext.getUserId(),
+				group.getGroupId(),
+				projectsSiteNavigationMenuItem.getSiteNavigationMenuId(), 0,
+				SiteNavigationMenuItemTypeConstants.NODE, StringPool.BLANK,
+				serviceContext);
 
 		_siteNavigationMenuItemLocalService.updateSiteNavigationMenuItem(
 			serviceContext.getUserId(),
 			projectsSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
 			group.getGroupId(),
 			projectsSiteNavigationMenuItem.getSiteNavigationMenuId(),
-			oldPlanningSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
+			siteNavigationMenuItem.getSiteNavigationMenuItemId(),
 			projectsSiteNavigationMenuItem.getType(), 0,
 			projectsSiteNavigationMenuItem.getTypeSettings());
 
 		_siteNavigationMenuItemLocalService.addSiteNavigationMenuItem(
 			"CMPPRIMARYNAVIGATION3", serviceContext.getUserId(),
 			group.getGroupId(),
-			oldPlanningSiteNavigationMenuItem.getSiteNavigationMenuId(),
-			oldPlanningSiteNavigationMenuItem.getSiteNavigationMenuItemId(),
+			siteNavigationMenuItem.getSiteNavigationMenuId(),
+			siteNavigationMenuItem.getSiteNavigationMenuItemId(),
 			SiteNavigationMenuItemTypeConstants.LAYOUT, StringPool.BLANK,
 			serviceContext);
 
@@ -256,12 +253,10 @@ public class CMPPlanningAndTasksPagesUpgradeProcessTest {
 			"CMSPRIMARYNAVIGATION11", group.getGroupId());
 	}
 
-	private void _testUpgrade(
-		Layout layout, FragmentEntryLink oldFragmentEntryLink) {
-
+	private void _testUpgrade(long fragmentEntryLinkId, Layout layout) {
 		Assert.assertNull(
 			_fragmentEntryLinkLocalService.fetchFragmentEntryLink(
-				oldFragmentEntryLink.getFragmentEntryLinkId()));
+				fragmentEntryLinkId));
 
 		List<FragmentEntryLink> fragmentEntryLinks =
 			_fragmentEntryLinkLocalService.getFragmentEntryLinksByPlid(
