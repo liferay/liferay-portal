@@ -204,11 +204,10 @@ public class ObjectRelatedModelsProviderTest {
 
 		AssertUtils.assertFailure(
 			ObjectEntryValuesException.OneToOneConstraintViolation.class,
-			String.format(
-				"One to one constraint violation for %s.%s with value %s",
-				_relationshipObjectField.getDBTableName(),
-				_relationshipObjectField.getDBColumnName(),
-				objectEntry1.getObjectEntryId()),
+			StringBundler.concat(
+				"The value for ", _relationshipObjectField.getName(),
+				" is invalid. A one to one relationship field only allows a ",
+				"single link."),
 			() -> _addObjectEntry(
 				_objectDefinition2,
 				HashMapBuilder.<String, Serializable>put(
@@ -217,11 +216,10 @@ public class ObjectRelatedModelsProviderTest {
 				).build()));
 		AssertUtils.assertFailure(
 			ObjectEntryValuesException.OneToOneConstraintViolation.class,
-			String.format(
-				"One to one constraint violation for %s.%s with value %s",
-				_relationshipObjectField.getDBTableName(),
-				_relationshipObjectField.getDBColumnName(),
-				objectEntry1.getObjectEntryId()),
+			StringBundler.concat(
+				"The value for ", _relationshipObjectField.getName(),
+				" is invalid. A one to one relationship field only allows a ",
+				"single link."),
 			() -> _updateObjectEntry(
 				objectEntry2.getObjectEntryId(),
 				HashMapBuilder.<String, Serializable>put(

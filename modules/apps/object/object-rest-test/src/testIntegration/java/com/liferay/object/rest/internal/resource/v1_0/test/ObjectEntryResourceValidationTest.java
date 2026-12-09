@@ -517,10 +517,9 @@ public class ObjectEntryResourceValidationTest
 
 			Assert.assertEquals(
 				StringBundler.concat(
-					"One to one constraint violation for ",
-					relationshipObjectField.getDBTableName(), StringPool.PERIOD,
-					relationshipObjectField.getDBColumnName(), " with value ",
-					parentObjectEntry.getObjectEntryId()),
+					"The value for ", relationshipObjectField.getName(),
+					" is invalid. A one to one relationship field only allows ",
+					"a single link."),
 				validationErrors[0].getErrorMessage());
 
 			validationResponse = _validate(

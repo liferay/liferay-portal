@@ -11508,10 +11508,9 @@ public class ObjectEntryLocalServiceTest {
 		AssertUtils.assertFailure(
 			ObjectEntryValuesException.OneToOneConstraintViolation.class,
 			StringBundler.concat(
-				"One to one constraint violation for ",
-				objectField.getDBTableName(), StringPool.PERIOD,
-				objectField.getDBColumnName(), " with value ",
-				parentObjectEntry.getObjectEntryId()),
+				"The value for ", objectField.getName(),
+				" is invalid. A one to one relationship field only allows a ",
+				"single link."),
 			() ->
 				_objectEntryLocalService.
 					addOrUpdateExtensionDynamicObjectDefinitionTableValues(
@@ -13787,19 +13786,17 @@ public class ObjectEntryLocalServiceTest {
 		AssertUtils.assertFailure(
 			ObjectEntryValuesException.OneToOneConstraintViolation.class,
 			StringBundler.concat(
-				"One to one constraint violation for ",
-				objectField.getDBTableName(), StringPool.PERIOD,
-				objectField.getDBColumnName(), " with value ",
-				parentObjectEntry.getObjectEntryId()),
+				"The value for ", objectField.getName(),
+				" is invalid. A one to one relationship field only allows a ",
+				"single link."),
 			() -> _addObjectEntry(
 				0, childObjectDefinition.getObjectDefinitionId(), values));
 		AssertUtils.assertFailure(
 			ObjectEntryValuesException.OneToOneConstraintViolation.class,
 			StringBundler.concat(
-				"One to one constraint violation for ",
-				objectField.getDBTableName(), StringPool.PERIOD,
-				objectField.getDBColumnName(), " with value ",
-				parentObjectEntry.getObjectEntryId()),
+				"The value for ", objectField.getName(),
+				" is invalid. A one to one relationship field only allows a ",
+				"single link."),
 			() -> {
 				ObjectEntry objectEntry = _addObjectEntry(
 					0, childObjectDefinition.getObjectDefinitionId(),
