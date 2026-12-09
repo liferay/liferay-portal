@@ -6,18 +6,29 @@
 package com.liferay.document.library.internal.configuration;
 
 import com.liferay.document.library.configuration.DLSizeLimitConfigurationProvider;
-import com.liferay.document.library.internal.configuration.helper.DLSizeLimitConfigurationHelper;
+import com.liferay.document.library.internal.util.MimeTypeSizeLimitUtil;
+import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
+import com.liferay.portal.configuration.module.configuration.ScopedConfigurationTrackerMapFactory;
+import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapDictionary;
 
+import java.util.Collections;
 import java.util.Dictionary;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -29,69 +40,104 @@ public class DLSizeLimitConfigurationProviderImpl
 
 	@Override
 	public long getCompanyFileMaxSize(long companyId) {
-		return _dlSizeLimitConfigurationHelper.getCompanyFileMaxSize(companyId);
+		DLSizeLimitConfiguration dlSizeLimitConfiguration =
+			_getCompanyDLSizeLimitConfiguration(companyId);
+
+		return dlSizeLimitConfiguration.fileMaxSize();
 	}
 
 	@Override
 	public long getCompanyMaxSizeToCopy(long companyId) {
-		return _dlSizeLimitConfigurationHelper.getCompanyMaxSizeToCopy(
-			companyId);
+		DLSizeLimitConfiguration dlSizeLimitConfiguration =
+			_getCompanyDLSizeLimitConfiguration(companyId);
+
+		return dlSizeLimitConfiguration.maxSizeToCopy();
 	}
 
 	@Override
 	public long getCompanyMaxSizeToDownload(long companyId) {
-		return _dlSizeLimitConfigurationHelper.getCompanyMaxSizeToDownload(
-			companyId);
+		DLSizeLimitConfiguration dlSizeLimitConfiguration =
+			_getCompanyDLSizeLimitConfiguration(companyId);
+
+		return dlSizeLimitConfiguration.maxSizeToDownload();
 	}
 
 	@Override
 	public Map<String, Long> getCompanyMimeTypeSizeLimit(long companyId) {
-		return _dlSizeLimitConfigurationHelper.getCompanyMimeTypeSizeLimit(
-			companyId);
+		Map.Entry<DLSizeLimitConfiguration, Map<String, Long>> entry =
+			_getCompanyEntry(companyId);
+
+		return Collections.unmodifiableMap(entry.getValue());
 	}
 
 	@Override
 	public long getGroupFileMaxSize(long groupId) {
-		return _dlSizeLimitConfigurationHelper.getGroupFileMaxSize(
-			_getCompanyId(groupId), groupId);
+		DLSizeLimitConfiguration dlSizeLimitConfiguration =
+			_getGroupDLSizeLimitConfiguration(groupId);
+
+		return dlSizeLimitConfiguration.fileMaxSize();
 	}
 
 	@Override
 	public long getGroupMaxSizeToCopy(long groupId) {
-		return _dlSizeLimitConfigurationHelper.getGroupMaxSizeToCopy(
-			_getCompanyId(groupId), groupId);
+		DLSizeLimitConfiguration dlSizeLimitConfiguration =
+			_getGroupDLSizeLimitConfiguration(groupId);
+
+		return dlSizeLimitConfiguration.maxSizeToCopy();
 	}
 
 	@Override
 	public long getGroupMaxSizeToDownload(long groupId) {
-		return _dlSizeLimitConfigurationHelper.getGroupMaxSizeToDownload(
-			_getCompanyId(groupId), groupId);
+		DLSizeLimitConfiguration dlSizeLimitConfiguration =
+			_getGroupDLSizeLimitConfiguration(groupId);
+
+		return dlSizeLimitConfiguration.maxSizeToDownload();
 	}
 
 	@Override
 	public Map<String, Long> getGroupMimeTypeSizeLimit(long groupId) {
-		return _dlSizeLimitConfigurationHelper.getGroupMimeTypeSizeLimit(
-			_getCompanyId(groupId), groupId);
+		Map.Entry<DLSizeLimitConfiguration, Map<String, Long>> entry =
+			_getGroupEntry(groupId);
+
+		return Collections.unmodifiableMap(entry.getValue());
 	}
 
 	@Override
 	public long getSystemFileMaxSize() {
-		return _dlSizeLimitConfigurationHelper.getSystemFileMaxSize();
+		Map.Entry<DLSizeLimitConfiguration, Map<String, Long>> entry =
+			_configurationTrackerMap.getSystemService();
+
+		DLSizeLimitConfiguration dlSizeLimitConfiguration = entry.getKey();
+
+		return dlSizeLimitConfiguration.fileMaxSize();
 	}
 
 	@Override
 	public long getSystemMaxSizeToCopy() {
-		return _dlSizeLimitConfigurationHelper.getSystemMaxSizeToCopy();
+		Map.Entry<DLSizeLimitConfiguration, Map<String, Long>> entry =
+			_configurationTrackerMap.getSystemService();
+
+		DLSizeLimitConfiguration dlSizeLimitConfiguration = entry.getKey();
+
+		return dlSizeLimitConfiguration.maxSizeToCopy();
 	}
 
 	@Override
 	public long getSystemMaxSizeToDownload() {
-		return _dlSizeLimitConfigurationHelper.getSystemMaxSizeToDownload();
+		Map.Entry<DLSizeLimitConfiguration, Map<String, Long>> entry =
+			_configurationTrackerMap.getSystemService();
+
+		DLSizeLimitConfiguration dlSizeLimitConfiguration = entry.getKey();
+
+		return dlSizeLimitConfiguration.maxSizeToDownload();
 	}
 
 	@Override
 	public Map<String, Long> getSystemMimeTypeSizeLimit() {
-		return _dlSizeLimitConfigurationHelper.getSystemMimeTypeSizeLimit();
+		Map.Entry<DLSizeLimitConfiguration, Map<String, Long>> entry =
+			_configurationTrackerMap.getSystemService();
+
+		return Collections.unmodifiableMap(entry.getValue());
 	}
 
 	@Override
@@ -148,6 +194,69 @@ public class DLSizeLimitConfigurationProviderImpl
 			DLSizeLimitConfiguration.class, properties);
 	}
 
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_configurationTrackerMap =
+			ScopedConfigurationTrackerMapFactory.openScopedSingleValueMap(
+				bundleContext, DLSizeLimitConfiguration.class,
+				(dictionary, emitter) -> {
+					long companyId = GetterUtil.getLong(
+						dictionary.get("companyId"));
+
+					if (companyId == CompanyConstants.SYSTEM) {
+						return;
+					}
+
+					emitter.emit(
+						new DLConfigurationScopeKey(
+							companyId,
+							GetterUtil.getLong(
+								dictionary.get("groupId"),
+								GroupConstants.DEFAULT_PARENT_GROUP_ID)));
+				},
+				this::_createEntry);
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_configurationTrackerMap.close();
+	}
+
+	private Map.Entry<DLSizeLimitConfiguration, Map<String, Long>> _createEntry(
+		Dictionary<String, ?> dictionary) {
+
+		DLSizeLimitConfiguration dlSizeLimitConfiguration =
+			ConfigurableUtil.createConfigurable(
+				DLSizeLimitConfiguration.class, dictionary);
+
+		Map<String, Long> mimeTypeSizeLimits = new LinkedHashMap<>();
+
+		for (String mimeTypeSizeLimit :
+				dlSizeLimitConfiguration.mimeTypeSizeLimit()) {
+
+			MimeTypeSizeLimitUtil.parseMimeTypeSizeLimit(
+				mimeTypeSizeLimit, mimeTypeSizeLimits::put);
+		}
+
+		return Map.entry(dlSizeLimitConfiguration, mimeTypeSizeLimits);
+	}
+
+	private DLSizeLimitConfiguration _getCompanyDLSizeLimitConfiguration(
+		long companyId) {
+
+		Map.Entry<DLSizeLimitConfiguration, Map<String, Long>> entry =
+			_getCompanyEntry(companyId);
+
+		return entry.getKey();
+	}
+
+	private Map.Entry<DLSizeLimitConfiguration, Map<String, Long>>
+		_getCompanyEntry(long companyId) {
+
+		return _configurationTrackerMap.getService(
+			new DLConfigurationScopeKey(companyId));
+	}
+
 	private long _getCompanyId(long groupId) {
 		Group group = _groupLocalService.fetchGroup(groupId);
 
@@ -156,6 +265,25 @@ public class DLSizeLimitConfigurationProviderImpl
 		}
 
 		return CompanyThreadLocal.getCompanyId();
+	}
+
+	private DLSizeLimitConfiguration _getGroupDLSizeLimitConfiguration(
+		long groupId) {
+
+		Map.Entry<DLSizeLimitConfiguration, Map<String, Long>> entry =
+			_getGroupEntry(groupId);
+
+		return entry.getKey();
+	}
+
+	private Map.Entry<DLSizeLimitConfiguration, Map<String, Long>>
+		_getGroupEntry(long groupId) {
+
+		long companyId = _getCompanyId(groupId);
+
+		return _configurationTrackerMap.getService(
+			new DLConfigurationScopeKey(companyId, groupId),
+			new DLConfigurationScopeKey(companyId));
 	}
 
 	private void _updateMimeTypeSizeLimitProperty(
@@ -185,8 +313,10 @@ public class DLSizeLimitConfigurationProviderImpl
 	@Reference
 	private ConfigurationProvider _configurationProvider;
 
-	@Reference
-	private DLSizeLimitConfigurationHelper _dlSizeLimitConfigurationHelper;
+	private ConfigurationTrackerMap
+		<DLConfigurationScopeKey,
+		 Map.Entry<DLSizeLimitConfiguration, Map<String, Long>>>
+			_configurationTrackerMap;
 
 	@Reference
 	private GroupLocalService _groupLocalService;
