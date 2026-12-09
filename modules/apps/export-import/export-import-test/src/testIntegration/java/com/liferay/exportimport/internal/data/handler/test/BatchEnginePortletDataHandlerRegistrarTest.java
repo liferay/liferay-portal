@@ -365,22 +365,20 @@ public class BatchEnginePortletDataHandlerRegistrarTest {
 			boolean companyScoped)
 		throws Exception {
 
+		String className1 = RandomTestUtil.randomString();
+		String className2 = RandomTestUtil.randomString();
+		String key1 = RandomTestUtil.randomString();
+		String key2 = RandomTestUtil.randomString();
+		String key3 = RandomTestUtil.randomString();
+		String languageKey1 = RandomTestUtil.randomString();
+		String languageKey2 = RandomTestUtil.randomString();
+		String languageKey3 = RandomTestUtil.randomString();
+
 		String portletId = RandomTestUtil.randomString();
 
 		Assert.assertNull(
 			_portletDataHandlerProvider.provide(
 				TestPropsValues.getCompanyId(), portletId));
-
-		String className1 = RandomTestUtil.randomString();
-		String className2 = RandomTestUtil.randomString();
-
-		String key1 = RandomTestUtil.randomString();
-		String key2 = RandomTestUtil.randomString();
-		String key3 = RandomTestUtil.randomString();
-
-		String languageKey1 = RandomTestUtil.randomString();
-		String languageKey2 = RandomTestUtil.randomString();
-		String languageKey3 = RandomTestUtil.randomString();
 
 		try (SafeCloseable safeCloseable1 = _registerServiceWithSafeCloseable(
 				Portlet.class,
@@ -534,16 +532,16 @@ public class BatchEnginePortletDataHandlerRegistrarTest {
 		}
 
 		_testBatchEnginePortletDataHandlerRegistrationExcludedObjectDefinitions(
-			0, ObjectEntry.class.getName(), "L_REMOTE_IMPORT_PROCESS");
+			ObjectEntry.class.getName(), 0, "L_REMOTE_IMPORT_PROCESS");
 		_testBatchEnginePortletDataHandlerRegistrationExcludedObjectDefinitions(
-			0, ObjectEntry.class.getName(), "L_REMOTE_INSTANCE");
+			ObjectEntry.class.getName(), 0, "L_REMOTE_INSTANCE");
 		_testBatchEnginePortletDataHandlerRegistrationExcludedObjectDefinitions(
-			1, RandomTestUtil.randomString(), "L_REMOTE_INSTANCE");
+			RandomTestUtil.randomString(), 1, "L_REMOTE_INSTANCE");
 	}
 
 	private void
 			_testBatchEnginePortletDataHandlerRegistrationExcludedObjectDefinitions(
-				int expectedCount, String className, String key)
+				String className, int expectedCount, String key)
 		throws Exception {
 
 		String portletId = RandomTestUtil.randomString();
