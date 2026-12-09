@@ -115,13 +115,6 @@ public class PermissionsComponentSectionFragmentRendererTest {
 		Map<String, Map<String, Object>[]> actions =
 			(Map<String, Map<String, Object>[]>)props.get("actions");
 
-		Assert.assertEquals(
-			SetUtil.fromArray(
-				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS,
-				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES,
-				"OBJECT_ENTRY_FOLDERS"),
-			actions.keySet());
-
 		_assertActions(
 			actions.get("OBJECT_ENTRY_FOLDERS"),
 			ObjectEntryFolder.class.getName());
@@ -133,6 +126,12 @@ public class PermissionsComponentSectionFragmentRendererTest {
 			actions.get(
 				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES),
 			_getObjectDefinitionClassName("L_CMS_BASIC_DOCUMENT"));
+		Assert.assertEquals(
+			SetUtil.fromArray(
+				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS,
+				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_FILES,
+				"OBJECT_ENTRY_FOLDERS"),
+			actions.keySet());
 
 		Assert.assertEquals(redirect, props.get("backURL"));
 		Assert.assertEquals(
