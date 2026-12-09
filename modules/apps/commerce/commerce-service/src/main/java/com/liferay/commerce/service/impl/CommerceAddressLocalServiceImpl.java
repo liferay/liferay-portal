@@ -395,6 +395,17 @@ public class CommerceAddressLocalServiceImpl
 	}
 
 	@Override
+	public CommerceAddress getOrAddEmptyCommerceAddress(
+			String externalReferenceCode, long companyId, long userId,
+			String className, long classPK)
+		throws PortalException {
+
+		return CommerceAddressImpl.fromAddress(
+			_addressLocalService.getOrAddEmptyAddress(
+				externalReferenceCode, companyId, userId, className, classPK));
+	}
+
+	@Override
 	public List<CommerceAddress> getShippingCommerceAddresses(
 			long companyId, String className, long classPK)
 		throws PortalException {

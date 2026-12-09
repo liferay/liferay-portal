@@ -301,6 +301,29 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 	}
 
 	@Override
+	public CommerceAddress getOrAddEmptyCommerceAddress(
+			String externalReferenceCode, String className, long classPK)
+		throws PortalException {
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		CommerceAddress commerceAddress =
+			commerceAddressService.fetchCommerceAddressByExternalReferenceCode(
+				externalReferenceCode, permissionChecker.getCompanyId());
+
+		if (commerceAddress != null) {
+			return commerceAddress;
+		}
+
+		_checkPermission(
+			className, classPK, true, AccountActionKeys.MANAGE_ADDRESSES);
+
+		return commerceAddressLocalService.getOrAddEmptyCommerceAddress(
+			externalReferenceCode, permissionChecker.getCompanyId(),
+			permissionChecker.getUserId(), className, classPK);
+	}
+
+	@Override
 	public List<CommerceAddress> getShippingCommerceAddresses(
 			long companyId, String className, long classPK)
 		throws PortalException {
