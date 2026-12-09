@@ -2063,6 +2063,10 @@ public class OrganizationLocalServiceImpl
 			}
 
 			indexer.reindex(reindexOrganizations);
+
+			if (oldParentOrganizationId != parentOrganizationId) {
+				reindexUsers(reindexOrganizations);
+			}
 		}
 		else {
 			indexer.reindex(organization);
