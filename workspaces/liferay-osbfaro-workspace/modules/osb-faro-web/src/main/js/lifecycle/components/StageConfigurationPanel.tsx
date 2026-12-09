@@ -1,37 +1,24 @@
 import BaseEditPage from 'shared/components/base-edit-page';
 import Breadcrumbs from 'shared/components/Breadcrumbs';
 import Card from 'shared/components/Card';
-import ClayButton from '@clayui/button';
+import CriteriaBuilder from 'lifecycle/components/CriteriaBuilder';
 import ClayPopover from '@clayui/popover';
 import Label from '@clayui/label';
 import LifecycleFieldRow from 'lifecycle/components/LifecycleFieldRow';
 import Panel from '@clayui/panel';
-import PickerTriggerButton from 'shared/components/PickerTriggerButton';
 import React from 'react';
-import StageConditionRow from 'lifecycle/components/StageConditionRow';
 import {ClayButtonWithIcon} from '@clayui/button';
 import {ClayInput, ClayToggle} from '@clayui/form';
 import {ICatalogField} from 'shared/api/catalog';
-import {Icon, Option, Picker, Text} from '@clayui/core';
-import {
-	createStageCondition,
-	IStageCondition,
-	IStageConfig,
-	MatchLogic,
-} from 'lifecycle/utils/stageConfiguration';
-import {
-	CONNECTOR_LABEL_BY_MATCH_LOGIC,
-	MATCH_LOGIC_OPTIONS,
-	isStageConfigured,
-} from 'lifecycle/utils/lifecycleOperators';
+import {Text} from '@clayui/core';
+import {IStageConfig} from 'lifecycle/utils/stageConfiguration';
+import {isStageConfigured} from 'lifecycle/utils/lifecycleOperators';
 import {getFieldErrorMessage} from 'lifecycle/utils/lifecycleValidation';
 import {
 	LIFECYCLE_STAGE_DESCRIPTION_MAX_LENGTH,
 	LIFECYCLE_STAGE_NAME_MAX_LENGTH,
 } from 'lifecycle/utils/constants';
 import {noop} from 'lodash';
-import {removeAtIndex} from 'shared/util/array';
-import {sub} from 'shared/util/lang';
 
 interface IStageSectionProps {
 	children: React.ReactNode;
@@ -87,7 +74,7 @@ const StageConfigurationPanel: React.FC<IStageConfigurationPanelProps> = ({
 	onSelectSummary,
 	value,
 }) => {
-	const {conditions, key, matchLogic} = value;
+	const {key} = value;
 
 	const nameId = `stageName-${key}`;
 
@@ -112,34 +99,7 @@ const StageConfigurationPanel: React.FC<IStageConfigurationPanelProps> = ({
 		value: value.name,
 	});
 
-	const updateCondition = (
-		conditionIndex: number,
-		patch: Partial<IStageCondition>
-	) =>
-		onChange({
-			...value,
-			conditions: conditions.map((current, currentIndex) =>
-				currentIndex === conditionIndex
-					? {...current, ...patch}
-					: current
-			),
-		});
-
-	const addCondition = () =>
-		onChange({
-			...value,
-			conditions: [...conditions, createStageCondition()],
-		});
-
-	const removeCondition = (conditionIndex: number) =>
-		onChange({
-			...value,
-			conditions: removeAtIndex(conditions, conditionIndex),
-		});
-
 	const configured = isStageConfigured(value);
-
-	const connectorLabel = CONNECTOR_LABEL_BY_MATCH_LOGIC[matchLogic];
 
 	return (
 		<>
@@ -287,97 +247,17 @@ const StageConfigurationPanel: React.FC<IStageConfigurationPanelProps> = ({
 						)}
 						title={Liferay.Language.get('triggers')}
 					>
-						<div className="border overflow-hidden rounded">
-							<div className="align-items-center border-bottom c-gap-2 d-flex p-3 stage-configuration-panel__match text-secondary">
-								{sub(
-									Liferay.Language.get(
-										'x-of-these-criteria-must-be-met'
-									),
-									[
-										<Picker
-											aria-label={Liferay.Language.get(
-												'match-logic'
-											)}
-											as={PickerTriggerButton}
-											disabled={conditions.length < 2}
-											items={MATCH_LOGIC_OPTIONS}
-											key="matchLogic"
-											label={
-												matchLogic === MatchLogic.Any
-													? Liferay.Language.get(
-															'any'
-														)
-													: Liferay.Language.get(
-															'all'
-														)
-											}
-											onSelectionChange={(key) =>
-												onChange({
-													...value,
-													matchLogic:
-														key as MatchLogic,
-												})
-											}
-											selectedKey={matchLogic}
-											size="xs"
-										>
-											{(item) => (
-												<Option key={item.value}>
-													{item.label}
-												</Option>
-											)}
-										</Picker>,
-									],
-									false
-								)}
-							</div>
-
-							<div className="p-3">
-								{conditions.map((condition, conditionIndex) => (
-									<React.Fragment key={condition.key}>
-										{conditionIndex > 0 && (
-											<div className="font-weight-semi-bold my-2 text-secondary text-uppercase">
-												{connectorLabel}
-											</div>
-										)}
-
-										<StageConditionRow
-											condition={condition}
-											fields={fields}
-											index={conditionIndex + 1}
-											onChange={(patch) =>
-												updateCondition(
-													conditionIndex,
-													patch
-												)
-											}
-											onRemove={
-												conditionIndex > 0
-													? () =>
-															removeCondition(
-																conditionIndex
-															)
-													: undefined
-											}
-										/>
-									</React.Fragment>
-								))}
-
-								<ClayButton
-									className="mt-3"
-									displayType="secondary"
-									onClick={addCondition}
-									size="xs"
-								>
-									<Icon
-										className="inline-item inline-item-before"
-										symbol="plus"
-									/>
-
-									{Liferay.Language.get('add-trigger')}
-								</ClayButton>
-							</div>
-						</div>
+						<CriteriaBuilder
+							addLabel={Liferay.Language.get('add-trigger')}
+							fields={fields}
+							matchLabel={Liferay.Language.get(
+								'x-of-these-criteria-must-be-met'
+							)}
+							onChange={({conditions, matchLogic}) =>
+								onChange({...value, conditions, matchLogic})
+							}
+							value={value}
+						/>
 					</StageSection>
 				</Card.Body>
 			</Card>

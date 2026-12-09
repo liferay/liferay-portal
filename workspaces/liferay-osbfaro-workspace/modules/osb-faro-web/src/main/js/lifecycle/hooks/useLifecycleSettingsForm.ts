@@ -2,7 +2,6 @@ import * as API from 'shared/api';
 import {Alert} from 'shared/types';
 import {addAlert} from 'shared/util/alerts';
 import {getLifecycleSaveErrorMessage} from 'lifecycle/utils/lifecycleErrors';
-import {CATALOG_FIELDS_MAX_PAGE_SIZE} from 'shared/api/catalog';
 import {
 	createStageConfig,
 	IStageConfig,
@@ -17,8 +16,8 @@ import {
 } from 'lifecycle/utils/lifecycleValidation';
 import {ILifecycleDetail} from 'shared/api/lifecycle';
 import {moveItem} from 'shared/util/array';
+import {useAccountCatalogFields} from 'lifecycle/hooks/useAccountCatalogFields';
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {useRequest} from 'shared/hooks/useRequest';
 import {usePageConfig} from 'shared/context/pageConfig';
 import {setUriQueryValues} from 'shared/util/url';
 
@@ -116,29 +115,8 @@ export const useLifecycleSettingsForm = ({
 		);
 	}
 
-	const {
-		data: catalogFields,
-		error: catalogError,
-		loading: catalogLoading,
-		refetch: refetchCatalog,
-	} = useRequest({
-		dataSourceFn: API.catalog.fetchCatalogFields,
-		variables: {
-			capability: 'FILTER',
-			groupId: groupId!,
-			pageSize: CATALOG_FIELDS_MAX_PAGE_SIZE,
-			tableName: 'account',
-		},
-	});
-
-	useEffect(() => {
-		if (catalogError) {
-			addAlert({
-				alertType: Alert.Types.Error,
-				message: Liferay.Language.get('an-unexpected-error-occurred'),
-			});
-		}
-	}, [catalogError]);
+	const {catalogError, catalogFields, catalogLoading, refetchCatalog} =
+		useAccountCatalogFields();
 
 	const dashboardLifecycleId =
 		lifecycleId ?? sourceLifecycleId ?? backLifecycleId;

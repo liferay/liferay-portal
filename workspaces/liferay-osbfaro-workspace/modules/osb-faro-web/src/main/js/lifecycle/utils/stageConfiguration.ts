@@ -19,12 +19,15 @@ export interface IStageCondition {
 	operator: string | null;
 }
 
-export interface IStageConfig {
+export interface ICriteria {
 	conditions: IStageCondition[];
+	matchLogic: MatchLogic;
+}
+
+export interface IStageConfig extends ICriteria {
 	description: string;
 	id: string | null;
 	key: string;
-	matchLogic: MatchLogic;
 	maxTimeDays: number;
 	maxTimeEnabled: boolean;
 	name: string;
