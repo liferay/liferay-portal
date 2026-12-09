@@ -45,7 +45,9 @@ public class TemplateRestrictedMethodsTest {
 		_testGetRestrictedMethods("${object.modelAttributes.password}", user);
 		_testGetRestrictedMethods(
 			"${object.modelAttributes.reminderQueryAnswer}", user);
+		_testGetRestrictedMethods("${object.persist()}", user);
 		_testGetRestrictedMethods("${object.toCacheModel()}", user);
+		_testGetRestrictedMethods("${object.toEscapedModel().persist()}", user);
 	}
 
 	private void _testGetRestrictedMethods(String templateContent, User user)
