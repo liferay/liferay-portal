@@ -116,45 +116,10 @@ public class ResourcePermissionLocalServiceImpl
 			AuditedModel auditedModel, ServiceContext serviceContext)
 		throws PortalException {
 
-		ModelPermissions modelPermissions =
-			serviceContext.getModelPermissions();
-
-		if (_matches(modelPermissions, auditedModel.getModelClassName())) {
-			ModelPermissionsImpl.setUsed(modelPermissions);
-
-			addModelResourcePermissions(
-				auditedModel.getCompanyId(), getGroupId(auditedModel),
-				auditedModel.getUserId(), auditedModel.getModelClassName(),
-				String.valueOf(auditedModel.getPrimaryKeyObj()),
-				modelPermissions);
-		}
-		else if (serviceContext.isAddGroupPermissions() ||
-				 serviceContext.isAddGuestPermissions()) {
-
-			long groupId = 0;
-
-			if (serviceContext.isAddGroupPermissions()) {
-				groupId = getGroupId(auditedModel);
-			}
-
-			addResourcePermissions(
-				auditedModel.getCompanyId(), groupId, auditedModel.getUserId(),
-				auditedModel.getModelClassName(),
-				String.valueOf(auditedModel.getPrimaryKeyObj()), false,
-				serviceContext);
-		}
-		else {
-			if (serviceContext.isDeriveDefaultPermissions()) {
-				serviceContext.deriveDefaultPermissions(
-					getGroupId(auditedModel), auditedModel.getModelClassName());
-			}
-
-			addModelResourcePermissions(
-				auditedModel.getCompanyId(), getGroupId(auditedModel),
-				auditedModel.getUserId(), auditedModel.getModelClassName(),
-				String.valueOf(auditedModel.getPrimaryKeyObj()),
-				serviceContext.getModelPermissions());
-		}
+		addModelResourcePermissions(
+			auditedModel.getCompanyId(), getGroupId(auditedModel),
+			auditedModel.getUserId(), auditedModel.getModelClassName(),
+			String.valueOf(auditedModel.getPrimaryKeyObj()), serviceContext);
 	}
 
 	@Override
@@ -224,6 +189,39 @@ public class ResourcePermissionLocalServiceImpl
 				ResourceConstants.SCOPE_INDIVIDUAL, name, primKey);
 
 			IndexWriterHelperUtil.updatePermissionFields(name, primKey);
+		}
+	}
+
+	@Override
+	public void addModelResourcePermissions(
+			long companyId, long groupId, long userId, String name,
+			String primKey, ServiceContext serviceContext)
+		throws PortalException {
+
+		ModelPermissions modelPermissions =
+			serviceContext.getModelPermissions();
+
+		if (_matches(modelPermissions, name)) {
+			ModelPermissionsImpl.setUsed(modelPermissions);
+
+			addModelResourcePermissions(
+				companyId, groupId, userId, name, primKey, modelPermissions);
+		}
+		else if (serviceContext.isAddGroupPermissions() ||
+				 serviceContext.isAddGuestPermissions()) {
+
+			addResourcePermissions(
+				companyId, groupId, userId, name, primKey, false,
+				serviceContext);
+		}
+		else {
+			if (serviceContext.isDeriveDefaultPermissions()) {
+				serviceContext.deriveDefaultPermissions(groupId, name);
+			}
+
+			addModelResourcePermissions(
+				companyId, groupId, userId, name, primKey,
+				serviceContext.getModelPermissions());
 		}
 	}
 
