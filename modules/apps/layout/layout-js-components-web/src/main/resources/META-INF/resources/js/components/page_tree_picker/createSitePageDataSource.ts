@@ -170,11 +170,14 @@ function toAncestorItems(
 		ancestorSitePages.forEach((ancestorSitePage) =>
 			ancestorItems.set(
 				ancestorSitePage.externalReferenceCode,
-				toItem(
-					ancestorSitePage,
-					true,
-					!isInDateModifiedRange(ancestorSitePage, dateModifiedRange)
-				)
+				toItem({
+					disabled: !isInDateModifiedRange(
+						ancestorSitePage,
+						dateModifiedRange
+					),
+					hasChildren: true,
+					sitePage: ancestorSitePage,
+				})
 			)
 		)
 	);
@@ -182,24 +185,28 @@ function toAncestorItems(
 	return Array.from(ancestorItems.values());
 }
 
-function toItem(
-	sitePage: SitePage,
-	hasChildren: boolean,
-	disabled: boolean
-): PageTreePickerItem<SitePage | null> {
+function toItem({
+	disabled,
+	hasChildren,
+	sitePage,
+}: {
+	disabled: boolean;
+	hasChildren: boolean;
+	sitePage: SitePage;
+}): PageTreePickerItem<SitePage | null> {
 	return {
-		...(disabled && {
-			disabled,
-			title: Liferay.Language.get(
-				'this-page-was-not-modified-in-the-selected-date-range'
-			),
-		}),
+		disabled,
 		hasChildren,
 		icon: getIcon(sitePage),
 		id: sitePage.externalReferenceCode,
 		label: getName(sitePage),
 		page: sitePage,
 		parentId: sitePage.parentSitePageExternalReferenceCode ?? ROOT_ITEM_ID,
+		title: disabled
+			? Liferay.Language.get(
+					'this-page-was-not-modified-in-the-selected-date-range'
+				)
+			: undefined,
 	};
 }
 
@@ -478,11 +485,16 @@ export default function createSitePageDataSource({
 	): Promise<Array<PageTreePickerItem<SitePage | null>>> {
 		return Promise.all(
 			sitePages.map(async (sitePage) =>
-				toItem(
+				toItem({
+					disabled: !isInDateModifiedRange(
+						sitePage,
+						dateModifiedRange
+					),
+					hasChildren: await hasChildSitePages(
+						sitePage.externalReferenceCode
+					),
 					sitePage,
-					await hasChildSitePages(sitePage.externalReferenceCode),
-					!isInDateModifiedRange(sitePage, dateModifiedRange)
-				)
+				})
 			)
 		);
 	}
