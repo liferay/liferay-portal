@@ -52,7 +52,7 @@ public class RemoteInstanceSearchTest {
 	}
 
 	@Test
-	public void testSearch() throws Exception {
+	public void testGetPrimaryKeys() throws Exception {
 		String clientId = RandomTestUtil.randomString();
 		String hostname = RandomTestUtil.randomString();
 		String name = RandomTestUtil.randomString();
