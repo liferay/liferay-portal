@@ -19,6 +19,7 @@ import com.liferay.object.model.ObjectAction;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.model.ObjectView;
+import com.liferay.object.model.ObjectViewColumn;
 import com.liferay.object.model.ObjectViewSortColumn;
 import com.liferay.object.scope.ObjectScopeProvider;
 import com.liferay.object.service.ObjectActionLocalService;
@@ -314,6 +315,17 @@ public class ViewObjectEntriesDisplayContext {
 	}
 
 	private String _getNestedFieldsQueryString() {
+		ObjectView objectView = _objectViewLocalService.fetchDefaultObjectView(
+			_objectDefinition.getObjectDefinitionId());
+
+		List<String> objectFieldNames = null;
+
+		if (objectView != null) {
+			objectFieldNames = TransformUtil.transform(
+				objectView.getObjectViewColumns(),
+				ObjectViewColumn::getObjectFieldName);
+		}
+
 		Set<String> strings = new LinkedHashSet<>();
 
 		for (ObjectField objectField :
@@ -328,6 +340,12 @@ public class ViewObjectEntriesDisplayContext {
 			}
 
 			String fieldName = objectField.getName();
+
+			if ((objectFieldNames != null) &&
+				!objectFieldNames.contains(fieldName)) {
+
+				continue;
+			}
 
 			strings.add(
 				StringUtil.replaceLast(
