@@ -268,16 +268,6 @@ public class DLAppHelperLocalServiceImpl
 	}
 
 	@Override
-	public List<DLFileShortcut> getGroupFileShortcuts(long groupId) {
-		return _dlFileShortcutPersistence.findByGroupId(groupId);
-	}
-
-	@Override
-	public List<FileEntry> getNoAssetFileEntries() {
-		return null;
-	}
-
-	@Override
 	public void moveDependentsToTrash(DLFolder dlFolder)
 		throws PortalException {
 	}

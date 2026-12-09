@@ -84,26 +84,10 @@ public class DLFileEntryMetadataLocalServiceImpl
 
 	@Override
 	public DLFileEntryMetadata fetchFileEntryMetadata(
-		long fileEntryMetadataId) {
-
-		return dlFileEntryMetadataPersistence.fetchByPrimaryKey(
-			fileEntryMetadataId);
-	}
-
-	@Override
-	public DLFileEntryMetadata fetchFileEntryMetadata(
 		long ddmStructureId, long fileVersionId) {
 
 		return dlFileEntryMetadataPersistence.fetchByD_F(
 			ddmStructureId, fileVersionId);
-	}
-
-	@Override
-	public DLFileEntryMetadata getFileEntryMetadata(long fileEntryMetadataId)
-		throws PortalException {
-
-		return dlFileEntryMetadataPersistence.findByPrimaryKey(
-			fileEntryMetadataId);
 	}
 
 	@Override
