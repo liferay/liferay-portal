@@ -7,15 +7,18 @@ package com.liferay.portal.classname.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.reflect.ReflectionUtil;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.jdbc.DataAccess;
 import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.auth.CompanyInheritableThreadLocalCallable;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionConfig;
 import com.liferay.portal.kernel.transaction.TransactionInvokerUtil;
@@ -61,6 +64,20 @@ public class ClassNameLocalServiceTest {
 	@Rule
 	public static final LiferayIntegrationTestRule liferayIntegrationTestRule =
 		new LiferayIntegrationTestRule();
+
+	@Test
+	public void testFetchClassName() {
+		Assert.assertNull(
+			_classNameLocalService.fetchClassName(
+				RandomTestUtil.randomString()));
+		Assert.assertNull(
+			_classNameLocalService.fetchClassName(StringPool.BLANK));
+
+		ClassName className = _classNameLocalService.fetchClassName(
+			User.class.getName());
+
+		Assert.assertEquals(User.class.getName(), className.getValue());
+	}
 
 	@Test
 	public void testGetClassName() throws Throwable {
