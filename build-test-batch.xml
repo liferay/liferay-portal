@@ -3746,6 +3746,8 @@ ${poshi.runner.testsuite.testcase.name}</echo>
 
 							<generate-jdbc-properties properties.file="portal-impl/src/portal-ext.properties" />
 
+							<append-portal-developer-feature-flags properties.file="portal-impl/src/portal-ext.properties" />
+
 							<apply-portal-ext-properties />
 
 							<condition else="portal" property="playwright.project.name" value="${env.PLAYWRIGHT_PROJECT_NAME}">

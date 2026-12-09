@@ -50,6 +50,34 @@
 		<isset property="test.workspace.name" />
 	</condition>
 
+	<macrodef name="append-portal-developer-feature-flags">
+		<attribute name="properties.file" />
+
+		<sequential>
+			<local name="portal.developer.feature.flags" />
+
+			<loadfile
+				property="portal.developer.feature.flags"
+				srcFile="${project.dir}/portal-impl/src/portal-developer.properties"
+			>
+				<filterchain>
+					<linecontainsregexp>
+						<regexp pattern="^feature\.flag\.[A-Z]+-[0-9]+=" />
+					</linecontainsregexp>
+				</filterchain>
+			</loadfile>
+
+			<if>
+				<isset property="portal.developer.feature.flags" />
+				<then>
+					<echo append="true" file="@{properties.file}">
+
+${portal.developer.feature.flags}</echo>
+				</then>
+			</if>
+		</sequential>
+	</macrodef>
+
 	<macrodef name="apply-portal-ext-properties">
 		<sequential>
 			<condition property="add.passwords.encryption.algorithm">
@@ -3384,6 +3412,8 @@ analytics.cloud.domain.allowed=*</echo>
 			<echo append="true" file="portal-impl/src/portal-ext.properties">
 
 module.framework.properties.blacklist.portal.profile.names=${blacklist.portal.profile.names}</echo>
+
+			<append-portal-developer-feature-flags properties.file="portal-impl/src/portal-ext.properties" />
 		</sequential>
 	</macrodef>
 
@@ -7228,6 +7258,8 @@ module.framework.base.dir=${liferay.home}/osgi
 memory.scheduler.org.quartz.threadPool.threadCount=1
 
 persisted.scheduler.org.quartz.threadPool.threadCount=1]]></echo>
+
+					<append-portal-developer-feature-flags properties.file="@{properties.file}" />
 				</post-action>
 			</generate-jdbc-properties>
 		</sequential>
