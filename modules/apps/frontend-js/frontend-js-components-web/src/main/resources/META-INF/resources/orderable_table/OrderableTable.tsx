@@ -29,6 +29,7 @@ export interface IOrderableTableAction<T> {
 }
 
 export interface IOrderableTableField<T> {
+	className?: string;
 	contentRenderer?: {
 		component: React.ComponentType<{item: T; query: string}>;
 		textMatch?: (item: T) => string;
@@ -212,7 +213,10 @@ function Row<T extends object>({
 					const Component = field.contentRenderer.component;
 
 					return (
-						<ClayTable.Cell key={field.name}>
+						<ClayTable.Cell
+							className={field.className}
+							key={field.name}
+						>
 							<Component item={item} query={query} />
 						</ClayTable.Cell>
 					);
@@ -220,6 +224,7 @@ function Row<T extends object>({
 
 				return (
 					<ClayTable.Cell
+						className={field.className}
 						headingTitle={field.headingTitle}
 						key={field.name}
 					>
@@ -416,7 +421,10 @@ function Table<T extends object>({
 
 						{fields.map((field) => (
 							<ClayTable.Cell
-								className={`cell-${field.name}`}
+								className={classNames(
+									`cell-${field.name}`,
+									field.className
+								)}
 								headingCell
 								key={field.name}
 							>

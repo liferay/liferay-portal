@@ -163,6 +163,7 @@ const FIELDS = [
 		name: 'active',
 	},
 	{
+		className: 'actions-cell',
 		contentRenderer: {
 			component: EditCell,
 			textMatch: () => '',
