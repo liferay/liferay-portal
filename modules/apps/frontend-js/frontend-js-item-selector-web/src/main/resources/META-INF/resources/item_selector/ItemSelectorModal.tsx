@@ -232,7 +232,7 @@ function ItemSelectorModal<T extends Record<string, any>>({
 		});
 	};
 
-	const hasSelectedItems = !!selectedItems.length;
+	const hasSelectedItems = !customBody && !!selectedItems.length;
 
 	const isSelectEnabled = hasSelectedItems || allowEmptySelection;
 
