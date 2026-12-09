@@ -2140,6 +2140,83 @@ test(
 );
 
 test(
+	'verify that the inactive object message shows the object label as text',
+	{tag: '@LPD-119546'},
+	async ({
+		apiHelpers,
+		formBuilderPage,
+		formBuilderSidePanelPage,
+		formSettingsModalPage,
+		formsPage,
+		page,
+	}) => {
+		const objectDefinition =
+			await apiHelpers.objectAdmin.postRandomObjectDefinition({
+				status: {code: 0},
+			});
+
+		apiHelpers.data.push({
+			id: objectDefinition.id,
+			type: 'objectDefinition',
+		});
+
+		await formBuilderPage.goToNew();
+
+		const formTitle = 'Form' + getRandomInt();
+
+		await formBuilderPage.fillFormTitle(formTitle);
+
+		await formBuilderPage.formSettingsButton.click();
+
+		await formSettingsModalPage.selectStorageType('Object');
+
+		await formSettingsModalPage.selectObject(
+			objectDefinition.label['en_US']
+		);
+
+		await formSettingsModalPage.clickDoneButton();
+
+		await formBuilderSidePanelPage.addFieldByDoubleClick('Text');
+
+		await formBuilderSidePanelPage.clickAdvancedTab();
+
+		await formBuilderSidePanelPage.selectObjectField('textField');
+
+		await page.waitForTimeout(1000);
+
+		await formBuilderSidePanelPage.clickBackButton();
+
+		await formBuilderPage.clickSaveButton();
+
+		await waitForAlert(page);
+
+		const objectDefinitionLabel = `Object Definition & <b>Label</b> ${getRandomInt()}`;
+
+		await apiHelpers.patch(
+			`${apiHelpers.baseUrl}object-admin/v1.0/object-definitions/${objectDefinition.id}`,
+			{active: false, label: {en_US: objectDefinitionLabel}}
+		);
+
+		await formsPage.goTo();
+
+		const errorMessage = `This form was created using an inactive object as storage type. Activate "${objectDefinitionLabel}" object to make it available for editing.`;
+
+		await expect(
+			page.getByRole('cell', {
+				exact: true,
+				name: `${errorMessage} ${formTitle}`,
+			})
+		).toBeVisible();
+
+		await expect(
+			page
+				.getByRole('row', {name: formTitle})
+				.locator('.error-icon .lfr-portal-tooltip')
+		).toHaveAttribute('title', errorMessage);
+	}
+);
+
+test(
 	'verify that the Object visibility in the Form storage type changes according to activation status',
 	{tag: '@LPS-139005'},
 	async ({
