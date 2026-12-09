@@ -94,12 +94,12 @@ export default function DataSelection(props: Props) {
 					<FormikFieldDateFilter
 						itemsCount={props.itemsCount}
 						name="dateFilterValues"
-						onApplyFilter={(dateFilterValues) => {
+						onApplyFilter={(appliedDateFilterValues) => {
 							contentSelectionHelpers.setValue(
 								selectAllLayouts(contentSelection)
 							);
 
-							props.onApplyFilter(dateFilterValues);
+							props.onApplyFilter(appliedDateFilterValues);
 						}}
 						process={process}
 						timeZoneId={timeZoneId}
