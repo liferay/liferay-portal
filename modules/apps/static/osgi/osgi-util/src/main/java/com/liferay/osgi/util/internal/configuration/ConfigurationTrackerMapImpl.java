@@ -7,8 +7,10 @@ package com.liferay.osgi.util.internal.configuration;
 
 import com.liferay.osgi.util.configuration.ConfigurationMapper;
 import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
+import com.liferay.portal.kernel.util.HashMapDictionary;
 import com.liferay.portal.kernel.util.MapUtil;
 
 import java.util.ArrayList;
@@ -25,6 +27,7 @@ import org.osgi.framework.Constants;
 import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.cm.Configuration;
 import org.osgi.service.cm.ConfigurationAdmin;
+import org.osgi.service.cm.ManagedService;
 import org.osgi.service.cm.ManagedServiceFactory;
 
 /**
@@ -35,12 +38,36 @@ public class ConfigurationTrackerMapImpl<K, V>
 
 	public ConfigurationTrackerMapImpl(
 		BundleContext bundleContext, ConfigurationMapper<K> configurationMapper,
-		String factoryPid, Function<Dictionary<String, ?>, V> valueFunction) {
+		String factoryPid, String pid,
+		Function<Dictionary<String, ?>, V> valueFunction) {
 
 		_bundleContext = bundleContext;
 		_configurationMapper = configurationMapper;
 		_factoryPid = factoryPid;
+		_pid = pid;
 		_valueFunction = valueFunction;
+
+		StringBundler sb = new StringBundler(5);
+
+		if (pid == null) {
+			sb.append("(service.factoryPid=");
+		}
+		else {
+			sb.append("(|(service.factoryPid=");
+		}
+
+		sb.append(SystemBundleUtil.escapeFilterValue(factoryPid));
+
+		if (pid == null) {
+			sb.append(")");
+		}
+		else {
+			sb.append(")(service.pid=");
+			sb.append(SystemBundleUtil.escapeFilterValue(pid));
+			sb.append("))");
+		}
+
+		_filter = sb.toString();
 	}
 
 	@Override
@@ -59,10 +86,30 @@ public class ConfigurationTrackerMapImpl<K, V>
 		Map.Entry<String, V> entry = _entries.get(key);
 
 		if (entry == null) {
-			return null;
+			return _systemService;
 		}
 
 		return entry.getValue();
+	}
+
+	@Override
+	public V getService(K key, K fallbackKey) {
+		_open();
+
+		Map.Entry<String, V> entry = _entries.get(key);
+
+		if (entry == null) {
+			return getService(fallbackKey);
+		}
+
+		return entry.getValue();
+	}
+
+	@Override
+	public V getSystemService() {
+		_open();
+
+		return _systemService;
 	}
 
 	@Override
@@ -72,32 +119,52 @@ public class ConfigurationTrackerMapImpl<K, V>
 		return Collections.unmodifiableSet(_entries.keySet());
 	}
 
+	private V _apply(Dictionary<String, ?> dictionary) {
+		if (dictionary == null) {
+			return _valueFunction.apply(new HashMapDictionary<>());
+		}
+
+		return _valueFunction.apply(dictionary);
+	}
+
 	private void _load() throws Exception {
 		ConfigurationAdmin configurationAdmin =
 			_configurationAdminSnapshot.get();
 
 		Configuration[] configurations = configurationAdmin.listConfigurations(
-			"(service.factoryPid=" +
-				SystemBundleUtil.escapeFilterValue(_factoryPid) + ")");
+			_filter);
 
 		if (configurations == null) {
 			return;
 		}
 
 		for (Configuration configuration : configurations) {
+			String pid = configuration.getPid();
+			ServiceRegistration<?> serviceRegistration = _serviceRegistration;
+
+			if (pid.equals(_pid)) {
+				serviceRegistration = _managedServiceServiceRegistration;
+			}
+
 			Dictionary<String, Object> dictionary =
 				configuration.getProcessedProperties(
-					_serviceRegistration.getReference());
+					serviceRegistration.getReference());
 
 			if (dictionary == null) {
 				continue;
 			}
 
 			_keysMap.compute(
-				configuration.getPid(),
-				(pid, keys) -> {
+				pid,
+				(curPid, keys) -> {
 					if (_deliveredPids.contains(pid)) {
 						return keys;
+					}
+
+					if (pid.equals(_pid)) {
+						_systemService = _valueFunction.apply(dictionary);
+
+						return null;
 					}
 
 					return _update(dictionary, keys, pid);
@@ -127,11 +194,22 @@ public class ConfigurationTrackerMapImpl<K, V>
 
 			_deliveredPids = ConcurrentHashMap.newKeySet();
 
+			_systemService = _apply(null);
+
 			_serviceRegistration = _bundleContext.registerService(
 				ManagedServiceFactory.class,
 				new ConfigurationTrackerManagedServiceFactory(),
 				MapUtil.singletonDictionary(
 					Constants.SERVICE_PID, _factoryPid));
+
+			if (_pid != null) {
+				_managedServiceServiceRegistration =
+					_bundleContext.registerService(
+						ManagedService.class,
+						new ConfigurationTrackerManagedService(),
+						MapUtil.singletonDictionary(
+							Constants.SERVICE_PID, _pid));
+			}
 
 			try {
 				_load();
@@ -151,8 +229,13 @@ public class ConfigurationTrackerMapImpl<K, V>
 	private void _release() {
 		_serviceRegistration.unregister();
 
+		if (_pid != null) {
+			_managedServiceServiceRegistration.unregister();
+		}
+
 		_entries.clear();
 		_keysMap.clear();
+		_systemService = null;
 	}
 
 	private void _remove(K key, String pid) {
@@ -211,10 +294,32 @@ public class ConfigurationTrackerMapImpl<K, V>
 	private final Map<K, Map.Entry<String, V>> _entries =
 		new ConcurrentHashMap<>();
 	private final String _factoryPid;
+	private final String _filter;
 	private final Map<String, List<K>> _keysMap = new ConcurrentHashMap<>();
+	private ServiceRegistration<ManagedService>
+		_managedServiceServiceRegistration;
 	private volatile boolean _opened;
+	private final String _pid;
 	private ServiceRegistration<ManagedServiceFactory> _serviceRegistration;
+	private volatile V _systemService;
 	private final Function<Dictionary<String, ?>, V> _valueFunction;
+
+	private class ConfigurationTrackerManagedService implements ManagedService {
+
+		@Override
+		public void updated(Dictionary<String, ?> dictionary) {
+			_keysMap.compute(
+				_pid,
+				(pid, keys) -> {
+					_markDelivered(pid);
+
+					_systemService = _apply(dictionary);
+
+					return null;
+				});
+		}
+
+	}
 
 	private class ConfigurationTrackerManagedServiceFactory
 		implements ManagedServiceFactory {

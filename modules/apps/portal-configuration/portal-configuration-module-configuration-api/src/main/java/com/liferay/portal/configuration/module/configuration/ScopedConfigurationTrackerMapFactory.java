@@ -8,6 +8,7 @@ package com.liferay.portal.configuration.module.configuration;
 import com.liferay.osgi.util.configuration.ConfigurationMapper;
 import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
 import com.liferay.osgi.util.configuration.ConfigurationTrackerMapFactory;
+import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 
 import java.util.Dictionary;
 import java.util.function.Function;
@@ -24,9 +25,23 @@ public class ScopedConfigurationTrackerMapFactory {
 		ConfigurationMapper<K> configurationMapper,
 		Function<Dictionary<String, ?>, V> valueFunction) {
 
+		ExtendedObjectClassDefinition extendedObjectClassDefinition =
+			configurationClass.getAnnotation(
+				ExtendedObjectClassDefinition.class);
+
+		String pid = configurationClass.getName();
+
+		if ((extendedObjectClassDefinition != null) &&
+			extendedObjectClassDefinition.strictScope()) {
+
+			return ConfigurationTrackerMapFactory.openSingleValueMap(
+				bundleContext, configurationMapper, pid + ".scoped", null,
+				valueFunction);
+		}
+
 		return ConfigurationTrackerMapFactory.openSingleValueMap(
-			bundleContext, configurationMapper,
-			configurationClass.getName() + ".scoped", valueFunction);
+			bundleContext, configurationMapper, pid + ".scoped", pid,
+			valueFunction);
 	}
 
 }

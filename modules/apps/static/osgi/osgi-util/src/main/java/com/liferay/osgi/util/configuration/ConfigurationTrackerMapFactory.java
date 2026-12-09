@@ -19,10 +19,11 @@ public class ConfigurationTrackerMapFactory {
 
 	public static <K, V> ConfigurationTrackerMap<K, V> openSingleValueMap(
 		BundleContext bundleContext, ConfigurationMapper<K> configurationMapper,
-		String factoryPid, Function<Dictionary<String, ?>, V> valueFunction) {
+		String factoryPid, String pid,
+		Function<Dictionary<String, ?>, V> valueFunction) {
 
 		return new ConfigurationTrackerMapImpl<>(
-			bundleContext, configurationMapper, factoryPid, valueFunction);
+			bundleContext, configurationMapper, factoryPid, pid, valueFunction);
 	}
 
 }

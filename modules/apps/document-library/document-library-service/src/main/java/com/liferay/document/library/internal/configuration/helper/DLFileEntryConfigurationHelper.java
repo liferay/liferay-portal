@@ -6,27 +6,27 @@
 package com.liferay.document.library.internal.configuration.helper;
 
 import com.liferay.document.library.configuration.DLFileEntryConfiguration;
+import com.liferay.document.library.internal.configuration.DLConfigurationScopeKey;
+import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.configuration.module.configuration.ScopedConfigurationTrackerMapFactory;
+import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.util.GetterUtil;
 
 import java.util.Dictionary;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Supplier;
 
+import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Modified;
+import org.osgi.service.component.annotations.Deactivate;
 
 /**
  * @author Marco Galluzzi
  */
-@Component(
-	configurationPid = "com.liferay.document.library.configuration.DLFileEntryConfiguration",
-	service = DLFileEntryConfigurationHelper.class
-)
+@Component(service = DLFileEntryConfigurationHelper.class)
 public class DLFileEntryConfigurationHelper {
 
 	public int getCompanyMaxNumberOfPages(long companyId) {
@@ -46,8 +46,16 @@ public class DLFileEntryConfigurationHelper {
 	public Set<Long> getGroupIds() {
 		Set<Long> groupIds = new HashSet<>();
 
-		for (String groupKey : _groupKeys.values()) {
-			groupIds.add(GetterUtil.getLong(groupKey.split("--")[1]));
+		for (DLConfigurationScopeKey dlConfigurationScopeKey :
+				_configurationTrackerMap.keySet()) {
+
+			long groupId = dlConfigurationScopeKey.getGroupId();
+
+			if (groupId == GroupConstants.DEFAULT_PARENT_GROUP_ID) {
+				continue;
+			}
+
+			groupIds.add(groupId);
 		}
 
 		return groupIds;
@@ -70,99 +78,71 @@ public class DLFileEntryConfigurationHelper {
 	}
 
 	public int getSystemMaxNumberOfPages() {
-		return _systemDLFileEntryConfiguration.maxNumberOfPages();
+		DLFileEntryConfiguration dlFileEntryConfiguration =
+			_configurationTrackerMap.getSystemService();
+
+		return dlFileEntryConfiguration.maxNumberOfPages();
 	}
 
 	public long getSystemPreviewableProcessorMaxSize() {
-		return _systemDLFileEntryConfiguration.previewableProcessorMaxSize();
-	}
+		DLFileEntryConfiguration dlFileEntryConfiguration =
+			_configurationTrackerMap.getSystemService();
 
-	public void unmapPid(String pid) {
-		Long companyId = _companyIds.remove(pid);
-
-		if (companyId != null) {
-			_companyConfigurationBeans.remove(companyId);
-
-			return;
-		}
-
-		String groupKey = _groupKeys.remove(pid);
-
-		if (groupKey != null) {
-			_groupConfigurationBeans.remove(groupKey);
-		}
-	}
-
-	public void updateCompanyConfiguration(
-		long companyId, String pid, Dictionary<String, ?> dictionary) {
-
-		_companyConfigurationBeans.put(
-			companyId,
-			ConfigurableUtil.createConfigurable(
-				DLFileEntryConfiguration.class, dictionary));
-		_companyIds.put(pid, companyId);
-	}
-
-	public void updateGroupConfiguration(
-		long companyId, long groupId, String pid,
-		Dictionary<String, ?> dictionary) {
-
-		String groupKey = _getGroupKey(companyId, groupId);
-
-		_groupConfigurationBeans.put(
-			groupKey,
-			ConfigurableUtil.createConfigurable(
-				DLFileEntryConfiguration.class, dictionary));
-		_groupKeys.put(pid, groupKey);
+		return dlFileEntryConfiguration.previewableProcessorMaxSize();
 	}
 
 	@Activate
-	@Modified
-	protected void activate(Map<String, Object> properties) {
-		_systemDLFileEntryConfiguration = ConfigurableUtil.createConfigurable(
-			DLFileEntryConfiguration.class, properties);
+	protected void activate(BundleContext bundleContext) {
+		_configurationTrackerMap =
+			ScopedConfigurationTrackerMapFactory.openScopedSingleValueMap(
+				bundleContext, DLFileEntryConfiguration.class,
+				(dictionary, emitter) -> {
+					long companyId = GetterUtil.getLong(
+						dictionary.get("companyId"));
+
+					if (companyId == CompanyConstants.SYSTEM) {
+						return;
+					}
+
+					emitter.emit(
+						new DLConfigurationScopeKey(
+							companyId,
+							GetterUtil.getLong(
+								dictionary.get("groupId"),
+								GroupConstants.DEFAULT_PARENT_GROUP_ID)));
+				},
+				this::_createConfigurable);
+	}
+
+	@Deactivate
+	protected void deactivate() {
+		_configurationTrackerMap.close();
+	}
+
+	private DLFileEntryConfiguration _createConfigurable(
+		Dictionary<String, ?> dictionary) {
+
+		return ConfigurableUtil.createConfigurable(
+			DLFileEntryConfiguration.class, dictionary);
 	}
 
 	private DLFileEntryConfiguration _getCompanyDLFileEntryConfiguration(
 		long companyId) {
 
-		return _getDLFileEntryConfiguration(
-			companyId, _companyConfigurationBeans,
-			() -> _systemDLFileEntryConfiguration);
-	}
-
-	private <T> DLFileEntryConfiguration _getDLFileEntryConfiguration(
-		T key, Map<T, DLFileEntryConfiguration> configurationBeans,
-		Supplier<DLFileEntryConfiguration> supplier) {
-
-		DLFileEntryConfiguration dlFileEntryConfiguration =
-			configurationBeans.get(key);
-
-		if (dlFileEntryConfiguration != null) {
-			return dlFileEntryConfiguration;
-		}
-
-		return supplier.get();
+		return _configurationTrackerMap.getService(
+			new DLConfigurationScopeKey(companyId));
 	}
 
 	private DLFileEntryConfiguration _getGroupDLFileEntryConfiguration(
 		long companyId, long groupId) {
 
-		return _getDLFileEntryConfiguration(
-			_getGroupKey(companyId, groupId), _groupConfigurationBeans,
-			() -> _getCompanyDLFileEntryConfiguration(companyId));
+		return _configurationTrackerMap.getService(
+			new DLConfigurationScopeKey(companyId, groupId),
+			new DLConfigurationScopeKey(companyId));
 	}
 
-	private String _getGroupKey(long companyId, long groupId) {
-		return companyId + "--" + groupId;
-	}
-
-	private final Map<Long, DLFileEntryConfiguration>
-		_companyConfigurationBeans = new ConcurrentHashMap<>();
-	private final Map<String, Long> _companyIds = new ConcurrentHashMap<>();
-	private final Map<String, DLFileEntryConfiguration>
-		_groupConfigurationBeans = new ConcurrentHashMap<>();
-	private final Map<String, String> _groupKeys = new ConcurrentHashMap<>();
-	private volatile DLFileEntryConfiguration _systemDLFileEntryConfiguration;
+	private ConfigurationTrackerMap
+		<DLConfigurationScopeKey, DLFileEntryConfiguration>
+			_configurationTrackerMap;
 
 }

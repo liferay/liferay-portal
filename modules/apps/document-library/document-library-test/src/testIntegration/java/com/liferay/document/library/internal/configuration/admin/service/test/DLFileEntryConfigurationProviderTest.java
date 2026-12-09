@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.document.library.configuration.DLFileEntryConfigurationProvider;
 import com.liferay.document.library.constants.DLFileEntryConfigurationConstants;
 import com.liferay.document.library.exception.DLFileEntryConfigurationException;
+import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
@@ -29,6 +30,10 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import org.osgi.framework.Bundle;
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.ServiceReference;
 import org.osgi.service.cm.ManagedServiceFactory;
 
 /**
@@ -401,6 +406,41 @@ public class DLFileEntryConfigurationProviderTest {
 		).build();
 	}
 
+	private void _forEachManagedServiceFactory(
+			UnsafeConsumer<ManagedServiceFactory, Exception> unsafeConsumer)
+		throws Exception {
+
+		Bundle bundle = FrameworkUtil.getBundle(
+			DLFileEntryConfigurationProviderTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
+		Bundle dlFileEntryConfigurationProviderBundle = FrameworkUtil.getBundle(
+			_dlFileEntryConfigurationProvider.getClass());
+
+		for (ServiceReference<ManagedServiceFactory> serviceReference :
+				bundleContext.getServiceReferences(
+					ManagedServiceFactory.class,
+					"(service.pid=" + _CONFIGURATION_CLASS_NAME + ".scoped)")) {
+
+			if (!dlFileEntryConfigurationProviderBundle.equals(
+					serviceReference.getBundle())) {
+
+				continue;
+			}
+
+			ManagedServiceFactory managedServiceFactory =
+				bundleContext.getService(serviceReference);
+
+			try {
+				unsafeConsumer.accept(managedServiceFactory);
+			}
+			finally {
+				bundleContext.ungetService(serviceReference);
+			}
+		}
+	}
+
 	private <E extends Exception> void _withCompanyConfiguration(
 			int maxNumberOfPages, long previewableProcessorMaxSize,
 			UnsafeRunnable<E> unsafeRunnable)
@@ -423,13 +463,19 @@ public class DLFileEntryConfigurationProviderTest {
 			_CONFIGURATION_CLASS_NAME + ".scoped~" +
 				RandomTestUtil.randomString();
 
+		_dlFileEntryConfigurationProvider.getGroupMaxNumberOfPages(
+			TestPropsValues.getGroupId());
+
 		try {
-			_managedServiceFactory.updated(pid, properties);
+			_forEachManagedServiceFactory(
+				managedServiceFactory -> managedServiceFactory.updated(
+					pid, properties));
 
 			unsafeRunnable.run();
 		}
 		finally {
-			_managedServiceFactory.deleted(pid);
+			_forEachManagedServiceFactory(
+				managedServiceFactory -> managedServiceFactory.deleted(pid));
 		}
 	}
 
@@ -452,10 +498,5 @@ public class DLFileEntryConfigurationProviderTest {
 
 	@Inject
 	private DLFileEntryConfigurationProvider _dlFileEntryConfigurationProvider;
-
-	@Inject(
-		filter = "component.name=com.liferay.document.library.internal.configuration.admin.service.DLFileEntryManagedServiceFactory"
-	)
-	private ManagedServiceFactory _managedServiceFactory;
 
 }

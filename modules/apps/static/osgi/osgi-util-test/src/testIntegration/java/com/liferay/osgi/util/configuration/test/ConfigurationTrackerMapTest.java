@@ -8,6 +8,7 @@ package com.liferay.osgi.util.configuration.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
 import com.liferay.osgi.util.configuration.ConfigurationTrackerMapFactory;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -104,7 +105,8 @@ public class ConfigurationTrackerMapTest {
 			Assert.assertEquals(
 				0, _getManagedServiceFactoryServiceReferencesCount());
 
-			Assert.assertNull(configurationTrackerMap.getService(1L));
+			Assert.assertEquals(
+				StringPool.BLANK, configurationTrackerMap.getService(1L));
 
 			Assert.assertEquals(
 				1, _getManagedServiceFactoryServiceReferencesCount());
@@ -132,7 +134,8 @@ public class ConfigurationTrackerMapTest {
 					"value", "gamma"
 				).build());
 
-			Assert.assertNull(configurationTrackerMap.getService(1L));
+			Assert.assertEquals(
+				StringPool.BLANK, configurationTrackerMap.getService(1L));
 			Assert.assertEquals(
 				"gamma", configurationTrackerMap.getService(2L));
 
@@ -142,7 +145,8 @@ public class ConfigurationTrackerMapTest {
 					"value", "delta"
 				).build());
 
-			Assert.assertNull(configurationTrackerMap.getService(2L));
+			Assert.assertEquals(
+				StringPool.BLANK, configurationTrackerMap.getService(2L));
 
 			ConfigurationTestUtil.saveConfiguration(
 				pid,
@@ -157,7 +161,8 @@ public class ConfigurationTrackerMapTest {
 
 			_deleteFactoryConfiguration(pid);
 
-			Assert.assertNull(configurationTrackerMap.getService(3L));
+			Assert.assertEquals(
+				StringPool.BLANK, configurationTrackerMap.getService(3L));
 		}
 		finally {
 			_deleteFactoryConfiguration(pid);
@@ -195,7 +200,8 @@ public class ConfigurationTrackerMapTest {
 
 			_deleteFactoryConfiguration(pid2);
 
-			Assert.assertNull(configurationTrackerMap.getService(2L));
+			Assert.assertEquals(
+				StringPool.BLANK, configurationTrackerMap.getService(2L));
 		}
 		finally {
 			_deleteFactoryConfiguration(pid1);
@@ -216,7 +222,8 @@ public class ConfigurationTrackerMapTest {
 		String pid2 = null;
 
 		try {
-			Assert.assertNull(configurationTrackerMap.getService(1L));
+			Assert.assertEquals(
+				StringPool.BLANK, configurationTrackerMap.getService(1L));
 
 			pid1 = _createFactoryConfiguration(1, "alpha");
 			pid2 = _createFactoryConfiguration(1, "beta");
@@ -234,7 +241,8 @@ public class ConfigurationTrackerMapTest {
 
 			_deleteFactoryConfiguration(pid1);
 
-			Assert.assertNull(configurationTrackerMap.getService(1L));
+			Assert.assertEquals(
+				StringPool.BLANK, configurationTrackerMap.getService(1L));
 		}
 		finally {
 			_deleteFactoryConfiguration(pid1);
@@ -316,7 +324,7 @@ public class ConfigurationTrackerMapTest {
 					emitter.emit(key);
 				}
 			},
-			_FACTORY_PID,
+			_FACTORY_PID, null,
 			dictionary -> GetterUtil.getString(dictionary.get("value")));
 	}
 

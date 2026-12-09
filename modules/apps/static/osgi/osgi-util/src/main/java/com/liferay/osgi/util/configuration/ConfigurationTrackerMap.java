@@ -19,6 +19,10 @@ public interface ConfigurationTrackerMap<K, V> extends Closeable {
 
 	public V getService(K key);
 
+	public V getService(K key, K fallbackKey);
+
+	public V getSystemService();
+
 	public Set<K> keySet();
 
 }
