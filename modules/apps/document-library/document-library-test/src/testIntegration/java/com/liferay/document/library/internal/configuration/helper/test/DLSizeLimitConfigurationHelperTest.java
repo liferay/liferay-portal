@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-package com.liferay.document.library.internal.configuration.admin.service.test;
+package com.liferay.document.library.internal.configuration.helper.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.petra.function.UnsafeConsumer;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.model.GroupConstants;
@@ -25,13 +26,17 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import org.osgi.framework.Bundle;
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.ServiceReference;
 import org.osgi.service.cm.ManagedServiceFactory;
 
 /**
  * @author Adolfo Pérez
  */
 @RunWith(Arquillian.class)
-public class DLSizeLimitManagedServiceFactoryTest {
+public class DLSizeLimitConfigurationHelperTest {
 
 	@ClassRule
 	@Rule
@@ -185,25 +190,56 @@ public class DLSizeLimitManagedServiceFactoryTest {
 		}
 	}
 
+	private void _forEachManagedServiceFactory(
+			UnsafeConsumer<ManagedServiceFactory, Exception> unsafeConsumer)
+		throws Exception {
+
+		Bundle bundle = FrameworkUtil.getBundle(
+			DLSizeLimitConfigurationHelperTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
+		Bundle dlSizeLimitConfigurationHelperBundle = FrameworkUtil.getBundle(
+			_dlSizeLimitConfigurationHelper.getClass());
+
+		for (ServiceReference<ManagedServiceFactory> serviceReference :
+				bundleContext.getServiceReferences(
+					ManagedServiceFactory.class,
+					"(service.pid=com.liferay.document.library.internal." +
+						"configuration.DLSizeLimitConfiguration.scoped)")) {
+
+			if (!dlSizeLimitConfigurationHelperBundle.equals(
+					serviceReference.getBundle())) {
+
+				continue;
+			}
+
+			ManagedServiceFactory managedServiceFactory =
+				bundleContext.getService(serviceReference);
+
+			try {
+				unsafeConsumer.accept(managedServiceFactory);
+			}
+			finally {
+				bundleContext.ungetService(serviceReference);
+			}
+		}
+	}
+
 	private long _getCompanyMimeTypeSizeLimit(String mimeType)
 		throws Exception {
 
 		return ReflectionTestUtil.invoke(
-			_getDLSizeLimitConfigurationHelper(), "getCompanyMimeTypeSizeLimit",
+			_dlSizeLimitConfigurationHelper, "getCompanyMimeTypeSizeLimit",
 			new Class<?>[] {long.class, String.class},
 			TestPropsValues.getCompanyId(), mimeType);
-	}
-
-	private Object _getDLSizeLimitConfigurationHelper() {
-		return ReflectionTestUtil.getFieldValue(
-			_managedServiceFactory, "_dlSizeLimitConfigurationHelper");
 	}
 
 	private long _getGroupMimeTypeSizeLimit(long groupId, String mimeType)
 		throws Exception {
 
 		return ReflectionTestUtil.invoke(
-			_getDLSizeLimitConfigurationHelper(), "getGroupMimeTypeSizeLimit",
+			_dlSizeLimitConfigurationHelper, "getGroupMimeTypeSizeLimit",
 			new Class<?>[] {long.class, long.class, String.class},
 			TestPropsValues.getCompanyId(), groupId, mimeType);
 	}
@@ -227,18 +263,24 @@ public class DLSizeLimitManagedServiceFactoryTest {
 			properties.put("companyId", TestPropsValues.getCompanyId());
 			properties.put("groupId", TestPropsValues.getGroupId());
 
-			_managedServiceFactory.updated(pid, properties);
+			_getGroupMimeTypeSizeLimit("image/png");
+
+			_forEachManagedServiceFactory(
+				managedServiceFactory -> managedServiceFactory.updated(
+					pid, properties));
 
 			unsafeRunnable.run();
 		}
 		finally {
-			_managedServiceFactory.deleted(pid);
+			_forEachManagedServiceFactory(
+				managedServiceFactory -> managedServiceFactory.deleted(pid));
 		}
 	}
 
 	@Inject(
-		filter = "component.name=com.liferay.document.library.internal.configuration.admin.service.DLSizeLimitManagedServiceFactory"
+		filter = "component.name=com.liferay.document.library.internal.configuration.helper.DLSizeLimitConfigurationHelper",
+		type = Inject.NoType.class
 	)
-	private ManagedServiceFactory _managedServiceFactory;
+	private Object _dlSizeLimitConfigurationHelper;
 
 }
