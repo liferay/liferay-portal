@@ -906,3 +906,53 @@ test(
 		expect(lastChildClass).toBe('sibling-paragraph');
 	}
 );
+
+test(
+	'Editing the title of a Card fragment does not add a paragraph inside the heading',
+	{
+		tag: '@LPD-116302',
+	},
+	async ({apiHelpers, page, pageEditorPage, site}) => {
+
+		// Create a content page with a Card fragment
+
+		const cardId = getRandomString();
+
+		const layout = await apiHelpers.headlessDelivery.createSitePage({
+			pageDefinition: getPageDefinition([
+				getFragmentDefinition({
+					id: cardId,
+					key: 'BASIC_COMPONENT-card',
+				}),
+			]),
+			siteId: site.id,
+			title: getRandomString(),
+		});
+
+		// Edit the title
+
+		await pageEditorPage.goto(layout, site.friendlyUrlPath);
+
+		const title = getRandomString();
+
+		await pageEditorPage.editTextEditable(cardId, '02-title', title);
+
+		// Check the heading keeps the text without a paragraph
+
+		const heading = page.locator('.component-card h2');
+
+		await expect(heading).toHaveText(title);
+
+		await expect(heading.locator('p')).toHaveCount(0);
+
+		// Check the published page renders the same
+
+		await pageEditorPage.publishPage();
+
+		await page.goto(`/web${site.friendlyUrlPath}${layout.friendlyUrlPath}`);
+
+		await expect(heading).toHaveText(title);
+
+		await expect(heading.locator('p')).toHaveCount(0);
+	}
+);
