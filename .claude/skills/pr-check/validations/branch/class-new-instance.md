@@ -1,6 +1,6 @@
 # Class New Instance
 
-Flags a `Class.newInstance()` call that the branch adds in hand written Java. `Class.newInstance()` is deprecated since Java 9 because it rethrows a checked exception thrown by the constructor without declaring it. `ReflectionUtil.newInstance(Class)` from `com.liferay.petra.reflect` does the same work and declares what it throws, and where a module cannot depend on `petra-reflect`, `getDeclaredConstructor()` followed by `newInstance()` on the constructor does.
+Flags a `Class.newInstance()` call that the branch adds in hand written Java. `Class.newInstance()` has been deprecated since Java 9 because it rethrows a checked exception thrown by the constructor without declaring it. `ReflectionUtil.newInstance(Class)` from `com.liferay.petra.reflect` does the same work and declares what it throws, and where a module cannot depend on `petra-reflect`, `getDeclaredConstructor()` followed by `newInstance()` on the constructor does.
 
 ## Source Formatter Candidate
 
@@ -20,11 +20,11 @@ The match leaves out `modules/third-party`, whose sources follow their upstream 
 
 This check is static and needs no build. It reads each changed Java file the branch keeps, skips generated files and files of a module that compiles below Java 9, drops comments and string literals, and reports each zero argument `.newInstance()` whose receiver is a `Class` when the call touches a line the branch adds. The call is matched on text, so a call that Source Formatter wrapped onto the next line is found too.
 
-A receiver is a `Class` when it is `Class.forName(...)`, when it is `X.class`, or when it is a bare name that the same file declares as `Class<...> name` or `Class name`, as a local variable, a parameter or a field. When the file declares the name more than once, the nearest declaration above the call decides. A receiver declared as `Constructor<...>`, a static factory on a type name such as `DocumentBuilderFactory.newInstance()`, a call with arguments such as `ReflectionUtil.newInstance(clazz)`, and a receiver that is a longer chain such as `this.clazz` or `foo.getClass()` are left out.
+A receiver is a `Class` when it is `Class.forName(...)`, when it is `X.class`, or when it is a bare name that the same file declares as `Class<...> name` or `Class name`, as a local variable, a parameter, or a field. When the file declares the name more than once, the nearest declaration above the call decides. A receiver declared as `Constructor<...>`, a static factory on a type name such as `DocumentBuilderFactory.newInstance()`, a call with arguments such as `ReflectionUtil.newInstance(clazz)`, and a receiver that is a longer chain such as `this.clazz` or `foo.getClass()` are left out.
 
 A generated file carries the `@generated` Javadoc marker. The scan matches it case insensitively, so the `@Generated` annotation on REST Builder output is covered too.
 
-A module compiles below Java 9 when the nearest `build.gradle` above the file sets `sourceCompatibility` to `1.x` or the matching `JavaVersion` constant, because the method is not deprecated there.
+A module compiles below Java 9 when the nearest `build.gradle` above the file sets `sourceCompatibility` to `1.x` or to the matching `JavaVersion` constant. The scan skips such a module because the method is not deprecated there.
 
 Each finding prints as `<path>:<line>: <receiver>.newInstance() -> ReflectionUtil.newInstance(<receiver>)`, where the line is the one that holds the `.newInstance()` call.
 
@@ -335,7 +335,7 @@ printf '%s' "${FINDINGS}"
 
 **Judge this from `${FINDINGS}` and never from the exit status**, which carries no verdict in either direction. The loop's status is whatever its last iteration happened to leave behind, so a clean branch can exit nonzero and a branch with findings can exit zero.
 
-Run the command from `${REPO_ROOT}`, with the branch checked out and the working tree clean. The scan reads the files of the working tree and compares their paths with the diff, which names every path the branch touches.
+Run the command from `${REPO_ROOT}`, with the branch checked out and the working tree clean. The scan reads the files of the working tree and compares their paths with the diff, which names every path from the repository root, so from any directory below it, no path matches and the check passes without reporting anything.
 
 Use `while read` rather than a `for` over an unquoted substitution, so a path holding whitespace stays one file rather than splitting into several.
 
@@ -346,11 +346,11 @@ Otherwise, read the code around each line. A line is not a finding when the rece
 Every other line is a finding, and the validation fails. When the module depends on `petra-reflect`, replace the call with `ReflectionUtil.newInstance(<receiver>)` from `com.liferay.petra.reflect`. When the module cannot depend on `petra-reflect`, call `getDeclaredConstructor()` and then `newInstance()` on the constructor, and rethrow the cause of the `InvocationTargetException` if callers must see the constructor's own exception. Report the message below to the developer with one row for each finding and return it as the failure note.
 
 ```markdown
-**`Class.newInstance()` is deprecated since Java 9.** Replace each call below with `ReflectionUtil.newInstance(clazz)` from `com.liferay.petra.reflect`. Where the module cannot depend on `petra-reflect`, call `getDeclaredConstructor()` and then `newInstance()` on the constructor, and rethrow the cause of the `InvocationTargetException` if callers must see the constructor's own exception.
+**`Class.newInstance()` has been deprecated since Java 9.** Replace each call below with `ReflectionUtil.newInstance(clazz)` from `com.liferay.petra.reflect`. Where the module cannot depend on `petra-reflect`, call `getDeclaredConstructor()` and then `newInstance()` on the constructor, and rethrow the cause of the `InvocationTargetException` if callers must see the constructor's own exception.
 
 | File | Line | Call | Fix |
 | --- | --- | --- | --- |
-| <file> | <line> | <receiver>.newInstance() | <ReflectionUtil.newInstance(receiver)> |
+| <file> | <line> | <receiver>.newInstance() | ReflectionUtil.newInstance(<receiver>) |
 ```
 
 ## Time Estimate
