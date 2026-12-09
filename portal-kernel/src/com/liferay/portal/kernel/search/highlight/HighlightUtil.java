@@ -86,7 +86,8 @@ public class HighlightUtil {
 		Matcher matcher = pattern.matcher(s);
 
 		return matcher.replaceAll(
-			matchResult -> highlight1 + matchResult.group() + highlight2);
+			matchResult -> Matcher.quoteReplacement(
+				highlight1 + matchResult.group() + highlight2));
 	}
 
 	private static final String _REGEXP_WORD_BOUNDARY = "\\b";
