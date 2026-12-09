@@ -147,13 +147,7 @@ public interface ExpandoTableLocalService
 	public void deleteTable(long companyId, long classNameId, String name)
 		throws PortalException;
 
-	public void deleteTable(long companyId, String className, String name)
-		throws PortalException;
-
 	public void deleteTables(long companyId, long classNameId)
-		throws PortalException;
-
-	public void deleteTables(long companyId, String className)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
@@ -348,4 +342,4 @@ public interface ExpandoTableLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-503634948
+// LIFERAY-SERVICE-BUILDER-HASH:-848137304
