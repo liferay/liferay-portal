@@ -920,6 +920,10 @@ public class TemplateContextHelper {
 			"getLayoutSetDisplayURLFunction",
 			(UnsafeBiFunction<LayoutSet, Boolean, String, PortalException>)
 				PortalUtil::getLayoutSetDisplayURL);
+		variables.put(
+			"getLayoutURLFunction",
+			(UnsafeBiFunction<Layout, ThemeDisplay, String, PortalException>)
+				PortalUtil::getLayoutURL);
 	}
 
 	private static final String _TEMPLATE_CONTEXT_KEYS =

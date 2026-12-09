@@ -33,7 +33,7 @@
 			<#list entries as entry>
 				<#if entry?has_content>
 					<#assign
-						portalURL = portalUtil.getLayoutURL(themeDisplay)
+						portalURL = getLayoutURLFunction.apply(themeDisplay.getLayout(), themeDisplay)
 						productDescription = stringUtil.shorten(htmlUtil.stripHtml(entry.getDescription()!""), 150, "...")
 						productId = entry.getCPDefinitionId()
 						productImage = cpContentHelper.getDefaultImageFileURL(commerceContext.getAccountEntry().getAccountEntryId(), entry.getCPDefinitionId())

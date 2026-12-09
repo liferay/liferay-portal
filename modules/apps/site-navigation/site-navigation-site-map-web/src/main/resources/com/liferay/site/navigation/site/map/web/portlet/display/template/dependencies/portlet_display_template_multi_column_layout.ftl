@@ -10,7 +10,7 @@
 							<#assign layoutType = entry.getLayoutType() />
 
 							<#if layoutType.isBrowsable()>
-								href="${portalUtil.getLayoutURL(entry, themeDisplay)}"
+								href="${getLayoutURLFunction.apply(entry, themeDisplay)}"
 							</#if>
 
 							>${htmlUtil.escape(entry.getName(locale))}</a>
@@ -41,7 +41,7 @@
 						<#assign pageType = page.getLayoutType() />
 
 						<#if pageType.isBrowsable()>
-							href="${portalUtil.getLayoutURL(page, themeDisplay)}"
+							href="${getLayoutURLFunction.apply(page, themeDisplay)}"
 						</#if>
 
 						>${htmlUtil.escape(page.getName(locale))}</a>
