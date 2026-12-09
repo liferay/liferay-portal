@@ -1370,9 +1370,8 @@ public class ObjectEntryDTOConverter
 				long primaryKey = GetterUtil.getLong(serializable);
 
 				ObjectRelationship objectRelationship =
-					_objectRelationshipLocalService.
-						fetchObjectRelationshipByObjectFieldId2(
-							objectField.getObjectFieldId());
+					objectFieldBag.getObjectRelationship(
+						objectField.getObjectFieldId());
 
 				if ((primaryKey == 0) && objectRelationship.isEdge()) {
 					continue;

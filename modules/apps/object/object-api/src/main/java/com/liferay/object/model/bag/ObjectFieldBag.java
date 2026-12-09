@@ -6,11 +6,14 @@
 package com.liferay.object.model.bag;
 
 import com.liferay.object.model.ObjectField;
+import com.liferay.object.model.ObjectRelationship;
+import com.liferay.object.service.ObjectRelationshipLocalServiceUtil;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Shuyang Zhou
@@ -63,6 +66,13 @@ public class ObjectFieldBag {
 		return _objectFields;
 	}
 
+	public ObjectRelationship getObjectRelationship(long objectFieldId) {
+		return _objectRelationships.computeIfAbsent(
+			objectFieldId,
+			ObjectRelationshipLocalServiceUtil::
+				fetchObjectRelationshipByObjectFieldId2);
+	}
+
 	private final Map<Long, ObjectField> _idObjectFieldsMap = new HashMap<>();
 	private final List<ObjectField> _indexedObjectFields = new ArrayList<>();
 	private final Map<String, ObjectField> _nameObjectFieldsMap =
@@ -70,5 +80,7 @@ public class ObjectFieldBag {
 	private final List<ObjectField> _nestedIndexedObjectFields =
 		new ArrayList<>();
 	private final List<ObjectField> _objectFields;
+	private final Map<Long, ObjectRelationship> _objectRelationships =
+		new ConcurrentHashMap<>();
 
 }

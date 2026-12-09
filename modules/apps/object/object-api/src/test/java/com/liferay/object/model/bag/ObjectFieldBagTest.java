@@ -6,9 +6,19 @@
 package com.liferay.object.model.bag;
 
 import com.liferay.object.model.ObjectField;
+import com.liferay.object.model.ObjectRelationship;
+import com.liferay.object.model.ObjectRelationshipWrapper;
+import com.liferay.object.service.ObjectRelationshipLocalService;
+import com.liferay.object.service.ObjectRelationshipLocalServiceUtil;
+import com.liferay.object.service.ObjectRelationshipLocalServiceWrapper;
+import com.liferay.portal.kernel.module.service.Snapshot;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
@@ -51,6 +61,55 @@ public class ObjectFieldBagTest {
 		Assert.assertEquals(
 			Arrays.asList(_nonsystemObjectField, _systemObjectField),
 			objectFieldBag.getNestedIndexedObjectFields());
+	}
+
+	@Test
+	public void testGetObjectRelationship() throws Exception {
+		AtomicInteger atomicInteger = new AtomicInteger();
+		ObjectRelationship objectRelationship = new ObjectRelationshipWrapper(
+			null);
+
+		try (AutoCloseable autoCloseable =
+				ReflectionTestUtil.setFieldValueWithAutoCloseable(
+					ObjectRelationshipLocalServiceUtil.class,
+					"_serviceSnapshot",
+					new Snapshot<ObjectRelationshipLocalService>(
+						ObjectRelationshipLocalServiceUtil.class,
+						ObjectRelationshipLocalService.class) {
+
+						@Override
+						public ObjectRelationshipLocalService get() {
+							return new ObjectRelationshipLocalServiceWrapper(
+								null) {
+
+								@Override
+								public ObjectRelationship
+									fetchObjectRelationshipByObjectFieldId2(
+										long objectFieldId2) {
+
+									atomicInteger.incrementAndGet();
+
+									return objectRelationship;
+								}
+
+							};
+						}
+
+					})) {
+
+			ObjectFieldBag objectFieldBag = new ObjectFieldBag(
+				false, Collections.emptyList());
+			long objectFieldId = RandomTestUtil.randomLong();
+
+			Assert.assertSame(
+				objectRelationship,
+				objectFieldBag.getObjectRelationship(objectFieldId));
+			Assert.assertSame(
+				objectRelationship,
+				objectFieldBag.getObjectRelationship(objectFieldId));
+
+			Assert.assertEquals(1, atomicInteger.get());
+		}
 	}
 
 	private ObjectField _mockObjectField(
