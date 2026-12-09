@@ -5,11 +5,7 @@
 
 package com.liferay.analytics.settings.rest.internal.jaxrs.container.request.filter;
 
-import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.role.RoleConstants;
-import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.analytics.settings.rest.internal.security.permission.AnalyticsSettingsPermissionUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.RoleLocalService;
 
@@ -38,7 +34,10 @@ public class AnalyticsSettingsContainerRequestFilter
 
 	@Override
 	public void filter(ContainerRequestContext containerRequestContext) {
-		if (_hasPermission()) {
+		if (AnalyticsSettingsPermissionUtil.hasPermission(
+				PermissionThreadLocal.getPermissionChecker(),
+				_roleLocalService)) {
+
 			return;
 		}
 
@@ -51,33 +50,6 @@ public class AnalyticsSettingsContainerRequestFilter
 				MediaType.APPLICATION_JSON
 			).build());
 	}
-
-	private boolean _hasPermission() {
-		PermissionChecker permissionChecker =
-			PermissionThreadLocal.getPermissionChecker();
-
-		if (permissionChecker == null) {
-			return false;
-		}
-
-		if (permissionChecker.isCompanyAdmin()) {
-			return true;
-		}
-
-		try {
-			return _roleLocalService.hasUserRole(
-				permissionChecker.getUserId(), permissionChecker.getCompanyId(),
-				RoleConstants.ANALYTICS_ADMINISTRATOR, true);
-		}
-		catch (PortalException portalException) {
-			_log.error(portalException);
-
-			return false;
-		}
-	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		AnalyticsSettingsContainerRequestFilter.class);
 
 	@Reference
 	private RoleLocalService _roleLocalService;
