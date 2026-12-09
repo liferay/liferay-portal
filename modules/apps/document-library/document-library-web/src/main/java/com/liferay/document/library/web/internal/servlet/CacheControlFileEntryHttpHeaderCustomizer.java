@@ -7,12 +7,15 @@ package com.liferay.document.library.web.internal.servlet;
 
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.web.internal.configuration.CacheControlConfiguration;
-import com.liferay.document.library.web.internal.configuration.helper.CacheControlConfigurationHelper;
+import com.liferay.osgi.util.configuration.ConfigurationTrackerMap;
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
+import com.liferay.portal.configuration.module.configuration.ScopedConfigurationTrackerMapFactory;
 import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.repository.http.header.customizer.FileEntryHttpHeaderCustomizer;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -21,6 +24,9 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
+
+import java.util.Dictionary;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
@@ -52,13 +58,30 @@ public class CacheControlFileEntryHttpHeaderCustomizer
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		_cacheControlConfigurationHelper = new CacheControlConfigurationHelper(
-			bundleContext);
+		_configurationTrackerMap =
+			ScopedConfigurationTrackerMapFactory.openScopedSingleValueMap(
+				bundleContext, CacheControlConfiguration.class,
+				(dictionary, emitter) -> {
+					long companyId = GetterUtil.getLong(
+						dictionary.get("companyId"));
+
+					if (companyId != CompanyConstants.SYSTEM) {
+						emitter.emit(companyId);
+					}
+				},
+				this::_createConfigurable);
 	}
 
 	@Deactivate
 	protected void deactivate() {
-		_cacheControlConfigurationHelper.destroy();
+		_configurationTrackerMap.close();
+	}
+
+	private CacheControlConfiguration _createConfigurable(
+		Dictionary<String, ?> dictionary) {
+
+		return ConfigurableUtil.createConfigurable(
+			CacheControlConfiguration.class, dictionary);
 	}
 
 	private String _getHttpHeaderValue(FileEntry fileEntry, String currentValue)
@@ -69,8 +92,7 @@ public class CacheControlFileEntryHttpHeaderCustomizer
 		}
 
 		CacheControlConfiguration cacheControlConfiguration =
-			_cacheControlConfigurationHelper.
-				getCompanyCacheControlConfiguration(fileEntry.getCompanyId());
+			_configurationTrackerMap.getService(fileEntry.getCompanyId());
 
 		if (ArrayUtil.contains(
 				cacheControlConfiguration.notCacheableMimeTypes(),
@@ -102,10 +124,11 @@ public class CacheControlFileEntryHttpHeaderCustomizer
 	private static final Log _log = LogFactoryUtil.getLog(
 		CacheControlFileEntryHttpHeaderCustomizer.class);
 
-	private CacheControlConfigurationHelper _cacheControlConfigurationHelper;
-
 	@Reference
 	private CompanyLocalService _companyLocalService;
+
+	private ConfigurationTrackerMap<Long, CacheControlConfiguration>
+		_configurationTrackerMap;
 
 	@Reference(
 		target = "(model.class.name=com.liferay.portal.kernel.repository.model.FileEntry)"
