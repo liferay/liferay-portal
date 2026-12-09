@@ -8,7 +8,6 @@ package com.liferay.portal.k8s.agent.internal.environment;
 import com.liferay.portal.k8s.agent.environment.KubernetesEnvironment;
 import com.liferay.portal.k8s.agent.environment.KubernetesEnvironmentReason;
 import com.liferay.portal.k8s.agent.environment.KubernetesEnvironmentStatus;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -21,7 +20,6 @@ import io.fabric8.kubernetes.api.model.NamedAuthInfoBuilder;
 import io.fabric8.kubernetes.api.model.NamedClusterBuilder;
 import io.fabric8.kubernetes.api.model.NamedContextBuilder;
 import io.fabric8.kubernetes.api.model.StatusBuilder;
-import io.fabric8.kubernetes.client.Config;
 import io.fabric8.kubernetes.client.server.mock.KubernetesMockServer;
 import io.fabric8.kubernetes.client.utils.Serialization;
 import io.fabric8.mockwebserver.Context;
@@ -116,11 +114,10 @@ public class KubernetesEnvironmentDetectorImplTest {
 
 	@After
 	public void tearDown() {
-		for (KubernetesEnvironmentDetectorImpl
-				kubernetesEnvironmentDetectorImpl :
-					_kubernetesEnvironmentDetectorImpls) {
+		for (KubernetesClientProvider kubernetesClientProvider :
+				_kubernetesClientProviders) {
 
-			kubernetesEnvironmentDetectorImpl.deactivate();
+			kubernetesClientProvider.close();
 		}
 
 		_kubernetesMockServer.destroy();
@@ -244,9 +241,8 @@ public class KubernetesEnvironmentDetectorImplTest {
 	@Test
 	public void testGetKubernetesEnvironmentWhenKubernetesServiceHostIsMissing() {
 		KubernetesEnvironmentDetectorImpl kubernetesEnvironmentDetectorImpl =
-			new KubernetesEnvironmentDetectorImpl(
-				Clock.fixed(_INSTANT, ZoneOffset.UTC), Collections.emptyMap(),
-				_serviceAccountPath);
+			_createKubernetesEnvironmentDetectorImpl(
+				Clock.fixed(_INSTANT, ZoneOffset.UTC), Collections.emptyMap());
 
 		_assertKubernetesEnvironment(
 			null, KubernetesEnvironmentReason.KUBERNETES_SERVICE_HOST_MISSING,
@@ -463,18 +459,6 @@ public class KubernetesEnvironmentDetectorImplTest {
 			"Bearer " + token, recordedRequest.getHeader("Authorization"));
 	}
 
-	@Test
-	public void testKubernetesEnvironmentDetectorImplWhenKubernetesServiceHostIsIPv6() {
-		KubernetesEnvironmentDetectorImpl kubernetesEnvironmentDetectorImpl =
-			_createKubernetesEnvironmentDetectorImpl(
-				Clock.fixed(_INSTANT, ZoneOffset.UTC), "fd00::1", "6443");
-
-		Config config = ReflectionTestUtil.getFieldValue(
-			kubernetesEnvironmentDetectorImpl, "_config");
-
-		Assert.assertEquals("https://[fd00::1]:6443", config.getMasterUrl());
-	}
-
 	@Rule
 	public TemporaryFolder temporaryFolder = new TemporaryFolder();
 
@@ -498,29 +482,27 @@ public class KubernetesEnvironmentDetectorImplTest {
 		_createKubernetesEnvironmentDetectorImpl(Clock clock) {
 
 		return _createKubernetesEnvironmentDetectorImpl(
-			clock, _kubernetesMockServer.getHostName(),
-			String.valueOf(_kubernetesMockServer.getPort()));
+			clock,
+			HashMapBuilder.put(
+				"KUBERNETES_SERVICE_HOST", _kubernetesMockServer.getHostName()
+			).put(
+				"KUBERNETES_SERVICE_PORT",
+				String.valueOf(_kubernetesMockServer.getPort())
+			).build());
 	}
 
 	private KubernetesEnvironmentDetectorImpl
 		_createKubernetesEnvironmentDetectorImpl(
-			Clock clock, String kubernetesServiceHost,
-			String kubernetesServicePort) {
+			Clock clock, Map<String, String> environmentVariables) {
 
-		Map<String, String> environmentVariables = HashMapBuilder.put(
-			"KUBERNETES_SERVICE_HOST", kubernetesServiceHost
-		).put(
-			"KUBERNETES_SERVICE_PORT", kubernetesServicePort
-		).build();
+		KubernetesClientProvider kubernetesClientProvider =
+			new KubernetesClientProvider(
+				environmentVariables, _serviceAccountPath);
 
-		KubernetesEnvironmentDetectorImpl kubernetesEnvironmentDetectorImpl =
-			new KubernetesEnvironmentDetectorImpl(
-				clock, environmentVariables, _serviceAccountPath);
+		_kubernetesClientProviders.add(kubernetesClientProvider);
 
-		_kubernetesEnvironmentDetectorImpls.add(
-			kubernetesEnvironmentDetectorImpl);
-
-		return kubernetesEnvironmentDetectorImpl;
+		return new KubernetesEnvironmentDetectorImpl(
+			clock, kubernetesClientProvider);
 	}
 
 	private void _expectList(int code, String json) {
@@ -663,8 +645,8 @@ public class KubernetesEnvironmentDetectorImplTest {
 
 	private static final String _TOKEN = RandomTestUtil.randomString();
 
-	private final List<KubernetesEnvironmentDetectorImpl>
-		_kubernetesEnvironmentDetectorImpls = new ArrayList<>();
+	private final List<KubernetesClientProvider> _kubernetesClientProviders =
+		new ArrayList<>();
 	private KubernetesMockServer _kubernetesMockServer;
 	private Path _serviceAccountPath;
 

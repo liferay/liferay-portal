@@ -5,34 +5,19 @@
 
 package com.liferay.portal.k8s.agent.internal.environment;
 
-import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.k8s.agent.environment.KubernetesEnvironment;
 import com.liferay.portal.k8s.agent.environment.KubernetesEnvironmentDetector;
 import com.liferay.portal.k8s.agent.environment.KubernetesEnvironmentReason;
+import com.liferay.portal.k8s.agent.internal.constants.ResourceDefinitionContextConstants;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
-import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.Validator;
 
 import io.fabric8.kubernetes.api.model.GenericKubernetesResource;
 import io.fabric8.kubernetes.api.model.GenericKubernetesResourceList;
-import io.fabric8.kubernetes.client.Config;
-import io.fabric8.kubernetes.client.DefaultKubernetesClient;
 import io.fabric8.kubernetes.client.KubernetesClient;
 import io.fabric8.kubernetes.client.KubernetesClientException;
-import io.fabric8.kubernetes.client.dsl.base.ResourceDefinitionContext;
-import io.fabric8.kubernetes.client.http.HttpClient;
-import io.fabric8.kubernetes.client.utils.HttpClientUtils;
-import io.fabric8.kubernetes.client.utils.TokenRefreshInterceptor;
-
-import java.io.IOException;
-
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -43,7 +28,6 @@ import java.util.Map;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
-import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
 
@@ -54,81 +38,24 @@ import org.osgi.service.component.annotations.Deactivate;
 public class KubernetesEnvironmentDetectorImpl
 	implements KubernetesEnvironmentDetector {
 
-	@Activate
 	public KubernetesEnvironmentDetectorImpl() {
-		this(
-			Clock.systemUTC(), System.getenv(),
-			Paths.get("/var/run/secrets/kubernetes.io/serviceaccount"));
+		this(Clock.systemUTC(), new KubernetesClientProvider());
 	}
 
 	public KubernetesEnvironmentDetectorImpl(
-		Clock clock, Map<String, String> environmentVariables,
-		Path serviceAccountPath) {
+		Clock clock, KubernetesClientProvider kubernetesClientProvider) {
 
 		_clock = clock;
-
-		String kubernetesServiceHost = environmentVariables.get(
-			"KUBERNETES_SERVICE_HOST");
-
-		if (Validator.isNull(kubernetesServiceHost)) {
-			_config = null;
-			_kubernetesEnvironment = new KubernetesEnvironment(
-				null,
-				KubernetesEnvironmentReason.KUBERNETES_SERVICE_HOST_MISSING);
-			_namespace = null;
-			_tokenPath = null;
-
-			return;
-		}
-
-		Path caCertPath = serviceAccountPath.resolve("ca.crt");
-		Path namespacePath = serviceAccountPath.resolve("namespace");
-		Path tokenPath = serviceAccountPath.resolve("token");
-
-		String namespace = null;
-
-		if (Files.isReadable(caCertPath) && Files.isReadable(tokenPath)) {
-			namespace = _read(namespacePath);
-		}
-
-		if (Validator.isNull(namespace)) {
-			_config = null;
-			_kubernetesEnvironment = new KubernetesEnvironment(
-				null, KubernetesEnvironmentReason.SERVICE_ACCOUNT_MISSING);
-			_namespace = null;
-			_tokenPath = null;
-
-			return;
-		}
-
-		_namespace = namespace;
-		_tokenPath = tokenPath;
-
-		if (kubernetesServiceHost.contains(StringPool.COLON)) {
-			kubernetesServiceHost = StringBundler.concat(
-				StringPool.OPEN_BRACKET, kubernetesServiceHost,
-				StringPool.CLOSE_BRACKET);
-		}
-
-		_config = Config.empty();
-
-		_config.setCaCertFile(String.valueOf(caCertPath));
-		_config.setConnectionTimeout(_TIMEOUT_MILLIS);
-		_config.setMasterUrl(
-			StringBundler.concat(
-				Http.HTTPS_WITH_SLASH, kubernetesServiceHost, StringPool.COLON,
-				GetterUtil.getString(
-					environmentVariables.get("KUBERNETES_SERVICE_PORT"),
-					"443")));
-		_config.setNamespace(_namespace);
-		_config.setRequestRetryBackoffLimit(0);
-		_config.setRequestTimeout(_TIMEOUT_MILLIS);
+		_kubernetesClientProvider = kubernetesClientProvider;
 	}
 
 	@Override
 	public KubernetesEnvironment getKubernetesEnvironment() {
-		if (_config == null) {
-			return _kubernetesEnvironment;
+		KubernetesEnvironmentReason kubernetesEnvironmentReason =
+			_kubernetesClientProvider.getKubernetesEnvironmentReason();
+
+		if (kubernetesEnvironmentReason != null) {
+			return new KubernetesEnvironment(null, kubernetesEnvironmentReason);
 		}
 
 		if (!_lock.tryLock()) {
@@ -153,49 +80,26 @@ public class KubernetesEnvironmentDetectorImpl
 
 	@Deactivate
 	protected void deactivate() {
-		_lock.lock();
-
-		try {
-			if (_kubernetesClient != null) {
-				_kubernetesClient.close();
-			}
-		}
-		finally {
-			_lock.unlock();
-		}
+		_kubernetesClientProvider.close();
 	}
 
 	private KubernetesEnvironment _detect(Instant instant) {
-		String token = _read(_tokenPath);
-
-		if (Validator.isNull(token)) {
-			return new KubernetesEnvironment(
-				null, KubernetesEnvironmentReason.SERVICE_ACCOUNT_MISSING);
-		}
-
-		_config.setOauthToken(token);
-
 		GenericKubernetesResourceList genericKubernetesResourceList = null;
 
 		try {
-			if (_kubernetesClient == null) {
-				HttpClient httpClient = HttpClientUtils.createHttpClient(
-					_config);
+			KubernetesClient kubernetesClient =
+				_kubernetesClientProvider.getKubernetesClient();
 
-				HttpClient.Builder builder = httpClient.newBuilder();
-
-				_kubernetesClient = new DefaultKubernetesClient(
-					builder.addOrReplaceInterceptor(
-						TokenRefreshInterceptor.NAME, null
-					).build(),
-					_config);
+			if (kubernetesClient == null) {
+				return new KubernetesEnvironment(
+					null, KubernetesEnvironmentReason.SERVICE_ACCOUNT_MISSING);
 			}
 
 			genericKubernetesResourceList =
-				_kubernetesClient.genericKubernetesResources(
-					_resourceDefinitionContext
+				kubernetesClient.genericKubernetesResources(
+					ResourceDefinitionContextConstants.LIFERAY_ENVIRONMENT
 				).inNamespace(
-					_namespace
+					_kubernetesClientProvider.getNamespace()
 				).list();
 		}
 		catch (KubernetesClientException kubernetesClientException) {
@@ -339,22 +243,6 @@ public class KubernetesEnvironmentDetectorImpl
 			instant.minus(Duration.ofMinutes(30)));
 	}
 
-	private String _read(Path path) {
-		try {
-			String content = new String(
-				Files.readAllBytes(path), StandardCharsets.UTF_8);
-
-			return content.trim();
-		}
-		catch (IOException ioException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(ioException);
-			}
-
-			return null;
-		}
-	}
-
 	private Instant _toInstant(String lastHeartbeatTime) {
 		if (Validator.isNull(lastHeartbeatTime)) {
 			return null;
@@ -372,34 +260,15 @@ public class KubernetesEnvironmentDetectorImpl
 		}
 	}
 
-	private static final int _TIMEOUT_MILLIS = 5000;
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		KubernetesEnvironmentDetectorImpl.class);
 
-	private static final ResourceDefinitionContext _resourceDefinitionContext =
-		new ResourceDefinitionContext.Builder(
-		).withGroup(
-			"licensing.liferay.com"
-		).withKind(
-			"LiferayEnvironment"
-		).withNamespaced(
-			true
-		).withPlural(
-			"liferayenvironments"
-		).withVersion(
-			"v1alpha1"
-		).build();
-
 	private final Clock _clock;
-	private final Config _config;
 	private KubernetesEnvironment _definitiveKubernetesEnvironment;
 	private Instant _expirationInstant;
-	private KubernetesClient _kubernetesClient;
+	private final KubernetesClientProvider _kubernetesClientProvider;
 	private volatile KubernetesEnvironment _kubernetesEnvironment;
 	private Instant _lastHeartbeatInstant;
 	private final Lock _lock = new ReentrantLock();
-	private final String _namespace;
-	private final Path _tokenPath;
 
 }
